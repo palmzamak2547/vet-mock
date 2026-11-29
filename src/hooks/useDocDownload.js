@@ -23,12 +23,17 @@ export const WAITING = 'ออฟไลน์อยู่ จะโหลดต�
 export const thaiMessage = (err, fallback = FAILED) => (/[ก-๙]/.test(String(err?.message || '')) ? err.message : fallback);
 
 /**
- * @param {(doc: any) => Promise<string>} resolve mints a document's link (resolveDocUrl)
- * @param {{ onDone?: (doc: any) => void }} [opts]
+ * A library row as the shelf hands it over; these are the fields read here.
+ * @typedef {{ slug: string, title?: string, byte_size?: number, sha256_16?: string, mime?: string, storage_provider?: string }} LibDoc
+ */
+/** @typedef {{ phase: 'reading', loaded: number, total: number } | { phase: 'ready' }} FileState */
+
+/**
+ * @param {(doc: LibDoc) => Promise<string>} resolve mints a document's link (resolveDocUrl)
+ * @param {{ onDone?: (doc: LibDoc) => void }} [opts]
  */
 export function useDocDownload(resolve, { onDone } = {}) {
-  // slug -> { phase: 'reading', loaded, total } | { phase: 'ready' }
-  const [files, setFiles] = useState(/** @type {Record<string, any>} */ ({}));
+  const [files, setFiles] = useState(/** @type {Record<string, FileState>} */ ({}));
   // The status line: { text, href?, slug?, error? }. href leaves an app's own browser; slug names the file it is
   // about, so a list of several cards can say it under the right one. A file's error stays until that file is
   // tried again or another one fails: another file starting or finishing does not wipe it.
@@ -134,7 +139,10 @@ export function useDocDownload(resolve, { onDone } = {}) {
     if (h?.file && Date.now() - (h.readyAt || 0) >= SAME_TAP_MS) saveBlob(h.file, h.file.name);
   };
 
-  /** Sets the status line; ttl clears it later unless something else was said meanwhile. */
+  /**
+   * Sets the status line; ttl clears it later unless something else was said meanwhile.
+   * @param {string} text @param {{ ttl?: number, slug?: string }} [opts]
+   */
   const say = (text, { ttl = 0, slug } = {}) => {
     const next = text ? { text, ...(slug ? { slug } : {}) } : null;
     setNote(next);

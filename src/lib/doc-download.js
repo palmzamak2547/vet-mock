@@ -43,7 +43,7 @@ export function busyMessage(retryAfter) {
 
 const browserOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 
-/** Resolves when the browser says it is online again. @param {AbortSignal} [signal] */
+/** Resolves when the browser says it is online again. @param {AbortSignal} [signal] @returns {Promise<void>} */
 function browserOnline(signal) {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) { reject(abortError()); return; }
@@ -103,7 +103,7 @@ export function saveBlob(blob, filename) {
 
 const abortError = () => new DOMException('Aborted', 'AbortError');
 
-/** @param {number} ms @param {AbortSignal} [signal] */
+/** @param {number} ms @param {AbortSignal} [signal] @returns {Promise<void>} */
 function wait(ms, signal) {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) { reject(abortError()); return; }
@@ -146,7 +146,7 @@ export async function readDocBytes({
 }) {
   let url = await resolve();
   let total = size > 0 ? size : 0;
-  /** @type {Uint8Array[]} */
+  /** @type {Uint8Array<ArrayBuffer>[]} */
   let parts = [];
   let loaded = 0;
   let painted = -Infinity;
