@@ -1,9 +1,10 @@
 // ============================================================
-// Seven Zoonoses and Aquatic answers corrected on 25 Nov 2026
+// Bank answers corrected after a check
 // ============================================================
-// Each was checked against this year's deck or the law it asks about, and one
-// key changed. Every test here fails on the wording or key the row had before,
-// so an edit or a re-ingest that brings it back is caught.
+// Each was checked against this year's deck, the lecture recording or the law
+// it asks about. Every test here fails on the wording or key the row had
+// before, so an edit or a re-ingest that brings it back is caught. Seven
+// Zoonoses and Aquatic rows (one key changed): 25 Nov 2026. Milk 207227: 29 Nov.
 // ============================================================
 
 import assert from 'node:assert/strict';
@@ -78,4 +79,16 @@ test('zoonoses 210587 places the endemic valley in California', async () => {
   const q = await row('questions-y5-zoonoses-final-recall.js', 'zoonoses', 210587);
   assert.match(q.explain, /คือ San Joaquin Valley/);
   assert.match(q.explain, /แคลิฟอร์เนีย/);
+});
+
+// CIP runs a warm-water rinse of about 10 min, then the alkaline wash at 1-3%
+// and 70-80 °C for 20-30 min. The 30-minute option is the alkaline wash's own
+// time; the old explanation sent it to batch pasteurisation.
+test('milk 207227 gives the 30 minutes to the alkaline wash, not to batch pasteurisation', async () => {
+  const q = await row('questions-mid86-milk-meat-hygiene.js', 'milk-meat-hygiene', 207227);
+  assert.match(q.q, /น้ำอุ่นที่ทำก่อนขั้นด่าง/);
+  assert.equal(q.options[q.answer], 'ด่างประมาณ 1-3% และล้างด้วยน้ำอุ่นประมาณ 10 นาที');
+  assert.match(q.explain, /20-30 นาที/);
+  assert.match(q.explain, /30 นาทีจึงเป็นเวลาของขั้นล้างด้วยด่าง/);
+  assert.doesNotMatch(q.explain, /พาสเจอร์ไรซ์แบบ batch/);
 });
