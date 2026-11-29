@@ -644,37 +644,37 @@ const LEAVES = [
   ["engprof1","unit3-sea-urchin-lecture",2,{"1-final":[2,0,0,0]},{}], // ed37d0481a54
   // end ["engprof1","unit3-sea-urchin-lecture"]
   // ["epidemiology","epidem-applied-stats"]
-  ["epidemiology","epidem-applied-stats",26,{"1-final":[26,0,0,0]},{"1-final":[5,0,0,0]}], // a4d4ead3aace
+  ["epidemiology","epidem-applied-stats",31,{"1-final":[31,0,0,0]},{"1-final":[5,0,0,0]}], // fba515b99874
   // end ["epidemiology","epidem-applied-stats"]
   // ["epidemiology","epidem-basic-concepts"]
-  ["epidemiology","epidem-basic-concepts",24,{"1-final":[20,0,0,4]},{}], // 6959a355773b
+  ["epidemiology","epidem-basic-concepts",31,{"1-final":[27,0,0,4]},{}], // a6ce445e7c42
   // end ["epidemiology","epidem-basic-concepts"]
   // ["epidemiology","epidem-causation"]
-  ["epidemiology","epidem-causation",22,{"1-final":[21,0,0,1]},{"1-final":[3,0,0,1]}], // a688afeca4f9
+  ["epidemiology","epidem-causation",24,{"1-final":[23,0,0,1]},{"1-final":[3,0,0,1]}], // ddce82b6b5f5
   // end ["epidemiology","epidem-causation"]
   // ["epidemiology","epidem-control-prevention"]
-  ["epidemiology","epidem-control-prevention",11,{"1-final":[6,0,2,3]},{"1-final":[5,0,2,3]}], // dd4994541a43
+  ["epidemiology","epidem-control-prevention",24,{"1-final":[19,0,2,3]},{"1-final":[5,0,2,3]}], // 5f9494332ba3
   // end ["epidemiology","epidem-control-prevention"]
   // ["epidemiology","epidem-current-research"]
   ["epidemiology","epidem-current-research",8,{"1-final":[8,0,0,0]},{}], // 045a2ff42276
   // end ["epidemiology","epidem-current-research"]
   // ["epidemiology","epidem-data-analysis"]
-  ["epidemiology","epidem-data-analysis",12,{"1-final":[10,0,0,2]},{"1-final":[4,0,0,2]}], // 67e664bc93f5
+  ["epidemiology","epidem-data-analysis",25,{"1-final":[23,0,0,2]},{"1-final":[4,0,0,2]}], // 3acab321a697
   // end ["epidemiology","epidem-data-analysis"]
   // ["epidemiology","epidem-disease-frequency"]
-  ["epidemiology","epidem-disease-frequency",27,{"1-final":[26,0,0,1]},{"1-final":[6,0,0,1]}], // 403300415040
+  ["epidemiology","epidem-disease-frequency",34,{"1-final":[33,0,0,1]},{"1-final":[6,0,0,1]}], // 014251085622
   // end ["epidemiology","epidem-disease-frequency"]
   // ["epidemiology","epidem-disease-transmission"]
-  ["epidemiology","epidem-disease-transmission",28,{"1-final":[28,0,0,0]},{"1-final":[1,0,0,0]}], // a194c78638e8
+  ["epidemiology","epidem-disease-transmission",30,{"1-final":[30,0,0,0]},{"1-final":[1,0,0,0]}], // 27590d6151b8
   // end ["epidemiology","epidem-disease-transmission"]
   // ["epidemiology","epidem-dx-screening"]
-  ["epidemiology","epidem-dx-screening",34,{"1-final":[32,0,0,2]},{"1-final":[6,0,0,1]}], // 3f00df7020dc
+  ["epidemiology","epidem-dx-screening",41,{"1-final":[39,0,0,2]},{"1-final":[6,0,0,1]}], // d2cd813285a2
   // end ["epidemiology","epidem-dx-screening"]
   // ["epidemiology","epidem-fmd-strategy"]
   ["epidemiology","epidem-fmd-strategy",3,{},{}], // e85397895775
   // end ["epidemiology","epidem-fmd-strategy"]
   // ["epidemiology","epidem-govt-policy"]
-  ["epidemiology","epidem-govt-policy",28,{"1-final":[27,0,0,1]},{}], // ff3cf3e673d2
+  ["epidemiology","epidem-govt-policy",38,{"1-final":[37,0,0,1]},{}], // 6a39ef4602ce
   // end ["epidemiology","epidem-govt-policy"]
   // ["epidemiology","epidem-intro"]
   ["epidemiology","epidem-intro",8,{"1-final":[8,0,0,0]},{}], // f321bd93671f
@@ -683,25 +683,25 @@ const LEAVES = [
   ["epidemiology","epidem-lumpy-skin",11,{},{}], // 01134cf1802f
   // end ["epidemiology","epidem-lumpy-skin"]
   // ["epidemiology","epidem-observational-study"]
-  ["epidemiology","epidem-observational-study",31,{"1-final":[28,0,0,3]},{"1-final":[10,0,0,3]}], // df86b9be389b
+  ["epidemiology","epidem-observational-study",41,{"1-final":[38,0,0,3]},{"1-final":[10,0,0,3]}], // 8663a0cf2cec
   // end ["epidemiology","epidem-observational-study"]
   // ["epidemiology","epidem-outbreak-investigation"]
-  ["epidemiology","epidem-outbreak-investigation",42,{"1-final":[40,0,0,2]},{"1-final":[6,0,0,2]}], // 7f8831760bbb
+  ["epidemiology","epidem-outbreak-investigation",49,{"1-final":[47,0,0,2]},{"1-final":[6,0,0,2]}], // 07758013bba7
   // end ["epidemiology","epidem-outbreak-investigation"]
   // ["epidemiology","epidem-ppp"]
   ["epidemiology","epidem-ppp",3,{},{}], // 247d0c8d5443
   // end ["epidemiology","epidem-ppp"]
   // ["epidemiology","epidem-sample-size"]
-  ["epidemiology","epidem-sample-size",19,{"1-final":[19,0,0,0]},{"1-final":[1,0,0,0]}], // 6985c6f3be1a
+  ["epidemiology","epidem-sample-size",24,{"1-final":[24,0,0,0]},{"1-final":[1,0,0,0]}], // 356085fed05f
   // end ["epidemiology","epidem-sample-size"]
   // ["epidemiology","epidem-software"]
   ["epidemiology","epidem-software",8,{"1-final":[8,0,0,0]},{}], // ffc182f4d2c0
   // end ["epidemiology","epidem-software"]
   // ["epidemiology","epidem-surveillance"]
-  ["epidemiology","epidem-surveillance",32,{"1-final":[29,0,0,3]},{"1-final":[4,0,0,0]}], // 0d51c6a96451
+  ["epidemiology","epidem-surveillance",41,{"1-final":[38,0,0,3]},{"1-final":[5,0,0,0]}], // 35f2063cc076
   // end ["epidemiology","epidem-surveillance"]
   // ["epidemiology","epidem-test-agreement"]
-  ["epidemiology","epidem-test-agreement",10,{"1-final":[10,0,0,0]},{}], // 341633121bf9
+  ["epidemiology","epidem-test-agreement",11,{"1-final":[11,0,0,0]},{}], // a12aae6eca0e
   // end ["epidemiology","epidem-test-agreement"]
   // ["equine-medicine","equine-anesthesia"]
   ["equine-medicine","equine-anesthesia",19,{"1-final":[16,0,0,3]},{"1-final":[8,0,0,3]}], // 46d38f44fe46
@@ -758,7 +758,7 @@ const LEAVES = [
   ["equine-medicine","equine-tendon",5,{"1-final":[5,0,0,0]},{}], // bd13baaa8f91
   // end ["equine-medicine","equine-tendon"]
   // ["equine-repro","eqrepro-ai"]
-  ["equine-repro","eqrepro-ai",13,{"1-final":[13,0,0,0]},{"1-final":[11,0,0,0]}], // fc2bf88b8c59
+  ["equine-repro","eqrepro-ai",34,{"1-final":[15,19,0,0]},{"1-final":[11,14,0,0]}], // 98d2bd6403b4
   // end ["equine-repro","eqrepro-ai"]
   // ["equine-repro","eqrepro-anatomy-cycle"]
   ["equine-repro","eqrepro-anatomy-cycle",15,{"1-mid":[15,0,0,0]},{"1-mid":[11,0,0,0]}], // a100658a892e
@@ -767,7 +767,7 @@ const LEAVES = [
   ["equine-repro","eqrepro-art-female",16,{"1-mid":[16,0,0,0]},{"1-mid":[13,0,0,0]}], // dcf266ecdd1c
   // end ["equine-repro","eqrepro-art-female"]
   // ["equine-repro","eqrepro-endometritis"]
-  ["equine-repro","eqrepro-endometritis",24,{"1-final":[24,0,0,0]},{"1-final":[3,0,0,0]}], // 3d11797380c9
+  ["equine-repro","eqrepro-endometritis",49,{"1-final":[48,1,0,0]},{"1-final":[3,1,0,0]}], // 63857c237ad3
   // end ["equine-repro","eqrepro-endometritis"]
   // ["equine-repro","eqrepro-exam-mare"]
   ["equine-repro","eqrepro-exam-mare",27,{"1-mid":[27,0,0,0]},{"1-mid":[19,0,0,0]}], // 066bb605dd30
@@ -776,7 +776,7 @@ const LEAVES = [
   ["equine-repro","eqrepro-infertility",18,{"1-mid":[17,1,0,0]},{"1-mid":[11,1,0,0]}], // be75b81b73b1
   // end ["equine-repro","eqrepro-infertility"]
   // ["equine-repro","eqrepro-male"]
-  ["equine-repro","eqrepro-male",22,{"1-final":[20,2,0,0]},{"1-final":[16,2,0,0]}], // 08412e6cfb22
+  ["equine-repro","eqrepro-male",41,{"1-final":[20,21,0,0]},{"1-final":[16,18,0,0]}], // 54db509aa8c7
   // end ["equine-repro","eqrepro-male"]
   // ["equine-repro","eqrepro-mare-infect"]
   ["equine-repro","eqrepro-mare-infect",5,{"1-mid":[5,0,0,0]},{"1-mid":[3,0,0,0]}], // 54f5de63d65c
@@ -785,13 +785,13 @@ const LEAVES = [
   ["equine-repro","eqrepro-postpartum",13,{"1-final":[13,0,0,0]},{"1-final":[6,0,0,0]}], // 17f2f17d6452
   // end ["equine-repro","eqrepro-postpartum"]
   // ["equine-repro","eqrepro-pregnancy"]
-  ["equine-repro","eqrepro-pregnancy",83,{"1-final":[72,0,0,11]},{"1-final":[61,0,0,11]}], // 519b57ea3ed3
+  ["equine-repro","eqrepro-pregnancy",114,{"1-final":[103,0,0,11]},{"1-final":[61,0,0,11]}], // 1acaa3df7f37
   // end ["equine-repro","eqrepro-pregnancy"]
   // ["equine-repro","eqrepro-stallion-infect"]
-  ["equine-repro","eqrepro-stallion-infect",17,{"1-final":[15,2,0,0]},{"1-final":[9,2,0,0]}], // ce072f82a568
+  ["equine-repro","eqrepro-stallion-infect",29,{"1-final":[17,12,0,0]},{"1-final":[9,9,0,0]}], // 7a6336b49962
   // end ["equine-repro","eqrepro-stallion-infect"]
   // ["equine-repro","eqrepro-surgery"]
-  ["equine-repro","eqrepro-surgery",11,{"1-final":[11,0,0,0]},{"1-final":[8,0,0,0]}], // 3eff5c5f064a
+  ["equine-repro","eqrepro-surgery",24,{"1-final":[24,0,0,0]},{"1-final":[8,0,0,0]}], // 6e59455d1aed
   // end ["equine-repro","eqrepro-surgery"]
   // ["exotic","bird-infect"]
   ["exotic","bird-infect",24,{"2-mid":[24,0,0,0],"2-final":[24,0,0,0]},{"2-mid":[16,0,0,0],"2-final":[16,0,0,0]}], // a3f0a5baf4fb
@@ -827,13 +827,13 @@ const LEAVES = [
   ["exotic","zoo-vet",24,{"2-mid":[24,0,0,0],"2-final":[24,0,0,0]},{"2-mid":[3,0,0,0],"2-final":[3,0,0,0]}], // 2104f2e86d08
   // end ["exotic","zoo-vet"]
   // ["food-industry","fiqc-aquatic"]
-  ["food-industry","fiqc-aquatic",28,{"1-final":[28,0,0,0]},{}], // 731f74e9e59e
+  ["food-industry","fiqc-aquatic",43,{"1-final":[43,0,0,0]},{}], // ed65b811e224
   // end ["food-industry","fiqc-aquatic"]
   // ["food-industry","fiqc-feed-qc"]
   ["food-industry","fiqc-feed-qc",71,{"1-mid":[65,5,1,0]},{"1-mid":[2,0,0,0]}], // b45b8e56d434
   // end ["food-industry","fiqc-feed-qc"]
   // ["food-industry","fiqc-haccp"]
-  ["food-industry","fiqc-haccp",36,{"1-final":[36,0,0,0]},{}], // c82a6d5ad435
+  ["food-industry","fiqc-haccp",46,{"1-final":[46,0,0,0]},{}], // 19eec768797a
   // end ["food-industry","fiqc-haccp"]
   // ["food-industry","fiqc-intro"]
   ["food-industry","fiqc-intro",29,{"1-mid":[29,0,0,0]},{"1-mid":[4,0,0,0]}], // 9dcecedf9b88
@@ -842,7 +842,7 @@ const LEAVES = [
   ["food-industry","fiqc-livestock-qc",66,{"1-mid":[61,3,2,0]},{"1-mid":[11,0,0,0]}], // c1595e1ff3cd
   // end ["food-industry","fiqc-livestock-qc"]
   // ["food-industry","fiqc-poultry-export"]
-  ["food-industry","fiqc-poultry-export",45,{"1-final":[43,0,2,0]},{"1-final":[1,0,0,0]}], // 88d0e9780523
+  ["food-industry","fiqc-poultry-export",55,{"1-final":[53,0,2,0]},{"1-final":[2,0,0,0]}], // a495765ff819
   // end ["food-industry","fiqc-poultry-export"]
   // ["food-industry","fiqc-slaughter-qc"]
   ["food-industry","fiqc-slaughter-qc",73,{"1-mid":[64,6,3,0]},{"1-mid":[2,0,0,0]}], // 79bc5f52d468

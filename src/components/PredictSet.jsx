@@ -9,9 +9,14 @@
 // evidence, where its questions come from) lives in one folded row under the
 // cards, as every source on a screen does (AGENTS.md, Quiet screens rule 3).
 // Every number on a button is the length of the list the tap serves
-// (predict-sets.js, checked against the banks by a unit test).
+// (predict-sets.js, checked against the banks by a unit test). Where the set
+// also exists as a printed practice set, its books sit under the parts as
+// library documents to download, each with its size from the shelf: below the
+// part buttons, so a list that arrives late never moves a button under a finger.
 // ============================================================
+import { useEffect, useState } from 'react';
 import { PREDICT_FORMAT_LABEL } from '../data/predict-sets.js';
+import { downloadDocFile, findLibraryDocsFresh, formatBytes, prefetchDocUrl, recordRecentDoc, resolveDocUrl } from '../lib/library.js';
 import '../styles-predict.css';
 
 const TH_MONTH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -20,7 +25,13 @@ const thaiDate = (iso) => {
   return m ? `${d} ${TH_MONTH[m - 1]}` : '';
 };
 
-const FORMAT_TONE = { tf: 'sage', mcq: 'gold', short: 'rose' };
+const FORMAT_TONE = { tf: 'sage', mcq: 'gold', short: 'rose', match: 'plum' };
+// Seconds a timed part gives each question. A match question gets 60 like the
+// rest: timeForQuestion (hooks/utils.js) already adds 15 s for each pair.
+const SECONDS_PER = { tf: 45, mcq: 60 };
+// A matching question is a whole printed set (one answer list, the items down
+// the page), so it is counted in ชุด, as LecturerSets counts it.
+const unitOf = (format) => (format === 'match' ? 'ชุด' : 'ข้อ');
 const CONFIDENCE_LABEL = { 3: 'หลักฐานแน่น', 2: 'หลักฐานพอใช้', 1: 'หลักฐานน้อย' };
 // The longest ring stops short of a full turn so its round cap never meets
 // its own start; a weaker part draws a shorter arc of the same circle.
@@ -72,6 +83,65 @@ function Mix({ part }) {
   );
 }
 
+const DownloadGlyph = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 12.5h11" />
+  </svg>
+);
+
+// The printed practice set, book by book. A book the shelf does not hold (yet) is
+// left out, and with none the block is not drawn. Hover or focus mints the
+// link ahead of the tap; the tap hands the file to the browser's own download.
+function PracticeFiles({ files }) {
+  const [docs, setDocs] = useState(null);
+  const [busy, setBusy] = useState(null);
+  const [note, setNote] = useState('');
+  useEffect(() => {
+    let live = true;
+    findLibraryDocsFresh(files.map((f) => f.slug))
+      .then((found) => { if (live) setDocs(found); }, () => { if (live) setDocs([]); });
+    return () => { live = false; };
+  }, [files]);
+  const ready = docs ? files.map((f, i) => [f, docs[i]]).filter(([, d]) => d) : [];
+  if (!ready.length) return null;
+  const save = async (doc) => {
+    if (busy) return;
+    setBusy(doc.slug);
+    setNote('');
+    try {
+      await downloadDocFile(() => resolveDocUrl(doc), `${doc.title}.pdf`);
+      recordRecentDoc(doc);
+      // The browser takes the file from here and says nothing back, so the note claims no more than the hand-off.
+      setNote('ส่งไฟล์ให้เบราว์เซอร์ดาวน์โหลดแล้ว ถ้าไม่มีไฟล์ขึ้นมา กดอีกครั้งได้');
+    } catch (err) {
+      // The library's own messages are Thai (offline, no access); anything else is not for the student to read.
+      setNote(/[ก-๙]/.test(err?.message || '') ? err.message : 'ดาวน์โหลดไม่สำเร็จ ลองอีกครั้ง');
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <section className="vmx-predict-files" aria-labelledby="vmx-predict-files-title">
+      <h3 id="vmx-predict-files-title">ชุดฝึกสอบฉบับ PDF</h3>
+      <ul role="list">
+        {ready.map(([f, d]) => (
+          <li key={f.slug}>
+            <button type="button" onClick={() => save(d)} onPointerEnter={() => prefetchDocUrl(d)} onFocus={() => prefetchDocUrl(d)}
+              aria-busy={busy === d.slug || undefined}>
+              <DownloadGlyph />
+              <span className="vmx-predict-file-name">{f.label}</span>
+              <span className="vmx-predict-file-meta">
+                {[d.page_count ? `${d.page_count} หน้า` : '', d.byte_size ? formatBytes(d.byte_size) : ''].filter(Boolean).join(', ')}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="vmx-predict-files-note" aria-live="polite">{note}</p>
+    </section>
+  );
+}
+
 export default function PredictSet({ set, subject, onStart }) {
   if (!set || typeof onStart !== 'function') return null;
   const all = set.parts.flatMap((p) => p.ids);
@@ -80,11 +150,11 @@ export default function PredictSet({ set, subject, onStart }) {
   // says that some parts are short instead of printing a count it does not serve.
   const size = (p) => p.announced ?? p.count;
   const paper = set.parts.reduce((n, p) => n + size(p), 0);
-  const byFormat = ['tf', 'mcq', 'short']
+  const byFormat = ['tf', 'mcq', 'match', 'short']
     .map((f) => [f, set.parts.filter((p) => p.format === f).reduce((n, p) => n + size(p), 0)])
     .filter(([, n]) => n > 0);
   const startPart = (ids, format) => onStart({
-    subjectId: subject, ids, timePerQ: format === 'tf' ? 45 : 60, timed: format !== 'short',
+    subjectId: subject, ids, timePerQ: SECONDS_PER[format] ?? 60, timed: format !== 'short',
   });
   // On a phone the parts are one swiped row. Tabbing into a card that only
   // peeks in at the edge brings the whole card in: left alone, the browser
@@ -113,7 +183,7 @@ export default function PredictSet({ set, subject, onStart }) {
         <Rings parts={set.parts} total={paper} />
         <ul className="vmx-predict-legend" role="list" aria-label="จำนวนข้อตามรูปแบบ">
           {byFormat.map(([f, n]) => (
-            <li key={f} className={`is-${FORMAT_TONE[f]}`}>{PREDICT_FORMAT_LABEL[f]} {n} ข้อ</li>
+            <li key={f} className={`is-${FORMAT_TONE[f]}`}>{PREDICT_FORMAT_LABEL[f]} {n} {unitOf(f)}</li>
           ))}
         </ul>
         <button
@@ -132,7 +202,7 @@ export default function PredictSet({ set, subject, onStart }) {
             <span className="vmx-predict-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <h3>{p.title}</h3>
             <div className="vmx-predict-tags">
-              <span className="vmx-predict-fmt">{PREDICT_FORMAT_LABEL[p.format]} {size(p)} ข้อ</span>
+              <span className="vmx-predict-fmt">{PREDICT_FORMAT_LABEL[p.format]} {size(p)} {unitOf(p.format)}</span>
               <span className="vmx-predict-conf" data-level={p.confidence}>
                 <span className="bars" aria-hidden="true"><i /><i /><i /></span>
                 {CONFIDENCE_LABEL[p.confidence]}
@@ -140,17 +210,20 @@ export default function PredictSet({ set, subject, onStart }) {
             </div>
             <div className="vmx-predict-acts">
               <button type="button" className="vmx-lect-btn is-primary" onClick={() => startPart(p.ids, p.format)}>
-                ฝึกส่วนนี้ {p.ids.length} ข้อ<span className="vmx-sr-only"> {p.title}</span>
+                ฝึกส่วนนี้ {p.ids.length} {unitOf(p.format)}<span className="vmx-sr-only"> {p.title}</span>
               </button>
               {p.extra.length > 0 && (
                 <button type="button" className="vmx-lect-btn" onClick={() => startPart(p.extra, p.format)}>
-                  ข้อเสริม {p.extra.length} ข้อ<span className="vmx-sr-only"> {p.title}</span>
+                  ข้อเสริม {p.extra.length} {unitOf(p.format)}<span className="vmx-sr-only"> {p.title}</span>
                 </button>
               )}
             </div>
           </li>
         ))}
       </ol>
+
+      {/* Keyed by subject: the topic screen can switch subject while mounted, and one set's books must never sit under another's labels. */}
+      {set.files?.length > 0 && <PracticeFiles key={subject} files={set.files} />}
 
       <details className="vmx-topic-prov vmx-predict-why">
         <summary>ที่มาของการคาดการณ์แต่ละส่วน</summary>

@@ -1521,7 +1521,7 @@ export const EXAM_RECURRENCE = {
   },
   "epidemiology": {
     "cohorts": [79, 81, 82, 83, 85],
-    "items": 66,
+    "items": 67,
     "topics": {
       "epidem-applied-stats": {
         "cohorts": [],
@@ -1693,9 +1693,9 @@ export const EXAM_RECURRENCE = {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 4,
+        "items": 5,
         "sat": {},
-        "unattributed": ["epidemiology:213505", "epidemiology:213518", "epidemiology:213552", "epidemiology:213553"],
+        "unattributed": ["epidemiology:213505", "epidemiology:213518", "epidemiology:213552", "epidemiology:213553", "epidemiology:220245"],
       },
     },
   },
@@ -1867,15 +1867,15 @@ export const EXAM_RECURRENCE = {
   },
   "equine-repro": {
     "cohorts": [84, 85],
-    "items": 187,
+    "items": 225,
     "topics": {
       "eqrepro-ai": {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 11,
+        "items": 25,
         "sat": {},
-        "unattributed": ["equine-repro:105468", "equine-repro:105469", "equine-repro:105470", "equine-repro:105471", "equine-repro:105472", "equine-repro:105473", "equine-repro:105474", "equine-repro:105475", "equine-repro:105476", "equine-repro:105477", "equine-repro:105478"],
+        "unattributed": ["equine-repro:105468", "equine-repro:105469", "equine-repro:105470", "equine-repro:105471", "equine-repro:105472", "equine-repro:105473", "equine-repro:105474", "equine-repro:105475", "equine-repro:105476", "equine-repro:105477", "equine-repro:105478", "equine-repro:220024", "equine-repro:220025", "equine-repro:220035", "equine-repro:220036", "equine-repro:220041", "equine-repro:220042", "equine-repro:220044", "equine-repro:220045", "equine-repro:220048", "equine-repro:220050", "equine-repro:220051", "equine-repro:220052", "equine-repro:220055", "equine-repro:220058"],
       },
       "eqrepro-anatomy-cycle": {
         "cohorts": [85],
@@ -1905,13 +1905,13 @@ export const EXAM_RECURRENCE = {
         "cohorts": [85],
         "first": 85,
         "last": 85,
-        "items": 3,
+        "items": 4,
         "sat": {
           "85": {
             "midterm": ["equine-repro:105535", "equine-repro:105536", "equine-repro:105537"],
           },
         },
-        "unattributed": [],
+        "unattributed": ["equine-repro:220075"],
       },
       "eqrepro-exam-mare": {
         "cohorts": [85],
@@ -1944,9 +1944,9 @@ export const EXAM_RECURRENCE = {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 18,
+        "items": 34,
         "sat": {},
-        "unattributed": ["equine-repro:105452", "equine-repro:105453", "equine-repro:105454", "equine-repro:105455", "equine-repro:105456", "equine-repro:105457", "equine-repro:105458", "equine-repro:105459", "equine-repro:105460", "equine-repro:105461", "equine-repro:105462", "equine-repro:105463", "equine-repro:105464", "equine-repro:105465", "equine-repro:105466", "equine-repro:105467", "equine-repro:211500", "equine-repro:211502"],
+        "unattributed": ["equine-repro:105452", "equine-repro:105453", "equine-repro:105454", "equine-repro:105455", "equine-repro:105456", "equine-repro:105457", "equine-repro:105458", "equine-repro:105459", "equine-repro:105460", "equine-repro:105461", "equine-repro:105462", "equine-repro:105463", "equine-repro:105464", "equine-repro:105465", "equine-repro:105466", "equine-repro:105467", "equine-repro:211500", "equine-repro:211502", "equine-repro:220027", "equine-repro:220028", "equine-repro:220029", "equine-repro:220031", "equine-repro:220032", "equine-repro:220033", "equine-repro:220034", "equine-repro:220037", "equine-repro:220039", "equine-repro:220043", "equine-repro:220046", "equine-repro:220047", "equine-repro:220049", "equine-repro:220053", "equine-repro:220054", "equine-repro:220076"],
       },
       "eqrepro-mare-infect": {
         "cohorts": [85],
@@ -1991,13 +1991,13 @@ export const EXAM_RECURRENCE = {
         "cohorts": [85],
         "first": 85,
         "last": 85,
-        "items": 11,
+        "items": 18,
         "sat": {
           "85": {
             "midterm": ["equine-repro:105540", "equine-repro:105541", "equine-repro:105542", "equine-repro:105543", "equine-repro:202250", "equine-repro:211504"],
           },
         },
-        "unattributed": ["equine-repro:105479", "equine-repro:105480", "equine-repro:105481", "equine-repro:105482", "equine-repro:211501"],
+        "unattributed": ["equine-repro:105479", "equine-repro:105480", "equine-repro:105481", "equine-repro:105482", "equine-repro:211501", "equine-repro:220026", "equine-repro:220030", "equine-repro:220038", "equine-repro:220040", "equine-repro:220056", "equine-repro:220057", "equine-repro:220074"],
       },
       "eqrepro-surgery": {
         "cohorts": [],
@@ -2105,7 +2105,7 @@ export const EXAM_RECURRENCE = {
   },
   "food-industry": {
     "cohorts": [83, 84, 85],
-    "items": 20,
+    "items": 21,
     "topics": {
       "fiqc-feed-qc": {
         "cohorts": [85],
@@ -2153,10 +2153,10 @@ export const EXAM_RECURRENCE = {
         "cohorts": [85],
         "first": 85,
         "last": 85,
-        "items": 1,
+        "items": 2,
         "sat": {
           "85": {
-            "final": ["food-industry:106238"],
+            "final": ["food-industry:106238", "food-industry:220139"],
           },
         },
         "unattributed": [],
