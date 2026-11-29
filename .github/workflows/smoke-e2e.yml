@@ -50,10 +50,11 @@
 # specs at about 9). tests/unit/smoke-matrix.test.mjs fails if a runner is added
 # or removed without this list, or if `smoke` stops waiting for the e2e matrix.
 # Runners: chromium desktop, third 1; chromium desktop, third 2; chromium
-# desktop, third 3; chromium mobile, half 1; chromium mobile, half 2; webkit,
-# seventh 1; webkit, seventh 2; webkit, seventh 3; webkit, seventh 4; webkit,
-# seventh 5; webkit, seventh 6; webkit, seventh 7; firefox, fifth 1; firefox,
-# fifth 2; firefox, fifth 3; firefox, fifth 4; firefox, fifth 5.
+# desktop, third 3; chromium mobile, third 1; chromium mobile, third 2; chromium
+# mobile, third 3; webkit, seventh 1; webkit, seventh 2; webkit, seventh 3;
+# webkit, seventh 4; webkit, seventh 5; webkit, seventh 6; webkit, seventh 7;
+# firefox, fifth 1; firefox, fifth 2; firefox, fifth 3; firefox, fifth 4;
+# firefox, fifth 5.
 #
 # 2026-11-11, later: WebKit in quarters and Firefox in thirds. Measured on run
 # 43028284316, the first with chromium in halves (job minutes, then the
@@ -68,7 +69,7 @@
 # (shards cut the test list, not the minutes, so one can run longer), and the
 # slowest job should be about 9.9 (chromium desktop half 1).
 #
-# 2026-11-30: chromium desktop in thirds, WebKit in sevenths, Firefox in fifths.
+# 2026-11-30: chromium in thirds, WebKit in sevenths, Firefox in fifths.
 # Over the twelve runs of 29 Nov from 14:01 to 21:20 UTC (Playwright suite step
 # minutes), a WebKit quarter passed 9 of the 13 minutes in ten runs (quarter 1
 # took 8.7-13.1) and a Firefox third in ten (7.8-11.5). Quarter 1 ran out of the
@@ -83,9 +84,12 @@
 # runs), the slowest fifth 6.2-7.8. Chromium runs two workers, so its shards
 # were priced at each run's own minutes per summed test minute: over 15 runs a
 # chromium desktop half passed 9 in three (its own run time 6.5-9.2), and the
-# slowest third would take 4.5-6.5. Chromium mobile's halves stayed under 9
-# (6.3-8.7), and the duration budget step warns if one passes it. Six more
-# runners (17 in all) at about 4 minutes of setup each: about 24 more
+# slowest third would take 4.5-6.5. A chromium mobile half never passed 9
+# (slowest 6.3-8.9 over 16 runs), but the slower half took 8.3 or more in seven
+# of them, 8.9 on run 46321802199: on a runner as slow as WebKit sixth 1's,
+# whose tests took 1.4 times as long as on main's run, it would take about 12.5
+# of the 13. So chromium mobile went to thirds as well, slowest 4.3-6.5. Seven
+# more runners (18 in all) at about 4 minutes of setup each: about 28 more
 # job-minutes a run.
 #
 # The job named `smoke` below is what Vercel and branch protection wait for;
@@ -442,18 +446,24 @@ jobs:
             project: chromium-desktop
             shard: 3/3
             report: chromium-desktop-3
-          - label: chromium mobile, half 1
+          - label: chromium mobile, third 1
             group: chromium
             browsers: chromium
             project: chromium-mobile
-            shard: 1/2
+            shard: 1/3
             report: chromium-mobile-1
-          - label: chromium mobile, half 2
+          - label: chromium mobile, third 2
             group: chromium
             browsers: chromium
             project: chromium-mobile
-            shard: 2/2
+            shard: 2/3
             report: chromium-mobile-2
+          - label: chromium mobile, third 3
+            group: chromium
+            browsers: chromium
+            project: chromium-mobile
+            shard: 3/3
+            report: chromium-mobile-3
           - label: webkit, seventh 1
             group: gl
             browsers: webkit

@@ -140,11 +140,11 @@ test('every engine runs on runners of its own, the software-GL ones on one worke
   // five runs (14 Oct): one project per runner, the connected specs on one. On
   // 11 Nov chromium desktop took 12.8 minutes against Playwright's 13-minute
   // globalTimeout: each Chromium project is now in halves. 30 Nov: a chromium desktop half passed 9 of the
-  // 13 minutes in three of 15 runs, so chromium desktop is in thirds (the mobile halves stayed under 9).
+  // 13 minutes in three of 15 runs, and a chromium mobile half took 8.9 with no room left: both in thirds.
   const chromium = entries.filter((e) => e.group === 'chromium');
   assert.deepEqual(chromium.map((e) => `${e.project} ${e.shard}`).sort(),
-    ['chromium-desktop 1/3', 'chromium-desktop 2/3', 'chromium-desktop 3/3', 'chromium-mobile 1/2',
-      'chromium-mobile 2/2']);
+    ['chromium-desktop 1/3', 'chromium-desktop 2/3', 'chromium-desktop 3/3', 'chromium-mobile 1/3',
+      'chromium-mobile 2/3', 'chromium-mobile 3/3']);
   assert.equal(chromium.filter((e) => e.connected).length, 1, 'the connected bundle and specs run on one Chromium runner');
   assert.equal(entries.filter((e) => e.connected).length, 1);
   const steps = e2e.split(/\n\s*- name: /);
