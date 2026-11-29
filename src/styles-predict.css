@@ -31,9 +31,9 @@
   padding: 0;
   list-style: none;
 }
-.vmx-predict-files button {
+.vmx-predict-file {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1fr);
   grid-template-areas: 'icon name' 'icon meta';
   column-gap: 10px;
   align-items: center;
@@ -49,16 +49,41 @@
   cursor: pointer;
   transition: border-color var(--vm-dur-fade) var(--vm-ease-press), transform var(--vm-dur-press) var(--vm-ease-press);
 }
-.vmx-predict-files button svg { grid-area: icon; width: 18px; height: 18px; color: var(--clr-gold-text); }
+.vmx-predict-file > svg { grid-area: icon; justify-self: center; width: 18px; height: 18px; color: var(--clr-gold-text); }
+.vmx-predict-file > .vmx-dl-ring { width: 20px; height: 20px; }
 .vmx-predict-file-name { grid-area: name; font-size: 15px; font-weight: 600; line-height: 1.3; }
-.vmx-predict-file-meta { grid-area: meta; font-size: 14px; line-height: 1.3; color: var(--clr-ink-soft); }
+/* Tabular figures: the percentage and byte count change four times a second without the line jittering. */
+.vmx-predict-file-meta { grid-area: meta; font-size: 14px; line-height: 1.3; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 .vmx-predict-file-meta:empty { display: none; }
-.vmx-predict-files button:hover { border-color: var(--clr-gold); }
-.vmx-predict-files button:active { transform: scale(0.985); }
+button.vmx-predict-file:hover, .vmx-predict-file.is-reading, .vmx-predict-file.is-ready { border-color: var(--clr-gold); }
+button.vmx-predict-file:active { transform: scale(0.985); }
 .vmx-predict-files button:focus-visible { outline: 3px solid var(--clr-gold-soft); outline-offset: 2px; }
-.vmx-predict-files button[aria-busy='true'] { cursor: progress; opacity: 0.72; }
+.vmx-predict-file[aria-busy='true'] { cursor: progress; opacity: 0.72; }
+/* Ready: the book's name over its two hand-offs, each a full touch target. */
+.vmx-predict-file.is-ready { grid-template-areas: 'icon name' 'icon acts'; row-gap: 8px; cursor: default; }
+/* While reading, the progress line takes the height the two buttons will take, so the row does not grow
+   under the next row's finger when the file arrives. */
+.vmx-predict-file.is-reading { row-gap: 8px; }
+.vmx-predict-file.is-reading .vmx-predict-file-meta { display: flex; align-items: center; min-height: 44px; }
+.vmx-predict-file-acts { grid-area: acts; display: flex; flex-wrap: wrap; gap: 6px; }
+.vmx-predict-file-acts button, .vmx-predict-files-retry {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--clr-border);
+  border-radius: 999px;
+  background: var(--clr-surface);
+  color: var(--clr-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.vmx-predict-file-acts .is-main { border-color: var(--clr-ink); background: var(--clr-ink); color: var(--clr-bg); }
 /* Always drawn, one line tall: a live region that appears and fills in the same step is often not read out. */
 .vmx-predict-files-note { margin: 8px 0 0; min-height: 1.5em; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
+.vmx-predict-files-retry { margin-top: 6px; }
+.vmx-predict-files-retry[aria-disabled="true"] { cursor: progress; opacity: 0.6; }
 
 /* The poster */
 .vmx-predict-hero {

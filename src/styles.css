@@ -6574,8 +6574,32 @@ body.vmx-reading .vmx-pdf-body {
 .vmx-lect-doc.is-icon { display: inline-flex; align-items: center; padding: 4px 7px; }
 .vmx-lect-doc.is-icon svg { width: 13px; height: 13px; }
 .vmx-lect-doc.is-icon.is-busy { opacity: .5; cursor: progress; }
+.vmx-lect-doc.is-icon .vmx-dl-ring { width: 15px; height: 15px; }
 .vmx-lect-doc:disabled { cursor: default; }
-.vmx-lect-dl-note { margin: 0 0 6px; font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-lect-dl-note { margin: 8px 0 0; font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-lect-ready { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+/* On a touchscreen the slide buttons are full touch targets: the arrow also stops a read in progress.
+   They leave a phone's cover too narrow for the date beside them, so the date keeps one line and the
+   buttons wrap under it. */
+@media (pointer: coarse) {
+  .vmx-lect-cover-foot { flex-wrap: wrap; }
+  .vmx-lect-cover .vmx-lect-cover-foot .s { white-space: nowrap; }
+  .vmx-lect-doc-set .vmx-lect-doc { min-height: var(--touch-min); }
+  .vmx-lect-doc.is-icon { min-width: var(--touch-min); justify-content: center; }
+}
+.vmx-lect-ready li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.vmx-lect-ready .t { flex: 1 1 100%; font-size: 14px; font-weight: 600; }
+/* The download ring (DownloadGlyph.jsx). The page paints progress every 250 ms; the arc glides between paints. */
+.vmx-dl-ring { fill: none; transform: rotate(-90deg); }
+.vmx-dl-ring-track { stroke: currentColor; stroke-opacity: .22; stroke-width: 2.4; }
+.vmx-dl-ring-arc { stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; transition: stroke-dasharray 250ms linear; }
+.vmx-dl-ring-stop { fill: currentColor; }
+.vmx-dl-ring.is-unknown { animation: vmx-dl-turn 1s linear infinite; }
+@keyframes vmx-dl-turn { to { transform: rotate(270deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .vmx-dl-ring-arc { transition: none; }
+  .vmx-dl-ring.is-unknown { animation: none; }
+}
 .vmx-lect-cover img, .vmx-lect-cover-blank {
   display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover;
   background: var(--clr-surface); border-bottom: 1px solid var(--clr-border);
@@ -7943,31 +7967,8 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 
 /* ── Profile hub ──────────────────────────────────────────────────────── */
 .vmx-profile-card { margin-bottom: var(--space-4); }
-.vmx-profile-identity { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2) var(--space-3); align-items: center; }
-.vmx-profile-avatar {
-  width: var(--touch-min);
-  height: var(--touch-min);
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--clr-surface-2);
-  color: var(--clr-sage-text);
-  font-size: 24px;
-  line-height: 1;
-}
-.vmx-profile-who { min-width: 0; }
 .vmx-profile-name { font-size: var(--text-md); font-weight: 600; line-height: 1.45; color: var(--clr-ink); }
-.vmx-profile-note { margin-top: 2px; font-size: var(--text-sm); line-height: 1.6; color: var(--clr-ink-soft); }
 .vmx-profile-signin { margin-top: var(--space-2); }
-.vmx-level {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-1) var(--space-2);
-  align-items: center;
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--clr-border);
-}
 .vmx-level-badge {
   display: inline-flex;
   align-items: center;
@@ -7981,15 +7982,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.vmx-level-meta { font-size: var(--text-sm); color: var(--clr-ink-soft); }
-.vmx-level-bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--clr-surface-2); overflow: hidden; }
-.vmx-level-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--clr-sage); }
-.vmx-profile-stats { margin-bottom: var(--space-3); }
-.vmx-week { margin: var(--space-3) 0 var(--space-2); }
-.vmx-week-head { display: flex; justify-content: space-between; margin-bottom: var(--space-2); font-size: var(--text-sm); color: var(--clr-ink-soft); }
-.vmx-week-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); }
-.vmx-week-strip li { display: grid; justify-items: center; gap: 3px; }
-.vmx-week-dow { font-size: var(--text-sm); color: var(--clr-ink-soft); }
 .vmx-week-day {
   width: 30px;
   height: 30px;
@@ -8001,8 +7993,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
-.vmx-week-strip li.is-on .vmx-week-day { background: var(--clr-sage); color: var(--clr-sage-on); font-weight: 700; }
-.vmx-week-strip li.is-today .vmx-week-day { box-shadow: 0 0 0 2px var(--clr-surface), 0 0 0 4px var(--clr-sage); }
 .vmx-week-count { min-height: 1.2em; font-size: var(--text-xs); color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 .vmx-activity { list-style: none; margin: 0; padding: 0; }
 .vmx-activity-row {

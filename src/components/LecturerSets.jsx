@@ -12,7 +12,7 @@
 // lecturer's format yet, the card says so and offers the mixed set instead of
 // opening an empty session.
 // ============================================================
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { lecturerSetFor, FORMAT_LABEL, lecturerTopics } from '../data/lecturer-sets.js';
 import { scopeForPhase, EXAM_SCOPE_LABEL } from '../lib/exam-scope.js';
 import { oldYearTag, termYearLabel } from '../lib/current-phase.js';
@@ -21,32 +21,15 @@ import { LECTURE_COVERS } from '../data/art.js';
 import { RevealTimingToggle, REVEAL_ROW, REVEAL_END, REVEAL_LABELS, writeRevealTiming } from './AnswerReveal.jsx';
 import { Q_COUNTS_BY_TOPIC_BY_KIND_BY_SCOPE, Q_PAST_PAPER_COUNTS_BY_TOPIC_BY_KIND_BY_SCOPE } from '../data/q-kind-counts.generated.js';
 import { lecturerCount } from '../lib/lecturer-count.js';
+import { saveBlob } from '../lib/doc-download.js';
+import { useDocDownload, thaiMessage } from '../hooks/useDocDownload.js';
+import { DownloadGlyph, DoneGlyph, ProgressRing } from './DownloadGlyph.jsx';
 
 const TH_MONTH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 function thaiDate(iso, withYear = false) {
   const [y, m, d] = String(iso || '').split('-').map(Number);
   return m ? `${d} ${TH_MONTH[m - 1]}${withYear && y ? ` ${y + 543}` : ''}` : '';
 }
-
-// Save bytes under a name. Eight lines kept here rather than importing
-// pdf-export.js, which would drag pdf-lib into this lazy chunk.
-function saveBlob(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.rel = 'noopener';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
-const DownloadGlyph = () => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 12.5h11" />
-  </svg>
-);
 
 export default function LecturerSets({ subject, topics = [], onStart, onOpenInstructor, onOpenDoc = null, selectedYear = null, selectedPhase = null, instantFeedback = true, setInstantFeedback = null }) {
   const set = lecturerSetFor(subject, selectedYear, selectedPhase);
@@ -66,15 +49,17 @@ export default function LecturerSets({ subject, topics = [], onStart, onOpenInst
     return () => { live = false; };
   }, [wantDocs]);
   const openDeckDoc = (doc) => { recordRecentDoc(doc); onOpenDoc(readerPayload(doc)); };
-  // The file itself, saved under the deck's title. The library mints a
-  // same-origin URL for its own storage (so the bytes can be fetched and
-  // named); a Google Drive document is opened in a new tab instead.
+  // The file itself, saved under the deck's title. On a phone or tablet it is
+  // read here and offered to share or save (useDocDownload); on a desktop the
+  // library mints a same-origin URL for its own storage (so the bytes can be
+  // fetched and named); a Google Drive document is opened in a new tab instead.
   const [dlSlug, setDlSlug] = useState(null);
-  const [dlNote, setDlNote] = useState('');
+  const dl = useDocDownload(resolveDocUrl, { onDone: recordRecentDoc });
+  const shownNote = useRef(null);
   const downloadDeck = async (doc) => {
-    if (dlSlug) return;
+    if (dl.take(doc, `${doc.title}.pdf`) || dlSlug) return;
     setDlSlug(doc.slug);
-    setDlNote('');
+    dl.say('');
     try {
       const url = await resolveDocUrl(doc);
       if (doc.storage_provider === 'google-drive') {
@@ -105,8 +90,7 @@ export default function LecturerSets({ subject, topics = [], onStart, onOpenInst
         document.body.appendChild(a);
         a.click();
         a.remove();
-        setDlNote('เริ่มดาวน์โหลดแล้ว ไฟล์จะอยู่ในรายการดาวน์โหลดของเบราว์เซอร์');
-        setTimeout(() => setDlNote((cur) => (cur.startsWith('เริ่มดาวน์โหลด') ? '' : cur)), 6000);
+        dl.say('เริ่มดาวน์โหลดแล้ว ไฟล์จะอยู่ในรายการดาวน์โหลดของเบราว์เซอร์', { ttl: 6000, slug: doc.slug });
       } else {
         const res = await fetch(url);
         // The status code is not for the student. A refused, missing or
@@ -121,13 +105,30 @@ export default function LecturerSets({ subject, topics = [], onStart, onOpenInst
       }
       recordRecentDoc(doc);
     } catch (err) {
-      // The library's own messages are Thai (offline, no access); anything
-      // else (a parser, a network stack) is not for the student to read.
-      const msg = String(err?.message || '');
-      setDlNote(/[฀-๿]/.test(msg) ? msg : 'ดาวน์โหลดไม่สำเร็จ ลองอีกครั้ง');
+      dl.say(thaiMessage(err), { slug: doc.slug });
     } finally {
       setDlSlug(null);
     }
+  };
+
+  // The arrow; while the file is read here, a ring that fills (a tap stops it); then a tick.
+  const deckDownloadButton = (doc, title) => {
+    const st = dl.files[doc.slug];
+    const reading = st?.phase === 'reading';
+    const done = st?.phase === 'ready';
+    const pct = reading && st.total > 0 ? Math.min(100, Math.floor((st.loaded / st.total) * 100)) : null;
+    return (
+      <button
+        type="button"
+        className={`vmx-lect-doc is-icon${dlSlug === doc.slug ? ' is-busy' : ''}${st ? ` is-${st.phase}` : ''}`}
+        title={reading ? 'ยกเลิกการดาวน์โหลด' : done ? 'แชร์ไฟล์' : 'ดาวน์โหลดไฟล์ PDF'}
+        aria-label={reading ? `ยกเลิกการดาวน์โหลดสไลด์ ${title}` : done ? `แชร์ไฟล์สไลด์ ${title}` : `ดาวน์โหลดสไลด์ ${title}`}
+        disabled={dlSlug === doc.slug}
+        onClick={() => (reading ? dl.cancel(doc) : done ? dl.share(doc) : downloadDeck(doc))}
+      >
+        {reading ? <ProgressRing pct={pct} /> : st?.phase === 'ready' ? <DoneGlyph /> : <DownloadGlyph />}
+      </button>
+    );
   };
 
   if (!set || typeof onStart !== 'function') return null;
@@ -197,6 +198,9 @@ export default function LecturerSets({ subject, topics = [], onStart, onOpenInst
         // Two lecturers on one card: one profile button per name.
         const people = Array.isArray(lec.lecturers) && lec.lecturers.length ? lec.lecturers : [lec.lecturer];
         const names = people.length > 1 ? lec.name.split(' และ ') : [lec.name];
+        // A file read on this card is offered (and spoken of) under this card only, by the deck's own title.
+        const deckTitles = new Map(lec.sessions.flatMap((s) => s.decks.filter((d) => d.doc).map((d) => [d.doc, d.title || labelOf(d.topics[0])])));
+        const readyHere = [...deckTitles.keys()].filter((slug) => dl.files[slug]?.phase === 'ready').map((slug) => docsBySlug?.get(slug)).filter(Boolean);
         return (
           <article key={lec.id} className="vmx-lect" aria-label={lec.name}>
             <header className="vmx-lect-head">
@@ -251,16 +255,7 @@ export default function LecturerSets({ subject, topics = [], onStart, onOpenInst
                           <button type="button" className="vmx-lect-doc" title={doc.title} aria-label={`เปิดสไลด์ ${title}`} onClick={() => openDeckDoc(doc)}>
                             สไลด์ PDF
                           </button>
-                          <button
-                            type="button"
-                            className={`vmx-lect-doc is-icon${dlSlug === doc.slug ? ' is-busy' : ''}`}
-                            title="ดาวน์โหลดไฟล์ PDF"
-                            aria-label={`ดาวน์โหลดสไลด์ ${title}`}
-                            disabled={dlSlug === doc.slug}
-                            onClick={() => downloadDeck(doc)}
-                          >
-                            <DownloadGlyph />
-                          </button>
+                          {deckDownloadButton(doc, title)}
                         </span>
                       )}
                     </div>
@@ -268,8 +263,6 @@ export default function LecturerSets({ subject, topics = [], onStart, onOpenInst
                 );
               }))}
             </div>
-
-            {dlNote && <p className="vmx-lect-dl-note" role="status">{dlNote}</p>}
 
             <div className="vmx-lect-actions">
               <button
@@ -315,6 +308,36 @@ export default function LecturerSets({ subject, topics = [], onStart, onOpenInst
                 </button>
               )}
             </div>
+
+            {/* Below the practice buttons: a file that becomes ready, or a note that comes and goes, never
+                moves a button that starts a test from under a finger. */}
+            {readyHere.length > 0 && (
+              <ul className="vmx-lect-ready" role="list">
+                {readyHere.map((doc) => {
+                  const name = deckTitles.get(doc.slug);
+                  return (
+                    <li key={doc.slug}>
+                      <span className="t">{name}</span>
+                      <button type="button" className="vmx-lect-btn is-primary" aria-label={`แชร์ไฟล์ ${name}`} onClick={() => dl.share(doc)}>แชร์ไฟล์</button>
+                      {dl.canSave && <button type="button" className="vmx-lect-btn" aria-label={`บันทึกไฟล์ ${name}`} onClick={() => dl.save(doc)}>บันทึกไฟล์</button>}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {dl.note && (!dl.note.slug || deckTitles.has(dl.note.slug)) && (
+              <p className="vmx-lect-dl-note" role="status" ref={(el) => {
+                // A way out of an app's browser, or a failure, is the only answer to the tap, and on a tall card it
+                // lands below the screen: bring it up once, when it is new.
+                if (!el || dl.note === shownNote.current) return;
+                shownNote.current = dl.note;
+                if (dl.note.href || dl.note.error) el.scrollIntoView?.({ block: 'nearest' });
+              }}>
+                {dl.note.text}
+                {dl.note.href ? <> <a href={dl.note.href}>เปิดในเบราว์เซอร์เพื่อดาวน์โหลด PDF</a></> : null}
+              </p>
+            )}
           </article>
         );
       })}
