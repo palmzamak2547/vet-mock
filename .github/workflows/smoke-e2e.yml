@@ -50,9 +50,10 @@
 # specs at about 9). tests/unit/smoke-matrix.test.mjs fails if a runner is added
 # or removed without this list, or if `smoke` stops waiting for the e2e matrix.
 # Runners: chromium desktop, half 1; chromium desktop, half 2; chromium mobile,
-# half 1; chromium mobile, half 2; webkit, sixth 1; webkit, sixth 2; webkit,
-# sixth 3; webkit, sixth 4; webkit, sixth 5; webkit, sixth 6; firefox, fifth 1;
-# firefox, fifth 2; firefox, fifth 3; firefox, fifth 4; firefox, fifth 5.
+# half 1; chromium mobile, half 2; webkit, seventh 1; webkit, seventh 2; webkit,
+# seventh 3; webkit, seventh 4; webkit, seventh 5; webkit, seventh 6; webkit,
+# seventh 7; firefox, fifth 1; firefox, fifth 2; firefox, fifth 3; firefox,
+# fifth 4; firefox, fifth 5.
 #
 # 2026-11-11, later: WebKit in quarters and Firefox in thirds. Measured on run
 # 43028284316, the first with chromium in halves (job minutes, then the
@@ -67,17 +68,20 @@
 # (shards cut the test list, not the minutes, so one can run longer), and the
 # slowest job should be about 9.9 (chromium desktop half 1).
 #
-# 2026-11-30: WebKit in sixths and Firefox in fifths. Over the twelve runs of
+# 2026-11-30: WebKit in sevenths and Firefox in fifths. Over the twelve runs of
 # 29 Nov from 14:01 to 21:20 UTC (Playwright suite step minutes), a WebKit
 # quarter passed 9 of the 13 minutes in ten runs (quarter 1 took 8.7-13.1) and a
 # Firefox third in ten (7.8-11.5). Quarter 1 ran out of the 13 minutes on run
 # 46311621673: 169 tests passed or skipped, one did not run. Each split was then
 # priced from per-test durations: a shard's tests (playwright test --list
-# --shard) summed over the e2e-durations reports of 13 runs, which came within
-# 0.2 minutes of every measured step on run 46314924556. The slowest WebKit
-# sixth took 5.9-9.0, the slowest Firefox quarter 7.4-9.5 (past 9 in three
-# runs) and the slowest Firefox fifth 6.2-7.8. Four more runners (15 in all) at
-# about 4 minutes of setup each: about 16 more job-minutes a run.
+# --shard) summed over the e2e-durations reports of 14 runs, which came 0.1-0.3
+# minutes under every measured step on runs 46314924556 and 46316682166. The
+# slowest WebKit sixth took 5.9-9.0 and sixth 1 took 9.1 on its first run
+# (46316682166, no retries: every test about 1.4 times as slow as on main),
+# so WebKit went on to sevenths, slowest 5.4-7.7. The slowest Firefox quarter
+# took 7.4-9.5 (past 9 in three runs), the slowest fifth 6.2-7.8. Five more
+# runners (16 in all) at about 4 minutes of setup each: about 20 more
+# job-minutes a run.
 #
 # The job named `smoke` below is what Vercel and branch protection wait for;
 # it passes only when every runner passed.
@@ -436,42 +440,48 @@ jobs:
             project: chromium-mobile
             shard: 2/2
             report: chromium-mobile-2
-          - label: webkit, sixth 1
+          - label: webkit, seventh 1
             group: gl
             browsers: webkit
             project: webkit-mobile
-            shard: 1/6
+            shard: 1/7
             report: webkit-1
-          - label: webkit, sixth 2
+          - label: webkit, seventh 2
             group: gl
             browsers: webkit
             project: webkit-mobile
-            shard: 2/6
+            shard: 2/7
             report: webkit-2
-          - label: webkit, sixth 3
+          - label: webkit, seventh 3
             group: gl
             browsers: webkit
             project: webkit-mobile
-            shard: 3/6
+            shard: 3/7
             report: webkit-3
-          - label: webkit, sixth 4
+          - label: webkit, seventh 4
             group: gl
             browsers: webkit
             project: webkit-mobile
-            shard: 4/6
+            shard: 4/7
             report: webkit-4
-          - label: webkit, sixth 5
+          - label: webkit, seventh 5
             group: gl
             browsers: webkit
             project: webkit-mobile
-            shard: 5/6
+            shard: 5/7
             report: webkit-5
-          - label: webkit, sixth 6
+          - label: webkit, seventh 6
             group: gl
             browsers: webkit
             project: webkit-mobile
-            shard: 6/6
+            shard: 6/7
             report: webkit-6
+          - label: webkit, seventh 7
+            group: gl
+            browsers: webkit
+            project: webkit-mobile
+            shard: 7/7
+            report: webkit-7
           - label: firefox, fifth 1
             group: gl
             browsers: firefox
