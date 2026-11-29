@@ -232,6 +232,9 @@ export default defineConfig({
           if (id.includes('questions-y5-milk-meat-final-recall')) return 'data-q-y5-milk-meat-final-recall'
           if (id.includes('questions-y5-avian-final-recall')) return 'data-q-y5-avian-final-recall'
           if (id.includes('questions-y5-epid-final-recall')) return 'data-q-y5-epid-final-recall'
+          if (id.includes('questions-y5-equine-repro-final-predict')) return 'data-q-y5-equine-repro-final-predict'
+          if (id.includes('questions-y5-fiqc-final-predict')) return 'data-q-y5-fiqc-final-predict'
+          if (id.includes('questions-y5-epidem-final-predict')) return 'data-q-y5-epidem-final-predict'
           // The lecturer-string matcher is shared by the faculty directory and
           // by the slim name index (data/instructor-index.js). Unclaimed, Rollup
           // filed it inside data-instructors, so the index imported the 300 KB

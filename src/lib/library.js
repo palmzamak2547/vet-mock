@@ -811,6 +811,27 @@ export async function findLibraryDoc(slug) {
   }
 }
 
+// Several rows by slug, the database first: a book corrected and shelved again
+// must not come back from the device's snapshot with the old hash and size.
+// One request for all of them; if it fails, each slug falls back to
+// findLibraryDoc (snapshot, then the merged catalogue). null where none.
+export async function findLibraryDocsFresh(slugs) {
+  try {
+    const { hasSupabase, getSupabase } = await import('./supabase.js');
+    if (hasSupabase) {
+      const sb = await getSupabase();
+      const { data, error } = await sb.from('library_docs').select(CATALOG_COLUMNS).in('slug', slugs)
+        .abortSignal(AbortSignal.timeout(8000));
+      if (!error && Array.isArray(data)) {
+        const by = new Map(data.filter((d) => d.status !== 'archived')
+          .map((d) => [d.slug, { ...d, range_supported: String(d.storage_key || '').startsWith('archives/vca/') }]));
+        return slugs.map((s) => by.get(s) || null);
+      }
+    }
+  } catch { /* each slug's own lookup below still answers */ }
+  return Promise.all(slugs.map((s) => findLibraryDoc(s).catch(() => null)));
+}
+
 // Resolves a catalog row to a fetchable URL.
 //
 // R2 rows are signed per open by /api/library-file, which checks the session
