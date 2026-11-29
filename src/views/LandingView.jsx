@@ -88,6 +88,61 @@ export default function LandingView({
   const [restReady, setRestReady] = useState(false);
   // A same-page tap that comes before the rest has rendered waits here.
   const pendingSection = useRef('');
+  // A tap on a same-page link could still leave its section off its place under the nav. The smooth scroll
+  // is aimed where the section was at the tap, and with scroll anchoring off (styles-landing.css) nothing
+  // follows the section when the page above it changes height on the way: CI saw #progress end 967 px off
+  // on WebKit, on both tries of a run (29 Nov 2026). So for 15 s after the page first comes to rest, whenever
+  // it has stopped moving, a section that is off its place is put back, until the reader scrolls or presses a key.
+  const settleRun = useRef(0);
+  const scrollToSection = useCallback((target) => {
+    target.scrollIntoView({ behavior: reduce.current ? 'auto' : 'smooth', block: 'start' });
+    const run = ++settleRun.current;
+    const readerMoves = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    const quit = () => { if (settleRun.current === run) settleRun.current += 1; };
+    readerMoves.forEach((type) => window.addEventListener(type, quit, { capture: true, passive: true }));
+    let end = performance.now() + 15000;
+    let lastY = window.scrollY;
+    let stillSince = performance.now();
+    let stillFrames = 0;
+    let moved = false;
+    let settled = false;
+    const tick = (now) => {
+      if (settleRun.current !== run || now > end) {
+        readerMoves.forEach((type) => window.removeEventListener(type, quit, { capture: true }));
+        return;
+      }
+      if (window.scrollY !== lastY) {
+        // Once the page has come to rest, a move this code did not make is the reader's own, except the
+        // browser pulling the scroll back to the end of a page that got shorter.
+        if (settled && !(window.scrollY < lastY
+          && window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 1)) quit();
+        moved = true;
+        lastY = window.scrollY;
+        stillSince = now;
+        stillFrames = 0;
+      } else if ((stillFrames += 1) >= 3 && now - stillSince > (moved ? 200 : 1000)) {
+        // At rest the section is measured at most five times a second: reading the layout on every frame
+        // would slow the page's own motion. A smooth scroll that has not moved the page within a second
+        // is not waited for.
+        const box = target.getClientRects()[0];
+        if (!box) {
+          quit(); // The section is no longer drawn: the reader has left the landing.
+        } else {
+          if (!settled) end = now + 15000;
+          settled = true;
+          const off = box.top - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
+          if (Math.abs(off) > 1) {
+            window.scrollBy(0, off);
+            lastY = window.scrollY;
+          }
+        }
+        stillSince = now;
+        stillFrames = 0;
+      }
+      window.requestAnimationFrame(tick);
+    };
+    window.requestAnimationFrame(tick);
+  }, []);
   useEffect(() => {
     let timer = 0;
     const raf = window.requestAnimationFrame(() => {
@@ -104,8 +159,9 @@ export default function LandingView({
     if (!id && window.location.hash.length > 1) {
       try { id = decodeURIComponent(window.location.hash.slice(1)); } catch { id = ''; }
     }
-    if (id) document.getElementById(id)?.scrollIntoView({ behavior: reduce.current ? 'auto' : 'smooth', block: 'start' });
-  }, [restReady]);
+    const target = id ? document.getElementById(id) : null;
+    if (target) scrollToSection(target);
+  }, [restReady, scrollToSection]);
   useLandingMotion(restReady);
 
   // ---- UI state ----
@@ -168,7 +224,7 @@ export default function LandingView({
       return;
     }
     const go = () => {
-      target.scrollIntoView({ behavior: reduce.current ? 'auto' : 'smooth', block: 'start' });
+      scrollToSection(target);
       if (id === 'lp-main') {
         if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
         target.focus({ preventScroll: true });

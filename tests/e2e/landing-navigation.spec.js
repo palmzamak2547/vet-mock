@@ -60,6 +60,31 @@ test.describe('at desktop width', () => {
     }
   });
 
+  // A section that the page moves after the tap brought it to rest is put back under the nav. Before 5.324.0
+  // it stayed where the move left it: with scroll anchoring off nothing followed it, and on WebKit in CI
+  // #progress ended 967 px off on both tries of a run (29 Nov 2026).
+  test('a section moved by the page after the tap is put back under the nav', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/?e2e-fresh=1');
+    await page.locator('#subjects').waitFor();
+    await page.locator('.lp-navlink[href="#progress"]').click();
+    await arrives(page, '#progress');
+    await page.evaluate(() => {
+      const late = document.createElement('div');
+      late.id = 'e2e-late';
+      // Taller than what is left of the page below the view, so taking it away later moves the scroll.
+      const room = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+      late.style.height = `${Math.ceil(room) + 600}px`;
+      document.getElementById('subjects').before(late);
+    });
+    await arrives(page, '#progress');
+    // Taken away again, the page ends above the scroll position and the browser pulls the scroll back to the
+    // new end itself. That move is not the reader's, so the section is still put back.
+    await page.evaluate(() => document.getElementById('e2e-late').remove());
+    await arrives(page, '#progress');
+    expect(new URL(page.url()).pathname).toBe('/');
+  });
+
   test('the skip link moves focus to the landing content', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/?e2e-fresh=1');
