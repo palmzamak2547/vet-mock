@@ -3,8 +3,8 @@
 // ============================================================
 // The landing's Lab film used to develop by animating a CSS filter (brightness
 // and contrast, over 2 s). On the CI image, WebKit stopped the whole landing
-// page, frames and scripts alike, near the end of that transition in about half
-// the runs of the desktop nav loop: main's Smoke e2e for 5.325.0 failed on both
+// page, frames and scripts alike, near the end of that transition in about 40%
+// of the runs of the desktop nav loop: main's Smoke e2e for 5.325.0 failed on both
 // attempts that way. Repeated 12 times per variant there, the page as it was
 // failed 4 to 6 times, the same page with the film's filter held still or
 // removed failed none of 24, and the WebGL skulls, the tour video, backdrop
