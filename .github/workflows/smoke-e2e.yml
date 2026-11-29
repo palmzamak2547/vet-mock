@@ -76,12 +76,12 @@
 # priced from per-test durations: a shard's tests (playwright test --list
 # --shard) summed over the e2e-durations reports of 14 runs, which came 0.1-0.3
 # minutes under every measured step on runs 46314924556 and 46316682166. The
-# slowest WebKit sixth took 5.9-9.0 and sixth 1 took 9.1 on its first run
-# (46316682166, no retries: every test about 1.4 times as slow as on main),
-# so WebKit went on to sevenths, slowest 5.4-7.7. The slowest Firefox quarter
-# took 7.4-9.5 (past 9 in three runs), the slowest fifth 6.2-7.8. Five more
-# runners (16 in all) at about 4 minutes of setup each: about 20 more
-# job-minutes a run.
+# slowest WebKit sixth took 5.9-9.0, and sixth 1 took 9.1 on its first run
+# (46316682166) with no retries: its tests ran 8.9 minutes there and 6.3 on
+# run 46314924556. So WebKit went on to sevenths, slowest 5.4-7.7. The slowest
+# Firefox quarter took 7.4-9.5 (past 9 in three runs), the slowest fifth
+# 6.2-7.8. Five more runners (16 in all) at about 4 minutes of setup each:
+# about 20 more job-minutes a run.
 #
 # The job named `smoke` below is what Vercel and branch protection wait for;
 # it passes only when every runner passed.
