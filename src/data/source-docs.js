@@ -893,7 +893,7 @@ export const SOURCE_DOCS = [
   // Vet 85 folder: their final summary with pink stars, 7 pages.
   {
     slug: 'eqrepro-final-summary-vet85', subject: 'equine-repro', title: "สรุปปลายภาค Equine Repro ของ Vet 85",
-    match: /สรุปปลายภาค Equine Repro ของ Vet 85/,
+    match: /สรุปปลายภาค Equine Repro ของ Vet 85|สรุปปลายภาครุ่น 85|สรุปรุ่น 85/,
     editions: [{ id: '7p', pages: 7 }],
   },
   // Aquatic Medicine FINAL sources, 31 ต.ค. 2569: the 2569 library decks by their titles, the 2024 decks and the seniors' files.
@@ -1458,6 +1458,12 @@ export const SOURCE_DOCS = [
     match: /mini survival kit ปลายภาค FIQC ในโฟลเดอร์ Vet 84/i,
     editions: [{ id: '9p', pages: 9 }],
   },
+  // The FIQC final pack (Drive, VetMock folder, file 09 Food Industry, 94 pages): seniors' pages for the 3 Dec paper.
+  {
+    slug: 'fiqc-final-pack-2569', subject: 'food-industry', title: "ชุดรวมหน้าสรุปของรุ่นพี่ Food Industry ปลายภาค 2569 (ชุด 09)",
+    match: /ชีทรุ่นพี่ 09/,
+    editions: [{ id: '94p', pages: 94 }],
+  },
   // Veterinary Epidemiology FINAL sources, 1 พ.ย. 2569: the 2569 library decks by their titles, the older decks and the seniors' files.
   {
     slug: 'epid-surveillance-2569', subject: 'epidemiology', title: "1. Animal disease surveillance SJ 2026",
@@ -1592,7 +1598,7 @@ export const SOURCE_DOCS = [
   // Veterinary Epidemiology: the Vet 85 final summary a batch B sighting cites.
   {
     slug: 'epid-final-summary-vet85', subject: 'epidemiology', title: "ลำบากวิทยา (สรุปและบันทึกหลังสอบปลายภาค Epidemiology ของ Vet 85)",
-    match: /สรุปและบันทึกหลังสอบปลายภาคของ Vet 85|สรุปวิชา Epidemiology ฉบับพิมพ์ในชุดไฟล์ของ Vet 85/i,
+    match: /สรุปและบันทึกหลังสอบปลายภาคของ Vet 85|สรุปวิชา Epidemiology ฉบับพิมพ์ในชุดไฟล์ของ Vet 85|ลำบากวิทยา\.pdf/i,
     editions: [{ id: '12p', pages: 12 }],
   },
   // Veterinary Epidemiology: the 2567 decks of the Vet 84 pack under their "ชุดปี 2567" wording, the 2569 decks
@@ -1624,7 +1630,7 @@ export const SOURCE_DOCS = [
   },
   {
     slug: 'epid-gov-policy-2024', subject: 'epidemiology', title: "นโยบายภาครัฐ และการป้องกัน ควบคุมและกำจัดโรคระบาดสัตว์ (deck 2024)",
-    match: /(?<!\d)12 - นโยบายภาครัฐ และการป้องกัน ควบคุมและกำจัดโรคระบาดสัตว์ deck 2024|สไลด์นโยบายภาครัฐและการป้องกัน ควบคุมและกำจัดโรคระบาดสัตว์ ชุดปี 2567/i, // sunsun84/12 - นโยบายภาครัฐ และการป้องกัน ควบคุมและกำจัดโรคระบาดสัตว์ .pdf
+    match: /(?<!\d)12 - นโยบายภาครัฐ และการป้องกัน ควบคุมและกำจัดโรคระบาดสัตว์ deck 2024|สไลด์นโยบายภาครัฐและการป้องกัน ควบคุมและกำจัดโรคระบาดสัตว์ ชุดปี 2567|สำเนาสไลด์นโยบายภาครัฐของรุ่นพี่ Vet 84/i, // sunsun84/12 - นโยบายภาครัฐ และการป้องกัน ควบคุมและกำจัดโรคระบาดสัตว์ .pdf
     editions: [{ id: '43p', pages: 43 }],
   },
   {
@@ -1634,7 +1640,7 @@ export const SOURCE_DOCS = [
   },
   {
     slug: 'epid-ppp-2024', subject: 'epidemiology', title: "Public Private Partnership PPP (deck 2024)",
-    match: /(?<!\d)13 - Public Private Partnership PPP|สไลด์ Public Private Partnership PPP ชุดปี 2567/i, // sunsun84/13 - Public Private Partnership PPP.pdf
+    match: /(?<!\d)13 - Public Private Partnership PPP|สไลด์ Public Private Partnership PPP ชุดปี 2567|สำเนา Public Private Partnership PPP ของรุ่นพี่/i, // sunsun84/13 - Public Private Partnership PPP.pdf
     editions: [{ id: '11p', pages: 11 }],
   },
   {
@@ -1644,7 +1650,7 @@ export const SOURCE_DOCS = [
   },
   {
     slug: 'epid-fmd-strategy-2024', subject: 'epidemiology', title: "นโยบายการกำจัดโรคปากและเท้าเปื่อยของประเทศไทย (ยุทธศาสตร์ FMD, deck 2024)",
-    match: /(?<!\d)15 - ยุทธศาสตร์ FMD240909|สไลด์นโยบายการกำจัดโรคปากและเท้าเปื่อยของประเทศไทย \(ไฟล์ยุทธศาสตร์ FMD\) ชุดปี 2567/i, // sunsun84/15 - ยุทธศาสตร์ FMD240909.pdf
+    match: /(?<!\d)15 - ยุทธศาสตร์ FMD240909|สไลด์นโยบายการกำจัดโรคปากและเท้าเปื่อยของประเทศไทย \(ไฟล์ยุทธศาสตร์ FMD\) ชุดปี 2567|สำเนาสไลด์ยุทธศาสตร์ FMD ของรุ่นพี่/i, // sunsun84/15 - ยุทธศาสตร์ FMD240909.pdf
     editions: [{ id: '57p', pages: 57 }],
   },
   {
@@ -1691,6 +1697,21 @@ export const SOURCE_DOCS = [
     slug: 'epid-intro-2569', subject: 'epidemiology', title: "Introduction to Epidemiology 2569 (NC)",
     match: /Introduction to Epidemiology 2569 \(NC\)/i, // 1_vet epidem intro 150526.pdf on Palm's Drive (Y.5 Term1 Mid, Epidemiology); the library has no copy
     editions: [{ id: '26p', pages: 26 }],
+  },
+  {
+    slug: 'epid-basic-concepts-2569', subject: 'epidemiology', title: "Basic Concepts in Epidemiology 2569 (NC)",
+    match: /Basic Concepts in Epidemiology 2569 \(NC\)/i, // this year's slides of the basic-concepts session, cited by the final practice set
+    editions: [{ id: '30p', pages: 30 }],
+  },
+  {
+    slug: 'epid-module2-lecture-2569', subject: 'epidemiology', title: "Intro. to Module 2 lecture slides 2569",
+    match: /Intro\. to Module 2 lecture slides 2569/i, // the in-class slides that open Module 2, cited by the final practice set
+    editions: [{ id: '34p', pages: 34 }],
+  },
+  {
+    slug: 'epid-module1-web-2569', subject: 'epidemiology', title: "Module 1 FMD diagnostic tools (course web pages 2569)",
+    match: /Module 1 FMD diagnostic tools \(course web pages 2569\)/i, // the course's own Module 1 web pages, saved as 46 pages, cited by the final practice set
+    editions: [{ id: '46p', pages: 46 }],
   },
   {
     slug: 'epid-poster-control-2569', subject: 'epidemiology', title: "หลักระบาดวิทยาสู่การควบคุมโรค — กาฬโรคแอฟริกาในม้า (โปสเตอร์ 2569)",

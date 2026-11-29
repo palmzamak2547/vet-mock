@@ -19,9 +19,9 @@ import { QB, loadQB } from '../../src/data/questions.js';
 import { isPastPaperQuestion } from '../../src/lib/question-metadata.js';
 import { isQuestionDeliverable } from '../../src/data/question-delivery.generated.js';
 
-// This year's session: written from its recording or slides, a quiz the lecturer set in class, or written to the
-// format the class LINE announced for this paper.
-const FRESH = /^(เขียนขึ้นจากเลคเชอร์ .+ ปี 2569 เรื่อง |ควิซในคาบ .+ ของ Vet 86|แนวข้อสอบ .+ 2569 ที่รุ่นแจ้งในกลุ่มไลน์ชั้นปี)/;
+// This year's session: written from its recording or slides, a quiz the lecturer set in class or on the course's
+// own dashboard this year, or written to the format the class LINE announced for this paper.
+const FRESH = /^(เขียนขึ้นจากเลคเชอร์ .+ ปี 2569 เรื่อง |ควิซในคาบ .+ ของ Vet 86|ควิซท้ายโมดูลบนแดชบอร์ดรายวิชา .+ ปี 2569|แนวข้อสอบ .+ 2569 ที่รุ่นแจ้งในกลุ่มไลน์ชั้นปี)/;
 
 test('every predicted question is a real, deliverable question of its part', async () => {
   await loadQB();
@@ -30,6 +30,10 @@ test('every predicted question is a real, deliverable question of its part', asy
     const byId = new Map(ofSubject.map((q) => [q.id, q]));
     const seen = new Set();
     for (const part of set.parts) {
+      // One topic, or the list a part spanning several sessions names; never both, never empty.
+      assert.ok((part.topic === undefined) !== (part.topics === undefined), `${part.id}: topic or topics, not both`);
+      const topics = part.topics ?? [part.topic];
+      assert.ok(topics.length > 0 && topics.every((t) => typeof t === 'string' && t), `${part.id}: topics`);
       assert.equal(part.ids.length, part.count, `${part.id}: serves ${part.ids.length}, says ${part.count}`);
       if (part.announced !== undefined) {
         assert.ok(Number.isInteger(part.announced) && part.announced > part.count,
@@ -43,7 +47,7 @@ test('every predicted question is a real, deliverable question of its part', asy
         seen.add(id);
         assert.equal(ofSubject.filter((q) => q.id === id).length, 1, `${label} is not exactly one question`);
         const q = byId.get(id);
-        assert.equal(q.topic, part.topic, `${label} topic`);
+        assert.ok(topics.includes(q.topic), `${label} topic ${q.topic} is not one of the part's`);
         assert.equal(q.type, part.format, `${label} format`);
         assert.ok(isQuestionDeliverable(q), `${label} is blocked from delivery`);
       }
