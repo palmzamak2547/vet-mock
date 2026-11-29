@@ -50,9 +50,9 @@
 # specs at about 9). tests/unit/smoke-matrix.test.mjs fails if a runner is added
 # or removed without this list, or if `smoke` stops waiting for the e2e matrix.
 # Runners: chromium desktop, half 1; chromium desktop, half 2; chromium mobile,
-# half 1; chromium mobile, half 2; webkit, quarter 1; webkit, quarter 2; webkit,
-# quarter 3; webkit, quarter 4; firefox, third 1; firefox, third 2; firefox,
-# third 3.
+# half 1; chromium mobile, half 2; webkit, sixth 1; webkit, sixth 2; webkit,
+# sixth 3; webkit, sixth 4; webkit, sixth 5; webkit, sixth 6; firefox, quarter
+# 1; firefox, quarter 2; firefox, quarter 3; firefox, quarter 4.
 #
 # 2026-11-11, later: WebKit in quarters and Firefox in thirds. Measured on run
 # 43028284316, the first with chromium in halves (job minutes, then the
@@ -66,6 +66,17 @@
 # four is about 6.4 a quarter and Firefox's 16.0 over three about 5.3 a third
 # (shards cut the test list, not the minutes, so one can run longer), and the
 # slowest job should be about 9.9 (chromium desktop half 1).
+#
+# 2026-11-30: WebKit in sixths and Firefox in quarters. Over the twelve runs of
+# 29 Nov from 14:01 to 21:20 UTC (Playwright suite step minutes), a WebKit
+# quarter passed 9 of the 13 minutes in ten runs (quarter 1 took 8.7-13.1) and a
+# Firefox third in ten (7.8-11.5). Quarter 1 ran out of the 13 minutes on run
+# 46311621673: 169 tests passed or skipped, one did not run. WebKit's suite took
+# 30.0-41.0 minutes a run and Firefox's 25.5-30.5, so about 6 a sixth and 7 a
+# quarter; the first sixth's tests were 71% of quarter 1's time, about 9.3 in
+# the slowest run. Three more runners (14 in all) at about 4 minutes of setup
+# each: about 12 more job-minutes a run.
+#
 # The job named `smoke` below is what Vercel and branch protection wait for;
 # it passes only when every runner passed.
 #
@@ -423,48 +434,66 @@ jobs:
             project: chromium-mobile
             shard: 2/2
             report: chromium-mobile-2
-          - label: webkit, quarter 1
+          - label: webkit, sixth 1
             group: gl
             browsers: webkit
             project: webkit-mobile
-            shard: 1/4
+            shard: 1/6
             report: webkit-1
-          - label: webkit, quarter 2
+          - label: webkit, sixth 2
             group: gl
             browsers: webkit
             project: webkit-mobile
-            shard: 2/4
+            shard: 2/6
             report: webkit-2
-          - label: webkit, quarter 3
+          - label: webkit, sixth 3
             group: gl
             browsers: webkit
             project: webkit-mobile
-            shard: 3/4
+            shard: 3/6
             report: webkit-3
-          - label: webkit, quarter 4
+          - label: webkit, sixth 4
             group: gl
             browsers: webkit
             project: webkit-mobile
-            shard: 4/4
+            shard: 4/6
             report: webkit-4
-          - label: firefox, third 1
+          - label: webkit, sixth 5
+            group: gl
+            browsers: webkit
+            project: webkit-mobile
+            shard: 5/6
+            report: webkit-5
+          - label: webkit, sixth 6
+            group: gl
+            browsers: webkit
+            project: webkit-mobile
+            shard: 6/6
+            report: webkit-6
+          - label: firefox, quarter 1
             group: gl
             browsers: firefox
             project: firefox-desktop
-            shard: 1/3
+            shard: 1/4
             report: firefox-1
-          - label: firefox, third 2
+          - label: firefox, quarter 2
             group: gl
             browsers: firefox
             project: firefox-desktop
-            shard: 2/3
+            shard: 2/4
             report: firefox-2
-          - label: firefox, third 3
+          - label: firefox, quarter 3
             group: gl
             browsers: firefox
             project: firefox-desktop
-            shard: 3/3
+            shard: 3/4
             report: firefox-3
+          - label: firefox, quarter 4
+            group: gl
+            browsers: firefox
+            project: firefox-desktop
+            shard: 4/4
+            report: firefox-4
     # Setup (~2 min) + the longest browser step cap (16) + 3 min + 1 spare, so a step
     # that hits its own cap still leaves time to upload the report. The chromium
     # runner also builds the connected bundle (~2 min) and runs its four specs
