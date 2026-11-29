@@ -88,60 +88,68 @@ export default function LandingView({
   const [restReady, setRestReady] = useState(false);
   // A same-page tap that comes before the rest has rendered waits here.
   const pendingSection = useRef('');
-  // A tap on a same-page link could still leave its section off its place under the nav. The smooth scroll
-  // is aimed where the section was at the tap, and with scroll anchoring off (styles-landing.css) nothing
-  // follows the section when the page above it changes height on the way: CI saw #progress end 967 px off
-  // on WebKit, on both tries of a run (29 Nov 2026). So for 15 s after the page first comes to rest, whenever
-  // it has stopped moving, a section that is off its place is put back, until the reader scrolls or presses a key.
+  // A tap on a same-page link moves the page to its section in steps of this code's own, not by the
+  // browser's smooth scrollIntoView. On CI WebKit that animation at times did not move the page at all, or
+  // came to rest 906 px from its section, and with a watch that ran on frames to put sections back,
+  // #progress was still off its place after 15 s (24-30 Nov 2026). Each step here is an instant
+  // scroll, a timer finishes a move whose frames stall, and the move ends where the section is by then. For
+  // 15 s after that, a section that is off its place is put back, five times a second: with scroll anchoring
+  // off (styles-landing.css) nothing follows it when the page above it changes height. It stops when the
+  // reader scrolls, presses a key or touches the page, or when the section is gone.
   const settleRun = useRef(0);
   const scrollToSection = useCallback((target) => {
-    target.scrollIntoView({ behavior: reduce.current ? 'auto' : 'smooth', block: 'start' });
     const run = ++settleRun.current;
+    const live = () => settleRun.current === run;
+    const quit = () => { if (live()) settleRun.current += 1; };
     const readerMoves = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
-    const quit = () => { if (settleRun.current === run) settleRun.current += 1; };
     readerMoves.forEach((type) => window.addEventListener(type, quit, { capture: true, passive: true }));
-    let end = performance.now() + 15000;
-    let lastY = window.scrollY;
-    let stillSince = performance.now();
-    let stillFrames = 0;
-    let moved = false;
-    let settled = false;
-    const tick = (now) => {
-      if (settleRun.current !== run || now > end) {
-        readerMoves.forEach((type) => window.removeEventListener(type, quit, { capture: true }));
-        return;
-      }
-      if (window.scrollY !== lastY) {
-        // Once the page has come to rest, a move this code did not make is the reader's own, except the
-        // browser pulling the scroll back to the end of a page that got shorter.
-        if (settled && !(window.scrollY < lastY
-          && window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 1)) quit();
-        moved = true;
-        lastY = window.scrollY;
-        stillSince = now;
-        stillFrames = 0;
-      } else if ((stillFrames += 1) >= 3 && now - stillSince > (moved ? 200 : 1000)) {
-        // At rest the section is measured at most five times a second: reading the layout on every frame
-        // would slow the page's own motion. A smooth scroll that has not moved the page within a second
-        // is not waited for.
-        const box = target.getClientRects()[0];
-        if (!box) {
-          quit(); // The section is no longer drawn: the reader has left the landing.
-        } else {
-          if (!settled) end = now + 15000;
-          settled = true;
-          const off = box.top - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
-          if (Math.abs(off) > 1) {
-            window.scrollBy(0, off);
-            lastY = window.scrollY;
-          }
-        }
-        stillSince = now;
-        stillFrames = 0;
-      }
-      window.requestAnimationFrame(tick);
+    const release = () => readerMoves.forEach((type) => window.removeEventListener(type, quit, { capture: true }));
+    const offset = () => {
+      const box = target.getClientRects()[0];
+      return box ? box.top - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0) : null;
     };
-    window.requestAnimationFrame(tick);
+    let lastY = window.scrollY;
+    const put = (y) => { window.scrollTo(window.scrollX, y); lastY = window.scrollY; };
+    // A move this code did not make is the reader's own (a scrollbar drag, find in page), except the browser
+    // pulling the scroll back to the end of a page that got shorter.
+    const readerMoved = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - lastY) <= 1) return false;
+      if (y < lastY && y >= document.documentElement.scrollHeight - window.innerHeight - 1) { lastY = y; return false; }
+      return true;
+    };
+    let end = 0;
+    const watch = () => {
+      if (!live() || performance.now() > end) { release(); return; }
+      // null: the reader moved the page, or the section is no longer drawn because the reader left the landing.
+      const off = readerMoved() ? null : offset();
+      if (off === null) { quit(); release(); return; }
+      if (Math.abs(off) > 1) put(window.scrollY + off);
+      window.setTimeout(watch, 200);
+    };
+    let landed = false;
+    const land = () => {
+      if (landed) return;
+      landed = true;
+      end = performance.now() + 15000;
+      watch();
+    };
+    const first = offset();
+    if (first === null) { quit(); release(); return; }
+    const from = window.scrollY;
+    // Longer moves take longer, by the square root of the distance: 250 ms to 900 ms.
+    const ms = reduce.current || Math.abs(first) < 2 ? 0 : Math.min(900, Math.max(250, 18 * Math.sqrt(Math.abs(first))));
+    if (!ms) { land(); return; }
+    const start = performance.now();
+    const step = (now) => {
+      if (landed || !live()) return;
+      if (readerMoved()) { quit(); return; }
+      const t = Math.max(0, Math.min(1, (now - start) / ms));
+      put(from + first * (t < 0.5 ? 4 * t * t * t : 1 - ((2 - 2 * t) ** 3) / 2));
+      if (t < 1) window.requestAnimationFrame(step); else land();
+    };
+    window.requestAnimationFrame(step);
+    window.setTimeout(land, ms + 250);
   }, []);
   useEffect(() => {
     let timer = 0;
@@ -230,9 +238,14 @@ export default function LandingView({
         target.focus({ preventScroll: true });
       }
     };
-    // The open menu locks the page; scroll once it has closed and let go.
-    if (mobileOpen) window.requestAnimationFrame(() => window.requestAnimationFrame(go));
-    else go();
+    // The open menu locks the page; scroll once it has closed and let go: two frames on, or after 150 ms if
+    // frames stall.
+    if (mobileOpen) {
+      let gone = false;
+      const once = () => { if (!gone) { gone = true; go(); } };
+      window.requestAnimationFrame(() => window.requestAnimationFrame(once));
+      window.setTimeout(once, 150);
+    } else go();
   };
 
   // sync language from prop
