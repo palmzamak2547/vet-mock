@@ -91,8 +91,8 @@ export default function LandingView({
   // A tap on a same-page link could still leave its section off its place under the nav. The smooth scroll
   // is aimed where the section was at the tap, and with scroll anchoring off (styles-landing.css) nothing
   // follows the section when the page above it changes height on the way: CI saw #progress end 967 px off
-  // on WebKit, on both tries of a run (29 Nov 2026). So for 8 s after a tap, whenever the page has stopped
-  // moving, a section that is off its place is put back, until the reader scrolls or presses a key.
+  // on WebKit, on both tries of a run (29 Nov 2026). So for 15 s after the page first comes to rest, whenever
+  // it has stopped moving, a section that is off its place is put back, until the reader scrolls or presses a key.
   const settleRun = useRef(0);
   const scrollToSection = useCallback((target) => {
     target.scrollIntoView({ behavior: reduce.current ? 'auto' : 'smooth', block: 'start' });
@@ -100,7 +100,7 @@ export default function LandingView({
     const readerMoves = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
     const quit = () => { if (settleRun.current === run) settleRun.current += 1; };
     readerMoves.forEach((type) => window.addEventListener(type, quit, { capture: true, passive: true }));
-    const end = performance.now() + 8000;
+    let end = performance.now() + 15000;
     let lastY = window.scrollY;
     let stillSince = performance.now();
     let stillFrames = 0;
@@ -111,20 +111,26 @@ export default function LandingView({
         return;
       }
       if (window.scrollY !== lastY) {
-        // Once the page has come to rest, a move this code did not make is the reader's own.
-        if (settled) quit();
+        // Once the page has come to rest, a move this code did not make is the reader's own, except the
+        // browser pulling the scroll back to the end of a page that got shorter.
+        const pulledBack = window.scrollY < lastY
+          && window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 1;
+        if (settled && !pulledBack) quit();
         lastY = window.scrollY;
         stillSince = now;
         stillFrames = 0;
       } else if ((stillFrames += 1) >= 3 && now - stillSince > 200) {
+        // At rest the section is measured at most five times a second: reading the layout on every frame
+        // would slow the page's own motion.
+        if (!settled) end = now + 15000;
         settled = true;
         const off = target.getBoundingClientRect().top - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
         if (Math.abs(off) > 1) {
           window.scrollBy(0, off);
           lastY = window.scrollY;
-          stillSince = now;
-          stillFrames = 0;
         }
+        stillSince = now;
+        stillFrames = 0;
       }
       window.requestAnimationFrame(tick);
     };

@@ -71,9 +71,14 @@ test.describe('at desktop width', () => {
     await arrives(page, '#progress');
     await page.evaluate(() => {
       const late = document.createElement('div');
-      late.style.height = '600px';
+      late.id = 'e2e-late';
+      late.style.height = '3000px';
       document.getElementById('subjects').before(late);
     });
+    await arrives(page, '#progress');
+    // Taken away again, the page gets shorter, and this close to its end the browser pulls the scroll back
+    // itself. That move is not the reader's, so the section is still put back.
+    await page.evaluate(() => document.getElementById('e2e-late').remove());
     await arrives(page, '#progress');
     expect(new URL(page.url()).pathname).toBe('/');
   });
