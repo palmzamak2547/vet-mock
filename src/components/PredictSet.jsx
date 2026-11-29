@@ -14,9 +14,11 @@
 // library documents to download, each with its size from the shelf: below the
 // part buttons, so a list that arrives late never moves a button under a finger.
 // ============================================================
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PREDICT_FORMAT_LABEL } from '../data/predict-sets.js';
 import { downloadDocFile, findLibraryDocsFresh, formatBytes, prefetchDocUrl, recordRecentDoc, resolveDocUrl } from '../lib/library.js';
+import { useDocDownload, thaiMessage } from '../hooks/useDocDownload.js';
+import { DownloadGlyph, DoneGlyph, ProgressRing } from './DownloadGlyph.jsx';
 import '../styles-predict.css';
 
 const TH_MONTH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -83,61 +85,148 @@ function Mix({ part }) {
   );
 }
 
-const DownloadGlyph = () => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 12.5h11" />
-  </svg>
-);
-
 // The printed practice set, book by book. A book the shelf does not hold (yet) is
-// left out, and with none the block is not drawn. Hover or focus mints the
-// link ahead of the tap; the tap hands the file to the browser's own download.
-function PracticeFiles({ files }) {
-  const [docs, setDocs] = useState(null);
+// left out, and with none the block is not drawn. A finger landing (or hover,
+// or focus) mints the link ahead of the tap. On a desktop the tap hands the
+// file to the browser's own download; on a phone or tablet the file is read
+// here with a ring that fills, checked against the shelf, and the row offers
+// "แชร์ไฟล์" (GoodNotes, Files) and "บันทึกไฟล์" (useDocDownload).
+export function PracticeFiles({ files }) {
+  // null while the shelf is asked; 'failed' when nothing answered (offline with no snapshot), and 'retrying'
+  // while it is asked again; else one row (or null) per file.
+  const [docs, setDocs] = useState(/** @type {any} */ (null));
+  const [asked, setAsked] = useState(0);
   const [busy, setBusy] = useState(null);
-  const [note, setNote] = useState('');
+  const dl = useDocDownload(resolveDocUrl, { onDone: recordRecentDoc });
+  // The row a keyboard or screen reader was on: when its read finishes the button it was on is replaced, and
+  // focus moves to "แชร์ไฟล์" instead of falling to the page.
+  const lastFocus = useRef(null);
+  // The line came back while the shelf was being asked: a failure of that ask is asked again, not shown.
+  const backOnline = useRef(false);
+  // "ลองอีกครั้ง" had focus: when the list replaces it, focus goes to the first book.
+  const retried = useRef(false);
   useEffect(() => {
     let live = true;
-    findLibraryDocsFresh(files.map((f) => f.slug))
-      .then((found) => { if (live) setDocs(found); }, () => { if (live) setDocs([]); });
+    backOnline.current = false;
+    findLibraryDocsFresh(files.map((f) => f.slug)).then(
+      (found) => { if (live) setDocs(found); },
+      () => {
+        if (!live) return;
+        if (!backOnline.current) { setDocs('failed'); return; }
+        setDocs('retrying');
+        setAsked((n) => n + 1);
+      },
+    );
     return () => { live = false; };
-  }, [files]);
-  const ready = docs ? files.map((f, i) => [f, docs[i]]).filter(([, d]) => d) : [];
+  }, [files, asked]);
+  const failed = docs === 'failed' || docs === 'retrying';
+  useEffect(() => {
+    if (Array.isArray(docs)) return undefined;
+    const online = () => {
+      if (docs !== 'failed') { backOnline.current = true; return; }
+      setDocs('retrying');
+      setAsked((n) => n + 1);
+    };
+    window.addEventListener('online', online);
+    return () => window.removeEventListener('online', online);
+  }, [docs]);
+  if (failed) {
+    const retrying = docs === 'retrying';
+    return (
+      <section className="vmx-predict-files" aria-labelledby="vmx-predict-files-title">
+        <h3 id="vmx-predict-files-title">ชุดฝึกสอบฉบับ PDF</h3>
+        <p className="vmx-predict-files-note" role="status">{retrying ? 'กำลังโหลดรายการ…' : 'โหลดรายการไฟล์ไม่สำเร็จ'}</p>
+        {/* aria-disabled, not disabled: a disabled button drops the focus it holds. */}
+        <button type="button" className="vmx-predict-files-retry" aria-disabled={retrying || undefined}
+          onClick={() => {
+            if (retrying) return;
+            retried.current = true;
+            setDocs('retrying');
+            setAsked((n) => n + 1);
+          }}>
+          ลองอีกครั้ง
+        </button>
+      </section>
+    );
+  }
+  const ready = Array.isArray(docs) ? files.map((f, i) => [f, docs[i]]).filter(([, d]) => d) : [];
   if (!ready.length) return null;
   const save = async (doc) => {
-    if (busy) return;
+    const name = `${doc.title}.pdf`;
+    if (dl.take(doc, name) || busy) return;
     setBusy(doc.slug);
-    setNote('');
+    dl.say('');
     try {
-      await downloadDocFile(() => resolveDocUrl(doc), `${doc.title}.pdf`);
+      await downloadDocFile(() => resolveDocUrl(doc), name);
       recordRecentDoc(doc);
       // The browser takes the file from here and says nothing back, so the note claims no more than the hand-off.
-      setNote('ส่งไฟล์ให้เบราว์เซอร์ดาวน์โหลดแล้ว ถ้าไม่มีไฟล์ขึ้นมา กดอีกครั้งได้');
+      dl.say('ส่งไฟล์ให้เบราว์เซอร์ดาวน์โหลดแล้ว ถ้าไม่มีไฟล์ขึ้นมา กดอีกครั้งได้');
     } catch (err) {
-      // The library's own messages are Thai (offline, no access); anything else is not for the student to read.
-      setNote(/[ก-๙]/.test(err?.message || '') ? err.message : 'ดาวน์โหลดไม่สำเร็จ ลองอีกครั้ง');
+      dl.say(thaiMessage(err));
     } finally {
       setBusy(null);
     }
   };
+  const intent = (d) => prefetchDocUrl(d);
   return (
     <section className="vmx-predict-files" aria-labelledby="vmx-predict-files-title">
       <h3 id="vmx-predict-files-title">ชุดฝึกสอบฉบับ PDF</h3>
       <ul role="list">
-        {ready.map(([f, d]) => (
-          <li key={f.slug}>
-            <button type="button" onClick={() => save(d)} onPointerEnter={() => prefetchDocUrl(d)} onFocus={() => prefetchDocUrl(d)}
-              aria-busy={busy === d.slug || undefined}>
-              <DownloadGlyph />
-              <span className="vmx-predict-file-name">{f.label}</span>
-              <span className="vmx-predict-file-meta">
-                {[d.page_count ? `${d.page_count} หน้า` : '', d.byte_size ? formatBytes(d.byte_size) : ''].filter(Boolean).join(', ')}
-              </span>
-            </button>
-          </li>
-        ))}
+        {ready.map(([f, d], i) => {
+          const st = dl.files[d.slug];
+          if (st?.phase === 'ready') {
+            return (
+              <li key={f.slug}>
+                <div className="vmx-predict-file is-ready" role="group" aria-label={f.label}>
+                  <DoneGlyph />
+                  <span className="vmx-predict-file-name">{f.label}</span>
+                  <span className="vmx-predict-file-acts">
+                    <button type="button" className="is-main" onClick={() => dl.share(d)}
+                      ref={(el) => {
+                        if (!el || lastFocus.current !== d.slug) return;
+                        lastFocus.current = null;
+                        if (!document.activeElement || document.activeElement === document.body) el.focus({ preventScroll: true });
+                      }}>
+                      แชร์ไฟล์
+                    </button>
+                    {dl.canSave && <button type="button" onClick={() => dl.save(d)}>บันทึกไฟล์</button>}
+                  </span>
+                </div>
+              </li>
+            );
+          }
+          const reading = st?.phase === 'reading';
+          const pct = reading && st.total > 0 ? Math.min(100, Math.floor((st.loaded / st.total) * 100)) : null;
+          return (
+            <li key={f.slug}>
+              <button type="button" className={`vmx-predict-file${reading ? ' is-reading' : ''}`}
+                ref={i === 0 ? (el) => {
+                  if (!el || !retried.current) return;
+                  retried.current = false;
+                  if (!document.activeElement || document.activeElement === document.body) el.focus({ preventScroll: true });
+                } : undefined}
+                onClick={() => (reading ? dl.cancel(d) : save(d))}
+                onPointerDown={() => intent(d)} onPointerEnter={() => intent(d)}
+                onFocus={() => { intent(d); lastFocus.current = d.slug; }}
+                aria-label={reading ? `ยกเลิกการดาวน์โหลด ${f.label}` : undefined}
+                aria-describedby={reading ? `vmx-predict-file-${d.slug}` : undefined}
+                aria-busy={busy === d.slug || undefined}>
+                {reading ? <ProgressRing pct={pct} /> : <DownloadGlyph />}
+                <span className="vmx-predict-file-name">{f.label}</span>
+                <span className="vmx-predict-file-meta" id={`vmx-predict-file-${d.slug}`}>
+                  {reading
+                    ? [pct == null ? '' : `${pct}%`, st.total > 0 ? `${formatBytes(st.loaded)} / ${formatBytes(st.total)}` : ''].filter(Boolean).join(', ')
+                    : [d.page_count ? `${d.page_count} หน้า` : '', d.byte_size ? formatBytes(d.byte_size) : ''].filter(Boolean).join(', ')}
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
-      <p className="vmx-predict-files-note" aria-live="polite">{note}</p>
+      <p className="vmx-predict-files-note" aria-live="polite">
+        {dl.note?.text || ''}
+        {dl.note?.href ? <> <a href={dl.note.href}>เปิดในเบราว์เซอร์เพื่อดาวน์โหลด PDF</a></> : null}
+      </p>
     </section>
   );
 }

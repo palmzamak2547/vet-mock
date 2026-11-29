@@ -815,10 +815,15 @@ export async function findLibraryDoc(slug) {
 // must not come back from the device's snapshot with the old hash and size.
 // One request for all of them; if it fails, each slug falls back to
 // findLibraryDoc (snapshot, then the merged catalogue). null where none.
+// Rejects when the database did not answer and nothing else knew any of them,
+// so the caller can say the list failed and offer a retry instead of reading
+// it as a shelf with none of these books.
 export async function findLibraryDocsFresh(slugs) {
+  let unanswered = true;
   try {
     const { hasSupabase, getSupabase } = await import('./supabase.js');
-    if (hasSupabase) {
+    if (!hasSupabase) unanswered = false;
+    else {
       const sb = await getSupabase();
       const { data, error } = await sb.from('library_docs').select(CATALOG_COLUMNS).in('slug', slugs)
         .abortSignal(AbortSignal.timeout(8000));
@@ -829,7 +834,9 @@ export async function findLibraryDocsFresh(slugs) {
       }
     }
   } catch { /* each slug's own lookup below still answers */ }
-  return Promise.all(slugs.map((s) => findLibraryDoc(s).catch(() => null)));
+  const found = await Promise.all(slugs.map((s) => findLibraryDoc(s).catch(() => null)));
+  if (unanswered && slugs.length && !found.some(Boolean)) throw new Error('library_lookup_failed');
+  return found;
 }
 
 // Resolves a catalog row to a fetchable URL.
