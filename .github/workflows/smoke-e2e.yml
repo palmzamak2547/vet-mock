@@ -670,7 +670,8 @@ jobs:
 
       # Per-test durations against their timeouts. Warns (annotation + step summary) on a test that
       # used more than 40% of its timeout, the same headroom rule the shard caps above follow, so a
-      # slow test shows up before a slow runner turns it red.
+      # slow test shows up before a slow runner turns it red. It also warns when the whole run passed
+      # 9 of Playwright's 13 minutes, the point at which the matrix above splits a job.
       - name: e2e duration budget
         if: always()
         run: node scripts/e2e-durations.mjs e2e-results.json connected-e2e.json
