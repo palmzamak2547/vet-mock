@@ -29,6 +29,24 @@ test('the phone menu closes and scrolls to the section', async ({ page }) => {
   expect(new URL(page.url()).pathname).toBe('/');
 });
 
+// The phone menu waited two frames before it scrolled, so a page that draws no frames never moved (see the
+// desktop case below for why frames are taken away). Before 5.325.0 it stayed at the top.
+test('a tap in the phone menu ends at its section when the page draws no frames', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?e2e-fresh=1');
+  await page.locator('#subjects').waitFor({ state: 'attached' });
+  await page.locator('.lp-nav-burger').click();
+  await expect(page.locator('#lp-mobile-menu')).not.toHaveAttribute('inert', '');
+  await page.evaluate(() => {
+    window.requestAnimationFrame = () => 0;
+    Element.prototype.scrollIntoView = () => {};
+    document.querySelector('#lp-mobile-menu .lp-mobile-menu-link[href="#subjects"]').click();
+  });
+  await arrives(page, '#subjects');
+  await expect(page.locator('#lp-mobile-menu')).toHaveAttribute('inert', '');
+  expect(new URL(page.url()).pathname).toBe('/');
+});
+
 // The two cases at desktop width run at a scale of 1, as a desktop screen has. The phone projects keep
 // their 3x scale, which made 1280x800 into 3840x2400 pixels painted in software: the nav case took 35 s
 // on WebKit, and in CI on 17 Nov 2026 its page died after 42 s of it and passed on the retry.
@@ -81,6 +99,23 @@ test.describe('at desktop width', () => {
     // Taken away again, the page ends above the scroll position and the browser pulls the scroll back to the
     // new end itself. That move is not the reader's, so the section is still put back.
     await page.evaluate(() => document.getElementById('e2e-late').remove());
+    await arrives(page, '#progress');
+    expect(new URL(page.url()).pathname).toBe('/');
+  });
+
+  // On CI WebKit the browser's smooth scroll at times did not move the page at all (#subjects was still
+  // 2446 px off when the 15 s wait ended, 29 Nov 2026), and waits that run on frames timed out there. Here
+  // both are taken away: the page draws no frames and the browser's smooth scroll does nothing, and the tap
+  // must still end at its section. Before 5.325.0 the page stayed where it was.
+  test('a tap ends at its section when the page draws no frames', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/?e2e-fresh=1');
+    await page.locator('#subjects').waitFor();
+    await page.evaluate(() => {
+      window.requestAnimationFrame = () => 0;
+      Element.prototype.scrollIntoView = () => {};
+      document.querySelector('.lp-navlink[href="#progress"]').click();
+    });
     await arrives(page, '#progress');
     expect(new URL(page.url()).pathname).toBe('/');
   });
