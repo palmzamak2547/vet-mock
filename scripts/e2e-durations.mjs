@@ -8,6 +8,10 @@
 // its timeout, as GitHub warnings and a table in the step summary, slowest share first. --fail
 // turns a breach into a non-zero exit; without it the step only warns, so CI shows the debt
 // without going red over a test that passed.
+//
+// It also warns when a report's whole run passed 9 of Playwright's 13-minute CI cap, where
+// smoke-e2e.yml splits a job: WebKit quarter 1 passed 9 in ten of twelve runs, unnoticed, before it
+// ran out of the 13 on #381's run with every test that ran passing.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,12 +39,21 @@ export function slowTests(report, limit = share) {
   return out.filter((t) => t.share > limit).sort((a, b) => b.share - a.share);
 }
 
+// The whole run's milliseconds when it passed `limit` of the CI cap (globalTimeout in playwright.config.js), else 0.
+export function longRun(report, limit = 9 * 60_000) {
+  const ms = report.stats?.duration || 0;
+  return ms > limit ? ms : 0;
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const slow = [];
   for (const f of files) {
     if (!fs.existsSync(f)) { console.log(`no report at ${f}`); continue; }
-    slow.push(...slowTests(JSON.parse(fs.readFileSync(f, 'utf8'))));
+    const report = JSON.parse(fs.readFileSync(f, 'utf8'));
+    slow.push(...slowTests(report));
+    const ms = longRun(report);
+    if (ms) console.log(`::warning title=e2e shard time::${f} ran ${(ms / 60_000).toFixed(1)} of Playwright's 13 minutes; smoke-e2e.yml splits a job once its tests pass 9`);
   }
   slow.sort((a, b) => b.share - a.share);
   const pct = (x) => `${Math.round(x * 100)}%`;

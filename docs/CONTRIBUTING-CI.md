@@ -31,7 +31,7 @@ budget 1, dist 22, specs 75. Many worktrees push from one machine in the same ho
 minutes or more per push turns that machine into the queue for everything, and a push that outlasts ten
 minutes is cut off by the tools that run it. The unit suite is not lost: CI's first job (`build`) runs the
 data lints and the unit suite before any browser runner starts, so a unit failure shows there within
-minutes and does not spend the eleven runners.
+minutes and does not spend the eighteen runners.
 
 To run more before a push, ask for it:
 

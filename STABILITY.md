@@ -441,6 +441,23 @@ A test that owns page.clock opts out of pinCalendar explicitly. Verify day-bound
 units in Bangkok and UTC. Preserve the original failure when an isolated rerun passes;
 a changing date or a busy machine is a hypothesis until the failing mechanism is checked.
 
+## 14. A CSS filter never animates
+
+**Rule:** no `transition` names `filter`, and no `@keyframes` change one. An
+element may keep a static filter, even one whose transform moves. To bring
+something up from dark, fade its `opacity` over a background of the same colour
+(`brightness()` near 0 is plain black).
+
+**Bug caught (2026-11-30):** the landing's Lab film developed by transitioning
+`brightness(0.06) contrast(1.8)` to none over 2 s. In CI WebKit the whole page
+stopped near the end of that transition, frames and scripts together, in about
+40% of runs: main's Smoke e2e for 5.325.0 failed on both attempts, and the
+landing nav loop's long-running WebKit flake had the same cause. In the six
+variants that held the film's filter still or removed it, 72 of 72 runs passed,
+and 24 of 24 with the fade that replaced it (#381). Guard:
+`tests/unit/still-filters.test.mjs`, which also keeps `transition: all` off the
+landing.
+
 ## Process checklist before any commit touching UI / data layer
 
 - [ ] Did this change `src/styles.css`? → CI's build and `lint:dist` check the CSS chunk still extracts to `dist/assets/*.css`.

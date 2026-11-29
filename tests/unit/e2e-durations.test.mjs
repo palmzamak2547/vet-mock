@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { slowTests } from '../../scripts/e2e-durations.mjs';
+import { longRun, slowTests } from '../../scripts/e2e-durations.mjs';
 
 const t = (title, timeout, ...durations) => ({
   title, file: 'a.spec.js',
@@ -16,6 +16,15 @@ test('lists tests over the share, slowest share first, using the slowest attempt
   assert.deepEqual(slow.map((s) => s.title), ['journey', 'retried']);
   assert.equal(slow[0].share, 0.7);
   assert.equal(slow[1].retried, true);
+});
+
+test('a run past 9 of the 13 minutes is reported, and the 13 is still the config\'s cap', () => {
+  // 30 Nov 2026: WebKit sixth 1 ran 9.1 minutes on a slow runner, with nothing in the run to say so.
+  assert.equal(longRun({ stats: { duration: 546_600 } }), 546_600);
+  assert.equal(longRun({ stats: { duration: 9 * 60_000 } }), 0);
+  assert.equal(longRun({}), 0);
+  assert.match(readFileSync(new URL('../../playwright.config.js', import.meta.url), 'utf8'),
+    /globalTimeout: process\.env\.CI \? 13 \* 60_000/);
 });
 
 test('every e2e runner in CI writes the JSON report and checks the budget', () => {

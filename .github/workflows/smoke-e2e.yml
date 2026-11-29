@@ -49,10 +49,12 @@
 # to about 11 (firefox half 2, then chromium desktop half 1 with the connected
 # specs at about 9). tests/unit/smoke-matrix.test.mjs fails if a runner is added
 # or removed without this list, or if `smoke` stops waiting for the e2e matrix.
-# Runners: chromium desktop, half 1; chromium desktop, half 2; chromium mobile,
-# half 1; chromium mobile, half 2; webkit, quarter 1; webkit, quarter 2; webkit,
-# quarter 3; webkit, quarter 4; firefox, third 1; firefox, third 2; firefox,
-# third 3.
+# Runners: chromium desktop, third 1; chromium desktop, third 2; chromium
+# desktop, third 3; chromium mobile, third 1; chromium mobile, third 2; chromium
+# mobile, third 3; webkit, seventh 1; webkit, seventh 2; webkit, seventh 3;
+# webkit, seventh 4; webkit, seventh 5; webkit, seventh 6; webkit, seventh 7;
+# firefox, fifth 1; firefox, fifth 2; firefox, fifth 3; firefox, fifth 4;
+# firefox, fifth 5.
 #
 # 2026-11-11, later: WebKit in quarters and Firefox in thirds. Measured on run
 # 43028284316, the first with chromium in halves (job minutes, then the
@@ -66,6 +68,30 @@
 # four is about 6.4 a quarter and Firefox's 16.0 over three about 5.3 a third
 # (shards cut the test list, not the minutes, so one can run longer), and the
 # slowest job should be about 9.9 (chromium desktop half 1).
+#
+# 2026-11-30: chromium in thirds, WebKit in sevenths, Firefox in fifths.
+# Over the twelve runs of 29 Nov from 14:01 to 21:20 UTC (Playwright suite step
+# minutes), a WebKit quarter passed 9 of the 13 minutes in ten runs (quarter 1
+# took 8.7-13.1) and a Firefox third in ten (7.8-11.5). Quarter 1 ran out of the
+# 13 minutes on run 46311621673: 169 tests passed or skipped, one did not run.
+# Each split was then priced from per-test durations: a shard's tests
+# (playwright test --list --shard) summed over the e2e-durations reports of 14
+# runs, which came 0.1-0.3 minutes under every measured step on runs
+# 46314924556 and 46316682166. The slowest WebKit sixth took 5.9-9.0, and sixth
+# 1 took 9.1 on its first run (46316682166) with no retries: its tests ran 8.9
+# minutes there and 6.3 on run 46314924556. So WebKit went on to sevenths,
+# slowest 5.4-7.7. The slowest Firefox quarter took 7.4-9.5 (past 9 in three
+# runs), the slowest fifth 6.2-7.8. Chromium runs two workers, so its shards
+# were priced at each run's own minutes per summed test minute: over 15 runs a
+# chromium desktop half passed 9 in three (its own run time 6.5-9.2), and the
+# slowest third would take 4.5-6.5. A chromium mobile half never passed 9
+# (slowest 6.3-8.9 over 16 runs), but the slower half took 8.3 or more in seven
+# of them, 8.9 on run 46321802199: on a runner as slow as WebKit sixth 1's,
+# whose tests took 1.4 times as long as on main's run, it would take about 12.5
+# of the 13. So chromium mobile went to thirds as well, slowest 4.3-6.5. Seven
+# more runners (18 in all) at about 4 minutes of setup each: about 28 more
+# job-minutes a run.
+#
 # The job named `smoke` below is what Vercel and branch protection wait for;
 # it passes only when every runner passed.
 #
@@ -385,11 +411,14 @@ jobs:
 
   e2e:
     name: e2e (${{ matrix.label }})
-    # After the build job and the changed specs, so that a push that fails either never starts eleven
+    # After the build job and the changed specs, so that a push that fails either never starts the
     # runners. A skipped `changed specs` (no spec file changed) lets the matrix start at once.
+    # `!cancelled()`, never `always()`, which also ignores the cancel a newer push sends: on run
+    # 46319398261 the unit and PostgreSQL jobs stopped at once and all sixteen runners ran on, while
+    # the newer run waited for them.
     needs: [changes, build, changed-specs]
     if: >-
-      always() && needs.changes.outputs.app == 'true' && needs.build.result == 'success' &&
+      !cancelled() && needs.changes.outputs.app == 'true' && needs.build.result == 'success' &&
       (needs.changed-specs.result == 'success' || needs.changed-specs.result == 'skipped')
     runs-on: ubuntu-24.04
     strategy:
@@ -398,73 +427,115 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - label: chromium desktop, half 1
+          - label: chromium desktop, third 1
             group: chromium
             browsers: chromium
             project: chromium-desktop
-            shard: 1/2
+            shard: 1/3
             connected: true
             report: chromium-desktop-1
-          - label: chromium desktop, half 2
+          - label: chromium desktop, third 2
             group: chromium
             browsers: chromium
             project: chromium-desktop
-            shard: 2/2
-            report: chromium-desktop-2
-          - label: chromium mobile, half 1
-            group: chromium
-            browsers: chromium
-            project: chromium-mobile
-            shard: 1/2
-            report: chromium-mobile-1
-          - label: chromium mobile, half 2
-            group: chromium
-            browsers: chromium
-            project: chromium-mobile
-            shard: 2/2
-            report: chromium-mobile-2
-          - label: webkit, quarter 1
-            group: gl
-            browsers: webkit
-            project: webkit-mobile
-            shard: 1/4
-            report: webkit-1
-          - label: webkit, quarter 2
-            group: gl
-            browsers: webkit
-            project: webkit-mobile
-            shard: 2/4
-            report: webkit-2
-          - label: webkit, quarter 3
-            group: gl
-            browsers: webkit
-            project: webkit-mobile
-            shard: 3/4
-            report: webkit-3
-          - label: webkit, quarter 4
-            group: gl
-            browsers: webkit
-            project: webkit-mobile
-            shard: 4/4
-            report: webkit-4
-          - label: firefox, third 1
-            group: gl
-            browsers: firefox
-            project: firefox-desktop
-            shard: 1/3
-            report: firefox-1
-          - label: firefox, third 2
-            group: gl
-            browsers: firefox
-            project: firefox-desktop
             shard: 2/3
-            report: firefox-2
-          - label: firefox, third 3
+            report: chromium-desktop-2
+          - label: chromium desktop, third 3
+            group: chromium
+            browsers: chromium
+            project: chromium-desktop
+            shard: 3/3
+            report: chromium-desktop-3
+          - label: chromium mobile, third 1
+            group: chromium
+            browsers: chromium
+            project: chromium-mobile
+            shard: 1/3
+            report: chromium-mobile-1
+          - label: chromium mobile, third 2
+            group: chromium
+            browsers: chromium
+            project: chromium-mobile
+            shard: 2/3
+            report: chromium-mobile-2
+          - label: chromium mobile, third 3
+            group: chromium
+            browsers: chromium
+            project: chromium-mobile
+            shard: 3/3
+            report: chromium-mobile-3
+          - label: webkit, seventh 1
+            group: gl
+            browsers: webkit
+            project: webkit-mobile
+            shard: 1/7
+            report: webkit-1
+          - label: webkit, seventh 2
+            group: gl
+            browsers: webkit
+            project: webkit-mobile
+            shard: 2/7
+            report: webkit-2
+          - label: webkit, seventh 3
+            group: gl
+            browsers: webkit
+            project: webkit-mobile
+            shard: 3/7
+            report: webkit-3
+          - label: webkit, seventh 4
+            group: gl
+            browsers: webkit
+            project: webkit-mobile
+            shard: 4/7
+            report: webkit-4
+          - label: webkit, seventh 5
+            group: gl
+            browsers: webkit
+            project: webkit-mobile
+            shard: 5/7
+            report: webkit-5
+          - label: webkit, seventh 6
+            group: gl
+            browsers: webkit
+            project: webkit-mobile
+            shard: 6/7
+            report: webkit-6
+          - label: webkit, seventh 7
+            group: gl
+            browsers: webkit
+            project: webkit-mobile
+            shard: 7/7
+            report: webkit-7
+          - label: firefox, fifth 1
             group: gl
             browsers: firefox
             project: firefox-desktop
-            shard: 3/3
+            shard: 1/5
+            report: firefox-1
+          - label: firefox, fifth 2
+            group: gl
+            browsers: firefox
+            project: firefox-desktop
+            shard: 2/5
+            report: firefox-2
+          - label: firefox, fifth 3
+            group: gl
+            browsers: firefox
+            project: firefox-desktop
+            shard: 3/5
             report: firefox-3
+          - label: firefox, fifth 4
+            group: gl
+            browsers: firefox
+            project: firefox-desktop
+            shard: 4/5
+            report: firefox-4
+          - label: firefox, fifth 5
+            group: gl
+            browsers: firefox
+            project: firefox-desktop
+            shard: 5/5
+            report: firefox-5
     # Setup (~2 min) + the longest browser step cap (16) + 3 min + 1 spare, so a step
     # that hits its own cap still leaves time to upload the report. The chromium
     # runner also builds the connected bundle (~2 min) and runs its four specs
@@ -623,7 +694,8 @@ jobs:
 
       # Per-test durations against their timeouts. Warns (annotation + step summary) on a test that
       # used more than 40% of its timeout, the same headroom rule the shard caps above follow, so a
-      # slow test shows up before a slow runner turns it red.
+      # slow test shows up before a slow runner turns it red. It also warns when the whole run passed
+      # 9 of Playwright's 13 minutes, the point at which the matrix above splits a job.
       - name: e2e duration budget
         if: always()
         run: node scripts/e2e-durations.mjs e2e-results.json connected-e2e.json

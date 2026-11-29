@@ -92,6 +92,15 @@ test('smoke waits for every e2e runner and passes only when all of them passed',
   assert.match(jobs.smoke, /test "\$RESULT" = "success"/);
 });
 
+// 30 Nov 2026: always() also ignores the cancel a newer push sends (cancel-in-progress). On run
+// 46319398261 the unit and PostgreSQL jobs stopped at once and all sixteen runners ran on, while the
+// newer run waited for them to finish.
+test('a newer push stops the e2e runners: their job runs on !cancelled(), never always()', () => {
+  const condition = /^    if: >-\n((?: {6}.*\n)+)/m.exec(jobs.e2e)?.[1] ?? '';
+  assert.match(condition, /!cancelled\(\)/);
+  assert.doesNotMatch(condition, /always\(\)/);
+});
+
 // 27 Oct: a pull request that changes only docs/ and root markdown skips the
 // runners; push and dispatch never do, because Vercel waits for smoke there.
 // (A draft skips them too, through `changes` itself: see the draft tests.)
@@ -120,16 +129,22 @@ test('every engine runs on runners of its own, the software-GL ones on one worke
   // shard stays near 40% of its cap (WebKit's first half was at 57%).
   const gl = entries.filter((e) => e.group === 'gl').map((e) => `${e.project} ${e.shard}`).sort();
   // 11 Nov: WebKit third 1 took 12.4 minutes (10.2 of tests) and Firefox half 1 9.9 (8.3): WebKit in
-  // quarters, Firefox in thirds.
-  assert.deepEqual(gl, ['firefox-desktop 1/3', 'firefox-desktop 2/3', 'firefox-desktop 3/3',
-    'webkit-mobile 1/4', 'webkit-mobile 2/4', 'webkit-mobile 3/4', 'webkit-mobile 4/4']);
+  // quarters, Firefox in thirds. 30 Nov: WebKit quarter 1 ran out of Playwright's 13 minutes (8.7-13.1
+  // over twelve runs) and a Firefox third passed 9 in ten of them: WebKit in sevenths, Firefox in fifths (each
+  // shard's tests summed over 14 runs' per-test durations: a WebKit sixth passed 9 on its first run, a Firefox
+  // quarter in three runs).
+  assert.deepEqual(gl, ['firefox-desktop 1/5', 'firefox-desktop 2/5', 'firefox-desktop 3/5', 'firefox-desktop 4/5',
+    'firefox-desktop 5/5', 'webkit-mobile 1/7', 'webkit-mobile 2/7', 'webkit-mobile 3/7', 'webkit-mobile 4/7',
+    'webkit-mobile 5/7', 'webkit-mobile 6/7', 'webkit-mobile 7/7']);
   // Both Chromium projects on one runner took 12.2-12.3 of 14 min in three of
   // five runs (14 Oct): one project per runner, the connected specs on one. On
   // 11 Nov chromium desktop took 12.8 minutes against Playwright's 13-minute
-  // globalTimeout: each Chromium project is now in halves.
+  // globalTimeout: each Chromium project is now in halves. 30 Nov: a chromium desktop half passed 9 of the
+  // 13 minutes in three of 15 runs, and a chromium mobile half took 8.9 with no room left: both in thirds.
   const chromium = entries.filter((e) => e.group === 'chromium');
   assert.deepEqual(chromium.map((e) => `${e.project} ${e.shard}`).sort(),
-    ['chromium-desktop 1/2', 'chromium-desktop 2/2', 'chromium-mobile 1/2', 'chromium-mobile 2/2']);
+    ['chromium-desktop 1/3', 'chromium-desktop 2/3', 'chromium-desktop 3/3', 'chromium-mobile 1/3',
+      'chromium-mobile 2/3', 'chromium-mobile 3/3']);
   assert.equal(chromium.filter((e) => e.connected).length, 1, 'the connected bundle and specs run on one Chromium runner');
   assert.equal(entries.filter((e) => e.connected).length, 1);
   const steps = e2e.split(/\n\s*- name: /);
@@ -169,6 +184,9 @@ test('the runner list in the header, the matrix and smoke\'s needs agree', () =>
   const header = workflow.split(/\nname: Smoke e2e\n/)[0];
   const listed = /^# Runners: ([\s\S]*?)\.\n/m.exec(header)?.[1].replace(/\n# /g, ' ').split('; ').map((l) => l.trim());
   assert.deepEqual(listed?.slice().sort(), labels.slice().sort(), 'the header lists exactly the matrix runners');
+  // 30 Nov 2026: docs/GITFLOW.md still said 11 runners after the matrix grew.
+  const gitflow = readFileSync(new URL('../../docs/GITFLOW.md', import.meta.url), 'utf8');
+  assert.match(gitflow, new RegExp(`Smoke e2e \\(${labels.length} runners\\)`), 'docs/GITFLOW.md counts the runners');
   assert.match(header.replace(/\n# /g, ' '), /split a job when its tests pass 9 of the 13 minutes/);
   const needs = /^    needs: \[([^\]]*)\]$/m.exec(jobs.smoke)[1].split(',').map((n) => n.trim());
   const runsE2e = Object.entries(jobs).filter(([, block]) => /npx playwright test/.test(block)).map(([id]) => id);
@@ -186,7 +204,7 @@ test('the browsers wait for the build job, and for the changed specs when a spec
   assert.ok(jobs.build, 'the required check build is a job of this workflow');
   assert.doesNotMatch(jobs.build, /^    needs:/m, 'build waits for nothing');
   assert.doesNotMatch(jobs.build, /^    if:/m, 'build runs on every event, a draft included');
-  assert.match(jobs.e2e, /^      always\(\) && needs\.changes\.outputs\.app == 'true' && needs\.build\.result == 'success' &&$/m);
+  assert.match(jobs.e2e, /^      !cancelled\(\) && needs\.changes\.outputs\.app == 'true' && needs\.build\.result == 'success' &&$/m);
   assert.match(jobs.e2e, /^      \(needs\.changed-specs\.result == 'success' \|\| needs\.changed-specs\.result == 'skipped'\)$/m);
   assert.match(jobs['changed-specs'], /node scripts\/push-gate\.mjs --steps=specs --projects=\$\{\{ matrix\.project \}\} --base=HEAD\^1/);
   for (const p of ['chromium-desktop', 'chromium-mobile', 'webkit-mobile', 'firefox-desktop']) {
