@@ -176,7 +176,7 @@ html.lp-active { background: var(--clr-bg); }
 .lp-cta-ghost { font-size: 16px; padding: 15px 22px; border-radius: 14px; white-space: nowrap; }
 .lp-cta-gold, .lp-cta-light {
   font-size: 16px; padding: 15px 24px; border-radius: 14px; gap: 10px; white-space: nowrap; border: 0;
-  transition: transform .5s var(--lp-spring), box-shadow var(--dur), filter var(--dur);
+  transition: transform .5s var(--lp-spring), box-shadow var(--dur);
 }
 .lp-cta-gold { background: var(--lp-lamp); color: var(--lp-night); }
 .lp-cta-light { background: var(--lp-night-ink); color: var(--lp-night); }
@@ -939,8 +939,8 @@ html.lp-active { overflow-anchor: none; }
 .lp-motion-ready:not(.lp-entered) .lp-mark { background-size: 0% 100%; }
 .lp-mark { transition: background-size 1s var(--lp-ease) .85s; }
 /* The room develops like film when it arrives. */
-.lp-motion-ready .lp-room:not(.is-in) .lp-film img { filter: brightness(0.06) contrast(1.8); }
-.lp-film img { transition: filter 2s var(--lp-ease) .25s; }
+.lp-motion-ready .lp-room:not(.is-in) .lp-film img { opacity: 0; }
+.lp-film img { transition: opacity 2s var(--lp-ease) .25s; }
 .lp-room.is-in .lp-film-scan { animation: lp-scan 2s var(--lp-ease) .25s both; }
 
 /* Scroll-driven extras where the browser has them; the page is whole without. */
