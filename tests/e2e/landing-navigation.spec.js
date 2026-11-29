@@ -18,6 +18,12 @@ const offRest = (page, href) => page.locator(href).evaluate(async (el) => {
 });
 const arrives = (page, href) => expect.poll(() => offRest(page, href), { message: `${href} did not come to rest under the nav` }).toBeLessThan(2);
 
+// A tap on the desktop nav clicks with the mouse without first waiting for the link to be "stable". Playwright
+// judges that over drawn frames, and CI WebKit at times draws none for tens of seconds: on 30 Nov 2026 a tap
+// waited there 25 s, after the section before it had come to rest, until the test ran out of time. The nav is
+// sticky and its links never move, so that wait proves nothing here.
+const tap = (page, selector) => page.locator(selector).click({ force: true });
+
 test('the phone menu closes and scrolls to the section', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?e2e-fresh=1');
@@ -63,13 +69,13 @@ test.describe('at desktop width', () => {
     await page.goto('/?e2e-fresh=1');
     // Tapped at once, before the sections below the hero have rendered: the tap
     // is held and served when they arrive, and the address still never changes.
-    await page.locator('.lp-navlink[href="#progress"]').click();
+    await tap(page, '.lp-navlink[href="#progress"]');
     await arrives(page, '#progress');
     expect(new URL(page.url()).pathname).toBe('/');
     // The rule itself (styles-landing.css). An engine without scroll anchoring reports nothing for it.
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowAnchor ?? 'none')).toBe('none');
     for (const href of SECTIONS) {
-      await page.locator(`.lp-navlink[href="${href}"]`).click();
+      await tap(page, `.lp-navlink[href="${href}"]`);
       await arrives(page, href);
       await expect(page.locator('.lp-nav')).toBeVisible();
       const url = new URL(page.url());
@@ -85,7 +91,7 @@ test.describe('at desktop width', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/?e2e-fresh=1');
     await page.locator('#subjects').waitFor();
-    await page.locator('.lp-navlink[href="#progress"]').click();
+    await tap(page, '.lp-navlink[href="#progress"]');
     await arrives(page, '#progress');
     await page.evaluate(() => {
       const late = document.createElement('div');
