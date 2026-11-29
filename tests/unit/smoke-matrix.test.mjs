@@ -121,9 +121,11 @@ test('every engine runs on runners of its own, the software-GL ones on one worke
   const gl = entries.filter((e) => e.group === 'gl').map((e) => `${e.project} ${e.shard}`).sort();
   // 11 Nov: WebKit third 1 took 12.4 minutes (10.2 of tests) and Firefox half 1 9.9 (8.3): WebKit in
   // quarters, Firefox in thirds. 30 Nov: WebKit quarter 1 ran out of Playwright's 13 minutes (8.7-13.1
-  // over twelve runs) and a Firefox third passed 9 in ten of them: WebKit in sixths, Firefox in quarters.
-  assert.deepEqual(gl, ['firefox-desktop 1/4', 'firefox-desktop 2/4', 'firefox-desktop 3/4', 'firefox-desktop 4/4',
-    'webkit-mobile 1/6', 'webkit-mobile 2/6', 'webkit-mobile 3/6', 'webkit-mobile 4/6', 'webkit-mobile 5/6', 'webkit-mobile 6/6']);
+  // over twelve runs) and a Firefox third passed 9 in ten of them: WebKit in sixths, Firefox in fifths (each
+  // shard's tests summed over 13 runs' per-test durations: a Firefox quarter still passed 9 in three).
+  assert.deepEqual(gl, ['firefox-desktop 1/5', 'firefox-desktop 2/5', 'firefox-desktop 3/5', 'firefox-desktop 4/5',
+    'firefox-desktop 5/5', 'webkit-mobile 1/6', 'webkit-mobile 2/6', 'webkit-mobile 3/6', 'webkit-mobile 4/6',
+    'webkit-mobile 5/6', 'webkit-mobile 6/6']);
   // Both Chromium projects on one runner took 12.2-12.3 of 14 min in three of
   // five runs (14 Oct): one project per runner, the connected specs on one. On
   // 11 Nov chromium desktop took 12.8 minutes against Playwright's 13-minute
@@ -170,7 +172,7 @@ test('the runner list in the header, the matrix and smoke\'s needs agree', () =>
   const header = workflow.split(/\nname: Smoke e2e\n/)[0];
   const listed = /^# Runners: ([\s\S]*?)\.\n/m.exec(header)?.[1].replace(/\n# /g, ' ').split('; ').map((l) => l.trim());
   assert.deepEqual(listed?.slice().sort(), labels.slice().sort(), 'the header lists exactly the matrix runners');
-  // 30 Nov 2026: docs/GITFLOW.md still said 11 runners when the matrix went to 14.
+  // 30 Nov 2026: docs/GITFLOW.md still said 11 runners after the matrix grew.
   const gitflow = readFileSync(new URL('../../docs/GITFLOW.md', import.meta.url), 'utf8');
   assert.match(gitflow, new RegExp(`Smoke e2e \\(${labels.length} runners\\)`), 'docs/GITFLOW.md counts the runners');
   assert.match(header.replace(/\n# /g, ' '), /split a job when its tests pass 9 of the 13 minutes/);

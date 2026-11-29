@@ -51,8 +51,8 @@
 # or removed without this list, or if `smoke` stops waiting for the e2e matrix.
 # Runners: chromium desktop, half 1; chromium desktop, half 2; chromium mobile,
 # half 1; chromium mobile, half 2; webkit, sixth 1; webkit, sixth 2; webkit,
-# sixth 3; webkit, sixth 4; webkit, sixth 5; webkit, sixth 6; firefox, quarter
-# 1; firefox, quarter 2; firefox, quarter 3; firefox, quarter 4.
+# sixth 3; webkit, sixth 4; webkit, sixth 5; webkit, sixth 6; firefox, fifth 1;
+# firefox, fifth 2; firefox, fifth 3; firefox, fifth 4; firefox, fifth 5.
 #
 # 2026-11-11, later: WebKit in quarters and Firefox in thirds. Measured on run
 # 43028284316, the first with chromium in halves (job minutes, then the
@@ -67,15 +67,17 @@
 # (shards cut the test list, not the minutes, so one can run longer), and the
 # slowest job should be about 9.9 (chromium desktop half 1).
 #
-# 2026-11-30: WebKit in sixths and Firefox in quarters. Over the twelve runs of
+# 2026-11-30: WebKit in sixths and Firefox in fifths. Over the twelve runs of
 # 29 Nov from 14:01 to 21:20 UTC (Playwright suite step minutes), a WebKit
 # quarter passed 9 of the 13 minutes in ten runs (quarter 1 took 8.7-13.1) and a
 # Firefox third in ten (7.8-11.5). Quarter 1 ran out of the 13 minutes on run
-# 46311621673: 169 tests passed or skipped, one did not run. WebKit's suite took
-# 30.0-41.0 minutes a run and Firefox's 25.5-30.5, so about 6 a sixth and 7 a
-# quarter; the first sixth's tests were 71% of quarter 1's time, about 9.3 in
-# the slowest run. Three more runners (14 in all) at about 4 minutes of setup
-# each: about 12 more job-minutes a run.
+# 46311621673: 169 tests passed or skipped, one did not run. Each split was then
+# priced from per-test durations: a shard's tests (playwright test --list
+# --shard) summed over the e2e-durations reports of 13 runs, which came within
+# 0.2 minutes of every measured step on run 46314924556. The slowest WebKit
+# sixth took 5.9-9.0, the slowest Firefox quarter 7.4-9.5 (past 9 in three
+# runs) and the slowest Firefox fifth 6.2-7.8. Four more runners (15 in all) at
+# about 4 minutes of setup each: about 16 more job-minutes a run.
 #
 # The job named `smoke` below is what Vercel and branch protection wait for;
 # it passes only when every runner passed.
@@ -470,30 +472,36 @@ jobs:
             project: webkit-mobile
             shard: 6/6
             report: webkit-6
-          - label: firefox, quarter 1
+          - label: firefox, fifth 1
             group: gl
             browsers: firefox
             project: firefox-desktop
-            shard: 1/4
+            shard: 1/5
             report: firefox-1
-          - label: firefox, quarter 2
+          - label: firefox, fifth 2
             group: gl
             browsers: firefox
             project: firefox-desktop
-            shard: 2/4
+            shard: 2/5
             report: firefox-2
-          - label: firefox, quarter 3
+          - label: firefox, fifth 3
             group: gl
             browsers: firefox
             project: firefox-desktop
-            shard: 3/4
+            shard: 3/5
             report: firefox-3
-          - label: firefox, quarter 4
+          - label: firefox, fifth 4
             group: gl
             browsers: firefox
             project: firefox-desktop
-            shard: 4/4
+            shard: 4/5
             report: firefox-4
+          - label: firefox, fifth 5
+            group: gl
+            browsers: firefox
+            project: firefox-desktop
+            shard: 5/5
+            report: firefox-5
     # Setup (~2 min) + the longest browser step cap (16) + 3 min + 1 spare, so a step
     # that hits its own cap still leaves time to upload the report. The chromium
     # runner also builds the connected bundle (~2 min) and runs its four specs
