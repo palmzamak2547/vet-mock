@@ -402,11 +402,14 @@ jobs:
 
   e2e:
     name: e2e (${{ matrix.label }})
-    # After the build job and the changed specs, so that a push that fails either never starts eleven
+    # After the build job and the changed specs, so that a push that fails either never starts the
     # runners. A skipped `changed specs` (no spec file changed) lets the matrix start at once.
+    # `!cancelled()`, never `always()`, which also ignores the cancel a newer push sends: on run
+    # 46319398261 the unit and PostgreSQL jobs stopped at once and all sixteen runners ran on, while
+    # the newer run waited for them.
     needs: [changes, build, changed-specs]
     if: >-
-      always() && needs.changes.outputs.app == 'true' && needs.build.result == 'success' &&
+      !cancelled() && needs.changes.outputs.app == 'true' && needs.build.result == 'success' &&
       (needs.changed-specs.result == 'success' || needs.changed-specs.result == 'skipped')
     runs-on: ubuntu-24.04
     strategy:

@@ -92,6 +92,15 @@ test('smoke waits for every e2e runner and passes only when all of them passed',
   assert.match(jobs.smoke, /test "\$RESULT" = "success"/);
 });
 
+// 30 Nov 2026: always() also ignores the cancel a newer push sends (cancel-in-progress). On run
+// 46319398261 the unit and PostgreSQL jobs stopped at once and all sixteen runners ran on, while the
+// newer run waited for them to finish.
+test('a newer push stops the e2e runners: their job runs on !cancelled(), never always()', () => {
+  const condition = /^    if: >-\n((?: {6}.*\n)+)/m.exec(jobs.e2e)?.[1] ?? '';
+  assert.match(condition, /!cancelled\(\)/);
+  assert.doesNotMatch(condition, /always\(\)/);
+});
+
 // 27 Oct: a pull request that changes only docs/ and root markdown skips the
 // runners; push and dispatch never do, because Vercel waits for smoke there.
 // (A draft skips them too, through `changes` itself: see the draft tests.)
@@ -193,7 +202,7 @@ test('the browsers wait for the build job, and for the changed specs when a spec
   assert.ok(jobs.build, 'the required check build is a job of this workflow');
   assert.doesNotMatch(jobs.build, /^    needs:/m, 'build waits for nothing');
   assert.doesNotMatch(jobs.build, /^    if:/m, 'build runs on every event, a draft included');
-  assert.match(jobs.e2e, /^      always\(\) && needs\.changes\.outputs\.app == 'true' && needs\.build\.result == 'success' &&$/m);
+  assert.match(jobs.e2e, /^      !cancelled\(\) && needs\.changes\.outputs\.app == 'true' && needs\.build\.result == 'success' &&$/m);
   assert.match(jobs.e2e, /^      \(needs\.changed-specs\.result == 'success' \|\| needs\.changed-specs\.result == 'skipped'\)$/m);
   assert.match(jobs['changed-specs'], /node scripts\/push-gate\.mjs --steps=specs --projects=\$\{\{ matrix\.project \}\} --base=HEAD\^1/);
   for (const p of ['chromium-desktop', 'chromium-mobile', 'webkit-mobile', 'firefox-desktop']) {
