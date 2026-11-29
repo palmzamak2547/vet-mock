@@ -170,6 +170,9 @@ test('the runner list in the header, the matrix and smoke\'s needs agree', () =>
   const header = workflow.split(/\nname: Smoke e2e\n/)[0];
   const listed = /^# Runners: ([\s\S]*?)\.\n/m.exec(header)?.[1].replace(/\n# /g, ' ').split('; ').map((l) => l.trim());
   assert.deepEqual(listed?.slice().sort(), labels.slice().sort(), 'the header lists exactly the matrix runners');
+  // 30 Nov 2026: docs/GITFLOW.md still said 11 runners when the matrix went to 14.
+  const gitflow = readFileSync(new URL('../../docs/GITFLOW.md', import.meta.url), 'utf8');
+  assert.match(gitflow, new RegExp(`Smoke e2e \\(${labels.length} runners\\)`), 'docs/GITFLOW.md counts the runners');
   assert.match(header.replace(/\n# /g, ' '), /split a job when its tests pass 9 of the 13 minutes/);
   const needs = /^    needs: \[([^\]]*)\]$/m.exec(jobs.smoke)[1].split(',').map((n) => n.trim());
   const runsE2e = Object.entries(jobs).filter(([, block]) => /npx playwright test/.test(block)).map(([id]) => id);
