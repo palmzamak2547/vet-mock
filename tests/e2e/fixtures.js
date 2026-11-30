@@ -17,6 +17,7 @@
 // tests/unit/e2e-clock-pin.test.mjs allows the opt-out only beside page.clock.
 import { test as base, expect } from '@playwright/test';
 import { phaseAnchor } from '../../src/lib/current-phase.js';
+import { retryInternalNavigation } from './webkit-navigation.js';
 
 export * from '@playwright/test';
 
@@ -68,6 +69,20 @@ export const test = base.extend({
     if (pinCalendar) await context.addInitScript(installPinnedCalendar, { pinned: Date.parse(PINNED_NOW) });
     if (phasePickedAtPin) await context.addInitScript(anchorSeededPhases, PINNED_ANCHOR);
     await use(context);
+  },
+  // WebKit on Linux, the image CI runs, now and then fails a navigation with "WebKit encountered an
+  // internal error" while the page it left is still whole: update-note.spec.js's own retry caught it on
+  // its Home goto in 4 of 19 Smoke runs read on 30 Nov 2026, and specs without one failed on it
+  // (first-tip's goto to /app/library, system-polish's reload of /app/videos). There, and for that error
+  // only, a goto or a reload is tried once more, as a student's own reload would (webkit-navigation.js;
+  // a step back or forward is not, since it may have been taken before the error). Each sighting is
+  // annotated and scripts/e2e-unsteady.mjs prints it on the run page; any other failure, any other
+  // engine's, and a second internal error still fail the test.
+  page: async ({ page }, use, testInfo) => {
+    if (testInfo.project.name.startsWith('webkit') && process.platform === 'linux') {
+      retryInternalNavigation(page, (description) => testInfo.annotations.push({ type: 'webkit-navigation-retried', description }));
+    }
+    await use(page);
   },
 });
 

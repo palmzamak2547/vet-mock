@@ -12,6 +12,9 @@
 // lowered when an entry is fixed and never raised. Fix a newly unsteady test at its cause (read its
 // trace; AGENTS.md, "E2E and CI", and docs/CONTRIBUTING-CI.md say what WebKit is known to do); list it
 // only when the cause is outside the app, and lower nothing else to make room.
+//
+// It also prints a notice for each navigation the CI image's WebKit failed with its internal error
+// and tests/e2e/fixtures.js tried once more, so every sighting stays on the run page.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,18 +26,37 @@ export function readUnsteady(root = repo) {
   return JSON.parse(fs.readFileSync(path.join(root, LIST), 'utf8')).tests;
 }
 
-/** Tests that passed only on a retry: [{ file, line, title, project }]. `file` is relative to tests/e2e. */
-export function flakyTests(report) {
-  const out = [];
+// fn(spec, test, file) for every test in a Playwright JSON report; `file` is relative to tests/e2e.
+function eachTest(report, fn) {
   const walk = (suite, file) => {
     for (const s of suite.suites || []) walk(s, s.file || file);
     for (const spec of suite.specs || []) {
-      for (const t of spec.tests || []) {
-        if (t.status === 'flaky') out.push({ file: (spec.file || file || '').replace(/\\/g, '/'), line: spec.line, title: spec.title, project: t.projectName });
-      }
+      for (const t of spec.tests || []) fn(spec, t, (spec.file || file || '').replace(/\\/g, '/'));
     }
   };
   for (const s of report.suites || []) walk(s, s.file);
+}
+
+/** Tests that passed only on a retry: [{ file, line, title, project }]. `file` is relative to tests/e2e. */
+export function flakyTests(report) {
+  const out = [];
+  eachTest(report, (spec, t, file) => {
+    if (t.status === 'flaky') out.push({ file, line: spec.line, title: spec.title, project: t.projectName });
+  });
+  return out;
+}
+
+/** Navigations tried once more after WebKit's internal error, one per sighting: [{ file, line, title, project, description }]. */
+export function navigationRetries(report) {
+  const out = [];
+  eachTest(report, (spec, t, file) => {
+    for (const r of t.results || []) {
+      for (const a of r.annotations || []) {
+        if (a.type !== 'webkit-navigation-retried') continue;
+        out.push({ file, line: spec.line, title: spec.title, project: t.projectName, description: String(a.description || '').split(/\r?\n/)[0] });
+      }
+    }
+  });
   return out;
 }
 
@@ -49,9 +71,15 @@ if (isMain) {
   const list = readUnsteady();
   const files = process.argv.slice(2).filter((a) => !a.startsWith('--'));
   const flaky = [];
+  const retried = [];
   for (const f of files) {
     if (!fs.existsSync(f)) continue;
-    flaky.push(...flakyTests(JSON.parse(fs.readFileSync(f, 'utf8'))));
+    const report = JSON.parse(fs.readFileSync(f, 'utf8'));
+    flaky.push(...flakyTests(report));
+    retried.push(...navigationRetries(report));
+  }
+  for (const n of retried) {
+    console.log(`::notice file=tests/e2e/${n.file},line=${n.line},title=WebKit navigation tried twice::${n.title} (${n.project}) ${n.description}`);
   }
   const unlisted = flaky.filter((t) => !allowedBy(t, list));
   for (const t of flaky.filter((x) => allowedBy(x, list))) {
