@@ -708,6 +708,9 @@ jobs:
         if: ${{ !cancelled() }}
         run: node scripts/e2e-unsteady.mjs e2e-results.json connected-e2e.json
 
+      # With the reports go each failed attempt's screenshot and page snapshot, also for a test that
+      # passed on its retry: the HTML report below is kept only when the job fails, so a listed
+      # unsteady test left nothing to read its cause from.
       - name: Upload the duration report
         if: always()
         uses: actions/upload-artifact@v7
@@ -716,6 +719,8 @@ jobs:
           path: |
             e2e-results.json
             connected-e2e.json
+            test-results/**/test-failed-*.png
+            test-results/**/error-context.md
           if-no-files-found: ignore
           retention-days: 14
 

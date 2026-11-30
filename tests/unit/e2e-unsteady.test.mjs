@@ -62,3 +62,12 @@ test('every e2e runner runs the check after its tests', () => {
   const wf = fs.readFileSync(path.join(repo, '.github/workflows/smoke-e2e.yml'), 'utf8');
   assert.match(wf, /run: node scripts\/e2e-unsteady\.mjs e2e-results\.json connected-e2e\.json/);
 });
+
+test('a failed attempt leaves its screenshot and page snapshot even when the retry passed', () => {
+  const wf = fs.readFileSync(path.join(repo, '.github/workflows/smoke-e2e.yml'), 'utf8');
+  const step = wf.slice(wf.indexOf('- name: Upload the duration report'));
+  const upload = step.slice(0, step.indexOf('- name:', 10));
+  assert.match(upload, /if: always\(\)/, 'kept whether the job passed or failed');
+  assert.match(upload, /test-results\/\*\*\/test-failed-\*\.png/);
+  assert.match(upload, /test-results\/\*\*\/error-context\.md/);
+});
