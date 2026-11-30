@@ -79,9 +79,11 @@ export const test = base.extend({
   // annotated and scripts/e2e-unsteady.mjs prints it on the run page; any other failure, any other
   // engine's, and a second internal error still fail the test.
   // The same error, thrown at every request of the next page, left Home blank when a navigation cancelled
-  // chunks still loading on the page it left: 2 of 30 runs of update-note.spec.js on the CI image, and
-  // QUIET_RESULT once each navigation waited for those loads (30 Nov 2026). So every navigation on this
-  // page first waits, up to 5 s, until the page's own requests are done.
+  // chunks still loading on the page it left. On the CI image (30 Nov 2026), 120 runs of update-note.spec.js's
+  // two time-travel tests failed 7 times that way, and 15 of their 534 navigations met the error; with each
+  // navigation first waiting for those loads, 120 more runs all passed and none of 540 navigations met it
+  // (the wait took 27 ms at the median, 406 ms at most). So every navigation on this page first waits, up
+  // to 5 s, until the page's own requests are done.
   page: async ({ page }, use, testInfo) => {
     if (testInfo.project.name.startsWith('webkit') && process.platform === 'linux') {
       guardWebKitNavigation(page, (description) => testInfo.annotations.push({ type: 'webkit-navigation-retried', description }));

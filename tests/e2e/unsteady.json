@@ -32,16 +32,6 @@
       "reason": "Passed only on its retry in 4 runner report(s) of the last 35 Smoke e2e runs up to 15 Nov 2026 (webkit-mobile 4); cause not yet found."
     },
     {
-      "spec": "tests/e2e/update-note.spec.js",
-      "title": "a note opened from the chip and left without the ✕ raises no chip a day or a week later",
-      "line": 187,
-      "projects": [
-        "webkit-mobile"
-      ],
-      "since": "2026-11-16",
-      "reason": "Passed only on its retry in 3 runner report(s) of the last 35 Smoke e2e runs up to 15 Nov 2026 (webkit-mobile 3); cause not yet found."
-    },
-    {
       "spec": "tests/e2e/counts-agree.spec.js",
       "title": "Start pressed while another year's banks load serves the whole course",
       "line": 126,
@@ -76,16 +66,6 @@
       "spec": "tests/e2e/smoke.spec.js",
       "title": "skipped-answer results can return home without changing hook order",
       "line": 247,
-      "projects": [
-        "webkit-mobile"
-      ],
-      "since": "2026-11-16",
-      "reason": "Passed only on its retry in 2 runner report(s) of the last 35 Smoke e2e runs up to 15 Nov 2026 (webkit-mobile 2); cause not yet found."
-    },
-    {
-      "spec": "tests/e2e/update-note.spec.js",
-      "title": "the chip appears on one Home visit a day, and the next day again while the news is unread",
-      "line": 60,
       "projects": [
         "webkit-mobile"
       ],
