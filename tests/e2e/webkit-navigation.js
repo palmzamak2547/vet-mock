@@ -1,18 +1,49 @@
-// A goto or reload that WebKit fails with its "internal error" is tried once more; fixtures.js says where
-// and why. Any other failure, and a second internal error, stand. note() keeps each sighting. goBack and
-// goForward are left alone: if the step was taken before the error, a second try would take another one.
-export function retryInternalNavigation(page, note) {
+// What the CI image's WebKit needs around a navigation; fixtures.js says where and why.
+// 1. A goto, reload, step back or step forward first waits, up to `wait` ms, until no request to the
+//    page's own origin is in flight. Leaving while a screen's chunks were still loading broke the next
+//    page: after a 2 s stall every request of the new document failed with "WebKit encountered an
+//    internal error", entry module included, and the page stayed blank.
+// 2. A goto or reload that fails with that error is tried once more, and note() keeps the sighting. Any
+//    other failure, and a second internal error, stand. A step back or forward is never tried twice: if
+//    it was taken before the error, a second try would take another one.
+export function guardWebKitNavigation(page, note, wait = 5000) {
+  const quiet = loadsDone(page, wait);
   for (const name of ['goto', 'reload']) {
     const real = page[name].bind(page);
     page[name] = async (...args) => {
+      await quiet();
       try {
         return await real(...args);
       } catch (error) {
         if (!/WebKit encountered an internal error/.test(String(error))) throw error;
         note(`${name}: ${String(error).split('\n')[0].slice(0, 160)}`);
+        await quiet();
         return real(...args);
       }
     };
   }
+  for (const name of ['goBack', 'goForward']) {
+    const real = page[name].bind(page);
+    page[name] = async (...args) => {
+      await quiet();
+      return real(...args);
+    };
+  }
   return page;
+}
+
+function loadsDone(page, wait) {
+  const inFlight = new Set();
+  page.on('request', (request) => inFlight.add(request));
+  page.on('requestfinished', (request) => inFlight.delete(request));
+  page.on('requestfailed', (request) => inFlight.delete(request));
+  return async () => {
+    const at = page.url();
+    if (!/^https?:/.test(at)) return;
+    const own = `${new URL(at).origin}/`;
+    const until = Date.now() + wait;
+    while ([...inFlight].some((request) => request.url().startsWith(own)) && Date.now() < until) {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+  };
 }

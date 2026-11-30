@@ -17,7 +17,7 @@
 // tests/unit/e2e-clock-pin.test.mjs allows the opt-out only beside page.clock.
 import { test as base, expect } from '@playwright/test';
 import { phaseAnchor } from '../../src/lib/current-phase.js';
-import { retryInternalNavigation } from './webkit-navigation.js';
+import { guardWebKitNavigation } from './webkit-navigation.js';
 
 export * from '@playwright/test';
 
@@ -78,9 +78,18 @@ export const test = base.extend({
   // a step back or forward is not, since it may have been taken before the error). Each sighting is
   // annotated and scripts/e2e-unsteady.mjs prints it on the run page; any other failure, any other
   // engine's, and a second internal error still fail the test.
+  // The same error, thrown at every request of the next page, left Home blank when a navigation cancelled
+  // chunks still loading on the page it left. On the CI image (30 Nov 2026), 120 runs of update-note.spec.js's
+  // two time-travel tests failed 7 times that way, and 15 of their 534 navigations met the error; with each
+  // navigation first waiting for those loads, 120 more runs all passed and none of 540 navigations met it
+  // (the wait took 27 ms at the median, 406 ms at most). So every navigation on this page first waits, up
+  // to 5 s, until the page's own requests are done. The wait makes the error rare, not gone: in CI run
+  // 46352854214 a reload in that spec still met it, and the reload tried again showed Home reading every
+  // release as seen, as on a first visit, so those two tests stay in unsteady.json until main's runs show
+  // no sighting.
   page: async ({ page }, use, testInfo) => {
     if (testInfo.project.name.startsWith('webkit') && process.platform === 'linux') {
-      retryInternalNavigation(page, (description) => testInfo.annotations.push({ type: 'webkit-navigation-retried', description }));
+      guardWebKitNavigation(page, (description) => testInfo.annotations.push({ type: 'webkit-navigation-retried', description }));
     }
     await use(page);
   },
