@@ -3,20 +3,22 @@
 //    page's own origin is in flight. Leaving while a screen's chunks were still loading broke the next
 //    page: after a 2 s stall every request of the new document failed with "WebKit encountered an
 //    internal error", entry module included, and the page stayed blank.
-// 2. A goto or reload that fails with that error is tried once more, and note() keeps the sighting. Any
+// 2. A goto or reload that fails with that error is tried once more, and note() keeps the sighting with
+//    what was still loading, any origin, as the page left: the wait makes the error rare, not gone. Any
 //    other failure, and a second internal error, stand. A step back or forward is never tried twice: if
 //    it was taken before the error, a second try would take another one.
 export function guardWebKitNavigation(page, note, wait = 5000) {
-  const quiet = loadsDone(page, wait);
+  const { quiet, loading } = loadsDone(page, wait);
   for (const name of ['goto', 'reload']) {
     const real = page[name].bind(page);
     page[name] = async (...args) => {
       await quiet();
+      const left = loading();
       try {
         return await real(...args);
       } catch (error) {
         if (!/WebKit encountered an internal error/.test(String(error))) throw error;
-        note(`${name}: ${String(error).split('\n')[0].slice(0, 160)}`);
+        note(`${name}: ${String(error).split('\n')[0].slice(0, 160)}; still loading as it left: ${left || 'nothing'}`);
         await quiet();
         return real(...args);
       }
@@ -37,7 +39,9 @@ function loadsDone(page, wait) {
   page.on('request', (request) => inFlight.add(request));
   page.on('requestfinished', (request) => inFlight.delete(request));
   page.on('requestfailed', (request) => inFlight.delete(request));
-  return async () => {
+  // What was still in flight, any origin, for a sighting's note: the wait covers the page's own requests only.
+  const loading = () => [...inFlight].slice(0, 5).map((request) => request.url().split('?')[0].slice(0, 100)).join(', ');
+  const quiet = async () => {
     const at = page.url();
     if (!/^https?:/.test(at)) return;
     const own = `${new URL(at).origin}/`;
@@ -46,4 +50,5 @@ function loadsDone(page, wait) {
       await new Promise((resolve) => setTimeout(resolve, 25));
     }
   };
+  return { quiet, loading };
 }

@@ -80,6 +80,12 @@ commit.
     recovery on Chromium and Firefox, and on WebKit only up to the reload offer.
   - It refuses a request started while the next document is pending; wait for the navigation, never
     filter the error.
+  - A navigation that cancels the page's own loads still in flight (a screen's lazy chunks) can break
+    the next page: after a stall of about 2 s every request of the new document fails with "WebKit
+    encountered an internal error" and the page stays blank. The page fixture waits for those loads
+    before each goto, reload, goBack and goForward (`tests/e2e/webkit-navigation.js`); a page a spec
+    opens itself with `context.newPage()` does not get the wait. The wait makes the error rare, not
+    gone, and a page loaded again after it can read as a first visit.
 - **Text from a PDF** comes out in a different order on Linux than on Windows (Thai especially): assert
   on what is drawn, not on the extracted text order.
 - **Focus.** A spec that types or presses keys in a view it just opened first awaits

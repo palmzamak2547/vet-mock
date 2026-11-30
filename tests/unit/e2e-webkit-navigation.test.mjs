@@ -39,7 +39,7 @@ test('a goto or reload that fails with the internal error is tried once more, an
     guardWebKitNavigation(page, (d) => notes.push(d));
     assert.equal(await page[name]('/app/videos'), `${name} ok`);
     assert.deepEqual(calls, [name, name]);
-    assert.deepEqual(notes, [`${name}: Error: page.reload: WebKit encountered an internal error`]);
+    assert.deepEqual(notes, [`${name}: Error: page.reload: WebKit encountered an internal error; still loading as it left: nothing`]);
   }
 });
 
@@ -92,6 +92,16 @@ test('a request that never ends holds a navigation no longer than the wait', asy
   assert.equal(await page.goto('/'), 'goto ok');
   assert.ok(Date.now() - started >= 50, 'it waited for the request first');
   assert.deepEqual(calls, ['goto']);
+});
+
+test('a sighting names what was still loading as the navigation left, any origin, without its query', async () => {
+  // The wait covers the page's own requests only; on 30 Nov a reload still met the error after it.
+  const notes = [];
+  const { page, emit } = fakePage([INTERNAL]);
+  guardWebKitNavigation(page, (d) => notes.push(d));
+  emit('request', request('https://fonts.gstatic.com/s/sarabun/v15/x.woff2?v=1'));
+  assert.equal(await page.reload(), 'reload ok');
+  assert.deepEqual(notes, ['reload: Error: page.reload: WebKit encountered an internal error; still loading as it left: https://fonts.gstatic.com/s/sarabun/v15/x.woff2']);
 });
 
 test('the shared page fixture applies it on WebKit on Linux only, and records each sighting', () => {
