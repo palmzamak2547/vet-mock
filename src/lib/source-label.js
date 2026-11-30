@@ -138,6 +138,9 @@ export function humanSource(raw) {
   // the ingest's business; the reader only needs to know it is a scan.
   s = s.replace(/\bimages\/[\w-]+\.(?:jpe?g|png|webp)\s*/gi, 'ภาพสแกนข้อสอบเก่า ');
 
+  // One page named twice in a row ("หน้า 16 และหน้า 16"): once says it.
+  s = s.replace(/หน้า (\d+) และหน้า \1(?![\d\-–])/g, 'หน้า $1');
+
   return s.replace(/\s{2,}/g, ' ').trim();
 }
 
