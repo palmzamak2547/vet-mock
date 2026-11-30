@@ -64,3 +64,15 @@ test('the shared page fixture applies it on WebKit on Linux only, and records ea
   assert.match(fixture, /retryInternalNavigation\(page,/);
   assert.match(fixture, /type: 'webkit-navigation-retried'/);
 });
+
+test('no spec catches the internal error again on the fixture page, so a second one still fails', () => {
+  // A spec's own retry on top of the wrapped page allows four navigations where two are promised.
+  // service-worker-live-update.spec.js keeps its own for a tab it opens with context.newPage(), which
+  // the fixture does not wrap.
+  const ownTab = new Set(['service-worker-live-update.spec.js']);
+  const dir = path.join(repo, 'tests/e2e');
+  const retrying = fs.readdirSync(dir, { recursive: true })
+    .filter((name) => name.endsWith('.spec.js') && !ownTab.has(name))
+    .filter((name) => /\/[^/\n]*internal error[^/\n]*\/i?\.test\(/.test(fs.readFileSync(path.join(dir, name), 'utf8')));
+  assert.deepEqual(retrying, []);
+});
