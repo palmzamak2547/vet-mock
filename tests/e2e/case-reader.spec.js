@@ -444,6 +444,24 @@ for (const width of [360, 320]) test(`${width}: every tool in the sheet's bar is
   expect(await noSideScroll(page)).toBe(true);
 });
 
+// iPad mini, landscape: beside the case, the answered question's "ที่มา" line (one line that cuts
+// itself) widened the question column past the card's right edge, through the options and the reasons.
+test('after answering beside the case, the question column stays inside the card', async ({ page }) => {
+  await page.setViewportSize({ width: 1133, height: 744 });
+  await openPinned(page, await byId(220001));
+  await page.locator('.vmx-option').first().click();
+  await expect(page.locator('.vmx-qsource-toggle')).toBeVisible();
+  const { column, card } = await page.evaluate(() => {
+    const el = document.querySelector('.vmx-question-card');
+    const s = getComputedStyle(el);
+    return {
+      column: document.querySelector('.vmx-q-content-pane').getBoundingClientRect().right,
+      card: el.getBoundingClientRect().right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight),
+    };
+  });
+  expect(column).toBeLessThanOrEqual(card + 0.5);
+});
+
 // Real touches, through the browser's own input pipeline (Chromium's DevTools protocol): a finger's
 // drag scrolls and marks nothing; a pen marks; with เขียนด้วยนิ้ว on, one finger marks.
 test('a finger scrolls and marks nothing, a pen marks, and the finger switch lets one finger write', async ({ page, browserName }, info) => {
