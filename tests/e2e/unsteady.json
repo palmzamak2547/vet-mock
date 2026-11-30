@@ -2,28 +2,6 @@
   "note": "The only e2e tests allowed to pass on their retry (scripts/e2e-unsteady.mjs). Seeded 16 Nov 2026 from the duration reports of recent Smoke e2e runs. Remove an entry when its cause is fixed and lower BUDGET in tests/unit/e2e-unsteady.test.mjs; never add one to make a run green.",
   "tests": [
     {
-      "spec": "tests/e2e/counts-agree.spec.js",
-      "title": "is kept under its plain URL, so an offline reload finds it",
-      "line": 329,
-      "projects": [
-        "chromium-desktop",
-        "chromium-mobile"
-      ],
-      "since": "2026-11-16",
-      "reason": "Passed only on its retry in 18 runner report(s) of the last 35 Smoke e2e runs up to 15 Nov 2026 (chromium-desktop 14, chromium-mobile 4); cause not yet found."
-    },
-    {
-      "spec": "tests/e2e/counts-agree.spec.js",
-      "title": "Start pressed offline recovers once the network is back",
-      "line": 220,
-      "projects": [
-        "chromium-desktop",
-        "chromium-mobile"
-      ],
-      "since": "2026-11-16",
-      "reason": "Passed only on its retry in 13 runner report(s) of the last 35 Smoke e2e runs up to 15 Nov 2026 (chromium-mobile 3, chromium-desktop 10); cause not yet found."
-    },
-    {
       "spec": "tests/e2e/first-load-lazy.spec.js",
       "title": "a first-time visitor: the move and app-layer code is never fetched, and blocking it changes nothing on the first screen",
       "line": 67,
@@ -32,28 +10,6 @@
       ],
       "since": "2026-11-16",
       "reason": "Passed only on its retry in 11 runner report(s) of the last 35 Smoke e2e runs up to 15 Nov 2026 (webkit-mobile 11); cause not yet found. Found 16 Nov: pauseAt(PINNED_NOW + 20 s) threw \"Cannot fast-forward to the past\" whenever a page took more than 20 s of its own clock to settle (reproduced 4 of 4 on a loaded machine); now setFixedTime. Earlier CI failures were a first-screen HTML mismatch whose diff the log truncates; come off the list after two weeks with no retry."
-    },
-    {
-      "spec": "tests/e2e/counts-agree.spec.js",
-      "title": "another year's course opened offline gets its count once the network is back",
-      "line": 146,
-      "projects": [
-        "chromium-desktop",
-        "chromium-mobile"
-      ],
-      "since": "2026-11-16",
-      "reason": "Passed only on its retry in 7 runner report(s) of the last 35 Smoke e2e runs up to 15 Nov 2026 (chromium-desktop 4, chromium-mobile 3); cause not yet found."
-    },
-    {
-      "spec": "tests/e2e/counts-agree.spec.js",
-      "title": "a course whose retry fails right after reconnecting is tried again",
-      "line": 307,
-      "projects": [
-        "chromium-desktop",
-        "chromium-mobile"
-      ],
-      "since": "2026-11-16",
-      "reason": "Passed only on its retry in 7 runner report(s) of the last 35 Smoke e2e runs up to 15 Nov 2026 (chromium-mobile 5, chromium-desktop 2); cause not yet found."
     },
     {
       "spec": "tests/e2e/first-load-lazy.spec.js",
