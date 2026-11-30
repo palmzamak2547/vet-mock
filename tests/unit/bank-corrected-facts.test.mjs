@@ -5,7 +5,8 @@
 // it asks about. Every test here fails on the wording or key the row had
 // before, so an edit or a re-ingest that brings it back is caught. Seven
 // Zoonoses and Aquatic rows (one key changed): 25 Nov 2026. Milk 207227: 29 Nov.
-// FIQC 106246 and its wrap-up line: 30 Nov.
+// FIQC 106246 and its wrap-up line: 30 Nov. Equine Repro 105557, 105550 and the
+// pyometra wrap-up line: 30 Nov.
 // ============================================================
 
 import assert from 'node:assert/strict';
@@ -14,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readBank } from '../../scripts/lib/bank-file.mjs';
 import { WRAPUP as FIQC_FINAL } from '../../src/data/wrapups/food-industry-final.js';
+import { WRAPUP as EQREPRO_FINAL } from '../../src/data/wrapups/equine-repro-final.js';
 
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'data');
 
@@ -106,4 +108,22 @@ test('fiqc 106246 and the FIQC final wrap-up chill the carcass below 5 °C', asy
   assert.equal(korea.length, 1, 'one South Korea line in the FIQC final wrap-up');
   assert.match(korea[0], /ทำซากให้เย็นต่ำกว่า 5 °C/);
   assert.doesNotMatch(korea[0], /แล้วทำให้เย็นต่ำกว่า/);
+});
+
+// The endometritis deck lists cloprostenol beside oxytocin as an ecbolic drug under
+// goal 1 (p30, said so in class on 1 Oct), and gives PGF2α for a palpable CL so the
+// mare returns to oestrus and the tract clears infection (p37). The old explanations
+// gave the uterine contraction to oxytocin alone, and the stem named no CL.
+test('eqrepro 105557 and 105550 let cloprostenol contract the uterus, and the pyometra line keeps the tract clearing infection', async () => {
+  const q = await row('questions-y5-eqrepro-2026.js', 'equine-repro', 105557);
+  assert.match(q.q, /คลำพบ CL/);
+  assert.equal(q.options[q.answer], 'Promote defense ร่วมกับ evacuation จากการสลาย CL');
+  assert.match(q.explain, /ยาบีบมดลูก \(ecbolic\) เหมือน oxytocin/);
+  assert.doesNotMatch(q.explain, /= เป็นบทบาทของ oxytocin/);
+  const p = await row('questions-y5-eqrepro-2026.js', 'equine-repro', 105550);
+  assert.match(p.explain, /ผ่าน FP receptor ของตัวเอง/);
+  assert.doesNotMatch(p.explain, /การบีบตัวโดยตรงเป็นกลไกของ oxytocin/);
+  const pyo = JSON.stringify(EQREPRO_FINAL).match(/Pyometra ตรวจทางทวารหนัก[^"]*/g) || [];
+  assert.equal(pyo.length, 1, 'one pyometra line in the Equine Repro final wrap-up');
+  assert.match(pyo[0], /ให้ทางเดินสืบพันธุ์กำจัดเชื้อได้ดีขึ้น/);
 });
