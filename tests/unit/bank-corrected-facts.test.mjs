@@ -5,6 +5,7 @@
 // it asks about. Every test here fails on the wording or key the row had
 // before, so an edit or a re-ingest that brings it back is caught. Seven
 // Zoonoses and Aquatic rows (one key changed): 25 Nov 2026. Milk 207227: 29 Nov.
+// FIQC 106246 and its wrap-up line: 30 Nov.
 // ============================================================
 
 import assert from 'node:assert/strict';
@@ -12,6 +13,7 @@ import test from 'node:test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readBank } from '../../scripts/lib/bank-file.mjs';
+import { WRAPUP as FIQC_FINAL } from '../../src/data/wrapups/food-industry-final.js';
 
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'data');
 
@@ -91,4 +93,17 @@ test('milk 207227 gives the 30 minutes to the alkaline wash, not to batch pasteu
   assert.match(q.explain, /20-30 นาที/);
   assert.match(q.explain, /30 นาทีจึงเป็นเวลาของขั้นล้างด้วยด่าง/);
   assert.doesNotMatch(q.explain, /พาสเจอร์ไรซ์แบบ batch/);
+});
+
+// South Korea's "Cooled to below 5 ℃" (poultry export deck p38) is the temperature
+// the carcass is chilled to, read in class on 14 Oct beside the EU's 4 °C; the old
+// lines made it a cooling step after cooking.
+test('fiqc 106246 and the FIQC final wrap-up chill the carcass below 5 °C', async () => {
+  const q = await row('questions-y5-fiqc-2026-b.js', 'food-industry', 106246);
+  assert.match(q.explain, /ทำซากให้เย็นต่ำกว่า 5 C/);
+  assert.doesNotMatch(q.explain, /แล้วทำให้เย็นต่ำกว่า/);
+  const korea = JSON.stringify(FIQC_FINAL).match(/เกาหลีใต้: ปลอด bursal disease[^"]*/g) || [];
+  assert.equal(korea.length, 1, 'one South Korea line in the FIQC final wrap-up');
+  assert.match(korea[0], /ทำซากให้เย็นต่ำกว่า 5 °C/);
+  assert.doesNotMatch(korea[0], /แล้วทำให้เย็นต่ำกว่า/);
 });
