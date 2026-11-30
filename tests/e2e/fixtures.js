@@ -83,7 +83,10 @@ export const test = base.extend({
   // two time-travel tests failed 7 times that way, and 15 of their 534 navigations met the error; with each
   // navigation first waiting for those loads, 120 more runs all passed and none of 540 navigations met it
   // (the wait took 27 ms at the median, 406 ms at most). So every navigation on this page first waits, up
-  // to 5 s, until the page's own requests are done.
+  // to 5 s, until the page's own requests are done. The wait makes the error rare, not gone: in CI run
+  // 46352854214 a reload in that spec still met it, and the reload tried again showed Home reading every
+  // release as seen, as on a first visit, so those two tests stay in unsteady.json until main's runs show
+  // no sighting.
   page: async ({ page }, use, testInfo) => {
     if (testInfo.project.name.startsWith('webkit') && process.platform === 'linux') {
       guardWebKitNavigation(page, (description) => testInfo.annotations.push({ type: 'webkit-navigation-retried', description }));
