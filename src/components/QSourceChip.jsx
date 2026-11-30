@@ -181,7 +181,8 @@ export default function QSourceChip({ q, revealed = false }) {
           {paperNote && <Row label="หมายเหตุ" value={paperNote} />}
           {/* With a references list below, the line leaves its bare addresses to the list. */}
           {verifiedLine(q) && (
-            <Row label="ตรวจกับ" value={readable(humanSource(verifiedLine(q)))} icon="✓" iconColor="var(--clr-sage)" />
+            // The label already says ตรวจกับ: a bank line that opens with it would say it twice.
+            <Row label="ตรวจกับ" value={readable(humanSource(verifiedLine(q)).replace(/^ตรวจกับ\s*/, ''))} icon="✓" iconColor="var(--clr-sage)" />
           )}
           {/* Each cited moment of a recording opens that clip at that second.
               A new tab, so the question the student is on stays where it is. */}

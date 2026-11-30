@@ -38,6 +38,13 @@ test('decks, compilations and notes read as what they are', () => {
   assert.equal(humanSource('TJ p5'), 'ชีทรุ่นพี่ หน้า 5');
 });
 
+test('one page named twice in a row is named once', () => {
+  assert.equal(humanSource('Lecture 7 (2569) หน้า 16 และหน้า 16; คาบ 1 ต.ค.'), 'Lecture 7 (2569) หน้า 16; คาบ 1 ต.ค.');
+  assert.equal(humanSource('หน้า 16 และหน้า 17'), 'หน้า 16 และหน้า 17');
+  assert.equal(humanSource('หน้า 1 และหน้า 16'), 'หน้า 1 และหน้า 16');
+  assert.equal(humanSource('หน้า 12 และหน้า 12-13'), 'หน้า 12 และหน้า 12-13');
+});
+
 test('a scanned page of a senior paper reads as a scan, not as a file path', () => {
   assert.equal(
     humanSource('images/7.jpg ข้อ 15 ลักษณะเชื้อ Mycoplasma'),
@@ -686,4 +693,13 @@ test('UI-07: the source toggle is a class-styled button with a line icon and ful
   assert.deepEqual(faded.map((n) => textOf(n)), [], 'text on the chip is dimmed by opacity');
   // The closed chip still reads the same line the VCA spec selects on.
   assert.match(textOf(button), /ที่มา: /);
+});
+
+test('the open panel says ตรวจกับ once and names each page once', () => {
+  const q = bankRow('equine-repro', 220001);
+  assert.match(q.verified, /^ตรวจกับ .*หน้า 16 และหน้า 16/, 'the bank line opens with the label and names page 16 twice');
+  const { text } = renderChip(q, { open: true });
+  assert.doesNotMatch(text, /ตรวจกับ[\s✓]*ตรวจกับ/);
+  assert.doesNotMatch(text, /หน้า 16 และหน้า 16/);
+  assert.match(text, /ตรวจกับ[\s✓]*Lecture 7 Endometritis in mare \(2569\) หน้า 16;/);
 });
