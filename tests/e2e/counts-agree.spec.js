@@ -145,21 +145,7 @@ test('Start pressed while another year\'s banks load serves the whole course', a
 // a course of the selected year, so only the banks are missing.
 test('another year\'s course opened offline gets its count once the network is back', async ({ page, context }) => {
   await open(page, context, { year: 5, phase: '1-final' });
-  const ownCourse = page.locator('.vmx-subject-card', { hasText: /\d+\s*ข้อ/ }).first();
-  await ownCourse.click();
-  await expect(page.getByRole('heading', { level: 1, name: /เลือก.*หัวข้อ/ })).toBeVisible({ timeout: 20000 });
-  await page.locator('.vmx-subject-card', { hasText: 'รวมทุกหัวข้อ' }).first().click();
-  await expect(page.locator('#vmx-config-count-help')).toContainText(/มี [\d,]+ ข้อในชุดนี้/, { timeout: 20000 });
-  // Back the way a student goes; a reload would drop the warmed code.
-  await page.locator('.vmx-back-bar').getByRole('button').first().click();
-  await expect(page.getByRole('heading', { level: 1, name: /เลือก.*หัวข้อ/ })).toBeVisible({ timeout: 20000 });
-  await page.locator('.vmx-back-bar').getByRole('button', { name: /หน้าแรก/ }).first().click();
-  await expect(page.locator('.vmx-subject-grid')).toBeVisible({ timeout: 20000 });
-  // The palette's chunk, warmed online too.
-  await page.getByRole('button', { name: /^ค้นหา/ }).filter({ visible: true }).first().click();
-  await expect(page.getByRole('dialog', { name: 'ค้นหาอัจฉริยะ' })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog', { name: 'ค้นหาอัจฉริยะ' })).toHaveCount(0);
+  await warmViews(page);
   await context.setOffline(true);
   const onCard = await openFromSearch(page, 'ข้อสอบ com5');
   await page.locator('.vmx-subject-card', { hasText: 'รวมทุกหัวข้อ' }).first().click();
@@ -184,11 +170,32 @@ async function warmViews(page) {
   await expect(page.locator('.vmx-subject-grid')).toBeVisible({ timeout: 20000 });
   await page.getByRole('button', { name: /^ค้นหา/ }).filter({ visible: true }).first().click();
   await expect(page.getByRole('dialog', { name: 'ค้นหาอัจฉริยะ' })).toBeVisible();
+  // The frame that stands in while the palette's chunk loads is that same
+  // dialog with the same box, so the dialog showing is not the palette
+  // arriving. Escape over the frame left the chunk loading, the offline step
+  // after it cut the chunk off, and the search card never came.
+  await expect(page.locator('[data-palette-frame]')).toHaveCount(0, { timeout: 30000 });
   // Pressed as the palette appears. A palette that stayed open sat over Home
   // until the next search click timed out at 120 s (CI, 5.146.0, WebKit).
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'ค้นหาอัจฉริยะ' })).toHaveCount(0);
 }
+
+// The search card that never came: every retry in this file over the 16 runs
+// of 29 and 30 Nov failed on it, on Chromium, where warming pressed Escape over
+// the frame. With the palette's chunk held back 3 s, the old warming fails here
+// the same way; the steps are the same on every engine, so one project checks them.
+test('the warmed palette is the palette itself, even when its chunk is slow', async ({ page, context }) => {
+  test.skip(test.info().project.name !== 'chromium-desktop', 'warming is the same steps on every engine');
+  await open(page, context, { year: 5, phase: '1-final' });
+  await page.route(/\/assets\/CommandPalette-[\w-]+\.js$/, async (route) => {
+    await new Promise((resolve) => { setTimeout(resolve, 3000); });
+    await route.continue();
+  });
+  await warmViews(page);
+  await context.setOffline(true);
+  expect(await openFromSearch(page, 'ข้อสอบ com5'), 'the search card prints a count').toBeGreaterThan(0);
+});
 
 // Every bank already in memory (SR's ทุกปี loads them all): offline, another
 // year's course is counted from memory. The first offline fix waited for the

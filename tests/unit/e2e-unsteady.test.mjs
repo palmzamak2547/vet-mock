@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { allowedBy, flakyTests, readUnsteady } from '../../scripts/e2e-unsteady.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const BUDGET = 24; // 16 Nov 2026, seeded from 35 runs; only ever lowered
+const BUDGET = 20; // 16 Nov 2026, seeded at 24 from 35 runs; 30 Nov, 20: the search card cases in counts-agree fixed at their cause; only ever lowered
 const PROJECTS = ['chromium-desktop', 'chromium-mobile', 'webkit-mobile', 'firefox-desktop'];
 
 test('the unsteady list can only shrink', () => {
