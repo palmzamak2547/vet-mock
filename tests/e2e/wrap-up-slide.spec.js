@@ -116,6 +116,41 @@ test('offline, the frame says so and fills in when the connection is back', asyn
   await expect(frame).toHaveClass(/is-ready/);
 });
 
+// The connection can come back between a picture failing offline and the frame
+// starting to listen for it, and that 'online' never reaches the frame: the case
+// above stayed offline in 4 of 6 WebKit runs. Here the picture's own error reads
+// navigator.onLine as false, every later read is the real (online) answer, and
+// no 'online' event follows, which is the event already missed.
+test('a connection back before the frame listens still fills it in', async ({ page, context }) => {
+  await context.addInitScript(() => {
+    const real = Object.getOwnPropertyDescriptor(Navigator.prototype, 'onLine');
+    let once = false;
+    Object.defineProperty(Navigator.prototype, 'onLine', {
+      configurable: true,
+      get() { if (once) { once = false; return false; } return real.get.call(this); },
+    });
+    // Capture runs before the image's own handler, so that handler's read is the false one.
+    document.addEventListener('error', (e) => {
+      if (e.target instanceof HTMLImageElement && e.target.src.startsWith('https://slides.vetmock.com/')) once = true;
+    }, true);
+  });
+  let release;
+  const held = new Promise((r) => { release = r; });
+  let failed = false;
+  await openEquineFinal(page, context, {
+    images: async (route) => {
+      if (failed) return route.fulfill({ contentType: 'image/png', body: PIXEL });
+      await held;
+      failed = true;
+      return route.abort('internetdisconnected');
+    },
+  });
+  const frame = page.locator('.vmx-wrap-item').nth(firstWith).locator('.vmx-wrap-slide-frame').first();
+  await frame.scrollIntoViewIfNeeded();
+  release();
+  await expect(frame).toHaveClass(/is-ready/);
+});
+
 test('a visitor the wall does not serve keeps the citations and sees no frame', async ({ page, context }) => {
   await openEquineFinal(page, context, { member: false });
   await expect(page.locator('.vmx-wrap-src-text', { hasText: /หน้า \d+/ }).first()).toBeAttached();

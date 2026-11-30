@@ -73,16 +73,6 @@
       "reason": "Passed only on its retry in 2 runner report(s) of the last 35 Smoke e2e runs up to 15 Nov 2026 (chromium-desktop 2); cause not yet found."
     },
     {
-      "spec": "tests/e2e/wrap-up-slide.spec.js",
-      "title": "offline, the frame says so and fills in when the connection is back",
-      "line": 98,
-      "projects": [
-        "webkit-mobile"
-      ],
-      "since": "2026-11-16",
-      "reason": "Passed only on its retry in 2 runner report(s) of the last 35 Smoke e2e runs up to 15 Nov 2026 (webkit-mobile 2); cause not yet found."
-    },
-    {
       "spec": "tests/e2e/smoke.spec.js",
       "title": "skipped-answer results can return home without changing hook order",
       "line": 247,

@@ -75,6 +75,9 @@ export default function WrapSlide({ rec, base }) {
     if (state !== 'offline' && state !== 'failed') return undefined;
     const back = () => { setState('wait'); setAttempt((n) => n + 1); };
     window.addEventListener('online', back);
+    // Back already, before this listened: that 'online' has come and gone. Only the
+    // offline state retries at once; a picture that failed online waits for a tap.
+    if (state === 'offline' && !isOffline()) back();
     return () => window.removeEventListener('online', back);
   }, [state]);
 
