@@ -2908,6 +2908,10 @@ html.dark .vmx-panic-scrim {
     gap: 24px;
     align-items: start;
   }
+  /* A grid item is never narrower than its longest line that cannot wrap. The "ที่มา" line under an
+     answered question is one such line (it cuts itself with an ellipsis), so the question column
+     grew to its full length and ran past the card's right edge. */
+  .vmx-q-content-pane { min-width: 0; }
   .vmx-q-passage-pane {
     position: sticky;
     top: 16px;
