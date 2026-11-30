@@ -2875,7 +2875,7 @@ export const QUESTIONS_Y5_EQREPRO_2026 = [
       "สลาย CL ย่น luteal phase ให้ปากมดลูกเปิดและระบายหนอง"
     ],
     "answer": 3,
-    "explain": "PGF2α เช่น cloprostenol ทำ luteolysis ให้ CL สลาย luteal phase สั้นลง ม้ากลับเป็นสัด ปากมดลูกเปิด หนองระบายออกได้ และ genital tract กำจัดเชื้อได้ดีขึ้น การบีบตัวโดยตรงเป็นกลไกของ oxytocin การจับ endotoxin เป็นคุณสมบัติของ polymyxin B ส่วน mucociliary clearance ไม่ใช่กลไกของ PGF2α",
+    "explain": "PGF2α เช่น cloprostenol ทำ luteolysis ให้ CL สลาย luteal phase สั้นลง ม้ากลับเป็นสัด ปากมดลูกเปิด หนองระบายออกได้ และ genital tract กำจัดเชื้อได้ดีขึ้น PGF2α ทำให้มดลูกบีบตัวได้ด้วย แต่ออกฤทธิ์ผ่าน FP receptor ของตัวเอง ไม่ใช่ oxytocin receptor และเมื่อมี CL เหตุผลหลักคือการสลาย CL การจับ endotoxin เป็นคุณสมบัติของ polymyxin B ส่วน mucociliary clearance ไม่ใช่กลไกของ PGF2α",
     "verified": "Equine Repro Final (Vet 85) น.3",
     "sourceType": "lecture-derived",
     "examOrigin": "Equine Repro (Vet 85) study summary"
@@ -3035,7 +3035,7 @@ export const QUESTIONS_Y5_EQREPRO_2026 = [
     "topic": "eqrepro-endometritis",
     "year": 5,
     "type": "mcq",
-    "q": "ในการรักษา endometritis การให้ cloprostenol มีวัตถุประสงค์ตรงกับข้อใดมากที่สุด",
+    "q": "แม่ม้าที่เป็น endometritis และคลำพบ CL การให้ cloprostenol มีวัตถุประสงค์ตรงกับข้อใดมากที่สุด",
     "options": [
       "Control infection เพราะฆ่าเชื้อในโพรงมดลูกโดยตรง",
       "Promote defense ร่วมกับ evacuation จากการสลาย CL",
@@ -3043,7 +3043,7 @@ export const QUESTIONS_Y5_EQREPRO_2026 = [
       "Symptomatic treatment เพราะลดปวดและลดไข้ที่เกิดขึ้น"
     ],
     "answer": 1,
-    "explain": "cloprostenol เป็น PGF2α ที่สลาย CL ทำให้ม้าเป็นสัด ปากมดลูกเปิด จึงระบายได้และ neutrophil ทำงานดีขึ้น วัตถุประสงค์จึงเป็น promote defense ร่วมกับ evacuation\n\n❌ ทำไมข้ออื่นผิด\n— \"Control infection เพราะฆ่าเชื้อในโพรงมดลูกโดยตรง\" = การฆ่าเชื้อโดยตรงเป็นบทบาทของ ceftiofur ร่วมกับ lavage ซึ่งให้ control infection ร่วมกับ evacuation\n— \"Evacuation อย่างเดียว จากการบีบตัวของ myometrium\" = เป็นบทบาทของ oxytocin\n— \"Symptomatic treatment เพราะลดปวดและลดไข้ที่เกิดขึ้น\" = cloprostenol ไม่ใช่ยาแก้ปวดลดไข้\n\n💡 cloprostenol ได้สองอย่างในตัวเดียว คือเปิดทางให้ระบาย และเรียก neutrophil เข้ามาช่วย",
+    "explain": "cloprostenol เป็น PGF2α ที่ได้ผลสองทาง ทางแรกเป็นยาบีบมดลูก (ecbolic) เหมือน oxytocin ช่วยขับของเหลวออก ทางที่สองคือสลาย CL ย่น luteal phase ให้ม้ากลับเป็นสัด ปากมดลูกเปิด และทางเดินสืบพันธุ์กำจัดเชื้อได้ดีขึ้น เมื่อคลำพบ CL จึงได้ทั้ง evacuation และ promote defense\n\n❌ ทำไมข้ออื่นผิด\n— \"Control infection เพราะฆ่าเชื้อในโพรงมดลูกโดยตรง\" = cloprostenol ไม่ฆ่าเชื้อ การคุมเชื้อเป็นหน้าที่ของยาปฏิชีวนะ เช่น ceftiofur\n— \"Evacuation อย่างเดียว จากการบีบตัวของ myometrium\" = บีบมดลูกได้จริง แต่ยังไม่ครบ เพราะม้าตัวนี้มี CL การสลาย CL ช่วยกลไกป้องกันของมดลูกอีกทาง\n— \"Symptomatic treatment เพราะลดปวดและลดไข้ที่เกิดขึ้น\" = cloprostenol ไม่ใช่ยาแก้ปวดลดไข้\n\n💡 oxytocin ได้ evacuation อย่างเดียว cloprostenol เมื่อมี CL ได้ทั้ง evacuation และ promote defense ส่วนยาปฏิชีวนะได้ control infection",
     "verified": "Equine Repro Final (Vet 85) น.4",
     "sourceType": "student-compilation",
     "examOrigin": "Equine Repro (Vet 85) reconstructed case set"
