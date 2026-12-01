@@ -58,7 +58,7 @@ import Wordmark from './Wordmark.jsx';
 import Mochi from './Mochi.jsx';
 
 export default function Sidebar({
-  view, setView, goHome, setSubject, setPracticeMode, setMode, onMockExam,
+  view, setView, goHome, setSubject, setPracticeMode, setMode, onMockExam, intentFor,
   signedIn = false, hasSupabase = true, scaffold = false, selectedYear,
 }) {
   // The overflow row reveals the rest of the learn group in place; the search
@@ -104,6 +104,7 @@ export default function Sidebar({
         className={`vmx-nav-row is-secondary${active ? ' is-active' : ''}`}
         aria-current={active ? 'page' : undefined}
         title={f.hint || undefined}
+        {...intentFor?.(f.invoke.view)}
         onClick={() => setView(f.invoke.view)}
       >
         <span className="vmx-sidebar-icon" aria-hidden="true">
@@ -119,6 +120,7 @@ export default function Sidebar({
       <button
         type="button"
         className="vmx-logo vmx-logo-btn vmx-sidebar-brand"
+        {...intentFor?.('home')}
         onClick={goHome}
         aria-label="VetMock: หน้าแรก"
       >
@@ -144,6 +146,7 @@ export default function Sidebar({
                 type="button"
                 className={`vmx-nav-row${active ? ' is-active' : ''}`}
                 aria-current={active ? 'page' : undefined}
+                {...intentFor?.(item.id)}
                 onClick={() => runNav(item.id, handlers)}
               >
                 <span className="vmx-sidebar-icon"><NavIcon name={item.icon} size={20} /></span>

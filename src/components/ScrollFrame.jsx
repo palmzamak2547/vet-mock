@@ -29,13 +29,23 @@ export default function ScrollFrame({ children, className = '', style, label }) 
     const el = frame.current;
     if (!el) return undefined;
     const measure = () => {
-      const isWide = el.scrollWidth > el.clientWidth + 1;
+      const { scrollWidth, clientWidth, scrollLeft } = el;
+      const isWide = scrollWidth > clientWidth + 1;
       setWide(isWide);
       if (isWide) setName(frameName(el));
-      setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 1);
+      setAtEnd(scrollLeft + clientWidth >= scrollWidth - 1);
+    };
+    let pending = null;
+    const onScroll = () => {
+      if (typeof requestAnimationFrame !== 'function') { measure(); return; }
+      if (pending !== null) return;
+      pending = requestAnimationFrame(() => {
+        pending = null;
+        measure();
+      });
     };
     measure();
-    el.addEventListener('scroll', measure, { passive: true });
+    el.addEventListener('scroll', onScroll, { passive: true });
     let watch = null;
     if (typeof ResizeObserver !== 'undefined') {
       watch = new ResizeObserver(measure);
@@ -43,7 +53,8 @@ export default function ScrollFrame({ children, className = '', style, label }) 
       if (el.firstElementChild) watch.observe(el.firstElementChild);
     }
     return () => {
-      el.removeEventListener('scroll', measure);
+      el.removeEventListener('scroll', onScroll);
+      if (pending !== null) cancelAnimationFrame(pending);
       watch?.disconnect();
     };
   }, []);

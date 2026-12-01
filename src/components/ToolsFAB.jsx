@@ -59,7 +59,7 @@ export default function ToolsFAB({ onSketch, onView }) {
     };
     const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('mousedown', onDocPointer);
-    document.addEventListener('touchstart', onDocPointer);
+    document.addEventListener('touchstart', onDocPointer, { passive: true });
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('mousedown', onDocPointer);

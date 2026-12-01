@@ -16,15 +16,27 @@ import { createElement, lazy } from 'react';
 import { importFresh } from './chunk-error.js';
 
 /**
- * @param {() => Promise<any>} load  the dynamic import()
+ * @param {() => Promise<any>} importView  the dynamic import()
  * @param {(mod: any) => any} [pick]  maps the module to `{ default }`, for a
  *   named export; applied to the fresh retry too, which a `.then` on `load`
  *   would miss
  */
-export function lazyWithRetry(load, pick = (mod) => mod) {
+export function lazyWithRetry(importView, pick = (mod) => mod) {
+  let pending;
+  const load = () => {
+    if (!pending) {
+      pending = importView();
+      // A failed warm-up leaves the normal lazy retry path available.
+      pending.catch(() => { pending = undefined; });
+    }
+    return pending;
+  };
   const make = () => lazy(() => importFresh(load).then(pick));
   let Current = make();
   function Retryable(props) { return createElement(Current, props); }
+  Retryable.prefetch = () => {
+    if (typeof navigator !== 'undefined' && navigator.onLine !== false && !navigator.connection?.saveData) load();
+  };
   Retryable.retry = () => { Current = make(); };
   return Retryable;
 }

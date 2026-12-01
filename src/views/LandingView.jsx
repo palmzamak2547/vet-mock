@@ -58,6 +58,7 @@ function buildRealSubjects(year) {
 
 export default function LandingView({
   onEnterApp,          // () => enter the real practice app
+  enterIntent,
   onStartMockExam,     // () => run the REAL timed mock exam
   onStartPanic,        // (timeKey) => run a REAL cram session sized to the time left
   onOpenLab,           // () => open the REAL imaging lab
@@ -616,7 +617,7 @@ export default function LandingView({
               <NavIcon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
             </button>
             <button type="button" onClick={openLogin} className="lp-only-desktop vmx-btn vmx-btn-ghost vmx-btn-sm lp-nav-signin">{t.signIn}</button>
-            <button type="button" onClick={portal(onEnterApp)} className="vmx-btn vmx-btn-primary vmx-btn-sm lp-nav-start">{t.start}</button>
+            <button type="button" {...enterIntent} onClick={portal(onEnterApp)} className="vmx-btn vmx-btn-primary vmx-btn-sm lp-nav-start">{t.start}</button>
             <button
               ref={mobileMenuButtonRef}
               type="button"
@@ -688,7 +689,7 @@ export default function LandingView({
           realSubjects,
           panicTime, setPanicTime,
           labPicked, labRevealed, labZoom, setLabPicked, setLabZoom, onCheckLab,
-          portal, onEnterApp, onPickSubject, openLogin,
+          portal, onEnterApp, enterIntent, onPickSubject, openLogin,
           onStartMockExam, onStartPanic, onOpenLab }}
       />
 
