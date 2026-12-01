@@ -12,6 +12,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import { startWebVitals } from './lib/web-vitals.js'
 import { unlockAudio } from './lib/audio-unlock.js'
+import { warmUiSound } from './lib/ui-sound-loader.js'
 import { applyIdMigration } from './lib/id-migration.js'
 
 import './lib/dom-compat.js'
@@ -52,6 +53,8 @@ startWebVitals()
 // Without this, iOS Safari silently blocks the first 🔊 tap.
 const _unlockOnce = () => {
   unlockAudio()
+  // Fetch the engine ahead of the first cue. The practice view prepares audio at idle.
+  void warmUiSound()
   window.removeEventListener('pointerdown', _unlockOnce, true)
   window.removeEventListener('keydown', _unlockOnce, true)
   window.removeEventListener('touchstart', _unlockOnce, true)

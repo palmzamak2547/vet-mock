@@ -16,6 +16,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { play as playUiSound } from '../../src/lib/ui-sound.js';
 import vm from 'node:vm';
 import { timeForQuestion, isWritingType } from '../../src/hooks/utils.js';
 import { inflightExamKey, isOwnedExam } from '../../src/lib/exam-recovery.js';
@@ -46,7 +47,7 @@ function session(onFinish = () => {}) {
     performance,
     timeForQuestion, isWritingType, confirmDialog: async () => true,
     inflightExamKey, isOwnedExam, secondsUntilDeadline, examNow, resumedDeadline,
-    createQuestionTiming, newStudySessionId, validSessionId,
+    createQuestionTiming, newStudySessionId, validSessionId, playUiSound,
   });
   const useExamSession = vm.runInContext(`${HOOK}\nuseExamSession`, ctx);
   const props = { view: 'exam', useTimer: false, timePerQ: 60, onFinish, ownerId: null, sessionBudget: false };

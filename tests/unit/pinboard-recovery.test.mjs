@@ -159,7 +159,7 @@ test('a replay confirmation consumes the pin request but cannot carry A private 
       assert.equal(finishingRef.current, true);
     } else {
       // A pinned question opens as a set of its own, drawn from no filter.
-      assert.deepEqual(effects, [['kind', 'normal'], ['pastOnly', false], ['challenge', null], ['timer', false],
+      assert.deepEqual(effects, [['kind', 'normal'], ['pastOnly', false], ['mode', 'quick'], ['challenge', null], ['timer', false],
         ['session', 'account-a', privateQuestion.id], ['view', 'exam']]);
       assert.equal(finishingRef.current, false);
     }

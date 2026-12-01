@@ -19,6 +19,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { prepareUiSound } from '../../src/lib/ui-sound.js';
 import vm from 'node:vm';
 
 import { QB, loadQB } from '../../src/data/questions.js';
@@ -89,6 +90,7 @@ const LIFTED = [
 // module's among them.
 const MODULE_SCOPE = {
   ...examPool,
+  prepareUiSound,
   SUBJECTS: curriculum.SUBJECTS,
   yearForSubject: curriculum.yearForSubject,
   stillWrong, isQuestionDeliverable, panicPool, timeForQuestion,
