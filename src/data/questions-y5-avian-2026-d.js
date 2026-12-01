@@ -1283,5 +1283,347 @@ export const QUESTIONS_Y5_AVIAN_2026_D = [
         "page": 8
       }
     ]
+  },
+  {
+    "id": 220400,
+    "subject": "avian-medicine",
+    "topic": "avian-nds",
+    "year": 5,
+    "type": "tf",
+    "q": "ใน Riemerella anatipestifer infection อาการมักปรากฏหลัง incubation period 2–5 วัน",
+    "answer": true,
+    "explain": "ถูก หลังได้รับเชื้อราว 2–5 วันจึงเริ่มแสดงอาการ พบมากในลูกเป็ดอายุราว 1–7 สัปดาห์ อาการที่เห็นได้แก่ มีน้ำตาและน้ำมูก ไอจามเล็กน้อย เดินเซ หัวและคอสั่น ตัวแคระแกร็น ตัวที่เป็นแบบเฉพาะมักนอนหงายและตีขา ซึ่งเป็นผลจากเชื้อในกระแสเลือดไปถึงระบบประสาทจนเยื่อหุ้มสมองอักเสบ",
+    "source": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 9",
+    "verified": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 9 (Clinical signs and Lesions) สไลด์ที่ติดดอกจันสองดวง; ผู้ตรวจอีกคนตอบโดยไม่เห็นเฉลยได้ตรงกัน",
+    "sourceType": "lecture-derived",
+    "examOrigin": "เขียนขึ้นจากเลคเชอร์ Avian Medicine ปี 2569 เรื่อง Riemerella anatipestifer infection",
+    "tags": [
+      "avian-nds",
+      "riemerella",
+      "clinical-signs"
+    ],
+    "sourcePages": [
+      {
+        "doc": "avian-duck-goose-2569",
+        "edition": "119p",
+        "page": 9
+      }
+    ]
+  },
+  {
+    "id": 220401,
+    "subject": "avian-medicine",
+    "topic": "avian-nds",
+    "year": 5,
+    "type": "tf",
+    "q": "ในเป็ดที่ป่วยด้วย Riemerella anatipestifer infection Mortality มักอยู่ที่ 5%–60%",
+    "answer": false,
+    "explain": "ผิด ในเป็ดอัตราตายมักอยู่ที่ 2%–50% ส่วน 5%–60% เป็นตัวเลขของไก่งวง ซึ่งป่วยในช่วงอายุราว 5–15 สัปดาห์ และมีซากถูกคัดทิ้งที่โรงฆ่าอีกราว 3%–13% ต่างจากเป็ดที่ป่วยในช่วงอายุราว 1–7 สัปดาห์",
+    "source": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 9 และ 11",
+    "verified": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 9 (Clinical signs and Lesions) และ หน้า 11 (Clinical signs and Lesions in turkeys) สไลด์ที่ติดดอกจันสองดวง; ผู้ตรวจอีกคนตอบโดยไม่เห็นเฉลยได้ตรงกัน",
+    "sourceType": "lecture-derived",
+    "examOrigin": "เขียนขึ้นจากเลคเชอร์ Avian Medicine ปี 2569 เรื่อง Riemerella anatipestifer infection",
+    "tags": [
+      "avian-nds",
+      "riemerella",
+      "clinical-signs"
+    ],
+    "sourcePages": [
+      {
+        "doc": "avian-duck-goose-2569",
+        "edition": "119p",
+        "page": 9
+      },
+      {
+        "doc": "avian-duck-goose-2569",
+        "edition": "119p",
+        "page": 11
+      }
+    ]
+  },
+  {
+    "id": 220402,
+    "subject": "avian-medicine",
+    "topic": "avian-nds",
+    "year": 5,
+    "type": "tf",
+    "q": "Riemerella anatipestifer infection เป็น acute หรือ chronic septicaemia ที่มี serous fibrinous polyserositis",
+    "answer": true,
+    "explain": "ถูก โรคนี้เป็น septicaemia แบบ acute หรือ chronic เชื้อในกระแสเลือดทำให้มี fibrinous exudate เกาะตามเยื่อหุ้มหลายตำแหน่ง เช่น ถุงหุ้มหัวใจ ผิวตับ ถุงลม และเยื่อหุ้มสมอง รอยโรค polyserositis ร่วมกับอาการทางประสาทจึงใช้วินิจฉัยเบื้องต้นได้",
+    "source": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 5",
+    "verified": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 5 (Introduction) สไลด์ที่ติดดอกจันสองดวง; ผู้ตรวจอีกคนตอบโดยไม่เห็นเฉลยได้ตรงกัน",
+    "sourceType": "lecture-derived",
+    "examOrigin": "เขียนขึ้นจากเลคเชอร์ Avian Medicine ปี 2569 เรื่อง Riemerella anatipestifer infection",
+    "tags": [
+      "avian-nds",
+      "riemerella",
+      "pathology"
+    ],
+    "sourcePages": [
+      {
+        "doc": "avian-duck-goose-2569",
+        "edition": "119p",
+        "page": 5
+      }
+    ]
+  },
+  {
+    "id": 220403,
+    "subject": "avian-medicine",
+    "topic": "avian-nds",
+    "year": 5,
+    "type": "tf",
+    "q": "Enrofloxacin ที่ได้ผลดีมากในการป้องกันการตายของลูกเป็ดจาก Riemerella anatipestifer ให้โดยการฉีดเข้ากล้ามเนื้อ",
+    "answer": false,
+    "explain": "ผิด Enrofloxacin ที่ได้ผลดีมากในการป้องกันการตายของลูกเป็ดให้โดยละลายในน้ำดื่ม ซึ่งให้ยาทั้งฝูงได้พร้อมกัน ยาช่วยลดการตายและการขับเชื้อ แต่กำจัดการติดเชื้อแฝงไม่ได้ และการขับเชื้ออาจกลับมาอีก",
+    "source": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 18",
+    "verified": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 18 (Treatment) สไลด์ที่ติดดอกจันสองดวง; ผู้ตรวจอีกคนตอบโดยไม่เห็นเฉลยได้ตรงกัน",
+    "sourceType": "lecture-derived",
+    "examOrigin": "เขียนขึ้นจากเลคเชอร์ Avian Medicine ปี 2569 เรื่อง Riemerella anatipestifer infection",
+    "tags": [
+      "avian-nds",
+      "riemerella",
+      "treatment"
+    ],
+    "sourcePages": [
+      {
+        "doc": "avian-duck-goose-2569",
+        "edition": "119p",
+        "page": 18
+      }
+    ]
+  },
+  {
+    "id": 220404,
+    "subject": "avian-medicine",
+    "topic": "avian-nds",
+    "year": 5,
+    "type": "tf",
+    "q": "การเลือกยารักษา Riemerella anatipestifer infection ในครั้งแรกขึ้นกับผล antibiotic sensitivity test",
+    "answer": true,
+    "explain": "ถูก การเลือกยาครั้งแรกขึ้นกับผล antibiotic sensitivity test เพราะเชื้อพัฒนาเป็น multiresistant strains ได้ ยาที่ใช้ได้มีหลายกลุ่ม เช่น sulfonamide ร่วมกับ trimethoprim, aminoglycoside อย่าง streptomycin หรือ gentamicin, enrofloxacin, penicillin, ampicillin และ erythromycin",
+    "source": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 18",
+    "verified": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 18 (Treatment) สไลด์ที่ติดดอกจันสองดวง; ผู้ตรวจอีกคนตอบโดยไม่เห็นเฉลยได้ตรงกัน",
+    "sourceType": "lecture-derived",
+    "examOrigin": "เขียนขึ้นจากเลคเชอร์ Avian Medicine ปี 2569 เรื่อง Riemerella anatipestifer infection",
+    "tags": [
+      "avian-nds",
+      "riemerella",
+      "treatment"
+    ],
+    "sourcePages": [
+      {
+        "doc": "avian-duck-goose-2569",
+        "edition": "119p",
+        "page": 18
+      }
+    ]
+  },
+  {
+    "id": 220405,
+    "subject": "avian-medicine",
+    "topic": "avian-nds",
+    "year": 5,
+    "type": "tf",
+    "q": "Riemerella anatipestifer อาจเกิด Multiresistant strains ได้",
+    "answer": true,
+    "explain": "ถูก เชื้อนี้พัฒนาเป็น multiresistant strains ได้ จึงต้องเลือกยาตามผล antibiotic sensitivity test และแม้รักษาได้ผล ยาก็ลดได้เพียงการตายและการขับเชื้อ กำจัดการติดเชื้อแฝงไม่ได้ เชื้อจึงมักกลายเป็นโรคประจำฟาร์ม",
+    "source": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 17",
+    "verified": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 17 (Treatment) สไลด์ที่ติดดอกจันสองดวง; ผู้ตรวจอีกคนตอบโดยไม่เห็นเฉลยได้ตรงกัน",
+    "sourceType": "lecture-derived",
+    "examOrigin": "เขียนขึ้นจากเลคเชอร์ Avian Medicine ปี 2569 เรื่อง Riemerella anatipestifer infection",
+    "tags": [
+      "avian-nds",
+      "riemerella",
+      "treatment"
+    ],
+    "sourcePages": [
+      {
+        "doc": "avian-duck-goose-2569",
+        "edition": "119p",
+        "page": 17
+      }
+    ]
+  },
+  {
+    "id": 220406,
+    "subject": "avian-medicine",
+    "topic": "avian-nds",
+    "year": 5,
+    "type": "tf",
+    "q": "Riemerella anatipestifer เป็น Gram-positive bacteria",
+    "answer": false,
+    "explain": "ผิด Riemerella anatipestifer เป็น Gram-negative bacteria ไม่สร้างสปอร์ เคลื่อนที่ไม่ได้ ให้ผล catalase และ oxidase positive และเจริญได้ดีในอาหารเลี้ยงเชื้อที่เสริมสารอาหารภายใต้ออกซิเจนต่ำ เช่น chocolate agar ใน candle jar หรือ 5% CO2",
+    "source": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 6",
+    "verified": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 6 (Introduction) สไลด์ที่ติดดอกจันหนึ่งดวง; ผู้ตรวจอีกคนตอบโดยไม่เห็นเฉลยได้ตรงกัน",
+    "sourceType": "lecture-derived",
+    "examOrigin": "เขียนขึ้นจากเลคเชอร์ Avian Medicine ปี 2569 เรื่อง Riemerella anatipestifer infection",
+    "tags": [
+      "avian-nds",
+      "riemerella",
+      "bacteriology"
+    ],
+    "sourcePages": [
+      {
+        "doc": "avian-duck-goose-2569",
+        "edition": "119p",
+        "page": 6
+      }
+    ]
+  },
+  {
+    "id": 220407,
+    "subject": "avian-medicine",
+    "topic": "avian-nds",
+    "year": 5,
+    "type": "tf",
+    "q": "Riemerella anatipestifer ให้ผล Oxidase negative",
+    "answer": false,
+    "explain": "ผิด Riemerella anatipestifer ให้ผลทั้ง catalase และ oxidase positive เป็น Gram-negative bacteria และมีมากกว่า 20 serotypes ซึ่งไม่ป้องกันข้ามกัน การทำ serotyping จึงจำเป็นต่อการเลือกวัคซีน",
+    "source": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 6",
+    "verified": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 6 (Introduction) สไลด์ที่ติดดอกจันหนึ่งดวง; ผู้ตรวจอีกคนตอบโดยไม่เห็นเฉลยได้ตรงกัน",
+    "sourceType": "lecture-derived",
+    "examOrigin": "เขียนขึ้นจากเลคเชอร์ Avian Medicine ปี 2569 เรื่อง Riemerella anatipestifer infection",
+    "tags": [
+      "avian-nds",
+      "riemerella",
+      "bacteriology"
+    ],
+    "sourcePages": [
+      {
+        "doc": "avian-duck-goose-2569",
+        "edition": "119p",
+        "page": 6
+      }
+    ]
+  },
+  {
+    "id": 220408,
+    "subject": "avian-medicine",
+    "topic": "avian-nds",
+    "year": 5,
+    "type": "tf",
+    "q": "วิธีที่แนะนำเพื่อยืนยันการ identification ของ Riemerella anatipestifer คือ PCR และ sequencing บางส่วนของ ompA gene",
+    "answer": false,
+    "explain": "ผิด PCR ที่ตรวจพบเชื้อได้มีหลายเป้าหมาย คือ ompA gene, 16S rRNA, rpoB gene และ ERIC fragment แต่ให้ผลบวกลวงในอัตราต่างกัน วิธีที่แนะนำเพื่อยืนยัน identification คือ PCR และ sequencing บางส่วนของ rpoB gene หรือ 16S rRNA gene",
+    "source": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 14",
+    "verified": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 14 (Diagnosis approaches) สไลด์ที่ติดดอกจันหนึ่งดวง; ผู้ตรวจอีกคนตอบโดยไม่เห็นเฉลยได้ตรงกัน",
+    "sourceType": "lecture-derived",
+    "examOrigin": "เขียนขึ้นจากเลคเชอร์ Avian Medicine ปี 2569 เรื่อง Riemerella anatipestifer infection",
+    "tags": [
+      "avian-nds",
+      "riemerella",
+      "diagnosis"
+    ],
+    "sourcePages": [
+      {
+        "doc": "avian-duck-goose-2569",
+        "edition": "119p",
+        "page": 14
+      }
+    ]
+  },
+  {
+    "id": 220409,
+    "subject": "avian-medicine",
+    "topic": "avian-nds",
+    "year": 5,
+    "type": "tf",
+    "q": "breeding stock ที่ป่วยด้วย Riemerella anatipestifer infection ควรคัดทิ้ง เพราะจำนวนมากกลายเป็น blind layers",
+    "answer": true,
+    "explain": "ถูก breeding stock ที่ป่วยควรส่งโรงฆ่า เพราะหลายตัวกลายเป็น blind layers และเชื้อมักกลายเป็นโรคประจำฟาร์ม เชื้อเข้าทางระบบหายใจที่เยื่อบุเสียหาย หรือทางบาดแผลที่เท้า แหล่งเชื้อมีทั้งสัตว์ป่วย ตัวพาเชื้อที่ไม่แสดงอาการ และสิ่งแวดล้อมที่ปนเปื้อน",
+    "source": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 8",
+    "verified": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 8 (Transmission) สไลด์ที่ติดดอกจันหนึ่งดวง; ผู้ตรวจอีกคนตอบโดยไม่เห็นเฉลยได้ตรงกัน",
+    "sourceType": "lecture-derived",
+    "examOrigin": "เขียนขึ้นจากเลคเชอร์ Avian Medicine ปี 2569 เรื่อง Riemerella anatipestifer infection",
+    "tags": [
+      "avian-nds",
+      "riemerella",
+      "control"
+    ],
+    "sourcePages": [
+      {
+        "doc": "avian-duck-goose-2569",
+        "edition": "119p",
+        "page": 8
+      }
+    ]
+  },
+  {
+    "id": 220416,
+    "subject": "avian-medicine",
+    "topic": "avian-serology",
+    "year": 5,
+    "type": "short",
+    "examScope": "final",
+    "q": "การตรวจทางซีรัมวิทยาในสัตว์ปีกมีวัตถุประสงค์อะไรบ้าง",
+    "keywords": [
+      "ประกอบการวินิจฉัยโรค",
+      "ไม่มีการติดเชื้อ",
+      "ปลอดโรค",
+      "ตอบสนองต่อการให้วัคซีน",
+      "วัคซีนซ้ำ",
+      "sentinel",
+      "แพร่เชื้อผ่านไข่",
+      "แอนติบอดีที่ลูกไก่ได้รับมาจากแม่"
+    ],
+    "model_answer": "(1) ประกอบการวินิจฉัยโรค โดยเจาะเลือดขณะเป็นโรค (acute phase) และอีก 7-14 วันต่อมา (convalescent phase) แล้วเทียบกันเป็น paired sera ถ้าไตเตอร์ครั้งหลังสูงขึ้นแสดงว่าเป็นโรคนั้น (2) ตรวจยืนยันว่าไม่มีการให้วัคซีนและไม่มีการติดเชื้อ หรือตรวจเพื่อยืนยันสภาพปลอดโรค ผลต้องเป็นลบ (3) ดูการตอบสนองต่อการให้วัคซีน โดยตรวจในวันที่ให้วัคซีนและอีก 14-21 วันต่อมา (4) ติดตามว่าแอนติบอดีอยู่ได้นานเท่าใด เมื่อต่ำลงแล้วต้องรีบให้วัคซีนซ้ำ หรือใช้ปรับเปลี่ยนโปรแกรมวัคซีน (5) ตรวจแอนติบอดีในไก่เฝ้าระวังโรค (sentinel birds) (6) ตรวจแอนติบอดีในแม่ไก่ก่อนเก็บไข่เข้าฟัก เพื่อประเมินความเสี่ยงการแพร่เชื้อผ่านไข่ และให้แม่มีภูมิพอไม่ป่วยระหว่างให้ไข่ (7) ตรวจแอนติบอดีที่ลูกไก่ได้รับมาจากแม่ เพื่อประเมินการให้วัคซีนหรือสภาพโรคในแม่ไก่ และวางแนวทางการให้วัคซีนและป้องกันโรคในลูกไก่",
+    "explain": "แอนติบอดีในซีรัมบอกได้ว่าไก่เคยพบแอนติเจนของโรคนั้น จากวัคซีนหรือจากเชื้อ วัตถุประสงค์แต่ละข้อจึงต่างกันที่ช่วงเวลาเจาะเลือดและกลุ่มไก่ที่ตรวจ บางครั้งเจาะครั้งเดียวก็บอกการติดเชื้อได้ เช่น ไตเตอร์สูงเกินระดับที่วัคซีนชนิดนั้นให้ได้ หรือฝูงไม่เคยได้วัคซีนแต่ตรวจพบแอนติบอดี ผลทุกครั้งต้องอ่านคู่กับอายุไก่ ประวัติการให้วัคซีน และอาการในฝูง",
+    "source": "การแปลผลการตอบสนองทางภูมิคุ้มกัน (Serology) deck 2024 หน้า 1",
+    "verified": "การแปลผลการตอบสนองทางภูมิคุ้มกัน (Serology) deck 2024 หน้า 1 (วัตถุประสงค์การตรวจทางซีรัมวิทยา 7 ข้อ) กับคลิปบันทึกการสอนวัคซีนและซีรัมวิทยา 6 ต.ค. 2569 นาที 107:32-114:56 (ไล่วัตถุประสงค์ทีละข้อแล้วย้ำให้จำ) และคลิปบันทึกการสอน 10 พ.ย. 2569 นาที 5:40-6:20 (ย้ำให้จำประโยชน์ของการตรวจซีรัมวิทยา); ผู้ตรวจอีกคนตอบโดยไม่เห็นเฉลยได้ประเด็นตรงกัน",
+    "sourceType": "lecture-derived",
+    "examOrigin": "เขียนขึ้นจากเลคเชอร์ Avian Medicine ปี 2569 เรื่อง serology interpretation",
+    "tags": [
+      "avian-serology",
+      "serology-objectives"
+    ],
+    "sourcePages": [
+      {
+        "doc": "avian-serology-handout-2565",
+        "edition": "10p",
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": 220417,
+    "subject": "avian-medicine",
+    "topic": "avian-serology",
+    "year": 5,
+    "type": "short",
+    "examScope": "final",
+    "q": "การเจาะเลือดลูกไก่อายุ 1 วันมาตรวจแอนติบอดี ทำเพื่ออะไร",
+    "keywords": [
+      "MDA",
+      "แม่ได้รับวัคซีน",
+      "สภาพโรค",
+      "ซื้อลูกไก่มาเลี้ยง",
+      "ไม่สม่ำเสมอ",
+      "ขัดขวางการตอบสนองต่อวัคซีน",
+      "ให้วัคซีนเร็วหรือช้า"
+    ],
+    "model_answer": "แอนติบอดีในลูกไก่อายุ 1 วันคือแอนติบอดีที่ได้รับมาจากแม่ (MDA) การตรวจจึงใช้ได้ 2 ทาง ทางแรกคือประเมินย้อนไปถึงแม่ไก่ ว่าแม่ได้รับวัคซีนดีหรือไม่และมีสภาพโรคอะไรอยู่ ซึ่งสำคัญมากเมื่อซื้อลูกไก่มาเลี้ยงโดยไม่มีฝูงพ่อแม่พันธุ์ของตัวเอง ถ้าลูกไก่ให้ผลบวกต่อโรคที่ฝูงแม่ควรปลอด แสดงว่าแม่พันธุ์ไม่ปลอดโรคนั้น และถ้าระดับแอนติบอดีไม่สม่ำเสมอหรือมีตัวที่เป็นลบหลายตัว ต้องย้อนไปทบทวนการทำวัคซีนในแม่ ทางที่สองคือวางแนวทางป้องกันโรคในลูกไก่ เพราะ MDA ขัดขวางการตอบสนองต่อวัคซีนในลูกไก่อายุน้อย ระดับ MDA จึงใช้กำหนดว่าจะให้วัคซีนเร็วหรือช้า เช่น วันให้วัคซีน IBD เชื้อเป็น",
+    "explain": "ลูกไก่อายุน้อยยังสร้างภูมิเองได้ไม่ดี และได้แอนติบอดีจากแม่ผ่านไข่แดง แอนติบอดีนี้ป้องกันโรคในช่วงแรก แต่ก็จับกับเชื้อวัคซีนจนวัคซีนที่ให้ขณะ MDA ยังสูงไม่ได้ผล ระดับ MDA ในลูกไก่จึงเป็นทั้งภาพสะท้อนของฝูงแม่และตัวกำหนดโปรแกรมวัคซีนของลูก",
+    "source": "การแปลผลการตอบสนองทางภูมิคุ้มกัน (Serology) deck 2024 หน้า 1 และ 5",
+    "verified": "การแปลผลการตอบสนองทางภูมิคุ้มกัน (Serology) deck 2024 หน้า 1 (วัตถุประสงค์ข้อ 7) และหน้า 5 กับคลิปบันทึกการสอนวัคซีนและซีรัมวิทยา 6 ต.ค. 2569 นาที 113:35-114:41 (เจาะเลือดลูกไก่ที่ซื้อมาเพื่อดูสภาพแม่ไก่ และกำหนดเวลาให้วัคซีน); ผู้ตรวจอีกคนตอบโดยไม่เห็นเฉลยได้ประเด็นตรงกัน",
+    "sourceType": "lecture-derived",
+    "examOrigin": "เขียนขึ้นจากเลคเชอร์ Avian Medicine ปี 2569 เรื่อง serology interpretation",
+    "tags": [
+      "avian-serology",
+      "mda",
+      "day-old-chick"
+    ],
+    "sourcePages": [
+      {
+        "doc": "avian-serology-handout-2565",
+        "edition": "10p",
+        "page": 1
+      },
+      {
+        "doc": "avian-serology-handout-2565",
+        "edition": "10p",
+        "page": 5
+      }
+    ]
   }
 ];

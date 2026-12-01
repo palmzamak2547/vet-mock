@@ -285,7 +285,7 @@ const LEAVES = [
   ["avian-medicine","avian-nd",0,[[22,5,1,0,1,0,0,0],[2,5,1,0,1,1,0,0]]], // 392868d37401
   // end ["avian-medicine","avian-nd"]
   // ["avian-medicine","avian-nds"]
-  ["avian-medicine","avian-nds",0,[[1,5,1,0,2,0,0,0],[4,5,1,0,2,1,0,0],[2,5,1,1,2,1,0,0]]], // 523fb5e81906
+  ["avian-medicine","avian-nds",0,[[11,5,1,0,2,0,0,0],[4,5,1,0,2,1,0,0],[2,5,1,1,2,1,0,0]]], // 4ce774c415aa
   // end ["avian-medicine","avian-nds"]
   // ["avian-medicine","avian-ne"]
   ["avian-medicine","avian-ne",0,[[1,5,1,0,1,0,0,0],[9,5,1,0,1,0,["2569-1","midterm"],0],[2,5,1,0,1,1,0,0],[1,5,1,1,1,1,0,0]]], // 2a29bb5c2b76
@@ -306,10 +306,10 @@ const LEAVES = [
   ["avian-medicine","avian-salmonella",0,[[14,5,1,0,1,0,0,0],[10,5,1,0,1,0,["2569-1","midterm"],0],[3,5,1,0,1,1,0,0]]], // c8bef46aef77
   // end ["avian-medicine","avian-salmonella"]
   // ["avian-medicine","avian-serology"]
-  ["avian-medicine","avian-serology",0,[[6,5,1,0,2,0,0,0],[3,5,1,0,2,1,0,0],[8,5,1,1,2,1,0,0]]], // a881ab03644b
+  ["avian-medicine","avian-serology",0,[[8,5,1,0,2,0,0,0],[3,5,1,0,2,1,0,0],[12,5,1,1,2,1,0,0]]], // e68a283fd10c
   // end ["avian-medicine","avian-serology"]
   // ["avian-medicine","avian-vaccine-prog"]
-  ["avian-medicine","avian-vaccine-prog",0,[[2,5,1,0,2,0,0,0],[5,5,1,0,2,1,0,0],[8,5,1,1,2,1,0,0]]], // c184a2ae8641
+  ["avian-medicine","avian-vaccine-prog",0,[[2,5,1,0,2,0,0,0],[5,5,1,0,2,1,0,0],[10,5,1,1,2,1,0,0]]], // 140d1b8edcee
   // end ["avian-medicine","avian-vaccine-prog"]
   // ["biochem-1","lab-carbohydrate"]
   ["biochem-1","lab-carbohydrate",0,[[7,1,1,1,3,1,0,0]]], // 73ec5028ce03

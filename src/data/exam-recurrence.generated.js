@@ -167,7 +167,7 @@ export const EXAM_RECURRENCE = {
   },
   "avian-medicine": {
     "cohorts": [80, 81, 84, 85],
-    "items": 133,
+    "items": 139,
     "topics": {
       "avian-ae": {
         "cohorts": [],
@@ -463,16 +463,16 @@ export const EXAM_RECURRENCE = {
         "cohorts": [81, 84, 85],
         "first": 81,
         "last": 85,
-        "items": 8,
+        "items": 12,
         "sat": {
           "81": {
             "unknown": ["avian-medicine:212554"],
           },
           "84": {
-            "final": ["avian-medicine:212558"],
+            "final": ["avian-medicine:212558", "avian-medicine:220412", "avian-medicine:220413", "avian-medicine:220414", "avian-medicine:220415"],
           },
           "85": {
-            "final": ["avian-medicine:105806", "avian-medicine:105807", "avian-medicine:105808", "avian-medicine:105809", "avian-medicine:105810", "avian-medicine:105818", "avian-medicine:212558"],
+            "final": ["avian-medicine:105806", "avian-medicine:105807", "avian-medicine:105808", "avian-medicine:105809", "avian-medicine:105810", "avian-medicine:105818", "avian-medicine:212558", "avian-medicine:220412", "avian-medicine:220413", "avian-medicine:220415"],
           },
         },
         "unattributed": [],
@@ -481,16 +481,16 @@ export const EXAM_RECURRENCE = {
         "cohorts": [81, 84, 85],
         "first": 81,
         "last": 85,
-        "items": 8,
+        "items": 10,
         "sat": {
           "81": {
             "unknown": ["avian-medicine:212553", "avian-medicine:212555"],
           },
           "84": {
-            "final": ["avian-medicine:212557"],
+            "final": ["avian-medicine:212557", "avian-medicine:220410", "avian-medicine:220411"],
           },
           "85": {
-            "final": ["avian-medicine:105804", "avian-medicine:105805", "avian-medicine:105817", "avian-medicine:212559"],
+            "final": ["avian-medicine:105804", "avian-medicine:105805", "avian-medicine:105817", "avian-medicine:212559", "avian-medicine:220410", "avian-medicine:220411"],
           },
         },
         "unattributed": ["avian-medicine:212556"],

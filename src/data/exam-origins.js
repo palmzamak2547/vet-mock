@@ -428,6 +428,8 @@ export const EXAM_ORIGINS = Object.freeze({
   "เขียนขึ้นจากเลคเชอร์ Equine Medicine ปี 2569 เรื่อง infectious diseases and biosecurity": { kind: 'source-doc' },
   "เขียนขึ้นจากเลคเชอร์ Equine Medicine ปี 2569 เรื่อง pythiosis": { kind: 'source-doc' },
   "เขียนขึ้นจากเลคเชอร์ Avian Medicine ปี 2569 เรื่อง histomoniasis": { kind: 'source-doc' },
+  "เขียนขึ้นจากเลคเชอร์ Avian Medicine ปี 2569 เรื่อง Riemerella anatipestifer infection": { kind: 'source-doc' },
+  "เขียนขึ้นจากเลคเชอร์ Avian Medicine ปี 2569 เรื่อง serology interpretation": { kind: 'source-doc' },
   "เขียนขึ้นจากเลคเชอร์ Epidemiology ปี 2569 เรื่อง The Future Veterinarian": { kind: 'source-doc' },
   "เขียนขึ้นจากเลคเชอร์ Epidemiology ปี 2569 เรื่อง Module 1 Diagnostic Tools": { kind: 'source-doc' },
   "เขียนขึ้นจากเลคเชอร์ Epidemiology ปี 2569 เรื่อง Agreement of test": { kind: 'source-doc' },
