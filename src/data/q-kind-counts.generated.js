@@ -143,7 +143,7 @@ const LEAVES = [
   ["avian-medicine","avian-nd",24,{"1-mid":[23,0,1,0]},{}], // 0472bcdb238e
   // end ["avian-medicine","avian-nd"]
   // ["avian-medicine","avian-nds"]
-  ["avian-medicine","avian-nds",7,{"1-final":[1,5,0,1]},{"1-final":[0,1,0,1]}], // ab1fc4534a95
+  ["avian-medicine","avian-nds",17,{"1-final":[1,15,0,1]},{"1-final":[0,1,0,1]}], // 26f233c5b395
   // end ["avian-medicine","avian-nds"]
   // ["avian-medicine","avian-ne"]
   ["avian-medicine","avian-ne",13,{"1-mid":[13,0,0,0,2]},{"1-mid":[1,0,0,0]}], // d263b76826d2
@@ -164,10 +164,10 @@ const LEAVES = [
   ["avian-medicine","avian-salmonella",27,{"1-mid":[14,13,0,0]},{}], // 2e324f2d3042
   // end ["avian-medicine","avian-salmonella"]
   // ["avian-medicine","avian-serology"]
-  ["avian-medicine","avian-serology",17,{"1-final":[14,0,1,2]},{"1-final":[6,0,0,2]}], // bba2e989bba2
+  ["avian-medicine","avian-serology",23,{"1-final":[14,0,1,8]},{"1-final":[6,0,0,6]}], // 466472123af9
   // end ["avian-medicine","avian-serology"]
   // ["avian-medicine","avian-vaccine-prog"]
-  ["avian-medicine","avian-vaccine-prog",15,{"1-final":[8,1,1,5]},{"1-final":[3,0,0,5]}], // 63484f4b994f
+  ["avian-medicine","avian-vaccine-prog",17,{"1-final":[8,1,1,7]},{"1-final":[3,0,0,7]}], // 8009aeaa2cb8
   // end ["avian-medicine","avian-vaccine-prog"]
   // ["biochem-1","lab-carbohydrate"]
   ["biochem-1","lab-carbohydrate",7,{"2-mid":[7,0,0,0],"2-final":[7,0,0,0]},{"2-mid":[7,0,0,0],"2-final":[7,0,0,0]}], // e0475915518d
