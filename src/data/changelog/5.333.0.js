@@ -5,7 +5,7 @@ export default {
   date: '2026-12-01',
   headline: 'สไลด์ยืนยันคำตอบ Avian Medicine',
   changes: [
-    { kind: 'feature', scope: 'system', title: 'สไลด์ยืนยันคำตอบ Avian Medicine', desc: 'ข้อ Avian Medicine 124 ข้อเปิดหน้าสไลด์ปีนี้ที่ยืนยันคำตอบได้ พร้อมไฮไลต์ตรงจุดที่ใช้ตอบ' },
+    { kind: 'feature', scope: 'system', title: 'สไลด์ยืนยันคำตอบ Avian Medicine', desc: 'ข้อ Avian Medicine 123 ข้อเปิดหน้าสไลด์ปีนี้ที่ยืนยันคำตอบได้ พร้อมไฮไลต์ตรงจุดที่ใช้ตอบ' },
     { kind: 'fix', scope: 'system', title: 'คำอธิบาย Avian Medicine 6 ข้อ', desc: 'คำอธิบายเรื่องวัคซีน ORT การแยก Campylobacter ด้วยแผ่นกรอง สภาวะเลี้ยงเชื้อ histomoniasis และสารพิษจากเชื้อราหลายชนิด ปรับให้ตรงกับสไลด์และเอกสารอ้างอิง' },
   ],
 };
