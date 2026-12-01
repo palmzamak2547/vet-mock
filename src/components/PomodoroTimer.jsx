@@ -16,8 +16,7 @@
 //   'vmx-pomodoro-failed' so any listener can react (analytics, etc.).
 // - SVG ring uses stroke-dasharray / stroke-dashoffset — universally supported,
 //   no canvas dependency, plays nice with prefers-reduced-motion.
-// - Sound: best-effort WebAudio beeps on state transitions. If suspended/blocked
-//   we silently degrade — never throw.
+// - Phase changes use the shared interface sound.
 // - 44 px touch targets on every action button (iOS HIG minimum).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -27,41 +26,14 @@ import StudyBreak from './StudyBreak.jsx';
 import { MotionButton } from './MotionFeedback.jsx';
 import { buddyArt } from '../lib/buddy.js';
 import { confirmDialog } from '../lib/dialog.js';
+import { playBoundedUiSound, prepareUiSound } from '../lib/ui-sound.js';
 import {
   VISIBILITY_GRACE_MS, phaseMinutes, statusLabel, runEndsAt, escapedWhileAway,
   loadRun, saveRun, markRunAway,
 } from '../lib/pomodoro-run.js';
 
 const FOCUS_PER_CYCLE = 4; // every 4th focus → long break
-
-// --- Audio: best-effort WebAudio beep ------------------------------------
-function playTone(freq = 660, ms = 180) {
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    const ctx = new AC();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = freq;
-    gain.gain.value = 0.0001;
-    gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + ms / 1000);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + ms / 1000 + 0.05);
-    setTimeout(() => {
-      try {
-        ctx.close();
-      } catch {
-        /* ignore */
-      }
-    }, ms + 200);
-  } catch {
-    /* blocked / unsupported — silently degrade */
-  }
-}
+const RECENT_EXPIRY_MS = 60_000;
 
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -87,6 +59,10 @@ function formatClock(ms) {
   return `${pad2(m)}:${pad2(s)}`;
 }
 
+function endsWithinGrace(run, awaySince) {
+  return !run.paused && runEndsAt(run) <= awaySince + VISIBILITY_GRACE_MS;
+}
+
 // (The emoji stage-picker that used to live here is gone — PomodoroChick
 // draws the same four stages as real artwork and decides them from
 // `progress` itself.)
@@ -100,11 +76,11 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
   // A session that was running when the student opened another screen comes
   // back from storage (lib/pomodoro-run.js); the wall clock does the rest.
   const [loaded] = useState(loadRun);
-  // A Strict Mode focus left (another screen, hidden tab) for longer than the
-  // grace comes back failed, decided before the first render so the expiry
-  // effect below cannot also record it as completed.
+  // Resolve the first deadline on restore. A Strict Mode focus that was
+  // still running at the grace cutoff comes back failed.
   const [escapedOnRestore] = useState(() => Boolean(
-    loaded?.state === 'focus' && loaded.strict && escapedWhileAway(loaded.awaySince),
+    loaded?.state === 'focus' && loaded.strict && escapedWhileAway(loaded.awaySince)
+    && !endsWithinGrace(loaded, loaded.awaySince),
   ));
   const restored = escapedOnRestore ? null : loaded;
 
@@ -132,6 +108,21 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
   const escapeTimerRef = useRef(null);
   const hiddenSinceRef = useRef(null);
   const restoreHandledRef = useRef(false);
+  const handledExpiryRef = useRef(null);
+  const pendingCueRef = useRef(null);
+  const cancelCueRef = useRef(null);
+  const clearCue = useCallback(() => {
+    pendingCueRef.current = null;
+    cancelCueRef.current?.();
+    cancelCueRef.current = null;
+  }, []);
+  const playCue = useCallback((id, latest = Infinity) => {
+    cancelCueRef.current = playBoundedUiSound(id, latest + 1);
+  }, []);
+  useEffect(() => {
+    prepareUiSound();
+    return clearCue;
+  }, [clearCue]);
 
   // Pick total ms for the current state
   const totalMs = useMemo(() => {
@@ -157,31 +148,46 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
 
   // --- Phase transitions on timer expiry ----------------------------------
   useEffect(() => {
-    if (!isTimerActive || paused) return;
-    if (remainingMs > 0) return;
+    if (!isTimerActive || paused || remainingMs > 0) return;
+    const minutes = runMin || phaseMinutes(state, config);
+    const run = { startedAt, pausedAcc, runMin: minutes };
+    const away = hiddenSinceRef.current;
+    if (state === 'focus' && config?.strictFocus !== false && away !== null && !endsWithinGrace(run, away)) return;
+    const endedAt = runEndsAt(run);
+    const expiry = `${state}:${endedAt}`;
+    if (handledExpiryRef.current === expiry) return;
+    handledExpiryRef.current = expiry;
+    const detectedAt = Date.now();
+    clearCue();
+    const cue = (id, latest) => {
+      if (detectedAt < endedAt || detectedAt > latest) return;
+      if (document.hidden) pendingCueRef.current = { id, latest };
+      else playCue(id, latest);
+    };
     if (state === 'focus') {
-      const focusMin = runMin || phaseMinutes('focus', config);
+      hiddenSinceRef.current = null;
       const nextCount = focusCount + 1;
-      const endedAt = runEndsAt({ startedAt, pausedAcc, runMin: focusMin });
       setFocusCount(nextCount);
       // Logged at the moment it ended, so a focus found finished on a later
       // day keeps its minutes and its streak day on the day it ran.
-      onSessionComplete?.({ durationMin: focusMin, completed: true, endedAt });
-      playTone(880, 220);
+      onSessionComplete?.({ durationMin: minutes, completed: true, endedAt });
       // Every 4th focus → long break, else short break
       const goLong = nextCount % FOCUS_PER_CYCLE === 0;
       const next = goLong ? 'longBreak' : 'shortBreak';
+      const breakMin = phaseMinutes(next, config);
+      // If the break has ended too, only its deadline can ring.
+      cue('focus-end', Math.min(endedAt + RECENT_EXPIRY_MS, endedAt + breakMin * 60_000 - 1));
       // The break starts when the focus ended, not when this screen noticed:
       // a session that finished while the student was elsewhere in VetMock
       // resumes at the right point of its break (or finishes it too).
       setStartedAt(endedAt);
-      setRunMin(phaseMinutes(next, config));
+      setRunMin(breakMin);
       setPausedAcc(0);
       setPauseStartedAt(null);
       setPaused(false);
       setState(next);
     } else if (state === 'shortBreak' || state === 'longBreak') {
-      playTone(540, 180);
+      cue('break-end', endedAt + RECENT_EXPIRY_MS);
       // Return to idle — let the user decide whether to start another focus
       setStartedAt(null);
       setRunMin(null);
@@ -191,7 +197,7 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
       setState('idle');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [remainingMs, isTimerActive, paused, state, focusCount, runMin]);
+  }, [now, remainingMs, isTimerActive, paused, state, focusCount, runMin]);
 
   // Strict Mode escape: the session fails and is recorded as not completed.
   const reportEscape = useCallback((minutes) => {
@@ -208,6 +214,8 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
   }, [onSessionComplete, config?.focusMin]);
 
   const failFocus = useCallback((minutes) => {
+    hiddenSinceRef.current = null;
+    clearCue();
     reportEscape(minutes);
     setStartedAt(null);
     setRunMin(null);
@@ -215,7 +223,7 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
     setPauseStartedAt(null);
     setPaused(false);
     setState('failed');
-  }, [reportEscape]);
+  }, [clearCue, reportEscape]);
 
   // --- Persist the running session (survives other VetMock screens) ------
   useEffect(() => {
@@ -237,18 +245,32 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // --- Visibility escape (focus state only, if strictFocus mode is active) ---
+  // --- Reconcile deadlines on return and enforce Strict Mode's grace ---
   useEffect(() => {
-    if (state !== 'focus' || config?.strictFocus === false) return undefined;
+    if (!isTimerActive && !pendingCueRef.current) return undefined;
+    const run = { state, startedAt, runMin, pausedAcc, paused, pauseStartedAt, focusCount, strict: true };
     const onVis = () => {
+      if (!document.hidden) {
+        const pending = pendingCueRef.current;
+        pendingCueRef.current = null;
+        if (pending && Date.now() <= pending.latest) playCue(pending.id, pending.latest);
+      }
+      if (state !== 'focus' || config?.strictFocus === false) {
+        if (!document.hidden) {
+          hiddenSinceRef.current = null;
+          setNow(Date.now());
+        }
+        return;
+      }
       if (document.hidden) {
-        hiddenSinceRef.current = Date.now();
-        markRunAway(hiddenSinceRef.current);
+        const away = hiddenSinceRef.current ??= Date.now();
+        markRunAway(away);
         if (escapeTimerRef.current) clearTimeout(escapeTimerRef.current);
         escapeTimerRef.current = setTimeout(() => {
-          // Re-check — still hidden, still in focus state?
-          if (document.hidden && state === 'focus') failFocus(runMin);
-        }, VISIBILITY_GRACE_MS);
+          if (!document.hidden) return;
+          if (endsWithinGrace(run, away)) setNow(Date.now());
+          else failFocus(runMin);
+        }, Math.max(0, away + VISIBILITY_GRACE_MS - Date.now()));
       } else {
         // A locked phone or a switched-away app can suspend the page, and
         // with it the timer above: when the page wakes, the visible event may
@@ -259,11 +281,9 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
           clearTimeout(escapeTimerRef.current);
           escapeTimerRef.current = null;
         }
-        if (escapedWhileAway(away)) { failFocus(runMin); return; }
+        if (escapedWhileAway(away) && !endsWithinGrace(run, away)) { failFocus(runMin); return; }
         setNow(Date.now());
-        saveRun({
-          state, startedAt, runMin, pausedAcc, paused, pauseStartedAt, focusCount, strict: true,
-        });
+        saveRun(run);
       }
     };
     document.addEventListener('visibilitychange', onVis);
@@ -275,10 +295,12 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, runMin, startedAt, pausedAcc, paused, pauseStartedAt, focusCount, config?.strictFocus]);
+  }, [isTimerActive, state, runMin, startedAt, pausedAcc, paused, pauseStartedAt, focusCount, config?.strictFocus]);
 
   // --- Actions ------------------------------------------------------------
   const startFocus = useCallback(() => {
+    hiddenSinceRef.current = null;
+    clearCue();
     const at = Date.now();
     setNow(at);
     setStartedAt(at);
@@ -287,8 +309,8 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
     setPauseStartedAt(null);
     setPaused(false);
     setState('focus');
-    playTone(720, 160);
-  }, [config]);
+    playCue('focus-start');
+  }, [clearCue, config, playCue]);
 
   const pause = useCallback(() => {
     if (!isTimerActive || paused) return;
@@ -308,6 +330,8 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
   }, [paused, pauseStartedAt]);
 
   const reset = useCallback(() => {
+    hiddenSinceRef.current = null;
+    clearCue();
     setStartedAt(null);
     setRunMin(null);
     setPausedAcc(0);
@@ -319,7 +343,7 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
       escapeTimerRef.current = null;
     }
     setState('idle');
-  }, []);
+  }, [clearCue]);
 
   // Each control replaces the one pressed (เริ่ม becomes หยุดชั่วคราว, and so on),
   // which dropped keyboard focus to the page. Hand it to the row's new first button.

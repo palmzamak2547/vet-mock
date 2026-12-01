@@ -113,6 +113,54 @@ async function keysOf(stem, options) {
 }
 function reset() { manifest = []; late.clear(); cloud = 'ok'; cloudAsked.length = 0; played.length = 0; said.length = 0; voices = [kanya, samantha]; mute = false; }
 
+test('resuming into a previously played clip reserves audio before playback starts', async () => {
+  reset();
+  const question = job('buffered-resume', 'Read the following.', ['One answer.']);
+  manifest = await keysOf(question.stem, question.options);
+  await eng.start(question);
+  await until(() => played.length === 2 && store.readAloud.get().status === 'playing');
+  eng.seek(0);
+  await until(() => played.length === 3 && store.readAloud.get().status === 'playing');
+  await until(() => store.playerElement().ended);
+  eng.pause();
+  assert.equal(store.readAloudHasAudio(), false);
+  eng.resume();
+  assert.equal(store.readAloudHasAudio(), true, 'the reader owns sound as soon as resume is called');
+  await until(() => played.length === 4 && store.readAloud.get().status === 'playing');
+  eng.stop();
+  assert.equal(store.readAloudHasAudio(), false);
+});
+
+test('a superseded clip play rejection cannot clear the successfully resumed clip', async (t) => {
+  reset();
+  const question = job('resume-abort', 'Read this clip.', []);
+  manifest = await keysOf(question.stem, question.options);
+  const element = store.playerElement();
+  const originalPlay = element.play;
+  let rejectFirst;
+  let attempts = 0;
+  t.mock.method(element, 'play', function () {
+    if (this.src.startsWith('blob:') && ++attempts === 1) {
+      return new Promise((resolve, reject) => { rejectFirst = reject; });
+    }
+    return originalPlay.call(this);
+  });
+  t.after(() => eng.stop());
+
+  const starting = eng.start(question);
+  await until(() => rejectFirst);
+  const clip = element.src;
+  eng.pause();
+  eng.resume();
+  await until(() => store.readAloud.get().status === 'playing');
+  rejectFirst(new DOMException('Superseded play', 'AbortError'));
+  await starting;
+
+  assert.equal(attempts, 2);
+  assert.equal(element.src, clip);
+  assert.equal(store.readAloud.get().status, 'playing');
+});
+
 test('a device with a good Thai voice reads a question with no clips at once, in its own voice', async () => {
   reset();
   const t0 = Date.now();

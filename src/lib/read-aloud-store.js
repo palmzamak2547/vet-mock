@@ -46,16 +46,30 @@ export function primePlayer() {
 const IDLE = { job: null, status: 'idle', part: -1, kind: null, option: -1, time: 0, duration: 0, points: 0, rate: 1, note: null, device: false };
 let state = IDLE;
 const subs = new Set();
+const pendingStarts = new Set();
+const notify = () => { for (const f of subs) f(); };
+
+export function readAloudHasAudio() {
+  return pendingStarts.size > 0 || state.status === 'loading' || state.status === 'playing';
+}
+
+// The tap owns audio while the reader's module is still loading.
+export function reserveReadAloud() {
+  const ticket = {};
+  pendingStarts.add(ticket);
+  notify();
+  return () => { if (pendingStarts.delete(ticket)) notify(); };
+}
 
 export const readAloud = {
   get: () => state,
   set(patch) {
     state = { ...state, ...patch };
-    for (const f of subs) f();
+    notify();
   },
   reset(patch = {}) {
     state = { ...IDLE, rate: state.rate, ...patch };
-    for (const f of subs) f();
+    notify();
   },
   subscribe(f) {
     subs.add(f);
@@ -68,6 +82,15 @@ export const readAloud = {
 // paused), and the reader stops a sample before it plays. `session.cloudRefused`:
 // the cloud voice refused this visitor, so the device voice reads.
 export const session = { cloudRefused: false, pause: null, stopSample: null };
+
+// A past listener's next clip is fetched ahead of the tap, as it was before
+// the memory cache: never on Save-Data, never offline.
+export function canWarmQuestion() {
+  const nav = globalThis.navigator;
+  if (nav?.connection?.saveData || nav?.onLine === false) return false;
+  try { return globalThis.window?.localStorage.getItem('vmx-tts-used') === '1'; } catch { return false; }
+}
+
 export function pauseReading() { session.pause?.(); }
 export function stopSampleSound() { const f = session.stopSample; session.stopSample = null; f?.(); }
 

@@ -10,6 +10,7 @@ import { motionIsReduced } from '../lib/motion-preferences.js';
 import { correctRun } from '../lib/mochi-reactions.js';
 import { exitSetDialog } from '../lib/exit-set.js';
 import { preloadMochiRig } from '../components/MochiLive.jsx';
+import { prepareUiSound } from '../lib/ui-sound.js';
 import { readQuestionLang, writeQuestionLang, loadQuestionTranslations, englishNoteFor } from '../lib/question-language.js';
 
 export default function ExamView({ currentQ, currentIdx, questions, questionDeadline, timedOutIdx, useTimer, isBookmarked, toggleBookmark, currentAnswer, answerCurrent, nextQ, prevQ, notes, setNote, jumpToQ, answers, bookmarks, user, goHome, mode, instantFeedback, onOpenWiki, sessionId = null }) {
@@ -35,6 +36,9 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
   // Practice-only instant reveal: ✓/✗ + explanation right after answering.
   // Exam mode always defers feedback to the results/review flow.
   const revealAnswer = mode !== 'exam' && Boolean(instantFeedback);
+  useEffect(() => {
+    if (mode !== 'exam' && !useTimer) prepareUiSound();
+  }, [mode, useTimer, sessionId]);
   const submitDialogRef = useModalFocus({
     active: confirmSubmit,
     onClose: () => setConfirmSubmit(false),

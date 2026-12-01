@@ -20,8 +20,8 @@
 // change, so nothing moves) with the page following it unless they scroll.
 // ============================================================
 
-import { getVoicePrefs, playerElement, readAloud, RATES, savedRate, session, setVoicePrefs, stopSampleSound, subscribeVoicePrefs } from './read-aloud-store.js';
-import { sharedPlan, getSharedAudio, loadWords } from './tts-shared.js';
+import { canWarmQuestion, getVoicePrefs, playerElement, readAloud, RATES, savedRate, session, setVoicePrefs, stopSampleSound, subscribeVoicePrefs } from './read-aloud-store.js';
+import { sharedPlan, getSharedAudio, loadWords, warmSharedAudio } from './tts-shared.js';
 import { questionLang } from './tts-text.js';
 
 const GAP_AFTER = { stem: 400, label: 60, option: 250 }; // ms between pieces, as the old chain
@@ -213,13 +213,22 @@ export function resume() {
   if (r.dead) { const job = r.job; session.cloudRefused = false; stop(); start(job); return; }
   if (!r.plan) return;
   r.paused = false;
+  // Even a buffered piece takes time to start on the element or device voice.
+  // Keep reader priority from the resume action through playing or failure.
+  readAloud.set({ status: 'loading', note: null });
   if (r.gapPending) { r.gapPending = false; afterGap(r); return; }
   // Still downloading the piece: playPart starts it when it arrives.
-  if (r.loading) { readAloud.set({ status: 'loading', note: null }); return; }
+  if (r.loading) return;
   // The piece is not on the element (its download failed): fetch it again.
   if (r.onElement !== r.i) { playPart(r, r.i, r.offset || 0); return; }
-  readAloud.set({ status: 'playing', note: null });
-  playerElement().play().catch(() => failed(r, 'เล่นเสียงไม่ได้ ลองกดอีกครั้ง'));
+  const ticket = r.ticket;
+  const attempt = (r.playAttempt = Symbol());
+  const current = () => run === r && !r.paused && r.ticket === ticket && r.playAttempt === attempt;
+  playerElement().play().then(() => {
+    if (current()) r.heard = true;
+  }, () => {
+    if (current()) failed(r, 'เล่นเสียงไม่ได้ ลองกดอีกครั้ง');
+  });
 }
 
 export function seek(seconds) {
@@ -356,13 +365,19 @@ subscribeVoicePrefs(applyPrefs);
 
 /** For a student who has used read-aloud: the manifests ahead of the tap, and
  *  with clip, the first clip and its timings too (never on Save-Data). */
-export async function warm(job, { clip = false } = {}) {
+export async function warm(job, { clip = false, signal } = {}) {
+  if (job.what === 'q' && (!canWarmQuestion() || signal?.aborted)) return;
   const options = job.what === 'q' ? job.options || [] : [];
   const stem = (job.what === 'q' ? job.stem : job.explain) || '';
   const save = typeof navigator !== 'undefined' && navigator.connection?.saveData;
   try {
-    const plan = await sharedPlan({ stem, options, lang: questionLang(stem, options), subject: job.subject, prefetch: clip && !save });
-    if (plan && clip && !save) loadWords(plan[0]);
+    const plan = await sharedPlan({ stem, options, lang: questionLang(stem, options), subject: job.subject, prefetch: job.what !== 'q' && clip && !save });
+    if (job.what === 'q') {
+      if (!signal?.aborted && clip && plan && canWarmQuestion()) {
+        loadWords(plan[0], { warm: true, signal });
+        await warmSharedAudio(plan[0], signal);
+      }
+    } else if (plan && clip && !save) loadWords(plan[0]);
   } catch { /* a hint only */ }
 }
 
@@ -425,11 +440,13 @@ async function playPart(r, i, offset = 0) {
   const at = r.offset;
   if (at > 0) el.addEventListener('loadedmetadata', () => { if (run === r && r.i === i) el.currentTime = Math.min(at, el.duration || at); }, { once: true });
   if (r.paused) { readAloud.set({ status: 'paused' }); return; }
+  const attempt = (r.playAttempt = Symbol());
+  const current = () => mine() && !r.paused && r.playAttempt === attempt;
   try {
     await el.play();
-  } catch (e) {
-    // A newer piece took the element (a fast tap on next): not a failure.
-    if (e?.name === 'AbortError') return;
+  } catch {
+    // A newer piece or a pause can supersede this start.
+    if (!current()) return;
     r.switching = false;
     // A cloud piece the browser will not play: the device's own voice tries.
     if (run === r && p.src === 'cloud') { el.removeAttribute('src'); try { el.load(); } catch { /* nothing loaded */ } r.onElement = null; cloudFailed(r, i); return; }
@@ -446,8 +463,7 @@ async function playPart(r, i, offset = 0) {
     else if (run === r) failed(r, 'เล่นเสียงไม่ได้ ลองกดอีกครั้ง');
     return;
   }
-  if (run !== r) return;
-  r.heard = true;
+  if (current()) r.heard = true;
 }
 
 function afterPart(r) {

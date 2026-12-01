@@ -37,12 +37,13 @@
 // ============================================================
 
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { timeForQuestion, isWritingType } from './utils.js';
+import { timeForQuestion, isWritingType, isAnswered } from './utils.js';
 import { confirmDialog } from '../lib/dialog.js';
 import { inflightExamKey, isOwnedExam } from '../lib/exam-recovery.js';
 import { secondsUntilDeadline, examNow } from '../lib/exam-clock.js';
 import { resumedDeadline, unsavedResult } from '../lib/app-flow.js';
 import { createQuestionTiming, newStudySessionId, validSessionId } from '../lib/study-events.js';
+import { play as playUiSound } from '../lib/ui-sound.js';
 
 // The shortest time between two moves of the set (see the move hold below).
 const MOVE_FLOOR_MS = 120;
@@ -56,6 +57,7 @@ const MOVE_HOLD_MAX_MS = 1000;
  * @param {string} params.view             — current app view (gates timer)
  * @param {boolean} params.useTimer        — timer enabled (from config)
  * @param {number} params.timePerQ         — base seconds per Q (from config)
+ * @param {boolean} [params.instantFeedback] — show a choice verdict on answer
  * @param {boolean} params.sessionBudget   — one clock for the whole set
  *                                            instead of a per-question one.
  *                                            Exam mode passes true: an exam
@@ -71,7 +73,7 @@ const MOVE_HOLD_MAX_MS = 1000;
  *                                            question. App.jsx wraps its
  *                                            real finishExam via ref.
  */
-export function useExamSession({ view, useTimer, timePerQ, onFinish, ownerId = null, sessionBudget = false }) {
+export function useExamSession({ view, useTimer, timePerQ, onFinish, ownerId = null, sessionBudget = false, instantFeedback = false }) {
   // ── State (with localStorage hydration for in-flight resume) ────────
   const [initialSaved] = useState(null);
   const [sessionId, setSessionId] = useState(() => validSessionId(initialSaved?.sessionId) ? initialSaved.sessionId : newStudySessionId());
@@ -240,14 +242,34 @@ export function useExamSession({ view, useTimer, timePerQ, onFinish, ownerId = n
   }, [timeUp, questionDeadline, view, useTimer, currentIdx, questions, timePerQ, examStartTime]);
 
   // ── Navigation callbacks ────────────────────────────────────────────
+  // Read through a ref, so the handler keeps its identity from one answer to the next.
+  const answersRef = useRef(answers);
+  answersRef.current = answers;
   const answerCurrent = useCallback((val) => {
+    const picking = questions[currentIdx];
+    setAnswers((p) => ({ ...p, [picking.id]: val }));
     // An answer on the question now on screen shows it was seen: the hold (and its floor)
     // is for a second press that lands before that, so a student who answers and presses
     // ข้อถัดไป at once moves on (see answeredSinceMoveRef). A handler left from another
     // question answers nothing new.
-    if (!staleHandler(currentIdx)) answeredSinceMoveRef.current = true;
-    setAnswers((p) => ({ ...p, [questions[currentIdx].id]: val }));
-  }, [questions, currentIdx]);
+    if (!staleHandler(currentIdx)) {
+      answeredSinceMoveRef.current = true;
+      if (view === 'exam') {
+        const previousAnswer = answersRef.current[picking?.id];
+        const type = picking?.type;
+        const choice = (type === 'mcq' || type === 'tf') && val !== previousAnswer;
+        const tfcChoice = type === 'tfc' && val?.[0] !== previousAnswer?.[0];
+        const pair = type === 'match' && val && Object.keys(val).some((key) => val[key] && val[key] !== previousAnswer?.[key]);
+        if (choice || tfcChoice || pair) {
+          answersRef.current = { ...answersRef.current, [picking.id]: val };
+          playUiSound('select');
+        }
+        if (choice && instantFeedback && !sessionBudget && !isAnswered(previousAnswer) && isAnswered(val)) {
+          playUiSound(val === picking.answer ? 'correct' : 'wrong');
+        }
+      }
+    }
+  }, [questions, currentIdx, view, instantFeedback, sessionBudget]);
 
   const nextQ = useCallback(async () => {
     const cur = questions[currentIdx];
