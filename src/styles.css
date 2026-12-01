@@ -5498,6 +5498,9 @@ body.vmx-reading .vmx-pdf-body {
 }
 .vmx-motion-settings .vmx-motion-checkbox { flex-direction: row; align-items: center; min-height: 44px; }
 .vmx-motion-checkbox input { width: 20px; height: 20px; accent-color: var(--clr-sage); }
+.vmx-motion-sound { grid-column: 1 / -1; min-width: 0; }
+.vmx-motion-settings .vmx-motion-sound-volume { flex-direction: row; align-items: center; }
+.vmx-motion-sound-volume input { flex: 1; min-width: 0; min-height: var(--touch-min); accent-color: var(--clr-sage); }
 .vmx-motion-settings-body p { grid-column: 1 / -1; margin: 0; color: var(--clr-ink-soft); font-size: 14px; line-height: 1.7; }
 .vmx-motion-notice:empty { display: none; }
 .vmx-mochi-groups { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }

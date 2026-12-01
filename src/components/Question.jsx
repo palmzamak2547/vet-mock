@@ -25,7 +25,7 @@ import VoiceInputButton from './VoiceInputButton.jsx';
 import HandwritingInput from './HandwritingInput.jsx';
 import { useRevealTiming, RevealTimingToggle, REVEAL_ROW, REVEAL_LABELS, WrittenReveal } from './AnswerReveal.jsx';
 import { unlockAudio } from '../lib/audio-unlock.js';
-import { readAloud, primePlayer } from '../lib/read-aloud-store.js';
+import { canWarmQuestion, readAloud, primePlayer, reserveReadAloud } from '../lib/read-aloud-store.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from './OptionalFeature.jsx';
 // The read-aloud bar loads when the card opens, not inside the card's own
@@ -43,6 +43,7 @@ import MissCoach from './MissCoach.jsx';
 import { MotionEnter, useMotionFeedback } from './MotionFeedback.jsx';
 import { feedbackReaction, COMBO_MIN } from '../lib/mochi-reactions.js';
 import { haptic } from '../lib/haptics.js';
+import { playUiSound } from '../lib/ui-sound-loader.js';
 import { useMotionPreferences } from '../hooks/useMotionPreferences.js';
 import { motionIsReduced } from '../lib/motion-preferences.js';
 
@@ -141,6 +142,7 @@ export default function QuestionComponent({ currentQ, currentAnswer, answerCurre
   const readOption = readWhat === 'q' && readKind !== 'stem' ? Number(readOpt) : -1;
   const isSpeaking = readWhat === 'q';
   const engineRef = useRef(null);
+  const loadingVoice = useRef(null);
   const [engine, setEngine] = useState(null);
   const stemRef = useRef(null);
   const explainRef = useRef(null);
@@ -175,6 +177,8 @@ export default function QuestionComponent({ currentQ, currentAnswer, answerCurre
   // Leaving the question stops its read-aloud; where it stopped is kept for
   // the session, so coming back and pressing play resumes there.
   useEffect(() => () => {
+    loadingVoice.current?.();
+    loadingVoice.current = null;
     if (readAloud.get().job?.id.startsWith(jobPrefix)) engineRef.current?.stop();
     setTtsNote(null);
   }, [jobPrefix]);
@@ -231,22 +235,22 @@ export default function QuestionComponent({ currentQ, currentAnswer, answerCurre
   // and TLS are three round trips on a phone network).
   useEffect(() => {
     if (!currentQ?.subject) return;
-    if (usedReadAloud()) {
-      // The stem's clip is small (a few tens of KB); the explanation's is not,
-      // so it comes ahead only for a student who listens to explanations.
-      loadEngine().then((m) => m.warm(jobFor('q'), { clip: true })).catch(() => {});
-    } else {
-      try {
-        if (!document.querySelector('link[rel="preconnect"][href="https://tts.vetmock.com"]')) {
-          const link = document.createElement('link');
-          link.rel = 'preconnect';
-          link.href = 'https://tts.vetmock.com';
-          link.crossOrigin = 'anonymous';
-          document.head.appendChild(link);
-        }
-      } catch { /* a hint only */ }
+    if (canWarmQuestion()) {
+      const pending = new AbortController();
+      loadEngine().then((m) => m.warm(jobFor('q'), { clip: true, signal: pending.signal })).catch(() => {});
+      return () => pending.abort();
     }
-  }, [currentQ?.id]); // eslint-disable-line react-hooks/exhaustive-deps -- once per question
+    try {
+      if (!document.querySelector('link[rel="preconnect"][href="https://tts.vetmock.com"]')) {
+        const link = document.createElement('link');
+        link.rel = 'preconnect';
+        link.href = 'https://tts.vetmock.com';
+        link.crossOrigin = 'anonymous';
+        document.head.appendChild(link);
+      }
+    } catch { /* a hint only */ }
+    return undefined;
+  }, [compoundId]); // eslint-disable-line react-hooks/exhaustive-deps -- once per question
   const warmExplain = () => {
     if (!usedReadAloud()) return;
     let clip = false;
@@ -267,19 +271,24 @@ export default function QuestionComponent({ currentQ, currentAnswer, answerCurre
   const speak = async (what) => {
     // CRITICAL: iOS lets audio start only inside the tap. Prime the
     // read-aloud's own element, and the live voices', before any await.
+    if (readAloud.get().job?.id === `${jobPrefix}${what}`) { engineRef.current?.stop(); return; }
+    loadingVoice.current?.();
+    const release = loadingVoice.current = reserveReadAloud();
     primePlayer();
     unlockAudio();
-    if (readAloud.get().job?.id === `${jobPrefix}${what}`) { engineRef.current?.stop(); return; }
     setTtsNote(null);
     if (what === 'explain') { try { window.localStorage.setItem('vmx-explain-listened', '1'); } catch { /* private mode */ } }
     const job = jobFor(what);
     try {
       const m = await loadEngine();
       // A student who moved on while the engine loaded hears nothing late.
-      if (prefixNow.current !== jobPrefix) return;
+      if (loadingVoice.current !== release || prefixNow.current !== jobPrefix) return;
       m.start(job);
     } catch {
-      setTtsNote({ what, text: 'อ่านออกเสียงไม่ได้ตอนนี้ ต่ออินเทอร์เน็ตแล้วลองกดอีกครั้ง' });
+      if (loadingVoice.current === release) setTtsNote({ what, text: 'อ่านออกเสียงไม่ได้ตอนนี้ ต่ออินเทอร์เน็ตแล้วลองกดอีกครั้ง' });
+    } finally {
+      if (loadingVoice.current === release) loadingVoice.current = null;
+      release();
     }
   };
 
@@ -471,13 +480,16 @@ export default function QuestionComponent({ currentQ, currentAnswer, answerCurre
   };
   const focusFill = (i) => { try { document.getElementById(fillInputId(i))?.focus(); } catch { /* no document */ } };
   const checkFill = () => {
-    if (!fillRow) return;
+    if (!fillRow || FILL_CHECKED.has(checkKey)) return;
     // Pressed with a blank still empty: go to that blank. The count under the
     // fields already says how many are left.
     if (!fillComplete) { focusFill(fillNextEmpty(-1)); return; }
     FILL_CHECKED.add(checkKey);
     setFillCheckedNow(compoundId);
     onTypedCheck?.();
+    const report = fillBlankReport(currentQ, currentAnswer);
+    if (isCorrect(currentQ, currentAnswer)) playUiSound('correct');
+    else if (!report.some((blank) => blank.ok)) playUiSound('wrong');
   };
   // Enter goes to the next empty blank. With none left it checks (practice),
   // and in a timed paper it only puts the keyboard away.
@@ -499,12 +511,15 @@ export default function QuestionComponent({ currentQ, currentAnswer, answerCurre
   const tfcOut = tfcRevealed ? tfcOutcome(currentQ, currentAnswer) : null;
   const tfcFieldId = `vmx-tfc-${currentQ.subject}-${currentQ.id}`;
   const checkTfc = () => {
-    if (!fillRow) return;
+    if (!fillRow || FILL_CHECKED.has(checkKey)) return;
     // ผิด with nothing written: go to the field. Nothing picked: the buttons are right above.
     if (!tfcComplete) { try { document.getElementById(tfcFieldId)?.focus(); } catch { /* no document */ } return; }
     FILL_CHECKED.add(checkKey);
     setFillCheckedNow(compoundId);
     onTypedCheck?.();
+    const outcome = tfcOutcome(currentQ, currentAnswer);
+    if (outcome.correct) playUiSound('correct');
+    else if (!outcome.verdict) playUiSound('wrong');
   };
   const tfcHeadline = !tfcOut || tfcOut.correct ? null
     : tfcOut.verdict ? '◐ ตัดสินถูก แต่คำที่แก้ยังไม่ตรง'

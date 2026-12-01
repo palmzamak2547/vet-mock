@@ -45,6 +45,7 @@ import { isAccountUnread } from './lib/account-unread.js';
 import AuthRequiredState, { AuthUnavailableState } from './components/AuthRequiredState.jsx';
 import { useStudyBuddies } from './hooks/useStudyBuddies.js';
 import { useExamSession } from './hooks/useExamSession.js';
+import { stopUiSounds } from './lib/ui-sound-loader.js';
 import { useChulaWall } from './hooks/useChulaWall.js';
 import { shuffle, isCorrect, downloadJSON, updateStreak, timeForQuestion, isWritingType } from './hooks/utils.js';
 import { keyAnswerLocked, answeredCount, practicePreset, leavesReader, questionPinPayload, unfinishedWork, unsavedResult, runSubjectFor } from './lib/app-flow.js';
@@ -397,7 +398,8 @@ export default function App() {
         .filter(Boolean);
       sharedResolvedRef.current = true;
       if (matched.length > 0) {
-        session.startNewSession(matched, timeForQuestion(matched[0], timePerQ));
+        setMode('quick');
+        session.startNewSession(matched, timeForQuestion(matched[0], timePerQ), { sessionBudget: false });
         setSessionPastOnly(false);
         setView('exam');
       } else {
@@ -558,6 +560,7 @@ export default function App() {
   // before it lands took a second step, out of VetMock (Chromium, 0 ms
   // double click). Cleared when any traversal lands.
   const restLeavingRef = useRef(false);
+  const freshFinishRef = useRef(null);
   const [mode, setMode] = useState('quick');
   // Seed from /wiki/<subject>/<topic> so a shared article link opens directly
   // on that article instead of the wiki index.
@@ -896,6 +899,7 @@ export default function App() {
       );
     } catch {}
     const onPopState = (event) => {
+      freshFinishRef.current = null;
       examStartRequestRef.current = null;
       restLeavingRef.current = false;
       // The restored URL names the article, not just the view. Reading only
@@ -1006,7 +1010,7 @@ export default function App() {
     const onOpenRelated = (e) => {
       const ids = e?.detail?.ids;
       if (!Array.isArray(ids) || ids.length === 0) return;
-      startExamRef.current?.({ onlyIds: ids, practiceMode: 'all', subject: 'all', topic: null });
+      startExamRef.current?.({ onlyIds: ids, mode: 'quick', useTimer: false, practiceMode: 'all', subject: 'all', topic: null });
     };
     window.addEventListener('vmx:open-related-qs', onOpenRelated);
     return () => window.removeEventListener('vmx:open-related-qs', onOpenRelated);
@@ -1220,6 +1224,7 @@ export default function App() {
   const session = useExamSession({
     ownerId: user?.id ?? null,
     view, useTimer, timePerQ,
+    instantFeedback,
     // Exam mode gets one clock for the paper; practice keeps a per-question
     // pace, which is the point of a drill.
     sessionBudget: mode === 'exam',
@@ -1242,6 +1247,12 @@ export default function App() {
     currentQ, currentAnswer,
     answerCurrent, nextQ, prevQ, jumpToQ,
   } = session;
+  // The hook primes deadlines even when the countdown is disabled.
+  const paperActive = view === 'exam' && Boolean(currentQ) && (mode === 'exam' || useTimer);
+  useLayoutEffect(() => {
+    if (view !== 'results') freshFinishRef.current = null;
+    if (paperActive || view === 'videos') stopUiSounds();
+  }, [paperActive, view]);
 
   // Stateful result/review history entries cannot be reconstructed after
   // goHome intentionally clears the session. Browser Back used to revive an
@@ -1700,15 +1711,19 @@ export default function App() {
         && parkedStillCurrent(window.localStorage, owner, saved),
       prime: (saved) => !authLoading && session.primeFromSaved(saved),
       apply: (saved) => {
-        // Put the session back the way it was graded, not the way the app boots.
-        // Older records predate these fields; defaulting to 'exam' would be wrong
-        // for a practice set, so only restore what was actually saved.
+        // Untimed sets also prime a deadline. A legacy deadline alone does not
+        // identify a running countdown.
+        const timed = typeof saved.useTimer === 'boolean' ? saved.useTimer : (saved.clock === 'session'
+          && Number.isFinite(saved.questionDeadline) && saved.questionDeadline > (saved.savedAt ?? 0));
+        // A record from before modes were saved resumes as practice: a timer alone does not make it
+        // an exam, and the sounds' paper flag already follows a running countdown.
         if (saved.mode) setMode(saved.mode);
+        else setMode('quick');
+        setUseTimer(timed);
         if (saved.practiceMode) setPracticeModeRaw(saved.practiceMode);
         if (Number.isFinite(saved.selectedYear)) setSelectedYear(saved.selectedYear);
         // null means nothing was narrowed then; it must not erase the kept pick.
         if (saved.selectedPhase) setSelectedPhase(saved.selectedPhase);
-        if (typeof saved.useTimer === 'boolean') setUseTimer(saved.useTimer);
         if (Number.isFinite(saved.timePerQ)) setTimePerQ(saved.timePerQ);
         setSessionKind(saved.sessionKind === 'redo' ? 'redo' : 'normal');
         setSessionPastOnly(saved.pastOnly === true);
@@ -2610,6 +2625,9 @@ export default function App() {
       }));
       inflightRef.current = null;
     } catch {}
+    if (view === 'exam' && session.completedAt === null) {
+      freshFinishRef.current = { sessionId: examSessionId, completedAt };
+    }
     setView('results');
   };
 
@@ -3125,7 +3143,7 @@ export default function App() {
     // A redo round is the set it came from, continued; any other round (the
     // daily question, a glossary card's questions) is drawn from nothing.
     if (!redo) setSessionPastOnly(false);
-    if (redo) setMode('quick');
+    setMode('quick');
     setChallengeSender(null);
     setUseTimer(false); // redo rounds never on a clock — focused review
     // Through the ref, NOT the closure. This callback is memoised once, so a
@@ -3572,8 +3590,9 @@ export default function App() {
               Skip-link below the header lets keyboard users do the same. */}
           <main
             id="main"
-            // Which view App is showing, for tests (tests/e2e/route-sweep.spec.js); nothing reads it.
+            // Which view App is showing, for tests (tests/e2e/route-sweep.spec.js).
             data-view={view}
+            data-paper-active={paperActive ? '' : undefined}
             tabIndex={-1}
             className={`vmx-main${WIDE_VIEWS.has(view) ? ' vmx-main--wide' : ''}`}
             style={{ outline: 'none' }}
@@ -3631,7 +3650,7 @@ export default function App() {
               {view === 'config' && <ConfigView {...{ practiceMode, setPracticeMode, subject, setSubject, topic, setTopic, numQuestions, setNumQuestions, useTimer, setUseTimer, timePerQ, setTimePerQ, questionCategory, setQuestionCategory, instantFeedback, setInstantFeedback, startExam, goHome, mode, setMode, selectedYear, selectedPhase, panicPending, setPanicPending }} hasHistory={(history?.length || 0) > 0} showCategoryPicker={categoryPickerShown(subject, practiceMode)} availableCount={configAvailableCount} availablePool={configServedPool} pastOnly={configPastOnly} setPastOnly={configPastShown ? setPastOnly : null} pastCount={configPastCount} onBack={goBackFromConfig} />}
               {view === 'exam' && !currentQ && <ViewFallback />}
               {view === 'exam' && currentQ && <ExamView {...{ currentQ, currentIdx, questions, questionDeadline, timedOutIdx, useTimer, isBookmarked, toggleBookmark, currentAnswer, answerCurrent, nextQ, prevQ, jumpToQ, notes: notesView, setNote, answers, bookmarks, user, goHome, selectedYear, selectedPhase, mode, instantFeedback, onOpenWiki: openWiki, sessionId: examSessionId }} />}
-              {view === 'results' && <ResultsView {...{ score, questions, answers, goHome, setView, mode, useTimer, selectedYear, selectedPhase, startExam, setSubject, setTopic, setPracticeMode, setMode, setNumQuestions, setUseTimer, replayQuestions: replayWrongRound, challengeSender, sessionKind, pastOnly: sessionPastOnly, examStartTime, completedAt: session.completedAt ?? completedAtRef.current, saveStatus: examSaveStatus }} />}
+              {view === 'results' && <ResultsView {...{ score, questions, answers, goHome, setView, mode, useTimer, selectedYear, selectedPhase, startExam, setSubject, setTopic, setPracticeMode, setMode, setNumQuestions, setUseTimer, replayQuestions: replayWrongRound, challengeSender, sessionKind, pastOnly: sessionPastOnly, examStartTime, completedAt: session.completedAt ?? completedAtRef.current, saveStatus: examSaveStatus, sessionId: examSessionId, freshFinishRef }} />}
               {view === 'review' && <ReviewView {...{ questions, answers, bookmarks, toggleBookmark, goHome, setView, notes: notesView, setNote, user, selectedYear, selectedPhase, onOpenWiki: openWiki }} />}
               {view === 'sr-session' && <SRSessionView key={user?.id || 'guest'} ownerId={user?.id || null} onSessionActiveChange={setSrSessionActive} {...{ srCards, setSrCards, goHome, customQuestions, selectedYear, selectedPhase, qbReady, qbRevision, loadAllYears, onOpenWiki: openWiki, history, startExam }} />}
               {view === 'dashboard' && <DashboardView key={user?.id || 'guest'} ownerId={user?.id || null} recoveryArchive={userDataSync.recoveryArchive} accountUnread={isAccountUnread(Boolean(user), userDataSync)} onRetrySync={userDataSync.retry} {...{ analytics, bookmarks, setHistory, setBookmarks, setSrCards, setNotes, setCustomQuestions, setStreakData, setPracticeMode, setView, setMode, setSubject, setTopic, history, notes, srCards, streak: streakShown(streakData), streakData, customQuestions, selectedYear, selectedPhase, readingChecklist, pendingExamResults, restoreUserData: changeUserData }} />}

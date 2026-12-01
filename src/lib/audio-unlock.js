@@ -19,9 +19,7 @@
 // the prime, the page is "audio-unlocked" for the entire session and
 // subsequent .play() calls work from async contexts.
 //
-// Two-pronged prime:
-//   1. HTMLAudioElement.play() of an inline silent WAV
-//   2. AudioContext.resume() if WebAudio is used elsewhere
+// The HTMLAudioElement plays an inline silent WAV.
 //
 // The unlock is idempotent — multiple calls are no-ops after the first
 // success. Caller pattern: invoke `unlockAudio()` at the TOP of any
@@ -76,9 +74,8 @@ export function unlockAudio() {
   // unlock fires on the FIRST pointerdown anywhere, that stall landed under
   // the first pen stroke in the PDF reader — a 250-300ms hitch in the ink,
   // once per session, precisely when a person starts writing.
-  //
-  // The app's two real Web Audio users (PomodoroTimer, LandingView) each
-  // construct their own AudioContext inside their own click handlers, where
-  // the gesture is their own and a first-time device-open delay is expected.
-  // They never depended on this pre-resume.
+}
+
+export function audioContextClass() {
+  return globalThis.window?.AudioContext || globalThis.window?.webkitAudioContext;
 }

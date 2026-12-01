@@ -14,7 +14,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import NavIcon from './NavIcon.jsx';
 import ReadAloudBar from './ReadAloudBar.jsx';
 import { unlockAudio } from '../lib/audio-unlock.js';
-import { readAloud, primePlayer } from '../lib/read-aloud-store.js';
+import { readAloud, primePlayer, reserveReadAloud } from '../lib/read-aloud-store.js';
 import '../styles-listen.css';
 
 const LOAD_NOTE = 'อ่านออกเสียงไม่ได้ตอนนี้ ต่ออินเทอร์เน็ตแล้วลองกดอีกครั้ง';
@@ -31,6 +31,7 @@ export function useReadAloud(prefix, { hostRef = null } = {}) {
     return id && id.startsWith(prefix) ? id : '';
   }, () => '');
   const engineRef = useRef(null);
+  const loadingVoice = useRef(null);
   const [engine, setEngine] = useState(null);
   // Why a tap could not start (the engine's code did not load): { id, text }.
   const [note, setNote] = useState(null);
@@ -43,6 +44,8 @@ export function useReadAloud(prefix, { hostRef = null } = {}) {
     live.current = prefix;
     return () => {
       live.current = null;
+      loadingVoice.current?.();
+      loadingVoice.current = null;
       if (readAloud.get().job?.id.startsWith(prefix)) engineRef.current?.stop();
       setNote(null);
     };
@@ -56,16 +59,21 @@ export function useReadAloud(prefix, { hostRef = null } = {}) {
   // A tap on the button that is reading stops it; on another it switches.
   const speak = async (job) => {
     // iOS lets sound start only inside the tap: prime before any await.
+    if (readAloud.get().job?.id === job.id) { engineRef.current?.stop(); return; }
+    loadingVoice.current?.();
+    const release = loadingVoice.current = reserveReadAloud();
     primePlayer();
     unlockAudio();
-    if (readAloud.get().job?.id === job.id) { engineRef.current?.stop(); return; }
     setNote(null);
     try {
       const m = await load();
-      if (live.current !== prefix) return;
+      if (live.current !== prefix || loadingVoice.current !== release) return;
       m.start(job);
     } catch {
-      setNote({ id: job.id, text: LOAD_NOTE });
+      if (loadingVoice.current === release) setNote({ id: job.id, text: LOAD_NOTE });
+    } finally {
+      if (loadingVoice.current === release) loadingVoice.current = null;
+      release();
     }
   };
 

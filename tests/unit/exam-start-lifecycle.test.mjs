@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { prepareUiSound } from '../../src/lib/ui-sound.js';
 import { parse } from '@babel/parser';
 import { buildExamPool, normalizePracticeMode, appliedCategory, USER_CURATED_MODES, pastOnlyShown } from '../../src/lib/exam-pool.js';
 
@@ -30,6 +31,7 @@ function harness(initial = {}) {
     confirmReplaceUnfinished: async () => true, isQBFullyLoaded: () => true, isQBYearLoaded: () => true,
     loadQBForYear: async () => {}, loadQB: async () => {}, offerBankRetry: async () => false,
     yearForSubject: () => null,
+    prepareUiSound,
     confirmDialog: async () => false, alertDialog: message => alerts.push(message),
     buildExamPool, normalizePracticeMode, appliedCategory, USER_CURATED_MODES, pastOnlyShown,
     isQuestionDeliverable: () => true, SUBJECTS: [], shuffle: rows => [...rows], timeForQuestion: () => 0,

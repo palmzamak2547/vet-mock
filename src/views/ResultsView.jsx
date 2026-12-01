@@ -5,7 +5,7 @@ import { reportFailure } from '../lib/report-failure.js';
 // threshold, and this number applies across every subject and format the
 // engine can auto-grade.
 export const PRACTICE_PASS_PCT = 60;
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { answerOutcome, isWritingType } from '../hooks/utils.js';
 import BackBar from '../components/BackBar.jsx';
 import ExamSaveNotice from '../components/ExamSaveNotice.jsx';
@@ -16,6 +16,7 @@ import StreakMoment from '../components/StreakMoment.jsx';
 import { mochiResultPose } from '../lib/mochi-presence.js';
 import { readStreakMoment, markStreakMomentSeen } from '../lib/streak-moment.js';
 import { haptic } from '../lib/haptics.js';
+import { playFinishSound } from '../lib/ui-sound-loader.js';
 import { shareableQuestions } from '../lib/share-link.js';
 import { SUBJECTS } from '../data/curriculum.js';
 import ShareSetSheet from '../components/ShareSetSheet.jsx';
@@ -81,6 +82,8 @@ export default function ResultsView({
   // one-minute set read six minutes after five minutes in the review, and
   // that was the time shown, compared and shared.
   completedAt,
+  sessionId,
+  freshFinishRef,
 }) {
   // Receiver's elapsed time (seconds from start to submit). Round to int
   // because URL/display granularity is per-second. Null when start time
@@ -240,6 +243,20 @@ export default function ResultsView({
   // day count. The phone ticks; inside the Android app the app may offer a
   // store review (it decides how rarely, never during a set).
   const highPointDone = useRef(false);
+  useLayoutEffect(() => {
+    const fresh = freshFinishRef?.current;
+    if (!fresh || completedAt == null || fresh.sessionId !== sessionId || fresh.completedAt !== completedAt) return;
+    // Cancel on the navigation commit. Defer audio and let the development
+    // effect replay finish before consuming the mark.
+    let disposed = false;
+    let cancel;
+    queueMicrotask(() => {
+      if (disposed || freshFinishRef.current !== fresh) return;
+      freshFinishRef.current = null;
+      cancel = playFinishSound(completedAt);
+    });
+    return () => { disposed = true; cancel?.(); };
+  }, [completedAt, sessionId, freshFinishRef]);
   useEffect(() => {
     if (!firstLook || highPointDone.current) return;
     highPointDone.current = true;

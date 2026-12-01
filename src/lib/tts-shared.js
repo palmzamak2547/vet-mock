@@ -11,6 +11,7 @@
 // ============================================================
 
 import { createAudioCache } from './tts-cache.js';
+import { canWarmQuestion } from './read-aloud-store.js';
 import { SHARED_GENS, SHARED_TTS, clipKey, clipParts, clipText, clipUrl, manifestUrl, optionLabel, segmentStarts } from './tts-text.js';
 
 const FETCH_TIMEOUT_MS = 8000;
@@ -18,14 +19,20 @@ const MANIFEST_TIMEOUT_MS = 3000;
 const cache = createAudioCache({ dbName: 'vmx-tts-shared' });
 const manifests = new Map(); // 'gen/subject' -> Promise<Set<string> | null> (complete: the whole subject is voiced)
 
-function fetchWithTimeout(url, ms, signal) {
+function fetchJson(url, ms, signal, missing = null) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), ms);
-  if (signal) {
-    if (signal.aborted) ctrl.abort();
-    else signal.addEventListener('abort', () => ctrl.abort(), { once: true });
-  }
-  return fetch(url, { signal: ctrl.signal, mode: 'cors', credentials: 'omit' }).finally(() => clearTimeout(t));
+  const abort = () => ctrl.abort(signal?.reason);
+  if (signal?.aborted) abort();
+  else signal?.addEventListener('abort', abort, { once: true });
+  const read = async () => {
+    const r = await fetch(url, { signal: ctrl.signal, mode: 'cors', credentials: 'omit' });
+    return r.ok ? r.json() : r.status === 404 ? missing : null;
+  };
+  return waitFor(read(), ctrl.signal).finally(() => {
+    clearTimeout(t);
+    signal?.removeEventListener('abort', abort);
+  });
 }
 
 // null = could not be read (offline); a failed read is retried next tap.
@@ -37,8 +44,7 @@ export function loadManifest(subject, g = SHARED_TTS) {
   const id = `${g.gen}/${subject}`;
   let p = manifests.get(id);
   if (!p) {
-    p = fetchWithTimeout(manifestUrl(subject, g), MANIFEST_TIMEOUT_MS)
-      .then((r) => (r.ok ? r.json() : r.status === 404 ? [] : null))
+    p = fetchJson(manifestUrl(subject, g), MANIFEST_TIMEOUT_MS, undefined, [])
       .then((list) => {
         const keys = Array.isArray(list) ? list : Array.isArray(list?.keys) ? list.keys : null;
         if (!keys) return null;
@@ -60,24 +66,108 @@ export function loadManifest(subject, g = SHARED_TTS) {
 // the body too: a download that stalls after its headers would otherwise
 // leave the read-aloud loading for ever.
 const CLIP_TIMEOUT_MS = 20000;
-export async function getSharedAudio({ key, url }, signal, timeout = CLIP_TIMEOUT_MS) {
-  const cached = await cache.read(key);
-  if (cached) return cached;
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), timeout);
-  if (signal) {
-    if (signal.aborted) ctrl.abort();
-    else signal.addEventListener('abort', () => ctrl.abort(), { once: true });
+const WARM_LIMIT = 3;
+const warmClips = new Map();
+const pendingClips = new Map();
+
+function recentWarmClip(key) {
+  const hit = warmClips.get(key);
+  if (hit) {
+    warmClips.delete(key);
+    warmClips.set(key, hit);
   }
+  return hit;
+}
+
+function waitFor(promise, signal, timeout) {
+  if (!signal && timeout === undefined) return promise;
+  let timer;
+  let abort;
+  return new Promise((resolve, reject) => {
+    abort = () => reject(signal?.reason);
+    if (signal?.aborted) abort();
+    else signal?.addEventListener('abort', abort, { once: true });
+    if (timeout !== undefined) {
+      timer = setTimeout(() => reject(new DOMException('Clip timed out', 'TimeoutError')), timeout);
+    }
+    promise.then(resolve, reject);
+  }).finally(() => {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', abort);
+  });
+}
+
+async function downloadClip({ key, url }, signal) {
+  const cached = await cache.read(key);
+  if (signal.aborted) throw signal.reason;
+  if (cached) return cached;
+  const r = await fetch(url, { signal, mode: 'cors', credentials: 'omit' });
+  if (!r.ok) throw new Error(`clip ${r.status}`);
+  const buf = await r.arrayBuffer();
+  if (!buf.byteLength) throw new Error('empty clip');
+  cache.write(key, buf);
+  return buf;
+}
+
+function pendingClip(part) {
+  const { key } = part;
+  const existing = pendingClips.get(key);
+  if (existing) return existing;
+  const controller = new AbortController();
+  const entry = { controller, bytes: null, claimed: false, players: 0, warmers: 0 };
+  const timer = setTimeout(() => controller.abort(), CLIP_TIMEOUT_MS);
+  entry.promise = waitFor(downloadClip(part, controller.signal), controller.signal)
+    .then((bytes) => { entry.bytes = bytes; return bytes; })
+    .finally(() => {
+      clearTimeout(timer);
+      if (pendingClips.get(key) === entry) pendingClips.delete(key);
+      if (!entry.bytes && warmClips.get(key) === entry) warmClips.delete(key);
+    });
+  pendingClips.set(key, entry);
+  return entry;
+}
+
+function cancelClip(key, entry) {
+  if (pendingClips.get(key) !== entry) return;
+  pendingClips.delete(key);
+  if (warmClips.get(key) === entry) warmClips.delete(key);
+  entry.controller.abort();
+}
+
+export async function warmSharedAudio(part, signal) {
+  if (!part || !canWarmQuestion() || signal?.aborted || recentWarmClip(part.key)?.bytes) return;
+  const entry = pendingClip(part);
+  if (!entry.claimed && !warmClips.has(part.key)) {
+    warmClips.set(part.key, entry);
+    if (warmClips.size > WARM_LIMIT) {
+      const oldest = warmClips.keys().next().value;
+      const evicted = warmClips.get(oldest);
+      warmClips.delete(oldest);
+      if (!evicted.claimed) cancelClip(oldest, evicted);
+    }
+  }
+  entry.warmers++;
   try {
-    const r = await fetch(url, { signal: ctrl.signal, mode: 'cors', credentials: 'omit' });
-    if (!r.ok) throw new Error(`clip ${r.status}`);
-    const buf = await r.arrayBuffer();
-    if (!buf.byteLength) throw new Error('empty clip');
-    cache.write(key, buf);
-    return buf;
+    await waitFor(entry.promise, signal);
+  } catch { /* a hint only */ }
+  finally {
+    entry.warmers--;
+    if (!entry.claimed && !entry.warmers && !entry.bytes) cancelClip(part.key, entry);
+  }
+}
+
+export async function getSharedAudio(part, signal, timeout = CLIP_TIMEOUT_MS) {
+  if (signal?.aborted) throw signal.reason;
+  const warm = recentWarmClip(part.key)?.bytes;
+  if (warm) return warm;
+  const entry = pendingClip(part);
+  entry.claimed = true;
+  entry.players++;
+  try {
+    return await waitFor(entry.promise, signal, timeout);
   } finally {
-    clearTimeout(t);
+    entry.players--;
+    if (!entry.players && !entry.bytes) cancelClip(part.key, entry);
   }
 }
 
@@ -136,19 +226,46 @@ export async function sharedPlan({ stem, options, lang, subject, signal, prefetc
 
 // The second each word of a part's text starts ({ w } beside an e1 clip,
 // scripts/tts-clips.mjs), or null: g1 clips and options carry none.
-const words = new Map(); // url -> Promise<number[] | null>
-export function loadWords(part) {
+const words = new Map();
+const pendingWords = new Map();
+const WORD_CACHE_LIMIT = 64;
+export function loadWords(part, { warm = false, signal } = {}) {
   if (part.gen !== 'e1' || part.kind !== 'stem') return Promise.resolve(null);
+  if (warm && signal?.aborted) return Promise.resolve(null);
   const url = part.url.replace(/\.mp4$/, '.json');
-  let p = words.get(url);
-  if (!p) {
-    p = fetchWithTimeout(url, FETCH_TIMEOUT_MS)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => (Array.isArray(j?.w) ? j.w : null))
-      .catch(() => null);
-    words.set(url, p);
+  if (words.has(url)) {
+    const hit = words.get(url);
+    words.delete(url);
+    words.set(url, hit);
+    return Promise.resolve(hit);
   }
-  return p;
+  let entry = pendingWords.get(url);
+  if (!entry) {
+    const controller = new AbortController();
+    entry = { controller, warmers: 0, claimed: false };
+    entry.promise = fetchJson(url, FETCH_TIMEOUT_MS, controller.signal)
+      .then((j) => (Array.isArray(j?.w) ? j.w : null))
+      .catch(() => null)
+      .then((timings) => {
+        if (pendingWords.get(url) === entry) {
+          pendingWords.delete(url);
+          words.set(url, timings);
+          if (words.size > WORD_CACHE_LIMIT) words.delete(words.keys().next().value);
+        }
+        return timings;
+      });
+    pendingWords.set(url, entry);
+  }
+  if (!warm) entry.claimed = true;
+  if (!warm) return entry.promise;
+  entry.warmers++;
+  return waitFor(entry.promise, signal).catch(() => null).finally(() => {
+    entry.warmers--;
+    if (!entry.claimed && !entry.warmers && pendingWords.get(url) === entry) {
+      pendingWords.delete(url);
+      entry.controller.abort();
+    }
+  });
 }
 
 // Opens the connection to the clip host ahead of the first tap (DNS, TCP

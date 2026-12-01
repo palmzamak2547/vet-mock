@@ -264,7 +264,7 @@ const THAI_CLASS = {
 };
 // A doubled letter (มม, mm) is one sound; the same consonant on either side of
 // a vowel is two (myometrium: m-m-t-r-m).
-function thaiSkeleton(text) {
+export function thaiSkeleton(text) {
   let out = '';
   let last = '';
   for (const ch of String(text || '')) {
@@ -275,7 +275,7 @@ function thaiSkeleton(text) {
   }
   return out;
 }
-function latinSkeleton(word) {
+export function latinSkeleton(word) {
   const w = String(word || '').toLowerCase()
     .replace(/(.)\1/g, '$1').replace(/ck/g, 'k')
     .replace(/ph/g, 'f').replace(/th/g, 't').replace(/ch/g, 'k').replace(/sh/g, 'c').replace(/qu/g, 'kw')
@@ -285,7 +285,7 @@ function latinSkeleton(word) {
   return out;
 }
 /** Least edits to make `pattern` match some stretch of `text` (Sellers). */
-function editsInside(pattern, text) {
+export function editsInside(pattern, text) {
   let prev = new Array(text.length + 1).fill(0);
   for (let i = 1; i <= pattern.length; i++) {
     const row = [i];

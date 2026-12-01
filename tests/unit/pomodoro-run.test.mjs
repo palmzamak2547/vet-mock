@@ -52,6 +52,9 @@ test.after(() => { Date.now = realNow; });
 const run = await import('../../src/lib/pomodoro-run.js');
 const buddyLib = await import('../../src/lib/buddy.js');
 const dialogLib = await import('../../src/lib/dialog.js');
+const sound = await import('../../src/lib/ui-sound.js');
+const cues = [];
+const cancelledCues = [];
 
 // ── Harness ───────────────────────────────────────────────────────────────
 const h = (type, props, ...children) => ({ type, props: props || {}, children: children.flat(Infinity) });
@@ -70,6 +73,11 @@ async function compileTimer() {
       PomodoroChick: 'PomodoroChick', FocusBackdrop: 'FocusBackdrop', StudyBreak: 'StudyBreak', MotionButton: 'MotionButton',
       SettledDigits: 'SettledDigits',
       buddyArt: buddyLib.buddyArt, confirmDialog: dialogLib.confirmDialog,
+      playBoundedUiSound: (id) => {
+        cues.push(id);
+        return () => cancelledCues.push(id);
+      },
+      prepareUiSound: sound.prepareUiSound,
     };
     return new Function(...Object.keys(scope), `${code}\nreturn PomodoroTimer;`)(...Object.values(scope));
   };
@@ -170,10 +178,65 @@ const MIN = 60_000;
 
 function fresh({ strictFocus = false, focusMin = 25, shortBreakMin = 5, longBreakMin = 15 } = {}) {
   rows.clear(); docListeners.clear(); document.hidden = false;
+  cues.length = 0;
+  cancelledCues.length = 0;
   const log = [];
   const props = { config: { focusMin, shortBreakMin, longBreakMin, strictFocus }, onSessionComplete: (s) => log.push(s) };
   return { props, log };
 }
+
+test('the timer cues mark focus start, focus end and break end', () => {
+  const { props } = fresh({ focusMin: 5, shortBreakMin: 1 });
+  const view = mount(props);
+  button(view, 'เริ่มโฟกัส').props.onClick();
+  view.render();
+  now += 5 * MIN;
+  view.tick();
+  now += MIN;
+  view.tick();
+  assert.deepEqual(cues, ['focus-start', 'focus-end', 'break-end']);
+});
+
+test('Pomodoro cancels requests when their phase ends, a new run starts, or the timer unmounts', () => {
+  const { props } = fresh({ focusMin: 5, shortBreakMin: 1 });
+  const view = mount(props);
+  button(view, 'เริ่มโฟกัส').props.onClick();
+  view.render();
+  now += 5 * MIN;
+  view.tick();
+  assert.deepEqual(cancelledCues, ['focus-start']);
+  now += MIN;
+  view.tick();
+  assert.deepEqual(cancelledCues, ['focus-start', 'focus-end']);
+  button(view, 'เริ่มโฟกัส').props.onClick();
+  view.render();
+  assert.deepEqual(cancelledCues, ['focus-start', 'focus-end', 'break-end']);
+  view.unmount();
+  assert.deepEqual(cancelledCues, ['focus-start', 'focus-end', 'break-end', 'focus-start']);
+});
+
+test('a hidden timer rings once on return for a recent deadline, and skips old deadlines', () => {
+  const { props } = fresh({ focusMin: 5, shortBreakMin: 1 });
+  let view = mount(props);
+  button(view, 'เริ่มโฟกัส').props.onClick();
+  view.render();
+  document.hidden = true;
+  now += 6 * MIN + 5000;
+  view.tick();
+  assert.deepEqual(cues, ['focus-start']);
+  document.hidden = false;
+  docListeners.get('visibilitychange')?.();
+  view.tick();
+  assert.deepEqual(cues, ['focus-start', 'break-end']);
+  view.unmount();
+  view = mount(props);
+  button(view, 'เริ่มโฟกัส').props.onClick();
+  view.render();
+  view.unmount();
+  now += 7 * MIN + 1;
+  mount(props);
+  assert.deepEqual(cues, ['focus-start', 'break-end', 'focus-start']);
+});
 
 // ── B66 ───────────────────────────────────────────────────────────────────
 test('a focus left for another screen is still running when the student comes back', () => {
@@ -285,6 +348,70 @@ test('(a) Strict Mode fails on the wall clock when a suspended page wakes', () =
   view.render();
   assert.match(status(view), /ลูกไก่หนี/);
   assert.deepEqual(log, [{ durationMin: 25, completed: false }]);
+});
+
+test('Strict Focus credits a deadline within the hidden-tab grace, including a suspended page', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  for (const suspended of [false, true]) {
+    const { props, log } = fresh({ strictFocus: true, focusMin: 5 });
+    const deadline = now + 5 * MIN;
+    run.saveRun({ state: 'focus', startedAt: now, runMin: 5, strict: true });
+    const view = mount(props);
+    now = deadline - 2_000;
+    document.hidden = true;
+    docListeners.get('visibilitychange')();
+    now += run.VISIBILITY_GRACE_MS + 1;
+    if (!suspended) {
+      t.mock.timers.tick(run.VISIBILITY_GRACE_MS);
+      view.tick();
+      assert.deepEqual(log, [{ durationMin: 5, completed: true, endedAt: deadline }]);
+      assert.deepEqual(cues, [], 'audio stays quiet while hidden');
+    }
+    document.hidden = false;
+    docListeners.get('visibilitychange')();
+    view.tick();
+    assert.deepEqual(log, [{ durationMin: 5, completed: true, endedAt: deadline }]);
+    assert.equal(clock(view), '04:57');
+    view.unmount();
+  }
+});
+
+test('Strict Focus still fails when a suspended page wakes after a deadline beyond the grace', () => {
+  const { props, log } = fresh({ strictFocus: true, focusMin: 5 });
+  run.saveRun({ state: 'focus', startedAt: now, runMin: 5, strict: true });
+  const view = mount(props);
+  now += 5 * MIN - 5_001;
+  document.hidden = true;
+  docListeners.get('visibilitychange')();
+  now += 6_000;
+  view.tick();
+  document.hidden = false;
+  docListeners.get('visibilitychange')();
+  view.render();
+  assert.deepEqual(log, [{ durationMin: 5, completed: false }]);
+  assert.deepEqual(cues, []);
+});
+
+test('a new Strict Focus run completes after the previous focus and break expired while hidden', () => {
+  const { props, log } = fresh({ strictFocus: true, focusMin: 5, shortBreakMin: 1 });
+  const view = mount(props);
+  button(view, 'เริ่มโฟกัส').props.onClick();
+  view.render();
+  now += 5 * MIN - 2_000;
+  document.hidden = true;
+  docListeners.get('visibilitychange')();
+  now += 2 * MIN + 3_000;
+  view.tick();
+  assert.equal(log.length, 1);
+  assert.equal(docListeners.has('visibilitychange'), false, 'both deadlines are over');
+
+  document.hidden = false;
+  button(view, 'เริ่มโฟกัส').props.onClick();
+  view.render();
+  now += 5 * MIN;
+  view.tick();
+  assert.deepEqual(log.map(({ completed }) => completed), [true, true]);
+  assert.equal(clock(view), '01:00');
 });
 
 test('(a) a glance under the grace keeps the session', () => {

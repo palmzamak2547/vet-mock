@@ -10,6 +10,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { parse } from '@babel/parser';
 import {
   keyAnswerLocked, answeredCount, resumedDeadline, practicePreset,
@@ -26,6 +27,35 @@ const startDeclaration = appBody.find(node => node.type === 'VariableDeclaration
   && node.declarations.some(item => item.id.name === 'startExam'));
 assert.ok(startDeclaration, 'startExam must remain findable in App');
 const START_EXAM = APP.slice(startDeclaration.start, startDeclaration.end);
+
+test('resuming a saved set replaces the mock configuration with its own mode and timer', async () => {
+  const start = APP.indexOf('const resumePendingExam = useCallback(');
+  const end = APP.indexOf('const dismissPendingExam', start);
+  for (const [saved, expected] of [
+    [{ useTimer: false, questionDeadline: 20_000 }, ['quick', false]],
+    [{}, ['quick', false]],
+    [{ useTimer: true, questionDeadline: 20_000 }, ['quick', true]],
+    [{ clock: 'session', savedAt: 10_000, questionDeadline: 20_000 }, ['quick', true]],
+    [{ mode: 'quick', useTimer: true }, ['quick', true]],
+    [{ mode: 'exam', useTimer: false }, ['exam', false]],
+  ]) {
+    let mode = 'exam';
+    let timer = true;
+    const noop = () => {};
+    const resume = runInNewContext(APP.slice(start, end) + '\nresumePendingExam', {
+      useCallback: (fn) => fn,
+      resumeFlightRef: { current: (fn) => fn() },
+      resumeParkedSet: ({ apply }) => { apply(saved); },
+      user: null, authLoading: false, session: {},
+      setMode: (next) => { mode = next; },
+      setUseTimer: (next) => { timer = next; },
+      setSessionKind: noop, setSessionPastOnly: noop, setPendingResume: noop,
+      setResumeBusy: noop, finishingRef: {}, setView: noop,
+    });
+    await resume();
+    assert.deepEqual([mode, timer], expected, JSON.stringify(saved));
+  }
+});
 const SESSION = read('src/hooks/useExamSession.js');
 const HOME = read('src/views/HomeView.jsx');
 const EXAM = read('src/views/ExamView.jsx');
@@ -90,7 +120,7 @@ test('B06: resume goes through the paused deadline, and leaving writes the set f
 test('B07: a redo round is review: practice mode, no leaderboard row, flagged for the results page', () => {
   const replay = block(APP, 'const replayQuestions = useCallback', 3200);
   assert.match(replay, /setSessionKind\(redo \? 'redo' : 'normal'\);/, 'the round must say whether it is a redo');
-  assert.match(replay, /if \(redo\) setMode\('quick'\);/, 'a redo of revealed questions runs in practice mode, with feedback');
+  assert.match(replay, /^    setMode\('quick'\);$/m, 'replays, including redos, always run in practice mode with feedback');
   assert.match(APP, /const replayWrongRound = useCallback\(\(qs\) => replayQuestions\(qs, \{ redo: true \}\), \[replayQuestions\]\);/);
   const finish = block(APP, 'const finishExam = async () => {', 5200);
   assert.match(finish, /const runResult = user && autoQs\.length && sessionKind !== 'redo' \? \{/,
@@ -200,6 +230,51 @@ test('B25: the glossary related-questions listener starts through the current st
   const listener = block(APP, 'const onOpenRelated = (e) => {', 400);
   assert.match(listener, /startExamRef\.current\?\.\(\{ onlyIds: ids,/, 'a first-render startExam stamps sessionOwner=null and the set can never be submitted');
   assert.doesNotMatch(listener, /(^|[^.\w])startExam\(\{/);
+});
+
+test('Back from Mock configuration opens glossary questions as untimed practice', () => {
+  const window = new EventTarget();
+  window.location = { pathname: '/', hash: '' };
+  window.history = { replaceState() {} };
+  const noop = () => {};
+  const selectedIds = [42];
+  const viewRef = { current: 'home' };
+  const mock = APP.match(/const startMockExam = \(\) => \{[\s\S]*?\n  \};/)[0];
+  const backEffect = appBody.find((node) => APP.slice(node.start, node.end)
+    .includes("window.addEventListener('popstate', onPopState)"));
+  const glossaryEffect = appBody.find((node) => APP.slice(node.start, node.end)
+    .includes("window.addEventListener('vmx:open-related-qs', onOpenRelated)"));
+  const launchDefaults = ['mode', 'useTimer'].map((name) =>
+    START_EXAM.match(new RegExp(`const _${name} = [^\\n]+;`))[0]).join('\n');
+  const state = { mode: 'quick', useTimer: false };
+  const { openMock, launched } = runInNewContext(`
+    let { mode, useTimer } = state;
+    const setMode = (next) => { mode = state.mode = next; };
+    const setUseTimer = (next) => { useTimer = state.useTimer = next; };
+    const launched = [];
+    const startExamRef = { current: (overrides) => {
+      ${launchDefaults}
+      launched.push([overrides.onlyIds, _mode, _useTimer]);
+    } };
+    ${mock}
+    ${APP.slice(backEffect.start, backEffect.end)}
+    ${APP.slice(glossaryEffect.start, glossaryEffect.end)}
+    ({ openMock: startMockExam, launched });
+  `, {
+    state, window, viewRef, useEffect: (effect) => effect(), freshFinishRef: {},
+    examStartRequestRef: {}, restLeavingRef: {}, parseWikiPath: () => ({ isWiki: false }),
+    withTransition: (apply) => apply(), setView: (next) => { viewRef.current = next; },
+    setViewRaw: noop, setVideoSubject: noop, setHistoryTick: noop, setSubject: noop,
+    setTopic: noop, setPracticeMode: noop, setNumQuestions: noop, setTimePerQ: noop,
+  });
+  openMock();
+  assert.equal(viewRef.current, 'config');
+  assert.deepEqual(state, { mode: 'exam', useTimer: true });
+  window.dispatchEvent(Object.assign(new Event('popstate'), { state: { vmxView: 'home' } }));
+  assert.equal(viewRef.current, 'home');
+  window.dispatchEvent(new CustomEvent('vmx:open-related-qs', { detail: { ids: selectedIds } }));
+  assert.equal(launched.length, 1);
+  assert.deepEqual([...launched[0]], [selectedIds, 'quick', false]);
 });
 
 // ── B64 ───────────────────────────────────────────────────────────────
