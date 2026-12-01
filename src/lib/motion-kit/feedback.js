@@ -45,7 +45,7 @@ export function bindHoverFeedback(target, variant, scope) {
   let rect = null, point = null, stop = null;
   const reset = () => { stop?.(); stop = null; rect = null; target.style.transform = original; };
   scope.on(target, 'pointerenter', (event) => {
-    if (event.pointerType !== 'mouse' || !scope.enabled()) return;
+    if (event.pointerType !== 'mouse' || !scope.enabled() || document.documentElement.dataset.design === 'glass') return;
     rect = target.getBoundingClientRect();
   });
   scope.on(target, 'pointermove', (event) => {

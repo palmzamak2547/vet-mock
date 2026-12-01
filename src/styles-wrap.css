@@ -251,3 +251,23 @@
 @media (prefers-reduced-motion: no-preference) {
   .vmx-board-node { transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out); }
 }
+
+/* Keep the index and its destinations clear of the Glass app header. */
+:root[data-design="glass"] .vmx-wrap {
+  --wrap-header-clearance: calc(var(--touch-min) + var(--space-3) + env(safe-area-inset-top));
+}
+:root[data-design="glass"] .vmx-wrap-index {
+  top: var(--wrap-header-clearance);
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--r-xl);
+}
+:root[data-design="glass"] .vmx-wrap-index a { min-height: var(--touch-min); }
+:root[data-design="glass"] .vmx-wrap-where {
+  background: var(--g-flat);
+  padding-inline: var(--space-2);
+  border-radius: var(--r-md);
+}
+:root[data-design="glass"] .vmx-wrap-item {
+  scroll-margin-top: calc(var(--wrap-header-clearance) + var(--touch-min) + var(--space-6));
+}

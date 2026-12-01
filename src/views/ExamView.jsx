@@ -72,7 +72,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
     const back = currentIdx < prevIdxRef.current;
     prevIdxRef.current = currentIdx;
     if (!el) return;
-    if (motionIsReduced() || typeof el.animate !== 'function') return;
+    if (document.documentElement?.dataset?.design === 'glass' || motionIsReduced() || typeof el.animate !== 'function') return;
     const animation = el.animate([
       { opacity: .6, transform: 'translateX(' + (back ? -8 : 8) + 'px)' },
       { opacity: 1, transform: 'translateX(0)' },
@@ -106,7 +106,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
 
   return (
     <>
-      <div className="vmx-exam-top">
+      <div className="vmx-exam-top" data-vmx-timed={useTimer ? '' : undefined}>
         <div className="vmx-exam-top-left">
         {goHome && (
           <button
@@ -311,7 +311,14 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
                       ยังไม่ได้ตอบอีก {remaining} ข้อ — ถ้าส่งตอนนี้ ข้อที่เว้นจะไม่ได้คะแนน
                     </p>
                   )}
-                  <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
+                  <div className="vmx-confirm-actions">
+                    <button
+                      type="button"
+                      className="vmx-btn vmx-btn-ghost"
+                      onClick={() => setConfirmSubmit(false)}
+                    >
+                      กลับไปตรวจ
+                    </button>
                     <button
                       type="button"
                       className="vmx-btn vmx-btn-primary"
@@ -319,18 +326,9 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
                       // It takes focus as it opens: a key still held from the press that
                       // opened the dialog repeats onto it and must not submit the paper.
                       onKeyDown={(e) => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); }}
-                      style={{ flex: '1 1 140px' }}
                       autoFocus
                     >
                       ส่งข้อสอบ
-                    </button>
-                    <button
-                      type="button"
-                      className="vmx-btn vmx-btn-ghost"
-                      onClick={() => setConfirmSubmit(false)}
-                      style={{ flex: '1 1 140px' }}
-                    >
-                      กลับไปตรวจ
                     </button>
                   </div>
                 </>

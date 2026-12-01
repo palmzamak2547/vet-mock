@@ -137,7 +137,11 @@ export default function Sidebar({
           className="vmx-sidebar-list vmx-stagger"
           style={activeIndex >= 0 ? { '--vmx-nav-active': activeIndex } : undefined}
         >
-          {activeIndex >= 0 && <span className="vmx-sidebar-marker" aria-hidden="true" />}
+          {activeIndex >= 0 && (
+            <span className="vmx-sidebar-marker" aria-hidden="true">
+              <i className="vmx-tab-capsule" key={activeIndex} />
+            </span>
+          )}
           {railItems.map((item) => {
             const active = isNavActive(item.id, view);
             return (

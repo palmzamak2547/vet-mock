@@ -167,7 +167,7 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
         </p>
       </div>
 
-      <div style={{ padding: '0 20px', marginBottom: 16 }}>
+      <div style={{ paddingInline: 'var(--g-subject-inset, 20px)', marginBottom: 16 }}>
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
           <span style={{ position: 'absolute', left: 14, color: 'var(--clr-ink-soft)', display: 'inline-flex', pointerEvents: 'none' }} aria-hidden="true">
             <NavIcon name="search" size={18} />
@@ -208,7 +208,7 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
         <div key={group.key}>
           {group.label && (
             <div style={{
-              margin: '24px 20px 10px', display: 'flex', alignItems: 'baseline', gap: 10,
+              margin: '24px var(--g-subject-inset, 20px) 10px', display: 'flex', alignItems: 'baseline', gap: 10,
               fontSize: 14, color: 'var(--clr-ink-soft)',
             }}>
               <span style={{ fontWeight: 700, color: 'var(--clr-ink)' }}>{group.label}</span>

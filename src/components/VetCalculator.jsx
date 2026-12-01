@@ -18,6 +18,7 @@
 // ============================================================
 
 import { useState, useEffect, useMemo } from 'react';
+import '../styles-vetcalc.css';
 import { drugDose as computeDrugDose } from '../hooks/utils.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { VET_DRUGS, DRUG_CATEGORIES } from '../data/vet-drug-database.js';

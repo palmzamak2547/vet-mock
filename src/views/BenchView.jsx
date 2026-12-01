@@ -315,7 +315,7 @@ export default function BenchView({ goHome }) {
             aria-valuemax={total}
             aria-label="ความคืบหน้าของบทเรียน"
           >
-            <span style={{ width: `${(done / total) * 100}%` }} />
+            <span className="vmx-fill-scaled" style={{ '--g-fill-ratio': done / total }} />
           </div>
           {done > 0 && (
             <button type="button" className="vmx-lesson__reset" onClick={reset}>

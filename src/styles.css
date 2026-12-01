@@ -3,7 +3,7 @@
    ============================================================
    Converted from src/styles.js (a JS template-literal export) to a
    real .css file on 2026-05-27. Vite injects this via the import in
-   App.jsx — no more <style>{STYLES}</style> runtime injection.
+   App.jsx — no more \3c style>{STYLES}\3c /style> runtime injection.
 
    WHY: the old template literal broke 3x when a backtick or ${ } slipped
    into a CSS comment (it terminated the JS string early). A .css file
@@ -411,7 +411,7 @@ button, a, [role="button"], input[type="button"], input[type="submit"], label, s
    Opt-out: add class .vmx-no-target-floor if a button must stay
    smaller (reserved for future). */
 .vmx-btn, .vmx-btn-sm, .vmx-option, .vmx-tf-btn,
-.vmx-chip, .vmx-chip-quick, .vmx-nav-btn,
+.vmx-chip, .vmx-nav-btn,
 .vmx-bookmark-btn, .vmx-note-btn, .vmx-theme-btn,
 .vmx-cmdk-btn, .vmx-passage-fab,
 .vmx-tools-fab {
@@ -818,12 +818,6 @@ html, body {
 .vmx-view-fallback { min-height: 100vh; min-height: 100dvh; }
 .vmx-main--wide { max-width: 1100px; }
 
-/* The frame anchors the glass paint without creating a stacking context. */
-.vmx-header-frame { position: relative; }
-.vmx-header-frame::before {
-  position: absolute; inset: 0; z-index: -1;
-  pointer-events: none; border-radius: var(--r-pill);
-}
 .vmx-header {
   display: flex; justify-content: space-between; align-items: center;
   margin-bottom: 28px;
@@ -2419,6 +2413,11 @@ html.dark .vmx-panic-scrim {
    actions): it starts at the left, and a phone stacks it in DOM order
    instead of reversing it (see the 640px block). */
 .vmx-btn-row.is-stack { justify-content: flex-start; }
+.vmx-confirm-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+.vmx-confirm-actions > .vmx-btn { flex: 1 1 140px; }
+.vmx-btn-row.vmx-qmgr-actions { justify-content: flex-start; margin-bottom: var(--space-3); }
+.vmx-btn-row.vmx-qmgr-actions > :first-child { margin-right: 0; }
+.vmx-qmgr-actions > .vmx-btn-primary { margin-inline-start: auto; }
 
 /* Top back-bar: sticky at top of sub-views so users always know
    how to escape — especially helpful inside long pages (Notes,
@@ -3347,8 +3346,6 @@ html.dark .vmx-panic-scrim {
 .vmx-written-reveal-hint { margin-top: 6px; font-size: 14px; color: var(--clr-ink-soft); }
 .vmx-written-reveal-model, .vmx-written-reveal-why { margin-top: 10px; }
 
-.vmx-match-select { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--clr-border); background: var(--clr-surface); font-family: 'IBM Plex Sans Thai', sans-serif; font-size: 14px; cursor: pointer; min-width: 160px; color: var(--clr-ink); }
-
 /* ── Match Drag-Drop (Matching Game Showcase) ───────────────────────── */
 .vmx-match-dnd { display: flex; flex-direction: column; gap: 14px; margin-top: 4px; }
 .vmx-match-dnd-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -3357,15 +3354,12 @@ html.dark .vmx-panic-scrim {
 .vmx-match-clear-all-btn { font-size: 14px; padding: 4px 10px; }
 
 .vmx-match-dnd-slot-num { width: 24px; height: 24px; border-radius: 999px; background: var(--clr-surface-2); border: 1px solid var(--clr-border); color: var(--clr-ink-soft); font-size: 11px; font-weight: 700; font-family: var(--vmx-mono); display: grid; place-items: center; flex-shrink: 0; }
-.vmx-match-dnd-chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .vmx-match-dnd-badge { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
 .vmx-match-dnd-badge.ok { background: var(--clr-right); }
 .vmx-match-dnd-badge.no { background: var(--clr-rose); }
 
 /* Right pool cards */
-.vmx-match-dnd-rightcol-title { font-size: 14px; font-weight: 700; color: var(--clr-ink); }
-.vmx-match-dnd-card-text { flex: 1; word-break: break-word; }
 
 /* Reveal score banner */
 .vmx-match-dnd-reveal { margin-top: 6px; }
@@ -4220,19 +4214,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   color: var(--clr-gold-text);
   transition: border-color var(--dur-fast) var(--ease-out);
 }
-.vmx-streak-count {
-  font-family: var(--vmx-display);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--clr-gold-text);
-}
-.vmx-streak-label {
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--clr-ink-soft);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
 
 .vmx-streak-pulse {
   border-color: var(--clr-gold);
@@ -4492,65 +4473,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   line-height: 1.45;
 }
 
-/* ── StreakHeatmap wrapper ─── */
-.vmx-heatmap-wrapper {
-  position: relative;
-}
-
-.vmx-heatmap-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 8px;
-}
-
-.vmx-heatmap-total {
-  font-size: 14px;
-  color: var(--clr-gold-text);
-  font-family: var(--vmx-mono);
-  font-weight: 600;
-}
-
-.vmx-heatmap-tooltip {
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  padding: 2px 8px;
-  border-radius: var(--r-sm);
-  background: var(--clr-surface);
-  border: 1px solid var(--clr-border);
-  animation: vmx-heatmap-tooltip 0.15s ease-out;
-}
-
-@keyframes vmx-heatmap-tooltip {
-  0% { opacity: 0; transform: translateY(-2px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
-.vmx-heatmap-legend {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  font-family: var(--vmx-mono);
-}
-
-.vmx-heatmap-legend-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 2px;
-  transition: transform 0.15s;
-}
-
-.vmx-heatmap-legend-dot:hover {
-  transform: scale(1.2);
-}
-
-.vmx-heatmap-legend-hot {
-  box-shadow: var(--shadow-glow-gold);
-}
-
 /* Subject card press feedback (mobile-first touch target) */
 .vmx-subject-card:active { transform: translateY(0); box-shadow: var(--shadow-sm); transition: all 0.05s; }
 .vmx-subject-card:focus-visible {
@@ -4744,12 +4666,10 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
 
 /* Reduced-motion respect */
 @media (prefers-reduced-motion: reduce) {
-  .vmx-streak-active,
   .vmx-streak-pulse,
   .vmx-streak-hot .vmx-streak-fire,
   .vmx-streak-milestone,
   .vmx-streak-milestone-badge,
-  .vmx-heatmap-tooltip,
   .vmx-skeleton,
   .vmx-fade-in-up,
   .vmx-pop-in { animation: none; }
@@ -4973,16 +4893,6 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
   flex: 1;
   min-width: 0;
 }
-.vmx-feedback-kicker {
-  display: block;
-  font-family: var(--vmx-mono);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  margin-bottom: 3px;
-}
-.vmx-instant-feedback.is-ok .vmx-feedback-kicker { color: var(--clr-right-text); }
-.vmx-instant-feedback.is-no .vmx-feedback-kicker { color: var(--clr-rose-text); }
 .vmx-instant-feedback .v {
   font-weight: 700;
   font-size: 15px;
@@ -5134,174 +5044,6 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 .vmx-live-score.is-empty { visibility: hidden; }
 .vmx-live-score.low { color: var(--clr-ink); text-decoration: underline 2px var(--clr-rose); text-underline-offset: 3px; } /* over the header gradient no accent text colour reaches 4.5:1 on every palette (gold 4.3, rose 4.45), so the number keeps ink and the low state rides on a rose underline */
 .vmx-exam-map-count { color: var(--clr-sage-text); }
-
-/* ============================================================
-   Vet Calculator Redesign (Glassmorphism + Premium UI)
-   ============================================================ */
-.vmx-vetcalc-modal {
-  max-width: 560px;
-  max-height: min(90vh, calc(100dvh - 24px));
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  background: color-mix(in srgb, var(--clr-surface) 85%, transparent);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid color-mix(in srgb, var(--clr-border) 60%, transparent);
-  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.1);
-  border-radius: var(--r-xl);
-  padding: 24px;
-}
-.vmx-vetcalc-tabs {
-  display: flex;
-  gap: 8px;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  padding-bottom: 8px;
-  margin-bottom: 20px;
-  scrollbar-width: none; /* Firefox */
-}
-.vmx-vetcalc-tabs::-webkit-scrollbar {
-  display: none; /* Safari and Chrome */
-}
-.vmx-vetcalc-tab-btn {
-  white-space: nowrap;
-  padding: 10px 18px;
-  border-radius: var(--r-pill);
-  border: 1px solid transparent;
-  background: color-mix(in srgb, var(--clr-surface-2) 60%, transparent);
-  color: var(--clr-ink-soft);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.25s var(--ease-out);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.vmx-vetcalc-tab-btn:hover {
-  background: var(--clr-surface-2);
-  color: var(--clr-ink);
-  transform: translateY(-1px);
-}
-.vmx-vetcalc-tab-btn.active {
-  background: var(--clr-ink);
-  color: var(--clr-bg);
-  box-shadow: var(--shadow-md);
-  transform: translateY(0);
-}
-.vmx-vetcalc-field-group {
-  margin-bottom: 16px;
-}
-.vmx-vetcalc-field-label {
-  display: block;
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  margin-bottom: 8px;
-  font-family: var(--vmx-sans);
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 600;
-}
-.vmx-vetcalc-field-input-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  background: var(--clr-surface);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--r-md);
-  transition: all 0.2s var(--ease-out);
-  overflow: hidden;
-}
-.vmx-vetcalc-field-input-wrap:focus-within {
-  border-color: var(--clr-sage);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--clr-sage) 20%, transparent);
-}
-.vmx-vetcalc-field-input {
-  flex: 1;
-  padding: 14px 16px;
-  font-size: 16px;
-  border: none;
-  background: transparent;
-  color: var(--clr-ink);
-  font-family: inherit;
-  width: 100%;
-  outline: none;
-  box-sizing: border-box;
-}
-.vmx-vetcalc-field-input::placeholder {
-  color: color-mix(in srgb, var(--clr-ink-soft) 50%, transparent);
-}
-.vmx-vetcalc-field-suffix {
-  padding-right: 16px;
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  font-family: var(--vmx-mono);
-  white-space: nowrap;
-  pointer-events: none;
-}
-.vmx-vetcalc-result {
-  padding: 16px 20px;
-  border-radius: var(--r-lg);
-  margin-bottom: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 12px;
-  background: var(--clr-surface-2);
-  border: 1px solid var(--clr-border);
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-.vmx-vetcalc-result:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-sm);
-}
-.vmx-vetcalc-result.accent {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--clr-rose-soft) 80%, transparent) 0%, color-mix(in srgb, var(--clr-rose-soft) 20%, transparent) 100%);
-  border-color: color-mix(in srgb, var(--clr-rose) 40%, transparent);
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--clr-rose) 10%, transparent);
-}
-.vmx-vetcalc-result-label {
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  font-weight: 500;
-}
-.vmx-vetcalc-result.accent .vmx-vetcalc-result-label {
-  color: var(--clr-rose-text);
-  font-weight: 600;
-}
-.vmx-vetcalc-result-value {
-  font-family: var(--vmx-display);
-  font-weight: 700;
-  font-size: 20px;
-  color: var(--clr-ink);
-}
-.vmx-vetcalc-result.accent .vmx-vetcalc-result-value {
-  font-size: 26px;
-  color: var(--clr-rose-text);
-}
-.vmx-vetcalc-note {
-  margin-top: 24px;
-  padding: 16px 20px;
-  border-radius: var(--r-md);
-  background: color-mix(in srgb, var(--clr-sage) 8%, transparent);
-  border-left: 4px solid var(--clr-sage);
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--clr-ink-soft);
-  position: relative;
-}
-.vmx-vetcalc-note::before {
-  content: '💡';
-  position: absolute;
-  left: -12px;
-  top: -12px;
-  font-size: 18px;
-  background: var(--clr-surface);
-  border-radius: 50%;
-  padding: 4px;
-  box-shadow: var(--shadow-md);
-}
 
 /* ====== Match Select UI (Replaced Drag & Drop) ====== */
 .vmx-match-select-grid {
@@ -5523,7 +5265,6 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 
 /* SR flashcard answer reveal — the moment of truth rises in instead of
    teleporting. One-shot, per reveal. */
-@keyframes vmx-reveal-rise { from { opacity: 0; transform: translateY(8px); } }
 
 /* DigitRoll odometer (components/DigitRoll.jsx): a digit is a 1em window
    over a 0-9 column; the column's translateY IS the number. Every char —
@@ -5606,11 +5347,6 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
    wrapper (ExamView), never by remounting the card: the question owns passage
    panels and pen overlays that must survive moving between two questions of
    the same reading passage. */
-@keyframes vmx-q-advance { from { opacity: 0; transform: translateX(14px); } }
-@keyframes vmx-q-back { from { opacity: 0; transform: translateX(-14px); } }
-
-@media (prefers-reduced-motion: reduce) {
-}
 
 /* ── PDF reader toolbar ─────────────────────────────────────────────────
    Icon-only buttons so the whole toolbar fits one row. 44px is the tap
@@ -5745,7 +5481,6 @@ body.vmx-reading .vmx-pdf-body {
 .vmx-mochi-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 12px 0 24px; }
 .vmx-mochi-heading h1 { font-size: clamp(26px, 4vw, 38px); margin: 4px 0 8px; line-height: 1.3; }
 .vmx-mochi-heading p, .vmx-mochi-player-heading p { color: var(--clr-ink-soft); margin: 0; line-height: 1.7; }
-.vmx-mochi-count { flex-shrink: 0; color: var(--clr-ink-soft); font-size: 14px; }
 .vmx-motion-settings { border: 1px solid var(--clr-border); border-radius: var(--r-md); margin-bottom: 20px; background: var(--clr-surface); }
 .vmx-motion-settings summary { min-height: 48px; padding: 12px 16px; cursor: pointer; font-weight: 600; }
 .vmx-motion-settings-body { padding: 8px 16px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -5961,137 +5696,6 @@ body.vmx-reading .vmx-pdf-body {
   .vmx-state-panel__art { width: min(200px, 72%); }
 }
 
-/* ── Screening bench (/app/bench) ───────────────────────────────────
-   Three semantic colours carry the whole view and must stay consistent
-   between the dot field, the 2x2 and the dials: sage = found correctly,
-   rose = false alarm, plum = missed. Gold is prevalence — the dial the
-   lesson is about — and is never used for an outcome. */
-.vmx-bench { display: flex; flex-direction: column; gap: var(--space-6); }
-
-.vmx-bench__scenarios { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-.vmx-bench-scenario {
-  flex: 1 1 260px; display: flex; flex-direction: column; gap: 2px; min-width: 0;
-  padding: var(--space-3) var(--space-4); text-align: left; cursor: pointer;
-  background: var(--clr-surface); border: 1px solid var(--clr-border);
-  border-radius: var(--r-md); color: var(--clr-ink);
-  transition: border-color 140ms ease, transform 140ms ease;
-}
-.vmx-bench-scenario:hover { border-color: var(--clr-gold); transform: translateY(-1px); }
-.vmx-bench-scenario__label { font-weight: 700; }
-.vmx-bench-scenario__note { font-size: 14px; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
-
-.vmx-bench__body { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
-.vmx-bench__controls { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
-.vmx-bench__readout { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
-
-.vmx-bench-dial { display: flex; flex-direction: column; gap: var(--space-2); }
-.vmx-bench-dial__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); cursor: pointer; }
-.vmx-bench-dial__label { font-size: 14px; font-weight: 700; color: var(--clr-ink); }
-.vmx-bench-dial__value { font-family: var(--vmx-display); font-size: 20px; font-variant-numeric: tabular-nums; }
-.vmx-bench-dial__value--gold { color: var(--clr-gold-text); }
-.vmx-bench-dial__value--hit { color: var(--clr-right-text); }
-.vmx-bench-dial__value--miss { color: var(--clr-ocean-text); }
-.vmx-bench-dial__hint { margin: 0; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
-
-.vmx-bench-range { width: 100%; height: var(--touch-min); accent-color: var(--clr-gold); cursor: pointer; }
-.vmx-bench-range--hit { accent-color: var(--clr-right); }
-.vmx-bench-range--miss { accent-color: var(--clr-ocean); }
-
-.vmx-bench-sizes { display: flex; flex-direction: column; gap: var(--space-2); }
-.vmx-bench-sizes__row { display: flex; gap: var(--space-2); }
-.vmx-bench-size {
-  flex: 1 1 0; min-height: var(--touch-min); padding: 6px 8px; cursor: pointer; font-size: 14px; font-variant-numeric: tabular-nums;
-  background: var(--clr-surface); border: 1px solid var(--clr-border);
-  border-radius: var(--r-sm); color: var(--clr-ink-soft);
-}
-.vmx-bench-size.is-on { background: var(--clr-gold); border-color: var(--clr-gold); color: var(--clr-gold-on); font-weight: 700; }
-
-.vmx-bench-headline {
-  display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: flex-start;
-  padding: var(--space-5); background: var(--clr-surface);
-  border: 1px solid var(--clr-border); border-radius: var(--r-lg);
-}
-.vmx-bench-headline__main { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.vmx-bench-headline__label { margin: 0; font-size: 14px; font-weight: 700; color: var(--clr-ink-soft); }
-.vmx-bench-headline__value {
-  margin: 0; font-family: var(--vmx-display); font-size: clamp(44px, 9vw, 68px); line-height: 1;
-  font-variant-numeric: tabular-nums; color: var(--clr-sage-text);
-}
-.vmx-bench-headline__value.is-low { color: var(--clr-rose-text); }
-.vmx-bench-headline__side { display: flex; flex-wrap: wrap; gap: var(--space-4); margin: 0; }
-.vmx-bench-headline__side div { display: flex; flex-direction: column; gap: 2px; }
-.vmx-bench-headline__side dt { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--clr-ink-soft); }
-.vmx-bench-headline__side dd { margin: 0; font-family: var(--vmx-display); font-size: 22px; font-variant-numeric: tabular-nums; color: var(--clr-ink); }
-
-.vmx-bench-guess { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
-.vmx-bench-guess__value { font-family: var(--vmx-display); font-size: clamp(38px, 8vw, 56px); line-height: 1; color: var(--clr-gold-text); font-variant-numeric: tabular-nums; }
-.vmx-bench-guess__start {
-  align-self: flex-start; min-height: var(--touch-min); padding: 0 var(--space-2); margin-left: calc(-1 * var(--space-2));
-  background: none; border: 0; border-radius: var(--r-sm); cursor: pointer;
-  font-size: 14px; font-weight: 700; color: var(--clr-gold-text); text-decoration: underline; text-underline-offset: 3px;
-}
-.vmx-bench-guess__verdict { margin: 0; font-size: 14px; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
-
-.vmx-bench-hit { color: var(--clr-right-text); }
-.vmx-bench-miss { color: var(--clr-rose-text); }
-
-.vmx-bench-field { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); }
-.vmx-bench-field__caption { font-size: 14px; color: var(--clr-ink-soft); line-height: 1.6; font-variant-numeric: tabular-nums; }
-.vmx-bench-field__scale { color: var(--clr-ink-soft); }
-.vmx-bench-field__empty {
-  margin: 0; padding: var(--space-4); border: 1px dashed var(--clr-border);
-  border-radius: var(--r-md); color: var(--clr-ink-soft); font-size: 14px;
-}
-.vmx-bench-field__grid { display: flex; flex-wrap: wrap; gap: 3px; }
-.vmx-bench-dot {
-  width: 9px; height: 9px; border-radius: 2px; background: var(--clr-rose);
-  animation: vmx-bench-pop 260ms ease both; animation-delay: var(--d, 0ms);
-}
-.vmx-bench-dot.is-hit { background: var(--clr-right); }
-@keyframes vmx-bench-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
-
-/* The 2x2 table is four columns of five-figure numbers inside a side panel.
-   At iPad width the panel is narrower than the smallest the table can be, and
-   the totals column was simply cut off: 74,66… / 25,34… / 100,00… with no way
-   to reach the rest. It scrolls now instead of hiding numbers, and the cells
-   tighten before it comes to that. */
-.vmx-bench-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.vmx-bench-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.vmx-bench-table { min-width: 22rem; }
-@media (max-width: 900px) {
-  .vmx-bench-table th, .vmx-bench-table td { padding: var(--space-2); }
-  .vmx-bench-table { font-size: 14px; }
-}
-.vmx-bench-table__caption { padding-bottom: var(--space-2); text-align: left; font-size: 14px; color: var(--clr-ink-soft); }
-.vmx-bench-table th, .vmx-bench-table td {
-  padding: var(--space-2) var(--space-3); text-align: right;
-  border-bottom: 1px solid var(--clr-border); color: var(--clr-ink);
-}
-.vmx-bench-table thead th, .vmx-bench-table tbody th { text-align: left; font-size: 14px; color: var(--clr-ink-soft); }
-.vmx-bench-table thead th:not(:first-child) { text-align: right; }
-.vmx-bench-table td.is-hit { color: var(--clr-right-text); font-weight: 700; }
-.vmx-bench-table td.is-false { color: var(--clr-rose-text); font-weight: 700; }
-.vmx-bench-table td.is-missed { color: var(--clr-plum-text); font-weight: 700; }
-.vmx-bench-table__total td, .vmx-bench-table__total th { border-bottom: 0; color: var(--clr-ink-soft); }
-
-.vmx-bench-curve { margin: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.vmx-bench-curve__caption { font-size: 14px; color: var(--clr-ink-soft); }
-.vmx-bench-curve__svg { width: 100%; height: auto; overflow: visible; }
-.vmx-bench-curve__grid { stroke: var(--clr-border); stroke-width: 1; }
-.vmx-bench-curve__axis { fill: var(--clr-ink-soft); font-size: 10px; }
-.vmx-bench-curve__line { fill: none; stroke: var(--clr-gold); stroke-width: 2.5; stroke-linecap: round; }
-.vmx-bench-curve__drop { stroke: var(--clr-ink-soft); stroke-width: 1; stroke-dasharray: 3 3; }
-.vmx-bench-curve__now { fill: var(--clr-rose); stroke: var(--clr-surface); stroke-width: 2; }
-.vmx-bench-curve__axis-title { margin: 0; font-size: 14px; color: var(--clr-ink-soft); text-align: center; }
-
-@media (max-width: 860px) {
-  .vmx-bench__body { grid-template-columns: minmax(0, 1fr); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vmx-bench-dot { animation: none; }
-  .vmx-bench-scenario:hover { transform: none; }
-}
-
 /* The rail's overflow row — everything the cap left out, handed to the
    command palette rather than given permanent rows. Quieter than a real
    destination, because it is a door, not a place.
@@ -6113,194 +5717,6 @@ body.vmx-reading .vmx-pdf-body {
   background: var(--clr-bg); border: 1px solid var(--clr-border);
   font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
   color: var(--clr-ink-soft);
-}
-
-/* ── Module 5 lesson (/app/bench) ───────────────────────────────────
-   A worked-through lecture, not a document: the contents list tracks
-   position, each section ends in checks that answer back. Colour carries
-   meaning only where it means something — right/wrong on a check, good/bad
-   on the AMR comparison — so the reading column stays plain. */
-.vmx-lesson { display: flex; flex-direction: column; gap: var(--space-5); }
-
-.vmx-lesson__head {
-  display: flex; flex-wrap: wrap; gap: var(--space-5);
-  align-items: flex-start; justify-content: space-between;
-  padding-bottom: var(--space-4); border-bottom: 1px solid var(--clr-border);
-}
-.vmx-lesson__headmain { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
-.vmx-lesson__eyebrow {
-  margin: 0; font-size: 14px; font-weight: 700; line-height: 1.35; letter-spacing: 0;
-  text-transform: none; color: var(--clr-gold-text);
-}
-.vmx-lesson__title {
-  margin: 0; font-family: var(--vmx-display); font-size: clamp(28px, 4.6vw, 40px);
-  line-height: 1.15; text-wrap: balance; color: var(--clr-ink);
-}
-.vmx-lesson__sub { margin: 0; font-size: 17px; line-height: 1.5; color: var(--clr-ink-soft); max-width: 54ch; }
-.vmx-lesson__by { margin: var(--space-1) 0 0; font-size: 14px; font-weight: 600; color: var(--clr-sage-text); }
-
-.vmx-lesson__progress { flex: 0 1 260px; display: flex; flex-direction: column; gap: var(--space-2); }
-.vmx-lesson__progresslabel { margin: 0; font-size: 14px; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
-.vmx-lesson__progresslabel b { color: var(--clr-ink); font-size: 17px; font-family: var(--vmx-display); }
-.vmx-lesson__bar { height: 8px; border-radius: var(--r-pill); background: var(--clr-bg); border: 1px solid var(--clr-border); overflow: hidden; }
-.vmx-lesson__bar > span { display: block; height: 100%; background: var(--clr-sage); transition: width 320ms ease; }
-.vmx-lesson__reset {
-  align-self: flex-start; padding: 0; background: none; border: 0; cursor: pointer;
-  font-size: 14px; color: var(--clr-ink-soft); text-decoration: underline;
-}
-.vmx-lesson__disclaimer {
-  margin: 0; padding: var(--space-3) var(--space-4); font-size: 14px; line-height: 1.6;
-  color: var(--clr-ink-soft); background: var(--clr-surface);
-  border: 1px dashed var(--clr-border); border-radius: var(--r-md);
-}
-
-.vmx-lesson__body { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
-.vmx-lesson__toc { position: sticky; top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-5); max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; }
-.vmx-lesson__tochead { margin: 0 0 var(--space-2); font-size: 14px; font-weight: 700; line-height: 1.35; letter-spacing: 0; text-transform: none; color: var(--clr-ink-soft); }
-.vmx-lesson__toclist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
-.vmx-lesson__tocitem {
-  display: flex; align-items: baseline; gap: var(--space-2); width: 100%;
-  min-height: var(--touch-min); padding: 11px var(--space-2); text-align: left; cursor: pointer;
-  background: none; border: 0; border-radius: var(--r-sm);
-  font-size: 14px; line-height: 1.4; color: var(--clr-ink-soft);
-}
-.vmx-lesson__tocitem:hover { background: var(--clr-surface); color: var(--clr-ink); }
-.vmx-lesson__tocitem.is-active { background: var(--clr-surface); color: var(--clr-ink); font-weight: 700; }
-.vmx-lesson__tocn { flex: 0 0 auto; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--clr-gold-text); font-weight: 700; }
-.vmx-lesson__toclabel { flex: 1 1 auto; min-width: 0; }
-.vmx-lesson__toccount {
-  flex: 0 0 auto; font-size: 11px; font-variant-numeric: tabular-nums;
-  color: var(--clr-ink-soft); opacity: 0.8;
-}
-.vmx-lesson__toccount.is-full { color: var(--clr-sage-text); opacity: 1; font-weight: 700; }
-
-.vmx-lesson__main { min-width: 0; display: flex; flex-direction: column; gap: var(--space-12); }
-.vmx-lesson__section { display: flex; flex-direction: column; gap: var(--space-4); scroll-margin-top: var(--space-6); }
-.vmx-lesson__sectionhead { display: flex; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
-.vmx-lesson__sectionn { font-family: var(--vmx-display); font-size: 15px; color: var(--clr-gold-text); font-variant-numeric: tabular-nums; }
-.vmx-lesson__sectiontitle { margin: 0; flex: 1 1 auto; font-family: var(--vmx-display); font-size: clamp(21px, 3vw, 27px); line-height: 1.25; color: var(--clr-ink); text-wrap: balance; }
-.vmx-lesson__sectionmin { font-size: 14px; color: var(--clr-ink-soft); }
-
-.vmx-lesson-p { margin: 0; line-height: 1.75; color: var(--clr-ink); max-width: 68ch; }
-.vmx-lesson-note { margin: 0; font-size: 14px; line-height: 1.7; color: var(--clr-ink-soft); max-width: 72ch; }
-.vmx-lesson-quote {
-  margin: 0; padding: var(--space-4) var(--space-5); line-height: 1.75; color: var(--clr-ink);
-  background: var(--clr-surface); border-left: 3px solid var(--clr-sage);
-  border-radius: 0 var(--r-md) var(--r-md) 0;
-}
-.vmx-lesson-prompt {
-  margin: 0; padding: var(--space-4) var(--space-5); font-family: var(--vmx-display);
-  font-size: 19px; line-height: 1.7; color: var(--clr-ink);
-  background: var(--clr-surface); border: 1px solid var(--clr-gold); border-radius: var(--r-md);
-}
-.vmx-lesson-key, .vmx-lesson-warn {
-  padding: var(--space-4) var(--space-5); border-radius: var(--r-md);
-  background: var(--clr-surface); border: 1px solid var(--clr-border);
-  border-left: 3px solid var(--clr-sage);
-}
-.vmx-lesson-warn { border-left-color: var(--clr-rose); }
-.vmx-lesson-key__title { margin: 0 0 var(--space-1); font-size: 14px; font-weight: 700; color: var(--clr-sage-text); }
-.vmx-lesson-warn .vmx-lesson-key__title { color: var(--clr-rose-text); }
-.vmx-lesson-key__text { margin: 0; line-height: 1.7; color: var(--clr-ink); }
-
-.vmx-lesson-tablewrap { overflow-x: auto; }
-.vmx-lesson-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.vmx-lesson-table th, .vmx-lesson-table td {
-  padding: var(--space-2) var(--space-3); text-align: left; vertical-align: top;
-  border-bottom: 1px solid var(--clr-border); line-height: 1.55;
-}
-.vmx-lesson-table thead th { font-size: 14px; font-weight: 700; color: var(--clr-ink-soft); white-space: nowrap; }
-.vmx-lesson-table tbody th { font-weight: 700; color: var(--clr-ink); }
-.vmx-lesson-table td { color: var(--clr-ink-soft); }
-
-.vmx-lesson-cards__title { margin: 0 0 var(--space-3); font-size: 14px; font-weight: 700; color: var(--clr-ink); }
-.vmx-lesson-cards__grid { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--space-3); }
-.vmx-lesson-card {
-  display: flex; flex-direction: column; gap: 3px; min-width: 0;
-  padding: var(--space-3) var(--space-4); background: var(--clr-surface);
-  border: 1px solid var(--clr-border); border-radius: var(--r-md);
-}
-.vmx-lesson-card__n { font-family: var(--vmx-display); font-size: 13px; color: var(--clr-gold-text); }
-.vmx-lesson-card__label { font-weight: 700; color: var(--clr-ink); line-height: 1.45; }
-.vmx-lesson-card__text { font-size: 14px; line-height: 1.55; color: var(--clr-ink-soft); }
-
-.vmx-lesson-cycle__steps { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: stretch; }
-.vmx-lesson-cycle__steps li {
-  flex: 1 1 180px; padding: var(--space-3); background: var(--clr-surface);
-  border: 1px solid var(--clr-border); border-radius: var(--r-md);
-  font-size: 14px; line-height: 1.45; color: var(--clr-ink);
-}
-.vmx-lesson-cycle__loop { margin: var(--space-2) 0 0; font-size: 14px; font-style: italic; color: var(--clr-ink-soft); }
-
-.vmx-lesson-compare__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-4); }
-.vmx-lesson-compare__side { padding: var(--space-4); border: 1px solid var(--clr-border); border-radius: var(--r-md); background: var(--clr-surface); }
-.vmx-lesson-compare__side.is-good { border-left: 3px solid var(--clr-right); }
-.vmx-lesson-compare__side.is-bad { border-left: 3px solid var(--clr-rose); }
-.vmx-lesson-compare__label { margin: 0 0 var(--space-2); font-weight: 700; color: var(--clr-ink); }
-/* Tone is per ROW. In scenario B the drop in treatment courses is real
-   improvement and only the deaths worsened; painting the whole panel red
-   would say the opposite of what the slide teaches. */
-.vmx-lesson-compare__after.is-alarm { color: var(--clr-rose-text); font-weight: 700; }
-.vmx-lesson-compare__after.is-good { color: var(--clr-right-text); font-weight: 700; }
-.vmx-lesson-compare .vmx-lesson-table td { font-variant-numeric: tabular-nums; text-align: right; }
-.vmx-lesson-compare .vmx-lesson-table thead th:not(:first-child) { text-align: right; }
-
-.vmx-lesson-reading { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
-.vmx-lesson-bench { display: flex; flex-direction: column; gap: var(--space-3); }
-
-/* ── checks ─────────────────────────────────────────────────────── */
-.vmx-lesson__checks { display: flex; flex-direction: column; gap: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--clr-border); }
-.vmx-lesson__checkshead { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.35; letter-spacing: 0; text-transform: none; color: var(--clr-gold-text); }
-.vmx-check { display: flex; flex-direction: column; gap: var(--space-3); }
-.vmx-check__q { margin: 0; font-weight: 700; line-height: 1.6; color: var(--clr-ink); }
-.vmx-check__done { margin-left: var(--space-2); font-size: 14px; font-weight: 600; color: var(--clr-sage-text); }
-.vmx-check__options { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
-.vmx-check__option {
-  display: flex; align-items: flex-start; gap: var(--space-3); width: 100%;
-  padding: var(--space-3) var(--space-4); text-align: left; cursor: pointer;
-  background: var(--clr-surface); border: 1px solid var(--clr-border);
-  border-radius: var(--r-md); color: var(--clr-ink); line-height: 1.6;
-  /* A button keeps the browser's own font (Arial, 13.33 px) unless told otherwise: the answers drew
-     in a different typeface from the question above them, under the 14 px Thai floor. */
-  font: inherit;
-  transition: border-color 140ms ease;
-}
-.vmx-check__option:hover:not(:disabled) { border-color: var(--clr-sage); }
-.vmx-check__option:disabled { cursor: default; }
-.vmx-check__mark {
-  flex: 0 0 22px; height: 22px; display: grid; place-items: center;
-  border-radius: var(--r-pill); background: var(--clr-bg);
-  border: 1px solid var(--clr-border); font-size: 12px; font-weight: 700;
-  color: var(--clr-ink-soft);
-}
-.vmx-check__option.is-right { border-color: var(--clr-right); background: var(--clr-surface); }
-.vmx-check__option.is-right .vmx-check__mark { background: var(--clr-right); border-color: var(--clr-right); color: var(--clr-right-on); }
-.vmx-check__option.is-wrong { border-color: var(--clr-rose); }
-.vmx-check__option.is-wrong .vmx-check__mark { background: var(--clr-rose); border-color: var(--clr-rose); color: var(--clr-rose-on); }
-.vmx-check__why {
-  padding: var(--space-3) var(--space-4); border-radius: var(--r-md);
-  background: var(--clr-surface); border-left: 3px solid var(--clr-right);
-  font-size: 14px; line-height: 1.7; color: var(--clr-ink);
-}
-.vmx-check__why.is-wrong { border-left-color: var(--clr-rose); }
-.vmx-check__why p { margin: 0; }
-.vmx-check__verdict { font-weight: 700; color: var(--clr-right-text); margin-bottom: 2px !important; }
-.vmx-check__why.is-wrong .vmx-check__verdict { color: var(--clr-rose-text); }
-
-.vmx-lesson__foot { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; padding-top: var(--space-4); border-top: 1px solid var(--clr-border); }
-.vmx-lesson__foot p { margin: 0; flex: 1 1 340px; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
-
-@media (max-width: 700px) {
-  .vmx-lesson-cards__grid { grid-template-columns: minmax(0, 1fr); }
-  .vmx-lesson-cycle__steps li { flex-basis: 100%; }
-}
-@media (max-width: 900px) {
-  .vmx-lesson__body { grid-template-columns: minmax(0, 1fr); }
-  .vmx-lesson__toc { position: static; max-height: none; }
-  .vmx-lesson__main { gap: var(--space-10); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vmx-lesson__bar > span { transition: none; }
 }
 
 /* ============================================================
@@ -6893,468 +6309,6 @@ body.vmx-reading .vmx-pdf-body {
   flex-shrink: 0;
 }
 
-/* ============================================================
-   Faculty Directory — Clinical Staff Registry (FacultyView)
-   One toolbar panel owns search + the three filter groups, so
-   the directory opens with its content instead of a pill wall.
-   ============================================================ */
-.vmx-fac-toolbar {
-  background: var(--clr-surface);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-sm);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-bottom: 16px;
-}
-.vmx-fac-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.vmx-fac-search-icon {
-  position: absolute;
-  left: 14px;
-  color: var(--clr-ink-soft);
-  pointer-events: none;
-  display: inline-flex;
-}
-.vmx-fac-search input {
-  width: 100%;
-  box-sizing: border-box;
-  min-height: 44px;
-  padding: 10px 40px 10px 40px;
-  border: 1px solid var(--clr-border);
-  border-radius: var(--r-pill);
-  background: var(--clr-bg);
-  color: var(--clr-ink);
-  font-family: inherit;
-  font-size: 16px; /* iOS no-zoom floor */
-}
-.vmx-fac-search input:focus-visible {
-  outline: 2px solid var(--clr-sage);
-  outline-offset: 1px;
-  border-color: var(--clr-sage);
-}
-.vmx-fac-search-clear {
-  position: absolute;
-  right: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border: none;
-  border-radius: 50%;
-  background: var(--clr-surface-2);
-  color: var(--clr-ink-soft);
-  cursor: pointer;
-}
-.vmx-fac-search-clear:hover { color: var(--clr-ink); }
-.vmx-fac-filter-group {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-.vmx-fac-filter-label {
-  flex: 0 0 64px;
-  padding-top: 10px; /* optical centre against the 44px chips */
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--clr-ink-soft);
-  letter-spacing: 0.02em;
-}
-.vmx-fac-filter-group .vmx-chip-row { flex: 1; min-width: 0; gap: 6px; }
-.vmx-fac-filter-group .vmx-chip { padding: 8px 14px; font-size: 14px; }
-/* Phones: the label sits above its chips. Beside them, a 64px label left
-   the 14px chips about 220px, one chip per line. */
-@media (max-width: 480px) {
-  .vmx-fac-filter-group { flex-direction: column; gap: 6px; }
-  .vmx-fac-filter-label { flex: none; padding-top: 0; }
-}
-.vmx-fac-chip-toggle {
-  align-self: center;
-  border: none;
-  background: transparent;
-  color: var(--clr-sage-text);
-  font-family: var(--vmx-mono);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 8px 10px;
-  min-height: 44px;
-}
-.vmx-fac-chip-toggle:hover { text-decoration: underline; }
-.vmx-fac-toolbar-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  border-top: 1px solid var(--clr-border);
-  padding-top: 12px;
-}
-.vmx-fac-count {
-  font-family: var(--vmx-sans);
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  letter-spacing: 0;
-  text-transform: none;
-  font-variant-numeric: tabular-nums;
-}
-.vmx-fac-clear {
-  border: none;
-  background: transparent;
-  color: var(--clr-rose-text);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 8px 10px;
-  min-height: 44px;
-  border-radius: var(--r-sm);
-}
-.vmx-fac-clear:hover { text-decoration: underline; }
-
-.vmx-fac-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
-}
-.vmx-fac-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  text-align: left;
-  background: var(--clr-surface);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--r-md);
-  padding: 16px 18px;
-  cursor: pointer;
-  color: var(--clr-ink);
-  font-family: inherit;
-  box-shadow: var(--shadow-sm);
-  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast);
-}
-.vmx-fac-card:hover {
-  border-color: var(--clr-sage);
-  box-shadow: var(--shadow-workbench, var(--shadow-md));
-  transform: translateY(-2px);
-}
-.vmx-fac-card:focus-visible {
-  outline: 2px solid var(--clr-sage);
-  outline-offset: 2px;
-}
-/* The subject tag sits on its own line under the names: beside them, a long
-   Thai name (one unbroken word) ran under the tag. */
-.vmx-fac-card-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px 10px;
-}
-.vmx-fac-card-names { flex: 1 1 calc(100% - 50px); min-width: 0; }
-/* A lecturer's portrait, or the initials when there is none to show: one box,
-   the same size either way (InstructorPortrait.jsx). */
-.vmx-portrait {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: 30%;
-  background: var(--clr-surface-2);
-  border: 1px solid var(--clr-border);
-  color: var(--clr-ink-soft);
-  font-weight: 650;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  user-select: none;
-}
-/* Beside the portrait the names keep room for a two-word Thai name. */
-.vmx-fac-card-portrait ~ .vmx-fac-card-tag { margin-left: 50px; max-width: calc(100% - 100px); }
-.vmx-portrait img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.vmx-fac-card-name-th {
-  font-size: 17px;
-  font-weight: 650;
-  color: var(--clr-ink);
-  line-height: 1.3;
-}
-.vmx-fac-card-name-en {
-  font-family: var(--vmx-display);
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  margin-top: 2px;
-  line-height: 1.2;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.vmx-fac-card-tag {
-  flex-shrink: 0;
-  max-width: 46%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-  font-family: var(--vmx-mono);
-  font-weight: 600;
-  color: var(--clr-ink);
-  background: var(--clr-surface-2);
-  padding: 3px 9px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--clr-border);
-}
-.vmx-fac-card-tag.is-subject {
-  background: var(--clr-bg);
-  /* A course name is Thai and long (อุตสาหกรรมอาหาร (FIQC)); at 14px it
-     wraps inside its 46% instead of losing its end to an ellipsis. */
-  white-space: normal;
-  overflow-wrap: anywhere;
-  line-height: 1.3;
-  border-radius: var(--r-md);
-}
-.vmx-fac-card-tag-more {
-  flex-shrink: 0;
-  font-size: 14px;
-  font-family: var(--vmx-mono);
-  color: var(--clr-ink-soft);
-  align-self: center;
-}
-.vmx-fac-card-position {
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  line-height: 1.4;
-}
-.vmx-fac-card-areas {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-  margin-top: 2px;
-}
-.vmx-fac-card-area {
-  font-size: 14px;
-  padding: 2px 9px;
-  background: var(--clr-surface-2);
-  border-radius: var(--r-pill);
-  color: var(--clr-ink);
-}
-.vmx-fac-card-areas-more {
-  font-size: 14px;
-  font-family: var(--vmx-mono);
-  color: var(--clr-ink-soft);
-  padding: 2px 4px;
-}
-.vmx-fac-card-foot {
-  margin-top: auto;
-  padding-top: 8px;
-  border-top: 1px dashed var(--clr-border);
-  font-size: 14px;
-  font-family: var(--vmx-mono);
-  color: var(--clr-ink-soft);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.vmx-fac-card-foot-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.vmx-fac-card-foot-status.is-verified { color: var(--clr-sage-text); }
-.vmx-fac-filter-group .vmx-chip > span { margin-left: 5px; }
-
-/* ── ExternalDocView — เอกสารภายนอก (vmx-extdoc-*) ────────────────
-   หน้าอ่านลิงก์ Notion / Google เอกสารและชีต เนื้อหาใช้คลาสกลาง
-   vmx-summary-body + vmx-md-* เหมือนหน้าสรุปคลิป */
-.vmx-extdoc {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 20px 16px 48px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.vmx-extdoc-title {
-  font-size: 20px;
-  font-weight: 700;
-  margin: 0;
-}
-.vmx-extdoc-sub {
-  margin: 0;
-  color: var(--clr-ink-soft);
-  font-size: 14px;
-}
-.vmx-extdoc-form {
-  display: flex;
-  gap: 8px;
-}
-.vmx-extdoc-input {
-  flex: 1;
-  min-width: 0;
-  border: 1px solid var(--clr-border);
-  border-radius: 10px;
-  background: var(--clr-surface);
-  color: var(--clr-ink);
-  padding: 10px 12px;
-  font-size: 14px;
-}
-.vmx-extdoc-input:focus-visible {
-  outline: 2px solid var(--clr-ocean);
-  outline-offset: 1px;
-}
-.vmx-extdoc-recents {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.vmx-extdoc-recents-label {
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-}
-/* A 44px tap target (it was about 28px): the pill grows, the text stays
-   small, and the ellipsis moves to the inner span because a flex box does
-   not clip its own text. */
-.vmx-extdoc-recent {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-min);
-  border: 1px solid var(--clr-border);
-  border-radius: 999px;
-  background: var(--clr-surface-2);
-  color: var(--clr-ink);
-  font-size: 14px;
-  padding: 4px 12px;
-  cursor: pointer;
-  max-width: 100%;
-}
-.vmx-extdoc-recent-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.vmx-extdoc-recent:hover { border-color: var(--clr-border-strong); }
-.vmx-extdoc-loading {
-  margin: 0;
-  color: var(--clr-ink-soft);
-  font-size: 14px;
-}
-.vmx-extdoc-error {
-  border: 1px solid var(--clr-rose);
-  border-radius: 10px;
-  background: var(--clr-rose-soft);
-  color: var(--clr-rose-soft-text);
-  padding: 10px 12px;
-  font-size: 14px;
-}
-.vmx-extdoc-doc {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.vmx-extdoc-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.vmx-extdoc-provider {
-  font-size: 14px;
-  font-family: var(--vmx-mono);
-  color: var(--clr-ocean-text);
-  background: var(--clr-surface-2);
-  border: 1px solid var(--clr-border);
-  border-radius: 999px;
-  padding: 3px 8px;
-}
-.vmx-extdoc-source {
-  font-size: 14px;
-  color: var(--clr-ocean-text);
-  text-decoration: underline;
-}
-.vmx-extdoc-doc-title {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-/* ── ExternalDocView — แผงเชื่อมบัญชี (OAuth) ───────────────────── */
-.vmx-extdoc-connect {
-  border: 1px solid var(--clr-border);
-  border-radius: 12px;
-  background: var(--clr-surface-2);
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.vmx-extdoc-connect-title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--clr-ink);
-}
-.vmx-extdoc-connect-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.vmx-extdoc-connect-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.vmx-extdoc-connect-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--clr-ink);
-}
-.vmx-extdoc-connect-detail {
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.vmx-extdoc-connect-hint {
-  margin: 0;
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-}
-.vmx-extdoc-notice,
-.vw-missing {
-  border: 1px solid var(--clr-sage);
-  border-radius: 10px;
-  background: var(--clr-sage-soft);
-  color: var(--clr-sage-text);
-  padding: 10px 12px;
-  font-size: 14px;
-}
-.vmx-extdoc-inapp {
-  border: 1px solid var(--clr-gold);
-  border-radius: 10px;
-  background: var(--clr-surface);
-  padding: 10px 12px;
-  font-size: 14px;
-  line-height: 1.65;
-}
-.vmx-extdoc-inapp p { margin: 4px 0 8px; }
 /* Moved here from styles-landing.css (2026-10-07) when the landing sheet
    became a lazy chunk of LandingView. Both rules were app-wide by accident
    of where they sat, and the app's small buttons and subject cards have been
@@ -8581,39 +7535,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
    scale's own mobile minimum for reading, at line-height 1.75 because Thai
    stacks a vowel and a tone mark above the line and needs the room. */
 
-/* External reader. The library already pads the page 16px a side; the
-   reader's own 16px used to indent it a second time on a phone. */
-.vmx-extdoc { padding: 0 0 var(--space-12); }
-.vmx-extdoc-sub { font-size: var(--text-base); line-height: 1.7; }
-/* The input has no type attribute, so the global 16px floor
-   (input[type="url"], ...) never reached it and iOS zoomed the whole page on
-   focus. The class sets its own floor. */
-.vmx-extdoc-input { font-size: max(16px, 1em); min-height: var(--touch-min); font-family: inherit; }
-/* WebKit does not let form controls inherit the page font: the link box and
-   the recent-link pills rendered in Times on an iPhone. */
-.vmx-extdoc-recent { font-family: inherit; }
-.vmx-extdoc-doc { scroll-margin-top: var(--space-4); }
-.vmx-extdoc-form .vmx-btn { flex-shrink: 0; }
-.vmx-extdoc-source { display: inline-flex; align-items: center; min-height: var(--touch-min); }
-.vmx-extdoc-connect-block { display: flex; flex-direction: column; gap: var(--space-2); }
-.vmx-extdoc-connect-row > .vmx-btn { flex-shrink: 0; }
-.vmx-extdoc-files { margin-top: var(--space-1); padding-top: var(--space-3); border-top: 1px solid var(--clr-border); }
-.vmx-extdoc-files-label { margin: 0 0 var(--space-2); font-size: var(--text-sm); font-weight: 600; color: var(--clr-ink-soft); }
-.vmx-extdoc-file-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.vmx-extdoc-file {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
-  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
-  border-radius: var(--r-sm); background: var(--clr-surface);
-}
-.vmx-extdoc-file-title {
-  min-width: 0; flex: 1; display: block; padding: var(--space-2) 0;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  color: var(--clr-ink); text-decoration: none; font-size: var(--text-base);
-}
-.vmx-extdoc-file > .vmx-btn { flex-shrink: 0; }
-.vmx-extdoc-body { font-size: var(--text-md); line-height: 1.75; }
-.vmx-extdoc-body .vmx-md-ul li, .vmx-extdoc-body .vmx-md-ol li { line-height: 1.75; }
-
 /* Notes (ทวนเนื้อหา). The sidebar's layout moved here from an inline style
    so the narrow screens below can hand its job to the picker without
    fighting it. */
@@ -8979,7 +7900,7 @@ body.vmx-fullscreen { overflow: hidden; overscroll-behavior: none; }
 .vmx-annot.is-fullscreen .vmx-annot-stage > div { display: block !important; width: 100%; max-width: none !important; }
 .vmx-annot.is-fullscreen .vmx-annot-stage canvas { width: 100%; max-width: none !important; height: auto; }
 /* Nothing floats over a full-screen writing surface. */
-body.vmx-fullscreen .vmx-tools-fab, body.vmx-fullscreen .vmx-tools-fab-wrap { display: none !important; }
+body.vmx-fullscreen .vmx-tools-fab { display: none !important; }
 
 /* ── Lasso (components/LassoLayer.jsx) ────────────────────────────────────
    The loop is ants marching along a dashed line; the box is a hairline in the

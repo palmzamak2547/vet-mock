@@ -38,7 +38,7 @@ export function createLoader(root, { variant = "pawsteps", progress = 36, label 
     art.setAttribute("aria-label", label);
     art.setAttribute("aria-valuemin", "0");
     art.setAttribute("aria-valuemax", "100");
-    fill = element("div", "vm-progress-fill");
+    fill = element("div", "vm-progress-fill vmx-fill-scaled");
     fill.innerHTML = svgPaw();
     value = element("b", "vm-progress-value");
     art.append(fill, value);
@@ -47,6 +47,7 @@ export function createLoader(root, { variant = "pawsteps", progress = 36, label 
     if (!fill) return;
     const v = clamp(Math.round(Number(n) || 0), 0, 100);
     fill.style.width = `${v}%`;
+    fill.style.setProperty('--g-fill-ratio', v / 100);
     value.textContent = `${v}%`;
     art.setAttribute("aria-valuenow", v);
   }

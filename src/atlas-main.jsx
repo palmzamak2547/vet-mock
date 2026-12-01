@@ -17,25 +17,21 @@ import './styles-glass-shell.css';
 import { followDesignStorage } from './lib/design-preference.js';
 
 function AtlasShell() {
-  useEffect(() => followDesignStorage(), []);
+  useEffect(followDesignStorage, []);
   const [themePref, setThemePref] = useLocalStorage('vmx-theme', THEME_SYSTEM);
   const theme = effectiveTheme(themePref, useSystemDark());
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
-    document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
-    document.documentElement.style.background = 'var(--clr-bg)';
-  }, [theme]);
-  const goHome = () => window.location.assign('/');
+  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   return (
     <div className="vmx-app is-focus">
+      <div className="vmx-stage" aria-hidden="true" />
       <a href="#main" className="vmx-skip-link">
         ข้ามไปเนื้อหาหลัก
       </a>
       {/* data-view: which view this is, for tests (tests/e2e/route-sweep.spec.js), as App.jsx sets it. */}
       <main id="main" data-view="atlas" className="vmx-main vmx-main--wide" tabIndex={-1}>
-        <ErrorBoundary onReset={goHome}>
+        <ErrorBoundary onReset={goAtlasHome}>
           <AtlasView
-            goHome={goHome}
+            goHome={goAtlasHome}
             theme={theme}
             onToggleTheme={() => setThemePref(theme === 'dark' ? 'light' : 'dark')}
           />
@@ -44,6 +40,8 @@ function AtlasShell() {
     </div>
   );
 }
+
+const goAtlasHome = () => location.assign('/');
 
 startWebVitals();
 // The site's language reaches Atlas too: with English chosen, its dictionary arrives before the first

@@ -11,6 +11,32 @@ test.beforeEach(async ({ context }) => {
   });
 });
 
+test('the Glass tab marker follows the active tab through motion and reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => localStorage.setItem('vmx-design', 'glass'));
+  await page.goto('/');
+  const nav = page.locator('.vmx-bottom-nav');
+  const marker = nav.locator('.vmx-tab-marker');
+  await expect(marker).toBeVisible();
+  await marker.evaluate((el) => { el.dataset.testIdentity = 'same-marker'; });
+  const center = (locator) => locator.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    return rect.left + rect.width / 2;
+  });
+  await nav.getByRole('button', { name: 'ฝึกข้อสอบ', exact: true }).click();
+  const active = nav.locator('[aria-current="page"]');
+  await expect(active).toHaveText('ฝึกข้อสอบ');
+  await expect(marker).toHaveAttribute('data-test-identity', 'same-marker');
+  await expect(marker).toHaveCSS('transition-property', 'transform');
+  await expect.poll(async () => Math.abs(await center(marker) - await center(active))).toBeLessThan(1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await nav.getByRole('button', { name: 'หน้าแรก', exact: true }).click();
+  await expect(active).toHaveText('หน้าแรก');
+  await expect(marker).toHaveCSS('transition-property', 'none');
+  expect(Math.abs(await center(marker) - await center(active))).toBeLessThan(1);
+});
+
 // The pointer picker moved behind a disclosure in 5.87.0: ten decorative
 // options used to sit between the reader and the article, which the
 // 2026-09-12 audit called out. A collapsed <details> takes its contents out of
@@ -245,6 +271,11 @@ test('bookmark motion follows a persisted pin, and a failed write never looks sa
   await openHomeModes(page);
   await page.getByRole('button', { name: /Quick Practice|ฝึกแบบเลือกจำนวน/i }).first().click();
   await openAdjust(page);
+  // Timed sets use press feedback only. This test needs an untimed set
+  // so a successful save can play its existing bookmark feedback.
+  const timer = page.getByRole('switch', { name: /^จับเวลา/ });
+  if (await timer.getAttribute('aria-checked') === 'true') await timer.click();
+  await expect(timer).toHaveAttribute('aria-checked', 'false');
   await page.getByRole('spinbutton', { name: /จำนวนข้อ.*กำหนดเอง/ }).fill('3');
   await page.getByRole('button', { name: /เริ่มฝึก/ }).click();
   await expect(page.locator('.vmx-question-card')).toBeVisible({ timeout: 25_000 });

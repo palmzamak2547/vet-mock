@@ -64,35 +64,43 @@ const GLASS_HEAD = { fontSize: 14, fontWeight: 600, color: 'var(--clr-ink-soft)'
 const APPEARANCE_LABEL = 'ตั้งค่าหน้าตาแอป';
 const DESIGNS = [{ id: 'glass', label: 'ดีไซน์ใหม่' }, { id: 'classic', label: 'ดีไซน์เดิม' }];
 
-function DesignPreview({ glass, dark }) {
-  const mix = 'color-mix(in srgb, var(--clr-surface) 24%, ' + (dark ? 'black' : 'white') + ')';
-  const paint = (token, tint) => `var(--glass-opaque, var(${token}, color-mix(in srgb, ${mix} ${tint}%, transparent)))`;
+function DesignPreview({ glass }) {
+  if (glass) {
+    return (
+      <span aria-hidden="true" className="vmx-design-preview--glass">
+        <span className="vmx-design-preview-head"><i /></span>
+        <span className="vmx-design-preview-toggle" />
+        <span className="vmx-design-preview-plate"><i /><i /></span>
+        <span className="vmx-design-preview-tabs"><i /><i /><i /></span>
+      </span>
+    );
+  }
   return (
-    <span aria-hidden="true" style={{ position: 'relative', display: 'block', width: 92, maxWidth: '100%', height: 58, overflow: 'hidden', background: 'var(--clr-bg)', border: '1px solid var(--clr-border)', borderRadius: 'var(--r-sm)' }}>
-      <span style={{ position: 'absolute', inset: '11px 7px 6px', background: 'var(--clr-surface)', borderRadius: 4 }}>
-        <span style={{ display: 'block', height: 8, background: 'var(--clr-sage-soft)', borderRadius: '4px 4px 0 0' }} />
-        <span style={{ display: 'block', width: '62%', height: 3, margin: '6px 5px', background: 'var(--clr-border)' }} />
-        <span style={{ display: 'block', width: '43%', height: 3, margin: '0 5px', background: 'var(--clr-border)' }} />
+    <span aria-hidden="true"
+      style={{ position: 'relative', display: 'block', width: 92, maxWidth: '100%', height: 58, overflow: 'hidden', background: 'var(--clr-bg)', border: '1px solid var(--clr-border)', borderRadius: 'var(--r-sm)' }}>
+      <span style={{ position: 'absolute', inset: '22px 7px 5px', background: 'var(--clr-sage-soft)', borderRadius: 4 }}>
+        <span style={{ display: 'block', width: '62%', height: 3, margin: '5px 5px 3px', background: 'var(--clr-surface)' }} />
+        <span style={{ display: 'block', width: '43%', height: 3, margin: '0 5px', background: 'var(--clr-surface)' }} />
       </span>
       <span style={{
-        position: 'absolute', inset: '0 0 auto', height: 15, padding: '5px 7px',
-        background: glass ? paint('--glass-tint', dark ? 86 : 84) : 'var(--clr-bg)',
-        borderBottom: '1px dashed var(--clr-border)',
-        boxShadow: glass ? 'inset 0 1px var(--glass-edge, light-dark(#fffb, #fff2)), var(--shadow-sm)' : undefined,
+        position: 'absolute', inset: '0 0 auto', height: 13, padding: '4px 6px',
+        background: 'var(--clr-bg)', borderBottom: '1px dashed var(--clr-border)',
       }}>
-        <span style={{ display: 'block', width: 19, height: 3, background: 'var(--clr-ink)', borderRadius: 2 }} />
+        <span style={{ display: 'block', width: 22, height: 3, background: 'var(--clr-ink)', borderRadius: 2 }} />
       </span>
       <span style={{
-        position: 'absolute', right: 5, bottom: 4, width: 21, height: 10, borderRadius: 'var(--r-pill)',
-        background: glass ? paint('--glass-tint-chip', dark ? 66 : 56.5) : 'var(--clr-surface)',
-        border: '1px solid var(--clr-border)', boxShadow: 'var(--shadow-sm)',
-      }} />
+        position: 'absolute', inset: 'auto 0 0', height: 12, display: 'grid', placeItems: 'center',
+        background: 'var(--clr-surface)', borderTop: '1px solid var(--clr-border)',
+      }}>
+        <span style={{ width: 11, height: 3, borderRadius: 2, background: 'var(--clr-sage-text)',
+          boxShadow: '-21px 0 var(--clr-border), 21px 0 var(--clr-border)' }} />
+      </span>
     </span>
   );
 }
 
 // The appearance picker lives outside papers.
-function DesignChoices({ theme, design }) {
+function DesignChoices({ design }) {
   const labelId = useId();
   const move = (event) => {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
@@ -115,7 +123,7 @@ function DesignChoices({ theme, design }) {
               className="vmx-chip" value={id} onClick={() => chooseDesign(id)}
               style={{ display: 'grid', justifyItems: 'center', gap: 4, minHeight: 'var(--touch-min)', padding: '2px 0 4px', borderRadius: 'var(--r-md)',
                 boxShadow: active ? 'inset 0 0 0 2px var(--clr-sage-text)' : undefined }}>
-              <DesignPreview glass={id === 'glass'} dark={theme === 'dark'} />
+              <DesignPreview glass={id === 'glass'} />
               <span style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                 {label}
                 <span aria-hidden="true" style={{ display: 'inline-flex', width: 14, height: 14 }}>{active && <NavIcon name="check" size={14} />}</span>
@@ -207,12 +215,13 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
             position: 'absolute',
             top: 'calc(100% + 6px)',
             ...(anchorSide === 'left' ? { left: 0 } : { right: 0 }),
+            '--g-sheet-origin': `${anchorSide === 'left' ? '22px' : 'calc(100% - 22px)'} -28px`,
             zIndex: 950,
-            background: 'var(--clr-surface)',
-            border: '1px solid var(--clr-border)',
-            borderRadius: 10,
+            background: 'var(--g-panel-bg, var(--clr-surface))',
+            border: '1px solid var(--g-border-ink, var(--clr-border))',
+            borderRadius: 'var(--g-sheet-radius, 10px)',
             padding: 10,
-            boxShadow: '0 6px 24px rgba(0,0,0,0.18)',
+            boxShadow: 'var(--g-elev-float, 0 6px 24px rgba(0,0,0,0.18))',
             minWidth: DROPDOWN_MIN_W,
             width: DROPDOWN_MIN_W,
             maxWidth: 'calc(100vw - 24px)',
@@ -263,7 +272,7 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
               style={{ gap: 6, gridColumn: '1 / -1' }}
             ><NavIcon name="settings" size={15} /> ตามเครื่อง</button>
           </div>
-          <DesignChoices theme={theme} design={design} />
+          <DesignChoices design={design} />
           <div style={heading}>
             จานสี
           </div>

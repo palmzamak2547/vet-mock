@@ -3,7 +3,7 @@ import Mochi from './Mochi.jsx';
 export default function AuthRequiredState({ page, onSignIn, onHome }) {
   return (
     <section
-      className="vmx-empty"
+      className="vmx-empty vmx-access-state"
       aria-labelledby="vmx-auth-required-title"
       style={{ maxWidth: 480, margin: '48px auto', textAlign: 'center' }}
     >
@@ -31,7 +31,7 @@ export default function AuthRequiredState({ page, onSignIn, onHome }) {
 export function AuthUnavailableState({ onHome }) {
   return (
     <section
-      className="vmx-empty"
+      className="vmx-empty vmx-access-state"
       aria-labelledby="vmx-auth-unavailable-title"
       style={{ maxWidth: 480, margin: '48px auto', textAlign: 'center' }}
     >

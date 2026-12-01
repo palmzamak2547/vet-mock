@@ -76,9 +76,10 @@ export default function UserMenu({ profile, onLogout, onGroups, onLeaderboard, o
       </button>
 
       {open && (
-        <div role="menu" style={{
+        <div role="menu" className="vmx-usermenu-panel" style={{
           position: 'absolute', top: 'calc(100% + 6px)',
           ...(anchorSide === 'left' ? { left: 0 } : { right: 0 }),
+          '--g-sheet-origin': `${anchorSide === 'left' ? '22px' : 'calc(100% - 22px)'} -28px`,
           background: 'var(--clr-surface)', border: '1px solid var(--clr-border)',
           borderRadius: 12, boxShadow: 'var(--shadow-md)',
           minWidth: USER_MENU_W, maxWidth: 'calc(100vw - 24px)',

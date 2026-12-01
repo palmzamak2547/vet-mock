@@ -20,7 +20,7 @@
   border: 0;
   background: none;
   color: var(--clr-ink-soft);
-  font-size: 12px !important;
+  font-size: var(--atlas-home-label, 12px) !important;
 }
 .vmx-atlas-brand {
   flex: 1;
@@ -1156,3 +1156,29 @@
 .vmx-atlas-cut-axis button:hover:not(:disabled) {
   background: var(--clr-surface-2);
 }
+:root[data-design="glass"] :is(.vmx-atlas-specimen, .vmx-atlas-inspector, .vmx-atlas-stage) {
+  background: var(--g-solid, var(--g-plate));
+  border-color: var(--g-border-ink);
+  border-radius: var(--r-xl);
+  box-shadow: var(--g-elev-1);
+}
+:root[data-design="glass"] .vmx-atlas-specimen[aria-pressed="true"] {
+  border-color: var(--clr-sage); background: var(--clr-surface-2);
+}
+:root[data-design="glass"] .vmx-atlas-modes { border-radius: var(--r-pill); }
+:root[data-design="glass"] :is(
+  .vmx-atlas-brand h1 span, .vmx-atlas-collection-title, .vmx-atlas-v2 select, .vmx-atlas-quality,
+  .vmx-atlas-specimen :is(strong, small, em), .vmx-atlas-posters span, .vmx-atlas-pane-names > span,
+  .vmx-atlas-stage-footer, .vmx-atlas-progress, .vmx-atlas-visibility :is(summary, p),
+  .vmx-atlas-compare-bar, .vmx-atlas-scale-note, .vmx-atlas-directory-heading :is(h2, span),
+  .vmx-atlas-observe :is(h3, p), .vmx-atlas-notice, .vmx-atlas-eyebrow, .vmx-atlas-modes button,
+  .vmx-atlas-stage-heading > span, .vmx-atlas-selected-tag, .vmx-atlas-camera button, .vmx-atlas-explode,
+  .vmx-atlas-colour, .vmx-atlas-detail-title :is(p, em), .vmx-atlas-part-actions button, .vmx-atlas-show-all,
+  .vmx-atlas-reference :is(a, p), .vmx-atlas-review-note, .vmx-atlas-part-group h3,
+  .vmx-atlas-select, .vmx-atlas-select small, .vmx-atlas-recall p, .vmx-atlas-scope :is(h2, p, summary),
+  .vmx-atlas-source-body :is(a, li), .vmx-atlas-directory-hint, .vmx-atlas-group-expand small, .vmx-atlas-systems > span
+) { font-size: var(--text-sm); }
+:root[data-design="glass"] :is(.vmx-atlas-reference a, .vmx-atlas-cut-axis button) {
+  display: flex; align-items: center; min-height: var(--touch-min);
+}
+:root[data-design="glass"] .vmx-atlas-search input { font-size: var(--text-md); }

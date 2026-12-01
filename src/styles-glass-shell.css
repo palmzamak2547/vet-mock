@@ -1,24 +1,135 @@
-/* The app and standalone Atlas share the same page background. */
-:root[data-design="glass"] { --glass-light: 10%; }
-:root[data-design="glass"][data-theme="dark"] { --glass-light: 14%; }
-
-:root[data-design="glass"] .vmx-app { background: transparent; }
-:root[data-design="glass"] .vmx-app::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(74% 55% at 10% 4%, color-mix(in srgb, var(--clr-sage) var(--glass-light), transparent), transparent),
-    radial-gradient(65% 51% at 95% 28%, color-mix(in srgb, var(--clr-gold) var(--glass-light), transparent), transparent),
+:is(:root[data-design="glass"], .vmx-design-preview--glass) {
+  --g-caption-size: var(--text-sm);
+  --g-caption-face: var(--vmx-sans);
+  --g-section-tracking: 0;
+  --g-row-transition: none;
+  --g-option-radius: var(--r-md);
+  --g-flat: var(--clr-surface);
+  --g-field:
+    radial-gradient(85% 52% at 0% 0%, var(--g-glow-1), transparent 74%),
+    radial-gradient(72% 46% at 100% 12%, var(--g-glow-2), transparent 74%),
+    radial-gradient(100% 42% at 50% 104%, var(--g-glow-3), transparent 74%),
     var(--clr-bg);
+  --g-reading-radius: 26px;
+  --g-sheet-radius: 22px;
+  --g-edge: 1px;
+  --g-border-ink: var(--g-hair);
+  --g-rim: inset 0 0 0 0 transparent;
+  --g-primary: linear-gradient(180deg, color-mix(in oklab, var(--clr-sage) 92%, white), var(--clr-sage));
+  --g-track: color-mix(in oklab, var(--clr-ink) 9%, transparent);
+  --g-fill: linear-gradient(90deg, var(--clr-sage), color-mix(in oklab, var(--clr-sage) 70%, var(--clr-gold)));
+  --g-top: inset 0 var(--g-edge) 0 var(--g-hi-soft);
+  --g-elev-1: var(--g-top), var(--g-rim), var(--g-shadow-1);
+  --g-elev-2: var(--g-top), var(--g-rim), var(--g-shadow-2);
+  --g-elev-bar: var(--g-top), var(--g-rim), var(--g-shadow-bar);
+  --g-elev-float: var(--g-top), var(--g-rim), var(--g-shadow-float);
+  --g-plate: color-mix(in oklab, var(--clr-surface) 58%, transparent);
+  --g-plate-strong: color-mix(in oklab, var(--clr-surface) 76%, transparent);
+  /* Bars: ink-soft labels hold 5.5:1 over the darkest content that can pass under (84% over ink). */
+  --g-bar: color-mix(in oklab, var(--clr-surface) 84%, transparent);
+  --g-sheet: color-mix(in oklab, var(--clr-surface) 88%, transparent);
+  --g-paper: color-mix(in oklab, var(--clr-surface) 95%, transparent);
+  --g-hair: color-mix(in oklab, var(--clr-border) 58%, transparent);
+  --g-hi-soft: rgb(255 255 255 / 0.65);
+  --g-shade: color-mix(in oklab, var(--clr-ink) 7%, transparent);
+  --g-shadow-1: 0 1px 2px color-mix(in oklab, var(--clr-ink) 6%, transparent), 0 6px 16px -10px color-mix(in oklab, var(--clr-ink) 16%, transparent);
+  --g-shadow-2: 0 1px 2px color-mix(in oklab, var(--clr-ink) 5%, transparent), 0 14px 30px -16px color-mix(in oklab, var(--clr-ink) 26%, transparent);
+  --g-shadow-bar: 0 8px 24px -12px color-mix(in oklab, var(--clr-ink) 32%, transparent);
+  --g-shadow-float: 0 2px 6px color-mix(in oklab, var(--clr-ink) 7%, transparent), 0 18px 40px -16px color-mix(in oklab, var(--clr-ink) 34%, transparent);
+  --g-blur: blur(22px) saturate(180%);
+  --g-glow-1: color-mix(in oklab, var(--clr-sage) 14%, transparent);
+  --g-glow-2: color-mix(in oklab, var(--clr-gold) 16%, transparent);
+  --g-glow-3: color-mix(in oklab, var(--clr-sage) 8%, transparent);
+}
+:is(:root[data-design="glass"][data-theme="dark"], [data-theme="dark"] .vmx-design-preview--glass) {
+  --g-plate: color-mix(in oklab, var(--clr-surface) 52%, transparent);
+  --g-plate-strong: color-mix(in oklab, var(--clr-surface) 70%, transparent);
+  /* 88% keeps ink-soft labels at 4.55:1 even over pure white passing under. */
+  --g-bar: color-mix(in oklab, var(--clr-surface) 88%, transparent);
+  --g-sheet: color-mix(in oklab, var(--clr-surface) 90%, transparent);
+  --g-hair: color-mix(in oklab, var(--clr-ink) 12%, transparent);
+  --g-hi-soft: color-mix(in oklab, var(--clr-ink) 14%, transparent);
+  --g-shade: rgb(0 0 0 / 0.25);
+  --g-shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
+  --g-shadow-2: 0 14px 30px -18px rgb(0 0 0 / 0.7);
+  --g-shadow-bar: 0 10px 28px -12px rgb(0 0 0 / 0.7);
+  --g-shadow-float: 0 18px 40px -18px rgb(0 0 0 / 0.8);
+  --g-glow-1: color-mix(in oklab, var(--clr-sage) 26%, transparent);
+  --g-glow-2: color-mix(in oklab, var(--clr-gold) 20%, transparent);
+  --g-glow-3: color-mix(in oklab, var(--clr-sage) 12%, transparent);
 }
 
-@supports not (color: color-mix(in srgb, white, black)) {
-  :root[data-design="glass"] .vmx-app::before { background: var(--clr-bg); }
+/* Glows keep the paper's own lightness and add only hue: a glow darker than the paper reads as a stain.
+   Chroma follows the palette's (mono stays neutral) and is capped, so no palette turns loud. The mixes
+   above are the fallback where relative colour is missing. */
+@supports (color: oklch(from red l c h)) {
+  :is(:root[data-design="glass"], .vmx-design-preview--glass) {
+    --g-glow-1: oklch(from var(--clr-sage) 0.95 min(c * 0.55, 0.036) h);
+    --g-glow-2: oklch(from var(--clr-gold) 0.968 min(c * 0.42, 0.045) h);
+    --g-glow-3: oklch(from var(--clr-sage) 0.95 min(c * 0.45, 0.03) h);
+  }
+  :is(:root[data-design="glass"][data-theme="dark"], [data-theme="dark"] .vmx-design-preview--glass) {
+    --g-glow-1: oklch(from var(--clr-sage) 0.28 min(c * 0.55, 0.042) h);
+    --g-glow-2: oklch(from var(--clr-gold) 0.27 min(c * 0.45, 0.05) h);
+    --g-glow-3: oklch(from var(--clr-sage) 0.26 min(c * 0.4, 0.03) h);
+  }
 }
 
+/* A fixed, non-interactive field behind the content in each shell. */
+.vmx-stage { display: none; }
+:root[data-design="glass"] :is(.vmx-app, .lp-root, .vmx-gate) { background: transparent; isolation: isolate; }
+:root[data-design="glass"] .vmx-stage {
+  display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--g-field, var(--clr-bg));
+}
+
+/* A static, low-alpha tile breaks up the dark gradient's quantization bands. */
+:root[data-design="glass"][data-theme="dark"] .vmx-stage::after {
+  content: ""; position: absolute; inset: 0; opacity: .028;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath d='M0 0h160v160H0z' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (min-resolution: 2dppx) {
+  /* A fractional inset stroke also works where layout rounds borders to 1 CSS pixel. */
+  :root[data-design="glass"] {
+    --g-edge: .5px;
+    --g-border-ink: transparent;
+    --g-rim: inset 0 0 0 var(--g-edge) var(--g-hair);
+  }
+}
+@media (min-resolution: 3dppx) {
+  :root[data-design="glass"] { --g-edge: .3333px; }
+}
+:root[data-design="glass"] {
+  accent-color: var(--clr-sage-text);
+  scrollbar-color: var(--clr-ink-soft) var(--clr-bg);
+  font-variant-numeric: tabular-nums;
+  --atlas-home-label: var(--text-sm);
+}
+:root[data-design="glass"] ::selection { color: var(--clr-bg); background: var(--clr-ink); }
+
+:root[data-design="glass"] progress {
+  appearance: none; height: 6px; border: 0; border-radius: var(--r-pill);
+  overflow: hidden; background: var(--g-track);
+}
+:root[data-design="glass"] progress::-webkit-progress-bar { background: transparent; }
+:root[data-design="glass"] progress::-webkit-progress-value { background: var(--g-fill); }
+:root[data-design="glass"] progress::-moz-progress-bar { background: var(--g-fill); }
+
+@supports not (color: color-mix(in oklab, white, transparent)) {
+  :root[data-design="glass"] {
+    --g-field: var(--clr-bg); --g-solid: var(--clr-surface); --g-live-blur: none;
+    --g-primary: var(--clr-sage); --g-track: var(--clr-surface-2); --g-fill: var(--clr-sage);
+  }
+}
 @media (forced-colors: active), print {
-  :root[data-design="glass"] .vmx-app::before { display: none; }
+  :root[data-design="glass"] .vmx-stage { display: none; }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), print {
+  :root[data-design="glass"] { --g-solid: var(--clr-surface); --g-live-blur: none; }
+}
+@media (prefers-contrast: more) {
+  :root[data-design="glass"] { --g-hair: var(--clr-ink); }
+}
+@media (forced-colors: active) {
+  :root[data-design="glass"] { --g-flat: Canvas; --g-solid: Canvas; --g-hair: CanvasText; --g-live-blur: none; }
 }

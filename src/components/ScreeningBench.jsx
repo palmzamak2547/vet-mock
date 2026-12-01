@@ -14,6 +14,7 @@
 // The maths is in lib/screening.js and is pinned against the slide's own
 // printed table by tests/unit/screening.test.mjs.
 import { useState, useMemo, useCallback, useId } from 'react';
+import '../styles-bench.css';
 import { screeningTable, ppvCurve, LECTURE_SCENARIOS } from '../lib/screening.js';
 
 const nf = (v) => Math.round(v).toLocaleString('en-US');

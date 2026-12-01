@@ -1,5 +1,5 @@
 import { motionIsReduced } from './motion-preferences.js';
-import { canStartViewTransition } from './view-transition.js';
+import { canStartViewTransition, startTransition } from './view-transition.js';
 
 const KEY = 'vmx-design';
 const CHANGE = 'vmx-design-change';
@@ -68,19 +68,5 @@ export function chooseDesign(value) {
     apply();
     return;
   }
-  try {
-    const transition = document.startViewTransition(apply);
-    // Both directions use the browser's cross-fade on the same short clock.
-    transition.ready.then(() => {
-      for (const animation of document.getAnimations()) {
-        if (/^::view-transition-(old|new)\(root\)$/.test(animation.effect?.pseudoElement)) {
-          animation.effect.updateTiming({ duration: 160 });
-        }
-      }
-    }).catch(() => {});
-    transition.updateCallbackDone?.catch(apply);
-    transition.finished?.catch(() => {});
-  } catch {
-    apply();
-  }
+  startTransition(apply, true);
 }

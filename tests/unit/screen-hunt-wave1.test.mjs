@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const CSS = read('src/styles.css');
+const CSS = read('src/styles.css') + '\n' + read('src/styles-bench.css');
 const rule = (selector) => {
   const at = CSS.indexOf(`\n${selector} {`);
   assert.notEqual(at, -1, `${selector} is missing from styles.css`);

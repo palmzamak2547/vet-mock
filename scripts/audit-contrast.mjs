@@ -217,8 +217,26 @@ const ratio = (a, b) => {
 };
 
 const PAGE_FN = () => {
-  // Parse any computed color into [r,g,b,a] with 0-255 channels.
+  // CSS can serialize a computed color-mix as Oklab or relative colors as
+  // Oklch. Convert those to the same display gamut before compositing.
+  const pixel = document.createElement('canvas');
+  pixel.width = pixel.height = 1;
+  const paint = pixel.getContext('2d', { colorSpace: 'srgb', willReadFrequently: true });
+  const converted = new Map();
   const toRgb = (s) => {
+    if (/^(okl(?:ab|ch)|l(?:ab|ch)|color\((?!srgb ))/i.test(s || '')) {
+      if (!paint || !CSS.supports('color', s)) return null;
+      if (converted.has(s)) return converted.get(s);
+      const alpha = /\/\s*([\d.]+)\s*\)$/.exec(s);
+      paint.globalCompositeOperation = 'copy';
+      paint.fillStyle = alpha ? s.slice(0, alpha.index) + ')' : s;
+      paint.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = paint.getImageData(0, 0, 1, 1).data;
+      const color = [r, g, b, alpha ? Number(alpha[1]) : a / 255];
+      converted.set(s, color);
+      return color;
+    }
+    if (!/^(rgba?\(|color\(srgb )/i.test(s || '')) return null;
     const m = (s || '').match(/[\d.]+/g);
     if (!m) return null;
     const unit = /^color\(\s*srgb/i.test(s) ? 255 : 1;   // color(srgb ...) is 0-1
@@ -239,11 +257,7 @@ const PAGE_FN = () => {
     parts.push(str.slice(from).trim());
     return parts.filter(Boolean);
   };
-  // A computed gradient stop is rgb(), rgba() or color(srgb ...), the three
-  // forms toRgb reads. Anything else that looks like a colour (oklab(), lab(),
-  // hsl(), #hex, color(display-p3 ...)) makes the layer unmeasured: parsing it
-  // as sRGB would report a confident number about the wrong colour.
-  const STOP_COLOR = /^(rgba?\([^()]*\)|color\(srgb [^()]*\))/i;
+  const STOP_COLOR = /^(rgba?\([^()]*\)|color\([^()]*\)|(?:ok)?l(?:ab|ch)\([^()]*\))/i;
   const MATH_FN = /^(calc|min|max|clamp)\(/i;
   // The [r,g,b,a] stops of one linear or radial gradient layer, or null.
   const stopsOf = (layer) => {
@@ -280,7 +294,11 @@ const PAGE_FN = () => {
     const stack = [];   // top first: { flat: [r,g,b,a] } or { layers: [stops...] } (bottom first)
     let sawGradient = false;
     for (let n = el; n; n = n.parentElement) {
-      const cs = getComputedStyle(n);
+      // The fixed stage is painted behind the shell's text but is a sibling
+      // of the content. Follow it here before walking up to the body.
+      const backdrop = n.firstElementChild;
+      const stage = backdrop?.classList.contains('vmx-stage') ? getComputedStyle(backdrop) : null;
+      const cs = stage && stage.display !== 'none' ? stage : getComputedStyle(n);
       let opaque = false;
       // A node paints its background-color first and its images above it.
       if (cs.backgroundImage && cs.backgroundImage !== 'none') {

@@ -94,8 +94,9 @@ test('the guide names every stylesheet the app imports (ORG-15)', () => {
     for (const [, name] of text.matchAll(/^import\s+['"](?:\.{1,2}\/)+(styles[\w-]*\.css)['"]/gm)) imported.add(name);
   }
   assert.ok(imported.has('styles.css'), 'the scan finds the main stylesheet');
-  const unnamed = [...imported].filter((name) => !guide.includes(`src/${name}`)).sort();
-  assert.deepEqual(unnamed, [], 'name these in the Styles row of Where Things Live');
+  const designGuide = readFileSync(new URL('docs/DESIGN_SYSTEM.md', ROOT), 'utf8');
+  const unnamed = [...imported].filter((name) => ![guide, designGuide].some((doc) => doc.includes(`src/${name}`))).sort();
+  assert.deepEqual(unnamed, [], 'name these in the Styles row or its linked design guide');
 });
 
 test('every npm script the guide tells an agent to run exists (ORG-15)', () => {

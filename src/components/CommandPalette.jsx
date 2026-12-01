@@ -1595,6 +1595,7 @@ export default function CommandPalette({
         }}>
           <span className="vmx-omni-spark" aria-hidden="true" style={{ fontSize: 18, color: 'var(--clr-sage-text)' }}>✦</span>
           <input
+            className="vmx-omni-input"
             ref={inputRef}
             type="text"
             value={query}
@@ -1614,6 +1615,8 @@ export default function CommandPalette({
             aria-activedescendant={view.flat[activeIdx] ? optionId(activeIdx) : undefined}
             style={{
               all: 'unset',
+              minHeight: 'var(--omni-input-height, auto)',
+              outline: 'none',
               flex: 1,
               fontSize: 16,
               color: 'var(--clr-ink)',
@@ -1864,11 +1867,11 @@ export default function CommandPalette({
             <div key={section.type} role="group" aria-labelledby={`${listboxId}-group-${section.type}`}>
               <div id={`${listboxId}-group-${section.type}`} style={{
                 padding: '10px 16px 4px',
-                fontSize: coarsePointer ? 14 : 11,
+                fontSize: coarsePointer ? 14 : 'var(--g-caption-size, 11px)',
                 fontFamily: 'var(--vmx-mono)',
                 color: 'var(--clr-ink-soft)',
                 textTransform: 'uppercase',
-                letterSpacing: '0.1em',
+                letterSpacing: 'var(--g-section-tracking, 0.1em)',
                 fontWeight: 600,
                 display: 'flex',
                 alignItems: 'baseline',
@@ -1903,9 +1906,9 @@ export default function CommandPalette({
                       boxSizing: 'border-box',
                       padding: '9px 16px',
                       minHeight: coarsePointer ? 44 : undefined,
-                      borderRadius: 8,
+                      borderRadius: 'var(--g-option-radius, 8px)',
                       background: active ? 'var(--clr-surface-2)' : 'transparent',
-                      transition: 'background 0.05s',
+                      transition: 'var(--g-row-transition, background 0.05s)',
                       animationDelay: `${Math.min(iInGroup, 8) * 14}ms`,
                     }}
                   >
@@ -1923,9 +1926,9 @@ export default function CommandPalette({
                       </div>
                       {item.hint && (
                         <div style={{
-                          fontSize: coarsePointer ? 14 : 11,
+                          fontSize: coarsePointer ? 14 : 'var(--g-caption-size, 11px)',
                           color: 'var(--clr-ink-soft)',
-                          fontFamily: 'var(--vmx-mono)',
+                          fontFamily: 'var(--g-caption-face, var(--vmx-mono))',
                           marginTop: 2,
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',

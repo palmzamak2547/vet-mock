@@ -747,12 +747,12 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
           <div className="vmx-stat-card"><div className="vmx-stat-num" style={{ color: 'var(--clr-gold-text)' }}>{remaining > 0 ? remaining : stats.dueTomorrow}</div><div className="vmx-stat-lbl">{remaining > 0 ? 'ค้างอีก' : 'ถึงรอบพรุ่งนี้'}</div></div>
         </div>
         <div className="vmx-btn-row">
+          <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← กลับหน้าแรก</button>
           {remaining > 0 && (
             <button className="vmx-btn vmx-btn-primary" onClick={() => { setSessionCards(null); }}>
               ทำต่ออีกรอบ
             </button>
           )}
-          <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← กลับหน้าแรก</button>
         </div>
       </>
     );

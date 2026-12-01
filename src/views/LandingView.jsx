@@ -31,6 +31,8 @@ import { useLandingMotion } from './landing/useLandingMotion.js';
 import NavIcon from '../components/NavIcon.jsx';
 import { EMPTY_ART } from '../data/art.js';
 import { inAppBrowser, externalUrl, APP_NAMES } from '../lib/inapp.js';
+import { setSheetOrigin } from '../hooks/useModalFocus.js';
+import { motionIsReduced } from '../lib/motion-preferences.js';
 import '../styles-landing.css';
 
 // Every iOS browser is WebKit, which can crash while snapshotting a large
@@ -207,13 +209,34 @@ export default function LandingView({
   const loginReturnFocusRef = useRef(null);
   const mobileMenuButtonRef = useRef(null);
   const mobileMenuRef = useRef(null);
+  const mobileMenuExit = useRef(null);
   const navSentinelRef = useRef(null);
   const closeLogin = useCallback(() => setLoginOpen(false), []);
   // LINE, Facebook, Instagram and TikTok open links in their own browsers,
   // where Google often refuses sign-in; the dialog says so up front.
   const inApp = useMemo(() => (typeof navigator === 'undefined' ? null : inAppBrowser(navigator.userAgent)), []);
   const inAppExit = useMemo(() => (inApp && typeof window !== 'undefined' ? externalUrl(inApp, window.location.href) : null), [inApp]);
-  const closeMobileMenu = useCallback(() => setMobileOpen(false), []);
+  const closeMobileMenu = useCallback(() => {
+    const menu = mobileMenuRef.current;
+    if (document.documentElement.dataset.design === 'glass' && menu?.classList.contains('is-open') && !motionIsReduced()) {
+      const style = getComputedStyle(menu);
+      try {
+        const exit = menu.animate([
+          { opacity: style.opacity, transform: style.transform },
+          { opacity: 0, transform: 'scale(.96)' },
+        ], { duration: 352, easing: style.getPropertyValue('--vm-ease-sheet-exit').trim() });
+        mobileMenuExit.current = exit;
+        menu.dataset.vmxSheetClosing = '';
+        const clear = () => {
+          if (mobileMenuExit.current !== exit) return;
+          mobileMenuExit.current = null;
+          delete menu.dataset.vmxSheetClosing;
+        };
+        exit.finished.then(clear, clear);
+      } catch { /* The already-mounted sheet can close immediately. */ }
+    }
+    setMobileOpen(false);
+  }, []);
 
   // Same-page links (the nav, the menu, the footer, the logo, "ดูรายวิชา", the
   // skip link) scroll here and leave the address alone. App reads every
@@ -354,6 +377,7 @@ export default function LandingView({
     if (!mobileOpen) return undefined;
     const menu = mobileMenuRef.current;
     if (!menu) return undefined;
+    setSheetOrigin(menu, mobileMenuButtonRef.current);
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -592,6 +616,7 @@ export default function LandingView({
   // ================= RENDER =================
   return (
     <div className="lp-root" lang={lang} onClick={onSamePageLink}>
+      <div className="vmx-stage" aria-hidden="true" />
       <span ref={navSentinelRef} className="lp-nav-sentinel" aria-hidden="true" />
       <a className="lp-skip" href="#lp-main">{t.skip}</a>
 
@@ -622,7 +647,13 @@ export default function LandingView({
               ref={mobileMenuButtonRef}
               type="button"
               className={`lp-nav-burger lp-iconbtn${mobileOpen ? ' is-open' : ''}`}
-              onClick={() => setMobileOpen((open) => !open)}
+              onClick={() => {
+                if (mobileOpen) closeMobileMenu();
+                else {
+                  mobileMenuExit.current?.cancel();
+                  setMobileOpen(true);
+                }
+              }}
               aria-label={mobileOpen ? t.menuClose : t.menuOpen}
               aria-expanded={mobileOpen}
               aria-controls="lp-mobile-menu"

@@ -383,6 +383,7 @@ export default function ChulaGateView({ wall, user, onAbout }) {
   if (state === 'checking') {
     return (
       <div className="vmx-gate" aria-busy="true">
+        <div className="vmx-stage" aria-hidden="true" />
         {scene}
         {top}
         <main className="vmx-gate-checking">
@@ -407,6 +408,7 @@ export default function ChulaGateView({ wall, user, onAbout }) {
     const current = user?.email || user?.user_metadata?.email || 'บัญชีนี้';
     return (
       <div className="vmx-gate">
+        <div className="vmx-stage" aria-hidden="true" />
         {scene}
         {top}
         <main className="vmx-gate-main vmx-gate-rise">
@@ -457,6 +459,7 @@ export default function ChulaGateView({ wall, user, onAbout }) {
 
   return (
     <div className="vmx-gate">
+      <div className="vmx-stage" aria-hidden="true" />
       {scene}
       {top}
       <main className="vmx-gate-main vmx-gate-rise">

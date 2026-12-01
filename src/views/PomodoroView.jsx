@@ -155,14 +155,14 @@ export default function PomodoroView({ goHome, backToRest = false }) {
   );
 
   return (
-    <div
+    <div className="vmx-pomodoro"
       style={{
         minHeight: '100dvh',
         paddingTop: 'calc(env(safe-area-inset-top) + 8px)',
         paddingBottom: 'calc(env(safe-area-inset-bottom) + 24px)',
         paddingLeft: 'max(env(safe-area-inset-left), 16px)',
         paddingRight: 'max(env(safe-area-inset-right), 16px)',
-        background: 'linear-gradient(180deg, var(--clr-surface) 0%, var(--clr-bg) 100%)',
+        background: 'var(--g-focus-bg, linear-gradient(180deg, var(--clr-surface) 0%, var(--clr-bg) 100%))',
         display: 'flex',
         flexDirection: 'column',
         gap: 16,
@@ -214,15 +214,15 @@ export default function PomodoroView({ goHome, backToRest = false }) {
       </div>
 
       {/* Stats panel */}
-      <div
+      <div className="vmx-pomodoro-panel"
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(4, 1fr)',
           gap: 6,
           padding: 10,
-          background: 'var(--clr-surface)',
-          borderRadius: 12,
-          border: '1px solid var(--clr-gold-soft)',
+          background: 'var(--g-plate-bg, var(--clr-surface))',
+          borderRadius: 'var(--g-plate-radius, 12px)',
+          border: '1px solid var(--g-hair, var(--clr-gold-soft))',
         }}
       >
         {statsRow.map((s) => (
@@ -237,11 +237,11 @@ export default function PomodoroView({ goHome, backToRest = false }) {
       </div>
 
       {/* Config panel (collapsible) */}
-      <div
+      <div className="vmx-pomodoro-panel"
         style={{
-          background: 'var(--clr-surface)',
-          borderRadius: 12,
-          border: '1px solid var(--clr-gold-soft)',
+          background: 'var(--g-plate-bg, var(--clr-surface))',
+          borderRadius: 'var(--g-plate-radius, 12px)',
+          border: '1px solid var(--g-hair, var(--clr-gold-soft))',
           overflow: 'hidden',
         }}
       >

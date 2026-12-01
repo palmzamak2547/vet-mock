@@ -20,6 +20,7 @@ import { safeLinkUrl } from '../lib/safe-url.js';
 import RecallQuiz from './RecallQuiz.jsx';
 import { SUBJECTS } from '../data/curriculum.js';
 import { summaryFileName, summaryTitle } from '../lib/summary-title.js';
+import '../styles-summary.css';
 
 // ─────────────────────────────────────────────────────────────
 // Mini markdown → HTML renderer
@@ -358,15 +359,15 @@ export default function SummaryModal({ summary, onClose, onReload }) {
       >
         {/* Header */}
         <div style={{
-          padding: '14px 18px',
+          padding: 'var(--summary-head-pad, 14px 18px)',
           borderBottom: '1px solid var(--clr-border)',
           display: 'flex',
           alignItems: 'center',
-          gap: 12,
+          gap: 'var(--summary-head-gap, 12px)',
           flexWrap: 'wrap',
-          background: 'linear-gradient(135deg, rgba(194,109,109,0.06), rgba(232,212,168,0.06))',
+          background: 'var(--summary-head-bg, linear-gradient(135deg, rgba(194,109,109,0.06), rgba(232,212,168,0.06)))',
         }}>
-          <div style={{ flex: 1, minWidth: 200 }}>
+          <div style={{ flex: 'var(--summary-title-flex, 1)', minWidth: 200 }}>
             <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>
               สรุปจากคลิปอาจารย์
             </div>
@@ -471,8 +472,8 @@ export default function SummaryModal({ summary, onClose, onReload }) {
             background: 'var(--clr-surface-2)',
             fontSize: 14,
             color: 'var(--clr-ink-soft)',
-            display: 'flex',
-            gap: 12,
+            display: 'var(--summary-format-layout, flex)',
+            gap: 'var(--summary-format-gap, 12px)',
             alignItems: 'center',
             flexWrap: 'wrap',
           }}>

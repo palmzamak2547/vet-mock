@@ -23,7 +23,7 @@ export default function DigitRoll({ value, format, className }) {
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return undefined;
+    if (!el || document.documentElement.dataset.design === 'glass') return undefined;
     if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -74,4 +74,16 @@ export default function DigitRoll({ value, format, className }) {
       ))}
     </span>
   );
+}
+
+/** Only digits that change get new nodes. The first value and seconds stand still. */
+export function SettledDigits({ value }) {
+  const text = String(value);
+  const previous = useRef(text);
+  useEffect(() => { previous.current = text; }, [text]);
+  return Array.from(text).map((digit, i) => {
+    const place = text.length - i;
+    const changed = digit !== previous.current.at(-place);
+    return <span key={`${place}-${digit}`} className={changed ? 'vmx-digit-changed' : undefined}>{digit}</span>;
+  });
 }

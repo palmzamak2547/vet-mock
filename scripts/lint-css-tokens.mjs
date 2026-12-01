@@ -30,7 +30,10 @@ const BASELINE_PATH = resolve(ROOT, 'docs/css-token-baseline.json');
 const STYLESHEETS = ['src/styles.css', 'src/styles-landing.css', 'src/styles-wiki.css', 'src/styles-connect.css', 'src/styles-gate.css'];
 
 // The glass overlay supplies tokens and is also checked for bad references.
-const TOKEN_DEFINITIONS = [...STYLESHEETS, 'src/styles-glass-shell.css', 'src/styles-glass.css'];
+const TOKEN_DEFINITIONS = [
+  ...STYLESHEETS, 'src/styles-glass-shell.css', 'src/styles-glass.css', 'src/styles-bench.css',
+  'src/styles-heatmap.css', 'src/styles-summary.css', 'src/styles-wrap.css',
+];
 
 function definedTokens() {
   const css = TOKEN_DEFINITIONS

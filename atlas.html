@@ -9,6 +9,7 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta id="vmx-glass-theme-color" />
     <meta name="theme-color" content="#4a6b4a" />
     <link rel="preload" href="/fonts/sarabun-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/sarabun-600.woff2" as="font" type="font/woff2" crossorigin />
@@ -21,11 +22,29 @@
         var theme = JSON.parse(localStorage.getItem('vmx-theme'));
         if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.dataset.theme = theme;
-        document.documentElement.style.colorScheme = theme;
-        document.documentElement.style.background = theme === 'dark' ? '#1a1612' : '#f6efe4';
+        document.documentElement.style.background = 'var(--clr-bg,' + (theme === 'dark' ? '#1a1612' : '#f6efe4') + ')';
         var palette = JSON.parse(localStorage.getItem('vmx-palette'));
         if (typeof palette === 'string' && palette !== 'default') document.documentElement.dataset.palette = palette;
       } catch (_) {}
+    </script>
+    <style>
+      :root[data-theme="light"] { color-scheme: light; }
+      :root[data-theme="dark"] { color-scheme: dark; }
+    </style>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var meta = document.getElementById('vmx-glass-theme-color');
+        function paint() {
+          var color = getComputedStyle(root).getPropertyValue('--clr-sage').trim();
+          if (root.dataset.design === 'glass' && color) {
+            meta.content = color;
+            meta.name = 'theme-color';
+          } else meta.removeAttribute('name');
+        }
+        new MutationObserver(paint).observe(root, { attributeFilter: ['data-design', 'data-theme', 'data-palette'] });
+        document.addEventListener('DOMContentLoaded', paint);
+      })();
     </script>
   </head>
   <body>

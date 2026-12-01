@@ -57,7 +57,8 @@ import './styles.css';
 import './styles-glass-shell.css';
 import './styles-glass.css';
 import { followDesignStorage } from './lib/design-preference.js';
-import { canStartViewTransition } from './lib/view-transition.js';
+import { canStartViewTransition, startTransition } from './lib/view-transition.js';
+import { motionIsReduced } from './lib/motion-preferences.js';
 // The landing and back-office sheets are imported by LandingView and
 // AdminView, so their lazy chunks carry them and a student's boot does not
 // (tests/unit/boot-weight.test.mjs). The two app-wide rules the landing sheet
@@ -189,28 +190,11 @@ import BottomNav from './components/BottomNav.jsx';
 // update synchronously before the browser captures the "new" frame.
 // Without flushSync, React 18 may batch the update past the
 // transition window and you'd see no animation.
-function withTransition(updateFn) {
-  if (typeof document === 'undefined' || typeof updateFn !== 'function') {
-    updateFn?.();
-    return;
-  }
-  const prefersReduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduce || !canStartViewTransition()) {
-    updateFn();
-    return;
-  }
-  try {
-    const transition = document.startViewTransition(() => {
-      flushSync(() => { updateFn(); });
-    });
-    // Browsers reject these promises when a second navigation supersedes the
-    // first transition. That is a normal skip, not an application error.
-    transition?.ready?.catch(() => {});
-    transition?.updateCallbackDone?.catch(() => {});
-    transition?.finished?.catch(() => {});
-  } catch {
-    updateFn();
-  }
+function withTransition(update, appearance = false) {
+  const glass = document.documentElement.dataset.design === 'glass';
+  // Glass navigation keeps the live chrome on screen so its marker can travel.
+  if (glass !== appearance || motionIsReduced() || !canStartViewTransition()) return update();
+  startTransition(() => flushSync(update), appearance);
 }
 
 // ThemePicker + UserMenu + MenuItem extracted to ./components/ on
@@ -1323,13 +1307,13 @@ export default function App() {
   const theme = visit.theme || effectiveTheme(themePref, systemDark);
   // A function receives the theme on screen, so a toggle flips what the
   // student sees even while the setting is 'system'.
-  const setTheme = useCallback((next) => {
+  const setTheme = useCallback((next) => withTransition(() => {
     const shown = visitRef.current.theme;
     if (shown) { dropVisit('theme'); setVisit((v) => ({ ...v, theme: null })); }
     setThemePref((prev) => (
       typeof next === 'function' ? next(shown || effectiveTheme(prev, systemPrefersDark())) : next
     ));
-  }, [setThemePref]);
+  }, true), [setThemePref]);
   // The language of the whole site, Thai by default: the audience is Thai veterinary students.
   // The landing page's EN/ไทย and the app's own switch (ThemePicker) set the same choice. The landing
   // page has its own dictionary; in the app the interface is translated on the page
@@ -1378,7 +1362,13 @@ export default function App() {
   // (sage / gold). 'default' uses the original sage+gold; alternatives:
   // ocean / plum / cherry / mono / forest. Stored in localStorage so
   // preference is per-device.
-  const [palette, setPalette] = useLocalStorage('vmx-palette', 'default');
+  const [palette, setPalettePref] = useLocalStorage('vmx-palette', 'default');
+  const setPalette = useCallback((next) => withTransition(() => setPalettePref(next), true), [setPalettePref]);
+  useEffect(() => {
+    if (window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) {
+      import('./lib/motion/glass-light.js').catch(() => {});
+    }
+  }, []);
   const [analyticsReady, setAnalyticsReady] = useState(false);
   useEffect(() => {
     if (!analyticsAllowed || analyticsReady || IS_LOCAL_HOST) return;
@@ -1489,7 +1479,7 @@ export default function App() {
   // Previously injected from a useEffect here, which fired AFTER first
   // paint and caused a brief unstyled flash on cold load.
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const d = document.documentElement;
     d.setAttribute('data-theme', theme);
     // Only a theme the student chose (or arrived with) travels to another VetMock site.
@@ -1501,7 +1491,7 @@ export default function App() {
     d.style.colorScheme = theme;
     d.style.background = PALETTES[theme === 'dark' ? 'dark' : 'light'].bg;
   }, [theme, visit.theme, themePref]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (palette && palette !== 'default') {
       document.documentElement.setAttribute('data-palette', palette);
     } else {
@@ -3456,6 +3446,7 @@ export default function App() {
           space normally reserved for it is dead weight (58px of it, on every
           exam screen). See the .vmx-app padding rule in styles.css. */}
       <div className={`vmx-app${FOCUS_VIEWS.has(view) ? ' is-focus' : ''}`}>
+        <div className="vmx-stage" aria-hidden="true" />
         {/* Skip-to-main link — keyboard/screen-reader only, visible on
             focus so sighted users don't see it. First in DOM order on
             purpose: rendered after the sidebar it was the thirteenth tab

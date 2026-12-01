@@ -28,7 +28,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, devices } from '@playwright/test';
-import { APP_VIEW_ROUTES } from '../src/lib/view-route.js';
+import { screenHuntRoutes } from './lib/screen-hunt-routes.mjs';
 import { QB, loadQB } from '../src/data/questions.js';
 import { isQuestionDeliverable } from '../src/data/question-delivery.generated.js';
 import { PORTS } from '../tests/e2e/local-port.js';
@@ -307,8 +307,7 @@ async function runCombo(browser, combo, studied) {
 
   // 1. every route, as a year-5 student
   const s = await newContext(browser, combo, student(5));
-  const routes = [...Object.entries(APP_VIEW_ROUTES).map(([v, p]) => [`route ${p}`, p, v]), ['route /wiki', '/wiki'], ['wiki article', '/wiki/com5/rabies'], ['route /#lab', '/#lab']];
-  for (const [name, url] of routes) {
+  for (const [name, url] of screenHuntRoutes) {
     if (ONLY && !name.includes(ONLY)) continue;
     await go(s.page, url);
     await record(s, combo, name);

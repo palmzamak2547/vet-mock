@@ -47,9 +47,9 @@ export default function NightRankCard({ history }) {
       <div className="vmx-bar" role="img"
         aria-label={`คืนที่อ่านดึกสะสม ${nightCount} ข้อ`}>
         <div
-          className="vmx-bar-fill"
+          className="vmx-bar-fill vmx-fill-scaled"
           style={{
-            width: `${progress.hasNext ? Math.max(4, progress.pct) : 100}%`,
+            '--g-fill-ratio': progress.hasNext ? Math.max(4, progress.pct) / 100 : 1,
             background: 'linear-gradient(90deg, var(--clr-gold), #d4a437)',
           }}
         />

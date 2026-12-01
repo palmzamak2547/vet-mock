@@ -482,8 +482,8 @@ export default function ResultsView({
               <div className="vmx-benchmark-container" aria-label={`เกณฑ์ซ้อมของแอป ${PRACTICE_PASS_PCT}% ทำได้ ${score.pct}%`}>
                 <div className="vmx-benchmark-track">
                   <div
-                    className={`vmx-benchmark-fill ${reached ? 'is-pass' : 'is-review'}`}
-                    style={{ width: `${Math.min(100, Math.max(0, score.pct))}%` }}
+                    className={`vmx-benchmark-fill vmx-fill-scaled ${reached ? 'is-pass' : 'is-review'}`}
+                    style={{ '--g-fill-ratio': Math.min(100, Math.max(0, score.pct)) / 100 }}
                   />
                   <div className="vmx-benchmark-target" style={{ left: `${PRACTICE_PASS_PCT}%` }}>
                     <div className="vmx-benchmark-flag">{PRACTICE_PASS_PCT}%</div>

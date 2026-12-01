@@ -12,7 +12,7 @@
 
 import { useContext, useLayoutEffect, useRef, useState } from 'react';
 import { PaletteShellContext } from './PaletteShell.jsx';
-import { pointerLauncher } from '../hooks/useModalFocus.js';
+import { pointerLauncher, setSheetOrigin } from '../hooks/useModalFocus.js';
 import {
   beginPaletteHandoff, clearPaletteHandoff, peekPaletteHandoff, setPaletteHandoffText,
 } from '../lib/palette-handoff.js';
@@ -28,7 +28,9 @@ export default function PaletteFrame({ onClose, failed = false, onRetry }) {
     const active = document.activeElement instanceof HTMLElement && document.activeElement !== document.body
       ? document.activeElement : null;
     const launcher = pointerLauncher();
-    beginPaletteHandoff(launcher?.isConnected ? launcher : active);
+    const trigger = launcher?.isConnected ? launcher : active;
+    setSheetOrigin(inputRef.current?.closest('[data-vmx-modal]'), trigger);
+    beginPaletteHandoff(trigger);
     const input = inputRef.current;
     if (input) {
       input.focus({ preventScroll: true });

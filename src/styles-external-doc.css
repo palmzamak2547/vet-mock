@@ -1,0 +1,216 @@
+/* ── ExternalDocView — เอกสารภายนอก (vmx-extdoc-*) ────────────────
+   หน้าอ่านลิงก์ Notion / Google เอกสารและชีต เนื้อหาใช้คลาสกลาง
+   vmx-summary-body + vmx-md-* เหมือนหน้าสรุปคลิป */
+.vmx-extdoc {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.vmx-extdoc-sub {
+  margin: 0;
+  color: var(--clr-ink-soft);
+  font-size: 14px;
+}
+.vmx-extdoc-form {
+  display: flex;
+  gap: 8px;
+}
+.vmx-extdoc-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--clr-border);
+  border-radius: 10px;
+  background: var(--clr-surface);
+  color: var(--clr-ink);
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.vmx-extdoc-input:focus-visible {
+  outline: 2px solid var(--clr-ocean);
+  outline-offset: 1px;
+}
+.vmx-extdoc-recents {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.vmx-extdoc-recents-label {
+  font-size: 14px;
+  color: var(--clr-ink-soft);
+}
+/* A 44px tap target (it was about 28px): the pill grows, the text stays
+   small, and the ellipsis moves to the inner span because a flex box does
+   not clip its own text. */
+.vmx-extdoc-recent {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  border: 1px solid var(--clr-border);
+  border-radius: 999px;
+  background: var(--clr-surface-2);
+  color: var(--clr-ink);
+  font-size: 14px;
+  padding: 4px 12px;
+  cursor: pointer;
+  max-width: 100%;
+}
+.vmx-extdoc-recent-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vmx-extdoc-loading {
+  margin: 0;
+  color: var(--clr-ink-soft);
+  font-size: 14px;
+}
+.vmx-extdoc-error {
+  border: 1px solid var(--clr-rose);
+  border-radius: 10px;
+  background: var(--clr-rose-soft);
+  color: var(--clr-rose-soft-text);
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.vmx-extdoc-doc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vmx-extdoc-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.vmx-extdoc-provider {
+  font-size: 14px;
+  font-family: var(--vmx-mono);
+  color: var(--clr-ocean-text);
+  background: var(--clr-surface-2);
+  border: 1px solid var(--clr-border);
+  border-radius: 999px;
+  padding: 3px 8px;
+}
+.vmx-extdoc-source {
+  font-size: 14px;
+  color: var(--clr-ocean-text);
+  text-decoration: underline;
+}
+.vmx-extdoc-doc-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* ── ExternalDocView — แผงเชื่อมบัญชี (OAuth) ───────────────────── */
+.vmx-extdoc-connect {
+  border: 1px solid var(--clr-border);
+  border-radius: 12px;
+  background: var(--clr-surface-2);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.vmx-extdoc-connect-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--clr-ink);
+}
+.vmx-extdoc-connect-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.vmx-extdoc-connect-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.vmx-extdoc-connect-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--clr-ink);
+}
+.vmx-extdoc-connect-detail {
+  font-size: 14px;
+  color: var(--clr-ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vmx-extdoc-connect-hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--clr-ink-soft);
+}
+.vmx-extdoc-notice,
+.vw-missing {
+  border: 1px solid var(--clr-sage);
+  border-radius: 10px;
+  background: var(--clr-sage-soft);
+  color: var(--clr-sage-text);
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.vmx-extdoc-inapp {
+  border: 1px solid var(--clr-gold);
+  border-radius: 10px;
+  background: var(--clr-surface);
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.vmx-extdoc-inapp p { margin: 4px 0 8px; }
+
+/* External reader. The library already pads the page 16px a side; the
+   reader's own 16px used to indent it a second time on a phone. */
+.vmx-extdoc { padding: 0 0 var(--space-12); }
+.vmx-extdoc-sub { font-size: var(--text-base); line-height: 1.7; }
+/* The input has no type attribute, so the global 16px floor
+   (input[type="url"], ...) never reached it and iOS zoomed the whole page on
+   focus. The class sets its own floor. */
+.vmx-extdoc-input { font-size: max(16px, 1em); min-height: var(--touch-min); font-family: inherit; }
+/* WebKit does not let form controls inherit the page font: the link box and
+   the recent-link pills rendered in Times on an iPhone. */
+.vmx-extdoc-recent { font-family: inherit; }
+.vmx-extdoc-doc { scroll-margin-top: var(--space-4); }
+.vmx-extdoc-form .vmx-btn { flex-shrink: 0; }
+.vmx-extdoc-source { display: inline-flex; align-items: center; min-height: var(--touch-min); }
+.vmx-extdoc-connect-block { display: flex; flex-direction: column; gap: var(--space-2); }
+.vmx-extdoc-connect-row > .vmx-btn { flex-shrink: 0; }
+.vmx-extdoc-files { margin-top: var(--space-1); padding-top: var(--space-3); border-top: 1px solid var(--clr-border); }
+.vmx-extdoc-files-label { margin: 0 0 var(--space-2); font-size: var(--text-sm); font-weight: 600; color: var(--clr-ink-soft); }
+.vmx-extdoc-file-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.vmx-extdoc-file {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border-radius: var(--r-sm); background: var(--clr-surface);
+}
+.vmx-extdoc-file-title {
+  min-width: 0; flex: 1; display: block; padding: var(--space-2) 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--clr-ink); text-decoration: none; font-size: var(--text-base);
+}
+.vmx-extdoc-file > .vmx-btn { flex-shrink: 0; }
+.vmx-extdoc-body { font-size: var(--text-md); line-height: 1.75; }
+.vmx-extdoc-body .vmx-md-ul li, .vmx-extdoc-body .vmx-md-ol li { line-height: 1.75; }
+:root[data-design="glass"] :is(.vmx-lib-shelf, .vmx-lib-card, .vmx-extdoc-file, .vmx-extdoc-inapp) {
+  --g-plate-bg: var(--g-solid, var(--g-plate));
+  --g-plate-radius: var(--r-xl);
+  background: var(--g-plate-bg);
+  border: var(--g-edge) solid var(--g-border-ink);
+  border-radius: var(--r-xl);
+  transition: none;
+}
+:root[data-design="glass"] :is(.vmx-lib-shelf, .vmx-extdoc-inapp) { box-shadow: var(--g-elev-1); }
+

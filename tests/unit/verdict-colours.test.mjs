@@ -35,7 +35,7 @@ const walk = (dir, re, out = []) => {
 };
 const STYLES = walk(SRC, /\.css$/);
 const rel = (p) => p.slice(ROOT.length).replace(/\\/g, '/');
-const MAIN_CSS = readFileSync(join(SRC, 'styles.css'), 'utf8');
+const MAIN_CSS = ['styles.css', 'styles-bench.css'].map((name) => readFileSync(join(SRC, name), 'utf8')).join('\n');
 
 const STATE = /(?:^|[.\-_])(ok|is-ok|correct|is-correct|reveal-correct|correct-ans|correct-val|right|is-right|pass|is-pass|found|is-found|hit|is-hit|good|is-good|partial|is-partial|half|wrong|is-wrong|reveal-wrong|wrong-ans|incorrect|is-incorrect|fail|is-fail|miss|is-miss|bad|is-bad|alarm|is-alarm|no|is-no|review|is-review)(?![\w-])/;
 // Ranked sets whose members are not named by a state word.

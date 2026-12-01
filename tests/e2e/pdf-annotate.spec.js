@@ -637,6 +637,8 @@ test('the whole-stroke eraser tombstones the stroke it touches and redo brings i
 
 test('a colour mixed in the custom picker is the colour the stroke stores', async ({ page }) => {
   await openReaderWithPdf(page);
+  const swatch = await page.locator('.vmx-pdf-swatch').boundingBox();
+  expect(Math.min(swatch.width, swatch.height)).toBeGreaterThanOrEqual(44);
   // Tap the pen (already in hand) to open options, mix a colour.
   await page.locator('button[aria-label="ปากกา"]').click();
   await page.locator('input[aria-label="สีกำหนดเอง"]').evaluate((el) => {

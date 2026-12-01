@@ -52,6 +52,10 @@
           if (chosen) d.setAttribute('data-theme-chosen', chosen);
           d.style.colorScheme = t;
           d.style.background = t === 'dark' ? '#1a1612' : '#f6efe4';
+          if (d.dataset.design === 'glass') {
+            var palette = JSON.parse(localStorage.getItem('vmx-palette'));
+            if (typeof palette === 'string' && palette !== 'default') d.dataset.palette = palette;
+          }
         } catch (e) {}
       })();
     </script>
@@ -519,6 +523,23 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="mask-icon" href="/mask-icon.svg" color="#4a6b4a" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <meta id="vmx-glass-theme-color" />
+    <script>
+      // Run in the document so the browser chrome also follows theme and design before app mount.
+      (function () {
+        var root = document.documentElement;
+        var meta = document.getElementById('vmx-glass-theme-color');
+        function paint() {
+          var color = getComputedStyle(root).getPropertyValue('--clr-sage').trim();
+          if (root.dataset.design === 'glass' && color) {
+            meta.content = color;
+            meta.name = 'theme-color';
+          } else meta.removeAttribute('name');
+        }
+        new MutationObserver(paint).observe(root, { attributeFilter: ['data-design', 'data-theme', 'data-palette'] });
+        document.addEventListener('DOMContentLoaded', paint);
+      })();
+    </script>
     <meta name="theme-color" content="#4a6b4a" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#2b2419" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
