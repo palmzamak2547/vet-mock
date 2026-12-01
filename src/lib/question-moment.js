@@ -3,7 +3,7 @@
 // ============================================================
 // src/data/video-question-moments.generated.js says, per question, the second
 // of a recording where its answer is taught. The index is made from the bank
-// as it was that day, so each entry carries a short hash of the stem and the
+// as it was that day, so each entry carries a short hash of the question's words and the
 // right answer: a question edited since no longer matches, its entry is
 // ignored, and it falls back to its topic's stretch until the index is made
 // again (scripts/video-question-moments.mjs). Nothing has to remember.
@@ -28,9 +28,15 @@ export function answerTextOf(q) {
   return pick(q.answer) || words(q.model_answer) || words(q.pairs) || words(q.blanks) || words(q.keywords);
 }
 
-/** FNV-1a over the stem and the right answer, base 36. */
+/**
+ * FNV-1a over what the question is made of, base 36: the stem, the right
+ * answer, and the whole sentence (`say`) and passage when it has them, so an
+ * edit to any of them retires its moment. A question with neither hashes the
+ * stem and the answer alone, as before.
+ */
 export function factHash(q) {
-  const text = `${q?.q || ''}\n${answerTextOf(q)}`;
+  const context = [q?.say, q?.passage].map(words).filter(Boolean).join('\n');
+  const text = `${q?.q || ''}\n${answerTextOf(q)}${context ? `\n${context}` : ''}`;
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i += 1) {
     h ^= text.charCodeAt(i);

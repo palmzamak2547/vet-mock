@@ -194,7 +194,9 @@ Return JSON only: {"stretch": <the stretch's number, or null>, "t": "<the m:ss o
 
 const usage = { calls: 0, prompt: 0, completion: 0, cached: 0, yuan: 0 };
 
-async function ask(user) {
+async function ask(text) {
+  // An excerpt cut between the two halves of a surrogate pair leaves one half, which the API refuses as JSON.
+  const user = text.toWellFormed();
   for (let attempt = 0; ; attempt += 1) {
     try {
       const res = await fetch(URL_, {

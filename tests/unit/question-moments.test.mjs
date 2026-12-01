@@ -171,3 +171,12 @@ test('the published index names recordings the library keeps, seconds inside the
   t.diagnostic(`${entries} moments on ${videos.length} recordings; ${stale} wait for the index to be made again`);
   assert.ok(fs.existsSync(`${root}scripts/video-question-moments.mjs`));
 });
+
+test('a passage question retires its moment when its passage or whole sentence changes', () => {
+  const plain = { subject: 'epidemiology', id: 1, q: 'ค่า sensitivity ของการตรวจนี้เท่าไร', options: ['80%', '90%'], answer: 0 };
+  const withPassage = { ...plain, passage: 'ตรวจโค 100 ตัว ผลบวกจริง 80 ตัว' };
+  assert.equal(factHash({ ...plain, passage: '', say: '' }), factHash(plain), 'no passage and no sentence: the hash of before');
+  assert.notEqual(factHash(withPassage), factHash(plain));
+  assert.notEqual(factHash({ ...withPassage, passage: 'ตรวจโค 100 ตัว ผลบวกจริง 90 ตัว' }), factHash(withPassage));
+  assert.notEqual(factHash({ ...withPassage, say: 'ตรวจโค 100 ตัว ผลบวกจริง 80 ตัว ค่า sensitivity เท่าไร' }), factHash(withPassage));
+});
