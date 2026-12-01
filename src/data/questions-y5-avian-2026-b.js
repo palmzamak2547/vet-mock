@@ -424,7 +424,7 @@ export const QUESTIONS_Y5_AVIAN_2026_B = [
       "ยังไม่มีวัคซีนในโลก ต้องพึ่งยาปฏิชีวนะอย่างเดียว"
     ],
     "answer": 2,
-    "explain": "ไม่มีวัคซีนเชื้อเป็นเช่นเดียวกับ infectious coryza แต่มีวัคซีนเชื้อตายซึ่งไทยไม่นำเข้า และใช้กับไก่พันธุ์มากกว่า ข้อนี้ยังโยงกับอีกประโยคในหน้าเดียวกันว่า การตรวจ Ab ด้วย ELISA ไม่ค่อยมีประโยชน์ เพราะไทยไม่มีวัคซีน ไก่ที่ seropositive จึงแปลว่าเคยได้รับเชื้อจริง",
+    "explain": "วัคซีน ORT ที่มีใช้เป็นวัคซีนเชื้อตาย ใช้ในไก่พันธุ์เป็นหลัก และไทยไม่ได้นำเข้า ส่วนวัคซีนเชื้อเป็นยังเป็นงานทดลอง เช่นการพ่นที่อายุ 14 วัน ซึ่งพบ cross protection ระหว่างบางซีโรไทป์ เมื่อไทยไม่ได้ทำวัคซีน ORT ไก่ที่ให้ผล seropositive จึงแปลว่าเคยได้รับเชื้อจริง ผลซีรัมจึงใช้ติดตามสภาวะโรคในฝูงได้\n\n❌ ทำไมข้ออื่นผิด\nมีทั้งเชื้อเป็นและเชื้อตายในไก่เนื้อ: ที่ใช้จริงคือเชื้อตายในไก่พันธุ์ เชื้อเป็นยังเป็นงานทดลอง\nเฉพาะเชื้อเป็นหยอดตา: ไม่มีวัคซีนเชื้อเป็นที่ใช้กันทั่วไป\nยังไม่มีวัคซีนในโลก: มีวัคซีนเชื้อตายใช้ในไก่พันธุ์",
     "verified": "Avian Med KFC น.9",
     "sourceType": "lecture-derived",
     "examOrigin": "Avian Medicine final study notes (Vet 85 compilation)"
@@ -471,7 +471,7 @@ export const QUESTIONS_Y5_AVIAN_2026_B = [
       "เชื้อรูปเกลียวเคลื่อนที่ลอดรูกระดาษกรองลงวุ้นได้เอง"
     ],
     "answer": 3,
-    "explain": "วิธีนี้ใช้แยกเชื้อชนิดอื่นออก เนื่องจาก Campylobacter มีรูปร่างเป็นเกลียว จึงไชผ่านกระดาษกรองลงไปได้ ขณะที่เชื้ออื่นผ่านไม่ได้ วิธีนี้จึงใช้รูปร่างของเชื้อเป็นตัวคัดแยก ไม่ใช่การดูดสารยับยั้ง ไม่ใช่การเพิ่มออกซิเจน ซึ่งจะขัดกับการที่เชื้อเป็น microaerophile และถ่านกัมมันต์อยู่ในสูตร charcoal media ที่ใช้ตอนดูโคโลนี ไม่ได้อยู่ในกระดาษกรอง",
+    "explain": "วิธีนี้ใช้แยก Campylobacter ออกจากเชื้ออื่น เพราะ Campylobacter เป็นแท่งโค้งเรียวขนาดเล็กที่เคลื่อนที่ได้ดีด้วย flagella จึงไชผ่านรูของแผ่นกรอง (ขนาดรูราว 0.45-0.65 µm) ลงไปบนวุ้นได้เอง ขณะที่เชื้ออื่นซึ่งเคลื่อนที่ไม่ได้หรือตัวใหญ่กว่าผ่านไม่ได้ ตัวคัดแยกจึงเป็นการเคลื่อนที่และขนาดของเชื้อ ไม่ใช่การดูดสารยับยั้ง ไม่ใช่การเพิ่มออกซิเจน ซึ่งจะขัดกับการที่เชื้อเป็น microaerophile และถ่านกัมมันต์อยู่ในสูตร charcoal media ที่ใช้ตอนดูโคโลนี ไม่ได้อยู่ในกระดาษกรอง",
     "verified": "Avian Med KFC น.9",
     "sourceType": "lecture-derived",
     "examOrigin": "Avian Medicine final study notes (Vet 85 compilation)"
@@ -495,7 +495,7 @@ export const QUESTIONS_Y5_AVIAN_2026_B = [
       "Gram negative ที่ต้องการ CO2 5-10% ในการเจริญ"
     ],
     "answer": 0,
-    "explain": "Listeria เป็น Gram positive และ facultative intracellular ซึ่งมีผลต่อการเลือกยาที่ต้องเข้าเซลล์ได้ และรักษาด้วย tetracycline เชื้อที่ต้องการ CO2 5-10% คือ ORT และ Campylobacter ซึ่งเป็น Gram negative ส่วนการสร้างสปอร์เป็นคุณสมบัติของ Clostridium และ Bacillus ไม่ใช่ Listeria",
+    "explain": "Listeria เป็น Gram positive และ facultative intracellular ซึ่งมีผลต่อการเลือกยาที่ต้องเข้าเซลล์ได้ และรักษาด้วย tetracycline เชื้อ Gram negative ที่ต้องการ CO2 5-10% คือ ORT ส่วน Campylobacter ต้องการสภาวะ microaerophilic คือ O2 5%, CO2 10% และ N2 85% ส่วนการสร้างสปอร์เป็นคุณสมบัติของ Clostridium และ Bacillus ไม่ใช่ Listeria",
     "verified": "Avian Med KFC น.10",
     "sourceType": "lecture-derived",
     "examOrigin": "Avian Medicine final study notes (Vet 85 compilation)"
