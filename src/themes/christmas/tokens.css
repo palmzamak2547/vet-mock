@@ -1,0 +1,153 @@
+/* ============================================================
+   Christmas Theme Design Tokens (separated from src/styles.css)
+   ============================================================
+   Overrides only accent, surface, ink, --xmas-* and --xmas-svg-*
+   tokens when <html data-season="christmas"> is active. Verdict
+   colours (--clr-right*, --clr-part*, --clr-rose*) stay untouched.
+   ============================================================ */
+
+:root {
+  --xmas-swatch-dot: #9e2a2b;
+  --xmas-swatch-pine: #1f513b;
+  --xmas-swatch-gold: #c4922c;
+  --xmas-glass-blur: 14px;
+  --xmas-perspective: 1100px;
+  --xmas-ease-linear: linear;
+  --xmas-ease-drift: cubic-bezier(0.37, 0, 0.63, 1);
+  --xmas-santa-dur: 9.5s;
+}
+
+:root[data-season="christmas"],
+[data-theme="light"][data-season="christmas"],
+[data-theme="light"][data-palette][data-season="christmas"] {
+  --clr-bg: #faf5ef;
+  --clr-surface: #fffcf8;
+  --clr-surface-2: #f2e7dc;
+  --clr-border: #dcc7b4;
+  --clr-ink: #261816;
+  --clr-ink-soft: #5a433d;
+
+  --clr-sage: #9e2a2b;
+  --clr-sage-on: #ffffff;
+  --clr-sage-text: #8f2425;
+  --clr-sage-soft: #f0d4d4;
+  --vmx-color-learning: #9e2a2b;
+  --vmx-color-learning-on: #ffffff;
+
+  --clr-gold: #b68426;
+  --clr-gold-on: var(--clr-ink);
+  --clr-gold-text: #734f0c;
+  --clr-gold-soft: #f2e2bc;
+
+  --xmas-crimson: #9e2a2b;
+  --xmas-crimson-deep: #751d1e;
+  --xmas-crimson-on: #ffffff;
+  --xmas-pine: #1f513b;
+  --xmas-pine-text: #1a4733;
+  --xmas-pine-soft: #dcebe3;
+  --xmas-pine-on: #ffffff;
+  --xmas-gold: #c4922c;
+  --xmas-gold-text: #734f0c;
+  --xmas-gold-soft: #f4e5be;
+
+  --xmas-glass-bg: rgba(255, 252, 248, 0.88);
+  --xmas-glass-bg-strong: rgba(255, 252, 248, 0.94);
+  --xmas-glass-border: rgba(182, 132, 38, 0.34);
+  --xmas-card-accent: rgba(31, 81, 59, 0.55);
+  --xmas-card-gold-border: rgba(182, 132, 38, 0.45);
+  --xmas-float-shadow: 0 20px 42px -16px rgba(62, 24, 24, 0.14), 0 4px 12px -4px rgba(62, 24, 24, 0.08);
+  --xmas-card-shadow: 0 12px 28px -12px rgba(62, 24, 24, 0.12), 0 2px 6px rgba(62, 24, 24, 0.05);
+  --xmas-snow-primary: rgba(158, 42, 43, 0.24);
+  --xmas-snow-accent: rgba(182, 132, 38, 0.30);
+
+  /* Cartoon SVG palette (light) */
+  --xmas-svg-sky: #f3e4d7;
+  --xmas-svg-sky-deep: #e6d1be;
+  --xmas-svg-snow: #fffcf8;
+  --xmas-svg-tree: #1f513b;
+  --xmas-svg-tree-deep: #153a2a;
+  --xmas-svg-santa-red: #9e2a2b;
+  --xmas-svg-santa-trim: #fffcf8;
+  --xmas-svg-santa-skin: #f5cfb4;
+  --xmas-svg-reindeer: #8f5b38;
+  --xmas-svg-reindeer-light: #c8966f;
+  --xmas-svg-sleigh: #751d1e;
+  --xmas-svg-gold: #c4922c;
+  --xmas-svg-carrot: #d96b27;
+  --xmas-svg-blush: #e5989b;
+  --xmas-svg-stroke: #261816;
+
+  --shadow-md: 0 6px 16px rgba(62, 24, 24, 0.08), 0 2px 4px rgba(62, 24, 24, 0.05);
+  --shadow-lg: 0 16px 36px rgba(62, 24, 24, 0.14), 0 4px 10px rgba(62, 24, 24, 0.08);
+  --shadow-glow-gold: 0 0 6px 0 rgba(182, 132, 38, 0.35);
+}
+
+[data-theme="dark"][data-season="christmas"],
+[data-theme="dark"][data-palette][data-season="christmas"] {
+  --clr-bg: #141917;
+  --clr-surface: #1d2521;
+  --clr-surface-2: #27322d;
+  --clr-border: #3e4f46;
+  --clr-ink: #f5efe6;
+  --clr-ink-soft: #c4b9aa;
+
+  --clr-sage: #e07a7a;
+  --clr-sage-on: var(--clr-bg);
+  --clr-sage-text: #f29c9c;
+  --clr-sage-soft: #5a2628;
+  --vmx-color-learning: #e07a7a;
+  --vmx-color-learning-on: var(--clr-bg);
+
+  --clr-gold: #e2b659;
+  --clr-gold-on: var(--clr-bg);
+  --clr-gold-text: #ecc572;
+  --clr-gold-soft: #57441b;
+
+  --xmas-crimson: #e07a7a;
+  --xmas-crimson-deep: #9e2a2b;
+  --xmas-crimson-on: var(--clr-bg);
+  --xmas-pine: #6db891;
+  --xmas-pine-text: #8cd1ad;
+  --xmas-pine-soft: #214233;
+  --xmas-pine-on: var(--clr-bg);
+  --xmas-gold: #e2b659;
+  --xmas-gold-text: #ecc572;
+  --xmas-gold-soft: #57441b;
+
+  --xmas-glass-bg: rgba(29, 37, 33, 0.86);
+  --xmas-glass-bg-strong: rgba(29, 37, 33, 0.94);
+  --xmas-glass-border: rgba(226, 182, 89, 0.30);
+  --xmas-card-accent: rgba(109, 184, 145, 0.55);
+  --xmas-card-gold-border: rgba(226, 182, 89, 0.42);
+  --xmas-float-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.55), 0 4px 14px -4px rgba(0, 0, 0, 0.35);
+  --xmas-card-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.28);
+  --xmas-snow-primary: rgba(245, 239, 230, 0.40);
+  --xmas-snow-accent: rgba(226, 182, 89, 0.38);
+
+  /* Cartoon SVG palette (dark winter twilight) */
+  --xmas-svg-sky: #1a2823;
+  --xmas-svg-sky-deep: #111b17;
+  --xmas-svg-snow: #ebe4d8;
+  --xmas-svg-tree: #2f7053;
+  --xmas-svg-tree-deep: #1e4b37;
+  --xmas-svg-santa-red: #c94c4d;
+  --xmas-svg-santa-trim: #f5efe6;
+  --xmas-svg-santa-skin: #eabca0;
+  --xmas-svg-reindeer: #b37a52;
+  --xmas-svg-reindeer-light: #d6a985;
+  --xmas-svg-sleigh: #9e2a2b;
+  --xmas-svg-gold: #e2b659;
+  --xmas-svg-carrot: #eb8544;
+  --xmas-svg-blush: #e5989b;
+  --xmas-svg-stroke: #101513;
+
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.55), 0 4px 10px rgba(0, 0, 0, 0.35);
+  --shadow-glow-gold: 0 0 6px 0 rgba(226, 182, 89, 0.42);
+}
+
+/* CLS slot reservation while lazy ChristmasHeroBanner loads */
+.vmx-xmas-hero-slot {
+  min-height: 220px;
+  margin-bottom: var(--space-4);
+}

@@ -55,6 +55,8 @@ import { keyAnswerLocked, answeredCount, practicePreset, leavesReader, questionP
 // class (STABILITY rule 5) and removes a runtime <style> injection —
 // the sheet now loads in <head> before JS runs (better FOUC behavior).
 import './styles.css';
+import './themes/christmas/tokens.css';
+import { SEASON_STORAGE_KEY, SEASON_PREF_AUTO, SEASON_CHRISTMAS, SEASON_OFF, XMAS_WELCOME_KEY, effectiveSeason, readSeasonQuery } from './lib/seasonal-theme.js';
 // The landing and back-office sheets are imported by LandingView and
 // AdminView, so their lazy chunks carry them and a student's boot does not
 // (tests/unit/boot-weight.test.mjs). The two app-wide rules the landing sheet
@@ -244,6 +246,8 @@ const INFLIGHT_SAVE_FAILED = 'บันทึกคำตอบลงเคร�
 // SyntaxErrors polluting every local verification sweep.
 const Analytics = lazyWithRetry(() => import('@vercel/analytics/react'), (m) => ({ default: m.Analytics }));
 const SpeedInsights = lazyWithRetry(() => import('@vercel/speed-insights/react'), (m) => ({ default: m.SpeedInsights }));
+const ChristmasWelcomePopup = lazyWithRetry(() => import('./components/christmas/ChristmasWelcomePopup.jsx'));
+const ChristmasSnow = lazyWithRetry(() => import('./components/christmas/ChristmasSnow.jsx'));
 // Mochi voice ships dark: only admins ask the server whether it is on, so no
 // one else downloads the panel or calls the route. Flip to true (and set
 // MOCHI_VOICE_OPEN=1 on the server) to open it to every signed-in student.
@@ -1188,6 +1192,7 @@ export default function App() {
       // Confetti is cosmetic, but its import is a bare .then() in ResultsView,
       // so a 404 there is an unhandled rejection on the score screen.
       import('./lib/confetti.js').catch(() => {});
+      import('./components/christmas/ChristmasResultGreeting.jsx').catch(() => {});
     }
   }, [view]);
 
@@ -1391,6 +1396,10 @@ export default function App() {
   // ocean / plum / cherry / mono / forest. Stored in localStorage so
   // preference is per-device.
   const [palette, setPalette] = useLocalStorage('vmx-palette', 'default');
+  const [seasonPref, setSeasonPref] = useLocalStorage(SEASON_STORAGE_KEY, SEASON_PREF_AUTO);
+  const [seasonQuery] = useState(() => readSeasonQuery());
+  const season = effectiveSeason(seasonPref, { queryOverride: seasonQuery });
+  const [xmasWelcomeSeen, setXmasWelcomeSeen] = useLocalStorage(XMAS_WELCOME_KEY, false);
   const [analyticsReady, setAnalyticsReady] = useState(false);
   useEffect(() => {
     if (!analyticsAllowed || analyticsReady || IS_LOCAL_HOST) return;
@@ -1511,8 +1520,14 @@ export default function App() {
     // (the anti-FOUC inline script in index.html sets them for first paint;
     // this keeps the overscroll/landing area correct after a theme switch).
     d.style.colorScheme = theme;
-    d.style.background = PALETTES[theme === 'dark' ? 'dark' : 'light'].bg;
-  }, [theme, visit.theme, themePref]);
+    if (season === SEASON_CHRISTMAS) {
+      d.setAttribute('data-season', SEASON_CHRISTMAS);
+      d.style.background = 'var(--clr-bg)';
+    } else {
+      d.removeAttribute('data-season');
+      d.style.background = PALETTES[theme === 'dark' ? 'dark' : 'light'].bg;
+    }
+  }, [theme, visit.theme, themePref, season]);
   useEffect(() => {
     if (palette && palette !== 'default') {
       document.documentElement.setAttribute('data-palette', palette);
@@ -3422,6 +3437,8 @@ export default function App() {
             hasSupabase={hasSupabase}
             theme={theme}
             onToggleTheme={() => setTheme((th) => (th === 'dark' ? 'light' : 'dark'))}
+            season={season}
+            onToggleSeason={() => setSeasonPref(season === SEASON_CHRISTMAS ? SEASON_OFF : SEASON_CHRISTMAS)}
             lang={landingLang}
             onSetLang={setLandingLang}
             consent={consent}
@@ -3430,6 +3447,20 @@ export default function App() {
           <ViewEntry view={view} returnScrollRef={returnScrollRef} />
         </Suspense>
         </ErrorBoundary>
+        {season === SEASON_CHRISTMAS && (
+          <Suspense fallback={null}>
+            <ChristmasSnow routeKey="landing" />
+          </Suspense>
+        )}
+        {season === SEASON_CHRISTMAS && !xmasWelcomeSeen && consent !== 'ask' && (
+          <Suspense fallback={null}>
+            <ChristmasWelcomePopup
+              lang={landingLang}
+              onDismiss={() => setXmasWelcomeSeen(true)}
+              onUseMainTheme={() => { setSeasonPref(SEASON_OFF); setXmasWelcomeSeen(true); }}
+            />
+          </Suspense>
+        )}
         {analyticsAllowed && analyticsReady && !IS_LOCAL_HOST && (
           <OptionalFeature>
             <Analytics />
@@ -3498,6 +3529,7 @@ export default function App() {
             scaffold={Boolean(YEARS.find((year) => year.id === selectedYear)?.scaffold)}
             setPaletteOpen={setPaletteOpen}
             selectedYear={selectedYear}
+            season={season}
           />
         )}
         <div className="vmx-container">
@@ -3557,6 +3589,8 @@ export default function App() {
               setTheme={setTheme}
               palette={palette}
               setPalette={setPalette}
+              season={season}
+              setSeasonPref={setSeasonPref}
               uiLang={landingLang}
               setUiLang={setLandingLang}
             />
@@ -3632,7 +3666,7 @@ export default function App() {
               {AUTH_REQUIRED_VIEWS.has(view) && !user && (
                 <AuthRequiredState page={viewTitle(view)} onSignIn={() => setView('auth')} onHome={goHome} />
               )}
-              {view === 'home' && <HomeView {...{ setView, setMode, setSubject, setTopic, setPracticeMode, setNumQuestions, setUseTimer, setTimePerQ, startExam, replayQuestions, srCards, bookmarks, customQuestions, user, profile, readingChecklist, onlineCount, onlineStatus, selectedYear, setSelectedYear, selectedPhase, setSelectedPhase, phaseStatus, pendingResume: resumeBusy && pendingResume ? { ...pendingResume, busy: true } : pendingResume, resumePendingExam, dismissPendingExam, history, streakData, setFeedbackPrefill, onSketch: () => setSketchOpen(true), onVoiceSettings: () => setVoiceSettingsOpen(true), onOpenTour: openTour, isAdmin, accountUnread: isAccountUnread(Boolean(user), userDataSync), accountReading: Boolean(user) && !userDataSync.lastSyncedAt && !userDataSync.recovery && !isAccountUnread(Boolean(user), userDataSync) }} onStartPanic={startPanicSession} onStartSubjectPanic={startSubjectPanic} onOpenWrapUp={openWrapUp} />}
+              {view === 'home' && <HomeView {...{ setView, setMode, setSubject, setTopic, setPracticeMode, setNumQuestions, setUseTimer, setTimePerQ, startExam, replayQuestions, srCards, bookmarks, customQuestions, user, profile, readingChecklist, onlineCount, onlineStatus, selectedYear, setSelectedYear, selectedPhase, setSelectedPhase, phaseStatus, pendingResume: resumeBusy && pendingResume ? { ...pendingResume, busy: true } : pendingResume, resumePendingExam, dismissPendingExam, history, streakData, setFeedbackPrefill, onSketch: () => setSketchOpen(true), onVoiceSettings: () => setVoiceSettingsOpen(true), onOpenTour: openTour, isAdmin, accountUnread: isAccountUnread(Boolean(user), userDataSync), accountReading: Boolean(user) && !userDataSync.lastSyncedAt && !userDataSync.recovery && !isAccountUnread(Boolean(user), userDataSync), season, setSeasonPref }} onStartPanic={startPanicSession} onStartSubjectPanic={startSubjectPanic} onOpenWrapUp={openWrapUp} />}
               {view === 'auth' && hasSupabase && <AuthView onBack={goHome} onSuccess={goHome} user={user} />}
               {view === 'auth' && !hasSupabase && <AuthUnavailableState onHome={goHome} />}
               {view === 'groups' && user && <GroupsView {...{ user, profile, goHome, setActiveGroup, setView }} />}
@@ -3660,7 +3694,7 @@ export default function App() {
               {view === 'config' && <ConfigView {...{ practiceMode, setPracticeMode, subject, setSubject, topic, setTopic, numQuestions, setNumQuestions, useTimer, setUseTimer, timePerQ, setTimePerQ, questionCategory, setQuestionCategory, instantFeedback, setInstantFeedback, startExam, goHome, mode, setMode, selectedYear, selectedPhase, panicPending, setPanicPending }} hasHistory={(history?.length || 0) > 0} showCategoryPicker={categoryPickerShown(subject, practiceMode)} availableCount={configAvailableCount} availablePool={configServedPool} pastOnly={configPastOnly} setPastOnly={configPastShown ? setPastOnly : null} pastCount={configPastCount} onBack={goBackFromConfig} />}
               {view === 'exam' && !currentQ && <ViewFallback />}
               {view === 'exam' && currentQ && <ExamView {...{ currentQ, currentIdx, questions, questionDeadline, timedOutIdx, useTimer, isBookmarked, toggleBookmark, currentAnswer, answerCurrent, nextQ, prevQ, jumpToQ, notes: notesView, setNote, answers, bookmarks, user, goHome, selectedYear, selectedPhase, mode, instantFeedback, onOpenWiki: openWiki, sessionId: examSessionId }} />}
-              {view === 'results' && <ResultsView {...{ score, questions, answers, goHome, setView, mode, useTimer, selectedYear, selectedPhase, startExam, setSubject, setTopic, setPracticeMode, setMode, setNumQuestions, setUseTimer, replayQuestions: replayWrongRound, challengeSender, sessionKind, pastOnly: sessionPastOnly, examStartTime, completedAt: session.completedAt ?? completedAtRef.current, saveStatus: examSaveStatus, sessionId: examSessionId, freshFinishRef }} />}
+              {view === 'results' && <ResultsView {...{ score, questions, answers, goHome, setView, mode, useTimer, selectedYear, selectedPhase, startExam, setSubject, setTopic, setPracticeMode, setMode, setNumQuestions, setUseTimer, replayQuestions: replayWrongRound, challengeSender, sessionKind, pastOnly: sessionPastOnly, examStartTime, completedAt: session.completedAt ?? completedAtRef.current, saveStatus: examSaveStatus, sessionId: examSessionId, freshFinishRef, season }} />}
               {view === 'review' && <ReviewView {...{ questions, answers, bookmarks, toggleBookmark, goHome, setView, notes: notesView, setNote, user, selectedYear, selectedPhase, onOpenWiki: openWiki }} />}
               {view === 'sr-session' && <SRSessionView key={user?.id || 'guest'} ownerId={user?.id || null} {...{ srCards, setSrCards, goHome, customQuestions, selectedYear, selectedPhase, qbReady, qbRevision, loadAllYears, onOpenWiki: openWiki, history, startExam }} />}
               {view === 'dashboard' && <DashboardView key={user?.id || 'guest'} ownerId={user?.id || null} recoveryArchive={userDataSync.recoveryArchive} accountUnread={isAccountUnread(Boolean(user), userDataSync)} onRetrySync={userDataSync.retry} {...{ analytics, bookmarks, setHistory, setBookmarks, setSrCards, setNotes, setCustomQuestions, setStreakData, setPracticeMode, setView, setMode, setSubject, setTopic, history, notes, srCards, streak: streakShown(streakData), streakData, customQuestions, selectedYear, selectedPhase, readingChecklist, pendingExamResults, restoreUserData: changeUserData }} />}
@@ -3881,6 +3915,22 @@ export default function App() {
         <OptionalFeature label="คุยกับ Mochi">
           <MochiVoice onTypeInstead={() => setPaletteOpen(true)} />
         </OptionalFeature>
+      )}
+
+      {season === SEASON_CHRISTMAS && !FOCUS_VIEWS.has(view) && (
+        <Suspense fallback={null}>
+          <ChristmasSnow routeKey={view} />
+        </Suspense>
+      )}
+
+      {season === SEASON_CHRISTMAS && !xmasWelcomeSeen && view === 'home' && !pendingResume && !wall.welcome && !tourOpen && !(user && !identityClosed && ((profile?.id === user.id && profile?.created_at && !user.user_metadata?.identity_intro_done) || identityShown === user.id)) && (
+        <Suspense fallback={null}>
+          <ChristmasWelcomePopup
+            lang={landingLang}
+            onDismiss={() => setXmasWelcomeSeen(true)}
+            onUseMainTheme={() => { setSeasonPref(SEASON_OFF); setXmasWelcomeSeen(true); }}
+          />
+        </Suspense>
       )}
 
       {/* Anonymous, privacy-preserving usage signal so Palm can see
