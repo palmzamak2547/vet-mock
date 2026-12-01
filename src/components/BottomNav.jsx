@@ -13,7 +13,7 @@ import React from 'react';
 import { navItemsFor, runNav, isNavActive } from '../lib/nav.js';
 import NavIcon from './NavIcon.jsx';
 
-export default function BottomNav({ view, handlers }) {
+export default function BottomNav({ view, handlers, intentFor }) {
   return (
     <nav className="vmx-bottom-nav" aria-label="เมนูหลัก">
       {navItemsFor('bar').map((item) => {
@@ -24,6 +24,7 @@ export default function BottomNav({ view, handlers }) {
             type="button"
             className={`vmx-bottom-nav-item ${active ? 'active' : ''}`}
             aria-current={active ? 'page' : undefined}
+            {...intentFor?.(item.id)}
             onClick={() => runNav(item.id, handlers)}
           >
             {/* The pill behind the icon is the phone-side twin of the

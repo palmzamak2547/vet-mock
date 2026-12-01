@@ -115,7 +115,7 @@ import {
   KnowledgeView, ReadingChecklistView, FacultyView, PrivacyView,
   AccountSettingsView, ProfileView, IdentityStep, OfflineGameView, MochiView, PomodoroView,
   RaceView, PdfAnnotateView, ImageOcclusionView, PhaseWrappedView,
-  useIdlePrefetch,
+  useIdlePrefetch, viewIntentProps,
 } from './app/lazy-views.js';
 
 // VetCalculator — clinical math modal (RER, fluid, drug dose, transfusion,
@@ -1380,6 +1380,33 @@ export default function App() {
   // ocean / plum / cherry / mono / forest. Stored in localStorage so
   // preference is per-device.
   const [palette, setPalette] = useLocalStorage('vmx-palette', 'default');
+  const [analyticsReady, setAnalyticsReady] = useState(false);
+  useEffect(() => {
+    if (!analyticsAllowed || analyticsReady || IS_LOCAL_HOST) return;
+    let first, second, idle, timer;
+    const enable = () => setAnalyticsReady(true);
+    const queue = () => {
+      if (typeof window.requestIdleCallback === 'function') {
+        idle = window.requestIdleCallback(enable, { timeout: 2000 });
+      } else {
+        timer = setTimeout(enable, 0);
+      }
+    };
+    // Let the shell paint before downloading the consented analytics chunks.
+    if (typeof requestAnimationFrame === 'function') {
+      first = requestAnimationFrame(() => {
+        second = requestAnimationFrame(queue);
+      });
+    } else {
+      queue();
+    }
+    return () => {
+      if (first !== undefined) cancelAnimationFrame(first);
+      if (second !== undefined) cancelAnimationFrame(second);
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+      clearTimeout(timer);
+    };
+  }, [analyticsAllowed, analyticsReady]);
   const {
     data: {
       bookmarks,
@@ -3065,6 +3092,10 @@ export default function App() {
     setView('year-select');
   };
   const navHandlers = { setView, goHome, setSubject, setPracticeMode, setMode, onMockExam: navMockExam };
+  const navIntent = (id) => {
+    const next = id === 'mock-exam' ? (selectedYearStored == null ? 'year-select' : 'config') : id;
+    return next === view ? undefined : viewIntentProps(next);
+  };
 
   // Replay an arbitrary slice of questions as a fresh exam round.
   // Used by ResultsView "redo wrong" — passes the wrong-only subset.
@@ -3182,7 +3213,8 @@ export default function App() {
     try { window.localStorage?.setItem('vmx-seen-landing', '1'); } catch {}
     setView(next);
   };
-  const landingEnterApp = () => leaveLandingTo(selectedYearStored == null ? 'year-select' : 'home');
+  const landingEntry = selectedYearStored == null ? 'year-select' : 'home';
+  const landingEnterApp = () => leaveLandingTo(landingEntry);
 
   // ── Landing CTAs land where they promise ─────────────────────────────
   // Every landing CTA used to call onEnterApp, so "Start a Mock Exam",
@@ -3359,6 +3391,7 @@ export default function App() {
         <Suspense fallback={<ViewFallback />}>
           <LandingView
             onEnterApp={landingLocked ? toWall : landingEnterApp}
+            enterIntent={landingLocked ? undefined : viewIntentProps(landingEntry)}
             onStartMockExam={landingLocked ? toWall : () => goLanding({ kind: 'mock-exam' })}
             onStartPanic={landingLocked ? toWall : (timeKey) => goLanding({ kind: 'panic', timeKey })}
             onOpenLab={landingLocked ? toWall : () => goLanding({ kind: 'lab' })}
@@ -3379,7 +3412,7 @@ export default function App() {
           <ViewEntry view={view} returnScrollRef={returnScrollRef} />
         </Suspense>
         </ErrorBoundary>
-        {analyticsAllowed && !IS_LOCAL_HOST && (
+        {analyticsAllowed && analyticsReady && !IS_LOCAL_HOST && (
           <OptionalFeature>
             <Analytics />
             <SpeedInsights />
@@ -3441,6 +3474,7 @@ export default function App() {
             setPracticeMode={setPracticeMode}
             setMode={setMode}
             onMockExam={navMockExam}
+            intentFor={navIntent}
             signedIn={!!user}
             hasSupabase={hasSupabase}
             scaffold={Boolean(YEARS.find((year) => year.id === selectedYear)?.scaffold)}
@@ -3692,7 +3726,7 @@ export default function App() {
           {FOOTER_VIEWS.has(view) && <Footer setView={setView} />}
           {/* Mobile primary nav (<1024px, CSS-gated). Same destinations as the
               desktop Sidebar (lib/nav.js); hidden mid-exam via the same gate. */}
-          {!FOCUS_VIEWS.has(view) && <BottomNav view={view} handlers={navHandlers} />}
+          {!FOCUS_VIEWS.has(view) && <BottomNav view={view} handlers={navHandlers} intentFor={navIntent} />}
 
           {/* Floating clinical-math FAB — visible on every view except
               auth (we want to nudge users to log in, not show them tools
@@ -3838,7 +3872,7 @@ export default function App() {
           (or was never asked, e.g. deep-linked past the landing, where
           we default to the prior always-on behaviour to avoid silently
           dropping the existing signal for returning users). */}
-      {analyticsAllowed && !IS_LOCAL_HOST && (
+      {analyticsAllowed && analyticsReady && !IS_LOCAL_HOST && (
         <OptionalFeature>
           <Analytics />
           <SpeedInsights />

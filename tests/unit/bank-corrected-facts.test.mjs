@@ -6,7 +6,8 @@
 // before, so an edit or a re-ingest that brings it back is caught. Seven
 // Zoonoses and Aquatic rows (one key changed): 25 Nov 2026. Milk 207227: 29 Nov.
 // FIQC 106246 and its wrap-up line: 30 Nov. Equine Repro 105557, 105550 and the
-// pyometra wrap-up line: 30 Nov.
+// pyometra wrap-up line: 30 Nov. Avian Medicine 105789, 105791, 105792, 218242,
+// 218243, 218260: 1 Dec.
 // ============================================================
 
 import assert from 'node:assert/strict';
@@ -126,4 +127,64 @@ test('eqrepro 105557 and 105550 let cloprostenol contract the uterus, and the py
   const pyo = JSON.stringify(EQREPRO_FINAL).match(/Pyometra ตรวจทางทวารหนัก[^"]*/g) || [];
   assert.equal(pyo.length, 1, 'one pyometra line in the Equine Repro final wrap-up');
   assert.match(pyo[0], /ให้ทางเดินสืบพันธุ์กำจัดเชื้อได้ดีขึ้น/);
+});
+
+// The ORT vaccine in use is inactivated, for breeders, and not imported; the live
+// one is experimental. With no vaccination here a seropositive bird has met the
+// organism, so serology follows the flock's status. The old line called ELISA of
+// little use.
+test('avian 105789 calls the ORT vaccine inactivated and keeps serology useful', async () => {
+  const q = await row('questions-y5-avian-2026-b.js', 'avian-medicine', 105789);
+  assert.match(q.explain, /เป็นวัคซีนเชื้อตาย ใช้ในไก่พันธุ์เป็นหลัก/);
+  assert.match(q.explain, /วัคซีนเชื้อเป็นยังเป็นงานทดลอง/);
+  assert.match(q.explain, /ผลซีรัมจึงใช้ติดตามสภาวะโรคในฝูงได้/);
+  assert.match(q.explain, /\n\n❌ ทำไมข้ออื่นผิด\n/);
+  assert.doesNotMatch(q.explain, /ไม่ค่อยมีประโยชน์/);
+  assert.doesNotMatch(q.explain, /ไม่มีวัคซีนเชื้อเป็นเช่นเดียวกับ infectious coryza/);
+});
+
+// The filter method passes Campylobacter because it is small and motile: it swims
+// through the pores onto the agar. The old line credited its spiral shape.
+test('avian 105791 credits motility and size for passing the filter, not shape', async () => {
+  const q = await row('questions-y5-avian-2026-b.js', 'avian-medicine', 105791);
+  assert.match(q.explain, /เคลื่อนที่ได้ดีด้วย flagella/);
+  assert.match(q.explain, /ตัวคัดแยกจึงเป็นการเคลื่อนที่และขนาดของเชื้อ/);
+  assert.doesNotMatch(q.explain, /มีรูปร่างเป็นเกลียว/);
+  assert.doesNotMatch(q.explain, /ใช้รูปร่างของเชื้อเป็นตัวคัดแยก/);
+});
+
+// ORT grows in 5-10% CO2. Campylobacter is microaerophilic (O2 5%, CO2 10%,
+// N2 85%); the old line put both under the CO2 requirement.
+test('avian 105792 gives Campylobacter its microaerophilic mix', async () => {
+  const q = await row('questions-y5-avian-2026-b.js', 'avian-medicine', 105792);
+  assert.match(q.explain, /เชื้อ Gram negative ที่ต้องการ CO2 5-10% คือ ORT ส่วน Campylobacter/);
+  assert.match(q.explain, /microaerophilic คือ O2 5%, CO2 10% และ N2 85%/);
+  assert.doesNotMatch(q.explain, /คือ ORT และ Campylobacter ซึ่งเป็น Gram negative/);
+});
+
+// Mycotoxins together are usually synergistic, and some pairs are additive. The
+// old lines ruled an exact sum out.
+test('avian 218242 lets some mycotoxin pairs be additive', async () => {
+  const q = await row('questions-y5-avian-pastpaper.js', 'avian-medicine', 218242);
+  assert.match(q.explain, /รุนแรงกว่าผลรวมของแต่ละชนิด แม้บางคู่จะเป็นแบบบวกกันพอดี \(additive\)/);
+  assert.match(q.explain, /เท่ากับผลรวมพอดี: พบได้ในบางคู่/);
+  assert.doesNotMatch(q.explain, /หนึ่งบวกหนึ่งมากกว่าสอง/);
+  assert.doesNotMatch(q.explain, /ผลรวมจริงมักมากกว่าการบวกกันตรงๆ/);
+});
+
+// Feed ingredients are the main source of mycotoxins and mould in the house the
+// lesser one. The old lines said "very little".
+test('avian 218243 calls mould in the house the lesser source, not very little', async () => {
+  const q = await row('questions-y5-avian-pastpaper.js', 'avian-medicine', 218243);
+  assert.match(q.explain, /ส่วนที่เกิดจากเชื้อราในฟาร์มเองมีน้อยกว่า/);
+  assert.match(q.explain, /เชื้อราในโรงเรือน: เป็นแหล่งรอง ไม่ใช่แหล่งหลัก/);
+  assert.doesNotMatch(q.explain, /มีน้อยมาก/);
+});
+
+// Histomoniasis is seen more in backyard and poorly kept flocks than on standard
+// farms. "Almost never on standard farms" is in no source.
+test('avian 218260 no longer says histomoniasis is almost absent from standard farms', async () => {
+  const q = await row('questions-y5-avian-2026-d.js', 'avian-medicine', 218260);
+  assert.match(q.explain, /มากกว่าฟาร์มมาตรฐาน/);
+  assert.doesNotMatch(q.explain, /แทบไม่พบในฟาร์มมาตรฐาน/);
 });

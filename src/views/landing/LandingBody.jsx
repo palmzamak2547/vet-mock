@@ -371,7 +371,7 @@ function Hero({ p }) {
           </h1>
           <p className="lp-hero-sub lp-in" style={{ '--i': 6 }}>{t.heroSub}</p>
           <div className="lp-hero-ctas lp-in" style={{ '--i': 7 }}>
-            <button type="button" onClick={p.portal(p.onEnterApp)} className="vmx-btn vmx-btn-primary lp-cta-main lp-cta-glow">
+            <button type="button" {...p.enterIntent} onClick={p.portal(p.onEnterApp)} className="vmx-btn vmx-btn-primary lp-cta-main lp-cta-glow">
               {t.heroCta1} <span aria-hidden="true">→</span>
             </button>
             <a href="#subjects" className="vmx-btn vmx-btn-ghost lp-cta-ghost">{t.heroCta2}</a>
@@ -530,7 +530,7 @@ function Wall({ p }) {
               </span>
               {t.wallFreePost}
             </p>
-            <button type="button" className="vmx-btn vmx-btn-primary lp-cta-main" onClick={p.portal(p.onEnterApp)}>{t.start} <span aria-hidden="true">→</span></button>
+            <button type="button" className="vmx-btn vmx-btn-primary lp-cta-main" {...p.enterIntent} onClick={p.portal(p.onEnterApp)}>{t.start} <span aria-hidden="true">→</span></button>
           </div>
         </div>
       </div>
@@ -1010,7 +1010,7 @@ function YourHome({ p }) {
         <div className="lp-reveal">
           <h2 className="lp-h2 lp-home-title">{t.progHead}</h2>
           <p className="lp-lead">{t.progSub}</p>
-          <button type="button" onClick={p.portal(p.onEnterApp)} className="vmx-btn vmx-btn-primary lp-cta-main">{t.start} <span aria-hidden="true">→</span></button>
+          <button type="button" {...p.enterIntent} onClick={p.portal(p.onEnterApp)} className="vmx-btn vmx-btn-primary lp-cta-main">{t.start} <span aria-hidden="true">→</span></button>
         </div>
         <figure className="lp-devices lp-reveal">
           <div className="lp-shot">
@@ -1064,7 +1064,7 @@ function FinalCta({ p }) {
             ))}
           </h2>
           <div className="lp-final-ctas">
-            <button type="button" onClick={p.portal(p.onEnterApp)} className="vmx-btn lp-cta-light">{t.cta1} <span aria-hidden="true">→</span></button>
+            <button type="button" {...p.enterIntent} onClick={p.portal(p.onEnterApp)} className="vmx-btn lp-cta-light">{t.cta1} <span aria-hidden="true">→</span></button>
             <a href="#subjects" className="lp-link-light">{t.cta2}</a>
           </div>
         </div>
