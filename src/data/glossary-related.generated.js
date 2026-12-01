@@ -3488,7 +3488,7 @@ const LEAVES = [
  [105070],
  // end ["infectious coryza|avian","avian-medicine","avian-nd"]
  // ["infectious coryza|avian","avian-medicine","avian-ort"]
- [105789,105819],
+ [105819],
  // end ["infectious coryza|avian","avian-medicine","avian-ort"]
  // ["infectious coryza|avian","avian-medicine","avian-pox"]
  [105080],
