@@ -8,7 +8,7 @@
 //   npm run perf -- --only=wiki      one scenario (journey, wiki); nothing is written
 //   npm run perf -- --url=http://127.0.0.1:4173   measure a server that is already running
 // Flags: --runs=N (default 5)  --cpu=N CPU slowdown (default 4)  --no-confirm (no second look at a
-// slower scenario)  --headless (numbers only)
+// slower scenario)  --headless (numbers only)  --design=glass|classic (seed the appearance)
 //
 // Never in CI. A GitHub runner has no GPU, and headless Chromium ticks transform and opacity
 // animations on the main thread, so a timing taken there says nothing about a phone. This runs
@@ -56,6 +56,7 @@ const HEADLESS = has('headless');
 const UPDATE = has('update');
 const CONFIRM = !has('no-confirm');
 const URL_ARG = opt('url', '');
+const DESIGN = opt('design', null);
 const BASELINE = path.join(ROOT, 'perf-baseline.json');
 const VIEWPORT = { width: 390, height: 844 };
 const DPR = 3;
@@ -94,10 +95,11 @@ async function startServer() {
 // ── In the page ────────────────────────────────────────────────────────
 
 /** A signed-out student of year 4 who has accepted essential cookies: what the e2e suite seeds for Home. */
-function seed() {
+function seed(design) {
   try {
     window.localStorage.setItem('vmx-selected-year', '4');
     window.localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+    if (design) window.localStorage.setItem('vmx-design', design);
   } catch { /* storage is optional */ }
 }
 
@@ -282,7 +284,7 @@ const SCENARIOS = {
     const results = await timed(
       page,
       () => page.getByRole('button', { name: /ดูผลลัพธ์/ }).click(),
-      () => page.getByText(/Auto-graded Score|Writing Practice Done|คะแนนตรวจอัตโนมัติ|ฝึกข้อเขียนเสร็จแล้ว/).waitFor(),
+      () => page.getByRole('region', { name: 'ผลชุดนี้' }).waitFor(),
     );
     interactions.push(results);
     put(out, 'results', results, { p95: 'openP95', over50: 'openOver50' });
@@ -314,7 +316,7 @@ async function runOnce(browser, base, name) {
     serviceWorkers: 'block', locale: 'th-TH', timezoneId: 'Asia/Bangkok',
   });
   await context.addInitScript(installPinnedCalendar, { pinned: Date.parse(PINNED_NOW) });
-  await context.addInitScript(seed);
+  await context.addInitScript(seed, DESIGN);
   await context.addInitScript(observe);
   const origin = new URL(base).origin;
   // Nothing outside the preview server is reached, so the network cannot move a number.
@@ -341,7 +343,7 @@ async function measure(browser, base, names, runs, into) {
         result = await runOnce(browser, base, name);
       } catch (error) {
         console.log('failed');
-        throw new Error(`scenario "${name}" broke on run ${i + 1}: ${String(error.message || error).split('\n')[0]}\n(the app changed under it? the steps are in scripts/perf.mjs)`);
+        throw new Error(`scenario "${name}" broke on run ${i + 1}`, { cause: error });
       }
       console.log(`${((Date.now() - t0) / 1000).toFixed(1)} s${result.errors.length ? `, ${result.errors.length} page error(s): ${result.errors[0]}` : ''}`);
       for (const [metric, value] of Object.entries(result.metrics)) (into[name][metric] ||= []).push(value);
@@ -375,6 +377,10 @@ function onBattery() {
 }
 
 async function main() {
+  if ((DESIGN !== null || has('design')) && DESIGN !== 'glass' && DESIGN !== 'classic') {
+    console.error('perf: expected --design=glass or --design=classic');
+    process.exit(2);
+  }
   const names = Object.keys(SCENARIOS).filter((n) => !ONLY || ONLY.includes(n));
   if (!names.length) { console.error(`perf: no scenario matches --only=${ONLY} (have ${Object.keys(SCENARIOS).join(', ')})`); process.exit(2); }
   if (ONLY && UPDATE) { console.error('perf: --update measures every scenario; drop --only'); process.exit(2); }
@@ -490,6 +496,6 @@ async function main() {
 }
 
 main().then((code) => { process.exitCode = code; }, (error) => {
-  console.error(`perf: ${error.stack || error.message}`);
+  console.error('perf:', error);
   process.exitCode = 2;
 });

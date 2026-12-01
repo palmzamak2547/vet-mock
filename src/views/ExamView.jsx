@@ -369,7 +369,7 @@ function NavGrid({ questions, answers, bookmarks, currentIdx, onJump, onClose })
             </div>
           </div>
           <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontVariantNumeric: 'tabular-nums' }}>
-            ตอบแล้ว <strong style={{ color: 'var(--clr-sage-text)' }}>{answered}</strong>/{questions.length}, เหลือ {remaining}
+            ตอบแล้ว <strong className="vmx-exam-map-count">{answered}</strong>/{questions.length}, เหลือ {remaining}
           </div>
         </div>
 

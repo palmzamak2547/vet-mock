@@ -13,8 +13,11 @@ import { readUiLang, showInterfaceIn } from './lib/ui-lang.js';
 import './lib/dom-compat.js';
 import './lib/app-lifecycle.js';
 import './styles.css';
+import './styles-glass-shell.css';
+import { followDesignStorage } from './lib/design-preference.js';
 
 function AtlasShell() {
+  useEffect(() => followDesignStorage(), []);
   const [themePref, setThemePref] = useLocalStorage('vmx-theme', THEME_SYSTEM);
   const theme = effectiveTheme(themePref, useSystemDark());
   useEffect(() => {

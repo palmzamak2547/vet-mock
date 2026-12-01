@@ -251,8 +251,8 @@ test('inside the Android app with the app layer unreachable: the app still start
 
 // The theme panel on a page that shows the header's theme button (the same page motion-integration opens).
 const THEME_PAGE = '/wiki/zoonoses/zoo-rabies';
-const themeButton = (page) => page.getByRole('button', { name: 'ตัวเลือกธีม จานสี และภาษา', exact: true });
-const themePanel = (page) => page.getByRole('dialog', { name: 'ตั้งค่าธีม จานสี และภาษา', exact: true });
+const themeButton = (page) => page.getByRole('button', { name: 'ตั้งค่าหน้าตาแอป', exact: true });
+const themePanel = (page) => page.getByRole('dialog', { name: 'ตั้งค่าหน้าตาแอป', exact: true });
 
 test('the motion settings arrive with the theme panel, in the row that held their place', async ({ page }) => {
   let release;

@@ -349,7 +349,7 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
   }
 
   return (
-    <div className="vmx-modal-overlay" onClick={dismiss}>
+    <div className="vmx-modal-overlay vmx-editor-overlay" onClick={dismiss}>
       <div
         ref={dialogRef}
         className={`vmx-modal vmx-annot vmx-fs-target${fullscreen.on ? ' is-fullscreen' : ''}`}

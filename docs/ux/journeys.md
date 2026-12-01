@@ -151,12 +151,59 @@ quest countdowns (Duolingo), lives that gate practice (Mimo).
 
 ## 4. Performance baseline
 
-Not measured yet (2026-10-22). The machine-wide heavy-job queue (C:\dev\HEAVY-GATE-RULE.md) never
-reached the baseline run on 21 Oct; the harness is written (work/ux-journeys/perf/run.mjs: headed Chromium
-with GPU, 4x CPU, 390x844 touch; WebKit iPhone 13 for load metrics) and has not run end to end.
-Consequence: no PR that could cost frames (glass, motion, view transitions; item 11) ships before this
-baseline exists. Release 5.159.0 (items 1-3) changes one grid track, a button order and one note with a
-button, none of which runs per frame.
+Measured 2026-12-01 on base `51c9dd62d` with the uncommitted design changes. The harness is `npm run perf` (`scripts/perf.mjs`), using headed Chromium 153.0.8010.12, 4× CPU throttling, a 390×844 touch viewport and a display at about 164 Hz. Values are medians of five runs, with ten samples where slower scenarios were pooled with a second set. Both tables use the same reference baseline.
+
+### Classic
+
+| metric | baseline | now | change | allowed | |
+|---|---|---|---|---|---|
+| answer.inp | 192 (mad 8) | 132 (mad 24, n 10) | -60 | 24 | ok |
+| home.lcp | 2096 (mad 108) | 1510 (mad 144, n 10) | -586 | 324 | ok |
+| home.scrollOver50 | 1 (mad 0) | 0 (mad 0, n 10) | -1 | 1 | ok |
+| home.scrollP95 | 12.1 (mad 0.2) | 6.2 (mad 0, n 10) | -5.9 | 6.1 | ok |
+| interactions.blocking | 200 (mad 79) | 349 (mad 86.5, n 10) | +149 | 237 | ok |
+| interactions.longTasks | 7 (mad 2) | 8 (mad 1, n 10) | +1 | 6 | ok |
+| navigate.frameOver50 | 3 (mad 0) | 4.5 (mad 0.5, n 10) | +1.5 | 1 | **SLOWER** |
+| navigate.frameP95 | 30.1 (mad 0.4) | 36.5 (mad 6.1, n 10) | +6.4 | 6.1 | **SLOWER** |
+| navigate.inp | 72 (mad 8) | 184 (mad 24, n 10) | +112 | 24 | **SLOWER** |
+| next.inp | 72 (mad 8) | 68 (mad 12, n 10) | -4 | 24 | ok |
+| practice.openOver50 | 2 (mad 0) | 2 (mad 0, n 10) | +0 | 1 | ok |
+| practice.openP95 | 24.1 (mad 0.1) | 18.2 (mad 0, n 10) | -5.9 | 6.1 | ok |
+| results.openOver50 | 3 (mad 1) | 3 (mad 0, n 10) | +0 | 3 | ok |
+| results.openP95 | 30.2 (mad 6.1) | 39.4 (mad 3.1, n 10) | +9.2 | 18.3 | ok |
+| results.scrollOver50 | 0 (mad 0) | 0 (mad 0, n 10) | +0 | 1 | ok |
+| results.scrollP95 | 12.2 (mad 0.1) | 6.2 (mad 0, n 10) | -6 | 6.1 | ok |
+| sheet.inp | 80 (mad 0) | 88 (mad 12, n 10) | +8 | 8 | ok |
+| wiki.lcp | 2148 (mad 172) | 1480 (mad 56, n 5) | -668 | 516 | ok |
+| wiki.scrollOver50 | 0 (mad 0) | 0 (mad 0, n 5) | +0 | 1 | ok |
+| wiki.scrollP95 | 12.2 (mad 0.1) | 6.9 (mad 0.6, n 5) | -5.3 | 6.1 | ok |
+
+### Glass
+
+| metric | baseline | now | change | allowed | |
+|---|---|---|---|---|---|
+| answer.inp | 192 (mad 8) | 100 (mad 12, n 10) | -92 | 24 | ok |
+| home.lcp | 2096 (mad 108) | 1390 (mad 64, n 10) | -706 | 324 | ok |
+| home.scrollOver50 | 1 (mad 0) | 0 (mad 0, n 10) | -1 | 1 | ok |
+| home.scrollP95 | 12.1 (mad 0.2) | 6.2 (mad 0, n 10) | -5.9 | 6.1 | ok |
+| interactions.blocking | 200 (mad 79) | 219 (mad 51.5, n 10) | +19 | 237 | ok |
+| interactions.longTasks | 7 (mad 2) | 7.5 (mad 1, n 10) | +0.5 | 6 | ok |
+| navigate.frameOver50 | 3 (mad 0) | 3 (mad 0.5, n 10) | +0 | 1 | ok |
+| navigate.frameP95 | 30.1 (mad 0.4) | 30.3 (mad 6, n 10) | +0.2 | 6.1 | ok |
+| navigate.inp | 72 (mad 8) | 148 (mad 28, n 10) | +76 | 24 | **SLOWER** |
+| next.inp | 72 (mad 8) | 48 (mad 8, n 10) | -24 | 24 | ok |
+| practice.openOver50 | 2 (mad 0) | 2 (mad 0, n 10) | +0 | 1 | ok |
+| practice.openP95 | 24.1 (mad 0.1) | 18.2 (mad 0, n 10) | -5.9 | 6.1 | ok |
+| results.openOver50 | 3 (mad 1) | 2 (mad 0, n 10) | -1 | 3 | ok |
+| results.openP95 | 30.2 (mad 6.1) | 30.3 (mad 3.1, n 10) | +0.1 | 18.3 | ok |
+| results.scrollOver50 | 0 (mad 0) | 0 (mad 0, n 10) | +0 | 1 | ok |
+| results.scrollP95 | 12.2 (mad 0.1) | 6.2 (mad 0, n 10) | -6 | 6.1 | ok |
+| sheet.inp | 80 (mad 0) | 80 (mad 8, n 10) | +0 | 8 | ok |
+| wiki.lcp | 2148 (mad 172) | 1472 (mad 44, n 5) | -676 | 516 | ok |
+| wiki.scrollOver50 | 0 (mad 0) | 0 (mad 0, n 5) | +0 | 1 | ok |
+| wiki.scrollP95 | 12.2 (mad 0.1) | 6.3 (mad 0.1, n 5) | -5.9 | 6.1 | ok |
+
+In this run Glass had lower median Home LCP (1,390 vs 1,510 ms) and navigation input latency (148 vs 184 ms), with navigation input above the shared baseline threshold in both designs and two additional navigation frame metrics flagged for Classic.
 
 ## 5. Ranked opportunities
 

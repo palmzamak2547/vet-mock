@@ -13,6 +13,10 @@
     <link rel="preload" href="/fonts/sarabun-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/sarabun-600.woff2" as="font" type="font/woff2" crossorigin />
     <script>
+      document.documentElement.dataset.design = 'glass';
+      try {
+        if (localStorage.getItem('vmx-design') === 'classic') document.documentElement.dataset.design = 'classic';
+      } catch (_) {}
       try {
         var theme = JSON.parse(localStorage.getItem('vmx-theme'));
         if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';

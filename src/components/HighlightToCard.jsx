@@ -52,6 +52,7 @@ function getSelectionInfo() {
 function Toast({ message }) {
   return (
     <div
+      className="vmx-card-toast"
       role="status"
       aria-live="polite"
       style={{

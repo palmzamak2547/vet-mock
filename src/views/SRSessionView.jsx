@@ -3,7 +3,7 @@ import { displayStem } from '../lib/match-stem.js';
 import '../styles-review.css';
 import DecideLines from '../components/DecideLines.jsx';
 import { MotionEnter, MotionButton } from '../components/MotionFeedback.jsx';
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react';
 import { createQuestionTiming, createReviewEvent, newStudySessionId } from '../lib/study-events.js';
 import { alertDialog } from '../lib/dialog.js';
 import { QB, SUBJECTS, loadQB, loadQBForYear, isQBYearLoaded, isQBFullyLoaded } from '../data/questions.js';
@@ -69,7 +69,7 @@ const SIZE_PRESETS = SR_SIZES.filter((n) => n !== 'all');
 // Written by HomeView's launchSR (the daily plan), read once here.
 const SR_PLAN_SIZE_KEY = 'vmx-sr-plan-size';
 
-export default function SRSessionView({ srCards, setSrCards, goHome, customQuestions = [], selectedYear = 4, selectedPhase, qbReady = true, qbRevision = 0, loadAllYears = null, onOpenWiki = null, ownerId = null, history = [], startExam = null }) {
+export default function SRSessionView({ srCards, setSrCards, goHome, customQuestions = [], selectedYear = 4, selectedPhase, qbReady = true, qbRevision = 0, loadAllYears = null, onOpenWiki = null, ownerId = null, history = [], startExam = null, onSessionActiveChange = null }) {
   // Merge in user-authored flashcards (from "Highlight → Flashcard"
   // in SummaryModal). They live in localStorage and don't trigger
   // React updates by themselves — we read on mount and let the
@@ -295,8 +295,15 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   };
   // Read-aloud for the card on screen: its front, and its เหตุผล once turned
   // over. A new card (or leaving) stops the reading of the last one.
-  const readCard = sessionCards?.[currentIdx]?.question || null;
-  const readPrefix = `sr:${readCard?.subject || ''}:${readCard?.id ?? ''}:`;
+  const currentCard = sessionCards?.[currentIdx];
+  const currentQ = currentCard?.question || null;
+  const sessionActive = Boolean(currentQ);
+  useLayoutEffect(() => {
+    if (!sessionActive) return;
+    onSessionActiveChange?.(true);
+    return () => onSessionActiveChange?.(false);
+  }, [sessionActive, onSessionActiveChange]);
+  const readPrefix = `sr:${currentQ?.subject || ''}:${currentQ?.id ?? ''}:`;
   const voice = useReadAloud(readPrefix);
   const frontRef = useRef(null);
   const backTextRef = useRef(null);
@@ -659,9 +666,6 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   }
 
   // ─── Active session ─────────────────────────────────────────────
-  const currentCard = sessionCards[currentIdx];
-  const currentQ = currentCard?.question || null;
-
   // Pressing Again is the one moment the app has proof of a gap. Hiding the
   // card for 24 hours at exactly that moment is backwards — every other SRS
   // shows it again before the session ends. The long-term schedule is still
@@ -720,7 +724,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   // arithmetic — SM-2 previewInterval or the FSRS equivalent.
 
   // Session complete
-  if (!currentQ || currentIdx >= sessionCards.length) {
+  if (!currentQ) {
     // duePool is live — every graded card has already left it, so subtracting
     // the session count again went negative and hid the continue button
     // while cards were still due.

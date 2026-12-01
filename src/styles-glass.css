@@ -1,0 +1,135 @@
+:root[data-design="glass"] {
+  --glass-base: color-mix(in srgb, var(--clr-surface) 24%, white);
+  --glass-tint: color-mix(in srgb, var(--glass-base) 84%, transparent);
+  --glass-tint-chip: color-mix(in srgb, var(--glass-base) 56.5%, transparent);
+  --glass-edge: rgb(255 255 255 / 0.85);
+  --glass-hairline: rgb(15 23 42 / 0.11);
+  --glass-solid: var(--clr-surface);
+  --glass-quiet-ink: color-mix(in srgb, var(--clr-ink) 80%, var(--clr-ink-soft));
+  --glass-accent-ink: color-mix(in srgb, var(--clr-ink) 80%, var(--clr-sage-text));
+  --glass-alert-ink: color-mix(in srgb, var(--clr-ink) 80%, var(--clr-rose-text));
+}
+
+:root[data-design="glass"][data-theme="dark"] {
+  --glass-base: color-mix(in srgb, var(--clr-surface) 24%, black);
+  --glass-tint: color-mix(in srgb, var(--glass-base) 86%, transparent);
+  --glass-tint-chip: color-mix(in srgb, var(--glass-base) 66%, transparent);
+  --glass-edge: rgb(255 255 255 / 0.25);
+  --glass-hairline: rgb(255 255 255 / 0.11);
+}
+
+/* Text menus and the read-aloud bar keep the rim over opaque paper. */
+:root[data-design="glass"] :is(.vmx-theme-panel, .vmx-tools-menu, .vmx-read-bar) {
+  --glass-paint: var(--glass-solid);
+}
+
+:root[data-design="glass"] :is(.vmx-tools-fab, .vmx-wiki-toc-return, .vmx-passage-fab, .vmx-update-notice, .vmx-case-toast, .vmx-card-toast) {
+  --glass-paint: var(--glass-tint-chip);
+}
+
+:root[data-design="glass"] :is(.vmx-passage-fab, .vmx-case-toast, .vmx-card-toast, .vmx-xp-chip,
+  .vw-pill-count, .vmx-exam-map-count, .vmx-update-notice > a, .vmx-update-notice__close) { color: var(--clr-ink) !important; }
+:root[data-design="glass"] .vmx-update-notice > a { text-decoration: underline; }
+
+/* Scrims must not contain fixed editor toasts. Sticky and moving controls
+   use tint and a rim without a live blur. */
+:root[data-design="glass"] :is(.vmx-modal-overlay, .vmx-command-bridge, .vmx-match-bank, .vmx-vetcalc-modal,
+  .vmx-wrap-index, .vmx-lasso-bar, .vmx-tools-menu, .vmx-tools-fab) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root[data-design="glass"] :is(.vmx-match-bank, .vmx-vetcalc-modal) { background: var(--clr-surface); }
+:root[data-design="glass"] .vmx-editor-overlay { --editor-scrim-blur: none; }
+
+/* The frame paints the capsule behind the controls. */
+:root[data-design="glass"] .vmx-header { border-bottom-color: transparent; }
+:root[data-design="glass"] .vmx-header-frame::before { content: ""; }
+:root[data-design="glass"] .vmx-bottom-nav { border-top-color: transparent; }
+
+/* Suspend live blur when a sheet covers the page. */
+:root[data-design="glass"] .vmx-header-frame::before,
+:root[data-design="glass"] .vmx-bottom-nav {
+  -webkit-backdrop-filter: var(--glass-disabled, blur(24px)) !important;
+  backdrop-filter: var(--glass-disabled, blur(24px)) !important;
+}
+:root[data-design="glass"]:has(:is(.vmx-modal-overlay, .vmx-tour-overlay, .vmx-deck-scrim)) {
+  --glass-disabled: none;
+}
+
+:root[data-design="glass"] .vmx-header-frame::before,
+:root[data-design="glass"] :is(
+  .vmx-sidebar, .vmx-bottom-nav, .vmx-read-bar, .vmx-wrap-index, .vmx-config-actions,
+  .vmx-reading-effects.is-focused .vmx-reading-tools, .vmx-case-top, .ad-nav,
+  .vmx-theme-panel, .vmx-tools-menu, .vmx-tools-fab:not([aria-expanded="true"]),
+  .vmx-wiki-toc-return, .vmx-passage-fab, .vmx-update-notice, .vmx-case-toast, .vmx-card-toast, .vmx-lasso-bar) {
+  background-color: var(--glass-opaque, var(--glass-paint, var(--glass-tint))) !important;
+  box-shadow: var(--glass-rim, inset 0 1px var(--glass-edge), inset 0 0 0 1px var(--glass-hairline), var(--shadow-md)) !important;
+}
+
+:root[data-design="glass"] :is(.vmx-sidebar, .vmx-bottom-nav, .vmx-header, .vmx-read-bar,
+  .vmx-reading-effects.is-focused .vmx-reading-tools, .vmx-config-actions, .vmx-case-top) {
+  --clr-ink-soft: var(--glass-quiet-ink, var(--clr-ink));
+}
+:root[data-design="glass"] .vmx-sidebar { --vmx-text-muted: var(--glass-quiet-ink, var(--clr-ink)); }
+:root[data-design="glass"] .vmx-sidebar-heading { line-height: 1.2; }
+:root[data-design="glass"] .vmx-read-bar.is-error .vmx-read-state { color: var(--glass-alert-ink, var(--clr-ink)); }
+:root[data-design="glass"] :is(.vmx-sidebar .vmx-nav-row.is-active, .vmx-bottom-nav-item.active) {
+  color: var(--glass-accent-ink, var(--clr-ink));
+}
+:root[data-design="glass"] .vmx-passage-fab { transition-property: transform; }
+:root[data-design="glass"] .vmx-case-top > :is(.vmx-case-head, .vmx-case-tools) { background-color: transparent; }
+
+@supports not (color: color-mix(in srgb, white, black)) {
+  :root[data-design="glass"] {
+    --glass-opaque: var(--glass-solid);
+    --glass-disabled: none;
+    --glass-quiet-ink: var(--clr-ink);
+    --glass-accent-ink: var(--clr-ink);
+    --glass-alert-ink: var(--clr-ink);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-design="glass"] {
+    --glass-opaque: var(--glass-solid);
+    --glass-disabled: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-design="glass"] {
+    --glass-opaque: var(--glass-solid);
+    --glass-disabled: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root[data-design="glass"] {
+    --glass-opaque: var(--glass-solid);
+    --glass-disabled: none;
+    --glass-rim: inset 0 0 0 1px var(--clr-ink);
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-design="glass"] {
+    --glass-opaque: Canvas;
+    --glass-disabled: none;
+    --glass-rim: none;
+  }
+  :root[data-design="glass"] .vmx-header-frame::before,
+  :root[data-design="glass"] :is(.vmx-sidebar, .vmx-bottom-nav, .vmx-read-bar, .vmx-wrap-index, .vmx-config-actions,
+    .vmx-reading-effects.is-focused .vmx-reading-tools, .vmx-case-top, .ad-nav, .vmx-theme-panel, .vmx-tools-menu, .vmx-tools-fab,
+    .vmx-wiki-toc-return, .vmx-passage-fab, .vmx-update-notice, .vmx-case-toast, .vmx-card-toast, .vmx-lasso-bar):not(:focus-visible) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
+@media print {
+  :root[data-design="glass"] {
+    --glass-opaque: white;
+    --glass-disabled: none;
+    --glass-rim: none;
+  }
+}

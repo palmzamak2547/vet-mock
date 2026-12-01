@@ -10,7 +10,8 @@
 // x=16). The hook flips anchor side based on viewport room.
 // ============================================================
 
-import { Suspense, useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { Suspense, useState, useEffect, useLayoutEffect, useId, useRef, useSyncExternalStore } from 'react';
+import { chooseDesign, readDesign, subscribeDesign } from '../lib/design-preference.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import { useDropdownAnchor } from '../hooks/useDropdownAnchor.js';
 import NavIcon from './NavIcon.jsx';
@@ -59,8 +60,77 @@ const PALETTES = [
 // both names as they are and a reader of either finds theirs.
 const LANGUAGES = [{ id: 'th', name: 'ไทย' }, { id: 'en', name: 'English' }];
 const HEAD = { fontSize: 14, color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.06em', fontFamily: 'var(--vmx-mono)', marginBottom: 6 };
+const GLASS_HEAD = { fontSize: 14, fontWeight: 600, color: 'var(--clr-ink-soft)', lineHeight: 1.2, letterSpacing: 0, marginBottom: 6 };
+const APPEARANCE_LABEL = 'ตั้งค่าหน้าตาแอป';
+const DESIGNS = [{ id: 'glass', label: 'ดีไซน์ใหม่' }, { id: 'classic', label: 'ดีไซน์เดิม' }];
+
+function DesignPreview({ glass, dark }) {
+  const mix = 'color-mix(in srgb, var(--clr-surface) 24%, ' + (dark ? 'black' : 'white') + ')';
+  const paint = (token, tint) => `var(--glass-opaque, var(${token}, color-mix(in srgb, ${mix} ${tint}%, transparent)))`;
+  return (
+    <span aria-hidden="true" style={{ position: 'relative', display: 'block', width: 92, maxWidth: '100%', height: 58, overflow: 'hidden', background: 'var(--clr-bg)', border: '1px solid var(--clr-border)', borderRadius: 'var(--r-sm)' }}>
+      <span style={{ position: 'absolute', inset: '11px 7px 6px', background: 'var(--clr-surface)', borderRadius: 4 }}>
+        <span style={{ display: 'block', height: 8, background: 'var(--clr-sage-soft)', borderRadius: '4px 4px 0 0' }} />
+        <span style={{ display: 'block', width: '62%', height: 3, margin: '6px 5px', background: 'var(--clr-border)' }} />
+        <span style={{ display: 'block', width: '43%', height: 3, margin: '0 5px', background: 'var(--clr-border)' }} />
+      </span>
+      <span style={{
+        position: 'absolute', inset: '0 0 auto', height: 15, padding: '5px 7px',
+        background: glass ? paint('--glass-tint', dark ? 86 : 84) : 'var(--clr-bg)',
+        borderBottom: '1px dashed var(--clr-border)',
+        boxShadow: glass ? 'inset 0 1px var(--glass-edge, light-dark(#fffb, #fff2)), var(--shadow-sm)' : undefined,
+      }}>
+        <span style={{ display: 'block', width: 19, height: 3, background: 'var(--clr-ink)', borderRadius: 2 }} />
+      </span>
+      <span style={{
+        position: 'absolute', right: 5, bottom: 4, width: 21, height: 10, borderRadius: 'var(--r-pill)',
+        background: glass ? paint('--glass-tint-chip', dark ? 66 : 56.5) : 'var(--clr-surface)',
+        border: '1px solid var(--clr-border)', boxShadow: 'var(--shadow-sm)',
+      }} />
+    </span>
+  );
+}
+
+// The appearance picker lives outside papers.
+function DesignChoices({ theme, design }) {
+  const labelId = useId();
+  const move = (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const next = DESIGNS.find(({ id }) => id !== event.target.value);
+    if (!next) return;
+    event.currentTarget.querySelector(`[value="${next.id}"]`)?.focus({ preventScroll: true });
+    chooseDesign(next.id);
+  };
+  return (
+    <>
+      <div id={labelId} style={GLASS_HEAD}>หน้าตาแอป</div>
+      <div role="radiogroup" aria-labelledby={labelId} onKeyDown={move}
+        style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6, marginBottom: 12 }}>
+        {DESIGNS.map(({ id, label }) => {
+          const active = id === design;
+          return (
+            <button key={id} type="button" role="radio" aria-checked={active} tabIndex={active ? 0 : -1}
+              className="vmx-chip" value={id} onClick={() => chooseDesign(id)}
+              style={{ display: 'grid', justifyItems: 'center', gap: 4, minHeight: 'var(--touch-min)', padding: '2px 0 4px', borderRadius: 'var(--r-md)',
+                boxShadow: active ? 'inset 0 0 0 2px var(--clr-sage-text)' : undefined }}>
+              <DesignPreview glass={id === 'glass'} dark={theme === 'dark'} />
+              <span style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                {label}
+                <span aria-hidden="true" style={{ display: 'inline-flex', width: 14, height: 14 }}>{active && <NavIcon name="check" size={14} />}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
 
 export default function ThemePicker({ theme, themePref = theme, setTheme, palette, setPalette, uiLang = 'th', setUiLang }) {
+  const design = useSyncExternalStore(subscribeDesign, readDesign);
+  const heading = design === 'glass' ? GLASS_HEAD : HEAD;
   // The pick, not the colour on screen: under 'system' neither สว่าง nor มืด is
   // chosen, the phone is.
   const picked = themePref === 'light' || themePref === 'dark' ? themePref : 'system';
@@ -120,8 +190,8 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
         onClick={(e) => { openedByKeys.current = e.detail === 0; setOpen((o) => !o); }}
         onPointerEnter={() => { loadMotionSettings().catch(() => {}); }}
         onFocus={() => { loadMotionSettings().catch(() => {}); }}
-        title={setUiLang ? 'ธีม สี และภาษา' : 'ธีมและสี'}
-        aria-label={setUiLang ? 'ตัวเลือกธีม จานสี และภาษา' : 'ตัวเลือกธีมและจานสี'}
+        title={APPEARANCE_LABEL}
+        aria-label={APPEARANCE_LABEL}
         aria-expanded={open}
       >
         <NavIcon name={theme === 'light' ? 'moon' : 'sun'} size={18} />
@@ -129,8 +199,9 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
       {open && (
         <div
           ref={panelRef}
+          className="vmx-theme-panel"
           role="dialog"
-          aria-label={setUiLang ? 'ตั้งค่าธีม จานสี และภาษา' : 'ตั้งค่าธีมและจานสี'}
+          aria-label={APPEARANCE_LABEL}
           onBlur={onPanelBlur}
           style={{
             position: 'absolute',
@@ -151,7 +222,7 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
         >
           {setUiLang && (
             <>
-              <div style={HEAD}>ภาษา</div>
+              <div style={heading}>ภาษา</div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 12 }}>
                 {LANGUAGES.map((l) => (
                   <button
@@ -166,7 +237,7 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
               </div>
             </>
           )}
-          <div style={HEAD}>
+          <div style={heading}>
             โหมด
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 12 }}>
@@ -192,7 +263,8 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
               style={{ gap: 6, gridColumn: '1 / -1' }}
             ><NavIcon name="settings" size={15} /> ตามเครื่อง</button>
           </div>
-          <div style={HEAD}>
+          <DesignChoices theme={theme} design={design} />
+          <div style={heading}>
             จานสี
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 6 }}>

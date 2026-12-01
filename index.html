@@ -35,6 +35,10 @@
           var lang = visit.lang === 'en' || visit.lang === 'th' ? visit.lang : JSON.parse(localStorage.getItem('vmx-lang') || 'null');
           if (lang === 'en') document.documentElement.lang = 'en';
         } catch (e) {}
+        document.documentElement.dataset.design = 'glass';
+        try {
+          if (localStorage.getItem('vmx-design') === 'classic') document.documentElement.dataset.design = 'classic';
+        } catch (_) {}
         try {
           var raw = localStorage.getItem('vmx-theme');
           var saved = raw ? JSON.parse(raw) : null;

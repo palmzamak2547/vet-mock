@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react';
+import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, Suspense } from 'react';
 import { lazyWithRetry } from './lib/lazy-retry.js';
 import { getShuffledOptions } from './lib/option-shuffle.js';
 import { flushSync } from 'react-dom';
@@ -54,6 +54,10 @@ import { keyAnswerLocked, answeredCount, practicePreset, leavesReader, questionP
 // class (STABILITY rule 5) and removes a runtime <style> injection —
 // the sheet now loads in <head> before JS runs (better FOUC behavior).
 import './styles.css';
+import './styles-glass-shell.css';
+import './styles-glass.css';
+import { followDesignStorage } from './lib/design-preference.js';
+import { canStartViewTransition } from './lib/view-transition.js';
 // The landing and back-office sheets are imported by LandingView and
 // AdminView, so their lazy chunks carry them and a student's boot does not
 // (tests/unit/boot-weight.test.mjs). The two app-wide rules the landing sheet
@@ -191,15 +195,7 @@ function withTransition(updateFn) {
     return;
   }
   const prefersReduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  // Mobile WebKit can hard-crash while snapshotting a large React view
-  // (observed on config → exam under iPhone/Safari). Its UA still exposes
-  // the API, so capability detection alone is not sufficient. iOS browsers
-  // all use WebKit; desktop Chromium contains "AppleWebKit" too, hence the
-  // explicit Chromium-family exclusion.
-  const ua = navigator.userAgent || '';
-  const isWebKitEngine = /AppleWebKit/i.test(ua)
-    && !/(Chrome|Chromium|Edg|OPR|SamsungBrowser)/i.test(ua);
-  if (prefersReduce || isWebKitEngine || !document.startViewTransition) {
+  if (prefersReduce || !canStartViewTransition()) {
     updateFn();
     return;
   }
@@ -564,6 +560,9 @@ export default function App() {
   }, []);
 
   const [view, setViewRaw] = useState(initialView);
+  const [srSessionActive, setSrSessionActive] = useState(false);
+  const designLocked = view === 'exam' || (view === 'sr-session' && srSessionActive);
+  useLayoutEffect(() => followDesignStorage(designLocked), [designLocked]);
   const [topicSection, setTopicSection] = useState('topics');
   useEffect(() => { window.dispatchEvent(new Event('vmx-view-change')); }, [view]);
   const viewRef = useRef(initialView);
@@ -3609,7 +3608,7 @@ export default function App() {
               {view === 'exam' && currentQ && <ExamView {...{ currentQ, currentIdx, questions, questionDeadline, timedOutIdx, useTimer, isBookmarked, toggleBookmark, currentAnswer, answerCurrent, nextQ, prevQ, jumpToQ, notes: notesView, setNote, answers, bookmarks, user, goHome, selectedYear, selectedPhase, mode, instantFeedback, onOpenWiki: openWiki, sessionId: examSessionId }} />}
               {view === 'results' && <ResultsView {...{ score, questions, answers, goHome, setView, mode, useTimer, selectedYear, selectedPhase, startExam, setSubject, setTopic, setPracticeMode, setMode, setNumQuestions, setUseTimer, replayQuestions: replayWrongRound, challengeSender, sessionKind, pastOnly: sessionPastOnly, examStartTime, completedAt: session.completedAt ?? completedAtRef.current, saveStatus: examSaveStatus }} />}
               {view === 'review' && <ReviewView {...{ questions, answers, bookmarks, toggleBookmark, goHome, setView, notes: notesView, setNote, user, selectedYear, selectedPhase, onOpenWiki: openWiki }} />}
-              {view === 'sr-session' && <SRSessionView key={user?.id || 'guest'} ownerId={user?.id || null} {...{ srCards, setSrCards, goHome, customQuestions, selectedYear, selectedPhase, qbReady, qbRevision, loadAllYears, onOpenWiki: openWiki, history, startExam }} />}
+              {view === 'sr-session' && <SRSessionView key={user?.id || 'guest'} ownerId={user?.id || null} onSessionActiveChange={setSrSessionActive} {...{ srCards, setSrCards, goHome, customQuestions, selectedYear, selectedPhase, qbReady, qbRevision, loadAllYears, onOpenWiki: openWiki, history, startExam }} />}
               {view === 'dashboard' && <DashboardView key={user?.id || 'guest'} ownerId={user?.id || null} recoveryArchive={userDataSync.recoveryArchive} accountUnread={isAccountUnread(Boolean(user), userDataSync)} onRetrySync={userDataSync.retry} {...{ analytics, bookmarks, setHistory, setBookmarks, setSrCards, setNotes, setCustomQuestions, setStreakData, setPracticeMode, setView, setMode, setSubject, setTopic, history, notes, srCards, streak: streakShown(streakData), streakData, customQuestions, selectedYear, selectedPhase, readingChecklist, pendingExamResults, restoreUserData: changeUserData }} />}
               {view === 'question-manager' && <QuestionManagerView key={user?.id || 'guest'} appendQuestions={incoming => changeUserData((data, sync) => ({ customQuestions: appendCustomQuestions(data, incoming, sync?.takenCustomQuestionIds()) }))} {...{ customQuestions, setCustomQuestions, goHome, selectedYear }} />}
               {view === 'schedule' && <ScheduleView {...{ goHome, setSubject, setTopic, setMode, setView, setPracticeMode, selectedYear, selectedPhase, setSelectedPhase, customQuestions }} />}

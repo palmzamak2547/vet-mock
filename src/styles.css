@@ -577,6 +577,7 @@ html, body {
    on them means nothing. Higher specificity beats the !important above. */
 [tabindex="-1"]:focus,
 [tabindex="-1"]:focus-visible { outline: none !important; }
+.vmx-theme-panel [role="radio"]:focus-visible { outline: 2px solid var(--clr-ink) !important; }
 
 .vmx-app {
   font-family: 'Sarabun', 'IBM Plex Sans Thai', 'Fraunces', system-ui, sans-serif;
@@ -817,12 +818,16 @@ html, body {
 .vmx-view-fallback { min-height: 100vh; min-height: 100dvh; }
 .vmx-main--wide { max-width: 1100px; }
 
-/* Wide notes layout uses extra room */
-.vmx-container--wide { max-width: 1100px; }
-
+/* The frame anchors the glass paint without creating a stacking context. */
+.vmx-header-frame { position: relative; }
+.vmx-header-frame::before {
+  position: absolute; inset: 0; z-index: -1;
+  pointer-events: none; border-radius: var(--r-pill);
+}
 .vmx-header {
   display: flex; justify-content: space-between; align-items: center;
-  padding-bottom: 20px; margin-bottom: 28px;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
   border-bottom: 1px dashed var(--clr-border);
   gap: 16px; flex-wrap: nowrap;
 }
@@ -950,7 +955,6 @@ html, body {
 .vmx-logo-btn:hover .vmx-wordmark-tail { color: var(--clr-rose-text); }
 /* The rest of the row, its controls packed to the right edge: its left edge is where the context ends, so a chip that arrives late grows into the gap and moves nothing already drawn. */
 .vmx-header-right { display: flex; flex: 1 1 0; justify-content: flex-end; gap: 10px; align-items: center; flex-wrap: nowrap; }
-.vmx-subtitle { font-size: 14px; color: var(--clr-ink-soft); letter-spacing: 0.08em; text-transform: uppercase; }
 .vmx-streak { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: var(--r-pill); font-size: 14px; font-weight: 600; color: var(--clr-gold-text); }
 
 /* Study context — "ปี 4 | ทม.1 กลาง" as ONE segmented control, so the
@@ -1112,7 +1116,6 @@ html, body {
   font-size: 14px;
 }
 .vmx-update-notice > span { flex: 1 1 auto; min-width: 0; }
-.vmx-update-notice__refresh { flex: 0 0 auto; min-height: 40px !important; padding: 8px 12px; font-size: 14px; }
 .vmx-update-notice__close { flex: 0 0 var(--touch-min); border: 0; background: transparent; color: var(--clr-ink-soft); cursor: pointer; }
 @media (max-width: 600px) {
   .vmx-update-notice { right: 12px; left: 12px; width: auto; }
@@ -1145,7 +1148,7 @@ html, body {
 @media (max-width: 600px) {
   .vmx-cmdk-kbd { display: none; }
   .vmx-cmdk-btn { padding: 5px 8px; font-size: 14px; }
-  .vmx-header { display: flex; flex-wrap: nowrap; padding-bottom: 12px; margin-bottom: 16px; gap: 6px; }
+  .vmx-header { display: flex; flex-wrap: nowrap; margin-bottom: 16px; padding-bottom: 12px; gap: 6px; }
   /* min-width:0 is what makes `flex: 1 1 auto` able to actually shrink. Without
      it the context keeps its min-content width, overflows the row, and the
      right-hand group — later in the DOM, so painted on top — ends up covering
@@ -2373,15 +2376,6 @@ html.dark .vmx-panic-scrim {
   filter: brightness(0.95);
 }
 .vmx-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
-
-.vmx-btn-success {
-  background: var(--vmx-color-success);
-  color: #ffffff;
-  --vmx-btn-border: var(--vmx-color-success);
-}
-.vmx-btn-success:hover:not(:disabled) {
-  filter: brightness(0.95);
-}
 
 .vmx-btn-danger {
   background: var(--vmx-color-danger);
@@ -3710,6 +3704,17 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   padding-left: max(12px, env(safe-area-inset-left, 0px));
   overscroll-behavior: contain;
 }
+.vmx-editor-overlay { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.vmx-editor-overlay::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: var(--editor-scrim-blur, blur(8px));
+  backdrop-filter: var(--editor-scrim-blur, blur(8px));
+}
 .vmx-modal {
   background: var(--clr-surface);
   border: 1px solid color-mix(in srgb, var(--clr-border) 60%, transparent);
@@ -4020,7 +4025,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   body { background: white !important; }
   .vmx-app { background: white !important; padding: 0; min-height: auto; }
   .vmx-app::before, .vmx-app::after { display: none; }
-  .vmx-header, .vmx-footer, button, .vmx-modal-overlay, .vmx-btn-row { display: none !important; }
+  .vmx-header-frame, .vmx-footer, button, .vmx-modal-overlay, .vmx-btn-row { display: none !important; }
   .vmx-mode-card, .vmx-dash-card, .vmx-question-card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
   a { color: inherit; text-decoration: underline; }
 
@@ -4199,12 +4204,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   100% { transform: scale(1); }
 }
 
-/* Streak chip pulse — only animates when ≥3 days (handled via class
-   toggle in HomeView). Subtle so it does not distract during exam. */
-.vmx-streak-active {
-  animation: none;
-}
-
 /* ── Streak UI — quiet status, not a competing primary action ─── */
 
 /* Header streak pill — upgraded with fire icon + count + label */
@@ -4220,10 +4219,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   font-weight: 600;
   color: var(--clr-gold-text);
   transition: border-color var(--dur-fast) var(--ease-out);
-}
-.vmx-streak-fire-icon {
-  font-size: 15px;
-  line-height: 1;
 }
 .vmx-streak-count {
   font-family: var(--vmx-display);
@@ -4556,13 +4551,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   box-shadow: var(--shadow-glow-gold);
 }
 
-/* Quick-action chips: lift on press, soft glow on focus-visible */
-button.vmx-chip-quick:active { transform: scale(0.96); }
-button.vmx-chip-quick:focus-visible {
-  outline: 2px solid var(--clr-ink);
-  outline-offset: 2px;
-}
-
 /* Subject card press feedback (mobile-first touch target) */
 .vmx-subject-card:active { transform: translateY(0); box-shadow: var(--shadow-sm); transition: all 0.05s; }
 .vmx-subject-card:focus-visible {
@@ -4775,10 +4763,6 @@ button.vmx-chip-quick:focus-visible {
 
 /* Mobile touch-target audit — bump button heights on small screens */
 @media (max-width: 640px) {
-  .vmx-chip-quick {
-    min-height: 44px;
-    padding: 10px 16px !important;
-  }
   .vmx-option {
     padding: 16px 18px !important;
     min-height: 56px;
@@ -5149,6 +5133,7 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 /* Held in place before the first answer (ExamView), so the header keeps its rows when it fills. */
 .vmx-live-score.is-empty { visibility: hidden; }
 .vmx-live-score.low { color: var(--clr-ink); text-decoration: underline 2px var(--clr-rose); text-underline-offset: 3px; } /* over the header gradient no accent text colour reaches 4.5:1 on every palette (gold 4.3, rose 4.45), so the number keeps ink and the low state rides on a rose underline */
+.vmx-exam-map-count { color: var(--clr-sage-text); }
 
 /* ============================================================
    Vet Calculator Redesign (Glassmorphism + Premium UI)
@@ -5539,7 +5524,6 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 /* SR flashcard answer reveal — the moment of truth rises in instead of
    teleporting. One-shot, per reveal. */
 @keyframes vmx-reveal-rise { from { opacity: 0; transform: translateY(8px); } }
-.vmx-reveal-rise { animation: vmx-reveal-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
 
 /* DigitRoll odometer (components/DigitRoll.jsx): a digit is a 1em window
    over a 0-9 column; the column's translateY IS the number. Every char —
@@ -5556,7 +5540,6 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   .vmx-btn:active, .vmx-btn:hover, .vmx-chip:active, .vmx-option:active, .vmx-sr-btn:active, .vmx-topic-card:active, .vmx-lesson-card:active, .vmx-fac-card:active { transform: none; }
   .vmx-subject-card:hover, .vmx-mode-card:hover, .vmx-feature-card:hover, .vmx-feature-card:active, .vmx-topic-card:hover, .vmx-lesson-card:hover, .vmx-fac-card:hover { transform: none; }
   .vmx-subject-grid > *, .vmx-mode-grid > *, .vmx-stat-grid > * { animation: none !important; }
-  .vmx-reveal-rise { animation: none !important; }
   .vmx-digit-strip { transition: none !important; }
 }
 
@@ -5625,11 +5608,8 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
    the same reading passage. */
 @keyframes vmx-q-advance { from { opacity: 0; transform: translateX(14px); } }
 @keyframes vmx-q-back { from { opacity: 0; transform: translateX(-14px); } }
-.vmx-q-advance { animation: vmx-q-advance 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
-.vmx-q-back { animation: vmx-q-back 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
 
 @media (prefers-reduced-motion: reduce) {
-  .vmx-q-advance, .vmx-q-back { animation: none !important; }
 }
 
 /* ── PDF reader toolbar ─────────────────────────────────────────────────
@@ -5987,16 +5967,6 @@ body.vmx-reading .vmx-pdf-body {
    rose = false alarm, plum = missed. Gold is prevalence — the dial the
    lesson is about — and is never used for an outcome. */
 .vmx-bench { display: flex; flex-direction: column; gap: var(--space-6); }
-.vmx-bench__head { display: flex; flex-direction: column; gap: var(--space-2); }
-.vmx-bench__eyebrow {
-  margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--clr-gold-text);
-}
-.vmx-bench__title {
-  margin: 0; font-family: var(--vmx-display); font-size: clamp(26px, 4.4vw, 38px);
-  line-height: 1.15; text-wrap: balance; color: var(--clr-ink);
-}
-.vmx-bench__lede { margin: 0; max-width: 62ch; color: var(--clr-ink-soft); line-height: 1.65; }
 
 .vmx-bench__scenarios { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .vmx-bench-scenario {
@@ -6113,9 +6083,6 @@ body.vmx-reading .vmx-pdf-body {
 .vmx-bench-curve__drop { stroke: var(--clr-ink-soft); stroke-width: 1; stroke-dasharray: 3 3; }
 .vmx-bench-curve__now { fill: var(--clr-rose); stroke: var(--clr-surface); stroke-width: 2; }
 .vmx-bench-curve__axis-title { margin: 0; font-size: 14px; color: var(--clr-ink-soft); text-align: center; }
-
-.vmx-bench__foot { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; }
-.vmx-bench__foot p { margin: 0; flex: 1 1 320px; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
 
 @media (max-width: 860px) {
   .vmx-bench__body { grid-template-columns: minmax(0, 1fr); }
@@ -6391,7 +6358,7 @@ body.vmx-reading .vmx-pdf-body {
      still in the tree because the student printed from inside it. */
   html[data-vmx-printing="summary"] .vmx-app,
   html[data-vmx-printing="summary"] .vmx-modal-overlay,
-  html[data-vmx-printing="summary"] .vmx-header,
+  html[data-vmx-printing="summary"] .vmx-header-frame,
   html[data-vmx-printing="summary"] .vmx-footer,
   html[data-vmx-printing="summary"] .vmx-bottom-nav,
   html[data-vmx-printing="summary"] .vmx-tools-fab { display: none !important; }
@@ -7220,11 +7187,6 @@ body.vmx-reading .vmx-pdf-body {
   flex-direction: column;
   gap: 14px;
 }
-.vmx-extdoc-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
 .vmx-extdoc-title {
   font-size: 20px;
   font-weight: 700;
@@ -7585,7 +7547,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 /* The switch keeps its 44px width inside its flex row (it measured 41px on a 390px phone). */
 .vmx-toggle { flex: 0 0 auto; }
 .vmx-config-ladder-hint, .vmx-config-pool-hint { margin-top: var(--space-2); }
-.vmx-config-note { padding: 10px 12px; border-radius: var(--r-sm); background: var(--clr-surface-2); color: var(--clr-ink); font-size: 14px; line-height: 1.5; }
 .vmx-config-subrow { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--clr-border); }
 .vmx-config-sublabel { font-size: 14px; font-weight: 600; color: var(--clr-ink-soft); margin-bottom: var(--space-2); }
 /* The start bar stays in reach at every size: in flow under the summary, and
@@ -7753,8 +7714,8 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   .vmx-home-search-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* One search affordance on Home: the field replaces the round button. */
   .vmx-header--home .vmx-cmdk-btn { display: none; }
-  /* The field is the header's second row, so the dashed rule between them goes. */
-  .vmx-header--home { border-bottom: 0; padding-bottom: var(--space-1); margin-bottom: var(--space-2); }
+  /* The bottom margin collapses through the frame, keeping the capsule tight to the header. */
+  .vmx-header--home { margin-bottom: var(--space-2); border-bottom: 0; padding-bottom: var(--space-1); }
 }
 
 /* ── Compact hero on a phone ──────────────────────────────────────────
@@ -7971,7 +7932,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 
 /* ── Profile hub ──────────────────────────────────────────────────────── */
 .vmx-profile-card { margin-bottom: var(--space-4); }
-.vmx-profile-name { font-size: var(--text-md); font-weight: 600; line-height: 1.45; color: var(--clr-ink); }
 .vmx-profile-signin { margin-top: var(--space-2); }
 .vmx-level-badge {
   display: inline-flex;
@@ -7986,18 +7946,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.vmx-week-day {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--clr-surface-2);
-  color: var(--clr-ink-soft);
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-}
-.vmx-week-count { min-height: 1.2em; font-size: var(--text-xs); color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 .vmx-activity { list-style: none; margin: 0; padding: 0; }
 .vmx-activity-row {
   display: grid;
@@ -8883,23 +8831,13 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 @media (hover: none) and (pointer: coarse) { .vmx-player-kbd-hint { display: none; } }
 
 /* Timetable and exams (ตารางเรียนและสอบ). */
-.vmx-exam-row { display: flex; align-items: flex-start; gap: var(--space-4); }
-.vmx-exam-date { flex: 0 0 auto; min-width: 76px; padding: 10px var(--space-2); border-radius: var(--r-md); text-align: center; }
 /* The month in Thai (พ.ย.), not "NOV" in the mono face. */
 .vmx-exam-date-month { font-size: var(--text-sm); font-weight: 600; color: var(--clr-ink-soft); }
 .vmx-exam-date-day { font-family: var(--vmx-display); font-weight: 700; font-size: 32px; line-height: 1; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
-.vmx-exam-date-left { margin-top: var(--space-1); font-size: var(--text-sm); color: var(--clr-ink-soft); }
-.vmx-exam-info { flex: 1; min-width: 0; }
-.vmx-exam-meta {
-  display: flex; flex-wrap: wrap; gap: 2px 10px; margin-bottom: 10px;
-  font-size: var(--text-sm); color: var(--clr-ink-soft); font-variant-numeric: tabular-nums;
-}
 .vmx-exam-card.is-past { background: var(--clr-surface-2); box-shadow: none; }
 .vmx-exam-link { display: inline-flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-3); font-size: var(--text-sm); }
 .vmx-schedule-report { display: inline-flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-1); }
 @media (max-width: 420px) {
-  .vmx-exam-row { gap: var(--space-3); }
-  .vmx-exam-date { min-width: 64px; padding: var(--space-2) 6px; }
   .vmx-exam-date-day { font-size: 28px; }
 }
 /* === end night-a2 === */

@@ -77,6 +77,7 @@ export default function HeaderBar({
 
   return (
     <>
+    <div className="vmx-header-frame">
     <header className={`vmx-header${isHome ? ' vmx-header--home' : ''}`}>
       <div className="vmx-header-context">
         <button
@@ -183,6 +184,7 @@ export default function HeaderBar({
         <ThemePicker theme={theme} themePref={themePref} setTheme={setTheme} palette={palette} setPalette={setPalette} uiLang={uiLang} setUiLang={setUiLang} />
       </div>
     </header>
+    </div>
     {isHome && (
       <button
         type="button"
