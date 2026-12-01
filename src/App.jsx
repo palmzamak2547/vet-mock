@@ -1726,7 +1726,10 @@ export default function App() {
         // identify a running countdown.
         const timed = typeof saved.useTimer === 'boolean' ? saved.useTimer : (saved.clock === 'session'
           && Number.isFinite(saved.questionDeadline) && saved.questionDeadline > (saved.savedAt ?? 0));
-        setMode(saved.mode || (timed ? 'exam' : 'quick'));
+        // A record from before modes were saved resumes as practice: a timer alone does not make it
+        // an exam, and the sounds' paper flag already follows a running countdown.
+        if (saved.mode) setMode(saved.mode);
+        else setMode('quick');
         setUseTimer(timed);
         if (saved.practiceMode) setPracticeModeRaw(saved.practiceMode);
         if (Number.isFinite(saved.selectedYear)) setSelectedYear(saved.selectedYear);

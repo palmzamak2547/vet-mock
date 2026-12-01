@@ -34,8 +34,8 @@ test('resuming a saved set replaces the mock configuration with its own mode and
   for (const [saved, expected] of [
     [{ useTimer: false, questionDeadline: 20_000 }, ['quick', false]],
     [{}, ['quick', false]],
-    [{ useTimer: true, questionDeadline: 20_000 }, ['exam', true]],
-    [{ clock: 'session', savedAt: 10_000, questionDeadline: 20_000 }, ['exam', true]],
+    [{ useTimer: true, questionDeadline: 20_000 }, ['quick', true]],
+    [{ clock: 'session', savedAt: 10_000, questionDeadline: 20_000 }, ['quick', true]],
     [{ mode: 'quick', useTimer: true }, ['quick', true]],
     [{ mode: 'exam', useTimer: false }, ['exam', false]],
   ]) {
