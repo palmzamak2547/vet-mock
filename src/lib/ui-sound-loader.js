@@ -26,6 +26,19 @@ export function playUiSound(id) {
   });
 }
 
+// Results cancel the finish cue when they leave, so a cancel comes back even while the engine loads;
+// the same 200 ms rule as a tap's cue keeps a late engine from playing it detached from the page.
+export function playFinishSound(completedAt) {
+  if (engine) return engine.playFinishSound(completedAt);
+  const asked = Date.now();
+  let cancel;
+  let dropped = false;
+  void warmUiSound().then(() => {
+    if (!dropped && Date.now() - asked < 200) cancel = engine?.playFinishSound(completedAt);
+  });
+  return () => { dropped = true; cancel?.(); };
+}
+
 export function stopUiSounds() {
   engine?.stopUiSounds();
 }

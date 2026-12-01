@@ -247,4 +247,4 @@ export function play(id, { preview = false, resume = true } = {}) {
   } catch { /* feedback is optional */ }
 }
 
-registerUiSoundEngine({ play, prepareUiSound, stopUiSounds });
+registerUiSoundEngine({ play, prepareUiSound, stopUiSounds, playFinishSound });

@@ -16,7 +16,7 @@ import StreakMoment from '../components/StreakMoment.jsx';
 import { mochiResultPose } from '../lib/mochi-presence.js';
 import { readStreakMoment, markStreakMomentSeen } from '../lib/streak-moment.js';
 import { haptic } from '../lib/haptics.js';
-import { playFinishSound } from '../lib/ui-sound.js';
+import { playFinishSound } from '../lib/ui-sound-loader.js';
 import { shareableQuestions } from '../lib/share-link.js';
 import { SUBJECTS } from '../data/curriculum.js';
 import ShareSetSheet from '../components/ShareSetSheet.jsx';
