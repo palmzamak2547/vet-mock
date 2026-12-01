@@ -7,6 +7,7 @@
 // Where the student stopped and what they have watched live on this device.
 import { VIDEO_CARD_LOADERS } from '../data/video-cards.generated.js';
 import { hasStoredAuthToken } from './auth-storage.js';
+import { momentOf } from './question-moment.js';
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
@@ -57,6 +58,19 @@ export function clipRows(stretches) {
 export async function topicClips(topicId) {
   const [index, registry] = await Promise.all([loadVideoTopicIndex(), loadVideoRegistry()]);
   return clipRows((index[topicId] || []).filter((c) => registry[c.v])).map((c) => ({ ...c, video: registry[c.v] }));
+}
+
+const loadQuestionMoments = () => cached(lazy, 'moments', () => import('../data/video-question-moments.generated.js').then((m) => m.VIDEO_QUESTION_MOMENTS));
+
+/**
+ * The second of a recording where this question's answer is taught, with its
+ * video: { videoId, seconds, label, video }, or null when the index has none
+ * for the question as it reads now (lib/question-moment.js).
+ */
+export async function questionMoment(q) {
+  const [index, registry] = await Promise.all([loadQuestionMoments(), loadVideoRegistry()]);
+  const moment = momentOf(index, q);
+  return moment && registry[moment.videoId] ? { ...moment, video: registry[moment.videoId] } : null;
 }
 
 /** The signed-in student's token, or null; the Supabase SDK loads only when a session is stored. */

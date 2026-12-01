@@ -83,9 +83,55 @@ How it is made so the rules hold by construction, not by hope:
 - Our file in an HTML5 video element with our controls: chapters and topic marks on the timeline, the transcript following playback with click-to-seek, the summary, chapter and index panels, speed, resume and watched stretches. YouTube's own embed is the fallback when our copy is missing: a still and a button until tapped, then `youtube-nocookie.com` through the IFrame API driving the same panels, with YouTube's branding and ads untouched.
 - Phone: the player on top, panels as tabs below. iPad and desktop: panels beside the player. Light and dark, reduced motion (no animated transitions), Thai copy from `src/data/glossary.js`, headings line-height 1.2 and letter-spacing 0.
 - A topic page lists "ดูช่วงนี้": the clips and minutes that teach it, from the topic segments and the index.
-- A wrong answer offers the moment that explains it: its cited minute, else its topic's best segment.
+- The source panel under a revealed answer offers a lecture jump. See [Answer moments](#answer-moments) for how it chooses the time.
 - The AI cites clip and minute for every summarised video, from the summary layers.
 - Transcript search runs over the private transcripts, behind sign-in.
+
+## Answer moments
+
+After revealing an answer, open “ดูเต็ม” on its source line. A timestamp cited by hand takes priority. When the question has its own answer moment, “ดูช่วงที่สอนข้อนี้” opens the recording in a new tab six seconds before the matched line so the sentence can be heard from the start. When there is no usable match, the panel can still offer “ดูช่วงที่สอนหัวข้อนี้” if a clip is available for the topic.
+
+### Method 3
+
+1. `scripts/video-question-moments.mjs` ranks stretches of timed captions and available slide text from recordings for the question's subject and topic. The answer's terms carry the most weight, and recordings and stretches already linked to the topic rank higher.
+2. The verifier reads the best stretch first, then three more, then four more. Each pass runs only if the previous pass kept no line. The prompt includes the question's topic ID, stem, correct answer, wrong choices and explanation when available. Each candidate includes the lecture title, timed caption lines and available slide text. Hand-cited times are stripped from the question text in the prompt. The title and topic help distinguish lectures that use the same terms for different diseases or species.
+3. A kept line must teach the fact that makes the answer correct. The verifier must name a supplied stretch and timestamp and copy words from its captions. The script locates the quote in the supplied lines and checks it is within 30 seconds of the named timestamp. The matched line supplies the time. The private cache keeps the verdicts and quotes. The published index stores the recording, playback time, optional answer term and a hash of the stem and answer. The app skips stale entries after edits to the stem or answer.
+
+An unkept question is tallied by its final pass:
+
+- `none` means the verifier found no supplied stretch that teaches the answer.
+- `leads up to it` means the quote and time checked out, but that line and the next few lines were insufficient to answer the question.
+- `rejected` means the reply failed the evidence checks, for example by naming an unsupplied stretch or giving a quote the captions cannot support at the named time. Failed calls are counted separately and skipped.
+
+### 1 Dec 2026 run, 17:00–17:08 Bangkok
+
+The audit compared 98 questions with hand-cited recording times. It kept 81 moments, with 14 `none`, 3 `leads up to it` and 0 `rejected`. Of the 81 kept, 80 were on the cited recording. Those included 73 within 60 seconds, 75 within 120 seconds and 79 within 300 seconds of the hand cite. One kept moment was on another recording of the topic. The 120-second result was 75 of all 81 kept (92.6%), above the 90% bar.
+
+| Subject | Questions read | Moments written |
+|---|---:|---:|
+| `avian-medicine` | 401 | 208 |
+| `food-industry` | 182 | 66 |
+| `epidemiology` | 265 | 158 |
+
+Fourteen Epidemiology calls failed and were skipped. The release index contains 432 moments across 27 recordings. At the DeepSeek off-peak rate, the token-based cost was at most 6.39 yuan (0.44 for the audit, 2.85 for Avian Medicine, 1.45 for Food Industry and 1.65 for Epidemiology). The balance read 65.28 yuan afterwards against the 60 yuan floor.
+
+### Re-run and audit
+
+Run on the machine with the private timed captions and verdict cache in `VIDEO_DATA_DIR` (default `C:/dev/vetmock-video-data`). Replace the example env-file and sample paths with local paths and set the spend thresholds for the paid steps. The env file supplies `DEEPSEEK_API_KEY`. Use the same hand-cited question list to compare audit runs.
+
+```sh
+npm run video:moments -- --plan --cited --only path/to/hand-cited-questions.txt
+node --env-file=path/to/local.env scripts/video-question-moments.mjs --verify --spend 0.50 --cited --only path/to/hand-cited-questions.txt
+npm run video:moments -- --audit --cited --only path/to/hand-cited-questions.txt
+npm run video:moments -- --plan --subject "avian-medicine,food-industry,epidemiology" --uncited
+node --env-file=path/to/local.env scripts/video-question-moments.mjs --verify --spend 6.00 --subject "avian-medicine,food-industry,epidemiology" --uncited
+npm run video:moments -- --write
+npm run video:moments -- --why "subject#id"
+```
+
+- `--plan` previews candidates and hand-cite coverage. `--verify --spend <yuan>` reads candidates, reuses matching cached verdicts and stops scheduling work at the token-based spend threshold. In-flight work can finish after the threshold. It checks the 60 yuan balance floor before starting. `--workers N` controls concurrency (default 8).
+- `--audit` compares cached verdicts with hand cites. `--out <file>` saves per-question audit details locally. `--write` rebuilds `src/data/video-question-moments.generated.js` from all eligible cached picks and leaves hand-cited jumps to the source panel. `--why <subject#id>` prints candidates and the cached verdict for one question.
+- `--subject a,b` filters by subject. `--cited` selects questions with a hand cite on an available recording, and `--uncited` selects questions with no hand cite. `--only <file>` takes whitespace-separated `subject#id` keys. `--every N` samples one question in every N in bank order, and `--limit N` takes the first N after filtering and sampling.
 
 ## 6. Storage and delivery
 
