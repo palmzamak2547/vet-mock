@@ -902,6 +902,11 @@ export const PREDICT_SETS = [
     ends: '2026-12-02T10:30:00+07:00',
     examDate: '2026-12-02',
     minutes: 120,
+    files: [
+      { slug: 'practice-avian-medicine-final-2569-exam', label: 'ข้อสอบฉบับฝึกทำ' },
+      { slug: 'practice-avian-medicine-final-2569-key', label: 'เฉลยชุดฝึกสอบ' },
+      { slug: 'practice-avian-medicine-final-2569-goodnotes', label: 'รวมเล่มสำหรับ GoodNotes' },
+    ],
     basis: 'แบ่งตามผู้สอนสามท่านตามสัดส่วนคะแนนในประมวลรายวิชา รูปแบบแต่ละส่วนมาจากที่อาจารย์บอกในคาบปีนี้ จำนวนข้อมาจากบันทึกหลังสอบของรุ่นก่อนจึงเป็นการคาด',
     parts: [
       {
