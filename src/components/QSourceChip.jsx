@@ -208,9 +208,10 @@ export default function QSourceChip({ q, revealed = false }) {
               ))}
             </div>
           ))}
-          {/* No cited minute: the lecture stretch that teaches the question's
-              topic, so a wrong answer still leads to the part that explains it. */}
-          {moments.length === 0 && q.topic && <OptionalFeature><TopicClips topicId={q.topic} limit={1} quiet /></OptionalFeature>}
+          {/* No cited minute: the minute of lecture that teaches this question's
+              answer, or else the stretch that teaches its topic, so a wrong
+              answer still leads to the part that explains it. */}
+          {moments.length === 0 && q.topic && <OptionalFeature><TopicClips topicId={q.topic} question={q} limit={1} quiet /></OptionalFeature>}
           {sourceDocumentUrl && (
             <a href={sourceDocumentUrl} target="_blank" rel="noopener noreferrer" onClick={openArchived}
               style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: 'var(--clr-sage-text)', overflowWrap: 'anywhere' }}>
