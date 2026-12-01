@@ -70,9 +70,9 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 
 | Name | Need | Runtime | Read in | Without it / what it does |
 |---|---|---|---|---|
-| `DEEPSEEK_API_KEY` | required | function, script | `api/_lib/ai/config.js`, `api/_lib/ai/health.js`, `api/_lib/ai/writer.js` +7 | DeepSeek key (secret), the first model of every chain. Without it and ANTHROPIC_API_KEY the AI features are off; without it alone everything runs on Anthropic. Scripts use it too. |
+| `DEEPSEEK_API_KEY` | required | function, script | `api/_lib/ai/config.js`, `api/_lib/ai/health.js`, `api/_lib/ai/writer.js` +8 | DeepSeek key (secret), the first model of every chain. Without it and ANTHROPIC_API_KEY the AI features are off; without it alone everything runs on Anthropic. Scripts use it too. |
 | `ANTHROPIC_API_KEY` | optional | function | `api/_lib/ai/config.js`, `api/_lib/ai/health.js`, `api/_lib/ai/writer.js` +2 | Anthropic key (secret), the fallback model. Without it a DeepSeek outage leaves the AI with no fallback. |
-| `LLM_MODEL` | optional | function, script | `api/_lib/ai/config.js`, `api/_lib/ai/writer.js`, `api/_lib/llm.js` +1 | Overrides the primary DeepSeek model id; also the video-summary script's model. |
+| `LLM_MODEL` | optional | function, script | `api/_lib/ai/config.js`, `api/_lib/ai/writer.js`, `api/_lib/llm.js` +2 | Overrides the primary DeepSeek model id; also the video-summary script's model. |
 | `LLM_VISION_MODEL` | optional | function | `api/_lib/llm.js` | Overrides the DeepSeek model for image reading. |
 | `AI_GRADER_MODEL` | optional | function | `api/_lib/ai/health.js`, `api/_lib/llm.js`, `api/_lib/system-status.js` | Overrides the Anthropic model id. Set it when the default is retired (/app/admin says so). |
 | `AI_VISION_MODEL` | optional | function | `api/_lib/llm.js` | Overrides the Anthropic model for image reading. |
@@ -129,7 +129,7 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 | `VIDEO_ASR_MODEL` | optional | script | `scripts/video-asr.py` | Speech model folder for scripts/video-asr.py. Scripts only. |
 | `VIDEO_BATCH` | optional | script | `scripts/video-registry.mjs` | File of video ids one registry run adds. Scripts only. |
 | `VIDEO_CACHE_DIR` | optional | script | `scripts/video-analyse.mjs`, `scripts/video-channel-inventory.mjs`, `scripts/video-media.mjs` +2 | Transcript and media cache folder; default data-cache/. Scripts only. |
-| `VIDEO_DATA_DIR` | optional | script | `scripts/video-media.mjs`, `scripts/video-pipeline.mjs`, `scripts/video-registry.mjs` | Video data root outside the checkout. Scripts only. |
+| `VIDEO_DATA_DIR` | optional | script | `scripts/video-media.mjs`, `scripts/video-pipeline.mjs`, `scripts/video-question-moments.mjs` +1 | Video data root outside the checkout. Scripts only. |
 | `HEAVY_LOCK_PID` | optional | script | `scripts/video-media.mjs` | Set by the shared heavy-job lock wrapper for its command: a lock naming this pid is the run's own. Scripts only. |
 | `VIDEO_HEAVY_LOCK` | optional | script | `scripts/video-media.mjs` | Lock file the media download takes. Scripts only. |
 | `VIDEO_MIN_FREE_GB` | optional | script | `scripts/video-media.mjs` | Free disk the media download keeps; default 20. Scripts only. |
