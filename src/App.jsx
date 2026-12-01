@@ -45,7 +45,7 @@ import { isAccountUnread } from './lib/account-unread.js';
 import AuthRequiredState, { AuthUnavailableState } from './components/AuthRequiredState.jsx';
 import { useStudyBuddies } from './hooks/useStudyBuddies.js';
 import { useExamSession } from './hooks/useExamSession.js';
-import { stopUiSounds } from './lib/ui-sound.js';
+import { stopUiSounds } from './lib/ui-sound-loader.js';
 import { useChulaWall } from './hooks/useChulaWall.js';
 import { shuffle, isCorrect, downloadJSON, updateStreak, timeForQuestion, isWritingType } from './hooks/utils.js';
 import { keyAnswerLocked, answeredCount, practicePreset, leavesReader, questionPinPayload, unfinishedWork, unsavedResult, runSubjectFor } from './lib/app-flow.js';

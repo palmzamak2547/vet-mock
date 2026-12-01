@@ -43,7 +43,7 @@ import MissCoach from './MissCoach.jsx';
 import { MotionEnter, useMotionFeedback } from './MotionFeedback.jsx';
 import { feedbackReaction, COMBO_MIN } from '../lib/mochi-reactions.js';
 import { haptic } from '../lib/haptics.js';
-import { play as playUiSound } from '../lib/ui-sound.js';
+import { playUiSound } from '../lib/ui-sound-loader.js';
 import { useMotionPreferences } from '../hooks/useMotionPreferences.js';
 import { motionIsReduced } from '../lib/motion-preferences.js';
 

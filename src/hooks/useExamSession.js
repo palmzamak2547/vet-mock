@@ -43,7 +43,7 @@ import { inflightExamKey, isOwnedExam } from '../lib/exam-recovery.js';
 import { secondsUntilDeadline, examNow } from '../lib/exam-clock.js';
 import { resumedDeadline, unsavedResult } from '../lib/app-flow.js';
 import { createQuestionTiming, newStudySessionId, validSessionId } from '../lib/study-events.js';
-import { play as playUiSound } from '../lib/ui-sound.js';
+import { playUiSound } from '../lib/ui-sound-loader.js';
 
 // The shortest time between two moves of the set (see the move hold below).
 const MOVE_FLOOR_MS = 120;

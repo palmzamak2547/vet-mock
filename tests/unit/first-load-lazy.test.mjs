@@ -63,6 +63,18 @@ test('every lazyOnly module and its helpers are outside the static imports of sr
   }
 });
 
+test('the UI sound engine and synthesizer stay outside the first-load import graph', () => {
+  const boot = staticReach('src/main.jsx');
+  const engine = 'src/lib/ui-sound.js';
+  for (const file of [engine, 'src/lib/ui-sound-synth.js']) {
+    assert.ok(inputs[file], `${file} is still in the app`);
+    assert.ok(!boot.has(file), `${file} is statically reachable from src/main.jsx`);
+  }
+  assert.ok([...boot].some((file) => inputs[file].imports.some(
+    (edge) => edge.path === engine && edge.kind === 'dynamic-import',
+  )), 'the boot graph can warm the sound engine with import()');
+});
+
 test('a lazyOnly helper is imported only by the module it leaves with', () => {
   for (const [helper, owner] of Object.entries(HELPERS)) {
     const importers = Object.entries(inputs).filter(([, v]) => v.imports.some((e) => e.path === helper)).map(([k]) => k);

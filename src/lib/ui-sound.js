@@ -2,6 +2,7 @@ import { audioContextClass } from './audio-unlock.js';
 import { readAloud, readAloudHasAudio } from './read-aloud-store.js';
 import { readStoredJson } from './stored-json.js';
 import { renderSound, UI_SOUND_IDS } from './ui-sound-synth.js';
+import { lastHiddenAt, registerUiSoundEngine } from './ui-sound-loader.js';
 
 const KEY = 'vmx-ui-sound';
 const preferenceKeys = { on: KEY + '-on', volume: KEY + '-volume' };
@@ -12,7 +13,6 @@ let prefs;
 let graph;
 let idlePending = false;
 let pendingCue;
-let lastHiddenAt = globalThis.document?.hidden ? Date.now() : -Infinity;
 const sources = new Set();
 let previewSource;
 
@@ -120,17 +120,6 @@ function dropGraph() {
 function onPageShow(event) {
   if (event.persisted) dropGraph();
 }
-
-function onPageHidden() {
-  lastHiddenAt = Date.now();
-  stopUiSounds();
-}
-
-// Track hides even before Results mounts or audio has built a graph.
-globalThis.window?.addEventListener?.('pagehide', onPageHidden);
-globalThis.document?.addEventListener?.('visibilitychange', () => {
-  if (document.hidden) onPageHidden();
-});
 
 readAloud.subscribe(() => {
   if (sources.size && readAloudHasAudio()) stopUiSounds();
@@ -257,3 +246,5 @@ export function play(id, { preview = false, resume = true } = {}) {
     if (preview) previewSource = source;
   } catch { /* feedback is optional */ }
 }
+
+registerUiSoundEngine({ play, prepareUiSound, stopUiSounds });
