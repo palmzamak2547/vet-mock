@@ -92,6 +92,27 @@ and each ran a ~70 min local gate; now:
      **A pull request that changes motion, an interaction or a heavy screen includes the table it prints** (also saved
      in `test-results/perf/last.md`); other releases need no local run (step 3).
 
+### Platform features in use
+
+| Feature | Where | Fallback |
+|---|---|---|
+| Dynamic `import()` | App views load on demand. The main navigation, selected rail shortcuts and landing Start buttons share their view import with pointer, touch and focus intent. | Activating a control loads its view on demand. The supported build requires dynamic imports. |
+| Pointer Events | Pointer entry can warm a view. | Touch start and keyboard focus can warm it. Activation still requests the view. |
+| Network Information API | View warming respects `navigator.connection.saveData`. | Warming still checks `navigator.onLine` when connection preferences are unavailable. |
+| `requestIdleCallback` | Lazy view warming and consented Analytics and Speed Insights. | A timer queues the work. Analytics queues after the paint opportunity when animation frames are available. |
+| `requestAnimationFrame` | Gives the shell a paint opportunity before consented analytics and coalesces wide-table scroll measurements. | Analytics queues from its effect and tables measure on the scroll event. |
+| Passive event listeners | Wide tables and outside touches on the tools menu. | The same handlers run with ordinary listeners on older browsers. |
+| `ResizeObserver` | Wide tables update their scrolling hint when the frame or its content resizes. | The table is measured on mount and when it scrolls. |
+| `IntersectionObserver` | Subject covers mount near the viewport. | Covers mount immediately and use the image's native loading behavior. |
+| Image `loading` and `decoding` hints | Subject covers and below-fold landing illustrations. | The browser uses its normal image loading and decoding. Explicit dimensions reserve space. |
+| Font preload | The index and Atlas shells request Sarabun 400 and 600 from the HTML. | The stylesheet requests fonts when it uses them. |
+| Module preload | Vite starts requesting the entry's static dependencies from the HTML. | Vite's entry fallback requests the dependencies. |
+| `preconnect` | The index shell opens the Supabase connection ahead of the first request. | The browser opens the connection when needed. |
+| `PerformanceObserver` | Local web-vitals sampling and resource timing. | The app works with the entries the browser exposes. |
+| `document.startViewTransition` | Existing in-app and landing animations use it on supported engines. | Navigation commits directly. |
+| `prefers-reduced-motion` | App and landing transitions respect the device preference. | The stored app motion setting still applies. |
+| Back/forward cache and page lifecycle events | `pagehide`, `visibilitychange` and `pageshow` handle departure and restoration. | Back and Forward use normal document navigation when the browser cannot restore a cached page. |
+
 Rules that stay:
 
 - Never push to `main` directly, never `vercel --prod`, never an empty redeploy commit.

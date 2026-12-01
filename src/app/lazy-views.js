@@ -146,6 +146,26 @@ export const IdentityStep = lazyWithRetry(() => import('../components/IdentitySt
 // (Removed MockExamView/MockResultsView — an unwired English "DEMO ONLY" stub.
 //  "Mock Exam" nav now routes into the real config → exam engine. 2026-07-24)
 
+const intentViews = {
+  home: HomeView,
+  'year-select': YearSelectView,
+  'subject-select': SubjectSelectView,
+  config: ConfigView,
+  dashboard: DashboardView,
+  'sr-session': SRSessionView,
+  profile: ProfileView,
+  knowledge: KnowledgeView,
+  library: LibraryView,
+  'reading-checklist': ReadingChecklistView,
+  schedule: ScheduleView,
+  pinboard: PinboardView,
+};
+
+export function viewIntentProps(view) {
+  const warm = intentViews[view]?.prefetch;
+  return warm && { onPointerEnter: warm, onTouchStart: warm, onFocus: warm };
+}
+
 export function useIdlePrefetch() {
   // Idle-time prefetch — once the page is settled, quietly download
   // the chunks for views the user is most likely to visit next. By
