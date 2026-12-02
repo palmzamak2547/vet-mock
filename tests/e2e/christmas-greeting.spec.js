@@ -14,16 +14,21 @@ test('the Christmas greeting scrolls with Home on a narrow phone', async ({ page
 
   // Put a real study action in the former overlay's hit area, without
   // dismissing the welcome or asking Playwright to scroll around it.
-  await practice.evaluate((button) => {
+  await practice.evaluate(async (button) => {
+    // Home's cold render schedules its initial scroll in ViewEntry. Let that
+    // paint finish before mimicking a reader who scrolls the rendered page.
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     window.scrollBy(0, button.getBoundingClientRect().top - 480);
   });
   await expect(practice).toBeInViewport();
   await expect(greeting).not.toBeInViewport();
-  const receivesTap = await practice.evaluate((button) => {
+  const point = await practice.evaluate((button) => {
     const { left, top, width, height } = button.getBoundingClientRect();
-    return button.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    return { x: left + width / 2, y: top + height / 2 };
   });
-  expect(receivesTap).toBe(true);
+  // A coordinate click uses the current hit target without auto-scrolling.
+  await page.mouse.click(point.x, point.y);
+  await expect(practice).toHaveAttribute('aria-expanded', 'true');
 
   await page.evaluate(() => window.scrollTo(0, 0));
   await greeting.getByRole('button', { name: 'ปิดข้อความต้อนรับ', exact: true }).click();
