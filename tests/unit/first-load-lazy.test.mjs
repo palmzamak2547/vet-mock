@@ -15,8 +15,8 @@ const budgets = JSON.parse(readFileSync(join(ROOT, 'perf-budgets.json'), 'utf8')
 const LAZY = budgets.lazyOnly.modules;
 // Helpers imported only by a lazyOnly module: they leave with it and must not come back on their own.
 const HELPERS = { 'src/lib/move-base.js': 'src/lib/origin-move.js' };
-// Shared with lazy screens (the question card, results), so not single-owner, but off the first load too.
-const ALSO_OFF = ['src/lib/haptics.js'];
+// Used by lazy screens, so not single-owner, but off the first load too.
+const ALSO_OFF = ['src/lib/haptics.js', 'src/lib/daily-q.js'];
 
 let inputs;
 before(async () => {
@@ -73,6 +73,14 @@ test('the UI sound engine and synthesizer stay outside the first-load import gra
   assert.ok([...boot].some((file) => inputs[file].imports.some(
     (edge) => edge.path === engine && edge.kind === 'dynamic-import',
   )), 'the boot graph can warm the sound engine with import()');
+});
+
+test('the boot graph does not load the daily question bank for date helpers', () => {
+  const boot = staticReach('src/main.jsx');
+  const daily = 'src/lib/daily-q.js';
+  assert.deepEqual([...boot].filter((file) => inputs[file]?.imports.some(
+    (edge) => edge.path === daily && edge.kind === 'dynamic-import',
+  )), [], 'a boot-time task can read the date from study-day.js');
 });
 
 test('a lazyOnly helper is imported only by the module it leaves with', () => {
