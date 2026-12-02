@@ -75,6 +75,7 @@ test.describe('Study library', () => {
   test('an empty search announces the result without leaving the search field', async ({ page }) => {
     await stubVercelAnalytics(page);
     await page.goto('/app/library');
+    await expect(page.locator('#main')).toBeFocused();
     const search = page.getByRole('searchbox', { name: 'ค้นหาเอกสารในคลัง' });
     const statuses = page.locator('#main').getByRole('status');
     const noResults = 'ไม่พบเอกสารที่ตรงกับที่เลือก';
