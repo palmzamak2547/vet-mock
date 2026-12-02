@@ -328,6 +328,27 @@ const PATHS = {
       <path d="M12 2a7 7 0 0 0-4.5 12.4c.8.7 1.5 1.8 1.5 2.6h6c0-.8.7-1.9 1.5-2.6A7 7 0 0 0 12 2Z" />
     </>
   ),
+  // six-point snowflake / seasonal Christmas toggle and badge
+  snowflake: (
+    <>
+      <path d="M12 2v20M4.93 7l14.14 10M19.07 7 4.93 17" />
+      <path d="m9.5 4.5 2.5 2.5 2.5-2.5M9.5 19.5l2.5-2.5 2.5 2.5M5.3 10.2 7.5 8.5 6.8 5.8M18.7 13.8l-2.2 1.7.7 2.7M17.2 5.8l-.7 2.7 2.2 1.7M6.8 18.2l.7-2.7-2.2-1.7" />
+    </>
+  ),
+  // evergreen pine tree / sidebar holiday brand accent
+  pine: (
+    <>
+      <path d="M12 3 7.5 9h3L6.5 14.5h3L5.5 19h13l-4-4.5h3L13.5 9h3L12 3Z" />
+      <path d="M12 19v3" />
+    </>
+  ),
+  // holiday bell / sidebar learn heading accent
+  bell: (
+    <>
+      <path d="M6 16.5h12l-1.4-2.1a6.5 6.5 0 0 1-1.1-3.6V9.5a3.5 3.5 0 1 0-7 0v1.3a6.5 6.5 0 0 1-1.1 3.6L6 16.5Z" />
+      <path d="M10 17a2 2 0 0 0 4 0M12 3v3" />
+    </>
+  ),
 };
 
 /** `filled` gives an on/off pair from ONE path — a bookmarked question or an

@@ -27,8 +27,11 @@
 
 import { FAMILY_TITLE } from '../../lib/family/family.js';
 import { FamilyLinks } from '../../lib/family/FamilyMenu.jsx';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazyWithRetry } from '../../lib/lazy-retry.js';
 import Mochi from '../../components/Mochi.jsx';
+
+const ChristmasHeroBanner = lazyWithRetry(() => import('../../components/christmas/ChristmasHeroBanner.jsx'));
 import NavIcon from '../../components/NavIcon.jsx';
 import XraySkull from './XraySkull.jsx';
 import { HERO_QUESTION } from './dict.js';
@@ -356,6 +359,13 @@ function Hero({ p }) {
   return (
     <section id="lp-top" data-screen-label="Hero" className="lp-hero">
       <div className="lp-hero-paper" aria-hidden="true" />
+      {p.season === 'christmas' && (
+        <div className="lp-wrap">
+          <Suspense fallback={<div className="vmx-xmas-hero-slot" style={{ minHeight: 220, marginBottom: 'var(--space-4)' }} aria-hidden="true" />}>
+            <ChristmasHeroBanner lang={p.lang} variant="landing" />
+          </Suspense>
+        </div>
+      )}
       <div className="lp-wrap lp-hero-grid">
         <div className="lp-hero-copy">
           <p className="lp-eyebrow lp-in" style={{ '--i': 0 }}>

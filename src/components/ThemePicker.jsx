@@ -60,7 +60,7 @@ const PALETTES = [
 const LANGUAGES = [{ id: 'th', name: 'ไทย' }, { id: 'en', name: 'English' }];
 const HEAD = { fontSize: 14, color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.06em', fontFamily: 'var(--vmx-mono)', marginBottom: 6 };
 
-export default function ThemePicker({ theme, themePref = theme, setTheme, palette, setPalette, uiLang = 'th', setUiLang }) {
+export default function ThemePicker({ theme, themePref = theme, setTheme, palette, setPalette, season = 'default', setSeasonPref, uiLang = 'th', setUiLang }) {
   // The pick, not the colour on screen: under 'system' neither สว่าง nor มืด is
   // chosen, the phone is.
   const picked = themePref === 'light' || themePref === 'dark' ? themePref : 'system';
@@ -192,6 +192,32 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
               style={{ gap: 6, gridColumn: '1 / -1' }}
             ><NavIcon name="settings" size={15} /> ตามเครื่อง</button>
           </div>
+          {setSeasonPref && (
+            <>
+              <div style={HEAD}>เทศกาล</div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 12 }}>
+                <button
+                  type="button"
+                  onClick={() => choose(() => setSeasonPref('christmas'))}
+                  className={`vmx-chip ${season === 'christmas' ? 'active' : ''}`}
+                  aria-pressed={season === 'christmas'}
+                  style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, padding: '5px 10px' }}
+                >
+                  <span style={{ width: 12, height: 12, borderRadius: '50%', background: 'var(--xmas-swatch-dot, var(--clr-rose))', border: '1px solid var(--clr-border)' }} />
+                  คริสต์มาส
+                </button>
+                <button
+                  type="button"
+                  onClick={() => choose(() => setSeasonPref('off'))}
+                  className={`vmx-chip ${season !== 'christmas' ? 'active' : ''}`}
+                  aria-pressed={season !== 'christmas'}
+                  style={{ fontSize: 14, padding: '5px 10px' }}
+                >
+                  ธีมปกติ
+                </button>
+              </div>
+            </>
+          )}
           <div style={HEAD}>
             จานสี
           </div>

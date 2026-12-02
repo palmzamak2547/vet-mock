@@ -6,6 +6,7 @@ import { reportFailure } from '../lib/report-failure.js';
 // engine can auto-grade.
 export const PRACTICE_PASS_PCT = 60;
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazyWithRetry } from '../lib/lazy-retry.js';
 import { answerOutcome, isWritingType } from '../hooks/utils.js';
 import BackBar from '../components/BackBar.jsx';
 import ExamSaveNotice from '../components/ExamSaveNotice.jsx';
@@ -33,6 +34,7 @@ import { ladderStep, ladderStepFor, ladderVerdict, rememberLadderStep } from '..
 
 // Offered once ever, after the first set of a day: its own chunk, not every result's (1.7 KB gzip).
 const ReminderOffer = lazy(() => import('../components/ReminderPicker.jsx').then((m) => ({ default: m.ReminderOffer })));
+const ChristmasResultGreeting = lazyWithRetry(() => import('../components/christmas/ChristmasResultGreeting.jsx'));
 
 // Results already shown once in this page's life, by completion time: Back
 // from the answers shows the page as it is, without its entrance again.
@@ -84,6 +86,7 @@ export default function ResultsView({
   completedAt,
   sessionId,
   freshFinishRef,
+  season = 'default',
 }) {
   // Receiver's elapsed time (seconds from start to submit). Round to int
   // because URL/display granularity is per-second. Null when start time
@@ -514,6 +517,15 @@ export default function ResultsView({
               <p className="vmx-score-frac">{`เขียนเสร็จ ${writingAttempted} จาก ${writingQs.length} ข้อ${timeWords}`}</p>
               <p className="vmx-res-note">{msg}</p>
             </>
+          )}
+          {season === 'christmas' && (
+            <Suspense fallback={null}>
+              <ChristmasResultGreeting
+                matchedCount={score.correct}
+                gradedTotal={autoQs.length}
+                writingOnly={autoQs.length === 0}
+              />
+            </Suspense>
           )}
         </section>
 
