@@ -45,7 +45,8 @@ test('a member sees the official portrait, and the box does not move when it arr
     return route.fulfill({ contentType: 'image/webp', body: PIXEL });
   });
 
-  await page.goto('/app/faculty');
+  // The portrait response stays paused until we have measured its placeholder.
+  await page.goto('/app/faculty', { waitUntil: 'domcontentloaded' });
   await search(page, WITH);
   const portrait = card(page, WITH).locator('.vmx-portrait');
   const img = portrait.locator('img');

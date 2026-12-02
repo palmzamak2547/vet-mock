@@ -7,7 +7,7 @@
 # alarm: GitHub mails a failed scheduled run to the last person who edited
 # this file, if their notification settings allow it, and to nobody else.
 #
-# It costs almost nothing: no checkout, no install, no matrix, about a dozen
+# It costs almost nothing: no checkout, no install, no matrix, under twenty
 # requests (each once plus at most two retries, never a polling loop: a loop
 # got this traffic challenged by Vercel's DDoS mitigation on 8 Nov), well
 # under a minute when production is up.
@@ -20,7 +20,8 @@
 #             (fallback.model "retired": Anthropic answers 404 for the id in
 #             api/_lib/llm.js, so the fallback is gone without a word), AI
 #             health "down" or unreadable,
-#             a home page not 200, no vmx-build meta on vetmock.com, a sitemap
+#             a home page not 200, no vmx-build meta on vetmock.com, an entry module
+#             missing or served without a 200 JavaScript response, a sitemap
 #             that does not load, any of five URLs sampled from it not 200
 #   warns on: AI health "degraded" with the balance unreadable ("unknown"),
 #             the fallback's model "unknown" (an outage, a 429 or a refused
@@ -53,13 +54,87 @@ jobs:
           set -u
           fail=0
           bad() { echo "::error::$1"; fail=1; }
+          fetch() {
+            curl -q -sS --max-time 20 --retry 2 --retry-delay 10 --retry-all-errors \
+              -A 'vetmock-production-watch' "$@"
+          }
           # One status code per request: curl already prints 000 when it cannot connect.
           get() {
             local c
-            c=$(curl -sS -o "$2" -w '%{http_code}' --max-time 20 --retry 2 --retry-delay 10 --retry-all-errors \
-              -A 'vetmock-production-watch' "$1") || true
+            c=$(fetch -o "$2" -w '%{http_code}' "$1") || true
             echo "${c:-000}"
           }
+
+          # module-probe:begin (tests/unit/production-watch-verdict.test.mjs runs this block)
+          module_url() {
+            python3 - "$1" "$2" <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urljoin, urlsplit
+          import sys
+
+          class Entry(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.base = self.src = None
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(reversed(attrs))
+                  if tag == "base" and self.base is None and "href" in attrs:
+                      self.base = attrs["href"] or ""
+                  if tag == "script" and self.src is None and (attrs.get("type") or "").lower() == "module":
+                      if "src" in attrs:
+                          self.src = attrs["src"] or ""
+
+          site, file = sys.argv[1:]
+          host = urlsplit(site).netloc
+
+          def same_origin(base, ref):
+              if not ref or any(c.isspace() or ord(c) < 32 or c == "\\" for c in ref):
+                  raise ValueError("invalid module or base URL")
+              raw = urlsplit(ref)
+              if (raw.scheme or ref.startswith("//")) and not raw.netloc:
+                  raise ValueError("invalid URL authority")
+              url = urlsplit(urljoin(base, ref))
+              if url.scheme != "https" or url.netloc.lower() not in (host, host + ":443"):
+                  raise ValueError("module or base URL is outside the monitored HTTPS origin")
+              return url._replace(fragment="").geturl()
+
+          try:
+              entry = Entry()
+              entry.feed(Path(file).read_text(encoding="utf-8", errors="replace"))
+              if entry.src is None:
+                  raise ValueError("no external module script")
+              base = same_origin(site, entry.base) if entry.base else site
+              print(same_origin(base, entry.src))
+          except (OSError, ValueError) as error:
+              sys.exit(str(error))
+          PY
+          }
+
+          # One HEAD per frontend: check the first external module named by the page.
+          watch_module() {
+            local site="$1" entry response status mime
+            if ! entry=$(module_url "$site" "$2"); then
+              bad "$site has no valid same-origin HTTPS entry module"
+              return
+            fi
+            # No redirects: a response must not make the monitor visit another origin.
+            response=$(fetch --head --globoff --proto '=https' -o /dev/null -w '%{http_code} %{content_type}' "$entry") || response='000 '
+            status=${response%% *}
+            mime=${response#* }
+            mime=${mime%%;*}
+            echo "$entry $status $mime"
+            if [ "$status" != 200 ]; then
+              bad "$entry answered $status"
+              return
+            fi
+            case "${mime,,}" in
+              application/javascript|text/javascript|application/ecmascript|text/ecmascript|application/x-javascript) ;;
+              *) bad "$entry answered 200 with ${mime:-no content type}, expected JavaScript" ;;
+            esac
+          }
+          # module-probe:end
 
           # The AI first, so an empty balance is the first line of a red run.
           code=$(get 'https://vetmock.com/api/ai-chat?health=1' health.json)
@@ -83,10 +158,14 @@ jobs:
           esac
           # verdict:end
 
-          for site in https://vetmock.com/ https://vca.vetmock.com/ https://ai.vetmock.com/; do
+          for site in https://vetmock.com/ https://vca.vetmock.com/ https://ai.vetmock.com/ https://research.vetmock.com/; do
             code=$(get "$site" page.html)
             echo "$site $code"
-            [ "$code" = 200 ] || bad "$site answered $code"
+            if [ "$code" = 200 ]; then
+              watch_module "$site" page.html
+            else
+              bad "$site answered $code"
+            fi
             if [ "$site" = https://vetmock.com/ ]; then
               build=$(grep -o 'vmx-build" content="[0-9a-f]*' page.html | sed 's/.*content="//' || true)
               echo "vmx-build ${build:-missing}"
