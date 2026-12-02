@@ -8,6 +8,7 @@ import {
 } from './ChristmasCartoonArt.jsx';
 import { XMAS_BANNER_HIDE_KEY } from '../../lib/seasonal-theme.js';
 import { christmasCountdown } from '../../lib/christmas-countdown.js';
+import '../../themes/christmas/tokens.css';
 import '../../themes/christmas/surfaces.css';
 
 const two = (n) => String(n).padStart(2, '0');

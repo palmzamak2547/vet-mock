@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import NavIcon from '../NavIcon.jsx';
 import { HollyBadgeSvg, SnowmanSvg } from './ChristmasCartoonArt.jsx';
+import '../../themes/christmas/tokens.css';
 import '../../themes/christmas/surfaces.css';
 
 export default function ChristmasWelcomePopup({ lang = 'th', onDismiss, onUseMainTheme }) {

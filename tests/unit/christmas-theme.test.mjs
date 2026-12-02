@@ -228,6 +228,17 @@ test('Sidebar surfaces subtle Christmas icons only when season is christmas', ()
 
 test('Christmas CSS tokens and surfaces stay off the static boot path and load lazily when active', () => {
   assert.doesNotMatch(appSrc, /^\s*import\s+['"][^'"]*themes\/christmas\/(?:tokens|surfaces)\.css['"]/m);
-  assert.match(surfacesCss, /@import\s+['"]\.\/tokens\.css['"];/);
+  for (const rel of [
+    'src/components/christmas/ChristmasHeroBanner.jsx',
+    'src/components/christmas/ChristmasResultGreeting.jsx',
+    'src/components/christmas/ChristmasSnow.jsx',
+    'src/components/christmas/ChristmasWelcomePopup.jsx',
+  ]) {
+    const src = read(rel);
+    const tokensIdx = src.indexOf("import '../../themes/christmas/tokens.css';");
+    const surfacesIdx = src.indexOf("import '../../themes/christmas/surfaces.css';");
+    assert.ok(tokensIdx >= 0, `${rel} must import tokens.css`);
+    assert.ok(surfacesIdx > tokensIdx, `${rel} must import tokens.css before surfaces.css`);
+  }
   assert.match(appSrc, /if\s*\(\s*season\s*===\s*SEASON_CHRISTMAS\s*\)\s*\{[\s\S]*?loadChristmasSnow\(\)\.catch\(/);
 });

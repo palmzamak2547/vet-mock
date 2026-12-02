@@ -1,4 +1,5 @@
 import { HollyBadgeSvg, ReindeerSvg } from './ChristmasCartoonArt.jsx';
+import '../../themes/christmas/tokens.css';
 import '../../themes/christmas/surfaces.css';
 
 function seasonalGreetingText({ matchedCount, gradedTotal, writingOnly }) {

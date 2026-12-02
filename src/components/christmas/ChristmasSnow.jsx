@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motionIsReduced, subscribeMotionPreferences } from '../../lib/motion-preferences.js';
 import { SnowflakeSvg } from './ChristmasCartoonArt.jsx';
+import '../../themes/christmas/tokens.css';
 import '../../themes/christmas/surfaces.css';
 
 const FLAKES = [
