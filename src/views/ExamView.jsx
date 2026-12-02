@@ -43,13 +43,12 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
     active: confirmSubmit,
     onClose: () => setConfirmSubmit(false),
   });
-  const answeredCount = questions.filter((q) => isAnswered(answers[q.id])).length;
   const isLast = currentIdx === questions.length - 1;
   // Correct answers in a row up to this question, for the verdict panel.
   const answerRun = revealAnswer ? correctRun(questions, answers, currentIdx) : 0;
   // A practice set whose every answer is already in: the last button shows
   // the result. The "ส่งข้อสอบ?" check is for a paper, or for blanks.
-  const practiceDone = revealAnswer && answeredCount === questions.length;
+  const practiceDone = revealAnswer && questions.every((q) => fillFilled(q, answers[q.id]));
   const practiceDoneRef = useRef(practiceDone);
   practiceDoneRef.current = practiceDone;
   const nextQRef = useRef(nextQ);

@@ -33,9 +33,10 @@ import { detectCurrentPhase } from './current-phase.js';
 import { questionInScope, scopeForPhase, topicOnPaper } from './exam-scope.js';
 import { SUBJECT_PAPERS, PAPER_COVERED_YEARS } from '../data/exam-papers.generated.js';
 import { sweepStaleKeys } from './storage-gc.js';
-import { dayKey, dayKeyBefore } from './study-day.js';
+import { dayKeyBefore, todayKey } from './study-day.js';
 import { isTextOnlyQuestion } from './question-surfaces.js';
 
+export { todayKey };
 export const TODAY_KEY_PREFIX = 'vmx-todays-q-';
 
 // One question, one key, whatever type its id arrived as (banks carry
@@ -43,12 +44,6 @@ export const TODAY_KEY_PREFIX = 'vmx-todays-q-';
 const questionKey = (subject, id) => `${subject}:${String(id)}`;
 const sameQuestion = (record, q) => !!record && !!q
   && record.qSubject === q.subject && String(record.qId) === String(q.id);
-
-// Bangkok's day, the streak's (lib/study-day.js): the device's day moved the
-// daily question hours away from the streak on a phone set to another zone.
-export function todayKey() {
-  return dayKey(Date.now());
-}
 
 // Simple FNV-1a 32-bit hash — deterministic, no deps, stable across
 // browsers. Produces an integer we can mod by the pool size.

@@ -97,6 +97,44 @@ test('an exam clock is a budget for the paper, not a refill per question', async
   await expect(page.getByRole('region', { name: 'ผลชุดนี้' })).toBeVisible();
 });
 
+test('selecting the current question in the map preserves its practice timer', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('vmx-selected-year', '4');
+    localStorage.setItem('vmx-selected-phase', JSON.stringify('2-final'));
+    localStorage.setItem('vmx-seen-landing', '1');
+    localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+    const now = Date.now();
+    const question = (id) => ({ id, subject: 'vca', type: 'mcq', q: 'โจทย์สำหรับตรวจเวลา', options: ['A', 'B', 'C'], answer: 1 });
+    localStorage.setItem('vmx-inflight-exam:guest', JSON.stringify({
+      ownerId: null, questions: [question(6201), question(6202)], answers: {}, currentIdx: 0,
+      useTimer: true, timePerQ: 60, questionDeadline: now + 25_000, examStartTime: now - 35_000,
+      savedAt: now, mode: 'quick', clock: 'per-question', selectedYear: 4, selectedPhase: '2-final',
+    }));
+  });
+  await page.goto('/app');
+  await page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ }).click();
+  const timer = page.locator('.vmx-timer');
+  await expect(timer).toBeVisible();
+  const readSeconds = async () => {
+    const [minutes, seconds] = (await timer.innerText()).split(':').map(Number);
+    return minutes * 60 + seconds;
+  };
+  const before = await readSeconds();
+  expect(before).toBeGreaterThan(0);
+  expect(before).toBeLessThanOrEqual(25);
+
+  const openMap = page.getByRole('button', { name: 'ข้อ 1 จาก 2, เปิดแผนผังข้อสอบ' });
+  await openMap.click();
+  await page.getByRole('button', { name: /^ข้อ 1, ข้อปัจจุบัน/ }).click();
+  await expect(openMap).toBeVisible();
+  expect(await readSeconds()).toBeLessThanOrEqual(before);
+
+  await openMap.click();
+  await page.getByRole('button', { name: /^ข้อ 2, ยังไม่ตอบ/ }).click();
+  await expect(page.getByRole('button', { name: 'ข้อ 2 จาก 2, เปิดแผนผังข้อสอบ' })).toBeVisible();
+  expect(await readSeconds()).toBeGreaterThan(25);
+});
+
 test('a per-question expiry while a clear can still be taken back returns the marks to their own passage', async ({ page }) => {
   // 5.240.0: a clear asks nothing and offers its way back for 8 seconds. The timed paper may move to the
   // next question inside those seconds: the way back must restore the first passage's marks to the first

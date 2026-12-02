@@ -77,6 +77,33 @@ const results = (page) => expect(page.getByRole('region', { name: 'ผลชุ�
 // The one filled button (5.282.0): pinned under the thumb on a phone.
 const filled = (page) => page.locator('.vmx-res-primary');
 
+test('an incomplete fill-in opens the submit warning in instant-feedback practice', async ({ page, context }) => {
+  await setup(context);
+  await page.addInitScript(() => {
+    const now = Date.now();
+    localStorage.setItem('vmx-inflight-exam:guest', JSON.stringify({
+      ownerId: null,
+      questions: [{
+        id: 6401, subject: 'vca', type: 'fill', q: 'เติมคำตอบ ____ และ ____',
+        blanks: ['หนึ่ง', 'สอง'],
+      }],
+      answers: { 6401: ['หนึ่ง', ''] },
+      currentIdx: 0,
+      useTimer: false,
+      instantFeedback: true,
+      examStartTime: now,
+      savedAt: now,
+      mode: 'quick',
+      selectedYear: 4,
+    }));
+  });
+  await page.goto('/app');
+  await page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ }).click();
+  await page.getByRole('button', { name: /^(ส่งข้อสอบ ✓|ดูผลลัพธ์ →)$/ }).click();
+  await expect(page.getByRole('heading', { name: 'ส่งข้อสอบ?' })).toBeVisible({ timeout: 3_000 });
+  await expect(page.getByText('มี 1 ข้อที่ยังเติมไม่ครบทุกช่อง')).toBeVisible();
+});
+
 test('a perfect first set of the day: no submit check, the count starts, Mochi celebrates', async ({ page, context }) => {
   await setup(context);
   await openPractice(page);
