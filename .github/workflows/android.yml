@@ -75,7 +75,11 @@ jobs:
           "$BT/zipalign" -f 4 mobile/android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
           "$BT/apksigner" sign --ks ci.jks --ks-pass pass:ci-only-key --out vetmock-ci.apk aligned.apk
           curl -sSfL -o bundletool.jar https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
-          sudo apt-get -y -qq install ffmpeg >/dev/null
+          if ! command -v ffmpeg >/dev/null; then
+            # Hosted images can list package versions the mirrors no longer carry.
+            sudo apt-get -qq update
+            sudo apt-get -y -qq install ffmpeg
+          fi
           python3 -m pip install --quiet pillow
 
       - name: Store feature graphic, drawn from the web's art and font
