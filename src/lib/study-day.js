@@ -17,6 +17,9 @@ export const dayKey = (value) => {
   return Number.isNaN(b.getTime()) ? '' : b.toISOString().slice(0, 10);
 };
 
+/** The current Bangkok calendar day. */
+export const todayKey = () => dayKey(Date.now());
+
 /** The YYYY-MM-DD key `n` days before `key` (calendar arithmetic, no zone). */
 export const dayKeyBefore = (key, n = 1) => {
   const t = Date.parse(`${key}T00:00:00Z`);

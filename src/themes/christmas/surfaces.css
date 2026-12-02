@@ -376,7 +376,7 @@
   color: var(--clr-ink-soft);
 }
 
-/* ── Non-Blocking Floating Welcome Popup ────────────────────── */
+/* ── Christmas Welcome ──────────────────────────────────────── */
 .vmx-xmas-popup {
   position: fixed;
   right: max(16px, env(safe-area-inset-right));
@@ -396,6 +396,17 @@
 @media (min-width: 1024px) {
   .vmx-xmas-popup {
     bottom: max(20px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 1023px) {
+  .vmx-xmas-popup--inline-compact {
+    position: static;
+    width: auto;
+    margin-bottom: var(--space-4);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    animation: none;
   }
 }
 

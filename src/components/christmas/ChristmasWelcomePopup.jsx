@@ -4,7 +4,7 @@ import { HollyBadgeSvg, SnowmanSvg } from './ChristmasCartoonArt.jsx';
 import '../../themes/christmas/tokens.css';
 import '../../themes/christmas/surfaces.css';
 
-export default function ChristmasWelcomePopup({ lang = 'th', onDismiss, onUseMainTheme }) {
+export default function ChristmasWelcomePopup({ lang = 'th', inlineOnCompact = false, onDismiss, onUseMainTheme }) {
   const isEn = lang === 'en';
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export default function ChristmasWelcomePopup({ lang = 'th', onDismiss, onUseMai
 
   return (
     <aside
-      className="vmx-xmas-popup"
+      className={inlineOnCompact ? 'vmx-xmas-popup vmx-xmas-popup--inline-compact' : 'vmx-xmas-popup'}
       role="region"
       aria-label={copy.regionLabel}
     >

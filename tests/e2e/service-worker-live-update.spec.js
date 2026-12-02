@@ -16,6 +16,7 @@ const lifecycleSource = readFileSync(new URL('../../src/lib/app-lifecycle.js', i
   // browser's activation boundary without opening another controlled client.
   .replace("register('/sw.js')", "register('/sw.js', { scope: '/app/' })");
 const policySource = readFileSync(new URL('../../src/lib/update-safety.js', import.meta.url), 'utf8');
+const studyDaySource = readFileSync(new URL('../../src/lib/study-day.js', import.meta.url), 'utf8');
 // Exact production source at e6ab5ea2, before this release. A modern/modern
 // transition alone cannot expose the legacy controllerchange reload handler.
 const legacyLifecycleSource = readFileSync(new URL('../fixtures/legacy-update-e6ab5ea2/app-lifecycle.js', import.meta.url), 'utf8')
@@ -57,6 +58,9 @@ const test = base.extend({
       }
       if (path === '/assets/update-safety-legacy.js') {
         reply.setHeader('Content-Type', 'application/javascript'); reply.end(legacyPolicySource); return;
+      }
+      if (path === '/assets/study-day.js') {
+        reply.setHeader('Content-Type', 'application/javascript'); reply.end(studyDaySource); return;
       }
       if (path === '/assets/storage-gc.js' || path === '/assets/daily-q.js') {
         // The unrelated idle storage sweep is outside this update fixture.
