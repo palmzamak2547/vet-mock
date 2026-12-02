@@ -104,6 +104,27 @@ test('the switch off brings back the open app', async ({ page, context }) => {
   await expect(gateHeading(page)).toHaveCount(0);
 });
 
+test('closing legacy Google choices restores the selected Chula sign-in', async ({ page, context }) => {
+  const seen = await modeled(page, context);
+  await open(page, seen, '/app/home');
+  const mainGoogle = page.locator('.vmx-gate-actions')
+    .locator('iframe[src*="accounts.google.com/gsi"], button.vmx-gate-primary');
+  const other = page.locator('details').filter({ hasText: 'เคยใช้ VetMock ด้วยอีเมลอื่น' });
+  const summary = other.locator('summary');
+
+  for (const domain of ['@student.chula.ac.th', '@chula.ac.th']) {
+    if (domain === '@chula.ac.th') await page.getByRole('button', { name: 'บุคลากรใช้ @chula.ac.th' }).click();
+    await expect(mainGoogle).toBeVisible();
+    await summary.click();
+    await other.getByRole('button', { name: 'Google บัญชีเดิม' }).click();
+    await expect(other.locator('iframe[src*="accounts.google.com/gsi"], button.vmx-gate-primary')).toBeVisible();
+    await expect(mainGoogle).toHaveCount(0);
+    await summary.click();
+    await expect(mainGoogle).toBeVisible();
+    await expect(page.getByRole('region', { name: 'อีเมลที่ใช้เข้าสู่ระบบ' })).toContainText(domain);
+  }
+});
+
 test('a member opens straight into the app, even when the database cannot answer', async ({ page, context }) => {
   const seen = await modeled(page, context, { user: MEMBER, members: [MEMBER.id], down: true });
   await open(page, seen, '/app/home');
@@ -173,6 +194,47 @@ test('inside LINE the wall offers the system browser instead of a Google button 
   await expect(page.getByRole('button', { name: 'ดำเนินการต่อด้วย Google' })).toHaveCount(0);
   await expect(page.locator('iframe[src*="accounts.google.com/gsi"]')).toHaveCount(0);
   await context.close();
+});
+
+test.describe('copying a study link from an in-app browser', () => {
+  test.use({ userAgent: 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/133.0 Mobile Safari/537.36 Instagram 370.0' });
+
+  test('a browser without the Clipboard API can still copy the study destination', async ({ page, context }) => {
+    const seen = await modeled(page, context);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: undefined });
+      document.execCommand = (command) => {
+        if (command !== 'copy') return false;
+        const field = document.querySelector('textarea[readonly]');
+        if (!field) return false;
+        window.__copiedStudyLink = field.value.slice(field.selectionStart, field.selectionEnd);
+        return true;
+      };
+    });
+    const path = '/app/tools/pdf?doc=study-deck&page=3';
+    await open(page, seen, path);
+    await page.getByRole('button', { name: 'คัดลอกลิงก์' }).click();
+    await expect(page.getByRole('button', { name: 'คัดลอกแล้ว' })).toBeVisible();
+    expect(await page.evaluate(() => window.__copiedStudyLink)).toBe(new URL(path, page.url()).href);
+  });
+
+  test('when both clipboard methods refuse, the student can copy the selected address manually', async ({ page, context }) => {
+    const seen = await modeled(page, context);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async () => { throw new DOMException('Denied', 'NotAllowedError'); } },
+      });
+      document.execCommand = () => false;
+    });
+    const path = '/app/tools/pdf?doc=study-deck&page=3';
+    await open(page, seen, path + '&vt=example-ticket&ve=4102444800#reading');
+    await page.getByRole('button', { name: 'คัดลอกลิงก์' }).click();
+    const field = page.getByRole('textbox', { name: /คัดลอกเอง/ });
+    const expected = new URL(path + '#reading', page.url()).href;
+    await expect(field).toHaveValue(expected);
+    await expect(field).toBeFocused();
+    expect(await field.evaluate((input) => input.value.slice(input.selectionStart, input.selectionEnd))).toBe(expected);
+  });
 });
 
 test('the landing page and the privacy terms stay open before sign-in', async ({ page, context }) => {
