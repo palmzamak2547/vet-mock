@@ -72,7 +72,8 @@ export function isPinned(type, key) {
 // existing-or-newly-created pin so callers can render it immediately.
 export function addPin({ type, payload, label }) {
   if (!type || !payload) return null;
-  const list = safeRead();
+  const list = readForChange();
+  if (!list) return null;
   const key = payloadKey(type, payload);
   const existing = list.find((p) => p.type === type && payloadKey(p.type, p.payload) === key);
   if (existing) return existing;
@@ -106,28 +107,54 @@ export function addPin({ type, payload, label }) {
   return evicted.length ? { ...pin, evicted } : pin;
 }
 
-export function removePin(id) {
-  if (id == null) return;
-  const list = safeRead();
-  const next = list.filter((p) => p.id !== id);
+function readForChange() {
+  const pins = readLocalExtra(STORAGE_KEY, [], { fresh: true, unreadable: null });
+  return Array.isArray(pins) ? pins : null;
+}
+
+function removeMatching(matches) {
+  const list = readForChange();
+  if (!list) return false;
+  const next = list.filter(pin => !matches(pin));
   if (next.length === list.length) return true;
   if (!safeWrite(next)) return false;
   fire();
   return true;
+}
+
+// Only remove the pin instances the student saw. IDs can be reused after the
+// newest pin is removed, and another tab can add a pin while Clear is open.
+export function removePins(selected) {
+  return removeMatching(pin => selected.some(shown => shown.id === pin.id
+    && shown.type === pin.type && shown.addedAt === pin.addedAt
+    && payloadKey(shown.type, shown.payload) === payloadKey(pin.type, pin.payload)));
+}
+
+export function subscribePins(onChange) {
+  const onStorage = (event) => {
+    if (event.storageArea !== window.localStorage) return;
+    if (event.key === STORAGE_KEY || event.key === 'vmx-local-extras-v1' || event.key === null) onChange();
+  };
+  window.addEventListener(EVENT_NAME, onChange);
+  window.addEventListener('storage', onStorage);
+  return () => {
+    window.removeEventListener(EVENT_NAME, onChange);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+export function removePin(id) {
+  if (id == null) return;
+  return removeMatching(pin => pin.id === id);
 }
 
 export function removePinByKey(type, key) {
   if (!type || !key) return;
-  const list = safeRead();
-  const next = list.filter((p) => !(p.type === type && payloadKey(p.type, p.payload) === key));
-  if (next.length === list.length) return true;
-  if (!safeWrite(next)) return false;
-  fire();
-  return true;
+  return removeMatching(pin => pin.type === type && payloadKey(pin.type, pin.payload) === key);
 }
 
 export function clearPinboard() {
-  if (!safeWrite([])) return false;
+  if (!readForChange() || !safeWrite([])) return false;
   fire();
   return true;
 }

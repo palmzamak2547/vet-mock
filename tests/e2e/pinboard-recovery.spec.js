@@ -31,7 +31,7 @@ for (const kind of ['question', 'note']) test(`Pinboard opens ${kind === 'questi
   }, { questions: parsed.data.customQuestions, pin, bundle: archive.data });
 
   await page.goto('/app/pinboard', { waitUntil: 'domcontentloaded' });
-  // The card is the outer role=button; its child is the separate delete control.
+  // The open button contains the label; Delete is a separate button.
   const card = page.getByRole('button').filter({ has: page.getByText(pin.label, { exact: true }) });
   await expect(card).toHaveCount(1);
   await expect(card).toBeVisible();
@@ -112,3 +112,56 @@ test('a pending Pinboard clear cancels on browser Back and a fresh keyboard conf
   await expect(page.getByText('ยังไม่มีรายการที่ปักหมุด', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('vmx-pinboard')))).toEqual([]);
 });
+
+for (const [storageKey, key] of [['vmx-pinboard', 'Enter'], ['vmx-local-extras-v1', 'Space']]) {
+  test(`Pinboard ${key} removes the selected pin in both tabs and opens a card separately`, async ({ page, context }) => {
+    const pins = [1, 2].map(id => ({
+      id, type: 'flashcard', label: `บัตรทบทวน ${id}`, payload: { flashcardId: id }, addedAt: id,
+    }));
+    await page.addInitScript(({ storageKey, pins }) => {
+      localStorage.setItem('vmx-selected-year', '4');
+      localStorage.setItem('vmx-seen-landing', '1');
+      localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+      if (!localStorage.getItem(storageKey)) localStorage.setItem(storageKey,
+        JSON.stringify(storageKey === 'vmx-pinboard' ? pins : { 'vmx-pinboard': pins }));
+    }, { storageKey, pins });
+    await page.goto('/app/pinboard');
+    const other = await context.newPage();
+    try {
+      await other.goto('/app/pinboard');
+      const label = pins[1].label;
+      await expect(other.getByText(label, { exact: true })).toBeVisible();
+      const card = page.getByRole('button').filter({ has: page.getByText(label, { exact: true }) });
+      await card.focus();
+      await page.keyboard.press('Tab');
+      const remove = page.getByRole('button', { name: 'ลบพินนี้', exact: true }).first();
+      await expect(remove).toBeFocused();
+      await page.keyboard.press(key);
+      await expect(page).toHaveURL(/\/app\/pinboard$/);
+      await expect(page.getByText(label, { exact: true })).toHaveCount(0);
+      await expect(other.getByText(label, { exact: true })).toHaveCount(0);
+      const firstPin = page.getByRole('button').filter({ has: page.getByText(pins[0].label, { exact: true }) });
+      await firstPin.press(key);
+      await expect(page).toHaveURL(/\/app\/review$/);
+
+      // A new pin added by the other tab after the confirmation opens
+      // was never part of the student's choice, even if it reuses an ID.
+      await other.getByRole('button', { name: 'ล้างทั้งหมด', exact: true }).click();
+      const confirm = other.getByRole('dialog').getByRole('button', { name: 'ล้างทั้งหมด', exact: true });
+      await expect(confirm).toBeVisible();
+      const later = { ...pins[0], label: 'บัตรจากอีกแท็บ', payload: { flashcardId: 3 }, addedAt: 3 };
+      await page.evaluate(({ storageKey, later }) => localStorage.setItem(storageKey, JSON.stringify(
+        storageKey === 'vmx-pinboard' ? [later] : { 'vmx-pinboard': [later] },
+      )), { storageKey, later });
+      await expect(other.getByText(later.label, { exact: true })).toBeAttached();
+      await confirm.click();
+      await expect(other.getByText(later.label, { exact: true })).toBeVisible();
+      await expect.poll(() => page.evaluate(key => {
+        const saved = JSON.parse(localStorage.getItem(key));
+        return key === 'vmx-pinboard' ? saved : saved['vmx-pinboard'];
+      }, storageKey)).toEqual([later]);
+    } finally {
+      await other.close();
+    }
+  });
+}
