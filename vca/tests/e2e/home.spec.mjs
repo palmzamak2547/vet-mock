@@ -71,6 +71,12 @@ test('the start button keeps its size while the set is prepared', async ({ page 
   const start = page.locator('.hero .ctas button.btn-ink');
   const mock = page.locator('.hero .ctas a.btn-glass');
   await expect(start).toBeVisible();
+  // Reduced motion must show the controls before the click. Waiting on
+  // Playwright's click stability would let the delayed entrance finish first.
+  expect(await page.locator('.hero .ctas').evaluate((row) => {
+    const { opacity, transform } = getComputedStyle(row);
+    return { opacity, transform };
+  })).toEqual({ opacity: '1', transform: 'none' });
   const before = { start: await start.boundingBox(), mock: await mock.boundingBox() };
   await start.click();
   await expect(start).toBeDisabled();
