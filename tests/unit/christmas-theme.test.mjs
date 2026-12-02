@@ -68,6 +68,7 @@ test('christmasCountdown computes upcoming, christmas-day, and after states in B
 
 // ── Token separation & WCAG AA contrast ───────────────────────
 const mainCss = read('src/styles.css');
+const appSrc = read('src/App.jsx');
 const tokensCss = read('src/themes/christmas/tokens.css');
 const surfacesCss = read('src/themes/christmas/surfaces.css');
 const cartoonSrc = read('src/components/christmas/ChristmasCartoonArt.jsx');
@@ -223,4 +224,10 @@ test('Sidebar surfaces subtle Christmas icons only when season is christmas', ()
   assert.match(sidebarSrc, /name="pine"/);
   assert.match(sidebarSrc, /name="bell"/);
   assert.match(sidebarSrc, /name="snowflake"/);
+});
+
+test('Christmas CSS tokens and surfaces stay off the static boot path and load lazily when active', () => {
+  assert.doesNotMatch(appSrc, /^\s*import\s+['"][^'"]*themes\/christmas\/(?:tokens|surfaces)\.css['"]/m);
+  assert.match(surfacesCss, /@import\s+['"]\.\/tokens\.css['"];/);
+  assert.match(appSrc, /if\s*\(\s*season\s*===\s*SEASON_CHRISTMAS\s*\)\s*\{[\s\S]*?loadChristmasSnow\(\)\.catch\(/);
 });

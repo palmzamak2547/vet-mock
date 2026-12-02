@@ -361,7 +361,7 @@ function Hero({ p }) {
       <div className="lp-hero-paper" aria-hidden="true" />
       {p.season === 'christmas' && (
         <div className="lp-wrap">
-          <Suspense fallback={<div className="vmx-xmas-hero-slot" aria-hidden="true" />}>
+          <Suspense fallback={<div className="vmx-xmas-hero-slot" style={{ minHeight: 220, marginBottom: 'var(--space-4)' }} aria-hidden="true" />}>
             <ChristmasHeroBanner lang={p.lang} variant="landing" />
           </Suspense>
         </div>

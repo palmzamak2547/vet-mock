@@ -55,7 +55,6 @@ import { keyAnswerLocked, answeredCount, practicePreset, leavesReader, questionP
 // class (STABILITY rule 5) and removes a runtime <style> injection —
 // the sheet now loads in <head> before JS runs (better FOUC behavior).
 import './styles.css';
-import './themes/christmas/tokens.css';
 import { SEASON_STORAGE_KEY, SEASON_PREF_AUTO, SEASON_CHRISTMAS, SEASON_OFF, XMAS_WELCOME_KEY, effectiveSeason, readSeasonQuery } from './lib/seasonal-theme.js';
 // The landing and back-office sheets are imported by LandingView and
 // AdminView, so their lazy chunks carry them and a student's boot does not
@@ -247,7 +246,8 @@ const INFLIGHT_SAVE_FAILED = 'บันทึกคำตอบลงเคร�
 const Analytics = lazyWithRetry(() => import('@vercel/analytics/react'), (m) => ({ default: m.Analytics }));
 const SpeedInsights = lazyWithRetry(() => import('@vercel/speed-insights/react'), (m) => ({ default: m.SpeedInsights }));
 const ChristmasWelcomePopup = lazyWithRetry(() => import('./components/christmas/ChristmasWelcomePopup.jsx'));
-const ChristmasSnow = lazyWithRetry(() => import('./components/christmas/ChristmasSnow.jsx'));
+const loadChristmasSnow = () => import('./components/christmas/ChristmasSnow.jsx');
+const ChristmasSnow = lazyWithRetry(loadChristmasSnow);
 // Mochi voice ships dark: only admins ask the server whether it is on, so no
 // one else downloads the panel or calls the route. Flip to true (and set
 // MOCHI_VOICE_OPEN=1 on the server) to open it to every signed-in student.
@@ -1523,6 +1523,7 @@ export default function App() {
     if (season === SEASON_CHRISTMAS) {
       d.setAttribute('data-season', SEASON_CHRISTMAS);
       d.style.background = 'var(--clr-bg)';
+      loadChristmasSnow().catch(() => {});
     } else {
       d.removeAttribute('data-season');
       d.style.background = PALETTES[theme === 'dark' ? 'dark' : 'light'].bg;

@@ -203,7 +203,7 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
                   aria-pressed={season === 'christmas'}
                   style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, padding: '5px 10px' }}
                 >
-                  <span style={{ width: 12, height: 12, borderRadius: '50%', background: 'var(--xmas-swatch-dot)', border: '1px solid var(--clr-border)' }} />
+                  <span style={{ width: 12, height: 12, borderRadius: '50%', background: 'var(--xmas-swatch-dot, var(--clr-rose))', border: '1px solid var(--clr-border)' }} />
                   คริสต์มาส
                 </button>
                 <button

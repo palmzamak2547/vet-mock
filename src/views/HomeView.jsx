@@ -953,7 +953,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
       </div>
 
       {season === 'christmas' && (
-        <Suspense fallback={<div className="vmx-xmas-hero-slot" aria-hidden="true" />}>
+        <Suspense fallback={<div className="vmx-xmas-hero-slot" style={{ minHeight: 220, marginBottom: 'var(--space-4)' }} aria-hidden="true" />}>
           <ChristmasHeroBanner
             lang="th"
             variant="home"
