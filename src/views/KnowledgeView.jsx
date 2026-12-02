@@ -265,21 +265,31 @@ function ProvenancePanel({ prov, history, sections, atHistory, onJump, onClose }
 
 // ================= INDEX =================
 // Exported for tests: mounted alone, its own state can be driven.
-export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, goHome, focusSubject = null, readingChecklist = null, missing = false }) {
+export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, goHome, focusSubject = null, subjectAddress = false, readingChecklist = null, missing = false }) {
   const notesOnly = useMemo(() => notesOnlySubjects(), []);
   // Survive the stale-deploy reload. When a subject chunk fails to load, the
   // app reloads to pick up a fresh deploy — correct, and not something to
   // remove — but it took the student's search term with it, so a recovery in
   // the middle of typing looked like the app had simply forgotten.
   const [q, setQ] = useState(() => {
+    // A shared subject starts with all its topics. Only a search made on
+    // this very history entry belongs here after Back or a recovery reload.
+    if (subjectAddress) return window.history.state?.vetwikiSearch || '';
     try { return sessionStorage.getItem('vmx-wiki-q') || ''; } catch { return ''; }
   });
   useEffect(() => {
+    if (subjectAddress) return;
     try {
       if (q) sessionStorage.setItem('vmx-wiki-q', q);
       else sessionStorage.removeItem('vmx-wiki-q');
     } catch { /* storage disabled: the query simply does not survive */ }
-  }, [q]);
+  }, [q, subjectAddress]);
+  const changeQuery = (next) => {
+    setQ(next);
+    if (subjectAddress) {
+      try { window.history.replaceState({ ...window.history.state, vetwikiSearch: next }, ''); } catch { /* still searchable in place */ }
+    }
+  };
   const query = q.trim();
   const [searchState, setSearchState] = useState(() => ({
     query: '',
@@ -432,7 +442,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
 
       <label htmlFor="vw-search" className="vmx-sr-only" style={{ position: 'absolute', left: -9999 }}>ค้นหาในวิกิ</label>
       <input
-        id="vw-search" type="search" value={q} onChange={(e) => setQ(e.target.value)}
+        id="vw-search" type="search" value={q} onChange={(e) => changeQuery(e.target.value)}
         placeholder="ค้นชื่อโรค อาการ หรือคำในเนื้อหา"
         className="vw-search"
       />
@@ -495,7 +505,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
           ไม่พบหัวข้อที่ตรงกับ “{q}”
           {/* One way on from an empty result: back to every subject. */}
           <div style={{ marginTop: 10 }}>
-            <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => setQ('')}>ล้างคำค้น</button>
+            <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => changeQuery('')}>ล้างคำค้น</button>
           </div>
         </div>
       )}
@@ -1455,9 +1465,10 @@ export default function KnowledgeView({ subject, topic, openNonce = 0, setView, 
   useEffect(() => {
     if (indexFocus?.nonce !== 'address') syncUrl(openId, true);
     const onPop = () => {
-      const { subject: s, topic: t } = parseWikiPath(window.location.pathname);
-      const id = s && t ? `${s}--${t}` : null;
-      setOpenId(id && topics.some((x) => x.id === id) ? id : null);
+      const entry = wikiEntry(window.location.pathname, topics);
+      setIndexFocus(entry.kind === 'subject' ? { subject: entry.subject, nonce: 'address' } : null);
+      setOpenId(entry.kind === 'article' ? entry.id : null);
+      setMissing(!!entry.missing);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -1470,7 +1481,8 @@ export default function KnowledgeView({ subject, topic, openNonce = 0, setView, 
     return (
       <WikiIndex topics={topics} onOpen={openTopic} onOpenSection={openSection} goHome={goHome} readingChecklist={readingChecklist}
         onOpenNotes={setView ? (id) => { if (setSubject) setSubject(id); if (setTopic) setTopic(null); setView('notes'); } : null}
-        key={indexFocus ? `focus-${indexFocus.nonce}` : 'index'} focusSubject={indexFocus?.subject || null} missing={missing && !indexFocus} />
+        key={indexFocus ? `focus-${indexFocus.subject}-${indexFocus.nonce}` : 'index'} focusSubject={indexFocus?.subject || null}
+        subjectAddress={indexFocus?.nonce === 'address'} missing={missing && !indexFocus} />
     );
   }
 
