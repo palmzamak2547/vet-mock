@@ -264,6 +264,7 @@ html[data-vt="theme"] .topbar-in, html[data-vt="theme"] .tabbar { view-transitio
 /* ── Everything above is decoration; "reduce motion" gets the still version ───────────── */
 @media (prefers-reduced-motion: reduce) {
   .atmos-a, .atmos-b { animation: none; }
+  .hero .ctas { animation: none; }
   [data-tilt], [data-tilt].is-lit, .dcard[data-tilt]:hover { transform: none; }
   [data-parallax] .wall .plate, [data-parallax] .sample { translate: none; }
   .reveal-ready [data-reveal]:not(.is-in) { opacity: 1; transform: none; }
