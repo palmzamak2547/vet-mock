@@ -984,7 +984,7 @@ export default function App() {
           if (!leave) return;
           // Park the set as it stands, as goHome does: the autosave is
           // throttled, and its savedAt is what a resumed clock counts from.
-          writeInflightRef.current?.();
+          if (!writeInflightRef.current?.()) return;
           setVideoSubject(nextVideoSubject);
           viewRef.current = next;
           withTransition(() => setViewRaw(next));
@@ -1588,19 +1588,20 @@ export default function App() {
   const [inflightSaveFailed, setInflightSaveFailed] = useState(false);
   const writeInflight = useCallback(() => {
     const snap = inflightRef.current;
-    if (!snap) return;
+    if (!snap) return true;
     try {
       // The deadline is kept in the exam's own time (lib/exam-clock.js); the
       // record stores it on the wall clock, beside savedAt, so a resumed set
       // gets back exactly what it had left.
-      window.localStorage?.setItem(inflightExamKey(snap.ownerId), JSON.stringify({ ...snap, questionDeadline: deadlineOnWall(snap.questionDeadline), questionTimes: getQuestionTimes(), savedAt: Date.now() }));
+      window.localStorage.setItem(inflightExamKey(snap.ownerId), JSON.stringify({ ...snap, questionDeadline: deadlineOnWall(snap.questionDeadline), questionTimes: getQuestionTimes(), savedAt: Date.now() }));
       inflightWrittenAtRef.current = Date.now();
       setInflightSaveFailed(false);
+      return true;
     } catch {
-      // A full or blocked storage drops the set's record: the answers on screen
-      // would not survive the tab being closed. Say so once, where the app says
-      // a local write failed (SyncStatusNotice), until a write succeeds again.
+      // A full or blocked store keeps the latest answers in memory only.
+      // Keep the notice visible until a write succeeds.
       setInflightSaveFailed(true);
+      return false;
     }
   }, [getQuestionTimes]);
   writeInflightRef.current = writeInflight;
@@ -3040,7 +3041,7 @@ export default function App() {
     // Park the set as it stands right now. The autosave is throttled, and its
     // savedAt is what a resumed clock counts from: without this the resumed
     // set lost up to three seconds of answers and got back time it had spent.
-    writeInflight();
+    if (!writeInflight()) return;
     setView('home');
     finishingRef.current = false; // clear the finish latch on leaving
     // Reset exam runtime (clears questions/answers/currentIdx + timer)

@@ -18,7 +18,7 @@
 // version-scoped, while immutable hashed assets survive across deploys.
 // ============================================================
 
-const SW_VERSION = 'v230-2026-11-15';
+const SW_VERSION = 'v231-2026-12-02';
 const RUNTIME = `vmx-runtime-${SW_VERSION}`;
 const ASSETS = 'vmx-assets-v1';
 // Atlas verifies content hashes and owns a bounded public-model cache.
@@ -220,8 +220,9 @@ async function trimAssetsWhenUnused(cache, incoming = 0) {
 function cacheFirst(request, cacheName, event, key = request) {
   return caches.open(cacheName).then((cache) =>
     // A cache read that throws is a miss, as in networkFirst: the Atlas
-    // shell copy and then the network still get their turn.
-    cache.match(key).catch(() => undefined).then(async (hit) => {
+    // shell copy and then the network still get their turn. A hashed asset's
+    // bytes are identical across request headers, as cacheLoaded assumes.
+    cache.match(key, { ignoreVary: true }).catch(() => undefined).then(async (hit) => {
       if (hit) return hit;
       if (cacheName === ASSETS) {
         const atlasHit = await caches.open(ATLAS_SHELL).then(atlas => atlas.match(request)).catch(() => undefined);

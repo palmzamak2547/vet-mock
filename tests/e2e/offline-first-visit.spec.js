@@ -40,6 +40,21 @@ test('one online visit is enough to reopen Home with no connection', async ({ pa
       const held = await Promise.all(files.map(u => caches.match(u.href, { ignoreVary: true })));
       return files.length > 0 && held.every(Boolean);
     }), { timeout: 30000 }).toBe(true);
+    // A preload can cache a Vary response under different request headers
+    // than the module uses after reload. Keep the actual bytes in that form.
+    const entry = await page.evaluate(async () => {
+      const url = document.querySelector('script[type="module"][src]').src;
+      const cache = await caches.open('vmx-assets-v1');
+      const copy = await cache.match(url, { ignoreVary: true });
+      const headers = new Headers(copy.headers);
+      headers.set('Vary', 'X-VetMock-Cache-Test');
+      const key = new Request(url, { headers: { 'X-VetMock-Cache-Test': 'online' } });
+      const bytes = await copy.arrayBuffer();
+      await cache.delete(url, { ignoreVary: true });
+      await cache.put(key, new Response(bytes, { headers }));
+      return { url, size: bytes.byteLength, onlyVariant: !await cache.match(url) && !!await cache.match(url, { ignoreVary: true }) };
+    });
+    expect(entry.onlyVariant).toBe(true);
     connected = false;
     const failed = [];
     page.on('requestfailed', r => failed.push(`${new URL(r.url()).pathname} ${r.failure()?.errorText || ''}`));
@@ -49,6 +64,15 @@ test('one online visit is enough to reopen Home with no connection', async ({ pa
 requests that failed offline: ${failed.join(', ')}`); });
     await expect(page.locator('#main')).not.toHaveText(/^\s*$/);
     await expect(page.getByRole('heading', { name: 'หน้านี้ขัดข้อง' })).toHaveCount(0);
+    // A reload can reuse a resource already in the document loader. Also
+    // request its entry explicitly to verify the worker can serve the bytes.
+    const size = await page.evaluate(async url => {
+      try {
+        const response = await fetch(url, { cache: 'reload' });
+        return response.ok ? (await response.arrayBuffer()).byteLength : 0;
+      } catch { return 0; }
+    }, entry.url);
+    expect(size).toBe(entry.size);
   } finally {
     connected = true;
     proxy.closeAllConnections();

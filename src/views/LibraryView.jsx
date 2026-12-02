@@ -655,6 +655,11 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
 
   const visibleFlat = ranked.slice(0, MAX_RESULTS);
   const hasFilters = kind !== 'all' || semester !== 'all' || academicYear !== 'all' || !!subjectFilter;
+  const noResults = !loading && configured && docs.length > 0 && query === debouncedQuery
+    && filtered.length === 0 && contentHits.length === 0 && !textPending;
+  const noResultsMessage = textFailed
+    ? 'ไม่พบเอกสารที่ชื่อตรงกับที่ค้น'
+    : 'ไม่พบเอกสารที่ตรงกับที่เลือก';
 
   const resetFilters = useCallback(() => {
     setKind('all'); setSemester('all'); setAcademicYear('all');
@@ -819,16 +824,17 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
 
       {!loading && configured && docs.length > 0 && textFailedNote}
 
-      {!loading && configured && docs.length > 0 && filtered.length === 0 && contentHits.length === 0 && !textPending && (
-        <div className="vmx-empty-state">
-          <Mochi state="curious" size={56} slot="library-status" className="vmx-empty-mochi" /><p>{textFailed ? 'ไม่พบเอกสารที่ชื่อตรงกับที่ค้น' : 'ไม่พบเอกสารที่ตรงกับที่เลือก'}</p>
-          {(searching || hasFilters) && (
-            <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={resetFilters}>
-              ล้างตัวกรอง
-            </button>
-          )}
-        </div>
-      )}
+      <div className={noResults ? 'vmx-empty-state' : undefined}>
+        {noResults && <Mochi state="curious" size={56} slot="library-status" className="vmx-empty-mochi" />}
+        <p role="status" className={noResults ? undefined : 'vmx-sr-only'}>
+          {noResults ? noResultsMessage : ''}
+        </p>
+        {noResults && (searching || hasFilters) && (
+          <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={resetFilters}>
+            ล้างตัวกรอง
+          </button>
+        )}
+      </div>
 
       {/* Search mode — one flat list */}
       {!loading && searching && filtered.length > 0 && (
