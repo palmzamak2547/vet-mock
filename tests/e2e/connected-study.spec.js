@@ -258,9 +258,10 @@ test.describe('connected study experience', () => {
     // The whole-pool chip says what it is (5.226): "ทั้งหมด N ข้อ".
     await expect(page.getByRole("button", { name: `ทั้งหมด ${introCount} ข้อ`, exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByRole('button', { name: '10', exact: true })).toHaveCount(0);
-    // Name the switch: ConfigView grew a second one (เฉลยทันที), and a bare
-    // getByRole('switch') that used to be unambiguous now matches both.
-    await page.getByRole('switch', { name: /จับเวลา/ }).click();
+    // Keep this content check untimed even when setup suggests a timed rung.
+    const timer = page.getByRole('switch', { name: /จับเวลา/ });
+    if (await timer.getAttribute('aria-checked') === 'true') await timer.click();
+    await expect(timer).toHaveAttribute('aria-checked', 'false');
     await page.getByRole("button", { name: `เริ่มฝึก ${introCount} ข้อ →`, exact: true }).click();
 
     let visualQuestions = 0;
@@ -279,7 +280,10 @@ test.describe('connected study experience', () => {
     ];
     // Length follows the bank, not a literal: this set lost a question in
     // the figure pass and the loop kept reaching for a sixth screen.
+    const liveScore = page.getByTitle('คะแนนสดของชุดนี้ (เฉพาะข้อตรวจอัตโนมัติ)');
     for (let index = 0; index < introCount; index += 1) {
+      const position = page.getByRole('button', { name: `ข้อ ${index + 1} จาก ${introCount}, เปิดแผนผังข้อสอบ`, exact: true });
+      await expect(position).toBeVisible();
       const stem = await page.getByRole('heading', { level: 2 }).innerText();
       if (/แผนภาพ|แผนที่/.test(stem)) {
         visualQuestions += 1;
@@ -304,6 +308,10 @@ test.describe('connected study experience', () => {
       const choose = page.getByRole('button', { name: wrongChoice[1] });
       if (index === 0 || index === introCount - 1) await choose.click();
       else await activateWithEnter(choose);
+      // Next also accepts a blank, so verify the selected answer and its grade
+      // before leaving this question.
+      await expect(choose).toHaveAttribute('aria-pressed', 'true');
+      await expect(liveScore).toHaveText(`✓ 0/${index + 1}`);
 
       if (index < introCount - 1) {
         const next = page.getByRole('button', { name: 'ข้อถัดไป →', exact: true });
