@@ -147,13 +147,17 @@ test('the clock windows sit where a test that reads the real clock breaks', () =
   });
   assert.equal(clockWindows(new Date('2028-03-01T00:00:00Z'))['leap-day'], '2032-02-29T16:30:00.000Z');
   const xml = '<testsuites><testcase name="ok" classname="a" file="t/a.test.mjs"/><testcase name="today &amp; now" classname="b" file="t/b.test.mjs"><failure message="x">boom</failure></testcase></testsuites>';
-  assert.deepEqual(failuresFromJunit(xml), [{ file: 't/b.test.mjs', name: 'today & now' }]);
+  assert.deepEqual(failuresFromJunit(xml), [{ file: 't/b.test.mjs', name: 'today & now', message: 'x' }]);
   // A failing todo case does not fail `node --test`, so it does not fail a window either.
   const todo = '<testsuites><testcase name="weak" classname="c" file="t/c.test.mjs" failure="no"><skipped type="todo" message="weak on 2026-10-28"/><failure type="testCodeFailure" message="no">x</failure></testcase></testsuites>';
   assert.deepEqual(failuresFromJunit(todo), []);
   // A raw `>` inside an attribute does not end the tag.
-  const gt = '<testsuites><testcase name="a > b" classname="d" file="t/d.test.mjs" failure="1 -> 2"><failure message="x">y</failure></testcase></testsuites>';
-  assert.deepEqual(failuresFromJunit(gt), [{ file: 't/d.test.mjs', name: 'a > b' }]);
+  const gt = '<testsuites><testcase name="a > b" classname="d" file="t/d.test.mjs" failure="1 -> 2"><failure message="line 1 > 0&#10;+ actual &amp; expected">y</failure></testcase></testsuites>';
+  assert.deepEqual(failuresFromJunit(gt), [{ file: 't/d.test.mjs', name: 'a > b', message: 'line 1 > 0\n+ actual & expected' }]);
+  const long = `<testcase name="long" classname="reporter" failure="${'x'.repeat(1000)}"><failure>stack</failure></testcase>`;
+  assert.deepEqual(failuresFromJunit(long), [{
+    file: 'reporter', name: 'long', message: `${'x'.repeat(799)}…`,
+  }]);
 });
 
 test('the moved clock reads the window, keeps running, and a test that sets its own clock still wins', () => {

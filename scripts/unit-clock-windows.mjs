@@ -42,7 +42,7 @@ export function clockWindows(now = new Date()) {
 }
 
 /**
- * Failed test cases from a JUnit report: [{ file, name }]. A `todo` case that fails is reported with
+ * Failed test cases from a JUnit report: [{ file, name, message }]. A `todo` case that fails is reported with
  * both <skipped type="todo"> and <failure>; `node --test` (and so `npm run test:unit`) does not fail on
  * it, so neither does this.
  */
@@ -53,11 +53,19 @@ export function failuresFromJunit(xml) {
   const re = /<testcase\b((?:[^>"]|"[^"]*")*?)(\/>|>([\s\S]*?)<\/testcase>)/g;
   for (const m of xml.matchAll(re)) {
     const body = m[3] || '';
-    if (!/<failure\b/.test(body)) continue;
+    const failure = /<failure\b((?:[^>"]|"[^"]*")*)>/.exec(body);
+    if (!failure) continue;
     if (/<skipped\b[^>]*\btype="todo"/.test(body)) continue;
-    const attr = (k) => (new RegExp(`\\b${k}="([^"]*)"`).exec(m[1]) || [])[1] || '';
-    const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-    out.push({ file: unesc(attr('file') || attr('classname')), name: unesc(attr('name')) });
+    const attr = (attributes, key) => (new RegExp(`\\b${key}="([^"]*)"`).exec(attributes) || [])[1] || '';
+    const unesc = (s) => s.replace(/&#10;/g, '\n').replace(/&#13;/g, '\r').replace(/&#9;/g, '\t')
+      .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    const message = unesc(attr(failure[1], 'message') || attr(m[1], 'failure')).trim();
+    const messageLimit = 800;
+    out.push({
+      file: unesc(attr(m[1], 'file') || attr(m[1], 'classname')),
+      name: unesc(attr(m[1], 'name')),
+      message: message.length > messageLimit ? `${message.slice(0, messageLimit - 1)}…` : message,
+    });
   }
   return out;
 }
@@ -109,7 +117,14 @@ async function main(argv) {
       const r = await runWindow(n, windows[n]);
       results.push(r);
       console.log(`${r.failed.length ? '✗' : '✓'} ${n.padEnd(16)} ${windows[n]}  ${(r.ms / 1000).toFixed(0)} s${r.failed.length ? `, ${r.failed.length} failed` : ''}`);
-      for (const f of r.failed) console.log(`    ${f.file} :: ${f.name}`);
+      for (const f of r.failed) {
+        console.log(`    ${f.file} :: ${f.name}`);
+        if (r.code !== 0 && f.message) {
+          // Quote reporter data and escape both forms of GitHub workflow command.
+          const diagnostic = JSON.stringify(f.message).replaceAll('::', '\\u003a:').replaceAll('##[', '\\u0023#[');
+          console.log(`      JUnit: ${diagnostic}`);
+        }
+      }
     }
   }));
   const bad = results.filter((r) => r.failed.length);

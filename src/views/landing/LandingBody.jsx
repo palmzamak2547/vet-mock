@@ -29,6 +29,7 @@ import { FAMILY_TITLE } from '../../lib/family/family.js';
 import { FamilyLinks } from '../../lib/family/FamilyMenu.jsx';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyWithRetry } from '../../lib/lazy-retry.js';
+import { useMediaQuery } from '../../lib/dicom/use-media-query.js';
 import Mochi from '../../components/Mochi.jsx';
 
 const ChristmasHeroBanner = lazyWithRetry(() => import('../../components/christmas/ChristmasHeroBanner.jsx'));
@@ -352,20 +353,22 @@ function QuestionCard({ p }) {
 
 function Hero({ p }) {
   const { t } = p;
+  // The seasonal artwork stacks at this width. On those screens the
+  // heading and practice controls come first in both reading and tab order.
+  const stackedSeason = useMediaQuery('(max-width: 780px)');
   const statsRef = useRef(null);
   const statsSeen = useSeen(statsRef, { rootMargin: '0px', threshold: 0 });
   const l1 = wordsOf(t.heroL1).length;
   const l2 = wordsOf(t.heroL2).length;
+  const seasonalBanner = p.season === 'christmas' && (
+    <Suspense fallback={<div className="vmx-xmas-hero-slot" style={{ minHeight: 220, marginBottom: 'var(--space-4)' }} aria-hidden="true" />}>
+      <ChristmasHeroBanner lang={p.lang} variant="landing" />
+    </Suspense>
+  );
   return (
     <section id="lp-top" data-screen-label="Hero" className="lp-hero">
       <div className="lp-hero-paper" aria-hidden="true" />
-      {p.season === 'christmas' && (
-        <div className="lp-wrap">
-          <Suspense fallback={<div className="vmx-xmas-hero-slot" style={{ minHeight: 220, marginBottom: 'var(--space-4)' }} aria-hidden="true" />}>
-            <ChristmasHeroBanner lang={p.lang} variant="landing" />
-          </Suspense>
-        </div>
-      )}
+      {!stackedSeason && seasonalBanner && <div className="lp-wrap">{seasonalBanner}</div>}
       <div className="lp-wrap lp-hero-grid">
         <div className="lp-hero-copy">
           <p className="lp-eyebrow lp-in" style={{ '--i': 0 }}>
@@ -392,6 +395,7 @@ function Hero({ p }) {
             <div><dt>{t.statNotes}</dt><dd><Roll value={NOTE_TOPICS} on={statsSeen} /></dd></div>
           </dl>
         </div>
+        {stackedSeason && seasonalBanner}
         <div className="lp-hero-stage lp-in" style={{ '--i': 3 }}>
           {HORSE.model && (
             <div className="lp-lightbox">
