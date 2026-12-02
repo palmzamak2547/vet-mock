@@ -144,12 +144,16 @@ def frame_stats():
 
 
 def scroll_and_measure(swipes=12):
+    sizes = re.findall(r"(?:Physical|Override) size: (\d+)x(\d+)", shell("wm size"))
+    if not sizes:
+        raise RuntimeError("Android did not report its display size")
+    width, height = map(int, sizes[-1])
+    x = width // 2
+    upper, lower = height * 30 // 100, height * 65 // 100
     shell(f"dumpsys gfxinfo {PKG} reset")
     for i in range(swipes):
-        if i % 2 == 0:
-            shell("input swipe 540 1700 540 500 280")
-        else:
-            shell("input swipe 540 600 540 1600 280")
+        start, end = (lower, upper) if i % 2 == 0 else (upper, lower)
+        shell(f"input touchscreen swipe {x} {start} {x} {end} 280")
         time.sleep(0.4)
     return frame_stats()
 
@@ -167,6 +171,18 @@ def guest_stage(out, stage, build, network):
     if result.returncode:
         raise RuntimeError(f"Guest {network} {stage} failed; see guest-{network}-{stage}.txt and screenshot")
     print(result.stdout.strip())
+
+
+def measure_guest_scroll(out, build, view, swipes):
+    check = f"check-{view}"
+    try:
+        guest_stage(out, check, build, "offline")
+        measured = scroll_and_measure(swipes)
+        guest_stage(out, check, build, "offline")
+    except (RuntimeError, subprocess.TimeoutExpired) as error:
+        print(f"Skipping {view} scroll measurement: {error}")
+        return None
+    return measured
 
 
 def record_guest_stage(out, results, build, network, stage):
@@ -394,10 +410,10 @@ def measure_app(apk, qa_apk, out, results, build):
         # Start offline and onboard as a guest through the real UI. A valid accessibility
         # tree is optional for the TalkBack count, never for the WebView practice assertions.
         record_guest_stage(out, results, build, "offline", "home")
-        results["scroll_home"] = scroll_and_measure()
         results["unlabeled_controls_home"] = unlabeled_controls()
+        results["scroll_home"] = measure_guest_scroll(out, build, "home", 12)
         record_guest_stage(out, results, build, "offline", "practice")
-        results["scroll_results"] = scroll_and_measure(6)
+        results["scroll_results"] = measure_guest_scroll(out, build, "results", 6)
         guest_stage(out, "return", build, "offline")
 
         # Keep the same app process active. OTA can stage online, but cannot silently overwrite

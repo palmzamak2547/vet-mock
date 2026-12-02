@@ -5,6 +5,8 @@ import { _android } from 'playwright';
 
 const timeout = 45_000;
 const home = page => page.locator('main[data-view="home"]');
+const results = page => page.getByRole('region', { name: 'ผลชุดนี้' });
+const homeModes = page => home(page).getByRole('button', { name: 'โหมดอื่น', exact: true });
 
 async function openDisclosure(page, name) {
   const button = page.getByRole('button', { name, exact: true });
@@ -20,24 +22,29 @@ async function openDisclosure(page, name) {
 export async function openHome(page) {
   const start = page.getByRole('button', { name: 'เริ่มฝึกเลย', exact: true }).first();
   const year = page.getByRole('heading', { name: /เลือก.*ชั้นปี/ });
-  await expect(start.or(year).or(home(page)).first()).toBeVisible({ timeout });
+  const phase = page.locator('main[data-view="phase-select"]');
+  const homeNav = page.getByRole('navigation', { name: 'เมนูหลัก' })
+    .getByRole('button', { name: 'หน้าแรก', exact: true });
+  await expect(start.or(year).or(phase).or(home(page)).or(homeNav).first()).toBeVisible({ timeout });
   if (await start.isVisible()) {
     const welcome = page.getByRole('region', { name: 'ข้อความต้อนรับเทศกาลคริสต์มาส' });
     if (await welcome.isVisible()) {
       await welcome.getByRole('button', { name: 'ปิดข้อความต้อนรับ' }).click({ timeout });
     }
     await start.click({ timeout });
+    await expect(year.or(home(page)).first()).toBeVisible({ timeout });
   }
-  if (!(await home(page).isVisible())) {
-    await expect(year).toBeVisible({ timeout });
+  if (await year.isVisible()) {
     await page.getByRole('button', { name: /ปี\s*4\b/ }).first().click({ timeout });
-    const phase = page.locator('main[data-view="phase-select"]');
     await expect(phase.or(home(page)).first()).toBeVisible({ timeout });
-    if (await phase.isVisible()) {
-      await phase.getByRole('button', { name: 'หน้าแรก', exact: true }).click({ timeout });
-    }
   }
-  await expect(home(page)).toBeVisible({ timeout });
+  if (await phase.isVisible()) {
+    await phase.getByRole('button', { name: 'หน้าแรก', exact: true }).click({ timeout });
+  } else if (!(await home(page).isVisible())) {
+    // Native scrolls or a restart can leave the app on another tab.
+    await homeNav.click({ timeout });
+  }
+  await expect(homeModes(page)).toBeVisible({ timeout });
 }
 
 async function answer(page) {
@@ -67,6 +74,7 @@ async function answer(page) {
 }
 
 export async function completePractice(page) {
+  await openHome(page);
   await openDisclosure(page, 'โหมดอื่น');
   await page.getByRole('button', { name: /Quick Practice|ฝึกแบบเลือกจำนวน/i }).first().click({ timeout });
   await expect(page.getByRole('heading', { level: 1, name: /ตั้งค่า.*การฝึก/ }))
@@ -82,7 +90,7 @@ export async function completePractice(page) {
   await expect(page.locator('.vmx-question-card')).toBeVisible({ timeout });
   await answer(page);
   await page.getByRole('button', { name: 'ดูผลลัพธ์ →', exact: true }).click({ timeout });
-  await expect(page.getByRole('region', { name: 'ผลชุดนี้' })).toBeVisible({ timeout });
+  await expect(results(page)).toBeVisible({ timeout });
 }
 
 async function assertBundled(page, expected, online) {
@@ -95,7 +103,7 @@ async function assertBundled(page, expected, online) {
 
 async function main() {
   const [stage, build, network] = process.argv.slice(2);
-  assert.ok(['home', 'practice', 'return'].includes(stage));
+  assert.ok(['home', 'practice', 'return', 'check-home', 'check-results'].includes(stage));
   assert.match(build, /^[0-9a-f]{16}$/);
   assert.ok(['offline', 'online'].includes(network));
   const devices = await _android.devices();
@@ -109,8 +117,14 @@ async function main() {
       await openHome(page);
     } else if (stage === 'practice') {
       await completePractice(page);
+    } else if (stage === 'check-home') {
+      await expect(homeModes(page)).toBeVisible({ timeout: 3_000 });
+    } else if (stage === 'check-results') {
+      await expect(results(page)).toBeVisible({ timeout: 3_000 });
     } else {
-      await page.locator('.vmx-back-bar').getByRole('button', { name: 'หน้าแรก' }).click({ timeout });
+      if (await results(page).isVisible()) {
+        await page.locator('.vmx-back-bar').getByRole('button', { name: 'หน้าแรก' }).click({ timeout });
+      }
       await openHome(page);
     }
     await assertBundled(page, build, network === 'online');

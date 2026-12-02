@@ -5,7 +5,7 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-from measure import embedded_build, phone_practice, record_guest_stage
+from measure import embedded_build, measure_guest_scroll, phone_practice, record_guest_stage
 
 
 def apk(path, build, debugging):
@@ -44,6 +44,13 @@ class AndroidMeasurementTest(unittest.TestCase):
         with patch("measure.wait_for", return_value=None), patch("measure.find", return_value=None), patch("measure.save_logs"):
             phone_practice(Path("."), results, "online")
         self.assertEqual(results, {"practice_online": [("home", False)]})
+
+    def test_scroll_stats_are_discarded_if_the_swipes_leave_home(self):
+        with patch("measure.guest_stage", side_effect=[None, RuntimeError("Home missing")]) as check:
+            with patch("measure.scroll_and_measure", return_value={"frames": 12}) as scroll:
+                self.assertIsNone(measure_guest_scroll(Path("."), "build-a", "home", 12))
+        self.assertEqual(check.call_count, 2)
+        scroll.assert_called_once_with(12)
 
 
 if __name__ == "__main__":
