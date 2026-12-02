@@ -45,7 +45,7 @@ test('the real summary pin returns to its authored reader without mounting the p
     subject: first.subject, instructor: first.instructor, date: first.date } });
   const navigation = [];
   const board = mount(PinboardView, { selectedYear: 5, setView: (...args) => navigation.push(args) });
-  const card = findAll(board.tree, node => node.props.role === 'button' && textOf(node).includes(pin.label))[0];
+  const card = findAll(board.tree, node => node.type === 'button' && textOf(node).includes(pin.label))[0];
   await card.props.onClick();
   assert.equal(JSON.parse(sessionStorage.getItem('vmx-video-pending-clip'))?.openSummary, true, 'the pin must hand off a reader intent');
   assert.deepEqual(navigation, [['videos', { videoId: first.videoId, openSummary: true, subject: first.subject }]]);
@@ -114,7 +114,7 @@ test('a failed summary ticket write reports failure and opens only a safe shelf'
   const pin = addPin({ type: 'summary', label: first.title, payload: { videoId: first.videoId, subject: first.subject } });
   const navigation = [];
   const board = mount(PinboardView, { selectedYear: 5, setView: (...args) => navigation.push(args) });
-  const card = findAll(board.tree, node => node.props.role === 'button' && textOf(node).includes(pin.label))[0];
+  const card = findAll(board.tree, node => node.type === 'button' && textOf(node).includes(pin.label))[0];
   await card.props.onClick();
   board.unmount();
   const view = mount(VideoView, {});
@@ -129,7 +129,7 @@ test('a failed summary ticket write reports failure and opens only a safe shelf'
   writeTicket('vmx-video-pending-clip', JSON.stringify({ videoId: first.videoId, at: Date.now() }));
   sessionStorage.removeItem = () => { throw new Error('cannot remove retained ticket'); };
   const blocked = mount(PinboardView, { selectedYear: 5, setView: (...args) => navigation.push(args) });
-  await findAll(blocked.tree, node => node.props.role === 'button' && textOf(node).includes(pin.label))[0].props.onClick();
+  await findAll(blocked.tree, node => node.type === 'button' && textOf(node).includes(pin.label))[0].props.onClick();
   assert.deepEqual(navigation, [['videos']], 'unsafe ticket cleanup failure must not trigger another navigation');
   assert.equal(alerts.length, 2);
   blocked.unmount();

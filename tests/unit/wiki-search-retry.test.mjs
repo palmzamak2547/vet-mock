@@ -85,10 +85,14 @@ test('a browser that does not report connectivity reloads, as the Notes retry do
   assert.deepEqual(calls.nonce, []);
 });
 
-test('the query the student typed survives that reload', () => {
-  const index = SRC.slice(SRC.indexOf('function WikiIndex('));
-  assert.match(index, /useState\(\(\) => \{\s*try \{ return sessionStorage\.getItem\('vmx-wiki-q'\) \|\| ''; \}/,
-    'the index must restore its query from sessionStorage on load');
-  assert.ok(index.includes("sessionStorage.setItem('vmx-wiki-q', q)"),
-    'and write it as the student types, before any retry can reload');
+test('the index restores the search belonging to the page being retried', () => {
+  const initializer = balanced(SRC.indexOf('const [q, setQ] = useState'));
+  const restore = (subjectAddress, historyState) => vm.runInNewContext(`(() => ${initializer})()`, {
+    subjectAddress,
+    window: { history: { state: historyState } },
+    sessionStorage: { getItem: (key) => key === 'vmx-wiki-q' ? 'rabies' : null },
+  });
+  assert.equal(restore(false, null), 'rabies');
+  assert.equal(restore(true, null), '');
+  assert.equal(restore(true, { vetwikiSearch: 'vaccine' }), 'vaccine');
 });

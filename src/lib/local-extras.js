@@ -46,14 +46,16 @@ function invalidate(event) {
   if (!event || event.key === null || event.key === BUNDLE_KEY) cacheReady = false;
 }
 
-export function readLocalExtra(key, fallback) {
+export function readLocalExtra(key, fallback, { fresh = false, unreadable = fallback } = {}) {
+  // A mutation can begin before the storage event for another tab's write arrives.
+  if (fresh) cacheReady = false;
   try {
     const { storage, bundle } = storageAndBundle();
-    if (corrupt) return copy(fallback);
+    if (corrupt) return copy(unreadable);
     if (bundle && Object.prototype.hasOwnProperty.call(bundle, key)) return copy(bundle[key]);
     const raw = storage.getItem(key);
     return raw ? JSON.parse(raw) : copy(fallback);
-  } catch { return copy(fallback); }
+  } catch { return copy(unreadable); }
 }
 
 export function writeLocalExtra(key, value, { ask = true } = {}) {

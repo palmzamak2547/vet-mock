@@ -18,7 +18,7 @@ import NavIcon from '../components/NavIcon.jsx';
 
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { subjectText } from '../hooks/utils.js';
-import { loadPins, removePin, clearPinboard, PINBOARD_EVENT, PINBOARD_MAX } from '../lib/pinboard.js';
+import { loadPins, removePins, subscribePins, PINBOARD_MAX } from '../lib/pinboard.js';
 import { SUBJECTS_BY_YEAR, SUBJECTS } from '../data/curriculum.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
 import { EMPTY_ART } from '../data/art.js';
@@ -122,11 +122,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
 
   // Re-load when another component (PinButton in Question.jsx,
   // SummaryModal) mutates the store.
-  useEffect(() => {
-    const onChange = () => setPins(loadPins());
-    window.addEventListener(PINBOARD_EVENT, onChange);
-    return () => window.removeEventListener(PINBOARD_EVENT, onChange);
-  }, []);
+  useEffect(() => subscribePins(() => setPins(loadPins())), []);
 
   // Year filter is applied FIRST so type counts (below) reflect what
   // the user actually sees with their year scope.
@@ -207,8 +203,8 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
       confirmLabel: 'ล้างทั้งหมด',
       tone: 'danger',
     });
-    if (ok && !clearPinboard()) alertDialog('ล้าง Pinboard ไม่สำเร็จ ข้อมูลยังอยู่ กรุณาลองใหม่');
-  }, [pins.length]);
+    if (ok && !removePins(pins)) alertDialog('ล้าง Pinboard ไม่สำเร็จ ข้อมูลยังอยู่ กรุณาลองใหม่');
+  }, [pins]);
 
   return (
     <div
@@ -376,136 +372,141 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
             const meta = TYPE_META[pin.type] || { label: pin.type, iconName: 'more', color: 'var(--clr-ink-soft)' };
             const snip = snippetFor(pin);
             return (
-              <div
-                key={pin.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => onOpen(pin)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(pin); } }}
-                style={{
-                  position: 'relative',
-                  background: 'var(--clr-surface, #fff)',
-                  border: '1px solid var(--clr-border)',
-                  borderLeft: `4px solid ${meta.color}`,
-                  borderRadius: 12,
-                  padding: '12px 14px 14px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 6,
-                  minHeight: 120,
-                  WebkitTapHighlightColor: 'transparent',
-                  touchAction: 'manipulation',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', color: meta.color }} aria-hidden="true">
-                    <NavIcon name={meta.iconName} size={15} />
+              <div key={pin.id} style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  onClick={() => onOpen(pin)}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    font: 'inherit',
+                    color: 'inherit',
+                    textAlign: 'start',
+                    background: 'var(--clr-surface, #fff)',
+                    border: '1px solid var(--clr-border)',
+                    borderLeft: `4px solid ${meta.color}`,
+                    borderRadius: 12,
+                    padding: '12px 14px 14px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 6,
+                    minHeight: 120,
+                    WebkitTapHighlightColor: 'transparent',
+                    touchAction: 'manipulation',
+                  }}
+                >
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, paddingRight: 52 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', color: meta.color }} aria-hidden="true">
+                      <NavIcon name={meta.iconName} size={15} />
+                    </span>
+                    <span
+                      style={{
+                        fontSize: 11,
+                        fontFamily: 'var(--vmx-mono)',
+                        color: subjectText(meta.color),
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.06em',
+                        fontWeight: 600,
+                      }}
+                    >
+                      {meta.label}
+                    </span>
                   </span>
                   <span
                     style={{
-                      fontSize: 11,
-                      fontFamily: 'var(--vmx-mono)',
-                      color: subjectText(meta.color),
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.06em',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {meta.label}
-                  </span>
-                  <span style={{ flex: 1 }} />
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); if (!removePin(pin.id)) alertDialog('ลบพินไม่สำเร็จ กรุณาลองใหม่'); }}
-                    aria-label="ลบพินนี้"
-                    title="ลบพินนี้"
-                    style={{
-                      width: 44,
-                      height: 44,
-                      minWidth: 44,
-                      padding: 0,
-                      background: 'transparent',
-                      border: '1px solid var(--clr-border)',
-                      borderRadius: 8,
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: 'var(--clr-ink-soft)',
-                      WebkitTapHighlightColor: 'transparent',
-                      touchAction: 'manipulation',
-                    }}
-                  >
-                    <NavIcon name="trash" size={15} />
-                  </button>
-                </div>
-                <div
-                  style={{
-                    fontSize: 14,
-                    fontWeight: 600,
-                    color: 'var(--clr-ink)',
-                    lineHeight: 1.4,
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {pin.label || '(ไม่มีชื่อ)'}
-                </div>
-                {snip && (
-                  <div
-                    style={{
                       fontSize: 14,
-                      color: 'var(--clr-ink-soft)',
-                      lineHeight: 1.5,
+                      fontWeight: 600,
+                      color: 'var(--clr-ink)',
+                      lineHeight: 1.4,
                       display: '-webkit-box',
-                      WebkitLineClamp: 3,
+                      WebkitLineClamp: 2,
                       WebkitBoxOrient: 'vertical',
                       overflow: 'hidden',
                     }}
                   >
-                    {snip}
-                  </div>
-                )}
-                {pin.type === 'question' && (() => {
-                  const noteContent = notes?.[pin.payload?.id] || (pin.payload?.subject && notes?.[`${pin.payload.subject}:${pin.payload.id}`]);
-                  if (!noteContent || !String(noteContent).trim()) return null;
-                  return (
-                    <div
+                    {pin.label || '(ไม่มีชื่อ)'}
+                  </span>
+                  {snip && (
+                    <span
                       style={{
-                        marginTop: 4,
-                        padding: '6px 8px',
-                        background: 'var(--clr-surface-2, #f5f0eb)',
-                        borderRadius: 6,
-                        border: '1px solid var(--clr-border)',
+                        fontSize: 14,
+                        color: 'var(--clr-ink-soft)',
+                        lineHeight: 1.5,
+                        display: '-webkit-box',
+                        WebkitLineClamp: 3,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
                       }}
                     >
-                      <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--clr-ink-soft)', marginBottom: 2 }}>
-                        บันทึกส่วนตัว
-                      </div>
-                      <div
+                      {snip}
+                    </span>
+                  )}
+                  {pin.type === 'question' && (() => {
+                    const noteContent = notes?.[pin.payload?.id] || (pin.payload?.subject && notes?.[`${pin.payload.subject}:${pin.payload.id}`]);
+                    if (!noteContent || !String(noteContent).trim()) return null;
+                    return (
+                      <span
                         style={{
-                          fontSize: 14,
-                          color: 'var(--clr-ink)',
-                          lineHeight: 1.4,
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                          whiteSpace: 'pre-wrap',
-                          wordBreak: 'break-word',
+                          marginTop: 4,
+                          padding: '6px 8px',
+                          background: 'var(--clr-surface-2, #f5f0eb)',
+                          borderRadius: 6,
+                          border: '1px solid var(--clr-border)',
                         }}
                       >
-                        {String(noteContent).trim()}
-                      </div>
-                    </div>
-                  );
-                })()}
-                <div style={{ marginTop: 'auto', fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)', opacity: 0.8 }}>
-                  เพิ่มเมื่อ {relTime(pin.addedAt)}
-                </div>
+                        <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--clr-ink-soft)', marginBottom: 2 }}>
+                          บันทึกส่วนตัว
+                        </span>
+                        <span
+                          style={{
+                            fontSize: 14,
+                            color: 'var(--clr-ink)',
+                            lineHeight: 1.4,
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
+                            whiteSpace: 'pre-wrap',
+                            wordBreak: 'break-word',
+                          }}
+                        >
+                          {String(noteContent).trim()}
+                        </span>
+                      </span>
+                    );
+                  })()}
+                  <span style={{ marginTop: 'auto', fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)', opacity: 0.8 }}>
+                    เพิ่มเมื่อ {relTime(pin.addedAt)}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { if (!removePins([pin])) alertDialog('ลบพินไม่สำเร็จ กรุณาลองใหม่'); }}
+                  aria-label="ลบพินนี้"
+                  title="ลบพินนี้"
+                  style={{
+                    position: 'absolute',
+                    top: 13,
+                    right: 15,
+                    width: 44,
+                    height: 44,
+                    minWidth: 44,
+                    padding: 0,
+                    background: 'transparent',
+                    border: '1px solid var(--clr-border)',
+                    borderRadius: 8,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: 'var(--clr-ink-soft)',
+                    WebkitTapHighlightColor: 'transparent',
+                    touchAction: 'manipulation',
+                  }}
+                >
+                  <NavIcon name="trash" size={15} />
+                </button>
               </div>
             );
           })}

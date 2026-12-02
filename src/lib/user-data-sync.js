@@ -2,7 +2,9 @@
 import { isQuotaError, reclaim, describeUsage } from './storage-gc.js';
 import { createAtomicUserDataSync } from './user-data-atomic.js';
 import { bangkokDayNumber } from '../hooks/utils.js';
-import { todayKey } from './daily-q.js';// User-owned study data has two durability layers:
+import { todayKey } from './study-day.js';
+
+// User-owned study data has two durability layers:
 //   1) localStorage is the immediate, offline-capable source
 //   2) Supabase is a remote replica for signed-in users
 //

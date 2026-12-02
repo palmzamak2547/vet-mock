@@ -3597,6 +3597,17 @@ export default function App() {
             />
           )}
 
+          {season === SEASON_CHRISTMAS && !xmasWelcomeSeen && view === 'home' && !pendingResume && !wall.welcome && !tourOpen && !(user && !identityClosed && ((profile?.id === user.id && profile?.created_at && !user.user_metadata?.identity_intro_done) || identityShown === user.id)) && (
+            <Suspense fallback={null}>
+              <ChristmasWelcomePopup
+                inlineOnCompact
+                lang={landingLang}
+                onDismiss={() => setXmasWelcomeSeen(true)}
+                onUseMainTheme={() => { setSeasonPref(SEASON_OFF); setXmasWelcomeSeen(true); }}
+              />
+            </Suspense>
+          )}
+
           {/* Async-challenge sender banner — Round 2B 2026-05-18.
               Visible during exam + results so the receiver knows what
               score to beat. Survives view changes within the same
@@ -3921,16 +3932,6 @@ export default function App() {
       {season === SEASON_CHRISTMAS && !FOCUS_VIEWS.has(view) && (
         <Suspense fallback={null}>
           <ChristmasSnow routeKey={view} />
-        </Suspense>
-      )}
-
-      {season === SEASON_CHRISTMAS && !xmasWelcomeSeen && view === 'home' && !pendingResume && !wall.welcome && !tourOpen && !(user && !identityClosed && ((profile?.id === user.id && profile?.created_at && !user.user_metadata?.identity_intro_done) || identityShown === user.id)) && (
-        <Suspense fallback={null}>
-          <ChristmasWelcomePopup
-            lang={landingLang}
-            onDismiss={() => setXmasWelcomeSeen(true)}
-            onUseMainTheme={() => { setSeasonPref(SEASON_OFF); setXmasWelcomeSeen(true); }}
-          />
         </Suspense>
       )}
 

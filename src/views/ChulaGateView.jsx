@@ -15,8 +15,9 @@ import { readShareUrlFromLocation } from '../lib/share-link.js';
 import { MOCHI_POSE_ASSETS } from '../data/mochi-poses.generated.js';
 import { CHULA_HD, chulaEmailOf, readAuthErrorFromUrl, signInProblem, takeAuthErrorFromUrl } from '../lib/chula.js';
 import { inAppBrowser, externalUrl, APP_NAMES } from '../lib/inapp.js';
+import { copyText } from '../lib/clipboard.js';
 import {
-  getSupabase, signInWithGoogle, signInWithEmail, signInWithPasskey, isPasskeySupported, signOut,
+  getSupabase, returnAddress, signInWithGoogle, signInWithEmail, signInWithPasskey, isPasskeySupported, signOut,
   SIGNED_OUT_KEY, BOOT_HAD_SESSION,
 } from '../lib/supabase.js';
 import { isGoogleGisAvailable, renderGoogleGisButton } from '../lib/google-gis.js';
@@ -257,10 +258,18 @@ function HelpForm() {
 
 function InAppNote({ app }) {
   const exit = typeof window === 'undefined' ? null : externalUrl(app, window.location.href);
-  const [copied, setCopied] = useState(false);
+  const [copyResult, setCopyResult] = useState(null);
   const name = APP_NAMES[app] || 'แอปนี้';
   const copy = async () => {
-    try { await navigator.clipboard.writeText(window.location.href); setCopied(true); } catch { setCopied(false); }
+    // Carry the study destination to the other browser, including its reading
+    // section. Sign-in parameters and temporary document tickets stay here.
+    const url = new URL(returnAddress());
+    for (const key of ['token_hash', 'access_token', 'refresh_token', 'provider_token', 'provider_refresh_token']) {
+      url.searchParams.delete(key);
+    }
+    if (!window.location.hash.includes('=')) url.hash = window.location.hash;
+    const { ok } = await copyText(url.href);
+    setCopyResult({ ok, href: url.href });
   };
   return (
     <div className="vmx-gate-note">
@@ -269,8 +278,14 @@ function InAppNote({ app }) {
       <div className="vmx-gate-note-actions">
         {exit
           ? <a className="vmx-gate-chip-btn" href={exit}>เปิดในเบราว์เซอร์</a>
-          : <button type="button" className="vmx-gate-chip-btn" onClick={copy}>{copied ? 'คัดลอกแล้ว' : 'คัดลอกลิงก์'}</button>}
+          : <button type="button" className="vmx-gate-chip-btn" onClick={copy} aria-live="polite">{copyResult?.ok ? 'คัดลอกแล้ว' : 'คัดลอกลิงก์'}</button>}
       </div>
+      {copyResult?.ok === false && (
+        <label className="vmx-gate-form">
+          คัดลอกอัตโนมัติไม่ได้ เลือกลิงก์นี้เพื่อคัดลอกเอง
+          <input type="text" readOnly autoFocus value={copyResult.href} onFocus={(event) => event.currentTarget.select()} />
+        </label>
+      )}
     </div>
   );
 }
@@ -491,7 +506,9 @@ export default function ChulaGateView({ wall, user, onAbout }) {
             </>
           )}
         </div>
-        <details className="vmx-gate-other">
+        <details className="vmx-gate-other" onToggle={(event) => {
+          if (!event.currentTarget.open) setLegacyGoogle(false);
+        }}>
           <summary>เคยใช้ VetMock ด้วยอีเมลอื่น</summary>
           <div className="vmx-gate-other-body">
             <p>เข้าบัญชีเดิมก่อน แล้วเชื่อมกับอีเมลจุฬา ความคืบหน้าอยู่ครบ บัญชีใหม่สร้างได้ด้วยอีเมลจุฬาเท่านั้น</p>

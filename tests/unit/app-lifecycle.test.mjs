@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { publishUpdateStatus } from '../../src/lib/update-safety.js';
 import { APP_VIEW_ROUTES } from '../../src/lib/view-route.js';
+import { todayKey } from '../../src/lib/study-day.js';
 
 function harness({ view = 'home', online = true, waiting = true, controlled = true, resources = [], observer = null } = {}) {
   const listeners = new Map(), docListeners = new Map(), swListeners = new Map();
@@ -25,9 +26,10 @@ function harness({ view = 'home', online = true, waiting = true, controlled = tr
   const navigator = { onLine: online, serviceWorker: { controller: controlled ? worker : null, addEventListener: on(swListeners), register: async () => reg } };
   const code = readFileSync(new URL('../../src/lib/app-lifecycle.js', import.meta.url), 'utf8')
     .replace('import.meta.env?.MODE', '"production"').replace(/^import .*update-safety\.js'\s*$/m, '')
-    .replace(/^import .*native-detect\.js'\s*$/m, '');
+    .replace(/^import .*native-detect\.js'\s*$/m, '')
+    .replace(/^import .*study-day\.js'\s*$/m, '');
   vm.runInNewContext(code, {
-    window, document, navigator, publishUpdateStatus, CustomEvent, URL, IS_APP: false,
+    window, document, navigator, publishUpdateStatus, todayKey, CustomEvent, URL, IS_APP: false,
     setTimeout: fn => { timers.push(fn); return fn; }, clearTimeout() {}, setInterval: fn => intervals.push(fn),
     console: { warn() {}, info() {} },
   });

@@ -332,7 +332,7 @@ export function useExamSession({ view, useTimer, timePerQ, onFinish, ownerId = n
 
   const jumpToQ = useCallback((idx) => {
     if (idx >= 0 && idx < questions.length) {
-      if (idx !== positionRef.current?.currentIdx && !takeMove()) return;
+      if (idx === positionRef.current?.currentIdx || !takeMove()) return;
       setTimedOutIdx(null);
       setCurrentIdx(idx);
       if (!sessionClockRef.current) setTimeLeft(timeForQuestion(questions[idx], timePerQ));
