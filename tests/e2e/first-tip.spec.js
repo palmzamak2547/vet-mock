@@ -97,10 +97,14 @@ test('being shown ends the day: leaving without pressing ✕ keeps the hint away
   // record. Polled because the card writes it in an effect right after it paints.
   await expect.poll(() => page.evaluate(() => localStorage.getItem('vmx-first-tip')))
     .toBe(JSON.stringify({ videos: TODAY }));
-  // Leave for Home the way a student does, then come back to the same shelf.
-  await page.goto('/');
-  await expect(page.locator('.vmx-command-center')).toBeVisible();
-  await openVideos(page);
+  // Leave through the shelf's Home control and return using browser history,
+  // exercising a second visit in the running app rather than another reload.
+  const main = page.locator('main#main');
+  await main.getByRole('button', { name: 'หน้าแรก', exact: true }).click();
+  await expect(main.locator('.vmx-command-center')).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/app\/videos$/);
+  await expect(main.getByRole('heading', { name: 'คลิปย้อนหลัง', level: 1 })).toBeVisible();
   await expect(page.locator('.vmx-feature-tip')).toHaveCount(0);
 });
 
