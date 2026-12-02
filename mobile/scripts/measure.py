@@ -157,7 +157,7 @@ def scroll_and_measure(swipes=12):
 # ---- practice: a short set, start to results -----------------------------------------------------
 
 def guest_stage(out, stage, build, network):
-    script = Path(__file__).with_name("measure-practice.mjs")
+    script = Path(__file__).resolve().parents[2] / "scripts" / "android-practice.mjs"
     result = subprocess.run(
         ["node", str(script), stage, build, network],
         text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=240,
