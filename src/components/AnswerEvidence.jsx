@@ -202,7 +202,7 @@ function SlideEvidence({ rec, late = false }) {
               <Page src={src} rec={rec} alt={alt} style={{ width: '100%' }} />
             </div>
           </div>
-          <div className="vmx-image-lightbox__hint">{cite}{rec.clip && ` · ${rec.clip.book.title} หน้า ${rec.clip.bookPage}`}</div>
+          <div className="vmx-image-lightbox__hint">{cite}{rec.clip && `, ${rec.clip.book.title} หน้า ${rec.clip.bookPage}`}</div>
         </div>
       ), document.body)}
     </div>
