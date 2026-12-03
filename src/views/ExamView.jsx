@@ -85,8 +85,8 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
       if (!document.activeElement?.closest('[aria-modal="true"]')) {
         start?.focus({ preventScroll: true });
       }
-      if (samePassage) start?.scrollIntoView({ block: 'start', behavior: 'instant' });
-      else window.scrollTo({ top: 0, behavior: 'instant' });
+      if (samePassage) start?.scrollIntoView({ block: 'start' });
+      else window.scrollTo(0, 0);
     }
     if (motionIsReduced() || typeof el.animate !== 'function') return;
     const back = currentIdx < from.index;
