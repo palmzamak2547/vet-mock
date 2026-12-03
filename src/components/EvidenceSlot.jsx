@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { lazyWithRetry } from '../lib/lazy-retry.js';
 
 // The slide under a revealed answer (docs/ANSWER-EVIDENCE.md). This file is
 // all the question card carries: the lookup, the view and its styles are one
@@ -7,12 +8,12 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 let runtime = null;
 let job = null;
 const load = () => {
-  job ||= import('./AnswerEvidence.jsx').then((m) => { runtime = m; }, () => { job = null; });
+  job ||= import('./AnswerEvidence.jsx').then((m) => { runtime = m; return m; }, (error) => { job = null; throw error; });
   return job;
 };
 
 /** Bring the view, a subject's index and the images' address into memory. Never rejects. */
-export const warmEvidence = (subject) => load().then(() => runtime?.warm(subject)).catch(() => {});
+export const warmEvidence = (subject) => load().then((m) => m.warm(subject)).catch(() => {});
 
 /** Warm up while the question is on screen, so its slide can paint together with the explanation. */
 export function useEvidenceWarmup(subject) {
@@ -21,10 +22,7 @@ export function useEvidenceWarmup(subject) {
 
 // A rapid answer can arrive before the view has loaded. Only its small source
 // button joins the practice card then; the student decides when to expand it.
-const DeferredPanel = lazy(async () => {
-  await load();
-  return { default: runtime?.EvidencePanel || (() => null) };
-});
+const DeferredPanel = lazyWithRetry(load, (m) => ({ default: m.EvidencePanel }));
 
 export default function EvidenceSlot({ q, late = false }) {
   const [requested, setRequested] = useState(false);

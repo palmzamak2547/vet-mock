@@ -17,9 +17,6 @@ import '../styles-evidence.css';
 // that asks to save data, get the citation line (and, for the latter, a
 // button), from the first paint.
 
-// EvidenceSlot.jsx reaches these through this chunk, so the card itself carries none of it.
-export const lookup = evidenceFor;
-
 /** A subject's index, and the images' address when the subject has slides: asked for while the question is read. */
 export async function warm(subject) {
   await prefetchEvidence(subject);
