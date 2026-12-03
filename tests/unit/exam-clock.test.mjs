@@ -180,6 +180,11 @@ class FakeElement extends FakeNode {
     this.attributes = new Map();
     this.style = new FakeStyle();
   }
+  focus() { this.ownerDocument.activeElement = this; }
+  closest(selector) {
+    if (selector === '[aria-modal="true"]' && this.getAttribute('aria-modal') === 'true') return this;
+    return this.parentNode?.closest?.(selector) ?? null;
+  }
   setAttribute(name, value) { this.attributes.set(name, String(value)); }
   getAttribute(name) { return this.attributes.has(name) ? this.attributes.get(name) : null; }
   hasAttribute(name) { return this.attributes.has(name); }
@@ -234,6 +239,8 @@ before(async () => {
     document,
     HTMLIFrameElement,
     listeners: windowListeners,
+    scrollY: 0,
+    scrollTo(_x, y) { this.scrollY = y; },
     addEventListener: (type, fn) => windowListeners.add(type, fn),
     removeEventListener: (type, fn) => windowListeners.remove(type, fn),
     location: { protocol: 'file:' },
@@ -500,11 +507,14 @@ test('the per-question clock carries the student on with a fresh allowance, then
   assert.equal(view.timer()?.text, '01:00');
   mod.act(() => { probe.session.answerCurrent(1); });
   for (const idx of [0, 1]) {
+    fakeWindow.scrollY = 750;
     advance(left() - 1);
     assert.equal(probe.session.currentIdx, idx, 'moved on before the question\'s time was up');
     advance(1_000);
     assert.equal(probe.session.currentIdx, idx + 1, 'did not move on when the question\'s time was up');
     assert.equal(view.timer()?.text, '01:00', 'the next question starts with its own full minute');
+    assert.equal(fakeWindow.scrollY, 0, 'expiry brings the next question back into view');
+    assert.equal(document.activeElement?.getAttribute('aria-labelledby'), 'vmx-exam-position');
   }
   mod.act(() => { probe.session.answerCurrent(2); });
   assert.equal(probe.finished.length, 0);
