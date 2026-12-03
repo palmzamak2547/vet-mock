@@ -35,6 +35,13 @@ async function expectPrompt(page, question) {
   await expect(stem).toBeInViewport({ ratio: 1 });
 }
 
+// The session accepts a second deliberate move after the new question has painted
+// twice and the 120 ms double-tap window has elapsed (useExamSession).
+async function finishMove(page) {
+  await page.waitForTimeout(200);
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+}
+
 test('next and previous show the question after reading a long verdict', async ({ page }) => {
   await resume(page, paper);
   await page.locator('.vmx-option').filter({ hasText: foodDefense.options[0] }).click();
@@ -71,11 +78,10 @@ test('the next prompt in a shared reading passage is reachable by keyboard and e
   await page.keyboard.press('j');
   await expectPrompt(page, chickenWelfare);
   await page.getByRole('button', { name: /ข้อ 2 จาก 4, เปิดแผนผัง/ }).click();
-  // Adjacent deliberate moves must be outside the exam's double-tap guard.
-  await page.waitForTimeout(250);
+  await finishMove(page);
   await page.getByRole('dialog').getByRole('button', { name: /^ข้อ 3,/ }).click();
   await expectPrompt(page, questions[2]);
-  await page.waitForTimeout(250);
+  await finishMove(page);
   await page.keyboard.press('j');
   await expect(page.locator('.vmx-q-passage-pane')).toContainText('บันทึกการตรวจอีกกรณี');
   await expect(page.getByText('บันทึกการตรวจอีกกรณี', { exact: true }).first()).toBeInViewport();
