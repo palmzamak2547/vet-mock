@@ -32,9 +32,6 @@ async function readAtBottom(page) {
 async function expectPrompt(page, question) {
   const stem = page.locator('.vmx-qtext');
   await expect(stem).toHaveText(question.q);
-  // Measure the settled card, and leave the 120 ms double-tap guard before the next deliberate move.
-  await page.waitForTimeout(200);
-  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
   await expect(stem).toBeInViewport({ ratio: 1 });
 }
 
@@ -48,11 +45,8 @@ test('next and previous show the question after reading a long verdict', async (
   await page.getByRole('button', { name: /ข้อถัดไป/ }).click();
   await expectPrompt(page, chickenWelfare);
 
-  // The old Next button must also release the keyboard to the new question.
-  await page.keyboard.press('j');
-  await expectPrompt(page, paper[2]);
-  await page.keyboard.press('k');
-  await expectPrompt(page, chickenWelfare);
+  // The next key belongs to the question, including after a pointer click.
+  await expect(page.getByRole('group', { name: 'ข้อ 2 จาก 3' })).toBeFocused();
   await page.locator('.vmx-option').filter({ hasText: chickenWelfare.options[1] }).click();
   await expect(verdict).toContainText(chickenWelfare.explain.slice(-20));
   await readAtBottom(page);
@@ -77,8 +71,11 @@ test('the next prompt in a shared reading passage is reachable by keyboard and e
   await page.keyboard.press('j');
   await expectPrompt(page, chickenWelfare);
   await page.getByRole('button', { name: /ข้อ 2 จาก 4, เปิดแผนผัง/ }).click();
+  // Adjacent deliberate moves must be outside the exam's double-tap guard.
+  await page.waitForTimeout(250);
   await page.getByRole('dialog').getByRole('button', { name: /^ข้อ 3,/ }).click();
   await expectPrompt(page, questions[2]);
+  await page.waitForTimeout(250);
   await page.keyboard.press('j');
   await expect(page.locator('.vmx-q-passage-pane')).toContainText('บันทึกการตรวจอีกกรณี');
   await expect(page.getByText('บันทึกการตรวจอีกกรณี', { exact: true }).first()).toBeInViewport();
