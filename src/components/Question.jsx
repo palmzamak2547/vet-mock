@@ -96,7 +96,7 @@ const checkKeyOf = (sessionId, q) => `${sessionId || ''}|${q?.subject || '?'}:${
 /** Whether a fill-in or tfc item was checked in this attempt: the live tally counts a typed item only then. */
 export const typedChecked = (q, sessionId = null) => FILL_CHECKED.has(checkKeyOf(sessionId, q));
 
-export default function QuestionComponent({ currentQ, currentAnswer, answerCurrent, isBookmarked, toggleBookmark, note, onNoteChange, showNote, setShowNote, revealAnswer, onOpenWiki, answerRun = 0, english = null, englishNote = null, ownerId = null, clock = null, timed = false, onTypedCheck = null, sessionId = null }) {
+export default function QuestionComponent({ promptRef, currentQ, currentAnswer, answerCurrent, isBookmarked, toggleBookmark, note, onNoteChange, showNote, setShowNote, revealAnswer, onOpenWiki, answerRun = 0, english = null, englishNote = null, ownerId = null, clock = null, timed = false, onTypedCheck = null, sessionId = null }) {
   // A verdict is fresh when this visit to the question began unanswered: the
   // student answered it just now. Coming back to a question answered earlier
   // shows its verdict again, but Mochi does not react and the phone stays
@@ -602,7 +602,7 @@ export default function QuestionComponent({ currentQ, currentAnswer, answerCurre
   );
 
   const contentBlock = (
-    <div className="vmx-q-content-pane">
+    <div className="vmx-q-content-pane" ref={promptRef} tabIndex={-1}>
       {fillParts ? (
         // A fill-in stem: each gap is a numbered place, and shows the words typed for it.
         <h2 ref={stemRef} className={`vmx-qtext vmx-fill-stem${readWhat === 'q' && readKind === 'stem' ? ' is-reading' : ''}`}>
