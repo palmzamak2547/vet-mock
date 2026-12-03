@@ -164,3 +164,6 @@
   text-decoration: underline var(--clr-sage) 2px;
   text-underline-offset: 0.2em;
 }
+
+/* Keep the next-question control still while the requested text is read. */
+.vmx-evi-indexed { block-size: 5em; overflow: auto; }

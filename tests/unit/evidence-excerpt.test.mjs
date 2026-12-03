@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { loadExcerpt, forgetExcerptLinks } from '../../src/lib/evidence-excerpt.js';
 import { evidenceFor, prefetchEvidence, resetEvidence } from '../../src/lib/evidence.js';
-import { readBank } from '../../scripts/lib/bank-file.mjs';
+import { EXCERPTS } from '../../src/data/evidence/epidemiology.excerpts.js';
+import { bankFiles, readBank } from '../../scripts/lib/bank-file.mjs';
 
 test('reviewed Epidemiology forecast citations resolve against their individual stems and keys', async () => {
   resetEvidence();
@@ -13,6 +14,24 @@ test('reviewed Epidemiology forecast citations resolve against their individual 
     const rec = evidenceFor(q);
     assert.ok(rec?.clip || rec?.boxes?.length || rec?.quote, `missing evidence for ${q.id}`);
     assert.equal(evidenceFor({ ...q, q: 'different stem', say: undefined }), null);
+  }
+});
+
+test('each reviewed archive question resolves and any changed matching key loses its citation', async () => {
+  resetEvidence();
+  await prefetchEvidence('epidemiology');
+  const bank = new Map();
+  for (const file of bankFiles('src/data').filter((name) => name.includes('epid'))) {
+    for (const q of (await readBank(file)).questions) bank.set(q.id, q);
+  }
+  const resolved = [...bank.values()].filter((q) => evidenceFor(q));
+  assert.ok(resolved.length >= 483, `only ${resolved.length} active Epidemiology questions still have reviewed evidence`);
+  for (const id of Object.keys(EXCERPTS.questions)) {
+    const q = bank.get(Number(id));
+    assert.ok(q && evidenceFor(q), id);
+    if (q.type === 'match') {
+      assert.equal(evidenceFor({ ...q, pairs: q.pairs.map((pair) => ({ ...pair, right: 'changed' })) }), null);
+    }
   }
 });
 
@@ -38,4 +57,15 @@ test('only the verified image range of the approved edition is returned', async 
   assert.equal(mints, 1);
   forgetExcerptLinks();
   await assert.rejects(loadExcerpt({ ...clip, book: { ...clip.book, size: 99 } }, undefined, fetchImpl), /edition/);
+});
+
+test('a course text pointer only exposes the reviewed range of the same edition', async () => {
+  const { verifiedText } = await import('../../src/lib/evidence-text.js');
+  const snippet = 'ตัวอย่าง';
+  const ref = { start: 2, length: snippet.length, hash: createHash('sha256').update(snippet).digest('hex').slice(0, 16) };
+  const controller = new AbortController();
+  assert.equal(await verifiedText('  ' + snippet + ' text', ref, controller.signal), snippet);
+  assert.equal(await verifiedText('  different edition', ref, controller.signal), null);
+  controller.abort();
+  assert.equal(await verifiedText('  ' + snippet, ref, controller.signal), null);
 });

@@ -38,6 +38,9 @@ export function evidenceFor(q) {
   if (!rec) return null;
   // An answer that rests on more than one page files the others after the hash; a malformed one is left out.
   const rest = Array.isArray(more) ? more.map((m) => (Array.isArray(m) && m.length === 5 ? pageOf(index, ...m) : null)).filter(Boolean) : [];
+  if (index.excerpts?.methods?.includes(q.id)) {
+    for (const page of [rec, ...rest]) page.method = true;
+  }
   return rest.length ? { ...rec, more: rest } : rec;
 }
 
@@ -45,10 +48,31 @@ function excerptsFor(q, index) {
   const row = index?.questions?.[q.id];
   if (!Array.isArray(row) || row[0] !== evidenceHash(q)) return null;
   const pages = [];
+  const method = index.methods?.includes(q.id);
   for (const id of row.slice(1)) {
+    const note = index.notes?.[id];
+    if (note) {
+      pages.push({ note, sha16: id });
+      continue;
+    }
+    const text = index.indexed?.[id];
+    if (text) {
+      const [docId, slug, title, page, start, length, hash] = text;
+      pages.push({ indexed: { docId, slug, title, page, start, length, hash }, sha16: id });
+      continue;
+    }
     const quote = index.quotes?.[id];
     if (quote) {
-      pages.push({ quote, sha16: id });
+      pages.push({ quote, method, sha16: id });
+      continue;
+    }
+    const original = index.pages?.[id];
+    if (original) {
+      const [bookIndex, page, w, h, boxes, onEdge] = original;
+      const book = index.books[bookIndex];
+      if (!book?.sha16 || !boxes.length) return null;
+      pages.push({ title: book.title, sha16: book.sha16, slug: book.slug, page, w, h, boxes,
+        kind: 'slide', method, native: onEdge ? null : book });
       continue;
     }
     const clip = index.clips[id];
@@ -57,7 +81,7 @@ function excerptsFor(q, index) {
     const book = index.books[bookId];
     const title = index.titles[titleId];
     if (!book || !title) return null;
-    pages.push({ title, page, w, h, boxes: [], kind: 'slide', sha16: hash,
+    pages.push({ title, page, w, h, boxes: [], kind: 'slide', method, sha16: hash,
       clip: { book, bookPage, offset, length, hash } });
   }
   const [first, ...more] = pages;

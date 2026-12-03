@@ -8,6 +8,7 @@ import { wholeStem } from './rich-blocks.js';
 /** The key as the student reads it: the correct option, ถูก or ผิด, or the model answer. */
 export function keyText(q) {
   if (!q) return '';
+  if (q.type === 'match' && Array.isArray(q.pairs)) return JSON.stringify(q.pairs.map(({ left, right }) => [left, right]));
   if (q.type === 'tf') return typeof q.answer === 'boolean' ? (q.answer ? 'ถูก' : 'ผิด') : '';
   // tfc: the verdict, and for a false statement the word that puts it right.
   if (q.type === 'tfc') return typeof q.answer !== 'boolean' ? '' : q.answer ? 'ถูก' : `ผิด: ${String(q.fix?.right ?? '')}`;

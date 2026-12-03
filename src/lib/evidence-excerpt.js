@@ -6,7 +6,7 @@ import { authHeader } from './api-auth.js';
 const signed = new Map();
 export const forgetExcerptLinks = () => signed.clear();
 
-function bookLink(book, fetchImpl) {
+export function bookLink(book, fetchImpl) {
   const hit = signed.get(book.slug);
   if (hit && Date.now() < hit.until) return hit.job;
   const entry = { until: Date.now() + 60_000 };

@@ -1521,43 +1521,39 @@ export const EXAM_RECURRENCE = {
   },
   "epidemiology": {
     "cohorts": [79, 81, 82, 83, 85],
-    "items": 67,
+    "items": 59,
     "topics": {
       "epidem-applied-stats": {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 5,
+        "items": 4,
         "sat": {},
-        "unattributed": ["epidemiology:213511", "epidemiology:213512", "epidemiology:213513", "epidemiology:213554", "epidemiology:213558"],
+        "unattributed": ["epidemiology:213511", "epidemiology:213513", "epidemiology:213554", "epidemiology:213558"],
       },
       "epidem-causation": {
-        "cohorts": [81, 82],
-        "first": 81,
+        "cohorts": [82],
+        "first": 82,
         "last": 82,
-        "items": 4,
+        "items": 2,
         "sat": {
-          "81": {
-            "unknown": ["epidemiology:213503"],
-          },
           "82": {
             "final": ["epidemiology:213539"],
-            "unknown": ["epidemiology:213503"],
           },
         },
-        "unattributed": ["epidemiology:213509", "epidemiology:213519"],
+        "unattributed": ["epidemiology:213519"],
       },
       "epidem-control-prevention": {
         "cohorts": [79, 81, 82, 83],
         "first": 79,
         "last": 83,
-        "items": 10,
+        "items": 8,
         "sat": {
           "79": {
             "final": ["epidemiology:213563"],
           },
           "81": {
-            "final": ["epidemiology:213529", "epidemiology:213530", "epidemiology:213531", "epidemiology:213532"],
+            "final": ["epidemiology:213529", "epidemiology:213530", "epidemiology:213531"],
             "unknown": ["epidemiology:213504"],
           },
           "82": {
@@ -1568,7 +1564,7 @@ export const EXAM_RECURRENCE = {
             "unknown": ["epidemiology:213504"],
           },
         },
-        "unattributed": ["epidemiology:213564", "epidemiology:213565"],
+        "unattributed": ["epidemiology:213564"],
       },
       "epidem-data-analysis": {
         "cohorts": [81, 82, 83, 85],
@@ -1626,13 +1622,12 @@ export const EXAM_RECURRENCE = {
         "cohorts": [79, 81, 83],
         "first": 79,
         "last": 83,
-        "items": 7,
+        "items": 5,
         "sat": {
           "79": {
             "final": ["epidemiology:213560"],
           },
           "81": {
-            "final": ["epidemiology:213535", "epidemiology:213536"],
             "unknown": ["epidemiology:213526"],
           },
           "83": {
@@ -1693,9 +1688,9 @@ export const EXAM_RECURRENCE = {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 5,
+        "items": 4,
         "sat": {},
-        "unattributed": ["epidemiology:213505", "epidemiology:213518", "epidemiology:213552", "epidemiology:213553", "epidemiology:220245"],
+        "unattributed": ["epidemiology:213505", "epidemiology:213552", "epidemiology:213553", "epidemiology:220245"],
       },
     },
   },
