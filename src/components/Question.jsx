@@ -885,6 +885,8 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
         />
       )}
 
+      {revealAnswer && matchFilled && evidence}
+
       {/* Short answer — free-form text input. Auto-grade does loose
           keyword matching against q.keywords; user can also self-grade
           or self-grade in Review since open-text grading is fuzzy. */}

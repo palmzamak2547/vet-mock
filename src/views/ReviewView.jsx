@@ -583,7 +583,7 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
                 maxHeight={320}
               />
             )}
-            {q.type !== 'match' && <EvidenceSlot q={q} late />}
+            <EvidenceSlot q={q} late />
             {/* For a missed question, offer the checked VetWiki summary — the
                 highest-value moment to read the verified version. Correct
                 answers don't need the nudge. */}

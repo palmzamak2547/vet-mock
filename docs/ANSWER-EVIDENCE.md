@@ -237,3 +237,20 @@ or a mismatched digest cannot display another image. The enlarged view names
 both the lecture page and the book page. The repository contains no course
 images. Short quotations from public references are identified as supplementary
 evidence and link to the publisher.
+
+## Epidemiology archive
+
+The same subject index can point to a full original library PDF, an indexed
+passage from a course page, a publisher's short quotation, or a dated
+editorial summary. These formats have distinct labels in the answer. A
+calculation can cite the method when the example on the slide uses different
+numbers. The original source's edition and page are retained for historical
+policy questions.
+
+For original PDFs the index identifies a verified page image already on the
+slide host or a member-library file digest, its page dimensions and highlight
+boxes. The latter is rendered in the browser. Large files wait for a tap.
+Indexed passages store the document ID, page, offsets and digest. The
+student can expand the passage or open that page in the library reader.
+Matching questions file both sides of every pair as their key and reveal
+evidence after the exercise is complete.

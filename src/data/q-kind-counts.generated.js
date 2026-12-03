@@ -644,16 +644,16 @@ const LEAVES = [
   ["engprof1","unit3-sea-urchin-lecture",2,{"1-final":[2,0,0,0]},{}], // ed37d0481a54
   // end ["engprof1","unit3-sea-urchin-lecture"]
   // ["epidemiology","epidem-applied-stats"]
-  ["epidemiology","epidem-applied-stats",31,{"1-final":[31,0,0,0]},{"1-final":[5,0,0,0]}], // fba515b99874
+  ["epidemiology","epidem-applied-stats",31,{"1-final":[31,0,0,0]},{"1-final":[4,0,0,0]}], // cbf88f76ad89
   // end ["epidemiology","epidem-applied-stats"]
   // ["epidemiology","epidem-basic-concepts"]
   ["epidemiology","epidem-basic-concepts",31,{"1-final":[27,0,0,4]},{}], // a6ce445e7c42
   // end ["epidemiology","epidem-basic-concepts"]
   // ["epidemiology","epidem-causation"]
-  ["epidemiology","epidem-causation",24,{"1-final":[23,0,0,1]},{"1-final":[3,0,0,1]}], // ddce82b6b5f5
+  ["epidemiology","epidem-causation",24,{"1-final":[23,0,0,1]},{"1-final":[1,0,0,1]}], // c465bf67db8d
   // end ["epidemiology","epidem-causation"]
   // ["epidemiology","epidem-control-prevention"]
-  ["epidemiology","epidem-control-prevention",24,{"1-final":[19,0,2,3]},{"1-final":[5,0,2,3]}], // 5f9494332ba3
+  ["epidemiology","epidem-control-prevention",24,{"1-final":[19,0,2,3]},{"1-final":[4,0,2,2]}], // 6d6a4884d59c
   // end ["epidemiology","epidem-control-prevention"]
   // ["epidemiology","epidem-current-research"]
   ["epidemiology","epidem-current-research",8,{"1-final":[8,0,0,0]},{}], // 045a2ff42276
@@ -668,7 +668,7 @@ const LEAVES = [
   ["epidemiology","epidem-disease-transmission",30,{"1-final":[30,0,0,0]},{"1-final":[1,0,0,0]}], // 27590d6151b8
   // end ["epidemiology","epidem-disease-transmission"]
   // ["epidemiology","epidem-dx-screening"]
-  ["epidemiology","epidem-dx-screening",41,{"1-final":[39,0,0,2]},{"1-final":[6,0,0,1]}], // d2cd813285a2
+  ["epidemiology","epidem-dx-screening",41,{"1-final":[39,0,0,2]},{"1-final":[4,0,0,1]}], // 907a77ac9ec8
   // end ["epidemiology","epidem-dx-screening"]
   // ["epidemiology","epidem-fmd-strategy"]
   ["epidemiology","epidem-fmd-strategy",3,{},{}], // e85397895775
@@ -698,7 +698,7 @@ const LEAVES = [
   ["epidemiology","epidem-software",8,{"1-final":[8,0,0,0]},{}], // ffc182f4d2c0
   // end ["epidemiology","epidem-software"]
   // ["epidemiology","epidem-surveillance"]
-  ["epidemiology","epidem-surveillance",41,{"1-final":[38,0,0,3]},{"1-final":[5,0,0,0]}], // 35f2063cc076
+  ["epidemiology","epidem-surveillance",41,{"1-final":[38,0,0,3]},{"1-final":[4,0,0,0]}], // e344f0e5dde0
   // end ["epidemiology","epidem-surveillance"]
   // ["epidemiology","epidem-test-agreement"]
   ["epidemiology","epidem-test-agreement",11,{"1-final":[11,0,0,0]},{}], // a12aae6eca0e

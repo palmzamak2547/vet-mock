@@ -64,6 +64,7 @@ export const EXAM_ORIGINS = Object.freeze({
   // rows that carry a sourceType
   // Veterinary Epidemiology, filed 1 Nov 2026: older cohorts sat a midterm, 2569 has only the final. Vet 83's
   // ticked answer lines do not say which paper, so an origin that names Vet 83 has paper null.
+  "Veterinary Epidemiology ข้อฝึกดัดแปลงจากบันทึกข้อสอบรุ่นก่อน": { kind: 'aligned' },
   "Veterinary Epidemiology final Vet 79 บันทึกหลังสอบ": { kind: 'paper', cohort: 79, paper: 'final' },
   "Veterinary Epidemiology final Vet 81 บันทึกหลังสอบ": { kind: 'paper', cohort: 81, paper: 'final' },
   "Veterinary Epidemiology final Vet 82 บันทึกหลังสอบ": { kind: 'paper', cohort: 82, paper: 'final' },

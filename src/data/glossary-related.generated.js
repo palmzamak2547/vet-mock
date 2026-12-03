@@ -4611,7 +4611,7 @@ const LEAVES = [
  [214531,214536,105089,105090],
  // end ["incidence|public-health","epidemiology","epidem-causation"]
  // ["incidence|public-health","epidemiology","epidem-control-prevention"]
- [213531,213532,213565,220167,220169,220170,220171,220174],
+ [213531,213532,220167,220169,220170,220171,220174],
  // end ["incidence|public-health","epidemiology","epidem-control-prevention"]
  // ["incidence|public-health","epidemiology","epidem-current-research"]
  [218402],
@@ -4819,7 +4819,7 @@ const LEAVES = [
  [214521],
  // end ["prevalence|public-health","epidemiology","epidem-disease-transmission"]
  // ["prevalence|public-health","epidemiology","epidem-dx-screening"]
- [214538,214557,214558,214559,214561,213526,213535,220213,107017,107018],
+ [214538,214557,214558,214559,214561,214563,213526,220213,107017,107018],
  // end ["prevalence|public-health","epidemiology","epidem-dx-screening"]
  // ["prevalence|public-health","epidemiology","epidem-govt-policy"]
  [214658,214661,214685],
@@ -4891,9 +4891,6 @@ const LEAVES = [
  // ["relative risk|public-health","epidemiology","epidem-causation"]
  [214531,214536,105089,105090,105091],
  // end ["relative risk|public-health","epidemiology","epidem-causation"]
- // ["relative risk|public-health","epidemiology","epidem-control-prevention"]
- [213532],
- // end ["relative risk|public-health","epidemiology","epidem-control-prevention"]
  // ["relative risk|public-health","epidemiology","epidem-disease-frequency"]
  [214537,214542],
  // end ["relative risk|public-health","epidemiology","epidem-disease-frequency"]
@@ -4941,7 +4938,7 @@ const LEAVES = [
  // end of "odds ratio|public-health"
  "95% ci|public-health",
  // ["95% ci|public-health","epidemiology","epidem-applied-stats"]
- [214626,214629,214630,214641,220198],
+ [214626,214629,214630,214641,214643,213512,220198],
  // end ["95% ci|public-health","epidemiology","epidem-applied-stats"]
  // ["95% ci|public-health","epidemiology","epidem-causation"]
  [213503],

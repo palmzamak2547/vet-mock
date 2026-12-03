@@ -6,11 +6,11 @@ import { lazyWithRetry } from '../lib/lazy-retry.js';
 // lazy chunk (AnswerEvidence.jsx), asked for while the first question is read,
 // and each subject's index follows as its questions come up.
 let runtime = null;
-let job = null;
-const load = () => {
-  job ||= import('./AnswerEvidence.jsx').then((m) => { runtime = m; return m; }, (error) => { job = null; throw error; });
-  return job;
-};
+// ES modules share their download and evaluation across concurrent imports.
+async function load() {
+  runtime = await import('./AnswerEvidence.jsx');
+  return runtime;
+}
 
 /** Bring the view, a subject's index and the images' address into memory. Never rejects. */
 export const warmEvidence = (subject) => load().then((m) => m.warm(subject)).catch(() => {});
