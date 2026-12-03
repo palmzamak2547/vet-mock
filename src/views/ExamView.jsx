@@ -69,19 +69,33 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
   // that must survive moving between two questions of the same reading
   // passage. Restarting the animation by hand keeps every bit of that state.
   const qCardRef = useRef(null);
-  const prevIdxRef = useRef(currentIdx);
+  const promptRef = useRef(null);
+  const passage = currentQ?.passage;
+  const previous = useRef({ index: currentIdx, passage });
   useEffect(() => {
     const el = qCardRef.current;
-    const back = currentIdx < prevIdxRef.current;
-    prevIdxRef.current = currentIdx;
+    const from = previous.current;
+    previous.current = { index: currentIdx, passage };
     if (!el) return;
+    if (from.index !== currentIdx) {
+      // The route stays /app/exam. Restore the reading position even with
+      // motion off, and release focus from the old question's navigation.
+      const samePassage = passage && passage === from.passage;
+      const start = samePassage ? promptRef.current : el;
+      if (!document.activeElement?.closest('[aria-modal="true"]')) {
+        start?.focus({ preventScroll: true });
+      }
+      if (samePassage) start?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      else window.scrollTo({ top: 0, behavior: 'instant' });
+    }
     if (motionIsReduced() || typeof el.animate !== 'function') return;
+    const back = currentIdx < from.index;
     const animation = el.animate([
       { opacity: .6, transform: 'translateX(' + (back ? -8 : 8) + 'px)' },
       { opacity: 1, transform: 'translateX(0)' },
     ], { duration: 160, easing: 'ease-out' });
     return () => animation.cancel();
-  }, [currentIdx]);
+  }, [currentIdx, passage]);
   // Keyboard on the last Q (Space/Enter/J in App) asks to submit — surface
   // the same confirm dialog the button opens, so a keypress can't end the
   // exam without an explicit confirm.
@@ -197,7 +211,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
           style={{ '--p': (currentIdx + 1) / questions.length }}
         />
       </div>
-      <div className="vmx-sr-only" role="status" aria-live="polite">ข้อ {currentIdx + 1} จาก {questions.length}</div>
+      <div id="vmx-exam-position" className="vmx-sr-only" role="status" aria-live="polite">ข้อ {currentIdx + 1} จาก {questions.length}</div>
       {timedOutIdx != null && timedOutIdx === currentIdx - 1 && (
         // The previous question's own clock moved the set on: say so, or the
         // jump reads as a glitch.
@@ -218,8 +232,9 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
         </div>
       )}
 
-      <div ref={qCardRef}>
+      <div ref={qCardRef} tabIndex={-1} role="group" aria-labelledby="vmx-exam-position">
       <QuestionComponent
+        promptRef={promptRef}
         currentQ={currentQ}
         currentAnswer={currentAnswer}
         answerCurrent={answerCurrent}
