@@ -78,7 +78,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
     previous.current = { index: currentIdx, passage };
     if (!el) return;
     if (from.index !== currentIdx) {
-      // The route stays /app/exam. Restore the reading position even with
+      // Changing the question keeps the exam view mounted. Restore the reading position even with
       // motion off, and release focus from the old question's navigation.
       const samePassage = passage && passage === from.passage;
       const start = samePassage ? promptRef.current : el;
