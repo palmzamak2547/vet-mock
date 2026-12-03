@@ -31,6 +31,8 @@ test('each reviewed archive question resolves and any changed matching key loses
     assert.ok(q && evidenceFor(q), id);
     if (q.type === 'match') {
       assert.equal(evidenceFor({ ...q, pairs: q.pairs.map((pair) => ({ ...pair, right: 'changed' })) }), null);
+      assert.equal(evidenceFor({ ...q, pairs: q.pairs.map((pair) => ({ ...pair, left: 'changed' })) }), null);
+      assert.equal(evidenceFor({ ...q, pairs: [null] }), null);
     }
   }
 });
