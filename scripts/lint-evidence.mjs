@@ -38,12 +38,32 @@ export async function lintEvidence(dir = DIR, dataDir = path.join(ROOT, 'src/dat
   let total = 0; let stale = 0; let gone = 0;
   for (const f of files) {
     const subject = f.replace('.generated.js', '');
-    const { EVIDENCE } = await import(pathToFileURL(path.join(dir, f)).href);
+    const { EVIDENCE, EXCERPTS } = await import(pathToFileURL(path.join(dir, f)).href);
     const docs = EVIDENCE?.docs;
     if (!Array.isArray(docs) || typeof EVIDENCE.q !== 'object') { problems.push(`${f}: not { docs, q }`); continue; }
     docs.forEach((d, i) => {
       if (!Array.isArray(d) || !/^[0-9a-f]{16}$/.test(d[0]) || typeof d[1] !== 'string' || !d[1] || typeof d[2] !== 'string' || !d[2] || !KINDS.has(d[3])) problems.push(`${f}: document ${i} is malformed`);
     });
+    if (EXCERPTS) {
+      const { books, titles, clips, quotes, questions } = EXCERPTS;
+      for (const [key, clip] of Object.entries(clips)) {
+        const [b, title, page, bookPage, w, h, offset, length, hash] = clip;
+        if (!books[b]?.slug || !titles[title] || !/^[0-9a-f]{16}$/.test(hash)
+          || ![page, bookPage, w, h, length, books[b]?.size].every((n) => Number.isSafeInteger(n) && n > 0)
+          || !Number.isSafeInteger(offset) || offset < 0 || offset + length > books[b]?.size) problems.push(`${subject}: invalid clip ${key}`);
+      }
+      for (const [id, item] of Object.entries(quotes)) {
+        if (!item.title || !item.text || !item.publisher || !item.url?.startsWith('https://')) problems.push(`${subject}: incomplete external citation ${id}`);
+      }
+      for (const [id, [hash, ...refs]] of Object.entries(questions)) {
+        const q = bank.get(`${subject}:${id}`);
+        if (Object.hasOwn(EVIDENCE.q, id)) problems.push(`${subject}:${id}: two competing evidence records`);
+        if (!refs.length || new Set(refs).size !== refs.length || !refs.every((key) => Object.hasOwn(clips, key) || Object.hasOwn(quotes, key))) problems.push(`${subject}:${id}: incomplete excerpts`);
+        total++;
+        if (!q) gone++;
+        else if (hash !== evidenceHash(q)) stale++;
+      }
+    }
     for (const [id, row] of Object.entries(EVIDENCE.q)) {
       total++;
       const q = bank.get(`${subject}:${id}`);

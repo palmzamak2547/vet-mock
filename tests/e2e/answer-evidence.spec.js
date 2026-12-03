@@ -146,3 +146,21 @@ test('an image that fails to load keeps its box and says so', async ({ page }) =
   expect(await frame.evaluate((el) => el.offsetHeight), 'the box keeps its height, so nothing below it moves').toBe(before);
   await expect(frame).toHaveAttribute('aria-disabled', 'true');
 });
+
+test('an Epidemiology citation distinguishes the lecture and the external definition after reveal', async ({ page }) => {
+  const { questions } = await readBank('src/data/questions-y5-epidem-final-predict.js');
+  const q = questions.find((item) => item.id === 220182);
+  await page.route('**/api/evidence-pass', (route) => route.fulfill({ status: 401, json: { error: 'signin_required' } }));
+  const transfers = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/library-file') || request.url().includes('/api/library-blob')) transfers.push(request.url());
+  });
+  await openPinned(page, q);
+  await expect(page.locator('.vmx-evi')).toHaveCount(0);
+  await page.locator('.vmx-option').first().click();
+  await expect(page.locator('.vmx-evi').first()).toContainText('นโยบายการกำจัดโรคปากและเท้าเปื่อยของประเทศไทย');
+  await expect(page.locator('.vmx-evi mark')).toContainText('share resources and risks');
+  await expect(page.getByRole('link', { name: /อ่านต้นฉบับจาก WOAH/ })).toHaveAttribute('href', /^https:\/\/www\.woah\.org\//);
+  await expect(page.locator('.vmx-evi-frame')).toHaveCount(0);
+  expect(transfers).toEqual([]);
+});

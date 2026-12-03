@@ -225,3 +225,15 @@ the citation line alone.
 
 `find` covers this year's final and what no paper is recorded for. Midterm
 topics join when their turn comes: the scope is one filter in `finalPool`.
+
+## Highlights already printed in a course companion
+
+The Epidemiology forecast companion and supplement reproduce marked excerpts of
+the original lectures. Their reviewed index records the lecture title and page,
+the page in the companion, the JPEG's byte range in that edition, and a digest.
+A revealed answer checks its stem and key. A member then reads just that image
+through the library's normal file grant. A changed edition, an invalid range,
+or a mismatched digest cannot display another image. The enlarged view names
+both the lecture page and the book page. The repository contains no course
+images. Short quotations from public references are identified as supplementary
+evidence and link to the publisher.

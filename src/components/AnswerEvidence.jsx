@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cropOf, evidenceBase, evidenceFor, forgetEvidenceBase, hasEvidence, knownBase, prefetchEvidence, slideUrl } from '../lib/evidence.js';
+import { forgetExcerptLinks, loadExcerpt } from '../lib/evidence-excerpt.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
+import { EVIDENCE_LOADERS } from '../data/evidence/loaders.generated.js';
 import '../styles-evidence.css';
 
 // The slide a revealed answer rests on: the lines that state it, highlighted
@@ -15,8 +17,6 @@ import '../styles-evidence.css';
 // that asks to save data, get the citation line (and, for the latter, a
 // button), from the first paint.
 
-// EvidenceSlot.jsx reaches these through this chunk, so the card itself carries none of it.
-export const lookup = evidenceFor;
 /** A subject's index, and the images' address when the subject has slides: asked for while the question is read. */
 export async function warm(subject) {
   await prefetchEvidence(subject);
@@ -24,7 +24,7 @@ export async function warm(subject) {
 }
 
 // Another account, or none: the address is asked for again.
-if (typeof window !== 'undefined') window.addEventListener('vmx-auth-changed', () => forgetEvidenceBase());
+if (typeof window !== 'undefined') window.addEventListener('vmx-auth-changed', () => { forgetEvidenceBase(); forgetExcerptLinks(); });
 
 const KIND = { slide: 'สไลด์', handout: 'เอกสารประกอบ' };
 const pct = (v) => `${Math.round(v * 10000) / 100}%`;
@@ -41,13 +41,26 @@ function Page({ src, rec, alt, lazy = false, onLoad, onError, style }) {
   );
 }
 
-export default function AnswerEvidence({ rec, late = false }) {
+export default function AnswerEvidence(props) {
+  const quote = props.rec.quote;
+  if (quote) return (
+    <div className="vmx-evi">
+      <div className="vmx-evi-head"><span className="k">หลักฐานเสริม</span><span className="vmx-evi-cite">{quote.title}</span></div>
+      <blockquote className="vmx-evi-quote" lang="en"><mark>{quote.text}</mark></blockquote>
+      <a href={quote.url} target="_blank" rel="noopener noreferrer">อ่านต้นฉบับจาก {quote.publisher} ↗</a>
+    </div>
+  );
+  return <SlideEvidence {...props} />;
+}
+
+function SlideEvidence({ rec, late = false }) {
   const saveData = typeof navigator !== 'undefined' && navigator.connection?.saveData === true;
   const [wanted, setWanted] = useState(!saveData);   // on a data-saving device the slide waits for a tap
   // The address as this tab knows it now: a string, null (the wall refused) or undefined (still being asked).
   const [base, setBase] = useState(() => knownBase());
   const [state, setState] = useState('wait');        // wait | ready | failed
   const [open, setOpen] = useState(false);
+  const [excerptUrl, setExcerptUrl] = useState(null);
   const citeId = useId();   // two pages under one answer: each button says which page it opens
   const triggerRef = useRef(null);
   const closeRef = useRef(null);
@@ -60,7 +73,8 @@ export default function AnswerEvidence({ rec, late = false }) {
 
   // An address that was still on its way when this block appeared may join a review row, or follow the tap of
   // a data-saving device. The practice card keeps what it painted first.
-  const mayJoin = late || saveData;
+  const [asked, setAsked] = useState(false);
+  const mayJoin = late || saveData || asked;
   useEffect(() => {
     if (base !== undefined || !wanted) return undefined;
     let live = true;
@@ -87,10 +101,38 @@ export default function AnswerEvidence({ rec, late = false }) {
     box.scrollTop = ((y + h / 2) / 1000) * box.scrollHeight - box.clientHeight / 2;
   }, [open, zoom, rec]);
 
+  const canShow = wanted && typeof base === 'string';
+  useEffect(() => {
+    if (!rec.clip || !canShow) return undefined;
+    const controller = new AbortController();
+    let objectUrl;
+    let observer;
+    function start() {
+      observer?.disconnect();
+      loadExcerpt(rec.clip, controller.signal).then((blob) => {
+        if (controller.signal.aborted) return;
+        objectUrl = URL.createObjectURL(blob);
+        setExcerptUrl(objectUrl);
+      }).catch(() => { if (!controller.signal.aborted) setState('failed'); });
+    }
+    if (late && triggerRef.current && typeof IntersectionObserver === 'function') {
+      observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) start();
+      }, { rootMargin: '240px' });
+      observer.observe(triggerRef.current);
+    } else start();
+    return () => {
+      controller.abort();
+      observer?.disconnect();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [rec.clip, canShow, late]);
+
   const kind = KIND[rec.kind] || 'เอกสาร';
   const cite = `${rec.title} หน้า ${rec.page}`;
   const alt = `${kind} ${cite} ไฮไลต์คือข้อความที่ใช้เฉลยข้อนี้`;
-  const src = typeof base === 'string' ? slideUrl(base, rec) : null;
+  const src = rec.clip ? excerptUrl : canShow ? slideUrl(base, rec) : null;
+  const openLabel = rec.clip ? 'ขยายภาพจากสไลด์' : 'เปิดเต็มหน้า';
   const ratio = rec.w / rec.h;
 
   return (
@@ -99,10 +141,10 @@ export default function AnswerEvidence({ rec, late = false }) {
         <span className="k">จาก{kind}ที่เรียน</span>
         <span className="vmx-evi-cite" id={citeId}>{cite}</span>
       </div>
-      {!wanted && (
-        <button type="button" className="vmx-evi-ask" aria-describedby={citeId} onClick={() => setWanted(true)}>ดูสไลด์ที่ใช้เฉลย</button>
+      {(!wanted || (base === undefined && !mayJoin)) && (
+        <button type="button" className="vmx-evi-ask" aria-describedby={citeId} onClick={() => { setWanted(true); setAsked(true); }}>ดูสไลด์ที่ใช้เฉลย</button>
       )}
-      {wanted && src && (
+      {canShow && (
         <button
           ref={triggerRef}
           type="button"
@@ -110,9 +152,9 @@ export default function AnswerEvidence({ rec, late = false }) {
           style={{ aspectRatio: String(crop.shape) }}
           onClick={() => state === 'ready' && setOpen(true)}
           aria-disabled={state !== 'ready' || undefined}
-          aria-label={state === 'failed' ? `โหลดภาพไม่ได้: ${alt}` : `เปิดเต็มหน้า: ${alt}`}
+          aria-label={state === 'failed' ? `โหลดภาพไม่ได้: ${alt}` : `${openLabel}: ${alt}`}
         >
-          {state !== 'failed' && (
+          {src && state !== 'failed' && (
             <Page
               src={src}
               rec={rec}
@@ -121,7 +163,7 @@ export default function AnswerEvidence({ rec, late = false }) {
               onLoad={() => setState('ready')}
               // The box stays: a note takes the image's place. The address is asked for again with the next
               // question, which is what repairs a tab that kept an address from before the folder was moved.
-              onError={() => { setState('failed'); forgetEvidenceBase(); }}
+              onError={() => { setState('failed'); if (!rec.clip) forgetEvidenceBase(); }}
               style={{ width: pct(1 / crop.cw), left: pct(-crop.cx / crop.cw), top: pct(-crop.cy / crop.ch) }}
             />
           )}
@@ -129,7 +171,7 @@ export default function AnswerEvidence({ rec, late = false }) {
           {state === 'ready' && (
             <span className="vmx-evi-hint" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
-              <span className="vmx-evi-hint-text">ดูเต็มหน้า</span>
+              <span className="vmx-evi-hint-text">{rec.clip ? 'ขยายภาพ' : 'ดูเต็มหน้า'}</span>
             </span>
           )}
         </button>
@@ -159,9 +201,30 @@ export default function AnswerEvidence({ rec, late = false }) {
               <Page src={src} rec={rec} alt={alt} style={{ width: '100%' }} />
             </div>
           </div>
-          <div className="vmx-image-lightbox__hint">{cite}</div>
+          <div className="vmx-image-lightbox__hint">{cite}{rec.clip && `, ${rec.clip.book.title} หน้า ${rec.clip.bookPage}`}</div>
         </div>
       ), document.body)}
     </div>
   );
+}
+
+
+// A review row can acquire its source while it is visible. On a practice
+// card a late arrival waits for a tap so the next-question button stays put.
+export function EvidencePanel({ q, late, initialRequest }) {
+  const [rec, setRec] = useState(() => evidenceFor(q));
+  const [requested, setRequested] = useState(initialRequest);
+  useEffect(() => {
+    if (rec !== undefined || !(late || requested)) return;
+    let live = true;
+    warm(q.subject).then(() => { if (live) setRec(evidenceFor(q) || null); });
+    return () => { live = false; };
+  }, [q, late, requested, rec]);
+  if (rec === undefined && !late && Object.hasOwn(EVIDENCE_LOADERS, q.subject)) {
+    return <button type="button" className="vmx-btn vmx-btn-ghost" disabled={requested} onClick={() => setRequested(true)}>
+      {requested ? 'กำลังดูแหล่งที่มา…' : 'ดูแหล่งที่มา'}
+    </button>;
+  }
+  if (!rec) return requested ? <p>ยังไม่มีภาพสไลด์ที่ยืนยันสำหรับข้อนี้</p> : null;
+  return [rec, ...(rec.more || [])].map((r, i) => <AnswerEvidence key={`${i}:${r.sha16}:${r.page}`} rec={r} late={late} />);
 }
