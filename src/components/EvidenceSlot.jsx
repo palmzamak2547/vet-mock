@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { EVIDENCE_LOADERS } from '../data/evidence/loaders.generated.js';
 
 // The slide under a revealed answer (docs/ANSWER-EVIDENCE.md). This file is
 // all the question card carries: the lookup, the view and its styles are one
@@ -27,12 +28,20 @@ export function useEvidenceWarmup(subject) {
  */
 export default function EvidenceSlot({ q, late = false }) {
   const [rec, setRec] = useState(() => runtime?.lookup(q));
+  const [requested, setRequested] = useState(false);
+  const mayJoin = late || requested;
   useEffect(() => {
-    if (rec !== undefined || !late) return undefined;
+    if (rec !== undefined || !mayJoin) return undefined;
     let live = true;
     warmEvidence(q.subject).then(() => { if (live && runtime) setRec(runtime.lookup(q) || null); });
     return () => { live = false; };
-  }, [q, late, rec]);
+  }, [q, mayJoin, rec]);
+  if (rec === undefined && !late && Object.hasOwn(EVIDENCE_LOADERS, q.subject)) {
+    return <button type="button" className="vmx-btn vmx-btn-ghost" disabled={requested} onClick={() => setRequested(true)}>
+      {requested ? 'กำลังดูแหล่งที่มา…' : 'ดูแหล่งที่มาของข้อนี้'}
+    </button>;
+  }
+  if (requested && !rec) return <p>ยังไม่มีภาพสไลด์ที่ยืนยันสำหรับข้อนี้</p>;
   const View = runtime?.default;
   if (!rec || !View) return null;
   // An answer that rests on two pages shows both, painted together, the second under the first.

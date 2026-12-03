@@ -20,7 +20,7 @@ export function prefetchEvidence(subject, loaders = EVIDENCE_LOADERS) {
   const load = Object.hasOwn(loaders, subject) ? loaders[subject] : null;
   if (!load) { loaded.set(subject, null); return Promise.resolve(); }
   const job = load()
-    .then((m) => { loaded.set(subject, m.EVIDENCE || null); }, () => { /* offline: asked again with the next question */ })
+    .then((m) => { loaded.set(subject, m.EXCERPTS ? { ...m.EVIDENCE, excerpts: m.EXCERPTS } : m.EVIDENCE || null); }, () => { /* offline: asked again with the next question */ })
     .finally(() => { pending.delete(subject); });
   pending.set(subject, job);
   return job;
@@ -32,14 +32,36 @@ export function evidenceFor(q) {
   const index = loaded.get(q?.subject);
   if (index === undefined) return undefined;
   const row = index?.q && Object.hasOwn(index.q, q.id) ? index.q[q.id] : null;
-  if (!Array.isArray(row)) return null;
-  const [doc, page, w, h, boxes, hash, more] = row;
-  if (hash !== evidenceHash(q)) return null;
+  if (!Array.isArray(row) || row[5] !== evidenceHash(q)) return excerptsFor(q, index?.excerpts);
+  const [doc, page, w, h, boxes, , more] = row;
   const rec = pageOf(index, doc, page, w, h, boxes);
   if (!rec) return null;
   // An answer that rests on more than one page files the others after the hash; a malformed one is left out.
   const rest = Array.isArray(more) ? more.map((m) => (Array.isArray(m) && m.length === 5 ? pageOf(index, ...m) : null)).filter(Boolean) : [];
   return rest.length ? { ...rec, more: rest } : rec;
+}
+
+function excerptsFor(q, index) {
+  const row = index?.questions?.[q.id];
+  if (!Array.isArray(row) || row[0] !== evidenceHash(q)) return null;
+  const pages = [];
+  for (const id of row.slice(1)) {
+    const quote = index.quotes?.[id];
+    if (quote) {
+      pages.push({ quote, sha16: id });
+      continue;
+    }
+    const clip = index.clips[id];
+    if (!clip) return null;
+    const [bookId, titleId, page, bookPage, w, h, offset, length, hash] = clip;
+    const book = index.books[bookId];
+    const title = index.titles[titleId];
+    if (!book || !title) return null;
+    pages.push({ title, page, w, h, boxes: [], kind: 'slide', sha16: hash,
+      clip: { book, bookPage, offset, length, hash } });
+  }
+  const [first, ...more] = pages;
+  return first && more.length ? { ...first, more } : first || null;
 }
 
 function pageOf(index, doc, page, w, h, boxes) {

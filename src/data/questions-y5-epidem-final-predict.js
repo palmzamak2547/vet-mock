@@ -687,7 +687,7 @@ export const QUESTIONS_Y5_EPIDEM_FINAL_PREDICT = [
     "year": 5,
     "type": "mcq",
     "examScope": "final",
-    "q": "ข้อใดตรงกับความหมายของการทำลายโรค (elimination)",
+    "q": "ตามนิยามที่สไลด์ Disease Control, Prevention and Eradication หน้า 4 ใช้ ข้อใดตรงกับความหมายของการทำลายโรค (elimination)",
     "options": [
       "การสาบสูญของโรคติดเชื้อนั้นไปโดยสิ้นเชิง",
       "การป้องกันไม่ให้โรคที่ยังไม่เคยเกิดเข้ามาในประเทศ",
