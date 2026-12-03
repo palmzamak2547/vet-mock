@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { cropOf, evidenceBase, evidenceFor, forgetEvidenceBase, hasEvidence, knownBase, prefetchEvidence, slideUrl } from '../lib/evidence.js';
 import { forgetExcerptLinks, loadExcerpt } from '../lib/evidence-excerpt.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
+import { EVIDENCE_LOADERS } from '../data/evidence/loaders.generated.js';
 import '../styles-evidence.css';
 
 // The slide a revealed answer rests on: the lines that state it, highlighted
@@ -18,6 +19,7 @@ import '../styles-evidence.css';
 
 // EvidenceSlot.jsx reaches these through this chunk, so the card itself carries none of it.
 export const lookup = evidenceFor;
+
 /** A subject's index, and the images' address when the subject has slides: asked for while the question is read. */
 export async function warm(subject) {
   await prefetchEvidence(subject);
@@ -207,4 +209,25 @@ function SlideEvidence({ rec, late = false }) {
       ), document.body)}
     </div>
   );
+}
+
+
+// A review row can acquire its source while it is visible. On a practice
+// card a late arrival waits for a tap so the next-question button stays put.
+export function EvidencePanel({ q, late, initialRequest }) {
+  const [rec, setRec] = useState(() => evidenceFor(q));
+  const [requested, setRequested] = useState(initialRequest);
+  useEffect(() => {
+    if (rec !== undefined || !(late || requested)) return;
+    let live = true;
+    warm(q.subject).then(() => { if (live) setRec(evidenceFor(q) || null); });
+    return () => { live = false; };
+  }, [q, late, requested, rec]);
+  if (rec === undefined && !late && Object.hasOwn(EVIDENCE_LOADERS, q.subject)) {
+    return <button type="button" className="vmx-btn vmx-btn-ghost" disabled={requested} onClick={() => setRequested(true)}>
+      {requested ? 'กำลังดูแหล่งที่มา…' : 'ดูแหล่งที่มา'}
+    </button>;
+  }
+  if (!rec) return requested ? <p>ยังไม่มีภาพสไลด์ที่ยืนยันสำหรับข้อนี้</p> : null;
+  return [rec, ...(rec.more || [])].map((r, i) => <AnswerEvidence key={`${i}:${r.sha16}:${r.page}`} rec={r} late={late} />);
 }
