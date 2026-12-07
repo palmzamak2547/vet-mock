@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { currentItem, progressLabel, READING_BAND } from '../../src/lib/wrap-progress.js';
+import { currentItem, progressLabel, readingBand } from '../../src/lib/wrap-progress.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
@@ -24,11 +24,18 @@ test('the count is from one, bounded, and says nothing for an empty page', () =>
   assert.equal(progressLabel(0, 0), '');
 });
 
-test('the band starts under the sticky index, so an item hidden by the bar is not the one being read', () => {
-  const top = Number(/^-(\d+)px/.exec(READING_BAND)[1]);
+test('the band starts under the sticky bars, so an item hidden by them is not the one being read', () => {
+  const top = (margin) => Number(/^-(\d+)px 0px -55% 0px$/.exec(readingBand(margin))[1]);
   const css = read('src/styles.css');
   const margin = Number(/\.vmx-wrap-item \{[^}]*scroll-margin-top: (\d+)px/.exec(css)[1]);
-  assert.ok(top >= margin, `band top ${top}px is above the ${margin}px the sticky bar covers`);
+  assert.equal(top(margin), 64, 'the classic index: 56 px plus 8, as before');
+  // The new design pins the index under its glass header (56 + 44 + 24 px on CI, 2026-12-07): the band follows.
+  assert.match(read('src/styles-wrap.css'), /:root\[data-design="glass"\] \.vmx-wrap-item \{\s*scroll-margin-top: calc\(/);
+  assert.equal(top(124), 132);
+  for (const bad of [NaN, -5, undefined]) assert.equal(top(bad), 64, `${bad} falls back to the classic band`);
+  const view = read('src/views/WrapUpView.jsx');
+  assert.match(view, /rootMargin: readingBand\(first \? parseFloat\(getComputedStyle\(first\)\.scrollMarginTop\) : NaN\)/);
+  assert.match(view, /\}, \[data, shownMode, settled, design\]\);/, 'a design change sets the band again');
 });
 
 test('the view observes items, never the scroll, and respects reduced motion per effect', () => {

@@ -57,6 +57,9 @@ test('next and previous show the question after reading a long verdict', async (
   await page.locator('.vmx-option').filter({ hasText: chickenWelfare.options[1] }).click();
   await expect(verdict).toContainText(chickenWelfare.explain.slice(-20));
   await readAtBottom(page);
+  // The step back waits out the move hold, as the map and key moves below do: with no slide on the card in
+  // the new design it came 134 to 198 ms after the move to question 2, near the 120 ms the exam refuses.
+  await finishMove(page);
   await page.getByRole('button', { name: /ข้อก่อนหน้า/ }).click();
   await expectPrompt(page, foodDefense);
   await expect(verdict).toContainText('ยังไม่ใช่');

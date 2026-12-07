@@ -342,7 +342,9 @@ test('a note\'s deck figures hold their frames before the images arrive, and the
     const list = [...document.querySelectorAll(`img[src^="${prefix}"]`)];
     return {
       // The figure's edge is a ring outside its box, so clientWidth and clientHeight are the picture's box.
-      figures: list.map((el) => ({ src: el.getAttribute('src'), alt: el.alt, group: list.indexOf(el.closest('div').querySelector('img')), width: el.clientWidth, height: el.clientHeight, loaded: el.complete && el.naturalWidth > 0, top: Math.round(el.getBoundingClientRect().top + window.scrollY) })),
+      // The top is not rounded: Firefox reads a box in single precision (2^-9 px near 18,000 px), so a top at .5
+      // rounded to either side from one reading to the next (18121, then 18122 on CI's Firefox, 7 Dec 2026).
+      figures: list.map((el) => ({ src: el.getAttribute('src'), alt: el.alt, group: list.indexOf(el.closest('div').querySelector('img')), width: el.clientWidth, height: el.clientHeight, loaded: el.complete && el.naturalWidth > 0, top: el.getBoundingClientRect().top + window.scrollY })),
       pageHeight: document.documentElement.scrollHeight,
       viewport: window.innerHeight,
     };
@@ -378,8 +380,13 @@ test('a note\'s deck figures hold their frames before the images arrive, and the
   await expect.poll(async () => (await measure()).figures.every((f) => f.loaded)).toBe(true);
   await pageSettled(page);
   const after = await measure();
-  expect(after.figures.map(({ src, width, height, top }) => ({ src, width, height, top })))
-    .toEqual(before.figures.map(({ src, width, height, top }) => ({ src, width, height, top })));
+  expect(after.figures.map(({ src, width, height }) => ({ src, width, height })))
+    .toEqual(before.figures.map(({ src, width, height }) => ({ src, width, height })));
+  // A frame that did not hold moves every figure under it, by a pixel or more (the old border moved them 1.12 px);
+  // the readings themselves differ by less than 0.002 px.
+  const moved = after.figures.map((f, i) => ({ src: f.src, from: before.figures[i].top, to: f.top }))
+    .filter((m) => Math.abs(m.to - m.from) > 0.05);
+  expect(moved, 'a figure moved when the pictures arrived').toEqual([]);
   expect(after.pageHeight, 'the page is as tall as it was before any picture loaded').toBe(before.pageHeight);
 });
 

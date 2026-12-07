@@ -144,6 +144,12 @@
   --g-live-blur: none;
   --g-solid: var(--g-flat);
 }
+/* A backdrop filter makes the dialog the box a fixed child is placed in: the read-aloud bar it holds sat on the
+   dialog (83 px down a 390x664 phone, then 214 px above the screen once the dialog scrolled), not at the screen's foot. */
+:root[data-design="glass"] :is([role="dialog"], .vmx-modal):has(.vmx-read-bar) {
+  --g-live-blur: none;
+  --g-solid: var(--g-flat);
+}
 :root[data-design="glass"]:has(:is([aria-modal="true"]:not([aria-hidden="true"]), .vmx-theme-panel, .vmx-tools-menu)) {
   --g-bars-blur: none;
 }
@@ -200,16 +206,14 @@
   overscroll-behavior: contain;
 }
 :root[data-design="glass"] .vmx-theme-panel .vmx-chip { white-space: nowrap; }
-:root[data-design="glass"] :is(.vmx-reveal-toggle button, .vmx-match-native-select, .vmx-pdf-swatch, .vmx-term) {
+:root[data-design="glass"] :is(.vmx-reveal-toggle button, .vmx-match-native-select, .vmx-pdf-swatch) {
   min-height: var(--touch-min);
 }
 :root[data-design="glass"] .vmx-reveal-toggle { border-radius: var(--r-pill); border-color: var(--g-hair); }
 :root[data-design="glass"] .vmx-reveal-toggle button { border-radius: inherit; }
 :root[data-design="glass"] .vmx-omni-input { --omni-input-height: var(--touch-min); }
-:root[data-design="glass"] :is(.vmx-pdf-swatch, .vmx-term) { min-width: var(--touch-min); }
-:root[data-design="glass"] .vmx-term {
-  display: inline-flex; align-items: center; justify-content: center; max-width: 100%;
-}
+/* A term linked inside a sentence stays inline: a 44 px box would push its line apart (WCAG 2.5.8 exempts inline links). */
+:root[data-design="glass"] .vmx-pdf-swatch { min-width: var(--touch-min); }
 :root[data-design="glass"] .vmx-pomodoro { --g-focus-bg: transparent; }
 
 @media (max-width: 1023px) {
@@ -364,10 +368,11 @@
 }
 
 .vmx-fill-scaled { --g-fill-ratio: 0; width: calc(var(--g-fill-ratio) * 100%); }
-:root[data-design="glass"] .vmx-fill-scaled {
+/* The loader's fill carries Mochi's paw at its end, which a scale would squash: it keeps its width. */
+:root[data-design="glass"] .vmx-fill-scaled:not(.vm-progress-fill) {
   width: 100% !important; transform: scaleX(var(--g-fill-ratio)); transform-origin: left;
 }
-:root[data-design="glass"] :is(.vmx-fill-scaled, .vmx-progress-fill, .vmx-subject-progress-fill, .vmx-hub-bar > span, .vmx-summary-progress > span) { transition: transform var(--g-spring-progress); }
+:root[data-design="glass"] :is(.vmx-fill-scaled:not(.vm-progress-fill), .vmx-progress-fill, .vmx-subject-progress-fill, .vmx-hub-bar > span, .vmx-summary-progress > span) { transition: transform var(--g-spring-progress); }
 :root[data-design="glass"] :is(.vmx-timer, .vmx-live-score, .vmx-score-big, .vmx-score-frac, .vmx-countdown-num,
   .vmx-countdown-clock b, .vmx-pomo-clock, .vmx-saved-count, .vmx-streak, .vm-progress-value) {
   font-family: var(--vmx-mono); font-variant-numeric: tabular-nums;
@@ -378,10 +383,9 @@
   background: var(--clr-surface-2); animation: vmx-glass-breathe var(--g-spring-sheet);
 }
 :root[data-design="glass"] .vm-progress-fill { background: var(--g-fill); }
-:root[data-design="glass"] .vm-progress-fill svg { display: none; }
 @keyframes vmx-glass-breathe { 50% { opacity: .5; } }
 :root[data-design="glass"] :is(.vmx-omni-topbar, .vmx-omni-spark, .vmx-omni-row, .vmx-omni-card,
-  .vmx-question-card *, .vmx-res-step, .vmx-res-thumb, .vmx-streak-moment-flame, .vmx-timer.warn,
+  .vmx-question-card *:not(.vmx-combo-chip), .vmx-res-step, .vmx-res-thumb, .vmx-streak-moment-flame, .vmx-timer.warn,
   .vmx-countdown-enter .vmx-countdown-day, .vmx-subject-grid > *, .vmx-mode-grid > *, .vmx-stat-grid > *) { animation: none !important; }
 :root[data-design="glass"]:has([data-vmx-timed]) :is(#main, [role="dialog"]) * { animation: none !important; }
 :root[data-design="glass"]:has([data-vmx-timed]) { --g-spring-progress: 0s; --g-spring-panel: 0s; }

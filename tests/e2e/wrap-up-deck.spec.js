@@ -75,7 +75,8 @@ test('a card is covered until opened, and is judged only after it is seen', asyn
   // The new card starts covered again.
   await expect(page.getByRole('button', { name: 'เปิดคำตอบ' })).toBeVisible();
   // Thumb-sized controls, measured once the arriving card has settled (it rises in, slightly scaled).
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+  // Only clock-driven animations end: the header's scroll-linked shade reads "running" for as long as the page lives.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.timeline !== document.timeline || a.playState !== 'running'));
   // The pile is still empty here: its line holds the button's place at the same height.
   for (const b of [page.getByRole('button', { name: 'เปิดคำตอบ' }), page.locator('.vmx-deck-pile-empty'), heads.first()]) {
     expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);

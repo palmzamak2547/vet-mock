@@ -11,7 +11,8 @@ let choice = 0;
 const normalize = (value) => value === 'classic' ? 'classic' : 'glass';
 
 export function readDesign() {
-  return normalize(document.documentElement.dataset.design);
+  // A render with no page (the unit tests' renderer) reads the default design.
+  return normalize(globalThis.document?.documentElement.dataset.design);
 }
 
 function applyDesign(design) {

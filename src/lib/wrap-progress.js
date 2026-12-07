@@ -9,10 +9,15 @@
 // crosses the band, never per frame.
 // ============================================================
 
-/** The band an item must cross to be "the one being read": just under the
- *  sticky index (56 px, the items' scroll-margin, plus a little) down to the
- *  upper half of the screen. */
-export const READING_BAND = '-64px 0px -55% 0px';
+/** The band an item must cross to be "the one being read": from just under
+ *  the sticky bars down to the upper half of the screen. Its top is the items'
+ *  own scroll-margin, the line a jump lands an item on, plus a little: 56 + 8
+ *  under the classic index, 124 + 8 where the new design pins the index under
+ *  its glass header. An item hidden behind the bars is never the one read. */
+export function readingBand(scrollMargin) {
+  const margin = Number.isFinite(scrollMargin) && scrollMargin >= 0 ? Math.round(scrollMargin) : 56;
+  return `-${margin + 8}px 0px -55% 0px`;
+}
 
 /**
  * The item being read: the first of those in the band (the one whose end the

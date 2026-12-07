@@ -1380,10 +1380,17 @@ export default function App() {
   // preference is per-device.
   const [palette, setPalettePref] = useLocalStorage('vmx-palette', 'default');
   const setPalette = useCallback((next) => withTransition(() => setPalettePref(next), true), [setPalettePref]);
+  // The light follows a mouse, so it loads when a mouse first moves: the first paint never waits on its script and
+  // stylesheet (two of Home's first-visit requests, perf-budget.spec.js), and a visit that never moves one never fetches it.
   useEffect(() => {
-    if (window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) {
+    if (!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return undefined;
+    const load = (event) => {
+      if (event.pointerType !== 'mouse') return;
+      window.removeEventListener('pointermove', load);
       import('./lib/motion/glass-light.js').catch(() => {});
-    }
+    };
+    window.addEventListener('pointermove', load, { passive: true });
+    return () => window.removeEventListener('pointermove', load);
   }, []);
   const [seasonPref, setSeasonPref] = useLocalStorage(SEASON_STORAGE_KEY, SEASON_PREF_AUTO);
   const [seasonQuery] = useState(() => readSeasonQuery());

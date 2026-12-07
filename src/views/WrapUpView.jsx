@@ -12,7 +12,7 @@
 // same lecturer-practice start the topic screen uses, and "สไลด์ PDF" opens
 // the deck in the reader, so nothing here has a second copy of that logic.
 // ============================================================
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import BackBar from '../components/BackBar.jsx';
 import { loadWrapUp } from '../data/exam-wrapups.js';
 import { lecturerSetIn, FORMAT_LABEL } from '../data/lecturer-sets.js';
@@ -26,7 +26,8 @@ import { readingCopy } from '../lib/wrap-cite.js';
 import { boardKey, resolveBoard } from '../lib/wrap-board.js';
 import { BOARD_LOADERS } from '../data/wrapup-boards/index.js';
 import { alertDialog } from '../lib/dialog.js';
-import { READING_BAND, currentItem, progressLabel } from '../lib/wrap-progress.js';
+import { readingBand, currentItem, progressLabel } from '../lib/wrap-progress.js';
+import { readDesign, subscribeDesign } from '../lib/design-preference.js';
 import { introFolds } from '../lib/wrap-intro.js';
 
 // Motion is decided per effect: a jump or the strip following along is a
@@ -299,20 +300,24 @@ export default function WrapUpView({ subject, subjectName = '', goBack, onStartT
   // scroll listener). Without the observer the strip simply stays on item 1.
   const [here, setHere] = useState(0);
   const indexRef = useRef(null);
+  // The bars differ by design (the new one pins the index under its glass header), so the band is read off the
+  // items' own scroll-margin and set again when the design changes.
+  const design = useSyncExternalStore(subscribeDesign, readDesign);
   useEffect(() => {
     setHere(0);
     if (!data || typeof IntersectionObserver === 'undefined') return undefined;
     const inBand = new Set();
+    const first = document.querySelector('.vmx-wrap-item[data-n]');
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         const n = Number(e.target.dataset.n);
         if (e.isIntersecting) inBand.add(n); else inBand.delete(n);
       }
       setHere((last) => currentItem(inBand, last));
-    }, { rootMargin: READING_BAND, threshold: 0 });
+    }, { rootMargin: readingBand(first ? parseFloat(getComputedStyle(first).scrollMarginTop) : NaN), threshold: 0 });
     document.querySelectorAll('.vmx-wrap-item[data-n]').forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [data, shownMode, settled]);
+  }, [data, shownMode, settled, design]);
   // The strip follows: the marked chip is brought into view inside the strip
   // only (never the page), and only when it is out of sight.
   useEffect(() => {

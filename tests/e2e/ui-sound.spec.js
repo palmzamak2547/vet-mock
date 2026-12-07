@@ -3,8 +3,8 @@ import { test, expect, openHomeModes } from './fixtures.js';
 
 async function openSettings(page) {
   await page.goto('/wiki/zoonoses/zoo-rabies');
-  await page.getByRole('button', { name: 'ตัวเลือกธีม จานสี และภาษา', exact: true }).click();
-  const settings = page.getByRole('dialog', { name: 'ตั้งค่าธีม จานสี และภาษา', exact: true });
+  await page.getByRole('button', { name: 'ตั้งค่าหน้าตาแอป', exact: true }).click();
+  const settings = page.getByRole('dialog', { name: 'ตั้งค่าหน้าตาแอป', exact: true });
   // The lazy placeholder has the same summary but no settings controls.
   await settings.locator('.vmx-motion-settings-body').waitFor({ state: 'attached' });
   await settings.getByText('ตั้งค่า Mochi และการเคลื่อนไหว', { exact: true }).click();

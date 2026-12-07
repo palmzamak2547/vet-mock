@@ -103,6 +103,10 @@ test('three right in a row: the chip counts and the phone ticks, with no Mochi o
   // Going back to the third question shows its verdict and run again, but
   // nothing replays: no pop, no vibration.
   const before = (await vibrations(page)).length;
+  // A student reads the verdict before stepping back. The exam refuses a second move within 120 ms of
+  // the first (useExamSession.js); with no slide on the card in the new design, this step came 133 to
+  // 222 ms after the move to question 4 (350 to 454 ms in Classic), and twice in one local run it came sooner.
+  await page.waitForTimeout(400);
   await page.getByRole('button', { name: /ข้อก่อนหน้า|ย้อนกลับ/ }).first().click();
   await expect(verdict.locator('.vmx-combo-chip')).toHaveText('ถูกติดกัน 3 ข้อ');
   await expect(verdict.locator('.vmx-combo-chip')).not.toHaveClass(/is-fresh/);
