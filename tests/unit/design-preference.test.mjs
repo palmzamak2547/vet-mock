@@ -124,7 +124,9 @@ test('classic reuses the original picker headings and glass uses Thai heading me
   assert.match(picker, /const HEAD = \{ fontSize: 14, color: 'var\(--clr-ink-soft\)', textTransform: 'uppercase', letterSpacing: '0\.06em', fontFamily: 'var\(--vmx-mono\)', marginBottom: 6 \}/);
   assert.match(picker, /const GLASS_HEAD = \{ fontSize: 14, fontWeight: 600, color: 'var\(--clr-ink-soft\)', lineHeight: 1\.2, letterSpacing: 0, marginBottom: 6 \}/);
   assert.match(picker, /const heading = design === 'glass' \? GLASS_HEAD : HEAD/);
-  assert.equal([...picker.matchAll(/style=\{heading\}/g)].length, 3);
+  // ภาษา, โหมด, เทศกาล and จานสี: every group heading follows the design.
+  assert.equal([...picker.matchAll(/style=\{heading\}/g)].length, 4);
+  assert.doesNotMatch(picker, /style=\{HEAD\}/);
   assert.match(picker, /id=\{labelId\} style=\{GLASS_HEAD\}/);
 });
 
