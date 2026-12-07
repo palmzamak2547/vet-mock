@@ -530,7 +530,7 @@ test.describe('landing accessibility', () => {
     // Scroll the window itself past the hero question. On mobile WebKit the hero's section has no next sibling and
     // bringing body's last child into view left scrollY at 0, so the card never had a reason to mount and this test
     // was quarantined on 22 Oct. A scroll made in the frames before the view's own scroll reset (ViewEntry in App.jsx)
-    // is undone, so it is made again until the card is there (vetmock.com, 27 Oct).
+    // was undone until 5.337.2, so it is made again until the card is there (vetmock.com, 27 Oct).
     await expect(async () => {
       await page.locator('#lp-hero-q').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY + 400));
       await expect(consent).toBeVisible({ timeout: 2_000 });

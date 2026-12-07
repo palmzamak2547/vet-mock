@@ -86,7 +86,7 @@ for (const mode of ['full', 'keys']) {
     const where = page.locator('.vmx-wrap-where');
     await expect(where).toHaveText(`1 จาก ${total}`);
     await expect(page.locator('.vmx-wrap-index a[aria-current="location"]')).toHaveCount(1);
-    // Two frames first: ViewEntry's scroll reset otherwise undoes the scroll.
+    // Two frames first: until 5.337.2 ViewEntry's scroll reset came a frame late and undid the scroll.
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     await page.locator('.vmx-wrap-item').nth(4).evaluate((el) => el.scrollIntoView({ block: 'start' }));
     await expect(where).toHaveText(`5 จาก ${total}`);

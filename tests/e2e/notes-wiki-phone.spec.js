@@ -96,6 +96,30 @@ test('the pill shows in the middle of a topic and is gone before the last line r
   expect(seen.hits).toEqual([]);
 });
 
+// A view opens at the top before its first frame is drawn (ViewEntry in src/App.jsx). Reset a frame later,
+// the notes drew their first frame at the wiki article's offset and then jumped, and a scroll made in that
+// frame was undone: the pill test above scrolled there and failed on WebKit 4 runs in 8 (8 Dec 2026).
+test('the notes open from a scrolled wiki article at the top, from their first frame', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto('/wiki/one-health/oh-gmo');
+  const open = page.getByRole('button', { name: 'อ่านโน้ตเต็ม' });
+  await open.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 200));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await page.evaluate(() => {
+    window.__firstNotesFrameY = null;
+    const sample = () => {
+      if (document.querySelector('.vmx-notes-topic-head')) { window.__firstNotesFrameY = window.scrollY; return; }
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
+  await open.click();
+  await expect(page.locator('.vmx-notes-topic-head')).toBeVisible({ timeout: 60_000 });
+  await expect.poll(() => page.evaluate(() => window.__firstNotesFrameY)).not.toBeNull();
+  expect(await page.evaluate(() => window.__firstNotesFrameY), 'scrollY in the first frame that shows the notes').toBe(0);
+});
+
 test('notes tables and callouts are 14 px or more on a desktop', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/wiki/one-health/oh-gmo');

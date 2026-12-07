@@ -178,7 +178,7 @@ for (const viewport of [{ width: 390, height: 664 }, { width: 664, height: 390 }
 
       const scroll = () => header.evaluate((el) => ({ top: el.getBoundingClientRect().top, y: window.scrollY }));
       // The boot shell already has the header while the Home view is still loading, and Home's entry puts
-      // the page at the top a frame after its chunk arrives (ViewEntry in App.jsx): a scroll made before
+      // the page at the top when its chunk arrives (ViewEntry in App.jsx): a scroll made before
       // that went back to 0 on a busy machine (2 of 18 runs under load, 8 Dec 2026). The scroll waits for Home.
       await expect(page.locator('.vmx-home-hero')).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.scrollingElement.scrollHeight - window.innerHeight)).toBeGreaterThan(50);
