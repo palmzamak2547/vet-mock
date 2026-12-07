@@ -102,6 +102,7 @@ patterns can still converge further.
 `src/styles-bench.css` loads with the screening bench controls and charts.
 `src/styles-external-doc.css` loads with the Library's external document reader.
 `src/styles-faculty.css` loads with the Faculty directory.
+`src/styles-portrait.css` loads with InstructorPortrait, wherever a lecturer's portrait is drawn.
 `src/styles-glass-light.css` loads with the glass pointer highlight on fine-pointer desktops.
 `src/styles-heatmap.css` loads with the Progress dashboard.
 `src/styles-summary.css` loads with the video summary reader and sets its Glass header layout.

@@ -83,8 +83,13 @@ test('a caution chip shows on its own question only, with the key, all the way t
     await check(position, { answer: true });
     if (position < total) await page.locator('.vmx-exam-next').click();
   }
-  // Backwards only when the draw put every flagged question at the end of the set.
+  // Backwards only when the draw put every flagged question at the end of the set. A step back is a
+  // deliberate move, as in learner-flow: the move hold (src/hooks/useExamSession.js, 120 ms after the
+  // last move and until a frame is painted) refuses a faster one, and only a next press after an
+  // answer goes through inside it.
   for (let position = total - 1; position >= 1 && leftFlaggedForPlain === 0; position--) {
+    await page.waitForTimeout(400);
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     await page.locator('.vmx-exam-prev').click();
     await check(position);
   }

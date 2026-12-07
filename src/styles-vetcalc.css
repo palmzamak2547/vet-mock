@@ -36,7 +36,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.25s var(--ease-out);
+  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out), transform 0.25s var(--ease-out);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -72,7 +72,7 @@
   background: var(--clr-surface);
   border: 1px solid var(--clr-border);
   border-radius: var(--r-md);
-  transition: all 0.2s var(--ease-out);
+  transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
   overflow: hidden;
 }
 .vmx-vetcalc-field-input-wrap:focus-within {
@@ -113,7 +113,7 @@
   gap: 12px;
   background: var(--clr-surface-2);
   border: 1px solid var(--clr-border);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
 }
 .vmx-vetcalc-result:hover {
   transform: translateY(-2px);

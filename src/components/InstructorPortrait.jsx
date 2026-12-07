@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { evidenceBase, knownBase } from '../lib/evidence.js';
 import { initialsOf, portraitUrl } from '../lib/instructor-portrait.js';
+import '../styles-portrait.css';
 
 /** The member's image address: a string, null (none for this viewer), undefined while asking. */
 function useImageBase(wanted) {

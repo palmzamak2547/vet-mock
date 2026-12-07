@@ -20,6 +20,10 @@ const season = option('season', 'off');
 const only = option('only', '').split(',');
 const selected = (name) => only.some((part) => name.includes(part));
 const onlyCombos = option('combos', '');
+// Two builds compared shot by shot need the same countdowns and shuffles: pin the page clock, e.g.
+// --at=2026-12-07T19:00:00+07:00. Without it the pages run on the real time.
+const at = option('at', '');
+if (at && Number.isNaN(Date.parse(at))) throw new Error('Use --at=<ISO time>');
 if (!['glass', 'classic'].includes(design)) throw new Error('Use --design=glass or --design=classic');
 if (!['off', 'christmas'].includes(season)) throw new Error('Use --season=off or --season=christmas');
 if (!['default', 'forest', 'ocean', 'plum', 'cherry', 'mono'].includes(palette)) throw new Error(`Unknown palette: ${palette}`);
@@ -88,6 +92,20 @@ async function serve(route) {
 }
 
 function seed({ design, palette, theme, season }) {
+  // Seeded, so a shuffle or a mascot's pose comes out the same in every capture and on both builds.
+  let state = 0x5eed;
+  Math.random = () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  // The option shuffle seeds itself from crypto (src/lib/option-shuffle.js).
+  crypto.getRandomValues = (array) => {
+    const bytes = new Uint8Array(array.buffer, array.byteOffset, array.byteLength);
+    for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    return array;
+  };
   localStorage.setItem('vmx-season-pref', JSON.stringify(season));
   localStorage.setItem('vmx-xmas-welcome-2026', 'true');
   localStorage.setItem('vmx-design', design);
@@ -110,10 +128,39 @@ function seed({ design, palette, theme, season }) {
 }
 
 const go = (page, url) => page.goto(origin + url, { waitUntil: 'domcontentloaded', timeout: 30_000 });
-const ready = (page) => page.waitForFunction(() => {
-  const main = document.querySelector('.vmx-app #main[data-view], .lp-root main, .vmx-gate main');
-  return main?.innerText.trim() && !main.querySelector('.vmx-view-fallback');
-});
+// Requests in flight per page and when that last changed, so a shot can wait for the page to stop loading.
+const traffic = new WeakMap();
+const watch = (page) => {
+  if (!traffic.has(page)) {
+    const net = { open: 0, at: Date.now() };
+    const change = (step) => () => { net.open = Math.max(0, net.open + step); net.at = Date.now(); };
+    page.on('request', change(1));
+    page.on('requestfinished', change(-1));
+    page.on('requestfailed', change(-1));
+    traffic.set(page, net);
+  }
+  return traffic.get(page);
+};
+const ready = async (page) => {
+  await page.waitForFunction(() => {
+    const main = document.querySelector('.vmx-app #main[data-view], .lp-root main, .vmx-gate main');
+    return main?.innerText.trim() && !main.querySelector('.vmx-view-fallback');
+  });
+  // A shot shows what the build draws, not what had arrived by then: no request started or ended for 300 ms
+  // (5 s at most), then the fonts and every picture in view decoded.
+  const net = watch(page);
+  for (const end = Date.now() + 5_000; Date.now() < end && (net.open > 0 || Date.now() - net.at < 300);) {
+    await page.waitForTimeout(50);
+  }
+  await page.evaluate(() => Promise.race([new Promise((done) => setTimeout(done, 5_000)),
+    document.fonts.ready.then(() => Promise.all([...document.images].filter((img) => {
+      const box = img.getBoundingClientRect();
+      return box.width > 0 && box.height > 0 && box.bottom > 0 && box.right > 0 && box.top < innerHeight && box.left < innerWidth;
+    }).map((img) => img.decode().catch(() => {}))))]));
+};
+// Builds before 5.337.0 have no class on the appearance panel or the flashcard toast.
+const themePanel = (page) => page.locator('.vmx-theme-panel').or(page.getByRole('dialog', { name: /ตั้งค่าธีม/ }));
+const cardToast = (page) => page.locator('.vmx-card-toast').or(page.getByRole('status').filter({ hasText: 'flashcard' }));
 const click = (page, selector) => page.locator(selector).first().click();
 
 async function recordMotion(browser) {
@@ -145,10 +192,10 @@ async function recordMotion(browser) {
     await ready(page);
     await hold();
     await page.locator('.vmx-theme-btn:visible').first().tap();
-    await page.locator('.vmx-theme-panel').waitFor();
+    await themePanel(page).waitFor();
     await hold();
     await page.keyboard.press('Escape');
-    await page.locator('.vmx-theme-panel').waitFor({ state: 'detached' });
+    await themePanel(page).waitFor({ state: 'detached' });
     await hold();
     await page.keyboard.press('Control+k');
     await page.getByRole('dialog', { name: 'ค้นหาอัจฉริยะ' }).locator('input').first().waitFor();
@@ -226,7 +273,7 @@ state('all menu', 'navigation', async (page) => {
 });
 state('appearance menu', 'overlays', async (page) => {
   await click(page, '.vmx-theme-btn');
-  await page.locator('.vmx-theme-panel').waitFor();
+  await themePanel(page).waitFor();
 });
 state('search palette', 'overlays', async (page) => {
   await ready(page);
@@ -303,7 +350,7 @@ state('toast', 'overlays', async (page) => {
   });
   await page.getByRole('button', { name: /ทำ flashcard จากข้อความที่เลือก/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'บันทึก', exact: true }).last().click();
-  await page.locator('.vmx-card-toast').waitFor();
+  await cardToast(page).waitFor();
 }, null);
 state('timed paper', 'question', async (page) => resume(page, question, { paper: true }), null);
 for (const [name, selector] of [['question map', '.vmx-progress.is-opener'], ['submit dialog', '.vmx-exam-next'], ['leave dialog', '.vmx-exam-top-left .vmx-btn-ghost']]) {
@@ -340,6 +387,8 @@ async function capture(browser, combo, names = null) {
     await context.route('**/*', serve);
     const page = await context.newPage();
     page.setDefaultTimeout(12_000);
+    watch(page);
+    if (at) await page.clock.setFixedTime(new Date(at));
     for (const screen of screens.filter(({ name }) => selected(name) && (!names || names.has(name)))) {
       const record = { name: screen.name, family: screen.family, combo: combo.name };
       try {

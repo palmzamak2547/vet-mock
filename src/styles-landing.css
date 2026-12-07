@@ -1207,7 +1207,7 @@ html.lp-vt-fade::view-transition-new(root) { animation: lp-vt-in .32s ease .06s 
 }
 :root[data-design="glass"] .lp-mobile-menu {
   transform-origin: var(--g-sheet-origin);
-  transition: var(--g-panel-in);
+  transition: transform var(--g-spring-panel), opacity var(--g-spring-panel);
   animation: none !important;
 }
 :root[data-design="glass"] .lp-nav .lp-nav-row {

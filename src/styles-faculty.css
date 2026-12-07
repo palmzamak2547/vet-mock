@@ -142,7 +142,7 @@
   color: var(--clr-ink);
   font-family: inherit;
   box-shadow: var(--shadow-sm);
-  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast);
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 .vmx-fac-card:hover {
   border-color: var(--clr-sage);
@@ -162,31 +162,8 @@
   gap: 8px 10px;
 }
 .vmx-fac-card-names { flex: 1 1 calc(100% - 50px); min-width: 0; }
-/* A lecturer's portrait, or the initials when there is none to show: one box,
-   the same size either way (InstructorPortrait.jsx). */
-.vmx-portrait {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: 30%;
-  background: var(--clr-surface-2);
-  border: 1px solid var(--clr-border);
-  color: var(--clr-ink-soft);
-  font-weight: 650;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  user-select: none;
-}
 /* Beside the portrait the names keep room for a two-word Thai name. */
 .vmx-fac-card-portrait ~ .vmx-fac-card-tag { margin-left: 50px; max-width: calc(100% - 100px); }
-.vmx-portrait img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 .vmx-fac-card-name-th {
   font-size: 17px;
   font-weight: 650;

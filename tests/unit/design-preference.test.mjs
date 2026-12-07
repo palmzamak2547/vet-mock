@@ -522,6 +522,40 @@ test('a local choice persists, and another tab follows only after the paper', ()
   }
 });
 
+test('a paper that opens while the fade waits keeps its look, and the choice applies when it closes', () => {
+  for (const blocked of [false, true]) {
+    const store = new Map();
+    const browser = new EventTarget();
+    browser.matchMedia = () => ({ matches: false });
+    browser.localStorage = {
+      getItem: (key) => store.get(key),
+      setItem: (key, value) => { if (blocked) throw new Error('storage is full'); store.set(key, value); },
+    };
+    globalThis.window = browser;
+    const updates = [];
+    globalThis.document = {
+      documentElement: { dataset: { design: 'glass' } },
+      startViewTransition: (update) => { updates.push(update); return { finished: Promise.resolve() }; },
+    };
+    let stop = followDesignStorage();
+    try {
+      chooseDesign('classic');
+      stop();
+      stop = followDesignStorage(true);
+      updates.shift()();
+      assert.equal(readDesign(), 'glass', `blocked=${blocked}: the open paper keeps its look`);
+      assert.equal(store.get('vmx-design'), blocked ? undefined : 'classic');
+      stop();
+      stop = followDesignStorage();
+      assert.equal(readDesign(), 'classic', `blocked=${blocked}: the choice applies after the paper`);
+    } finally {
+      stop();
+      delete globalThis.document;
+      delete globalThis.window;
+    }
+  }
+});
+
 function materialTokens(theme, relative = false) {
   const selector = (suffix) => `:is(${scope}${suffix}, ${suffix ? suffix + ' ' : ''}.vmx-design-preview--glass)`;
   const query = shell.nodes.find((node) => node.name === 'supports' && node.params.includes('oklch(from'));

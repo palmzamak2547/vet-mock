@@ -29,12 +29,17 @@ test('the Glass tab marker follows the active tab through motion and reduced mot
   await expect(active).toHaveText('ฝึกข้อสอบ');
   await expect(marker).toHaveAttribute('data-test-identity', 'same-marker');
   await expect(marker).toHaveCSS('transition-property', 'transform');
+  await expect(marker).not.toHaveCSS('transition-duration', '0s');
   await expect.poll(async () => Math.abs(await center(marker) - await center(active))).toBeLessThan(1);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await nav.getByRole('button', { name: 'หน้าแรก', exact: true }).click();
   await expect(active).toHaveText('หน้าแรก');
-  await expect(marker).toHaveCSS('transition-property', 'none');
-  expect(Math.abs(await center(marker) - await center(active))).toBeLessThan(1);
+  // Reduced motion stills the marker: its duration is 0s, or the 0.01 ms floor of the app's reduced-motion
+  // rule in styles.css, so it lands under the new tab by the next frame, with nothing to see on the way.
+  const longestMs = () => marker.evaluate((el) => Math.max(...getComputedStyle(el).transitionDuration.split(',')
+    .map((v) => parseFloat(v) * (v.trim().endsWith('ms') ? 1 : 1000))));
+  await expect.poll(longestMs).toBeLessThan(1);
+  await expect.poll(async () => Math.abs(await center(marker) - await center(active))).toBeLessThan(1);
 });
 
 // The pointer picker moved behind a disclosure in 5.87.0: ten decorative

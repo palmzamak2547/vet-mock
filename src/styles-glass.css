@@ -222,6 +222,8 @@
   :root[data-design="glass"] :is([role="dialog"], .vmx-modal, .vmx-theme-panel, .vmx-tools-menu, .vmx-bottom-nav, .vmx-exam-actions) {
     outline: 1px solid CanvasText; outline-offset: -1px;
   }
+  :root[data-design="glass"] :is(.vmx-progress-bar, .vmx-bar, .vmx-subject-progress-bar, .vmx-hub-bar, .vmx-summary-progress, .vmx-benchmark-track,
+    .vmx-lesson__bar, .vmx-deck-segs i, .vw-progress, .vmx-clip-seg) { border: 1px solid CanvasText; }
 }
 
 /* Only the sample needs the new paint when the current design is Classic. */
@@ -254,30 +256,28 @@
 /* The spring responses are baked by lib/motion/springs.js. Use their existing
    curves on a shorter clock so the invisible settling tail can't delay input. */
 :root[data-design="glass"] {
-  --g-control: 350ms var(--ease-out);
-  --g-chip: 300ms var(--ease-out);
-  --g-sheet-in: 440ms var(--ease-out);
-  --g-press: var(--vm-dur-press) var(--vm-ease-press);
-  --g-interact: transform var(--g-chip);
-  --g-panel-in: transform var(--g-sheet-in), opacity var(--g-sheet-in);
-  --g-indicator: transform var(--g-control);
-  --g-progress: transform var(--g-control);
-  --g-press-motion: transform var(--g-press);
+  --g-spring-control: 350ms var(--ease-out);
+  --g-spring-chip: 300ms var(--ease-out);
+  --g-spring-sheet: 440ms var(--ease-out);
+  --g-ease-press: var(--vm-dur-press) var(--vm-ease-press);
+  /* What a timed paper stills on its own: progress fills and panels. */
+  --g-spring-progress: var(--g-spring-control);
+  --g-spring-panel: var(--g-spring-sheet);
   --g-press-scale: scale(.97);
   --g-icon-press: scale(.92);
   --g-lift: translateY(-1px);
-  --g-lift-shadow: opacity var(--g-control);
   --g-sheet-origin: 50% 0;
   --g-sheet-closed: scale(.96);
   --g-stretch: scaleX(1.12);
   --g-light-x: 50%;
   --g-light-y: 0px;
 }
+:root[data-vmx-appearance-transition] { --g-page-ease: var(--ease-out); }
 @supports (transition-timing-function: linear(0, 1)) {
   :root[data-design="glass"] {
-    --g-control: 350ms var(--vm-ease-control);
-    --g-chip: 300ms var(--vm-ease-tap);
-    --g-sheet-in: 440ms var(--vm-ease-sheet);
+    --g-spring-control: 350ms var(--vm-ease-control);
+    --g-spring-chip: 300ms var(--vm-ease-tap);
+    --g-spring-sheet: 440ms var(--vm-ease-sheet);
   }
   :root[data-vmx-appearance-transition] { --g-page-ease: var(--vm-ease-page); }
 }
@@ -289,20 +289,20 @@
   display: grid; place-items: center; position: absolute; inset: 0 auto 0 0;
   width: var(--g-tab-width); pointer-events: none;
   transform: translateX(calc(var(--g-tab-active) * 100%));
-  transition: var(--g-indicator);
+  transition: transform var(--g-spring-control);
 }
 :root[data-design="glass"] .vmx-tab-marker .vmx-tab-capsule { margin-block-end: calc(var(--text-sm) + 3px); }
 :root[data-design="glass"] :is(.vmx-bottom-nav-pill, .vmx-sidebar-marker) { background: transparent; }
 :root[data-design="glass"] .vmx-bottom-nav-pill { display: none; }
 :root[data-design="glass"] .vmx-sidebar-marker {
-  width: 100%; transition: var(--g-indicator); animation: none;
+  width: 100%; transition: transform var(--g-spring-control); animation: none;
   --g-stretch: scaleY(1.12);
 }
 :root[data-design="glass"] .vmx-tab-capsule {
   display: block; width: 46px; height: 30px; border-radius: var(--r-pill);
   background: color-mix(in oklab, var(--clr-sage) 18%, transparent);
   box-shadow: var(--g-top);
-  transition: var(--g-indicator);
+  transition: transform var(--g-spring-control);
 }
 :root[data-design="glass"] .vmx-sidebar-marker .vmx-tab-capsule { width: 100%; height: 100%; }
 :root[data-design="glass"] :is(.vmx-bottom-nav-item, .vmx-nav-row) {
@@ -310,21 +310,28 @@
 }
 :root[data-design="glass"] :is(.vmx-bottom-nav-item:active, .vmx-nav-row.is-active:not(.is-secondary)) { background: transparent; }
 :root[data-design="glass"] :is(.vmx-bottom-nav-icon, .vmx-nav-row .vmx-sidebar-icon) {
-  transform: none; transition: var(--g-interact);
+  transform: none; transition: transform var(--g-spring-chip);
 }
 :root[data-design="glass"] :is(.vmx-bottom-nav-item:active .vmx-bottom-nav-icon, .vmx-nav-row:active .vmx-sidebar-icon) {
-  transform: var(--g-icon-press); transition: var(--g-press-motion);
+  transform: var(--g-icon-press); transition: transform var(--g-ease-press);
 }
 
 :root[data-design="glass"] :is(.vmx-btn, .vmx-chip, .vmx-theme-btn, .vmx-cmdk-btn, .vmx-home-search,
   .vmx-option, .vmx-tf-btn, .vmx-sr-btn, .vmx-mode-card, .vmx-feature-card, .vmx-subject-card,
   .vmx-topic-card, .vmx-quick-tile, .vmx-lib-card button, .vmx-motion-action) {
-  transform: none; transition: var(--g-interact);
+  transform: none; transition: transform var(--g-spring-chip);
 }
 :root[data-design="glass"] :is(.vmx-btn, .vmx-chip, .vmx-theme-btn, .vmx-cmdk-btn, .vmx-home-search,
-  .vmx-option, .vmx-tf-btn, .vmx-sr-btn, .vmx-mode-card, .vmx-feature-card, .vmx-subject-card,
+  .vmx-sr-btn, .vmx-mode-card, .vmx-feature-card, .vmx-subject-card,
   .vmx-topic-card, .vmx-quick-tile, .vmx-lib-card button, .vmx-motion-action):not(:disabled, [aria-disabled="true"]):active {
-  transform: var(--g-press-scale); transition: var(--g-press-motion);
+  transform: var(--g-press-scale); transition: transform var(--g-ease-press);
+}
+/* An answer keeps its box under a mouse: a release just inside a shrunk edge would click the
+   card behind it and leave the answer blank. Touch captures the pointer, so a tap may press. */
+@media (pointer: coarse) {
+  :root[data-design="glass"] :is(.vmx-option, .vmx-tf-btn):not(:disabled, [aria-disabled="true"]):active {
+    transform: var(--g-press-scale); transition: transform var(--g-ease-press);
+  }
 }
 :root[data-design="glass"] :is(.vmx-mode-card, .vmx-feature-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile) {
   border-color: transparent;
@@ -335,7 +342,7 @@
   }
   :root[data-design="glass"] :is(.vmx-mode-card, .vmx-feature-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile)::after {
     content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-    box-shadow: var(--g-shadow-2); opacity: 0; transition: var(--g-lift-shadow);
+    box-shadow: var(--g-shadow-2); opacity: 0; transition: opacity var(--g-spring-control);
   }
   :root[data-design="glass"] :is(.vmx-mode-card, .vmx-feature-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile):hover:not(:active) {
     transform: var(--g-lift); box-shadow: var(--g-elev-1);
@@ -345,7 +352,7 @@
 
 :root[data-design="glass"] :is(.vmx-modal, .vmx-theme-panel, .vmx-tools-menu, .vmx-case-flyout, .vw-share-menu, .vmx-usermenu-panel) {
   transform-origin: var(--g-sheet-origin);
-  transition: var(--g-panel-in);
+  transition: transform var(--g-spring-panel), opacity var(--g-spring-panel);
   animation: none !important;
 }
 :root[data-design="glass"] .vmx-tools-menu { --g-sheet-origin: calc(100% - 26px) calc(100% + 36px); }
@@ -360,15 +367,15 @@
 :root[data-design="glass"] .vmx-fill-scaled {
   width: 100% !important; transform: scaleX(var(--g-fill-ratio)); transform-origin: left;
 }
-:root[data-design="glass"] :is(.vmx-fill-scaled, .vmx-progress-fill, .vmx-subject-progress-fill, .vmx-hub-bar > span, .vmx-summary-progress > span) { transition: var(--g-progress); }
+:root[data-design="glass"] :is(.vmx-fill-scaled, .vmx-progress-fill, .vmx-subject-progress-fill, .vmx-hub-bar > span, .vmx-summary-progress > span) { transition: transform var(--g-spring-progress); }
 :root[data-design="glass"] :is(.vmx-timer, .vmx-live-score, .vmx-score-big, .vmx-score-frac, .vmx-countdown-num,
   .vmx-countdown-clock b, .vmx-pomo-clock, .vmx-saved-count, .vmx-streak, .vm-progress-value) {
   font-family: var(--vmx-mono); font-variant-numeric: tabular-nums;
 }
-:root[data-design="glass"] .vmx-digit-strip { transition: var(--g-interact); transition-delay: 0s !important; }
-:root[data-design="glass"] .vmx-digit-changed { animation: vmx-glass-fade var(--g-chip); }
+:root[data-design="glass"] .vmx-digit-strip { transition: transform var(--g-spring-chip); transition-delay: 0s !important; }
+:root[data-design="glass"] .vmx-digit-changed { animation: vmx-glass-fade var(--g-spring-chip); }
 :root[data-design="glass"] :is(.vmx-skeleton, .vmx-omni-shimmer, .vm-skeleton-avatar, .vm-loader-skeleton i) {
-  background: var(--clr-surface-2); animation: vmx-glass-breathe var(--g-sheet-in);
+  background: var(--clr-surface-2); animation: vmx-glass-breathe var(--g-spring-sheet);
 }
 :root[data-design="glass"] .vm-progress-fill { background: var(--g-fill); }
 :root[data-design="glass"] .vm-progress-fill svg { display: none; }
@@ -377,11 +384,13 @@
   .vmx-question-card *, .vmx-res-step, .vmx-res-thumb, .vmx-streak-moment-flame, .vmx-timer.warn,
   .vmx-countdown-enter .vmx-countdown-day, .vmx-subject-grid > *, .vmx-mode-grid > *, .vmx-stat-grid > *) { animation: none !important; }
 :root[data-design="glass"]:has([data-vmx-timed]) :is(#main, [role="dialog"]) * { animation: none !important; }
-:root[data-design="glass"]:has([data-vmx-timed]) { --g-progress: none; --g-panel-in: none; }
+:root[data-design="glass"]:has([data-vmx-timed]) { --g-spring-progress: 0s; --g-spring-panel: 0s; }
 
 :root[data-design="glass"] :is(button, a[href], input, select, textarea, summary, [tabindex]):not([tabindex="-1"]):focus-visible {
   outline: 2px solid var(--clr-sage-text) !important; outline-offset: 2px !important;
 }
+/* The reveal and wrap switches clip their track: a ring outside a segment would be cut off. */
+:root[data-design="glass"] :is(.vmx-reveal-toggle, .vmx-wrap-mode) button:not([tabindex="-1"]):focus-visible { outline-offset: -2px !important; }
 
 :root[data-design="glass"] .vmx-header-frame {
   position: sticky; top: env(safe-area-inset-top); z-index: calc(var(--z-nav) + 1);
@@ -413,20 +422,20 @@
 }
 
 :root[data-vmx-appearance-transition]::view-transition-group(root) { animation: none; }
-:root[data-vmx-appearance-transition]::view-transition-old(root) { animation: vmx-glass-fade var(--vm-dur-fade-out) var(--g-page-ease, ease-out) reverse both; }
-:root[data-vmx-appearance-transition]::view-transition-new(root) { animation: vmx-glass-fade var(--vm-dur-fade) var(--g-page-ease, ease-out) both; }
+:root[data-vmx-appearance-transition]::view-transition-old(root) { animation: vmx-glass-fade var(--vm-dur-fade-out) var(--g-page-ease) reverse both; }
+:root[data-vmx-appearance-transition]::view-transition-new(root) { animation: vmx-glass-fade var(--vm-dur-fade) var(--g-page-ease) both; }
 @keyframes vmx-glass-fade { from { opacity: 0; } to { opacity: 1; } }
 
 :root[data-design="glass"]:is([data-vmx-motion="quiet"], [data-vmx-motion="off"]) {
-  --g-control: 0s; --g-chip: 0s; --g-sheet-in: 0s;
-  --g-press-motion: none; --g-press-scale: none; --g-icon-press: none;
-  --g-lift: none; --g-lift-shadow: none; --g-sheet-closed: none;
+  --g-spring-control: 0s; --g-spring-chip: 0s; --g-spring-sheet: 0s; --g-ease-press: 0s;
+  --g-press-scale: none; --g-icon-press: none;
+  --g-lift: none; --g-sheet-closed: none;
 }
 @media (prefers-reduced-motion: reduce) {
   :root[data-design="glass"] {
-    --g-interact: none; --g-indicator: none; --g-panel-in: none; --g-progress: none;
-    --g-press-motion: none; --g-press-scale: none; --g-icon-press: none;
-    --g-lift: none; --g-lift-shadow: none; --g-sheet-closed: none;
+    --g-spring-control: 0s; --g-spring-chip: 0s; --g-spring-sheet: 0s; --g-ease-press: 0s;
+    --g-press-scale: none; --g-icon-press: none;
+    --g-lift: none; --g-sheet-closed: none;
   }
   :root[data-design="glass"] .vmx-digit-changed,
   :root[data-design="glass"] :is(.vmx-skeleton, .vmx-omni-shimmer, .vm-skeleton-avatar, .vm-loader-skeleton i),

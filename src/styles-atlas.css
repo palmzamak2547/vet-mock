@@ -1182,3 +1182,15 @@
   display: flex; align-items: center; min-height: var(--touch-min);
 }
 :root[data-design="glass"] .vmx-atlas-search input { font-size: var(--text-md); }
+/* On a phone the larger names wrapped in narrow columns and pushed the model
+   below the first screen. Each name keeps one line, and the model is in view. */
+@media (max-width: 600px) {
+  :root[data-design="glass"] .vmx-atlas-specimen { flex-basis: min(300px, 100% - 40px); }
+  :root[data-design="glass"] .vmx-atlas-modes button { padding-inline: 10px; white-space: nowrap; }
+  :root[data-design="glass"] .vmx-atlas-modes svg { display: none; }
+  :root[data-design="glass"] .vmx-atlas-stage-heading {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 0;
+  }
+  :root[data-design="glass"] .vmx-atlas-stage-heading > div { display: contents; }
+  :root[data-design="glass"] .vmx-atlas-eyebrow { grid-column: 1 / -1; }
+}

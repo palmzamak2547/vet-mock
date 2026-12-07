@@ -11,7 +11,7 @@
   padding: var(--space-3) var(--space-4); text-align: left; cursor: pointer;
   background: var(--clr-surface); border: 1px solid var(--clr-border);
   border-radius: var(--r-md); color: var(--clr-ink);
-  transition: border-color 140ms ease, transform 140ms ease;
+  transition: border-color 140ms var(--ease-out), transform 140ms var(--ease-out);
 }
 .vmx-bench-scenario:hover { border-color: var(--clr-gold); transform: translateY(-1px); }
 .vmx-bench-scenario__label { font-weight: 700; }
@@ -84,7 +84,7 @@
 .vmx-bench-dot {
   width: 9px; height: 9px; border-radius: 2px; background: var(--clr-rose);
   --d: 0ms;
-  animation: vmx-bench-pop 260ms ease both; animation-delay: var(--d);
+  animation: vmx-bench-pop 260ms var(--ease-out) both; animation-delay: var(--d);
 }
 .vmx-bench-dot.is-hit { background: var(--clr-right); }
 @keyframes vmx-bench-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
@@ -159,7 +159,10 @@
 .vmx-lesson__progresslabel { margin: 0; font-size: 14px; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 .vmx-lesson__progresslabel b { color: var(--clr-ink); font-size: 17px; font-family: var(--vmx-display); }
 .vmx-lesson__bar { height: 8px; border-radius: var(--r-pill); background: var(--clr-bg); border: 1px solid var(--clr-border); overflow: hidden; }
-.vmx-lesson__bar > span { display: block; height: 100%; background: var(--clr-sage); transition: width 320ms ease; }
+.vmx-lesson__bar > span {
+  display: block; width: 100%; height: 100%; background: var(--clr-sage);
+  transform: scaleX(var(--g-fill-ratio)); transform-origin: left; transition: transform 320ms var(--ease-out);
+}
 .vmx-lesson__reset {
   align-self: flex-start; padding: 0; background: none; border: 0; cursor: pointer;
   font-size: 14px; color: var(--clr-ink-soft); text-decoration: underline;
@@ -279,7 +282,7 @@
   /* A button keeps the browser's own font (Arial, 13.33 px) unless told otherwise: the answers drew
      in a different typeface from the question above them, under the 14 px Thai floor. */
   font: inherit;
-  transition: border-color 140ms ease;
+  transition: border-color 140ms var(--ease-out);
 }
 .vmx-check__option:hover:not(:disabled) { border-color: var(--clr-sage); }
 .vmx-check__option:disabled { cursor: default; }

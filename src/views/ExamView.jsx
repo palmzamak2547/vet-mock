@@ -330,14 +330,8 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
                       ยังไม่ได้ตอบอีก {remaining} ข้อ — ถ้าส่งตอนนี้ ข้อที่เว้นจะไม่ได้คะแนน
                     </p>
                   )}
+                  {/* Submit stays first: the dialog's focus lands on the first button, and the order is the one students know. */}
                   <div className="vmx-confirm-actions">
-                    <button
-                      type="button"
-                      className="vmx-btn vmx-btn-ghost"
-                      onClick={() => setConfirmSubmit(false)}
-                    >
-                      กลับไปตรวจ
-                    </button>
                     <button
                       type="button"
                       className="vmx-btn vmx-btn-primary"
@@ -348,6 +342,13 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
                       autoFocus
                     >
                       ส่งข้อสอบ
+                    </button>
+                    <button
+                      type="button"
+                      className="vmx-btn vmx-btn-ghost"
+                      onClick={() => setConfirmSubmit(false)}
+                    >
+                      กลับไปตรวจ
                     </button>
                   </div>
                 </>

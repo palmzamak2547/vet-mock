@@ -2413,11 +2413,8 @@ html.dark .vmx-panic-scrim {
    actions): it starts at the left, and a phone stacks it in DOM order
    instead of reversing it (see the 640px block). */
 .vmx-btn-row.is-stack { justify-content: flex-start; }
-.vmx-confirm-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+.vmx-confirm-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: 14px; }
 .vmx-confirm-actions > .vmx-btn { flex: 1 1 140px; }
-.vmx-btn-row.vmx-qmgr-actions { justify-content: flex-start; margin-bottom: var(--space-3); }
-.vmx-btn-row.vmx-qmgr-actions > :first-child { margin-right: 0; }
-.vmx-qmgr-actions > .vmx-btn-primary { margin-inline-start: auto; }
 
 /* Top back-bar: sticky at top of sub-views so users always know
    how to escape — especially helpful inside long pages (Notes,

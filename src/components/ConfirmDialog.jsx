@@ -109,6 +109,14 @@ export default function ConfirmDialog({
           )
         )}
         <div className="vmx-confirm-actions">
+          <button
+            ref={confirmRef}
+            type="button"
+            className={`vmx-btn ${tone === 'danger' ? 'vmx-btn-danger' : 'vmx-btn-primary'}`}
+            onClick={() => onConfirm?.(input ? value : true)}
+          >
+            {confirmLabel}
+          </button>
           {!hideCancel && (
             <button
               ref={cancelRef}
@@ -119,14 +127,6 @@ export default function ConfirmDialog({
               {cancelLabel}
             </button>
           )}
-          <button
-            ref={confirmRef}
-            type="button"
-            className={`vmx-btn ${tone === 'danger' ? 'vmx-btn-danger' : 'vmx-btn-primary'}`}
-            onClick={() => onConfirm?.(input ? value : true)}
-          >
-            {confirmLabel}
-          </button>
         </div>
       </div>
     </div>

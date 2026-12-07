@@ -42,6 +42,11 @@ async function firstScreen(page) {
   // whose first screen took more than 20 s of its own clock to settle threw 'Cannot fast-forward to the past'
   // (WebKit, 0 of 4 locally and now and then in CI on 15 Nov, pull request #283). The timers keep running.
   await page.clock.setFixedTime(Date.parse(PINNED_NOW) + 20_000);
+  // The once-a-second clocks (the landing's two countdowns, Home's exam countdown) draw that instant at
+  // their next tick, and a page whose timers ran late on a loaded machine was read before it: 58 against
+  // 40 seconds on WebKit, 1 of 20 runs on 7 Dec, and 1 of 40 with the stillness stretched to 1.5 s. Run
+  // the timers due in the next second now, so every such clock has drawn the fixed instant on both pages.
+  await page.clock.runFor(1_000);
   // The landing's cookie card is left out: it opens once the nav has scrolled or the hero has left the
   // view, which WebKit reported on one page and not the other (CI, 15 Nov), and no lazy code draws it.
   const read = () => page.locator('#root').evaluate((root) => {
@@ -266,6 +271,8 @@ test('the motion settings arrive with the theme panel, in the row that held thei
   await themeButton(page).click();
   const row = themePanel(page).locator('.vmx-theme-motion-settings');
   await expect(row.getByText('ตั้งค่า Mochi และการเคลื่อนไหว', { exact: true })).toBeVisible();
+  // The new design opens the panel with a scale; measure it where it settles.
+  await themePanel(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished.catch(() => {}))));
   const before = await themePanel(page).boundingBox();
   // A tap on the row while the code is on its way.
   await row.getByText('ตั้งค่า Mochi และการเคลื่อนไหว', { exact: true }).click();

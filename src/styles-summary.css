@@ -14,12 +14,12 @@
   transform: scaleX(0);
   background: linear-gradient(90deg, var(--clr-gold-text), var(--clr-sage-text));
 }
-.vmx-summary-progress > span.is-eased { transition: transform 140ms ease-out; }
+.vmx-summary-progress > span.is-eased { transition: transform 140ms var(--ease-out); }
 
 .vmx-summary-body > .vmx-reveal {
   opacity: 0;
   transform: translateY(6px);
-  transition: opacity 260ms ease-out, transform 260ms ease-out;
+  transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out);
 }
 .vmx-summary-body > .vmx-reveal.is-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {

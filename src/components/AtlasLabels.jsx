@@ -51,19 +51,14 @@ export default function AtlasLabels({
   const layer = useRef(null);
   const nodes = useRef(new Map());
   const leaders = useRef(new Map());
-  // Label sizes, measured once per label and cleared when the stage resizes or
-  // the web font arrives, so collisions are judged on the widths on screen.
+  // Label sizes, measured once per label and again when the stage resizes or a
+  // name's box changes size, so collisions are judged on the widths on screen.
   const sizes = useRef(new Map());
   const [stageSize, setStageSize] = useState(Infinity);
 
   useEffect(() => {
     sizes.current.clear();
   }, [stageSize]);
-  useEffect(() => {
-    let live = true;
-    document.fonts?.ready?.then(() => { if (live) sizes.current.clear(); });
-    return () => { live = false; };
-  }, []);
 
   // The density rule reads the stage size, which changes on resize and
   // orientation only — never per orbit frame.
@@ -141,7 +136,28 @@ export default function AtlasLabels({
     // so registration without a replay would wait for an interaction that may
     // never come (design M-9's mount request, as a replay).
     if (lastPayload?.current) apply(lastPayload.current);
-    return () => registerFrame(null);
+    // A name measured before its web font arrived keeps the fallback width, and
+    // an idle scene draws no frame to correct it. WebKit fires no font loading
+    // events, so watch the names themselves: when a text name's box no longer
+    // matches its measured size, measure it again and place the names again.
+    // The border box is the one offsetWidth measures, padding included.
+    const observer = new ResizeObserver(() => {
+      let stale = false;
+      for (const [id, node] of nodes.current) {
+        const size = sizes.current.get(id);
+        if (!size || !node.offsetWidth || node.classList.contains('is-dot')) continue;
+        if (size.w !== node.offsetWidth || size.h !== node.offsetHeight) {
+          sizes.current.delete(id);
+          stale = true;
+        }
+      }
+      if (stale && lastPayload?.current) apply(lastPayload.current);
+    });
+    for (const node of nodes.current.values()) observer.observe(node, { box: 'border-box' });
+    return () => {
+      observer.disconnect();
+      registerFrame(null);
+    };
   }, [labels, presentation, selected, visibleIds, registerFrame, lastPayload]);
 
   // Non-interactive by design: the overlay never takes a pointer event, the

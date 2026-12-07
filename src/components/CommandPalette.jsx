@@ -1908,7 +1908,7 @@ export default function CommandPalette({
                       minHeight: coarsePointer ? 44 : undefined,
                       borderRadius: 'var(--g-option-radius, 8px)',
                       background: active ? 'var(--clr-surface-2)' : 'transparent',
-                      transition: 'var(--g-row-transition, background 0.05s)',
+                      transition: 'background var(--g-row-dur, 0.05s) var(--ease-out)',
                       animationDelay: `${Math.min(iInGroup, 8) * 14}ms`,
                     }}
                   >

@@ -408,7 +408,8 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
         <p>เพิ่ม แก้ไข หรือนำเข้าข้อสอบของตัวเอง — มี {customQuestions.length} ข้อ</p>
       </div>
 
-      <div className="vmx-btn-row vmx-qmgr-actions">
+      <div className="vmx-btn-row" style={{ marginBottom: 12, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
+        <button className="vmx-btn vmx-btn-primary" onClick={startAdd}>เพิ่มข้อสอบ</button>
         <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={exportCustom}>ส่งออก JSON</button>
         <label className="vmx-btn vmx-btn-ghost vmx-btn-sm" style={{ cursor: 'pointer' }}>
           นำเข้า JSON
@@ -430,7 +431,6 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
             {selectMode ? 'ปิดการเลือก' : 'เลือกหลายข้อ'}
           </button>
         )}
-        <button className="vmx-btn vmx-btn-primary" onClick={startAdd}>เพิ่มข้อสอบ</button>
       </div>
       {printSheet && (
         <fieldset className="vmx-print-sheet" style={{ border: 0, padding: 0, margin: '0 0 16px' }}>

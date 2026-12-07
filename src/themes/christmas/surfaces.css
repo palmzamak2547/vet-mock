@@ -385,11 +385,11 @@
   width: min(352px, calc(100vw - 32px));
   padding: var(--space-3) var(--space-4);
   border-radius: var(--r-xl);
-  background: var(--xmas-glass-bg-strong);
+  background: var(--g-solid, var(--xmas-glass-bg-strong));
   border: 1px solid var(--xmas-glass-border);
   box-shadow: var(--xmas-float-shadow);
-  backdrop-filter: blur(var(--xmas-glass-blur));
-  -webkit-backdrop-filter: blur(var(--xmas-glass-blur));
+  backdrop-filter: var(--g-live-blur, blur(var(--xmas-glass-blur)));
+  -webkit-backdrop-filter: var(--g-live-blur, blur(var(--xmas-glass-blur)));
   animation: xmas-popup-in var(--vm-dur-sheet) var(--vm-ease-sheet) both;
 }
 

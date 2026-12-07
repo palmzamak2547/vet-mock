@@ -2,7 +2,7 @@
   --g-caption-size: var(--text-sm);
   --g-caption-face: var(--vmx-sans);
   --g-section-tracking: 0;
-  --g-row-transition: none;
+  --g-row-dur: 0s;
   --g-option-radius: var(--r-md);
   --g-flat: var(--clr-surface);
   --g-field:
@@ -131,5 +131,6 @@
   :root[data-design="glass"] { --g-hair: var(--clr-ink); }
 }
 @media (forced-colors: active) {
-  :root[data-design="glass"] { --g-flat: Canvas; --g-solid: Canvas; --g-hair: CanvasText; --g-live-blur: none; }
+  :root[data-design="glass"] { --g-flat: Canvas; --g-solid: Canvas; --g-hair: CanvasText; --g-live-blur: none; --g-fill: Highlight; --g-track: Canvas; }
+  :root[data-design="glass"] progress { border: 1px solid CanvasText; }
 }

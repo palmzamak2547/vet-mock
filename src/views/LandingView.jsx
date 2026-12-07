@@ -79,6 +79,7 @@ export default function LandingView({
   onSetLang,           // (l) => persist real language
   consent = 'ask',     // 'ask' | 'all' | 'essential'
   onConsent,           // (choice, prefs) => persist real consent (gates analytics)
+  children,            // season layers: drawn inside the root so the menu stacks above them
 }) {
   const [lang, setLang] = useState(langProp || 'en');
   const L = chulaOnly ? { ...DICT[lang], ...CHULA_ONLY[lang] } : DICT[lang];
@@ -845,6 +846,7 @@ export default function LandingView({
           </div>
         </div>
       )}
+      {children}
     </div>
   );
 }

@@ -20,9 +20,14 @@ import './styles-glass-shell.css';
 // the atlas first load.
 const followDesign = () => {
   const follow = (event) => {
-    if (event.key === 'vmx-design' || event.key === null) document.documentElement.dataset.design = event.newValue === 'classic' ? 'classic' : 'glass';
+    try {
+      if (event && ((event.key !== 'vmx-design' && event.key !== null) || event.storageArea !== localStorage)) return;
+      document.documentElement.dataset.design = localStorage.getItem('vmx-design') === 'classic' ? 'classic' : 'glass';
+    } catch { /* Storage is blocked: the boot script's design stays. */ }
   };
   window.addEventListener('storage', follow);
+  // Another tab can switch while Atlas loads, between the boot script and this subscription.
+  follow();
   return () => window.removeEventListener('storage', follow);
 };
 

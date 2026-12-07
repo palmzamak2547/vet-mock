@@ -28,13 +28,15 @@ export function followDesignStorage(inPaper = false) {
   locked = inPaper;
   const reconcile = (event) => {
     if (event && event.key !== KEY && event.key !== null) return;
-    if (!event && localOnly) return;
-    try {
-      const storage = window.localStorage;
-      if (event && event.storageArea !== storage) return;
-      pending = normalize(storage.getItem(KEY));
-      localOnly = false;
-    } catch { /* Storage may be unavailable in this tab. */ }
+    // A choice storage refused stands until another tab writes; a held one still applies below.
+    if (event || !localOnly) {
+      try {
+        const storage = window.localStorage;
+        if (event && event.storageArea !== storage) return;
+        pending = normalize(storage.getItem(KEY));
+        localOnly = false;
+      } catch { /* Storage may be unavailable in this tab. */ }
+    }
     if (!locked && pending) {
       const design = pending;
       pending = undefined;
@@ -51,7 +53,7 @@ export function chooseDesign(value) {
   const design = normalize(value);
   const request = ++choice;
   let applied = false;
-  const apply = () => {
+  const apply = (faded) => {
     if (applied || request !== choice) return;
     applied = true;
     // A choice here supersedes any change held from another tab.
@@ -62,11 +64,13 @@ export function chooseDesign(value) {
     } catch {
       localOnly = true;
     }
+    // A paper that opened while the fade waited keeps its look; the choice applies when it closes.
+    if (faded && locked) { pending = design; return; }
     if (design !== readDesign()) applyDesign(design);
   };
   if (locked || design === readDesign() || !canStartViewTransition() || motionIsReduced()) {
-    apply();
+    apply(false);
     return;
   }
-  startTransition(apply, true);
+  startTransition(() => apply(true), true);
 }

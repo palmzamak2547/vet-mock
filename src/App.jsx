@@ -3434,24 +3434,26 @@ export default function App() {
             onSetLang={setLandingLang}
             consent={consent}
             onConsent={landingConsent}
-          />
+          >
+            {/* Inside the landing root, which the new design isolates: the mobile menu stacks above them. */}
+            {season === SEASON_CHRISTMAS && (
+              <Suspense fallback={null}>
+                <ChristmasSnow routeKey="landing" />
+              </Suspense>
+            )}
+            {season === SEASON_CHRISTMAS && !xmasWelcomeSeen && consent !== 'ask' && (
+              <Suspense fallback={null}>
+                <ChristmasWelcomePopup
+                  lang={landingLang}
+                  onDismiss={() => setXmasWelcomeSeen(true)}
+                  onUseMainTheme={() => { setSeasonPref(SEASON_OFF); setXmasWelcomeSeen(true); }}
+                />
+              </Suspense>
+            )}
+          </LandingView>
           <ViewEntry view={view} returnScrollRef={returnScrollRef} />
         </Suspense>
         </ErrorBoundary>
-        {season === SEASON_CHRISTMAS && (
-          <Suspense fallback={null}>
-            <ChristmasSnow routeKey="landing" />
-          </Suspense>
-        )}
-        {season === SEASON_CHRISTMAS && !xmasWelcomeSeen && consent !== 'ask' && (
-          <Suspense fallback={null}>
-            <ChristmasWelcomePopup
-              lang={landingLang}
-              onDismiss={() => setXmasWelcomeSeen(true)}
-              onUseMainTheme={() => { setSeasonPref(SEASON_OFF); setXmasWelcomeSeen(true); }}
-            />
-          </Suspense>
-        )}
         {analyticsAllowed && analyticsReady && !IS_LOCAL_HOST && (
           <OptionalFeature>
             <Analytics />
@@ -3809,6 +3811,12 @@ export default function App() {
             </OptionalFeature>
           )}
         </div>
+        {/* Inside the shell: the new design isolates it, and snow drawn outside would cover its sheets. */}
+        {season === SEASON_CHRISTMAS && !FOCUS_VIEWS.has(view) && (
+          <Suspense fallback={null}>
+            <ChristmasSnow routeKey={view} />
+          </Suspense>
+        )}
       </div>
 
       {/* CommandPalette is mounted only on first open — Suspense
@@ -3918,12 +3926,6 @@ export default function App() {
         <OptionalFeature label="คุยกับ Mochi">
           <MochiVoice onTypeInstead={() => setPaletteOpen(true)} />
         </OptionalFeature>
-      )}
-
-      {season === SEASON_CHRISTMAS && !FOCUS_VIEWS.has(view) && (
-        <Suspense fallback={null}>
-          <ChristmasSnow routeKey={view} />
-        </Suspense>
       )}
 
       {/* Anonymous, privacy-preserving usage signal so Palm can see
