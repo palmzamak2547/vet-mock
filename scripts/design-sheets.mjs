@@ -15,10 +15,13 @@ const started = performance.now();
 const option = (name, fallback) => process.argv.slice(2).find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const design = option('design', 'glass');
 const palette = option('palette', 'default');
+// The season runs on the real date (Christmas 1 to 26 Dec), so pin it: off by default, christmas to see that world.
+const season = option('season', 'off');
 const only = option('only', '').split(',');
 const selected = (name) => only.some((part) => name.includes(part));
 const onlyCombos = option('combos', '');
 if (!['glass', 'classic'].includes(design)) throw new Error('Use --design=glass or --design=classic');
+if (!['off', 'christmas'].includes(season)) throw new Error('Use --season=off or --season=christmas');
 if (!['default', 'forest', 'ocean', 'plum', 'cherry', 'mono'].includes(palette)) throw new Error(`Unknown palette: ${palette}`);
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -84,7 +87,9 @@ async function serve(route) {
   }
 }
 
-function seed({ design, palette, theme }) {
+function seed({ design, palette, theme, season }) {
+  localStorage.setItem('vmx-season-pref', JSON.stringify(season));
+  localStorage.setItem('vmx-xmas-welcome-2026', 'true');
   localStorage.setItem('vmx-design', design);
   localStorage.setItem('vmx-palette', JSON.stringify(palette));
   localStorage.setItem('vmx-theme', JSON.stringify(theme));
@@ -124,7 +129,7 @@ async function recordMotion(browser) {
   // Give the viewer time to see the settled state after each real interaction.
   const hold = () => page.waitForTimeout(500);
   try {
-    await context.addInitScript(seed, { design, palette, theme: 'light' });
+    await context.addInitScript(seed, { design, palette, season, theme: 'light' });
     await context.route('**/*', serve);
     await go(page, '/');
     await ready(page);
@@ -331,7 +336,7 @@ async function capture(browser, combo, names = null) {
     deviceScaleFactor: 1, hasTouch: combo.device !== 'desktop',
   });
   try {
-    await context.addInitScript(seed, { design, palette, theme: combo.theme });
+    await context.addInitScript(seed, { design, palette, season, theme: combo.theme });
     await context.route('**/*', serve);
     const page = await context.newPage();
     page.setDefaultTimeout(12_000);
@@ -423,5 +428,5 @@ for (const family of new Set(screens.map(({ family }) => family))) {
   for (const device of ['phone', 'tablet', 'desktop']) await montage(family, device);
 }
 const elapsedMs = (previous?.elapsedMs ?? 0) + Math.round(performance.now() - started);
-await writeFile(reportPath, JSON.stringify({ design, palette, elapsedMs, records }, null, 2) + '\n');
+await writeFile(reportPath, JSON.stringify({ design, palette, season, elapsedMs, records }, null, 2) + '\n');
 console.log(`${records.filter(({ file }) => file).length}/${records.length} screenshots, ${failedCaptures().length} capture issues in ${Math.round(elapsedMs / 1_000)}s. ${out}`);

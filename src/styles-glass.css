@@ -1,4 +1,4 @@
-﻿/* The stage is shared with standalone Atlas. The page, reading and floating
+/* The stage is shared with standalone Atlas. The page, reading and floating
    materials below use the same palette and a single hairline. */
 :root[data-design="glass"] :is(
   .vmx-card, .vmx-mode-card, .vmx-feature-card, .vmx-subject-card, .vmx-topic-card, .vmx-topic-progress,

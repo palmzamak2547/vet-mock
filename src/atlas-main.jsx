@@ -14,10 +14,20 @@ import './lib/dom-compat.js';
 import './lib/app-lifecycle.js';
 import './styles.css';
 import './styles-glass-shell.css';
-import { followDesignStorage } from './lib/design-preference.js';
+
+// Atlas follows a design switched in another tab. atlas.html's boot script sets the first one; this
+// listener stays local so the switch itself (lib/design-preference.js, view transitions) stays out of
+// the atlas first load.
+const followDesign = () => {
+  const follow = (event) => {
+    if (event.key === 'vmx-design' || event.key === null) document.documentElement.dataset.design = event.newValue === 'classic' ? 'classic' : 'glass';
+  };
+  window.addEventListener('storage', follow);
+  return () => window.removeEventListener('storage', follow);
+};
 
 function AtlasShell() {
-  useEffect(followDesignStorage, []);
+  useEffect(followDesign, []);
   const [themePref, setThemePref] = useLocalStorage('vmx-theme', THEME_SYSTEM);
   const theme = effectiveTheme(themePref, useSystemDark());
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);

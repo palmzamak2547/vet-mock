@@ -317,6 +317,12 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
               </button>
             ))}
           </div>
+          {/* Christmas tokens cover every palette token, so a pick here waits until the season is off. */}
+          {season === 'christmas' && (
+            <p style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.5, color: 'var(--clr-ink-soft)' }}>
+              ช่วงธีมคริสต์มาสใช้สีของเทศกาล จานสีที่เลือกจะกลับมาเมื่อกดธีมปกติ
+            </p>
+          )}
           <MotionSettingsSlot />
         </div>
       )}

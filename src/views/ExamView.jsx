@@ -89,7 +89,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
       else window.scrollTo(0, 0);
     }
     // The new design keeps the question still; its press and progress motion carry the change.
-    if (document.documentElement?.dataset?.design === 'glass' || motionIsReduced() || typeof el.animate !== 'function') return;
+    if (el.closest('[data-design=glass]') || motionIsReduced() || typeof el.animate !== 'function') return;
     const back = currentIdx < from.index;
     const animation = el.animate([
       { opacity: .6, transform: 'translateX(' + (back ? -8 : 8) + 'px)' },
