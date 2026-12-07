@@ -3411,7 +3411,9 @@ export default function App() {
   };
 
   // Behind the wall the landing's buttons lead to sign-in first: an exam started
-  // as a guest could not be submitted by the account that signs in.
+  // as a guest could not be submitted by the account that signs in. Its copy
+  // assumes the wall until the switch answers, as the gate does ('checking'):
+  // keyed on === true, a first visit read "no sign-up needed", then the Chula line.
   const landingLocked = wall.state !== 'open';
   const toWall = () => leaveLandingTo('home');
   if (view === 'landing') {
@@ -3427,7 +3429,7 @@ export default function App() {
             onStartPanic={landingLocked ? toWall : (timeKey) => goLanding({ kind: 'panic', timeKey })}
             onOpenLab={landingLocked ? toWall : () => goLanding({ kind: 'lab' })}
             onPickSubject={landingLocked ? toWall : landingPickSubject}
-            chulaOnly={wall.enforce === true}
+            chulaOnly={wall.enforce !== false}
             onOpenAuth={landingOpenAuth}
             onSignIn={wall.enforce === true ? () => leaveLandingTo('home') : undefined}
             onGoogle={() => { signInWithGoogle().catch(() => landingOpenAuth()); }}
