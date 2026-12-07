@@ -239,6 +239,7 @@ test('Back from Mock configuration opens glossary questions as untimed practice'
   const noop = () => {};
   const selectedIds = [42];
   const viewRef = { current: 'home' };
+  const returnScrollRef = { current: null };
   const mock = APP.match(/const startMockExam = \(\) => \{[\s\S]*?\n  \};/)[0];
   const backEffect = appBody.find((node) => APP.slice(node.start, node.end)
     .includes("window.addEventListener('popstate', onPopState)"));
@@ -261,7 +262,7 @@ test('Back from Mock configuration opens glossary questions as untimed practice'
     ${APP.slice(glossaryEffect.start, glossaryEffect.end)}
     ({ openMock: startMockExam, launched });
   `, {
-    state, window, viewRef, useEffect: (effect) => effect(), freshFinishRef: {},
+    state, window, viewRef, returnScrollRef, useEffect: (effect) => effect(), freshFinishRef: {},
     examStartRequestRef: {}, restLeavingRef: {}, parseWikiPath: () => ({ isWiki: false }),
     withTransition: (apply) => apply(), setView: (next) => { viewRef.current = next; },
     setViewRaw: noop, setVideoSubject: noop, setHistoryTick: noop, setSubject: noop,
@@ -272,6 +273,8 @@ test('Back from Mock configuration opens glossary questions as untimed practice'
   assert.deepEqual(state, { mode: 'exam', useTimer: true });
   window.dispatchEvent(Object.assign(new Event('popstate'), { state: { vmxView: 'home' } }));
   assert.equal(viewRef.current, 'home');
+  // The browser puts the entry's own scroll back after this handler: ViewEntry places Home again a frame later.
+  assert.deepEqual({ ...returnScrollRef.current }, { view: 'home', top: null });
   window.dispatchEvent(new CustomEvent('vmx:open-related-qs', { detail: { ids: selectedIds } }));
   assert.equal(launched.length, 1);
   assert.deepEqual([...launched[0]], [selectedIds, 'quick', false]);
