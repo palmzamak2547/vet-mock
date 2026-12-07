@@ -18,7 +18,7 @@
 // CustomEvent — no polling, no React context needed.
 
 import { useEffect, useState, useCallback } from 'react';
-import { addPin, removePinByKey, isPinned, payloadKey, PINBOARD_EVENT, PINBOARD_MAX } from '../lib/pinboard.js';
+import { addPin, removePinByKey, isPinned, payloadKey, subscribePins, PINBOARD_MAX } from '../lib/pinboard.js';
 import NavIcon from './NavIcon.jsx';
 import { alertDialog } from '../lib/dialog.js';
 import { useMotionFeedback } from './MotionFeedback.jsx';
@@ -75,8 +75,7 @@ export default function PinButton({ type, payload, label, compact = false, style
   useEffect(() => {
     setPinned(isPinned(type, key));
     const onChange = () => setPinned(isPinned(type, key));
-    window.addEventListener(PINBOARD_EVENT, onChange);
-    return () => window.removeEventListener(PINBOARD_EVENT, onChange);
+    return subscribePins(onChange);
   }, [type, key]);
 
   const onClick = useCallback((e) => {

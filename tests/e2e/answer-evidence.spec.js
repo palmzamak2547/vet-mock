@@ -49,7 +49,7 @@ async function openPinned(page, q) {
   const told = page.waitForResponse((r) => r.url().includes('/api/evidence-pass'), { timeout: 60_000 });
   await card.click();
   await expect(page.locator('.vmx-question-card')).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator('.vmx-option').first()).toBeVisible();
+  await expect(q.type === 'match' ? page.getByRole('combobox').first() : page.locator('.vmx-option').first()).toBeVisible();
   // The navigation hands focus to <main> on its first frame (mochi-presence.spec.js explains it).
   await expect(page.locator('#main')).toBeFocused();
   await (await told).finished();
@@ -145,4 +145,70 @@ test('an image that fails to load keeps its box and says so', async ({ page }) =
   expect(imageAsked).toBeGreaterThan(0);
   expect(await frame.evaluate((el) => el.offsetHeight), 'the box keeps its height, so nothing below it moves').toBe(before);
   await expect(frame).toHaveAttribute('aria-disabled', 'true');
+});
+
+test('an Epidemiology citation distinguishes the lecture and the external definition after reveal', async ({ page }) => {
+  const { questions } = await readBank('src/data/questions-y5-epidem-final-predict.js');
+  const q = questions.find((item) => item.id === 220182);
+  await page.route('**/api/evidence-pass', (route) => route.fulfill({ status: 401, json: { error: 'signin_required' } }));
+  const transfers = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/library-file') || request.url().includes('/api/library-blob')) transfers.push(request.url());
+  });
+  await openPinned(page, q);
+  await expect(page.locator('.vmx-evi')).toHaveCount(0);
+  await page.locator('.vmx-option').first().click();
+  await expect(page.locator('.vmx-evi').first()).toContainText('นโยบายการกำจัดโรคปากและเท้าเปื่อยของประเทศไทย');
+  await expect(page.locator('.vmx-evi mark')).toContainText('share resources and risks');
+  await expect(page.getByRole('link', { name: /อ่านต้นฉบับจาก WOAH/ })).toHaveAttribute('href', /^https:\/\/www\.woah\.org\//);
+  await expect(page.locator('.vmx-evi-frame')).toHaveCount(0);
+  expect(transfers).toEqual([]);
+});
+
+test('archived policy cites the teaching year and the original file page after answering', async ({ page }) => {
+  const { questions } = await readBank('src/data/questions-y5-epid-final-marked.js');
+  const q = questions.find((item) => item.id === 214679);
+  await page.route('**/api/evidence-pass', (r) => r.fulfill({ status: 401, json: {} }));
+  await openPinned(page, q);
+  await expect(page.locator('.vmx-evi')).toHaveCount(0);
+  await page.locator('.vmx-option').first().click();
+  const note = page.locator('.vmx-evi').first();
+  await expect(note).toContainText('สรุปจากสไลด์');
+  await expect(note).toContainText('2567');
+  await expect(note).toContainText('หน้าไฟล์ 3');
+  await expect(note.locator('mark')).toContainText('300 วัน');
+});
+
+test('a matching question reveals its WOAH table only after the final pair', async ({ page }) => {
+  const { questions } = await readBank('src/data/questions-y5-epid-final-recall.js');
+  const q = questions.find((item) => item.id === 213540);
+  await page.route('**/api/evidence-pass', (r) => r.fulfill({ status: 401, json: {} }));
+  await openPinned(page, q);
+  const rows = page.getByRole('combobox');
+  for (const [index, pair] of q.pairs.entries()) {
+    await expect(page.locator('.vmx-evi')).toHaveCount(0);
+    await rows.nth(index).selectOption(pair.right);
+  }
+  await expect(page.locator('.vmx-evi mark')).toContainText('Species affected');
+  await expect(page.getByRole('link', { name: /อ่านต้นฉบับจาก WOAH/ })).toHaveAttribute('href', /pdf#page=2$/);
+});
+
+test('a large original waits for a tap and an unverified edition retains a link to the library', async ({ page }) => {
+  const { questions } = await readBank('src/data/questions-y5-epid-final-marked.js');
+  const q = questions.find((item) => item.id === 214539);
+  let asks = 0;
+  await page.route('**/api/evidence-pass', (r) => r.fulfill({ json: { base: BASE } }));
+  await page.route('**/api/library-file?slug=*', (r) => {
+    asks++;
+    return r.fulfill({ json: { url: '/unmatched-book', mime: 'application/pdf', byteSize: 1 } });
+  });
+  await openPinned(page, q);
+  await page.locator('.vmx-option').first().click();
+  const ask = page.getByRole('button', { name: /ดูสไลด์ที่ใช้เฉลย.*MB/ });
+  await expect(ask).toBeVisible();
+  expect(asks).toBe(0);
+  await ask.click();
+  await expect(page.getByText(/โหลดภาพสไลด์ไม่ได้/).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: /เปิดเอกสารในคลัง/ })).toHaveAttribute('href', /page=140/);
+  expect(asks).toBe(1);
 });

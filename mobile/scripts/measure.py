@@ -3,11 +3,15 @@
 Measure the VetMock Android app on a connected device or emulator (adb), for the beat table in
 docs/ADR-android-app.md. Runs in .github/workflows/android.yml; works the same on a phone over USB.
 
-    python3 mobile/scripts/measure.py <app.apk> <out-dir> [--aab app.aab --bundletool bundletool.jar]
+    python3 mobile/scripts/measure.py <app.apk> <out-dir>
+        [--qa-apk emulator-only.apk] [--aab app.aab --bundletool bundletool.jar]
 
-Writes <out-dir>/results.json, results.md and screenshots. Every number is measured here; anything
+The optional, throwaway QA APK permits a device-local WebView inspection for the guest practice
+journey. The ordinary APK and AAB supply the package size measurements.
+Writes <out-dir>/results.json and screenshots. Every number is measured here; anything
 that could not be measured is reported as such, never filled in.
 """
+import argparse
 import json
 import re
 import statistics
@@ -15,11 +19,11 @@ import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 PKG = "com.vetmock.app"
 ACTIVITY = f"{PKG}/.MainActivity"
-ORIGIN = "https://vetmock.com"
 
 
 def sh(*args, check=True, timeout=120):
@@ -39,13 +43,18 @@ def shell(cmd, **kw):
 
 # ---- UI tree (the WebView exposes its accessibility tree to uiautomator) --------------------------
 
+def ui_tree():
+    # A failed dump must never reuse a file from a different screen.
+    shell("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml >/dev/null 2>&1", check=False)
+    return adb("exec-out", "cat", "/sdcard/ui.xml", check=False)
+
+
 def nodes():
     for _ in range(3):
-        shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true", check=False)
-        xml = adb("exec-out", "cat", "/sdcard/ui.xml", check=False)
-        if xml.strip().startswith("<?xml"):
-            return list(ET.fromstring(xml.encode("utf-8")).iter("node"))
-        time.sleep(1)
+        try:
+            return list(ET.fromstring(ui_tree()).iter("node"))
+        except ET.ParseError:
+            time.sleep(1)
     return []
 
 
@@ -79,8 +88,7 @@ def save_logs(out, name):
     log = adb("logcat", "-d", "-v", "time", check=False)
     keep = [l for l in log.splitlines() if re.search(r"Capacitor|chromium|cr_|AndroidRuntime|VetMock|WebView|FATAL", l)]
     (out / f"{name}-logcat.txt").write_text(chr(10).join(keep[-400:]), encoding="utf-8")
-    shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true", check=False)
-    (out / f"{name}-ui.xml").write_text(adb("exec-out", "cat", "/sdcard/ui.xml", check=False), encoding="utf-8")
+    (out / f"{name}-ui.xml").write_text(ui_tree(), encoding="utf-8")
 
 
 def screenshot(out, name):
@@ -136,66 +144,160 @@ def frame_stats():
 
 
 def scroll_and_measure(swipes=12):
+    sizes = re.findall(r"(?:Physical|Override) size: (\d+)x(\d+)", shell("wm size"))
+    if not sizes:
+        raise RuntimeError("Android did not report its display size")
+    width, height = map(int, sizes[-1])
+    x = width // 2
+    upper, lower = height * 30 // 100, height * 65 // 100
     shell(f"dumpsys gfxinfo {PKG} reset")
     for i in range(swipes):
-        if i % 2 == 0:
-            shell("input swipe 540 1700 540 500 280")
-        else:
-            shell("input swipe 540 600 540 1600 280")
+        start, end = (lower, upper) if i % 2 == 0 else (upper, lower)
+        shell(f"input touchscreen swipe {x} {start} {x} {end} 280")
         time.sleep(0.4)
     return frame_stats()
 
 
 # ---- practice: a short set, start to results -----------------------------------------------------
 
-def practice_set(out, tag):
-    steps = []
-    start = wait_for(r"ฝึกแบบเลือกจำนวน|Quick Practice", 25)
+def guest_stage(out, stage, build, network):
+    script = Path(__file__).resolve().parents[2] / "scripts" / "android-practice.mjs"
+    result = subprocess.run(
+        ["node", str(script), stage, build, network],
+        text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=240,
+    )
+    (out / f"guest-{network}-{stage}.txt").write_text(result.stdout + result.stderr, encoding="utf-8")
+    screenshot(out, f"guest-{network}-{stage}")
+    if result.returncode:
+        raise RuntimeError(f"Guest {network} {stage} failed; see guest-{network}-{stage}.txt and screenshot")
+    print(result.stdout.strip())
+
+
+def measure_guest_scroll(out, build, view, swipes):
+    check = f"check-{view}"
+    try:
+        guest_stage(out, check, build, "offline")
+        measured = scroll_and_measure(swipes)
+        guest_stage(out, check, build, "offline")
+    except (RuntimeError, subprocess.TimeoutExpired) as error:
+        print(f"Skipping {view} scroll measurement: {error}")
+        return None
+    return measured
+
+
+def record_guest_stage(out, results, build, network, stage):
+    steps = results.setdefault(f"practice_{network}", [])
+    try:
+        guest_stage(out, stage, build, network)
+    except (RuntimeError, subprocess.TimeoutExpired):
+        steps.append((stage, False))
+        raise
+    steps.append((stage, True))
+
+
+def phone_practice(out, results, network):
+    """Best-effort UIAutomator measurements on an ordinary APK over USB."""
+    steps = results[f"practice_{network}"] = []
+    start = wait_for(r"ฝึกแบบเลือกจำนวน|Quick Practice|^โหมดอื่น\s*$", 25)
+    if start is None:
+        landing = find(r"^เริ่มฝึกเลย\s*$")
+        if landing is not None:
+            tap(landing)
+            year = wait_for(r"^ปี\s*4\b", 15)
+            if year is not None:
+                tap(year)
+                phase = wait_for(r"^เลือก\s*ช่วงสอบ\s*$|ฝึกแบบเลือกจำนวน|Quick Practice|^โหมดอื่น\s*$", 15)
+                if phase is not None and "ช่วงสอบ" in label(phase):
+                    leave = find(r"^หน้าแรก\s*$")
+                    if leave is not None:
+                        tap(leave)
+            start = wait_for(r"ฝึกแบบเลือกจำนวน|Quick Practice|^โหมดอื่น\s*$", 15)
     steps.append(("home", start is not None))
     if start is None:
-        return steps
-    tap(start)
-    steps.append(("config", wait_for(r"ตั้งค่า.*การฝึก", 15) is not None))
+        save_logs(out, f"phone-{network}-home")
+        return
+    if network == "online":
+        results["scroll_home"] = scroll_and_measure()
+        results["unlabeled_controls_home"] = unlabeled_controls()
+        start = wait_for(r"ฝึกแบบเลือกจำนวน|Quick Practice|^โหมดอื่น\s*$", 10)
+    if start is not None and "โหมดอื่น" in label(start):
+        tap(start)
+        start = wait_for(r"ฝึกแบบเลือกจำนวน|Quick Practice", 10)
+    if start is not None:
+        tap(start)
+    config = wait_for(r"ตั้งค่า.*การฝึก", 15)
+    steps.append(("config", config is not None))
+    if config is None:
+        return
     count = find(r"จำนวนข้อ.*กำหนดเอง")
+    if count is None:
+        adjust = find(r"^ปรับเอง\s*$")
+        if adjust is not None:
+            tap(adjust)
+        count = wait_for(r"จำนวนข้อ.*กำหนดเอง", 8)
     if count is not None:
         tap(count)
         shell("input keyevent KEYCODE_MOVE_END")
         for _ in range(4):
             shell("input keyevent KEYCODE_DEL")
-        shell("input text 2")
-        shell("input keyevent KEYCODE_BACK")  # close the keyboard
-    begin = wait_for(r"เริ่มฝึก", 10)
+        shell("input text 1")
+        shell("input keyevent KEYCODE_BACK")
+    begin = wait_for(r"เริ่มฝึก 1 ข้อ", 10)
     if begin is not None:
         tap(begin)
-    steps.append(("question", wait_for(r"ความคืบหน้า", 25) is not None))
-    screenshot(out, f"{tag}-question")
-    for _ in range(2):
-        group = find(r"ตัวเลือกคำตอบ|เลือกคำตอบ True")
-        option = next((n for n in group.iter("node") if n is not group and n.get("clickable") == "true"), None) if group is not None else None
-        if option is not None:
-            tap(option)
-            time.sleep(1.2)
-        nxt = find(r"ข้อถัดไป")
-        if nxt is not None:
-            tap(nxt)
-            time.sleep(1)
-    screenshot(out, f"{tag}-answered")
-    submit = wait_for(r"ส่งข้อสอบ ✓", 10)
+    question = wait_for(r"ความคืบหน้า", 25)
+    steps.append(("question", question is not None))
+    if question is None:
+        return
+    screenshot(out, f"phone-{network}-question")
+    group = find(r"ตัวเลือกคำตอบ|เลือกคำตอบ True")
+    option = next((n for n in group.iter("node") if n is not group and n.get("clickable") == "true"), None) if group is not None else None
+    if option is not None:
+        tap(option)
+    submit = wait_for(r"ดูผลลัพธ์", 10)
     if submit is not None:
         tap(submit)
-        confirm = wait_for(r"^ส่งข้อสอบ\s*$|^ส่งข้อสอบ ", 8)
-        if confirm is not None:
-            tap(confirm)
-    steps.append(("results", wait_for(r"คะแนน|ผลการสอบ|ถูก \d+|ทำได้", 20) is not None))
-    screenshot(out, f"{tag}-results")
-    return steps
+    done = wait_for(r"ผลชุดนี้", 20)
+    steps.append(("results", done is not None))
+    screenshot(out, f"phone-{network}-results")
+    if done is not None and network == "online":
+        results["scroll_results"] = scroll_and_measure(6)
+
+
+def embedded_build(apk, qa_apk):
+    def read(path):
+        with zipfile.ZipFile(path) as archive:
+            manifest = archive.read("assets/public/app-bundle.json")
+            config = json.loads(archive.read("assets/capacitor.config.json"))
+        return manifest, config
+
+    manifest, production = read(apk)
+    qa_manifest, qa_config = read(qa_apk)
+    if qa_manifest != manifest or production["android"].get("webContentsDebuggingEnabled"):
+        raise RuntimeError("Expected the same assets and a release APK with WebView debugging disabled")
+    if qa_config["android"].pop("webContentsDebuggingEnabled", False) is not True:
+        raise RuntimeError("The emulator-only APK must enable WebView debugging")
+    production["android"].pop("webContentsDebuggingEnabled", None)
+    if qa_config != production:
+        raise RuntimeError("The QA APK's Capacitor config must differ only in WebView debugging")
+    return json.loads(manifest)["build"]
+
+
+def airplane_mode(enabled):
+    shell(f"cmd connectivity airplane-mode {'enable' if enabled else 'disable'}")
+    observed = shell("settings get global airplane_mode_on").strip()
+    if observed != ("1" if enabled else "0"):
+        raise RuntimeError(f"Android did not {'enter' if enabled else 'leave'} airplane mode")
 
 
 # ---- accessibility: every control has a name TalkBack can read ---------------------------------------
 
 def unlabeled_controls():
+    tree = nodes()
+    if not tree:
+        return None
     bad = []
-    for n in nodes():
+    for n in tree:
         if n.get("package") != PKG:
             continue
         if (n.get("clickable") == "true" or n.get("checkable") == "true") and not label(n).strip():
@@ -232,12 +334,21 @@ def first_frames_luminance(out):
 
 
 def main():
-    apk, out = Path(sys.argv[1]), Path(sys.argv[2])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("apk", type=Path)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--qa-apk", type=Path)
+    parser.add_argument("--aab", type=Path)
+    parser.add_argument("--bundletool", type=Path)
+    args = parser.parse_args()
+    apk, out = args.apk, args.out
     out.mkdir(parents=True, exist_ok=True)
-    args = sys.argv[3:]
+    build = embedded_build(apk, args.qa_apk) if args.qa_apk else None
     results = {"device": shell("getprop ro.product.model").strip(), "sdk": shell("getprop ro.build.version.sdk").strip(),
                "webview": re.sub(r"\s+", " ", shell("dumpsys package com.google.android.webview | grep versionName | head -1", check=False)).strip()}
 
+    if build and (shell("getprop ro.kernel.qemu").strip() != "1" or shell(f"pm path {PKG}", check=False).strip()):
+        raise RuntimeError("Guest practice requires a fresh Android emulator")
     adb("install", "-r", str(apk), timeout=300)
     # What Play does with the baseline profile at install time.
     shell(f"cmd package compile -m speed-profile -f {PKG}", check=False)
@@ -245,11 +356,11 @@ def main():
     shell(f"pm set-app-links-user-selection --user 0 --package {PKG} true vetmock.com", check=False)
 
     results["size"] = {"apk_bytes": apk.stat().st_size}
-    if "--aab" in args:
-        aab = Path(args[args.index("--aab") + 1])
+    if args.aab:
+        aab = args.aab
         results["size"]["aab_bytes"] = aab.stat().st_size
-        if "--bundletool" in args:
-            jar = args[args.index("--bundletool") + 1]
+        if args.bundletool:
+            jar = args.bundletool
             apks = out / "app.apks"
             sh("java", "-jar", jar, "build-apks", f"--bundle={aab}", f"--output={apks}", "--overwrite", timeout=600)
             sizes = sh("java", "-jar", jar, "get-size", "total", f"--apks={apks}", timeout=300)
@@ -257,38 +368,69 @@ def main():
             if m:
                 results["size"]["download_min_bytes"], results["size"]["download_max_bytes"] = int(m.group(1)), int(m.group(2))
 
-    # First run online: fills nothing but the WebView's HTTP cache for on-demand media.
+    try:
+        if build:
+            results["practice_build"] = build
+            # Prevent an OTA replacement before any local-bundle measurement. The normal updater
+            # is tested after the practice journey with connectivity restored and fresh starts.
+            airplane_mode(True)
+        measure_app(apk, args.qa_apk, out, results, build)
+    finally:
+        (out / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
+        if build and shell("settings get global airplane_mode_on", check=False).strip() == "1":
+            airplane_mode(False)
+
+    print(json.dumps(results, indent=2, ensure_ascii=False))
+
+
+def measure_app(apk, qa_apk, out, results, build):
+    # The first-launch images are a fresh guest landing, before onboarding.
     adb("logcat", "-c", check=False)
     start_once(True)
-    screenshot(out, "home-light")
+    screenshot(out, "start-light")
     time.sleep(8)
-    screenshot(out, "home-light-12s")
+    screenshot(out, "start-light-12s")
     save_logs(out, "first-start")
-    results["cold_start"] = {"to_first_frame": None, "to_interactive": None}
     cold = [start_once(True) for _ in range(10)]
-    results["cold_start"]["to_first_frame"] = summary([c[0] for c in cold])
-    results["cold_start"]["to_interactive"] = summary([c[1] for c in cold])
+    results["cold_start"] = {
+        "to_first_frame": summary([c[0] for c in cold]),
+        "to_interactive": summary([c[1] for c in cold]),
+    }
     warm = [start_once(False) for _ in range(5)]
     results["warm_start"] = summary([w[0] for w in warm])
 
-    results["scroll_home"] = scroll_and_measure()
     mem = re.search(r"TOTAL PSS:\s+(\d+)", shell(f"dumpsys meminfo {PKG}")) or re.search(r"TOTAL\s+(\d+)", shell(f"dumpsys meminfo {PKG}"))
     results["memory_pss_kb"] = int(mem.group(1)) if mem else None
-    results["unlabeled_controls_home"] = unlabeled_controls()
-
-    results["practice_online"] = practice_set(out, "online")
-    results["scroll_results"] = scroll_and_measure(6)
-
-    # Offline: airplane mode, cold start, a whole set.
-    shell("cmd connectivity airplane-mode enable", check=False)
-    time.sleep(3)
-    shell(f"am force-stop {PKG}")
-    start_once(True)
-    screenshot(out, "home-offline")
-    results["practice_offline"] = practice_set(out, "offline")
-    shell("cmd connectivity airplane-mode disable", check=False)
 
     results["dark_start"] = first_frames_luminance(out)
+
+    if build:
+        adb("install", "-r", str(qa_apk), timeout=300)
+        start_once(True)
+        # Start offline and onboard as a guest through the real UI. A valid accessibility
+        # tree is optional for the TalkBack count, never for the WebView practice assertions.
+        record_guest_stage(out, results, build, "offline", "home")
+        results["unlabeled_controls_home"] = unlabeled_controls()
+        results["scroll_home"] = measure_guest_scroll(out, build, "home", 12)
+        record_guest_stage(out, results, build, "offline", "practice")
+        results["scroll_results"] = measure_guest_scroll(out, build, "results", 6)
+        guest_stage(out, "return", build, "offline")
+
+        # Keep the same app process active. OTA can stage online, but cannot silently overwrite
+        # either result: the WebView check asserts the native bridge's current build before and after.
+        airplane_mode(False)
+        for stage in ("home", "practice"):
+            record_guest_stage(out, results, build, "online", stage)
+        # Continue the existing live-updater measurement on the ordinary APK.
+        adb("install", "-r", str(apk), timeout=300)
+    else:
+        phone_practice(out, results, "online")
+        try:
+            airplane_mode(True)
+            start_once(True)
+            phone_practice(out, results, "offline")
+        finally:
+            airplane_mode(False)
 
     # The updater: on a build older than production it downloads the changed files after the first paint and
     # serves them from the next cold start. Before production publishes app-bundle.json there is nothing to fetch.
@@ -306,9 +448,6 @@ def main():
     shell(f"am force-stop {PKG}")
     start_once(True)
     screenshot(out, "home-light-again")
-
-    (out / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
-    print(json.dumps(results, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

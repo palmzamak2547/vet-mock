@@ -225,3 +225,32 @@ the citation line alone.
 
 `find` covers this year's final and what no paper is recorded for. Midterm
 topics join when their turn comes: the scope is one filter in `finalPool`.
+
+## Highlights already printed in a course companion
+
+The Epidemiology forecast companion and supplement reproduce marked excerpts of
+the original lectures. Their reviewed index records the lecture title and page,
+the page in the companion, the JPEG's byte range in that edition, and a digest.
+A revealed answer checks its stem and key. A member then reads just that image
+through the library's normal file grant. A changed edition, an invalid range,
+or a mismatched digest cannot display another image. The enlarged view names
+both the lecture page and the book page. The repository contains no course
+images. Short quotations from public references are identified as supplementary
+evidence and link to the publisher.
+
+## Epidemiology archive
+
+The same subject index can point to a full original library PDF, an indexed
+passage from a course page, a publisher's short quotation, or a dated
+editorial summary. These formats have distinct labels in the answer. A
+calculation can cite the method when the example on the slide uses different
+numbers. The original source's edition and page are retained for historical
+policy questions.
+
+For original PDFs the index identifies a verified page image already on the
+slide host or a member-library file digest, its page dimensions and highlight
+boxes. The latter is rendered in the browser. Large files wait for a tap.
+Indexed passages store the document ID, page, offsets and digest. The
+student can expand the passage or open that page in the library reader.
+Matching questions file both sides of every pair as their key and reveal
+evidence after the exercise is complete.

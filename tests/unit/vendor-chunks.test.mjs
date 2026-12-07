@@ -122,14 +122,15 @@ test('the text helpers share one chunk in the first load, off the React chunk th
   }
 });
 
-test('a failed pdf.js load is not remembered, so the next open can try again', async () => {
-  const source = readFileSync(new URL('../../src/views/PdfAnnotateView.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  const start = source.indexOf('let _pdfjsPromise = null;');
-  const end = source.indexOf('\nexport default function PdfAnnotateView');
-  assert.ok(start !== -1 && end > start, 'the reader must still load pdf.js through loadPdfjs');
-  const code = source.slice(start, end)
+function isolatedPdfLoader() {
+  const source = readFileSync(new URL('../../src/lib/load-pdfjs.js', import.meta.url), 'utf8');
+  return source.replace('export async function', 'async function')
     .replaceAll('import.meta.url', '__metaUrl')
     .replaceAll('import(', '__import(');
+}
+
+test('a failed pdf.js load is not remembered, so the next open can try again', async () => {
+  const code = isolatedPdfLoader();
 
   const pdfjs = { GlobalWorkerOptions: {} };
   let readerLoads = 0;
@@ -156,10 +157,7 @@ test('a failed pdf.js load is not remembered, so the next open can try again', a
 
 test('a browser without Promise.withResolvers gets the legacy pdf.js build and its worker', async () => {
   // pdf.js 4's modern build calls it on every open; Safari has it from 17.4.
-  const source = readFileSync(new URL('../../src/views/PdfAnnotateView.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  const code = source.slice(source.indexOf('let _pdfjsPromise = null;'), source.indexOf('\nexport default function PdfAnnotateView'))
-    .replaceAll('import.meta.url', '__metaUrl')
-    .replaceAll('import(', '__import(');
+  const code = isolatedPdfLoader();
   const legacy = { GlobalWorkerOptions: {} };
   const asked = [];
   const context = vm.createContext({

@@ -326,7 +326,12 @@ test('the pdf.js worker may compile its JPEG 2000 decoder and nothing more (B56)
   for (const path of ['/', '/app/library', '/assets/PdfAnnotateView-AbC123.js', '/assets/vendor-pdf-read-AbC123.js', '/assets/pdf.worker.min-x.js']) {
     assert.doesNotMatch(cspFor(path), /wasm-unsafe-eval/, `${path} keeps the page policy`);
   }
-  // The file name the rule relies on is the one the reader asks Vite for.
-  const view = readFileSync(resolve('src/views/PdfAnnotateView.jsx'), 'utf8');
-  assert.match(view, /pdfjs-dist\/build\/pdf\.worker\.min\.mjs\?url/);
+  // Both readers use the loader that asks Vite for this worker file.
+  for (const file of ['src/views/PdfAnnotateView.jsx', 'src/lib/evidence-pdf.js']) {
+    const reader = readFileSync(resolve(file), 'utf8');
+    assert.match(reader, /import \{ loadPdfjs \} from '[^']*load-pdfjs\.js'/);
+    assert.match(reader, /await loadPdfjs\(\)/);
+  }
+  const loader = readFileSync(resolve('src/lib/load-pdfjs.js'), 'utf8');
+  assert.match(loader, /pdfjs-dist\/build\/pdf\.worker\.min\.mjs\?url/);
 });

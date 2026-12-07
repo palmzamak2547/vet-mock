@@ -38,12 +38,51 @@ export async function lintEvidence(dir = DIR, dataDir = path.join(ROOT, 'src/dat
   let total = 0; let stale = 0; let gone = 0;
   for (const f of files) {
     const subject = f.replace('.generated.js', '');
-    const { EVIDENCE } = await import(pathToFileURL(path.join(dir, f)).href);
+    const { EVIDENCE, EXCERPTS } = await import(pathToFileURL(path.join(dir, f)).href);
     const docs = EVIDENCE?.docs;
     if (!Array.isArray(docs) || typeof EVIDENCE.q !== 'object') { problems.push(`${f}: not { docs, q }`); continue; }
     docs.forEach((d, i) => {
       if (!Array.isArray(d) || !/^[0-9a-f]{16}$/.test(d[0]) || typeof d[1] !== 'string' || !d[1] || typeof d[2] !== 'string' || !d[2] || !KINDS.has(d[3])) problems.push(`${f}: document ${i} is malformed`);
     });
+    if (EXCERPTS) {
+      const { books, titles, clips, quotes, questions, pages = {}, notes = {}, indexed = {}, methods = [] } = EXCERPTS;
+      const groups = [clips, pages, quotes, notes, indexed];
+      const refs = groups.flatMap((group) => Object.keys(group));
+      if (new Set(refs).size !== refs.length) problems.push(`${subject}: ambiguous evidence keys`);
+      if (!methods.every((id) => Number.isSafeInteger(id) && (Object.hasOwn(questions, id) || Object.hasOwn(EVIDENCE.q, id)))) problems.push(`${subject}: unknown method citation`);
+      for (const [key, [b, page, w, h, boxes, edge]] of Object.entries(pages)) {
+        if (!books[b]?.slug || !/^[0-9a-f]{16}$/.test(books[b]?.sha16)
+          || ![page, w, h, books[b]?.size].every((n) => Number.isSafeInteger(n) && n > 0)
+          || ![0, 1].includes(edge) || !Array.isArray(boxes) || !boxes.length
+          || !boxes.every((box) => Array.isArray(box) && box.length === 4 && box.every(Number.isInteger)
+            && box[0] >= 0 && box[1] >= 0 && box[2] > 0 && box[3] > 0 && box[0] + box[2] <= 1000 && box[1] + box[3] <= 1000)) problems.push(`${subject}: invalid original page ${key}`);
+      }
+      for (const [key, note] of Object.entries(notes)) {
+        if (!note.title || !note.pages || !note.text) problems.push(`${subject}: incomplete lecture note ${key}`);
+      }
+      for (const [key, [docId, slug, title, pg, start, length, hash]] of Object.entries(indexed)) {
+        if (!/^[a-f0-9-]{36}$/.test(docId) || !slug || !title || !Number.isSafeInteger(pg) || pg < 1
+          || !Number.isSafeInteger(start) || start < 0 || !Number.isSafeInteger(length) || length < 1
+          || !/^[a-f0-9]{16}$/.test(hash)) problems.push(`${subject}: invalid text pointer ${key}`);
+      }
+      for (const [key, clip] of Object.entries(clips)) {
+        const [b, title, page, bookPage, w, h, offset, length, hash] = clip;
+        if (!books[b]?.slug || !titles[title] || !/^[0-9a-f]{16}$/.test(hash)
+          || ![page, bookPage, w, h, length, books[b]?.size].every((n) => Number.isSafeInteger(n) && n > 0)
+          || !Number.isSafeInteger(offset) || offset < 0 || offset + length > books[b]?.size) problems.push(`${subject}: invalid clip ${key}`);
+      }
+      for (const [id, item] of Object.entries(quotes)) {
+        if (!item.title || !item.text || !item.publisher || !item.url?.startsWith('https://')) problems.push(`${subject}: incomplete external citation ${id}`);
+      }
+      for (const [id, [hash, ...refs]] of Object.entries(questions)) {
+        const q = bank.get(`${subject}:${id}`);
+        if (Object.hasOwn(EVIDENCE.q, id)) problems.push(`${subject}:${id}: two competing evidence records`);
+        if (!refs.length || new Set(refs).size !== refs.length || !refs.every((key) => groups.some((group) => Object.hasOwn(group, key)))) problems.push(`${subject}:${id}: incomplete excerpts`);
+        total++;
+        if (!q) gone++;
+        else if (hash !== evidenceHash(q)) stale++;
+      }
+    }
     for (const [id, row] of Object.entries(EVIDENCE.q)) {
       total++;
       const q = bank.get(`${subject}:${id}`);

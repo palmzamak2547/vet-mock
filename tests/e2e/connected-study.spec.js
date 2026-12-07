@@ -14,6 +14,12 @@ import { GUIDE_PATHS } from '../../src/data/how-to.js';
 import { readFile } from 'node:fs/promises';
 import dicomParser from 'dicom-parser';
 
+async function activateWithEnter(control) {
+  await expect(control).toBeVisible();
+  await expect(control).toBeEnabled();
+  await control.press('Enter');
+}
+
 async function firstVisible(locator) {
   for (let index = 0; index < await locator.count(); index += 1) {
     const candidate = locator.nth(index);
@@ -176,11 +182,8 @@ test.describe('connected study experience', () => {
 
   test('core mobile journey keeps year copy, counts and required figures truthful', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    // This journey checks copy, counts and figures, not motion (motion-kit and
-    // motion-integration own that). Measured 20 Oct on a quiet machine, WebKit
-    // mobile: 26.4-27.9 s of its 30 s, nearly all in ~40 clicks of 1.0-2.2 s
-    // each, Playwright waiting for each button to stop animating before it may
-    // click. With reduced motion, a real student setting, it is 12.0-12.4 s.
+    // Keep this copy, count and figure check on the app's reduced-motion path.
+    // Motion behavior has its own integration tests.
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const pageErrors = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -255,9 +258,10 @@ test.describe('connected study experience', () => {
     // The whole-pool chip says what it is (5.226): "ทั้งหมด N ข้อ".
     await expect(page.getByRole("button", { name: `ทั้งหมด ${introCount} ข้อ`, exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByRole('button', { name: '10', exact: true })).toHaveCount(0);
-    // Name the switch: ConfigView grew a second one (เฉลยทันที), and a bare
-    // getByRole('switch') that used to be unambiguous now matches both.
-    await page.getByRole('switch', { name: /จับเวลา/ }).click();
+    // Keep this content check untimed even when setup suggests a timed rung.
+    const timer = page.getByRole('switch', { name: /จับเวลา/ });
+    if (await timer.getAttribute('aria-checked') === 'true') await timer.click();
+    await expect(timer).toHaveAttribute('aria-checked', 'false');
     await page.getByRole("button", { name: `เริ่มฝึก ${introCount} ข้อ →`, exact: true }).click();
 
     let visualQuestions = 0;
@@ -276,7 +280,10 @@ test.describe('connected study experience', () => {
     ];
     // Length follows the bank, not a literal: this set lost a question in
     // the figure pass and the loop kept reaching for a sixth screen.
+    const liveScore = page.getByTitle('คะแนนสดของชุดนี้ (เฉพาะข้อตรวจอัตโนมัติ)');
     for (let index = 0; index < introCount; index += 1) {
+      const position = page.getByRole('button', { name: `ข้อ ${index + 1} จาก ${introCount}, เปิดแผนผังข้อสอบ`, exact: true });
+      await expect(position).toBeVisible();
       const stem = await page.getByRole('heading', { level: 2 }).innerText();
       if (/แผนภาพ|แผนที่/.test(stem)) {
         visualQuestions += 1;
@@ -295,8 +302,22 @@ test.describe('connected study experience', () => {
       }
       const wrongChoice = wrongOptionByStem.find(([pattern]) => pattern.test(stem));
       expect(wrongChoice, `missing deterministic wrong answer for: ${stem}`).toBeTruthy();
-      await page.getByRole('button', { name: wrongChoice[1] }).click();
-      if (index < introCount - 1) await page.getByRole('button', { name: 'ข้อถัดไป →', exact: true }).click();
+      // Keep pointer coverage at both ends. For repeated answers and advances,
+      // keyboard activation exercises the same buttons without accumulating
+      // WebKit pointer geometry waits across the growing question bank.
+      const choose = page.getByRole('button', { name: wrongChoice[1] });
+      if (index === 0 || index === introCount - 1) await choose.click();
+      else await activateWithEnter(choose);
+      // Next also accepts a blank, so verify the selected answer and its grade
+      // before leaving this question.
+      await expect(choose).toHaveAttribute('aria-pressed', 'true');
+      await expect(liveScore).toHaveText(`✓ 0/${index + 1}`);
+
+      if (index < introCount - 1) {
+        const next = page.getByRole('button', { name: 'ข้อถัดไป →', exact: true });
+        if (index === 0) await next.click();
+        else await activateWithEnter(next);
+      }
     }
 
     expect(visualQuestions).toBe(2);

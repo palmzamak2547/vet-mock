@@ -1,10 +1,10 @@
-// Release 5.336.0. Student-visible changes for the new app design.
+// Release 5.336.0. Fill in what a student notices (AGENTS.md Rule 2); kinds and scopes are listed in
+// src/data/changelog.js. One file per release, so releases in flight never edit the same lines.
 export default {
   version: '5.336.0',
   date: '2026-12-01',
-  headline: 'หน้าตาใหม่ทั้งแอป และกลับไปใช้หน้าตาเดิมได้ทุกเมื่อ',
+  headline: 'ธีมคริสต์มาสรับปลายปี พร้อมหิมะโปรยและภาพการ์ตูน',
   changes: [
-    { kind: 'feature', scope: 'system', title: 'หน้าตาใหม่', desc: 'พื้นหลังมีแสงสีอ่อนตามจานสีที่เลือก การ์ดโปร่งแสงขอบมน แถบเมนูล่างลอยเป็นแคปซูล ตัวหนังสืออ่านชัดทุกจานสีทั้งโหมดสว่างและมืด' },
-    { kind: 'feature', scope: 'system', title: 'กลับไปใช้หน้าตาเดิม', desc: 'กดปุ่มหน้าตาแอปที่มุมขวาบน แล้วเลือก “ดีไซน์เดิม”' },
+    { kind: 'feature', scope: 'system', title: 'ธีมคริสต์มาสและแบนเนอร์นับถอยหลัง', desc: 'แยกชุดสีแดง ทอง เขียว ทั้งโหมดสว่างและมืด พร้อมภาพการ์ตูนซานตาคลอส กวางเรนเดียร์ ตุ๊กตาหิมะ และคำอวยพรหลังจบข้อสอบ โดยสลับกลับธีมปกติได้ตลอด' },
   ],
 };

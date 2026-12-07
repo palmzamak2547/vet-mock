@@ -63,8 +63,8 @@
         ],
         "after": "firstLoad",
         "js": {
-          "measured": 88366,
-          "budget": 91100
+          "measured": 91974,
+          "budget": 94800
         },
         "css": {
           "measured": 0,

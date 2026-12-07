@@ -73,6 +73,8 @@ export default function LandingView({
   hasSupabase = false, // gate real auth methods honestly
   theme = 'light',
   onToggleTheme,       // () => flip real theme
+  season = 'default',
+  onToggleSeason = null,
   lang: langProp,      // 'en' | 'th'
   onSetLang,           // (l) => persist real language
   consent = 'ask',     // 'ask' | 'all' | 'essential'
@@ -641,6 +643,18 @@ export default function LandingView({
             <button type="button" onClick={onToggleTheme} aria-label={theme === 'dark' ? t.themeToLight : t.themeToDark} className="lp-iconbtn lp-theme-toggle">
               <NavIcon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
             </button>
+            {typeof onToggleSeason === 'function' && (
+              <button
+                type="button"
+                onClick={onToggleSeason}
+                aria-label={season === 'christmas' ? (lang === 'en' ? 'Turn off Christmas theme' : 'ปิดธีมคริสต์มาส') : (lang === 'en' ? 'Turn on Christmas theme' : 'เปิดธีมคริสต์มาส')}
+                aria-pressed={season === 'christmas'}
+                title={season === 'christmas' ? (lang === 'en' ? 'Christmas theme: On' : 'ธีมคริสต์มาส: เปิดอยู่') : (lang === 'en' ? 'Christmas theme: Off' : 'ธีมคริสต์มาส: ปิดอยู่')}
+                className="lp-only-desktop lp-iconbtn lp-season-toggle"
+              >
+                <NavIcon name="snowflake" size={17} />
+              </button>
+            )}
             <button type="button" onClick={openLogin} className="lp-only-desktop vmx-btn vmx-btn-ghost vmx-btn-sm lp-nav-signin">{t.signIn}</button>
             <button type="button" {...enterIntent} onClick={portal(onEnterApp)} className="vmx-btn vmx-btn-primary vmx-btn-sm lp-nav-start">{t.start}</button>
             <button
@@ -709,12 +723,20 @@ export default function LandingView({
               <NavIcon name={theme === 'dark' ? 'sun' : 'moon'} size={16} />
               {theme === 'dark' ? t.menuThemeLight : t.menuThemeDark}
             </button>
+            {typeof onToggleSeason === 'function' && (
+              <button type="button" onClick={onToggleSeason} aria-pressed={season === 'christmas'} className="vmx-btn vmx-btn-ghost lp-mobile-menu-theme">
+                <NavIcon name="snowflake" size={16} />
+                {season === 'christmas'
+                  ? (lang === 'en' ? 'Standard theme' : 'ใช้ธีมปกติ')
+                  : (lang === 'en' ? 'Christmas theme' : 'ธีมคริสต์มาส')}
+              </button>
+            )}
           </div>
         </div>
       </div>
 
       <LandingBody
-        {...{ t, lang, restReady,
+        {...{ t, lang, restReady, season,
           heroPicked, heroRevealed, heroBookmarked, heroConfidence,
           setHeroPicked, setHeroRevealed, setHeroBookmarked, setHeroConfidence, onCheckHero,
           realSubjects,

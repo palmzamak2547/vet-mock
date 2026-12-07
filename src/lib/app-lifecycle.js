@@ -4,6 +4,7 @@
 // Vite event would turn a rejected import into an undefined module instead.
 import { publishUpdateStatus } from './update-safety.js'
 import { IS_APP } from './native-detect.js'
+import { todayKey } from './study-day.js'
 
 window.addEventListener('vite:preloadError', () => {
   if (navigator.onLine === false) return
@@ -20,9 +21,9 @@ window.addEventListener('vite:preloadError', () => {
 // never competes with first paint, and it never touches a student's own work.
 window.addEventListener('load', () => {
   const sweep = () => {
-    Promise.all([import('./storage-gc.js'), import('./daily-q.js')])
-      .then(([gc, daily]) => {
-        const freed = gc.sweepStaleKeys(window.localStorage, { today: daily.todayKey() });
+    import('./storage-gc.js')
+      .then((gc) => {
+        const freed = gc.sweepStaleKeys(window.localStorage, { today: todayKey() });
         // Outbox records from tabs that were closed or crashed are the other
         // family that accumulates, and nothing swept them until a write
         // failed. The prefix is read off the keys themselves so this module

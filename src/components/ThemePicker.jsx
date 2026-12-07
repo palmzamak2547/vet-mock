@@ -136,7 +136,7 @@ function DesignChoices({ design }) {
   );
 }
 
-export default function ThemePicker({ theme, themePref = theme, setTheme, palette, setPalette, uiLang = 'th', setUiLang }) {
+export default function ThemePicker({ theme, themePref = theme, setTheme, palette, setPalette, season = 'default', setSeasonPref, uiLang = 'th', setUiLang }) {
   const design = useSyncExternalStore(subscribeDesign, readDesign);
   const heading = design === 'glass' ? GLASS_HEAD : HEAD;
   // The pick, not the colour on screen: under 'system' neither สว่าง nor มืด is
@@ -273,6 +273,32 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
             ><NavIcon name="settings" size={15} /> ตามเครื่อง</button>
           </div>
           <DesignChoices design={design} />
+          {setSeasonPref && (
+            <>
+              <div style={heading}>เทศกาล</div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 12 }}>
+                <button
+                  type="button"
+                  onClick={() => choose(() => setSeasonPref('christmas'))}
+                  className={`vmx-chip ${season === 'christmas' ? 'active' : ''}`}
+                  aria-pressed={season === 'christmas'}
+                  style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, padding: '5px 10px' }}
+                >
+                  <span style={{ width: 12, height: 12, borderRadius: '50%', background: 'var(--xmas-swatch-dot, var(--clr-rose))', border: '1px solid var(--clr-border)' }} />
+                  คริสต์มาส
+                </button>
+                <button
+                  type="button"
+                  onClick={() => choose(() => setSeasonPref('off'))}
+                  className={`vmx-chip ${season !== 'christmas' ? 'active' : ''}`}
+                  aria-pressed={season !== 'christmas'}
+                  style={{ fontSize: 14, padding: '5px 10px' }}
+                >
+                  ธีมปกติ
+                </button>
+              </div>
+            </>
+          )}
           <div style={heading}>
             จานสี
           </div>

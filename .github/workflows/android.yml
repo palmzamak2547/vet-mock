@@ -20,6 +20,7 @@ on:
       - 'mobile/**'
       - 'src/lib/native-app.js'
       - 'scripts/app-bundle-manifest.mjs'
+      - 'scripts/android-practice.mjs'
       - '.github/workflows/android.yml'
   # Weekly, so a runner-image or emulator change shows up without a mobile
   # pull request: it broke unseen between 22 Oct and 14 Nov 2026. A red
@@ -67,15 +68,36 @@ jobs:
         working-directory: mobile/android
         run: ./gradlew --no-daemon testReleaseUnitTest assembleRelease bundleRelease
 
-      - name: Sign the measured APK with a throwaway key
+      - name: Test the Android measurement harness
+        run: python3 -m unittest discover -s mobile/scripts -p test_measure.py
+
+      - name: Build a WebView inspection APK for the test emulator only
+        working-directory: mobile/android
+        run: |
+          APK=app/build/outputs/apk/release/app-release-unsigned.apk
+          CONFIG=app/src/main/assets/capacitor.config.json
+          cp "$APK" "$RUNNER_TEMP/vetmock-release-unsigned.apk"
+          cp "$CONFIG" "$RUNNER_TEMP/vetmock-release-config.json"
+          trap 'cp "$RUNNER_TEMP/vetmock-release-config.json" "$CONFIG"; cp "$RUNNER_TEMP/vetmock-release-unsigned.apk" "$APK"' EXIT
+          node -e 'const fs=require("node:fs"),f=process.argv[1],c=JSON.parse(fs.readFileSync(f));c.android.webContentsDebuggingEnabled=true;fs.writeFileSync(f,JSON.stringify(c))' "$CONFIG"
+          ./gradlew --no-daemon assembleRelease
+          cp "$APK" "$RUNNER_TEMP/vetmock-qa-unsigned.apk"
+
+      - name: Sign both APKs with a throwaway key
         run: |
           keytool -genkeypair -keystore ci.jks -alias ci -keyalg RSA -keysize 2048 -validity 2 \
             -storepass ci-only-key -keypass ci-only-key -dname "CN=CI"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/zipalign" -f 4 mobile/android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
           "$BT/apksigner" sign --ks ci.jks --ks-pass pass:ci-only-key --out vetmock-ci.apk aligned.apk
+          "$BT/zipalign" -f 4 "$RUNNER_TEMP/vetmock-qa-unsigned.apk" "$RUNNER_TEMP/vetmock-qa-aligned.apk"
+          "$BT/apksigner" sign --ks ci.jks --ks-pass pass:ci-only-key --out "$RUNNER_TEMP/vetmock-qa.apk" "$RUNNER_TEMP/vetmock-qa-aligned.apk"
           curl -sSfL -o bundletool.jar https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
-          sudo apt-get -y -qq install ffmpeg >/dev/null
+          if ! command -v ffmpeg >/dev/null; then
+            # Hosted images can list package versions the mirrors no longer carry.
+            sudo apt-get -qq update
+            sudo apt-get -y -qq install ffmpeg
+          fi
           python3 -m pip install --quiet pillow
 
       - name: Store feature graphic, drawn from the web's art and font
@@ -107,7 +129,7 @@ jobs:
           # where it stopped to measure-out/failure.txt if it ever stops again.
           disable-animations: false
           emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none -dns-server 8.8.8.8,1.1.1.1
-          script: python3 mobile/scripts/measure.py vetmock-ci.apk measure-out --aab mobile/android/app/build/outputs/bundle/release/app-release.aab --bundletool bundletool.jar
+          script: python3 mobile/scripts/measure.py vetmock-ci.apk measure-out --qa-apk "$RUNNER_TEMP/vetmock-qa.apk" --aab mobile/android/app/build/outputs/bundle/release/app-release.aab --bundletool bundletool.jar
 
       - name: Keep the emulator's crash data
         if: failure()
@@ -122,6 +144,9 @@ jobs:
         run: |
           if [ -f measure-out/results.json ]; then
             python3 mobile/scripts/report.py measure-out/results.json > report.md
+            if [ -f measure-out/failure.txt ]; then
+              { printf '\nMeasurement stopped before completing all checks:\n\n```\n'; cat measure-out/failure.txt; printf '\n```\n'; } >> report.md
+            fi
           else
             {
               echo '## Android app on the emulator: the Measure step failed'

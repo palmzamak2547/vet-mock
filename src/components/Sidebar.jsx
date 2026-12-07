@@ -59,7 +59,7 @@ import Mochi from './Mochi.jsx';
 
 export default function Sidebar({
   view, setView, goHome, setSubject, setPracticeMode, setMode, onMockExam, intentFor,
-  signedIn = false, hasSupabase = true, scaffold = false, selectedYear,
+  signedIn = false, hasSupabase = true, scaffold = false, selectedYear, season = 'default',
 }) {
   // The overflow row reveals the rest of the learn group in place; the search
   // palette is a different tool and stays on its own button.
@@ -125,10 +125,22 @@ export default function Sidebar({
         aria-label="VetMock: หน้าแรก"
       >
         <Wordmark size={24} cycle />
+        {season === 'christmas' && (
+          <span className="vmx-xmas-sidebar-mark" aria-hidden="true">
+            <NavIcon name="pine" size={16} />
+          </span>
+        )}
       </button>
 
       <nav className="vmx-sidebar-nav" aria-label="เมนูหลัก">
-        <p className="vmx-sidebar-heading">เมนู</p>
+        <p className="vmx-sidebar-heading">
+          {season === 'christmas' && (
+            <span className="vmx-xmas-sidebar-glyph" aria-hidden="true">
+              <NavIcon name="snowflake" size={13} />
+            </span>
+          )}
+          เมนู
+        </p>
         {/* The marker is positioned from --vmx-nav-active, so the row
             geometry below is the single source for where it lands.
             'โหมดสอบ' is an action that ends up on the config view, so it has
@@ -162,7 +174,14 @@ export default function Sidebar({
 
         {learn.length > 0 && (
           <>
-            <p className="vmx-sidebar-heading vmx-sidebar-heading-2">เรียน &amp; ทบทวน</p>
+            <p className="vmx-sidebar-heading vmx-sidebar-heading-2">
+              {season === 'christmas' && (
+                <span className="vmx-xmas-sidebar-glyph" aria-hidden="true">
+                  <NavIcon name="bell" size={13} />
+                </span>
+              )}
+              เรียน &amp; ทบทวน
+            </p>
             <div className="vmx-sidebar-list">
               {learn.map(renderLearnRow)}
               {expanded && learnRest.map(renderLearnRow)}
@@ -186,6 +205,11 @@ export default function Sidebar({
 
       <div className="vmx-sidebar-foot">
         <span className="vmx-sidebar-version">v{LATEST_CHANGELOG.version}</span>
+        {season === 'christmas' && (
+          <span className="vmx-xmas-sidebar-foot-tag" aria-hidden="true">
+            <NavIcon name="snowflake" size={13} />
+          </span>
+        )}
         <Mochi size={36} slot="chrome" />
       </div>
     </aside>

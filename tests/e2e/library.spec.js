@@ -72,6 +72,28 @@ test.describe('Study library', () => {
     await expect(page).toHaveURL(/\/app\/library\?q=VCA\+Pharmacology$/);
   });
 
+  test('an empty search announces the result without leaving the search field', async ({ page }) => {
+    await stubVercelAnalytics(page);
+    await page.goto('/app/library');
+    await expect(page.locator('#main')).toBeFocused();
+    const search = page.getByRole('searchbox', { name: 'ค้นหาเอกสารในคลัง' });
+    const statuses = page.locator('#main').getByRole('status');
+    const noResults = 'ไม่พบเอกสารที่ตรงกับที่เลือก';
+
+    await search.fill('zzzz_no_library_document_zzzz');
+    await expect(page.getByText(noResults, { exact: true })).toBeVisible();
+    const status = statuses.filter({ hasText: noResults });
+    await expect(status).toHaveText(noResults);
+    await expect(search).toBeFocused();
+    const announcement = await status.elementHandle();
+
+    await search.fill('VCA Pharmacology');
+    await expect(statuses.filter({ hasText: /^พบ \d+ รายการ$/ })).toHaveCount(1);
+    expect(await announcement.evaluate((el) => ({ mounted: el.isConnected, text: el.textContent })))
+      .toEqual({ mounted: true, text: '' });
+    await expect(search).toBeFocused();
+  });
+
   // The shell moves focus to the page one frame after a page change. On a slow phone that frame can
   // come after the student has tapped a field of the new page, and it used to take the focus away:
   // the keyboard closed and what was typed went nowhere. The frame is held here so the order is the

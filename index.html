@@ -51,7 +51,14 @@
           d.setAttribute('data-theme', t);
           if (chosen) d.setAttribute('data-theme-chosen', chosen);
           d.style.colorScheme = t;
-          d.style.background = t === 'dark' ? '#1a1612' : '#f6efe4';
+          var sRaw = localStorage.getItem('vmx-season-pref');
+          var sPref = sRaw ? JSON.parse(sRaw) : 'auto';
+          var sq = new URLSearchParams(location.search).get('season');
+          var bkk = new Date(Date.now() + 7 * 3600000);
+          var inXmas = (bkk.getUTCMonth() + 1) === 12 && bkk.getUTCDate() >= 1 && bkk.getUTCDate() <= 26;
+          var xmasOn = sq === 'christmas' || (sq !== 'off' && (sPref === 'christmas' || (sPref !== 'off' && inXmas)));
+          if (xmasOn) d.setAttribute('data-season', 'christmas');
+          d.style.background = xmasOn ? (t === 'dark' ? '#141917' : '#faf5ef') : (t === 'dark' ? '#1a1612' : '#f6efe4');
           if (d.dataset.design === 'glass') {
             var palette = JSON.parse(localStorage.getItem('vmx-palette'));
             if (typeof palette === 'string' && palette !== 'default') d.dataset.palette = palette;

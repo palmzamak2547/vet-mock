@@ -669,7 +669,9 @@ async function index(subject) {
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `${subject}.generated.js`);
   // A subject with nothing published has no file: the app then asks for nothing on its questions.
-  if (Object.keys(q).length) fs.writeFileSync(file, `${GENERATED}export const EVIDENCE = ${JSON.stringify({ docs, q })};\n`);
+  const extra = fs.existsSync(path.join(dir, `${subject}.excerpts.js`))
+    ? `export { EXCERPTS } from './${subject}.excerpts.js';\n` : '';
+  if (Object.keys(q).length || extra) fs.writeFileSync(file, `${GENERATED}${extra}export const EVIDENCE = ${JSON.stringify({ docs, q })};\n`);
   else fs.rmSync(file, { force: true });
   writeLoaders(dir);
   const filed = new Set(Object.values(q).flatMap((row) => [row, ...(row[6] || [])].map((p) => `${p[0]}:${p[1]}`)));

@@ -27,7 +27,7 @@ import { resolve, join, sep } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const BASELINE_PATH = resolve(ROOT, 'docs/css-token-baseline.json');
-const STYLESHEETS = ['src/styles.css', 'src/styles-landing.css', 'src/styles-wiki.css', 'src/styles-connect.css', 'src/styles-gate.css'];
+const STYLESHEETS = ['src/styles.css', 'src/styles-landing.css', 'src/styles-wiki.css', 'src/styles-connect.css', 'src/styles-gate.css', 'src/themes/christmas/tokens.css', 'src/themes/christmas/surfaces.css'];
 
 // The glass overlay supplies tokens and is also checked for bad references.
 const TOKEN_DEFINITIONS = [

@@ -156,3 +156,14 @@
 @supports not (aspect-ratio: 1) {
   .vmx-evi-frame, .vmx-evi-ask { display: none; }
 }
+
+.vmx-evi-quote { margin: var(--space-2) 0; }
+.vmx-evi-quote mark {
+  color: var(--clr-ink);
+  background: color-mix(in srgb, var(--clr-gold-soft) 70%, var(--clr-surface));
+  text-decoration: underline var(--clr-sage) 2px;
+  text-underline-offset: 0.2em;
+}
+
+/* Keep the next-question control still while the requested text is read. */
+.vmx-evi-indexed { block-size: 5em; overflow: auto; }

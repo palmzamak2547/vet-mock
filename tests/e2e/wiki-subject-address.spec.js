@@ -14,11 +14,43 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('a subject address opens the wiki index at that subject and keeps the address', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('vmx-wiki-q', 'no-matching-wiki-topic'));
   await page.goto('/wiki/com5');
   const section = page.locator('#wiki-subject-com5');
+  await expect(page.getByRole('searchbox', { name: 'ค้นหาในวิกิ' })).toHaveValue('');
   await expect(section).toBeVisible();
   await expect(section).toBeInViewport();
   await expect(page).toHaveURL(/\/wiki\/com5$/);
+});
+
+test('Back from an article restores its addressed subject and Forward reopens the article', async ({ page }) => {
+  await page.goto('/wiki/com5');
+  const section = page.locator('#wiki-subject-com5');
+  await section.locator('.vw-topic').first().click();
+  await expect(page.locator('.vw-article')).toBeVisible();
+  const article = page.url();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/wiki\/com5$/);
+  await expect(section.getByRole('button', { expanded: true })).toBeVisible();
+  await expect(section).toBeInViewport();
+  await page.goForward();
+  await expect(page).toHaveURL(article);
+  await expect(page.locator('.vw-article')).toBeVisible();
+});
+
+test('a search survives reload on its own index without replacing the plain wiki search', async ({ page }) => {
+  const search = page.getByRole('searchbox', { name: 'ค้นหาในวิกิ' });
+  await page.goto('/wiki');
+  await search.fill('rabies');
+  await page.reload();
+  await expect(search).toHaveValue('rabies');
+  await page.goto('/wiki/com5');
+  await expect(search).toHaveValue('');
+  await search.fill('vaccine');
+  await page.reload();
+  await expect(search).toHaveValue('vaccine');
+  await page.goto('/wiki');
+  await expect(search).toHaveValue('rabies');
 });
 
 test('an unknown subject falls back to the plain index', async ({ page }) => {
