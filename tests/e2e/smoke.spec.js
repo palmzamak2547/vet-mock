@@ -542,10 +542,10 @@ test.describe('VetMock smoke flow', () => {
     test.skip(!testInfo.project.name.includes('mobile'), 'the pill is the phone layout');
     await page.goto('/wiki/com5/rabies');
     await expect(page.getByRole('heading', { level: 1, name: /Rabies/i })).toBeVisible({ timeout: 10_000 });
-    // The article is in the DOM before the first frame is drawn, and the app
-    // puts a newly opened view at the top on that frame (App.jsx ViewEntry):
-    // a scroll before it is undone, as it would be for a reader who could
-    // scroll before anything was on screen. Two frames, then scroll.
+    // The article is in the DOM before the first frame is drawn. Until 5.337.2
+    // the app put a newly opened view at the top on that frame (App.jsx
+    // ViewEntry) and a scroll before it was undone; it now does so before the
+    // frame. The two frames stay as a margin, then scroll.
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     await page.evaluate(() => document.getElementById('com5--rabies--diagnosis').scrollIntoView({ block: 'start' }));
     const pill = page.locator('.vmx-wiki-toc-return');

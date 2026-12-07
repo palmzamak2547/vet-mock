@@ -72,6 +72,15 @@ test('the gate never shows the app before it knows, and opens a saved member off
   assert.equal(s({ user: gmail, verdict: 'unknown', remembered: true }), 'open', 'offline, an account the server let in before opens');
 });
 
+// The landing's copy assumes the wall while the gate does. Keyed on enforce === true, a first visit read
+// "no sign-up needed" until the switch answered, then the Chula line: on a 360 px phone one more line,
+// and the buttons below moved down 27 px (vetmock.com, 8 Dec 2026, the answer held 1.5 s).
+test('until the switch answers, the landing speaks of the Chula sign-in, as the gate waits for it', () => {
+  assert.equal(gateState({ configured: true, enforce: 'pending', loading: false, user: null }), 'checking');
+  const app = readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8');
+  assert.match(app, /chulaOnly=\{wall\.enforce !== false\}/);
+});
+
 test('the device remembers the switch and the accounts the server let in', () => {
   const store = memoryStore();
   assert.equal(rememberedEnforce(store), null);

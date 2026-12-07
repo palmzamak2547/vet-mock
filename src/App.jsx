@@ -297,20 +297,37 @@ function offerBankRetry() {
 // The rest page's two doors (see vmxRestReturn in setView).
 const REST_TOOLS = new Set(['pomodoro', 'offline-game']);
 
+// Where a view opens: at the top, or where the app puts it back (returnScrollRef
+// holds a saved place, or top null for a history step). A shared VetWiki link
+// to a section (/wiki/com5/rabies#...) scrolls itself once the article has loaded.
+function placeView(view, entry) {
+  if (entry?.top == null && (view === 'wiki' || view === 'knowledge') && window.location.hash.length > 1) return;
+  const top = entry?.top ?? 0;
+  try { window.scrollTo({ top, behavior: 'instant' }); }
+  catch { window.scrollTo(0, top); }
+}
+
 // Mount inside the view's Suspense boundary: a cold chunk must finish before
 // the browser can restore a long page's scroll position.
+// The view is placed before its first frame is drawn. Placed a frame later, it
+// first drew at the old page's offset and then jumped, and a scroll made in
+// that frame was undone (a phone spec failed 4 runs in 8 on WebKit, 8 Dec 2026).
+// Suspense runs layout effects again when a boundary shows its content again:
+// once per view. A saved place or a history step is placed again a frame later:
+// the page may not have had its height yet, and the browser puts an entry's own
+// scroll back after popstate's handlers, over what they set.
 function ViewEntry({ view, returnScrollRef }) {
+  const placed = useRef(null);
+  useLayoutEffect(() => {
+    if (placed.current === view) return;
+    placed.current = view;
+    placeView(view, returnScrollRef.current?.view === view ? returnScrollRef.current : null);
+  }, [view, returnScrollRef]);
   useEffect(() => {
     const id = requestAnimationFrame(() => {
-      const saved = returnScrollRef.current?.view === view ? returnScrollRef.current.top : null;
+      const entry = returnScrollRef.current?.view === view ? returnScrollRef.current : null;
       returnScrollRef.current = null;
-      // A shared VetWiki link to a section (/wiki/com5/rabies#...) scrolls
-      // itself once the article has loaded. This frame often comes after
-      // that, and put the reader back at the top.
-      if (saved == null && (view === 'wiki' || view === 'knowledge') && window.location.hash.length > 1) return;
-      const top = saved ?? 0;
-      try { window.scrollTo({ top, behavior: 'instant' }); }
-      catch { window.scrollTo(0, top); }
+      if (entry) placeView(view, entry);
     });
     return () => cancelAnimationFrame(id);
   }, [view, returnScrollRef]);
@@ -918,6 +935,10 @@ export default function App() {
       if (viewRef.current === 'notes' && next === notesReturnRef.current.view
         && window.location.pathname === notesReturnRef.current.path) {
         returnScrollRef.current = { view: next, top: notesReturnRef.current.top };
+      } else if (next !== viewRef.current) {
+        // ViewEntry places the view again a frame later, over the entry's own
+        // scroll that the browser puts back after this handler.
+        returnScrollRef.current = { view: next, top: null };
       }
       if (next === 'notes') {
         notesReturnRef.current = notesReturnFrom(event.state);
@@ -946,6 +967,7 @@ export default function App() {
         && (!sessionRef.current?.questions?.length || finishingRef.current || completedAtRef.current != null)) {
         try { window.history.replaceState({ ...(window.history.state || {}), vmxView: 'home' }, '', '/'); } catch {}
         viewRef.current = 'home';
+        returnScrollRef.current = { view: 'home', top: null };
         withTransition(() => setViewRaw('home'));
         return;
       }
@@ -3411,7 +3433,9 @@ export default function App() {
   };
 
   // Behind the wall the landing's buttons lead to sign-in first: an exam started
-  // as a guest could not be submitted by the account that signs in.
+  // as a guest could not be submitted by the account that signs in. Its copy
+  // assumes the wall until the switch answers, as the gate does ('checking'):
+  // keyed on === true, a first visit read "no sign-up needed", then the Chula line.
   const landingLocked = wall.state !== 'open';
   const toWall = () => leaveLandingTo('home');
   if (view === 'landing') {
@@ -3427,7 +3451,7 @@ export default function App() {
             onStartPanic={landingLocked ? toWall : (timeKey) => goLanding({ kind: 'panic', timeKey })}
             onOpenLab={landingLocked ? toWall : () => goLanding({ kind: 'lab' })}
             onPickSubject={landingLocked ? toWall : landingPickSubject}
-            chulaOnly={wall.enforce === true}
+            chulaOnly={wall.enforce !== false}
             onOpenAuth={landingOpenAuth}
             onSignIn={wall.enforce === true ? () => leaveLandingTo('home') : undefined}
             onGoogle={() => { signInWithGoogle().catch(() => landingOpenAuth()); }}

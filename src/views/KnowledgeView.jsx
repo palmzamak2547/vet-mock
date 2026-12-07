@@ -1441,9 +1441,10 @@ export default function KnowledgeView({ subject, topic, openNonce = 0, setView, 
 
   // Runs after the index has rendered the asked-for subject open.
   // Entering from a subject address the scroll waits two frames: App's
-  // ViewEntry puts the page at the top one frame after mount, and a scroll
-  // made before that was undone (/wiki/com5 stayed at the top on the build,
-  // 11 Nov 2026).
+  // ViewEntry put the page at the top a frame after mount until 5.337.2, and
+  // a scroll made before that was undone (/wiki/com5 stayed at the top on the
+  // build, 11 Nov 2026). It now places the page before the first frame; the
+  // wait stays as a margin.
   useEffect(() => {
     if (!indexFocus || typeof document === 'undefined') return undefined;
     const fromAddress = indexFocus.nonce === 'address';
