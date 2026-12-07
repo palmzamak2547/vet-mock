@@ -1178,13 +1178,28 @@ html.lp-vt-fade::view-transition-new(root) { animation: lp-vt-in .32s ease .06s 
   box-shadow: var(--g-elev-2);
   transition: none;
 }
-:root[data-design="glass"] .lp-root p,
-:root[data-design="glass"] .lp-root li,
-:root[data-design="glass"] .lp-root dd,
-:root[data-design="glass"] .lp-root dt {
+/* As in styles-glass.css: a floor for text with no size of its own, so each class keeps its size.
+   The Thai captions set under 14 px reach it; the English kicker and credit stay Latin micro labels. */
+:where(:root[data-design="glass"] .lp-root p), :where(:root[data-design="glass"] .lp-root li),
+:where(:root[data-design="glass"] .lp-root dd), :where(:root[data-design="glass"] .lp-root dt) {
   font-size: max(var(--text-sm), 1em);
   line-height: max(1.5em, 1lh);
 }
+/* Each lift has the specificity of the rule above that sizes its class, and comes later, so it replaces that
+   size and nothing else. A context rule that already wins in Classic still wins: .lp-how-step p sets the step
+   visuals' labels at the step's 16 to 18 px, and a lift must never shrink text. */
+:where(:root[data-design="glass"] .lp-root:lang(th)) :is(.lp-kicker, .lp-mobile-menu-context, .lp-qcard-note,
+  .lp-qcard-src, .lp-qcard-kept, .lp-wall-drag, .lp-vis-label, .lp-vis-note, .lp-countdown-line, .lp-foot-small,
+  .lp-cookie-body, .lp-login-side-head, .lp-login-fine),
+:where(:root[data-design="glass"] .lp-root:lang(th)) :is(.lp-stats dt, .lp-inapp p),
+:where(:root[data-design="glass"] .lp-root:lang(th)) .lp-atlas .lp-atlas-credit,
+:where(:root[data-design="glass"] .lp-root:lang(th)) .lp-night-pick p:first-child {
+  font-size: var(--text-sm);
+}
+/* A Thai line breaks between phrases: the top line's pill at 360 px, and a stat label at 14 px
+   (หัวข้อมีโน้ต / พร้อมที่มา, not พร้อม / ที่มา). */
+:root[data-design="glass"] :is(.lp-eyebrow, .lp-stats dt) { text-wrap: balance; }
+:root[data-design="glass"] .lp-eyebrow .lp-phrase { white-space: nowrap; }
 :root[data-design="glass"] :is(.lp-bar-track, .lp-qcard-bar) {
   height: 6px;
   border: 0;
