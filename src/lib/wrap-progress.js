@@ -10,13 +10,18 @@
 // ============================================================
 
 /** The band an item must cross to be "the one being read": from just under
- *  the sticky bars down to the upper half of the screen. Its top is the items'
- *  own scroll-margin, the line a jump lands an item on, plus a little: 56 + 8
+ *  the sticky bars down to 45% of the screen. Its top is the items' own
+ *  scroll-margin, the line a jump lands an item on, plus a little: 56 + 8
  *  under the classic index, 124 + 8 where the new design pins the index under
- *  its glass header. An item hidden behind the bars is never the one read. */
-export function readingBand(scrollMargin) {
+ *  its glass header. An item hidden behind the bars is never the one read.
+ *  On a short screen (a phone on its side, under the new design's two bars)
+ *  45% falls above that top and no item would ever be read, so the band keeps
+ *  at least 48 px, which no 10 px gap between two items can fall through. */
+export function readingBand(scrollMargin, height) {
   const margin = Number.isFinite(scrollMargin) && scrollMargin >= 0 ? Math.round(scrollMargin) : 56;
-  return `-${margin + 8}px 0px -55% 0px`;
+  const top = margin + 8;
+  if (!(height > 0) || height * 0.45 >= top + 48) return `-${top}px 0px -55% 0px`;
+  return `-${top}px 0px ${-Math.max(0, Math.floor(height - top - 48))}px 0px`;
 }
 
 /**

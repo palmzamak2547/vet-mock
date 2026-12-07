@@ -300,23 +300,38 @@ export default function WrapUpView({ subject, subjectName = '', goBack, onStartT
   // scroll listener). Without the observer the strip simply stays on item 1.
   const [here, setHere] = useState(0);
   const indexRef = useRef(null);
+  // New items start the strip at item 1. A design change or a turned phone keeps the item being read: the
+  // observer below is set again then, and its first report names that item.
+  useEffect(() => { setHere(0); }, [data, shownMode, settled]);
   // The bars differ by design (the new one pins the index under its glass header), so the band is read off the
-  // items' own scroll-margin and set again when the design changes.
+  // items' own scroll-margin and the screen's height, and set again when either changes.
   const design = useSyncExternalStore(subscribeDesign, readDesign);
   useEffect(() => {
-    setHere(0);
     if (!data || typeof IntersectionObserver === 'undefined') return undefined;
-    const inBand = new Set();
-    const first = document.querySelector('.vmx-wrap-item[data-n]');
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        const n = Number(e.target.dataset.n);
-        if (e.isIntersecting) inBand.add(n); else inBand.delete(n);
-      }
-      setHere((last) => currentItem(inBand, last));
-    }, { rootMargin: readingBand(first ? parseFloat(getComputedStyle(first).scrollMarginTop) : NaN), threshold: 0 });
-    document.querySelectorAll('.vmx-wrap-item[data-n]').forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    let io = null;
+    let band = '';
+    let frame = 0;
+    const watch = () => {
+      frame = 0;
+      const items = document.querySelectorAll('.vmx-wrap-item[data-n]');
+      const next = readingBand(items[0] ? parseFloat(getComputedStyle(items[0]).scrollMarginTop) : NaN, window.innerHeight);
+      if (io && next === band) return;
+      io?.disconnect();
+      band = next;
+      const inBand = new Set();
+      io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          const n = Number(e.target.dataset.n);
+          if (e.isIntersecting) inBand.add(n); else inBand.delete(n);
+        }
+        setHere((last) => currentItem(inBand, last));
+      }, { rootMargin: band, threshold: 0 });
+      items.forEach((el) => io.observe(el));
+    };
+    watch();
+    const onResize = () => { if (!frame) frame = requestAnimationFrame(watch); };
+    window.addEventListener('resize', onResize);
+    return () => { window.removeEventListener('resize', onResize); cancelAnimationFrame(frame); io?.disconnect(); };
   }, [data, shownMode, settled, design]);
   // The strip follows: the marked chip is brought into view inside the strip
   // only (never the page), and only when it is out of sight.

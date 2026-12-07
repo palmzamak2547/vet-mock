@@ -97,6 +97,33 @@ for (const mode of ['full', 'keys']) {
   });
 }
 
+// A phone on its side: under the new design's two bars the band starts 132 px down, and 45% of a 280 px
+// screen ends above that, so the band keeps 48 px (lib/wrap-progress.js). A switch of design from another
+// tab sets the band again without sending the strip back to item 1.
+test('the strip follows on a phone on its side, and keeps its place through a design switch', async ({ page, context }) => {
+  await page.setViewportSize({ width: 664, height: 280 });
+  await openSwineFinal(page, context);
+  const total = await page.locator('.vmx-wrap-item').count();
+  const where = page.locator('.vmx-wrap-where');
+  await expect(where).toHaveText(`1 จาก ${total}`);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await page.locator('.vmx-wrap-item').nth(4).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await expect(where).toHaveText(`5 จาก ${total}`);
+  const said = await where.evaluateHandle((el) => {
+    const log = [];
+    new MutationObserver(() => log.push(el.textContent)).observe(el, { childList: true, characterData: true, subtree: true });
+    return log;
+  });
+  await page.evaluate(() => {
+    localStorage.setItem('vmx-design', 'classic');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'vmx-design', newValue: 'classic', storageArea: localStorage }));
+  });
+  await expect(page.locator('html')).toHaveAttribute('data-design', 'classic');
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await expect(where).toHaveText(new RegExp(`^([2-9]|\\d{2,}) จาก ${total}$`));
+  expect(await said.jsonValue()).not.toContain(`1 จาก ${total}`);
+});
+
 // The Swine final's overview ran 11 lines on a phone and pushed every item below the first screen. Any overview
 // longer than four lines on screen opens folded to two, with "อ่านต่อ" for the rest (lib/wrap-intro.js).
 test('a long overview opens folded to two lines, and the first item is on the first screen', async ({ page, context }) => {
