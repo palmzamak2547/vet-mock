@@ -17,6 +17,29 @@ async function ready(page) {
   await expect(page.locator('[data-atlas-state]')).toHaveAttribute('data-atlas-state', 'ready', { timeout: 30000 });
 }
 const labelsToggle = (page) => page.getByRole('checkbox', { name: 'แสดงป้ายชื่อบนโมเดล' });
+// The text names on screen, each with its box.
+const textBoxes = (page) => page.locator(LABEL).evaluateAll((nodes) => nodes
+  .filter((n) => getComputedStyle(n).display !== 'none' && !n.classList.contains('is-dot'))
+  .map((n) => { const r = n.getBoundingClientRect(); return { text: n.textContent, l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
+function crossings(boxes) {
+  const found = [];
+  for (let i = 0; i < boxes.length; i += 1) {
+    for (let j = i + 1; j < boxes.length; j += 1) {
+      const a = boxes[i]; const b = boxes[j];
+      if (a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5) found.push(`${a.text} x ${b.text}`);
+    }
+  }
+  return found;
+}
+// The names that are not where they were, by more than a pixel.
+const movedNames = (placed, again) => again.filter((box) => {
+  const before = placed.find((p) => p.text === box.text);
+  return !before || Math.abs(box.l - before.l) > 1 || Math.abs(box.t - before.t) > 1;
+}).map((box) => box.text);
+const settle = (page) => page.evaluate(async () => {
+  await document.fonts.ready;
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+});
 
 test('labels render on the visible dog and answer the existing controls', async ({ page }) => {
   const errors = [];
@@ -39,18 +62,9 @@ test('labels render on the visible dog and answer the existing controls', async 
   // Every name on screen is text, and no two names cross (a crowded name moves
   // to another side of its point or out along a leader line).
   await expect(page.locator(`${LABEL}.is-dot`)).toHaveCount(0);
-  const boxes = await page.locator(`${LABEL}`).evaluateAll((nodes) => nodes
-    .filter((n) => getComputedStyle(n).display !== 'none')
-    .map((n) => { const r = n.getBoundingClientRect(); return { text: n.textContent, l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
+  const boxes = await textBoxes(page);
   expect(boxes.length).toBeGreaterThanOrEqual(10);
-  const crossings = [];
-  for (let i = 0; i < boxes.length; i += 1) {
-    for (let j = i + 1; j < boxes.length; j += 1) {
-      const a = boxes[i]; const b = boxes[j];
-      if (a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5) crossings.push(`${a.text} x ${b.text}`);
-    }
-  }
-  expect(crossings).toEqual([]);
+  expect(crossings(boxes)).toEqual([]);
   // Orbiting keeps the layer alive (the scene fires a fresh payload per render).
   await page.locator('.vmx-atlas-interaction').first().hover({ position: { x: 200, y: 200 } });
   await page.mouse.down();
@@ -81,6 +95,62 @@ test('labels render on the visible dog and answer the existing controls', async 
   await expect(page.locator('.vmx-atlas-detail-title em[lang="la"]')).toHaveText('Cor');
   await search.fill('');
   expect(errors).toEqual([]);
+});
+
+test('names measured before the web font arrives are placed again when it does', async ({ page }) => {
+  // Hold every web font until the names are on screen, so they are first
+  // measured in the fallback font. The scene is idle by then and draws no
+  // frame of its own to correct them.
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  let fontsHeld = 0;
+  await page.route(/\.woff2(\?.*)?$/, async (route) => {
+    fontsHeld += 1;
+    await held;
+    await route.continue();
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openAtlas(page);
+  await ready(page);
+  await page.locator('details.vmx-atlas-visibility > summary').click();
+  await expect(page.locator(`${LABEL}:not(.is-dot)`).first()).toBeVisible();
+  expect(fontsHeld).toBeGreaterThan(0);
+  release();
+  await settle(page);
+  const placed = await textBoxes(page);
+  expect(placed.length).toBeGreaterThanOrEqual(10);
+  expect(crossings(placed)).toEqual([]);
+  // Off and on again measures every name afresh: each must land where it is.
+  await labelsToggle(page).uncheck();
+  await labelsToggle(page).check();
+  await expect(page.locator(`${LABEL}:not(.is-dot)`)).toHaveCount(placed.length);
+  expect(movedNames(placed, await textBoxes(page))).toEqual([]);
+});
+
+test.describe('with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('names keep their places when the labels are turned off and on', async ({ page }) => {
+    // The reduced-motion rule turns every style change into a 0.01 ms
+    // transition. A name turning back from a dot was read mid-change, without
+    // its padding, and placed as if it were smaller than it is.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openAtlas(page);
+    await ready(page);
+    await page.locator('details.vmx-atlas-visibility > summary').click();
+    await expect(page.locator(`${LABEL}:not(.is-dot)`).first()).toBeVisible();
+    await settle(page);
+    const placed = await textBoxes(page);
+    expect(placed.length).toBeGreaterThanOrEqual(10);
+    expect(crossings(placed)).toEqual([]);
+    await labelsToggle(page).uncheck();
+    await labelsToggle(page).check();
+    await expect(page.locator(`${LABEL}:not(.is-dot)`)).toHaveCount(placed.length);
+    await settle(page);
+    const again = await textBoxes(page);
+    expect(crossings(again)).toEqual([]);
+    expect(movedNames(placed, again)).toEqual([]);
+  });
 });
 
 test('labels hide for recall and static mode, and fade while exploded', async ({ page }) => {

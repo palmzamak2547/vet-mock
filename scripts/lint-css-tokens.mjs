@@ -29,8 +29,14 @@ const ROOT = resolve(import.meta.dirname, '..');
 const BASELINE_PATH = resolve(ROOT, 'docs/css-token-baseline.json');
 const STYLESHEETS = ['src/styles.css', 'src/styles-landing.css', 'src/styles-wiki.css', 'src/styles-connect.css', 'src/styles-gate.css', 'src/themes/christmas/tokens.css', 'src/themes/christmas/surfaces.css'];
 
+// The glass overlay supplies tokens and is also checked for bad references.
+const TOKEN_DEFINITIONS = [
+  ...STYLESHEETS, 'src/styles-glass-shell.css', 'src/styles-glass.css', 'src/styles-bench.css',
+  'src/styles-heatmap.css', 'src/styles-summary.css', 'src/styles-wrap.css',
+];
+
 function definedTokens() {
-  const css = STYLESHEETS
+  const css = TOKEN_DEFINITIONS
     .map((f) => { try { return fs.readFileSync(join(ROOT, f), 'utf8'); } catch { return ''; } })
     .join('\n');
   return new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/gi)].map((m) => m[1]));
@@ -88,7 +94,7 @@ for (const [token, rec] of found) {
   if (rec.noFallback > 0) {
     failures.push(`${token} is used ${rec.noFallback}× WITHOUT a fallback (${[...rec.files].join(', ')})`);
   } else if (!known.has(token)) {
-    failures.push(`${token} is not defined in ${STYLESHEETS.join(' or ')} (${[...rec.files].join(', ')})`);
+    failures.push(`${token} is not defined in ${TOKEN_DEFINITIONS.join(' or ')} (${[...rec.files].join(', ')})`);
   }
 }
 const gone = [...known].filter((t) => !found.has(t));

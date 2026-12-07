@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { currentItem, progressLabel, READING_BAND } from '../../src/lib/wrap-progress.js';
+import { currentItem, progressLabel, readingBand } from '../../src/lib/wrap-progress.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
@@ -24,11 +24,34 @@ test('the count is from one, bounded, and says nothing for an empty page', () =>
   assert.equal(progressLabel(0, 0), '');
 });
 
-test('the band starts under the sticky index, so an item hidden by the bar is not the one being read', () => {
-  const top = Number(/^-(\d+)px/.exec(READING_BAND)[1]);
+test('the band starts under the sticky bars, so an item hidden by them is not the one being read', () => {
+  const parse = (band) => /^-(\d+)px 0px (-55%|-?\d+px) 0px$/.exec(band);
+  const top = (margin) => Number(parse(readingBand(margin))[1]);
   const css = read('src/styles.css');
   const margin = Number(/\.vmx-wrap-item \{[^}]*scroll-margin-top: (\d+)px/.exec(css)[1]);
-  assert.ok(top >= margin, `band top ${top}px is above the ${margin}px the sticky bar covers`);
+  assert.equal(top(margin), 64, 'the classic index: 56 px plus 8, as before');
+  // The new design pins the index under its glass header (56 + 44 + 24 px on CI, 2026-12-07): the band follows.
+  assert.match(read('src/styles-wrap.css'), /:root\[data-design="glass"\] \.vmx-wrap-item \{\s*scroll-margin-top: calc\(/);
+  assert.equal(top(124), 132);
+  for (const bad of [NaN, -5, undefined]) assert.equal(top(bad), 64, `${bad} falls back to the classic band`);
+  // A phone held upright keeps main's band, down to 45% of the screen.
+  assert.equal(readingBand(56, 664), '-64px 0px -55% 0px');
+  assert.equal(readingBand(124, 664), '-132px 0px -55% 0px');
+  // On its side, under the new design's bars, 45% of 320 px is 144, above the 132 px top: the band keeps 48 px.
+  assert.equal(readingBand(124, 320), '-132px 0px -140px 0px');
+  for (const m of [56, 124]) {
+    for (let h = m + 8 + 48; h <= 1400; h++) {
+      const [, t, b] = parse(readingBand(m, h));
+      const end = b === '-55%' ? h * 0.45 : h + parseInt(b, 10);
+      assert.ok(end - Number(t) >= 48 && end <= h, `margin ${m}, screen ${h}: band ${t} to ${end}`);
+    }
+  }
+  const view = read('src/views/WrapUpView.jsx');
+  assert.match(view, /readingBand\(items\[0\] \? parseFloat\(getComputedStyle\(items\[0\]\)\.scrollMarginTop\) : NaN, window\.innerHeight\)/);
+  assert.match(view, /\}, \[data, shownMode, settled, design\]\);/, 'a design change sets the band again');
+  assert.match(view, /window\.addEventListener\('resize', onResize\)/, 'a turned phone sets the band again');
+  assert.match(view, /useEffect\(\(\) => \{ setHere\(0\); \}, \[data, shownMode, settled\]\);/, 'only new items restart the strip');
+  assert.equal(view.match(/setHere\(0\)/g).length, 1, 'a design change or a resize keeps the item being read');
 });
 
 test('the view observes items, never the scroll, and respects reduced motion per effect', () => {

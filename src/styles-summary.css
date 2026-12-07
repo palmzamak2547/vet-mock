@@ -1,0 +1,40 @@
+/* Reading progress across a lecture summary, and the arrival of each block as
+   it scrolls in. The reveal class is only ever applied by JS when an observer
+   exists to take it off again, so a failure leaves the text plainly visible. */
+.vmx-summary-progress {
+  height: 2px;
+  background: var(--clr-border);
+  overflow: hidden;
+}
+.vmx-summary-progress > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--clr-gold-text), var(--clr-sage-text));
+}
+.vmx-summary-progress > span.is-eased { transition: transform 140ms var(--ease-out); }
+
+.vmx-summary-body > .vmx-reveal {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out);
+}
+.vmx-summary-body > .vmx-reveal.is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .vmx-summary-body > .vmx-reveal { opacity: 1; transform: none; transition: none; }
+  .vmx-summary-progress > span.is-eased { transition: none; }
+}
+
+:root[data-design="glass"] .vmx-summary-modal { --summary-head-bg: var(--g-flat); }
+
+@media (max-width: 640px) {
+  :root[data-design="glass"] .vmx-summary-modal {
+    --summary-head-pad: var(--space-3);
+    --summary-head-gap: var(--space-2);
+    --summary-title-flex: 1 1 100%;
+    --summary-format-layout: grid;
+    --summary-format-gap: var(--space-1);
+  }
+}

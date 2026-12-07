@@ -88,7 +88,8 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
       if (samePassage) start?.scrollIntoView({ block: 'start' });
       else window.scrollTo(0, 0);
     }
-    if (motionIsReduced() || typeof el.animate !== 'function') return;
+    // The new design keeps the question still; its press and progress motion carry the change.
+    if (el.closest('[data-design=glass]') || motionIsReduced() || typeof el.animate !== 'function') return;
     const back = currentIdx < from.index;
     const animation = el.animate([
       { opacity: .6, transform: 'translateX(' + (back ? -8 : 8) + 'px)' },
@@ -123,7 +124,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
 
   return (
     <>
-      <div className="vmx-exam-top">
+      <div className="vmx-exam-top" data-vmx-timed={useTimer ? '' : undefined}>
         <div className="vmx-exam-top-left">
         {goHome && (
           <button
@@ -329,7 +330,8 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
                       ยังไม่ได้ตอบอีก {remaining} ข้อ — ถ้าส่งตอนนี้ ข้อที่เว้นจะไม่ได้คะแนน
                     </p>
                   )}
-                  <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
+                  {/* Submit stays first: the dialog's focus lands on the first button, and the order is the one students know. */}
+                  <div className="vmx-confirm-actions">
                     <button
                       type="button"
                       className="vmx-btn vmx-btn-primary"
@@ -337,7 +339,6 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
                       // It takes focus as it opens: a key still held from the press that
                       // opened the dialog repeats onto it and must not submit the paper.
                       onKeyDown={(e) => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); }}
-                      style={{ flex: '1 1 140px' }}
                       autoFocus
                     >
                       ส่งข้อสอบ
@@ -346,7 +347,6 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
                       type="button"
                       className="vmx-btn vmx-btn-ghost"
                       onClick={() => setConfirmSubmit(false)}
-                      style={{ flex: '1 1 140px' }}
                     >
                       กลับไปตรวจ
                     </button>
@@ -387,7 +387,7 @@ function NavGrid({ questions, answers, bookmarks, currentIdx, onJump, onClose })
             </div>
           </div>
           <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontVariantNumeric: 'tabular-nums' }}>
-            ตอบแล้ว <strong style={{ color: 'var(--clr-sage-text)' }}>{answered}</strong>/{questions.length}, เหลือ {remaining}
+            ตอบแล้ว <strong className="vmx-exam-map-count">{answered}</strong>/{questions.length}, เหลือ {remaining}
           </div>
         </div>
 

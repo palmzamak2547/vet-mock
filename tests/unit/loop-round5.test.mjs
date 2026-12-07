@@ -21,7 +21,7 @@ test('SR previews read the live record, grading dispatches the event once, the b
   // session length, so liveCard is undefined and previewIntervals(undefined)
   // throws under the default SM-2 scheduler: the finished screen crashed when
   // the call sat above this early return (2500b430 shipped it that way).
-  const sessionEnd = s.indexOf('if (!currentQ || currentIdx >= sessionCards.length) {');
+  const sessionEnd = s.search(/\/\/ Session complete\s+if \(!currentQ\) \{/);
   assert.ok(sessionEnd > -1, 'the session-complete early return is still where this test looks for it');
   assert.ok(s.indexOf('previewIntervals(liveCard, ') > sessionEnd, 'previewIntervals must run after the session-complete return, when liveCard exists');
   assert.equal(s.includes('previewInterval(currentCard,'), false);

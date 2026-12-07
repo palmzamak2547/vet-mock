@@ -1014,9 +1014,9 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
         <div className="vmx-welcome-banner" style={{
           marginBottom: 16,
           padding: '12px 14px',
-          borderRadius: 12,
-          background: 'var(--clr-surface)',
-          border: '1px solid var(--clr-border)',
+          borderRadius: 'var(--g-plate-radius, 12px)',
+          background: 'var(--g-plate-bg, var(--clr-surface))',
+          border: '1px solid var(--g-hair, var(--clr-border))',
           display: 'flex',
           alignItems: 'center',
           gap: 12,

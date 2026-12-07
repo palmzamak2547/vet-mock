@@ -52,6 +52,7 @@ function getSelectionInfo() {
 function Toast({ message }) {
   return (
     <div
+      className="vmx-card-toast"
       role="status"
       aria-live="polite"
       style={{
@@ -59,14 +60,14 @@ function Toast({ message }) {
         left: '50%',
         bottom: `calc(var(--vmx-bottom-nav-h, 0px) + 28px + env(safe-area-inset-bottom, 0px))`,
         transform: 'translateX(-50%)',
-        background: 'rgba(28, 32, 28, 0.92)',
-        color: '#fff',
+        background: 'var(--g-panel-bg, rgba(28, 32, 28, 0.92))',
+        color: 'var(--g-toast-ink, #fff)',
         padding: '10px 18px',
-        borderRadius: 999,
+        borderRadius: 'var(--g-sheet-radius, 999px)',
         fontSize: 14,
         fontWeight: 600,
-        boxShadow: '0 6px 24px rgba(0,0,0,0.25)',
-        zIndex: 1500,
+        boxShadow: 'var(--g-elev-float, 0 6px 24px rgba(0,0,0,0.25))',
+        zIndex: 'var(--z-toast)',
         pointerEvents: 'none',
         maxWidth: 'min(420px, 92vw)',
         textAlign: 'center',

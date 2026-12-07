@@ -39,7 +39,7 @@ const BUDGET = {
   'src/components/XpChip.jsx': 1,
   'src/views/AuthView.jsx': 1,
   'src/views/ContributeView.jsx': 7,
-  'src/views/DashboardView.jsx': 3,
+  'src/views/DashboardView.jsx': 2,
   'src/views/ExamView.jsx': 2,
   'src/views/GroupDetailView.jsx': 2,
   'src/views/GroupsView.jsx': 1,

@@ -24,6 +24,7 @@ import PomodoroChick from './PomodoroChick.jsx';
 import FocusBackdrop from './FocusBackdrop.jsx';
 import StudyBreak from './StudyBreak.jsx';
 import { MotionButton } from './MotionFeedback.jsx';
+import { SettledDigits } from './DigitRoll.jsx';
 import { buddyArt } from '../lib/buddy.js';
 import { confirmDialog } from '../lib/dialog.js';
 import { playBoundedUiSound, prepareUiSound } from '../lib/ui-sound.js';
@@ -136,6 +137,7 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
   let pausedMs = pausedAcc;
   if (paused && pauseStartedAt) pausedMs += now - pauseStartedAt;
   const remainingMs = startedAt ? Math.max(0, totalMs - Math.max(0, now - startedAt - pausedMs)) : totalMs;
+  const displayTime = formatClock(state === 'idle' ? totalMs : remainingMs);
   const progress = startedAt ? 1 - remainingMs / totalMs : 0;
 
   // Tick: only run when a timer state is active and not paused
@@ -546,7 +548,7 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
               />
             )}
           </div>
-          <div
+          <div className="vmx-pomo-clock"
             style={{
               fontSize: 'clamp(28px, 8vw, 36px)',
               fontWeight: 800,
@@ -561,7 +563,7 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
             // readable on demand; the status line below announces the
             // transitions that actually matter.
           >
-            {formatClock(state === 'idle' ? totalMs : remainingMs)}
+            <SettledDigits value={displayTime.slice(0, -3)} />{displayTime.slice(-3)}
           </div>
         </div>
       </div>

@@ -221,6 +221,7 @@
   font-family: 'Fraunces', serif; font-size: 18px; color: var(--clr-ink-soft); border-radius: 8px;
 }
 .vw-anchor:hover, .vw-anchor.is-done { color: var(--clr-sage-text); }
+:root[data-design="glass"] .vw-anchor { font-family: var(--vmx-mono); }
 .vw-anchor:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: -2px; }
 .vw-body { font-family: var(--vw-body); font-size: 17px; line-height: 1.76; }
 .vw-body p { margin: 0 0 14px; }

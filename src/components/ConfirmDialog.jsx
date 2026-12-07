@@ -108,13 +108,12 @@ export default function ConfirmDialog({
             />
           )
         )}
-        <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
+        <div className="vmx-confirm-actions">
           <button
             ref={confirmRef}
             type="button"
             className={`vmx-btn ${tone === 'danger' ? 'vmx-btn-danger' : 'vmx-btn-primary'}`}
             onClick={() => onConfirm?.(input ? value : true)}
-            style={{ flex: '1 1 140px' }}
           >
             {confirmLabel}
           </button>
@@ -124,7 +123,6 @@ export default function ConfirmDialog({
               type="button"
               className="vmx-btn vmx-btn-ghost"
               onClick={onCancel}
-              style={{ flex: '1 1 140px' }}
             >
               {cancelLabel}
             </button>

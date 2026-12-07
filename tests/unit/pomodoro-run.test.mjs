@@ -71,6 +71,7 @@ async function compileTimer() {
     const scope = {
       h, Fragment: 'Fragment', ...hooks, ...Object.fromEntries(fromRun.map((n) => [n, run[n]])),
       PomodoroChick: 'PomodoroChick', FocusBackdrop: 'FocusBackdrop', StudyBreak: 'StudyBreak', MotionButton: 'MotionButton',
+      SettledDigits: 'SettledDigits',
       buddyArt: buddyLib.buddyArt, confirmDialog: dialogLib.confirmDialog,
       playBoundedUiSound: (id) => {
         cues.push(id);
@@ -162,7 +163,8 @@ function mount(props) {
 
 const textOf = (node) => (node == null || typeof node === 'boolean' ? ''
   : typeof node !== 'object' ? String(node)
-    : Array.isArray(node) ? node.map(textOf).join('') : textOf(node.children));
+    : Array.isArray(node) ? node.map(textOf).join('')
+      : node.type === 'SettledDigits' ? node.props.value : textOf(node.children));
 function findAll(node, pred, out = []) {
   if (!node || typeof node !== 'object') return out;
   if (Array.isArray(node)) { for (const n of node) findAll(n, pred, out); return out; }

@@ -509,7 +509,8 @@ test('a summary can never be hidden by its own entrance animation', () => {
   const guardIdx = s.indexOf("if (reduced || typeof IntersectionObserver !== 'function') return undefined;");
   assert.ok(guardIdx > 0 && guardIdx < s.indexOf("block.classList.add('vmx-reveal')"),
     'reduced motion and a missing observer must both return BEFORE anything is hidden');
-  const css = src('src/styles.css');
+  // The reveal rules load with the summary modal itself, in its own stylesheet.
+  const css = src('src/styles-summary.css');
   assert.ok(css.includes('.vmx-summary-body > .vmx-reveal.is-in { opacity: 1; transform: none; }'));
   assert.ok(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.vmx-summary-body > \.vmx-reveal \{ opacity: 1;/.test(css),
     'the system-level preference must also un-hide, not just the app setting');

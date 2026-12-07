@@ -33,6 +33,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { fmtThaiDate, msUntilExam } from '../data/schedule.js';
 import { examEndMs, splitCountdown } from '../lib/exam-countdown.js';
+import { SettledDigits } from './DigitRoll.jsx';
 
 const DOW = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
 const startTime = (exam) => (exam.time || '').split('-')[0].trim();
@@ -83,6 +84,7 @@ export default function ExamCountdown({ window: w, subjects = [], onOpenSchedule
   const animate = useRef(
     !rolledThisLoad
     && typeof window !== 'undefined'
+    && document.documentElement.dataset.design !== 'glass'
     && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   );
   rolledThisLoad = true;
@@ -136,7 +138,7 @@ export default function ExamCountdown({ window: w, subjects = [], onOpenSchedule
         )}
         <span className="vmx-countdown-clock" aria-hidden="true">
           <b>{two(clock.hours)}</b><i>ชม.</i>
-          <b>{two(clock.minutes)}</b><i>นาที</i>
+          <b><SettledDigits value={two(clock.minutes)} /></b><i>นาที</i>
           <b>{two(clock.seconds)}</b><i>วินาที</i>
         </span>
         <span className="vmx-countdown-caption" aria-hidden="true">{caption}</span>

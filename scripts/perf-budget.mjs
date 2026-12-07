@@ -24,6 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HEADROOM, budgetFor, checkSizes, entryFiles, gzipBytes, lazyOnlyProblems, routeSizes } from './lib/perf-logic.mjs';
+import { FIRST_LOAD_CHUNKS, chunkName } from './lib/first-load-chunks.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -151,5 +152,25 @@ if (lazy?.modules?.length) {
     process.exit(1);
   }
   console.log(`perf:budget: ${lazy.modules.length} lazyOnly module(s) stay out of the first load`);
+}
+// vite.config.js drops the first load's files from preload lists that name the entry chunk. That holds
+// while FIRST_LOAD_CHUNKS is exactly index.html's static closure and atlas.html never reaches the entry.
+{
+  const closure = (key, seen = new Set(), lazy = false) => {
+    if (seen.has(key) || !manifest[key]) return seen;
+    seen.add(key);
+    for (const next of [...(manifest[key].imports || []), ...(lazy ? manifest[key].dynamicImports || [] : [])]) closure(next, seen, lazy);
+    return seen;
+  };
+  const firstLoad = [...closure('index.html')].map((key) => chunkName(manifest[key].file)).sort();
+  const drift = [];
+  if (firstLoad.join() !== [...FIRST_LOAD_CHUNKS].sort().join()) drift.push(`index.html's first load is ${firstLoad.join(', ')}; scripts/lib/first-load-chunks.mjs lists ${FIRST_LOAD_CHUNKS.join(', ')}`);
+  if (manifest['atlas.html'] && closure('atlas.html', new Set(), true).has('index.html')) drift.push('atlas.html reaches the main entry chunk, so its preload lists need the first load named');
+  for (const line of drift) {
+    console.error(`  firstLoad chunks: ${line}`);
+    console.log(`::error title=Bundle budget::${line}`);
+  }
+  if (drift.length) process.exit(1);
+  console.log(`perf:budget: preload lists may leave out the first load (${FIRST_LOAD_CHUNKS.join(', ')})`);
 }
 console.log(`\nperf:budget: ${Object.keys(routes).length} routes within their budgets`);

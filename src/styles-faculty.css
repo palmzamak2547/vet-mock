@@ -1,0 +1,259 @@
+/* ============================================================
+   Faculty Directory — Clinical Staff Registry (FacultyView)
+   One toolbar panel owns search + the three filter groups, so
+   the directory opens with its content instead of a pill wall.
+   ============================================================ */
+.vmx-fac-toolbar {
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.vmx-fac-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.vmx-fac-search-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--clr-ink-soft);
+  pointer-events: none;
+  display: inline-flex;
+}
+.vmx-fac-search input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 40px 10px 40px;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--r-pill);
+  background: var(--clr-bg);
+  color: var(--clr-ink);
+  font-family: inherit;
+  font-size: 16px; /* iOS no-zoom floor */
+}
+.vmx-fac-search input:focus-visible {
+  outline: 2px solid var(--clr-sage);
+  outline-offset: 1px;
+  border-color: var(--clr-sage);
+}
+.vmx-fac-search-clear {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: var(--clr-surface-2);
+  color: var(--clr-ink-soft);
+  cursor: pointer;
+}
+.vmx-fac-search-clear:hover { color: var(--clr-ink); }
+.vmx-fac-filter-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.vmx-fac-filter-label {
+  flex: 0 0 64px;
+  padding-top: 10px; /* optical centre against the 44px chips */
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--clr-ink-soft);
+  letter-spacing: 0.02em;
+}
+.vmx-fac-filter-group .vmx-chip-row { flex: 1; min-width: 0; gap: 6px; }
+.vmx-fac-filter-group .vmx-chip { padding: 8px 14px; font-size: 14px; }
+/* Phones: the label sits above its chips. Beside them, a 64px label left
+   the 14px chips about 220px, one chip per line. */
+@media (max-width: 480px) {
+  .vmx-fac-filter-group { flex-direction: column; gap: 6px; }
+  .vmx-fac-filter-label { flex: none; padding-top: 0; }
+}
+.vmx-fac-chip-toggle {
+  align-self: center;
+  border: none;
+  background: transparent;
+  color: var(--clr-sage-text);
+  font-family: var(--vmx-mono);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 10px;
+  min-height: 44px;
+}
+.vmx-fac-chip-toggle:hover { text-decoration: underline; }
+.vmx-fac-toolbar-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--clr-border);
+  padding-top: 12px;
+}
+.vmx-fac-count {
+  font-family: var(--vmx-sans);
+  font-size: 14px;
+  color: var(--clr-ink-soft);
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+.vmx-fac-clear {
+  border: none;
+  background: transparent;
+  color: var(--clr-rose-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 10px;
+  min-height: 44px;
+  border-radius: var(--r-sm);
+}
+.vmx-fac-clear:hover { text-decoration: underline; }
+
+.vmx-fac-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.vmx-fac-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--r-md);
+  padding: 16px 18px;
+  cursor: pointer;
+  color: var(--clr-ink);
+  font-family: inherit;
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.vmx-fac-card:hover {
+  border-color: var(--clr-sage);
+  box-shadow: var(--shadow-workbench, var(--shadow-md));
+  transform: translateY(-2px);
+}
+.vmx-fac-card:focus-visible {
+  outline: 2px solid var(--clr-sage);
+  outline-offset: 2px;
+}
+/* The subject tag sits on its own line under the names: beside them, a long
+   Thai name (one unbroken word) ran under the tag. */
+.vmx-fac-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 10px;
+}
+.vmx-fac-card-names { flex: 1 1 calc(100% - 50px); min-width: 0; }
+/* Beside the portrait the names keep room for a two-word Thai name. */
+.vmx-fac-card-portrait ~ .vmx-fac-card-tag { margin-left: 50px; max-width: calc(100% - 100px); }
+.vmx-fac-card-name-th {
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--clr-ink);
+  line-height: 1.3;
+}
+.vmx-fac-card-name-en {
+  font-family: var(--vmx-display);
+  font-size: 14px;
+  color: var(--clr-ink-soft);
+  margin-top: 2px;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vmx-fac-card-tag {
+  flex-shrink: 0;
+  max-width: 46%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-family: var(--vmx-mono);
+  font-weight: 600;
+  color: var(--clr-ink);
+  background: var(--clr-surface-2);
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--clr-border);
+}
+.vmx-fac-card-tag.is-subject {
+  background: var(--clr-bg);
+  /* A course name is Thai and long (อุตสาหกรรมอาหาร (FIQC)); at 14px it
+     wraps inside its 46% instead of losing its end to an ellipsis. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+  border-radius: var(--r-md);
+}
+.vmx-fac-card-tag-more {
+  flex-shrink: 0;
+  font-size: 14px;
+  font-family: var(--vmx-mono);
+  color: var(--clr-ink-soft);
+  align-self: center;
+}
+.vmx-fac-card-position {
+  font-size: 14px;
+  color: var(--clr-ink-soft);
+  line-height: 1.4;
+}
+.vmx-fac-card-areas {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+.vmx-fac-card-area {
+  font-size: 14px;
+  padding: 2px 9px;
+  background: var(--clr-surface-2);
+  border-radius: var(--r-pill);
+  color: var(--clr-ink);
+}
+.vmx-fac-card-areas-more {
+  font-size: 14px;
+  font-family: var(--vmx-mono);
+  color: var(--clr-ink-soft);
+  padding: 2px 4px;
+}
+.vmx-fac-card-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--clr-border);
+  font-size: 14px;
+  font-family: var(--vmx-mono);
+  color: var(--clr-ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.vmx-fac-card-foot-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vmx-fac-card-foot-status.is-verified { color: var(--clr-sage-text); }
+.vmx-fac-filter-group .vmx-chip > span { margin-left: 5px; }

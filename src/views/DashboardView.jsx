@@ -18,6 +18,7 @@ import DigitRoll from '../components/DigitRoll.jsx';
 import NightRankCard from '../components/NightRankCard.jsx';
 import { getWebVitalsSamples, summarize } from '../lib/web-vitals.js';
 import StreakHeatmap from '../components/StreakHeatmap.jsx';
+import '../styles-heatmap.css';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
 import { thaiError } from '../lib/errors.js';
 import { computeSubjectProgress } from '../lib/subject-progress.js';
@@ -717,7 +718,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
               <LearningCurveChart data={learningCurve} />
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
                 {learningCurve.subjects.map((s) => (
-                  <span key={s.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)' }}>
+                  <span key={s.id} className="vmx-blueprint-legend" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 'var(--legend-type, 11px)', fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)' }}>
                     <span style={{ display: 'inline-block', width: 10, height: 2, background: s.color, borderRadius: 1 }}></span>
                     {s.icon} {s.name} ({s.totalN})
                   </span>
@@ -752,7 +753,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
                           <span>{s.icon} {s.name}</span>
                           <span className="pct">{r.pct}% ({r.covered}/{r.total})</span>
                         </div>
-                        <div className="vmx-bar"><div className={`vmx-bar-fill ${cls}`} style={{ width: `${r.pct}%` }}></div></div>
+                        <div className="vmx-bar"><div className={`vmx-bar-fill vmx-fill-scaled ${cls}`} style={{ '--g-fill-ratio': r.pct / 100 }} /></div>
                       </div>
                     );
                   })}
@@ -776,7 +777,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
                       <span>{s.icon} {s.name}</span>
                       <span className="pct">{pct}% (ถูก {stat.correct} จาก {stat.total} ครั้งที่ตอบ)</span>
                     </div>
-                    <div className="vmx-bar"><div className={`vmx-bar-fill ${cls}`} style={{ width: `${pct}%` }}></div></div>
+                    <div className="vmx-bar"><div className={`vmx-bar-fill vmx-fill-scaled ${cls}`} style={{ '--g-fill-ratio': pct / 100 }} /></div>
                   </div>
                 );
               })}

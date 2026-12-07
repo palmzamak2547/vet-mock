@@ -33,7 +33,7 @@ export default function PaletteShell({ onClose, children }) {
     <div
       className="vmx-modal-overlay"
       onClick={() => (closer.current || onClose)?.()}
-      style={{ alignItems: 'flex-start', paddingTop: 'min(12vh, 90px)', backdropFilter: 'blur(5px)' }}
+      style={{ alignItems: 'flex-start', paddingTop: 'min(12vh, 90px)', backdropFilter: 'var(--g-scrim-filter, blur(5px))' }}
     >
       <div
         ref={dialogRef}

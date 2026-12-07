@@ -55,6 +55,11 @@ import { keyAnswerLocked, answeredCount, practicePreset, leavesReader, questionP
 // class (STABILITY rule 5) and removes a runtime <style> injection —
 // the sheet now loads in <head> before JS runs (better FOUC behavior).
 import './styles.css';
+import './styles-glass-shell.css';
+import './styles-glass.css';
+import { followDesignStorage } from './lib/design-preference.js';
+import { canStartViewTransition, startTransition } from './lib/view-transition.js';
+import { motionIsReduced } from './lib/motion-preferences.js';
 import { SEASON_STORAGE_KEY, SEASON_PREF_AUTO, SEASON_CHRISTMAS, SEASON_OFF, XMAS_WELCOME_KEY, effectiveSeason, readSeasonQuery } from './lib/seasonal-theme.js';
 // The landing and back-office sheets are imported by LandingView and
 // AdminView, so their lazy chunks carry them and a student's boot does not
@@ -187,36 +192,11 @@ import BottomNav from './components/BottomNav.jsx';
 // update synchronously before the browser captures the "new" frame.
 // Without flushSync, React 18 may batch the update past the
 // transition window and you'd see no animation.
-function withTransition(updateFn) {
-  if (typeof document === 'undefined' || typeof updateFn !== 'function') {
-    updateFn?.();
-    return;
-  }
-  const prefersReduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  // Mobile WebKit can hard-crash while snapshotting a large React view
-  // (observed on config → exam under iPhone/Safari). Its UA still exposes
-  // the API, so capability detection alone is not sufficient. iOS browsers
-  // all use WebKit; desktop Chromium contains "AppleWebKit" too, hence the
-  // explicit Chromium-family exclusion.
-  const ua = navigator.userAgent || '';
-  const isWebKitEngine = /AppleWebKit/i.test(ua)
-    && !/(Chrome|Chromium|Edg|OPR|SamsungBrowser)/i.test(ua);
-  if (prefersReduce || isWebKitEngine || !document.startViewTransition) {
-    updateFn();
-    return;
-  }
-  try {
-    const transition = document.startViewTransition(() => {
-      flushSync(() => { updateFn(); });
-    });
-    // Browsers reject these promises when a second navigation supersedes the
-    // first transition. That is a normal skip, not an application error.
-    transition?.ready?.catch(() => {});
-    transition?.updateCallbackDone?.catch(() => {});
-    transition?.finished?.catch(() => {});
-  } catch {
-    updateFn();
-  }
+function withTransition(update, appearance = false) {
+  const glass = document.documentElement.dataset.design === 'glass';
+  // Glass navigation keeps the live chrome on screen so its marker can travel.
+  if (glass !== appearance || motionIsReduced() || !canStartViewTransition()) return update();
+  startTransition(() => flushSync(update), appearance);
 }
 
 // ThemePicker + UserMenu + MenuItem extracted to ./components/ on
@@ -570,6 +550,9 @@ export default function App() {
   }, []);
 
   const [view, setViewRaw] = useState(initialView);
+  const [srSessionActive, setSrSessionActive] = useState(false);
+  const designLocked = view === 'exam' || (view === 'sr-session' && srSessionActive);
+  useLayoutEffect(() => followDesignStorage(designLocked), [designLocked]);
   const [topicSection, setTopicSection] = useState('topics');
   useEffect(() => { window.dispatchEvent(new Event('vmx-view-change')); }, [view]);
   const viewRef = useRef(initialView);
@@ -1340,13 +1323,13 @@ export default function App() {
   const theme = visit.theme || effectiveTheme(themePref, systemDark);
   // A function receives the theme on screen, so a toggle flips what the
   // student sees even while the setting is 'system'.
-  const setTheme = useCallback((next) => {
+  const setTheme = useCallback((next) => withTransition(() => {
     const shown = visitRef.current.theme;
     if (shown) { dropVisit('theme'); setVisit((v) => ({ ...v, theme: null })); }
     setThemePref((prev) => (
       typeof next === 'function' ? next(shown || effectiveTheme(prev, systemPrefersDark())) : next
     ));
-  }, [setThemePref]);
+  }, true), [setThemePref]);
   // The language of the whole site, Thai by default: the audience is Thai veterinary students.
   // The landing page's EN/ไทย and the app's own switch (ThemePicker) set the same choice. The landing
   // page has its own dictionary; in the app the interface is translated on the page
@@ -1395,7 +1378,20 @@ export default function App() {
   // (sage / gold). 'default' uses the original sage+gold; alternatives:
   // ocean / plum / cherry / mono / forest. Stored in localStorage so
   // preference is per-device.
-  const [palette, setPalette] = useLocalStorage('vmx-palette', 'default');
+  const [palette, setPalettePref] = useLocalStorage('vmx-palette', 'default');
+  const setPalette = useCallback((next) => withTransition(() => setPalettePref(next), true), [setPalettePref]);
+  // The light follows a mouse, so it loads when a mouse first moves: the first paint never waits on its script and
+  // stylesheet (two of Home's first-visit requests, perf-budget.spec.js), and a visit that never moves one never fetches it.
+  useEffect(() => {
+    if (!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return undefined;
+    const load = (event) => {
+      if (event.pointerType !== 'mouse') return;
+      window.removeEventListener('pointermove', load);
+      import('./lib/motion/glass-light.js').catch(() => {});
+    };
+    window.addEventListener('pointermove', load, { passive: true });
+    return () => window.removeEventListener('pointermove', load);
+  }, []);
   const [seasonPref, setSeasonPref] = useLocalStorage(SEASON_STORAGE_KEY, SEASON_PREF_AUTO);
   const [seasonQuery] = useState(() => readSeasonQuery());
   const season = effectiveSeason(seasonPref, { queryOverride: seasonQuery });
@@ -1510,7 +1506,7 @@ export default function App() {
   // Previously injected from a useEffect here, which fired AFTER first
   // paint and caused a brief unstyled flash on cold load.
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const d = document.documentElement;
     d.setAttribute('data-theme', theme);
     // Only a theme the student chose (or arrived with) travels to another VetMock site.
@@ -1529,7 +1525,7 @@ export default function App() {
       d.style.background = PALETTES[theme === 'dark' ? 'dark' : 'light'].bg;
     }
   }, [theme, visit.theme, themePref, season]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (palette && palette !== 'default') {
       document.documentElement.setAttribute('data-palette', palette);
     } else {
@@ -3445,24 +3441,26 @@ export default function App() {
             onSetLang={setLandingLang}
             consent={consent}
             onConsent={landingConsent}
-          />
+          >
+            {/* Inside the landing root, which the new design isolates: the mobile menu stacks above them. */}
+            {season === SEASON_CHRISTMAS && (
+              <Suspense fallback={null}>
+                <ChristmasSnow routeKey="landing" />
+              </Suspense>
+            )}
+            {season === SEASON_CHRISTMAS && !xmasWelcomeSeen && consent !== 'ask' && (
+              <Suspense fallback={null}>
+                <ChristmasWelcomePopup
+                  lang={landingLang}
+                  onDismiss={() => setXmasWelcomeSeen(true)}
+                  onUseMainTheme={() => { setSeasonPref(SEASON_OFF); setXmasWelcomeSeen(true); }}
+                />
+              </Suspense>
+            )}
+          </LandingView>
           <ViewEntry view={view} returnScrollRef={returnScrollRef} />
         </Suspense>
         </ErrorBoundary>
-        {season === SEASON_CHRISTMAS && (
-          <Suspense fallback={null}>
-            <ChristmasSnow routeKey="landing" />
-          </Suspense>
-        )}
-        {season === SEASON_CHRISTMAS && !xmasWelcomeSeen && consent !== 'ask' && (
-          <Suspense fallback={null}>
-            <ChristmasWelcomePopup
-              lang={landingLang}
-              onDismiss={() => setXmasWelcomeSeen(true)}
-              onUseMainTheme={() => { setSeasonPref(SEASON_OFF); setXmasWelcomeSeen(true); }}
-            />
-          </Suspense>
-        )}
         {analyticsAllowed && analyticsReady && !IS_LOCAL_HOST && (
           <OptionalFeature>
             <Analytics />
@@ -3508,6 +3506,7 @@ export default function App() {
           space normally reserved for it is dead weight (58px of it, on every
           exam screen). See the .vmx-app padding rule in styles.css. */}
       <div className={`vmx-app${FOCUS_VIEWS.has(view) ? ' is-focus' : ''}`}>
+        <div className="vmx-stage" aria-hidden="true" />
         {/* Skip-to-main link — keyboard/screen-reader only, visible on
             focus so sighted users don't see it. First in DOM order on
             purpose: rendered after the sidebar it was the thirteenth tab
@@ -3709,7 +3708,7 @@ export default function App() {
               {view === 'exam' && currentQ && <ExamView {...{ currentQ, currentIdx, questions, questionDeadline, timedOutIdx, useTimer, isBookmarked, toggleBookmark, currentAnswer, answerCurrent, nextQ, prevQ, jumpToQ, notes: notesView, setNote, answers, bookmarks, user, goHome, selectedYear, selectedPhase, mode, instantFeedback, onOpenWiki: openWiki, sessionId: examSessionId }} />}
               {view === 'results' && <ResultsView {...{ score, questions, answers, goHome, setView, mode, useTimer, selectedYear, selectedPhase, startExam, setSubject, setTopic, setPracticeMode, setMode, setNumQuestions, setUseTimer, replayQuestions: replayWrongRound, challengeSender, sessionKind, pastOnly: sessionPastOnly, examStartTime, completedAt: session.completedAt ?? completedAtRef.current, saveStatus: examSaveStatus, sessionId: examSessionId, freshFinishRef, season }} />}
               {view === 'review' && <ReviewView {...{ questions, answers, bookmarks, toggleBookmark, goHome, setView, notes: notesView, setNote, user, selectedYear, selectedPhase, onOpenWiki: openWiki }} />}
-              {view === 'sr-session' && <SRSessionView key={user?.id || 'guest'} ownerId={user?.id || null} {...{ srCards, setSrCards, goHome, customQuestions, selectedYear, selectedPhase, qbReady, qbRevision, loadAllYears, onOpenWiki: openWiki, history, startExam }} />}
+              {view === 'sr-session' && <SRSessionView key={user?.id || 'guest'} ownerId={user?.id || null} onSessionActiveChange={setSrSessionActive} {...{ srCards, setSrCards, goHome, customQuestions, selectedYear, selectedPhase, qbReady, qbRevision, loadAllYears, onOpenWiki: openWiki, history, startExam }} />}
               {view === 'dashboard' && <DashboardView key={user?.id || 'guest'} ownerId={user?.id || null} recoveryArchive={userDataSync.recoveryArchive} accountUnread={isAccountUnread(Boolean(user), userDataSync)} onRetrySync={userDataSync.retry} {...{ analytics, bookmarks, setHistory, setBookmarks, setSrCards, setNotes, setCustomQuestions, setStreakData, setPracticeMode, setView, setMode, setSubject, setTopic, history, notes, srCards, streak: streakShown(streakData), streakData, customQuestions, selectedYear, selectedPhase, readingChecklist, pendingExamResults, restoreUserData: changeUserData }} />}
               {view === 'question-manager' && <QuestionManagerView key={user?.id || 'guest'} appendQuestions={incoming => changeUserData((data, sync) => ({ customQuestions: appendCustomQuestions(data, incoming, sync?.takenCustomQuestionIds()) }))} {...{ customQuestions, setCustomQuestions, goHome, selectedYear }} />}
               {view === 'schedule' && <ScheduleView {...{ goHome, setSubject, setTopic, setMode, setView, setPracticeMode, selectedYear, selectedPhase, setSelectedPhase, customQuestions }} />}
@@ -3819,6 +3818,12 @@ export default function App() {
             </OptionalFeature>
           )}
         </div>
+        {/* Inside the shell: the new design isolates it, and snow drawn outside would cover its sheets. */}
+        {season === SEASON_CHRISTMAS && !FOCUS_VIEWS.has(view) && (
+          <Suspense fallback={null}>
+            <ChristmasSnow routeKey={view} />
+          </Suspense>
+        )}
       </div>
 
       {/* CommandPalette is mounted only on first open — Suspense
@@ -3928,12 +3933,6 @@ export default function App() {
         <OptionalFeature label="คุยกับ Mochi">
           <MochiVoice onTypeInstead={() => setPaletteOpen(true)} />
         </OptionalFeature>
-      )}
-
-      {season === SEASON_CHRISTMAS && !FOCUS_VIEWS.has(view) && (
-        <Suspense fallback={null}>
-          <ChristmasSnow routeKey={view} />
-        </Suspense>
       )}
 
       {/* Anonymous, privacy-preserving usage signal so Palm can see

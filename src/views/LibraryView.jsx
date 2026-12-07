@@ -23,6 +23,7 @@ import Mochi from '../components/Mochi.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import BackBar from '../components/BackBar.jsx';
 import ExternalDocsSection from '../components/ExternalDocsSection.jsx';
+import '../styles-external-doc.css';
 import FeatureTip from '../components/FeatureTip.jsx';
 import { takeViewIntent, consumeViewIntent } from '../lib/feature-registry.js';
 import { thaiError } from '../lib/errors.js';
@@ -77,9 +78,9 @@ const KIND_TONE = {
 };
 
 const cardStyle = {
-  border: '1px solid var(--clr-border)',
-  borderRadius: 10,
-  background: 'var(--clr-surface)',
+  border: '1px solid var(--g-hair, var(--clr-border))',
+  borderRadius: 'var(--g-plate-radius, 10px)',
+  background: 'var(--g-plate-bg, var(--clr-surface))',
   padding: 14,
   display: 'flex',
   flexDirection: 'column',
@@ -928,7 +929,8 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
               return (
                 <section
                   key={group.year ?? 'other'}
-                  style={{ border: '1px solid var(--clr-border)', borderRadius: 12, overflow: 'hidden', background: 'var(--clr-surface)' }}
+                  className="vmx-lib-shelf"
+                  style={{ border: 'var(--g-edge, 1px) solid var(--g-border-ink, var(--clr-border))', borderRadius: 'var(--g-plate-radius, 12px)', overflow: 'hidden', background: 'var(--g-plate-bg, var(--clr-surface))' }}
                 >
                   <h2 style={{ margin: 0 }}>
                     <button

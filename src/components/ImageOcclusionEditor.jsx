@@ -304,7 +304,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
 
   return (
     <div
-      className="vmx-modal-overlay"
+      className="vmx-modal-overlay vmx-editor-overlay"
       style={{ alignItems: 'flex-start', padding: 'env(safe-area-inset-top) 0 env(safe-area-inset-bottom)', overflow: 'auto' }}
     >
       <div

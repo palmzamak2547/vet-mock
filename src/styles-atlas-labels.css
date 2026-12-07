@@ -19,6 +19,7 @@
   position: absolute;
   left: 0;
   top: 0;
+  transition: none;
   height: 2px;
   margin-top: -1px;
   background: var(--clr-sage);
@@ -39,9 +40,13 @@
 
 .vmx-atlas-label {
   position: absolute;
-  z-index: 1;
   left: 0;
   top: 0;
+  /* Names follow the model every frame and are measured as they change shape.
+     Reduced motion turns every change into a 0.01ms transition, and a name
+     read mid-change was placed without its padding: they never transition. */
+  transition: none;
+  z-index: 1;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -78,8 +83,7 @@
   border-color: var(--clr-surface);
 }
 
-.vmx-atlas-label.is-dot b,
-.vmx-atlas-label.is-dot i {
+.vmx-atlas-label.is-dot > * {
   display: none;
 }
 

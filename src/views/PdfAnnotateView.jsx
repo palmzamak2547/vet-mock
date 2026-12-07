@@ -2438,7 +2438,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
         gap: 4,
         padding: '6px 10px',
         borderBottom: '1px solid var(--clr-border, #e1ddd2)',
-        background: 'var(--clr-surface, #f7f7f4)',
+        background: 'var(--g-panel-bg, var(--clr-surface, #f7f7f4))',
         alignItems: 'center',
         flexWrap: 'nowrap',
         overflowX: 'auto',
@@ -2486,7 +2486,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
             aria-haspopup="dialog"
             onClick={() => setOptionsOpen((v) => !v)}
             style={{
-              width: 40, height: 40, minWidth: 40, padding: 9,
+              width: 40, height: 40, padding: 9,
               borderRadius: tool === 'highlighter' ? 9 : '50%',
               border: '1px solid var(--clr-border, #d8d3c4)',
               background: activeColor.rgb, backgroundClip: 'content-box',

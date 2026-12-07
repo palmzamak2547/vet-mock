@@ -418,6 +418,11 @@ test('the reveal switch of a matching set keeps one line per choice on a phone',
   const toggle = page.locator('.vmx-reveal-toggle');
   await expect(toggle).toBeVisible();
   expect((await toggle.boundingBox()).height).toBeLessThan(56);
+  const heights = await page.locator('.vmx-reveal-toggle button, .vmx-match-native-select').evaluateAll(
+    (controls) => controls.map((control) => control.getBoundingClientRect().height),
+  );
+  expect(heights.length).toBeGreaterThan(2);
+  expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
 });
 
 // item 4

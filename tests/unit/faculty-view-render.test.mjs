@@ -212,7 +212,7 @@ before(async () => {
     format: 'esm',
     platform: 'browser',
     jsx: 'automatic',
-    loader: { '.js': 'jsx', '.jsx': 'jsx' },
+    loader: { '.js': 'jsx', '.jsx': 'jsx', '.css': 'empty' },
     plugins: [countCardRenders],
     write: false,
     logLevel: 'silent',

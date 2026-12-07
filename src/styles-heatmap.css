@@ -1,0 +1,68 @@
+/* ── StreakHeatmap wrapper ─── */
+.vmx-heatmap-wrapper {
+  position: relative;
+}
+
+.vmx-heatmap-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.vmx-heatmap-total {
+  font-size: 14px;
+  color: var(--clr-gold-text);
+  font-family: var(--vmx-mono);
+  font-weight: 600;
+}
+
+.vmx-heatmap-tooltip {
+  font-size: 14px;
+  color: var(--clr-ink-soft);
+  padding: 2px 8px;
+  border-radius: var(--r-sm);
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  animation: vmx-heatmap-tooltip 0.15s var(--ease-out);
+}
+
+@keyframes vmx-heatmap-tooltip {
+  0% { opacity: 0; transform: translateY(-2px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.vmx-heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--clr-ink-soft);
+  font-family: var(--vmx-mono);
+}
+
+.vmx-heatmap-legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  transition: transform 0.15s var(--ease-out);
+}
+
+.vmx-heatmap-legend-dot:hover {
+  transform: scale(1.2);
+}
+
+.vmx-heatmap-legend-hot {
+  box-shadow: var(--shadow-glow-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vmx-heatmap-tooltip { animation: none; }
+}
+:root[data-design="glass"] .vmx-blueprint-legend { --legend-type: var(--text-sm); }
+
+@media (max-width: 640px) {
+  :root[data-design="glass"] [data-view="dashboard"] .vmx-empty-state { padding-block: var(--space-6); }
+}
+

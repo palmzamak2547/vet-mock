@@ -480,7 +480,9 @@ test.describe('VetMock smoke flow', () => {
     await page.locator('#com5--rabies--overview .vw-refs > summary').click();
     const chip = page.locator('#com5--rabies--overview .vw-chip').first();
     await expect(chip).toContainText('WOAH');
-    expect((await chip.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    // The page's own layout height: CI's Firefox handed Playwright 43.999969482421875 for this 44 px chip on
+    // 7 Dec 2026, exactly 44 - 2^-15, a float32 step of a box that starts at a fractional y.
+    expect(await chip.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
     await chip.click();
     await expect(chip).toHaveAttribute('aria-expanded', 'true');
     const drawer = page.getByRole('region', { name: 'แหล่งอ้างอิงที่ 1' });

@@ -36,6 +36,13 @@ export function pointerLauncher() {
   return lastPointerLauncher;
 }
 
+export function setSheetOrigin(sheet, trigger) {
+  if (document.documentElement?.dataset?.design !== 'glass' || !sheet || !trigger?.isConnected || sheet.contains(trigger)) return;
+  const from = trigger.getBoundingClientRect();
+  const to = sheet.getBoundingClientRect();
+  sheet.style.setProperty('--g-sheet-origin', `${from.left + from.width / 2 - to.left}px ${from.top + from.height / 2 - to.top}px`);
+}
+
 function isAvailable(element) {
   if (!(element instanceof HTMLElement)) return false;
   if (element.closest('[aria-hidden="true"], [inert]')) return false;
@@ -153,6 +160,7 @@ export function useModalFocus({ active = true, onClose, initialFocusRef, returnF
       ? lastPointerLauncher
       : activeElement && activeElement !== document.body ? activeElement : null);
     lastPointerLauncher = null;
+    setSheetOrigin(dialogRef.current, returnTarget);
 
     const focusDialog = () => {
       const target = initialFocusRef?.current

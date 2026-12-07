@@ -34,7 +34,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const CSS = read('../../src/styles.css');
+const CSS = read('../../src/styles.css') + '\n' + read('../../src/styles-vetcalc.css');
 const XP_CHIP = read('../../src/components/XpChip.jsx');
 
 // ── Stylesheet parsing ────────────────────────────────────────────────

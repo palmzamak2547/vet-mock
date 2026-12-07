@@ -26,6 +26,7 @@ import { searchKey } from '../lib/search-key.js';
 import BackBar from '../components/BackBar.jsx';
 import NavIcon from '../components/NavIcon.jsx';
 import InstructorPortrait from '../components/InstructorPortrait.jsx';
+import '../styles-faculty.css';
 
 const InstructorModal = lazyWithRetry(() => import('../components/InstructorModal.jsx'));
 

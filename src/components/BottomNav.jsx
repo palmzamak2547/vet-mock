@@ -13,11 +13,18 @@ import React from 'react';
 import { navItemsFor, runNav, isNavActive } from '../lib/nav.js';
 import NavIcon from './NavIcon.jsx';
 
+const tabs = navItemsFor('bar');
+
 export default function BottomNav({ view, handlers, intentFor }) {
+  const activeIndex = tabs.findIndex((item) => isNavActive(item.id, view));
   return (
     <nav className="vmx-bottom-nav" aria-label="เมนูหลัก">
-      {navItemsFor('bar').map((item) => {
-        const active = isNavActive(item.id, view);
+      <span className="vmx-tab-marker" aria-hidden="true" hidden={activeIndex < 0}
+        style={{ '--g-tab-width': `${100 / tabs.length}%`, '--g-tab-active': activeIndex }}>
+        <i className="vmx-tab-capsule" key={activeIndex} />
+      </span>
+      {tabs.map((item, index) => {
+        const active = index === activeIndex;
         return (
           <button
             key={item.id}

@@ -3,6 +3,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { atlasLocalPlugin } from './scripts/atlas-local-plugin.mjs'
 import { stripUnreadFieldsPlugin } from './scripts/strip-unread-fields.mjs'
+import { FIRST_LOAD_CHUNKS, chunkName } from './scripts/lib/first-load-chunks.mjs'
 
 const atlasEntry = (server) => {
   server.middlewares.use((request, _response, next) => {
@@ -76,10 +77,16 @@ export default defineConfig({
     // pre-warm. For statically-imported chunks (Q banks) it's neutral.
     modulePreload: {
       polyfill: true,
-      resolveDependencies(_filename, deps, { hostId } = {}) {
+      resolveDependencies(_filename, deps, { hostId, hostType } = {}) {
         // The case pane's lazy parts (its hand, tools and sheet): every other chunk they import is loaded
         // with the pane already, and naming each one in the exam's own chunk cost it about 300 B gzip.
         if (/(^|\/)CasePane-[^/]*\.js$/.test(hostId || '')) return deps.filter((dep) => /\/(case-|Case)/.test(dep));
+        // A lazy import that needs the app's entry chunk runs only in the main app, after index.html has
+        // loaded the entry and its first load (atlas.html never reaches the entry; perf-budget.mjs checks
+        // both), so naming those files again cost each such chunk about 100 B gzip.
+        if (hostType === 'js' && deps.some((dep) => chunkName(dep) === 'main')) {
+          deps = deps.filter((dep) => !FIRST_LOAD_CHUNKS.includes(chunkName(dep)));
+        }
         const SKIP_PRELOAD_PATTERNS = [
           /vendor-cornerstone/,        // Practical Imaging Lab only
           /vendor-atlas/,              // Anatomy viewer only
