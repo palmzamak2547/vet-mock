@@ -184,7 +184,9 @@
 :root[data-design="glass"] :is(h1, h2, h3, h4, h5, h6, .vmx-sidebar-heading) {
   line-height: 1.2; letter-spacing: 0; text-wrap: balance;
 }
-:root[data-design="glass"] .vmx-app :is(p, li, dd, dt) {
+/* A floor only for text that sets no size of its own. In font-size, 1em is the parent's size, so at
+   full specificity this replaced every paragraph's own size and line height with its parent's. */
+:where(:root[data-design="glass"] .vmx-app :is(p, li, dd, dt)) {
   font-size: max(var(--text-sm), 1em); line-height: max(1.5em, 1lh);
 }
 :root[data-design="glass"] :is(.vmx-hero, .vmx-access-state, .vmx-state-panel, .vmx-modal) p { text-wrap: pretty; }
