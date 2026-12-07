@@ -223,7 +223,12 @@ test('phone overlays stay flat inside each other and use opaque fallbacks', asyn
   const { total, nested } = await count();
   expect(total).toBeLessThanOrEqual(3);
   expect(nested).toBe(false);
+  // Firefox's emulated prefers-contrast reaches matchMedia at once but the page's styles only when it loads
+  // again: CI's Firefox kept blur(22px) on 7 Dec 2026, and Firefox 155 here kept it a second later, then
+  // drew the fallback after a reload. So the page loads under the setting, as a student's would.
   await page.emulateMedia({ contrast: 'more' });
+  await page.reload();
+  await page.locator('.vmx-theme-btn').click();
   await expect(page.locator('.vmx-theme-panel')).toHaveCSS('backdrop-filter', 'none');
   await expect(page.locator('.vmx-theme-panel')).toHaveCSS('background-color', 'rgb(253, 248, 239)');
   await page.emulateMedia({ forcedColors: 'active' });
