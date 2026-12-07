@@ -27,7 +27,7 @@
 
 import { FAMILY_TITLE } from '../../lib/family/family.js';
 import { FamilyLinks } from '../../lib/family/FamilyMenu.jsx';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyWithRetry } from '../../lib/lazy-retry.js';
 import { useMediaQuery } from '../../lib/dicom/use-media-query.js';
 import Mochi from '../../components/Mochi.jsx';
@@ -373,7 +373,11 @@ function Hero({ p }) {
         <div className="lp-hero-copy">
           <p className="lp-eyebrow lp-in" style={{ '--i': 0 }}>
             <Mochi state="wave" size={30} animate slot="landing-welcome" />
-            <span>{t.heroEyebrow}</span>
+            {/* One span per phrase: Thai sets no space between words, so a browser can break inside a phrase.
+                The new design keeps each phrase whole (src/styles-landing.css). */}
+            <span>{t.heroEyebrow.split(' ').map((phrase, i) => (
+              <Fragment key={i}>{i > 0 && ' '}<span className="lp-phrase">{phrase}</span></Fragment>
+            ))}</span>
           </p>
           <h1 className="lp-hero-title">
             <span className="lp-line"><Rise text={t.heroL1} start={1} /></span>

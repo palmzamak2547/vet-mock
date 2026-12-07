@@ -172,3 +172,11 @@
 .ad-pn-note.is-book { background: color-mix(in srgb, var(--clr-ocean) 10%, var(--clr-surface-2)); }
 .ad-pn-note i { font-style: normal; font-family: var(--vmx-mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--clr-ink-soft); margin-right: 5px; }
 .ad-subhead { margin: 18px 0 6px; font-family: var(--vmx-display); font-weight: 600; font-size: 17px; line-height: 1.2; letter-spacing: 0; color: var(--clr-ink); }
+
+/* The new design keeps Thai text at 14 px or more (src/styles-glass.css). These classes set it smaller. Each lift
+   has the specificity of the rule above that sizes it, so it replaces that size and a context rule still wins. */
+:where(:root[data-design="glass"] .vmx-app) :is(.ad-muted, .ad-pn-note, .ad-pn-src, .ad-pn-why, .ad-stamp):where(p),
+:where(:root[data-design="glass"] .vmx-app) :is(.ad-head p, .ad-card-head p, .ad-locked p, .ad-release-list li, .ad-pn-opts li),
+:where(:root[data-design="glass"] .vmx-app) .ad-release-list li p {
+  font-size: var(--text-sm);
+}
