@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { SUBJECT_COVERS } from '../data/subject-covers.js';
+import { COVER_SIZES, coverSrcSet } from '../lib/subject-cover-src.js';
 
 // The browser's own lazy loading starts every cover within a few screens: on
 // a first phone visit Home asked for 21 covers (1.4 MB) while two were on
@@ -24,6 +25,11 @@ export default function SubjectCover({ subjectId }) {
   // The aggregate is a study action, so it reuses the collection's open book.
   const cover = SUBJECT_COVERS[subjectId === 'all' ? 'senior-project' : subjectId];
   if (!cover) return null;
+  // A phone takes the 320 px copy (src/lib/subject-cover-src.js); src stays the
+  // full file for a browser without srcset and for the error check below.
+  // React sets the attributes in the order written, so sizes and srcset come
+  // before src and no browser starts the large file before it sees the choice.
+  const srcSet = coverSrcSet(cover.src);
 
   return (
     <span
@@ -34,12 +40,14 @@ export default function SubjectCover({ subjectId }) {
     >
       {near && (
         <img
+          loading="lazy"
+          decoding="async"
+          sizes={srcSet ? COVER_SIZES : undefined}
+          srcSet={srcSet || undefined}
           src={cover.src}
           alt=""
           width={512}
           height={512}
-          loading="lazy"
-          decoding="async"
           draggable="false"
           style={failedSrc === cover.src ? { visibility: 'hidden' } : undefined}
           onError={() => setFailedSrc(cover.src)}
