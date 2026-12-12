@@ -23,6 +23,7 @@ import {
 import { isGoogleGisAvailable, renderGoogleGisButton } from '../lib/google-gis.js';
 import { sendFeedback } from '../lib/feedback-client.js';
 import { dropBootAuthError, peekBootAuthError } from '../hooks/useChulaWall.js';
+import { animateSafely } from '../lib/motion/animate-safely.js';
 
 const PROBLEMS = {
   'not-chula': ['บัญชีนี้ไม่ใช่อีเมลจุฬา', 'เลือกบัญชี @student.chula.ac.th หรือ @chula.ac.th แล้วลองใหม่'],
@@ -125,13 +126,15 @@ export function ChulaAddress({ local = '', domain = DOMAIN, play = true }) {
     raf = requestAnimationFrame(frame);
     // The assembly: every glyph flies in from its own scattered place and snaps
     // home just as the beam reaches it. Transform and opacity only.
-    const flights = typeof Element !== 'undefined' && Element.prototype.animate ? glyphs.map((g, i) => {
+    // animateSafely: older Safari throws on a linear() easing, and a throw here
+    // would take the whole sign-in screen down (10 Dec 2026).
+    const flights = glyphs.map((g, i) => {
       const s = scatter(i);
-      return g.animate([
+      return animateSafely(g, [
         { transform: `translate(${s.x}px, ${s.y}px) rotate(${s.r}deg)`, opacity: 0 },
         { transform: 'none', opacity: 1 },
       ], { duration: SNAP_MS, delay: Math.max(0, START + STEP * i - SNAP_MS * 0.6), easing: SNAP, fill: 'backwards' });
-    }) : [];
+    }).filter(Boolean);
     return () => { cancelAnimationFrame(raf); for (const f of flights) f.cancel(); settleAll(); };
   }, [chars, play]);
 
