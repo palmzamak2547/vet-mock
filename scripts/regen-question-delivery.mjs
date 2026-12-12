@@ -24,12 +24,23 @@ import { sameGenerated } from './lib/same-generated.mjs';
 const OUT = 'src/data/question-delivery.generated.js';
 const CHECK = process.argv.includes('--check');
 
+// Whole banks held back from learners while their answer keys are rechecked.
+// The questions stay in the source file; delete the entry to release the bank.
+// questions-y5-final-mixed.js: an answer-key review on 12 Dec 2026 found
+// problems in 16 of its 57 questions (wrong keys, no correct option, two
+// correct options), far above the rest of the bank.
+const HELD_BANKS = {
+  'questions-y5-final-mixed.js': 'ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่',
+};
+
 const blocked = [];
 for (const file of bankFiles()) {
   const { questions } = await readBank(file);
   for (const q of questions) {
     let reason = null;
-    if (questionNeedsAnswerReview(q)) {
+    if (HELD_BANKS[path.basename(file)]) {
+      reason = HELD_BANKS[path.basename(file)];
+    } else if (questionNeedsAnswerReview(q)) {
       reason = 'เฉลยหรือขอบเขตยังรอการตรวจสอบ';
     } else if (needsFigure(q)) {
       reason = 'ต้องใช้ภาพประกอบ แต่ยังไม่มีภาพที่ตรวจสอบแล้ว';
