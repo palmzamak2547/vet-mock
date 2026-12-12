@@ -967,7 +967,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
               </button>
 
               {!isEmpty && (lecturerLabel || hasNotesForTopic || hasWikiForTopic || related.length > 0 || clipCounts[t.id] > 0 || (subject === 'vca' && VCA_NOTES_MAP[t.id])) && (
-                <div className="vmx-topic-actions" aria-label={`แหล่งเรียน ${t.label}`}>
+                <div className="vmx-topic-actions" role="group" aria-label={`แหล่งเรียน ${t.label}`}>
                   {lecturer?.kind === 'profile' && (
                     <button type="button" className="vmx-topic-action is-wide" onPointerDown={warmInstructorProfile} onFocus={warmInstructorProfile} onClick={() => openInstructorFor(t.lecturer)} title="ดูโปรไฟล์อาจารย์ + งานวิจัย">
                       <NavIcon name="user" size={15} /> {lecturer.text}

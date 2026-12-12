@@ -499,7 +499,7 @@ export default function ResultsView({
               <p className="vmx-score-frac">
                 {`ถูก ${score.correct} จาก ${autoQs.length} ข้อ${timeWords}${skipCount > 0 ? ` ข้าม ${skipCount} ข้อ` : ''}`}
               </p>
-              <div className="vmx-benchmark-container" aria-label={`เกณฑ์ซ้อมของแอป ${PRACTICE_PASS_PCT}% ทำได้ ${score.pct}%`}>
+              <div className="vmx-benchmark-container" role="img" aria-label={`เกณฑ์ซ้อมของแอป ${PRACTICE_PASS_PCT}% ทำได้ ${score.pct}%`}>
                 <div className="vmx-benchmark-track">
                   <div
                     className={`vmx-benchmark-fill vmx-fill-scaled ${reached ? 'is-pass' : 'is-review'}`}
