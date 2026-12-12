@@ -407,7 +407,12 @@ async function mount(t, { useTimer = true, sessionBudget = true, timePerQ = 60 }
     const hits = findAll(container, (n) => /^vmx-timer\b/.test(n.getAttribute('class') || ''));
     return hits.length ? { text: hits[0].textContent, cls: hits[0].getAttribute('class') } : null;
   };
-  return { container, timer };
+  // What the header clock's live region says (ExamClock `announce`): only the
+  // warning, never the seconds, so a screen reader hears it once.
+  const warned = () => findAll(container, (n) => n.getAttribute('role') === 'status')
+    .map((n) => n.textContent)
+    .filter((text) => text.startsWith('เหลือเวลา'));
+  return { container, timer, warned };
 }
 
 const mcq = (id) => ({ id, subject: 'swine-clinic', topic: 'audit', type: 'mcq', q: `ข้อ ${id}`, options: ['ก', 'ข', 'ค'], answer: 1 });
@@ -599,9 +604,13 @@ test('the clock turns to its warning colour at ten seconds, and at a minute on w
   start([mcq(9901)], 60, true);
   advance(49_000);
   assert.deepEqual(view.timer(), { text: '00:11', cls: 'vmx-timer ' });
+  assert.deepEqual(view.warned(), [], 'nothing is said while there is time');
   advance(1_000);
   assert.deepEqual(view.timer(), { text: '00:10', cls: 'vmx-timer warn' });
-  advance(10_000);
+  assert.deepEqual(view.warned(), ['เหลือเวลาไม่ถึง 10 วินาที'], 'a screen reader is told once, in the same words every second after');
+  advance(3_000);
+  assert.deepEqual(view.warned(), ['เหลือเวลาไม่ถึง 10 วินาที']);
+  advance(7_000);
   assert.equal(probe.finished.length, 1);
 });
 
@@ -611,8 +620,10 @@ test('a written question warns from its last minute', async (t) => {
   assert.deepEqual(view.timer(), { text: '03:00', cls: 'vmx-timer ' });
   advance(119_000);
   assert.deepEqual(view.timer(), { text: '01:01', cls: 'vmx-timer ' });
+  assert.deepEqual(view.warned(), []);
   advance(1_000);
   assert.deepEqual(view.timer(), { text: '01:00', cls: 'vmx-timer warn' });
+  assert.deepEqual(view.warned(), ['เหลือเวลาไม่ถึง 1 นาที']);
 });
 
 test('an untimed set never ends itself and never re-renders the app on its own', async (t) => {
