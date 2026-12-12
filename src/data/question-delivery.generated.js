@@ -3,13 +3,68 @@
 
 export const BLOCKED_QUESTIONS = [
   {
+    "key": "aquatic-clinic:8055",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "aquatic-clinic:8056",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "aquatic-clinic:8057",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "aquatic-clinic:8058",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "aquatic-clinic:8059",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "avian-medicine:8029",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "avian-medicine:8030",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "avian-medicine:8032",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "avian-medicine:8048",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
     "key": "biochem-1:70008",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-biochem-lab.js"
   },
   {
+    "key": "livestock-pathology:8002",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
     "key": "livestock-pathology:8003",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "livestock-pathology:8034",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
     "source": "questions-y5-final-mixed.js"
   },
   {
@@ -249,12 +304,37 @@ export const BLOCKED_QUESTIONS = [
   },
   {
     "key": "rec-adv-bioscience:8041",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "rec-adv-bioscience:8044",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "rec-adv-bioscience:8049",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "rec-adv-bioscience:8050",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "rec-adv-bioscience:8051",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "ruminant-clinical:8033",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
     "source": "questions-y5-final-mixed.js"
   },
   {
     "key": "ruminant-clinical:8053",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
     "source": "questions-y5-final-mixed.js"
   },
   {
@@ -288,18 +368,83 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-y5-vision-batch.js"
   },
   {
+    "key": "swine-clinic:8016",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "swine-clinic:8017",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "swine-clinic:8018",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "swine-clinic:8019",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "swine-clinic:8020",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
     "key": "swine-clinic:8021",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "swine-clinic:8022",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "swine-clinic:8023",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
     "source": "questions-y5-final-mixed.js"
   },
   {
     "key": "swine-clinic:8024",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "swine-clinic:8025",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "swine-clinic:8026",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
     "source": "questions-y5-final-mixed.js"
   },
   {
     "key": "swine-clinic:8027",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "swine-clinic:8028",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "swine-clinic:8040",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "swine-clinic:8042",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "swine-clinic:8046",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
     "source": "questions-y5-final-mixed.js"
   },
   {
@@ -1019,38 +1164,133 @@ export const BLOCKED_QUESTIONS = [
   },
   {
     "key": "vca:8000",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8001",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8004",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8005",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
     "source": "questions-y5-final-mixed.js"
   },
   {
     "key": "vca:8006",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8007",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8008",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8009",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8010",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8011",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8012",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
     "source": "questions-y5-final-mixed.js"
   },
   {
     "key": "vca:8013",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8014",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8015",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
     "source": "questions-y5-final-mixed.js"
   },
   {
     "key": "vca:8035",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
     "source": "questions-y5-final-mixed.js"
   },
   {
     "key": "vca:8037",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8038",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8043",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8045",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
     "source": "questions-y5-final-mixed.js"
   },
   {
     "key": "vca:8047",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8052",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8054",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8060",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
     "source": "questions-y5-final-mixed.js"
   },
   {
     "key": "vet-juris:93037",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vet-juris.js"
+  },
+  {
+    "key": "zoonoses:8031",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "zoonoses:8036",
+    "reason": "ทั้งไฟล์พักไว้ระหว่างตรวจเฉลยใหม่",
+    "source": "questions-y5-final-mixed.js"
   }
 ];
 
@@ -1058,4 +1298,4 @@ const BLOCKED_KEYS = new Set(BLOCKED_QUESTIONS.map((item) => item.key));
 
 export const questionDeliveryKey = (question) => `${question?.subject || ''}:${question?.id ?? ''}`;
 export const isQuestionDeliverable = (question) => !BLOCKED_KEYS.has(questionDeliveryKey(question));
-export const BLOCKED_QUESTION_COUNT = 210;
+export const BLOCKED_QUESTION_COUNT = 258;

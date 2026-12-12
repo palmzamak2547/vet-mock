@@ -10,7 +10,7 @@
 export const EXAM_RECURRENCE = {
   "aquatic-clinic": {
     "cohorts": [80, 83, 84, 85],
-    "items": 186,
+    "items": 181,
     "topics": {
       "aqua-amphibian": {
         "cohorts": [],
@@ -71,14 +71,11 @@ export const EXAM_RECURRENCE = {
         "unattributed": ["aquatic-clinic:202134", "aquatic-clinic:202135", "aquatic-clinic:202136", "aquatic-clinic:202137", "aquatic-clinic:202138", "aquatic-clinic:202139", "aquatic-clinic:202141", "aquatic-clinic:202144", "aquatic-clinic:202418"],
       },
       "aqua-fish-diseases": {
-        "cohorts": [80, 83, 84],
-        "first": 80,
+        "cohorts": [83, 84],
+        "first": 83,
         "last": 84,
-        "items": 14,
+        "items": 12,
         "sat": {
-          "80": {
-            "unknown": ["aquatic-clinic:8055", "aquatic-clinic:8058"],
-          },
           "83": {
             "final": ["aquatic-clinic:202216", "aquatic-clinic:202416", "aquatic-clinic:211095"],
           },
@@ -121,14 +118,11 @@ export const EXAM_RECURRENCE = {
         "unattributed": ["aquatic-clinic:202184", "aquatic-clinic:202185", "aquatic-clinic:202186", "aquatic-clinic:202188", "aquatic-clinic:202189", "aquatic-clinic:202430"],
       },
       "aqua-shrimp-diseases": {
-        "cohorts": [80, 84],
-        "first": 80,
+        "cohorts": [84],
+        "first": 84,
         "last": 84,
-        "items": 12,
+        "items": 9,
         "sat": {
-          "80": {
-            "unknown": ["aquatic-clinic:8056", "aquatic-clinic:8057", "aquatic-clinic:8059"],
-          },
           "84": {
             "final": ["aquatic-clinic:211097"],
           },
@@ -167,7 +161,7 @@ export const EXAM_RECURRENCE = {
   },
   "avian-medicine": {
     "cohorts": [80, 81, 84, 85],
-    "items": 139,
+    "items": 135,
     "topics": {
       "avian-ae": {
         "cohorts": [],
@@ -178,14 +172,11 @@ export const EXAM_RECURRENCE = {
         "unattributed": ["avian-medicine:206107", "avian-medicine:206108", "avian-medicine:206109"],
       },
       "avian-ai": {
-        "cohorts": [80, 85],
-        "first": 80,
+        "cohorts": [85],
+        "first": 85,
         "last": 85,
-        "items": 10,
+        "items": 9,
         "sat": {
-          "80": {
-            "unknown": ["avian-medicine:8029"],
-          },
           "85": {
             "midterm": ["avian-medicine:105856", "avian-medicine:105858", "avian-medicine:105860"],
           },
@@ -272,18 +263,6 @@ export const EXAM_RECURRENCE = {
         },
         "unattributed": [],
       },
-      "avian-fowl-cholera": {
-        "cohorts": [80],
-        "first": 80,
-        "last": 80,
-        "items": 1,
-        "sat": {
-          "80": {
-            "unknown": ["avian-medicine:8032"],
-          },
-        },
-        "unattributed": [],
-      },
       "avian-goose-parvo": {
         "cohorts": [81],
         "first": 81,
@@ -297,14 +276,11 @@ export const EXAM_RECURRENCE = {
         "unattributed": [],
       },
       "avian-ibd": {
-        "cohorts": [80, 85],
-        "first": 80,
+        "cohorts": [85],
+        "first": 85,
         "last": 85,
-        "items": 4,
+        "items": 3,
         "sat": {
-          "80": {
-            "unknown": ["avian-medicine:8030"],
-          },
           "85": {
             "midterm": ["avian-medicine:106193", "avian-medicine:106202", "avian-medicine:106205"],
           },
@@ -359,14 +335,11 @@ export const EXAM_RECURRENCE = {
         "unattributed": [],
       },
       "avian-marek": {
-        "cohorts": [80, 85],
-        "first": 80,
+        "cohorts": [85],
+        "first": 85,
         "last": 85,
-        "items": 10,
+        "items": 9,
         "sat": {
-          "80": {
-            "unknown": ["avian-medicine:8048"],
-          },
           "85": {
             "midterm": ["avian-medicine:106195", "avian-medicine:106196", "avian-medicine:106199", "avian-medicine:106200", "avian-medicine:106201", "avian-medicine:106203", "avian-medicine:106206", "avian-medicine:106207"],
           },
@@ -2527,18 +2500,15 @@ export const EXAM_RECURRENCE = {
     },
   },
   "livestock-pathology": {
-    "cohorts": [80, 81],
-    "items": 67,
+    "cohorts": [81],
+    "items": 65,
     "topics": {
       "lpath-avian": {
-        "cohorts": [80, 81],
-        "first": 80,
+        "cohorts": [81],
+        "first": 81,
         "last": 81,
-        "items": 10,
+        "items": 9,
         "sat": {
-          "80": {
-            "unknown": ["livestock-pathology:8034"],
-          },
           "81": {
             "final": ["livestock-pathology:8229", "livestock-pathology:8230", "livestock-pathology:8231", "livestock-pathology:8247", "livestock-pathology:8248", "livestock-pathology:8255", "livestock-pathology:8256", "livestock-pathology:8257", "livestock-pathology:8258"],
           },
@@ -2565,18 +2535,6 @@ export const EXAM_RECURRENCE = {
         "sat": {
           "81": {
             "final": ["livestock-pathology:8201", "livestock-pathology:8202", "livestock-pathology:8203", "livestock-pathology:8204", "livestock-pathology:8206", "livestock-pathology:8207", "livestock-pathology:8208", "livestock-pathology:8209", "livestock-pathology:8210", "livestock-pathology:8211", "livestock-pathology:8212", "livestock-pathology:8213", "livestock-pathology:8214", "livestock-pathology:8215", "livestock-pathology:8216", "livestock-pathology:8217", "livestock-pathology:8218", "livestock-pathology:8219", "livestock-pathology:8220", "livestock-pathology:8221", "livestock-pathology:8222", "livestock-pathology:8223", "livestock-pathology:8224", "livestock-pathology:8225", "livestock-pathology:8226", "livestock-pathology:8227", "livestock-pathology:8228", "livestock-pathology:8232", "livestock-pathology:8233", "livestock-pathology:8234", "livestock-pathology:8235", "livestock-pathology:8236", "livestock-pathology:8237", "livestock-pathology:8238", "livestock-pathology:8239", "livestock-pathology:8240", "livestock-pathology:8241", "livestock-pathology:8242", "livestock-pathology:8243", "livestock-pathology:8244", "livestock-pathology:8245", "livestock-pathology:8246", "livestock-pathology:8249", "livestock-pathology:8250", "livestock-pathology:8251", "livestock-pathology:8252", "livestock-pathology:8253", "livestock-pathology:8254", "livestock-pathology:8259", "livestock-pathology:8261", "livestock-pathology:8262", "livestock-pathology:8263", "livestock-pathology:8265"],
-          },
-        },
-        "unattributed": [],
-      },
-      "lpath-systemic": {
-        "cohorts": [80],
-        "first": 80,
-        "last": 80,
-        "items": 1,
-        "sat": {
-          "80": {
-            "unknown": ["livestock-pathology:8002"],
           },
         },
         "unattributed": [],
@@ -3171,48 +3129,6 @@ export const EXAM_RECURRENCE = {
       },
     },
   },
-  "rec-adv-bioscience": {
-    "cohorts": [80],
-    "items": 4,
-    "topics": {
-      "ravb-bacterial-dx": {
-        "cohorts": [80],
-        "first": 80,
-        "last": 80,
-        "items": 1,
-        "sat": {
-          "80": {
-            "unknown": ["rec-adv-bioscience:8049"],
-          },
-        },
-        "unattributed": [],
-      },
-      "ravb-helminths": {
-        "cohorts": [80],
-        "first": 80,
-        "last": 80,
-        "items": 2,
-        "sat": {
-          "80": {
-            "unknown": ["rec-adv-bioscience:8050", "rec-adv-bioscience:8051"],
-          },
-        },
-        "unattributed": [],
-      },
-      "ravb-protozoa-blood": {
-        "cohorts": [80],
-        "first": 80,
-        "last": 80,
-        "items": 1,
-        "sat": {
-          "80": {
-            "unknown": ["rec-adv-bioscience:8044"],
-          },
-        },
-        "unattributed": [],
-      },
-    },
-  },
   "repro": {
     "cohorts": [],
     "items": 31,
@@ -3354,8 +3270,8 @@ export const EXAM_RECURRENCE = {
     },
   },
   "ruminant-clinical": {
-    "cohorts": [80],
-    "items": 15,
+    "cohorts": [],
+    "items": 14,
     "topics": {
       "rum-hattakan": {
         "cohorts": [],
@@ -3372,18 +3288,6 @@ export const EXAM_RECURRENCE = {
         "items": 6,
         "sat": {},
         "unattributed": ["ruminant-clinical:8300", "ruminant-clinical:8301", "ruminant-clinical:8302", "ruminant-clinical:8303", "ruminant-clinical:8304", "ruminant-clinical:8305"],
-      },
-      "rum-hhm-clinical": {
-        "cohorts": [80],
-        "first": 80,
-        "last": 80,
-        "items": 1,
-        "sat": {
-          "80": {
-            "unknown": ["ruminant-clinical:8033"],
-          },
-        },
-        "unattributed": [],
       },
       "rum-mastitis": {
         "cohorts": [],
@@ -3679,7 +3583,7 @@ export const EXAM_RECURRENCE = {
   },
   "swine-clinic": {
     "cohorts": [78, 80, 81, 83, 84, 85],
-    "items": 144,
+    "items": 131,
     "topics": {
       "swine-asf": {
         "cohorts": [80, 83, 85],
@@ -3703,14 +3607,13 @@ export const EXAM_RECURRENCE = {
         "cohorts": [78, 80, 85],
         "first": 78,
         "last": 85,
-        "items": 20,
+        "items": 19,
         "sat": {
           "78": {
             "final": ["swine-clinic:209048", "swine-clinic:209050"],
           },
           "80": {
             "final": ["swine-clinic:209000", "swine-clinic:209001", "swine-clinic:209002", "swine-clinic:209003", "swine-clinic:209004", "swine-clinic:209005", "swine-clinic:209006", "swine-clinic:209400"],
-            "unknown": ["swine-clinic:8028"],
           },
           "85": {
             "final": ["swine-clinic:105593", "swine-clinic:105595"],
@@ -3743,14 +3646,11 @@ export const EXAM_RECURRENCE = {
         "unattributed": [],
       },
       "swine-gi-viral": {
-        "cohorts": [80, 85],
-        "first": 80,
+        "cohorts": [85],
+        "first": 85,
         "last": 85,
-        "items": 11,
+        "items": 10,
         "sat": {
-          "80": {
-            "unknown": ["swine-clinic:8017"],
-          },
           "85": {
             "midterm": ["swine-clinic:105600", "swine-clinic:105601", "swine-clinic:105602", "swine-clinic:105603", "swine-clinic:105604", "swine-clinic:105605", "swine-clinic:105606", "swine-clinic:105607"],
             "unknown": ["swine-clinic:202350"],
@@ -3801,11 +3701,10 @@ export const EXAM_RECURRENCE = {
         "cohorts": [80, 81, 83, 85],
         "first": 80,
         "last": 85,
-        "items": 9,
+        "items": 5,
         "sat": {
           "80": {
             "final": ["swine-clinic:209062"],
-            "unknown": ["swine-clinic:8016", "swine-clinic:8020", "swine-clinic:8040", "swine-clinic:8042"],
           },
           "81": {
             "final": ["swine-clinic:209062"],
@@ -3823,13 +3722,13 @@ export const EXAM_RECURRENCE = {
         "cohorts": [78, 80, 85],
         "first": 78,
         "last": 85,
-        "items": 21,
+        "items": 19,
         "sat": {
           "78": {
             "unknown": ["swine-clinic:202353", "swine-clinic:202354", "swine-clinic:202478"],
           },
           "80": {
-            "unknown": ["swine-clinic:8019", "swine-clinic:8023", "swine-clinic:202353", "swine-clinic:202354"],
+            "unknown": ["swine-clinic:202353", "swine-clinic:202354"],
           },
           "85": {
             "midterm": ["swine-clinic:105621", "swine-clinic:105622", "swine-clinic:105623", "swine-clinic:105624", "swine-clinic:105625", "swine-clinic:105626", "swine-clinic:105627", "swine-clinic:105628", "swine-clinic:105629", "swine-clinic:105630"],
@@ -3878,14 +3777,11 @@ export const EXAM_RECURRENCE = {
         "unattributed": ["swine-clinic:8352", "swine-clinic:8355", "swine-clinic:209056", "swine-clinic:209057"],
       },
       "swine-resp-viral": {
-        "cohorts": [80, 85],
-        "first": 80,
+        "cohorts": [85],
+        "first": 85,
         "last": 85,
-        "items": 12,
+        "items": 7,
         "sat": {
-          "80": {
-            "unknown": ["swine-clinic:8018", "swine-clinic:8022", "swine-clinic:8025", "swine-clinic:8026", "swine-clinic:8046"],
-          },
           "85": {
             "midterm": ["swine-clinic:105608", "swine-clinic:105609", "swine-clinic:105610", "swine-clinic:105611", "swine-clinic:105612", "swine-clinic:105613"],
             "unknown": ["swine-clinic:202351"],
@@ -4260,8 +4156,8 @@ export const EXAM_RECURRENCE = {
     },
   },
   "vca": {
-    "cohorts": [80],
-    "items": 950,
+    "cohorts": [],
+    "items": 933,
     "topics": {
       "anatomy": {
         "cohorts": [],
@@ -4288,15 +4184,11 @@ export const EXAM_RECURRENCE = {
         "unattributed": ["vca:200262", "vca:200322", "vca:692037", "vca:692042", "vca:692043", "vca:693040", "vca:693041", "vca:693043", "vca:694133", "vca:694161", "vca:694169", "vca:694210", "vca:694575"],
       },
       "dogcat": {
-        "cohorts": [80],
-        "first": 80,
-        "last": 80,
-        "items": 275,
-        "sat": {
-          "80": {
-            "unknown": ["vca:8001", "vca:8004", "vca:8005", "vca:8007", "vca:8008", "vca:8009", "vca:8010", "vca:8011", "vca:8012", "vca:8014", "vca:8015", "vca:8038", "vca:8043", "vca:8045", "vca:8052", "vca:8054", "vca:8060"],
-          },
-        },
+        "cohorts": [],
+        "first": null,
+        "last": null,
+        "items": 258,
+        "sat": {},
         "unattributed": ["vca:7010", "vca:7022", "vca:7031", "vca:7061", "vca:692008", "vca:692018", "vca:692047", "vca:692058", "vca:692074", "vca:692078", "vca:692082", "vca:692095", "vca:692106", "vca:692115", "vca:692131", "vca:693011", "vca:693012", "vca:693024", "vca:693025", "vca:693036", "vca:693122", "vca:693127", "vca:693128", "vca:693129", "vca:693130", "vca:693131", "vca:693132", "vca:693133", "vca:693135", "vca:694156", "vca:694158", "vca:694162", "vca:694163", "vca:694164", "vca:694168", "vca:694171", "vca:694172", "vca:694173", "vca:694174", "vca:694175", "vca:694176", "vca:694177", "vca:694178", "vca:694179", "vca:694180", "vca:694181", "vca:694182", "vca:694183", "vca:694186", "vca:694187", "vca:694188", "vca:694189", "vca:694190", "vca:694191", "vca:694192", "vca:694193", "vca:694195", "vca:694196", "vca:694197", "vca:694198", "vca:694199", "vca:694200", "vca:694204", "vca:694205", "vca:694206", "vca:694207", "vca:694208", "vca:694209", "vca:694211", "vca:694212", "vca:694213", "vca:694214", "vca:694216", "vca:694217", "vca:694218", "vca:694219", "vca:694220", "vca:694223", "vca:694224", "vca:694225", "vca:694228", "vca:694229", "vca:694230", "vca:694232", "vca:694234", "vca:694235", "vca:694236", "vca:694237", "vca:694238", "vca:694239", "vca:694240", "vca:694241", "vca:694242", "vca:694243", "vca:694245", "vca:694248", "vca:694250", "vca:694251", "vca:694253", "vca:694254", "vca:694255", "vca:694256", "vca:694258", "vca:694261", "vca:694263", "vca:694265", "vca:694266", "vca:694269", "vca:694270", "vca:694271", "vca:694272", "vca:694273", "vca:694274", "vca:694276", "vca:694278", "vca:694279", "vca:694280", "vca:694281", "vca:694282", "vca:694283", "vca:694284", "vca:694285", "vca:694287", "vca:694289", "vca:694290", "vca:694293", "vca:694296", "vca:694297", "vca:694298", "vca:694301", "vca:694302", "vca:694303", "vca:694304", "vca:694305", "vca:694306", "vca:694307", "vca:694339", "vca:694341", "vca:694343", "vca:694345", "vca:694346", "vca:694348", "vca:694351", "vca:694352", "vca:694354", "vca:694357", "vca:694358", "vca:694402", "vca:694403", "vca:694406", "vca:694407", "vca:694408", "vca:694409", "vca:694410", "vca:694411", "vca:694412", "vca:694414", "vca:694415", "vca:694416", "vca:694417", "vca:694418", "vca:694419", "vca:694420", "vca:694422", "vca:694423", "vca:694424", "vca:694431", "vca:694439", "vca:694455", "vca:694456", "vca:694459", "vca:694460", "vca:694461", "vca:694462", "vca:694463", "vca:694464", "vca:694465", "vca:694466", "vca:694467", "vca:694468", "vca:694469", "vca:694470", "vca:694471", "vca:694472", "vca:694473", "vca:694474", "vca:694475", "vca:694476", "vca:694477", "vca:694480", "vca:694481", "vca:694482", "vca:694483", "vca:694484", "vca:694486", "vca:694487", "vca:694488", "vca:694489", "vca:694490", "vca:694492", "vca:694493", "vca:694494", "vca:694495", "vca:694496", "vca:694497", "vca:694499", "vca:694500", "vca:694501", "vca:694502", "vca:694503", "vca:694504", "vca:694506", "vca:694507", "vca:694509", "vca:694510", "vca:694514", "vca:694515", "vca:694517", "vca:694518", "vca:694520", "vca:694521", "vca:694523", "vca:694524", "vca:694525", "vca:694531", "vca:694532", "vca:694533", "vca:694534", "vca:694535", "vca:694536", "vca:694538", "vca:694539", "vca:694541", "vca:694542", "vca:694543", "vca:694544", "vca:694546", "vca:694547", "vca:694548", "vca:694549", "vca:694550", "vca:694551", "vca:694552", "vca:694554", "vca:694555", "vca:694556", "vca:694557", "vca:694558", "vca:694559", "vca:694560", "vca:694561", "vca:694562", "vca:694563", "vca:694564", "vca:694565", "vca:694567", "vca:694570", "vca:694574"],
       },
       "epidemiology": {
@@ -4642,8 +4534,8 @@ export const EXAM_RECURRENCE = {
     },
   },
   "zoonoses": {
-    "cohorts": [80, 82, 83, 84, 85],
-    "items": 286,
+    "cohorts": [82, 83, 84, 85],
+    "items": 284,
     "topics": {
       "zoo-ai-basic": {
         "cohorts": [85],
@@ -4659,14 +4551,11 @@ export const EXAM_RECURRENCE = {
         "unattributed": [],
       },
       "zoo-bacterial": {
-        "cohorts": [80, 85],
-        "first": 80,
+        "cohorts": [85],
+        "first": 85,
         "last": 85,
-        "items": 60,
+        "items": 58,
         "sat": {
-          "80": {
-            "unknown": ["zoonoses:8031", "zoonoses:8036"],
-          },
           "85": {
             "final": ["zoonoses:210552", "zoonoses:210553"],
             "unknown": ["zoonoses:106005", "zoonoses:106006", "zoonoses:106007", "zoonoses:106008", "zoonoses:106009", "zoonoses:106010", "zoonoses:106011", "zoonoses:106012", "zoonoses:106013", "zoonoses:106014", "zoonoses:106015", "zoonoses:106016", "zoonoses:106017", "zoonoses:106018", "zoonoses:106019", "zoonoses:106020", "zoonoses:106021", "zoonoses:106022", "zoonoses:106023", "zoonoses:106024", "zoonoses:106025", "zoonoses:106026", "zoonoses:106027", "zoonoses:106028"],
@@ -4852,27 +4741,6 @@ export const EXAM_RECURRENCE = {
 };
 
 export const EXAM_RECURRENCE_CLUSTERS = [
-  {
-    "cohorts": [80, 81],
-    "members": [
-      ["aquatic-clinic:8056", [80]],
-      ["livestock-pathology:8255", [81]],
-    ],
-  },
-  {
-    "cohorts": [80, 81],
-    "members": [
-      ["aquatic-clinic:8057", [80]],
-      ["livestock-pathology:8256", [81]],
-    ],
-  },
-  {
-    "cohorts": [80, 81],
-    "members": [
-      ["aquatic-clinic:8059", [80]],
-      ["livestock-pathology:8258", [81]],
-    ],
-  },
   {
     "cohorts": [84, 85],
     "members": [
@@ -5251,62 +5119,6 @@ export const EXAM_RECURRENCE_CLUSTERS = [
     "members": [
       ["food-safety-y4:92503", []],
       ["one-health:210046", [85]],
-    ],
-  },
-  {
-    "cohorts": [80, 81],
-    "members": [
-      ["livestock-pathology:8207", [81]],
-      ["vca:8007", [80]],
-    ],
-  },
-  {
-    "cohorts": [80, 81],
-    "members": [
-      ["livestock-pathology:8211", [81]],
-      ["vca:8011", [80]],
-    ],
-  },
-  {
-    "cohorts": [80, 81],
-    "members": [
-      ["livestock-pathology:8212", [81]],
-      ["vca:8012", [80]],
-    ],
-  },
-  {
-    "cohorts": [80, 81],
-    "members": [
-      ["livestock-pathology:8218", [81]],
-      ["swine-clinic:8018", [80]],
-    ],
-  },
-  {
-    "cohorts": [80, 81],
-    "members": [
-      ["livestock-pathology:8227", [81]],
-      ["swine-clinic:8028", [80]],
-    ],
-  },
-  {
-    "cohorts": [80, 81],
-    "members": [
-      ["livestock-pathology:8239", [81]],
-      ["swine-clinic:8040", [80]],
-    ],
-  },
-  {
-    "cohorts": [80, 81],
-    "members": [
-      ["livestock-pathology:8242", [81]],
-      ["vca:8043", [80]],
-    ],
-  },
-  {
-    "cohorts": [80, 81],
-    "members": [
-      ["livestock-pathology:8253", [81]],
-      ["vca:8052", [80]],
     ],
   },
   {
