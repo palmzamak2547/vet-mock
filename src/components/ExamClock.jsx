@@ -49,7 +49,8 @@ export default function ExamClock({ deadline, writing = false, announce = false 
   }, [deadline]);
 
   const timeLeft = secondsUntilDeadline(deadline);
-  const warn = timeLeft <= 10 || (timeLeft <= 60 && writing);
+  const warning = clockWarning(timeLeft, writing);
+  const warn = timeLeft === 0 || Boolean(warning);
   const clock = (
     <div className={`vmx-timer ${warn ? 'warn' : ''}`}>
       {fmtTime(timeLeft)}
@@ -59,7 +60,7 @@ export default function ExamClock({ deadline, writing = false, announce = false 
   return (
     <>
       {clock}
-      <span className="vmx-sr-only" role="status">{clockWarning(timeLeft, writing)}</span>
+      <span className="vmx-sr-only" role="status">{warning}</span>
     </>
   );
 }

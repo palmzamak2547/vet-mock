@@ -624,6 +624,8 @@ test('a written question warns from its last minute', async (t) => {
   advance(1_000);
   assert.deepEqual(view.timer(), { text: '01:00', cls: 'vmx-timer warn' });
   assert.deepEqual(view.warned(), ['เหลือเวลาไม่ถึง 1 นาที']);
+  advance(50_000);
+  assert.deepEqual(view.warned(), ['เหลือเวลาไม่ถึง 1 นาที']);
 });
 
 test('an untimed set never ends itself and never re-renders the app on its own', async (t) => {

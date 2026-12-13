@@ -26,7 +26,7 @@ test('the clock warning is said only in the warning window, in words that hold s
   assert.equal(clockWarning(61, true), '');
   assert.equal(clockWarning(11, false), '');
   assert.equal(clockWarning(60, true), 'เหลือเวลาไม่ถึง 1 นาที');
-  assert.equal(clockWarning(30, true), clockWarning(11, true), 'one sentence for the whole last minute');
+  assert.equal(clockWarning(60, true), clockWarning(1, true), 'one sentence for the whole last minute');
   assert.equal(clockWarning(10, false), 'เหลือเวลาไม่ถึง 10 วินาที');
   assert.equal(clockWarning(1, false), clockWarning(9, false), 'one sentence for the last ten seconds');
   assert.equal(clockWarning(0, false), '', 'nothing once the time is up: the set moves on by itself');
@@ -35,7 +35,8 @@ test('the clock warning is said only in the warning window, in words that hold s
 
 test('only the clock in the exam header speaks, so a second copy never doubles it', () => {
   const clock = src('src/components/ExamClock.jsx');
-  assert.match(clock, /role="status">\{clockWarning\(timeLeft, writing\)\}/);
+  assert.match(clock, /const warning = clockWarning\(timeLeft, writing\);/);
+  assert.match(clock, /role="status">\{warning\}/);
   assert.match(clock, /if \(!announce\) return clock;/);
   const exam = src('src/views/ExamView.jsx');
   assert.equal((exam.match(/<ExamClock announce /g) || []).length, 1, 'the header clock announces');
