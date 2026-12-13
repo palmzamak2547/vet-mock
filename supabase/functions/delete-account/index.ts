@@ -31,8 +31,7 @@
 //          (this file does NOT ship with the web build)
 // ============================================================
 
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 
 const ALLOWED_ORIGINS = new Set([
   'https://vetmock.com',
@@ -70,7 +69,7 @@ function corsHeaders(origin: string | null) {
 const REVOKE_TIMEOUT_MS = 4000;
 
 async function revokeExternalGrants(
-  admin: ReturnType<typeof createClient>,
+  admin: SupabaseClient,
   userId: string,
 ): Promise<Record<string, boolean>> {
   const revoked: Record<string, boolean> = {};
