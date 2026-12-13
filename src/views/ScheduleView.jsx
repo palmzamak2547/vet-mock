@@ -5,7 +5,7 @@ import {
   shortCountdown, examEndMs, termPhase,
 } from '../data/schedule.js';
 import { examTimetable } from '../lib/exam-timetable.js';
-import { courseDocs, syllabusDoc, teachingDoc } from '../lib/course-docs.js';
+import { scheduleCourseDocs, syllabusDoc, teachingDoc } from '../lib/course-docs.js';
 import WeekTimetable from '../components/WeekTimetable.jsx';
 import AcademicCalendar from '../components/AcademicCalendar.jsx';
 // Phase 2 perf: use precomputed counts instead of QB. ScheduleView
@@ -130,7 +130,7 @@ export default function ScheduleView({ goHome, setSubject, setTopic, setMode, se
     setPrintTable(build());
   };
   const openSheet = () => openPage(() => examTimetable(selectedYear), 'ตารางสอบฉบับพิมพ์');
-  const docs = courseDocs(selectedYear);
+  const docTerms = scheduleCourseDocs(selectedYear);
   // Where a tap's sheet is mounted: its own boundary, as ResultsView keeps
   // one round its 3D viewer, so a sheet that fails to load or draw leaves a
   // note here, never the whole page's error card in place of the timetable.
@@ -323,7 +323,7 @@ export default function ScheduleView({ goHome, setSubject, setTopic, setMode, se
       hasContent={hasContent}
     />
   );
-  const hasTimetable = allExams.length > 0 || (CLASS_TIMETABLE[yearKey] || []).length > 0 || docs.length > 0;
+  const hasTimetable = allExams.length > 0 || (CLASS_TIMETABLE[yearKey] || []).length > 0 || docTerms.length > 0;
 
   // The registration row's own line: the nearest announced event, else the
   // window that closes first (schedule.js getTopMilestone).
@@ -404,31 +404,34 @@ export default function ScheduleView({ goHome, setSubject, setTopic, setMode, se
               <ul className="vmx-sched-rows">{past.map(paperRow)}</ul>
             </Fold>
           )}
-          {docs.length > 0 && (
-            <section aria-label={`ประมวลรายวิชาและตารางสอน ปี ${selectedYear}`}>
-              <Fold title="ประมวลรายวิชาและตารางสอน" note={`${docs.length} วิชา`}>
-                <p className="vmx-sched-fold-lede">ฉบับอ่านง่าย เปิดแล้วดาวน์โหลดเป็น PDF หรือรูปได้</p>
-                {sheetSlot('docs')}
-                <ul className="vmx-sched-docs">
-                  {docs.map((d) => (
-                    <li key={d.subject} className="vmx-sched-doc">
-                      <span className="vmx-sched-doc-name">{d.nameTh}<span className="vmx-sched-doc-code">{d.code}</span></span>
-                      <span className="vmx-sched-doc-links">
-                        <button type="button" className="vmx-sched-doc-open" aria-label={`ประมวลรายวิชา ${d.nameTh}`}
-                          onClick={() => openPage(() => syllabusDoc(d.subject, selectedYear), 'ประมวลรายวิชาฉบับพิมพ์', 'docs')}>
-                          ประมวลรายวิชา
-                        </button>
-                        <button type="button" className="vmx-sched-doc-open" aria-label={`ตารางสอน ${d.nameTh}`}
-                          onClick={() => openPage(() => teachingDoc(d.subject, selectedYear), 'ตารางสอนฉบับพิมพ์', 'docs')}>
-                          ตารางสอน
-                        </button>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </Fold>
-            </section>
-          )}
+          {docTerms.map(({ term, label, courses }) => {
+            const termLabel = docTerms.length > 1 || term !== SEMESTER.id ? label : '';
+            return (
+              <section key={term} aria-label={`ประมวลรายวิชาและตารางสอน ปี ${selectedYear}${termLabel ? ` ${termLabel}` : ''}`}>
+                <Fold title="ประมวลรายวิชาและตารางสอน" sub={termLabel} note={`${courses.length} วิชา`}>
+                  <p className="vmx-sched-fold-lede">ฉบับอ่านง่าย เปิดแล้วดาวน์โหลดเป็น PDF หรือรูปได้</p>
+                  {sheetSlot(term)}
+                  <ul className="vmx-sched-docs">
+                    {courses.map((d) => (
+                      <li key={d.subject} className="vmx-sched-doc">
+                        <span className="vmx-sched-doc-name">{d.nameTh}<span className="vmx-sched-doc-code">{d.code}</span></span>
+                        <span className="vmx-sched-doc-links">
+                          <button type="button" className="vmx-sched-doc-open" aria-label={`ประมวลรายวิชา ${d.nameTh}`}
+                            onClick={() => openPage(() => syllabusDoc(d.subject, selectedYear, { term }), 'ประมวลรายวิชาฉบับพิมพ์', term)}>
+                            ประมวลรายวิชา
+                          </button>
+                          <button type="button" className="vmx-sched-doc-open" aria-label={`ตารางสอน ${d.nameTh}`}
+                            onClick={() => openPage(() => teachingDoc(d.subject, selectedYear, { term }), 'ตารางสอนฉบับพิมพ์', term)}>
+                            ตารางสอน
+                          </button>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </Fold>
+              </section>
+            );
+          })}
           <Fold title="ปฏิทินลงทะเบียนและชำระเงิน" sub={calendarLine} subClass={lastDay ? ' is-last-day' : ''}>
             <AcademicCalendar year={selectedYear} />
           </Fold>

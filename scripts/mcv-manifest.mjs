@@ -32,7 +32,7 @@ import { readableTitle, scoreSheetReason } from './lib/library-pii.mjs';
 // against curriculum.js `code:` fields, zero misses). Courses the curriculum
 // does not carry — the five gen-ed / other-faculty ones — keep the course
 // number itself as the id; src/data/library-courses.js gives those a name.
-const CODE_TO_SUBJECT = new Map(SUBJECTS.filter((s) => s.code).map((s) => [s.code, s.id]));
+const CODE_TO_SUBJECT = new Map(SUBJECTS.filter((s) => s.code).map((s) => [s.code.replace(/^(\d{4})-(\d{3})$/, '$1$2'), s.id]));
 
 export function subjectForCourse(courseNo) {
   // "3103304.02" carries a section suffix; the course is the first 7 digits.
