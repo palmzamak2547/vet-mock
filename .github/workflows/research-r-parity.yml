@@ -74,13 +74,26 @@ jobs:
   engine:
     needs: changes
     if: needs.changes.outputs.relevant == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: &heavy_runner >-
+      ${{ vars.VETMOCK_HYBRID_CI == 'enabled' &&
+          github.event.repository.private == true &&
+          github.repository_id == '1220020592' &&
+          github.actor_id == github.repository_owner_id &&
+          github.triggering_actor == github.repository_owner &&
+          ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+           (github.event_name == 'pull_request' &&
+            github.event.pull_request.base.ref == 'main' &&
+            github.event.pull_request.head.repo.id == github.event.repository.id &&
+            github.event.pull_request.user.id == github.event.repository.owner.id)) &&
+          fromJSON('["self-hosted","linux","x64","vetmock-ephemeral"]') || 'ubuntu-24.04' }}
     timeout-minutes: 10
     defaults:
       run:
         working-directory: research
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -111,12 +124,14 @@ jobs:
   native-r:
     needs: changes
     if: needs.changes.outputs.relevant == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: *heavy_runner
     # M2 adds car, multcomp, FSA, pROC, survey, sandwich, psych, MethComp and boot at pinned versions; M3a adds
     # drc, logistf and MASS. An archived version installs from source, so the job gets more time than M1's 30 minutes.
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
