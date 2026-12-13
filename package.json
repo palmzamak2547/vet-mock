@@ -195,7 +195,7 @@
     "valibot": "1.6.0"
   },
   "devDependencies": {
-    "@babel/helper-globals": "7.29.17",
+    "@babel/helper-globals": "8.1.5",
     "@babel/parser": "7.29.18",
     "@babel/traverse": "7.29.18",
     "@napi-rs/canvas": "^0.1.100",
