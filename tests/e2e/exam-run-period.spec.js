@@ -38,4 +38,5 @@ test('an open practice set keeps its paper when the timetable advances', async (
   const resumed = await saved();
   expect(resumed.questions[0].id).toBe(firstQuestion);
   expect(resumed.selectedPhase).toBe('1-mid');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('vmx-selected-phase')))).toBe('1-final');
 });

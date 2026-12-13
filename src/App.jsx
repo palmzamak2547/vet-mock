@@ -1760,10 +1760,13 @@ export default function App() {
       bank: () => QB,
       stillCurrent: (saved) => eventContextRef.current.owner === owner && viewRef.current === 'home'
         && parkedStillCurrent(window.localStorage, owner, saved),
-      prime: (saved) => !authLoading && session.primeFromSaved(saved, {
-        year: Number.isFinite(saved.selectedYear) ? saved.selectedYear : selectedYear,
-        phase: saved.selectedPhase === undefined ? selectedPhase : (phaseOrder(saved.selectedPhase) >= 0 ? saved.selectedPhase : null),
-      }),
+      prime: (saved) => {
+        const { year, phase } = eventContextRef.current.studyScope;
+        return !authLoading && session.primeFromSaved(saved, {
+          year: Number.isFinite(saved.selectedYear) ? saved.selectedYear : year,
+          phase: saved.selectedPhase === undefined ? phase : (phaseOrder(saved.selectedPhase) >= 0 ? saved.selectedPhase : null),
+        });
+      },
       apply: (saved) => {
         // Untimed sets also prime a deadline. A legacy deadline alone does not
         // identify a running countdown.
@@ -1775,9 +1778,12 @@ export default function App() {
         else setMode('quick');
         setUseTimer(timed);
         if (saved.practiceMode) setPracticeModeRaw(saved.practiceMode);
-        if (Number.isFinite(saved.selectedYear)) setSelectedYear(saved.selectedYear);
-        // null means nothing was narrowed then; it must not erase the kept pick.
-        if (saved.selectedPhase) setSelectedPhase(saved.selectedPhase);
+        // Within the same year the browser's current filter stays in place.
+        // A parked set already carries its own period in the session.
+        if (Number.isFinite(saved.selectedYear) && saved.selectedYear !== eventContextRef.current.studyScope.year) {
+          setSelectedYear(saved.selectedYear);
+          if (saved.selectedPhase) setSelectedPhase(saved.selectedPhase);
+        }
         if (Number.isFinite(saved.timePerQ)) setTimePerQ(saved.timePerQ);
         setSessionKind(saved.sessionKind === 'redo' ? 'redo' : 'normal');
         setSessionPastOnly(saved.pastOnly === true);
@@ -1788,7 +1794,7 @@ export default function App() {
       onBusy: setResumeBusy,
     });
     if (outcome === 'refused') setPendingResume(null);
-  }), [user?.id, authLoading, selectedYear, selectedPhase, session.primeFromSaved]);
+  }), [user?.id, authLoading, session.primeFromSaved]);
 
   const dismissPendingExam = useCallback(() => {
     try { window.localStorage?.removeItem(inflightExamKey(user?.id ?? null)); } catch {}
@@ -2168,7 +2174,7 @@ export default function App() {
   const startExam = async (overrides = {}) => {
     const ticket = { context: examStartContextRef.current, view: viewRef.current,
       owner: eventContextRef.current?.owner ?? null, sessionId: eventContextRef.current?.sessionId,
-      pinned: ['subject', 'topic', 'practiceMode', 'questionCategory', 'mode', 'numQuestions', 'useTimer', 'timePerQ', 'panicPool', 'onlyPastPaper']
+      pinned: ['selectedPhase', 'subject', 'topic', 'practiceMode', 'questionCategory', 'mode', 'numQuestions', 'useTimer', 'timePerQ', 'panicPool', 'onlyPastPaper']
         .filter((key) => key in overrides) };
     examStartRequestRef.current = ticket;
     const current = () => examStartRequestRef.current === ticket
