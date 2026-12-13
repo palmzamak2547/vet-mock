@@ -106,6 +106,7 @@ patterns can still converge further.
 `src/styles-glass-light.css` loads with the glass pointer highlight on fine-pointer desktops.
 `src/styles-heatmap.css` loads with the Progress dashboard.
 `src/styles-summary.css` loads with the video summary reader and sets its Glass header layout.
+`src/styles-phase.css` loads with the exam period picker.
 
 ## Action rows (5.235.0)
 An action row is any place a screen pairs a way back with a primary action,
