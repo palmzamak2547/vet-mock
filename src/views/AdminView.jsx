@@ -410,7 +410,7 @@ function ExamPeriods() {
     <section id="ad-period" className="ad-card">
       <div className="ad-card-head">
         <h2>ช่วงสอบ</h2>
-        <p>ตารางสอบในระบบคือ {reportTerm()} แอปแยกข้อสอบตามช่วงสอบเฉพาะชั้นปีที่ตารางสอบยังมีสอบรออยู่ ชั้นปีและช่วงอื่นแสดงโดยไม่แยกช่วงสอบ แม้นิสิตจะเลือกช่วงไว้ และนิสิตเห็นข้อความบอกทุกหน้า</p>
+        <p>ตารางสอบในระบบคือ {reportTerm()} เมื่อมีสอบรออยู่ ระบบจะแนะนำช่วงสอบให้อัตโนมัติ นิสิตเลือกช่วงฝึกเองได้ทุกเวลา</p>
       </div>
       <div className="ad-tablewrap">
         <table className="ad-table">
@@ -422,7 +422,7 @@ function ExamPeriods() {
                 <td>
                   {r.status === 'timetable' ? `${STATUS_LABEL.timetable}: ${r.papers.find((p) => p.id === r.current)?.label || ''}` : STATUS_LABEL[r.status]}
                   {STATUS_TODO[r.status] && <div className="ad-muted">ต้องเติม: {STATUS_TODO[r.status]}</div>}
-                  {r.nextTableBy && <div className="ad-muted">ตารางสอบเทอมหน้ายังไม่อยู่ในระบบ หลัง {day(r.nextTableBy)} จะไม่แยกช่วงสอบจนกว่าจะเติม</div>}
+                  {r.nextTableBy && <div className="ad-muted">เพิ่มตารางสอบเทอมถัดไปภายใน {day(r.nextTableBy)} เพื่อให้ระบบแนะนำช่วงสอบต่อได้</div>}
                 </td>
                 <td>{r.papers.length ? r.papers.map((p) => <div key={p.id}>{p.label}: {day(p.start)} ถึง {day(p.end)}{p.over ? ' (สอบแล้ว)' : ''}</div>) : <span className="ad-muted">ไม่มี</span>}</td>
                 <td>{r.content.some((c) => c.parts.length) ? r.content.map((c) => <div key={c.phase}>{c.label}: {c.parts.join(", ") || "ยังไม่มี"}</div>) : <span className="ad-muted">ยังไม่มี</span>}</td>

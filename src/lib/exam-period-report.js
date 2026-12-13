@@ -1,8 +1,8 @@
 // ============================================================
 // exam-period-report.js — what the back office says about the papers
 // ============================================================
-// The admin's view of lib/current-phase.js: for each year, whether the app is
-// narrowing by a paper or not and why, the timetable's own papers, when the
+// The admin's view of lib/current-phase.js: for each year, the automatic
+// recommendation and its reason, the timetable's own papers, when the
 // next term's table is needed, and the topics whose paper nobody has recorded.
 // It is a page to read, never a check that fails by the calendar (AGENTS.md:
 // CI turns red only for code).
@@ -44,13 +44,13 @@ function contentInUse(year, phases, now) {
 }
 
 export const STATUS_LABEL = {
-  timetable: 'แยกตามช่วงสอบ ตามตารางสอบ',
-  'no-timetable': 'ไม่แยกช่วงสอบ: ยังไม่มีตารางสอบของชั้นปีนี้',
-  'term-over': 'ไม่แยกช่วงสอบ: สอบเทอมนี้ครบแล้ว ยังไม่มีตารางสอบเทอมหน้า',
-  'stale-year': 'ไม่แยกช่วงสอบ: ตารางสอบในระบบเป็นของปีการศึกษาก่อน',
+  timetable: 'แนะนำตามตารางสอบ',
+  'no-timetable': 'ยังไม่มีตารางสอบของชั้นปีนี้',
+  'term-over': 'สอบเทอมนี้ครบแล้ว ยังไม่มีตารางสอบเทอมหน้า',
+  'stale-year': 'ตารางสอบในระบบเป็นของปีการศึกษาก่อน',
 };
 
-/** What to fill in, and where, for a status that narrows nothing. */
+/** How to restore a missing recommendation. */
 export const STATUS_TODO = {
   'no-timetable': 'เพิ่มแถวของชั้นปีนี้ใน EXAM_SCHEDULE (src/data/schedule.js) แล้วรัน npm run regen:exam-papers',
   'term-over': 'ใส่ SEMESTER ของเทอมหน้า (src/data/semester.js) กับ EXAM_SCHEDULE ของเทอมนั้น แล้วรัน npm run regen:exam-papers',
@@ -61,8 +61,8 @@ export const STATUS_TODO = {
  * One row per year that has papers to sit (not ปี 6's rotations):
  *   { year, label, status, current, papers: [{ id, label, start, end, over }],
  *     nextTableBy, unscoped: [{ subject, topics }], unscopedTopics, otherTermTopics }
- * `nextTableBy` is when this term's last paper ends, after which nothing is
- * split until the next term's table is in. `unscoped` counts, per subject of
+ * `nextTableBy` is when this term's last paper ends and automatic recommendations
+ * need the next term's table. `unscoped` counts, per subject of
  * this term, the visible topics with no paper of their own, their subject's,
  * or the timetable's; `otherTermTopics` counts the same in the other term's
  * subjects, which need one before that term starts.

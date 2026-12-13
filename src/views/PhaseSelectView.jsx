@@ -2,35 +2,18 @@ import Mochi from '../components/Mochi.jsx';
 import NavIcon from '../components/NavIcon.jsx';
 import { YEARS, SUBJECTS_BY_YEAR } from '../data/curriculum.js';
 import { Q_VISIBLE_COUNTS_BY_SUBJECT_BY_SCOPE } from '../data/q-counts.js';
-import { detectCurrentPhase } from '../lib/current-phase.js';
+import { detectCurrentPhase, PHASES } from '../lib/current-phase.js';
 import { peekPhaseReturn, takePhaseReturn, takeFrontDoorReturn } from '../lib/phase-return.js';
 import { takeWhy } from '../lib/decide.js';
+import '../styles-phase.css';
 
-// PhaseSelectView — second step of the year picker.
-// After user picks a year, they pick a 4-quadrant exam phase:
-//   เทอม 1 กลางภาค, เทอม 1 ปลายภาค, เทอม 2 กลางภาค, เทอม 2 ปลายภาค
-//
-// Each card shows # subjects tagged with that semester + LIVE state.
-// Recommends the paper still ahead in the year's timetable (lib/current-phase.js);
-// the month heuristic only answers for dates the timetable does not cover.
-// Y6 is block-based (no fixed semester) — bypasses this view in App routing.
-
-// `sub` says what the choice actually scopes. It used to read
-// "เนื้อหาก่อนสอบกลางภาค", which promised mid-only content the data could not
-// support: ordinary questions carried no mid/final marker and the pool
-// narrowed to the TERM alone, so กลางภาค and ปลายภาค served the same pile.
-//
-// 2026-09-16: the pool now narrows to the PAPER as well (lib/exam-scope.js —
-// a question takes its paper from its own field, its topic's, or the faculty
-// timetable). The subtitle says exactly what that guarantees and no more: a
-// paper we KNOW belongs to the other exam is removed, and a topic whose paper
-// is not yet mapped is still shown rather than silently withheld.
-const PHASES = [
-  { id: '1-mid',   semester: 1, label: 'เทอม 1 กลางภาค',   sub: 'วิชาเทอม 1 ไม่รวมเนื้อหาปลายภาค', iconName: 'practice' },
-  { id: '1-final', semester: 1, label: 'เทอม 1 ปลายภาค',   sub: 'วิชาเทอม 1 ไม่รวมเนื้อหากลางภาค', iconName: 'exam' },
-  { id: '2-mid',   semester: 2, label: 'เทอม 2 กลางภาค',   sub: 'วิชาเทอม 2 ไม่รวมเนื้อหาปลายภาค', iconName: 'practice' },
-  { id: '2-final', semester: 2, label: 'เทอม 2 ปลายภาค',   sub: 'วิชาเทอม 2 ไม่รวมเนื้อหากลางภาค', iconName: 'exam' },
-];
+// The pool keeps unmapped topics, so describe the known scope it excludes.
+const PHASE_DETAILS = {
+  '1-mid': { sub: 'วิชาเทอม 1 ไม่รวมเนื้อหาปลายภาค', icon: 'practice' },
+  '1-final': { sub: 'วิชาเทอม 1 ไม่รวมเนื้อหากลางภาค', icon: 'exam' },
+  '2-mid': { sub: 'วิชาเทอม 2 ไม่รวมเนื้อหาปลายภาค', icon: 'practice' },
+  '2-final': { sub: 'วิชาเทอม 2 ไม่รวมเนื้อหากลางภาค', icon: 'exam' },
+};
 
 // Where to go after a pick: the topic screen sends a student here when the
 // subject has nothing on the paper in scope, and gets them back afterwards
@@ -38,95 +21,69 @@ const PHASES = [
 export default function PhaseSelectView({ goHome, selectedYear, selectedPhase, setSelectedPhase, setView, phaseStatus = null }) {
   const yearMeta = YEARS.find((y) => y.id === selectedYear);
   const subjects = SUBJECTS_BY_YEAR[selectedYear] || [];
-  // The same answer every other page reads (App's phaseStatus), so the badge
-  // and the filter can never disagree; the rule itself when shown alone.
+  // The recommendation is independent of the student's active filter.
   const currentPhase = phaseStatus ? phaseStatus.current : detectCurrentPhase(new Date(), selectedYear);
   const returnView = peekPhaseReturn();
   const leaveTo = (view) => { takePhaseReturn(); setView(view); };
+  const choose = (phase, manual = true) => {
+    takeWhy('home');
+    setSelectedPhase(phase, { manual });
+    setView(takePhaseReturn() || takeFrontDoorReturn() || 'home');
+  };
 
   return (
     <>
       <div className="vmx-hero">
         <Mochi state="curious" size={56} animate slot="welcome" className="vmx-hero-mochi" />
         <h1>เลือก <em>ช่วงสอบ</em></h1>
-        <p>{yearMeta?.label || `ปี ${selectedYear}`}, {yearMeta?.desc || ''}: เลือกช่วงที่จะดูเนื้อหา</p>
+        <p>{yearMeta?.label || `ปี ${selectedYear}`}</p>
       </div>
 
-      <div className="vmx-mode-grid">
-        {PHASES.map((p) => {
-          // A subject belongs to a phase only if it sits that PAPER, not merely
-          // that term. Counting by semester alone put epidemiology (no midterm)
-          // and POA (no written paper) under กลางภาค on the very screen that
-          // explains what a phase means. semester 0 (the VCA past-paper set)
-          // sits no paper either: counting it printed 11 วิชา for ปลายภาค
-          // beside Home's 10 and the timetable's 10.
-          const scoped = Q_VISIBLE_COUNTS_BY_SUBJECT_BY_SCOPE[p.id] || null;
-          const subjectsInPhase = subjects.filter((s) => s.semester === p.semester
-            && (!scoped || !s.has_questions || (scoped[s.id] || 0) > 0));
-          const liveCount = subjectsInPhase.filter((s) => !s.scaffold).length;
-          const isCurrent = p.id === currentPhase;
-          const isPicked = p.id === selectedPhase;
-          const accent = liveCount > 0 ? 'var(--clr-sage)' : 'var(--clr-gold)';
-
-          return (
-            <button
-              key={p.id}
-              className="vmx-mode-card"
-              onClick={() => {
-                // A paper picked here is the student's: Home must not say the
-                // timetable chose it (decide.js, phase.firstRun).
-                takeWhy('home');
-                setSelectedPhase(p.id);
-                setView(takePhaseReturn() || takeFrontDoorReturn() || 'home');
-              }}
-              style={{
-                borderColor: isPicked ? accent : (isCurrent ? 'var(--clr-rose)' : undefined),
-                position: 'relative',
-              }}
-              title={isCurrent ? 'ช่วงสอบที่กำลังจะมาถึงตามตารางสอบ' : ''}
-            >
-              <div className="icon"><NavIcon name={p.iconName} size={20} /></div>
-              <div className="title">{p.label}</div>
-              <div className="sub">{p.sub}</div>
-              <div style={{
-                marginTop: 8,
-                fontSize: 14,
-                fontFamily: 'var(--vmx-mono)',
-                color: 'var(--clr-ink-soft)',
-                letterSpacing: '0.04em',
-              }}>
-                {subjectsInPhase.length === 0
-                  ? 'ไม่มีวิชา'
-                  : liveCount > 0
-                    ? `${subjectsInPhase.length} วิชา, ${liveCount} มีชุดฝึก`
-                    : `${subjectsInPhase.length} วิชา, กำลังเตรียมเนื้อหา`}
-              </div>
-              {isCurrent && (
-                <div className="badge" style={{ '--badge-accent': 'var(--clr-rose)', fontSize: 14 }}>แนะนำ</div>
-              )}
+      {yearMeta?.scaffold ? (
+        <p>ปี 6 เรียนตามรอบฝึกงาน</p>
+      ) : (
+        <>
+          <div className="vmx-phase-actions">
+            <button type="button" className="vmx-btn vmx-btn-ghost" aria-pressed={!selectedPhase} onClick={() => choose(null)}>
+              ทุกช่วงสอบ
             </button>
-          );
-        })}
-      </div>
+            {currentPhase && (phaseStatus?.anchor?.manual || selectedPhase !== currentPhase) && (
+              <button type="button" className="vmx-btn vmx-btn-ghost" onClick={() => choose(currentPhase, false)}>
+                ตามตารางสอบ
+              </button>
+            )}
+          </div>
+          <div className="vmx-mode-grid vmx-phase-grid">
+            {PHASES.map((phase) => {
+              const { sub, icon } = PHASE_DETAILS[phase.id];
+              const scoped = Q_VISIBLE_COUNTS_BY_SUBJECT_BY_SCOPE[phase.id];
+              const withPractice = subjects.filter((course) => course.semester === phase.semester && scoped?.[course.id] > 0).length;
+              const isCurrent = phase.id === currentPhase;
+              const isPicked = phase.id === selectedPhase;
 
-      <div style={{
-        marginTop: 20,
-        padding: 14,
-        borderRadius: 10,
-        background: 'var(--clr-surface-2)',
-        fontSize: 14,
-        color: 'var(--clr-ink-soft)',
-        textAlign: 'center',
-        lineHeight: 1.6,
-      }}>
-        {/* The badge comes from the timetable alone (lib/current-phase.js);
-            with no paper still to come in it, nothing is recommended. */}
-        {currentPhase
-          ? 'ระบบแนะนำช่วงสอบที่กำลังจะมาถึงตามตารางสอบ คุณเลือกช่วงอื่นได้ตลอด'
-          : 'ยังไม่มีตารางสอบที่มีสอบรออยู่ของชั้นปีนี้ จึงยังไม่แยกข้อสอบตามช่วงสอบ ช่วงที่เลือกไว้ใช้เปิด wrap-up และชุดข้อสอบแยกตามอาจารย์ของช่วงนั้น'}
-      </div>
+              return (
+                <button
+                  key={phase.id}
+                  type="button"
+                  className="vmx-mode-card"
+                  onClick={() => choose(phase.id)}
+                  aria-pressed={isPicked}
+                  data-recommended={isCurrent || undefined}
+                >
+                  <span className="icon"><NavIcon name={icon} size={20} /></span>
+                  <span className="title">{phase.label}</span>
+                  <span className="sub">{sub}</span>
+                  <span className="vmx-phase-count">{withPractice > 0 ? `${withPractice} วิชามีชุดฝึก` : 'ยังไม่มีชุดฝึก'}</span>
+                  {isPicked ? <span className="badge" aria-hidden="true"><NavIcon name="check" size={16} /></span>
+                    : isCurrent && <span className="badge">แนะนำ</span>}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
 
-      <div className="vmx-btn-row" style={{ marginTop: 24 }}>
+      <div className="vmx-btn-row">
         {returnView
           ? <button className="vmx-btn vmx-btn-ghost" onClick={() => leaveTo(returnView)}>← กลับหน้าหัวข้อ</button>
           : <button className="vmx-btn vmx-btn-ghost" onClick={() => leaveTo('year-select')}>← เปลี่ยนปี</button>}
