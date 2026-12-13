@@ -45,7 +45,7 @@ test.describe('a pick saved before its paper ended', () => {
 test.describe('the timetable has no paper still to come', () => {
   test.use({ pinCalendar: false, phasePickedAtPin: false });
 
-  test('a manual period changes the practice count, survives reload, and can be cleared', async ({ page, context }) => {
+  test('the manual midterm and final change the subject and practice counts', async ({ page, context }) => {
     test.setTimeout(60_000);
     await page.clock.install({ time: new Date('2026-12-13T21:05:00+07:00') });
     await seed(context, '1-final');
@@ -61,9 +61,6 @@ test.describe('the timetable has no paper still to come', () => {
     await page.getByRole('button', { name: /เทอม 1 กลางภาค/ }).click();
     await expect(scope).toContainText('เทอม 1 กลาง');
     await expect(courseCount).toHaveText(count(Q_VISIBLE_COUNTS_BY_SUBJECT_BY_SCOPE['1-mid']['aquatic-clinic']));
-    await page.reload();
-    await expect(change).toContainText('ทม.1 กลาง');
-
     await change.click();
     await expect(page.getByRole('button', { name: /เทอม 1 กลางภาค/, pressed: true })).toBeVisible();
     await page.getByRole('button', { name: /เทอม 1 ปลายภาค/ }).click();
@@ -72,13 +69,25 @@ test.describe('the timetable has no paper still to come', () => {
     await page.locator('.vmx-subject-card', { hasText: 'รวมทุกหัวข้อ' }).first().click();
     await expect(page.locator('#vmx-config-count-help')).toContainText(count(Q_VISIBLE_COUNTS_BY_SUBJECT_BY_SCOPE['1-final']['aquatic-clinic']));
 
+  });
+
+  test('a manual period survives reload and can be cleared', async ({ page, context }) => {
+    test.setTimeout(60_000);
+    await page.clock.install({ time: new Date('2026-12-13T21:05:00+07:00') });
+    await seed(context, '1-final');
     await page.goto('/app');
+    const change = page.getByRole('button', { name: /สลับช่วงสอบ/ });
     await change.click();
+    await page.getByRole('button', { name: /เทอม 1 กลางภาค/ }).click();
+    await expect(change).toContainText('ทม.1 กลาง');
+    await page.reload();
+    await expect(change).toContainText('ทม.1 กลาง');
+    await change.click();
+    await expect(page.getByRole('button', { name: /เทอม 1 กลางภาค/, pressed: true })).toBeVisible();
     await page.getByRole('button', { name: 'ทุกช่วงสอบ', exact: true }).click();
     await expect(change).toContainText('ทุกช่วงสอบ');
-    await expect(courseCount).toHaveText(count(Q_VISIBLE_COUNTS_BY_SUBJECT['aquatic-clinic']));
-    await page.reload();
-    await expect(change).toContainText('ทุกช่วงสอบ');
+    const allCount = Q_VISIBLE_COUNTS_BY_SUBJECT['aquatic-clinic'].toLocaleString('en-US');
+    await expect(page.locator('.vmx-subject-grid [data-subject="aquatic-clinic"] .count')).toHaveText(`${allCount} ข้อ`);
   });
 
   for (const [when, line] of [
@@ -127,11 +136,14 @@ test('a pick made after its paper ended stays, and nothing is announced', async 
 });
 
 test('choosing the schedule again restores the upcoming paper', async ({ page, context }) => {
+  test.setTimeout(60_000);
   await seed(context, '1-final');
   await page.goto('/app');
   const change = page.getByRole('button', { name: /สลับช่วงสอบ/ });
   await change.click();
   await page.getByRole('button', { name: 'ทุกช่วงสอบ', exact: true }).click();
+  await expect(change).toContainText('ทุกช่วงสอบ');
+  await page.reload();
   await expect(change).toContainText('ทุกช่วงสอบ');
   await change.click();
   await page.getByRole('button', { name: 'ตามตารางสอบ', exact: true }).click();
