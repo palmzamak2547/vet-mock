@@ -49,6 +49,16 @@ function browser(t, href) {
 }
 const reading = view => textOf(view.tree).includes('EXTERNAL READER');
 
+test('a pending library render leaves the reader address intact after Forward', async t => {
+  const readerUrl = 'https://vetmock.com/app/tools/pdf?doc=vca-archive-ede73aaa0f6b8de2';
+  const { session } = browser(t, readerUrl);
+  session.set('vmx-library-q', 'VCA Pharmacology');
+  const view = mount(LibraryView, {});
+  await settle(view);
+  assert.equal(window.location.href, readerUrl);
+  view.unmount();
+});
+
 test('the retired /app/external-docs path opens the library on its external tab and settles on /app/library', async t => {
   assert.equal(viewForAppPath('/app/external-docs'), 'library');
   assert.equal(viewForAppPath('/app/external-docs/'), 'library');
