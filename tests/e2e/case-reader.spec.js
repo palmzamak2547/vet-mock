@@ -418,7 +418,7 @@ test('inside a running timed exam the sheet changes neither the clock nor the an
   await expect(sheet.locator('.vmx-case-ask')).toContainText(q.q.slice(0, 20));
   // Keys typed while it is open belong to it: the arrow keys do not turn the page.
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('.vmx-sr-only[role="status"]')).toHaveText('ข้อ 1 จาก 2');
+  await expect(page.locator('#vmx-exam-position')).toHaveText('ข้อ 1 จาก 2');
   // Open long enough that a sheet which paused the clock would move the deadline by a second or more.
   await page.waitForTimeout(1200);
   await page.keyboard.press('Escape');
@@ -433,7 +433,7 @@ test('inside a running timed exam the sheet changes neither the clock nor the an
   // the clock would move it by at least the 1.2 s it stood open.
   expect(Math.abs((await record()).questionDeadline - before.questionDeadline)).toBeLessThan(50);
   expect(await page.locator('.vmx-option[aria-pressed="true"], .vmx-option.selected, .vmx-option[aria-checked="true"]').count()).toBe(picked);
-  await expect(page.locator('.vmx-sr-only[role="status"]')).toHaveText('ข้อ 1 จาก 2');
+  await expect(page.locator('#vmx-exam-position')).toHaveText('ข้อ 1 จาก 2');
   await expect(timer).toBeVisible();
 });
 
@@ -555,7 +555,7 @@ async function resumePaper(page, { timePerQ = 600, size = { width: 1180, height:
   await page.goto('/app');
   await page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ }).click();
   await expect(page.locator('.vmx-exam-top-right .vmx-timer')).toBeVisible();
-  await expect(page.locator('.vmx-sr-only[role="status"]')).toHaveText('ข้อ 1 จาก 2');
+  await expect(page.locator('#vmx-exam-position')).toHaveText('ข้อ 1 จาก 2');
   return { q, second };
 }
 
@@ -611,13 +611,13 @@ test.describe('with the page clock in the test\'s hand', () => {
     // The paper's tick has seen the time run out; step on only until the card has moved.
     await expect.poll(async () => {
       await page.clock.runFor(100);
-      return page.locator('.vmx-sr-only[role="status"]').textContent();
+      return page.locator('#vmx-exam-position').textContent();
     }, { intervals: [50], timeout: 15_000 }).toBe('ข้อ 2 จาก 2');
     // The sheet's entry leaves with a popstate the browser sends in its own time; the app puts the page at its top
     // once the browser has rendered after it.
     await expect.poll(() => page.evaluate(() => Boolean(window.history.state?.vmxCaseSheet)), { timeout: 15_000 }).toBe(false);
     await page.clock.runFor(100);
-    await expect(page.locator('.vmx-sr-only[role="status"]')).toHaveText('ข้อ 2 จาก 2');
+    await expect(page.locator('#vmx-exam-position')).toHaveText('ข้อ 2 จาก 2');
     // The sheet is gone, with the question it was asking; the notice says why the card moved on.
     await expect(sheet).toHaveCount(0);
     await expect(page.locator('.vmx-exam-timeout-note')).toBeVisible();
@@ -645,7 +645,7 @@ for (const where of ['practice', 'paper']) {
     await expect(page.locator('.vmx-question-card')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(page.url()).toBe(url);
-    if (where === 'paper') await expect(page.locator('.vmx-sr-only[role="status"]')).toHaveText('ข้อ 1 จาก 2');
+    if (where === 'paper') await expect(page.locator('#vmx-exam-position')).toHaveText('ข้อ 1 จาก 2');
     // Closing with its own button takes its history entry with it, so the next Back is the card's own.
     await page.locator('.vmx-q-passage-pane').getByRole('button', { name: 'อ่านเต็มจอ' }).click();
     await expect(sheet).toBeVisible();

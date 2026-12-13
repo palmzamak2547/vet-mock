@@ -104,6 +104,26 @@ test('the switch off brings back the open app', async ({ page, context }) => {
   await expect(gateHeading(page)).toHaveCount(0);
 });
 
+test('the Chula sign-in screen survives browsers without linear easing', async ({ page, context }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    const animate = Element.prototype.animate;
+    window.__vmxRejectedEasings = 0;
+    Element.prototype.animate = function (frames, options) {
+      if (typeof options?.easing === 'string' && options.easing.startsWith('linear(')) {
+        window.__vmxRejectedEasings++;
+        throw new TypeError('linear() easing is unavailable');
+      }
+      return animate.call(this, frames, options);
+    };
+  });
+  const seen = await modeled(page, context);
+  await open(page, seen, '/app/home');
+  await expect.poll(() => page.evaluate(() => window.__vmxRejectedEasings)).toBeGreaterThan(0);
+  await expect(gateHeading(page)).toBeVisible();
+  await expect(page.locator('.vmx-gate-addr').first()).toHaveAttribute('data-done', '1');
+});
+
 test('closing legacy Google choices restores the selected Chula sign-in', async ({ page, context }) => {
   const seen = await modeled(page, context);
   await open(page, seen, '/app/home');
