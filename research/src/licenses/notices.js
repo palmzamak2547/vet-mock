@@ -1,5 +1,5 @@
 // Third-party packages shipped to the browser, for the /licenses page (M1-DESIGN.md A10). Versions
-// match research/package-lock.json; tests/unit/runtime-registry.test.mjs compares them. The page
+// match research/package-lock.json; tests/unit/runtime-licenses.test.mjs compares them. The page
 // shows the licence text from each package's LICENSE file, bundled when the page is built. The
 // @stdlib packages pull in further @stdlib/* dependencies (same project, Apache-2.0; 12 of them add
 // the Boost Software License for code ported from Boost); STDLIB_TOTAL is their count in the lockfile.
@@ -15,20 +15,20 @@ export const NOTICES = Object.freeze([
   { name: 'react', version: '18.3.1', license: 'MIT', url: 'https://github.com/facebook/react', text: 'react' },
   { name: 'react-dom', version: '18.3.1', license: 'MIT', url: 'https://github.com/facebook/react', text: 'react-dom' },
   { name: 'scheduler', version: '0.23.2', license: 'MIT', url: 'https://github.com/facebook/react', text: 'react' },
-  { name: 'valibot', version: '1.5.0', license: 'MIT', url: 'https://github.com/open-circle/valibot', text: 'valibot' },
-  { name: '@tanstack/react-virtual', version: '3.14.32', license: 'MIT', url: 'https://github.com/TanStack/virtual', text: 'tanstack' },
-  { name: '@tanstack/virtual-core', version: '3.19.17', license: 'MIT', url: 'https://github.com/TanStack/virtual', text: 'tanstack' },
-  { name: '@supabase/supabase-js', version: '2.120.0', license: 'MIT', url: 'https://github.com/supabase/supabase-js', text: 'supabase' },
-  { name: '@supabase/auth-js', version: '2.120.0', license: 'MIT', url: 'https://github.com/supabase/supabase-js', text: 'supabase' },
-  { name: '@supabase/functions-js', version: '2.120.0', license: 'MIT', url: 'https://github.com/supabase/supabase-js', text: 'supabase' },
-  { name: '@supabase/postgrest-js', version: '2.120.0', license: 'MIT', url: 'https://github.com/supabase/supabase-js', text: 'supabase' },
-  { name: '@supabase/realtime-js', version: '2.120.0', license: 'MIT', url: 'https://github.com/supabase/supabase-js', text: 'supabase' },
-  { name: '@supabase/storage-js', version: '2.120.0', license: 'MIT', url: 'https://github.com/supabase/supabase-js', text: 'supabase' },
+  { name: 'valibot', version: '1.4.2', license: 'MIT', url: 'https://github.com/open-circle/valibot', text: 'valibot' },
+  { name: '@tanstack/react-virtual', version: '3.14.13', license: 'MIT', url: 'https://github.com/TanStack/virtual', text: 'tanstack' },
+  { name: '@tanstack/virtual-core', version: '3.17.11', license: 'MIT', url: 'https://github.com/TanStack/virtual', text: 'tanstack' },
+  { name: '@supabase/supabase-js', version: '2.115.0', license: 'MIT', url: 'https://github.com/supabase/supabase-js', text: 'supabase' },
+  { name: '@supabase/auth-js', version: '2.115.0', license: 'MIT', url: 'https://github.com/supabase/supabase-js', text: 'supabase' },
+  { name: '@supabase/functions-js', version: '2.115.0', license: 'MIT', url: 'https://github.com/supabase/supabase-js', text: 'supabase' },
+  { name: '@supabase/postgrest-js', version: '2.115.0', license: 'MIT', url: 'https://github.com/supabase/supabase-js', text: 'supabase' },
+  { name: '@supabase/realtime-js', version: '2.115.0', license: 'MIT', url: 'https://github.com/supabase/supabase-js', text: 'supabase' },
+  { name: '@supabase/storage-js', version: '2.115.0', license: 'MIT', url: 'https://github.com/supabase/supabase-js', text: 'supabase' },
   { name: '@supabase/phoenix', version: '0.4.5', license: 'MIT', url: 'https://github.com/supabase/supabase-js', text: 'phoenix' },
   { name: 'iceberg-js', version: '0.8.1', license: 'MIT', url: 'https://github.com/supabase/iceberg-js', text: 'iceberg' },
   { name: 'tslib', version: '2.8.1', license: '0BSD', url: 'https://github.com/microsoft/tslib', text: 'tslib' },
   // M2: .docx and .zsav (zip and zlib), loaded only with the Word export and the SPSS reader.
-  { name: 'fflate', version: '0.8.3', license: 'MIT', url: 'https://github.com/101arrowz/fflate', text: 'fflate' },
+  { name: 'fflate', version: '0.7.5', license: 'MIT', url: 'https://github.com/101arrowz/fflate', text: 'fflate' },
   { name: 'xlsx (SheetJS Community Edition)', version: '0.20.3', license: 'Apache-2.0', url: 'https://git.sheetjs.com/SheetJS/sheetjs', text: 'xlsx' },
   { name: '@stdlib/math-base-special-betainc', version: '0.2.3', license: 'Apache-2.0 AND BSL-1.0', url: 'https://github.com/stdlib-js/math-base-special-betainc', text: 'stdlib' },
   { name: '@stdlib/math-base-special-binomcoefln', version: '0.3.1', license: 'Apache-2.0', url: 'https://github.com/stdlib-js/math-base-special-binomcoefln', text: 'stdlib' },

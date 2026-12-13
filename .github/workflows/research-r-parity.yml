@@ -91,9 +91,6 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Check the dependency notices and runtime registry
-        run: node --test tests/unit/runtime-registry.test.mjs
-
       - name: Engine against the R 4.6.0 fixtures
         run: >-
           node --test
