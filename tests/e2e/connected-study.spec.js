@@ -285,6 +285,9 @@ test.describe('connected study experience', () => {
       const position = page.getByRole('button', { name: `ข้อ ${index + 1} จาก ${introCount}, เปิดแผนผังข้อสอบ`, exact: true });
       await expect(position).toBeVisible();
       const stem = await page.getByRole('heading', { level: 2 }).innerText();
+      const wrongChoice = wrongOptionByStem.find(([pattern]) => pattern.test(stem));
+      expect(wrongChoice, `missing deterministic wrong answer for: ${stem}`).toBeTruthy();
+      const choose = page.getByRole('button', { name: wrongChoice[1] });
       if (/แผนภาพ|แผนที่/.test(stem)) {
         visualQuestions += 1;
         const figure = page.getByRole('figure');
@@ -295,17 +298,33 @@ test.describe('connected study experience', () => {
         if (visualQuestions === 1) {
           await zoomTrigger.click();
           const lightbox = page.getByRole('dialog', { name: /ภาพขยาย/ });
-          await expect(lightbox.getByRole('button', { name: 'ปิดภาพขยาย' })).toBeFocused();
-          await lightbox.getByRole('button', { name: 'ปิดภาพขยาย' }).click();
+          const close = lightbox.getByRole('button', { name: 'ปิดภาพขยาย' });
+          await expect(close).toBeFocused();
+          // Hold frames queued by closing until the reader has moved on to an answer.
+          const closeFrames = await close.evaluateHandle((button) => {
+            const frames = [];
+            const requestFrame = window.requestAnimationFrame;
+            window.requestAnimationFrame = (callback) => frames.push(callback);
+            try {
+              button.click();
+            } finally {
+              window.requestAnimationFrame = requestFrame;
+            }
+            return frames;
+          });
+          await expect(lightbox).toBeHidden();
           await expect(zoomTrigger).toBeFocused();
+          await choose.focus();
+          await closeFrames.evaluate((frames) => {
+            for (const callback of frames) callback(performance.now());
+          });
+          await closeFrames.dispose();
+          await expect(choose).toBeFocused();
         }
       }
-      const wrongChoice = wrongOptionByStem.find(([pattern]) => pattern.test(stem));
-      expect(wrongChoice, `missing deterministic wrong answer for: ${stem}`).toBeTruthy();
       // Keep pointer coverage at both ends. For repeated answers and advances,
       // keyboard activation exercises the same buttons without accumulating
       // WebKit pointer geometry waits across the growing question bank.
-      const choose = page.getByRole('button', { name: wrongChoice[1] });
       if (index === 0 || index === introCount - 1) await choose.click();
       else await activateWithEnter(choose);
       // Next also accepts a blank, so verify the selected answer and its grade
