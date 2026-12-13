@@ -27,7 +27,7 @@ export const NO_TIME = 'ไม่ทราบเวลา';
 const DAY_MS = 86_400_000;
 export const PAPER_LABEL = { midterm: 'สอบกลางภาค', final: 'สอบปลายภาค' };
 // Rows that name a group rather than a person stay out of the lecturer list.
-const NOT_A_PERSON = /^(VPH staff|วิทยากร|ผู้แทน|นิสิต)/;
+const NOT_A_PERSON = /^(VPH staff|วิทยากร|ผู้แทน|นิสิต|คณะผู้สอน)/;
 
 const thaiDay = (date) => {
   const d = calendarDay(date);
@@ -54,6 +54,15 @@ export function courseDocs(year, term = SEMESTER.id) {
   return Object.entries(syllabiFor(year, term))
     .map(([subject, c]) => ({ subject, code: c.code, nameTh: c.nameTh, nameEn: c.nameEn }))
     .sort((a, b) => a.code.localeCompare(b.code));
+}
+
+/** Published course plans can arrive before the faculty's next exam timetable. */
+export function scheduleCourseDocs(year, now = new Date()) {
+  const next = bangkokDate(now) > SEMESTER.finalPeriod.end
+    ? Object.keys(SYLLABI).sort().find((term) => term > SEMESTER.id && Object.keys(syllabiFor(year, term)).length)
+    : null;
+  const term = next || SEMESTER.id;
+  return { term, label: TERMS[term]?.labelTh || SEMESTER.labelTh, courses: courseDocs(year, term) };
 }
 
 /** 'midterm', 'final' or null: the paper a session's content sits on, on its term's calendar. */
@@ -189,7 +198,7 @@ export function syllabusDoc(subject, year, { now = new Date(), term = SEMESTER.i
       ...(!papers.length ? [{ label: 'ผู้สอน', text: staff.join(', '), names: true }] : []),
     ],
     papers,
-    noPaper: papers.length ? '' : 'ไม่มีสอบกลางภาคและปลายภาคในตารางสอบของคณะ',
+    noPaper: !papers.length && (TERMS[term]?.midterm || TERMS[term]?.final) ? 'ไม่มีสอบกลางภาคและปลายภาคในตารางสอบของคณะ' : '',
     // A lecturer's share by first name: the page names them in full above.
     assessment: course.assessment?.items?.length
       ? course.assessment.items.map((i) => ({ label: i.label, pct: i.pct, parts: (i.parts || []).map(([who, pct]) => `${firstName(who)} ${pct}`).join(', ') }))
@@ -247,7 +256,7 @@ export function teachingDoc(subject, year, { now = new Date(), term = SEMESTER.i
     legend: ['midterm', 'final'].filter((t) => course.papers?.[t]),
     rows,
     notes: [
-      ...(until ? [evidenceNote(until)] : []),
+      until ? evidenceNote(until) : 'กำหนดการตามประมวลรายวิชา',
       ...(rows.some((r) => r.status === 'ตามแผน') ? ['"ตามแผน" ใต้วันที่ คือยังไม่มีหลักฐานว่าสอนวันนั้นจริง'] : []),
       ...(course.notes || []).map((n) => `${n.text} (${sourceText(n.source)})`),
     ],

@@ -53,6 +53,27 @@ test('the schedule page lists every course with its syllabus and teaching timeta
   }
 });
 
+test.describe('documents for the next term', () => {
+  test.use({ pinCalendar: false });
+
+  test('year 5 can open the RAVB syllabus and timetable for 2569-2', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-13T12:00:00+07:00'));
+    await page.goto('/app/schedule');
+    const section = await openDocs(page);
+    await expect(section.locator('summary')).toContainText('ภาคการศึกษาปลาย 2569');
+    await expect(section.locator('li')).toHaveCount(1);
+    await expect(section.getByText('3100-508', { exact: true })).toBeVisible();
+
+    const name = 'วิทยาศาสตร์ชีวภาพทางสัตวแพทย์ขั้นสูง';
+    for (const kind of ['ประมวลรายวิชา', 'ตารางสอน']) {
+      const { dialog, preview } = await open(page, kind, name);
+      await expect(preview).toHaveAttribute('data-layout', 'clean');
+      await dialog.getByRole('button', { name: 'ปิด' }).click();
+      await expect(dialog).toBeHidden();
+    }
+  });
+});
+
 // A page the layout check finds tight has text off the page, cut, or run
 // into its neighbour: every course's two documents must come out clean.
 for (const [code, name] of COURSES) {

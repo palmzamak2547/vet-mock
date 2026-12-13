@@ -7,7 +7,7 @@ import * as counts from '../../src/data/q-counts.js';
 import { hasNotes } from '../../src/data/notes-registry.generated.js';
 import { buildExamPool } from '../../src/lib/exam-pool.js';
 import { EXAM_SCOPE_LABEL, scopeForPhase, questionInScope } from '../../src/lib/exam-scope.js';
-import { courseDocs, syllabusDoc, teachingDoc } from '../../src/lib/course-docs.js';
+import { courseDocs, scheduleCourseDocs, syllabusDoc, teachingDoc } from '../../src/lib/course-docs.js';
 
 // Compile the real view and press its actual rendered handlers. Date/count
 // registries stay real; only React hooks and destination setters are stood in.
@@ -30,7 +30,8 @@ function render({ phase = '1-mid', examId, exams, year = 5, countOverrides = {},
   const listed = exams ? exams.map(([id, daysLeft]) => ({ ...byId(id), daysLeft })) : exam ? [{ ...exam, daysLeft: 1 }] : [];
   const deps = {
     ...schedule, ...counts, ...countOverrides, h, Fragment: 'Fragment', buildExamPool, EXAM_SCOPE_LABEL, scopeForPhase, questionInScope,
-    courseDocs, syllabusDoc, teachingDoc,
+    scheduleCourseDocs: (year) => scheduleCourseDocs(year, new Date('2026-11-21T12:00:00+07:00')),
+    syllabusDoc, teachingDoc,
     hasNotes: noteSubjects ? id => noteSubjects.includes(id) : hasNotes,
     useState: init => [typeof init === 'function' ? init() : init, () => {}],
     useEffect: () => {},

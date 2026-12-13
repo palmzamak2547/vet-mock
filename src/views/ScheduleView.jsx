@@ -5,7 +5,7 @@ import {
   shortCountdown, examEndMs, termPhase,
 } from '../data/schedule.js';
 import { examTimetable } from '../lib/exam-timetable.js';
-import { courseDocs, syllabusDoc, teachingDoc } from '../lib/course-docs.js';
+import { scheduleCourseDocs, syllabusDoc, teachingDoc } from '../lib/course-docs.js';
 import WeekTimetable from '../components/WeekTimetable.jsx';
 import AcademicCalendar from '../components/AcademicCalendar.jsx';
 // Phase 2 perf: use precomputed counts instead of QB. ScheduleView
@@ -130,7 +130,7 @@ export default function ScheduleView({ goHome, setSubject, setTopic, setMode, se
     setPrintTable(build());
   };
   const openSheet = () => openPage(() => examTimetable(selectedYear), 'ตารางสอบฉบับพิมพ์');
-  const docs = courseDocs(selectedYear);
+  const { courses: docs, term: docsTerm, label: docsLabel } = scheduleCourseDocs(selectedYear);
   // Where a tap's sheet is mounted: its own boundary, as ResultsView keeps
   // one round its 3D viewer, so a sheet that fails to load or draw leaves a
   // note here, never the whole page's error card in place of the timetable.
@@ -406,7 +406,7 @@ export default function ScheduleView({ goHome, setSubject, setTopic, setMode, se
           )}
           {docs.length > 0 && (
             <section aria-label={`ประมวลรายวิชาและตารางสอน ปี ${selectedYear}`}>
-              <Fold title="ประมวลรายวิชาและตารางสอน" note={`${docs.length} วิชา`}>
+              <Fold title="ประมวลรายวิชาและตารางสอน" sub={docsTerm !== SEMESTER.id ? docsLabel : ''} note={`${docs.length} วิชา`}>
                 <p className="vmx-sched-fold-lede">ฉบับอ่านง่าย เปิดแล้วดาวน์โหลดเป็น PDF หรือรูปได้</p>
                 {sheetSlot('docs')}
                 <ul className="vmx-sched-docs">
@@ -415,11 +415,11 @@ export default function ScheduleView({ goHome, setSubject, setTopic, setMode, se
                       <span className="vmx-sched-doc-name">{d.nameTh}<span className="vmx-sched-doc-code">{d.code}</span></span>
                       <span className="vmx-sched-doc-links">
                         <button type="button" className="vmx-sched-doc-open" aria-label={`ประมวลรายวิชา ${d.nameTh}`}
-                          onClick={() => openPage(() => syllabusDoc(d.subject, selectedYear), 'ประมวลรายวิชาฉบับพิมพ์', 'docs')}>
+                          onClick={() => openPage(() => syllabusDoc(d.subject, selectedYear, { term: docsTerm }), 'ประมวลรายวิชาฉบับพิมพ์', 'docs')}>
                           ประมวลรายวิชา
                         </button>
                         <button type="button" className="vmx-sched-doc-open" aria-label={`ตารางสอน ${d.nameTh}`}
-                          onClick={() => openPage(() => teachingDoc(d.subject, selectedYear), 'ตารางสอนฉบับพิมพ์', 'docs')}>
+                          onClick={() => openPage(() => teachingDoc(d.subject, selectedYear, { term: docsTerm }), 'ตารางสอนฉบับพิมพ์', 'docs')}>
                           ตารางสอน
                         </button>
                       </span>

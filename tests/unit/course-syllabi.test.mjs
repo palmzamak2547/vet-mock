@@ -5,7 +5,7 @@ import { SYLLABI, TERMS } from '../../src/data/course-syllabi.js';
 import { SUBJECTS } from '../../src/data/curriculum.js';
 import { VIDEO_REGISTRY } from '../../src/data/video-registry.generated.js';
 import { COURSE_GROUPS, EXAM_SCHEDULE } from '../../src/data/schedule.js';
-import { NO_TIME, courseDocs, sessionPaper, syllabusDoc, teachingDoc, scopeConflicts, syllabiFor } from '../../src/lib/course-docs.js';
+import { NO_TIME, courseDocs, scheduleCourseDocs, sessionPaper, syllabusDoc, teachingDoc, scopeConflicts, syllabiFor } from '../../src/lib/course-docs.js';
 import { timetablePdf } from '../../src/lib/share-card/timetable-card.js';
 import { topicOnPaper } from '../../src/lib/exam-scope.js';
 import { statusLines } from '../../src/lib/share-card/course-doc-card.js';
@@ -16,6 +16,30 @@ const Y5 = SYLLABI[TERM][5];
 const NOW = new Date('2026-11-01T05:00:00Z');
 const AT = { now: NOW, term: TERM };
 const subject = (id) => SUBJECTS.find((s) => s.id === id);
+
+test('the schedule offers the published 2569-2 syllabus after the 2569-1 finals', () => {
+  assert.equal(scheduleCourseDocs(5, new Date('2026-12-04T20:00:00+07:00')).term, TERM);
+  const next = scheduleCourseDocs(5, new Date('2026-12-13T12:00:00+07:00'));
+  assert.equal(next.term, '2569-2');
+  assert.equal(next.label, 'ภาคการศึกษาปลาย 2569');
+  assert.deepEqual(next.courses.map(({ subject }) => subject), ['rec-adv-bioscience']);
+  assert.deepEqual(scheduleCourseDocs(4, new Date('2026-12-13T12:00:00+07:00')).courses, []);
+
+  const options = { term: next.term, now: new Date('2026-12-13T12:00:00+07:00') };
+  const syllabus = syllabusDoc('rec-adv-bioscience', 5, options);
+  assert.deepEqual(syllabus.assessment.map(({ pct }) => pct), [50, 10, 40]);
+  assert.equal(syllabus.noPaper, '');
+  const teaching = teachingDoc('rec-adv-bioscience', 5, options);
+  assert.equal(teaching.semester, next.label);
+  assert.equal(teaching.rows.length, 16);
+  assert.deepEqual(teaching.rows.slice(0, 2).map(({ date, time }) => [date, time]), [
+    ['2026-12-14', '10:00–12:00'], ['2026-12-14', '13:00–15:00'],
+  ]);
+  const final = teaching.rows.at(-1);
+  assert.deepEqual([final.date, final.time, final.paper], ['2026-12-24', '09:00–12:00', null]);
+  assert.match(final.title, /สอบนำเสนอ/);
+  assert.ok(SYLLABI[next.term][5]['rec-adv-bioscience'].sessions.every((session) => !session.held));
+});
 
 test('every course of the year-5 term-1 programme has its syllabus, under its own code', () => {
   const codes = Object.values(Y5).map((c) => c.code).sort();
@@ -195,15 +219,22 @@ test('the only class taught across the midterm from its plan is the stallion exa
   assert.equal(sessionPaper(Y5['equine-repro'], Y5['equine-repro'].sessions.find((s) => s.date === '2026-10-08'), TERM), 'final');
 });
 
-test('every term with syllabi has its calendar, and every course the day its own evidence ends', () => {
+test('terms label their syllabi and give dates for each faculty paper, with evidence dated by course', () => {
   for (const term of Object.keys(SYLLABI)) {
     const t = TERMS[term];
-    assert.ok(t?.labelTh && t.midterm?.start && t.midterm?.end && t.final?.start && t.final?.end, `${term} has its exam weeks`);
+    assert.ok(t?.labelTh, `${term} has a label`);
     assert.equal(t.evidenceUntil, undefined, `${term}: no term-wide evidence date, each course has its own`);
     for (const [year, courses] of Object.entries(SYLLABI[term])) {
       for (const [id, c] of Object.entries(courses)) {
+        for (const paper of Object.keys(c.papers || {})) {
+          assert.ok(t[paper]?.start && t[paper]?.end, `${term} ${id} has dates for its ${paper}`);
+        }
+        if (!c.evidenceUntil && !t.final) {
+          assert.ok(c.sessions.every((s) => !s.held && !s.change), `${id} has planned sessions only`);
+          continue;
+        }
         assert.match(c.evidenceUntil || '', /^\d{4}-\d{2}-\d{2}$/, `${term} y${year} ${id} says where its evidence ends`);
-        assert.ok(c.evidenceUntil <= t.final.end, `${id}: evidence inside the term`);
+        if (t.final) assert.ok(c.evidenceUntil <= t.final.end, `${id}: evidence inside the term`);
       }
     }
   }
@@ -236,7 +267,7 @@ test('a moved class’s status breaks between dates, never inside one, and keeps
 
 test('another term or year has no documents, and the page lists none', () => {
   assert.deepEqual(courseDocs(4, TERM), []);
-  assert.deepEqual(syllabiFor(5, '2569-2'), {});
+  assert.deepEqual(syllabiFor(5, '2570-1'), {});
   assert.equal(syllabusDoc('avian-medicine', 5, { term: '2569-2' }), null);
 });
 

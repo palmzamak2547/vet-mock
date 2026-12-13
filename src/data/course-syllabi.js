@@ -24,7 +24,8 @@
 // - `paper`: only where the evidence puts the content off the side of the
 //   midterm its date gives (null: examined on neither paper).
 // - `kind`: 'holiday', 'activity' and 'makeup' rows are printed but examine
-//   nothing. `change`: an announcement in the class LINE group, with the day
+//   nothing. An 'exam' row can record an assessment announced in the syllabus.
+//   `change`: an announcement in the class LINE group, with the day
 //   it was posted. `note`: what else the evidence says (a recording's own
 //   title, quoted without its lecture numbers and date).
 // - `papers`: the written papers the faculty timetable holds for the course;
@@ -44,6 +45,7 @@ export const TERMS = {
     midterm: { start: '2026-09-21', end: '2026-09-25' },
     final: { start: '2026-11-23', end: '2026-12-04' },
   },
+  '2569-2': { labelTh: 'ภาคการศึกษาปลาย 2569' },
 };
 
 const CHECKED = '2026-11-01';
@@ -85,8 +87,45 @@ const EPID_STAFF = [SAHA, NIWAT, VACHIRA, CHAIDATE, THANICHA];
 
 const classLine = (posted, text) => ({ text, posted });
 const clip = (title) => `ชื่อในคลิปบันทึกการสอน: ${title}`;
+const RAVB_MORNING = '10:00–12:00';
+const RAVB_AFTERNOON = '13:00–15:00';
 
 export const SYLLABI = {
+  '2569-2': {
+    5: {
+      'rec-adv-bioscience': {
+        code: '3100-508', nameTh: 'วิทยาศาสตร์ชีวภาพทางสัตวแพทย์ขั้นสูง', nameEn: 'Recent Advance in Veterinary Bioscience', credits: 2,
+        slot: { day: 'จันทร์–ศุกร์', time: `${RAVB_MORNING} และ ${RAVB_AFTERNOON}`, room: 'ห้อง 807' },
+        sources: [{ title: 'ประมวลรายวิชา 3100-508 ภาคปลาย 2569 (หน้า 1, 3 และ 7–8)', where: 'myCourseVille', checked: '2026-12-13' }],
+        assessment: { items: [
+          { label: 'สอบข้อเขียน', pct: 50 },
+          { label: 'กิจกรรมในชั้นเรียน', pct: 10 },
+          { label: 'ผลงานที่ได้รับมอบหมาย', pct: 40 },
+        ] },
+        notes: [
+          { text: 'สอบนำเสนอผลงาน 24 ธ.ค. 2569 เวลา 09:00–12:00', source: 'ประมวลรายวิชา 3100-508 หน้า 7' },
+        ],
+        sessions: [
+          { date: '2026-12-14', time: RAVB_MORNING, title: 'Introduction to Recent Advances in Veterinary Biosciences', lecturers: ['ศิรกานต์ ฐิตวัฒน์'], topics: ['ravb-intro'] },
+          { date: '2026-12-14', time: RAVB_AFTERNOON, title: 'Principles of proteomics', lecturers: ['ศิริวรรณ สาครินทร์'], topics: ['ravb-proteomics'] },
+          { date: '2026-12-15', time: RAVB_MORNING, title: 'Principles of ELISA, lateral flow and haemagglutination tests', lecturers: ['ศริยา อัศวกาญจน์'], topics: ['ravb-principle-tests'] },
+          { date: '2026-12-15', time: RAVB_AFTERNOON, title: 'Principles and variations of PCR and real-time PCR', lecturers: ['ประพฤติดี ปิยะวิริยะกุล'], topics: ['ravb-pcr-qpcr'] },
+          { date: '2026-12-16', time: RAVB_MORNING, title: 'Basic Virology for Vet Practitioners', lecturers: ['นวพล เตชะเกรียงไกร'], topics: ['ravb-virology'] },
+          { date: '2026-12-16', time: RAVB_AFTERNOON, title: 'Practical Veterinary Bacteriology (ออนไลน์)', lecturers: ['ภัทรรัฐ จันทร์ฉายทอง', 'ชาญณรงค์ รอดคำ'], topics: ['ravb-bacterial-dx'] },
+          { date: '2026-12-17', time: RAVB_MORNING, title: 'Practical Veterinary Mycology', lecturers: ['ณุวีร์ ประภัสระกูล'], topics: ['ravb-mycology'] },
+          { date: '2026-12-17', time: RAVB_AFTERNOON, title: 'Clinical Veterinary Immunology', lecturers: ['ธีรวุฒิ เนตรอำพันธ์'], topics: ['ravb-immunology'] },
+          { date: '2026-12-18', time: RAVB_MORNING, title: 'Protozoa in animal GI', lecturers: ['วรพร สุขุมาวาสี'], topics: ['ravb-protozoa-gi'] },
+          { date: '2026-12-18', time: RAVB_AFTERNOON, title: 'Protozoa and Rickettsia in animal blood', lecturers: ['มรกต แก้วธรรมสอน'], topics: ['ravb-protozoa-blood'] },
+          { date: '2026-12-21', time: RAVB_MORNING, title: 'Helminths in animals', lecturers: ['ปิยนันท์ ทวีถาวรสวัสดิ์'], topics: ['ravb-helminths'] },
+          { date: '2026-12-21', time: RAVB_AFTERNOON, title: 'Ectoparasites in animals (ออนไลน์)', lecturers: ['สนธยา เตียวศิริทรัพย์'], topics: [] },
+          { date: '2026-12-22', time: RAVB_MORNING, title: 'MIC interpretation and antibacterial recommendation', lecturers: ['นิภัทรา สวนไพรินทร์'], topics: ['ravb-mic'] },
+          { date: '2026-12-22', time: RAVB_AFTERNOON, kind: 'activity', title: 'ศึกษาด้วยตนเอง', lecturers: ['คณะผู้สอน'], topics: [] },
+          { date: '2026-12-23', time: '10:00–15:00', kind: 'activity', title: 'ฝึกเตรียมข้อมูลและทำอินโฟกราฟิกด้วย AI', lecturers: ['คณะผู้สอน'], topics: [], note: `แบ่งเป็น ${RAVB_MORNING} และ ${RAVB_AFTERNOON}` },
+          { date: '2026-12-24', time: '09:00–12:00', kind: 'exam', title: 'สอบนำเสนอผลงาน 09:00–12:00', lecturers: ['คณะผู้สอน'], topics: [] },
+        ],
+      },
+    },
+  },
   '2569-1': {
     5: {
       'epidemiology': {
