@@ -66,16 +66,12 @@ export default function ZoomableImage({
   const triggerRef = useRef(null);
   const closeRef = useRef(null);
   const focusTrigger = useRef(false);
-  const closeLightbox = () => {
-    setOpen(false);
-    // Mobile WebKit does not always restore focus to a control activated by
-    // touch. Keep an explicit trigger ref in addition to the shared modal hook.
-    window.requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
-  };
+  const closeLightbox = () => setOpen(false);
   const dialogRef = useModalFocus({
     active: open && !failed,
     onClose: closeLightbox,
     initialFocusRef: closeRef,
+    returnFocusRef: triggerRef,
   });
   const officialSourceUrl = safeOfficialSourceUrl(sourceUrl);
   // The figure's pixel size, known before its file arrives (lib/media-size.js).
