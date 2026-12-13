@@ -144,7 +144,7 @@ test('the first run lands on Home with the timetable\'s paper, and เปลี�
 
   // A11: the phase screen still works as a screen: the timetable's paper is
   // recommended, the bottom nav steps aside, and a hand pick is the student's.
-  await page.getByRole('button', { name: 'เปลี่ยนช่วงสอบ (Phase)' }).click();
+  await page.getByRole('button', { name: 'เปลี่ยนช่วงสอบ', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: /เลือก.*ช่วงสอบ/ })).toBeVisible();
   await expect(page.getByText('แนะนำ', { exact: true })).toBeVisible();
   await expect(page.locator('.vmx-bottom-nav')).toHaveCount(0);

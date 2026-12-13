@@ -74,8 +74,12 @@ export default function PhaseSelectView({ goHome, selectedYear, selectedPhase, s
                   <span className="title">{phase.label}</span>
                   <span className="sub">{sub}</span>
                   <span className="vmx-phase-count">{withPractice > 0 ? `${withPractice} วิชามีชุดฝึก` : 'ยังไม่มีชุดฝึก'}</span>
-                  {isPicked ? <span className="badge" aria-hidden="true"><NavIcon name="check" size={16} /></span>
-                    : isCurrent && <span className="badge">แนะนำ</span>}
+                  {(isPicked || isCurrent) && (
+                    <span className="badge" aria-hidden={isCurrent ? undefined : true}>
+                      {isPicked && <NavIcon name="check" size={16} />}
+                      {isCurrent && 'แนะนำ'}
+                    </span>
+                  )}
                 </button>
               );
             })}

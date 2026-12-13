@@ -18,6 +18,6 @@
   background: var(--clr-surface-2);
   border-color: var(--clr-sage);
 }
-.vmx-phase-grid .badge { display: flex; align-items: center; }
+.vmx-phase-grid .badge { display: flex; align-items: center; gap: var(--space-1); }
 .vmx-phase-grid .vmx-mode-card[data-recommended] .badge { --badge-accent: var(--clr-rose); }
 .vmx-phase-count { margin-block-start: auto; font-size: var(--text-sm); color: var(--clr-ink-soft); }
