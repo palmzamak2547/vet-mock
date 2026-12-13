@@ -198,7 +198,7 @@
     "@babel/helper-globals": "7.29.17",
     "@babel/parser": "7.29.18",
     "@babel/traverse": "7.29.18",
-    "@napi-rs/canvas": "^0.1.100",
+    "@napi-rs/canvas": "^1.2.1",
     "@playwright/test": "^1.66.0",
     "@types/node": "~24.19.4",
     "@vitejs/plugin-react": "^4.3.1",
