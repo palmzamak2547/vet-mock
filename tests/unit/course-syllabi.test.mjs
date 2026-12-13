@@ -17,15 +17,18 @@ const NOW = new Date('2026-11-01T05:00:00Z');
 const AT = { now: NOW, term: TERM };
 const subject = (id) => SUBJECTS.find((s) => s.id === id);
 
-test('the schedule offers the published 2569-2 syllabus after the 2569-1 finals', () => {
-  assert.equal(scheduleCourseDocs(5, new Date('2026-12-04T20:00:00+07:00')).term, TERM);
-  const next = scheduleCourseDocs(5, new Date('2026-12-13T12:00:00+07:00'));
-  assert.equal(next.term, '2569-2');
+test('the schedule shows the published 2569-2 syllabus first after finals and keeps term 1', () => {
+  assert.deepEqual(scheduleCourseDocs(5, new Date('2026-12-04T20:00:00+07:00')).map(({ term }) => term), [TERM]);
+  const afterFinals = new Date('2026-12-13T12:00:00+07:00');
+  const groups = scheduleCourseDocs(5, afterFinals);
+  assert.deepEqual(groups.map(({ term }) => term), ['2569-2', TERM]);
+  const [next, previous] = groups;
   assert.equal(next.label, 'ภาคการศึกษาปลาย 2569');
   assert.deepEqual(next.courses.map(({ subject }) => subject), ['rec-adv-bioscience']);
-  assert.deepEqual(scheduleCourseDocs(4, new Date('2026-12-13T12:00:00+07:00')).courses, []);
+  assert.deepEqual(previous.courses, courseDocs(5, TERM));
+  assert.deepEqual(scheduleCourseDocs(4, afterFinals), []);
 
-  const options = { term: next.term, now: new Date('2026-12-13T12:00:00+07:00') };
+  const options = { term: next.term, now: afterFinals };
   const syllabus = syllabusDoc('rec-adv-bioscience', 5, options);
   assert.deepEqual(syllabus.assessment.map(({ pct }) => pct), [50, 10, 40]);
   assert.equal(syllabus.noPaper, '');

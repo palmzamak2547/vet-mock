@@ -56,13 +56,15 @@ export function courseDocs(year, term = SEMESTER.id) {
     .sort((a, b) => a.code.localeCompare(b.code));
 }
 
-/** Published course plans can arrive before the faculty's next exam timetable. */
+/** Published plans by term, newest first, with the next term after finals. */
 export function scheduleCourseDocs(year, now = new Date()) {
+  const groups = Object.keys(SYLLABI).sort().map((term) => ({
+    term, label: TERMS[term]?.labelTh || SEMESTER.labelTh, courses: courseDocs(year, term),
+  })).filter(({ courses }) => courses.length > 0);
   const next = bangkokDate(now) > SEMESTER.finalPeriod.end
-    ? Object.keys(SYLLABI).sort().find((term) => term > SEMESTER.id && Object.keys(syllabiFor(year, term)).length)
+    ? groups.find(({ term }) => term > SEMESTER.id)?.term
     : null;
-  const term = next || SEMESTER.id;
-  return { term, label: TERMS[term]?.labelTh || SEMESTER.labelTh, courses: courseDocs(year, term) };
+  return groups.filter(({ term }) => term <= SEMESTER.id || term === next).reverse();
 }
 
 /** 'midterm', 'final' or null: the paper a session's content sits on, on its term's calendar. */
