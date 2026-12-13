@@ -169,7 +169,6 @@ export async function buildPreview(bytes, opts) {
 // ------------------------------------------------------------------ static analysis (file read once)
 
 function analyse(raw, { excelDateCells, dateSystem, sav = null }) {
-  const cleanedCols = raw.header.map((_, i) => raw.columns[i].map((c) => cleanCell(c).value));
   const dateCellsByCol = new Map();
   for (const d of excelDateCells) {
     if (!dateCellsByCol.has(d.col)) dateCellsByCol.set(d.col, []);
@@ -179,7 +178,7 @@ function analyse(raw, { excelDateCells, dateSystem, sav = null }) {
   const cols = raw.header.map((header, i) => {
     const key = keyForIndex(i);
     const rawVals = raw.columns[i];
-    const values = cleanedCols[i];
+    const values = new Array(rawVals.length);
     const f = { key, header, index: i, values, conversions: [], questions: [] };
     // cleaning
     const trim = [];
@@ -192,6 +191,7 @@ function analyse(raw, { excelDateCells, dateSystem, sav = null }) {
     let thaiN = 0;
     for (let r = 0; r < rawVals.length; r++) {
       const c = cleanCell(rawVals[r]);
+      values[r] = c.value;
       if (c.trimmed) { trimN += 1; pushExample(trim, raw.rowIds[r], rawVals[r], c.value); }
       if (c.invisible) { invN += 1; pushExample(invisible, raw.rowIds[r], rawVals[r], c.value); }
       if (c.normalized) { nfcN += 1; pushExample(nfc, raw.rowIds[r], rawVals[r], c.value); }
