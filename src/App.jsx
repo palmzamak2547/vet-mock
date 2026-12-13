@@ -26,7 +26,7 @@ const notesReturnFrom = (state) => ({
 });
 import { useLocalStorage } from './hooks/useStorage.js';
 import { useSelectedPhase } from './hooks/useSelectedPhase.js';
-import { contentPhase } from './lib/current-phase.js';
+import { contentPhase, phaseOrder } from './lib/current-phase.js';
 import { inflightExamKey, isOwnedExam, readOwnedExam, readUnclaimedExam, claimLegacyExam, markExamDetailsSaved } from './lib/exam-recovery.js';
 import { createSingleFlight, parkedStillCurrent, resumeParkedSet } from './lib/parked-resume.js';
 import { useAuth } from './hooks/useAuth.js';
@@ -420,7 +420,9 @@ export default function App() {
       sharedResolvedRef.current = true;
       if (matched.length > 0) {
         setMode('quick');
-        session.startNewSession(matched, timeForQuestion(matched[0], timePerQ), { sessionBudget: false });
+        session.startNewSession(matched, timeForQuestion(matched[0], timePerQ), {
+          sessionBudget: false, scope: { year: selectedYear, phase: null },
+        });
         setSessionPastOnly(false);
         setView('exam');
       } else {
@@ -1274,6 +1276,9 @@ export default function App() {
     currentQ, currentAnswer,
     answerCurrent, nextQ, prevQ, jumpToQ,
   } = session;
+  // The current study filter may advance while a set is already open.
+  const sessionYear = session.scope?.year ?? selectedYear;
+  const sessionPhase = session.scope ? session.scope.phase : selectedPhase;
   // The hook primes deadlines even when the countdown is disabled.
   const paperActive = view === 'exam' && Boolean(currentQ) && (mode === 'exam' || useTimer);
   useLayoutEffect(() => {
@@ -1474,7 +1479,7 @@ export default function App() {
   const [detailSaveError, setDetailSaveError] = useState(null);
   const [detailsSaved, setDetailsSaved] = useState(false);
   const eventContextRef = useRef(null);
-  eventContextRef.current = { owner: user?.id ?? null, sessionId: examSessionId };
+  eventContextRef.current = { owner: user?.id ?? null, sessionId: examSessionId, studyScope: { year: selectedYear, phase: selectedPhase } };
   const finishedEntriesRef = useRef(null);
   const completedAtRef = useRef(null);
   const localSaveFailedRef = useRef(false);
@@ -1635,7 +1640,7 @@ export default function App() {
           // to find the answers already showing and the options they had
           // answered locked. The timer settings went the same way, so a
           // timed mock came back untimed.
-      mode, practiceMode, useTimer, timePerQ, selectedYear, selectedPhase,
+      mode, practiceMode, useTimer, timePerQ, selectedYear: sessionYear, selectedPhase: sessionPhase,
       // Which clock this session started under. A record without it predates
       // the session clock and resumes per-question, so nobody mid-exam has the
       // rules changed by a deploy.
@@ -1663,7 +1668,7 @@ export default function App() {
     }
     const timer = setTimeout(writeInflight, 500);
     return () => clearTimeout(timer);
-  }, [view, questions, answers, currentIdx, questionDeadline, examStartTime, examSessionId, mode, practiceMode, useTimer, timePerQ, selectedYear, selectedPhase, sessionKind, sessionPastOnly, writeInflight]);
+  }, [view, questions, answers, currentIdx, questionDeadline, examStartTime, examSessionId, mode, practiceMode, useTimer, timePerQ, sessionYear, sessionPhase, sessionKind, sessionPastOnly, writeInflight]);
   useEffect(() => {
     const onHide = () => writeInflight();
     window.addEventListener('pagehide', onHide);
@@ -1755,7 +1760,10 @@ export default function App() {
       bank: () => QB,
       stillCurrent: (saved) => eventContextRef.current.owner === owner && viewRef.current === 'home'
         && parkedStillCurrent(window.localStorage, owner, saved),
-      prime: (saved) => !authLoading && session.primeFromSaved(saved),
+      prime: (saved) => !authLoading && session.primeFromSaved(saved, {
+        year: Number.isFinite(saved.selectedYear) ? saved.selectedYear : selectedYear,
+        phase: saved.selectedPhase === undefined ? selectedPhase : (phaseOrder(saved.selectedPhase) >= 0 ? saved.selectedPhase : null),
+      }),
       apply: (saved) => {
         // Untimed sets also prime a deadline. A legacy deadline alone does not
         // identify a running countdown.
@@ -1780,7 +1788,7 @@ export default function App() {
       onBusy: setResumeBusy,
     });
     if (outcome === 'refused') setPendingResume(null);
-  }), [user?.id, authLoading, session.primeFromSaved]);
+  }), [user?.id, authLoading, selectedYear, selectedPhase, session.primeFromSaved]);
 
   const dismissPendingExam = useCallback(() => {
     try { window.localStorage?.removeItem(inflightExamKey(user?.id ?? null)); } catch {}
@@ -2479,7 +2487,10 @@ export default function App() {
     // useExamSession owns the runtime state shape; this single call
     // primes questions/answers/currentIdx/timeLeft/examStartTime in
     // one synchronous batch (was 5 inline setters pre-refactor).
-    session.startNewSession(picked, firstTime, { sessionBudget: _mode === 'exam', timePerQ: baseTime, budget: overrides.budget });
+    session.startNewSession(picked, firstTime, {
+      sessionBudget: _mode === 'exam', timePerQ: baseTime, budget: overrides.budget,
+      scope: { year: selectedYear, phase: _selectedPhase },
+    });
     setView('exam');
     // NOTE: the streak used to be bumped right here — i.e. for merely OPENING
     // a set, before a single answer. That inflated the header counter and made
@@ -2512,7 +2523,7 @@ export default function App() {
     const completedAt = completedAtRef.current ?? Date.now();
     completedAtRef.current = completedAt;
     const detailedEntries = createAttemptEntries({ questions: autoQs, answers, sessionId: examSessionId,
-      questionTimes: getQuestionTimes(), year: selectedYear, phase: selectedPhase, mode, now: completedAt });
+      questionTimes: getQuestionTimes(), year: sessionYear, phase: sessionPhase, mode, now: completedAt });
     // Only answered questions count as practice (history, wrong pool, XP, streak).
     // The detailed log and the leaderboard payload still carry every question.
     let newEntries = answeredAttempts(detailedEntries).map(({ date, questionId, correct, subject, year, phase }) => ({ date, questionId, correct, subject, year, phase }));
@@ -2533,7 +2544,7 @@ export default function App() {
         setDetailSaveError('ยังบันทึกรายละเอียดคำตอบไม่ได้ กรุณาสำรองรายละเอียดชุดนี้ก่อนปิดหน้า');
       }
     });
-    const years = new Set(autoQs.map(q => q.year ?? yearForSubject(q.subject) ?? selectedYear));
+    const years = new Set(autoQs.map(q => q.year ?? yearForSubject(q.subject) ?? sessionYear));
     // The subject of the set that was graded, not the one on screen: a resumed
     // set, a share link or a Home launcher can leave App's subject state on
     // something else. One subject names the run; a mix is 'all', as the server
@@ -2545,7 +2556,7 @@ export default function App() {
       id: examSessionId, user_id: user.id, mode, subject: runSubject,
       total: autoQs.length, correct, pct: Math.round(correct * 100 / autoQs.length),
       duration_sec: examStartTime ? Math.max(0, Math.round((completedAt - examStartTime) / 1000)) : 0,
-      year: years.size === 1 ? [...years][0] : null, phase: selectedPhase ?? null,
+      year: years.size === 1 ? [...years][0] : null, phase: sessionPhase ?? null,
       question_ids: autoQs.map(q => q.id),
       answers: Object.fromEntries(autoQs.map(q => [q.id, answers[q.id] ?? null])),
       question_versions: Object.fromEntries(detailedEntries.map(entry => [entry.questionId, entry.questionVersion])),
@@ -2648,7 +2659,7 @@ export default function App() {
     // these — only auto-graded session settings need preservation.
     try {
       window.localStorage?.setItem('vmx-last-session-config', JSON.stringify({
-        mode, subject: runSubjectFor(questions), topic, practiceMode, selectedYear, selectedPhase,
+        mode, subject: runSubjectFor(questions), topic, practiceMode, selectedYear: sessionYear, selectedPhase: sessionPhase,
         numQuestions, useTimer, timePerQ, questionCategory,
         savedAt: Date.now(),
         score: { correct, total: autoQs.length, pct: autoQs.length ? Math.round((correct * 100) / autoQs.length) : 0 },
@@ -2666,7 +2677,7 @@ export default function App() {
       window.localStorage?.setItem(inflightExamKey(eventOwner), JSON.stringify({
         questions, answers, currentIdx, questionDeadline: deadlineOnWall(questionDeadline), examStartTime, sessionId: examSessionId,
         ownerId: eventOwner, questionTimes: getQuestionTimes(), mode, practiceMode, useTimer, timePerQ,
-        selectedYear, selectedPhase, submitted: true, submittedAt: completedAt, pastOnly: sessionPastOnly,
+        selectedYear: sessionYear, selectedPhase: sessionPhase, submitted: true, submittedAt: completedAt, pastOnly: sessionPastOnly,
         localSaved: saved.accepted, detailsSaved: false, savedAt: Date.now(),
       }));
       inflightRef.current = null;
@@ -3199,7 +3210,8 @@ export default function App() {
     // submit with "บัญชีเปลี่ยนระหว่างทำข้อสอบ" — so a signed-in student could
     // redo their wrong questions but never see the results page. Same fault as
     // the finishTourStart fix above, reached through a different caller.
-    sessionRef.current.replayQuestions(qs);
+    const scope = redo ? sessionRef.current.scope : eventContextRef.current.studyScope;
+    sessionRef.current.replayQuestions(qs, scope);
     setView('exam');
     // eslint-disable-next-line react-hooks/exhaustive-deps -- setView stable; session via sessionRef
   }, []);
@@ -3729,9 +3741,9 @@ export default function App() {
               {(view === 'knowledge' || view === 'wiki') && <KnowledgeView {...{ subject, topic, openNonce: wikiOpenNonce, setView, setSubject, setTopic, goHome, startExam, readingChecklist, setReadingChecklist, onOpenDoc: openLibraryReader }} />}
               {view === 'config' && <ConfigView {...{ practiceMode, setPracticeMode, subject, setSubject, topic, setTopic, numQuestions, setNumQuestions, useTimer, setUseTimer, timePerQ, setTimePerQ, questionCategory, setQuestionCategory, instantFeedback, setInstantFeedback, startExam, goHome, mode, setMode, selectedYear, selectedPhase, panicPending, setPanicPending }} hasHistory={(history?.length || 0) > 0} showCategoryPicker={categoryPickerShown(subject, practiceMode)} availableCount={configAvailableCount} availablePool={configServedPool} pastOnly={configPastOnly} setPastOnly={configPastShown ? setPastOnly : null} pastCount={configPastCount} onBack={goBackFromConfig} />}
               {view === 'exam' && !currentQ && <ViewFallback />}
-              {view === 'exam' && currentQ && <ExamView {...{ currentQ, currentIdx, questions, questionDeadline, timedOutIdx, useTimer, isBookmarked, toggleBookmark, currentAnswer, answerCurrent, nextQ, prevQ, jumpToQ, notes: notesView, setNote, answers, bookmarks, user, goHome, selectedYear, selectedPhase, mode, instantFeedback, onOpenWiki: openWiki, sessionId: examSessionId }} />}
-              {view === 'results' && <ResultsView {...{ score, questions, answers, goHome, setView, mode, useTimer, selectedYear, selectedPhase, startExam, setSubject, setTopic, setPracticeMode, setMode, setNumQuestions, setUseTimer, replayQuestions: replayWrongRound, challengeSender, sessionKind, pastOnly: sessionPastOnly, examStartTime, completedAt: session.completedAt ?? completedAtRef.current, saveStatus: examSaveStatus, sessionId: examSessionId, freshFinishRef, season }} />}
-              {view === 'review' && <ReviewView {...{ questions, answers, bookmarks, toggleBookmark, goHome, setView, notes: notesView, setNote, user, selectedYear, selectedPhase, onOpenWiki: openWiki }} />}
+              {view === 'exam' && currentQ && <ExamView {...{ currentQ, currentIdx, questions, questionDeadline, timedOutIdx, useTimer, isBookmarked, toggleBookmark, currentAnswer, answerCurrent, nextQ, prevQ, jumpToQ, notes: notesView, setNote, answers, bookmarks, user, goHome, selectedYear: sessionYear, selectedPhase: sessionPhase, mode, instantFeedback, onOpenWiki: openWiki, sessionId: examSessionId }} />}
+              {view === 'results' && <ResultsView {...{ score, questions, answers, goHome, setView, mode, useTimer, selectedYear: sessionYear, selectedPhase: sessionPhase, startExam, setSubject, setTopic, setPracticeMode, setMode, setNumQuestions, setUseTimer, replayQuestions: replayWrongRound, challengeSender, sessionKind, pastOnly: sessionPastOnly, examStartTime, completedAt: session.completedAt ?? completedAtRef.current, saveStatus: examSaveStatus, sessionId: examSessionId, freshFinishRef, season }} />}
+              {view === 'review' && <ReviewView {...{ questions, answers, bookmarks, toggleBookmark, goHome, setView, notes: notesView, setNote, user, selectedYear: sessionYear, selectedPhase: sessionPhase, onOpenWiki: openWiki }} />}
               {view === 'sr-session' && <SRSessionView key={user?.id || 'guest'} ownerId={user?.id || null} onSessionActiveChange={setSrSessionActive} {...{ srCards, setSrCards, goHome, customQuestions, selectedYear, selectedPhase, qbReady, qbRevision, loadAllYears, onOpenWiki: openWiki, history, startExam }} />}
               {view === 'dashboard' && <DashboardView key={user?.id || 'guest'} ownerId={user?.id || null} recoveryArchive={userDataSync.recoveryArchive} accountUnread={isAccountUnread(Boolean(user), userDataSync)} onRetrySync={userDataSync.retry} {...{ analytics, bookmarks, setHistory, setBookmarks, setSrCards, setNotes, setCustomQuestions, setStreakData, setPracticeMode, setView, setMode, setSubject, setTopic, history, notes, srCards, streak: streakShown(streakData), streakData, customQuestions, selectedYear, selectedPhase, readingChecklist, pendingExamResults, restoreUserData: changeUserData }} />}
               {view === 'question-manager' && <QuestionManagerView key={user?.id || 'guest'} appendQuestions={incoming => changeUserData((data, sync) => ({ customQuestions: appendCustomQuestions(data, incoming, sync?.takenCustomQuestionIds()) }))} {...{ customQuestions, setCustomQuestions, goHome, selectedYear }} />}

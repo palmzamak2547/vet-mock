@@ -537,7 +537,7 @@ test('the exam clock is a budget for the paper', () => {
     'and the in-flight record says which clock, so a deploy cannot change the rules mid-exam');
   assert.ok(hook.includes("clockKind: () => (sessionClockRef.current ? 'session' : 'per-question'),"),
     'the hook reports the clock it runs on');
-  assert.ok(app.includes("session.startNewSession(picked, firstTime, { sessionBudget: _mode === 'exam', timePerQ: baseTime, budget: overrides.budget });"),
+  assert.match(app, /session\.startNewSession\(picked, firstTime, \{\s*sessionBudget: _mode === 'exam', timePerQ: baseTime, budget: overrides\.budget,/,
     'a new set names its clock, its per-question time and any paper length its launcher names, instead of trusting the closure');
 });
 
