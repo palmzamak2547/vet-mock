@@ -99,7 +99,10 @@ test('the exam time never runs backwards', () => {
   });
 });
 
-test('a saved record keeps a wall deadline, and resumes with exactly what was left', () => {
+test('a saved record keeps a wall deadline, and resumes with exactly what was left', (t) => {
+  // Serializing reads the page's monotonic clock. Keep it at the same instant
+  // as the last test reading so runner startup time cannot change the answer.
+  t.mock.method(performance, 'now', () => 1000);
   examNow(T0, 0);
   examNow(T0 - 3_600_000, 1000); // clock set back: exam time is now an hour ahead of the wall
   const deadline = examNow(T0 - 3_600_000, 1000) + 300_000; // five minutes left in exam time
