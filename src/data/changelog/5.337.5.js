@@ -1,6 +1,6 @@
-// Release 5.337.4. Keep the period of a running study set.
+// Release 5.337.5. Keep the period of a running study set.
 export default {
-  version: '5.337.4',
+  version: '5.337.5',
   date: '2026-12-13',
   headline: 'ชุดที่ทำค้างไว้จำช่วงสอบเดิม',
   changes: [
