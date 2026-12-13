@@ -14,11 +14,12 @@
 // 2026-10-28: "อย่าให้ logic เพี้ยนหรือขัดกัน เช่น พอไปปีหน้าและผมไม่ได้ทำเพิ่มแล้ว
 // กลายเป็นว่าคนไม่เห็นข้อสอบเลย". So where the timetable has no paper still to
 // come (no timetable for the year, the term is over, a past year's table)
-// nothing is narrowed and the page says why, in one line.
+// the automatic default shows all periods. The student's explicit filter is
+// separate from the timetable recommendation.
 //
 // phaseState() is the answer App hands to every view. A saved pick follows the
-// rule (hooks/useSelectedPhase.js): a pick naming a paper that is over moves to
-// the current one and says so once; a pick for a paper still ahead stays.
+// rule (hooks/useSelectedPhase.js): a timetable or legacy pick can advance;
+// a manual filter stays on the chosen period until the student changes it.
 // ============================================================
 import { SEMESTER } from '../data/semester.js';
 import { PAPER_WINDOWS } from '../data/exam-papers.generated.js';
@@ -177,8 +178,10 @@ export function contentPhase(state) {
   return phaseOrder(state?.saved) >= 0 ? state.saved : null;
 }
 
-/** What a pick is anchored to: when it was made, and which timetable was in. */
-export const phaseAnchor = (now = new Date()) => ({ at: now.getTime(), term: SEMESTER?.id || null });
+/** When a pick was made, which timetable was in, and whether it was explicit. */
+export const phaseAnchor = (now = new Date(), { manual = false } = {}) => ({
+  at: now.getTime(), term: SEMESTER?.id || null, ...(manual ? { manual: true } : {}),
+});
 
 // Where a paper sits in time, as one comparable number: the school year and
 // term of `term` ('2569-1'), then the phase's own term and paper. A pick names
@@ -223,20 +226,18 @@ function pickedBeside(anchor, year) {
  * pick and `anchor` comes from phaseAnchor() at the moment it was made.
  *
  *   reason 'timetable'       narrowed to the timetable's current paper
- *   reason 'student-choice'  narrowed to the student's own pick: one still
- *                            ahead, or a finished one picked to revise while
- *                            the paper current then still is
+ *   reason 'student-choice'  the student's explicit filter, including all
+ *                            periods, or a legacy pick that still applies
  *   reason 'not-chosen'      no pick while the timetable has a paper: nothing
  *                            narrowed, as before (a first visit)
  *   reason 'no-timetable' | 'term-over' | 'stale-year'
  *                            the timetable has no paper still to come, so
- *                            nothing is narrowed, whoever picked: a table that
- *                            is missing or last year's never empties a set,
- *                            and unsplitNotice() says so. The pick is kept,
- *                            and moves on by itself once a timetable is in.
+ *                            the automatic scope covers all periods and
+ *                            unsplitNotice() says why. A legacy pick is kept
+ *                            for paper content and can advance when dates return.
  *   reason 'not-applicable'  a year without papers (ปี 6 rotations)
  *
- * A pick whose paper is over moves to the current paper: `saved` and `anchor`
+ * An automatic or legacy pick whose paper is over moves to the current paper: `saved` and `anchor`
  * are what to store, `advancedFrom` is what the pick was, and `movedBecause`
  * is 'sat' when the timetable shows that paper over, else 'timetable'.
  */
@@ -245,6 +246,9 @@ export function phaseState({ saved = null, anchor = null } = {}, year = null, no
   const base = { current, status, saved, anchor, advancedFrom: null, movedBecause: null };
   const at = phaseOrder(saved);
   if (!phased) return { ...base, phase: null, filtered: false, reason: 'not-applicable' };
+  if (anchor?.manual === true && (at >= 0 || saved === null)) {
+    return { ...base, phase: saved, filtered: at >= 0, reason: 'student-choice' };
+  }
   if (!current) return { ...base, saved: at < 0 ? null : saved, phase: null, filtered: false, reason: status };
   if (at < 0) return { ...base, saved: null, phase: null, filtered: false, reason: 'not-chosen' };
   if (saved === current) return { ...base, phase: saved, filtered: true, reason: 'timetable' };

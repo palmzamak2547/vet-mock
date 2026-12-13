@@ -334,9 +334,11 @@ test('drawing does not re-render React per pointer move, and the frame time of a
   // React's own hook for developer tools counts commits, with no test code in the app.
   await page.addInitScript(() => {
     window.__commits = 0;
+    window.__lastCommitAt = performance.now();
     window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = {
       supportsFiber: true, renderers: new Map(), inject() { return 1; },
-      onCommitFiberRoot() { window.__commits++; }, onCommitFiberUnmount() {}, onPostCommitFiberRoot() {}, checkDCE() {},
+      onCommitFiberRoot() { window.__commits++; window.__lastCommitAt = performance.now(); },
+      onCommitFiberUnmount() {}, onPostCommitFiberRoot() {}, checkDCE() {},
     };
   });
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -345,13 +347,19 @@ test('drawing does not re-render React per pointer move, and the frame time of a
   await openPinned(page, q);
   await page.locator('.vmx-q-passage-pane').getByRole('button', { name: 'อ่านเต็มจอ' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
+  // Open the lazy reader and let its layout and the app's commits settle before measuring the drag.
+  await page.evaluate(async () => { await document.fonts.ready; });
+  await expect.poll(() => page.evaluate(() => performance.now() - window.__lastCommitAt)).toBeGreaterThan(300);
   const box = await page.locator('.vmx-case-sheet-col').boundingBox();
   const top = await sheetTop(page);
   const x0 = box.x + 4; const y0 = top + 20;
   await page.mouse.move(x0, y0);
   await page.evaluate(() => { performance.clearMeasures(); window.__frames = []; let last = performance.now(); const tick = (t) => { window.__frames.push(t - last); last = t; if (window.__frames.length < 2000) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
   await page.mouse.down();
-  const commitsAtDown = await page.evaluate(() => window.__commits);
+  const commitsAtDown = await page.evaluate(async () => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return window.__commits;
+  });
   const moves = 150;
   for (let i = 1; i <= moves; i++) await page.mouse.move(x0 + (box.width - 8) * (i / moves), y0 + 400 * (i / moves));
   const commitsDuring = (await page.evaluate(() => window.__commits)) - commitsAtDown;

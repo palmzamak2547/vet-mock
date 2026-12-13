@@ -1292,12 +1292,12 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
           {phaseMeta && firstRunWhy && !moved && !unsplit && phaseStatus?.reason === 'timetable' && (
             <span className="vmx-subject-scope-why" role="status">{firstRunWhy}</span>
           )}
-        {(phaseMeta || unsplit) && setSelectedPhase && (
+        {!isScaffoldYear && setSelectedPhase && (
           <button
             type="button"
             className="vmx-inline-action vmx-subject-scope-action"
             onClick={() => setView('phase-select')}
-            aria-label="เปลี่ยนช่วงสอบ (Phase)"
+            aria-label="เปลี่ยนช่วงสอบ"
           >
             เปลี่ยน
           </button>

@@ -72,13 +72,12 @@ export const GUIDE_PATHS = [
     icon: 'calendar',
     title: 'เตรียมสอบกลางภาค ปลายภาค',
     summary: 'เลือกช่วงสอบ ดูวันสอบ แล้วซ้อมแบบจับเวลา',
-    // The approved wording for a phase says what it EXCLUDES (Critical Rule
-    // 10): topics whose paper is not mapped yet are still shown.
-    intro: 'เลือกช่วงสอบก่อน ชุดฝึกจะไม่รวมเนื้อหาของอีกช่วง',
+    intro: 'เลือกช่วงสอบเพื่อกรองข้อสอบตามช่วงที่ต้องการฝึก',
     needsQuestions: true,
     steps: [
       {
-        text: 'แตะป้ายช่วงสอบด้านบน เช่น {ui:ทม.1 กลาง} แล้วเลือกการ์ดที่มีป้าย {ui:แนะนำ}',
+        text: 'แตะป้ายช่วงสอบด้านบน แล้วเลือกช่วงที่ต้องการฝึก',
+        note: 'เลือก {ui:ทุกช่วงสอบ} เพื่อดูเนื้อหาทั้งชั้นปี',
         go: { view: 'phase-select', label: 'เลือกช่วงสอบ' },
         src: ['src/components/HeaderBar.jsx', 'src/views/PhaseSelectView.jsx'],
       },

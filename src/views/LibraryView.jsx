@@ -26,6 +26,7 @@ import ExternalDocsSection from '../components/ExternalDocsSection.jsx';
 import '../styles-external-doc.css';
 import FeatureTip from '../components/FeatureTip.jsx';
 import { takeViewIntent, consumeViewIntent } from '../lib/feature-registry.js';
+import { viewForAppPath } from '../lib/view-route.js';
 import { thaiError } from '../lib/errors.js';
 import { googleDriveSourceUrl, mergeLibrarySources, vcaFileDoc } from '../lib/vca-library.js';
 import { openSourceLine } from '../lib/open-sources.js';
@@ -277,6 +278,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
     if (tabIntentRef.current === 'external') consumeViewIntent('external');
     try {
       const url = new URL(window.location.href);
+      if (viewForAppPath(url.pathname) !== 'library') return;
       const alias = url.pathname.replace(/\/+$/, '') === EXTERNAL_DOCS_ALIAS;
       if (!alias && !url.searchParams.has('tab')) return;
       if (alias) url.pathname = '/app/library';
@@ -382,6 +384,8 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
   useEffect(() => {
     try {
       const url = new URL(window.location.href);
+      // Back followed by Forward can reach the reader before this effect runs.
+      if (viewForAppPath(url.pathname) !== 'library') return;
       const set = (key, value, dflt) => {
         if (value != null && value !== dflt && value !== '') url.searchParams.set(key, String(value));
         else url.searchParams.delete(key);

@@ -201,7 +201,7 @@ test.describe('connected study experience', () => {
     // opens ระบาดวิทยา, which sits no midterm at all.
     await page.getByRole('button', { name: /ปี 5 LIVE/ }).click();
     await expect(page.locator('.vmx-subject-scope-why')).toHaveText('ตามตารางสอบ');
-    await expect(page.getByRole('button', { name: 'เปลี่ยนช่วงสอบ (Phase)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'เปลี่ยนช่วงสอบ', exact: true })).toBeVisible();
     const epidemiology = page.locator('.vmx-subject-card').filter({ hasText: /ระบาดวิทยา/ }).first();
     await expect(epidemiology).toBeVisible({ timeout: 15_000 });
     // Home must commit before measuring; both boxes belong to the same frame.

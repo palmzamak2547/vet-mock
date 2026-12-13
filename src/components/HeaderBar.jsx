@@ -29,7 +29,7 @@ import ThemePicker from './ThemePicker.jsx';
 import NavIcon from './NavIcon.jsx';
 import { commandShortcutLabel } from '../lib/nav.js';
 import Wordmark from './Wordmark.jsx';
-import { unsplitNotice } from '../lib/current-phase.js';
+import { phaseLabel, unsplitNotice } from '../lib/current-phase.js';
 import { streakShown } from '../hooks/utils.js';
 
 // XP chip — Lv N · XXX XP · thin progress bar. Lazy because the
@@ -60,10 +60,9 @@ export default function HeaderBar({
   theme, themePref, setTheme, palette, setPalette, season, setSeasonPref, uiLang, setUiLang,
 }) {
   const showYear = selectedYearStored !== null && view !== 'year-select';
-  // A pick the timetable cannot back narrows nothing, and the pill says so on
-  // every page, in the place the paper would be (lib/current-phase.js).
-  const unsplit = selectedPhase ? null : unsplitNotice(phaseStatus);
-  const showPhase = Boolean(selectedPhase || unsplit) && view !== 'phase-select' && view !== 'year-select';
+  const unsplit = unsplitNotice(phaseStatus);
+  const showPhase = showYear && phaseStatus?.reason !== 'not-applicable' && view !== 'phase-select';
+  const phaseText = selectedPhase ? PHASE_PILL_LABELS[selectedPhase] : (unsplit ? 'ไม่แยกช่วงสอบ' : 'ทุกช่วงสอบ');
   const savedCount = bookmarks?.length || 0;
   const streakNow = streakShown(streakData);
   const shortcutLabel = commandShortcutLabel();
@@ -109,10 +108,10 @@ export default function HeaderBar({
                 type="button"
                 className="vmx-context-pill"
                 onClick={() => setView('phase-select')}
-                aria-label={unsplit ? `${unsplit}, สลับช่วงสอบ` : 'สลับช่วงสอบ'}
+                aria-label={unsplit ? `${unsplit}, สลับช่วงสอบ` : `สลับช่วงสอบ, ${selectedPhase ? phaseLabel(selectedPhase) : phaseText}`}
                 title={unsplit || undefined}
               >
-                <span className="vmx-context-label">{unsplit ? 'ไม่แยกช่วงสอบ' : (PHASE_PILL_LABELS[selectedPhase] || selectedPhase)}</span>
+                <span className="vmx-context-label">{phaseText}</span>
                 <span className="vmx-context-caret" aria-hidden="true" />
               </button>
             )}

@@ -38,10 +38,10 @@ export default function YearSelectView({ goHome, selectedYear, setSelectedYear, 
     // Y6 is block-based (rotation) → skip phase picker. Without a phase pick,
     // the page a shared link named (lib/phase-return.js) opens from here.
     if (y.id === 6) {
-      if (setSelectedPhase) setSelectedPhase(null);
+      if (setSelectedPhase) setSelectedPhase(null, { forYear: y.id });
       setView(takeFrontDoorReturn() || 'home');
     } else if (y.scaffold) {
-      if (setSelectedPhase) setSelectedPhase(detectCurrentPhase(now(), y.id));
+      if (setSelectedPhase) setSelectedPhase(detectCurrentPhase(now(), y.id), { forYear: y.id });
       setView(takeFrontDoorReturn() || 'home');
     } else {
       // The timetable already knows the paper (decide.js, phase.firstRun), so
@@ -49,7 +49,7 @@ export default function YearSelectView({ goHome, selectedYear, setSelectedYear, 
       // beside it. Only when the timetable has no paper to offer (none for
       // the year, the term over, a past year's) is the phase screen shown.
       const { value, why } = decide(PHASE_FIRST_RUN, { current: detectCurrentPhase(now(), y.id) });
-      if (setSelectedPhase) setSelectedPhase(value.phase);
+      if (setSelectedPhase) setSelectedPhase(value.phase, { forYear: y.id });
       if (value.ask) { setView('phase-select'); return; }
       const next = takeFrontDoorReturn() || 'home';
       // Only Home shows the reason, and only on the visit that follows.

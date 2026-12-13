@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures.js';
+import { Q_VISIBLE_COUNTS_BY_SUBJECT, Q_VISIBLE_COUNTS_BY_SUBJECT_BY_SCOPE } from '../../src/data/q-counts.js';
 
 // A returning student whose saved pick names a paper that is over lands on the
 // paper current now (hooks/useSelectedPhase.js). On 28 Oct a กลางภาค picked in
@@ -44,6 +45,51 @@ test.describe('a pick saved before its paper ended', () => {
 test.describe('the timetable has no paper still to come', () => {
   test.use({ pinCalendar: false, phasePickedAtPin: false });
 
+  test('the manual midterm and final change the subject and practice counts', async ({ page, context }) => {
+    test.setTimeout(60_000);
+    await page.clock.install({ time: new Date('2026-12-13T21:05:00+07:00') });
+    await seed(context, '1-final');
+    await page.goto('/app');
+    const change = page.getByRole('button', { name: /สลับช่วงสอบ/ });
+    const scope = page.locator('.vmx-subject-scope');
+    const course = page.locator('.vmx-subject-grid [data-subject="aquatic-clinic"]');
+    const count = (n) => `${n.toLocaleString('en-US')} ข้อ`;
+    const courseCount = course.locator('.count');
+    await expect(courseCount).toHaveText(count(Q_VISIBLE_COUNTS_BY_SUBJECT['aquatic-clinic']));
+
+    await change.click();
+    await page.getByRole('button', { name: /เทอม 1 กลางภาค/ }).click();
+    await expect(scope).toContainText('เทอม 1 กลาง');
+    await expect(courseCount).toHaveText(count(Q_VISIBLE_COUNTS_BY_SUBJECT_BY_SCOPE['1-mid']['aquatic-clinic']));
+    await change.click();
+    await expect(page.getByRole('button', { name: /เทอม 1 กลางภาค/, pressed: true })).toBeVisible();
+    await page.getByRole('button', { name: /เทอม 1 ปลายภาค/ }).click();
+    await expect(courseCount).toHaveText(count(Q_VISIBLE_COUNTS_BY_SUBJECT_BY_SCOPE['1-final']['aquatic-clinic']));
+    await course.click();
+    await page.locator('.vmx-subject-card', { hasText: 'รวมทุกหัวข้อ' }).first().click();
+    await expect(page.locator('#vmx-config-count-help')).toContainText(count(Q_VISIBLE_COUNTS_BY_SUBJECT_BY_SCOPE['1-final']['aquatic-clinic']));
+
+  });
+
+  test('a manual period survives reload and can be cleared', async ({ page, context }) => {
+    test.setTimeout(60_000);
+    await page.clock.install({ time: new Date('2026-12-13T21:05:00+07:00') });
+    await seed(context, '1-final');
+    await page.goto('/app');
+    const change = page.getByRole('button', { name: /สลับช่วงสอบ/ });
+    await change.click();
+    await page.getByRole('button', { name: /เทอม 1 กลางภาค/ }).click();
+    await expect(change).toContainText('ทม.1 กลาง');
+    await page.reload();
+    await expect(change).toContainText('ทม.1 กลาง');
+    await change.click();
+    await expect(page.getByRole('button', { name: /เทอม 1 กลางภาค/, pressed: true })).toBeVisible();
+    await page.getByRole('button', { name: 'ทุกช่วงสอบ', exact: true }).click();
+    await expect(change).toContainText('ทุกช่วงสอบ');
+    const allCount = Q_VISIBLE_COUNTS_BY_SUBJECT['aquatic-clinic'].toLocaleString('en-US');
+    await expect(page.locator('.vmx-subject-grid [data-subject="aquatic-clinic"] .count')).toHaveText(`${allCount} ข้อ`);
+  });
+
   for (const [when, line] of [
     ['2026-12-20T10:00:00+07:00', 'สอบของเทอมนี้ครบแล้ว และยังไม่มีตารางสอบเทอมหน้า จึงแสดงข้อสอบโดยไม่แยกช่วงสอบ'],
     ['2027-08-15T10:00:00+07:00', 'ยังไม่มีตารางสอบของปีการศึกษานี้ จึงแสดงข้อสอบโดยไม่แยกช่วงสอบ'],
@@ -87,4 +133,19 @@ test('a pick made after its paper ended stays, and nothing is announced', async 
   await expect(page.locator('.vmx-subject-grid')).toBeVisible({ timeout: 20000 });
   await expect(page.locator('.vmx-subject-scope')).toContainText('เทอม 1 กลาง');
   await expect(page.locator('.vmx-phase-moved')).toHaveCount(0);
+});
+
+test('choosing the schedule again restores the upcoming paper', async ({ page, context }) => {
+  test.setTimeout(60_000);
+  await seed(context, '1-final');
+  await page.goto('/app');
+  const change = page.getByRole('button', { name: /สลับช่วงสอบ/ });
+  await change.click();
+  await page.getByRole('button', { name: 'ทุกช่วงสอบ', exact: true }).click();
+  await expect(change).toContainText('ทุกช่วงสอบ');
+  await page.reload();
+  await expect(change).toContainText('ทุกช่วงสอบ');
+  await change.click();
+  await page.getByRole('button', { name: 'ตามตารางสอบ', exact: true }).click();
+  await expect(change).toContainText('ทม.1 ปลาย');
 });

@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
-  PHASES, detectCurrentPhase, movedNotice, phaseState, timetableStatus, unsplitNotice,
+  PHASES, detectCurrentPhase, movedNotice, phaseAnchor, phaseState, timetableStatus, unsplitNotice,
 } from '../../src/lib/current-phase.js';
 import { SEMESTER } from '../../src/data/semester.js';
 import { PAPER_WINDOWS } from '../../src/data/exam-papers.generated.js';
@@ -123,6 +123,26 @@ test('year 4 follows its own last paper, and a year with no timetable is never n
     assert.deepEqual([own.phase, own.filtered, own.reason, own.saved], [null, false, 'no-timetable', '1-mid'], `year 2, ${when}, picked then`);
     assert.ok(unsplitNotice(phaseState({ saved: null }, 2, new Date(TIMES[when]))), `year 2, ${when}: said even with no pick`);
   }
+});
+
+test('an explicit study period or all periods stays selected independently of timetable dates', () => {
+  const pickedAt = new Date(TIMES['before the midterm']);
+  const anchor = phaseAnchor(pickedAt, { manual: true });
+  for (const year of YEARS) {
+    for (const when of Object.values(TIMES)) {
+      const now = new Date(when);
+      for (const saved of ['1-mid', '2-final', null]) {
+        const state = phaseState({ saved, anchor }, year, now);
+        assert.equal(state.phase, saved, `${year}, ${when}, ${saved}`);
+        assert.equal(state.filtered, saved !== null);
+        assert.equal(state.reason, 'student-choice');
+        assert.equal(contentPhase(state), saved);
+        assert.equal(unsplitNotice(state), null);
+        assert.equal(movedNotice(state), null);
+      }
+    }
+  }
+  assert.equal(phaseState({ saved: '1-mid', anchor }, 6, pickedAt, { phased: false }).phase, null);
 });
 
 const MATRIX = () => {

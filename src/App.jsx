@@ -701,9 +701,8 @@ export default function App() {
   // selectedPhase: '1-mid' | '1-final' | '2-mid' | '2-final' | null.
   // null means "no phase scoping" — show all subjects across both
   // semesters of the year (used as fallback for Y6 which is block-based).
-  // The paper every view narrows by comes from one rule (lib/current-phase.js
-  // phaseState, through hooks/useSelectedPhase.js): null whenever nothing is
-  // narrowed, including when the timetable has no paper to back the pick.
+  // phaseState keeps the student's explicit filter and the timetable's
+  // recommendation separate. All study screens receive the effective scope.
   // phaseStatus says why, for the lines that tell the student.
   const [selectedPhase, setSelectedPhase, phaseStatus] = useSelectedPhase(selectedYear);
   // The paper whose wrap-up, lecturer set and panic card the pages show: the
@@ -3435,7 +3434,7 @@ export default function App() {
     // A pick belongs to the year it was made for, so another year starts with
     // none rather than re-reading this one's (lib/current-phase.js).
     if (year != null) {
-      if (Number(year) !== Number(selectedYear)) setSelectedPhase(null);
+      if (Number(year) !== Number(selectedYear)) setSelectedPhase(null, { forYear: year });
       setSelectedYear(year);
     }
     setMode('quick');
