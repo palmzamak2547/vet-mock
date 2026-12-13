@@ -55,7 +55,7 @@ test('replayQuestions reaches the session through the ref', () => {
   const end = APP.indexOf('\n  }, []);', start);
   assert.ok(end > start, 'replayQuestions callback must be read in full');
   const body = APP.slice(start, end);
-  assert.match(body, /sessionRef\.current\.replayQuestions\(qs\)/,
+  assert.match(body, /sessionRef\.current\.replayQuestions\(qs(?:,|\))/,
     'replayQuestions must call through sessionRef, or a redo round stamps sessionOwner=null');
   assert.doesNotMatch(body, /(^|[^.\w])session\.replayQuestions\(/,
     'a direct session.replayQuestions here is the stale first-render binding');

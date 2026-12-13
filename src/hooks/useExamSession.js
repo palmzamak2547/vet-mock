@@ -78,6 +78,7 @@ export function useExamSession({ view, useTimer, timePerQ, onFinish, ownerId = n
   const [initialSaved] = useState(null);
   const [sessionId, setSessionId] = useState(() => validSessionId(initialSaved?.sessionId) ? initialSaved.sessionId : newStudySessionId());
   const [sessionOwner, setSessionOwner] = useState(ownerId);
+  const [scope, setScope] = useState(null);
   const [completedAt, setCompletedAt] = useState(null);
   // The question whose own clock ran out and moved the set on, so the exam can say so.
   const [timedOutIdx, setTimedOutIdx] = useState(null);
@@ -345,10 +346,11 @@ export function useExamSession({ view, useTimer, timePerQ, onFinish, ownerId = n
   // assembly. Mirrors the post-startExam state shape (answers={},
   // idx=0, timer cleared). Caller (App.jsx replayQuestions) handles
   // view transition + disabling useTimer for the redo round.
-  const replayQuestions = useCallback((qs) => {
+  const replayQuestions = useCallback((qs, scope = null) => {
     if (!Array.isArray(qs) || qs.length === 0) return;
     timingRef.current.reset();
     setSessionOwner(ownerId);
+    setScope(scope);
     setCompletedAt(null);
     setSessionId(newStudySessionId());
     // Same hygiene as resetSession — drop in-flight marker so reload
@@ -383,6 +385,7 @@ export function useExamSession({ view, useTimer, timePerQ, onFinish, ownerId = n
   const startNewSession = useCallback((picked, firstTime, opts = {}) => {
     timingRef.current.reset();
     setSessionOwner(ownerId);
+    setScope(opts.scope ?? null);
     setCompletedAt(null);
     setSessionId(newStudySessionId());
     setQuestions(picked);
@@ -406,11 +409,12 @@ export function useExamSession({ view, useTimer, timePerQ, onFinish, ownerId = n
   }, [ownerId, sessionBudget, budgetFor, timePerQ]);
 
   /** Called by App.resumePendingExam to rehydrate from localStorage. */
-  const primeFromSaved = useCallback((saved) => {
+  const primeFromSaved = useCallback((saved, scope = null) => {
     if (!isOwnedExam(saved, ownerId)) return false;
     if (!Array.isArray(saved?.questions) || !saved.questions.length) return false;
     if (saved.questions.some((q) => !q || q.id == null || typeof q.q !== 'string')) return false;
     setSessionOwner(ownerId);
+    setScope(scope);
     setCompletedAt(saved.submitted && Number.isFinite(saved.submittedAt) ? saved.submittedAt : null);
     timingRef.current.reset(saved.questionTimes);
     setSessionId(validSessionId(saved.sessionId) ? saved.sessionId : newStudySessionId());
@@ -446,6 +450,7 @@ export function useExamSession({ view, useTimer, timePerQ, onFinish, ownerId = n
   const resetSession = useCallback(() => {
     timingRef.current.reset();
     setSessionOwner(ownerId);
+    setScope(null);
     setCompletedAt(null);
     setSessionId(newStudySessionId());
     setQuestions([]);
@@ -469,7 +474,7 @@ export function useExamSession({ view, useTimer, timePerQ, onFinish, ownerId = n
     // What the clock on screen counts down to (ExamClock).
     questionDeadline, timedOutIdx,
     examStartTime, setExamStartTime,
-    sessionId, getQuestionTimes, sessionOwner, completedAt,
+    sessionId, getQuestionTimes, sessionOwner, completedAt, scope,
     // Derived
     currentQ, currentAnswer,
     // Actions

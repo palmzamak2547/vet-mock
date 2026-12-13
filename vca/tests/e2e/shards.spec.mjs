@@ -157,16 +157,27 @@ test('with nothing typed the bank, once complete, lists every question and offer
   const size = big.count;
   expect(size).toBeGreaterThan(30);
   await page.goto(`/bank?d=${big.id}`);
-  await expect(page.locator('.bank-status')).toContainText(`${size} ข้อ`, { timeout: 20_000 });
+  await expect(page.locator('.bank-status')).toContainText(`${size.toLocaleString('th-TH')} ข้อ`, { timeout: 20_000 });
   await expect(page.locator('.bank-status')).not.toContainText('กำลังโหลดที่เหลือ');
-  await expect(page.locator('.bk')).toHaveCount(30);
-  await page.locator('.more button').click();
-  await expect(page.locator('.bk')).toHaveCount(size);
+  const cards = page.locator('.bk');
+  const more = page.locator('.more button');
+  const pageSize = 30;
+  await expect(cards).toHaveCount(pageSize);
+  for (let shown = pageSize; shown < size; shown += pageSize) {
+    const nextPage = Math.min(pageSize, size - shown);
+    await expect(more).toHaveText(`แสดงอีก ${nextPage} ข้อ`);
+    await more.click();
+    await expect(cards).toHaveCount(shown + nextPage);
+  }
+  await expect(more).toHaveCount(0);
 });
 
 test('a shard that fails leaves the first page, says the rest did not come, and the button finishes it', async ({ page, pageErrors }) => {
-  const first = BANK.domains[0].id;
-  const broken = new RegExp(`/bank/${first}-5\\.[0-9a-f]{8}\\.json$`);
+  const first = firstPageShards();
+  const rest = Object.values(onDisk).flatMap((domain) => domain.index.shards);
+  const lateShard = rest.find((shard) => !first.has(shard.url));
+  expect(lateShard, 'the bank has a shard beyond the first page').toBeDefined();
+  const broken = (url) => url.pathname === lateShard.url;
   await page.route(broken, (route) => route.abort('connectionfailed'));
   await page.goto('/bank');
   const status = page.locator('.bank-status');
@@ -177,7 +188,7 @@ test('a shard that fails leaves the first page, says the rest did not come, and 
   await expect(status.locator('.notice-error')).toHaveCount(0, { timeout: 60_000 });
   await expect(status).not.toContainText('กำลังโหลดที่เหลือ');
   expect(pageErrors.length).toBeGreaterThan(0);
-  expect(pageErrors.every((m) => /ERR_CONNECTION_FAILED .*\/bank\/[a-z-]+-5\./.test(m))).toBe(true);
+  expect(pageErrors.every((message) => message.includes('ERR_CONNECTION_FAILED') && message.includes(lateShard.url))).toBe(true);
   pageErrors.length = 0;
 });
 
