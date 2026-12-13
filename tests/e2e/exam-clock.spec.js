@@ -169,7 +169,7 @@ test('a per-question expiry while a clear can still be taken back returns the ma
   await page.goto('/app');
   await page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ }).click();
   await expect(page.locator('.vmx-timer')).toBeVisible();
-  await expect(page.locator('.vmx-sr-only[role="status"]')).toHaveText('ข้อ 1 จาก 2');
+  await expect(page.locator('#vmx-exam-position')).toHaveText('ข้อ 1 จาก 2');
   const passage = page.locator('.vmx-q-passage-pane');
   const oldKeys = () => page.evaluate(keys => Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)])), Object.keys(annotations));
   // The visitor on the device when the release first ran adopts the old marks as a copy.
@@ -198,7 +198,7 @@ test('a per-question expiry while a clear can still be taken back returns the ma
   await expect(toast).toContainText('ล้างแล้ว 2 รอย');
   await page.clock.setSystemTime(Date.now() + 120_000);
   await page.clock.runFor(1100);
-  await expect(page.locator('.vmx-sr-only[role="status"]')).toHaveText('ข้อ 2 จาก 2');
+  await expect(page.locator('#vmx-exam-position')).toHaveText('ข้อ 2 จาก 2');
   await expect(passage.locator('mark')).toHaveText(second.passage.slice(0, 8));
   await toast.getByRole('button', { name: 'ย้อนกลับ' }).click();
   await expect(toast).toHaveCount(0);

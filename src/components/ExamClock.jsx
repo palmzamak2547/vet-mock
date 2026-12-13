@@ -17,9 +17,16 @@
 
 import { useEffect, useReducer } from 'react';
 import { fmtTime } from '../hooks/utils.js';
-import { secondsUntilDeadline, examNow } from '../lib/exam-clock.js';
+import { secondsUntilDeadline, examNow, clockWarning } from '../lib/exam-clock.js';
 
-export default function ExamClock({ deadline, writing = false }) {
+// A screen reader hears the clock only when it is told. The warning tint
+// (`warn`) is the one moment the countdown changes what a student should do,
+// so it is also said once, through a polite live region. Its words stay the
+// same for the whole warning, so a ticking second never repeats it; a new
+// question's clock starts quiet and warns again. Only the clock in the exam
+// header announces (`announce`): the case sheet shows a second copy of the
+// same deadline, and two live regions would say everything twice.
+export default function ExamClock({ deadline, writing = false, announce = false }) {
   const [, tick] = useReducer((n) => n + 1, 0);
   useEffect(() => {
     let timer = null;
@@ -42,10 +49,18 @@ export default function ExamClock({ deadline, writing = false }) {
   }, [deadline]);
 
   const timeLeft = secondsUntilDeadline(deadline);
-  const warn = timeLeft <= 10 || (timeLeft <= 60 && writing);
-  return (
+  const warning = clockWarning(timeLeft, writing);
+  const warn = timeLeft === 0 || Boolean(warning);
+  const clock = (
     <div className={`vmx-timer ${warn ? 'warn' : ''}`}>
       {fmtTime(timeLeft)}
     </div>
+  );
+  if (!announce) return clock;
+  return (
+    <>
+      {clock}
+      <span className="vmx-sr-only" role="status">{warning}</span>
+    </>
   );
 }

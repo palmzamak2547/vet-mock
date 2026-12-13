@@ -46,3 +46,12 @@ export function secondsUntilDeadline(deadline, now = examNow()) {
   if (!Number.isFinite(deadline) || deadline <= 0) return 0;
   return Math.max(0, Math.ceil((deadline - now) / 1000));
 }
+
+// What a screen reader is told when the countdown turns to its warning tint
+// (ExamClock's `warn`): empty the rest of the time. The words hold still for
+// the whole warning, so the live region says them once, not every second.
+export function clockWarning(timeLeft, writing = false) {
+  const warningSeconds = writing ? 60 : 10;
+  if (!(timeLeft > 0 && timeLeft <= warningSeconds)) return '';
+  return writing ? 'เหลือเวลาไม่ถึง 1 นาที' : 'เหลือเวลาไม่ถึง 10 วินาที';
+}
