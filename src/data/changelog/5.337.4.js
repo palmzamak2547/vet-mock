@@ -1,6 +1,6 @@
-// Release 5.337.3. Year-5 course documents for the second term.
+// Release 5.337.4. Year-5 course documents for the second term.
 export default {
-  version: '5.337.3',
+  version: '5.337.4',
   date: '2026-12-13',
   headline: 'เปิดตารางสอนวิทยาศาสตร์ชีวภาพทางสัตวแพทย์ขั้นสูง ภาคปลาย 2569',
   changes: [
