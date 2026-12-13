@@ -228,6 +228,25 @@ test('a create does not wipe rows that loaded while it was pending', async () =>
   assert.deepEqual(rowNames(view), ['Earlier group', 'New group']);
 });
 
+for (const includesNewGroup of [false, true]) {
+  const response = includesNewGroup ? 'already contains it' : 'is stale';
+  test(`a load finishing after create lists the new group once when its response ${response}`, async () => {
+    const list = deferred();
+    const newGroup = { id: 'g1', name: 'New group', code: 'AAAAAA' };
+    const { view } = await groupsView({
+      deps: { getMyGroups: () => list.promise, createGroup: async () => newGroup },
+    });
+
+    await submit(openCreate(view, newGroup.name));
+    const rows = [{ id: 'g0', name: 'Earlier group', code: 'ZZZZZZ', role: 'member' }];
+    if (includesNewGroup) rows.push({ ...newGroup, role: 'admin' });
+    list.resolve(rows);
+    await view.settle();
+
+    assert.deepEqual(rowNames(view), ['Earlier group', 'New group']);
+  });
+}
+
 test('Join has the same guard', async () => {
   const d = deferred();
   const { view, calls } = await groupsView({
