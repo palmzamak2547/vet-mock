@@ -64,6 +64,19 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@vercel/speed-insights"
         update-types: ["version-update:semver-major"]
+      # Held Dec 2026 for a reason in the code, not the exam calendar:
+      # TypeScript 7 (the native compiler) ships no ts.preProcessFile, ts.sys or
+      # readConfigFile, which scripts/typecheck.mjs and scripts/lint-deps.mjs
+      # call, so data lint and the typecheck tests fail on it (PR #418). Lift it
+      # when those two scripts move off the compiler's JS API.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # pdfjs-dist 4 (held above) brings its own @napi-rs/canvas ^0.1 for Path2D;
+      # with ours on 1.x the two copies disagree and pdfjs's fill(path) throws
+      # "not a valid enum value of type CanvasFillRule" (PR #414). Lift it with
+      # the pdfjs-dist line.
+      - dependency-name: "@napi-rs/canvas"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
