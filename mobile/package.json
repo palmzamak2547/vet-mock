@@ -13,6 +13,6 @@
     "@capacitor/core": "8.7.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.7.1"
+    "@capacitor/cli": "9.1.1"
   }
 }
