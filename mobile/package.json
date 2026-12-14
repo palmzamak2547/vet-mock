@@ -9,7 +9,7 @@
     "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
-    "@capacitor/android": "8.7.1",
+    "@capacitor/android": "9.1.1",
     "@capacitor/core": "8.7.1"
   },
   "devDependencies": {
