@@ -59,7 +59,7 @@ const LEAVES = [
   ["aquatic-clinic","aqua-water-quality",30,{"1-mid":[30,0,0,0]},{"1-mid":[3,0,0,0]}], // 212a47ff2565
   // end ["aquatic-clinic","aqua-water-quality"]
   // ["avian-medicine","avian-adeno"]
-  ["avian-medicine","avian-adeno",27,{"1-mid":[16,11,0,0]},{}], // 33434df8f090
+  ["avian-medicine","avian-adeno",25,{"1-mid":[14,11,0,0]},{}], // 938d44749325
   // end ["avian-medicine","avian-adeno"]
   // ["avian-medicine","avian-ae"]
   ["avian-medicine","avian-ae",20,{"1-mid":[11,8,1,0]},{"1-mid":[0,3,0,0]}], // 5caf9a98252f
@@ -68,7 +68,7 @@ const LEAVES = [
   ["avian-medicine","avian-ahra-set",33,{"1-mid":[16,17,0,0]},{}], // 163f3ddd6298
   // end ["avian-medicine","avian-ahra-set"]
   // ["avian-medicine","avian-ai"]
-  ["avian-medicine","avian-ai",24,{"1-mid":[15,2,0,7]},{"1-mid":[1,0,0,6]}], // e1fc1794156a
+  ["avian-medicine","avian-ai",23,{"1-mid":[14,2,0,7]},{"1-mid":[1,0,0,6]}], // f2ad1ef37480
   // end ["avian-medicine","avian-ai"]
   // ["avian-medicine","avian-campy"]
   ["avian-medicine","avian-campy",10,{"1-final":[10,0,0,0]},{"1-final":[3,0,0,0]}], // ad4d59f6acd5
@@ -77,7 +77,7 @@ const LEAVES = [
   ["avian-medicine","avian-cia",14,{"1-mid":[12,1,1,0,1]},{"1-mid":[2,0,0,0]}], // bd7ea0044c7b
   // end ["avian-medicine","avian-cia"]
   // ["avian-medicine","avian-cocci"]
-  ["avian-medicine","avian-cocci",28,{"1-mid":[22,2,4,0,1]},{"1-mid":[7,0,1,0]}], // 09437a1c2fd2
+  ["avian-medicine","avian-cocci",27,{"1-mid":[21,2,4,0,1]},{"1-mid":[7,0,1,0]}], // 75edcf871fd9
   // end ["avian-medicine","avian-cocci"]
   // ["avian-medicine","avian-coli"]
   ["avian-medicine","avian-coli",23,{"1-mid":[5,18,0,0]},{"1-mid":[0,9,0,0]}], // 8d613edd4288
@@ -122,10 +122,10 @@ const LEAVES = [
   ["avian-medicine","avian-listeria",7,{"1-final":[7,0,0,0]},{"1-final":[2,0,0,0]}], // 5a1d9b0c806d
   // end ["avian-medicine","avian-listeria"]
   // ["avian-medicine","avian-lt"]
-  ["avian-medicine","avian-lt",16,{"1-mid":[16,0,0,0,1]},{}], // 1c082e14f6fe
+  ["avian-medicine","avian-lt",15,{"1-mid":[15,0,0,0,1]},{}], // 5bb235002ee8
   // end ["avian-medicine","avian-lt"]
   // ["avian-medicine","avian-malaria"]
-  ["avian-medicine","avian-malaria",10,{"1-mid":[9,0,1,0,2]},{"1-mid":[1,0,0,0]}], // cf6e2dac415a
+  ["avian-medicine","avian-malaria",9,{"1-mid":[8,0,1,0,2]},{"1-mid":[1,0,0,0]}], // 41bcc1c261f1
   // end ["avian-medicine","avian-malaria"]
   // ["avian-medicine","avian-marek"]
   ["avian-medicine","avian-marek",25,{"1-mid":[22,1,2,0,1]},{"1-mid":[8,0,1,0]}], // e20bb6951754
@@ -146,13 +146,13 @@ const LEAVES = [
   ["avian-medicine","avian-nds",17,{"1-final":[1,15,0,1]},{"1-final":[0,1,0,1]}], // 26f233c5b395
   // end ["avian-medicine","avian-nds"]
   // ["avian-medicine","avian-ne"]
-  ["avian-medicine","avian-ne",13,{"1-mid":[13,0,0,0,2]},{"1-mid":[1,0,0,0]}], // d263b76826d2
+  ["avian-medicine","avian-ne",12,{"1-mid":[12,0,0,0,2]},{"1-mid":[1,0,0,0]}], // ad5351432698
   // end ["avian-medicine","avian-ne"]
   // ["avian-medicine","avian-ort"]
   ["avian-medicine","avian-ort",14,{"1-final":[14,0,0,0]},{"1-final":[7,0,0,0]}], // 98efe2a9228b
   // end ["avian-medicine","avian-ort"]
   // ["avian-medicine","avian-pox"]
-  ["avian-medicine","avian-pox",18,{"1-mid":[18,0,0,0,2]},{"1-mid":[2,0,0,0]}], // 3aa687c55455
+  ["avian-medicine","avian-pox",17,{"1-mid":[17,0,0,0,2]},{"1-mid":[2,0,0,0]}], // 6ed8d8b7a43e
   // end ["avian-medicine","avian-pox"]
   // ["avian-medicine","avian-reo"]
   ["avian-medicine","avian-reo",14,{"1-mid":[14,0,0,0,2]},{"1-mid":[2,0,0,0]}], // ebf3eec742c9
@@ -179,7 +179,7 @@ const LEAVES = [
   ["biochem-1","lab-dna",6,{"2-mid":[6,0,0,0],"2-final":[6,0,0,0]},{"2-mid":[6,0,0,0],"2-final":[6,0,0,0]}], // 0da4c6515e18
   // end ["biochem-1","lab-dna"]
   // ["biochem-1","lab-electrophoresis"]
-  ["biochem-1","lab-electrophoresis",12,{"2-mid":[12,0,0,0],"2-final":[12,0,0,0]},{"2-mid":[12,0,0,0],"2-final":[12,0,0,0]}], // 81e2ff8a6a5a
+  ["biochem-1","lab-electrophoresis",10,{"2-mid":[10,0,0,0],"2-final":[10,0,0,0]},{"2-mid":[10,0,0,0],"2-final":[10,0,0,0]}], // 94c19f32cb4e
   // end ["biochem-1","lab-electrophoresis"]
   // ["biochem-1","lab-equipment"]
   ["biochem-1","lab-equipment",5,{"2-mid":[5,0,0,0],"2-final":[5,0,0,0]},{"2-mid":[5,0,0,0],"2-final":[5,0,0,0]}], // fe8074a3267b
@@ -188,7 +188,7 @@ const LEAVES = [
   ["biochem-1","lab-lipid",10,{"2-mid":[10,0,0,0],"2-final":[10,0,0,0]},{"2-mid":[10,0,0,0],"2-final":[10,0,0,0]}], // 7a01bdc84fdf
   // end ["biochem-1","lab-lipid"]
   // ["biochem-1","lab-molecular"]
-  ["biochem-1","lab-molecular",16,{"2-mid":[16,0,0,0],"2-final":[16,0,0,0]},{"2-mid":[16,0,0,0],"2-final":[16,0,0,0]}], // 4e2496a071de
+  ["biochem-1","lab-molecular",15,{"2-mid":[15,0,0,0],"2-final":[15,0,0,0]},{"2-mid":[15,0,0,0],"2-final":[15,0,0,0]}], // 817fcc55ddaa
   // end ["biochem-1","lab-molecular"]
   // ["biochem-1","lab-ph-buffer"]
   ["biochem-1","lab-ph-buffer",8,{"2-mid":[8,0,0,0],"2-final":[8,0,0,0]},{"2-mid":[8,0,0,0],"2-final":[8,0,0,0]}], // 6de4d5fa9b76
@@ -200,13 +200,13 @@ const LEAVES = [
   ["biochem-1","lab-spectrophotometry",10,{"2-mid":[10,0,0,0],"2-final":[10,0,0,0]},{"2-mid":[10,0,0,0],"2-final":[10,0,0,0]}], // 9ca2a7d22ce0
   // end ["biochem-1","lab-spectrophotometry"]
   // ["biochem-1","lect-carbohydrate"]
-  ["biochem-1","lect-carbohydrate",12,{"2-mid":[12,0,0,0],"2-final":[12,0,0,0]},{"2-mid":[12,0,0,0],"2-final":[12,0,0,0]}], // 0cf5f200915a
+  ["biochem-1","lect-carbohydrate",11,{"2-mid":[11,0,0,0],"2-final":[11,0,0,0]},{"2-mid":[11,0,0,0],"2-final":[11,0,0,0]}], // 67dc43e58b73
   // end ["biochem-1","lect-carbohydrate"]
   // ["biochem-1","lect-drug-delivery"]
-  ["biochem-1","lect-drug-delivery",11,{"2-mid":[11,0,0,0],"2-final":[11,0,0,0]},{"2-mid":[11,0,0,0],"2-final":[11,0,0,0]}], // af911a3224a5
+  ["biochem-1","lect-drug-delivery",10,{"2-mid":[10,0,0,0],"2-final":[10,0,0,0]},{"2-mid":[10,0,0,0],"2-final":[10,0,0,0]}], // f50613d44618
   // end ["biochem-1","lect-drug-delivery"]
   // ["biochem-1","lect-enzyme"]
-  ["biochem-1","lect-enzyme",24,{"2-mid":[24,0,0,0],"2-final":[24,0,0,0]},{"2-mid":[24,0,0,0],"2-final":[24,0,0,0]}], // 1dbeb878a332
+  ["biochem-1","lect-enzyme",23,{"2-mid":[23,0,0,0],"2-final":[23,0,0,0]},{"2-mid":[23,0,0,0],"2-final":[23,0,0,0]}], // 87c4e7e83b06
   // end ["biochem-1","lect-enzyme"]
   // ["biochem-1","lect-intro"]
   ["biochem-1","lect-intro",13,{"2-mid":[13,0,0,0],"2-final":[13,0,0,0]},{"2-mid":[13,0,0,0],"2-final":[13,0,0,0]}], // a792ba2fe4cb
@@ -218,10 +218,10 @@ const LEAVES = [
   ["biochem-1","lect-membrane",5,{"2-mid":[5,0,0,0],"2-final":[5,0,0,0]},{"2-mid":[5,0,0,0],"2-final":[5,0,0,0]}], // 9995baf0510a
   // end ["biochem-1","lect-membrane"]
   // ["biochem-1","lect-metabolism"]
-  ["biochem-1","lect-metabolism",9,{"2-mid":[9,0,0,0],"2-final":[9,0,0,0]},{"2-mid":[9,0,0,0],"2-final":[9,0,0,0]}], // f5b68b548e77
+  ["biochem-1","lect-metabolism",8,{"2-mid":[8,0,0,0],"2-final":[8,0,0,0]},{"2-mid":[8,0,0,0],"2-final":[8,0,0,0]}], // 895dc40e0d9e
   // end ["biochem-1","lect-metabolism"]
   // ["biochem-1","lect-nucleic-acid"]
-  ["biochem-1","lect-nucleic-acid",61,{"2-mid":[61,0,0,0],"2-final":[61,0,0,0]},{"2-mid":[61,0,0,0],"2-final":[61,0,0,0]}], // 19f7589e0563
+  ["biochem-1","lect-nucleic-acid",59,{"2-mid":[59,0,0,0],"2-final":[59,0,0,0]},{"2-mid":[59,0,0,0],"2-final":[59,0,0,0]}], // 048071127691
   // end ["biochem-1","lect-nucleic-acid"]
   // ["biochem-1","lect-protein"]
   ["biochem-1","lect-protein",27,{"2-mid":[27,0,0,0],"2-final":[27,0,0,0]},{"2-mid":[27,0,0,0],"2-final":[27,0,0,0]}], // cd9b0287f774
@@ -482,7 +482,7 @@ const LEAVES = [
   ["com3","shock",22,{"2-mid":[21,1,0,0],"2-final":[21,1,0,0]},{"2-mid":[11,0,0,0],"2-final":[11,0,0,0]}], // 4f17164536be
   // end ["com3","shock"]
   // ["com3","special-prep"]
-  ["com3","special-prep",68,{"2-mid":[68,0,0,0],"2-final":[68,0,0,0]},{"2-mid":[68,0,0,0],"2-final":[68,0,0,0]}], // 2d010f9bb6e4
+  ["com3","special-prep",67,{"2-mid":[67,0,0,0],"2-final":[67,0,0,0]},{"2-mid":[67,0,0,0],"2-final":[67,0,0,0]}], // 7a0559cb02fd
   // end ["com3","special-prep"]
   // ["com3","spinal"]
   ["com3","spinal",26,{"2-mid":[23,0,3,0],"2-final":[23,0,3,0]},{"2-mid":[14,0,0,0],"2-final":[14,0,0,0]}], // 3cd9c388829b
@@ -530,7 +530,7 @@ const LEAVES = [
   ["com4","endo-dm",1,{"2-mid":[0,1,0,0],"2-final":[0,1,0,0]},{"2-mid":[0,1,0,0],"2-final":[0,1,0,0]}], // 0feee10e4cc8
   // end ["com4","endo-dm"]
   // ["com4","ibd"]
-  ["com4","ibd",27,{"2-mid":[26,1,0,0],"2-final":[26,1,0,0]},{"2-mid":[4,1,0,0],"2-final":[4,1,0,0]}], // 335b5f38172b
+  ["com4","ibd",25,{"2-mid":[24,1,0,0],"2-final":[24,1,0,0]},{"2-mid":[2,1,0,0],"2-final":[2,1,0,0]}], // d6969b453367
   // end ["com4","ibd"]
   // ["com4","imha"]
   ["com4","imha",33,{"2-mid":[31,2,0,0],"2-final":[31,2,0,0]},{"2-mid":[2,2,0,0],"2-final":[2,2,0,0]}], // c4653b6fdeaa
@@ -569,7 +569,7 @@ const LEAVES = [
   ["comp-repro-clinic","comp-repro-art",1,{"2-mid":[1,0,0,0],"2-final":[1,0,0,0]},{"2-mid":[1,0,0,0],"2-final":[1,0,0,0]}], // 54ec424dc196
   // end ["comp-repro-clinic","comp-repro-art"]
   // ["comp-repro-clinic","comp-repro-cytology"]
-  ["comp-repro-clinic","comp-repro-cytology",6,{"2-mid":[6,0,0,0],"2-final":[6,0,0,0]},{"2-mid":[6,0,0,0],"2-final":[6,0,0,0]}], // 98cbc00360db
+  ["comp-repro-clinic","comp-repro-cytology",5,{"2-mid":[5,0,0,0],"2-final":[5,0,0,0]},{"2-mid":[5,0,0,0],"2-final":[5,0,0,0]}], // f2bc4a0a53e6
   // end ["comp-repro-clinic","comp-repro-cytology"]
   // ["comp-repro-clinic","comp-repro-infect"]
   ["comp-repro-clinic","comp-repro-infect",1,{"2-mid":[1,0,0,0],"2-final":[1,0,0,0]},{"2-mid":[1,0,0,0],"2-final":[1,0,0,0]}], // f5e0e9fe7ebf
@@ -580,9 +580,6 @@ const LEAVES = [
   // ["comp-repro-clinic","comp-repro-male"]
   ["comp-repro-clinic","comp-repro-male",11,{"2-mid":[11,0,0,0],"2-final":[11,0,0,0]},{"2-mid":[11,0,0,0],"2-final":[11,0,0,0]}], // 3f5b9a84c783
   // end ["comp-repro-clinic","comp-repro-male"]
-  // ["comp-repro-clinic","comp-repro-postpartum"]
-  ["comp-repro-clinic","comp-repro-postpartum",1,{"2-mid":[1,0,0,0],"2-final":[1,0,0,0]},{"2-mid":[1,0,0,0],"2-final":[1,0,0,0]}], // 204bf2527761
-  // end ["comp-repro-clinic","comp-repro-postpartum"]
   // ["comp-repro-clinic","comp-repro-pregnancy"]
   ["comp-repro-clinic","comp-repro-pregnancy",7,{"2-mid":[7,0,0,0],"2-final":[7,0,0,0]},{"2-mid":[7,0,0,0],"2-final":[7,0,0,0]}], // 12f18caceb3e
   // end ["comp-repro-clinic","comp-repro-pregnancy"]
@@ -650,7 +647,7 @@ const LEAVES = [
   ["epidemiology","epidem-basic-concepts",31,{"1-final":[27,0,0,4]},{}], // a6ce445e7c42
   // end ["epidemiology","epidem-basic-concepts"]
   // ["epidemiology","epidem-causation"]
-  ["epidemiology","epidem-causation",24,{"1-final":[23,0,0,1]},{"1-final":[1,0,0,1]}], // c465bf67db8d
+  ["epidemiology","epidem-causation",23,{"1-final":[22,0,0,1]},{"1-final":[1,0,0,1]}], // 001fd4b25fd0
   // end ["epidemiology","epidem-causation"]
   // ["epidemiology","epidem-control-prevention"]
   ["epidemiology","epidem-control-prevention",24,{"1-final":[19,0,2,3]},{"1-final":[4,0,2,2]}], // 6d6a4884d59c
@@ -937,9 +934,6 @@ const LEAVES = [
   // ["herd-health-rum","hemorrhagic-septicemia"]
   ["herd-health-rum","hemorrhagic-septicemia",1,{"1-mid":[1,0,0,0],"1-final":[1,0,0,0]},{"1-mid":[1,0,0,0],"1-final":[1,0,0,0]}], // b3b1cccd098b
   // end ["herd-health-rum","hemorrhagic-septicemia"]
-  // ["herd-health-rum","incidence-rate-calculation"]
-  ["herd-health-rum","incidence-rate-calculation",1,{"1-mid":[1,0,0,0]},{"1-mid":[1,0,0,0]}], // 6e68f6c101c4
-  // end ["herd-health-rum","incidence-rate-calculation"]
   // ["herd-health-rum","ketosis"]
   ["herd-health-rum","ketosis",1,{"1-final":[1,0,0,0]},{"1-final":[1,0,0,0]}], // b59a1d3d4602
   // end ["herd-health-rum","ketosis"]
@@ -964,9 +958,6 @@ const LEAVES = [
   // ["herd-health-rum","on-farm-culture"]
   ["herd-health-rum","on-farm-culture",1,{"1-mid":[1,0,0,0],"1-final":[1,0,0,0]},{}], // 3ae204515b0e
   // end ["herd-health-rum","on-farm-culture"]
-  // ["herd-health-rum","paratuberculosis"]
-  ["herd-health-rum","paratuberculosis",1,{"1-mid":[1,0,0,0],"1-final":[1,0,0,0]},{"1-mid":[1,0,0,0],"1-final":[1,0,0,0]}], // 4a1758e01574
-  // end ["herd-health-rum","paratuberculosis"]
   // ["herd-health-rum","pregnancy-toxemia"]
   ["herd-health-rum","pregnancy-toxemia",2,{"1-final":[2,0,0,0]},{"1-final":[2,0,0,0]}], // 65620a02efda
   // end ["herd-health-rum","pregnancy-toxemia"]
@@ -995,7 +986,7 @@ const LEAVES = [
   ["livestock-pathology","lpath-slaughter",3,{"2-mid":[3,0,0,0],"2-final":[3,0,0,0]},{"2-mid":[3,0,0,0],"2-final":[3,0,0,0]}], // a5a67e6882ca
   // end ["livestock-pathology","lpath-slaughter"]
   // ["livestock-pathology","lpath-swine-systemic"]
-  ["livestock-pathology","lpath-swine-systemic",53,{"2-mid":[53,0,0,0],"2-final":[53,0,0,0]},{"2-mid":[53,0,0,0],"2-final":[53,0,0,0]}], // 45a0e99780ef
+  ["livestock-pathology","lpath-swine-systemic",46,{"2-mid":[46,0,0,0],"2-final":[46,0,0,0]},{"2-mid":[46,0,0,0],"2-final":[46,0,0,0]}], // 935107802b04
   // end ["livestock-pathology","lpath-swine-systemic"]
   // ["livestock-pathology","lpath-systemic"]
   ["livestock-pathology","lpath-systemic",1,{"2-mid":[1,0,0,0],"2-final":[1,0,0,0]},{"2-mid":[1,0,0,0],"2-final":[1,0,0,0]}], // 188e06805bd4
@@ -1178,7 +1169,7 @@ const LEAVES = [
   ["practrum","animal-nutrition",5,{"2-mid":[5,0,0,0],"2-final":[5,0,0,0]},{}], // 16ceb732c3b0
   // end ["practrum","animal-nutrition"]
   // ["practrum","bovine-anesthesia"]
-  ["practrum","bovine-anesthesia",14,{"2-mid":[13,0,0,1],"2-final":[13,0,0,1]},{"2-mid":[5,0,0,0],"2-final":[5,0,0,0]}], // 3678ef43f44f
+  ["practrum","bovine-anesthesia",13,{"2-mid":[12,0,0,1],"2-final":[12,0,0,1]},{"2-mid":[4,0,0,0],"2-final":[4,0,0,0]}], // 2365e4fc882a
   // end ["practrum","bovine-anesthesia"]
   // ["practrum","cow-restraint"]
   ["practrum","cow-restraint",5,{"2-mid":[3,2,0,0],"2-final":[3,2,0,0]},{}], // 3cc0e1cdc853
@@ -1193,7 +1184,7 @@ const LEAVES = [
   ["practrum","mahahon-practrum-dystocia",18,{"2-mid":[18,0,0,0],"2-final":[18,0,0,0]},{}], // c1c7ae7ff922
   // end ["practrum","mahahon-practrum-dystocia"]
   // ["practrum","mahahon-practrum-feed"]
-  ["practrum","mahahon-practrum-feed",18,{"2-mid":[18,0,0,0],"2-final":[18,0,0,0]},{}], // 32b2a9a9e97e
+  ["practrum","mahahon-practrum-feed",16,{"2-mid":[16,0,0,0],"2-final":[16,0,0,0]},{}], // bf5f913d8ca1
   // end ["practrum","mahahon-practrum-feed"]
   // ["practrum","mahahon-practrum-penile"]
   ["practrum","mahahon-practrum-penile",6,{"2-mid":[6,0,0,0],"2-final":[6,0,0,0]},{}], // 3defc417cc55
@@ -1220,7 +1211,7 @@ const LEAVES = [
   ["repro","__unassigned__",9,{"2-mid":[8,0,0,1],"2-final":[8,0,0,1]},{"2-mid":[8,0,0,1],"2-final":[8,0,0,1]}], // c946e60ee197
   // end ["repro","__unassigned__"]
   // ["repro","dystocia"]
-  ["repro","dystocia",6,{"2-mid":[6,0,0,0],"2-final":[6,0,0,0]},{"2-mid":[6,0,0,0],"2-final":[6,0,0,0]}], // d69d0a8c4082
+  ["repro","dystocia",5,{"2-mid":[5,0,0,0],"2-final":[5,0,0,0]},{"2-mid":[5,0,0,0],"2-final":[5,0,0,0]}], // 9be2e989722a
   // end ["repro","dystocia"]
   // ["repro","repro-exam"]
   ["repro","repro-exam",6,{"2-mid":[6,0,0,0],"2-final":[6,0,0,0]},{"2-mid":[6,0,0,0],"2-final":[6,0,0,0]}], // 67a0c2bf307d
@@ -1280,13 +1271,13 @@ const LEAVES = [
   ["repro-lect","group12-NEB-dairy",1,{"2-mid":[1,0,0,0],"2-final":[1,0,0,0]},{}], // 1f5822607f83
   // end ["repro-lect","group12-NEB-dairy"]
   // ["repro-lect","hormonal-applications"]
-  ["repro-lect","hormonal-applications",13,{"2-mid":[11,0,1,1],"2-final":[11,0,1,1]},{"2-mid":[2,0,0,0],"2-final":[2,0,0,0]}], // d247d6de9f3f
+  ["repro-lect","hormonal-applications",12,{"2-mid":[10,0,1,1],"2-final":[10,0,1,1]},{"2-mid":[2,0,0,0],"2-final":[2,0,0,0]}], // 6bc2e1228fbc
   // end ["repro-lect","hormonal-applications"]
   // ["repro-lect","infertility"]
   ["repro-lect","infertility",7,{"2-mid":[6,0,0,1],"2-final":[6,0,0,1]},{"2-mid":[1,0,0,0],"2-final":[1,0,0,0]}], // 617b5123fab3
   // end ["repro-lect","infertility"]
   // ["repro-lect","mahahon-art"]
-  ["repro-lect","mahahon-art",10,{"2-mid":[10,0,0,0],"2-final":[10,0,0,0]},{"2-mid":[7,0,0,0],"2-final":[7,0,0,0]}], // a2ef279acd06
+  ["repro-lect","mahahon-art",9,{"2-mid":[9,0,0,0],"2-final":[9,0,0,0]},{"2-mid":[6,0,0,0],"2-final":[6,0,0,0]}], // a80a73d4fc39
   // end ["repro-lect","mahahon-art"]
   // ["repro-lect","mahahon-exotic"]
   ["repro-lect","mahahon-exotic",10,{"2-mid":[10,0,0,0],"2-final":[10,0,0,0]},{"2-mid":[10,0,0,0],"2-final":[10,0,0,0]}], // 4e944fcaff0f
@@ -1304,7 +1295,7 @@ const LEAVES = [
   ["repro-lect","mahahon-semen-eval",10,{"2-mid":[10,0,0,0],"2-final":[10,0,0,0]},{}], // e8dc2fb9d813
   // end ["repro-lect","mahahon-semen-eval"]
   // ["repro-lect","mahahon-semen-freezing"]
-  ["repro-lect","mahahon-semen-freezing",10,{"2-mid":[10,0,0,0],"2-final":[10,0,0,0]},{"2-mid":[10,0,0,0],"2-final":[10,0,0,0]}], // 2a02295da3f7
+  ["repro-lect","mahahon-semen-freezing",8,{"2-mid":[8,0,0,0],"2-final":[8,0,0,0]},{"2-mid":[8,0,0,0],"2-final":[8,0,0,0]}], // d517021de29b
   // end ["repro-lect","mahahon-semen-freezing"]
   // ["repro-lect","mahahon-surgical"]
   ["repro-lect","mahahon-surgical",10,{"2-mid":[10,0,0,0],"2-final":[10,0,0,0]},{}], // 91b37033ca31
@@ -1316,13 +1307,13 @@ const LEAVES = [
   ["repro-lect","repro-ultrasound",6,{"2-mid":[6,0,0,0],"2-final":[6,0,0,0]},{}], // 6bc7b4cb86d2
   // end ["repro-lect","repro-ultrasound"]
   // ["repro-lect","semen-ai"]
-  ["repro-lect","semen-ai",20,{"2-mid":[20,0,0,0],"2-final":[20,0,0,0]},{"2-mid":[15,0,0,0],"2-final":[15,0,0,0]}], // 2a648e850ecf
+  ["repro-lect","semen-ai",19,{"2-mid":[19,0,0,0],"2-final":[19,0,0,0]},{"2-mid":[14,0,0,0],"2-final":[14,0,0,0]}], // 755da270ed9d
   // end ["repro-lect","semen-ai"]
   // ["repro-lect","semen-preservation"]
   ["repro-lect","semen-preservation",7,{"2-mid":[7,0,0,0],"2-final":[7,0,0,0]},{"2-mid":[2,0,0,0],"2-final":[2,0,0,0]}], // abec35d9a787
   // end ["repro-lect","semen-preservation"]
   // ["repro-lect","surgical-neutering"]
-  ["repro-lect","surgical-neutering",12,{"2-mid":[12,0,0,0],"2-final":[12,0,0,0]},{"2-mid":[7,0,0,0],"2-final":[7,0,0,0]}], // ce8049696e1c
+  ["repro-lect","surgical-neutering",10,{"2-mid":[10,0,0,0],"2-final":[10,0,0,0]},{"2-mid":[5,0,0,0],"2-final":[5,0,0,0]}], // f6941c97de8e
   // end ["repro-lect","surgical-neutering"]
   // ["ruminant-clinical","rum-hattakan"]
   ["ruminant-clinical","rum-hattakan",2,{"2-mid":[2,0,0,0],"2-final":[2,0,0,0]},{"2-mid":[2,0,0,0],"2-final":[2,0,0,0]}], // c51046aad829
@@ -1373,7 +1364,7 @@ const LEAVES = [
   ["surg1","local-infiltration",1,{"1-mid":[1,0,0,0],"1-final":[1,0,0,0]},{"1-mid":[1,0,0,0],"1-final":[1,0,0,0]}], // 5eada9631cb8
   // end ["surg1","local-infiltration"]
   // ["surg1","oxygen-flow-rate"]
-  ["surg1","oxygen-flow-rate",2,{"1-mid":[2,0,0,0],"1-final":[2,0,0,0]},{"1-mid":[2,0,0,0],"1-final":[2,0,0,0]}], // d7f563ae5da1
+  ["surg1","oxygen-flow-rate",1,{"1-mid":[1,0,0,0],"1-final":[1,0,0,0]},{"1-mid":[1,0,0,0],"1-final":[1,0,0,0]}], // 6b99994dedf5
   // end ["surg1","oxygen-flow-rate"]
   // ["surg1","testicular-block"]
   ["surg1","testicular-block",1,{"1-mid":[1,0,0,0],"1-final":[1,0,0,0]},{"1-mid":[1,0,0,0],"1-final":[1,0,0,0]}], // c709450c625a
@@ -1811,7 +1802,7 @@ const LEAVES = [
   ["vet-imaging","thorax-radiograph",2,{"1-final":[2,0,0,0]},{"1-final":[2,0,0,0]}], // bdf024bb0282
   // end ["vet-imaging","thorax-radiograph"]
   // ["vet-imaging","ultrasound-basics"]
-  ["vet-imaging","ultrasound-basics",12,{"1-final":[12,0,0,0]},{"1-final":[12,0,0,0]}], // c8c3ef59d81f
+  ["vet-imaging","ultrasound-basics",11,{"1-final":[11,0,0,0]},{"1-final":[11,0,0,0]}], // dedcebd85aeb
   // end ["vet-imaging","ultrasound-basics"]
   // ["vet-juris","animal-epidemic-act-2558"]
   ["vet-juris","animal-epidemic-act-2558",11,{"1-final":[11,0,0,0]},{"1-final":[11,0,0,0]}], // 6d6d4105c8cd
@@ -1838,7 +1829,7 @@ const LEAVES = [
   ["vet-juris","wildlife-act-2562",5,{"1-final":[5,0,0,0]},{"1-final":[5,0,0,0]}], // 135c2f93503f
   // end ["vet-juris","wildlife-act-2562"]
   // ["vet-neuroanat","neuroanat--basal-nuclei"]
-  ["vet-neuroanat","neuroanat--basal-nuclei",2,{"2-mid":[2,0,0,0],"2-final":[2,0,0,0]},{}], // 35df77ff659f
+  ["vet-neuroanat","neuroanat--basal-nuclei",1,{"2-mid":[1,0,0,0],"2-final":[1,0,0,0]},{}], // c642c48743b7
   // end ["vet-neuroanat","neuroanat--basal-nuclei"]
   // ["vet-neuroanat","neuroanat--diencephalon"]
   ["vet-neuroanat","neuroanat--diencephalon",4,{"2-mid":[4,0,0,0],"2-final":[4,0,0,0]},{}], // 960749c1dd08
@@ -1856,7 +1847,7 @@ const LEAVES = [
   ["vet-neuroanat","neuroanat--myelencephalon",7,{"2-mid":[7,0,0,0],"2-final":[7,0,0,0]},{}], // 159f3ea2cde4
   // end ["vet-neuroanat","neuroanat--myelencephalon"]
   // ["vet-neuroanat","neuroanat--neuro-exam-anatomy2024"]
-  ["vet-neuroanat","neuroanat--neuro-exam-anatomy2024",3,{"2-mid":[3,0,0,0],"2-final":[3,0,0,0]},{}], // 9103fdc53f06
+  ["vet-neuroanat","neuroanat--neuro-exam-anatomy2024",2,{"2-mid":[2,0,0,0],"2-final":[2,0,0,0]},{}], // 9b2a8a601c88
   // end ["vet-neuroanat","neuroanat--neuro-exam-anatomy2024"]
   // ["vet-neuroanat","neuroanat--visual-vestibular-systems"]
   ["vet-neuroanat","neuroanat--visual-vestibular-systems",5,{"2-mid":[5,0,0,0],"2-final":[5,0,0,0]},{}], // b42174d1f96b
@@ -1880,7 +1871,7 @@ const LEAVES = [
   ["zoonoses","zoo-ai-basic",22,{"1-mid":[20,1,0,1]},{"1-mid":[7,1,0,1]}], // 00e7c07db010
   // end ["zoonoses","zoo-ai-basic"]
   // ["zoonoses","zoo-bacterial"]
-  ["zoonoses","zoo-bacterial",114,{"1-final":[84,6,1,23]},{"1-final":[30,6,1,23]}], // 9c77f3b7a4f9
+  ["zoonoses","zoo-bacterial",113,{"1-final":[83,6,1,23]},{"1-final":[30,6,1,23]}], // df9056f72946
   // end ["zoonoses","zoo-bacterial"]
   // ["zoonoses","zoo-corona"]
   ["zoonoses","zoo-corona",21,{"1-mid":[18,0,0,3]},{"1-mid":[10,0,0,3]}], // 24f8d4f43981

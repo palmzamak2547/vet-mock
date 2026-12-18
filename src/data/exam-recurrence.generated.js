@@ -493,7 +493,7 @@ export const EXAM_RECURRENCE = {
   },
   "biochem-1": {
     "cohorts": [],
-    "items": 271,
+    "items": 262,
     "topics": {
       "lab-carbohydrate": {
         "cohorts": [],
@@ -523,9 +523,9 @@ export const EXAM_RECURRENCE = {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 12,
+        "items": 10,
         "sat": {},
-        "unattributed": ["biochem-1:70011", "biochem-1:70012", "biochem-1:70013", "biochem-1:70014", "biochem-1:70015", "biochem-1:70016", "biochem-1:70017", "biochem-1:70018", "biochem-1:70019", "biochem-1:70020", "biochem-1:70047", "biochem-1:70048"],
+        "unattributed": ["biochem-1:70011", "biochem-1:70012", "biochem-1:70013", "biochem-1:70014", "biochem-1:70015", "biochem-1:70016", "biochem-1:70017", "biochem-1:70018", "biochem-1:70047", "biochem-1:70048"],
       },
       "lab-equipment": {
         "cohorts": [],
@@ -547,9 +547,9 @@ export const EXAM_RECURRENCE = {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 16,
+        "items": 15,
         "sat": {},
-        "unattributed": ["biochem-1:70030", "biochem-1:70031", "biochem-1:70032", "biochem-1:70033", "biochem-1:70034", "biochem-1:70035", "biochem-1:70036", "biochem-1:70037", "biochem-1:70038", "biochem-1:70039", "biochem-1:70040", "biochem-1:70041", "biochem-1:70042", "biochem-1:70043", "biochem-1:70045", "biochem-1:70046"],
+        "unattributed": ["biochem-1:70030", "biochem-1:70031", "biochem-1:70032", "biochem-1:70034", "biochem-1:70035", "biochem-1:70036", "biochem-1:70037", "biochem-1:70038", "biochem-1:70039", "biochem-1:70040", "biochem-1:70041", "biochem-1:70042", "biochem-1:70043", "biochem-1:70045", "biochem-1:70046"],
       },
       "lab-ph-buffer": {
         "cohorts": [],
@@ -579,25 +579,25 @@ export const EXAM_RECURRENCE = {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 12,
+        "items": 11,
         "sat": {},
-        "unattributed": ["biochem-1:73006", "biochem-1:73007", "biochem-1:73008", "biochem-1:76001", "biochem-1:76002", "biochem-1:76003", "biochem-1:76004", "biochem-1:76005", "biochem-1:76006", "biochem-1:76007", "biochem-1:76008", "biochem-1:76009"],
+        "unattributed": ["biochem-1:73006", "biochem-1:73007", "biochem-1:73008", "biochem-1:76001", "biochem-1:76002", "biochem-1:76004", "biochem-1:76005", "biochem-1:76006", "biochem-1:76007", "biochem-1:76008", "biochem-1:76009"],
       },
       "lect-drug-delivery": {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 11,
+        "items": 10,
         "sat": {},
-        "unattributed": ["biochem-1:74062", "biochem-1:74063", "biochem-1:74064", "biochem-1:74065", "biochem-1:74066", "biochem-1:74067", "biochem-1:74068", "biochem-1:74069", "biochem-1:74070", "biochem-1:74071", "biochem-1:74072"],
+        "unattributed": ["biochem-1:74062", "biochem-1:74063", "biochem-1:74064", "biochem-1:74065", "biochem-1:74066", "biochem-1:74068", "biochem-1:74069", "biochem-1:74070", "biochem-1:74071", "biochem-1:74072"],
       },
       "lect-enzyme": {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 24,
+        "items": 23,
         "sat": {},
-        "unattributed": ["biochem-1:75009", "biochem-1:75010", "biochem-1:75011", "biochem-1:75012", "biochem-1:75013", "biochem-1:75014", "biochem-1:75015", "biochem-1:75016", "biochem-1:75017", "biochem-1:75018", "biochem-1:75019", "biochem-1:75020", "biochem-1:75021", "biochem-1:75022", "biochem-1:75023", "biochem-1:75024", "biochem-1:75025", "biochem-1:75026", "biochem-1:75027", "biochem-1:75028", "biochem-1:75029", "biochem-1:75030", "biochem-1:75031", "biochem-1:75032"],
+        "unattributed": ["biochem-1:75009", "biochem-1:75010", "biochem-1:75011", "biochem-1:75012", "biochem-1:75013", "biochem-1:75014", "biochem-1:75015", "biochem-1:75016", "biochem-1:75017", "biochem-1:75018", "biochem-1:75020", "biochem-1:75021", "biochem-1:75022", "biochem-1:75023", "biochem-1:75024", "biochem-1:75025", "biochem-1:75026", "biochem-1:75027", "biochem-1:75028", "biochem-1:75029", "biochem-1:75030", "biochem-1:75031", "biochem-1:75032"],
       },
       "lect-intro": {
         "cohorts": [],
@@ -627,17 +627,17 @@ export const EXAM_RECURRENCE = {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 9,
+        "items": 8,
         "sat": {},
-        "unattributed": ["biochem-1:74073", "biochem-1:74074", "biochem-1:74075", "biochem-1:74076", "biochem-1:74077", "biochem-1:74078", "biochem-1:74079", "biochem-1:74080", "biochem-1:74081"],
+        "unattributed": ["biochem-1:74074", "biochem-1:74075", "biochem-1:74076", "biochem-1:74077", "biochem-1:74078", "biochem-1:74079", "biochem-1:74080", "biochem-1:74081"],
       },
       "lect-nucleic-acid": {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 61,
+        "items": 59,
         "sat": {},
-        "unattributed": ["biochem-1:74001", "biochem-1:74002", "biochem-1:74003", "biochem-1:74004", "biochem-1:74005", "biochem-1:74006", "biochem-1:74007", "biochem-1:74008", "biochem-1:74009", "biochem-1:74010", "biochem-1:74011", "biochem-1:74012", "biochem-1:74013", "biochem-1:74014", "biochem-1:74015", "biochem-1:74016", "biochem-1:74017", "biochem-1:74018", "biochem-1:74019", "biochem-1:74020", "biochem-1:74021", "biochem-1:74022", "biochem-1:74023", "biochem-1:74024", "biochem-1:74025", "biochem-1:74026", "biochem-1:74027", "biochem-1:74028", "biochem-1:74029", "biochem-1:74030", "biochem-1:74031", "biochem-1:74032", "biochem-1:74033", "biochem-1:74034", "biochem-1:74035", "biochem-1:74036", "biochem-1:74037", "biochem-1:74038", "biochem-1:74039", "biochem-1:74040", "biochem-1:74041", "biochem-1:74042", "biochem-1:74043", "biochem-1:74044", "biochem-1:74045", "biochem-1:74046", "biochem-1:74047", "biochem-1:74048", "biochem-1:74049", "biochem-1:74050", "biochem-1:74051", "biochem-1:74052", "biochem-1:74053", "biochem-1:74054", "biochem-1:74055", "biochem-1:74056", "biochem-1:74057", "biochem-1:74058", "biochem-1:74059", "biochem-1:74060", "biochem-1:74061"],
+        "unattributed": ["biochem-1:74001", "biochem-1:74002", "biochem-1:74003", "biochem-1:74004", "biochem-1:74005", "biochem-1:74006", "biochem-1:74007", "biochem-1:74008", "biochem-1:74009", "biochem-1:74010", "biochem-1:74011", "biochem-1:74012", "biochem-1:74013", "biochem-1:74014", "biochem-1:74015", "biochem-1:74016", "biochem-1:74017", "biochem-1:74018", "biochem-1:74020", "biochem-1:74021", "biochem-1:74022", "biochem-1:74023", "biochem-1:74024", "biochem-1:74025", "biochem-1:74026", "biochem-1:74027", "biochem-1:74028", "biochem-1:74029", "biochem-1:74030", "biochem-1:74031", "biochem-1:74032", "biochem-1:74033", "biochem-1:74034", "biochem-1:74035", "biochem-1:74036", "biochem-1:74037", "biochem-1:74038", "biochem-1:74039", "biochem-1:74040", "biochem-1:74041", "biochem-1:74042", "biochem-1:74043", "biochem-1:74044", "biochem-1:74045", "biochem-1:74046", "biochem-1:74047", "biochem-1:74048", "biochem-1:74049", "biochem-1:74050", "biochem-1:74052", "biochem-1:74053", "biochem-1:74054", "biochem-1:74055", "biochem-1:74056", "biochem-1:74057", "biochem-1:74058", "biochem-1:74059", "biochem-1:74060", "biochem-1:74061"],
       },
       "lect-protein": {
         "cohorts": [],
@@ -1141,7 +1141,7 @@ export const EXAM_RECURRENCE = {
   },
   "com3": {
     "cohorts": [84],
-    "items": 178,
+    "items": 177,
     "topics": {
       "acute-abdomen": {
         "cohorts": [84],
@@ -1239,9 +1239,9 @@ export const EXAM_RECURRENCE = {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 68,
+        "items": 67,
         "sat": {},
-        "unattributed": ["com3:1500", "com3:1501", "com3:1502", "com3:1503", "com3:1504", "com3:1505", "com3:1506", "com3:1508", "com3:1509", "com3:1510", "com3:1511", "com3:1512", "com3:1513", "com3:1514", "com3:1515", "com3:1516", "com3:1517", "com3:1518", "com3:1519", "com3:1520", "com3:1521", "com3:1522", "com3:1523", "com3:1524", "com3:1525", "com3:1526", "com3:1528", "com3:1529", "com3:1530", "com3:1531", "com3:1533", "com3:1534", "com3:1535", "com3:1536", "com3:1537", "com3:1538", "com3:1539", "com3:1540", "com3:1541", "com3:1542", "com3:1543", "com3:1544", "com3:1545", "com3:1546", "com3:1547", "com3:1548", "com3:1549", "com3:1550", "com3:1551", "com3:1552", "com3:1553", "com3:1554", "com3:1555", "com3:1556", "com3:1557", "com3:1558", "com3:1559", "com3:1560", "com3:1561", "com3:1562", "com3:1563", "com3:1564", "com3:1565", "com3:1566", "com3:1567", "com3:1569", "com3:1570", "com3:1571"],
+        "unattributed": ["com3:1500", "com3:1501", "com3:1502", "com3:1503", "com3:1505", "com3:1506", "com3:1508", "com3:1509", "com3:1510", "com3:1511", "com3:1512", "com3:1513", "com3:1514", "com3:1515", "com3:1516", "com3:1517", "com3:1518", "com3:1519", "com3:1520", "com3:1521", "com3:1522", "com3:1523", "com3:1524", "com3:1525", "com3:1526", "com3:1528", "com3:1529", "com3:1530", "com3:1531", "com3:1533", "com3:1534", "com3:1535", "com3:1536", "com3:1537", "com3:1538", "com3:1539", "com3:1540", "com3:1541", "com3:1542", "com3:1543", "com3:1544", "com3:1545", "com3:1546", "com3:1547", "com3:1548", "com3:1549", "com3:1550", "com3:1551", "com3:1552", "com3:1553", "com3:1554", "com3:1555", "com3:1556", "com3:1557", "com3:1558", "com3:1559", "com3:1560", "com3:1561", "com3:1562", "com3:1563", "com3:1564", "com3:1565", "com3:1566", "com3:1567", "com3:1569", "com3:1570", "com3:1571"],
       },
       "spinal": {
         "cohorts": [],
@@ -1263,7 +1263,7 @@ export const EXAM_RECURRENCE = {
   },
   "com4": {
     "cohorts": [],
-    "items": 33,
+    "items": 31,
     "topics": {
       "__unassigned__": {
         "cohorts": [],
@@ -1317,9 +1317,9 @@ export const EXAM_RECURRENCE = {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 5,
+        "items": 3,
         "sat": {},
-        "unattributed": ["com4:97", "com4:98", "com4:99", "com4:260", "com4:261"],
+        "unattributed": ["com4:99", "com4:260", "com4:261"],
       },
       "imha": {
         "cohorts": [],
@@ -1387,7 +1387,7 @@ export const EXAM_RECURRENCE = {
   },
   "comp-repro-clinic": {
     "cohorts": [81],
-    "items": 48,
+    "items": 46,
     "topics": {
       "comp-repro-anatomy-cycle": {
         "cohorts": [81],
@@ -1417,10 +1417,10 @@ export const EXAM_RECURRENCE = {
         "cohorts": [81],
         "first": 81,
         "last": 81,
-        "items": 6,
+        "items": 5,
         "sat": {
           "81": {
-            "unknown": ["comp-repro-clinic:8400", "comp-repro-clinic:8401", "comp-repro-clinic:8402", "comp-repro-clinic:8403", "comp-repro-clinic:8404", "comp-repro-clinic:8407"],
+            "unknown": ["comp-repro-clinic:8400", "comp-repro-clinic:8402", "comp-repro-clinic:8403", "comp-repro-clinic:8404", "comp-repro-clinic:8407"],
           },
         },
         "unattributed": [],
@@ -1457,18 +1457,6 @@ export const EXAM_RECURRENCE = {
         "sat": {
           "81": {
             "unknown": ["comp-repro-clinic:8424", "comp-repro-clinic:8425", "comp-repro-clinic:8426", "comp-repro-clinic:8427", "comp-repro-clinic:8428", "comp-repro-clinic:8429", "comp-repro-clinic:8430", "comp-repro-clinic:8431", "comp-repro-clinic:8432", "comp-repro-clinic:8433", "comp-repro-clinic:8445"],
-          },
-        },
-        "unattributed": [],
-      },
-      "comp-repro-postpartum": {
-        "cohorts": [81],
-        "first": 81,
-        "last": 81,
-        "items": 1,
-        "sat": {
-          "81": {
-            "unknown": ["comp-repro-clinic:8447"],
           },
         },
         "unattributed": [],
@@ -2292,7 +2280,7 @@ export const EXAM_RECURRENCE = {
   },
   "herd-health-rum": {
     "cohorts": [],
-    "items": 35,
+    "items": 33,
     "topics": {
       "acute-ruminal-acidosis": {
         "cohorts": [],
@@ -2414,14 +2402,6 @@ export const EXAM_RECURRENCE = {
         "sat": {},
         "unattributed": ["herd-health-rum:94523"],
       },
-      "incidence-rate-calculation": {
-        "cohorts": [],
-        "first": null,
-        "last": null,
-        "items": 1,
-        "sat": {},
-        "unattributed": ["herd-health-rum:94538"],
-      },
       "ketosis": {
         "cohorts": [],
         "first": null,
@@ -2453,14 +2433,6 @@ export const EXAM_RECURRENCE = {
         "items": 1,
         "sat": {},
         "unattributed": ["herd-health-rum:94525"],
-      },
-      "paratuberculosis": {
-        "cohorts": [],
-        "first": null,
-        "last": null,
-        "items": 1,
-        "sat": {},
-        "unattributed": ["herd-health-rum:94515"],
       },
       "pregnancy-toxemia": {
         "cohorts": [],
@@ -2522,7 +2494,7 @@ export const EXAM_RECURRENCE = {
   },
   "livestock-pathology": {
     "cohorts": [80, 81],
-    "items": 67,
+    "items": 60,
     "topics": {
       "lpath-avian": {
         "cohorts": [80, 81],
@@ -2555,10 +2527,10 @@ export const EXAM_RECURRENCE = {
         "cohorts": [81],
         "first": 81,
         "last": 81,
-        "items": 53,
+        "items": 46,
         "sat": {
           "81": {
-            "final": ["livestock-pathology:8201", "livestock-pathology:8202", "livestock-pathology:8203", "livestock-pathology:8204", "livestock-pathology:8206", "livestock-pathology:8207", "livestock-pathology:8208", "livestock-pathology:8209", "livestock-pathology:8210", "livestock-pathology:8211", "livestock-pathology:8212", "livestock-pathology:8213", "livestock-pathology:8214", "livestock-pathology:8215", "livestock-pathology:8216", "livestock-pathology:8217", "livestock-pathology:8218", "livestock-pathology:8219", "livestock-pathology:8220", "livestock-pathology:8221", "livestock-pathology:8222", "livestock-pathology:8223", "livestock-pathology:8224", "livestock-pathology:8225", "livestock-pathology:8226", "livestock-pathology:8227", "livestock-pathology:8228", "livestock-pathology:8232", "livestock-pathology:8233", "livestock-pathology:8234", "livestock-pathology:8235", "livestock-pathology:8236", "livestock-pathology:8237", "livestock-pathology:8238", "livestock-pathology:8239", "livestock-pathology:8240", "livestock-pathology:8241", "livestock-pathology:8242", "livestock-pathology:8243", "livestock-pathology:8244", "livestock-pathology:8245", "livestock-pathology:8246", "livestock-pathology:8249", "livestock-pathology:8250", "livestock-pathology:8251", "livestock-pathology:8252", "livestock-pathology:8253", "livestock-pathology:8254", "livestock-pathology:8259", "livestock-pathology:8261", "livestock-pathology:8262", "livestock-pathology:8263", "livestock-pathology:8265"],
+            "final": ["livestock-pathology:8201", "livestock-pathology:8202", "livestock-pathology:8203", "livestock-pathology:8204", "livestock-pathology:8206", "livestock-pathology:8207", "livestock-pathology:8208", "livestock-pathology:8209", "livestock-pathology:8210", "livestock-pathology:8211", "livestock-pathology:8213", "livestock-pathology:8216", "livestock-pathology:8217", "livestock-pathology:8218", "livestock-pathology:8219", "livestock-pathology:8220", "livestock-pathology:8221", "livestock-pathology:8222", "livestock-pathology:8224", "livestock-pathology:8225", "livestock-pathology:8226", "livestock-pathology:8227", "livestock-pathology:8228", "livestock-pathology:8232", "livestock-pathology:8233", "livestock-pathology:8234", "livestock-pathology:8236", "livestock-pathology:8237", "livestock-pathology:8238", "livestock-pathology:8239", "livestock-pathology:8240", "livestock-pathology:8241", "livestock-pathology:8242", "livestock-pathology:8243", "livestock-pathology:8244", "livestock-pathology:8245", "livestock-pathology:8246", "livestock-pathology:8249", "livestock-pathology:8251", "livestock-pathology:8252", "livestock-pathology:8253", "livestock-pathology:8254", "livestock-pathology:8259", "livestock-pathology:8262", "livestock-pathology:8263", "livestock-pathology:8265"],
           },
         },
         "unattributed": [],
@@ -3117,16 +3089,16 @@ export const EXAM_RECURRENCE = {
   },
   "practrum": {
     "cohorts": [83, 85],
-    "items": 17,
+    "items": 16,
     "topics": {
       "bovine-anesthesia": {
         "cohorts": [85],
         "first": 85,
         "last": 85,
-        "items": 5,
+        "items": 4,
         "sat": {
           "85": {
-            "final": ["practrum:2035", "practrum:2036", "practrum:2037", "practrum:2038", "practrum:2039"],
+            "final": ["practrum:2035", "practrum:2037", "practrum:2038", "practrum:2039"],
           },
         },
         "unattributed": [],
@@ -3185,7 +3157,7 @@ export const EXAM_RECURRENCE = {
   },
   "repro": {
     "cohorts": [],
-    "items": 31,
+    "items": 30,
     "topics": {
       "__unassigned__": {
         "cohorts": [],
@@ -3199,9 +3171,9 @@ export const EXAM_RECURRENCE = {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 6,
+        "items": 5,
         "sat": {},
-        "unattributed": ["repro:62", "repro:65", "repro:230", "repro:231", "repro:233", "repro:240"],
+        "unattributed": ["repro:65", "repro:230", "repro:231", "repro:233", "repro:240"],
       },
       "repro-exam": {
         "cohorts": [],
@@ -3231,7 +3203,7 @@ export const EXAM_RECURRENCE = {
   },
   "repro-lect": {
     "cohorts": [],
-    "items": 78,
+    "items": 72,
     "topics": {
       "biotech": {
         "cohorts": [],
@@ -3261,9 +3233,9 @@ export const EXAM_RECURRENCE = {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 7,
+        "items": 6,
         "sat": {},
-        "unattributed": ["repro-lect:52044", "repro-lect:52045", "repro-lect:52046", "repro-lect:52047", "repro-lect:52048", "repro-lect:52049", "repro-lect:52050"],
+        "unattributed": ["repro-lect:52044", "repro-lect:52045", "repro-lect:52046", "repro-lect:52047", "repro-lect:52048", "repro-lect:52049"],
       },
       "mahahon-exotic": {
         "cohorts": [],
@@ -3285,9 +3257,9 @@ export const EXAM_RECURRENCE = {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 10,
+        "items": 8,
         "sat": {},
-        "unattributed": ["repro-lect:52024", "repro-lect:52025", "repro-lect:52026", "repro-lect:52027", "repro-lect:52028", "repro-lect:52029", "repro-lect:52030", "repro-lect:52031", "repro-lect:52032", "repro-lect:52033"],
+        "unattributed": ["repro-lect:52024", "repro-lect:52025", "repro-lect:52026", "repro-lect:52027", "repro-lect:52028", "repro-lect:52029", "repro-lect:52032", "repro-lect:52033"],
       },
       "mahahon-ultrasound": {
         "cohorts": [],
@@ -3301,9 +3273,9 @@ export const EXAM_RECURRENCE = {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 15,
+        "items": 14,
         "sat": {},
-        "unattributed": ["repro-lect:1850", "repro-lect:1852", "repro-lect:1853", "repro-lect:1854", "repro-lect:1857", "repro-lect:1858", "repro-lect:1859", "repro-lect:1860", "repro-lect:1861", "repro-lect:1862", "repro-lect:1864", "repro-lect:1865", "repro-lect:1866", "repro-lect:1867", "repro-lect:1868"],
+        "unattributed": ["repro-lect:1850", "repro-lect:1852", "repro-lect:1853", "repro-lect:1854", "repro-lect:1857", "repro-lect:1859", "repro-lect:1860", "repro-lect:1861", "repro-lect:1862", "repro-lect:1864", "repro-lect:1865", "repro-lect:1866", "repro-lect:1867", "repro-lect:1868"],
       },
       "semen-preservation": {
         "cohorts": [],
@@ -3317,9 +3289,9 @@ export const EXAM_RECURRENCE = {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 7,
+        "items": 5,
         "sat": {},
-        "unattributed": ["repro-lect:1874", "repro-lect:1875", "repro-lect:1876", "repro-lect:1877", "repro-lect:1878", "repro-lect:1879", "repro-lect:1880"],
+        "unattributed": ["repro-lect:1876", "repro-lect:1877", "repro-lect:1878", "repro-lect:1879", "repro-lect:1880"],
       },
     },
   },
@@ -3375,7 +3347,7 @@ export const EXAM_RECURRENCE = {
   },
   "surg1": {
     "cohorts": [],
-    "items": 29,
+    "items": 28,
     "topics": {
       "brachial-plexus-block": {
         "cohorts": [],
@@ -3469,9 +3441,9 @@ export const EXAM_RECURRENCE = {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 2,
+        "items": 1,
         "sat": {},
-        "unattributed": ["surg1:94223", "surg1:94224"],
+        "unattributed": ["surg1:94224"],
       },
       "testicular-block": {
         "cohorts": [],
@@ -4455,7 +4427,7 @@ export const EXAM_RECURRENCE = {
   },
   "vet-imaging": {
     "cohorts": [],
-    "items": 35,
+    "items": 34,
     "topics": {
       "abdomen-radiograph": {
         "cohorts": [],
@@ -4517,9 +4489,9 @@ export const EXAM_RECURRENCE = {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 12,
+        "items": 11,
         "sat": {},
-        "unattributed": ["vet-imaging:91000", "vet-imaging:91001", "vet-imaging:91002", "vet-imaging:91003", "vet-imaging:91004", "vet-imaging:91005", "vet-imaging:91006", "vet-imaging:91007", "vet-imaging:91008", "vet-imaging:91009", "vet-imaging:91010", "vet-imaging:91034"],
+        "unattributed": ["vet-imaging:91000", "vet-imaging:91001", "vet-imaging:91002", "vet-imaging:91003", "vet-imaging:91004", "vet-imaging:91005", "vet-imaging:91006", "vet-imaging:91007", "vet-imaging:91008", "vet-imaging:91009", "vet-imaging:91034"],
       },
     },
   },
@@ -4918,13 +4890,6 @@ export const EXAM_RECURRENCE_CLUSTERS = [
     "members": [
       ["com3:1303", []],
       ["com3:1503", []],
-    ],
-  },
-  {
-    "cohorts": [],
-    "members": [
-      ["com3:1304", []],
-      ["com3:1504", []],
     ],
   },
   {

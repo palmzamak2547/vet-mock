@@ -206,9 +206,6 @@ const LEAVES = [
  // ["polyuria|universal","exotic","ferret"]
  [297],
  // end ["polyuria|universal","exotic","ferret"]
- // ["polyuria|universal","livestock-pathology","lpath-swine-systemic"]
- [8235],
- // end ["polyuria|universal","livestock-pathology","lpath-swine-systemic"]
  // ["polyuria|universal","vca","dogcat"]
  [692115,694557,694561,694564,7063],
  // end ["polyuria|universal","vca","dogcat"]
@@ -250,9 +247,6 @@ const LEAVES = [
  // ["polydipsia|universal","exotic","ferret"]
  [297],
  // end ["polydipsia|universal","exotic","ferret"]
- // ["polydipsia|universal","livestock-pathology","lpath-swine-systemic"]
- [8235],
- // end ["polydipsia|universal","livestock-pathology","lpath-swine-systemic"]
  // ["polydipsia|universal","vca","dogcat"]
  [692115,694234,694557,694561,694564,7063],
  // end ["polydipsia|universal","vca","dogcat"]
@@ -726,9 +720,6 @@ const LEAVES = [
  // ["edema|universal","herd-health-rum","hemorrhagic-septicemia"]
  [94523],
  // end ["edema|universal","herd-health-rum","hemorrhagic-septicemia"]
- // ["edema|universal","herd-health-rum","paratuberculosis"]
- [94515],
- // end ["edema|universal","herd-health-rum","paratuberculosis"]
  // ["edema|universal","livestock-pathology","lpath-slaughter"]
  [8205],
  // end ["edema|universal","livestock-pathology","lpath-slaughter"]
@@ -856,9 +847,6 @@ const LEAVES = [
  // ["pyometra|small-animal","comp-repro-clinic","comp-repro-infertility"]
  [8434],
  // end ["pyometra|small-animal","comp-repro-clinic","comp-repro-infertility"]
- // ["pyometra|small-animal","comp-repro-clinic","comp-repro-postpartum"]
- [8447],
- // end ["pyometra|small-animal","comp-repro-clinic","comp-repro-postpartum"]
  // ["pyometra|small-animal","comp-repro-clinic","comp-repro-surgery"]
  [8408],
  // end ["pyometra|small-animal","comp-repro-clinic","comp-repro-surgery"]
@@ -1249,9 +1237,6 @@ const LEAVES = [
  // ["addison's|small-animal","com3","shock"]
  [1305],
  // end ["addison's|small-animal","com3","shock"]
- // ["addison's|small-animal","com3","special-prep"]
- [1504],
- // end ["addison's|small-animal","com3","special-prep"]
  // ["addison's|small-animal","com4","derm-endocrine"]
  [935,1051,1149,1150],
  // end ["addison's|small-animal","com4","derm-endocrine"]
@@ -1651,7 +1636,7 @@ const LEAVES = [
  [1051],
  // end ["furosemide|small-animal","com4","derm-endocrine"]
  // ["furosemide|small-animal","com4","ibd"]
- [1011,98],
+ [1011],
  // end ["furosemide|small-animal","com4","ibd"]
  // ["furosemide|small-animal","com4","imha"]
  [1046],
@@ -1717,9 +1702,6 @@ const LEAVES = [
  // ["enalapril|small-animal","com1","hcm-feline"]
  [90005],
  // end ["enalapril|small-animal","com1","hcm-feline"]
- // ["enalapril|small-animal","com4","ibd"]
- [98],
- // end ["enalapril|small-animal","com4","ibd"]
  // ["enalapril|small-animal","com4","sle"]
  [1070,1097,1098,1099,1102],
  // end ["enalapril|small-animal","com4","sle"]
@@ -2146,9 +2128,6 @@ const LEAVES = [
  // ["reticulocyte|universal","com4","imha"]
  [985],
  // end ["reticulocyte|universal","com4","imha"]
- // ["reticulocyte|universal","livestock-pathology","lpath-swine-systemic"]
- [8261],
- // end ["reticulocyte|universal","livestock-pathology","lpath-swine-systemic"]
  // ["reticulocyte|universal","vca","dogcat"]
  [694213],
  // end ["reticulocyte|universal","vca","dogcat"]
@@ -2228,7 +2207,7 @@ const LEAVES = [
  [109134],
  // end ["e. coli|universal","avian-medicine","avian-reo"]
  // ["e. coli|universal","biochem-1","lect-nucleic-acid"]
- [74020,74022,74027,74051],
+ [74020,74022,74027],
  // end ["e. coli|universal","biochem-1","lect-nucleic-acid"]
  // ["e. coli|universal","cliapprum","hoof-health-fleet"]
  [130],
@@ -2279,7 +2258,7 @@ const LEAVES = [
  [8229],
  // end ["e. coli|universal","livestock-pathology","lpath-avian"]
  // ["e. coli|universal","livestock-pathology","lpath-swine-systemic"]
- [8220,8221,8223],
+ [8220,8221],
  // end ["e. coli|universal","livestock-pathology","lpath-swine-systemic"]
  // ["e. coli|universal","milk-meat-hygiene","meat-egg-micro"]
  [212055],
@@ -2461,7 +2440,7 @@ const LEAVES = [
  [92505],
  // end ["salmonella|universal","food-safety-y4","salmonella"]
  // ["salmonella|universal","livestock-pathology","lpath-swine-systemic"]
- [8204,8220,8223,8225,8226,8227,8246],
+ [8204,8220,8225,8226,8227,8246],
  // end ["salmonella|universal","livestock-pathology","lpath-swine-systemic"]
  // ["salmonella|universal","milk-meat-hygiene","meat-egg-micro"]
  [214222,212043,212049,212051,212055],
@@ -2974,7 +2953,7 @@ const LEAVES = [
  // end of "ascites syndrome|avian"
  "avian influenza|avian",
  // ["avian influenza|avian","avian-medicine","avian-ai"]
- [203012,203014,203015,203016,105857,105858,105859,105861,109022,109028,109044,109068,109070,109076,109080,109116],
+ [203012,203014,203015,203016,105857,105858,105861,109022,109028,109044,109068,109070,109076,109080,109116],
  // end ["avian influenza|avian","avian-medicine","avian-ai"]
  // ["avian influenza|avian","avian-medicine","avian-campy"]
  [109006],
@@ -3133,7 +3112,7 @@ const LEAVES = [
  // end of "bursa of fabricius|avian"
  "chicken infectious anemia|avian",
  // ["chicken infectious anemia|avian","avian-medicine","avian-adeno"]
- [105784,206016],
+ [105784],
  // end ["chicken infectious anemia|avian","avian-medicine","avian-adeno"]
  // ["chicken infectious anemia|avian","avian-medicine","avian-ae"]
  [206002],
@@ -3177,7 +3156,7 @@ const LEAVES = [
  [109006],
  // end ["coccidiosis|avian","avian-medicine","avian-campy"]
  // ["coccidiosis|avian","avian-medicine","avian-cocci"]
- [206162,105863,105864,106212,106213,106214,106215,106216,106217,106219,205001,205003,205004,205005,205006,205007,205008,205009,109014,109032],
+ [206162,105863,105864,106212,106213,106214,106215,106216,106217,106219,205001,205003,205004,205005,205006,205008,205009,109014,109032],
  // end ["coccidiosis|avian","avian-medicine","avian-cocci"]
  // ["coccidiosis|avian","avian-medicine","avian-duck-plague"]
  [218205],
@@ -3403,7 +3382,7 @@ const LEAVES = [
  [105017,109130],
  // end ["ilt|avian","avian-medicine","avian-ib"]
  // ["ilt|avian","avian-medicine","avian-lt"]
- [105827,105828,105829,105830,105030,105031,105032,105033,105034,105035,105036,105037,105038,105039,105040,109138],
+ [105827,105828,105829,105830,105030,105031,105032,105033,105034,105036,105037,105038,105039,105040,109138],
  // end ["ilt|avian","avian-medicine","avian-lt"]
  // ["ilt|avian","avian-medicine","avian-marek"]
  [206161],
@@ -3415,7 +3394,7 @@ const LEAVES = [
  [206158,105070],
  // end ["ilt|avian","avian-medicine","avian-nd"]
  // ["ilt|avian","avian-medicine","avian-pox"]
- [105838,105080,105082,109048,109074],
+ [105838,105080,109048,109074],
  // end ["ilt|avian","avian-medicine","avian-pox"]
  // ["ilt|avian","avian-medicine","avian-vaccine-prog"]
  [105804,212555,109004,109010],
@@ -3582,7 +3561,7 @@ const LEAVES = [
  [206158,105820,105821,105056,105057,105058,105059,105061,105062,105065,105066,105067,105068,105069,109072,109108],
  // end ["newcastle disease|avian","avian-medicine","avian-nd"]
  // ["newcastle disease|avian","avian-medicine","avian-pox"]
- [105838,105082],
+ [105838],
  // end ["newcastle disease|avian","avian-medicine","avian-pox"]
  // ["newcastle disease|avian","avian-medicine","avian-serology"]
  [105818],
@@ -4077,9 +4056,6 @@ const LEAVES = [
  // ["mastitis|ruminant","herd-health-rum","enzootic-bovine-leukosis"]
  [94519],
  // end ["mastitis|ruminant","herd-health-rum","enzootic-bovine-leukosis"]
- // ["mastitis|ruminant","herd-health-rum","incidence-rate-calculation"]
- [94538],
- // end ["mastitis|ruminant","herd-health-rum","incidence-rate-calculation"]
  // ["mastitis|ruminant","herd-health-rum","mastitis-treatment-clinical"]
  [94534],
  // end ["mastitis|ruminant","herd-health-rum","mastitis-treatment-clinical"]
@@ -4238,7 +4214,7 @@ const LEAVES = [
  [2025,2047,2048],
  // end ["sara|ruminant","practrum","animal-nutrition"]
  // ["sara|ruminant","practrum","mahahon-practrum-feed"]
- [3016,3017,3041],
+ [3016,3017],
  // end ["sara|ruminant","practrum","mahahon-practrum-feed"]
  // end of "sara|ruminant"
  "sole ulcer|ruminant",
@@ -4657,9 +4633,6 @@ const LEAVES = [
  // end ["incidence|public-health","zoonoses","zoo-mycoses"]
  // end of "incidence|public-health"
  "methylene blue reduction test|public-health",
- // ["methylene blue reduction test|public-health","livestock-pathology","lpath-swine-systemic"]
- [8261],
- // end ["methylene blue reduction test|public-health","livestock-pathology","lpath-swine-systemic"]
  // ["methylene blue reduction test|public-health","milk-meat-hygiene","milk-industry-std"]
  [207219,207336,106261,101103,101111],
  // end ["methylene blue reduction test|public-health","milk-meat-hygiene","milk-industry-std"]
@@ -4783,9 +4756,6 @@ const LEAVES = [
  // ["predictive value|public-health","epidemiology","epidem-test-agreement"]
  [214564,107021],
  // end ["predictive value|public-health","epidemiology","epidem-test-agreement"]
- // ["predictive value|public-health","livestock-pathology","lpath-swine-systemic"]
- [8223],
- // end ["predictive value|public-health","livestock-pathology","lpath-swine-systemic"]
  // ["predictive value|public-health","zoonoses","zoo-epi-approach"]
  [216859],
  // end ["predictive value|public-health","zoonoses","zoo-epi-approach"]
@@ -4883,7 +4853,7 @@ const LEAVES = [
  [214623,214624,214630],
  // end ["relative risk|public-health","epidemiology","epidem-applied-stats"]
  // ["relative risk|public-health","epidemiology","epidem-causation"]
- [214531,214536,105089,105090,105091],
+ [214531,214536,105089,105090],
  // end ["relative risk|public-health","epidemiology","epidem-causation"]
  // ["relative risk|public-health","epidemiology","epidem-disease-frequency"]
  [214537,214542],
@@ -4909,7 +4879,7 @@ const LEAVES = [
  [214623,214630,214635,214636,214639],
  // end ["odds ratio|public-health","epidemiology","epidem-applied-stats"]
  // ["odds ratio|public-health","epidemiology","epidem-causation"]
- [214532,214536,213539,105089,105090,105091],
+ [214532,214536,213539,105089,105090],
  // end ["odds ratio|public-health","epidemiology","epidem-causation"]
  // ["odds ratio|public-health","epidemiology","epidem-data-analysis"]
  [214644,214647,214654],

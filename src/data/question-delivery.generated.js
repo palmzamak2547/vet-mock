@@ -3,6 +3,46 @@
 
 export const BLOCKED_QUESTIONS = [
   {
+    "key": "avian-medicine:105035",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-avian-2026.js"
+  },
+  {
+    "key": "avian-medicine:105082",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-avian-2026.js"
+  },
+  {
+    "key": "avian-medicine:105859",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-avian-2026-b.js"
+  },
+  {
+    "key": "avian-medicine:205007",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-avian-parasitic.js"
+  },
+  {
+    "key": "avian-medicine:205016",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-avian-parasitic.js"
+  },
+  {
+    "key": "avian-medicine:205031",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-avian-parasitic.js"
+  },
+  {
+    "key": "avian-medicine:206011",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-avian-ae-bacterial.js"
+  },
+  {
+    "key": "avian-medicine:206016",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-avian-ae-bacterial.js"
+  },
+  {
     "key": "avian-medicine:8030",
     "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
     "source": "questions-y5-final-mixed.js"
@@ -18,9 +58,129 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-biochem-lab.js"
   },
   {
+    "key": "biochem-1:70019",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lab.js"
+  },
+  {
+    "key": "biochem-1:70020",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lab.js"
+  },
+  {
+    "key": "biochem-1:70033",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lab.js"
+  },
+  {
+    "key": "biochem-1:74019",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lect2.js"
+  },
+  {
+    "key": "biochem-1:74051",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lect2.js"
+  },
+  {
+    "key": "biochem-1:74067",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lect2.js"
+  },
+  {
+    "key": "biochem-1:74073",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lect2.js"
+  },
+  {
+    "key": "biochem-1:75019",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lect3.js"
+  },
+  {
+    "key": "biochem-1:76003",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lect4.js"
+  },
+  {
+    "key": "com3:1504",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3-special.js"
+  },
+  {
+    "key": "com4:97",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-part2.js"
+  },
+  {
+    "key": "com4:98",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-part2.js"
+  },
+  {
+    "key": "comp-repro-clinic:8401",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-repro-clinic.js"
+  },
+  {
+    "key": "comp-repro-clinic:8447",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-repro-clinic.js"
+  },
+  {
+    "key": "epidemiology:105091",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-epidemiology-2026-b.js"
+  },
+  {
+    "key": "herd-health-rum:94515",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-herd-health-rum.js"
+  },
+  {
+    "key": "herd-health-rum:94538",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-herd-health-rum.js"
+  },
+  {
     "key": "livestock-pathology:8003",
     "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
     "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "livestock-pathology:8212",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-patho.js"
+  },
+  {
+    "key": "livestock-pathology:8214",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-patho.js"
+  },
+  {
+    "key": "livestock-pathology:8215",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-patho.js"
+  },
+  {
+    "key": "livestock-pathology:8223",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-patho.js"
+  },
+  {
+    "key": "livestock-pathology:8235",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-patho.js"
+  },
+  {
+    "key": "livestock-pathology:8250",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-patho.js"
+  },
+  {
+    "key": "livestock-pathology:8261",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-patho.js"
   },
   {
     "key": "livestock-pathology:8556",
@@ -258,6 +418,21 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-poultry.js"
   },
   {
+    "key": "practrum:2036",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-practrum.js"
+  },
+  {
+    "key": "practrum:3041",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-practrum.js"
+  },
+  {
+    "key": "practrum:3044",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-practrum.js"
+  },
+  {
     "key": "rec-adv-bioscience:8041",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-y5-final-mixed.js"
@@ -276,6 +451,46 @@ export const BLOCKED_QUESTIONS = [
     "key": "rec-adv-bioscience:8051",
     "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
     "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "repro-lect:1804",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-repro-lect.js"
+  },
+  {
+    "key": "repro-lect:1858",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-repro-lect.js"
+  },
+  {
+    "key": "repro-lect:1874",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-repro-lect.js"
+  },
+  {
+    "key": "repro-lect:1875",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-repro-lect.js"
+  },
+  {
+    "key": "repro-lect:52030",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mahahon.js"
+  },
+  {
+    "key": "repro-lect:52031",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mahahon.js"
+  },
+  {
+    "key": "repro-lect:52050",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mahahon.js"
+  },
+  {
+    "key": "repro:62",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-part1.js"
   },
   {
     "key": "ruminant-clinical:8053",
@@ -311,6 +526,11 @@ export const BLOCKED_QUESTIONS = [
     "key": "ruminant-clinical:8555",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-y5-vision-batch.js"
+  },
+  {
+    "key": "surg1:94223",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-surg1.js"
   },
   {
     "key": "swine-clinic:8021",
@@ -1103,9 +1323,29 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-y5-final-mixed.js"
   },
   {
+    "key": "vet-imaging:91010",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vet-imaging.js"
+  },
+  {
     "key": "vet-juris:93037",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vet-juris.js"
+  },
+  {
+    "key": "vet-neuroanat:106810",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y2-neuroanat.js"
+  },
+  {
+    "key": "vet-neuroanat:106850",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y2-neuroanat.js"
+  },
+  {
+    "key": "zoonoses:106037",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-zoonoses-2026-b.js"
   }
 ];
 
@@ -1113,4 +1353,4 @@ const BLOCKED_KEYS = new Set(BLOCKED_QUESTIONS.map((item) => item.key));
 
 export const questionDeliveryKey = (question) => `${question?.subject || ''}:${question?.id ?? ''}`;
 export const isQuestionDeliverable = (question) => !BLOCKED_KEYS.has(questionDeliveryKey(question));
-export const BLOCKED_QUESTION_COUNT = 221;
+export const BLOCKED_QUESTION_COUNT = 269;
