@@ -162,19 +162,19 @@ const LEAVES = [
   ["aquatic-clinic","aqua-aquarium-vet",0,[[10,5,1,0,2,0,0,0],[17,5,1,0,2,1,0,0],[1,5,1,1,2,1,0,0]]], // ef297e62a093
   // end ["aquatic-clinic","aqua-aquarium-vet"]
   // ["aquatic-clinic","aqua-conservation"]
-  ["aquatic-clinic","aqua-conservation",0,[[7,5,1,0,2,0,0,0],[11,5,1,0,2,1,0,0],[2,5,1,1,2,1,0,0]]], // b3ea76c76e21
+  ["aquatic-clinic","aqua-conservation",1,[[7,5,1,0,2,0,0,0],[10,5,1,0,2,1,0,0],[2,5,1,1,2,1,0,0]]], // eebccb5009ca
   // end ["aquatic-clinic","aqua-conservation"]
   // ["aquatic-clinic","aqua-disease-control"]
   ["aquatic-clinic","aqua-disease-control",0,[[13,5,1,0,2,0,0,0],[1,5,1,0,2,1,0,0],[110,5,1,1,2,1,0,0]]], // ca781234c831
   // end ["aquatic-clinic","aqua-disease-control"]
   // ["aquatic-clinic","aqua-fish-biology"]
-  ["aquatic-clinic","aqua-fish-biology",0,[[18,5,1,0,1,0,0,0],[18,5,1,0,1,1,0,0],[9,5,1,1,1,1,0,0]]], // cd4da805e6b8
+  ["aquatic-clinic","aqua-fish-biology",1,[[18,5,1,0,1,0,0,0],[17,5,1,0,1,1,0,0],[9,5,1,1,1,1,0,0]]], // 1918819abe9b
   // end ["aquatic-clinic","aqua-fish-biology"]
   // ["aquatic-clinic","aqua-fish-diseases"]
-  ["aquatic-clinic","aqua-fish-diseases",0,[[10,5,1,0,2,0,0,0],[36,5,1,0,2,1,0,0],[14,5,1,1,2,1,0,0]]], // d383022b5873
+  ["aquatic-clinic","aqua-fish-diseases",1,[[10,5,1,0,2,0,0,0],[36,5,1,0,2,1,0,0],[13,5,1,1,2,1,0,0]]], // 9e5f735b3958
   // end ["aquatic-clinic","aqua-fish-diseases"]
   // ["aquatic-clinic","aqua-frog-diseases"]
-  ["aquatic-clinic","aqua-frog-diseases",0,[[13,5,1,0,1,1,0,0],[1,5,1,1,1,1,0,0]]], // 18b68d8aed80
+  ["aquatic-clinic","aqua-frog-diseases",1,[[12,5,1,0,1,1,0,0],[1,5,1,1,1,1,0,0]]], // 650815e03dc3
   // end ["aquatic-clinic","aqua-frog-diseases"]
   // ["aquatic-clinic","aqua-intro-thailand"]
   ["aquatic-clinic","aqua-intro-thailand",0,[[43,5,1,0,1,0,0,0],[44,5,1,0,1,1,0,0],[12,5,1,1,1,1,0,0]]], // 08b966f8da83
@@ -186,7 +186,7 @@ const LEAVES = [
   ["aquatic-clinic","aqua-ornamental",0,[[32,5,1,0,1,1,0,0],[6,5,1,1,1,1,0,0]]], // 42387acbf014
   // end ["aquatic-clinic","aqua-ornamental"]
   // ["aquatic-clinic","aqua-shrimp-diseases"]
-  ["aquatic-clinic","aqua-shrimp-diseases",0,[[10,5,1,0,2,0,0,0],[20,5,1,0,2,1,0,0],[12,5,1,1,2,1,0,0]]], // 048b8b6e3321
+  ["aquatic-clinic","aqua-shrimp-diseases",2,[[9,5,1,0,2,0,0,0],[20,5,1,0,2,1,0,0],[11,5,1,1,2,1,0,0]]], // 8a09474a28d7
   // end ["aquatic-clinic","aqua-shrimp-diseases"]
   // ["aquatic-clinic","aqua-shrimp-immunology"]
   ["aquatic-clinic","aqua-shrimp-immunology",0,[[19,5,1,0,1,1,0,0],[7,5,1,1,1,1,0,0]]], // 099ff768b796
@@ -276,10 +276,10 @@ const LEAVES = [
   ["avian-medicine","avian-mpv",0,[[12,5,1,0,1,0,0,0],[2,5,1,0,1,1,0,0]]], // 8328f2df2a74
   // end ["avian-medicine","avian-mpv"]
   // ["avian-medicine","avian-myco"]
-  ["avian-medicine","avian-myco",0,[[2,5,1,0,1,0,0,0],[30,5,1,0,1,1,0,0],[3,5,1,1,1,1,0,0]]], // 5a40edf75340
+  ["avian-medicine","avian-myco",1,[[2,5,1,0,1,0,0,0],[29,5,1,0,1,1,0,0],[3,5,1,1,1,1,0,0]]], // a09ed2fa22db
   // end ["avian-medicine","avian-myco"]
   // ["avian-medicine","avian-mycosis"]
-  ["avian-medicine","avian-mycosis",0,[[9,5,1,0,2,0,0,0],[24,5,1,0,2,1,0,0],[23,5,1,1,2,1,0,0]]], // 8fb61428a498
+  ["avian-medicine","avian-mycosis",1,[[9,5,1,0,2,0,0,0],[23,5,1,0,2,1,0,0],[23,5,1,1,2,1,0,0]]], // 8b36cd0e3ef5
   // end ["avian-medicine","avian-mycosis"]
   // ["avian-medicine","avian-nd"]
   ["avian-medicine","avian-nd",0,[[22,5,1,0,1,0,0,0],[2,5,1,0,1,1,0,0]]], // 392868d37401
@@ -333,7 +333,7 @@ const LEAVES = [
   ["biochem-1","lab-molecular",1,[[15,1,1,1,3,1,0,0]]], // 067ff4bbbc3d
   // end ["biochem-1","lab-molecular"]
   // ["biochem-1","lab-ph-buffer"]
-  ["biochem-1","lab-ph-buffer",0,[[8,1,1,1,3,1,0,0]]], // 9a24b10959fe
+  ["biochem-1","lab-ph-buffer",1,[[7,1,1,1,3,1,0,0]]], // 92fc8f289654
   // end ["biochem-1","lab-ph-buffer"]
   // ["biochem-1","lab-protein"]
   ["biochem-1","lab-protein",0,[[9,1,1,1,3,1,0,0]]], // e921f6969052
@@ -369,10 +369,10 @@ const LEAVES = [
   ["biochem-1","lect-protein",0,[[27,1,1,1,3,1,0,0]]], // bc15dad210fb
   // end ["biochem-1","lect-protein"]
   // ["cliapprum","gi-surgery-sawita"]
-  ["cliapprum","gi-surgery-sawita",0,[[9,4,1,0,3,0,0,0],[3,4,1,1,3,1,0,0]]], // e9a09d58efb0
+  ["cliapprum","gi-surgery-sawita",1,[[8,4,1,0,3,0,0,0],[3,4,1,1,3,1,0,0]]], // 9a9537b4193f
   // end ["cliapprum","gi-surgery-sawita"]
   // ["cliapprum","gi-vdtt"]
-  ["cliapprum","gi-vdtt",0,[[5,4,1,0,3,0,0,0],[1,4,1,1,3,1,0,0]]], // 25a65c99f7c0
+  ["cliapprum","gi-vdtt",1,[[4,4,1,0,3,0,0,0],[1,4,1,1,3,1,0,0]]], // 5df115eb4b03
   // end ["cliapprum","gi-vdtt"]
   // ["cliapprum","hoof-health-fleet"]
   ["cliapprum","hoof-health-fleet",0,[[5,4,1,0,3,0,0,0],[4,4,1,1,3,1,0,0]]], // c80675999361
@@ -381,7 +381,7 @@ const LEAVES = [
   ["cliapprum","mahahon-cliapprum-anes",0,[[13,4,1,0,3,0,0,0],[2,4,1,0,3,1,0,0]]], // 0b8524452a74
   // end ["cliapprum","mahahon-cliapprum-anes"]
   // ["cliapprum","mahahon-cliapprum-givdtt"]
-  ["cliapprum","mahahon-cliapprum-givdtt",0,[[15,4,1,0,3,0,0,0]]], // 980a491eac55
+  ["cliapprum","mahahon-cliapprum-givdtt",1,[[14,4,1,0,3,0,0,0]]], // 3d410d100c2a
   // end ["cliapprum","mahahon-cliapprum-givdtt"]
   // ["cliapprum","mahahon-cliapprum-piyanat-hoof"]
   ["cliapprum","mahahon-cliapprum-piyanat-hoof",0,[[15,4,1,0,3,0,0,0]]], // adc1f81c9993
@@ -567,13 +567,13 @@ const LEAVES = [
   ["com2","stifle-exam",0,[[1,4,1,1,2,1,0,0]]], // bab868207c1a
   // end ["com2","stifle-exam"]
   // ["com3","acute-abdomen"]
-  ["com3","acute-abdomen",0,[[10,4,1,0,3,0,0,0],[9,4,1,1,3,1,0,0]]], // cd9071553002
+  ["com3","acute-abdomen",3,[[10,4,1,0,3,0,0,0],[6,4,1,1,3,1,0,0]]], // 00acb68aebde
   // end ["com3","acute-abdomen"]
   // ["com3","ai-vet"]
   ["com3","ai-vet",0,[[8,4,1,0,3,0,0,0]]], // 24f88ce13547
   // end ["com3","ai-vet"]
   // ["com3","ataxia-tremor"]
-  ["com3","ataxia-tremor",0,[[11,4,1,0,3,0,0,0],[12,4,1,1,3,1,0,0]]], // 316b86010d5a
+  ["com3","ataxia-tremor",1,[[11,4,1,0,3,0,0,0],[11,4,1,1,3,1,0,0]]], // a3cfb3a8ca11
   // end ["com3","ataxia-tremor"]
   // ["com3","cataract"]
   ["com3","cataract",0,[[2,4,1,0,3,0,0,0]]], // 6a36f6b6ee7b
@@ -582,13 +582,13 @@ const LEAVES = [
   ["com3","cornea",0,[[5,4,1,0,3,0,0,0]]], // 4aa6cd17a0f4
   // end ["com3","cornea"]
   // ["com3","cpcr"]
-  ["com3","cpcr",0,[[12,4,1,0,3,0,0,0],[8,4,1,1,3,1,0,0]]], // 72dbbfcaff14
+  ["com3","cpcr",2,[[12,4,1,0,3,0,0,0],[6,4,1,1,3,1,0,0]]], // 630bcd2da56a
   // end ["com3","cpcr"]
   // ["com3","ear"]
   ["com3","ear",0,[[2,4,1,0,3,0,0,0]]], // 9685ec5597df
   // end ["com3","ear"]
   // ["com3","er-anes"]
-  ["com3","er-anes",0,[[11,4,1,0,3,0,0,0],[6,4,1,1,3,1,0,0]]], // 1ba94a1d3b8b
+  ["com3","er-anes",1,[[11,4,1,0,3,0,0,0],[5,4,1,1,3,1,0,0]]], // 1b60c0eab39b
   // end ["com3","er-anes"]
   // ["com3","glaucoma"]
   ["com3","glaucoma",0,[[3,4,1,0,3,0,0,0]]], // a9fbc163d737
@@ -603,31 +603,31 @@ const LEAVES = [
   ["com3","neuro-er",0,[[10,4,1,0,3,0,0,0],[6,4,1,1,3,1,0,0]]], // 73499dd13383
   // end ["com3","neuro-er"]
   // ["com3","neuro-exam"]
-  ["com3","neuro-exam",0,[[12,4,1,0,3,0,0,0]]], // a6e7ad85f1f9
+  ["com3","neuro-exam",1,[[11,4,1,0,3,0,0,0]]], // 00518f2abb2a
   // end ["com3","neuro-exam"]
   // ["com3","nutrition"]
-  ["com3","nutrition",0,[[8,4,1,0,3,0,0,0],[11,4,1,1,3,1,0,0]]], // 1f9943dd8c46
+  ["com3","nutrition",1,[[7,4,1,0,3,0,0,0],[11,4,1,1,3,1,0,0]]], // 97be6dbd6186
   // end ["com3","nutrition"]
   // ["com3","ophthal-exam"]
   ["com3","ophthal-exam",0,[[3,4,1,0,3,0,0,0]]], // 2b86f920e56b
   // end ["com3","ophthal-exam"]
   // ["com3","resp-cv-er"]
-  ["com3","resp-cv-er",0,[[11,4,1,0,3,0,0,0],[12,4,1,1,3,1,0,0]]], // cd50b1a7170f
+  ["com3","resp-cv-er",1,[[11,4,1,0,3,0,0,0],[11,4,1,1,3,1,0,0]]], // 6437d32b8b7c
   // end ["com3","resp-cv-er"]
   // ["com3","retina"]
   ["com3","retina",0,[[3,4,1,0,3,0,0,0]]], // 02c34c270045
   // end ["com3","retina"]
   // ["com3","seizure"]
-  ["com3","seizure",0,[[13,4,1,0,3,0,0,0],[10,4,1,1,3,1,0,0]]], // 3fd55ea1a823
+  ["com3","seizure",1,[[12,4,1,0,3,0,0,0],[10,4,1,1,3,1,0,0]]], // 15e2fd82bd47
   // end ["com3","seizure"]
   // ["com3","shock"]
-  ["com3","shock",0,[[11,4,1,0,3,0,0,0],[11,4,1,1,3,1,0,0]]], // c242908a4634
+  ["com3","shock",4,[[9,4,1,0,3,0,0,0],[9,4,1,1,3,1,0,0]]], // d36dcca3d89c
   // end ["com3","shock"]
   // ["com3","special-prep"]
   ["com3","special-prep",1,[[67,4,1,1,3,1,0,0]]], // afd4f2a778c9
   // end ["com3","special-prep"]
   // ["com3","spinal"]
-  ["com3","spinal",0,[[12,4,1,0,3,0,0,0],[14,4,1,1,3,1,0,0]]], // f6ec4a547ab0
+  ["com3","spinal",1,[[11,4,1,0,3,0,0,0],[14,4,1,1,3,1,0,0]]], // 3a31a0626b4c
   // end ["com3","spinal"]
   // ["com3","triage"]
   ["com3","triage",0,[[10,4,1,0,3,0,0,0],[5,4,1,1,3,1,0,0]]], // 3d6f5763aa2a
@@ -636,7 +636,7 @@ const LEAVES = [
   ["com3","uveitis",0,[[8,4,1,0,3,0,0,0]]], // f659a6211632
   // end ["com3","uveitis"]
   // ["com4","__unassigned__"]
-  ["com4","__unassigned__",0,[[4,4,1,1,3,1,0,0]]], // 166751a0eca3
+  ["com4","__unassigned__",1,[[3,4,1,1,3,1,0,0]]], // f9c5240b6791
   // end ["com4","__unassigned__"]
   // ["com4","derm-allergic"]
   ["com4","derm-allergic",0,[[17,4,1,0,3,0,0,0],[1,4,1,1,3,1,0,0]]], // a75c784b1b2f
@@ -645,19 +645,19 @@ const LEAVES = [
   ["com4","derm-autoimmune",0,[[18,4,1,0,3,0,0,0]]], // a4bb6ffecb45
   // end ["com4","derm-autoimmune"]
   // ["com4","derm-bacterial"]
-  ["com4","derm-bacterial",0,[[16,4,1,0,3,0,0,0]]], // f30b185c0d8b
+  ["com4","derm-bacterial",1,[[15,4,1,0,3,0,0,0]]], // 153c7f5c0c69
   // end ["com4","derm-bacterial"]
   // ["com4","derm-endocrine"]
-  ["com4","derm-endocrine",0,[[26,4,1,0,3,0,0,0]]], // d0f15676c1d3
+  ["com4","derm-endocrine",1,[[25,4,1,0,3,0,0,0]]], // d8b136fbc321
   // end ["com4","derm-endocrine"]
   // ["com4","derm-fungal"]
   ["com4","derm-fungal",0,[[16,4,1,0,3,0,0,0]]], // a5de57a0bafd
   // end ["com4","derm-fungal"]
   // ["com4","derm-intro"]
-  ["com4","derm-intro",0,[[9,4,1,0,3,0,0,0]]], // 2acb65f36e0e
+  ["com4","derm-intro",1,[[8,4,1,0,3,0,0,0]]], // 8387193b7fc8
   // end ["com4","derm-intro"]
   // ["com4","derm-nutrition"]
-  ["com4","derm-nutrition",0,[[13,4,1,0,3,0,0,0]]], // a9a9ace4e49a
+  ["com4","derm-nutrition",1,[[12,4,1,0,3,0,0,0]]], // a020435801da
   // end ["com4","derm-nutrition"]
   // ["com4","derm-parasitic"]
   ["com4","derm-parasitic",0,[[14,4,1,0,3,0,0,0],[1,4,1,1,3,1,0,0]]], // 1a232a810fe5
@@ -681,10 +681,10 @@ const LEAVES = [
   ["com4","immune-drugs",0,[[15,4,1,0,3,0,0,0]]], // 81860c230097
   // end ["com4","immune-drugs"]
   // ["com4","peds-geri"]
-  ["com4","peds-geri",0,[[41,4,1,0,3,0,0,0],[11,4,1,1,3,1,0,0]]], // c3b4cfe8545c
+  ["com4","peds-geri",2,[[39,4,1,0,3,0,0,0],[11,4,1,1,3,1,0,0]]], // 58437fee526d
   // end ["com4","peds-geri"]
   // ["com4","sle"]
-  ["com4","sle",0,[[22,4,1,0,3,0,0,0],[4,4,1,1,3,1,0,0]]], // f318a89c2fca
+  ["com4","sle",1,[[21,4,1,0,3,0,0,0],[4,4,1,1,3,1,0,0]]], // eb96eedbc70e
   // end ["com4","sle"]
   // ["com5","cve"]
   ["com5","cve",0,[[19,4,1,0,3,0,0,0],[3,4,1,1,3,1,0,0]]], // 18ed8acf9abb
@@ -699,10 +699,10 @@ const LEAVES = [
   ["com5","rabies",0,[[19,4,1,0,3,0,0,0]]], // 837920326935
   // end ["com5","rabies"]
   // ["com5","sporo-crypto"]
-  ["com5","sporo-crypto",0,[[18,4,1,0,3,0,0,0],[4,4,1,1,3,1,0,0]]], // 542f75335bfc
+  ["com5","sporo-crypto",1,[[17,4,1,0,3,0,0,0],[4,4,1,1,3,1,0,0]]], // 0230b6f3ba4f
   // end ["com5","sporo-crypto"]
   // ["com5","vaccine"]
-  ["com5","vaccine",0,[[21,4,1,0,3,0,0,0],[2,4,1,1,3,1,0,0]]], // 3707942c3861
+  ["com5","vaccine",1,[[20,4,1,0,3,0,0,0],[2,4,1,1,3,1,0,0]]], // 1e5de50395e0
   // end ["com5","vaccine"]
   // ["comp-repro-clinic","comp-repro-anatomy-cycle"]
   ["comp-repro-clinic","comp-repro-anatomy-cycle",0,[[4,5,1,1,3,1,0,0]]], // 9ca87a491cb6
@@ -825,7 +825,7 @@ const LEAVES = [
   ["epidemiology","epidem-lumpy-skin",0,[[11,5,1,0,0,1,0,0]]], // 1cfae70dbe82
   // end ["epidemiology","epidem-lumpy-skin"]
   // ["epidemiology","epidem-observational-study"]
-  ["epidemiology","epidem-observational-study",0,[[6,5,1,0,2,0,0,0],[22,5,1,0,2,1,0,0],[13,5,1,1,2,1,0,0]]], // b285528d24bc
+  ["epidemiology","epidem-observational-study",1,[[6,5,1,0,2,0,0,0],[22,5,1,0,2,1,0,0],[12,5,1,1,2,1,0,0]]], // 6e71e096d215
   // end ["epidemiology","epidem-observational-study"]
   // ["epidemiology","epidem-outbreak-investigation"]
   ["epidemiology","epidem-outbreak-investigation",0,[[8,5,1,0,2,0,0,0],[33,5,1,0,2,1,0,0],[8,5,1,1,2,1,0,0]]], // ed1317182804
@@ -849,7 +849,7 @@ const LEAVES = [
   ["equine-medicine","equine-anesthesia",0,[[6,5,1,0,2,0,0,0],[2,5,1,0,2,1,0,0],[11,5,1,1,2,1,0,0]]], // b5c0d16f32d7
   // end ["equine-medicine","equine-anesthesia"]
   // ["equine-medicine","equine-colic-bestfit"]
-  ["equine-medicine","equine-colic-bestfit",0,[[15,5,1,0,3,0,0,0],[14,5,1,0,3,0,["2569-1","both"],0],[6,5,1,0,3,1,0,0],[13,5,1,1,3,1,0,0]]], // 56970ba18dae
+  ["equine-medicine","equine-colic-bestfit",1,[[14,5,1,0,3,0,0,0],[14,5,1,0,3,0,["2569-1","both"],0],[6,5,1,0,3,1,0,0],[13,5,1,1,3,1,0,0]]], // aaf2ea43b397
   // end ["equine-medicine","equine-colic-bestfit"]
   // ["equine-medicine","equine-colic-surgery"]
   ["equine-medicine","equine-colic-surgery",0,[[4,5,1,1,0,1,0,0]]], // cad6ad299008
@@ -870,19 +870,19 @@ const LEAVES = [
   ["equine-medicine","equine-infectious",0,[[5,5,1,0,2,0,0,0],[16,5,1,0,2,1,0,0],[8,5,1,1,2,1,0,0]]], // 1784fb71cdc9
   // end ["equine-medicine","equine-infectious"]
   // ["equine-medicine","equine-intro"]
-  ["equine-medicine","equine-intro",0,[[19,5,1,0,3,0,0,0],[8,5,1,0,3,0,["2569-1","both"],0],[29,5,1,0,3,1,0,0],[31,5,1,1,3,1,0,0]]], // 054ad9a9bd7c
+  ["equine-medicine","equine-intro",1,[[19,5,1,0,3,0,0,0],[8,5,1,0,3,0,["2569-1","both"],0],[28,5,1,0,3,1,0,0],[31,5,1,1,3,1,0,0]]], // e2fd284bbc20
   // end ["equine-medicine","equine-intro"]
   // ["equine-medicine","equine-lameness"]
   ["equine-medicine","equine-lameness",0,[[4,5,1,0,2,1,0,0],[18,5,1,1,2,1,0,0]]], // 5810cf1a4c22
   // end ["equine-medicine","equine-lameness"]
   // ["equine-medicine","equine-nutrition"]
-  ["equine-medicine","equine-nutrition",0,[[31,5,1,0,3,0,0,0],[12,5,1,0,3,1,0,0],[14,5,1,1,3,1,0,0]]], // 37fa049684b3
+  ["equine-medicine","equine-nutrition",1,[[31,5,1,0,3,0,0,0],[12,5,1,0,3,1,0,0],[13,5,1,1,3,1,0,0]]], // 1d4f1ebc055f
   // end ["equine-medicine","equine-nutrition"]
   // ["equine-medicine","equine-ophth"]
   ["equine-medicine","equine-ophth",0,[[5,5,1,0,2,0,0,0],[8,5,1,0,2,1,0,0],[17,5,1,1,2,1,0,0]]], // 9fd931a447e2
   // end ["equine-medicine","equine-ophth"]
   // ["equine-medicine","equine-parasites"]
-  ["equine-medicine","equine-parasites",0,[[32,5,1,0,3,0,0,0],[19,5,1,0,3,1,0,0],[24,5,1,1,3,1,0,0]]], // c14f5a09f6c4
+  ["equine-medicine","equine-parasites",1,[[31,5,1,0,3,0,0,0],[19,5,1,0,3,1,0,0],[24,5,1,1,3,1,0,0]]], // 2ff998928b46
   // end ["equine-medicine","equine-parasites"]
   // ["equine-medicine","equine-poa"]
   ["equine-medicine","equine-poa",0,[[3,5,1,0,2,0,0,0],[10,5,1,0,2,1,0,0],[22,5,1,1,2,1,0,0]]], // d42e9a5a5329
@@ -891,7 +891,7 @@ const LEAVES = [
   ["equine-medicine","equine-pythium",0,[[7,5,1,0,2,0,0,0],[1,5,1,0,2,1,0,0]]], // 43a67310d4ca
   // end ["equine-medicine","equine-pythium"]
   // ["equine-medicine","equine-respi"]
-  ["equine-medicine","equine-respi",0,[[7,5,1,0,3,0,0,0],[25,5,1,0,3,1,0,0],[12,5,1,1,3,1,0,0]]], // 290fc1d750c4
+  ["equine-medicine","equine-respi",1,[[7,5,1,0,3,0,0,0],[24,5,1,0,3,1,0,0],[12,5,1,1,3,1,0,0]]], // 9aa1a994a586
   // end ["equine-medicine","equine-respi"]
   // ["equine-medicine","equine-surgery-wound"]
   ["equine-medicine","equine-surgery-wound",0,[[9,5,1,0,2,0,0,0],[17,5,1,0,2,1,0,0]]], // b17f681f40f1
@@ -927,7 +927,7 @@ const LEAVES = [
   ["equine-repro","eqrepro-postpartum",0,[[5,5,1,0,2,0,0,0],[2,5,1,0,2,1,0,0],[6,5,1,1,2,1,0,0]]], // 6eb0fbf982b3
   // end ["equine-repro","eqrepro-postpartum"]
   // ["equine-repro","eqrepro-pregnancy"]
-  ["equine-repro","eqrepro-pregnancy",0,[[28,5,1,0,2,0,0,0],[14,5,1,0,2,1,0,0],[72,5,1,1,2,1,0,0]]], // f265de8c80bb
+  ["equine-repro","eqrepro-pregnancy",1,[[27,5,1,0,2,0,0,0],[14,5,1,0,2,1,0,0],[72,5,1,1,2,1,0,0]]], // 58911ecfb4a1
   // end ["equine-repro","eqrepro-pregnancy"]
   // ["equine-repro","eqrepro-stallion-infect"]
   ["equine-repro","eqrepro-stallion-infect",0,[[10,5,1,0,2,0,0,0],[1,5,1,0,2,1,0,0],[18,5,1,1,2,1,0,0]]], // 3cae18223e8d
@@ -936,10 +936,10 @@ const LEAVES = [
   ["equine-repro","eqrepro-surgery",0,[[6,5,1,0,2,0,0,0],[10,5,1,0,2,1,0,0],[8,5,1,1,2,1,0,0]]], // d1347c176847
   // end ["equine-repro","eqrepro-surgery"]
   // ["exotic","bird-infect"]
-  ["exotic","bird-infect",0,[[8,4,1,0,3,0,0,0],[16,4,1,1,3,1,0,0]]], // 213851a251b8
+  ["exotic","bird-infect",1,[[8,4,1,0,3,0,0,0],[15,4,1,1,3,1,0,0]]], // 99624dd8d380
   // end ["exotic","bird-infect"]
   // ["exotic","bird-noninfect"]
-  ["exotic","bird-noninfect",0,[[17,4,1,0,3,0,0,0],[6,4,1,1,3,1,0,0]]], // 9cd5532d95cd
+  ["exotic","bird-noninfect",1,[[16,4,1,0,3,0,0,0],[6,4,1,1,3,1,0,0]]], // 317335c2dcb3
   // end ["exotic","bird-noninfect"]
   // ["exotic","chicken"]
   ["exotic","chicken",0,[[3,4,0,1,0,0,0,0]]], // 29646ca6c06d
@@ -954,25 +954,25 @@ const LEAVES = [
   ["exotic","hamster-gerbil",0,[[6,4,0,1,0,0,0,0]]], // c266f792422f
   // end ["exotic","hamster-gerbil"]
   // ["exotic","rabbit"]
-  ["exotic","rabbit",0,[[19,4,0,1,0,0,0,0]]], // 2eccb8b32849
+  ["exotic","rabbit",1,[[18,4,0,1,0,0,0,0]]], // 7e19f45ee8b1
   // end ["exotic","rabbit"]
   // ["exotic","reptile"]
   ["exotic","reptile",0,[[6,4,1,1,3,1,0,0]]], // ea0f8585fdf9
   // end ["exotic","reptile"]
   // ["exotic","sugar-glider-hedgehog"]
-  ["exotic","sugar-glider-hedgehog",0,[[15,4,0,1,0,0,0,0]]], // 86118b557cfd
+  ["exotic","sugar-glider-hedgehog",1,[[14,4,0,1,0,0,0,0]]], // e63360b2288a
   // end ["exotic","sugar-glider-hedgehog"]
   // ["exotic","wildlife-career"]
   ["exotic","wildlife-career",0,[[5,4,1,0,3,0,0,0],[1,4,1,1,3,1,0,0]]], // 2942e53a5052
   // end ["exotic","wildlife-career"]
   // ["exotic","zoo-vet"]
-  ["exotic","zoo-vet",0,[[21,4,1,0,3,0,0,0],[3,4,1,1,3,1,0,0]]], // d1060984e102
+  ["exotic","zoo-vet",1,[[20,4,1,0,3,0,0,0],[3,4,1,1,3,1,0,0]]], // ec3077e12696
   // end ["exotic","zoo-vet"]
   // ["food-industry","fiqc-aquatic"]
   ["food-industry","fiqc-aquatic",0,[[43,5,1,0,2,0,0,0]]], // 0ff19bdc9177
   // end ["food-industry","fiqc-aquatic"]
   // ["food-industry","fiqc-feed-qc"]
-  ["food-industry","fiqc-feed-qc",0,[[18,5,1,0,1,0,0,0],[9,5,1,0,1,0,["2569-1","midterm"],0],[42,5,1,0,1,1,0,0],[2,5,1,1,1,1,0,0]]], // aebe5bfebf32
+  ["food-industry","fiqc-feed-qc",2,[[18,5,1,0,1,0,0,0],[9,5,1,0,1,0,["2569-1","midterm"],0],[40,5,1,0,1,1,0,0],[2,5,1,1,1,1,0,0]]], // 46e1f9d688f2
   // end ["food-industry","fiqc-feed-qc"]
   // ["food-industry","fiqc-haccp"]
   ["food-industry","fiqc-haccp",0,[[9,5,1,0,2,0,0,0],[37,5,1,0,2,1,0,0]]], // bded4a40faa9
@@ -981,7 +981,7 @@ const LEAVES = [
   ["food-industry","fiqc-intro",0,[[15,5,1,0,1,0,0,0],[9,5,1,0,1,0,["2569-1","midterm"],0],[1,5,1,0,1,1,0,0],[4,5,1,1,1,1,0,0]]], // f881dc2109d4
   // end ["food-industry","fiqc-intro"]
   // ["food-industry","fiqc-livestock-qc"]
-  ["food-industry","fiqc-livestock-qc",0,[[23,5,1,0,1,0,0,0],[9,5,1,0,1,0,["2569-1","midterm"],0],[23,5,1,0,1,1,0,0],[11,5,1,1,1,1,0,0]]], // e742aafc0e59
+  ["food-industry","fiqc-livestock-qc",1,[[23,5,1,0,1,0,0,0],[9,5,1,0,1,0,["2569-1","midterm"],0],[23,5,1,0,1,1,0,0],[10,5,1,1,1,1,0,0]]], // 778cbd077dd1
   // end ["food-industry","fiqc-livestock-qc"]
   // ["food-industry","fiqc-poultry-export"]
   ["food-industry","fiqc-poultry-export",0,[[10,5,1,0,2,0,0,0],[43,5,1,0,2,1,0,0],[2,5,1,1,2,1,0,0]]], // cf8ec97cbfc0
@@ -1155,7 +1155,7 @@ const LEAVES = [
   ["milk-meat-hygiene","meat-hygiene-intro",0,[[11,5,1,0,2,1,0,0],[7,5,1,1,2,1,0,0]]], // 21a2e6f869ec
   // end ["milk-meat-hygiene","meat-hygiene-intro"]
   // ["milk-meat-hygiene","meat-microbiology"]
-  ["milk-meat-hygiene","meat-microbiology",0,[[38,5,1,0,2,1,0,0],[21,5,1,1,2,1,0,0]]], // 640869e3ef28
+  ["milk-meat-hygiene","meat-microbiology",1,[[38,5,1,0,2,1,0,0],[20,5,1,1,2,1,0,0]]], // 75abbb1f4827
   // end ["milk-meat-hygiene","meat-microbiology"]
   // ["milk-meat-hygiene","meat-molecular"]
   ["milk-meat-hygiene","meat-molecular",0,[[5,5,1,0,2,1,0,0],[5,5,1,1,2,1,0,0]]], // 8c475986a6d4
@@ -1164,7 +1164,7 @@ const LEAVES = [
   ["milk-meat-hygiene","meat-pest-control",0,[[7,5,1,0,2,1,0,0],[18,5,1,1,2,1,0,0]]], // 178b408f8ccb
   // end ["milk-meat-hygiene","meat-pest-control"]
   // ["milk-meat-hygiene","meat-quality"]
-  ["milk-meat-hygiene","meat-quality",0,[[7,5,1,0,2,1,0,0],[3,5,1,1,2,1,0,0]]], // 2470882abc48
+  ["milk-meat-hygiene","meat-quality",1,[[6,5,1,0,2,1,0,0],[3,5,1,1,2,1,0,0]]], // 66ef85d4c4cf
   // end ["milk-meat-hygiene","meat-quality"]
   // ["milk-meat-hygiene","meat-seafood"]
   ["milk-meat-hygiene","meat-seafood",0,[[25,5,1,0,2,1,0,0],[14,5,1,1,2,1,0,0]]], // 59f4d478099e
@@ -1173,7 +1173,7 @@ const LEAVES = [
   ["milk-meat-hygiene","meat-slaughter",0,[[23,5,1,0,2,1,0,0],[19,5,1,1,2,1,0,0]]], // ec22e842fec4
   // end ["milk-meat-hygiene","meat-slaughter"]
   // ["milk-meat-hygiene","meat-storage"]
-  ["milk-meat-hygiene","meat-storage",0,[[11,5,1,0,2,1,0,0],[10,5,1,1,2,1,0,0]]], // 36680dd6b408
+  ["milk-meat-hygiene","meat-storage",1,[[11,5,1,0,2,1,0,0],[9,5,1,1,2,1,0,0]]], // 0230ee29d2e3
   // end ["milk-meat-hygiene","meat-storage"]
   // ["milk-meat-hygiene","milk-biosec-dairy"]
   ["milk-meat-hygiene","milk-biosec-dairy",0,[[8,5,1,0,1,0,0,0],[11,5,1,0,1,1,0,0],[13,5,1,1,1,1,0,0]]], // fb02bb31bb0c
@@ -1182,7 +1182,7 @@ const LEAVES = [
   ["milk-meat-hygiene","milk-borne-pathogens",0,[[29,5,1,0,1,0,0,0],[10,5,1,0,1,1,0,0],[5,5,1,1,1,1,0,0]]], // 371372083d95
   // end ["milk-meat-hygiene","milk-borne-pathogens"]
   // ["milk-meat-hygiene","milk-cleaning"]
-  ["milk-meat-hygiene","milk-cleaning",0,[[5,5,1,0,3,0,0,0],[52,5,1,0,3,1,0,0],[16,5,1,1,3,1,0,0]]], // dc4b93745fa9
+  ["milk-meat-hygiene","milk-cleaning",2,[[5,5,1,0,3,0,0,0],[50,5,1,0,3,1,0,0],[16,5,1,1,3,1,0,0]]], // 9601daef7047
   // end ["milk-meat-hygiene","milk-cleaning"]
   // ["milk-meat-hygiene","milk-industry-std"]
   ["milk-meat-hygiene","milk-industry-std",0,[[27,5,1,0,1,0,0,0],[14,5,1,0,1,1,0,0],[22,5,1,1,1,1,0,0]]], // 9c7457212f34
@@ -1191,28 +1191,28 @@ const LEAVES = [
   ["milk-meat-hygiene","milk-mastitis",0,[[32,5,1,0,1,0,0,0],[43,5,1,0,1,1,0,0],[14,5,1,1,1,1,0,0]]], // 11f962e751fd
   // end ["milk-meat-hygiene","milk-mastitis"]
   // ["milk-meat-hygiene","milk-microbiology"]
-  ["milk-meat-hygiene","milk-microbiology",0,[[20,5,1,0,1,0,0,0],[51,5,1,0,1,1,0,0],[7,5,1,1,1,1,0,0]]], // 1feaddc2350c
+  ["milk-meat-hygiene","milk-microbiology",2,[[20,5,1,0,1,0,0,0],[49,5,1,0,1,1,0,0],[7,5,1,1,1,1,0,0]]], // 54edc8a8d290
   // end ["milk-meat-hygiene","milk-microbiology"]
   // ["milk-meat-hygiene","milk-overview"]
-  ["milk-meat-hygiene","milk-overview",0,[[14,5,1,0,1,0,0,0],[13,5,1,0,1,1,0,0],[1,5,1,1,1,1,0,0]]], // 13a83f1d4b7d
+  ["milk-meat-hygiene","milk-overview",1,[[14,5,1,0,1,0,0,0],[13,5,1,0,1,1,0,0]]], // 00f2a4b1f2f2
   // end ["milk-meat-hygiene","milk-overview"]
   // ["milk-meat-hygiene","milk-processing"]
-  ["milk-meat-hygiene","milk-processing",0,[[32,5,1,0,1,0,0,0],[55,5,1,0,1,1,0,0],[18,5,1,1,1,1,0,0]]], // 42e6285f8400
+  ["milk-meat-hygiene","milk-processing",2,[[32,5,1,0,1,0,0,0],[54,5,1,0,1,1,0,0],[17,5,1,1,1,1,0,0]]], // 0462b58f467e
   // end ["milk-meat-hygiene","milk-processing"]
   // ["milk-meat-hygiene","milk-products-storage"]
-  ["milk-meat-hygiene","milk-products-storage",0,[[15,5,1,0,1,0,0,0],[2,5,1,0,1,1,0,0]]], // dbc16bf01045
+  ["milk-meat-hygiene","milk-products-storage",1,[[14,5,1,0,1,0,0,0],[2,5,1,0,1,1,0,0]]], // 9a7157957a33
   // end ["milk-meat-hygiene","milk-products-storage"]
   // ["milk-meat-hygiene","milk-quality-composition"]
-  ["milk-meat-hygiene","milk-quality-composition",0,[[29,5,1,0,1,0,0,0],[44,5,1,0,1,1,0,0],[19,5,1,1,1,1,0,0]]], // 78cf06350a2f
+  ["milk-meat-hygiene","milk-quality-composition",1,[[29,5,1,0,1,0,0,0],[44,5,1,0,1,1,0,0],[18,5,1,1,1,1,0,0]]], // eca8b7c909cb
   // end ["milk-meat-hygiene","milk-quality-composition"]
   // ["milk-meat-hygiene","milk-quality-determination"]
-  ["milk-meat-hygiene","milk-quality-determination",0,[[29,5,1,0,1,0,0,0],[53,5,1,0,1,1,0,0],[12,5,1,1,1,1,0,0]]], // 81610c7e6f89
+  ["milk-meat-hygiene","milk-quality-determination",4,[[26,5,1,0,1,0,0,0],[52,5,1,0,1,1,0,0],[12,5,1,1,1,1,0,0]]], // d5dcd8aef652
   // end ["milk-meat-hygiene","milk-quality-determination"]
   // ["milk-meat-hygiene","milk-raw-std"]
   ["milk-meat-hygiene","milk-raw-std",0,[[28,5,1,0,1,0,0,0],[26,5,1,0,1,1,0,0],[13,5,1,1,1,1,0,0]]], // 9814c11d1aa4
   // end ["milk-meat-hygiene","milk-raw-std"]
   // ["milk-meat-hygiene","milk-raw-storage"]
-  ["milk-meat-hygiene","milk-raw-storage",0,[[20,5,1,0,1,0,0,0],[21,5,1,0,1,1,0,0],[23,5,1,1,1,1,0,0]]], // 5ce41e51aa08
+  ["milk-meat-hygiene","milk-raw-storage",1,[[20,5,1,0,1,0,0,0],[21,5,1,0,1,1,0,0],[22,5,1,1,1,1,0,0]]], // 213049fae35e
   // end ["milk-meat-hygiene","milk-raw-storage"]
   // ["one-health","oh-amr"]
   ["one-health","oh-amr",0,[[15,5,1,0,2,0,0,0],[11,5,1,0,2,1,0,0],[3,5,1,1,2,1,0,0]]], // 35c3dc288aa4
@@ -1278,7 +1278,7 @@ const LEAVES = [
   ["poa-clinical","poa-vomiting",0,[[14,5,1,0,0,0,["2569-1","continuous"],0]]], // df04910efe2c
   // end ["poa-clinical","poa-vomiting"]
   // ["poultry","avian-drugs"]
-  ["poultry","avian-drugs",0,[[1,4,1,0,3,0,0,0],[11,4,1,1,3,1,0,0]]], // 84e87b37134e
+  ["poultry","avian-drugs",1,[[1,4,1,0,3,0,0,0],[10,4,1,1,3,1,0,0]]], // 5ae81fb4eaec
   // end ["poultry","avian-drugs"]
   // ["poultry","avian-zoonosis"]
   ["poultry","avian-zoonosis",0,[[1,4,1,0,3,0,0,0],[9,4,1,1,3,1,0,0]]], // 1d6c8dccb736
@@ -1287,7 +1287,7 @@ const LEAVES = [
   ["poultry","biosecurity",2,[[1,4,1,0,3,0,0,0],[17,4,1,1,3,1,0,0]]], // 95a0deee0bab
   // end ["poultry","biosecurity"]
   // ["poultry","first-week-mortality"]
-  ["poultry","first-week-mortality",0,[[17,4,1,1,3,1,0,0]]], // de045fc10508
+  ["poultry","first-week-mortality",1,[[16,4,1,1,3,1,0,0]]], // 489967a6744d
   // end ["poultry","first-week-mortality"]
   // ["poultry","mahahon-poultry-biosec"]
   ["poultry","mahahon-poultry-biosec",0,[[8,4,1,0,3,0,0,0]]], // bdb6683d7131
@@ -1317,7 +1317,7 @@ const LEAVES = [
   ["poultry","quality-assurance",0,[[1,4,1,0,3,0,0,0],[14,4,1,1,3,1,0,0]]], // 164c5c6a3564
   // end ["poultry","quality-assurance"]
   // ["poultry","uncertain-scope"]
-  ["poultry","uncertain-scope",11,[[41,4,0,1,0,0,0,0]]], // 52d52940fdc7
+  ["poultry","uncertain-scope",12,[[40,4,0,1,0,0,0,0]]], // aa3714daa555
   // end ["poultry","uncertain-scope"]
   // ["practrum","animal-nutrition"]
   ["practrum","animal-nutrition",0,[[5,4,1,0,3,0,0,0]]], // ef03cf429824
@@ -1581,7 +1581,7 @@ const LEAVES = [
   ["surg3","oral-wiring",0,[[1,4,1,1,3,1,0,0]]], // a63743660466
   // end ["surg3","oral-wiring"]
   // ["surg3","ortho-exam"]
-  ["surg3","ortho-exam",0,[[6,4,1,1,3,1,0,0]]], // 5bb8ee8a58f4
+  ["surg3","ortho-exam",1,[[5,4,1,1,3,1,0,0]]], // 1c3080bed466
   // end ["surg3","ortho-exam"]
   // ["surg3","pinning"]
   ["surg3","pinning",0,[[2,4,1,1,3,1,0,0]]], // 6fba2d5d33ae
@@ -1617,7 +1617,7 @@ const LEAVES = [
   ["swine-clinic","swine-pcv2",1,[[10,5,1,0,2,1,0,0],[4,5,1,1,2,1,0,0]]], // 09599d34bfac
   // end ["swine-clinic","swine-pcv2"]
   // ["swine-clinic","swine-pornchalit-set"]
-  ["swine-clinic","swine-pornchalit-set",1,[[13,5,1,0,1,0,0,0],[28,5,1,0,1,1,0,0],[20,5,1,1,1,1,0,0]]], // 51e7b53cd575
+  ["swine-clinic","swine-pornchalit-set",2,[[13,5,1,0,1,0,0,0],[27,5,1,0,1,1,0,0],[20,5,1,1,1,1,0,0]]], // de08f53353bf
   // end ["swine-clinic","swine-pornchalit-set"]
   // ["swine-clinic","swine-prv-je"]
   ["swine-clinic","swine-prv-je",0,[[8,5,1,0,2,1,0,0],[17,5,1,1,2,1,0,0]]], // ce879d09d7fd
@@ -1794,13 +1794,13 @@ const LEAVES = [
   ["vca","anatomy",1,[[7,5,1,1,3,1,0,0]]], // 941d2f9ae767
   // end ["vca","anatomy"]
   // ["vca","aquatic"]
-  ["vca","aquatic",15,[[31,5,1,0,3,0,0,0],[70,5,1,1,3,1,0,0]]], // 27def9e092ef
+  ["vca","aquatic",17,[[29,5,1,0,3,0,0,0],[70,5,1,1,3,1,0,0]]], // 72c53bec6a79
   // end ["vca","aquatic"]
   // ["vca","clinical-pathology"]
   ["vca","clinical-pathology",1,[[17,5,1,0,3,0,0,0],[13,5,1,1,3,1,0,0]]], // 6a256272d41a
   // end ["vca","clinical-pathology"]
   // ["vca","dogcat"]
-  ["vca","dogcat",41,[[66,5,1,0,3,0,0,0],[271,5,1,1,3,1,0,0]]], // df419ed6dbe0
+  ["vca","dogcat",46,[[63,5,1,0,3,0,0,0],[269,5,1,1,3,1,0,0]]], // df8f2b5a9e40
   // end ["vca","dogcat"]
   // ["vca","epidemiology"]
   ["vca","epidemiology",0,[[1,5,1,0,3,0,0,0],[12,5,1,1,3,1,0,0]]], // 69b52b3fcde5
@@ -1809,7 +1809,7 @@ const LEAVES = [
   ["vca","equine",19,[[29,5,1,0,3,0,0,0],[80,5,1,1,3,1,0,0]]], // d0e67474a9fa
   // end ["vca","equine"]
   // ["vca","exotic"]
-  ["vca","exotic",13,[[32,5,1,0,3,0,0,0],[58,5,1,1,3,1,0,0]]], // f55a0a640e4c
+  ["vca","exotic",15,[[30,5,1,0,3,0,0,0],[58,5,1,1,3,1,0,0]]], // 236610e4ab64
   // end ["vca","exotic"]
   // ["vca","food-hygiene"]
   ["vca","food-hygiene",1,[[14,5,1,1,3,1,0,0]]], // a72b7e75e87b
@@ -1842,16 +1842,16 @@ const LEAVES = [
   ["vca","pharmacology",3,[[18,5,1,1,3,1,0,0]]], // 60a81047c6f9
   // end ["vca","pharmacology"]
   // ["vca","poultry"]
-  ["vca","poultry",0,[[76,5,1,0,3,0,0,0],[13,5,1,1,3,1,0,0]]], // 06a330dec7f2
+  ["vca","poultry",3,[[73,5,1,0,3,0,0,0],[13,5,1,1,3,1,0,0]]], // 557a06617a05
   // end ["vca","poultry"]
   // ["vca","ruminant"]
-  ["vca","ruminant",2,[[72,5,1,0,3,0,0,0],[17,5,1,1,3,1,0,0]]], // c1c875cd68c5
+  ["vca","ruminant",6,[[68,5,1,0,3,0,0,0],[17,5,1,1,3,1,0,0]]], // 8c5658dd318f
   // end ["vca","ruminant"]
   // ["vca","surgery"]
   ["vca","surgery",14,[[85,5,1,1,3,1,0,0]]], // df83ad8e6e81
   // end ["vca","surgery"]
   // ["vca","swine"]
-  ["vca","swine",19,[[46,5,1,0,3,0,0,0],[109,5,1,1,3,1,0,0]]], // d2e7544c1846
+  ["vca","swine",24,[[41,5,1,0,3,0,0,0],[109,5,1,1,3,1,0,0]]], // c8d9dceefd4e
   // end ["vca","swine"]
   // ["vca","theriogenology"]
   ["vca","theriogenology",6,[[28,5,1,1,3,1,0,0]]], // fda1aa59c207
@@ -2064,7 +2064,7 @@ const LEAVES = [
   ["zoonoses","zoo-outbreak",0,[[12,5,1,0,1,1,0,0]]], // 2ee71e14d52b
   // end ["zoonoses","zoo-outbreak"]
   // ["zoonoses","zoo-prion"]
-  ["zoonoses","zoo-prion",0,[[4,5,1,0,2,0,0,0],[9,5,1,0,2,1,0,0],[12,5,1,1,2,1,0,0]]], // 69419baa3e15
+  ["zoonoses","zoo-prion",2,[[4,5,1,0,2,0,0,0],[9,5,1,0,2,1,0,0],[10,5,1,1,2,1,0,0]]], // eb90880d4ad0
   // end ["zoonoses","zoo-prion"]
   // ["zoonoses","zoo-protozoal"]
   ["zoonoses","zoo-protozoal",0,[[11,5,1,0,1,1,0,0],[17,5,1,1,1,1,0,0]]], // caaa1b59226c
