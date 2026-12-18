@@ -26,8 +26,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 /** The course documents sit behind one row of the schedule page: open it. */
-async function openDocs(page) {
-  const section = page.getByRole('region', { name: /ประมวลรายวิชาและตารางสอน ปี 5/ });
+async function openDocs(page, term = '') {
+  const section = page.getByRole('region', { name: `ประมวลรายวิชาและตารางสอน ปี 5${term ? ` ${term}` : ''}`, exact: true });
   await section.locator('summary').click();
   await expect(section.locator('li').first()).toBeVisible();
   return section;
@@ -51,6 +51,36 @@ test('the schedule page lists every course with its syllabus and teaching timeta
     await expect(section.getByRole('button', { name: `ประมวลรายวิชา ${name}`, exact: true })).toBeVisible();
     await expect(section.getByRole('button', { name: `ตารางสอน ${name}`, exact: true })).toBeVisible();
   }
+});
+
+test.describe('documents for the next term', () => {
+  test.use({ pinCalendar: false });
+
+  test('year 5 can open the RAVB syllabus and timetable while keeping term 1 documents', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-13T12:00:00+07:00'));
+    await page.goto('/app/schedule');
+    const terms = page.getByRole('region', { name: /ประมวลรายวิชาและตารางสอน ปี 5/ });
+    await expect(terms).toHaveCount(2);
+    await expect(terms.first().locator('summary')).toContainText('ภาคการศึกษาปลาย 2569');
+    const section = await openDocs(page, 'ภาคการศึกษาปลาย 2569');
+    await expect(section.locator('summary')).toContainText('ภาคการศึกษาปลาย 2569');
+    await expect(section.locator('li')).toHaveCount(1);
+    await expect(section.getByText('3100-508', { exact: true })).toBeVisible();
+
+    const name = 'วิทยาศาสตร์ชีวภาพทางสัตวแพทย์ขั้นสูง';
+    for (const kind of ['ประมวลรายวิชา', 'ตารางสอน']) {
+      const { dialog, preview } = await open(page, kind, name);
+      await expect(preview).toHaveAttribute('data-layout', 'clean');
+      await dialog.getByRole('button', { name: 'ปิด' }).click();
+      await expect(dialog).toBeHidden();
+    }
+
+    const archive = await openDocs(page, 'ภาคการศึกษาต้น 2569');
+    await expect(archive.locator('li')).toHaveCount(COURSES.length);
+    const { dialog, preview } = await open(page, 'ตารางสอน', COURSES[0][1]);
+    await expect(preview).toHaveAttribute('data-layout', 'clean');
+    await expect(dialog.getByRole('button', { name: 'ปิด' })).toBeVisible();
+  });
 });
 
 // A page the layout check finds tight has text off the page, cut, or run

@@ -179,7 +179,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
           <button type="button" className={`vmx-lang-btn${lang === 'en' ? ' is-on' : ''}`} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
         </div>
         {useTimer && (
-          <ExamClock deadline={questionDeadline} writing={currentQ?.type === 'essay' || currentQ?.type === 'short'} />
+          <ExamClock announce deadline={questionDeadline} writing={currentQ?.type === 'essay' || currentQ?.type === 'short'} />
         )}
         {revealAnswer && (() => {
           // Running tally over auto-gradable answered questions — the

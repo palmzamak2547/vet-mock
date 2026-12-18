@@ -30,18 +30,31 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
   // the previous account (a load, a create) is dropped.
   const [listOwner, setListOwner] = useState(user.id);
   const ownerRef = useRef(user.id);
+  const groupLoadRef = useRef(null);
   const stillFor = (owner) => ownerRef.current === owner;
 
   const load = async () => {
     const owner = user.id;
     if (!stillFor(owner)) return;
+    const createdDuringLoad = new Map();
+    groupLoadRef.current = createdDuringLoad;
+    const isCurrent = () => stillFor(owner) && groupLoadRef.current === createdDuringLoad;
     setLoading(true);
     setLoadError('');
     try {
       const rows = await getMyGroups(owner);
-      if (stillFor(owner)) setGroups(rows);
-    } catch (e) { if (stillFor(owner)) setLoadError(thaiError(e, 'โหลดกลุ่มไม่สำเร็จ')); }
-    finally { if (stillFor(owner)) setLoading(false); }
+      if (!isCurrent()) return;
+      // A reply begun before a create can still hold the earlier membership list.
+      const listedIds = new Set(rows.map((row) => row.id));
+      const created = [...createdDuringLoad.values()].filter((row) => !listedIds.has(row.id));
+      setGroups([...rows, ...created]);
+    } catch (e) { if (isCurrent()) setLoadError(thaiError(e, 'โหลดกลุ่มไม่สำเร็จ')); }
+    finally {
+      if (isCurrent()) {
+        groupLoadRef.current = null;
+        setLoading(false);
+      }
+    }
   };
 
   useEffect(() => {
@@ -68,9 +81,9 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
     try {
       const g = await createGroup(newName.trim(), owner);
       if (!stillFor(owner)) return;
-      // From the latest list, not the one this render captured: a first load
-      // that lands while the create is out must not be overwritten.
-      setGroups((prev) => [...prev, { ...g, role: 'admin' }]);
+      const row = { ...g, role: 'admin' };
+      groupLoadRef.current?.set(row.id, row);
+      setGroups((prev) => prev.some((group) => group.id === row.id) ? prev : [...prev, row]);
       setNewName(''); setShowCreate(false);
       alertDialog(`สร้างกลุ่ม "${g.name}" สำเร็จ!\nรหัสกลุ่ม: ${g.code}\n\nส่งรหัสนี้ให้เพื่อนเพื่อเข้าร่วมกลุ่ม`);
     } catch (e) { if (stillFor(owner)) setError(thaiError(e, 'ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง')); }

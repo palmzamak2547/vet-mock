@@ -4,7 +4,13 @@
 // a course does not follow the convention.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { yearFromCourseNo, termOf, buildManifest } from '../../scripts/mcv-manifest.mjs';
+import { yearFromCourseNo, termOf, buildManifest, subjectForCourse } from '../../scripts/mcv-manifest.mjs';
+
+test('MyCourseVille files for 3100508 go to the RAVB subject even when the curriculum prints a hyphen', () => {
+  assert.equal(subjectForCourse('3100508'), 'rec-adv-bioscience');
+  assert.equal(subjectForCourse('3100508.01'), 'rec-adv-bioscience');
+  assert.equal(subjectForCourse('2302171'), '2302171');
+});
 
 test('the fifth digit of a faculty course number is the study year', () => {
   // Verified against this account's own nine terms rather than assumed —

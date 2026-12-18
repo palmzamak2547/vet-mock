@@ -40,9 +40,8 @@
 //    don't have a Supabase JWT yet at this point in the flow)
 // ============================================================
 
-import { serve } from 'https://deno.land/std@0.208.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
-import { jwtVerify, createRemoteJWKSet } from 'https://esm.sh/jose@5.2.0';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
+import { jwtVerify, createRemoteJWKSet } from 'npm:jose@6.3.1';
 import {
   PRODUCTION_ORIGIN,
   isAllowedAppOrigin,
@@ -72,7 +71,7 @@ function jsonResponse(payload: unknown, status: number, origin: string | null) {
   });
 }
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   const origin = req.headers.get('origin');
 
   if (origin && !isAllowedAppOrigin(origin)) {

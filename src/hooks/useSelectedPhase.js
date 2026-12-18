@@ -5,11 +5,8 @@
 // student left off. Saved on its own it never moved: a กลางภาค picked in
 // September still scoped every set in late October, with the final four
 // weeks away. phaseState (lib/current-phase.js) settles it on load and every
-// minute while the app is open: a pick whose paper is over moves to the
-// paper current now, a pick for a paper still ahead stays, and where the
-// timetable has no paper to offer nothing is narrowed. vmx-phase-anchor is
-// when the pick was made and against which timetable, which is what tells a
-// stale pick from a fresh one.
+// minute while the app is open. Automatic picks follow the timetable, and
+// the anchor records whether the student chose a filter explicitly.
 //
 // Returns the phase every view narrows by (null when nothing is narrowed),
 // the setter for a pick, and the whole state for the lines that explain it.
@@ -25,10 +22,10 @@ export const PHASE_ANCHOR_KEY = 'vmx-phase-anchor';
 const TICK_MS = 60_000;
 
 // A scaffold year (ปี 6, rotations) has no papers to narrow by or announce.
-const settle = (stored, year) => phaseState(stored, year, new Date(),
+const settle = (stored, year, now = new Date()) => phaseState(stored, year, now,
   { phased: !YEARS.find((y) => y.id === Number(year))?.scaffold });
 const same = (a, b) => a.saved === b.saved && a.anchor === b.anchor && a.phase === b.phase
-  && a.filtered === b.filtered && a.reason === b.reason && a.current === b.current;
+  && a.filtered === b.filtered && a.reason === b.reason && a.status === b.status && a.current === b.current;
 
 export function useSelectedPhase(year) {
   const [state, setState] = useState(() => settle(
@@ -53,11 +50,11 @@ export function useSelectedPhase(year) {
     storage.set(PHASE_KEY, state.saved);
     storage.set(PHASE_ANCHOR_KEY, state.anchor);
   }, [state.saved, state.anchor]);
-  // Every pick, the student's or a flow's (a resumed set, the next exam's
-  // shortcut), is anchored to the moment it was made.
-  const setPhase = useCallback((next) => setState((s) => {
+  // A year switch settles its accompanying pick against the destination year.
+  const setPhase = useCallback((next, { manual = false, forYear = year } = {}) => setState((s) => {
     const saved = typeof next === 'function' ? next(s.filtered ? s.phase : null) : next;
-    return settle({ saved, anchor: phaseAnchor() }, year);
+    const now = new Date();
+    return settle({ saved, anchor: phaseAnchor(now, { manual }) }, forYear, now);
   }), [year]);
   return [state.filtered ? state.phase : null, setPhase, state];
 }

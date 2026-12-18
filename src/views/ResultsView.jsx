@@ -315,7 +315,7 @@ export default function ResultsView({
     if (!startExam) return;
     startExam({
       mode: 'quick', practiceMode: 'all', subject: ctxSubj || 'all', topic: ctxTopic || null,
-      questionCategory: 'all', numQuestions: n, useTimer: false, onlyPastPaper: pastOnly,
+      questionCategory: 'all', numQuestions: n, useTimer: false, onlyPastPaper: pastOnly, selectedPhase,
       // "อีก" means more, not again: a topic can hold fewer questions than the
       // row offers, and the set was padded with the ones just answered.
       excludeIds: new Set((questions || []).map((q) => `${q.subject}:${q.id}`)),
@@ -337,13 +337,13 @@ export default function ResultsView({
       // An exam rung is the whole subject: a paper is a subject, not one topic.
       startExam({
         mode: 'exam', practiceMode: 'all', subject: ctxSubj || 'all', topic: null, questionCategory: 'all',
-        numQuestions: step.count, useTimer: true, timePerQ: 60, onlyPastPaper: pastOnly,
+        numQuestions: step.count, useTimer: true, timePerQ: 60, onlyPastPaper: pastOnly, selectedPhase,
       });
       return;
     }
     startExam({
       mode: 'quick', practiceMode: 'all', subject: ctxSubj || 'all', topic: ctxTopic || null, questionCategory: 'all',
-      numQuestions: step.count, useTimer: step.useTimer, timePerQ: 60, onlyPastPaper: pastOnly,
+      numQuestions: step.count, useTimer: step.useTimer, timePerQ: 60, onlyPastPaper: pastOnly, selectedPhase,
       ...(id === 'understand' ? { gentle: true } : {}),
     });
   };
@@ -499,7 +499,7 @@ export default function ResultsView({
               <p className="vmx-score-frac">
                 {`ถูก ${score.correct} จาก ${autoQs.length} ข้อ${timeWords}${skipCount > 0 ? ` ข้าม ${skipCount} ข้อ` : ''}`}
               </p>
-              <div className="vmx-benchmark-container" aria-label={`เกณฑ์ซ้อมของแอป ${PRACTICE_PASS_PCT}% ทำได้ ${score.pct}%`}>
+              <div className="vmx-benchmark-container" role="img" aria-label={`เกณฑ์ซ้อมของแอป ${PRACTICE_PASS_PCT}% ทำได้ ${score.pct}%`}>
                 <div className="vmx-benchmark-track">
                   <div
                     className={`vmx-benchmark-fill vmx-fill-scaled ${reached ? 'is-pass' : 'is-review'}`}

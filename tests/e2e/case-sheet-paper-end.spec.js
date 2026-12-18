@@ -44,7 +44,7 @@ async function lastQuestionOfPaper(page) {
 async function resume(page) {
   await page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ }).click();
   await expect(page.locator('.vmx-exam-top-right .vmx-timer')).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('.vmx-sr-only[role="status"]')).toHaveText('ข้อ 2 จาก 2');
+  await expect(page.locator('#vmx-exam-position')).toHaveText('ข้อ 2 จาก 2');
 }
 
 async function openSheet(page) {
