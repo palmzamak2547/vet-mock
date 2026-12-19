@@ -766,7 +766,7 @@ export const QUESTIONS_Y5_SWINE_2026_B = [
       "Nasal mucus gland ในโพรงจมูก"
     ],
     "answer": 3,
-    "explain": "เชื้ออยู่ที่ nasal mucus gland ในโพรงจมูก ทำให้สร้างเมือกมากขึ้นและนำไปสู่ภาพ atrophic rhinitis กับ inclusion body rhinitis ส่วน alveolar macrophage เป็นเป้าหมายของ PRRSV และ Peyer patch เกี่ยวกับโรคทางเดินอาหาร",
+    "explain": "Porcine cytomegalovirus (beta-herpesvirus) เพิ่มจำนวนหลักที่ nasal mucous gland ในโพรงจมูก (และต่อม lacrimal/Harderian) ทำให้เกิด inclusion body rhinitis มีน้ำมูกและจาม และอาจโน้มนำให้เกิด atrophic rhinitis จากแบคทีเรียตามมา ส่วน alveolar macrophage เป็นเป้าหมายของ PRRSV และ Peyer patch เกี่ยวกับโรคทางเดินอาหาร",
     "verified": "Swine Medicine midterm essay recall (Vet 85)",
     "sourceType": "student-compilation",
     "examOrigin": "Swine Medicine midterm essay recall (Vet 85)"
