@@ -556,8 +556,8 @@ export const QB_PRACTRUM = [
     tags: ['lidocaine', 'duration'], type: 'mcq',
     q: 'ถ้าใช้ lidocaine จะต้องทำหัตถการภายในกี่นาที',
     options: ['15 นาที', '30 นาที', '90 นาที', '180 นาที', '360 นาที'],
-    answer: 3,
-    explain: 'Lidocaine 2% มี duration of action ~**180 นาที** (3 ชม.) ในการทำหัตถการ\n\n💡 Local anesthetic duration:\n• Lidocaine 1-2%: ~90-180 min (มี epinephrine จะนานกว่า)\n• Lidocaine + epi: 180-240 min\n• Bupivacaine: 4-6 hr (longer-lasting)\n• Procaine: 30-60 min (เก่ากว่า, จึงไม่นิยม)\n\n⚠️ ในวัว ใช้ lidocaine 2% ลำพังได้ดีพอเพราะหัตถการส่วนใหญ่ <3 ชม.\n\n💡 Max safe dose: adult cattle ≤ 250 ml of 2% lidocaine (line block)',
+    answer: 2,
+    explain: 'Lidocaine 2% onset เร็ว (5-10 นาที) duration ราว 60-120 นาที ควรทำหัตถการให้เสร็จภายในราว 90 นาที ถ้าผสม epinephrine จะนานขึ้นได้ถึงราว 3 ชม.',
     verified: 'pp\'s vet prac rum final85 p.2 Q5 — answer marked D' },
 
   { id: 2037, subject: 'practrum', topic: 'bovine-anesthesia', year: 4,
@@ -1122,10 +1122,10 @@ export const QB_PRACTRUM = [
   { id: 3041, subject: 'practrum', topic: 'mahahon-practrum-feed', year: 4,
     source: 'LINE teacher notes Field Practice 2026-05-05', sourceType: 'student-compilation',
     tags: ['concentrate', 'fiber', 'อ.น้ำ'], type: 'mcq',
-    q: 'อาหารข้น (concentrate) สำหรับวัวโต ควรมี crude fiber ขั้นต่ำเท่าไร',
+    q: 'สูตรอาหารรวม (total ration/TMR) ของวัวโต ควรมี crude fiber ขั้นต่ำเท่าไร เพื่อรักษา rumen function',
     options: ['8%', '12%', '15%', '18%', '25%'],
     answer: 3,
-    explain: 'ในภาคสนาม เยื่อใย 18% ถึงจะถือว่า concentrate ที่เหมาะสมสำหรับ ruminant, ป้องกัน SARA + รักษา rumen function, ถ้าน้อยกว่า rumen pH ตก',
+    explain: 'อาหารข้น (concentrate) นิยามว่ามี crude fiber < 18% ของ DM ส่วนอาหารหยาบ (roughage) มี CF > 18%; เยื่อใยขั้นต่ำ ~18% ที่ใช้ในภาคสนามจึงหมายถึงสูตรอาหารรวม เพื่อกัน SARA และรักษา rumen pH',
     verified: 'LINE teacher note (อ.น้ำ Field Practice 5 พ.ค.)' },
 
   { id: 3042, subject: 'practrum', topic: 'mahahon-practrum-feed', year: 4,
@@ -1157,12 +1157,12 @@ export const QB_PRACTRUM = [
     q: 'Urea (Non-Protein Nitrogen, NPN) มี protein equivalent กี่ % และใส่ในสูตรได้ไม่เกินกี่ %',
     options: [
       'PE 25%, ใส่ได้ไม่เกิน 1%',
-      'PE 47%, ใส่ได้ไม่เกิน 3%',
+      'PE ~280-290%, ใส่ได้ไม่เกิน 3%',
       'PE 60%, ใส่ได้ไม่เกิน 5%',
       'PE 100%, ใส่ได้ไม่เกิน 10%',
     ],
     answer: 1,
-    explain: 'Urea = NPN (ไม่ใช่ protein แท้) แต่ rumen microbe เปลี่ยนเป็น microbial protein ได้, protein equivalent ~47%, แต่ใส่ในสูตรได้ไม่เกิน 3% — เกินจะ urea toxicity (ammonia ขึ้นเลือด)',
+    explain: 'Urea (NPN) มี nitrogen ~46% เทียบเป็น crude protein equivalent ~281-288% (N × 6.25); rumen microbe ใช้สร้าง microbial protein ได้ แต่จำกัดการใช้ (ไม่เกิน ~3% ของอาหารข้น หรือไม่เกิน 1/3 ของ protein ทั้งหมด) เพื่อกัน ammonia toxicity',
     verified: 'LINE teacher note' },
 
   { id: 3045, subject: 'practrum', topic: 'mahahon-practrum-feed', year: 4,
