@@ -28,8 +28,8 @@ export const QUESTIONS_Y5_MILK_2026_B = [
       "Annular fold ที่รอยต่อของ gland cistern",
       "Myoepithelial cell ที่ล้อมรอบ alveolus"
     ],
-    "answer": 1,
-    "explain": "โครงสร้างที่กั้นไม่ให้น้ำนมไหลออกจาก teat cistern ลงสู่ teat canal คือ Furstenberg's rosette ซึ่งเป็นกลุ่มกล้ามเนื้อและเยื่อเมือกที่พับซ้อนกันคล้ายกลีบกุหลาบอยู่ที่รอยต่อระหว่าง teat cistern กับ teat canal นอกจากกั้นน้ำนมแล้วยังเป็นด่านกรองเชื้อไม่ให้ขึ้นสู่เต้านม ❌ ทำไมข้ออื่นผิด — annular fold เป็นรอยพับกั้นระหว่าง gland cistern กับ teat cistern คนละตำแหน่ง — myoepithelial cell รอบ alveolus ทำหน้าที่บีบไล่น้ำนมออก ไม่ได้กั้นการรั่ว — ในตำรากายวิภาคทั่วไปจะแยก teat sphincter ที่ล้อมรอบ streak canal ออกมาเป็นหูรูดอีกชั้นหนึ่ง แต่ในวิชานี้ชี้ที่ rosette เป็นตัวหลัก",
+    "answer": 0,
+    "explain": "Teat sphincter muscle ที่ล้อมรอบ teat canal (streak canal) หดตัวปิดช่องหัวนมระหว่างรอบรีด จึงกันน้ำนมรั่วออก ❌ Furstenberg's rosette เป็น mucosal folds ที่ปลายในของ teat canal ทำหน้าที่หลักเป็นด่านกันเชื้อและเป็นทางผ่านของ leukocyte ไม่ใช่กล้ามเนื้อหูรูด annular fold กั้นระหว่าง gland cistern กับ teat cistern ส่วน myoepithelial cell บีบไล่น้ำนมออก",
     "verified": "Milk Hygiene MID 85 น.2 — ทบทวนกับคำบรรยายกายวิภาคเต้านม cHediceYO_Y [23:08] และ [72:40] ที่เรียก Furstenberg's rosette ว่าเป็นกล้ามเนื้อและเป็นตัวกันน้ำนมไหล",
     "sourcePages": [{ "doc": "milk-hygiene-mid85", "edition": "143p", "page": 2 }],
     "sourceType": "student-compilation",
@@ -990,7 +990,7 @@ export const QUESTIONS_Y5_MILK_2026_B = [
     "topic": "milk-raw-storage",
     "year": 5,
     "type": "mcq",
-    "q": "ข้อกำหนดของสหภาพยุโรปกำหนดอุณหภูมิน้ำนมดิบใน cooling tank ไว้ไม่เกินเท่าใด",
+    "q": "ข้อกำหนดของสหภาพยุโรปกำหนดอุณหภูมิน้ำนมดิบใน cooling tank ที่ฟาร์ม กรณีที่ไม่ได้เก็บรวบรวมน้ำนมทุกวัน ไว้ไม่เกินเท่าใด",
     "options": [
       "4 องศาเซลเซียส",
       "6 องศาเซลเซียส",
@@ -998,7 +998,7 @@ export const QUESTIONS_Y5_MILK_2026_B = [
       "10 องศาเซลเซียส"
     ],
     "answer": 1,
-    "explain": "ข้อกำหนดของสหภาพยุโรปให้น้ำนมดิบใน cooling tank ไม่เกิน 6 องศาเซลเซียส ค่า 10 องศาจึงสูงเกินไป ส่วน 4 องศาเป็นเกณฑ์เมื่อไม่แปรรูปภายใน 48 ชั่วโมง",
+    "explain": "ตาม Regulation (EC) 853/2004 น้ำนมดิบที่ฟาร์มต้องทำให้เย็นทันทีไม่เกิน 8 องศาเซลเซียสถ้าเก็บรวบรวมทุกวัน และไม่เกิน 6 องศาเซลเซียสถ้าไม่ได้เก็บทุกวัน เมื่อรับเข้าโรงงานต้องทำให้เย็นไม่เกิน 6 องศาจนกว่าจะแปรรูป ส่วนระหว่างขนส่งถึงปลายทางต้องไม่เกิน 10 องศา",
     "verified": "Milk Hygiene MID 85 น.90",
     "sourcePages": [{ "doc": "milk-hygiene-mid85", "edition": "143p", "page": 90 }],
     "sourceType": "past-paper",
@@ -2151,7 +2151,7 @@ export const QUESTIONS_Y5_MILK_2026_B = [
     "topic": "milk-processing",
     "year": 5,
     "type": "mcq",
-    "q": "การทำ homogenization หลังการให้ความร้อนมีวัตถุประสงค์ใด",
+    "q": "เหตุใดจึงทำ homogenization หลังการให้ความร้อนแทนที่จะทำกับน้ำนมดิบ",
     "options": [
       "เพิ่มการกระจายตัวของไขมันนม",
       "คงสารอาหารที่สำคัญไว้ในน้ำนม",
@@ -2159,7 +2159,7 @@ export const QUESTIONS_Y5_MILK_2026_B = [
       "เพิ่มสุขลักษณะในการผลิตน้ำนมดิบ"
     ],
     "answer": 2,
-    "explain": "การโฮโมจิไนซ์ทำให้เม็ดไขมันเล็กลงและเพิ่มพื้นที่ผิวที่ lipase จะเข้าทำปฏิกิริยา ถ้าทำก่อนให้ความร้อนขณะที่ lipase ยังทำงานอยู่จะเกิดกลิ่นหืน การทำหลังความร้อนจึงเป็นการลดการเหม็นหืน ส่วนการกระจายตัวของไขมันเป็นผลของกระบวนการโดยรวม และเรื่องสุขลักษณะเป็นเหตุผลของการทำก่อนให้ความร้อน",
+    "explain": "Homogenization ลดขนาดเม็ดไขมันเพื่อไม่ให้ไขมันแยกชั้น แต่ก็เพิ่มพื้นที่ผิวให้ lipase เข้าย่อยได้ ถ้าทำกับน้ำนมดิบที่ lipase ยังทำงานจะเกิดกลิ่นหืนเร็ว จึงทำหลัง (หรือพร้อม) การให้ความร้อนที่ทำลาย lipase แล้ว เพื่อลดการเหม็นหืน",
     "verified": "Milk Hygiene MID 85 น.101",
     "sourcePages": [{ "doc": "milk-hygiene-mid85", "edition": "143p", "page": 101 }],
     "sourceType": "past-paper",
