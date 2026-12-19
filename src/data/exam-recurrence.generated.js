@@ -5086,13 +5086,6 @@ export const EXAM_RECURRENCE_CLUSTERS = [
   {
     "cohorts": [],
     "members": [
-      ["com3:1333", []],
-      ["com3:1540", []],
-    ],
-  },
-  {
-    "cohorts": [],
-    "members": [
       ["com3:1334", []],
       ["com3:1541", []],
     ],

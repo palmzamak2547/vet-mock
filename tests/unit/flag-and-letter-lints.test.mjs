@@ -33,7 +33,8 @@ test('no shuffled question names an option by its letter', () => {
   assert.equal(optionLetterCitations(q('→ E ผิด')).length, 0, 'no fifth option, no fifth letter');
   // Every question kept in order for its letters is a real multiple-choice question.
   const held = QB.filter((x) => x.noShuffle === true && optionLetterCitations(x).length);
-  assert.ok(held.length >= 35, `questions held in order for their letters (${held.length})`);
+  // 30 since the Dec 2026 answer-key fixes rewrote five of these explanations without option letters.
+  assert.ok(held.length >= 30, `questions held in order for their letters (${held.length})`);
   for (const x of held) assert.equal(x.type, 'mcq', `${x.subject}:${x.id}`);
   for (const k of LETTERS_ARE_CONTENT.keys()) assert.ok(QB.some((x) => `${x.subject}:${x.id}` === k), `${k} is in the bank`);
 });
