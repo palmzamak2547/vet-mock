@@ -407,16 +407,10 @@ export const QB_Y5_PATHO = [
     source: '1. Final Patho prac.pdf',
     examOrigin: 'Vet 81 Patho prac final · cross-validated by พี่ใหม่ Vet 81 update',
     tags: ['swine', 'enteritis', 'differential'], type: 'mcq',
-    q: 'เชื้อในข้อใดที่ ไม่ทำให้ เกิดลำไส้อักเสบในสุกร',
-    options: [
-      'Isospora suis, Porcine parvovirus, Salmonella spp.',
-      'Porcine circovirus type II, Clostridium difficile, Brachyspira pilosicoli',
-      'Brachyspira hyodysenteriae, Classical swine fever virus, Candida albicans',
-      'Lawsonia intracellularis, Balantidium coli, Porcine epidemic diarrhea virus',
-      'Transmissible gastroenteritis virus, E. coli, Trichuris suis'
-    ],
+    q: "เชื้อใดต่อไปนี้ไม่ใช่สาเหตุของลำไส้อักเสบ (enteritis) ในสุกร",
+    options: ["Lawsonia intracellularis", "Brachyspira hyodysenteriae", "Porcine parvovirus", "Isospora suis", "Transmissible gastroenteritis virus"],
     answer: 2,
-    explain: 'Candida albicans = oral thrush/esophagitis, ไม่ใช่สาเหตุของ enteritis หลักในสุกร\nA: Isospora (coccidia)/PPV/Salmonella ทำ enteritis ✓\nB: PCV2 (granulomatous enteritis)/C. diff/B. pilosicoli ✓\nD: Lawsonia (PPE)/Balantidium/PED ✓\nE: TGE/ETEC/Trichuris ✓\n→ C ผิด เพราะ Candida',
+    explain: "Porcine parvovirus ทำให้เกิดความล้มเหลวทางระบบสืบพันธุ์ (SMEDI: stillbirth, mummification, embryonic death, infertility) ไม่ได้ทำให้ลำไส้อักเสบ ส่วน Lawsonia intracellularis ทำให้เกิด proliferative enteropathy, Brachyspira hyodysenteriae ทำให้เกิด swine dysentery ซึ่งเป็น mucohemorrhagic typhlocolitis, Isospora suis ทำให้เกิด coccidiosis ในลูกสุกรดูดนม และ TGEV ทำให้เกิด gastroenteritis ที่มี villous atrophy",
     verified: 'Final Patho prac.pdf p.6',
     sourcePages: [{ doc: 'final-patho-prac', edition: '15p', page: 6 }] },
 
