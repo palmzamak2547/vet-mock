@@ -2332,7 +2332,7 @@ export const QUESTIONS_Y5_EQUINE_2026_B = [
       "สุนัข ผ่านการถูกกัด"
     ],
     "answer": 2,
-    "explain": "Equine encephalomyelitis เกิดจากไวรัส EEE WEE และ VEE มีชื่อเรียกอื่นว่า sleeping sickness ติดต่อผ่านยุงที่เป็นพาหะ และมีนกเป็นแหล่งรังโรคสำคัญ อาการคือไข้สูง ระบบประสาทผิดปกติ ตาบอด เดินไม่ประสาน กล้ามเนื้อสั่น และอัมพาต วินิจฉัยด้วย complement fixation, PRN test, PCR หรือแยกเชื้อ\n\nทำไมข้ออื่นผิด\nสุกรกับยุง Culex: เป็นวงจรของ Japanese encephalitis ซึ่งสุกรเป็นตัวขยายเชื้อ\nม้าลายกับริ้น: เป็นวงจรของ African horse sickness\nสุนัขกับการกัด: เป็นทางติดของพิษสุนัขบ้า",
+    "explain": "Equine encephalomyelitis (EEE, WEE, VEE) ติดต่อผ่านยุงที่เป็นพาหะ EEE และ WEE มีนกป่าเป็นแหล่งรังโรคสำคัญ ส่วน enzootic VEE มีสัตว์ฟันแทะเป็นแหล่งรังโรค และม้าเป็น amplifying host ในการระบาดแบบ epizootic ของ VEE ม้าและคนเป็น dead-end host ของ EEE และ WEE",
     "source": "Eq Infectious Dz and Biosecurity หน้า 30 ถึง 32",
     "verified": "Eq Infectious Dz and Biosecurity (2569) หน้า 30 (EEE, WEE, VEE, sleeping sickness, mosquito vector, important reservoir birds), หน้า 31 (signs), หน้า 32 (CF, PRN, PCR, viral isolation), หน้า 33 (JE: Culex, pigs amplifiers), หน้า 4 (rabies bite); สไลด์ Eq inf dz 67 ของรุ่นพี่ Vet 84 หน้า 31 ขีดเส้นใต้ mosquitoes that carried viruses และเขียน zoonosis, หน้า 33 ไฮไลต์ Complement fixation (CF)",
     "sourceType": "student-compilation",
