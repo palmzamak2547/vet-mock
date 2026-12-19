@@ -1076,9 +1076,9 @@ export const QUESTIONS_MID86_AVIAN_MEDICINE = [
     "type": "tf",
     "sourceType": "student-compilation",
     "examScope": "midterm",
-    "q": "น้ำเลี้ยงข้อที่เจาะได้จากไก่ที่ติดเชื้อ MS ในระยะเฉียบพลัน มีลักษณะสีครีมข้นคล้ายหนอง",
+    "q": "น้ำเลี้ยงข้อของไก่ที่ติดเชื้อ MS ในระยะเฉียบพลันมีลักษณะเป็นก้อนแข็งแห้ง (caseous/inspissated)",
     "answer": false,
-    "explain": "ผิด ระยะเฉียบพลันน้ำเลี้ยงข้อเป็นสีเหลืองคล้ายน้ำฟางข้าวและหนืด คลำข้อหรือฝ่าเท้าจะหยุ่นเหมือนลูกโป่งใส่น้ำ เมื่อเป็นเรื้อรังหรือมีเชื้อทุติยภูมิเข้าไปจึงข้นเป็นสีครีมและกดแล้วแข็ง หมายเหตุ: ตำราบรรยายน้ำเลี้ยงข้อระยะเฉียบพลันว่าเหลืองอมเทาและหนืด (creamy to viscous) และข้นแข็งเมื่อเรื้อรัง จุดที่ใช้แยกคือความหนืดใสกับความข้นแข็ง ไม่ใช่สีอย่างเดียว",
+    "explain": "ผิด ระยะเฉียบพลันของ infectious synovitis จาก MS พบ exudate สีเหลืองอมเทา ข้นแบบครีมถึงหนืดในข้อและ synovial structure เมื่อเป็นเรื้อรังจึงข้นแห้งเป็นก้อน (inspissated) จุดแยกระยะจึงดูที่ความหนืดเทียบกับก้อนแข็ง",
     "source": "สรุปรวมรุ่นพี่ Avian Medicine (Mycoplasmosis)",
     "verified": "อิงแนวข้อสอบ, images/7.jpg ข้อ 22 clinical signs of MS; VET86 8ekNMuG25gI [92:15-92:53], [95:51-96:29]",
     "tags": [
@@ -1443,7 +1443,7 @@ export const QUESTIONS_MID86_AVIAN_MEDICINE = [
     "examScope": "midterm",
     "q": "จุดเนื้อตายที่ตับแบบ pin point ขนาดเล็กเท่ากันกระจายทั่วตับ เข้าได้กับ fowl cholera มากกว่า E. coli",
     "answer": true,
-    "explain": "ถูก จุดเนื้อตายที่ตับต้องแยกสามโรคคือ E. coli, fowl cholera และ Salmonella ตัวแยกคือขนาดของจุด pin point เล็กสม่ำเสมอเป็นของ Pasteurella multocida และถือเป็น pathognomonic ของแบบเรื้อรัง ส่วนจุดใหญ่บ้างเล็กบ้างคล้ายลายหินอ่อนเป็นของอีกเชื้อ",
+    "explain": "ถูก จุดเนื้อตายขนาด pin point เล็กสม่ำเสมอกระจายทั่วตับ (multifocal hepatic necrosis) เป็นรอยโรคของ fowl cholera ระยะ acute ถึง subacute จาก Pasteurella multocida ช่วยแยกจาก E. coli และ Salmonella ส่วนแบบเรื้อรังพบรอยโรคเฉพาะที่ เช่น เหนียงบวม ข้ออักเสบแบบ caseous และท่อนำไข่อักเสบ",
     "source": "สรุปรวมรุ่นพี่ Avian Medicine (Fowl cholera)",
     "verified": "อิงแนวข้อสอบ, images/7.jpg ข้อ 3 pin point necrotic foci; VET86 R0xTpIvGn98 [42:15-42:55], [73:23], [76:06]",
     "tags": [
