@@ -43,12 +43,12 @@ export const QUESTIONS_Y5_ZOONOSES_2026_C = [
     "q": "แหล่งรังโรคและ vector ของ Rocky Mountain spotted fever คือข้อใด",
     "options": [
       "rodent และ house mite",
-      "สุนัข และ tick",
+      "tick เป็นทั้ง reservoir และ vector โดยมีสุนัขเป็น sentinel",
       "rodent และ chigger",
       "แมว และ cat flea"
     ],
     "answer": 1,
-    "explain": "RMSF มี dog เป็นแหล่งรังโรคและ tick เป็น vector ส่วน rodent + house mite คือ rickettsialpox และ rodent + chigger คือ scrub typhus",
+    "explain": "Rickettsia rickettsii ถูกเก็บรักษาในเห็บ (Dermacentor, Rhipicephalus) ผ่าน transovarial และ transstadial transmission เห็บจึงเป็นทั้ง reservoir และ vector สุนัขป่วยได้และใช้เป็น sentinel ของความเสี่ยงในคน แต่ไม่แพร่เชื้อสู่คนโดยตรง ส่วน rodent + house mite คือ rickettsialpox และ rodent + chigger คือ scrub typhus",
     "verified": "ซูสุขติ mid น.3",
     "sourcePages": [{ "doc": "zoonoses-mid85", "edition": "15p", "page": 3 }],
     "sourceType": "student-compilation",
@@ -1695,7 +1695,7 @@ export const QUESTIONS_Y5_ZOONOSES_2026_C = [
       "Aspergillosis"
     ],
     "answer": 1,
-    "explain": "Trichophytosis เป็น dermatophytosis เชื้ออยู่เฉพาะชั้น keratin ของผิวหนัง ขน และเล็บ และมักไม่รุกเข้าเนื้อเยื่อ จึงจัดอยู่ในกลุ่ม superficial and cutaneous mycoses อีกสามโรคลึกกว่านั้น cryptococcosis เป็น systemic mycosis ส่วน sporotrichosis เชื้อเข้าทางบาดแผลแล้วลามตามท่อน้ำเหลืองใต้ผิวหนังและกระจายไปอวัยวะอื่นได้ จึงจัดเป็น systemic mycosis และในบางการจัดกลุ่มนับเป็น subcutaneous mycosis ส่วน aspergillosis เป็นโรคของระบบทางเดินหายใจเป็นหลักและกระจายไปอวัยวะอื่นทางเลือดได้",
+    "explain": "Trichophytosis เป็น dermatophytosis ที่เชื้ออยู่เฉพาะชั้น keratin ของผิวหนัง ขน และเล็บ จึงเป็น superficial/cutaneous mycosis ส่วน sporotrichosis เป็น subcutaneous mycosis ที่เข้าทางบาดแผลแล้วลามตามท่อน้ำเหลือง (lymphocutaneous) และกระจายทั่วตัวได้น้อย ขณะที่ cryptococcosis และ aspergillosis เป็นการติดเชื้อราของอวัยวะภายใน (systemic)",
     "verified": "ซูสุขติ mid น.14",
     "sourcePages": [{ "doc": "zoonoses-mid85", "edition": "15p", "page": 14 }],
     "sourceType": "student-compilation",

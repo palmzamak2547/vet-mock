@@ -593,7 +593,7 @@ export const QB_COM1 = [
       "ไม่ต้องเริ่ม diet — รักษาด้วยยาเท่านั้นทุก stage"
     ],
     "answer": 1,
-    "explain": "IRIS staging CKD (creatinine):\n• Stage 1: < 1.4 (dog) / < 1.6 (cat) — เริ่ม monitor, treat underlying\n• Stage 2: 1.4-2.0 (dog) / 1.6-2.8 (cat) — เริ่ม renal diet (สำคัญที่สุด) + phosphate binder ถ้า PO4 สูง\n• Stage 3: 2.1-5.0 (dog) / 2.9-5.0 (cat) — full renal management (diet + phosphate binder + ACEi/ARB ถ้า proteinuric + antihypertensive + erythropoietin ถ้า anemic)\n• Stage 4: > 5.0 — palliative/dialysis discussion\n\n✓ Substaging: proteinuria (UPC), BP (target < 160 mmHg)\n\n💡 IRIS 1 + ไม่มี proteinuria + ความดันปกติ → monitor 3-6 เดือน, ยังไม่ต้องทำอะไรเร่งด่วน",
+    "explain": "IRIS CKD staging (creatinine, mg/dL; ฉบับปรับปรุง 2023): Stage 1 < 1.4 (dog) / < 1.6 (cat), Stage 2 = 1.4-2.8 (dog) / 1.6-2.8 (cat), Stage 3 = 2.9-5.0, Stage 4 > 5.0 → เริ่ม renal diet (low phosphorus, restricted protein) ตั้งแต่ Stage 2 + phosphate binder ถ้า PO4 ยังสูง",
     "verified": "Modified Com1 final TJ (Renal Q5-6) + COM I Final 86 Q35-36, lecturer วชิรา"
   },
   {

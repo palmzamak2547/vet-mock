@@ -226,7 +226,7 @@ export const QUESTIONS_Y5_EQREPRO_2026 = [
       "Endometrial cups ยังคงหลั่ง eCG อย่างต่อเนื่อง"
     ],
     "answer": 0,
-    "explain": "หลังราววันที่ 100 ถึง 120 โครงสร้าง luteal ทั้ง primary corpus luteum และ accessory corpora lutea จะสลายไป และรกร่วมกับลูกม้าซึ่งเรียกรวมว่า feto placental unit จะผลิต progestin ค้ำจุนการตั้งท้องแทน การตัดรังไข่หลังวันที่ 150 จึงไม่ทำให้แท้ง ส่วน endometrial cups ก็เสื่อมสลายตั้งแต่ราววันที่ 120 แล้วเช่นกัน",
+    "explain": "feto placental unit เริ่มสร้าง 5α-pregnane ตั้งแต่ราววันที่ 50 ถึง 70 และรับหน้าที่พยุงการตั้งท้องแทนรังไข่ได้ในช่วงราววันที่ 70 ถึง 140 ขณะที่ primary CL และ accessory CL ค่อยๆ สลายไปราววันที่ 150 ถึง 180 การตัดรังไข่หลังวันที่ 150 จึงไม่ทำให้แท้ง ส่วน endometrial cups เสื่อมสลายไปตั้งแต่ราววันที่ 100 ถึง 140",
     "verified": "Repro horse final น.18",
     "sourcePages": [{ "doc": "repro-horse-final85", "edition": "71p", "page": 18 }],
     "sourceType": "past-paper",
@@ -1380,7 +1380,7 @@ export const QUESTIONS_Y5_EQREPRO_2026 = [
       "Urethral extension"
     ],
     "answer": 2,
-    "explain": "Caslick vulvoplasty คือการเย็บปิดขอบบนของ vulva ให้เหลือช่องเปิดพอปัสสาวะได้ เป็นวิธีมาตรฐานแก้ pneumovagina ที่เกิดจากรูปทรง vulva ไม่ดี และต้องเปิดแผลก่อนคลอดทุกครั้ง urethral extension ใช้แก้ urovagina ส่วน perineal body transection เป็นขั้นตอนหนึ่งของการซ่อม rectovaginal fistula ไม่ใช่การรักษา pneumovagina",
+    "explain": "Caslick vulvoplasty คือการเย็บปิดขอบบนของ vulva ให้เหลือช่องเปิดพอปัสสาวะได้ เป็นวิธีมาตรฐานแก้ pneumovagina จาก poor vulvar conformation และต้องเปิดแผลก่อนคลอด urethral extension ใช้แก้ urovagina ส่วน perineal body transection (Pouret) เป็นการผ่าตัดปรับแนว vulva ที่ลาดเอียงมาก ใช้ในรายรุนแรงหรือมี urine pooling ไม่ใช่วิธีมาตรฐานลำดับแรก",
     "verified": "Repro horse final น.71",
     "sourcePages": [{ "doc": "repro-horse-final85", "edition": "71p", "page": 71 }],
     "sourceType": "past-paper",
@@ -3275,10 +3275,10 @@ export const QUESTIONS_Y5_EQREPRO_2026 = [
       "Stage I นานกว่า 4 ชั่วโมง หรือ stage II นานกว่า 60 นาที",
       "Stage II นานกว่า 5 นาที หรือ stage III นานกว่า 1 ชั่วโมง",
       "Stage III นานกว่า 3 ชั่วโมง โดยไม่สนใจ stage อื่น",
-      "Stage I นานกว่า 45 นาที หรือ stage II นานกว่า 20 นาที"
+      "Stage I นานกว่า 4 ชั่วโมง หรือ stage II นานกว่า 20-30 นาที"
     ],
     "answer": 3,
-    "explain": "dystocia มักเกิดตอน stage I นานกว่า 45 นาที หรือ stage II นานกว่า 20 นาที และในม้าสาเหตุหลักคือ malposition ไม่ใช่ลูกตัวโต. Stage III เกิน 3 ชม. คือ retained placenta ซึ่งเป็นคนละภาวะ. ช่วง 5-30 นาทีคือระยะเวลาปกติของ stage II ส่วน 20 นาทีคือเกณฑ์ที่ใช้เริ่มสงสัย dystocia",
+    "explain": "ควรสงสัย dystocia เมื่อ stage I นานเกิน 4 ชั่วโมงโดยยังไม่เข้าสู่ stage II หรือ stage II นานเกิน 20-30 นาทีหลัง chorioallantois แตกแล้วลูกยังไม่ออก ในม้าสาเหตุหลักคือ malposition. Stage III เกิน 3 ชม. คือ retained placenta ซึ่งเป็นคนละภาวะ",
     "verified": "Equine Repro Final (Vet 85) น.6",
     "sourceType": "lecture-derived",
     "examOrigin": "Equine Repro (Vet 85) study summary"
@@ -3646,7 +3646,7 @@ export const QUESTIONS_Y5_EQREPRO_2026 = [
       "แบบผสมของทั้งสองชนิด ขยายตัวได้น้อย จึงต้องใช้ artificial vagina ขนาดเล็ก"
     ],
     "answer": 1,
-    "explain": "องคชาตของม้าเป็นแบบ vascular (musculocavernous) มี erectile tissue และเลือดมาเลี้ยงมาก เวลาแข็งตัวจึงพองขยายได้มาก ต่างจากแบบ fibroelastic ของโค สุกร และสุนัขที่ยืดออกด้วย sigmoid flexure โดยขนาดเปลี่ยนไม่มาก ผลทางคลินิกคือเมื่อองคชาตที่แข็งตัวถูกกระแทก เช่น ถูกแม่ม้าเตะขณะขึ้นผสม หลอดเลือดแตกและเกิด hematoma ได้ง่าย ซึ่งเป็นภาวะฉุกเฉิน ม้าไม่มีกระดูก os penis",
+    "explain": "องคชาตม้าเป็นแบบ vascular (musculocavernous) มี erectile tissue และเลือดมาเลี้ยงมาก เวลาแข็งตัวจึงขยายได้มาก ต่างจากแบบ fibroelastic ของโค แกะ และสุกรที่ยืดออกด้วย sigmoid flexure ผลทางคลินิกคือถ้าถูกแม่ม้าเตะขณะขึ้นผสมจะเกิด hematoma ได้ง่าย ม้าไม่มี os penis ซึ่งพบในสุนัข (สุนัขเป็นแบบ vascular เช่นกัน)",
     "source": "Lecture 8 9 Anatomy function and clinical exam stallion หน้า 6; Fqgp8DoPDws [18:13], [20:23]",
     "verified": "male reproductive organ_functions (Vet 84 annotated) หน้า 4 ดอกจันแดงและบันทึก hematoma ER; K1-4 Final mind maps (Vet 84 folder) หน้า 1 ดาวชมพู; สรุปปลายภาค Equine Repro ของ Vet 83 หน้า 2 ไฮไลต์; สรุปปลายภาค Equine Repro ของ Vet 81 หน้า 1 เน้นสีส้ม",
     "sourcePages": [

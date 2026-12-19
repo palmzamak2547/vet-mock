@@ -131,7 +131,7 @@ export const QB_COM3 = [
     tags: ['shock', 'sirs'], type: 'mcq',
     q: 'เกณฑ์การวินิจฉัย SIRS ในสัตว์ ประกอบด้วยกี่ข้อจาก 4 criteria จึงถือว่าเป็น',
     options: ['2 จาก 4', '3 จาก 4', '4 จาก 4 ทั้งหมด', '1 จาก 4'],
-    answer: 0, explain: 'SIRS = ≥ 2/4: temp สูง/ต่ำ\nHR สูง/ต่ำ\nRR เร็ว\nWBC สูง/ต่ำ + bands\nMODS เมื่อลามไปอวัยวะอื่น\n\n❌ ทำไมข้ออื่นผิด\n— 3 จาก 4 / 4 จาก 4 = strict เกิน\n— 1 จาก 4 = sensitive เกินจะ false-positive',
+    answer: 0, explain: 'SIRS ในสุนัข: ครบ ≥2 ข้อจาก temp, HR, RR, WBC (หรือ band) ส่วนแมวใช้ ≥3 ข้อ (feline criteria) เมื่อการอักเสบลามไปหลายอวัยวะเรียก MODS',
     verified: 'SHOCK 1 hr.pdf + master p.16' },
 
   { id: 714, subject: 'com3', topic: 'shock', year: 4, source: 'SHOCK 1 hr.pdf',
@@ -240,8 +240,8 @@ export const QB_COM3 = [
     tags: ['acute-abdomen', 'afast'], type: 'mcq',
     examOrigin: 'VET84 ER Q2',
     q: '4-point AFAST scan ใช้ตรวจตำแหน่งใดบ้าง',
-    options: ['Heart, Lung, Liver, Kidney', 'CT scan 4 cuts', '4 quadrants ของ abdomen', 'DH (diaphragmaticohepatic), HR'],
-    answer: 3, explain: 'AFAST 4-point: นอน right lateral\nDH (diaphragm + liver), SR (spleen + L kidney), CC (UB + colon), HR (liver + R kidney)\nscore แต่ละจุด มี fluid +1\n\n❌ ทำไมข้ออื่นผิด\n— Heart/Lung/Liver/Kidney = organ list ไม่ใช่ scan region\n— CT 4 cuts = imaging อื่น\n— 4 quadrants = human FAST style\n\n💡 cystocolic\n\n💡 SR (splenorenal), CC\n\n💡 hepatorenal',
+    options: ['Heart, Lung, Liver, Kidney', 'CT scan 4 cuts', '4 quadrants ของ abdomen', 'DH, SR, CC, HR'],
+    answer: 3, explain: 'AFAST 4 จุด ทำในท่า right lateral recumbency: DH (diaphragmaticohepatic), SR (splenorenal), CC (cystocolic), HR (hepatorenal) ให้ +1 ต่อจุดที่มี fluid (abdominal fluid score 0–4)',
     verified: 'Acute Abdomen 1 hr.pdf + master p.22' },
 
   { id: 732, subject: 'com3', topic: 'acute-abdomen', year: 4, source: 'Acute Abdomen 1 hr.pdf',
@@ -359,7 +359,7 @@ export const QB_COM3 = [
     tags: ['er-anes', 'dystocia'], type: 'mcq',
     q: 'Anesthesia สำหรับ Dystocia (ผ่าคลอด) — premed ที่ "ห้ามใช้" คืออะไร',
     options: ['Local anesthesia (lidocaine 2-4 mg/kg)', 'α2-adrenergic agonist (xylazine, dexmed)', 'Benzodiazepine (midazolam 0.2 mg/kg IV)', 'Opioid (fentanyl 2-5 µg/kg IV)'],
-    answer: 1, explain: 'ห้าม α2-agonist เด็ดขาดในแม่ตั้งครรภ์\nลูกได้ยาด้วย\nเลือก propofol/alfaxalone (sedative สั้น)\nsx ด่วน เพื่อให้ลูกออกเร็ว\n\n❌ ทำไมข้ออื่นผิด\n— Lidocaine local = safe ใน C-section\n— Midazolam = reversible\n— Fentanyl = ผ่านรกน้อย\n— α2 = ผ่านรก + ลูก depress',
+    answer: 1, explain: 'ห้าม α2-agonist (xylazine, medetomidine/dexmedetomidine) ในการผ่าคลอด เพราะลด cardiac output และ uterine blood flow ของแม่ และ xylazine สัมพันธ์กับอัตราตายของแม่/ลูกที่สูงขึ้น ส่วน fentanyl ผ่านรกได้ดี (lipophilic) แต่ใช้ได้เพราะออกฤทธิ์สั้นและ reverse ลูกด้วย naloxone (sublingual/umbilical vein) ได้; midazolam ขนาดต่ำใช้ได้ (ออกฤทธิ์สั้น, reverse ด้วย flumazenil) แม้อาจกดลูกได้ถ้าขนาดสูง และ lidocaine line block/epidural ปลอดภัย',
     verified: 'Animal_Emerg_Anes 1 hr.pdf + master p.46' },
 
   // ═══════════════════════════════════════════════════════════
@@ -715,7 +715,7 @@ export const QB_COM3 = [
     tags: ['shock', 'fluid-volume'], type: 'mcq',
     q: 'Crystalloid bolus dose สำหรับ shock resuscitation ในสุนัขคืออะไร',
     options: ['60-90 ml/kg', '200 ml/kg ครั้งเดียว', 'Maintenance rate 2 ml/kg/hr', '10-20 ml/kg'],
-    answer: 0, explain: 'Dog shock: crystalloid 60-90 ml/kg bolus (titrate, ¼ at a time)\nCat: 30-60 ml/kg (smaller — ระวัง overload)\ngoal HR<150, SBP>90\n\n❌ ทำไมข้ออื่นผิด\n— 200 ml/kg = overdose → pulmonary edema\n— 2 ml/kg/hr = maintenance rate\n— 10-20 ml/kg = mild dehydration\n\n💡 titrate to response',
+    answer: 3, explain: 'Shock resuscitation: isotonic crystalloid bolus 15–20 ml/kg (dog) หรือ 5–10 ml/kg (cat) ให้เร็วภายใน 15–30 นาที แล้วประเมิน perfusion ซ้ำ ให้ซ้ำได้ตามต้องการ (shock dose รวมแบบเก่า dog 60–90 ml/kg ใช้เป็นเพดาน ไม่ใช่ขนาด bolus)',
     verified: 'SHOCK 1 hr.pdf + master p.18' },
 
   // ─── CPCR (extra 3 → 10 total) ──────────────────────────────
@@ -844,7 +844,7 @@ export const QB_COM3 = [
     tags: ['hyperK','eCG'], type: 'mcq',
     q: 'ECG change ที่พบใน hyperkalemia (K+ > 7) คืออะไร',
     options: ['Atrial flutter, sawtooth pattern', 'Sinus tachycardia + ST elevation', 'Sinus arrest อย่างเดียว', 'Bradycardia + absent P + tall T + wide QRS', 'Tachycardia + tall narrow QRS'],
-    answer: 3, explain: 'HyperK ECG: lose P wave first → wide QRS → tall peaked T → bradycardia → V-fib (sinoventricular rhythm)\nK+ > 7 = emergency\nTx: Ca gluconate (stabilize myocardium) + dextrose+insulin (shift K)\n\n❌ ทำไมข้ออื่นผิด\n— Atrial flutter = re-entry, ไม่ใช่ K\n— Sinus tachy + ST elev = MI\n— Sinus arrest only = sick sinus\n— Tachy + tall narrow QRS = ไม่ classic\n\n💡 sinoventricular rhythm',
+    answer: 3, explain: 'HyperK ECG ไล่ตามระดับ K: tall/peaked T wave มาก่อน → PR และ QRS ยาวขึ้น, R wave เตี้ยลง → P wave เตี้ย กว้าง แล้วหายไป (atrial standstill, sinoventricular rhythm) + bradycardia → QRS กว้างมาก → VF/asystole. Tx: Ca gluconate (stabilize myocardium) + dextrose ± insulin (shift K)',
     verified: 'master p.34' },
 
   { id: 845, subject: 'com3', topic: 'metabolic-er', year: 4, source: 'metabolic and endocrine and UT 1 hr.pdf',
@@ -872,8 +872,8 @@ export const QB_COM3 = [
   { id: 848, subject: 'com3', topic: 'nutrition', year: 4, source: 'nutrition 1 hr.pdf',
     tags: ['nutrition', 'protein-requirement'], type: 'mcq',
     q: 'Protein requirement ในสัตว์ป่วยวิกฤต (อ้างอิง % ของ kcal)',
-    options: ['< 5% ของ kcal ทั้งคู่', 'Dog ~25-35% / Cat ~30-40%', '50% ของ kcal ทั้งคู่', 'Dog 5-10% / Cat 10-15%'],
-    answer: 1, explain: 'Critical illness protein: dog ~25-35% (4-6 g/100 kcal)\ncat ~30-40% / 6-8 g/100 kcal (cat = obligate carnivore)\nลด protein ในกรณี HE (hepatic encephalopathy)\n\n❌ ทำไมข้ออื่นผิด\n— < 5% = under-supplement\n— 50% = excessive (BUN ↑)\n— Dog 5-10% / Cat 10-15% = under-supplement',
+    options: ['< 5% ของ kcal ทั้งคู่', 'Dog ~15-25% / Cat ~25-35%', '50% ของ kcal ทั้งคู่', 'Dog 5-10% / Cat 10-15%'],
+    answer: 1, explain: 'Critical illness protein: dog 4–6 g/100 kcal (≈15–25% ของ kcal), cat ≥6 g/100 kcal (≈25–35%) เพราะแมวเป็น obligate carnivore. ลด protein ในเคส hepatic encephalopathy (dog ≈3, cat ≈4 g/100 kcal)',
     verified: 'nutrition 1 hr.pdf + master p.36' },
 
   { id: 849, subject: 'com3', topic: 'nutrition', year: 4, source: 'nutrition 1 hr.pdf',
@@ -901,8 +901,8 @@ export const QB_COM3 = [
   { id: 852, subject: 'com3', topic: 'neuro-exam', year: 4, source: 'neuro_exam 1 hr.pdf',
     tags: ['neuro-exam', 'crossed-extensor'], type: 'mcq',
     q: 'Crossed extensor reflex — significance คืออะไร',
-    options: ['Abnormal', 'Normal ในสุนัข geriatric > 8 ปี', 'Normal in puppy < 4 wk', 'Pain assessment', 'Normal in adult dog'],
-    answer: 0, explain: 'Crossed extensor = release of reciprocal inhibition\nindicates UMN lesion (above L4)\nnormal ใน young puppy <3 wk (incomplete CNS development)\n\n❌ ทำไมข้ออื่นผิด\n— Normal in geriatric > 8 = ผิด (always abnormal)\n— Normal in puppy < 4 wk = บริบทผิด\n— Pain assessment = ไม่ใช่\n— Normal in adult = ผิด\n\n💡 UMN lesion above lumbar, contralateral limb extends when ipsilateral withdrawal stimulated',
+    options: ['Abnormal', 'Normal ในสุนัข geriatric > 8 ปี', 'Normal in puppy อายุ 2 เดือน', 'Pain assessment', 'Normal in adult dog'],
+    answer: 0, explain: 'Crossed extensor reflex ในสัตว์โตที่นอนตะแคง = abnormal บ่งชี้ UMN lesion (สูญเสีย inhibition จาก descending pathway) แต่พบได้ตามปกติในลูกสุนัขถึง ~3 wk และลูกแมวถึง ~17 วัน',
     verified: 'neuro_exam 1 hr.pdf + master' },
 
   { id: 853, subject: 'com3', topic: 'neuro-exam', year: 4, source: 'neuro_exam 1 hr.pdf',
@@ -1010,8 +1010,8 @@ export const QB_COM3 = [
   { id: 866, subject: 'com3', topic: 'seizure', year: 4, source: 'seizure 1 hr.pdf',
     tags: ['seizure', 'mri-indication'], type: 'mcq',
     q: 'Indications สำหรับ MRI / CSF analysis ใน seizure dog (rule out structural cause) คืออะไร',
-    options: ['Onset < 1 yr OR > 6 yr', 'Idiopathic epilepsy ที่คุมยาได้ดีอยู่แล้ว > 6 เดือน', 'Idiopathic epilepsy ที่คุม PB ได้ที่ trough > 25 µg/mL', 'แมวเด็ก < 6 เดือน', 'ทุก case ที่มี seizure ครั้งแรกภายใน 24 ชม.'],
-    answer: 0, explain: 'Tier II IVETF: MRI indications: age outside 1-6 yr\ninterictal deficit\ncluster/status\npoor response\nhelps distinguish idiopathic from structural\n\n❌ ทำไมข้ออื่นผิด\n— คุมได้ > 6 เดือน = ไม่ต้อง re-image\n— PB > 25 µg/ml = ปกติ therapeutic\n— แมวเด็ก = age criterion\n— ทุก case ครั้งแรก = over-imaging\n\n💡 focal seizure, cluster/status, interictal neuro deficit, breed atypical',
+    options: ['Onset < 6 months OR > 6 yr', 'Idiopathic epilepsy ที่คุมยาได้ดีอยู่แล้ว > 6 เดือน', 'Idiopathic epilepsy ที่คุม PB ได้ที่ trough > 25 µg/mL', 'แมวเด็ก < 6 เดือน', 'ทุก case ที่มี seizure ครั้งแรกภายใน 24 ชม.'],
+    answer: 0, explain: 'IVETF: แนะนำ MRI + CSF analysis เมื่ออายุที่เริ่มชัก <6 เดือน หรือ >6 ปี, มี interictal neuro deficit, status epilepticus/cluster seizure หรือคุมด้วย AED ไม่ได้ เพื่อแยก structural epilepsy ออกจาก idiopathic epilepsy',
     verified: 'seizure 1 hr.pdf + IVETF 2015' },
 
   { id: 867, subject: 'com3', topic: 'seizure', year: 4, source: 'seizure 1 hr.pdf',
@@ -1199,8 +1199,8 @@ export const QB_COM3 = [
   { id: 891, subject: 'com3', topic: 'spinal', year: 4, source: 'Spinal disorder',
     tags: ['spinal', 'case', 'reasoning', 'ivdd'], type: 'mcq',
     q: 'Dachshund 6 ปี acute onset paraplegia ขาหลัง 12 ชม., DPP intact, UMN reflex ขาหลัง, ปวดเวลาคลำ T-L spine\nModified Frankel grade และ management ที่เหมาะสมคือข้อใด',
-    options: ['Grade 5, poor prognosis, ไม่ผ่า', 'Grade 4, MRI + Sx ภายใน 24-48 hr', 'No need imaging, observe 1 wk', 'Grade 1, cage rest + analgesia พอ'],
-    answer: 1, explain: 'Plegia + DPP intact = Grade 4 (Modified Frankel)\nprognosis ดีถ้า Sx เร็ว (≤ 48 hr)\nchondrodystrophoid + T12-L2 = classic IVDD type I\nMRI confirm + hemilaminectomy\n\n❌ ทำไมข้ออื่นผิด\n— Grade 5 = no DPP (case นี้ DPP intact)\n— "No imaging observe 1 wk" = miss surgical window\n— Grade 1 = pain only ambulatory (case นี้ plegia)',
+    options: ['Grade 5, poor prognosis, ไม่ผ่า', 'MFS grade 2, MRI + Sx ภายใน 24-48 hr', 'No need imaging, observe 1 wk', 'Grade 1, cage rest + analgesia พอ'],
+    answer: 1, explain: 'Paraplegia + DPP intact = Modified Frankel grade 2 (MFS 0 = ไม่มี DPP, 5 = spinal hyperesthesia อย่างเดียว) chondrodystrophic + acute T-L pain = IVDD Hansen type I → MRI + hemilaminectomy ภายใน 24-48 hr prognosis ดีเพราะ DPP ยังอยู่',
     verified: 'Spinal disorder 2 hr.pdf + master p.6' },
 
   { id: 892, subject: 'com3', topic: 'seizure', year: 4, source: 'seizure',
@@ -1225,8 +1225,8 @@ export const QB_COM3 = [
   { id: 894, subject: 'com3', topic: 'er-anes', year: 4, source: 'Animal_Emerg_Anes + FINAL 86',
     tags: ['er-anes', 'triage', 'case', 'reasoning'], type: 'mcq',
     q: 'แมวเพศผู้ 4 กก. ถูกของหนักทับท้องประมาณ 1 ชั่วโมงก่อนมาถึง รพ. ตรวจร่างกายพบ: HR 120 bpm (ปกติแมว 160-220), mucous membrane ซีด, CRT > 3 วินาที, pupillary light reflex ปกติ\nในเบื้องต้น สิ่งที่บ่งชี้ปัญหาเร่งด่วนที่สุดคือข้อใด',
-    options: ['Acute pain and shock', 'Neurological deficit and contaminated wound', 'Prolonged CRT and tachycardia', 'Fracture and urinary bladder rupture', 'Excited and dyspnea'],
-    answer: 2, explain: 'แมวที่ HR 120 bpm = bradycardia (relative — ปกติแมว 160-220) ซึ่งเป็น decompensated shock pattern (ต่างจากสุนัขที่ shock จะ tachycardia), prolonged CRT > 2 sec + pale mm = poor perfusion, ต้อง resuscitate ก่อน workup อื่น\n\n❌ ทำไมข้ออื่นผิด\n— "Acute pain + shock" = ตอบกว้างเกิน, primary objective finding คือ perfusion\n— Neuro deficit = pupillary light reflex ปกติ\n— Fracture/UB rupture = ยังไม่ได้ image, เป็น differential\n— Excited/dyspnea = ไม่ได้ระบุใน vitals\n\n📌 ในข้อนี้คำว่า tachycardia หมายถึง HR ที่ผิดปกติ เพราะในแมว HR 120 ถือว่าผิดปกติแม้ไม่ได้เร็ว',
+    options: ['Acute pain and shock', 'Neurological deficit and contaminated wound', 'Prolonged CRT and bradycardia', 'Fracture and urinary bladder rupture', 'Excited and dyspnea'],
+    answer: 2, explain: 'แมว HR 120 = bradycardia (ปกติในคลินิก ≥ 160-180) ร่วมกับ mm ซีด + CRT > 3 sec = decompensated hypovolemic shock ตาม feline shock triad (bradycardia, hypotension, hypothermia) ต้อง resuscitate ก่อน workup อื่น',
     verified: 'Animal_Emerg_Anes + FINAL 86 compilation p.48-49' },
 
   { id: 895, subject: 'com3', topic: 'er-anes', year: 4, source: 'Animal_Emerg_Anes + FINAL 86',
@@ -1400,7 +1400,7 @@ export const QB_COM3 = [
       'ทำ AFAST (focused abdominal sonography for trauma) ทันที',
       'ส่งผ่าตัดเพื่อทำ exploration ภายในช่องท้องและผ่าตัดแก้ไขปัญหา',
     ],
-    answer: 1, explain: 'Uroabdomen confirmation = วัด K_fluid > 1.4× K_serum หรือ Creatinine_fluid > 2× Creatinine_serum = diagnostic (Aumann criteria), ทำ abdominocentesis เก็บ free fluid → ตรวจ ratio, ไม่ต้อง CT/MRI, stabilize ด้วย fluid + lower K (regular insulin + dextrose, calcium gluconate ถ้า ECG เปลี่ยน) → ค่อยผ่าตัด repair ruptured bladder\n\n❌ Surgery ทันทีไม่ใช่ — ต้อง stabilize hyperkalemia + acidosis ก่อน',
+    answer: 1, explain: 'Uroabdomen ในแมว: abdominal fluid:serum creatinine > 2:1 และ K > 1.9:1 (Aumann 1998) ในสุนัข creatinine > 2:1 และ K > 1.4:1 (Schmiedt 2001) stabilize hyperkalemia + acidosis ก่อน แล้วจึงผ่าตัด',
     verified: 'Acute Abdomen 1 hr.pdf, DC3final 86' },
 
   { id: 1311, subject: 'com3', topic: 'ataxia-tremor', year: 4, source: 'DC3final 86',
@@ -1599,11 +1599,11 @@ export const QB_COM3 = [
     options: [
       'Gastric dilatation-volvulus (GDV — surgical emergency, decompress + gastropexy)',
       'Septic peritonitis (free fluid + bacteria + neutrophil → ผ่าตัด exploratory)',
-      'Hemoabdomen + hypotension that responds to fluid (control bleeder by surgery)',
+      'Hemoabdomen + persistent hypotension แม้ให้ fluid และ blood products เต็มที่ (ongoing hemorrhage)',
       'พบ neutrophil + intracellular bacteria จาก abdominocentesis (= septic peritonitis)',
       'Acute pancreatitis (medical Tx: fluid + analgesia + antiemetic — surgery rare)',
     ],
-    answer: 4, explain: 'Acute pancreatitis = medical Tx เป็นหลัก: aggressive IV fluid (LRS) + opioid analgesia (fentanyl/methadone) + antiemetic (maropitant, ondansetron) + early enteral nutrition (jejunostomy ถ้า severe) + abx ถ้าสงสัย infected, surgery rare — เฉพาะ pancreatic abscess, pseudocyst, biliary obstruction, peritonitis\n\n✓ a/b/c/d ต้องผ่าตัด ทันที (GDV, septic perit, ongoing hemorrhage)',
+    answer: 4, explain: 'Acute pancreatitis = medical management เป็นหลัก (fluid, opioid, antiemetic, early enteral nutrition) ส่วน GDV, septic peritonitis และ hemoabdomen ที่ hypotension ไม่ตอบสนองต่อ resuscitation ต้องผ่าตัดด่วน',
     verified: 'Acute Abdomen 1 hr.pdf, DC3final 86' },
 
   { id: 1328, subject: 'com3', topic: 'shock', year: 4, source: 'DC3final 86',
@@ -1685,7 +1685,7 @@ export const QB_COM3 = [
       'Voluven / HES (synthetic colloid — stay intravascular แต่ไม่ใช่ hypertonic)',
       '20% mannitol (hypertonic crystalloid, ดึง water จาก cell + ขยาย plasma volume)',
     ],
-    answer: 4, explain: '20% mannitol = hypertonic crystalloid (~1100 mOsm/L) → ดึง water จาก intracellular เข้า plasma → ขยาย plasma volume เร็ว, ใช้ลด ICP + osmotic diuresis, isotonic crystalloid (NSS, LRS, Plasmalyte) ขยาย plasma 25-30% เพราะ leak ECF, colloid (Voluven) stay intravascular แต่ไม่ใช่ hypertonic\n\n💡 Volume expansion ranking: hypertonic saline > mannitol > colloid > isotonic > hypotonic',
+    answer: 3, explain: 'Synthetic colloid (Voluven/HES 6%) อยู่ใน intravascular ได้ volume effect ~100% ของปริมาตรที่ให้ นาน 4-6 ชม. isotonic crystalloid เหลือ ~20-25% หลัง 1 ชม. ส่วน 20% mannitol ใช้ลด ICP/osmotic diuresis ไม่ใช่ volume expander',
     verified: 'SHOCK 1 hr.pdf, DC3final 86' },
 
   { id: 1334, subject: 'com3', topic: 'nutrition', year: 4, source: 'DC3final 86',
@@ -1711,7 +1711,7 @@ export const QB_COM3 = [
       'Decerebrate rigidity (ทั้ง 4 ขา rigid + opisthotonus — cerebrum/brainstem)',
       'Tetanic posture / "sawhorse stance" (ทั้งตัว rigid extension — tetanus classic)',
     ],
-    answer: 1, explain: 'Cross extensor posture = abnormal reflex ที่ตรวจเจอตอนทำ withdrawal reflex แต่ขาฝั่งตรงข้าม extension (UMN sign) — ไม่ใช่ "posture" ที่สัตว์ยืนตัวเอง, ตรงกันข้าม decerebrate / decerebellate / Schiff-Sherrington / sawhorse คือ posture ที่สัตว์แสดงเป็น static stance — ใน tetanus DDx ต้องแยก sawhorse จาก spinal/cerebral causes\n\n💡 Tetanus จาก Clostridium tetani toxin → ติด neuromuscular junction → "lockjaw" + sawhorse + opisthotonus + erect ears + risus sardonicus',
+    answer: 1, explain: 'Cross extensor = reflex ที่พบตอนตรวจ withdrawal (UMN sign) ไม่ใช่ static posture จึงไม่ใช่ DDx ของ tetanus ส่วน tetanospasmin ถูก retrograde transport เข้า CNS แล้ว block การหลั่ง glycine/GABA จาก inhibitory interneurons → spastic paralysis, sawhorse stance, risus sardonicus',
     verified: 'Spinal disorder 2 hr.pdf, DC3final 86' },
 
   { id: 1336, subject: 'com3', topic: 'nutrition', year: 4, source: 'DC3final 86',
@@ -1874,13 +1874,13 @@ export const QB_COM3 = [
     tags: ['bls', 'chest-comp', 'breed'], type: 'mcq', examOrigin: 'COM III Final 86',
     q: 'ข้อใด ไม่ถูกต้อง สำหรับการทำ chest compression ใน CPR ของสุนัขแต่ละ build',
     options: [
-      'สุนัขที่มีหน้าอกกว้าง เช่น Bulldog ควรให้อยู่ในท่านอนหงาย (dorsal recumbency)',
+      'สุนัข round-chested ขนาดกลาง-ใหญ่ เช่น Labrador ควรให้อยู่ในท่านอนหงาย (dorsal recumbency) และกดที่ sternum',
       'ท่านอนตะแคงเป็นท่านอนที่เหมาะสมกับสุนัขแมวขนาดเล็ก-กลางเป็นส่วนใหญ่',
       'ควรทำ chest compression โดยกดหน้าอกให้ลึกประมาณ 1/3-1/2 ของความหนาของช่องอก',
       'ควรทำ chest compression ด้วยความเร็ว 100-120 ครั้ง/นาที (ไม่ช้ากว่านี้)',
       'ต้องให้หน้าอกคืนสภาพเดิม (chest recoil) ให้เต็มที่ก่อนกด chest compression ครั้งต่อไป',
     ],
-    answer: 0, explain: 'ข้อที่ให้ Bulldog นอนหงายผิด — Bulldog เป็น barrel-chested (หน้าอกกลม-กว้าง) → ใช้ lateral recumbency + cardiac pump theory (กดที่ตำแหน่งหัวใจตรง), Dorsal recumbency + thoracic pump = ใช้กับ deep-chested keel-shaped breeds (Greyhound, Doberman, Setter) ที่หัวใจอยู่ลึก ใช้ pressure gradient ใน chest cavity\n\n✓ Lateral default for most dogs/cats, Dorsal for keel-chested, Compression depth 1/3-1/2 chest width, Rate 100-120/min, Full recoil',
+    answer: 0, explain: 'สุนัขส่วนใหญ่ (round-chested) ใช้ lateral recumbency กดที่ส่วนกว้างสุดของอก (thoracic pump), keel-chested/ตัวเล็ก กดตรงหัวใจ (cardiac pump), wide-chested เช่น Bulldog ใช้ dorsal recumbency กดที่ sternum ความลึก 1/3-1/2 ของความกว้างอก (lateral) อัตรา 100-120/min ให้ full recoil',
     verified: 'CPCR 1 hr.pdf, RECOVER 2012, DC3final 86' },
 
   { id: 1349, subject: 'com3', topic: 'cpcr', year: 4, source: 'DC3final 86',
@@ -1919,7 +1919,7 @@ export const QB_COM3 = [
       'Correction of electrolyte imbalance (K supplementation — ทำหลัง volume + ก่อน insulin)',
       'Insulin supplementation (CRI 0.05-0.1 U/kg/hr — ทำหลัง K stable ≥ 3.5 mEq/L)',
     ],
-    answer: 1, explain: 'DKA management ลำดับ (RECOVER):\n1. Volume resuscitation ก่อน — fix perfusion + dehydration (IV crystalloid bolus 10-20 ml/kg, repeat as needed)\n2. K replacement (DKA = total body K depleted แม้ K serum ปกติ/สูง — เริ่มหลัง urinate)\n3. Regular insulin CRI 0.05-0.1 U/kg/hr (slow drop glucose → กัน cerebral edema)\n4. Add dextrose ใน fluid เมื่อ glucose < 250 mg/dl\n5. Avoid bicarbonate ใน routine — ใช้ถ้า pH < 7.0\n\n💡 จำ "FLUID FIRST"',
+    answer: 1, explain: 'DKA: volume resuscitation ก่อนเสมอ (isotonic crystalloid) → แก้ K (total body K depleted) → regular insulin CRI หลัง K ≥ 3.5 → เติม dextrose เมื่อ glucose < 250 mg/dL, bicarbonate ใช้เฉพาะ pH < 7.0',
     verified: 'metabolic and endocrine and UT 1 hr.pdf, DC3final 86' },
 
   { id: 1352, subject: 'com3', topic: 'triage', year: 4, source: 'DC3final 86',
@@ -1997,7 +1997,7 @@ export const QB_COM3 = [
       'ให้ fluid replacement ทันทีถ้ามีภาวะ hypovolemic shock (ก่อน image / surgery)',
       'ตรวจ initial minimum database ดู PCV / total protein / blood glucose / lactate',
     ],
-    answer: 3, explain: 'Acute abdomen + hypovolemic shock = resuscitate ก่อน image/lab, IV crystalloid bolus + opioid analgesia (fentanyl/methadone, NOT NSAID) → ตรวจ minimum database ระหว่างนั้น → image (rad/US/CT) → surgery ถ้าจำเป็น\n\n💡 ABCDE rule: ถ้า circulation ล้มเหลว ทุกอย่าง อื่นรออันดับสอง, imaging ก่อน fluid = patient ตายระหว่าง wait',
+    answer: 2, explain: 'Acute abdomen: เริ่มด้วย primary survey ของระบบหลัก (RR/effort, mm, CRT, HR/pulse quality, mentation) ถ้าพบ hypovolemic shock ให้ resuscitate ด้วย crystalloid + opioid analgesia ก่อน image/lab/ผ่าตัด',
     verified: 'Acute Abdomen 1 hr.pdf, DC3final 86' },
 
   { id: 1358, subject: 'com3', topic: 'er-anes', year: 4, source: 'DC3final 86',
@@ -2050,10 +2050,10 @@ export const QB_COM3 = [
       'อัตรา ventilation 10 ครั้ง/นาที และ inspiratory time 1 วินาที (ไม่ over-inflate)',
       'เมื่อต้องหยุดทำ chest compression ต้องตรวจสอบ ROSC ทุกครั้งทันที',
       'ทำ chest compression ติดต่อกัน 2 นาที แล้วจึงหยุดประเมิน rhythm หนึ่งครั้ง',
-      'เริ่มช่วยหายใจ (rescue breathing) ทันทีเมื่อพบ apnea ในสัตว์ป่วย',
+      'เมื่อใส่ ET tube แล้ว ให้ช่วยหายใจไปพร้อมกับการกดหน้าอกโดยไม่ต้องหยุดกด',
       'เริ่มกดหน้าอก (chest compression) ทันทีเมื่อพบหมดสติ + ไม่ตอบสนอง',
     ],
-    answer: 1, explain: 'RECOVER 2012: ห้ามหยุด CPR เพื่อเช็ค ROSC ทุกครั้ง เพราะการหยุดทำให้ coronary perfusion ตกลงทันที (ใช้เวลา 60 วินาทีกว่าจะกลับมา baseline)\n\n✓ Cycle ปกติ: compress 2 นาที → pause สั้นๆ ตรวจ rhythm + ROSC ครั้งเดียว → กลับไปกด\n\n💡 Push hard, push fast, minimize interruption, ความสำคัญของ uninterrupted compression > pulse check',
+    answer: 1, explain: 'RECOVER BLS: เริ่มกดหน้าอกทันที (CAB), กดต่อเนื่องรอบละ 2 นาที หยุดสั้น < 10 วินาทีระหว่างรอบเพื่อดู ECG/สลับคนกด ไม่หยุดเช็ค ROSC ทุกครั้งที่หยุด ventilation 10 ครั้ง/นาที inspiratory time 1 วินาที',
     verified: 'CPCR 1 hr.pdf, RECOVER 2012, COM III Final 86' },
 
   { id: 1362, subject: 'com3', topic: 'triage', year: 4, source: 'COM III Final 86',
@@ -2196,7 +2196,7 @@ export const QB_COM3 = [
       'ทำ AFAST ทันทีเพื่อยืนยันมี free abdominal effusion (rapid bedside imaging)',
       'ทำ abdominocentesis + ตรวจ K + creatinine (fluid:serum ratio วินิจฉัย)',
     ],
-    answer: 2, explain: 'Uroabdomen ผ่าตัดทันทีเป็นการผิด — ต้อง stabilize ก่อน:\n1. Drain abdomen (peritoneal catheter / abdominocentesis)\n2. Correct hyperkalemia (Ca gluconate, insulin+dextrose, NaHCO3)\n3. IV fluid (normal saline ลด K, แก้ acidosis)\n4. Recheck K, ECG\n5. แล้วจึงผ่าตัด anesthesia (เมื่อ K < 6 mEq/L)\n\n✓ วินิจฉัย: K ใน fluid > serum > 1.4× หรือ creatinine fluid > serum > 2×\n\n💡 ผ่าตัดก่อน stabilize → cardiac arrest ใต้ anesthesia',
+    answer: 2, explain: 'Uroabdomen ต้อง stabilize ก่อนผ่าตัด: drain abdomen, แก้ hyperK (Ca gluconate, insulin+dextrose), IV fluid แล้วจึงผ่าตัด วินิจฉัยในแมวด้วย fluid:serum creatinine > 2:1 และ K > 1.9:1 (สุนัข K > 1.4:1)',
     verified: 'metabolic and endocrine and UT 1 hr.pdf, COM III Final 86' },
 
   { id: 1373, subject: 'com3', topic: 'metabolic-er', year: 4, source: 'COM III Final 86',
@@ -2404,7 +2404,7 @@ export const QB_COM3 = [
       'Cerebellar abiotrophy (genetic, progressive degeneration หลัง birth)',
       'Cerebellar hypoplasia (congenital — non-progressive, present at birth)',
     ],
-    answer: 3, explain: 'Cerebellar abiotrophy = inherited progressive degeneration ของ Purkinje cells (cerebellar cortex):\n\n✓ Onset: หลัง birth (cerebellum normal at birth) → progressive\n• Some breeds: 6-12 wk onset\n• Cluster cases ใน kennel = inherited\n\n✓ Clinical signs (cerebellar ataxia):\n• Dysmetria (hypermetria / goose-stepping)\n• Intention tremor (head, voluntary movements)\n• Wide-based stance\n• Truncal sway\n• Mentation NORMAL\n• No CP deficit (PROPRIOCEPTION normal)\n\n✗ Cerebellar hypoplasia = present at birth, NOT progressive (FPV in utero infection in cat → "wobbly kitten")\n\n✗ FeLV-induced typically congenital + non-progressive\n\n💡 Definitive dx: histopath (Purkinje cell loss)',
+    answer: 3, explain: 'Cerebellar abiotrophy = Purkinje cell degeneration หลังคลอด ปกติตอนเกิดแล้ว progressive ส่วน cerebellar hypoplasia จาก FPV in utero มีอาการตั้งแต่เริ่มเดิน non-progressive',
     verified: 'ataxia 1 hr.pdf, COM III Final 86' },
 
   { id: 1389, subject: 'com3', topic: 'spinal', year: 4, source: 'COM III Final 86',
@@ -2524,7 +2524,7 @@ export const QB_COM3 = [
     tags: ['cpcr', 'theory', 'breed'], type: 'mcq',
     q: 'CPR สำหรับสุนัข Rottweiler หรือ Retriever (round/keel chest) ใช้ทฤษฎีใด',
     options: ['Cardiac pump theory', 'Thoracic pump theory', 'Cough CPR', 'Open-chest CPR'],
-    answer: 1, explain: 'Thoracic pump theory: round/keel chest (large breed) — กดทรวงอกสร้าง pressure gradient → forward flow\n\n✗ Cardiac pump = small/cat (กดตรง heart โดยตรง)\n✗ Cough CPR = ในคน awake\n✗ Open-chest = แล้ว 5-10 นาที CPR ภายนอกไม่ work',
+    answer: 1, explain: 'Round/barrel chest (เช่น Rottweiler, Labrador/Golden Retriever) → กดที่ส่วนกว้างที่สุดของทรวงอก = thoracic pump theory ✗ Keel-chested (อกลึกแคบ เช่น Greyhound) และ cat/small dog < 10 kg → กดตรง heart (ICS 3–5) = cardiac pump ✗ Cough CPR = ในคน awake ✗ Open-chest = เมื่อ CPR ภายนอกไม่ได้ผลหรือมีข้อบ่งชี้เฉพาะ',
     verified: 'TJ86 p.6 § CPR + CPCR 1 hr.pdf' },
 
   { id: 1402, subject: 'com3', topic: 'cpcr', year: 4, source: 'COM 3 final TJ86.pdf',
@@ -2565,7 +2565,7 @@ export const QB_COM3 = [
   {"id":94112,"subject":"com3","topic":"uveitis","year":4,"source":"สรุป COM III (mid) Kim -️.pdf","examOrigin":"Kim TJ86","tags":["midterm","aqueous-flare","tyndall"],"type":"mcq","q":"Aqueous flare (เห็นเป็นลำแสงสะท้อนใน anterior chamber เมื่อส่อง slit lamp) เกิดจากกลไกใด","options":["Lens fiber หลุดออกมา","เลือดออกใน AC (hyphema)","Protein รั่วผ่าน blood-aqueous barrier","Pigmented cell ของ iris ตกตะกอน"],"answer":2,"explain":"Aqueous flare = blood-aqueous barrier (BAB) เสียหาย (จาก uveitis/trauma) → protein/cell รั่วเข้า aqueous → ลำแสง slit lamp กระจาย = Tyndall phenomenon\n→ classic sign ของ anterior uveitis (ยังไม่จำเป็นต้องมี hypopyon)\n\n✗ ทำไมข้ออื่นผิด:\n— Lens fiber หลุด = phacolytic uveitis (lens-induced) เป็น cause ไม่ใช่กลไก flare\n— Hyphema = เลือดเต็ม AC (มองเห็นด้วยตาเปล่า)\n— Pigmented cell = pigmentary uveitis (specific to certain breeds)\n\n💡 Keratic precipitate = cell ตกตะกอนบน endothelium → spot ดำๆ พบใน FIP","verified":"Aj. Nalinee Q27 + iridocyclitis notes (Kim TJ86 cheat-sheet single source)"},
   {"id":94113,"subject":"com3","topic":"cataract","year":4,"source":"สรุป COM III (mid) Kim -️.pdf","examOrigin":"Kim TJ86","tags":["midterm","diabetic-cataract","sorbitol"],"type":"mcq","q":"กลไกการเกิด diabetic cataract เกี่ยวข้องกับสารใดที่สะสมใน lens","options":["Galactose","Sorbitol","Lactate","Cholesterol"],"answer":1,"explain":"Diabetic cataract: Hyperglycemia → aldose reductase converts glucose to sorbitol (molecule ใหญ่ ออกจาก lens ไม่ได้) → osmotic gradient → น้ำเข้า lens จน protein ratio เสียหาย → lens อ้วน (intumescent) → lens fiber rupture → bilateral cataract\n\n✗ ทำไมข้ออื่นผิด:\n— Galactose = galactosemic cataract ไม่ค่อยพบในสุนัข\n— Lactate = ใน anaerobic glycolysis ไม่ใช่ cataract pathway\n— Cholesterol = corneal degeneration (metallic glitter) ไม่ใช่ cataract\n\n💡 ~75% ของ diabetic dogs จะ develop cataract ภายใน 1 ปี","verified":"Aj. Nalinee Q20 + cataract notes (Kim TJ86 cheat-sheet single source)"},
   {"id":94114,"subject":"com3","topic":"cataract","year":4,"source":"สรุป COM III (mid) Kim -️.pdf","examOrigin":"Kim TJ86","tags":["midterm","lens-luxation","ICCE"],"type":"mcq","q":"กรณี complete lens luxation (lens หลุดออกจาก zonule ทั้งหมด) — เทคนิคผ่าตัดที่เหมาะสมที่สุดคือ","options":["Phacoemulsification + IOL (lens เทียม)","Extracapsular cataract extraction (ECCE)","Intracapsular cataract extraction (ICCE) — เอาทั้ง lens + capsule ออก","ใส่ vitrectomy เอาแก่ vitreous ออก"],"answer":2,"explain":"Lens luxation = zonule ขาดหมด → lens หลุดทั้งก้อน → ปลอม fix lens กลับที่เดิม ไม่ได้ + replace ด้วย lens เทียมยังไม่นิยม → เอา lens ออกดีที่สุดด้วย ICCE\nICCE = เปิด cornea → ใช้ lens loop ตักออกทั้ง lens + capsule\nกลับมามองเห็นต่ำมาก (no IOL) แต่ตาจะไม่บวม + เจ็บลดลง\nPredisposed breeds: Terriers, Westie, Jack Russell, Sharpei, Collie\n\n✗ ทำไมข้ออื่นผิด:\n— Phaco/ECCE = ต้องมี capsule ยังอยู่ → ไม่ได้กับ complete luxation\n— Vitrectomy = ไม่แก้ปัญหา lens","verified":"Aj. Nalinee Q44 + lens position notes (Kim TJ86 cheat-sheet single source)"},
-  {"id":94115,"subject":"com3","topic":"glaucoma","year":4,"source":"สรุป COM III (mid) Kim -️.pdf","examOrigin":"Kim TJ86","tags":["midterm","iop-normal","tonometry"],"type":"mcq","q":"Intraocular pressure (IOP) ค่า 70 mmHg บอกถึงภาวะใด และควรใช้ยาประเภทใด","options":["Hypotony — ใช้ NSAID เพิ่ม IOP","Normal — observation อย่างเดียว","Acute glaucoma — ใช้ osmotic diuretics (mannitol) ลด IOP เร็ว","Chronic uveitis — ใช้ steroid อย่างเดียว"],"answer":2,"explain":"Normal IOP = 13-17 mmHg → 70 mmHg = acute glaucoma (severe, จะ blind ภายใน 4-48 ชม.)\nTx แรก: Osmotic diuretics — Mannitol IV drip 20 min ลด IOP กลับมา <50 mmHg ได้ ~4 ชม. (ระวัง renal/cardiovascular/dehydration)\nหลังจากนั้น: Carbonic anhydrase inhibitor (dorzolamide topical) + beta-blocker (timolol) + prostaglandin analogs (ระวัง uveitis ห้ามใช้)\n\n✗ ทำไมข้ออื่นผิด:\n— 70 mmHg ไม่ใช่ hypotony (= low IOP)\n— ไม่ใช่ normal (สูงมาก, optic n. damage)\n— Chronic uveitis อาจ IOP ขึ้น แต่ 70 = emergency ไม่ใช่ chronic Tx","verified":"Aj. Nalinee Q29 + glaucoma classification notes (Kim TJ86 cheat-sheet single source)"},
+  {"id":94115,"subject":"com3","topic":"glaucoma","year":4,"source":"สรุป COM III (mid) Kim -️.pdf","examOrigin":"Kim TJ86","tags":["midterm","iop-normal","tonometry"],"type":"mcq","q":"Intraocular pressure (IOP) ค่า 70 mmHg บอกถึงภาวะใด และควรใช้ยาประเภทใด","options":["Hypotony — ใช้ NSAID เพิ่ม IOP","Normal — observation อย่างเดียว","Acute glaucoma — ใช้ osmotic diuretics (mannitol) ลด IOP เร็ว","Chronic uveitis — ใช้ steroid อย่างเดียว"],"answer":2,"explain":"Normal IOP สุนัขประมาณ 10–25 mmHg (applanation mean ~19 mmHg) → 70 mmHg = acute glaucoma (emergency, เสี่ยงตาบอดถาวรภายในชั่วโมง–วัน) Tx เร่งด่วน: osmotic diuretic (mannitol IV 15–20 นาที) ร่วมกับยาลด IOP topical (prostaglandin analog เช่น latanoprost ใน primary glaucoma ที่ไม่มี uveitis, dorzolamide, timolol)","verified":"Aj. Nalinee Q29 + glaucoma classification notes (Kim TJ86 cheat-sheet single source)"},
   {"id":94116,"subject":"com3","topic":"glaucoma","year":4,"source":"สรุป COM III (mid) Kim -️.pdf","examOrigin":"Kim TJ86","tags":["midterm","chronic-glaucoma","Haab-striae"],"type":"mcq","q":"Haab's striae (เห็นเป็นรอยร้าวบน cornea) เป็นสัญญาณของภาวะใด","options":["Acute glaucoma (onset < 48 ชม.)","Chronic glaucoma (long-standing)","Acute anterior uveitis","Corneal foreign body"],"answer":1,"explain":"Haab's striae = รอยแตกของ Descemet's membrane เห็นเป็นรอยร้าวบน cornea → เกิดจาก IOP สูงเรื้อรัง → cornea ยืดออก + Descemet's แตก\n= sign ของ chronic glaucoma (พร้อมกับ buphthalmos, lens subluxation, corneal deep vascularization, exposure keratitis, cupped optic disc, retinal degeneration)\n\n✗ ทำไมข้ออื่นผิด:\n— Acute glaucoma signs = severe pain, episcleral injection, corneal edema, mydriasis, vision loss (ไม่ทันเป็น striae)\n— Anterior uveitis = aqueous flare, miosis, hypopyon\n— Corneal FB = ulcer + epiphora ไม่ใช่ striae pattern","verified":"Aj. Nalinee Q28 + chronic glaucoma notes (Kim TJ86 cheat-sheet single source)"},
   {"id":94117,"subject":"com3","topic":"glaucoma","year":4,"source":"สรุป COM III (mid) Kim -️.pdf","examOrigin":"Kim TJ86","tags":["midterm","cyclocryosurgery","complications"],"type":"mcq","q":"ข้อใด ไม่ใช่ ภาวะแทรกซ้อนจาก cyclocryosurgery ในการรักษา chronic glaucoma","options":["Severe chemosis","Uveitis + retinal detachment + phthisis bulbi","Increased aqueous production","Iris bombé จาก posterior synechia ที่ไม่เกี่ยวข้อง"],"answer":2,"explain":"Cyclocryosurgery = ใช้ความเย็นจี้บางส่วนของ ciliary body ให้ตาย → ลด aqueous production (ไม่เพิ่ม!)\n→ ใช้ลูกตาที่เสีย/บอดไปแล้ว (ไม่นิยมในตาที่ vision still functional)\nClassic complications: severe chemosis, uveitis, retinal detachment, phthisis bulbi (ตาเล็กยุบ)\n\n✗ Increased aqueous production = ตรงข้ามกับ mechanism — ผิดอย่างชัดเจน\n✓ Severe chemosis = complication คลาสสิก\n✓ Uveitis + retinal detachment + phthisis bulbi = complications ทั้งหมด\n✓ Iris bombé = sequelae ของ uveitis ที่อาจเกิดตามมาได้\n\n💡 ตอนหลังนิยม cyclophotocoagulation (laser, more specific, less damage) แทน cyclocryosurgery แต่ราคาแพงกว่า","verified":"Aj. Nalinee Q30 + surgical Tx notes (Kim TJ86 cheat-sheet single source)"},
   {"id":94118,"subject":"com3","topic":"retina","year":4,"source":"สรุป COM III (mid) Kim -️.pdf","examOrigin":"Kim TJ86","tags":["midterm","FCRD","taurine"],"type":"mcq","q":"Feline central retinal degeneration (FCRD) เกิดจากภาวะใด และรักษาด้วยอะไร","options":["Glucose deficiency — เสริม glucose","Taurine deficiency จากอาหาร — เสริม taurine (lesion จะคงอยู่ตลอดไป)","Vitamin A deficiency — เสริม vitamin A","Hyperthyroidism — methimazole"],"answer":1,"explain":"FCRD = feline-specific → taurine deficiency จากอาหาร (cat food ที่ taurine ต่ำ หรือ dog food)\nSigns: impaired vision → blindness\nLesion: elliptical lesion ที่ retina แล้วลุกลาม (area centralis), optic disc atrophy ไม่มี vsl. มากขึ้น\nTx: เสริม taurine — หยุดการลุกลามได้แต่ lesion เดิมคงอยู่ตลอด (irreversible)\n\n✗ ทำไมข้ออื่นผิด:\n— Glucose/Vit A/Hyperthyroidism ไม่ใช่ classic FCRD cause\n— แมว obligate carnivore → ต้องได้ taurine จากอาหาร (ไม่สังเคราะห์เอง)","verified":"Aj. Nalinee Q25 + FCRD notes (Kim TJ86 cheat-sheet single source)"},
@@ -2574,7 +2574,7 @@ export const QB_COM3 = [
   {"id":94121,"subject":"com3","topic":"ophthal-exam","year":4,"source":"สรุป COM III (mid) Kim -️.pdf","examOrigin":"Kim TJ86","tags":["midterm","dazzle-reflex","cranial-nerve"],"type":"mcq","q":"การทดสอบ Dazzle reflex ใช้ cranial nerve คู่ใดเป็น afferent และ efferent","options":["Afferent CN I (olfactory), Efferent CN III (oculomotor)","Afferent CN II (optic), Efferent CN VII (facial) — response = blink","Afferent CN V (trigeminal), Efferent CN VI (abducens)","Afferent CN II (optic), Efferent CN III (oculomotor) — response = PLR"],"answer":1,"explain":"Dazzle reflex = ตอบสนองต่อแสงจ้าด้วยการกระพริบตา (blink)\n— Stimuli: bright light\n— Receptor: photoreceptors\n— Afferent: CN II (optic)\n— Efferent: CN VII (facial) → palpebral muscle\n— Response: blink (กระพริบตา ไม่ใช่ pupil constriction)\n→ Subcortical pathway, present แม้จะ blind ใน cortex (cortical blindness)\n\n✗ ทำไมข้ออื่นผิด:\n— PLR (Pupillary light reflex) ใช้ CN II in, CN III out → constriction\n— CN I = smell, CN V = sensory face/cornea, CN VI = abducens (lateral rectus)","verified":"Aj. Aorpharn Q4 + ocular examination notes (Kim TJ86 cheat-sheet single source)"},
   {"id":94122,"subject":"com3","topic":"ophthal-exam","year":4,"source":"สรุป COM III (mid) Kim -️.pdf","examOrigin":"Kim TJ86","tags":["midterm","seidel-test","perforation"],"type":"mcq","q":"ในการตรวจตา การใช้ Seidel test มีวัตถุประสงค์เพื่อตรวจหาอะไร","options":["วัด tear production","ตรวจ patency ของ nasolacrimal duct","Ocular leak จาก corneal perforation","วัด tear film stability"],"answer":2,"explain":"Seidel test = ใช้ fluorescein เข้มข้นลงบน cornea แล้วดู:\n— ถ้ามี aqueous leak (perforation) → aqueous จะไหลออกมา dilute fluorescein → เห็นเป็นสาย/stream สีเขียวอ่อน\n→ confirms corneal perforation / ocular leak\n\n✗ ทำไมข้ออื่นผิด:\n— Schirmer tear test (STT) = วัด tear production (mm/min)\n— Jones test = ตรวจ patency ของ nasolacrimal duct (pass → fluorescein ออกที่จมูก)\n— Tear film break-up time (TFBUT) = วัด tear film stability (< 20 sec = orbital trauma/dry eye)\n\n💡 4 routine tests: STT → Jones → TFBUT → Seidel","verified":"Aj. Aorpharn Q3 + ocular exam notes (Kim TJ86 cheat-sheet single source)"},
   {"id":94123,"subject":"com3","topic":"ear","year":4,"source":"สรุป COM III (mid) Kim -️.pdf","examOrigin":"Kim TJ86","tags":["midterm","otitis-media","infection-route"],"type":"mcq","q":"เส้นทางการติดเชื้อที่พบบ่อยที่สุดของ otitis media คือทางใด","options":["Descending จาก external auditory meatus → tympanic membrane","Ascending จาก nasopharynx → Eustachian tube","Hematogenous distribution จากกระแสเลือด systemic","Lymphogenous spread จาก retropharyngeal lymph node"],"answer":0,"explain":"Otitis media (middle ear infection) → 3 routes:\n1. Descending จาก external auditory meatus → tympanic membrane (most common) — สืบเนื่องจาก chronic otitis externa\n2. Ascending จาก nasopharynx → Eustachian tube\n3. Hematogenous distribution → ผ่านกระแสเลือด systemic\n\n💡 ในแมว middle ear polyps มักเกิดจาก ascending จาก nasopharynx ผ่าน Eustachian tube\n💡 หมา chronic otitis externa → tympanic perforation → otitis media (descending pattern dominates)","verified":"Aj. Kiatpichet otitis media + ear notes (Kim TJ86 cheat-sheet single source)"},
-  {"id":94124,"subject":"com3","topic":"ear","year":4,"source":"สรุป COM III (mid) Kim -️.pdf","examOrigin":"Kim TJ86","tags":["midterm","TECA","horizontal-canal"],"type":"mcq","q":"รอยโรคที่ horizontal ear canal รุนแรงเรื้อรัง (stenosis + เนื้องอก) ควรพิจารณา surgical treatment ใด","options":["Lateral wall resection (Zepp's procedure)","Total ear canal ablation (TECA) ± ventral bulla osteotomy","Ventral bulla osteotomy อย่างเดียว","Vertical canal ablation"],"answer":1,"explain":"Horizontal canal lesion ที่รุนแรง (chronic stenosis + neoplasia + irreversible) → Total ear canal ablation (TECA) ± ventral bulla osteotomy\n→ เอา ear canal ออกหมด + drain bulla ออก\nComplication: facial nerve paralysis (~7% — Horner's-like, constricted pupil + เหล้าน้ำตา), เลียงนอกๆๆ\n\n✗ ทำไมข้ออื่นผิด:\n— Lateral wall resection (Zepp) = สำหรับ vertical canal ตื้นๆเริ่มต้น, ไม่พอกับ horizontal\n— Ventral bulla osteotomy เดี่ยวๆ = สำหรับ middle ear lesion เท่านั้น\n— Vertical canal ablation = เลาะส่วนสูงออก ไม่พอถ้าลึกถึง horizontal\n\n💡 Middle ear lesion → ventral bulla osteotomy; canal lesion → TECA","verified":"Aj. Kiatpichet TECA notes (Kim TJ86 cheat-sheet single source)"},
+  {"id":94124,"subject":"com3","topic":"ear","year":4,"source":"สรุป COM III (mid) Kim -️.pdf","examOrigin":"Kim TJ86","tags":["midterm","TECA","horizontal-canal"],"type":"mcq","q":"รอยโรคที่ horizontal ear canal รุนแรงเรื้อรัง (stenosis + เนื้องอก) ควรพิจารณา surgical treatment ใด","options":["Lateral wall resection (Zepp's procedure)","Total ear canal ablation (TECA) ± ventral bulla osteotomy","Ventral bulla osteotomy อย่างเดียว","Vertical canal ablation"],"answer":1,"explain":"Horizontal canal lesion ที่รุนแรงเรื้อรัง (stenosis/neoplasia/irreversible) → Total ear canal ablation (TECA) ± lateral/ventral bulla osteotomy. Complications: facial nerve paresis/paralysis (CN VII — ปิดตาไม่ได้, ปาก/หูตก, มักชั่วคราว) และ Horner's syndrome (sympathetic — miosis, ptosis, enophthalmos, 3rd eyelid protrusion; พบบ่อยกว่าในแมว) แยกกัน รวมถึง hearing loss, wound complication, draining tract","verified":"Aj. Kiatpichet TECA notes (Kim TJ86 cheat-sheet single source)"},
   {"id":94125,"subject":"com3","topic":"ophthal-exam","year":4,"source":"สรุป COM III (mid) Kim -️.pdf","examOrigin":"Kim TJ86","tags":["midterm","horner-syndrome","phenylephrine"],"type":"mcq","q":"การวินิจฉัยตำแหน่ง lesion ของ Horner's syndrome ใช้ topical phenylephrine — ถ้าตาที่ผิดปกติ (miosis) ขยาย pupil ภายใน 15 นาที แสดงว่า lesion อยู่ที่ใด","options":["1st order (central CNS lesion)","2nd order (preganglionic, T1-T3 spinal segment)","3rd order (postganglionic, middle ear / cervical sympathetic trunk distal)","ที่ retina"],"answer":2,"explain":"Horner's syndrome = sympathetic loss → 4 signs: miosis + ptosis + enophthalmos + 3rd eyelid protrusion\n— Topical phenylephrine (α-agonist) test:\n  • Dilate ภายใน < 20 min (denervation hypersensitivity) → postganglionic (3rd order) lesion เช่น otitis media/interna (sympathetic chain ผ่าน middle ear)\n  • Dilate ช้า (30-45 min) → preganglionic (2nd order) เช่น brachial plexus injury\n  • Dilate ปกติเหมือนตาอีกข้าง → 1st order central CNS\n\nสาเหตุที่พบบ่อยใน dogs = otitis media (3rd order, postganglionic)\n\n💡 Idiopathic Horner's (Golden Retriever) = postganglionic, self-resolve","verified":"Aj. Nalinee + Horner's notes (Kim TJ86 cheat-sheet single source)"},
   {"id":94126,"subject":"com3","topic":"imaging","year":4,"source":"สรุป COM III (mid) Kim -️.pdf","examOrigin":"Kim TJ86","tags":["midterm","imaging","radial-nerve"],"type":"mcq","q":"หากต้องการวินิจฉัย ความผิดปกติของ radial nerve (peripheral nerve injury) imaging modality ใดเหมาะที่สุด","options":["Radiography","Ultrasonography","Computed tomography (CT)","Magnetic resonance imaging (MRI)"],"answer":3,"explain":"Soft tissue (nerve, brain, spinal cord) → MRI = gold standard (excellent soft tissue contrast)\nMRI สามารถ visualize peripheral nerve เช่น radial nerve injury, brachial plexus avulsion\n\n✗ ทำไมข้ออื่นผิด:\n— Radiography/Fluoroscopy = bone-focused, ไม่เห็น nerve\n— Ultrasonography = nerve เล็กๆ ทำได้แต่ resolution ต่ำกว่า MRI\n— CT = bone + soft tissue ดี แต่ nerve detail < MRI\n\n💡 Imaging hierarchy for nerve/brain/spinal cord: MRI > CT > US > Radiography","verified":"Diagnostic imaging section Q1 (Kim TJ86 cheat-sheet single source)"},
   {"id":94127,"subject":"com3","topic":"imaging","year":4,"source":"สรุป COM III (mid) Kim -️.pdf","examOrigin":"Kim TJ86","tags":["midterm","imaging","open-fontanelle"],"type":"mcq","q":"ลูกสุนัขพันธุ์เล็ก อายุ 5 เดือน ตรวจพบ open fontanelle ต้องการประเมินภาวะ hydrocephalus imaging modality ใดที่เหมาะสมในเบื้องต้น","options":["Radiography","Ultrasonography (ผ่าน open fontanelle)","Computed tomography","Magnetic resonance imaging"],"answer":1,"explain":"Open fontanelle = สามารถใช้ ultrasonography ผ่าน fontanelle เพื่อ visualize ventricle ในสมอง (ดูว่ามี hydrocephalus ไหม)\n→ non-invasive + ไม่ต้อง anesthesia + cost-effective + screening test ที่ดี\nถ้าผิดปกติแล้วต้องการรายละเอียดเพิ่มเติม → MRI (definitive)\n\n✗ ทำไมข้ออื่นผิด:\n— Radiography/Fluoroscopy = ไม่เห็น brain ventricle\n— CT/MRI = ต้อง anesthesia, expensive, มัก reserve เป็น confirmatory test\n\n💡 Brachycephalic toy breeds (Chihuahua, Pomeranian) = predisposed hydrocephalus + open fontanelle","verified":"Diagnostic imaging section Q2 (Kim TJ86 cheat-sheet single source)"},

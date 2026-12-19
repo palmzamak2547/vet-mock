@@ -200,7 +200,9 @@ const LENGTH_STRATEGY_BUDGET = Object.freeze({
     cliapprum: 52,
     'vet-imaging': 48,
     com3: 47,
-    com4: 45,
+    // 46 since the answer-key fixes of Dec 2026: two True/False keys became False,
+    // and 'ผิด (False)' is one character longer than 'ถูก (True)'.
+    com4: 46,
     poultry: 44,
     practrum: 44,
     'repro-lect': 41,

@@ -103,7 +103,6 @@ export const TOPIC_CHIP_HELD = new Set([
   "poa-clinical:106295",
   "poa-clinical:107323",
   "poa-clinical:107332",
-  "poultry:1700",
   "poultry:1714",
   "repro-lect:1833",
   "repro-lect:1875",

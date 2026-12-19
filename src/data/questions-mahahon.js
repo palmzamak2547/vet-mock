@@ -310,7 +310,7 @@ export const QB_MAHAHON = [
       'vaginal septum',
     ],
     answer: 2,
-    explain: 'P4 10 ng/mL = post-LH surge / luteal phase แล้ว — ปกติแม่จะเริ่ม refuse mating ใน diestrus, Bloody discharge เป็น proestrus ไม่ใช่สาเหตุของการ refuse, ส่วน A/B/D/E เป็น anatomic/genetic causes ของ unable to mate',
+    explain: 'P4 10.2 ng/mL = ช่วง ovulation/fertile period สุนัขควรยอมรับการผสม ถ้าไม่ยอมให้มองหาสาเหตุทาง anatomy/genetic (vaginal hypoplasia, septum, recessed vulva, hermaphroditism) ส่วน bloody discharge ไม่ใช่สาเหตุของการไม่ยอมผสม',
     verified: 'Blackboard p14 highlight' },
 
   { id: 52029, subject: 'repro-lect', topic: 'mahahon-semen-freezing', year: 4,
@@ -325,7 +325,7 @@ export const QB_MAHAHON = [
   { id: 52030, subject: 'repro-lect', topic: 'mahahon-semen-freezing', year: 4,
     source: 'Repro Final 86 master, p14 Q7 (American Bully 4yo)', sourceType: 'past-paper',
     tags: ['oligospermia', 'libido', 'retrograde'], type: 'mcq',
-    q: 'สุนัขพันธุ์ American Bully อายุ 4 ปี libido ดี แต่มีตัวอสุจิน้อย (oligozoospermia <300×10⁶) สาเหตุน่าจะเป็น',
+    q: 'สุนัขพันธุ์ American Bully อายุ 4 ปี libido ดี แต่มีตัวอสุจิน้อย (oligozoospermia <300×10⁶) พักการผสม 7 วันแล้วยังต่ำ และ urine หลัง ejaculation พบ sperm จำนวนมาก สาเหตุน่าจะเป็น',
     options: [
       'ใช้งานผสมพันธุ์บ่อยเกินไป',
       'ผลกระทบจากฤดูร้อน',
@@ -334,16 +334,16 @@ export const QB_MAHAHON = [
       'BPH/Prostatic disorder',
     ],
     answer: 2,
-    explain: 'Libido ดี + oligospermia → ejaculation ออกมาแต่ไม่ปกติ → retrograde ejaculation (ไป bladder) หรือ hormonal suppression ลด spermatogenesis, ทดสอบด้วย post-ejaculation urine analysis',
+    explain: 'Libido ดีแต่ sperm count ต่ำ ต้องแยก overuse (พักแล้วเก็บซ้ำ), retrograde ejaculation (ตรวจ urine หลัง ejaculation) และ testicular/epididymal disease (คลำ, ultrasound, ALP ใน seminal plasma)',
     verified: 'Blackboard p14 highlight' },
 
   { id: 52031, subject: 'repro-lect', topic: 'mahahon-semen-freezing', year: 4,
     source: 'Repro Final 86 master, p14 Q8', sourceType: 'past-paper',
     tags: ['ovulation-timing','ai','breeding-management'], type: 'mcq',
     q: 'ในสุนัขเพศเมีย เพื่อ AI ที่ผสมติดสูงสุด fertile window คือวันที่เท่าไรหลัง LH surge',
-    options: ['day 1-3', 'day 3-5', 'day 6-8', 'day 9-11', 'day 14-16'],
-    answer: 3,
-    explain: 'Dog ovulation วันที่ 2-3 หลัง LH surge → mature oocyte day 4-5 → fertile window day 9-11 (proestrus + 9-11 days) หรือ day 11-13 หลัง LH, ผสมก่อน ovulation ด้วยเพราะ sperm capacitate ใน female tract',
+    options: ['day 1-3', 'day 3-6', 'day 6-8', 'day 9-11', 'day 14-16'],
+    answer: 1,
+    explain: 'Ovulation เกิด 2-3 วันหลัง LH surge แล้ว primary oocyte ต้อง mature อีก 2-3 วัน → fertile period ราว day 3-6 หลัง LH surge (fresh semen ผสมวันที่ 3 และ 6, frozen semen วันที่ 5-6); day 9-11 นับจาก proestrus ไม่ใช่จาก LH surge',
     verified: 'Blackboard p14 highlight' },
 
   { id: 52032, subject: 'repro-lect', topic: 'mahahon-semen-freezing', year: 4,
@@ -574,7 +574,7 @@ export const QB_MAHAHON = [
     q: 'ตัวอ่อนสุนัขในวันที่ 7 หลังปฏิสนธิ อยู่ในระยะใด',
     options: ['8 เซลล์', 'Blastocyst', 'Morula', '4 เซลล์', '16 เซลล์'],
     answer: 1,
-    explain: 'Day 2 = cleavage (2-4 cell), Day 5 = morula, Day 7 = blastocyst (มี ICM + trophoblast + blastocoel), Day 9-10 → uterine implantation',
+    explain: 'Embryo สุนัขพัฒนาช้า เข้ามดลูกเป็น morula/early blastocyst ราว day 8-9 หลัง ovulation และ implantation เริ่มราว day 13-15 หลัง ovulation (≈16-18 วันหลัง LH peak)',
     verified: 'Blackboard p17 highlight' },
 
   { id: 52050, subject: 'repro-lect', topic: 'mahahon-art', year: 4,
@@ -585,11 +585,11 @@ export const QB_MAHAHON = [
       'ตัวอ่อนที่ผลิตได้มีพันธุกรรมเหมือนพ่อแม่ทั้งคู่',
       'oocyte ผู้รับไม่ต้องเอานิวเคลียสออก',
       'นำนิวเคลียส somatic cell ใส่ใน oocyte ที่เอานิวเคลียสออก',
-      'เป็นประโยชน์ในการศึกษาเซลล์ cell programming',
-      'ผลิตลูกสัตว์โดยไม่ใช้การปฏิสนธิ oocyte กับอสุจิ',
+      'ต้องใช้อสุจิของพ่อพันธุ์ในการ activate oocyte',
+      'ลูกที่ได้มีพันธุกรรมเหมือน oocyte donor',
     ],
     answer: 2,
-    explain: 'SCNT: นำ somatic cell nucleus → enucleated oocyte → activate → blastocyst → ET, Dolly the sheep (1996) ใช้เทคนิคนี้, ใช้ cloning + endangered species rescue',
+    explain: 'SCNT: นำ nucleus ของ somatic cell ใส่ใน enucleated oocyte → activate → embryo transfer ลูกที่ได้มี nuclear DNA เหมือน donor cell (clone) โดยไม่ผ่านการปฏิสนธิ ใช้ทั้ง cloning และศึกษา cellular reprogramming',
     verified: 'Blackboard p17 highlight' },
 
   { id: 52051, subject: 'repro-lect', topic: 'mahahon-art', year: 4,
@@ -737,7 +737,7 @@ export const QB_MAHAHON = [
       'ไม่มีข้อใดถูก',
     ],
     answer: 0,
-    explain: 'Aquatic turtle ♂: long forelimb claws (courtship — กระดิก dance ต่อหน้า ♀) + long tail (cloaca placement), ♀: short claws + short tail, concave plastron พบมากใน tortoise ไม่ใช่ pond turtle',
+    explain: 'เต่าญี่ปุ่น (red-eared slider, Trachemys scripta elegans) ตัวผู้มีเล็บขาหน้ายาว (ใช้ courtship) และหางยาว-โคนหางหนา cloaca อยู่เลยขอบกระดอง ส่วนตัวเมียเล็บสั้นและหางสั้น',
     verified: 'Blackboard p22 highlight' },
 
   // ═══════════════════════════════════════════════════════════
@@ -755,7 +755,7 @@ export const QB_MAHAHON = [
       'ผ่าตอนอายุ >5 ปี',
     ],
     answer: 1,
-    explain: 'Schneider 1969 classic: spay ก่อน 1st estrus (prepubertal) → 0.5% mammary tumor risk, หลัง 1st = 8%, หลัง 2nd = 26%, >2.5 ปี ไม่มี protective effect แล้ว, OVH at tumor removal also recommended',
+    explain: 'Schneider et al. 1969: spay ก่อน 1st estrus ความเสี่ยง mammary tumor สัมพัทธ์ 0.05%, หลัง 1st estrus 8%, หลัง 2nd estrus 26% เทียบกับสุนัขไม่ทำหมัน และเกินอายุ ~2.5 ปีแทบไม่มีผลป้องกัน (หลักฐานจาก systematic review ภายหลังยังจำกัด)',
     verified: 'Slide 2026 + Schneider 1969' },
 
   { id: 2061, subject: 'repro-lect', topic: 'mahahon-risk-benefit', year: 4,

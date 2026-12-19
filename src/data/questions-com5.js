@@ -373,7 +373,7 @@ export const QB_COM5 = [
     q: "WSAVA 2024 แนะนำให้ฉีด core vaccine puppy series เริ่มต้นที่อายุเท่าใด",
     options: ["6-8 wk start, boost q2-4 wk ≥16 wk","10 wk เข็มเดียวจบ ไม่ต้อง boost","12-16 wk เริ่มเข็มแรกเท่านั้น","20 wk ขึ้นไปจึงเริ่มได้","4-6 wk เข็มเดียวคุ้มตลอดชีวิต"],
     answer: 0,
-    explain: "WSAVA 2024: start no earlier than 6 wks (suggested 8 wks)\nrevaccinate every 3-4 weeks until 16 wks of age\n\n❌ ทำไมข้ออื่นผิด\n— \"10 wk เข็มเดียว\" / \"12-16 wk เท่านั้น\" / \"20 wk ขึ้นไป\" / \"4-6 wk\" = ไม่ตรง guideline (start ≤8 wk + boost q2-4 wk จน ≥16 wk)",
+    explain: "WSAVA 2024: เริ่ม core vaccine ที่ 6-8 สัปดาห์ แล้วฉีดซ้ำทุก 2-4 สัปดาห์จนอายุ ≥16 สัปดาห์ จากนั้น revaccinate ที่หรือหลัง 26 สัปดาห์",
     verified: "Vaccination_guideline.pdf p.9",
     wikiRefs: [
           {
@@ -661,8 +661,8 @@ export const QB_COM5 = [
     tags: ["sporotrichosis","KI"], type: 'mcq',
     q: "Drug of choice สำหรับ Sporotrichosis ในสุนัขคืออะไร",
     options: ["Potassium iodide (KI) 2.5-20 mg/kg q24h PO","Penicillin G 22,000 IU/kg IM q12h","Griseofulvin 25 mg/kg PO q12h","Amphotericin B 0.25 mg/kg IV q48h","Itraconazole 10 mg/kg PO q24h"],
-    answer: 0,
-    explain: "KI = TOC ในสุนัข ใช้รูป supersaturated solution (SSKI)\nในแมวใช้ได้แต่ระวัง mild ↑ liver enzyme + hepatotoxicity",
+    answer: 4,
+    explain: "Itraconazole 10 mg/kg PO q24h = treatment of choice ของ sporotrichosis ทั้งสุนัขและแมว ให้ต่ออย่างน้อย 1 เดือนหลัง clinical cure; Potassium iodide (SSKI) เป็น alternative/ใช้เสริม azole แต่เสี่ยง iodism โดยเฉพาะในแมว",
     verified: "Sporotrichosis and Cryptococcosis.pdf p.39",
     wikiRefs: [
           {
@@ -961,7 +961,7 @@ export const QB_COM5 = [
     q: "ข้อใดเป็น mucosoflagellate (ไม่ใช่ coccidia)",
     options: ["Sarcocystis + Hammondia","Giardia + Tritrichomonas foetus","Toxoplasma + Neospora","Cystoisospora + Cryptosporidium"],
     answer: 1,
-    explain: "Mucosoflagellate: Giardia + T. foetus + Entamoeba\nCoccidia (Apicomplexa): Cystoisospora, Crypto, Toxo, Neospora, Sarcocystis, Hammondia, Besnoitia\n\n❌ ทำไมข้ออื่นผิด\n— Sarcocystis+Hammondia / Toxo+Neospora / Cysto+Crypto = Apicomplexa coccidia ทั้งหมด",
+    explain: "Mucosoflagellate: Giardia + Tritrichomonas foetus (มี flagella); Coccidia (Apicomplexa): Cystoisospora, Cryptosporidium, Toxoplasma, Neospora, Sarcocystis, Hammondia, Besnoitia; Entamoeba เป็น ameba แยกกลุ่มต่างหาก",
     verified: "GI_protozoa.pdf p.3",
     wikiRefs: [
           {
@@ -1847,7 +1847,7 @@ export const QB_COM5 = [
     q: "Protective titer สำหรับ canine core vaccines",
     options: ["CDV ≥ 8 (1:8), CAV ≥ 4 (1:4), CPV ≥ 16","ทั้งสามตัวเท่ากันที่ ≥ 100 (1:100)","CDV ≥ 256, CAV ≥ 256, CPV ≥ 256","CDV ≥ 32 (1:32), CAV ≥ 16 (1:16), CPV ≥ 80"],
     answer: 3,
-    explain: "Gonzalez 2023: CDV ≥ 32, CAV2 ≥ 16, CPV ≥ 80\n62-92% ของสุนัขยังมี protective titer ที่ >5 ปีหลังวัคซีน\nWSAVA สนับสนุนการตรวจ titer ตั้งแต่ 20 wks\n\n❌ ทำไมข้ออื่นผิด\n— CDV ≥ 8/CAV ≥ 4/CPV ≥ 16 = สูงเกินจำเป็น\n— 100 ทั้งสาม = ผิด\n— 256 ทั้งสาม = สูงเกิน — Gonzalez 2023 = 32/16/80\n\n💡 1:80",
+    explain: "ค่า protective titer ที่ใช้อ้างอิง (Gonzalez 2023): CDV ≥1:32, CAV-2 ≥1:16, CPV (HI) ≥1:80; ค่า 8/4/16 ต่ำเกินกว่าจะถือว่า protective ส่วน 100 หรือ 256 ทั้งสามตัวไม่ตรงเกณฑ์",
     verified: "Vaccination_guideline.pdf p.10 (Gonzalez 2023)",
     wikiRefs: [
           {
@@ -1864,10 +1864,10 @@ export const QB_COM5 = [
   {
     id: 598, subject: 'com5', topic: 'vaccine', year: 4, source: "Vaccination_guideline.pdf",
     tags: ["vaccine","WSAVA","booster"], type: 'mcq',
-    q: "WSAVA 2024 แนะนำให้ booster vaccine เข็มแรกเมื่ออายุใด (เปลี่ยนจาก 2016)",
-    options: ["ไม่ต้อง booster หลัง puppy/kitten series","18 เดือน หลัง initial vaccination series","24 เดือน หลัง puppy/kitten series","6 เดือน แทน 12-16 เดือน แล้ว revaccinate ทุก 3 ปี","12 เดือน เหมือน WSAVA guideline ปี 2016"],
+    q: "WSAVA 2024 แนะนำให้ booster vaccine เข็มแรกเมื่ออายุใด",
+    options: ["ไม่ต้อง booster หลัง puppy/kitten series","18 เดือน หลัง initial vaccination series","24 เดือน หลัง puppy/kitten series","6 เดือน แทน 12-16 เดือน แล้ว revaccinate ทุก 3 ปี","12 เดือน หลัง puppy/kitten series แล้วทุกปี"],
     answer: 3,
-    explain: "WSAVA 2024: 6-mo booster (เปลี่ยนจาก 2016 ที่ใช้ 1 ปี) → จากนั้น revaccinate ที่ 3 ปี และทุก 3 ปี\nVPAT 2024: 6-mo booster → 1-yr booster → ทุก 1 หรือ 3 ปี (ถี่กว่า WSAVA เล็กน้อย)\n\n❌ ทำไมข้ออื่นผิด\n— \"ไม่ต้อง booster\" = ผิด\n— \"18 / 24 mo\" = ไม่ใช่ 2024\n— \"12 mo เหมือน 2016\" = guideline เก่า",
+    explain: "WSAVA 2024 แนะนำ revaccination ที่หรือหลังอายุ 26 สัปดาห์ (แทนการรอถึง 12-16 เดือน) เพื่อปิด window of susceptibility จาก MDA จากนั้น core vaccine ไม่ถี่กว่าทุก 3 ปี; ทางเลือก booster 6 เดือนนี้มีมาตั้งแต่ WSAVA 2016 แล้ว",
     verified: "Vaccination_guideline.pdf p.9 + COM V FINAL 86 p.34",
     sourcePages: [{ doc: "com5-final86", edition: "34p", page: 34 }],
     wikiRefs: [
@@ -1945,10 +1945,10 @@ export const QB_COM5 = [
   {
     id: 602, subject: 'com5', topic: 'vaccine', year: 4, source: "Vaccination_guideline.pdf",
     tags: ["vaccine","cat","low-vs-high"], type: 'mcq',
-    q: "แมว high-risk (กลุ่มแมวเลี้ยงปล่อยอิสระ/multi-cat) ตาม WSAVA 2024 ควร revaccinate FPV/FCV/FHV",
+    q: "แมว high-risk (กลุ่มแมวเลี้ยงปล่อยอิสระ/multi-cat) ตาม WSAVA 2024 ควร revaccinate FCV/FHV-1",
     options: ["Annual revaccination","ไม่ต้อง booster","ทุก 3 ปี เหมือน low-risk","ทุก 5 ปี"],
     answer: 0,
-    explain: "Low-risk cat: revacc ทุก 3 ปี\nHigh-risk cat: annual revaccination\nเปลี่ยน boost 6 เดือนแทน 1 ปี เพิ่มจาก 2016\n\n❌ ทำไมข้ออื่นผิด\n— \"ไม่ต้อง booster\" = ผิด\n— \"ทุก 3 ปี\" = low-risk schedule\n— \"ทุก 5 ปี\" = ผิด\n\n💡 ทุก 1 ปี",
+    explain: "แมว higher-risk (ปล่อยออกนอกบ้าน/multi-cat/ฝากเลี้ยงบ่อย) ควรได้ FCV + FHV-1 booster ทุกปี เพราะภูมิคุ้มกันต่อเชื้อทั้งสองสั้นกว่าและป้องกันไม่สมบูรณ์ ส่วน FPV ให้ไม่ถี่กว่าทุก 3 ปีเหมือนแมว low-risk",
     verified: "Vaccination_guideline.pdf p.21",
     wikiRefs: [
           {
@@ -2428,7 +2428,7 @@ export const QB_COM5 = [
     q: "WSAVA 2024 vaccination guidelines มีการเปลี่ยนแปลงสำคัญข้อใดจาก 2016",
     options: ["ยกเลิก rabies vaccine ออกจาก core ทั้งหมด","เพิ่ม Leptospirosis และ FeLV เป็น core ในบางกรณี","ลด core vaccine เหลือเฉพาะ rabies ตัวเดียว","แนะนำให้ฉีด vaccine ทุกตัวเดือนละครั้ง"],
     answer: 1,
-    explain: "Highlights of 2024 WSAVA guidelines:\n• ปรับ booster เข็มแรกหลัง puppy/kitten series 16 wk จาก 1 ปี เป็น 6 เดือน\n• เพิ่ม Leptospirosis ใน canine non-core (location-dependent → core ในไทย/พื้นที่เสี่ยง)\n• เพิ่ม FeLV ใน feline non-core (kitten + outdoor cat)\n• 6-month booster หลัง initial puppy/kitten series 16 wk (เดิม 1 ปี) — close window of susceptibility from MDA\n• Form: subcutaneous preferred (cat: distal limb เพื่อ amputation if FISS)\n• ATR titer puppy 1:380-1:640 = วัด adequate response\n\n❌ ทำไมข้ออื่นผิด\n— ยกเลิก rabies = ผิด, ยังเป็น core ในประเทศที่มี endemic\n— Core เหลือแค่ rabies = ผิด, CDV/CPV/CAV ยัง core\n— ฉีดเดือนละครั้ง = ผิด, ไม่จำเป็นและ wasteful\n\n💡 จากเดิม 1 ปี",
+    explain: "WSAVA 2024: Leptospirosis = core ในพื้นที่ endemic ที่รู้ serogroup และมีวัคซีนเหมาะสม; FeLV = core ในแมวอายุ <1 ปีในพื้นที่ endemic และแมวโตที่ออกนอกบ้าน (ตรวจ FeLV-negative ก่อนฉีด) ส่วน rabies ยังเป็น core ในพื้นที่ที่มีโรคตามกฎหมาย",
     verified: "WSAVA 2024 vaccination guidelines + FINAL 86 p.30-31 (MC 10 ข้อ on vaccination)",
     wikiRefs: [
           {

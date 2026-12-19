@@ -1803,7 +1803,7 @@ export const QUESTIONS_Y5_MILK_MEAT_FINAL_MARKED = [
       "15 ถึง 25 องศาเซลเซียส"
     ],
     "answer": 2,
-    "explain": "thermophiles เจริญได้ในช่วง 40 ถึง 70 องศาเซลเซียส และเหมาะสมที่สุดที่ 55 ถึง 65 องศาเซลเซียส ช่วง 40 ถึง 70 จึงเป็นช่วงที่เจริญได้ทั้งหมด ไม่ใช่ช่วงที่เหมาะที่สุด ส่วน 30 ถึง 40 เป็นช่วงเหมาะสมของ mesophiles และ 15 ถึง 25 เป็นของ psychrotrophs ตัวอย่างแบคทีเรียก่อโรคที่เป็น thermophile คือ Clostridium botulinum",
+    "explain": "Thermophiles เจริญได้ในช่วง 40 ถึง 70 °C และเหมาะสมที่สุดที่ 55 ถึง 65 °C ตัวอย่างคือ Geobacillus stearothermophilus และ Thermoanaerobacterium thermosaccharolyticum ที่ทำให้อาหารกระป๋องเสีย ส่วน 30 ถึง 40 °C เป็นช่วงเหมาะสมของ mesophiles ซึ่งรวมถึง Clostridium botulinum",
     "source": "Microbiology of meat หน้า 9 และ 10",
     "verified": "สไลด์ Microbiology of meat ชุดปี 2567 หน้า 10 มาร์คโดย Vet 84 (หมึกแดงที่ 55 to 65)",
     "sourceType": "exam-aligned",
@@ -4206,11 +4206,11 @@ export const QUESTIONS_Y5_MILK_MEAT_FINAL_MARKED = [
     "options": [
       "เป็น antiseptic ที่ใช้ทาผิวหนังก่อนผ่าตัด และทำลายสปอร์ได้ภายใน 15 นาที",
       "เป็นสารออกซิไดซ์ที่ปล่อยออกซิเจน ฆ่าเชื้อแผล และปลอดภัยต่อสิ่งแวดล้อม",
-      "เป็น disinfectant ฆ่าเชื้อได้แรง ระคายเคืองน้อย ราคาถูก แต่ไม่ทำลายสปอร์แบคทีเรีย",
+      "เป็น disinfectant ฆ่าเชื้อได้แรง ราคาถูก แต่ไม่ทำลายสปอร์แบคทีเรีย",
       "เป็นสารที่ใช้ได้ทั้ง antiseptic และ disinfectant ระคายเคืองน้อย และใช้จุ่มหัวนมก่อนรีดนม"
     ],
     "answer": 2,
-    "explain": "Cresol (methyl-phenol) เป็นสารกลุ่ม phenolic ที่ใช้เป็น disinfectant ฆ่าเชื้อได้แรง ระคายเคืองน้อยและราคาถูก การใช้สบู่ร่วมกับ lysol ทำลายจุลินทรีย์ได้ทุกชนิดยกเว้นสปอร์ของแบคทีเรีย ส่วนการทำลายสปอร์ภายใน 15 นาทีเป็นคุณสมบัติของไอโอดีน และสารที่ปล่อยออกซิเจนและปลอดภัยต่อสิ่งแวดล้อมคือ hydrogen peroxide",
+    "explain": "Cresol (methyl-phenol) เป็น phenolic disinfectant ฆ่าเชื้อได้แรงและราคาถูก ใช้ร่วมกับสบู่ (lysol) ทำลายจุลินทรีย์ได้เกือบทุกชนิดยกเว้นสปอร์ แต่กัดกร่อนและระคายเคืองเนื้อเยื่อ และเป็นพิษสูงต่อแมวเพราะขาด UDP-glucuronosyltransferase",
     "source": "7. Cleaning and disinfectants in milk collecting center and milk processing SJ 2026 หน้า 30-31",
     "verified": "สไลด์ Cleaning and disinfectants in milk collecting center and milk processing ชุดปี 2567 หน้า 29 มาร์คโดย Vet 84",
     "sourceType": "exam-aligned",
@@ -4253,7 +4253,7 @@ export const QUESTIONS_Y5_MILK_MEAT_FINAL_MARKED = [
       "เป็นสารออกซิไดซ์ที่ปล่อยออกซิเจน และเจือจางด้วยน้ำกระด้างได้โดยไม่เสียฤทธิ์ในการฆ่าเชื้อ"
     ],
     "answer": 1,
-    "explain": "QACs เช่น benzalkonium เป็นสารลดแรงตึงผิวประจุบวก (cationic) ที่มีประสิทธิภาพดีกว่าสบู่ ไม่ควรเจือจางด้วยน้ำกระด้าง และไม่ควรใช้เมื่อมีสารอินทรีย์ ประสิทธิภาพลดลงเมื่อใช้กับสารประจุลบ สบู่ซึ่งเป็นสารลดแรงตึงผิวประจุลบ (anionic) จึงไม่ควรใช้ร่วมกับ cationic detergent เพราะจะหักล้างฤทธิ์กัน สบู่มีประสิทธิภาพต่ำแต่ทำงานได้ดีในสภาวะกรด",
+    "explain": "QACs เช่น benzalkonium เป็นสารลดแรงตึงผิวประจุบวก (cationic) ประสิทธิภาพดีกว่าสบู่ ไม่ควรเจือจางด้วยน้ำกระด้างและไม่ควรใช้เมื่อมีสารอินทรีย์ และถูกหักล้างฤทธิ์โดยสารประจุลบ จึงไม่ควรใช้ร่วมกับสบู่ซึ่งเป็น anionic สบู่ทำงานได้ในสภาวะด่าง และตกตะกอนเป็นกรดไขมันในสภาวะกรดหรือในน้ำกระด้าง",
     "source": "7. Cleaning and disinfectants in milk collecting center and milk processing SJ 2026 หน้า 32-33",
     "verified": "สไลด์ Cleaning and disinfectants in milk collecting center and milk processing ชุดปี 2567 หน้า 31 มาร์คโดย Vet 84",
     "sourceType": "exam-aligned",
@@ -7041,11 +7041,11 @@ export const QUESTIONS_Y5_MILK_MEAT_FINAL_MARKED = [
     "options": [
       "เนื้อโคพันธุ์ดั้งเดิม (traditional beef) เช่น Hereford และ Angus ด้อยกว่าเนื้อโคทั่วไป",
       "สุกรที่มียีน RN- ให้ผลผลิตหลังปรุงสุก (cooking yield) เพิ่มขึ้นถึง 8%",
-      "เนื้อจากโคมีหนอก (Bos indicus) จัดว่าดีกว่าเนื้อจากโค Bos taurus",
+      "เนื้อจากโคมีหนอก (Bos indicus) มักเหนียวกว่าเนื้อจากโค Bos taurus",
       "สุกรที่มียีน halothane แบบด้อยคู่ (nn) ทนต่อความเครียดได้ดีกว่าสุกรทั่วไป"
     ],
     "answer": 2,
-    "explain": "ในด้านคุณภาพเฉพาะของเนื้อโค เนื้อจาก Bos indicus (โคมีหนอก) จัดว่าดีกว่าเนื้อจาก Bos taurus และเนื้อโคพันธุ์ดั้งเดิม เช่น Hereford และ Angus ก็อาจมีคุณภาพดีกว่าเช่นกัน ฝั่งสุกร ยีน RN- ทำให้กล้ามเนื้อมี glycogen สูง pH ต่ำ และ cooking yield ลดลงได้ถึง 8% ส่วนสุกรที่มียีน halothane แบบด้อยคู่ (nn) มี calcium channel บกพร่อง เมแทบอลิซึมสูง และไวต่อความเครียด",
+    "explain": "เนื้อจาก Bos indicus (โคมีหนอก เช่น Brahman) มี calpastatin activity สูงและบ่มนุ่มช้า จึงมักเหนียวและถูกจัดว่าด้อยกว่าเนื้อ Bos taurus ส่วนเนื้อโคพันธุ์ดั้งเดิม เช่น Hereford และ Angus อาจมีคุณภาพดีกว่า ฝั่งสุกร ยีน RN- ทำให้ glycogen สูง pH ต่ำ และ cooking yield ลดลงได้ถึง 8% และสุกร halothane nn ไวต่อความเครียด",
     "source": "Meat quality and wholesomeness หน้า 12, 17 และ 18",
     "verified": "สไลด์ Meat quality and Wholesomeness ชุดปี 2567 หน้า 12 มาร์คโดย Vet 84",
     "sourceType": "exam-aligned",
