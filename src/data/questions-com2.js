@@ -469,7 +469,7 @@ export const QB_COM2 = [
       "ทั้ง 2 วิธีเลิกใช้แล้วในปัจจุบัน ใช้ THR แทนทั้งหมด"
     ],
     "answer": 2,
-    "explain": "DPO (Double) = ตัดที่ pubis + ischium (2 จุด); TPO (Triple) = ตัด pubis + ischium + ilium (3 จุด)\n\n✓ DPO ยุ่งยากกว่า technically (รักษา ilial position โดยไม่ตัด) แต่ complication น้อยกว่า — โดยเฉพาะ pelvic narrowing, screw loosening, infection\n✓ TPO ทำง่ายกว่าทาง surgical (free hemipelvis แล้ว rotate) แต่มี complication สูงกว่า\n\n💡 Indication: CHD ที่อายุ 4-10 เดือน, no OA, Ortolani positive, angle of reduction ≤ 30°, angle of subluxation ≤ 10°\n💡 หลัง 10 เดือน หรือมี OA แล้ว → ไม่ทำ pelvic osteotomy → ทำ FHNE / THR แทน",
+    "explain": "DPO (Double pelvic osteotomy) = ตัด pubis + ilium (2 จุด) โดยไม่ตัด ischium; TPO (Triple) = ตัด pubis + ischium + ilium (3 จุด). DPO หมุน acetabular segment ยากกว่าเพราะ ischium ยังติดอยู่ แต่ pelvic canal narrowing และ implant complication น้อยกว่า TPO",
     "verified": "com2 final TJ p.2 #8, Mod com2 final TJ p.2 #8",
     "sourcePages": [{ "doc": "com2-final-tj", "edition": "8p", "page": 2 }]
   },
@@ -1080,7 +1080,7 @@ export const QB_COM2 = [
       "Non-union (กระดูกไม่ติดกันเลย)"
     ],
     "answer": 0,
-    "explain": "Bone healing แบบที่ได้ขึ้นกับ stability + gap ของ fracture:\n\n✓ Primary (direct) bone healing — interfragmentary compression, minimize gap (~< 0.5 mm), absolute stability\n  → osteon remodeling โดยตรง ไม่ผ่าน callus\n  → ใช้ใน: lag screw, cerclage wire, DCP (Dynamic Compression Plate), tension band wire\n\n✓ Secondary (indirect) bone healing — relative stability + gap กว้างขึ้น (callus formation)\n  → ผ่าน hematoma → granulation → soft callus (fibrocartilage) → hard callus (woven bone) → remodel (lamellar bone)\n  → ใช้ใน: bone plate (bridge plating), ESF, interlocking nail, IM pin\n\n💡 Perren's strain theory — interfragmentary strain ลด > 2% → cortical bone heal; ลด < 10% → cancellous bone heal; > 100% → granulation tissue (no healing)",
+    "explain": "Compression fixation (lag screw, DCP ใน compression mode) ให้ absolute stability + gap เล็กมาก → primary (direct) bone healing โดยไม่ผ่าน callus. Perren's strain theory: granulation tissue ทน strain ได้ถึง ~100%, cartilage ~10%, bone < 2% → bone จะสร้างตรง fracture gap ได้เมื่อ interfragmentary strain < 2% เท่านั้น",
     "verified": "Com II Mid by Kim85 p.12"
   }
 ];
