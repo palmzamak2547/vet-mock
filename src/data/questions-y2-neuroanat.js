@@ -48,8 +48,8 @@ export const QUESTIONS_Y2_NEUROANAT = [
       "Lateral ventricle กับ lateral medullar lamina",
       "Internal capsule กับ lateral ventricle"
     ],
-    "answer": 0,
-    "explain": "ตำแหน่งของ putamen ที่ระบุไว้ในเนื้อหาชุดนี้คือวางตัวอยู่ระหว่าง internal capsule กับ lateral medullar lamina\n\n❌ ทำไมข้ออื่นผิด\n— \"External capsule กับ lateral medullar lamina\" = external capsule เป็นแผ่นเนื้อขาวที่คั่นระหว่าง putamen กับ claustrum แต่ไม่ใช่คู่ขอบเขตที่ข้อนี้ระบุไว้สำหรับ putamen\n— \"Lateral ventricle กับ lateral medullar lamina\" = lateral ventricle ไม่ได้อยู่ในคู่ที่ระบุไว้ ขอบที่คู่กับ lateral medullar lamina ในข้อนี้คือ internal capsule\n— \"Internal capsule กับ lateral ventricle\" = ครึ่งแรกตรงกับที่ระบุไว้ แต่ขอบอีกด้านที่ระบุไว้คือ lateral medullar lamina ไม่ใช่ lateral ventricle",
+    "answer": 1,
+    "explain": "Putamen วางตัวระหว่าง external capsule ทางด้าน lateral กับ lateral medullary lamina ทางด้าน medial ซึ่งคั่น putamen ออกจาก globus pallidus ส่วน internal capsule อยู่ medial ต่อ lentiform nucleus ทั้งก้อน คือชิดกับ globus pallidus ไม่ใช่ putamen",
     "verified": "Basal nuclei น.11"
   },
   {
@@ -407,13 +407,13 @@ export const QUESTIONS_Y2_NEUROANAT = [
     "type": "mcq",
     "q": "Brachium of rostral colliculi ทอดไปยังโครงสร้างใด และ colliculi คู่นี้ควบคุม reflex กลุ่มใด",
     "options": [
-      "Lateral geniculate body ควบคุม visual reflex เช่น pupillary light reflex และ menace response",
+      "Lateral geniculate body ควบคุม visual reflex เช่น การหันหัว ตา และหูไปหาแสงที่เกิดขึ้นทันที",
       "Medial geniculate body ควบคุม auditory reflex เช่น acoustic startle reflex และ middle ear reflex",
       "Lateral geniculate body ควบคุม auditory reflex เช่น middle ear reflex และ acoustic startle reflex",
       "Medial geniculate body ควบคุม visual reflex เช่น dazzle reflex และ lens accommodation"
     ],
     "answer": 0,
-    "explain": "Brachium of rostral colliculi ทอดไปที่ lateral geniculate body และ rostral colliculi คุมงาน visual reflex เช่น pupillary light reflex, lens accommodation, menace response และ dazzle reflex\n\n❌ ทำไมข้ออื่นผิด\n— \"Medial geniculate body ควบคุม auditory reflex เช่น acoustic startle reflex และ middle ear reflex\" = จับคู่กันเองถูก แต่เป็นของ caudal colliculi ไม่ใช่ rostral colliculi\n— \"Lateral geniculate body ควบคุม auditory reflex เช่น middle ear reflex และ acoustic startle reflex\" = ได้ปลายทางถูก แต่เอาไปคู่กับงานเสียงซึ่งเป็นของ caudal colliculi\n— \"Medial geniculate body ควบคุม visual reflex เช่น dazzle reflex และ lens accommodation\" = ได้งาน visual reflex ถูก แต่ส่งไปผิดปลายทาง เพราะ medial geniculate body ผูกกับ caudal colliculi\n\n💡 rostral colliculi คู่กับตา คือ lateral geniculate body ส่วน caudal colliculi คู่กับหู คือ medial geniculate body",
+    "explain": "Brachium of rostral colliculus นำใยประสาทจาก optic tract บริเวณ lateral geniculate body ไปยัง rostral colliculus ซึ่งเป็นศูนย์ visual reflex สำหรับการหันหัว ตา และหูไปหาแสงที่เกิดขึ้นทันที และคุมการเคลื่อนไหวของตา ส่วน pupillary light reflex ผ่าน pretectal nuclei และ menace response เป็น learned response ที่ต้องอาศัย visual cortex และ cerebellum จึงไม่ใช่ reflex ของ rostral colliculi. ตัวเลือกที่จับ medial geniculate body กับ auditory reflex เป็นของ caudal colliculi (ผ่าน brachium of caudal colliculus)",
     "verified": "Midbrain น.8"
   },
   {
@@ -575,7 +575,7 @@ export const QUESTIONS_Y2_NEUROANAT = [
       "sleep-wake center และ thermoregulatory center"
     ],
     "answer": 0,
-    "explain": "reticular formation nuclei ของ medulla oblongata เป็นที่ตั้งของ cardiovascular center และ respiratory center\nสองศูนย์นี้ฝังอยู่ในเนื้อ reticular formation เอง ไม่ได้อยู่ที่ผนัง ventricle และไม่ได้อยู่ใน nucleus ที่มีชื่อเฉพาะของตัวเอง\n\n❌ ทำไมข้ออื่นผิด\n— \"emetic center และ chemoreceptor trigger zone\" = อยู่ที่ area postrema บน wall ของ fourth ventricle คนละตำแหน่งกับ reticular formation\n— \"swallowing center และ salivatory center\" = การกลืนอยู่ที่ nucleus ambiguous ไม่ใช่ reticular formation\n— \"sleep-wake center และ thermoregulatory center\" = ไม่ใช่คู่ศูนย์ที่ผูกไว้กับ reticular formation nuclei ของ medulla oblongata คู่ที่ใช่คือ cardiovascular กับ respiratory\n\n💡 reticular formation = หัวใจกับการหายใจ, area postrema = อาเจียน, nucleus ambiguous = กลืน",
+    "explain": "reticular formation ของ medulla oblongata เป็นที่ตั้งของ cardiovascular center และ respiratory center ส่วน chemoreceptor trigger zone (CRTZ) อยู่ที่ area postrema นอก blood-brain barrier ซึ่งส่งสัญญาณต่อไปยัง emetic center ใน medulla ไม่ได้เป็นตำแหน่งเดียวกัน",
     "verified": "Myelencephalon น.2"
   },
   {
@@ -669,7 +669,7 @@ export const QUESTIONS_Y2_NEUROANAT = [
     "source": "Neuro exam anatomy2024 lecture deck (ประสาทกายวิภาคสัตว์ 2566)",
     "sourceType": "lecture-derived",
     "type": "mcq",
-    "q": "ระดับของ mental status ข้อใดปรากฏอยู่ในรายการ",
+    "q": "ตามการแบ่งระดับ mental status ในการตรวจระบบประสาท (normal/alert → obtunded → stuporous → comatose) คำใดเป็นชื่อระดับในสเกลนี้",
     "options": [
       "Lethargic",
       "Somnolent",
@@ -677,7 +677,7 @@ export const QUESTIONS_Y2_NEUROANAT = [
       "Obtunded"
     ],
     "answer": 3,
-    "explain": "ระดับ mental status ไล่จากรู้ตัวดีลงไปหาไม่รู้สึกตัว คือ alert → disoriented → obtunded → stuporous → comatose\nคำที่อยู่ในชุดนี้จึงเป็น obtunded\n\n❌ ทำไมข้ออื่นผิด\n— \"Lethargic\" = ใช้บ่อยในเวชระเบียนและความหมายใกล้เคียงกับ obtunded มาก แต่ไม่ใช่ขั้นที่สเกลนี้ใช้\n— \"Somnolent\" = ศัพท์จริงที่ใช้บรรยายความง่วงซึม แต่ไม่ได้อยู่ในชุดคำนี้\n— \"Delirious\" = ศัพท์จริงที่ใช้กับภาวะสับสน แต่ไม่ได้อยู่ในชุดคำนี้ ขั้นที่สเกลใช้บอกความสับสนคือ disoriented",
+    "explain": "การตรวจ mental status แบ่งระดับเป็น normal (alert), obtunded, stuporous และ comatose ตามการตอบสนองที่ลดลง obtunded คือยังรู้สึกตัวแต่ซึมและตอบสนองช้า ส่วน lethargic, somnolent และ delirious เป็นคำบรรยายทั่วไปที่ไม่ใช่ชื่อขั้นของสเกลนี้",
     "verified": "Neuro exam anatomy2024 น.4-6"
   },
   {
