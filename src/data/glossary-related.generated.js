@@ -2103,7 +2103,7 @@ const LEAVES = [
  [92003],
  // end ["hematocrit|universal","swine-herd","iron-deficiency-anemia-piglet"]
  // ["hematocrit|universal","vca","dogcat"]
- [693133,694187,694206,694213,694217,694250,694279,694283,8008,7030],
+ [693133,694187,694206,694213,694217,694250,694279,694283,7030],
  // end ["hematocrit|universal","vca","dogcat"]
  // ["hematocrit|universal","vca","parasitology"]
  [693039],
@@ -2255,7 +2255,7 @@ const LEAVES = [
  [8229],
  // end ["e. coli|universal","livestock-pathology","lpath-avian"]
  // ["e. coli|universal","livestock-pathology","lpath-swine-systemic"]
- [8220,8221,8223,8235],
+ [8220,8221,8235],
  // end ["e. coli|universal","livestock-pathology","lpath-swine-systemic"]
  // ["e. coli|universal","milk-meat-hygiene","meat-egg-micro"]
  [212055],
@@ -2434,7 +2434,7 @@ const LEAVES = [
  [92505],
  // end ["salmonella|universal","food-safety-y4","salmonella"]
  // ["salmonella|universal","livestock-pathology","lpath-swine-systemic"]
- [8204,8220,8223,8225,8226,8227,8246],
+ [8204,8220,8225,8226,8227,8246],
  // end ["salmonella|universal","livestock-pathology","lpath-swine-systemic"]
  // ["salmonella|universal","milk-meat-hygiene","meat-egg-micro"]
  [214222,212043,212049,212051,212055],
@@ -3317,9 +3317,6 @@ const LEAVES = [
  // ["ibd|avian","avian-medicine","avian-myco"]
  [105846],
  // end ["ibd|avian","avian-medicine","avian-myco"]
- // ["ibd|avian","avian-medicine","avian-mycosis"]
- [218240],
- // end ["ibd|avian","avian-medicine","avian-mycosis"]
  // ["ibd|avian","avian-medicine","avian-nd"]
  [105070],
  // end ["ibd|avian","avian-medicine","avian-nd"]
@@ -4747,9 +4744,6 @@ const LEAVES = [
  // ["predictive value|public-health","epidemiology","epidem-test-agreement"]
  [214564,107021],
  // end ["predictive value|public-health","epidemiology","epidem-test-agreement"]
- // ["predictive value|public-health","livestock-pathology","lpath-swine-systemic"]
- [8223],
- // end ["predictive value|public-health","livestock-pathology","lpath-swine-systemic"]
  // ["predictive value|public-health","zoonoses","zoo-epi-approach"]
  [216859],
  // end ["predictive value|public-health","zoonoses","zoo-epi-approach"]
