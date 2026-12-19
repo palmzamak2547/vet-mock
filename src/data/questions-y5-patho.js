@@ -253,12 +253,12 @@ export const QB_Y5_PATHO = [
     options: [
       'Canine distemper: intranuclear IB in bronchiolar epithelium',
       'Canine distemper: intranuclear IB in neuron and astrocyte',
-      'Canine distemper: Negri body in Purkinje cells',
+      'Canine distemper: intracytoplasmic IB in neuron and astrocyte',
       'Rabies: intranuclear IB in neuron and astrocyte',
       'Rabies: intracytoplasmic IB in neuron and astrocyte'
     ],
     answer: 1,
-    explain: 'Canine distemper มี eosinophilic inclusion body ทั้ง intranuclear และ intracytoplasmic ใน astrocyte และพบน้อยกว่าใน neuron ส่วน epithelium พบได้ทั้งสองแบบ อาการน้ำมูก ขี้ตา ท้องเสีย และอาการทางประสาทชี้ไปที่ CDV ไม่ใช่ Rabies',
+    explain: 'CDV มี IB ได้ทั้ง intranuclear และ intracytoplasmic ในหลายชนิดเซลล์ (urothelium, lymphocyte, bronchiolar epi, neuron, astrocyte)\nClinical signs ระบบประสาท + GI + URI = CDV ชัด ไม่ใช่ Rabies\nNote: บางตำราเน้น intracytoplasmic IB ของ CDV ใน neuron',
     verified: 'Final Patho prac.pdf p.3-4',
     sourcePages: [{ doc: 'final-patho-prac', edition: '15p', page: 3 }, { doc: 'final-patho-prac', edition: '15p', page: 4 }],
     flag: { note: 'CDV inclusion bodies เจอได้ทั้ง intranuclear และ intracytoplasmic — บางตำราเน้น intracytoplasmic เป็นหลัก แต่เฉลยของ Vet 81 ตอบ Canine distemper: intranuclear IB in neuron and astrocyte', sources: ['Final Patho prac.pdf p.3-4'], severity: 'minor' } },
@@ -272,11 +272,11 @@ export const QB_Y5_PATHO = [
       'Dirofilariasis — Nutmeg liver — Centrilobular fatty degeneration',
       'Feline herpes virus infection — Ulcerative glossitis — Intranuclear inclusion of conjunctival epithelium',
       'Canine parvoviral enteritis — Watery diarrhea — Destruction of intestinal crypts',
-      'Feline distemper — Catarrhal enteritis — Intracytoplasmic inclusion in villous tip epithelium',
+      'Feline distemper — Catarrhal enteritis — Destruction of intestinal crypts',
       'PRRS virus — Diffuse pneumonia — Bronchointerstitial pneumonia'
     ],
     answer: 0,
-    explain: 'Dirofilariasis ทำให้เกิด right heart failure และ chronic passive congestion ของตับ gross เป็น nutmeg liver และ histo เป็น centrilobular sinusoidal congestion ร่วมกับ hepatocyte atrophy หรือ necrosis โดยอาจพบ fatty change ในเซลล์ตับรอบโซนนั้น',
+    explain: 'Dirofilariasis → R-heart failure → chronic passive congestion of liver → "nutmeg liver" gross → centrilobular fatty degeneration histology — match ครบทุก level\n- FHV-1 = corneal ulcer + IB in epithelium (glossitis ไม่ใช่ feature หลัก)\n- CPV = BLOODY diarrhea (not watery) + crypt necrosis\n- FPV = catarrhal + crypt damage (พอใช้แต่ A ดีกว่า)\n- PRRS = bronchointerstitial pneumonia ✓ แต่ "diffuse" ไม่เน้นทั่ว',
     verified: 'Final Patho prac.pdf p.4',
     sourcePages: [{ doc: 'final-patho-prac', edition: '15p', page: 4 }] },
 
@@ -409,14 +409,14 @@ export const QB_Y5_PATHO = [
     tags: ['swine', 'enteritis', 'differential'], type: 'mcq',
     q: 'เชื้อในข้อใดที่ ไม่ทำให้ เกิดลำไส้อักเสบในสุกร',
     options: [
-      'Isospora suis, Porcine rotavirus, Salmonella spp.',
+      'Isospora suis, Porcine parvovirus, Salmonella spp.',
       'Porcine circovirus type II, Clostridium difficile, Brachyspira pilosicoli',
       'Brachyspira hyodysenteriae, Classical swine fever virus, Candida albicans',
       'Lawsonia intracellularis, Balantidium coli, Porcine epidemic diarrhea virus',
       'Transmissible gastroenteritis virus, E. coli, Trichuris suis'
     ],
     answer: 2,
-    explain: 'Candida albicans ในสุกรก่อรอยโรคที่ช่องปาก หลอดอาหาร และ pars esophagea เป็นหลัก ไม่ใช่สาเหตุสำคัญของ enteritis ส่วนเชื้ออื่นในตัวเลือก เช่น Isospora suis, Salmonella, Lawsonia, Brachyspira, PEDV และ TGEV เป็นสาเหตุของลำไส้อักเสบในสุกร',
+    explain: 'Candida albicans = oral thrush/esophagitis, ไม่ใช่สาเหตุของ enteritis หลักในสุกร\nA: Isospora (coccidia)/PPV/Salmonella ทำ enteritis ✓\nB: PCV2 (granulomatous enteritis)/C. diff/B. pilosicoli ✓\nD: Lawsonia (PPE)/Balantidium/PED ✓\nE: TGE/ETEC/Trichuris ✓\n→ C ผิด เพราะ Candida',
     verified: 'Final Patho prac.pdf p.6',
     sourcePages: [{ doc: 'final-patho-prac', edition: '15p', page: 6 }] },
 

@@ -127,9 +127,9 @@ export const QB_Y5_FINAL_MIXED = [
     examOrigin: 'Vet 80 past paper · Vet 83 update commentary',
     tags: ['inclusion-body', 'pathology', 'viral'], type: 'mcq',
     q: 'ข้อใดต่อไปนี้ จับคู่กันถูกต้อง ระหว่างโรคและตำแหน่ง/ลักษณะ inclusion body',
-    options: ['Infectious canine hepatitis — Basophilic intranuclear inclusion body in endothelium', 'Pseudorabies — Acidophilic intranuclear inclusion body in neuron', 'Rabies — Acidophilic intracytoplasmic inclusion body in medulla', 'Canine distemper — Basophilic intranuclear inclusion body in hepatocyte', 'Porcine circovirus type II — Amphophilic intracytoplasmic inclusion body in macrophage'],
+    options: ['Infectious canine hepatitis — Basophilic intranuclear inclusion body in endothelium', 'Pseudorabies — Acidophilic intranuclear inclusion body in neuron', 'Rabies — Acidophilic intracytoplasmic inclusion body in medulla', 'Canine distemper — Acidophilic intracytoplasmic inclusion body in bronchiolar epithelium', 'Porcine circovirus type II — Amphophilic intracytoplasmic inclusion body in macrophage'],
     answer: 1,
-    explain: 'Pseudorabies = acidophilic INIB ใน neuron/astrocyte; CDV = eosinophilic ICIB (และ INIB) ใน bronchial/bladder epithelium และ glia; Rabies = Negri body (ICIB) ใน neuron เช่น hippocampus, Purkinje cell',
+    explain: 'Pseudorabies (Suid herpesvirus 1) = acidophilic INIB ใน neuron (herpes pattern)\n\n❌ ข้ออื่นผิดตรงไหน\n— ICH/CAV-1 = INIB ใน endothelium แต่เป็น ACIDOPHILIC ไม่ใช่ basophilic\n— Rabies = ICIB (Negri body) ใน Hippocampus (dog) / Cerebellum Purkinje (cattle), ไม่ใช่ medulla\n— CDV = ICIB + INIB ใน bronchial epithelium (acidophilic intranuclear + intracytoplasmic), ICIB ใน neuron\n— PCV-2 = basophilic ICIB ใน histiocyte/macrophage, ไม่ใช่ amphophilic',
     verified: 'สรุป 80 p.3 (Vet 83 marked Pseudorabies = ANS, with inclusion body chart)' },
 
   { id: 8009, subject: 'vca', topic: 'dogcat', year: 5,
@@ -530,9 +530,9 @@ export const QB_Y5_FINAL_MIXED = [
     examOrigin: 'Vet 80 past paper · Vet 83 update commentary',
     tags: ['liver-pathology', 'Pasteurella'], type: 'mcq',
     q: 'ลักษณะที่ผ่าซากพบ multifocal coagulative necrosis of liver (paw chombo) น่าจะเป็นการติดเชื้อใด',
-    options: ['Salmonella Gallinarum', 'Pasteurella multocida (fowl cholera)', 'Avibacterium paragallinarum', 'Mycoplasma gallisepticum', 'Infectious bronchitis virus'],
+    options: ['เกิดได้กับ multifocal congestive necrosis of liver', 'มาภาคแกอ Pasteurella multocida ใด้', 'มาถึงในไก่ทำไหด้กว่า ดีในด่างทำใน 24-48 ชั่วโมง ตัวอย่างใต้ผมตัว Pasteurella multocida', 'จากเชื้อไหเด่นใหม่ของเด่น จากเตือนไหน?', 'สามารถวินิจฉัยที่ติดต่อจาก'],
     answer: 1,
-    explain: 'Fowl cholera จาก Pasteurella multocida แบบ subacute พบ multifocal necrotic foci กระจายทั่วตับและม้าม ร่วมกับ petechiae ตามเยื่อเซรุ่ม',
+    explain: 'Pasteurella multocida ใน chicken (fowl cholera, septicemic form) → multifocal coagulative necrosis ของตับ + petechiae\nClassic "paw chombo" = focal necrotic spots\n\n❌ ข้ออื่นใกล้แต่:\n— Congestive necrosis ≠ coagulative\n— B = "Pasteurella multocida" answer correct\n— Time 24-48 hr = septicemic course เป็นไปได้\n— เรื่องอื่นไม่ตรง',
     verified: 'สรุป 80 p.13 (Vet 83 marked B + "เฉลยพี่เก่าน่าจะเป็น Pasteurella multocida")' },
 
   { id: 8048, subject: 'avian-medicine', topic: 'avian-marek', year: 5,

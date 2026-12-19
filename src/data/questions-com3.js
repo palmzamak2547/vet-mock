@@ -2170,7 +2170,7 @@ export const QB_COM3 = [
       '(Fit) face mask (ใช้ flow 5-10 L/min เพื่อ FiO2 50-80%)',
       'Flow-by oxygen (ลม blow ใกล้จมูก; ต้อง flow 2-5 L/min และ FiO2 ต่ำสุด)',
     ],
-    answer: 1, explain: 'Intranasal cannula/catheter ใช้ flow ต่ำสุด (50-100 ml/kg/min, ~0.5-3 L/min) เพราะส่ง O2 ตรงเข้าทางเดินหายใจได้ FiO2 30-50% ส่วน oxygen cage ต้องใช้ flow สูงเพื่อเติมกรงและใช้เวลานานกว่าจะได้ FiO2 > 35% และ FiO2 ตกทุกครั้งที่เปิดประตู',
+    answer: 0, explain: 'Oxygen cage = sealed system → ออกซิเจนสะสมในกรง → ใช้ flow น้อยสุดยังคง FiO2 30-50%\n\n✓ ลำดับ flow rate ที่ต้องการ (น้อย → มาก):\n1. Oxygen cage (0.5-2 L/min)\n2. Intranasal cannula (1-3 L/min)\n3. Face mask (5-10 L/min)\n4. E-collar canopy (5-10 L/min)\n5. Flow-by (2-5 L/min, แต่ FiO2 ต่ำสุดเพราะกระจายไปกับอากาศ)\n\n💡 Flow-by ใช้ชั่วคราว stabilize ก่อนหา definitive method',
     verified: 'resp-cv-er 1 hr.pdf, COM III Final 86' },
 
   { id: 1371, subject: 'com3', topic: 'resp-cv-er', year: 4, source: 'COM III Final 86',

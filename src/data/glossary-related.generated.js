@@ -2103,7 +2103,7 @@ const LEAVES = [
  [92003],
  // end ["hematocrit|universal","swine-herd","iron-deficiency-anemia-piglet"]
  // ["hematocrit|universal","vca","dogcat"]
- [693133,694187,694206,694213,694217,694250,694279,694283,7030],
+ [693133,694187,694206,694213,694217,694250,694279,694283,8008,7030],
  // end ["hematocrit|universal","vca","dogcat"]
  // ["hematocrit|universal","vca","parasitology"]
  [693039],
@@ -3317,6 +3317,9 @@ const LEAVES = [
  // ["ibd|avian","avian-medicine","avian-myco"]
  [105846],
  // end ["ibd|avian","avian-medicine","avian-myco"]
+ // ["ibd|avian","avian-medicine","avian-mycosis"]
+ [218240],
+ // end ["ibd|avian","avian-medicine","avian-mycosis"]
  // ["ibd|avian","avian-medicine","avian-nd"]
  [105070],
  // end ["ibd|avian","avian-medicine","avian-nd"]
@@ -4744,6 +4747,9 @@ const LEAVES = [
  // ["predictive value|public-health","epidemiology","epidem-test-agreement"]
  [214564,107021],
  // end ["predictive value|public-health","epidemiology","epidem-test-agreement"]
+ // ["predictive value|public-health","livestock-pathology","lpath-swine-systemic"]
+ [8223],
+ // end ["predictive value|public-health","livestock-pathology","lpath-swine-systemic"]
  // ["predictive value|public-health","zoonoses","zoo-epi-approach"]
  [216859],
  // end ["predictive value|public-health","zoonoses","zoo-epi-approach"]
@@ -5219,7 +5225,7 @@ const LEAVES = [
  [207209,207322,207435],
  // end ["vector|public-health","milk-meat-hygiene","milk-borne-pathogens"]
  // ["vector|public-health","milk-meat-hygiene","milk-cleaning"]
- [207460,104730,214108,214109,212085],
+ [207460,104730,104776,214108,214109,212085],
  // end ["vector|public-health","milk-meat-hygiene","milk-cleaning"]
  // ["vector|public-health","milk-meat-hygiene","milk-industry-std"]
  [207467,105757,104638],

@@ -779,10 +779,10 @@ export const QB_BIOCHEM_LAB = [
       "ความสามารถในการตรวจรับขึ้นกับชนิดของ vector แต่ละชนิดไม่เท่ากัน",
       "ORI ทำหน้าที่กำหนดตัวเลือกสีที่ขึ้นใหม่",
       "Drug-resistant gene ทำให้ host cell ใดก็ได้เจริญได้ในอาหารที่มียาปฏิชีวนะ",
-      "Multicloning site คือตำแหน่งที่ทำให้ vector เพิ่มจำนวนตัวเองได้ใน host"
+      "Multicloning site คือ restriction site หลาย ๆ ชนิดนั่นเอง"
     ],
     "answer": 0,
-    "explain": "หน้าที่หลักของ vector คือเป็นพาหะนำชิ้น DNA เข้าสู่ host ส่วน ORI คือจุดเริ่ม replication, drug-resistant gene ทำให้เฉพาะ host ที่รับ vector รอดในอาหารที่มียา และ MCS คือช่วงสั้นที่มี restriction site หลายชนิดไว้ใส่ insert",
+    "explain": "หน้าที่หลักของ vector คือเป็น \"พาหะ\" นำชิ้น DNA ที่ต้องการเข้าสู่ host เพื่อเพิ่มจำนวน — ส่วน ORI (จุดเริ่ม replication), selectable marker (drug-resistant gene), และ MCS (กลุ่ม restriction site) เป็นองค์ประกอบ แต่คำอธิบายในตัวเลือกอื่นกล่าวผิดหน้าที่",
     "source": "Biochem Lab Final (Blackboard) 12 พ.ค. 2022",
     "examOrigin": "Biochemistry I 3102113 · Final Examination (Lab) 2022",
     "verified": "Blackboard final Q33 (เฉลยในไฟล์)"

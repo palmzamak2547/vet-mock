@@ -277,10 +277,10 @@ export const QB_VET_IMAGING = [
       "Hepatic lymph node",
       "Jejunal lymph node",
       "Medial iliac lymph node",
-      "Splenic lymph node"
+      "Sublumbar lymph node"
     ],
     "answer": 3,
-    "explain": "Medial iliac LN (อยู่ข้าง aortic bifurcation, เป็นส่วนหลักของกลุ่ม sublumbar LN) เห็นได้บ่อยที่สุดใน U/S ช่องท้องสุนัขปกติเพราะตำแหน่งคงที่; visceral LN เช่น hepatic, splenic มักไม่เห็นถ้าไม่โต",
+    "explain": "✓ Medial iliac LN = พบบ่อยที่สุดใน U/S ปกติ · ใหญ่ + ตำแหน่งคงที่ (ข้าง aortic bifurcation) สแกนเจอง่าย\n✗ Mesenteric / hepatic / jejunal LN = visceral LN — ปกติยกเว้นผิดปกติจะมองไม่ค่อยเห็น (size เล็ก ปกติ isoechoic กับ mesentery)\n💡 ปกติ visceral LN ไม่เห็น (\"ไม่โต = ไม่ visual\") — เมื่อโต / shape เปลี่ยน / hypoechoic → lymphadenopathy เช่น lymphoma หรือ metastasis",
     "verified": "Imaging final TJ.pdf, Pin สรุป vet 83"
   },
   {
