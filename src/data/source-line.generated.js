@@ -94,7 +94,6 @@ export const TOPIC_CHIP_HELD = new Set([
   "herd-health-rum:94500",
   "herd-health-rum:94502",
   "herd-health-rum:94504",
-  "livestock-pathology:8223",
   "livestock-pathology:8224",
   "milk-meat-hygiene:101095",
   "milk-meat-hygiene:214085",

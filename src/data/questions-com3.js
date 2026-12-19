@@ -2162,15 +2162,9 @@ export const QB_COM3 = [
 
   { id: 1370, subject: 'com3', topic: 'resp-cv-er', year: 4, source: 'COM III Final 86',
     tags: ['oxygen-supplementation', 'flow-rate'], type: 'mcq', examOrigin: 'COM III Final 86',
-    q: 'วิธีการให้ออกซิเจนกับสัตว์ป่วยข้อใดต้องการ flow rate น้อยที่สุด เพื่อให้ FiO2 ที่เพียงพอ',
-    options: [
-      'Oxygen cage (sealed environment, retain O2; flow 0.5-2 L/min ก็พอ)',
-      'Intranasal cannula (semi-controlled; ต้องให้ flow 1-3 L/min เพื่อ FiO2 30-50%)',
-      'E-collar oxygen canopy (semi-sealed; ต้องการ flow 5-10 L/min)',
-      '(Fit) face mask (ใช้ flow 5-10 L/min เพื่อ FiO2 50-80%)',
-      'Flow-by oxygen (ลม blow ใกล้จมูก; ต้อง flow 2-5 L/min และ FiO2 ต่ำสุด)',
-    ],
-    answer: 0, explain: 'Oxygen cage = sealed system → ออกซิเจนสะสมในกรง → ใช้ flow น้อยสุดยังคง FiO2 30-50%\n\n✓ ลำดับ flow rate ที่ต้องการ (น้อย → มาก):\n1. Oxygen cage (0.5-2 L/min)\n2. Intranasal cannula (1-3 L/min)\n3. Face mask (5-10 L/min)\n4. E-collar canopy (5-10 L/min)\n5. Flow-by (2-5 L/min, แต่ FiO2 ต่ำสุดเพราะกระจายไปกับอากาศ)\n\n💡 Flow-by ใช้ชั่วคราว stabilize ก่อนหา definitive method',
+    q: "วิธีให้ออกซิเจนแบบใดใช้ flow rate น้อยที่สุดในการรักษา FiO2 ราว 30 ถึง 40%",
+    options: ["Oxygen cage", "Intranasal cannula", "Oxygen hood (E-collar canopy)", "Face mask", "Flow-by oxygen"],
+    answer: 2, explain: "Oxygen hood หรือ E-collar canopy ใช้ flow น้อยที่สุด เริ่มที่ 1 ถึง 2 L/min ให้ออกซิเจนเต็ม hood แล้วลดเหลือ 0.5 ถึง 1 L/min ได้ FiO2 ราว 30 ถึง 40% ส่วน intranasal cannula ต้องให้ 50 ถึง 150 mL/kg/min หรือราว 1 ถึง 3 L/min ในสุนัข 20 กก. ส่วน oxygen cage ต้องเติมออกซิเจนทั้งกรงและเสียออกซิเจนทุกครั้งที่เปิดกรง face mask และ flow-by ปล่อยออกซิเจนส่วนใหญ่ออกสู่อากาศจึงต้องใช้ flow สูง",
     verified: 'resp-cv-er 1 hr.pdf, COM III Final 86' },
 
   { id: 1371, subject: 'com3', topic: 'resp-cv-er', year: 4, source: 'COM III Final 86',
