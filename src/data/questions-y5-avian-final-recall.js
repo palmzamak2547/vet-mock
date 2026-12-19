@@ -691,7 +691,7 @@ export const QUESTIONS_Y5_AVIAN_FINAL_RECALL = [
       "Parvovirus"
     ],
     "answer": 1,
-    "explain": "DHV type 2 (DAstV-1) เกิดจาก astrovirus ซึ่งเป็นไวรัส RNA ทรงกลม ก่อโรคในลูกเป็ดอายุ 6-10 สัปดาห์ และ DHV type 3 (DAstV-2) ก็เป็น astrovirus อีกชนิดหนึ่ง ส่วน picornavirus เป็นสาเหตุของ DHV type 1, herpesvirus (anatid herpesvirus 1) เป็นสาเหตุของ duck plague และ parvovirus เป็นสาเหตุของ goose parvovirus infection",
+    "explain": "DHV type 2 (DAstV-1) เกิดจาก astrovirus ซึ่งเป็นไวรัส RNA ก่อโรคในลูกเป็ดอายุน้อย (ต่ำกว่า 7 สัปดาห์) ได้แม้ในลูกเป็ดที่มีภูมิต่อ DHAV-1 และ DHV type 3 (DAstV-2) ก็เป็น astrovirus เช่นกัน ส่วน picornavirus เป็นสาเหตุของ DHV type 1, herpesvirus (anatid herpesvirus 1) เป็นสาเหตุของ duck plague และ parvovirus เป็นสาเหตุของ goose parvovirus infection",
     "source": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 28, 58, 61, 62 และ 92; Duck Hepatitis deck 2024 หน้า 23",
     "verified": "บันทึกข้อสอบ Avian Medicine ของรุ่น 81 พร้อมคำตอบ (เก็บในแฟ้มรวม final ของรุ่น 84) หน้า 2 ส่วน Duck ข้อ 13; ข้อเดียวกันซ้ำในตาราง choice 36 ข้อ และรายการเขียนมือส่วนเป็ด ในแฟ้มรวมโน้ต avian med final ของรุ่น 84 หน้า 2; ตัวเลือกเรียบเรียงจากสไลด์ ไม่ใช่ตัวเลือกเดิมของข้อสอบ",
     "sourceType": "student-compilation",
