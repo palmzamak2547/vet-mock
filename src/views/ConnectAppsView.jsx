@@ -24,6 +24,7 @@ import { ankiText } from '../lib/anki-export.js';
 import { loadPins } from '../lib/pinboard.js';
 import { stillWrong, historyKey } from '../lib/wrong-pool.js';
 import { copyText } from '../lib/clipboard.js';
+import { isQuestionDeliverable } from '../data/question-delivery.generated.js';
 
 const ORIGIN = 'https://vetmock.com';
 
@@ -203,9 +204,7 @@ function AnkiSection({ history }) {
     const keys = new Set(kind === 'pins' ? pinKeys : wrongKeys);
     setState({ busy: kind, done: '' });
     try {
-      const [{ loadQB, QB }, { isQuestionDeliverable }] = await Promise.all([
-        import('../data/questions.js'), import('../data/question-delivery.generated.js'),
-      ]);
+      const { loadQB, QB } = await import('../data/questions.js');
       await loadQB();
       const questions = QB.filter((q) => keys.has(historyKey(q.subject, q.id)) && isQuestionDeliverable(q));
       const label = kind === 'pins' ? 'ข้อที่ปักหมุด' : 'ข้อที่ยังตอบผิด';

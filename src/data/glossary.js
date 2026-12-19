@@ -747,7 +747,7 @@ export const GLOSSARY = [
     defLong: 'AHPND หรือ EMS เป็นโรคจากแบคทีเรีย เกิดจาก Vibrio parahaemolyticus สายพันธุ์ที่มียีนสร้างสารพิษ Pir A/B ภาพที่เห็นได้ด้วยตาคือตับและตับอ่อนซีดและฝ่อเล็กลง. เป็นหนึ่งในโรคที่ทำให้อุตสาหกรรมกุ้งไทยต้องเพิ่มขั้นตอน biosecurity ทั้งระบบ และอยู่ในบัญชีโรคระบาดในสัตว์น้ำ หมวด ฉ. ตาม พ.ร.บ. โรคระบาดสัตว์ พ.ศ. 2558. การควบคุมคือตากบ่อ ใส่ปูน และตั้งระบบ biosecurity ใหม่ ยืนยันด้วย PCR',
     scope: ['aquatic'] },
   // fn03KM77X7Q; notes-y5-aquatic aqua-disease-control หมวด ฉ. (19).
-  { term: 'YHV', aliases: ['yellow head virus', 'yellow head disease'], category: 'disease', thai: 'โรคหัวเหลือง',
+  { term: 'YHV', aliases: ['yellow head virus', 'yellow head disease', 'โรคหัวเหลือง'], category: 'disease', thai: 'โรคหัวเหลือง',
     defShort: 'Yellow head virus — ไวรัสก่อโรคหัวเหลืองในกุ้ง — โรคระบาดในสัตว์น้ำตาม พ.ร.บ. โรคระบาดสัตว์ 2558',
     defLong: 'YHV ก่อโรคหัวเหลือง (infection with yellow head virus) ในกุ้ง เป็นหนึ่งในโรคไวรัสสำคัญของกุ้งเลี้ยงร่วมกับ WSSV, TSV, IHHNV และ IMNV และเคยระบาดหนักในยุคที่ไทยเลี้ยงกุ้งกุลาดำเป็นหลัก. อยู่ในบัญชีโรคระบาดในสัตว์น้ำ หมวด ฉ. ตาม พ.ร.บ. โรคระบาดสัตว์ พ.ศ. 2558 ไม่มีวัคซีนสำหรับโรคกุ้ง การควบคุมจึงใช้ biosecurity และลูกกุ้งปลอดเชื้อ ยืนยันด้วย PCR',
     scope: ['aquatic'] },
