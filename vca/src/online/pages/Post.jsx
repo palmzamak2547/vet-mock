@@ -1,7 +1,7 @@
 // One thread: the post, its likes, and its replies, which arrive as they are written. Its writer
 // may edit or remove it; anyone signed in may reply, like, or report.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from '../../components/Link.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { ShareButton } from '../../components/Share.jsx';
@@ -53,6 +53,8 @@ export default function Post({ route }) {
   const id = route.params.id;
   const account = useAccount();
   const [post, setPost] = useState(undefined);
+  const seq = useRef(0);
+  const [commentState, setCommentState] = useState('loading');
   const [comments, setComments] = useState([]);
   const [liked, setLiked] = useState(new Set());
   const [reply, setReply] = useState({ to: null, body: '' });
@@ -68,10 +70,17 @@ export default function Post({ route }) {
   const canWrite = account.status === 'in' && account.profile;
 
   const loadComments = useCallback(async () => {
-    const b = await getBackend();
-    const list = await b.board.comments(id);
-    setComments(list);
-    return list;
+    const request = ++seq.current;
+    setCommentState('loading');
+    try {
+      const b = await getBackend();
+      const list = await b.board.comments(id);
+      if (request !== seq.current) return;
+      setComments(list);
+      setCommentState('ready');
+    } catch {
+      if (request === seq.current) setCommentState('error');
+    }
   }, [id]);
 
   useEffect(() => { ensureAccount(); }, []);
@@ -86,14 +95,20 @@ export default function Post({ route }) {
       if (!live) return;
       setPost(p);
       if (!p || p === 'error') return;
-      const list = await loadComments();
-      // Left (or the account changed) while comments loaded: the cleanup already ran.
-      if (!live) return;
-      stop = b.board.watchComments(id, () => { loadComments(); });
-      if (account.status === 'in') setLiked(await b.board.myLikes({ posts: [id], comments: list.map((c) => c.id) }));
+      stop = b.board.watchComments(id, loadComments);
+      await loadComments();
     })();
-    return () => { live = false; stop(); };
+    return () => { live = false; seq.current++; stop(); };
   }, [id, account.status]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (account.status !== 'in' || commentState !== 'ready') return undefined;
+    let live = true;
+    getBackend().then((b) => b.board.myLikes({ posts: [id], comments: comments.map((c) => c.id) }))
+      .then((likes) => { if (live) setLiked(likes); })
+      .catch(() => { /* reactions are optional */ });
+    return () => { live = false; };
+  }, [account.status, id, commentState, comments]);
 
   if (MODE === 'off') return <Soon />;
   if (post === undefined) return <div className="wrap thread"><div className="skel-card"><span className="skel skel-line w60" /><span className="skel skel-line w80" /></div></div>;
@@ -210,7 +225,14 @@ export default function Post({ route }) {
       </article>
 
       <section className="cmts" aria-labelledby="cmts-h">
-        <h2 id="cmts-h" className="block-h">{comments.length ? `${comments.length} คำตอบ` : 'ยังไม่มีคำตอบ'}</h2>
+        <h2 id="cmts-h" className="block-h">{comments.length ? `${comments.length} คำตอบ` : commentState === 'ready' ? 'ยังไม่มีคำตอบ' : 'คำตอบ'}</h2>
+        {commentState === 'loading' && <p role="status">กำลังโหลดคำตอบ</p>}
+        {commentState === 'error' && (
+          <div className="notice notice-error" role="alert">
+            โหลดคำตอบไม่สำเร็จ
+            <button type="button" className="btn btn-ghost" onClick={loadComments}>ลองใหม่</button>
+          </div>
+        )}
         <ol className="cmt-list">
           {top.map((c) => (
             <li key={c.id} className="cmt-thread">

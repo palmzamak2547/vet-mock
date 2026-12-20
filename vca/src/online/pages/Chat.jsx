@@ -62,6 +62,7 @@ function RoomList({ rooms, current }) {
 
 function Room({ room, me, blocked, onRead }) {
   const [messages, setMessages] = useState(null);
+  const [historyState, setHistoryState] = useState('idle');
   const [older, setOlder] = useState(false);
   const [people, setPeople] = useState(() => new Map());
   const known = useRef(new Set());
@@ -144,9 +145,18 @@ function Room({ room, me, blocked, onRead }) {
     setFresh(0);
   };
   const loadOlder = async () => {
-    if (!messages?.length) return;
-    const b = await getBackend();
-    const list = await b.chat.messages(room.id, { before: messages[0].id, limit: PAGE }).catch(() => []);
+    if (!messages?.length || historyState === 'loading') return;
+    setHistoryState('loading');
+    let list;
+    try {
+      const b = await getBackend();
+      list = await b.chat.messages(room.id, { before: messages[0].id, limit: PAGE });
+    } catch {
+      setHistoryState('error');
+      return;
+    }
+    if (!scroller.current) return;
+    setHistoryState('idle');
     keep.current = scroller.current.scrollHeight - scroller.current.scrollTop;
     setOlder(list.length === PAGE);
     meet(list);
@@ -207,7 +217,8 @@ function Room({ room, me, blocked, onRead }) {
           <div className="room-wait" role="status"><span className="spinner" aria-hidden="true" />กำลังโหลดข้อความ</div>
         ) : (
           <>
-            {older && <div className="room-older"><button type="button" className="btn btn-ghost btn-sm" onClick={loadOlder}>ข้อความก่อนหน้า</button></div>}
+            {historyState === 'error' && <p className="form-error" role="alert">โหลดไม่สำเร็จ กดข้อความก่อนหน้าเพื่อลองอีกครั้ง</p>}
+            {older && <div className="room-older"><button type="button" className="btn btn-ghost btn-sm" onClick={loadOlder} disabled={historyState === 'loading'}>ข้อความก่อนหน้า</button></div>}
             {!visible.length && (
               <div className="room-empty">
                 <p className="empty-h">{info ? 'ยังเงียบอยู่' : `เริ่มคุยกับ ${room.other?.name || 'เพื่อน'}`}</p>

@@ -138,7 +138,7 @@ a.post-card:active { transform: translateY(0) scale(.995); }
 /* ── Composing ──────────────────────────────────────────────────────────────────────────── */
 .compose { max-width: 820px; }
 .compose-head { padding-block: 24px 20px; }
-.compose-form { display: grid; gap: 22px; padding: 26px 28px; border-radius: var(--r-xl); background: var(--glass-solid); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
+.compose-form { min-width: 0; margin: 0; border: 0; display: grid; gap: 22px; padding: 26px 28px; border-radius: var(--r-xl); background: var(--glass-solid); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
 .compose-about { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; color: var(--ink-2); }
 .compose-about .ic { color: var(--verd); }
 .compose-go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }

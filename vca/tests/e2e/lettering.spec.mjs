@@ -100,8 +100,9 @@ test('the wordmark never wraps, and steps aside for VCA where it cannot fit', as
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator('.acct-btn')).toBeVisible();
   const shown = {};
-  for (const width of [320, 340, 360, 375, 390, 412]) {
+  for (const width of [320, 340, 360, 375, 390, 412, 460]) {
     await page.setViewportSize({ width, height: 800 });
+    await expect.poll(() => page.evaluate(() => document.querySelector('.topbar-act').getBoundingClientRect().left - document.querySelector('.brand').getBoundingClientRect().right)).toBeGreaterThanOrEqual(-0.5);
     await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     const m = await page.evaluate(() => {
       const brand = document.querySelector('.brand').getBoundingClientRect();
@@ -111,26 +112,26 @@ test('the wordmark never wraps, and steps aside for VCA where it cannot fit', as
       const tops = [...name.querySelectorAll('.ch')].map((c) => Math.round(c.getBoundingClientRect().top));
       return {
         named: name.offsetWidth > 0, lines: new Set(tops).size, mark: document.querySelector('.brand .mark').getBoundingClientRect().width,
-        brandRight: brand.right, actLeft: act.left, subRight: sub.right, subLeft: sub.left, brandLeft: brand.left,
+        brandRight: brand.right, actLeft: act.left, subWidth: sub.width, subRight: sub.right, subLeft: sub.left, brandLeft: brand.left,
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
     });
     expect(m.lines, `the name on ${m.named ? 'one line' : 'no line'} at ${width}px`).toBeLessThanOrEqual(1);
     expect(m.mark, `the mark keeps its size at ${width}px`).toBe(30);
     expect(m.subRight, `VCA stays inside the mark's pill at ${width}px`).toBeLessThanOrEqual(m.brandRight + 0.5);
-    expect(m.subLeft, `VCA keeps right of the pill's left edge at ${width}px`).toBeGreaterThanOrEqual(m.brandLeft);
+    if (m.subWidth) expect(m.subLeft, `VCA keeps right of the pill's left edge at ${width}px`).toBeGreaterThanOrEqual(m.brandLeft);
     expect(m.brandRight, `the mark's pill stops short of the action pill at ${width}px`).toBeLessThanOrEqual(m.actLeft + 0.5);
     expect(m.overflow).toBe(0);
     shown[width] = m.named;
   }
   expect(shown[320], 'no room at 320 px: the name is set aside').toBe(false);
   expect(shown[375], 'no room at 375 px beside the account button: the name is set aside').toBe(false);
-  expect(shown[390], 'room at 390 px: the name stays').toBe(true);
-  expect(shown[412], 'room at 412 px: the name stays').toBe(true);
+  expect(shown[390], 'the family menu also needs its own target').toBe(false);
+  expect(shown[412], 'a 182 px name and 220 px actions exceed the available 388 px').toBe(false);
+  expect(shown[460], 'room at 460 px: the name stays').toBe(true);
 });
 
-// A paused set turns the start button into "ทำต่อ 100/200", and the pill beside the mark grows by
-// 56 px. The mark gives up the name, then VCA, rather than run under it.
+// The counter stacks below ทำต่อ on phones. The mark gives up the name, then VCA, as needed.
 test('a paused set\'s wider pill never meets the mark: first the name goes, then VCA', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone widths');
   await page.addInitScript(() => {
@@ -143,6 +144,7 @@ test('a paused set\'s wider pill never meets the mark: first the name goes, then
   const seen = {};
   for (const width of [320, 360, 430, 480]) {
     await page.setViewportSize({ width, height: 800 });
+    await expect.poll(() => page.evaluate(() => document.querySelector('.topbar-act').getBoundingClientRect().left - document.querySelector('.brand').getBoundingClientRect().right)).toBeGreaterThanOrEqual(-0.5);
     await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     seen[width] = await page.evaluate(() => {
       const brand = document.querySelector('.brand').getBoundingClientRect();

@@ -45,10 +45,11 @@ export default function Compose({ route }) {
     const kind = route.query.get('kind') || 'question';
     const draft = readDraft();
     // A draft about another question stays for later; this one starts clean.
-    if (draft && String(draft.questionNo || '') === String(no) && (!d || draft.domain === d)) return draft;
+    if (draft && (!no || String(draft.questionNo) === String(no)) && (!d || draft.domain === d)) return draft;
     return { kind, domain: d, questionNo: no, title: '', body: '' };
   };
   const [form, setForm] = useState(() => (editing ? null : fromQuery()));
+  const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [missing, setMissing] = useState(false);
@@ -66,7 +67,7 @@ export default function Compose({ route }) {
     }).catch(() => { if (live) setMissing(true); });
     return () => { live = false; };
   }, [editing]);
-  useEffect(() => { if (form && !editing) keepDraft(form); }, [form, editing]);
+  useEffect(() => { if (dirty && form && !editing) keepDraft(form); }, [dirty, form, editing]);
 
   if (MODE === 'off') return <Soon />;
   const canWrite = account.status === 'in' && account.profile;
@@ -101,7 +102,10 @@ export default function Compose({ route }) {
     return <div className="wrap compose">{head}<p className="notice">แก้ไขได้เฉพาะกระทู้ของตัวเอง</p></div>;
   }
 
-  const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v?.target ? v.target.value : v }));
+  const set = (k) => (v) => {
+    setDirty(true);
+    setForm((f) => ({ ...f, [k]: v?.target ? v.target.value : v }));
+  };
   const titleOk = form.title.trim().length >= 4;
   const ready = titleOk && form.body.trim().length > 0;
   const lockedQuestion = !editing && !!(form.questionNo && form.domain && route.query.get('q'));
@@ -109,15 +113,23 @@ export default function Compose({ route }) {
   const submit = async (e) => {
     e.preventDefault();
     if (!ready || busy || tray.busy) return;
+    // A pending publish may already own the files even if the student navigates away.
+    tray.publishing.current = true;
     setBusy(true);
     setError('');
     try {
       const b = await getBackend();
       const fields = { kind: form.kind, domain: form.domain, questionNo: form.questionNo, title: form.title, body: form.body, ...(editing ? {} : { media: tray.media }) };
       const post = editing ? await b.board.update(editing, fields) : await b.board.create(fields);
-      if (!editing) { dropDraft(); tray.done(); }
+      if (!editing) {
+        // Leaving mid-request may have opened another draft before this response arrived.
+        if (JSON.stringify(readDraft()) === JSON.stringify(form)) dropDraft();
+        tray.done();
+      }
+      if (!e.target.isConnected) return;
       navigate(`/community/p/${post.id}`, { replace: true });
     } catch (err) {
+      tray.failed(err);
       setError(problemText(err));
       setBusy(false);
     }
@@ -127,7 +139,8 @@ export default function Compose({ route }) {
     <div className="wrap compose">
       {head}
       {form.questionNo && form.domain && <QuestionPeek no={form.questionNo} domain={form.domain} />}
-      <form className="compose-form" onSubmit={submit}>
+      <form onSubmit={submit}>
+      <fieldset className="compose-form" disabled={busy}>
         <KindSeg value={form.kind} onChange={set('kind')} name="compose-kind" />
         <label className="form-row">
           <span className="form-label">หัวข้อ</span>
@@ -178,9 +191,10 @@ export default function Compose({ route }) {
             {busy ? <span className="spinner" aria-hidden="true" /> : <Icon name={editing ? 'check' : 'send'} size={18} />}
             {editing ? 'บันทึก' : 'โพสต์'}
           </button>
-          <Link to={back} className="btn btn-ghost">ยกเลิก</Link>
+          {busy ? <button type="button" className="btn btn-ghost" disabled>ยกเลิก</button> : <Link to={back} className="btn btn-ghost">ยกเลิก</Link>}
           {!editing && (form.title || form.body) && <span className="hint compose-kept">เก็บร่างไว้ในเครื่องนี้แล้ว</span>}
         </div>
+      </fieldset>
       </form>
     </div>
   );
