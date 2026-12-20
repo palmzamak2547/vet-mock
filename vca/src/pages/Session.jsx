@@ -6,7 +6,7 @@
 // chooses the focused option, Enter continues, ← → move between questions outside the option
 // list, F flags, G opens the question map.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Question } from '../components/Question.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { haptic } from '../lib/motion.js';
@@ -173,7 +173,8 @@ export default function Session() {
   }, [complete, moveTo]);
 
   // Keys from a capture listener, so the option buttons never see an Enter they would click.
-  useEffect(() => {
+  // Install shortcuts before the first visible frame so the first answer cannot get lost.
+  useLayoutEffect(() => {
     const onKey = (e) => {
       if (sheet || e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target;
