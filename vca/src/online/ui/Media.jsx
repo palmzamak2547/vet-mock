@@ -170,7 +170,7 @@ function discardFiles(paths) {
 export function useMediaTray({ kind, max, video, room = null }) {
   const [items, setItems] = useState([]);
   const previews = useRef(new Map());
-  const sent = useRef(new Set());
+  const sent = useRef(new Map());
   const publishing = useRef(false);
   const live = useRef(true);
   const patch = (id, p) => { if (live.current) setItems((list) => list.map((x) => (x.id === id ? { ...x, ...p } : x))); };
@@ -210,7 +210,7 @@ export function useMediaTray({ kind, max, video, room = null }) {
         }
         // The tray can close or lose this item while storage is still answering.
         if (!previews.current.has(it.id)) { discardFiles(partial); continue; }
-        for (const p of partial) sent.current.add(p);
+        sent.current.set(it.id, partial);
         patch(it.id, { status: 'ready', kind: prepared.kind, item: { path, kind: prepared.kind, w: prepared.w, h: prepared.h, poster, dur: prepared.dur ?? null } });
       } catch (err) {
         discardFiles(partial);
@@ -220,15 +220,13 @@ export function useMediaTray({ kind, max, video, room = null }) {
   }, [items, kind, max, video, room]);
 
   const remove = useCallback((id) => {
-    const gone = items.find((x) => x.id === id);
-    if (gone?.preview) URL.revokeObjectURL(gone.preview);
+    const preview = previews.current.get(id);
+    if (preview) URL.revokeObjectURL(preview);
     previews.current.delete(id);
-    if (gone?.item) {
-      const paths = [gone.item.path, gone.item.poster].filter((p) => sent.current.delete(p));
-      discardFiles(paths);
-    }
+    discardFiles(sent.current.get(id) || []);
+    sent.current.delete(id);
     setItems((list) => list.filter((x) => x.id !== id));
-  }, [items]);
+  }, []);
 
   const releasePreviews = useCallback(() => {
     for (const preview of previews.current.values()) URL.revokeObjectURL(preview);
@@ -239,7 +237,7 @@ export function useMediaTray({ kind, max, video, room = null }) {
     publishing.current = false;
     // A transport failure can hide a committed row. Delete only on a known database rejection.
     if (!/^(22|23|42|P0)[A-Z0-9]{3}$/.test(err?.code)) sent.current.clear();
-    if (!live.current) discardFiles([...sent.current]);
+    if (!live.current) discardFiles([...sent.current.values()].flat());
   }, []);
 
   /** After posting: the files now belong to the row; clear the tray without removing them. */
@@ -257,7 +255,7 @@ export function useMediaTray({ kind, max, video, room = null }) {
     return () => {
       live.current = false;
       releasePreviews();
-      if (!publishing.current) discardFiles([...sent.current]);
+      if (!publishing.current) discardFiles([...sent.current.values()].flat());
     };
   }, [releasePreviews]);
 
