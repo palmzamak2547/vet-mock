@@ -18,7 +18,10 @@
   font-size: .9375rem;
   line-height: 1.5;
 }
-.vmx-vca-entry img {
+.vmx-vca-entry::before {
+  content: '';
+  background: url('../vca/public/art/footer-della-bella.webp') center / contain no-repeat;
+  aspect-ratio: 1786 / 934;
   position: absolute;
   z-index: -1;
   bottom: -4px;

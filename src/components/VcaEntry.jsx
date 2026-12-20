@@ -1,5 +1,4 @@
 import { familyMember, stampCrossing } from '../lib/family/family.js';
-import engraving from '../../vca/public/art/footer-della-bella.webp';
 import '../styles-vca-entry.css';
 
 const member = familyMember('vca');
@@ -11,7 +10,6 @@ export default function VcaEntry() {
   return (
     <a className="vmx-vca-entry" href={destination} data-family={member.id}
       onClick={event => stampCrossing(event.currentTarget)}>
-      <img src={engraving} alt="" />
       <span>
         <span className="vmx-vca-name">{member.name.slice(0, wordBreak)}<i>{member.name.slice(wordBreak)}</i></span>
         ซ้อมสอบใบประกอบวิชาชีพ
