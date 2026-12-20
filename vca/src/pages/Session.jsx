@@ -79,13 +79,15 @@ export default function Session() {
 
   const timed = session?.deadline != null;
 
-  const complete = useCallback(({ early = false } = {}) => {
+  const ready = data.status === 'ready';
+  const gradable = useRef(false);
+  const complete = useCallback(() => {
     const s = sessionStore.get();
-    if (!s || done.current) return;
+    if (!s || done.current || !gradable.current || !itemsReady(s.items)) return;
     done.current = true;
     // A question held back since the set was made (its domain's index no longer lists it) does not count.
     let result = finish(s, Date.now(), { paused: (key) => { const it = s.items.find((x) => x.key === key); return !!it && isWithdrawn(it.domain, key); } });
-    if (s.mode === 'practice' && early) {
+    if (s.mode === 'practice' && result.answered < result.total) {
       const answered = result.items.filter((it) => it.choice !== null);
       if (!answered.length) { sessionStore.set(null); navigate('/practice', { replace: true }); return; }
       result = { ...result, items: answered, total: answered.length, answered: answered.length, correct: answered.filter((it) => it.correct).length, endedEarly: true };
@@ -113,7 +115,6 @@ export default function Session() {
   // passes now is RunTimer's to report. Either waits for the questions: graded before the bank is
   // read, a corrected key would be marked against the old answer and a question held back since
   // would count as wrong. This runs after the effect above, so the set is in line with the bank.
-  const gradable = useRef(false);
   useEffect(() => {
     gradable.current = data.status === 'ready';
     const s = sessionStore.get();
@@ -163,6 +164,7 @@ export default function Session() {
     const it = s.items[s.cursor];
     if (s.mode === 'practice' && !s.answers[it.key] && questionByKey(it.key)) return;
     if (s.cursor === s.items.length - 1) {
+      if (!gradable.current) return;
       if (s.mode === 'practice') complete();
       else setSheet('submit');
       return;
@@ -282,7 +284,7 @@ export default function Session() {
           revealed || !q ? (
             <>
               <span className="run-hint">{q ? <span className="keys-only">กด <Kbd>Enter</Kbd> ไปต่อ</span> : null}</span>
-              <button type="button" ref={nextRef} className="btn btn-ink btn-lg" onClick={advance}>
+              <button type="button" ref={nextRef} className="btn btn-ink btn-lg" disabled={last && !ready} onClick={advance}>
                 {last ? 'ดูผลชุดนี้' : 'ข้อถัดไป'} <Icon name="arrowRight" />
               </button>
             </>
@@ -299,9 +301,9 @@ export default function Session() {
               {t.flagged ? <span className="run-flags" aria-label={`ปักธง ${t.flagged} ข้อ`}><Icon name="flag" size={14} />{t.flagged}</span> : null}
             </span>
             {last ? (
-              <button type="button" ref={nextRef} className="btn btn-ink" onClick={() => setSheet('submit')}>ส่งคำตอบ</button>
+              <button type="button" ref={nextRef} className="btn btn-ink" disabled={!ready} onClick={() => setSheet('submit')}>ส่งคำตอบ</button>
             ) : (
-              <button type="button" ref={nextRef} className="btn btn-ink" onClick={advance}>ถัดไป <Icon name="arrowRight" /></button>
+              <button type="button" ref={nextRef} className="btn btn-ink" disabled={last && !ready} onClick={advance}>ถัดไป <Icon name="arrowRight" /></button>
             )}
           </>
         )}
@@ -335,7 +337,7 @@ export default function Session() {
         </div>
         {session.mode === 'mock' && (
           <div className="sheet-actions">
-            <button type="button" className="btn btn-ink" onClick={() => setSheet('submit')}>ส่งคำตอบ</button>
+            <button type="button" className="btn btn-ink" disabled={!ready} onClick={() => setSheet('submit')}>ส่งคำตอบ</button>
           </div>
         )}
       </Sheet>
@@ -349,7 +351,7 @@ export default function Session() {
         <p className="sheet-p">{t.unanswered ? 'ข้อที่ยังไม่ตอบนับเป็นข้อผิด ' : ''}ส่งแล้วจะเห็นคะแนน เฉลย และคำอธิบายของทุกข้อ</p>
         <div className="sheet-actions">
           <button type="button" className="btn btn-ghost" onClick={() => setSheet(null)} data-autofocus>กลับไปตรวจ</button>
-          <button type="button" className="btn btn-ink" onClick={() => complete()}>ส่งเลย</button>
+          <button type="button" className="btn btn-ink" disabled={!ready} onClick={() => complete()}>ส่งเลย</button>
         </div>
       </Sheet>
 
@@ -360,8 +362,8 @@ export default function Session() {
         <div className="sheet-stack">
           <button type="button" className="btn btn-ink btn-block" onClick={() => { setSheet(null); navigate('/'); }} data-autofocus>พักไว้ก่อน กลับหน้าแรก</button>
           {session.mode === 'mock'
-            ? <button type="button" className="btn btn-ghost btn-block" onClick={() => setSheet('submit')}>ส่งคำตอบตอนนี้</button>
-            : <button type="button" className="btn btn-ghost btn-block" onClick={() => { setSheet(null); complete({ early: true }); }} disabled={!t.answered}>{t.answered ? `จบตรงนี้ ดูผล ${t.answered} ข้อที่ตอบ` : 'จบตรงนี้'}</button>}
+            ? <button type="button" className="btn btn-ghost btn-block" disabled={!ready} onClick={() => setSheet('submit')}>ส่งคำตอบตอนนี้</button>
+            : <button type="button" className="btn btn-ghost btn-block" onClick={() => { setSheet(null); complete(); }} disabled={!ready || !t.answered}>{t.answered ? `จบตรงนี้ ดูผล ${t.answered} ข้อที่ตอบ` : 'จบตรงนี้'}</button>}
           <button type="button" className="btn btn-danger btn-block" onClick={() => { setSheet(null); sessionStore.set(null); navigate('/practice'); }}>ทิ้งชุดนี้</button>
         </div>
         <p className="sheet-fine">{session.mode === 'mock'

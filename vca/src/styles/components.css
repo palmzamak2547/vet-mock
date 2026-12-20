@@ -177,6 +177,10 @@
 
 /* ── Tab bar: a phone's own navigation, in reach of a thumb ───────────────────────────── */
 .tabbar { display: none; }
+/* Stack the counter beneath the action when the three menu controls need the room. */
+@media (max-width: 480px) {
+  .topbar-act .btn-sm:has(.btn-meta) { flex-direction: column; gap: 2px; padding-inline: 10px; line-height: 1.2; }
+}
 @media (max-width: 760px) {
   .topbar { padding: 10px 12px 0; }
   .topbar-in { grid-template-columns: minmax(0, 1fr) auto; height: 56px; gap: 8px; }

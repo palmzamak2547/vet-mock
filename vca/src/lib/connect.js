@@ -3,6 +3,7 @@
 // spreadsheet apps a set can be exported to (Anki, Quizlet, Google Sheets, Notion).
 
 import { FORMAT, SOURCES, allDay, roundCalendar } from '../data/exam.js';
+import { questionPath } from './twin.js';
 import { LETTERS } from './format.js';
 import { cleanExplain } from './explain.js';
 
@@ -112,8 +113,12 @@ export function exportRows(items) {
   return items.filter((it) => it.q).map(({ q, order, domainName }) => {
     const shown = (order && order.length ? order : q.options.map((_, i) => i)).map((orig) => q.options[orig]);
     const row = (order && order.length ? order : q.options.map((_, i) => i)).indexOf(q.answer);
+    // Runtime questions have a stable page. A raw shard lacks its domain, but its
+    // local figure is still useful in a text export.
+    const path = q.image && (questionPath(q.domain, q.id) || (q.image.startsWith('/q/') && q.image));
+    const stem = path ? `${plain(q.q)} (ดูภาพที่ ${siteUrl(path)})` : plain(q.q);
     return {
-      id: q.id, domain: domainName, stem: plain(q.q), options: shown.map(plain),
+      id: q.id, domain: domainName, stem, options: shown.map(plain),
       letter: LETTERS[row], answer: plain(q.options[q.answer]), explain: plain(cleanExplain(q.explain).map((s) => s.text).join(' ')), source: plain(q.source),
     };
   });
