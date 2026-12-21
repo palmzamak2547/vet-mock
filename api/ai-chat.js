@@ -14,6 +14,8 @@
 //            spent, no secret (ai/health.js). Cached 3 minutes, rate-limited.
 //   POST     { messages, image } → text/event-stream:
 //            status → sources → cards? → delta… → check → done   (or error)
+//   POST with x-athene-bridge: { bridge } → JSON, VetMock's sources for
+//            Athene, CUVETSMO's assistant, server to server (ai/bridge.js)
 //
 // Everything that can refuse a request does so BEFORE the stream opens, as a
 // JSON status the page can read: 400 input (input.js), 429/503 rate or
@@ -41,6 +43,8 @@ import { warmCorpus } from './_lib/ai/corpus.js';
 import { warmLibrary } from './_lib/ai/library.js';
 import { aiHealth, CACHE_MS } from './_lib/ai/health.js';
 import { validateVoiceTool, runVoiceTool, VOICE_TOOL_ERRORS } from './_lib/ai/voice-tools.js';
+import { bridgeAllowed } from './_lib/ai/athene.js';
+import { validateBridge, bridgeSearch, BRIDGE_RATE } from './_lib/ai/bridge.js';
 
 // Literal on purpose: the platform reads this object statically from the
 // source, so an imported constant would be invisible to it and the function
@@ -109,6 +113,9 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'method', message: 'ใช้ได้เฉพาะ GET และ POST' });
   }
   if (origin && !allowed) return res.status(403).json({ error: 'origin', message: 'เว็บนี้ไม่ได้รับอนุญาตให้เรียกใช้ผู้ช่วย' });
+  // Athene asks server to server with the shared key (ai/bridge.js): never a student, so it
+  // meets neither the Chula wall nor a student's limits, and is answered before them.
+  if (req.headers['x-athene-bridge'] !== undefined) return bridge(req, res, t0);
   // Members only while the Chula wall is on; the library is then read with their own token.
   // A trial link (_lib/guest-pass.js) speaks for a request with no session: its holder is a
   // guest, and each request uses one of the link's messages, whatever is answered after this.
@@ -157,6 +164,37 @@ export default async function handler(req, res) {
     stream.end();
   }
   return undefined;
+}
+
+// One JSON answer for Athene. The key first, so a wrong one costs nothing and uses none of the
+// bridge's counter; then the body; then that counter, which fails closed (a request it cannot
+// count is not served). The log line holds counts, never the question.
+async function bridge(req, res, t0) {
+  if (!bridgeAllowed(req.headers['x-athene-bridge'])) return res.status(401).json({ ok: false, error: 'unauthorized' });
+  let body;
+  try {
+    body = req.body;
+    if (typeof body === 'string') body = JSON.parse(body);
+  } catch {
+    return res.status(400).json({ ok: false, error: 'input' });
+  }
+  const input = validateBridge(body?.bridge);
+  if (!input.ok) return res.status(400).json({ ok: false, error: 'input' });
+  warmCorpus();
+  const rl = await rateLimit(BRIDGE_RATE.key, BRIDGE_RATE.max, BRIDGE_RATE.windowMs);
+  if (!rl.ok) {
+    if (rl.retryAfter) res.setHeader('Retry-After', String(rl.retryAfter));
+    return res.status(rl.unavailable ? 503 : 429).json({ ok: false, error: rl.unavailable ? 'unavailable' : 'rate', retryAfter: rl.retryAfter });
+  }
+  try {
+    const out = await bridgeSearch(input, { deps: { questionCounts } });
+    const ms = Date.now() - t0;
+    console.log('[ai-bridge]', JSON.stringify({ ms, member: input.member, n: out.items.length, locked: out.locked, covered: out.covered }));
+    return res.status(200).json({ ok: true, covered: out.covered, ms, ...out });
+  } catch (err) {
+    console.error('[ai-bridge] failed', String(err?.message || err).slice(0, 300));
+    return res.status(500).json({ ok: false, error: 'unexpected' });
+  }
 }
 
 // A spoken turn waits on this answer, so it never queues behind the chat's

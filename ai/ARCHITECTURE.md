@@ -42,6 +42,12 @@ scripts/ai-dev-api.mjs      local adapter for the route
 Refusals before streaming are JSON `{ error, message, retryAfter? }` with 400/429/503.
 A stream that ends without `done` or `error` is treated as cut (tested).
 
+A source's `kind` is wiki, note, video, question, guide, library, paper or athene: the last is
+Athene, the cuvetsmo.com assistant, asked beside the planner for questions on the club, the
+faculty or the university, or ones the corpus misses (`api/_lib/ai/athene.js`). The same
+route answers Athene's own searches as JSON when the shared key is in `x-athene-bridge`
+(`api/_lib/ai/bridge.js`, where the contract and the member rule are written).
+
 ## The Chula sign-in wall
 
 While the wall is on (docs/CHULA-SIGNIN.md) the page shows a sign-in card over the sea until a

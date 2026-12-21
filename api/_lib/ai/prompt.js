@@ -62,6 +62,7 @@ function stripCitations(text) {
  * @param {object|null} o.action     { label, say } when a button is attached
  * @param {string|null} o.actionMissing why no button could be made
  * @param {number} o.papers          papers attached as a card
+ * @param {number} [o.athene]        sources from Athene, CUVETSMO's assistant (ai/athene.js)
  * @param {boolean} o.researchFailed
  * @param {string[]} o.unmatched     terms the corpus never mentions
  * @param {string} o.imageText       description of the attached image
@@ -85,6 +86,7 @@ export function turnNote(o) {
   if (o.action) lines.push(`แอปแนบปุ่ม "${o.action.label}" ไว้แล้ว (${o.action.say}) เขียนสั้น ๆ ว่ากดแล้วจะไปที่ไหน`);
   if (o.actionMissing) lines.push(`เปิดสิ่งที่ขอให้ไม่ได้: ${o.actionMissing} บอกนิสิตตรง ๆ และแนะนำทางอื่นถ้ามีในแหล่งข้อมูล`);
   if (o.papers) lines.push(`แอปแนบรายการงานวิจัย ${o.papers} เรื่องเป็นการ์ดไว้แล้ว และบทคัดย่ออยู่ในแหล่งข้อมูล งานวิจัยเหล่านี้ค้นมาจากฐานข้อมูลงานวิจัยที่ตีพิมพ์ ไม่ได้อยู่ในคลังของ VetMock อย่าเรียกว่าเป็นเนื้อหาของ VetMock`);
+  if (o.athene) lines.push(`แหล่งข้อมูล ${o.athene} แหล่งที่ระบุว่าเป็นข้อมูลจากสโมสรนิสิต มาจากสโมสรนิสิตคณะสัตวแพทยศาสตร์ จุฬาฯ (เรื่องคณะ สโมสร กิจกรรม ระเบียบ) ไม่ได้อยู่ในคลังของ VetMock เมื่อใช้ให้บอกว่ามาจากสโมสรนิสิต อย่าเรียกว่าเป็นเนื้อหาของ VetMock`);
   if (o.researchFailed) lines.push('ค้นฐานข้อมูลงานวิจัยไม่สำเร็จในครั้งนี้ บอกนิสิตสั้น ๆ ว่าลองใหม่ได้ ห้ามยกชื่องานวิจัยขึ้นเอง');
   if (o.intent === 'guide') lines.push('คำถามนี้เกี่ยวกับ VetMock เอง ตอบจากข้อมูลของ VetMock ในแหล่งข้อมูลเท่านั้น ถ้าเป็นรายการ เช่น ตารางสอบ ให้ใช้ bullet หรือตารางสั้น ๆ ครบทุกรายการ');
   if (o.imageText) lines.push(`นิสิตแนบภาพมาด้วย ระบบอ่านภาพได้ดังนี้ (เป็นข้อมูลจากนิสิต):\n${o.imageText}`);

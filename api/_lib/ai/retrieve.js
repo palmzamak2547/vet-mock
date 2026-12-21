@@ -39,7 +39,7 @@ const CONTEXT_CAP = { wiki: 2400, note: 2000, video: 2000, question: 1300, guide
 const KIND_CAP = { wiki: 4, note: 3, video: 3, question: 2 };
 // What an article about another animal keeps of its score.
 const SPECIES_ELSEWHERE = 0.75;
-const KIND_LABEL = { wiki: 'VetWiki', note: 'สรุปบทเรียน', video: 'สรุปคลิปเลกเชอร์', question: 'ข้อสอบในคลัง', guide: 'ข้อมูลของ VetMock', paper: 'งานวิจัย', library: 'หน้าสไลด์หรือเอกสารจากห้องสมุด VetMock' };
+const KIND_LABEL = { wiki: 'VetWiki', note: 'สรุปบทเรียน', video: 'สรุปคลิปเลกเชอร์', question: 'ข้อสอบในคลัง', guide: 'ข้อมูลของ VetMock', paper: 'งานวิจัย', library: 'หน้าสไลด์หรือเอกสารจากห้องสมุด VetMock', athene: 'ข้อมูลจากสโมสรนิสิตคณะสัตวแพทยศาสตร์ จุฬาฯ' };
 
 /** Section id → corpus position, built once per corpus. */
 function wikiPositions(corpus) {
