@@ -168,7 +168,9 @@ export default async function handler(req, res) {
 
 // One JSON answer for Athene. The key first, so a wrong one costs nothing and uses none of the
 // bridge's counter; then the body; then that counter, which fails closed (a request it cannot
-// count is not served). The log line holds counts, never the question.
+// count is not served). The counter and the search run side by side and the answer waits for
+// both, so a refused request is still never served; asked first, the counter's round trip was
+// added to every answer. The log line holds timings and counts, never the question.
 async function bridge(req, res, t0) {
   if (!bridgeAllowed(req.headers['x-athene-bridge'])) return res.status(401).json({ ok: false, error: 'unauthorized' });
   let body;
@@ -180,21 +182,22 @@ async function bridge(req, res, t0) {
   }
   const input = validateBridge(body?.bridge);
   if (!input.ok) return res.status(400).json({ ok: false, error: 'input' });
-  warmCorpus();
-  const rl = await rateLimit(BRIDGE_RATE.key, BRIDGE_RATE.max, BRIDGE_RATE.windowMs);
+  const timings = {};
+  const counted = rateLimit(BRIDGE_RATE.key, BRIDGE_RATE.max, BRIDGE_RATE.windowMs)
+    .finally(() => { timings.limit = Date.now() - t0; });
+  const searched = bridgeSearch(input, { deps: { questionCounts }, timings }).then((out) => ({ out }), (err) => ({ err }));
+  const [rl, { out, err }] = await Promise.all([counted, searched]);
   if (!rl.ok) {
     if (rl.retryAfter) res.setHeader('Retry-After', String(rl.retryAfter));
     return res.status(rl.unavailable ? 503 : 429).json({ ok: false, error: rl.unavailable ? 'unavailable' : 'rate', retryAfter: rl.retryAfter });
   }
-  try {
-    const out = await bridgeSearch(input, { deps: { questionCounts } });
-    const ms = Date.now() - t0;
-    console.log('[ai-bridge]', JSON.stringify({ ms, member: input.member, n: out.items.length, locked: out.locked, covered: out.covered }));
-    return res.status(200).json({ ok: true, covered: out.covered, ms, ...out });
-  } catch (err) {
+  if (err) {
     console.error('[ai-bridge] failed', String(err?.message || err).slice(0, 300));
     return res.status(500).json({ ok: false, error: 'unexpected' });
   }
+  const ms = Date.now() - t0;
+  console.log('[ai-bridge]', JSON.stringify({ ms, ...timings, member: input.member, n: out.items.length, locked: out.locked, covered: out.covered }));
+  return res.status(200).json({ ok: true, covered: out.covered, ms, ...out });
 }
 
 // A spoken turn waits on this answer, so it never queues behind the chat's
