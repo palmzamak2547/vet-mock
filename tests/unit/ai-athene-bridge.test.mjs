@@ -21,6 +21,7 @@ import { askAthene, wantsAthene, bridgeAllowed, ATHENE_URL } from '../../api/_li
 import { runChat } from '../../api/_lib/ai/pipeline.js';
 import { loadCorpus } from '../../api/_lib/ai/corpus.js';
 import { TextIndex } from '../../api/_lib/ai/textindex.js';
+import { findFiles } from '../../api/_lib/ai/library.js';
 import { runChecks } from '../../api/_lib/system-status.js';
 import { resetChulaGate } from '../../api/_lib/chula-gate.js';
 
@@ -233,6 +234,47 @@ test('signed out: the public VetWiki text and a count of the rest, never its tit
   // a question nothing answers holds nothing back and says no reason
   const none = await silent(() => bridgeSearch(input({ query: 'qwertyuiop zxcvbnm', member: false }), { env: {}, deps: {} }));
   assert.deepEqual([none.items, none.locked, none.lockedKinds, none.reason, none.covered], [[], 0, [], undefined, false]);
+});
+
+test('a signed-out count waits for the library only a moment, then stops it; a member waits for the pages', async () => {
+  await loadCorpus();
+  // the fake library's search answers after a second (the bridge's own limit is 1.2 s)
+  const slow = () => {
+    const lib = fakeLibrary();
+    const state = { aborted: false };
+    state.fetchImpl = (url, init = {}) => (String(url).includes('/rpc/library_search')
+      ? new Promise((resolve, reject) => {
+        const timer = setTimeout(() => resolve(lib.fetchImpl(url, init)), 1000);
+        init.signal?.addEventListener('abort', () => { state.aborted = true; clearTimeout(timer); reject(init.signal.reason); });
+      })
+      : lib.fetchImpl(url, init));
+    return state;
+  };
+  const a = slow();
+  const timings = {};
+  const t0 = Date.now();
+  const out = await silent(() => bridgeSearch(input({ member: false }), { env: LIB_ENV, deps: { fetchImpl: a.fetchImpl }, timings }));
+  const took = Date.now() - t0;
+  assert.ok(took < 1000, `answered in ${took} ms, before the library`);
+  assert.equal(timings.cut, true);
+  assert.ok(a.aborted, 'the library search was stopped');
+  assert.ok(out.items.length && out.items.every((it) => it.kind === 'wiki'), out.items.map((it) => it.kind).join(','));
+  assert.ok(!out.lockedKinds.includes('file'), out.lockedKinds.join(','));
+  assert.ok(Number.isInteger(timings.scan) && Number.isInteger(timings.corpus));
+  const member = await silent(() => bridgeSearch(input({ member: true }), { env: LIB_ENV, deps: { fetchImpl: slow().fetchImpl } }));
+  assert.ok(member.items.some((it) => it.kind === 'file'), member.items.map((it) => it.kind).join(','));
+});
+
+test('the library ranks with what it is given later exactly as with what it is given up front', async () => {
+  const io = { env: LIB_ENV, fetchImpl: fakeLibrary().fetchImpl, bearer: 'service-key' };
+  let asked = 0;
+  const specificity = () => { asked += 1; return 0.05; };
+  const turn = { terms: ['parvovirus', 'fluid therapy'], needles: [] };
+  const now = await findFiles({ ...turn, specificity }, io);
+  const before = asked;
+  const later = await findFiles({ ...turn, ranking: Promise.resolve({ specificity }) }, io);
+  assert.ok(before > 0 && asked === 2 * before, `the late specificity was asked as often (${before}, ${asked - before})`);
+  assert.deepEqual(later, now);
 });
 
 test('a course note that answers is not cut by the wiki: the best of each kind leads', async () => {

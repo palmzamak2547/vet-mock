@@ -283,6 +283,9 @@ function tidySnippet(s) {
  * @param {{ forms: Array }} [turn.topic]  what a file beside an answer must
  *   cover (retrieve.js questionTopic); without it, any rare part of the question
  * @param {(title: string) => number} [turn.animal]  retrieve.js animalShare
+ * @param {Promise<object>} [turn.ranking]  the three above, from a caller that
+ *   measures them after starting this: the bridge scans its corpus while the
+ *   searches run
  * @param {object} [io]  `token`: the member's own, which reads the library and
  *   earns each link an open ticket. `bearer`: a server key (the Athene bridge
  *   reads with the service role), which reads as a member does and earns no
@@ -294,7 +297,7 @@ function tidySnippet(s) {
  *   pages (answer turns only) for the writer to cite; failed: nothing came
  *   back and the library did not answer (no config, an error, the time limit).
  */
-export async function findFiles({ terms = [], needles = [], subjects = [], kind = '', title = '', files = false, specificity = null, topic = null, animal = null }, { env = process.env, fetchImpl = fetch, signal, timeoutMs, token = null, bearer = null } = {}) {
+export async function findFiles({ terms = [], needles = [], subjects = [], kind = '', title = '', files = false, specificity = null, topic = null, animal = null, ranking = null }, { env = process.env, fetchImpl = fetch, signal, timeoutMs, token = null, bearer = null } = {}) {
   const cfg = libraryConfig(env);
   const list = phraseList({ terms, needles, title });
   const phrases = list.map((p) => p.q);
@@ -320,15 +323,16 @@ export async function findFiles({ terms = [], needles = [], subjects = [], kind 
     const titled = files && !bearer && titleWords.length
       ? getJSON(`${cfg.base}/rest/v1/library_docs?select=${COLUMNS}&status=eq.public&and=${encodeURIComponent(`(${titleFilter})`)}&limit=12`, io).catch(miss)
       : Promise.resolve([]);
-    // while the searches run: a phrase is as specific as the most specific term
-    // it was made from, and pages a rare part of the question found count in
-    // full (as the index counts the rare things asked; a title, one line on
-    // what the whole document is about, keeps the share in rankFiles)
+    const [hitLists, titleRows, late] = await Promise.all([Promise.all(searches), titled, ranking]);
+    if (late) ({ specificity = null, topic = null, animal = null } = late);
+    // a phrase is as specific as the most specific term it was made from, and
+    // pages a rare part of the question found count in full (as the index
+    // counts the rare things asked; a title, one line on what the whole
+    // document is about, keeps the share in rankFiles)
     const weights = list.map((p) => {
       const s = p.of && specificity ? Math.max(...p.of.map(specificity)) : 1;
       return s >= RARE_SHARE ? 1 : s;
     });
-    const [hitLists, titleRows] = await Promise.all([Promise.all(searches), titled]);
 
     // Each document keeps its best count; its page and snippet come from the
     // most specific phrase that found it (most words, then the later phrase):
