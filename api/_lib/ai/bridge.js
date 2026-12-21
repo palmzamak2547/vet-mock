@@ -80,6 +80,17 @@ function shape(sources, chars, needles) {
   }));
 }
 
+// The first places go to the best source of each kind that answers at least a third as well as the
+// top one, then the rest by score. By score alone the wiki's sections filled the head and the course's
+// own note was cut by the room the library pages take (recall bench of 2026-12-21: notes 0.73 at 5).
+const LEAD = ['wiki', 'note', 'video'];
+function kindsFirst(list) {
+  const top = list[0]?.score || 0;
+  const best = new Set(LEAD.map((k) => list.find((r) => r.doc.kind === k && r.score >= top / 3)).filter(Boolean));
+  const first = new Set([...best, ...list.filter((r) => !best.has(r)).slice(0, LEAD.length - best.size)]);
+  return [...list.filter((r) => first.has(r)), ...list.filter((r) => !first.has(r))];
+}
+
 /** One bridge search: the chat's own retrieval, cut to what the asker may see. */
 export async function bridgeSearch({ query, terms, member, max, chars }, { env = process.env, deps = {} } = {}) {
   const corpus = await (deps.loadCorpus || loadCorpus)();
@@ -94,7 +105,7 @@ export async function bridgeSearch({ query, terms, member, max, chars }, { env =
     animal: found ? animalShare(found) : null,
   }, { env, fetchImpl: deps.fetchImpl, timeoutMs: LIBRARY_MS, bearer: env.SUPABASE_SERVICE_ROLE_KEY || null });
   const guide = await guideSources(query, found, needles, deps);
-  const selected = selectDocs(found?.ranked || [], { max });
+  const selected = kindsFirst(selectDocs(found?.ranked || [], { max: Infinity })).slice(0, max);
   const lib = await libraryP;
   // as in an answer: the app's guide, the course, then the lecturers' own pages
   const pages = lib.pages.map((p) => ({ ...pageSource(p, { needles }), page: p.page }));

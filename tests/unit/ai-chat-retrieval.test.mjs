@@ -63,6 +63,17 @@ test('a treatment question lands on the treatment section of the right article',
   assert.match(where(cat.selected[0]), /CbRDV3iORso#20\. การรักษา/, 'the FPV lecture section that is about treatment');
 });
 
+test('two words joined by the question are a pair, even when the joint reads as one word alone', () => {
+  // หู|ทำ and the pieces of ซีโรโลยี come back as one "word" when cut alone; as core words that
+  // nothing in VetMock says, they held every section under half coverage (recall bench 2026-12-21)
+  const core = (q) => buildConcepts(q).concepts.filter((c) => c.core).map((c) => c.label);
+  const ear = core('ossicles ในหูทำหน้าที่ส่งต่อแรงสั่นสะเทือนจากส่วนไหนไปยังส่วนไหน');
+  // a word the question has as one word is still a core word
+  assert.ok(ear.includes('ossicles') && ear.includes('หน้าที่') && !ear.includes('หูทำ'), ear.join(' '));
+  const sero = core('ผลตรวจทางซีโรโลยีต่อ Leishmania ในสุนัข');
+  assert.ok(sero.includes('leishmania') && !sero.some((w) => ['ซีโร', 'โรโล', 'โลยี'].includes(w)), sero.join(' '));
+});
+
 test('a question about something VetMock never mentions is not covered', () => {
   const { found, selected } = pick('quantum chromodynamics ของ gluon คืออะไร');
   assert.ok(found.unmatched.length > 0);
