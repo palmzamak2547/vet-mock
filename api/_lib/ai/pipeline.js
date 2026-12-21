@@ -12,6 +12,9 @@
 //                  question; when the plan arrives, a second pass searches
 //                  its standalone question and terms (form hits are cached,
 //                  so the second pass re-scans almost nothing)
+//   [athene]       also beside the planner, for a question on the club, the
+//                  faculty or the university, or one the corpus misses:
+//                  Athene's sources (ai/athene.js), 1.5 s at most
 //   [research]     PubMed / OpenAlex for research questions, or for a
 //                  research-type question VetMock does not cover
 //   sources        once, numbered; then any cards (quiz, action, papers)
@@ -34,7 +37,8 @@ import { retrieveGuide, guideRoutes, loadGuide, examDocs, thaiShortDate } from '
 import { pickQuiz } from './quiz.js';
 import { buildActionCard } from './actions.js';
 import { findPapers, papersCard } from './papers.js';
-import { findFiles, filesCard, filesLead, pageSource } from './library.js';
+import { findFiles, filesCard, filesLead, pageSource, latinTerms } from './library.js';
+import { askAthene, wantsAthene } from './athene.js';
 import { describeImage } from './vision.js';
 import { writeAnswer } from './writer.js';
 import { SYSTEM_PROMPT, turnNote, writerMessages } from './prompt.js';
@@ -74,12 +78,6 @@ export function questionCounts() {
     }).catch((err) => { countsPending = null; throw err; });
   }
   return countsPending;
-}
-
-/** English words already in the question, for a search when the plan has none. */
-function latinTerms(text) {
-  return [...new Set((String(text).match(/[A-Za-z][A-Za-z0-9-]{2,}/g) || [])
-    .filter((w) => !/^(vetmock|paper|papers|research|latest|recent|study|the|and|for|with)$/i.test(w)))].slice(0, 4);
 }
 
 // Node's HTTP response corks a chunk and writes it on the next tick, and the
@@ -172,6 +170,11 @@ export async function runChat(input, { send, signal, t0 = Date.now(), tLimit = n
     await yieldToSocket();
     const corpus = await loadCorpus();
     const typed = heuristic.intent === 'chat' ? null : searchCorpus(corpus, { text: heuristic.query_th, wikiQueries: [heuristic.query_th] });
+    // Athene (CUVETSMO's assistant) knows the club, the faculty and the university: asked
+    // while the planner thinks, for a question that names them or one the corpus misses
+    const atheneP = heuristic.intent === 'answer' && wantsAthene(heuristic.query_th, isCovered(selectDocs(typed.ranked)))
+      ? askAthene(heuristic.query_th, { env, fetchImpl: D.fetchImpl, signal: sig })
+      : null;
     let found = typed;
     let planned = null;
     const plan = await plannerP;
@@ -351,6 +354,19 @@ export async function runChat(input, { send, signal, t0 = Date.now(), tLimit = n
       cards.push(papersCard(papers));
     }
 
+    // ── Athene's sources ────────────────────────────────────────────────
+    // Ahead of VetMock's own when those do not answer, after them when they
+    // do, and always inside the cap.
+    let athene = 0;
+    if (atheneP && intent === 'answer') {
+      const a = await atheneP;
+      if (a.items.length) {
+        sources.splice(covered ? Math.min(sources.length, MAX_SOURCES - a.items.length) : 0, 0, ...a.items);
+        athene = a.items.length;
+        if (a.covered) covered = true;
+      }
+    }
+
     // ── sources, cards ──────────────────────────────────────────────────
     const numbered = numberSources(sources.slice(0, MAX_SOURCES));
     send('sources', { covered, items: numbered.items });
@@ -372,6 +388,7 @@ export async function runChat(input, { send, signal, t0 = Date.now(), tLimit = n
       filesMissing,
       relatedFiles,
       papers: papers.length,
+      athene,
       researchFailed,
       unmatched: intent === 'answer' || intent === 'research' ? found?.unmatched || [] : [],
       imageText,

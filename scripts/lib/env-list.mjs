@@ -38,7 +38,7 @@ export const ENV = [
   // ── Supabase and the app backend (functions) ──
   { name: 'SUPABASE_URL', group: 'Supabase', need: 'optional', does: 'Supabase URL for functions and scripts; the functions fall back to VITE_SUPABASE_URL.' },
   { name: 'SUPABASE_ANON_KEY', group: 'Supabase', need: 'optional', does: 'Anon key for functions and the delete-account edge function; the functions fall back to VITE_SUPABASE_ANON_KEY.' },
-  { name: 'SUPABASE_SERVICE_ROLE_KEY', group: 'Supabase', need: 'required', does: 'Service-role key (secret) for functions, the edge functions and ingest scripts. Without it feedback quotas, external connections and account deletion fail.' },
+  { name: 'SUPABASE_SERVICE_ROLE_KEY', group: 'Supabase', need: 'required', does: 'Service-role key (secret) for functions, the edge functions and ingest scripts. Without it feedback quotas, external connections and account deletion fail, and the Athene bridge finds no library pages.' },
   { name: 'SUPABASE_ACCESS_TOKEN', group: 'Supabase', need: 'optional', does: 'Management API token (secret) for owner scripts (library audits, links, auth emails, provenance). Scripts only.' },
   { name: 'VETMOCK_RPC_SIGNING_KEY', group: 'Supabase', need: 'required', does: 'Signs the functions\' calls to the database (secret). Without it exam results, race rooms and error reports are not saved.' },
   { name: 'LINE_CHANNEL_ID', group: 'Sign-in', need: 'optional', does: 'LINE Login channel id, a secret of the line-auth edge function. Without it LINE sign-in fails.' },
@@ -63,6 +63,7 @@ export const ENV = [
   { name: 'AI_GRADER_MODEL', group: 'AI', need: 'optional', does: 'Overrides the Anthropic model id. Set it when the default is retired (/app/admin says so).' },
   { name: 'AI_VISION_MODEL', group: 'AI', need: 'optional', does: 'Overrides the Anthropic model for image reading.' },
   { name: 'AI_CHAT_DAILY_CAP', group: 'AI', need: 'optional', does: 'VetMock AI questions a day across all students; default 2,500.' },
+  { name: 'ATHENE_VETMOCK_BRIDGE_KEY', group: 'AI', need: 'optional', does: 'Key (secret) shared with Athene, the cuvetsmo.com assistant: it lets Athene search VetMock (/api/ai-chat with x-athene-bridge) and VetMock AI ask Athene. Without it both directions are off and every bridge request gets 401. The same value is set on the cuvetsmo.com side.' },
   { name: 'NCBI_API_KEY', group: 'AI', need: 'optional', does: 'NCBI key for PubMed lookups in VetMock AI; without it the lower anonymous rate applies.' },
   { name: 'HANDWRITING_PROVIDER', group: 'AI', need: 'optional', does: 'deepseek puts DeepSeek first for handwriting transcription; default Anthropic first.' },
   { name: 'HANDWRITING_MODEL', group: 'AI', need: 'optional', does: 'Pins one model id for handwriting transcription.' },
