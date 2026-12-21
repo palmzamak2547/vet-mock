@@ -39,6 +39,12 @@ const CONTEXT_CAP = { wiki: 2400, note: 2000, video: 2000, question: 1300, guide
 const KIND_CAP = { wiki: 4, note: 3, video: 3, question: 2 };
 // What an article about another animal keeps of its score.
 const SPECIES_ELSEWHERE = 0.75;
+// The raw score that reads 0.5 in relevance(). Raw scores grow with how many words a question has and
+// how rare they are, so one number means little across questions; this one was set on 2026-12-21 from
+// the 24 questions of Athene's bench and the 100 of its recall eval: the best page that names the topic
+// scored 26 to 82, the nearest pages of a question VetMock has nothing on (a pharmacology study plan,
+// the Krebs cycle) 10 to 20. A page at 0.5 or more is about what was asked, not merely near it.
+export const RELEVANT_AT = 24;
 const KIND_LABEL = { wiki: 'VetWiki', note: 'สรุปบทเรียน', video: 'สรุปคลิปเลกเชอร์', question: 'ข้อสอบในคลัง', guide: 'ข้อมูลของ VetMock', paper: 'งานวิจัย', library: 'หน้าสไลด์หรือเอกสารจากห้องสมุด VetMock', athene: 'ข้อมูลจากสโมสรนิสิตคณะสัตวแพทยศาสตร์ จุฬาฯ' };
 
 /** Section id → corpus position, built once per corpus. */
@@ -221,6 +227,12 @@ export function selectDocs(ranked, { max = MAX_SOURCES, kinds = null } = {}) {
 /** Does the selection answer the core of the question? */
 export function isCovered(selected) {
   return selected.some((r) => r.coverage >= 0.6 && r.score >= 3);
+}
+
+/** A ranked document's score as a 0 to 1 relevance that reads the same for any question: 0.5 at RELEVANT_AT, 0.77 at 80. */
+export function relevance(score) {
+  const s = Number.isFinite(score) && score > 0 ? score : 0;
+  return Math.round((s / (s + RELEVANT_AT)) * 100) / 100;
 }
 
 /**

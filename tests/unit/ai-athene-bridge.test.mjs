@@ -20,6 +20,7 @@ import { bridgeSearch, validateBridge } from '../../api/_lib/ai/bridge.js';
 import { askAthene, wantsAthene, bridgeAllowed, ATHENE_URL } from '../../api/_lib/ai/athene.js';
 import { runChat } from '../../api/_lib/ai/pipeline.js';
 import { loadCorpus } from '../../api/_lib/ai/corpus.js';
+import { relevance, RELEVANT_AT } from '../../api/_lib/ai/retrieve.js';
 import { TextIndex } from '../../api/_lib/ai/textindex.js';
 import { findFiles } from '../../api/_lib/ai/library.js';
 import { runChecks } from '../../api/_lib/system-status.js';
@@ -139,7 +140,8 @@ test('the right key: VetMock\'s sources as JSON, past the Chula wall and none of
       assert.ok(b.items.length >= 1 && b.items.length <= 6);
       let total = 0;
       b.items.forEach((it, i) => {
-        assert.deepEqual(Object.keys(it).sort(), ['kind', 'n', 'page', 'snippet', 'subject', 'subtitle', 'text', 'title', 'url']);
+        assert.deepEqual(Object.keys(it).filter((k) => k !== 'score').sort(), ['kind', 'n', 'page', 'snippet', 'subject', 'subtitle', 'text', 'title', 'url']);
+        assert.ok(it.score === undefined || (typeof it.score === 'number' && it.score >= 0 && it.score <= 1), `score ${it.score}`);
         assert.equal(it.n, i + 1);
         assert.ok(['wiki', 'note', 'video', 'question', 'guide', 'file'].includes(it.kind), it.kind);
         assert.ok(it.title && it.text, `item ${it.n} has a title and text`);
@@ -291,6 +293,45 @@ test('a course note that answers is not cut by the wiki: the best of each kind l
   assert.equal(out.items[2].title, 'Lecture note');
   // the rest keep their order by score after the lead
   assert.deepEqual((await run(5)).items.map((it) => `${it.kind}:${it.subtitle}`), ['wiki:a 1', 'wiki:a 2', 'note:Glorptase', 'wiki:b 1', 'wiki:b 2']);
+});
+
+test('every source says how relevant it is, 0 to 1 and alike for any question; a signed-out asker gets the best held one as a bare number', async () => {
+  assert.equal(relevance(0), 0);
+  assert.equal(relevance(RELEVANT_AT), 0.5);
+  assert.ok(relevance(80) > 0.7 && relevance(80) < 1 && relevance(RELEVANT_AT / 2) < 0.5);
+  assert.deepEqual([relevance(-3), relevance(NaN), relevance(undefined)], [0, 0, 0]);
+  assert.ok(relevance(30) > relevance(29.9), 'more score is never less relevant');
+  // one wiki section, a lecture note that says the words six times and one that says them once
+  const say = (n) => Array(n).fill('glorptase frobnitz cascade').join(' ');
+  const docs = [
+    { kind: 'wiki', group: 'w:bio--a', subject: 'bio', topic: 'a', sectionId: 'a-1', title: 'Wiki a', heading: 'a 1', text: say(3), bodyChars: 400 },
+    { kind: 'note', group: 'n:bio--strong', subject: 'bio', topic: 'strong', title: 'Strong note', heading: 'Glorptase', text: say(6) },
+    { kind: 'note', group: 'n:bio--weak', subject: 'bio', topic: 'weak', title: 'Weak note', heading: 'Passing', text: say(1) },
+    { kind: 'note', group: 'n:bio--other', subject: 'bio', topic: 'other', title: 'Unrelated', heading: 'x', text: 'nothing asked here at all, only filler words' },
+  ];
+  const corpus = { docs, index: new TextIndex(docs) };
+  const run = (over) => silent(() => bridgeSearch(input({ query: 'glorptase frobnitz cascade', max: 8, ...over }), { env: {}, deps: { loadCorpus: async () => corpus } }));
+  const member = await run({ member: true });
+  const byTitle = Object.fromEntries(member.items.map((it) => [it.title, it.score]));
+  assert.ok(member.items.every((it) => typeof it.score === 'number' && it.score > 0 && it.score < 1), JSON.stringify(byTitle));
+  assert.ok(byTitle['Strong note'] > byTitle['Weak note'], JSON.stringify(byTitle));
+  assert.ok(!('Unrelated' in byTitle));
+  const out = await run({ member: false });
+  assert.deepEqual(out.items.map((it) => it.title), ['Wiki a']);
+  assert.equal(typeof out.items[0].score, 'number');
+  assert.equal(out.locked, 2);
+  assert.equal(out.lockedScore, byTitle['Strong note'], 'the best held source, as a number');
+  const text = JSON.stringify(out);
+  assert.ok(!/Strong note|Weak note/.test(text), 'a score is not a title');
+  // nothing held back: no score either; a member's answer carries none (it holds nothing back)
+  assert.equal((await silent(() => bridgeSearch(input({ query: PARVO, member: true, max: 2 }), { env: {}, deps: {} }))).lockedScore, undefined);
+  const openOnly = { docs: docs.slice(0, 1), index: new TextIndex(docs.slice(0, 1)) };
+  const wikiOnly = await silent(() => bridgeSearch(input({ query: 'glorptase frobnitz cascade', member: false }), { env: {}, deps: { loadCorpus: async () => openOnly } }));
+  assert.deepEqual([wikiOnly.locked, wikiOnly.lockedScore, wikiOnly.reason], [0, undefined, undefined]);
+  // a library page reads as a share of its own scale and joins the held sources' best
+  const lib = await silent(() => bridgeSearch(input({ member: true }), { env: LIB_ENV, deps: { fetchImpl: fakeLibrary().fetchImpl } }));
+  const file = lib.items.find((it) => it.kind === 'file');
+  assert.ok(file && file.score > 0 && file.score <= 1, JSON.stringify(file?.score));
 });
 
 test('the text stays within the asked size, numbered in order', async () => {
