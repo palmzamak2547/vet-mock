@@ -20,6 +20,7 @@ import { bridgeSearch, validateBridge } from '../../api/_lib/ai/bridge.js';
 import { askAthene, wantsAthene, bridgeAllowed, ATHENE_URL } from '../../api/_lib/ai/athene.js';
 import { runChat } from '../../api/_lib/ai/pipeline.js';
 import { loadCorpus } from '../../api/_lib/ai/corpus.js';
+import { TextIndex } from '../../api/_lib/ai/textindex.js';
 import { runChecks } from '../../api/_lib/system-status.js';
 import { resetChulaGate } from '../../api/_lib/chula-gate.js';
 
@@ -232,6 +233,22 @@ test('signed out: the public VetWiki text and a count of the rest, never its tit
   // a question nothing answers holds nothing back and says no reason
   const none = await silent(() => bridgeSearch(input({ query: 'qwertyuiop zxcvbnm', member: false }), { env: {}, deps: {} }));
   assert.deepEqual([none.items, none.locked, none.lockedKinds, none.reason, none.covered], [[], 0, [], undefined, false]);
+});
+
+test('a course note that answers is not cut by the wiki: the best of each kind leads', async () => {
+  // two wiki articles that say the asked words often, one note that says them twice
+  const say = (n) => Array(n).fill('glorptase frobnitz cascade').join(' ');
+  const wiki = (topic, i) => ({ kind: 'wiki', group: `w:bio--${topic}`, subject: 'bio', topic, sectionId: `${topic}-${i}`, title: `Wiki ${topic}`, heading: `${topic} ${i}`, text: say(8), bodyChars: 500 });
+  const docs = [wiki('a', 1), wiki('a', 2), wiki('b', 1), wiki('b', 2),
+    { kind: 'note', group: 'n:bio--lect', subject: 'bio', topic: 'lect', title: 'Lecture note', heading: 'Glorptase', text: say(2) },
+    { kind: 'note', group: 'n:bio--other', subject: 'bio', topic: 'other', title: 'Unrelated', heading: 'x', text: 'nothing asked here at all, only filler words' }];
+  const corpus = { docs, index: new TextIndex(docs) };
+  const run = (max) => silent(() => bridgeSearch(input({ query: 'glorptase frobnitz cascade', member: true, max }), { env: {}, deps: { loadCorpus: async () => corpus } }));
+  const out = await run(3);
+  assert.deepEqual(out.items.map((it) => it.kind), ['wiki', 'wiki', 'note']);
+  assert.equal(out.items[2].title, 'Lecture note');
+  // the rest keep their order by score after the lead
+  assert.deepEqual((await run(5)).items.map((it) => `${it.kind}:${it.subtitle}`), ['wiki:a 1', 'wiki:a 2', 'note:Glorptase', 'wiki:b 1', 'wiki:b 2']);
 });
 
 test('the text stays within the asked size, numbered in order', async () => {
