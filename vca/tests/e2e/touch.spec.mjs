@@ -4,9 +4,11 @@
 // Only the phone project runs it: the rules sit behind (pointer: coarse).
 import { test, expect } from './fixtures.mjs';
 
-const SCAN = () => {
+const SCAN = (menuOnly = false) => {
   const SEL = 'a[href], button, summary, select, textarea, input:not([type=hidden]), [role=button], [role=radio], [role=checkbox], [role=switch], label';
   const usable = (el) => {
+    // A closed disclosure can still report layout boxes for its hidden descendants.
+    if (el.closest('details:not([open])') && !el.matches('summary')) return false;
     const r = el.getBoundingClientRect();
     if (r.width < 1 || r.height < 1) return false;
     const cs = getComputedStyle(el);
@@ -19,7 +21,7 @@ const SCAN = () => {
     return true;
   };
   const bad = [];
-  for (const el of document.querySelectorAll(SEL)) {
+  for (const el of (menuOnly ? document.querySelector('.vm-family-pop') : document).querySelectorAll(SEL)) {
     if (!usable(el)) continue;
     el.scrollIntoView({ block: 'center', inline: 'center' });
     const r = el.getBoundingClientRect();
@@ -51,6 +53,13 @@ const SCAN = () => {
 test.describe('touch targets', () => {
   test.beforeEach(({ isMobile }) => {
     test.skip(!isMobile, 'a touch screen: the phone project');
+  });
+
+  test('family links answer to a 44 px tap when expanded', async ({ page }) => {
+    await page.goto('/about');
+    await page.locator('.vm-family summary').tap();
+    await expect(page.locator('.vm-family-pop a').first()).toBeVisible();
+    expect(await page.evaluate(SCAN, true)).toEqual([]);
   });
 
   for (const path of ['/', '/practice', '/practice?mode=mock', '/exam', '/about', '/progress']) {

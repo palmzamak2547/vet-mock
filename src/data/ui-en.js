@@ -6147,6 +6147,8 @@ export default {
   "อ่าน Notes": "Read notes",
   "อ่าน Notes {a}": "Read Notes for {a}",
   "อายุรศาสตร์สัตว์ปีก": "Avian Medicine",
+  "อายุรศาสตร์สัตว์เล็ก 1": "Companion Animal Medicine Clinic I",
+  "OSCE อายุรศาสตร์สัตว์เล็ก": "Small animal medicine OSCE",
   "อายุรศาสตร์สัตว์เล็ก I": "Companion Animal Clinical Sciences I",
   "อายุรศาสตร์สัตว์เล็ก II": "Companion Animal Clinical Sciences II",
   "อายุรศาสตร์สุกร": "Swine Medicine",

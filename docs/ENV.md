@@ -9,7 +9,7 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 - **optional**: a feature turns off or a default applies.
 - Runtime: *browser build* is baked in by Vite at build time (a change needs a rebuild); *function* is read by a Vercel function per request; *edge function* by a Supabase function; *script*, *test* and *build* run on a machine or in CI.
 
-135 names, 12 required; 11 more are set by the platform.
+136 names, 12 required; 11 more are set by the platform.
 
 ## Supabase
 
@@ -19,7 +19,7 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 | `VITE_SUPABASE_ANON_KEY` | required | function, browser build, script | `api/_lib/ai/library.js`, `api/_lib/app-backend.js`, `api/library-file.js` +6 | Supabase anon (public) key, in the browser build and the functions. Without it nothing signs in or saves to an account. |
 | `SUPABASE_URL` | optional | function, script, edge function | `api/_lib/ai/library.js`, `api/_lib/app-backend.js`, `api/_lib/external-connections.js` +7 | Supabase URL for functions and scripts; the functions fall back to VITE_SUPABASE_URL. |
 | `SUPABASE_ANON_KEY` | optional | function, edge function | `api/_lib/ai/library.js`, `api/_lib/app-backend.js`, `api/library-file.js` +1 | Anon key for functions and the delete-account edge function; the functions fall back to VITE_SUPABASE_ANON_KEY. |
-| `SUPABASE_SERVICE_ROLE_KEY` | required | function, script, edge function | `api/_lib/external-connections.js`, `api/_lib/feedback-usage.js`, `scripts/ingest-library.mjs` +4 | Service-role key (secret) for functions, the edge functions and ingest scripts. Without it feedback quotas, external connections and account deletion fail. |
+| `SUPABASE_SERVICE_ROLE_KEY` | required | function, script, edge function | `api/_lib/ai/bridge.js`, `api/_lib/external-connections.js`, `api/_lib/feedback-usage.js` +5 | Service-role key (secret) for functions, the edge functions and ingest scripts. Without it feedback quotas, external connections and account deletion fail, and the Athene bridge finds no library pages. |
 | `SUPABASE_ACCESS_TOKEN` | optional | script | `scripts/audit-library-pii.mjs`, `scripts/lib/library-read.mjs`, `scripts/library-links.mjs` +2 | Management API token (secret) for owner scripts (library audits, links, auth emails, provenance). Scripts only. |
 | `VETMOCK_RPC_SIGNING_KEY` | required | function | `api/_lib/app-backend.js`, `api/_lib/system-status.js` | Signs the functions' calls to the database (secret). Without it exam results, race rooms and error reports are not saved. |
 
@@ -77,6 +77,7 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 | `AI_GRADER_MODEL` | optional | function | `api/_lib/ai/health.js`, `api/_lib/llm.js`, `api/_lib/system-status.js` | Overrides the Anthropic model id. Set it when the default is retired (/app/admin says so). |
 | `AI_VISION_MODEL` | optional | function | `api/_lib/llm.js` | Overrides the Anthropic model for image reading. |
 | `AI_CHAT_DAILY_CAP` | optional | function | `api/_lib/ai/config.js` | VetMock AI questions a day across all students; default 2,500. |
+| `ATHENE_VETMOCK_BRIDGE_KEY` | optional | function | `api/_lib/ai/athene.js` | Key (secret) shared with Athene, the cuvetsmo.com assistant: it lets Athene search VetMock (/api/ai-chat with x-athene-bridge) and VetMock AI ask Athene. Without it both directions are off and every bridge request gets 401. The same value is set on the cuvetsmo.com side. |
 | `NCBI_API_KEY` | optional | function | `api/_lib/ai/config.js`, `api/_lib/ai/papers.js` | NCBI key for PubMed lookups in VetMock AI; without it the lower anonymous rate applies. |
 | `HANDWRITING_PROVIDER` | optional | function | `api/transcribe-handwriting.js` | deepseek puts DeepSeek first for handwriting transcription; default Anthropic first. |
 | `HANDWRITING_MODEL` | optional | function | `api/transcribe-handwriting.js` | Pins one model id for handwriting transcription. |

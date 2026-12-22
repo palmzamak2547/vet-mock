@@ -34,7 +34,7 @@ export default function Domain({ route }) {
   const card = CARD_BY_ID[route.params.id];
   useTitle(card ? card.th : 'ไม่พบหมวดนี้');
   const progress = useProgress();
-  const { guard, sheet } = useStartGuard();
+  const { guard, reportFailure, sheet } = useStartGuard();
   const catalog = useAsync(loadCatalog, 'catalog');
   const shelves = useAsync(loadShelves, 'shelves');
   const [busy, setBusy] = useState(null);
@@ -63,6 +63,7 @@ export default function Domain({ route }) {
     const res = await startSet({ mode, domains: [card.id], size, status: s.seen < card.count ? 'unseen' : 'all' }).catch(() => null);
     setBusy(null);
     if (res?.ok) navigate('/session');
+    else reportFailure(res);
   });
 
   const kinds = [['vca', 'แนว VCA'], ['paper', 'ข้อสอบเก่า'], ['aligned', 'อิงแนวข้อสอบ'], ['lecture', 'จากเลกเชอร์'], ['course', 'คลังรายวิชา']].filter(([k]) => card.kinds[k]);

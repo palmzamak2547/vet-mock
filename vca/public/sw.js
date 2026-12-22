@@ -111,7 +111,13 @@ self.addEventListener('fetch', (event) => {
       let answered = false;
       const answer = (res) => { if (!answered) { answered = true; clearTimeout(timer); resolve(res); } };
       const timer = setTimeout(() => { caches.match(SHELL).then((hit) => { if (hit) answer(hit); }); }, NAV_WAIT);
-      network.then(({ res }) => answer(res), () => caches.match(SHELL).then(answer));
+      network.then(({ res }) => {
+        // A warmed session can continue locally. Keep server errors visible on other
+        // pages, and never mask a missing page, forbidden response or sign-in redirect.
+        if (url.pathname === '/session' && res.status >= 500 && !res.redirected) {
+          caches.match(SHELL).then((hit) => answer(hit || res), () => answer(res));
+        } else answer(res);
+      }, () => caches.match(SHELL).then(answer));
     }));
     return;
   }

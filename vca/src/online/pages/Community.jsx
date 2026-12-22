@@ -2,7 +2,7 @@
 // Filters live in the address (?kind= &d= &q=), so a filtered board can be shared; ?q= is a
 // question's catalogue number, which is where "talk this over" from a question lands.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '../../components/Link.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { useTitle } from '../../lib/hooks.js';
@@ -23,6 +23,7 @@ export default function Community({ route }) {
   const domain = route.query.get('d') || '';
   const questionNo = Number(route.query.get('q')) || null;
   const [feed, setFeed] = useState({ status: 'loading', posts: [], next: null });
+  const currentPage = useRef(null);
   const [moreBusy, setMoreBusy] = useState(false);
   const filters = useMemo(() => ({ kind, domain, questionNo }), [kind, domain, questionNo]);
 
@@ -30,7 +31,9 @@ export default function Community({ route }) {
   useEffect(() => {
     if (MODE === 'off') return undefined;
     let live = true;
-    setFeed((f) => ({ ...f, status: 'loading' }));
+    currentPage.current = null;
+    setMoreBusy(false);
+    setFeed({ status: 'loading', posts: [], next: null });
     getBackend().then((b) => b.board.list({ kind: kind || null, domain: domain || null, questionNo }))
       .then((r) => { if (live) setFeed({ status: 'ready', posts: r.posts, next: r.next }); })
       .catch(() => { if (live) setFeed({ status: 'error', posts: [], next: null }); });
@@ -40,13 +43,16 @@ export default function Community({ route }) {
   if (MODE === 'off') return <Soon />;
   const setFilter = (patch) => navigate(withQuery('/community', { kind, d: domain, q: questionNo, ...patch }), { replace: true });
   const more = async () => {
+    const request = {};
+    currentPage.current = request;
     setMoreBusy(true);
     try {
       const b = await getBackend();
       const r = await b.board.list({ kind: kind || null, domain: domain || null, questionNo, before: feed.next });
+      if (currentPage.current !== request) return;
       setFeed((f) => ({ ...f, posts: [...f.posts, ...r.posts.filter((p) => !f.posts.some((x) => x.id === p.id))], next: r.next }));
     } catch { /* the button stays for another try */ }
-    setMoreBusy(false);
+    if (currentPage.current === request) setMoreBusy(false);
   };
   const canPost = account.status === 'in' && account.profile;
   const composeHref = withQuery('/community/new', { q: questionNo, d: domain, kind });

@@ -2149,6 +2149,15 @@ export const SUBJECTS_BY_YEAR = {
         { id: 'rum-reproduction', label: 'Reproduction (lactation curve, calving interval, peak yield)', icon: '🐄', lecturer: 'TBD', lecturer_year: 2026 },
       ] },
 
+    { id: 'comp-med-clinic', code: 'TBD-comp-med-clinic', name: 'อายุรศาสตร์สัตว์เล็ก\u00a01',
+      name_en: 'Companion Animal Medicine Clinic I',
+      icon: '🐕', color: '#705888', semester: 2, has_questions: true, scaffold: false, has_notes: false,
+      vault_lecturers: [],
+      examFormat: { weight: 'OSCE', notes: ['ฝึกจากเกณฑ์สถานีตรวจและตารางวัคซีนในเอกสาร OSCE MED รุ่นก่อน'] },
+      topics: [
+        { id: 'comp-med-osce', examScope: 'final', label: 'OSCE อายุรศาสตร์สัตว์เล็ก', icon: '🩺' },
+      ],
+    },
     { id: 'comp-repro-clinic', code: 'TBD-comp-repro-clinic', name: 'คลินิกสูติกรรมสัตว์เล็ก',
       name_en: 'Companion Animal Reproductive Clinic',
       icon: '🐶', color: '#c26d8e', semester: 2, has_questions: true, scaffold: false, has_notes: false,

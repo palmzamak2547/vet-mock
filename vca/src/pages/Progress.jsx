@@ -9,8 +9,9 @@ import { Meter, Words, BusyLabel } from '../components/bits.jsx';
 import { Plan } from '../components/Plan.jsx';
 import { Sheet } from '../components/Sheet.jsx';
 import { BANK, DOMAIN_CARDS } from '../lib/bank.js';
-import { emptyProgress, normalizeProgress, progressStore, statsFor, streak, wrongKeys } from '../lib/progress.js';
-import { normalizeResults, resultsStore, RESULTS_KEPT } from '../lib/session.js';
+import { emptyProgress, progressStore, statsFor, streak, wrongKeys } from '../lib/progress.js';
+import { readBackup } from '../lib/backup.js';
+import { resultsStore, RESULTS_KEPT } from '../lib/session.js';
 import { useStartGuard } from '../components/StartGuard.jsx';
 import { startSet } from '../lib/start.js';
 import { useProgress, useResults, useTitle } from '../lib/hooks.js';
@@ -53,7 +54,7 @@ export default function Progress() {
   useTitle('ความคืบหน้า');
   const progress = useProgress();
   const results = useResults();
-  const { guard, sheet: guardSheet } = useStartGuard();
+  const { guard, reportFailure, sheet: guardSheet } = useStartGuard();
   const all = statsFor(progress);
   const missed = wrongKeys(progress);
   const [busy, setBusy] = useState(false);
@@ -75,6 +76,7 @@ export default function Progress() {
     const res = await startSet({ mode: 'practice', domains, keys, size: keys.length, label: 'ฝึกข้อที่พลาด' }).catch(() => null);
     setBusy(false);
     if (res?.ok) navigate('/session');
+    else reportFailure(res);
   });
 
   const exportData = () => {
@@ -94,9 +96,7 @@ export default function Progress() {
     try {
       if (file.size > 5 * 1024 * 1024) throw new Error('size');
       const raw = JSON.parse(await file.text());
-      if (raw?.app !== 'vetmock-vca' || raw.v !== 1) throw new Error('shape');
-      const p = normalizeProgress(raw.progress);
-      const r = normalizeResults(raw.results);
+      const { progress: p, results: r } = readBackup(raw);
       setImportState({ ok: true, progress: p, results: r, seen: Object.keys(p.q).length });
     } catch {
       setImportState({ ok: false });
@@ -200,7 +200,7 @@ export default function Progress() {
         <div className="row-gap">
           <button type="button" className="btn btn-ghost" onClick={exportData}><Icon name={saved ? 'check' : 'download'} />{saved ? 'บันทึกไฟล์แล้ว' : 'ส่งออก'}</button>
           <button type="button" className="btn btn-ghost" onClick={() => fileRef.current?.click()}><Icon name="upload" />นำเข้า</button>
-          <button type="button" className="btn btn-danger" onClick={() => setSheet('reset')} disabled={!all.seen && !results.length}><Icon name="trash" />ล้างข้อมูล</button>
+          <button type="button" className="btn btn-danger" onClick={() => setSheet('reset')} disabled={!progress.examDate && !Object.keys(progress.q).length && !Object.keys(progress.days).length && !results.length}><Icon name="trash" />ล้างข้อมูล</button>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onFile} />
           <span className="sr" role="status">{saved ? `บันทึกไฟล์ ${saved} แล้ว` : ''}</span>
         </div>
@@ -217,7 +217,7 @@ export default function Progress() {
       <Sheet open={sheet === 'import'} onClose={() => { setSheet(null); setImportState(null); }} title="นำเข้าข้อมูล">
         {importState?.ok ? (
           <>
-            <p className="sheet-p">ไฟล์นี้มีคำตอบ {num(importState.seen)} ข้อ และผล {num(importState.results.length)} ชุด จะแทนที่ข้อมูลเดิมในเครื่องนี้ ({num(all.seen)} ข้อ, {num(results.length)} ชุด)</p>
+            <p className="sheet-p">ไฟล์นี้มีคำตอบ {num(importState.seen)} ข้อ และผล {num(importState.results.length)} ชุด จะแทนที่วันสอบและข้อมูลเดิมในเครื่องนี้ ({num(all.seen)} ข้อ, {num(results.length)} ชุด)</p>
             <div className="sheet-actions">
               <button type="button" className="btn btn-ghost" onClick={() => { setSheet(null); setImportState(null); }} data-autofocus>ยกเลิก</button>
               <button type="button" className="btn btn-ink" onClick={() => { progressStore.set(importState.progress); resultsStore.set(importState.results); setSheet(null); setImportState(null); }}>แทนที่ด้วยไฟล์นี้</button>

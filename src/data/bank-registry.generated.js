@@ -269,7 +269,7 @@ export const BANK_REGISTRY = [
     subjects: ['one-health'],
     load: () => import('./questions-y5-one-health-pastpaper.js').then((m) => m.QB_Y5_ONE_HEALTH_PASTPAPER) },
   { file: 'questions-y5-osce-med.js', export: 'QB_Y5_OSCE_MED', year: 5,
-    subjects: ['poa-clinical'],
+    subjects: ['comp-med-clinic'],
     load: () => import('./questions-y5-osce-med.js').then((m) => m.QB_Y5_OSCE_MED) },
   { file: 'questions-y5-osce-ruminant.js', export: 'QB_Y5_OSCE_RUMINANT', year: 5,
     subjects: ['ruminant-clinical'],
@@ -305,7 +305,7 @@ export const BANK_REGISTRY = [
     subjects: ['swine-clinic'],
     load: () => import('./questions-y5-swine-final-recall.js').then((m) => m.QUESTIONS_Y5_SWINE_FINAL_RECALL) },
   { file: 'questions-y5-vision-batch.js', export: 'QB_Y5_VISION_BATCH', year: 5,
-    subjects: ['livestock-pathology', 'poa-clinical', 'ruminant-clinical'], // 09bbaedb88f3
+    subjects: ['comp-repro-clinic', 'livestock-pathology', 'poa-clinical', 'ruminant-clinical'], // 60b4a9935178
     load: () => import('./questions-y5-vision-batch.js').then((m) => m.QB_Y5_VISION_BATCH) },
   { file: 'questions-y5-zoonoses-0925.js', export: 'QB_Y5_ZOONOSES_0925', year: 5,
     subjects: ['zoonoses'],

@@ -25,7 +25,7 @@ per subject), counted from the banks at the time of the run.
 
 ## Curriculum
 
-86 subjects, 1087 topics in the taxonomy.
+87 subjects, 1088 topics in the taxonomy.
 
 ## VetWiki (governed knowledge)
 

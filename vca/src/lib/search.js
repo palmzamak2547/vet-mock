@@ -39,6 +39,11 @@ export function searchDocs(docs, query) {
   if (!parts.length) return docs;
   return docs.filter((d) => {
     const text = normalize(`${d.title} ${d.shelfName || ''}`);
-    return parts.every((p) => text.includes(p));
+    return parts.every((p) => {
+      if (text.includes(p)) return true;
+      if (!d.years || !/^\d{4}$/.test(p)) return false;
+      const year = Number(p) + (p.startsWith('20') ? 543 : 0);
+      return year >= d.years.from && year <= d.years.to;
+    });
   });
 }
