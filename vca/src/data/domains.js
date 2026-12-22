@@ -81,6 +81,9 @@ export const VCA_SOURCES = [
     test: (q) => /^VCA รอบ \d+\/\d{4}/.test(q.examOrigin || '') },
   { id: 'compilation', kind: 'paper', th: 'ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกไว้ในชุดรวม คงถ้อยคำและลำดับตัวเลือกตามต้นฉบับ',
     test: (q) => /^ข้อสอบเก่า VCA/.test(q.examOrigin || '') },
+  { id: 'practice-adapted', kind: 'vca', th: 'แบบฝึกที่ปรับโจทย์หรือตัวเลือกจากชุด Super สรุป และบันทึกหลังสอบ VCA',
+    test: (q) => q.sourceType === 'exam-aligned' && q.examOrigin === 'อิงแนวข้อสอบ'
+      && /^(?:ชุด Super สรุป |ผู้เข้าสอบ VCA รอบ \d+\/\d{4} )/.test(q.source || '') },
   { id: 'compilation-adapted', kind: 'vca', th: 'แบบฝึกที่ปรับจากข้อสอบเก่าในชุดรวม VCA ของรุ่นพี่ บอกไฟล์ หน้า และข้อของต้นฉบับไว้ทุกข้อ',
     test: (q) => /\(VCA\s?\d{2}-\d{2}\)/.test(q.source || '') },
   { id: 'vca-sure', kind: 'vca', th: 'ชุด “VCA ผ่านชัวร์” ที่ @Fukfangfluffy_channel แจกฟรี เขียนใหม่ด้วยถ้อยคำของเรา',

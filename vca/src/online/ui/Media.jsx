@@ -90,6 +90,7 @@ export function MediaThumbs({ media }) {
 /** A row's media: one picture at its own shape, two to four in a grid, or one video. */
 export function MediaGrid({ media, compact = false }) {
   const [open, setOpen] = useState(null);
+  const close = useCallback(() => setOpen(null), []);
   if (!media?.length) return null;
   if (media[0].kind === 'video') return <div className={`mg mg-one${compact ? ' mg-compact' : ''}`}><Video item={media[0]} /></div>;
   const n = media.length;
@@ -98,7 +99,7 @@ export function MediaGrid({ media, compact = false }) {
       <div className={`mg mg-${n === 1 ? 'one' : n}${compact ? ' mg-compact' : ''}`}>
         {media.map((m, i) => <Picture key={m.path} item={m} width={n === 1 ? 1200 : 720} cover={n > 1} onOpen={() => setOpen(i)} />)}
       </div>
-      {open !== null && <Lightbox media={media} index={open} onClose={() => setOpen(null)} />}
+      {open !== null && <Lightbox media={media} index={open} onClose={close} />}
     </>
   );
 }
@@ -115,7 +116,14 @@ export function Lightbox({ media, index, onClose }) {
     const was = back.current;
     const onKey = (e) => {
       if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
-      else if (e.key === 'ArrowRight') go(1);
+      else if (e.key === 'Tab' && ref.current) {
+        const buttons = [...ref.current.querySelectorAll('button')];
+        const current = buttons.indexOf(document.activeElement);
+        const next = current < 0 ? (e.shiftKey ? buttons.length - 1 : 0)
+          : (current + (e.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
+        e.preventDefault();
+        buttons[next]?.focus();
+      } else if (e.key === 'ArrowRight') go(1);
       else if (e.key === 'ArrowLeft') go(-1);
     };
     document.addEventListener('keydown', onKey, true);
@@ -150,6 +158,10 @@ export function Lightbox({ media, index, onClose }) {
 
 let trayId = 0;
 
+function discardFiles(paths) {
+  if (paths.length) getBackend().then((b) => b.media.discard(paths)).catch(() => {});
+}
+
 /**
  * The state of a composer's attachments. Each file is prepared (online/media.js) and uploaded as
  * soon as it is picked; `media` holds what is ready to post.
@@ -157,8 +169,9 @@ let trayId = 0;
  */
 export function useMediaTray({ kind, max, video, room = null }) {
   const [items, setItems] = useState([]);
-  const sent = useRef(new Set());
-  const used = useRef(false);
+  const previews = useRef(new Map());
+  const sent = useRef(new Map());
+  const publishing = useRef(false);
   const live = useRef(true);
   const patch = (id, p) => { if (live.current) setItems((list) => list.map((x) => (x.id === id ? { ...x, ...p } : x))); };
 
@@ -179,45 +192,61 @@ export function useMediaTray({ kind, max, video, room = null }) {
       take = picked.slice(0, Math.max(0, max - current.length));
     }
     const fresh = take.map((file) => ({ id: ++trayId, status: 'working', kind: /^video\//.test(file.type) ? 'video' : 'image', preview: URL.createObjectURL(file), file, note: '' }));
+    for (const it of fresh) previews.current.set(it.id, it.preview);
     setItems((list) => [...list.filter((x) => x.status !== 'error'), ...fresh, ...(note ? [{ id: ++trayId, status: 'error', note }] : [])]);
     for (const it of fresh) {
+      if (!previews.current.has(it.id)) continue;
+      const partial = [];
       try {
         const prepared = await prepareFile(it.file, { video });
         const b = await getBackend();
+        if (!previews.current.has(it.id)) continue;
         const path = await b.media.upload(kind, prepared, { room });
-        sent.current.add(path);
+        partial.push(path);
         let poster = null;
-        if (prepared.kind === 'video') {
+        if (prepared.kind === 'video' && previews.current.has(it.id)) {
           poster = await b.media.upload(kind, prepared.poster, { room, name: path.split('/').pop().replace(/\.\w+$/, '') });
-          sent.current.add(poster);
+          partial.push(poster);
         }
+        // The tray can close or lose this item while storage is still answering.
+        if (!previews.current.has(it.id)) { discardFiles(partial); continue; }
+        sent.current.set(it.id, partial);
         patch(it.id, { status: 'ready', kind: prepared.kind, item: { path, kind: prepared.kind, w: prepared.w, h: prepared.h, poster, dur: prepared.dur ?? null } });
       } catch (err) {
+        discardFiles(partial);
         patch(it.id, { status: 'error', note: err instanceof MediaProblem ? err.message : problemText(err) });
       }
     }
   }, [items, kind, max, video, room]);
 
   const remove = useCallback((id) => {
-    setItems((list) => {
-      const gone = list.find((x) => x.id === id);
-      if (gone?.preview) URL.revokeObjectURL(gone.preview);
-      if (gone?.item) {
-        const paths = [gone.item.path, gone.item.poster].filter(Boolean);
-        for (const p of paths) sent.current.delete(p);
-        getBackend().then((b) => b.media.discard(paths)).catch(() => {});
-      }
-      return list.filter((x) => x.id !== id);
-    });
+    const preview = previews.current.get(id);
+    if (preview) URL.revokeObjectURL(preview);
+    previews.current.delete(id);
+    discardFiles(sent.current.get(id) || []);
+    sent.current.delete(id);
+    setItems((list) => list.filter((x) => x.id !== id));
+  }, []);
+
+  const releasePreviews = useCallback(() => {
+    for (const preview of previews.current.values()) URL.revokeObjectURL(preview);
+    previews.current.clear();
+  }, []);
+
+  const failed = useCallback((err) => {
+    publishing.current = false;
+    // A transport failure can hide a committed row. Delete only on a known database rejection.
+    if (!/^(22|23|42|P0)[A-Z0-9]{3}$/.test(err?.code)) sent.current.clear();
+    if (!live.current) discardFiles([...sent.current.values()].flat());
   }, []);
 
   /** After posting: the files now belong to the row; clear the tray without removing them. */
   const done = useCallback(() => {
-    used.current = true;
     sent.current.clear();
-    setItems((list) => { for (const x of list) if (x.preview) URL.revokeObjectURL(x.preview); return []; });
-    used.current = false;
-  }, []);
+    releasePreviews();
+    setItems([]);
+    publishing.current = false;
+  }, [releasePreviews]);
 
   // Leaving without posting takes the uploaded files back. (Set live on mount too: a component
   // mounted twice, as React's strict mode does, would otherwise never hear its uploads finish.)
@@ -225,14 +254,14 @@ export function useMediaTray({ kind, max, video, room = null }) {
     live.current = true;
     return () => {
       live.current = false;
-      const left = [...sent.current];
-      if (left.length && !used.current) getBackend().then((b) => b.media.discard(left)).catch(() => {});
+      releasePreviews();
+      if (!publishing.current) discardFiles([...sent.current.values()].flat());
     };
-  }, []);
+  }, [releasePreviews]);
 
   const ready = items.filter((x) => x.status === 'ready');
   return {
-    items, add, remove, done, max, video,
+    items, add, remove, done, max, video, publishing, failed,
     busy: items.some((x) => x.status === 'working'),
     media: ready.map((x) => x.item),
     full: ready.some((x) => x.kind === 'video') || items.filter((x) => x.status !== 'error').length >= max,

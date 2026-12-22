@@ -114,7 +114,14 @@ export function buildClipLabels({ meta, subjects, academicYearBE = 0 }) {
     if (!grouped.has(name)) grouped.set(name, {});
     grouped.get(name)[id] = clipDateLabel(entry.date, academicYearBE);
   }
-  return Object.fromEntries([...grouped.keys()].sort(byCodePoint).map((name) => [name, grouped.get(name)]));
+  // Group repeated year and month suffixes for gzip on the exam route.
+  // Equal dates retain the stable video ID order above.
+  const dateKey = (label) => label.split(' ').reverse().join(' ');
+  return Object.fromEntries([...grouped.keys()].sort(byCodePoint).map((name) => {
+    const clips = Object.entries(grouped.get(name));
+    clips.sort((a, b) => byCodePoint(dateKey(a[1]), dateKey(b[1])));
+    return [name, Object.fromEntries(clips)];
+  }));
 }
 
 export function renderClipLabels(labels) {

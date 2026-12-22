@@ -32,6 +32,11 @@
 
 export const SOURCE_DOCS = [
   {
+    slug: 'osce-med', subject: 'comp-med-clinic', title: 'OSCE MED',
+    match: /OSCE MED from ปิงปิง\.pdf/,
+    editions: [{ id: '10p', pages: 10 }],
+  },
+  {
     slug: 'aqua-med-mid86', subject: 'aquatic-clinic', title: 'Aqua Med Mid 86',
     match: /\bAqua Med Mid 86\b/,
     editions: [{ id: '78p', pages: 78 }],

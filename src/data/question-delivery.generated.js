@@ -83,17 +83,7 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-y5-vision-batch.js"
   },
   {
-    "key": "livestock-pathology:8559",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-vision-batch.js"
-  },
-  {
     "key": "livestock-pathology:8560",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-vision-batch.js"
-  },
-  {
-    "key": "livestock-pathology:8561",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-y5-vision-batch.js"
   },
@@ -118,107 +108,12 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-y5-milk-hygiene-pastpaper.js"
   },
   {
-    "key": "poa-clinical:8500",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-osce-med.js"
-  },
-  {
-    "key": "poa-clinical:8501",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-osce-med.js"
-  },
-  {
-    "key": "poa-clinical:8502",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-osce-med.js"
-  },
-  {
-    "key": "poa-clinical:8503",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-osce-med.js"
-  },
-  {
-    "key": "poa-clinical:8504",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-osce-med.js"
-  },
-  {
-    "key": "poa-clinical:8505",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-osce-med.js"
-  },
-  {
-    "key": "poa-clinical:8506",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-osce-med.js"
-  },
-  {
-    "key": "poa-clinical:8507",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-osce-med.js"
-  },
-  {
-    "key": "poa-clinical:8508",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-osce-med.js"
-  },
-  {
-    "key": "poa-clinical:8509",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-osce-med.js"
-  },
-  {
-    "key": "poa-clinical:8510",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-osce-med.js"
-  },
-  {
-    "key": "poa-clinical:8511",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-osce-med.js"
-  },
-  {
-    "key": "poa-clinical:8512",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-osce-med.js"
-  },
-  {
-    "key": "poa-clinical:8513",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-osce-med.js"
-  },
-  {
-    "key": "poa-clinical:8564",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-vision-batch.js"
-  },
-  {
     "key": "poa-clinical:8565",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-y5-vision-batch.js"
   },
   {
     "key": "poa-clinical:8566",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-vision-batch.js"
-  },
-  {
-    "key": "poa-clinical:8567",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-vision-batch.js"
-  },
-  {
-    "key": "poa-clinical:8568",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-vision-batch.js"
-  },
-  {
-    "key": "poa-clinical:8569",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-y5-vision-batch.js"
-  },
-  {
-    "key": "poa-clinical:8570",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-y5-vision-batch.js"
   },
@@ -246,16 +141,6 @@ export const BLOCKED_QUESTIONS = [
     "key": "poa-clinical:8575",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-y5-vision-batch.js"
-  },
-  {
-    "key": "poultry:1702",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-poultry.js"
-  },
-  {
-    "key": "poultry:1707",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-poultry.js"
   },
   {
     "key": "poultry:1714",
@@ -299,11 +184,6 @@ export const BLOCKED_QUESTIONS = [
   },
   {
     "key": "poultry:1750",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-poultry.js"
-  },
-  {
-    "key": "poultry:1759",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-poultry.js"
   },
@@ -418,11 +298,6 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:6680",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:692006",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-2569.js"
@@ -438,32 +313,7 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-2569.js"
   },
   {
-    "key": "vca:692050",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-2569.js"
-  },
-  {
-    "key": "vca:692052",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-2569.js"
-  },
-  {
-    "key": "vca:692089",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-2569.js"
-  },
-  {
     "key": "vca:692091",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-2569.js"
-  },
-  {
-    "key": "vca:692122",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-2569.js"
-  },
-  {
-    "key": "vca:692123",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-2569.js"
   },
@@ -508,11 +358,6 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:694038",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:694039",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
@@ -543,17 +388,7 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:694061",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:694067",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694077",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
@@ -588,17 +423,7 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:694107",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:694110",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694117",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
@@ -638,22 +463,7 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:694152",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694160",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:694184",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694185",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
@@ -663,22 +473,7 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:694201",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:694202",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694203",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694215",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
@@ -688,17 +483,7 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:694231",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:694233",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694244",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
@@ -709,11 +494,6 @@ export const BLOCKED_QUESTIONS = [
   },
   {
     "key": "vca:694247",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694249",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
@@ -738,32 +518,7 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:694292",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:694300",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694308",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694325",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694331",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694332",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
@@ -773,27 +528,7 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:694337",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694347",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:694353",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694371",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694375",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
@@ -808,17 +543,7 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:694388",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:694392",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694401",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
@@ -833,67 +558,12 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:694430",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694438",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694444",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694457",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694458",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:694478",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:694479",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694485",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694491",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:694505",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694508",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694511",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694512",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
@@ -908,42 +578,12 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:694537",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694540",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694545",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694553",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694571",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:694584",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
   {
     "key": "vca:694604",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694624",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
@@ -958,27 +598,12 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:694636",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694640",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:694647",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
   {
     "key": "vca:694654",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694657",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
@@ -993,17 +618,7 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:694666",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:694667",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694670",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
@@ -1013,32 +628,7 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:694677",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:694679",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694702",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694703",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694710",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694717",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
@@ -1078,17 +668,7 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:694752",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:694754",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694759",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
@@ -1098,22 +678,7 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
-    "key": "vca:694775",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
     "key": "vca:694777",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:694783",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vca-super.js"
-  },
-  {
-    "key": "vca:7004",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
@@ -1166,18 +731,13 @@ export const BLOCKED_QUESTIONS = [
     "key": "vet-imaging:91010",
     "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
     "source": "questions-vet-imaging.js"
-  },
-  {
-    "key": "vet-juris:93037",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
-    "source": "questions-vet-juris.js"
   }
 ];
 
 // Runtime code only needs the keys. A separate key list lets the bundler drop
 // BLOCKED_QUESTIONS (reasons and sources, used by scripts and tests) from first load.
-const BLOCKED_KEYS = new Set(["avian-medicine:105859","avian-medicine:205007","avian-medicine:218240","biochem-1:70008","biochem-1:70033","com3:1356","com3:1370","com4:97","exotic:50035","livestock-pathology:8003","livestock-pathology:8214","livestock-pathology:8215","livestock-pathology:8223","livestock-pathology:8556","livestock-pathology:8557","livestock-pathology:8558","livestock-pathology:8559","livestock-pathology:8560","livestock-pathology:8561","livestock-pathology:8562","livestock-pathology:8563","milk-meat-hygiene:101034","milk-meat-hygiene:104776","poa-clinical:8500","poa-clinical:8501","poa-clinical:8502","poa-clinical:8503","poa-clinical:8504","poa-clinical:8505","poa-clinical:8506","poa-clinical:8507","poa-clinical:8508","poa-clinical:8509","poa-clinical:8510","poa-clinical:8511","poa-clinical:8512","poa-clinical:8513","poa-clinical:8564","poa-clinical:8565","poa-clinical:8566","poa-clinical:8567","poa-clinical:8568","poa-clinical:8569","poa-clinical:8570","poa-clinical:8571","poa-clinical:8572","poa-clinical:8573","poa-clinical:8574","poa-clinical:8575","poultry:1702","poultry:1707","poultry:1714","poultry:1719","poultry:1728","poultry:1729","poultry:1731","poultry:1736","poultry:1741","poultry:1747","poultry:1750","poultry:1759","poultry:1763","rec-adv-bioscience:8041","rec-adv-bioscience:8044","rec-adv-bioscience:8049","repro-lect:1874","ruminant-clinical:8053","ruminant-clinical:8550","ruminant-clinical:8551","ruminant-clinical:8552","ruminant-clinical:8553","ruminant-clinical:8554","ruminant-clinical:8555","surg1:94223","swine-clinic:8021","swine-clinic:8023","swine-clinic:8024","swine-clinic:8027","swine-clinic:8042","vca:6142","vca:6152","vca:6631","vca:6641","vca:6680","vca:692006","vca:692031","vca:692044","vca:692050","vca:692052","vca:692089","vca:692091","vca:692122","vca:692123","vca:693111","vca:694005","vca:694009","vca:694021","vca:694025","vca:694027","vca:694030","vca:694032","vca:694038","vca:694039","vca:694041","vca:694045","vca:694054","vca:694056","vca:694060","vca:694061","vca:694067","vca:694077","vca:694080","vca:694090","vca:694092","vca:694094","vca:694096","vca:694101","vca:694107","vca:694110","vca:694117","vca:694121","vca:694123","vca:694134","vca:694136","vca:694143","vca:694148","vca:694150","vca:694152","vca:694160","vca:694184","vca:694185","vca:694194","vca:694201","vca:694202","vca:694203","vca:694215","vca:694226","vca:694231","vca:694233","vca:694244","vca:694246","vca:694247","vca:694249","vca:694252","vca:694267","vca:694288","vca:694291","vca:694292","vca:694300","vca:694308","vca:694325","vca:694331","vca:694332","vca:694335","vca:694337","vca:694347","vca:694353","vca:694371","vca:694375","vca:694379","vca:694386","vca:694388","vca:694392","vca:694401","vca:694421","vca:694425","vca:694430","vca:694438","vca:694444","vca:694457","vca:694458","vca:694478","vca:694479","vca:694485","vca:694491","vca:694505","vca:694508","vca:694511","vca:694512","vca:694513","vca:694516","vca:694537","vca:694540","vca:694545","vca:694553","vca:694571","vca:694584","vca:694604","vca:694624","vca:694625","vca:694631","vca:694636","vca:694640","vca:694647","vca:694654","vca:694657","vca:694659","vca:694665","vca:694666","vca:694667","vca:694670","vca:694672","vca:694677","vca:694679","vca:694702","vca:694703","vca:694710","vca:694717","vca:694728","vca:694735","vca:694743","vca:694745","vca:694748","vca:694750","vca:694751","vca:694752","vca:694754","vca:694759","vca:694769","vca:694775","vca:694777","vca:694783","vca:7004","vca:7093","vca:8000","vca:8005","vca:8006","vca:8008","vca:8013","vca:8035","vca:8037","vca:8047","vet-imaging:91010","vet-juris:93037"]);
+const BLOCKED_KEYS = new Set(["avian-medicine:105859","avian-medicine:205007","avian-medicine:218240","biochem-1:70008","biochem-1:70033","com3:1356","com3:1370","com4:97","exotic:50035","livestock-pathology:8003","livestock-pathology:8214","livestock-pathology:8215","livestock-pathology:8223","livestock-pathology:8556","livestock-pathology:8557","livestock-pathology:8558","livestock-pathology:8560","livestock-pathology:8562","livestock-pathology:8563","milk-meat-hygiene:101034","milk-meat-hygiene:104776","poa-clinical:8565","poa-clinical:8566","poa-clinical:8571","poa-clinical:8572","poa-clinical:8573","poa-clinical:8574","poa-clinical:8575","poultry:1714","poultry:1719","poultry:1728","poultry:1729","poultry:1731","poultry:1736","poultry:1741","poultry:1747","poultry:1750","poultry:1763","rec-adv-bioscience:8041","rec-adv-bioscience:8044","rec-adv-bioscience:8049","repro-lect:1874","ruminant-clinical:8053","ruminant-clinical:8550","ruminant-clinical:8551","ruminant-clinical:8552","ruminant-clinical:8553","ruminant-clinical:8554","ruminant-clinical:8555","surg1:94223","swine-clinic:8021","swine-clinic:8023","swine-clinic:8024","swine-clinic:8027","swine-clinic:8042","vca:6142","vca:6152","vca:6631","vca:6641","vca:692006","vca:692031","vca:692044","vca:692091","vca:693111","vca:694005","vca:694009","vca:694021","vca:694025","vca:694027","vca:694030","vca:694032","vca:694039","vca:694041","vca:694045","vca:694054","vca:694056","vca:694060","vca:694067","vca:694080","vca:694090","vca:694092","vca:694094","vca:694096","vca:694101","vca:694110","vca:694121","vca:694123","vca:694134","vca:694136","vca:694143","vca:694148","vca:694150","vca:694184","vca:694194","vca:694202","vca:694226","vca:694233","vca:694246","vca:694247","vca:694252","vca:694267","vca:694288","vca:694291","vca:694300","vca:694335","vca:694353","vca:694379","vca:694386","vca:694392","vca:694421","vca:694425","vca:694478","vca:694505","vca:694513","vca:694516","vca:694584","vca:694604","vca:694625","vca:694631","vca:694647","vca:694654","vca:694659","vca:694665","vca:694667","vca:694672","vca:694679","vca:694728","vca:694735","vca:694743","vca:694745","vca:694748","vca:694750","vca:694751","vca:694754","vca:694769","vca:694777","vca:7093","vca:8000","vca:8005","vca:8006","vca:8008","vca:8013","vca:8035","vca:8037","vca:8047","vet-imaging:91010"]);
 
 export const questionDeliveryKey = (question) => `${question?.subject || ''}:${question?.id ?? ''}`;
 export const isQuestionDeliverable = (question) => !BLOCKED_KEYS.has(questionDeliveryKey(question));
-export const BLOCKED_QUESTION_COUNT = 234;
+export const BLOCKED_QUESTION_COUNT = 146;

@@ -200,7 +200,15 @@ test('with no date chosen, the plan uses the announced round and offers a smalle
   await expect(plan.locator('.plan-t')).toContainText('ก็ครบ');
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('vca:progress:v1') || 'null')?.examDate ?? null);
   expect(stored).toBeNull();
+  await expect(plan.locator('.plan-first')).toHaveCount(0);
+  await plan.locator('input[type="date"]').fill('2026-10-22');
+  await expect(plan.locator('.plan-n')).toHaveText('5วัน');
   await plan.locator('.plan-first').click();
-  await expect(page).toHaveURL(/\/practice\?src=paper$/);
-  await expect(page.getByRole('radio', { name: 'ข้อสอบเก่าและแนว VCA' })).toBeChecked();
+  await expect(page).toHaveURL(/\/practice\?src=vca$/);
+  await expect(page.getByRole('radio', { name: 'แนว VCA เท่านั้น' })).toBeChecked();
+  const pool = async () => Number((await page.locator('.sum-list li').filter({ hasText: 'คัดจาก' }).innerText()).replace(/\D/g, ''));
+  const reduced = await pool();
+  expect(reduced).toBeGreaterThan(0);
+  await page.getByText('ทุกที่มา', { exact: true }).click();
+  expect(await pool()).toBeGreaterThan(reduced);
 });

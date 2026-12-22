@@ -25,9 +25,8 @@ export function Plan({ compact = false }) {
   const pace = dailyPace(left, days);
   // Every announced round the chosen date is not, so a student sitting a later round finds it too.
   const suggest = rounds.filter((r) => r.parts[0].date !== date);
-  // A heavy daily amount gets a smaller first goal beside it: the past papers and VCA-style
-  // questions, the closest thing to the paper itself.
-  const heavy = pace != null && pace > 40;
+  // The combined paper + VCA filter can include the entire bank.
+  const heavy = pace != null && pace > 40 && BANK.kinds.vca > 0 && BANK.kinds.vca < BANK.total;
   return (
     <section className={`plan glass${compact ? ' plan-compact' : ''}`} aria-labelledby="plan-h">
       <div>
@@ -58,7 +57,7 @@ export function Plan({ compact = false }) {
               ? 'สอบวันนี้ ขอให้โชคดี'
               : left <= 0 ? 'ทำครบทั้งคลังแล้ว ทบทวนข้อที่พลาดต่อได้เลย'
                 : <>ทำวันละ <b>{num(pace)}</b> ข้อ ก็ครบ <Nw>{num(left)} ข้อ</Nw>ที่ยังไม่เคยทำก่อนวันสอบ</>}</span>
-            {heavy && left > 0 && <Link to="/practice?src=paper" className="text-link plan-first">ยังไม่ต้องครบทุกข้อ เริ่มจากข้อสอบเก่าและแนว VCA ก่อนได้ <Icon name="arrowRight" size={16} /></Link>}
+            {heavy && left > 0 && <Link to="/practice?src=vca" className="text-link plan-first">เริ่มจากแนว VCA {num(BANK.kinds.vca)} ข้อก่อน <Icon name="arrowRight" size={16} /></Link>}
           </>
         )}
       </div>
