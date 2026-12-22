@@ -113,7 +113,7 @@ export const SHARE_SUBJECTS = Object.freeze([
   'food-industry', 'food-safety-y4', 'herd-health-rum', 'livestock-pathology', 'milk-meat-hygiene', 'one-health',
   'poa-clinical', 'poultry', 'practrum', 'rec-adv-bioscience', 'repro', 'repro-lect', 'ruminant-clinical', 'surg1',
   'surg2', 'surg3', 'swine-clinic', 'swine-herd', 'swine-repro', 'vca', 'vet-dev-anat', 'vet-histo', 'vet-imaging',
-  'vet-juris', 'vet-neuroanat', 'vet-pharm-2', 'zoonoses',
+  'vet-juris', 'vet-neuroanat', 'vet-pharm-2', 'zoonoses', 'comp-med-clinic',
 ]);
 const SUBJECT_INDEX = new Map(SHARE_SUBJECTS.map((s, i) => [s, i]));
 

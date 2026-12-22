@@ -168,6 +168,9 @@ const LEAVES = [
  // ["bradycardia|universal","vca","exotic"]
  [694055,6153],
  // end ["bradycardia|universal","vca","exotic"]
+ // ["bradycardia|universal","vca","surgery"]
+ [694401],
+ // end ["bradycardia|universal","vca","surgery"]
  // ["bradycardia|universal","vet-pharm-2","autonomic"]
  [53039,53040,53052,53053,53054,53057],
  // end ["bradycardia|universal","vet-pharm-2","autonomic"]
@@ -736,7 +739,7 @@ const LEAVES = [
  [8205],
  // end ["edema|universal","livestock-pathology","lpath-slaughter"]
  // ["edema|universal","livestock-pathology","lpath-swine-systemic"]
- [8204,8220,8233,8243,8244,8245],
+ [8204,8220,8233,8243,8244,8245,8561],
  // end ["edema|universal","livestock-pathology","lpath-swine-systemic"]
  // ["edema|universal","poa-clinical","poa-edema"]
  [105001,105003],
@@ -856,9 +859,15 @@ const LEAVES = [
  // ["pyometra|small-animal","comp-repro-clinic","comp-repro-anatomy-cycle"]
  [8405],
  // end ["pyometra|small-animal","comp-repro-clinic","comp-repro-anatomy-cycle"]
+ // ["pyometra|small-animal","comp-repro-clinic","comp-repro-infect"]
+ [8570],
+ // end ["pyometra|small-animal","comp-repro-clinic","comp-repro-infect"]
  // ["pyometra|small-animal","comp-repro-clinic","comp-repro-infertility"]
  [8434],
  // end ["pyometra|small-animal","comp-repro-clinic","comp-repro-infertility"]
+ // ["pyometra|small-animal","comp-repro-clinic","comp-repro-male"]
+ [8564],
+ // end ["pyometra|small-animal","comp-repro-clinic","comp-repro-male"]
  // ["pyometra|small-animal","comp-repro-clinic","comp-repro-postpartum"]
  [8447],
  // end ["pyometra|small-animal","comp-repro-clinic","comp-repro-postpartum"]
@@ -952,7 +961,7 @@ const LEAVES = [
  [694730],
  // end ["parvovirus|small-animal","vca","aquatic"]
  // ["parvovirus|small-animal","vca","dogcat"]
- [694175,694180,694181,694187,694189,694192,694195,694205,8009,8015,7021,7065],
+ [694175,694180,694181,694187,694189,694192,694195,694201,694205,8009,8015,7021,7065],
  // end ["parvovirus|small-animal","vca","dogcat"]
  // ["parvovirus|small-animal","vca","exotic"]
  [694023,6120],
@@ -981,7 +990,7 @@ const LEAVES = [
  [105014],
  // end ["fip|small-animal","poa-clinical","poa-edema"]
  // ["fip|small-animal","vca","dogcat"]
- [693036,694180,694190,694198,694204,8011,7020],
+ [693036,694180,694190,694198,694204,694485,8011,7020],
  // end ["fip|small-animal","vca","dogcat"]
  // ["fip|small-animal","vca","immunology"]
  [692073],
@@ -1019,7 +1028,7 @@ const LEAVES = [
  [52032],
  // end ["felv|small-animal","repro-lect","mahahon-semen-freezing"]
  // ["felv|small-animal","vca","dogcat"]
- [692008,694177,694190,694191,694193,694195,694197,694204,694343,8011,7020,7100],
+ [692008,694177,694190,694191,694193,694195,694197,694204,694343,694485,8011,7020,7100],
  // end ["felv|small-animal","vca","dogcat"]
  // ["felv|small-animal","vca","exotic"]
  [692002],
@@ -1068,7 +1077,7 @@ const LEAVES = [
  [596],
  // end ["kennel cough|small-animal","com5","vaccine"]
  // ["kennel cough|small-animal","vca","dogcat"]
- [694205],
+ [694203,694205],
  // end ["kennel cough|small-animal","vca","dogcat"]
  // ["kennel cough|small-animal","vca","exotic"]
  [6156],
@@ -1100,7 +1109,7 @@ const LEAVES = [
  [200311],
  // end ["distemper|small-animal","vca","clinical-pathology"]
  // ["distemper|small-animal","vca","dogcat"]
- [694175,694181,694192,694199,694205,694459,8008,8014,8015,7021,7065],
+ [694175,694181,694192,694199,694201,694203,694205,694459,8008,8014,8015,7021,7065],
  // end ["distemper|small-animal","vca","dogcat"]
  // ["distemper|small-animal","vca","exotic"]
  [692002,694023,6120,6156],
@@ -1393,6 +1402,9 @@ const LEAVES = [
  // ["enrofloxacin|small-animal","com5","feline-uri"]
  [622],
  // end ["enrofloxacin|small-animal","com5","feline-uri"]
+ // ["enrofloxacin|small-animal","comp-repro-clinic","comp-repro-male"]
+ [8569],
+ // end ["enrofloxacin|small-animal","comp-repro-clinic","comp-repro-male"]
  // ["enrofloxacin|small-animal","vca","aquatic"]
  [694746,694761],
  // end ["enrofloxacin|small-animal","vca","aquatic"]
@@ -1598,10 +1610,10 @@ const LEAVES = [
  [628],
  // end ["prednisolone|small-animal","com5","vaccine"]
  // ["prednisolone|small-animal","vca","dogcat"]
- [692008,692018,694279,694280,694283,694287,694501,694555,7062,7072,7120,7121,7133,7135,7161],
+ [692008,692018,694279,694280,694283,694287,694491,694501,694555,7062,7072,7120,7121,7133,7135,7161],
  // end ["prednisolone|small-animal","vca","dogcat"]
  // ["prednisolone|small-animal","vca","equine"]
- [694125,6730],
+ [694077,694125,6730],
  // end ["prednisolone|small-animal","vca","equine"]
  // ["prednisolone|small-animal","vca","exotic"]
  [694035],
@@ -1771,7 +1783,7 @@ const LEAVES = [
  [1130],
  // end ["milbemycin|small-animal","com4","peds-geri"]
  // ["milbemycin|small-animal","vca","dogcat"]
- [694258,694269,694302,7001,7005],
+ [694258,694269,694292,694302,7001,7005],
  // end ["milbemycin|small-animal","vca","dogcat"]
  // end of "milbemycin|small-animal"
  "ivermectin|small-animal",
@@ -1921,7 +1933,7 @@ const LEAVES = [
  [107333],
  // end ["creatinine|universal","poa-clinical","poa-vomiting"]
  // ["creatinine|universal","vca","dogcat"]
- [693122,694198,694303,694517,694525,694557,694563,7045,7141],
+ [693122,694198,694303,694511,694517,694525,694557,694563,7045,7141],
  // end ["creatinine|universal","vca","dogcat"]
  // ["creatinine|universal","vca","equine"]
  [694079],
@@ -2141,6 +2153,9 @@ const LEAVES = [
  // ["hematocrit|universal","vca","ruminant"]
  [6832],
  // end ["hematocrit|universal","vca","ruminant"]
+ // ["hematocrit|universal","vca","surgery"]
+ [694375],
+ // end ["hematocrit|universal","vca","surgery"]
  // ["hematocrit|universal","vca","swine"]
  [694591],
  // end ["hematocrit|universal","vca","swine"]
@@ -2285,7 +2300,7 @@ const LEAVES = [
  [8229],
  // end ["e. coli|universal","livestock-pathology","lpath-avian"]
  // ["e. coli|universal","livestock-pathology","lpath-swine-systemic"]
- [8220,8221,8223],
+ [8220,8221,8223,8561],
  // end ["e. coli|universal","livestock-pathology","lpath-swine-systemic"]
  // ["e. coli|universal","milk-meat-hygiene","meat-egg-micro"]
  [212055],
@@ -2360,7 +2375,7 @@ const LEAVES = [
  [6103],
  // end ["e. coli|universal","vca","exotic"]
  // ["e. coli|universal","vca","food-hygiene"]
- [694780],
+ [692122,694780],
  // end ["e. coli|universal","vca","food-hygiene"]
  // ["e. coli|universal","vca","microbiology"]
  [692014],
@@ -2560,7 +2575,7 @@ const LEAVES = [
  [6103,6143],
  // end ["salmonella|universal","vca","exotic"]
  // ["salmonella|universal","vca","food-hygiene"]
- [693114,6080],
+ [692122,693114,6080],
  // end ["salmonella|universal","vca","food-hygiene"]
  // ["salmonella|universal","vca","microbiology"]
  [692032],
@@ -2633,7 +2648,7 @@ const LEAVES = [
  [8247],
  // end ["pasteurella|universal","livestock-pathology","lpath-avian"]
  // ["pasteurella|universal","livestock-pathology","lpath-swine-systemic"]
- [8216,8224,8232,8233,8246],
+ [8216,8224,8232,8233,8246,8559],
  // end ["pasteurella|universal","livestock-pathology","lpath-swine-systemic"]
  // ["pasteurella|universal","milk-meat-hygiene","meat-egg-micro"]
  [212043],
@@ -2688,12 +2703,18 @@ const LEAVES = [
  // ["bordetella|universal","com5","vaccine"]
  [528,531,532,599],
  // end ["bordetella|universal","com5","vaccine"]
+ // ["bordetella|universal","comp-med-clinic","comp-med-osce"]
+ [8508],
+ // end ["bordetella|universal","comp-med-clinic","comp-med-osce"]
  // ["bordetella|universal","exotic","rabbit"]
  [94033],
  // end ["bordetella|universal","exotic","rabbit"]
  // ["bordetella|universal","exotic","sugar-glider-hedgehog"]
  [94027],
  // end ["bordetella|universal","exotic","sugar-glider-hedgehog"]
+ // ["bordetella|universal","livestock-pathology","lpath-swine-systemic"]
+ [8559],
+ // end ["bordetella|universal","livestock-pathology","lpath-swine-systemic"]
  // ["bordetella|universal","swine-clinic","swine-pornchalit-set"]
  [105632,8353],
  // end ["bordetella|universal","swine-clinic","swine-pornchalit-set"]
@@ -2907,7 +2928,7 @@ const LEAVES = [
  [977],
  // end ["demodex|small-animal","com4","immune-drugs"]
  // ["demodex|small-animal","vca","dogcat"]
- [694269,694274,694406,694411,694415,694416,694423,8038,7005],
+ [694269,694274,694292,694406,694411,694415,694416,694423,8038,7005],
  // end ["demodex|small-animal","vca","dogcat"]
  // ["demodex|small-animal","vca","exotic"]
  [692092,694006,6112,6130],
@@ -2943,6 +2964,9 @@ const LEAVES = [
  // ["notoedres|small-animal","vca","exotic"]
  [694006,6112],
  // end ["notoedres|small-animal","vca","exotic"]
+ // ["notoedres|small-animal","vca","parasitology"]
+ [7004],
+ // end ["notoedres|small-animal","vca","parasitology"]
  // end of "notoedres|small-animal"
  "ampv|avian",
  // ["ampv|avian","avian-medicine","avian-ib"]
@@ -2961,7 +2985,7 @@ const LEAVES = [
  [109010],
  // end ["ampv|avian","avian-medicine","avian-vaccine-prog"]
  // ["ampv|avian","poultry","uncertain-scope"]
- [1700,1701,1703,1704],
+ [1700,1701,1702,1703,1704],
  // end ["ampv|avian","poultry","uncertain-scope"]
  // end of "ampv|avian"
  "ascites syndrome|avian",

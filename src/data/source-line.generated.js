@@ -69,6 +69,7 @@ export const TOPIC_CHIP_HELD = new Set([
   "com4:923",
   "com5:594",
   "comp-repro-clinic:8427",
+  "comp-repro-clinic:8564",
   "epidemiology:107021",
   "epidemiology:107025",
   "epidemiology:213522",
