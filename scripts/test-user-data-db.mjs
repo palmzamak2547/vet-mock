@@ -164,6 +164,25 @@ try {
   });
   const migration = fs.readFileSync(migrationPath, 'utf8'); report.migrationSha256 = hash(migration);
   await execute(migration); await execute(migration);
+  const yearUpdate = fs.readFileSync(path.join(ROOT, 'supabase/migrations/20261222074000_history_year_comp_med_clinic.sql'), 'utf8');
+  report.historyYearUpdateSha256 = hash(yearUpdate);
+  await check('history year update is repeatable and does not rewrite account records', async () => {
+    const id = await owner();
+    const history = [
+      { subject: 'engprof', questionId: 1100, date: 1 },
+      { subject: 'comp-med-clinic', questionId: 8500, date: 2 },
+      { subject: 'comp-med-clinic', questionId: 8501, date: 3, year: null, phase: '1-mid' },
+    ];
+    await execute(`insert into public.user_data(user_id,history) values(${q(id)},${json(history)});`, id);
+    const before = await getRow(id);
+    await execute(yearUpdate);
+    await execute(yearUpdate);
+    assert.deepEqual(await getRow(id), before);
+    for (const role of ['anon', 'authenticated']) {
+      assert.equal(await read(`select has_function_privilege(${q(role)}, 'private.normalize_user_history_item(jsonb)', 'execute')::text as value;`), false);
+    }
+    assert.deepEqual((await rpc(id, [])).row.history, normalizeUserHistory(history));
+  });
   await check('actual RPC is owner-scoped definer with restricted EXECUTE and private receipts', async () => {
     const fn = await read(`select jsonb_build_object('definer',prosecdef,'config',proconfig)::text as value from pg_proc where oid='public.sync_user_data_v2(jsonb)'::regprocedure;`);
     assert.equal(fn.definer, true); assert(fn.config.some(value => /^search_path=pg_catalog(?:,\s*private,\s*public)?$/.test(value)));
@@ -180,6 +199,7 @@ try {
     assert.deepEqual(result.row.notes, { existing: 'preserved' }); assert.deepEqual(result.acknowledged, []);
   });
   const legacyHistory = [
+    ['year-five-companion-clinic', { subject: 'comp-med-clinic', questionId: 8500, correct: true, date: 1700000000002 }],
     ['old-id-dated-without-id', { subject: 'engprof', questionId: 1100, correct: true, date: 1700000000000 }],
     ['old-id-explicit-attempt-id', { id: 'attempt-2', subject: 'engprof', questionId: 1101, correct: false, date: 1700000000001 }],
     ['old-id-json-fallback-without-date', { subject: 'engprof', questionId: 1102, correct: true }],

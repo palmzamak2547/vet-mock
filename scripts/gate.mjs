@@ -196,13 +196,14 @@ export function researchTasks() {
 // ── The disposable-database SQL harnesses (pglite locally, postgres on CI) ─
 /**
  * The only migrations the harnesses apply: test-user-data-db.mjs loads the
- * sync one (its default for --migration), test-annotation-db.mjs the other two.
+ * sync migration and its history update, test-annotation-db.mjs the other two.
  * A change to any other migration cannot be proven by them.
  */
 export const HARNESS_MIGRATIONS = [
   'supabase/migrations/20260902000000_pdf_annotations_copy_of_record.sql',
   'supabase/migrations/20261001030000_pdf_annotations_atomic_merge.sql',
   'supabase/migrations/20261005140235_user_data_operation_sync.sql',
+  'supabase/migrations/20261222074000_history_year_comp_med_clinic.sql',
 ];
 
 /** Files whose change the harnesses can actually prove against a real database. */

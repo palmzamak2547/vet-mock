@@ -51,6 +51,7 @@ const cleanForm = (f) => normalizeQuery(f).replace(/\s*\([^)]*\)\s*/g, ' ').trim
 // not cover yet: VetWiki's own list names only what its sections contain.
 const CHAT_ALIAS_GROUPS = [
   ['ไข้สามวัน', 'bovine ephemeral fever', 'ephemeral fever', 'bef'],
+  ['hypertrophic cardiomyopathy', 'hcm'],
 ];
 
 let groupsCache = null;

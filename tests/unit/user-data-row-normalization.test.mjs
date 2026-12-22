@@ -50,7 +50,7 @@ test('ordinary reads and atomic RPC replies share the same history contract', as
 });
 
 test('SQL normalization maps are generated from the same immutable IDs and curriculum years', () => {
-  const sql = readFileSync(new URL('../../supabase/migrations/20261005140235_user_data_operation_sync.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../../supabase/migrations/20261222074000_history_year_comp_med_clinic.sql', import.meta.url), 'utf8');
   const block = marker => {
     const parts = sql.split(`$${marker}$`);
     assert.equal(parts.length, 3, `missing or duplicate generated map ${marker}`);
