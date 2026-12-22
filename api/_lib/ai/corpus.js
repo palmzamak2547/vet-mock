@@ -79,6 +79,7 @@ function wikiDocs() {
     if (!k) continue;
     for (const s of k.sections) {
       const verifiedClaims = (s.claims || []).filter((c) => c.reviewStatus === 'verified').map((c) => c.statement);
+      const body = flattenBody(s.body);
       docs.push({
         kind: 'wiki',
         group: `w:${t.subject}--${t.topic}`,
@@ -88,7 +89,9 @@ function wikiDocs() {
         title: k.title,
         heading: s.heading,
         verified: s.reviewStatus === 'verified',
-        text: [...flattenBody(s.body), ...verifiedClaims.map((c) => `- ${c}`)].join('\n'),
+        text: [...body, ...verifiedClaims.map((c) => `- ${c}`)].join('\n'),
+        // where the claims begin: the body alone is what the public /wiki page prints (ai/bridge.js)
+        bodyChars: body.join('\n').length,
       });
     }
   }

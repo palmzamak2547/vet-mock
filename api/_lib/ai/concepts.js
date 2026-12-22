@@ -51,6 +51,7 @@ const cleanForm = (f) => normalizeQuery(f).replace(/\s*\([^)]*\)\s*/g, ' ').trim
 // not cover yet: VetWiki's own list names only what its sections contain.
 const CHAT_ALIAS_GROUPS = [
   ['ไข้สามวัน', 'bovine ephemeral fever', 'ephemeral fever', 'bef'],
+  ['hypertrophic cardiomyopathy', 'hcm'],
 ];
 
 let groupsCache = null;
@@ -204,13 +205,21 @@ export function buildConcepts(text, { extraTerms = [] } = {}) {
     unglossed = unglossed.slice(0, m.index) + ' '.repeat(m[1].length) + unglossed.slice(m.index + m[1].length);
   }
   const seen = new Set(concepts.map((c) => c.label));
+  // questionTokens joins adjacent words into pairs. A pair is told by how it
+  // was made, not by cutting it again: alone, หู+ทำ and the pieces of a
+  // transliteration (ซีโร, โรโล of ซีโรโลยี; อะมิ of กรดอะมิโน) come back as
+  // one "word", and as core words that nothing in VetMock says they held
+  // every document under half coverage.
+  const words = segs.map((s) => s.word.trim());
+  const singles = new Set(words);
+  const pairs = new Set(words.slice(1).map((w, i) => words[i] + w));
   for (const tok of questionTokens(full)) {
     if (seen.has(tok) || CHAT_STOPWORDS.has(tok) || !masked.includes(tok)) continue;
     seen.add(tok);
     if (isThai(tok)) {
       // A pair of adjacent words (สุนัขบ้า) is rarer than either half; it
       // scores but is not counted as separate evidence for coverage.
-      const pair = segmentWords(tok).filter((s) => s.wordLike).length >= 2;
+      const pair = pairs.has(tok) && !singles.has(tok);
       if (tok.length < 2) continue;
       concepts.push({
         key: `t:${tok}`, label: tok, kind: 'word', forms: [{ thai: tok }],

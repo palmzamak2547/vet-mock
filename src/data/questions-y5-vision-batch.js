@@ -25,9 +25,7 @@
 //   - File D (OSCE prep 12p): CLEAR — OSCE briefing document with 4 station specs,
 //     complete Thai text. Highest-confidence source in this batch.
 //
-// ⚠ Every Q below carries flag.severity='unclear'. Palm must verify before promoting
-//   to verified bank. Source citation includes file letter + page so verifier can
-//   cross-check against the PDF text/garble.
+// Unresolved questions retain their flags. Reviewed adaptations cite the original page.
 // ──────────────────────────────────────────────────────────────────
 
 export const QB_Y5_VISION_BATCH = [
@@ -306,8 +304,8 @@ export const QB_Y5_VISION_BATCH = [
     "subject": "livestock-pathology",
     "topic": "lpath-swine-systemic",
     "year": 5,
-    "source": "4. ข้อสอบพยาธิ ปี 5.pdf p.9",
-    "examOrigin": "Vet 5 Pathology past paper · pdfplumber extraction",
+    "source": "4. ข้อสอบพยาธิชีววิทยาปฏิบัติ ปี 5.pdf หน้า 9 ข้อ 11 (ปรับจากต้นฉบับ)",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "atrophic rhinitis",
       "swine",
@@ -315,7 +313,7 @@ export const QB_Y5_VISION_BATCH = [
       "Pasteurella"
     ],
     "type": "mcq",
-    "q": "หมูอายุ 10 สัปดาห์ มีอาการ epistaxis (เลือดกำเดาไหล) + ไอ + จาม + จมูกบิดเบี้ยว + necropsy พบ severe necrosis + fibrinohemorrhagic pleuropneumonia 30% สาเหตุที่เป็นไปได้มากที่สุดคืออะไร?",
+    "q": "สุกรอายุ 10 สัปดาห์ มีเลือดกำเดาไหลรุนแรงและตายเฉียบพลัน ตรวจซากพบ severe necrosis และ fibrinohemorrhagic pleuropneumonia เชื้อใดสอดคล้องกับรอยโรคมากที่สุด",
     "options": [
       "Actinobacillus pleuropneumoniae (APP)",
       "Bordetella bronchiseptica เท่านั้น (non-progressive AR)",
@@ -324,12 +322,9 @@ export const QB_Y5_VISION_BATCH = [
       "Mycoplasma hyopneumoniae"
     ],
     "answer": 0,
-    "explain": "จากอาการ + lesion ที่ระบุ:\n— \"fibrinohemorrhagic pleuropneumonia 30%\" = pathognomonic ของ APP (Actinobacillus pleuropneumoniae)\n— APP สร้าง Apx toxin I-IV ทำลาย macrophage + endothelium → severe necrosis + hemorrhage ในปอด\n— ตำแหน่งคลาสสิก = caudodorsal lobes, well-demarcated necrotic areas\n\nทำไมข้ออื่นผิด:\n— Bordetella bronchiseptica = non-progressive AR (turbinate atrophy แบบเบา) — ไม่ทำ pleuropneumonia\n— Pasteurella multocida type D toxin → progressive AR (จมูกบิด, snout deviation) แต่ไม่ใช่ pleuropneumonia เด่นๆ\n— Ascaris pulmonary migration = mild eosinophilic infiltration, ไม่ใช่ severe necrosis\n— M. hyopneumoniae = cranioventral consolidation, ไม่ใช่ necrotic-hemorrhagic",
-    "verified": "patho p.9 (Q11 · explicit \"severe necrosis, fibrinohemorrhagic pleuropneumonia 30%\" + APP marked correct)",
-    "flag": {
-      "note": "Q stem partially garbled; lesion description + answer mark recoverable. Paraphrased — verify",
-      "severity": "unclear"
-    }
+    "explain": "ลักษณะสำคัญของ APP คือปอดอักเสบร่วมกับเนื้อตาย เลือดออก และเยื่อหุ้มปอดอักเสบมีไฟบริน จึงเข้ากับรอยโรคมากกว่าสาเหตุของจมูกอักเสบหรือปอดอักเสบที่เด่นบริเวณส่วนหน้าและด้านล่างของปอด อาการเลือดกำเดาไหลอย่างเดียวระบุเชื้อไม่ได้",
+    "verified": "พยาธิชีววิทยาปฏิบัติ หน้า 9 ข้อ 11 และ MSD Veterinary Manual, Porcine Pleuropneumonia",
+    "sourceType": "exam-aligned"
   },
   {
     "id": 8560,
@@ -367,15 +362,15 @@ export const QB_Y5_VISION_BATCH = [
     "subject": "livestock-pathology",
     "topic": "lpath-swine-systemic",
     "year": 5,
-    "source": "4. ข้อสอบพยาธิ ปี 5.pdf p.8",
-    "examOrigin": "Vet 5 Pathology past paper · pdfplumber extraction",
+    "source": "4. ข้อสอบพยาธิชีววิทยาปฏิบัติ ปี 5.pdf หน้า 8 ข้อ 8 (ปรับจากต้นฉบับ)",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "necrohemorrhagic enteritis",
       "piglet",
       "clostridium"
     ],
     "type": "mcq",
-    "q": "ลูกสุกรอายุประมาณ 1-6 สัปดาห์ ป่วยด้วยอาการท้องเสียและตายอย่างรวดเร็ว necropsy พบ necrohemorrhagic enteritis สาเหตุที่เป็นไปได้มากที่สุดคืออะไร?",
+    "q": "สุกรอายุ 16 สัปดาห์ ท้องเสียเรื้อรัง มีเลือดปน ตรวจซากพบ necrohemorrhagic enteritis สาเหตุใดเป็นไปได้มากที่สุด",
     "options": [
       "Clostridium perfringens type C (beta toxin)",
       "Hemolytic E. coli (edema disease strain)",
@@ -383,13 +378,10 @@ export const QB_Y5_VISION_BATCH = [
       "Lawsonia intracellularis (proliferative form)",
       "Porcine epidemic diarrhea virus (PEDV)"
     ],
-    "answer": 0,
-    "explain": "Beta toxin ของ C. perfringens type C ทำลาย enterocyte → deep necrosis + hemorrhage ใน jejunum. Necrohemorrhagic enteritis ในลูกสุกรอายุน้อย (1-7 วัน, สูงสุด 1-3 วันแรก) = classical ของ Clostridium perfringens type C.\n— Beta toxin ทำลาย enterocyte → necrosis + hemorrhage ใน jejunum\n— อัตราตายสูง, ลูกหมูตาย sudden death\n— diagnosis: anaerobic culture + beta toxin ELISA + intestinal histopathology (deep mucosal necrosis with gram+ rods)\n\nทำไมข้ออื่นผิด:\n— Hemolytic E. coli: enterotoxigenic หรือ STEC (edema disease), ไม่ทำ deep necrosis\n— Rotavirus: villus atrophy + watery diarrhea (non-hemorrhagic), ลูกหมูหย่านม\n— Lawsonia (PHE): proliferative enteropathy (PIA) หรือ acute hemorrhagic (PHE) แต่ในหมูโตหรือใกล้ตลาด, ไม่ใช่ลูกหมูสัปดาห์แรก\n— PED: villus atrophy + watery diarrhea ทุกอายุ แต่ไม่ใช่ deep necrosis",
-    "verified": "patho p.8 (Q8 · \"necro-hemorrhagic enteritis\" explicit in extracted text)",
-    "flag": {
-      "note": "Q stem garbled; lesion phrase + age range recoverable. Paraphrased to standard ddx — verify",
-      "severity": "unclear"
-    }
+    "answer": 3,
+    "explain": "สุกรรุ่นที่ถ่ายเป็นเลือดร่วมกับลำไส้อักเสบมีเนื้อตายเข้าได้กับโรคลำไส้อักเสบชนิดเพิ่มจำนวนจาก Lawsonia intracellularis โดยเฉพาะรูปแบบที่มีเลือดออก ส่วนลำไส้อักเสบจาก Clostridium perfringens type C เด่นในลูกสุกรแรกเกิด อายุจึงช่วยแยกสองตัวเลือกนี้",
+    "verified": "พยาธิชีววิทยาปฏิบัติ หน้า 8 ข้อ 8 อายุ 16 สัปดาห์ และ MSD Veterinary Manual, Porcine Proliferative Enteropathy",
+    "sourceType": "exam-aligned"
   },
   {
     "id": 8562,
@@ -453,11 +445,11 @@ export const QB_Y5_VISION_BATCH = [
   },
   {
     "id": 8564,
-    "subject": "poa-clinical",
-    "topic": "poa-collapse",
+    "subject": "comp-repro-clinic",
+    "topic": "comp-repro-male",
     "year": 5,
-    "source": "9. ข้อสอบฝึกงานคลินิกสูติกรรม ปี 5.pdf p.1",
-    "examOrigin": "Vet 5 Small Animal Repro practicum past paper · pdfplumber extraction",
+    "source": "9. ข้อสอบฝึกงานคลินิกสูติกรรม ปี 5.pdf p.1 (ปรับจากต้นฉบับ)",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "repro",
       "abbreviation",
@@ -474,12 +466,9 @@ export const QB_Y5_VISION_BATCH = [
       "BPH = Bilateral Pyometra Hyperplasia"
     ],
     "answer": 4,
-    "explain": "BPH = Benign Prostatic Hyperplasia (NOT Bilateral Pyometra...).\n— BPH เป็นโรคต่อมลูกหมากโตในสุนัขเพศผู้แก่ (testosterone-dependent, intact dogs)\n— Treatment: castration (ตัดอัณฑะ) หรือ finasteride (5α-reductase inhibitor)\n\nตัวย่อข้ออื่นจับคู่ถูกต้องแล้ว:\n— LH = Luteinizing Hormone (peak ตอนเป็นสัด)\n— OVH = Ovariohysterectomy (ผ่าตัดทำหมันแบบเอามดลูก+รังไข่ออก)\n— CEH = Cystic Endometrial Hyperplasia (ก่อนกลายเป็น Pyometra)\n— SIPS = Subinvolution of Placental Sites (มดลูกไม่หดตัวคืน + เลือดออกเรื้อรังหลังคลอด)\n— เพิ่มเติม: VG = Venereal Granuloma, TVT = Transmissible Venereal Tumor",
-    "verified": "repro p.1 (Q1-7 abbreviation list · BPH = Benign Prostatic Hyperplasia explicit)",
-    "flag": {
-      "note": "Abbreviation recall · all 7 abbreviations clean in extraction. Distractor invented for BPH. Verify",
-      "severity": "unclear"
-    }
+    "explain": "BPH ย่อมาจาก Benign Prostatic Hyperplasia หรือภาวะต่อมลูกหมากโตชนิดไม่ร้ายแรง คำเต็มที่จับคู่กับ BPH ในตัวเลือกจึงผิด ส่วน LH, OVH, CEH และ SIPS จับคู่ถูกต้อง",
+    "verified": "Small Animal Reproduction p.1 Q1–7",
+    "sourceType": "exam-aligned"
   },
   {
     "id": 8565,
@@ -543,18 +532,18 @@ export const QB_Y5_VISION_BATCH = [
   },
   {
     "id": 8567,
-    "subject": "poa-clinical",
-    "topic": "poa-collapse",
+    "subject": "comp-repro-clinic",
+    "topic": "comp-repro-surgery",
     "year": 5,
-    "source": "9. ข้อสอบฝึกงานคลินิกสูติกรรม ปี 5.pdf p.3",
-    "examOrigin": "Vet 5 Small Animal Repro practicum past paper · pdfplumber extraction",
+    "source": "9. ข้อสอบฝึกงานคลินิกสูติกรรม ปี 5.pdf p.3 (ปรับจากต้นฉบับ)",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "C-section",
       "suture",
       "surgery"
     ],
     "type": "mcq",
-    "q": "การ caesarian (C-section) ในสุนัข ใช้เข็มและไหมเย็บแบบใดสำหรับ ผิวหนัง (skin layer)?",
+    "q": "ในการผ่าคลอดสุนัข หากต้องการเย็บผิวหนังด้วยไหมเส้นเดี่ยวชนิดไม่ละลาย ควรเลือกไหมชนิดใด",
     "options": [
       "Dafilon (Polyamide, non-absorbable monofilament)",
       "Vicryl (Polyglactin 910, absorbable braided)",
@@ -563,20 +552,17 @@ export const QB_Y5_VISION_BATCH = [
       "Silk (non-absorbable braided)"
     ],
     "answer": 0,
-    "explain": "Skin closure ใน C-section (และ surgery ทั่วไป) ใช้ non-absorbable monofilament:\n— Dafilon (Polyamide / Nylon) = monofilament, non-absorbable, minimal tissue reactivity → standard สำหรับ skin\n— ต้องตัดไหมออก 10-14 วันหลังผ่าตัด\n\nสำหรับ uterine wall (มดลูก) ใน C-section ใช้:\n— Taper/round needle (ไม่ใช่ cutting needle) เพื่อ minimize trauma\n— Absorbable monofilament (PDS II, Monocryl, หรือ Polysorb) สำหรับ uterine inversion suture (Cushing or Utrecht pattern)\n\nทำไมข้ออื่นผิดสำหรับ skin:\n— Vicryl: absorbable → ใช้ subcutaneous/SQ, ไม่ใช่ skin\n— PDS II: absorbable monofilament → ใช้ fascia/muscle\n— Catgut: absorbable แต่ tissue reactive สูง → ไม่ใช้แล้ว\n— Silk: braided, ดึง bacteria ตามรอย → ไม่ใช้ skin",
-    "verified": "repro p.3 (Q35-36 · \"Skin Dafilon (Non-absorbable monofilament)\" + \"Taper/round needle (เข็มกลม)\" explicit)",
-    "flag": {
-      "note": "Suture type clean in extraction. Verify pattern usage in current practice",
-      "severity": "unclear"
-    }
+    "explain": "Dafilon เป็นไหมเส้นเดี่ยวชนิดไม่ละลาย จึงตรงทั้งสองเงื่อนไข ส่วน PDS II เป็นเส้นเดี่ยวแต่ละลายได้ และ Silk เป็นไหมไม่ละลายแต่เป็นแบบถัก",
+    "verified": "Small Animal Reproduction p.3 Q35–36",
+    "sourceType": "exam-aligned"
   },
   {
     "id": 8568,
-    "subject": "poa-clinical",
-    "topic": "poa-collapse",
+    "subject": "comp-repro-clinic",
+    "topic": "comp-repro-male",
     "year": 5,
-    "source": "9. ข้อสอบฝึกงานคลินิกสูติกรรม ปี 5.pdf p.2",
-    "examOrigin": "Vet 5 Small Animal Repro practicum past paper · pdfplumber extraction",
+    "source": "9. ข้อสอบฝึกงานคลินิกสูติกรรม ปี 5.pdf p.2 (ปรับจากต้นฉบับ)",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "BPH",
       "finasteride",
@@ -593,27 +579,24 @@ export const QB_Y5_VISION_BATCH = [
       "Block aromatase → ลดการสร้าง estrogen"
     ],
     "answer": 0,
-    "explain": "Finasteride = 5α-reductase inhibitor → blocks testosterone → DHT conversion → prostate involution (DHT คือ dihydrotestosterone, androgen หลักที่ทำให้ prostate โต).\n— Onset: ~6-8 สัปดาห์เห็นการลดขนาด prostate (ultrasound)\n— Reversible: หยุดยาแล้ว prostate กลับโต\n— Indication: dogs with BPH ที่ \"ยังต้องใช้ผสมพันธุ์\" (เพราะไม่ทำให้ infertile แบบ castration)\n— Definitive treatment ของ BPH = castration (ตัด testes → testosterone หายไป → DHT หายไป → prostate ฝ่อ)\n\nทำไมข้ออื่นผิด:\n— GnRH antagonist (e.g. deslorelin) ใช้ chemical castration ใน BPH ได้, แต่ไม่ใช่ mechanism ของ finasteride\n— Antiandrogen ที่ block receptor (e.g. cyproterone) ก็ใช้ได้แต่ off-label\n— Prolactin ไม่เกี่ยวกับ BPH\n— Aromatase inhibitor ไม่ relevant",
-    "verified": "repro p.2 (Q13 · \"Finasteride...5α-reductase ยับยั้ง...Testosterone\" explicit)",
-    "flag": {
-      "note": "Mechanism clean in extraction. Paraphrased to MCQ — verify",
-      "severity": "unclear"
-    }
+    "explain": "Finasteride ยับยั้งเอนไซม์ 5α-reductase ที่เปลี่ยน testosterone เป็น dihydrotestosterone (DHT) จึงลดการสร้าง DHT โดยไม่ได้ปิดกั้นตัวรับ androgen โดยตรง",
+    "verified": "Small Animal Reproduction p.2 Q13",
+    "sourceType": "exam-aligned"
   },
   {
     "id": 8569,
-    "subject": "poa-clinical",
-    "topic": "poa-collapse",
+    "subject": "comp-repro-clinic",
+    "topic": "comp-repro-male",
     "year": 5,
-    "source": "9. ข้อสอบฝึกงานคลินิกสูติกรรม ปี 5.pdf p.3-4",
-    "examOrigin": "Vet 5 Small Animal Repro practicum past paper · pdfplumber extraction",
+    "source": "9. ข้อสอบฝึกงานคลินิกสูติกรรม ปี 5.pdf p.3-4 (ปรับจากต้นฉบับ)",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "prostatic abscess",
       "antibiotic",
       "blood-prostate barrier"
     ],
     "type": "mcq",
-    "q": "การรักษา Prostatic abscess ในสุนัข จับคู่ antibiotic → gram coverage ข้อใดผิด?",
+    "q": "ข้อใดจับคู่ยาปฏิชีวนะกับขอบเขตการออกฤทธิ์ต่อแบคทีเรียผิด",
     "options": [
       "Trimethoprim-sulfamethoxazole: gram+/-",
       "Chloramphenicol: gram+/- broad spectrum",
@@ -622,41 +605,35 @@ export const QB_Y5_VISION_BATCH = [
       "Enrofloxacin: gram+ เท่านั้น"
     ],
     "answer": 4,
-    "explain": "ข้อนี้ผิดเพราะ enrofloxacin ครอบคลุม gram- เป็นหลัก ไม่ใช่ gram+ เท่านั้น. Enrofloxacin = fluoroquinolone (gen 2) → coverage gram- เด่น (E. coli, Pseudomonas, Proteus, Klebsiella) + gram+ บางตัว (Staph) แต่ ไม่ใช่ gram+ เท่านั้น.\n— สำหรับ prostatic abscess: enrofloxacin + marbofloxacin ดีเพราะ:\n   1. Penetrate blood-prostate barrier ได้ (lipophilic)\n   2. Bactericidal + concentration-dependent\n   3. Coverage gram- ซึ่งเป็น cause หลักของ prostatic infection (E. coli)\n\nข้ออื่นถูก:\n— TMP-SMX, Chloramphenicol: broad spectrum, penetrate prostate ได้\n— Clindamycin, Erythromycin: gram+ + anaerobe (สำหรับ abscess ที่มี anaerobic component)\n\nKey concept: prostatic abscess treatment ต้องเลือกยาที่ penetrate \"blood-prostate barrier\" ได้ (lipid-soluble, weak base, low pKa) → Fluoroquinolones + TMP + Chloramphenicol + Erythromycin + Clindamycin\nDrugs ที่ไม่เข้า prostate: aminoglycoside, β-lactam ส่วนใหญ่ (ยกเว้น fluoroquinolone-paired Augmentin), tetracycline.",
-    "verified": "repro p.3-4 (Q44 · 6 antibiotics listed with gram coverage tags)",
-    "flag": {
-      "note": "Antibiotic list with gram tags clean in extraction. Distractor inverts enrofloxacin spectrum. Verify",
-      "severity": "unclear"
-    }
+    "explain": "Enrofloxacin ออกฤทธิ์ต่อแบคทีเรียแกรมลบได้ จึงผิดที่จะระบุว่าครอบคลุมเฉพาะแกรมบวก ข้อนี้ถามถึงขอบเขตการออกฤทธิ์ ไม่ได้ระบุยาที่ควรเลือกให้สัตว์ป่วยแต่ละราย",
+    "verified": "Small Animal Reproduction p.3–4 Q44",
+    "sourceType": "exam-aligned"
   },
   {
     "id": 8570,
-    "subject": "poa-clinical",
-    "topic": "poa-collapse",
+    "subject": "comp-repro-clinic",
+    "topic": "comp-repro-infect",
     "year": 5,
-    "source": "9. ข้อสอบฝึกงานคลินิกสูติกรรม ปี 5.pdf p.3",
-    "examOrigin": "Vet 5 Small Animal Repro practicum past paper · pdfplumber extraction",
+    "source": "9. ข้อสอบฝึกงานคลินิกสูติกรรม ปี 5.pdf p.3 (ปรับจากต้นฉบับ)",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "pyometra",
       "cytology",
       "diagnosis"
     ],
     "type": "mcq",
-    "q": "การวินิจฉัย Pyometra ในสุนัขโดย cytology (vaginal smear หรือ discharge) คาดว่าจะพบเซลล์ใดเป็นหลัก?",
+    "q": "ในสุนัขที่เป็น Pyometra และมีหนองไหลออกทางช่องคลอด คาดว่าจะพบสิ่งใดในตัวอย่างหนองเมื่อตรวจทางเซลล์วิทยา",
     "options": [
-      "Neutrophil (degenerate) + Bacteria",
+      "Neutrophil ร่วมกับแบคทีเรีย",
       "Cornified epithelial cell (superficial) เท่านั้น",
       "Lymphocyte + plasma cell",
       "Eosinophil + mast cell",
       "Basal cell + parabasal cell ไม่มี bacteria"
     ],
     "answer": 0,
-    "explain": "Pyometra cytology = pus → degenerate (toxic) neutrophil + bacteria เป็นหลัก.\n— Degenerate neutrophil = karyolysis (nuclear swelling/lysis) → indicates severe inflammation + toxic environment\n— Bacteria intracellular or extracellular (E. coli เป็น cause หลัก ~70%)\n— Background: necrotic debris, mucus, RBC\n\nทำไมข้ออื่นผิด:\n— Cornified cell เด่น = estrus phase (proestrus/estrus), ไม่ใช่ pyometra (ซึ่งมัก diestrus phase)\n— Lymphocyte + plasma cell = chronic lymphocytic-plasmacytic inflammation (e.g. autoimmune, atrophic vaginitis)\n— Eosinophil + mast cell = allergic/parasitic\n— Parabasal/basal only = anestrus หรือ pre-pubertal\n\nDiagnostic workup ของ pyometra:\n— Hx: middle-aged intact female, 4-8 weeks post-estrus, polyuria/polydipsia, vaginal discharge (open type)\n— Imaging: enlarged fluid-filled uterus (ultrasound/X-ray)\n— Bloodwork: neutrophilia with left shift, elevated BUN/creatinine\n— Treatment: OVH (gold standard) > medical (PGF2α + AB) if breeding desired",
-    "verified": "repro p.3 (Q37 · \"Pyometra...Cytology...Neutrophil & Bacteria\" explicit)",
-    "flag": {
-      "note": "Cytology finding clean in extraction. Verify before student use",
-      "severity": "unclear"
-    }
+    "explain": "คำตอบคือเซลล์เม็ดเลือดขาวชนิดนิวโทรฟิลร่วมกับแบคทีเรีย โจทย์ถามสิ่งที่คาดว่าจะพบในตัวอย่างหนอง ไม่ได้ใช้ผลตรวจนี้เพียงอย่างเดียวเพื่อยืนยันโรค",
+    "verified": "Small Animal Reproduction p.3 Q37",
+    "sourceType": "exam-aligned"
   },
   {
     "id": 8571,

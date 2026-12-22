@@ -102,11 +102,15 @@ test('the VCA project builds production only, and only when the site or its bank
 // With cleanUrls on, Vercel serves index.html as "/", so a rewrite to "/index.html" found
 // nothing: every route not prerendered (/auth/callback, /chat, /me, /community/new) answered 404
 // on vca.vetmock.com (18 Oct). The SPA fallback goes to "/", as the main project's does.
-test('the VCA project sends unknown routes to the app shell at "/"', () => {
+test('VCA deep links reach the root shell once and unknown paths stay outside it', () => {
   const vca = JSON.parse(readFileSync(new URL('../../vca/vercel.json', import.meta.url), 'utf8'));
-  const shell = vca.rewrites.filter((r) => r.source.startsWith('/(('));
-  assert.equal(shell.length, 1);
-  assert.equal(shell[0].destination, '/');
-  for (const path of ['/auth/callback', '/chat', '/me', '/community/new', '/auth/line']) assert.match(path, new RegExp(`^${shell[0].source}$`));
-  for (const path of ['/assets/x.js', '/q/1.json', '/sw.js']) assert.doesNotMatch(path, new RegExp(`^${shell[0].source}$`));
+  assert.equal(vca.cleanUrls, true);
+  const shell = vca.rewrites.filter(r => r.source.startsWith('/('));
+  const matches = path => shell.filter(r => new RegExp('^' + r.source + '$').test(path)).map(r => r.destination);
+  for (const path of ['/auth/callback', '/chat', '/me', '/community/new', '/auth/line', '/practice', '/d/pathology/693032']) {
+    assert.deepEqual(matches(path), ['/'], path);
+  }
+  for (const path of ['/assets/x.js', '/q/1.json', '/sw.js', '/no-such-page-vca-audit', '/auth/missing']) {
+    assert.deepEqual(matches(path), [], path);
+  }
 });

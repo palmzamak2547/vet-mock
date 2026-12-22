@@ -29,6 +29,7 @@ const MIGRATIONS = [
   '20261107140012_library_pii_held_not_served.sql',
   '20261107141605_library_search_asks_the_wall.sql',
   '20261114120000_library_held_not_listed_or_opened.sql',
+  '20261221043432_library_search_reads_for_the_server.sql',
 ].map((name) => path.join(ROOT, 'supabase/migrations', name));
 const LATEST = MIGRATIONS.at(-1);
 const backend = process.argv.find((a) => a.startsWith('--backend='))?.slice(10) || 'pglite';
@@ -241,6 +242,17 @@ try {
   await check('a non-member signed in reaches nothing, held or not', async () => {
     const g = (sql) => list('authenticated', U.gmail, sql);
     for (const door of ['catalogue', 'search', 'pages', 'links', 'related', 'storage']) assert.equal(await g(doors[door]()), '', door);
+  });
+
+  await check('the server key (the Athene bridge) searches as a member does; anon still finds nothing', async () => {
+    assert.equal(await list('service_role', null, doors.search()), SERVED_TO_MEMBER);
+    assert.equal(await list('anon', null, doors.search()), '', 'anon, wall on');
+    await setWall(false);
+    try {
+      assert.equal(await list('service_role', null, doors.search()), SERVED_TO_MEMBER, 'wall off');
+    } finally {
+      await setWall(true);
+    }
   });
 
   await check('the admin still lists and opens a held document to review it', async () => {

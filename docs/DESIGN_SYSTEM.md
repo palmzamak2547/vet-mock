@@ -98,6 +98,8 @@ patterns can still converge further.
 
 ## Feature stylesheets
 
+`src/styles-vca-entry.css` styles the licensing practice link only on VCA topic selection. The CC0 engraving is decorative and the Thai link remains readable without it.
+
 `src/styles-vetcalc.css` loads with the clinical calculator.
 `src/styles-bench.css` loads with the screening bench controls and charts.
 `src/styles-external-doc.css` loads with the Library's external document reader.

@@ -17,6 +17,7 @@ import { rateLimit } from './rate-limit.js';
 import { presign, tokenKeyEnv } from './r2.js';
 import { voiceConfig, readBalance, budgetVerdict } from './ai/voice.js';
 import { anthropicModelStatus } from './llm.js';
+import { askAthene } from './ai/athene.js';
 
 const DAY = 86_400_000;
 const CHECK_MS = 8000;
@@ -25,6 +26,7 @@ const IAPP_TTS = 'https://api.iapp.co.th/v3/store/audio/tts';
 const DOMAIN_RDAP = 'https://rdap.verisign.com/com/v1/domain/vetmock.com';
 const DEFAULT_FEEDBACK_EMAIL = 'palmzamak2547@gmail.com'; // the fallbacks in api/send-feedback.js
 const DEFAULT_FEEDBACK_FROM = 'VetMock <onboarding@resend.dev>';
+const ATHENE_PROBE = 'สโมสรนิสิตคณะสัตวแพทยศาสตร์ จุฬาฯ มีกิจกรรมอะไรบ้าง';
 // A question-length stem: Premwadee passed a one-word probe while it dropped
 // two-sentence stems (28 Oct 2026), so the probe reads what students hear.
 // The weekly video import runs Sunday night; two missed runs read as down.
@@ -238,6 +240,17 @@ const CHECKS = [
       const { connect } = externalCapabilities(env);
       const missing = [['google', 'Google Drive'], ['notion', 'Notion']].filter(([p]) => !connect[p]).map(([, label]) => label);
       return missing.length ? r('off', `ปุ่มเชื่อม ${missing.join(' และ ')} ซ่อนอยู่ เอกสาร Google สาธารณะยังเปิดได้`) : r('ok', 'เชื่อมได้ทั้งสองอย่าง');
+    },
+  },
+  {
+    id: 'athene', name: 'ข้อมูลสโมสรนิสิตใน VetMock AI (Athene ของ cuvetsmo.com)', doc: 'athene',
+    fix: 'ตั้ง ATHENE_VETMOCK_BRIDGE_KEY ใน Vercel ให้ตรงกับคีย์เดียวกันของฟังก์ชัน ai-chat ฝั่ง cuvetsmo.com แล้ว deploy ใหม่',
+    async run({ env, fetchImpl }, r) {
+      // a real question, asked as a student's answer asks it
+      const a = await askAthene(ATHENE_PROBE, { env, fetchImpl, timeoutMs: CHECK_MS });
+      if (a.status === 'off') return r('off', 'ไม่ได้ตั้ง ATHENE_VETMOCK_BRIDGE_KEY ผู้ช่วยจึงไม่มีข้อมูลของสโมสรและคณะ และ Athene ค้นคลังของ VetMock ไม่ได้');
+      if (a.status !== 200) return r('down', `Athene ตอบ ${a.status} ผู้ช่วยจึงไม่มีข้อมูลของสโมสรและคณะ`);
+      return r('ok', a.items.length ? `ตอบได้ ${a.items.length} แหล่งสำหรับคำถามทดสอบ` : 'ตอบได้ แต่ไม่มีแหล่งสำหรับคำถามทดสอบ');
     },
   },
   {

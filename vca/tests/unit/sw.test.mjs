@@ -174,3 +174,16 @@ test('a navigation that is not a page is shown but never kept as the shell (site
     assert.equal(w.store.get('/'), shell, 'the page shell stays');
   } finally { mock.timers.reset(); }
 });
+
+test('an interrupted session can resume through a temporary outage without hiding a 404 or replacing the shell', async () => {
+  for (const [status, warm] of [[503, true], [503, false], [404, true]]) {
+    const cached = warm ? html('session shell') : null;
+    const error = new Response('down', { status });
+    const w = worker({ cached, network: async () => error });
+    const nav = w.navigate('/session');
+    await Promise.all(nav.waits);
+    await flush();
+    assert.equal(nav.settled.value, warm && status === 503 ? cached : error);
+    assert.equal(w.store.get('/') ?? null, cached);
+  }
+});
