@@ -8,7 +8,11 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/u/:handle", "destination": "/api/u?handle=:handle" },
-    { "source": "/((?!assets/|bank/|q/|art/|fonts/|og/|icons/|manifest\\.webmanifest$|robots\\.txt$|sitemap\\.xml$|theme-boot\\.js$|sw\\.js$).*)", "destination": "/" }
+    { "source": "/(practice|session|bank|library|progress|exam|about|community|community/new|chat|me)", "destination": "/" },
+    { "source": "/(d/[a-z-]{2,40}|d/[a-z-]{2,40}/[0-9]{1,9})", "destination": "/" },
+    { "source": "/(result/[a-z0-9-]{4,40}|chat/[a-z0-9-]{2,48})", "destination": "/" },
+    { "source": "/(community/p/[0-9a-f-]{8,40}|community/p/[0-9a-f-]{8,40}/edit)", "destination": "/" },
+    { "source": "/(auth/callback|auth/line)", "destination": "/" }
   ],
   "headers": [
     {

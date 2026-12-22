@@ -335,11 +335,12 @@ test('only the migrations the harnesses apply turn them on; any other changed mi
 test('the migrations the gate names are the ones the harnesses really apply', () => {
   const userData = read('scripts/test-user-data-db.mjs');
   const annotations = read('scripts/test-annotation-db.mjs');
-  const [copyOfRecord, atomicMerge, operationSync] = HARNESS_MIGRATIONS;
+  const [copyOfRecord, atomicMerge, operationSync, historyYearUpdate] = HARNESS_MIGRATIONS;
   for (const file of HARNESS_MIGRATIONS) assert.ok(fs.existsSync(path.join(repo, file)), `${file} no longer exists: repoint HARNESS_MIGRATIONS in scripts/gate.mjs`);
   assert.ok(userData.includes(operationSync), `test-user-data-db.mjs no longer defaults to ${operationSync}: repoint HARNESS_MIGRATIONS`);
   assert.ok(annotations.includes(copyOfRecord) && annotations.includes(atomicMerge), 'test-annotation-db.mjs applies other migrations: repoint HARNESS_MIGRATIONS');
-  assert.equal(HARNESS_MIGRATIONS.length, 3);
+  assert.ok(userData.includes(historyYearUpdate), 'user data harness must apply the year update');
+  assert.equal(HARNESS_MIGRATIONS.length, 4);
 });
 
 test('--audit is a warn-only tail step that never changes a green verdict', () => {

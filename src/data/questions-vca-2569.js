@@ -1696,14 +1696,14 @@ export const QB_VCA_2569 = [
     "topic": "ruminant",
     "year": 5,
     "type": "mcq",
-    "sourceType": "past-paper",
-    "examOrigin": "VCA รอบ 1/2569 หมวด 2 (บันทึกหลังสอบ)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "ruminant",
       "vca-2569"
     ],
-    "q": "แพะมีใบหน้าบิดเบี้ยวและมีฝีที่บริเวณขากรรไกร เป็นโรคใด",
+    "q": "โคมีก้อนแข็งติดแน่นกับขากรรไกรล่าง ใบหน้าผิดรูป และพบกระดูกขากรรไกรอักเสบร่วมกับฝีแบบ pyogranuloma โรคใดสอดคล้องมากที่สุด",
     "options": [
       "Actinomycosis",
       "Actinobacillosis",
@@ -1712,23 +1712,16 @@ export const QB_VCA_2569 = [
       "Tetanus"
     ],
     "answer": 0,
-    "explain": "Actinomycosis (lumpy jaw) จาก Actinomyces bovis ทำให้เกิดฝีแบบ pyogranuloma ร่วมกับกระดูกขากรรไกรอักเสบ กระดูกจึงขยายใหญ่จนใบหน้าบิดเบี้ยว ฟันโยกหรือสบผิด ส่วน actinobacillosis (wooden tongue) เป็นรอยโรคที่เนื้อเยื่ออ่อน เช่น ลิ้นและต่อมน้ำเหลือง ไม่ทำลายกระดูก และ listeriosis ทำให้หน้าเบี้ยวจากอัมพาตของเส้นประสาทใบหน้าโดยไม่มีฝี",
-    "source": "ผู้เข้าสอบ VCA รอบ 1/2569 บันทึกหมวด 2 ข้อ 50 หลังสอบ เรียบเรียงใหม่ บางส่วนของโจทย์หรือตัวเลือกเติมขึ้นจากที่จำได้ไม่ครบ",
-    "verified": "Actinomycosis in Cattle and Other Animals (MSD Veterinary Manual), Clinical findings (lumpy jaw)",
+    "explain": "Actinomycosis หรือ lumpy jaw ทำให้เกิดกระดูกอักเสบและฝีเรื้อรังที่ขากรรไกร ลักษณะสำคัญคือก้อนเกี่ยวข้องกับกระดูก ต่างจาก actinobacillosis ที่มักเด่นในเนื้อเยื่ออ่อน เช่น ลิ้น",
+    "source": "ผู้เข้าสอบ VCA รอบ 1/2569 บันทึกหมวด 2 ข้อ 50 หลังสอบ เรียบเรียงใหม่ บางส่วนของโจทย์หรือตัวเลือกเติมขึ้นจากที่จำได้ไม่ครบ (ปรับจากต้นฉบับ)",
+    "verified": "Merck Veterinary Manual, Actinomycosis in Cattle and Other Animals https://www.merckvetmanual.com/generalized-conditions/actinomycosis/actinomycosis-in-cattle%2C-swine%2C-and-other-animals",
     "verificationSources": [
       {
         "title": "Actinomycosis in Cattle and Other Animals (MSD Veterinary Manual)",
         "url": "https://www.msdvetmanual.com/infectious-diseases/actinomycosis/actinomycosis-in-cattle-and-other-animals",
         "locator": "Clinical findings (lumpy jaw)"
       }
-    ],
-    "flag": {
-      "severity": "unclear",
-      "note": "เฉลยยังไม่แน่ชัด: ตัวเลือกจำมาได้เพียง 2 ข้อ และฝีบริเวณขากรรไกรของแพะมักเป็น caseous lymphadenitis ซึ่งไม่อยู่ในตัวเลือกที่เติม",
-      "sources": [
-        "https://www.msdvetmanual.com/infectious-diseases/actinomycosis/actinomycosis-in-cattle-and-other-animals"
-      ]
-    }
+    ]
   },
   // 51: ขยายตัวเลือก 'Fly' เป็น Fly (Musca domestica, Stomoxys calcitrans) เพื่อไม่ให้ซ้อนกับ Tabanus ซึ่งก็เป็นแมลงวันเช่นกัน
   {
@@ -1771,14 +1764,14 @@ export const QB_VCA_2569 = [
     "topic": "ruminant",
     "year": 5,
     "type": "mcq",
-    "sourceType": "past-paper",
-    "examOrigin": "VCA รอบ 1/2569 หมวด 2 (บันทึกหลังสอบ)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "ruminant",
       "vca-2569"
     ],
-    "q": "สัตวแพทย์ตรวจประเมินฟาร์มโคนมของเกษตรกรรายย่อยที่มีโคนม 30 ตัว ตามมาตรฐานการปฏิบัติทางการเกษตรที่ดีสำหรับฟาร์มโคนมภายใต้ พ.ร.บ.มาตรฐานสินค้าเกษตร พ.ศ. 2551 ฟาร์มนี้ต้องมีพื้นที่คอกพักโคนมอย่างน้อยกี่ตารางเมตร",
+    "q": "แบบฝึกคำนวณพื้นที่ สมมติว่าฟาร์มจัดสรรคอกพักให้โคนมตัวละ 4 ตารางเมตร หากต้องรองรับโคนม 30 ตัวพร้อมกัน ต้องมีพื้นที่คอกพักอย่างน้อยกี่ตารางเมตร",
     "options": [
       "60",
       "120",
@@ -1787,23 +1780,9 @@ export const QB_VCA_2569 = [
       "180"
     ],
     "answer": 1,
-    "explain": "หลักเกณฑ์การตรวจประเมินฟาร์มโคนมตามมาตรฐาน GAP ฟาร์มโคนม (มกษ. 6402) กำหนดให้คอกพักหรือโรงเรือนโคนมมีพื้นที่ไม่น้อยกว่า 4 ตารางเมตรต่อตัว โคนม 30 ตัวจึงต้องมีพื้นที่อย่างน้อย 30 x 4 = 120 ตารางเมตร",
-    "source": "ผู้เข้าสอบ VCA รอบ 1/2569 บันทึกหมวด 2 ข้อ 52 หลังสอบ เรียบเรียงใหม่",
-    "verified": "ความคิดเห็นของผู้ประกอบการโคนมในพื้นที่ภาคเหนือตอนบนที่มีผลต่อการเข้าสู่มาตรฐานฟาร์ม บทที่ 2 (มหาวิทยาลัยเชียงใหม่ 2558), การปฏิบัติทางการเกษตรที่ดีสำหรับฟาร์มโคนม (มาตรฐานฟาร์มโคนม) หลักเกณฑ์การตรวจประเมิน ข้อ 1.3",
-    "verificationSources": [
-      {
-        "title": "ความคิดเห็นของผู้ประกอบการโคนมในพื้นที่ภาคเหนือตอนบนที่มีผลต่อการเข้าสู่มาตรฐานฟาร์ม บทที่ 2 (มหาวิทยาลัยเชียงใหม่ 2558)",
-        "url": "https://archive.lib.cmu.ac.th/full/T/2558/mba60858nim_ch2.pdf",
-        "locator": "การปฏิบัติทางการเกษตรที่ดีสำหรับฟาร์มโคนม (มาตรฐานฟาร์มโคนม) หลักเกณฑ์การตรวจประเมิน ข้อ 1.3"
-      }
-    ],
-    "flag": {
-      "severity": "unclear",
-      "note": "เฉลยยังไม่แน่ชัด: มาตรฐานฟาร์มโคนม มกษ. 6402-2562 ฉบับปัจจุบันไม่กำหนดพื้นที่คอกเป็นตารางเมตรต่อตัว ตัวเลข 4 ตารางเมตรต่อตัวมาจากเกณฑ์ตรวจของฉบับ 2552 ที่ยังเปิดตรวจไม่ได้",
-      "sources": [
-        "https://archive.lib.cmu.ac.th/full/T/2558/mba60858nim_ch2.pdf"
-      ]
-    }
+    "explain": "พื้นที่รวมเท่ากับ 30 × 4 = 120 ตารางเมตร ตัวเลข 4 ตารางเมตรต่อตัวเป็นเงื่อนไขสมมติของแบบฝึกนี้เท่านั้น การประเมินมาตรฐานฟาร์มจริงต้องตรวจเกณฑ์ฉบับที่ใช้ในวันประเมิน",
+    "source": "ผู้เข้าสอบ VCA รอบ 1/2569 บันทึกหมวด 2 ข้อ 52 หลังสอบ เรียบเรียงใหม่ (ปรับจากต้นฉบับ)",
+    "verified": "โจทย์คำนวณจากสมมติฐาน 30 ตัว × 4 ตารางเมตรต่อตัว"
   },
   // 53: เพิ่มคำว่า 'ที่สุด' ในคำถาม เพราะการทำหมันก็เป็นการรักษาที่แนะนำ แต่ควรทำหลังควบคุมการติดเชื้อเฉียบพลันได้แล้ว ถามการรักษาเบื้องต้น เพราะการทำหมันเป็นการรักษาที่แนะนำในภายหลัง
   {
@@ -2989,14 +2968,14 @@ export const QB_VCA_2569 = [
     "topic": "equine",
     "year": 5,
     "type": "mcq",
-    "sourceType": "past-paper",
-    "examOrigin": "VCA รอบ 1/2569 หมวด 2 (บันทึกหลังสอบ)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "equine",
       "vca-2569"
     ],
-    "q": "ม้าดิ้นขณะอยู่ในซองบังคับสัตว์ ทำให้เกิดบาดแผลยาว 7 cm บริเวณด้านหน้าของหน้าแข้ง (cannon) ขาหน้าขวา ปัญหาในข้อใดต้องกังวลและติดตามมากที่สุด",
+    "q": "ม้ามีแผลที่หน้าแข้งขาหน้า ระหว่างติดตามพบเนื้อเยื่อซ่อมแซมสีแดงงอกนูนสูงเกินขอบแผลและขัดขวางการปิดแผล ภาวะนี้เรียกว่าอะไร",
     "options": [
       "Tendinitis",
       "Bone sequestrum",
@@ -3005,23 +2984,16 @@ export const QB_VCA_2569 = [
       "Septic arthritis"
     ],
     "answer": 2,
-    "explain": "บาดแผลที่ขาส่วนปลายของม้า (ต่ำกว่า carpus และ tarsus) ที่หายแบบ second intention มีแนวโน้มเกิด exuberant granulation tissue (proud flesh) สูง เพราะบริเวณนี้เคลื่อนไหวมาก มีเนื้อเยื่ออ่อนปกคลุมน้อยและออกซิเจนในแผลต่ำ จึงต้องติดตามและควบคุมเนื้อเยื่อแกรนูเลชันตลอดการหายของแผล ส่วน bone sequestrum เป็นภาวะแทรกซ้อนที่พบน้อยกว่าเมื่อแผลกระทบเยื่อหุ้มกระดูก และ dorsal metacarpal disease เป็นโรคจากความเครียดของกระดูกในม้าแข่งอายุน้อย ไม่ได้เกิดจากบาดแผล",
-    "source": "ผู้เข้าสอบ VCA รอบ 1/2569 บันทึกหมวด 2 ข้อ 89 หลังสอบ เรียบเรียงใหม่",
-    "verified": "The Best Protocol to Treat Equine Skin Wounds by Second Intention Healing: A Scoping Review of the Literature (Animals 2024), Introduction",
+    "explain": "เนื้อเยื่อแกรนูเลชันที่เจริญเกินขอบแผลเรียกว่า exuberant granulation tissue หรือ proud flesh พบได้ในแผลที่ขาส่วนปลายของม้า ส่วน bone sequestrum หมายถึงชิ้นกระดูกตายที่แยกจากกระดูกโดยรอบ",
+    "source": "ผู้เข้าสอบ VCA รอบ 1/2569 บันทึกหมวด 2 ข้อ 89 หลังสอบ เรียบเรียงใหม่ (ปรับจากต้นฉบับ)",
+    "verified": "MSD Veterinary Manual, Trauma and First Aid in Horses https://www.msdvetmanual.com/emergency-medicine-and-critical-care/emergency-medicine-in-horses/trauma-and-first-aid-in-horses",
     "verificationSources": [
       {
         "title": "The Best Protocol to Treat Equine Skin Wounds by Second Intention Healing: A Scoping Review of the Literature (Animals 2024)",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11117370/",
         "locator": "Introduction"
       }
-    ],
-    "flag": {
-      "severity": "unclear",
-      "note": "เฉลยยังไม่แน่ชัด: บาดแผลที่ขาส่วนปลายของม้ามักเกิด exuberant granulation tissue แต่แผลจากการกระแทกด้านหน้าของ cannon ซึ่งมีเนื้อเยื่อปกคลุมกระดูกน้อยก็เสี่ยงต่อ bone sequestrum ที่ต้องถ่ายภาพรังสีติดตาม ตอบได้สองข้อ",
-      "sources": [
-        "https://pmc.ncbi.nlm.nih.gov/articles/PMC11117370/"
-      ]
-    }
+    ]
   },
   // 90: Drug allergy เกิดได้ทั้ง 4 type จึงระบุเป็น Penicillin anaphylaxis ให้มีคำตอบเดียว
   {
@@ -4117,39 +4089,32 @@ export const QB_VCA_2569 = [
     "topic": "food-hygiene",
     "year": 5,
     "type": "mcq",
-    "sourceType": "past-paper",
-    "examOrigin": "VCA รอบ 1/2569 หมวด 2 (บันทึกหลังสอบ)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "food-hygiene",
       "vca-2569"
     ],
-    "q": "พบการระบาดของอาหารเป็นพิษในชุมชนแห่งหนึ่ง ผู้ป่วยมีไข้ต่ำและท้องเสีย สัมพันธ์กับการดื่มนมดิบที่ไม่ผ่านการพาสเจอร์ไรซ์ เชื้อก่อโรคที่ติดต่อทางนม (milk-borne pathogen) ที่น่าจะเป็นสาเหตุมากที่สุดคือข้อใด",
+    "q": "ในการศึกษาการระบาดที่เชื่อมโยงกับการดื่มนมไม่พาสเจอร์ไรซ์ในสหรัฐอเมริกาของ Koski และคณะ ซึ่งวิเคราะห์ข้อมูลระหว่างปี 1998–2018 เชื้อกลุ่มใดสัมพันธ์กับจำนวนเหตุการณ์ระบาดที่รายงานมากที่สุด",
     "options": [
       "Bacillus cereus",
-      "Campylobacter jejuni",
+      "Campylobacter spp.",
       "Non-typhoidal Salmonella",
       "Pseudomonas aeruginosa",
       "Escherichia coli O157:H7"
     ],
     "answer": 1,
-    "explain": "Campylobacter jejuni เป็นเชื้อที่พบบ่อยที่สุดในการระบาดจากการดื่มนมดิบ โดยเป็นสาเหตุประมาณครึ่งหนึ่งของการระบาดในสหรัฐอเมริกาช่วงปี 2013 ถึง 2018 และทำให้มีไข้ร่วมกับท้องเสียและปวดท้อง ส่วน B. cereus และ P. aeruginosa มักเป็นปัญหาสารพิษหรือการเน่าเสียของนมมากกว่าการติดเชื้อที่มีไข้",
-    "source": "ผู้เข้าสอบ VCA รอบ 1/2569 บันทึกหมวด 2 ข้อ 122 หลังสอบ เรียบเรียงใหม่ บางส่วนของโจทย์หรือตัวเลือกเติมขึ้นจากที่จำได้ไม่ครบ",
-    "verified": "Koski L et al. Foodborne illness outbreaks linked to unpasteurised milk and relationship to changes in state laws, United States, 1998-2018. Epidemiol Infect 2022;150:e183, Results (etiologic agents); Discussion",
+    "explain": "Campylobacter เป็นกลุ่มที่พบเหตุการณ์ระบาดมากที่สุดในการศึกษานี้ ข้อสรุปนี้กล่าวถึงสถิติในประชากรและช่วงเวลาที่ศึกษา อาการไข้และท้องเสียหลังดื่มนมดิบเพียงอย่างเดียวไม่สามารถระบุเชื้อในผู้ป่วยแต่ละรายได้",
+    "source": "ผู้เข้าสอบ VCA รอบ 1/2569 บันทึกหมวด 2 ข้อ 122 หลังสอบ เรียบเรียงใหม่ บางส่วนของโจทย์หรือตัวเลือกเติมขึ้นจากที่จำได้ไม่ครบ (ปรับจากต้นฉบับ)",
+    "verified": "Koski et al., Epidemiology and Infection 2022, Discussion https://pmc.ncbi.nlm.nih.gov/articles/PMC9987020/",
     "verificationSources": [
       {
         "title": "Koski L et al. Foodborne illness outbreaks linked to unpasteurised milk and relationship to changes in state laws, United States, 1998-2018. Epidemiol Infect 2022;150:e183",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9987020/",
         "locator": "Results (etiologic agents); Discussion"
       }
-    ],
-    "flag": {
-      "severity": "unclear",
-      "note": "เฉลยยังไม่แน่ชัด: Campylobacter เป็นสาเหตุที่พบบ่อยที่สุดของการระบาดจากนมดิบ (ราวครึ่งหนึ่งของการระบาดในสหรัฐฯ ปี 2013 ถึง 2018) แต่ Salmonella ก็ทำให้มีไข้และท้องเสียได้เช่นกัน อาการในโจทย์ที่จำมาจึงแยกสองเชื้อนี้ไม่ได้",
-      "sources": [
-        "https://pmc.ncbi.nlm.nih.gov/articles/PMC9987020/"
-      ]
-    }
+    ]
   },
   // 123: ปรับคำถามจาก 'ใช้เวลากี่ชั่วโมง' เป็น 'โดยปกติไม่ควรนานเกินกี่ชั่วโมง' เพราะตัวเลือก 4, 6 และ 12 ชั่วโมงล้วนอยู่ในช่วงปกติที่ตำราให้ไว้
   // 123: held for review
@@ -4159,39 +4124,32 @@ export const QB_VCA_2569 = [
     "topic": "theriogenology",
     "year": 5,
     "type": "mcq",
-    "sourceType": "past-paper",
-    "examOrigin": "VCA รอบ 1/2569 หมวด 2 (บันทึกหลังสอบ)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "theriogenology",
       "vca-2569"
     ],
-    "q": "ระยะที่ 2 ของการคลอดในสุนัข (ระยะเบ่งขับลูกออก) โดยปกติไม่ควรนานเกินกี่ชั่วโมง",
+    "q": "ตาม MSD Veterinary Manual ช่วงที่แม่สุนัขเบ่งคลอดลูกแต่ละตัวในระยะที่ 2 โดยทั่วไปไม่ควรนานเกินช่วงใด",
     "options": [
-      "4 ชั่วโมง",
-      "6 ชั่วโมง",
-      "36 ชั่วโมง",
-      "24 ชั่วโมง",
-      "12 ชั่วโมง"
+      "1–2 ชั่วโมง",
+      "4–6 ชั่วโมง",
+      "8–10 ชั่วโมง",
+      "12–14 ชั่วโมง",
+      "16–18 ชั่วโมง"
     ],
-    "answer": 4,
-    "explain": "ระยะที่ 2 คือช่วงเบ่งขับลูกออกซึ่งสลับกับการขับรก โดยทั่วไปแม่สุนัขควรคลอดครบครอกภายในประมาณ 12 ชั่วโมง และไม่ควรเบ่งนานเกิน 1 ถึง 2 ชั่วโมงระหว่างลูกแต่ละตัว หากระยะที่ 2 นานเกินนี้ให้สงสัยภาวะคลอดยาก",
-    "source": "ผู้เข้าสอบ VCA รอบ 1/2569 บันทึกหมวด 2 ข้อ 123 หลังสอบ เรียบเรียงใหม่ บางส่วนของโจทย์หรือตัวเลือกเติมขึ้นจากที่จำได้ไม่ครบ",
-    "verified": "MSD Veterinary Manual: Labor, Delivery, and Postpartum Care in Bitches and Queens, Normal Labor",
+    "answer": 0,
+    "explain": "ระยะเบ่งระหว่างลูกแต่ละตัวโดยทั่วไปไม่ควรนานเกิน 1–2 ชั่วโมง ช่วงนี้ต่างจากเวลารวมของการคลอดทั้งครอกซึ่งแปรผันได้มาก จึงไม่ควรนำระยะเวลารวมมาใช้แทนกัน",
+    "source": "ผู้เข้าสอบ VCA รอบ 1/2569 บันทึกหมวด 2 ข้อ 123 หลังสอบ เรียบเรียงใหม่ บางส่วนของโจทย์หรือตัวเลือกเติมขึ้นจากที่จำได้ไม่ครบ (ปรับจากต้นฉบับ)",
+    "verified": "MSD Veterinary Manual, Labor, Delivery, and Postpartum Care in Bitches and Queens, Normal Labor https://www.msdvetmanual.com/management-and-nutrition/management-of-reproduction-dogs-and-cats/labor-delivery-and-postpartum-care-in-bitches-and-queens",
     "verificationSources": [
       {
         "title": "MSD Veterinary Manual: Labor, Delivery, and Postpartum Care in Bitches and Queens",
         "url": "https://www.msdvetmanual.com/management-and-nutrition/management-of-reproduction-dogs-and-cats/labor-delivery-and-postpartum-care-in-bitches-and-queens",
         "locator": "Normal Labor"
       }
-    ],
-    "flag": {
-      "severity": "unclear",
-      "note": "เฉลยยังไม่แน่ชัด: ตำราให้ตัวเลขต่างกัน MSD ว่าการคลอดทั้งหมดใช้ 1 ถึงมากกว่า 24 ชั่วโมง และการเบ่งแต่ละตัวไม่ควรเกิน 1 ถึง 2 ชั่วโมง ไม่มีเกณฑ์ 12 ชั่วโมงเดี่ยว ๆ ตัวเลือก 12 และ 24 ชั่วโมงจึงตอบได้ทั้งคู่",
-      "sources": [
-        "https://www.msdvetmanual.com/management-and-nutrition/management-of-reproduction-dogs-and-cats/labor-delivery-and-postpartum-care-in-bitches-and-queens"
-      ]
-    }
+    ]
   },
   // 124: เปลี่ยน 'GnRH agonist' เป็น Oxytocin เพราะ GnRH analogue (เช่น deslorelin, leuprolide) มีรายงานว่ารักษาภาวะนี้ได้ (Reichler et al. 2003, Theriogenology) ทำให้มีคำตอบถูกสองข้อ และระบุว่าเป็นสุนัขเพศเมีย
   {

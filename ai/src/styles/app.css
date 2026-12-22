@@ -569,10 +569,11 @@ html[data-lock] { overflow: hidden; scrollbar-gutter: stable; }
 .source-out { flex: none; color: var(--text-3); margin-top: 2px; }
 
 /* each source kind keeps one colour in both themes (lightness differs, not only hue) */
-:root[data-theme='dark'] { --k-wiki: #55e3e3; --k-note: #b5d77a; --k-video: #f2a37a; --k-question: #8fb6ff; --k-guide: #c6cfd6; --k-library: #f2bd68; --k-paper: #c9a5ff; }
-:root[data-theme='light'] { --k-wiki: #00737a; --k-note: #4f6b1a; --k-video: #a8441b; --k-question: #1f56c4; --k-guide: #4d5966; --k-library: #8a5a00; --k-paper: #6b3fb5; }
+:root[data-theme='dark'] { --k-wiki: #55e3e3; --k-note: #b5d77a; --k-video: #f2a37a; --k-question: #8fb6ff; --k-guide: #c6cfd6; --k-library: #f2bd68; --k-paper: #c9a5ff; --k-athene: #f59ac0; }
+:root[data-theme='light'] { --k-wiki: #00737a; --k-note: #4f6b1a; --k-video: #a8441b; --k-question: #1f56c4; --k-guide: #4d5966; --k-library: #8a5a00; --k-paper: #6b3fb5; --k-athene: #a32a62; }
 .k-wiki { --kind: var(--k-wiki); } .k-note { --kind: var(--k-note); } .k-video { --kind: var(--k-video); }
 .k-question { --kind: var(--k-question); } .k-guide { --kind: var(--k-guide); } .k-library { --kind: var(--k-library); } .k-paper { --kind: var(--k-paper); }
+.k-athene { --kind: var(--k-athene); }
 
 .msg-actions { display: flex; gap: 2px; margin-top: var(--s2); margin-left: -8px; }
 .act {

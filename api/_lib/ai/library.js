@@ -172,6 +172,12 @@ function phraseList({ terms = [], needles = [], title = '' }) {
   return out.slice(0, 3);
 }
 
+/** English words already in the question, for a search when the plan has none. */
+export function latinTerms(text) {
+  return [...new Set((String(text).match(/[A-Za-z][A-Za-z0-9-]{2,}/g) || [])
+    .filter((w) => !/^(vetmock|paper|papers|research|latest|recent|study|the|and|for|with)$/i.test(w)))].slice(0, 4);
+}
+
 /**
  * The phrases worth searching for a turn: the most specific English term,
  * the two most specific together, and the strongest Thai concept that names
@@ -239,7 +245,7 @@ export function rankFiles(docs, { subjects = [], kind = '', terms = [], specific
     .sort((a, b) => Number(b.kindMatch) - Number(a.kindMatch) || b.score - a.score || String(a.title).localeCompare(String(b.title)));
 }
 
-// `token` is the member's own: behind the Chula wall the library answers members only.
+// `token` is the member's own (or a server key, findFiles `bearer`): behind the Chula wall the library answers members only.
 async function getJSON(url, { cfg, fetchImpl, signal, method = 'GET', body, token }) {
   const r = await fetchImpl(url, {
     redirect: 'error',
@@ -277,12 +283,21 @@ function tidySnippet(s) {
  * @param {{ forms: Array }} [turn.topic]  what a file beside an answer must
  *   cover (retrieve.js questionTopic); without it, any rare part of the question
  * @param {(title: string) => number} [turn.animal]  retrieve.js animalShare
+ * @param {Promise<object>} [turn.ranking]  the three above, from a caller that
+ *   measures them after starting this: the bridge scans its corpus while the
+ *   searches run
+ * @param {object} [io]  `token`: the member's own, which reads the library and
+ *   earns each link an open ticket. `bearer`: a server key (the Athene bridge
+ *   reads with the service role), which reads as a member does and earns no
+ *   ticket, so its links send the reader to sign in on vetmock.com. With a
+ *   bearer the title lookup is skipped: it leans on row security, which a
+ *   server key passes.
  * @returns {Promise<{ items: Array, pages: Array, failed: boolean }>}
  *   items: ranked documents for the card; pages: the text of the best matching
  *   pages (answer turns only) for the writer to cite; failed: nothing came
  *   back and the library did not answer (no config, an error, the time limit).
  */
-export async function findFiles({ terms = [], needles = [], subjects = [], kind = '', title = '', files = false, specificity = null, topic = null, animal = null }, { env = process.env, fetchImpl = fetch, signal, timeoutMs, token = null } = {}) {
+export async function findFiles({ terms = [], needles = [], subjects = [], kind = '', title = '', files = false, specificity = null, topic = null, animal = null, ranking = null }, { env = process.env, fetchImpl = fetch, signal, timeoutMs, token = null, bearer = null } = {}) {
   const cfg = libraryConfig(env);
   const list = phraseList({ terms, needles, title });
   const phrases = list.map((p) => p.q);
@@ -290,7 +305,8 @@ export async function findFiles({ terms = [], needles = [], subjects = [], kind 
   // a student who asked for files waits for them; an answer only borrows a moment
   const timer = AbortSignal.timeout(timeoutMs ?? (files ? FILES_TIMEOUT_MS : TIMEOUT_MS));
   const sig = signal ? AbortSignal.any([signal, timer]) : timer;
-  const io = { cfg, fetchImpl, signal: sig, token };
+  // a server key goes in both headers, as every server-side read here sends it
+  const io = { cfg: bearer ? { ...cfg, key: bearer } : cfg, fetchImpl, signal: sig, token: token || bearer };
   // each lookup keeps what the others found; one that got no answer (a 503, a
   // dropped connection, the time limit) leaves no evidence the file is not there
   let missed = false;
@@ -304,18 +320,19 @@ export async function findFiles({ terms = [], needles = [], subjects = [], kind 
       const x = w.replace(/["\\,()]/g, '');
       return `or(title.ilike."*${x}*",description.ilike."*${x}*")`;
     }).join(',');
-    const titled = files && titleWords.length
+    const titled = files && !bearer && titleWords.length
       ? getJSON(`${cfg.base}/rest/v1/library_docs?select=${COLUMNS}&status=eq.public&and=${encodeURIComponent(`(${titleFilter})`)}&limit=12`, io).catch(miss)
       : Promise.resolve([]);
-    // while the searches run: a phrase is as specific as the most specific term
-    // it was made from, and pages a rare part of the question found count in
-    // full (as the index counts the rare things asked; a title, one line on
-    // what the whole document is about, keeps the share in rankFiles)
+    const [hitLists, titleRows, late] = await Promise.all([Promise.all(searches), titled, ranking]);
+    if (late) ({ specificity = null, topic = null, animal = null } = late);
+    // a phrase is as specific as the most specific term it was made from, and
+    // pages a rare part of the question found count in full (as the index
+    // counts the rare things asked; a title, one line on what the whole
+    // document is about, keeps the share in rankFiles)
     const weights = list.map((p) => {
       const s = p.of && specificity ? Math.max(...p.of.map(specificity)) : 1;
       return s >= RARE_SHARE ? 1 : s;
     });
-    const [hitLists, titleRows] = await Promise.all([Promise.all(searches), titled]);
 
     // Each document keeps its best count; its page and snippet come from the
     // most specific phrase that found it (most words, then the later phrase):

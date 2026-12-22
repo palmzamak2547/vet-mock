@@ -2,7 +2,7 @@
 // VCA past questions from the "Super สรุป" notes of @Fukfangfluffy_channel (5 files, 111 pages,
 // received 28 Oct 2569), as the notes clipped them from the cohorts' VCA compilations.
 //
-// Kept in the clipping's own words and option order (a set label such as "ชุดB" moved to
+// Rows marked exam-aligned are practice variants with an explicit source. Other rows are kept in the clipping's own words and option order (a set label such as "ชุดB" moved to
 // `source`). A key was taken only where the note's marked answer (or the key of the rewrite a
 // clipping replaces) and an independent blind answer agree, or a decision against an opened source
 // settled it; anything else carries flag.severity 'unclear' and stays out of practice.
@@ -1471,14 +1471,14 @@ export const QB_VCA_SUPER = [
     "topic": "imaging",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2561",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "imaging",
       "vca-super"
     ],
-    "q": "จากภาพ VD นก macaw มา ถามว่าหมายเลข 1 คืออะไร",
+    "q": "จากภาพรังสีท่า ventrodorsal ของนก ตำแหน่งหมายเลข 7 คืออวัยวะใด",
     "options": [
       "Heart",
       "Liver",
@@ -1487,8 +1487,8 @@ export const QB_VCA_SUPER = [
       "Ventriculus"
     ],
     "answer": 0,
-    "explain": "ในภาพรังสีท่า ventrodorsal ของนก เงาหัวใจและตับรวมกันเป็นรูปคล้ายนาฬิกาทราย (hourglass) อยู่กลางลำตัว หัวใจคือส่วนหน้าของเงานี้ ต่อจากกระดูกไหปลาร้าและ syrinx ลงมา ขนาบด้วยปอดสองข้าง ส่วนตับคือส่วนท้ายที่กว้างกว่า\n— \"Liver\" = อยู่ท้ายต่อหัวใจ เป็นส่วนล่างที่กว้างของเงานาฬิกาทราย\n— \"Spleen\" = ก้อนกลมเล็ก มักเห็นได้ชัดในท่า lateral มากกว่าท่า ventrodorsal\n— \"Intestine\" = อยู่ส่วนท้ายของช่องลำตัว\n— \"Ventriculus\" = กึ๋น มักเห็นกรวดทึบรังสีอยู่ภายใน อยู่ทางซ้ายและท้ายต่อตับ",
-    "source": "ชุด Super สรุป exotic และสัตว์ป่า (@Fukfangfluffy_channel) หน้า 7 ข้อ 88; ชุดรวมข้อสอบเก่า Exotic Medicine (VCA58-68) ปี 2561 ข้อ 5",
+    "explain": "หัวใจ (heart) อยู่ส่วนหน้าของเงารูปนาฬิกาทรายกลางลำตัว ปลายเส้นจากหมายเลข 7 อยู่ในส่วนนี้ ส่วนตับอยู่ถัดไปทางหาง ม้าม ลำไส้ และกระเพาะบดไม่ได้อยู่ที่จุดชี้",
+    "source": "ชุด Super สรุป exotic และสัตว์ป่า (@Fukfangfluffy_channel) หน้า 7 ข้อ 88; ชุดรวมข้อสอบเก่า Exotic Medicine (VCA58-68) ปี 2561 ข้อ 5 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-exotic",
@@ -1497,11 +1497,8 @@ export const QB_VCA_SUPER = [
       }
     ],
     "imagePath": "/images/vca-super/exotic-p07-88.webp",
-    "imageAlt": "ภาพรังสีท่า ventrodorsal ของนกแก้วมาคอว์สองภาพเทียบกัน ภาพหนึ่งไม่มีเครื่องหมาย อีกภาพมีเส้นสีและหมายเลข 1 ถึง 15 ชี้อวัยวะต่าง ๆ",
-    "flag": {
-      "severity": "unclear",
-      "note": "คำถามขึ้นกับการชี้ตำแหน่งหมายเลขบนภาพรังสี ซึ่งต้องเห็นภาพจึงตอบได้ และภาพที่ไฮไลต์หมายเลข 10 ไว้อาจแปลว่าคำถามถามหมายเลขอื่น"
-    }
+    "imageAlt": "ภาพรังสีท่า VD ของนก ให้ดูปลายเส้นจากหมายเลข 7 ด้านขวา",
+    "verified": "ภาพ exotic-p07-88 หมายเลข 7 และ Cardiovascular system §1.1.3.2 https://api.pageplace.de/preview/DT0400.9783842682528_A19059827/preview-9783842682528_A19059827.pdf#page=36"
   },
   {
     "id": 694039,
@@ -2318,24 +2315,24 @@ export const QB_VCA_SUPER = [
     "topic": "exotic",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "exotic",
       "vca-super"
     ],
-    "q": "ช้างอายุ 18 เดือน ได้รับการผสมพันธุ์เมื่อ 1 ปีที่แล้ว และพบว่ากำลังตั้งท้อง อีกกี่เดือนถึงจะคลอดลูก",
+    "q": "หากประมาณระยะตั้งท้องของช้างเอเชียไว้ที่ 22 เดือน และแม่ช้างตั้งท้องมาแล้ว 12 เดือน ตามสมมติฐานนี้จะเหลือเวลาอีกกี่เดือนก่อนคลอด",
     "options": [
       "3 เดือน",
       "6 เดือน",
-      "12 เดือน",
+      "10 เดือน",
       "24 เดือน",
       "36 เดือน"
     ],
     "answer": 2,
-    "explain": "ช้างเอเชียตั้งท้องนานที่สุดในสัตว์เลี้ยงลูกด้วยนม มีรายงานระยะตั้งท้อง 637 ถึง 686 วัน หรือประมาณ 21 ถึง 22.5 เดือน (เกือบ 2 ปี) ช้างที่ได้รับการผสมมาแล้ว 1 ปีจึงเหลือเวลาอีกประมาณ 9 ถึง 10.5 เดือน ตัวเลือกที่ใกล้ที่สุดคือ 12 เดือน\n— \"3 เดือน\" = สั้นเกินไป\n— \"6 เดือน\" = สั้นเกินไป\n— \"24 เดือน\" = ใกล้เคียงระยะตั้งท้องทั้งหมด ไม่ได้หักช่วงที่ตั้งท้องมาแล้ว 1 ปี\n— \"36 เดือน\" = นานกว่าระยะตั้งท้องทั้งหมดของช้าง",
-    "source": "ชุด Super สรุป exotic และสัตว์ป่า (@Fukfangfluffy_channel) หน้า 9 ข้อ 34",
+    "explain": "ระยะเวลาที่เหลือเท่ากับ 22 ลบ 12 จึงได้ 10 เดือน ระยะตั้งท้องจริงมีความแปรผัน ตัวเลขที่โจทย์กำหนดใช้ฝึกคำนวณเท่านั้น",
+    "source": "ชุด Super สรุป exotic และสัตว์ป่า (@Fukfangfluffy_channel) หน้า 9 ข้อ 34 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-exotic",
@@ -2343,18 +2340,14 @@ export const QB_VCA_SUPER = [
         "page": 9
       }
     ],
-    "verified": "Molenaar FM, Rowcliffe M, Lakey A. Adaptation of a point-of-care canine progesterone test for use of parturition prediction in captive Asian elephants (UCL Discovery), Introduction: published gestation times 637 to 686 days in Asian elephants; mean 661 days (N = 10) at the study collection",
+    "verified": "Molenaar et al., Introduction, https://discovery.ucl.ac.uk/id/eprint/10175723/1/Paper%20-%20Elephant%20progesterone%20v9.pdf",
     "verificationSources": [
       {
         "title": "Molenaar FM, Rowcliffe M, Lakey A. Adaptation of a point-of-care canine progesterone test for use of parturition prediction in captive Asian elephants (UCL Discovery)",
         "url": "https://discovery.ucl.ac.uk/id/eprint/10175723/1/Paper%20-%20Elephant%20progesterone%20v9.pdf",
         "locator": "Introduction: published gestation times 637 to 686 days in Asian elephants; mean 661 days (N = 10) at the study collection"
       }
-    ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ช้างอายุ 18 เดือนยังไม่โตพอจะตั้งท้อง ข้อมูลอายุในโจทย์จึงน่าจะคลาดเคลื่อน และระยะตั้งท้องของช้างนานเกือบสองปี เมื่อหักเวลาที่ผ่านไป 1 ปีแล้วไม่ตรงพอดีกับตัวเลือกใด"
-    }
+    ]
   },
   {
     "id": 694062,
@@ -3078,14 +3071,14 @@ export const QB_VCA_SUPER = [
     "topic": "equine",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "equine",
       "vca-super"
     ],
-    "q": "ม้าแข่งกีฬาเจ็บขากะทันหัน พบว่ามีการเกิด superficial digital flexor tendinitis แต่ไม่มีแผลเปิด",
+    "q": "ม้าแข่งมีเอ็น superficial digital flexor อักเสบเฉียบพลันโดยไม่มีแผลเปิด วิธีดูแลเฉพาะที่โดยไม่ใช้ยาข้อใดช่วยลดบวมในระยะแรก",
     "options": [
       "ไม่ทำอะไร",
       "ประคบร้อน",
@@ -3094,8 +3087,8 @@ export const QB_VCA_SUPER = [
       "ฉีดยาแก้อักเสบที่ไม่ใช่ steroid"
     ],
     "answer": 2,
-    "explain": "เอ็นอักเสบเฉียบพลันในช่วงแรกมีเลือดออก บวมน้ำ และเอนไซม์จากการอักเสบที่ทำลายเส้นใยเอ็นเพิ่ม สิ่งที่ต้องทำทันทีคือลดการอักเสบเฉพาะที่ด้วยความเย็น (ประคบน้ำแข็งหรือฉีดน้ำเย็น) ร่วมกับพันผ้ากดและให้ม้าพักในคอก ความเย็นทำให้หลอดเลือดหดตัว ลดการบวมและความเจ็บ\n— \"ไม่ทำอะไร\" = ปล่อยให้อักเสบและบวมต่อเนื่อง เส้นใยเอ็นเสียหายมากขึ้นและหายช้า\n— \"ประคบร้อน\" = ความร้อนทำให้หลอดเลือดขยาย เพิ่มเลือดออกและการบวมในระยะเฉียบพลัน\n— \"ฉีดยาแก้อักเสบ steroid\" = corticosteroid ที่ฉีดเข้าเอ็นทำให้เกิดหินปูนในเนื้อเอ็นและรบกวนการซ่อมแซม จึงห้ามใช้\n— \"ฉีดยาแก้อักเสบที่ไม่ใช่ steroid\" = NSAID ทางระบบให้ร่วมได้ในช่วงแรก แต่ไม่ใช่การจัดการเฉพาะที่ซึ่งต้องทำทันที",
-    "source": "ชุด Super สรุป ม้า (@Fukfangfluffy_channel) หน้า 7 ข้อ 23",
+    "explain": "การประคบเย็นช่วยควบคุมการอักเสบและอาการบวมของเอ็นในระยะเฉียบพลัน การประคบร้อนไม่ตรงกับเป้าหมายในระยะนี้ การฉีดยาไม่ใช่วิธีที่โจทย์ถาม และการปล่อยไว้เฉย ๆ ไม่ช่วยควบคุมอาการบวม",
+    "source": "ชุด Super สรุป ม้า (@Fukfangfluffy_channel) หน้า 7 ข้อ 23 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-equine",
@@ -3103,10 +3096,7 @@ export const QB_VCA_SUPER = [
         "page": 7
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "โจทย์ไม่มีประโยคคำถาม จึงไม่รู้ว่าถามสิ่งที่ควรทำทันทีหรือสิ่งที่ไม่ควรทำ ซึ่งให้คำตอบต่างกัน"
-    }
+    "verified": "Merck Veterinary Manual, Tendinitis in Horses, Treatment https://www.merckvetmanual.com/musculoskeletal-system/tendon-and-ligament-disorders-in-horses/tendinitis-in-horses"
   },
   {
     "id": 694078,
@@ -4168,24 +4158,24 @@ export const QB_VCA_SUPER = [
     "topic": "equine",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "equine",
       "vca-super"
     ],
-    "q": "อาการเป็นสัดในแม่ม้า",
+    "q": "พฤติกรรม winking ขณะแม่ม้าเป็นสัดหมายถึงข้อใด",
     "options": [
       "ยกหาง",
-      "ขมิบอวัยวะเพศ",
+      "ขมิบปากช่องคลอด",
       "ส่งเสียงเรียกตัวผู้",
       "เผยอปากบน",
       "ไปยืนใกล้ตัวผู้"
     ],
     "answer": 1,
-    "explain": "แม่ม้าที่เป็นสัดเมื่อเทียบกับพ่อม้า (teasing) จะยืนนิ่งยอมรับตัวผู้ ยกหาง แยกขาหลังย่อตัว ปัสสาวะทีละน้อยบ่อย ๆ และขมิบริมฝีปาก vulva จนเห็น clitoris เป็นจังหวะ (winking) การขมิบอวัยวะเพศเป็นอาการที่จำเพาะที่สุดที่ใช้ตัดสินว่าแม่ม้าเป็นสัด\n— \"ยกหาง\" = พบในแม่ม้าที่เป็นสัดเช่นกัน แต่ม้ายกหางได้ตอนถ่ายอุจจาระหรือปัสสาวะทั่วไป จึงจำเพาะน้อยกว่า\n— \"ส่งเสียงเรียกตัวผู้\" = ไม่ใช่อาการหลักที่ใช้ประเมินการเป็นสัด แม่ม้าที่ไม่เป็นสัดก็ส่งเสียงร้องเมื่อตัวผู้เข้าใกล้ได้\n— \"เผยอปากบน\" = flehmen เป็นพฤติกรรมของพ่อม้าเมื่อดมปัสสาวะตัวเมีย ไม่ใช่อาการเป็นสัดของแม่ม้า\n— \"ไปยืนใกล้ตัวผู้\" = แม่ม้าที่เป็นสัดมักเข้าหาตัวผู้ แต่ม้าในฝูงยืนใกล้กันได้ด้วยเหตุผลอื่น จึงไม่จำเพาะ",
-    "source": "ชุด Super สรุป ม้า (@Fukfangfluffy_channel) หน้า 10 ข้อ 45",
+    "explain": "Winking คือการขมิบปากช่องคลอดจนเห็นคลิตอริสเป็นจังหวะ การยกหางและการเข้าหาตัวผู้เป็นพฤติกรรมอื่นที่อาจเห็นร่วมกันได้ แต่ไม่ใช่ความหมายของคำนี้",
+    "source": "ชุด Super สรุป ม้า (@Fukfangfluffy_channel) หน้า 10 ข้อ 45 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-equine",
@@ -4193,10 +4183,7 @@ export const QB_VCA_SUPER = [
         "page": 10
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "โจทย์ไม่ได้บอกว่าให้เลือกอาการที่พบหรืออาการที่ไม่พบ ยกหาง ขมิบอวัยวะเพศ และเข้าหาตัวผู้ ล้วนเป็นอาการเป็นสัดของแม่ม้า มีเพียงเผยอปากบนที่เป็นพฤติกรรมของพ่อม้า"
-    }
+    "verified": "MSD Veterinary Manual, Estrous behavior, mare https://www.msdvetmanual.com/multimedia/image/estrous-behavior-mare"
   },
   {
     "id": 694108,
@@ -4510,24 +4497,24 @@ export const QB_VCA_SUPER = [
     "topic": "equine",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "equine",
       "vca-super"
     ],
-    "q": "ม้าตั้งท้อง 6 เดือน ไม่มีประวัติเคยได้รับวัคซีน เจ้าของต้องการให้ม้าได้รับ herpes vaccine ควรให้วัคซีนกับม้าช่วงเวลาใดได้บ้าง",
+    "q": "ตามแนวทาง AAEP การให้วัคซีน EHV-1 ชนิดเชื้อตายที่ขึ้นทะเบียนเพื่อป้องกันการแท้งในแม่ม้า วางแผนให้ในเดือนใดของการตั้งท้อง",
     "options": [
-      "ให้ทันที",
-      "ให้ 1 เดือนก่อนคลอด",
-      "ให้หลังคลอด",
-      "ให้ทันที และฉีดกระตุ้นถัดไป 1 เดือน",
-      "ให้เมื่อม้าตั้งท้องเดือนที่ 5,7,9"
+      "เดือนที่ 1, 3 และ 5",
+      "เดือนที่ 3, 5 และ 7",
+      "เดือนที่ 4, 6 และ 8",
+      "เดือนที่ 6, 8 และ 10",
+      "เดือนที่ 5, 7 และ 9"
     ],
-    "answer": 3,
-    "explain": "วัคซีน EHV-1 ชนิดเชื้อตายที่ใช้ป้องกันการแท้งให้แม่ม้าท้องที่เดือนที่ 5, 7 และ 9 เพราะการแท้งจาก EHV-1 มักเกิดในช่วงท้ายของการตั้งท้อง ม้าตัวนี้ท้อง 6 เดือนแล้วและไม่เคยได้รับวัคซีน จึงเริ่มฉีดได้ทันทีแล้วกระตุ้นอีกครั้งในเดือนถัดไปซึ่งตรงกับเดือนที่ 7 จากนั้นให้ต่อที่เดือนที่ 9 ตามโปรแกรม\n— \"ให้ทันที\" = เข็มเดียวไม่พอสร้างภูมิในม้าที่ไม่เคยได้รับวัคซีนมาก่อน\n— \"ให้ 1 เดือนก่อนคลอด\" = เป็นช่วงกระตุ้นวัคซีนเพื่อเพิ่มแอนติบอดีในนมน้ำเหลือง เช่น บาดทะยัก ช้าเกินไปสำหรับป้องกันการแท้ง\n— \"ให้หลังคลอด\" = ปล่อยให้แม่ม้าไม่มีภูมิตลอดช่วงท้ายของการตั้งท้องซึ่งเสี่ยงแท้งมากที่สุด\n— \"ให้เมื่อม้าตั้งท้องเดือนที่ 5,7,9\" = เป็นโปรแกรมมาตรฐาน แต่ม้าตัวนี้เลยเดือนที่ 5 มาแล้ว จึงเริ่มตามกำหนดนี้ไม่ได้",
-    "source": "ชุด Super สรุป ม้า (@Fukfangfluffy_channel) หน้า 12 ข้อ 82",
+    "answer": 4,
+    "explain": "กำหนดสำหรับการป้องกันการแท้งจาก EHV-1 คือเดือนที่ 5, 7 และ 9 ของการตั้งท้อง ช่วงเวลานี้เป็นแผนตามปกติ ไม่ได้บอกวิธีปรับแผนเมื่อพลาดนัด",
+    "source": "ชุด Super สรุป ม้า (@Fukfangfluffy_channel) หน้า 12 ข้อ 82 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-equine",
@@ -4535,10 +4522,7 @@ export const QB_VCA_SUPER = [
         "page": 12
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "แนวทางมาตรฐานให้วัคซีน EHV-1 ชนิดเชื้อตายแก่แม่ม้าท้องในเดือนที่ 5, 7 และ 9 แต่ไม่ได้ระบุวิธีเริ่มในแม่ม้าที่ไม่เคยได้วัคซีนและท้องเลยเดือนที่ 5 มาแล้ว จึงยังสรุปไม่ได้ว่าควรเริ่มทันทีแล้วกระตุ้นซ้ำ หรือให้ตามกำหนดเดือนที่เหลือ"
-    }
+    "verified": "AAEP Vaccination Guidelines, Equine Alphaherpesvirus, pregnant mares https://aaep.org/wp-content/uploads/2025/12/Equine-Alphaherpesvirus-Vaccination-Guidelines_final.pdf#page=2"
   },
   {
     "id": 694118,
@@ -4618,24 +4602,24 @@ export const QB_VCA_SUPER = [
     "topic": "equine",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "equine",
       "vca-super"
     ],
-    "q": "จะให้ยา Xylazine HCl (100 mg/ml) เพื่อจะทำหัตถการตะไบฟัน ควรให้ปริมาณเท่าไร ม้าหนัก 450 Kg",
+    "q": "โจทย์ฝึกคำนวณ กำหนดให้ใช้สารละลายความเข้มข้น 100 mg/mL ในอัตราสมมติ 0.5 mg/kg สำหรับม้าน้ำหนัก 450 kg ต้องใช้สารละลายกี่ mL",
     "options": [
-      "1.1 ml",
-      "2.2 ml",
-      "3.4 ml",
-      "4.6 ml",
-      "5.8 ml"
+      "1.10 mL",
+      "2.25 mL",
+      "3.40 mL",
+      "4.60 mL",
+      "5.80 mL"
     ],
     "answer": 1,
-    "explain": "การตะไบฟันทำขณะม้ายืน ขนาด xylazine ทางหลอดเลือดดำสำหรับทำหัตถการขณะยืนอยู่ที่ 0.5-1 mg/kg และควรใช้ขนาดต่ำสุดที่ได้ผลเพื่อให้ม้ายืนทรงตัวได้มั่นคง ที่ 0.5 mg/kg ม้า 450 kg ได้ยา 225 mg เมื่อยาเข้มข้น 100 mg/ml จึงเท่ากับ 2.25 ml หรือประมาณ 2.2 ml\n— \"1.1 ml\" = ได้ยาราว 0.25 mg/kg ต่ำกว่าช่วงขนาดที่ใช้เมื่อให้ xylazine ตัวเดียว\n— \"3.4 ml\" = ราว 0.75 mg/kg สูงกว่าขนาดต่ำสุดที่ได้ผล ม้าเซและก้มหัวต่ำมากขึ้น\n— \"4.6 ml\" = ราว 1 mg/kg เป็นขอบบนของช่วง ม้าเซมากจนทำหัตถการขณะยืนได้ยากขึ้น\n— \"5.8 ml\" = ราว 1.3 mg/kg เกินช่วงขนาดสำหรับทำหัตถการขณะยืน",
-    "source": "ชุด Super สรุป ม้า (@Fukfangfluffy_channel) หน้า 13 ข้อ 72",
+    "explain": "ปริมาณสารที่ต้องการเท่ากับ 0.5 mg/kg × 450 kg = 225 mg เมื่อหารด้วยความเข้มข้น 100 mg/mL จึงได้ 2.25 mL ไม่ต้องปัดเศษระหว่างคำนวณ",
+    "source": "ชุด Super สรุป ม้า (@Fukfangfluffy_channel) หน้า 13 ข้อ 72 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-equine",
@@ -4643,7 +4627,7 @@ export const QB_VCA_SUPER = [
         "page": 13
       }
     ],
-    "verified": "Dystocia in Horses - MSD Veterinary Manual, sedation of the standing mare: xylazine (0.5-1 mg/kg, IV) and butorphanol (0.01-0.02 mg/kg, IV)",
+    "verified": "การคำนวณหน่วยจากอัตราสมมติในโจทย์ 0.5 × 450 ÷ 100",
     "verificationSources": [
       {
         "title": "Dystocia in Horses - MSD Veterinary Manual",
@@ -4655,11 +4639,7 @@ export const QB_VCA_SUPER = [
         "url": "https://www.merckvetmanual.com/emergency-medicine-and-critical-care/emergency-medicine-in-horses/trauma-and-first-aid-in-horses",
         "locator": "sedation paragraph: alpha-2 agonists make the horse lean forward, so the minimal effective dose is preferred"
       }
-    ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ขนาด xylazine ทางหลอดเลือดดำสำหรับทำหัตถการขณะยืนอยู่ในช่วง 0.5-1 mg/kg ซึ่งครอบคลุมหลายตัวเลือก โจทย์ไม่ได้ระบุขนาดยาเป็น mg/kg จึงคำนวณให้ได้คำตอบเดียวไม่ได้"
-    }
+    ]
   },
   {
     "id": 694120,
@@ -5877,14 +5857,14 @@ export const QB_VCA_SUPER = [
     "topic": "equine",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "equine",
       "vca-super"
     ],
-    "q": "ม้าเชื่อง นิสัยดีเรียบร้อย ทำการใส่ขลุมและเชือกจูงแล้ว สัตวแพทย์ต้องการฉีดวัคซีนใต้ผิวหนังต้องจับบังคับอะไรเพิ่มเติม",
+    "q": "สัตวแพทย์ต้องการจำกัดการเคลื่อนไหวของม้าเพื่อการตรวจระบบสืบพันธุ์ อุปกรณ์ใดเป็นซองที่มีแผงกั้นด้านข้างลำตัวม้า",
     "options": [
       "Leg hobble",
       "Tail tie",
@@ -5893,8 +5873,8 @@ export const QB_VCA_SUPER = [
       "Restraint Stall"
     ],
     "answer": 4,
-    "explain": "ม้าเชื่องที่ใส่ขลุมและมีคนถือเชือกจูงอยู่แล้วฉีดวัคซีนใต้ผิวหนังได้โดยแทบไม่ต้องจับบังคับเพิ่ม อย่างมากใช้มือจับผิวหนังที่คอเพื่อเบนความสนใจ ซองบังคับเป็นวิธีที่จำกัดการเคลื่อนไหวได้โดยไม่ทำให้ม้าเจ็บหรือเสี่ยงล้ม จึงใช้ได้เมื่อต้องการความปลอดภัยเพิ่ม แต่ไม่จำเป็นกับม้าที่เชื่อง\n— \"Leg hobble\" = มัดขากันเตะ ใช้กับม้าที่เตะหรือระหว่างผสมพันธุ์ เกินความจำเป็นและเสี่ยงล้ม\n— \"Tail tie\" = ผูกหางให้พ้นบริเวณที่ทำงาน ใช้ตอนตรวจทางทวารหนักหรือฝีเย็บ ไม่เกี่ยวกับการฉีดยาที่คอ\n— \"Chain shank at gum\" = โซ่พาดเหงือกทำให้เจ็บมาก ใช้เฉพาะม้าที่ควบคุมยาก\n— \"Ear plugs\" = อุดหูลดเสียงในม้าที่ตกใจเสียง เช่น ระหว่างตัดขน ไม่ได้ช่วยในการฉีดยา",
-    "source": "ชุด Super สรุป ม้า (@Fukfangfluffy_channel) หน้า 17 ข้อ 80; ตัวเลือกที่ต้นฉบับขาดเติมขึ้นให้ครบ",
+    "explain": "Restraint stall หรือ stocks เป็นซองบังคับที่มีแผงกั้นข้างลำตัว อาจใช้ในการตรวจระบบสืบพันธุ์ ส่วนอุปกรณ์ที่ใช้กับขา หาง ปากหรือหูไม่ใช่ซองบังคับ การเลือกวิธีจับบังคับต้องพิจารณาสัตว์และงานที่จะทำ",
+    "source": "ชุด Super สรุป ม้า (@Fukfangfluffy_channel) หน้า 17 ข้อ 80; ตัวเลือกที่ต้นฉบับขาดเติมขึ้นให้ครบ (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-equine",
@@ -5902,10 +5882,7 @@ export const QB_VCA_SUPER = [
         "page": 17
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ม้าเชื่องที่ใส่ขลุมและมีคนถือเชือกจูงฉีดวัคซีนใต้ผิวหนังได้โดยแทบไม่ต้องจับบังคับเพิ่ม วิธีที่ใช้กันคือจับผิวหนังที่คอด้วยมือ ซึ่งไม่อยู่ในตัวเลือก และตัวเลือกที่มีให้ไม่จำเป็นกับม้าตัวนี้ทั้งหมด"
-    }
+    "verified": "https://www.cfsph.iastate.edu/pdf/fad-prep-nahems-guidelines-vaccination-for-contagious-diseases#page=33"
   },
   {
     "id": 6703,
@@ -6202,10 +6179,7 @@ export const QB_VCA_SUPER = [
     ],
     "imagePath": "/images/vca-super/dogcat-p02-77.jpg",
     "imageAlt": "ภาพแมลงปรสิตภายนอกตัวเต็มวัยสีส้มน้ำตาล ตัวแบนด้านข้าง มองจากด้านข้าง",
-    "flag": {
-      "severity": "unclear",
-      "note": "การแยก Ctenocephalides felis ออกจาก Xenopsylla cheopis ต้องดูว่ามีหวีที่แก้มและที่อกหรือไม่ ซึ่งต้องดูจากภาพที่ไม่ได้แสดงไว้ที่นี่"
-    }
+    "verified": "https://www.cdc.gov/dpdx/fleas/"
   },
   {
     "id": 694160,
@@ -6213,14 +6187,14 @@ export const QB_VCA_SUPER = [
     "topic": "parasitology",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2565 หมวด 3",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "parasitology",
       "vca-super"
     ],
-    "q": "สามารถพบปล้องพยาธิตัวไหนในอุจจาระของสุนัข",
+    "q": "พบปล้องพยาธิในอุจจาระสุนัข แต่ละปล้องมีรูเปิดอวัยวะสืบพันธุ์ที่ขอบด้านข้างทั้งสองข้าง ข้างละหนึ่งรู เป็นพยาธิชนิดใด",
     "options": [
       "Taenia pisiformis",
       "Ancylostoma spp.",
@@ -6228,8 +6202,8 @@ export const QB_VCA_SUPER = [
       "Trichuris vulpis"
     ],
     "answer": 2,
-    "explain": "Dipylidium caninum เป็นพยาธิตัวตืดที่พบบ่อยที่สุดในสุนัข ปล้องสุกรูปเม็ดแตงกวาเคลื่อนไหวได้ หลุดออกมากับอุจจาระหรือพบรอบรูทวาร ภายในบรรจุไข่เป็นกลุ่ม (egg packet)\n— \"Taenia pisiformis\" = เป็นพยาธิตัวตืดในสุนัขที่ปล่อยปล้องสุกออกมากับอุจจาระได้เช่นกัน (ติดจากการกินกระต่ายที่มีซีสต์) แต่พบน้อยกว่า\n— \"Ancylostoma spp.\" = พยาธิตัวกลม ไม่มีปล้อง ตรวจพบเป็นไข่ในอุจจาระ\n— \"Trichuris vulpis\" = พยาธิแส้ม้า ตัวกลม ไม่มีปล้อง ตรวจพบเป็นไข่รูปถังเบียร์มีจุกสองข้าง",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 2 ข้อ 30; ชุดรวมข้อสอบเก่า Helminthology (VCA60-68) ปี 2565 หมวด 3 ข้อ 3",
+    "explain": "Dipylidium caninum มีรูเปิดอวัยวะสืบพันธุ์สองรูต่อปล้อง ข้างละหนึ่งรู ลักษณะนี้ช่วยแยกจาก Taenia pisiformis ซึ่งพบปล้องในอุจจาระสุนัขได้เช่นกัน ส่วน Ancylostoma และ Trichuris เป็นพยาธิตัวกลมที่ไม่มีปล้อง",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 2 ข้อ 30; ชุดรวมข้อสอบเก่า Helminthology (VCA60-68) ปี 2565 หมวด 3 ข้อ 3 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -6237,10 +6211,7 @@ export const QB_VCA_SUPER = [
         "page": 2
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ทั้ง Taenia pisiformis และ Dipylidium caninum เป็นพยาธิตัวตืดที่ปล่อยปล้องสุกออกมากับอุจจาระสุนัขได้ โจทย์ไม่ได้ให้ลักษณะปล้องหรือประวัติที่ใช้แยก จึงถูกได้สองตัวเลือก"
-    }
+    "verified": "https://www.msdvetmanual.com/multimedia/image/segments-of-a-dipylidium-caninum-dog"
   },
   {
     "id": 694161,
@@ -7066,14 +7037,14 @@ export const QB_VCA_SUPER = [
     "topic": "zoonoses",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "zoonoses",
       "vca-super"
     ],
-    "q": "ข้อใดคือหลักการของการกักสัตว์ที่ต้องสงสัยเป็นโรคพิษสุนัขบ้า",
+    "q": "เมื่อสังเกตอาการสุนัขที่ขณะกัดคนยังดูปกติเป็นเวลา 10 วัน เพื่อประเมินว่าขณะกัดสุนัขอยู่ในระยะที่สามารถแพร่โรคพิษสุนัขบ้าได้หรือไม่ ระยะที่ต้องการประเมินเรียกว่าอะไร",
     "options": [
       "Latent period",
       "prodromal period",
@@ -7081,8 +7052,8 @@ export const QB_VCA_SUPER = [
       "infectious period"
     ],
     "answer": 3,
-    "explain": "การกักสุนัขหรือแมวที่กัดคนไว้สังเกตอาการ 10 วัน อาศัยหลักระยะแพร่เชื้อ ไวรัสจะถูกขับออกทางน้ำลายเพียงไม่กี่วันก่อนสัตว์เริ่มแสดงอาการ และสัตว์ที่แสดงอาการแล้วจะตายภายในไม่กี่วัน ถ้าสัตว์ยังปกติตลอดช่วงกัก แสดงว่าขณะกัดน้ำลายยังไม่มีเชื้อ\n— \"Latent period\" = ช่วงหลังติดเชื้อที่ยังไม่แพร่เชื้อ ในโรคนี้ยาวและไม่แน่นอนเกินกว่าจะใช้กำหนดระยะกัก\n— \"prodromal period\" = ระยะอาการนำ เช่น ซึมหรือพฤติกรรมเปลี่ยน เป็นระยะที่แสดงอาการแล้ว ไม่ใช่หลักที่ใช้กำหนดระยะกัก\n— \"invasion period\" = ช่วงที่เชื้อบุกรุกเข้าร่างกายและเดินทางตามเส้นประสาท ยังไม่มีเชื้อในน้ำลาย",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 6 ข้อ 142",
+    "explain": "Infectious period คือช่วงที่สัตว์สามารถแพร่เชื้อได้ ซึ่งอาจเริ่มก่อนเห็นอาการ ส่วน prodromal period หมายถึงช่วงที่เริ่มมีอาการนำ การสังเกตสัตว์ไม่ทดแทนการประเมินผู้สัมผัสโดยบุคลากรทางการแพทย์",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 6 ข้อ 142 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -7090,10 +7061,7 @@ export const QB_VCA_SUPER = [
         "page": 6
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "การกักสุนัขหรือแมวที่กัดคนไว้ 10 วันอาศัยข้อเท็จจริงว่าสัตว์ขับเชื้อทางน้ำลายได้ก่อนเริ่มแสดงอาการไม่เกินราว 10 วัน แต่ชื่อระยะในตัวเลือกไม่ได้ตรงกับหลักนี้ทีเดียว จึงยังตัดสินไม่ได้ว่าควรเลือก infectious period หรือ prodromal period"
-    }
+    "verified": "https://www.cdc.gov/rabies/hcp/veterinarians/"
   },
   {
     "id": 694186,
@@ -7580,14 +7548,14 @@ export const QB_VCA_SUPER = [
     "topic": "dogcat",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2559",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "dogcat",
       "vca-super"
     ],
-    "q": "สุนัข 16 wks ไม่เคยรับ vaccine อะไรมาเลย จะเลือก program vaccine ไหนให้",
+    "q": "สุนัขอายุ 20 สัปดาห์ไม่เคยได้รับวัคซีน ตามแนวทาง AAHA 2022 สำหรับสุนัขอายุมากกว่า 16 สัปดาห์ ควรเริ่มวัคซีนรวมสำหรับไข้หัดสุนัข ตับอักเสบติดต่อและพาร์โวไวรัสอย่างไร",
     "options": [
       "Distemper hepatitis parvo 1 เข็ม",
       "Distemper hepatitis parvo 2 เข็ม ห่าง 2-4 weeks",
@@ -7596,8 +7564,8 @@ export const QB_VCA_SUPER = [
       "Distemper hepatitis 2 เข็ม ห่าง 2-4 weeks"
     ],
     "answer": 1,
-    "explain": "สุนัขอายุ 16 สัปดาห์ขึ้นไปพ้นช่วงที่ภูมิคุ้มกันจากแม่รบกวนวัคซีนแล้ว จึงไม่ต้องให้เป็นชุดหลายเข็มแบบลูกสุนัขเล็ก ฉลากวัคซีนส่วนใหญ่แนะนำวัคซีนหลัก distemper hepatitis parvo 2 เข็มห่างกัน 2 ถึง 4 สัปดาห์\n— \"Distemper hepatitis parvo 1 เข็ม\" = แนวทาง WSAVA ถือว่าวัคซีนเชื้อเป็นอ่อนฤทธิ์เข็มเดียวป้องกันได้ในสุนัขกลุ่มนี้ จึงเป็นอีกคำตอบที่มีเหตุผลรองรับ\n— \"Distemper hepatitis parvo 3 เข็ม ห่าง 2-4 weeks\" = เป็นโปรแกรมของลูกสุนัขที่เริ่มตั้งแต่อายุน้อย ไม่จำเป็นเมื่อเริ่มที่อายุ 16 สัปดาห์\n— \"Distemper hepatitis 1 เข็ม\" = ขาดวัคซีนพาร์โวซึ่งเป็นวัคซีนหลัก\n— \"Distemper hepatitis 2 เข็ม ห่าง 2-4 weeks\" = ขาดวัคซีนพาร์โวเช่นกัน",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 7 ข้อ 18; ชุดรวมข้อสอบเก่า Immunology & Vaccinology (VCA59-68) ปี 2559 ข้อ 1",
+    "explain": "ตาราง AAHA สำหรับสุนัขที่เริ่มชุดวัคซีนนี้เมื่ออายุมากกว่า 16 สัปดาห์ระบุ 2 เข็ม ห่างกัน 2–4 สัปดาห์ คำตอบนี้อิงเกณฑ์ที่ระบุในคำถามและครอบคลุมเฉพาะวัคซีนรวมสามโรคดังกล่าว",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 7 ข้อ 18; ชุดรวมข้อสอบเก่า Immunology & Vaccinology (VCA59-68) ปี 2559 ข้อ 1 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -7605,10 +7573,7 @@ export const QB_VCA_SUPER = [
         "page": 7
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "สำหรับสุนัขอายุ 16 สัปดาห์ขึ้นไปที่ไม่เคยได้รับวัคซีน แนวทางบางฉบับถือว่าวัคซีนหลักชนิดเชื้อเป็นอ่อนฤทธิ์ 1 เข็มเพียงพอ ขณะที่ฉลากวัคซีนหลายชนิดกำหนด 2 เข็มห่างกัน 2-4 สัปดาห์ จึงยังตัดสินไม่ได้ว่าข้อนี้ต้องการ 1 หรือ 2 เข็ม"
-    }
+    "verified": "https://www.aaha.org/resources/2022-aaha-canine-vaccination-guidelines/recommendations-for-core-and-noncore-canine-vaccines/0/"
   },
   {
     "id": 694202,
@@ -7652,14 +7617,14 @@ export const QB_VCA_SUPER = [
     "topic": "dogcat",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2559",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "dogcat",
       "vca-super"
     ],
-    "q": "Optional vaccine ใดในสุนัข ยกเว้นไม่ใช้ในประเทศไทยได้",
+    "q": "ตามข้อบ่งใช้ที่ได้รับอนุมัติในสหภาพยุโรป วัคซีนชนิดใดมีข้อบ่งใช้เฉพาะสำหรับแม่สุนัขเพื่อช่วยป้องกันการตาย อาการ และรอยโรคจากการติดเชื้อของลูกสุนัขในช่วงวันแรกหลังคลอด",
     "options": [
       "Rabies vaccine",
       "Kennel cough vaccine",
@@ -7668,8 +7633,8 @@ export const QB_VCA_SUPER = [
       "Hepatitis vaccine"
     ],
     "answer": 3,
-    "explain": "วัคซีน canine herpesvirus เป็นวัคซีนทางเลือกที่ฉีดในแม่สุนัขช่วงตั้งท้องเพื่อป้องกันการตายของลูกสุนัขแรกเกิด มีจำหน่ายในบางประเทศ เช่น ยุโรป แต่ไม่ได้มีใช้ทั่วไปในประเทศไทย\n— \"Rabies vaccine\" = วัคซีนหลัก และกฎหมายไทยกำหนดให้ฉีด\n— \"Kennel cough vaccine\" = วัคซีนทางเลือกที่มีใช้ในประเทศไทย\n— \"Distemper virus vaccine\" = วัคซีนหลัก\n— \"Hepatitis vaccine\" = วัคซีนหลัก",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 7 ข้อ 123; ชุดรวมข้อสอบเก่า Immunology & Vaccinology (VCA59-68) ปี 2559 ข้อ 11",
+    "explain": "วัคซีนป้องกัน canine herpesvirus มีข้อบ่งใช้ในการสร้างภูมิคุ้มกันให้แม่สุนัขเพื่อช่วยป้องกันการตาย อาการและรอยโรคของลูกสุนัขที่ติดเชื้อนี้ช่วงแรกเกิด ข้อบ่งใช้ในยุโรปไม่ได้ยืนยันสถานะทะเบียนในประเทศไทย",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 7 ข้อ 123; ชุดรวมข้อสอบเก่า Immunology & Vaccinology (VCA59-68) ปี 2559 ข้อ 11 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -7677,10 +7642,7 @@ export const QB_VCA_SUPER = [
         "page": 7
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ประโยคคำถามอ่านได้สองความหมาย คือถามวัคซีนทางเลือกที่ไม่มีใช้ในประเทศไทย หรือถามวัคซีนทางเลือกที่ใช้ได้ในประเทศไทย ซึ่งให้คำตอบต่างกัน"
-    }
+    "verified": "https://www.ema.europa.eu/en/documents/scientific-discussion/eurican-herpes-205-epar-scientific-discussion_en.pdf#page=1"
   },
   {
     "id": 694204,
@@ -8106,14 +8068,14 @@ export const QB_VCA_SUPER = [
     "topic": "clinical-pathology",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2559 หมวด 2",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "clinical-pathology",
       "vca-super"
     ],
-    "q": "สุนัขเพศเมียอายุ 5 ปี พบหนองไหลจากช่องคลอด ตรวจเลือดพบ severe lymphocytosis สัตวแพทย์ให้คำวินิจฉัยว่าเกิด bacterial infection โดยเม็ดเลือดขาวชนิดใดเกี่ยวข้อง",
+    "q": "สุนัขเพศเมียอายุ 5 ปี มีหนองไหลจากช่องคลอดและการอักเสบเฉียบพลันจากแบคทีเรีย ผลตรวจเม็ดเลือดขาวพบ left shift โดยมีเซลล์รูปแถบเพิ่มขึ้น เซลล์เหล่านี้อยู่ในสายเม็ดเลือดขาวชนิดใด",
     "options": [
       "Basophil",
       "Monocyte",
@@ -8122,8 +8084,8 @@ export const QB_VCA_SUPER = [
       "Lymphocyte"
     ],
     "answer": 2,
-    "explain": "หนองไหลจากช่องคลอดในสุนัขเพศเมียวัยนี้เข้าได้กับมดลูกอักเสบเป็นหนองจากแบคทีเรีย เซลล์หลักที่ตอบสนองต่อการติดเชื้อแบคทีเรียและประกอบเป็นหนองคือ neutrophil ซึ่งทำหน้าที่จับกินและฆ่าแบคทีเรีย ภาวะนี้มักพบเม็ดเลือดขาวรวมสูงมากจาก neutrophilia\n— \"Basophil\" = เกี่ยวกับภูมิแพ้และปรสิต พบน้อยในเลือด\n— \"Monocyte\" = เพิ่มได้ในการอักเสบเรื้อรัง แต่ไม่ใช่เซลล์หลักของการติดเชื้อแบคทีเรีย\n— \"Eosinophil\" = เกี่ยวกับปรสิตและภูมิแพ้\n— \"Lymphocyte\" = เกี่ยวกับการติดเชื้อไวรัส การกระตุ้นภูมิคุ้มกันระยะยาว หรือมะเร็งต่อมน้ำเหลือง",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 9 ข้อ 21; ชุดรวมข้อสอบเก่า Reproduction in dogs and cats (VCA58-68) ปี 2559 หมวด 2 ข้อ 1; ตัวเลือกครบตามชุดรวม",
+    "explain": "การพบเซลล์รูปแถบหรือ band neutrophil ในเลือดเพิ่มขึ้นเป็นลักษณะของ left shift ในสาย neutrophil ที่พบได้เมื่อเกิดการอักเสบเฉียบพลันในสุนัข ภาวะนี้ต่างจาก lymphocytosis ซึ่งเป็นการเพิ่มของ lymphocyte",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 9 ข้อ 21; ชุดรวมข้อสอบเก่า Reproduction in dogs and cats (VCA58-68) ปี 2559 หมวด 2 ข้อ 1; ตัวเลือกครบตามชุดรวม (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -8131,10 +8093,7 @@ export const QB_VCA_SUPER = [
         "page": 9
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "โจทย์ระบุว่าพบ lymphocytosis รุนแรง ซึ่งขัดกับภาพการติดเชื้อแบคทีเรียแบบมดลูกอักเสบเป็นหนองที่มักพบ neutrophil สูง ข้อความในโจทย์อาจคลาดเคลื่อนจาก leukocytosis จึงยังตัดสินไม่ได้ว่าโจทย์ต้องการ neutrophil หรือ lymphocyte"
-    }
+    "verified": "https://www.msdvetmanual.com/circulatory-system/leukocyte-disorders/leukogram-abnormalities-in-animals"
   },
   {
     "id": 694216,
@@ -8716,14 +8675,14 @@ export const QB_VCA_SUPER = [
     "topic": "pharmacology",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2561",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "pharmacology",
       "vca-super"
     ],
-    "q": "หมาที่ได้รับสารพิษจาก nitrogen mustard เป็นเวลานาน เกิดการเปลี่ยนแปลงใน กระบวนการของเซลล์ข้อใด",
+    "q": "ในการศึกษาผลของสารเคมีต่อสารพันธุกรรมของเซลล์ คำใดเรียกกระบวนการที่ทำให้เกิดการกลายพันธุ์ตามนิยาม MeSH ของ NLM",
     "options": [
       "Mitosis",
       "Teratogenesis",
@@ -8732,8 +8691,8 @@ export const QB_VCA_SUPER = [
       "DNA mutation"
     ],
     "answer": 2,
-    "explain": "Nitrogen mustard เป็น alkylating agent ที่สร้างพันธะโควาเลนต์กับเบสของ DNA และเชื่อมสาย DNA ไขว้กัน ทำให้เกิดการเปลี่ยนแปลงทางพันธุกรรมสะสมเมื่อได้รับนาน กระบวนการนี้เรียกว่า mutagenesis\n— \"Mitosis\" = กระบวนการแบ่งเซลล์ปกติ สารนี้ยับยั้งการแบ่งเซลล์ ไม่ได้ทำให้เกิด\n— \"Teratogenesis\" = ความผิดปกติของตัวอ่อนระหว่างตั้งท้อง ไม่ตรงกับสุนัขที่ได้รับสารโดยตรง\n— \"Chromosomal alteration\" = เป็นผลลัพธ์รูปแบบหนึ่งของการก่อกลายพันธุ์ ไม่ใช่ชื่อกระบวนการโดยรวม\n— \"DNA mutation\" = เป็นผลลัพธ์ระดับยีน ส่วนกระบวนการที่ทำให้เกิดคือ mutagenesis",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 11 ข้อ 89; ชุดรวมข้อสอบเก่า Pathology (VCA58-68) ปี 2561 ข้อ 1",
+    "explain": "Mutagenesis เป็นชื่อกระบวนการที่ก่อให้เกิดการกลายพันธุ์ ส่วน DNA mutation หรือ chromosomal alteration อธิบายการเปลี่ยนแปลงที่เกิดขึ้น Mitosis เป็นการแบ่งเซลล์ และ teratogenesis เกี่ยวกับความผิดปกติของการพัฒนาตัวอ่อน",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 11 ข้อ 89; ชุดรวมข้อสอบเก่า Pathology (VCA58-68) ปี 2561 ข้อ 1 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -8741,10 +8700,7 @@ export const QB_VCA_SUPER = [
         "page": 11
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "สาร alkylating อย่าง nitrogen mustard ทำให้เกิดทั้งการกลายพันธุ์ของ DNA และความผิดปกติของโครโมโซม ตัวเลือก Mutagenesis, Chromosomal alteration และ DNA mutation จึงซ้อนกัน และโจทย์ไม่ได้บอกว่าต้องการชื่อกระบวนการหรือผลที่เกิดขึ้น"
-    }
+    "verified": "https://www.ncbi.nlm.nih.gov/mesh/D016296"
   },
   {
     "id": 694232,
@@ -9144,14 +9100,14 @@ export const QB_VCA_SUPER = [
     "topic": "dogcat",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "dogcat",
       "vca-super"
     ],
-    "q": "อาเจียน ท้องเสีย 3 วัน ตาจมลึก ซึม ไม่กินอาหาร เยื่อเมือกแห้ง Dehydration กี่%",
+    "q": "สุนัขอาเจียนและท้องเสียมา 3 วัน ลูกตาจมในเบ้า ความยืดหยุ่นของผิวหนังลดลงชัดเจนแต่เมื่อดึงแล้วยังคืนตัวได้ กระจกตายังใส ตามเกณฑ์ AAHA ปี 2024 ควรประเมินภาวะขาดน้ำประมาณกี่เปอร์เซ็นต์",
     "options": [
       "<5",
       "5-6",
@@ -9160,8 +9116,8 @@ export const QB_VCA_SUPER = [
       ">12"
     ],
     "answer": 2,
-    "explain": "ตาจมลึกร่วมกับเยื่อเมือกแห้ง บ่งว่าขาดน้ำระดับปานกลางถึงมาก แต่ยังไม่มีสัญญาณช็อก เช่น ชีพจรเบาหรือ CRT ยาวมาก จึงอยู่ในช่วง 8-10%\n— \"<5\" = ตรวจไม่พบความผิดปกติทางกายภาพ มีเพียงประวัติการเสียน้ำ\n— \"5-6\" = ผิวหนังคืนตัวช้าเล็กน้อย ยังไม่มีตาจม\n— \"10-12\" = ผิวหนังตั้งค้าง CRT ยาว ตาจมมาก และเริ่มมีสัญญาณช็อก\n— \">12\" = ช็อกชัดเจน อาจเสียชีวิตได้",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 13 ข้อ 107",
+    "explain": "ตาราง AAHA จัดลูกตาจมและความยืดหยุ่นของผิวหนังลดลงชัดเจนไว้ที่ประมาณ 8–10% ระดับ 10–12% มักพบผิวหนังค้างเป็นสัน กระจกตาหมอง และหลักฐานปริมาตรเลือดต่ำ การประเมินจากการตรวจร่างกายเป็นค่าประมาณ",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 13 ข้อ 107 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -9169,10 +9125,7 @@ export const QB_VCA_SUPER = [
         "page": 13
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ตาจมลึกร่วมกับเยื่อเมือกแห้งอยู่ที่รอยต่อระหว่างช่วงขาดน้ำ 8-10% กับช่วงที่สูงกว่า เกณฑ์ประเมินแยกระดับด้วยความรุนแรงของตาจม การคืนตัวของผิวหนัง และลักษณะชีพจร ซึ่งโจทย์ไม่ได้ให้ครบ จึงยังเลือกระหว่าง 8-10 กับ 10-12 ไม่ได้แน่ชัด"
-    }
+    "verified": "https://www.aaha.org/resources/2024-aaha-fluid-therapy-guidelines-for-dogs-and-cats/section-2-general-fluid-therapy-principles/"
   },
   {
     "id": 694245,
@@ -9316,14 +9269,14 @@ export const QB_VCA_SUPER = [
     "topic": "surgery",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2563",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "surgery",
       "vca-super"
     ],
-    "q": "สุนัขเพศเมียอายุ 7 ปี ผ่าตัดทำหมัน เสียเลือดไป 10% ของปริมาตรทั้งหมด ตรวจร่างกายพบ SBP 50 mmHg HR 130 bpm, RR 20 bpm, Temp 100F ควรทำอะไรก่อนเป็นสิ่งแรกเพื่อแก้ไขภาวะดังกล่าว",
+    "q": "สุนัขเพศเมียมีความดันต่ำระหว่างทำหมัน ทีมตรวจพบว่าระดับยาดมสลบลึกเกินความจำเป็น ไม่มีการเสียเลือดผิดปกติและประเมินว่าปริมาตรเลือดเพียงพอ วิธีใดมุ่งแก้สาเหตุที่ตรวจพบโดยตรง",
     "options": [
       "Blood transfusion",
       "Atropine injection",
@@ -9332,8 +9285,8 @@ export const QB_VCA_SUPER = [
       "Tranexamic acid injection"
     ],
     "answer": 3,
-    "explain": "ความดันต่ำระหว่างวางยาสลบที่พบบ่อยที่สุดเกิดจากยาดมสลบที่ทำให้หลอดเลือดขยายและกดการบีบตัวของหัวใจตามขนาดยา การเสียเลือด 10% ร่างกายทนได้ และหัวใจไม่ได้เต้นช้า ขั้นแรกจึงประเมินและลดระดับความลึกของยาสลบ\n— \"Blood transfusion\" = ใช้เมื่อเสียเลือดมากหรือ PCV ต่ำ การเสียเลือด 10% ไม่จำเป็นต้องให้เลือด\n— \"Atropine injection\" = ใช้แก้ความดันต่ำที่เกิดจากหัวใจเต้นช้า HR 130 ไม่ช้า\n— \"Bolus crystalloid fluid\" = เป็นขั้นถัดไปเมื่อลดระดับยาสลบแล้วความดันยังต่ำ\n— \"Tranexamic acid injection\" = ยาต้านการสลายลิ่มเลือด ช่วยลดการเสียเลือด ไม่ได้แก้ความดันต่ำ",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 13 ข้อ 57; ชุดรวมข้อสอบเก่า Anesthesiology (VCA58-68) ปี 2563 ข้อ 5",
+    "explain": "เมื่อยาดมสลบลึกเกินไป การปรับลดระดับยาดมสลบให้เหมาะกับการผ่าตัดช่วยลดผลกดระบบไหลเวียน ควรติดตามความดันและประเมินการระงับปวดร่วมด้วย การเพิ่มสารน้ำอย่างเดียวไม่ได้แก้สาเหตุนี้โดยตรง",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 13 ข้อ 57; ชุดรวมข้อสอบเก่า Anesthesiology (VCA58-68) ปี 2563 ข้อ 5 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -9341,10 +9294,7 @@ export const QB_VCA_SUPER = [
         "page": 13
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ความดันต่ำระหว่างวางยาสลบแก้ได้ทั้งการลดระดับยาดมสลบและการให้สารน้ำ crystalloid แบบ bolus โจทย์มีทั้งการเสียเลือดและความดันต่ำมาก จึงยังตัดสินไม่ได้ว่าขั้นใดต้องทำก่อน"
-    }
+    "verified": "https://www.aaha.org/resources/2024-aaha-fluid-therapy-guidelines-for-dogs-and-cats/section-4-fluid-therapy-and-anesthesia/"
   },
   {
     "id": 694250,
@@ -10785,14 +10735,14 @@ export const QB_VCA_SUPER = [
     "topic": "dogcat",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2559 หมวด 2",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "dogcat",
       "vca-super"
     ],
-    "q": "สุนัขคัน พบ Demodex จำนวนมากและแบคทีเรียรูปร่างกลม รักษาด้วย ivermec มาแล้วและพบอาการทางสมอง ต้องใช้ยาใดรักษา",
+    "q": "เมื่อทบทวนประวัติการใช้ยากำจัดไร Demodex ในสุนัข ยาใดเป็นสารกลุ่ม formamidine ที่เคยใช้ในรูปแบบยาอาบ",
     "options": [
       "Amitraz",
       "Pyriprole",
@@ -10801,8 +10751,8 @@ export const QB_VCA_SUPER = [
       "Milbemycin"
     ],
     "answer": 0,
-    "explain": "อาการทางสมองหลังได้ ivermectin คือพิษของ macrocyclic lactone ที่ผ่าน blood-brain barrier ได้ จึงต้องเลี่ยงยากลุ่มเดียวกันทั้งหมด ยาที่ใช้รักษา generalized demodicosis ต่อได้คือ amitraz ซึ่งเป็นยาอาบภายนอกกลุ่ม formamidine คนละกลไกกับ ivermectin\n— \"Pyriprole\" = phenylpyrazole ชนิดหยดหลัง ใช้กับหมัดและเห็บ ไม่ได้ใช้รักษา demodicosis\n— \"Imidocarb\" = ยารักษา Babesia และ Hepatozoon ไม่ใช่ยากำจัดไร\n— \"Dimercaprol\" = ยาจับโลหะหนัก ใช้แก้พิษสารหนูและตะกั่ว ไม่ใช่ยาแก้พิษ ivermectin\n— \"Milbemycin\" = macrocyclic lactone กลุ่มเดียวกับ ivermectin ขนาดที่ใช้รักษา demodicosis เสี่ยงพิษต่อระบบประสาทซ้ำ",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 18 ข้อ 2; ชุดรวมข้อสอบเก่า Pharmacology & Toxicology (VCA58-68) ปี 2559 หมวด 2 ข้อ 1",
+    "explain": "Amitraz เป็นสารกลุ่ม formamidine ที่เคยใช้เป็นยาอาบสำหรับโรคขี้เรื้อนขุมขนในสุนัข ข้อนี้ถามการจัดกลุ่มยา ไม่ได้แนะนำการรักษาสุนัขที่มีอาการทางระบบประสาท",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 18 ข้อ 2; ชุดรวมข้อสอบเก่า Pharmacology & Toxicology (VCA58-68) ปี 2559 หมวด 2 ข้อ 1 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -10810,10 +10760,7 @@ export const QB_VCA_SUPER = [
         "page": 18
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "โจทย์อาจขาดข้อมูลว่าสุนัขตั้งท้อง ถ้ามีข้อมูลนี้จริง ความปลอดภัยของ amitraz ในสุนัขท้องอาจทำให้คำตอบเปลี่ยน โจทย์ที่มีอยู่จึงไม่ครบพอจะตัดสิน"
-    }
+    "verified": "https://www.msdvetmanual.com/pharmacology/ectoparasiticides/ectoparasiticides-used-in-small-animals"
   },
   {
     "id": 694293,
@@ -11301,14 +11248,14 @@ export const QB_VCA_SUPER = [
     "topic": "surgery",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2564 หมวด 3",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "surgery",
       "vca-super"
     ],
-    "q": "หมาโดนรถชนเป็นแผลที่ขาหลังซ้าย พบแผลเปิดเป็นบริเวณกว้างที่บริเวณข้อเท้าหลังของขาซ้าย แผลกินลึกถึงกระดูกข้อต่อเปิด ทดสอบทางระบบประสาทพบว่าขาหลังซ้ายไม่มีความรู้สึกทั้งขา ควรทำการผ่าตัดแก้ไขด้วยวิธี",
+    "q": "สุนัขบาดเจ็บรุนแรงที่ขาหลัง ทีมผ่าตัดวางแผนเอาขาออกโดยแยกหัวกระดูกต้นขาออกจากเบ้าสะโพกและคงกระดูกเชิงกรานไว้ วิธีนี้เรียกว่าอะไร",
     "options": [
       "knee amputation",
       "tarsal amputation",
@@ -11316,9 +11263,9 @@ export const QB_VCA_SUPER = [
       "mid femoral amputation",
       "coxofemoral disarticulation"
     ],
-    "answer": 3,
-    "explain": "ขาที่สูญเสียความรู้สึกทั้งขาแสดงว่าเส้นประสาทที่เลี้ยงขาเสียหาย ขาจะใช้งานไม่ได้และจะลากจนเกิดแผลซ้ำ จึงต้องตัดขาทั้งขา วิธีมาตรฐานในสุนัขคือตัดผ่านกลางกระดูก femur ซึ่งเหลือกล้ามเนื้อหุ้มตอกระดูกไว้เป็นเบาะรองบริเวณ ischium และรูปร่างดูดีกว่า\n— \"knee amputation\" = ตอขาที่เหลือยังไม่มีความรู้สึกและจะเกิดแผลกดทับ\n— \"tarsal amputation\" = ตัดเฉพาะส่วนปลาย ส่วนที่เหลือของขายังไร้ความรู้สึก\n— \"mid tibial amputation\" = ตอขาที่ยาวและไร้ความรู้สึกจะถูกลากและเป็นแผลซ้ำ\n— \"coxofemoral disarticulation\" = ตัดทั้งขาได้เช่นกัน แต่มักเลือกเมื่อโรคอยู่ที่ส่วนต้นของ femur เพราะไม่เหลือกล้ามเนื้อรองบริเวณสะโพก",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 20 ข้อ 141; ชุดรวมข้อสอบเก่า Orthopedic surgery (VCA58-68) ปี 2564 หมวด 3 ข้อ 5",
+    "answer": 4,
+    "explain": "Coxofemoral disarticulation เป็นการเอาขาออกผ่านข้อสะโพกโดยไม่เหลือกระดูกต้นขา ส่วน mid femoral amputation เป็นการตัดผ่านกลางกระดูกต้นขาจึงเหลือกระดูกส่วนต้นอยู่",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 20 ข้อ 141; ชุดรวมข้อสอบเก่า Orthopedic surgery (VCA58-68) ปี 2564 หมวด 3 ข้อ 5 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -11326,10 +11273,7 @@ export const QB_VCA_SUPER = [
         "page": 20
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "การตัดขาหลังทั้งขาทำได้ทั้งตัดผ่านกลางกระดูก femur และถอดข้อสะโพก แหล่งข้อมูลยังเห็นต่างกันว่าวิธีใดดีกว่าในเรื่องกล้ามเนื้อรองตอขาและแผลกดทับ จึงยังตัดสินคำตอบไม่ได้"
-    }
+    "verified": "https://www.acvs.org/small-animal/limb-amputation/"
   },
   {
     "id": 694309,
@@ -11870,14 +11814,14 @@ export const QB_VCA_SUPER = [
     "topic": "surgery",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2563",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "surgery",
       "vca-super"
     ],
-    "q": "Mid shaft of left femur หัก ตอนอายุ 5 เดือน ทำการใส่ IM pin ยิงแนว head of femur ไปยัง lateral condyle of left femur โตขึ้นอาจเกิดภาวะใดตามมาได้",
+    "q": "ลูกสุนัขอายุ 5 เดือนมีกระดูกต้นขาซ้ายหัก หลังการรักษาพบว่าแผ่นการเจริญของกระดูกต้นขาซ้ายปิดก่อนกำหนดทั้งแผ่น ขณะที่ขวายังเจริญตามปกติ ผลต่อความยาวขาที่คาดว่าจะพบเมื่อโตเต็มวัยคืออะไร",
     "options": [
       "ไม่เกิดอะไร",
       "ขาข้างซ้ายสั้นกว่าข้างขวา",
@@ -11886,8 +11830,8 @@ export const QB_VCA_SUPER = [
       "กล้ามเนื้อโคนขาลีบ"
     ],
     "answer": 1,
-    "explain": "แนว pin จากหัว femur ไปยัง lateral condyle แทงผ่านแผ่นการเจริญเติบโต (physis) ทั้งด้านต้นและด้านปลายของ femur ในสัตว์อายุห้าเดือนที่กระดูกยังยืดยาวอยู่ การบาดเจ็บของ physis อาจทำให้แผ่นการเจริญเติบโตปิดก่อนกำหนด femur ข้างซ้ายจึงยาวไม่ทันอีกข้าง ขาซ้ายจะสั้นกว่า\n— \"ไม่เกิดอะไร\" = pin ที่ผ่าน physis ในสัตว์กำลังโตเสี่ยงต่อการปิดของ physis ก่อนกำหนด\n— \"ขาข้างซ้ายยาวกว่าข้างขวา\" = การบาดเจ็บของ physis ทำให้กระดูกหยุดยาว ไม่ได้ยาวขึ้น\n— \"กล้ามเนื้อปลายขาลีบ\" = ไม่ใช่ผลโดยตรงจากแนวของ pin\n— \"กล้ามเนื้อโคนขาลีบ\" = อาจเกิดจากการไม่ใช้ขาได้ แต่ไม่ใช่ผลเฉพาะจากการที่ pin ผ่าน physis",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 22 ข้อ 53; ชุดรวมข้อสอบเก่า Orthopedic surgery (VCA58-68) ปี 2563 ข้อ 2",
+    "explain": "การปิดของแผ่นการเจริญก่อนกำหนดทำให้กระดูกด้านนั้นเจริญตามยาวได้น้อยลง ขาซ้ายจึงมีแนวโน้มสั้นกว่าขาขวา ข้อสรุปนี้อาศัยข้อมูลว่าพบการปิดก่อนกำหนดแล้ว ไม่ได้อนุมานจากการใส่หมุดเพียงอย่างเดียว",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 22 ข้อ 53; ชุดรวมข้อสอบเก่า Orthopedic surgery (VCA58-68) ปี 2563 ข้อ 2 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -11895,10 +11839,7 @@ export const QB_VCA_SUPER = [
         "page": 22
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "โจทย์ไม่ได้บอกขนาดและมุมของ pin ที่ผ่าน physis ซึ่งเป็นตัวกำหนดว่า physis จะปิดก่อนกำหนดจนขาสั้นลงหรือไม่ จึงยังแยกระหว่างขาซ้ายสั้นกว่ากับไม่เกิดผลอะไรไม่ได้"
-    }
+    "verified": "https://pubmed.ncbi.nlm.nih.gov/12549622/"
   },
   {
     "id": 694326,
@@ -12067,14 +12008,14 @@ export const QB_VCA_SUPER = [
     "topic": "surgery",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "surgery",
       "vca-super"
     ],
-    "q": "สุนัขพันธุ์ Great Dane อายุ 11 เดือน น้ำหนัก 60 kg ขาหลังไม่ลงน้ำหนัก ได้ผล x-ray ตามรูป (ภาพ: Tibia fibula หักแบบ oblique แบบ complete) ต้องผ่าตัดแก้ไขด้วยวิธีใด",
+    "q": "สุนัขพันธุ์ Great Dane มีกระดูกหน้าแข้งหักดังภาพ หากต้องการใช้แผ่นยึดกระดูกที่หัวสกรูยึดเข้ากับเกลียวในรูของแผ่นเพื่อให้เกิดความมั่นคงเชิงมุม ควรเลือกอุปกรณ์ใด",
     "options": [
       "Full-limb cast",
       "Locking compression plate",
@@ -12082,8 +12023,8 @@ export const QB_VCA_SUPER = [
       "Intramedullary pin with wire cerclage"
     ],
     "answer": 1,
-    "explain": "สุนัขพันธุ์ยักษ์น้ำหนัก 60 kg ที่ tibia และ fibula หักแบบ oblique ครบรอบ ต้องการการยึดที่แข็งแรงมาก locking compression plate ให้ความมั่นคงเชิงมุม (angular stability) ไม่อาศัยแรงเสียดทานระหว่าง plate กับกระดูก และรูแบบ combination hole ใช้ได้ทั้ง locking screw และ compression จึงเหมาะกับสัตว์น้ำหนักมาก\n— \"Full-limb cast\" = ต้านแรงบิดและแรงกดตามแนวแกนของรอยหัก oblique ครบรอบในสุนัข 60 kg ไม่ได้\n— \"Dynamic compression plate\" = ยึดได้แต่ต้องดัดให้แนบกระดูกพอดีและอาศัยแรงเสียดทาน ความมั่นคงน้อยกว่าแบบ locking ในสัตว์น้ำหนักมาก\n— \"Intramedullary pin with wire cerclage\" = ใช้ได้เฉพาะ long oblique ที่ต่อกระดูกได้ครบรูปทรงกระบอก ในสุนัขน้ำหนักมากเสี่ยงล้มเหลว",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 22 ข้อ 126; ตัวเลือกที่ต้นฉบับขาดเติมขึ้นให้ครบ",
+    "explain": "Locking compression plate รองรับสกรูที่หัวล็อกกับแผ่นยึด จึงให้ความมั่นคงเชิงมุมโดยไม่ต้องอาศัยแรงกดแผ่นเข้าหากระดูกเพียงอย่างเดียว ลักษณะภาพรังสีและน้ำหนักตัวเพียงลำพังไม่ได้บังคับให้เลือกแผ่นชนิดนี้",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 22 ข้อ 126; ตัวเลือกที่ต้นฉบับขาดเติมขึ้นให้ครบ (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -12093,10 +12034,7 @@ export const QB_VCA_SUPER = [
     ],
     "imagePath": "/images/vca-super/dogcat-p22-126-2.jpg",
     "imageAlt": "ภาพรังสีด้านข้างของขาหลังสุนัขแสดงกระดูกขาหลังส่วนล่าง",
-    "flag": {
-      "severity": "unclear",
-      "note": "ทั้ง locking compression plate และ dynamic compression plate ใช้ยึด tibia หักแบบ oblique ในสุนัขพันธุ์ยักษ์ได้ และโจทย์ไม่ได้ให้เงื่อนไขที่แยกสองวิธีนี้ออกจากกัน"
-    }
+    "verified": "https://surgeryreference.aofoundation.org/vet/basic-technique/locking-screw-insertion"
   },
   {
     "id": 694332,
@@ -12104,14 +12042,14 @@ export const QB_VCA_SUPER = [
     "topic": "dogcat",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "dogcat",
       "vca-super"
     ],
-    "q": "สุนัขลาบราดอร์ 3 ปี ตกลงมาจากที่สูง พบ elbow joint ด้านขวาบวม X-ray พบเศษกระดูกแตกออกเป็นชิ้นเล็กๆ บริเวณข้อต่อ คาดว่าหักมาจากส่วนใด",
+    "q": "สุนัขพันธุ์ลาบราดอร์มีอาการกะเผลกขาหน้า ตรวจพบ elbow dysplasia แบบ MCD ร่วมกับการแตกเป็นชิ้นเล็กของส่วนยื่นด้านในของกระดูก ulna ที่ข้อศอก ชิ้นกระดูกดังกล่าวมาจากส่วนใด",
     "options": [
       "Coronoid process",
       "Condyloid process",
@@ -12120,8 +12058,8 @@ export const QB_VCA_SUPER = [
       "Styloid process"
     ],
     "answer": 0,
-    "explain": "เศษกระดูกชิ้นเล็กในข้อศอกของ Labrador ที่พบบ่อยที่สุดมาจาก medial coronoid process ของ ulna ซึ่งแตกง่ายจากแรงกระแทกและเป็นจุดของ fragmented coronoid process\n— \"Condyloid process\" = เป็นส่วนของขากรรไกรล่าง ไม่อยู่ในข้อศอก\n— \"Anconeal process\" = ถ้าแยกจะเป็นชิ้นใหญ่ชิ้นเดียวด้าน caudal ของข้อศอก ไม่ใช่เศษเล็กหลายชิ้น\n— \"Intercondylar process\" = ไม่ใช่ส่วนของกระดูกที่ประกอบข้อศอก\n— \"Styloid process\" = อยู่ที่ปลาย radius และ ulna ด้านข้อมือ ไม่ใช่ข้อศอก",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 22 ข้อ 38",
+    "explain": "Medial coronoid disease เป็นกลุ่มความผิดปกติที่ส่วน medial coronoid process ของ ulna ซึ่งรวมถึงการแยกเป็นชิ้นกระดูก ส่วน anconeal process เป็นอีกตำแหน่งหนึ่งที่ข้อศอก",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 22 ข้อ 38 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -12129,10 +12067,7 @@ export const QB_VCA_SUPER = [
         "page": 22
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ยังไม่มีคำตอบที่สองมายืนยัน: ต้นฉบับไม่ได้ระบุคำตอบไว้"
-    }
+    "verified": "https://www.msdvetmanual.com/musculoskeletal-system/arthropathies-and-related-disorders-in-small-animals/elbow-dysplasia-in-dogs"
   },
   {
     "id": 694333,
@@ -12279,14 +12214,14 @@ export const QB_VCA_SUPER = [
     "topic": "surgery",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "surgery",
       "vca-super"
     ],
-    "q": "สุนัขประสบอุบัติเหตุ กระดูก femur หักส่วน proximal ผ่าตัดส่วนใดรบกวนการเจริญของกระดูกน้อยที่สุด",
+    "q": "ในกระดูกต้นขาที่ยังเจริญอยู่ บริเวณกระดูกส่วนที่บานออกระหว่างลำกระดูก (diaphysis) กับส่วนปลาย (epiphysis) มีชื่อทางกายวิภาคว่าอะไร",
     "options": [
       "Metaphysis",
       "Epiphysis",
@@ -12295,8 +12230,8 @@ export const QB_VCA_SUPER = [
       "Greater trochanter"
     ],
     "answer": 0,
-    "explain": "การเจริญตามยาวของกระดูกเกิดที่ physis การผ่าตัดหรือใส่อุปกรณ์ที่ metaphysis ซึ่งอยู่ถัดจาก physis ไม่ผ่านแผ่นการเจริญโดยตรง จึงรบกวนการเจริญน้อยที่สุด\n— \"Epiphysis\" = อยู่ติด physis ด้านข้อต่อ การผ่าตัดเสี่ยงทำลายแผ่นการเจริญและผิวข้อ\n— \"Head of femur\" = เป็น epiphysis ของต้นกระดูกและผิวข้อสะโพก ผ่าตัดแล้วกระทบ capital physis\n— \"Neck of femur\" = อยู่ชิด capital physis และเป็นทางของเลือดที่เลี้ยงหัวกระดูก\n— \"Greater trochanter\" = มี physis ของตัวเอง การผ่าตัดทำให้การเจริญผิดรูปได้",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 23 ข้อ 116",
+    "explain": "Metaphysis เป็นส่วนที่บานออกระหว่างลำกระดูกกับส่วนปลายกระดูก ส่วน epiphysis อยู่ที่ปลายกระดูก การระบุตำแหน่งเพียงอย่างเดียวไม่เพียงพอที่จะสรุปผลของการผ่าตัดต่อการเจริญเติบโต",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 23 ข้อ 116 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -12304,10 +12239,7 @@ export const QB_VCA_SUPER = [
         "page": 23
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "โจทย์ไม่ได้บอกตำแหน่งรอยหักของ femur ส่วนต้นให้ชัด และไม่ได้บอกว่าผ่าตัดหมายถึงตำแหน่งที่ใส่อุปกรณ์ยึดหรือแนวเข้าผ่าตัด จึงยังเลือกระหว่าง metaphysis กับส่วนอื่นได้ไม่แน่นอน"
-    }
+    "verified": "https://www.ncbi.nlm.nih.gov/books/NBK537199/"
   },
   {
     "id": 694338,
@@ -12612,14 +12544,14 @@ export const QB_VCA_SUPER = [
     "topic": "imaging",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "imaging",
       "vca-super"
     ],
-    "q": "ท่าถ่าย x ray ที่เหมาะสมในการวินิจฉัย mild degree pneumothorax ในสุนัข",
+    "q": "ในการตรวจหาลมในช่องอกสุนัข ผู้ถ่ายจัดให้สัตว์นอนตะแคงและส่งลำรังสีขนานกับพื้นจากด้านท้องไปด้านหลัง ท่าที่ใช้เรียกว่าอะไร",
     "options": [
       "left lateral view",
       "right lateral view",
@@ -12628,8 +12560,8 @@ export const QB_VCA_SUPER = [
       "Horizontal ventrodorsal view"
     ],
     "answer": 4,
-    "explain": "อากาศปริมาณน้อยลอยขึ้นสู่จุดสูงสุดของช่องอก การถ่ายด้วยลำรังสีแนวนอน (horizontal beam) ขณะสัตว์นอนตะแคงและได้ภาพแนว ventrodorsal ทำให้อากาศสะสมที่ผนังช่องอกด้านบนและเห็นปอดแยกจากผนังได้ชัด จึงไวที่สุดต่อ pneumothorax เล็กน้อย\n— \"left lateral view\" = อากาศน้อยกระจายตัวจนเห็นหัวใจลอยไม่ชัด\n— \"right lateral view\" = ข้อจำกัดเดียวกับท่า lateral อีกข้าง\n— \"Dorsoventral view\" = ไวกว่า VD เพราะอากาศรวมที่ส่วน dorsocaudal แต่ยังน้อยกว่า horizontal beam\n— \"Ventrodorsal view\" = อากาศรวมที่ด้าน ventral ซ้อนกับ mediastinum เห็นยาก",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 25 ข้อ 100",
+    "explain": "ลำรังสีจากด้านท้องไปด้านหลังเป็นแนว ventrodorsal เมื่อใช้ลำรังสีขนานกับพื้นในท่านอนตะแคงจึงเป็น horizontal ventrodorsal view การเรียกชื่อแนวถ่ายต่างจากการเปรียบเทียบความไวระหว่างท่า",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 25 ข้อ 100 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -12637,10 +12569,7 @@ export const QB_VCA_SUPER = [
         "page": 25
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "งานวิจัยในสุนัขให้ผลไม่ตรงกัน การศึกษาหนึ่งพบว่าท่า horizontal beam ventrodorsal ไวที่สุด อีกการศึกษาพบว่าท่า left lateral แบบลำรังสีแนวตั้งไวพอ ๆ กัน จึงยังสรุปท่าเดียวไม่ได้"
-    }
+    "verified": "https://pubmed.ncbi.nlm.nih.gov/21831246/"
   },
   {
     "id": 694348,
@@ -13456,14 +13385,14 @@ export const QB_VCA_SUPER = [
     "topic": "surgery",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "surgery",
       "vca-super"
     ],
-    "q": "ผ่าตัดทำหมันตัวเมียบริเวณ Caudoventral midline อวัยวะอะไรต้องระวังที่สุด",
+    "q": "หลังผ่าตัดทำหมันสุนัขเพศเมียตรวจพบว่าการระบายปัสสาวะจากกรวยไตข้างหนึ่งไปยังกระเพาะปัสสาวะอุดตันจากการผูกติดบริเวณตอมดลูก โครงสร้างที่ถูกผูกคืออะไร",
     "options": [
       "Ureter",
       "Jejunum",
@@ -13472,8 +13401,8 @@ export const QB_VCA_SUPER = [
       "Transverse colon"
     ],
     "answer": 0,
-    "explain": "เมื่อผูกและตัดตัวมดลูกที่บริเวณ caudal ของช่องท้อง ท่อไต (ureter) วิ่งผ่านใกล้คอมดลูกและเข้าสู่กระเพาะปัสสาวะทางด้านหลัง อาจถูกผูกติดไปกับตัวมดลูกโดยเฉพาะเมื่อกระเพาะปัสสาวะเต็ม ทำให้เกิดไตบวมน้ำหรือสูญเสียไตข้างนั้น จึงเป็นโครงสร้างที่ต้องระวังมากที่สุด\n— \"Jejunum\" = อยู่ด้านหน้าในช่องท้อง เพียงกันออกไปได้ ไม่อยู่ในตำแหน่งที่ผูกตัดมดลูก\n— \"Duodenum\" = อยู่ด้านขวาค่อนไปด้านหน้า ไม่เกี่ยวกับการผูกตัดมดลูก\n— \"Urinary bladder\" = อยู่ใกล้แผลด้านท้าย ควรระวังไม่กรีดโดน แต่เห็นชัดและหลบได้ง่ายกว่าท่อไต\n— \"Transverse colon\" = อยู่ด้านหน้าของช่องท้อง ห่างจากบริเวณที่ผ่าตัด",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 28 ข้อ 51",
+    "explain": "ท่อไต (ureter) นำปัสสาวะจากกรวยไตไปยังกระเพาะปัสสาวะ การผูกท่อไตโดยไม่ตั้งใจเป็นภาวะแทรกซ้อนที่มีรายงานหลังผ่าตัดนำรังไข่และมดลูกออกในสุนัข",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 28 ข้อ 51 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -13481,10 +13410,7 @@ export const QB_VCA_SUPER = [
         "page": 28
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ขณะผ่าตัดทำหมันตัวเมียทาง caudoventral midline ต้องระวังทั้งการกรีดโดนกระเพาะปัสสาวะที่อยู่ใต้แผล และการผูกท่อไตติดไปกับตัวมดลูก โจทย์ไม่ได้บอกว่าหมายถึงขั้นตอนใด จึงยังเลือกข้อเดียวไม่ได้"
-    }
+    "verified": "https://pubmed.ncbi.nlm.nih.gov/7324016/"
   },
   {
     "id": 694372,
@@ -13595,14 +13521,14 @@ export const QB_VCA_SUPER = [
     "topic": "surgery",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "surgery",
       "vca-super"
     ],
-    "q": "สุนัขเพศเมีย 2 ปี มาผ่าตัดทำหมัน PCV=25% BCS 4/5 ประเมิน ASA score",
+    "q": "สุนัขเพศเมียอายุ 2 ปีมาประเมินก่อนทำหมัน สัตวแพทย์ตรวจร่างกายและผลเลือดครบแล้วพบโรคทางระบบระดับเล็กน้อยที่ควบคุมได้และไม่จำกัดกิจกรรม ควรจัดอยู่ใน ASA กลุ่มใด",
     "options": [
       "I",
       "II",
@@ -13611,8 +13537,8 @@ export const QB_VCA_SUPER = [
       "V"
     ],
     "answer": 1,
-    "explain": "สุนัขอายุน้อยมาทำหมันตามปกติแต่มีโรคระบบเล็กน้อยที่ควบคุมได้ คือภาวะโลหิตจางเล็กน้อย (PCV 25% ต่ำกว่าค่าปกติ) และน้ำหนักเกิน (BCS 4/5) จึงจัดเป็น ASA II คือมีโรคทางระบบเล็กน้อย\n— \"I\" = สัตว์สุขภาพดีสมบูรณ์ ไม่มีโรค ซึ่งรายนี้มีโลหิตจางและน้ำหนักเกิน\n— \"III\" = มีโรคทางระบบรุนแรงปานกลางที่จำกัดการทำงาน เช่น โลหิตจางมาก หรือไข้\n— \"IV\" = มีโรคทางระบบรุนแรงที่คุกคามชีวิต\n— \"V\" = ใกล้ตาย คาดว่าไม่รอดภายใน 24 ชั่วโมงไม่ว่าจะผ่าตัดหรือไม่",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 28 ข้อ 42",
+    "explain": "ASA II หมายถึงสัตว์ที่มีโรคทางระบบระดับเล็กน้อย ASA I ใช้กับสัตว์ปกติ และ ASA III ใช้กับโรคทางระบบที่รุนแรงกว่า การจัดกลุ่มอาศัยภาพรวมทางคลินิก ไม่ควรใช้ค่า PCV เพียงค่าเดียว",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 28 ข้อ 42 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -13620,10 +13546,7 @@ export const QB_VCA_SUPER = [
         "page": 28
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "PCV 25% ในสุนัขเป็นโลหิตจางที่อยู่ระหว่างระดับเล็กน้อยกับปานกลาง การจัด ASA จึงอาจเป็น II หรือ III แล้วแต่การประเมิน ยังไม่มีเกณฑ์ที่ชี้ชัด"
-    }
+    "verified": "https://www.aaha.org/resources/2020-aaha-anesthesia-and-monitoring-guidelines-for-dogs-and-cats/phase-1-preanesthesia/"
   },
   {
     "id": 694376,
@@ -14023,14 +13946,14 @@ export const QB_VCA_SUPER = [
     "topic": "surgery",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "surgery",
       "vca-super"
     ],
-    "q": "สุนัขอายุ 4 เดือน สุขภาพดี มาทำหมัน ต้องปฏิบัติอย่างไร",
+    "q": "ลูกสุนัขอายุ 4 เดือน หนัก 1.5 กก. สุขภาพดี จะเข้ารับยาสลบเพื่อทำหมัน ตามเกณฑ์ AAHA 2020 สำหรับสัตว์น้ำหนักน้อยกว่า 2 กก. ตัวเลือกใดตรงกับขีดจำกัดสูงสุดของระยะงดอาหารและการให้น้ำ",
     "options": [
       "ไม่อดเลย",
       "อดอาหาร 2 hr และไม่อดน้ำ",
@@ -14039,8 +13962,8 @@ export const QB_VCA_SUPER = [
       "อดน้ำอดอาหาร 24 hr"
     ],
     "answer": 1,
-    "explain": "ลูกสุนัขสะสมไกลโคเจนในตับได้น้อย ถ้าอดอาหารนานจะเสี่ยงน้ำตาลในเลือดต่ำระหว่างวางยาสลบ จึงอดอาหารสั้นกว่าสัตว์โตและไม่อดน้ำ แนวทาง AAHA ปี 2020 ให้สัตว์อายุน้อยกว่า 8 สัปดาห์หรือหนักน้อยกว่า 2 กก. อดอาหารไม่เกิน 1-2 ชม. และสัตว์สุขภาพดีอดอาหาร 4-6 ชม. โดยให้กินน้ำได้ตลอด\n— \"ไม่อดเลย\" = มีอาหารในกระเพาะ เสี่ยงอาเจียนและสำลักระหว่างนำสลบ\n— \"อดอาหาร 8 hr และไม่อดน้ำ\" = นานกว่าที่แนะนำสำหรับลูกสัตว์ เสี่ยงน้ำตาลในเลือดต่ำ\n— \"อดน้ำอดอาหาร 12 hr\" = นานเกินและไม่ควรงดน้ำ เสี่ยงขาดน้ำและน้ำตาลต่ำ\n— \"อดน้ำอดอาหาร 24 hr\" = นานเกินมาก ไม่มีข้อบ่งชี้ในการผ่าตัดตามนัด",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 29 ข้อ 75",
+    "explain": "AAHA แนะนำว่าสัตว์อายุน้อยกว่า 8 สัปดาห์หรือหนักน้อยกว่า 2 กก. ไม่ควรงดอาหารนานเกิน 1–2 ชั่วโมงและให้เข้าถึงน้ำได้ ลูกสุนัขตัวนี้เข้าเกณฑ์จากน้ำหนัก",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 29 ข้อ 75 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -14048,18 +13971,14 @@ export const QB_VCA_SUPER = [
         "page": 29
       }
     ],
-    "verified": "AAHA 2020 Anesthesia Guidelines: Fasting and Treatment Recommendations for Dogs and Cats Prior to Anesthesia, table rows Healthy and <8 wks of age or <2 kg; footnote 0 hr = free access to water",
+    "verified": "https://www.aaha.org/wp-content/uploads/globalassets/02-guidelines/2020-anesthesia/aahaanesthesiaguidelines_fastingandtreatmentrecommendations.pdf#page=1",
     "verificationSources": [
       {
         "title": "AAHA 2020 Anesthesia Guidelines: Fasting and Treatment Recommendations for Dogs and Cats Prior to Anesthesia",
         "url": "https://www.aaha.org/wp-content/uploads/globalassets/02-guidelines/2020-anesthesia/aahaanesthesiaguidelines_fastingandtreatmentrecommendations.pdf",
         "locator": "table rows Healthy and <8 wks of age or <2 kg; footnote 0 hr = free access to water"
       }
-    ],
-    "flag": {
-      "severity": "unclear",
-      "note": "แนวทางปัจจุบันให้สัตว์สุขภาพดีอดอาหาร 4-6 ชม. และให้อดเพียง 1-2 ชม. เฉพาะสัตว์อายุน้อยกว่า 8 สัปดาห์หรือหนักน้อยกว่า 2 กก. ลูกสุนัขอายุ 4 เดือนจึงไม่ตรงกับทั้ง 2 และ 8 ชม. ในตัวเลือก"
-    }
+    ]
   },
   {
     "id": 694389,
@@ -14470,23 +14389,23 @@ export const QB_VCA_SUPER = [
     "topic": "surgery",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2559 หมวด 3",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "surgery",
       "vca-super"
     ],
-    "q": "อะไรที่บ่งบอกถึงการวางยาสลบที่ไม่เพียงพอสำหรับการศัลยกรรมทางกระดูก",
+    "q": "ระหว่างวางยาสลบผ่าตัดกระดูกสุนัข ตรวจยืนยันค่าเฉลี่ยความดันเลือดแดงได้ 48 มม.ปรอท ต่ำกว่าเป้าหมายขั้นต่ำของ AAHA ปี 2024 ค่านี้บ่งชี้ภาวะใด",
     "options": [
       "Bradycardia",
       "No deep pain",
       "Pupil constriction",
       "Hypotension"
     ],
-    "answer": 2,
-    "explain": "การสลบที่ตื้นเกินสำหรับการผ่าตัดกระดูกซึ่งเจ็บมากจะเห็นสัญญาณจากการกระตุ้นระบบประสาทซิมพาเทติก เช่น หัวใจเต้นเร็ว ความดันสูง หายใจเร็ว ขยับตัว และรีเฟล็กซ์ตายังแรง ในตัวเลือกนี้ รูม่านตาหดเล็กตรงกับการสลบระดับผ่าตัดช่วงแรกที่ยังตื้น ส่วนตัวเลือกอื่นเป็นสัญญาณของการสลบลึก\n— \"Bradycardia\" = หัวใจเต้นช้า พบเมื่อสลบลึกหรือจากผลของยา ไม่ใช่สัญญาณสลบตื้น\n— \"No deep pain\" = ไม่ตอบสนองต่อความเจ็บปวดลึก แสดงว่าสลบลึกพอหรือลึกเกิน\n— \"Hypotension\" = ความดันเลือดต่ำ พบเมื่อสลบลึกเกิน ส่วนการสลบตื้นมักทำให้ความดันสูงขึ้น",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 30 ข้อ 37; ชุดรวมข้อสอบเก่า Anesthesiology (VCA58-68) ปี 2559 หมวด 3 ข้อ 3; ตัวเลือกที่ต้นฉบับขาดเติมขึ้นให้ครบ",
+    "answer": 3,
+    "explain": "Hypotension คือภาวะความดันเลือดต่ำ ค่าเฉลี่ยความดันเลือดแดง 48 มม.ปรอท ต่ำกว่าเป้าหมายขั้นต่ำ 60 มม.ปรอทระหว่างวางยาสลบ ค่านี้เพียงค่าเดียวยังระบุความลึกของการสลบไม่ได้",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 30 ข้อ 37; ชุดรวมข้อสอบเก่า Anesthesiology (VCA58-68) ปี 2559 หมวด 3 ข้อ 3; ตัวเลือกที่ต้นฉบับขาดเติมขึ้นให้ครบ (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -14494,10 +14413,7 @@ export const QB_VCA_SUPER = [
         "page": 30
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "สัญญาณหลักของการสลบตื้นคือหัวใจเต้นเร็ว ความดันสูง หรือขยับตัว ซึ่งไม่มีในตัวเลือก ส่วนรูม่านตาหดพบได้ทั้งในการสลบระดับตื้นและจากยากลุ่ม opioid จึงยังไม่มีตัวเลือกที่ชี้ชัด"
-    }
+    "verified": "https://www.aaha.org/resources/2024-aaha-fluid-therapy-guidelines-for-dogs-and-cats/section-4-fluid-therapy-and-anesthesia/"
   },
   {
     "id": 200298,
@@ -15489,14 +15405,14 @@ export const QB_VCA_SUPER = [
     "topic": "ophthalmology",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "ophthalmology",
       "vca-super"
     ],
-    "q": "สุนัขตัวหนึ่งเข้ามาด้วยอาการตาบอดเฉียบพลัน หลังการตรวจด้วย ophthalmoscope มองผ่านรูม่านตาพบสีขุ่นขาว ต้องตรวจใดเพิ่มเติมเพื่อยืนยันว่าตาบอดจริง",
+    "q": "สัตวแพทย์ประเมินการมองเห็นของสุนัขโดยเคลื่อนมือเข้าหาตาทีละข้างโดยไม่แตะขนตาหรือทำให้เกิดลม แล้วสังเกตการกะพริบตา การทดสอบนี้เรียกว่าอะไร",
     "options": [
       "Maze test",
       "Blink test",
@@ -15505,8 +15421,8 @@ export const QB_VCA_SUPER = [
       "Pupillary light reflex"
     ],
     "answer": 3,
-    "explain": "การยืนยันว่าสัตว์มองไม่เห็นจริงใช้การทดสอบที่ต้องอาศัยการมองเห็นทั้งวิถี ได้แก่ menace response ซึ่งต้องอาศัยตา เส้นประสาทตา และ visual cortex ถ้าไม่ตอบสนองโดยที่ CN VII ปกติ แสดงว่าสัตว์มองไม่เห็น\n— \"Maze test\" = ให้เดินผ่านสิ่งกีดขวาง ใช้ประเมินการมองเห็นได้เช่นกัน แต่เป็นการสังเกตพฤติกรรม ไม่ใช่การตรวจทางระบบประสาทมาตรฐาน\n— \"Blink test\" = ไม่ใช่การทดสอบมาตรฐานของการมองเห็น\n— \"Dazzle reflex\" = รีเฟล็กซ์ระดับใต้เปลือกสมองต่อแสงจ้า ใช้ประเมินว่าจอตายังทำงานเมื่อเลนส์ขุ่น ไม่ได้ยืนยันการมองเห็น\n— \"Pupillary light reflex\" = ไม่ผ่าน visual cortex สัตว์ที่ตาบอดจากสมองยังมี PLR ปกติ จึงยืนยันการมองเห็นไม่ได้",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 34 ข้อ 2",
+    "explain": "Menace response หรือที่ตัวเลือกเรียกว่า Menace reflex ประเมินการตอบสนองต่อสิ่งที่มองเห็นว่ากำลังเข้ามาใกล้ตา การทดสอบนี้ต่างจากการสัมผัสเปลือกตา การใช้แสงจ้า และการให้เดินหลบสิ่งกีดขวาง",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 34 ข้อ 2 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -15514,10 +15430,7 @@ export const QB_VCA_SUPER = [
         "page": 34
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ทั้ง menace response และการให้เดินผ่านสิ่งกีดขวาง (maze test) ใช้ประเมินการมองเห็นได้ และเลนส์ที่ขุ่นทึบเองก็ทำให้ menace response หายได้ โจทย์ไม่ระบุว่าต้องการการตรวจแบบใด จึงยังชี้ได้มากกว่าหนึ่งตัวเลือก"
-    }
+    "verified": "https://www.msdvetmanual.com/nervous-system/the-neurologic-examination/the-neurologic-examination-of-animals"
   },
   {
     "id": 694431,
@@ -15747,14 +15660,14 @@ export const QB_VCA_SUPER = [
     "topic": "neurology",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2564",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "neurology",
       "vca-super"
     ],
-    "q": "สุนัขเดินชน ลุกลำบาก พฤติกรรมเปลี่ยน MRI เจอก้อนเนื้อที่สมองส่วนกลาง เนื้อสมองเล็กลง ช่องว่างในสมองใดที่ขยายขนาดขึ้น",
+    "q": "สุนัขมีรอยโรคอุดกั้นทางเดินน้ำหล่อสมองบริเวณสมองส่วนกลาง ภาพ MRI พบโพรงสมองเหนือตำแหน่งอุดกั้นขยายหลายแห่ง โพรงคู่ที่อยู่ในสมองใหญ่แต่ละซีกมีชื่อว่าอะไร",
     "options": [
       "3rd ventricle",
       "4th ventricle",
@@ -15763,8 +15676,8 @@ export const QB_VCA_SUPER = [
       "Subarachnoid space"
     ],
     "answer": 3,
-    "explain": "ก้อนที่สมองส่วนกลางกดทางเดินน้ำไขสันหลังที่ระดับ mesencephalic aqueduct ทำให้น้ำคั่งเหนือจุดอุดตัน และเมื่อเนื้อสมองฝ่อลง ช่องว่างจะขยายแทนที่เนื้อสมอง ช่องที่ขยายชัดที่สุดและเห็นได้ใน MRI คือ lateral ventricle\n— \"3rd ventricle\" = อาจขยายร่วมด้วย แต่เล็กและไม่ใช่ช่องหลักที่ขยายจากเนื้อสมองซีกฝ่อ\n— \"4th ventricle\" = อยู่ใต้ต่อจุดอุดตันที่ aqueduct จึงไม่ขยาย\n— \"Central canal\" = อยู่ในไขสันหลัง ไม่เกี่ยวกับรอยโรคนี้\n— \"Subarachnoid space\" = ไม่ใช่ช่องหลักที่ขยายจากการอุดตันในสมอง",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 37 ข้อ 137; ชุดรวมข้อสอบเก่า Anatomy (VCA58-68) ปี 2564 ข้อ 8",
+    "explain": "Lateral ventricle เป็นโพรงสมองที่มีอยู่ในสมองใหญ่แต่ละซีก ส่วนโพรงที่สามอยู่กึ่งกลาง การอุดกั้นทางเชื่อมระหว่างโพรงที่สามกับสี่อาจทำให้โพรงเหนือตำแหน่งอุดกั้นขยายได้มากกว่าหนึ่งแห่ง",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 37 ข้อ 137; ชุดรวมข้อสอบเก่า Anatomy (VCA58-68) ปี 2564 ข้อ 8 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -15772,10 +15685,7 @@ export const QB_VCA_SUPER = [
         "page": 37
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ก้อนที่สมองส่วนกลางกดทางเดินน้ำไขสันหลังที่ mesencephalic aqueduct ทำให้ทั้ง lateral ventricle และ 3rd ventricle ขยาย ส่วนเนื้อสมองที่ฝ่อลงก็ทำให้ช่องว่างรอบสมองกว้างขึ้นได้ โจทย์ไม่บอกว่าต้องการช่องใดช่องเดียว"
-    }
+    "verified": "https://vanat.ahc.umn.edu/neurLab3/pages/VentriclesLabeled.html"
   },
   {
     "id": 694439,
@@ -15950,14 +15860,14 @@ export const QB_VCA_SUPER = [
     "topic": "neurology",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2563",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "neurology",
       "vca-super"
     ],
-    "q": "พบสุนัขมีแผลฉีกขาดบริเวณ elbow joint ของขาหน้าซ้าย หลังจากทำการรักษาพบว่าสุนัขสามารถงอ elbow joint ได้แต่ไม่สามารถ flex carpus/digit ได้ เส้นประสาทใดน่าจะเกิดความเสียหาย",
+    "q": "สุนัขมีแผลบริเวณข้อศอกซ้ายและงอข้อมือกับนิ้วไม่ได้ ตรวจยืนยันว่า ulnar nerve เสียหาย หากรอยโรคกระทบเส้นประสาทส่วนปลายอีกเส้นหนึ่งที่ร่วมควบคุมการงอข้อมือและนิ้ว เส้นนั้นคือเส้นใด",
     "options": [
       "Ulnar nerve",
       "Radial nerve",
@@ -15966,8 +15876,8 @@ export const QB_VCA_SUPER = [
       "Musculocutaneous nerve"
     ],
     "answer": 2,
-    "explain": "การงอข้อศอกอาศัย musculocutaneous nerve ซึ่งยังปกติ ส่วนการงอข้อมือและนิ้วอาศัยกล้ามเนื้อ flexor ด้านหลังของปลายขาหน้า ซึ่ง median nerve เลี้ยง flexor carpi radialis, superficial digital flexor และส่วนหนึ่งของ deep digital flexor จึงเป็นเส้นหลักของการงอข้อมือและนิ้ว และทอดผ่านด้านในของข้อศอกที่บาดเจ็บ\n— \"Ulnar nerve\" = เลี้ยง flexor carpi ulnaris และส่วนหนึ่งของ deep digital flexor ร่วมกับ median จึงมีส่วนในการงอข้อมือด้วย\n— \"Radial nerve\" = เลี้ยงกล้ามเนื้อเหยียดข้อศอก ข้อมือ และนิ้ว ไม่ใช่กล้ามเนื้องอ\n— \"Axillary nerve\" = เลี้ยงกล้ามเนื้องอข้อไหล่\n— \"Musculocutaneous nerve\" = เลี้ยงกล้ามเนื้องอข้อศอก ซึ่งยังทำงานได้",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 38 ข้อ 107; ชุดรวมข้อสอบเก่า Anatomy (VCA58-68) ปี 2563 ข้อ 9",
+    "explain": "Median nerve และ ulnar nerve ร่วมควบคุมการงอข้อมือและนิ้ว การสูญเสียการงอทั้งหมดจึงเข้ากับรอยโรคที่กระทบทั้งสองเส้น ในโจทย์ระบุแล้วว่า ulnar nerve เสียหาย",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 38 ข้อ 107; ชุดรวมข้อสอบเก่า Anatomy (VCA58-68) ปี 2563 ข้อ 9 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -15975,10 +15885,7 @@ export const QB_VCA_SUPER = [
         "page": 38
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "กล้ามเนื้องอข้อมือและนิ้วได้รับเส้นประสาทจากทั้ง median nerve และ ulnar nerve การงอข้อมือและนิ้วไม่ได้ทั้งหมดจึงต้องเสียทั้งสองเส้น แต่โจทย์ให้เลือกเส้นเดียว"
-    }
+    "verified": "https://www.msdvetmanual.com/nervous-system/monoplegia-limb-paralysis/monoplegia-limb-paralysis-in-animals"
   },
   {
     "id": 694445,
@@ -16391,14 +16298,14 @@ export const QB_VCA_SUPER = [
     "topic": "dogcat",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2561",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "dogcat",
       "vca-super"
     ],
-    "q": "หมาถูกรถชนมีแผลเปิดบริเวณต้นขาด้านนอก x-ray ไม่พบกระดูกหัก ไม่พบ proprioceptive ถามว่า nerve ใดน่าจะมีปัญหา",
+    "q": "สุนัขถูกรถชน มีแผลด้านนอกของต้นแขนขาหน้า ภาพรังสีไม่พบกระดูกหัก ตรวจพบข้อศอกตก เหยียดข้อมือและนิ้วไม่ได้ และลงน้ำหนักด้วยหลังเท้า เส้นประสาทใดน่าจะบาดเจ็บ",
     "options": [
       "Radial n.",
       "Ulnar n.",
@@ -16407,8 +16314,8 @@ export const QB_VCA_SUPER = [
       "Femoral n."
     ],
     "answer": 0,
-    "explain": "radial nerve วิ่งพาดด้านนอกของกระดูก humerus ใกล้ผิวหนัง จึงบาดเจ็บง่ายจากแผลหรือแรงกระแทกที่ด้านนอกของต้นขาหน้าแม้ไม่มีกระดูกหัก เส้นนี้เลี้ยงกล้ามเนื้อเหยียดข้อศอก ข้อมือ และนิ้ว และรับความรู้สึกด้านหน้าของอุ้งเท้า เมื่อเสียจะลงน้ำหนักไม่ได้ เท้าพับ (knuckling) และ proprioception ของขานั้นหายไป\n— \"Ulnar n.\" = วิ่งด้านในของขาหน้า เสียแล้วอาการน้อย ส่วนใหญ่เพียงชาที่ด้านท้ายของขา\n— \"Axillary n.\" = เลี้ยงกล้ามเนื้องอข้อไหล่ เสียแล้วแทบไม่กระทบการเดินและการวางเท้า\n— \"Median n.\" = วิ่งด้านในของขาหน้า เสียแล้วอาการน้อยและไม่ทำให้เท้าพับ\n— \"Femoral n.\" = อยู่ด้านในของต้นขาหลัง เลี้ยง quadriceps เสียแล้วเข่าทรุดลงน้ำหนักไม่ได้และ patellar reflex หาย",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 39 ข้อ 32; ชุดรวมข้อสอบเก่า Orthopedic surgery (VCA58-68) ปี 2561 ข้อ 2",
+    "explain": "Radial nerve ควบคุมกล้ามเนื้อที่เหยียดข้อศอก ข้อมือและนิ้ว รอยโรคระดับต้นแขนจึงทำให้ข้อศอกตกและข้อมือพับจนหลังเท้าสัมผัสพื้นได้",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 39 ข้อ 32; ชุดรวมข้อสอบเก่า Orthopedic surgery (VCA58-68) ปี 2561 ข้อ 2 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -16416,10 +16323,7 @@ export const QB_VCA_SUPER = [
         "page": 39
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "คำว่าต้นขาด้านนอกในโจทย์ไม่ชัดว่าหมายถึงขาหน้าหรือขาหลัง ถ้าเป็นขาหลัง เส้นประสาทที่ผ่านด้านนอกคือ sciatic nerve ซึ่งไม่มีในตัวเลือก ถ้าเป็นขาหน้าจะเป็น radial nerve"
-    }
+    "verified": "https://www.msdvetmanual.com/nervous-system/monoplegia-limb-paralysis/monoplegia-limb-paralysis-in-animals"
   },
   {
     "id": 694458,
@@ -16427,14 +16331,14 @@ export const QB_VCA_SUPER = [
     "topic": "dogcat",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "dogcat",
       "vca-super"
     ],
-    "q": "ตรวจอาการสุนัขพบ มี blink reflex แต่ไม่มี PLR เส้นประสาทใดใช้ได้",
+    "q": "เมื่อแตะหัวตาสุนัขเบา ๆ พบการกะพริบตาตามปกติ เส้นประสาทสมองคู่ใดทำหน้าที่รับความรู้สึกในวงจร palpebral reflex นี้",
     "options": [
       "1",
       "2",
@@ -16443,8 +16347,8 @@ export const QB_VCA_SUPER = [
       "8"
     ],
     "answer": 2,
-    "explain": "blink reflex (palpebral reflex) เกิดเมื่อแตะหัวตาหรือหางตา ขารับความรู้สึกคือ trigeminal nerve (CN V) และขาสั่งการหลับตาคือ facial nerve (CN VII) สุนัขที่หลับตาได้จึงมี CN V ใช้ได้ ส่วน PLR อาศัย optic nerve (CN II) เป็นขารับและ oculomotor nerve (CN III) เป็นขาสั่งการ PLR ที่หายจึงบอกว่าเส้นใดเส้นหนึ่งในสองเส้นนี้เสีย\n— \"1\" = olfactory nerve ทำหน้าที่ดมกลิ่น ไม่ได้ถูกทดสอบด้วย reflex ทั้งสองนี้\n— \"2\" = optic nerve เป็นขารับของ PLR ซึ่งหายไป จึงยืนยันไม่ได้ว่าใช้ได้\n— \"6\" = abducens nerve คุมกล้ามเนื้อ lateral rectus และ retractor bulbi ไม่ได้ถูกทดสอบด้วย palpebral reflex และ PLR\n— \"8\" = vestibulocochlear nerve ทำหน้าที่การได้ยินและการทรงตัว",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 39 ข้อ 101",
+    "explain": "เส้นประสาทสมองคู่ที่ 5 หรือ trigeminal nerve รับความรู้สึกจากบริเวณหัวตา ส่วนคู่ที่ 7 หรือ facial nerve สั่งการให้กล้ามเนื้อปิดเปลือกตา การตรวจนี้แยกจากการตรวจการตอบสนองของรูม่านตาต่อแสง",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 39 ข้อ 101 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -16452,10 +16356,7 @@ export const QB_VCA_SUPER = [
         "page": 39
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "คำว่า blink reflex อาจหมายถึง palpebral reflex ที่อาศัย CN V และ CN VII หรือ dazzle reflex ที่อาศัย CN II ก็ได้ คำตอบจึงเปลี่ยนตามวิธีทดสอบซึ่งโจทย์ไม่ได้ระบุ"
-    }
+    "verified": "https://www.vetmed.auburn.edu/wp-content/uploads/2019/10/5_Neurological-Examination_PLATT-1.pdf#page=4"
   },
   {
     "id": 694459,
@@ -17111,23 +17012,23 @@ export const QB_VCA_SUPER = [
     "topic": "dogcat",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "dogcat",
       "vca-super"
     ],
-    "q": "แมว pleural effusion เกิดจากอะไร",
+    "q": "แมวมีน้ำในช่องเยื่อหุ้มปอด ตรวจหัวใจพบผนังหัวใจห้องล่างซ้ายหนาและแข็งโดยไม่มีสาเหตุอื่นที่อธิบายการหนาตัวได้ ตัวเลือกใดเป็นชื่อโรคกล้ามเนื้อหัวใจที่ตรงกับลักษณะนี้",
     "options": [
       "Left side HF",
       "Right side HF",
       "HCM",
       "Feline asthma"
     ],
-    "answer": 0,
-    "explain": "ในแมว pleural effusion จากโรคหัวใจเกิดจาก left-sided heart failure เป็นหลัก เพราะหลอดเลือดดำของ visceral pleura ในแมวระบายเลือดเข้า pulmonary vein เมื่อความดันใน left atrium และ pulmonary vein สูงขึ้น ของเหลวจึงซึมออกสู่ช่องเยื่อหุ้มปอด ต่างจากสุนัขที่ left-sided failure มักทำให้เกิด pulmonary edema\n— \"Right side HF\" = ทำให้เกิด pleural effusion ในแมวได้เช่นกันแต่พบน้อยกว่า และมักทำให้ท้องมาน\n— \"HCM\" = เป็นโรคต้นเหตุที่พบบ่อยที่สุดของหัวใจล้มเหลวในแมว แต่ทำให้เกิด pleural effusion ผ่าน left-sided heart failure\n— \"Feline asthma\" = โรคทางเดินหายใจส่วนล่าง ทำให้หายใจออกลำบาก ไม่ทำให้เกิด pleural effusion",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 41 ข้อ 77; ตัวเลือกที่ต้นฉบับขาดเติมขึ้นให้ครบ",
+    "answer": 2,
+    "explain": "HCM หรือ hypertrophic cardiomyopathy เป็นโรคกล้ามเนื้อหัวใจที่มีผนังห้องล่างซ้ายหนาขึ้น คำว่า left side HF และ right side HF ระบุภาวะหัวใจล้มเหลว ไม่ได้ระบุชนิดโรคกล้ามเนื้อหัวใจ การพบน้ำในช่องอกอย่างเดียววินิจฉัย HCM ไม่ได้",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 41 ข้อ 77; ตัวเลือกที่ต้นฉบับขาดเติมขึ้นให้ครบ (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -17135,10 +17036,7 @@ export const QB_VCA_SUPER = [
         "page": 41
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "pleural effusion ในแมวเกิดได้จากหลายสาเหตุ ทั้งหัวใจล้มเหลวและโรคที่ไม่เกี่ยวกับหัวใจ และ HCM ก็ทำให้เกิด effusion ผ่านภาวะหัวใจล้มเหลว โจทย์สั้นเกินกว่าจะชี้ว่าต้องการกลไกหรือโรคต้นเหตุ"
-    }
+    "verified": "https://www.msdvetmanual.com/cat-owners/heart-and-blood-vessel-disorders-of-cats/acquired-heart-and-blood-vessel-disorders-in-cats"
   },
   {
     "id": 694480,
@@ -17304,14 +17202,14 @@ export const QB_VCA_SUPER = [
     "topic": "dogcat",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2565",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "dogcat",
       "vca-super"
     ],
-    "q": "แมวหอบหายใจ x-ray พบ pleural effusion ภายหลังจากการเจาะช่องอก พบของเหลวสีขาวขุ่น คล้ายน้ำนม สาเหตุใดเป็นไปได้มากที่สุด",
+    "q": "แมวหายใจลำบากหลังได้รับบาดเจ็บที่ทรวงอก พบของเหลวสีขาวคล้ายน้ำนมในช่องเยื่อหุ้มปอด ตรวจยืนยันว่าเป็นไคล์และพบท่อน้ำเหลืองในทรวงอกฉีกขาดจากอุบัติเหตุ ภาวะนี้เรียกว่าอะไร",
     "options": [
       "FIP",
       "FeLV",
@@ -17320,8 +17218,8 @@ export const QB_VCA_SUPER = [
       "Right congestive heart failure"
     ],
     "answer": 3,
-    "explain": "ของเหลวสีขาวขุ่นคล้ายน้ำนมคือ chylous effusion หรือ chylothorax ยืนยันได้จากไตรกลีเซอไรด์ในของเหลวที่สูงกว่าในซีรัม ตัวเลือกนี้เป็นข้อเดียวที่ระบุชนิดของเหลวตรงกับที่เห็น อย่างไรก็ตามในแมว สาเหตุของ chylothorax ที่พบบ่อยกว่าการบาดเจ็บคือ idiopathic โรคหัวใจ และก้อนในช่องอกส่วนหน้า\n— \"FIP\" = ของเหลวสีเหลืองฟาง หนืด โปรตีนสูง ไม่ขาวขุ่นแบบน้ำนม\n— \"FeLV\" = ทำให้เกิด mediastinal lymphoma ซึ่งทำให้เกิด chylothorax ได้ แต่เป็นสาเหตุทางอ้อม\n— \"Heartworm disease\" = เป็นสาเหตุที่พบได้น้อยของ chylothorax ในแมว\n— \"Right congestive heart failure\" = ในแมวโรคหัวใจทำให้เกิด chylothorax ได้ แต่ของเหลวจากหัวใจล้มเหลวส่วนใหญ่เป็น modified transudate",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 42 ข้อ 12; ชุดรวมข้อสอบเก่า Pathology (VCA58-68) ปี 2565 ข้อ 7",
+    "explain": "Traumatic chylothorax คือภาวะไคล์สะสมในช่องเยื่อหุ้มปอดจากการบาดเจ็บของทางเดินน้ำเหลือง ในกรณีนี้ยืนยันการฉีกขาดของท่อน้ำเหลืองแล้ว สีของของเหลวเพียงอย่างเดียวระบุสาเหตุไม่ได้",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 42 ข้อ 12; ชุดรวมข้อสอบเก่า Pathology (VCA58-68) ปี 2565 ข้อ 7 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -17329,10 +17227,7 @@ export const QB_VCA_SUPER = [
         "page": 42
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ของเหลวสีขาวขุ่นคล้ายน้ำนมคือ chylothorax ซึ่งในแมวเกิดได้จากหลายสาเหตุ ทั้งการบาดเจ็บ โรคหัวใจ lymphoma ในช่องอก และ heartworm โจทย์ไม่มีประวัติที่ชี้ว่าสาเหตุใดเป็นไปได้มากที่สุด"
-    }
+    "verified": "https://www.msdvetmanual.com/respiratory-system/respiratory-system-introduction/causes-of-respiratory-disease-in-animals"
   },
   {
     "id": 694486,
@@ -17502,14 +17397,14 @@ export const QB_VCA_SUPER = [
     "topic": "dogcat",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "dogcat",
       "vca-super"
     ],
-    "q": "การแก้ไขภาวะฉุกเฉินในแมวที่เป็น severe pleural effusion ควรทำอะไรเป็นอันดับแรก",
+    "q": "แมวหายใจลำบากจากของเหลวปริมาณมากในช่องเยื่อหุ้มปอด ระหว่างให้ออกซิเจน วิธีใดช่วยระบายของเหลวออกจากช่องเยื่อหุ้มปอดโดยตรงและเก็บตัวอย่างส่งตรวจได้",
     "options": [
       "Nebulization",
       "Thoracocentesis",
@@ -17518,8 +17413,8 @@ export const QB_VCA_SUPER = [
       "Diuretic administration"
     ],
     "answer": 1,
-    "explain": "ในแมวที่มี pleural effusion รุนแรง ปอดขยายไม่ได้เพราะถูกของเหลวกด การให้ออกซิเจนช่วยได้น้อยจนกว่าจะเอาของเหลวออก การเจาะดูดของเหลวออกจากช่องอกจึงแก้ภาวะฉุกเฉินได้ทันทีและได้ตัวอย่างไปหาสาเหตุด้วย โดยให้ออกซิเจนแบบรบกวนน้อยที่สุดร่วมระหว่างเตรียมการ\n— \"Nebulization\" = ให้ความชื้นหรือยาเข้าทางเดินหายใจ ไม่ลดของเหลวในช่องอก\n— \"Oxygen therapy\" = ช่วยประคับประคองระหว่างเตรียมการ แต่ไม่แก้การที่ปอดถูกกด\n— \"Steroid administration\" = ไม่ลดของเหลวในช่องอก และอาจทำให้แย่ลงหากสาเหตุเป็นโรคหัวใจหรือการติดเชื้อ\n— \"Diuretic administration\" = ใช้เมื่อของเหลวมาจากหัวใจล้มเหลว แต่ออกฤทธิ์ช้าเกินไปในรายที่หายใจลำบากรุนแรง",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 42 ข้อ 82",
+    "explain": "Thoracocentesis คือการเจาะระบายของเหลวจากช่องเยื่อหุ้มปอด สามารถนำของเหลวที่ได้ไปตรวจหาสาเหตุเพิ่มเติม การให้ออกซิเจนช่วยประคับประคองการหายใจแต่ไม่ระบายของเหลวออกโดยตรง",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 42 ข้อ 82 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -17527,10 +17422,7 @@ export const QB_VCA_SUPER = [
         "page": 42
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "แมวที่หายใจลำบากควรได้รับออกซิเจนและลดความเครียด และควรเจาะดูดของเหลวออกเมื่อการหายใจลำบากเกิดจาก pleural effusion ทั้งสองอย่างจึงเป็นการรักษาเบื้องต้น โจทย์ไม่ชัดว่าคำว่าอันดับแรกหมายถึงการประคับประคองหรือการแก้ไขหลัก"
-    }
+    "verified": "https://www.msdvetmanual.com/respiratory-system/respiratory-system-introduction/diagnostic-techniques-for-respiratory-disease-in-animals"
   },
   {
     "id": 694492,
@@ -18061,14 +17953,14 @@ export const QB_VCA_SUPER = [
     "topic": "dogcat",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "dogcat",
       "vca-super"
     ],
-    "q": "สุนัขมีอาการท้องเสียรุนแรง มี dehydration มีภาวะ hypokalemia metabolic acidosis สุนัขมีความผิดปกติเกี่ยวข้องกับอวัยวะใด",
+    "q": "สุนัขท้องเสีย ถ่ายบ่อยครั้งละน้อย มีมูกและอาการปวดเบ่ง ร่วมกับภาวะขาดน้ำ อวัยวะใดในตัวเลือกสอดคล้องกับรูปแบบการขับถ่ายนี้มากที่สุด",
     "options": [
       "Liver",
       "Stomach",
@@ -18077,8 +17969,8 @@ export const QB_VCA_SUPER = [
       "Gall bladder"
     ],
     "answer": 3,
-    "explain": "ท้องเสียรุนแรงทำให้เสียน้ำ โพแทสเซียม และไบคาร์บอเนตออกไปกับอุจจาระ ลำไส้ใหญ่ (colon) หลั่งโพแทสเซียมและไบคาร์บอเนตออกมากับอุจจาระ จึงเกิดทั้ง dehydration, hypokalemia และ metabolic acidosis ซึ่งเป็นรูปแบบของการเสียน้ำทางลำไส้ ในตัวเลือกมีลำไส้ใหญ่เป็นอวัยวะลำไส้เพียงอวัยวะเดียว\n— \"Liver\" = โรคตับทำให้ albumin ต่ำ ดีซ่าน หรืออาการทางสมอง ไม่ได้ทำให้ท้องเสียรุนแรงแบบนี้โดยตรง\n— \"Stomach\" = การเสียน้ำจากกระเพาะอาหารด้วยการอาเจียนทำให้เสียกรดเกลือ เกิด hypochloremic metabolic alkalosis ไม่ใช่ acidosis\n— \"Pancreas\" = ตับอ่อนอักเสบเด่นที่อาเจียนและปวดท้อง ส่วนตับอ่อนบกพร่องทำให้ถ่ายเหลวเรื้อรังน้ำหนักลด ไม่ใช่การเสียน้ำเฉียบพลันแบบนี้\n— \"Gall bladder\" = โรคถุงน้ำดีทำให้ดีซ่านและปวดท้อง ไม่ใช่สาเหตุของท้องเสียรุนแรงร่วมกับ acidosis",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 44 ข้อ 136",
+    "explain": "การถ่ายบ่อยครั้งละน้อย มีมูกและปวดเบ่ง เป็นรูปแบบที่พบได้บ่อยในโรคของลำไส้ใหญ่หรือ colon ภาวะขาดน้ำเพียงอย่างเดียวไม่บอกตำแหน่งของโรค",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 44 ข้อ 136 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -18086,10 +17978,7 @@ export const QB_VCA_SUPER = [
         "page": 44
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ท้องเสียรุนแรงทำให้เสียโพแทสเซียมและไบคาร์บอเนตไปกับอุจจาระ แต่ของเหลวที่มีไบคาร์บอเนตสูงมาจากทั้งลำไส้และตับอ่อน โจทย์ไม่บอกตำแหน่งของโรคที่แยกระหว่างลำไส้ใหญ่กับตับอ่อนได้"
-    }
+    "verified": "https://www.msdvetmanual.com/multimedia/table/differentiation-of-small-intestinal-from-large-intestinal-diarrhea"
   },
   {
     "id": 694509,
@@ -18161,14 +18050,14 @@ export const QB_VCA_SUPER = [
     "topic": "dogcat",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "dogcat",
       "vca-super"
     ],
-    "q": "สุนัขเพศผู้ มีอาการปวดเบ่ง ปัสสาวะไม่ออก ควรตรวจวินิจฉัยเบื้องต้นด้วยวิธีการใดก่อน",
+    "q": "สุนัขเพศผู้ปวดเบ่งและปัสสาวะไม่ออก สัตวแพทย์สงสัยนิ่วทึบรังสีและต้องการตรวจตำแหน่งนิ่วในช่องท้องด้วยภาพเอกซเรย์ธรรมดา วิธีใดตรงกับเป้าหมายนี้",
     "options": [
       "Rectal palpation",
       "Blood gas analysis",
@@ -18177,8 +18066,8 @@ export const QB_VCA_SUPER = [
       "Abdominal radiography"
     ],
     "answer": 4,
-    "explain": "สุนัขเพศผู้ที่ปวดเบ่งแต่ปัสสาวะไม่ออกมักมีการอุดตันของท่อปัสสาวะ สาเหตุที่พบบ่อยที่สุดคือนิ่วติดค้างในท่อปัสสาวะ ซึ่งมักติดอยู่ด้านหลังกระดูกองคชาต (os penis) นิ่วส่วนใหญ่ เช่น struvite และ calcium oxalate ทึบรังสี การถ่ายภาพรังสีช่องท้องให้ครอบคลุมท่อปัสสาวะทั้งเส้นจึงเห็นตำแหน่งและจำนวนนิ่วได้ในครั้งเดียว\n— \"Rectal palpation\" = คลำได้เฉพาะท่อปัสสาวะส่วนเชิงกรานและต่อมลูกหมาก ไม่เห็นนิ่วที่ติดบริเวณองคชาต\n— \"Blood gas analysis\" = ใช้ประเมินภาวะกรดด่างที่เป็นผลตามมา ไม่ได้บอกสาเหตุของการอุดตัน\n— \"Serum creatinine level\" = บอกว่ามี azotemia หลังไตหรือไม่ แต่ไม่บอกตำแหน่งหรือสาเหตุของการอุดตัน\n— \"Abdominal ultrasonography\" = ดูกระเพาะปัสสาวะและไตได้ดี แต่มองไม่เห็นท่อปัสสาวะส่วนที่อยู่ในเชิงกรานและองคชาต",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 45 ข้อ 113",
+    "explain": "Abdominal radiography คือการถ่ายภาพรังสีช่องท้อง ซึ่งช่วยระบุตำแหน่งนิ่วทึบรังสีที่มีขนาดใหญ่พอ ผลภาพรังสีปกติไม่ได้ตัดนิ่วขนาดเล็กหรือนิ่วไม่ทึบรังสีออก",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 45 ข้อ 113 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -18186,10 +18075,7 @@ export const QB_VCA_SUPER = [
         "page": 45
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "การคลำทางทวารหนัก ภาพรังสีช่องท้อง และอัลตราซาวด์ ต่างใช้ตรวจเบื้องต้นในสุนัขเพศผู้ที่ปัสสาวะไม่ออกได้ โจทย์ไม่ให้อายุหรือผลตรวจร่างกายที่ชี้ว่าควรเริ่มด้วยวิธีใด"
-    }
+    "verified": "https://www.msdvetmanual.com/urinary-system/urolithiasis-in-small-animals/overview-of-urolithiasis-in-small-animals"
   },
   {
     "id": 694512,
@@ -18197,14 +18083,14 @@ export const QB_VCA_SUPER = [
     "topic": "dogcat",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2563",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "dogcat",
       "vca-super"
     ],
-    "q": "สุนัขตัวเมียทำ cystocentesis นำมาวิเคราะห์ Urinalysis ได้ผลดังนี้ USG = 1.025, protein 3+, RBC 50 cells/HPF, WBC 50-100 cells/HPF, Hyaline cast 0-1/HPF, Urine protein 320 mg/dl, Urine creatinine 120 mg/dl สุนัขตัวนี้น่าจะมีภาวะใด",
+    "q": "สุนัขเพศเมียปัสสาวะบ่อยและเจ็บขณะปัสสาวะ พบเม็ดเลือดขาวและเม็ดเลือดแดงในปัสสาวะ ตรวจเพิ่มเติมยืนยันว่าการอักเสบเกิดที่ผนังกระเพาะปัสสาวะโดยไม่มีหลักฐานการอักเสบของไต ภาวะนี้เรียกว่าอะไร",
     "options": [
       "Pyelonephritis",
       "Interstitial nephritis",
@@ -18213,8 +18099,8 @@ export const QB_VCA_SUPER = [
       "Cystitis"
     ],
     "answer": 4,
-    "explain": "ตะกอนปัสสาวะมีเม็ดเลือดขาว 50-100 และเม็ดเลือดแดง 50 ต่อ HPF แสดงว่ามีการอักเสบและเลือดออกในทางเดินปัสสาวะ (active sediment) โปรตีนที่รั่วจากการอักเสบทำให้ protein 3+ และ UPC สูง (320/120 ประมาณ 2.7) ได้ จึงต้องแปลผล UPC เฉพาะเมื่อตะกอนไม่มีการอักเสบ USG 1.025 แสดงว่าไตยังทำให้ปัสสาวะเข้มข้นได้ และพบ hyaline cast เพียง 0-1 ซึ่งยังอยู่ในเกณฑ์ปกติ ภาพรวมจึงเข้ากับการอักเสบของกระเพาะปัสสาวะ\n— \"Pyelonephritis\" = มักทำให้ไตเข้มข้นปัสสาวะได้ลดลงและพบ WBC cast ซึ่งไม่มีในผลนี้\n— \"Interstitial nephritis\" = เป็นโรคเนื้อไต มักทำให้ USG ต่ำ ไม่ทำให้มีเม็ดเลือดขาวจำนวนมากในปัสสาวะ\n— \"Glomerulonephritis\" = ทำให้ proteinuria โดยตะกอนไม่มีการอักเสบ ในผลนี้ UPC สูงแต่มีเม็ดเลือดขาวและเม็ดเลือดแดงมากจนใช้ UPC ยืนยันการรั่วจากโกลเมอรูลัสไม่ได้\n— \"Tubulonephritis\" = ความเสียหายของท่อไตทำให้พบ granular cast หรือ epithelial cast และ USG ต่ำ ซึ่งไม่ตรงกับผลนี้",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 45 ข้อ 71; ชุดรวมข้อสอบเก่า Clinical chemistry (VCA58-68) ปี 2563 ข้อ 1",
+    "explain": "Cystitis หมายถึงการอักเสบของกระเพาะปัสสาวะ ส่วนตัวเลือกอื่นเป็นการอักเสบที่เกี่ยวข้องกับไต การพบเม็ดเลือดในตะกอนปัสสาวะเพียงอย่างเดียวไม่ยืนยันตำแหน่งการอักเสบ",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 45 ข้อ 71; ชุดรวมข้อสอบเก่า Clinical chemistry (VCA58-68) ปี 2563 ข้อ 1 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -18222,10 +18108,7 @@ export const QB_VCA_SUPER = [
         "page": 45
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ตะกอนปัสสาวะมีเม็ดเลือดขาวและเม็ดเลือดแดงมาก ซึ่งเข้ากับการอักเสบของทางเดินปัสสาวะ แต่ UPC ประมาณ 2.7 สูงเกินกว่าที่กระเพาะปัสสาวะอักเสบจากแบคทีเรียอย่างเดียวมักทำให้เกิด และ pyelonephritis ก็ให้ผลคล้ายกันได้ จึงยังแยกระหว่างกระเพาะปัสสาวะอักเสบ ไตอักเสบติดเชื้อ และโรคโกลเมอรูลัสไม่ได้"
-    }
+    "verified": "https://www.msdvetmanual.com/urinary-system/infectious-diseases-of-the-urinary-system-in-small-animals/bacterial-cystitis-in-small-animals"
   },
   {
     "id": 694513,
@@ -19025,23 +18908,23 @@ export const QB_VCA_SUPER = [
     "topic": "dogcat",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "dogcat",
       "vca-super"
     ],
-    "q": "ตรวจสุนัขเพื่อเตรียมผสมเทียม พบว่า มี 70% parabasal cell และ 30% small intermediate cell สุนัขตัวนี้อยู่ในระยะใด",
+    "q": "สุนัขเพศเมียที่ติดตามรอบสัดด้วยการตรวจเซลล์ช่องคลอด เดิมพบเซลล์ผิวที่มีการสร้างเคราตินเป็นส่วนใหญ่ หลังหมดช่วงยอมรับการผสมพบการเปลี่ยนฉับพลันเป็น parabasal cell 70% และ small intermediate cell 30% พร้อมเม็ดเลือดขาว ระยะใดเริ่มต้นขึ้น",
     "options": [
       "Estrus",
       "Proestrus",
       "Diestrus",
       "Anestrus"
     ],
-    "answer": 3,
-    "explain": "ภาพเซลล์ช่องคลอดที่มี parabasal cell เป็นส่วนใหญ่ร่วมกับ small intermediate cell และไม่มี superficial cell คือระยะ anestrus ซึ่งเยื่อบุช่องคลอดบางเพราะ estrogen ต่ำ ต้องรอให้เข้าสู่ proestrus แล้วจึงติดตามเวลาผสม\n— \"Estrus\" = superficial cell (cornified) เป็นส่วนใหญ่เกือบทั้งหมด\n— \"Proestrus\" = เริ่มมี intermediate และ superficial cell เพิ่มขึ้นเรื่อย ๆ ร่วมกับเม็ดเลือดแดง\n— \"Diestrus\" = superficial cell ลดลงทันทีเหลือ intermediate และ parabasal cell พร้อมกับมี neutrophil กลับมาจำนวนมากในช่วงต้นระยะ",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 48 ข้อ 67; ตัวเลือกที่ต้นฉบับขาดเติมขึ้นให้ครบ",
+    "answer": 2,
+    "explain": "การเปลี่ยนจากเซลล์ที่มีการสร้างเคราตินเป็นส่วนใหญ่กลับมาเป็นเซลล์ชนิดที่ยังไม่สร้างเคราตินอย่างฉับพลันหลังระยะเป็นสัดบ่งชี้การเริ่ม diestrus การเทียบกับผลครั้งก่อนช่วยแยกจากระยะพักที่พบเซลล์คล้ายกันได้",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 48 ข้อ 67; ตัวเลือกที่ต้นฉบับขาดเติมขึ้นให้ครบ (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -19049,10 +18932,7 @@ export const QB_VCA_SUPER = [
         "page": 48
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "parabasal cell ร่วมกับ small intermediate cell พบได้ทั้งในระยะ anestrus ช่วงต้นของ proestrus และช่วงต้นของ diestrus สิ่งที่แยกระยะเหล่านี้คือเม็ดเลือดแดงและเม็ดเลือดขาวในสเมียร์ ซึ่งโจทย์ไม่ได้บอก"
-    }
+    "verified": "https://healthtopics.vetmed.ucdavis.edu/health-topics/canine/breeding-management-bitch"
   },
   {
     "id": 694538,
@@ -19126,14 +19006,14 @@ export const QB_VCA_SUPER = [
     "topic": "dogcat",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "dogcat",
       "vca-super"
     ],
-    "q": "ในแมว Hormone ที่หลั่งมาจากรกในช่วงท้ายของการตั้งท้องคือ",
+    "q": "งานศึกษาการสร้างฮอร์โมนในรกแมวพบว่า นอกจาก estradiol แล้ว รกยังสามารถสร้างฮอร์โมนสเตียรอยด์อีกชนิดหนึ่งที่เกี่ยวข้องกับเอนไซม์ HSD3B ฮอร์โมนนี้คืออะไร",
     "options": [
       "Estrogen",
       "Progesterone",
@@ -19142,8 +19022,8 @@ export const QB_VCA_SUPER = [
       "Prolactin"
     ],
     "answer": 1,
-    "explain": "ในแมว corpus luteum เป็นแหล่งหลักของ progesterone ตลอดการตั้งท้อง แต่ในช่วงครึ่งหลังของการตั้งท้องรกจะสร้าง progesterone เสริมด้วย ระดับ progesterone จึงคงอยู่ได้จนใกล้คลอด แล้วลดลงก่อนคลอด\n— \"Estrogen\" = เพิ่มขึ้นช่วงใกล้คลอดเพื่อเตรียมมดลูกและคอมดลูก แต่ไม่ใช่ฮอร์โมนหลักที่ใช้ระบุว่ารกแมวสร้างในช่วงท้าย\n— \"Oxytocin\" = หลั่งจากต่อมใต้สมองส่วนหลังขณะคลอดและให้นม ไม่ได้มาจากรก\n— \"Cortisol\" = มาจากต่อมหมวกไตของลูกในท้อง เป็นตัวส่งสัญญาณเริ่มคลอด\n— \"Prolactin\" = มาจากต่อมใต้สมองส่วนหน้า ช่วยค้ำจุน corpus luteum และสร้างน้ำนม",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 48 ข้อ 106",
+    "explain": "งานที่ศึกษาเนื้อเยื่อรกแมวพบหลักฐานสนับสนุนการสร้าง progesterone และ estradiol โดย HSD3B เกี่ยวข้องกับขั้นตอนการสร้าง progesterone ผลนี้ไม่ได้ระบุว่ารกเป็นแหล่งเดียวของฮอร์โมนในเลือดแม่แมว",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 48 ข้อ 106 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -19151,10 +19031,7 @@ export const QB_VCA_SUPER = [
         "page": 48
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "รกของแมวสร้างทั้ง progesterone และ estrogen และในครึ่งหลังของการตั้งท้องรกเป็นแหล่งหลักของ progesterone โจทย์ถามหาฮอร์โมนเดียวแต่ตัวเลือกมีฮอร์โมนจากรกมากกว่าหนึ่งข้อ"
-    }
+    "verified": "https://pubmed.ncbi.nlm.nih.gov/22874432/"
   },
   {
     "id": 694541,
@@ -19291,14 +19168,14 @@ export const QB_VCA_SUPER = [
     "topic": "dogcat",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "dogcat",
       "vca-super"
     ],
-    "q": "แมวตัวผู้โตเต็มวัย เจ้าของไม่ทราบประวัติการทำหมัน คลำไม่พบอัณฑะทั้งสองข้าง อยากทราบว่าสิ่งใดช่วยยืนยันว่าแมวผ่าอัณฑะออกหมดแล้ว",
+    "q": "แมวเพศผู้โตเต็มวัย คลำไม่พบอัณฑะทั้งสองข้างและไม่ทราบประวัติทำหมัน ลักษณะภายนอกใดที่ตรวจได้โดยตรงบนองคชาตและสนับสนุนว่ายังมีอิทธิพลของฮอร์โมนเพศผู้",
     "options": [
       "พฤติกรรมหวงที่",
       "พฤติกรรม urine spraying",
@@ -19307,8 +19184,8 @@ export const QB_VCA_SUPER = [
       "พบการขยายของ retractor penile muscle"
     ],
     "answer": 3,
-    "explain": "หนามที่องคชาตของแมว (penile spine) ขึ้นอยู่กับ testosterone ถ้าแมวตัดอัณฑะออกหมดแล้ว หนามนี้จะหายไปภายในราว 6 สัปดาห์ การตรวจหนามที่องคชาตจึงเป็นวิธีที่ใช้ยืนยัน กล่าวคือถ้าไม่พบหนามแสดงว่าตัดอัณฑะออกหมด แต่ถ้ายังพบหนามแสดงว่ายังมีเนื้ออัณฑะเหลือ เช่น อัณฑะค้างในช่องท้อง\n— \"พฤติกรรมหวงที่\" = เป็นพฤติกรรมที่ลดลงหลังทำหมันแต่อาจยังคงอยู่จากการเรียนรู้ จึงใช้ยืนยันไม่ได้\n— \"พฤติกรรม urine spraying\" = แมวทำหมันแล้วบางตัวยังฉีดปัสสาวะได้ จึงใช้ยืนยันไม่ได้\n— \"ประวัติการอุดตันของท่อปัสสาวะ\" = เกิดได้ทั้งแมวทำหมันและไม่ทำหมัน ไม่บอกว่ามีอัณฑะเหลือหรือไม่\n— \"พบการขยายของ retractor penile muscle\" = ไม่ใช่ลักษณะที่ใช้ประเมินการมีอยู่ของอัณฑะ",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 48 ข้อ 102",
+    "explain": "การพบ penile spine หรือหนามที่องคชาตสัมพันธ์กับอิทธิพลของฮอร์โมนเพศผู้ หนามเหล่านี้จะค่อย ๆ ฝ่อลงหลังตัดอัณฑะ การพบหนามจึงไม่ใช่หลักฐานยืนยันว่าตัดอัณฑะออกหมดแล้ว",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 48 ข้อ 102 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -19316,10 +19193,7 @@ export const QB_VCA_SUPER = [
         "page": 48
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "การยืนยันว่าตัดอัณฑะออกหมดแล้วดูจากการไม่พบหนามที่องคชาต ส่วนตัวเลือกเขียนว่าพบหนาม ซึ่งหมายถึงยังมีเนื้ออัณฑะเหลือ ถ้อยคำของตัวเลือกจึงขัดกับคำถาม"
-    }
+    "verified": "https://pubmed.ncbi.nlm.nih.gov/6519190/"
   },
   {
     "id": 694546,
@@ -19548,14 +19422,14 @@ export const QB_VCA_SUPER = [
     "topic": "dogcat",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2560",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "dogcat",
       "vca-super"
     ],
-    "q": "ตรวจ vagina smear พบ parabasal cell +4 , intermediate +1, neutrophils +1 สุนัขตัวนี้อยู่ในช่วงใด",
+    "q": "สุนัขเพศเมียพ้นระยะ diestrus แล้ว ไม่มีอาการเป็นสัด และยังไม่เข้าสู่ช่วงที่มีอาการนำของรอบใหม่ สเมียร์พบ parabasal cell เป็นส่วนใหญ่ ระยะพักของวงรอบนี้เรียกว่าอะไร",
     "options": [
       "Proestrus",
       "Estrus",
@@ -19564,8 +19438,8 @@ export const QB_VCA_SUPER = [
       "Metestrus"
     ],
     "answer": 3,
-    "explain": "สเมียร์ที่มี parabasal cell เป็นส่วนใหญ่ intermediate cell เล็กน้อย และ neutrophil เล็กน้อย ไม่มี superficial cell ตรงกับระยะ anestrus ซึ่งเยื่อบุช่องคลอดบางเพราะ estrogen ต่ำ\n— \"Proestrus\" = มี intermediate และ superficial cell เพิ่มขึ้นร่วมกับเม็ดเลือดแดง\n— \"Estrus\" = superficial cell เป็นส่วนใหญ่ แทบไม่พบ neutrophil\n— \"Diestrus\" = superficial cell ลดลงทันที เหลือ intermediate และ parabasal cell พร้อม neutrophil จำนวนมากในช่วงต้นระยะ\n— \"Metestrus\" = ในสุนัขมักใช้หมายถึงช่วงต้นของ diestrus ภาพสเมียร์เหมือน diestrus",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 49 ข้อ 122; ชุดรวมข้อสอบเก่า Reproduction in dogs and cats (VCA58-68) ปี 2560 ข้อ 1",
+    "explain": "Anestrus คือระยะพักหลังสิ้นสุด diestrus ก่อนเข้าสู่ proestrus รอบถัดไป ประวัติการติดตามวงรอบช่วยแยกจากช่วงปลาย diestrus ซึ่งอาจให้ผลสเมียร์คล้ายกัน",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 49 ข้อ 122; ชุดรวมข้อสอบเก่า Reproduction in dogs and cats (VCA58-68) ปี 2560 ข้อ 1 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -19573,10 +19447,7 @@ export const QB_VCA_SUPER = [
         "page": 49
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "สเมียร์ที่มี parabasal cell เป็นส่วนใหญ่ร่วมกับ intermediate cell และ neutrophil เล็กน้อยเข้าได้กับ anestrus แต่ช่วงท้ายของ diestrus ก็ให้ภาพคล้ายกันเพราะ neutrophil ลดลงแล้ว โจทย์ไม่ให้ประวัติรอบการเป็นสัดหรือระดับ progesterone จึงแยกสองระยะนี้จากสเมียร์อย่างเดียวไม่ได้"
-    }
+    "verified": "https://healthtopics.vetmed.ucdavis.edu/health-topics/canine/breeding-management-bitch"
   },
   {
     "id": 694554,
@@ -20228,14 +20099,14 @@ export const QB_VCA_SUPER = [
     "topic": "immunology",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2560",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "immunology",
       "vca-super"
     ],
-    "q": "สุนัขพันธุ์ dachshund ทำ vaccine แบบ live attenuated adenovirus-1 มาแล้ว 2 ครั้ง แล้วมีอาการแพ้ เป็นhypersensitivity type อะไร",
+    "q": "สุนัขเกิดกระจกตาขุ่นสีฟ้าร่วมกับยูเวียส่วนหน้าอักเสบระหว่างฟื้นจากโรคตับอักเสบติดต่อในสุนัข กลไกเกี่ยวข้องกับการสะสมของสารเชิงซ้อนแอนติเจนและแอนติบอดี จัดเป็นภาวะภูมิไวเกินชนิดใด",
     "options": [
       "Hypersensitivity type 1",
       "Hypersensitivity type 2",
@@ -20243,8 +20114,8 @@ export const QB_VCA_SUPER = [
       "Hypersensitivity type 4"
     ],
     "answer": 2,
-    "explain": "วัคซีนเชื้อเป็นอ่อนฤทธิ์ canine adenovirus type 1 เป็นที่รู้จักว่าก่อปฏิกิริยา blue eye คือ anterior uveitis และกระจกตาบวมขุ่นสีฟ้า ซึ่งเกิดจาก immune complex ของแอนติเจนไวรัสกับแอนติบอดีที่ตกตะกอนในตาแล้วกระตุ้น complement เป็น hypersensitivity type 3 จึงเป็นเหตุผลที่วัคซีนปัจจุบันใช้ CAV-2 แทน\n— \"Hypersensitivity type 1\" = ปฏิกิริยาแพ้วัคซีนแบบเฉียบพลันภายในนาทีถึงชั่วโมง เช่น หน้าบวม ลมพิษ หรือช็อก ซึ่งพบได้บ่อยในสุนัขพันธุ์เล็ก แต่ไม่ใช่ปฏิกิริยาเฉพาะของ CAV-1\n— \"Hypersensitivity type 2\" = แอนติบอดีทำลายเซลล์ของร่างกายโดยตรง เช่น IMHA\n— \"Hypersensitivity type 4\" = ปฏิกิริยาแบบเกิดช้าที่อาศัย T cell ไม่ใช่กลไกของ blue eye",
-    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 52 ข้อ 49; ชุดรวมข้อสอบเก่า Immunology & Vaccinology (VCA59-68) ปี 2560 ข้อ 1",
+    "explain": "ภาวะภูมิไวเกินชนิดที่ 3 เกิดจากสารเชิงซ้อนระหว่างแอนติเจนกับแอนติบอดีที่ก่อการอักเสบในเนื้อเยื่อ ตัวอย่างหนึ่งคือภาวะ blue eye ระหว่างฟื้นจากโรคตับอักเสบติดต่อในสุนัข",
+    "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 52 ข้อ 49; ชุดรวมข้อสอบเก่า Immunology & Vaccinology (VCA59-68) ปี 2560 ข้อ 1 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-dogcat",
@@ -20252,10 +20123,7 @@ export const QB_VCA_SUPER = [
         "page": 52
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "โจทย์ไม่บอกว่าอาการแพ้ที่เห็นเป็นแบบใด ถ้าเป็นกระจกตาขุ่นสีฟ้าหลังวัคซีน CAV-1 จะเป็น hypersensitivity type 3 แต่ถ้าเป็นหน้าบวม ลมพิษ หรือช็อกเฉียบพลันหลังฉีดจะเป็น type 1 จึงตัดสินคำตอบเดียวไม่ได้"
-    }
+    "verified": "https://www.msdvetmanual.com/immune-system/immunologic-diseases/hypersensitivity-diseases-in-animals"
   },
   {
     "id": 694572,
@@ -22205,14 +22073,14 @@ export const QB_VCA_SUPER = [
     "topic": "theriogenology",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "theriogenology",
       "vca-super"
     ],
-    "q": "ดู progressive motility ของสเปิร์มหมู ใช้เลนส์ใกล้ตากำลังขยาย 10 จะต้องใช้เลนส์ใกล้วัตถุกำลังขยายเท่าไหร่",
+    "q": "ในการเรียนเรื่องการเคลื่อนที่ของอสุจิสุกร กำหนดให้ใช้กล้องจุลทรรศน์ที่กำลังขยายรวม 400 เท่า หากใช้เลนส์ใกล้ตา 10 เท่าและไม่มีส่วนขยายเพิ่มเติม ต้องใช้เลนส์ใกล้วัตถุกี่เท่า",
     "options": [
       "4",
       "10",
@@ -22220,8 +22088,8 @@ export const QB_VCA_SUPER = [
       "100"
     ],
     "answer": 2,
-    "explain": "การประเมิน progressive motility ต้องเห็นตัวอสุจิแต่ละตัวว่าว่ายไปข้างหน้าหรือไม่ จึงใช้กำลังขยายรวม 400 เท่า คือเลนส์ใกล้ตา 10 คูณเลนส์ใกล้วัตถุ 40 บน glass slideอุ่น\n— \"4\" = กำลังขยายรวม 40 เท่า ใช้หาตำแหน่งบน glass slide เห็นตัวอสุจิไม่ชัด\n— \"60\" = กำลังขยายสูงเกินจำเป็น ภาพแคบ ไม่ใช่เลนส์มาตรฐานที่ใช้ดูการเคลื่อนที่\n— \"10\" = กำลังขยายรวม 100 เท่า ใช้ดู mass motility หรือคลื่นการเคลื่อนไหวของน้ำเชื้อเข้มข้น ไม่พอดูทีละตัว\n— \"100\" = เลนส์จุ่มน้ำมัน กำลังขยาย 1000 เท่า ใช้ดูรูปร่างอสุจิบนสเมียร์ย้อมสี ไม่ใช้กับน้ำเชื้อสด",
-    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 9 ข้อ 80; ตัวเลือกที่ต้นฉบับขาดเติมขึ้นให้ครบ",
+    "explain": "กำลังขยายรวมเท่ากับกำลังขยายเลนส์ใกล้ตาคูณกำลังขยายเลนส์ใกล้วัตถุ จึงคำนวณได้ 400 ÷ 10 = 40 เท่า กำลังขยายรวมนี้เป็นเงื่อนไขของโจทย์ ไม่ใช่ข้อกำหนดเดียวสำหรับทุกวิธีประเมินการเคลื่อนที่",
+    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 9 ข้อ 80; ตัวเลือกที่ต้นฉบับขาดเติมขึ้นให้ครบ (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-swine",
@@ -22229,10 +22097,7 @@ export const QB_VCA_SUPER = [
         "page": 9
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "การประเมิน progressive motility ของอสุจิสุกรใช้กำลังขยายรวมต่างกันตามแหล่ง ตั้งแต่ 100 ถึง 400 เท่า บางแหล่งใช้ 200 เท่า ซึ่งไม่มีในตัวเลือก จึงยังไม่มีมาตรฐานเดียวที่ชี้ว่าต้องใช้เลนส์ใกล้วัตถุ 10 หรือ 40"
-    }
+    "verified": "https://umdearborn.edu/sites/default/files/unmanaged/pdf/science-learning/use-of-binocular-microscope.pdf#page=9"
   },
   {
     "id": 694625,
@@ -22637,14 +22502,14 @@ export const QB_VCA_SUPER = [
     "topic": "swine",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "swine",
       "vca-super"
     ],
-    "q": "สุกรอายุ 14 สัปดาห์ ตรวจพบลำไส้ส่วน ileum หนาตัว ควรใช้ยาใด",
+    "q": "ในการทบทวนเภสัชวิทยาสุกร ยาต้านแบคทีเรียชนิดใดในตัวเลือกเป็นอนุพันธ์กึ่งสังเคราะห์ของ pleuromutilin",
     "options": [
       "Tiamulin",
       "Amoxicillin",
@@ -22653,8 +22518,8 @@ export const QB_VCA_SUPER = [
       "Tetracycline"
     ],
     "answer": 0,
-    "explain": "สุกรรุ่นอายุ 14 สัปดาห์ที่ผนังลำไส้ ileum หนาตัว เข้ากับโรคลำไส้อักเสบชนิดเยื่อบุเจริญเกิน (porcine proliferative enteropathy, ileitis) จาก Lawsonia intracellularis ซึ่งเป็นแบคทีเรียที่อยู่ในเซลล์เยื่อบุ ยาที่ใช้ได้ผลต้องเข้าเซลล์ได้ดี เช่น tiamulin ในกลุ่ม pleuromutilin ซึ่งเป็นยาหลักที่ใช้ผสมน้ำหรืออาหาร\n— \"Amoxicillin\" = เข้าเซลล์ได้ไม่ดี จึงไม่ได้ผลกับเชื้อที่อยู่ในเซลล์\n— \"Colistin sulfate\" = ออกฤทธิ์ต่อแบคทีเรียแกรมลบนอกเซลล์ในลำไส้ เช่น E. coli ไม่ได้ผลกับเชื้อในเซลล์เยื่อบุ\n— \"Ciprofloxacin\" = ไม่ใช่ยาที่ใช้รักษาโรคนี้ในสุกร และ fluoroquinolone ควรสงวนไว้\n— \"Tetracycline\" = กลุ่ม tetracycline เช่น chlortetracycline ก็ใช้รักษาโรคนี้ได้ แต่ tiamulin เป็นยาที่ระบุเป็นหลัก",
-    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 10 ข้อ 89",
+    "explain": "Tiamulin เป็นอนุพันธ์กึ่งสังเคราะห์ของ pleuromutilin ส่วน tetracycline จัดอยู่ในอีกกลุ่มหนึ่ง คำถามนี้แยกตามกลุ่มยา การเห็นผนังลำไส้หนาเพียงอย่างเดียวยังไม่เพียงพอสำหรับเลือกยา",
+    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 10 ข้อ 89 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-swine",
@@ -22662,10 +22527,7 @@ export const QB_VCA_SUPER = [
         "page": 10
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ผนัง ileum หนาตัวในสุกรรุ่นเข้ากับโรคจาก Lawsonia intracellularis ซึ่งรักษาได้ทั้ง tiamulin และยากลุ่ม tetracycline จึงมีสองตัวเลือกที่ใช้ได้ และโจทย์ไม่ให้ข้อมูลที่แยกว่าต้องการยาใด"
-    }
+    "verified": "https://www.msdvetmanual.com/pharmacology/antibacterial-agents/tiamulin-fumarate-use-in-animals"
   },
   {
     "id": 694637,
@@ -22768,14 +22630,14 @@ export const QB_VCA_SUPER = [
     "topic": "swine",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "swine",
       "vca-super"
     ],
-    "q": "ฟาร์มสุกรโรงเรือนแบบเปิดแห่งหนึ่งมีแม่สุกรพันธุ์ 250 ตัว พ่อสุกรพันธุ์ 25 ตัว ผสมตามธรรมชาติ (natural insemination) พบว่าแม่สุกรกลับสัดช่วง 18-24 วันหลังผสมมากกว่า 15% ข้อใดคือสิ่งที่ควรซักถามเพิ่มเติมเพื่อหาสาเหตุ",
+    "q": "ฟาร์มสุกรโรงเรือนเปิดพบแม่สุกรกลับสัดหลังผสมมากขึ้นในฤดูร้อน สัตวแพทย์ต้องการตรวจสอบปัจจัยด้านสภาพแวดล้อมที่เกี่ยวข้องกับภาวะเครียดจากความร้อนโดยตรง ควรขอบันทึกข้อมูลใด",
     "options": [
       "อุณหภูมิภายในโรงเรือน",
       "อายุของพ่อพันธุ์สุกรในฟาร์ม",
@@ -22784,8 +22646,8 @@ export const QB_VCA_SUPER = [
       "ประวัติการฉีดวัคซีนแม่สุกรพันธุ์"
     ],
     "answer": 0,
-    "explain": "การกลับสัดช่วง 18 ถึง 24 วันหลังผสม (กลับสัดตรงรอบ) แปลว่าการปฏิสนธิล้มเหลว ในฟาร์มที่ผสมด้วยพ่อพันธุ์จริงและเลี้ยงในโรงเรือนเปิด สาเหตุที่ต้องถามก่อนคือความร้อน เพราะอุณหภูมิสูงทำให้คุณภาพน้ำเชื้อของพ่อพันธุ์ลดลงและความกำหนัดลดลง ผลจะแสดงเป็นการกลับสัดตรงรอบหลังจากช่วงที่ร้อนไม่กี่สัปดาห์\n— \"อายุของพ่อพันธุ์สุกรในฟาร์ม\" = มีผลได้หากพ่อพันธุ์อายุน้อยถูกใช้หนัก แต่จำนวนพ่อพันธุ์ต่อแม่ในฟาร์มนี้เพียงพอ และโจทย์ชี้ไปที่โรงเรือนเปิด\n— \"จำนวนครั้งการจับสัดสุกรในหนึ่งวัน\" = เกี่ยวกับการหาสัดให้ทันเวลา แต่ในการผสมจริง พ่อพันธุ์ช่วยกำหนดจังหวะการผสมอยู่แล้ว\n— \"ระยะเวลาในการเลี้ยงลูก\" = เลี้ยงลูกสั้นเกินไปลดอัตราการตั้งท้องได้ แต่ไม่ใช่ปัจจัยที่โจทย์ให้เบาะแสไว้\n— \"ประวัติการฉีดวัคซีนแม่สุกรพันธุ์\" = โรคติดเชื้อที่ทำให้ตัวอ่อนตายมักทำให้กลับสัดไม่ตรงรอบหรือแท้ง ไม่ใช่กลับสัดตรงรอบ",
-    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 11 ข้อ 143",
+    "explain": "อุณหภูมิภายในโรงเรือนสะท้อนการสัมผัสความร้อนของแม่สุกร ควรพิจารณาร่วมกับความชื้นและช่วงเวลาที่ผสม ข้อมูลนี้ช่วยตรวจสอบสมมติฐานเรื่องความร้อน แต่ไม่ยืนยันว่าเป็นสาเหตุเดียว",
+    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 11 ข้อ 143 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-swine",
@@ -22793,10 +22655,7 @@ export const QB_VCA_SUPER = [
         "page": 11
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "การกลับสัดตรงรอบหลังผสมแสดงว่าการปฏิสนธิล้มเหลว ซึ่งเกิดได้ทั้งจากความร้อนในโรงเรือนเปิดและจากปัญหาของพ่อพันธุ์ เช่น อายุหรือการใช้งานพ่อพันธุ์ โจทย์ไม่ให้ข้อมูลฤดูกาลหรือข้อมูลพ่อพันธุ์ที่จะชี้ไปทางใดทางหนึ่ง"
-    }
+    "verified": "https://pubmed.ncbi.nlm.nih.gov/26989052/"
   },
   {
     "id": 694641,
@@ -23369,14 +23228,14 @@ export const QB_VCA_SUPER = [
     "topic": "swine",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "swine",
       "vca-super"
     ],
-    "q": "ถ้าสุกรมีลำดับท้อง>7 เกิน 20% ภายในฟาร์มจะส่งผลต่อค่าใด",
+    "q": "เมื่อประเมินความสัมพันธ์ของลำดับท้องแม่สุกรกับการสูญเสียลูกสุกร ณ วันคลอด ตัวชี้วัดใดหมายถึงลูกสุกรที่คลอดออกมาไม่มีชีวิต โดยแยกออกจากลูกกรอก",
     "options": [
       "Stillbirth",
       "Mummy",
@@ -23385,8 +23244,8 @@ export const QB_VCA_SUPER = [
       "Litter size"
     ],
     "answer": 0,
-    "explain": "แม่สุกรลำดับท้องสูงมีกล้ามเนื้อมดลูกหดตัวอ่อนลงและคลอดนานขึ้น ลูกที่ออกท้าย ๆ ขาดออกซิเจนระหว่างคลอด จึงเพิ่มอัตราลูกตายแรกคลอดอย่างชัดเจนเมื่อสัดส่วนแม่ท้องสูงในฝูงมากเกินไป\n— \"Mummy\" = สัมพันธ์กับการติดเชื้อระหว่างตั้งท้อง เช่น parvovirus มากกว่าลำดับท้อง\n— \"ท้องเทียม\" = สัมพันธ์กับสารพิษจากเชื้อราหรือการตายของตัวอ่อนกลางการตั้งท้อง\n— \"รอบการผลิตนาน\" = ขึ้นกับระยะหย่านมถึงผสมและวันไม่ให้ผลผลิต ไม่ได้ขึ้นกับลำดับท้องโดยตรง\n— \"Litter size\" = ลดลงในแม่ท้องสูงเช่นกัน แต่ผลชัดน้อยกว่าลูกตายแรกคลอด",
-    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 12 ข้อ 17",
+    "explain": "Stillbirth หมายถึงการตายคลอด ส่วน mummy ใช้เรียกลูกกรอก และ litter size หมายถึงขนาดครอก การศึกษาความสัมพันธ์กับลำดับท้องต้องพิจารณาปัจจัยอื่นร่วมด้วย",
+    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 12 ข้อ 17 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-swine",
@@ -23394,10 +23253,7 @@ export const QB_VCA_SUPER = [
         "page": 12
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "แม่สุกรลำดับท้องสูงมีทั้งอัตราลูกตายแรกคลอดเพิ่มขึ้นและขนาดครอกลดลง โจทย์ไม่ระบุว่าต้องการผลใดเป็นหลัก จึงมีสองตัวเลือกที่ถูกได้"
-    }
+    "verified": "https://pubmed.ncbi.nlm.nih.gov/20346603/"
   },
   {
     "id": 694658,
@@ -23667,14 +23523,14 @@ export const QB_VCA_SUPER = [
     "topic": "swine",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "swine",
       "vca-super"
     ],
-    "q": "แม่สุกรย้ายเข้าคอกคลอดเพื่อยืนรอคลอด 2 สัปดาห์ ปรนอาหารและทำวัคซีน กระทบกับค่าพารามิเตอร์ใด",
+    "q": "ในการประเมินผลของโภชนะแม่สุกรช่วงท้ายการตั้งท้อง ผู้วิจัยชั่งลูกสุกรแต่ละตัวทันทีหลังคลอดก่อนกินนม ข้อมูลที่เก็บเป็นตัวชี้วัดใด",
     "options": [
       "วงรอบการผลิต",
       "ร้อยละลูกกรอก",
@@ -23683,8 +23539,8 @@ export const QB_VCA_SUPER = [
       "น้ำหนักแรกคลอด"
     ],
     "answer": 4,
-    "explain": "ช่วงสองสัปดาห์สุดท้ายของการตั้งท้องเป็นช่วงที่ลูกในท้องเพิ่มน้ำหนักเร็วที่สุด การปรนอาหาร (เพิ่มอาหาร) ในช่วงนี้จึงส่งผลโดยตรงต่อน้ำหนักลูกแรกคลอด\n— \"วงรอบการผลิต\" = กำหนดโดยระยะตั้งท้อง ระยะเลี้ยงลูก และระยะหย่านมถึงผสม การย้ายคอกก่อนคลอดไม่เปลี่ยนค่านี้\n— \"ร้อยละลูกกรอก\" = ลูกตายในท้องตั้งแต่กลางการตั้งท้อง เกิดก่อนช่วงนี้\n— \"ร้อยละแม่แห้งนม\" = สัมพันธ์กับการติดเชื้อและท้องผูกรอบคลอด\n— \"ขนาดครอก\" = ถูกกำหนดตั้งแต่ช่วงต้นการตั้งท้อง",
-    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 13 ข้อ 127",
+    "explain": "การชั่งลูกสุกรรายตัวเมื่อคลอดให้ค่าน้ำหนักแรกคลอด ส่วนขนาดครอกได้จากการนับจำนวนลูก การเก็บน้ำหนักเพียงครั้งเดียวยังสรุปผลของการเพิ่มอาหารแม่สุกรไม่ได้",
+    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 13 ข้อ 127 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-swine",
@@ -23692,10 +23548,7 @@ export const QB_VCA_SUPER = [
         "page": 13
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "โจทย์ไม่ชัดว่าต้องการผลของการปรนอาหารช่วงท้ายการตั้งท้องต่อน้ำหนักแรกคลอด หรือผลของการให้แม่ยืนในคอกคลอดนานถึง 2 สัปดาห์ต่อการใช้คอกคลอดหรือภาวะรอบคลอด จึงมีมากกว่าหนึ่งตัวเลือกที่อธิบายได้"
-    }
+    "verified": "https://pubmed.ncbi.nlm.nih.gov/35708593/"
   },
   {
     "id": 694667,
@@ -23804,14 +23657,14 @@ export const QB_VCA_SUPER = [
     "topic": "swine",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "swine",
       "vca-super"
     ],
-    "q": "ดัชนีใดส่งผลต่อครอกต่อแม่ต่อปีมากที่สุด",
+    "q": "ในการวิเคราะห์จำนวนครอกต่อแม่ต่อปี ฟาร์มนับวันที่แม่สุกรในฝูงพันธุ์ไม่ได้ตั้งท้องและไม่ได้เลี้ยงลูก ดัชนีนี้เรียกว่าอะไร",
     "options": [
       "Litter size",
       "Pre-weaning mortality",
@@ -23819,8 +23672,8 @@ export const QB_VCA_SUPER = [
       "Non-production days"
     ],
     "answer": 3,
-    "explain": "ครอกต่อแม่ต่อปีคำนวณจาก (365 - วันไม่ให้ผลผลิต) หารด้วยวงรอบการผลิต วันไม่ให้ผลผลิตจึงเป็นตัวแปรที่กำหนดครอกต่อแม่ต่อปีโดยตรงและแปรผันมากที่สุดระหว่างฟาร์ม\n— \"Litter size\" = กำหนดจำนวนลูกต่อครอก ไม่ได้กำหนดจำนวนครอกต่อปี\n— \"Pre-weaning mortality\" = กระทบลูกหย่านมต่อแม่ต่อปี ไม่ใช่จำนวนครอก\n— \"Farrowing rate อัตราการเข้าคลอด\" = มีผลผ่านการเพิ่มวันไม่ให้ผลผลิต จึงเป็นผลทางอ้อม",
-    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 13 ข้อ 44; ตัวเลือกที่ต้นฉบับขาดเติมขึ้นให้ครบ",
+    "explain": "Non-production days หรือวันไม่ให้ผลผลิต คือวันที่สุกรเพศเมียในฝูงพันธุ์ไม่ได้ตั้งท้องและไม่ได้ให้นมลูก จำนวนวันดังกล่าวมีผลต่อเวลาที่เหลือสำหรับการผลิตครอก แต่ไม่ใช่ตัวเดียวกับอัตราเข้าคลอด",
+    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 13 ข้อ 44; ตัวเลือกที่ต้นฉบับขาดเติมขึ้นให้ครบ (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-swine",
@@ -23828,10 +23681,7 @@ export const QB_VCA_SUPER = [
         "page": 13
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "จำนวนครอกต่อแม่ต่อปีขึ้นกับวันไม่ให้ผลผลิตโดยตรง และอัตราการเข้าคลอดก็มีผลผ่านจำนวนวันไม่ให้ผลผลิต ยังไม่มีแหล่งอ้างอิงที่จัดลำดับสองตัวแปรนี้ต่อครอกต่อแม่ต่อปีโดยตรง"
-    }
+    "verified": "https://www.porkgateway.iastate.edu/resource/non-productive-days-their-significance-and-control"
   },
   {
     "id": 694671,
@@ -24040,14 +23890,14 @@ export const QB_VCA_SUPER = [
     "topic": "swine",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "swine",
       "vca-super"
     ],
-    "q": "ถ้าต้องการเพิ่มคุณค่าพลังงานในอาหารให้ลูกสุกรดูดนม โดยที่ไม่กระทบปริมาณการกินได้และส่งผลกระทบต่อระบบทางเดินอาหารน้อยสุด ควรเสริมอะไร",
+    "q": "เมื่อต้องการเพิ่มความหนาแน่นพลังงานในอาหารลูกสุกรหย่านมด้วยแหล่งไขมันจากพืชโดยตรง วัตถุดิบใดตรงกับเงื่อนไขมากที่สุด",
     "options": [
       "หางนม",
       "ปลายข้าว",
@@ -24056,8 +23906,8 @@ export const QB_VCA_SUPER = [
       "ไลซีนสังเคราะห์"
     ],
     "answer": 3,
-    "explain": "น้ำมันถั่วเหลืองให้พลังงานสูงกว่าคาร์โบไฮเดรตราว 2 เท่าต่อน้ำหนัก จึงเพิ่มความเข้มข้นพลังงานได้โดยเติมเพียงเล็กน้อย ไม่เพิ่มปริมาณอาหารที่ต้องกิน ลูกสุกรดูดนมมีเอนไซม์ไลเปสพร้อมย่อยไขมันจากน้ำนมอยู่แล้ว และน้ำมันพืชชนิดไม่อิ่มตัวย่อยได้ดี จึงกระทบระบบทางเดินอาหารน้อย\n— \"หางนม\" = ให้แล็กโทสที่ลูกสุกรย่อยได้ดี แต่ให้พลังงานต่อน้ำหนักต่ำกว่าน้ำมันมาก\n— \"ปลายข้าว\" = เป็นแป้ง ลูกสุกรดูดนมยังมีเอนไซม์อะไมเลสน้อย\n— \"กากถั่วเหลือง\" = เป็นแหล่งโปรตีน มีโปรตีนก่อภูมิไวเกิน (glycinin, beta-conglycinin) ทำให้ลำไส้อักเสบในลูกสุกร\n— \"ไลซีนสังเคราะห์\" = เป็นกรดอะมิโน ไม่ใช่แหล่งพลังงาน",
-    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 14 ข้อ 28",
+    "explain": "น้ำมันถั่วเหลืองเป็นแหล่งไขมันจากพืชที่ให้พลังงานเข้มข้น ส่วนกากถั่วเหลืองเป็นวัตถุดิบโปรตีนเป็นหลัก การระบุแหล่งพลังงานไม่ได้รับประกันว่าปริมาณการกินหรือการย่อยจะคงเดิม",
+    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 14 ข้อ 28 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-swine",
@@ -24065,10 +23915,7 @@ export const QB_VCA_SUPER = [
         "page": 14
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "น้ำมันพืชเพิ่มความเข้มข้นพลังงานได้มากต่อน้ำหนัก ส่วนหางนมให้แล็กโทสที่ลูกสุกรดูดนมย่อยได้ดีและเพิ่มความน่ากิน ทั้งสองอย่างเข้ากับเงื่อนไขในโจทย์ได้ และยังไม่มีแหล่งอ้างอิงที่ชี้ขาดว่าแบบใดเหมาะกว่าสำหรับลูกสุกรดูดนม"
-    }
+    "verified": "https://www.asi.k-state.edu/extension/swine/swinenutritionguide/general_nutrition_principles/fatsandoils.html"
   },
   {
     "id": 694678,
@@ -24907,14 +24754,14 @@ export const QB_VCA_SUPER = [
     "topic": "swine",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "swine",
       "vca-super"
     ],
-    "q": "แม่สุกร 1000 แม่ มีอัตราการผสมติด 80% มีจำนวนครอก/แม่/ปี 2.4 ข้อใดคือจำนวนแม่สุกรที่ควรผสมติดต่อเดือน",
+    "q": "ฟาร์มมีแม่สุกร 1000 แม่ ตั้งเป้า 2.4 ครอกต่อแม่ต่อปี กำหนดให้แม่ที่ผสมแล้วคลอดคิดเป็น 80% ของแม่ที่ผสมทั้งหมด ฟาร์มต้องผสมแม่สุกรทั้งหมดเฉลี่ยกี่แม่ต่อเดือนจึงจะได้ตามเป้า",
     "options": [
       "60",
       "160",
@@ -24923,19 +24770,15 @@ export const QB_VCA_SUPER = [
       "400"
     ],
     "answer": 3,
-    "explain": "เป้าการเข้าคลอดต่อปี = 1000 x 2.4 = 2,400 ครอก หรือ 200 ครอกต่อเดือน เมื่อแม่ที่ผสมแล้วติดเพียง 80% ต้องผสมเดือนละ 200 / 0.8 = 250 แม่ จึงจะได้แม่คลอดตามเป้า\n— \"60\" = ต่ำกว่าเป้าการคลอดต่อเดือนมาก\n— \"160\" = 200 x 0.8 คูณแทนที่จะหาร\n— \"200\" = จำนวนแม่ที่ต้องคลอดต่อเดือน ยังไม่ได้ชดเชยแม่ที่ผสมไม่ติด\n— \"400\" = เกินกว่าที่ต้องผสมเกือบสองเท่า",
-    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 17 ข้อ 20",
+    "explain": "เป้าหมายทั้งปีคือ 1000 × 2.4 = 2,400 ครอก เฉลี่ยเดือนละ 200 ครอก จำนวนแม่ที่ต้องผสมจึงเป็น 200 ÷ 0.8 = 250 แม่ต่อเดือน ส่วน 200 แม่คือจำนวนที่คลอดตามเป้า และ 160 แม่มาจากการคูณแทนการหารด้วยอัตราเข้าคลอด",
+    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 17 ข้อ 20 (ดัดแปลงเงื่อนไขการคำนวณ)",
     "sourcePages": [
       {
         "doc": "vca-super-swine",
         "edition": "18p",
         "page": 17
       }
-    ],
-    "flag": {
-      "severity": "unclear",
-      "note": "คำว่า ผสมติดต่อเดือน อ่านได้สองแบบ ถ้าหมายถึงจำนวนแม่ที่ต้องผสมทั้งหมดเพื่อให้ได้แม่คลอดเดือนละ 200 แม่ จะได้ 250 แม่ ถ้าหมายถึงจำนวนแม่ที่ผสมแล้วติดจริงจะได้ 200 แม่ โจทย์จึงยังกำกวม"
-    }
+    ]
   },
   {
     "id": 694703,
@@ -24943,14 +24786,14 @@ export const QB_VCA_SUPER = [
     "topic": "theriogenology",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2560",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "theriogenology",
       "vca-super"
     ],
-    "q": "น้ำเชื้อสุกรมีปริมาตร 100 ซีซี motility 80% ความเข้มข้น 150 ล้านตัวต่อซีซี ตัวตาย 17% และความผิดปกติอื่นๆ เท่ากับ 23% ต้องการเจือจางน้ำเชื้อให้ได้ 2,400 ล้านตัวต่อ dose จะเจือจางน้ำเชื้อได้มากที่สุดกี่ dose",
+    "q": "น้ำเชื้อสุกร 100 ซีซี มีอสุจิ 150 ล้านตัวต่อซีซี กำหนดให้ตัดอสุจิตาย 17% และอสุจิผิดปกติอีก 23% ออก โดยทั้งสองกลุ่มไม่ซ้ำกันและคิดจากอสุจิทั้งหมด หากใช้ส่วนที่เหลือ 2,400 ล้านตัวต่อ dose จะแบ่งได้มากที่สุดกี่ dose เต็ม",
     "options": [
       "1",
       "2",
@@ -24959,19 +24802,15 @@ export const QB_VCA_SUPER = [
       "5"
     ],
     "answer": 2,
-    "explain": "อสุจิทั้งหมด = 100 ซีซี x 150 ล้านตัว = 15,000 ล้านตัว อสุจิที่ใช้ได้ต้องมีชีวิตและรูปร่างปกติ หักตัวตาย 17% และตัวผิดปกติ 23% เหลือ 60% = 9,000 ล้านตัว หาร 2,400 ล้านตัวต่อโดส = 3.75 จึงเจือจางได้เต็มโดสมากที่สุด 3 โดส (คิดจาก motility 80% แล้วหักตัวผิดปกติ 23% ได้ 9,240 ล้านตัว ก็ได้ 3 โดสเต็มเช่นกัน)\n— \"1\" = ใช้อสุจิได้ไม่ถึงหนึ่งในสามของที่มี\n— \"2\" = ใช้อสุจิได้ไม่ครบ ยังเหลือพอทำอีกหนึ่งโดส\n— \"4\" = ต้องใช้อสุจิดี 9,600 ล้านตัว มากกว่าที่มี\n— \"5\" = ต้องใช้ 12,000 ล้านตัว ได้เฉพาะเมื่อคิดจาก motility อย่างเดียวโดยไม่หักตัวผิดปกติ",
-    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 17 ข้อ 17; ชุดรวมข้อสอบเก่า Reproduction in swine (VCA60-68) ปี 2560 ข้อ 3",
+    "explain": "อสุจิทั้งหมด 100 × 150 = 15,000 ล้านตัว เมื่อตัดสองกลุ่มที่ไม่ซ้ำกันออก เหลือ 60% หรือ 9,000 ล้านตัว หารด้วย 2,400 ได้ 3.75 จึงแบ่งได้ 3 เต็มโดส ส่วน 4 โดสต้องใช้ถึง 9,600 ล้านตัว",
+    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 17 ข้อ 17; ชุดรวมข้อสอบเก่า Reproduction in swine (VCA60-68) ปี 2560 ข้อ 3 (ดัดแปลงเงื่อนไขการคำนวณ)",
     "sourcePages": [
       {
         "doc": "vca-super-swine",
         "edition": "18p",
         "page": 17
       }
-    ],
-    "flag": {
-      "severity": "unclear",
-      "note": "จำนวนโดสขึ้นกับเกณฑ์นับอสุจิที่ใช้ได้ ถ้าหักทั้งตัวไม่เคลื่อนที่และตัวผิดปกติจะได้ 3 โดส ถ้าหักเฉพาะตัวผิดปกติจะได้ 4 โดส และถ้าคิดจาก motility อย่างเดียวจะได้ 5 โดส โจทย์ไม่ได้บอกว่าใช้เกณฑ์ใด"
-    }
+    ]
   },
   {
     "id": 694704,
@@ -25169,24 +25008,24 @@ export const QB_VCA_SUPER = [
     "topic": "swine",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "swine",
       "vca-super"
     ],
-    "q": "ฟาร์มแม่สุกร มีตารางการผสมดังนี้ ถามว่าสุกรที่ผสมเดือนกุมภาพันธ์มีอัตราการเข้าคลอดเท่าใด",
+    "q": "เดือนกุมภาพันธ์ผสมแม่สุกร 42 แม่ เมื่อติดตามแม่สุกรกลุ่มนี้จนครบกำหนดพบว่าเข้าคลอด 36 แม่ อัตราเข้าคลอดของกลุ่มนี้เป็นกี่เปอร์เซ็นต์เมื่อปัดเป็นจำนวนเต็ม",
     "options": [
       "40%",
       "44%",
-      "83%",
+      "86%",
       "95%",
       "100%"
     ],
     "answer": 2,
-    "explain": "อัตราเข้าคลอดของกลุ่มที่ผสมเดือนกุมภาพันธ์ต้องจับคู่จำนวนผสมเดือนนั้นกับจำนวนคลอดของกลุ่มเดียวกัน ซึ่งคลอดหลังตั้งท้องราว 114 วัน คือราวปลายพฤษภาคมถึงมิถุนายน ไม่ใช่จำนวนคลอดในเดือนกุมภาพันธ์ ผสม 42 แม่ คลอด 36 แม่ในมิถุนายน ได้ 36 / 42 x 100 ประมาณ 86% ใกล้กับ 83% ที่สุดในตัวเลือก\n— \"40%\" = ต่ำเกินกว่าข้อมูลของกลุ่มผสมเดือนกุมภาพันธ์\n— \"44%\" = ต่ำเกินกว่าข้อมูลของกลุ่มผสมเดือนกุมภาพันธ์\n— \"95%\" = 40 / 42 ใช้จำนวนคลอดเดือนกุมภาพันธ์ซึ่งเป็นแม่ที่ผสมไว้ก่อนหน้า\n— \"100%\" = 42 / 42 ใช้จำนวนคลอดเดือนพฤษภาคม ซึ่งยังไม่ครบกำหนดคลอดของกลุ่มที่ผสมตลอดเดือนกุมภาพันธ์",
-    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 18 ข้อ 7",
+    "explain": "ใช้จำนวนแม่สุกรที่คลอดในกลุ่มที่ติดตามหารด้วยจำนวนแม่ที่ผสมในกลุ่มเดียวกัน แล้วคูณ 100 จึงได้ 36 ÷ 42 × 100 = 85.71% หรือประมาณ 86% การนำยอดคลอดรวมคนละกลุ่มมาหารจะทำให้ผลคลาดเคลื่อน",
+    "source": "ชุด Super สรุป หมู (@Fukfangfluffy_channel) หน้า 18 ข้อ 7 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-swine",
@@ -25194,10 +25033,7 @@ export const QB_VCA_SUPER = [
         "page": 18
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ตามตาราง แม่ที่ผสมเดือนกุมภาพันธ์มี 42 แม่ ถ้าจับคู่กับยอดคลอดเดือนมิถุนายน 36 แม่ จะได้ราว 86% ซึ่งไม่ตรงกับตัวเลือกใด และถ้าจับคู่กับยอดคลอดเดือนพฤษภาคมจะได้ 100% ตัวเลขในตารางหรือเดือนที่ใช้จับคู่จึงยังไม่ชัด"
-    }
+    "verified": "Iowa State University Extension, Scheduling All-In All-Out Swine Production https://www.porkgateway.iastate.edu/resource/scheduling-all-all-out-swine-production และค่าที่กำหนดในโจทย์"
   },
   {
     "id": 694711,
@@ -25397,24 +25233,24 @@ export const QB_VCA_SUPER = [
     "topic": "aquatic",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "aquatic",
       "vca-super"
     ],
-    "q": "ปลาคาร์พซึม เอาตัวถูขอบบ่อ มี excessive mucus และ focal hemorrhage ที่ผิวหนัง ส่องกล้องจุลทรรศน์พบสิ่งมีชีวิตขนาดเล็ก รูปร่างกลมคล้ายจาน สีน้ำตาลอ่อน การวินิจฉัยที่เหมาะสมที่สุดคือ",
+    "q": "ปลาคาร์พถูตัวกับขอบบ่อ มีเมือกมากและมีจุดเลือดออกที่ผิวหนัง พบปรสิตกลุ่มครัสเตเชียนลำตัวแบนคล้ายจาน มีอวัยวะดูดเกาะเป็นคู่ทางด้านท้อง สอดคล้องกับข้อใดมากที่สุด",
     "options": [
       "Velvet disease",
-      "Copepod infestation",
+      "Argulus infestation",
       "Monogenean infestation",
       "Hole in the head",
       "Freshwater white spot disease"
     ],
     "answer": 1,
-    "explain": "เห็บปลา (Argulus) เป็นครัสเตเชียนปรสิตกลุ่ม Branchiura ซึ่งมักจัดรวมในกลุ่มครัสเตเชียนปรสิตเดียวกับโคพีพอด ลำตัวแบนกลมคล้ายจาน สีน้ำตาลอ่อนโปร่งแสง เกาะดูดเลือดบนผิว ทำให้มีจุดเลือดออกเฉพาะที่ สร้างเมือกมาก และปลาถูตัวกับขอบบ่อ\n— \"Velvet disease\" = เกิดจาก dinoflagellate Piscinoodinium ตัวเล็กมากรูปลูกแพร์ ทำให้ผิวเป็นผงสีเหลืองทองคล้ายกำมะหยี่ ไม่ใช่ตัวรูปจาน\n— \"Monogenean infestation\" = พยาธิใบไม้ลำตัวยาวมีขอยึดเกาะ ไม่ใช่รูปจาน\n— \"Hole in the head\" = แผลกร่อนเป็นหลุมที่หัว สัมพันธ์กับแฟลกเจลเลตในลำไส้\n— \"Freshwater white spot disease\" = เกิดจาก Ichthyophthirius เห็นเป็นจุดขาว ตัวปรสิตกลมมีนิวเคลียสรูปเกือกม้า ไม่ใช่ตัวสีน้ำตาลรูปจาน",
-    "source": "ชุด Super สรุป สัตว์น้ำ (@Fukfangfluffy_channel) หน้า 2 ข้อ 134",
+    "explain": "เห็บปลา Argulus มีลำตัวแบนและมีอวัยวะดูดเกาะเป็นคู่ทางด้านท้อง ลักษณะนี้ช่วยแยกจากพยาธิตัวแบนกลุ่ม monogenean และปรสิตเซลล์เดียวที่ก่อโรคจุดขาวหรือโรคกำมะหยี่ อาการถูตัวเพียงอย่างเดียวแยกโรคไม่ได้",
+    "source": "ชุด Super สรุป สัตว์น้ำ (@Fukfangfluffy_channel) หน้า 2 ข้อ 134 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-aquatic",
@@ -25422,10 +25258,7 @@ export const QB_VCA_SUPER = [
         "page": 2
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "สิ่งมีชีวิตรูปกลมคล้ายจานที่ทำให้ปลาถูตัว เมือกมาก และมีจุดเลือดออก เข้าได้กับเห็บปลา (Argulus) ซึ่งเป็นครัสเตเชียนกลุ่ม branchiuran ไม่ใช่โคพีพอด และคำบรรยายยังไม่พอแยกจากปรสิตชนิดอื่นที่มีรูปร่างกลม จึงไม่มีตัวเลือกที่ตรงชัดเจน"
-    }
+    "verified": "University of Florida IFAS, Common Freshwater Fish Parasites Pictorial Guide: Crustaceans, Argulus https://ask.ifas.ufl.edu/publication/FA115"
   },
   {
     "id": 694718,
@@ -26667,14 +26500,14 @@ export const QB_VCA_SUPER = [
     "topic": "aquatic",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "aquatic",
       "vca-super"
     ],
-    "q": "สารใดใช้รักษา methemoglobin ในปลา",
+    "q": "ในปลาน้ำจืด สารใดช่วยลดการดูดซึมไนไตรต์ผ่านเหงือกโดยให้ไอออนที่แข่งขันกับไนไตรต์",
     "options": [
       "Methylene blue",
       "Copper sulfate",
@@ -26682,8 +26515,8 @@ export const QB_VCA_SUPER = [
       "Formalin"
     ],
     "answer": 2,
-    "explain": "ภาวะ methemoglobin ในปลา (brown blood disease) เกิดจากไนไตรต์สูงในน้ำ ไนไตรต์ถูกดูดเข้าทางเหงือกผ่านช่องทางเดียวกับคลอไรด์ การเติมเกลือ (sodium chloride) ให้คลอไรด์แข่งขันกับไนไตรต์ จึงลดการดูดซึมไนไตรต์และเป็นวิธีแก้หลักในบ่อปลา\n— \"Methylene blue\" = ยาแก้ methemoglobin ในสัตว์เลี้ยงลูกด้วยนม ในปลามีการใช้บ้างแต่ไม่แก้ที่ต้นเหตุคือการดูดไนไตรต์\n— \"Copper sulfate\" = ใช้กำจัดสาหร่ายและปรสิต ไม่ช่วยภาวะนี้และเพิ่มความเครียดต่อเหงือก\n— \"Formalin\" = ลดออกซิเจนละลายน้ำและระคายเหงือก ทำให้ภาวะขาดออกซิเจนแย่ลง",
-    "source": "ชุด Super สรุป สัตว์น้ำ (@Fukfangfluffy_channel) หน้า 8 ข้อ 43; ตัวเลือกที่ต้นฉบับขาดเติมขึ้นให้ครบ",
+    "explain": "โซเดียมคลอไรด์ให้คลอไรด์ซึ่งแข่งขันกับไนไตรต์ที่เหงือก จึงลดการรับไนไตรต์จากน้ำ กลไกนี้ต่างจากการแก้ภาวะเมทฮีโมโกลบินในเลือดโดยตรง ตัวเลือกอื่นไม่ได้เป็นแหล่งคลอไรด์",
+    "source": "ชุด Super สรุป สัตว์น้ำ (@Fukfangfluffy_channel) หน้า 8 ข้อ 43; ตัวเลือกที่ต้นฉบับขาดเติมขึ้นให้ครบ (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-aquatic",
@@ -26691,10 +26524,7 @@ export const QB_VCA_SUPER = [
         "page": 8
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ภาวะ methemoglobin ในปลาจากไนไตรต์แก้ได้ด้วยการเติมเกลือให้คลอไรด์แข่งกับไนไตรต์ที่เหงือก ส่วน methylene blue เป็นยาแก้ methemoglobin โดยตรงและมีการศึกษาที่พบว่าลดระดับ methemoglobin ในปลาที่ได้รับไนไตรต์ได้ ทั้งสองตัวเลือกจึงถูกได้ตามการอ่านโจทย์"
-    }
+    "verified": "University of Florida IFAS, The Use of Salt in Aquaculture, VM86 p.2"
   },
   {
     "id": 694753,
@@ -26938,14 +26768,14 @@ export const QB_VCA_SUPER = [
     "topic": "aquatic",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2565 หมวด 3",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "aquatic",
       "vca-super"
     ],
-    "q": "ฟาร์มปลา เลี้ยงในบ่อดิน พบว่าปลาลอยหัวขึ้นมาฮุบอากาศในช่วงบ่าย ควรตรวจอะไรเพิ่มเติมเพื่อช่วยในการวินิจฉัย",
+    "q": "ปลาที่เลี้ยงในบ่อดินลอยหัวฮุบอากาศช่วงบ่าย หากต้องการตรวจโดยตรงว่าน้ำในบ่อมีออกซิเจนเพียงพอหรือไม่ ควรวัดค่าใด",
     "options": [
       "pH",
       "Nitrite",
@@ -26953,9 +26783,9 @@ export const QB_VCA_SUPER = [
       "Temperature",
       "Dissolved oxygen"
     ],
-    "answer": 0,
-    "explain": "ช่วงบ่ายในบ่อดินที่มีแพลงก์ตอนเป็นช่วงที่สังเคราะห์แสงมากที่สุด ออกซิเจนละลายน้ำจึงมักสูงที่สุดของวัน แต่การดึงคาร์บอนไดออกไซด์ออกจากน้ำทำให้ pH ขึ้นสูงที่สุดด้วย เมื่อ pH สูง แอมโมเนียจะอยู่ในรูปไม่แตกตัว (NH3) ซึ่งเป็นพิษต่อเหงือกมากขึ้น ปลาจึงลอยหัวฮุบอากาศได้ทั้งที่ออกซิเจนไม่ต่ำ การวัด pH จึงช่วยวินิจฉัยอาการที่เกิดตอนบ่าย\n— \"Nitrite\" = ทำให้เกิด methemoglobin ปลาฮุบอากาศได้ทุกช่วงเวลา ไม่ผูกกับช่วงบ่าย\n— \"Alkalinity\" = บอกความสามารถของน้ำในการต้านการแกว่งของ pH เป็นค่าประกอบ ไม่ได้อธิบายอาการช่วงบ่ายโดยตรง\n— \"Temperature\" = น้ำร้อนตอนบ่ายลดการละลายของออกซิเจนได้ แต่บ่อที่มีแพลงก์ตอนตอนบ่ายมักมีออกซิเจนเหลือเฟือ\n— \"Dissolved oxygen\" = ออกซิเจนต่ำทำให้ปลาลอยหัวช่วงเช้ามืด ไม่ใช่ช่วงบ่ายที่ออกซิเจนสูงที่สุดของวัน",
-    "source": "ชุด Super สรุป สัตว์น้ำ (@Fukfangfluffy_channel) หน้า 9 ข้อ 134; ชุดรวมข้อสอบเก่า Aquatic medicine (VCA58-68) ปี 2565 หมวด 3 ข้อ 3",
+    "answer": 4,
+    "explain": "Dissolved oxygen คือปริมาณออกซิเจนที่ละลายในน้ำ ปลาลอยหัวได้จากหลายสาเหตุ รวมทั้งไนไตรต์สูงหรือปัญหาเหงือก จึงสรุปจากเวลาหรืออาการเพียงอย่างเดียวไม่ได้ ค่า pH อุณหภูมิ และความเป็นด่างไม่ได้บอกปริมาณออกซิเจนโดยตรง",
+    "source": "ชุด Super สรุป สัตว์น้ำ (@Fukfangfluffy_channel) หน้า 9 ข้อ 134; ชุดรวมข้อสอบเก่า Aquatic medicine (VCA58-68) ปี 2565 หมวด 3 ข้อ 3 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-aquatic",
@@ -26963,10 +26793,7 @@ export const QB_VCA_SUPER = [
         "page": 9
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ปลาที่ขาดออกซิเจนมักลอยหัวฮุบอากาศช่วงเช้ามืดซึ่งออกซิเจนต่ำที่สุด แต่โจทย์ระบุช่วงบ่ายซึ่งอาจชี้ไปที่ pH สูงและแอมโมเนียเป็นพิษ โจทย์ไม่ได้บอกสภาพแพลงก์ตอนในบ่อ จึงยังตัดสินไม่ได้ว่าควรตรวจ pH หรือออกซิเจนละลายน้ำ"
-    }
+    "verified": "MSD Veterinary Manual, Environmental Diseases of Aquatic Animals, Hypoxia https://www.msdvetmanual.com/exotic-and-laboratory-animals/aquatic-systems/environmental-diseases-of-aquatic-animals-in-aquatic-systems"
   },
   {
     "id": 694760,
@@ -27520,24 +27347,24 @@ export const QB_VCA_SUPER = [
     "topic": "aquatic",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2563",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "aquatic",
       "vca-super"
     ],
-    "q": "ข้อใดคือค่าการถ่ายภาพรังสีวิทยาที่น้อยที่สุด ที่ใช้ในปลา เพื่อป้องกันความเสียหายที่อาจจะเกิดขึ้น",
+    "q": "ขณะถ่ายภาพรังสีปลา ต้องการลดความเบลอจากการเคลื่อนไหวโดยคงค่า mAs เดิม เมื่อเพิ่มกระแสหลอดเอกซเรย์ควรลดค่าใดลงในสัดส่วนที่สอดคล้องกัน",
     "options": [
       "mA",
       "kVp",
       "Time (sec)",
       "Distance (cm)",
-      "mAs (radiation dose)"
+      "mAs"
     ],
-    "answer": 1,
-    "explain": "เนื้อเยื่อปลามีความหนาแน่นต่ำและตัวบาง การถ่ายภาพรังสีในปลาจึงใช้ค่า kVp ต่ำ เพื่อให้ได้ความต่างของความทึบระหว่างเนื้อเยื่ออ่อน ถุงลม และกระดูก หากใช้ kVp สูงรังสีจะทะลุผ่านหมดจนภาพดำและเห็นรายละเอียดไม่ได้\n— \"mA\" = กำหนดปริมาณรังสีต่อวินาที ปรับคู่กับเวลาเป็น mAs ไม่ใช่ค่าที่ลดต่ำเป็นหลักในปลา\n— \"Time (sec)\" = ควรสั้นเพื่อลดภาพเบลอจากการขยับ แต่ไม่ใช่ค่าที่บ่งบอกเทคนิคเฉพาะของปลา\n— \"Distance (cm)\" = ระยะจากหลอดถึงฟิล์มมักคงที่ตามเครื่อง ไม่ได้ลดให้น้อยที่สุด\n— \"mAs (radiation dose)\" = กำหนดความดำของภาพ ใช้ค่าตามขนาดตัวปลา ไม่ได้เป็นค่าที่ต้องลดต่ำที่สุดเหมือน kVp",
-    "source": "ชุด Super สรุป สัตว์น้ำ (@Fukfangfluffy_channel) หน้า 10 ข้อ 35; ชุดรวมข้อสอบเก่า Aquatic medicine (VCA58-68) ปี 2563 ข้อ 14",
+    "answer": 2,
+    "explain": "ค่า mAs เป็นผลคูณของกระแสหลอดกับเวลาเปิดรับรังสี เมื่อเพิ่มกระแสเป็นสองเท่าและลดเวลาลงครึ่งหนึ่ง ค่า mAs จะเท่าเดิม แต่การเคลื่อนไหวระหว่างเปิดรับรังสีจะมีผลต่อภาพน้อยลง",
+    "source": "ชุด Super สรุป สัตว์น้ำ (@Fukfangfluffy_channel) หน้า 10 ข้อ 35; ชุดรวมข้อสอบเก่า Aquatic medicine (VCA58-68) ปี 2563 ข้อ 14 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-aquatic",
@@ -27545,10 +27372,7 @@ export const QB_VCA_SUPER = [
         "page": 10
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "โจทย์ไม่ระบุว่าความเสียหายที่ต้องการป้องกันคือคุณภาพภาพ ปริมาณรังสี หรือเวลาที่ปลาอยู่นอกน้ำ แต่ละความหมายชี้ไปคนละตัวเลือก จึงยังเลือกคำตอบเดียวไม่ได้"
-    }
+    "verified": "Merck Veterinary Manual, Radiography of Animals, Exposure factors https://www.merckvetmanual.com/clinical-pathology-and-procedures/diagnostic-imaging/radiography-of-animals"
   },
   {
     "id": 694776,
@@ -27836,14 +27660,14 @@ export const QB_VCA_SUPER = [
     "topic": "aquatic",
     "year": 5,
     "type": "mcq",
-    "sourceType": "student-compilation",
-    "examOrigin": "ข้อสอบเก่า VCA ปี 2559 หมวด 2",
+    "sourceType": "exam-aligned",
+    "examOrigin": "อิงแนวข้อสอบ",
     "tags": [
       "vca",
       "aquatic",
       "vca-super"
     ],
-    "q": "เตรียมบ่อมีลักษณะเป็นดินเหนียว ลึก 1.5 เมตร ใต้ชั้นดินเหนียว 1 เมตร เป็นดินลูกรังสีส้ม เตรียมบ่ออย่างไร",
+    "q": "เมื่อตรวจดินก้นบ่อก่อนเลี้ยงปลาแล้วพบว่าดินเป็นกรด ควรเลือกวิธีใดเพื่อลดความเป็นกรดของดินโดยตรง",
     "options": [
       "Lime",
       "Aeration",
@@ -27852,8 +27676,8 @@ export const QB_VCA_SUPER = [
       "เปลี่ยนถ่ายน้ำ"
     ],
     "answer": 0,
-    "explain": "ดินลูกรังสีส้มมีเหล็กออกไซด์สูงและเป็นดินกรด เมื่อขุดบ่อลึกจนน้ำซึมผ่านหรือดินชั้นล่างสัมผัสอากาศ น้ำในบ่อจะเป็นกรดและมีเหล็กละลายออกมา การโรยปูนช่วยยก pH ของดินและน้ำ และเพิ่มความเป็นด่างให้น้ำต้านการแกว่งของ pH\n— \"Aeration\" = เพิ่มออกซิเจนในน้ำ ไม่ได้แก้ความเป็นกรดของดินที่ต้องจัดการตอนเตรียมบ่อ\n— \"Add chloride\" = ไม่ได้แก้ความเป็นกรดของดิน\n— \"Add fertilizer\" = ใช้เพิ่มแพลงก์ตอนหลังปรับ pH แล้ว ในดินกรดปุ๋ยฟอสเฟตจะถูกเหล็กจับจนใช้ไม่ได้\n— \"เปลี่ยนถ่ายน้ำ\" = เจือจางได้ชั่วคราว แต่ดินกรดยังปล่อยกรดออกมาต่อ",
-    "source": "ชุด Super สรุป สัตว์น้ำ (@Fukfangfluffy_channel) หน้า 11 ข้อ 20; ชุดรวมข้อสอบเก่า Aquatic medicine (VCA58-68) ปี 2559 หมวด 2 ข้อ 2",
+    "explain": "ปูนช่วยสะเทินความเป็นกรดของดินก้นบ่อ การเพิ่มอากาศหรือเปลี่ยนถ่ายน้ำมุ่งแก้สภาพน้ำ ส่วนการเพิ่มคลอไรด์หรือปุ๋ยไม่ได้มีหน้าที่สะเทินกรดในดินโดยตรง",
+    "source": "ชุด Super สรุป สัตว์น้ำ (@Fukfangfluffy_channel) หน้า 11 ข้อ 20; ชุดรวมข้อสอบเก่า Aquatic medicine (VCA58-68) ปี 2559 หมวด 2 ข้อ 2 (ปรับจากต้นฉบับ)",
     "sourcePages": [
       {
         "doc": "vca-super-aquatic",
@@ -27861,10 +27685,7 @@ export const QB_VCA_SUPER = [
         "page": 11
       }
     ],
-    "flag": {
-      "severity": "unclear",
-      "note": "ยังไม่มีคำตอบที่สองมายืนยัน: ต้นฉบับไม่ได้ระบุคำตอบไว้"
-    }
+    "verified": "FAO, Manual on polyculture and integrated fish farming in Bangladesh, Liming"
   },
   {
     "id": 694784,

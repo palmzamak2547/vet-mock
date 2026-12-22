@@ -126,6 +126,13 @@ Anthropic เลิกให้บริการรุ่นเก่าเป�
 `GOOGLE_PICKER_API_KEY`, `NOTION_OAUTH_CLIENT_ID`, `NOTION_OAUTH_CLIENT_SECRET`) และ
 `EXTERNAL_OAUTH_STATE_SECRET` เอกสาร Google ที่เปิดสาธารณะยังเปิดได้โดยไม่ต้องเชื่อม
 
+<a id="athene"></a>
+### ข้อมูลสโมสรนิสิตใน VetMock AI (Athene)
+VetMock AI กับ Athene (ผู้ช่วยของ cuvetsmo.com) ถามคลังของกันและกันด้วยคีย์เดียวกัน `ATHENE_VETMOCK_BRIDGE_KEY`
+ตั้งไว้ใน Vercel (โปรเจกต์ vetmock) และในฟังก์ชัน ai-chat ของ Supabase ฝั่ง cuvetsmo.com ต้องตรงกันทั้งสองที่
+ถ้าไม่ได้ตั้งหรือไม่ตรงกัน ทั้งสองระบบยังตอบได้ตามปกติ แค่ไม่มีข้อมูลของอีกฝั่ง เปลี่ยนคีย์: ตั้งค่าใหม่ทั้งสองที่ แล้ว deploy ใหม่ทั้งสองฝั่ง
+รายละเอียดสิ่งที่ส่งให้กันอยู่ใน `api/_lib/ai/athene.js`
+
 <a id="domain"></a>
 ### โดเมน vetmock.com
 จดกับ Cloudflare Registrar หมดอายุ 25 ก.ย. 2570 ต่ออายุอัตโนมัติถ้าบัตรในบัญชียังใช้ได้ การ์ดเตือนก่อน 60 วัน

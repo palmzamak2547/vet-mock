@@ -1,3 +1,4 @@
+import VcaEntry from '../components/VcaEntry.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
@@ -438,7 +439,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
       <BackBar onBack={goHome} label="หน้าแรก" subtitle={subjectMeta?.name || ''} />
       <div className="vmx-hero">
         <h1>เลือก <em>หัวข้อ</em></h1>
-        <p>{subjectMeta?.name}, เลือกเฉพาะหัวข้อที่จะสอบ หรือเลือกทำรวมทั้งวิชา</p>
+        {subject !== 'vca' && <p>{subjectMeta?.name}, เลือกเฉพาะหัวข้อที่จะสอบ หรือเลือกทำรวมทั้งวิชา</p>}
         {topics.length > 0 && (
           <button
             type="button"
@@ -455,6 +456,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
         )}
       </div>
 
+      {subject === 'vca' && <VcaEntry />}
       {/* One keyboard stop, as the tabs pattern asks: the selected tab is the
           only one in the Tab order, Left/Right move and wrap, Home/End jump,
           and focus follows the selection. aria-controls names only the panel

@@ -163,7 +163,7 @@ function subjectIndex() {
     code: String(s.code || '').toLowerCase(),
     words: String(s.name_en || '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !GENERIC_NAME.has(w)),
     // Lower-cased like the query, or "ชีวเคมี I" could never match.
-    nameTh: /[฀-๿]/.test(s.name || '') ? s.name.toLowerCase().normalize('NFC') : '',
+    nameTh: /[฀-๿]/.test(s.name || '') ? s.name.toLowerCase().normalize('NFC').replace(/\s+/g, ' ') : '',
     year: yearForSubject(s.id),
   }));
   return _subjectIndex;

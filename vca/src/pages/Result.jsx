@@ -57,7 +57,7 @@ function ReviewItem({ it, index, open, onToggle, flagged }) {
 
 export default function Result({ route }) {
   const results = useResults();
-  const { guard, sheet } = useStartGuard();
+  const { guard, reportFailure, sheet } = useStartGuard();
   const result = results.find((r) => r.id === route.params.id);
   useTitle(result ? `ผล ${pct(result.correct / result.total)}` : 'ไม่พบผลนี้');
   // The text of the questions in this result, as the shards that hold them (nothing more of the bank).
@@ -105,14 +105,16 @@ export default function Result({ route }) {
     const res = await startSet({ mode: 'practice', domains: [...new Set(missed.map((it) => it.domain))], keys: missed.map((it) => it.key), size: missed.length, label: 'ฝึกข้อที่พลาด' }).catch(() => null);
     setBusy(false);
     if (res?.ok) navigate('/session');
+    else reportFailure(res);
   });
   const practiseWeak = () => guard(async () => {
     setBusy(true);
     const res = await startSet({ mode: 'practice', domains: [weak.id], size: 10, prefer: 'unseen' }).catch(() => null);
     setBusy(false);
     if (res?.ok) navigate('/session');
+    else reportFailure(res);
   });
-  const again = withQuery('/practice', { mode: result.mode === 'mock' ? 'mock' : null, d: result.meta?.domains || [], n: result.meta?.size, s: result.meta?.perQuestion || null, src: result.meta?.source === 'all' ? null : result.meta?.source, st: result.meta?.status === 'all' ? null : result.meta?.status });
+  const again = withQuery('/practice', { mode: result.mode === 'mock' ? 'mock' : null, d: result.meta?.domains || [], n: result.meta?.size, s: result.meta?.perQuestion, mix: result.meta?.mix, t: result.meta?.topics, src: result.meta?.source === 'all' ? null : result.meta?.source, st: result.meta?.status === 'all' ? null : result.meta?.status });
   // Written as a tutor would write it on the paper, in the tutor's hand.
   const verdict = score >= 0.8 ? 'แม่นมาก!' : score >= 0.6 ? 'ไปได้ดี' : score >= 0.4 ? 'ยังมีที่ต้องเก็บ' : 'เริ่มจากข้อที่พลาดก่อน';
   const quick = result.meta?.label === 'quick';
@@ -121,6 +123,7 @@ export default function Result({ route }) {
     const res = await quickStart().catch(() => null);
     setBusy(false);
     if (res?.ok) navigate('/session');
+    else reportFailure(res);
   });
 
   return (

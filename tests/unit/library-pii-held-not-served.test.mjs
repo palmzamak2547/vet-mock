@@ -40,7 +40,8 @@ test('library_search asks the Chula wall before it reads a page', () => {
   // Row security cannot see into a SECURITY DEFINER function, so without this
   // the wall's Data API gate was the only thing between anon and the snippets.
   const { file, statement } = newest('create or replace function public.library_search(');
-  const guard = statement.indexOf('if not public.chula_access() then');
+  // the one caller let past is the service role: the Athene bridge, for a Chula member Athene checked (api/_lib/ai/bridge.js)
+  const guard = statement.indexOf("if not (public.chula_access() or auth.role() = 'service_role') then");
   assert.ok(guard > 0, `${file}: library_search must ask chula_access()`);
   assert.ok(guard < statement.indexOf('terms := array('), 'and ask before it reads anything');
   assert.match(statement.slice(guard, statement.indexOf('end if;', guard)), /\breturn;/);
@@ -59,6 +60,11 @@ test('the AI reads library pages as the member or anon, so the page policy appli
   const src = fs.readFileSync(path.join(ROOT, 'api/_lib/ai/library.js'), 'utf8');
   assert.match(src, /VITE_SUPABASE_ANON_KEY \|\| env\.SUPABASE_ANON_KEY/);
   assert.doesNotMatch(src, /SERVICE_ROLE/i, 'a service key would read past every policy');
+  // The one exception, the Athene bridge (api/_lib/ai/bridge.js), hands findFiles the service key for a
+  // member Athene checked. That key reads past the page policy, so it reads only what library_search
+  // (which skips held documents itself) returned: no title lookup of its own.
+  assert.match(fs.readFileSync(path.join(ROOT, 'api/_lib/ai/bridge.js'), 'utf8'), /bearer: env\.SUPABASE_SERVICE_ROLE_KEY/);
+  assert.match(src, /files && !bearer && titleWords\.length/, 'no title lookup with a server key');
 });
 
 test('the audit checks all three paths on production and counts only served text', () => {

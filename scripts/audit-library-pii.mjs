@@ -7,7 +7,8 @@
 //      library_search and the select policies on library_doc_pages and
 //      library_doc_links all skip text_status 'pii_held'
 //      (supabase/migrations/20261107140012_library_pii_held_not_served.sql),
-//      and library_search still asks chula_access() itself (20261107141605);
+//      and library_search still asks chula_access() itself (20261107141605),
+//      letting past only the service role, for the Athene bridge (20261221043432);
 //      and a held document is not listed or opened: every permissive select
 //      policy on library_docs and library_doc_for_signing skip it, except for
 //      the admin (20261114120000_library_held_not_listed_or_opened.sql);
@@ -69,7 +70,7 @@ export function servingRuleSql() {
     ${has(policy('library_doc_links'))} as links,
     coalesce(${catalogue}, false) as catalogue,
     ${has(signing)} as signing,
-    coalesce(${search} ~* 'if not public\\.chula_access\\(\\) then', false) as wall`;
+    coalesce(${search} ~* 'if not \\(public\\.chula_access\\(\\) or auth\\.role\\(\\) = ''service_role''\\) then', false) as wall`;
 }
 
 /** Public rows whose title or source file name reads as a score or grade announcement. */

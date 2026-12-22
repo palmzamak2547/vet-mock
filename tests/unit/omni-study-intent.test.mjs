@@ -40,6 +40,11 @@ test('a course named outright gets its card; a fragment stays an ordinary result
   assert.equal(intent('equine'), null);
 });
 
+test('the year 5 clinic matches a typed space without taking the year 4 course', () => {
+  assert.equal(first('ข้อสอบ อายุรศาสตร์สัตว์เล็ก 1', 5), 'comp-med-clinic');
+  assert.equal(first('ข้อสอบ อายุรศาสตร์สัตว์เล็ก I', 4), 'com1');
+});
+
 test('every course with something behind it gets its card from its own Thai name', async () => {
   // ชีวเคมี I, อายุรศาสตร์สัตว์เล็ก II: the query is read lower-cased, so a name
   // kept as written never matched. ความปลอดภัยอาหาร: the filler word หา was cut

@@ -86,25 +86,29 @@ export function agentSearchText({ covered, unmatched, contextBlocks }) {
   return lines.join('\n');
 }
 
+/**
+ * A question about VetMock itself (exam days, subjects, what is new) as sources from the app's own
+ * guide, read first; none for any other question. Also the Athene bridge's (ai/bridge.js).
+ */
+export async function guideSources(query, found, needles, deps = {}) {
+  // speech puts the course between the words ("สอบ zoonoses วันไหน"), which the chat's phrases miss
+  const spokenExam = SPOKEN_EXAM.test(query) && !guideRoutes(query).exam;
+  const guideText = spokenExam ? `ตารางสอบ ${query}` : query;
+  const routes = guideRoutes(guideText);
+  if (!routes.exam && !routes.whatsNew && !routes.subjects) return [];
+  const counts = deps.questionCounts ? await deps.questionCounts().catch(() => new Map()) : new Map();
+  const g = await retrieveGuide(guideText, found?.concepts || [], { facetWords: found?.facetWords || [], now: deps.now ? deps.now() : new Date(), questionCounts: counts, limit: 3 })
+    .catch(() => ({ picks: [] }));
+  return g.picks.map((p) => toSource(p, { needles }));
+}
+
 export async function voiceSearch({ query, terms }, { deps = {} } = {}) {
   const corpus = await (deps.loadCorpus || loadCorpus)();
   const text = `${query} ${terms.join(' ')}`.trim();
   const found = searchCorpus(corpus, { text, terms, wikiQueries: [query] });
   const needles = found ? snippetNeedles(found.concepts) : [];
-  const sources = [];
-  let guideHit = false;
-  // a question about VetMock itself (exam days, subjects, what is new) reads the app's own guide first;
-  // speech puts the course between the words ("สอบ zoonoses วันไหน"), which the chat's phrases miss
-  const spokenExam = SPOKEN_EXAM.test(query) && !guideRoutes(query).exam;
-  const guideText = spokenExam ? `ตารางสอบ ${query}` : query;
-  const routes = guideRoutes(guideText);
-  if (routes.exam || routes.whatsNew || routes.subjects) {
-    const counts = deps.questionCounts ? await deps.questionCounts().catch(() => new Map()) : new Map();
-    const g = await retrieveGuide(guideText, found?.concepts || [], { facetWords: found?.facetWords || [], now: deps.now ? deps.now() : new Date(), questionCounts: counts, limit: 3 })
-      .catch(() => ({ picks: [] }));
-    for (const p of g.picks) sources.push(toSource(p, { needles }));
-    guideHit = g.picks.length > 0;
-  }
+  const sources = await guideSources(query, found, needles, deps);
+  const guideHit = sources.length > 0;
   const selected = selectDocs(found?.ranked || [], { max: MAX_SOURCES });
   for (const r of selected) sources.push(toSource(r, { needles }));
   const numbered = numberSources(sources.slice(0, MAX_SOURCES), { budget: VOICE_CONTEXT_CHARS });
