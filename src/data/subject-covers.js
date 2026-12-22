@@ -1,6 +1,10 @@
 // Decorative subject bookplates; names and curriculum state stay in curriculum.js.
 // The nine matching Panic drawings are reused without altering Panic mode.
 export const SUBJECT_COVERS = {
+  "comp-med-clinic": {
+    "src": "/panic-art/epidemiology.webp",
+    "paper": "#ECE6F3"
+  },
   "intro-vet": {
     "src": "/subject-art/intro-vet.webp",
     "paper": "#EEEADD"

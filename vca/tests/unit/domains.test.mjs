@@ -73,6 +73,13 @@ test('the VCA sources and the exclusions are named, explained and told apart', (
   assert.equal(vcaSource(q({ examOrigin: 'VCA รอบ 1/2569 หมวด 3 (บันทึกหลังสอบ)' })), 'recall');
   assert.equal(vcaSource(q({ examOrigin: 'ข้อสอบเก่า VCA ที่รุ่นพี่บันทึกหลังสอบ รวบรวมในชุด Super สรุป (@Fukfangfluffy_channel)' })), 'compilation');
   assert.equal(vcaSource(q({ source: 'แบบฝึกปรับจาก Swine medicine (VCA58-68).pdf หน้า 3 ข้อ 2' })), 'compilation-adapted');
+  for (const source of ['ชุด Super สรุป ม้า หน้า 8 ข้อ 1', 'ผู้เข้าสอบ VCA รอบ 1/2569 บันทึกหมวด 2 ข้อ 50 หลังสอบ']) {
+    const variant = { sourceType: 'exam-aligned', examOrigin: 'อิงแนวข้อสอบ', source };
+    assert.equal(vcaSource(q(variant)), 'practice-adapted');
+    assert.equal(vcaSource(q({ source })), null);
+    assert.equal(vcaSource(q({ ...variant, source: 'ชุดใหม่ ยังไม่ระบุที่มา' })), null);
+  }
+  assert.equal(VCA_SOURCES.find((s) => s.id === 'practice-adapted')?.kind, 'vca');
   assert.equal(vcaSource(q({ source: '@Fukfangfluffy_channel, VCA ผ่านชัวร์' })), 'vca-sure');
   assert.equal(vcaSource(q({ examOrigin: 'Vet 80 past paper · Vet 83 update commentary' })), 'not:vet80-final');
   assert.equal(vcaSource(q({ source: 'written from a lecture' })), null, 'a VCA question nothing names');

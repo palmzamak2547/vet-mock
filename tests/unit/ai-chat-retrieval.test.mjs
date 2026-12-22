@@ -28,6 +28,14 @@ const pick = (question, terms = []) => {
 };
 const where = (r) => `${r.doc.kind}:${r.doc.subject}/${r.doc.topic || r.doc.videoId || ''}#${r.doc.heading || ''}`;
 
+test('the planner expanding HCM does not give a second vote to the same disease', () => {
+  const query = 'โรคหัวใจ HCM ในแมวมีอาการอะไร';
+  const typed = buildConcepts(query);
+  const planned = buildConcepts(query, { extraTerms: ['hypertrophic cardiomyopathy', 'HCM'] });
+  assert.deepEqual(planned.concepts, typed.concepts);
+  assert.deepEqual(buildConcepts('HCM').concepts[0].forms, buildConcepts('hypertrophic cardiomyopathy').concepts[0].forms);
+});
+
 test('the corpus holds every kind of VetMock content', () => {
   for (const k of ['wiki', 'note', 'video', 'question']) assert.ok(corpus.counts[k] > 100, `${k}: ${corpus.counts[k]}`);
 });

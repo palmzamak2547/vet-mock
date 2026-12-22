@@ -4261,7 +4261,7 @@ export const EXAM_RECURRENCE = {
   },
   "vca": {
     "cohorts": [80],
-    "items": 950,
+    "items": 951,
     "topics": {
       "anatomy": {
         "cohorts": [],
@@ -4383,9 +4383,9 @@ export const EXAM_RECURRENCE = {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 33,
+        "items": 34,
         "sat": {},
-        "unattributed": ["vca:6602", "vca:692003", "vca:692020", "vca:692038", "vca:692041", "vca:692049", "vca:692051", "vca:692086", "vca:692096", "vca:692121", "vca:692129", "vca:692130", "vca:693039", "vca:694064", "vca:694065", "vca:694159", "vca:694165", "vca:694166", "vca:694167", "vca:694170", "vca:694260", "vca:694268", "vca:694275", "vca:694404", "vca:694585", "vca:694587", "vca:694588", "vca:694589", "vca:694590", "vca:694609", "vca:694610", "vca:694611", "vca:694619"],
+        "unattributed": ["vca:6602", "vca:7004", "vca:692003", "vca:692020", "vca:692038", "vca:692041", "vca:692049", "vca:692051", "vca:692086", "vca:692096", "vca:692121", "vca:692129", "vca:692130", "vca:693039", "vca:694064", "vca:694065", "vca:694159", "vca:694165", "vca:694166", "vca:694167", "vca:694170", "vca:694260", "vca:694268", "vca:694275", "vca:694404", "vca:694585", "vca:694587", "vca:694588", "vca:694589", "vca:694590", "vca:694609", "vca:694610", "vca:694611", "vca:694619"],
       },
       "pathology": {
         "cohorts": [],
@@ -4555,15 +4555,15 @@ export const EXAM_RECURRENCE = {
   },
   "vet-juris": {
     "cohorts": [85, 86],
-    "items": 79,
+    "items": 80,
     "topics": {
       "animal-epidemic-act-2558": {
         "cohorts": [],
         "first": null,
         "last": null,
-        "items": 11,
+        "items": 12,
         "sat": {},
-        "unattributed": ["vet-juris:93027", "vet-juris:93028", "vet-juris:93029", "vet-juris:93030", "vet-juris:93031", "vet-juris:93032", "vet-juris:93033", "vet-juris:93034", "vet-juris:93035", "vet-juris:93036", "vet-juris:93040"],
+        "unattributed": ["vet-juris:93027", "vet-juris:93028", "vet-juris:93029", "vet-juris:93030", "vet-juris:93031", "vet-juris:93032", "vet-juris:93033", "vet-juris:93034", "vet-juris:93035", "vet-juris:93036", "vet-juris:93037", "vet-juris:93040"],
       },
       "animal-hospital-act-2557": {
         "cohorts": [],
