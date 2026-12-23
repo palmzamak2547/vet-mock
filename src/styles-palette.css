@@ -1,0 +1,227 @@
+/* ============================================================
+   What the search box finds (components/CommandPalette.jsx). Loaded with it.
+   The dialog and the row with the box itself are in styles.css, since they
+   are on screen before this file is.
+   ============================================================ */
+
+/* One scroll for everything under the box: cards and results together. */
+.vmx-omni-body {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  scroll-padding: 8px;
+}
+.vmx-omni-voice { flex: none; padding: 8px 16px 0; font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-omni-voice.is-listening { color: var(--clr-rose-text); }
+
+/* ── Rows ── */
+.vmx-omni-results { padding: 4px 6px 10px; }
+.vmx-omni-heading {
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 14px 10px 4px;
+  font-size: 14px; font-weight: 600; color: var(--clr-ink-soft);
+}
+.vmx-omni-count { font-weight: 400; font-variant-numeric: tabular-nums; }
+.vmx-omni-row, .vmx-omni-ask, .vmx-omni-more {
+  display: flex; align-items: center; gap: 12px;
+  box-sizing: border-box; width: 100%; min-height: 52px; padding: 6px 10px;
+  border: 0; border-radius: var(--r-md); background: none;
+  font: inherit; color: var(--clr-ink); text-align: left; cursor: pointer;
+}
+.vmx-omni-row.is-active, .vmx-omni-ask.is-active, .vmx-omni-ask:hover { background: var(--clr-surface-2); }
+.vmx-omni-more { min-height: var(--touch-min); padding-left: 58px; font-size: 14px; font-weight: 600; color: var(--clr-sage-text); }
+.vmx-omni-icon {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--clr-sage) 12%, transparent); color: var(--clr-sage-text);
+}
+.vmx-omni-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.vmx-omni-title, .vmx-omni-hint {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 14px; line-height: 1.55;
+}
+.vmx-omni-title { font-size: 15px; font-weight: 600; }
+.vmx-omni-hint { color: var(--clr-ink-soft); }
+.vmx-omni-mark {
+  background: none; color: inherit; font-weight: 700;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--clr-sage) 70%, transparent);
+}
+.vmx-omni-kbd {
+  flex: none; padding: 2px 6px;
+  border: 1px solid var(--clr-border); border-radius: 4px;
+  font-family: var(--vmx-mono); font-size: 12px; color: var(--clr-ink-soft);
+}
+.vmx-omni-ask { width: calc(100% - 24px); margin: 10px 12px 0; border: 1px solid color-mix(in srgb, var(--clr-sage) 45%, var(--clr-border)); }
+
+/* ── Nothing found, still loading, a part that did not load ── */
+.vmx-omni-empty { padding: 32px 20px; text-align: center; font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-omni-missing { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 12px 0; font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-omni-loading { padding: 8px 10px; }
+.vmx-omni-loading-row { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.vmx-omni-loading-row > :first-child { flex: none; width: 36px; height: 36px; }
+.vmx-omni-loading-row > :last-child { flex: 1; max-width: 320px; height: 14px; }
+
+/* ── The foot ── */
+.vmx-omni-foot {
+  flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px;
+  padding: 10px 16px; border-top: 1px solid var(--clr-border);
+  font-size: 14px; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums;
+}
+.vmx-omni-keys { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; }
+
+/* ── Cards: a course, a dose, an answer ── */
+.vmx-omni-card { border: 1px solid color-mix(in srgb, var(--clr-sage) 45%, var(--clr-border)); border-radius: var(--r-md); background: var(--clr-surface); }
+.vmx-omni-card-icon { flex: none; display: inline-flex; align-self: center; color: var(--clr-sage-text); }
+.vmx-omni-card-icon.is-error { color: var(--clr-rose-text); }
+.vmx-omni-fallback-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: 14px;
+  color: var(--clr-ink);
+}
+.vmx-omni-fallback-body,
+.vmx-omni-fallback-hint,
+.vmx-omni-empty-hint {
+  margin: var(--space-1) 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--clr-ink-soft);
+}
+.vmx-omni-fallback-hint { margin-top: var(--space-2); font-size: 14px; }
+.vmx-omni-empty-hint { margin-top: var(--space-2); }
+
+.vmx-omni-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.vmx-omni-next-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--r-sm);
+  background: var(--clr-surface-2);
+  color: var(--clr-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.vmx-omni-next-btn:hover { border-color: color-mix(in srgb, var(--clr-sage) 45%, var(--clr-border)); }
+.vmx-omni-next-btn.is-primary {
+  border-color: color-mix(in srgb, var(--clr-sage) 55%, var(--clr-border));
+  background: color-mix(in srgb, var(--clr-sage) 14%, var(--clr-surface));
+  color: var(--clr-sage-text);
+  font-weight: 700;
+}
+.vmx-omni-next-count {
+  font-weight: 400;
+  color: var(--clr-ink-soft);
+  white-space: nowrap;
+}
+
+.vmx-omni-related { margin-top: var(--space-3); }
+.vmx-omni-related-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--clr-ink-soft);
+  margin-bottom: var(--space-1);
+}
+.vmx-omni-related-link {
+  /* Block, not flex: a long title wraps after the arrow like a sentence
+     instead of dropping onto its own line. */
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--space-2);
+  line-height: 1.45;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--clr-ocean-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.vmx-omni-related-link:hover { background: var(--clr-surface-2); }
+.vmx-omni-related-heading {
+  font-weight: 400;
+  color: var(--clr-ink-soft);
+}
+.vmx-omni-empty-related {
+  max-width: 420px;
+  margin: var(--space-3) auto 0;
+  text-align: left;
+}
+
+.vmx-omni-go-missing {
+  margin: 0 0 var(--space-2);
+  font-size: 14px;
+  color: var(--clr-ink-soft);
+}
+.vmx-omni-go-primary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--clr-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.vmx-omni-go-primary:hover,
+.vmx-omni-go-primary.is-active {
+  background: var(--clr-surface-2);
+  border-color: var(--clr-border);
+}
+.vmx-omni-go-icon { flex: none; display: inline-flex; color: var(--clr-sage-text); }
+.vmx-omni-go-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.vmx-omni-go-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.vmx-omni-go-sub {
+  font-size: 14px;
+  color: var(--clr-ink-soft);
+}
+.vmx-omni-go-enter {
+  flex: 0 0 auto;
+  font-family: var(--vmx-mono);
+  font-size: 11px;
+  color: var(--clr-ink-soft);
+}
+@media (pointer: coarse) { .vmx-omni-go-enter { display: none; } }
+.vmx-omni-go-others { align-items: center; }
+.vmx-omni-go-or {
+  font-size: 14px;
+  color: var(--clr-ink-soft);
+}
+
+.vmx-omni-next-btn:focus-visible,
+.vmx-omni-related-link:focus-visible,
+.vmx-omni-go-primary:focus-visible {
+  outline: 2px solid var(--clr-sage-text);
+  outline-offset: 2px;
+}

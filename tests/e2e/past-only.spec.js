@@ -89,8 +89,8 @@ test('the switch is kept on the device, and the plain grid is untouched until it
   await expect(page.locator('.vmx-topic-past').first()).toBeVisible();
   await pool.getByRole('button', { name: 'ข้อสอบเก่า', exact: true }).click();
 
-  // A new visit: the app opens on Home, and the subject is opened again.
-  await page.reload();
+  // A new visit: the app opens on Home, and the subject is opened again. (A reload stays on the subject.)
+  await page.goto('/');
   await expect(page.locator('.vmx-subject-grid')).toBeVisible({ timeout: 20000 });
   await page.locator('.vmx-subject-card', { hasText: 'คลินิกสัตว์น้ำ' }).first().click();
   const again = page.getByRole('group', { name: 'ข้อที่ใช้ฝึก' });

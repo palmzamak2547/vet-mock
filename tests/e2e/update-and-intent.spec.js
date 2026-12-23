@@ -86,7 +86,7 @@ test('choosing notes from the palette while already choosing a subject changes t
   // The ask-the-corpus button repeats the query and appears before results.
   // Select the actual Quick Action, rather than asking about its label.
   await page.getByRole('dialog', { name: 'ค้นหาอัจฉริยะ' })
-    .getByRole('option', { name: /^📓 สรุปบทเรียน สรุปจากสไลด์/ }).click();
+    .getByRole('option', { name: /^สรุปบทเรียน สรุปจากสไลด์/ }).click();
   await expect(page.getByText('เลือกวิชาเพื่ออ่านสรุปจากสไลด์ พร้อมแหล่งอ้างอิงในแต่ละส่วน', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => history.length)).toBe(historyLength);
   // A subsequent practice request has no reading intent and must clear it.

@@ -264,7 +264,7 @@ test('Back from Mock configuration opens glossary questions as untimed practice'
     ({ openMock: startMockExam, launched });
   `, {
     state, window, viewRef, returnScrollRef, keptTop: () => null, watchPlaces: () => noop, useEffect: (effect) => effect(), freshFinishRef: {},
-    examStartRequestRef: {}, restLeavingRef: {}, parseWikiPath: () => ({ isWiki: false }),
+    examStartRequestRef: {}, restLeavingRef: {}, parseWikiPath: () => ({ isWiki: false }), setIn: () => null, openSetRef: {},
     withTransition: (apply) => apply(), setView: (next) => { viewRef.current = next; },
     setViewRaw: noop, setVideoSubject: noop, setHistoryTick: noop, setSubject: noop,
     setTopic: noop, setPracticeMode: noop, setNumQuestions: noop, setTimePerQ: noop,

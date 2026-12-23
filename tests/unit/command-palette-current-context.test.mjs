@@ -138,7 +138,7 @@ test('bookmark and missing-note fallback dispatch the supplied topic reset', asy
     } });
     try {
       await settle(view);
-      const row = resultRows(view).find(row => textOf(row).includes(note ? 'A note on a removed question' : 'Bookmarks'));
+      const row = resultRows(view).find(row => textOf(row).includes(note ? 'A note on a removed question' : 'ข้อที่บันทึกไว้'));
       assert.ok(row);
       row.props.onClick();
       await settle(view);

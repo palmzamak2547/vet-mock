@@ -265,7 +265,9 @@ test.describe('with the service worker', () => {
       return false;
     }), { timeout: 20000 }).toBe(true);
     await context.setOffline(true);
-    await page.reload();
+    await page.reload(); // stays on the set-up page (src/lib/set-entry.js)
+    await expect(page.locator('#vmx-config-count-help')).toHaveText(`มี ${onCard.toLocaleString()} ข้อในชุดนี้`, { timeout: 30000 });
+    await page.goto('/');
     await expect(page.locator('.vmx-subject-grid')).toBeVisible({ timeout: 30000 });
     expect(await openFromSearch(page, 'ข้อสอบ com5')).toBe(onCard);
     await page.locator('.vmx-subject-card', { hasText: 'รวมทุกหัวข้อ' }).first().click();
@@ -358,7 +360,9 @@ test.describe('a retried chunk in the worker cache', () => {
     const keys = await com5Keys();
     expect(keys.some((k) => k.includes('retry=')), `no ?retry= copies: ${keys.join(', ')}`).toBe(false);
     await context.setOffline(true);
-    await page.reload();
+    await page.reload(); // stays on the set-up page (src/lib/set-entry.js)
+    await expect(page.locator('#vmx-config-count-help')).toHaveText(`มี ${onCard.toLocaleString()} ข้อในชุดนี้`, { timeout: 30000 });
+    await page.goto('/');
     await expect(page.locator('.vmx-subject-grid')).toBeVisible({ timeout: 30000 });
     expect(await openFromSearch(page, 'ข้อสอบ com5')).toBe(onCard);
     await page.locator('.vmx-subject-card', { hasText: 'รวมทุกหัวข้อ' }).first().click();
