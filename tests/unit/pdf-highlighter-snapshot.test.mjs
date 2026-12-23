@@ -70,7 +70,7 @@ function reader(canvas, settled, { scale = 1.5 } = {}) {
     penOnly: false,
     inkDpr: () => 2,
     overlayFor: () => canvas,
-    inkCtxFor: () => canvas.getContext('2d', { desynchronized: true }),
+    inkCtxFor: () => canvas.getContext('2d'),
     drawPageRef: { current: 1 },
     drawingRef: { current: { on: false, points: [] } },
     currentStrokesRef: { current: settled },
@@ -200,7 +200,7 @@ async function canvasLib() {
 // points, then the live stroke as one path.
 function reference(canvas, settled, stroke, scale) {
   ink.redrawInk(canvas, settled, scale);
-  const g = canvas.getContext('2d', { desynchronized: true });
+  const g = canvas.getContext('2d');
   ink.applyBrush(g, stroke);
   ink.strokeAsOnePath(g, stroke.points, canvas.width, canvas.height, ink.widthAt(stroke, stroke.points[0], scale));
   ink.resetBrush(g);

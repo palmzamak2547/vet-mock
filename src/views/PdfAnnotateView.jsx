@@ -13,9 +13,7 @@
 // library document reopens from the shelf.
 //
 // The page raster and the ink live on two stacked canvases. The page is
-// rendered at 2x DPR and cached as an ImageBitmap so flipping back is free;
-// the ink layer asks for `desynchronized` so a stylus draws with the least
-// latency the browser will give.
+// rendered at 2x DPR and cached as an ImageBitmap so flipping back is free.
 //
 // Input is Pointer Events throughout, which is what makes one code path work
 // for finger, mouse, Apple Pencil, S Pen and Surface Pen: pressure comes from
@@ -38,7 +36,7 @@ import { confirmDialog, alertDialog } from '../lib/dialog.js';
 import PdfThumbnailSidebar from '../components/PdfThumbnailSidebar.jsx';
 import NavIcon from '../components/NavIcon.jsx';
 import PdfPage from '../components/PdfPage.jsx';
-import { drawStroke, applyBrush, resetBrush, widthAt, redrawInk, paintLiveHighlighter, releaseHighlighterCopy, inkDpr } from '../lib/ink.js';
+import { drawStroke, applyBrush, resetBrush, widthAt, redrawInk, inkContext, paintLiveHighlighter, releaseHighlighterCopy, inkDpr } from '../lib/ink.js';
 import { createInkEngine, coalescedSamples, pushRedo, strokesUnder } from '../lib/ink/engine.js';
 import {
   hashFile,
@@ -738,8 +736,10 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
         const page = await pdfDoc.getPage(1);
         if (cancelled) return;
         const natural = page.getViewport({ scale: 1 });
+        // No lower bound on the fit itself: a 960 pt slide needs 0.35 on a phone, and the 0.4 that stood
+        // here left its right edge outside the frame at "100%".
         const avail = Math.max(160, wrap.clientWidth - 24);
-        const fit = Math.min(2, Math.max(0.4, avail / natural.width));
+        const fit = Math.min(2, avail / natural.width);
         if (Math.abs(fitScaleRef.current - fit) < 0.001) return;
         // A turned phone or the thumbnail rail resizes every page: what is being read stays where it is.
         if (wrap.scrollTop > 0 && !zoomAnchorRef.current && !resumeTo.current) captureAnchor();
@@ -894,8 +894,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   }
 
   function inkCtxFor(pageNum) {
-    const c = overlayFor(pageNum);
-    return c ? c.getContext('2d', { desynchronized: true }) : null;
+    return inkContext(overlayFor(pageNum));
   }
 
   function redrawOverlay(strokes, pageNum = drawPageRef.current) {
