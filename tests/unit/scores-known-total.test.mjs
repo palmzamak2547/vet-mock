@@ -123,3 +123,10 @@ test('ScheduleView spells "check" the Royal Institute way', () => {
   assert.ok(src.includes('เช็กกับเพื่อนในห้องอีกครั้งก่อนสอบ'));
   assert.ok(!src.includes('เช็ค'));
 });
+
+test('no two courses carry one name', () => {
+  // The lecture and the lab of companion animal reproduction were both "Repro Lab", with different numbers.
+  const names = cards(render({ goHome() {} })).map((c) => c.match(/<h3[^>]*>([^<]*)</)?.[1]);
+  assert.ok(names.length > 5 && names.every(Boolean));
+  assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
+});

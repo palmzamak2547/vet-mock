@@ -170,6 +170,8 @@ let editorImports = 0;
 const VIEW_CODE = compiled.replace(/(from\s*|import\s*\(\s*)"([^"]+)"/g, (_, lead, spec) => {
   let target;
   if (spec === EDITOR_SPEC) { editorImports += 1; target = dataUrl(EDITOR_STUB); }
+  // The way back is not what these tests are about, and Node cannot read the component's JSX.
+  else if (spec === '../components/BackBar.jsx') target = dataUrl('export default () => null;');
   else if (spec.startsWith('.')) target = pathToFileURL(resolve(dirname(VIEW_PATH), spec)).href;
   else target = import.meta.resolve(spec);
   return `${lead}${JSON.stringify(target)}`;

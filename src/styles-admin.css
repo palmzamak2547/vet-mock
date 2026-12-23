@@ -17,7 +17,7 @@
 /* KPI tiles */
 .ad-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .ad-kpi { padding: 14px 16px 12px; border: 1px solid var(--clr-border); border-radius: 16px; background: var(--clr-surface); display: grid; gap: 4px; min-width: 0; }
-.ad-kpi i { font-style: normal; font-family: var(--vmx-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--clr-ink-soft); }
+.ad-kpi i { font-style: normal; font-family: var(--vmx-sans); font-size: 12.5px; color: var(--clr-ink-soft); }
 .ad-kpi b { font-family: var(--vmx-display); font-weight: 600; font-size: 30px; line-height: 1; letter-spacing: -.02em; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
 .ad-kpi small { font-size: 12px; color: var(--clr-ink-soft); }
 .ad-kpi.is-focus { background: var(--clr-ink); border-color: var(--clr-ink); }
@@ -49,7 +49,7 @@
 /* Tables: scroll in their own box, never the page */
 .ad-tablewrap { overflow-x: auto; }
 .ad-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-.ad-table th { text-align: left; font-family: var(--vmx-mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--clr-ink-soft); font-weight: 600; padding: 6px 10px; border-bottom: 1px solid var(--clr-border); white-space: nowrap; }
+.ad-table th { text-align: left; font-family: var(--vmx-sans); font-size: 12.5px; color: var(--clr-ink-soft); font-weight: 600; padding: 6px 10px; border-bottom: 1px solid var(--clr-border); white-space: nowrap; }
 .ad-table td { padding: 9px 10px; border-bottom: 1px dashed var(--clr-border); vertical-align: middle; color: var(--clr-ink); }
 .ad-table td.num, .ad-table th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--vmx-mono); font-size: 12.5px; white-space: nowrap; }
 .ad-table tr.is-row { cursor: pointer; }
@@ -151,7 +151,7 @@
 .ad-pn-q { padding: 12px 0; border-bottom: 1px solid var(--clr-border); max-width: 76ch; }
 .ad-pn-qh { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .ad-pn-n { min-width: 26px; height: 26px; display: grid; place-items: center; border-radius: 999px; background: var(--clr-ink); color: var(--clr-bg); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.ad-pn-t { font-family: var(--vmx-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--clr-ink-soft); }
+.ad-pn-t { font-family: var(--vmx-sans); font-size: 12.5px; color: var(--clr-ink-soft); }
 .ad-pn-flag { font-size: 11.5px; padding: 1px 9px; border-radius: 999px; }
 .ad-pn-flag.is-bad { background: color-mix(in srgb, var(--clr-rose) 16%, transparent); color: var(--clr-rose-text); }
 .ad-pn-flag.is-warn { background: color-mix(in srgb, var(--clr-gold) 24%, transparent); color: var(--clr-ink); }
@@ -163,14 +163,14 @@
 .ad-pn-opts li.is-key { background: color-mix(in srgb, var(--clr-sage) 22%, transparent); font-weight: 600; }
 .ad-pn-opts li b { display: inline-block; min-width: 18px; color: var(--clr-ink-soft); font-weight: 600; }
 .ad-pn-ans { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 6px; font-size: 14px; color: var(--clr-ink); }
-.ad-pn-ans i { font-style: normal; font-family: var(--vmx-mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--clr-ink-soft); align-self: center; }
+.ad-pn-ans i { font-style: normal; font-family: var(--vmx-sans); font-size: 12.5px; color: var(--clr-ink-soft); align-self: center; }
 .ad-pn-ans b { font-weight: 700; }
 .ad-pn-free { flex: 1 1 100%; font-size: 13.5px; line-height: 1.65; }
 .ad-pn-why { margin: 0 0 5px; font-size: 13px; line-height: 1.6; color: var(--clr-ink); }
 .ad-pn-src { margin: 0; font-family: var(--vmx-mono); font-size: 11px; line-height: 1.55; color: var(--clr-ink-soft); overflow-wrap: anywhere; }
 .ad-pn-note { margin: 8px 0 0; padding: 8px 11px; border-radius: 10px; background: var(--clr-surface-2); font-size: 12.5px; line-height: 1.6; color: var(--clr-ink); }
 .ad-pn-note.is-book { background: color-mix(in srgb, var(--clr-ocean) 10%, var(--clr-surface-2)); }
-.ad-pn-note i { font-style: normal; font-family: var(--vmx-mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--clr-ink-soft); margin-right: 5px; }
+.ad-pn-note i { font-style: normal; font-family: var(--vmx-sans); font-size: 12.5px; color: var(--clr-ink-soft); margin-right: 5px; }
 .ad-subhead { margin: 18px 0 6px; font-family: var(--vmx-display); font-weight: 600; font-size: 17px; line-height: 1.2; letter-spacing: 0; color: var(--clr-ink); }
 
 /* The new design keeps Thai text at 14 px or more (src/styles-glass.css). These classes set it smaller. Each lift

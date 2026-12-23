@@ -58,7 +58,7 @@
 .vmx-bench-headline__value.is-low { color: var(--clr-rose-text); }
 .vmx-bench-headline__side { display: flex; flex-wrap: wrap; gap: var(--space-4); margin: 0; }
 .vmx-bench-headline__side div { display: flex; flex-direction: column; gap: 2px; }
-.vmx-bench-headline__side dt { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--clr-ink-soft); }
+.vmx-bench-headline__side dt { font-size: 14px; font-weight: 700; color: var(--clr-ink-soft); }
 .vmx-bench-headline__side dd { margin: 0; font-family: var(--vmx-display); font-size: 22px; font-variant-numeric: tabular-nums; color: var(--clr-ink); }
 
 .vmx-bench-guess { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }

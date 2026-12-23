@@ -157,3 +157,24 @@ test('the first card under a one-line title is as wide as the page', async ({ pa
   const [card, column] = await page.evaluate(() => ['.vmx-decide', 'main'].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().width)));
   expect(card).toBe(column);
 });
+
+// Classic kept the atlas's labels at the 10 to 12 px they were first drawn in, and its title lay on the canvas.
+for (const design of ['glass', 'classic']) {
+  test(`the atlas can be read on a phone, ${design}`, async ({ page, context }) => {
+    await context.addInitScript((d) => { try { localStorage.setItem('vmx-design', d); } catch { /* the visit will say so */ } }, design);
+    await open(page, context, '/app/atlas');
+    await expect(page.locator('.vmx-atlas-stage-heading h2')).toBeVisible({ timeout: 20_000 });
+    const [small, room] = await page.evaluate(() => {
+      const thai = /[\u0E00-\u0E7F]/; const out = new Set();
+      const walk = document.createTreeWalker(document.querySelector('.vmx-atlas-view'), NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const el = n.parentElement;
+        if (thai.test(n.data) && el.checkVisibility() && !el.closest('.vmx-atlas-render') && parseFloat(getComputedStyle(el).fontSize) < 14) out.add(`${n.data.trim().slice(0, 24)}: ${getComputedStyle(el).fontSize}`);
+      }
+      const bottom = (q) => document.querySelector(q).getBoundingClientRect();
+      return [[...out], Math.round(bottom('.vmx-atlas-render').top - bottom('.vmx-atlas-stage-heading h2').bottom)];
+    });
+    expect(small).toEqual([]);
+    expect(room).toBeGreaterThanOrEqual(8);
+  });
+}

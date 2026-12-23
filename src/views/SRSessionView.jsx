@@ -440,8 +440,9 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
         {/* A first miss is not a card yet (a question joins the queue when it is
             missed twice, App.jsx findAutoPromoteCandidates), so after a first set
             this page said 0 cards while Home offered the missed questions. Point
-            to the same pool Home uses instead of leaving the student at 0. */}
-        {stats.total === 0 && startExam && hasStillWrong && (
+            to the same pool Home uses instead of leaving the student at 0. Not while
+            counting: 0 is then only what has loaded, and the note came and went. */}
+        {!counting && stats.total === 0 && startExam && hasStillWrong && (
           <div className="vmx-config-availability" role="note" style={{ marginBottom: 12 }}>
             ข้อที่ตอบผิดครั้งแรกยังไม่เป็นการ์ด จะเข้ามาเมื่อพลาดข้อเดิมอีกครั้ง ทวนข้อที่ยังตอบผิดตอนนี้ได้เลย
             <button

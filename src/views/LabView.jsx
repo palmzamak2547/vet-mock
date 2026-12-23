@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, Suspense } from 'react';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import { thaiError } from '../lib/errors.js';
 import { useMediaQuery } from '../lib/dicom/use-media-query.js';
+import BackBar from '../components/BackBar.jsx';
 import { readRecentFiles, writeRecentFiles, dropSavedRecentFiles, RECENT_MAX } from '../lib/dicom/recent-files.js';
 
 const DicomViewport = lazyWithRetry(() => import('../components/lab/DicomViewport.jsx'));
@@ -270,8 +271,9 @@ export default function LabView({ goHome }) {
   const firstFile = files[0];  // for header label
 
   return (
-    <div className="vmx-lab-shell" style={{ padding: isMobile ? 10 : 20, maxWidth: 1400, margin: '0 auto' }}>
-      <header style={headerStyle}>
+    <div className="vmx-lab-shell" style={{ maxWidth: 1400, margin: '0 auto' }}>
+      <BackBar onBack={handleBack} label="หน้าแรก" />
+      <header style={{ marginBottom: 16 }}>
         <div>
           <h1 style={{ fontSize: '1.4rem', margin: 0 }}>Practical Imaging Lab</h1>
           {/* Consolidated subtitle — replaces the old standalone yellow
@@ -283,7 +285,6 @@ export default function LabView({ goHome }) {
             <span className="vmx-lab-safety-note">ใช้เพื่อการเรียน ไม่ใช้แทนการ workup ผู้ป่วยจริง</span>
           </p>
         </div>
-        <button onClick={handleBack} className="vmx-btn vmx-btn-ghost vmx-btn-sm">← หน้าแรก</button>
       </header>
 
       {subView === 'home' && (
@@ -671,15 +672,6 @@ function AnonymizeButton({ file }) {
 
 // ─── styles ───────────────────────────────────────────────────
 
-const headerStyle = {
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  marginBottom: 16,
-  gap: 12,
-  flexWrap: 'wrap',
-};
-
 // Kept for any view that still references it (none after Wave UX —
 // disclaimer is now inlined in the page subtitle).
 const disclaimerStyle = {
@@ -825,11 +817,11 @@ const onboardingStyle = {
 const onboardingCloseStyle = {
   width: 28,
   height: 28,
-  border: '1px solid var(--clr-ocean-soft, #b8d4ff)',
-  background: 'var(--clr-surface)',
-  borderRadius: 4,
+  border: 0,
+  background: 'transparent',
+  borderRadius: 'var(--r-sm)',
   cursor: 'pointer',
-  fontSize: '0.85rem',
+  fontSize: '0.95rem',
   color: 'var(--clr-ink-soft)',
   flexShrink: 0,
 };

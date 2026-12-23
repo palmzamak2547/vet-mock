@@ -272,7 +272,6 @@
 .vm-demo-tag {
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: .15em;
   color: var(--clr-ink-soft);
 }
 .vm-loader {

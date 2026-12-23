@@ -59,6 +59,17 @@ const CARD_BASE = {
   border: '1px solid var(--clr-border)',
 };
 
+// The fields that can hold an error, in the order they stand on the page: [names in
+// validateSubmission, the control's id or its group's data-field].
+const FIELDS = [
+  [['subject'], 'vmx-contribute-subject'],
+  [['q_text'], 'vmx-contribute-question'],
+  [['options', 'answer_idx'], 'options'],
+  [['explain_text'], 'vmx-contribute-explanation'],
+  [['source_type'], 'vmx-contribute-source-type'],
+  [['source_ref'], 'vmx-contribute-source-ref'],
+];
+
 // ─── Empty payload factory ─────────────────────────────────────
 function emptyPayload(defaultYear = 4) {
   return {
@@ -163,14 +174,23 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
 
   // ─── Live validation ─────────────────────────────────────────
   const validation = useMemo(() => validateSubmission(payload), [payload]);
+  // A field asks for its answer once the student has left it, with the ones above it: a form
+  // nobody had typed in opened on five red lines. The line above the send button counts all of them.
+  const [passed, setPassed] = useState(-1);
+  const leaveField = (e) => {
+    const at = FIELDS.findIndex(([, id]) => e.target.id === id || e.target.closest?.(`[data-field="${id}"]`));
+    setPassed((p) => Math.max(p, at));
+  };
   const errorByField = useMemo(() => {
     const map = {};
+    const later = new Set(FIELDS.slice(passed + 1).flatMap(([names]) => names));
     for (const e of validation.errors) {
+      if (later.has(e.field.replace(/\[\d+\]$/, ''))) continue;
       if (!map[e.field]) map[e.field] = [];
       map[e.field].push(e.msg);
     }
     return map;
-  }, [validation.errors]);
+  }, [validation.errors, passed]);
 
   // ─── Patch helper ────────────────────────────────────────────
   const patch = (next) => setPayload((p) => ({ ...p, ...next }));
@@ -203,6 +223,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
     try {
       await submitProposal(payload);
       setPayload(emptyPayload(payload.year));
+      setPassed(-1);
       setWarningsDismissed(false);
       // Toast
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -227,7 +248,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
   const showWarnings = validation.warnings.length > 0 && !warningsDismissed;
 
   return (
-    <>
+    <div className="vmx-form-page">
       <BackBar onBack={goHome} label="หน้าแรก" />
       <div className="vmx-hero">
         <h1>ส่ง<em>คำถาม</em>ให้ Q bank</h1>
@@ -237,7 +258,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
       </div>
 
       {/* Reputation chip */}
-      <div style={{ maxWidth: 600, margin: '0 auto 16px', display: 'flex', justifyContent: 'center' }}>
+      <div style={{ marginBottom: 16 }}>
         <div style={{
           display: 'inline-flex', alignItems: 'center', gap: 12,
           padding: '8px 14px', borderRadius: 999,
@@ -259,7 +280,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
       {/* Toast */}
       {toast && (
         <div style={{
-          maxWidth: 600, margin: '0 auto 16px', padding: 14, borderRadius: 12,
+          marginBottom: 16, padding: 14, borderRadius: 12,
           background: toast.kind === 'ok' ? 'rgba(74, 107, 74, 0.15)' : 'var(--clr-rose-soft)',
           border: `1px solid ${toast.kind === 'ok' ? 'var(--clr-sage)' : 'var(--clr-rose)'}`,
           textAlign: 'center', fontSize: 14,
@@ -268,8 +289,8 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
         </div>
       )}
 
-      <div style={{ ...CARD_BASE, maxWidth: 600, margin: '0 auto' }}>
-        <form onSubmit={handleSubmit} noValidate>
+      <div style={CARD_BASE}>
+        <form onSubmit={handleSubmit} onBlur={leaveField} noValidate>
           {/* Year + Subject */}
           <div style={{ display: 'grid', gridTemplateColumns: '110px 1fr', gap: 12, ...FIELD_WRAP }}>
             <div>
@@ -378,7 +399,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
           </div>
 
           {/* Options + correct-answer radio */}
-          <div style={FIELD_WRAP} role="group" aria-labelledby="vmx-contribute-options-label">
+          <div style={FIELD_WRAP} role="group" aria-labelledby="vmx-contribute-options-label" data-field="options">
             <div id="vmx-contribute-options-label" style={LABEL_STYLE}>
               ตัวเลือก * <span style={{ fontWeight: 'normal', textTransform: 'none', letterSpacing: 0 }}>
                 ({payload.options.length}/6, กดวงกลมเพื่อระบุข้อที่ถูก)
@@ -619,7 +640,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
       </div>
 
       {/* ─── My Submissions ─────────────────────────────────────── */}
-      <div style={{ maxWidth: 600, margin: '28px auto 0' }}>
+      <div style={{ marginTop: 28 }}>
         <h2 style={{
           fontFamily: 'var(--vmx-display)',
           fontSize: 20, marginBottom: 4,
@@ -732,6 +753,6 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
       <div className="vmx-btn-row" style={{ marginTop: 24, marginBottom: 16 }}>
         <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
       </div>
-    </>
+    </div>
   );
 }

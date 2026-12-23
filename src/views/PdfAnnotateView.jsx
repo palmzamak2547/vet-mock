@@ -2302,9 +2302,9 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   // ── Empty state ────────────────────────────────────────────
   if (!pdfDoc) {
     return (
-      <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', width: '100%', maxWidth: 720, marginInline: 'auto' }}>
         <BackBar onBack={onExit || goHome} label={onExit ? exitLabel : 'กลับหน้าแรก'} subtitle="เขียนทับ PDF" />
-        <div style={{ padding: '8px 16px 24px', maxWidth: 720, margin: '0 auto', width: '100%' }}>
+        <div style={{ paddingBottom: 24, width: '100%' }}>
           <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)' }}>
             สไลด์บรรยาย และตำรา
           </div>
