@@ -87,11 +87,14 @@
   d.addEventListener('DOMContentLoaded', function () {
     var root = d.getElementById('root');
     if (!root || !w.MutationObserver) { started = true; return; }
-    new w.MutationObserver(function () {
+    function look() {
       var was = started;
-      started = root.childNodes.length > 0;
+      // What the page itself wrote there to say it is opening (data-boot, atlas.html) is not the app.
+      started = root.childNodes.length > 0 && !root.querySelector('[data-boot]');
       if (started && box) { box.parentNode.removeChild(box); box = null; }
       if (was && !started) lost(dropped ? 'lost' : 'broken');
-    }).observe(root, { childList: true });
+    }
+    new w.MutationObserver(look).observe(root, { childList: true });
+    look(); // the app may have drawn before this: its script runs ahead of DOMContentLoaded
   });
 })(window, document);

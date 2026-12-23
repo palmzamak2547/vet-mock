@@ -58,3 +58,24 @@ test('a page the app leaves empty comes back by itself, and says so if it happen
   await expect(guard(page)).toContainText('เปิดหน้านี้ไม่สำเร็จ');
   await expect(guard(page).getByRole('button', { name: 'ลองใหม่' })).toBeVisible();
 });
+
+// The app's script runs before DOMContentLoaded, so on a quick device the page can stand before the guard looks.
+test('an app that drew before the page finished loading is seen as drawn', async ({ page }) => {
+  await visitor(page);
+  let release; const held = new Promise((done) => { release = done; });
+  await page.route('**/tail-of-the-page.js', async (route) => { await held; await route.fulfill({ contentType: 'text/javascript', body: '' }); });
+  await page.route((url) => url.pathname === '/', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replace('</body>', '<script type="module" src="/tail-of-the-page.js"></script></body>') });
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toBeVisible({ timeout: 20_000 });
+  expect(await page.evaluate(() => performance.getEntriesByType('navigation')[0].domContentLoadedEventStart), 'drawn first').toBe(0);
+  release();
+  await page.waitForLoadState('load');
+  const again = page.waitForEvent('load');
+  await page.evaluate(() => document.getElementById('root').replaceChildren());
+  await again;
+  await expect(title).toBeVisible({ timeout: 20_000 });
+});

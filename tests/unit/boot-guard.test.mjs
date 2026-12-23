@@ -18,7 +18,7 @@ test('every page that starts an app asks for the guard above the app, and its bu
     const html = read(file); const dir = path.dirname(file);
     assert.ok(html.indexOf(MARK) > 0 && html.indexOf(MARK) < html.indexOf('<script type="module"'), `${file}: ${MARK} above the app's script`);
     assert.match(read(path.join(dir, 'vite.config.js')), /plugins: \[[^\n]*bootGuard\(\{ transform: transformWithEsbuild/, `${dir}/vite.config.js`);
-    assert.match(html, /<div id="root"/, `${file}: the guard watches #root`);
+    assert.match(html, /<div id="root">(<p data-boot|<\/div>)/, `${file}: the guard watches #root, and what the page writes there itself says so (data-boot)`);
   }
 });
 
