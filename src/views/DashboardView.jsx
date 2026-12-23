@@ -680,7 +680,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
               )}
               {bookmarks.length > 0 && (
                 <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => { setSubject('all'); setTopic(null); setPracticeMode('bookmarks'); setMode('quick'); setView('config'); }}>
-                  ทำ Bookmarks ({bookmarks.length})
+                  ทำข้อที่บันทึกไว้ ({bookmarks.length})
                 </button>
               )}
             </div>

@@ -13,6 +13,7 @@
 
 import { Suspense, useEffect, useState, useCallback } from 'react';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
+import NavIcon from '../components/NavIcon.jsx';
 import {
   loadDecks, saveDeck, deleteDeck, touchDeck,
   IMAGE_OCCLUSION_EVENT,
@@ -264,9 +265,9 @@ export default function ImageOcclusionView({ goHome /*, setView */ }) {
               marginTop: 20,
             }}
           >
-            <div style={{ fontSize: 48, marginBottom: 12 }}>🖼</div>
+            <div style={{ marginBottom: 12, color: 'var(--clr-sage-text)' }}><NavIcon name="image" size={40} /></div>
             <div style={{ fontWeight: 600, color: 'var(--clr-ink)', fontSize: 18, marginBottom: 6 }}>
-              📷 สร้าง deck แรก
+              สร้าง deck แรก
             </div>
             <div style={{ fontSize: 14, marginBottom: 12 }}>
               เลือกรูป หรือ ลากรูปมาวาง, รองรับ PNG / JPG / WebP / SVG

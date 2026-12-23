@@ -72,6 +72,17 @@ study annotations (see `lib/vetwiki/schema.js wikiTitle`). *Consolidated 2026-09
 (`npm run fonts:convert`), Google Fonts no longer serves Sarabun; only the six
 wired weights exist.*
 
+**Where Thai lines end.** Thai has no spaces, so the browser cuts words with a
+dictionary of its own, and it cuts compounds (`พื้น/ฐาน`, `โปรโต/ซัว`) as two.
+- Content (questions, explanations, VetWiki, glossary) goes through `RichText`
+  or `keepWords` (`lib/richtext.jsx`), which holds the words of
+  `lib/thai-keep.js` in one piece. A word seen cut there is added to that list.
+- Interface text is never split into spans: the English layer looks up whole
+  text nodes. It is ruled by `text-wrap-style` in `styles.css`: `pretty` for
+  running text, `balance` for headings and names, `auto` for buttons and labels.
+  Write `text-wrap-style`, not `text-wrap`: the short form also resets an
+  inherited `white-space: nowrap`.
+
 ## Accessibility invariants (preserve — do not regress)
 44px touch floor · `.vmx-skip-link` · `:focus-visible` (incl. the WebKit
 programmatic-focus outline fix) · `prefers-reduced-motion` blocks · iOS 16px

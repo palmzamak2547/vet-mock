@@ -120,7 +120,7 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
       <div className="vmx-hero">
         <Mochi state="hearts" size={44} slot="page-intro" className="vmx-hero-mochi" />
         <h1>กลุ่ม <em>ติว</em></h1>
-        <p>สร้างกลุ่มแล้วส่งรหัสกลุ่มให้เพื่อน หรือเข้าร่วมด้วยรหัสของเพื่อน แข่งคะแนนและเรียนไปด้วยกัน</p>
+        <p>สร้างกลุ่มแล้วส่งรหัสให้เพื่อน หรือเข้าร่วมด้วยรหัสของเพื่อน แล้วแข่งคะแนนกัน</p>
       </div>
 
       <div className="vmx-btn-row is-stack" style={{ marginBottom: 24 }}>

@@ -14,7 +14,7 @@ import Mochi from './Mochi.jsx';
 import { SHELF_SUBJECTS, SHELF_TOPICS } from '../lib/vetwiki/shelf.generated.js';
 import { SUBJECT_COVERS } from '../data/subject-covers.js';
 import { motionIsReduced } from '../lib/motion-preferences.js';
-import { keepSilentFinals } from '../lib/richtext.jsx';
+import { keepWords } from '../lib/richtext.jsx';
 
 // The open volume belongs to this history entry, so Back from a chapter finds
 // it open where it was; a fresh visit to the index starts with every volume in.
@@ -92,7 +92,7 @@ function Volume({ id, name, code, year, topics, onOpenTopic, onClose, isRead, is
             <li key={t.id}>
               <button type="button" onClick={() => onOpenTopic(t.id)}>
                 <span className="vw-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                <span>{keepSilentFinals(t.title)}</span>
+                <span>{keepWords(t.title)}</span>
                 {isRead(t) && <span className="vw-read-mark">อ่านแล้ว</span>}
               </button>
             </li>
@@ -265,7 +265,7 @@ export function WikiFeatured({ flagship, ranked, heading, subjectInfo, onOpenTop
       </button>
       <div className="vw-featured-text">
         <p className="vw-featured-kicker" id="vw-featured-kicker">เริ่มอ่านที่นี่</p>
-        <h2 className="vw-featured-title" id="vw-featured-title" lang="th">{keepSilentFinals(flagship.title)}</h2>
+        <h2 className="vw-featured-title" id="vw-featured-title" lang="th">{keepWords(flagship.title)}</h2>
         <p className="vw-featured-meta">
           <span>{name}</span>
           {sections > 0 && <span>{n(sections)} หัวข้อย่อย</span>}
@@ -280,7 +280,7 @@ export function WikiFeatured({ flagship, ranked, heading, subjectInfo, onOpenTop
                 <li key={r.id}>
                   <button type="button" onClick={() => onOpenTopic(r.id)}>
                     <span className="vw-ranked-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="vw-ranked-title" lang="th">{keepSilentFinals(r.title)}</span>
+                    <span className="vw-ranked-title" lang="th">{keepWords(r.title)}</span>
                     <span className="vw-ranked-subject">{subjectInfo(r.subject).name}</span>
                   </button>
                 </li>

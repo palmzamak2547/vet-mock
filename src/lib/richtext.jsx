@@ -13,6 +13,7 @@
 // ============================================================
 
 import { Fragment } from 'react';
+import { KEEP_SOURCE } from './thai-keep.js';
 
 const TOKEN_RE = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`|\n)/g;
 
@@ -52,11 +53,14 @@ function highlightMatches(text, query, baseKey) {
 // loanword such as เลกเชอร์) can break before its silent final, so a line
 // starts with "ร์" (seen on VetWiki, 5.146.0). The silent final stays on the
 // line of the letter before it. The span holds whole clusters, a base and its
-// marks, never a mark cut from its base.
-const SILENT_FINAL_RE = /([\u{0E01}-\u{0E30}\u{0E32}\u{0E33}\u{0E40}-\u{0E46}][\u{0E31}\u{0E34}-\u{0E3A}\u{0E47}-\u{0E4E}]*[\u{0E01}-\u{0E2E}]{1,2}[\u{0E34}\u{0E38}]?\u{0E4C})/u;
+// marks, never a mark cut from its base. The words of lib/thai-keep.js stay
+// whole the same way.
+const SILENT_FINAL = '[\\u{0E01}-\\u{0E30}\\u{0E32}\\u{0E33}\\u{0E40}-\\u{0E46}][\\u{0E31}\\u{0E34}-\\u{0E3A}\\u{0E47}-\\u{0E4E}]*[\\u{0E01}-\\u{0E2E}]{1,2}[\\u{0E34}\\u{0E38}]?\\u{0E4C}';
+// A vowel written before its consonant, or a mark after it, belongs to the word too: "เกรด" is not "กรด".
+const WHOLE_RE = new RegExp(`([เ-ไ]?(?:${KEEP_SOURCE})(?!\\p{M})|${SILENT_FINAL})`, 'u');
 const NOBR = { whiteSpace: 'nowrap' };
-export function keepSilentFinals(text, baseKey = 'sf') {
-  const parts = String(text).split(SILENT_FINAL_RE);
+export function keepWords(text, baseKey = 'sf') {
+  const parts = String(text).split(WHOLE_RE);
   if (parts.length === 1) return text;
   return parts.map((p, i) => (i % 2 ? <span key={`${baseKey}-${i}`} style={NOBR}>{p}</span> : p));
 }
@@ -78,7 +82,7 @@ export function RichText({ text, highlight }) {
   const str = plainSeparators(text);
   if (!str) return null;
   // A search highlight cuts the text by its own offsets, so it wins there.
-  const plain = (s, key) => (highlight ? highlightMatches(s, highlight, key) : keepSilentFinals(s, key));
+  const plain = (s, key) => (highlight ? highlightMatches(s, highlight, key) : keepWords(s, key));
   const parts = str.split(TOKEN_RE);
   // Content in its own language: the English interface (lib/ui-translate.js) leaves it as written.
   return (

@@ -2572,7 +2572,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
             type="search"
             value={query}
             onChange={(e) => { setQuery(e.target.value); dropSearch(); if (!e.target.value.trim()) setHits(null); }}
-            placeholder={`ค้นหาในเอกสาร ${pageCount} หน้า`}
+            placeholder="ค้นหาในเอกสาร"
             style={{
               flex: 1, minWidth: 0, minHeight: 36, padding: '6px 10px',
               border: '1px solid var(--clr-border, #d8d3c4)', borderRadius: 8,
@@ -2591,7 +2591,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
             aria-pressed={onlyMine}
             onClick={() => { setOnlyMine((v) => !v); setHitIdx(0); }}
             title="แสดงเฉพาะหน้าที่คุณเขียนไว้ ตำแหน่งรอยเขียนเก็บไว้แน่นอน ไม่ได้เดาจากลายมือ"
-          >✍ หน้าที่ผมเขียน</button>
+          >หน้าที่ผมเขียน</button>
         </form>
         {shownHits && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: 'var(--clr-ink-soft)' }}>
@@ -2602,7 +2602,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
                 <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => gotoHit(-1)} aria-label="ผลก่อนหน้า">↑</button>
                 <span style={{ fontFamily: 'var(--vmx-sans)', whiteSpace: 'nowrap' }}>
                   {hitIdx + 1}/{shownHits.length} หน้า {shownHits[hitIdx]?.page}
-                  {shownHits[hitIdx]?.mine ? ' ✍' : ''}
+                  {shownHits[hitIdx]?.mine ? ' (เขียนไว้)' : ''}
                 </span>
                 {shownHits.some((h) => h.loose) && (
                   <span title="ไม่พบคำที่ตรงทุกตัว จึงค้นแบบไม่สนวรรณยุกต์และสระบน-ล่างให้">

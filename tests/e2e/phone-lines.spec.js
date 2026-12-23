@@ -79,3 +79,38 @@ test('the next review card starts at its top, and an explanation reads from the 
   await expect(page.locator('.vmx-progress')).toContainText('2 / 25');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+// A line of Thai may end between any two words, and a compound is two words to the browser: a subject read
+// "อายุรศาสตร์สัตว์ / เล็ก 1", a lecturer "สุ / วรรณกนิษฐ์". The names of a page whose line ends inside one of `keep`:
+const cut = (page, sel, keep) => page.locator(sel).evaluateAll((els, source) => els.flatMap((el) => {
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  const out = [];
+  while (walk.nextNode()) {
+    const node = walk.currentNode;
+    for (const m of node.data.matchAll(new RegExp(source, 'g'))) {
+      const at = [m.index, m.index + m[0].length - 1].map((i) => { range.setStart(node, i); range.setEnd(node, i + 1); const r = range.getBoundingClientRect(); return r.top + r.height / 2; });
+      if (at[1] - at[0] > 8) out.push(`${node.data} (${m[0]})`);
+    }
+  }
+  return out;
+}), keep);
+
+for (const width of [320, 375, 390, 430]) {
+  test(`names stay whole at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 664 });
+    await open(page, '/app/study');
+    const subjects = '.vmx-subject-card .title';
+    await expect(page.locator(subjects).first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    expect.soft(await cut(page, subjects, 'สัตว์(เล็ก|ปีก|น้ำ)'), 'the subjects').toEqual([]);
+    await page.goto('/app/faculty');
+    const people = '.vmx-fac-card-name-th';
+    await expect(page.locator(people).first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    expect.soft(await cut(page, people, '\\S+$'), 'the surnames').toEqual([]);
+    await page.goto('/app/schedule');
+    await expect(page.locator('.vmx-sched-fold-title').first()).toBeVisible();
+    expect.soft(await cut(page, '.vmx-sched-fold-title', 'ตารางสอน'), 'the timetable').toEqual([]);
+  });
+}

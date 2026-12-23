@@ -24,7 +24,7 @@ import { useEntryMap } from '../hooks/useEntryState.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import FeatureTip from '../components/FeatureTip.jsx';
 import ReadingEffects from '../components/ReadingEffects.jsx';
-import { RichText, keepSilentFinals } from '../lib/richtext.jsx';
+import { RichText, keepWords } from '../lib/richtext.jsx';
 import { SUBJECTS, yearForSubject } from '../data/curriculum.js';
 import { ownYearFirst, prefersCompactReading, storedSelectedYear } from '../lib/reading-layout.js';
 import { motionIsReduced } from '../lib/motion-preferences.js';
@@ -57,9 +57,6 @@ function useNoteSourceLine() {
   return fn;
 }
 import { notesOnlySubjects } from '../lib/vetwiki/notes-only.js';
-import RelatedDocs from '../components/RelatedDocs.jsx';
-import { fetchRelatedDocs } from '../lib/library.js';
-import { takeRelatedReturn } from '../lib/related-return.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
 import { OverlayPending } from '../components/OverlayPending.jsx';
 import { useModalFocus } from '../hooks/useModalFocus.js';
@@ -77,6 +74,8 @@ import '../styles-wiki.css';
 
 const ConflictNote = lazyWithRetry(() => import('../components/ConflictNote.jsx'));
 // The card kit, the bookplate and Mochi load only when a card is asked for.
+// With the library's catalogue behind it: an article asks for it, the index of the wiki does not.
+const WikiRelatedDocs = lazyWithRetry(() => import('../components/WikiRelatedDocs.jsx'));
 const WikiTopicCard = lazyWithRetry(() => import('../components/WikiTopicCard.jsx'));
 
 const TONE = {
@@ -566,8 +565,8 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
                             subject-toned rule anchors the row instead. */}
                         <span aria-hidden="true" className="vw-topic-rule" />
                         <span className="vw-topic-text">
-                          <span className="vw-topic-title">{keepSilentFinals(t.title)}</span>
-                          {t.summary && <span className="vw-topic-summary">{keepSilentFinals(summaryTeaser(t.summary))}</span>}
+                          <span className="vw-topic-title">{keepWords(t.title)}</span>
+                          {t.summary && <span className="vw-topic-summary">{keepWords(summaryTeaser(t.summary))}</span>}
                         </span>
                       </button>
                       {/* Which sections matched: a hit is only useful if you can
@@ -584,7 +583,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
                                 onClick={() => onOpenSection?.(t.id, s.id)}
                                 title={`เปิดที่หัวข้อย่อย ${s.heading}`}
                               >
-                                {keepSilentFinals(s.heading)}
+                                {keepWords(s.heading)}
                               </button>
                             </React.Fragment>
                           ))}
@@ -669,7 +668,7 @@ function TocList({ sections, active, onJump, long = false, activeRef = null }) {
             className="vmx-wiki-toc-link"
             aria-current={i === active ? 'location' : undefined}
             onClick={(e) => { e.preventDefault(); onJump(s.id); }}>
-            {keepSilentFinals(s.heading)}
+            {keepWords(s.heading)}
           </a>
           {s.reviewStatus === 'metadata' && <span className="vw-meta-tag">{REVIEW_LABEL.metadata.th}</span>}
         </li>
@@ -765,13 +764,13 @@ function ChapterEnd({ current, siblings, prev, next, neighbours, reading, checkl
           {prev && (
             <button type="button" className="vw-pager-btn is-prev" onClick={() => onOpen(prev.id)}>
               <span><span aria-hidden="true">← </span>หัวข้อก่อนหน้า</span>
-              <b>{keepSilentFinals(prev.title)}</b>
+              <b>{keepWords(prev.title)}</b>
             </button>
           )}
           {next && (
             <button type="button" className="vw-pager-btn is-next" onClick={() => onOpen(next.id)}>
               <span>หัวข้อถัดไป<span aria-hidden="true"> →</span></span>
-              <b>{keepSilentFinals(next.title)}</b>
+              <b>{keepWords(next.title)}</b>
             </button>
           )}
         </nav>
@@ -783,7 +782,7 @@ function ChapterEnd({ current, siblings, prev, next, neighbours, reading, checkl
             {neighbours.map(({ topic: t, shared }) => (
               <li key={t.id}>
                 <button type="button" onClick={() => onOpen(t.id)}>
-                  <b>{keepSilentFinals(t.title)}</b>
+                  <b>{keepWords(t.title)}</b>
                   <span>
                     {t.subject !== current.subject ? `${subjectName(t.subject)}, ` : ''}ใช้แหล่งอ้างอิงร่วมกัน {shared} แหล่ง
                   </span>
@@ -803,13 +802,13 @@ function ChapterEnd({ current, siblings, prev, next, neighbours, reading, checkl
                 {t.id === current.id ? (
                   <span className="is-here" aria-current="page">
                     <span className="vw-num" aria-hidden="true">{pad2(i)}</span>
-                    <b>{keepSilentFinals(t.title)}</b>
+                    <b>{keepWords(t.title)}</b>
                     <span>หัวข้อนี้</span>
                   </span>
                 ) : (
                   <button type="button" onClick={() => onOpen(t.id)}>
                     <span className="vw-num" aria-hidden="true">{pad2(i)}</span>
-                    <b>{keepSilentFinals(t.title)}</b>
+                    <b>{keepWords(t.title)}</b>
                     {isRead(t) && <span className="vw-read-mark">อ่านแล้ว</span>}
                   </button>
                 )}
@@ -836,7 +835,7 @@ const Section = React.memo(function Section({ s, i, chips, knowledgeId, copiedSt
       <div className="vw-section-text">
         <div className="vw-h2row">
           <span className="vw-num" aria-hidden="true">{pad2(i)}</span>
-          <h2 className="vw-h2" tabIndex={-1}>{keepSilentFinals(s.heading)}</h2>
+          <h2 className="vw-h2" tabIndex={-1}>{keepWords(s.heading)}</h2>
           <StatusBadge label={rev} />
           <button type="button" onClick={() => onCopyAnchor(s.id)}
             className={`vw-anchor${copiedState === 'done' ? ' is-done' : ''}`}
@@ -872,25 +871,6 @@ const Section = React.memo(function Section({ s, i, chips, knowledgeId, copiedSt
     </section>
   );
 });
-
-// Library pages that name this article's topic (library_doc_links).
-function WikiRelatedDocs({ target, onOpenDoc }) {
-  const [rows, setRows] = useState(null);
-  const [land, setLand] = useState(false);
-  useEffect(() => {
-    if (!onOpenDoc) return undefined;
-    let alive = true;
-    fetchRelatedDocs([target]).then((m) => {
-      if (!alive) return;
-      const list = m.get(target) || [];
-      setRows(list);
-      // Back from the reader: land on this list, not the top of the article.
-      if (list.length && takeRelatedReturn([target])) setLand(true);
-    });
-    return () => { alive = false; };
-  }, [target, !!onOpenDoc]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <RelatedDocs rows={rows} onOpenDoc={onOpenDoc} target={target} land={land} variant="wiki" />;
-}
 
 function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, chapter, siblings, prev, next, neighbours, reading, checklist, goPractice, practiceLabel, goNotes, shareUrl, onOpenDoc }) {
   const [copied, setCopied] = useState('');
@@ -1129,11 +1109,11 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
           </nav>
 
           {/* Title: plain text, no emoji (citable, screen-reader clean) */}
-          <h1 className="vw-title">{keepSilentFinals(knowledge.title, 't')}</h1>
+          <h1 className="vw-title">{keepWords(knowledge.title, 't')}</h1>
           {/* A person or nothing: "TBD" names nobody (topics built from MSD
               tables have no lecturer at all; tests/unit/wiki-bylines.test.mjs). */}
           {knowledge.lecturer && !/^tbd\b/i.test(knowledge.lecturer) && <p className="vw-byline">บรรยายโดย {knowledge.lecturer}</p>}
-          {knowledge.summary && <p className="vw-dek">{keepSilentFinals(knowledge.summary, 'd')}</p>}
+          {knowledge.summary && <p className="vw-dek">{keepWords(knowledge.summary, 'd')}</p>}
 
           {/* Provenance: one strip in place of the meta line, the provenance box
               and the sources button. An absent count is left out, not shown as 0,
@@ -1246,7 +1226,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
           )}
           <ChapterEnd current={current} siblings={siblings} prev={prev} next={next}
             neighbours={neighbours} reading={reading} checklist={checklist} onOpen={onOpen}
-            related={<WikiRelatedDocs target={`${current.subject}/${current.topic}`} onOpenDoc={onOpenDoc} />} />
+            related={<OptionalFeature><WikiRelatedDocs target={`${current.subject}/${current.topic}`} onOpenDoc={onOpenDoc} /></OptionalFeature>} />
           <SourceList list={cites.list} sections={sections} onJump={jumpTo} />
         </div>
         {/* The contents beside the article where there is room, after it in

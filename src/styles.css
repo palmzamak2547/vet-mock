@@ -510,7 +510,18 @@ html, body {
      buttons, the score numeral — already set their own line-height, so this
      only reaches the prose that was inheriting the default. */
   line-height: 1.65;
+  /* No last line of one short word ("ประมาณ 8 / นาที"). It is inherited, and put
+     back below where it is not wanted. The -style half alone: text-wrap would undo a parent's nowrap. */
+  text-wrap-style: pretty;
 }
+/* A label is short, and evening it out cuts a Thai compound sooner than a plain break does ("บท / เรียนทบทวน").
+   What is typed must not move the lines above it. */
+:where(button, label, summary, strong, b, th, .vmx-video-card-title, .vmx-feature-tip-text, textarea, [contenteditable]) { text-wrap-style: auto; }
+/* A name on two lines: "อายุรศาสตร์ / สัตว์เล็ก 1", not "อายุรศาสตร์สัตว์ / เล็ก 1"; a surname in one piece. */
+:where(h1, h2, h3, h4, .title, .vmx-fac-card-name-th, .vmx-fac-card-tag, .vmx-sched-fold-title, .vmx-feature-card-sub, .vmx-quick-tile-label, .vmx-next-action-sub) { text-wrap-style: balance; }
+:where(.vmx-option-text, .vmx-check__option) { text-wrap-style: pretty; }
+/* Beside the buddy a title is not balanced, so its second half moves down in one piece. */
+.vmx-hero h1 em { white-space: nowrap; }
 /* Without this Safari enlarges the text of wide blocks by itself when an iPhone is turned on its side, and
    leaves the rest. A reader's own text zoom still works. */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -7394,14 +7405,14 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   color: var(--clr-sage-text);
 }
 .vmx-feature-tip-copy { flex: 1 1 auto; min-width: 0; padding-top: var(--space-1); }
+/* Beside the buddy at 320 px the text had 144 px, and the arrow of its link a line of its own. */
+@media (max-width: 359px) { .vmx-feature-tip-icon { display: none; } }
 .vmx-feature-tip-title { margin: 0; font-size: var(--text-md); font-weight: 700; line-height: 1.45; color: var(--clr-ink); }
 .vmx-feature-tip-text { margin: 2px 0 0; font-size: var(--text-base); line-height: 1.6; color: var(--clr-ink-soft); }
 .vmx-feature-tip-text .vmx-guide-ui { color: var(--clr-ink); }
 .vmx-feature-tip-more {
   appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
+  text-align: start;
   min-height: var(--touch-min);
   padding: 0;
   border: 0;
