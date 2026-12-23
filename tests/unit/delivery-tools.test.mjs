@@ -23,18 +23,18 @@ test('before and after: a screen that moved, a new one and a gone one are shown,
   const side = async (name, shots) => {
     fs.mkdirSync(path.join(dir, name));
     for (const [screen, args] of Object.entries(shots)) fs.writeFileSync(path.join(dir, name, `${screen}.png`), await shot(...args));
-    fs.writeFileSync(path.join(dir, name, 'screens.json'), JSON.stringify(Object.keys(shots).map((screen) => ({ ...round, screen, path: '/', picture: `${screen}.png` }))));
+    fs.writeFileSync(path.join(dir, name, 'screens.json'), JSON.stringify(Object.keys(shots).map((screen) => ({ ...round, screen, path: '/', picture: `${screen}.png`, moving: screen === 'game' }))));
     return path.join(dir, name);
   };
-  const before = await side('before', { same: [80], moved: [80], taller: [80], gone: [80] });
-  const after = await side('after', { same: [80], moved: [80, true], taller: [90], fresh: [80] });
+  const before = await side('before', { same: [80], moved: [80], taller: [80], gone: [80], game: [80] });
+  const after = await side('after', { same: [80], moved: [80, true], taller: [90], fresh: [80], game: [80, true] });
   const out = path.join(dir, 'out');
   const changed = await diffScreens(before, after, out);
   assert.deepEqual(Object.fromEntries(changed.map((c) => [c.screen, c.state])), { gone: 'gone', fresh: 'new', taller: 'changed', moved: 'changed' });
   assert.equal(changed.find((c) => c.screen === 'moved').pixels, 200);
   for (const c of changed) assert.ok(fs.existsSync(path.join(out, c.picture)), c.picture);
   const text = fs.readFileSync(path.join(out, 'summary.md'), 'utf8');
-  assert.match(text, /4 of 4 pictures changed/);
+  assert.match(text, /4 of 5 pictures changed/);
   assert.match(text, /!\[vca moved\]\(\{base\}\/\d\d-vca-moved-phone-light\.jpg\)/);
   assert.match(summary([], 12), /12 pictures before and after, none changed/);
   assert.match(summary(Array.from({ length: MOST + 1 }, (_, i) => ({ ...round, screen: `s${i}`, state: 'changed', ...(i < MOST ? { picture: 'x.jpg' } : {}) })), 99), new RegExp(`Changed as well: vca \`s${MOST}\``));

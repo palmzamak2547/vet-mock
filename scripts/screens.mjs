@@ -118,7 +118,23 @@ async function look(page, screen, round, base, made, said) {
   const dir = path.join(OUT, round.site, `${round.size}-${round.scheme}-${round.look}-${round.engine}`);
   mkdirSync(dir, { recursive: true });
   row.picture = path.relative(OUT, path.join(dir, `${screen.id}.png`));
-  await page.screenshot({ path: path.join(dir, `${screen.id}.png`), fullPage: has('full'), animations: 'disabled', timeout: 20_000 }).catch((error) => { row.failed ??= String(error.message).split('\n')[0]; });
+  try {
+    // With a pinned clock the pictures are compared, so one is kept only once the page has come to rest:
+    // two in a row the same and nothing on it that says it is loading. A screen that never comes to rest
+    // (the offline game) says so and is not compared.
+    const shoot = () => page.screenshot({ fullPage: has('full'), animations: 'disabled', timeout: 20_000 });
+    const loading = () => page.evaluate(() => /กำลัง[^\n]{0,40}(\.\.\.|…)|Loading/.test(document.body.innerText)).catch(() => false);
+    for (let i = 0; AT && i < 40 && await loading(); i += 1) await new Promise((done) => { setTimeout(done, 250); });
+    let shot = await shoot();
+    for (let i = 0; AT && i < 8; i += 1) {
+      await new Promise((done) => { setTimeout(done, 250); });
+      const next = await shoot();
+      row.moving = !next.equals(shot);
+      shot = next;
+      if (!row.moving) break;
+    }
+    writeFileSync(path.join(dir, `${screen.id}.png`), shot);
+  } catch (error) { row.failed ??= String(error.message).split('\n')[0]; }
   if (SCAN) {
     row.findings.push(...await page.evaluate(D.scanPage, { touch: size.touch }).catch(() => []));
     row.findings.push(...await page.evaluate(D.scanUnderBars).catch(() => []));

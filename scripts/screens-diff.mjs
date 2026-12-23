@@ -54,6 +54,7 @@ export async function diffScreens(beforeDir, afterDir, out) {
   const changed = [];
   for (const k of new Set([...after.keys(), ...before.keys()])) {
     const a = before.get(k); const b = after.get(k); const r = b || a;
+    if (a?.moving && b?.moving) continue; // never at rest, so two pictures of it always differ
     const [was, is] = [a?.file, b?.file].map((f) => (f && existsSync(f) ? f : null));
     const pixels = was && is ? await changedPixels(was, is) : Infinity;
     if (pixels > PIXELS) changed.push({ site: r.site, screen: r.screen, path: r.path, size: r.size, scheme: r.scheme, look: r.look, engine: r.engine, pixels: Number.isFinite(pixels) ? pixels : null, state: was && is ? 'changed' : is ? 'new' : 'gone', was, is });

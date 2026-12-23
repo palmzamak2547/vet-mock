@@ -59,7 +59,8 @@ jobs:
       - name: Keep the one issue up to date
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/screens-post.mjs night-out --ref=refs/screens/night --issue="Screens: what the nightly look found"
+        run: |
+          node scripts/screens-post.mjs night-out --ref=refs/screens/night --issue="Screens: what the nightly look found"
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
