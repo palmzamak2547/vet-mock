@@ -1,8 +1,10 @@
 // A label earns a place on the card only when it changes what the student
 // does with the answer (Palm, 11 Nov 2026: "เรื่องพวกป้ายย้อนแย้ง อย่าให้มัน
-// เยอะไปจนน่ารำคาญนะครับ"). Epidemiology 213524 has a disputed key: its chip
-// "ข้อควรระวัง" shows with the key, in the verdict panel, and never before it,
-// in practice or in a running exam. Equine reproduction 105518 comes next: no
+// เยอะไปจนน่ารำคาญนะครับ"). A question whose key is disputed has a chip
+// "ข้อควรระวัง" that shows with the key, in the verdict panel, and never before it,
+// in practice or in a running exam. The spec takes the first such question students
+// still get: it named epidemiology 213524 until that one was held, and a disputed
+// key is the likeliest to be held next. Equine reproduction 105518 follows it: no
 // chip of any question's (a stale chip from the one before stayed on every
 // later card until the keys were split), no source row before the answer, and
 // after it the line carries "(รุ่นนี้อยู่ปลายภาค)" while the sentence
@@ -11,15 +13,21 @@ import { test, expect } from './fixtures.js';
 import { encodeQuizSet } from '../../src/lib/share-link.js';
 import { originPaperNote } from '../../src/lib/exam-scope.js';
 import { QUESTIONS_Y5_EQREPRO_2026 } from '../../src/data/questions-y5-eqrepro-2026.js';
-import { QUESTIONS_Y5_EPID_FINAL_RECALL } from '../../src/data/questions-y5-epid-final-recall.js';
 import { QUESTIONS_Y5_EPID_FINAL_MARKED } from '../../src/data/questions-y5-epid-final-marked.js';
 import { QB_COM3 } from '../../src/data/questions-com3.js';
+import { QB, loadQB } from '../../src/data/questions.js';
+import { isQuestionDeliverable } from '../../src/data/question-delivery.generated.js';
 
 test.use({ serviceWorkers: 'block', reducedMotion: 'reduce' });
 test.setTimeout(90_000);
 
 const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
-const disputed = QUESTIONS_Y5_EPID_FINAL_RECALL.find((q) => q.id === 213524);
+let disputed;
+test.beforeAll(async () => {
+  await loadQB();
+  disputed = QB.find((q) => q.year === 5 && q.type === 'mcq' && q.flag?.severity === 'major' && q.flag.note
+    && !q.passage && !q.img && isQuestionDeliverable(q));
+});
 const scoped = QUESTIONS_Y5_EQREPRO_2026.find((q) => q.id === 105518);
 const NOTE = originPaperNote(scoped);
 // Any chip, whatever it says: a stale one keeps its old words.
@@ -44,7 +52,7 @@ async function next(page, q) {
 }
 
 test('the caution shows with the key only, none after it; the source waits, then is a tag and a panel row', async ({ page }) => {
-  expect(disputed?.flag?.severity, 'epidemiology 213524 left the bank or lost its flag').toBe('major');
+  expect(disputed, 'no year-5 question with a disputed key is left in the bank').toBeTruthy();
   expect(scoped, 'equine-repro 105518 left the bank').toBeTruthy();
   expect(scoped.flag).toBeFalsy();
   expect(NOTE).toMatch(/ระบุกลางภาค/);
