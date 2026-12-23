@@ -12,6 +12,9 @@
 # jobs with links (a second red attempt on the same commit comments on that
 # issue instead of opening another).
 #
+# When a later main commit passes, it closes the reports of the commits before it. Until 23 Dec 2026
+# nothing did: six reports from November and December stood open beside the one that was real.
+#
 # It never reruns more than once (attempt 2 is never rerun), and it never acts
 # on a pull request's run.
 name: Main rerun once
@@ -85,3 +88,32 @@ jobs:
           else
             gh issue create --title "$title" --body "$body"
           fi
+
+  healed:
+    name: close the reports a green main has passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+    steps:
+      - name: Close them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          reports="$(gh api "repos/${GH_REPO}/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
+            --jq '.[] | select(.title | startswith("main is red: Smoke e2e at ")) | "\(.number) \(.title | split(" ") | last)"')"
+          while read -r number at; do
+            [ -n "$number" ] || continue
+            # Only a commit this one follows: the green run of an older commit says nothing of a newer red one.
+            order="$(gh api "repos/${GH_REPO}/compare/${at}...${SHA}" --jq .status)"
+            case "$order" in
+              ahead|identical) gh issue close "$number" --comment "Main passed at ${SHA:0:8}: ${RUN_URL}" ;;
+              *) echo "#${number} stays: ${SHA:0:8} is ${order} of ${at}" ;;
+            esac
+          done <<< "$reports"
