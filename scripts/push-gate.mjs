@@ -10,6 +10,7 @@
 //                            --steps=build,budget
 //                            --steps=dist
 // node scripts/push-gate.mjs --steps=specs --projects=firefox-desktop --base=HEAD^1
+// node scripts/push-gate.mjs --list-specs --base=HEAD^1      only names the spec files that step would run
 //                                CI's "changed specs" job: the same list of spec files on one engine
 //
 // Steps, in this order (data and unit run at the same time):
@@ -42,6 +43,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inDefaultRun } from './e2e-shards.mjs';
 import { runAll } from './lint-all.mjs';
 
 export const ALL_STEPS = ['data', 'unit', 'build', 'budget', 'dist', 'specs'];
@@ -70,7 +72,7 @@ export function changedSpecs(cwd, base) {
   }
   const out = git(cwd, 'diff', '--name-only', '--diff-filter=AMR', from, 'HEAD', '--', 'tests/e2e');
   return out.split('\n').map((f) => f.trim())
-    .filter((f) => /^tests\/e2e\/[^/]+\.spec\.js$/.test(f) && !/\/zz-[^/]*$/.test(f) && !/route-sweep\.spec\.js$/.test(f))
+    .filter((f) => path.posix.dirname(f) === 'tests/e2e' && inDefaultRun(path.posix.basename(f)))
     .filter((f) => fs.existsSync(path.join(cwd, f)))
     .sort();
 }
@@ -215,7 +217,9 @@ export async function runPushGate({ cwd = process.cwd(), argv = [], log = consol
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) {
+if (isMain && process.argv.includes('--list-specs')) {
+  console.log(changedSpecs(process.cwd(), process.argv.find((a) => a.startsWith('--base='))?.slice(7)).join(' '));
+} else if (isMain) {
   runPushGate({ argv: process.argv.slice(2) }).then((code) => { process.exitCode = code; }, (error) => {
     console.error(`✗ push gate: ${error.stack || error.message}`);
     process.exitCode = 1;
