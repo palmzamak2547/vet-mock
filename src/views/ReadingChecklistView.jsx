@@ -1,5 +1,6 @@
 import Mochi from '../components/Mochi.jsx';
 import { topicLecturerLabel } from '../lib/lecturer-name.js';
+import LecturerNames from '../components/LecturerNames.jsx';
 import { useEffect, useRef } from 'react';
 import { fireConfetti } from '../lib/confetti.js';
 // ============================================================
@@ -213,7 +214,7 @@ export default function ReadingChecklistView({
                         {/* "TBD" is a placeholder in the data, not a person: no line at all. */}
                         {topicLecturerLabel(subj.id, t.lecturer) && (
                           <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontStyle: 'italic', marginTop: 2 }}>
-                            ผู้สอน: <span lang="th">{topicLecturerLabel(subj.id, t.lecturer).name}</span>
+                            ผู้สอน: <LecturerNames name={topicLecturerLabel(subj.id, t.lecturer).name} />
                           </div>
                         )}
                       </div>

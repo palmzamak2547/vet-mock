@@ -72,7 +72,7 @@ export default function UserMenu({ profile, onLogout, onGroups, onLeaderboard, o
         <span className="vmx-usermenu-name" style={{ width: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: 'center' }} title={shownName(profile.username)}>
           {shownName(profile.username)}
         </span>
-        <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>{open ? '▴' : '▾'}</span>
+        <span className="vmx-usermenu-caret" style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>{open ? '▴' : '▾'}</span>
       </button>
 
       {open && (

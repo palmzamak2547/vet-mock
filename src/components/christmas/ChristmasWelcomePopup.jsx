@@ -36,7 +36,7 @@ export default function ChristmasWelcomePopup({ lang = 'th', inlineOnCompact = f
 
   return (
     <aside
-      className={inlineOnCompact ? 'vmx-xmas-popup vmx-xmas-popup--inline-compact' : 'vmx-xmas-popup'}
+      className={`vmx-xmas-popup ${inlineOnCompact ? 'vmx-xmas-popup--inline-compact' : 'vmx-xmas-popup--landing'}`}
       role="region"
       aria-label={copy.regionLabel}
     >

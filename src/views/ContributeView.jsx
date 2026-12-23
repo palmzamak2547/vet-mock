@@ -417,7 +417,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
                       onChange={(e) => setOption(i, e.target.value)}
                       placeholder={`ตัวเลือก ${String.fromCharCode(65 + i)}`}
                       maxLength={500}
-                      style={{ flex: 1, minHeight: 44, padding: '8px 10px', borderRadius: 6, boxSizing: 'border-box' }}
+                      style={{ flex: 1, minWidth: 0, minHeight: 44, padding: '8px 10px', borderRadius: 6, boxSizing: 'border-box' }}
                     />
                     {payload.options.length > 2 && (
                       <button

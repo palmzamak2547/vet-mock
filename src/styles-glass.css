@@ -191,7 +191,6 @@
 }
 :root[data-design="glass"] :is(.vmx-hero, .vmx-access-state, .vmx-state-panel, .vmx-modal) p { text-wrap: pretty; }
 :root[data-design="glass"] .vmx-state-panel--error { border-color: var(--clr-rose); }
-:root[data-design="glass"] [data-view="privacy"] main a[href] { color: var(--clr-sage-text); }
 :root[data-design="glass"] .vmx-access-state { font-style: normal; padding: var(--space-6); }
 :root[data-design="glass"] .vmx-access-state .vmx-btn-row { gap: var(--space-2); }
 @media (min-width: 320px) {
@@ -216,7 +215,6 @@
 :root[data-design="glass"] .vmx-omni-input { --omni-input-height: var(--touch-min); }
 /* A term linked inside a sentence stays inline: a 44 px box would push its line apart (WCAG 2.5.8 exempts inline links). */
 :root[data-design="glass"] .vmx-pdf-swatch { min-width: var(--touch-min); }
-:root[data-design="glass"] .vmx-pomodoro { --g-focus-bg: transparent; }
 
 @media (max-width: 1023px) {
   :root[data-design="glass"] .vmx-app:not(.is-focus) { padding-bottom: calc(58px + env(safe-area-inset-bottom) + 22px); }

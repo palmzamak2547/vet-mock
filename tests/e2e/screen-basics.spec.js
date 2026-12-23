@@ -111,3 +111,49 @@ test("a phone's video cover is as tall as its card", async ({ page, context }) =
   }).filter((d) => d > 1));
   expect(short).toEqual([]);
 });
+
+// 320 px: an iPhone SE, and any iPhone with Display Zoom on. "ฝึกข้อส…" and "โหมดส…" in the bottom bar, answer
+// fields past their card's edge, and the week's day names run into each other were the state on 23 Dec 2026.
+test('at 320 px words are whole, stand apart and stay inside their card', async ({ page, context }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const faults = async (path) => page.evaluate((where) => {
+    const out = [];
+    const shown = (el) => el.checkVisibility() && el.getBoundingClientRect().width > 0;
+    const name = (el) => (el.textContent || el.placeholder || el.className).trim().slice(0, 24);
+    for (const el of document.querySelectorAll('.vmx-bottom-nav-label, .vmx-quick-tile-label, .vmx-pomodoro-stats *')) {
+      if (shown(el) && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline') out.push(`${where} cut: ${name(el)}`);
+    }
+    for (const row of document.querySelectorAll('.vmx-bottom-nav, [data-week-days]')) {
+      const words = [...row.querySelectorAll('.vmx-bottom-nav-label, [data-week-days] > span')].filter(shown).map((el) => {
+        const range = document.createRange(); range.selectNodeContents(el);
+        return { text: name(el), box: range.getBoundingClientRect() };
+      });
+      for (let i = 1; i < words.length; i++) {
+        const gap = words[i].box.left - words[i - 1].box.right;
+        if (gap < 4) out.push(`${where} ${words[i - 1].text} and ${words[i].text}: ${gap.toFixed(1)} px apart`);
+      }
+    }
+    for (const el of document.querySelectorAll('main input, main button, main select')) {
+      if (!shown(el) || getComputedStyle(el).position !== 'static') continue;
+      const box = el.getBoundingClientRect(), card = el.parentElement.getBoundingClientRect();
+      if (box.right > card.right + 2 && getComputedStyle(el.parentElement).overflowX === 'visible') out.push(`${where} past its card by ${Math.round(box.right - card.right)} px: ${name(el)}`);
+    }
+    return out;
+  }, path);
+  for (const path of ['/', '/app/tools/cards', '/app/progress', '/app/focus']) {
+    await open(page, context, path);
+    await expect(page.locator('.vmx-bottom-nav')).toBeVisible();
+    if (path === '/app/progress') await expect(page.locator('[data-week-days]')).toBeVisible();
+    if (path === '/app/tools/cards') await expect(page.locator('main input').first()).toBeVisible();
+    await expect.poll(() => faults(path), { message: path }).toEqual([]);
+  }
+});
+
+// The buddy floats in the page's heading. Past a title of one line it hung into the first card, which gave up 68 px
+// of its width to it on the review page.
+test('the first card under a one-line title is as wide as the page', async ({ page, context }) => {
+  await open(page, context, '/app/review');
+  await expect(page.locator('.vmx-decide')).toBeVisible();
+  const [card, column] = await page.evaluate(() => ['.vmx-decide', 'main'].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().width)));
+  expect(card).toBe(column);
+});

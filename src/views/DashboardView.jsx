@@ -181,7 +181,9 @@ function build7DayTrend(history) {
     const correct = slice.filter((h) => h.correct).length;
     const total = slice.length;
     const dateLabel = new Date(start).toLocaleDateString('th-TH', { weekday: 'short' });
-    days.push({ start, total, correct, pct: total ? Math.round((correct / total) * 100) : null, label: dateLabel });
+    // อา จ อ พ พฤ ศ ส under the bars, as on Home: the longer names ran into each other on a narrow phone.
+    const dayLetter = new Date(start).toLocaleDateString('th-TH', { weekday: 'narrow' });
+    days.push({ start, total, correct, pct: total ? Math.round((correct / total) * 100) : null, label: dateLabel, dayLetter });
   }
   // If all 7 days are 0 attempts, no value in showing
   if (days.every((d) => d.total === 0)) return null;
@@ -248,9 +250,9 @@ function TrendChart({ days }) {
           />
         )}
       </svg>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 4, padding: `0 ${(PAD / W) * 100}%` }}>
+      <div data-week-days style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 4, padding: `0 ${(PAD / W) * 100}%` }}>
         {days.map((d, i) => (
-          <span key={i} style={{ flex: 1, textAlign: 'center' }}>{d.label}</span>
+          <span key={i} style={{ flex: 1, textAlign: 'center' }}>{d.dayLetter}</span>
         ))}
       </div>
       <div style={{ marginTop: 6, fontSize: 14, color: 'var(--clr-ink-soft)' }}>

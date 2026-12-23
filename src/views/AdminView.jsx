@@ -569,7 +569,7 @@ export default function AdminView({ goHome, user, onOpenQuestion, onlineCount = 
       <div className="ad-locked" aria-live="polite">
         <span aria-hidden="true" style={{ fontSize: 34 }}>🐾</span>
         <h1>{gate === 'checking' ? 'กำลังตรวจสิทธิ์' : gate === 'error' ? 'ตรวจสิทธิ์ไม่สำเร็จ' : 'หน้านี้เปิดให้เฉพาะผู้ดูแล'}</h1>
-        <p>{gate === 'nobackend'
+        <p style={{ textWrap: 'balance' }}>{gate === 'nobackend'
           ? 'เครื่องนี้ไม่ได้ต่อกับฐานข้อมูล จึงไม่มีอะไรให้ดู'
           : gate === 'checking' ? 'ถามฐานข้อมูลอยู่ว่าบัญชีนี้เปิดดูได้ไหม'
             : gate === 'error' ? 'ตรวจการเชื่อมต่ออินเทอร์เน็ต แล้วลองตรวจสิทธิ์อีกครั้ง'

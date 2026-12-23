@@ -433,7 +433,7 @@ function JoinForm({ onJoin, busy, initial = '' }) {
           const pasted = (e.clipboardData?.getData('text') || '').trim().toUpperCase();
           if (/^[A-F0-9]{6}$/.test(pasted)) { e.preventDefault(); setVal(pasted); }
         }}
-        aria-label="รหัสห้องแข่ง" placeholder="รหัส 6 ตัว เช่น A3C7F2"
+        className="vmx-code-input" aria-label="รหัสห้องแข่ง" placeholder="รหัส 6 ตัว"
         maxLength={6}
         style={{ flex: 1, minWidth: 0, padding: '8px 12px', borderRadius: 6, border: '1px solid var(--clr-border)', fontFamily: 'var(--vmx-mono)', textTransform: 'uppercase', letterSpacing: '0.1em', background: 'var(--clr-bg)', color: 'var(--clr-ink)', fontSize: 16, minHeight: 44 }}
       />

@@ -136,3 +136,29 @@ for (const chips of [true, false]) {
     }
   });
 }
+
+// After the term's last paper the pill reads "ไม่แยกช่วงสอบ". Beside a saved question it ended in "…" on
+// every screen of a phone, 390 px included (23 Dec 2026).
+test.describe('between two terms', () => {
+  test.use({ pinCalendar: false });
+  test('the exam period pill is read whole from 360 px up, and never shows a lone cut letter', async ({ page, context }) => {
+    await page.clock.setFixedTime('2026-12-23T10:00:00+07:00');
+    await page.setViewportSize({ width: 390, height: 664 });
+    const state = await modeled(page, context, { chips: true });
+    await page.goto('/app/groups');
+    await expect(page.locator('.vmx-header')).toBeVisible();
+    for (let i = 0; i < 30 && state.db === 0; i++) await page.waitForTimeout(100);
+    test.skip(state.db === 0, 'Built bundle has no Supabase configuration; accounts need it');
+    await expect(page.locator('.vmx-saved-btn')).toBeVisible();
+    await expect(page.locator('.vmx-usermenu-trigger')).toBeVisible();
+    for (const width of [320, 360, 375, 390, 402, 430, 600]) {
+      await page.setViewportSize({ width, height: 664 });
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const labels = await page.locator('.vmx-context-label').evaluateAll((els) => els
+        .filter((el) => el.checkVisibility() && el.clientWidth > 0)
+        .map((el) => ({ text: el.textContent, cut: el.scrollWidth - el.clientWidth })));
+      expect(labels.filter((l) => l.cut > 0), `at ${width} px`).toEqual([]);
+      expect(labels.length, `labels at ${width} px`).toBe(width < 341 ? 0 : 1);
+    }
+  });
+});

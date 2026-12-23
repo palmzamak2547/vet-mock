@@ -399,6 +399,13 @@
   }
 }
 
+/* The landing page has no bottom bar to clear, and on a phone the full notice lay over its main button. */
+@media (max-width: 1023px) {
+  .vmx-xmas-popup--landing { bottom: max(16px, env(safe-area-inset-bottom)); }
+  .vmx-xmas-popup--landing .vmx-xmas-popup-body { display: none; }
+  .vmx-xmas-popup--landing .vmx-xmas-popup-actions { margin-top: var(--space-2); }
+}
+
 @media (max-width: 1023px) {
   .vmx-xmas-popup--inline-compact {
     position: static;

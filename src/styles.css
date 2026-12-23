@@ -391,6 +391,12 @@
   border: 1px solid var(--clr-border); border-radius: var(--r-sm); background-color: var(--clr-bg); color: var(--clr-ink);
 }
 :where(select, textarea, input):where(:disabled) { color: var(--clr-ink-soft); cursor: not-allowed; }
+/* A hint wider than its field ends in "…", not in half a letter. */
+:where(input):placeholder-shown { text-overflow: ellipsis; }
+/* A room code is typed in the digit face; its Thai hint is read in the page's. */
+.vmx-code-input::placeholder { font-family: var(--vmx-sans); letter-spacing: 0; text-transform: none; }
+/* A link nobody styled takes the palette's link colour in both designs: the terms page had the browser's blue in Classic. */
+:where(main a[href]:not([class])) { color: var(--clr-sage-text); }
 
 .vmx-sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
 
@@ -981,6 +987,7 @@ html, body {
 }
 .vmx-context-pill:hover { background: var(--clr-surface-2); }
 .vmx-context-pill:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: -2px; }
+.vmx-context-label.is-short { display: none; }
 .vmx-context-sep { width: 1px; background: var(--clr-border); flex: 0 0 auto; }
 
 /* The two halves do not carry the same weight. The year is settled and changes
@@ -1200,9 +1207,24 @@ html, body {
 @media (max-width: 430px) {
   .vmx-header:has(.vmx-saved-btn) .vmx-logo-btn { display: none; }
 }
+/* From 360 px up the pill's words fit whole beside a saved question: the shorter label, the account
+   without its arrow, and a little off the pills' sides. */
+@media (max-width: 430px) {
+  .vmx-context-label.is-long, .vmx-usermenu-caret { display: none; }
+  .vmx-context-label.is-short { display: inline; }
+  .vmx-context-pill { padding-inline: 8px; }
+}
+/* 360 px, the width of most Android phones here: the last 9 px come out of the gaps. */
+@media (max-width: 374px) {
+  .vmx-header-right { gap: 2px; }
+  .vmx-context-pill { padding-inline: 6px; }
+  .vmx-context-pill:not(.is-quiet) { gap: 4px; }
+}
+/* Under 340 px no word fits: "ปี 5" and the arrow say it, not "ไ…". */
 @media (max-width: 340px) {
   .vmx-header .vmx-logo-btn { display: none; }
-  .vmx-context-pill { padding-inline: 8px; }
+  .vmx-context-label, .vmx-context-label.is-short { display: none; }
+  .vmx-context-pill:not(.is-quiet) { justify-content: center; }
 }
 
 /* View Transitions API — smooth fade between views (Chrome/Edge/Safari TP).
@@ -1226,7 +1248,8 @@ html, body {
 .vmx-nav-btn:hover { border-color: var(--clr-ink); color: var(--clr-ink); }
 .vmx-nav-btn.active { background: var(--clr-ink); color: var(--clr-bg); border-color: var(--clr-ink); }
 
-.vmx-hero { margin-bottom: 24px; }
+/* Holds the buddy that floats in it: past a one-line title it reached the first card and took 68 px off its width. */
+.vmx-hero { display: flow-root; margin-bottom: 24px; }
 .vmx-hero h1 { font-family: 'Sarabun', 'IBM Plex Sans Thai', sans-serif; font-weight: 700; font-size: clamp(26px, 4vw, 36px); line-height: 1.2; letter-spacing: 0; margin: 0 0 8px; color: var(--clr-ink); }
 .vmx-hero h1 em { font-style: normal; color: var(--clr-sage-text); font-weight: 700; }
 .vmx-hero p { font-size: 14px; color: var(--clr-ink-soft); max-width: 520px; line-height: 1.5; margin: 0; }
@@ -4767,6 +4790,16 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
 }
 /* Reserve space so the fixed bar never covers content, and expose the bar
    height as a var so the ToolsFAB lifts above it (kept in sync, one value). */
+/* 320 px wide (an iPhone SE, or Display Zoom on): the five names fit whole. "ฝึกข้อส…" and "โหมดส…" did not. */
+@media (max-width: 359px) {
+  /* Each as wide as its word: at five equal shares ฝึกข้อสอบ and โหมดสอบ ran into one. */
+  .vmx-bottom-nav-item { flex: 1 1 auto; padding-inline: 0; }
+  .vmx-bottom-nav-label { letter-spacing: -0.02em; }
+  /* The plan's title keeps its line; the minutes go under it. */
+  .vmx-next-actions-header { flex-wrap: wrap; }
+}
+.vmx-pomodoro-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 359px) { .vmx-pomodoro-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1023px) {
   :root { --vmx-bottom-nav-h: 58px; }
   .vmx-app { padding-bottom: calc(58px + env(safe-area-inset-bottom) + 8px); }
@@ -6752,6 +6785,11 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
      broken at a word boundary. */
   .vmx-quick-tile { padding-inline: 2px; }
   .vmx-quick-tile-label { font-size: var(--text-sm); }
+}
+@media (max-width: 339px) {
+  /* 66px: ตารางเรียน is 64, and lost its last letter to the clamp box. */
+  .vmx-quick-tile { padding-inline: 0; }
+  .vmx-quick-tile-label { letter-spacing: -0.02em; }
 }
 
 /* ── Subjects: two columns down to 320px ──────────────────────────────

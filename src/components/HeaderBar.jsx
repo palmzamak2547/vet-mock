@@ -111,7 +111,10 @@ export default function HeaderBar({
                 aria-label={unsplit ? `${unsplit}, สลับช่วงสอบ` : `สลับช่วงสอบ, ${selectedPhase ? phaseLabel(selectedPhase) : phaseText}`}
                 title={unsplit || undefined}
               >
-                <span className="vmx-context-label">{phaseText}</span>
+                {/* Beside a saved question and the account a phone has room for the shorter one only:
+                    "ไม่แยกช่วงสอบ" ended in "…" on every screen. The button's own name says it whole. */}
+                <span className={`vmx-context-label${selectedPhase ? '' : ' is-long'}`}>{phaseText}</span>
+                {!selectedPhase && <span className="vmx-context-label is-short">{unsplit ? 'ไม่แยกช่วง' : 'ทุกช่วง'}</span>}
                 <span className="vmx-context-caret" aria-hidden="true" />
               </button>
             )}
