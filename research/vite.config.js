@@ -1,8 +1,9 @@
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, transformWithEsbuild } from 'vite';
 import react from '@vitejs/plugin-react';
 import { sharedFonts } from './build/shared-fonts.mjs';
 import { researchServiceWorker } from './build/sw-plugin.mjs';
+import { bootGuard } from '../src/lib/family/boot-guard-plugin.mjs';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const repoSrc = here('../src');
@@ -15,7 +16,7 @@ export default defineConfig({
   root: here('.'),
   // Share the repo root .env for local dev; the Vercel project supplies its own variables.
   envDir: here('..'),
-  plugins: [react(), sharedFonts({ fontsDir: repoFonts }), researchServiceWorker()],
+  plugins: [react(), bootGuard({ transform: transformWithEsbuild }), sharedFonts({ fontsDir: repoFonts }), researchServiceWorker()],
   resolve: {
     alias: {
       // Read-only access to the main app. Use sparingly; nothing under ../src is ever modified.

@@ -1,7 +1,8 @@
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, transformWithEsbuild } from 'vite';
 import react from '@vitejs/plugin-react';
 import { sharedAssets } from './build/shared-assets.mjs';
+import { bootGuard } from '../src/lib/family/boot-guard-plugin.mjs';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -10,7 +11,7 @@ const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 // the local adapter (node scripts/ai-dev-api.mjs, port 43139) unless VITE_AI_API points elsewhere.
 export default defineConfig({
   root: here('.'),
-  plugins: [react(), sharedAssets({ repoPublic: here('../public') })],
+  plugins: [react(), bootGuard({ transform: transformWithEsbuild }), sharedAssets({ repoPublic: here('../public') })],
   // ../src/lib/family (the list of VetMock sites, its menu, the sign-in return path) is shared
   // with the other three sites, read-only. Its JSX imports react: resolve it from this app.
   resolve: { dedupe: ['react', 'react-dom'] },
