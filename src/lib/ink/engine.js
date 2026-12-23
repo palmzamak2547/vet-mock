@@ -13,22 +13,25 @@
 // `setHost` on every render, so the host's getters and callbacks always see
 // that render's state:
 //
-//   penOnly, sawPen, zoom, tool, eraserMode, size   current settings
+//   penOnly, sawPen, tool, eraserMode, size         current settings
 //   toStored(event, pressure)   a client point in the reader's stored space
 //   newId(), colorFor(tool)     what a new stroke carries
 //   beforeDown(e)               false drops the pointer (nothing open yet)
 //   onPenSeen()                 the first stylus on this device
-//   scroller()                  the element a finger pans
+//   scroller(e)                 the element a finger pans, or null when the
+//                               browser scrolls it by itself
 //   startTool / moveTool / endTool(ref|tool, e)   the reader's own tools
 //                               (text, tape, lasso); true when handled
 //   eraseAt(e)                  stroke eraser under the pointer
 //   hoverRing(x, y)             a hovering pencil
 //   surface()                   truthy when the live stroke can be painted
-//   grow(stroke, added, surface)   paint the samples just added
+//   grow(stroke, added, surface, ahead)   paint the samples just added; `ahead` are the browser's guesses of the
+//                               next ones, for the glass and never for the stroke
 //   commit(stroke)              a finished stroke
 //   discardLive()               a stroke the pinch threw away
 //   onUp(), onStrokeEnd(), afterStroke(), onDoubleTap()
-//   pinchTo(zoom, cx, cy)       the zoom a pinch asks for, unsnapped
+//   pinchDown(two), pinchMove(two), pinchUp()   a pinch, as its two points
+//                               {x, y}: the host sizes and moves the page
 //
 // Options, for surfaces that are not the PDF reader (each defaults to the
 // reader's behaviour when left out):
@@ -41,8 +44,6 @@
 //   near(last, pt)      true drops pt as a near-duplicate of last
 //   started(stroke)     a stroke has its first point (paint the dot)
 //   onDoubleTap         left out, a pen tap is an ordinary stroke
-//
-// No predicted events: the PDF reader does not draw them yet.
 // ============================================================
 
 import { strokeHit } from '../shape-fit.js';
@@ -68,6 +69,12 @@ export function strokesUnder(list, x, y, reach, aspect) {
 export function coalescedSamples(e) {
   const raw = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
   return raw.length ? raw : [e];
+}
+
+/** Where the browser thinks this pen or finger goes next: shown, never kept. */
+function guesses(e) {
+  if (e.pointerType === 'mouse' || typeof e.getPredictedEvents !== 'function') return [];
+  return e.getPredictedEvents().slice(0, 2);
 }
 
 // How far from upright the stylus is, 0 (vertical) to 1 (almost flat).
@@ -125,34 +132,25 @@ export function createInkEngine(initialHost = {}) {
       drawingRef.current = { on: false, points: [] };
       h.discardLive?.();
     }
-    const [a, b] = [...activePointers.current.values()];
-    gestureRef.current = {
-      startDist: Math.hypot(a.x - b.x, a.y - b.y),
-      startZoom: h.zoom,
-      // The midpoint between the fingers is the point the reader expects to
-      // stay put: it is the thing they are pinching.
-      cx: (a.x + b.x) / 2,
-      cy: (a.y + b.y) / 2,
-    };
+    gestureRef.current = true;
+    h.pinchDown?.([...activePointers.current.values()]);
     return true;
   }
 
   function gestureMove(e) {
     if (!activePointers.current.has(e.pointerId)) return false;
     activePointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    const g = gestureRef.current;
-    if (!g || activePointers.current.size < 2) return false;
-    const [a, b] = [...activePointers.current.values()];
-    const dist = Math.hypot(a.x - b.x, a.y - b.y);
-    if (g.startDist > 0) {
-      h.pinchTo?.(g.startZoom * (dist / g.startDist), (a.x + b.x) / 2, (a.y + b.y) / 2);
-    }
+    if (!gestureRef.current || activePointers.current.size < 2) return false;
+    h.pinchMove?.([...activePointers.current.values()].slice(0, 2));
     return true;
   }
 
   function gestureUp(e) {
     activePointers.current.delete(e.pointerId);
-    if (activePointers.current.size < 2) gestureRef.current = null;
+    if (activePointers.current.size < 2 && gestureRef.current) {
+      gestureRef.current = null;
+      h.pinchUp?.();
+    }
     return activePointers.current.size > 0;
   }
 
@@ -174,7 +172,7 @@ export function createInkEngine(initialHost = {}) {
     // around it except two-finger pinching.
     if (penOnly && e.pointerType !== 'pen') {
       h.onTouchIgnored?.(e);
-      const wrap = h.scroller?.();
+      const wrap = h.scroller?.(e);
       if (wrap) {
         panRef.current = {
           id: e.pointerId, el: wrap, x: e.clientX, y: e.clientY,
@@ -202,8 +200,10 @@ export function createInkEngine(initialHost = {}) {
     const usedTool = barrelEraser ? 'eraser' : h.tool;
     if (h.startTool?.(usedTool, e)) return;
     if (usedTool === 'eraser' && h.eraserMode === 'stroke') {
-      drawingRef.current = { on: true, pointerId: e.pointerId, erase: true, points: [] };
-      h.eraseAt?.(e);
+      // A finger may be the first of two: what lies under it goes when it moves or lifts, not when it lands.
+      const first = e.pointerType === 'touch' ? { clientX: e.clientX, clientY: e.clientY, currentTarget: e.currentTarget } : null;
+      drawingRef.current = { on: true, pointerId: e.pointerId, erase: true, first, points: [] };
+      if (!first) h.eraseAt?.(e);
       return;
     }
     const pt = withTilt(h.toStored(e, usePressure ? e.pressure : 0), useTilt ? tiltOf(e) : 0);
@@ -224,6 +224,11 @@ export function createInkEngine(initialHost = {}) {
       },
     };
     h.started?.(drawingRef.current.stroke);
+  }
+
+  function eraseFirst(ref) {
+    if (ref.first) h.eraseAt?.(ref.first);
+    ref.first = null;
   }
 
   function onPointerMove(e) {
@@ -247,7 +252,7 @@ export function createInkEngine(initialHost = {}) {
     const ref = drawingRef.current;
     if (!ref?.on || e.pointerId !== ref.pointerId) return;
     e.preventDefault();
-    if (ref.erase) { h.eraseAt?.(e); return; }
+    if (ref.erase) { eraseFirst(ref); h.eraseAt?.(e); return; }
     if (h.moveTool?.(ref, e)) return;
     const stroke = ref.stroke;
     const surface = h.surface ? h.surface() : true;
@@ -266,11 +271,11 @@ export function createInkEngine(initialHost = {}) {
       added++;
     }
     if (!added || stroke.points.length < 2) return;
-    h.grow?.(stroke, added, surface);
+    h.grow?.(stroke, added, surface, guesses(e));
   }
 
   function onPointerUp(e) {
-    h.onUp?.();
+    h.onUp?.(e);
     // A tap is a pointer that went down and came up in the same place, quickly
     // and without drawing anything worth keeping. Two of them in a row, from a
     // stylus, mean the reader wants the eraser.
@@ -324,7 +329,7 @@ export function createInkEngine(initialHost = {}) {
     if (e && e.pointerId !== undefined && e.pointerId !== ref.pointerId) return;
     drawingRef.current = { on: false, points: [] };
     h.onStrokeEnd?.();
-    if (ref.erase) { h.afterStroke?.(); return; }
+    if (ref.erase) { eraseFirst(ref); h.afterStroke?.(); return; }
     if (h.endTool?.(ref)) return;
     if (!ref.stroke || ref.stroke.points.length < 1) { h.afterStroke?.(); return; }
     h.commit?.(ref.stroke);

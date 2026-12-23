@@ -62,6 +62,7 @@ function reader({ fetch, realRead = false } = {}) {
     sourceRef: { current: null },
     resumeTo: { current: 0 },
     currentStrokesRef: { current: [] },
+    latestRef: { current: { fileHash: 'the one before' } },
     loadGenRef: { current: 0 },
     pendingTaskRef: { current: null },
     pendingAbortRef: { current: null },
@@ -92,7 +93,7 @@ function reader({ fetch, realRead = false } = {}) {
     thaiError: (e) => String(e?.message || e),
     mb: (n) => String(n),
   };
-  for (const s of ['FileWhole', 'Error', 'DownloadProgress', 'Loading', 'LoadingMsg', 'LegacyAvailable', 'Deleted', 'FileHash', 'FileName', 'PageCount', 'StrokesByPage', 'CurrentPage']) {
+  for (const s of ['FileWhole', 'Error', 'DownloadProgress', 'Loading', 'LoadingMsg', 'LegacyAvailable', 'Deleted', 'FileHash', 'FileName', 'PageCount', 'StrokesByPage', 'CurrentPage', 'Tool']) {
     ctx[`set${s}`] = (v) => { state[s] = v; if (s === 'Loading') state.loading.push(v); if (s === 'LoadingMsg') state.messages.push(v); };
   }
   ctx.setPdfDoc = (doc) => { state.PdfDoc = doc; state.published.push(doc.identity); };
@@ -140,6 +141,21 @@ function addressBook(r, rows) {
   r.ctx.missingDocReason = async () => 'ไม่พบไฟล์นี้ในคลังแล้ว อาจถูกนำออกไป';
   r.ctx.resolveDocUrl = async (doc) => { r.state.minted = doc; return `audit:${doc.slug}`; };
 }
+
+test('a document opens to be read, a notebook to be written in, and the same one again keeps the tool in hand', async () => {
+  const open = async (doc, before) => {
+    const r = reader();
+    r.ctx.latestRef.current.fileHash = before;
+    const opening = r.ingestRemote({ ...r.remote('A'), ...doc });
+    await tick();
+    r.tasks.get('audit:A').resolve(3);
+    await opening;
+    return r.state.Tool;
+  };
+  assert.equal(await open({}, 'another'), 'read');
+  assert.equal(await open({ notebook: true }, 'another'), 'pen');
+  assert.equal(await open({}, 'A'), undefined);
+});
 
 test('a deck named only by the reader address opens from its row, at the page the link asked for', async () => {
   const r = reader();

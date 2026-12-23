@@ -11,7 +11,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const rule = (css, selector) => {
   const at = css.indexOf(`${selector} {`);
-  assert.ok(at >= 0, `${selector} is in styles.css`);
+  assert.ok(at >= 0, `${selector} is in the stylesheet`);
   return css.slice(at, css.indexOf('}', at));
 };
 
@@ -53,7 +53,7 @@ test('the error card writes its words in full ink', () => {
 
 test('rail rows, the account pill and the PDF tools are a finger tall', () => {
   const css = read('src/styles.css');
-  assert.match(rule(css, '.vmx-pdf-tool'), /height: var\(--touch-min\);/);
+  assert.match(rule(read('src/styles-pdf-ink.css'), '\n.vmx-pdf-tool'), /height: var\(--touch-min\);/);
   assert.match(rule(css, '  .vmx-nav-row.is-secondary'), /min-height: var\(--touch-min\);/);
   assert.match(rule(css, '\n.vmx-usermenu-trigger'), /min-height: var\(--touch-min\);/);
 });

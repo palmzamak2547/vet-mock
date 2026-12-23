@@ -120,7 +120,6 @@
     padding: 0; max-width: none; margin: 0; background: none; box-shadow: none;
   }
 }
-:root[data-design="glass"] .vmx-pdf-toolbar { border-radius: var(--r-lg) var(--r-lg) 0 0; }
 :root[data-design="glass"] .vmx-case-top > :is(.vmx-case-head, .vmx-case-tools) { background-color: transparent; }
 
 :root[data-design="glass"] :is(
@@ -210,7 +209,6 @@
 :root[data-design="glass"] .vmx-reveal-toggle button { border-radius: inherit; }
 :root[data-design="glass"] .vmx-omni-input { --omni-input-height: var(--touch-min); }
 /* A term linked inside a sentence stays inline: a 44 px box would push its line apart (WCAG 2.5.8 exempts inline links). */
-:root[data-design="glass"] .vmx-pdf-swatch { min-width: var(--touch-min); }
 
 @media (max-width: 1023px) {
   :root[data-design="glass"] .vmx-app:not(.is-focus) { padding-bottom: calc(58px + env(safe-area-inset-bottom) + 22px); }
@@ -461,6 +459,7 @@
   min-width: 0; justify-content: flex-start; font-size: var(--text-base); cursor: pointer; animation: vmx-title-in var(--dur) var(--ease-out) backwards;
 }
 .vmx-header-title > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.7; }
+:root[data-design="glass"] .vmx-header .vmx-header-title.is-name { cursor: default; background: none; animation: none; }
 @keyframes vmx-title-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* The account closes the row on every screen: the picture, the level as a ring round it. */

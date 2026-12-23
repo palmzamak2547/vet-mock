@@ -9,7 +9,7 @@ const heard = new Set();
 const tell = () => { for (const hear of [...heard]) hear(); };
 
 export const subscribeBack = (hear) => { heard.add(hear); return () => { heard.delete(hear); }; };
-/** The view's way back that was drawn last ({ label, onBack, about }), or null. */
+/** The view's way back that was drawn last ({ label, onBack, about, named }), or null. */
 export const readBack = () => stack[stack.length - 1] || null;
 export const barOnScreen = () => bars > 0;
 

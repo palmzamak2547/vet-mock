@@ -104,6 +104,14 @@ const PATHS = {
       <path d="M15 11V6.5a1.5 1.5 0 0 1 3 0V13c0 4.5-2.5 8-6.5 8S6 18.5 6 15v-3.5a1.5 1.5 0 0 1 3 0" />
     </>
   ),
+  // the hand struck out: only the pen counts, a hand may rest on the page
+  'hand-off': (
+    <>
+      <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V8M12 8V4.5a1.5 1.5 0 0 1 3 0V11" />
+      <path d="M15 11V6.5a1.5 1.5 0 0 1 3 0V13c0 .9-.1 1.8-.3 2.6M15.8 19c-.9 1.2-2.2 2-3.8 2-4 0-6-2.5-6-6v-3.5a1.5 1.5 0 0 1 3 0" />
+      <path d="M4 4l16 17" />
+    </>
+  ),
   // house
   home: <path d="M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5M9.5 20v-5.5h5V20" />,
   // clipboard / practice list

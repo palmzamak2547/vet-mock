@@ -88,7 +88,7 @@
       "no-reduced-rule": 8,
       "blanket-reduced": 2,
       "infinite-loop": 11,
-      "easing-literal": 134
+      "easing-literal": 131
     },
     "src/views/AccountSettingsView.jsx": {
       "layout-transition": 1,
