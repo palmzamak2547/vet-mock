@@ -98,6 +98,8 @@ commit.
   use it: any other test that passes only on its retry fails its job. The list holds the reason and the
   date, and `tests/unit/e2e-unsteady.test.mjs` pins its length to a budget that only goes down. Fix an
   unsteady test at its cause (read its trace first); never raise a timeout without a measured cause.
+  What the page showed at each failed attempt is folded in the job's log, under "Only a listed test may
+  pass on its retry", so the cause can be read without downloading the artifact.
 
 ## 4. Files that two pull requests both touch
 
