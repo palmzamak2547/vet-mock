@@ -1,0 +1,91 @@
+// A question of one's own: typed, interrupted, kept, met in a set (src/views/QuestionManagerView.jsx).
+import { test, expect } from './fixtures.js';
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.addInitScript(() => {
+    if (localStorage.getItem('own-questions-seeded')) return;
+    localStorage.setItem('own-questions-seeded', '1');
+    localStorage.setItem('vmx-selected-year', '5');
+    localStorage.setItem('vmx-seen-landing', '1');
+    localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+  });
+});
+const button = (page, name) => page.getByRole('button', { name, exact: true });
+const kept = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('vmx-custom-q') || '[]'));
+
+test('what is typed survives a reload and a trip Home, and only the written options are kept', async ({ page }) => {
+  await page.goto('/app/questions', { waitUntil: 'domcontentloaded' });
+  await button(page, 'เพิ่มข้อสอบ').click();
+  await page.getByLabel('คำถาม', { exact: true }).fill('สุนัขมีฟันแท้กี่ซี่');
+  await page.getByLabel('ข้อความตัวเลือก A').fill('42');
+  await page.getByLabel('ข้อความตัวเลือก C').fill('30');
+  await page.getByLabel('ตั้งตัวเลือก C เป็นคำตอบที่ถูก').check();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.getByLabel('คำถาม', { exact: true })).toHaveValue('สุนัขมีฟันแท้กี่ซี่');
+  await expect(page.getByLabel('ตั้งตัวเลือก C เป็นคำตอบที่ถูก')).toBeChecked();
+  await page.goto('/app/schedule', { waitUntil: 'domcontentloaded' });
+  await page.goto('/app/questions', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByLabel('ข้อความตัวเลือก C')).toHaveValue('30');
+  // Leaving the form asks first, and the typing is still there after "keep typing".
+  await button(page, '← ยกเลิก').click();
+  await button(page, 'พิมพ์ต่อ').click();
+  await button(page, 'บันทึก').click();
+  await expect(page.getByText('สุนัขมีฟันแท้กี่ซี่', { exact: true })).toBeInViewport();
+  expect(await kept(page)).toMatchObject([{ options: ['42', '30'], answer: 1, year: 5 }]);
+  // Nothing is left over: the next visit is the list.
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(button(page, 'เพิ่มข้อสอบ')).toBeVisible();
+});
+
+test('an empty key is refused, and the form keeps what was typed', async ({ page }) => {
+  await page.goto('/app/questions', { waitUntil: 'domcontentloaded' });
+  await button(page, 'เพิ่มข้อสอบ').click();
+  await page.getByLabel('คำถาม', { exact: true }).fill('ข้อที่เฉลยยังว่าง');
+  await page.getByLabel('ข้อความตัวเลือก B').fill('ข');
+  await page.getByLabel('ข้อความตัวเลือก C').fill('ค');
+  await button(page, 'บันทึก').click();
+  await expect(page.getByRole('alertdialog').or(page.getByRole('dialog'))).toContainText('เฉลยยังไม่มีข้อความ');
+  await button(page, 'เข้าใจแล้ว').click();
+  await expect(page.getByLabel('ข้อความตัวเลือก B')).toHaveValue('ข');
+  expect(await kept(page)).toHaveLength(0);
+});
+
+test('the form opens at its top from far down the list, and the list comes back where it was', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('vmx-custom-q')) return;
+    localStorage.setItem('vmx-custom-q', JSON.stringify(Array.from({ length: 30 }, (_, i) => ({
+      id: 60100 + i, subject: 'epidemiology', year: 5, type: 'tf', q: `ข้อที่ ${i + 1}`, answer: true }))));
+  });
+  await page.goto('/app/questions', { waitUntil: 'domcontentloaded' });
+  const item = page.locator('.vmx-review-item').filter({ hasText: /ข้อที่ 25$/ });
+  await item.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(1000);
+  await item.getByRole('button', { name: 'แก้', exact: true }).click();
+  await expect(page.getByLabel('คำถาม', { exact: true })).toHaveValue('ข้อที่ 25');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await button(page, '← ยกเลิก').click();
+  await expect(item).toBeInViewport();
+});
+
+test('a question kept with two empty rows shows two options in a set, and loses the rows when saved again', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('vmx-custom-q')) return;
+    const old = { id: 60200, subject: 'epidemiology', year: 5, type: 'mcq', q: 'ข้อเก่าที่มีแถวว่าง', options: ['ก', 'ข', '', ''], answer: 0 };
+    localStorage.setItem('vmx-custom-q', JSON.stringify([old]));
+    const now = Date.now();
+    localStorage.setItem('vmx-inflight-exam:guest', JSON.stringify({
+      ownerId: null, questions: [old], answers: {}, currentIdx: 0, useTimer: false, examStartTime: now, savedAt: now, mode: 'quick', selectedYear: 5,
+    }));
+  });
+  await page.goto('/app', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ }).click();
+  await expect(page.getByText('ข้อเก่าที่มีแถวว่าง')).toBeVisible();
+  await expect(page.getByRole('group', { name: 'ตัวเลือกคำตอบ' }).getByRole('button')).toHaveCount(2);
+  await page.goto('/app/questions', { waitUntil: 'domcontentloaded' });
+  await button(page, 'แก้').click();
+  await expect(page.getByLabel(/^ข้อความตัวเลือก/)).toHaveCount(4);
+  await button(page, 'บันทึก').click();
+  await expect.poll(async () => (await kept(page))[0].options).toEqual(['ก', 'ข']);
+});

@@ -1,11 +1,13 @@
 import Mochi from '../components/Mochi.jsx';
 import NavIcon from '../components/NavIcon.jsx';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { SUBJECTS } from '../data/questions.js';
 import { yearForSubject } from '../data/curriculum.js';
 import { downloadJSON } from '../hooks/utils.js';
 import { confirmDialog, alertDialog, promptDialog } from '../lib/dialog.js';
 import { parseCustomQuestion, USER_DATA_IMPORT_MAX_BYTES } from '../lib/user-data-schema.js';
+import { loadOwnQuestionDraft, optionRows, ownQuestionParts, saveOwnQuestionDraft } from '../lib/own-question.js';
+import { firstSubject, subjectShelves } from '../lib/subject-shelves.js';
 import { assignCustomQuestionIds } from '../lib/custom-question-ids.js';
 import { thaiError } from '../lib/errors.js';
 import { EMPTY_ART } from '../data/art.js';
@@ -13,12 +15,30 @@ import EmptyState from '../components/EmptyState.jsx';
 import QuestionPaper, { PAPER_FORMS, paperTitle } from '../components/QuestionPaper.jsx';
 import { printDocument } from '../lib/print-document.js';
 
-export default function QuestionManagerView({ customQuestions, setCustomQuestions, appendQuestions, goHome }) {
+const TYPE_NAME = { mcq: 'ปรนัย', tf: 'ถูก-ผิด', fill: 'เติมคำ', match: 'จับคู่', short: 'ตอบสั้น', essay: 'อัตนัย' };
+
+export default function QuestionManagerView({ customQuestions, setCustomQuestions, appendQuestions, goHome, selectedYear = null, ownerId = null }) {
   const mountedRef = useRef(true);
   useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
-  const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState(null);
-  const [formData, setFormData] = useState(initForm());
+  const [draft] = useState(() => loadOwnQuestionDraft(ownerId, customQuestions));
+  const [restored, setRestored] = useState(Boolean(draft));
+  const [showForm, setShowForm] = useState(Boolean(draft));
+  const [editingId, setEditingId] = useState(draft ? draft.id : null);
+  const [formData, setFormData] = useState(() => draft?.form || initForm());
+  // The form as it was opened: what differs from it is the student's typing. null: all of a restored draft is.
+  const openedRef = useRef(draft ? null : JSON.stringify(formData));
+  const typed = showForm && JSON.stringify(formData) !== openedRef.current;
+  useEffect(() => { saveOwnQuestionDraft(ownerId, typed ? formData : null, editingId); }, [ownerId, typed, formData, editingId]);
+  // The form opens at its top, and the list comes back where it was left, or at the question just added.
+  const listRef = useRef(null);
+  const listYRef = useRef(null);
+  useLayoutEffect(() => {
+    if (showForm) { window.scrollTo(0, 0); return; }
+    if (listYRef.current === null) return;
+    if (listYRef.current === 'added') listRef.current?.lastElementChild?.scrollIntoView({ block: 'center' });
+    else window.scrollTo(0, listYRef.current);
+    listYRef.current = null;
+  }, [showForm]);
   const append = incoming => appendQuestions ? appendQuestions(incoming)
     : setCustomQuestions(prev => [...prev, ...assignCustomQuestionIds(incoming, prev)]);
 
@@ -110,14 +130,21 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
 
   const bulkChangeSubject = (subjectId) => {
     if (selectedIds.size === 0) return;
-    setCustomQuestions((prev) => prev.map((q) => selectedIds.has(q.id) ? { ...q, subject: subjectId } : q));
+    // The year goes with the subject, and the old subject's topic does not: left as they were, the question
+    // stayed in the sets of the year it came from.
+    const year = yearForSubject(subjectId);
+    setCustomQuestions((prev) => prev.map((q) => {
+      if (!selectedIds.has(q.id) || q.subject === subjectId) return q;
+      const { topic: _topic, ...rest } = q;
+      return { ...rest, subject: subjectId, year: year ?? q.year };
+    }));
     setShowSubjectPicker(false);
     clearSelection();
   };
 
   function initForm() {
     return {
-      subject: 'surg2',
+      subject: firstSubject(selectedYear),
       tags: '',
       type: 'mcq',
       q: '',
@@ -131,23 +158,33 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
     };
   }
 
-  const startAdd = () => { setFormData(initForm()); setEditingId(null); setShowForm(true); };
+  const openForm = (form, id) => {
+    openedRef.current = JSON.stringify(form);
+    listYRef.current = window.scrollY;
+    setRestored(false);
+    setFormData(form);
+    setEditingId(id);
+    setShowForm(true);
+  };
+  const cancelForm = async () => {
+    if (typed && !(await confirmDialog({ title: 'ทิ้งสิ่งที่พิมพ์ไว้?', confirmLabel: 'ทิ้ง', cancelLabel: 'พิมพ์ต่อ', tone: 'danger' }))) return;
+    if (mountedRef.current) setShowForm(false);
+  };
+  const startAdd = () => openForm(initForm(), null);
   const startEdit = (q) => {
-    setFormData({
+    openForm({
       subject: q.subject,
       tags: (q.tags || []).join(', '),
       type: q.type,
       q: q.q,
-      options: q.options || ['', '', '', ''],
+      options: optionRows(q.options),
       answer: q.answer || 0,
       blanks: q.blanks || [''],
       pairs: q.pairs || [{ left: '', right: '' }],
       distractors: q.distractors || [''],
       explain: q.explain || '',
       image: q.image || '',
-    });
-    setEditingId(q.id);
-    setShowForm(true);
+    }, q.id);
   };
 
   const save = () => {
@@ -168,14 +205,9 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
       explain: formData.explain,
       image: formData.image,
     };
-    if (formData.type === 'mcq') { base.options = formData.options; base.answer = parseInt(formData.answer); }
-    else if (formData.type === 'tf') { base.answer = formData.answer === true || formData.answer === 'true'; }
-    else if (formData.type === 'fill') { base.blanks = formData.blanks.filter((b) => b.trim()); }
-    else if (formData.type === 'match') {
-      base.pairs = formData.pairs.filter((p) => p.left.trim() && p.right.trim());
-      const d = (formData.distractors || []).map((s) => String(s).trim()).filter(Boolean);
-      base.distractors = d;
-    }
+    const { parts, reason } = ownQuestionParts(formData);
+    if (reason) { alertDialog(reason); return; }
+    Object.assign(base, parts);
 
     const parsed = parseCustomQuestion({ ...customQuestions.find((q) => q.id === editingId), ...base });
     if (!parsed.success) { alertDialog(parsed.reason); return; }
@@ -191,6 +223,7 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
       alertDialog(thaiError(error, 'บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง'));
       return;
     }
+    if (editingId === null) listYRef.current = 'added';
     setShowForm(false);
   };
 
@@ -273,11 +306,14 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
         </div>
 
         <div className="vmx-config-panel">
+          {restored && <p className="vmx-draft-kept" role="status">กู้คืนข้อที่พิมพ์ค้างไว้ให้แล้ว แก้ต่อหรือบันทึกได้เลย</p>}
           <div className="vmx-form-group">
             <label htmlFor="vmx-custom-subject">วิชา</label>
             <select id="vmx-custom-subject" value={formData.subject} onChange={(e) => setFormData({ ...formData, subject: e.target.value })}>
-              {SUBJECTS.filter((s) => s.id !== 'all').map((s) => (
-                <option key={s.id} value={s.id}>{s.icon} {s.name}</option>
+              {subjectShelves(selectedYear).map((shelf) => (
+                <optgroup key={shelf.year} label={shelf.label}>
+                  {shelf.items.map((s) => <option key={s.id} value={s.id}>{s.icon} {s.name}</option>)}
+                </optgroup>
               ))}
             </select>
           </div>
@@ -285,18 +321,14 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
           <div className="vmx-form-group">
             <label htmlFor="vmx-custom-type">ชนิด</label>
             <select id="vmx-custom-type" value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })}>
-              <option value="mcq">Multiple Choice</option>
-              <option value="tf">True / False</option>
-              <option value="fill">Fill in the Blank</option>
-              <option value="match">Matching</option>
-              {formData.type === 'short' && <option value="short">Short Answer</option>}
-              {formData.type === 'essay' && <option value="essay">Essay</option>}
+              {['mcq', 'tf', 'fill', 'match'].map((type) => <option key={type} value={type}>{TYPE_NAME[type]}</option>)}
+              {(formData.type === 'short' || formData.type === 'essay') && <option value={formData.type}>{TYPE_NAME[formData.type]}</option>}
             </select>
           </div>
 
           <div className="vmx-form-group">
-            <label htmlFor="vmx-custom-tags">Tags (คั่นด้วย comma)</label>
-            <input id="vmx-custom-tags" value={formData.tags} onChange={(e) => setFormData({ ...formData, tags: e.target.value })} placeholder="e.g. ortho, plate, fracture" />
+            <label htmlFor="vmx-custom-tags">แท็ก (คั่นด้วยจุลภาค ไม่ใส่ก็ได้)</label>
+            <input id="vmx-custom-tags" value={formData.tags} onChange={(e) => setFormData({ ...formData, tags: e.target.value })} placeholder="เช่น ortho, plate, fracture" />
           </div>
 
           <div className="vmx-form-group">
@@ -305,17 +337,19 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
           </div>
 
           <div className="vmx-form-group">
-            <label htmlFor="vmx-custom-image">รูปภาพ (URL - optional)</label>
+            <label htmlFor="vmx-custom-image">ลิงก์รูปภาพ (ไม่ใส่ก็ได้)</label>
             <input id="vmx-custom-image" value={formData.image} onChange={(e) => setFormData({ ...formData, image: e.target.value })} placeholder="https://... หรือ data:image/..." />
           </div>
 
           {formData.type === 'mcq' && (
             <div className="vmx-form-group" role="group" aria-labelledby="vmx-custom-options-label">
-              <div id="vmx-custom-options-label">ตัวเลือก (เลือก radio ที่ถูก)</div>
+              <div id="vmx-custom-options-label">ตัวเลือก (แตะวงกลมหน้าข้อที่ถูก)</div>
               {formData.options.map((opt, i) => (
                 <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 6, alignItems: 'center' }}>
-                  <input type="radio" name="answer" checked={formData.answer == i} onChange={() => setFormData({ ...formData, answer: i })} aria-label={`ตั้งตัวเลือก ${String.fromCharCode(65 + i)} เป็นคำตอบที่ถูก`} />
-                  <span style={{ fontFamily: 'var(--vmx-display)', fontWeight: 600, minWidth: 20 }}>{String.fromCharCode(65 + i)}.</span>
+                  <label className="vmx-own-key">
+                    <input type="radio" name="answer" checked={formData.answer == i} onChange={() => setFormData({ ...formData, answer: i })} aria-label={`ตั้งตัวเลือก ${String.fromCharCode(65 + i)} เป็นคำตอบที่ถูก`} />
+                    {String.fromCharCode(65 + i)}.
+                  </label>
                   <input value={opt} onChange={(e) => { const opts = [...formData.options]; opts[i] = e.target.value; setFormData({ ...formData, options: opts }); }} aria-label={`ข้อความตัวเลือก ${String.fromCharCode(65 + i)}`} />
                 </div>
               ))}
@@ -326,8 +360,8 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
             <div className="vmx-form-group">
               <label htmlFor="vmx-custom-tf-answer">คำตอบ</label>
               <select id="vmx-custom-tf-answer" value={formData.answer === true ? 'true' : 'false'} onChange={(e) => setFormData({ ...formData, answer: e.target.value === 'true' })}>
-                <option value="true">True</option>
-                <option value="false">False</option>
+                <option value="true">ถูก</option>
+                <option value="false">ผิด</option>
               </select>
             </div>
           )}
@@ -353,7 +387,7 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
           {formData.type === 'match' && (
             <>
               <div className="vmx-form-group" role="group" aria-labelledby="vmx-custom-pairs-label">
-                <div id="vmx-custom-pairs-label">คู่ matching (ซ้าย ↔ ขวา) — ลากวางได้ มีตัวลวง</div>
+                <div id="vmx-custom-pairs-label">คู่ที่ถูกต้อง (ซ้าย ↔ ขวา)</div>
                 {formData.pairs.map((p, i) => (
                   <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 6 }}>
                     <input style={{ flex: 1 }} value={p.left} placeholder="ซ้าย" aria-label={`คู่ที่ ${i + 1} ด้านซ้าย`} onChange={(e) => { const ps = [...formData.pairs]; ps[i] = { ...ps[i], left: e.target.value }; setFormData({ ...formData, pairs: ps }); }} />
@@ -369,7 +403,7 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
                 </div>
               </div>
               <div className="vmx-form-group" role="group" aria-labelledby="vmx-custom-distractors-label">
-                <div id="vmx-custom-distractors-label" style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 6 }}>ตัวลวง (distractors) — ตัวเลือกขวาที่ไม่มีคู่ซ้าย (ทำให้เดาข้อสุดท้ายไม่ได้) — เว้นว่างได้</div>
+                <div id="vmx-custom-distractors-label" style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 6 }}>ตัวลวงฝั่งขวาที่ไม่มีคู่ (ไม่ใส่ก็ได้)</div>
                 {(formData.distractors || ['']).map((d, i) => (
                   <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 6 }}>
                     <span style={{ minWidth: 70, fontSize: 14, alignSelf: 'center', color: 'var(--clr-ink-soft)' }}>ตัวลวง {i + 1}</span>
@@ -387,13 +421,13 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
           )}
 
           <div className="vmx-form-group">
-            <label htmlFor="vmx-custom-explanation">คำอธิบาย (Why)</label>
+            <label htmlFor="vmx-custom-explanation">คำอธิบายเฉลย</label>
             <textarea id="vmx-custom-explanation" value={formData.explain} onChange={(e) => setFormData({ ...formData, explain: e.target.value })} placeholder="เพราะเซลล์ไตจะ..." />
           </div>
         </div>
 
         <div className="vmx-btn-row">
-          <button className="vmx-btn vmx-btn-ghost" onClick={() => setShowForm(false)}>← ยกเลิก</button>
+          <button className="vmx-btn vmx-btn-ghost" onClick={cancelForm}>← ยกเลิก</button>
           <button className="vmx-btn vmx-btn-primary" onClick={save}>บันทึก</button>
         </div>
       </>
@@ -458,7 +492,7 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
       {customQuestions.length === 0 ? (
         <EmptyState art={EMPTY_ART['question-manager']} title="ยังไม่มีข้อสอบส่วนตัว" body="กด เพิ่มข้อสอบ เพื่อสร้างข้อแรกของตัวเอง" />
       ) : (
-        <div style={{ paddingBottom: selectedIds.size > 0 ? 96 : 0 }}>
+        <div ref={listRef} style={{ paddingBottom: selectedIds.size > 0 ? 96 : 0 }}>
           {customQuestions.map((q) => {
             const checked = selectedIds.has(q.id);
             return (
@@ -504,10 +538,10 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
                 )}
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="vmx-review-head">
-                    <span>#{q.id}, {SUBJECTS.find((s) => s.id === q.subject)?.name || q.subject}, {q.type.toUpperCase()}</span>
+                    <span>{SUBJECTS.find((s) => s.id === q.subject)?.name || q.subject}, {TYPE_NAME[q.type] || q.type}</span>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={(e) => { e.stopPropagation(); startEdit(q); }}>แก้</button>
-                      <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={(e) => { e.stopPropagation(); deleteQ(q.id); }}>🗑</button>
+                      <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" aria-label="ลบข้อนี้" onClick={(e) => { e.stopPropagation(); deleteQ(q.id); }}><NavIcon name="trash" size={16} /></button>
                     </div>
                   </div>
                   <div className="vmx-review-q" lang="th">{q.q}</div>
@@ -603,7 +637,7 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
           }}
         >
           <div style={{ fontSize: 14, opacity: 0.7, marginBottom: 4 }}>เลือกวิชาใหม่สำหรับ {selectedIds.size} ข้อ</div>
-          {SUBJECTS.filter((s) => s.id !== 'all').map((s) => (
+          {subjectShelves(selectedYear).flatMap((shelf) => shelf.items).map((s) => (
             <button
               key={s.id}
               onClick={() => bulkChangeSubject(s.id)}

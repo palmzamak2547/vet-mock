@@ -323,6 +323,20 @@ test('switching back to every question gives the count back', (t) => {
   view.unmount();
 });
 
+// A slow phone paints the counted pool, and takes the tap, before the effect that fits the count to it has run.
+test('ten picked as the pool lands is ten served, not the whole pool', (t) => {
+  browser(t);
+  const { calls, props } = configProps({ numQuestions: 300, availableCount: null, panicPending: true });
+  const view = mount(ConfigView, props);
+  const ten = (tree) => findAll(tree, (n) => n.type === 'button' && textOf(n).trim() === '10')[0];
+  view.update({ availableCount: 63 }, { beforeEffects: (tree) => ten(tree).props.onClick() });
+  assert.equal(calls.setNumQuestions.at(-1), 10);
+  view.update({ numQuestions: 10 });
+  findAll(view.tree, (n) => n.type === 'button' && /^เริ่มฝึก/.test(textOf(n)))[0].props.onClick();
+  assert.equal(calls.startExam.at(-1).numQuestions, 10);
+  view.unmount();
+});
+
 test('on a set the app decided, the app\'s count follows the switch', (t) => {
   browser(t);
   // Arrived from the topic screen under ข้อสอบเก่า: rung 1 capped to the 7

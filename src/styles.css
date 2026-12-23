@@ -3709,9 +3709,13 @@ html.dark .vmx-panic-scrim {
 .vmx-flashcard .back .vmx-sr-explain .w { line-height: 1.65; }
 @media (max-width: 640px) { .vmx-flashcard { padding: 28px 18px; } }
 
+/* "What you typed is still here": the feedback form and the form for a question of one's own. */
+.vmx-draft-kept { margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--clr-border); border-radius: var(--r-md); background: var(--clr-surface-2); color: var(--clr-ink-soft); font-size: 14px; line-height: 1.6; }
 .vmx-form-group { margin-bottom: 16px; }
 .vmx-form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--clr-ink); }
 .vmx-form-group input, .vmx-form-group textarea, .vmx-form-group select { width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--clr-border); background: var(--clr-bg); font-family: inherit; font-size: 16px; color: var(--clr-ink); min-height: var(--touch-min, 44px); }
+.vmx-form-group .vmx-own-key { display: inline-flex; flex: none; align-items: center; gap: 8px; min-width: 52px; min-height: var(--touch-min, 44px); margin: 0; font-family: var(--vmx-display); font-weight: 600; cursor: pointer; }
+.vmx-form-group .vmx-own-key input { width: 20px; min-height: 0; height: 20px; padding: 0; margin: 0; flex: none; accent-color: var(--clr-sage); }
 /* iOS auto-zooms inputs with font-size < 16px on focus — keep ≥ 16px everywhere.
    The bare element selectors (0,0,1) below lost to the class rules earlier in
    this file (.vmx-match-select 14px, .vmx-note-textarea 14px, .vmx-fill-input),

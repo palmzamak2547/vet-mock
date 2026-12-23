@@ -8,7 +8,8 @@ import { ownedRpc } from '../lib/owned-rpc.js';
 import { RACE_REFUSALS } from '../lib/race-refusals.js';
 import { createRaceQuestionCache, raceOptionRows, mergeRaceProgress, rankRacePlayers } from '../lib/race-session.js';
 import { QB, loadQBForYear } from '../data/questions.js';
-import { SUBJECTS_BY_YEAR, YEARS, yearForSubject } from '../data/curriculum.js';
+import { yearForSubject } from '../data/curriculum.js';
+import { firstSubject, subjectShelves } from '../lib/subject-shelves.js';
 import { RichText } from '../lib/richtext.jsx';
 import BackBar from '../components/BackBar.jsx';
 import StatePanel from '../components/StatePanel.jsx';
@@ -45,13 +46,12 @@ function rememberedRoom(owner) {
   return '';
 }
 
-export default function RaceView({ goHome, setView, user, profile }) {
-  const raceSubjectsByYear = YEARS.map(y => ({ year: y.id, label: y.label,
-    items: (SUBJECTS_BY_YEAR[y.id] || []).filter(s => !s.scaffold) })).filter(shelf => shelf.items.length);
+export default function RaceView({ goHome, setView, user, profile, selectedYear = null }) {
+  const raceSubjectsByYear = subjectShelves(selectedYear, { withQuestions: true });
   const [phase, setPhase] = useState('lobby');
   const [code, setCode] = useState('');
   const [isHost, setIsHost] = useState(false);
-  const [subject, setSubject] = useState('com3');
+  const [subject, setSubject] = useState(() => firstSubject(selectedYear, { withQuestions: true }));
   const [countText, setCountText] = useState('15');
   const count = Math.max(5, Math.min(50, parseInt(countText, 10) || 5));
   const [participants, setParticipants] = useState({});

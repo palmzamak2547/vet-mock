@@ -47,6 +47,12 @@ export function mulberry32(a) {
   };
 }
 
+/** The option rows a question shows, on screen and on paper: the written ones, and the key's even when it is empty. */
+export function shownRows(q) {
+  const options = Array.isArray(q?.options) ? q.options : [];
+  return options.map((_, i) => i).filter((i) => i === q.answer || String(options[i] ?? '').trim());
+}
+
 /**
  * Derives a stable display permutation for the given question.
  * Returns { displayOptions, displayToOriginal, originalToDisplay }
@@ -57,17 +63,20 @@ export function mulberry32(a) {
  * meaningful order (e.g. "All of the above" / chronological steps /
  * Likert scales). Caller can opt out per-question without disabling
  * the global behavior.
+ *
+ * A row with nothing written on it is not dealt, unless it is the key: a
+ * student's own question kept with two answers and two empty rows (all of them
+ * before lib/own-question.js) drew C and D as empty buttons.
  */
 export function getShuffledOptions(q) {
   const options = Array.isArray(q?.options) ? q.options : [];
-  if (options.length <= 1 || q?.noShuffle === true) {
-    const identity = options.map((_, i) => i);
-    return {
-      displayOptions: options.slice(),
-      displayToOriginal: identity,
-      originalToDisplay: identity,
-    };
-  }
+  const rows = shownRows(q);
+  const dealt = (displayToOriginal) => {
+    const originalToDisplay = new Array(options.length);
+    displayToOriginal.forEach((original, display) => { originalToDisplay[original] = display; });
+    return { displayOptions: displayToOriginal.map((i) => options[i]), displayToOriginal, originalToDisplay };
+  };
+  if (rows.length <= 1 || q?.noShuffle === true) return dealt(rows);
   // Detect "All/None of the above" by text — keep those pinned to the
   // bottom even when shuffling the rest.
   // ไม่มีข้อใดถูก is the corpus's own "none of the above" (23 questions, the
@@ -92,7 +101,7 @@ export function getShuffledOptions(q) {
   const TAIL_RE = /^(?:ถูก(?:ทั้ง|ทุก)|ผิด(?:ทั้ง|ทุก)|all of the above|none of the above|all\s+(?:are\s+)?(?:not\s+)?(?:in)?correct(?=\s*\.?\s*$)|ทั้ง(?:หมด|คู่|สอง|สาม|สี่|ห้า)(?:ข้อ)?(?=\s*(?:(?:ถูก(?:ต้อง)?|ผิด)\s*$|ข้างต้น|ที่กล่าว|นี้|$))|(?:ทั้ง)?ข้อ\s*[a-zก-ฮ]\s*และ|ไม่มีข้อ(?:ใด|ไหน)?(?:กล่าว)?(?:ถูก|ผิด)|(?:ทำได้|ติด|รวมกัน)?ทุกข้อ(?=\s*$|\s*(?:ถูก|ข้างต้น|ที่กล่าว))|ข้อ(?:ที่)?กล่าวมา(?:แล้ว)?ทั้งหมด)/i;
   const tailIndices = [];
   const headIndices = [];
-  for (let i = 0; i < options.length; i++) {
+  for (const i of rows) {
     const txt = String(options[i] || '').trim();
     if (TAIL_RE.test(txt)) tailIndices.push(i);
     else headIndices.push(i);
@@ -113,11 +122,5 @@ export function getShuffledOptions(q) {
     const j = Math.floor(rand() * (i + 1));
     [shuffledHead[i], shuffledHead[j]] = [shuffledHead[j], shuffledHead[i]];
   }
-  const displayToOriginal = shuffledHead.concat(tailIndices);
-  const originalToDisplay = new Array(options.length);
-  for (let d = 0; d < displayToOriginal.length; d++) {
-    originalToDisplay[displayToOriginal[d]] = d;
-  }
-  const displayOptions = displayToOriginal.map((origIdx) => options[origIdx]);
-  return { displayOptions, displayToOriginal, originalToDisplay };
+  return dealt(shuffledHead.concat(tailIndices));
 }

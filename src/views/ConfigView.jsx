@@ -171,10 +171,12 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
     [practiceMode, difficultyData, availablePool],
   );
 
+  // The count as it is asked for now, not as it was when the pool was counted: a tap between that render and
+  // this effect asked for 10 and got the whole pool (63 in Panic, CI, 23 Dec 2026).
   useEffect(() => {
     if (knownAvailableCount == null || knownAvailableCount < 1 || numQuestions <= knownAvailableCount) return;
-    questionCountRef.current = knownAvailableCount;
-    setNumQuestions(knownAvailableCount);
+    questionCountRef.current = Math.min(questionCountRef.current, knownAvailableCount);
+    setNumQuestions(questionCountRef.current);
   }, [knownAvailableCount, numQuestions, setNumQuestions]);
 
   const updateQuestionCount = (e) => {
