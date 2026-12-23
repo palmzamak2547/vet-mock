@@ -1876,7 +1876,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
             )}
 
             {/* Daily Q + Race + PWA install */}
-            <DailyQRow user={user} setView={setView} selectedYear={selectedYear} />
+            <DailyQRow user={user} setView={setView} selectedYear={selectedYear} yearHasNone={isScaffoldYear} />
             <div style={{ marginBottom: 18, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
               {user && (
                 <button
@@ -2419,7 +2419,7 @@ function SubjectGrid({ subjects, customQuestions = NO_ITEMS, readingChecklist = 
 // behind it via backdrop.
 // DailyQRow — chip on the home screen that opens today's deterministic
 // Q in a modal. Shows ✓ once done; streak counter motivates daily return.
-function DailyQRow({ user, setView, selectedYear }) {
+function DailyQRow({ user, setView, selectedYear, yearHasNone }) {
   // The question the modal shows and the day it belongs to, fixed when it
   // opens: an answer given after midnight is filed under the day its question
   // was shown on.
@@ -2476,7 +2476,16 @@ function DailyQRow({ user, setView, selectedYear }) {
     fetchTodaysClassPulse().then((p) => { if (!cancelled) setPulse(p); });
     return () => { cancelled = true; };
   }, [day]);
-  if (!todaysQ) return null;
+  // The row keeps its place while the year's questions are on their way: everything under it moved down 72 px on
+  // each visit when they came. A year without questions keeps none.
+  if (!todaysQ) {
+    if (yearHasNone || isQBYearLoaded(selectedYear)) return null;
+    return (
+      <div aria-hidden="true" style={{ marginBottom: 12, visibility: 'hidden' }}>
+        <button type="button" tabIndex={-1} disabled className="vmx-btn vmx-btn-primary vmx-btn-sm">ข้อวันนี้</button>
+      </div>
+    );
+  }
   const subj = SUBJECTS.find((s) => s.id === todaysQ.subject);
   return (
     <div style={{ marginBottom: 12, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>

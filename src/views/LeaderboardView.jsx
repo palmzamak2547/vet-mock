@@ -1,3 +1,4 @@
+import BackBar from '../components/BackBar.jsx';
 import Mochi from '../components/Mochi.jsx';
 import { shownName, shownPicture } from '../lib/public-display.js';
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -61,6 +62,7 @@ export default function LeaderboardView({ user, goHome, selectedYear, setView })
 
   return (
     <>
+      <BackBar onBack={goHome} label="หน้าแรก" mochi={false} />
       <div className="vmx-hero">
         <Mochi state="happy" size={44} slot="page-intro" className="vmx-hero-mochi" />
         <h1>อันดับคะแนน <em>รวม</em></h1>

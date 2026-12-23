@@ -2298,7 +2298,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
     const fail = (e) => setError(thaiError(e, 'เปิดไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง'));
     return (
       <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
-        <BackBar onBack={onExit || goHome} label={onExit ? exitLabel : 'กลับหน้าแรก'} subtitle="คลังเอกสาร" />
+        <BackBar onBack={onExit || goHome} label={onExit ? exitLabel : 'หน้าแรก'} subtitle="คลังเอกสาร" />
         <div className="vmx-doc-opening">
           <h1>{shown.title ? displayDocTitle(shown.title) : 'เอกสารจากคลัง'}</h1>
           {error ? (
@@ -2338,7 +2338,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   if (!pdfDoc) {
     return (
       <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', width: '100%', maxWidth: 720, marginInline: 'auto' }}>
-        <BackBar onBack={onExit || goHome} label={onExit ? exitLabel : 'กลับหน้าแรก'} subtitle="เขียนทับ PDF" />
+        <BackBar onBack={onExit || goHome} label={onExit ? exitLabel : 'หน้าแรก'} subtitle="เขียนทับ PDF" />
         <div style={{ paddingBottom: 24, width: '100%' }}>
           <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)' }}>
             สไลด์บรรยาย และตำรา

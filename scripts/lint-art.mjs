@@ -122,8 +122,51 @@ for (const url of [...allArtPaths(), ...coverPaths]) {
 const subjectArtDir = path.join(ROOT, 'public', 'subject-art');
 if (fs.existsSync(subjectArtDir)) {
   for (const name of fs.readdirSync(subjectArtDir)) {
+    if (name === 'sm') continue; // the phone copies, checked below
     if (!coverPaths.has(`/subject-art/${name}`)) errors.push(`subject-art/${name} is not a shipped subject cover; keep originals in work/`);
   }
+}
+
+// The phone copy of each cover (src/lib/subject-cover-src.js): every
+// /subject-art/ cover has one, 320 px wide, and every copy has its cover.
+// Make a missing one with node scripts/make-cover-small.mjs.
+const { coverSmallSrc, COVER_SMALL_PX } = await import(pathToFileURL(path.join(ROOT, 'src/lib/subject-cover-src.js')).href);
+const smallPaths = new Set();
+for (const src of coverPaths) {
+  const small = coverSmallSrc(src);
+  if (!small) continue;
+  smallPaths.add(small);
+  const file = path.join(ROOT, 'public', small.replace(/^\//, ''));
+  if (!fs.existsSync(file)) {
+    errors.push(`${src} has no phone copy at ${small}; run node scripts/make-cover-small.mjs`);
+    continue;
+  }
+  const buf = fs.readFileSync(file);
+  bytes += buf.length;
+  referenced.add(small);
+  if (buf.subarray(0, 4).toString('ascii') !== 'RIFF' || buf.subarray(8, 12).toString('ascii') !== 'WEBP') {
+    errors.push(`${small} is not a WebP file`);
+    continue;
+  }
+  const width = webpWidth(buf);
+  if (width !== COVER_SMALL_PX) errors.push(`${small} is ${width ?? 'an unknown number of'} px wide, not ${COVER_SMALL_PX}`);
+  if (buf.length >= fs.statSync(path.join(ROOT, 'public', src.replace(/^\//, ''))).size) errors.push(`${small} is not smaller than ${src}`);
+}
+const smallDir = path.join(subjectArtDir, 'sm');
+if (fs.existsSync(smallDir)) {
+  for (const name of fs.readdirSync(smallDir)) {
+    if (!smallPaths.has(`/subject-art/sm/${name}`)) errors.push(`subject-art/sm/${name} is the phone copy of no subject cover`);
+  }
+}
+
+// The canvas width of a WebP: VP8X keeps it in its header, VP8 (lossy) in its
+// frame header and VP8L (lossless) in the first bits of its stream.
+function webpWidth(buf) {
+  const chunk = buf.subarray(12, 16).toString('ascii');
+  if (chunk === 'VP8X') return 1 + buf.readUIntLE(24, 3);
+  if (chunk === 'VP8 ') return buf.readUInt16LE(26) & 0x3fff;
+  if (chunk === 'VP8L') return 1 + (buf.readUInt16LE(21) & 0x3fff);
+  return null;
 }
 
 // The blog is static HTML, not React, so its headers are referenced by markup

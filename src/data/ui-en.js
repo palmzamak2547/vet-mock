@@ -5,6 +5,7 @@
 export default {
   "← กลับ": "← Back",
   "← กลับกลุ่มทั้งหมด": "← Back to all groups",
+  "กลุ่มทั้งหมด": "All groups",
   "← กลับหน้าแรก": "← Back to Home",
   "← กลับหน้าหัวข้อ": "← Back to topics",
   "← ก่อน": "← Previous",

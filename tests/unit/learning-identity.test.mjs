@@ -200,6 +200,11 @@ test('a remembered SR subject loads its own year, including refusal and retry', 
   assert.equal(state.session[0].question.subject, 'com4');
   assert.equal(state.bankError, false);
 });
+test('a changed review plan withdraws the old start before the new one can be tapped', () => {
+  // As a passive effect this ran after the paint, and took back a tap on เริ่มทบทวน made in between.
+  const source = readFileSync(new URL('../../src/views/SRSessionView.jsx', import.meta.url), 'utf8');
+  assert.match(source, /useLayoutEffect\(\(\) => \{\s*startRequestRef\.current = null;[\s\S]{0,200}\}, \[startIntent\]\);/);
+});
 function grade(quality, accepted = true) {
   const questionId = 9_100_001;
   let cards = { [questionId]: initCard(questionId) };

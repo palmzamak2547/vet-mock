@@ -123,6 +123,9 @@ export default defineConfig({
           if (/src\/lib\/(public-display|thai-text|search-key|fill-stem)\.js/.test(id)) return 'text-helpers'
           // Every page that keeps what was open on it uses this one, 390 B; alone it was one more request on Home.
           if (id.includes('src/hooks/useEntryState.js')) return 'text-helpers'
+          // Six more helpers that import nothing were a request each on Home's first visit, 0.2 to 0.5 KB apiece.
+          // Only a file with no import of any kind, and none the Atlas uses, belongs here: the chunk belongs to the first load.
+          if (/src\/lib\/(clipboard|haptics|idb-touch|inapp|persist-storage|safe-url)\.js/.test(id)) return 'text-helpers'
           if (id.includes('node_modules')) {
             if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'vendor-atlas'
             if (/[\\/]node_modules[\\/]lucide-react[\\/]/.test(id)) return 'vendor-icons'
