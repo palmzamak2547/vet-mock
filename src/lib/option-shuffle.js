@@ -47,6 +47,12 @@ export function mulberry32(a) {
   };
 }
 
+/** The option rows a question shows, on screen and on paper: the written ones, and the key's even when it is empty. */
+export function shownRows(q) {
+  const options = Array.isArray(q?.options) ? q.options : [];
+  return options.map((_, i) => i).filter((i) => i === q.answer || String(options[i] ?? '').trim());
+}
+
 /**
  * Derives a stable display permutation for the given question.
  * Returns { displayOptions, displayToOriginal, originalToDisplay }
@@ -64,7 +70,7 @@ export function mulberry32(a) {
  */
 export function getShuffledOptions(q) {
   const options = Array.isArray(q?.options) ? q.options : [];
-  const rows = options.map((_, i) => i).filter((i) => i === q.answer || String(options[i] ?? '').trim());
+  const rows = shownRows(q);
   const dealt = (displayToOriginal) => {
     const originalToDisplay = new Array(options.length);
     displayToOriginal.forEach((original, display) => { originalToDisplay[original] = display; });

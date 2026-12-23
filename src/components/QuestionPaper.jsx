@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { createPortal } from 'react-dom';
 import { StemText } from './RichBlocks.jsx';
 import { SUBJECTS } from '../data/curriculum.js';
+import { shownRows } from '../lib/option-shuffle.js';
 import { fillStemNumbered, fillStemParts, fillKeyLine, tfcKeyLine } from '../lib/fill-stem.js';
 
 // A question set as a printed exam paper. Only the print stylesheet shows it
@@ -57,7 +58,7 @@ function Body({ q }) {
   if (q.type === 'mcq') {
     return (
       <ol className="vmx-paper-opts">
-        {(q.options || []).map((o, i) => String(o ?? '').trim() && <li key={i} data-letter={LETTERS[i]}>{o}</li>)}
+        {shownRows(q).map((i) => <li key={i} data-letter={LETTERS[i]}>{q.options[i]}</li>)}
       </ol>
     );
   }

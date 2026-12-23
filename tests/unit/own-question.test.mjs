@@ -3,6 +3,7 @@
 // empty row could be its key; both reached the practice screen as empty buttons.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { findAll, loadModule, mount } from '../helpers/fake-react.mjs';
 import { OWN_QUESTION_DRAFT_KEY, loadOwnQuestionDraft, optionRows, ownQuestionParts, saveOwnQuestionDraft } from '../../src/lib/own-question.js';
 import { getShuffledOptions } from '../../src/lib/option-shuffle.js';
 import { firstSubject, subjectShelves } from '../../src/lib/subject-shelves.js';
@@ -35,6 +36,19 @@ test('a question kept with empty rows draws none of them, and its key and its an
   assert.deepEqual(displayToOriginal.map((i) => q.options[i]), displayOptions);
   assert.equal(getShuffledOptions({ id: 60002, options: ['42', '30', '', ''], answer: 3 }).displayOptions.length, 3, 'an empty key stays, or no answer could be right');
   assert.deepEqual(getShuffledOptions({ id: 60003, noShuffle: true, options: ['1', '', '2'], answer: 0 }).displayToOriginal, [0, 2]);
+});
+
+test('a printed paper shows the rows the screen shows, the key among them', async () => {
+  const { default: QuestionPaper } = await loadModule('src/components/QuestionPaper.jsx', { stubs: [{ match: '^react-dom$', contents: 'export const createPortal = (node) => node;' }] });
+  globalThis.document ??= { body: {} };
+  const letters = (q) => {
+    const view = mount(QuestionPaper, { questions: [{ type: 'mcq', subject: 'com5', q: '6 x 7', ...q }], form: 'questions' });
+    const rows = findAll(view.tree, (n) => n.type === 'li' && n.props['data-letter']).map((n) => n.props['data-letter']);
+    view.unmount();
+    return rows;
+  };
+  assert.deepEqual(letters({ options: ['42', '30', '', ''], answer: 0 }), ['A', 'B']);
+  assert.deepEqual(letters({ options: ['42', '30', '', ''], answer: 3 }), ['A', 'B', 'D'], 'the key prints เฉลย D');
 });
 
 test('an unsaved question comes back to its own account, and not after its question is gone', () => {
