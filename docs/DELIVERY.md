@@ -11,7 +11,7 @@ One page. Rules for branches and merging are in `docs/GITFLOW.md`, the CI detail
 | Ready | One build, every runner tests those bytes: Chromium, WebKit, Firefox, the database tests, the clock windows | `smoke-e2e.yml` |
 | Merge | The same checks on main; docs-only since the live commit runs no browser | `smoke-e2e.yml`, `ci-docs-only.mjs` |
 | Live | Vercel promotes main once `build` and `smoke` pass | Vercel |
-| After | The live site is read once on a phone: right commit, a question, a wiki page | `after-deploy.yml` |
+| After | The live site is read once on a phone, signed out: right commit, the front page's question, the sign-in button behind which the app opens, its largest files byte for byte, a wiki page | `after-deploy.yml` |
 | Nights | Every screen of the four sites in another size, theme, look and engine; what is new goes in one issue | `nightly-screens.yml` |
 | Every 6 h | Health, home pages, sitemap | `production-watch.yml` |
 
@@ -57,8 +57,8 @@ Measured on real runs. "Before" is six runs of 20 to 22 Dec 2026.
 
 | | Before | After 23 Dec 2026 |
 |---|---|---|
-| One full run | 15.5 to 17.9 min | 12.3 to 12.9 min |
+| One full run | 15.5 to 17.9 min | 11.1 to 12.9 min |
 | Runner time a run | 160 to 167 min | 139 to 154 min |
-| Merge to live, app change | 20.5 min (#463) | 13.1 min (#462) |
+| Merge to live, app change | 20.5 min (#463) | 12.7 to 13.4 min (#462, #464, #465) |
 | Merge to live, docs only | 16.6 to 17.2 min | no browser run |
 | Tests an engine | 730 | 730 |

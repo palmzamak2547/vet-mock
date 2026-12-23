@@ -6,11 +6,12 @@
 //   npm run live:check -- --base=http://127.0.0.1:4173 --site=vetmock      the same steps on a local build
 //
 // It only reads. Every request that could write is refused before it leaves the browser (anything but GET
-// and HEAD, every socket, and the database's host altogether), and it signs in to nothing: a student's
-// first practice question, one wiki page, and each other site's front page, on a phone. A few seconds a
-// site and no polling loop: production answers a loop with a challenge page (8 Nov 2026), so the served
-// commit is asked for at most three times, 20 s apart.
+// and HEAD, every socket, and the database's host altogether), and it signs in to nothing: the
+// sample question, the way in, the app's largest files, one wiki page, and each other site's front page, on a
+// phone. A few seconds a site and no polling loop: production answers a loop with a challenge page (8 Nov
+// 2026), so the served commit is asked for at most three times, 20 s apart.
 // .github/workflows/after-deploy.yml runs it after each production deployment.
+import { createHash } from 'node:crypto';
 import { chromium, devices } from '@playwright/test';
 import { SITES } from './lib/screens.mjs';
 
@@ -30,31 +31,51 @@ const student = () => {
 };
 const first = (page, sel) => page.locator(sel).first().waitFor({ state: 'visible', timeout: WAIT });
 
+/** The sign-in button, whole: Google's, or the house's where Google's script cannot run. `open` is what a build
+ *  without a database shows in its place. */
+async function door(page, open) {
+  const way = page.locator(`iframe[src*="accounts.google.com/gsi/button"], .vmx-gate-primary, ${open}`).first();
+  await way.waitFor({ state: 'visible', timeout: WAIT });
+  const { width, height } = await way.boundingBox();
+  if (width < 200 || height < 40) throw new Error(`the sign-in button is ${Math.round(width)} by ${Math.round(height)} px`);
+}
+
 /** What a student does first on each site. Each step reads one page. */
 export const STEPS = {
   vetmock: [
-    ['the front page', async (page, base) => { await page.goto(base); await first(page, 'h1'); }],
-    ['a practice question', async (page, base) => {
+    // The four sites are behind the students' sign-in, so nothing here opens a question set: the sample question
+    // on the front page runs without an account, the door shows, and the app's files are served whole.
+    ['the front page, and its sample question answered', async (page, base) => {
+      await page.goto(base);
+      await first(page, 'h1');
+      await page.locator('.lp-qcard .lp-opt').first().click({ timeout: WAIT });
+      await page.locator('.lp-qcard').getByRole('button', { name: 'ตรวจคำตอบ' }).click({ timeout: WAIT });
+      await first(page, '.lp-qcard-verdict');
+    }],
+    ['the way in', async (page, base) => {
       await page.addInitScript(student);
       await page.goto(`${base}/app`);
-      const toggle = page.getByRole('button', { name: 'โหมดอื่น', exact: true });
-      await toggle.waitFor({ timeout: WAIT });
-      await toggle.evaluate((el) => { if (el.getAttribute('aria-expanded') !== 'true') el.click(); });
-      await page.getByRole('button', { name: /Quick Practice|ฝึกแบบเลือกจำนวน/i }).first().click();
-      await page.getByRole('button', { name: /เริ่มฝึก/ }).click({ timeout: WAIT });
-      await first(page, '.vmx-question-card');
-      if (!(await page.locator('.vmx-question-card').innerText()).trim()) throw new Error('the question is empty');
+      await door(page, '#main[data-view="home"]');
+    }],
+    ['the largest files of the app, as built', async (page, base) => {
+      const { files } = await page.request.get(`${base}/app-bundle.json`).then((r) => r.json());
+      const big = files.filter(([name]) => /^assets\/.*\.js$/.test(name)).sort((a, b) => b[2] - a[2]).slice(0, 8);
+      if (big.length < 8) throw new Error('app-bundle.json names no app');
+      for (const [name, hash] of big) {
+        const got = await page.request.get(`${base}/${name}`);
+        if (!got.ok() || createHash('sha256').update(await got.body()).digest('base64url') !== hash) throw new Error(`${name} is missing or not the file that was built (${got.status()})`);
+      }
     }],
     ['a wiki page', async (page, base) => { await page.goto(`${base}/wiki/com5/rabies`); await first(page, 'h1'); }],
   ],
   vca: [
     ['the front page', async (page, base) => { await page.goto(base); await first(page, 'main h1'); }],
-    ['the question bank', async (page, base) => { await page.goto(`${base}/bank`); await first(page, 'a.bk-no'); }],
+    ['the way in', async (page, base) => { await page.goto(`${base}/bank`); await door(page, 'main'); }],
   ],
   ai: [['the sign-in page', async (page, base) => { await page.goto(base); await first(page, '#root h1, #root button'); }]],
   research: [
     ['the front page', async (page, base) => { await page.goto(base); await first(page, 'h1'); }],
-    ['a tool', async (page, base) => { await page.goto(`${base}/app/tools/openepi`); await first(page, 'main table input'); }],
+    ['the way in', async (page, base) => { await page.goto(`${base}/app/tools/openepi`); await door(page, 'main table'); }],
   ],
 };
 
@@ -82,7 +103,7 @@ if (process.argv[1]?.endsWith('live-check.mjs')) {
   for (const site of sites) {
     const base = opt('base') || `https://${SITES[site].host}`;
     for (const [name, step] of STEPS[site]) {
-      const context = await browser.newContext({ ...devices['iPhone 13'], locale: 'th-TH', timezoneId: 'Asia/Bangkok', serviceWorkers: 'block' });
+      const context = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, locale: 'th-TH', timezoneId: 'Asia/Bangkok', serviceWorkers: 'block' });
       await context.routeWebSocket(/^wss?:/, (ws) => ws.close());
       await context.route('**/*', (route) => (mayLeave(route.request().method(), route.request().url()) ? route.continue() : route.abort()).catch(() => {}));
       const page = await context.newPage();
