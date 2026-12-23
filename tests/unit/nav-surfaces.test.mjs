@@ -112,6 +112,8 @@ test('the starred rail rows are real learn features, and every mapped line icon 
     assert.ok(byId.has(id), `icon map names an unregistered feature: ${id}`);
     assert.ok(ICON_NAMES.has(icon), `${id} maps to an icon NavIcon does not draw: ${icon}`);
   }
+  // The search box shows every feature in one list, so none may be left with an emoji among the line icons.
+  assert.deepEqual(FEATURES.filter((f) => !featureLineIcon(f.id)).map((f) => f.id), []);
   assert.equal(featureLineIcon('vetwiki'), 'wiki');
   assert.equal(featureLineIcon('no-such-feature'), null);
 });

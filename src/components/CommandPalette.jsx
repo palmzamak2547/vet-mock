@@ -17,10 +17,14 @@ import Mochi from './Mochi.jsx';
 // the user is NOT typing in an input/textarea/contenteditable.
 // ============================================================
 
+import '../styles-palette.css';
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useId, useContext } from 'react';
 // The one search dialog (PaletteShell.jsx): the frame drew into it while this chunk downloaded.
 import { PaletteShellContext } from './PaletteShell.jsx';
 // What the student typed into the frame shown while this chunk downloaded.
+import NavIcon from './NavIcon.jsx';
+import { OPEN_APPEARANCE } from '../lib/header-events.js';
+import { featureLineIcon } from '../lib/nav.js';
 import { peekPaletteHandoff, clearPaletteHandoff } from '../lib/palette-handoff.js';
 import { SUBJECTS, yearForSubject } from '../data/curriculum.js';
 import { getUpcomingExams, fmtThaiDate } from '../data/schedule.js';
@@ -169,17 +173,20 @@ function buildStaticItems(ownerId, notes) {
   };
 
   // Quick actions — DERIVED from the feature registry (single source of
-  // truth shared with HomeView), plus two nav-only entries that aren't
-  // standalone "features": home (navigation) and bookmarks (a practice
-  // mode, not a screen). payload carries the invoke descriptor that
+  // truth shared with HomeView), plus four nav-only entries that aren't
+  // standalone "features": home and profile (navigation), bookmarks (a
+  // practice mode, not a screen) and the look of the app (a panel of the
+  // header bar). payload carries the invoke descriptor that
   // runItem() interprets. Deriving here means adding a feature to the
   // registry makes it searchable automatically — closing the old gap
   // where race/groups/lab/leaderboard/contribute/review-queue/mini-game
   // were navigable from somewhere but never showed up in ⌘K.
-  push({ type: 'action', payload: { kind: 'view', view: 'home' }, label: 'หน้าแรก', hint: 'แผนวันนี้และทางลัด', icon: '🏠', kw: 'home หน้าแรก main' });
-  push({ type: 'action', payload: { kind: 'bookmarks' }, label: 'Bookmarks', hint: 'ข้อที่บันทึกไว้', icon: '⭐', kw: 'bookmark saved star ดาว ข้อบันทึก' });
+  push({ type: 'action', payload: { kind: 'view', view: 'home' }, label: 'หน้าแรก', hint: 'แผนวันนี้และทางลัด', kw: 'home หน้าแรก main' });
+  push({ type: 'action', payload: { kind: 'bookmarks' }, label: 'ข้อที่บันทึกไว้', hint: 'ทำเฉพาะข้อที่กดบันทึก', kw: 'bookmark bookmarks saved star ดาว ข้อบันทึก บุ๊กมาร์ก' });
+  push({ type: 'action', payload: { kind: 'view', view: 'profile' }, label: 'โปรไฟล์', hint: 'ชื่อ รูป ชั้นปี และสถิติของฉัน', kw: 'profile avatar ชื่อ เปลี่ยนชื่อ รูปโปรไฟล์ บัญชี' });
+  push({ type: 'action', payload: { kind: 'event', event: OPEN_APPEARANCE }, label: 'หน้าตาแอปและภาษา', hint: 'โหมดมืด ธีมสี และภาษาอังกฤษ', kw: 'theme dark light mode english language settings โหมดมืด โหมดสว่าง ธีม สี ภาษา ภาษาอังกฤษ ดีไซน์ ตั้งค่า' });
   for (const f of FEATURES) {
-    push({ type: 'action', payload: f.invoke, label: f.label, hint: f.hint, icon: f.icon, kw: f.kw, category: f.category, featureId: f.id });
+    push({ type: 'action', payload: f.invoke, label: f.label, hint: f.hint, kw: f.kw, category: f.category, featureId: f.id });
   }
 
   // VetWiki articles — governed knowledge is searchable from anywhere.
@@ -191,7 +198,6 @@ function buildStaticItems(ownerId, notes) {
         payload: { subject: t.subject, topic: t.topic },
         label: t.title,
         hint: 'VetWiki, บอกที่มาได้ทุกส่วน',
-        icon: '🧬',
         kw: `vetwiki wiki ${t.title} ${t.summary || ''} ${t.subject} ${t.topic}`,
       });
     }
@@ -206,7 +212,6 @@ function buildStaticItems(ownerId, notes) {
       year: yearForSubject(s.id),
       label: s.name,
       hint: s.name_en || s.code || '',
-      icon: s.icon || '📚',
       kw: `${s.id} ${s.name} ${s.name_en || ''} ${s.code || ''}`,
     });
   }
@@ -222,7 +227,6 @@ function buildStaticItems(ownerId, notes) {
         year: yr,
         label: `สอบ ${e.title}`,
         hint: `${fmtThaiDate(e.date)}, ${e.time}, ${e.location}`,
-        icon: e.icon || '📅',
         kw: `exam สอบ ${e.term === 'midterm' ? 'กลางภาค midterm' : 'ปลายภาค final'} ${e.code} ${e.title} ${e.subject} ${e.location}`,
       });
     }
@@ -237,7 +241,6 @@ function buildStaticItems(ownerId, notes) {
       payload: s.videoId ? { videoId: s.videoId, subject: s.subject || null } : null,
       label: s.title,
       hint: `สรุปคลิป, ${(s.subject || '').toUpperCase()}`,
-      icon: '📝',
       kw: `${s.title} ${s.subject || ''} ${s.instructor || ''} summary สรุป คลิป`,
     });
   }
@@ -248,8 +251,7 @@ function buildStaticItems(ownerId, notes) {
       type: 'instructor',
       payload: ins,
       label: `อ. ${ins.nameTh || ins.nameEn}`,
-      hint: `👨‍🏫 ${ins.nameEn}, ${(ins.subjects || []).join('/').toUpperCase()}`,
-      icon: '👨‍🏫',
+      hint: `${ins.nameEn}, ${(ins.subjects || []).join('/').toUpperCase()}`,
       kw: `${ins.nameEn} ${ins.nameTh || ''} ${(ins.aliases || []).join(' ')} ${ins.position || ''} ${(ins.areas || []).join(' ')} instructor faculty อาจารย์`,
     });
   }
@@ -274,7 +276,6 @@ function buildStaticItems(ownerId, notes) {
       // A stem whose data sits in a passage says little by itself: the passage's title names the
       // study, so it is searched and shown beside the place.
       hint: [questionPlace(q, subjectsById), q.passage_title].filter(Boolean).join(', '),
-      icon: '❓',
       kw: q.q + ' ' + (q.passage_title || '') + ' ' + (q.tags || []).join(' '),
     });
   }
@@ -296,8 +297,7 @@ function buildStaticItems(ownerId, notes) {
       type: 'flashcard',
       payload: card,
       label: trunc(card.front),
-      hint: 'Flashcard',
-      icon: '⚡',
+      hint: 'การ์ดของฉัน',
       kw: (card.front + ' ' + back).toLowerCase(),
     });
   }
@@ -317,7 +317,6 @@ function buildStaticItems(ownerId, notes) {
         payload: key,
         label: trunc(trimmed),
         hint: notedQuestions.has(key) ? `โน้ตของฉัน, ${questionPlace(notedQuestions.get(key), subjectsById)}` : 'โน้ตของฉัน',
-        icon: '📝',
         kw: trimmed.toLowerCase(),
       });
     }
@@ -451,6 +450,9 @@ function rankItems(items, query) {
       // Found through the synonym dictionary: a nudge, never a headline.
       score += 25 - Math.min(25, altPos);
     }
+    // A word written down for a menu entry is a word for that place: "ข้อสอบ" opens the practice page
+    // before it lists 1,808 questions that contain it.
+    if (allMatch && item.type === 'action' && tokens.every((t) => ` ${hay} `.includes(` ${t} `))) score += 400;
     if (allMatch) scored.push({ item, score });
   }
   scored.sort((a, b) => b.score - a.score);
@@ -459,21 +461,31 @@ function rankItems(items, query) {
 
 // ── Presentation helpers ─────────────────────────────────────────────────
 
+// The heading of each group, and the line icon its rows carry. An action draws its feature's own icon.
 const GROUP_META = {
-  recent:       { label: 'ล่าสุด',          icon: '🕘' },
-  action:       { label: 'Quick Actions',   icon: '⚡' },
-  subject:      { label: 'วิชา',            icon: '📚' },
-  exam:         { label: 'ตารางสอบ',        icon: '📅' },
-  wiki:         { label: 'VetWiki',         icon: '🧬' },
-  'library-doc':{ label: 'คลังเอกสาร',      icon: '📄' },
-  drug:         { label: 'ขนาดยา',          icon: '💊' },
-  summary:      { label: 'สรุปคลิป',        icon: '📝' },
-  instructor:   { label: 'อาจารย์',         icon: '👨‍🏫' },
-  question:     { label: 'ข้อสอบ',          icon: '❓' },
-  flashcard:    { label: 'Flashcards',      icon: '⚡' },
-  'q-note':     { label: 'โน้ตของฉัน',      icon: '📝' },
+  recent:       { label: 'ล่าสุด' },
+  action:       { label: 'เมนู' },
+  subject:      { label: 'วิชา',            icon: 'book' },
+  exam:         { label: 'ตารางสอบ',        icon: 'calendar' },
+  wiki:         { label: 'VetWiki',         icon: 'wiki' },
+  'library-doc':{ label: 'คลังเอกสาร',      icon: 'files' },
+  drug:         { label: 'ขนาดยา',          icon: 'pill' },
+  summary:      { label: 'สรุปคลิป',        icon: 'video' },
+  instructor:   { label: 'อาจารย์',         icon: 'user' },
+  question:     { label: 'ข้อสอบ',          icon: 'practice' },
+  flashcard:    { label: 'การ์ดของฉัน',     icon: 'repeat' },
+  'q-note':     { label: 'โน้ตของฉัน',      icon: 'note' },
 };
+const ACTION_ICON = { home: 'home', profile: 'user', bookmarks: 'bookmark', event: 'sun' };
+/** The NavIcon name of a row. @param {{type: string, featureId?: string, payload?: any}} item */
+function rowIcon(item) {
+  if (item.type !== 'action') return GROUP_META[item.type]?.icon || 'search';
+  return featureLineIcon(item.featureId) || ACTION_ICON[item.payload?.view || item.payload?.kind] || 'search';
+}
 const GROUP_ORDER = Object.keys(GROUP_META);
+
+// The panel hangs from the header bar, which the pages that ask for quiet do without.
+const headerOnScreen = () => typeof document === 'undefined' || !document.querySelector || Boolean(document.querySelector('.vmx-header-frame'));
 
 // Per-group render cap. "แสดงเพิ่ม" lifts it for that group only — a query
 // like "anatomy" legitimately has dozens of library hits.
@@ -518,7 +530,7 @@ function currentRecents(items) {
 }
 function pushRecent(item) {
   try {
-    const slim = { type: item.type, featureId: item.featureId, label: item.label, hint: item.hint, icon: item.icon, payload: item.payload };
+    const slim = { type: item.type, featureId: item.featureId, label: item.label, hint: item.hint, payload: item.payload };
     if (JSON.stringify(slim).length > 4000) return; // an instructor bio etc. — not worth persisting
     const next = [slim, ...readRecents().filter((r) => recentKey(r) !== recentKey(slim))]
       .slice(0, MAX_RECENTS);
@@ -637,11 +649,11 @@ function DoseCard({ intent, onOpenCalc }) {
   return (
     <div className="vmx-omni-card" style={{ margin: '10px 12px 4px', padding: '14px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 18 }} aria-hidden="true">💊</span>
+        <span className="vmx-omni-card-icon" aria-hidden="true"><NavIcon name="pill" size={20} /></span>
         <strong style={{ fontSize: 16 }}>{drug.generic}</strong>
         <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>{drug.category}</span>
         {speciesTh && (
-          <span style={{ fontFamily: 'var(--vmx-mono)', fontSize: 11, padding: '1px 8px', borderRadius: 10, border: '1px solid var(--clr-border)' }}>
+          <span style={{ fontSize: 14, padding: '1px 10px', borderRadius: 10, border: '1px solid var(--clr-border)' }}>
             {speciesTh}
           </span>
         )}
@@ -687,7 +699,7 @@ function DoseCard({ intent, onOpenCalc }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10, flexWrap: 'wrap' }}>
         <button type="button" onClick={onOpenCalc}
           style={{ font: 'inherit', fontSize: 14, fontWeight: 600, cursor: 'pointer', border: '1px solid var(--clr-border)', background: 'var(--clr-surface-2)', color: 'var(--clr-ink)', borderRadius: 8, padding: '6px 12px', ...touch }}>
-          🧮 เปิดเครื่องคิดเลขเต็ม
+          เปิดเครื่องคิดเลขเต็ม
         </button>
         <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>
           ช่วงอ้างอิงจากฐานข้อมูลยาในแอป — ตรวจกับข้อมูลยาปัจจุบันก่อนใช้จริง
@@ -703,9 +715,9 @@ function CourseCard({ intent, onOpenLibraryShelf, onPracticeSubject }) {
   return (
     <div className="vmx-omni-card" style={{ margin: '10px 12px 4px', padding: '14px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 18 }} aria-hidden="true">{meta.icon || '📚'}</span>
+        <span className="vmx-omni-card-icon" aria-hidden="true"><NavIcon name="book" size={20} /></span>
         <strong style={{ fontSize: 16 }}>{meta.name}</strong>
-        <span style={{ fontFamily: 'var(--vmx-mono)', fontSize: 12, color: 'var(--clr-ink-soft)' }}>{code}</span>
+        <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>{code}</span>
       </div>
       {meta.name_en && (
         <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 4 }}>{meta.name_en}</div>
@@ -713,12 +725,12 @@ function CourseCard({ intent, onOpenLibraryShelf, onPracticeSubject }) {
       <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
         <button type="button" onClick={() => onOpenLibraryShelf(meta)}
           style={{ font: 'inherit', fontSize: 14, fontWeight: 600, cursor: 'pointer', border: '1px solid var(--clr-border)', background: 'var(--clr-surface-2)', color: 'var(--clr-ink)', borderRadius: 8, padding: '6px 12px', ...touch }}>
-          📚 เปิดชั้นเอกสารวิชานี้
+          เปิดชั้นเอกสารวิชานี้
         </button>
         {meta.has_questions && (
           <button type="button" onClick={() => onPracticeSubject(meta.id)}
             style={{ font: 'inherit', fontSize: 14, fontWeight: 600, cursor: 'pointer', border: '1px solid var(--clr-border)', background: 'var(--clr-surface-2)', color: 'var(--clr-ink)', borderRadius: 8, padding: '6px 12px', ...touch }}>
-            ❓ ฝึกข้อสอบวิชานี้
+            ฝึกข้อสอบวิชานี้
           </button>
         )}
       </div>
@@ -753,12 +765,12 @@ function AskAnswerCard({ ask, onOpenWiki, onClose, fallback }) {
     return (
       <div className="vmx-omni-card" style={{ margin: '10px 12px 4px', padding: '14px 16px' }} aria-live="polite">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span className="vmx-omni-spark" aria-hidden="true" style={{ color: 'var(--clr-sage-text)' }}>✦</span>
+          <span className="vmx-omni-card-icon" aria-hidden="true"><NavIcon name="said" size={18} /></span>
           <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>{ask.retrying ? ASK_COPY.retrying : ASK_STATUS[statusIdx]}</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
           {[0, 1, 2].map((i) => (
-            <div key={i} className="vmx-omni-shimmer" style={{ height: 12, maxWidth: 340 + i * 70 }} />
+            <div key={i} className="vmx-skeleton" style={{ height: 12, maxWidth: 340 + i * 70 }} />
           ))}
         </div>
       </div>
@@ -774,7 +786,7 @@ function AskAnswerCard({ ask, onOpenWiki, onClose, fallback }) {
   return (
     <div className="vmx-omni-card" style={{ margin: '10px 12px 4px', padding: '14px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-        <span aria-hidden="true" style={{ color: 'var(--clr-sage-text)' }}>✦</span>
+        <span className="vmx-omni-card-icon" aria-hidden="true"><NavIcon name="said" size={18} /></span>
         <strong style={{ fontSize: 14 }}>คำตอบจากคลังความรู้</strong>
         <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>
           ตอบจากเนื้อหาที่ผ่านการตรวจแล้วเท่านั้น และบอกที่มาทุกประโยค
@@ -789,7 +801,7 @@ function AskAnswerCard({ ask, onOpenWiki, onClose, fallback }) {
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                 {label && (
                   <span style={{
-                    fontFamily: 'var(--vmx-mono)', fontSize: 10.5, padding: '1px 8px', borderRadius: 10,
+                    fontSize: 14, padding: '1px 8px', borderRadius: 10,
                     border: '1px solid var(--clr-border)',
                     color: c.supportType === 'vetwiki-verified' ? 'var(--clr-sage-text)'
                       : c.supportType === 'insufficient-evidence' ? 'var(--clr-ink-soft)' : 'var(--clr-gold-text)',
@@ -840,7 +852,7 @@ function AskFallbackCard({ ask, onOpenWiki, onClose, onRetry, nearby = [], libra
   return (
     <div className="vmx-omni-card vmx-omni-fallback" role="status" style={{ margin: '10px 12px 4px', padding: '14px 16px' }}>
       <div className="vmx-omni-fallback-head">
-        <span aria-hidden="true" className={empty ? 'vmx-omni-fallback-mark' : 'vmx-omni-fallback-mark is-error'}>{empty ? '✦' : '!'}</span>
+        <span aria-hidden="true" className={empty ? 'vmx-omni-card-icon' : 'vmx-omni-card-icon is-error'}><NavIcon name={empty ? 'said' : 'caution'} size={18} /></span>
         <strong>{title}</strong>
       </div>
       {body && <p className="vmx-omni-fallback-body">{body}</p>}
@@ -882,6 +894,8 @@ function AskFallbackCard({ ask, onOpenWiki, onClose, onRetry, nearby = [], libra
 // catalog as the topic screen, and only shelves with something on them show.
 // A count that is not known yet (the document shelf still loading) prints no
 // number at all.
+const GO_ICON = { practice: 'practice', notes: 'note', videos: 'video', wiki: 'wiki', library: 'files' };
+
 function GoCard({ intent, active, flatIdx, optionId, onHover, onOpen, selectedYear, libraryCountFor }) {
   const [main, ...others] = intent.subjects;
   const { actions, missing } = studyActions(main, intent.want, libraryCountFor(main.meta.id));
@@ -903,7 +917,7 @@ function GoCard({ intent, active, flatIdx, optionId, onHover, onOpen, selectedYe
         onClick={() => onOpen(main.meta.id, primary.target)}
         className={active ? 'vmx-omni-go-primary is-active' : 'vmx-omni-go-primary'}
       >
-        <span className="vmx-omni-go-icon" aria-hidden="true">{main.meta.icon || '📚'}</span>
+        <span className="vmx-omni-go-icon" aria-hidden="true"><NavIcon name={GO_ICON[primary.target] || 'book'} size={22} /></span>
         <span className="vmx-omni-go-text">
           <span className="vmx-omni-go-title">{primary.label} {main.meta.name}</span>
           {sub && <span className="vmx-omni-go-sub">{sub}</span>}
@@ -962,6 +976,7 @@ export default function CommandPalette({
   const [placeholderIdx, setPlaceholderIdx] = useState(0);
   // sourceState: { [id]: { status: 'loading'|'ready'|'error', entries } }
   const [sourceState, setSourceState] = useState({});
+  const [sourceTry, setSourceTry] = useState(0);
   const [askResult, setAsk] = useState(null); // null | loading | done | error
   const [agentResult, setAgent] = useState(null); // null | loading | confirm | refused | error
   const requestContext = JSON.stringify([open, ownerId, signedIn, scaffold, hasSupabase, selectedYear, isAdmin]);
@@ -1095,7 +1110,7 @@ export default function CommandPalette({
       src.load().then(
         (entries) => { if (alive) setSourceState((s) => ({ ...s, [src.id]: { status: 'ready', entries, ownerId } })); },
         (err) => {
-          // The chip says "ออฟไลน์"; the console says why. A silent error
+          // The student is told which part is missing; the console says why. A silent error
           // state cost 20 minutes of guessing the first time this shipped.
           console.error('[omni-source]', src.id, err);
           if (alive) setSourceState((s) => ({ ...s, [src.id]: { status: 'error', entries: [], ownerId } }));
@@ -1103,11 +1118,12 @@ export default function CommandPalette({
       );
     }
     return () => { alive = false; };
-  }, [open, signedIn, ownerId]);
+  }, [open, signedIn, ownerId, sourceTry]);
 
   const items = useMemo(() => {
     const base = staticItems.filter((item) => {
       if (item.featureId && !visibleFeatureIds.has(item.featureId)) return false;
+      if (item.payload?.event === OPEN_APPEARANCE && !headerOnScreen()) return false;
       if (item.type === 'subject' && selectedYear != null && item.year != null) {
         return Number(item.year) === Number(selectedYear);
       }
@@ -1234,6 +1250,7 @@ export default function CommandPalette({
   }, [items, debouncedQuery, hasQuery, expandedGroups, go, study]);
 
   const sourcesLoading = Object.values(sourceState).some((s) => s.status === 'loading');
+  const missingSources = OMNI_SOURCES.filter((src) => sourceState[src.id]?.status === 'error').map((src) => src.label);
 
   // Where a question with no answer can still go. When the server answered,
   // the sections it named, and none when it named none: it read the whole
@@ -1263,8 +1280,6 @@ export default function CommandPalette({
     return relatedTopicsFor(q, listTopics());
   }, [debouncedQuery, view]);
 
-  const indexTotal = items.length;
-
   // Cleared when it closes, not when it opens. An effect runs after the box is
   // on screen, so clearing on open wiped what a quick typist had already typed
   // (seen on vetmock.com in WebKit, 5.144.4); the next open starts clean anyway.
@@ -1281,7 +1296,11 @@ export default function CommandPalette({
     return undefined;
   }, [open]);
 
-  useEffect(() => { setActiveIdx(0); }, [debouncedQuery]);
+  // New words, new results: back to the first row and to the top of the list, also after a scroll.
+  useEffect(() => {
+    setActiveIdx(0);
+    if (listRef.current) listRef.current.scrollTop = 0;
+  }, [debouncedQuery]);
 
   useEffect(() => {
     if (!listRef.current) return;
@@ -1321,6 +1340,12 @@ export default function CommandPalette({
   }, [open, debouncedQuery, view, sourcesLoading]);
 
   if (!open) return null;
+
+  // On a phone the keyboard covers half the results. A finger that scrolls them is done typing: focus
+  // moves to the dialog, the keyboard goes away and the list takes its room.
+  const putKeyboardAway = () => {
+    if (coarsePointer && document.activeElement === inputRef.current) dialogRef.current?.focus({ preventScroll: true });
+  };
 
   const fire = (item) => {
     if (item.type === 'ask') { runAsk(); return; }
@@ -1583,17 +1608,8 @@ export default function CommandPalette({
 
   return (
     <PaletteDialog shell={shell} dialogRef={dialogRef} onClose={onClose}>
-        <div className="vmx-omni-topbar" aria-hidden="true" />
-
-        {/* Search input */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-          padding: '16px 20px',
-          borderBottom: '1px solid var(--clr-border)',
-        }}>
-          <span className="vmx-omni-spark" aria-hidden="true" style={{ fontSize: 18, color: 'var(--clr-sage-text)' }}>✦</span>
+        <div className="vmx-omni-bar">
+          <span className="vmx-omni-bar-icon" aria-hidden="true"><NavIcon name="search" size={20} /></span>
           <input
             className="vmx-omni-input"
             ref={inputRef}
@@ -1613,17 +1629,6 @@ export default function CommandPalette({
             aria-expanded={view.flat.length > 0}
             aria-controls={listboxId}
             aria-activedescendant={view.flat[activeIdx] ? optionId(activeIdx) : undefined}
-            style={{
-              all: 'unset',
-              minHeight: 'var(--omni-input-height, auto)',
-              outline: 'none',
-              flex: 1,
-              fontSize: 16,
-              color: 'var(--clr-ink)',
-              fontFamily: 'inherit',
-              minWidth: 0,
-              textOverflow: 'ellipsis',
-            }}
             autoComplete="off"
             spellCheck="false"
           />
@@ -1634,47 +1639,34 @@ export default function CommandPalette({
               aria-label={voice === 'listening' ? 'หยุดฟังเสียง' : 'สั่งงานหรือถามด้วยเสียง'}
               aria-pressed={voice === 'listening'}
               title={voice === 'listening' ? 'หยุดฟังเสียง' : 'สั่งงานหรือถามด้วยเสียง'}
-              style={{
-                all: 'unset', cursor: 'pointer', width: coarsePointer ? 44 : 34, height: coarsePointer ? 44 : 34, display: 'flex',
-                alignItems: 'center', justifyContent: 'center', borderRadius: 8, flexShrink: 0,
-                color: voice === 'listening' ? 'var(--clr-rose-text)' : 'var(--clr-ink-soft)',
-                background: voice === 'listening' ? 'color-mix(in srgb, currentColor 12%, transparent)' : 'transparent',
-              }}
+              className={voice === 'listening' ? 'vmx-omni-tool is-listening' : 'vmx-omni-tool'}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
                 <path d="M19 10v1a7 7 0 0 1-14 0v-1" />
                 <line x1="12" y1="18" x2="12" y2="22" />
               </svg>
             </button>
           )}
-          {/* A key hint; a phone has no esc key and needs the width. */}
-          {!coarsePointer && <span style={{
-            fontFamily: 'var(--vmx-mono)',
-            fontSize: 11,
-            color: 'var(--clr-ink-soft)',
-            padding: '2px 6px',
-            border: '1px solid var(--clr-border)',
-            borderRadius: 4,
-          }}>esc</span>}
+          {/* A phone has no esc key, and the dialog fills the screen there: this is the way out. */}
+          <button type="button" className="vmx-omni-tool" aria-label="ปิดการค้นหา" onClick={onClose}><NavIcon name="close" size={20} /></button>
         </div>
 
         {/* Voice status lives BELOW the row: inline it squeezed the input
             to 52px on a 375px phone whenever the denied hint showed. */}
         {voice && (
-          <div aria-live="polite" style={{
-            padding: '6px 20px 0',
-            fontSize: coarsePointer ? 14 : 14,
-            color: voice === 'listening' ? 'var(--clr-rose-text)' : 'var(--clr-ink-soft)',
-          }}>
+          <div aria-live="polite" className={voice === 'listening' ? 'vmx-omni-voice is-listening' : 'vmx-omni-voice'}>
             {voice === 'listening'
               ? 'ฟังอยู่… พูดได้เลย'
               : voice === 'denied'
-                ? 'ไมค์ถูกปิดสิทธิ์ในเบราว์เซอร์ — เปิดสิทธิ์ไมโครโฟนแล้วลองใหม่'
+                ? 'ไมค์ถูกปิดสิทธิ์ในเบราว์เซอร์ เปิดสิทธิ์ไมโครโฟนแล้วลองใหม่'
                 : 'ฟังไม่สำเร็จ ลองใหม่อีกครั้ง'}
           </div>
         )}
 
+        {/* Everything between the box and the foot scrolls as one. A list with a height of its own, under a
+            card that had one too, ran past the end of the dialog, and its last rows could not be reached. */}
+        <div ref={listRef} className="vmx-omni-body" onTouchMove={putKeyboardAway}>
         {/* "ข้อสอบ com5" in year 5: nothing on the card to open here, so it
             says where the questions are instead of leaving the search silent. */}
         {!go && study && (() => {
@@ -1708,23 +1700,14 @@ export default function CommandPalette({
             id={view.askInFlow ? optionId(view.askIdx) : undefined}
             data-flat-idx={view.askInFlow ? view.askIdx : undefined}
             onMouseEnter={view.askInFlow ? () => setActiveIdx(view.askIdx) : undefined}
-            className="vmx-omni-row"
-            style={{
-              all: 'unset', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10,
-              boxSizing: 'border-box', width: 'calc(100% - 24px)', margin: '8px 12px 0',
-              padding: '10px 12px', minHeight: 44, borderRadius: 10,
-              border: '1px dashed color-mix(in srgb, var(--clr-sage) 55%, var(--clr-border))',
-              background: view.askInFlow && activeIdx === view.askIdx ? 'var(--clr-surface-2)' : 'transparent',
-              color: 'var(--clr-ink)', fontSize: coarsePointer ? 14 : 14,
-            }}
+            className={view.askInFlow && activeIdx === view.askIdx ? 'vmx-omni-ask is-active' : 'vmx-omni-ask'}
           >
-            <span className="vmx-omni-spark" aria-hidden="true" style={{ color: 'var(--clr-sage-text)' }}>✦</span>
-            <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              ถามคลังความรู้: “{debouncedQuery.trim()}”
+            <span className="vmx-omni-icon" aria-hidden="true"><NavIcon name="said" size={20} /></span>
+            <span className="vmx-omni-text">
+              <span className="vmx-omni-title">ถามคลังความรู้</span>
+              <span className="vmx-omni-hint" translate="no">{debouncedQuery.trim()}</span>
             </span>
-            <span style={{ fontFamily: 'var(--vmx-sans)', fontSize: coarsePointer ? 14 : 14, color: 'var(--clr-ink-soft)', padding: '2px 6px', border: '1px solid var(--clr-border)', borderRadius: 4, whiteSpace: 'nowrap' }}>
-              {coarsePointer ? 'แตะถาม' : view.askInFlow && activeIdx === view.askIdx ? '↵' : 'ctrl ↵'}
-            </span>
+            {!coarsePointer && <kbd className="vmx-omni-kbd">{view.askInFlow && activeIdx === view.askIdx ? '↵' : 'ctrl ↵'}</kbd>}
           </button>
         )}
         <ErrorBoundary fallback={null}>
@@ -1748,27 +1731,18 @@ export default function CommandPalette({
           <button
             type="button"
             onClick={runAgent}
-            className="vmx-omni-row"
-            style={{
-              all: 'unset', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10,
-              boxSizing: 'border-box', width: 'calc(100% - 24px)', margin: '8px 12px 0',
-              padding: '10px 12px', minHeight: 44, borderRadius: 10,
-              border: '1px dashed color-mix(in srgb, var(--clr-gold) 55%, var(--clr-border))',
-              color: 'var(--clr-ink)', fontSize: coarsePointer ? 14 : 14,
-            }}
+            className="vmx-omni-ask"
           >
-            <span aria-hidden="true" style={{ color: 'var(--clr-gold-text)' }}>⚡</span>
-            <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              สั่งให้จัดการ: “{debouncedQuery.trim()}”
-            </span>
-            <span style={{ fontFamily: 'var(--vmx-sans)', fontSize: coarsePointer ? 14 : 14, color: 'var(--clr-ink-soft)', padding: '2px 6px', border: '1px solid var(--clr-border)', borderRadius: 4, whiteSpace: 'nowrap' }}>
-              {coarsePointer ? 'แตะสั่ง' : 'คลิก'}
+            <span className="vmx-omni-icon" aria-hidden="true"><NavIcon name="lightning" size={20} /></span>
+            <span className="vmx-omni-text">
+              <span className="vmx-omni-title">สั่งให้จัดการ</span>
+              <span className="vmx-omni-hint" translate="no">{debouncedQuery.trim()}</span>
             </span>
           </button>
         )}
         {agent?.phase === 'loading' && (
           <div className="vmx-omni-card" style={{ margin: '10px 12px 4px', padding: '12px 16px', display: 'flex', gap: 10, alignItems: 'center' }} aria-live="polite">
-            <span className="vmx-omni-spark" aria-hidden="true" style={{ color: 'var(--clr-gold-text)' }}>⚡</span>
+            <span className="vmx-omni-card-icon" aria-hidden="true"><NavIcon name="lightning" size={18} /></span>
             <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>กำลังอ่านคำสั่งและเทียบกับสิ่งที่แอปทำได้จริง…</span>
           </div>
         )}
@@ -1780,7 +1754,7 @@ export default function CommandPalette({
         {agent?.phase === 'confirm' && (
           <div className="vmx-omni-card" style={{ margin: '10px 12px 4px', padding: '14px 16px' }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-              <span aria-hidden="true" style={{ color: 'var(--clr-gold-text)' }}>⚡</span>
+              <span className="vmx-omni-card-icon" aria-hidden="true"><NavIcon name="lightning" size={18} /></span>
               <span style={{ fontSize: 14, lineHeight: 1.6 }}>{agent.say}</span>
             </div>
             <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
@@ -1805,42 +1779,22 @@ export default function CommandPalette({
               : null
         ))}
 
-        {/* Source status — what the index knows right now */}
-        {!hasQuery && (
-          <div style={{
-            padding: '8px 20px',
-            display: 'flex',
-            gap: 8,
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            borderBottom: '1px solid var(--clr-border)',
-            background: 'var(--clr-bg)',
-          }}>
-            <span style={{ fontFamily: 'var(--vmx-sans)', fontSize: coarsePointer ? 14 : 14, color: 'var(--clr-ink-soft)', padding: '2px 8px', border: '1px solid var(--clr-border)', borderRadius: 10 }}>
-              {indexTotal.toLocaleString()} รายการในดัชนี
-            </span>
-            {OMNI_SOURCES.map((src) => {
-              const st = sourceState[src.id];
-              return (
-                <span key={src.id} style={{ fontFamily: 'var(--vmx-mono)', fontSize: coarsePointer ? 14 : 14, color: 'var(--clr-ink-soft)', padding: '2px 8px', border: '1px solid var(--clr-border)', borderRadius: 10, display: 'inline-flex', gap: 5, alignItems: 'center' }}>
-                  <span aria-hidden="true">{src.icon}</span>
-                  {src.label}
-                  {st?.status === 'loading' && ' กำลังโหลด…'}
-                  {st?.status === 'ready' && ` ${st.entries.length.toLocaleString()}`}
-                  {st?.status === 'error' && ' ออฟไลน์'}
-                </span>
-              );
-            })}
+        {/* A source that did not load is named, with or without a query: results with nothing from the
+            shelf must not read as "the shelf has none". */}
+        {missingSources.length > 0 && (
+          <div className="vmx-omni-missing" role="status">
+            {missingSources.map((label) => <span key={label}>{`${label}โหลดไม่สำเร็จ ผลค้นหาส่วนนี้จึงยังไม่ขึ้น`}</span>)}
+            <button type="button" className="vmx-omni-next-btn" onClick={() => setSourceTry((n) => n + 1)}>โหลดอีกครั้ง</button>
           </div>
         )}
 
         {/* Results — grouped, streamed, keyboard-navigable across groups */}
-        <div ref={listRef} aria-busy={query !== debouncedQuery || undefined} style={{ maxHeight: '52vh', overflowY: 'auto', padding: 4 }}>
+        <div className="vmx-omni-results" aria-busy={query !== debouncedQuery || undefined}>
           {view.flat.filter((it) => it.type !== 'ask').length === 0 && !sourcesLoading && intents.length === 0 && !ask && (
-            <div style={{ padding: '32px 20px', textAlign: 'center', color: 'var(--clr-ink-soft)', fontSize: 14 }}>
+            <div className="vmx-omni-empty">
               <Mochi state="curious" size={48} slot="search-empty" className="vmx-empty-mochi" />
               {debouncedQuery.trim().length >= 8
-                ? <>ไม่พบรายการที่ตรง — ลองถามคลังความรู้ด้านบนได้เลย</>
+                ? <>ไม่พบรายการที่ตรง ลองถามคลังความรู้ด้านบนได้เลย</>
                 : <>ไม่พบที่ตรงกับ "{query}"</>}
               <p className="vmx-omni-empty-hint">ลองพิมพ์ชื่อวิชา ชื่อโรค หรือรหัสวิชา</p>
               {emptyNearby.length > 0 && (
@@ -1865,21 +1819,9 @@ export default function CommandPalette({
           <div id={listboxId} role="listbox" aria-label="ผลการค้นหา">
           {view.sections.map((section) => (
             <div key={section.type} role="group" aria-labelledby={`${listboxId}-group-${section.type}`}>
-              <div id={`${listboxId}-group-${section.type}`} style={{
-                padding: '10px 16px 4px',
-                fontSize: coarsePointer ? 14 : 'var(--g-caption-size, 11px)',
-                fontFamily: 'var(--vmx-mono)',
-                color: 'var(--clr-ink-soft)',
-                textTransform: 'uppercase',
-                letterSpacing: 'var(--g-section-tracking, 0.1em)',
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'baseline',
-                gap: 6,
-              }}>
-                <span aria-hidden="true">{GROUP_META[section.type]?.icon}</span>
+              <div id={`${listboxId}-group-${section.type}`} className="vmx-omni-heading">
                 {GROUP_META[section.type]?.label || section.type}
-                <span style={{ fontWeight: 400 }}>{section.total.toLocaleString()}</span>
+                <span className="vmx-omni-count">{section.total.toLocaleString()}</span>
               </div>
               {section.items.map((item, iInGroup) => {
                 const flatIdx = section.startIdx + iInGroup;
@@ -1893,54 +1835,16 @@ export default function CommandPalette({
                     aria-selected={active}
                     data-flat-idx={flatIdx}
                     data-type={item.type}
-                    className="vmx-omni-row"
+                    className={active ? 'vmx-omni-row is-active' : 'vmx-omni-row'}
                     onClick={onSettled(() => fire(item), item)}
                     onMouseEnter={() => setActiveIdx(flatIdx)}
-                    style={{
-                      all: 'unset',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 12,
-                      width: '100%',
-                      boxSizing: 'border-box',
-                      padding: '9px 16px',
-                      minHeight: coarsePointer ? 44 : undefined,
-                      borderRadius: 'var(--g-option-radius, 8px)',
-                      background: active ? 'var(--clr-surface-2)' : 'transparent',
-                      transition: 'background var(--g-row-dur, 0.05s) var(--ease-out)',
-                      animationDelay: `${Math.min(iInGroup, 8) * 14}ms`,
-                    }}
                   >
-                    <span style={{ fontSize: 20, flex: '0 0 auto' }}>{item.icon}</span>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{
-                        fontSize: 14,
-                        fontWeight: 500,
-                        color: 'var(--clr-ink)',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}>
-                        <HighlightedLabel label={item.label} query={debouncedQuery} />
-                      </div>
-                      {item.hint && (
-                        <div style={{
-                          fontSize: coarsePointer ? 14 : 'var(--g-caption-size, 11px)',
-                          color: 'var(--clr-ink-soft)',
-                          fontFamily: 'var(--g-caption-face, var(--vmx-mono))',
-                          marginTop: 2,
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}>
-                          {item.hint}
-                        </div>
-                      )}
-                    </div>
-                    {active && (
-                      <span style={{ fontFamily: 'var(--vmx-mono)', fontSize: 11, color: 'var(--clr-ink-soft)', flex: '0 0 auto' }}>↵</span>
-                    )}
+                    <span className="vmx-omni-icon" aria-hidden="true"><NavIcon name={rowIcon(item)} size={20} /></span>
+                    <span className="vmx-omni-text">
+                      <span className="vmx-omni-title"><HighlightedLabel label={item.label} query={debouncedQuery} /></span>
+                      {item.hint && <span className="vmx-omni-hint">{item.hint}</span>}
+                    </span>
+                    {active && !coarsePointer && <kbd className="vmx-omni-kbd" aria-hidden="true">↵</kbd>}
                   </button>
                 );
               })}
@@ -1950,19 +1854,7 @@ export default function CommandPalette({
                   role="option"
                   aria-selected={false}
                   onClick={() => setExpandedGroups((prev) => new Map(prev).set(section.type, (prev.get(section.type) || 0) + GROUP_CAP_EXPANDED))}
-                  style={{
-                    all: 'unset',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    boxSizing: 'border-box',
-                    width: '100%',
-                    minHeight: coarsePointer ? 44 : undefined,
-                    padding: '6px 16px 10px 48px',
-                    fontSize: coarsePointer ? 14 : 14,
-                    color: 'var(--clr-sage-text)',
-                    fontWeight: 600,
-                  }}
+                  className="vmx-omni-more"
                 >
                   แสดงเพิ่ม ({(section.total - section.shown).toLocaleString()} รายการ)
                 </button>
@@ -1971,38 +1863,28 @@ export default function CommandPalette({
           ))}
           </div>
           {sourcesLoading && (
-            <div style={{ padding: '8px 16px 14px', display: 'flex', flexDirection: 'column', gap: 8 }} aria-label="กำลังโหลดแหล่งข้อมูล">
-              <Mochi state="loading" size={32} animate slot="search-loading" />
+            <div className="vmx-omni-loading" role="status" aria-label="กำลังโหลดแหล่งข้อมูล">
               {[0, 1, 2].map((i) => (
-                <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                  <div className="vmx-omni-shimmer" style={{ width: 22, height: 22, borderRadius: 6 }} />
-                  <div className="vmx-omni-shimmer" style={{ height: 12, flex: 1, maxWidth: 300 + i * 60 }} />
+                <div key={i} className="vmx-omni-loading-row">
+                  <span className="vmx-skeleton" />
+                  <span className="vmx-skeleton" />
                 </div>
               ))}
             </div>
           )}
         </div>
 
-        {/* Footer */}
-        <div style={{
-          padding: '10px 16px',
-          borderTop: '1px solid var(--clr-border)',
-          background: 'var(--clr-bg)',
-          fontSize: coarsePointer ? 14 : 14,
-          color: 'var(--clr-ink-soft)',
-          display: 'flex',
-          gap: 16,
-          flexWrap: 'wrap',
-        }}>
-          {/* Keyboard hints only where there is a keyboard; a phone gets the tap hint. */}
-          {!coarsePointer && <><span>↑↓ เลื่อน</span><span>↵ เลือก</span><span>esc ปิด</span></>}
-          <span>{coarsePointer ? 'แตะ ✦ เพื่อถาม' : 'ctrl ↵ ถามคลังความรู้'}</span>
-          <span style={{ marginLeft: 'auto' }}>
+        </div>
+
+        <div className="vmx-omni-foot">
+          <span>
             {/* The same total the section headings print, plus answer cards (a drug dose). */}
             {hasQuery
               ? `${(view.sections.reduce((n, sec) => n + (sec.total || 0), 0) + intents.length).toLocaleString()} ผลลัพธ์`
-              : 'ค้นวิชา หัวข้อ ข้อสอบ สรุป และคลิป'}
+              : `ค้นได้ ${items.length.toLocaleString()} รายการ`}
           </span>
+          {/* Keyboard hints only where there is a keyboard. */}
+          {!coarsePointer && <span className="vmx-omni-keys"><span>↑↓ เลื่อน</span><span>↵ เลือก</span><span>ctrl ↵ ถามคลังความรู้</span><span>esc ปิด</span></span>}
         </div>
     </PaletteDialog>
   );
@@ -2014,15 +1896,13 @@ function PaletteDialog({ shell, dialogRef, onClose, children }) {
   if (shell) return children;
   return (
     <div
-      className="vmx-modal-overlay"
+      className="vmx-modal-overlay vmx-omni-overlay"
       onClick={onClose}
-      style={{ alignItems: 'flex-start', paddingTop: 'min(12vh, 90px)', backdropFilter: 'blur(5px)' }}
     >
       <div
         ref={dialogRef}
-        className="vmx-modal"
+        className="vmx-modal vmx-omni"
         onClick={(e) => e.stopPropagation()}
-        style={{ maxWidth: 640, padding: 0, overflow: 'hidden' }}
         role="dialog"
         aria-modal="true"
         tabIndex={-1}

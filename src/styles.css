@@ -5202,74 +5202,48 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   background-color: var(--clr-surface-2);
 }
 
-/* ============================================================
-   Omni AI Search — CommandPalette's grown-up form
-   ============================================================
-   All motion here is decorative (loading state is also written in
-   text chips, match info is in the text itself), so the whole block
-   switches off under prefers-reduced-motion without losing meaning. */
-
-.vmx-omni-topbar {
-  height: 3px;
-  background: linear-gradient(90deg,
-    var(--clr-sage) 0%, var(--clr-ocean) 30%, var(--clr-plum) 55%,
-    var(--clr-gold) 80%, var(--clr-sage) 100%);
-  background-size: 300% 100%;
-  animation: vmx-omni-hue 9s linear infinite;
-  opacity: 0.85;
+/* ── The search box ───────────────────────────────────────────────────────
+   Its dialog and its first row: on screen from the tap, while the search
+   itself is still downloading (PaletteShell, PaletteFrame). What the search
+   draws below them is in styles-palette.css.
+   --omni-seen is the height left above an on-screen keyboard. */
+.vmx-omni-overlay { align-items: flex-start; padding-top: min(12vh, 90px); }
+.vmx-modal.vmx-omni {
+  display: flex; flex-direction: column;
+  max-width: 640px; max-height: min(76vh, calc(var(--omni-seen, 100dvh) - min(12vh, 90px) - 12px));
+  padding: 0; overflow: hidden;
 }
-
-.vmx-omni-spark {
-  display: inline-flex;
-  animation: vmx-omni-pulse 2.6s ease-in-out infinite;
-  transform-origin: center;
+.vmx-omni-bar {
+  flex: none; display: flex; align-items: center; gap: 4px;
+  padding: 6px 6px 6px 16px;
+  border-bottom: 2px solid var(--clr-border);
 }
-
-.vmx-omni-row { animation: vmx-omni-in 0.18s ease both; }
-
-.vmx-omni-card {
-  animation: vmx-omni-in 0.22s ease both;
-  border: 1px solid color-mix(in srgb, var(--clr-sage) 45%, var(--clr-border));
-  background:
-    linear-gradient(var(--clr-surface), var(--clr-surface)) padding-box,
-    linear-gradient(120deg,
-      color-mix(in srgb, var(--clr-sage) 55%, transparent),
-      color-mix(in srgb, var(--clr-ocean) 45%, transparent)) border-box;
-  border-radius: 12px;
+/* The caret and the coloured edge show the focus. A ring on the box itself drew a hard frame inside the dialog. */
+.vmx-omni-bar:has(.vmx-omni-input:focus) { border-bottom-color: var(--clr-sage-text); }
+.vmx-omni-bar-icon { flex: none; display: inline-flex; margin-right: 8px; color: var(--clr-ink-soft); }
+.vmx-omni-input {
+  flex: 1; min-width: 0; min-height: var(--touch-min);
+  padding: 0; border: 0; background: none;
+  font: inherit; font-size: 16px; color: var(--clr-ink); text-overflow: ellipsis;
 }
-
-.vmx-omni-shimmer {
-  background: linear-gradient(90deg,
-    var(--clr-surface-2) 25%,
-    color-mix(in srgb, var(--clr-surface-2) 55%, var(--clr-surface)) 40%,
-    var(--clr-surface-2) 60%);
-  background-size: 220% 100%;
-  animation: vmx-omni-shimmer 1.3s linear infinite;
-  border-radius: 6px;
+.vmx-omni-input::placeholder { color: var(--clr-ink-soft); opacity: 1; }
+:root .vmx-omni .vmx-omni-bar .vmx-omni-input.vmx-omni-input:focus-visible,
+:root[data-design] .vmx-omni .vmx-omni-bar .vmx-omni-input.vmx-omni-input:focus-visible { outline: none !important; box-shadow: none; }
+.vmx-omni-tool {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--touch-min); height: var(--touch-min); padding: 0;
+  border: 0; border-radius: 50%; background: none; color: var(--clr-ink-soft); cursor: pointer;
 }
-
-.vmx-omni-mark {
-  background: none;
-  color: inherit;
-  font-weight: 700;
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--clr-sage) 70%, transparent);
-}
-
-@keyframes vmx-omni-in {
-  from { opacity: 0; transform: translateY(5px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes vmx-omni-pulse {
-  0%, 100% { opacity: 0.9; transform: scale(1); }
-  50%      { opacity: 0.55; transform: scale(0.88); }
-}
-@keyframes vmx-omni-hue { to { background-position: 300% 0; } }
-@keyframes vmx-omni-shimmer { to { background-position: -220% 0; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .vmx-omni-topbar, .vmx-omni-spark, .vmx-omni-row,
-  .vmx-omni-card, .vmx-omni-shimmer {
-    animation: none;
+.vmx-omni-tool:hover { background: var(--clr-surface-2); color: var(--clr-ink); }
+.vmx-omni-tool.is-listening { background: color-mix(in srgb, var(--clr-rose) 14%, transparent); color: var(--clr-rose-text); }
+/* A phone: from the top of the screen to the keyboard, one size while the results change with each letter. */
+@media (max-width: 640px), (max-height: 500px) {
+  .vmx-omni-overlay { padding: calc(env(safe-area-inset-top, 0px) + 8px) 8px 8px; }
+  .vmx-modal.vmx-omni {
+    height: calc(var(--omni-seen, 100dvh) - env(safe-area-inset-top, 0px) - 16px);
+    max-height: none;
+    /* It covers the page: a live blur of all of it would be paid for on every letter and every scroll. */
+    --g-live-blur: none; --g-solid: var(--g-flat);
   }
 }
 
@@ -6879,173 +6853,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   .vmx-quick-tile:active { transform: none; }
 }
 /* === end night-a1 === */
-
-/* === night-c === */
-/* ถามคลังความรู้ and the study card in the search palette (CommandPalette).
-   No new motion: these sit inside .vmx-omni-card, whose entrance is already
-   switched off under prefers-reduced-motion above. Every control is a real
-   button at the 44px floor, coloured from theme tokens so dark mode and the
-   palettes flip it. */
-
-.vmx-omni-fallback-head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  font-size: 14px;
-  color: var(--clr-ink);
-}
-.vmx-omni-fallback-mark {
-  flex: 0 0 auto;
-  color: var(--clr-ink-soft);
-  font-weight: 700;
-}
-.vmx-omni-fallback-mark.is-error { color: var(--clr-rose-text); }
-.vmx-omni-fallback-body,
-.vmx-omni-fallback-hint,
-.vmx-omni-empty-hint {
-  margin: var(--space-1) 0 0;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--clr-ink-soft);
-}
-.vmx-omni-fallback-hint { margin-top: var(--space-2); font-size: 14px; }
-.vmx-omni-empty-hint { margin-top: var(--space-2); }
-
-.vmx-omni-next {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-}
-.vmx-omni-next-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch-min);
-  max-width: 100%;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--r-sm);
-  background: var(--clr-surface-2);
-  color: var(--clr-ink);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
-}
-.vmx-omni-next-btn:hover { border-color: color-mix(in srgb, var(--clr-sage) 45%, var(--clr-border)); }
-.vmx-omni-next-btn.is-primary {
-  border-color: color-mix(in srgb, var(--clr-sage) 55%, var(--clr-border));
-  background: color-mix(in srgb, var(--clr-sage) 14%, var(--clr-surface));
-  color: var(--clr-sage-text);
-  font-weight: 700;
-}
-.vmx-omni-next-count {
-  font-weight: 400;
-  color: var(--clr-ink-soft);
-  white-space: nowrap;
-}
-
-.vmx-omni-related { margin-top: var(--space-3); }
-.vmx-omni-related-label {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--clr-ink-soft);
-  margin-bottom: var(--space-1);
-}
-.vmx-omni-related-link {
-  /* Block, not flex: a long title wraps after the arrow like a sentence
-     instead of dropping onto its own line. */
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: var(--touch-min);
-  padding: var(--space-2);
-  line-height: 1.45;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--clr-ocean-text);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-}
-.vmx-omni-related-link:hover { background: var(--clr-surface-2); }
-.vmx-omni-related-heading {
-  font-weight: 400;
-  color: var(--clr-ink-soft);
-}
-.vmx-omni-empty-related {
-  max-width: 420px;
-  margin: var(--space-3) auto 0;
-  text-align: left;
-}
-
-.vmx-omni-go-missing {
-  margin: 0 0 var(--space-2);
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-}
-.vmx-omni-go-primary {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  min-height: 52px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid transparent;
-  border-radius: var(--r-md);
-  background: transparent;
-  color: var(--clr-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.vmx-omni-go-primary:hover,
-.vmx-omni-go-primary.is-active {
-  background: var(--clr-surface-2);
-  border-color: var(--clr-border);
-}
-.vmx-omni-go-icon { flex: 0 0 auto; font-size: 22px; line-height: 1; }
-.vmx-omni-go-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.vmx-omni-go-title {
-  font-size: 14.5px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.vmx-omni-go-sub {
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-}
-.vmx-omni-go-enter {
-  flex: 0 0 auto;
-  font-family: var(--vmx-mono);
-  font-size: 11px;
-  color: var(--clr-ink-soft);
-}
-.vmx-omni-go-others { align-items: center; }
-.vmx-omni-go-or {
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-}
-
-.vmx-omni-next-btn:focus-visible,
-.vmx-omni-related-link:focus-visible,
-.vmx-omni-go-primary:focus-visible {
-  outline: 2px solid var(--clr-sage-text);
-  outline-offset: 2px;
-}
-/* === end night-c === */
 
 /* === night-b === */
 /* ── วิธีใช้ guide + once-a-day hint (night lane 2026-10-12, package B) ──

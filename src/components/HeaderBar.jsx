@@ -28,12 +28,13 @@
 // view-gating stays in App.jsx.
 // ============================================================
 
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from './OptionalFeature.jsx';
 import { hasSupabase } from '../lib/supabase.js';
 import UserMenu from './UserMenu.jsx';
 import ThemePicker from './ThemePicker.jsx';
+import { OPEN_APPEARANCE } from '../lib/header-events.js';
 import NavIcon from './NavIcon.jsx';
 import { commandShortcutLabel } from '../lib/nav.js';
 import Wordmark from './Wordmark.jsx';
@@ -103,6 +104,11 @@ export default function HeaderBar({
   const [level, setLevel] = useState(null);
   // Opened from the account's menu, where a phone keeps it.
   const [themeAsked, askTheme] = useState(0);
+  useEffect(() => {
+    const ask = () => askTheme((n) => n + 1);
+    window.addEventListener(OPEN_APPEARANCE, ask);
+    return () => window.removeEventListener(OPEN_APPEARANCE, ask);
+  }, []);
 
   return (
     <>

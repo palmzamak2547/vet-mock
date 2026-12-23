@@ -207,7 +207,6 @@
 }
 :root[data-design="glass"] .vmx-reveal-toggle { border-radius: var(--r-pill); border-color: var(--g-hair); }
 :root[data-design="glass"] .vmx-reveal-toggle button { border-radius: inherit; }
-:root[data-design="glass"] .vmx-omni-input { --omni-input-height: var(--touch-min); }
 /* A term linked inside a sentence stays inline: a 44 px box would push its line apart (WCAG 2.5.8 exempts inline links). */
 
 @media (max-width: 1023px) {
@@ -373,13 +372,12 @@
 }
 :root[data-design="glass"] .vmx-digit-strip { transition: transform var(--g-spring-chip); transition-delay: 0s !important; }
 :root[data-design="glass"] .vmx-digit-changed { animation: vmx-glass-fade var(--g-spring-chip); }
-:root[data-design="glass"] :is(.vmx-skeleton, .vmx-omni-shimmer, .vm-skeleton-avatar, .vm-loader-skeleton i) {
+:root[data-design="glass"] :is(.vmx-skeleton, .vm-skeleton-avatar, .vm-loader-skeleton i) {
   background: var(--clr-surface-2); animation: vmx-glass-breathe var(--g-spring-sheet);
 }
 :root[data-design="glass"] .vm-progress-fill { background: var(--g-fill); }
 @keyframes vmx-glass-breathe { 50% { opacity: .5; } }
-:root[data-design="glass"] :is(.vmx-omni-topbar, .vmx-omni-spark, .vmx-omni-row, .vmx-omni-card,
-  .vmx-question-card *:not(.vmx-combo-chip), .vmx-res-step, .vmx-res-thumb, .vmx-streak-moment-flame, .vmx-timer.warn,
+:root[data-design="glass"] :is(.vmx-question-card *:not(.vmx-combo-chip), .vmx-res-step, .vmx-res-thumb, .vmx-streak-moment-flame, .vmx-timer.warn,
   .vmx-countdown-enter .vmx-countdown-day, .vmx-subject-grid > *, .vmx-mode-grid > *, .vmx-stat-grid > *) { animation: none !important; }
 :root[data-design="glass"][data-vmx-timed] :is(#main, [role="dialog"]) * { animation: none !important; }
 :root[data-design="glass"][data-vmx-timed] { --g-spring-progress: 0s; --g-spring-panel: 0s; }
@@ -532,7 +530,7 @@
     --g-lift: none; --g-sheet-closed: none;
   }
   :root[data-design="glass"] .vmx-digit-changed,
-  :root[data-design="glass"] :is(.vmx-skeleton, .vmx-omni-shimmer, .vm-skeleton-avatar, .vm-loader-skeleton i),
+  :root[data-design="glass"] :is(.vmx-skeleton, .vm-skeleton-avatar, .vm-loader-skeleton i),
   :root[data-design="glass"] .vmx-header .vmx-header-title,
   :root[data-vmx-appearance-transition]::view-transition-old(root),
   :root[data-vmx-appearance-transition]::view-transition-new(root) { animation: none; }

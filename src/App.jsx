@@ -1,6 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, Suspense } from 'react';
 import { lazyWithRetry } from './lib/lazy-retry.js';
 import { keepPlace, keptTop, returnTo, stopReturn, watchPlaces } from './lib/entry-place.js';
+import { keepSet, setIn, pageOnReload } from './lib/set-entry.js';
 import { getShuffledOptions, keepOptionSeed, optionSeed } from './lib/option-shuffle.js';
 import { flushSync } from 'react-dom';
 // Phase 3 perf: QB is now lazy. The static export here is the SAME
@@ -481,6 +482,8 @@ export default function App() {
   // the one-shot destination saved by NotesView so that reload resumes the
   // exact subject instead of silently dropping the student on Home.
   const notesRetryTarget = typeof window !== 'undefined' ? readNoteRetryTarget() : null;
+  // A page without an address, reloaded in place (lib/set-entry.js).
+  const [reloaded] = useState(pageOnReload);
   const initialView = (() => {
     if (typeof window === 'undefined') return 'home';
     try {
@@ -563,7 +566,7 @@ export default function App() {
         return 'year-select';
       }
     } catch {}
-    return 'home';
+    return reloaded?.view || 'home';
   })();
 
   // Remove only after the initial render has consumed it. React StrictMode
@@ -590,13 +593,16 @@ export default function App() {
   // before it lands took a second step, out of VetMock (Chromium, 0 ms
   // double click). Cleared when any traversal lands.
   const restLeavingRef = useRef(false);
+  // Puts back what an entry's page showed (lib/set-entry.js); written below, where its states are.
+  const openSetRef = useRef(null);
   const freshFinishRef = useRef(null);
-  const [mode, setMode] = useState('quick');
+  const openedSet = initialView === reloaded?.view ? reloaded.set : null;
+  const [mode, setMode] = useState(openedSet?.mode || 'quick');
   // Seed from /wiki/<subject>/<topic> so a shared article link opens directly
   // on that article instead of the wiki index.
   const _wikiEntry = typeof window !== 'undefined' ? parseWikiPath(window.location.pathname) : { subject: null, topic: null };
-  const [subject, setSubject] = useState(_wikiEntry.subject || notesRetryTarget?.subject || 'all');
-  const [topic, setTopic] = useState(_wikiEntry.topic || notesRetryTarget?.topic || null);
+  const [subject, setSubject] = useState(_wikiEntry.subject || notesRetryTarget?.subject || openedSet?.subject || 'all');
+  const [topic, setTopic] = useState(_wikiEntry.topic || notesRetryTarget?.topic || openedSet?.topic || null);
   const notesReturnRef = useRef(notesReturnFrom(typeof window === 'undefined' ? null : window.history?.state));
   // A reload (a phone drops a tab it needs the memory of) opens where the entry was left.
   const [openedAt] = useState(() => { const top = keptTop(initialView); return top ? { view: initialView, top } : null; });
@@ -608,8 +614,8 @@ export default function App() {
   const [videoSubject, setVideoSubject] = useState(null);
   // The wrap-up page's subject and display name (exam-wrapups.js). Set by
   // the topic screen's card or Home's strip right before the view opens.
-  const [wrapup, setWrapup] = useState({ subject: null, name: '' });
-  const [practiceMode, setPracticeModeRaw] = useState('all');
+  const [wrapup, setWrapup] = useState({ subject: openedSet?.subject || null, name: openedSet?.wrapName || '' });
+  const [practiceMode, setPracticeModeRaw] = useState(openedSet?.practiceMode || 'all');
   // Choosing a curated pool (bookmarks / weak / wrong) is a whole-library
   // intent, and those pools ignore the subject filter entirely. But a subject
   // left over from an earlier session made normalizePracticeMode strip the
@@ -864,6 +870,8 @@ export default function App() {
           // So do the place on the page (lib/entry-place.js) and what was opened there (hooks/useEntryState.js).
           vmxKey: null,
           vmxOpen: back?.open || null,
+          // And what a page without an address shows, which that page writes itself (lib/set-entry.js).
+          vmxSet: null,
           // The page this one was opened from, as it was left: its own back control returns there, as Back does.
           vmxBack: { view: previous, top: Math.round(window.scrollY), open: window.history.state?.vmxOpen || null },
         };
@@ -1008,13 +1016,14 @@ export default function App() {
         withTransition(() => setViewRaw('home'));
         return;
       }
+      const set = setIn(event.state, next);
       if (viewRef.current === 'exam' && next !== 'exam') {
         // The app's own dialog is async, and popstate can't be un-fired, so
         // put the exam entry back straight away and only navigate once they
         // say yes. Staying put then needs no further history work.
         try {
           window.history.pushState(
-            { ...(window.history.state || {}), vmxView: 'exam', vmxKey: null, vmxOpen: null },
+            { ...(window.history.state || {}), vmxView: 'exam', vmxKey: null, vmxOpen: null, vmxSet: null },
             '',
           );
         } catch {}
@@ -1029,7 +1038,7 @@ export default function App() {
           if (!writeInflightRef.current?.()) return;
           setVideoSubject(nextVideoSubject);
           viewRef.current = next;
-          withTransition(() => setViewRaw(next));
+          withTransition(() => { openSetRef.current?.(set); setViewRaw(next); });
           // Drop the guard entry pushed above. Left in place it carried the
           // exam's state under this screen, so the next Back did nothing.
           try { window.history.back(); } catch {}
@@ -1038,7 +1047,7 @@ export default function App() {
       }
       setVideoSubject(nextVideoSubject);
       viewRef.current = next;
-      withTransition(() => setViewRaw(next));
+      withTransition(() => { openSetRef.current?.(set); setViewRaw(next); });
       setHistoryTick((n) => n + 1);
     };
     window.addEventListener('popstate', onPopState);
@@ -1243,14 +1252,14 @@ export default function App() {
   // Exam config (read by startExam to assemble the pool + timer budget).
   // Moved ABOVE useExamSession hook 2026-05-27 because the hook reads
   // useTimer + timePerQ at construction time.
-  const [numQuestions, setNumQuestions] = useState(10);
-  const [useTimer, setUseTimer] = useState(true);
+  const [numQuestions, setNumQuestions] = useState(openedSet?.numQuestions || 10);
+  const [useTimer, setUseTimer] = useState(openedSet?.useTimer ?? true);
   // For the Back guard's exit dialog, which lives in a listener set up once.
   const useTimerRef = useRef(useTimer);
   useTimerRef.current = useTimer;
-  const [timePerQ, setTimePerQ] = useState(60);
+  const [timePerQ, setTimePerQ] = useState(openedSet?.timePerQ || 60);
   // 'all' (default) | 'mcq' (auto-graded only) | 'writing' (essay+short only)
-  const [questionCategory, setQuestionCategory] = useState('all');
+  const [questionCategory, setQuestionCategory] = useState(openedSet?.questionCategory || 'all');
   // Practice-mode instant feedback: reveal ✓/✗ + q.explain right after
   // answering instead of waiting for submit. Exam mode ignores this.
   // Remembered across sessions since 5.126.2: the lecturer block offers the
@@ -2097,14 +2106,14 @@ export default function App() {
   // the next screen said 302, then served at most 158. It is cleared on
   // leaving the config screen by any route, so an ordinary practice run that
   // follows can never inherit the panic ranking.
-  const [panicPending, setPanicPending] = useState(false);
+  const [panicPending, setPanicPending] = useState(openedSet?.panicPending || false);
   // The config screen's ข้อที่ใช้ row: past papers only, for this visit. The
   // topic screen's ข้อสอบเก่า switch arms it with a topic tap, as a Panic card
   // arms panicPending, and it is cleared the same way: a Home card, an exam or
   // the sidebar's โหมดสอบ opened afterwards starts from every question. Like
   // the type picker, it applies only where its row is on screen
   // (pastOnlyShown), so it can never narrow a curated pool unseen.
-  const [pastOnly, setPastOnly] = useState(false);
+  const [pastOnly, setPastOnly] = useState(openedSet?.pastOnly || false);
   // Cleared on leaving the config screen by ANY route — back, home, a card on
   // the home screen that opens config for something else — rather than only
   // when a set starts. startExam reads it before the view changes, so a panic
@@ -2112,6 +2121,23 @@ export default function App() {
   useEffect(() => {
     if (view !== 'config') { setPanicPending(false); setPastOnly(false); }
   }, [view]);
+  // The subject's page and the set-up page have no address, so their history entry keeps what they show
+  // (lib/set-entry.js). Another page changes the subject for itself, and Back must not open that one's.
+  useEffect(() => {
+    keepSet(view, {
+      subject: view === 'wrapup' ? wrapup.subject : subject, topic, practiceMode, mode, numQuestions, useTimer, timePerQ,
+      questionCategory, instantFeedback, pastOnly, panicPending, ...(view === 'wrapup' ? { wrapName: wrapup.name } : {}),
+    });
+  }, [view, subject, topic, practiceMode, mode, numQuestions, useTimer, timePerQ, questionCategory, instantFeedback, pastOnly, panicPending, wrapup]);
+  openSetRef.current = (set) => {
+    if (!set) return;
+    setSubject(set.subject); setTopic(set.topic);
+    setPracticeModeRaw(set.practiceMode || 'all'); setMode(set.mode || 'quick');
+    setNumQuestions(set.numQuestions || 10); setUseTimer(set.useTimer ?? true); setTimePerQ(set.timePerQ || 60);
+    setQuestionCategory(set.questionCategory || 'all'); setInstantFeedback(set.instantFeedback ?? true);
+    setPastOnly(Boolean(set.pastOnly)); setPanicPending(Boolean(set.panicPending));
+    if (set.wrapName != null) setWrapup({ subject: set.subject, name: set.wrapName });
+  };
 
   const configPracticeMode = normalizePracticeMode(practiceMode, subject, false);
   // The ข้อที่ใช้ row is drawn for the plain pools only, and the choice counts

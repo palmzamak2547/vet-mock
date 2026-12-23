@@ -146,3 +146,73 @@ test("the student's own scroll wins over the place a page is going back to", asy
   await page.waitForTimeout(700);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+// A subject's page, the set-up page, the notes and the profile have no address (src/lib/set-entry.js).
+const SUBJECT = 'อายุรศาสตร์สุกร';
+async function openSubject(page) {
+  await page.goto('/app/study');
+  await main(page).getByRole('button', { name: new RegExp(`^${SUBJECT}`) }).first().click();
+  await expect(main(page)).toContainText(`${SUBJECT}, เลือกเฉพาะหัวข้อที่จะสอบ`);
+  await expect(main(page)).toBeFocused();
+}
+
+test("Back to a subject's page after an article of another subject: still that subject", async ({ page }) => {
+  await openSubject(page);
+  await page.keyboard.press('Control+k');
+  await page.getByRole('dialog').getByRole('combobox').fill('newcastle disease');
+  await page.getByRole('option').filter({ hasText: 'VetWiki' }).first().click();
+  await expect(page).toHaveURL(/\/wiki\/avian-medicine\//);
+  await expect(main(page).getByRole('heading', { level: 1 })).toBeVisible();
+  await page.goBack();
+  await expect(main(page)).toContainText(`${SUBJECT}, เลือกเฉพาะหัวข้อที่จะสอบ`);
+});
+
+test('a reload keeps the subject, the set-up page and what was chosen on it; Back after a reload finds them too', async ({ page }) => {
+  await openSubject(page);
+  await page.goto('/'); // the address typed again asks for Home
+  await homeDone(page);
+  await openSubject(page);
+  await page.reload();
+  await expect(main(page)).toContainText(`${SUBJECT}, เลือกเฉพาะหัวข้อที่จะสอบ`);
+  await main(page).getByRole('button', { name: /^ฝึกข้อสอบ .+ ข้อ/ }).first().click();
+  const start = main(page).getByRole('button', { name: /^เริ่มฝึก/ });
+  await expect(start).toBeEnabled();
+  const adjust = main(page).getByRole('button', { name: 'ปรับเอง' });
+  if (await adjust.getAttribute('aria-expanded') === 'false') await adjust.click();
+  await main(page).getByRole('button', { name: /^ขั้น 2/ }).or(main(page).getByRole('radio', { name: /^ขั้น 2/ })).first().click();
+  const summary = main(page).locator('#vmx-config-summary');
+  await expect(summary).toContainText('วินาทีต่อข้อ');
+  const [title, chosen] = [await main(page).locator('.vmx-config-context, h1 + *').first().innerText(), await start.innerText()];
+  await page.reload();
+  await expect(summary).toContainText('วินาทีต่อข้อ');
+  await expect(main(page)).toContainText(title);
+  await expect(start).toHaveText(chosen);
+
+  await start.click();
+  await expect(page.locator('.vmx-question-card')).toBeVisible();
+  await page.reload();
+  await expect(main(page).getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ })).toBeVisible();
+  await page.goBack();
+  await expect(main(page)).toContainText(title);
+  await expect(start).toHaveText(chosen);
+});
+
+test('a reload keeps the notes on their topic, and the profile', async ({ page }) => {
+  await openSubject(page);
+  await main(page).getByRole('button', { name: /^สรุป/ }).nth(1).click();
+  const heading = main(page).getByRole('heading', { level: 1 });
+  await expect.poll(() => page.evaluate(() => window.history.state.vmxNotesTopic)).toBeTruthy();
+  const [topic, words] = [await page.evaluate(() => window.history.state.vmxNotesTopic), await heading.innerText()];
+  await page.reload();
+  await expect(heading).toHaveText(words);
+  expect(await page.evaluate(() => window.history.state.vmxNotesTopic)).toBe(topic);
+  await page.goBack();
+  await expect(main(page)).toContainText(`${SUBJECT}, เลือกเฉพาะหัวข้อที่จะสอบ`);
+
+  await page.getByRole('navigation', { name: 'เมนูหลัก' }).filter({ visible: true }).getByRole('button', { name: 'โปรไฟล์' }).click();
+  await expect.poll(() => page.evaluate(() => window.history.state.vmxView)).toBe('profile');
+  const name = await heading.innerText();
+  await page.reload();
+  await expect(heading).toHaveText(name);
+  expect(await page.evaluate(() => window.history.state.vmxView)).toBe('profile');
+});
