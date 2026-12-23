@@ -97,6 +97,7 @@
 .rs-l-btn-sm {
   font-size: 15px;
   padding: 0 18px;
+  white-space: nowrap;
 }
 .rs-l-btn-lg {
   min-height: 52px;
@@ -196,13 +197,14 @@
   background: var(--rs-line);
 }
 .rs-l-nav {
+  --rs-navi: 118px; /* one link's width: the marker behind the open chapter moves by it */
   position: relative;
   display: flex;
   margin: 0 auto;
 }
 .rs-l-navi {
   position: relative;
-  width: 118px;
+  width: var(--rs-navi);
   height: 48px;
   display: flex;
   align-items: center;
@@ -210,6 +212,7 @@
   color: var(--rs-ink);
   font-size: 14px;
   text-decoration: none;
+  white-space: nowrap;
   opacity: 0.72;
   transition: opacity 180ms var(--rs-landing-ease);
 }
@@ -225,7 +228,7 @@
   position: absolute;
   left: 0;
   top: 6px;
-  width: 118px;
+  width: var(--rs-navi);
   height: 36px;
   border-radius: 10px;
   background: var(--rs-surface-2);
@@ -233,10 +236,10 @@
   transition: transform 300ms var(--rs-landing-ease), opacity 180ms;
 }
 .rs-landing[data-chapter='1'] .rs-l-nav-ind { opacity: 1; transform: translateX(0); }
-.rs-landing[data-chapter='2'] .rs-l-nav-ind { opacity: 1; transform: translateX(118px); }
-.rs-landing[data-chapter='3'] .rs-l-nav-ind { opacity: 1; transform: translateX(236px); }
-.rs-landing[data-chapter='4'] .rs-l-nav-ind { opacity: 1; transform: translateX(354px); }
-.rs-landing[data-chapter='5'] .rs-l-nav-ind { opacity: 1; transform: translateX(472px); }
+.rs-landing[data-chapter='2'] .rs-l-nav-ind { opacity: 1; transform: translateX(var(--rs-navi)); }
+.rs-landing[data-chapter='3'] .rs-l-nav-ind { opacity: 1; transform: translateX(calc(2 * var(--rs-navi))); }
+.rs-landing[data-chapter='4'] .rs-l-nav-ind { opacity: 1; transform: translateX(calc(3 * var(--rs-navi))); }
+.rs-landing[data-chapter='5'] .rs-l-nav-ind { opacity: 1; transform: translateX(calc(4 * var(--rs-navi))); }
 .rs-l-header-tools {
   position: relative;
   display: flex;
@@ -279,7 +282,12 @@
 .rs-l-show-phone {
   display: none;
 }
-@media (max-width: 1100px) {
+@media (max-width: 1360px) {
+  .rs-l-nav {
+    --rs-navi: 104px; /* at 118 the button at the end of the bar broke onto two lines; the longest link is 100 */
+  }
+}
+@media (max-width: 1279px) {
   .rs-l-nav {
     display: none;
   }
@@ -1033,15 +1041,25 @@
 .rs-story[data-variant='desktop'] .rs-l-device-c { left: 0; top: 344px; width: 480px; height: 22px; border-radius: 0 0 14px 14px; }
 .rs-story[data-variant='desktop'] .rs-l-device-d { left: 200px; top: 344px; width: 80px; height: 8px; border-top: none; border-radius: 0 0 8px 8px; }
 
-/* ---------- phone board (390 x 844) ---------- */
-.rs-story[data-variant='phone'] [data-rs='hero'] { left: 16px; right: 16px; top: 132px; }
-.rs-story[data-variant='phone'] .rs-l-hero-eyebrow { font-size: 12px; }
+/* ---------- phone board (390 x 844) ----------
+   The board is scaled to fit, and a phone's browser bars leave about 664 px of height, so it is drawn at
+   0.79: 14 px read as 11 and a 48 px button stood 38 tall beside 40 px of unused margin. What a visitor
+   reads or presses takes its size back (--rs-up) and the width of the screen (--rs-edge, how far the
+   screen reaches past the board, as a negative inset). The drawn panels stay to scale. */
+.rs-story[data-variant='phone'] {
+  --rs-inv: calc(1 / var(--rs-s));
+  --rs-up: max(1, var(--rs-inv));
+  --rs-mid: calc(1 + (var(--rs-up) - 1) * .4); /* the two result cards: as much as their height has room for */
+  --rs-edge: min(0px, calc((390px - 100vw * var(--rs-inv)) / 2));
+}
+.rs-story[data-variant='phone'] [data-rs='hero'] { left: calc(var(--rs-edge) + 16px * var(--rs-up)); right: calc(var(--rs-edge) + 16px * var(--rs-up)); top: 132px; }
+.rs-story[data-variant='phone'] .rs-l-hero-eyebrow { font-size: calc(12.5px * var(--rs-up)); }
 .rs-story[data-variant='phone'] .rs-l-hero-title { margin-top: 16px; font-size: 36px; }
-.rs-story[data-variant='phone'] .rs-l-hero-lead { margin-top: 18px; font-size: 16px; }
-.rs-story[data-variant='phone'] .rs-l-hero-actions { flex-direction: column; gap: 10px; width: 100%; margin-top: 26px; }
-.rs-story[data-variant='phone'] .rs-l-hero-actions .rs-l-btn { min-height: 48px; font-size: 16px; }
-.rs-story[data-variant='phone'] [data-rs='heroNote'] { left: 16px; right: 16px; bottom: 68px; text-align: center; font-size: 11px; line-height: 1.5; }
-.rs-story[data-variant='phone'] [data-rs='cue'] { left: 80px; right: 80px; bottom: 8px; justify-content: center; gap: 10px; font-size: 13px; }
+.rs-story[data-variant='phone'] .rs-l-hero-lead { margin-top: 18px; font-size: calc(16px * var(--rs-up)); max-width: none; }
+.rs-story[data-variant='phone'] .rs-l-hero-actions { flex-direction: column; gap: calc(10px * var(--rs-up)); width: 100%; margin-top: 26px; }
+.rs-story[data-variant='phone'] .rs-l-hero-actions .rs-l-btn { min-height: calc(48px * var(--rs-up)); font-size: calc(16px * var(--rs-up)); }
+.rs-story[data-variant='phone'] [data-rs='heroNote'] { left: calc(var(--rs-edge) + 16px); right: calc(var(--rs-edge) + 16px); bottom: calc(24px + 44px * var(--rs-up)); text-align: center; font-size: calc(12.5px * var(--rs-up)); line-height: 1.5; }
+.rs-story[data-variant='phone'] [data-rs='cue'] { left: 80px; right: 80px; bottom: 8px; justify-content: center; gap: 10px; min-height: calc(44px * var(--rs-up)); font-size: calc(14px * var(--rs-up)); }
 /* The stack is as tall as its tallest panel (about 290 to 305 px); it sits centred in the space below
    the caption, as the design's 250 px stack did (centre about 550). */
 .rs-story[data-variant='phone'] .rs-story-persp { perspective: 1200px; perspective-origin: 195px 548px; }
@@ -1069,19 +1087,22 @@
 .rs-story[data-variant='phone'] .rs-l-design dt { font-size: 11px; }
 .rs-story[data-variant='phone'] .rs-l-design-note { margin: 10px 14px 14px; font-size: 11px; padding: 7px 9px; }
 .rs-story[data-variant='phone'] .rs-l-chip { font-size: 11px; padding: 3px 7px; }
-.rs-story[data-variant='phone'] .rs-l-cap { left: 16px; top: 84px; width: 358px; }
-.rs-story[data-variant='phone'] .rs-l-eyebrow { font-size: 12px; }
+.rs-story[data-variant='phone'] .rs-l-cap { left: calc(var(--rs-edge) + 16px * var(--rs-up)); top: max(84px, calc(76px * var(--rs-up))); width: calc(390px - 2 * var(--rs-edge) - 32px * var(--rs-up)); }
+.rs-story[data-variant='phone'] .rs-l-eyebrow { font-size: calc(12.5px * var(--rs-up)); }
 .rs-story[data-variant='phone'] .rs-l-cap-title { margin-top: 10px; font-size: 28px; }
-.rs-story[data-variant='phone'] .rs-l-cap-body { margin-top: 12px; font-size: 15px; line-height: 1.6; }
-.rs-story[data-variant='phone'] .rs-l-checks { margin-top: 14px; font-size: 13px; gap: 8px; }
+.rs-story[data-variant='phone'] .rs-l-cap-body { margin-top: 12px; font-size: calc(15px * var(--rs-up)); line-height: 1.6; }
+.rs-story[data-variant='phone'] .rs-l-checks { margin-top: 14px; font-size: calc(13px * var(--rs-up)); gap: 8px; }
 .rs-story[data-variant='phone'] .rs-l-checks li { padding: 6px 10px; }
+/* Up to 650 px of height the three ticks, which repeat the sentence above them, would lie on the drawn phone. */
+@media (max-height: 650px) { .rs-story[data-variant='phone'] .rs-l-checks { display: none; } }
+@media (max-height: 600px) { .rs-story[data-variant='phone'] { --rs-mid: calc(1 + (var(--rs-up) - 1) * .2); } }
 /* The accuracy card ends inside the board in both languages (the English card ran 16 px past its
    bottom edge, cutting its own border): a tighter CI block and spacing, nothing dropped. */
-.rs-story[data-variant='phone'] [data-rs='fold'] { left: 16px; top: 414px; width: 358px; padding: 16px 20px; border-radius: 14px; }
+.rs-story[data-variant='phone'] [data-rs='fold'] { top: 414px; left: calc(var(--rs-edge) + 16px * var(--rs-up)); width: calc(390px - 2 * var(--rs-edge) - 32px * var(--rs-up)); padding: 16px 20px; border-radius: 14px; }
 .rs-story[data-variant='phone'] .rs-l-fold-title { margin-top: 6px; font-size: 22px; }
-.rs-story[data-variant='phone'] .rs-l-fold-body { margin-top: 8px; font-size: 14px; line-height: 1.55; }
+.rs-story[data-variant='phone'] .rs-l-fold-body { margin-top: 8px; font-size: calc(14px * var(--rs-mid)); line-height: 1.55; }
 .rs-story[data-variant='phone'] .rs-l-ci { height: 106px; margin-top: 10px; }
-.rs-story[data-variant='phone'] .rs-l-ci-row { font-size: 12px; }
+.rs-story[data-variant='phone'] .rs-l-ci-row { font-size: calc(12px * var(--rs-mid)); }
 .rs-story[data-variant='phone'] .rs-l-ci-row2 { top: 40px; }
 .rs-story[data-variant='phone'] .rs-l-ci-line { top: 23px; }
 .rs-story[data-variant='phone'] .rs-l-ci-tick { top: 18px; }
@@ -1090,20 +1111,20 @@
 .rs-story[data-variant='phone'] .rs-l-ci-bar { top: 62px; }
 .rs-story[data-variant='phone'] .rs-l-ci-axis { top: 84px; height: 22px; font-size: 10px; }
 .rs-story[data-variant='phone'] .rs-l-ci-axis span { top: 5px; }
-.rs-story[data-variant='phone'] .rs-l-fold-n { height: 20px; margin-top: 6px; font-size: 13px; }
-.rs-story[data-variant='phone'] .rs-l-fold-math { margin-top: 6px; font-size: 12px; gap: 2px; }
-.rs-story[data-variant='phone'] .rs-l-legend { margin-top: 10px; gap: 14px; font-size: 12px; }
-.rs-story[data-variant='phone'] .rs-l-fold-note { margin-top: 8px; font-size: 11px; line-height: 1.5; }
-.rs-story[data-variant='phone'] [data-rs='rcard'] { left: 16px; top: 300px; width: 358px; padding: 18px 20px; border-radius: 14px; }
-.rs-story[data-variant='phone'] .rs-l-rcard-title { margin-top: 6px; font-size: 16px; }
+.rs-story[data-variant='phone'] .rs-l-fold-n { height: 20px; margin-top: 6px; font-size: calc(13px * var(--rs-mid)); }
+.rs-story[data-variant='phone'] .rs-l-fold-math { margin-top: 6px; font-size: calc(12px * var(--rs-mid)); gap: 2px; }
+.rs-story[data-variant='phone'] .rs-l-legend { margin-top: 10px; gap: 14px; font-size: calc(12px * var(--rs-mid)); }
+.rs-story[data-variant='phone'] .rs-l-fold-note { margin-top: 8px; font-size: calc(11px * var(--rs-mid)); line-height: 1.5; }
+.rs-story[data-variant='phone'] [data-rs='rcard'] { top: 300px; left: calc(var(--rs-edge) + 16px * var(--rs-up)); width: calc(390px - 2 * var(--rs-edge) - 32px * var(--rs-up)); padding: 18px 20px; border-radius: 14px; }
+.rs-story[data-variant='phone'] .rs-l-rcard-title { margin-top: 6px; font-size: calc(16px * var(--rs-mid)); }
 .rs-story[data-variant='phone'] .rs-l-rcard-big { margin-top: 8px; }
 .rs-story[data-variant='phone'] .rs-l-rcard-est { font-size: 52px; }
-.rs-story[data-variant='phone'] .rs-l-rcard-ci { font-size: 16px; }
-.rs-story[data-variant='phone'] .rs-l-rcard-count { margin: 6px 0 12px; font-size: 13px; }
+.rs-story[data-variant='phone'] .rs-l-rcard-ci { font-size: calc(16px * var(--rs-mid)); }
+.rs-story[data-variant='phone'] .rs-l-rcard-count { margin: 6px 0 12px; font-size: calc(13px * var(--rs-mid)); }
 .rs-story[data-variant='phone'] .rs-l-prov-win { margin-top: 12px; }
-.rs-story[data-variant='phone'] .rs-l-prov { padding: 8px 10px; font-size: 11px; }
+.rs-story[data-variant='phone'] .rs-l-prov { padding: 8px 10px; font-size: calc(11px * var(--rs-mid)); }
 .rs-story[data-variant='phone'] .rs-l-methods { margin-top: 14px; padding-top: 12px; }
-.rs-story[data-variant='phone'] .rs-l-methods p { font-size: 13px; line-height: 1.55; }
+.rs-story[data-variant='phone'] .rs-l-methods p { font-size: calc(13px * var(--rs-mid)); line-height: 1.55; }
 .rs-story[data-variant='phone'] .rs-l-device { left: 75px; top: 380px; width: 240px; height: 360px; }
 .rs-story[data-variant='phone'] .rs-l-device-a { left: 0; top: 0; width: 240px; height: 360px; border-radius: 34px; }
 .rs-story[data-variant='phone'] .rs-l-device-b { left: 15px; top: 20px; width: 210px; height: 320px; border-radius: 16px; }
@@ -1391,10 +1412,10 @@
 .rs-papers-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px;
+  gap: 0 18px;
 }
 .rs-papers-links a {
-  min-height: 32px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
 }
@@ -1486,15 +1507,15 @@
   margin: 0;
   font-size: clamp(44px, 7vw, 96px);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.32; /* the tone marks of one line stood on the vowels under the line above */
   max-width: 1240px;
 }
 .rs-l-wm {
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
-  padding: 0.14em 0.02em 0.2em;
-  margin: -0.14em -0.02em -0.2em;
+  padding: 0.2em 0.02em 0.24em;
+  margin: -0.2em -0.02em -0.24em;
 }
 .rs-l-w {
   display: inline-block;
@@ -1546,7 +1567,7 @@
 .rs-l-footer-base a {
   color: var(--rs-ink);
   text-decoration: none;
-  min-height: 36px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   opacity: 0.8;

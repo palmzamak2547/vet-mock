@@ -113,7 +113,7 @@ a.ask-row:hover .ask-name { color: var(--verd); }
 :root[data-theme="dark"] .alm-c.is-deep .alm-v { background: rgb(var(--heat-rgb) / calc(.74 + (var(--v, 0) - .55) * .58)); }
 .alm-c.is-deep { color: var(--heat-ink); }
 .alm-none, .alm-word { min-width: 40px; height: 30px; text-align: center; }
-.alm-none { color: var(--line-3); }
+.alm-none { color: var(--ink-3); }
 .alm-word { color: var(--ink-3); font: italic 400 12.5px/1 var(--serif); }
 .alm-avg { padding: 0 10px 0 14px; text-align: right; font: 600 14px/1 var(--sans); white-space: nowrap; }
 .alm thead .alm-avg { font: 500 14px/1.2 var(--mono); color: var(--ink-3); }

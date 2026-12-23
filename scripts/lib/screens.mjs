@@ -90,7 +90,7 @@ export const SITES = {
   },
   vca: {
     host: 'vca.vetmock.com', dir: 'vca', dist: 'vca/dist-screens', router: 'vca/src/router.js',
-    looks: ['plain'],
+    looks: ['plain'], clean: true,
     screens: [
       { id: 'first-visit', name: 'home', path: '/', as: 'visitor' },
       { id: 'home', path: '/' },
@@ -118,7 +118,7 @@ export const SITES = {
   },
   ai: {
     host: 'ai.vetmock.com', dir: 'ai', dist: 'ai/dist', router: null, // one page, no router: its states are its screens
-    looks: ['plain'],
+    looks: ['plain'], clean: true,
     screens: [
       { id: 'wall', path: '/', as: 'visitor' },
       { id: 'chat-empty', path: '/' },
@@ -130,7 +130,7 @@ export const SITES = {
   },
   research: {
     host: 'research.vetmock.com', dir: 'research', dist: 'research/dist', router: 'research/src/router.js',
-    looks: ['plain'],
+    looks: ['plain'], clean: true,
     screens: [
       { id: 'landing', path: '/', as: 'visitor' },
       { id: 'welcome', name: 'projects', path: '/app', as: 'visitor' },

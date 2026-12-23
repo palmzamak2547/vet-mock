@@ -149,7 +149,7 @@ const ROWS = [
   ['ws.projects.chooseFile', 'เลือกไฟล์', 'Choose a file'],
   ['ws.projects.dropNote', 'ไม่ต้องแก้ไฟล์ก่อน ปี พ.ศ. เลขไทย ช่องว่างเกิน และค่าที่หายไป จะถูกตรวจให้ และคุณจะเห็นทุกการแปลงก่อนนำเข้า', 'No need to clean the file first. Buddhist Era years, Thai digits, extra spaces and missing values are checked for you, and you see every change before import.'],
   ['ws.projects.newNameLabel', 'หรือตั้งชื่อโปรเจกต์ก่อน แล้วนำเข้าไฟล์ทีหลัง', 'Or name the project now and import a file later'],
-  ['ws.projects.newNamePlaceholder', 'เช่น สำรวจความชุก brucellosis 2569', 'For example: brucellosis prevalence survey 2026'],
+  ['ws.projects.newNamePlaceholder', 'เช่น ความชุก brucellosis 2569', 'For example: brucellosis prevalence survey 2026'],
   ['ws.projects.create', 'สร้าง', 'Create'],
   ['ws.projects.openFile', 'เปิดไฟล์โปรเจกต์ (.vmresearch.json)', 'Open a project file (.vmresearch.json)'],
   ['ws.projects.deviceTitle', 'เครื่องนี้', 'This device'],

@@ -11,12 +11,13 @@
 //   --night[=<n>]  tonight's rounds from the registry instead of the options above
 //   --at=<ISO>     pin the page's clock and its dice and hold the motion still, so two pictures of one
 //                  build are the same picture (what scripts/screens-diff.mjs compares)
+//   --strict       read the sites marked clean in the registry with the detectors, and fail on anything they find
 //   --root=<dir>   take the built sites from another checkout (the "before" of a comparison)
 //   --with=<file>  a module exporting route(context), for a machine that has to answer some hosts itself
 //
 // Output: <out>/<site>/<size>-<scheme>-<look>-<engine>/<screen>.png and <out>/screens.json, one row a
-// screen: its picture, how long it took, its console errors and what the detectors found. It reports and
-// gates nothing: it fails only when a screen could not be opened at all.
+// screen: its picture, how long it took, its console errors and what the detectors found. It fails when
+// a screen could not be opened at all and, with --strict, when a screen of a clean site has a finding.
 import { spawnSync } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
@@ -44,7 +45,8 @@ const ROOT = path.resolve(opt('root', HERE));
 const OUT = path.resolve(opt('out', path.join(HERE, 'test-results', 'screens')));
 const ONLY = opt('only', '').split(',').filter(Boolean);
 const AT = opt('at', '');
-const SCAN = has('scan');
+const STRICT = has('strict');
+const scans = (site) => has('scan') || (STRICT && SITES[site].clean);
 const DAY = Math.floor(Date.now() / 86_400_000);
 const READY_MS = 20_000;
 
@@ -135,7 +137,7 @@ async function look(page, screen, round, base, made, said) {
     }
     writeFileSync(path.join(dir, `${screen.id}.png`), shot);
   } catch (error) { row.failed ??= String(error.message).split('\n')[0]; }
-  if (SCAN) {
+  if (scans(round.site)) {
     row.findings.push(...await page.evaluate(D.scanPage, { touch: size.touch }).catch(() => []));
     row.findings.push(...await page.evaluate(D.scanUnderBars).catch(() => []));
     row.findings.push(...(await page.evaluate(D.scanContrast, {}).catch(() => ({ findings: [] }))).findings);
@@ -247,4 +249,9 @@ for (const round of rounds) {
 const failed = rows.filter((r) => r.failed);
 writeFileSync(path.join(OUT, 'screens.json'), `[\n${rows.map((r) => JSON.stringify(r)).join(',\n')}\n]\n`);
 for (const r of failed) console.error(`screens: ${r.site} ${r.screen} (${r.size} ${r.scheme} ${r.engine}): ${r.failed}`);
-process.exit(failed.length ? 1 : 0);
+const unclean = !STRICT ? [] : rows.filter((r) => SITES[r.site].clean).flatMap((r) => {
+  const where = `${r.site} ${r.screen} (${r.size}, ${r.scheme})`;
+  return [...(r.failed ? [`${where}: ${r.failed}`] : []), ...r.findings.map((f) => `${where}: ${f.detector}, ${f.detail}: ${f.a?.sig || ''} "${(f.a?.text || '').slice(0, 60)}"`)];
+});
+for (const line of unclean) console.error(`not clean: ${line}`);
+process.exit(failed.length || unclean.length ? 1 : 0);

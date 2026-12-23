@@ -232,11 +232,11 @@ html[data-lock] { overflow: hidden; scrollbar-gutter: stable; }
 .composer.has-ghost textarea::placeholder { color: transparent; }
 .composer.has-text .composer-ghost, .composer.has-image .composer-ghost, .composer.is-listening .composer-ghost { visibility: hidden; }
 .composer textarea:focus-visible { outline: none; }
-.composer-row { display: flex; align-items: center; padding: 4px 10px 10px 8px; gap: 4px; }
-.composer-tools { display: flex; gap: 2px; }
+.composer-row { display: flex; align-items: center; padding: 2px 8px 8px 6px; gap: 8px; }
+.composer-tools { display: flex; gap: 4px; }
 .tool {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
   display: grid;
   place-items: center;
@@ -252,8 +252,8 @@ html[data-lock] { overflow: hidden; scrollbar-gutter: stable; }
 @media (hover: hover) and (pointer: fine) { .tool:hover { color: var(--text); background: color-mix(in srgb, var(--text) 7%, transparent); } }
 .send {
   margin-left: auto;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--r-pill);
   display: grid;
   place-items: center;
@@ -267,7 +267,6 @@ html[data-lock] { overflow: hidden; scrollbar-gutter: stable; }
 /* the call button (an empty box): the same pill; on the landing page a ring breathes out
    from it three times, then rests (WCAG 2.2.2) */
 .send { position: relative; }
-.send.is-voice { width: 44px; }
 .send.is-voice.is-off { background: color-mix(in srgb, var(--accent) 38%, transparent); }
 .mode-landing .send.is-voice:not(.is-off)::after {
   content: '';
@@ -418,7 +417,8 @@ html[data-lock] { overflow: hidden; scrollbar-gutter: stable; }
   border-radius: 5px;
   transition: background-color var(--dur-quick) var(--ease-out);
 }
-.cite::after { content: ''; position: absolute; inset: -12px -6px; } /* touch target */
+.cite::after { content: ''; position: absolute; inset: -13px; } /* touch target, 45 px */
+.cite + .cite { margin-left: 8px; }
 /* Not displayed until hover: hidden text stays out of selection, copy and
    innerText, and a hidden card near the edge cannot widen a phone's page
    (visibility: hidden still counts as overflow, and a phone then zooms out
@@ -577,8 +577,8 @@ html[data-lock] { overflow: hidden; scrollbar-gutter: stable; }
 
 .msg-actions { display: flex; gap: 2px; margin-top: var(--s2); margin-left: -8px; }
 .act {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
   display: grid;
   place-items: center;
@@ -715,7 +715,7 @@ html[data-lock] { overflow: hidden; scrollbar-gutter: stable; }
 .btn:active:not(:disabled) { transform: scale(0.96); }
 .btn:disabled { opacity: 0.5; cursor: default; font-variant-numeric: tabular-nums; }
 .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
-.link { color: var(--accent); font-size: 14px; min-height: 36px; text-decoration: underline; text-underline-offset: 3px; }
+.link { color: var(--accent); font-size: 14px; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 .link.danger { color: var(--warn); }
 .action { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
 .action-say { flex: 1; line-height: 1.5; }
@@ -809,7 +809,7 @@ html[data-lock] { overflow: hidden; scrollbar-gutter: stable; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: var(--r-pill);
   border: 1px solid var(--line);
@@ -827,16 +827,16 @@ html[data-lock] { overflow: hidden; scrollbar-gutter: stable; }
 .paper-title { color: var(--text); font-weight: 500; line-height: 1.5; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .paper-title:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .paper-meta { font-size: 13px; color: var(--text-3); }
-.paper .link { justify-self: start; min-height: 32px; }
+.paper .link { justify-self: start; }
 .paper-abs { margin: 4px 0 0; font-size: 14px; color: var(--text-2); line-height: 1.65; }
 
 .jump {
   position: absolute;
   left: 50%;
   top: -56px;
-  width: 40px;
-  height: 40px;
-  margin-left: -20px;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
   border-radius: var(--r-pill);
   display: grid;
   place-items: center;

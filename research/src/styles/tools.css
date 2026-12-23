@@ -25,9 +25,9 @@
 
 .rs-tl-exclusion { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--rs-line); }
 
-.rs-tl-levels > summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+.rs-tl-levels > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .rs-tl-levels .rs-table { min-width: 18rem; margin-top: 6px; }
-.rs-input--sm { min-height: 36px; padding: 4px 8px; }
+.rs-input--sm { padding: 4px 8px; }
 
 .rs-tl-examples { display: flex; flex-direction: column; gap: 0; }
 .rs-tl-example { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--rs-line); }
@@ -71,7 +71,16 @@
 .rs-tl-table2x2 .rs-tl-td-tot { background: var(--rs-surface); font-weight: 600; }
 .rs-tl-cell-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .rs-tl-cell-hint { font-size: 11px; color: var(--rs-ink-soft); font-family: var(--rs-mono); white-space: nowrap; }
-.rs-tl-input-cell { width: 100%; max-width: 6.5rem; text-align: right; min-height: 38px; }
+.rs-tl-input-cell { width: 100%; max-width: 6.5rem; text-align: right; min-height: var(--rs-tap, 44px); }
+/* On a phone the whole table fits: the second column of a 2x2 table used to sit past the card's edge. */
+@media (max-width: 560px) {
+  .rs-tl-table2x2 { table-layout: fixed; }
+  .rs-tl-table2x2 th, .rs-tl-table2x2 td { padding: 8px 5px; }
+  .rs-tl-table2x2 .rs-tl-th-side { width: 27%; overflow-wrap: anywhere; }
+  .rs-tl-table2x2 .rs-tl-td-tot { width: 15%; }
+  .rs-tl-input-cell { padding-inline: 8px; }
+  .rs-tl-cell-hint { font-family: inherit; font-size: 12px; line-height: 1.35; white-space: normal; }
+}
 
 .rs-tl-preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .rs-tl-preset-select { flex: 1 1 200px; max-width: 100%; font-size: 13px; }

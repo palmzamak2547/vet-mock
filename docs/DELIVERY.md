@@ -7,7 +7,7 @@ One page. Rules for branches and merging are in `docs/GITFLOW.md`, the CI detail
 
 | Step | What happens | Where |
 |---|---|---|
-| Draft pull request | Lints, unit suite, bundle budgets. Before and after pictures in one comment | `smoke-e2e.yml` (`build`), `screens.yml` |
+| Draft pull request | Lints, unit suite, bundle budgets. Before and after pictures in one comment; a fault on a screen of VCA, AI or Research fails the check `clean` | `smoke-e2e.yml` (`build`), `screens.yml` |
 | Ready | One build, every runner tests those bytes: Chromium, WebKit, Firefox, the database tests, the clock windows | `smoke-e2e.yml` |
 | Merge | The same checks on main; docs-only since the live commit runs no browser | `smoke-e2e.yml`, `ci-docs-only.mjs` |
 | Live | Vercel promotes main once `build` and `smoke` pass | Vercel |
@@ -41,6 +41,9 @@ data or a permission.
    and look at the pictures.
 
 The pictures on pull requests, the nightly look and the sweeps read that row; there is no second list.
+A site marked `clean` there has nothing left for the detectors (`tests/e2e/lib/defects.js`), and the pull
+request that adds a fault to one of its screens fails. The same reading by hand: `--strict` in place of `--scan`.
+Mark a new site `clean` from its first day.
 
 ## A new site
 

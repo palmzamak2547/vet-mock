@@ -12,8 +12,11 @@
 #   post      puts them under refs/screens/pr-<n> and writes the comment. It is a
 #             job of its own because it can write: it runs the script main has,
 #             never the pull request's
+#   clean     fails when a detector (tests/e2e/lib/defects.js) finds something on
+#             a screen of a site the list marks clean: VCA, AI and Research had
+#             nothing left on 23 Dec 2026, so whatever it names is new
 #
-# It gates nothing. It runs on a draft too, because there it competes with no
+# A look that changed gates nothing. It runs on a draft too, because there it competes with no
 # other runner; marking a draft ready starts nothing here, the pictures of that
 # commit exist. By hand: Actions, Screens, Run workflow, with a branch.
 name: Screens
@@ -42,6 +45,7 @@ jobs:
     timeout-minutes: 25
     outputs:
       sites: ${{ steps.touched.outputs.sites }}
+      unclean: ${{ steps.take.outputs.unclean }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -82,15 +86,17 @@ jobs:
         run: bash scripts/ci-browser.sh chromium
       - if: steps.touched.outputs.sites != ''
         name: Take the pictures
+        id: take
         env:
           SITES: ${{ steps.touched.outputs.sites }}
         run: |
           at=$(date -u +%Y-%m-%dT03:00:00Z)
-          side() { # <checkout> <folder>: a screen that will not open is a finding for the reader, not a failed run
-            node scripts/screens.mjs --root="$1" --out="$2" --build --at="$at" --site="$SITES" --size=phone --scheme=light,dark || true
-            node scripts/screens.mjs --root="$1" --out="$2-desktop" --at="$at" --site="$SITES" --size=desktop || true
+          side() { # <checkout> <folder> [--strict]: what is wrong is written down, so the pictures are still kept
+            node scripts/screens.mjs --root="$1" --out="$2" --build --at="$at" --site="$SITES" --size=phone --scheme=light,dark $3 2>&1 | tee -a "$2.log"
+            node scripts/screens.mjs --root="$1" --out="$2-desktop" --at="$at" --site="$SITES" --size=desktop $3 2>&1 | tee -a "$2.log"
           }
-          side ../before "$RUNNER_TEMP/before" & side . "$RUNNER_TEMP/after" & wait
+          side ../before "$RUNNER_TEMP/before" & side . "$RUNNER_TEMP/after" --strict & wait
+          { echo 'unclean<<END'; grep '^not clean: ' "$RUNNER_TEMP/after.log" | sort -u | head -60 || true; echo END; } >> "$GITHUB_OUTPUT"
           node scripts/screens-diff.mjs "$RUNNER_TEMP/before,$RUNNER_TEMP/before-desktop" "$RUNNER_TEMP/after,$RUNNER_TEMP/after-desktop" screens-out
           grep -v '^!\[' screens-out/summary.md >> "$GITHUB_STEP_SUMMARY"
       - if: steps.touched.outputs.sites != ''
@@ -100,6 +106,19 @@ jobs:
           path: screens-out
           retention-days: 14
           if-no-files-found: error
+
+  clean:
+    needs: pictures
+    if: needs.pictures.outputs.unclean != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          UNCLEAN: ${{ needs.pictures.outputs.unclean }}
+        run: |
+          printf '%s\n' "$UNCLEAN" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::error::A screen of a clean site has a fault. See it with: npm run screens -- --site=<site> --only=<screen> --build --strict"
+          exit 1
 
   post:
     needs: pictures
