@@ -244,3 +244,13 @@ test('the browsers wait for the bundle, and for the changed specs when a spec ch
   }
   assert.match(jobs.changes, /^      specs: \$\{\{ steps\.diff\.outputs\.specs \}\}$/m);
 });
+
+// 23 Dec 2026: a merge that touched package-lock.json had seven update pull requests rebased at once. Their runs
+// took all twenty runners, and main's run, which the deployment waits for, started its first job 5 minutes late
+// and stood in the queue for 17.
+test('an update pull request leaves runners for the run a deployment waits for', () => {
+  const cap = /^      max-parallel: \$\{\{ github\.event\.pull_request\.user\.login == 'dependabot\[bot\]' && (\d+) \|\| (\d+) \}\}$/m.exec(jobs.e2e);
+  assert.ok(cap, 'the e2e matrix is capped for Dependabot');
+  assert.ok(Number(cap[1]) <= 4, 'a few browsers at a time');
+  assert.ok(Number(cap[2]) >= Object.values(matrixCounts(workflow)).reduce((a, b) => a + b, 0), 'every other run keeps all its browsers side by side');
+});

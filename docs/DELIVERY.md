@@ -64,6 +64,10 @@ Measured on real runs. "Before" is six runs of 20 to 22 Dec 2026.
 |---|---|---|
 | One full run | 15.5 to 17.9 min | 11.1 to 12.9 min |
 | Runner time a run | 160 to 167 min | 139 to 154 min |
-| Merge to live, app change | 20.5 min (#463) | 12.7 to 13.4 min (#462, #464, #465) |
+| Merge to live, app change | 20.5 min (#463) | 11.2 to 16.3 min over nine releases, half of them under 13.4 (#462, #464, #465, #467 to #471, #473) |
 | Merge to live, docs only | 16.6 to 17.2 min | no browser run |
 | Tests an engine | 730 | 730 |
+
+What makes a round slow is waiting for a runner: the account runs 20 jobs at once, and one full run has about
+26. Merge one pull request at a time when you can. Dependabot's runs take three browsers at a time, so a
+week's updates cannot hold up a deployment.
