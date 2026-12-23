@@ -1,0 +1,44 @@
+/* The Mochi page (views/MochiView.jsx, which imports this): bounded activity, existing study and navigation contracts. */
+.vmx-mochi-page { min-width: 0; padding-bottom: 80px; }
+.vmx-mochi-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 12px 0 24px; }
+.vmx-mochi-heading h1 { font-size: clamp(26px, 4vw, 38px); margin: 4px 0 8px; line-height: 1.3; }
+.vmx-mochi-heading p, .vmx-mochi-player-heading p { color: var(--clr-ink-soft); margin: 0; line-height: 1.7; }
+.vmx-mochi-groups { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.vmx-mochi-groups button { min-height: 44px; display: flex; gap: 10px; align-items: center; padding: 8px 14px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface); color: var(--clr-ink); font: inherit; font-size: 14px; cursor: pointer; }
+.vmx-mochi-groups button span { font-family: var(--vmx-mono); font-size: 14px; }
+.vmx-mochi-groups button[aria-pressed=true] { background: var(--clr-sage); color: var(--clr-sage-on); border-color: var(--clr-sage); }
+.vmx-mochi-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 24px; }
+.vmx-mochi-player { min-width: 0; border: 1px solid var(--clr-border); border-radius: var(--r-xl); background: var(--clr-surface); overflow: hidden; }
+.vmx-mochi-player-heading { padding: 20px 24px 8px; }
+.vmx-mochi-player-heading h2 { font-size: 20px; margin: 0 0 4px; }
+.vmx-mochi-player-heading p { font-size: 14px; }
+.vmx-mochi-controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; border-top: 1px solid var(--clr-border); }
+.vmx-mochi-controls .vmx-btn { min-height: 44px; font-size: 14px; scroll-margin-block: 100px 160px; }
+.vmx-mochi-controls [aria-pressed=true] { background: var(--clr-surface-2); }
+.vmx-mochi-example-note { padding: 0 16px 16px; margin: 0; color: var(--clr-ink-soft); font-size: 14px; line-height: 1.7; }
+.vmx-mochi-picker { min-width: 0; }
+.vmx-mochi-select { display: none; }
+.vmx-mochi-choices { display: grid; gap: 6px; max-height: 600px; overflow: auto; padding: 3px; }
+.vmx-mochi-choices button { display: flex; align-items: center; gap: 12px; min-height: 60px; width: 100%; text-align: left; border: 1px solid transparent; border-radius: var(--r-md); background: transparent; color: var(--clr-ink); padding: 10px 12px; font: inherit; cursor: pointer; }
+.vmx-mochi-choices button[aria-pressed=true] { background: var(--clr-surface); border-color: var(--clr-sage); }
+.vmx-mochi-choices strong { display: block; font-size: 14px; font-weight: 500; }
+.vmx-mochi-choices button span span { display: block; font-size: 14px; color: var(--clr-ink-soft); margin-top: 2px; }
+.vmx-mochi-choice-number { font: 11px var(--vmx-mono); color: var(--clr-ink-soft); }
+.vmx-mochi-page button:focus-visible, .vmx-mochi-page select:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
+.vmx-mochi-page > .vmx-study-break { max-width: none; margin-bottom: var(--space-4); }
+.vmx-mochi-rest-portrait { float: right; object-fit: contain; margin-left: var(--space-3); }
+@media (max-width: 900px) {
+  .vmx-mochi-workspace { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .vmx-mochi-picker { grid-row: 1; }
+  .vmx-mochi-select { display: flex; }
+  .vmx-mochi-choices { display: none; }
+  .vmx-mochi-heading { align-items: start; flex-direction: column; gap: 8px; }
+}
+@media (max-width: 500px) {
+  /* Stable rows keep Pause/Resume from moving beneath fixed navigation or
+     the update notice when the label becomes shorter. */
+  .vmx-mochi-controls { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .vmx-mochi-player-heading { padding: 16px 16px 4px; }
+  .vmx-mochi-groups { gap: 6px; }
+  .vmx-mochi-groups button { padding: 8px 12px; font-size: 14px; }
+}
