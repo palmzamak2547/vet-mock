@@ -1,6 +1,6 @@
 // A label earns a place on the card only when it changes what the student
 // does with the answer (Palm, 11 Nov 2026: "เรื่องพวกป้ายย้อนแย้ง อย่าให้มัน
-// เยอะไปจนน่ารำคาญนะครับ"). Epidemiology 213524 has a disputed key: its chip
+// เยอะไปจนน่ารำคาญนะครับ"). Companion animal 568 has a disputed key: its chip
 // "ข้อควรระวัง" shows with the key, in the verdict panel, and never before it,
 // in practice or in a running exam. Equine reproduction 105518 comes next: no
 // chip of any question's (a stale chip from the one before stayed on every
@@ -11,15 +11,17 @@ import { test, expect } from './fixtures.js';
 import { encodeQuizSet } from '../../src/lib/share-link.js';
 import { originPaperNote } from '../../src/lib/exam-scope.js';
 import { QUESTIONS_Y5_EQREPRO_2026 } from '../../src/data/questions-y5-eqrepro-2026.js';
-import { QUESTIONS_Y5_EPID_FINAL_RECALL } from '../../src/data/questions-y5-epid-final-recall.js';
 import { QUESTIONS_Y5_EPID_FINAL_MARKED } from '../../src/data/questions-y5-epid-final-marked.js';
 import { QB_COM3 } from '../../src/data/questions-com3.js';
+import { QB_COM5 } from '../../src/data/questions-com5.js';
 
 test.use({ serviceWorkers: 'block', reducedMotion: 'reduce' });
 test.setTimeout(90_000);
 
 const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
-const disputed = QUESTIONS_Y5_EPID_FINAL_RECALL.find((q) => q.id === 213524);
+// Epidemiology 213524 was the disputed question here until its key went to
+// re-review and the delivery gate held it; com5 568 carries a major flag too.
+const disputed = QB_COM5.find((q) => q.id === 568);
 const scoped = QUESTIONS_Y5_EQREPRO_2026.find((q) => q.id === 105518);
 const NOTE = originPaperNote(scoped);
 // Any chip, whatever it says: a stale one keeps its old words.
@@ -44,7 +46,7 @@ async function next(page, q) {
 }
 
 test('the caution shows with the key only, none after it; the source waits, then is a tag and a panel row', async ({ page }) => {
-  expect(disputed?.flag?.severity, 'epidemiology 213524 left the bank or lost its flag').toBe('major');
+  expect(disputed?.flag?.severity, 'com5 568 left the bank or lost its flag').toBe('major');
   expect(scoped, 'equine-repro 105518 left the bank').toBeTruthy();
   expect(scoped.flag).toBeFalsy();
   expect(NOTE).toMatch(/ระบุกลางภาค/);
