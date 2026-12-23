@@ -170,7 +170,8 @@ test('B09: after the midterms end the picker recommends the final', () => {
   }
   assert.match(PHASE, /detectCurrentPhase\(new Date\(\), selectedYear\)/);
   // The year pick reads the clock through its injectable now() (tests pin it).
-  assert.match(YEAR, /detectCurrentPhase\(now\(\), y\.id\)/);
+  assert.match(YEAR, /paperForYear\(y, now\(\)\)/);
+  assert.match(read('src/lib/scope-choice.js'), /detectCurrentPhase\(now, year\.id\)/);
 });
 
 // ── B11 ───────────────────────────────────────────────────────────────

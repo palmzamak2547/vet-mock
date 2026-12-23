@@ -42,8 +42,8 @@ const notice = (tree) => findAll(tree, (n) => n.props.className === 'vmx-paper-e
 
 test('under กลางภาค epidemiology shows the notice with the final count, no all-topics card, no section label', async (t) => {
   browser(t);
-  const views = [];
-  const view = mount(TopicSelectView, { subject: 'epidemiology', selectedYear: 5, selectedPhase: '1-mid', mode: 'quick', setView: (v) => views.push(v), setTopic() {}, setMode() {}, setSubject() {} });
+  const asked = [];
+  const view = mount(TopicSelectView, { subject: 'epidemiology', selectedYear: 5, selectedPhase: '1-mid', mode: 'quick', setView() {}, openScope: (...what) => asked.push(what), setTopic() {}, setMode() {}, setSubject() {} });
   await settle(view);
   const n = notice(view.tree);
   assert.ok(n, 'the notice is drawn');
@@ -54,8 +54,8 @@ test('under กลางภาค epidemiology shows the notice with the final c
   assert.equal(textOf(view.tree).includes('เลือกหัวข้อที่จะฝึก'), false);
   const change = findAll(n, (x) => x.type === 'button' && textOf(x) === 'เปลี่ยนช่วงสอบ')[0];
   change.props.onClick();
-  assert.deepEqual(views, ['phase-select']);
-  assert.equal(peekPhaseReturn(), 'topic-select', 'the picker knows where to come back to');
+  // App opens the sheet here, or in the classic design the picker, told where to come back to.
+  assert.deepEqual(asked, [['phase-select', 'topic-select']]);
   view.unmount();
 });
 

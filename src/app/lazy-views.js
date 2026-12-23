@@ -44,6 +44,10 @@ export const InstructorProfile = lazyWithRetry(() => import('../components/Instr
 import '../lib/read-aloud-store.js';
 export const VoiceSettings = lazyWithRetry(() => import('../components/VoiceSettings.jsx'));
 
+// The sheet that changes the class year and the exam period, asked for as the pill in the header is touched.
+export const loadScopeSheet = () => import('../components/ScopeSheet.jsx');
+export const ScopeSheet = lazyWithRetry(loadScopeSheet);
+
 // Sketchpad — opens a blank canvas for free-form drawing/diagrams.
 // Lazy because it includes canvas + image processing only used when
 // the user opens the pad.

@@ -33,6 +33,7 @@ const STYLESHEETS = ['src/styles.css', 'src/styles-landing.css', 'src/styles-wik
 const TOKEN_DEFINITIONS = [
   ...STYLESHEETS, 'src/styles-glass-shell.css', 'src/styles-glass.css', 'src/styles-bench.css',
   'src/styles-heatmap.css', 'src/styles-summary.css', 'src/styles-wrap.css', 'src/styles-pdf-ink.css',
+  'src/styles-scope.css',
 ];
 
 function definedTokens() {

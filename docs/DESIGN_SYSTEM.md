@@ -110,6 +110,9 @@ patterns can still converge further.
 `src/styles-pdf-ink.css` loads with the PDF reader (lasso, notebooks, tape).
 `src/styles-summary.css` loads with the video summary reader and sets its Glass header layout.
 `src/styles-phase.css` loads with the exam period picker.
+`src/styles-scope.css` loads with the sheet that changes the class year and the exam period (`components/ScopeSheet.jsx`).
+
+A new sheet over a page opens through `src/hooks/useBackCloses.js`, so Back closes it, and takes its head's drag from `src/hooks/useSheetDrag.js`.
 
 ## Fields and labels (5.339.1)
 - Every text field, select and textarea starts from one zero-specificity rule beside the font rule in
