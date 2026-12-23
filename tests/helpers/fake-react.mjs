@@ -13,11 +13,16 @@
 // what a component shows and what a handler does with its props.
 // ============================================================
 
-import { build } from 'esbuild';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+// Research's job installs that site's packages only: with none at the root, the bundler is the one of the
+// site whose tests run (npm test runs in its folder).
+const { build } = await import('esbuild')
+  .catch(() => import(pathToFileURL(createRequire(join(process.cwd(), 'package.json')).resolve('esbuild')).href));
 
 export const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 

@@ -1143,6 +1143,10 @@ html[data-lock] { overflow: hidden; scrollbar-gutter: stable; }
 @media (max-width: 441px) {
   .preview-tag { display: none; }
 }
+/* 320 px: a chat's four buttons leave room for the mark and "AI", as VCA's bar has it. */
+@media (max-width: 350px) {
+  .mode-chat .brand-word { display: none; }
+}
 @media (max-width: 560px) {
   .mode-landing .stage { justify-content: flex-start; padding-top: calc(18vh + var(--safe-t)); }
   .mode-landing .dock { margin-top: var(--s5); }

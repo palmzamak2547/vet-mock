@@ -108,6 +108,10 @@ jobs:
           tests/unit/models-firth.test.mjs
           tests/unit/models-negbin.test.mjs
 
+      # The other 1,700 tests ran on no runner until 23 Dec 2026, and one of them had been failing on main.
+      - name: The whole unit suite (20 s)
+        run: npm test
+
   native-r:
     needs: changes
     if: needs.changes.outputs.relevant == 'true'

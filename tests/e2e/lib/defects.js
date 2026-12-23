@@ -5,8 +5,9 @@
 //   overflow-x  the page, or a scroller meant for up and down, is wider than its view
 //   clipped     text cut by its own box or an ancestor's hidden overflow with no ellipsis or line clamp,
 //               and Thai marks at risk in a line box shorter than the text needs
-//   off-screen  a control or text partly past the screen's side, or under a fixed bar at the top or
-//               the bottom with no scroll that frees it
+//   off-screen  a control or text partly past the screen's side, a control the page's own hidden overflow
+//               cuts there or keeps out of reach, or either under a fixed bar at the top or the bottom with
+//               no scroll that frees it
 //   target      a control under 44 px either way on a touch size, or two controls closer than 8 px
 //   raw         "undefined", "NaN", "null", "[object Object]", "{placeholder}", a translation key,
 //               "Invalid Date", or a unit word whose number is missing
@@ -404,7 +405,20 @@ export function scanPage({ touch }) {
     }
   }
 
-  // --- off-screen, sideways
+  // --- off-screen, sideways. A page that hides what runs past its side leaves no scroll to it, and what is
+  // left of a control there looks whole: Research's bar at 320 px, with its account button outside the screen.
+  for (const el of document.querySelectorAll(CONTROL)) {
+    if (!shown(el) || el.closest('[inert], [aria-hidden="true"]') || !inScope(el)) continue;
+    const { hard } = clipOf(el); const raw = box(el.getBoundingClientRect());
+    const past = Math.abs(hard.r - vw) <= 1 && raw.r > vw + 1 ? raw.r - vw : Math.abs(hard.l) <= 1 && raw.l < -1 ? -raw.l : 0;
+    if (!past) continue;
+    // Wholly outside, it is a fault only in a row that starts on the screen; a parked drawer or slide is not one.
+    if (raw.l >= vw || raw.r <= 0) {
+      const row = box(el.parentElement.getBoundingClientRect());
+      if (!/static|relative/.test(style(el).position) || row.r <= 0 || row.l >= vw) continue;
+    }
+    out.push({ detector: 'off-screen', detail: `${Math.round(past)} px past the ${raw.r > vw + 1 ? 'right' : 'left'} edge, where the page hides it`, a: describe(el, raw) });
+  }
   for (const it of [...textItems.map((t) => ({ el: t.el, v: t.lines.reduce((a, l) => ({ l: Math.min(a.l, l.l), t: Math.min(a.t, l.t), r: Math.max(a.r, l.r), b: Math.max(a.b, l.b) }), { l: 1e9, t: 1e9, r: -1e9, b: -1e9 }) })), ...controls]) {
     const v = it.v;
     if (v.r <= 0 || v.l >= vw) continue; // moved away on purpose (a skip link until focused)

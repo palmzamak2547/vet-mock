@@ -3,7 +3,7 @@
 // workspace (its code starts downloading when the link is pressed or focused, never on page load).
 // Uses only the common and trust dictionaries, so this lazy root never pulls the workspace's top bar,
 // account menu or sign-in client. OWNER: trust role.
-import { useT } from '../i18n/index.js';
+import { pickLang, useT } from '../i18n/index.js';
 import { linkHandler } from '../router.js';
 import { FamilyMenu } from '@vetmock/lib/family/FamilyMenu.jsx';
 // The same preload as src/preload.js, written here so the landing's first load keeps preload.js inside its
@@ -25,8 +25,8 @@ function Lang() {
   const { lang, setLang, t } = useT();
   return (
     <div className="rs-seg" role="group" aria-label={t('common.lang.group')}>
-      <button type="button" className="rs-seg-btn" aria-pressed={lang === 'th'} onClick={() => setLang('th')} lang="th">{t('common.lang.th')}</button>
-      <button type="button" className="rs-seg-btn" aria-pressed={lang === 'en'} onClick={() => setLang('en')} lang="en">{t('common.lang.en')}</button>
+      <button type="button" className="rs-seg-btn" aria-pressed={lang === 'th'} onClick={(e) => pickLang(e, setLang, 'th')} lang="th">{t('common.lang.th')}</button>
+      <button type="button" className="rs-seg-btn" aria-pressed={lang === 'en'} onClick={(e) => pickLang(e, setLang, 'en')} lang="en">{t('common.lang.en')}</button>
     </div>
   );
 }
