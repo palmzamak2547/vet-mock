@@ -521,7 +521,7 @@ html, body {
 :where(h1, h2, h3, h4, .title, .vmx-fac-card-name-th, .vmx-fac-card-tag, .vmx-sched-fold-title, .vmx-feature-card-sub, .vmx-quick-tile-label, .vmx-next-action-sub) { text-wrap-style: balance; }
 :where(.vmx-option-text, .vmx-check__option) { text-wrap-style: pretty; }
 /* Beside the buddy a title is not balanced, so its second half moves down in one piece. */
-.vmx-hero h1 em { display: inline-block; }
+.vmx-hero h1 em { white-space: nowrap; }
 /* Without this Safari enlarges the text of wide blocks by itself when an iPhone is turned on its side, and
    leaves the rest. A reader's own text zoom still works. */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

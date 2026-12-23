@@ -162,7 +162,7 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
       <BackBar onBack={goBack} label="กลุ่มทั้งหมด" mochi={false} />
       <div className="vmx-hero">
         <Mochi state="hearts" size={44} slot="page-intro" className="vmx-hero-mochi" />
-        <h1><em>{group.name}</em></h1>
+        <h1><em style={{ whiteSpace: 'normal' }}>{group.name}</em></h1>
         <p>
           รหัสกลุ่ม <strong style={{ color: 'var(--clr-gold-text)', fontFamily: 'var(--vmx-mono)' }}>{group.code}</strong>
           {', '}<button type="button" className="vmx-footer-link" onClick={copyCode} style={{ border: 0, background: 'transparent', padding: 0, color: 'inherit', font: 'inherit', textDecoration: 'underline' }}>คัดลอก</button>
