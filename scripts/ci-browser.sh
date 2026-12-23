@@ -20,6 +20,7 @@ gl="${2:-}"
 debs="${VMX_DEBS_DIR:-$HOME/.cache/vmx-debs}"
 archives=/var/cache/apt/archives
 here="$(cd "$(dirname "$0")" && pwd)"
+log="$(mktemp)"
 
 starts() { # the engine opens a page: the one proof that nothing it needs is missing
   timeout 60 node --input-type=module -e "
@@ -34,13 +35,20 @@ starts() { # the engine opens a page: the one proof that nothing it needs is mis
 
 if compgen -G "$debs/*.deb" > /dev/null; then
   echo "installing $(ls "$debs"/*.deb | wc -l) cached packages"
-  if sudo dpkg --install --refuse-downgrade --skip-same-version "$debs"/*.deb > /tmp/vmx-dpkg.log 2>&1 \
+  # --auto-deconfigure: some packages replace the version the image came with, and one that breaks its
+  # neighbour's old version (libasound2-data) goes in only when both may change together, which apt allows
+  # on its own. Without it, on 23 Dec 2026, dpkg refused that one and left every runner half installed.
+  if sudo DEBIAN_FRONTEND=noninteractive dpkg --install --auto-deconfigure --refuse-downgrade --skip-same-version "$debs"/*.deb \
+      > "$log" 2>&1 \
     && npx playwright install "$engine" && starts; then
     echo "$engine is ready from the cache"
     exit 0
   fi
-  tail -5 /tmp/vmx-dpkg.log
+  tail -20 "$log"
   echo "::warning title=browser cache::the cached packages did not give a working $engine; installing from the mirrors"
+  # Whatever the attempt left behind is finished or put back first: apt installs nothing beside a broken package.
+  sudo dpkg --configure -a || true
+  bash "$here/ci-apt-mirrors.sh" 120 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --fix-broken || exit 1
 fi
 
 # apt keeps what it downloads only when told to on some images, and the image may hold packages of its own.

@@ -107,7 +107,18 @@ test('every apt call of a release-gate workflow goes through the script', () => 
   }
   assert.deepEqual(bare, [], 'these lines ask apt directly: run them as `bash scripts/ci-apt-mirrors.sh <seconds> <command>`');
   const uses = gate.flatMap((name) => readFileSync(path.join(ROOT, name), 'utf8').match(/ci-apt-mirrors\.sh"? \d+ /g) || []);
-  assert.equal(uses.length, 2, 'the browser installer asks apt twice, for the engine and for software GL, both times through the script');
+  assert.equal(uses.length, 3, 'the browser installer asks apt for the engine, for software GL and to repair a failed cache, each time through the script');
   const smoke = readFileSync(path.join(ROOT, '.github/workflows/smoke-e2e.yml'), 'utf8');
   assert.equal((smoke.match(/run: bash scripts\/ci-browser\.sh \S+.* --gl$/gm) || []).length, 3, 'build, changed specs and the runners');
+});
+
+// 23 Dec 2026, the second run of #462: the cached packages of the first run did not install (dpkg would not
+// deconfigure libasound2t64 for its new data package), and the mirrors then refused to install anything
+// beside the half-installed library, so all 17 runners failed. The cache may only ever save time.
+test('a cache of system packages that does not install is repaired before the mirrors are asked', () => {
+  const script = readFileSync(path.join(ROOT, 'scripts/ci-browser.sh'), 'utf8');
+  assert.match(script, /dpkg --install --auto-deconfigure /);
+  const repair = script.indexOf('--fix-broken');
+  assert.ok(repair > script.indexOf('::warning title=browser cache'), 'after the cache failed');
+  assert.ok(repair < script.indexOf('npx playwright install --with-deps'), 'before the full install');
 });
