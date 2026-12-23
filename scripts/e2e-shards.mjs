@@ -31,10 +31,17 @@ export const ENGINES = {
 /** Test-seconds the first Chromium runner spends on the connected specs (141 s on two workers, 21 Dec 2026). */
 export const CONNECTED_SECONDS = 282;
 
+/**
+ * Whether the default e2e run holds this spec file: playwright.config.js leaves the scratch specs and the two
+ * sweeps out. The shards, the push gate and CI's `changed specs` job all ask here (a change to the defect
+ * sweep alone failed that job on 23 Dec 2026 with "No tests found").
+ */
+export const inDefaultRun = (name) => name.endsWith('.spec.js') && !name.startsWith('zz-') && !['route-sweep.spec.js', 'defect-sweep.spec.js'].includes(name);
+
 /** The spec files of the default e2e run: what playwright.config.js finds without a sweep switched on. */
 export function specFiles(dir = path.join(ROOT, 'tests', 'e2e')) {
   return fs.readdirSync(dir)
-    .filter((f) => f.endsWith('.spec.js') && !f.startsWith('zz-') && !['route-sweep.spec.js', 'defect-sweep.spec.js'].includes(f))
+    .filter(inDefaultRun)
     .sort();
 }
 

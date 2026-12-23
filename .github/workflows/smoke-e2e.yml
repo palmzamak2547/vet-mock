@@ -260,7 +260,7 @@ jobs:
           echo "app=$app" | tee -a "$GITHUB_OUTPUT"
           # The spec files this change adds or changes (HEAD^1 is main on a pull request's merge commit,
           # and the previous main commit on a push): the `changed specs` job runs them first.
-          specs=$(git diff --name-only --diff-filter=AMR HEAD^1 HEAD -- tests/e2e | grep -E '^tests/e2e/[^/]+\.spec\.js$' | grep -vE '/(zz-[^/]*|route-sweep\.spec\.js)$' | tr '\n' ' ' | sed 's/ *$//' || true)
+          specs=$(node scripts/push-gate.mjs --list-specs --base=HEAD^1)
           echo "specs=$specs" | tee -a "$GITHUB_OUTPUT"
       # Reuse, in shadow (Palm's call through the main session, 2 Nov): a green pull request run
       # records the tree it tested (`smoke` below), and a push to main whose tree one already

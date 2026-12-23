@@ -22,15 +22,11 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SWEEP_SIZES } from '../../../scripts/lib/screens.mjs';
 
 export const DETECTORS = ['overlap', 'overflow-x', 'clipped', 'off-screen', 'target', 'raw', 'console', 'shift', 'dead', 'stuck', 'contrast', 'focus'];
 
-export const SIZES = [
-  { id: '390x664', width: 390, height: 664, touch: true },
-  { id: '820x1180', width: 820, height: 1180, touch: true },
-  { id: '1180x820', width: 1180, height: 820, touch: true },
-  { id: '1280x800', width: 1280, height: 800, touch: false },
-];
+export const SIZES = SWEEP_SIZES;
 
 export const STATES = ['settled', 'loading', 'empty', 'failed', 'offline'];
 

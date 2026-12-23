@@ -49,6 +49,8 @@ test('the changed specs are the spec files added, changed or renamed since the b
     r.put('tests/e2e/fixtures.js', 'b\n');
     r.put('tests/e2e/zz-scratch.spec.js', 'b\n');
     r.put('tests/e2e/route-sweep.spec.js', 'b\n');
+    r.put('tests/e2e/defect-sweep.spec.js', 'b\n');
+    r.put('tests/e2e/lib/nested.spec.js', 'b\n');
     r.put('tests/unit/x.test.mjs', 'b\n');
     fs.rmSync(path.join(r.dir, 'tests/e2e/gone.spec.js'));
     r.git('add', '-A'); r.git('commit', '-qm', 'branch');
