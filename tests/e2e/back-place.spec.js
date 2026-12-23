@@ -18,6 +18,9 @@ test.beforeEach(async ({ page }) => {
 
 const main = (page) => page.locator('#main');
 
+/** Home's last row to come in: it waits for the year's questions, and the page is a row longer by it. */
+const homeDone = (page) => expect(main(page).getByRole('button', { name: /^ข้อวันนี้/ })).toBeVisible({ timeout: 15000 });
+
 /** What the student reads: the first heading or control under the top bar, and where it stands on the screen. */
 const reading = (page) => page.evaluate(() => {
   const all = [...document.querySelectorAll('#main h1, #main h2, #main h3, #main h4, #main p, #main button, #main summary, #main li')];
@@ -25,15 +28,17 @@ const reading = (page) => page.evaluate(() => {
   return el ? { text: el.textContent.trim().slice(0, 60), top: Math.round(el.getBoundingClientRect().top) } : null;
 });
 
-/** Late rows and fonts change the height of a page that has just opened. */
+/** Late rows, fonts and covers change a page that has just opened, or that has just moved to rows not seen yet. */
 async function settled(page) {
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(1200);
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator('.vmx-video-thumb-loading')).toHaveCount(0);
-  let last = -1;
+  let last = '';
   await expect.poll(async () => {
-    const now = await page.evaluate(() => document.documentElement.scrollHeight);
-    const same = now === last; last = now;
+    const [now, loading] = await page.evaluate(() => [
+      `${document.documentElement.scrollHeight} ${window.scrollY}`,
+      document.querySelectorAll('.vmx-video-thumb-loading').length,
+    ]);
+    const same = now === last && loading === 0; last = now;
     return same;
   }, { intervals: [400] }).toBe(true);
 }
@@ -67,10 +72,10 @@ const PAGES = [
   { path: '/app/videos', open: (m) => m.getByRole('button', { name: /วิชาปีอื่น/ }), share: 0.3 },
   { path: '/app/faculty' },
   { path: '/app/reading' },
-  { path: '/app', open: (m) => m.getByText('เป้าหมายและภารกิจวันนี้', { exact: true }) },
+  { path: '/app', open: (m) => m.getByText('เป้าหมายและภารกิจวันนี้', { exact: true }), done: homeDone },
 ];
 
-for (const { path, open, share = 0.6 } of PAGES) {
+for (const { path, open, done, share = 0.6 } of PAGES) {
   test(`Back to ${path}: the same place, what was open still open`, async ({ page }) => {
     await page.goto(path);
     if (open) {
@@ -78,6 +83,7 @@ for (const { path, open, share = 0.6 } of PAGES) {
       const folded = await fold.evaluate((el) => (el.closest('details') ? !el.closest('details').open : el.getAttribute('aria-expanded') === 'false'));
       if (folded) await fold.click();
     }
+    if (done) await done(page);
     const was = await scrollTo(page, share);
     await leave(page);
     expect(await page.evaluate(() => window.scrollY), 'the page opened next starts at its top').toBe(0);
@@ -104,6 +110,7 @@ test('the way back to the VetWiki index from an article is where the article was
 
 test("a page's own way home finds Home where it was left", async ({ page }) => {
   await page.goto('/app');
+  await homeDone(page);
   await settled(page);
   const about = page.getByRole('contentinfo').getByRole('button', { name: 'เกี่ยวกับเรา', exact: true });
   await about.scrollIntoViewIfNeeded();

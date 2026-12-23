@@ -19,8 +19,8 @@
           "index.html"
         ],
         "js": {
-          "measured": 233690,
-          "budget": 240800
+          "measured": 223387,
+          "budget": 230100
         },
         "css": {
           "measured": 50635,
@@ -108,8 +108,8 @@
         ],
         "after": "firstLoad",
         "js": {
-          "measured": 46293,
-          "budget": 47700
+          "measured": 41998,
+          "budget": 43300
         },
         "css": {
           "measured": 0,

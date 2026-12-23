@@ -13,6 +13,7 @@ import { isPastPaperQuestion } from '../lib/question-metadata.js';
 import NavIcon from '../components/NavIcon.jsx';
 import { createStudyCatalog } from '../lib/study-catalog.js';
 import { SUBJECTS, announced, hiddenTopicIdsFor } from '../data/curriculum.js';
+import { withNotes } from '../data/curriculum-notes.js';
 import { fetchRelatedDocs, librarySubjectCounts } from '../lib/library.js';
 import { takeRelatedReturn } from '../lib/related-return.js';
 import RelatedDocs from '../components/RelatedDocs.jsx';
@@ -194,7 +195,8 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
 
   const catalog = createStudyCatalog({ customQuestions, readingChecklist });
   const subjectPage = catalog.browse({ subject });
-  const subjectMeta = subjectPage.subject;
+  const subjectMeta = withNotes(subjectPage.subject);
+  const pageTopics = withNotes({ id: subject, topics: subjectPage.topics || [] }).topics;
   const resources = subjectPage.resources || {};
 
   // Only the topics that sit on the paper the student picked.
@@ -233,7 +235,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
   // the count tables do, so a course that sits only the final lists no topic
   // under กลางภาค instead of thirteen that each print nothing behind them.
   const paperScope = scopeForPhase(selectedPhase);
-  const topics = (subjectPage.topics || []).filter((t) => topicOnPaper(subject, t?.id, selectedPhase));
+  const topics = pageTopics.filter((t) => topicOnPaper(subject, t?.id, selectedPhase));
   // Once a paper is picked the numbers come from that paper's table. A subject
   // the table does not name has NOTHING on that paper (epidemiology sits only
   // the final), which is zero, not "unscoped": falling through to the whole-
@@ -383,7 +385,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
   // paper (or it has no written paper). The grid would show one card that
   // opens an empty set, so the notice below replaces it.
   const paperLabel = paperScope === 'midterm' ? 'กลางภาค' : 'ปลายภาค';
-  const paperEmpty = Boolean(paperScope && topics.length === 0 && (subjectPage.topics || []).length > 0);
+  const paperEmpty = Boolean(paperScope && topics.length === 0 && pageTopics.length > 0);
   const otherPhase = selectedPhase
     ? (selectedPhase.endsWith('-mid') ? selectedPhase.replace(/-mid$/, '-final') : selectedPhase.replace(/-final$/, '-mid'))
     : null;
