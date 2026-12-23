@@ -18,6 +18,9 @@ ${row('cut', '<div style="width:120px;overflow:hidden;white-space:nowrap"><span>
 ${row('row', '<div style="width:120px;overflow:hidden"><div style="overflow-x:auto;white-space:nowrap"><span>ข้อความยาวที่เลื่อนไปอ่านต่อได้เอง</span></div></div>')}
 ${row('unfilled', '<p>เหลืออีก {count} ข้อ</p>')}
 ${row('formula', '<p>พิมพ์แบบนี้ <code>100 * {OD}</code></p>')}
+${row('edge', `<div style="overflow-x:clip"><div style="display:flex;gap:10px">${'<button style="flex:none;width:60px;height:44px">ค</button>'.repeat(7)}</div></div>`)}
+${row('strip', `<div style="overflow-x:auto"><div style="display:flex;gap:10px">${'<button style="flex:none;width:60px;height:44px">ฆ</button>'.repeat(7)}</div></div>`)}
+${row('parked', '<div style="overflow:hidden;height:60px"><div style="translate:100% 0"><button style="width:60px;height:44px">ง</button></div></div>')}
 ${row('late', '<div style="height:1200px"></div><div style="overflow:hidden;height:60px"><span style="display:block;font-size:40px;line-height:60px;translate:0 60%">รอเลื่อนมาถึง</span></div>')}
 </body></html>`;
 
@@ -30,7 +33,7 @@ test('each fault is reported and its innocent twin is not', async ({ page }) => 
     return found.map((f) => { const y = f.a.rect.y; const home = at.find(([, top, end]) => y >= top - 1 && y < end); return `${f.detector} ${home?.[0] ?? 'elsewhere'}`; });
   };
   const found = [...new Set(await read())].sort();
-  expect(found).toEqual(['clipped cut', 'overlap piled', 'raw unfilled', 'target small']);
+  expect(found).toEqual(['clipped cut', 'off-screen edge', 'overlap piled', 'raw unfilled', 'target small']);
   // The bar lies on whatever the page has scrolled under it, and that is what a bar does.
   await page.evaluate(() => scrollTo(0, document.getElementById('small').offsetTop - 10));
   expect((await read()).filter((f) => f.startsWith('overlap') && !f.endsWith('piled'))).toEqual([]);

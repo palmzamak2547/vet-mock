@@ -1,8 +1,8 @@
-// The workspace top bar [workspace boards, topbar()]: wordmark, project crumb, "คำนวณในเครื่องนี้",
-// ไทย/EN, account. On a phone it shrinks to the wordmark, the lock, the language switch, the account
-// button and, inside a project, the menu button that opens the rail. OWNER: workspace role.
+// The workspace top bar [workspace boards, topbar()]: mark and wordmark, project crumb, "คำนวณในเครื่องนี้",
+// ไทย/EN, account. On a phone the switch is one button with the other language on it, and inside a project or
+// a tool the bar reads menu button, mark (the way home), then the name of where you are. OWNER: workspace role.
 import { useState } from 'react';
-import { useT } from '../../i18n/index.js';
+import { pickLang, useT } from '../../i18n/index.js';
 import Icon from './Icon.jsx';
 import Link from './Link.jsx';
 import AccountMenu from './AccountMenu.jsx';
@@ -13,8 +13,8 @@ export function LangSwitch() {
   const { lang, setLang, t } = useT();
   return (
     <div className="rs-seg" role="group" aria-label={t('common.lang.group')}>
-      <button type="button" className="rs-seg-btn" aria-pressed={lang === 'th'} onClick={() => setLang('th')} lang="th">{t('common.lang.th')}</button>
-      <button type="button" className="rs-seg-btn" aria-pressed={lang === 'en'} onClick={() => setLang('en')} lang="en">{t('common.lang.en')}</button>
+      <button type="button" className="rs-seg-btn" aria-pressed={lang === 'th'} onClick={(e) => pickLang(e, setLang, 'th')} lang="th">{t('common.lang.th')}</button>
+      <button type="button" className="rs-seg-btn" aria-pressed={lang === 'en'} onClick={(e) => pickLang(e, setLang, 'en')} lang="en">{t('common.lang.en')}</button>
     </div>
   );
 }
@@ -26,7 +26,7 @@ export default function TopBar({ crumb = null, onMenu = null, menuOpen = false }
   const { t, lang } = useT();
   const [account, setAccount] = useState(false);
   return (
-    <header className="rs-top">
+    <header className={crumb ? 'rs-top rs-top--in' : 'rs-top'}>
       {/* The first tab stop on every workspace page (review round 2; the landing already had one). */}
       <a className="rs-skip" href="#rs-main">{t('ws.skip')}</a>
       {onMenu ? (

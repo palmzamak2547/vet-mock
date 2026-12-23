@@ -93,7 +93,7 @@ jobs:
           at=$(date -u +%Y-%m-%dT03:00:00Z)
           side() { # <checkout> <folder> [--strict]: what is wrong is written down, so the pictures are still kept
             node scripts/screens.mjs --root="$1" --out="$2" --build --at="$at" --site="$SITES" --size=phone --scheme=light,dark $3 2>&1 | tee -a "$2.log"
-            node scripts/screens.mjs --root="$1" --out="$2-desktop" --at="$at" --site="$SITES" --size=desktop $3 2>&1 | tee -a "$2.log"
+            node scripts/screens.mjs --root="$1" --out="$2-desktop" --at="$at" --site="$SITES" --size=desktop,phone-small $3 2>&1 | tee -a "$2.log"
           }
           side ../before "$RUNNER_TEMP/before" & side . "$RUNNER_TEMP/after" --strict & wait
           { echo 'unclean<<END'; grep '^not clean: ' "$RUNNER_TEMP/after.log" | sort -u | head -60 || true; echo END; } >> "$GITHUB_OUTPUT"

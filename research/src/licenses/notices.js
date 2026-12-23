@@ -16,7 +16,7 @@ export const NOTICES = Object.freeze([
   { name: 'react-dom', version: '18.3.1', license: 'MIT', url: 'https://github.com/facebook/react', text: 'react-dom' },
   { name: 'scheduler', version: '0.23.2', license: 'MIT', url: 'https://github.com/facebook/react', text: 'react' },
   { name: 'valibot', version: '1.6.0', license: 'MIT', url: 'https://github.com/open-circle/valibot', text: 'valibot' },
-  { name: '@tanstack/react-virtual', version: '3.14.33', license: 'MIT', url: 'https://github.com/TanStack/virtual', text: 'tanstack' },
+  { name: '@tanstack/react-virtual', version: '3.15.3', license: 'MIT', url: 'https://github.com/TanStack/virtual', text: 'tanstack' },
   { name: '@tanstack/virtual-core', version: '3.19.18', license: 'MIT', url: 'https://github.com/TanStack/virtual', text: 'tanstack' },
   { name: '@supabase/supabase-js', version: '2.120.0', license: 'MIT', url: 'https://github.com/supabase/supabase-js', text: 'supabase' },
   { name: '@supabase/auth-js', version: '2.120.0', license: 'MIT', url: 'https://github.com/supabase/supabase-js', text: 'supabase' },

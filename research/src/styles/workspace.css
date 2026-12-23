@@ -56,24 +56,41 @@
   border-bottom: 1px solid var(--rs-line); background: var(--rs-bg);
 }
 @media (min-width: 720px) { .rs-top { gap: 14px; padding: 6px 20px 6px 24px; } }
-.rs-wordmark { display: inline-flex; align-items: baseline; gap: 6px; text-decoration: none; color: var(--rs-ink); min-height: 44px; align-items: center; }
+.rs-wordmark { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; min-height: 44px; min-width: 44px; text-decoration: none; color: var(--rs-ink); }
+/* The front door's mark (landing/shell/SiteHeader.jsx), drawn without a file: nine animals of one farm, the one in the middle positive. */
+.rs-wordmark::before {
+  content: ''; flex: none; width: 24px; height: 24px; margin-right: 2px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--rs-gold) 3px, transparent 3.5px),
+    radial-gradient(circle at 50% 50%, var(--rs-ink-soft) 2.4px, transparent 2.9px) 0 0 / 8px 8px;
+}
 .rs-wordmark-a { font-weight: 700; font-size: 19px; letter-spacing: 0; }
 .rs-wordmark-b { font-weight: 600; font-size: 15px; color: var(--rs-sage-text); }
 .rs-top-sep { width: 1px; height: 22px; background: var(--rs-line); display: none; }
-.rs-top-crumb { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: clip; max-width: 30vw; display: none; }
-@media (min-width: 720px) { .rs-top-sep, .rs-top-crumb { display: block; } }
+/* A long name takes a second line; nothing in the bar is pushed out by it. */
+.rs-top-crumb {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  flex: 0 1 auto; min-width: 0; font-weight: 600; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere;
+}
+@media (min-width: 720px) { .rs-top-sep { display: block; } }
+@media (max-width: 719.98px) {
+  .rs-top--in .rs-wordmark { justify-content: center; }
+  .rs-top--in .rs-wordmark::before { margin: 0; }
+  .rs-top--in .rs-wordmark > span, .rs-top--in .rs-top-local { display: none; }
+}
 .rs-top-local { white-space: nowrap; }
-/* Phones: the bar must fit 320 px with the menu, wordmark, language switch and account. Below 480 px
-   the second half of the wordmark and the lock's words go (the lock icon keeps its title and the rail
-   and the project list say the same); below 360 px the lock goes too. */
+/* Phones: the bar must fit 320 px. Below 480 px the switch is one plain button with the language you are not
+   reading, and the lock goes: without its words it told nobody anything, and the rail and the project list say
+   the same in full. Below 375 px the second half of the wordmark goes. */
 @media (max-width: 479.98px) {
   .rs-top { gap: 4px; padding-left: 8px; padding-right: 6px; }
-  .rs-wordmark-b { display: none; }
-  .rs-top-local .rs-only-narrow { display: none; }
-  .rs-top-local { padding-left: 8px; padding-right: 8px; }
+  .rs-top .rs-top-local, .rs-top .rs-seg-btn[aria-pressed='true'] { display: none; }
+  .rs-top--in .vm-family { display: none; } /* the name needs the room, and the mark leads to the page that has it */
+  .rs-top .rs-seg { border: 0; }
+  .rs-top .rs-seg-btn { padding: 0 8px; color: var(--rs-ink); }
 }
-@media (max-width: 359.98px) {
-  .rs-top-local { display: none; }
+@media (max-width: 374.98px) {
+  .rs-top .rs-wordmark-b { display: none; }
 }
 
 .rs-seg { display: inline-flex; border: 1px solid var(--rs-line); border-radius: 10px; overflow: hidden; flex-shrink: 0; flex-wrap: wrap; }

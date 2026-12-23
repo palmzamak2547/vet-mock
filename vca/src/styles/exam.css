@@ -20,6 +20,7 @@
 .xhero-sub .nw:first-child { color: var(--ink); font-weight: 600; }
 .xhero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .xhero-next { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 8px; font-size: 15px; line-height: 1.6; color: var(--ink-3); }
+@media (max-width: 360px) { .xhero-next .nw { white-space: normal; } }
 .xhero-next .nw:first-child { color: var(--ink-2); font-weight: 600; }
 .xhero-src { margin-top: 16px; font-size: 14px; }
 .xhero-src .text-link { color: var(--ink-3); }

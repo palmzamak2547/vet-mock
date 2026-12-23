@@ -97,6 +97,18 @@ export function I18nProvider({ children }) {
   return createElement(I18nContext.Provider, { value }, children);
 }
 
+/**
+ * What a language button does. On a phone only the language you are not reading has a button, so the one just
+ * pressed goes away: the keyboard moves on to the one that took its place.
+ */
+export function pickLang(event, setLang, next) {
+  const pressed = event.currentTarget;
+  setLang(next);
+  requestAnimationFrame(() => {
+    if (!pressed.getClientRects().length) pressed.parentElement?.querySelector('[aria-pressed="false"]')?.focus();
+  });
+}
+
 /** @returns {{ lang: 'th'|'en', setLang: (l: 'th'|'en') => void, t: (key: string, params?: Record<string, string|number>) => string }} */
 export function useT() {
   return useContext(I18nContext);
