@@ -153,6 +153,7 @@ async function openSubject(page) {
   await page.goto('/app/study');
   await main(page).getByRole('button', { name: new RegExp(`^${SUBJECT}`) }).first().click();
   await expect(main(page)).toContainText(`${SUBJECT}, เลือกเฉพาะหัวข้อที่จะสอบ`);
+  await expect(main(page)).toBeFocused();
 }
 
 test("Back to a subject's page after an article of another subject: still that subject", async ({ page }) => {
