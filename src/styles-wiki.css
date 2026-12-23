@@ -55,7 +55,7 @@
   margin: 12px 0 0; font-family: var(--vw-display); font-weight: 500;
   font-size: var(--vw-step-1); line-height: 1.5; color: var(--clr-ink);
 }
-.vw-tagline span { white-space: nowrap; }
+.vw-tagline span { display: inline-block; }
 .vw-lede { margin: 8px 0 0; max-width: 62ch; font-family: var(--vw-body); font-size: 15px; line-height: 1.7; color: var(--clr-ink-soft); }
 .vw-totals { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 16px 0 0; padding: 0; list-style: none; }
 .vw-totals li { font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); }
@@ -126,7 +126,7 @@
 .vw-chapter { font-variant-numeric: lining-nums tabular-nums; }
 .vw-title { margin: 0; font-family: var(--vw-display); font-size: var(--vw-h1); font-weight: 600; line-height: 1.35; letter-spacing: 0; text-wrap: balance; }
 .vw-byline { margin: 10px 0 0; font-family: var(--vw-label); font-size: 15px; color: var(--clr-ink-soft); }
-.vw-dek { margin: 18px 0 0; font-family: var(--vw-body); font-size: 17px; line-height: 1.76; color: var(--clr-ink); }
+.vw-dek { overflow-wrap: anywhere; margin: 18px 0 0; font-family: var(--vw-body); font-size: 17px; line-height: 1.76; color: var(--clr-ink); }
 /* An article with no checked point says so where the strip would be. */
 .vw-strip-note { margin: 24px 0 0; padding: 12px 0; border-top: 1px solid var(--clr-border); border-bottom: 1px solid var(--clr-border); font-family: var(--vw-label); font-size: 15px; line-height: 1.6; color: var(--clr-ink-soft); }
 

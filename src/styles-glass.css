@@ -187,7 +187,7 @@
 /* A floor only for text that sets no size of its own. In font-size, 1em is the parent's size, so at
    full specificity this replaced every paragraph's own size and line height with its parent's. */
 :where(:root[data-design="glass"] .vmx-app :is(p, li, dd, dt)) {
-  font-size: max(var(--text-sm), 1em); line-height: max(1.5em, 1lh);
+  font-size: max(var(--text-sm), 1em); line-height: max(1.5em, min(1lh, 1.9em));
 }
 :root[data-design="glass"] :is(.vmx-hero, .vmx-access-state, .vmx-state-panel, .vmx-modal) p { text-wrap: pretty; }
 :root[data-design="glass"] .vmx-state-panel--error { border-color: var(--clr-rose); }

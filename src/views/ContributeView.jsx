@@ -260,8 +260,8 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
       {/* Reputation chip */}
       <div style={{ marginBottom: 16 }}>
         <div style={{
-          display: 'inline-flex', alignItems: 'center', gap: 12,
-          padding: '8px 14px', borderRadius: 999,
+          display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 12px',
+          padding: '8px 14px', borderRadius: 22,
           background: 'var(--clr-surface)', border: `1px solid color-mix(in srgb, ${roleMeta.color} 35%, transparent)`,
         }}>
           <span style={{ fontSize: 18 }}>{roleMeta.icon}</span>

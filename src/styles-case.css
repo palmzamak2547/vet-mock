@@ -59,7 +59,7 @@
 }
 .vmx-case-sheet-title {
   flex: 1 1 auto; min-width: 0; margin: 0;
-  font-size: 18px; font-weight: 600; line-height: 1.2; letter-spacing: 0;
+  font-size: 18px; font-weight: 600; line-height: 1.6; letter-spacing: 0;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .vmx-case-sheet-clock { flex: 0 0 auto; }

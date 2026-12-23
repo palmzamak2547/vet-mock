@@ -31,7 +31,9 @@ function seedLook({ design, palette, season, text }) {
     if (design) localStorage.setItem('vmx-design', design);
     if (palette) localStorage.setItem('vmx-palette', JSON.stringify(palette));
     localStorage.setItem('vmx-season-pref', JSON.stringify(season || 'off'));
-    if (text) document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = `${text}%`; });
+    // A phone enlarges every line, also one sized in px; a computer's setting is the root's font size.
+    const phone = CSS.supports('text-size-adjust', '100%') && matchMedia('(pointer: coarse)').matches;
+    if (text) document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.setProperty(phone ? 'text-size-adjust' : 'font-size', `${text}%`, 'important'); });
   } catch { /* storage refused */ }
 }
 

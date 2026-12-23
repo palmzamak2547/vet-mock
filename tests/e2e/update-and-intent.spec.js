@@ -69,6 +69,7 @@ test('a missing view chunk offers an explicit retry on a narrow screen without a
   // The card follows the connection: offline it says why, back online it says the reload will work.
   await page.context().setOffline(true);
   await expect(page.getByText(/ยังไม่ได้ต่ออินเทอร์เน็ต/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'หน้านี้ยังเปิดแบบออฟไลน์ไม่ได้', exact: true })).toBeVisible(); // not broken: not on this phone yet
   await page.context().setOffline(false);
   await expect(page.getByText(/ต่ออินเทอร์เน็ตแล้ว กดโหลดใหม่/)).toBeVisible();
   expect(await page.evaluate(() => performance.getEntriesByType('navigation')[0].type)).toBe('navigate');

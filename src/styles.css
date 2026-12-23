@@ -511,6 +511,9 @@ html, body {
      only reaches the prose that was inheriting the default. */
   line-height: 1.65;
 }
+/* Without this Safari enlarges the text of wide blocks by itself when an iPhone is turned on its side, and
+   leaves the rest. A reader's own text zoom still works. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* ============================================================
    Sarabun Font Definition (self-hosted woff2)
@@ -824,7 +827,7 @@ html, body {
 
 /* Reading/form views keep a comfortable measure while the shell header and
    grid/workspace views can use modern laptop widths. */
-.vmx-main { max-width: 820px; margin-inline: auto; }
+.vmx-main { max-width: 820px; margin-inline: auto; overflow-wrap: break-word; }
 /* While a view's chunk loads, the fallback holds a full viewport so the
    footer starts below the fold and stays put when the real view lands —
    a node outside the first screen does not count as a layout shift when it
@@ -4802,11 +4805,10 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
 .vmx-bottom-nav-item:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: -3px; border-radius: var(--r-sm); }
 .vmx-bottom-nav-label {
   font-size: 14px;
-  line-height: 1;
+  line-height: 1.2;
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: center;
+  overflow-wrap: anywhere;
   max-width: 100%;
 }
 /* Reserve space so the fixed bar never covers content, and expose the bar
@@ -5298,16 +5300,19 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 /* SR flashcard answer reveal — the moment of truth rises in instead of
    teleporting. One-shot, per reveal. */
 
-/* DigitRoll odometer (components/DigitRoll.jsx): a digit is a 1em window
-   over a 0-9 column; the column's translateY IS the number. Every char —
-   including static % or slashes — renders in a uniform 1em line-height-1
-   box, because an overflow-hidden inline box synthesizes its baseline at
-   the BOTTOM edge and would ride high next to normally-baselined text. */
+/* DigitRoll odometer (components/DigitRoll.jsx): a digit is a window one
+   line tall over a 0-9 column; the column's translateY IS the number. Every
+   char — including static % or slashes — renders in a line-height-1 box,
+   because an overflow-hidden inline box synthesizes its baseline at the
+   BOTTOM edge and would ride high next to normally-baselined text. The ten
+   digits share one cell and each is moved down by its own height: a reader's
+   text zoom makes the line taller and leaves 1em as it was, and a column cut
+   in ems then showed the halves of two digits. */
 .vmx-roll { display: inline-flex; align-items: flex-end; }
-.vmx-roll > span { display: block; height: 1em; line-height: 1; }
+.vmx-roll > span { display: block; line-height: 1; }
 .vmx-digit { overflow: hidden; }
-.vmx-digit-strip { display: flex; flex-direction: column; transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
-.vmx-digit-strip > span { display: block; height: 1em; line-height: 1; }
+.vmx-digit-strip { display: grid; transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.vmx-digit-strip > span { grid-area: 1 / 1; line-height: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   .vmx-btn:active, .vmx-btn:hover, .vmx-chip:active, .vmx-option:active, .vmx-sr-btn:active, .vmx-topic-card:active, .vmx-lesson-card:active, .vmx-fac-card:active { transform: none; }
