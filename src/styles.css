@@ -5568,6 +5568,8 @@ body.vmx-reading .vmx-pdf-body {
 @media print { .vmx-mochi { display: none !important; } }
 .vmx-back-mochi { margin-inline-start: auto; }
 .vmx-back-bar > span:not(.vmx-mochi) { min-width: 0; overflow-wrap: anywhere; }
+/* The way back keeps its words on one line; a long file name beside it wraps instead. */
+.vmx-back-bar > .vmx-back-chip { flex: 0 0 auto; max-width: 70%; }
 .vmx-sidebar-foot { display: flex; align-items: center; justify-content: space-between; }
 .vmx-welcome-mochi { float: left; margin-inline-end: 6px; margin-top: -3px; }
 .vmx-hero-mochi { float: right; margin: -4px 0 4px 12px; }

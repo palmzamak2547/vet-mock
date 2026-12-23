@@ -1,5 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, Suspense } from 'react';
 import { lazyWithRetry } from './lib/lazy-retry.js';
+import { keepPlace, keptTop, returnTo, stopReturn, watchPlaces } from './lib/entry-place.js';
 import { getShuffledOptions, keepOptionSeed, optionSeed } from './lib/option-shuffle.js';
 import { flushSync } from 'react-dom';
 // Phase 3 perf: QB is now lazy. The static export here is the SAME
@@ -298,13 +299,15 @@ function offerBankRetry() {
 const REST_TOOLS = new Set(['pomodoro', 'offline-game']);
 
 // Where a view opens: at the top, or where the app puts it back (returnScrollRef
-// holds a saved place, or top null for a history step). A shared VetWiki link
-// to a section (/wiki/com5/rabies#...) scrolls itself once the article has loaded.
+// holds a saved place, or top null for a history step without one). A shared VetWiki
+// link to a section (/wiki/com5/rabies#...) scrolls itself once the article has loaded.
+// A place is gone back to by lib/entry-place.js, which waits for a page still loading.
 function placeView(view, entry) {
+  if (entry?.top > 0) { returnTo(entry.top); return; }
+  stopReturn();
   if (entry?.top == null && (view === 'wiki' || view === 'knowledge') && window.location.hash.length > 1) return;
-  const top = entry?.top ?? 0;
-  try { window.scrollTo({ top, behavior: 'instant' }); }
-  catch { window.scrollTo(0, top); }
+  try { window.scrollTo({ top: 0, behavior: 'instant' }); }
+  catch { window.scrollTo(0, 0); }
 }
 
 // Mount inside the view's Suspense boundary: a cold chunk must finish before
@@ -313,9 +316,9 @@ function placeView(view, entry) {
 // first drew at the old page's offset and then jumped, and a scroll made in
 // that frame was undone (a phone spec failed 4 runs in 8 on WebKit, 8 Dec 2026).
 // Suspense runs layout effects again when a boundary shows its content again:
-// once per view. A saved place or a history step is placed again a frame later:
-// the page may not have had its height yet, and the browser puts an entry's own
-// scroll back after popstate's handlers, over what they set.
+// once per view. A history step without a place is put at the top again a frame
+// later: the browser puts an entry's own scroll back after popstate's handlers,
+// over what they set.
 function ViewEntry({ view, returnScrollRef }) {
   const placed = useRef(null);
   useLayoutEffect(() => {
@@ -327,12 +330,15 @@ function ViewEntry({ view, returnScrollRef }) {
     const id = requestAnimationFrame(() => {
       const entry = returnScrollRef.current?.view === view ? returnScrollRef.current : null;
       returnScrollRef.current = null;
-      if (entry) placeView(view, entry);
+      if (entry && !(entry.top > 0)) placeView(view, entry);
     });
     return () => cancelAnimationFrame(id);
   }, [view, returnScrollRef]);
   return null;
 }
+
+// Leaving these, Home has something new to say at its top: the set left open, the score, the account.
+const HOME_AFRESH = new Set(['exam', 'results', 'review', 'sr-session', 'auth', 'year-select', 'phase-select']);
 
 // Views that hand a shelf document to the reader and get it back on exit.
 const READER_ORIGINS = new Set(['topic-select', 'wrapup', 'knowledge', 'wiki']);
@@ -591,7 +597,9 @@ export default function App() {
   const [subject, setSubject] = useState(_wikiEntry.subject || notesRetryTarget?.subject || 'all');
   const [topic, setTopic] = useState(_wikiEntry.topic || notesRetryTarget?.topic || null);
   const notesReturnRef = useRef(notesReturnFrom(typeof window === 'undefined' ? null : window.history?.state));
-  const returnScrollRef = useRef(null);
+  // A reload (a phone drops a tab it needs the memory of) opens where the entry was left.
+  const [openedAt] = useState(() => { const top = keptTop(initialView); return top ? { view: initialView, top } : null; });
+  const returnScrollRef = useRef(openedAt);
   // Videos may be opened either globally (show every subject) or from a
   // subject page (start scoped to that subject). Keep this navigation
   // context separate from the last exam subject so global Videos never
@@ -818,6 +826,9 @@ export default function App() {
       return;
     }
     const previous = viewRef.current;
+    keepPlace();
+    const opener = navigationState?.back ? window.history.state?.vmxBack : null;
+    const back = opener?.view === next ? opener : null;
     if (next === 'notes') {
       // Wiki loads its article body separately, so return to the heading;
       // checklist and calendar can restore the exact saved list position.
@@ -849,6 +860,11 @@ export default function App() {
           vmxRestReturn: REST_TOOLS.has(next) && previous === 'mochi' ? true : null,
           // The case sheet's marker belongs to the sheet's own entry (lib/case-entry.js), never to a page after it.
           vmxCaseSheet: null,
+          // So do the place on the page (lib/entry-place.js) and what was opened there (hooks/useEntryState.js).
+          vmxKey: null,
+          vmxOpen: back?.open || null,
+          // The page this one was opened from, as it was left: its own back control returns there, as Back does.
+          vmxBack: { view: previous, top: Math.round(window.scrollY), open: window.history.state?.vmxOpen || null },
         };
         // Wiki, Practical, and stable app destinations own canonical URLs.
         // Stateful flows return to root so refresh never reconstructs a
@@ -884,6 +900,7 @@ export default function App() {
       } catch {}
     }
     viewRef.current = next;
+    returnScrollRef.current = back ? { view: next, top: back.top } : null;
     withTransition(() => setViewRaw(next));
   }, []);
 
@@ -935,11 +952,17 @@ export default function App() {
         || (window.location.hash === '#lab' ? 'lab' : 'home');
       if (viewRef.current === 'notes' && next === notesReturnRef.current.view
         && window.location.pathname === notesReturnRef.current.path) {
-        returnScrollRef.current = { view: next, top: notesReturnRef.current.top };
+        returnScrollRef.current = { view: next, top: keptTop(next) ?? notesReturnRef.current.top };
       } else if (next !== viewRef.current) {
-        // ViewEntry places the view again a frame later, over the entry's own
+        // Where the entry was left (lib/entry-place.js). Without a place ViewEntry
+        // puts the view at the top again a frame later, over the entry's own
         // scroll that the browser puts back after this handler.
-        returnScrollRef.current = { view: next, top: null };
+        returnScrollRef.current = { view: next, top: keptTop(next) };
+      } else if (next === 'knowledge') {
+        // VetWiki's index and its articles are steps inside one view, so no ViewEntry places them. The other
+        // step inside a view is the case sheet over a question, which puts its own page where it belongs.
+        const top = keptTop(next);
+        if (top) requestAnimationFrame(() => returnTo(top));
       }
       if (next === 'notes') {
         notesReturnRef.current = notesReturnFrom(event.state);
@@ -978,7 +1001,7 @@ export default function App() {
         // say yes. Staying put then needs no further history work.
         try {
           window.history.pushState(
-            { ...(window.history.state || {}), vmxView: 'exam' },
+            { ...(window.history.state || {}), vmxView: 'exam', vmxKey: null, vmxOpen: null },
             '',
           );
         } catch {}
@@ -1006,10 +1029,12 @@ export default function App() {
       setHistoryTick((n) => n + 1);
     };
     window.addEventListener('popstate', onPopState);
+    const stopPlaces = watchPlaces(() => viewRef.current);
     const onPageShow = () => { restLeavingRef.current = false; };
     window.addEventListener('pageshow', onPageShow);
     return () => {
       window.removeEventListener('popstate', onPopState);
+      stopPlaces();
       window.removeEventListener('pageshow', onPageShow);
     };
   }, []);
@@ -3082,7 +3107,7 @@ export default function App() {
     // savedAt is what a resumed clock counts from: without this the resumed
     // set lost up to three seconds of answers and got back time it had spent.
     if (!writeInflight()) return;
-    setView('home');
+    setView('home', HOME_AFRESH.has(viewRef.current) ? null : { back: true });
     finishingRef.current = false; // clear the finish latch on leaving
     // Reset exam runtime (clears questions/answers/currentIdx + timer)
     session.resetSession();
@@ -3117,7 +3142,7 @@ export default function App() {
 
   const goBackFromConfig = () => {
     if (subject && subject !== 'all' && !USER_CURATED_MODES.has(configPracticeMode)) {
-      setView('topic-select');
+      setView('topic-select', { back: true });
       return;
     }
     goHome();
@@ -3740,7 +3765,7 @@ export default function App() {
                 <WrapUpView
                   subject={wrapup.subject || subject}
                   subjectName={wrapup.name}
-                  goBack={() => setView('topic-select')}
+                  goBack={() => setView('topic-select', { back: true })}
                   onStartTopic={startLecturerPractice}
                   onOpenDoc={openLibraryReader}
                   onOpenQuestion={openQuestionById}

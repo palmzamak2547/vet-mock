@@ -543,7 +543,7 @@ test('the exam clock is a budget for the paper', () => {
 
 test('the home screen folds its two coaching surfaces into one row', () => {
   const home = src('src/views/HomeView.jsx');
-  const details = home.indexOf('<details className="vmx-home-extras">');
+  const details = home.indexOf('<details className="vmx-home-extras"');
   assert.ok(details > 0, 'quests and the daily goal share one disclosure');
   assert.ok(home.indexOf('<QuestsPanel') > details && home.indexOf('<DailyGoalCard') > details,
     'both live inside it');

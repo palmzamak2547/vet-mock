@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
+import { useEntryState } from '../hooks/useEntryState.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import {
   CLASS_TIMETABLE, EXAM_SCHEDULE, SEMESTER, examTitle, fmtThaiDate, getTopMilestone, getUpcomingEvents, getUpcomingExams,
@@ -85,15 +86,18 @@ function SheetFailure({ error, repeated, onRetry, what = 'ตารางสอ�
 // bottom bar: as little movement as shows it, and none when it already fits
 // (the stylesheet keeps the row clear of the bar).
 function Fold({ title, sub, subClass = '', note, children }) {
-  const [open, setOpen] = useState(false);
+  // Kept with the history entry: the sheets inside open pages of their own, and Back found the row folded.
+  const [open, setOpen] = useEntryState(`fold:${title} ${sub || ''}`, false);
   const row = useRef(null);
+  const cameBack = useRef(open);
   useEffect(() => {
+    if (cameBack.current) { cameBack.current = false; return; }
     if (!open || !row.current?.scrollIntoView) return;
     const still = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     row.current.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
   }, [open]);
   return (
-    <details ref={row} className="vmx-sched-fold" onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details ref={row} className="vmx-sched-fold" open={open} onToggle={(e) => { if (e.currentTarget.open !== open) setOpen(e.currentTarget.open); }}>
       <summary>
         {/* The row is a span of its own: older WebKit lays a flex summary out as a block. */}
         <span className="vmx-sched-fold-row">

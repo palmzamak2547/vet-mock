@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useEntryState } from '../hooks/useEntryState.js';
 import { subjectText } from '../hooks/utils.js';
 import { VIDEO_LIBRARY, getVideoId, getPlaylistId, getThumbnail, handleThumbnailError, isPlaylistUrl, isChannelUrl } from '../data/videos.js';
 // Palm audit 2026-05-20 P0: VIDEO_SUMMARIES file is ~2 MB (62k lines of
@@ -579,7 +580,7 @@ export default function VideoView({ goHome, initialSubject = null, selectedYear 
   // filled two and a half screens before the first clip. Wider screens and a
   // shelf that is already filtered to one of those years keep them open.
   const [otherYearsOpenByDefault] = useState(() => !prefersCompactReading());
-  const [otherYearsOpen, setOtherYearsOpen] = useState(null);
+  const [otherYearsOpen, setOtherYearsOpen] = useEntryState('videoOtherYears', null);
   // Cards keyed by the clip, not the slot: after a subject switch a card at
   // the same index kept the previous playlist's cover, count, and error state.
   const filteredKeys = videoCardKeys(filtered);

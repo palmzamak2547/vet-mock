@@ -200,6 +200,7 @@ export default memo(function PdfPage({
       ref={rowRef}
       data-page={pageNum}
       data-render-state={renderStatus}
+      data-sized={size ? '' : undefined} // its own size, not the placeholder's
       className="vmx-pdf-page"
       style={{ position: 'relative', width: w, height: h, margin: '0 auto 14px', lineHeight: 0 }}
     >

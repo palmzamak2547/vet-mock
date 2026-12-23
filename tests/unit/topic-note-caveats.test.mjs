@@ -9,20 +9,21 @@
 // The icon cannot simply go: some notes are what a student uses to skip a
 // topic this week — "ไม่ออกสอบ", "สอนแต่ไม่ออกข้อสอบ", a lecture the
 // timetable puts "หลังสอบกลางภาค". Those carry lecturerNoteKind: 'caveat' in
-// curriculum.js and keep exactly one ⚠️; the card draws it, the data never
+// curriculum-notes.js and keep exactly one ⚠️; the card draws it, the data never
 // does. This file is the guard that a caveat cannot lose its mark.
 // ============================================================
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SUBJECTS, SUBJECTS_BY_YEAR } from '../../src/data/curriculum.js';
+import { SUBJECTS } from '../../src/data/curriculum.js';
+import { withNotes } from '../../src/data/curriculum-notes.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 // Every topic that carries a note, keyed subject:topic.
 const NOTES = new Map();
-for (const s of [...SUBJECTS, ...Object.values(SUBJECTS_BY_YEAR).flat()]) {
+for (const s of SUBJECTS.map(withNotes)) {
   for (const t of s.topics || []) {
     if (t.lecturerNote || t.lecturerNoteKind) NOTES.set(`${s.id}:${t.id}`, t);
   }
@@ -44,9 +45,9 @@ const NOT_A_CAVEAT = new Map([
   ['equine-medicine:equine-respi', 'Vet 86 sits it before the midterm; the หลังสอบ is Vet 85'],
 ]);
 
-test('the walk reaches every lecturerNote in curriculum.js', () => {
+test('the walk reaches every lecturerNote in curriculum-notes.js', () => {
   // A note on a topic the exports do not reach would escape every check below.
-  const inSource = (read('src/data/curriculum.js').match(/lecturerNote: '/g) || []).length;
+  const inSource = (read('src/data/curriculum-notes.js').match(/lecturerNote: '/g) || []).length;
   assert.equal(NOTES.size, inSource);
 });
 

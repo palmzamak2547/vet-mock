@@ -111,6 +111,7 @@ const STUBS = {
   // compiles VideoView through Node's loader, which has no JSX transform,
   // so every .jsx child is replaced before it is ever resolved.
   '../components/FeatureTip.jsx': 'export default function FeatureTip() { return null; }',
+  '../hooks/useEntryState.js': 'export const useEntryState = (key, v) => globalThis.__vmxHooks.useState(v);',
   '../hooks/useModalFocus.js': 'export const useModalFocus = () => ({ current: null });',
   // The chip's line icon. A named function, so the tree can say which glyph.
   './NavIcon.jsx': 'export default function NavIcon() { return null; }',
