@@ -16,6 +16,8 @@ import { rememberParsedDataSet, forgetParsedDataSet } from '../../lib/dicom/pars
 import NorbergOverlay from './NorbergOverlay.jsx';
 import VHSOverlay from './VHSOverlay.jsx';
 import { useMediaQuery } from '../../lib/dicom/use-media-query.js';
+import { alertDialog } from '../../lib/dialog.js';
+import { thaiError } from '../../lib/errors.js';
 
 const PRESETS = [
   { id: 'smart',   label: '🪄 Auto',  voi: 'compute' },
@@ -369,8 +371,7 @@ export default function DicomViewport({ file, caseId = null, syncEnabled = false
       const baseFilename = (file?.name || 'dicom').replace(/\.dcm$/i, '').replace(/\.dicom$/i, '') + '_annotated';
       await mod.exportAnnotatedPng({ containerEl: elRef.current, baseFilename });
     } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error('[exportPng] error:', err);
+      alertDialog(thaiError(err, 'บันทึกภาพ PNG ไม่สำเร็จ ลองอีกครั้ง'));
     }
   }, [file]);
 

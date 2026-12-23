@@ -48,7 +48,7 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
       const listedIds = new Set(rows.map((row) => row.id));
       const created = [...createdDuringLoad.values()].filter((row) => !listedIds.has(row.id));
       setGroups([...rows, ...created]);
-    } catch (e) { if (isCurrent()) setLoadError(thaiError(e, 'โหลดกลุ่มไม่สำเร็จ')); }
+    } catch (e) { if (isCurrent()) setLoadError(thaiError(e, 'ระบบขัดข้องชั่วคราว ลองใหม่อีกครั้ง')); }
     finally {
       if (isCurrent()) {
         groupLoadRef.current = null;
@@ -158,7 +158,7 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
 
       {error && <div style={{ padding: 12, borderRadius: 10, background: 'var(--clr-rose-soft)', marginBottom: 16, fontSize: 14 }}>⚠️ {error}</div>}
 
-      <div className="vmx-section-label">กลุ่มของฉัน ({shownGroups.length})</div>
+      <div className="vmx-section-label">{listLoading || loadError ? 'กลุ่มของฉัน' : `กลุ่มของฉัน (${shownGroups.length})`}</div>
 
       {listLoading ? (
         <StatePanel kind="loading" title="กำลังโหลดกลุ่มของคุณ…" />

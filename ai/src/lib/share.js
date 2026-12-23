@@ -204,3 +204,8 @@ export async function copyRich(html, plain) {
   }
   await navigator.clipboard.writeText(plain);
 }
+
+/** One thing a press sets off. A download has nothing to wait for and a copy does: whichever way it fails, `failed` says so. */
+export async function attempt(job, failed) {
+  try { await job(); } catch { failed(); }
+}

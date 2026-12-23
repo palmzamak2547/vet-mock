@@ -56,6 +56,15 @@ export function isAutoName(name, email = '', user = null) {
   return Boolean(local) && n.toLowerCase() === local;
 }
 
+/**
+ * What can be said of the account's own name: 'known' once its row is read, 'loading' before, 'unread' when it
+ * could not be read (the stand-in of useAuth). Only a known row says that no name was chosen.
+ */
+export const nameState = (profile) => (!profile || profile.unread === 'asking' ? 'loading' : profile.unread ? 'unread' : 'known');
+export const NAME_NOT_KNOWN = { loading: 'กำลังโหลดชื่อ', unread: 'ยังโหลดชื่อไม่ได้' };
+/** Reads the row again now (useAuth listens). */
+export const askForNameAgain = () => window.dispatchEvent(new CustomEvent('vmx-profile-again'));
+
 export const introSeenKey = (uid) => `vmx-identity-intro:${uid}`;
 
 /**

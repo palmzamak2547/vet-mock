@@ -206,15 +206,19 @@ export function useAuth() {
     const MAX_ATTEMPTS = DELAYS_MS.length;
 
     const readAgainLater = () => {
-      const again = () => {
+      const again = (event) => {
         if (document.visibilityState === 'hidden') return;
         stopWaiting();
+        // Asked by hand on the identity card, which says that it is loading meanwhile.
+        if (event?.type === 'vmx-profile-again') setProfile((prev) => (prev?.unread ? { ...prev, unread: 'asking' } : prev));
         load();
       };
+      window.addEventListener('vmx-profile-again', again);
       window.addEventListener('online', again);
       document.addEventListener('visibilitychange', again);
       stopWaiting = () => {
         stopWaiting = null;
+        window.removeEventListener('vmx-profile-again', again);
         window.removeEventListener('online', again);
         document.removeEventListener('visibilitychange', again);
       };
@@ -268,12 +272,14 @@ export function useAuth() {
       // never gets stuck on "logged in but no name" forever. A profile
       // already shown for this account stays.
       if (!cancelled) {
-        setProfile((prev) => (prev?.id === userId ? prev : {
+        setProfile((prev) => (prev?.id === userId && (!prev.unread || (unreachable && prev.unread === true)) ? prev : {
           id: userId,
           // Never the email local-part: for @student.chula.ac.th accounts that
           // is the 10-digit student id, and this name is broadcast to peers.
           username: 'นิสิต',
           avatar_emoji: '🐾',
+          // The row is there or not, nobody knows: no screen may say that no name was chosen.
+          ...(unreachable ? { unread: true } : {}),
         }));
         if (unreachable) readAgainLater();
       }

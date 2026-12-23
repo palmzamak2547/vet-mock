@@ -39,6 +39,7 @@ import { levelFor, xpForNextLevel } from '../lib/xp.js';
 import { shownXp } from '../lib/xp-account.js';
 import { earnedBadges, nextBadge } from '../lib/badges.js';
 import { truncateThai } from '../lib/thai-text.js';
+import { NAME_NOT_KNOWN, askForNameAgain, nameState } from '../lib/identity-gate.js';
 import { cohortForYear, isAutoName, showsOnBoards, boardStanding, pictureLabel } from '../lib/public-identity.js';
 import {
   dayKey, rowTime, daysTrack, recentSessions, sessionWhen, subjectsStarted, topicsRead, classRowLabel,
@@ -388,7 +389,9 @@ function IdentityCard({ user, profile, year, cohort, onSaved, onYear }) {
   const cardRef = useRef(null);
   const openRef = useRef(null);
   const name = profile?.username || '';
-  const auto = isAutoName(name, user?.email, user);
+  const named = nameState(profile);
+  const auto = named === 'known' && isAutoName(name, user?.email, user);
+  const nameLine = named !== 'known' ? NAME_NOT_KNOWN[named] : auto ? 'ยังไม่ได้ตั้งชื่อ' : shownName(name);
   // Saved before the display rule: others now see "นิสิต" for it.
   const masked = Boolean(name) && shownName(name) === 'นิสิต' && name !== 'นิสิต';
   const picture = shownPicture(profile?.avatar_emoji);
@@ -451,21 +454,23 @@ function IdentityCard({ user, profile, year, cohort, onSaved, onYear }) {
             ref={openRef}
             type="button"
             className="vmx-hub-id-open"
-            onClick={() => { setSaved(null); setEditing(true); }}
-            aria-label={`แก้ชื่อและรูปที่เพื่อนเห็น ตอนนี้ ${auto ? 'ยังไม่ได้ตั้งชื่อ' : shownName(name)} รูป${pictureLabel(picture)}`}
+            aria-disabled={named === 'loading' || undefined}
+            onClick={() => { setSaved(null); if (named === 'known') setEditing(true); else if (named === 'unread') askForNameAgain(); }}
+            aria-label={`แก้ชื่อและรูปที่เพื่อนเห็น ตอนนี้ ${nameLine} รูป${pictureLabel(picture)}`}
             data-testid="hub-identity"
           >
             <span key={photoUrl || picture} className={`vmx-hub-pic${saved || photoNote === 'saved' ? ' is-fresh' : ''}${photoUrl ? ' has-photo' : ''}`} aria-hidden="true">
               {photoUrl ? <img className="vmx-profile-photo" src={photoUrl} alt="" width={56} height={56} decoding="async" referrerPolicy="no-referrer" onError={photoFailed} data-testid="profile-photo" /> : picture}
             </span>
             <span className="vmx-hub-who">
-              <span className="vmx-hub-name">{auto ? 'ยังไม่ได้ตั้งชื่อ' : shownName(name)}</span>
+              <span className="vmx-hub-name">{nameLine}</span>
               <span className="vmx-hub-meta">ปี {year}{cohort ? ` รุ่น ${cohort}` : ''}</span>
               <span className={`vmx-hub-chip${shown ? '' : ' is-off'}`}>{shown ? 'แสดงบนกระดานอันดับ' : 'ไม่แสดงบนกระดานอันดับ'}</span>
             </span>
-            <span className="vmx-hub-edit" aria-hidden="true">แก้ไข</span>
+            <span className="vmx-hub-edit" aria-hidden="true">{named === 'unread' ? 'ลองอีกครั้ง' : 'แก้ไข'}</span>
           </button>
-          {!auto && masked && (
+          {named === 'unread' && <p className="vmx-hub-auto">ชื่อและรูปที่ตั้งไว้ยังอยู่ในบัญชี แตะการ์ดนี้เพื่อลองโหลดอีกครั้ง</p>}
+          {named === 'known' && !auto && masked && (
             <p className="vmx-hub-auto">เพื่อนเห็นคุณเป็น นิสิต เพราะชื่อนี้อ่านเหมือนรหัสหรืออีเมล แตะการ์ดเพื่อตั้งชื่อใหม่</p>
           )}
           {auto && (

@@ -43,6 +43,7 @@ import IdentityEditor from '../components/IdentityEditor.jsx';
 import { confirmDialog } from '../lib/dialog.js';
 import { isSyntheticLineEmail } from '../lib/line-account.js';
 import { isAutoName, showsOnBoards } from '../lib/public-identity.js';
+import { NAME_NOT_KNOWN, askForNameAgain, nameState } from '../lib/identity-gate.js';
 import { getXpState } from '../lib/xp.js';
 import '../styles-profile.css';
 
@@ -102,7 +103,8 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
   // The public name is the profiles row every other screen shows; metadata is
   // only its mirror, and an account signed in with Google has none there.
   const publicName = profile?.username || '';
-  const autoName = isAutoName(publicName, email, user);
+  const named = nameState(profile);
+  const autoName = named === 'known' && isAutoName(publicName, email, user);
   const picture = shownPicture(profile?.avatar_emoji);
 
   const reset = () => { setError(''); setInfo(''); };
@@ -353,16 +355,20 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
                 <div className="vmx-acct-id">
                   <span className="vmx-hub-pic" aria-hidden="true">{picture}</span>
                   <div className="vmx-acct-id-body">
-                    <span className="vmx-hub-name">{autoName ? 'ยังไม่ได้ตั้งชื่อ' : shownName(publicName)}</span>
+                    <span className="vmx-hub-name">{named !== 'known' ? NAME_NOT_KNOWN[named] : autoName ? 'ยังไม่ได้ตั้งชื่อ' : shownName(publicName)}</span>
                     <span className="vmx-hub-meta">
                       {autoName && publicName ? `ตอนนี้เพื่อนเห็นเป็น ${publicName} ซึ่งระบบตั้งให้ ` : ''}
                       {showsOnBoards(user) ? 'แสดงบนกระดานอันดับ' : 'ไม่แสดงบนกระดานอันดับ'}
                     </span>
                   </div>
                 </div>
-                <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => { reset(); setIdentitySaved(''); setSection('identity'); }}>
-                  แก้ไขชื่อ รูป และการแสดงบนกระดาน
-                </button>
+                {named === 'unread' ? (
+                  <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={askForNameAgain}>ลองโหลดชื่ออีกครั้ง</button>
+                ) : (
+                  <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" disabled={named !== 'known'} onClick={() => { reset(); setIdentitySaved(''); setSection('identity'); }}>
+                    แก้ไขชื่อ รูป และการแสดงบนกระดาน
+                  </button>
+                )}
                 {identitySaved && <p className="vmx-hub-saved is-on" role="status">{identitySaved}</p>}
               </>
             ) : (

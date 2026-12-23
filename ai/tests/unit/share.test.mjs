@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { plainText, shareText, lineUrl, lineShareUrl, markdownWithSources, htmlWithSources, ankiTsv, reviewTimes, googleCalendarUrl, icsFile, GENERAL_NOTE } from '../../src/lib/share.js';
+import { plainText, shareText, lineUrl, lineShareUrl, markdownWithSources, htmlWithSources, ankiTsv, reviewTimes, googleCalendarUrl, icsFile, attempt, GENERAL_NOTE } from '../../src/lib/share.js';
 
 test('share text with no sources strips markdown and citations, ends with the address', () => {
   const t = shareText('ระยะฟักตัว rabies', '**Rabies** ฟักตัว 1 ถึง 3 เดือน [1]\n\n- ระยะแรก [2]');
@@ -117,4 +117,17 @@ test('a copy with no length limit keeps the whole answer and its sources', () =>
   const md = Array.from({ length: 40 }, (_, i) => `ย่อหน้า ${i + 1} ${'ข้อความ '.repeat(12)}`).join('\n\n');
   const t = shareText('q', md, { sources: [{ n: 1, title: 'Rabies' }], limit: Infinity });
   assert.ok(!t.includes('\n…\n') && t.includes('ย่อหน้า 40') && t.includes('1. Rabies'));
+});
+
+// The calendar and Anki presses return nothing to wait for: the menu read .catch off that and threw, after the file
+// had been saved, and a save that failed said nothing.
+test('a press that fails says so, whether it had something to wait for or not', async () => {
+  const said = [];
+  const failed = () => said.push('failed');
+  await attempt(() => {}, failed);
+  await attempt(async () => {}, failed);
+  assert.deepEqual(said, []);
+  await attempt(() => { throw new Error('no download here'); }, failed);
+  await attempt(async () => { throw new Error('no clipboard here'); }, failed);
+  assert.deepEqual(said, ['failed', 'failed']);
 });

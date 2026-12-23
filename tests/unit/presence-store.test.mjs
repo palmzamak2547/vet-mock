@@ -162,7 +162,7 @@ function loadModule(fake) {
   return new Function(
     ...hookNames, 'hasSupabase', 'getSupabase', 'window', 'document',
     `${body}\nreturn { ${exported.join(', ')} };`,
-  )(...hooks, true, async () => fake.sb, win, doc);
+  )(...hooks, true, fake.ask || (async () => fake.sb), win, doc);
 }
 
 const ME = { id: 'me' };
@@ -180,6 +180,27 @@ async function boot() {
   await settle();
   return { fake, mod, app };
 }
+
+// The database client is a file of its own. Lost on the way, the channel threw where nobody listened and was never
+// asked for again: a student who opened the app on a train studied alone until a reload.
+test('a client lost on the way is asked for again, three times at most, and never throws', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const open = async (failures) => {
+    const fake = fakeRealtime();
+    let asked = 0;
+    fake.ask = async () => { asked += 1; if (asked <= failures) throw new TypeError('Importing a module script failed.'); return fake.sb; };
+    const mod = loadModule(fake);
+    const app = createHost(() => { mod.useStudyBuddies({ user: ME, profile: PROFILE, subject: null, view: 'home', qKey: null }); return null; }).mount();
+    for (let i = 0; i < 6; i++) { await settle(); t.mock.timers.tick(8000); }
+    await settle();
+    app.unmount();
+    return { asked, tracked: fake.tracked.length };
+  };
+  const back = await open(1);
+  assert.equal(back.asked, 2);
+  assert.ok(back.tracked > 0, 'on the list once the client arrived');
+  assert.deepEqual(await open(99), { asked: 4, tracked: 0 });
+});
 
 test('a classmate moving through ten questions and switching subjects renders App zero times', async () => {
   const { fake, app } = await boot();

@@ -25,14 +25,20 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
   // เป็น chunk แยกเฉพาะเมื่อสลับเป็น EN เสียงอ่านยังอ่านฉบับไทย
   // (คลิปอ่านออกเสียงเป็นคลังไทย) — toggle นี้สลับเฉพาะข้อความบนจอ
   const [lang, setLangState] = useState(readQuestionLang);
-  const [translationsById, setTranslationsById] = useState(null);
+  const [translationsById, setTranslationsById] = useState(null); // false: asked for and lost
   const setLang = (next) => { setLangState(next); writeQuestionLang(next); };
   useEffect(() => {
     if (lang !== 'en' || translationsById) return undefined;
     let alive = true;
-    loadQuestionTranslations().then((m) => { if (alive) setTranslationsById(m); });
-    return () => { alive = false; };
-  }, [lang, translationsById]);
+    const load = () => loadQuestionTranslations().then(
+      (m) => { if (alive) setTranslationsById(m); },
+      () => { if (alive) setTranslationsById(false); },
+    );
+    load();
+    window.addEventListener('online', load);
+    return () => { alive = false; window.removeEventListener('online', load); };
+    // A file that was lost is asked for again on every question after it.
+  }, [lang, translationsById, translationsById === false && currentIdx]);
   // Practice-only instant reveal: ✓/✗ + explanation right after answering.
   // Exam mode always defers feedback to the results/review flow.
   const revealAnswer = mode !== 'exam' && Boolean(instantFeedback);

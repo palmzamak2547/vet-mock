@@ -5,6 +5,8 @@
 // ภาษา และ preference คงอยู่ข้ามชุด · โจทย์ EN โหลดเป็น chunk แยก
 // เฉพาะเมื่อนักเรียนสลับเป็น EN เท่านั้น
 // ============================================================
+import { importFresh } from './chunk-error.js';
+
 const QUESTION_LANG_KEY = 'vmx-question-lang';
 
 export function readQuestionLang() {
@@ -27,7 +29,7 @@ let translationsCache = null;
 
 export async function loadQuestionTranslations() {
   if (!translationsCache) {
-    translationsCache = await import('../data/question-translations-zoonoses.js')
+    translationsCache = await importFresh(() => import('../data/question-translations-zoonoses.js'))
       .then((m) => m.QUESTION_TRANSLATIONS_ZOONOSES);
   }
   return translationsCache;
@@ -40,8 +42,11 @@ export async function loadQuestionTranslations() {
 // every stem.
 export const NO_ENGLISH_ITEM = 'ข้อนี้ยังไม่มีฉบับอังกฤษ จึงแสดงฉบับไทย';
 export const NO_ENGLISH_SET = 'ชุดนี้ยังไม่มีฉบับอังกฤษ จึงแสดงฉบับไทย';
+/** The English text did not arrive: said under every stem until it does. */
+export const ENGLISH_LOST = 'โหลดฉบับอังกฤษไม่สำเร็จ จึงแสดงฉบับไทยไว้ก่อน';
 
 export function englishNoteFor(questions, idx, translationsById) {
+  if (translationsById === false) return ENGLISH_LOST;
   if (!translationsById || !Array.isArray(questions) || !questions.length) return null;
   const has = (q) => Boolean(q && translationsById[String(q.id)]);
   if (!questions.some(has)) return idx === 0 ? NO_ENGLISH_SET : null;
