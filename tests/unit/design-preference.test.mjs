@@ -58,11 +58,16 @@ test('the header picker lives outside papers and adds no exam control', () => {
   assert.doesNotMatch(exam, /ThemePicker|DesignChoices|chooseDesign|vmx-design/);
 });
 
-test('the Glass header sticks and its material follows the first 24 px of scroll', () => {
+test('the Glass header sticks and its material is there only while the page is under it', () => {
   assert.equal(cssProps(baseSheet, '.vmx-header-frame').position, undefined);
   assert.equal(glassProps('.vmx-header-frame').position, 'sticky');
   assert.equal(glassProps('.vmx-header-frame').top, 'env(safe-area-inset-top)');
-  assert.match(sheet.toString(), /animation-timeline: scroll\(root\);\s*animation-range: 0px 24px/);
+  const material = glassProps('.vmx-header-frame::before');
+  assert.equal(material.opacity, '0');
+  assert.equal(glassProps('.vmx-header-frame[data-over]::before').opacity, '1');
+  // From the rail to the edge of the screen: tied to the column it stood as a loose slab at 1440 px.
+  assert.equal(material.position, 'fixed');
+  assert.equal(material.inset, '0 0 auto var(--vmx-rail-w, 0px)');
 });
 
 test('the appearance picker can stack above bottom navigation independently of the header', () => {
@@ -234,12 +239,8 @@ test('the exam-map count keeps classic sage and switches to readable ink in glas
 });
 
 test('XP text meets 4.5:1 over the chip tint on the page', (t) => {
-  const xp = read('src/components/XpChip.jsx');
-  const chip = xp.match(/className=\{`vmx-xp-chip[\s\S]+?style=\{\{([\s\S]*?)\}\}/)[1];
-  const tint = chip.match(/background: '([^']+)'/)[1];
-  const inlineInk = chip.match(/color: 'var\((--[\w-]+)/)[1];
-  const override = glassProps('.vmx-xp-chip').color;
-  const ink = override?.endsWith(' !important') ? override.replace(' !important', '') : inlineInk;
+  const tint = cssProps(baseSheet, '.vmx-xp-chip').background;
+  const ink = glassProps('.vmx-xp-chip').color.replace(' !important', '');
   assertContrast(t, [['--clr-bg', [ink], tint]]);
 });
 

@@ -10,10 +10,7 @@ const dir = new URL('../../src/views/', import.meta.url);
 const views = readdirSync(dir).filter((f) => f.endsWith('View.jsx')).map((f) => [f, readFileSync(new URL(f, dir), 'utf8')]);
 
 const OWN_WAY_BACK = new Map([
-  ['ConnectAppsView.jsx', 'its first control is the way back'],
-  ['PinboardView.jsx', 'its first control is the way back'],
-  ['KnowledgeView.jsx', 'its first control is the way back'],
-  ['OfflineGameView.jsx', 'its first control is the way back'],
+  ['KnowledgeView.jsx', 'the book has a link of its own kind, and hands it to the bar (useBackInBar)'],
   ['YearSelectView.jsx', 'a short step: the row under the choices'],
   ['PhaseSelectView.jsx', 'a short step: the row under the choices'],
   ['SRSessionView.jsx', 'the plan and its start fit one screen: the way back is in the start row'],

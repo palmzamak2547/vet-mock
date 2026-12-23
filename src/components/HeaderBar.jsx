@@ -1,11 +1,17 @@
 // ============================================================
-// HeaderBar — app header (brand · study context · account tools)
+// HeaderBar — app header (way back or brand · where you are · tools)
 // ============================================================
 // Three zones, in reading order:
-//   1. brand      — wordmark → home
-//   2. context    — "ปี 4 | ทม.1 กลาง" as ONE segmented control (what am
-//                   I studying right now), each half switching its own axis
-//   3. tools      — search · saved · streak · XP · account · theme
+//   1. the corner — the paw on Home, the way back everywhere else
+//                   (lib/header-back.js: a view's BackBar stands here)
+//   2. where      — "ปี 4 | ทม.1 กลาง" as ONE control (what am I studying
+//                   right now), each half switching its own axis. Once the
+//                   page's title has scrolled out of sight, the title: beside
+//                   it on a wide screen, in its place on a phone
+//   3. tools      — level · streak · saved · search · theme · account. The
+//                   account is always the last one, in the corner. A phone
+//                   keeps search and the account, and Home the saved
+//                   questions; the theme moves into the account's menu
 //
 // De-slop pass 2026-07-24: this used to carry 11 controls and 8 emoji in a
 // single row. The 📖 Wiki and 📊 Analytics buttons were removed outright —
@@ -15,12 +21,14 @@
 // something saved, instead of sitting there permanently disabled. Emoji are
 // replaced by line icons or plain text: a header is chrome, not decoration.
 //
-// Pure presentation driven by props — no internal state. The header is
+// Presentation driven by props; its own state is only where the page is
+// scrolled to, the level the chip read and the open theme panel. The header is
 // hidden by the caller on full-screen views (exam/results/review/auth/
 // year-select); this component assumes it's being rendered, so the
 // view-gating stays in App.jsx.
 // ============================================================
 
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from './OptionalFeature.jsx';
 import { hasSupabase } from '../lib/supabase.js';
@@ -31,6 +39,9 @@ import { commandShortcutLabel } from '../lib/nav.js';
 import Wordmark from './Wordmark.jsx';
 import { phaseLabel, unsplitNotice } from '../lib/current-phase.js';
 import { streakShown } from '../hooks/utils.js';
+import { useHeaderScroll } from '../hooks/useHeaderScroll.js';
+import { readBack, subscribeBack, takeBack } from '../lib/header-back.js';
+import { readDesign, subscribeDesign } from '../lib/design-preference.js';
 
 // XP chip — Lv N · XXX XP · thin progress bar. Lazy because the
 // gamification isn't critical for first paint.
@@ -74,11 +85,35 @@ export default function HeaderBar({
   // one search affordance, not two; every other screen keeps the button.
   const isHome = view === 'home';
 
+  // The new design's bar stays on screen, so it carries the way back and, once
+  // it has scrolled away, the page's title. The classic one scrolls off with
+  // the page and keeps both in the page.
+  const glass = useSyncExternalStore(subscribeDesign, readDesign) === 'glass';
+  const frameRef = useRef(null);
+  const at = useHeaderScroll(frameRef, { view, on: glass });
+  const offered = useSyncExternalStore(subscribeBack, readBack);
+  useLayoutEffect(() => (glass ? takeBack() : undefined), [glass]);
+  // A view that is still loading has not offered its own yet: the way Home holds the place.
+  const back = glass && !isHome ? offered || { label: 'หน้าแรก', onBack: goHome } : null;
+  const title = isHome || !at.title ? '' : back?.about || at.title;
+  const toTop = () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  const [level, setLevel] = useState(null);
+  // Opened from the account's menu, where a phone keeps it.
+  const [themeAsked, askTheme] = useState(0);
+
   return (
     <>
-    <div className="vmx-header-frame">
-    <header className={`vmx-header${isHome ? ' vmx-header--home' : ''}`}>
+    <div className="vmx-header-frame" ref={frameRef} data-over={at.over || undefined}>
+    <header className={`vmx-header${isHome ? ' vmx-header--home' : ''}${user ? ' is-signed-in' : ''}${title ? ' has-title' : ''}${at.field ? '' : ' is-field-gone'}`}>
       <div className="vmx-header-context">
+        {back && (
+          <div className="vmx-back-bar is-in-bar">
+            <button type="button" className="vmx-back-chip" onClick={back.onBack} aria-label={back.label}>
+              <NavIcon name="back" size={22} />
+              <span>{back.label}</span>
+            </button>
+          </div>
+        )}
         <button
           type="button"
           className="vmx-logo vmx-logo-btn"
@@ -120,6 +155,11 @@ export default function HeaderBar({
             )}
           </div>
         )}
+        {title && (
+          <button type="button" className="vmx-header-title" onClick={toTop} aria-label={`${title}, เลื่อนขึ้นบนสุด`}>
+            <span>{title}</span>
+          </button>
+        )}
       </div>
 
       <div className="vmx-header-right">
@@ -129,7 +169,7 @@ export default function HeaderBar({
             under a finger. The level comes first, as it is usually the last to
             arrive (its code loads on its own): it moves nothing when it lands. */}
         <OptionalFeature>
-          <XpChip history={history} srCards={srCards} user={user} ready={xpReady} />
+          <XpChip history={history} srCards={srCards} user={user} ready={xpReady} onLevel={setLevel} />
         </OptionalFeature>
         {/* As of today (streakShown): a run that ended weeks ago is not
             "ติดต่อกัน" any more. */}
@@ -152,7 +192,7 @@ export default function HeaderBar({
             title={`ทำข้อที่บันทึกไว้ ${savedCount} ข้อ`}
             aria-label={`ข้อที่บันทึกไว้ ${savedCount} ข้อ`}
           >
-            <NavIcon name="bookmark" size={18} />
+            <NavIcon name="bookmark" size={20} />
             <span className="vmx-saved-count">{savedCount}</span>
           </button>
         )}
@@ -162,12 +202,16 @@ export default function HeaderBar({
           title={`ค้นหาทุกอย่าง (${shortcutLabel})`}
           aria-label="ค้นหา"
         >
-          <NavIcon name="search" size={16} />
+          <NavIcon name="search" size={20} />
+          <span className="vmx-cmdk-text">ค้นหาวิชา ข้อสอบ สรุป คลิป</span>
           <kbd className="vmx-cmdk-kbd">{shortcutLabel}</kbd>
         </button>
 
+        <ThemePicker theme={theme} themePref={themePref} setTheme={setTheme} palette={palette} setPalette={setPalette} season={season} setSeasonPref={setSeasonPref} uiLang={uiLang} setUiLang={setUiLang} asked={themeAsked} />
         {user && (
           <UserMenu
+            level={level}
+            onAppearance={() => askTheme((n) => n + 1)}
             // While the profile row loads: never the email's local part, which
             // for a Chula address is the student number.
             profile={profile || { username: 'นิสิต', avatar_emoji: '🐾' }}
@@ -183,7 +227,6 @@ export default function HeaderBar({
             <span>เข้าสู่ระบบ</span>
           </button>
         )}
-        <ThemePicker theme={theme} themePref={themePref} setTheme={setTheme} palette={palette} setPalette={setPalette} season={season} setSeasonPref={setSeasonPref} uiLang={uiLang} setUiLang={setUiLang} />
       </div>
     </header>
     </div>

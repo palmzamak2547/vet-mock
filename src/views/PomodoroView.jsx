@@ -165,7 +165,7 @@ export default function PomodoroView({ goHome, backToRest = false }) {
         gap: 16,
       }}
     >
-      <BackBar onBack={goHome} label={backToRest ? 'พักใจ' : 'หน้าแรก'} subtitle="โฟกัสกับคู่หู" />
+      <BackBar onBack={goHome} label={backToRest ? 'พักใจ' : 'หน้าแรก'} />
 
       {/* Title — short, no clutter; the ring is the hero. */}
       <h1

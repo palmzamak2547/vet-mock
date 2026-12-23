@@ -157,6 +157,7 @@ function rgb(value, tokens) {
   if ((m = v.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)$/))) {
     return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]];
   }
+  if ((m = v.match(/^color-mix\(in srgb, (#[0-9a-f]{3,6}) ([\d.]+)%, transparent\)$/i))) return [...rgb(m[1], tokens).slice(0, 3), +m[2] / 100];
   return assert.fail(`cannot read the colour ${value}`);
 }
 
@@ -451,11 +452,11 @@ function inlineStyle(src, marker) {
 }
 
 test('the XP chip total clears 4.5:1 in both themes', () => {
-  const chip = inlineStyle(XP_CHIP, 'className={`vmx-xp-chip${');
+  const chip = chain('header.vmx-header', 'div.vmx-header-right', 'button.vmx-xp-chip');
   const total = inlineStyle(XP_CHIP, 'className="vmx-xp-chip-total"');
   const opacity = Number((total.match(/\bopacity:\s*([\d.]+)/) || [null, 1])[1]);
-  const color = chip.match(/\bcolor:\s*'([^']+)'/)[1];
-  const fill = chip.match(/\bbackground:\s*'([^']+)'/)[1];
+  const color = computed(chip, 'color', DESKTOP);
+  const fill = computed(chip, 'background', DESKTOP);
   // The chip sits in the header, on the page or on a surface card.
   for (const [theme, tokens] of Object.entries(THEMES)) {
     for (const page of ['var(--clr-bg)', 'var(--clr-surface)']) {

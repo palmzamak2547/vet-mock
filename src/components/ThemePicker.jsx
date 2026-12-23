@@ -136,7 +136,7 @@ function DesignChoices({ design }) {
   );
 }
 
-export default function ThemePicker({ theme, themePref = theme, setTheme, palette, setPalette, season = 'default', setSeasonPref, uiLang = 'th', setUiLang }) {
+export default function ThemePicker({ theme, themePref = theme, setTheme, palette, setPalette, season = 'default', setSeasonPref, uiLang = 'th', setUiLang, asked = 0 }) {
   const design = useSyncExternalStore(subscribeDesign, readDesign);
   const heading = design === 'glass' ? GLASS_HEAD : HEAD;
   // The pick, not the colour on screen: under 'system' neither สว่าง nor มืด is
@@ -147,10 +147,15 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
   const choose = (apply) => {
     apply();
     setOpen(false);
-    wrapRef.current?.querySelector('button')?.focus();
+    focusTrigger();
   };
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
+  // On a phone's sub-pages the panel opens from the account's menu and its own button is not drawn.
+  const focusTrigger = () => {
+    const own = wrapRef.current?.querySelector('button');
+    (own?.getClientRects().length ? own : document.querySelector('.vmx-usermenu-trigger'))?.focus();
+  };
   const DROPDOWN_MIN_W = 220;
   const anchorSide = useDropdownAnchor(wrapRef, open, DROPDOWN_MIN_W);
   const panelRef = useRef(null);
@@ -159,6 +164,11 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
   // outside does. Opened by a tap or a click, focus stays on the button: moving
   // it scrolled a phone's page to the panel.
   const openedByKeys = useRef(false);
+  useEffect(() => {
+    if (!asked) return;
+    openedByKeys.current = true;
+    setOpen(true);
+  }, [asked]);
   useEffect(() => {
     if (!open || !openedByKeys.current) return;
     const panel = panelRef.current;
@@ -175,7 +185,7 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
     const onKeyDown = (e) => {
       if (e.key !== 'Escape') return;
       setOpen(false);
-      wrapRef.current?.querySelector('button')?.focus();
+      focusTrigger();
     };
     // Escape works from the moment the panel is open: a key pressed in the
     // same frame as the open is not lost. Only the outside-click listener
@@ -192,7 +202,7 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
     };
   }, [open]);
   return (
-    <div ref={wrapRef} style={{ position: 'relative' }}>
+    <div ref={wrapRef} className="vmx-theme-wrap">
       <button
         className="vmx-theme-btn"
         onClick={(e) => { openedByKeys.current = e.detail === 0; setOpen((o) => !o); }}
@@ -202,7 +212,7 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
         aria-label={APPEARANCE_LABEL}
         aria-expanded={open}
       >
-        <NavIcon name={theme === 'light' ? 'moon' : 'sun'} size={18} />
+        <NavIcon name={theme === 'light' ? 'moon' : 'sun'} size={20} />
       </button>
       {open && (
         <div

@@ -100,7 +100,7 @@ test('being shown ends the day: leaving without pressing ✕ keeps the hint away
   // Leave through the shelf's Home control and return using browser history,
   // exercising a second visit in the running app rather than another reload.
   const main = page.locator('main#main');
-  await main.getByRole('button', { name: 'หน้าแรก', exact: true }).click();
+  await page.locator('.vmx-header').getByRole('button', { name: 'หน้าแรก', exact: true }).click();
   await expect(main.locator('.vmx-command-center')).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/app\/videos$/);

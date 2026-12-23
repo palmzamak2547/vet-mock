@@ -680,6 +680,7 @@ jobs:
             tests/e2e/custom-studio-group.spec.js \
             tests/e2e/database-failure.spec.js \
             tests/e2e/external-doc-recovery.spec.js \
+            tests/e2e/header-bar.spec.js \
             tests/e2e/header-no-overlap.spec.js \
             tests/e2e/pdf-recent-delete.spec.js \
             tests/e2e/private-notes-reader.spec.js \

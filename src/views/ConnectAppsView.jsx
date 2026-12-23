@@ -9,6 +9,7 @@
 // exists for years with a timetable, and Anki needs nothing but a download.
 // ============================================================
 
+import BackBar from '../components/BackBar.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '../styles-connect.css';
 import NavIcon from '../components/NavIcon.jsx';
@@ -249,9 +250,7 @@ export default function ConnectAppsView({ goHome, setView, user, history, select
   useEffect(() => { document.title = 'เชื่อมแอป | VetMock'; }, []);
   return (
     <div className="vmx-conn">
-      <div className="vmx-conn-top">
-        <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => (goHome ? goHome() : setView('home'))}>← หน้าแรก</button>
-      </div>
+      <BackBar onBack={() => (goHome ? goHome() : setView('home'))} label="หน้าแรก" mochi={false} />
       <h1>เชื่อมแอป</h1>
       <p className="vmx-conn-lead">ใช้ VetMock คู่กับแอปที่คุณใช้อยู่แล้ว</p>
       <DocsSection user={user} setView={setView} />
