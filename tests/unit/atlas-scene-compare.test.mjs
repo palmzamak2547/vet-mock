@@ -608,3 +608,40 @@ test('a Thai message from the loader is shown as it is', async () => {
   assert.equal(lastStatus(w).message, 'ดาวน์โหลดโมเดลมาไม่ครบ');
   scene.unmount();
 });
+
+// 23 Dec 2026: on a cold WebKit page the first frame after the slider moved came late, the wait counted as
+// motion, and the first picture already had the pieces fully apart (atlas-full-body.spec.js, when it became
+// the first spec of its runner). The motion starts with the first frame it draws; a slow frame after that
+// still catches up.
+test('a separation that waits for its first frame still starts together', async () => {
+  const w = world();
+  let now = 1000;
+  w.window.matchMedia = () => ({ matches: false });
+  w.globals.performance = { now: () => now };
+  const scene = loadScene(w);
+  scene.render(baseProps(w, specimen('dog'), null));
+  await w.settle();
+  const spread = [];
+  const renderer = live(w)[0];
+  const draw = renderer.render.bind(renderer);
+  renderer.render = (drawn, camera) => {
+    let widest = 0;
+    drawn.traverse((o) => { if (o.isMesh) widest = Math.max(widest, o.position.distanceTo(o.userData.originalPosition)); });
+    spread.push(widest);
+    draw(drawn, camera);
+  };
+  const frame = (ms) => {
+    now += ms;
+    const due = [...w.frames.values()];
+    w.frames.clear();
+    for (const fn of due) fn(now);
+  };
+  scene.render({ exploded: 100 });
+  frame(900);
+  frame(16);
+  frame(900);
+  const [first, second, settled] = spread.slice(-3);
+  assert.ok(first > 0 && first < settled / 2, `the first picture is on the way (${first} of ${settled})`);
+  assert.ok(second > first && second < settled);
+  assert.equal(w.frames.size, 0, 'and it comes to rest');
+});

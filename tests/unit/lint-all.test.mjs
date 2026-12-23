@@ -63,9 +63,9 @@ test('lint:data keeps its name and stops at the first failure; lint:data:all run
 test('the build job runs every lint step through the push gate, beside the unit suite and before the build', () => {
   const steps = read('.github/workflows/smoke-e2e.yml').split(/\n\s*- name: /).slice(1);
   const data = steps.findIndex((s) => /run: node scripts\/push-gate\.mjs --steps=data,unit --github --summary="\$GITHUB_STEP_SUMMARY"/.test(s));
-  const build = steps.findIndex((s) => /run: node scripts\/push-gate\.mjs --steps=build,budget\b/.test(s));
+  const budget = steps.findIndex((s) => /run: node scripts\/push-gate\.mjs --steps=budget\b/.test(s));
   assert.ok(data >= 0, 'one step runs the data lints and the unit suite');
-  assert.ok(build > data, 'the build runs after the lints');
+  assert.ok(budget > data, 'the built bundle is judged after the lints');
 });
 
 // ── A throwaway folder for the end-to-end cases ───────────────────────

@@ -92,18 +92,33 @@ test('the script is checked out with Unix line ends, or bash on the runner canno
 test('every apt call of a release-gate workflow goes through the script', () => {
   // The four workflows whose checks a pull request waits for (build.yml joined smoke-e2e.yml on 16 Nov 2026). android.yml installs ffmpeg with apt too,
   // but it builds the app wrapper by hand and gates nothing.
-  const gate = ['smoke-e2e.yml', 'vca.yml', 'ai.yml', 'research-r-parity.yml'];
+  // scripts/ci-browser.sh installs the browsers of smoke-e2e.yml (23 Dec 2026), so it is held to the same rule.
+  const gate = ['.github/workflows/smoke-e2e.yml', '.github/workflows/vca.yml', '.github/workflows/ai.yml',
+    '.github/workflows/research-r-parity.yml', 'scripts/ci-browser.sh'];
   const bare = [];
   for (const name of gate) {
-    const lines = readFileSync(path.join(ROOT, '.github/workflows', name), 'utf8').split(/\r?\n/);
+    const lines = readFileSync(path.join(ROOT, name), 'utf8').split(/\r?\n/);
     lines.forEach((line, i) => {
       if (/^\s*#/.test(line)) return;
-      if (/\bapt(-get)?\s+(install|update)\b|playwright install(-deps| --with-deps)/.test(line) && !line.includes('scripts/ci-apt-mirrors.sh')) {
+      if (/\bapt(-get)?\s+(install|update)\b|playwright install(-deps| --with-deps)/.test(line) && !line.includes('/ci-apt-mirrors.sh')) {
         bare.push(`${name}:${i + 1}: ${line.trim()}`);
       }
     });
   }
   assert.deepEqual(bare, [], 'these lines ask apt directly: run them as `bash scripts/ci-apt-mirrors.sh <seconds> <command>`');
-  const uses = gate.flatMap((name) => readFileSync(path.join(ROOT, '.github/workflows', name), 'utf8').match(/ci-apt-mirrors\.sh \d+ /g) || []);
-  assert.ok(uses.length >= 3, `the script is called ${uses.length} times; Build and both e2e steps should call it`);
+  const uses = gate.flatMap((name) => readFileSync(path.join(ROOT, name), 'utf8').match(/ci-apt-mirrors\.sh"? \d+ /g) || []);
+  assert.equal(uses.length, 3, 'the browser installer asks apt for the engine, for software GL and to repair a failed cache, each time through the script');
+  const smoke = readFileSync(path.join(ROOT, '.github/workflows/smoke-e2e.yml'), 'utf8');
+  assert.equal((smoke.match(/run: bash scripts\/ci-browser\.sh \S+.* --gl$/gm) || []).length, 3, 'build, changed specs and the runners');
+});
+
+// 23 Dec 2026, the second run of #462: the cached packages of the first run did not install (dpkg would not
+// deconfigure libasound2t64 for its new data package), and the mirrors then refused to install anything
+// beside the half-installed library, so all 17 runners failed. The cache may only ever save time.
+test('a cache of system packages that does not install is repaired before the mirrors are asked', () => {
+  const script = readFileSync(path.join(ROOT, 'scripts/ci-browser.sh'), 'utf8');
+  assert.match(script, /dpkg --install --auto-deconfigure /);
+  const repair = script.indexOf('--fix-broken');
+  assert.ok(repair > script.indexOf('::warning title=browser cache'), 'after the cache failed');
+  assert.ok(repair < script.indexOf('npx playwright install --with-deps'), 'before the full install');
 });
