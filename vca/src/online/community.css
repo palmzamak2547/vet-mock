@@ -104,6 +104,8 @@ a.post-card:active { transform: translateY(0) scale(.995); }
   background: transparent; color: var(--ink-3); font: 500 13.5px/1 var(--sans); text-decoration: none; cursor: pointer;
   transition: background-color var(--t) var(--ease), color var(--t) var(--ease);
 }
+/* Here and not in base.css: this sheet comes later, and its 36 px was the one that counted. */
+@media (pointer: coarse) { .act { min-height: var(--touch); min-width: var(--touch); } }
 .act:hover { background: var(--line); color: var(--ink); }
 .act.on { color: var(--cinn); }
 .act.on .ic { fill: currentColor; animation: act-pop 360ms var(--ease-spring); }
@@ -114,9 +116,13 @@ a.post-card:active { transform: translateY(0) scale(.995); }
 .cmt-list { display: grid; margin-top: 8px; }
 .cmt-thread { border-bottom: 1px solid var(--line); }
 .cmt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 16px 0 10px; }
-.cmt-av { padding-top: 2px; }
+.cmt-av { position: relative; align-self: start; padding-top: 2px; }
 .cmt-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 14.5px; }
-.cmt-who { color: inherit; text-decoration: none; }
+.cmt-who { position: relative; color: inherit; text-decoration: none; }
+@media (pointer: coarse) {
+  .cmt-av::after { content: ""; position: absolute; inset: 0 -6px auto; height: var(--touch); }
+  .cmt-who::after { content: ""; position: absolute; inset: min(0px, calc((100% - var(--touch)) / 2)); }
+}
 .cmt-who:hover .byline-name { text-decoration: underline; text-underline-offset: 3px; }
 .cmt-body { display: grid; gap: 10px; margin-top: 6px; font-size: 15.5px; line-height: 1.75; overflow-wrap: anywhere; }
 .cmt-acts { display: flex; flex-wrap: wrap; gap: 2px; margin: 6px 0 0 -10px; }
@@ -242,6 +248,10 @@ a.post-card:active { transform: translateY(0) scale(.995); }
 }
 .msg-acts .act { min-height: 30px; padding: 0 8px; font-size: 12.5px; }
 .msg.is-picked .msg-acts, .msg:focus-within .msg-acts { max-height: 40px; opacity: 1; }
+@media (pointer: coarse) {
+  .msg-acts .act { min-height: var(--touch); }
+  .msg.is-picked .msg-acts, .msg:focus-within .msg-acts { max-height: var(--touch); }
+}
 @media (hover: hover) {
   .msg:hover .msg-acts { max-height: 40px; opacity: 1; }
 }
@@ -393,7 +403,8 @@ a.post-card:active { transform: translateY(0) scale(.995); }
   .prof-stats .fig:nth-child(3) { border-left: 0; }
   .prof-stats .fig:nth-child(n + 3) { border-top: 1px solid var(--line); }
 
-  .chat { padding-top: 8px; padding-inline: 8px; }
+  /* The rooms' own frame runs near the edge; the page a signed-out reader gets keeps the site's margin. */
+  .chat:not(.chat-out) { padding-top: 8px; padding-inline: 8px; }
   .chat-frame { grid-template-columns: 1fr; height: auto; min-height: 0; border-radius: var(--r-lg); }
   .chat-side { border-right: 0; }
   .rooms { overflow: visible; }

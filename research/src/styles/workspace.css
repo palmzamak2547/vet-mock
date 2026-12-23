@@ -27,9 +27,9 @@
 .rs-icon { flex-shrink: 0; }
 
 /* ---------- type ---------- */
-.rs-h1 { font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: 0; outline-offset: 4px; }
-.rs-h2 { font-size: 19px; font-weight: 700; line-height: 1.2; }
-.rs-h3 { font-size: 16px; font-weight: 700; line-height: 1.25; margin: 0; }
+.rs-h1 { font-size: 26px; font-weight: 700; line-height: 1.35; letter-spacing: 0; outline-offset: 4px; }
+.rs-h2 { font-size: 19px; font-weight: 700; line-height: 1.35; }
+.rs-h3 { font-size: 16px; font-weight: 700; line-height: 1.4; margin: 0; }
 .rs-eyebrow { font-size: 13.5px; font-weight: 600; color: var(--rs-ink-soft); margin: 0; }
 .rs-sub { font-size: 15.5px; color: var(--rs-ink-soft); max-width: 60rem; }
 @media (min-width: 720px) {
@@ -78,7 +78,7 @@
 
 .rs-seg { display: inline-flex; border: 1px solid var(--rs-line); border-radius: 10px; overflow: hidden; flex-shrink: 0; flex-wrap: wrap; }
 .rs-seg-btn {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 12px;
   border: 0; background: transparent; color: var(--rs-ink-soft); font: inherit; font-size: 14px; cursor: pointer;
 }
 .rs-seg-btn[aria-pressed='true'], .rs-seg-btn[aria-checked='true'], .rs-seg-radio:has(input:checked) { background: var(--rs-surface-2); color: var(--rs-ink); font-weight: 600; }
@@ -164,12 +164,16 @@
 .rs-btn--quiet:hover { background: var(--rs-surface-2); }
 .rs-btn--danger { background: var(--rs-surface); border-color: var(--rs-rose); color: var(--rs-rose-text); }
 .rs-btn--sm { font-size: 14px; padding: 0 12px; font-weight: 500; }
+/* The button at the end of a field or a heading keeps its words on one line; the field or heading gives way. */
+.rs-row > :is(.rs-input, h2, h3) + .rs-btn { flex: none; white-space: nowrap; }
+.rs-input:placeholder-shown { text-overflow: ellipsis; }
 .rs-btn--block { width: 100%; }
 .rs-btn--left { justify-content: flex-start; width: 100%; font-weight: 500; }
 .rs-btn--chosen { border-color: var(--rs-sage); color: var(--rs-sage-text); background: var(--rs-sage-tint); font-weight: 600; }
 .rs-btn[disabled], .rs-btn[aria-disabled='true'] { background: var(--rs-surface-2); color: var(--rs-ink-soft); border-color: var(--rs-line); cursor: not-allowed; opacity: 1; }
 .rs-plainlink { color: inherit; text-decoration: none; }
 .rs-plainlink:hover { text-decoration: underline; }
+.rs-projcard-top .rs-plainlink { display: inline-flex; align-items: center; min-height: 44px; }
 
 .rs-notice {
   display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start;
@@ -209,7 +213,7 @@
   background: var(--rs-bg); color: var(--rs-ink); font: inherit; font-size: 16px;
 }
 .rs-select { padding-right: 8px; }
-.rs-select--sm { min-height: 40px; font-size: 15px; }
+.rs-select--sm { font-size: 15px; }
 .rs-input--num { width: 6.5rem; }
 .rs-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .rs-formgrid { display: grid; grid-template-columns: 1fr; gap: 12px; }
@@ -383,6 +387,23 @@
   padding: 10px 0 max(10px, env(safe-area-inset-bottom)); background: var(--rs-bg); border-top: 1px solid var(--rs-line);
 }
 .rs-savebar > .rs-soft { flex: 1 1 12rem; }
+/* On a phone each variable is a block of labelled fields. As a table its row was as tall as the tallest of
+   nine columns, seven of them off the screen, so a page of variables was mostly blank. */
+@media (max-width: 640px) {
+  .rs-savebar[data-dirty='false'] { position: static; }
+  .rs-savebar > .rs-soft { flex-basis: 100%; }
+  .rs-savebar > .rs-btn { flex: 1 1 auto; }
+  .rs-table--form, .rs-table--form > tbody, .rs-table--form > tbody > tr { display: block; }
+  .rs-table--form > thead { display: none; }
+  .rs-table--form > tbody > tr { padding: 12px 14px; border-bottom: 1px solid var(--rs-line); }
+  .rs-table--form > tbody > tr:last-child { border-bottom: 0; }
+  .rs-table--form > tbody > tr > :is(th, td) { display: block; min-width: 0; padding: 5px 0; border: 0; }
+  .rs-table--form > tbody > tr > td[data-label] { display: grid; grid-template-columns: 6.75rem minmax(0, 1fr); gap: 4px 10px; align-items: center; }
+  .rs-table--form > tbody > tr > td[data-empty] { display: none; }
+  .rs-table--form > tbody > tr > th .rs-chip { margin-top: 4px; }
+  .rs-table--form > tbody > tr > td[data-label]::before { content: attr(data-label); font-size: 14px; color: var(--rs-ink-soft); }
+  .rs-table--form > tbody > tr > td > :is(.rs-input, .rs-select) { width: 100%; min-width: 0; }
+}
 
 /* ---------- data grid ---------- */
 .rs-data { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
@@ -407,7 +428,8 @@
   white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums lining-nums; outline-offset: -3px;
 }
 .rs-gcell--head { height: auto; min-height: 44px; padding: 6px 8px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; font-weight: 600; font-size: 13px; color: var(--rs-ink-soft); white-space: normal; line-height: 1.25; }
-.rs-gcell-name { overflow: hidden; max-width: 100%; }
+/* The room above is for a tone mark over a vowel (วันที่), which the box cut. */
+.rs-gcell-name { overflow: hidden; max-width: 100%; margin-top: -4px; padding-top: 4px; }
 .rs-gcell--num { justify-content: flex-end; text-align: right; }
 .rs-gcell--head.rs-gcell--num { align-items: flex-end; }
 .rs-gcell--rowhead { color: var(--rs-ink-soft); font-size: 12.5px; position: sticky; left: 0; background: var(--rs-surface); z-index: 2; cursor: pointer; }
@@ -523,7 +545,7 @@
    shadow into the top-left corner, review round 3; this one did the same over the top bar). */
 .rs-skip { position: absolute; left: 12px; top: -200px; z-index: 60; padding: 10px 16px; border-radius: 10px; background: var(--rs-surface); color: var(--rs-ink); box-shadow: none; }
 .rs-skip:focus { top: 12px; box-shadow: var(--rs-shadow); }
-.rs-foldtable > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--rs-sage-text); }
+.rs-foldtable > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--rs-sage-text); }
 /* The codebook is wider than the page on every screen: a shadow on each side that still hides columns
    says that the table scrolls sideways (review round 2 on the phone; round 3 at 1440, where the last
    column was clipped with no cue). The right one lies over the cells, since the inputs and selects
@@ -580,7 +602,7 @@
 /* A summary laid out as flex loses its disclosure marker in Chrome and Firefox, so a folded table or the
    options list read as a heading with nothing under it (review round 3). One drawn caret for every such
    summary, turned when open; the native marker is hidden so WebKit does not show two. */
-.rs-options > summary::before, .rs-prov-more > summary::before, .rs-foldtable > summary::before,
+.rs-options > summary::before, .rs-prov-more > summary::before, .rs-foldtable > summary::before, .rs-pub-details > summary::before,
 .rs-chart-table--folded > summary::before, summary.rs-export-sum::before {
   content: '';
   flex: none;
@@ -591,11 +613,16 @@
   border-bottom: 5px solid transparent;
   transition: transform 0.15s ease;
 }
-.rs-options[open] > summary::before, .rs-prov-more[open] > summary::before, .rs-foldtable[open] > summary::before,
+.rs-options[open] > summary::before, .rs-prov-more[open] > summary::before, .rs-foldtable[open] > summary::before, .rs-pub-details[open] > summary::before,
 .rs-chart-table--folded[open] > summary::before, details[open] > summary.rs-export-sum::before { transform: rotate(90deg); }
-.rs-options > summary::-webkit-details-marker, .rs-prov-more > summary::-webkit-details-marker, .rs-foldtable > summary::-webkit-details-marker,
+.rs-options > summary::-webkit-details-marker, .rs-prov-more > summary::-webkit-details-marker, .rs-foldtable > summary::-webkit-details-marker, .rs-pub-details > summary::-webkit-details-marker,
 .rs-chart-table--folded > summary::-webkit-details-marker, summary.rs-export-sum::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .rs-options > summary::before, .rs-prov-more > summary::before, .rs-foldtable > summary::before,
+  .rs-options > summary::before, .rs-prov-more > summary::before, .rs-foldtable > summary::before, .rs-pub-details > summary::before,
   .rs-chart-table--folded > summary::before, summary.rs-export-sum::before { transition: none; }
 }
+
+/* /licenses: a package's name is the link, so its row is what a finger gets. */
+.rs-licenses-table tbody th { padding-block: 0; }
+.rs-licenses-table th a { display: flex; align-items: center; min-height: 44px; min-width: 44px; }
+.rs-licenses > p > a:only-child { display: inline-flex; align-items: center; min-height: 44px; }

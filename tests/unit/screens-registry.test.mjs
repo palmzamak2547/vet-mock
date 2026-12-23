@@ -103,3 +103,11 @@ test('a change names the sites whose screens it can alter', () => {
   assert.deepEqual(sitesTouched(['api/chat.js', 'tests/e2e/smoke.spec.js', '.github/workflows/vca.yml', 'AGENTS.md']), []);
   assert.deepEqual(Object.keys(SITES).filter((site) => !sitesTouched([`${SITES[site].dir === '.' ? '' : `${SITES[site].dir}/`}src/main.jsx`]).includes(site)), [], 'a site DRAWS does not know');
 });
+
+test('a site marked clean is read strictly on every pull request, and vetmock.com is the one still to be', () => {
+  assert.deepEqual(Object.keys(SITES).filter((name) => !SITES[name].clean), ['vetmock']);
+  const flow = read('.github/workflows/screens.yml');
+  assert.match(flow, /side \. "\$RUNNER_TEMP\/after" --strict/, 'the pull request\'s own side');
+  assert.match(flow, /^ {2}clean:\n {4}needs: pictures\n {4}if: needs\.pictures\.outputs\.unclean != ''/m);
+  assert.match(read('scripts/screens.mjs'), /process\.exit\(failed\.length \|\| unclean\.length \? 1 : 0\)/);
+});

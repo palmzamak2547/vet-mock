@@ -183,6 +183,8 @@ export function scanPage({ touch }) {
     if (s.overflowY !== 'visible') { all = { ...all, t: Math.max(all.t, r.t), b: Math.min(all.b, r.b) }; }
     if (s.overflowX === 'hidden' || s.overflowX === 'clip') hard = { ...hard, l: Math.max(hard.l, r.l), r: Math.min(hard.r, r.r) };
     if (s.overflowY === 'hidden' || s.overflowY === 'clip') hard = { ...hard, t: Math.max(hard.t, r.t), b: Math.min(hard.b, r.b) };
+    // A box that scrolls sideways brings what is past its edge into view, whatever clips the box itself.
+    if (/auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth + 1) hard = { ...hard, l: INF.l, r: INF.r };
     c = { all, hard };
     childClip.set(p, c);
     return c;
@@ -196,6 +198,10 @@ export function scanPage({ touch }) {
     fixedMemo.set(el, v);
     return v;
   };
+
+  // What moves with the page, what sticks and what is fixed pass over each other as the page scrolls, so where
+  // one of a kind lies on another at this moment is not a fault; scanUnderBars looks for what stays covered.
+  const layerOf = (el) => { const f = inFixed(el); if (!f) return 'page'; return style(f).position === 'fixed' ? 'fixed' : f; };
 
   // --- what holds text: one entry per element, with the boxes of its own lines
   const texts = new Map();
@@ -250,18 +256,18 @@ export function scanPage({ touch }) {
   // Where a line's letters are drawn: the font box less the space above and below the ink, measured
   // with the same font on a canvas. Two stacked lines with tight line height share font box but not
   // ink (a big number over its unit), and that is not a fault; letters drawn over letters is.
-  function inkLines(t) {
+  function inkOf(t) {
     const s = style(t.el);
     const ctx = (window.__vmxCanvas ||= document.createElement('canvas').getContext('2d'));
     ctx.font = s.font || `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
     const m = ctx.measureText(t.text.trim().slice(0, 200) || 'x');
     const topGap = Math.max(0, m.fontBoundingBoxAscent - m.actualBoundingBoxAscent);
     const bottomGap = Math.max(0, m.fontBoundingBoxDescent - m.actualBoundingBoxDescent);
-    return t.lines.map((l) => {
-      const h = l.raw.b - l.raw.t;
-      if (!(topGap + bottomGap < h)) return l;
-      return { ...l, t: Math.max(l.t, l.raw.t + topGap), b: Math.min(l.b, l.raw.b - bottomGap) };
-    }).filter((l) => l.b - l.t > 1);
+    return (r) => (topGap + bottomGap < r.b - r.t ? { ...r, t: r.t + topGap, b: r.b - bottomGap } : r);
+  }
+  function inkLines(t) {
+    const ink = inkOf(t);
+    return t.lines.map((l) => { const r = ink(l.raw); return { ...l, t: Math.max(l.t, r.t), b: Math.min(l.b, r.b) }; }).filter((l) => l.b - l.t > 1);
   }
 
   // --- overlap: text and controls, then pictures drawn over text
@@ -286,7 +292,7 @@ export function scanPage({ touch }) {
       if (ea.contains(eb) || eb.contains(ea)) { seenPair.add(key); continue; }
       // A control and the text of its own label.
       if ((ea.closest('label') && ea.closest('label') === eb.closest('label'))) { seenPair.add(key); continue; }
-      if (!!inFixed(ea) !== !!inFixed(eb)) { seenPair.add(key); continue; }
+      if (layerOf(ea) !== layerOf(eb)) { seenPair.add(key); continue; }
       seenPair.add(key);
       const m = meet(A.r, B.r);
       out.push({ detector: 'overlap', detail: `${items[A.i].kind} over ${items[B.i].kind} by ${Math.round(m.r - m.l)}x${Math.round(m.b - m.t)} px`,
@@ -296,7 +302,7 @@ export function scanPage({ touch }) {
   for (const m of media) {
     for (const t of textItems) {
       if (m.el.contains(t.el) || t.el.contains(m.el)) continue;
-      if (!!inFixed(m.el) !== !!inFixed(t.el)) continue;
+      if (layerOf(m.el) !== layerOf(t.el)) continue;
       const hit = t.lines.find((r) => crosses(r, m.v));
       if (!hit) continue;
       const c = meet(hit, m.v);
@@ -353,8 +359,11 @@ export function scanPage({ touch }) {
     }
     // Cut by an ancestor's hidden overflow: a line partly inside, partly outside.
     const hard = clipOf(el).hard;
+    // Below the view and moved out of its place: an entrance the reader has not scrolled to yet.
+    const waits = !/^(none|0px( 0(px|%))?)$/.test(s.translate || 'none');
     const cut = t.lines.find((l) => {
-      const r = l.raw;
+      const r = inkOf(t)(l.raw);
+      if (waits && r.t > vh) return false;
       const inside = meet(r, hard);
       if (empty(inside)) return false;
       const lostY = (r.b - r.t) - (inside.b - inside.t);
@@ -416,9 +425,28 @@ export function scanPage({ touch }) {
       if (el.matches('input[type="checkbox"], input[type="radio"]') && el.closest('label')) return false; // the label is the target
       return true;
     });
+    // What a finger can hit: the control, the label it sits in, and an invisible ::before or ::after that
+    // reaches past it (how VCA's links and AI's citation marks keep small ink and a 44 px target).
+    const reachOf = (c) => {
+      let r = c.raw;
+      const grow = (b) => { r = { l: Math.min(r.l, b.l), t: Math.min(r.t, b.t), r: Math.max(r.r, b.r), b: Math.max(r.b, b.b) }; };
+      const label = c.el.matches('input, select') && c.el.closest('label');
+      if (label) grow(box(label.getBoundingClientRect()));
+      if (style(c.el).position !== 'static') {
+        for (const side of ['::before', '::after']) {
+          const p = getComputedStyle(c.el, side);
+          if (p.content === 'none' || p.position !== 'absolute' || p.pointerEvents === 'none') continue;
+          const [l, t, w, h] = [p.left, p.top, p.width, p.height].map(parseFloat);
+          if ([l, t, w, h].every(Number.isFinite)) grow({ l: c.raw.l + l, t: c.raw.t + t, r: c.raw.l + l + w, b: c.raw.t + t + h });
+        }
+      }
+      return r;
+    };
+    const LEAST = 43.5; // 44 px laid out on a fraction of a pixel reads 43.99
     for (const c of targets) {
-      const w = c.raw.r - c.raw.l; const h = c.raw.b - c.raw.t;
-      if (w < 44 || h < 44) out.push({ detector: 'target', detail: `${Math.round(w)}x${Math.round(h)} px, under 44`, a: describe(c.el, c.raw) });
+      const reach = reachOf(c);
+      const w = reach.r - reach.l; const h = reach.b - reach.t;
+      if (w < LEAST || h < LEAST) out.push({ detector: 'target', detail: `${Math.round(w)}x${Math.round(h)} px, under 44`, a: describe(c.el, c.raw) });
     }
     const sorted = [...targets].sort((a, b) => a.raw.t - b.raw.t);
     for (let x = 0; x < sorted.length; x += 1) {
@@ -433,8 +461,8 @@ export function scanPage({ touch }) {
         if (!close) continue;
         // Two targets that are each 44 px or more both ways cannot be mistaken for each other by a
         // finger (a tab bar's items touch on purpose); spacing is judged where one of them is small.
-        const big = (c) => c.raw.r - c.raw.l >= 44 && c.raw.b - c.raw.t >= 44;
-        if (big(A) && big(B)) continue;
+        const big = (c) => c.raw.r - c.raw.l >= LEAST && c.raw.b - c.raw.t >= LEAST;
+        if ((big(A) && big(B)) || layerOf(A.el) !== layerOf(B.el)) continue;
         out.push({ detector: 'target', detail: `two controls ${Math.round(Math.max(dx, dy))} px apart, under 8`, a: describe(A.el, A.raw), b: describe(B.el, B.raw) });
       }
     }
@@ -450,6 +478,7 @@ export function scanPage({ touch }) {
     [/(?<![\w/.@-])[a-z][a-zA-Z]+(?:\.[a-z][a-zA-Z0-9]+)*\.(?:[a-z]+[A-Z][A-Za-z0-9]*|[a-z]+_[a-z_]+)(?![\w/.@-])/, 'a translation key'],
   ];
   for (const t of textItems) {
+    if (t.el.closest('code, pre, kbd, samp')) continue; // code is shown as it is written
     const s = t.text.replace(/\s+/g, ' ');
     for (const [re, what] of RAW) {
       const m = re.exec(s);
