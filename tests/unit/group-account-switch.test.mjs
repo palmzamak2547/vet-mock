@@ -38,7 +38,7 @@ const h = (type, props, ...children) => ({ type, props: props || {}, children: c
 async function loadView(file, deps) {
   const src = readFileSync(resolve(process.cwd(), file), 'utf8');
   const name = src.match(/export default function (\w+)/)[1];
-  const body = src.replace(/^import[^\n]*\n/gm, '').replace('export default function ', 'function ');
+  const body = src.replace(/^import[^\n]*\n/gm, '').replace('export default function ', 'function ').replace(/^export (?=function |const )/gm, '');
   const { code } = await transformWithEsbuild(body, file, {
     loader: 'jsx', jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment',
   });
@@ -120,7 +120,8 @@ function mount(make, props) {
 const textOf = (node) => (node == null || typeof node === 'boolean' ? ''
   : typeof node !== 'object' ? String(node)
     : Array.isArray(node) ? node.map(textOf).join('')
-      : textOf(node.children));
+      : typeof node.type === 'function' ? textOf(node.type(node.props))
+        : textOf(node.children));
 function findAll(node, pred, out = []) {
   if (!node || typeof node !== 'object') return out;
   if (Array.isArray(node)) { for (const n of node) findAll(n, pred, out); return out; }
@@ -142,13 +143,15 @@ function deferred() {
 // ── Group detail ──────────────────────────────────────────────────────────
 const GROUP = { id: 'g-A', name: 'A study group', code: 'AAAAAA', openedBy: 'A' };
 const BOARD = [{ id: 'r1', user_id: 'A', profiles: { username: 'palm' }, mode: 'exam', subject: null, pct: 90, correct: 45, total: 50 }];
+const SUBJECTS = [{ id: 'com5', name: 'Companion V' }];
+const BoardRow = (await loadView('src/components/BoardRow.jsx', { shownName, shownPicture, SUBJECTS }))({});
 const MEMBERS = [{ id: 'A', username: 'palm', role: 'admin' }, { id: 'M2', username: 'friend', role: 'member' }];
 
 async function detailView({ members, board, props = {}, deps = {} } = {}) {
   const calls = { members: 0, board: 0, left: [], deletedGroups: [], confirms: [] };
   const answer = (spec, fallback) => (typeof spec === 'function' ? spec() : Promise.resolve(spec ?? fallback));
   const make = await loadView('src/views/GroupDetailView.jsx', {
-    shownName, shownPicture,
+    shownName,
     getGroupMembers: () => { calls.members++; return answer(members, MEMBERS); },
     getGroupLeaderboard: () => { calls.board++; return answer(board, BOARD); },
     leaveGroup: async (groupId, userId) => { calls.left.push([groupId, userId]); },
@@ -156,7 +159,7 @@ async function detailView({ members, board, props = {}, deps = {} } = {}) {
     leaveRule,
     qualifiesForLeaderboard: () => true,
     copyText: async () => ({ ok: true }),
-    SUBJECTS: [{ id: 'com5', name: 'Companion V' }],
+    BoardRow,
     confirmDialog: async (opts) => { calls.confirms.push(opts); return true; },
     alertDialog: () => {},
     thaiError: (e, fallback) => e?.message || fallback,

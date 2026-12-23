@@ -1,14 +1,13 @@
 import BackBar from '../components/BackBar.jsx';
 import Mochi from '../components/Mochi.jsx';
-import { shownName, shownPicture } from '../lib/public-display.js';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { getLeaderboard } from '../lib/api.js';
 import { aggregateLeaderboard, LEADERBOARD_MIN_QUESTIONS } from '../lib/leaderboard-gate.js';
-import { SUBJECTS } from '../data/questions.js';
 import StatePanel from '../components/StatePanel.jsx';
 import { thaiError } from '../lib/errors.js';
 import { EMPTY_ART } from '../data/art.js';
 import BoardPresenceNotice from '../components/BoardPresenceNotice.jsx';
+import BoardRow from '../components/BoardRow.jsx';
 
 export default function LeaderboardView({ user, goHome, selectedYear, setView }) {
   // Raw rows from the API — 1 row per exam attempt. The display below
@@ -125,37 +124,7 @@ export default function LeaderboardView({ user, goHome, selectedYear, setView })
         <StatePanel art={EMPTY_ART.leaderboard} title="ยังไม่มีคะแนน" body="ทำชุดข้อสอบอย่างน้อย 5 ข้อแล้วส่งผลสำเร็จ คะแนนจะขึ้นที่นี่" />
       ) : (
         <div>
-          {scores.map((r, idx) => (
-            <div key={r.id} className="vmx-review-item" style={{
-              background: idx === 0 ? 'rgba(184, 137, 64, 0.15)' :
-                          idx < 3 ? 'rgba(184, 137, 64, 0.08)' : 'var(--clr-surface)',
-              borderLeft: idx < 3 ? '4px solid var(--clr-gold)' : undefined,
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                <div style={{ width: 44, height: 44, borderRadius: '50%', background: idx < 3 ? 'var(--clr-gold)' : 'var(--clr-surface-2)', color: idx < 3 ? 'var(--clr-surface)' : 'var(--clr-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--vmx-display)', fontWeight: 700, fontSize: 20, flexShrink: 0 }}>
-                  {idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1}
-                </div>
-                <div style={{ flex: 1, minWidth: 160 }}>
-                  <div style={{ fontFamily: 'var(--vmx-display)', fontWeight: 600, fontSize: 17 }}>
-                    {shownPicture(r.profiles?.avatar_emoji)} {shownName(r.profiles?.username, 'ไม่ระบุชื่อ')}
-                    {r.user_id === user?.id && <span style={{ marginLeft: 8, fontSize: 14, color: 'var(--clr-sage-text)', fontStyle: 'italic' }}>(คุณ)</span>}
-                  </div>
-                  <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)', marginTop: 2 }}>
-                    {r.mode === 'exam' ? 'สอบ' : 'ฝึก'} {r.subject ? SUBJECTS.find((s) => s.id === r.subject)?.name : 'ทุกวิชา'}
-                    {r.attempts > 1 && (
-                      <span title={`ทำ ${r.attempts} ครั้ง, แสดงคะแนนสูงสุด`} style={{ marginLeft: 8, padding: '1px 6px', borderRadius: 4, background: 'var(--clr-surface-2)', fontSize: 14 }}>
-                        × {r.attempts}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontFamily: 'var(--vmx-display)', fontWeight: 700, fontSize: 24, color: r.pct >= 80 ? 'var(--clr-right-text)' : r.pct >= 60 ? 'var(--clr-part-text)' : 'var(--clr-rose-text)' }}>{r.pct}%</div>
-                  <div style={{ fontSize: 11, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>{r.correct}/{r.total}</div>
-                </div>
-              </div>
-            </div>
-          ))}
+          {scores.map((r, idx) => <BoardRow key={r.id} row={r} index={idx} mine={r.user_id === user?.id} />)}
         </div>
       )}
       {!loading && !error && scores.length > 0 && (

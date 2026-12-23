@@ -58,14 +58,14 @@ export default function DigitRoll({ value, format, className }) {
           <span key={i} aria-hidden="true" className="vmx-digit">
             <span
               className="vmx-digit-strip"
-              data-target={`translateY(-${Number(ch)}em)`}
+              data-target={`translateY(-${Number(ch)}00%)`}
               style={{
-                transform: `translateY(-${Number(ch)}em)`,
+                transform: `translateY(-${Number(ch)}00%)`,
                 // Columns settle left to right, so the number "arrives".
                 transitionDelay: `${i * 45}ms`,
               }}
             >
-              {DIGITS.map((d) => <span key={d}>{d}</span>)}
+              {DIGITS.map((d) => <span key={d} style={{ transform: `translateY(${d}00%)` }}>{d}</span>)}
             </span>
           </span>
         ) : (

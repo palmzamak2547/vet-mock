@@ -1,5 +1,6 @@
 import { test, expect } from './fixtures.js';
 import { connectedOnly } from './lib/connected.js';
+import { scanPage } from './lib/defects.js';
 
 // A classmate's card in a study group, signed in (src/components/MemberCards.jsx). The traffic is modelled:
 // the spec answers every request to the database host itself. It runs against the connected bundle; the
@@ -23,7 +24,7 @@ const me = { id: '11111111-1111-4111-8111-111111111111', email: 'card-me@example
 const pat = '22222222-2222-4222-8222-222222222222';
 const group = { id: '33333333-3333-4333-8333-333333333333', name: 'กลุ่มติวการ์ด', code: 'CARD01', created_at: '2026-11-01T00:00:00Z' };
 
-async function signedInGroup(page, context, { column }) {
+async function signedInGroup(page, context, { column, theirName = 'patcard', board = [] }) {
   const asked = [];
   await context.routeWebSocket('**/*', (socket) => socket.close());
   await page.route('**://*.supabase.co/**', async (route) => {
@@ -37,7 +38,7 @@ async function signedInGroup(page, context, { column }) {
     if (url.pathname === '/rest/v1/profiles') {
       return route.fulfill({ json: [
         { id: me.id, username: 'palmcard', avatar_emoji: '🐶', created_at: me.created_at },
-        { id: pat, username: 'patcard', avatar_emoji: '🐱', created_at: me.created_at },
+        { id: pat, username: theirName, avatar_emoji: '🐱', created_at: me.created_at },
       ] });
     }
     if (url.pathname === '/rest/v1/group_members') {
@@ -45,6 +46,7 @@ async function signedInGroup(page, context, { column }) {
       if (select.includes('groups(')) return route.fulfill({ json: [{ group_id: group.id, role: 'admin', groups: group }] });
       return route.fulfill({ json: [{ user_id: me.id, role: 'admin', joined_at: group.created_at }, { user_id: pat, role: 'member', joined_at: group.created_at }] });
     }
+    if (url.pathname === '/rest/v1/rpc/get_leaderboard_by_source') return route.fulfill({ json: board });
     if (url.pathname === '/rest/v1/rpc/card_styles') {
       if (!column) return route.fulfill({ status: 404, json: { code: 'PGRST202', message: 'Could not find the function public.card_styles(p_ids) in the schema cache' } });
       return route.fulfill({ json: [{ id: pat, card_style: 'c1.bmicroscope.fseal' }] });
@@ -65,7 +67,7 @@ async function signedInGroup(page, context, { column }) {
   await expect(page.locator('#main, .vmx-gate').first()).toBeVisible();
   await expect.poll(() => asked.length, { message: 'the bundle asks the database', timeout: 10_000 }).toBeGreaterThan(0);
   await page.getByText(group.name).first().click();
-  await page.getByRole('button', { name: /สมาชิก/ }).click();
+  if (!board.length) await page.getByRole('button', { name: /สมาชิก/ }).click();
   return asked;
 }
 
@@ -81,3 +83,28 @@ for (const column of [false, true]) {
     expect(asked.filter((a) => a.includes('card_style') && !a.startsWith('/rest/v1/rpc/card_styles'))).toEqual([]);
   });
 }
+
+// ปิ่น lost its tone mark at the top of the box that cuts a long name to two lines, and read ปิน.
+test('a Thai name keeps its marks on the card', async ({ page, context }) => {
+  await signedInGroup(page, context, { column: true, theirName: 'ปิ่น' });
+  await expect(page.getByRole('figure', { name: 'การ์ดของ ปิ่น' })).toBeVisible({ timeout: 30_000 });
+  await page.evaluate(() => document.fonts.ready);
+  const cut = (await page.evaluate(scanPage, { touch: true })).filter((f) => f.detector === 'clipped' && f.a?.text.includes('ปิ่น'));
+  expect(cut.map((f) => f.detail)).toEqual([]);
+});
+
+// The longest name the app takes pushed the score out of its card in a group, and not on the board of everyone.
+test('the longest name leaves the score in its place on a group board', async ({ page, context }) => {
+  const name = 'W'.repeat(24);
+  const row = { id: 'r1', user_id: pat, mode: 'exam', subject: 'a-subject-that-left', total: 40, correct: 36, pct: 90, year: 5, created_at: group.created_at, username: name, avatar_emoji: '🐱', profiles: { username: name, avatar_emoji: '🐱' } };
+  await signedInGroup(page, context, { column: true, theirName: name, board: [row] });
+  const card = page.locator('.vmx-board-row');
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  await expect(card.getByText('สอบ', { exact: true })).toBeVisible(); // no comma waiting for a subject that is not there
+  const box = await card.boundingBox();
+  for (const part of [card.getByText(name), card.getByText('90%'), card.getByText('36/40')]) {
+    const b = await part.boundingBox();
+    expect(b.x).toBeGreaterThanOrEqual(box.x);
+    expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width);
+  }
+});

@@ -24,7 +24,8 @@ export const SCHEMES = ['light', 'dark'];
 export const ENGINES = ['chromium', 'webkit', 'firefox'];
 
 // What a student can change about how the main app looks, on top of light and dark. Each is a set of
-// saved preferences; `text` is the browser's own text size in per cent.
+// saved preferences; `text` is the browser's own text size in per cent (on a phone, Chromium alone
+// can enlarge every line as a phone does; elsewhere it is the size of the root).
 export const LOOKS = {
   plain: {},
   classic: { design: 'classic' },

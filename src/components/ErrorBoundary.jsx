@@ -73,14 +73,15 @@ export default class ErrorBoundary extends Component {
         }}>
           <div style={{ fontSize: 36, marginBottom: 8 }}>😿</div>
           <h2 style={{ margin: '0 0 8px', fontFamily: 'var(--vmx-display)', fontSize: 20 }}>
-            หน้านี้ขัดข้อง
+            {/* Offline, a page never opened here is not broken: it is not on this phone yet. */}
+            {chunkFailed && !online ? 'หน้านี้ยังเปิดแบบออฟไลน์ไม่ได้' : 'หน้านี้ขัดข้อง'}
           </h2>
           {/* Full ink: the soft ink on the rose card was 3.7:1 light and 2.7:1 dark. */}
           <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--clr-ink, #2d2418)' }}>
             {chunkFailed
               ? (online
                 ? 'ต่ออินเทอร์เน็ตแล้ว กดโหลดใหม่เพื่อเปิดหน้านี้ งานที่ยังไม่ได้บันทึกในหน้านี้อาจหายไป'
-                : 'ยังไม่ได้ต่ออินเทอร์เน็ต หน้านี้ยังไม่เคยเปิดในเครื่องนี้ จึงเปิดแบบออฟไลน์ไม่ได้ ต่ออินเทอร์เน็ตแล้วกดโหลดใหม่')
+                : 'ยังไม่ได้ต่ออินเทอร์เน็ต และหน้านี้ยังไม่เคยเปิดในเครื่องนี้ ต่อแล้วกดโหลดใหม่')
               : <>มีบางอย่างผิดพลาดในหน้านี้: ลองกลับหน้าแรกแล้วเข้าใหม่<br/>ถ้าเจอบ่อย ช่วย <strong>แจ้งปัญหา</strong> ให้รู้ได้นะ</>}
           </p>
           {!chunkFailed && <details style={{ marginTop: 12, fontSize: 14, color: 'var(--clr-ink, #2d2418)', textAlign: 'left' }}>
@@ -98,21 +99,7 @@ export default class ErrorBoundary extends Component {
           </details>}
           <div style={{ marginTop: 16, display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
             {chunkFailed && <button type="button" className={`vmx-btn${online ? ' vmx-btn-primary' : ''}`} onClick={() => window.location.reload()}>โหลดหน้านี้ใหม่</button>}
-            <button
-              onClick={this.reset}
-              style={{
-                padding: '10px 20px',
-                borderRadius: 999,
-                border: '1px solid var(--clr-ink, #2d2418)',
-                background: 'var(--clr-ink, #2d2418)',
-                color: 'var(--clr-bg, #faf7f0)',
-                cursor: 'pointer',
-                fontSize: 14,
-                fontWeight: 600,
-              }}
-            >
-              ↻ กลับหน้าแรก
-            </button>
+            <button type="button" className={`vmx-btn${chunkFailed && online ? '' : ' vmx-btn-primary'}`} onClick={this.reset}>กลับหน้าแรก</button>
           </div>
         </div>
       );
