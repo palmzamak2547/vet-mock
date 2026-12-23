@@ -9,7 +9,7 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 - **optional**: a feature turns off or a default applies.
 - Runtime: *browser build* is baked in by Vite at build time (a change needs a rebuild); *function* is read by a Vercel function per request; *edge function* by a Supabase function; *script*, *test* and *build* run on a machine or in CI.
 
-136 names, 12 required; 11 more are set by the platform.
+136 names, 12 required; 13 more are set by the platform.
 
 ## Supabase
 
@@ -218,6 +218,8 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 |---|---|---|
 | `CI` | `playwright.config.js`, `research/playwright.config.js`, `scripts/check-ci-graphics.mjs` +4 | set by GitHub Actions; Playwright and a few scripts switch to CI mode |
 | `GITHUB_ACTIONS` | `scripts/test-annotation-db.mjs`, `scripts/test-chula-wall-db.mjs`, `scripts/test-failure-record-db.mjs` +6 | set by GitHub Actions; the SQL harnesses refuse native Postgres without it |
+| `GITHUB_REPOSITORY` | `scripts/ci-docs-only.mjs`, `scripts/e2e-shards.mjs` | set by GitHub Actions as owner/name; the CI scripts that ask the GitHub API name the repository with it |
+| `GITHUB_RUN_ID` | `scripts/ci-bundle.mjs` | set by GitHub Actions; scripts/ci-bundle.mjs downloads the bundle of the run it is in |
 | `GITHUB_STEP_SUMMARY` | `scripts/e2e-durations.mjs`, `scripts/e2e-unsteady.mjs`, `scripts/perf-budget.mjs` +1 | set by GitHub Actions; perf and e2e duration reports append to it |
 | `NODE_ENV` | `api/_lib/rate-limit.js` | set by Node tooling and Vercel; production makes the rate limiter require Upstash |
 | `NODE_OPTIONS` | `scripts/unit-clock-windows.mjs` | read by Node itself; test:unit:clock keeps what is set and adds the preload that moves the clock |

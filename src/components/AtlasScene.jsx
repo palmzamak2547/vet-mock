@@ -15,6 +15,9 @@ const CLIP_NORMALS = {
   z: new T.Vector3(0, 0, -1),
 };
 
+// How far the first frame of a motion moves the parts: one frame at 60 Hz.
+const FIRST_FRAME_MS = 16;
+
 // Comparison shares one WebGL context, with independently clipped viewports.
 export default function AtlasScene({
   specimen,
@@ -178,7 +181,7 @@ export default function AtlasScene({
       frame = 0;
       if (disposed || departed || lost || document.hidden || !inView) return;
       const now = performance.now();
-      const elapsed = now - lastMotionTime;
+      const elapsed = lastMotionTime === null ? FIRST_FRAME_MS : now - lastMotionTime;
       lastMotionTime = now;
       displayedExplosion = atlasMotionValue(displayedExplosion, targetExplosion, elapsed, reducedMotion.matches);
       placeParts(displayedExplosion);
@@ -388,8 +391,10 @@ export default function AtlasScene({
       if (disposed || departed) return;
       const value = latest.current,
         visible = new Set(value.visibleIds);
-      if (targetExplosion !== value.exploded && displayedExplosion === targetExplosion)
-        lastMotionTime = performance.now();
+      // A motion from rest starts with the first frame it draws. Timed from here, whatever kept the page busy
+      // before that frame (the parts list, the first shaders) counted as motion, and on a cold start the
+      // pieces were already apart in the first picture.
+      if (targetExplosion !== value.exploded && displayedExplosion === targetExplosion) lastMotionTime = null;
       targetExplosion = value.exploded;
       if (reducedMotion.matches) displayedExplosion = targetExplosion;
       views.forEach((view, index) => {
