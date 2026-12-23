@@ -97,6 +97,10 @@ export function mount(Comp, props = {}) {
     current = inst;
     try { inst.tree = Comp(inst.props); } finally { current = null; }
     inst.renders++;
+    // React paints, and takes taps, between a render and its effects (beforeEffects below).
+    const tap = inst.beforeEffects;
+    inst.beforeEffects = null;
+    tap?.(inst.tree);
     for (const { i, fn, deps } of inst.queue) {
       inst.effects[i]?.cleanup?.();
       const cleanup = fn();
@@ -110,7 +114,7 @@ export function mount(Comp, props = {}) {
     return inst.tree;
   };
   inst.flush = () => { if (inst.dirty && !inst.dead) inst.render(); return inst.tree; };
-  inst.update = (next) => { inst.props = { ...inst.props, ...next }; return inst.render(); };
+  inst.update = (next, { beforeEffects = null } = {}) => { inst.props = { ...inst.props, ...next }; inst.beforeEffects = beforeEffects; return inst.render(); };
   inst.unmount = () => {
     for (const e of inst.effects) e?.cleanup?.();
     inst.dead = true;
