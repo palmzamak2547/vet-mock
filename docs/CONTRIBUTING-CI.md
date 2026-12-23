@@ -29,9 +29,9 @@ What the hook runs by default: **the data step only**, the lints (about a minute
 **588 s** (9.8 min) on a warm tree on 16 Nov 2026: data 60 s with unit 418 s beside it, build 73,
 budget 1, dist 22, specs 75. Many worktrees push from one machine in the same hour, so a hook of seven
 minutes or more per push turns that machine into the queue for everything, and a push that outlasts ten
-minutes is cut off by the tools that run it. The unit suite is not lost: CI's first job (`build`) runs the
-data lints and the unit suite before any browser runner starts, so a unit failure shows there within
-minutes and does not spend the eighteen runners.
+minutes is cut off by the tools that run it. The unit suite is not lost: CI's `build` job runs the data
+lints and the unit suite on every push, a draft's included, so push as a draft first and mark it ready
+when `build` is green: the browser runners no longer wait for it (23 Dec 2026).
 
 To run more before a push, ask for it:
 
@@ -53,9 +53,11 @@ The hook prints one line saying what it runs and how to run the whole gate.
 
 ## 2. What CI runs, in order
 
-One workflow, `Smoke e2e` (`.github/workflows/smoke-e2e.yml`): `build` (the gate above) first; then
-`changed specs` (your changed spec files on all four engines); then the eleven e2e runners. Beside them:
-`unit (clock windows)`, `Annotation PostgreSQL`, VCA and Research R parity when their files changed. A
+One workflow, `Smoke e2e` (`.github/workflows/smoke-e2e.yml`): `build` (the gate above) and `bundle` (the
+app, built once for every job that tests it) start together. When the bundle is ready: `changed specs`
+(your changed spec files on all four engines), then the e2e runners. Beside them: `unit (clock windows)`,
+`Annotation PostgreSQL`, VCA and Research R parity when their files changed. A new spec file needs no
+registration: `scripts/e2e-shards.mjs` puts every spec on one runner of each engine, by measured time. A
 draft runs `build` only; mark it ready once it is done (GITFLOW.md, section 1). Every required check
 stays required: `build`, `smoke`, `Annotation PostgreSQL`, `VCA`, `Research R parity`.
 
