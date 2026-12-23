@@ -200,7 +200,7 @@
   "devDependencies": {
     "@babel/helper-globals": "7.29.17",
     "@babel/parser": "7.29.18",
-    "@babel/traverse": "7.29.18",
+    "@babel/traverse": "8.1.8",
     "@napi-rs/canvas": "^0.1.100",
     "@playwright/test": "^1.66.0",
     "@types/node": "~24.19.4",
