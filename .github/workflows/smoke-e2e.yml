@@ -151,6 +151,9 @@ concurrency:
   group: smoke-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+permissions:
+  contents: read
+
 jobs:
   # The required check `build`, here since 16 Nov 2026 (it was build.yml, its own workflow). It is the
   # first job of this workflow so that the browsers start only once it passes: a job cannot wait for a
@@ -170,12 +173,25 @@ jobs:
   # (every lint step to the end, one annotation per failure, a table in the run summary); the build
   # waits for both.
   build:
-    runs-on: ubuntu-24.04
+    runs-on: &heavy_runner >-
+      ${{ vars.VETMOCK_HYBRID_CI == 'enabled' &&
+          github.event.repository.private == true &&
+          github.repository_id == '1220020592' &&
+          github.actor_id == github.repository_owner_id &&
+          github.triggering_actor == github.repository_owner &&
+          ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+           (github.event_name == 'pull_request' &&
+            github.event.pull_request.base.ref == 'main' &&
+            github.event.pull_request.head.repo.id == github.event.repository.id &&
+            github.event.pull_request.user.id == github.event.repository.owner.id)) &&
+          fromJSON('["self-hosted","linux","x64","vetmock-ephemeral"]') || 'ubuntu-24.04' }}
     # 2026-09-04: a cold-cache npm ci + build measured past 5m and the old cap killed the job mid-audit,
     # while the Vercel deploy kept shipping. The audit step carries its own 2-minute cap.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -283,7 +299,7 @@ jobs:
     name: Annotation PostgreSQL
     needs: changes
     if: needs.changes.outputs.app == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: *heavy_runner
     timeout-minutes: 10
     services:
       postgres:
@@ -297,6 +313,8 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -342,10 +360,12 @@ jobs:
     name: unit (clock windows)
     needs: changes
     if: needs.changes.outputs.app == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: *heavy_runner
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -364,7 +384,7 @@ jobs:
     name: changed specs (${{ matrix.project }})
     needs: [changes, build]
     if: needs.changes.outputs.app == 'true' && needs.changes.outputs.specs != ''
-    runs-on: ubuntu-24.04
+    runs-on: *heavy_runner
     strategy:
       fail-fast: false
       matrix:
@@ -377,6 +397,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 2
       - uses: actions/setup-node@v7
         with:
@@ -420,7 +441,7 @@ jobs:
     if: >-
       !cancelled() && needs.changes.outputs.app == 'true' && needs.build.result == 'success' &&
       (needs.changed-specs.result == 'success' || needs.changed-specs.result == 'skipped')
-    runs-on: ubuntu-24.04
+    runs-on: *heavy_runner
     strategy:
       # One engine failing must not cancel the others: the report of every
       # engine is what makes a red run readable.
@@ -543,6 +564,8 @@ jobs:
     timeout-minutes: 28
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:

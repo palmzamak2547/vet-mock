@@ -127,3 +127,29 @@ A merge is not proof. For the merge commit's SHA:
 4. Walk the changed flow on vetmock.com, phone and desktop.
 
 Record it in `docs/releases/<version>.md`.
+
+## Optional private runners
+
+Keep GitHub hosting while the repository is public. Do not register a runner on the public repository.
+Standard GitHub runners are free here. There is no third-party app or new repository administrator.
+
+When preparing a private deployment, provision disposable Ubuntu 24.04 x64 VMs in a separate pool first.
+Validate the image in an isolated private test repository. Match the GitHub image's tools, including Node 24,
+Docker for PostgreSQL, Xvfb, Mesa, browser libraries, fonts, R build dependencies and apt access. Each VM
+accepts one job and is destroyed afterwards, even on cancellation. Keep registration credentials, production
+networks, persistent disks, host sockets and other projects out of the guest. The browser matrix currently
+fans out to 18 jobs. Size the pool for the desired queue time without reducing the matrix or its timeouts.
+
+After a separately approved switch to private, review write access, workflow changes and branch rules first.
+A workflow can request a runner directly. The routing condition and labels alone cannot prevent that.
+Register only repository-scoped workers with labels `self-hosted`, `linux`, `x64` and `vetmock-ephemeral`.
+Set the Actions repository variable `VETMOCK_HYBRID_CI` to `enabled` only once workers are ready.
+
+- Owner-created, owner-triggered same-repository PRs against main and owner pushes to main can use the pool.
+  Check the build, PostgreSQL, clock, changed specs, browser matrix, AI, VCA and R jobs against the hosted baseline.
+  Compare the full job list, test counts, artifacts and required checks on a trusted change before wider use.
+- Other contributors, forks, manual runs, scheduled jobs, status aggregation and jobs that write stay on GitHub.
+  Draft PRs still run the existing early checks. No test selection, retry, shard, timeout or release rule changes.
+- Offline workers leave jobs queued. Remove the variable, cancel stuck PR runs and start fresh runs with a new
+  commit. A manual GitHub run helps diagnose failures but cannot replace required PR or main checks.
+  Drain and remove the pool before any return to public visibility.
