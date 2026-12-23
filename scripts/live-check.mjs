@@ -31,10 +31,13 @@ const student = () => {
 };
 const first = (page, sel) => page.locator(sel).first().waitFor({ state: 'visible', timeout: WAIT });
 
-/** The sign-in button, whole: Google's, or the house's where Google's script cannot run. `open` is what a build
- *  without a database shows in its place. */
-async function door(page, open) {
-  const way = page.locator(`iframe[src*="accounts.google.com/gsi/button"], .vmx-gate-primary, ${open}`).first();
+/** Each site's own sign-in button, drawn where Google's script cannot run or its button does not come. */
+export const OWN_BUTTON = { vetmock: '.vmx-gate-primary', vca: '.cwall-google', ai: '.wall-google', research: '.rs-wall-google' };
+
+/** The sign-in button, whole: Google's or the site's own. `open` is what a build without a database shows in its
+ *  place, and nothing the wall itself draws while it is still checking the account. */
+async function door(page, site, open) {
+  const way = page.locator(`iframe[src*="accounts.google.com/gsi/button"], ${OWN_BUTTON[site]}, ${open}`).first();
   await way.waitFor({ state: 'visible', timeout: WAIT });
   const { width, height } = await way.boundingBox();
   if (width < 200 || height < 40) throw new Error(`the sign-in button is ${Math.round(width)} by ${Math.round(height)} px`);
@@ -55,7 +58,7 @@ export const STEPS = {
     ['the way in', async (page, base) => {
       await page.addInitScript(student);
       await page.goto(`${base}/app`);
-      await door(page, '#main[data-view="home"]');
+      await door(page, 'vetmock', '#main[data-view="home"]');
     }],
     ['the largest files of the app, as built', async (page, base) => {
       const { files } = await page.request.get(`${base}/app-bundle.json`).then((r) => r.json());
@@ -70,12 +73,12 @@ export const STEPS = {
   ],
   vca: [
     ['the front page', async (page, base) => { await page.goto(base); await first(page, 'main h1'); }],
-    ['the way in', async (page, base) => { await page.goto(`${base}/bank`); await door(page, 'main'); }],
+    ['the way in', async (page, base) => { await page.goto(`${base}/bank`); await door(page, 'vca', '.bk'); }],
   ],
-  ai: [['the sign-in page', async (page, base) => { await page.goto(base); await first(page, '#root h1, #root button'); }]],
+  ai: [['the way in', async (page, base) => { await page.goto(base); await door(page, 'ai', '.composer'); }]],
   research: [
     ['the front page', async (page, base) => { await page.goto(base); await first(page, 'h1'); }],
-    ['the way in', async (page, base) => { await page.goto(`${base}/app/tools/openepi`); await door(page, 'main table'); }],
+    ['the way in', async (page, base) => { await page.goto(`${base}/app/tools/openepi`); await door(page, 'research', 'main table'); }],
   ],
 };
 
@@ -85,6 +88,25 @@ export const mayLeave = (method, url) => ['GET', 'HEAD'].includes(method) && !/(
 async function servedCommit(base) {
   const html = await fetch(base, { headers: { 'user-agent': 'vetmock-after-deploy' }, signal: AbortSignal.timeout(20_000) }).then((r) => (r.ok ? r.text() : ''));
   return /<meta name="vmx-build" content="([0-9a-f]{40})"/.exec(html)?.[1] || '';
+}
+
+/** One step as a new visitor on a phone. `lost` names the site's own requests that never answered. */
+async function visit(browser, step, base, shot) {
+  const context = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, locale: 'th-TH', timezoneId: 'Asia/Bangkok', serviceWorkers: 'block' });
+  await context.routeWebSocket(/^wss?:/, (ws) => ws.close());
+  await context.route('**/*', (route) => (mayLeave(route.request().method(), route.request().url()) ? route.continue() : route.abort()).catch(() => {}));
+  const page = await context.newPage();
+  const broke = []; const lost = [];
+  page.on('pageerror', (e) => broke.push(e.message.split('\n')[0].slice(0, 200)));
+  page.on('requestfailed', (r) => { if (r.url().startsWith(base) && mayLeave(r.method(), r.url())) lost.push(`${new URL(r.url()).pathname} (${r.failure()?.errorText})`); });
+  const started = Date.now();
+  try {
+    await step(page, base);
+    return { ok: !broke.length, line: `, ${((Date.now() - started) / 1000).toFixed(1)} s${broke.length ? `, but the page threw: ${broke[0]}` : ''}`, lost };
+  } catch (error) {
+    await page.screenshot({ path: shot }).catch(() => {});
+    return { ok: false, line: `: ${String(error.message).split('\n')[0]}${broke.length ? ` (the page threw: ${broke[0]})` : ''}`, lost };
+  } finally { await context.close(); }
 }
 
 if (process.argv[1]?.endsWith('live-check.mjs')) {
@@ -103,21 +125,14 @@ if (process.argv[1]?.endsWith('live-check.mjs')) {
   for (const site of sites) {
     const base = opt('base') || `https://${SITES[site].host}`;
     for (const [name, step] of STEPS[site]) {
-      const context = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, locale: 'th-TH', timezoneId: 'Asia/Bangkok', serviceWorkers: 'block' });
-      await context.routeWebSocket(/^wss?:/, (ws) => ws.close());
-      await context.route('**/*', (route) => (mayLeave(route.request().method(), route.request().url()) ? route.continue() : route.abort()).catch(() => {}));
-      const page = await context.newPage();
-      const broke = [];
-      page.on('pageerror', (e) => broke.push(e.message.split('\n')[0].slice(0, 200)));
-      const started = Date.now();
-      try {
-        await step(page, base);
-        say(!broke.length, `${site}: ${name}, ${((Date.now() - started) / 1000).toFixed(1)} s${broke.length ? `, but the page threw: ${broke[0]}` : ''}`);
-      } catch (error) {
-        say(false, `${site}: ${name}: ${String(error.message).split('\n')[0]}${broke.length ? ` (the page threw: ${broke[0]})` : ''}`);
-        await page.screenshot({ path: `live-check-${site}.png` }).catch(() => {});
+      // One lost request on the way is not a bad deploy: a step that fails is read once more, as a new visitor.
+      // What passes only then is said, with the requests that were lost.
+      let before = '';
+      for (const last of [false, true]) {
+        const { ok, line, lost } = await visit(browser, step, base, `live-check-${site}.png`);
+        if (ok || last) { say(ok, `${site}: ${name}${line}${before && ok ? ` (the second time; the first: ${before})` : ''}`); break; }
+        before = `${line.replace(/^\W+/, '')}${lost.length ? `; lost ${lost.slice(0, 3).join(', ')}` : ''}`;
       }
-      await context.close();
     }
   }
   await browser.close();
