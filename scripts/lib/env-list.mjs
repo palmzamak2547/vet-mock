@@ -15,6 +15,8 @@
 export const PLATFORM = [
   ['CI', 'set by GitHub Actions; Playwright and a few scripts switch to CI mode'],
   ['GITHUB_ACTIONS', 'set by GitHub Actions; the SQL harnesses refuse native Postgres without it'],
+  ['GITHUB_REPOSITORY', 'set by GitHub Actions as owner/name; the CI scripts that ask the GitHub API name the repository with it'],
+  ['GITHUB_RUN_ID', 'set by GitHub Actions; scripts/ci-bundle.mjs downloads the bundle of the run it is in'],
   ['GITHUB_STEP_SUMMARY', 'set by GitHub Actions; perf and e2e duration reports append to it'],
   ['NODE_ENV', 'set by Node tooling and Vercel; production makes the rate limiter require Upstash'],
   ['NODE_OPTIONS', 'read by Node itself; test:unit:clock keeps what is set and adds the preload that moves the clock'],

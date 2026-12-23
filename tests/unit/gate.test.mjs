@@ -104,15 +104,18 @@ test('lint:atlas runs in lint:data, and CI no longer adds it on its own (STAB-06
 
 test('CI runs the data lints before the build and only lint:dist after it (STAB-13)', () => {
   // Since 16 Nov 2026 the build job is the first job of smoke-e2e.yml and runs scripts/push-gate.mjs,
-  // the script the pre-push hook runs, step by step: data + unit together, then build + budget, then dist.
+  // the script the pre-push hook runs, step by step: data + unit together, then budget, then dist. The
+  // build itself has a job of its own since 23 Dec 2026 (one bundle a run), and this job fetches it only
+  // after the lints, which judge the committed files.
   const wf = read('.github/workflows/smoke-e2e.yml');
-  const job = wf.slice(wf.indexOf('\n  build:\n'), wf.indexOf('\n  changes:\n'));
+  const job = wf.slice(wf.indexOf('\n  build:\n'), wf.indexOf('\n  bundle:\n'));
   const steps = job.split(/\n\s*- name: /).slice(1)
     .map((s) => ({ name: s.split('\n')[0].trim(), run: /run: (.+)/.exec(s)?.[1]?.trim() }));
   const at = (re) => steps.findIndex((s) => re.test(s.run || ''));
   assert.ok(at(/push-gate\.mjs --steps=data,unit /) >= 0, 'the build job runs every lint:data step and the unit suite');
-  assert.ok(at(/push-gate\.mjs --steps=build,budget /) > at(/push-gate\.mjs --steps=data,unit /), 'the lints and the unit suite run before the build');
-  assert.ok(at(/push-gate\.mjs --steps=dist /) > at(/push-gate\.mjs --steps=build,budget /), 'lint:dist runs after the build');
+  assert.ok(at(/ci-bundle\.mjs fetch bundle-plain dist$/) > at(/push-gate\.mjs --steps=data,unit /), 'the lints and the unit suite run before the bundle arrives');
+  assert.ok(at(/push-gate\.mjs --steps=budget /) > at(/ci-bundle\.mjs fetch bundle-plain dist$/), 'the budgets read the fetched bundle');
+  assert.ok(at(/push-gate\.mjs --steps=dist /) > at(/push-gate\.mjs --steps=budget /), 'lint:dist runs after the build');
   assert.equal(steps.filter((s) => /lint:all/.test(s.run || '')).length, 0, 'lint:all would rerun the data lints after the build');
   // The CI job names are what production promotion and the ruleset wait on.
   assert.match(wf, /^ {2}build:\n {4}runs-on: /m);
