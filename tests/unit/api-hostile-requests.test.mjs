@@ -14,6 +14,7 @@
 //   - a handler reads its body through api/_lib/body.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import dns from 'node:dns';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sessionToken } from '../helpers/supabase-jwt.mjs';
@@ -61,7 +62,14 @@ function harness() {
     if (url === `${DB}/rest/v1/rpc/is_admin`) return Response.json(false);
     throw new TypeError(NETWORK_MARK);
   };
+  // The speech handler asks over a WebSocket, which is not fetch: this run called the real service, and a slow
+  // answer (its own limit is 9 s, a case here has 8) failed the build. No name resolves, so nothing leaves.
+  dns.lookup = (host, options, done) => {
+    asked.push(host);
+    process.nextTick(typeof options === 'function' ? options : done, Object.assign(new Error(NETWORK_MARK), { code: 'ENOTFOUND' }));
+  };
 }
+const asked = [];
 
 function mkRes() {
   const res = { statusCode: 200, headers: {}, body: undefined, headersSent: false };
@@ -163,6 +171,7 @@ test('every handler answers every hostile request; none throws', () => {
   assert.ok(FILES.length >= 20, 'the api directory was read');
   const thrown = results.filter((r) => r.threw).map((r) => `${r.label} -> ${String(r.threw?.message).slice(0, 80)}`);
   assert.deepEqual(thrown, []);
+  assert.ok(asked.some((host) => /bing\.com$/.test(host)), `the speech handler asked for ${asked.join(', ') || 'no host'}: is it still stopped here?`);
 });
 
 test('a malformed body is never a server fault', () => {
