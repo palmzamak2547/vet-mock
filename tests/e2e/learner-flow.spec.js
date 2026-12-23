@@ -391,6 +391,42 @@ test('the X and the browser Back ask the same question, and it keeps the set', a
   await expect(page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ })).toBeVisible();
 });
 
+// The letters are dealt per sitting. A parked set taken up after a reload was dealt again: the option
+// chosen at B stood at D, and a paper half marked on letters no longer matched its screen.
+test('a parked set taken up after a reload keeps the order of its options', async ({ page, context }) => {
+  await resume(page, context, { questions: LONG5, mode: 'exam', timed: true });
+  const order = () => page.locator('.vmx-option-text').allInnerTexts();
+  const walk = async () => { const seen = []; for (let i = 0; i < 5; i += 1) { seen.push(await order()); if (i < 4) await move(page, 'next'); } return seen; };
+  const before = await walk();
+  expect(before.every((o) => o.length > 1)).toBe(true);
+  await page.locator('.vmx-option').first().click();
+  await page.waitForTimeout(400);
+  await page.reload();
+  await page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ }).click();
+  await expect(page.locator('.vmx-question-card')).toBeVisible();
+  while (await position(page) > 1) await move(page, 'prev');
+  expect(await walk()).toEqual(before);
+});
+
+// Home counts the days in the history when no record is saved. The results counted from nothing:
+// "2 วันต่อเนื่อง" on Home, then "วันนี้เป็นวันที่ 1" after the next set, and the two days were gone.
+test('a finished set counts on from the run Home shows', async ({ page, context }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('__run-seed')) return;
+    sessionStorage.setItem('__run-seed', '1');
+    const day = 86_400_000;
+    localStorage.setItem('vmx-history', JSON.stringify([1, 2].map((ago) => ({ date: Date.now() - ago * day, subject: 'aquatic', questionId: 900_000 + ago, isCorrect: true }))));
+  });
+  await openResults(page, context, 390);
+  const card = page.locator('.vmx-streak-moment');
+  await expect(card).toContainText('ครบ 3 วันติดต่อกัน');
+  // As wide as the card above it.
+  const width = (sel) => page.locator(sel).evaluate((el) => Math.round(el.getBoundingClientRect().width));
+  expect(await width('.vmx-streak-moment')).toBe(await width('.vmx-next-ladder'));
+  await page.getByRole('button', { name: 'หน้าแรก' }).first().click();
+  await expect(page.locator('#main')).toContainText(/3\s*วันต่อเนื่อง/);
+});
+
 // item 7
 test('at 188 CSS px (200% zoom on a phone) the card, the header and the buttons stay on screen', async ({ page, context }) => {
   await page.setViewportSize({ width: 188, height: 640 });

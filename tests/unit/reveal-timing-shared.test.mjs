@@ -25,7 +25,7 @@ const STUBS = [
   { match: 'exam-scope\\.js$', contents: 'export const scopeOfQuestion = () => null;' },
   { match: '/data/questions\\.js$', contents: 'export const SUBJECTS = [];' },
   { match: '/lib/richtext\\.jsx$', contents: 'export function RichText({ text }) { return text ?? null; }' },
-  { match: '/lib/option-shuffle\\.js$', contents: 'export const getShuffledOptions = () => ({ displayOptions: [], displayToOriginal: [], originalToDisplay: [] });' },
+  { match: '/lib/option-shuffle\\.js$', contents: 'export const getShuffledOptions = () => ({ displayOptions: [], displayToOriginal: [], originalToDisplay: [] }); export const mulberry32 = () => () => 0; export const optionSeed = () => 0;' },
   { match: '/lib/safe-url\\.js$', contents: 'export const safeImageUrl = () => null;' },
   { match: '/lib/audio-unlock\\.js$', contents: 'export const unlockAudio = () => {};' },
   { match: '/lib/dialog\\.js$', contents: 'export const promptDialog = async () => null; export const alertDialog = async () => {};' },

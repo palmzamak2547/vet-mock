@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, Suspense } from 'react';
 import { lazyWithRetry } from './lib/lazy-retry.js';
-import { getShuffledOptions } from './lib/option-shuffle.js';
+import { getShuffledOptions, keepOptionSeed, optionSeed } from './lib/option-shuffle.js';
 import { flushSync } from 'react-dom';
 // Phase 3 perf: QB is now lazy. The static export here is the SAME
 // array reference forever, but it's empty until `loadQB()` resolves.
@@ -47,7 +47,7 @@ import { useStudyBuddies } from './hooks/useStudyBuddies.js';
 import { useExamSession } from './hooks/useExamSession.js';
 import { stopUiSounds } from './lib/ui-sound-loader.js';
 import { useChulaWall } from './hooks/useChulaWall.js';
-import { shuffle, isCorrect, downloadJSON, updateStreak, timeForQuestion, isWritingType } from './hooks/utils.js';
+import { shuffle, isCorrect, downloadJSON, streakRecord, updateStreak, timeForQuestion, isWritingType } from './hooks/utils.js';
 import { keyAnswerLocked, answeredCount, practicePreset, leavesReader, questionPinPayload, unfinishedWork, unsavedResult, runSubjectFor } from './lib/app-flow.js';
 // Global stylesheet. 2026-05-27: converted from a JS template-literal
 // export (src/styles.js, injected via <style>{STYLES}</style>) to a real
@@ -1648,6 +1648,7 @@ export default function App() {
       // rules changed by a deploy.
       clock: session.clockKind(),
       sessionKind,
+      optionSeed: optionSeed(),
       pastOnly: sessionPastOnly,
     };
     // Never inside the tap: React runs this effect before the browser paints
@@ -1764,6 +1765,7 @@ export default function App() {
         && parkedStillCurrent(window.localStorage, owner, saved),
       prime: (saved) => {
         const { year, phase } = eventContextRef.current.studyScope;
+        keepOptionSeed(saved.optionSeed);
         return !authLoading && session.primeFromSaved(saved, {
           year: Number.isFinite(saved.selectedYear) ? saved.selectedYear : year,
           phase: saved.selectedPhase === undefined ? phase : (phaseOrder(saved.selectedPhase) >= 0 ? saved.selectedPhase : null),
@@ -2579,8 +2581,8 @@ export default function App() {
       const patch = { history: [...current.history, ...newEntries] };
       historyAfter = patch.history;
       if (newEntries.length) {
-        streakBefore = current.streakData;
-        savedStreak = updateStreak(current.streakData.lastDate, current.streakData.streak, current.streakData.freezeUsedAt);
+        streakBefore = streakRecord(current.streakData, current.history);
+        savedStreak = updateStreak(streakBefore.lastDate, streakBefore.streak, streakBefore.freezeUsedAt);
         patch.streakData = savedStreak;
         if (runResult && !current.pendingExamResults.some(entry => entry.id === runResult.id)) {
           patch.pendingExamResults = [...current.pendingExamResults, runResult];
@@ -2686,6 +2688,7 @@ export default function App() {
         questions, answers, currentIdx, questionDeadline: deadlineOnWall(questionDeadline), examStartTime, sessionId: examSessionId,
         ownerId: eventOwner, questionTimes: getQuestionTimes(), mode, practiceMode, useTimer, timePerQ,
         selectedYear: sessionYear, selectedPhase: sessionPhase, submitted: true, submittedAt: completedAt, pastOnly: sessionPastOnly,
+        optionSeed: optionSeed(),
         localSaved: saved.accepted, detailsSaved: false, savedAt: Date.now(),
       }));
       inflightRef.current = null;

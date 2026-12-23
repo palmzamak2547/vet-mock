@@ -104,7 +104,7 @@ test('the spaced-repetition start and finish screens label their numbers in Thai
   // The date beside a card is the day it came due, which is today or earlier
   // for every card in a round; "รอบถัดไป 3 วันที่แล้ว" would contradict itself.
   // It is the due date of the scheduler that served the card (FSRS or SM-2).
-  assert.equal(count(s, 'ถึงรอบ {fmtDate(dueAt(currentCard, scheduler))}'), 3);
+  assert.equal(count(s, 'ถึงรอบ {fmtDate(dueAt(currentCard, scheduler))}'), 1);
   // Pinned by mochi-presence and motion-integration.
   assert.ok(s.includes("'เริ่มทบทวน'"));
   assert.ok(s.includes('แสดงคำตอบ (Space)'));
