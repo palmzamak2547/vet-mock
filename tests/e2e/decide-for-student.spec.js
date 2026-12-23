@@ -142,9 +142,15 @@ test('the first run lands on Home with the timetable\'s paper, and เปลี�
   await expect(page.locator('.vmx-subject-scope')).toContainText('เทอม 1 ปลาย');
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('vmx-selected-phase')))).toBe('1-final');
 
-  // A11: the phase screen still works as a screen: the timetable's paper is
-  // recommended, the bottom nav steps aside, and a hand pick is the student's.
+  // เปลี่ยน opens the sheet over Home (tests/e2e/scope-sheet.spec.js), and a hand pick is the student's.
   await page.getByRole('button', { name: 'เปลี่ยนช่วงสอบ', exact: true }).click();
+  await page.getByRole('dialog', { name: 'ชั้นปีและช่วงสอบ' }).getByRole('button', { name: /เทอม 1 กลางภาค/ }).click();
+  await expect(page.locator('.vmx-subject-scope')).toContainText('เทอม 1 กลาง');
+  await expect(page.locator('.vmx-subject-scope-why')).toHaveCount(0);
+
+  // A11: the phase screen still works as a screen (a first visit without a timetable, the classic design): the
+  // timetable's paper is recommended, the bottom nav steps aside, and a hand pick is the student's.
+  await page.goto('/app/phase');
   await expect(page.getByRole('heading', { level: 1, name: /เลือก.*ช่วงสอบ/ })).toBeVisible();
   await expect(page.getByText('แนะนำ', { exact: true })).toBeVisible();
   await expect(page.locator('.vmx-bottom-nav')).toHaveCount(0);

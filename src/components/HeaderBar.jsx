@@ -59,6 +59,8 @@ const PHASE_PILL_LABELS = {
 export default function HeaderBar({
   view, setView, goHome,
   selectedYear, selectedYearStored, selectedPhase, phaseStatus = null,
+  // (page) => opens the sheet for the year and the period, or in the classic design that page.
+  openScope, warmScope,
   setPaletteOpen,
   bookmarks, setPracticeMode, setMode,
   streakData,
@@ -125,7 +127,24 @@ export default function HeaderBar({
 
         {/* Study context — one control, two axes. Grouping them says "this
             is where you are" instead of reading as two loose buttons. */}
-        {(showYear || showPhase) && (
+        {(showYear || showPhase) && glass && (
+          <button
+            type="button"
+            className="vmx-context-group vmx-context-pill"
+            onClick={() => openScope('phase-select')}
+            onPointerEnter={warmScope}
+            onPointerDown={warmScope}
+            onFocus={warmScope}
+            aria-haspopup="dialog"
+            aria-label={`${unsplit || (showPhase ? `ปี ${selectedYear} ${selectedPhase ? phaseLabel(selectedPhase) : phaseText}` : `ปี ${selectedYear}`)}, ${showPhase ? 'สลับช่วงสอบหรือชั้นปี' : 'สลับชั้นปี'}`}
+          >
+            <span className="vmx-context-year">{`ปี ${selectedYear}`}</span>
+            {showPhase && <span className={`vmx-context-label${selectedPhase ? '' : ' is-long'}`}>{phaseText}</span>}
+            {showPhase && !selectedPhase && <span className="vmx-context-label is-short">{unsplit ? 'ไม่แยกช่วง' : 'ทุกช่วง'}</span>}
+            <span className="vmx-context-caret" aria-hidden="true" />
+          </button>
+        )}
+        {(showYear || showPhase) && !glass && (
           <div className="vmx-context-group">
             {showYear && (
               <button

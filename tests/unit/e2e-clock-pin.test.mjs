@@ -42,15 +42,17 @@ test('the fixtures pin an explicit instant and every project reads Bangkok time'
 });
 
 // Two documents of one context, the second opened 200 ms after the first: what the first one wrote down is past.
+// Both sides read this machine's clock from a realm of its own: scripts/unit-clock-windows.mjs moves the Date of
+// the main one, and `since` read there lay minutes away from the pages' time (red on main every night from 17:05 UTC).
 test('the pinned clock runs on from one page to the next', async () => {
   const src = readFileSync(join(E2E, 'fixtures.js'), 'utf8');
   const install = src.match(/export (function installPinnedCalendar\([\s\S]*?\n\})/)[1];
   const args = src.match(/addInitScript\(installPinnedCalendar, (\{.*?\})\);/)[1];
-  const given = vm.runInNewContext(`(${args})`, { Date, PINNED_NOW: '2026-09-25T18:15:00+07:00' });
+  const given = vm.runInNewContext(`(${args})`, { PINNED_NOW: '2026-09-25T18:15:00+07:00' });
   const open = () => vm.runInNewContext(`(${install})(${JSON.stringify(given)}); Date.now()`, {});
   const first = open();
   await new Promise((done) => { setTimeout(done, 200); });
   const second = open();
   assert.ok(second - first >= 190 && second - first < 5_000, `the second page reads ${second - first} ms after the first`);
-  assert.ok(first - Date.parse('2026-09-25T18:15:00+07:00') < 5_000, 'and the calendar still starts at the pin');
+  assert.ok(Math.abs(first - Date.parse('2026-09-25T18:15:00+07:00')) < 5_000, 'and the calendar still starts at the pin');
 });

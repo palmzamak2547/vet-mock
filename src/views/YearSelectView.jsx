@@ -6,10 +6,9 @@ import { YEARS, SUBJECTS_BY_YEAR } from '../data/curriculum.js';
 // q-counts.js (~1 KB) replaces a static QB import that would have
 // dragged every per-subject Q chunk into this view's load graph.
 import { Q_VISIBLE_COUNTS_BY_SUBJECT, Q_VISIBLE_COUNTS_BY_YEAR } from '../data/q-counts.js';
-import { detectCurrentPhase } from '../lib/current-phase.js';
+import { paperForYear } from '../lib/scope-choice.js';
 import { takeFrontDoorReturn } from '../lib/phase-return.js';
-import { decide, leaveWhy, takeWhy } from '../lib/decide.js';
-import { PHASE_FIRST_RUN } from '../lib/decisions/phase-first-run.js';
+import { leaveWhy, takeWhy } from '../lib/decide.js';
 
 // ──────────────────────────────────────────────────────────────
 // YearSelectView — first-time front door for VetMock.
@@ -35,27 +34,20 @@ export default function YearSelectView({ goHome, selectedYear, setSelectedYear, 
 
   const goToYear = (y) => {
     setSelectedYear(y.id);
-    // Y6 is block-based (rotation) → skip phase picker. Without a phase pick,
+    // The timetable already knows the paper (lib/scope-choice.js), so the
+    // student is not stopped to confirm it: Home names it with เปลี่ยน beside
+    // it. Only when the timetable has no paper to offer (none for the year,
+    // the term over, a past year's) is the phase screen shown. Without one,
     // the page a shared link named (lib/phase-return.js) opens from here.
-    if (y.id === 6) {
-      if (setSelectedPhase) setSelectedPhase(null, { forYear: y.id });
-      setView(takeFrontDoorReturn() || 'home');
-    } else if (y.scaffold) {
-      if (setSelectedPhase) setSelectedPhase(detectCurrentPhase(now(), y.id), { forYear: y.id });
-      setView(takeFrontDoorReturn() || 'home');
-    } else {
-      // The timetable already knows the paper (decide.js, phase.firstRun), so
-      // the student is not stopped to confirm it: Home names it with เปลี่ยน
-      // beside it. Only when the timetable has no paper to offer (none for
-      // the year, the term over, a past year's) is the phase screen shown.
-      const { value, why } = decide(PHASE_FIRST_RUN, { current: detectCurrentPhase(now(), y.id) });
-      if (setSelectedPhase) setSelectedPhase(value.phase, { forYear: y.id });
-      if (value.ask) { setView('phase-select'); return; }
-      const next = takeFrontDoorReturn() || 'home';
+    const { phase, ask, why } = paperForYear(y, now());
+    if (setSelectedPhase) setSelectedPhase(phase, { forYear: y.id });
+    if (ask) { setView('phase-select'); return; }
+    const next = takeFrontDoorReturn() || 'home';
+    if (!y.scaffold) {
       // Only Home shows the reason, and only on the visit that follows.
       if (next === 'home') leaveWhy('home', why); else takeWhy('home');
-      setView(next);
     }
+    setView(next);
   };
 
   return (

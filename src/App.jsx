@@ -32,6 +32,7 @@ import { inflightExamKey, isOwnedExam, readOwnedExam, readUnclaimedExam, claimLe
 import { createSingleFlight, parkedStillCurrent, resumeParkedSet } from './lib/parked-resume.js';
 import { useAuth } from './hooks/useAuth.js';
 import { useWakeLock } from './hooks/useWakeLock.js';
+import { useBackCloses } from './hooks/useBackCloses.js';
 import { useOnlineCount } from './hooks/useOnlineCount.js';
 import { useOnlineStatus } from './hooks/useOnlineStatus.js';
 import { useUserDataSync } from './hooks/useUserDataSync.js';
@@ -58,7 +59,7 @@ import { keyAnswerLocked, answeredCount, practicePreset, leavesReader, questionP
 import './styles.css';
 import './styles-glass-shell.css';
 import './styles-glass.css';
-import { followDesignStorage } from './lib/design-preference.js';
+import { followDesignStorage, readDesign } from './lib/design-preference.js';
 import { canStartViewTransition, startTransition } from './lib/view-transition.js';
 import { motionIsReduced } from './lib/motion-preferences.js';
 import { SEASON_STORAGE_KEY, SEASON_PREF_AUTO, SEASON_CHRISTMAS, SEASON_OFF, XMAS_WELCOME_KEY, effectiveSeason, readSeasonQuery } from './lib/seasonal-theme.js';
@@ -85,7 +86,7 @@ import { findAutoPromoteCandidates, makeLowEaseCard } from './lib/wrong-to-sr.js
 import { migrateUniqueTopicProgress } from './lib/study-progress.js';
 import { viewTitle } from './lib/nav.js';
 import { appPathForView, isAppPath, isUnknownAppPath, viewForAppPath, frontDoorFor, yearGateFor, readerTarget, readerUrl } from './lib/view-route.js';
-import { atFrontDoor, rememberFrontDoorReturn, settleFrontDoorReturn, takeFrontDoorReturn } from './lib/phase-return.js';
+import { atFrontDoor, rememberFrontDoorReturn, rememberPhaseReturn, settleFrontDoorReturn, takeFrontDoorReturn } from './lib/phase-return.js';
 import { recordViewOpen } from './lib/nav-usage.js';
 import { isQuestionDeliverable } from './data/question-delivery.generated.js';
 import {
@@ -122,7 +123,7 @@ import {
   PhaseSelectView, TopicSelectView, NotesView, LibraryView, ChulaGateView, ChulaGateExit,
   KnowledgeView, ReadingChecklistView, FacultyView, PrivacyView,
   AccountSettingsView, ProfileView, IdentityStep, OfflineGameView, MochiView, PomodoroView,
-  RaceView, PdfAnnotateView, ImageOcclusionView, PhaseWrappedView,
+  RaceView, PdfAnnotateView, ImageOcclusionView, PhaseWrappedView, ScopeSheet, loadScopeSheet,
   useIdlePrefetch, viewIntentProps,
 } from './app/lazy-views.js';
 
@@ -903,6 +904,18 @@ export default function App() {
     returnScrollRef.current = back ? { view: next, top: back.top } : null;
     withTransition(() => setViewRaw(next));
   }, []);
+
+  // The class year and the exam period. The new design changes both in one sheet over the page it is opened
+  // from (components/ScopeSheet.jsx); the classic one keeps a page for each, named by the caller, with the
+  // screen its pick comes back to when that is not Home.
+  const scope = useBackCloses();
+  const showScope = scope.show;
+  const openScope = useCallback((page, returnTo) => {
+    if (readDesign() === 'glass') { showScope(); return; }
+    rememberPhaseReturn(returnTo);
+    setView(page);
+  }, [setView, showScope]);
+  const warmScope = useCallback(() => { loadScopeSheet().catch(() => {}); }, []);
 
   const returnFromNotes = () => {
     const origin = notesReturnRef.current;
@@ -3646,6 +3659,8 @@ export default function App() {
               selectedYearStored={selectedYearStored}
               selectedPhase={selectedPhase}
               phaseStatus={phaseStatus}
+              openScope={openScope}
+              warmScope={warmScope}
               setPaletteOpen={setPaletteOpen}
               bookmarks={bookmarks}
               setPracticeMode={setPracticeMode}
@@ -3750,14 +3765,14 @@ export default function App() {
               {AUTH_REQUIRED_VIEWS.has(view) && !user && (
                 <AuthRequiredState page={viewTitle(view)} onSignIn={() => setView('auth')} onHome={goHome} />
               )}
-              {view === 'home' && <HomeView {...{ setView, setMode, setSubject, setTopic, setPracticeMode, setNumQuestions, setUseTimer, setTimePerQ, startExam, replayQuestions, srCards, bookmarks, customQuestions, user, profile, readingChecklist, onlineCount, onlineStatus, selectedYear, setSelectedYear, selectedPhase, setSelectedPhase, phaseStatus, pendingResume: resumeBusy && pendingResume ? { ...pendingResume, busy: true } : pendingResume, resumePendingExam, dismissPendingExam, history, streakData, setFeedbackPrefill, onSketch: () => setSketchOpen(true), onVoiceSettings: () => setVoiceSettingsOpen(true), onOpenTour: openTour, isAdmin, accountUnread, accountReading, season, setSeasonPref }} onStartPanic={startPanicSession} onStartSubjectPanic={startSubjectPanic} onOpenWrapUp={openWrapUp} />}
+              {view === 'home' && <HomeView {...{ setView, openScope, setMode, setSubject, setTopic, setPracticeMode, setNumQuestions, setUseTimer, setTimePerQ, startExam, replayQuestions, srCards, bookmarks, customQuestions, user, profile, readingChecklist, onlineCount, onlineStatus, selectedYear, setSelectedYear, selectedPhase, setSelectedPhase, phaseStatus, pendingResume: resumeBusy && pendingResume ? { ...pendingResume, busy: true } : pendingResume, resumePendingExam, dismissPendingExam, history, streakData, setFeedbackPrefill, onSketch: () => setSketchOpen(true), onVoiceSettings: () => setVoiceSettingsOpen(true), onOpenTour: openTour, isAdmin, accountUnread, accountReading, season, setSeasonPref }} onStartPanic={startPanicSession} onStartSubjectPanic={startSubjectPanic} onOpenWrapUp={openWrapUp} />}
               {view === 'auth' && hasSupabase && <AuthView onBack={goHome} onSuccess={goHome} user={user} />}
               {view === 'auth' && !hasSupabase && <AuthUnavailableState onHome={goHome} />}
               {view === 'groups' && user && <GroupsView {...{ user, profile, goHome, setActiveGroup, setView }} />}
               {view === 'group-detail' && user && activeGroup && <GroupDetailView {...{ group: activeGroup, user, goBack: () => setView('groups'), onEditIdentity: () => setView('profile') }} />}
               {view === 'leaderboard-global' && user && <LeaderboardView {...{ user, goHome, selectedYear, setView }} />}
               {view === 'subject-select' && <SubjectSelectView {...{ setSubject, setTopic, setView, setPracticeMode, goHome, mode, customQuestions, selectedYear, selectedPhase, qbReady, history }} />}
-              {view === 'topic-select' && <TopicSelectView onOpenInstructor={setOpenInstructor} initialSection={topicSection} onSectionChange={setTopicSection} {...{ subject, setSubject, setTopic, setView, goHome, mode, setMode, setNumQuestions, setUseTimer, timePerQ, setTimePerQ, practiceMode, setPracticeMode, customQuestions, readingChecklist, selectedYear, selectedPhase, paperPhase, onStartPanic: startSubjectPanic, onStartLecturer: startLecturerPractice, onStartPredict: startPredictSet, onOpenDoc: openLibraryReader, instantFeedback, setInstantFeedback, onOpenWrapUp: openWrapUp, onOpenWiki: openWiki, onOpenVideos: (sourceSubject) => setView('videos', { subject: sourceSubject }), setPastOnly }} hasHistory={(history?.length || 0) > 0} />}
+              {view === 'topic-select' && <TopicSelectView onOpenInstructor={setOpenInstructor} initialSection={topicSection} onSectionChange={setTopicSection} {...{ subject, setSubject, setTopic, setView, openScope, goHome, mode, setMode, setNumQuestions, setUseTimer, timePerQ, setTimePerQ, practiceMode, setPracticeMode, customQuestions, readingChecklist, selectedYear, selectedPhase, paperPhase, onStartPanic: startSubjectPanic, onStartLecturer: startLecturerPractice, onStartPredict: startPredictSet, onOpenDoc: openLibraryReader, instantFeedback, setInstantFeedback, onOpenWrapUp: openWrapUp, onOpenWiki: openWiki, onOpenVideos: (sourceSubject) => setView('videos', { subject: sourceSubject }), setPastOnly }} hasHistory={(history?.length || 0) > 0} />}
               {/* setSubject is what makes Back correct: NotesView already calls it when the
     reader switches subject, but without the prop the call was swallowed and
     Back returned to the previous subject's topic list. */}
@@ -3795,6 +3810,7 @@ export default function App() {
                 <ProfileView
                   goHome={goHome}
                   setView={setView}
+                  openScope={openScope}
                   user={user}
                   profile={profile}
                   history={history}
@@ -3964,6 +3980,12 @@ export default function App() {
       {voiceSettingsOpen && (
         <OptionalFeature label="การตั้งค่าเสียง" onClose={() => setVoiceSettingsOpen(false)} pending={<OverlayPending label="กำลังเปิดการตั้งค่าเสียง" />}>
           <VoiceSettings onClose={() => setVoiceSettingsOpen(false)} />
+        </OptionalFeature>
+      )}
+
+      {scope.open && (
+        <OptionalFeature label="ชั้นปีและช่วงสอบ" onClose={() => scope.hide()} pending={<OverlayPending label="กำลังเปิดชั้นปีและช่วงสอบ" />}>
+          <ScopeSheet {...{ view, setView, selectedYear, setSelectedYear, selectedPhase, setSelectedPhase, phaseStatus }} onClose={scope.hide} under={scope.under} />
         </OptionalFeature>
       )}
 

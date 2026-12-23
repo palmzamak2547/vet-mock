@@ -31,7 +31,7 @@ import { examEndMs } from '../lib/exam-countdown.js';
 import { decide } from '../lib/decide.js';
 import { PRACTICE_SETUP } from '../lib/decisions/practice-setup.js';
 import { practiceSignals } from '../lib/decide-signals.js';
-import { rememberPhaseReturn, takePhaseReturn } from '../lib/phase-return.js';
+import { takePhaseReturn } from '../lib/phase-return.js';
 import { topicPrimaryLabel } from '../lib/empty-state-copy.js';
 
 // The profile, and the faculty directory behind it (papers and sources, about
@@ -97,7 +97,7 @@ function lecturerChip(label, profile) {
   return { kind: 'text', text: label.name };
 }
 
-export default function TopicSelectView({ subject, setSubject, setTopic, setView, goHome, mode, setMode, setNumQuestions, setUseTimer, timePerQ = 60, setTimePerQ, practiceMode = 'all', setPracticeMode = null, hasHistory = false, customQuestions = [], readingChecklist = {}, onOpenWiki, onOpenVideos, onOpenInstructor = null, initialSection = 'topics', onSectionChange, selectedYear = null, selectedPhase: chosenPhase = null, paperPhase: chosenPaper = chosenPhase, onStartPanic = null, onStartLecturer = null, onStartPredict = null, onOpenDoc = null, instantFeedback = true, setInstantFeedback = null, onOpenWrapUp = null, setPastOnly = null }) {
+export default function TopicSelectView({ subject, setSubject, setTopic, setView, openScope, goHome, mode, setMode, setNumQuestions, setUseTimer, timePerQ = 60, setTimePerQ, practiceMode = 'all', setPracticeMode = null, hasHistory = false, customQuestions = [], readingChecklist = {}, onOpenWiki, onOpenVideos, onOpenInstructor = null, initialSection = 'topics', onSectionChange, selectedYear = null, selectedPhase: chosenPhase = null, paperPhase: chosenPaper = chosenPhase, onStartPanic = null, onStartLecturer = null, onStartPredict = null, onOpenDoc = null, instantFeedback = true, setInstantFeedback = null, onOpenWrapUp = null, setPastOnly = null }) {
   // The period narrows a course of the student's own year only; another
   // year's course opens whole (phaseForCourse), as its study card counts it
   // and as the config pool serves it. Every period-driven number and notice
@@ -396,7 +396,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
   // POA sits no paper this term, so "the other paper" would send the student
   // to a period that holds nothing of it either.
   const hasPaper = (EXAM_SCHEDULE[`y${selectedYear}`] || []).some((e) => e.subject === subject);
-  const changePaper = () => { rememberPhaseReturn('topic-select'); setView('phase-select'); };
+  const changePaper = () => openScope('phase-select', 'topic-select');
   // The practice and exam cards on the resources tab promise a set of this
   // subject; under a paper that holds none of it they must say so, not open
   // a config screen that counts zero.

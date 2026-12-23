@@ -86,6 +86,7 @@ const timeLeft = (days) => (days <= 0 ? 'วันนี้' : days === 1 ? 'พ
 export default function ProfileView({
   goHome,
   setView,
+  openScope = null,
   user = null,
   profile = null,
   history,
@@ -164,7 +165,7 @@ export default function ProfileView({
               year={year}
               cohort={cohort}
               onSaved={onIdentitySaved}
-              onYear={() => setView('year-select')}
+              onYear={() => (openScope ? openScope('year-select') : setView('year-select'))}
             />
           ) : (
             <section className="vmx-dash-card vmx-profile-card vmx-hub-id is-guest" aria-labelledby="hub-guest">

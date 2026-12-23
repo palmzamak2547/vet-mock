@@ -444,18 +444,16 @@
 @media (max-width: 1023px) { :root[data-design="glass"] .vmx-header--home .vmx-logo-btn { display: inline-flex; } }
 :root[data-design="glass"] .vmx-back-mochi.is-aside { float: right; margin: 0 0 var(--space-1) var(--space-3); }
 
-/* What is studied: one quiet pill, the year in it lighter than the paper. The pill is drawn 36 px tall
-   inside its 44 px targets. */
+/* What is studied: one quiet pill, the year in it lighter than the paper. It opens the sheet that changes
+   both (components/ScopeSheet.jsx). Drawn 36 px tall inside its 44 px target. */
 :root[data-design="glass"] .vmx-context-group {
-  position: relative; isolation: isolate; border: 0; background: transparent; box-shadow: none; overflow: visible;
+  position: relative; isolation: isolate; gap: 6px; padding-inline: 12px; border: 0; background: transparent; box-shadow: none; overflow: visible;
 }
 :root[data-design="glass"] .vmx-context-group::before {
   content: ""; position: absolute; inset: 4px 0; z-index: -1; border-radius: var(--r-pill); background: var(--g-track);
 }
-:root[data-design="glass"] .vmx-context-pill, :root[data-design="glass"] .vmx-context-pill.is-quiet { background: transparent; border-radius: var(--r-pill); }
-:root[data-design="glass"] .vmx-context-pill.is-quiet { padding-inline-end: 2px; min-width: var(--touch-min); justify-content: flex-end; }
-:root[data-design="glass"] .vmx-context-pill:not(.is-quiet) { padding-inline-start: 6px; }
-:root[data-design="glass"] .vmx-context-sep { width: 0; }
+@media (hover: hover) { :root[data-design="glass"] .vmx-context-group:hover::before { background: color-mix(in srgb, var(--clr-ink) 14%, transparent); } }
+.vmx-context-year { flex: 0 0 auto; color: var(--clr-ink-soft); font-weight: 400; }
 
 /* The page's title, once it has scrolled out of sight. */
 :root[data-design="glass"] .vmx-header-context { flex: 0 1 auto; flex-wrap: nowrap; gap: var(--space-1); }
@@ -470,7 +468,7 @@
 :root[data-design="glass"] .vmx-usermenu-face { width: 32px; height: 32px; font-size: 16px; background: var(--g-track); --vmx-level: 0%; }
 :root[data-design="glass"] .vmx-usermenu-face[style]::before {
   content: ""; position: absolute; inset: -3px; border-radius: 50%;
-  background: conic-gradient(var(--clr-sage) var(--vmx-level), var(--g-track) 0);
+  background: conic-gradient(var(--clr-sage) var(--vmx-level), color-mix(in srgb, var(--clr-ink) 18%, transparent) 0);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
 }
@@ -516,7 +514,6 @@
 @media (max-width: 340px) {
   /* The smallest phone has room for the period beside two tools, and on Home for the year alone. */
   :root[data-design="glass"] .vmx-header.is-signed-in:not(.vmx-header--home) .vmx-context-label:not(.is-long) { display: inline; }
-  :root[data-design="glass"] .vmx-header--home .vmx-context-pill:not(.is-quiet) { justify-content: flex-start; }
 }
 
 :root[data-vmx-appearance-transition]::view-transition-group(root) { animation: none; }
