@@ -93,7 +93,7 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
       };
       return request[key](group.id).then(
         (rows) => settle(() => show[key](rows)),
-        (err) => settle(() => setFailed((f) => ({ ...f, [key]: thaiError(err, 'โหลดข้อมูลกลุ่มไม่สำเร็จ') }))),
+        (err) => settle(() => setFailed((f) => ({ ...f, [key]: thaiError(err, 'ระบบขัดข้องชั่วคราว ลองใหม่อีกครั้ง') }))),
       );
     }));
   };
@@ -113,6 +113,7 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
     return () => { for (const key of SECTIONS) latest.current[key] += 1; };
   }, [group.id, user.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const membersKnown = !pending.members && !failed.members;
   const status = pending[tab] ? 'loading' : failed[tab] ? 'error' : 'ready';
   // The tab on screen speaks for itself; this is for a failure out of sight.
   const hiddenFailure = status !== 'error' && SECTIONS.some((key) => key !== tab && failed[key]);
@@ -163,13 +164,13 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
         <p>
           รหัสกลุ่ม <strong style={{ color: 'var(--clr-gold-text)', fontFamily: 'var(--vmx-mono)' }}>{group.code}</strong>
           {', '}<button type="button" className="vmx-footer-link" onClick={copyCode} style={{ border: 0, background: 'transparent', padding: 0, color: 'inherit', font: 'inherit', textDecoration: 'underline' }}>คัดลอก</button>
-          {', '}สมาชิก {members.length} คน
+          {membersKnown && `, สมาชิก ${members.length} คน`}
         </p>
       </div>
 
       <div className="vmx-nav" style={{ marginBottom: 24 }}>
         <button className={`vmx-nav-btn ${tab === 'leaderboard' ? 'active' : ''}`} onClick={() => setTab('leaderboard')}>อันดับคะแนน</button>
-        <button className={`vmx-nav-btn ${tab === 'members' ? 'active' : ''}`} onClick={() => setTab('members')}>👤 สมาชิก ({members.length})</button>
+        <button className={`vmx-nav-btn ${tab === 'members' ? 'active' : ''}`} onClick={() => setTab('members')}>{membersKnown ? `👤 สมาชิก (${members.length})` : '👤 สมาชิก'}</button>
       </div>
 
       {actionError && <div style={{ padding: 12, borderRadius: 10, background: 'var(--clr-rose-soft)', marginBottom: 16, fontSize: 14 }}>⚠️ {actionError}</div>}

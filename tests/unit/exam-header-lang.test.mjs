@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { englishNoteFor, NO_ENGLISH_ITEM, NO_ENGLISH_SET } from '../../src/lib/question-language.js';
+import { englishNoteFor, NO_ENGLISH_ITEM, NO_ENGLISH_SET, ENGLISH_LOST } from '../../src/lib/question-language.js';
 
 const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const q = (id) => ({ id });
@@ -28,8 +28,13 @@ test('a fully translated set, or translations not loaded, says nothing', () => {
   assert.equal(englishNoteFor([q(2)], 0, null), null);
 });
 
+test('translations that were lost on the way say so on every question', () => {
+  const set = [q(1), q(2), q(3)];
+  assert.deepEqual(set.map((_, i) => englishNoteFor(set, i, false)), [ENGLISH_LOST, ENGLISH_LOST, ENGLISH_LOST]);
+});
+
 test('the lines are plain Thai with no dash, and the card prints only what the session hands it', () => {
-  for (const line of [NO_ENGLISH_ITEM, NO_ENGLISH_SET]) assert.doesNotMatch(line, /[—–·]/);
+  for (const line of [NO_ENGLISH_ITEM, NO_ENGLISH_SET, ENGLISH_LOST]) assert.doesNotMatch(line, /[—–·]/);
   const card = read('src/components/Question.jsx');
   assert.match(card, /\{englishNote && !english && <p className="vmx-en-missing">\{englishNote\}<\/p>\}/);
   assert.match(read('src/views/ExamView.jsx'), /englishNote=\{lang === 'en' \? englishNoteFor\(questions, currentIdx, translationsById\) : null\}/);

@@ -95,9 +95,10 @@ export default function SyncStatusNotice({
       aria-live="polite"
       style={{
         display: 'flex',
+        flexWrap: 'wrap',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 12,
+        justifyContent: 'flex-end',
+        gap: '4px 12px',
         padding: '8px 14px',
         marginBottom: 8,
         borderRadius: 8,
@@ -108,8 +109,9 @@ export default function SyncStatusNotice({
         color,
       }}
     >
-      <span>
-        <Mochi state={hasSyncProblem ? 'encourage' : online ? 'happy' : 'sleepy'} size={28} slot="connection" className="vmx-status-mochi" />{message}
+      <span style={{ display: 'flex', alignItems: 'center', flex: '1 1 180px', minWidth: 0 }}>
+        <Mochi state={hasSyncProblem ? 'encourage' : online ? 'happy' : 'sleepy'} size={28} slot="connection" className="vmx-status-mochi" />
+        <span>{message}
         {/* When the device is full, say WHICH keys are using the room. A
             screenshot of this line is what ends the guessing. */}
         {localFailure && sync?.error?.detail && (
@@ -117,6 +119,7 @@ export default function SyncStatusNotice({
             {sync.error.detail}
           </span>
         )}
+        </span>
       </span>
       <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
         {(online || localReadFailure) && hasSyncProblem && sync?.error?.retryable !== false && (

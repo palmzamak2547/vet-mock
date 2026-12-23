@@ -59,3 +59,45 @@ test('anything but a same-origin failed download keeps its first error', async (
   await assert.rejects(importFresh(() => Promise.reject(err), { importer: async () => { throw new Error('again'); }, origin }), (e) => e === err);
   assert.equal(asked, 0);
 });
+
+// The build folds a whole module into the file under a short name when other files borrow from it, and the
+// page's own import() unpacks it. The file asked for by its address is still packed: React was handed
+// undefined and the page read "หน้านี้ขัดข้อง" with the connection back.
+test('a file fetched again is unpacked into the module the page asked for', async () => {
+  const origin = 'https://vetmock.com';
+  const module = (entries) => Object.freeze(Object.defineProperty({ __proto__: null, ...entries }, Symbol.toStringTag, { value: 'Module' }));
+  const err = new TypeError('Failed to fetch dynamically imported module: https://vetmock.com/assets/HomeView-abc.js');
+  const again = (file, options) => importFresh(() => Promise.reject(err), { importer: async () => file, origin, ...options });
+  const Home = () => null;
+
+  const home = module({ H: module({ default: Home }), d: 1, g: () => 2 });
+  assert.equal((await again(home)).default, Home);
+  assert.equal((await again(home, { fits: (m) => Boolean(m.default) })).default, Home);
+  assert.equal((await again(module({ e: module({ createEngine: Home }), a: 1 }))).createEngine, Home);
+  // A file that is the module itself stays as it came.
+  assert.equal((await again(module({ default: Home, extra: module({ x: 1 }) }))).default, Home);
+  assert.equal((await again(module({ EVIDENCE: 3 }))).EVIDENCE, 3);
+  // Two modules in one file: the one that holds what the page picks.
+  const vendor = module({ a: module({ Analytics: Home }), i: module({ SpeedInsights: again }) });
+  assert.equal((await again(vendor, { fits: (m) => Boolean(m.SpeedInsights) })).SpeedInsights, again);
+  // Not in there: the lost file, which has a card with a reload, never an empty part.
+  await assert.rejects(again(vendor, { fits: (m) => Boolean(m.default) }), (e) => e === err);
+});
+
+// Safari's error names no file, so a lost one was never asked for again and every iPhone got the card.
+test('in WebKit the lost file is read from the load, for a script and nothing else', async () => {
+  const origin = 'https://vetmock.com';
+  const base = 'https://vetmock.com/assets/main-abc.js';
+  const asked = [];
+  const importer = async (href) => { asked.push(href); return { default: 'Home' }; };
+  const webkit = new TypeError('Importing a module script failed.');
+  const lost = (source, err = webkit) => importFresh(() => Promise.reject(err), { importer, origin, base, source });
+
+  assert.equal((await lost('()=>h(()=>import("./HomeView-fMJmZ2cO.js").then(e=>e.H),__vite__mapDeps([0,1]))')).default, 'Home');
+  assert.match(asked[0], /^https:\/\/vetmock\.com\/assets\/HomeView-fMJmZ2cO\.js\?retry=\d+$/);
+  // Two files in one load: which one was lost is not said. A stylesheet: the screen must not come back bare.
+  await assert.rejects(lost('()=>Promise.all([import("./a-1.js"),import("./b-2.js")])'), (e) => e === webkit);
+  const css = new Error('Unable to preload CSS for /assets/HomeView-abc.css');
+  await assert.rejects(lost('()=>h(()=>import("./HomeView-fMJmZ2cO.js"),[])', css), (e) => e === css);
+  assert.equal(asked.length, 1);
+});

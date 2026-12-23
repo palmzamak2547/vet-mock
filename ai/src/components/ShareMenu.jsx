@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { IN_APP } from '../lib/env.js';
 import {
   shareText, lineShareUrl, markdownWithSources, htmlWithSources, ankiTsv, reviewTimes,
-  googleCalendarUrl, icsFile, download, copyRich,
+  googleCalendarUrl, icsFile, download, copyRich, attempt,
 } from '../lib/share.js';
 
 export const toast = (text) => window.dispatchEvent(new CustomEvent('vmai:toast', { detail: text }));
@@ -79,7 +79,7 @@ export default function ShareMenu({ question, answer, sources, general = false, 
                 <span className="share-act">{it.act}</span>
               </a>
             ) : (
-              <button type="button" className="share-app" onClick={() => it.run().catch?.(() => toast('ทำไม่สำเร็จ ลองอีกครั้ง'))}>
+              <button type="button" className="share-app" onClick={() => attempt(it.run, () => toast('ทำไม่สำเร็จ ลองอีกครั้ง'))}>
                 <img src={`/brand/${it.id}.svg`} alt="" width="36" height="36" />
                 <span className="share-name">{it.name}</span>
                 <span className="share-act">{it.act}</span>

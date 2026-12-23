@@ -31,7 +31,7 @@ export function lazyWithRetry(importView, pick = (mod) => mod) {
     }
     return pending;
   };
-  const make = () => lazy(() => importFresh(load).then(pick));
+  const make = () => lazy(() => importFresh(load, { source: importView, fits: (mod) => Boolean(pick(mod)?.default) }).then(pick));
   let Current = make();
   function Retryable(props) { return createElement(Current, props); }
   Retryable.prefetch = () => {

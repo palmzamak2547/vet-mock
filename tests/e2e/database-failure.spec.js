@@ -50,6 +50,7 @@ async function failingDatabase(page, context) {
       return route.fulfill({ json: { row: { user_id: UID, history: [], sr_cards: {}, bookmarks: [], notes: {}, custom_questions: [], sync_version: 2, sync_revision: 2, sync_clock: Date.now() }, acknowledged: ops.map((o) => o.id), conflicts: [] } });
     }
     const one = /pgrst\.object/.test(request.headers().accept || '');
+    if (p === '/rest/v1/profiles' && state.profile) return route.fulfill({ json: one ? state.profile : [state.profile] });
     if (one) return route.fulfill({ status: 406, json: { code: 'PGRST116', details: 'The result contains 0 rows', hint: null, message: 'JSON object requested, multiple (or no) rows returned' } });
     return route.fulfill({ json: [] });
   });
@@ -111,4 +112,44 @@ test('course scores, which come with the app, still say the account was not reac
   const { state, syncRetry } = await openFailing(page, context, '/app/course-scores');
   await expect(page.locator('#main h1')).toBeVisible();
   await retryReaches(state, syncRetry);
+});
+
+// Both cards said "you have not set a name" to a student who had, whenever the account could not be read
+// (23 Dec 2026).
+test('a name that could not be read is not called unset, and a tap reads it again', async ({ page, context }) => {
+  const { state } = await openFailing(page, context, '/app/account');
+  state.profile = { id: UID, username: 'ping_vet', avatar_emoji: '🐴', created_at: '2026-01-01T00:00:00Z' };
+  const card = page.locator('.vmx-acct-card').first();
+  await expect(card).toContainText('ยังโหลดชื่อไม่ได้');
+  await expect(page.getByText('ยังไม่ได้ตั้งชื่อ')).toHaveCount(0);
+  await page.getByRole('button', { name: 'โปรไฟล์', exact: true }).filter({ visible: true }).first().click();
+  const hub = page.getByTestId('hub-identity');
+  await expect(hub).toContainText('ยังโหลดชื่อไม่ได้');
+  await expect(page.getByText(/ยังไม่ได้ตั้งชื่อ|ยังไม่มีชื่อที่คุณตั้งเอง/)).toHaveCount(0);
+  state.failing = false;
+  await hub.click();
+  await expect(hub).toContainText('ping_vet');
+  await expect(hub).toContainText('🐴');
+});
+
+test('a list that could not be read has no count beside it', async ({ page, context }) => {
+  await openFailing(page, context, '/app/groups');
+  await expect(page.getByText('โหลดกลุ่มไม่สำเร็จ', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('กลุ่มของฉัน', { exact: true })).toBeVisible();
+  await expect(page.getByText('(0)')).toHaveCount(0);
+});
+
+// The database client is a file of its own. Lost on the way, the list of who is studying now threw where nobody
+// was listening, and never asked again.
+test('a lost database client throws nothing', async ({ page, context }) => {
+  const errors = [];
+  let lost = 0;
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route(/\/vendor-supabase-[^/]*\.js/, (route) => { lost += 1; return route.abort('connectionreset'); });
+  await failingDatabase(page, context);
+  await page.goto('/');
+  await expect(page.locator('#main')).toBeVisible();
+  await page.waitForTimeout(4_000); // the channel starts once the page is idle, 2.5 s at most
+  expect(lost).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
 });

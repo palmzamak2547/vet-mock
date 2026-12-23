@@ -91,8 +91,8 @@ test('the share sheet shows the link, and says how to copy it when the clipboard
 });
 
 test('group and account error panels speak Thai', () => {
-  assert.ok(src('src/views/GroupsView.jsx').includes("thaiError(e, 'โหลดกลุ่มไม่สำเร็จ')"));
-  assert.ok(src('src/views/GroupDetailView.jsx').includes("thaiError(err, 'โหลดข้อมูลกลุ่มไม่สำเร็จ')"));
+  assert.ok(src('src/views/GroupsView.jsx').includes("thaiError(e, 'ระบบขัดข้องชั่วคราว ลองใหม่อีกครั้ง')"), 'the panel\'s title already says the groups did not load');
+  assert.ok(src('src/views/GroupDetailView.jsx').includes("thaiError(err, 'ระบบขัดข้องชั่วคราว ลองใหม่อีกครั้ง')"));
   const acct = src('src/views/AccountSettingsView.jsx');
   assert.ok(acct.includes("thaiError(err, 'ส่งออกไม่สำเร็จ"), 'export failure must not print the raw exception');
   assert.ok(acct.includes("import { thaiError } from '../lib/errors.js'"));
