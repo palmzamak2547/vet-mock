@@ -58,6 +58,8 @@ app, built once for every job that tests it) start together. When the bundle is 
 (your changed spec files on all four engines), then the e2e runners. Beside them: `unit (clock windows)`,
 `Annotation PostgreSQL`, VCA and Research R parity when their files changed. A new spec file needs no
 registration: `scripts/e2e-shards.mjs` puts every spec on one runner of each engine, by measured time. A
+spec that needs the bundle with database settings calls `connectedOnly()` (`tests/e2e/lib/connected.js`) and
+is named in the workflow's connected step; the unit suite fails when it is not. A
 draft runs `build` only; mark it ready once it is done (GITFLOW.md, section 1). Every required check
 stays required: `build`, `smoke`, `Annotation PostgreSQL`, `VCA`, `Research R parity`.
 

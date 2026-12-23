@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from './fixtures.js';
+import { connectedOnly } from './lib/connected.js';
 
 // A student puts their own picture on the profile, against the connected
 // bundle. The session is planted as data (as student-profile.spec.js does), the
@@ -14,6 +15,7 @@ import { test, expect } from './fixtures.js';
 //      refused, offline.
 //   3. Remove: after a confirmation the ready-made picture is back.
 //   4. A picture hidden after reports: its owner is told on the card.
+connectedOnly();
 test.use({ serviceWorkers: 'block', reducedMotion: 'reduce' });
 // For the design pictures only: PROFILE_PICTURE_VIEW=390x664:dark and so on.
 const VIEW = /^(\d+)x(\d+):(light|dark)$/.exec(process.env.PROFILE_PICTURE_VIEW || '');
@@ -90,8 +92,7 @@ async function modeled(page, context, { own = null, answer = null } = {}) {
 async function openHub(page, state) {
   await page.goto('/');
   await expect(page.locator('#main, .vmx-gate').first()).toBeVisible();
-  for (let i = 0; i < 100 && state.db === 0; i++) await page.waitForTimeout(100);
-  test.skip(state.db === 0, 'Built bundle has no Supabase configuration; accounts need it');
+  await expect.poll(() => state.db, { message: 'the bundle asks the database', timeout: 10_000 }).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'โปรไฟล์', exact: true }).filter({ visible: true }).first().click();
   await expect(page.locator('.vmx-hero h1')).toHaveText('โปรไฟล์');
   // The picture buttons arrive with their own code after the card: a student

@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures.js';
+import { connectedOnly } from './lib/connected.js';
 
 // When the database answers 500, a signed-in student is told the account could
 // not be read and is offered a retry, on every screen with the app's header;
@@ -6,6 +7,7 @@ import { test, expect } from './fixtures.js';
 // against the connected bundle (the CI step "Run the connected specs" lists it),
 // modelled as in student-profile.spec.js: every request to the placeholder
 // database host is answered here, any other database host is refused.
+connectedOnly();
 test.use({ serviceWorkers: 'block' });
 
 const HOST = 'mpovsdzdggvksmeehqfj.supabase.co';
@@ -67,8 +69,6 @@ async function openFailing(page, context, path) {
   const state = await failingDatabase(page, context);
   await page.goto(path);
   await expect(page.locator('#main')).toBeVisible();
-  for (let i = 0; i < 30 && state.db === 0; i++) await page.waitForTimeout(100);
-  test.skip(state.db === 0, 'Built bundle has no Supabase configuration; accounts need it');
   await expect.poll(() => state.failed).toBeGreaterThan(0);
   // The line above the header says the account was not reached and offers a retry.
   const syncRetry = page.getByRole('button', { name: 'ลองซิงก์อีกครั้ง', exact: true });

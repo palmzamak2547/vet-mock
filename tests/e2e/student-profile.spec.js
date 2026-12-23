@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures.js';
+import { connectedOnly } from './lib/connected.js';
 
 // A student's public identity, against the connected bundle, modelled as
 // chula-wall.spec.js models a signed-in member: a session is planted in
@@ -10,6 +11,7 @@ import { test, expect } from './fixtures.js';
 //      does not come back.
 //   2. The identity card on the hub edits in place and confirms in place.
 //   3. A student who chose not to appear is told so on the board.
+connectedOnly();
 test.use({ serviceWorkers: 'block' });
 
 const HOST = 'mpovsdzdggvksmeehqfj.supabase.co';
@@ -88,13 +90,10 @@ async function modeled(page, context, { metadata = {}, profile = {}, board = nul
   return state;
 }
 
-let plainBundle = false;
 async function open(page, state, path) {
   await page.goto(path);
   await expect(page.locator('#main, .vmx-gate').first()).toBeVisible();
-  for (let i = 0; i < 30 && state.db === 0 && !plainBundle; i++) await page.waitForTimeout(100);
-  if (state.db === 0) plainBundle = true;
-  test.skip(state.db === 0, 'Built bundle has no Supabase configuration; accounts need it');
+  await expect.poll(() => state.db, { message: 'the bundle asks the database', timeout: 10_000 }).toBeGreaterThan(0);
 }
 
 // The hub has no address of its own (view-route.js): a student reaches it

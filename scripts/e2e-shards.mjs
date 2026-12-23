@@ -28,8 +28,8 @@ export const ENGINES = {
   firefox: ['firefox-desktop'],
 };
 
-/** Test-seconds the first Chromium runner spends on the connected specs (141 s on two workers, 21 Dec 2026). */
-export const CONNECTED_SECONDS = 282;
+/** Test-seconds the first Chromium runner spends on the connected specs (155 s on two workers, 23 Dec 2026). */
+export const CONNECTED_SECONDS = 310;
 
 /**
  * Whether the default e2e run holds this spec file: playwright.config.js leaves the scratch specs and the two
