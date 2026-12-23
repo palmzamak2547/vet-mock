@@ -381,6 +381,40 @@ function checkOptionLetterReferences(questions) {
   return findings;
 }
 
+// ── Catch-all options ─────────────────────────────────────────────────
+// "ถูกทุกข้อ" / "ไม่มีข้อใดถูก" / "all of the above" lets a student answer from
+// the option pattern: two true-looking options point at "all of the above",
+// one false one rules it out. The question-writing rules ban them, and
+// build-question-bank already drops them from new generated batches, but no
+// gate looked at the shipped bank (12 Dec 2026: 168 questions, 149 of them
+// from past papers). Warn only: a past paper's catch-all belongs to its
+// examiner, and the rest are rewritten in content batches, not by CI.
+const CATCH_ALL_OPTION_RE = /ถูกทุกข้อ|ผิดทุกข้อ|ทุกข้อถูก|ถูกทั้งหมด|ผิดทั้งหมด|ทุกข้อที่กล่าวมา|ทั้งหมดที่กล่าวมา|ข้างต้นทั้งหมด|ไม่มีข้อใดถูก|ไม่มีข้อถูก|ไม่มีข้อใดผิด|\b(?:all|none) of the above\b|\b(?:all|none) of these\b|\ball (?:of them )?are correct\b/i;
+
+function isCatchAllOption(option) {
+  return typeof option === 'string' && CATCH_ALL_OPTION_RE.test(option.replace(/\*\*|__/g, ''));
+}
+
+function checkCatchAllOptions(questions) {
+  const findings = [];
+  for (const q of questions) {
+    if (q.type !== 'mcq' || !Array.isArray(q.options)) continue;
+    const at = q.options.findIndex(isCatchAllOption);
+    if (at < 0) continue;
+    findings.push({
+      kind: 'catch-all-option',
+      severity: 'warn',
+      id: q.id,
+      topic: `${q.subject || '?'}::${q.topic || '?'}`,
+      file: q.file,
+      option: String(q.options[at]),
+      isKey: q.options.some((o, i) => i === q.answer && isCatchAllOption(o)),
+      pastPaper: Boolean(q.lengthBiasExempt || q.examOrigin),
+    });
+  }
+  return findings;
+}
+
 function checkMarkdownLeak(questions) {
   // Palm audit 2026-05-20: `**emphasis**` in question text is rendered
   // CORRECTLY by RichText (`src/lib/richtext.jsx`) — `**ไม่**` shows up
@@ -408,6 +442,7 @@ function lintQuestions(allQs, {
     ...checkMarkdownLeak(allQs),
     ...checkMiddleDotInOptions(allQs),
     ...checkOptionLetterReferences(allQs),
+    ...checkCatchAllOptions(allQs),
   ];
   return {
     findings,
@@ -515,6 +550,15 @@ function printResults(allQs, result, args = []) {
         letterRefs.forEach((f) => console.log(`     🚨 Q${f.id} ${f.topic} ${f.file || ''} — "${f.option}"${f.kind.endsWith('-broken') ? ' (cannot resolve)' : ' (set noShuffle: true, or name the content)'}`));
         console.log();
       }
+      const catchAll = groupBy('catch-all-option');
+      if (catchAll.length) {
+        const keyed = catchAll.filter((f) => f.isKey).length;
+        const past = catchAll.filter((f) => f.pastPaper).length;
+        console.log(`   🧺 Catch-all options ("ถูกทุกข้อ", "none of the above") (${catchAll.length}; ${keyed} as the key, ${past} from past papers) — warn, rewrite into a specific distractor:`);
+        catchAll.slice(0, 20).forEach((f) => console.log(`     ⚠️  Q${f.id} ${f.topic} — "${f.option}"${f.isKey ? ' (the key)' : ''}`));
+        if (catchAll.length > 20) console.log(`        ... and ${catchAll.length - 20} more (--json lists them all)`);
+        console.log();
+      }
       const mdBold = groupBy('markdown-bold');
       if (mdBold.length) {
         console.log(`   ✏️  Markdown ** in question text (${mdBold.length}):`);
@@ -561,5 +605,6 @@ module.exports = {
   STRATEGY_MARGIN,
   STRATEGY_MIN_N,
   RESTATED_KEY_BUDGET,
+  isCatchAllOption,
   main,
 };
