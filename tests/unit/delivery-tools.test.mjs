@@ -9,7 +9,7 @@ import sharp from 'sharp';
 import { diffScreens, summary, MOST } from '../../scripts/screens-diff.mjs';
 import { bodyOf, LONGEST, MARK } from '../../scripts/screens-post.mjs';
 import { nextLedger, nightSummary } from '../../scripts/screens-night.mjs';
-import { STEPS, mayLeave } from '../../scripts/live-check.mjs';
+import { OWN_BUTTON, STEPS, mayLeave } from '../../scripts/live-check.mjs';
 import { ENVIRONMENTS, pickRollback } from '../../scripts/rollback.mjs';
 import { SITES } from '../../scripts/lib/screens.mjs';
 
@@ -64,6 +64,15 @@ test('the nights: known at the first look, new after it, gone when it is no long
   assert.match(text, /--only==bank --scan --build/);
   const four = nextLedger(three, [{ ...round, screen: 'bank', path: '/bank', findings: [], failed: 'timeout' }], '2026-12-26');
   assert.deepEqual(Object.values(four.findings).filter((x) => x.state === 'new').map((x) => x.detector), ['failed']);
+});
+
+test('the live check looks for the sign-in button each site really draws', () => {
+  const walls = { vetmock: 'src/views/ChulaGateView.jsx', vca: 'vca/src/online/ui/ChulaWall.jsx', ai: 'ai/src/components/Wall.jsx', research: 'research/src/workspace/components/ChulaGate.jsx' };
+  assert.deepEqual(Object.keys(OWN_BUTTON).sort(), Object.keys(SITES).sort());
+  for (const [site, sel] of Object.entries(OWN_BUTTON)) {
+    const drawn = new RegExp('className=[{"`]+' + sel.slice(1) + '[^\\w-]');
+    assert.match(fs.readFileSync(walls[site], 'utf8').match(drawn)?.[0] || `no ${sel} in ${walls[site]}`, drawn);
+  }
 });
 
 test('the live check reads and never writes, and knows every site', () => {

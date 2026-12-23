@@ -185,3 +185,10 @@ export function nightRounds(day) {
     return site === 'vetmock' ? [round(day), round(day + 5)] : [round(day + i)];
   });
 }
+
+/** The work's result, or an error once `ms` have passed: for what has no limit of its own. */
+export function within(ms, work) {
+  let timer;
+  return Promise.race([work, new Promise((_, no) => { timer = setTimeout(() => no(new Error(`no answer within ${ms / 1000} s`)), ms); })])
+    .finally(() => clearTimeout(timer));
+}

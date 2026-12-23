@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ENGINES, LOOKS, NOT_ROUTED, ROUTES, SCHEMES, SITES, SIZES, SWEEP_SIZES, nightRounds, sitesTouched } from '../../scripts/lib/screens.mjs';
+import { ENGINES, LOOKS, NOT_ROUTED, ROUTES, SCHEMES, SITES, SIZES, SWEEP_SIZES, nightRounds, sitesTouched, within } from '../../scripts/lib/screens.mjs';
 import { ROUTES as SPEC_ROUTES } from '../e2e/lib/routes.js';
 import { VISITS } from '../e2e/lib/sites.js';
 import * as research from '../../research/src/router.js';
@@ -86,6 +86,14 @@ test('sixty nights see every size, theme, look and engine of each site', () => {
   }
   assert.ok(Object.keys(LOOKS).length >= 9);
   assert.deepEqual(SWEEP_SIZES.map((s) => s.id), ['390x664', '820x1180', '1180x820', '1280x800'], "the names the sweep's baseline was counted with");
+});
+
+test('one screen that never answers does not hold the others', async () => {
+  await assert.rejects(within(20, new Promise(() => {})), /no answer within 0.02 s/);
+  assert.equal(await within(1000, Promise.resolve('drawn')), 'drawn');
+  // Every wait on a page goes through it: a bare look() or close() is how a run stood still for 20 minutes.
+  const tool = fs.readFileSync(new URL('../../scripts/screens.mjs', import.meta.url), 'utf8').replace(/\/\/.*$/gm, '');
+  assert.deepEqual(tool.match(/await (look|make|context\.close|browser\.close)\(/g), null);
 });
 
 test('a change names the sites whose screens it can alter', () => {

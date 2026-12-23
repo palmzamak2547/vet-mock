@@ -3,7 +3,7 @@
 # ============================================================
 # Vercel records a production deployment on GitHub the moment a version goes
 # live. This reads the live site once on a phone (scripts/live-check.mjs): the
-# commit it serves, the front page, a practice question, a wiki page. It writes
+# commit it serves, the front page, the way in, the app's files, a wiki page. It writes
 # nothing and signs in to nothing. Red means students have a broken version:
 # scheduled-red.yml opens the issue, and the way back is one command, which the
 # run prints: npm run rollback

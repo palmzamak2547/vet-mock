@@ -23,7 +23,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as playwright from '@playwright/test';
-import { ENGINES, LOOKS, SCHEMES, SITES, SIZES, nightRounds } from './lib/screens.mjs';
+import { ENGINES, LOOKS, SCHEMES, SITES, SIZES, nightRounds, within } from './lib/screens.mjs';
 import { VISITS } from '../tests/e2e/lib/sites.js';
 import { isNoise } from '../tests/e2e/lib/routes.js';
 import { ALLOW } from '../tests/e2e/lib/defect-allow.js';
@@ -145,8 +145,18 @@ async function look(page, screen, round, base, made, said) {
     .map((f) => ({ ...f, signature: D.signature(f) }));
   row.errors = [...errors];
   row.ms = Date.now() - started;
+  return row;
+}
+
+// Playwright puts no limit on a page.evaluate, so one page that stops answering held the whole run until the
+// job's own limit (23 Dec 2026: 20 minutes on one screen). A screen that takes longer than this is a finding.
+const SCREEN_MS = 90_000;
+async function lookAt(page, screen, round, base, made, said) {
+  const row = await within(SCREEN_MS, look(page, screen, round, base, made, said))
+    .catch((error) => ({ site: round.site, screen: screen.id, path: screen.path, ...round, errors: [], findings: [], failed: error.message }));
   rows.push(row);
 }
+const shut = (what) => within(15_000, what.close()).catch(() => {});
 
 // Runs in the page when the clock is pinned: the same "random" questions, seeds and ids every time.
 function loadDice() {
@@ -201,8 +211,8 @@ async function runRound(round) {
     const one = async () => {
       for (let screen = queue.shift(); screen; screen = queue.shift()) {
         const { context, page, said } = await newPage(browser, round, base, screen.as);
-        await look(page, screen, round, base, {}, said);
-        await context.close();
+        await lookAt(page, screen, round, base, {}, said);
+        await shut(context);
       }
     };
     // What a student makes once (a result, a project) lives in one tab, so the rest are read in it.
@@ -211,13 +221,17 @@ async function runRound(round) {
       if (!rest.length) return;
       const { context, page } = await newPage(browser, round, base);
       let made = {};
-      try { made = await make(page, base); } catch (error) { rows.push({ ...round, screen: '(set-up)', failed: String(error.message).split('\n')[0], findings: [], errors: [] }); }
-      for (const screen of rest) await look(page, screen, round, base, made);
-      await context.close();
+      try { made = await within(2 * SCREEN_MS, make(page, base)); } catch (error) { rows.push({ ...round, screen: '(set-up)', failed: String(error.message).split('\n')[0], findings: [], errors: [] }); }
+      let deaf = false; // the tab they share stopped answering, so the rest would each wait the whole limit
+      for (const screen of rest) {
+        if (deaf) rows.push({ site: round.site, screen: screen.id, path: screen.path, ...round, errors: [], findings: [], failed: 'not opened: the tab stopped answering on an earlier screen' });
+        else { await lookAt(page, screen, round, base, made); deaf = /^no answer within/.test(rows.at(-1).failed || ''); }
+      }
+      await shut(context);
     };
     await Promise.all([together(), ...Array.from({ length: make ? 1 : Number(opt('workers', 3)) }, one)]);
   } finally {
-    await browser.close();
+    await shut(browser);
     close();
   }
 }
