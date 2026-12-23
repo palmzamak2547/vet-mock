@@ -1,3 +1,4 @@
+import BackBar from '../components/BackBar.jsx';
 import Mochi from '../components/Mochi.jsx';
 import { useState, useEffect, useRef } from 'react';
 import { thaiError } from '../lib/errors.js';
@@ -115,6 +116,7 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
 
   return (
     <>
+      <BackBar onBack={goHome} label="หน้าแรก" mochi={false} />
       <div className="vmx-hero">
         <Mochi state="hearts" size={44} slot="page-intro" className="vmx-hero-mochi" />
         <h1>กลุ่ม <em>ติว</em></h1>

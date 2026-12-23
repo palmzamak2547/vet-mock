@@ -60,7 +60,7 @@ function classifyDept(deptString) {
 }
 
 const DEPT_META = DEPT_RULES.reduce((acc, r) => { acc[r.id] = r; return acc; }, {
-  other: { id: 'other', label: 'Other', icon: '📂' },
+  other: { id: 'other', label: 'อื่นๆ', icon: '📂' },
 });
 
 const STATUS_META = {
@@ -122,12 +122,12 @@ export default function FacultyView({ goHome }) {
     return counts;
   }, [instructorIndex]);
 
-  // Department chips: sort by count desc
+  // Department chips: the largest first, and the people of no listed department last, however many they are
   const departmentChips = useMemo(() => {
     const ids = Object.keys(departmentCounts).filter((id) => departmentCounts[id] > 0);
     return ids
       .map((id) => ({ ...DEPT_META[id], count: departmentCounts[id] }))
-      .sort((a, b) => b.count - a.count);
+      .sort((a, b) => (a.id === 'other') - (b.id === 'other') || b.count - a.count);
   }, [departmentCounts]);
 
   const statusChips = useMemo(() => {

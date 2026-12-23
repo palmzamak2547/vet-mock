@@ -1,3 +1,4 @@
+import BackBar from '../components/BackBar.jsx';
 import Mochi from '../components/Mochi.jsx';
 import NavIcon from '../components/NavIcon.jsx';
 import { useState, useRef, useEffect, useLayoutEffect } from 'react';
@@ -436,6 +437,7 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
 
   return (
     <>
+      <BackBar onBack={goHome} label="หน้าแรก" mochi={false} />
       <div className="vmx-hero">
         <Mochi state="think" size={44} slot="page-intro" className="vmx-hero-mochi" />
         <h1>จัดการ <em>ข้อสอบส่วนตัว</em></h1>
@@ -658,7 +660,7 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
       )}
 
       <div className="vmx-btn-row">
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← กลับหน้าแรก</button>
+        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
       </div>
     </>
   );

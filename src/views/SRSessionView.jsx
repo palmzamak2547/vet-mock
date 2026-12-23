@@ -258,7 +258,8 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   const startIntent = JSON.stringify([ownerId, selectedYear, selectedPhase, subjectFilter, yearScope, phaseScope, sessionSize]);
   const latestStartRef = useRef(null);
   latestStartRef.current = { intent: startIntent, queue: () => reviewPool(readQuestions()).duePool };
-  useEffect(() => {
+  // Before the new row is painted: a tap on เริ่มทบทวน made between the paint and a passive effect was withdrawn by it.
+  useLayoutEffect(() => {
     startRequestRef.current = null;
     setStarting(false);
     setBankError(false);

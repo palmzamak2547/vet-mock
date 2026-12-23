@@ -1,3 +1,4 @@
+import BackBar from '../components/BackBar.jsx';
 import Mochi from '../components/Mochi.jsx';
 import { shownName, shownPicture } from '../lib/public-display.js';
 import BoardPresenceNotice from '../components/BoardPresenceNotice.jsx';
@@ -158,6 +159,7 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
 
   return (
     <>
+      <BackBar onBack={goBack} label="กลุ่มทั้งหมด" mochi={false} />
       <div className="vmx-hero">
         <Mochi state="hearts" size={44} slot="page-intro" className="vmx-hero-mochi" />
         <h1><em>{group.name}</em></h1>
