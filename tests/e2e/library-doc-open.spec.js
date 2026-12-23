@@ -94,6 +94,38 @@ test('a link to page 40 of a long slide deck opens page 40, at its top, and keep
   })).toBe(41);
 });
 
+test('turning the page while a linked deck is still being measured goes to that page', async ({ page }) => {
+  await prepare(page, { deck: pdf(400, '720 540') });
+  // Two taps made in the page itself: one before the deck has landed on page 40, one as soon as it stands at
+  // page 41, which a deck this long holds while the pages above get their size.
+  await page.addInitScript(() => {
+    window.__unsizedAtTap = [];
+    const top = (n) => {
+      const row = document.querySelector(`[data-page="${n}"]`);
+      return row ? Math.round(row.getBoundingClientRect().top - row.parentElement.getBoundingClientRect().top) : null;
+    };
+    const shown = (n) => [...document.querySelectorAll('strong')].some((e) => e.textContent.trim() === String(n));
+    const watch = setInterval(() => {
+      const taps = window.__unsizedAtTap;
+      const next = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'ถัดไป →' && !b.disabled);
+      if (!next || !(taps.length ? shown(41) && top(41) === 8 : shown(40))) return;
+      taps.push(document.querySelectorAll('[data-page]:not([data-sized])').length);
+      if (taps.length === 2) clearInterval(watch);
+      next.click();
+    }, 4);
+  });
+  await page.goto(`/app/tools/pdf?doc=${DECK}&page=40`);
+  await expect.poll(() => page.evaluate(() => window.__unsizedAtTap.length), { timeout: 30_000 }).toBe(2);
+  expect(await page.evaluate(() => window.__unsizedAtTap[0]), 'the first tap came before the pages had their size').toBeGreaterThan(0);
+  await expect.poll(() => page.locator('[data-page]:not([data-sized])').count(), { timeout: 30_000 }).toBe(0);
+  await expect(ready(page, 42)).toBeVisible();
+  await expect.poll(() => page.evaluate(() => {
+    const row = document.querySelector('[data-page="42"]');
+    return Math.round(row.getBoundingClientRect().top - row.parentElement.getBoundingClientRect().top);
+  })).toBe(8);
+  await expect(page.locator('strong').filter({ hasText: /^42$/ })).toBeVisible();
+});
+
 test('a deck that cannot open says why at the top of a phone, with every way to the file', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const state = await prepare(page, { healthy: false });

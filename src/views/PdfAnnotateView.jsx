@@ -792,10 +792,26 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
     if (!wrap) return;
     const target = wrap.querySelector(`[data-page="${n}"]`);
     if (!target) return;
+    // The page asked for last is the one that counts, over the one the document opens at and a zoom being held.
+    resumeTo.current = 0;
+    holdingRef.current?.();
+    zoomAnchorRef.current = null;
+    const unsized = wrap.querySelector('[data-page]:not([data-sized])');
+    if (unsized && Number(unsized.dataset.page) < n) { landOn(n); return; }
     suppressScrollSync.current = Date.now() + (behavior === 'smooth' ? 700 : 120);
     setCurrentPage(n);
     wrap.scrollTo({ top: Math.max(0, target.offsetTop - 8), behavior });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Every page above still stands at a placeholder's height until pdf.js has measured it, so a place in pixels
+  // is a different page a moment later: a link to page 40 opened page 122 on a phone. The page itself is held at
+  // the top until those above it have their size, or until the reader moves.
+  function landOn(n) {
+    setCurrentPage(n);
+    zoomAnchorRef.current = { landing: true, page: n, ax: wrapperRef.current.clientWidth / 2, ay: 8, fx: 0.5, fy: 0, start: performance.now(), until: performance.now() + 20_000 };
+    holdAnchor();
+  }
 
   // Opening a document lands on the page that was last read. Waits for that
   // page to exist in the column, because the row cannot be scrolled to before
@@ -803,18 +819,14 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   const resumeTo = useRef(0);
   useEffect(() => {
     if (!pdfDoc || !resumeTo.current) return undefined;
-    const want = resumeTo.current;
     let tries = 0;
     const t = setInterval(() => {
+      const want = resumeTo.current;
+      if (!want) { clearInterval(t); return; } // the reader has turned to a page already
       tries += 1;
       const wrap = wrapperRef.current;
       if (wrap?.querySelector(`[data-page="${want}"]`)) {
-        // Every page above still stands at a placeholder's height until pdf.js has measured it, so a place in
-        // pixels is a different page a moment later: a link to page 40 opened page 122 on a phone. The page
-        // itself is held at the top until those above it have their size, or until the reader moves.
-        setCurrentPage(want);
-        zoomAnchorRef.current = { landing: true, page: want, ax: wrap.clientWidth / 2, ay: 8, fx: 0.5, fy: 0, start: performance.now(), until: performance.now() + 20_000 };
-        holdAnchor();
+        landOn(want);
         resumeTo.current = 0;
         clearInterval(t);
       } else if (tries > 40) {
@@ -1911,7 +1923,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   // whatever else sits between the frame's scroll origin and the row. The
   // loop runs until the row's height has been stable for a few frames (all
   // rows have adopted the new scale) or 450ms, whichever comes first.
-  // A landing (opening at a page, above) also waits for every page before it to have its own size.
+  // A landing (landOn, above) also waits for every page before it to have its own size.
   function holdAnchor() {
     const a = zoomAnchorRef.current;
     const wrap = wrapperRef.current;
