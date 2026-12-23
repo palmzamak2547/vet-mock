@@ -15,12 +15,14 @@
 //
 // fetch waits for the artifact (the `build` job starts beside the bundle job and needs the bundle only
 // after its lints and unit suite). It uses `gh run download`, so the job needs GH_TOKEN and `actions: read`.
+// It also writes the changelog modules: the build derives them, git ignores them, and some specs import them.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeChangelogModules } from './regen-latest-changelog.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MANIFEST = '.ci-bundle-manifest.json';
@@ -120,6 +122,7 @@ if (isMain) {
     console.log(`unpacked ${b}: ${r.total} files, every hash as built, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   } else if (command === 'fetch' && a && b) {
     const r = await fetchBundle(a, b);
+    await writeChangelogModules();
     console.log(`fetched ${a} into ${b}: ${r.total} files, every hash as built, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   } else {
     console.error('usage: ci-bundle.mjs pack <dist> <file.tgz> | unpack <file.tgz> <dist> | fetch <artifact> <dist>');

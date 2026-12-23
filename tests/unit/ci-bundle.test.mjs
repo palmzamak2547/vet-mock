@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { fetchBundle, filesUnder, pack, unpack } from '../../scripts/ci-bundle.mjs';
 
 const onUnix = { skip: process.platform === 'win32' ? 'the runners are Linux; tar on Windows reads C: as a host' : false };
@@ -56,4 +57,14 @@ test('the fetch waits for the bundle job, and fails when no bundle comes', onUni
   const failing = () => { asked += 1; return { status: 1, stderr: 'no artifact matches any of the names or patterns provided' }; };
   await assert.rejects(fetchBundle('bundle-plain', at('out'), { waitMs: 30, everyMs: 10, run: 1, download: failing }), /no artifact bundle-plain in run 1: no artifact matches/);
   assert.ok(asked > 1, 'it asked again before giving up');
+});
+
+// The runners used to build for themselves, which also wrote the modules git ignores. The first run without
+// that build failed at update-note.spec.js: it imports src/data/changelog-all.js, which imports one of them.
+test('a runner that builds nothing still has every source module the build writes', () => {
+  const read = (rel) => fs.readFileSync(fileURLToPath(new URL(`../../${rel}`, import.meta.url)), 'utf8');
+  const ignored = read('.gitignore').split(/\r?\n/).filter((l) => /\.generated\.js$/.test(l)).map((l) => path.basename(l));
+  assert.ok(ignored.length >= 2, 'the two changelog modules');
+  for (const name of ignored) assert.match(read('scripts/regen-latest-changelog.mjs'), new RegExp(name.replaceAll('.', '\\.')), `${name} is written by the module the fetch calls`);
+  assert.match(read('scripts/ci-bundle.mjs'), /await fetchBundle\(a, b\);\n\s+await writeChangelogModules\(\);/);
 });
