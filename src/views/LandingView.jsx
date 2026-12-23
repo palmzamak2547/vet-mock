@@ -182,6 +182,7 @@ export default function LandingView({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [muted, setMuted] = useState(true);
   const [navScrolled, setNavScrolled] = useState(false);
+  const [pastStart, setPastStart] = useState(false);
 
   // hero question (non-scoring)
   const [heroPicked, setHeroPicked] = useState(null);
@@ -334,19 +335,29 @@ export default function LandingView({
     const raf = window.requestAnimationFrame(() => document.documentElement.classList.add('lp-entered'));
     // One 1px sentinel replaces a React state update on every scroll event.
     let navObserver;
+    let startObserver;
     const sentinel = navSentinelRef.current;
     if (sentinel && 'IntersectionObserver' in window) {
       navObserver = new IntersectionObserver(([entry]) => {
         setNavScrolled(!entry.isIntersecting);
       }, { threshold: 0 });
       navObserver.observe(sentinel);
+      // On a phone the bar takes over the hero's start button once that has gone past it.
+      const start = document.querySelector('.lp-hero .lp-cta-main');
+      if (start) {
+        startObserver = new IntersectionObserver(([entry]) => {
+          setPastStart(!entry.isIntersecting && entry.boundingClientRect.top < 72);
+        }, { rootMargin: '-64px 0px 0px 0px' });
+        startObserver.observe(start);
+      }
     } else {
       setNavScrolled(window.scrollY > 8);
     }
     return () => {
       window.cancelAnimationFrame(raf);
       document.documentElement.classList.remove('lp-entered');
-      if (navObserver) navObserver.disconnect();
+      navObserver?.disconnect();
+      startObserver?.disconnect();
     };
     // eslint-disable-next-line
   }, [lang]);
@@ -624,7 +635,7 @@ export default function LandingView({
       <a className="lp-skip" href="#lp-main">{t.skip}</a>
 
       {/* ---- NAV ---- */}
-      <header id="vm-nav" className={`lp-nav ${navScrolled ? 'is-scrolled' : ''}`}>
+      <header id="vm-nav" className={`lp-nav${navScrolled ? ' is-scrolled' : ''}${pastStart ? ' is-past-start' : ''}`}>
         <div className="lp-pad lp-nav-row">
           <a href="#lp-top" className="lp-brand">
             <img src="/vetmock-logo.svg" width={30} height={30} alt="VetMock logo" />
@@ -656,7 +667,8 @@ export default function LandingView({
                 <NavIcon name="snowflake" size={17} />
               </button>
             )}
-            <button type="button" onClick={openLogin} className="lp-only-desktop vmx-btn vmx-btn-ghost vmx-btn-sm lp-nav-signin">{t.signIn}</button>
+            {/* The narrow bar has room for one of the two: signing in while the hero's own start button shows, starting once it has gone. */}
+            <button type="button" onClick={openLogin} className="vmx-btn vmx-btn-ghost vmx-btn-sm lp-nav-signin">{t.signIn}</button>
             <button type="button" {...enterIntent} onClick={portal(onEnterApp)} className="vmx-btn vmx-btn-primary vmx-btn-sm lp-nav-start">{t.start}</button>
             <button
               ref={mobileMenuButtonRef}

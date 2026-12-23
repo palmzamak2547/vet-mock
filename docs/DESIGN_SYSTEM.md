@@ -210,6 +210,10 @@ in landscape; 390 and 1280 alone missed it).
 - Never animate the hero wash or add blur() orbs on first paint — the old
   four-colour animated mesh was removed for measured phone composite cost.
   The wash is STATIC; the grain tile is rasterised once and cached.
+- The landing's pictures of the app and its two skull stills are made, not
+  taken: `npm run landing:pictures` (`scripts/landing-pictures.mjs`) draws them
+  from a local build with a modelled student. Run it again after one of those
+  screens changes, and look at what it made.
 - Never conditional-mount or push the landing menu into document flow. That
   deletes navigation from the closed DOM, shifts the page on open, and makes
   focus/scroll ownership an afterthought. Keep one mounted curtain and change

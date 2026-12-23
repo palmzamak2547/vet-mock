@@ -58,9 +58,10 @@ const stream = (events) => events.map(([event, data]) => `event: ${event}\ndata:
 
 export const VISITS = {
   vetmock: {
-    async open(context, { origin, as, look, now, state = 'settled' }) {
+    // `account`: the row to answer with, for a student with more behind them (scripts/landing-pictures.mjs).
+    async open(context, { origin, as, look, now, state = 'settled', account = null }) {
       const studied = await studiedQuestions();
-      const net = { state, holding: false, entry: new Set(), account: as === 'visitor' ? null : accountRow(studied, now) };
+      const net = { state, holding: false, entry: new Set(), account: as === 'visitor' ? null : account || accountRow(studied, now) };
       await context.addInitScript(stubSideEffects);
       await context.addInitScript(seedPersona, { persona: as === 'visitor' ? 'visitor' : 'student', key: TOKEN_KEY, session: SESSION, now });
       await context.addInitScript(seedLook, LOOKS[look] || {});
