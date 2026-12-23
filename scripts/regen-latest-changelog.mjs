@@ -8,19 +8,20 @@
 // changelog.js, the generated banner module and package.json's version, so
 // any two releases in flight conflicted; one file per release does not.
 //
-// This script writes two modules, both gitignored because they are derived:
+// This script writes three modules, all gitignored because they are derived:
 //   src/data/changelog-releases.generated.js  the release files, imported
 //                                            (changelog-all.js merges them
 //                                            with the history)
 //   src/data/latest-changelog.generated.js    the newest releases and the scope
-//                                            labels, for the entry chunk
-//                                            (HomeView, Sidebar, Landing,
-//                                            client diagnostics), so it
-//                                            carries RECENT_RELEASES, not 100+,
-//                                            with only what Home's note shows
+//                                            labels, for Home: RECENT_RELEASES
+//                                            of them, not 100+, with only what
+//                                            its note shows
+//   src/data/latest-release.generated.js      the newest version and its date,
+//                                            for the entry chunk (Sidebar and
+//                                            client diagnostics) and Landing
 //
 // Usage:
-//   node scripts/regen-latest-changelog.mjs           # write both modules
+//   node scripts/regen-latest-changelog.mjs           # write the modules
 //   node scripts/regen-latest-changelog.mjs --check   # validate the releases
 //
 // `npm run build`, `npm run dev` and the unit suite (its --import setup) write
@@ -38,6 +39,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const releasesDir = path.join(root, 'src/data/changelog');
 const outReleases = path.join(root, 'src/data/changelog-releases.generated.js');
 const outLatest = path.join(root, 'src/data/latest-changelog.generated.js');
+const outRelease = path.join(root, 'src/data/latest-release.generated.js');
 
 const parse = (v) => String(v).split('.').map((n) => Number.parseInt(n, 10) || 0);
 export const compareVersions = (a, b) => {
@@ -121,7 +123,7 @@ ${files.map((f, i) => `import ${names[i]} from './changelog/${f}';`).join('\n')}
 
 export const RELEASES = [${names.join(', ')}];
 `;
-  const latestBody = `${HEADER(`The ${RECENT_RELEASES} newest releases and the scope labels, so the entry chunk carries a few releases, not all.`)}
+  const latestBody = `${HEADER(`The ${RECENT_RELEASES} newest releases and the scope labels, so Home carries a few releases, not all.`)}
 export const SCOPE_LABELS = ${JSON.stringify(SCOPE_LABELS, null, 2)};
 
 // Newest first by version, with what Home's update note shows (no desc, no scope).
@@ -129,7 +131,10 @@ export const RECENT_CHANGELOG = ${JSON.stringify(all.slice(0, RECENT_RELEASES).m
 
 export const LATEST_CHANGELOG = RECENT_CHANGELOG[0];
 `;
-  return { wrote: [put(outReleases, releasesBody), put(outLatest, latestBody)], latest: all[0].version };
+  const releaseBody = `${HEADER('The newest version and its date. The first load reads this one: the notes themselves come with Home.')}
+export const LATEST_RELEASE = ${JSON.stringify({ version: all[0].version, date: all[0].date })};
+`;
+  return { wrote: [put(outReleases, releasesBody), put(outLatest, latestBody), put(outRelease, releaseBody)], latest: all[0].version };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

@@ -7722,8 +7722,9 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   /* The cover is the card's left edge from top to bottom, whatever the title's height. */
   .vmx-video-card-open .vmx-video-thumb { width: 128px; min-height: 72px; }
   .vmx-video-card-open .vmx-video-card-body { align-self: center; }
-  /* 72 px hold the glyph and its name. The line under them was cut in half. */
-  .vmx-video-thumb-loading { display: none; }
+  /* 72 px hold two lines: the glyph and the name, or the name and that the cover is loading. All
+     three were stacked, and the last was cut in half. */
+  .vmx-video-thumb:has(.vmx-video-thumb-loading) .vmx-video-thumb-glyph { display: none; }
   .vmx-video-play { width: 36px; height: 36px; font-size: 15px; }
   .vmx-video-thumb-glyph { font-size: 28px; }
   .vmx-video-card-body { padding: var(--space-2) var(--space-3); }

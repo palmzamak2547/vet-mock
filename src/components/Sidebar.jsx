@@ -52,7 +52,7 @@
 import React, { useState } from 'react';
 import { NAV_ITEMS, navItemsFor, runNav, isNavActive, splitLearnForRail, featureLineIcon } from '../lib/nav.js';
 import { featuresByCategory, visibleFeatures } from '../lib/feature-registry.js';
-import { LATEST_CHANGELOG } from '../data/latest-changelog.generated.js';
+import { LATEST_RELEASE } from '../data/latest-release.generated.js';
 import NavIcon from './NavIcon.jsx';
 import Wordmark from './Wordmark.jsx';
 import Mochi from './Mochi.jsx';
@@ -204,7 +204,7 @@ export default function Sidebar({
       </nav>
 
       <div className="vmx-sidebar-foot">
-        <span className="vmx-sidebar-version">v{LATEST_CHANGELOG.version}</span>
+        <span className="vmx-sidebar-version">v{LATEST_RELEASE.version}</span>
         {season === 'christmas' && (
           <span className="vmx-xmas-sidebar-foot-tag" aria-hidden="true">
             <NavIcon name="snowflake" size={13} />
