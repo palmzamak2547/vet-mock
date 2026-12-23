@@ -3,14 +3,449 @@
 
 export const BLOCKED_QUESTIONS = [
   {
+    "key": "aquatic-clinic:105910",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-aquatic-2026-b.js"
+  },
+  {
+    "key": "aquatic-clinic:202146",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mid86-aquatic-clinic.js"
+  },
+  {
+    "key": "aquatic-clinic:202193",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mid86-aquatic-clinic.js"
+  },
+  {
+    "key": "aquatic-clinic:202434",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mid86-aquatic-clinic.js"
+  },
+  {
+    "key": "aquatic-clinic:211078",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-aquatic-final-recall.js"
+  },
+  {
+    "key": "aquatic-clinic:217712",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-aquatic-2026-b.js"
+  },
+  {
+    "key": "avian-medicine:105035",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-avian-2026.js"
+  },
+  {
+    "key": "avian-medicine:105082",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-avian-2026.js"
+  },
+  {
+    "key": "avian-medicine:105859",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-avian-2026-b.js"
+  },
+  {
+    "key": "avian-medicine:205007",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-avian-parasitic.js"
+  },
+  {
+    "key": "avian-medicine:205016",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-avian-parasitic.js"
+  },
+  {
+    "key": "avian-medicine:205031",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-avian-parasitic.js"
+  },
+  {
+    "key": "avian-medicine:206011",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-avian-ae-bacterial.js"
+  },
+  {
+    "key": "avian-medicine:206016",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-avian-ae-bacterial.js"
+  },
+  {
+    "key": "avian-medicine:206053",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mid86-avian-medicine.js"
+  },
+  {
+    "key": "avian-medicine:218240",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-avian-pastpaper.js"
+  },
+  {
+    "key": "avian-medicine:8030",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "avian-medicine:8048",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
     "key": "biochem-1:70008",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-biochem-lab.js"
   },
   {
+    "key": "biochem-1:70019",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lab.js"
+  },
+  {
+    "key": "biochem-1:70020",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lab.js"
+  },
+  {
+    "key": "biochem-1:70033",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lab.js"
+  },
+  {
+    "key": "biochem-1:72023",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-midterm.js"
+  },
+  {
+    "key": "biochem-1:74019",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lect2.js"
+  },
+  {
+    "key": "biochem-1:74051",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lect2.js"
+  },
+  {
+    "key": "biochem-1:74067",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lect2.js"
+  },
+  {
+    "key": "biochem-1:74073",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lect2.js"
+  },
+  {
+    "key": "biochem-1:75019",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lect3.js"
+  },
+  {
+    "key": "biochem-1:76003",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-biochem-lect4.js"
+  },
+  {
+    "key": "cliapprum:2118",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-cliapprum.js"
+  },
+  {
+    "key": "cliapprum:2131",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-cliapprum.js"
+  },
+  {
+    "key": "cliapprum:5077",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-cliapprum.js"
+  },
+  {
+    "key": "com3:1327",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3.js"
+  },
+  {
+    "key": "com3:1333",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3.js"
+  },
+  {
+    "key": "com3:1348",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3.js"
+  },
+  {
+    "key": "com3:1356",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3.js"
+  },
+  {
+    "key": "com3:1357",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3.js"
+  },
+  {
+    "key": "com3:1361",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3.js"
+  },
+  {
+    "key": "com3:1370",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3.js"
+  },
+  {
+    "key": "com3:1388",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3.js"
+  },
+  {
+    "key": "com3:1504",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3-special.js"
+  },
+  {
+    "key": "com3:713",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3.js"
+  },
+  {
+    "key": "com3:731",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3.js"
+  },
+  {
+    "key": "com3:826",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3.js"
+  },
+  {
+    "key": "com3:848",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3.js"
+  },
+  {
+    "key": "com3:852",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3.js"
+  },
+  {
+    "key": "com3:866",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3.js"
+  },
+  {
+    "key": "com3:891",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3.js"
+  },
+  {
+    "key": "com3:894",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com3.js"
+  },
+  {
+    "key": "com4:1015",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com4.js"
+  },
+  {
+    "key": "com4:1056",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com4.js"
+  },
+  {
+    "key": "com4:1126",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com4.js"
+  },
+  {
+    "key": "com4:1131",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com4.js"
+  },
+  {
+    "key": "com4:1133",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com4.js"
+  },
+  {
+    "key": "com4:1137",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com4.js"
+  },
+  {
+    "key": "com4:1146",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com4.js"
+  },
+  {
+    "key": "com4:263",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-part3.js"
+  },
+  {
+    "key": "com4:97",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-part2.js"
+  },
+  {
+    "key": "com4:98",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-part2.js"
+  },
+  {
+    "key": "com5:554",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com5.js"
+  },
+  {
+    "key": "com5:602",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-com5.js"
+  },
+  {
+    "key": "comp-repro-clinic:8401",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-repro-clinic.js"
+  },
+  {
+    "key": "comp-repro-clinic:8447",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-repro-clinic.js"
+  },
+  {
+    "key": "epidemiology:105091",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-epidemiology-2026-b.js"
+  },
+  {
+    "key": "epidemiology:213524",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-epid-final-recall.js"
+  },
+  {
+    "key": "equine-medicine:105350",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-equine-2026.js"
+  },
+  {
+    "key": "equine-medicine:105389",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-equine-2026.js"
+  },
+  {
+    "key": "equine-medicine:202038",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mid86-equine-medicine.js"
+  },
+  {
+    "key": "equine-medicine:202393",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mid86-equine-medicine.js"
+  },
+  {
+    "key": "equine-medicine:207594",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mid86-equine-medicine.js"
+  },
+  {
+    "key": "equine-repro:105567",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-eqrepro-2026.js"
+  },
+  {
+    "key": "exotic:1581",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-exotic.js"
+  },
+  {
+    "key": "exotic:50034",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-exotic.js"
+  },
+  {
+    "key": "exotic:50035",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-exotic.js"
+  },
+  {
+    "key": "exotic:94013",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-exotic.js"
+  },
+  {
+    "key": "exotic:94023",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-exotic.js"
+  },
+  {
+    "key": "food-industry:202262",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mid86-food-industry.js"
+  },
+  {
+    "key": "food-industry:207062",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mid86-food-industry.js"
+  },
+  {
+    "key": "food-industry:207070",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mid86-food-industry.js"
+  },
+  {
+    "key": "herd-health-rum:94515",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-herd-health-rum.js"
+  },
+  {
+    "key": "herd-health-rum:94538",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-herd-health-rum.js"
+  },
+  {
     "key": "livestock-pathology:8003",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
     "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "livestock-pathology:8212",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-patho.js"
+  },
+  {
+    "key": "livestock-pathology:8214",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-patho.js"
+  },
+  {
+    "key": "livestock-pathology:8215",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-patho.js"
+  },
+  {
+    "key": "livestock-pathology:8223",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-patho.js"
+  },
+  {
+    "key": "livestock-pathology:8235",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-patho.js"
+  },
+  {
+    "key": "livestock-pathology:8250",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-patho.js"
+  },
+  {
+    "key": "livestock-pathology:8261",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-patho.js"
   },
   {
     "key": "livestock-pathology:8556",
@@ -41,6 +476,91 @@ export const BLOCKED_QUESTIONS = [
     "key": "livestock-pathology:8563",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-y5-vision-batch.js"
+  },
+  {
+    "key": "milk-meat-hygiene:101034",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-milk-hygiene-2026.js"
+  },
+  {
+    "key": "milk-meat-hygiene:104500",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-milk-hygiene-pastpaper.js"
+  },
+  {
+    "key": "milk-meat-hygiene:104776",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-milk-hygiene-pastpaper.js"
+  },
+  {
+    "key": "milk-meat-hygiene:105644",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-milk-2026-b.js"
+  },
+  {
+    "key": "milk-meat-hygiene:105684",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-milk-2026-b.js"
+  },
+  {
+    "key": "milk-meat-hygiene:105733",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-milk-2026-b.js"
+  },
+  {
+    "key": "milk-meat-hygiene:202272",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mid86-milk-meat-hygiene.js"
+  },
+  {
+    "key": "milk-meat-hygiene:207107",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mid86-milk-meat-hygiene.js"
+  },
+  {
+    "key": "milk-meat-hygiene:207113",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mid86-milk-meat-hygiene.js"
+  },
+  {
+    "key": "milk-meat-hygiene:207119",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mid86-milk-meat-hygiene.js"
+  },
+  {
+    "key": "milk-meat-hygiene:207344",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mid86-milk-meat-hygiene.js"
+  },
+  {
+    "key": "milk-meat-hygiene:207416",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mid86-milk-meat-hygiene.js"
+  },
+  {
+    "key": "milk-meat-hygiene:207443",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mid86-milk-meat-hygiene.js"
+  },
+  {
+    "key": "milk-meat-hygiene:212062",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-milk-meat-final-recall.js"
+  },
+  {
+    "key": "milk-meat-hygiene:212097",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-milk-meat-final-recall.js"
+  },
+  {
+    "key": "milk-meat-hygiene:214097",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-milk-meat-final-marked.js"
+  },
+  {
+    "key": "milk-meat-hygiene:214159",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-milk-meat-final-marked.js"
   },
   {
     "key": "poa-clinical:8565",
@@ -76,6 +596,11 @@ export const BLOCKED_QUESTIONS = [
     "key": "poa-clinical:8575",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-y5-vision-batch.js"
+  },
+  {
+    "key": "poultry:1700",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-poultry.js"
   },
   {
     "key": "poultry:1714",
@@ -128,9 +653,89 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-poultry.js"
   },
   {
+    "key": "poultry:1913",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-poultry.js"
+  },
+  {
+    "key": "poultry:1944",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-poultry.js"
+  },
+  {
+    "key": "practrum:2036",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-practrum.js"
+  },
+  {
+    "key": "practrum:3041",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-practrum.js"
+  },
+  {
+    "key": "practrum:3044",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-practrum.js"
+  },
+  {
     "key": "rec-adv-bioscience:8041",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "rec-adv-bioscience:8044",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "rec-adv-bioscience:8049",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "rec-adv-bioscience:8051",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "repro-lect:1804",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-repro-lect.js"
+  },
+  {
+    "key": "repro-lect:1858",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-repro-lect.js"
+  },
+  {
+    "key": "repro-lect:1874",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-repro-lect.js"
+  },
+  {
+    "key": "repro-lect:1875",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-repro-lect.js"
+  },
+  {
+    "key": "repro-lect:52030",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mahahon.js"
+  },
+  {
+    "key": "repro-lect:52031",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mahahon.js"
+  },
+  {
+    "key": "repro-lect:52050",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-mahahon.js"
+  },
+  {
+    "key": "repro:62",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-part1.js"
   },
   {
     "key": "ruminant-clinical:8053",
@@ -168,8 +773,28 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-y5-vision-batch.js"
   },
   {
+    "key": "surg1:94223",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-surg1.js"
+  },
+  {
+    "key": "surg3:209",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-part3.js"
+  },
+  {
+    "key": "swine-clinic:209148",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-swine-final-marked.js"
+  },
+  {
     "key": "swine-clinic:8021",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "swine-clinic:8023",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
     "source": "questions-y5-final-mixed.js"
   },
   {
@@ -183,6 +808,71 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-y5-final-mixed.js"
   },
   {
+    "key": "swine-clinic:8042",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:6062",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
+    "key": "vca:6074",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
+    "key": "vca:6142",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
+    "key": "vca:6152",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
+    "key": "vca:6211",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
+    "key": "vca:6243",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
+    "key": "vca:6301",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
+    "key": "vca:6414",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
+    "key": "vca:6453",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
+    "key": "vca:6454",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
+    "key": "vca:6500",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
+    "key": "vca:6501",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
     "key": "vca:6631",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
@@ -191,6 +881,26 @@ export const BLOCKED_QUESTIONS = [
     "key": "vca:6641",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
+  },
+  {
+    "key": "vca:6801",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
+    "key": "vca:6814",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
+    "key": "vca:6861",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
+    "key": "vca:6873",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
   },
   {
     "key": "vca:692006",
@@ -458,6 +1168,11 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
+    "key": "vca:694480",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca-super.js"
+  },
+  {
     "key": "vca:694505",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
@@ -470,6 +1185,11 @@ export const BLOCKED_QUESTIONS = [
   {
     "key": "vca:694516",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "source": "questions-vca-super.js"
+  },
+  {
+    "key": "vca:694542",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
     "source": "questions-vca-super.js"
   },
   {
@@ -578,28 +1298,63 @@ export const BLOCKED_QUESTIONS = [
     "source": "questions-vca-super.js"
   },
   {
+    "key": "vca:7091",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
     "key": "vca:7093",
     "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
     "source": "questions-vca-super.js"
   },
   {
+    "key": "vca:7102",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
+    "key": "vca:7120",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vca.js"
+  },
+  {
     "key": "vca:8000",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8005",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
     "source": "questions-y5-final-mixed.js"
   },
   {
     "key": "vca:8006",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8008",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8010",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vca:8012",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
     "source": "questions-y5-final-mixed.js"
   },
   {
     "key": "vca:8013",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
     "source": "questions-y5-final-mixed.js"
   },
   {
     "key": "vca:8035",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
     "source": "questions-y5-final-mixed.js"
   },
   {
@@ -609,13 +1364,45 @@ export const BLOCKED_QUESTIONS = [
   },
   {
     "key": "vca:8047",
-    "reason": "เฉลยหรือขอบเขตยังรอการตรวจสอบ",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
     "source": "questions-y5-final-mixed.js"
+  },
+  {
+    "key": "vet-imaging:91010",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-vet-imaging.js"
+  },
+  {
+    "key": "vet-neuroanat:106810",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y2-neuroanat.js"
+  },
+  {
+    "key": "vet-neuroanat:106850",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y2-neuroanat.js"
+  },
+  {
+    "key": "zoonoses:106037",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-zoonoses-2026-b.js"
+  },
+  {
+    "key": "zoonoses:210594",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-zoonoses-final-recall.js"
+  },
+  {
+    "key": "zoonoses:219938",
+    "reason": "เฉลยพักไว้ระหว่างตรวจใหม่",
+    "source": "questions-y5-zoonoses-final-pack.js"
   }
 ];
 
-const BLOCKED_KEYS = new Set(BLOCKED_QUESTIONS.map((item) => item.key));
+// Runtime code only needs the keys. A separate key list lets the bundler drop
+// BLOCKED_QUESTIONS (reasons and sources, used by scripts and tests) from first load.
+const BLOCKED_KEYS = new Set(["aquatic-clinic:105910","aquatic-clinic:202146","aquatic-clinic:202193","aquatic-clinic:202434","aquatic-clinic:211078","aquatic-clinic:217712","avian-medicine:105035","avian-medicine:105082","avian-medicine:105859","avian-medicine:205007","avian-medicine:205016","avian-medicine:205031","avian-medicine:206011","avian-medicine:206016","avian-medicine:206053","avian-medicine:218240","avian-medicine:8030","avian-medicine:8048","biochem-1:70008","biochem-1:70019","biochem-1:70020","biochem-1:70033","biochem-1:72023","biochem-1:74019","biochem-1:74051","biochem-1:74067","biochem-1:74073","biochem-1:75019","biochem-1:76003","cliapprum:2118","cliapprum:2131","cliapprum:5077","com3:1327","com3:1333","com3:1348","com3:1356","com3:1357","com3:1361","com3:1370","com3:1388","com3:1504","com3:713","com3:731","com3:826","com3:848","com3:852","com3:866","com3:891","com3:894","com4:1015","com4:1056","com4:1126","com4:1131","com4:1133","com4:1137","com4:1146","com4:263","com4:97","com4:98","com5:554","com5:602","comp-repro-clinic:8401","comp-repro-clinic:8447","epidemiology:105091","epidemiology:213524","equine-medicine:105350","equine-medicine:105389","equine-medicine:202038","equine-medicine:202393","equine-medicine:207594","equine-repro:105567","exotic:1581","exotic:50034","exotic:50035","exotic:94013","exotic:94023","food-industry:202262","food-industry:207062","food-industry:207070","herd-health-rum:94515","herd-health-rum:94538","livestock-pathology:8003","livestock-pathology:8212","livestock-pathology:8214","livestock-pathology:8215","livestock-pathology:8223","livestock-pathology:8235","livestock-pathology:8250","livestock-pathology:8261","livestock-pathology:8556","livestock-pathology:8557","livestock-pathology:8558","livestock-pathology:8560","livestock-pathology:8562","livestock-pathology:8563","milk-meat-hygiene:101034","milk-meat-hygiene:104500","milk-meat-hygiene:104776","milk-meat-hygiene:105644","milk-meat-hygiene:105684","milk-meat-hygiene:105733","milk-meat-hygiene:202272","milk-meat-hygiene:207107","milk-meat-hygiene:207113","milk-meat-hygiene:207119","milk-meat-hygiene:207344","milk-meat-hygiene:207416","milk-meat-hygiene:207443","milk-meat-hygiene:212062","milk-meat-hygiene:212097","milk-meat-hygiene:214097","milk-meat-hygiene:214159","poa-clinical:8565","poa-clinical:8566","poa-clinical:8571","poa-clinical:8572","poa-clinical:8573","poa-clinical:8574","poa-clinical:8575","poultry:1700","poultry:1714","poultry:1719","poultry:1728","poultry:1729","poultry:1731","poultry:1736","poultry:1741","poultry:1747","poultry:1750","poultry:1763","poultry:1913","poultry:1944","practrum:2036","practrum:3041","practrum:3044","rec-adv-bioscience:8041","rec-adv-bioscience:8044","rec-adv-bioscience:8049","rec-adv-bioscience:8051","repro-lect:1804","repro-lect:1858","repro-lect:1874","repro-lect:1875","repro-lect:52030","repro-lect:52031","repro-lect:52050","repro:62","ruminant-clinical:8053","ruminant-clinical:8550","ruminant-clinical:8551","ruminant-clinical:8552","ruminant-clinical:8553","ruminant-clinical:8554","ruminant-clinical:8555","surg1:94223","surg3:209","swine-clinic:209148","swine-clinic:8021","swine-clinic:8023","swine-clinic:8024","swine-clinic:8027","swine-clinic:8042","vca:6062","vca:6074","vca:6142","vca:6152","vca:6211","vca:6243","vca:6301","vca:6414","vca:6453","vca:6454","vca:6500","vca:6501","vca:6631","vca:6641","vca:6801","vca:6814","vca:6861","vca:6873","vca:692006","vca:692031","vca:692044","vca:692091","vca:693111","vca:694005","vca:694009","vca:694021","vca:694025","vca:694027","vca:694030","vca:694032","vca:694039","vca:694041","vca:694045","vca:694054","vca:694056","vca:694060","vca:694067","vca:694080","vca:694090","vca:694092","vca:694094","vca:694096","vca:694101","vca:694110","vca:694121","vca:694123","vca:694134","vca:694136","vca:694143","vca:694148","vca:694150","vca:694184","vca:694194","vca:694202","vca:694226","vca:694233","vca:694246","vca:694247","vca:694252","vca:694267","vca:694288","vca:694291","vca:694300","vca:694335","vca:694353","vca:694379","vca:694386","vca:694392","vca:694421","vca:694425","vca:694478","vca:694480","vca:694505","vca:694513","vca:694516","vca:694542","vca:694584","vca:694604","vca:694625","vca:694631","vca:694647","vca:694654","vca:694659","vca:694665","vca:694667","vca:694672","vca:694679","vca:694728","vca:694735","vca:694743","vca:694745","vca:694748","vca:694750","vca:694751","vca:694754","vca:694769","vca:694777","vca:7091","vca:7093","vca:7102","vca:7120","vca:8000","vca:8005","vca:8006","vca:8008","vca:8010","vca:8012","vca:8013","vca:8035","vca:8037","vca:8047","vet-imaging:91010","vet-neuroanat:106810","vet-neuroanat:106850","zoonoses:106037","zoonoses:210594","zoonoses:219938"]);
 
 export const questionDeliveryKey = (question) => `${question?.subject || ''}:${question?.id ?? ''}`;
 export const isQuestionDeliverable = (question) => !BLOCKED_KEYS.has(questionDeliveryKey(question));
-export const BLOCKED_QUESTION_COUNT = 122;
+export const BLOCKED_QUESTION_COUNT = 279;
