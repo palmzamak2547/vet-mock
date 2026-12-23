@@ -266,13 +266,11 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
         }}>
           <span style={{ fontSize: 18 }}>{roleMeta.icon}</span>
           <span style={{ fontWeight: 600, color: roleMeta.color }}>{roleMeta.label}</span>
-          <span style={{ width: 1, height: 16, background: 'var(--clr-border)' }} />
-          <span style={{ fontFamily: '"JetBrains Mono", "IBM Plex Sans Thai", monospace', fontSize: 12, color: 'var(--clr-ink-soft)' }}>
-            score <strong style={{ color: 'var(--clr-ink)' }}>{loadError && !rep ? '—' : (rep?.score ?? 0)}</strong>
+          <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>
+            คะแนน <strong style={{ color: 'var(--clr-ink)' }}>{loadError && !rep ? '—' : (rep?.score ?? 0)}</strong>
           </span>
-          <span style={{ width: 1, height: 16, background: 'var(--clr-border)' }} />
-          <span style={{ fontFamily: '"JetBrains Mono", "IBM Plex Sans Thai", monospace', fontSize: 12, color: 'var(--clr-ink-soft)' }}>
-            approved <strong style={{ color: 'var(--clr-ink)' }}>{loadError && !rep ? '—' : (rep?.approved_count ?? 0)}</strong>
+          <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>
+            ผ่านแล้ว <strong style={{ color: 'var(--clr-ink)' }}>{loadError && !rep ? '—' : (rep?.approved_count ?? 0)}</strong>
           </span>
         </div>
       </div>

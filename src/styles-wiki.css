@@ -147,7 +147,7 @@
   font-family: 'Fraunces', var(--vw-display); font-size: var(--vw-step-2); font-weight: 600; line-height: 1.25;
   font-variant-numeric: lining-nums tabular-nums; color: var(--clr-ink);
 }
-.vw-strip-cell span { font-family: var(--vw-label); font-size: 14px; line-height: 1.45; color: var(--clr-ink-soft); }
+.vw-strip-cell span { font-family: var(--vw-label); text-wrap-style: auto; font-size: 14px; line-height: 1.45; color: var(--clr-ink-soft); }
 .vw-strip-cell:hover b { color: var(--clr-sage-text); }
 .vw-strip-cell.is-conflict b, .vw-strip-cell.is-conflict:hover b { color: var(--clr-rose-text); }
 .vw-strip-cell.is-date b { font-size: var(--vw-step-1); line-height: 1.55; } /* a date is longer than a count */
@@ -503,7 +503,7 @@
 .vw-rail li.is-active::before { content: ''; position: absolute; left: -15px; top: 10px; bottom: 10px; width: 2px; border-radius: 1px; background: var(--clr-ink); }
 .vw-rail .vw-num { min-width: 2ch; font-size: 14px; }
 /* A block, not a flex box: flex would make each run of a heading (the
-   nowrap spans of keepSilentFinals) its own column. 11.5 px a side makes a
+   nowrap spans of keepWords) its own column. 11.5 px a side makes a
    one-line entry 44 px (21 + 23), the touch floor. */
 .vw-rail a {
   flex: 1; min-width: 0; display: block; padding: 11.5px 0;

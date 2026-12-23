@@ -55,6 +55,13 @@ const PATHS = {
       <path d="M9 10v4M12 10v4" transform="rotate(-12 12 12)" strokeDasharray="1 2" />
     </>
   ),
+  image: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <circle cx="8.6" cy="9.4" r="1.5" />
+      <path d="m4 16.5 4.6-4.1 3.4 3 3-2.6 5 4.2" />
+    </>
+  ),
   copy: (
     <>
       <rect x="8" y="8" width="12" height="12" rx="2" />

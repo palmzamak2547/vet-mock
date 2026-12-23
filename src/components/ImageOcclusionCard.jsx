@@ -124,7 +124,7 @@ export default function ImageOcclusionCard({ q, showAnswer, onReveal }) {
           marginBottom: 6,
           fontFamily: 'var(--vmx-mono)',
         }}>
-          🖼 {q.deckName}
+          {q.deckName}
         </div>
       )}
 

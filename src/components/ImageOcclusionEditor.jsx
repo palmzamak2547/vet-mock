@@ -17,6 +17,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { genMaskId } from '../lib/image-occlusion.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
+import NavIcon from './NavIcon.jsx';
 
 const ACCEPT_TYPES = 'image/png,image/jpeg,image/jpg,image/webp,image/svg+xml';
 const WARN_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB → warn but allow
@@ -367,7 +368,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
             style={{ minHeight: 44 }}
             onClick={() => fileInputRef.current?.click()}
           >
-            📷 {imageDataUrl ? 'เปลี่ยนรูป' : 'อัปโหลดรูป'}
+            {imageDataUrl ? 'เปลี่ยนรูป' : 'อัปโหลดรูป'}
           </button>
           <button
             type="button"
@@ -419,7 +420,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
               color: 'var(--clr-ink-soft)',
             }}
           >
-            <div style={{ fontSize: 36, marginBottom: 8 }}>📷</div>
+            <div style={{ marginBottom: 8, color: 'var(--clr-sage-text)' }}><NavIcon name="image" size={36} /></div>
             <div style={{ fontWeight: 600, color: 'var(--clr-ink)', marginBottom: 4 }}>
               อัปโหลดรูป
             </div>
