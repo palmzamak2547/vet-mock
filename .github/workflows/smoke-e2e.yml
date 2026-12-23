@@ -65,8 +65,8 @@
 # that stale result before the ready run had created its own. With no result the
 # ruleset waits for that run. `Annotation PostgreSQL` keeps its name and is
 # skipped on a draft, which is safe only because of this: `smoke` cannot pass
-# before the ready run's e2e has, and by then the same run has replaced the
-# draft's skipped `Annotation PostgreSQL`.
+# before the ready run's e2e and its own `Annotation PostgreSQL` have, whatever
+# result the draft's run left under that name.
 
 name: Smoke e2e
 
@@ -89,8 +89,12 @@ on:
 # because Vercel promotes that commit only after `smoke` passes on it (on 22 Oct #58 merged, #48 merged a minute later, #58's Build was cancelled and its deployment never
 # promoted; one shared main group without cancel-in-progress was not enough either, since GitHub keeps one
 # pending run per group and cancels the older pending one).
+#
+# A draft's run has a group of its own. Opening a pull request and marking it ready within the same second sends
+# two events, and GitHub starts them in either order: on 23 Dec 2026 the draft's run started last and cancelled the
+# full run of #463, so the ready pull request had a failed `smoke` and nothing left to replace it.
 concurrency:
-  group: smoke-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  group: smoke-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}${{ github.event.pull_request.draft && '-draft' || '' }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
@@ -747,7 +751,7 @@ jobs:
   # skips there so that the name is evaluated and the check reads plainly.
   smoke:
     name: ${{ github.event.pull_request.draft && 'smoke (draft, e2e runs once marked ready)' || 'smoke' }}
-    needs: [changes, build, bundle, unit-clock, changed-specs, e2e]
+    needs: [changes, build, bundle, annotation-db, unit-clock, changed-specs, e2e]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -764,8 +768,9 @@ jobs:
           CHANGED: ${{ needs.changed-specs.result }}
           CLOCK: ${{ needs.unit-clock.result }}
           BUILD: ${{ needs.build.result }}
+          DATABASE: ${{ needs.annotation-db.result }}
         run: |
-          echo "changes: $CHANGES, app: $APP, build: $BUILD, changed specs: $CHANGED, clock windows: $CLOCK, e2e runners: $RESULT"
+          echo "changes: $CHANGES, app: $APP, build: $BUILD, PostgreSQL: $DATABASE, changed specs: $CHANGED, clock windows: $CLOCK, e2e runners: $RESULT"
           test "$CHANGES" = "success"
           # `build` has its own required check, but a push to main promotes on this one too.
           test "$BUILD" = "success"
@@ -773,6 +778,8 @@ jobs:
           # A failed bundle skips the e2e runners; that is a red smoke, never a pass.
           test "$RESULT" = "success"
           test "$CLOCK" = "success"
+          # Its own required check too, but a draft's run can leave a later, skipped result under that name.
+          test "$DATABASE" = "success"
           test "$CHANGED" = "success" || test "$CHANGED" = "skipped"
       # Reuse shadow (see `changes`): only a run where every e2e runner passed records its tree.
       - name: Record the tree this green run tested

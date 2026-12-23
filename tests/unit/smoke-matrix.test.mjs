@@ -35,6 +35,13 @@ test('the workflow keeps its name and a job called smoke', () => {
   assert.match(jobs.smoke, SMOKE_NAME);
 });
 
+// 23 Dec 2026, #463: opened as a draft and marked ready in the same second. GitHub started the draft's run last,
+// and it cancelled the full run of the ready pull request, which then had nothing left to turn `smoke` green.
+test('a draft\'s run cannot cancel the full run of the same pull request', () => {
+  const group = /^concurrency:\n  group: (.+)$/m.exec(workflow)?.[1] ?? '';
+  assert.match(group, /\$\{\{ github\.event\.pull_request\.draft && '-draft' \|\| '' \}\}$/);
+});
+
 // 9 Nov 2026: a draft runs Build only, and marking it ready runs this workflow once.
 test('a draft pull request runs no e2e and no PostgreSQL job, and marking it ready runs both', () => {
   const triggers = workflow.split(/\njobs:\n/)[0];
@@ -53,7 +60,7 @@ test('a draft pull request runs no e2e and no PostgreSQL job, and marking it rea
   assert.match(jobs['changed-specs'], /^    needs: \[changes, bundle\]$/m);
   assert.match(jobs['changed-specs'], /^    if: needs\.changes\.outputs\.app == 'true' && needs\.changes\.outputs\.specs != ''$/m);
   // A newer push still replaces a pull request's run, and never a main commit's.
-  assert.match(workflow, /^  group: smoke-\$\{\{ github\.ref == 'refs\/heads\/main' && github\.sha \|\| github\.ref \}\}$/m);
+  assert.match(workflow, /^  group: smoke-\$\{\{ github\.ref == 'refs\/heads\/main' && github\.sha \|\| github\.ref \}\}/m);
   assert.match(workflow, /^  cancel-in-progress: \$\{\{ github\.ref != 'refs\/heads\/main' \}\}$/m);
 });
 
@@ -81,12 +88,15 @@ test('Annotation PostgreSQL lives here, under its required name, and nowhere els
 });
 
 test('smoke waits for every e2e runner and passes only when all of them passed', () => {
-  assert.match(jobs.smoke, /^    needs: \[changes, build, bundle, unit-clock, changed-specs, e2e\]$/m);
+  assert.match(jobs.smoke, /^    needs: \[changes, build, bundle, annotation-db, unit-clock, changed-specs, e2e\]$/m);
   // The runners no longer wait for `build` (23 Dec 2026), so smoke itself refuses a red one.
   assert.match(jobs.smoke, /BUILD: \$\{\{ needs\.build\.result \}\}/);
   assert.match(jobs.smoke, /test "\$BUILD" = "success"\n\s+if \[ "\$APP" = "false" \]/, 'on a docs-only change too');
   // And for the clock windows and the changed specs (skipped only when no spec file changed).
   assert.match(jobs.smoke, /test "\$CLOCK" = "success"/);
+  // A draft's run may finish after the ready one and leave a skipped `Annotation PostgreSQL` as the newest.
+  assert.match(jobs.smoke, /DATABASE: \$\{\{ needs\.annotation-db\.result \}\}/);
+  assert.match(jobs.smoke, /test "\$DATABASE" = "success"/);
   assert.match(jobs.smoke, /test "\$CHANGED" = "success" \|\| test "\$CHANGED" = "skipped"/);
   // Without always(), a failed runner would SKIP smoke, and a skipped job
   // satisfies a required check.
