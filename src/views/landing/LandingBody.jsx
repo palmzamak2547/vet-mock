@@ -1,17 +1,17 @@
 // ============================================================
 // LandingBody — hero to footer for LandingView
 // ============================================================
-// Redesigned 2026-10-07. One story, built from the real product and real
-// numbers:
-//   1. Daylight: the hero is a real bank question you can answer over a horse
-//      skull from a CT scan (it turns to the incisors once you answer), then
-//      the wall of pre-exam worries and the card that answers them, then the
-//      four things every question does.
-//   2. Night: Panic Mode, sized by the same PANIC_SIZE the app uses.
-//   3. The reading room: a CC BY 4.0 radiograph with the dataset's own label
-//      and a dog skull from a CT scan drawn as an X-ray.
-//   4. Morning: what else the app holds, the real subject list, your home
-//      (a recording of the real app), the last call.
+// Redesigned 2026-12-23 around one device: a worry on a taped note opens each
+// part of the page, and the part is the answer to it. In order:
+//   1. Hero: a real bank question you can answer, under a horse skull from a CT
+//      scan that nods at a right answer and shakes its head at a wrong one.
+//   2. Subjects: every subject with questions, on the app's own engraved plates.
+//   3. Answers: three notes, three things every question does.
+//   4. Night: Panic Mode, sized by the same PANIC_SIZE the app uses.
+//   5. The reading room: a CC BY 4.0 radiograph with the dataset's own label and
+//      a dog skull from a CT scan drawn as an X-ray.
+//   6. In the app: screens of the real app (scripts/landing-pictures.mjs), the
+//      other sites, the last call.
 // Nothing here is a typed-in number: counts come from q-counts.js, dates from
 // the faculty timetable, sizes from exam-pool.js, review gaps from sm2.js, the
 // notes figures from the notes registry, the release from the changelog.
@@ -19,8 +19,8 @@
 // Motion is CSS (transform and opacity) switched on by IntersectionObserver
 // classes; there is no scroll listener and no hover physics (the contract in
 // tests/unit/ui-interaction-contract.test.mjs). Pointer events exist only for
-// direct manipulation (dragging a note, turning a skull). Reduced motion is
-// decided per effect in styles-landing.css.
+// direct manipulation (turning a skull). Reduced motion is decided per effect
+// in styles-landing.css.
 //
 // Receives everything as props from LandingView (single state owner).
 // ============================================================
@@ -31,6 +31,7 @@ import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { lazyWithRetry } from '../../lib/lazy-retry.js';
 import { useMediaQuery } from '../../lib/dicom/use-media-query.js';
 import Mochi from '../../components/Mochi.jsx';
+import SubjectCover from '../../components/SubjectCover.jsx';
 
 const ChristmasHeroBanner = lazyWithRetry(() => import('../../components/christmas/ChristmasHeroBanner.jsx'));
 import NavIcon from '../../components/NavIcon.jsx';
@@ -41,7 +42,7 @@ import { SEMESTER } from '../../data/semester.js';
 import { NOTE_TOPIC_KEYS, SUBJECTS_WITH_NOTES } from '../../data/notes-registry.generated.js';
 import { LATEST_RELEASE } from '../../data/latest-release.generated.js';
 import { ATLAS_ASSETS } from '../../data/atlas-assets.generated.js';
-import { EMPTY_ART, BADGE_ART, SQUAD_MASCOTS, SUBJECT_MOCHI } from '../../data/art.js';
+import { SQUAD_MASCOTS } from '../../data/art.js';
 import { PANIC_SIZE } from '../../lib/exam-pool.js';
 import { initCard, updateCard } from '../../hooks/sm2.js';
 import { facultyExamWindow, splitCountdown } from '../../lib/exam-countdown.js';
@@ -59,11 +60,14 @@ const REVIEW_GAPS = (() => {
 const NOTE_TOPICS = NOTE_TOPIC_KEYS.size;
 const NOTE_SUBJECTS = SUBJECTS_WITH_NOTES.size;
 // Atlas specimens by id, so a regenerated asset hash never breaks the page.
-const asset = (id, profile) => ({ model: ATLAS_ASSETS[id]?.profiles?.[profile]?.model, poster: ATLAS_ASSETS[id]?.poster });
-const HORSE = asset('equine-skull-edinburgh', 'detail');
-const DOG = asset('canine-skull-nih282', 'quick');
+const asset = (id, profile) => ATLAS_ASSETS[id]?.profiles?.[profile]?.model;
+// A phone draws the horse from the quick model (147 KB against 659): at the
+// size it has there the two look the same.
+const HORSE = { full: asset('equine-skull-edinburgh', 'detail'), quick: asset('equine-skull-edinburgh', 'quick'), poster: '/landing/horse-xray.webp' };
+const DOG = { model: asset('canine-skull-nih282', 'quick'), poster: '/landing/dog-xray.webp' };
 // In the hero the skull floats in the top of its lightbox, above the card:
-// the view centre sits below the skull.
+// the view centre sits below the skull. The still pictures in public/landing
+// are drawn from the same poses, so the model takes over without a jump.
 const HORSE_REST = { yaw: -0.5, pitch: 0.1, dist: 4, at: [0, -0.62, 0] };
 const two = (n) => String(n).padStart(2, '0');
 const LETTERS = 'ABCDEFGHIJ';
@@ -96,6 +100,14 @@ function Rise({ text, start = 0 }) {
       </span>
     </>
   );
+}
+
+/** One span per phrase: Thai sets no space between words, so a browser can break inside a phrase. A phrase
+ *  stays whole for as long as it fits on a line (.lp-phrase in src/styles-landing.css). */
+function Phrases({ text }) {
+  return String(text || '').split(' ').map((phrase, i) => (
+    <Fragment key={i}>{i > 0 && ' '}<span className="lp-phrase">{phrase}</span></Fragment>
+  ));
 }
 
 /** Copy with \n becomes one block line per part, so Thai breaks between phrases. */
@@ -208,6 +220,11 @@ function Countdown({ t, variant = 'hero' }) {
       <p className="lp-countdown-line">{line}</p>
     </div>
   );
+}
+
+/** A worry on a taped note. It opens a part of the page; the part answers it. */
+function Worry({ text, tone = 'gold', tilt = -2.5 }) {
+  return <p className={`lp-note is-${tone} lp-reveal`} style={{ '--r': `${tilt}deg` }}><Lines text={text} /></p>;
 }
 
 /** A hand-drawn ring and strike, drawn on when they mount. */
@@ -356,8 +373,7 @@ function Hero({ p }) {
   // The seasonal artwork stacks at this width. On those screens the
   // heading and practice controls come first in both reading and tab order.
   const stackedSeason = useMediaQuery('(max-width: 780px)');
-  const statsRef = useRef(null);
-  const statsSeen = useSeen(statsRef, { rootMargin: '0px', threshold: 0 });
+  const phone = useMediaQuery('(max-width: 1000px)');
   const l1 = wordsOf(t.heroL1).length;
   const l2 = wordsOf(t.heroL2).length;
   const seasonalBanner = p.season === 'christmas' && (
@@ -365,6 +381,8 @@ function Hero({ p }) {
       <ChristmasHeroBanner lang={p.lang} variant="landing" />
     </Suspense>
   );
+  const model = phone ? HORSE.quick : HORSE.full;
+  const answer = !p.heroRevealed ? null : p.heroPicked === HERO_QUESTION.answer ? 'yes' : 'no';
   return (
     <section id="lp-top" data-screen-label="Hero" className="lp-hero">
       <div className="lp-hero-paper" aria-hidden="true" />
@@ -373,11 +391,7 @@ function Hero({ p }) {
         <div className="lp-hero-copy">
           <p className="lp-eyebrow lp-in" style={{ '--i': 0 }}>
             <Mochi state="wave" size={30} animate slot="landing-welcome" />
-            {/* One span per phrase: Thai sets no space between words, so a browser can break inside a phrase.
-                The new design keeps each phrase whole (src/styles-landing.css). */}
-            <span>{t.heroEyebrow.split(' ').map((phrase, i) => (
-              <Fragment key={i}>{i > 0 && ' '}<span className="lp-phrase">{phrase}</span></Fragment>
-            ))}</span>
+            <span><Phrases text={t.heroEyebrow} /></span>
           </p>
           <h1 className="lp-hero-title">
             <span className="lp-line"><Rise text={t.heroL1} start={1} /></span>
@@ -393,25 +407,13 @@ function Hero({ p }) {
             </button>
             <a href="#subjects" className="vmx-btn vmx-btn-ghost lp-cta-ghost">{t.heroCta2}</a>
           </div>
-          <dl ref={statsRef} className="lp-stats lp-in" style={{ '--i': 8 }} aria-label={t.statsLabel}>
-            <div><dt>{t.statOpen}</dt><dd><Roll value={VISIBLE_TOTAL} on={statsSeen} /></dd></div>
-            <div><dt>{t.statSubjects}</dt><dd><Roll value={SUBJECTS_WITH_QUESTIONS} on={statsSeen} /></dd></div>
-            <div><dt>{t.statNotes}</dt><dd><Roll value={NOTE_TOPICS} on={statsSeen} /></dd></div>
-          </dl>
+          <p className="lp-hero-free lp-in" style={{ '--i': 8 }}><NavIcon name="check" size={16} /><span>{t.heroFree}</span></p>
         </div>
         {stackedSeason && seasonalBanner}
         <div className="lp-hero-stage lp-in" style={{ '--i': 3 }}>
-          {HORSE.model && (
+          {model && (
             <div className="lp-lightbox">
-              <XraySkull
-                model={HORSE.model}
-                poster={HORSE.poster}
-                label={t.skullLabel}
-                rest={HORSE_REST}
-                spin={0.18}
-                className="is-hero"
-              />
-              <span className="lp-lightbox-credit">{t.skullCredit}</span>
+              <XraySkull key={model} model={model} poster={HORSE.poster} eager label={t.skullLabel} rest={HORSE_REST} spin={0.18} answer={answer} className="is-hero" />
             </div>
           )}
           <QuestionCard p={p} />
@@ -425,242 +427,149 @@ function Hero({ p }) {
 }
 
 // ============================================================
-// Marquee of every real subject
+// Subjects: the real list, filterable, on the app's own plates
 // ============================================================
 const subjectLabel = (t, s) => t.subjNames?.[s.id] || s.name;
 
-function Marquee({ p }) {
+const FIRST_SHOWN = 12;
+
+function Subjects({ p }) {
   const { t } = p;
-  const chips = p.realSubjects;
-  const half = Math.ceil(chips.length / 2);
-  const rows = [chips.slice(0, half), chips.slice(half)];
+  const [year, setYear] = useState(0);
+  const [query, setQuery] = useState('');
+  const [all, setAll] = useState(false);
+  const years = useMemo(() => Array.from(new Set(p.realSubjects.map((s) => s.year))).sort(), [p.realSubjects]);
+  const byCount = useMemo(() => [...p.realSubjects].sort((a, b) => b.count - a.count), [p.realSubjects]);
+  const q = query.trim().toLowerCase();
+  const filtered = p.realSubjects.filter((s) => (!year || s.year === year)
+    && (!q || subjectLabel(t, s).toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || String(s.sub).toLowerCase().includes(q)));
+  // With no filter, open on the biggest subjects and let the rest unfold.
+  const windowed = !year && !q && !all;
+  const list = windowed ? byCount.slice(0, FIRST_SHOWN) : filtered;
+  const [before, after] = t.subjHead(SUBJECTS_WITH_QUESTIONS);
+
+  // The total rolls into place once; the search hint cycles through real names.
+  const ref = useRef(null);
+  const onScreen = useOnScreen(ref);
+  const seen = useSeen(ref, { threshold: 0 });
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!onScreen || prefersReduced()) return undefined;
+    const id = window.setInterval(() => setTick((n) => n + 1), 2600);
+    return () => window.clearInterval(id);
+  }, [onScreen]);
+  const cycle = byCount.slice(0, 8);
+  const hint = cycle.length ? subjectLabel(t, cycle[tick % cycle.length]) : '';
+
   return (
-    <section className="lp-marquee" aria-label={t.marqueeLabel}>
-      {rows.map((row, r) => (
-        <div key={r} className={`lp-marquee-viewport${r ? ' is-reverse' : ''}`}>
-          <div className="lp-marquee-track">
-            {[0, 1].map((copy) => (
-              <div key={copy} className="lp-marquee-run" aria-hidden={copy === 1 ? 'true' : undefined}>
-                {row.map((s) => (
-                  <button key={`${copy}-${s.id}`} type="button" className="lp-marquee-chip" style={{ '--chip': s.color }} onClick={(e) => p.portal(() => p.onPickSubject(s.year, s.id))(e)} tabIndex={copy === 1 ? -1 : 0}>
-                    <span className="lp-marquee-dot" aria-hidden="true" />
-                    <span className="lp-marquee-name">{subjectLabel(t, s)}</span>
-                    <span className="lp-marquee-count">{s.count.toLocaleString('en-US')} {t.qWord}</span>
-                  </button>
-                ))}
-              </div>
+    <section id="subjects" ref={ref} data-screen-label="Subjects" className="lp-subjects">
+      <div className="lp-wrap">
+        <div className="lp-subjects-head lp-reveal">
+          <div>
+            <h2 className="lp-h2 lp-subjects-title">{before}<Roll value={VISIBLE_TOTAL} on={seen} />{after}</h2>
+            <p className="lp-lead">{t.subjSub}</p>
+          </div>
+          <div className="lp-subjects-tools">
+            <div className="lp-seg" role="group" aria-label={t.subjAll}>
+              <button type="button" className={year === 0 ? 'is-on' : ''} aria-pressed={year === 0} onClick={() => setYear(0)}>{t.subjAll}</button>
+              {years.map((y) => <button key={y} type="button" className={year === y ? 'is-on' : ''} aria-pressed={year === y} onClick={() => setYear(y)}>{t.subjYear(y)}</button>)}
+            </div>
+            <label className="lp-search">
+              <NavIcon name="search" size={16} />
+              <span className="lp-sr">{t.subjSearch}</span>
+              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={query ? '' : t.subjSearchTry(hint)} enterKeyHint="search" />
+            </label>
+          </div>
+        </div>
+        {list.length === 0 ? (
+          <p className="lp-subjects-empty">{t.subjEmpty}</p>
+        ) : (
+          <div className={`lp-subject-grid${windowed ? ' is-windowed' : ''}`}>
+            {list.map((s) => (
+              <button key={s.id} type="button" className="lp-subject" onClick={(e) => p.portal(() => p.onPickSubject(s.year, s.id))(e)}>
+                <SubjectCover subjectId={s.id} />
+                <span className="lp-subject-copy">
+                  <span className="lp-subject-name">{subjectLabel(t, s)}</span>
+                  {s.sub && s.sub !== s.name && <span className="lp-subject-sub">{s.sub}</span>}
+                </span>
+                <span className="lp-subject-foot">
+                  <span className="lp-subject-count"><b>{s.count.toLocaleString('en-US')}</b> {t.qWord}</span>
+                  <span className="lp-subject-year">{t.subjYear(s.year)}</span>
+                </span>
+              </button>
             ))}
           </div>
-        </div>
-      ))}
-    </section>
-  );
-}
-
-// ============================================================
-// The wall of pre-exam worries, and the card that answers them
-// ============================================================
-// Positions are design, not data: where each note sits and leans.
-const NOTE_LAYOUT = [
-  { x: 4, y: 6, r: -6, c: 'gold' },
-  { x: 36, y: 2, r: 3, c: 'sage' },
-  { x: 68, y: 8, r: -2, c: 'rose' },
-  { x: 10, y: 50, r: 4, c: 'sky' },
-  { x: 42, y: 46, r: -4, c: 'gold' },
-  { x: 72, y: 52, r: 5, c: 'sage' },
-];
-
-function Note({ text, layout, index }) {
-  const ref = useRef(null);
-  // Drag to move: direct manipulation only, translate by ref (no re-render
-  // per frame). The note stays readable and in place without it.
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    let sx = 0, sy = 0, ox = 0, oy = 0, dragging = false, id = null;
-    const down = (e) => {
-      if (e.button != null && e.button !== 0) return;
-      dragging = true; id = e.pointerId; sx = e.clientX; sy = e.clientY;
-      el.setPointerCapture?.(id);
-      el.classList.add('is-dragging');
-    };
-    const move = (e) => {
-      if (!dragging || e.pointerId !== id) return;
-      el.style.setProperty('--dx', `${ox + e.clientX - sx}px`);
-      el.style.setProperty('--dy', `${oy + e.clientY - sy}px`);
-    };
-    const up = (e) => {
-      if (!dragging || e.pointerId !== id) return;
-      dragging = false;
-      ox += e.clientX - sx; oy += e.clientY - sy;
-      el.classList.remove('is-dragging');
-    };
-    el.addEventListener('pointerdown', down);
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
-    return () => {
-      el.removeEventListener('pointerdown', down);
-      el.removeEventListener('pointermove', move);
-      el.removeEventListener('pointerup', up);
-      el.removeEventListener('pointercancel', up);
-    };
-  }, []);
-  return (
-    <li
-      ref={ref}
-      className={`lp-note is-${layout.c}`}
-      style={{ '--x': `${layout.x}%`, '--y': `${layout.y}%`, '--r': `${layout.r}deg`, '--i': index }}
-    >
-      <span lang="th"><Lines text={text} /></span>
-    </li>
-  );
-}
-
-function Wall({ p }) {
-  const { t } = p;
-  const ref = useRef(null);
-  const seen = useSeen(ref, { threshold: 0.2 });
-  return (
-    <section ref={ref} className={`lp-wall${seen ? ' is-in' : ''}`} data-screen-label="Worries">
-      <div className="lp-wall-board">
-        <div className="lp-wrap">
-          <p className="lp-kicker lp-reveal">{t.wallKicker}</p>
-          <h2 className="lp-h2 lp-reveal"><Lines text={t.wallHead} /></h2>
-          <ul className="lp-notes" aria-label={t.wallKicker}>
-            {t.wallNotes.map((text, i) => <Note key={text} text={text} layout={NOTE_LAYOUT[i % NOTE_LAYOUT.length]} index={i} />)}
-          </ul>
-          <p className="lp-wall-drag" aria-hidden="true">{t.wallDrag}</p>
-        </div>
-      </div>
-      <div className="lp-wall-answer">
-        <div className="lp-wrap">
-          <div className="lp-answer-card lp-reveal">
-            <h3>{t.wallAnswerHead}</h3>
-            <ul>
-              {t.wallAnswers.map((a) => <li key={a}><NavIcon name="check" size={18} /><span>{a}</span></li>)}
-            </ul>
-            <p className="lp-answer-free">
-              {t.wallFreePre}
-              <span className="lp-circled">
-                {t.wallFree}
-                <svg viewBox="0 0 120 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M70 8C38 2 6 14 8 32s40 24 70 20 38-16 32-30C104 8 80 4 52 8" /></svg>
-              </span>
-              {t.wallFreePost}
-            </p>
-            <button type="button" className="vmx-btn vmx-btn-primary lp-cta-main" {...p.enterIntent} onClick={p.portal(p.onEnterApp)}>{t.start} <span aria-hidden="true">→</span></button>
+        )}
+        {!year && !q && p.realSubjects.length > FIRST_SHOWN && (
+          <div className="lp-subjects-more">
+            <button type="button" className="vmx-btn vmx-btn-ghost" onClick={() => setAll((v) => !v)} aria-expanded={all}>
+              {all ? t.subjLess : t.subjMore(p.realSubjects.length)}
+            </button>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );
 }
 
 // ============================================================
-// How every question works: a pinned stage and four steps
+// Answers: three notes from the week before exams, each answered
 // ============================================================
-const TOP_BANK = Object.entries(Q_VISIBLE_COUNTS_BY_SUBJECT).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+// The missed question's way back: each return comes later than the one
+// before (REVIEW_GAPS), and the line between them is memory fading.
+const RETURNS = REVIEW_GAPS.map((gap, i) => ({ gap, x: 40 + i * 88 }));
+const FADE = `M4 14${RETURNS.map(({ x }, i) => `C${x - (i ? 70 : 28)} ${40 - i * 5} ${x - 22} ${64 - i * 8} ${x} ${68 - i * 9}V14`).join('')}C250 20 268 26 296 30`;
 
-function StepVisual({ step, t, names }) {
+function AnswerVisual({ kind, t }) {
   const Q = HERO_QUESTION;
-  if (step === 'bank') {
-    return (
-      <div className="lp-vis lp-vis-bank">
-        <p className="lp-vis-label">{t.howBankLabel}</p>
-        {TOP_BANK.map(([id, n], i) => (
-          <div key={id} className="lp-bar" style={{ '--i': i, '--w': n / TOP_BANK[0][1] }}>
-            <span className="lp-bar-name">{names[id] || id}</span>
-            <span className="lp-bar-track"><span /></span>
-            <span className="lp-bar-n">{n.toLocaleString('en-US')}</span>
-          </div>
-        ))}
-      </div>
-    );
-  }
-  if (step === 'why') {
+  if (kind === 'why') {
     return (
       <div className="lp-vis lp-vis-why">
-        {Q.options.map((text, i) => (
-          <div key={text} className={`lp-vis-opt${i === Q.answer ? ' is-answer' : ''}`} style={{ '--i': i }} lang="th">
-            <span className="lp-vis-opt-text">{text}{i !== Q.answer && <PenStrike />}</span>
+        {[0, 1, 3].map((i) => (
+          <div key={i} className={`lp-vis-opt${i === Q.answer ? ' is-answer' : ''}`} style={{ '--i': i }} lang="th">
+            <span className="lp-vis-opt-text">{Q.options[i]}{i !== Q.answer && <PenStrike />}</span>
             {i !== Q.answer && <span className="lp-vis-opt-why">{Q.wrong[i]}</span>}
             {i === Q.answer && <PenRing />}
           </div>
         ))}
-        <p className="lp-vis-note"><b>{t.noteHead}</b> <span lang="th">{Q.noteLead}</span></p>
       </div>
     );
   }
-  if (step === 'source') {
+  if (kind === 'source') {
     return (
       <div className="lp-vis lp-vis-source">
-        <div className="lp-doc" aria-hidden="true">
-          <span /><span /><span />
-          <b>{Q.page}</b>
-        </div>
-        <div className="lp-cite">
-          <p><span>{t.sourceLabel}</span>{t.sourceDoc}</p>
-          <p><span>{t.shelfLabel}</span>{t.shelfLine}</p>
-        </div>
+        <div className="lp-doc"><span /><span className="is-hl" /><span className="is-hl" /><span /><span /><b>{Q.page}</b></div>
+        <p className="lp-cite"><b>{t.sourceLabel}</b>{t.sourceDoc}</p>
       </div>
     );
   }
   return (
     <div className="lp-vis lp-vis-review">
-      <p className="lp-vis-label">{t.howReviewLabel}</p>
-      <div className="lp-cards">
-        {REVIEW_GAPS.map((d, i) => (
-          <div key={d} className="lp-card" style={{ '--i': i }}>
-            <span className="lp-card-day">{t.howReviewDays(d)}</span>
-            <span className="lp-card-q" lang="th">{Q.q}</span>
-          </div>
-        ))}
-      </div>
+      <p className="lp-vis-label">{t.solReviewLabel}</p>
+      <svg viewBox="0 0 300 84" className="lp-fade"><path className="lp-fade-floor" d="M4 80H296" /><path className="lp-fade-line" pathLength="1" d={FADE} />{RETURNS.map(({ gap, x }) => <circle key={gap} cx={x} cy="14" r="5" />)}</svg>
+      <div className="lp-returns">{RETURNS.map(({ gap, x }) => <span key={gap} style={{ '--x': `${x / 3}%` }}>{t.solReviewDays(gap)}</span>)}</div>
     </div>
   );
 }
 
-function HowItWorks({ p }) {
+const SOL_TONES = ['rose', 'gold', 'sky'];
+
+function Answers({ p }) {
   const { t } = p;
-  const [active, setActive] = useState(0);
-  const listRef = useRef(null);
-  const names = useMemo(() => Object.fromEntries(p.realSubjects.map((s) => [s.id, subjectLabel(t, s)])), [p.realSubjects, t]);
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list || typeof IntersectionObserver === 'undefined') return undefined;
-    const steps = Array.from(list.querySelectorAll('[data-step]'));
-    // A step is current while it crosses the middle band of the screen.
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) setActive(Number(e.target.dataset.step)); });
-    }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
-    steps.forEach((s) => io.observe(s));
-    return () => io.disconnect();
-  }, []);
   return (
-    <section id="solution" data-screen-label="How it works" className="lp-how">
+    <section id="solution" data-screen-label="Answers" className="lp-sol">
       <div className="lp-wrap">
-        <h2 className="lp-h2 lp-reveal">{t.howHead}</h2>
-        <div className="lp-how-grid">
-          <div className="lp-how-stage" aria-hidden="true">
-            <div className="lp-how-frame">
-              {t.howSteps.map((s, i) => (
-                <div key={s.key} className={`lp-how-panel${active === i ? ' is-on' : ''}`}><StepVisual step={s.key} t={t} names={names} /></div>
-              ))}
-              <div className="lp-how-dots">{t.howSteps.map((s, i) => <span key={s.key} className={active === i ? 'is-on' : ''} />)}</div>
-            </div>
-          </div>
-          {/* React owns className; the reveal observer adds `in` with classList,
-              so per-step state rides on data-on instead of a class. */}
-          <ol ref={listRef} className="lp-how-steps">
-            {t.howSteps.map((s, i) => (
-              <li key={s.key} data-step={i} data-on={active === i ? 'true' : 'false'} className="lp-how-step lp-reveal">
-                <span className="lp-how-num" aria-hidden="true">{two(i + 1)}</span>
-                <h3>{s.title}</h3>
-                <p>{s.body}</p>
-                <div className="lp-how-inline" aria-hidden="true"><StepVisual step={s.key} t={t} names={names} /></div>
-              </li>
-            ))}
-          </ol>
+        <h2 className="lp-h2 lp-reveal"><Lines text={t.solHead} /></h2>
+        <p className="lp-lead lp-reveal">{t.solSub}</p>
+        <div className="lp-sol-grid">
+          {t.sol.map((s, i) => (
+            <article key={s.key} className="lp-answer lp-reveal" style={{ '--i': i }}>
+              <Worry text={s.worry} tone={SOL_TONES[i]} tilt={[-3, 2, -1.5][i]} />
+              <h3><Phrases text={s.title} /></h3>
+              <p className="lp-answer-body">{s.body}</p>
+              <div aria-hidden="true"><AnswerVisual kind={s.key} t={t} /></div>
+            </article>
+          ))}
         </div>
       </div>
     </section>
@@ -684,9 +593,8 @@ function NightPanic({ p }) {
       <div className="lp-dust" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <span key={i} style={{ '--i': i, '--x': `${((i * 37) % 46) + 50}%`, '--y': `${((i * 53 + 17) % 70) + 10}%` }} />)}</div>
       <div className="lp-wrap lp-night-grid">
         <div className="lp-night-copy">
-          <p className="lp-kicker lp-reveal">{t.panicKicker}</p>
+          <Worry text={t.panicWorry} tone="gold" tilt={-3} />
           <h2 className="lp-h2 lp-reveal"><Lines text={t.panicHead} /></h2>
-          <p className="lp-night-calm lp-reveal">{t.panicCalm}</p>
           <p className="lp-night-desc lp-reveal">{t.panicDesc}</p>
           <div className="lp-night-pick lp-reveal">
             <p id="lp-panic-q">{t.panicTimeQ}</p>
@@ -697,7 +605,7 @@ function NightPanic({ p }) {
             </div>
             <p className="lp-night-size" aria-live="polite">{t.panicSize(n, timed)}</p>
           </div>
-          <div className="lp-reveal">
+          <div className="lp-night-cta lp-reveal">
             <button type="button" onClick={(e) => p.portal(() => p.onStartPanic(p.panicTime))(e)} className="vmx-btn lp-cta-gold">{t.panicCta} <span aria-hidden="true">→</span></button>
           </div>
         </div>
@@ -733,9 +641,9 @@ function ReadingRoom({ p }) {
   return (
     <section id="lab" ref={ref} data-screen-label="Lab" className={`lp-room${seen ? ' is-in' : ''}`}>
       <div className="lp-wrap">
-        <p className="lp-kicker lp-reveal">{t.labKicker}</p>
+        <Worry text={t.labWorry} tone="sky" tilt={2} />
         <h2 className="lp-h2 lp-reveal"><Lines text={t.labSecHead} /></h2>
-        <p className="lp-room-sub lp-reveal">{t.labSecSub}</p>
+        <p className="lp-room-sub lp-reveal"><Lines text={t.labSecSub} /></p>
         <div className="lp-room-grid">
           <div className="lp-station lp-reveal">
             <div className="lp-station-head">
@@ -796,259 +704,57 @@ function ReadingRoom({ p }) {
 }
 
 // ============================================================
-// Morning: what else the app holds, each tile a small working demo
+// In the app: the real screens, and what else it holds
 // ============================================================
-const BADGE_ROW = ['streak-7', 'questions-1000', 'night-owl', 'panic-survivor'].map((k) => BADGE_ART[k]).filter(Boolean);
-
-function TileDemo({ kind, t }) {
-  if (kind === 'exam') {
-    return (
-      <div className="lp-demo lp-demo-exam" aria-hidden="true">
-        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" className="lp-ring-bg" /><circle cx="60" cy="60" r="50" pathLength="1" className="lp-ring" /></svg>
-        <span className="lp-demo-exam-q">{t.demoExamQ(7, 50)}</span>
-      </div>
-    );
-  }
-  if (kind === 'notes') {
-    return (
-      <div className="lp-demo lp-demo-notes" aria-hidden="true">
-        <img src={EMPTY_ART.reading.src} alt="" width={240} height={180} loading="lazy" decoding="async" />
-        <span className="lp-demo-line is-hl" /><span className="lp-demo-line" /><span className="lp-demo-line is-short" />
-      </div>
-    );
-  }
-  if (kind === 'videos') {
-    return (
-      <div className="lp-demo lp-demo-video" aria-hidden="true">
-        <div className="lp-demo-screen"><span className="lp-demo-play" /><span className="lp-demo-progress"><span /></span></div>
-        <span className="lp-demo-line" /><span className="lp-demo-line is-short" />
-      </div>
-    );
-  }
-  if (kind === 'library') {
-    return (
-      <div className="lp-demo lp-demo-library" aria-hidden="true">
-        <img src={EMPTY_ART.library.src} alt="" width={240} height={180} loading="lazy" decoding="async" />
-        <svg viewBox="0 0 200 60" className="lp-demo-ink"><path pathLength="1" d="M8 40c20-24 34 14 54-6s30 10 48-8 34 16 50-4 22 6 32-2" /></svg>
-      </div>
-    );
-  }
-  if (kind === 'groups') {
-    return (
-      <div className="lp-demo lp-demo-race" aria-hidden="true">
-        {[0.82, 0.64, 0.9].map((w, i) => <span key={i} className="lp-demo-lane" style={{ '--w': w, '--i': i }}><b /></span>)}
-      </div>
-    );
-  }
-  return (
-    <div className="lp-badge-row" aria-hidden="true">
-      {BADGE_ROW.map((b, j) => <img key={b.src} src={b.src} alt="" width={96} height={96} loading="lazy" decoding="async" style={{ '--j': j }} />)}
-    </div>
-  );
-}
-
-function More({ p }) {
-  const { t } = p;
-  return (
-    <section className="lp-more" data-screen-label="More">
-      <div className="lp-wrap">
-        <h2 className="lp-h2 lp-reveal">{t.moreHead}</h2>
-        <div className="lp-bento">
-          {t.more.map((m, i) => (
-            <article key={m.key} className={`lp-tile lp-tile-${m.key} lp-reveal`} style={{ '--i': i }}>
-              <div className="lp-tile-copy">
-                <h3>{m.title}</h3>
-                <p>{typeof m.body === 'function' ? m.body(NOTE_TOPICS, NOTE_SUBJECTS) : m.body}</p>
-              </div>
-              <TileDemo kind={m.key} t={t} />
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ============================================================
-// Subjects: the real list, filterable
-// ============================================================
-// Words that say nothing about which subject it is, skipped when building
-// the two-letter mark for a subject without its own illustration.
-const MONO_SKIP = new Set(['veterinary', 'vet', 'and', 'of', 'the', 'for', 'in', 'animal', 'animals', 'companion', 'clinical', 'science', 'sciences', 'c', 'ani', 'cli', 'sci', 'lab', 'laboratory', 'lecture', 'management', 'health', 'practice', 'profession', 'mgt', 'pp']);
-const ROMAN = { i: '1', ii: '2', iii: '3', iv: '4', v: '5' };
-function monogram(s) {
-  const caps = `${s.name || ''} ${s.sub || ''}`.match(/\b[A-Z]{2,4}\b/);
-  const capsRoman = String(s.name || '').match(/\b(I{1,3}|IV|V)\b/);
-  if (caps) return caps[0] + (capsRoman ? ROMAN[capsRoman[1].toLowerCase()] : '');
-  const short = String(s.name || '').trim();
-  if (/^[A-Za-z]+ [IVX]+$/.test(short)) return short.split(' ')[0].slice(0, 3).toUpperCase() + (ROMAN[short.split(' ')[1].toLowerCase()] || '');
-  const words = String(s.sub || s.name || '').replace(/[^A-Za-z ]/g, ' ').toLowerCase().split(/\s+/).filter(Boolean);
-  const roman = words.map((w) => ROMAN[w]).find(Boolean) || '';
-  const keep = words.filter((w) => !MONO_SKIP.has(w) && !ROMAN[w]);
-  const letters = keep.length >= 2 ? keep[0][0] + keep[1][0] : keep.length === 1 ? keep[0].slice(0, 2) : (s.name || '?').slice(0, 1);
-  return (letters + roman).toUpperCase();
-}
-
-const FIRST_SHOWN = 12;
-
-function Subjects({ p }) {
-  const { t } = p;
-  const [year, setYear] = useState(0);
-  const [query, setQuery] = useState('');
-  const [all, setAll] = useState(false);
-  const years = useMemo(() => Array.from(new Set(p.realSubjects.map((s) => s.year))).sort(), [p.realSubjects]);
-  const byCount = useMemo(() => [...p.realSubjects].sort((a, b) => b.count - a.count), [p.realSubjects]);
-  const q = query.trim().toLowerCase();
-  const filtered = p.realSubjects.filter((s) => (!year || s.year === year)
-    && (!q || subjectLabel(t, s).toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || String(s.sub).toLowerCase().includes(q)));
-  // With no filter, open on the biggest subjects and let the rest unfold.
-  const windowed = !year && !q && !all;
-  const list = windowed ? byCount.slice(0, FIRST_SHOWN) : filtered;
-
-  // The heading's subject word and the search hint cycle through real names.
-  const ref = useRef(null);
-  const onScreen = useOnScreen(ref);
-  const [tick, setTick] = useState(0);
-  useEffect(() => {
-    if (!onScreen || prefersReduced()) return undefined;
-    const id = window.setInterval(() => setTick((n) => n + 1), 2600);
-    return () => window.clearInterval(id);
-  }, [onScreen]);
-  const cycle = byCount.slice(0, 8);
-  const current = cycle.length ? subjectLabel(t, cycle[tick % cycle.length]) : '';
-
-  return (
-    <section id="subjects" ref={ref} data-screen-label="Subjects" className="lp-subjects">
-      <div className="lp-wrap">
-        <div className="lp-subjects-head lp-reveal">
-          <div>
-            <h2 className="lp-h2 lp-subjects-title" aria-label={t.subjHeadPlain}>
-              <span aria-hidden="true">{t.subjHeadPre}<span className="lp-swap"><span key={current} className="lp-swap-in">{current}</span></span>{t.subjHeadPost}</span>
-            </h2>
-            <p className="lp-lead">{t.subjSub}</p>
-          </div>
-          <div className="lp-subjects-tools">
-            <div className="lp-seg" role="group" aria-label={t.subjAll}>
-              <button type="button" className={year === 0 ? 'is-on' : ''} aria-pressed={year === 0} onClick={() => setYear(0)}>{t.subjAll}</button>
-              {years.map((y) => <button key={y} type="button" className={year === y ? 'is-on' : ''} aria-pressed={year === y} onClick={() => setYear(y)}>{t.subjYear(y)}</button>)}
-            </div>
-            <label className="lp-search">
-              <NavIcon name="search" size={16} />
-              <span className="lp-sr">{t.subjSearch}</span>
-              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={query ? '' : t.subjSearchTry(current)} enterKeyHint="search" />
-            </label>
-          </div>
-        </div>
-        {list.length === 0 ? (
-          <p className="lp-subjects-empty">{t.subjEmpty}</p>
-        ) : (
-          <div className="lp-subject-grid">
-            {list.map((s, i) => {
-              const art = SUBJECT_MOCHI[s.id];
-              return (
-                <button key={s.id} type="button" className="lp-subject" style={{ '--chip': s.color, '--i': Math.min(i, 12) }} onClick={(e) => p.portal(() => p.onPickSubject(s.year, s.id))(e)}>
-                  <span className="lp-subject-art" aria-hidden="true">
-                    {art ? <img src={art.src} alt="" width={72} height={72} loading="lazy" decoding="async" /> : <b>{monogram(s)}</b>}
-                  </span>
-                  <span className="lp-subject-copy">
-                    <span className="lp-subject-year">{t.subjYear(s.year)}</span>
-                    <span className="lp-subject-name">{subjectLabel(t, s)}</span>
-                    {s.sub && s.sub !== s.name && <span className="lp-subject-sub">{s.sub}</span>}
-                  </span>
-                  <span className="lp-subject-count"><b>{s.count.toLocaleString('en-US')}</b> {t.qWord}</span>
-                  <span className="lp-subject-go" aria-hidden="true">{t.startPractice} →</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-        {!year && !q && p.realSubjects.length > FIRST_SHOWN && (
-          <div className="lp-subjects-more">
-            <button type="button" className="vmx-btn vmx-btn-ghost" onClick={() => setAll((v) => !v)} aria-expanded={all}>
-              {all ? t.subjLess : t.subjMore(p.realSubjects.length)}
-            </button>
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
-
-// ============================================================
-// Your home: the real app, recorded, and the desktop screenshot
-// ============================================================
-function PhoneVideo({ label }) {
-  const ref = useRef(null);
-  const [failed, setFailed] = useState(false);
-  // Plays only while on screen; never under reduced motion or Save-Data,
-  // where the first frame (the poster) stays.
-  useEffect(() => {
-    const v = ref.current;
-    if (!v || typeof IntersectionObserver === 'undefined') return undefined;
-    const saveData = typeof navigator !== 'undefined' && navigator.connection?.saveData;
-    if (prefersReduced() || saveData) return undefined;
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        if (v.preload !== 'auto') { v.preload = 'auto'; }
-        v.play?.().catch(() => {});
-      } else v.pause?.();
-    }, { threshold: 0.35 });
-    io.observe(v);
-    return () => io.disconnect();
-  }, []);
+// One picture for each theme; the one that does not show is never asked for
+// (display: none keeps a lazy picture from loading).
+function AppScreen({ name, alt }) {
   return (
     <div className="lp-phone">
-      <div className="lp-phone-notch" aria-hidden="true" />
-      {failed ? (
-        <img src="/landing/app-tour-poster.webp" alt={label} width={390} height={844} loading="lazy" decoding="async" />
-      ) : (
-        <video
-          ref={ref}
-          muted
-          loop
-          playsInline
-          preload="none"
-          poster="/landing/app-tour-poster.webp"
-          aria-label={label}
-          onError={() => setFailed(true)}
-        >
-          <source src="/landing/app-tour.mp4" type="video/mp4" />
-          <source src="/landing/app-tour.webm" type="video/webm" />
-        </video>
-      )}
+      {['light', 'dark'].map((look) => (
+        <img key={look} className={`is-${look}`} src={`/landing/app-${name}-${look}.webp`} alt={alt} width={520} height={1040} loading="lazy" decoding="async" />
+      ))}
     </div>
   );
 }
 
-function YourHome({ p }) {
+function Inside({ p }) {
   const { t } = p;
   return (
-    <section id="progress" data-screen-label="Your home" className="lp-home">
-      <div className="lp-wrap lp-home-grid">
-        <div className="lp-reveal">
-          <h2 className="lp-h2 lp-home-title">{t.progHead}</h2>
-          <p className="lp-lead">{t.progSub}</p>
-          <button type="button" {...p.enterIntent} onClick={p.portal(p.onEnterApp)} className="vmx-btn vmx-btn-primary lp-cta-main">{t.start} <span aria-hidden="true">→</span></button>
-        </div>
-        <figure className="lp-devices lp-reveal">
-          <div className="lp-shot">
-            <div className="lp-shot-chrome" aria-hidden="true"><span /><span /><span /><i>vetmock.com</i></div>
-            <img src="/images/landing/home-desktop.jpg" width={1024} height={560} alt={t.progAlt} loading="lazy" decoding="async" />
-          </div>
-          <PhoneVideo label={t.progVideoLabel} />
-          <figcaption>{t.progCaption}</figcaption>
-        </figure>
+    <section id="progress" data-screen-label="In the app" className="lp-inside">
+      <div className="lp-wrap">
+        <Worry text={t.insideWorry} tone="sage" tilt={2} />
+        <h2 className="lp-h2 lp-reveal"><Lines text={t.insideHead} /></h2>
+        <p className="lp-lead lp-reveal">{t.insideSub}</p>
+      </div>
+      <ul className="lp-screens" aria-label={t.insideLabel} tabIndex={0}>
+        {t.inside.map((s, i) => (
+          <li key={s.key} className="lp-screen lp-reveal" style={{ '--i': i }}>
+            <AppScreen name={s.key} alt={s.alt} />
+            <h3>{s.title}</h3>
+            <p>{typeof s.body === 'function' ? s.body(NOTE_TOPICS, NOTE_SUBJECTS) : s.body}</p>
+          </li>
+        ))}
+      </ul>
+      <div className="lp-wrap">
+        <ul className="lp-extras">
+          {t.more.map((m) => (
+            <li key={m.key} className="lp-reveal">
+              <span className="lp-extra-icon" aria-hidden="true"><NavIcon name={m.icon} size={22} /></span>
+              <div><b>{m.title}</b><p>{m.body}</p></div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
 }
 
 // ============================================================
-// The final call and the footer
+// The other sites, the final call and the footer
 // ============================================================
 const SQUAD = ['clover', 'moocha', 'porky', 'oto', 'glidy'].map((k) => SQUAD_MASCOTS[k]).filter(Boolean);
 
-// The other VetMock sites, one name and one sentence each, from the one family list (lib/family).
 // The language on screen goes along to a site that has one.
 function Family({ p }) {
   const lang = p.lang === 'en' ? 'en' : 'th';
@@ -1113,9 +819,9 @@ function Footer({ p }) {
             <p className="lp-foot-small">{t.footRelease(LATEST_RELEASE.version, formatDate(LATEST_RELEASE.date, lang))}</p>
           </div>
           <nav className="lp-foot-links" aria-label={t.menuNavLabel}>
+            {t.footLinks.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}
             <a href="/app/privacy#terms">{t.footTerms}</a>
             <a href="/app/privacy#privacy">{t.footPrivacy}</a>
-            {t.footLinks.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}
           </nav>
           <nav className="lp-foot-family" aria-label={FAMILY_TITLE[lang === 'en' ? 'en' : 'th']}>
             <FamilyLinks self="main" lang={lang} carryLang={lang} line={false} />
@@ -1129,10 +835,7 @@ function Footer({ p }) {
             <li>Horse skull: CT information Dr. Tobias Schwarz; adapted and prepared by Brian Mather, The University of Edinburgh Open.Ed, Royal (Dick) School of Veterinary Studies. CC BY 4.0. Converted and drawn as an X-ray by VetMock.</li>
           </ul>
         </details>
-        <div className="lp-foot-bottom">
-          <span>{t.copyright}</span>
-          <span>{t.footTagline}</span>
-        </div>
+        <p className="lp-foot-bottom">{t.copyright}</p>
       </div>
     </footer>
   );
@@ -1145,14 +848,11 @@ export default function LandingBody(p) {
       {/* Everything below the hero renders after its first paint (LandingView). */}
       {p.restReady && (
         <>
-          <Marquee p={p} />
-          <Wall p={p} />
-          <HowItWorks p={p} />
+          <Subjects p={p} />
+          <Answers p={p} />
           <NightPanic p={p} />
           <ReadingRoom p={p} />
-          <More p={p} />
-          <Subjects p={p} />
-          <YourHome p={p} />
+          <Inside p={p} />
           <Family p={p} />
           <FinalCta p={p} />
           <Footer p={p} />

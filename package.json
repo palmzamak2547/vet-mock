@@ -109,6 +109,7 @@
     "rollback": "node scripts/rollback.mjs",
     "hunt:screens": "node scripts/screen-hunt.mjs",
     "sheets:design": "node scripts/design-sheets.mjs",
+    "landing:pictures": "node scripts/landing-pictures.mjs",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:prod": "node scripts/test-e2e-prod.mjs",
     "test:rpc-boundaries": "node scripts/test-rpc-boundaries-db.mjs",

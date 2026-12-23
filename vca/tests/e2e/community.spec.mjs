@@ -255,7 +255,7 @@ test('the profile colour swatches have Thai names', async ({ page }) => {
 // A video in a thread shows its length in a badge on the picture. The native controls (play, the
 // seek bar, volume) run along the bottom of the video, and the badge sat on top of the seek bar.
 // It sits in the top corner now, and goes while the video plays.
-const VIDEO = new URL('../../../public/landing/app-tour.webm', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const VIDEO = new URL('./files/app-tour.webm', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 
 test('the length badge on a video keeps off the native controls and goes while it plays', async ({ page }) => {
   await page.goto('/community');

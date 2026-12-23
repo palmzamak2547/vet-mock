@@ -112,7 +112,7 @@ test('UI-01: the checker sees what it is meant to catch', () => {
 // The stylesheets as well: twelve rules tracked or capitalised a Thai label there after the inline ones
 // were gone. A tracked rule is for Latin only, and the ones that are stand here by name.
 const LATIN_ONLY = new Set([
-  '.lp-root:lang(en) .lp-kicker', '.vmx-cmdk-kbd', '.vm-card-kicker', '.vm-flip-card small',
+  '.vmx-cmdk-kbd', '.vm-card-kicker', '.vm-flip-card small',
   '.vm-host[data-effect=streak] .vm-stage-mascot::before', '.vm-host[data-effect=chapter] .vm-stage-mascot::before',
 ]);
 const tracked = (css) => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]

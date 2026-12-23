@@ -4,10 +4,6 @@
     "questionImageBytes": 204800
   },
   "totals": {
-    "page": {
-      "files": 1,
-      "bytes": 123400
-    },
     "question": {
       "files": 136,
       "bytes": 5584330,
@@ -1818,7 +1814,6 @@
 {"path":"/figures/vet-physio-lab-2/physio-lab-2--lab-physio-intro/p9-2.webp","kind":"slide","width":567,"height":363,"bytes":11960,"hash":"8edd090d1febef91","usedBy":["note:vet-physio-lab-2--physio-lab-2--lab-physio-intro--transducer-sensors-4-ชนิดที่ต้องรู้จัก"]},
 {"path":"/figures/vet-physio-lab-2/physio-lab-2--pbl-kidney/p3-0.webp","kind":"slide","width":703,"height":528,"bytes":45176,"hash":"cdf4c0d624a74152","usedBy":["note:vet-physio-lab-2--physio-lab-2--pbl-kidney--ส่วนท้ายของ-blood-gas-และการรักษาที่ให้","note:vet-physio-lab-2--physio-lab-2--pbl-kidney--โครง-pbl-ที่สไลด์ทิ้งไว้ให้เติม"]},
 {"path":"/figures/vet-physio-lab-2/physio-lab-2--pbl-kidney/p3-1.webp","kind":"slide","width":697,"height":523,"bytes":50364,"hash":"d9facdc34811a415","usedBy":["note:vet-physio-lab-2--physio-lab-2--pbl-kidney--ส่วนท้ายของ-blood-gas-และการรักษาที่ให้","note:vet-physio-lab-2--physio-lab-2--pbl-kidney--โครง-pbl-ที่สไลด์ทิ้งไว้ให้เติม"]},
-{"path":"/images/landing/home-desktop.jpg","kind":"page","width":2048,"height":1120,"bytes":123400,"hash":"ff4edf5fdde4bf9a","usedBy":["source:src/views/landing/LandingBody.jsx"]},
 {"path":"/images/practrum/dystocia/grid-A-L.webp","kind":"question","width":1200,"height":1424,"bytes":121350,"hash":"fd2b5f3a725d29d8","usedBy":["question:practrum:3020:imagePath","question:practrum:3021:imagePath","question:practrum:3022:imagePath","question:practrum:3023:imagePath","question:practrum:3024:imagePath","question:practrum:3025:imagePath","question:practrum:3026:imagePath","question:practrum:3027:imagePath","question:practrum:3028:imagePath","question:practrum:3029:imagePath","question:practrum:3030:imagePath","question:practrum:3031:imagePath"]},
 {"path":"/images/repro-us/q10.webp","kind":"question","width":720,"height":420,"bytes":32586,"hash":"f3ff9a92fca493bb","usedBy":["question:repro-lect:52023:imagePath"]},
 {"path":"/images/repro-us/q4.webp","kind":"question","width":720,"height":450,"bytes":34610,"hash":"d88c74f7e0c4f1c9","usedBy":["question:repro-lect:52017:imagePath"]},

@@ -62,11 +62,11 @@
       "easing-literal": 3
     },
     "src/styles-landing.css": {
-      "layout-transition": 2,
+      "layout-transition": 1,
       "paint-keyframes": 1,
-      "no-reduced-rule": 6,
-      "infinite-loop": 9,
-      "easing-literal": 68
+      "no-reduced-rule": 5,
+      "infinite-loop": 3,
+      "easing-literal": 52
     },
     "src/styles-motion-kit.css": {
       "layout-transition": 1,

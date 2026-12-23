@@ -18,6 +18,10 @@ async function open(page, context, baseURL, path, size) {
   await expect.poll(() => VISITS.vetmock.ready(page), { timeout: 20_000 }).toBe(true);
 }
 const scrollTo = (page, top) => page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+// The title rises into the bar. A click that meets it on the way is tried again by Playwright, and each new try
+// scrolls the page to bring the button "into view": for a button in a sticky bar that is the top of the page,
+// where there is no title to click any more.
+const settled = (title) => expect.poll(() => title.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
 
 test('every control in the bar is one height, and a lone glyph stands in the middle of it', async ({ page, context, baseURL }) => {
   for (const size of [PHONE, { width: 820, height: 1000 }, { width: 1280, height: 800 }]) {
@@ -61,6 +65,7 @@ test('the way back and the title stay in reach on a scrolled page', async ({ pag
   await scrollTo(page, 500);
   await expect(header.locator('.vmx-header-title')).toHaveText('ความคืบหน้า');
   await expect(back).toBeInViewport();
+  await settled(header.locator('.vmx-header-title'));
   await header.locator('.vmx-header-title').click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expect(header.locator('.vmx-context-group')).toBeVisible();
