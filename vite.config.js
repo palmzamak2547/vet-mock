@@ -121,6 +121,8 @@ export default defineConfig({
           // fill-stem then sat in vendor-react, which put them on the Atlas's first
           // load too, though it uses neither (perf-budget.mjs, atlas).
           if (/src\/lib\/(public-display|thai-text|search-key|fill-stem)\.js/.test(id)) return 'text-helpers'
+          // Every page that keeps what was open on it uses this one, 390 B; alone it was one more request on Home.
+          if (id.includes('src/hooks/useEntryState.js')) return 'text-helpers'
           if (id.includes('node_modules')) {
             if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'vendor-atlas'
             if (/[\\/]node_modules[\\/]lucide-react[\\/]/.test(id)) return 'vendor-icons'
