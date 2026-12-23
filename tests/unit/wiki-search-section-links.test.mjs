@@ -30,6 +30,8 @@ test('openSection opens the article and puts the section in the address', () => 
     // Opening an article ends a subject request, so Back finds the reader's own view.
     setIndexFocus: (f) => focus.push(f),
     wikiPath,
+    openId: null,
+    keepPlace() {},
     window: { history: { pushState: (state, _t, url) => pushed.push([state.vetwiki, url]) }, scrollTo() {} },
   };
   vm.createContext(ctx);

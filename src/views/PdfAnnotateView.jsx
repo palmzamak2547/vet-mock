@@ -726,6 +726,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   // reader's zoom. Measured from the frame rather than the window because the
   // thumbnail rail takes a slice of it.
   const [fitScale, setFitScale] = useState(1);
+  const fitScaleRef = useRef(1);
   useLayoutEffect(() => {
     if (!pdfDoc) return undefined;
     let cancelled = false;
@@ -738,7 +739,11 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
         const natural = page.getViewport({ scale: 1 });
         const avail = Math.max(160, wrap.clientWidth - 24);
         const fit = Math.min(2, Math.max(0.4, avail / natural.width));
-        setFitScale((prev) => (Math.abs(prev - fit) < 0.001 ? prev : fit));
+        if (Math.abs(fitScaleRef.current - fit) < 0.001) return;
+        // A turned phone or the thumbnail rail resizes every page: what is being read stays where it is.
+        if (wrap.scrollTop > 0 && !zoomAnchorRef.current && !resumeTo.current) captureAnchor();
+        fitScaleRef.current = fit;
+        setFitScale(fit);
       } catch { /* the column falls back to its default scale */ }
     };
     measure();
@@ -764,7 +769,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
-        if (Date.now() < suppressScrollSync.current) return;
+        if (Date.now() < suppressScrollSync.current || zoomAnchorRef.current?.landing) return;
         const mid = wrap.scrollTop + wrap.clientHeight * 0.35;
         let best = 1;
         for (const el of wrap.querySelectorAll('[data-page]')) {
@@ -804,7 +809,12 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       tries += 1;
       const wrap = wrapperRef.current;
       if (wrap?.querySelector(`[data-page="${want}"]`)) {
-        goToPage(want, 'auto');
+        // Every page above still stands at a placeholder's height until pdf.js has measured it, so a place in
+        // pixels is a different page a moment later: a link to page 40 opened page 122 on a phone. The page
+        // itself is held at the top until those above it have their size, or until the reader moves.
+        setCurrentPage(want);
+        zoomAnchorRef.current = { landing: true, page: want, ax: wrap.clientWidth / 2, ay: 8, fx: 0.5, fy: 0, start: performance.now(), until: performance.now() + 20_000 };
+        holdAnchor();
         resumeTo.current = 0;
         clearInterval(t);
       } else if (tries > 40) {
@@ -813,7 +823,10 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       }
     }, 50);
     return () => clearInterval(t);
-  }, [pdfDoc, goToPage]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pdfDoc]);
+  // Another document, or the reader closed: nothing is held any more.
+  useLayoutEffect(() => () => { holdingRef.current?.(); zoomAnchorRef.current = null; }, [pdfDoc]);
 
   // ── Page raster cache ──────────────────────────────────────
   function cachedMegapixels() {
@@ -1835,6 +1848,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   // Captured BEFORE the state change as a fraction of the content, then
   // restored after the canvas has been resized (see the render effect).
   const zoomAnchorRef = useRef(null);
+  const holdingRef = useRef(null); // ends the hold under way
 
   // The frame is the scroller now, but a layout where it is not (a very short
   // window, an older cached build) must still zoom sensibly rather than
@@ -1897,9 +1911,11 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   // whatever else sits between the frame's scroll origin and the row. The
   // loop runs until the row's height has been stable for a few frames (all
   // rows have adopted the new scale) or 450ms, whichever comes first.
-  useLayoutEffect(() => {
+  // A landing (opening at a page, above) also waits for every page before it to have its own size.
+  function holdAnchor() {
     const a = zoomAnchorRef.current;
     const wrap = wrapperRef.current;
+    holdingRef.current?.();
     if (!a || !wrap) return undefined;
     let raf = 0;
     let lastH = -1;
@@ -1916,9 +1932,12 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       if (row) {
         const rw = wrap.getBoundingClientRect();
         const rb = row.getBoundingClientRect();
+        const from = wrap.scrollTop;
         wrap.scrollTop += (rb.top + a.fy * rb.height) - (rw.top + a.ay);
         wrap.scrollLeft += (rb.left + a.fx * rb.width) - (rw.left + a.ax);
-        stable = Math.abs(rb.height - lastH) < 0.5 ? stable + 1 : 0;
+        const unsized = a.landing ? wrap.querySelector('[data-page]:not([data-sized])') : null;
+        const above = unsized && Number(unsized.dataset.page) < a.page;
+        stable = !above && Math.abs(rb.height - lastH) < 0.5 && Math.abs(wrap.scrollTop - from) < 1 ? stable + 1 : 0;
         lastH = rb.height;
         if (row.getAttribute('data-render-state') !== 'ready') sawRender = true;
         // Done when the page itself says it has finished re-rasterising and
@@ -1942,15 +1961,19 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
     wrap.addEventListener('wheel', stopUnlessZoom, opts);
     wrap.addEventListener('pointerdown', stop, opts);
     window.addEventListener('keydown', stop, opts);
-    place();
-    return () => {
+    const end = () => {
+      if (holdingRef.current === end) holdingRef.current = null;
       cancelAnimationFrame(raf);
       wrap.removeEventListener('wheel', stopUnlessZoom, opts);
       wrap.removeEventListener('pointerdown', stop, opts);
       window.removeEventListener('keydown', stop, opts);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [zoom]);
+    holdingRef.current = end;
+    place();
+    return end;
+  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(holdAnchor, [zoom, fitScale]);
 
   function zoomIn(e) {
     setZoomAt((z) => ZOOM_STEPS.find((v) => v > z + 0.001) ?? z, e?.clientX, e?.clientY);
@@ -2775,6 +2798,9 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
         <div
           ref={wrapperRef}
           style={{
+            // A page's offsetTop is counted from here. Counted from further out, the bar above went into every
+            // jump, and a page opened some 200 px past its top.
+            position: 'relative',
             flex: 1,
             minHeight: 0,
             overflow: 'auto',

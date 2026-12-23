@@ -20,6 +20,7 @@
 
 import { thaiError } from '../lib/errors.js';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEntryMap } from '../hooks/useEntryState.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import FeatureTip from '../components/FeatureTip.jsx';
 import ReadingEffects from '../components/ReadingEffects.jsx';
@@ -70,6 +71,7 @@ import WikiShelves, { WikiFeatured, thaiDay } from '../components/WikiShelves.js
 import WikiMap from '../components/WikiMap.jsx';
 import { Q_COUNTS_BY_TOPIC } from '../data/q-counts.js';
 import { SHELF_TOTALS, SHELF_RELATED } from '../lib/vetwiki/shelf.generated.js';
+import { keepPlace } from '../lib/entry-place.js';
 import '../styles-wiki.css';
 
 const ConflictNote = lazyWithRetry(() => import('../components/ConflictNote.jsx'));
@@ -361,7 +363,9 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
   // 210 summaries. A search opens every subject it found something in.
   const [ownYear] = useState(() => storedSelectedYear());
   const [subjectsOpenByDefault] = useState(() => !prefersCompactReading());
-  const [subjectToggles, setSubjectToggles] = useState(() => new Map());
+  // The subjects opened and folded by hand stay with this history entry: Back from an article came to the index
+  // with every subject folded, so the saved place on the page showed another part of the list.
+  const [subjectToggles, toggleSubject] = useEntryMap('vetwikiSubjects');
   // The library (one shelf per year) or the list, remembered on this device.
   // A search always lists; a subject asked for by name opens in the list.
   const [layout, setLayoutState] = useState(() => {
@@ -542,7 +546,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
                       type="button"
                       className="vmx-wiki-subject-row vmx-wiki-subject-toggle"
                       aria-expanded={open}
-                      onClick={() => setSubjectToggles((prev) => new Map(prev).set(subjectId, !open))}
+                      onClick={() => toggleSubject(subjectId, !open)}
                     >
                       {label}
                       <span aria-hidden="true" className="vmx-wiki-subject-chevron">{open ? '▾' : '▸'}</span>
@@ -1378,22 +1382,41 @@ export default function KnowledgeView({ subject, topic, openNonce = 0, setView, 
     window.history[replace ? 'replaceState' : 'pushState']({ vetwiki: id || null }, '', path);
   };
 
+  const markFromIndex = () => {
+    try { window.history.replaceState({ ...window.history.state, vetwikiFromIndex: true }, ''); } catch { /* the index opens afresh */ }
+  };
+
   // Opening an article ends a subject request (the search card's VetWiki
   // button): coming back, the index opens in the reader's own view again.
-  const openTopic = (id) => { setMissing(false); setIndexFocus(null); setOpenId(id); syncUrl(id); window.scrollTo({ top: 0, behavior: 'auto' }); };
+  const openTopic = (id) => {
+    const fromIndex = !openId;
+    keepPlace();
+    setMissing(false); setIndexFocus(null); setOpenId(id); syncUrl(id);
+    if (fromIndex) markFromIndex();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
   // A search hit's matched heading: the article, at that section. WikiArticle
   // scrolls to the address's #section once the article has loaded.
   const openSection = (id, sectionId) => {
     const t = topics.find((x) => x.id === id);
     if (!t) return;
+    keepPlace();
     setIndexFocus(null);
     setOpenId(id);
     if (typeof window !== 'undefined' && window.history?.pushState) {
-      window.history.pushState({ vetwiki: id }, '', wikiPath(t.subject, t.topic, sectionId));
+      window.history.pushState({ vetwiki: id, vetwikiFromIndex: !openId }, '', wikiPath(t.subject, t.topic, sectionId));
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
-  const backToIndex = () => { setOpenId(null); syncUrl(null); };
+  // The article's way back to the index it was opened from is Back itself: its subjects open, its place kept.
+  const leavingRef = useRef(false);
+  const backToIndex = () => {
+    if (window.history?.state?.vetwikiFromIndex) {
+      if (!leavingRef.current) { leavingRef.current = true; window.history.back(); }
+      return;
+    }
+    setOpenId(null); syncUrl(null);
+  };
 
   // Follow the props when they change. `openId` is otherwise only ever read in
   // the mount initializer, so choosing a different article from the command
@@ -1466,6 +1489,7 @@ export default function KnowledgeView({ subject, topic, openNonce = 0, setView, 
   useEffect(() => {
     if (indexFocus?.nonce !== 'address') syncUrl(openId, true);
     const onPop = () => {
+      leavingRef.current = false;
       const entry = wikiEntry(window.location.pathname, topics);
       setIndexFocus(entry.kind === 'subject' ? { subject: entry.subject, nonce: 'address' } : null);
       setOpenId(entry.kind === 'article' ? entry.id : null);

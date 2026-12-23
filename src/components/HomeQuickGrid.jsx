@@ -21,6 +21,7 @@
 
 import { breakUnits } from '../lib/canvas-wrap.js';
 import { useState } from 'react';
+import { useEntryState } from '../hooks/useEntryState.js';
 import NavIcon from './NavIcon.jsx';
 import { FEATURES, visibleFeatures, rememberViewIntent } from '../lib/feature-registry.js';
 import { featureLineIcon, splitForQuickGrid, homeMenuGroup, homeMenuVisible } from '../lib/nav.js';
@@ -59,7 +60,7 @@ export default function HomeQuickGrid({
   selectedYear,
   isAdmin = false,
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useEntryState('homeTiles', false);
   // Same gating and the same Home policy as the feature menu's learn group
   // (this grid replaces it below 1024px); `rail: false` opts a feature out
   // of every navigation surface (a lesson belongs to its subject page).

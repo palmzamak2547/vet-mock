@@ -1,0 +1,141 @@
+// Back, a page's own back control and a reload put a page where it was left, with what was open on it still open
+// (src/lib/entry-place.js, src/hooks/useEntryState.js). A long page or one with folds belongs in PAGES.
+import { test, expect } from './fixtures.js';
+
+test.use({ reducedMotion: 'reduce' });
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('vmx-selected-year', '5');
+    localStorage.setItem('vmx-selected-phase', JSON.stringify('1-mid'));
+    localStorage.setItem('vmx-seen-landing', '1');
+    localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+    localStorage.setItem('vmx-wiki-layout', 'list');
+    // The once-ever hint is gone the second time a page opens, and the page is shorter by it.
+    localStorage.setItem('vmx-first-tip', JSON.stringify({ knowledge: '2026-09-01', schedule: '2026-09-01', videos: '2026-09-01' }));
+  });
+});
+
+const main = (page) => page.locator('#main');
+
+/** What the student reads: the first heading or control under the top bar, and where it stands on the screen. */
+const reading = (page) => page.evaluate(() => {
+  const all = [...document.querySelectorAll('#main h1, #main h2, #main h3, #main h4, #main p, #main button, #main summary, #main li')];
+  const el = all.find((e) => { const r = e.getBoundingClientRect(); return r.top >= 120 && r.height > 8 && e.textContent.trim(); });
+  return el ? { text: el.textContent.trim().slice(0, 60), top: Math.round(el.getBoundingClientRect().top) } : null;
+});
+
+/** Late rows and fonts change the height of a page that has just opened. */
+async function settled(page) {
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(1200);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('.vmx-video-thumb-loading')).toHaveCount(0);
+  let last = -1;
+  await expect.poll(async () => {
+    const now = await page.evaluate(() => document.documentElement.scrollHeight);
+    const same = now === last; last = now;
+    return same;
+  }, { intervals: [400] }).toBe(true);
+}
+
+async function scrollTo(page, share) {
+  await settled(page);
+  await page.evaluate((s) => window.scrollTo(0, Math.round((document.documentElement.scrollHeight - window.innerHeight) * s)), share);
+  expect(await page.evaluate(() => window.scrollY), 'the page is long enough to scroll').toBeGreaterThan(200);
+  await settled(page); // rows drawn only near the screen take their own height now
+  return reading(page);
+}
+
+/** Back at the same words, and still there once the page has settled. */
+async function expectReading(page, was, near = 4) {
+  const off = async () => { const now = await reading(page); return now?.text === was.text ? Math.abs(now.top - was.top) : JSON.stringify(now); };
+  await expect.poll(off, `back at ${JSON.stringify(was)}`).toBeLessThanOrEqual(near);
+  await settled(page);
+  expect(await off()).toBeLessThanOrEqual(near);
+}
+
+/** Another page by the app's own bar: by address it would be a new document, and the browser's work. */
+async function leave(page) {
+  await page.getByRole('navigation', { name: 'เมนูหลัก' }).filter({ visible: true }).getByRole('button', { name: /ฝึกข้อสอบ/ }).first().click();
+  await expect(page).toHaveURL(/\/app\/study$/);
+  await expect(main(page).getByRole('heading', { level: 1 })).toBeVisible();
+}
+
+const PAGES = [
+  { path: '/wiki', open: (m) => m.getByRole('button', { name: /^อายุรศาสตร์สุกร/ }) },
+  { path: '/app/schedule', open: (m) => m.locator('.vmx-sched-fold > summary').last() },
+  { path: '/app/videos', open: (m) => m.getByRole('button', { name: /วิชาปีอื่น/ }), share: 0.3 },
+  { path: '/app/faculty' },
+  { path: '/app/reading' },
+  { path: '/app', open: (m) => m.getByText('เป้าหมายและภารกิจวันนี้', { exact: true }) },
+];
+
+for (const { path, open, share = 0.6 } of PAGES) {
+  test(`Back to ${path}: the same place, what was open still open`, async ({ page }) => {
+    await page.goto(path);
+    if (open) {
+      const fold = open(main(page));
+      const folded = await fold.evaluate((el) => (el.closest('details') ? !el.closest('details').open : el.getAttribute('aria-expanded') === 'false'));
+      if (folded) await fold.click();
+    }
+    const was = await scrollTo(page, share);
+    await leave(page);
+    expect(await page.evaluate(() => window.scrollY), 'the page opened next starts at its top').toBe(0);
+    await page.goBack();
+    await expectReading(page, was);
+  });
+}
+
+test('the way back to the VetWiki index from an article is where the article was opened', async ({ page }) => {
+  await page.goto('/wiki');
+  const subject = main(page).getByRole('button', { name: /^อายุรศาสตร์สุกร/ });
+  if (await subject.getAttribute('aria-expanded') === 'false') await subject.click();
+  await settled(page);
+  const article = main(page).getByRole('button', { name: /^FMD ในฟาร์มสุกรขุน/ });
+  await article.scrollIntoViewIfNeeded();
+  const was = await reading(page);
+  await article.click();
+  await expect(page).toHaveURL(/\/wiki\/swine-clinic\/swine-fmd$/);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await main(page).getByRole('button', { name: 'VetWiki', exact: true }).click();
+  await expect(page).toHaveURL(/\/wiki$/);
+  await expectReading(page, was);
+});
+
+test("a page's own way home finds Home where it was left", async ({ page }) => {
+  await page.goto('/app');
+  await settled(page);
+  const about = page.getByRole('contentinfo').getByRole('button', { name: 'เกี่ยวกับเรา', exact: true });
+  await about.scrollIntoViewIfNeeded();
+  const at = async () => Math.round((await about.boundingBox()).y);
+  const was = await at();
+  await about.click();
+  await expect(page).toHaveURL(/\/app\/about$/);
+  await main(page).getByRole('button', { name: /หน้าแรก/ }).first().click();
+  await expect.poll(at).toBe(was);
+  await settled(page);
+  expect(await at()).toBe(was);
+});
+
+test('a reload opens a long page where it was read', async ({ page }) => {
+  await page.goto('/app/faculty');
+  const was = await scrollTo(page, 0.5);
+  await page.waitForTimeout(300);
+  await page.reload();
+  // The page is placed as soon as it is tall enough, before its fonts are in: the browser then holds the words
+  // still while the lines above them settle, and they stand a line off (22 px on 23 Dec 2026).
+  await expectReading(page, was, 40);
+});
+
+test("the student's own scroll wins over the place a page is going back to", async ({ page }) => {
+  await page.goto('/wiki/swine-clinic/swine-fmd');
+  await expect(main(page).getByRole('heading', { level: 1 })).toBeVisible();
+  await scrollTo(page, 0.7);
+  await leave(page);
+  await page.goBack();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+  await main(page).getByRole('heading', { level: 2 }).last().click();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(700);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});

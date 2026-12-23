@@ -1,5 +1,6 @@
 import VcaEntry from '../components/VcaEntry.jsx';
 import { useEffect, useRef, useState } from 'react';
+import { useEntryState } from '../hooks/useEntryState.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
 import BackBar from '../components/BackBar.jsx';
@@ -119,7 +120,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
   // "ดูช่วงนี้": how many stretches of lecture video teach each topic (the
   // index is one small lazy chunk), and which topic's list is open.
   const [clipCounts, setClipCounts] = useState({});
-  const [openClips, setOpenClips] = useState(null);
+  const [openClips, setOpenClips] = useEntryState('topicClips', null);
   useEffect(() => {
     let off = false;
     import('../data/video-topic-index.generated.js')
@@ -168,7 +169,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
   // ~30 with Qs (e.g. COM I has 31 filled + 26 empty) flooded the view
   // with disabled "🚧 รอข้อสอบเพิ่ม" cards. Collapse empties behind a
   // toggle so the default view focuses on what users can actually do.
-  const [showEmptyTopics, setShowEmptyTopics] = useState(false);
+  const [showEmptyTopics, setShowEmptyTopics] = useEntryState('topicEmpty', false);
   const [pastPref, setPastPref] = useState(readPastPref);
   const choosePastPref = (on) => { setPastPref(on); writePastPref(on); };
 

@@ -21,6 +21,7 @@ import Mochi from '../components/Mochi.jsx';
 // ============================================================
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { readEntry, useEntryMap, writeEntry } from '../hooks/useEntryState.js';
 import BackBar from '../components/BackBar.jsx';
 import ExternalDocsSection from '../components/ExternalDocsSection.jsx';
 import '../styles-external-doc.css';
@@ -333,12 +334,13 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
       try { if (sessionStorage.getItem(key) === raw) sessionStorage.removeItem(key); } catch { /* retain the handoff */ }
     }
   }, []);
-  const [openYears, setOpenYears] = useState(() => new Set());
+  // Folds stay with the history entry, so Back from the reader finds the same shelf open.
+  const [openYears, setOpenYears] = useState(() => new Set(readEntry('libraryYears') || []));
 
   // Tracks whether the reader has taken control of the accordion. Until then
   // the default (their own year) is allowed to follow the data as filters
   // change; after that, their choice is never overwritten.
-  const touchedRef = useRef(false);
+  const touchedRef = useRef(Boolean(readEntry('libraryYears')));
 
   useEffect(() => {
     const receiveIntent = (event) => {
@@ -363,6 +365,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
         setKind('all'); setSemester('all'); setAcademicYear('all');
         touchedRef.current = false;
         setOpenYears(new Set());
+        if (readEntry('libraryYears')) writeEntry('libraryYears', null);
       } catch { /* storage disabled: keep the current shelf usable */ }
     };
     window.addEventListener('vmx-view-intent', receiveIntent);
@@ -523,7 +526,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
   // open, as before. A subject the student picked, or a year with only one,
   // opens anyway; a tap always wins over the default.
   const [subjectsOpenByDefault] = useState(() => !prefersCompactReading());
-  const [subjectToggles, setSubjectToggles] = useState(() => new Map());
+  const [subjectToggles, setSubjectToggle] = useEntryMap('librarySubjects');
   const subjectOpen = (year, sg, count) => {
     const key = `${year}|${sg.subject}`;
     if (subjectToggles.has(key)) return subjectToggles.get(key);
@@ -532,7 +535,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
   const toggleSubject = (year, sg, count) => {
     const key = `${year}|${sg.subject}`;
     const open = subjectOpen(year, sg, count);
-    setSubjectToggles((prev) => new Map(prev).set(key, !open));
+    setSubjectToggle(key, !open);
   };
   const showOnlySubject = (subject) => {
     setSubjectFilter(subject);
@@ -543,10 +546,10 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
   // one-subject filter alone never lifted the cap (the VCA shelf has 294
   // files and still showed 150), so a capped subject opens further a step at
   // a time, and what it adds never takes another subject's share.
-  const [subjectExtra, setSubjectExtra] = useState(() => new Map());
+  const [subjectExtra, setSubjectExtra] = useEntryMap('libraryExtra');
   const showMore = (year, sg) => {
     const key = `${year}|${sg.subject}`;
-    setSubjectExtra((prev) => new Map(prev).set(key, (prev.get(key) || 0) + BROWSE_STEP));
+    setSubjectExtra(key, (subjectExtra.get(key) || 0) + BROWSE_STEP);
   };
 
   // Filter options come from the shelf itself, so a dimension nobody has filled
@@ -572,7 +575,8 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
   // whole shelf looking empty.
   const yearKey = groups.map((g) => g.year).join(',');
   useEffect(() => {
-    if (searching) return;
+    // The catalogue is still on its way: the years kept with the entry wait for it.
+    if (searching || !docs.length) return;
     setOpenYears((prev) => {
       const available = groups.map((g) => g.year);
       const kept = new Set([...prev].filter((y) => available.some((a) => a === y)));
@@ -588,12 +592,11 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
 
   const toggleYear = useCallback((year) => {
     touchedRef.current = true;
-    setOpenYears((prev) => {
-      const next = new Set(prev);
-      if (next.has(year)) next.delete(year); else next.add(year);
-      return next;
-    });
-  }, []);
+    const next = new Set(openYears);
+    if (next.has(year)) next.delete(year); else next.add(year);
+    setOpenYears(next);
+    writeEntry('libraryYears', [...next]);
+  }, [openYears]);
 
   const [recentDocs, setRecentDocs] = useState(() => listRecentDocs());
 

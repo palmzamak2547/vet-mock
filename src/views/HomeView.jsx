@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEntryState } from '../hooks/useEntryState.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
 import { shownName, shownPicture } from '../lib/public-display.js';
@@ -198,6 +199,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
   // โหมดอื่น: the practice modes the engine did not put first (home.mode).
   const [moreModes, setMoreModes] = useState(() => adjustOpen('home-modes'));
   const toggleMoreModes = () => setMoreModes((open) => { setAdjustOpen('home-modes', !open); return !open; });
+  const [extrasOpen, setExtrasOpen] = useEntryState('homeExtras', false);
   // Filter SUBJECTS_BY_YEAR[selectedYear] to phase scope. If no phase
   // selected (e.g. Y6 block-based), show all subjects.
   // Special case: semester === 0 means cross-semester (e.g. VCA license
@@ -1842,7 +1844,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
 
             {/* Quests + daily goal, behind ONE disclosure */}
             {(!isScaffoldYear || history.length > 0) && (
-              <details className="vmx-home-extras">
+              <details className="vmx-home-extras" open={extrasOpen} onToggle={(e) => { if (e.currentTarget.open !== extrasOpen) setExtrasOpen(e.currentTarget.open); }}>
                 <summary>เป้าหมายและภารกิจวันนี้</summary>
                 {!isScaffoldYear && (
                   <OptionalFeature>

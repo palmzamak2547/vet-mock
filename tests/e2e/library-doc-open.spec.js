@@ -11,12 +11,12 @@ import { expect, test } from './fixtures.js';
 test.use({ serviceWorkers: 'block' });
 
 const DECK = 'vca-archive-ede73aaa0f6b8de2'; // Pharmacology & Toxicology (VCA58-68), its PDF copy
-const pdf = (n) => Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n'
+const pdf = (n, box = '400 500') => Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n'
   + `2 0 obj<</Type/Pages/Kids[${Array.from({ length: n }, (_, i) => `${i + 3} 0 R`).join(' ')}]/Count ${n}>>endobj\n`
-  + Array.from({ length: n }, (_, i) => `${i + 3} 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 500]>>endobj\n`).join('')
+  + Array.from({ length: n }, (_, i) => `${i + 3} 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${box}]>>endobj\n`).join('')
   + 'trailer<</Root 1 0 R>>\n', 'latin1');
 
-async function prepare(page, { healthy = true } = {}) {
+async function prepare(page, { healthy = true, deck = pdf(3) } = {}) {
   const state = { healthy };
   await page.route(/\/_vercel\/(insights|speed-insights)\/script[^/]*\.js|va\.vercel-scripts\.com\/.*script/,
     (route) => route.fulfill({ contentType: 'application/javascript', body: '' }));
@@ -27,7 +27,7 @@ async function prepare(page, { healthy = true } = {}) {
   // PDF and leave the tab blank); the reader gets the bytes.
   await page.context().route('**/__deck-test.pdf', (route) => (route.request().isNavigationRequest()
     ? route.fulfill({ body: '<p>The deck in its own tab</p>', contentType: 'text/html' })
-    : route.fulfill({ body: pdf(3), contentType: 'application/pdf' })));
+    : route.fulfill({ body: deck, contentType: 'application/pdf' })));
   return state;
 }
 
@@ -63,6 +63,35 @@ test('a link opens a deck at the page it names, and a later reload resumes where
   await expect(page.locator('strong').filter({ hasText: /^2$/ })).toBeVisible();
   // The page was asked for once; the address keeps only the deck.
   await expect(page).toHaveURL(new RegExp(`\\?doc=${DECK}$`));
+});
+
+// Until 23 Dec 2026 the place was kept in pixels while every page above still stood at a placeholder's height, so
+// a link to page 40 of 150 opened page 122 on a phone; and it was counted from outside the frame, so the right
+// page opened some 200 px past its top. Slides are wide, and a phone shows more than one.
+test('a link to page 40 of a long slide deck opens page 40, at its top, and keeps it when the phone turns', async ({ page }) => {
+  await prepare(page, { deck: pdf(150, '720 540') });
+  await page.goto(`/app/tools/pdf?doc=${DECK}&page=40`);
+  await expect(ready(page, 40)).toBeVisible({ timeout: 30_000 });
+  const top = (n) => page.evaluate((k) => {
+    const row = document.querySelector(`[data-page="${k}"]`);
+    return Math.round(row.getBoundingClientRect().top - row.parentElement.getBoundingClientRect().top);
+  }, n);
+  await expect.poll(() => top(40)).toBe(8);
+  await expect.poll(() => page.locator('[data-page]:not([data-sized])').count()).toBe(0);
+  expect(await top(40)).toBe(8);
+  await expect(page.locator('strong').filter({ hasText: /^40$/ })).toBeVisible();
+
+  await page.getByRole('button', { name: 'ถัดไป →', exact: true }).click();
+  await expect.poll(() => top(41)).toBe(8);
+  await expect(page.locator('strong').filter({ hasText: /^41$/ })).toBeVisible();
+
+  const { width, height } = page.viewportSize();
+  await page.setViewportSize({ width: height, height: width });
+  await expect.poll(async () => page.evaluate(() => {
+    const frame = document.querySelector('[data-page]').parentElement.getBoundingClientRect();
+    const middle = document.elementFromPoint(frame.left + frame.width / 2, frame.top + frame.height / 2);
+    return Number(middle?.closest('[data-page]')?.dataset.page);
+  })).toBe(41);
 });
 
 test('a deck that cannot open says why at the top of a phone, with every way to the file', async ({ page }) => {
