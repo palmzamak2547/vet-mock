@@ -58,6 +58,7 @@ test('the question form asks for an answer only after the student has left the f
     .filter((f) => f.getBoundingClientRect().right > el.getBoundingClientRect().right + 1).map((f) => f.id || f.placeholder || f.textContent));
   expect(past).toEqual([]);
   // Leaving the question asks for it and for the course above it, and for nothing further down.
+  // (A first load moves no focus to #main, so there is no entry focus to wait for here.)
   await page.locator(FORM).focus();
   await page.locator(FORM).blur();
   await expect(form.getByText('⚠️')).toHaveCount(2);
