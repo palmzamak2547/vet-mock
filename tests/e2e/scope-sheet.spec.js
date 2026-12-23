@@ -112,8 +112,7 @@ test('on a phone the sheet goes down with the finger', async ({ page, context })
   await page.mouse.down();
   await page.mouse.move(x, y + 40, { steps: 4 });
   expect((await sheet(page).boundingBox()).y).toBeCloseTo(top + 40, 0);
-  await page.waitForTimeout(150); // held still: not a flick
-  await page.mouse.move(x, y + 41);
+  await page.waitForTimeout(150); // held still, then let go where it is: not a flick
   await page.mouse.up();
   await expect.poll(async () => Math.abs((await sheet(page).boundingBox()).y - top)).toBeLessThanOrEqual(1);
   await page.mouse.move(x, y);
@@ -122,6 +121,14 @@ test('on a phone the sheet goes down with the finger', async ({ page, context })
   await page.mouse.up();
   await expect(sheet(page)).toBeHidden();
   await expect(pill(page)).toBeFocused();
+  // A flick closes it too, however short.
+  await pill(page).click();
+  await settled(page);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 60, { steps: 3 });
+  await page.mouse.up();
+  await expect(sheet(page)).toBeHidden();
 });
 
 test('on a wide screen the sheet hangs from the pill, whole', async ({ page, context }) => {

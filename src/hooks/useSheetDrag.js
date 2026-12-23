@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 
 const FLICK = 0.5; // px per ms
+const HELD = 80; // ms without a move: the finger stopped, and how fast it once went says nothing
 const LEAVE = 160; // ms
 
 export function useSheetDrag(ref, onClose, { enabled = () => matchMedia('(max-width: 599px)').matches } = {}) {
@@ -19,8 +20,8 @@ export function useSheetDrag(ref, onClose, { enabled = () => matchMedia('(max-wi
     const sheet = ref.current;
     if (!d || !sheet) return;
     const y = event.clientY - d.from;
-    const speed = d.last && event.timeStamp > d.last.at ? (event.clientY - d.last.y) / (event.timeStamp - d.last.at) : d.speed;
-    if (cancelled || y <= 8 || (y <= sheet.offsetHeight / 4 && Math.max(speed, d.speed) <= FLICK)) {
+    const speed = event.timeStamp - d.last.at > HELD ? 0 : d.speed;
+    if (cancelled || y <= 8 || (y <= sheet.offsetHeight / 4 && speed <= FLICK)) {
       sheet.style.transition = '';
       sheet.style.transform = '';
       return;
