@@ -1,4 +1,5 @@
 import Mochi from '../components/Mochi.jsx';
+import BackBar from '../components/BackBar.jsx';
 import '../styles-review.css';
 import NavIcon from '../components/NavIcon.jsx';
 // ============================================================
@@ -213,18 +214,12 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
         paddingBottom: 'max(24px, env(safe-area-inset-bottom))',
       }}
     >
+      <BackBar onBack={() => (typeof goHome === 'function' ? goHome() : setView?.('home'))} label="หน้าแรก" mochi={false} />
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
-        <button
-          className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-          onClick={() => (typeof goHome === 'function' ? goHome() : setView?.('home'))}
-          style={{ minHeight: 44 }}
-        >
-          ← หน้าแรก
-        </button>
         <h1 style={{ margin: 0, fontFamily: 'var(--vmx-display)', fontSize: 22, fontWeight: 600, flex: 1, minWidth: 200 }}>
-          <Mochi state="read" size={32} slot="pinboard" className="vmx-status-mochi" />Pinboard
-          <span style={{ marginLeft: 10, fontSize: 13, color: 'var(--clr-ink-soft)', fontWeight: 400, fontFamily: 'var(--vmx-mono)' }}>
+          <Mochi state="read" size={32} slot="pinboard" className="vmx-status-mochi" />กระดานทบทวน
+          <span data-aside style={{ marginLeft: 10, fontSize: 13, color: 'var(--clr-ink-soft)', fontWeight: 400, fontFamily: 'var(--vmx-mono)' }}>
             {pins.length} / {PINBOARD_MAX}
           </span>
         </h1>

@@ -65,6 +65,7 @@ import { OverlayPending } from '../components/OverlayPending.jsx';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import StatePanel from '../components/StatePanel.jsx';
 import Mochi from '../components/Mochi.jsx';
+import { useBackInBar } from '../hooks/useBackInBar.js';
 import WikiShelves, { WikiFeatured, thaiDay } from '../components/WikiShelves.jsx';
 // Bundled, not lazy: small, and a separate chunk left the tap waiting on a
 // cold first load (7 s in Firefox while the index's other chunks loaded).
@@ -427,10 +428,11 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
     .slice(0, 5)
     .map((r) => r.t), [topics, flagship, ownYear]);
 
+  const inBar = useBackInBar('หน้าแรก', goHome);
   return (
     <div className="vmx-view vw vw-index">
       <Mochi state="read" size={44} slot="wiki-index" className="vmx-hero-mochi" />
-      <button type="button" className="vw-home" onClick={goHome}>← หน้าแรก</button>
+      {!inBar && <button type="button" className="vw-home" onClick={goHome}>← หน้าแรก</button>}
 
       <header className="vw-mast">
         <h1 className="vw-wordmark">Vet<em>Wiki</em></h1>
@@ -1108,6 +1110,8 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
     : copied === '__page__' ? 'คัดลอกลิงก์แล้ว' : 'คัดลอกลิงก์หัวข้อย่อยแล้ว';
   const sourceCount = cites.list.length;
   const hasToc = sections.length > 2;
+  // The bar's way back from an article is the book it came from; the crumbs say the same on the page.
+  useBackInBar('VetWiki', onBackToIndex);
 
   return (
     <div className="vmx-view vw vw-article">

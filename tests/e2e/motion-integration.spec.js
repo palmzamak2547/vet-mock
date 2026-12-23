@@ -246,7 +246,7 @@ test('Home lists one rest place, and its doors open the timer and the game', asy
   // Each door's own back control returns to พักใจ, not Home.
   await page.getByRole('button', { name: 'เกมลูกไก่หนีเชื้อโรค', exact: true }).click();
   await expect(page).toHaveURL(/\/app\/game$/);
-  await page.getByRole('button', { name: 'กลับไปหน้าพักใจ', exact: true }).click();
+  await page.locator('.vmx-back-bar').getByRole('button', { name: 'พักใจ', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'พักใจ' })).toBeVisible();
   await page.getByRole('button', { name: 'จับเวลาโฟกัส', exact: true }).click();
   await expect(page).toHaveURL(/\/app\/focus$/);

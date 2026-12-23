@@ -144,7 +144,7 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
         <h1>
           <span>เลือก <em>วิชา</em></span>
           {yearMeta && (
-            <span style={{ fontSize: '0.55em', marginLeft: 12, color: 'var(--clr-ink-soft)', verticalAlign: 'middle' }}>
+            <span data-aside style={{ fontSize: '0.55em', marginLeft: 12, color: 'var(--clr-ink-soft)', verticalAlign: 'middle' }}>
               {yearMeta.label}
             </span>
           )}

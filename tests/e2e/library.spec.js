@@ -237,6 +237,6 @@ test.describe('Study library', () => {
       .toBeVisible({ timeout: 15_000 });
 
     // BackBar is the only way out of a sub-view on mobile, so it must exist.
-    await expect(page.locator('#main').getByRole('button', { name: 'หน้าแรก', exact: true })).toBeVisible();
+    await expect(page.locator('.vmx-header').getByRole('button', { name: 'หน้าแรก', exact: true })).toBeVisible();
   });
 });

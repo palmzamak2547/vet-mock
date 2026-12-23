@@ -146,7 +146,7 @@ test.describe('between two terms', () => {
     await page.clock.setFixedTime('2026-12-23T10:00:00+07:00');
     await page.setViewportSize({ width: 390, height: 664 });
     const state = await modeled(page, context, { chips: true });
-    await page.goto('/app/groups');
+    await page.goto('/');
     await expect(page.locator('.vmx-header')).toBeVisible();
     await expect.poll(() => state.db, { message: 'the bundle asks the database', timeout: 10_000 }).toBeGreaterThan(0);
     await expect(page.locator('.vmx-saved-btn')).toBeVisible();

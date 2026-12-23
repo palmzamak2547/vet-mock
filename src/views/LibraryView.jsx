@@ -677,7 +677,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
 
   return (
     <div>
-      <BackBar onBack={goHome} label="หน้าแรก" subtitle="คลังเอกสาร" />
+      <BackBar onBack={goHome} label="หน้าแรก" />
 
       <div className="vmx-library-intro">
         <div className="vmx-library-intro-copy">

@@ -16,11 +16,13 @@ async function open(page, context, path, { size, origin }) {
 }
 const FORM = '#vmx-contribute-question';
 
-test('a page that is one form keeps its back button, heading and card on one left edge', async ({ page, context, baseURL }) => {
+test('a page that is one form keeps its heading and card on one left edge, its way back in the bar', async ({ page, context, baseURL }) => {
   for (const [path, card] of [['/app/account', '.vmx-acct-card'], ['/app/feedback', '.vmx-config-panel'], ['/app/contribute', `div:has(> form ${FORM})`]]) {
     await open(page, context, path, { size: { width: 1280, height: 800 }, origin: new URL(baseURL).origin });
     await expect(page.locator(card).first()).toBeVisible();
-    const lefts = await page.evaluate((q) => ['.vmx-back-chip', 'main h1', q].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().left)), card);
+    const lefts = await page.evaluate((q) => ['main h1', q].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().left)), card);
+    await expect(page.locator('.vmx-header .vmx-back-chip')).toBeVisible();
+    await expect(page.locator('.vmx-back-chip')).toHaveCount(1);
     expect(new Set(lefts).size, `${path}: ${lefts.join(', ')}`).toBe(1);
   }
 });
@@ -35,9 +37,12 @@ test('Lab, image occlusion and the PDF page begin like the other pages', async (
       await expect(page.locator('.vmx-back-chip')).toBeVisible();
       const seen = await page.evaluate(() => {
         const box = (s) => document.querySelector(s).getBoundingClientRect();
-        return { chip: Math.round(box('.vmx-back-chip').left), title: Math.round(box('main h1, main h2').left), below: box('main h1, main h2').top >= box('.vmx-back-chip').bottom };
+        return { arrow: Math.round(box('.vmx-header .vmx-back-chip svg path').left), title: Math.round(box('main h1, main h2').left), below: box('main h1, main h2').top >= box('.vmx-back-chip').bottom };
       });
-      expect(seen, `${path} at ${size.width}`).toEqual({ chip: size.width === 390 ? 16 : seen.title, title: size.width === 390 ? 16 : seen.title, below: true });
+      expect(seen.below, `${path} at ${size.width}`).toBe(true);
+      if (size.width !== 390) continue;
+      expect(seen.title, `${path}: the page's left edge`).toBe(16);
+      expect(Math.abs(seen.arrow - 16), `${path}: the arrow in the bar stands at ${seen.arrow}`).toBeLessThanOrEqual(3);
     }
   }
 });

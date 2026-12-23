@@ -27,14 +27,10 @@
   background: color-mix(in oklab, var(--clr-sage) 15%, transparent);
   box-shadow: var(--g-top);
 }
-:root[data-design="glass"] :is(.vmx-home-search, .vmx-context-group, .vmx-theme-btn, .vmx-progress, .vmx-timer, .vmx-lang-btn, .vmx-cmdk-btn, .vw-search) {
+:root[data-design="glass"] :is(.vmx-home-search, .vmx-progress, .vmx-timer, .vmx-lang-btn, .vw-search) {
   background: var(--g-solid, var(--g-plate-strong));
   border: var(--g-edge) solid var(--g-border-ink);
   box-shadow: var(--g-elev-1);
-}
-:root[data-design="glass"] .vmx-theme-btn { width: var(--touch-min); height: var(--touch-min); }
-:root[data-design="glass"] .vmx-context-pill.is-quiet {
-  background: var(--g-solid, color-mix(in oklab, var(--clr-surface-2) 70%, transparent));
 }
 :root[data-design="glass"] .vmx-lang-btn.is-on { border-color: var(--clr-sage); }
 :root[data-design="glass"] .vmx-btn-ghost { border: var(--g-edge) solid var(--g-hair); }
@@ -398,31 +394,129 @@
 
 :root[data-design="glass"] .vmx-header-frame {
   position: sticky; top: env(safe-area-inset-top); z-index: calc(var(--z-nav) + 1);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-2);
 }
 :root[data-design="glass"] .vmx-header {
-  position: relative; margin: 0; padding-block: var(--space-1); border: 0;
+  position: relative; margin: 0; padding-block: var(--space-1); border: 0; gap: var(--space-2); min-height: 52px; box-sizing: border-box;
 }
 :root[data-design="glass"] .vmx-app:has(.vmx-header-frame) { padding-top: env(safe-area-inset-top); }
+/* The material lies over the page only while the page is under it, and runs from the rail to the edge of
+   the screen: tied to the column it stood as a loose slab on a screen wider than the column. */
 :root[data-design="glass"] .vmx-header-frame::before {
-  content: ""; position: absolute; inset: calc(-1 * env(safe-area-inset-top)) calc(-1 * var(--space-4)) 0; pointer-events: none;
+  content: ""; position: fixed; inset: 0 0 auto var(--vmx-rail-w, 0px); height: calc(env(safe-area-inset-top) + 52px); pointer-events: none;
   --g-panel-bg: var(--g-solid, var(--g-bar));
-  background: var(--g-panel-bg); box-shadow: var(--g-elev-bar);
+  background: var(--g-panel-bg); border-bottom: var(--g-edge) solid var(--g-hair);
   -webkit-backdrop-filter: var(--g-bars-blur, var(--g-live-blur, var(--g-blur)));
   backdrop-filter: var(--g-bars-blur, var(--g-live-blur, var(--g-blur)));
+  opacity: 0; transition: opacity var(--vm-dur-fade, 180ms) var(--ease-out);
 }
-@supports (animation-timeline: scroll()) and (animation-range: 0px 24px) {
-  @media (prefers-reduced-motion: no-preference) {
-    :root[data-design="glass"][data-vmx-motion="auto"] .vmx-header-frame::before {
-      opacity: 0;
-      animation: vmx-glass-chrome linear both; animation-timeline: scroll(root);
-      animation-range: 0px 24px;
-    }
+:root[data-design="glass"] .vmx-header-frame[data-over]::before { opacity: 1; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root[data-design="glass"] .vmx-header-frame::before { transition: none; }
+}
+
+/* One kind of control in the bar: a 44 px target with no plate of its own, a quiet one under the pointer.
+   Each had a border and a shadow, at 34, 44 and 50 px, and the bar read as a row of bubbles. */
+:root[data-design="glass"] .vmx-header :is(.vmx-theme-btn, .vmx-cmdk-btn, .vmx-streak, .vmx-xp-chip, .vmx-usermenu-trigger, .vmx-back-chip, .vmx-login-btn, .vmx-header-title) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: var(--touch-min); height: var(--touch-min); min-height: var(--touch-min); padding: 0 var(--space-2); box-sizing: border-box;
+  border: 0; border-radius: var(--r-pill); background: transparent; box-shadow: none; color: var(--clr-ink);
+  font-family: inherit; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+:root[data-design="glass"] .vmx-header-right { gap: var(--space-1); flex: 0 0 auto; margin-inline-start: auto; white-space: nowrap; }
+/* The ring round the picture shows how far the level has come, and the chip's own panel the figures. */
+:root[data-design="glass"] .vmx-header :is(.vmx-xp-chip-total, .vmx-xp-chip-progress, .vmx-usermenu-name) { display: none; }
+@media (hover: hover) {
+  :root[data-design="glass"] .vmx-header :is(button.vmx-theme-btn, .vmx-cmdk-btn, .vmx-xp-chip, .vmx-usermenu-trigger, .vmx-back-chip, .vmx-login-btn, .vmx-header-title):hover {
+    background: var(--g-track); transform: none;
   }
 }
-@keyframes vmx-glass-chrome { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  :root[data-design="glass"] .vmx-header-frame::before { animation: none !important; opacity: 1 !important; }
+:root[data-design="glass"] .vmx-header [aria-expanded="true"]:not(.vmx-context-pill) { background: var(--g-track); }
+:root[data-design="glass"] .vmx-header .vmx-streak { padding-inline: 6px; min-width: 0; color: var(--clr-gold-text); }
+:root[data-design="glass"] .vmx-header .vmx-saved-count { font-family: inherit; font-size: 14px; }
+
+/* The corner: the paw on Home, the way back everywhere else. */
+:root[data-design="glass"] .vmx-back-bar.is-in-bar { margin: 0; flex: 0 0 auto; }
+:root[data-design="glass"] .vmx-back-bar.is-in-bar .vmx-back-chip { max-width: none; gap: 0; padding-inline: 4px var(--space-3); margin-inline-start: -12px; }
+:root[data-design="glass"] .vmx-back-chip svg { transition: transform var(--dur-fast) var(--ease-out); }
+@media (hover: hover) { :root[data-design="glass"] .vmx-back-chip:hover svg { transform: translateX(-2px); } }
+:root[data-design="glass"] .vmx-header:has(.is-in-bar) .vmx-logo-btn { display: none; }
+@media (max-width: 1023px) { :root[data-design="glass"] .vmx-header--home .vmx-logo-btn { display: inline-flex; } }
+:root[data-design="glass"] .vmx-back-mochi.is-aside { float: right; margin: 0 0 var(--space-1) var(--space-3); }
+
+/* What is studied: one quiet pill, the year in it lighter than the paper. The pill is drawn 36 px tall
+   inside its 44 px targets. */
+:root[data-design="glass"] .vmx-context-group {
+  position: relative; isolation: isolate; border: 0; background: transparent; box-shadow: none; overflow: visible;
+}
+:root[data-design="glass"] .vmx-context-group::before {
+  content: ""; position: absolute; inset: 4px 0; z-index: -1; border-radius: var(--r-pill); background: var(--g-track);
+}
+:root[data-design="glass"] .vmx-context-pill, :root[data-design="glass"] .vmx-context-pill.is-quiet { background: transparent; border-radius: var(--r-pill); }
+:root[data-design="glass"] .vmx-context-pill.is-quiet { padding-inline-end: 2px; min-width: var(--touch-min); justify-content: flex-end; }
+:root[data-design="glass"] .vmx-context-pill:not(.is-quiet) { padding-inline-start: 6px; }
+:root[data-design="glass"] .vmx-context-sep { width: 0; }
+
+/* The page's title, once it has scrolled out of sight. */
+:root[data-design="glass"] .vmx-header-context { flex: 0 1 auto; flex-wrap: nowrap; gap: var(--space-1); }
+:root[data-design="glass"] .vmx-header .vmx-header-title {
+  min-width: 0; justify-content: flex-start; font-size: var(--text-base); cursor: pointer; animation: vmx-title-in var(--dur) var(--ease-out) backwards;
+}
+.vmx-header-title > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.7; }
+@keyframes vmx-title-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* The account closes the row on every screen: the picture, the level as a ring round it. */
+:root[data-design="glass"] .vmx-header .vmx-usermenu-trigger { padding: 0 var(--space-2) 0 6px; gap: var(--space-2); }
+:root[data-design="glass"] .vmx-usermenu-face { width: 32px; height: 32px; font-size: 16px; background: var(--g-track); --vmx-level: 0%; }
+:root[data-design="glass"] .vmx-usermenu-face[style]::before {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%;
+  background: conic-gradient(var(--clr-sage) var(--vmx-level), var(--g-track) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+}
+
+/* A wide screen has room for the search field itself, drawn like the pill of what is studied. */
+@media (min-width: 1200px) {
+  :root[data-design="glass"] .vmx-header .vmx-cmdk-btn, :root[data-design="glass"] .vmx-header .vmx-cmdk-btn:hover {
+    position: relative; isolation: isolate; width: 300px; justify-content: flex-start; gap: var(--space-2);
+    padding-inline: var(--space-3) 10px; margin-inline: var(--space-2) var(--space-1); background: transparent; color: var(--clr-ink-soft); font-weight: 400;
+  }
+  :root[data-design="glass"] .vmx-header .vmx-cmdk-btn::before { content: ""; position: absolute; inset: 4px 0; z-index: -1; border-radius: var(--r-pill); background: var(--g-track); }
+  :root[data-design="glass"] .vmx-header .vmx-cmdk-btn:hover { color: var(--clr-ink); }
+  :root[data-design="glass"] .vmx-header .vmx-cmdk-text { display: inline; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: start; line-height: 1.7; }
+}
+@media (max-width: 1199px) {
+  :root[data-design="glass"] .vmx-header .vmx-cmdk-kbd { display: none; }
+  /* The lone glass opens the row on every page, so that a page more or less moves it nowhere. */
+  :root[data-design="glass"] .vmx-header .vmx-cmdk-btn { order: -1; }
+}
+
+@media (max-width: 1023px) {
+  /* The title takes the place of what is studied; scrolling up, or a tap on it, brings that back. */
+  :root[data-design="glass"] .vmx-header.has-title .vmx-context-group { display: none; }
+  :root[data-design="glass"] .vmx-header.has-title .vmx-header-context { flex: 1 1 auto; }
+  /* Home's own field does the searching until it has scrolled away. The button keeps its place, left of
+     the others, so nothing moves when it comes. */
+  :root[data-design="glass"] .vmx-header--home .vmx-cmdk-btn { display: inline-flex; visibility: hidden; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+  :root[data-design="glass"] .vmx-header--home.is-field-gone .vmx-cmdk-btn { visibility: visible; opacity: 1; }
+}
+@media (max-width: 600px) {
+  :root[data-design="glass"] .vmx-header-right { gap: 0; }
+  :root[data-design="glass"] .vmx-back-bar.is-in-bar .vmx-back-chip, :root[data-design="glass"] .vmx-header--home .vmx-logo-btn { width: var(--touch-min); padding-inline: 0; margin-inline-start: -10px; flex: 0 0 auto; }
+  /* The arrow's tip on the page's own left edge, as the paw stands on Home. */
+  :root[data-design="glass"] .vmx-back-bar.is-in-bar .vmx-back-chip { margin-inline: -16px 6px; }
+  :root[data-design="glass"] .vmx-back-bar.is-in-bar .vmx-back-chip span { display: none; }
+  :root[data-design="glass"] .vmx-header .vmx-usermenu-trigger { padding: 0; margin-inline-end: -6px; }
+  :root[data-design="glass"] .vmx-usermenu-caret { display: none; }
+  /* A sub-page keeps two tools beside its title: search and the account, whose menu holds the theme. */
+  :root[data-design="glass"] .vmx-header:not(.vmx-header--home) .vmx-saved-btn,
+  :root[data-design="glass"] .vmx-header.is-signed-in .vmx-theme-wrap > .vmx-theme-btn { display: none; }
+  :root[data-design="glass"] .vmx-header.is-signed-in .vmx-theme-wrap { position: static; }
+}
+@media (max-width: 340px) {
+  /* The smallest phone has room for the period beside two tools, and on Home for the year alone. */
+  :root[data-design="glass"] .vmx-header.is-signed-in:not(.vmx-header--home) .vmx-context-label:not(.is-long) { display: inline; }
+  :root[data-design="glass"] .vmx-header--home .vmx-context-pill:not(.is-quiet) { justify-content: flex-start; }
 }
 
 :root[data-vmx-appearance-transition]::view-transition-group(root) { animation: none; }
@@ -443,7 +537,7 @@
   }
   :root[data-design="glass"] .vmx-digit-changed,
   :root[data-design="glass"] :is(.vmx-skeleton, .vmx-omni-shimmer, .vm-skeleton-avatar, .vm-loader-skeleton i),
-  :root[data-design="glass"] .vmx-header-frame::before,
+  :root[data-design="glass"] .vmx-header .vmx-header-title,
   :root[data-vmx-appearance-transition]::view-transition-old(root),
   :root[data-vmx-appearance-transition]::view-transition-new(root) { animation: none; }
 }

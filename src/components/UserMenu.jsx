@@ -14,11 +14,14 @@ import { useState, useEffect, useRef } from 'react';
 import { useDropdownAnchor } from '../hooks/useDropdownAnchor.js';
 import NavIcon from './NavIcon.jsx';
 
-export default function UserMenu({ profile, onLogout, onGroups, onLeaderboard, onAccount }) {
+// `level` ({ level, total, pct, left }) is what the level chip read (XpChip): a ring round the picture on
+// every width, a line in the menu. `onAppearance` opens the theme panel, which has no button of its own on
+// a phone's sub-pages.
+export default function UserMenu({ profile, level = null, onLogout, onGroups, onLeaderboard, onAccount, onAppearance }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const triggerRef = useRef(null);
-  const USER_MENU_W = 200;
+  const USER_MENU_W = 248;
   const anchorSide = useDropdownAnchor(ref, open, USER_MENU_W);
 
   useEffect(() => {
@@ -38,7 +41,7 @@ export default function UserMenu({ profile, onLogout, onGroups, onLeaderboard, o
   }, [open]);
 
   return (
-    <div ref={ref} style={{ position: 'relative' }}>
+    <div ref={ref} className="vmx-usermenu">
       <button
         ref={triggerRef}
         className="vmx-usermenu-trigger"
@@ -46,20 +49,8 @@ export default function UserMenu({ profile, onLogout, onGroups, onLeaderboard, o
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`บัญชี ${shownName(profile.username)}`}
-        style={{
-          all: 'unset', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
-          padding: '6px 12px 6px 6px', borderRadius: 999,
-          // A finger's 44 px. The name has a fixed width (below), so the pill
-          // keeps its size when the profile replaces the stand-in name.
-          boxSizing: 'border-box', minHeight: 'var(--touch-min)',
-          background: open ? 'var(--clr-surface-2)' : 'var(--clr-surface)',
-          border: '1px solid var(--clr-border)',
-          fontSize: 14, fontWeight: 600,
-          color: 'var(--clr-ink)',
-          transition: 'background 0.12s',
-        }}
       >
-        <span style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--clr-surface-2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>
+        <span className="vmx-usermenu-face" style={level ? { '--vmx-level': `${level.pct}%` } : undefined}>
           {shownPicture(profile.avatar_emoji)}
         </span>
         {/* Hidden below 600px (see styles.css): signed in with a long name on
@@ -69,10 +60,10 @@ export default function UserMenu({ profile, onLogout, onGroups, onLeaderboard, o
             reaches assistive tech through the button's aria-label. */}
         {/* The slot keeps its width so the header does not move when the name arrives; a short
             name sits in its middle instead of leaving an empty run before the arrow. */}
-        <span className="vmx-usermenu-name" style={{ width: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: 'center' }} title={shownName(profile.username)}>
+        <span className="vmx-usermenu-name" title={shownName(profile.username)}>
           {shownName(profile.username)}
         </span>
-        <span className="vmx-usermenu-caret" style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>{open ? '▴' : '▾'}</span>
+        <span className="vmx-context-caret vmx-usermenu-caret" aria-hidden="true" />
       </button>
 
       {open && (
@@ -83,6 +74,8 @@ export default function UserMenu({ profile, onLogout, onGroups, onLeaderboard, o
           background: 'var(--clr-surface)', border: '1px solid var(--clr-border)',
           borderRadius: 12, boxShadow: 'var(--shadow-md)',
           minWidth: USER_MENU_W, maxWidth: 'calc(100vw - 24px)',
+          // A phone on its side is shorter than the menu: it scrolls, or the way out would be off the screen.
+          maxHeight: 'calc(100dvh - 72px)', overflowY: 'auto', overscrollBehavior: 'contain',
           padding: 6, zIndex: 20,
         }}>
           {/* The header block doubles as the way into the profile — it is
@@ -106,7 +99,7 @@ export default function UserMenu({ profile, onLogout, onGroups, onLeaderboard, o
                 </span>
                 <span aria-hidden="true" style={{ color: 'var(--clr-ink-soft)', fontSize: 12 }}>›</span>
               </div>
-              <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 3 }}>ชื่อ รูป การเข้าสู่ระบบ และข้อมูลของคุณ</div>
+              <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 3, textWrap: 'balance' }}>ชื่อ รูป การเข้าสู่ระบบ และข้อมูลของคุณ</div>
             </button>
           ) : (
             <div style={{ padding: '8px 12px', borderBottom: '1px solid var(--clr-border)', marginBottom: 4 }}>
@@ -118,11 +111,21 @@ export default function UserMenu({ profile, onLogout, onGroups, onLeaderboard, o
               </div>
             </div>
           )}
+          {level && (
+            <div className="vmx-usermenu-level">
+              <span>{`เลเวล ${level.level}`}</span>
+              <span className="vmx-usermenu-level-left">{`อีก ${level.left.toLocaleString()} XP ขึ้นเลเวล ${level.level + 1}`}</span>
+              <span className="vmx-usermenu-level-bar" aria-hidden="true"><i style={{ width: `${level.pct}%` }} /></span>
+            </div>
+          )}
           {onGroups && (
             <MenuItem icon="users" onClick={() => { setOpen(false); onGroups(); }}>กลุ่มติว</MenuItem>
           )}
           {onLeaderboard && (
             <MenuItem icon="trophy" onClick={() => { setOpen(false); onLeaderboard(); }}>อันดับคะแนน</MenuItem>
+          )}
+          {onAppearance && (
+            <MenuItem icon="sun" onClick={() => { setOpen(false); onAppearance(); }}>หน้าตาแอปและภาษา</MenuItem>
           )}
           {/* Until now the only route to this screen was the ⌘K palette — a
               shortcut most students never learn and cannot press on a phone.
@@ -146,7 +149,7 @@ function MenuItem({ icon, children, onClick, danger }) {
       onClick={onClick}
       style={{
         all: 'unset', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10,
-        width: '100%', boxSizing: 'border-box', padding: '8px 12px',
+        width: '100%', boxSizing: 'border-box', padding: '8px 12px', minHeight: 'var(--touch-min)',
         borderRadius: 8, fontSize: 14,
         color: danger ? 'var(--clr-rose-text)' : 'var(--clr-ink)',
         transition: 'background 0.1s',

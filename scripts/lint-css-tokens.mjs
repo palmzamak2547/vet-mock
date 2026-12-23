@@ -32,7 +32,7 @@ const STYLESHEETS = ['src/styles.css', 'src/styles-landing.css', 'src/styles-wik
 // The glass overlay supplies tokens and is also checked for bad references.
 const TOKEN_DEFINITIONS = [
   ...STYLESHEETS, 'src/styles-glass-shell.css', 'src/styles-glass.css', 'src/styles-bench.css',
-  'src/styles-heatmap.css', 'src/styles-summary.css', 'src/styles-wrap.css',
+  'src/styles-heatmap.css', 'src/styles-summary.css', 'src/styles-wrap.css', 'src/styles-pdf-ink.css',
 ];
 
 function definedTokens() {

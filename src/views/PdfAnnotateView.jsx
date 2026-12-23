@@ -63,6 +63,7 @@ import TapeLayer from '../components/TapeLayer.jsx';
 import { TAPE_COLORS, isTape, makeTape } from '../lib/tape.js';
 import TextNoteEditor from '../components/TextNoteEditor.jsx';
 import { makeTextNote, textNoteAt } from '../lib/textnote.js';
+import '../styles-pdf-ink.css';
 import NotebookShelf, { NOT_SAVED } from '../components/NotebookShelf.jsx';
 import { reportFailure } from '../lib/report-failure.js';
 import { buildNotebookPdf, notebookKey, updateNotebook, NOTEBOOK_MAX_PAGES } from '../lib/notebook.js';
@@ -769,7 +770,9 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
-        if (Date.now() < suppressScrollSync.current || zoomAnchorRef.current?.landing) return;
+        // Before the deck stands at the page it opens at, the top of the column is not what is read: the
+        // counter said 1 for a moment, and a turn of the page then went to 2.
+        if (resumeTo.current || Date.now() < suppressScrollSync.current || zoomAnchorRef.current?.landing) return;
         const mid = wrap.scrollTop + wrap.clientHeight * 0.35;
         let best = 1;
         for (const el of wrap.querySelectorAll('[data-page]')) {
@@ -2298,7 +2301,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
     const fail = (e) => setError(thaiError(e, 'เปิดไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง'));
     return (
       <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
-        <BackBar onBack={onExit || goHome} label={onExit ? exitLabel : 'หน้าแรก'} subtitle="คลังเอกสาร" />
+        <BackBar onBack={onExit || goHome} label={onExit ? exitLabel : 'หน้าแรก'} />
         <div className="vmx-doc-opening">
           <h1>{shown.title ? displayDocTitle(shown.title) : 'เอกสารจากคลัง'}</h1>
           {error ? (
@@ -2338,7 +2341,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   if (!pdfDoc) {
     return (
       <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', width: '100%', maxWidth: 720, marginInline: 'auto' }}>
-        <BackBar onBack={onExit || goHome} label={onExit ? exitLabel : 'หน้าแรก'} subtitle="เขียนทับ PDF" />
+        <BackBar onBack={onExit || goHome} label={onExit ? exitLabel : 'หน้าแรก'} />
         <div style={{ paddingBottom: 24, width: '100%' }}>
           <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)' }}>
             สไลด์บรรยาย และตำรา

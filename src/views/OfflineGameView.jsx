@@ -13,18 +13,13 @@
 // existing back-button and View Transitions plumbing for free.
 // ──────────────────────────────────────────────────────────────────
 import OfflineGame from '../components/OfflineGame.jsx';
+import BackBar from '../components/BackBar.jsx';
 
 export default function OfflineGameView({ goBack, online, backToRest = false }) {
   return (
-    <div className="vmx-page" style={{ padding: '24px 0 48px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-        <button
-          className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-          onClick={goBack}
-          aria-label={backToRest ? 'กลับไปหน้าพักใจ' : 'กลับหน้าแรก'}
-        >
-          ← กลับ
-        </button>
+    <div className="vmx-page" style={{ padding: '0 0 48px' }}>
+      <BackBar onBack={goBack} label={backToRest ? 'พักใจ' : 'หน้าแรก'} mochi={false} />
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', marginBottom: 16 }}>
         <div style={{ fontSize: 14, color: online ? 'var(--clr-right-text)' : 'var(--clr-rose-text)' }}>
           {online ? '● ออนไลน์' : '● ออฟไลน์'}
         </div>

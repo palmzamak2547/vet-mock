@@ -94,6 +94,21 @@ test('a link to page 40 of a long slide deck opens page 40, at its top, and keep
   })).toBe(41);
 });
 
+test('a deck that opens at a page says that page from the first moment', async ({ page }) => {
+  await prepare(page, { deck: pdf(400, '720 540') });
+  await page.addInitScript(() => {
+    window.__said = [];
+    setInterval(() => {
+      const n = [...document.querySelectorAll('strong')].map((e) => e.textContent.trim()).find((t) => /^\d+$/.test(t));
+      if (n && window.__said.at(-1) !== n && document.querySelector('[data-page]')) window.__said.push(n);
+    }, 4);
+  });
+  await page.goto(`/app/tools/pdf?doc=${DECK}&page=40`);
+  await expect(ready(page, 40)).toBeVisible();
+  await expect.poll(() => page.locator('[data-page]:not([data-sized])').count(), { timeout: 30_000 }).toBe(0);
+  expect(await page.evaluate(() => window.__said)).toEqual(['40']);
+});
+
 test('turning the page while a linked deck is still being measured goes to that page', async ({ page }) => {
   await prepare(page, { deck: pdf(400, '720 540') });
   // Two taps made in the page itself: one before the deck has landed on page 40, one as soon as it stands at

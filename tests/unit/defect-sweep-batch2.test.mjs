@@ -22,7 +22,7 @@ test('what arrives late in the header sits left of search, and the account name 
   for (const late of ['<XpChip', 'vmx-streak', 'vmx-saved-btn']) {
     assert.ok(right.indexOf(late) >= 0 && right.indexOf(late) < search, `${late} comes before the search button`);
   }
-  assert.match(read('src/components/UserMenu.jsx'), /className="vmx-usermenu-name" style=\{\{ width: 100,/);
+  assert.match(rule(read('src/styles.css'), '\n.vmx-usermenu-name'), /width: 100px;/);
   assert.match(read('src/styles.css'), /\.vmx-header-right \{ display: flex; flex: 1 1 0; justify-content: flex-end;/);
 });
 
@@ -55,7 +55,7 @@ test('rail rows, the account pill and the PDF tools are a finger tall', () => {
   const css = read('src/styles.css');
   assert.match(rule(css, '.vmx-pdf-tool'), /height: var\(--touch-min\);/);
   assert.match(rule(css, '  .vmx-nav-row.is-secondary'), /min-height: var\(--touch-min\);/);
-  assert.match(read('src/components/UserMenu.jsx'), /minHeight: 'var\(--touch-min\)'/);
+  assert.match(rule(css, '\n.vmx-usermenu-trigger'), /min-height: var\(--touch-min\);/);
 });
 
 test('a month name is dropped when the next follows within four weeks', () => {

@@ -26,16 +26,19 @@ const nameOf = (username) => {
   return { attrs: span[1], text: span[2] };
 };
 
+const css = readFileSync(new URL('../../src/styles.css', import.meta.url), 'utf8');
+const slot = css.match(/^\.vmx-usermenu-name \{([^}]*)\}/m)?.[1] || '';
+
 test('a short name sits in the middle of its slot, which keeps its width', () => {
-  const { attrs, text } = nameOf('palm');
+  const { text } = nameOf('palm');
   assert.equal(text, 'palm');
-  assert.match(attrs, /width:100px/);
-  assert.match(attrs, /text-align:center/);
+  assert.match(slot, /width: 100px/);
+  assert.match(slot, /text-align: center/);
 });
 
 test('a long name cut by its slot is still shown whole on pointing at it', () => {
   const long = 'สมาชิกที่มีชื่อยาวมากจริงๆ';
   const { attrs } = nameOf(long);
-  assert.match(attrs, /text-overflow:ellipsis/);
+  assert.match(slot, /text-overflow: ellipsis/);
   assert.ok(attrs.includes(`title="${long}"`));
 });
