@@ -1634,6 +1634,16 @@
   }
 }
 
+/* Five columns of the sample file on a phone: the usual 12 px beside each cut the last letters of a cell. */
+@media (max-width: 430px) {
+  .rs-l-table :is(th, td) {
+    padding-inline: 6px;
+  }
+  .rs-l-table :is(th, td):first-child {
+    padding-left: 12px;
+  }
+}
+
 /* 320 px: the header keeps the mark, both words of the wordmark and the menu button on one line. */
 @media (max-width: 360px) {
   .rs-l-header {
@@ -1648,5 +1658,12 @@
   }
   .rs-l-brand .rs-l-wordmark-sub {
     font-size: 11px;
+  }
+  .rs-l-table :is(th, td, td.rs-mono) {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .rs-l-table :is(th, td):first-child {
+    padding-left: 10px;
   }
 }
