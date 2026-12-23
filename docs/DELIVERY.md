@@ -49,7 +49,9 @@ The pictures on pull requests, the nightly look and the sweeps read that row; th
 3. How to build it for pictures, in `BUILDS` (`scripts/screens.mjs`).
 4. Its first pages, in `STEPS` (`scripts/live-check.mjs`), and its Vercel project in `ENVIRONMENTS` (`scripts/rollback.mjs`).
 
-The unit suite fails until 1, 2 and 4 are done.
+5. `<!--boot-guard-->` above the app's script in its `index.html`, `bootGuard()` in its `vite.config.js` (inline only where its policy allows it), and `reloadLost` in its error screen (`src/lib/family`): what a student sees when a file is lost on the way.
+
+The unit suite fails until 1, 2, 4 and 5 are done.
 
 ## How long it takes
 

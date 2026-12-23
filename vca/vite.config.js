@@ -1,7 +1,8 @@
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, transformWithEsbuild } from 'vite';
 import react from '@vitejs/plugin-react';
 import { sharedAssets } from './build/shared-assets.mjs';
+import { bootGuard } from '../src/lib/family/boot-guard-plugin.mjs';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const repoSrc = here('../src');
@@ -30,7 +31,7 @@ function liveCounts() {
 // scripts/build-bank.mjs before dev and build; nothing under ../src is ever written.
 export default defineConfig(async () => ({
   root: here('.'),
-  plugins: [react(), await sharedAssets({ repoPublic, appDir: here('.') }), liveCounts()],
+  plugins: [react(), bootGuard({ transform: transformWithEsbuild }), await sharedAssets({ repoPublic, appDir: here('.') }), liveCounts()],
   resolve: {
     alias: { '@vetmock': repoSrc },
     // ../src/lib/richtext.jsx imports react; resolve it from this app, never the repo root.
