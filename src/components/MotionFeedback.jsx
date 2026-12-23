@@ -13,7 +13,7 @@ export function useMotionFeedback(effect, signal) {
     const scope = createScope(target, { quiet: reduced });
     owner.current = scope;
     // The new design keeps a timed paper still; its own CSS press carries the change.
-    if (!document.querySelector('[data-design=glass] [data-vmx-timed]') && previous.current?.target === target && previous.current.signal !== signal) playFeedback(target, effect, { scope });
+    if (!document.documentElement.matches('[data-design=glass][data-vmx-timed]') && previous.current?.target === target && previous.current.signal !== signal) playFeedback(target, effect, { scope });
     previous.current = { target, signal };
     return () => { scope.destroy(); if (owner.current === scope) owner.current = null; };
     // Preference changes cancel the existing effect without replaying it.

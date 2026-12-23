@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import QuestionComponent, { typedChecked } from '../components/Question.jsx';
 import ExamClock from '../components/ExamClock.jsx';
@@ -128,9 +128,17 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
     setConfirmExit(true);
   };
 
+  // A timed paper stands still. The mark is on the root, not found from there with :has(): that made the browser
+  // style the whole page again for every node put into any page (tests/e2e/restyle-scope.spec.js).
+  useLayoutEffect(() => {
+    if (!useTimer) return undefined;
+    document.documentElement.setAttribute('data-vmx-timed', '');
+    return () => document.documentElement.removeAttribute('data-vmx-timed');
+  }, [useTimer]);
+
   return (
     <>
-      <div className="vmx-exam-top" data-vmx-timed={useTimer ? '' : undefined}>
+      <div className="vmx-exam-top">
         <div className="vmx-exam-top-left">
         {goHome && (
           <button
