@@ -57,7 +57,7 @@ function Body({ q }) {
   if (q.type === 'mcq') {
     return (
       <ol className="vmx-paper-opts">
-        {(q.options || []).map((o, i) => <li key={i} data-letter={LETTERS[i]}>{o}</li>)}
+        {(q.options || []).map((o, i) => String(o ?? '').trim() && <li key={i} data-letter={LETTERS[i]}>{o}</li>)}
       </ol>
     );
   }

@@ -123,12 +123,7 @@ export default function FeedbackView({ goHome, user, profile, prefill, clearPref
 
       <div className="vmx-config-panel">
         {draftRestored && status !== 'success' && (
-          <div
-            role="status"
-            style={{ padding: 10, borderRadius: 8, background: 'var(--clr-surface-2)', border: '1px solid var(--clr-border)', fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 16 }}
-          >
-            📝 กู้คืนข้อความที่พิมพ์ค้างไว้จากครั้งก่อนให้แล้ว แก้ต่อหรือส่งได้เลย
-          </div>
+          <p className="vmx-draft-kept" role="status">กู้คืนข้อความที่พิมพ์ค้างไว้จากครั้งก่อนให้แล้ว แก้ต่อหรือส่งได้เลย</p>
         )}
 
         {status === 'success' && (
