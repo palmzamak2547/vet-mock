@@ -1608,7 +1608,8 @@
   .rs-landing *,
   .rs-landing *::before,
   .rs-landing *::after {
-    transition-duration: 1ms !important;
+    transition-duration: 0s !important; /* at 1ms every element had a transition and showed its old look for a frame */
+    transition-delay: 0s !important;
   }
 }
 

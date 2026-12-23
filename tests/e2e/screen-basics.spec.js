@@ -178,3 +178,21 @@ for (const design of ['glass', 'classic']) {
     expect(room).toBeGreaterThanOrEqual(8);
   });
 }
+
+// "Reduce motion" gave every element a transition of .01 ms, so a change of view first drew the last view's width.
+test.describe('with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+  test('a change of width shows at once', async ({ page, context }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page, context, '/app/progress');
+    await expect(page.locator('main.vmx-main--wide')).toBeVisible();
+    const [wide, narrow, settled] = await page.evaluate(async () => {
+      const main = document.querySelector('main'); const before = main.offsetWidth;
+      main.classList.remove('vmx-main--wide'); const at = main.offsetWidth;
+      await new Promise((done) => { setTimeout(done, 300); });
+      return [before, at, main.offsetWidth];
+    });
+    expect(settled).toBeLessThan(wide);
+    expect(narrow).toBe(settled);
+  });
+});

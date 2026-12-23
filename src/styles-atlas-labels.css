@@ -43,8 +43,8 @@
   left: 0;
   top: 0;
   /* Names follow the model every frame and are measured as they change shape.
-     Reduced motion turns every change into a 0.01ms transition, and a name
-     read mid-change was placed without its padding: they never transition. */
+     A name read in the middle of a change is placed without its padding:
+     they never transition. */
   transition: none;
   z-index: 1;
   display: inline-flex;

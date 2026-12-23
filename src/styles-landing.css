@@ -1132,8 +1132,8 @@ html.lp-vt-fade::view-transition-new(root) { animation: lp-vt-in .32s ease .06s 
    ================================================================ */
 @media (prefers-reduced-motion: reduce) {
   .lp-reveal, .lp-in, .lp-w-in, .lp-mark, .lp-roll-strip, .lp-qcard, .lp-film img, .lp-film-zoom,
-  .lp-bar-track span, .lp-card, .lp-deck span, .lp-how-panel, .lp-chip, .lp-tile, .lp-subject, .lp-opt { transition-duration: .001ms !important; transition-delay: 0s !important; }
-  .lp-mobile-menu, .lp-root a.lp-mobile-menu-link { transition-duration: .001ms !important; transition-delay: 0s !important; transform: none !important; opacity: 1; }
+  .lp-bar-track span, .lp-card, .lp-deck span, .lp-how-panel, .lp-chip, .lp-tile, .lp-subject, .lp-opt { transition-duration: 0s !important; transition-delay: 0s !important; }
+  .lp-mobile-menu, .lp-root a.lp-mobile-menu-link { transition-duration: 0s !important; transition-delay: 0s !important; transform: none !important; opacity: 1; }
   /* The marquee stops and wraps into a plain list of every subject. */
   .lp-marquee-track { animation: none; width: auto; }
   .lp-marquee-run { flex-wrap: wrap; justify-content: center; padding: 0 var(--lp-gutter); }

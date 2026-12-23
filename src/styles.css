@@ -4036,12 +4036,16 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   .vmx-subject-grid, .vmx-feature-grid { grid-template-columns: 1fr; }
 }
 
-/* Reduce motion for users who prefer it */
+/* Reduce motion for users who prefer it. Transitions go to 0s, never to a hair above it: the default
+   transition-property is "all", so any duration gives every element a transition, and each change read
+   its old value for a frame or two (a new view stood at the last view's width, then jumped to its own).
+   Nothing waits for transitionend. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
@@ -5519,7 +5523,7 @@ body.vmx-reading .vmx-pdf-body {
    CSS animations without hiding any answer, progress value or navigation. */
 :root[data-vmx-motion=quiet] *, :root[data-vmx-motion=off] *,
 :root[data-vmx-motion=quiet] *::before, :root[data-vmx-motion=off] *::before,
-:root[data-vmx-motion=quiet] *::after, :root[data-vmx-motion=off] *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0ms !important; scroll-behavior: auto !important; }
+:root[data-vmx-motion=quiet] *::after, :root[data-vmx-motion=off] *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
 :root[data-vmx-motion=quiet] .vmx-burst, :root[data-vmx-motion=off] .vmx-burst { display: none; }
 @media (max-width: 500px) {
   .vmx-motion-settings-body { grid-template-columns: minmax(0, 1fr); }
