@@ -13,7 +13,8 @@ const SR = readFileSync(new URL('../../src/views/SRSessionView.jsx', import.meta
 
 test('every session header prints the selected scheduler due date', () => {
   const headers = SR.match(/ถึงรอบ \{[^}]*\}\}?/g) || [];
-  assert.equal(headers.length, 3, 'image-occlusion, cloze and the default card each have one header');
+  assert.equal(headers.length, 1, 'one header, written once');
+  assert.equal(SR.match(/\{cardHead\}/g)?.length, 3, 'image-occlusion, cloze and the default card each draw it');
   for (const header of headers) {
     assert.equal(header, 'ถึงรอบ {fmtDate(dueAt(currentCard, scheduler))}', `header reads: ${header}`);
   }

@@ -1,25 +1,8 @@
 import { useMemo, useCallback, useRef, useEffect, useState } from 'react';
 import { RichText } from '../lib/richtext.jsx';
 import { uiText, useShownLang } from '../lib/ui-lang.js';
+import { mulberry32, optionSeed } from '../lib/option-shuffle.js';
 import { useRevealTiming, RevealTimingToggle, REVEAL_ROW, explainParagraphFor } from './AnswerReveal.jsx';
-
-const SESSION_SEED = (() => {
-  try {
-    if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
-      const b = new Uint32Array(1); crypto.getRandomValues(b); return b[0];
-    }
-  } catch {}
-  return ((Date.now() & 0xffffffff) ^ (Math.random() * 0xffffffff)) >>> 0;
-})();
-
-function mulberry32(a) {
-  return function () {
-    a |= 0; a = (a + 0x6D2B79F5) | 0;
-    let t = a; t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 function shuffledRights(q) {
   const pool = [
@@ -30,7 +13,7 @@ function shuffledRights(q) {
   const idNum = Number.isFinite(q.id)
     ? q.id
     : Array.from(String((q.subject || '') + ':' + (q.id || ''))).reduce((h, ch) => ((h * 31) + ch.charCodeAt(0)) >>> 0, 0);
-  const rand = mulberry32((idNum ^ SESSION_SEED) >>> 0);
+  const rand = mulberry32((idNum ^ optionSeed()) >>> 0);
   const a = pool.slice();
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));

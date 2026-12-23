@@ -110,4 +110,7 @@ test('the exam header stays at 71 px (72 at most) at 390px', async ({ page, cont
   await startAnyExam(page, context, 390);
   const h = await page.evaluate(() => document.querySelector('.vmx-exam-top').getBoundingClientRect().height);
   expect(h).toBeLessThanOrEqual(72);
+  // The clock or the score stands below; ออก, the position and ไทย/EN share the line above it.
+  const mids = await page.evaluate(() => ['.vmx-exam-top-left button', '.vmx-progress', '.vmx-lang-btn'].map((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return r.top + r.height / 2; }));
+  expect(Math.max(...mids) - Math.min(...mids)).toBeLessThanOrEqual(1);
 });

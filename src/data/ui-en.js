@@ -3225,6 +3225,7 @@ export default {
   "โบนัส +{a} XP": "Bonus +{a} XP",
   "ใบ)": "cards)",
   "ใบ": "cards",
+  "ใบที่": "Card",
   "ใบ จำได้": "cards, remembered",
   "ใบที่ค้างนานสุดมาก่อน": "Most overdue cards first",
   "ใบที่ {a} จาก {b}": "Card {a} of {b}",

@@ -151,6 +151,7 @@ export function installDom() {
     removeEventListener() {},
     location: { protocol: 'file:', href: 'file:///', origin: 'null' },
     requestAnimationFrame: () => 0,
+    scrollTo() {},
     cancelAnimationFrame() {},
     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
   };

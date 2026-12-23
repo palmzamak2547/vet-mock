@@ -1410,6 +1410,10 @@ html, body {
   font-weight: 700;
   line-height: 1.25;
 }
+.vmx-next-actions-minutes { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; font-size: 14px; white-space: nowrap; }
+.vmx-next-actions-minutes select { min-height: 44px; padding: 4px 7px; border-radius: 8px; background: var(--clr-surface); color: var(--clr-ink); }
+/* Beside each other they left the title a third of a phone, and both broke mid-phrase. */
+@media (min-width: 360px) and (max-width: 480px) { .vmx-next-actions-minutes { flex-direction: column; align-items: stretch; gap: 2px; } }
 .vmx-next-actions-note {
   max-width: 32ch;
   color: var(--clr-ink-soft);
@@ -2516,6 +2520,7 @@ html.dark .vmx-panic-scrim {
   .vmx-exam-top-right { grid-area: right; }
 }
 .vmx-progress {
+  white-space: nowrap;
   font-family: var(--vmx-mono);
   font-variant-numeric: tabular-nums;
   font-size: 14px;
@@ -2530,6 +2535,10 @@ html.dark .vmx-panic-scrim {
   border: 1px solid var(--clr-border);
   box-shadow: var(--shadow-sm);
 }
+/* The review card's own header: the position on the left, the day it came due on the right. In the exam's three
+   columns the position had a third of a phone, and "1 / 25" broke over four lines. */
+.vmx-sr-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
+.vmx-sr-due { font-size: 14px; color: var(--clr-ink-soft); }
 .vmx-progress strong { color: var(--clr-ink); font-size: 16px; font-weight: 700; }
 .vmx-progress-case { font-size: 14px; font-weight: 700; color: var(--clr-ink-soft); }
 .vmx-timer { font-family: var(--vmx-mono); font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; padding: 6px 14px; border-radius: 999px; background: var(--clr-surface); border: 1px solid var(--clr-border); color: var(--clr-ink); box-shadow: var(--shadow-sm); }
@@ -3694,6 +3703,11 @@ html.dark .vmx-panic-scrim {
 .vmx-flashcard .front { font-size: 20px; line-height: 1.5; color: var(--clr-ink); }
 .vmx-flashcard .back { font-size: 17px; line-height: 1.5; color: var(--clr-ink); border-top: 1px dashed var(--clr-border); padding-top: 20px; margin-top: 20px; }
 .vmx-flashcard .back .answer { font-family: var(--vmx-display); font-weight: 600; font-size: 22px; color: var(--clr-sage-text); margin-bottom: 12px; }
+/* An explanation is read, not glanced at: from the left edge, upright, at the size and leading of the exam's own. Centred
+   and slanted, its lists had a dash floating at a different place on every line. */
+.vmx-flashcard .back .vmx-sr-explain { text-align: left; font-size: 15px; line-height: 1.65; color: var(--clr-ink-soft); }
+.vmx-flashcard .back .vmx-sr-explain .w { line-height: 1.65; }
+@media (max-width: 640px) { .vmx-flashcard { padding: 28px 18px; } }
 
 .vmx-form-group { margin-bottom: 16px; }
 .vmx-form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--clr-ink); }
@@ -5595,7 +5609,8 @@ body.vmx-reading .vmx-pdf-body {
 @media (prefers-reduced-motion: reduce) { .vmx-res-step.is-paced, .vmx-res-thumb.is-paced { animation: none; } }
 
 /* The day count after the first set of a day (StreakMoment). */
-.vmx-streak-moment { display: flex; align-items: center; gap: 12px; margin: 0 auto 16px; max-width: 480px; padding: 12px 16px; border: 1px solid var(--clr-gold); border-radius: var(--r-lg); background: var(--clr-surface); }
+/* As wide as the cards above it: an auto margin in the results column shrinks a card to its words. */
+.vmx-streak-moment { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--clr-gold); border-radius: var(--r-lg); background: var(--clr-surface); }
 .vmx-streak-moment-flame { display: inline-flex; flex: 0 0 auto; color: var(--clr-gold-text); }
 .vmx-streak-moment-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .vmx-streak-moment-text strong { font-size: 16px; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
@@ -5616,7 +5631,7 @@ body.vmx-reading .vmx-pdf-body {
 @media print { .vmx-streak-moment { display: none; } }
 
 /* A daily reminder (ReminderPicker): pick a time, add it to a calendar. */
-.vmx-reminder-offer { display: flex; flex-direction: column; gap: 10px; margin: 0 auto 16px; max-width: 480px; padding: 14px 16px; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); }
+.vmx-reminder-offer { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); }
 .vmx-reminder-offer > strong { font-size: 16px; color: var(--clr-ink); }
 .vmx-reminder-offer > .vmx-btn { align-self: flex-start; min-height: 44px; }
 /* The offer is one row until the student asks for the times. */
@@ -6546,7 +6561,9 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-progress-case { font-family: var(--vmx-sans); letter-spacing: 0; }
 .vmx-progress-map { display: inline-flex; align-items: center; color: var(--clr-ink-soft); margin-left: 2px; }
 @media (max-width: 640px) {
-  .vmx-exam-top { margin-bottom: 12px; }
+  /* The clock or the score wraps to a line of its own on the right. Centred against that taller
+     group, ออก and the position hung between its two lines; from the top, all four share the first. */
+  .vmx-exam-top { margin-bottom: 12px; align-items: start; }
   /* Previous and next in one row at the bottom of the screen: the next
      question is one thumb away under the answer and under the explanation.
      Fitts: the frequent action gets the wider target. */
@@ -7736,7 +7753,7 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 }
 /* Keyboard shortcuts mean nothing on a touch screen; the hint was also
    dimmed with opacity, under the contrast floor. */
-@media (hover: none) and (pointer: coarse) { .vmx-player-kbd-hint { display: none; } }
+@media (hover: none) and (pointer: coarse) { .vmx-player-kbd-hint, .vmx-key-hint { display: none; } }
 
 /* Timetable and exams (ตารางเรียนและสอบ). */
 /* The month in Thai (พ.ย.), not "NOV" in the mono face. */

@@ -783,14 +783,26 @@ export function streakShown(streakData, now = Date.now(), history = null) {
 }
 
 /** The run of days with an answer that ends today, or yesterday when today has none yet. */
-function streakFromDays(history, now) {
-  if (!Array.isArray(history) || history.length === 0) return 0;
+function runOfDays(history, now) {
+  if (!Array.isArray(history) || history.length === 0) return { run: 0, last: null };
   const days = new Set(history.filter((row) => row?.date).map((row) => bangkokDayNumber(row.date)));
   const today = bangkokDayNumber(now);
-  let day = days.has(today) ? today : today - 1;
+  const last = days.has(today) ? today : today - 1;
   let run = 0;
-  while (days.has(day)) { run += 1; day -= 1; }
-  return run;
+  while (days.has(last - run)) run += 1;
+  return { run, last };
+}
+const streakFromDays = (history, now) => runOfDays(history, now).run;
+
+/**
+ * The record a finished set counts on from. With none saved it is the run the
+ * screens are already showing (streakShown): counted from nothing, a student on
+ * "2 วันต่อเนื่อง" finished a set and read "วันนี้เป็นวันที่ 1", and lost the two.
+ */
+export function streakRecord(streakData, history, now = Date.now()) {
+  if (streakData?.lastDate) return streakData;
+  const { run, last } = runOfDays(history, now);
+  return run ? { streak: run, lastDate: bangkokDayStart(last), freezeUsedAt: null } : (streakData || {});
 }
 
 export function downloadJSON(data, filename) {

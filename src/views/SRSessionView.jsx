@@ -265,6 +265,13 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     return () => { startRequestRef.current = null; };
   }, [startIntent]);
 
+  // Each card starts at its top, as each question of a set does (ExamView). A long answer read to its grades left
+  // the page scrolled, and the next card arrived with its position, or its first lines, under the bar.
+  useLayoutEffect(() => {
+    if (sessionCards) window.scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a relearn copy added to the round is not a new card
+  }, [reviewSessionId, currentIdx, Boolean(sessionCards)]);
+
   const startSession = async (allowPartial = false) => {
     if (startRequestRef.current) return;
     const ticket = { intent: startIntent };
@@ -804,14 +811,31 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
 
   // Friendly Thai label for the question type — shows up in the SR badge
   const typeLabel = {
-    mcq: 'MCQ',
-    tf: 'True/False',
+    mcq: 'ปรนัย',
+    tf: 'ถูก-ผิด',
     fill: 'เติมคำ',
     match: 'จับคู่',
     flashcard: 'Flashcard',
     cloze: 'Cloze',
     'image-occlusion': 'Image Occlusion',
   }[currentQ.type] || currentQ.type;
+
+  // Where the round stands and when this card came due, over every kind of card.
+  const cardHead = (
+    <>
+      <div className="vmx-sr-top">
+        <div className="vmx-progress">
+          <Mochi state={showAnswer ? 'read' : 'think'} size={32} slot="review-card" className="vmx-status-mochi" />
+          <span className="vmx-progress-case">ใบที่</span>
+          <strong>{currentIdx + 1}</strong> / {sessionCards.length}
+        </div>
+        <div className="vmx-sr-due">ถึงรอบ {fmtDate(dueAt(currentCard, scheduler))}</div>
+      </div>
+      <div className="vmx-progress-bar">
+        <div className="vmx-progress-fill" style={{ '--p': (currentIdx + 1) / sessionCards.length }}></div>
+      </div>
+    </>
+  );
 
   // Wave-4 dispatch: Image Occlusion + Cloze cards have rich
   // front/back renderings that don't fit the linear "stem + answer
@@ -823,15 +847,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     return (
       <>
         {partialNotice}
-        <div className="vmx-exam-top">
-          <div className="vmx-progress"><Mochi state={showAnswer ? 'read' : 'think'} size={32} slot="review-card" className="vmx-status-mochi" /><strong>{currentIdx + 1}</strong> / {sessionCards.length}, SR</div>
-          <div style={{ fontFamily: 'var(--vmx-sans)', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-            ถึงรอบ {fmtDate(dueAt(currentCard, scheduler))}
-          </div>
-        </div>
-        <div className="vmx-progress-bar">
-          <div className="vmx-progress-fill" style={{ '--p': (currentIdx + 1) / sessionCards.length }}></div>
-        </div>
+        {cardHead}
         <ImageOcclusionCard q={currentQ} showAnswer={showAnswer} onReveal={() => setShowAnswer(true)} />
         {showAnswer && (
           <div className="vmx-grade-row">
@@ -849,15 +865,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     return (
       <>
         {partialNotice}
-        <div className="vmx-exam-top">
-          <div className="vmx-progress"><Mochi state={showAnswer ? 'read' : 'think'} size={32} slot="review-card" className="vmx-status-mochi" /><strong>{currentIdx + 1}</strong> / {sessionCards.length}, SR</div>
-          <div style={{ fontFamily: 'var(--vmx-sans)', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-            ถึงรอบ {fmtDate(dueAt(currentCard, scheduler))}
-          </div>
-        </div>
-        <div className="vmx-progress-bar">
-          <div className="vmx-progress-fill" style={{ '--p': (currentIdx + 1) / sessionCards.length }}></div>
-        </div>
+        {cardHead}
         <ClozeCard q={currentQ} showAnswer={showAnswer} onReveal={() => setShowAnswer(true)} />
         {showAnswer && (
           <div className="vmx-grade-row">
@@ -874,15 +882,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   return (
     <>
       {partialNotice}
-      <div className="vmx-exam-top">
-        <div className="vmx-progress"><Mochi state={showAnswer ? 'read' : 'think'} size={32} slot="review-card" className="vmx-status-mochi" /><strong>{currentIdx + 1}</strong> / {sessionCards.length}, SR</div>
-        <div style={{ fontFamily: 'var(--vmx-sans)', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-          ถึงรอบ {fmtDate(dueAt(currentCard, scheduler))}
-        </div>
-      </div>
-      <div className="vmx-progress-bar">
-        <div className="vmx-progress-fill" style={{ '--p': (currentIdx + 1) / sessionCards.length }}></div>
-      </div>
+      {cardHead}
 
       <div key={currentQ.id} className="vmx-flashcard vmx-card-in">
         <div className="front">
@@ -932,7 +932,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
             <FlagChip key={`flag:${currentQ.subject}:${currentQ.id}`} flag={currentQ.flag} revealed />
             {currentQ.explain && (
               <div className="vmx-read-row">
-                <div ref={backTextRef} className={`vmx-read-grow${voice.readingId === `${readPrefix}explain` ? ' is-reading' : ''}`} style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontStyle: 'italic' }}><RichBlocks text={currentQ.explain} /></div>
+                <div ref={backTextRef} className={`vmx-read-grow vmx-sr-explain${voice.readingId === `${readPrefix}explain` ? ' is-reading' : ''}`}><RichBlocks text={currentQ.explain} /></div>
                 <ListenButton what="explain" on={voice.readingId === `${readPrefix}explain`} onClick={() => voice.speak(srJob(currentQ, 'explain'))} onPointerDown={voice.preload} />
               </div>
             )}
@@ -955,8 +955,8 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
 
       {!showAnswer ? (
         <div className="vmx-btn-row is-center">
-          <MotionButton className="vmx-btn vmx-btn-primary" onClick={() => setShowAnswer(true)} style={{ minWidth: 240 }}>
-            แสดงคำตอบ (Space)
+          <MotionButton className="vmx-btn vmx-btn-primary" onClick={() => setShowAnswer(true)} style={{ minWidth: 240 }} aria-label="แสดงคำตอบ (Space)">
+            แสดงคำตอบ<span className="vmx-key-hint"> (Space)</span>
           </MotionButton>
         </div>
       ) : (

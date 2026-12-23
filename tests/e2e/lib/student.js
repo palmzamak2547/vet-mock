@@ -4,6 +4,9 @@
 //
 // Nothing real is called: the session is planted, every database request is answered below, /api/* says
 // 503 (500 when failed) as a function that is down does, and third-party hosts are cut off.
+import { createEmptyUserData, toRemoteUserData } from '../../../src/lib/user-data-sync.js';
+import { applyUserDataChanges, dataFromSyncRow } from '../../../src/lib/user-data-operations.js';
+
 export const HOST = 'mpovsdzdggvksmeehqfj.supabase.co';
 export const TOKEN_KEY = 'sb-mpovsdzdggvksmeehqfj-auth-token';
 export const UID = '44444444-4444-4444-8444-444444444444';
@@ -88,12 +91,15 @@ async function database(route, req, url, net, hold) {
   if (p === '/rest/v1/profiles') return json(one ? PROFILE : [PROFILE]);
   if (p === '/rest/v1/rpc/ensure_profile') return json(PROFILE);
   if (p === '/rest/v1/rpc/sync_user_data_v2') {
-    // A receipt the sync engine accepts (src/lib/user-data-atomic.js): every operation acknowledged.
+    // A receipt the sync engine accepts (src/lib/user-data-atomic.js): every operation acknowledged, and kept, as
+    // the database keeps them (the app takes the row it is answered with). Answered from the first row alone, each
+    // save undid itself a moment later: a graded card was due again, a finished set left no history.
     let ops = [];
     try { ops = req.postDataJSON()?.p_operations || []; } catch { /* no body */ }
     net.revision = (net.revision || 1) + 1;
-    const base = net.account || { user_id: UID, history: [], sr_cards: {}, bookmarks: [], notes: {}, custom_questions: [] };
-    return json({ row: { ...base, sync_version: 2, sync_revision: net.revision, sync_clock: Date.now() }, acknowledged: ops.map((o) => o.id), conflicts: [] });
+    const data = ops.reduce((held, op) => applyUserDataChanges(held, op.changes || {}), dataFromSyncRow(net.account, createEmptyUserData));
+    net.account = { user_id: UID, ...net.account, ...toRemoteUserData(data), sync_version: 2, sync_revision: net.revision, sync_clock: Date.now() };
+    return json({ row: net.account, acknowledged: ops.map((o) => o.id), conflicts: [] });
   }
   if (p === '/rest/v1/user_data' && m === 'GET') {
     const row = net.account;
