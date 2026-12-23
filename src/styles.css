@@ -26,12 +26,12 @@
      rendered in a different face on Windows, Android and iOS, and never in
      the one the design intends. Font fallback is per-glyph, so naming the
      Thai face before the generic keeps digits and codes in JetBrains Mono
-     while Thai gets IBM Plex Sans Thai — which the page already loads.
+     while Thai gets Sarabun, the face of every line around it.
      That fallback is a safety net, not a style: since UI-01 (2026-09) a label
      that carries Thai is set in --vmx-sans below, and mono is for digits and
      codes only (timer, kbd, counts). The canvas share cards still name IBM
      Plex after JetBrains Mono for their own Thai lines. */
-  --vmx-mono: 'JetBrains Mono', 'IBM Plex Sans Thai', ui-monospace, monospace;
+  --vmx-mono: 'JetBrains Mono', 'Sarabun', 'IBM Plex Sans Thai', ui-monospace, monospace;
   /* The page's own face, for a label that sits inside a mono parent (the
      countdown's ชม. นาที วินาที) or that used to be mono. A small label that
      can carry Thai is set in this, untracked and never uppercased: the mono
@@ -383,6 +383,14 @@
    strip and a dozen more drew their Thai in it, beside Sarabun (screen hunt, 14 Nov 2026). Family
    only, at zero specificity: every size and weight the app sets still wins. */
 :where(button, input, select, textarea) { font-family: inherit; }
+/* Its own look too: a field no rule had styled kept the browser's grey box, with a bevelled black edge, and a
+   light grey block in the dark theme (contribute, the Instagram cards, Home's minutes; 23 Dec 2026). The base
+   every field starts from, at zero specificity as above, so a class or an inline style still wins. */
+:where(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"],
+  [type="button"], [type="submit"], [type="reset"], [type="image"])) {
+  border: 1px solid var(--clr-border); border-radius: var(--r-sm); background-color: var(--clr-bg); color: var(--clr-ink);
+}
+:where(select, textarea, input):where(:disabled) { color: var(--clr-ink-soft); cursor: not-allowed; }
 
 .vmx-sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
 
@@ -1253,7 +1261,7 @@ html, body {
   display: flex; align-items: baseline; white-space: nowrap;
 }
 .vmx-countdown-num.is-text { font-size: clamp(26px, 3.2vw, 34px); font-weight: 500; letter-spacing: -0.01em; color: var(--clr-rose-text); }
-.vmx-countdown-unit { font-family: inherit; font-size: 16px; font-weight: 600; color: var(--clr-sage-text); margin-left: 8px; letter-spacing: 0; }
+.vmx-countdown-unit { font-family: var(--vmx-sans); font-size: 16px; font-weight: 600; color: var(--clr-sage-text); margin-left: 8px; letter-spacing: 0; }
 .vmx-countdown-caption { font-size: 14px; line-height: 1.45; color: var(--clr-ink-soft); }
 /* The clock: tabular so a second ticking over moves nothing but that digit.
    The seconds carry the one accent, the same rose the wordmark's tail uses. */
@@ -1918,7 +1926,7 @@ html, body {
 .vmx-theme-motion-settings .vmx-motion-settings-body { display: flex; flex-direction: column; }
 .vmx-theme-motion-settings select { width: 100%; max-width: 100%; min-width: 0; }
 .vmx-mochi-rest-portrait { float: right; object-fit: contain; margin-left: var(--space-3); }
-.vmx-mochi-page > .vmx-study-break { max-width: none; }
+.vmx-mochi-page > .vmx-study-break { max-width: none; margin-bottom: var(--space-4); }
 .vmx-motion-examples { margin-top: var(--space-4); border-top: 1px solid var(--clr-border); }
 .vmx-motion-examples > summary { min-height: var(--touch-min); padding: var(--space-3) 0; cursor: pointer; font-weight: 600; }
 
@@ -3612,6 +3620,8 @@ html.dark .vmx-panic-scrim {
 
 .vmx-dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 24px; }
 .vmx-dash-card { background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: var(--r-lg); padding: 20px; }
+/* Cards that follow each other on the progress page keep the page's rhythm; four pairs used to touch. */
+[data-view="dashboard"] :is(.vmx-dash-card, .vmx-dash-grid) + :is(.vmx-dash-card, .vmx-dash-grid):not(.vmx-dash-grid > *) { margin-top: var(--space-4); }
 /* Card titles are h2 — they sit directly under the page's h1 — and keep
    the h3 look they always had. */
 .vmx-dash-card h2, .vmx-dash-card h3 { font-family: inherit; font-size: 18px; margin: 0 0 14px; font-weight: 700; color: var(--clr-ink); }
@@ -3620,7 +3630,7 @@ html.dark .vmx-panic-scrim {
 .vmx-bar-fill.mid { background: var(--clr-gold); }
 .vmx-bar-fill.low { background: var(--clr-rose); }
 .vmx-subj-row { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 14px; align-items: center; color: var(--clr-ink); }
-.vmx-subj-row .pct { font-family: var(--vmx-mono); color: var(--clr-ink-soft); }
+.vmx-subj-row .pct { font-variant-numeric: tabular-nums; color: var(--clr-ink-soft); }
 .vmx-tag-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--clr-surface-2); border: 1px solid var(--clr-border); font-size: 14px; font-family: var(--vmx-sans); color: var(--clr-ink-soft); margin: 3px; }
 .vmx-tag-pill.weak { background: var(--clr-rose-soft); border-color: var(--clr-rose); color: var(--clr-ink); }
 .vmx-empty { text-align: center; padding: 40px 20px; color: var(--clr-ink-soft); font-style: italic; }
@@ -7710,8 +7720,12 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
      MasterClass and Apple Podcasts library pattern), about a third of the
      height of a full-width card. */
   .vmx-video-grid { gap: var(--space-2); }
-  .vmx-video-card-open { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; }
-  .vmx-video-card-open .vmx-video-thumb { width: 128px; border-radius: var(--r-sm) 0 0 var(--r-sm); }
+  .vmx-video-card-open { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: stretch; }
+  /* The cover is the card's left edge from top to bottom, whatever the title's height. */
+  .vmx-video-card-open .vmx-video-thumb { width: 128px; min-height: 72px; }
+  .vmx-video-card-open .vmx-video-card-body { align-self: center; }
+  /* 72 px hold the glyph and its name. The line under them was cut in half. */
+  .vmx-video-thumb-loading { display: none; }
   .vmx-video-play { width: 36px; height: 36px; font-size: 15px; }
   .vmx-video-thumb-glyph { font-size: 28px; }
   .vmx-video-card-body { padding: var(--space-2) var(--space-3); }

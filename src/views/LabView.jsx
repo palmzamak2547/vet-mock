@@ -784,7 +784,7 @@ const secondaryGridStyle = (isMobile) => ({
   display: 'grid',
   gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
   gap: 10,
-  marginBottom: 12,
+  margin: '12px 0',
 });
 
 const secondaryCardStyle = {

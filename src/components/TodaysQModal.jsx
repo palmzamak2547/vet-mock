@@ -99,7 +99,7 @@ export default function TodaysQModal({ q, dateStr, onClose, onDone }) {
         aria-labelledby="vmx-todays-q-title"
       >
         <div style={{ marginBottom: 10 }}>
-          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)' }}>
             ข้อวันนี้, {subjectMeta?.icon || ''} {subjectMeta?.name || q.subject}
           </div>
           <h2 id="vmx-todays-q-title" style={{ margin: '4px 0 0', fontSize: 20 }}>1 ข้อ ใน 1 วัน</h2>
@@ -153,7 +153,7 @@ export default function TodaysQModal({ q, dateStr, onClose, onDone }) {
 
         {revealed && q.explain && (
           <div style={{ marginTop: 12, padding: 12, borderRadius: 10, background: 'rgba(74, 107, 74, 0.06)', border: '1px solid var(--clr-right)', fontSize: 14, lineHeight: 1.6 }}>
-            <div className="vmx-read-head" style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', textTransform: 'uppercase', color: 'var(--clr-right-text)', marginBottom: 4 }}>
+            <div className="vmx-read-head" style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-right-text)', marginBottom: 4 }}>
               เฉลย
               <ListenButton what="explain" on={voice.readingId === `${readPrefix}explain`} onClick={() => voice.speak(readJob('explain'))} onPointerDown={voice.preload} />
             </div>

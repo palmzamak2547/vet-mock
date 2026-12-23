@@ -51,7 +51,7 @@ test('HomeView defers to the saved streak', () => {
   const SRC = readFileSync(new URL('../../src/views/HomeView.jsx', import.meta.url), 'utf8');
   assert.match(
     SRC,
-    /if \(streakData\?\.lastDate\) streak = streakShown\(streakData\)/,
+    /const streak = streakShown\(streakData, Date\.now\(\), history\);/,
     'HomeView is computing its own streak again — it will contradict the freeze toast',
   );
 });

@@ -410,7 +410,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
               ))}
             </>
           )}
-          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>
+          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', marginBottom: 6 }}>
             หัวข้อ
           </div>
           {topicIds.map((id) => {
@@ -444,7 +444,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
                     ผู้สอน: <span lang="th">{topicLecturerLabel(activeSubject, t.lecturer).name}</span>
                   </div>
                 )}
-                <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: active ? 'var(--clr-ink)' : 'var(--clr-ink-soft)', marginTop: 4 }}>
+                <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: active ? 'var(--clr-ink)' : 'var(--clr-ink-soft)', marginTop: 4 }}>
                   {t.sections.length} ส่วน
                 </div>
               </button>
@@ -688,7 +688,7 @@ const SectionBlock = memo(function SectionBlock({ section, number, highlight, co
               two surfaces, zero drift. */}
           <SlideFigures sectionId={figSectionId} source={section.source || ''} />
           {section.source && (
-            <div style={{ marginTop: 14, paddingTop: 10, borderTop: '1px dashed var(--clr-border)', fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', fontStyle: 'italic' }}>
+            <div style={{ marginTop: 14, paddingTop: 10, borderTop: '1px dashed var(--clr-border)', fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', fontStyle: 'italic' }}>
               แหล่งที่มา: {noteSourceLine(section.source)}
             </div>
           )}

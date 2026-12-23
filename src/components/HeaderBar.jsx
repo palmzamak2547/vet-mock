@@ -64,7 +64,7 @@ export default function HeaderBar({
   const showPhase = showYear && phaseStatus?.reason !== 'not-applicable' && view !== 'phase-select';
   const phaseText = selectedPhase ? PHASE_PILL_LABELS[selectedPhase] : (unsplit ? 'ไม่แยกช่วงสอบ' : 'ทุกช่วงสอบ');
   const savedCount = bookmarks?.length || 0;
-  const streakNow = streakShown(streakData);
+  const streakNow = streakShown(streakData, Date.now(), history);
   const shortcutLabel = commandShortcutLabel();
   // Home on a phone opens the way a super-app home does: a full-width search
   // field right under the header, in the place a thumb already expects it

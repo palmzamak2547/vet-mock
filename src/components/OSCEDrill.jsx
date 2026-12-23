@@ -163,7 +163,7 @@ export default function OSCEDrill({ onClose }) {
                   style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4, padding: '12px 14px', height: 'auto' }}
                 >
                   <span style={{ fontSize: 18 }}>{s.icon} {s.title}</span>
-                  <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>
+                  <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>
                     {s.items.length} ขั้น, {s.minutes} นาที {last ? `, last ${last.score}%` : ''}
                   </span>
                 </button>

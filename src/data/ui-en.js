@@ -1124,7 +1124,7 @@ export default {
   "คนกำลังทำข้อนี้": "people are working on this question",
   "ค้นข้อสอบ สรุปคลิป VetWiki หรือถามเป็นประโยคในช่องเดียว": "Use one box to search questions, clip summaries, and VetWiki, or to ask a question",
   "ค้นข้อสอบ อาจารย์ สรุปคลิป โน้ตของคุณ…": "Search questions, lecturers, clip summaries, your notes…",
-  "ค้นชื่อ / ตำแหน่ง / ภาควิชา / สาขาวิจัย": "Search by name, title, department, or research area",
+  "ค้นชื่อ ภาควิชา หรือสาขาวิจัย": "Search by name, department or research area",
   "ค้นชื่อโรค อาการ หรือคำในเนื้อหา": "Search diseases, symptoms, or terms in the content",
   "ค้นได้เฉพาะชื่อหัวข้อและคำโปรย เพราะโหลดเนื้อหาไม่สำเร็จ ผลจึงยังไม่ครบ": "Content couldn’t load. Results cover topic titles and descriptions only.",
   "ค้นได้ทั้งเนื้อหา ไม่ใช่แค่ชื่อหัวข้อ": "Searches the full text, not only topic names",

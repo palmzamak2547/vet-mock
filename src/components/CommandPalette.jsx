@@ -661,7 +661,7 @@ function DoseCard({ intent, onOpenCalc }) {
         {!speciesMismatch && dose && dose.perKg && dose.lo != null && (
           <div>
             <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>สำหรับ {weightKg} kg</div>
-            <div style={{ fontFamily: 'var(--vmx-mono)', fontSize: 15, fontWeight: 700, color: 'var(--clr-sage-text)' }}>
+            <div style={{ fontFamily: 'var(--vmx-sans)', fontSize: 15, fontWeight: 700, color: 'var(--clr-sage-text)' }}>
               {dose.lo}{'–'}{dose.hi} {dose.unit} รวม
             </div>
           </div>
@@ -1722,7 +1722,7 @@ export default function CommandPalette({
             <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               ถามคลังความรู้: “{debouncedQuery.trim()}”
             </span>
-            <span style={{ fontFamily: 'var(--vmx-mono)', fontSize: coarsePointer ? 14 : 14, color: 'var(--clr-ink-soft)', padding: '2px 6px', border: '1px solid var(--clr-border)', borderRadius: 4, whiteSpace: 'nowrap' }}>
+            <span style={{ fontFamily: 'var(--vmx-sans)', fontSize: coarsePointer ? 14 : 14, color: 'var(--clr-ink-soft)', padding: '2px 6px', border: '1px solid var(--clr-border)', borderRadius: 4, whiteSpace: 'nowrap' }}>
               {coarsePointer ? 'แตะถาม' : view.askInFlow && activeIdx === view.askIdx ? '↵' : 'ctrl ↵'}
             </span>
           </button>
@@ -1761,7 +1761,7 @@ export default function CommandPalette({
             <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               สั่งให้จัดการ: “{debouncedQuery.trim()}”
             </span>
-            <span style={{ fontFamily: 'var(--vmx-mono)', fontSize: coarsePointer ? 14 : 14, color: 'var(--clr-ink-soft)', padding: '2px 6px', border: '1px solid var(--clr-border)', borderRadius: 4, whiteSpace: 'nowrap' }}>
+            <span style={{ fontFamily: 'var(--vmx-sans)', fontSize: coarsePointer ? 14 : 14, color: 'var(--clr-ink-soft)', padding: '2px 6px', border: '1px solid var(--clr-border)', borderRadius: 4, whiteSpace: 'nowrap' }}>
               {coarsePointer ? 'แตะสั่ง' : 'คลิก'}
             </span>
           </button>
@@ -1816,7 +1816,7 @@ export default function CommandPalette({
             borderBottom: '1px solid var(--clr-border)',
             background: 'var(--clr-bg)',
           }}>
-            <span style={{ fontFamily: 'var(--vmx-mono)', fontSize: coarsePointer ? 14 : 14, color: 'var(--clr-ink-soft)', padding: '2px 8px', border: '1px solid var(--clr-border)', borderRadius: 10 }}>
+            <span style={{ fontFamily: 'var(--vmx-sans)', fontSize: coarsePointer ? 14 : 14, color: 'var(--clr-ink-soft)', padding: '2px 8px', border: '1px solid var(--clr-border)', borderRadius: 10 }}>
               {indexTotal.toLocaleString()} รายการในดัชนี
             </span>
             {OMNI_SOURCES.map((src) => {

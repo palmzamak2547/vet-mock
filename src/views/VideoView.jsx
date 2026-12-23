@@ -900,7 +900,7 @@ function ThumbnailWithPlayOverlay({ video, subject, playlist, isChannel }) {
         {playlist ? 'เพลย์ลิสต์' : isChannel ? 'ช่อง' : 'คลิป'}
       </div>
       {playlist && previewLoading && (
-        <div style={{ fontSize: 14, marginTop: 4, opacity: 0.85 }}>กำลังโหลดหน้าปก…</div>
+        <div className="vmx-video-thumb-loading" style={{ fontSize: 14, marginTop: 4, opacity: 0.85 }}>กำลังโหลดหน้าปก…</div>
       )}
     </div>
   );
@@ -1340,7 +1340,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
           <div style={{ flex: 1, minWidth: 200 }}>
             <h2 id="vmx-player-title" style={{ margin: 0, fontSize: 17, fontFamily: 'var(--vmx-display)', fontWeight: 600 }}>{video.topic}</h2>
             {playlistItems.length > 0 && (
-              <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)', marginTop: 2 }}>
+              <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)', marginTop: 2 }}>
                 📋 {playlistItems.length} คลิป
                 {currentIdx >= 0 && <>, กำลังเล่น <strong>{currentIdx + 1} / {playlistItems.length}</strong></>}
               </div>
@@ -1640,7 +1640,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
 
         {/* Loading state if list pending and no items */}
         {loadingList && playlistId && (
-          <div style={{ position: 'absolute', top: 70, right: 18, padding: '4px 10px', borderRadius: 6, background: 'var(--clr-surface-2)', fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>
+          <div style={{ position: 'absolute', top: 70, right: 18, padding: '4px 10px', borderRadius: 6, background: 'var(--clr-surface-2)', fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>
             กำลังโหลดรายการ…
           </div>
         )}

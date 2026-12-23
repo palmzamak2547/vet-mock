@@ -765,15 +765,32 @@ export function updateStreak(lastStudyDate, currentStreak, freezeUsedAt = null, 
  * alive through yesterday, and through the day before while the freeze could
  * still save it (the next graded set would); after that it is over and reads 0.
  * The Pomodoro streak is expired on read the same way.
+ *
+ * With no saved record at all (a history restored from the account before the
+ * record caught up) the days that hold answers are counted instead. Home did
+ * this alone, so it said "2 วันต่อเนื่อง" beside a header, a progress page and a
+ * profile that said 0: every screen passes its history here now.
  */
-export function streakShown(streakData, now = Date.now()) {
-  const streak = Number(streakData?.streak) || 0;
-  if (!streakData?.lastDate || streak <= 0) return 0;
+export function streakShown(streakData, now = Date.now(), history = null) {
+  if (!streakData?.lastDate) return streakFromDays(history, now);
+  const streak = Number(streakData.streak) || 0;
+  if (streak <= 0) return 0;
   const diff = bangkokDayNumber(now) - bangkokDayNumber(streakData.lastDate);
   if (!Number.isFinite(diff)) return 0;
   if (diff <= 1) return streak;
   if (diff === 2 && streak >= 5 && !streakData.freezeUsedAt) return streak;
   return 0;
+}
+
+/** The run of days with an answer that ends today, or yesterday when today has none yet. */
+function streakFromDays(history, now) {
+  if (!Array.isArray(history) || history.length === 0) return 0;
+  const days = new Set(history.filter((row) => row?.date).map((row) => bangkokDayNumber(row.date)));
+  const today = bangkokDayNumber(now);
+  let day = days.has(today) ? today : today - 1;
+  let run = 0;
+  while (days.has(day)) { run += 1; day -= 1; }
+  return run;
 }
 
 export function downloadJSON(data, filename) {

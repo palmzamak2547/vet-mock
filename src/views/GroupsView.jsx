@@ -121,7 +121,7 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
         <p>สร้างกลุ่มแล้วส่งรหัสกลุ่มให้เพื่อน หรือเข้าร่วมด้วยรหัสของเพื่อน แข่งคะแนนและเรียนไปด้วยกัน</p>
       </div>
 
-      <div className="vmx-btn-row" style={{ marginBottom: 24, justifyContent: 'flex-start' }}>
+      <div className="vmx-btn-row is-stack" style={{ marginBottom: 24 }}>
         <button className="vmx-btn vmx-btn-primary" onClick={() => { setShowCreate(!showCreate); setShowJoin(false); }}>สร้างกลุ่ม</button>
         <button className="vmx-btn vmx-btn-ghost" onClick={() => { setShowJoin(!showJoin); setShowCreate(false); }}>เข้าร่วมด้วยรหัส</button>
       </div>
@@ -179,7 +179,7 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
                   aria-label={`เปิดกลุ่ม ${g.name} รหัส ${g.code}`}
                 >
                   <h3 style={{ margin: 0 }}>{g.name}</h3>
-                  <div style={{ fontFamily: 'var(--vmx-mono)', fontSize: 12, color: 'var(--clr-ink-soft)', marginTop: 4 }}>
+                  <div style={{ fontFamily: 'var(--vmx-sans)', fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 4 }}>
                     รหัส: <strong style={{ color: 'var(--clr-gold-text)' }}>{g.code}</strong>, {g.role === 'admin' ? '👑 ผู้ดูแล' : 'สมาชิก'}
                   </div>
                 </button>

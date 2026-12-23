@@ -824,7 +824,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
         {partialNotice}
         <div className="vmx-exam-top">
           <div className="vmx-progress"><Mochi state={showAnswer ? 'read' : 'think'} size={32} slot="review-card" className="vmx-status-mochi" /><strong>{currentIdx + 1}</strong> / {sessionCards.length}, SR</div>
-          <div style={{ fontFamily: 'var(--vmx-mono)', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
+          <div style={{ fontFamily: 'var(--vmx-sans)', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
             ถึงรอบ {fmtDate(dueAt(currentCard, scheduler))}
           </div>
         </div>
@@ -850,7 +850,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
         {partialNotice}
         <div className="vmx-exam-top">
           <div className="vmx-progress"><Mochi state={showAnswer ? 'read' : 'think'} size={32} slot="review-card" className="vmx-status-mochi" /><strong>{currentIdx + 1}</strong> / {sessionCards.length}, SR</div>
-          <div style={{ fontFamily: 'var(--vmx-mono)', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
+          <div style={{ fontFamily: 'var(--vmx-sans)', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
             ถึงรอบ {fmtDate(dueAt(currentCard, scheduler))}
           </div>
         </div>
@@ -875,7 +875,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
       {partialNotice}
       <div className="vmx-exam-top">
         <div className="vmx-progress"><Mochi state={showAnswer ? 'read' : 'think'} size={32} slot="review-card" className="vmx-status-mochi" /><strong>{currentIdx + 1}</strong> / {sessionCards.length}, SR</div>
-        <div style={{ fontFamily: 'var(--vmx-mono)', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
+        <div style={{ fontFamily: 'var(--vmx-sans)', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
           ถึงรอบ {fmtDate(dueAt(currentCard, scheduler))}
         </div>
       </div>
@@ -953,7 +953,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
       </div>
 
       {!showAnswer ? (
-        <div className="vmx-btn-row" style={{ justifyContent: 'center' }}>
+        <div className="vmx-btn-row is-center">
           <MotionButton className="vmx-btn vmx-btn-primary" onClick={() => setShowAnswer(true)} style={{ minWidth: 240 }}>
             แสดงคำตอบ (Space)
           </MotionButton>

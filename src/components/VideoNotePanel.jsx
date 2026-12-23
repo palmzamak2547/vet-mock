@@ -198,7 +198,7 @@ export default function VideoNotePanel({ videoId, playerRef, currentTime }) {
         <div style={{ ...rowBase, flexDirection: 'column', alignItems: 'stretch', marginBottom: 10, gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ ...tsBtn, cursor: 'default' }}>{formatTimestamp(composeT)}</span>
-            <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>
+            <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>
               timestamp ตอนกดปุ่ม
             </span>
           </div>

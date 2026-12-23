@@ -13,7 +13,7 @@
 .vmx-heatmap-total {
   font-size: 14px;
   color: var(--clr-gold-text);
-  font-family: var(--vmx-mono);
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
 
@@ -39,8 +39,10 @@
   margin-top: 8px;
   font-size: 14px;
   color: var(--clr-ink-soft);
-  font-family: var(--vmx-mono);
 }
+
+/* overflow-y too: a box that scrolls sideways clips what stands over its top edge. */
+.vmx-heatmap-scroll { flex: 1; min-width: 0; overflow: auto hidden; }
 
 .vmx-heatmap-legend-dot {
   width: 12px;

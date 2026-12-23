@@ -429,7 +429,7 @@ function DrugDBTab() {
       </div>
 
       {/* Results count */}
-      <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 12, fontFamily: 'var(--vmx-mono)', fontWeight: 600 }}>
+      <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 12, fontFamily: 'var(--vmx-sans)', fontWeight: 600 }}>
         {filtered.length} รายการ
         {(selectedCat || selectedSpec) && (
           <button type="button" onClick={clearFilters} className="vmx-inline-action" style={{ marginLeft: 12, fontSize: 14 }}>ล้าง filter</button>

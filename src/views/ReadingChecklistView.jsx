@@ -114,7 +114,7 @@ export default function ReadingChecklistView({
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
-          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)' }}>
             ภาพรวม
           </div>
           <div style={{ fontFamily: 'var(--vmx-display)', fontWeight: 700, fontSize: 22, color: 'var(--clr-ink)' }}>

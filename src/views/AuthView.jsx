@@ -449,7 +449,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
   // here we just render a quiet placeholder while the bounce fires.
   if (shouldAutoRedirect) {
     return (
-      <div style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--clr-ink-soft)', fontSize: 14, fontFamily: 'var(--vmx-mono)' }}>
+      <div style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--clr-ink-soft)', fontSize: 14, fontFamily: 'var(--vmx-sans)' }}>
         เข้าสู่ระบบเรียบร้อย — กำลังไปหน้าแรก…
       </div>
     );
@@ -627,7 +627,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
 
             {mode !== 'signin' && <div style={{ height: 12 }} />}
 
-            <div style={{ textAlign: 'center', margin: '16px 0', fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>
+            <div style={{ textAlign: 'center', margin: '16px 0', fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>
               — หรือใช้อีเมล + รหัสผ่าน —
             </div>
           </>
@@ -882,7 +882,7 @@ function PasswordStrengthBar({ password }) {
       </div>
       <div style={{ marginTop: 4, fontSize: 14, color: 'var(--clr-ink-soft)', display: 'flex', justifyContent: 'space-between' }}>
         <span>ความแข็งแรง: <strong style={{ color: s.color }}>{s.label}</strong></span>
-        <span style={{ fontFamily: 'var(--vmx-mono)' }}>{password.length} ตัว</span>
+        <span style={{ fontFamily: 'var(--vmx-sans)' }}>{password.length} ตัว</span>
       </div>
     </div>
   );

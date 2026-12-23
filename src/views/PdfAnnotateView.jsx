@@ -2305,7 +2305,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
         <BackBar onBack={onExit || goHome} label={onExit ? exitLabel : 'กลับหน้าแรก'} subtitle="เขียนทับ PDF" />
         <div style={{ padding: '8px 16px 24px', maxWidth: 720, margin: '0 auto', width: '100%' }}>
-          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)' }}>
             สไลด์บรรยาย และตำรา
           </div>
           <h1 style={{ margin: '6px 0 4px', fontSize: 22 }}>เปิด PDF แล้วเขียนทับได้เลย</h1>
@@ -2362,7 +2362,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
 
           {recent.length > 0 && (
             <div style={{ marginTop: 24 }}>
-              <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>
+              <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', marginBottom: 8 }}>
                 ไฟล์ล่าสุด และรอยเขียนที่บันทึกไว้
               </div>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -2727,7 +2727,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
             ) : (
               <>
                 <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => gotoHit(-1)} aria-label="ผลก่อนหน้า">↑</button>
-                <span style={{ fontFamily: 'var(--vmx-mono)', whiteSpace: 'nowrap' }}>
+                <span style={{ fontFamily: 'var(--vmx-sans)', whiteSpace: 'nowrap' }}>
                   {hitIdx + 1}/{shownHits.length} หน้า {shownHits[hitIdx]?.page}
                   {shownHits[hitIdx]?.mine ? ' ✍' : ''}
                 </span>
@@ -2850,7 +2850,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
           onClick={() => goToPage(Math.max(1, currentPage - 1))}
           disabled={currentPage <= 1}
         >← ก่อน</button>
-        <span style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)' }}>
+        <span style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)' }}>
           หน้า <strong>{currentPage}</strong> / {pageCount}
         </span>
         <button
