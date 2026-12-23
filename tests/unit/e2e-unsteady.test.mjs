@@ -6,7 +6,9 @@ import test from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { allowedBy, flakyTests, navigationRetries, readUnsteady } from '../../scripts/e2e-unsteady.mjs';
+import { execFileSync } from 'node:child_process';
+import os from 'node:os';
+import { allowedBy, failedAttempts, flakyTests, navigationRetries, pageSnapshot, readUnsteady } from '../../scripts/e2e-unsteady.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const BUDGET = 19; // 16 Nov 2026, seeded at 24 from 35 runs; 30 Nov, 20: the search card cases in counts-agree fixed at their cause; 19: the slide frame's offline case, fixed in WrapSlide; only ever lowered
@@ -56,6 +58,32 @@ test('each navigation tried once more after WebKit\'s internal error is read fro
     { file: 'b.spec.js', line: 37, title: 'reloads', project: 'webkit-mobile', description: 'reload: Error: page.reload: WebKit encountered an internal error' },
   ]);
   assert.deepEqual(flakyTests(report).map((t) => t.title), ['reloads'], 'reading the retries changes nothing about the flaky list');
+});
+
+test('the job log says what the page showed at each failed attempt', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unsteady-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const context = path.join(dir, 'error-context.md');
+  fs.writeFileSync(context, ['# Instructions', '- x', '# Page snapshot', '', '```yaml', '- main [ref=e3]:', '  - button "เริ่มฝึก 63 ข้อ" [ref=e4] [cursor=pointer]', '  - text: "::error::not a command"', '```', '', '# Test source', 'y'].join('\n'));
+  const report = { suites: [{ file: 'c.spec.js', specs: [
+    { file: 'c.spec.js', line: 14, title: 'ten is ten', tests: [{ projectName: 'chromium-mobile', status: 'flaky', results: [
+      { status: 'failed', error: { message: '\u001b[31mExpected: 10\u001b[39m\nReceived: 63' }, attachments: [{ name: 'screenshot', path: 'a.png' }, { name: 'error-context', path: context }] },
+      { status: 'passed', attachments: [] },
+    ] }] },
+    { file: 'c.spec.js', line: 30, title: 'expects a failure', tests: [{ projectName: 'chromium-mobile', status: 'expected', results: [{ status: 'failed' }] }] },
+  ] }] };
+  assert.deepEqual(failedAttempts(report).map((f) => [f.title, f.attempt, f.error]), [['ten is ten', 1, 'Expected: 10\nReceived: 63']]);
+  assert.deepEqual(pageSnapshot(fs.readFileSync(context, 'utf8')), ['- main:', '  - button "เริ่มฝึก 63 ข้อ"', '  - text: "::error::not a command"']);
+  assert.equal(pageSnapshot(`# Page snapshot\n\n\`\`\`yaml\n${'- a\n'.repeat(500)}- b\n\`\`\``).length, 141, 'a long page is cut');
+  assert.deepEqual(pageSnapshot('Error only'), []);
+
+  const file = path.join(dir, 'report.json');
+  fs.writeFileSync(file, JSON.stringify(report));
+  let out = '';
+  try { execFileSync(process.execPath, ['scripts/e2e-unsteady.mjs', file], { cwd: repo, encoding: 'utf8', env: { ...process.env, GITHUB_STEP_SUMMARY: '' } }); } catch (e) { out = e.stdout; }
+  assert.match(out, /^::group::what the page showed: ten is ten \(chromium-mobile\), attempt 1$/m);
+  assert.match(out, /^\| +- button "เริ่มฝึก 63 ข้อ"$/m);
+  assert.deepEqual(out.match(/^\s*::error.*$/gm).length, 1, 'only the script\'s own line is a command');
 });
 
 test('every e2e runner runs the check after its tests', () => {

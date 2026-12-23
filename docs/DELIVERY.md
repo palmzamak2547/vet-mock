@@ -16,7 +16,7 @@ One page. Rules for branches and merging are in `docs/GITFLOW.md`, the CI detail
 | Every 6 h | Health, home pages, sitemap | `production-watch.yml` |
 
 A red automation opens an issue (`scheduled-red.yml`); a red main is rerun once, then opens one
-(`main-rerun-once.yml`).
+(`main-rerun-once.yml`). The next green run closes the issue, so an open one is a red that stands.
 
 ## When production is broken
 

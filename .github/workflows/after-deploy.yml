@@ -8,6 +8,8 @@
 # scheduled-red.yml opens the issue, and the way back is one command, which the
 # run prints: npm run rollback
 name: After deploy
+# Each site is checked on its own: the run, and the issue a red one opens, name which.
+run-name: ${{ github.event.deployment.environment && format('After deploy, {0}', github.event.deployment.environment) || 'After deploy' }}
 
 on:
   deployment_status:

@@ -15,6 +15,10 @@
 //
 // It also prints a notice for each navigation the CI image's WebKit failed with its internal error
 // and tests/e2e/fixtures.js tried once more, so every sighting stays on the run page.
+//
+// And it prints what the page showed at each failed attempt, as Playwright's page snapshot, folded in the job
+// log. The artifact holds the same file, but not every reader of a run can download one: on 23 Dec 2026 a set
+// that started with 63 questions instead of the ten tapped was read from the log's one line and the code alone.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -60,6 +64,31 @@ export function navigationRetries(report) {
   return out;
 }
 
+const SNAPSHOT_LINES = 140;
+
+/** What a page showed, from Playwright's error-context.md: its snapshot without the refs, cut to a readable length. */
+export function pageSnapshot(context) {
+  const block = /# Page snapshot\s+```ya?ml\n([\s\S]*?)\n```/.exec(String(context || ''));
+  if (!block) return [];
+  const lines = block[1].split('\n').map((l) => l.replace(/ \[(?:ref=\w+|cursor=\w+)\]/g, ''));
+  return lines.length > SNAPSHOT_LINES ? [...lines.slice(0, SNAPSHOT_LINES), `… ${lines.length - SNAPSHOT_LINES} more lines`] : lines;
+}
+
+/** Every attempt that failed, whatever came of its retry: [{ file, line, title, project, attempt, error, context }]; `context` is a path. */
+export function failedAttempts(report) {
+  const out = [];
+  eachTest(report, (spec, t, file) => {
+    if (t.status === 'expected' || t.status === 'skipped') return;
+    (t.results || []).forEach((r, i) => {
+      if (r.status === 'passed' || r.status === 'skipped') return;
+      const error = String(r.error?.message || r.errors?.[0]?.message || r.status).replace(/\u001b\[[0-9;]*m/g, '');
+      const context = (r.attachments || []).find((a) => a.name === 'error-context')?.path || null;
+      out.push({ file, line: spec.line, title: spec.title, project: t.projectName, attempt: i + 1, error, context });
+    });
+  });
+  return out;
+}
+
 /** The list entry that allows this flaky test its retry, or undefined. */
 export function allowedBy(test, list) {
   // By title, not line: an edit above a listed test moves its line and must not take its retry away.
@@ -72,14 +101,23 @@ if (isMain) {
   const files = process.argv.slice(2).filter((a) => !a.startsWith('--'));
   const flaky = [];
   const retried = [];
+  const failed = [];
   for (const f of files) {
     if (!fs.existsSync(f)) continue;
     const report = JSON.parse(fs.readFileSync(f, 'utf8'));
     flaky.push(...flakyTests(report));
     retried.push(...navigationRetries(report));
+    failed.push(...failedAttempts(report));
   }
   for (const n of retried) {
     console.log(`::notice file=tests/e2e/${n.file},line=${n.line},title=WebKit navigation tried twice::${n.title} (${n.project}) ${n.description}`);
+  }
+  for (const f of failed) {
+    const shown = f.context && fs.existsSync(f.context) ? pageSnapshot(fs.readFileSync(f.context, 'utf8')) : [];
+    console.log(`::group::what the page showed: ${f.title} (${f.project}), attempt ${f.attempt}`);
+    // Behind a bar, so that no text of a page is read as a command of the runner.
+    for (const line of [`tests/e2e/${f.file}:${f.line}`, ...f.error.split('\n').slice(0, 20), '', ...(shown.length ? shown : ['no page snapshot was kept'])]) console.log(`| ${line}`);
+    console.log('::endgroup::');
   }
   const unlisted = flaky.filter((t) => !allowedBy(t, list));
   for (const t of flaky.filter((x) => allowedBy(x, list))) {

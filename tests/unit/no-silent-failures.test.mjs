@@ -247,6 +247,28 @@ test('a red automation reaches someone: an issue for every scheduled workflow an
   assert.match(rerun, /gh issue comment "\$number"/, 'an open report gets a comment, not a second issue');
 });
 
+test('a report closes itself once the red is over, so an open one is a red that stands', () => {
+  const healed = (file) => {
+    const wf = src(`.github/workflows/${file}`);
+    const job = wf.slice(wf.indexOf('\n  healed:'));
+    assert.ok(wf.includes('\n  healed:'), `${file} closes its reports`);
+    assert.match(job, /workflow_run\.conclusion == 'success'/);
+    assert.match(job, /creator=github-actions%5Bbot%5D/, 'never an issue a person opened');
+    assert.match(job, /gh issue close "\$number" --comment/);
+    return job;
+  };
+  const main = healed('main-rerun-once.yml');
+  assert.match(main, /workflow_run\.head_branch == 'main'/);
+  assert.match(main, /compare\/\$\{at\}\.\.\.\$\{SHA\}/, 'only the reports of commits this one follows');
+  const scheduled = healed('scheduled-red.yml');
+  assert.doesNotMatch(scheduled, /'push'/, 'a main push may run fewer jobs than the schedule');
+  assert.match(scheduled, /updated_at < \\"\$\{STARTED\}/, 'a newer red run keeps its report');
+  // Four sites share the check after a deployment: the report is opened and closed under the site's own name.
+  const red = src('.github/workflows/scheduled-red.yml');
+  assert.equal(red.match(/NAME: \$\{\{ github\.event\.workflow_run\.event == 'deployment_status' && github\.event\.workflow_run\.display_title \|\| github\.event\.workflow_run\.name \}\}/g)?.length, 2);
+  assert.match(src('.github/workflows/after-deploy.yml'), /^run-name: .*github\.event\.deployment\.environment/m);
+});
+
 test('the dependency merge step fails its run when a merge did not happen', () => {
   const wf = src('.github/workflows/dependency-updates.yml');
   assert.match(wf, /could not be merged"; failed=1;/);
