@@ -1,8 +1,10 @@
 import { test, expect, PINNED_NOW } from './fixtures.js';
 import { VISITS } from './lib/sites.js';
+import { connectedOnly } from './lib/connected.js';
 
 // What only a signed-in student sees, on the connected bundle: the modeled student and the answered network
 // of tests/e2e/lib/sites.js, nothing real called. Each fault below was on production on 23 Dec 2026.
+connectedOnly();
 test.use({ serviceWorkers: 'block' });
 
 async function open(page, context, path, { size, origin }) {
@@ -13,15 +15,6 @@ async function open(page, context, path, { size, origin }) {
   await expect.poll(() => VISITS.vetmock.ready(page), { timeout: 20_000 }).toBe(true);
 }
 const FORM = '#vmx-contribute-question';
-
-test.beforeEach(async ({ page }) => {
-  await page.goto('/');
-  const connected = await page.evaluate(async () => {
-    const files = [...document.querySelectorAll('script[type="module"][src], link[rel="modulepreload"]')].map((e) => e.src || e.href);
-    return (await Promise.all(files.map((f) => fetch(f).then((r) => r.text())))).some((t) => t.includes('ci-placeholder-not-a-real-key'));
-  });
-  test.skip(!connected, 'Built bundle has no Supabase configuration; accounts need it');
-});
 
 test('a page that is one form keeps its back button, heading and card on one left edge', async ({ page, context, baseURL }) => {
   for (const [path, card] of [['/app/account', '.vmx-acct-card'], ['/app/feedback', '.vmx-config-panel'], ['/app/contribute', `div:has(> form ${FORM})`]]) {

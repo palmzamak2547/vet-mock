@@ -1,9 +1,11 @@
 import { test, expect } from './fixtures.js';
+import { connectedOnly } from './lib/connected.js';
 
 // A classmate's card in a study group, signed in (src/components/MemberCards.jsx). The traffic is modelled:
 // the spec answers every request to the database host itself. It runs against the connected bundle; the
 // suite bundle has no database settings, never calls the host, and skips.
 test.setTimeout(90_000);
+connectedOnly();
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block' });
 
 test.beforeEach(async ({ context }) => {
@@ -60,10 +62,8 @@ async function signedInGroup(page, context, { column }) {
     localStorage.setItem('sb-mpovsdzdggvksmeehqfj-auth-token', JSON.stringify(session));
   }, { session });
   await page.goto('/app/groups');
-  // The suite bundle has no database settings and never calls the host; only the connected bundle does.
   await expect(page.locator('#main, .vmx-gate').first()).toBeVisible();
-  for (let i = 0; i < 30 && asked.length === 0; i++) await page.waitForTimeout(100);
-  test.skip(asked.length === 0, 'Built bundle has no Supabase configuration');
+  await expect.poll(() => asked.length, { message: 'the bundle asks the database', timeout: 10_000 }).toBeGreaterThan(0);
   await page.getByText(group.name).first().click();
   await page.getByRole('button', { name: /สมาชิก/ }).click();
   return asked;

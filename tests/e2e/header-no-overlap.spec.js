@@ -1,5 +1,6 @@
 import { test, expect, PINNED_NOW } from './fixtures.js';
 import { studiedQuestions } from './lib/routes.js';
+import { connectedOnly } from './lib/connected.js';
 
 // The header never draws one control over another, at any width from 320 to 1440, for a signed-in
 // student with every chip the header can show (a streak, saved questions, a five-digit XP total and a
@@ -10,6 +11,7 @@ import { studiedQuestions } from './lib/routes.js';
 // every request to the database host answered here, any other *.supabase.co host refused. Nothing real
 // is called. Runs against the connected bundle (it needs the database settings); the plain bundle has
 // no accounts and skips it, as student-profile.spec.js does.
+connectedOnly();
 test.use({ serviceWorkers: 'block' });
 
 const HOST = 'mpovsdzdggvksmeehqfj.supabase.co';
@@ -118,8 +120,7 @@ for (const chips of [true, false]) {
     const state = await modeled(page, context, { chips });
     await page.goto('/');
     await expect(page.locator('.vmx-header')).toBeVisible();
-    for (let i = 0; i < 30 && state.db === 0; i++) await page.waitForTimeout(100);
-    test.skip(state.db === 0, 'Built bundle has no Supabase configuration; accounts need it');
+    await expect.poll(() => state.db, { message: 'the bundle asks the database', timeout: 10_000 }).toBeGreaterThan(0);
     await expect(page.locator('.vmx-usermenu-trigger')).toBeVisible();
     if (chips) {
       await expect(page.locator('.vmx-streak')).toBeVisible();
@@ -147,8 +148,7 @@ test.describe('between two terms', () => {
     const state = await modeled(page, context, { chips: true });
     await page.goto('/app/groups');
     await expect(page.locator('.vmx-header')).toBeVisible();
-    for (let i = 0; i < 30 && state.db === 0; i++) await page.waitForTimeout(100);
-    test.skip(state.db === 0, 'Built bundle has no Supabase configuration; accounts need it');
+    await expect.poll(() => state.db, { message: 'the bundle asks the database', timeout: 10_000 }).toBeGreaterThan(0);
     await expect(page.locator('.vmx-saved-btn')).toBeVisible();
     await expect(page.locator('.vmx-usermenu-trigger')).toBeVisible();
     for (const width of [320, 360, 375, 390, 402, 430, 600]) {
