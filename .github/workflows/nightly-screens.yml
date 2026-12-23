@@ -1,0 +1,69 @@
+# ============================================================
+# The nightly look: every screen, in another shape each night
+# ============================================================
+# The pull request suite reads Chromium phones and desktops in the plain look.
+# This opens every screen of the four sites as tonight's rounds say (a phone in
+# WebKit every other night; between them the other sizes, dark, Classic, the
+# palettes, Christmas, 200% text, Firefox: nightRounds in scripts/lib/screens.mjs),
+# reads each with the defect detectors, and keeps ONE issue up to date with what
+# the nights before had not seen. It gates nothing and holds up no pull request.
+#
+# By hand: Run workflow; `day` picks the rounds of another night.
+name: Nightly screens
+
+on:
+  schedule:
+    # 01:23 in Bangkok: after the evening's merges, before the morning's.
+    - cron: '23 18 * * *'
+  workflow_dispatch:
+    inputs:
+      day:
+        description: 'A night by number (empty: tonight)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write # the pictures, under refs/screens/night
+  issues: write
+
+concurrency:
+  group: nightly-screens
+  cancel-in-progress: false
+
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: '**/package-lock.json'
+      - name: Install deps
+        run: npm ci --no-audit --no-fund
+      - name: Install the three engines
+        run: for engine in chromium webkit firefox; do bash scripts/ci-browser.sh "$engine" --gl; done
+      - name: Look at every screen
+        env:
+          DAY: ${{ inputs.day }}
+        # A screen that will not open is written up with the rest.
+        run: node scripts/screens.mjs --night${DAY:+=$DAY} --scan --build --out=night || true
+      - name: What is new since the nights before
+        run: |
+          mkdir last
+          if git fetch -q --depth=1 origin refs/screens/night 2>/dev/null; then git archive FETCH_HEAD | tar -x -C last; fi
+          node scripts/screens-night.mjs night night-out last/ledger.json
+          grep -v '^!\[' night-out/summary.md | head -c 200000 >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the one issue up to date
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/screens-post.mjs night-out --ref=refs/screens/night --issue="Screens: what the nightly look found"
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: night
+          path: night
+          retention-days: 7
+          if-no-files-found: warn

@@ -46,12 +46,12 @@ edit. Build runs it, so a red Build names every failing lint at once.
 
 ## 6. Pictures of screens from CI
 
-To see a changed screen without building on your machine, put the label
-`screens` on the pull request, or start the workflow Screens by hand
-(`only`: part of a screen's name, `ref`: a branch or commit). It builds, runs
-`npm run hunt:screens`, and keeps the pictures and `summary.md` as an artifact
-for 7 days. The phone pictures are 390 x 664, the viewport of the e2e phone.
-A pull request without the label never runs it.
+A pull request that can change a screen gets one comment with every screen that
+looks different, before on the left and after on the right, updated on each
+push, on a draft too. To compare any branch with main, start the workflow
+Screens by hand (`ref`). The same tools run on your machine: `npm run screens`
+(any of the four sites, any size, theme, look and engine) and
+`node scripts/screens-diff.mjs`. How it all fits together: `docs/DELIVERY.md`.
 
 ## 7. Main heals from a flake once
 
