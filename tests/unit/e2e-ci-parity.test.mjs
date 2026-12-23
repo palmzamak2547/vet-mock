@@ -20,8 +20,8 @@ process.env.CI = '1';
 const { default: ciConfig } = await import('../../playwright.config.js');
 
 const flag = (cmd, name) => cmd.match(new RegExp(`--${name}=(\\d+)`))?.[1];
-// A suite step takes its project from the matrix (one runner per project or
-// per shard of one), so it covers every project its group lists there.
+// A suite step names its projects or takes one from the matrix, so it covers every
+// project its group lists there.
 const matrixEntries = workflow.split(/\n\s+- label: /).slice(1).map((entry) => ({
   group: /^\s+group: (\S+)$/m.exec(entry)?.[1],
   project: /^\s+project: (\S+)$/m.exec(entry)?.[1],
@@ -103,5 +103,6 @@ test('the connected-bundle step runs every spec that skips without a database, a
   assert.match(workflow, /VITE_SUPABASE_URL: https:\/\/mpovsdzdggvksmeehqfj\.supabase\.co/);
   assert.match(step, /PLAYWRIGHT_BASE_URL: http:\/\/127\.0\.0\.1:\d+/);
   const suiteBuild = workflow.split(/\n\s*- name: /).find((s) => /^Build production bundle/.test(s));
+  assert.match(suiteBuild, /run: npm run build$/m);
   assert.doesNotMatch(suiteBuild, /SUPABASE/, 'the suite bundle stays unconfigured: other specs assume no backend');
 });

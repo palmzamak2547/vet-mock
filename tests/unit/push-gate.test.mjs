@@ -185,6 +185,9 @@ test('the moved clock reads the window, keeps running, and a test that sets its 
 
 test('CI runs the clock windows on every pull request that changes the app, and smoke waits for them', () => {
   const wf = fs.readFileSync(path.join(repo, '.github/workflows/smoke-e2e.yml'), 'utf8').replace(/\r\n/g, '\n');
-  assert.match(wf, /\n {2}unit-clock:\n {4}name: unit \(clock windows\)\n/);
-  assert.match(wf, /run: node scripts\/unit-clock-windows\.mjs --jobs=2\n/);
+  assert.match(wf, /\n {2}unit-clock:\n(?: {4}#.*\n)* {4}name: unit \(clock windows\)\$\{\{ matrix\.label \}\}\n/);
+  assert.match(wf, /run: node scripts\/unit-clock-windows\.mjs --jobs=2 --window=\$\{\{ matrix\.windows \}\}\n/);
+  // Two runners share the windows since 23 Dec 2026: together they run every one, each once.
+  const windows = [...wf.matchAll(/windows: '([^']+)' \}/g)].flatMap((m) => m[1].split(','));
+  assert.deepEqual(windows, Object.keys(clockWindows()));
 });

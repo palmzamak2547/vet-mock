@@ -4,13 +4,14 @@
 // (14 + 16) plus setup exceeded the 30 min job cap, so a slow run could lose
 // the report it promised to keep (STAB-14).
 //
-// It is now seven runners (Chromium desktop and mobile, WebKit in thirds,
-// Firefox in halves) and one aggregating job that keeps the required name
-// `smoke`. e2e-ci-parity.test.mjs still pins the flags of the two Playwright
-// steps against test:e2e:ci.
+// It is now one job that builds the app, a matrix of runners that test that build
+// (each engine's spec files packed by measured time, scripts/e2e-shards.mjs) and one
+// aggregating job that keeps the required name `smoke`. e2e-ci-parity.test.mjs still
+// pins the flags of the two Playwright steps against test:e2e:ci.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
+import { ENGINES, matrixCounts } from '../../scripts/e2e-shards.mjs';
 
 const workflow = readFileSync(new URL('../../.github/workflows/smoke-e2e.yml', import.meta.url), 'utf8')
   .replace(/\r\n/g, '\n');
@@ -47,9 +48,9 @@ test('a draft pull request runs no e2e and no PostgreSQL job, and marking it rea
     assert.match(jobs[id], /^    if: needs\.changes\.outputs\.app == 'true'$/m, `${id} runs only when changes ran and said app`);
   }
   // The runners and the changed specs need changes too, and wait for its app=true.
-  assert.match(jobs.e2e, /^    needs: \[changes, build, changed-specs\]$/m);
+  assert.match(jobs.e2e, /^    needs: \[changes, bundle, changed-specs\]$/m);
   assert.match(jobs.e2e, /needs\.changes\.outputs\.app == 'true'/);
-  assert.match(jobs['changed-specs'], /^    needs: \[changes, build\]$/m);
+  assert.match(jobs['changed-specs'], /^    needs: \[changes, bundle\]$/m);
   assert.match(jobs['changed-specs'], /^    if: needs\.changes\.outputs\.app == 'true' && needs\.changes\.outputs\.specs != ''$/m);
   // A newer push still replaces a pull request's run, and never a main commit's.
   assert.match(workflow, /^  group: smoke-\$\{\{ github\.ref == 'refs\/heads\/main' && github\.sha \|\| github\.ref \}\}$/m);
@@ -80,7 +81,10 @@ test('Annotation PostgreSQL lives here, under its required name, and nowhere els
 });
 
 test('smoke waits for every e2e runner and passes only when all of them passed', () => {
-  assert.match(jobs.smoke, /^    needs: \[changes, build, unit-clock, changed-specs, e2e\]$/m);
+  assert.match(jobs.smoke, /^    needs: \[changes, build, bundle, unit-clock, changed-specs, e2e\]$/m);
+  // The runners no longer wait for `build` (23 Dec 2026), so smoke itself refuses a red one.
+  assert.match(jobs.smoke, /BUILD: \$\{\{ needs\.build\.result \}\}/);
+  assert.match(jobs.smoke, /test "\$BUILD" = "success"\n\s+if \[ "\$APP" = "false" \]/, 'on a docs-only change too');
   // And for the clock windows and the changed specs (skipped only when no spec file changed).
   assert.match(jobs.smoke, /test "\$CLOCK" = "success"/);
   assert.match(jobs.smoke, /test "\$CHANGED" = "success" \|\| test "\$CHANGED" = "skipped"/);
@@ -101,13 +105,16 @@ test('a newer push stops the e2e runners: their job runs on !cancelled(), never 
   assert.doesNotMatch(condition, /always\(\)/);
 });
 
-// 27 Oct: a pull request that changes only docs/ and root markdown skips the
-// runners; push and dispatch never do, because Vercel waits for smoke there.
+// 27 Oct: a pull request that changes only docs/ and root markdown skips the runners. 23 Dec 2026: so does
+// a push to main, when everything since the live commit is docs (scripts/ci-docs-only.mjs decides, and
+// ci-docs-only.test.mjs drives it). A dispatch never does.
 // (A draft skips them too, through `changes` itself: see the draft tests.)
-test('a docs-only pull request skips the e2e runners, and push and dispatch never do', () => {
+test('a docs-only change skips the e2e runners: a pull request by its diff, a push to main by the live commit', () => {
   assert.ok(jobs.changes, 'a job with id changes');
-  assert.match(jobs.changes, /github\.event_name \}\}" != pull_request \]; then app=true/);
+  assert.match(jobs.changes, /elif \[ "\$\{\{ github\.event_name \}\}" != pull_request \]; then app=true/);
   assert.match(jobs.changes, /git diff --quiet HEAD\^1 HEAD -- \. ':\(exclude\)docs' ':\(exclude,glob\)\*\.md'; then app=false/);
+  assert.match(jobs.changes, /event_name \}\}" = push \]; then\n\s+app=\$\(node scripts\/ci-docs-only\.mjs "\$GITHUB_SHA" \| sed -n 's\/\^app=\/\/p'\)\n\s+\[ "\$app" = false \] \|\| app=true/,
+    'anything but a plain "false" from the script runs everything');
   assert.match(jobs.e2e, /needs\.changes\.outputs\.app == 'true'/);
   // The skip is only ever for app=false: a changes job that failed fails smoke.
   assert.match(jobs.smoke, /if \[ "\$APP" = "false" \]; then exit 0; fi/);
@@ -119,47 +126,62 @@ test('every engine runs on runners of its own, the software-GL ones on one worke
   assert.match(e2e, /fail-fast: false/);
   const entries = e2e.split(/\n\s+- label: /).slice(1).map((entry) => ({
     group: /^\s+group: (\S+)$/m.exec(entry)?.[1],
+    engine: /^\s+engine: (\S+)$/m.exec(entry)?.[1],
     project: /^\s+project: (\S+)$/m.exec(entry)?.[1],
     shard: /^\s+shard: (\S+)$/m.exec(entry)?.[1],
     connected: /^\s+connected: true$/m.test(entry),
   }));
-  // One --shard over both projects cut the ordered list, every WebKit test and
-  // then every Firefox one, so "half 1" was the whole of WebKit (311 of 311,
-  // 13 Oct) and ran out of its cap. Each engine is sharded on its own, and a
-  // shard stays near 40% of its cap (WebKit's first half was at 57%).
-  const gl = entries.filter((e) => e.group === 'gl').map((e) => `${e.project} ${e.shard}`).sort();
-  // 11 Nov: WebKit third 1 took 12.4 minutes (10.2 of tests) and Firefox half 1 9.9 (8.3): WebKit in
-  // quarters, Firefox in thirds. 30 Nov: WebKit quarter 1 ran out of Playwright's 13 minutes (8.7-13.1
-  // over twelve runs) and a Firefox third passed 9 in ten of them: WebKit in sevenths, Firefox in fifths (each
-  // shard's tests summed over 14 runs' per-test durations: a WebKit sixth passed 9 on its first run, a Firefox
-  // quarter in three runs).
-  assert.deepEqual(gl, ['firefox-desktop 1/5', 'firefox-desktop 2/5', 'firefox-desktop 3/5', 'firefox-desktop 4/5',
-    'firefox-desktop 5/5', 'webkit-mobile 1/7', 'webkit-mobile 2/7', 'webkit-mobile 3/7', 'webkit-mobile 4/7',
-    'webkit-mobile 5/7', 'webkit-mobile 6/7', 'webkit-mobile 7/7']);
-  // Both Chromium projects on one runner took 12.2-12.3 of 14 min in three of
-  // five runs (14 Oct): one project per runner, the connected specs on one. On
-  // 11 Nov chromium desktop took 12.8 minutes against Playwright's 13-minute
-  // globalTimeout: each Chromium project is now in halves. 30 Nov: a chromium desktop half passed 9 of the
-  // 13 minutes in three of 15 runs, and a chromium mobile half took 8.9 with no room left: both in thirds.
-  const chromium = entries.filter((e) => e.group === 'chromium');
-  assert.deepEqual(chromium.map((e) => `${e.project} ${e.shard}`).sort(),
-    ['chromium-desktop 1/3', 'chromium-desktop 2/3', 'chromium-desktop 3/3', 'chromium-mobile 1/3',
-      'chromium-mobile 2/3', 'chromium-mobile 3/3']);
-  assert.equal(chromium.filter((e) => e.connected).length, 1, 'the connected bundle and specs run on one Chromium runner');
-  assert.equal(entries.filter((e) => e.connected).length, 1);
+  // Every engine's parts are all there: 1/n to n/n, once each. A part that no runner takes is a list of
+  // spec files that nothing runs, and the run would still be green.
+  const counts = {};
+  for (const e of entries) (counts[e.engine] ||= []).push(e.shard);
+  assert.deepEqual(Object.keys(counts).sort(), Object.keys(ENGINES).sort());
+  for (const [engine, shards] of Object.entries(counts)) {
+    assert.deepEqual(shards, shards.map((_, i) => `${i + 1}/${shards.length}`), `${engine} runs each of its parts once`);
+  }
+  assert.deepEqual(matrixCounts(workflow), Object.fromEntries(Object.entries(counts).map(([k, v]) => [k, v.length])));
+  // The counts and the reasons for them, so that a change of either is a decision. WebKit in sevenths and
+  // Firefox in fifths since 30 Nov 2026 (a part passed 9 of Playwright's 13 minutes in some runs);
+  // Chromium's two projects in fifths together since 23 Dec 2026, when the parts became equal in minutes.
+  assert.deepEqual(matrixCounts(workflow), { chromium: 5, webkit: 7, firefox: 5 });
+  for (const e of entries) {
+    assert.equal(e.group, e.engine === 'chromium' ? 'chromium' : 'gl');
+    if (e.group === 'gl') assert.deepEqual([e.project], ENGINES[e.engine]);
+  }
+  const connected = entries.filter((e) => e.connected);
+  assert.deepEqual(connected.map((e) => `${e.engine} ${e.shard}`), ['chromium 1/5'],
+    'the connected specs run on the one Chromium runner the packer leaves room on');
   const steps = e2e.split(/\n\s*- name: /);
+  const packed = /set -eu\n\s+specs=\$\(node scripts\/e2e-shards\.mjs --engine=\$\{\{ matrix\.engine \}\} --shard=\$\{\{ matrix\.shard \}\}\)\n\s+xvfb-run --auto-servernum npx playwright test .* \$specs$/m;
   const glStep = steps.find((s) => /^Run smoke e2e \(software-GL/.test(s));
   assert.match(glStep, /--project=\$\{\{ matrix\.project \}\}/);
   assert.match(glStep, /--workers=1/);
-  assert.match(glStep, /--shard=\$\{\{ matrix\.shard \}\}/);
+  assert.match(glStep, packed);
   assert.match(glStep, /if: matrix\.group == 'gl'/);
   const chromiumStep = steps.find((s) => /^Run smoke e2e \(chromium\)/.test(s));
   assert.match(chromiumStep, /if: matrix\.group == 'chromium'/);
-  assert.match(chromiumStep, /--project=\$\{\{ matrix\.project \}\}/);
-  assert.match(chromiumStep, /--shard=\$\{\{ matrix\.shard \}\}/);
-  for (const name of [/^Build the connected bundle/, /^Keep the placeholder database host/, /^Run the connected specs/, /^The connected specs ran/]) {
+  assert.match(chromiumStep, packed);
+  for (const p of ENGINES.chromium) assert.ok(chromiumStep.includes(`--project=${p} `), p);
+  for (const name of [/^Fetch the connected bundle/, /^Keep the placeholder database host/, /^Run the connected specs/, /^The connected specs ran/]) {
     assert.match(steps.find((s) => name.test(s)), /if: matrix\.connected$/m, String(name));
   }
+});
+
+// 23 Dec 2026: 18 runners built the app 19 times a run. One job builds it now, and everything that judges a
+// bundle (the budgets, the contrast audits, the changed specs, the runners) judges that one.
+test('the app is built once a run, and every job that tests it fetches that build', () => {
+  const builds = Object.entries(jobs).filter(([, block]) => /run: npm run build$|--steps=\S*\bbuild\b|vite build/m.test(block)).map(([id]) => id);
+  assert.deepEqual(builds, ['bundle']);
+  assert.doesNotMatch(jobs.bundle, /^    (needs|if):/m, 'it starts at once, on a draft too: `build` waits for its result');
+  for (const id of ['build', 'changed-specs', 'e2e']) {
+    assert.match(jobs[id], /GH_TOKEN: \$\{\{ github\.token \}\}\n\s+run: node scripts\/ci-bundle\.mjs fetch bundle-plain dist$/m, id);
+    assert.match(jobs[id], /^    permissions:\n      contents: read\n      actions: read$/m, `${id} may read this run's artifacts`);
+  }
+  // `build` is a required check and a skipped job passes one, so it never gets a need that could skip it.
+  assert.doesNotMatch(jobs.build, /^    needs:/m);
+  assert.match(jobs.e2e, /fetch bundle-connected dist-connected$/m);
+  // A rerun of failed jobs days later still finds the bundle: main-rerun-once.yml reruns within minutes.
+  assert.ok(Number(/retention-days: (\d+)/.exec(jobs.bundle)[1]) >= 2);
 });
 
 test('a runner whose browser step hits its cap still has time to upload the report', () => {
@@ -196,15 +218,15 @@ test('the runner list in the header, the matrix and smoke\'s needs agree', () =>
   assert.match(jobs.smoke, /test "\$RESULT" = "success"/);
 });
 
-// 16 Nov 2026: the build job (the push gate) runs first and the browsers wait for it; the spec files a
-// change adds or changes run on all four engines before the eleven runners. Measured 9-15 Nov: 51 of 84
-// lost rounds were build-job failures or a spec the pull request changed, each found after every runner
-// had started.
-test('the browsers wait for the build job, and for the changed specs when a spec changed', () => {
+// 16 Nov 2026: the spec files a change adds or changes run on all four engines before the runners. Measured
+// 9-15 Nov: 51 of 84 lost rounds were build-job failures or a spec the pull request changed, each found
+// after every runner had started. The browsers waited for the build job too until 23 Dec 2026: that cost
+// every green run 5 to 7 minutes (its unit suite), more than the red ones saved. They wait for the bundle.
+test('the browsers wait for the bundle, and for the changed specs when a spec changed', () => {
   assert.ok(jobs.build, 'the required check build is a job of this workflow');
   assert.doesNotMatch(jobs.build, /^    needs:/m, 'build waits for nothing');
   assert.doesNotMatch(jobs.build, /^    if:/m, 'build runs on every event, a draft included');
-  assert.match(jobs.e2e, /^      !cancelled\(\) && needs\.changes\.outputs\.app == 'true' && needs\.build\.result == 'success' &&$/m);
+  assert.match(jobs.e2e, /^      !cancelled\(\) && needs\.changes\.outputs\.app == 'true' && needs\.bundle\.result == 'success' &&$/m);
   assert.match(jobs.e2e, /^      \(needs\.changed-specs\.result == 'success' \|\| needs\.changed-specs\.result == 'skipped'\)$/m);
   assert.match(jobs['changed-specs'], /node scripts\/push-gate\.mjs --steps=specs --projects=\$\{\{ matrix\.project \}\} --base=HEAD\^1/);
   for (const p of ['chromium-desktop', 'chromium-mobile', 'webkit-mobile', 'firefox-desktop']) {

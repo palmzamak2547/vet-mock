@@ -1,130 +1,72 @@
-# Smoke e2e — Palm 2026-05-24
+# Smoke e2e: the checks a commit needs before students get it
 # ============================================================
-# Catches TDZ-class blank-page regressions BEFORE they hit prod.
-# Runs on every push to main + every PR touching src/ or scripts.
+# Vercel promotes a main commit when `build` and `smoke` pass on it, and the
+# ruleset on main asks for the same two (with Annotation PostgreSQL, VCA and
+# Research R parity) before a merge. How the whole pipe fits together:
+# docs/DELIVERY.md. Rules for contributors: docs/CONTRIBUTING-CI.md.
 #
-# Strategy: build the actual prod bundle (`npm run build`), serve
-# it via `npm run preview` (vite preview is what `playwright.config.js`
-# `webServer` boots), point Playwright at it. This way we test the
-# REAL minified bundle that ships, not the dev-mode unminified one
-# (TDZ bugs only surface after minification — see hotfix f01f9a4).
+# What runs, and what waits for what:
 #
-# 4 projects: Chromium desktop/mobile, WebKit mobile, and Firefox desktop.
-# Linux Firefox uses a virtual display and Mesa software graphics. A pixel
-# probe fails early if that backend is unavailable, before Atlas assertions.
+#   build               lints and the unit suite, then the size budgets and the
+#                       contrast audits on the bundle below. Draft and ready.
+#   bundle              builds the app once, plain and connected. Every runner
+#                       tests these bytes (scripts/ci-bundle.mjs).
+#   changes             docs only? which spec files changed? Skipped on a draft,
+#                       and with it everything below.
+#   changed specs       the spec files this change touches, on all four engines
+#   e2e                 the whole suite on the runners listed below
+#   unit (clock ...)    the unit suite with the clock moved
+#   Annotation PostgreSQL
+#   smoke               passes only when every job above passed
 #
-# 2026-09-23 (STAB-14): three runners at once instead of one runner doing
-# the two browser steps back to back. The one job took 18-23 min (median
-# 22.4): about 2 min of setup, 4.7 min of Chromium, then 11.3 min of
-# WebKit + Firefox on one worker. Now Chromium runs on its own runner and
-# the software-GL engines run on runners of their own, each still one worker
-# with the whole machine to itself, which is the property that made them
-# stable.
+# The tests run on the real minified production bundle, because a variable read
+# before it is set (TDZ) shows only after minification (24 May 2026).
 #
-# 2026-10-13: "--shard=1/2" over --project=webkit-mobile --project=firefox-desktop
-# never split the pair. Shards cut the ordered test list, which is every WebKit
-# test and then every Firefox one, so half 1 ran all 311 WebKit tests and half 2
-# all 311 Firefox ones. Green runs of half 1 took 9.7-15.1 min against its
-# 16-minute cap (two of the last seven at 15.1), so one failed attempt and its
-# retry ran it out of time: on 5.146.0 a 120 s and a 30 s failure, each passing
-# on retry, turned the required check red. Each engine is now cut on its own.
+# 2026-12-23: measured on six green runs of 20 to 22 Dec, 15.5 to 17.9 minutes
+# each and 160 to 167 job-minutes. Where the time went, and what changed:
+#   - The runners waited 5.1 to 6.8 minutes for `build` (its unit suite takes
+#     216 s). They now wait for `bundle` only, about 1.5 minutes. `smoke` still
+#     needs `build`, so nothing merges or goes live on a red one.
+#   - Each of the 18 runners built the app (38 s) and installed its browser's
+#     system packages from the Ubuntu mirror (24 s Chromium, 33 s Firefox, 67 s
+#     WebKit, up to 94 s). Now: one build a run, and the packages come from the
+#     cache (scripts/ci-browser.sh).
+#   - Playwright's --shard cut the list by count: the slowest WebKit runner took
+#     1.6 times the quickest one's minutes. scripts/e2e-shards.mjs packs the
+#     files by their measured seconds instead (tests/e2e/shard-seconds.json;
+#     `node scripts/e2e-shards.mjs --record` measures again, `--plan` prints the
+#     runners), and Chromium's two projects share a runner's file list.
+#   - `unit (clock windows)` ran four windows on one runner (11 minutes, longer
+#     than any browser): two runners now.
+#   - A push to main that changes only docs since the live commit runs no
+#     browser (scripts/ci-docs-only.mjs). Before, it ran everything: 16.6 to
+#     17.2 minutes for #440 and #456.
+# The tests are the same ones: 730 per engine before and after.
 #
-# 2026-10-14: every shard about 40% of its cap or less, so a slow runner and a
-# retried test still fit. Measured on 262880db: chromium (both projects, one
-# runner) 10.6 of 14 min, and 12.2-12.3 in three of the five runs before it;
-# WebKit half 1 9.1 of 16 (its Atlas WebGL specs come first and are slow on
-# Mesa). Chromium now runs one project per runner, WebKit in thirds, Firefox
-# (6.7 and 5.9) stays in halves. Add a shard when one passes about 40%.
+# At most 20 jobs of this account run at once, and past that a runner waits in
+# line, so the runners below plus `build` and the two clock jobs make 20. The
+# rule for changing the number: split a job when its tests pass 9 of the 13 minutes
+# Playwright allows a run in CI (globalTimeout); e2e-durations.mjs warns then.
+# Each engine's runners are its own. WebKit and Firefox draw through Mesa's
+# software GL and keep one worker with the machine to itself, which is what made
+# them stable (docs/history/smoke-e2e-notes.md has the measurements from May to
+# November). tests/unit/smoke-matrix.test.mjs fails when this list, the matrix
+# and `smoke`'s needs disagree.
+# Runners: chromium 1; chromium 2; chromium 3; chromium 4; chromium 5; webkit 1;
+# webkit 2; webkit 3; webkit 4; webkit 5; webkit 6; webkit 7; firefox 1; firefox 2;
+# firefox 3; firefox 4; firefox 5.
 #
-# 2026-11-11: chromium is in halves too. Measured on run 43002929162 (whole job
-# minutes, Playwright suite step in brackets): chromium desktop 12.8 (9.2; the
-# connected bundle and specs take the rest), chromium mobile 9.9 (8.4), webkit
-# thirds 10.6 (8.3), 10.6 (8.2) and 7.5 (5.9), firefox halves 8.2 (6.9) and
-# 10.8 (9.3). Playwright's own globalTimeout in CI is 13 minutes
-# (playwright.config.js), so chromium desktop was a minute from turning every
-# pull request red with more specs landing. The rule: split a job when its tests
-# pass 9 of the 13 minutes. Each new runner repeats checkout, npm ci, the browser
-# install and the build, about 4 minutes, so this adds 2 runners and about 8
-# job-minutes a run (about 76 to about 84) while the slowest job drops from 12.8
-# to about 11 (firefox half 2, then chromium desktop half 1 with the connected
-# specs at about 9). tests/unit/smoke-matrix.test.mjs fails if a runner is added
-# or removed without this list, or if `smoke` stops waiting for the e2e matrix.
-# Runners: chromium desktop, third 1; chromium desktop, third 2; chromium
-# desktop, third 3; chromium mobile, third 1; chromium mobile, third 2; chromium
-# mobile, third 3; webkit, seventh 1; webkit, seventh 2; webkit, seventh 3;
-# webkit, seventh 4; webkit, seventh 5; webkit, seventh 6; webkit, seventh 7;
-# firefox, fifth 1; firefox, fifth 2; firefox, fifth 3; firefox, fifth 4;
-# firefox, fifth 5.
-#
-# 2026-11-11, later: WebKit in quarters and Firefox in thirds. Measured on run
-# 43028284316, the first with chromium in halves (job minutes, then the
-# Playwright suite step's minutes in brackets): webkit thirds 12.4 (10.2), 10.0
-# (7.9) and 9.2 (7.4); firefox halves 9.9 (8.3) and 9.2 (7.7); chromium desktop
-# half 1 9.9 (5.9, plus 1.8 for the connected specs), the other chromium halves
-# 5.0-5.3 (3.8-4.0). By the rule above webkit third 1 and firefox half 1 were
-# past 9 of the 13 minutes' worth of tests or close to it, with about eight more
-# specs landing this week. Two more runners (11 in all) at about 4 minutes of
-# setup each: about 8 more job-minutes a run. WebKit's 25.5 suite minutes over
-# four is about 6.4 a quarter and Firefox's 16.0 over three about 5.3 a third
-# (shards cut the test list, not the minutes, so one can run longer), and the
-# slowest job should be about 9.9 (chromium desktop half 1).
-#
-# 2026-11-30: chromium in thirds, WebKit in sevenths, Firefox in fifths.
-# Over the twelve runs of 29 Nov from 14:01 to 21:20 UTC (Playwright suite step
-# minutes), a WebKit quarter passed 9 of the 13 minutes in ten runs (quarter 1
-# took 8.7-13.1) and a Firefox third in ten (7.8-11.5). Quarter 1 ran out of the
-# 13 minutes on run 46311621673: 169 tests passed or skipped, one did not run.
-# Each split was then priced from per-test durations: a shard's tests
-# (playwright test --list --shard) summed over the e2e-durations reports of 14
-# runs, which came 0.1-0.3 minutes under every measured step on runs
-# 46314924556 and 46316682166. The slowest WebKit sixth took 5.9-9.0, and sixth
-# 1 took 9.1 on its first run (46316682166) with no retries: its tests ran 8.9
-# minutes there and 6.3 on run 46314924556. So WebKit went on to sevenths,
-# slowest 5.4-7.7. The slowest Firefox quarter took 7.4-9.5 (past 9 in three
-# runs), the slowest fifth 6.2-7.8. Chromium runs two workers, so its shards
-# were priced at each run's own minutes per summed test minute: over 15 runs a
-# chromium desktop half passed 9 in three (its own run time 6.5-9.2), and the
-# slowest third would take 4.5-6.5. A chromium mobile half never passed 9
-# (slowest 6.3-8.9 over 16 runs), but the slower half took 8.3 or more in seven
-# of them, 8.9 on run 46321802199: on a runner as slow as WebKit sixth 1's,
-# whose tests took 1.4 times as long as on main's run, it would take about 12.5
-# of the 13. So chromium mobile went to thirds as well, slowest 4.3-6.5. Seven
-# more runners (18 in all) at about 4 minutes of setup each: about 28 more
-# job-minutes a run.
-#
-# The job named `smoke` below is what Vercel and branch protection wait for;
-# it passes only when every runner passed.
-#
-# 2026-11-09 (CI economy, Palm through the main session): a draft pull request
-# runs none of the heavy work here. In the week to 9 Nov this workflow ran 131
-# times, 7 runners of about 9 minutes each, many of them on pushes to pull
-# requests still in progress. A draft gets the build job only (build.yml until 16 Nov, the cheap
-# signal). Marking it ready for review (`ready_for_review`) runs this workflow
-# once, and every push after that runs it as before. The PostgreSQL boundary
-# job moved here from build.yml on the same day, so marking a pull request
-# ready reran only what its draft skipped. Since 16 Nov the build job is in this
-# workflow too and runs again when a draft is marked ready (see the job).
-#
-# 2026-11-16: one workflow, in the order that answers soonest. Measured 9-15 Nov
-# on 100 pull requests: 47.5% of first pushes green, median 2 pushes, 84 rounds
-# lost, 51 of them to things a two-to-five-minute check finds (unit, a spec the
-# pull request changed, size budget, env contract, lints). So: `build` (the
-# push gate, scripts/push-gate.mjs, also run before a push by the pre-push
-# hook) first; then `changed specs` (the spec files the change adds or changes,
-# on all four engines); then the eleven e2e runners. `unit (clock windows)`,
-# `Annotation PostgreSQL` and `changes` run beside them. Nothing left the gate:
-# `smoke` still needs every runner, and now the changed specs and the clock
-# windows as well.
-#
-# On a draft the job that reports `smoke` runs under another name, so the
-# commit has no result named `smoke` at all. A skipped job passes a required
-# check: if a draft's `smoke` had been skipped (or passed) under its own name,
-# `gh pr ready` followed at once by `gh pr merge --auto` could merge on that
-# stale result before the run that marking it ready starts had created its
-# own. With no result the ruleset waits for that run. `Annotation PostgreSQL`
-# keeps its name and is skipped on a draft, which is safe only because of
-# this: `smoke` cannot pass before the ready run's e2e has, and by then the
-# same run has replaced the draft's skipped `Annotation PostgreSQL`.
+# Drafts (9 Nov 2026, CI economy): a draft runs `build` and `bundle` only.
+# Marking it ready (`ready_for_review`) runs the rest once, and every later push
+# runs it all. On a draft the job that reports `smoke` runs under another name,
+# so the commit has no result named `smoke` at all. A skipped job passes a
+# required check: if a draft's `smoke` had been skipped (or passed) under its own
+# name, `gh pr ready` followed at once by `gh pr merge --auto` could merge on
+# that stale result before the ready run had created its own. With no result the
+# ruleset waits for that run. `Annotation PostgreSQL` keeps its name and is
+# skipped on a draft, which is safe only because of this: `smoke` cannot pass
+# before the ready run's e2e has, and by then the same run has replaced the
+# draft's skipped `Annotation PostgreSQL`.
 
 name: Smoke e2e
 
@@ -152,28 +94,27 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  # The required check `build`, here since 16 Nov 2026 (it was build.yml, its own workflow). It is the
-  # first job of this workflow so that the browsers start only once it passes: a job cannot wait for a
-  # job in another workflow, and before this one push started all eleven e2e runners even when a
-  # two-second lint was about to fail it. It runs scripts/push-gate.mjs, the same script as
-  # `npm run gate:push` and the pre-push hook, so a push that passed the gate on a laptop passes this
-  # job. Measured 9-15 Nov (100 pull requests): 51 of the 84 CI rounds lost were things this job runs.
+  # The required check `build`: scripts/push-gate.mjs, the same script as `npm run gate:push` and the
+  # pre-push hook, so a push that passed the gate on a laptop passes this job. Measured 9-15 Nov 2026
+  # (100 pull requests): 51 of the 84 CI rounds lost were things this job runs.
   #
   # It runs on every pull request push, a draft's included: it is the cheap signal while work is in
   # progress, and Vercel waits for it on main. Marking a draft ready runs it again on the same commit:
   # skipping it there would leave a skipped `build`, which passes a required check whatever the draft's
   # run said.
   #
-  # The lints run before the build on purpose. The build regenerates the changelog banner and prebuild
-  # regenerates the Mochi poses, so a lint that ran after it saw freshly written files and could not
-  # fail on a stale committed one. The lints and the unit suite run at the same time and both report
-  # (every lint step to the end, one annotation per failure, a table in the run summary); the build
-  # waits for both.
+  # The lints and the unit suite run at the same time and both report (every lint step to the end, one
+  # annotation per failure, a table in the run summary). They judge the committed files: this job never
+  # builds, so no generated file is rewritten before a lint reads it. The budgets and the contrast audits
+  # then read the bundle that the `bundle` job built, which is the one the browsers test. That job is not
+  # in `needs`: a failed need would skip this job, and a skipped job passes a required check. The fetch
+  # step waits for the bundle instead, and fails when there is none.
   build:
     runs-on: ubuntu-24.04
-    # 2026-09-04: a cold-cache npm ci + build measured past 5m and the old cap killed the job mid-audit,
-    # while the Vercel deploy kept shipping. The audit step carries its own 2-minute cap.
     timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v7
 
@@ -188,16 +129,26 @@ jobs:
       - name: Lints, generated files and the unit suite (push gate, data + unit)
         run: node scripts/push-gate.mjs --steps=data,unit --github --summary="$GITHUB_STEP_SUMMARY"
 
-      - name: Build and the size budgets (push gate, build + budget)
+      - name: Fetch the bundle this run built
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-bundle.mjs fetch bundle-plain dist
+
+      - name: Size budgets of the bundle (push gate, budget)
         # perf-budgets.json holds each gzip budget beside the size it was set from; docs/GITFLOW.md
         # section 1 says how one changes.
-        run: node scripts/push-gate.mjs --steps=build,budget --github --summary="$GITHUB_STEP_SUMMARY"
+        run: node scripts/push-gate.mjs --steps=budget --github --summary="$GITHUB_STEP_SUMMARY"
 
+      - id: browser
+        run: echo "key=$ImageVersion-$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/vmx-debs
+          key: ${{ runner.os }}-browser-chromium-${{ steps.browser.outputs.key }}
       - name: Install browser for contrast checks
-        # apt goes through scripts/ci-apt-mirrors.sh: on 22 Oct azure.archive.ubuntu.com made this step
-        # take 12.5 min, and on 11 Nov archive.ubuntu.com stopped resolving. The script starts from
-        # whichever mirror answers.
-        run: bash scripts/ci-apt-mirrors.sh 150 npx playwright install --with-deps chromium
+        run: bash scripts/ci-browser.sh chromium --gl
 
       - name: Accessibility gates on the built bundle (push gate, dist)
         run: node scripts/push-gate.mjs --steps=dist --github --summary="$GITHUB_STEP_SUMMARY"
@@ -217,11 +168,62 @@ jobs:
         timeout-minutes: 2
         run: npm audit --omit=dev --audit-level=high || echo "::warning title=Security audit::npm audit found high-severity advisories (warn-only step, does not block)"
 
+  # The app, built once a run. `plain` is what ships, minus the database settings: other specs assume no
+  # backend. `connected` is the same sources with placeholder database settings, for the specs that model a
+  # signed-in account against the back office and skip themselves when the bundle has no database
+  # configuration; against the plain bundle they never ran. The host is the one those specs intercept (their
+  # auth-token key is derived from it) and the key is not a key.
+  bundle:
+    name: bundle (${{ matrix.kind }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [plain, connected]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - name: Install deps
+        # `npm ci` strict-checks lockfile so the smoke matches what production ships.
+        run: npm ci --no-audit --no-fund
+      - name: Build production bundle
+        # Build the EXACT bundle that ships so we catch minification-
+        # specific bugs (TDZ, dead-code removal regressions).
+        if: matrix.kind == 'plain'
+        run: npm run build
+      - name: Build the connected bundle
+        # Setting these on the plain build instead would configure every spec, including the ones that
+        # assume no backend.
+        if: matrix.kind == 'connected'
+        env:
+          VITE_SUPABASE_URL: https://mpovsdzdggvksmeehqfj.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-placeholder-not-a-real-key
+        run: |
+          node scripts/regen-mochi-poses.mjs
+          node scripts/regen-latest-changelog.mjs
+          npx vite build
+      - name: Pack it
+        run: node scripts/ci-bundle.mjs pack dist bundle-${{ matrix.kind }}.tgz
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bundle-${{ matrix.kind }}
+          path: bundle-${{ matrix.kind }}.tgz
+          # Long enough for a rerun of failed jobs, which reuses this run's bundle.
+          retention-days: 3
+          compression-level: 0
+          overwrite: true
+          if-no-files-found: error
+
   changes:
     # A pull request that changes only docs/ and markdown at the repository root cannot change what a browser sees,
-    # so it skips the e2e runners (7 of them, 7-10 min each on the docs-only #67 and #71) and `smoke` still reports.
-    # Same shape as vca.yml: HEAD^1 is main on a pull request's merge commit. A push to main and a dispatch always run
-    # everything, because Vercel holds the production deployment until `smoke` passes on that commit.
+    # so it skips the e2e runners and `smoke` still reports. HEAD^1 is main on a pull request's merge commit.
+    # A push to main skips them only when everything since the commit students have now is docs, never on the
+    # last commit's diff alone: Vercel promotes on `smoke`, and a docs commit on top of a red one would carry the
+    # red code with it (scripts/ci-docs-only.mjs). A dispatch always runs everything.
     # A draft skips this job, and with it every job that needs it (see the top of this file).
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
@@ -229,6 +231,9 @@ jobs:
     permissions:
       contents: read
       actions: read
+      checks: read
+      deployments: read
+      statuses: read
     outputs:
       app: ${{ steps.diff.outputs.app }}
       specs: ${{ steps.diff.outputs.specs }}
@@ -239,8 +244,13 @@ jobs:
         with:
           fetch-depth: 2
       - id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ github.event_name }}" != pull_request ]; then app=true
+          if [ "${{ github.event_name }}" = push ]; then
+            app=$(node scripts/ci-docs-only.mjs "$GITHUB_SHA" | sed -n 's/^app=//p')
+            [ "$app" = false ] || app=true
+          elif [ "${{ github.event_name }}" != pull_request ]; then app=true
           elif git diff --quiet HEAD^1 HEAD -- . ':(exclude)docs' ':(exclude,glob)*.md'; then app=false
           else app=true; fi
           echo "app=$app" | tee -a "$GITHUB_OUTPUT"
@@ -285,6 +295,9 @@ jobs:
     if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    # GitHub prints a service's whole log when the job ends. These harnesses make PostgreSQL log so much that
+    # the printing took 190 s of a 5 to 7 minute job (20 to 22 Dec 2026), holding a runner others waited for.
+    # The log is kept to its last megabyte below.
     services:
       postgres:
         image: postgres:17.6
@@ -295,6 +308,7 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+          --log-opt max-size=1m
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -339,11 +353,18 @@ jobs:
   # failed every Build from 17:00 to 24:00 UTC and nobody saw it in daytime runs. Beside the browsers,
   # not before them: it costs no wall-clock time, and `smoke` waits for it.
   unit-clock:
-    name: unit (clock windows)
+    name: unit (clock windows)${{ matrix.label }}
     needs: changes
     if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # Two windows a runner, side by side: all four on one took 9.2 to 12 minutes, longer than any browser.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: ', nights', windows: 'evening-utc,before-midnight' }
+          - { label: ', dates', windows: 'month-end,leap-day' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -351,8 +372,8 @@ jobs:
           node-version: '24'
           cache: 'npm'
       - run: npm ci --no-audit --no-fund
-      - name: Unit suite in four clock windows
-        run: node scripts/unit-clock-windows.mjs --jobs=2
+      - name: Unit suite in two clock windows
+        run: node scripts/unit-clock-windows.mjs --jobs=2 --window=${{ matrix.windows }}
 
   # The spec files this change adds or changes, on all four engines, before the full matrix. Measured
   # 9-15 Nov: a spec the same pull request changed failed 83 e2e jobs on 14 pull requests, usually on
@@ -362,17 +383,20 @@ jobs:
   # matrix below, which runs these files again.
   changed-specs:
     name: changed specs (${{ matrix.project }})
-    needs: [changes, build]
+    needs: [changes, bundle]
     if: needs.changes.outputs.app == 'true' && needs.changes.outputs.specs != ''
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { project: chromium-desktop, browsers: chromium, workers: 2 }
-          - { project: chromium-mobile, browsers: chromium, workers: 2 }
-          - { project: webkit-mobile, browsers: webkit, workers: 1 }
-          - { project: firefox-desktop, browsers: firefox, workers: 1 }
+          - { project: chromium-desktop, engine: chromium, workers: 2 }
+          - { project: chromium-mobile, engine: chromium, workers: 2 }
+          - { project: webkit-mobile, engine: webkit, workers: 1 }
+          - { project: firefox-desktop, engine: firefox, workers: 1 }
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -382,20 +406,22 @@ jobs:
         with:
           node-version: '24'
           cache: 'npm'
-      - run: npm ci --no-audit
-      - name: Cache Playwright browsers
+      - run: npm ci --no-audit --no-fund
+      - name: Fetch the bundle this run built
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-bundle.mjs fetch bundle-plain dist
+      - id: browser
+        run: echo "key=$ImageVersion-$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache the browser and its system packages
         uses: actions/cache@v6
         with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ matrix.browsers }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-playwright-${{ matrix.browsers }}-
-      - name: Install Playwright browsers
-        run: bash scripts/ci-apt-mirrors.sh 300 npx playwright install --with-deps ${{ matrix.browsers }}
-      - name: Prepare software graphics
-        run: bash scripts/ci-apt-mirrors.sh 120 sudo apt-get install -y libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-utils
-      - name: Build production bundle
-        run: npm run build
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/vmx-debs
+          key: ${{ runner.os }}-browser-${{ matrix.engine }}-${{ steps.browser.outputs.key }}
+      - name: Install the browser and software graphics
+        run: bash scripts/ci-browser.sh ${{ matrix.engine }} --gl
       - name: Changed specs (push gate, specs)
         timeout-minutes: 12
         env:
@@ -411,135 +437,132 @@ jobs:
 
   e2e:
     name: e2e (${{ matrix.label }})
-    # After the build job and the changed specs, so that a push that fails either never starts the
-    # runners. A skipped `changed specs` (no spec file changed) lets the matrix start at once.
+    # After the bundle, which every runner tests, and the changed specs, so that a push that fails its
+    # own specs never starts the runners. A skipped `changed specs` (no spec file changed) lets the matrix
+    # start at once. Not after `build`: its unit suite takes longer than half these runners, and `smoke`
+    # needs both, so a red `build` still stops the merge and the deployment.
     # `!cancelled()`, never `always()`, which also ignores the cancel a newer push sends: on run
     # 46319398261 the unit and PostgreSQL jobs stopped at once and all sixteen runners ran on, while
     # the newer run waited for them.
-    needs: [changes, build, changed-specs]
+    needs: [changes, bundle, changed-specs]
     if: >-
-      !cancelled() && needs.changes.outputs.app == 'true' && needs.build.result == 'success' &&
+      !cancelled() && needs.changes.outputs.app == 'true' && needs.bundle.result == 'success' &&
       (needs.changed-specs.result == 'success' || needs.changed-specs.result == 'skipped')
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     strategy:
       # One engine failing must not cancel the others: the report of every
       # engine is what makes a red run readable.
       fail-fast: false
       matrix:
+        # `shard` is this runner's part of its engine's spec files, packed by measured time
+        # (scripts/e2e-shards.mjs). To add a runner, raise every "of" of that engine and say so in the
+        # header; the packing follows by itself.
         include:
-          - label: chromium desktop, third 1
+          - label: chromium 1
             group: chromium
-            browsers: chromium
-            project: chromium-desktop
-            shard: 1/3
+            engine: chromium
+            shard: 1/5
             connected: true
-            report: chromium-desktop-1
-          - label: chromium desktop, third 2
+            report: chromium-1
+          - label: chromium 2
             group: chromium
-            browsers: chromium
-            project: chromium-desktop
-            shard: 2/3
-            report: chromium-desktop-2
-          - label: chromium desktop, third 3
+            engine: chromium
+            shard: 2/5
+            report: chromium-2
+          - label: chromium 3
             group: chromium
-            browsers: chromium
-            project: chromium-desktop
-            shard: 3/3
-            report: chromium-desktop-3
-          - label: chromium mobile, third 1
+            engine: chromium
+            shard: 3/5
+            report: chromium-3
+          - label: chromium 4
             group: chromium
-            browsers: chromium
-            project: chromium-mobile
-            shard: 1/3
-            report: chromium-mobile-1
-          - label: chromium mobile, third 2
+            engine: chromium
+            shard: 4/5
+            report: chromium-4
+          - label: chromium 5
             group: chromium
-            browsers: chromium
-            project: chromium-mobile
-            shard: 2/3
-            report: chromium-mobile-2
-          - label: chromium mobile, third 3
-            group: chromium
-            browsers: chromium
-            project: chromium-mobile
-            shard: 3/3
-            report: chromium-mobile-3
-          - label: webkit, seventh 1
+            engine: chromium
+            shard: 5/5
+            report: chromium-5
+          - label: webkit 1
             group: gl
-            browsers: webkit
             project: webkit-mobile
+            engine: webkit
             shard: 1/7
             report: webkit-1
-          - label: webkit, seventh 2
+          - label: webkit 2
             group: gl
-            browsers: webkit
             project: webkit-mobile
+            engine: webkit
             shard: 2/7
             report: webkit-2
-          - label: webkit, seventh 3
+          - label: webkit 3
             group: gl
-            browsers: webkit
             project: webkit-mobile
+            engine: webkit
             shard: 3/7
             report: webkit-3
-          - label: webkit, seventh 4
+          - label: webkit 4
             group: gl
-            browsers: webkit
             project: webkit-mobile
+            engine: webkit
             shard: 4/7
             report: webkit-4
-          - label: webkit, seventh 5
+          - label: webkit 5
             group: gl
-            browsers: webkit
             project: webkit-mobile
+            engine: webkit
             shard: 5/7
             report: webkit-5
-          - label: webkit, seventh 6
+          - label: webkit 6
             group: gl
-            browsers: webkit
             project: webkit-mobile
+            engine: webkit
             shard: 6/7
             report: webkit-6
-          - label: webkit, seventh 7
+          - label: webkit 7
             group: gl
-            browsers: webkit
             project: webkit-mobile
+            engine: webkit
             shard: 7/7
             report: webkit-7
-          - label: firefox, fifth 1
+          - label: firefox 1
             group: gl
-            browsers: firefox
             project: firefox-desktop
+            engine: firefox
             shard: 1/5
             report: firefox-1
-          - label: firefox, fifth 2
+          - label: firefox 2
             group: gl
-            browsers: firefox
             project: firefox-desktop
+            engine: firefox
             shard: 2/5
             report: firefox-2
-          - label: firefox, fifth 3
+          - label: firefox 3
             group: gl
-            browsers: firefox
             project: firefox-desktop
+            engine: firefox
             shard: 3/5
             report: firefox-3
-          - label: firefox, fifth 4
+          - label: firefox 4
             group: gl
-            browsers: firefox
             project: firefox-desktop
+            engine: firefox
             shard: 4/5
             report: firefox-4
-          - label: firefox, fifth 5
+          - label: firefox 5
             group: gl
-            browsers: firefox
             project: firefox-desktop
+            engine: firefox
             shard: 5/5
             report: firefox-5
-    # Setup (~2 min) + the longest browser step cap (16) + 3 min + 1 spare, so a step
-    # that hits its own cap still leaves time to upload the report. The chromium
-    # runner also builds the connected bundle (~2 min) and runs its four specs
-    # (cap 6) after a 14-minute step, which is 2 + 2 + 14 + 6 + 3 + 1.
+    # Setup (up to 2 min when the browser cache is empty) + the longest browser step cap (16) + 3 min
+    # + 1 spare, so a step that hits its own cap still leaves time to upload the report. The first
+    # chromium runner also runs the connected specs (cap 6) after a 14-minute step, which is
+    # 2 + 14 + 6 + 3 + 3.
     timeout-minutes: 28
     steps:
       - uses: actions/checkout@v7
@@ -550,58 +573,40 @@ jobs:
           cache: 'npm'
 
       - name: Install deps
-        # `npm ci` strict-checks lockfile so the smoke matches what
-        # production ships. --no-audit speeds up CI ~10s.
-        run: npm ci --no-audit
+        # `npm ci` strict-checks lockfile so the smoke matches what production ships.
+        run: npm ci --no-audit --no-fund
 
-      - name: Cache Playwright browsers
+      - name: Fetch the bundle this run built
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-bundle.mjs fetch bundle-plain dist
+
+      - name: Fetch the connected bundle (connected runner only)
+        if: matrix.connected
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-bundle.mjs fetch bundle-connected dist-connected
+
+      - id: browser
+        run: echo "key=$ImageVersion-$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache the browser and its system packages
         uses: actions/cache@v6
         with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ matrix.browsers }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-playwright-${{ matrix.browsers }}-
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/vmx-debs
+          key: ${{ runner.os }}-browser-${{ matrix.engine }}-${{ steps.browser.outputs.key }}
 
-      - name: Install Playwright browsers
-        # Only the engine this runner uses: chromium (desktop + mobile),
-        # webkit (real iOS Safari) or firefox (Gecko).
-        # On 22 Oct the runners' first apt mirror (azure.archive.ubuntu.com) sent WebKit's system
-        # libraries at 75 kB/s: 117 MB took 25 min 51 s, every WebKit job ran into its 28-minute
-        # cap before or just after its first test, and apt only fell back to archive.ubuntu.com at
-        # the end. On 11 Nov the Ubuntu archive itself stopped resolving and every e2e job failed
-        # here. scripts/ci-apt-mirrors.sh now probes both and starts from the one that answers,
-        # with the other as the fallback and one more try the other way round.
-        run: bash scripts/ci-apt-mirrors.sh 300 npx playwright install --with-deps ${{ matrix.browsers }}
-
-      - name: Prepare software graphics
-        run: bash scripts/ci-apt-mirrors.sh 120 sudo apt-get install -y libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-utils
+      - name: Install the browser and software graphics
+        # Only the engine this runner uses: chromium (desktop + mobile), webkit (real iOS Safari) or
+        # firefox (Gecko).
+        run: bash scripts/ci-browser.sh ${{ matrix.engine }} --gl
 
       - name: Verify Firefox WebGL2
-        if: matrix.browsers == 'firefox'
+        if: matrix.engine == 'firefox'
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: xvfb-run --auto-servernum node scripts/check-ci-graphics.mjs
-
-      - name: Build production bundle
-        # Build the EXACT bundle that ships so we catch minification-
-        # specific bugs (TDZ, dead-code removal regressions).
-        run: npm run build
-
-      - name: Build the connected bundle (connected runner only)
-        # The same sources with placeholder database settings, into a folder of
-        # its own so the bundle above stays unconfigured. Four specs model a
-        # signed-in account against the back office and skip themselves when
-        # the bundle has no database configuration (admin-recovery,
-        # external-doc-recovery, pdf-recent-delete, private-notes-reader), so
-        # against the plain bundle they never ran. The host is the one those
-        # specs intercept (their auth-token key is derived from it) and the
-        # key is not a key. Setting these on the plain build instead would
-        # configure every spec, including the ones that assume no backend.
-        if: matrix.connected
-        env:
-          VITE_SUPABASE_URL: https://mpovsdzdggvksmeehqfj.supabase.co
-          VITE_SUPABASE_ANON_KEY: ci-placeholder-not-a-real-key
-        run: npx vite build --outDir dist-connected
 
       # Two engine groups, never one runner for both, because the contention
       # was the bug. Chromium is hardware-independent here and parallelises
@@ -619,10 +624,11 @@ jobs:
         timeout-minutes: 14
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
-        run: >-
-          xvfb-run --auto-servernum npx playwright test
-          --project=${{ matrix.project }}
-          --shard=${{ matrix.shard }}
+        # `set -e` stops here when the packer fails: with no file named, Playwright would run everything.
+        run: |
+          set -eu
+          specs=$(node scripts/e2e-shards.mjs --engine=${{ matrix.engine }} --shard=${{ matrix.shard }})
+          xvfb-run --auto-servernum npx playwright test --project=chromium-desktop --project=chromium-mobile $specs
 
       - name: Keep the placeholder database host off the real network
         # The connected specs answer every request to that host themselves and
@@ -687,10 +693,10 @@ jobs:
         timeout-minutes: 16
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
-        run: >-
-          xvfb-run --auto-servernum npx playwright test
-          --project=${{ matrix.project }} --workers=1
-          --shard=${{ matrix.shard }}
+        run: |
+          set -eu
+          specs=$(node scripts/e2e-shards.mjs --engine=${{ matrix.engine }} --shard=${{ matrix.shard }})
+          xvfb-run --auto-servernum npx playwright test --project=${{ matrix.project }} --workers=1 $specs
 
       # Per-test durations against their timeouts. Warns (annotation + step summary) on a test that
       # used more than 40% of its timeout, the same headroom rule the shard caps above follow, so a
@@ -741,7 +747,7 @@ jobs:
   # skips there so that the name is evaluated and the check reads plainly.
   smoke:
     name: ${{ github.event.pull_request.draft && 'smoke (draft, e2e runs once marked ready)' || 'smoke' }}
-    needs: [changes, build, unit-clock, changed-specs, e2e]
+    needs: [changes, build, bundle, unit-clock, changed-specs, e2e]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -761,8 +767,10 @@ jobs:
         run: |
           echo "changes: $CHANGES, app: $APP, build: $BUILD, changed specs: $CHANGED, clock windows: $CLOCK, e2e runners: $RESULT"
           test "$CHANGES" = "success"
+          # `build` has its own required check, but a push to main promotes on this one too.
+          test "$BUILD" = "success"
           if [ "$APP" = "false" ]; then exit 0; fi
-          # A failed build skips the e2e runners; that is a red smoke, never a pass.
+          # A failed bundle skips the e2e runners; that is a red smoke, never a pass.
           test "$RESULT" = "success"
           test "$CLOCK" = "success"
           test "$CHANGED" = "success" || test "$CHANGED" = "skipped"
