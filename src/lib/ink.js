@@ -130,10 +130,20 @@ export function drawStroke(ctx, stroke, canvasW, canvasH, scale = 1) {
   resetBrush(ctx);
 }
 
+/**
+ * The one way to a drawing surface that lies over a page.
+ *
+ * Never with `desynchronized`: that hint hands the canvas to the screen past
+ * the page's own compositing, and a see-through canvas may use it only with
+ * nothing above it. Ours has the page number, tapes and the lasso above it and
+ * the slide below it, and on a real screen the slide went black under the pen.
+ */
+export const inkContext = (canvas) => canvas?.getContext?.('2d') || null;
+
 /** Clears and repaints a whole overlay. */
 export function redrawInk(canvas, strokes, scale) {
   if (!canvas) return;
-  const ctx = canvas.getContext('2d', { desynchronized: true });
+  const ctx = inkContext(canvas);
   if (!ctx) return;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -153,7 +163,7 @@ export function redrawInk(canvas, strokes, scale) {
  * list (a merge from another device, an undo).
  */
 export function paintLiveHighlighter(canvas, settled, stroke, scale, keep) {
-  const ctx = canvas?.getContext('2d', { desynchronized: true });
+  const ctx = inkContext(canvas);
   if (!ctx) return;
   const w = canvas.width;
   const h = canvas.height;

@@ -973,3 +973,27 @@ test('undo after scrolling on still takes back the last stroke', async ({ page }
     return [(rec?.strokesByPage?.['1'] || []).length, (rec?.deleted || []).length];
   }, { message: 'the last stroke was not taken back as a tombstone' }).toEqual([0, 1]);
 });
+
+// A slide exported from PowerPoint is 960 pt wide. The fit to width stopped at
+// 40%, so at "100%" its right edge stood outside a phone's frame.
+test('a wide slide fits the frame of a phone, and only the page itself lies over it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/app/tools/pdf?season=christmas');
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'slides.pdf', mimeType: 'application/pdf',
+    buffer: Buffer.from(manyPagePdf(3).toString('latin1').replaceAll('[0 0 400 500]', '[0 0 960 540]'), 'latin1'),
+  });
+  await expect(page.locator('[data-page="1"][data-render-state="ready"]')).toBeVisible({ timeout: 30_000 });
+  await settledPage(page, 1);
+  const seen = await page.evaluate(() => {
+    const row = document.querySelector('[data-page="1"]');
+    const frame = row.parentElement;
+    const [a, b] = [row.getBoundingClientRect(), frame.getBoundingClientRect()];
+    return { left: a.left - b.left, right: b.right - a.right, sideways: frame.scrollWidth - frame.clientWidth,
+      fallsOver: [...document.querySelectorAll('.vmx-xmas-snow-layer')].filter((e) => getComputedStyle(e).display !== 'none').length };
+  });
+  expect(seen.left).toBeGreaterThanOrEqual(0);
+  expect(seen.right).toBeGreaterThanOrEqual(0);
+  expect(seen.sideways).toBeLessThanOrEqual(0);
+  expect(seen.fallsOver).toBe(0);
+});

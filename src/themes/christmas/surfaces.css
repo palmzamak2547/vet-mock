@@ -90,6 +90,11 @@
   z-index: var(--z-raised);
 }
 
+/* A slide is read as it was drawn: nothing falls over an open document. */
+body.vmx-reading .vmx-xmas-snow-layer {
+  display: none;
+}
+
 .vmx-xmas-flake {
   position: fixed;
   top: 0;
