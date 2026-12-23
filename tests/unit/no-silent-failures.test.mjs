@@ -263,6 +263,10 @@ test('a report closes itself once the red is over, so an open one is a red that 
   const scheduled = healed('scheduled-red.yml');
   assert.doesNotMatch(scheduled, /'push'/, 'a main push may run fewer jobs than the schedule');
   assert.match(scheduled, /updated_at < \\"\$\{STARTED\}/, 'a newer red run keeps its report');
+  // Four sites share the check after a deployment: the report is opened and closed under the site's own name.
+  const red = src('.github/workflows/scheduled-red.yml');
+  assert.equal(red.match(/NAME: \$\{\{ github\.event\.workflow_run\.event == 'deployment_status' && github\.event\.workflow_run\.display_title \|\| github\.event\.workflow_run\.name \}\}/g)?.length, 2);
+  assert.match(src('.github/workflows/after-deploy.yml'), /^run-name: .*github\.event\.deployment\.environment/m);
 });
 
 test('the dependency merge step fails its run when a merge did not happen', () => {

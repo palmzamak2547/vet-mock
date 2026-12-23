@@ -43,7 +43,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          NAME: ${{ github.event.workflow_run.name }}
+          # A check after a deployment is of one site: another site's green run is no recovery of this one.
+          NAME: ${{ github.event.workflow_run.event == 'deployment_status' && github.event.workflow_run.display_title || github.event.workflow_run.name }}
           EVENT: ${{ github.event.workflow_run.event }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           RUN_URL: ${{ github.event.workflow_run.html_url }}
@@ -60,7 +61,7 @@ jobs:
           Failed jobs:
           ${jobs:-"- (none listed: open the run)"}
 
-          The next green scheduled run closes this issue."
+          The next green run of the same check closes this issue."
           number="$(gh issue list --state open --search "\"${title}\" in:title" --json number,title \
             --jq "[.[] | select(.title == \"${title}\")][0].number // empty")"
           if [ -n "$number" ]; then
@@ -81,7 +82,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          NAME: ${{ github.event.workflow_run.name }}
+          # A check after a deployment is of one site: another site's green run is no recovery of this one.
+          NAME: ${{ github.event.workflow_run.event == 'deployment_status' && github.event.workflow_run.display_title || github.event.workflow_run.name }}
           RUN_URL: ${{ github.event.workflow_run.html_url }}
           STARTED: ${{ github.event.workflow_run.run_started_at }}
         run: |
