@@ -42,3 +42,9 @@ test('a long name cut by its slot is still shown whole on pointing at it', () =>
   assert.match(slot, /text-overflow: ellipsis/);
   assert.ok(attrs.includes(`title="${long}"`));
 });
+
+test('the level in the menu is a scaled bar, never a width that is laid out again', () => {
+  const menu = readFileSync(new URL('../../src/components/UserMenu.jsx', import.meta.url), 'utf8');
+  assert.match(menu, /vmx-usermenu-level-bar" aria-hidden="true"><i style=\{\{ '--p': level\.pct \/ 100 \}\}/);
+  assert.match(css, /^\.vmx-usermenu-level-bar i \{[^}]*transform: scaleX\(var\(--p, 0\)\)/m);
+});

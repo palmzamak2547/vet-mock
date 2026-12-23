@@ -981,7 +981,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-usermenu-level { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; padding: 8px 12px 10px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .vmx-usermenu-level-left { color: var(--clr-ink-soft); font-weight: 400; }
 .vmx-usermenu-level-bar { flex: 1 0 100%; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--clr-sage) 20%, transparent); overflow: hidden; }
-.vmx-usermenu-level-bar i { display: block; height: 100%; border-radius: inherit; background: var(--clr-sage); }
+.vmx-usermenu-level-bar i { display: block; height: 100%; background: var(--clr-sage); transform: scaleX(var(--p, 0)); transform-origin: left; }
 .vmx-cmdk-text { display: none; }
 
 /* Study context — "ปี 4 | ทม.1 กลาง" as ONE segmented control, so the

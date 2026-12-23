@@ -115,7 +115,7 @@ export default function UserMenu({ profile, level = null, onLogout, onGroups, on
             <div className="vmx-usermenu-level">
               <span>{`เลเวล ${level.level}`}</span>
               <span className="vmx-usermenu-level-left">{`อีก ${level.left.toLocaleString()} XP ขึ้นเลเวล ${level.level + 1}`}</span>
-              <span className="vmx-usermenu-level-bar" aria-hidden="true"><i style={{ width: `${level.pct}%` }} /></span>
+              <span className="vmx-usermenu-level-bar" aria-hidden="true"><i style={{ '--p': level.pct / 100 }} /></span>
             </div>
           )}
           {onGroups && (
