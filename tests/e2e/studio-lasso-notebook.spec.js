@@ -61,10 +61,12 @@ async function openReaderWithPdf(page) {
   await page.locator('input[type=file]').setInputFiles({ name: 'e2e.pdf', mimeType: 'application/pdf', buffer: TINY_PDF });
   await expect(page.locator('[data-page="1"][data-render-state="ready"]')).toBeVisible({ timeout: 30_000 });
   await settledPage(page, 1);
+  // A document opens to be read: a test that writes picks the pen first, as a student does.
+  await page.getByRole('button', { name: 'ปากกา', exact: true }).click();
 }
 
 const overlayBox = (page, n = 1) => page.evaluate((num) => {
-  const ov = document.querySelector(`[data-page="${num}"] canvas:nth-of-type(2)`);
+  const ov = document.querySelector(`[data-page="${num}"] .vmx-pdf-ink`);
   const r = ov.getBoundingClientRect();
   const top = Math.max(r.top, 0); const bottom = Math.min(r.bottom, window.innerHeight);
   const left = Math.max(r.left, 0); const right = Math.min(r.right, window.innerWidth);
@@ -249,7 +251,7 @@ test('tape covers an answer until it is tapped, never reaches the ink, and is co
   await openReaderWithPdf(page);
   const box = await overlayBox(page);
   const inkPixels = () => page.evaluate(() => {
-    const ov = document.querySelector('[data-page="1"] canvas:nth-of-type(2)');
+    const ov = document.querySelector('[data-page="1"] .vmx-pdf-ink');
     const d = ov.getContext('2d').getImageData(0, 0, ov.width, ov.height).data;
     let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 8) n++; return n;
   });
@@ -288,7 +290,7 @@ test('a typed note is stored as a stroke, painted into the ink, and edited in pl
   await openReaderWithPdf(page);
   const box = await overlayBox(page);
   const inkPixels = () => page.evaluate(() => {
-    const ov = document.querySelector('[data-page="1"] canvas:nth-of-type(2)');
+    const ov = document.querySelector('[data-page="1"] .vmx-pdf-ink');
     const d = ov.getContext('2d').getImageData(0, 0, ov.width, ov.height).data;
     let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 8) n++; return n;
   });

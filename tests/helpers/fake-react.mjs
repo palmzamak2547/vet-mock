@@ -199,7 +199,7 @@ export async function loadModule(entry, { stubs: given = [] } = {}) {
       // React's internals, which the fake does not have.
       b.onResolve({ filter: /^react-dom$/ }, () => ({ path: 'react-dom', namespace: 'fake-react-dom' }));
       b.onLoad({ filter: /.*/, namespace: 'fake-react-dom' }, () => ({
-        contents: 'export const createPortal = (children) => children; export default { createPortal };',
+        contents: 'export const createPortal = (children) => children; export const flushSync = (fn) => fn(); export default { createPortal, flushSync };',
         loader: 'js',
       }));
       b.onLoad({ filter: /.*/, namespace: 'fake-react' }, (args) => ({

@@ -1,5 +1,155 @@
-/* The PDF reader's lasso, notebooks and tape: loaded with the reader (views/PdfAnnotateView.jsx), not with every
-   visit. Tokens and glass materials come from the shared sheets. */
+/* The PDF reader's pages, lasso, notebooks and tape: loaded with the reader (views/PdfAnnotateView.jsx), not with
+   every visit. Tokens and glass materials come from the shared sheets. */
+/* ── The shell ────────────────────────────────────────────────────────────
+   While a document is open (body.vmx-reading) the app is a column exactly as tall as the screen, and every level
+   down to the pages is flex: 1 with min-height: 0, so the browser itself solves the height again when a font lands,
+   Safari's bars move or the phone turns. dvh, not a JS-read innerHeight, follows iPadOS's bars. min-width: 0 is
+   the other half: without it a zoomed page's width goes up the chain and pushes the tools off the screen. */
+body.vmx-reading .vmx-app {
+  height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+body.vmx-reading :is(.vmx-container, .vmx-main, .vmx-main > div) { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+/* An auto margin turns flex stretch off, and the width would fall back to the zoomed page's. */
+body.vmx-reading :is(.vmx-container, .vmx-main) { width: 100%; }
+body.vmx-reading .vmx-main { max-width: 100%; }
+.vmx-reader { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; max-width: 100%; }
+.vmx-pdf-body { position: relative; display: flex; flex: 1; min-height: 0; min-width: 0; max-width: 100%; }
+/* The way out of the full screen is its own button. */
+.vmx-reader.is-fullscreen > .vmx-back-bar { display: none; }
+@media (max-width: 1023px), (max-height: 500px) {
+  /* A phone's or tablet's whole width and height go to the pages: the way back and the document's name stand in the
+     header bar, the app's own navigation comes back when the document closes. */
+  body.vmx-reading { --vmx-bottom-nav-h: 0px; }
+  body.vmx-reading .vmx-bottom-nav { display: none; }
+  body.vmx-reading .vmx-app { padding-bottom: 0 !important; } /* the room for the navigation, which each design makes in its own way */
+  body.vmx-reading .vmx-header-frame { margin-bottom: 0; }
+  body.vmx-reading .vmx-reader:not(.is-fullscreen) {
+    margin-inline: calc(-1 * max(16px, env(safe-area-inset-left))) calc(-1 * max(16px, env(safe-area-inset-right)));
+    max-width: none;
+  }
+  .vmx-reader > .vmx-back-bar { margin: 0; padding: 0 8px 8px; }
+}
+
+/* ── The tools ────────────────────────────────────────────────────────────
+   One row: the tools scroll sideways in a narrow window, the colour, the full screen and the menu stay. */
+.vmx-pdf-toolbar {
+  position: relative; z-index: 2; display: flex; align-items: center; gap: 2px; padding: 4px 8px;
+  border-bottom: 1px solid var(--clr-border); background: var(--g-panel-bg, var(--clr-surface));
+}
+.vmx-pdf-tools {
+  display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+}
+.vmx-pdf-tools::-webkit-scrollbar { display: none; }
+.vmx-pdf-tools > :last-child { margin-inline-end: 20px; }
+.vmx-pdf-tools-end { display: flex; align-items: center; gap: 2px; flex: none; }
+.vmx-pdf-rule { width: 1px; height: 22px; margin: 0 4px; flex-shrink: 0; background: var(--clr-border); }
+.vmx-pdf-tool {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: var(--touch-min); height: var(--touch-min); min-width: var(--touch-min); padding: 0;
+  border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--clr-ink); cursor: pointer;
+}
+@media (hover: hover) { .vmx-pdf-tool:hover:not(:disabled) { background: color-mix(in srgb, var(--clr-ink) 8%, transparent); } }
+.vmx-pdf-tool:disabled { opacity: .38; cursor: default; }
+.vmx-pdf-tool.is-active {
+  background: var(--clr-sage-soft); border-color: var(--clr-sage);
+  color: var(--clr-ink);
+}
+.vmx-pdf-tool:focus-visible, .vmx-pdf-swatch:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: -2px; }
+.vmx-pdf-swatch {
+  --ink: transparent;
+  flex-shrink: 0; width: var(--touch-min); height: var(--touch-min); min-width: var(--touch-min); padding: 11px; cursor: pointer;
+  border: 1px solid transparent; border-radius: 50%; background: var(--ink) content-box;
+}
+.vmx-pdf-swatch[data-tip="highlighter"] { border-radius: 14px; }
+.vmx-pdf-zoom { min-width: 52px; flex-shrink: 0; font-family: var(--vmx-mono); }
+
+/* What belongs to the tool in hand, and the menu: panes over the page, which does not move for them. */
+.vmx-pdf-pane {
+  position: absolute; inset: 0 0 auto; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 12px;
+  border-bottom: 1px solid var(--clr-border); background: var(--clr-bg); box-shadow: 0 8px 20px rgb(0 0 0 / .14);
+}
+
+/* ── The pages ────────────────────────────────────────────────────────────
+   Frame: what scrolls. Column: keeps the room the pages take, and room for the counter under the last one. Stage: the
+   one layer a hand moves and scales (lib/reader/stage.js), so its corner is the place every row is counted from.
+   No `overscroll-behavior: contain` on the frame: it would refuse to pass the wheel on to the page. */
+.vmx-pdf-frame {
+  --desk: color-mix(in srgb, var(--clr-ink) 16%, var(--clr-bg));
+  position: relative; flex: 1; min-width: 0; min-height: 0; overflow: auto; background: var(--desk);
+  -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
+}
+.vmx-pdf-column { width: max-content; min-width: 100%; padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+.vmx-pdf-stage { position: relative; box-sizing: border-box; transform-origin: 0 0; }
+.vmx-pdf-page { position: relative; margin-inline: auto; background: white; line-height: 0; box-shadow: 0 1px 6px rgb(0 0 0 / .28); contain: size layout style; }
+.vmx-pdf-page.has-layer { z-index: 1; } /* what is held may reach over the next page */
+.vmx-pdf-sheet { position: absolute; inset: 0; }
+/* A finger on the ink scrolls the frame, or writes. A pen near the glass always writes: the frame lets go of it. */
+.vmx-pdf-ink {
+  position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair;
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+}
+/* The end of the line in the hand (lib/ink/live-pen.js). */
+.vmx-pdf-line-end { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+.vmx-pdf-frame[data-fingers="scroll"] .vmx-pdf-ink { touch-action: pan-x pan-y; }
+.vmx-pdf-frame[data-pen] .vmx-pdf-ink { touch-action: none; }
+.vmx-pdf-frame[data-tool="read"] .vmx-pdf-ink { cursor: grab; }
+.vmx-pdf-frame[data-tool="read"] .vmx-pdf-ink:active { cursor: grabbing; }
+.vmx-pdf-frame[data-tool="text"] .vmx-pdf-ink { cursor: text; }
+.vmx-pdf-page-note {
+  position: absolute; inset: 0; display: grid; place-content: center; padding: 16px; pointer-events: none;
+  background: var(--clr-surface); color: var(--clr-ink); font-size: 14px; line-height: 1.6; text-align: center;
+}
+.vmx-pdf-page-note.is-error { pointer-events: auto; }
+/* A page's number stands under it, beside the pen mark of a page that was written on: over the page it hid a slide's corner. */
+.vmx-pdf-page-number { position: absolute; top: 100%; right: 2px; display: flex; align-items: center; gap: 4px; height: 14px; pointer-events: none; color: var(--clr-ink-soft); font: 11px/14px var(--vmx-mono); }
+
+.vmx-pdf-pager {
+  position: absolute; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 2; transform: translateX(-50%);
+  display: flex; align-items: center; border-radius: var(--r-pill); background: var(--clr-surface);
+  color: var(--clr-ink); box-shadow: 0 2px 10px rgb(0 0 0 / .22); font-size: 14px; white-space: nowrap;
+}
+.vmx-pdf-pager button { min-height: var(--touch-min); min-width: var(--touch-min); padding: 0 12px; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; cursor: pointer; }
+.vmx-pdf-pager button:disabled { opacity: .38; cursor: default; }
+.vmx-pdf-pager .vmx-pdf-at { padding: 0 4px; font-variant-numeric: tabular-nums; }
+.vmx-pdf-pager button:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: -2px; }
+@media (pointer: coarse) {
+  /* With a tool in hand the counter only tells: the foot of the page is there to be written on. */
+  .vmx-pdf-pager:not([data-tool="read"]) { pointer-events: none; opacity: .85; }
+  .vmx-pdf-pager:not([data-tool="read"]) button:not(.vmx-pdf-at) { display: none; }
+  .vmx-pdf-pager:not([data-tool="read"]) .vmx-pdf-at { min-height: 32px; padding: 0 12px; }
+}
+
+.vmx-pdf-sidebar-wrap { width: 140px; flex-shrink: 0; height: 100%; overflow: hidden; }
+.vmx-pdf-sidebar {
+  --shape: .75;
+  position: relative; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; height: 100%; min-width: 0; padding: 8px;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; border-right: 1px solid var(--clr-border); background: var(--clr-surface);
+}
+/* A row keeps its height: in a column of a fixed height it would shrink and the pictures pile up. */
+.vmx-pdf-thumb {
+  position: relative; display: flex; flex-direction: column; flex-shrink: 0; align-items: center; gap: 4px; min-height: var(--touch-min); padding: 6px;
+  border: 0; border-radius: 8px; background: transparent; box-shadow: inset 0 0 0 1px var(--clr-border); color: var(--clr-ink-soft); cursor: pointer;
+}
+.vmx-pdf-thumb[aria-current="page"] { background: var(--clr-sage-soft); box-shadow: inset 0 0 0 2px var(--clr-sage); color: var(--clr-ink); }
+.vmx-pdf-thumb:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
+.vmx-pdf-thumb-sheet { position: relative; display: block; width: 100%; aspect-ratio: var(--shape); border-radius: 2px; background: white; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.vmx-pdf-thumb-sheet canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+.vmx-pdf-thumb-inked { position: absolute; top: 4px; right: 4px; box-sizing: border-box; width: 12px; height: 12px; border: 1.5px solid white; border-radius: 50%; background: var(--clr-gold); }
+.vmx-pdf-thumb-number { font: 12px/1.4 var(--vmx-mono); }
+.vmx-pdf-thumb[aria-current="page"] .vmx-pdf-thumb-number { font-weight: 700; }
+@media (max-width: 640px), (max-height: 500px) {
+  /* A drawer over the pages: beside them it left a slide half its width. */
+  .vmx-pdf-sidebar-wrap { position: absolute; inset: 0 auto 0 0; z-index: 3; background: var(--clr-surface); box-shadow: 8px 0 24px rgb(0 0 0 / .2); }
+  .vmx-pdf-sidebar-wrap ~ .vmx-pdf-pager { display: none; }
+}
+.vmx-pdf-toast {
+  position: fixed; left: 50%; bottom: calc(var(--vmx-bottom-nav-h, 0px) + max(24px, env(safe-area-inset-bottom))); z-index: 1100; transform: translateX(-50%);
+  width: max-content; max-width: min(92vw, 440px); box-sizing: border-box; padding: 10px 16px; border-radius: 22px;
+  background: rgb(33 33 33 / .95); color: white; box-shadow: 0 4px 16px rgb(0 0 0 / .25); font-size: 14px; text-align: center; text-wrap: balance;
+}
+.vmx-reader > .vmx-pdf-toast { position: absolute; z-index: 4; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
 /* ── Lasso (components/LassoLayer.jsx) ────────────────────────────────────
    The loop is ants that march along a dashed line for a few seconds and then stand (a dash that never
    stops repaints the page for as long as a selection is held); the box is a hairline in the

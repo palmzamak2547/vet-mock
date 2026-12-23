@@ -56,8 +56,25 @@ export function widthAt(stroke, pt, scale) {
   return base * scale * (0.45 + pt[2] * 1.1) * (1 + tilt * 0.5);
 }
 
+/** A turn this sharp is a corner the hand meant, or one of a shape that snapped true: it stays a corner. */
+const CORNER = Math.cos((80 * Math.PI) / 180);
+
+// The way past sample i: from halfway to it, bent toward it, to halfway to the next one. The first and the last
+// half step are straight, which is all that is known of them.
+function wayPast(ctx, pts, i, w, h) {
+  const x = pts[i][0] * w; const y = pts[i][1] * h;
+  if (i === pts.length - 1) { ctx.lineTo(x, y); return; }
+  const nx = pts[i + 1][0] * w; const ny = pts[i + 1][1] * h;
+  const mx = (x + nx) / 2; const my = (y + ny) / 2;
+  if (i === 0) { ctx.lineTo(mx, my); return; }
+  const ax = x - pts[i - 1][0] * w; const ay = y - pts[i - 1][1] * h;
+  const bx = nx - x; const by = ny - y;
+  if (ax * bx + ay * by < CORNER * Math.hypot(ax, ay) * Math.hypot(bx, by)) { ctx.lineTo(x, y); ctx.lineTo(mx, my); return; }
+  ctx.quadraticCurveTo(x, y, mx, my);
+}
+
 /**
- * One path, one stroke() — the only way a translucent instrument keeps an even
+ * One path, one stroke(): the only way a translucent instrument keeps an even
  * tone across its own overlaps. Stroking a highlighter segment by segment
  * multiplies each overlap into the last and reaches full opacity in about ten
  * segments, which is a marker that blacks out the words underneath.
@@ -66,26 +83,28 @@ export function strokeAsOnePath(ctx, pts, canvasW, canvasH, width) {
   ctx.lineWidth = width;
   ctx.beginPath();
   ctx.moveTo(pts[0][0] * canvasW, pts[0][1] * canvasH);
-  if (pts.length === 1) {
-    ctx.lineTo(pts[0][0] * canvasW + 0.01, pts[0][1] * canvasH);
-  } else {
-    for (let i = 1; i < pts.length; i++) {
-      const x = pts[i][0] * canvasW;
-      const y = pts[i][1] * canvasH;
-      const px = pts[i - 1][0] * canvasW;
-      const py = pts[i - 1][1] * canvasH;
-      ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2);
-    }
-    ctx.lineTo(pts[pts.length - 1][0] * canvasW, pts[pts.length - 1][1] * canvasH);
-  }
+  if (pts.length === 1) ctx.lineTo(pts[0][0] * canvasW + 0.01, pts[0][1] * canvasH);
+  else for (let i = 0; i < pts.length; i++) wayPast(ctx, pts, i, canvasW, canvasH);
+  ctx.stroke();
+}
+
+/** Lays piece i of a line, the way past its sample i, at that sample's width. The brush is on already. */
+export function drawPiece(ctx, stroke, i, canvasW, canvasH, scale) {
+  const pts = stroke.points;
+  const x = pts[i][0] * canvasW; const y = pts[i][1] * canvasH;
+  ctx.lineWidth = widthAt(stroke, pts[i], scale);
+  ctx.beginPath();
+  if (i === 0) ctx.moveTo(x, y);
+  else ctx.moveTo((pts[i - 1][0] * canvasW + x) / 2, (pts[i - 1][1] * canvasH + y) / 2);
+  // A tap is a dot, not nothing.
+  if (pts.length === 1) ctx.lineTo(x + 0.01, y);
+  else wayPast(ctx, pts, i, canvasW, canvasH);
   ctx.stroke();
 }
 
 /**
- * Draws a stroke as a chain of quadratic curves through the midpoints of
- * consecutive samples, which is what turns a polyline of pointer events into
- * something that reads as handwriting. Each segment is stroked on its own so
- * the width can follow pressure along the line.
+ * Draws a whole stroke. Each piece is stroked on its own so the width can follow the pressure along the line;
+ * lib/ink/live-pen.js lays the same pieces one by one while the line is being written.
  */
 export function drawStroke(ctx, stroke, canvasW, canvasH, scale = 1) {
   const pts = stroke?.points;
@@ -96,37 +115,8 @@ export function drawStroke(ctx, stroke, canvasW, canvasH, scale = 1) {
   // Typed text is painted here too, so the export carries it for free.
   if (stroke.mode === 'text') { drawTextNote(ctx, stroke, canvasW, canvasH); return; }
   applyBrush(ctx, stroke);
-  const X = (i) => pts[i][0] * canvasW;
-  const Y = (i) => pts[i][1] * canvasH;
-
-  if (stroke.mode === 'highlighter') {
-    strokeAsOnePath(ctx, pts, canvasW, canvasH, widthAt(stroke, pts[0], scale));
-    resetBrush(ctx);
-    return;
-  }
-
-  if (pts.length === 1) {
-    // A tap is a dot, not nothing.
-    ctx.lineWidth = widthAt(stroke, pts[0], scale);
-    ctx.beginPath();
-    ctx.moveTo(X(0), Y(0));
-    ctx.lineTo(X(0) + 0.01, Y(0));
-    ctx.stroke();
-    resetBrush(ctx);
-    return;
-  }
-  let px = X(0); let py = Y(0);
-  for (let i = 1; i < pts.length; i++) {
-    const mx = (px + X(i)) / 2;
-    const my = (py + Y(i)) / 2;
-    ctx.lineWidth = widthAt(stroke, pts[i], scale);
-    ctx.beginPath();
-    ctx.moveTo(px, py);
-    ctx.quadraticCurveTo(px, py, mx, my);
-    ctx.lineTo(X(i), Y(i));
-    ctx.stroke();
-    px = X(i); py = Y(i);
-  }
+  if (stroke.mode === 'highlighter') strokeAsOnePath(ctx, pts, canvasW, canvasH, widthAt(stroke, pts[0], scale));
+  else for (let i = 0; i < pts.length; i++) drawPiece(ctx, stroke, i, canvasW, canvasH, scale);
   resetBrush(ctx);
 }
 
@@ -140,11 +130,30 @@ export function drawStroke(ctx, stroke, canvasW, canvasH, scale = 1) {
  */
 export const inkContext = (canvas) => canvas?.getContext?.('2d') || null;
 
+// What each canvas holds now: the ink's scale on it, and the list of strokes it shows.
+const inkScales = new WeakMap();
+const shown = new WeakMap();
+const paints = new WeakMap(); // how many times it was laid from nothing
+
+/** A canvas was given its size: `scale` is its device pixels per point of the page. It is empty now. */
+export function setInkScale(canvas, scale) { inkScales.set(canvas, scale); shown.delete(canvas); laidAnew(canvas); }
+/** Device pixels per point on this canvas, or `otherwise` for one that was never measured. */
+export const inkScaleOf = (canvas, otherwise) => inkScales.get(canvas) ?? otherwise;
+/** The canvas already shows exactly this list: a stroke just lifted was drawn as it was made. */
+export function markInk(canvas, strokes) { if (canvas) shown.set(canvas, strokes); }
+export const inkShows = (canvas, strokes) => !!strokes && shown.get(canvas) === strokes;
+
+function laidAnew(canvas) { paints.set(canvas, paintsOf(canvas) + 1); }
+/** Changes each time the canvas is emptied: a line being written on it has to be laid again. */
+export const paintsOf = (canvas) => paints.get(canvas) || 0;
+
 /** Clears and repaints a whole overlay. */
 export function redrawInk(canvas, strokes, scale) {
   if (!canvas) return;
   const ctx = inkContext(canvas);
   if (!ctx) return;
+  markInk(canvas, strokes);
+  laidAnew(canvas);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   for (const stroke of strokes || []) drawStroke(ctx, stroke, canvas.width, canvas.height, scale);
@@ -158,9 +167,9 @@ export function redrawInk(canvas, strokes, scale) {
  * a thousand pen strokes cost 59,000 path calls per movement: the highlighter
  * trailed the pen. It is painted once per swipe instead, copied 1:1 into
  * `keep` (the caller's holder for this swipe), and each later movement starts
- * from the copy. The copy is taken again whenever it no longer describes the
- * overlay: another size or scale (a zoom, a DPR change), or another settled
- * list (a merge from another device, an undo).
+ * from the copy, only as far as the swipe reaches. The copy is taken again
+ * whenever it no longer describes the overlay: another size or scale (a zoom,
+ * a DPR change), or another settled list (a merge from another device, an undo).
  */
 export function paintLiveHighlighter(canvas, settled, stroke, scale, keep) {
   const ctx = inkContext(canvas);
@@ -173,10 +182,11 @@ export function paintLiveHighlighter(canvas, settled, stroke, scale, keep) {
   if (copy && keep.settled === settled && keep.scale === scale && copy.width === w && copy.height === h) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     resetBrush(ctx);
-    ctx.clearRect(0, 0, w, h);
-    ctx.drawImage(copy, 0, 0);
+    const box = reachOf(stroke, w, h, scale);
+    if (box) { ctx.clearRect(...box); ctx.drawImage(copy, ...box, ...box); }
   } else {
-    redrawInk(canvas, settled, scale);
+    // The first movement of a swipe mostly finds the settled ink as it should be.
+    if (!inkShows(canvas, settled)) redrawInk(canvas, settled, scale);
     // A page with no ink yet repaints with one clearRect; a copy of it would
     // only cost an overlay-sized canvas.
     if (keep && settled?.length) keepCopy(canvas, settled, scale, keep);
@@ -184,6 +194,26 @@ export function paintLiveHighlighter(canvas, settled, stroke, scale, keep) {
   applyBrush(ctx, stroke);
   strokeAsOnePath(ctx, stroke.points, w, h, widthAt(stroke, stroke.points[0], scale));
   resetBrush(ctx);
+  markInk(canvas, null);
+  if (keep) keep.laid = { canvas, stroke, points: stroke.points.length, paints: paintsOf(canvas) };
+}
+
+/** The overlay already shows this finished swipe, whole: the last movement laid all of it as one path. */
+export function swipeIsLaid(canvas, stroke, keep) {
+  const at = keep?.laid;
+  return !!at && at.canvas === canvas && at.stroke === stroke && at.points === stroke.points.length && at.paints === paintsOf(canvas);
+}
+
+// The part of the canvas a stroke touches, in whole pixels.
+function reachOf(stroke, w, h, scale) {
+  let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
+  for (const [x, y] of stroke.points) {
+    x0 = Math.min(x0, x * w); x1 = Math.max(x1, x * w); y0 = Math.min(y0, y * h); y1 = Math.max(y1, y * h);
+  }
+  const room = widthAt(stroke, stroke.points[0], scale) + 2; // a joint may stand out past half the width
+  x0 = Math.max(0, Math.floor(x0 - room)); y0 = Math.max(0, Math.floor(y0 - room));
+  x1 = Math.min(w, Math.ceil(x1 + room)); y1 = Math.min(h, Math.ceil(y1 + room));
+  return x1 > x0 && y1 > y0 ? [x0, y0, x1 - x0, y1 - y0] : null;
 }
 
 function keepCopy(canvas, settled, scale, keep) {

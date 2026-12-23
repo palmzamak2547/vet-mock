@@ -5401,114 +5401,6 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
    panels and pen overlays that must survive moving between two questions of
    the same reading passage. */
 
-/* ── PDF reader toolbar ─────────────────────────────────────────────────
-   Icon-only buttons so the whole toolbar fits one row. 44px is the tap
-   target (a narrow window scrolls the row); the glyph inside is 20. The active state is a filled tint rather
-   than a border, so a pressed tool reads at a glance without the row
-   growing by 2px when it changes. */
-.vmx-pdf-tool {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--touch-min);
-  height: var(--touch-min);
-  min-width: var(--touch-min);
-  flex-shrink: 0;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--clr-ink, #222);
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
-}
-.vmx-pdf-tool:hover:not(:disabled) { background: var(--vmx-color-surface-hover, rgba(0, 0, 0, 0.05)); }
-.vmx-pdf-tool:disabled { opacity: 0.38; cursor: default; }
-.vmx-pdf-tool.is-active {
-  background: var(--vmx-color-accent-soft, rgba(74, 107, 74, 0.16));
-  border-color: var(--vmx-color-accent, #4a6b4a);
-  color: var(--vmx-color-accent-ink, var(--clr-ink, #222));
-}
-/* The swatch is a control, so it earns the same focus ring as the buttons
-   beside it rather than the browser default on a bare element. */
-.vmx-pdf-swatch { flex-shrink: 0; }
-.vmx-pdf-tool:focus-visible,
-.vmx-pdf-swatch:focus-visible {
-  outline: 2px solid var(--vmx-color-focus, #4a6b4a);
-  outline-offset: 2px;
-}
-/* A narrow window scrolls the row instead of stacking it: three rows of
-   chrome above the page was the problem this replaced. */
-.vmx-pdf-toolbar { scrollbar-width: thin; }
-.vmx-pdf-toolbar::-webkit-scrollbar { height: 4px; }
-
-/* ── Reading mode ───────────────────────────────────────────────────────
-   Set on <body> while the PDF reader has a document open. The shell's 48px
-   decorative bottom padding is exactly what used to push the page past the
-   viewport and stack a window scrollbar on top of the reader's own; the
-   safe-area inset stays so the iPhone home bar never covers the page nav. */
-/* The shell becomes a fixed 100dvh flex column and every level down to the
-   reader's page frame is flex:1/min-height:0, so the browser itself re-solves
-   the reader's height on font load, Safari bar dances and rotation. dvh —
-   not a JS-read innerHeight — is what tracks iPadOS's collapsing chrome
-   correctly. The bottom padding keeps the column above the phone bottom-nav
-   bar and the home indicator. */
-body.vmx-reading .vmx-app {
-  height: 100dvh;
-  min-height: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: calc(var(--vmx-bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px));
-}
-body.vmx-reading .vmx-container {
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
-/* min-width: 0 down the same chain — the horizontal half of the constraint.
-   Without it a zoomed page's intrinsic width (1404px at 150%) propagates up
-   through every min-width:auto level, main outgrows the container, and
-   .vmx-app's overflow:hidden CLIPS the excess: the toolbar's right-hand
-   buttons vanish and the frame slams into the screen edge. The page frame
-   itself scrolls horizontally (overflow:auto); nothing above it may size to
-   the page. */
-body.vmx-reading .vmx-main {
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-  /* .vmx-main normally centres itself with margin-inline:auto — and an auto
-     margin DISABLES flex stretch, so as a column-flex item its width falls
-     back to fit-content: the zoomed page's intrinsic width, capped by its own
-     max-width:1100px, overflowing the 892px container. Pin the width. */
-  width: 100%;
-  max-width: 100%;
-  display: flex;
-  flex-direction: column;
-}
-/* One anonymous wrapper sits between main and the reader root; it has to
-   pass the constraint through rather than sizing to content. */
-body.vmx-reading .vmx-main > div {
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-body.vmx-reading .vmx-reader {
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-  max-width: 100%;
-}
-body.vmx-reading .vmx-pdf-body {
-  min-width: 0;
-  max-width: 100%;
-}
-
 /* ── Exam-phase notes ────────────────────────────────────────────────
    The chip on a question card and the line on a subject card that say
    which exam something belongs to. No controls here — the phase is chosen
@@ -7910,9 +7802,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   box-sizing: border-box;
 }
 body.vmx-fullscreen { overflow: hidden; overscroll-behavior: none; }
-/* In full screen the reader's way out is the toolbar button; its page back
-   bar would only cost a row of the page. */
-.vmx-reader.is-fullscreen > .vmx-back-bar { display: none; }
 
 /* Image markup (components/ImageAnnotator.jsx): icon tools at touch size,
    and in full screen the picture takes every pixel the bars leave. */

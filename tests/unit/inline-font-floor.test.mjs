@@ -21,8 +21,6 @@ const BUDGET = {
   'src/components/InstructorModal.jsx': 2,
   'src/components/MochiVoice.jsx': 3,
   'src/components/OSCEDrill.jsx': 2,
-  'src/components/PdfPage.jsx': 1,
-  'src/components/PdfThumbnailSidebar.jsx': 2,
   'src/components/QComments.jsx': 2,
   'src/components/Question.jsx': 1,
   'src/components/QuestsPanel.jsx': 2,

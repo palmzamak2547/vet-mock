@@ -74,7 +74,7 @@ test('a link to page 40 of a long slide deck opens page 40, at its top, and keep
   await expect(ready(page, 40)).toBeVisible({ timeout: 30_000 });
   const top = (n) => page.evaluate((k) => {
     const row = document.querySelector(`[data-page="${k}"]`);
-    return Math.round(row.getBoundingClientRect().top - row.parentElement.getBoundingClientRect().top);
+    return Math.round(row.getBoundingClientRect().top - row.closest('.vmx-pdf-frame').getBoundingClientRect().top);
   }, n);
   await expect.poll(() => top(40)).toBe(8);
   await expect.poll(() => page.locator('[data-page]:not([data-sized])').count()).toBe(0);
@@ -88,7 +88,7 @@ test('a link to page 40 of a long slide deck opens page 40, at its top, and keep
   const { width, height } = page.viewportSize();
   await page.setViewportSize({ width: height, height: width });
   await expect.poll(async () => page.evaluate(() => {
-    const frame = document.querySelector('[data-page]').parentElement.getBoundingClientRect();
+    const frame = document.querySelector('.vmx-pdf-frame').getBoundingClientRect();
     const middle = document.elementFromPoint(frame.left + frame.width / 2, frame.top + frame.height / 2);
     return Number(middle?.closest('[data-page]')?.dataset.page);
   })).toBe(41);
@@ -117,7 +117,7 @@ test('turning the page while a linked deck is still being measured goes to that 
     window.__unsizedAtTap = [];
     const top = (n) => {
       const row = document.querySelector(`[data-page="${n}"]`);
-      return row ? Math.round(row.getBoundingClientRect().top - row.parentElement.getBoundingClientRect().top) : null;
+      return row ? Math.round(row.getBoundingClientRect().top - row.closest('.vmx-pdf-frame').getBoundingClientRect().top) : null;
     };
     const shown = (n) => [...document.querySelectorAll('strong')].some((e) => e.textContent.trim() === String(n));
     const watch = setInterval(() => {
@@ -136,7 +136,7 @@ test('turning the page while a linked deck is still being measured goes to that 
   await expect(ready(page, 42)).toBeVisible();
   await expect.poll(() => page.evaluate(() => {
     const row = document.querySelector('[data-page="42"]');
-    return Math.round(row.getBoundingClientRect().top - row.parentElement.getBoundingClientRect().top);
+    return Math.round(row.getBoundingClientRect().top - row.closest('.vmx-pdf-frame').getBoundingClientRect().top);
   })).toBe(8);
   await expect(page.locator('strong').filter({ hasText: /^42$/ })).toBeVisible();
 });

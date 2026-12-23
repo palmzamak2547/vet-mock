@@ -7,8 +7,9 @@ import { barOnScreen, offerBack, subscribeBack } from '../lib/header-back.js';
 // Drawn to a string (the unit tests) there is no paint to come before.
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-// `about` names what the page is of (a subject, a file): the bar shows it in place of the page's heading.
-export function useBackInBar(label, onBack, about = '') {
+// `about` names what the page is of (a subject, a file): the bar shows it in place of the page's heading once that
+// has scrolled away, and from the start when the page has none (`named`).
+export function useBackInBar(label, onBack, about = '', named = false) {
   const [taken, setTaken] = useState(barOnScreen);
   const latest = useRef(onBack);
   latest.current = onBack;
@@ -19,6 +20,6 @@ export function useBackInBar(label, onBack, about = '') {
     read();
     return subscribeBack(read);
   }, []);
-  useBeforePaint(() => (has ? offerBack({ label, about, onBack: () => latest.current?.() }) : undefined), [has, label, about]);
+  useBeforePaint(() => (has ? offerBack({ label, about, named, onBack: () => latest.current?.() }) : undefined), [has, label, about, named]);
   return taken;
 }

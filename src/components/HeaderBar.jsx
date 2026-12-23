@@ -97,7 +97,8 @@ export default function HeaderBar({
   useLayoutEffect(() => (glass ? takeBack() : undefined), [glass]);
   // A view that is still loading has not offered its own yet: the way Home holds the place.
   const back = glass && !isHome ? offered || { label: 'หน้าแรก', onBack: goHome } : null;
-  const title = isHome || !at.title ? '' : back?.about || at.title;
+  const named = Boolean(!isHome && back?.named && back.about);
+  const title = named ? back.about : isHome || !at.title ? '' : back?.about || at.title;
   const toTop = () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   const [level, setLevel] = useState(null);
   // Opened from the account's menu, where a phone keeps it.
@@ -174,7 +175,8 @@ export default function HeaderBar({
             )}
           </div>
         )}
-        {title && (
+        {named && <div className="vmx-header-title is-name" title={title}><span>{title}</span></div>}
+        {title && !named && (
           <button type="button" className="vmx-header-title" onClick={toTop} aria-label={`${title}, เลื่อนขึ้นบนสุด`}>
             <span>{title}</span>
           </button>

@@ -107,7 +107,7 @@ patterns can still converge further.
 `src/styles-portrait.css` loads with InstructorPortrait, wherever a lecturer's portrait is drawn.
 `src/styles-glass-light.css` loads with the glass pointer highlight on fine-pointer desktops.
 `src/styles-heatmap.css` loads with the Progress dashboard.
-`src/styles-pdf-ink.css` loads with the PDF reader (lasso, notebooks, tape).
+`src/styles-pdf-ink.css` loads with the PDF reader: its shell, tools, pages and page list, and the lasso, notebooks and tape.
 `src/styles-summary.css` loads with the video summary reader and sets its Glass header layout.
 `src/styles-phase.css` loads with the exam period picker.
 `src/styles-scope.css` loads with the sheet that changes the class year and the exam period (`components/ScopeSheet.jsx`).
