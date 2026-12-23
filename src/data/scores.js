@@ -63,7 +63,8 @@ export const SCORE_BREAKDOWN = {
     work: null,
   },
   repro: {
-    subject_id: 'repro',
+    // 3108-409, the lecture: its final counts 40, as its course card says. The lab is the row below.
+    subject_id: 'repro-lect',
     name: 'Companion Animal Repro',
     midterm: 50,
     final: 40,
@@ -71,7 +72,7 @@ export const SCORE_BREAKDOWN = {
     work: null,
   },
   reprolab: {
-    subject_id: 'repro',  // share with repro
+    subject_id: 'repro',
     name: 'Lab Companion Repro',
     midterm: 'Paper',
     final: 50,

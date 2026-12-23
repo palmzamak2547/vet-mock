@@ -335,7 +335,7 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
     .filter((i) => i.provider);
 
   return (
-    <>
+    <div className="vmx-form-page">
       <BackBar onBack={goHome} label="หน้าแรก" />
 
       <div className="vmx-hero vmx-acct-hero">
@@ -648,7 +648,7 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
         {error && <div className="vmx-acct-banner is-error" role="alert">{error}</div>}
         {info && <div className="vmx-acct-banner is-info" role="status">{info}</div>}
       </div>
-    </>
+    </div>
   );
 }
 

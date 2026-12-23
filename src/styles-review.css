@@ -17,8 +17,6 @@
   font-size: 14px;
   font-family: var(--vmx-mono);
   color: var(--clr-ink-soft);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 .vmx-srs-status-num {
   font-family: var(--vmx-display);

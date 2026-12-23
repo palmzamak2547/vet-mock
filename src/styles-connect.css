@@ -6,7 +6,7 @@
 .vmx-conn h1 { margin: 0; font-family: var(--vmx-display); font-size: 28px; font-weight: 600; color: var(--clr-ink); }
 .vmx-conn-lead { margin: 6px 0 24px; color: var(--clr-ink-soft); font-size: 15px; }
 .vmx-conn-section { margin-bottom: 28px; }
-.vmx-conn-section > h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: var(--clr-ink-soft); }
+.vmx-conn-section > h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--clr-ink-soft); }
 .vmx-conn-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 .vmx-conn-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: var(--r-lg); }
 .vmx-conn-head { display: flex; align-items: center; gap: 12px; }

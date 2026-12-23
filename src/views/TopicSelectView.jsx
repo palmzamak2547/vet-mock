@@ -22,6 +22,7 @@ import { lessonsForSubject } from '../data/lessons.js';
 import { hasLecturerSet, lecturerSetFor } from '../data/lecturer-sets.js';
 import { predictSetFor } from '../data/predict-sets.js';
 import { topicLecturerLabel } from '../lib/lecturer-name.js';
+import LecturerNames from '../components/LecturerNames.jsx';
 import { wrapUpFor, wrapUpStillAhead } from '../data/exam-wrapups.js';
 import { getUpcomingExams, EXAM_SCHEDULE } from '../data/schedule.js';
 import { examEndMs } from '../lib/exam-countdown.js';
@@ -972,12 +973,12 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
                 <div className="vmx-topic-actions" role="group" aria-label={`แหล่งเรียน ${t.label}`}>
                   {lecturer?.kind === 'profile' && (
                     <button type="button" className="vmx-topic-action is-wide" onPointerDown={warmInstructorProfile} onFocus={warmInstructorProfile} onClick={() => openInstructorFor(t.lecturer)} title="ดูโปรไฟล์อาจารย์ + งานวิจัย">
-                      <NavIcon name="user" size={15} /> {lecturer.text}
+                      <NavIcon name="user" size={15} /> <LecturerNames name={lecturer.text} />
                     </button>
                   )}
                   {lecturer?.kind === 'text' && (
                     <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)', alignSelf: 'center', overflowWrap: 'anywhere' }}>
-                      {lecturer.text}
+                      <LecturerNames name={lecturer.text} />
                     </span>
                   )}
                   {hasNotesForTopic && (

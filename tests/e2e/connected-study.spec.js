@@ -525,7 +525,7 @@ test.describe('connected study experience', () => {
     }
     expect(pageErrors).toEqual([]);
 
-    await page.getByRole('button', { name: '← หน้าแรก' }).click();
+    await page.locator('main').getByRole('button', { name: 'หน้าแรก', exact: true }).click();
     await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Practical Imaging Lab' })).toBeHidden();
   });

@@ -249,6 +249,8 @@ function TrendChart({ days }) {
             opacity="0.55"
           />
         )}
+        {/* A point on each day it joins: with two days of practice the bare line read as a scratch. */}
+        {linePoints.length >= 2 && linePoints.map((p) => <circle key={p} cx={p.split(',')[0]} cy={p.split(',')[1]} r="3" fill="var(--clr-ink)" />)}
       </svg>
       <div data-week-days style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 4, padding: `0 ${(PAD / W) * 100}%` }}>
         {days.map((d, i) => (
@@ -256,7 +258,7 @@ function TrendChart({ days }) {
         ))}
       </div>
       <div style={{ marginTop: 6, fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-        แท่ง = จำนวนข้อ, สี = ความแม่น (เขียว ≥70%, ทอง 50-69%, ชมพู &lt;50%)
+        แท่ง = จำนวนข้อ, เส้นและสีแท่ง = ความแม่น (เขียว ≥70%, ทอง 50-69%, ชมพู &lt;50%)
       </div>
     </div>
   );
@@ -647,7 +649,6 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
               <div className="vmx-stat-lbl">ความแม่นยำรวม</div>
             </div>
             <div className="vmx-stat-card vmx-streak-stat-card">
-              <div className="vmx-streak-stat-icon">🔥</div>
               <div className="vmx-stat-num" style={{ color: 'var(--clr-gold-text)' }}>{streak || 0}</div>
               <div className="vmx-stat-lbl">วันต่อเนื่อง</div>
               {streak >= 7 && (

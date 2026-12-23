@@ -102,7 +102,7 @@ export default function PhaseWrappedView({ goHome, history = [], srCards = {}, b
   }
 
   return (
-    <>
+    <div className="vmx-form-page">
       <BackBar onBack={goHome} label="หน้าแรก" />
       <div className="vmx-wrapped vmx-share-page">
         <header className="vmx-wrapped-head">
@@ -152,6 +152,6 @@ export default function PhaseWrappedView({ goHome, history = [], srCards = {}, b
           </section>
         )}
       </div>
-    </>
+    </div>
   );
 }

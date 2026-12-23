@@ -2789,7 +2789,7 @@ export default {
   "เทียบกับอีกข้าง": "Compare with the other side",
   "เทียบแบบไม่สนวรรณยุกต์": "Matching without tone marks",
   "เทียบ {a} ข้อที่ผิดรอบนี้ดูว่าพลาดด้วยเหตุผลเดียวกันหรือเปล่า {b}": {"one":"Check {a} wrong question from this round for a common cause. {b}","other":"Compare {a} wrong questions from this round for a common cause. {b}"},
-  "แท่ง = จำนวนข้อ, สี = ความแม่น (เขียว ≥70%, ทอง 50-69%, ชมพู <50%)": "Bar length shows question count. Color shows accuracy (green ≥70%, gold 50–69%, pink <50%).",
+  "แท่ง = จำนวนข้อ, เส้นและสีแท่ง = ความแม่น (เขียว ≥70%, ทอง 50-69%, ชมพู <50%)": "Bar length shows question count. The line and the color show accuracy (green ≥70%, gold 50–69%, pink <50%).",
   "แทน": "instead",
   "แทนที่: {a} ข้อมูลส่วนนี้อยู่ในเบราว์เซอร์ ไม่ได้ย้ายตามบัญชี": "Replace: {a}. This data is stored in your browser and stays there when you switch accounts.",
   "แท่นรับรางวัลสามขั้นที่ยังไม่มีใครยืน": "An empty three-tier winners’ podium",

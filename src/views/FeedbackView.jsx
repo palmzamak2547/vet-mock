@@ -114,14 +114,14 @@ export default function FeedbackView({ goHome, user, profile, prefill, clearPref
   };
 
   return (
-    <>
+    <div className="vmx-form-page">
       <BackBar onBack={goHome} label="หน้าแรก" />
       <div className="vmx-hero">
         <h1>แจ้งปัญหา <em>และข้อเสนอแนะ</em></h1>
         <p>เจอ bug? มีข้อเสนอแนะ? หรืออยากแชร์ข้อสอบเพิ่ม? ส่งมาได้เลย จะส่งตรงไปที่อีเมล Vet 86</p>
       </div>
 
-      <div className="vmx-config-panel" style={{ maxWidth: 600, margin: '0 auto' }}>
+      <div className="vmx-config-panel">
         {draftRestored && status !== 'success' && (
           <div
             role="status"
@@ -254,6 +254,6 @@ export default function FeedbackView({ goHome, user, profile, prefill, clearPref
       <div className="vmx-btn-row" style={{ marginTop: 20 }}>
         <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
       </div>
-    </>
+    </div>
   );
 }

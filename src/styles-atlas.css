@@ -182,7 +182,7 @@
   background: var(--clr-bg);
 }
 .vmx-atlas-v2 .vmx-atlas-stage-heading {
-  padding: 12px 18px 0;
+  padding: 12px 18px 10px;
 }
 .vmx-atlas-fullscreen {
   border: 0;
@@ -468,7 +468,7 @@
   }
   .vmx-atlas-collection-title {
     gap: 6px;
-    font-size: 10px;
+    font-size: 14px;
     flex-wrap: wrap;
   }
   .vmx-atlas-collection-title label {
@@ -553,7 +553,6 @@
   gap: 6px;
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.08em;
   color: var(--clr-ink-soft);
 }
 .vmx-atlas-topline {
@@ -610,7 +609,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 18px 18px 0;
+  padding: 18px 18px 10px;
 }
 .vmx-atlas-stage-heading h2 {
   margin: 4px 0 0;
@@ -1009,7 +1008,7 @@
     flex: 1;
   }
   .vmx-atlas-stage-heading {
-    padding: 14px 12px 0;
+    padding: 14px 12px 10px;
     gap: 8px;
   }
   .vmx-atlas-stage-heading h2 {
@@ -1166,7 +1165,8 @@
   border-color: var(--clr-sage); background: var(--clr-surface-2);
 }
 :root[data-design="glass"] .vmx-atlas-modes { border-radius: var(--r-pill); }
-:root[data-design="glass"] :is(
+/* Readable sizes in every design: Classic kept the 10 to 12 px these labels were first drawn in. */
+:root :is(
   .vmx-atlas-brand h1 span, .vmx-atlas-collection-title, .vmx-atlas-v2 select, .vmx-atlas-quality,
   .vmx-atlas-specimen :is(strong, small, em), .vmx-atlas-posters span, .vmx-atlas-pane-names > span,
   .vmx-atlas-stage-footer, .vmx-atlas-progress, .vmx-atlas-visibility :is(summary, p),
@@ -1178,19 +1178,19 @@
   .vmx-atlas-select, .vmx-atlas-select small, .vmx-atlas-recall p, .vmx-atlas-scope :is(h2, p, summary),
   .vmx-atlas-source-body :is(a, li), .vmx-atlas-directory-hint, .vmx-atlas-group-expand small, .vmx-atlas-systems > span
 ) { font-size: var(--text-sm); }
-:root[data-design="glass"] :is(.vmx-atlas-reference a, .vmx-atlas-cut-axis button) {
+:root :is(.vmx-atlas-reference a, .vmx-atlas-cut-axis button) {
   display: flex; align-items: center; min-height: var(--touch-min);
 }
-:root[data-design="glass"] .vmx-atlas-search input { font-size: var(--text-md); }
+:root .vmx-atlas-search input { font-size: var(--text-md); }
 /* On a phone the larger names wrapped in narrow columns and pushed the model
    below the first screen. Each name keeps one line, and the model is in view. */
 @media (max-width: 600px) {
-  :root[data-design="glass"] .vmx-atlas-specimen { flex-basis: min(300px, 100% - 40px); }
-  :root[data-design="glass"] .vmx-atlas-modes button { padding-inline: 10px; white-space: nowrap; }
-  :root[data-design="glass"] .vmx-atlas-modes svg { display: none; }
-  :root[data-design="glass"] .vmx-atlas-stage-heading {
+  :root .vmx-atlas-specimen { flex-basis: min(300px, 100% - 40px); }
+  :root .vmx-atlas-modes button { padding-inline: 10px; white-space: nowrap; }
+  :root .vmx-atlas-modes svg { display: none; }
+  :root .vmx-atlas-stage-heading {
     display: grid; grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 0;
   }
-  :root[data-design="glass"] .vmx-atlas-stage-heading > div { display: contents; }
-  :root[data-design="glass"] .vmx-atlas-eyebrow { grid-column: 1 / -1; }
+  :root .vmx-atlas-stage-heading > div { display: contents; }
+  :root .vmx-atlas-eyebrow { grid-column: 1 / -1; }
 }

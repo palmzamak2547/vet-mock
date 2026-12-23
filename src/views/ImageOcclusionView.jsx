@@ -18,6 +18,7 @@ import {
   IMAGE_OCCLUSION_EVENT,
 } from '../lib/image-occlusion.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
+import BackBar from '../components/BackBar.jsx';
 
 const ImageOcclusionEditor = lazyWithRetry(() => import('../components/ImageOcclusionEditor.jsx'));
 
@@ -218,19 +219,11 @@ export default function ImageOcclusionView({ goHome /*, setView */ }) {
       <div style={{
         maxWidth: 1100,
         margin: '0 auto',
-        padding: '14px 0 80px',
+        padding: '0 0 80px',
       }}>
+        <BackBar onBack={goHome} label="หน้าแรก" />
         {/* Header */}
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-          <button
-            type="button"
-            className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-            style={{ minHeight: 44 }}
-            onClick={goHome}
-          >
-            ← หน้าแรก
-          </button>
-          {/* Beside the way back only where the sentence has room for a line of its own. */}
           <div style={{ flex: '1 1 260px', minWidth: 0 }}>
             <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: 'var(--clr-ink)' }}>
               Image Occlusion

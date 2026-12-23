@@ -2450,6 +2450,10 @@ html.dark .vmx-panic-scrim {
    Schedule) where the bottom button scrolls out of sight. The
    chip-sized button mirrors the visual language of the bottom
    ghost button but stays within thumb reach on mobile. */
+/* A page that is one 600 px form: its back button, heading and card stand on the same left edge. They
+   did not on a desktop, where the card was centred under a heading that was not. */
+.vmx-form-page { max-width: 600px; margin-inline: auto; }
+.vmx-form-page:has(> .vmx-wrapped) { max-width: 560px; }
 .vmx-back-bar { display: flex; align-items: center; gap: 8px; margin: -8px 0 18px; }
 .vmx-back-chip {
   display: inline-flex; align-items: center; gap: 6px;
@@ -2527,7 +2531,7 @@ html.dark .vmx-panic-scrim {
   box-shadow: var(--shadow-sm);
 }
 .vmx-progress strong { color: var(--clr-ink); font-size: 16px; font-weight: 700; }
-.vmx-progress-case { font-size: 11px; font-weight: 700; color: var(--clr-ink-soft); letter-spacing: 0.04em; }
+.vmx-progress-case { font-size: 14px; font-weight: 700; color: var(--clr-ink-soft); }
 .vmx-timer { font-family: var(--vmx-mono); font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; padding: 6px 14px; border-radius: 999px; background: var(--clr-surface); border: 1px solid var(--clr-border); color: var(--clr-ink); box-shadow: var(--shadow-sm); }
 .vmx-timer.warn { background: var(--clr-rose); color: var(--clr-rose-on); border-color: var(--clr-rose); animation: pulse 1s infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
@@ -4032,12 +4036,16 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   .vmx-subject-grid, .vmx-feature-grid { grid-template-columns: 1fr; }
 }
 
-/* Reduce motion for users who prefer it */
+/* Reduce motion for users who prefer it. Transitions go to 0s, never to a hair above it: the default
+   transition-property is "all", so any duration gives every element a transition, and each change read
+   its old value for a frame or two (a new view stood at the last view's width, then jumped to its own).
+   Nothing waits for transitionend. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
@@ -4349,11 +4357,8 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   pointer-events: none;
 }
 
-.vmx-streak-stat-icon {
-  font-size: 28px;
-  line-height: 1;
-  margin-bottom: 4px;
-}
+/* On the number's own line: above it, the flame made this card's row taller than the one before. */
+.vmx-streak-stat-card .vmx-stat-num::before { content: '🔥' / ''; margin-right: 6px; font-size: 0.7em; }
 
 .vmx-streak-milestone-badge {
   font-size: var(--text-sm);
@@ -5518,7 +5523,7 @@ body.vmx-reading .vmx-pdf-body {
    CSS animations without hiding any answer, progress value or navigation. */
 :root[data-vmx-motion=quiet] *, :root[data-vmx-motion=off] *,
 :root[data-vmx-motion=quiet] *::before, :root[data-vmx-motion=off] *::before,
-:root[data-vmx-motion=quiet] *::after, :root[data-vmx-motion=off] *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0ms !important; scroll-behavior: auto !important; }
+:root[data-vmx-motion=quiet] *::after, :root[data-vmx-motion=off] *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
 :root[data-vmx-motion=quiet] .vmx-burst, :root[data-vmx-motion=off] .vmx-burst { display: none; }
 @media (max-width: 500px) {
   .vmx-motion-settings-body { grid-template-columns: minmax(0, 1fr); }
@@ -5756,7 +5761,7 @@ body.vmx-reading .vmx-pdf-body {
   /* --- the title block ------------------------------------- */
   .vmx-print-head { border-bottom: 1.4pt solid #16181c; padding-bottom: 7pt; margin-bottom: 14pt; }
   .vmx-print-eyebrow {
-    margin: 0; font-size: 7.5pt; letter-spacing: 0.16em; text-transform: uppercase;
+    margin: 0; font-size: 7.5pt;
     color: #6b7280; font-weight: 600;
   }
   .vmx-print-title {
@@ -5773,7 +5778,7 @@ body.vmx-reading .vmx-pdf-body {
     break-inside: avoid;
   }
   .vmx-print-exam-label {
-    margin: 0 0 2pt; font-size: 7.5pt; letter-spacing: 0.13em; text-transform: uppercase;
+    margin: 0 0 2pt; font-size: 7.5pt;
     color: #5f6b4a; font-weight: 700;
   }
   .vmx-print-exam-body { margin: 0; font-size: 9.5pt; line-height: 1.5; }
@@ -6083,8 +6088,6 @@ body.vmx-reading .vmx-pdf-body {
 .vmx-companion-card-kicker {
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--clr-sage-text);
 }
 .vmx-companion-card-name {
@@ -7814,6 +7817,7 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-wrapped-empty { max-width: 480px; margin: 24px auto; padding: clamp(20px, 5vw, 32px); border-radius: 24px; border: 1px dashed var(--clr-border); text-align: center; }
 .vmx-wrapped-empty h1 { margin: 0; font-family: var(--vmx-display); font-size: 22px; color: var(--clr-ink); }
 .vmx-wrapped-dismiss { justify-self: center; min-height: 44px; }
+.vmx-wrapped-none ~ .vmx-wrapped-dismiss { justify-self: start; }
 .vmx-wrapped-badges h2 { font-size: 15px; margin: 0 0 12px; color: var(--clr-ink); }
 .vmx-wrapped-badges ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px; }
 .vmx-wrapped-badges li { text-align: center; min-width: 0; }

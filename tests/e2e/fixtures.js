@@ -47,9 +47,13 @@ function anchorSeededPhases(anchor) {
 
 // Exported for the specs that build contexts of their own (perf-budget.spec.js opens several per
 // test, each as empty as a first visit) and for scripts/perf.mjs: both must read the same calendar.
-export function installPinnedCalendar({ pinned }) {
+// `since` is the real time at which the calendar read `pinned`. Given, it is one clock for every document
+// of the context. Without it each document began again at the pin, so what one page had just written lay in
+// the next page's future: origin-move.spec.js lost its notice that way whenever the first page was the
+// slower one to start (firefox, 23 Dec 2026).
+export function installPinnedCalendar({ pinned, since = Date.now() }) {
   const RealDate = Date;
-  const offset = pinned - RealDate.now();
+  const offset = pinned - since;
   function PinnedDate(...args) {
     if (!new.target) return new RealDate(PinnedDate.now()).toString();
     return args.length ? new RealDate(...args) : new RealDate(PinnedDate.now());
@@ -66,7 +70,7 @@ export const test = base.extend({
   pinCalendar: [true, { option: true }],
   phasePickedAtPin: [true, { option: true }],
   context: async ({ context, pinCalendar, phasePickedAtPin }, use) => {
-    if (pinCalendar) await context.addInitScript(installPinnedCalendar, { pinned: Date.parse(PINNED_NOW) });
+    if (pinCalendar) await context.addInitScript(installPinnedCalendar, { pinned: Date.parse(PINNED_NOW), since: Date.now() });
     if (phasePickedAtPin) await context.addInitScript(anchorSeededPhases, PINNED_ANCHOR);
     await use(context);
   },
