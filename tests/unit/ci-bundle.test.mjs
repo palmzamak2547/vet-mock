@@ -64,7 +64,7 @@ test('the fetch waits for the bundle job, and fails when no bundle comes', onUni
 test('a runner that builds nothing still has every source module the build writes', () => {
   const read = (rel) => fs.readFileSync(fileURLToPath(new URL(`../../${rel}`, import.meta.url)), 'utf8');
   const ignored = read('.gitignore').split(/\r?\n/).filter((l) => /\.generated\.js$/.test(l)).map((l) => path.basename(l));
-  assert.ok(ignored.length >= 2, 'the two changelog modules');
+  assert.ok(ignored.length >= 3, 'the changelog modules');
   for (const name of ignored) assert.match(read('scripts/regen-latest-changelog.mjs'), new RegExp(name.replaceAll('.', '\\.')), `${name} is written by the module the fetch calls`);
   assert.match(read('scripts/ci-bundle.mjs'), /await fetchBundle\(a, b\);\n\s+await writeChangelogModules\(\);/);
 });

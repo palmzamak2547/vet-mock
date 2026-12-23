@@ -39,7 +39,7 @@ import { HERO_QUESTION } from './dict.js';
 import { Q_COUNTS_BY_SUBJECT, Q_VISIBLE_COUNTS_BY_SUBJECT } from '../../data/q-counts.js';
 import { SEMESTER } from '../../data/semester.js';
 import { NOTE_TOPIC_KEYS, SUBJECTS_WITH_NOTES } from '../../data/notes-registry.generated.js';
-import { LATEST_CHANGELOG } from '../../data/latest-changelog.generated.js';
+import { LATEST_RELEASE } from '../../data/latest-release.generated.js';
 import { ATLAS_ASSETS } from '../../data/atlas-assets.generated.js';
 import { EMPTY_ART, BADGE_ART, SQUAD_MASCOTS, SUBJECT_MOCHI } from '../../data/art.js';
 import { PANIC_SIZE } from '../../lib/exam-pool.js';
@@ -1110,7 +1110,7 @@ function Footer({ p }) {
             </a>
             <p className="lp-foot-tag">{t.footTagline}</p>
             <p className="lp-foot-small">{t.footIndependent}</p>
-            <p className="lp-foot-small">{t.footRelease(LATEST_CHANGELOG.version, formatDate(LATEST_CHANGELOG.date, lang))}</p>
+            <p className="lp-foot-small">{t.footRelease(LATEST_RELEASE.version, formatDate(LATEST_RELEASE.date, lang))}</p>
           </div>
           <nav className="lp-foot-links" aria-label={t.menuNavLabel}>
             <a href="/app/privacy#terms">{t.footTerms}</a>

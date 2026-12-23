@@ -13,6 +13,7 @@ import { useBuddy } from '../hooks/useBuddy.js';
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
 import MascotStill from '../components/MascotStill.jsx';
 import '../styles-buddy.css';
+import '../styles-mochi.css';
 
 const MascotSquad3DViewer = lazyWithRetry(() => import('../components/MascotSquad3DViewer.jsx'));
 

@@ -190,7 +190,7 @@ export default function ReviewQueueView({ goHome, setView, user }) {
           <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontStyle: 'italic' }}>
             อยากเริ่ม contribute? → ส่ง Q proposal เข้ามาก่อน
           </div>
-          <div className="vmx-btn-row" style={{ marginTop: 18, justifyContent: 'center' }}>
+          <div className="vmx-btn-row is-center" style={{ marginTop: 18 }}>
             <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
           </div>
         </div>
@@ -510,7 +510,7 @@ function SubmissionCard({ submission, currentUserId, onVoted, onRefreshRequested
                       </span>
                       {opt}
                       {isCorrect && (
-                        <span style={{ marginLeft: 8, fontSize: 14, color: 'var(--clr-right-text)', fontFamily: 'var(--vmx-mono)' }}>
+                        <span style={{ marginLeft: 8, fontSize: 14, color: 'var(--clr-right-text)', fontFamily: 'var(--vmx-sans)' }}>
                           ← คำตอบ
                         </span>
                       )}

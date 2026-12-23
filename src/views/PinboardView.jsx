@@ -476,7 +476,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
                       </span>
                     );
                   })()}
-                  <span style={{ marginTop: 'auto', fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)', opacity: 0.8 }}>
+                  <span style={{ marginTop: 'auto', fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)', opacity: 0.8 }}>
                     เพิ่มเมื่อ {relTime(pin.addedAt)}
                   </span>
                 </button>

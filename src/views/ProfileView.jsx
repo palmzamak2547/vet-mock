@@ -73,7 +73,7 @@ function useStats(history, streakData) {
     // about a freeze. HomeView reads it the same way, so the hub cannot show
     // a streak the record does not agree with.
     // Read as of today (streakShown): a run that ended reads 0.
-    streak: streakShown(streakData),
+    streak: streakShown(streakData, Date.now(), rows),
   };
 }
 

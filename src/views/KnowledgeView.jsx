@@ -219,7 +219,7 @@ function ProvenancePanel({ prov, history, sections, atHistory, onJump, onClose }
         </div>
         {prov.sources.length > 0 && (
           <>
-            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--clr-ink-soft)', textTransform: 'uppercase', marginBottom: 6 }}>แหล่งอ้างอิงที่ใช้ตรวจทาน</div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--clr-ink-soft)', marginBottom: 6 }}>แหล่งอ้างอิงที่ใช้ตรวจทาน</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {prov.sources.map((s) => (
                 <div key={s.id} style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--clr-ink)' }}>

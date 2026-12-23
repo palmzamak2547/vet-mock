@@ -218,10 +218,10 @@ export default function ImageOcclusionView({ goHome /*, setView */ }) {
       <div style={{
         maxWidth: 1100,
         margin: '0 auto',
-        padding: '14px 14px 80px',
+        padding: '14px 0 80px',
       }}>
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 14 }}>
           <button
             type="button"
             className="vmx-btn vmx-btn-ghost vmx-btn-sm"
@@ -230,7 +230,8 @@ export default function ImageOcclusionView({ goHome /*, setView */ }) {
           >
             ← หน้าแรก
           </button>
-          <div style={{ flex: 1 }}>
+          {/* Beside the way back only where the sentence has room for a line of its own. */}
+          <div style={{ flex: '1 1 260px', minWidth: 0 }}>
             <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: 'var(--clr-ink)' }}>
               Image Occlusion
             </h1>

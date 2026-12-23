@@ -535,7 +535,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
             background: 'var(--clr-surface-2, var(--clr-surface))',
             border: '1px solid var(--clr-border)',
           }}>
-            <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 6, fontFamily: 'var(--vmx-mono)' }}>
+            <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 6, fontFamily: 'var(--vmx-sans)' }}>
               กล่องที่เลือก
             </div>
             <input

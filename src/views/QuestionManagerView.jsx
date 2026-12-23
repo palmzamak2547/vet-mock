@@ -408,7 +408,7 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
         <p>เพิ่ม แก้ไข หรือนำเข้าข้อสอบของตัวเอง — มี {customQuestions.length} ข้อ</p>
       </div>
 
-      <div className="vmx-btn-row" style={{ marginBottom: 12, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
+      <div className="vmx-btn-row is-stack" style={{ marginBottom: 12 }}>
         <button className="vmx-btn vmx-btn-primary" onClick={startAdd}>เพิ่มข้อสอบ</button>
         <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={exportCustom}>ส่งออก JSON</button>
         <label className="vmx-btn vmx-btn-ghost vmx-btn-sm" style={{ cursor: 'pointer' }}>

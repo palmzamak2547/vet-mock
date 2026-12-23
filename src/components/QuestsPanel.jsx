@@ -193,7 +193,7 @@ function QuestCard({ quest, compact, onStart }) {
             color: 'var(--clr-sage-on)',
             fontSize: 14,
             fontWeight: 700,
-            fontFamily: 'var(--vmx-mono)',
+            fontFamily: 'var(--vmx-sans)',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -221,7 +221,7 @@ function QuestCard({ quest, compact, onStart }) {
             color: 'var(--clr-sage-text)',
             fontSize: 14,
             fontWeight: 600,
-            fontFamily: 'var(--vmx-mono)',
+            fontFamily: 'var(--vmx-sans)',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -241,7 +241,7 @@ function QuestCard({ quest, compact, onStart }) {
             padding: '6px 10px',
             fontSize: 14,
             color: 'var(--clr-ink-soft)',
-            fontFamily: 'var(--vmx-mono)',
+            fontFamily: 'var(--vmx-sans)',
             flexShrink: 0,
           }}
         >
@@ -302,7 +302,7 @@ function BonusCard({ bonus, compact }) {
           color: 'var(--clr-sage-on)',
           fontSize: 14,
           fontWeight: 700,
-          fontFamily: 'var(--vmx-mono)',
+          fontFamily: 'var(--vmx-sans)',
           flexShrink: 0,
         }}
       >
@@ -362,10 +362,8 @@ export default function QuestsPanel({ compact = false, onStart, year = null }) {
           style={{
             margin: 0,
             fontSize: 14,
-            fontFamily: 'var(--vmx-mono)',
+            fontFamily: 'var(--vmx-sans)',
             color: 'var(--clr-ink)',
-            letterSpacing: '0.04em',
-            textTransform: 'uppercase',
           }}
         >
           ภารกิจประจำวัน
@@ -374,7 +372,7 @@ export default function QuestsPanel({ compact = false, onStart, year = null }) {
           style={{
             fontSize: 14,
             color: 'var(--clr-ink-soft)',
-            fontFamily: 'var(--vmx-mono)',
+            fontFamily: 'var(--vmx-sans)',
           }}
         >
           {claimedCount}/{quests.length} เสร็จ
@@ -409,7 +407,7 @@ export default function QuestsPanel({ compact = false, onStart, year = null }) {
           >
             <div style={{ fontSize: 20, flexShrink: 0 }} aria-hidden>👉</div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-sage-text)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }}>
+              <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-sage-text)', fontWeight: 700 }}>
                 ทำต่อ quest ถัดไป
               </div>
               <div style={{ fontSize: 14, fontWeight: 600, marginTop: 2, color: 'var(--clr-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -436,7 +434,7 @@ export default function QuestsPanel({ compact = false, onStart, year = null }) {
                 color: 'var(--clr-sage-on)',
                 fontSize: 14,
                 fontWeight: 700,
-                fontFamily: 'var(--vmx-mono)',
+                fontFamily: 'var(--vmx-sans)',
                 flexShrink: 0,
               }}
             >
@@ -451,7 +449,7 @@ export default function QuestsPanel({ compact = false, onStart, year = null }) {
               fontSize: 14,
               color: 'var(--clr-ink-soft)',
               textAlign: 'center',
-              fontFamily: 'var(--vmx-mono)',
+              fontFamily: 'var(--vmx-sans)',
               padding: '6px 0',
             }}
           >

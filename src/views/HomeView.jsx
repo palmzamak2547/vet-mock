@@ -424,7 +424,6 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
     // Bangkok days, as the strip below and the streak count them.
     const ymd = (d) => bangkokDayNumber(d);
     const todayKey = ymd(Date.now());
-    const days = new Set();
     let todayCount = 0;
     // Year scoping — Palm directive 2026-05-19 data-layer audit round 3.
     //   • streak  → CROSS-YEAR (habit counter, intentional, all years count)
@@ -448,27 +447,18 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
     };
     for (const h of history) {
       if (!h?.date) continue;
-      const dayKey = ymd(h.date);
-      days.add(dayKey);
-      // Streak counts a day if ANY answer occurred (any year — habit).
       // todayCount is year-scoped per the rule above.
-      if (dayKey === todayKey && inYear(h)) todayCount++;
+      if (ymd(h.date) === todayKey && inYear(h)) todayCount++;
     }
     // The saved streak is the authority, because it is the only one that
     // knows about the freeze. Walking back over days that have answers stops
     // dead at a frozen day, so the toast could say "your 8-day streak was
     // saved" while the card directly beneath it read 1. Both numbers advance
     // on the same event (a graded set), so this is not a staleness trade.
-    // The walk stays as the fallback for a history restored from the cloud
-    // before the streak record catches up.
-    let streak = 0;
-    let cursor = days.has(todayKey) ? todayKey : todayKey - 1;
-    while (days.has(cursor)) {
-      streak++;
-      cursor -= 1;
-    }
-    // ...read as of today: a run that ended reads 0, not its old length.
-    if (streakData?.lastDate) streak = streakShown(streakData);
+    // The walk stays, inside streakShown, for a history restored from the
+    // cloud before the streak record catches up. Read as of today: a run that
+    // ended reads 0, not its old length. Any year's answer counts for a day.
+    const streak = streakShown(streakData, Date.now(), history);
     // The pool's own verdict rule (latest attempt by date, not array order —
     // two synced devices interleave rows), year-scoped like the pool the chip
     // opens, so the number on the button is the number of questions it serves.
@@ -2118,7 +2108,7 @@ function StudyBuddiesSection({ selfUserId, onJumpToSubject }) {
 // Left Zone of the Unified Command Bridge when out of exam season.
 // Displays streak, today's questions, and an interactive 7-day rhythm strip.
 function StudyRhythmConsole({ quickStats, streakData, history = [], onOpenSchedule }) {
-  const streak = streakData?.lastDate ? streakShown(streakData) : (quickStats?.streak || 0);
+  const streak = streakShown(streakData, Date.now(), history);
   const todayCount = quickStats?.todayCount || 0;
 
   // One week helper for Home and the profile hub (lib/study-record.js).

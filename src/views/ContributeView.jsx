@@ -45,11 +45,9 @@ function relTime(iso) {
 // ─── Shared styles (CSS-in-JS to stay in line with FeedbackView) ──
 const LABEL_STYLE = {
   display: 'block',
-  fontFamily: 'var(--vmx-mono)',
-  fontSize: 11,
-  letterSpacing: '0.06em',
-  textTransform: 'uppercase',
-  color: 'var(--clr-ink-soft)',
+  fontSize: 14,
+  fontWeight: 600,
+  color: 'var(--clr-ink)',
   marginBottom: 6,
 };
 const FIELD_WRAP = { marginBottom: 16 };
@@ -419,7 +417,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
                       onChange={(e) => setOption(i, e.target.value)}
                       placeholder={`ตัวเลือก ${String.fromCharCode(65 + i)}`}
                       maxLength={500}
-                      style={{ flex: 1, minHeight: 44, padding: '8px 10px', borderRadius: 6, boxSizing: 'border-box' }}
+                      style={{ flex: 1, minWidth: 0, minHeight: 44, padding: '8px 10px', borderRadius: 6, boxSizing: 'border-box' }}
                     />
                     {payload.options.length > 2 && (
                       <button
@@ -492,7 +490,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
             />
             <div style={{
               display: 'flex', justifyContent: 'space-between',
-              fontSize: 11, fontFamily: '"JetBrains Mono", "IBM Plex Sans Thai", monospace',
+              fontSize: 14, fontVariantNumeric: 'tabular-nums',
               color: 'var(--clr-ink-soft)', marginTop: 2,
             }}>
               <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
@@ -711,7 +709,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
                   {isOpen && (
                     <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--clr-border)', fontSize: 14, lineHeight: 1.6 }}>
                       <div style={{ marginBottom: 8 }}>
-                        <strong style={{ fontSize: 14, color: 'var(--clr-ink-soft)', textTransform: 'uppercase' }}>โจทย์เต็ม</strong>
+                        <strong style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>โจทย์เต็ม</strong>
                         <div style={{ marginTop: 4 }}>{s.q_text}</div>
                       </div>
                       <div style={{

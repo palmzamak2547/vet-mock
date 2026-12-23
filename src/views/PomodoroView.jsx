@@ -160,9 +160,6 @@ export default function PomodoroView({ goHome, backToRest = false }) {
         minHeight: '100dvh',
         paddingTop: 'calc(env(safe-area-inset-top) + 8px)',
         paddingBottom: 'calc(env(safe-area-inset-bottom) + 24px)',
-        paddingLeft: 'max(env(safe-area-inset-left), 16px)',
-        paddingRight: 'max(env(safe-area-inset-right), 16px)',
-        background: 'var(--g-focus-bg, linear-gradient(180deg, var(--clr-surface) 0%, var(--clr-bg) 100%))',
         display: 'flex',
         flexDirection: 'column',
         gap: 16,
@@ -214,10 +211,9 @@ export default function PomodoroView({ goHome, backToRest = false }) {
       </div>
 
       {/* Stats panel */}
-      <div className="vmx-pomodoro-panel"
+      <div className="vmx-pomodoro-panel vmx-pomodoro-stats"
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
           gap: 6,
           padding: 10,
           background: 'var(--g-plate-bg, var(--clr-surface))',

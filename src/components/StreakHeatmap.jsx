@@ -32,13 +32,13 @@ function bucket(n) {
   return 4;
 }
 
-const FILL = {
-  0: 'var(--clr-surface-2, #ebedf0)',
-  1: 'var(--clr-gold-soft, #e8d4a8)',
-  2: 'var(--clr-gold-text, #76511e)',
-  3: 'var(--clr-gold, #b88940)',
-  4: '#d4a020',
-};
+// One hue, each step further from the empty cell than the last, in every theme and palette: the page's gold
+// ink mixed into the empty cell. (Four gold tokens stood here in an order that put the darkest second.)
+const mix = (share) => `color-mix(in srgb, var(--clr-gold-text) ${share}%, var(--clr-surface-2))`;
+const FILL = { 0: 'var(--clr-surface-2)', 1: mix(24), 2: mix(48), 3: mix(74), 4: 'var(--clr-gold-text)' };
+
+// A phone shows about four of the twelve months: open on this week, not on last January.
+const openOnThisWeek = (el) => { if (el) el.scrollLeft = el.scrollWidth; };
 
 export default function StreakHeatmap({ history = [] }) {
   const [hovered, setHovered] = useState(null);
@@ -104,7 +104,7 @@ export default function StreakHeatmap({ history = [] }) {
     if (monthLabels[i + 1].w - monthLabels[i].w < 4) monthLabels.splice(i, 1);
   }
 
-  const SVG_W = PAD_LEFT + (WEEKS + 1) * (CELL + GAP);
+  const SVG_W = (WEEKS + 1) * (CELL + GAP);
   const SVG_H = PAD_TOP + ROWS * (CELL + GAP);
 
   return (
@@ -119,37 +119,40 @@ export default function StreakHeatmap({ history = [] }) {
           </span>
         )}
       </div>
-      <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-        <svg width={SVG_W} height={SVG_H} role="img" aria-label="แผนที่ความหนาแน่นกิจกรรม 12 เดือน">
-          {/* Month labels */}
-          {monthLabels.map((m) => (
-            <text
-              key={`${m.w}-${m.label}`}
-              x={PAD_LEFT + m.w * (CELL + GAP)}
-              y={12}
-              fontSize="14"
-              fontFamily="var(--vmx-mono)"
-              fill="var(--clr-ink-soft)"
-            >
-              {m.label}
-            </text>
-          ))}
-          {/* Day labels (Mon/Wed/Fri) */}
+      <div style={{ display: 'flex' }}>
+        {/* Day labels (Mon/Wed/Fri), beside the months so they stay while the months scroll. */}
+        <svg width={PAD_LEFT} height={SVG_H} aria-hidden="true" style={{ flexShrink: 0 }}>
           {[1, 3, 5].map((d) => (
             <text
               key={d}
               x={2}
               y={PAD_TOP + d * (CELL + GAP) + 9}
               fontSize="14"
-              fontFamily="var(--vmx-mono)"
+              fontFamily="var(--vmx-sans)"
               fill="var(--clr-ink-soft)"
             >
               {['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'][d]}
             </text>
           ))}
+        </svg>
+        <div ref={openOnThisWeek} className="vmx-heatmap-scroll">
+        <svg width={SVG_W} height={SVG_H} role="img" aria-label="แผนที่ความหนาแน่นกิจกรรม 12 เดือน">
+          {/* Month labels */}
+          {monthLabels.map((m) => (
+            <text
+              key={`${m.w}-${m.label}`}
+              x={m.w * (CELL + GAP)}
+              y={12}
+              fontSize="14"
+              fontFamily="var(--vmx-sans)"
+              fill="var(--clr-ink-soft)"
+            >
+              {m.label}
+            </text>
+          ))}
           {/* Cells */}
           {grid.cells.map((c) => {
-            const x = PAD_LEFT + c.w * (CELL + GAP);
+            const x = c.w * (CELL + GAP);
             const y = PAD_TOP + c.d * (CELL + GAP);
             const isHovered = hovered && hovered.w === c.w && hovered.d === c.d;
             const lvl = bucket(c.count);
@@ -173,6 +176,7 @@ export default function StreakHeatmap({ history = [] }) {
             );
           })}
         </svg>
+        </div>
       </div>
       {/* Legend */}
       <div className="vmx-heatmap-legend">

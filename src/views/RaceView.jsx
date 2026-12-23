@@ -309,7 +309,7 @@ export default function RaceView({ goHome, setView, user, profile }) {
 
         {isHost && (
           <div style={{ marginBottom: 16, padding: 12, borderRadius: 10, border: '1px solid var(--clr-border)' }}>
-            <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.05em', fontFamily: 'var(--vmx-mono)', marginBottom: 8 }}>ตั้งค่าห้อง</div>
+            <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)', marginBottom: 8 }}>ตั้งค่าห้อง</div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
               <label htmlFor="vmx-race-subject" style={{ fontSize: 14 }}>วิชา:</label>
               <select id="vmx-race-subject" value={subject} onChange={(e) => setSubject(e.target.value)} style={{ padding: '4px 8px', borderRadius: 6, border: '1px solid var(--clr-border)', background: 'var(--clr-bg)', color: 'var(--clr-ink)', fontSize: 16, minHeight: 44 }}>
@@ -338,7 +338,7 @@ export default function RaceView({ goHome, setView, user, profile }) {
           </div>
         )}
 
-        <div style={{ marginBottom: 8, fontSize: 14, color: 'var(--clr-ink-soft)', textTransform: 'uppercase', fontFamily: 'var(--vmx-mono)', letterSpacing: '0.05em' }}>ในห้อง ({Object.keys(participants).length})</div>
+        <div style={{ marginBottom: 8, fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>ในห้อง ({Object.keys(participants).length})</div>
         <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6 }}>
           {Object.entries(participants).map(([k, p]) => (
             <li key={k} style={{ padding: '6px 10px', borderRadius: 8, background: 'var(--clr-surface)', display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -433,7 +433,7 @@ function JoinForm({ onJoin, busy, initial = '' }) {
           const pasted = (e.clipboardData?.getData('text') || '').trim().toUpperCase();
           if (/^[A-F0-9]{6}$/.test(pasted)) { e.preventDefault(); setVal(pasted); }
         }}
-        aria-label="รหัสห้องแข่ง" placeholder="รหัส 6 ตัว เช่น A3C7F2"
+        className="vmx-code-input" aria-label="รหัสห้องแข่ง" placeholder="รหัส 6 ตัว"
         maxLength={6}
         style={{ flex: 1, minWidth: 0, padding: '8px 12px', borderRadius: 6, border: '1px solid var(--clr-border)', fontFamily: 'var(--vmx-mono)', textTransform: 'uppercase', letterSpacing: '0.1em', background: 'var(--clr-bg)', color: 'var(--clr-ink)', fontSize: 16, minHeight: 44 }}
       />

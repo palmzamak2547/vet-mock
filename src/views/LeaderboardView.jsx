@@ -102,8 +102,8 @@ export default function LeaderboardView({ user, goHome, selectedYear, setView })
                 cursor: 'pointer',
                 padding: '6px 14px',
                 borderRadius: 999,
-                fontSize: 12,
-                fontFamily: 'var(--vmx-mono)',
+                fontSize: 14,
+                fontFamily: 'var(--vmx-sans)',
                 fontWeight: yearScope === opt.id ? 700 : 500,
                 background: yearScope === opt.id ? 'var(--clr-sage)' : 'transparent',
                 color: yearScope === opt.id ? 'var(--clr-bg)' : 'var(--clr-ink-soft)',
@@ -138,7 +138,7 @@ export default function LeaderboardView({ user, goHome, selectedYear, setView })
                     {shownPicture(r.profiles?.avatar_emoji)} {shownName(r.profiles?.username, 'ไม่ระบุชื่อ')}
                     {r.user_id === user?.id && <span style={{ marginLeft: 8, fontSize: 14, color: 'var(--clr-sage-text)', fontStyle: 'italic' }}>(คุณ)</span>}
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)', marginTop: 2 }}>
+                  <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)', marginTop: 2 }}>
                     {r.mode === 'exam' ? 'สอบ' : 'ฝึก'} {r.subject ? SUBJECTS.find((s) => s.id === r.subject)?.name : 'ทุกวิชา'}
                     {r.attempts > 1 && (
                       <span title={`ทำ ${r.attempts} ครั้ง, แสดงคะแนนสูงสุด`} style={{ marginLeft: 8, padding: '1px 6px', borderRadius: 4, background: 'var(--clr-surface-2)', fontSize: 14 }}>

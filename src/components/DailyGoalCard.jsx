@@ -138,7 +138,7 @@ export default function DailyGoalCard({ history = [], selectedYear }) {
             onChange={(e) => setTaskInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') addTask(); }}
             placeholder="เพิ่มรายการสิ่งที่ต้องทำ..."
-            style={{ flex: 1, padding: '6px 10px', borderRadius: 6, border: '1px solid var(--clr-border)', fontSize: 16, background: 'var(--clr-bg)', color: 'var(--clr-ink)' }}
+            style={{ flex: 1, minWidth: 0, padding: '6px 10px', borderRadius: 6, border: '1px solid var(--clr-border)', fontSize: 16, background: 'var(--clr-bg)', color: 'var(--clr-ink)' }}
           />
           <button type="button" className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={addTask} disabled={!taskInput.trim()}>
             เพิ่ม

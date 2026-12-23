@@ -64,7 +64,7 @@ export default function HeaderBar({
   const showPhase = showYear && phaseStatus?.reason !== 'not-applicable' && view !== 'phase-select';
   const phaseText = selectedPhase ? PHASE_PILL_LABELS[selectedPhase] : (unsplit ? 'ไม่แยกช่วงสอบ' : 'ทุกช่วงสอบ');
   const savedCount = bookmarks?.length || 0;
-  const streakNow = streakShown(streakData);
+  const streakNow = streakShown(streakData, Date.now(), history);
   const shortcutLabel = commandShortcutLabel();
   // Home on a phone opens the way a super-app home does: a full-width search
   // field right under the header, in the place a thumb already expects it
@@ -111,7 +111,10 @@ export default function HeaderBar({
                 aria-label={unsplit ? `${unsplit}, สลับช่วงสอบ` : `สลับช่วงสอบ, ${selectedPhase ? phaseLabel(selectedPhase) : phaseText}`}
                 title={unsplit || undefined}
               >
-                <span className="vmx-context-label">{phaseText}</span>
+                {/* Beside a saved question and the account a phone has room for the shorter one only:
+                    "ไม่แยกช่วงสอบ" ended in "…" on every screen. The button's own name says it whole. */}
+                <span className={`vmx-context-label${selectedPhase ? '' : ' is-long'}`}>{phaseText}</span>
+                {!selectedPhase && <span className="vmx-context-label is-short">{unsplit ? 'ไม่แยกช่วง' : 'ทุกช่วง'}</span>}
                 <span className="vmx-context-caret" aria-hidden="true" />
               </button>
             )}

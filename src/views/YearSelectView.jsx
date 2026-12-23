@@ -108,7 +108,7 @@ export default function YearSelectView({ goHome, selectedYear, setSelectedYear, 
                   <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 4 }}>
                     {y.desc}
                   </div>
-                  <div style={{ marginTop: 8, fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', letterSpacing: '0.04em' }}>
+                  <div style={{ marginTop: 8, fontSize: 14, fontVariantNumeric: 'tabular-nums', color: 'var(--clr-ink-soft)' }}>
                     {totalCount.toLocaleString()} ข้อ, มีชุดฝึก {readySubjects}/{subjectCount} วิชา
                   </div>
                 </div>
@@ -148,7 +148,7 @@ export default function YearSelectView({ goHome, selectedYear, setSelectedYear, 
             <span style={{ fontSize: 14 }}>{showAll ? '▾' : '▸'}</span>
             <span style={{ flex: 1 }}>
               ดูชั้นปีอื่น
-              <span style={{ marginLeft: 8, fontSize: 14, fontFamily: 'var(--vmx-mono)' }}>
+              <span style={{ marginLeft: 8, fontSize: 14 }}>
                 {scaffoldYears.length} ปี, กำลังเตรียมเนื้อหา
               </span>
             </span>
@@ -178,7 +178,7 @@ export default function YearSelectView({ goHome, selectedYear, setSelectedYear, 
                     <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', lineHeight: 1.4 }}>
                       {y.desc}
                     </div>
-                    <div style={{ marginTop: 6, fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-gold-text)', letterSpacing: '0.05em' }}>
+                    <div style={{ marginTop: 6, fontSize: 14, color: 'var(--clr-gold-text)' }}>
                       {subjectCount} วิชา, กำลังเตรียมเนื้อหา
                     </div>
                   </button>

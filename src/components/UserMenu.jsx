@@ -72,7 +72,7 @@ export default function UserMenu({ profile, onLogout, onGroups, onLeaderboard, o
         <span className="vmx-usermenu-name" style={{ width: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: 'center' }} title={shownName(profile.username)}>
           {shownName(profile.username)}
         </span>
-        <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>{open ? '▴' : '▾'}</span>
+        <span className="vmx-usermenu-caret" style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>{open ? '▴' : '▾'}</span>
       </button>
 
       {open && (
@@ -97,7 +97,7 @@ export default function UserMenu({ profile, onLogout, onGroups, onLeaderboard, o
                 padding: '8px 12px', borderBottom: '1px solid var(--clr-border)', marginBottom: 4, borderRadius: 8,
               }}
             >
-              <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+              <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)' }}>
                 บัญชีและข้อมูล
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 600, marginTop: 2 }}>
@@ -110,7 +110,7 @@ export default function UserMenu({ profile, onLogout, onGroups, onLeaderboard, o
             </button>
           ) : (
             <div style={{ padding: '8px 12px', borderBottom: '1px solid var(--clr-border)', marginBottom: 4 }}>
-              <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+              <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)' }}>
                 บัญชีและข้อมูล
               </div>
               <div style={{ fontSize: 14, fontWeight: 600, marginTop: 2 }}>

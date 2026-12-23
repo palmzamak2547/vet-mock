@@ -26,12 +26,12 @@
      rendered in a different face on Windows, Android and iOS, and never in
      the one the design intends. Font fallback is per-glyph, so naming the
      Thai face before the generic keeps digits and codes in JetBrains Mono
-     while Thai gets IBM Plex Sans Thai — which the page already loads.
+     while Thai gets Sarabun, the face of every line around it.
      That fallback is a safety net, not a style: since UI-01 (2026-09) a label
      that carries Thai is set in --vmx-sans below, and mono is for digits and
      codes only (timer, kbd, counts). The canvas share cards still name IBM
      Plex after JetBrains Mono for their own Thai lines. */
-  --vmx-mono: 'JetBrains Mono', 'IBM Plex Sans Thai', ui-monospace, monospace;
+  --vmx-mono: 'JetBrains Mono', 'Sarabun', 'IBM Plex Sans Thai', ui-monospace, monospace;
   /* The page's own face, for a label that sits inside a mono parent (the
      countdown's ชม. นาที วินาที) or that used to be mono. A small label that
      can carry Thai is set in this, untracked and never uppercased: the mono
@@ -383,6 +383,20 @@
    strip and a dozen more drew their Thai in it, beside Sarabun (screen hunt, 14 Nov 2026). Family
    only, at zero specificity: every size and weight the app sets still wins. */
 :where(button, input, select, textarea) { font-family: inherit; }
+/* Its own look too: a field no rule had styled kept the browser's grey box, with a bevelled black edge, and a
+   light grey block in the dark theme (contribute, the Instagram cards, Home's minutes; 23 Dec 2026). The base
+   every field starts from, at zero specificity as above, so a class or an inline style still wins. */
+:where(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"],
+  [type="button"], [type="submit"], [type="reset"], [type="image"])) {
+  border: 1px solid var(--clr-border); border-radius: var(--r-sm); background-color: var(--clr-bg); color: var(--clr-ink);
+}
+:where(select, textarea, input):where(:disabled) { color: var(--clr-ink-soft); cursor: not-allowed; }
+/* A hint wider than its field ends in "…", not in half a letter. */
+:where(input):placeholder-shown { text-overflow: ellipsis; }
+/* A room code is typed in the digit face; its Thai hint is read in the page's. */
+.vmx-code-input::placeholder { font-family: var(--vmx-sans); letter-spacing: 0; text-transform: none; }
+/* A link nobody styled takes the palette's link colour in both designs: the terms page had the browser's blue in Classic. */
+:where(main a[href]:not([class])) { color: var(--clr-sage-text); }
 
 .vmx-sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
 
@@ -973,6 +987,7 @@ html, body {
 }
 .vmx-context-pill:hover { background: var(--clr-surface-2); }
 .vmx-context-pill:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: -2px; }
+.vmx-context-label.is-short { display: none; }
 .vmx-context-sep { width: 1px; background: var(--clr-border); flex: 0 0 auto; }
 
 /* The two halves do not carry the same weight. The year is settled and changes
@@ -1192,9 +1207,24 @@ html, body {
 @media (max-width: 430px) {
   .vmx-header:has(.vmx-saved-btn) .vmx-logo-btn { display: none; }
 }
+/* From 360 px up the pill's words fit whole beside a saved question: the shorter label, the account
+   without its arrow, and a little off the pills' sides. */
+@media (max-width: 430px) {
+  .vmx-context-label.is-long, .vmx-usermenu-caret { display: none; }
+  .vmx-context-label.is-short { display: inline; }
+  .vmx-context-pill { padding-inline: 8px; }
+}
+/* 360 px, the width of most Android phones here: the last 9 px come out of the gaps. */
+@media (max-width: 374px) {
+  .vmx-header-right { gap: 2px; }
+  .vmx-context-pill { padding-inline: 6px; }
+  .vmx-context-pill:not(.is-quiet) { gap: 4px; }
+}
+/* Under 340 px no word fits: "ปี 5" and the arrow say it, not "ไ…". */
 @media (max-width: 340px) {
   .vmx-header .vmx-logo-btn { display: none; }
-  .vmx-context-pill { padding-inline: 8px; }
+  .vmx-context-label, .vmx-context-label.is-short { display: none; }
+  .vmx-context-pill:not(.is-quiet) { justify-content: center; }
 }
 
 /* View Transitions API — smooth fade between views (Chrome/Edge/Safari TP).
@@ -1218,7 +1248,8 @@ html, body {
 .vmx-nav-btn:hover { border-color: var(--clr-ink); color: var(--clr-ink); }
 .vmx-nav-btn.active { background: var(--clr-ink); color: var(--clr-bg); border-color: var(--clr-ink); }
 
-.vmx-hero { margin-bottom: 24px; }
+/* Holds the buddy that floats in it: past a one-line title it reached the first card and took 68 px off its width. */
+.vmx-hero { display: flow-root; margin-bottom: 24px; }
 .vmx-hero h1 { font-family: 'Sarabun', 'IBM Plex Sans Thai', sans-serif; font-weight: 700; font-size: clamp(26px, 4vw, 36px); line-height: 1.2; letter-spacing: 0; margin: 0 0 8px; color: var(--clr-ink); }
 .vmx-hero h1 em { font-style: normal; color: var(--clr-sage-text); font-weight: 700; }
 .vmx-hero p { font-size: 14px; color: var(--clr-ink-soft); max-width: 520px; line-height: 1.5; margin: 0; }
@@ -1253,7 +1284,7 @@ html, body {
   display: flex; align-items: baseline; white-space: nowrap;
 }
 .vmx-countdown-num.is-text { font-size: clamp(26px, 3.2vw, 34px); font-weight: 500; letter-spacing: -0.01em; color: var(--clr-rose-text); }
-.vmx-countdown-unit { font-family: inherit; font-size: 16px; font-weight: 600; color: var(--clr-sage-text); margin-left: 8px; letter-spacing: 0; }
+.vmx-countdown-unit { font-family: var(--vmx-sans); font-size: 16px; font-weight: 600; color: var(--clr-sage-text); margin-left: 8px; letter-spacing: 0; }
 .vmx-countdown-caption { font-size: 14px; line-height: 1.45; color: var(--clr-ink-soft); }
 /* The clock: tabular so a second ticking over moves nothing but that digit.
    The seconds carry the one accent, the same rose the wordmark's tail uses. */
@@ -1917,8 +1948,6 @@ html, body {
 .vmx-theme-motion-settings { margin-top: var(--space-3); max-width: 280px; }
 .vmx-theme-motion-settings .vmx-motion-settings-body { display: flex; flex-direction: column; }
 .vmx-theme-motion-settings select { width: 100%; max-width: 100%; min-width: 0; }
-.vmx-mochi-rest-portrait { float: right; object-fit: contain; margin-left: var(--space-3); }
-.vmx-mochi-page > .vmx-study-break { max-width: none; }
 .vmx-motion-examples { margin-top: var(--space-4); border-top: 1px solid var(--clr-border); }
 .vmx-motion-examples > summary { min-height: var(--touch-min); padding: var(--space-3) 0; cursor: pointer; font-weight: 600; }
 
@@ -3612,6 +3641,8 @@ html.dark .vmx-panic-scrim {
 
 .vmx-dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 24px; }
 .vmx-dash-card { background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: var(--r-lg); padding: 20px; }
+/* Cards that follow each other on the progress page keep the page's rhythm; four pairs used to touch. */
+[data-view="dashboard"] :is(.vmx-dash-card, .vmx-dash-grid) + :is(.vmx-dash-card, .vmx-dash-grid):not(.vmx-dash-grid > *) { margin-top: var(--space-4); }
 /* Card titles are h2 — they sit directly under the page's h1 — and keep
    the h3 look they always had. */
 .vmx-dash-card h2, .vmx-dash-card h3 { font-family: inherit; font-size: 18px; margin: 0 0 14px; font-weight: 700; color: var(--clr-ink); }
@@ -3620,7 +3651,7 @@ html.dark .vmx-panic-scrim {
 .vmx-bar-fill.mid { background: var(--clr-gold); }
 .vmx-bar-fill.low { background: var(--clr-rose); }
 .vmx-subj-row { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 14px; align-items: center; color: var(--clr-ink); }
-.vmx-subj-row .pct { font-family: var(--vmx-mono); color: var(--clr-ink-soft); }
+.vmx-subj-row .pct { font-variant-numeric: tabular-nums; color: var(--clr-ink-soft); }
 .vmx-tag-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--clr-surface-2); border: 1px solid var(--clr-border); font-size: 14px; font-family: var(--vmx-sans); color: var(--clr-ink-soft); margin: 3px; }
 .vmx-tag-pill.weak { background: var(--clr-rose-soft); border-color: var(--clr-rose); color: var(--clr-ink); }
 .vmx-empty { text-align: center; padding: 40px 20px; color: var(--clr-ink-soft); font-style: italic; }
@@ -4757,6 +4788,16 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
 }
 /* Reserve space so the fixed bar never covers content, and expose the bar
    height as a var so the ToolsFAB lifts above it (kept in sync, one value). */
+/* 320 px wide (an iPhone SE, or Display Zoom on): the five names fit whole. "ฝึกข้อส…" and "โหมดส…" did not. */
+@media (max-width: 359px) {
+  /* Each as wide as its word: at five equal shares ฝึกข้อสอบ and โหมดสอบ ran into one. */
+  .vmx-bottom-nav-item { flex: 1 1 auto; padding-inline: 0; }
+  .vmx-bottom-nav-label { letter-spacing: -0.02em; }
+  /* The plan's title keeps its line; the minutes go under it. */
+  .vmx-next-actions-header { flex-wrap: wrap; }
+}
+.vmx-pomodoro-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 359px) { .vmx-pomodoro-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1023px) {
   :root { --vmx-bottom-nav-h: 58px; }
   .vmx-app { padding-bottom: calc(58px + env(safe-area-inset-bottom) + 8px); }
@@ -5444,11 +5485,7 @@ body.vmx-reading .vmx-pdf-body {
   letter-spacing: 0; text-transform: none;
 }
 
-/* Mochi break room: bounded activity, existing study/navigation contracts. */
-.vmx-mochi-page { min-width: 0; padding-bottom: 80px; }
-.vmx-mochi-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 12px 0 24px; }
-.vmx-mochi-heading h1 { font-size: clamp(26px, 4vw, 38px); margin: 4px 0 8px; line-height: 1.3; }
-.vmx-mochi-heading p, .vmx-mochi-player-heading p { color: var(--clr-ink-soft); margin: 0; line-height: 1.7; }
+/* The motion settings, shown on the Mochi page and in the appearance menu. The page's own rules are in styles-mochi.css. */
 .vmx-motion-settings { border: 1px solid var(--clr-border); border-radius: var(--r-md); margin-bottom: 20px; background: var(--clr-surface); }
 .vmx-motion-settings summary { min-height: 48px; padding: 12px 16px; cursor: pointer; font-weight: 600; }
 .vmx-motion-settings-body { padding: 8px 16px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -5471,30 +5508,9 @@ body.vmx-reading .vmx-pdf-body {
 .vmx-motion-sound-volume input { flex: 1; min-width: 0; min-height: var(--touch-min); accent-color: var(--clr-sage); }
 .vmx-motion-settings-body p { grid-column: 1 / -1; margin: 0; color: var(--clr-ink-soft); font-size: 14px; line-height: 1.7; }
 .vmx-motion-notice:empty { display: none; }
-.vmx-mochi-groups { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-.vmx-mochi-groups button { min-height: 44px; display: flex; gap: 10px; align-items: center; padding: 8px 14px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface); color: var(--clr-ink); font: inherit; font-size: 14px; cursor: pointer; }
-.vmx-mochi-groups button span { font-family: var(--vmx-mono); font-size: 14px; }
-.vmx-mochi-groups button[aria-pressed=true] { background: var(--clr-sage); color: var(--clr-sage-on); border-color: var(--clr-sage); }
-.vmx-mochi-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 24px; }
-.vmx-mochi-player { min-width: 0; border: 1px solid var(--clr-border); border-radius: var(--r-xl); background: var(--clr-surface); overflow: hidden; }
-.vmx-mochi-player-heading { padding: 20px 24px 8px; }
-.vmx-mochi-player-heading h2 { font-size: 20px; margin: 0 0 4px; }
-.vmx-mochi-player-heading p { font-size: 14px; }
 .vmx-motion-stage { --i: 0; height: 460px; min-width: 0; position: relative; }
 .vmx-motion-stage:not([data-effect^="mochi-"]) { height: 380px; }
-.vmx-mochi-controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; border-top: 1px solid var(--clr-border); }
-.vmx-mochi-controls .vmx-btn { min-height: 44px; font-size: 14px; scroll-margin-block: 100px 160px; }
-.vmx-mochi-controls [aria-pressed=true] { background: var(--clr-surface-2); }
-.vmx-mochi-example-note { padding: 0 16px 16px; margin: 0; color: var(--clr-ink-soft); font-size: 14px; line-height: 1.7; }
-.vmx-mochi-picker { min-width: 0; }
-.vmx-mochi-select { display: none; }
-.vmx-mochi-choices { display: grid; gap: 6px; max-height: 600px; overflow: auto; padding: 3px; }
-.vmx-mochi-choices button { display: flex; align-items: center; gap: 12px; min-height: 60px; width: 100%; text-align: left; border: 1px solid transparent; border-radius: var(--r-md); background: transparent; color: var(--clr-ink); padding: 10px 12px; font: inherit; cursor: pointer; }
-.vmx-mochi-choices button[aria-pressed=true] { background: var(--clr-surface); border-color: var(--clr-sage); }
-.vmx-mochi-choices strong { display: block; font-size: 14px; font-weight: 500; }
-.vmx-mochi-choices button span span { display: block; font-size: 14px; color: var(--clr-ink-soft); margin-top: 2px; }
-.vmx-mochi-choice-number { font: 11px var(--vmx-mono); color: var(--clr-ink-soft); }
-.vmx-mochi-page button:focus-visible, .vmx-mochi-page select:focus-visible, .vmx-motion-settings summary:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
+.vmx-motion-settings summary:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
 .vmx-loading-mark { display: inline-block; width: 40px; height: 28px; flex-shrink: 0; }
 .vmx-bookmark-btn[aria-pressed=true] { animation: vmx-motion-save 220ms var(--ease-out); }
 @keyframes vmx-motion-save { 0% { transform: scale(1); } 50% { transform: scale(1.12) rotate(-4deg); } 100% { transform: scale(1); } }
@@ -5504,21 +5520,8 @@ body.vmx-reading .vmx-pdf-body {
 :root[data-vmx-motion=quiet] *::before, :root[data-vmx-motion=off] *::before,
 :root[data-vmx-motion=quiet] *::after, :root[data-vmx-motion=off] *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0ms !important; scroll-behavior: auto !important; }
 :root[data-vmx-motion=quiet] .vmx-burst, :root[data-vmx-motion=off] .vmx-burst { display: none; }
-@media (max-width: 900px) {
-  .vmx-mochi-workspace { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .vmx-mochi-picker { grid-row: 1; }
-  .vmx-mochi-select { display: flex; }
-  .vmx-mochi-choices { display: none; }
-  .vmx-mochi-heading { align-items: start; flex-direction: column; gap: 8px; }
-}
 @media (max-width: 500px) {
-  /* Stable rows keep Pause/Resume from moving beneath fixed navigation or
-     the update notice when the label becomes shorter. */
-  .vmx-mochi-controls { display: grid; grid-template-columns: minmax(0, 1fr); }
   .vmx-motion-settings-body { grid-template-columns: minmax(0, 1fr); }
-  .vmx-mochi-player-heading { padding: 16px 16px 4px; }
-  .vmx-mochi-groups { gap: 6px; }
-  .vmx-mochi-groups button { padding: 8px 12px; font-size: 14px; }
   .vmx-motion-stage { height: 470px; }
 }
 
@@ -6743,6 +6746,11 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   .vmx-quick-tile { padding-inline: 2px; }
   .vmx-quick-tile-label { font-size: var(--text-sm); }
 }
+@media (max-width: 339px) {
+  /* 66px: ตารางเรียน is 64, and lost its last letter to the clamp box. */
+  .vmx-quick-tile { padding-inline: 0; }
+  .vmx-quick-tile-label { letter-spacing: -0.02em; }
+}
 
 /* ── Subjects: two columns down to 320px ──────────────────────────────
    One column at 360px (the most common phone width here) made the grid
@@ -7710,8 +7718,13 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
      MasterClass and Apple Podcasts library pattern), about a third of the
      height of a full-width card. */
   .vmx-video-grid { gap: var(--space-2); }
-  .vmx-video-card-open { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; }
-  .vmx-video-card-open .vmx-video-thumb { width: 128px; border-radius: var(--r-sm) 0 0 var(--r-sm); }
+  .vmx-video-card-open { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: stretch; }
+  /* The cover is the card's left edge from top to bottom, whatever the title's height. */
+  .vmx-video-card-open .vmx-video-thumb { width: 128px; min-height: 72px; }
+  .vmx-video-card-open .vmx-video-card-body { align-self: center; }
+  /* 72 px hold two lines: the glyph and the name, or the name and that the cover is loading. All
+     three were stacked, and the last was cut in half. */
+  .vmx-video-thumb:has(.vmx-video-thumb-loading) .vmx-video-thumb-glyph { display: none; }
   .vmx-video-play { width: 36px; height: 36px; font-size: 15px; }
   .vmx-video-thumb-glyph { font-size: 28px; }
   .vmx-video-card-body { padding: var(--space-2) var(--space-3); }

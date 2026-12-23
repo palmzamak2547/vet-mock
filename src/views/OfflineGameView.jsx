@@ -16,7 +16,7 @@ import OfflineGame from '../components/OfflineGame.jsx';
 
 export default function OfflineGameView({ goBack, online, backToRest = false }) {
   return (
-    <div className="vmx-page" style={{ padding: '24px 16px 48px' }}>
+    <div className="vmx-page" style={{ padding: '24px 0 48px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
         <button
           className="vmx-btn vmx-btn-ghost vmx-btn-sm"
@@ -25,7 +25,7 @@ export default function OfflineGameView({ goBack, online, backToRest = false }) 
         >
           ← กลับ
         </button>
-        <div style={{ fontSize: 14, color: online ? 'var(--clr-sage, #4a6b4a)' : 'var(--clr-rose, #a73d3d)' }}>
+        <div style={{ fontSize: 14, color: online ? 'var(--clr-right-text)' : 'var(--clr-rose-text)' }}>
           {online ? '● ออนไลน์' : '● ออฟไลน์'}
         </div>
       </div>

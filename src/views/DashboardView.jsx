@@ -1,7 +1,7 @@
-import { useMemo, useState, useEffect, useRef } from 'react';
+import { useMemo, useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
-import { SUBJECTS, QB } from '../data/questions.js';
+import { SUBJECTS, QB, isQBYearLoaded, onQBMerged } from '../data/questions.js';
 import { buildExamPool } from '../lib/exam-pool.js';
 import { yearForSubject } from '../data/curriculum.js';
 import { downloadJSON, subjectText } from '../hooks/utils.js';
@@ -181,7 +181,9 @@ function build7DayTrend(history) {
     const correct = slice.filter((h) => h.correct).length;
     const total = slice.length;
     const dateLabel = new Date(start).toLocaleDateString('th-TH', { weekday: 'short' });
-    days.push({ start, total, correct, pct: total ? Math.round((correct / total) * 100) : null, label: dateLabel });
+    // อา จ อ พ พฤ ศ ส under the bars, as on Home: the longer names ran into each other on a narrow phone.
+    const dayLetter = new Date(start).toLocaleDateString('th-TH', { weekday: 'narrow' });
+    days.push({ start, total, correct, pct: total ? Math.round((correct / total) * 100) : null, label: dateLabel, dayLetter });
   }
   // If all 7 days are 0 attempts, no value in showing
   if (days.every((d) => d.total === 0)) return null;
@@ -248,9 +250,9 @@ function TrendChart({ days }) {
           />
         )}
       </svg>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 4, padding: `0 ${(PAD / W) * 100}%` }}>
+      <div data-week-days style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 4, padding: `0 ${(PAD / W) * 100}%` }}>
         {days.map((d, i) => (
-          <span key={i} style={{ flex: 1, textAlign: 'center' }}>{d.label}</span>
+          <span key={i} style={{ flex: 1, textAlign: 'center' }}>{d.dayLetter}</span>
         ))}
       </div>
       <div style={{ marginTop: 6, fontSize: 14, color: 'var(--clr-ink-soft)' }}>
@@ -336,7 +338,9 @@ function WebVitalsPanel() {
   );
 }
 
-export default function DashboardView({ analytics, bookmarks, setHistory, setBookmarks, setSrCards, setNotes, setCustomQuestions, setStreakData, setPracticeMode, setView, setMode, setSubject, setTopic, history, notes, srCards, streak, streakData, customQuestions, selectedYear = 4, selectedPhase, readingChecklist = {}, pendingExamResults = [], restoreUserData, ownerId = null, recoveryArchive = null, accountUnread = false, onRetrySync = null }) {
+export default function DashboardView({ analytics, bookmarks, setHistory, setBookmarks, setSrCards, setNotes, setCustomQuestions, setStreakData, setPracticeMode, setView, setMode, setSubject, setTopic, history, notes, srCards, streak, streakData, customQuestions, selectedYear = 4, selectedPhase, readingChecklist = {}, pendingExamResults = [], restoreUserData, ownerId = null, recoveryArchive = null, accountUnread = false, accountReading = false, onRetrySync = null }) {
+  // Numbers read off the question bank (still weak, covered) are unknown until this year's bank is in, not 0.
+  const bankLoaded = useSyncExternalStore(onQBMerged, () => isQBYearLoaded(selectedYear), () => false);
   const [archiveBusy, setArchiveBusy] = useState(false);
   const [eventArchiveParts, setEventArchiveParts] = useState([]);
   const mountedRef = useRef(true);
@@ -573,7 +577,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
             "ความคืบหน้า" and the page it opened said "Analytics Dashboard",
             in English, on a Thai-first app. */}
         <h1>ความ<em>คืบหน้า</em></h1>
-        <p>สถิติการฝึกของคุณ, ฝึกต่อเนื่อง {streak || 0} วัน</p>
+        <p>สถิติการฝึกของคุณ{analytics ? `, ฝึกต่อเนื่อง ${streak || 0} วัน` : ''}</p>
       </div>
 
       {/* Year-scope toggle — sets context for trend chart, heatmap,
@@ -600,7 +604,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
         >
           ทุกปี
         </button>
-        {yearScope === 'current' && (
+        {yearScope === 'current' && history?.length > 0 && (
           <span className="vmx-dash-scope-note">
             {scopedHistory.length}/{history?.length || 0} ข้อที่ทำ
           </span>
@@ -616,6 +620,9 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
           actionLabel={typeof onRetrySync === 'function' ? 'ลองอีกครั้ง' : undefined}
           onAction={typeof onRetrySync === 'function' ? onRetrySync : undefined}
         />
+      ) : !scopedAnalytics && accountReading ? (
+        // Not "no progress yet" either while the account is still being read.
+        <StatePanel kind="loading" title="กำลังอ่านความคืบหน้าจากบัญชีของคุณ" />
       ) : !scopedAnalytics ? (
         <EmptyState
           art={EMPTY_ART.dashboard}
@@ -650,7 +657,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
               )}
             </div>
             <div className="vmx-stat-card">
-              <div className="vmx-stat-num" style={{ color: 'var(--clr-rose-text)' }}>{scopedAnalytics.weakQuestions.length}</div>
+              <div className="vmx-stat-num" style={{ color: 'var(--clr-rose-text)' }}>{bankLoaded ? scopedAnalytics.weakQuestions.length : '…'}</div>
               <div className="vmx-stat-lbl">ข้อที่ยังอ่อน</div>
             </div>
           </div>
@@ -737,7 +744,9 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
                   right or wrong — while reading progress is recorded by the
                   checklist on another screen entirely. */}
               <h2>ทำข้อสอบไปแล้วกี่ % รายวิชา</h2>
-              {coverageRows.length === 0 ? (
+              {coverageRows.length === 0 && !bankLoaded ? (
+                <div className="vmx-empty" style={{ padding: 20 }} role="status">กำลังโหลดคลังข้อสอบ</div>
+              ) : coverageRows.length === 0 ? (
                 <div className="vmx-empty" style={{ padding: 20 }}>ยังไม่ได้เริ่มทำข้อสอบ — กด "เริ่มฝึก" ชุดแรกแล้วความคืบหน้าของแต่ละวิชาจะขึ้นที่นี่</div>
               ) : (
                 <>

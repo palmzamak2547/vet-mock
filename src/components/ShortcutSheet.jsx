@@ -208,7 +208,7 @@ export default function ShortcutSheet({ open, onClose }) {
             margin: '14px 0 0 0',
             fontSize: 14,
             color: 'var(--clr-ink-soft)',
-            fontFamily: 'var(--vmx-mono)',
+            fontFamily: 'var(--vmx-sans)',
             textAlign: 'center',
           }}
         >

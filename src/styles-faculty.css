@@ -84,7 +84,6 @@
   border: none;
   background: transparent;
   color: var(--clr-sage-text);
-  font-family: var(--vmx-mono);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -174,8 +173,7 @@
   font-family: var(--vmx-display);
   font-size: 14px;
   color: var(--clr-ink-soft);
-  margin-top: 2px;
-  line-height: 1.2;
+  line-height: 1.5; /* the line clips what leaves it: at 1.2 the tails of g, j and p were cut off */
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -186,7 +184,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 14px;
-  font-family: var(--vmx-mono);
   font-weight: 600;
   color: var(--clr-ink);
   background: var(--clr-surface-2);
@@ -239,7 +236,6 @@
   padding-top: 8px;
   border-top: 1px dashed var(--clr-border);
   font-size: 14px;
-  font-family: var(--vmx-mono);
   color: var(--clr-ink-soft);
   display: flex;
   align-items: center;

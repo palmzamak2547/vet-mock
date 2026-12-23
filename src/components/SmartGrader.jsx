@@ -325,7 +325,7 @@ export default function SmartGrader({ q, userAnswer }) {
 // ── Score badge in the header ──
 function ScoreBadge({ total, max, pct, touched }) {
   if (!touched) return (
-    <div style={{ fontSize: 14, padding: '4px 10px', borderRadius: 999, background: 'var(--clr-surface-2)', color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>
+    <div style={{ fontSize: 14, padding: '4px 10px', borderRadius: 999, background: 'var(--clr-surface-2)', color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>
       ติ๊กเกณฑ์เพื่อให้คะแนน
     </div>
   );
@@ -429,7 +429,7 @@ function CalibrationBlock({ predicted, setPredicted, submitted, onSubmit, maxSco
   if (!submitted) {
     return (
       <div style={{ marginBottom: 12, padding: 10, borderRadius: 10, background: 'rgba(74, 107, 74, 0.06)', border: '1px dashed var(--clr-sage)' }}>
-        <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-sage-text)', fontWeight: 700, marginBottom: 6 }}>
+        <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-sage-text)', fontWeight: 700, marginBottom: 6 }}>
           🔮 ทายคะแนนตัวเองก่อน
         </div>
         <div style={{ fontSize: 14, color: 'var(--clr-ink)', lineHeight: 1.5, marginBottom: 8 }}>
@@ -488,7 +488,7 @@ function CalibrationBlock({ predicted, setPredicted, submitted, onSubmit, maxSco
         {calibration && calibration.count >= 3 && (
           <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', textAlign: 'right' }}>
             <div>Avg bias (n={calibration.count}):</div>
-            <div style={{ fontFamily: 'var(--vmx-mono)', color: Math.abs(calibration.bias) < 0.5 ? 'var(--clr-sage-text)' : 'var(--clr-gold-text)' }}>
+            <div style={{ fontFamily: 'var(--vmx-sans)', color: Math.abs(calibration.bias) < 0.5 ? 'var(--clr-sage-text)' : 'var(--clr-gold-text)' }}>
               {calibration.bias > 0 ? `แม่นยำ มากเกิน +${calibration.bias.toFixed(1)} pts` : calibration.bias < -0.1 ? `ถ่อมตัว เกิน ${calibration.bias.toFixed(1)} pts` : 'แม่นมาก!'}
             </div>
           </div>

@@ -110,6 +110,15 @@ patterns can still converge further.
 `src/styles-summary.css` loads with the video summary reader and sets its Glass header layout.
 `src/styles-phase.css` loads with the exam period picker.
 
+## Fields and labels (5.339.1)
+- Every text field, select and textarea starts from one zero-specificity rule beside the font rule in
+  `src/styles.css` (border, radius, fill, ink). A screen adds what differs and never restates the base.
+  `tests/e2e/screen-basics.spec.js` fails on a field that still wears the browser's own look.
+- A label that can carry Thai is `--vmx-sans`, untracked, never uppercase; `--vmx-mono` is for digits and
+  codes. `tests/unit/thai-label-typography.test.mjs` reads every file in `src/views` and `src/components`.
+- A row of buttons that is a list, not a Back/Next pair, is `.vmx-btn-row.is-stack`: the main button is
+  first in markup and stays on top on a phone.
+
 ## Action rows (5.235.0)
 An action row is any place a screen pairs a way back with a primary action,
 or puts a primary action under a form. `.vmx-btn-row` places every one of

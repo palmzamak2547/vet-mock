@@ -150,7 +150,7 @@ export default function InstructorModal({ instructor, onClose }) {
 
         {areas.length > 0 && (
           <section style={{ marginBottom: 20 }}>
-            <h3 style={{ fontSize: 14, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--clr-ink-soft)', margin: '0 0 4px' }}>
+            <h3 style={{ fontSize: 14, color: 'var(--clr-ink-soft)', margin: '0 0 4px' }}>
               สาขาวิจัย
             </h3>
             {AREA_SOURCE_LABELS[areaSource] && (
@@ -173,7 +173,7 @@ export default function InstructorModal({ instructor, onClose }) {
         )}
 
         <section style={{ marginBottom: 20 }}>
-          <h3 style={{ fontSize: 14, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--clr-ink-soft)', margin: '0 0 5px' }}>
+          <h3 style={{ fontSize: 14, color: 'var(--clr-ink-soft)', margin: '0 0 5px' }}>
             📑 ผลงานวิจัยคัดเลือก ({papers.length})
           </h3>
           <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 12 }}>
@@ -206,7 +206,7 @@ export default function InstructorModal({ instructor, onClose }) {
 
         {verification.sources?.length > 0 && (
           <section style={{ marginBottom: 20 }}>
-            <h3 style={{ fontSize: 14, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--clr-ink-soft)', margin: '0 0 8px' }}>
+            <h3 style={{ fontSize: 14, color: 'var(--clr-ink-soft)', margin: '0 0 8px' }}>
               แหล่งตรวจสอบ
             </h3>
             <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>

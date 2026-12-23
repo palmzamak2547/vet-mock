@@ -207,7 +207,7 @@ export default function FacultyView({ goHome }) {
             aria-label="ค้นหาอาจารย์"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            placeholder="ค้นชื่อ / ตำแหน่ง / ภาควิชา / สาขาวิจัย"
+            placeholder="ค้นชื่อ ภาควิชา สาขาวิจัย"
             autoComplete="off"
           />
           {filter && (

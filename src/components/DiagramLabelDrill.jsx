@@ -39,7 +39,7 @@ export default function DiagramLabelDrill({ onClose }) {
                 style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4, padding: '12px 14px', height: 'auto', textAlign: 'left' }}
               >
                 <span style={{ fontSize: 18 }}>{d.icon} {d.title}</span>
-                <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>
+                <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>
                   {d.anchors.length} จุดให้ label
                 </span>
               </button>
@@ -105,7 +105,7 @@ function DrillRunner({ drill, onBack, onClose }) {
       <div ref={dialogRef} className="vmx-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 720, maxHeight: '90vh', overflow: 'auto' }} role="dialog" aria-modal="true" aria-labelledby="vmx-diagram-drill-title" tabIndex={-1} data-vmx-modal="true">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
           <button type="button" onClick={onBack} className="vmx-btn vmx-btn-ghost vmx-btn-sm">← เปลี่ยน diagram</button>
-          <span style={{ fontFamily: 'var(--vmx-mono)', fontSize: 14 }}>
+          <span style={{ fontFamily: 'var(--vmx-sans)', fontSize: 14 }}>
             {correctCount}/{drill.anchors.length} ถูก
             {revealed && allDone && `, คะแนน ${scorePct}%`}
           </span>
@@ -150,7 +150,7 @@ function DrillRunner({ drill, onBack, onClose }) {
 
         {!revealed && (
           <>
-            <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 6 }}>
+            <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', marginBottom: 6 }}>
               {activeAnchor ? '⬇ เลือก label สำหรับจุดที่เลือก' : '⬇ แตะจุดบน diagram → แล้วเลือก label จากด้านล่าง'}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
