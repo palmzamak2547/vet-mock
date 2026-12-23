@@ -16,7 +16,7 @@ import {
 import BackBar from '../components/BackBar.jsx';
 import DigitRoll from '../components/DigitRoll.jsx';
 import NightRankCard from '../components/NightRankCard.jsx';
-import { getWebVitalsSamples, summarize } from '../lib/web-vitals.js';
+import { getWebVitalsSamples, summarize } from '../lib/web-vitals-read.js';
 import StreakHeatmap from '../components/StreakHeatmap.jsx';
 import '../styles-heatmap.css';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';

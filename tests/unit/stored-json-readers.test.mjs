@@ -69,7 +69,7 @@ const KNOWN = [
   ['src/lib/tts.js', 1, 'not yet moved to readStoredJson; no screen broke through it in the 11 Nov stored-key sweep'],
   ['src/lib/user-data-atomic.js', 3, 'not yet moved to readStoredJson; no screen broke through it in the 11 Nov stored-key sweep'],
   ['src/lib/user-data-sync.js', 2, 'not yet moved to readStoredJson; no screen broke through it in the 11 Nov stored-key sweep'],
-  ['src/lib/web-vitals.js', 2, 'not yet moved to readStoredJson; no screen broke through it in the 11 Nov stored-key sweep'],
+  ['src/lib/web-vitals.js', 1, 'not yet moved to readStoredJson; no screen broke through it in the 11 Nov stored-key sweep'],
   ['src/lib/xp.js', 1, 'not yet moved to readStoredJson; no screen broke through it in the 11 Nov stored-key sweep'],
   ['src/views/BenchView.jsx', 1, 'not yet moved to readStoredJson; no screen broke through it in the 11 Nov stored-key sweep'],
   ['src/views/HomeView.jsx', 1, 'not yet moved to readStoredJson; no screen broke through it in the 11 Nov stored-key sweep'],
