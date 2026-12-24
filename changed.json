@@ -1,0 +1,14 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "connect-apps",
+  "path": "/app/connect",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 6540,
+  "state": "changed",
+  "picture": "01-vetmock-connect-apps-desktop-light.jpg"
+ }
+]
