@@ -94,6 +94,35 @@ test('a link to page 40 of a long slide deck opens page 40, at its top, and keep
   })).toBe(41);
 });
 
+// The browser held the place by the number under page 39: in another font it stands a pixel lower, and the deck went
+// with it. It failed the test above once in CI, whenever the font came after the page had landed.
+test('a font that arrives after the page has landed does not move the page', async ({ page }) => {
+  await prepare(page, { deck: pdf(150, '720 540') });
+  let arrive;
+  const held = new Promise((resolve) => { arrive = resolve; });
+  await page.route(/\.woff2?(\?|$)/, async (route) => { await held; await route.continue().catch(() => {}); });
+  await page.goto(`/app/tools/pdf?doc=${DECK}&page=40`, { waitUntil: 'commit' });
+  await expect(ready(page, 40)).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => page.locator('[data-page]:not([data-sized])').count()).toBe(0);
+  const top = () => page.evaluate(() => {
+    const row = document.querySelector('[data-page="40"]');
+    return row.getBoundingClientRect().top - row.closest('.vmx-pdf-frame').getBoundingClientRect().top;
+  });
+  await expect.poll(top).toBe(8);
+  await page.evaluate(() => {
+    const frame = document.querySelector('.vmx-pdf-frame');
+    window.__moved = 0;
+    window.setTimeout(() => frame.addEventListener('scroll', () => { window.__moved += 1; }), 0);
+  });
+  await page.waitForTimeout(300); // the landing's own last frames
+  await page.evaluate(() => { window.__moved = 0; });
+  arrive();
+  await expect.poll(() => page.evaluate(() => [...document.fonts].some((f) => f.status === 'loaded'))).toBe(true);
+  await page.waitForTimeout(700);
+  expect(await page.evaluate(() => window.__moved), 'the page stood still').toBe(0);
+  expect(await top()).toBe(8);
+});
+
 test('a deck that opens at a page says that page from the first moment', async ({ page }) => {
   await prepare(page, { deck: pdf(400, '720 540') });
   await page.addInitScript(() => {

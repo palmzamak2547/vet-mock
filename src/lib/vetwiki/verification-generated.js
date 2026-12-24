@@ -11458,7 +11458,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-equine-piroplasmosis-2021",
               "locator": "Section A. Introduction, page 1",
               "kind": "guideline"
             }
@@ -11481,7 +11481,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-equine-piroplasmosis-2021",
               "locator": "Summary, page 1",
               "kind": "guideline"
             }
@@ -11527,7 +11527,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2018",
+              "sourceId": "woah-manual-surra-2018",
               "locator": "Summary, Definition of the disease, page 660",
               "kind": "guideline"
             }
@@ -11550,7 +11550,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2018",
+              "sourceId": "woah-manual-surra-2018",
               "locator": "Sections 1.1.4 Stained thin smears (page 662) and 1.2.1 Haematocrit centrifugation technique (page 663)",
               "kind": "guideline"
             }
@@ -11573,7 +11573,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2018",
+              "sourceId": "woah-manual-surra-2018",
               "locator": "Section A. Introduction, page 661",
               "kind": "guideline"
             }
@@ -13444,7 +13444,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2019",
+              "sourceId": "woah-manual-equine-infectious-anaemia-2019",
               "locator": "Section B. Diagnostic Techniques, page 2",
               "kind": "guideline"
             }
@@ -13471,7 +13471,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2019",
+              "sourceId": "woah-manual-equine-infectious-anaemia-2019",
               "locator": "Section B. Diagnostic Techniques, page 2",
               "kind": "guideline"
             }
@@ -25491,7 +25491,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-health-organizat-2025",
+              "sourceId": "who-anthrax-thailand-2025",
               "locator": "Situation at a glance; Description of the situation",
               "kind": "guideline"
             }
@@ -25514,7 +25514,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-health-organizat-2025",
+              "sourceId": "who-anthrax-thailand-2025",
               "locator": "Description of the situation; Epidemiology",
               "kind": "guideline"
             }
@@ -25564,7 +25564,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide---2558",
+              "sourceId": "th-communicable-disease-act-2558",
               "locator": "มาตรา 31",
               "kind": "guideline"
             }
@@ -28157,7 +28157,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-food-and-agriculture-o-1995",
+              "sourceId": "web-quality-and-quality-changes-in-fresh-fish-fao-fisheries",
               "locator": "Chapter 5, bacterial spoilage",
               "kind": "textbook"
             }
@@ -28234,7 +28234,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-food-and-agriculture-o-1995",
+              "sourceId": "web-quality-and-quality-changes-in-fresh-fish-fao-fisheries",
               "locator": "Chapter 5, chemical indices of spoilage",
               "kind": "textbook"
             }
@@ -28303,7 +28303,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-food-and-agriculture-o-1995",
+              "sourceId": "web-quality-and-quality-changes-in-fresh-fish-fao-fisheries",
               "locator": "Chapter 5, bacterial flora of fish",
               "kind": "textbook"
             }
@@ -29409,7 +29409,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-tetra-pak-processing-s-1995",
+              "sourceId": "tetra-pak-separators-1995",
               "locator": "บท Centrifugal Separators and Milk Standardization หัวข้อ hermetic separator ของฉบับออนไลน์ dairyprocessinghandbook.tetrapak.com",
               "kind": "textbook"
             }
@@ -29432,7 +29432,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-tetra-pak-processing-s-1995",
+              "sourceId": "tetra-pak-separators-1995",
               "locator": "บท Centrifugal Separators and Milk Standardization หัวข้อ standardization ของฉบับออนไลน์ dairyprocessinghandbook.tetrapak.com",
               "kind": "textbook"
             }
@@ -30330,7 +30330,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-brucellosis-2022",
               "locator": "Summary, Description of the disease, p. 1",
               "kind": "guideline"
             }
@@ -30672,7 +30672,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-brucellosis-2022",
               "locator": "Summary, Description of the disease, p. 1",
               "kind": "guideline"
             }
@@ -30949,7 +30949,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-health-organizat-2024",
+              "sourceId": "who-japanese-encephalitis-2024",
               "locator": "Fact sheet dated 6 August 2024, Treatment and Prevention sections",
               "kind": "guideline"
             }
@@ -30999,7 +30999,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-health-organizat-2024",
+              "sourceId": "who-rift-valley-fever-2024",
               "locator": "Fact sheet dated 20 December 2024, Overview and Transmission sections",
               "kind": "guideline"
             }
@@ -31022,7 +31022,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-health-organizat-2024",
+              "sourceId": "who-rift-valley-fever-2024",
               "locator": "Fact sheet dated 20 December 2024, Signs and symptoms in animals, Transmission, and Vaccine sections",
               "kind": "guideline"
             }
@@ -31049,7 +31049,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-health-organizat-2025",
+              "sourceId": "who-yellow-fever-2025",
               "locator": "Fact sheet dated 20 October 2025, Overview and Vaccination sections",
               "kind": "guideline"
             }
@@ -31076,7 +31076,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-health-organizat-2024",
+              "sourceId": "who-japanese-encephalitis-2024",
               "locator": "Fact sheet dated 6 August 2024, Key facts and Overview sections",
               "kind": "guideline"
             }
@@ -31099,7 +31099,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-health-organizat-2024",
+              "sourceId": "who-japanese-encephalitis-2024",
               "locator": "Fact sheet dated 6 August 2024, Symptoms and Transmission sections",
               "kind": "guideline"
             }
@@ -31966,7 +31966,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-woah-world-organisatio-na",
+              "sourceId": "woah-trade-standards-role",
               "locator": "ไม่ได้ตรวจสอบเลขบทหรือข้อย่อย ระบุเฉพาะชื่อเอกสารเพื่อไม่ให้เป็นการเดา locator",
               "kind": "guideline"
             }
@@ -32018,7 +32018,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-na",
+              "sourceId": "guide-world-organisation-for-2024",
               "locator": "Section 1, Chapter 1.1 Notification of diseases, infections and infestations, and provision of epidemiological information — ไม่ได้ยืนยันเลข article ย่อยกับฉบับปัจจุบัน",
               "kind": "guideline"
             }
@@ -32593,7 +32593,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-health-organizat-2024",
+              "sourceId": "who-mercury-2024",
               "locator": "Key facts and Exposure sections",
               "kind": "guideline"
             }
@@ -32639,7 +32639,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-health-organizat-2024",
+              "sourceId": "who-lead-poisoning-2024",
               "locator": "Sources of exposure and Health effects on children sections",
               "kind": "guideline"
             }
@@ -32918,7 +32918,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-health-organizat-2025",
+              "sourceId": "guide-world-health-organizat-2024",
               "locator": "Symptoms section",
               "kind": "guideline"
             }
@@ -32941,7 +32941,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-health-organizat-2025",
+              "sourceId": "guide-world-health-organizat-2024",
               "locator": "Transmission and Prevention sections",
               "kind": "guideline"
             }
@@ -38287,7 +38287,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Summary, page 1",
               "kind": "guideline"
             }
@@ -38337,7 +38337,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section B.1.2 Culture and Identification, page 5",
               "kind": "guideline"
             }
@@ -38410,7 +38410,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Summary page 1 and Section A. Introduction page 2",
               "kind": "guideline"
             }
@@ -38456,7 +38456,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section A. Introduction, page 2",
               "kind": "guideline"
             }
@@ -38483,7 +38483,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Summary, page 1",
               "kind": "guideline"
             }
@@ -38506,7 +38506,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section A. Introduction, page 2",
               "kind": "guideline"
             }
@@ -38533,7 +38533,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section A. Introduction, page 3",
               "kind": "guideline"
             }
@@ -38579,7 +38579,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section A. Introduction, page 2",
               "kind": "guideline"
             }
@@ -38606,7 +38606,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section A. Introduction, page 3",
               "kind": "guideline"
             }
@@ -38656,7 +38656,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section A. Introduction, page 3",
               "kind": "guideline"
             }
@@ -38679,7 +38679,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section A. Introduction, page 2",
               "kind": "guideline"
             }
@@ -38702,7 +38702,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section A. Introduction, page 3",
               "kind": "guideline"
             }
@@ -38729,7 +38729,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section B.1.1 Collection and selection of diagnostic specimens, page 5",
               "kind": "guideline"
             }
@@ -38752,7 +38752,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section A. Introduction, page 2",
               "kind": "guideline"
             }
@@ -38802,7 +38802,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section A. Introduction, page 3",
               "kind": "guideline"
             }
@@ -38825,7 +38825,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section A. Introduction, page 3",
               "kind": "guideline"
             }
@@ -38875,7 +38875,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section B. Diagnostic techniques, page 3",
               "kind": "guideline"
             }
@@ -38898,7 +38898,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section B.1.3 Molecular identification, page 6",
               "kind": "guideline"
             }
@@ -38921,7 +38921,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Summary, page 1 and Section B.2 Serological tests, page 7",
               "kind": "guideline"
             }
@@ -38971,7 +38971,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section B.1.3 Molecular identification, page 6",
               "kind": "guideline"
             }
@@ -38994,7 +38994,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section B.1.1 Collection and selection of diagnostic specimens, page 4",
               "kind": "guideline"
             }
@@ -39021,7 +39021,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section B.1.1 Collection and selection of diagnostic specimens, page 4",
               "kind": "guideline"
             }
@@ -39048,7 +39048,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section A. Introduction, page 2",
               "kind": "guideline"
             }
@@ -39175,7 +39175,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section A. Introduction, page 2",
               "kind": "guideline"
             }
@@ -39202,7 +39202,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-manual-turkey-rhinotracheitis-2022",
               "locator": "Section C. Requirements for vaccines, page 8",
               "kind": "guideline"
             }
@@ -39646,7 +39646,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Summary, Description of the disease, p. 1",
               "kind": "guideline"
             }
@@ -39692,7 +39692,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section A. Introduction, p. 3",
               "kind": "guideline"
             }
@@ -39800,7 +39800,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section A. Introduction, p. 2",
               "kind": "guideline"
             }
@@ -39850,7 +39850,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Summary, Description of the disease, p. 1",
               "kind": "guideline"
             }
@@ -39950,7 +39950,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section A. Introduction, p. 2",
               "kind": "guideline"
             }
@@ -40027,7 +40027,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section B.1.4.1, Intracerebral pathogenicity index, p. 6",
               "kind": "guideline"
             }
@@ -40050,7 +40050,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Summary, Detection of the agent, p. 1",
               "kind": "guideline"
             }
@@ -40100,7 +40100,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section B.1.4, IVPI procedure, p. 7",
               "kind": "guideline"
             }
@@ -40123,7 +40123,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-influenza-2021",
               "locator": "Section B.1.4, criteria for determining pathogenicity, p. 7",
               "kind": "guideline"
             }
@@ -40150,7 +40150,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section A. Introduction, pathotypes 1-3, p. 2",
               "kind": "guideline"
             }
@@ -40177,7 +40177,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section A. Introduction, pathotypes 4-5, p. 2",
               "kind": "guideline"
             }
@@ -40200,7 +40200,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section C.2.1.1, Biological characteristics, p. 14",
               "kind": "guideline"
             }
@@ -40227,7 +40227,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section B.1.5, Molecular basis for pathogenicity, pp. 6-7",
               "kind": "guideline"
             }
@@ -40300,7 +40300,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section B.1.6, Description of Newcastle disease, p. 7",
               "kind": "guideline"
             }
@@ -40546,7 +40546,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Summary, Description of the disease and Serological tests, pp. 1-2",
               "kind": "guideline"
             }
@@ -40573,7 +40573,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section B.1.1, Samples for virus isolation, p. 4",
               "kind": "guideline"
             }
@@ -40600,7 +40600,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section B.1.9, Molecular techniques in diagnosis, p. 8",
               "kind": "guideline"
             }
@@ -40623,7 +40623,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section B.1.1, Samples for virus isolation, p. 4",
               "kind": "guideline"
             }
@@ -40677,7 +40677,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section B.2.3.2, Haemagglutination inhibition test, p. 13",
               "kind": "guideline"
             }
@@ -40754,7 +40754,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section C.2.3.2, For control and eradication, p. 18",
               "kind": "guideline"
             }
@@ -40958,7 +40958,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Summary, Requirements for vaccines, p. 2",
               "kind": "guideline"
             }
@@ -41108,7 +41108,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section A. Introduction, p. 3",
               "kind": "guideline"
             }
@@ -41135,7 +41135,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section C.2.3.2, For control and eradication, p. 18",
               "kind": "guideline"
             }
@@ -41208,7 +41208,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section B.1.1 Samples for virus isolation, p. 4",
               "kind": "guideline"
             }
@@ -41235,7 +41235,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section B.1.1 Samples for virus isolation, p. 4",
               "kind": "guideline"
             }
@@ -41258,7 +41258,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section B.1.1 Samples for virus isolation, p. 4",
               "kind": "guideline"
             }
@@ -41285,7 +41285,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Summary, Description of the disease, p. 1",
               "kind": "guideline"
             }
@@ -41308,7 +41308,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "guide-world-organisation-for-2019",
               "locator": "Aetiology, Classification of the causative agent",
               "kind": "guideline"
             }
@@ -41331,7 +41331,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section B.1.4 Pathogenicity index, p. 6",
               "kind": "guideline"
             }
@@ -41354,7 +41354,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section B.1.4.1 Intracerebral pathogenicity index, p. 6",
               "kind": "guideline"
             }
@@ -41377,7 +41377,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Summary, Detection of the agent, p. 1",
               "kind": "guideline"
             }
@@ -41404,7 +41404,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Summary, Description of the disease, p. 1",
               "kind": "guideline"
             }
@@ -41427,7 +41427,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section A, zoonotic aspects, p. 3",
               "kind": "guideline"
             }
@@ -41450,7 +41450,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "guide-world-organisation-for-2019",
               "locator": "Diagnosis, Clinical diagnosis",
               "kind": "guideline"
             }
@@ -41473,7 +41473,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "guide-world-organisation-for-2019",
               "locator": "Epidemiology, Transmission and Sources",
               "kind": "guideline"
             }
@@ -41496,7 +41496,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section B.1.5 Molecular basis for pathogenicity, p. 7",
               "kind": "guideline"
             }
@@ -41523,7 +41523,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Sections B.1.1 and B.1.9, pp. 4 and 9",
               "kind": "guideline"
             }
@@ -41546,7 +41546,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Section B.1.1 Samples for virus isolation, p. 4",
               "kind": "guideline"
             }
@@ -41569,7 +41569,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "guide-world-organisation-for-2019",
               "locator": "Diagnosis, Differential diagnoses",
               "kind": "guideline"
             }
@@ -41592,7 +41592,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Summary, Serological tests, p. 2",
               "kind": "guideline"
             }
@@ -41619,7 +41619,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "guide-world-organisation-for-2019",
               "locator": "Aetiology, Chemicals/Disinfectants",
               "kind": "guideline"
             }
@@ -41642,7 +41642,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Summary, Requirements for vaccines, p. 2",
               "kind": "guideline"
             }
@@ -41665,7 +41665,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Summary, Requirements for vaccines, p. 2",
               "kind": "guideline"
             }
@@ -41794,7 +41794,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Summary, Description of the disease, p. 1",
               "kind": "guideline"
             }
@@ -41890,7 +41890,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section B.1 Detection of the agent, p. 3",
               "kind": "guideline"
             }
@@ -41963,7 +41963,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section A. Introduction, p. 1",
               "kind": "guideline"
             }
@@ -41990,7 +41990,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section B.1 Detection of the agent, p. 3",
               "kind": "guideline"
             }
@@ -42163,7 +42163,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Summary, Description of the disease, p. 1; Section A. Introduction, p. 2",
               "kind": "guideline"
             }
@@ -42186,7 +42186,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Summary, Description of the disease, p. 1",
               "kind": "guideline"
             }
@@ -42236,7 +42236,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section A. Introduction, p. 2; Summary, Detection of the agent, p. 1",
               "kind": "guideline"
             }
@@ -42309,7 +42309,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section A. Introduction, p. 2",
               "kind": "guideline"
             }
@@ -42332,7 +42332,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Summary, Description of the disease, p. 1",
               "kind": "guideline"
             }
@@ -42359,7 +42359,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section A. Introduction, p. 2",
               "kind": "guideline"
             }
@@ -42409,7 +42409,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section B.1.2 Virus isolation, p. 3",
               "kind": "guideline"
             }
@@ -42432,7 +42432,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Summary, Detection of the agent, p. 1",
               "kind": "guideline"
             }
@@ -42455,7 +42455,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Summary, Detection of the agent, p. 1",
               "kind": "guideline"
             }
@@ -42501,7 +42501,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-merck-co-inc-merck-vet-2025",
+              "sourceId": "merck-poultry-vitamin-deficiencies-2025",
               "locator": "Pantothenic Acid Deficiency in Poultry; Biotin Deficiency in Poultry",
               "kind": "textbook"
             }
@@ -42578,7 +42578,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section C.1 Background, p. 5",
               "kind": "guideline"
             }
@@ -42601,7 +42601,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section C.2.1.3 Validation as a vaccine, Safety, p. 6",
               "kind": "guideline"
             }
@@ -42624,7 +42624,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section C.2.3.2 Precautions (hazards), p. 7",
               "kind": "guideline"
             }
@@ -42674,7 +42674,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section C.1 Background, p. 5",
               "kind": "guideline"
             }
@@ -42724,7 +42724,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section B.2 Serological tests, p. 4",
               "kind": "guideline"
             }
@@ -42774,7 +42774,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section A. Introduction, p. 2",
               "kind": "guideline"
             }
@@ -42847,7 +42847,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section A. Introduction, p. 1",
               "kind": "guideline"
             }
@@ -42870,7 +42870,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section A. Introduction, p. 2",
               "kind": "guideline"
             }
@@ -42893,7 +42893,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section A. Introduction, pp. 1-2",
               "kind": "guideline"
             }
@@ -42916,7 +42916,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section B.1 Detection of the agent, p. 3",
               "kind": "guideline"
             }
@@ -42943,7 +42943,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Summary and Section A. Introduction, pp. 1-2",
               "kind": "guideline"
             }
@@ -42966,7 +42966,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section A. Introduction, p. 2",
               "kind": "guideline"
             }
@@ -42993,7 +42993,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section B.1.2 Virus isolation, p. 3",
               "kind": "guideline"
             }
@@ -43016,7 +43016,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Summary, Detection of the agent, p. 1",
               "kind": "guideline"
             }
@@ -43039,7 +43039,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section C.2.1.3 Validation as a vaccine, p. 6",
               "kind": "guideline"
             }
@@ -43062,7 +43062,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section C.2.3.2 Precautions (hazards), p. 7",
               "kind": "guideline"
             }
@@ -43085,7 +43085,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section C.1 Background, p. 5",
               "kind": "guideline"
             }
@@ -43264,7 +43264,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide---2558",
+              "sourceId": "th-additional-animal-epidemics-2558",
               "locator": "วรรคอาศัยอำนาจ, เล่ม 132 ตอนพิเศษ 347 ง หน้า 10",
               "kind": "guideline"
             }
@@ -43391,7 +43391,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide---2558",
+              "sourceId": "th-additional-animal-epidemics-2558",
               "locator": "หัวกระดาษและวรรคอาศัยอำนาจ, เล่ม 132 ตอนพิเศษ 347 ง หน้า 10",
               "kind": "guideline"
             }
@@ -43414,7 +43414,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide---2558",
+              "sourceId": "th-additional-animal-epidemics-2558",
               "locator": "ข้อ 2 หมวด ก. ถึง ฉ., เล่ม 132 ตอนพิเศษ 347 ง หน้า 10-15",
               "kind": "guideline"
             }
@@ -43441,7 +43441,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide---2558",
+              "sourceId": "th-additional-animal-epidemics-2558",
               "locator": "ข้อ 2 ฉ. (1)-(5), เล่ม 132 ตอนพิเศษ 347 ง หน้า 13",
               "kind": "guideline"
             }
@@ -43464,7 +43464,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide---2558",
+              "sourceId": "th-additional-animal-epidemics-2558",
               "locator": "ข้อ 2 ฉ. (1)-(34), เล่ม 132 ตอนพิเศษ 347 ง หน้า 13-15",
               "kind": "guideline"
             }
@@ -43491,7 +43491,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide---2558",
+              "sourceId": "th-additional-animal-epidemics-2558",
               "locator": "ข้อ 2 ฉ. (6)-(21), เล่ม 132 ตอนพิเศษ 347 ง หน้า 14",
               "kind": "guideline"
             }
@@ -43514,7 +43514,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Articles 1.3.1, 1.3.3 and 1.3.4 (26th edition, 2024)",
               "kind": "guideline"
             }
@@ -43541,7 +43541,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide---2558",
+              "sourceId": "th-additional-animal-epidemics-2558",
               "locator": "ข้อ 2 ฉ. (22)-(32), เล่ม 132 ตอนพิเศษ 347 ง หน้า 14",
               "kind": "guideline"
             }
@@ -43564,7 +43564,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 1.3.1 (fish) and Article 1.3.3 (crustaceans), 26th edition 2024",
               "kind": "guideline"
             }
@@ -43591,7 +43591,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide---2558",
+              "sourceId": "th-additional-animal-epidemics-2558",
               "locator": "ข้อ 2 ฉ. (33)-(34) และท้ายประกาศ, เล่ม 132 ตอนพิเศษ 347 ง หน้า 15",
               "kind": "guideline"
             }
@@ -43618,7 +43618,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide---2558",
+              "sourceId": "th-additional-animal-epidemics-2558",
               "locator": "ข้อ 2 จ. (10), เล่ม 132 ตอนพิเศษ 347 ง หน้า 13",
               "kind": "guideline"
             }
@@ -43668,7 +43668,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-thailand-focal-points-2022",
               "locator": "ตาราง WOAH Delegate และผังโครงสร้าง National Focal Point",
               "kind": "guideline"
             }
@@ -43691,7 +43691,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-thailand-focal-points-2022",
               "locator": "ตาราง Focal Points รายการที่ 2 Aquatic Animals",
               "kind": "guideline"
             }
@@ -43718,7 +43718,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-history-2024",
               "locator": "หน้า Who we are, Mission, History",
               "kind": "guideline"
             }
@@ -43741,7 +43741,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Articles 1.3.1 ถึง 1.3.4 (ฉบับที่ 26, 2/07/2024)",
               "kind": "guideline"
             }
@@ -43764,7 +43764,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "User's Guide หัวข้อ B ข้อ 6 หน้า vii (ฉบับที่ 26, 26/06/2024)",
               "kind": "guideline"
             }
@@ -43787,7 +43787,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "User's Guide หัวข้อ B ข้อ 4 และข้อ 8 หน้า vii (ฉบับที่ 26)",
               "kind": "guideline"
             }
@@ -43810,7 +43810,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Glossary คำว่า AQUATIC ANIMALS หน้า xi (ฉบับที่ 26)",
               "kind": "guideline"
             }
@@ -43860,7 +43860,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Foreword หน้า v (ฉบับที่ 26, 26/06/2024)",
               "kind": "guideline"
             }
@@ -44010,7 +44010,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 6.2.7 หน้า 3 (ฉบับที่ 26, 2/07/2024)",
               "kind": "guideline"
             }
@@ -46125,7 +46125,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-fao-fisheries-and-aqua-2009",
+              "sourceId": "fao-casip-nile-tilapia-2009",
               "locator": "Production, Grow-out techniques section",
               "kind": "guideline"
             }
@@ -47258,7 +47258,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.7, point 7 Personnel and visitors",
               "kind": "guideline"
             }
@@ -47285,7 +47285,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.7, point 3 Water, mitigation measures b) and d)",
               "kind": "guideline"
             }
@@ -47312,7 +47312,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.7, point 1 Aquatic animals, mitigation measures a), b) and f)",
               "kind": "guideline"
             }
@@ -48256,7 +48256,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 1.3.3, p. 1",
               "kind": "guideline"
             }
@@ -48283,7 +48283,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-ehp-disease-card-2022",
               "locator": "Section 1.4 Taxonomic affiliation and Section 5.3 Microscopic lesions and tissue abnormality",
               "kind": "guideline"
             }
@@ -48352,7 +48352,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-ehp-disease-card-2022",
               "locator": "Sections 5.2 Gross observations and 6 Social and economic significance",
               "kind": "guideline"
             }
@@ -48521,7 +48521,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-ehp-disease-card-2022",
               "locator": "Section 9 Control methods",
               "kind": "guideline"
             }
@@ -48548,7 +48548,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.7, points 1(g) and 3(a)-(c)",
               "kind": "guideline"
             }
@@ -48598,7 +48598,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-ehp-disease-card-2022",
               "locator": "Sections 9 Control methods and 10 Transmission risk",
               "kind": "guideline"
             }
@@ -48625,7 +48625,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.7 Transmission pathways and mitigation measures",
               "kind": "guideline"
             }
@@ -48648,7 +48648,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.1 Purpose",
               "kind": "guideline"
             }
@@ -48675,7 +48675,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.7, point 6 Vectors, sub-point a)",
               "kind": "guideline"
             }
@@ -48698,7 +48698,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.6 Area management and Article 4.1.7 point 3(d)",
               "kind": "guideline"
             }
@@ -48725,7 +48725,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.7, point 3 Water, sub-points b) and c)",
               "kind": "guideline"
             }
@@ -48752,7 +48752,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.7, point 1 Aquatic animals, sub-points a) and b)",
               "kind": "guideline"
             }
@@ -48775,7 +48775,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-ehp-disease-card-2022",
               "locator": "Section 9 Control methods",
               "kind": "guideline"
             }
@@ -48802,7 +48802,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.7, point 4 Feed, sub-points a)-c)",
               "kind": "guideline"
             }
@@ -48825,7 +48825,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2022",
+              "sourceId": "woah-ehp-disease-card-2022",
               "locator": "Section 9 Control methods",
               "kind": "guideline"
             }
@@ -48852,7 +48852,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.7, point 5 Fomites, sub-points b) and c)",
               "kind": "guideline"
             }
@@ -48879,7 +48879,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.7, point 7 Personnel and visitors, sub-point a)",
               "kind": "guideline"
             }
@@ -48902,7 +48902,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.9, point 2(b) Training of personnel",
               "kind": "guideline"
             }
@@ -48929,7 +48929,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.9, point 2(e) Health monitoring",
               "kind": "guideline"
             }
@@ -48952,7 +48952,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.9, points 1(f) and 2(d) Emergency procedures",
               "kind": "guideline"
             }
@@ -49029,7 +49029,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.5, definitions of semi-open and closed systems",
               "kind": "guideline"
             }
@@ -49083,7 +49083,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 4.1.3 Introduction",
               "kind": "guideline"
             }
@@ -52080,7 +52080,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-merck-veterinary-manua-2024",
+              "sourceId": "merck-breeding-horses-2024",
               "locator": "Section on artificial insemination, revised Sept 2024 by Patricia L. Sertich",
               "kind": "textbook"
             }
@@ -52772,7 +52772,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-merck-veterinary-manua-2024",
+              "sourceId": "merck-breeding-horses-2024",
               "locator": "Section on timing of breeding, revised Sept 2024",
               "kind": "textbook"
             }
@@ -52957,7 +52957,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-merck-veterinary-manua-2024",
+              "sourceId": "merck-perinatal-mare-foal-2024",
               "locator": "Section on stages of parturition, revised Sept 2024",
               "kind": "textbook"
             }
@@ -52984,7 +52984,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-merck-veterinary-manua-2024",
+              "sourceId": "merck-perinatal-mare-foal-2024",
               "locator": "Section on care of the newborn foal, revised Sept 2024",
               "kind": "textbook"
             }
@@ -53007,7 +53007,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-merck-veterinary-manua-2024",
+              "sourceId": "merck-perinatal-mare-foal-2024",
               "locator": "Section on passive transfer of immunity, revised Sept 2024",
               "kind": "textbook"
             }
@@ -53103,7 +53103,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-merck-veterinary-manua-2024",
+              "sourceId": "web-meconium-impaction-in-foals-2022",
               "locator": "Treatment section, revised Sept 2024",
               "kind": "textbook"
             }
@@ -55317,7 +55317,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-influenza-2021",
               "locator": "Section A, Introduction, p. 2",
               "kind": "guideline"
             }
@@ -55467,7 +55467,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-influenza-2021",
               "locator": "Summary, p. 1",
               "kind": "guideline"
             }
@@ -55490,7 +55490,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-influenza-2021",
               "locator": "Summary, p. 1",
               "kind": "guideline"
             }
@@ -55513,7 +55513,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-influenza-2021",
               "locator": "Summary, p. 1",
               "kind": "guideline"
             }
@@ -55563,7 +55563,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-influenza-2021",
               "locator": "Section A, Introduction, p. 2",
               "kind": "guideline"
             }
@@ -56036,7 +56036,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2025",
+              "sourceId": "woah-bse-page-2025",
               "locator": "Aetiology and resistance of the agent",
               "kind": "guideline"
             }
@@ -56113,7 +56113,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2025",
+              "sourceId": "woah-bse-page-2025",
               "locator": "Transmission and spread",
               "kind": "guideline"
             }
@@ -56136,7 +56136,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2025",
+              "sourceId": "woah-bse-page-2025",
               "locator": "Public health risk; specified risk materials",
               "kind": "guideline"
             }
@@ -56159,7 +56159,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2025",
+              "sourceId": "woah-bse-page-2025",
               "locator": "Clinical signs; Prevention and control",
               "kind": "guideline"
             }
@@ -56186,7 +56186,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-merck-co-merck-veterin-2025",
+              "sourceId": "merck-scrapie-2025",
               "locator": "Clinical Signs of Scrapie",
               "kind": "textbook"
             }
@@ -56209,7 +56209,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-merck-co-merck-veterin-2025",
+              "sourceId": "merck-scrapie-2025",
               "locator": "Transmission and Epidemiology of Scrapie",
               "kind": "textbook"
             }
@@ -56232,7 +56232,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-merck-co-merck-veterin-2025",
+              "sourceId": "merck-scrapie-2025",
               "locator": "Transmission and Epidemiology of Scrapie",
               "kind": "textbook"
             }
@@ -56255,7 +56255,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-merck-co-merck-veterin-2025",
+              "sourceId": "merck-scrapie-2025",
               "locator": "Zoonotic Risk; Clinical Signs of Scrapie",
               "kind": "textbook"
             }
@@ -56738,7 +56738,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2018",
+              "sourceId": "woah-code-antimicrobial-use-2018",
               "locator": "Article 6.10.7.2.6",
               "kind": "guideline"
             }
@@ -56761,7 +56761,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2018",
+              "sourceId": "woah-code-antimicrobial-use-2018",
               "locator": "Articles 6.10.6.3 and 6.10.7.2.9",
               "kind": "guideline"
             }
@@ -56838,7 +56838,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide---2558",
+              "sourceId": "th-dld-gap-certification-2558",
               "locator": "บทนิยามและอักษรย่อ รหัส PM-GAP-GLO-01 ข้อ 3.25 ถึง 3.27",
               "kind": "guideline"
             }
@@ -56861,7 +56861,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide---2558",
+              "sourceId": "th-dld-gap-certification-2558",
               "locator": "บทนิยาม PM-GAP-GLO-01 ข้อ 3.23 และข้อกำหนดทั่วไป PM-GAP-GER-01 ข้อ 10",
               "kind": "guideline"
             }
@@ -56884,7 +56884,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide---2558",
+              "sourceId": "th-dld-gap-certification-2558",
               "locator": "ข้อกำหนดทั่วไป PM-GAP-GER-01 ข้อ 13.1.3 และ 13.6",
               "kind": "guideline"
             }
@@ -56967,7 +56967,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide---2563",
+              "sourceId": "th-moph-420-2563",
               "locator": "ชื่อประกาศและบทอาศัยอำนาจ",
               "kind": "guideline"
             }
@@ -57628,7 +57628,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-tetra-pak-processing-s-1995",
+              "sourceId": "tetra-pak-chemistry-of-milk-1995",
               "locator": "บท Chemistry of Milk หัวข้อ casein micelles และ appearance ของฉบับออนไลน์ dairyprocessinghandbook.tetrapak.com",
               "kind": "textbook"
             }
@@ -59682,7 +59682,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Section A.1 Description and impact of the disease, p. 2",
               "kind": "guideline"
             }
@@ -59705,7 +59705,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Section A.1 Description and impact of the disease, p. 2",
               "kind": "guideline"
             }
@@ -59751,7 +59751,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Section B.1.1 In-vitro culture, p. 4",
               "kind": "guideline"
             }
@@ -59774,7 +59774,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Summary, Requirements for vaccines, p. 1",
               "kind": "guideline"
             }
@@ -59801,7 +59801,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Section B.1.1 In-vitro culture, p. 4",
               "kind": "guideline"
             }
@@ -59824,7 +59824,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Summary, Serological tests, p. 1",
               "kind": "guideline"
             }
@@ -59847,7 +59847,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Section B.2.4.3 Additional comments, p. 14",
               "kind": "guideline"
             }
@@ -59870,7 +59870,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Section B.2 Serological tests, p. 11",
               "kind": "guideline"
             }
@@ -59893,7 +59893,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Table 1. Test methods available for diagnosis of avian mycoplasmosis, p. 3",
               "kind": "guideline"
             }
@@ -59920,7 +59920,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Summary, Requirements for vaccines, p. 1",
               "kind": "guideline"
             }
@@ -59966,7 +59966,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Summary, Requirements for vaccines, p. 1",
               "kind": "guideline"
             }
@@ -59989,7 +59989,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Summary, Requirements for vaccines, p. 2",
               "kind": "guideline"
             }
@@ -60210,7 +60210,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Summary and Section B.2, pp. 1 and 11",
               "kind": "guideline"
             }
@@ -60233,7 +60233,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Summary, Serological tests, p. 2",
               "kind": "guideline"
             }
@@ -60283,7 +60283,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Table 1, footnote (f), p. 3",
               "kind": "guideline"
             }
@@ -60306,7 +60306,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Section B.2.4.3 Additional comments, p. 14",
               "kind": "guideline"
             }
@@ -60356,7 +60356,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Table 1 and footnote (a), p. 3",
               "kind": "guideline"
             }
@@ -60379,7 +60379,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Section B.2 Serological tests, p. 11",
               "kind": "guideline"
             }
@@ -60406,7 +60406,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Section A.1 Description and impact of the disease, p. 2",
               "kind": "guideline"
             }
@@ -60429,7 +60429,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section C.1 Background, p. 5",
               "kind": "guideline"
             }
@@ -60452,7 +60452,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-influenza-2021",
               "locator": "Summary and Section A. Introduction, pp. 1-2",
               "kind": "guideline"
             }
@@ -60508,7 +60508,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section C.1 Background, p. 5",
               "kind": "guideline"
             }
@@ -60585,7 +60585,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-newcastle-2021",
               "locator": "Summary, Requirements for vaccines, p. 2",
               "kind": "guideline"
             }
@@ -60631,7 +60631,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2021",
+              "sourceId": "woah-manual-avian-mycoplasmosis-2021",
               "locator": "Section C.1.1.1 Live vaccine, p. 14",
               "kind": "guideline"
             }
@@ -60708,7 +60708,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "woah-manual-fowlpox-2023",
               "locator": "Section C.1 Background, p. 5",
               "kind": "guideline"
             }
@@ -62199,7 +62199,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-n.d. (accessed 2026)",
+              "sourceId": "woah-fmd-page-2026",
               "locator": "Disease information page, Clinical signs section",
               "kind": "guideline"
             }
@@ -62249,7 +62249,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-n.d. (accessed 2026)",
+              "sourceId": "woah-fmd-page-2026",
               "locator": "Disease information page, General information section",
               "kind": "guideline"
             }
@@ -63337,7 +63337,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 1.3.3 (crustacean diseases)",
               "kind": "guideline"
             }
@@ -63360,7 +63360,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-manual-div1-2024",
               "locator": "Sections 2.1.1 and 2.2.4",
               "kind": "guideline"
             }
@@ -63383,7 +63383,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-manual-div1-2024",
               "locator": "Section 2.3.2 Clinical signs",
               "kind": "guideline"
             }
@@ -63475,7 +63475,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2019",
+              "sourceId": "woah-aquatic-manual-taura-2019",
               "locator": "Sections 2.2.6, 3.4 and 4.2.1 Gross pathology",
               "kind": "guideline"
             }
@@ -63498,7 +63498,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2019",
+              "sourceId": "woah-aquatic-manual-taura-2019",
               "locator": "Sections 2.3.4 and 2.4.5",
               "kind": "guideline"
             }
@@ -63525,7 +63525,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2019",
+              "sourceId": "woah-aquatic-manual-taura-2019",
               "locator": "Section 3.4 Best organs or tissues",
               "kind": "guideline"
             }
@@ -63548,7 +63548,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2019",
+              "sourceId": "woah-aquatic-manual-taura-2019",
               "locator": "Section 3.5 Samples/tissues that are not suitable",
               "kind": "guideline"
             }
@@ -63717,7 +63717,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-manual-div1-2024",
               "locator": "Section 2.4.7 General husbandry",
               "kind": "guideline"
             }
@@ -63767,7 +63767,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2019",
+              "sourceId": "woah-aquatic-manual-ihhnv-2019",
               "locator": "Section 1 Scope และ 2.1.1 Aetiological agent หน้า 1",
               "kind": "guideline"
             }
@@ -63817,7 +63817,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 1.3.3 (ฉบับที่ 26, 2/07/2024)",
               "kind": "guideline"
             }
@@ -64748,7 +64748,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 6.2.7 หน้า 3 (ฉบับที่ 26, 2/07/2024)",
               "kind": "guideline"
             }
@@ -64917,7 +64917,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 1.3.1 (ฉบับที่ 26, 2/07/2024)",
               "kind": "guideline"
             }
@@ -64990,7 +64990,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2024",
+              "sourceId": "woah-aquatic-code-2024",
               "locator": "Article 1.3.1 (ฉบับที่ 26, 2/07/2024)",
               "kind": "guideline"
             }
@@ -65721,7 +65721,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-food-and-agriculture-o-2022",
+              "sourceId": "fao-ukraine-maize-2022",
               "locator": "ส่วนบทบาทของยูเครนในตลาดธัญพืช และประมาณการส่งออกปี 2022/23",
               "kind": "guideline"
             }
@@ -65871,7 +65871,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-world-organisation-for-2023",
+              "sourceId": "guide-woah-world-organisatio-na",
               "locator": "Article 7.1.2",
               "kind": "guideline"
             }
@@ -66077,7 +66077,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-codex-alimentarius-com-2007",
+              "sourceId": "codex-cxg-63-2007",
               "locator": "Section 2 Definitions, page 2",
               "kind": "guideline"
             }
@@ -66177,7 +66177,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-codex-alimentarius-com-2007",
+              "sourceId": "codex-cxg-63-2007",
               "locator": "Section 4 General considerations, page 2",
               "kind": "guideline"
             }
@@ -66223,7 +66223,7 @@ export const GENERATED_VERIFICATIONS = {
           "reviewStatus": "verified",
           "sourceRefs": [
             {
-              "sourceId": "guide-codex-alimentarius-com-2007",
+              "sourceId": "codex-cxg-63-2007",
               "locator": "Section 2 Definitions and Section 3 Principles 5 and 6, page 2",
               "kind": "guideline"
             }

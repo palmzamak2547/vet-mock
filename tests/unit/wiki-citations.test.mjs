@@ -178,6 +178,7 @@ test('no source in the registry carries a doubled full stop, and the importer no
   for (const src of Object.values(SOURCES)) {
     for (const field of ['citation', 'title']) {
       assert.doesNotMatch(String(src[field] || ''), /[^.]\.\.(\s|$)/, `${src.id}.${field} has a doubled full stop`);
+      assert.doesNotMatch(String(src[field] || ''), /[?!]\. /, `${src.id}.${field} has a full stop after its question mark`);
     }
   }
   const fekadu = Object.values(SOURCES).find((s) => /saliva of dogs/.test(s.citation || ''));
