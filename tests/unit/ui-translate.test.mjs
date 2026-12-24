@@ -167,6 +167,8 @@ test('every two-tone heading reads as one sentence, its accent marked in the Eng
 test('an exam phase or a countdown read into a sentence is a word of its own', () => {
   const real = compileDictionary(UI_EN);
   assert.equal(translateString('ไม่มีสอบกลางภาค', real), 'No midterm exam');
+  // A course's card keeps the day beside its month with a no-break space (5.358.0), in either language.
+  assert.equal(translateString('สอบกลางภาคแล้ว 21\u00a0ก.ย.', real), 'Midterm exam ended 21\u00a0Sep');
   assert.equal(translateString('สอบกลางภาคแล้ว 21 ก.ย.', real), 'Midterm exam ended 21 Sep');
   assert.equal(translateString('สอบปลายภาค 3 ธ.ค.', real), 'Final exam 3 Dec');
   assert.equal(translateString('เป้าหมาย: สอบอีก 8 ชม. 19 นาที', real), 'Goal: exam in 8 hr 19 min');
@@ -217,13 +219,14 @@ test("every window's short name fits Home's calendar chip in both languages", ()
   }
 });
 
-// Home's streak row draws its number in an element of its own, so the unit beside it cannot count it, and the row
-// is one line beside the week's dots: it read "1 days in a row" for one day, and "3 days in a row, 12 questions
-// today" was cut at 375 px (the English walk's whole-label check measures the row).
-test("Home's streak row reads for any number and stays short", () => {
+// Home's week (WeekGlance) and the day's tasks (QuestsPanel) draw the number of the run in an element of its own or in
+// one text with its unit: "1 days in a row" stood there for one day.
+test('the run on Home reads for any number, alone or beside its unit', () => {
   const real = compileDictionary(UI_EN);
-  assert.equal(translateString(' วันต่อเนื่อง', real), ' day streak');
-  assert.equal(translateString(', วันนี้ 12 ข้อ', real), ', 12 done today');
+  assert.equal(translateString('วันต่อเนื่อง', real), 'day streak');
+  assert.equal(translateString('1 วันต่อเนื่อง', real), '1 day streak');
+  assert.equal(translateString('12 วันต่อเนื่อง', real), '12-day streak');
+  assert.equal(translateString('เสร็จ 1/3', real), '1/3 done');
 });
 
 // The review queue's line (SRSessionView) holds a bracketed list inside a list. With a card due, read as a list

@@ -245,8 +245,8 @@ test('the existing Mochi page leads to real rest and focus, with its examples ke
 test('Home lists one rest place, and its doors open the timer and the game', async ({ page }) => {
   await page.goto('/');
   const group = page.locator('.vmx-feature-group[data-category="focus"]');
-  await expect(group.locator('.vmx-feature-card')).toHaveCount(1, { timeout: 20_000 });
-  await expect(page.locator('.vmx-feature-card-title').filter({ hasText: /^(จับเวลาโฟกัส|มินิเกม)$/ })).toHaveCount(0);
+  await expect(group.locator('[data-feature]')).toHaveCount(1, { timeout: 20_000 });
+  await expect(page.locator('.vmx-feature-menu .vmx-quick-tile-label').filter({ hasText: /^(จับเวลาโฟกัส|มินิเกม)$/ })).toHaveCount(0);
   await group.getByRole('button', { name: /พักใจ/ }).click();
   await expect(page).toHaveURL(/\/app\/mochi$/);
   await expect(page.getByRole('heading', { level: 1, name: 'พักใจ' })).toBeVisible();

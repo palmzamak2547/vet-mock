@@ -19,7 +19,6 @@ const BUDGET = {
   'src/components/MochiVoice.jsx': 3,
   'src/components/OSCEDrill.jsx': 2,
   'src/components/QComments.jsx': 2,
-  'src/components/QuestsPanel.jsx': 2,
   'src/components/ShortcutSheet.jsx': 1,
   'src/components/StudyBuddiesPanel.jsx': 1,
   'src/components/SyncStatusNotice.jsx': 1,

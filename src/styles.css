@@ -85,6 +85,14 @@
      which no palette sets either. */
   --clr-right: #4a6b4a; --clr-right-text: #355a39; --clr-right-soft: #b8cfa8; --clr-right-on: #ffffff;
   --clr-part: #b88940; --clr-part-text: #76511e; --clr-part-soft: #e8d4a8;
+  /* Marks of a chart. Right and wrong stay apart for a colour-blind eye because
+     wrong is the rose let down with the paper: the two pure tokens are equally
+     dark and read as one. The last three are set on the ring itself. */
+  --chart-right: var(--clr-right);
+  --chart-wrong: color-mix(in srgb, var(--clr-rose) 70%, var(--clr-surface));
+  --chart-track: color-mix(in srgb, var(--clr-ink) 9%, transparent);
+  --chart-rule: color-mix(in srgb, var(--clr-ink) 22%, transparent);
+  --ring: 128px; --ring-stroke: 9; --ring-share: 0;
   /* Text that sits on --clr-rose-soft (the "ผิด" pill, the wrong answer box, error boxes). */
   --clr-rose-soft-text: #6a2c34;
   --clr-gold-on: var(--clr-ink);
@@ -524,7 +532,7 @@ html, body {
    What is typed must not move the lines above it. */
 :where(button, label, summary, strong, b, th, .vmx-video-card-title, .vmx-feature-tip-text, textarea, [contenteditable]) { text-wrap-style: auto; }
 /* A name on two lines: "อายุรศาสตร์ / สัตว์เล็ก 1", not "อายุรศาสตร์สัตว์ / เล็ก 1"; a surname in one piece. */
-:where(h1, h2, h3, h4, .title, .vmx-fac-card-name-th, .vmx-fac-card-tag, .vmx-sched-fold-title, .vmx-feature-card-sub, .vmx-quick-tile-label, .vmx-next-action-sub) { text-wrap-style: balance; }
+:where(h1, h2, h3, h4, .title, .vmx-fac-card-name-th, .vmx-fac-card-tag, .vmx-sched-fold-title, .vmx-quick-tile-label, .vmx-next-action-sub) { text-wrap-style: balance; }
 :where(.vmx-option-text, .vmx-check__option) { text-wrap-style: pretty; }
 /* Beside the buddy a title is not balanced, so its second half moves down in one piece. */
 .vmx-hero h1 em { white-space: nowrap; }
@@ -1235,10 +1243,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .vmx-context-group { flex-shrink: 1; }
   .vmx-context-pill:not(.is-quiet) { flex: 0 1 auto; min-width: var(--touch-min); }
   .vmx-context-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* Mobile Home keeps immediate study actions only. Timetable, deadlines,
-     changelog and streak remain available in their dedicated views instead
-     of competing with the subject list in the first viewport. */
-  .vmx-streak-card-home { display: none !important; }
 }
 /* A saved question adds a chip to the right-hand group, and at a phone's
    width the paper pill then shrank to "ท…". The logo gives its place instead:
@@ -1433,8 +1437,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   gap: var(--space-4);
   margin-bottom: var(--space-3);
 }
-.vmx-next-actions-kicker,
-.vmx-next-action-kicker,
 .vmx-next-exam-label {
   color: var(--clr-ink-soft);
   font-family: var(--vmx-sans);
@@ -1473,6 +1475,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   gap: var(--space-2);
   min-width: 0;
 }
+/* The minutes of the plan, shared out: a stretch per step, the pale one for reading the answers. */
+.vmx-plan-time { margin-top: var(--space-3); }
+.vmx-plan-bar { display: flex; gap: 2px; height: 8px; }
+.vmx-plan-bar i { flex: var(--min) 1 0; background: var(--chart-right); }
+.vmx-plan-bar i.is-read { background: color-mix(in srgb, var(--clr-gold) 62%, var(--clr-surface)); }
+.vmx-plan-bar i:first-child { border-radius: 4px 0 0 4px; }
+.vmx-plan-bar i:last-child { border-radius: 0 4px 4px 0; }
+.vmx-plan-time p { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
+.vmx-plan-time p span { display: inline-flex; align-items: center; gap: 6px; }
+.vmx-plan-time p span::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--chart-right); }
+.vmx-plan-time p .is-read::before { background: color-mix(in srgb, var(--clr-gold) 62%, var(--clr-surface)); }
 /* Two to a row, the button word an arrow: beside "เริ่มฝึก" a course name
    wrapped its count onto a line of its own. The whole card is the button. */
 .vmx-next-actions-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1527,7 +1540,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   color: var(--vmx-text-muted);
   font-family: 'Sarabun', 'IBM Plex Sans Thai', sans-serif;
   font-size: var(--text-sm);
-  line-height: 1.4;
+  line-height: 1.6;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1697,6 +1710,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-mode-card .badge { position: absolute; top: 12px; right: 12px; font-size: 14px; padding: 2px 8px; border-radius: var(--r-sm); font-weight: 600; color: var(--clr-ink); background: color-mix(in srgb, var(--badge-accent, var(--clr-surface-2)) 20%, var(--clr-surface)); border: 1px solid color-mix(in srgb, var(--badge-accent, var(--clr-border)) 45%, transparent); }
 
 .vmx-subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 32px; }
+.vmx-subject-format { align-self: flex-start; margin-top: 6px; padding: 3px 8px; border-radius: var(--r-pill); background: var(--clr-surface-2); font-size: 14px; color: var(--clr-ink-soft); }
 .vmx-subject-card .count { font-size: 14px; color: var(--clr-ink-soft); margin-top: 2px; }
 /* The subject's colour, once, as a bold strip across the top edge of the
    card — reads as identity at a glance. The old 4px left rail stayed banned:
@@ -1938,27 +1952,31 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .vmx-subject-card .sub { display: none; }
 }
 
-/* Progressive feature directory */
-.vmx-feature-menu { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--clr-border); }
-.vmx-feature-menu-intro { margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
-.vmx-feature-menu-intro h2 { margin: 0; font-family: 'Sarabun', 'IBM Plex Sans Thai', sans-serif; font-size: 18px; font-weight: 600; line-height: var(--lh-heading); }
-.vmx-feature-menu-intro p { margin: 4px 0 0; color: var(--clr-ink-soft); font-size: 14px; }
+/* The whole menu at the foot of Home: groups of tiles (HomeTile), eight to a row on a desk and four on a phone. Small
+   groups share a row, and every tile keeps the width of the shortcuts at the top of the page. */
+.vmx-feature-menu { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--space-5) var(--space-2); margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--clr-border); }
+.vmx-feature-menu-intro { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }
+.vmx-feature-menu-intro h2 { margin: 0; font-size: 18px; font-weight: 600; line-height: var(--lh-heading); }
 .vmx-feature-menu-hint { flex: 0 0 auto; color: var(--clr-ink-soft); font-size: 14px; }
 .vmx-feature-menu-hint kbd { padding: 2px 6px; border: 1px solid var(--clr-border); border-radius: 4px; background: var(--clr-surface); }
-.vmx-feature-group { margin-bottom: 20px; }
-.vmx-feature-group-heading { margin-bottom: 8px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.vmx-feature-group-heading h3 { margin: 0; font-size: 14px; font-weight: 600; line-height: var(--lh-heading); }
-.vmx-feature-group-heading > span { color: var(--clr-ink-soft); font-size: 14px; }
-.vmx-feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-.vmx-feature-card { min-height: 54px; padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; border: 1px solid var(--clr-border); border-radius: var(--r-sm); background: var(--clr-surface); color: var(--clr-ink); text-align: left; font-family: inherit; cursor: pointer; transition: border-color 140ms, background 140ms; }
-.vmx-feature-card:hover { border-color: var(--clr-ink); background: var(--clr-surface-2); }
-.vmx-feature-card-icon { display: none; }
-.vmx-feature-card-copy { min-width: 0; display: grid; gap: 2px; }
-.vmx-feature-card-title { font-size: 14px; line-height: var(--lh-heading); font-weight: 600; }
-.vmx-feature-card-sub { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; color: var(--clr-ink-soft); font-size: 14px; line-height: 1.35; }
-.vmx-feature-card-arrow { color: var(--clr-ink-soft); font-size: 16px; line-height: 1; }
-.vmx-feature-more { min-height: var(--touch-min, 44px); margin-top: 6px; padding: 6px 10px; border: 0; background: transparent; color: var(--clr-ink-soft); font-size: 14px; font-weight: 600; cursor: pointer; }
-.vmx-feature-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.vmx-feature-group { --cols: var(--wide); grid-column: span var(--cols); }
+.vmx-feature-group[data-category="tune"] { --tile: var(--clr-ocean); --tile-ink: var(--clr-ocean-text); }
+.vmx-feature-group[data-category="progress"] { --tile: var(--clr-gold); --tile-ink: var(--clr-gold-text); }
+.vmx-feature-group[data-category="social"] { --tile: var(--clr-rose); --tile-ink: var(--clr-rose-text); }
+.vmx-feature-group[data-category="focus"] { --tile: var(--clr-plum); --tile-ink: var(--clr-plum-text); }
+.vmx-feature-group h3 { margin: 0 0 var(--space-2); font-size: 14px; font-weight: 600; line-height: var(--lh-heading); }
+.vmx-feature-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--space-2); }
+.vmx-feature-grid .vmx-quick-tile-label { -webkit-line-clamp: 3; }
+@media (max-width: 1023px) {
+  .vmx-feature-menu { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .vmx-feature-group { --cols: var(--narrow); }
+  .vmx-feature-menu-hint { display: none; }
+}
+/* ความคืบหน้า is one word of 73 px; four to a row leaves 64. */
+@media (max-width: 339px) {
+  .vmx-feature-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vmx-feature-group { --cols: var(--small); }
+}
 
 /* Supplied interaction effects, attached to actual controls and reading. */
 .vmx-motion-action { position: relative; }
@@ -2318,11 +2336,12 @@ html.dark .vmx-panic-scrim {
 
 /* Home: quests + daily goal folded into one row so the subject grid is not
    competing with a progress report for the first screen. */
-.vmx-home-extras { margin-top: var(--space-5); border-top: 1px solid var(--clr-border); }
+.vmx-home-extras { border-top: 1px solid var(--clr-border); }
 .vmx-home-extras > summary {
   min-height: var(--touch-min);
   display: flex;
   align-items: center;
+  gap: 6px;
   padding: var(--space-3) 0;
   cursor: pointer;
   font-weight: 600;
@@ -2530,7 +2549,6 @@ html.dark .vmx-panic-scrim {
 }
 @media (min-width: 601px) and (max-width: 900px) {
   .vmx-header { flex-wrap: wrap; }
-  .vmx-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .vmx-back-chip:hover {
   background: rgba(74, 107, 74, 0.10);
@@ -3878,7 +3896,11 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
 }
 
 @media (max-width: 640px) {
-  .vmx-footer-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .vmx-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); }
+  .vmx-footer-brand, .vmx-footer-family { grid-column: 1 / -1; }
+  .vmx-footer-family { order: 1; }
+  .vmx-footer-family .vm-family-links { flex-flow: row wrap; gap: 0 var(--space-5); }
+  .vmx-footer-family .vm-family-line { display: none; }
   .vmx-footer-base { justify-content: flex-start; }
 }
 
@@ -4077,17 +4099,10 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   .vmx-welcome-tour-desktop { display: none; }
   .vmx-welcome-tour-mobile { display: inline; }
   .vmx-welcome-tour { padding-inline: 10px !important; white-space: nowrap; }
-  .vmx-feature-menu { margin-top: 28px; padding-top: 20px; }
-  .vmx-feature-menu-intro { align-items: flex-start; }
-  .vmx-feature-menu-hint { display: none; }
-  .vmx-feature-card { min-height: 92px; padding: 12px 10px; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
-  .vmx-feature-card-arrow { display: none; }
-  .vmx-feature-card-title { font-size: 14px; }
-  .vmx-feature-card-sub { font-size: var(--text-sm); }
 }
 
 @media (max-width: 360px) {
-  .vmx-subject-grid, .vmx-feature-grid { grid-template-columns: 1fr; }
+  .vmx-subject-grid { grid-template-columns: 1fr; }
 }
 
 /* Reduce motion for users who prefer it. Transitions go to 0s, never to a hair above it: the default
@@ -4278,123 +4293,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
 
 .vmx-streak-pulse {
   border-color: var(--clr-gold);
-}
-
-/* ── HomeView streak card — 7-day progress dots + gradient ─── */
-.vmx-streak-card-home {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  border-radius: var(--r-lg);
-  background: var(--clr-surface);
-  border: 1px solid var(--clr-border);
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  transition: border-color var(--dur-fast) var(--ease-out);
-  position: relative;
-  overflow: hidden;
-}
-
-.vmx-streak-card-home::before {
-  content: none;
-}
-
-.vmx-streak-card-home:hover {
-  border-color: var(--clr-gold-soft);
-}
-
-.vmx-streak-warm {
-  border-color: var(--clr-gold-soft);
-  background: var(--clr-surface);
-}
-
-.vmx-streak-hot {
-  border-color: var(--clr-gold);
-  background: color-mix(in srgb, var(--clr-gold) 16%, var(--clr-surface));
-}
-.vmx-streak-hot .vmx-streak-fire {
-  animation: none;
-}
-
-.vmx-streak-fire {
-  display: inline-flex;
-  font-size: 22px;
-  line-height: 1;
-  color: var(--clr-gold-text);
-}
-
-.vmx-streak-info {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-}
-
-.vmx-streak-num {
-  font-family: var(--vmx-display);
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--clr-gold-text);
-  line-height: 1;
-}
-
-.vmx-streak-unit {
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  font-weight: 500;
-}
-
-/* 7-day progress dots */
-.vmx-streak-week {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-}
-
-.vmx-streak-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--clr-border);
-  transition: all 0.2s;
-}
-
-.vmx-streak-dot-active {
-  background: var(--clr-gold);
-  box-shadow: var(--shadow-glow-gold);
-}
-
-.vmx-streak-hot .vmx-streak-dot-active {
-  background: #d4a020;
-  box-shadow: 0 0 6px 0 rgba(212, 160, 32, 0.45);
-}
-
-.vmx-streak-milestone {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--clr-gold-text);
-  letter-spacing: 0;
-  animation: vmx-milestone-fade 0.5s ease-out;
-}
-
-.vmx-streak-today-count {
-  font-size: var(--text-sm);
-  font-family: var(--vmx-mono);
-  color: var(--clr-sage-text);
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: var(--r-pill);
-  background: rgba(74, 107, 74, 0.10);
-}
-
-@keyframes vmx-fire-wobble {
-  0% { transform: rotate(-3deg) scale(1); }
-  100% { transform: rotate(3deg) scale(1.08); }
-}
-
-@keyframes vmx-milestone-fade {
-  0% { opacity: 0; transform: translateY(4px); }
-  100% { opacity: 1; transform: translateY(0); }
 }
 
 /* Subject card press feedback (mobile-first touch target) */
@@ -4591,8 +4489,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
 /* Reduced-motion respect */
 @media (prefers-reduced-motion: reduce) {
   .vmx-streak-pulse,
-  .vmx-streak-hot .vmx-streak-fire,
-  .vmx-streak-milestone,
   .vmx-skeleton,
   .vmx-fade-in-up,
   .vmx-pop-in { animation: none; }
@@ -5126,13 +5022,10 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
     transform: translateY(-2px);
     box-shadow: var(--shadow-workbench, var(--shadow-md));
   }
-  .vmx-feature-card:hover { transform: translateY(-1px); }
 }
 .vmx-subject-card, .vmx-mode-card, .vmx-topic-card, .vmx-lesson-card {
   transition: border-color var(--dur-fast), background var(--dur-fast), box-shadow var(--dur-fast), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.vmx-feature-card { transition: border-color 140ms, background 140ms, transform 150ms cubic-bezier(0.22, 1, 0.36, 1); }
-.vmx-feature-card:active { transform: scale(0.98); }
 .vmx-topic-card:active, .vmx-lesson-card:active, .vmx-fac-card:active { transform: scale(0.985); }
 
 /* Entry stagger: grid children rise in one after another. Capped at 12 —
@@ -5175,7 +5068,7 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 
 @media (prefers-reduced-motion: reduce) {
   .vmx-btn:active, .vmx-btn:hover, .vmx-chip:active, .vmx-option:active, .vmx-sr-btn:active, .vmx-topic-card:active, .vmx-lesson-card:active, .vmx-fac-card:active { transform: none; }
-  .vmx-subject-card:hover, .vmx-mode-card:hover, .vmx-feature-card:hover, .vmx-feature-card:active, .vmx-topic-card:hover, .vmx-lesson-card:hover, .vmx-fac-card:hover { transform: none; }
+  .vmx-subject-card:hover, .vmx-mode-card:hover, .vmx-topic-card:hover, .vmx-lesson-card:hover, .vmx-fac-card:hover { transform: none; }
   .vmx-subject-grid > *, .vmx-mode-grid > *, .vmx-stat-grid > * { animation: none !important; }
   .vmx-digit-strip { transition: none !important; }
 }
@@ -5243,7 +5136,7 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
    The chip on a question card and the line on a subject card that say
    which exam something belongs to. No controls here — the phase is chosen
    in one place, the ปี/ช่วงสอบ selector. */
-.vmx-subject-exam { font-size: 14px; margin-top: 4px; color: var(--clr-sage-text); font-weight: 600; }
+.vmx-subject-exam { font-size: 14px; line-height: 1.5; margin-top: 4px; color: var(--clr-sage-text); font-weight: 600; }
 .vmx-subject-exam.is-none { color: var(--clr-ink-soft); font-weight: 400; }
 /* A paper already sat steps back; today's paper is the one to find. */
 .vmx-subject-exam.is-done { color: var(--clr-ink-soft); font-weight: 400; }
@@ -5963,19 +5856,66 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   padding: 0;
 }
 
-/* Study Rhythm Console in Left Zone (out of exam season) */
-.vmx-rhythm-console {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
+/* The week on Home (WeekGlance): the run, and a column per day. The whole of it is one button. */
+.vmx-glance { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-2) var(--space-5); width: 100%; padding: 0; border: 0; border-radius: var(--r-md); background: none; color: var(--clr-ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.vmx-glance:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 6px; }
+.vmx-glance-run { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 0 6px; line-height: 1.5; color: var(--clr-ink-soft); }
+.vmx-glance-run svg { color: var(--clr-gold-text); }
+.vmx-glance-run b { font-size: 34px; line-height: 1.15; font-weight: 700; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
+.vmx-glance-run > span { grid-column: 1 / -1; }
+.vmx-glance-run strong { font-size: 16px; color: var(--clr-ink); }
+.vmx-glance-days { --high: 40px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.vmx-glance-days > span { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: calc(var(--high) + 46px); color: var(--clr-ink-soft); }
+.vmx-glance-days b { font-weight: 600; line-height: 1.4; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
+.vmx-glance-days i { width: min(22px, 72%); height: max(4px, calc(var(--tall, 0) * var(--high))); border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--clr-right) 52%, var(--clr-surface)); }
+.vmx-glance-days i.is-none { height: 2px; border-radius: 0; background: var(--chart-rule); }
+.vmx-glance-days .is-today i:not(.is-none) { background: var(--chart-right); }
+.vmx-glance-days span span { margin-top: 4px; line-height: 1.6; }
+.vmx-glance-days .is-today span { min-width: 30px; border-radius: var(--r-pill); background: var(--clr-ink); color: var(--clr-bg); font-weight: 600; text-align: center; }
+@media (min-width: 1024px) {
+  .vmx-glance { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .vmx-glance-run { grid-template-columns: auto auto 1fr; }
+  .vmx-glance-run > span { grid-column: auto; font-size: 16px; }
+  .vmx-glance-days { --high: 84px; }
 }
+@media (forced-colors: active) { .vmx-glance-days i, .vmx-ring-share { forced-color-adjust: none; } }
 
-.vmx-rhythm-strip {
-  border: none;
-  background: transparent;
-  padding: 0;
-}
+/* A share of a whole (components/charts/RingMeter), drawn on Home as well as on the pages of charts. */
+.vmx-ring { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--ring); height: var(--ring); }
+.vmx-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.vmx-ring > svg circle { fill: none; stroke-width: calc(var(--ring-stroke) * 1px); }
+.vmx-ring-track { stroke: var(--chart-track); }
+.vmx-ring-share { stroke: var(--chart-right); stroke-linecap: round; stroke-dasharray: var(--ring-share) 100; animation: vmx-ring-in var(--vm-dur-page) var(--vm-ease-page) both; }
+.vmx-ring.is-low .vmx-ring-share { stroke: var(--chart-wrong); }
+@keyframes vmx-ring-in { from { stroke-dasharray: 0 100; } }
+.vmx-ring-in { position: relative; display: grid; justify-items: center; }
+@media (prefers-reduced-motion: reduce) { .vmx-ring-share { animation: none; } }
+
+/* The day's goal, and the student's own list for the day (DailyGoalCard). */
+.vmx-goal-row { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-3); }
+.vmx-goal-row b { font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.vmx-goal-row > div { display: grid; gap: 2px; font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-goal-row strong { font-size: 18px; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
+/* The day's three tasks (QuestsPanel): the ring says how far, the name what, one button what to do. */
+.vmx-quests { margin-bottom: var(--space-5); }
+.vmx-quests-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); font-size: 14px; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-quests-head h3 { flex: 1; margin: 0; font-size: 14px; font-family: var(--vmx-sans); color: var(--clr-ink); }
+.vmx-quests-run { display: inline-flex; align-items: center; gap: 4px; color: var(--clr-gold-text); }
+.vmx-quests-run svg { width: 16px; height: 16px; }
+.vmx-quests ul { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.vmx-quest { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; }
+.vmx-quest .vmx-ring svg.vmx-nav-icon, .vmx-quest .vmx-ring-in svg { position: static; width: 20px; height: 20px; transform: none; color: var(--clr-sage-text); }
+.vmx-quest-words { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; column-gap: var(--space-3); font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-quest-words b { flex: 1 0 100%; font-weight: 600; color: var(--clr-ink); overflow-wrap: anywhere; }
+.vmx-quest .vmx-btn { flex: none; }
+.vmx-quest.is-claimed .vmx-quest-words b { color: var(--clr-ink-soft); }
+.vmx-goal-card .vmx-icon-close { border: 0; background: none; color: var(--clr-ink-soft); cursor: pointer; }
+.vmx-goal-card .vmx-icon-close:hover { background: var(--vmx-surface-muted); color: var(--clr-ink); }
+.vmx-goal-card .vmx-icon-close svg { width: 20px; height: 20px; }
+.vmx-day-task { display: flex; align-items: center; gap: 8px; border-radius: var(--r-sm); }
+.vmx-day-task label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: var(--touch-min); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; cursor: pointer; }
+.vmx-day-task input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--clr-sage); cursor: pointer; }
+.vmx-day-task.is-done label { color: var(--clr-ink-soft); text-decoration: line-through; }
 
 /* ── Clinical Command Center (2-Zone Workbench) ── */
 .vmx-command-center {
@@ -5984,13 +5924,20 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   gap: var(--space-5);
   margin-bottom: var(--space-6);
 }
+.vmx-command-center-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+/* The column's gap parts its pieces; a piece's own margin would come on top of it. */
+.vmx-duty-stream > :is(.vmx-section-label, .vmx-subject-grid, .vmx-phase-moved) { margin-bottom: 0; }
+.vmx-duty-stream > .vmx-phase-moved { margin-top: 0; }
+.vmx-duty-stream > .vmx-subject-grid ~ .vmx-section-label { margin-top: var(--space-4); }
 @media (min-width: 1024px) {
   .vmx-command-center-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr);
-    gap: var(--space-6);
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 300px);
     align-items: start;
   }
+  .vmx-command-center .vmx-subject-grid { grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); }
+}
+@media (min-width: 1024px) and (min-height: 740px) {
+  .vmx-vitals-rail { position: sticky; top: var(--space-4); }
 }
 .vmx-duty-stream {
   display: flex;
@@ -6442,6 +6389,55 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
    does), one row on a tablet. Tile height derives from its parts:
    10 + 40 icon + 6 + two 14px lines at 1.25 (35) + 10 = 101; the
    tiles in a row stretch to the tallest. */
+.vmx-quick-tile {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px var(--space-1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--r-md);
+  background: var(--clr-surface);
+  color: var(--clr-ink);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.vmx-quick-tile:hover { border-color: var(--clr-sage); }
+/* Press: the tile gives under the thumb, 4% (a chip-sized spring, no bounce). */
+.vmx-quick-tile:active { transform: scale(0.96); background: var(--clr-surface-2); }
+.vmx-quick-tile:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: 2px; }
+.vmx-quick-tile-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tile, var(--clr-sage)) 16%, var(--clr-surface-2));
+  color: var(--tile-ink, var(--clr-sage-text));
+  font-size: 20px;
+  line-height: 1;
+}
+.vmx-quick-tile-label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 100%;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: var(--lh-heading);
+  text-align: center;
+  /* Thai marks sit above and below the line; the clamp box must not shave them. */
+  padding: 0.2em 0 0.1em;
+  overflow-wrap: anywhere;
+}
+.vmx-quick-tile.is-more { border-style: dashed; }
+.vmx-quick-tile.is-more .vmx-quick-tile-icon { background: var(--clr-surface-2); color: var(--clr-ink-soft); }
 .vmx-quick-grid { display: none; }
 /* A Thai word kept whole; the English interface writes its own words, which wrap. */
 .vmx-word:lang(th) { white-space: nowrap; }
@@ -6455,55 +6451,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-2);
   }
-  .vmx-quick-tile {
-    width: 100%;
-    min-height: 96px;
-    padding: 10px var(--space-1);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 6px;
-    border: 1px solid var(--clr-border);
-    border-radius: var(--r-md);
-    background: var(--clr-surface);
-    color: var(--clr-ink);
-    font: inherit;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
-  }
-  .vmx-quick-tile:hover { border-color: var(--clr-sage); }
-  /* Press: the tile gives under the thumb, 4% (a chip-sized spring, no bounce). */
-  .vmx-quick-tile:active { transform: scale(0.96); background: var(--clr-surface-2); }
-  .vmx-quick-tile:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: 2px; }
-  .vmx-quick-tile-icon {
-    width: 40px;
-    height: 40px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--clr-sage) 12%, var(--clr-surface-2));
-    color: var(--clr-sage-text);
-    font-size: 20px;
-    line-height: 1;
-  }
-  .vmx-quick-tile-label {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    max-width: 100%;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    line-height: var(--lh-heading);
-    text-align: center;
-    /* Thai marks sit above and below the line; the clamp box must not shave them. */
-    padding: 0.2em 0 0.1em;
-    overflow-wrap: anywhere;
-  }
-  .vmx-quick-tile.is-more { border-style: dashed; }
-  .vmx-quick-tile.is-more .vmx-quick-tile-icon { background: var(--clr-surface-2); color: var(--clr-ink-soft); }
   /* The feature menu's learn group is this grid, drawn at the top instead;
      one tile per destination on a phone. */
   .vmx-feature-group[data-category="learn"] { display: none; }
@@ -6571,6 +6518,11 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-mode-grid.vmx-mode-first { margin-bottom: 0; }
 .vmx-mode-grid.vmx-mode-first[data-count="1"] { grid-template-columns: 1fr; }
 .vmx-mode-first + .vmx-decide-toggle { margin-top: var(--space-3); }
+/* The whole row, also beside the card of due reviews: a ring, a name and a button do not fit half a phone. */
+.vmx-mode-card.is-weak { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: var(--space-4); }
+.vmx-mode-card.is-weak b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.vmx-weak-copy { flex: 1 1 auto; display: grid; gap: 2px; min-width: 0; }
+.vmx-weak-go { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--clr-sage); color: var(--clr-sage-on); }
 
 /* ── วันนี้ panel: rows at the touch floor, Thai in the page's face ──── */
 .vmx-vitals-row { min-height: var(--touch-min); }
@@ -6582,53 +6534,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
      a 26px seat in the panel head instead (same preference hides both). */
   .vmx-companion-card { display: none; }
   .vmx-vitals-mochi { display: inline-flex; margin-right: 2px; }
-}
-
-/* ── Streak, one line, phone only (the card above it is desktop's) ────
-   The real last seven days as dots; today is ringed until it is done. */
-.vmx-streak-mini { display: none; }
-@media (max-width: 600px) {
-  .vmx-streak-mini {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    width: 100%;
-    min-height: var(--touch-min);
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--clr-border);
-    border-radius: var(--r-md);
-    background: var(--clr-surface-2);
-    color: var(--clr-ink);
-    font: inherit;
-    font-size: var(--text-sm);
-    text-align: left;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .vmx-streak-mini.is-warm { border-color: var(--clr-gold-soft); }
-  .vmx-streak-mini.is-hot { border-color: var(--clr-gold); background: color-mix(in srgb, var(--clr-gold) 16%, var(--clr-surface)); }
-  .vmx-streak-mini-fire { display: inline-flex; flex: 0 0 auto; color: var(--clr-gold-text); }
-  .vmx-streak-mini-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .vmx-streak-mini-text strong { font-size: var(--text-md); font-variant-numeric: tabular-nums; }
-  .vmx-streak-mini-week { display: inline-flex; gap: 3px; flex: 0 0 auto; }
-  .vmx-streak-mini-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--clr-border); }
-  .vmx-streak-mini-dot.is-on { background: var(--clr-sage); }
-  .vmx-streak-mini-dot.is-today:not(.is-on) { background: transparent; box-shadow: inset 0 0 0 1.5px var(--clr-sage); }
-}
-
-/* ── Feature menu: compact rows on a phone ────────────────────────────
-   The menu alone was 2,339px: 92px cards, four per group. 56px rows keep
-   every item and halve the menu. The hint may take a second line: at the
-   14px Thai floor one line cut most hints off mid-phrase. */
-@media (max-width: 640px) {
-  .vmx-feature-menu { margin-top: var(--space-6); padding-top: var(--space-4); }
-  .vmx-feature-group { margin-bottom: var(--space-4); }
-  .vmx-feature-card { min-height: 56px; padding: var(--space-2) var(--space-3); grid-template-columns: minmax(0, 1fr); align-items: center; }
-  .vmx-feature-card-title { font-size: var(--text-sm); }
-  .vmx-feature-card-sub { font-size: var(--text-sm); -webkit-line-clamp: 2; }
-}
-@media (max-width: 360px) {
-  .vmx-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ── Subject bookplates in dark mode ──────────────────────────────────

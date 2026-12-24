@@ -1,8 +1,6 @@
-// QuestsPanel — daily quest dashboard on HomeView.
-// 3 quest cards + a bonus card when all 3 are claimed.
-// Subscribes to vmx-quests-changed and vmx-xp-changed so any path
-// (exam finish, SR grade, notes read, flashcard create) updates the
-// progress + claim availability live.
+// QuestsPanel: the day's three tasks on Home. A ring that fills as the student works, the name of the task and one
+// thing to press. Reads lib/quests.js and redraws on its events, so any path that counts (a set handed in, a card
+// reviewed, a summary read) moves the ring at once.
 
 import { useEffect, useState } from 'react';
 import {
@@ -14,449 +12,87 @@ import {
   QUEST_EVENT,
 } from '../lib/quests.js';
 import { XP_EVENT } from '../lib/xp.js';
+import NavIcon from './NavIcon.jsx';
+import RingMeter from './charts/RingMeter.jsx';
 
 function useQuestState(year) {
-  const [tick, setTick] = useState(0);
+  const [, setTick] = useState(0);
   useEffect(() => {
     const refresh = () => setTick((t) => t + 1);
-    window.addEventListener(QUEST_EVENT, refresh);
-    window.addEventListener(XP_EVENT, refresh);
-    window.addEventListener('focus', refresh);
-    return () => {
-      window.removeEventListener(QUEST_EVENT, refresh);
-      window.removeEventListener(XP_EVENT, refresh);
-      window.removeEventListener('focus', refresh);
-    };
+    const events = [QUEST_EVENT, XP_EVENT, 'focus'];
+    events.forEach((name) => window.addEventListener(name, refresh));
+    return () => events.forEach((name) => window.removeEventListener(name, refresh));
   }, []);
-  // tick keeps this fresh; reads pull directly from quests.js so we
-  // don't have to mirror state in React.
-  return {
-    quests: getTodaysQuests(year),
-    bonus: getBonusState(year),
-    streak: getQuestStreak(),
-    _tick: tick,
-  };
+  return { quests: getTodaysQuests(year), bonus: getBonusState(year), streak: getQuestStreak() };
 }
 
-// Map quest IDs to action types — Phase 4 (2026-05-18) needs per-quest
-// action routing without HomeView having to know the schema. Returns
-// null when no obvious entry point exists (e.g. quest is bonus-tier).
-//
-// Patterns:
-//   answer-N-any / answer-N-correct / answer-N-mixed  → random Q
-//   answer-N-<subject>                                → that subject
-//   review-N-sr / sr-easy-N                           → SR session
-//   read-N-topic*                                     → subject grid (notes)
-//   flashcard-*                                       → subject grid
+// Where a task is done, from its id (Home knows how to open each kind):
+//   answer-N-any|correct|mixed  a mixed set        answer-N-<subject>  that subject
+//   review-N-sr, sr-easy-N      the due cards      read-…, flashcard-… the list of subjects
 function questActionFor(quest) {
   if (!quest || quest.claimed || quest.complete) return null;
   const id = String(quest.id || '');
-  if (id.startsWith('review-') && id.endsWith('-sr')) return { kind: 'sr' };
-  if (id.startsWith('sr-')) return { kind: 'sr' };
+  if (/^(review|sr)-/.test(id)) return { kind: 'sr' };
   if (id.startsWith('flashcard-')) return { kind: 'subject-select', hint: 'flashcard' };
   if (id.startsWith('read-')) return { kind: 'subject-select', hint: 'notes' };
-  if (id.startsWith('answer-')) {
-    // answer-10-com3 / answer-8-repro / answer-N-any|correct|mixed
-    const m = id.match(/^answer-\d+-(\w+)$/);
-    const tail = m?.[1];
-    if (!tail) return { kind: 'random' };
-    if (tail === 'any' || tail === 'correct' || tail === 'mixed') return { kind: 'random' };
-    return { kind: 'subject', subject: tail };
-  }
-  return null;
+  if (!id.startsWith('answer-')) return null;
+  const tail = id.match(/^answer-\d+-(\w+)$/)?.[1];
+  return !tail || /^(any|correct|mixed)$/.test(tail) ? { kind: 'random' } : { kind: 'subject', subject: tail };
 }
 
-function QuestCard({ quest, compact, onStart }) {
+const iconFor = (id) => (/^(review|sr)-/.test(id) ? 'repeat' : id.startsWith('read-') ? 'book' : id.startsWith('flashcard-') ? 'files' : 'practice');
+
+function Quest({ quest, first, onStart }) {
   const claimable = quest.complete && !quest.claimed;
   const action = onStart ? questActionFor(quest) : null;
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: compact ? 10 : 14,
-        padding: compact ? '10px 12px' : '12px 14px',
-        borderRadius: 12,
-        background: 'var(--clr-surface)',
-        border: `1px solid ${claimable ? 'var(--clr-sage)' : 'var(--clr-border)'}`,
-        boxShadow: claimable ? '0 0 0 2px rgba(74,107,74,0.10)' : 'none',
-        minHeight: compact ? 56 : 64,
-        transition: 'border-color 200ms ease, box-shadow 200ms ease',
-        opacity: quest.claimed ? 0.62 : 1,
-        // Palm compat audit 2026-05-24: at narrow viewports (320px
-        // iPhone SE), icon + label + button row exceeds container
-        // width. flex-wrap lets the button drop below the label so
-        // we never trigger horizontal overflow.
-        flexWrap: 'wrap',
-        // Prevent the flex line from forcing parent wider than
-        // its allotted grid cell.
-        minWidth: 0,
-      }}
-    >
-      <div
-        aria-hidden
-        style={{
-          fontSize: compact ? 22 : 26,
-          width: compact ? 36 : 40,
-          textAlign: 'center',
-          flexShrink: 0,
-        }}
-      >
-        {quest.icon}
-      </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div
-          style={{
-            fontSize: 14,
-            fontWeight: 600,
-            color: 'var(--clr-ink)',
-            marginBottom: 6,
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'baseline',
-            gap: 8,
-          }}
-        >
-          {/* Wraps instead of an ellipsis: at the 14px Thai floor a phone
-              cut most quest names off mid-phrase. */}
-          <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-            {quest.label}
-          </span>
-          <span
-            style={{
-              fontSize: 11,
-              fontFamily: 'var(--vmx-mono)',
-              color: 'var(--clr-sage-text)',
-              flexShrink: 0,
-            }}
-          >
-            +{quest.xp} XP
-          </span>
-        </div>
-        <div
-          aria-hidden
-          style={{
-            position: 'relative',
-            height: 6,
-            borderRadius: 3,
-            background: 'rgba(0,0,0,0.06)',
-            overflow: 'hidden',
-          }}
-        >
-          <span
-            style={{
-              position: 'absolute',
-              top: 0, right: 0, bottom: 0, left: 0,
-              inset: 0,
-              width: `${quest.pct}%`,
-              background: quest.claimed
-                ? 'var(--clr-ink-soft)'
-                : 'var(--clr-sage)',
-              transition: 'width 400ms ease',
-            }}
-          />
-        </div>
-        <div
-          style={{
-            fontSize: 11,
-            color: 'var(--clr-ink-soft)',
-            marginTop: 4,
-            fontFamily: 'var(--vmx-mono)',
-          }}
-        >
-          {quest.progress} / {quest.target}
-        </div>
+    <li className={`vmx-quest${quest.claimed ? ' is-claimed' : ''}`} data-quest={quest.id}>
+      <RingMeter value={quest.pct} size={48} stroke={5}><NavIcon name={quest.claimed ? 'check' : iconFor(quest.id)} /></RingMeter>
+      <div className="vmx-quest-words">
+        <b>{quest.label}</b>
+        <span>{`${quest.progress}/${quest.target}`}</span>
+        <span>{quest.claimed ? 'รับแล้ว' : `+${quest.xp} XP`}</span>
       </div>
       {claimable && (
-        <button
-          type="button"
-          className="vmx-press vmx-pop-in"
-          onClick={() => {
-            claimQuestReward(quest.id);
-            // Round 2A 2026-05-18: emit a custom event the panel
-            // listens to so it can surface "ทำต่อ quest ถัดไป" —
-            // Palm spec wants the claim flow to chain into the next
-            // incomplete quest instead of stopping at "รับแล้ว".
-            try {
-              window.dispatchEvent(new CustomEvent('vmx-quest-claimed', { detail: { id: quest.id } }));
-            } catch {}
-          }}
-          style={{
-            appearance: 'none',
-            border: 'none',
-            margin: 0,
-            cursor: 'pointer',
-            padding: '10px 14px',
-            minHeight: 44,
-            borderRadius: 999,
-            background: 'var(--clr-sage)',
-            color: 'var(--clr-sage-on)',
-            fontSize: 14,
-            fontWeight: 700,
-            fontFamily: 'var(--vmx-sans)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-          }}
-          aria-label={`รับ ${quest.xp} XP`}
-        >
-          รับ
-        </button>
+        <button type="button" className="vmx-btn vmx-btn-primary vmx-btn-sm vmx-press vmx-pop-in" onClick={() => claimQuestReward(quest.id)} aria-label={`รับ ${quest.xp} XP`}>รับ</button>
       )}
       {!claimable && action && (
-        <button
-          type="button"
-          className="vmx-press"
-          onClick={() => onStart?.(action, quest)}
-          style={{
-            appearance: 'none',
-            margin: 0,
-            cursor: 'pointer',
-            padding: '8px 12px',
-            minHeight: 44,
-            borderRadius: 999,
-            background: 'transparent',
-            border: '1px solid var(--clr-sage)',
-            color: 'var(--clr-sage-text)',
-            fontSize: 14,
-            fontWeight: 600,
-            fontFamily: 'var(--vmx-sans)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-            whiteSpace: 'nowrap',
-          }}
-          aria-label={`เริ่มภารกิจ ${quest.label}`}
-          title="กดเริ่มภารกิจนี้ทันที"
-        >
-          ลุย
-        </button>
+        <button type="button" className={`vmx-btn ${first ? 'vmx-btn-primary' : 'vmx-btn-ghost'} vmx-btn-sm vmx-press`} onClick={() => onStart(action, quest)} aria-label={`เริ่มภารกิจ ${quest.label}`}>ลุย</button>
       )}
-      {quest.claimed && (
-        <span
-          aria-hidden
-          style={{
-            padding: '6px 10px',
-            fontSize: 14,
-            color: 'var(--clr-ink-soft)',
-            fontFamily: 'var(--vmx-sans)',
-            flexShrink: 0,
-          }}
-        >
-          ✓ รับแล้ว
-        </span>
-      )}
-    </div>
+    </li>
   );
 }
 
-function BonusCard({ bonus, compact }) {
-  // Respect prefers-reduced-motion — skip the entrance bounce.
-  const prefersReduce =
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  return (
-    <div
-      className={prefersReduce ? undefined : 'vmx-pop-in'}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 12,
-        padding: compact ? '10px 12px' : '12px 14px',
-        borderRadius: 12,
-        background: 'var(--clr-surface-2)',
-        border: '1px solid var(--clr-sage)',
-        minHeight: compact ? 52 : 60,
-      }}
-    >
-      <div style={{ fontSize: 24, flexShrink: 0 }} aria-hidden>
-        🎉
-      </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--clr-ink)' }}>
-          ครบทุก quest วันนี้!
-        </div>
-        <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-          โบนัส +{bonus.xp} XP
-        </div>
-      </div>
-      <button
-        type="button"
-        className="vmx-press"
-        onClick={() => {
-          // ครบทั้ง 3 quest ของวัน — คุ้มกับ confetti เล็กๆ หนึ่งชุด
-          import('../lib/confetti.js').then((m) => m.fireConfetti({ count: 45, originYRatio: 0.4 })).catch(() => {});
-          claimBonusReward();
-        }}
-        style={{
-          appearance: 'none',
-          border: 'none',
-          margin: 0,
-          cursor: 'pointer',
-          padding: '10px 14px',
-          minHeight: 44,
-          borderRadius: 999,
-          background: 'var(--clr-sage)',
-          color: 'var(--clr-sage-on)',
-          fontSize: 14,
-          fontWeight: 700,
-          fontFamily: 'var(--vmx-sans)',
-          flexShrink: 0,
-        }}
-      >
-        รับโบนัส
-      </button>
-    </div>
-  );
-}
-
-export default function QuestsPanel({ compact = false, onStart, year = null }) {
+export default function QuestsPanel({ onStart, year = null }) {
   const { quests, bonus, streak } = useQuestState(year);
-  // Round 2A 2026-05-18: "หลัง claim → เสนอ quest ถัดไป" — ephemeral
-  // suggestion banner shown for ~6s after a claim, pointing to the
-  // first incomplete + actionable next quest. Auto-dismisses so it
-  // doesn't accumulate noise across multiple claims in a session.
-  const [recentClaim, setRecentClaim] = useState(null);
-  useEffect(() => {
-    const handler = () => {
-      // Pick the next non-claimed, non-complete quest that has an
-      // action mapping. Re-read from getTodaysQuests inside the
-      // handler so we see the just-claimed state.
-      const fresh = getTodaysQuests(year);
-      const next = fresh.find((q) => !q.claimed && !q.complete && questActionFor(q));
-      if (next) setRecentClaim({ next, t: Date.now() });
-    };
-    window.addEventListener('vmx-quest-claimed', handler);
-    return () => window.removeEventListener('vmx-quest-claimed', handler);
-  }, []);
-  useEffect(() => {
-    if (!recentClaim) return;
-    const t = setTimeout(() => setRecentClaim(null), 6500);
-    return () => clearTimeout(t);
-  }, [recentClaim]);
-
   if (!quests || quests.length === 0) return null;
-  const claimedCount = quests.filter((q) => q.claimed).length;
-
+  const claimed = quests.filter((q) => q.claimed).length;
+  // One filled button at a time: a reward waiting, or the next task still open. Taking a reward moves it on by itself.
+  const next = quests.some((q) => q.complete && !q.claimed) ? null : quests.find((q) => questActionFor(q));
+  const takeBonus = () => {
+    import('../lib/confetti.js').then((m) => m.fireConfetti({ count: 45, originYRatio: 0.4 })).catch(() => {});
+    claimBonusReward();
+  };
   return (
-    <section
-      aria-label="ภารกิจประจำวัน"
-      style={{
-        marginBottom: 18,
-        padding: 'env(safe-area-inset-top, 0) 0 0 0',
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'baseline',
-          justifyContent: 'space-between',
-          marginBottom: 10,
-          flexWrap: 'wrap',
-          gap: 6,
-        }}
-      >
-        <h3
-          style={{
-            margin: 0,
-            fontSize: 14,
-            fontFamily: 'var(--vmx-sans)',
-            color: 'var(--clr-ink)',
-          }}
-        >
-          ภารกิจประจำวัน
-        </h3>
-        <div
-          style={{
-            fontSize: 14,
-            color: 'var(--clr-ink-soft)',
-            fontFamily: 'var(--vmx-sans)',
-          }}
-        >
-          {claimedCount}/{quests.length} เสร็จ
-          {streak > 0 && <span>, streak {streak} วัน</span>}
-        </div>
+    <section className="vmx-quests" aria-label="ภารกิจประจำวัน">
+      <div className="vmx-quests-head">
+        <h3>ภารกิจประจำวัน</h3>
+        <span role="status">{`เสร็จ ${claimed}/${quests.length}`}</span>
+        {streak > 1 && <span className="vmx-quests-run"><NavIcon name="flame" />{`${streak} วันต่อเนื่อง`}</span>}
       </div>
-      <div
-        style={{
-          display: 'grid',
-          gap: 8,
-          gridTemplateColumns: '1fr',
-          paddingBottom: 'env(safe-area-inset-bottom, 0)',
-        }}
-      >
-        {quests.map((q) => (
-          <QuestCard key={q.id} quest={q} compact={compact} onStart={onStart} />
-        ))}
-        {recentClaim?.next && onStart && (
-          <div
-            className="vmx-pop-in"
-            role="status"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
-              padding: '10px 14px',
-              borderRadius: 12,
-              background: 'var(--clr-surface-2)',
-              border: '1px dashed var(--clr-sage)',
-              minHeight: 52,
-            }}
-          >
-            <div style={{ fontSize: 20, flexShrink: 0 }} aria-hidden>👉</div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-sage-text)', fontWeight: 700 }}>
-                ทำต่อ quest ถัดไป
-              </div>
-              <div style={{ fontSize: 14, fontWeight: 600, marginTop: 2, color: 'var(--clr-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {recentClaim.next.label.replace('{N}', recentClaim.next.target)}
-              </div>
+      <ul>
+        {quests.map((q) => <Quest key={q.id} quest={q} first={q.id === next?.id} onStart={onStart} />)}
+        {(bonus.available || bonus.claimed) && (
+          <li className={`vmx-quest${bonus.claimed ? ' is-claimed' : ''}`} data-quest="bonus">
+            <RingMeter value={100} size={48} stroke={5}><NavIcon name={bonus.claimed ? 'check' : 'trophy'} /></RingMeter>
+            <div className="vmx-quest-words">
+              <b>ครบทุกภารกิจวันนี้</b>
+              <span>{bonus.claimed ? 'รับโบนัสแล้ว' : `+${bonus.xp} XP`}</span>
             </div>
-            <button
-              type="button"
-              className="vmx-press"
-              onClick={() => {
-                const action = questActionFor(recentClaim.next);
-                if (action) onStart(action, recentClaim.next);
-                setRecentClaim(null);
-              }}
-              style={{
-                appearance: 'none',
-                border: 'none',
-                margin: 0,
-                cursor: 'pointer',
-                padding: '8px 12px',
-                minHeight: 44,
-                borderRadius: 999,
-                background: 'var(--clr-sage)',
-                color: 'var(--clr-sage-on)',
-                fontSize: 14,
-                fontWeight: 700,
-                fontFamily: 'var(--vmx-sans)',
-                flexShrink: 0,
-              }}
-            >
-              ลุย
-            </button>
-          </div>
+            {bonus.available && <button type="button" className="vmx-btn vmx-btn-primary vmx-btn-sm vmx-press vmx-pop-in" onClick={takeBonus}>รับโบนัส</button>}
+          </li>
         )}
-        {bonus.available && <BonusCard bonus={bonus} compact={compact} />}
-        {bonus.claimed && (
-          <div
-            style={{
-              fontSize: 14,
-              color: 'var(--clr-ink-soft)',
-              textAlign: 'center',
-              fontFamily: 'var(--vmx-sans)',
-              padding: '6px 0',
-            }}
-          >
-            ✓ รับโบนัสวันนี้แล้ว: กลับมาพรุ่งนี้
-          </div>
-        )}
-      </div>
+      </ul>
     </section>
   );
 }

@@ -167,9 +167,9 @@ export const FEATURE_LINE_ICON = Object.freeze({
   'leaderboard-global': 'trophy',
   'phase-wrapped': 'star',
   vetcalc: 'calculator',
-  sketch: 'pen',
+  sketch: 'note-written',
   lab: 'scan',
-  'imaging-pro': 'scan',
+  'imaging-pro': 'zoom-in',
   'research-studio': 'progress',
   'image-occlusion': 'image',
   'pdf-annotate': 'highlighter',
@@ -184,8 +184,8 @@ export const FEATURE_LINE_ICON = Object.freeze({
   'account-settings': 'user',
   about: 'info',
   feedback: 'said',
-  'vca-site': 'book',
-  'ai-tutor': 'said',
+  'vca-site': 'sheet',
+  'ai-tutor': 'spark',
 });
 
 export function featureLineIcon(id) {

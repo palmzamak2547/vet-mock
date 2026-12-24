@@ -256,6 +256,8 @@ const THAI_PHRASE = new RegExp(`[${THAI_RANGE}](?:[${THAI_RANGE} ]*[${THAI_RANGE
 /** @param {string} text */
 function englishDates(text) {
   return text
+    // A no-break space keeps a day beside its month on the page; it reads as any other space here.
+    .replace(/\u00a0/g, ' ')
     .replace(THAI_DATE, (_, day, month, year) =>
       `${day} ${EN_MONTHS[MONTHS.indexOf(month)]}${year ? ` ${(year.length === 2 ? 2500 : 0) + Number(year) - 543}` : ''}`)
     .replace(THAI_WEEKDAY, (_, before, day) => `${before}${EN_WEEKDAYS[WEEKDAYS.indexOf(day)]} `)
@@ -322,8 +324,9 @@ function readString(text, dict) {
   return hit === null ? null : edges(text, lead + hit);
 }
 
-/** The spaces around the string as the page wrote them. @param {string} text @param {string} s */
-const edges = (text, s) => /^\s*/.exec(text)?.[0] + s + /\s*$/.exec(text)?.[0];
+const EN_DAY = new RegExp(`(\\d{1,2}) (?=(?:${EN_MONTHS.join('|')})\\b)`, 'g');
+/** The spaces around the string as the page wrote them, and a day it kept beside its month. @param {string} text @param {string} s */
+const edges = (text, s) => /^\s*/.exec(text)?.[0] + (text.includes('\u00a0') ? s.replace(EN_DAY, '$1\u00a0') : s) + /\s*$/.exec(text)?.[0];
 
 // ---- the page ------------------------------------------------------------------------------------
 

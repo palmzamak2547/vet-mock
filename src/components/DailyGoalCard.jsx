@@ -5,6 +5,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocalStorage } from '../hooks/useStorage.js';
 import { dayKey, dayKeyStart } from '../lib/study-day.js';
+import RingMeter from './charts/RingMeter.jsx';
+import NavIcon from './NavIcon.jsx';
 
 // Bangkok's day, the streak's and Home's "วันนี้" (lib/study-day.js).
 const todayKey = () => dayKey(Date.now());
@@ -84,7 +86,7 @@ export default function DailyGoalCard({ history = [], selectedYear }) {
   const hit = todayCount >= goal && goal > 0;
 
   return (
-    <div className="vmx-dash-card" style={{ padding: '14px 16px', borderRadius: 12, border: '1px solid var(--clr-border)', background: 'var(--clr-surface)' }}>
+    <div className="vmx-dash-card vmx-goal-card" style={{ padding: '14px 16px', borderRadius: 12, border: '1px solid var(--clr-border)', background: 'var(--clr-surface)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'var(--clr-ink)' }}>
           เป้าหมายทำโจทย์ประจำวัน
@@ -102,27 +104,18 @@ export default function DailyGoalCard({ history = [], selectedYear }) {
             <button type="button" className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={saveGoal}>บันทึก</button>
           </span>
         ) : (
-          <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => { setEditing(true); setInputGoal(String(goal)); }}>
-            แก้ไขเป้าหมาย
+          <button type="button" className="vmx-icon-close" onClick={() => { setEditing(true); setInputGoal(String(goal)); }} aria-label="แก้ไขเป้าหมาย" title="แก้ไขเป้าหมาย">
+            <NavIcon name="tune" />
           </button>
         )}
       </div>
 
-      <div style={{ marginTop: 8, display: 'flex', alignItems: 'baseline', gap: 8 }}>
-        <span style={{ fontSize: 20, fontWeight: 700, color: hit ? 'var(--vmx-color-success)' : 'var(--clr-ink)' }}>
-          {todayCount} / {goal} ข้อ
-        </span>
-        {hit && <span style={{ fontSize: 14, color: 'var(--vmx-color-success)', fontWeight: 700 }}>บรรลุเป้าหมายแล้ว</span>}
-      </div>
-
-      <div style={{ marginTop: 12, height: 16, borderRadius: 999, background: 'var(--vmx-surface-muted)', overflow: 'hidden' }}>
-        <div style={{
-          height: '100%',
-          width: `${pct}%`,
-          background: hit ? 'var(--vmx-color-success)' : 'var(--vmx-color-learning)',
-          transition: 'width 0.4s ease',
-          borderRadius: 999
-        }} />
+      <div className="vmx-goal-row">
+        <RingMeter value={pct} size={88} stroke={9}><b>{todayCount}</b></RingMeter>
+        <div>
+          <strong>{`${todayCount} / ${goal} ข้อ`}</strong>
+          <span>{hit ? 'บรรลุเป้าหมายแล้ว' : `อีก ${goal - todayCount} ข้อ`}</span>
+        </div>
       </div>
 
       {/* Compact Daily Task List */}
@@ -155,25 +148,19 @@ export default function DailyGoalCard({ history = [], selectedYear }) {
         ) : (
           <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 4 }}>
             {tasks.map((t) => (
-              <li key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 8px', borderRadius: 6, background: t.done ? 'var(--clr-surface-2)' : 'transparent' }}>
-                <input
-                  type="checkbox"
-                  checked={t.done}
-                  onChange={() => toggleTask(t.id)}
-                  aria-label={`ทำเสร็จ: ${t.text}`}
-                  style={{ width: 16, height: 16, cursor: 'pointer' }}
-                />
-                <span style={{ flex: 1, fontSize: 14, textDecoration: t.done ? 'line-through' : 'none', color: t.done ? 'var(--clr-ink-soft)' : 'var(--clr-ink)' }}>
-                  {t.text}
-                </span>
+              <li key={t.id} className={t.done ? 'vmx-day-task is-done' : 'vmx-day-task'}>
+                <label>
+                  <input type="checkbox" checked={t.done} onChange={() => toggleTask(t.id)} aria-label={`ทำเสร็จ: ${t.text}`} />
+                  {/* The student's own words: never put into English for them. */}
+                  <span translate="no">{t.text}</span>
+                </label>
                 <button
                   type="button"
                   onClick={() => deleteTask(t.id)}
                   aria-label="ลบรายการ"
                   className="vmx-icon-close"
-                  style={{ background: 'transparent', border: 'none', color: 'var(--clr-ink-soft)', cursor: 'pointer', fontSize: 14 }}
                 >
-                  ลบ
+                  <NavIcon name="trash" />
                 </button>
               </li>
             ))}

@@ -144,11 +144,12 @@ export default function NextActionCard({
         : step.kind === 'exam' ? `เตรียม ${examName} ${step.count}\u00a0ข้อ`
         : step.kind === 'weak' ? `ฝึก ${subjects?.find(s => s.id === step.subject)?.name || step.subject} ${step.count}\u00a0ข้อ`
         : `ฝึกโจทย์ ${step.count}\u00a0ข้อ`,
-      sub: `${step.kind === 'exam' ? `กำหนดสอบ ${fmtThaiDate(nextExam.date)}`
+      // Its minutes are in the bar under the plan. At the end of this line they were cut: "ประมาณ 24 นาที" read "ประมาณ 2…".
+      sub: step.kind === 'exam' ? `กำหนดสอบ ${fmtThaiDate(nextExam.date)}`
         : step.kind === 'sr' ? 'ถึงรอบทบทวนในช่วงที่เลือก'
         : step.kind === 'wrong' ? 'ข้อที่ยังตอบผิดจากประวัติการฝึก'
         : step.kind === 'weak' ? `ความถูกต้อง ${Math.round(weak[1].correct / weak[1].total * 100)}% จาก ${weak[1].total} ครั้งใน 90 วัน`
-        : 'โจทย์ในปีและช่วงสอบที่เลือก'}, ประมาณ ${step.minutes} นาที`,
+        : 'โจทย์ในปีและช่วงสอบที่เลือก',
       onClick: () => step.kind === 'sr' ? onPickSR?.(step.count)
         : step.kind === 'wrong' ? onPickWrong?.(step.count)
         : onPickPlannedPractice?.(step.kind === 'exam' ? nextExam.subject : step.kind === 'weak' ? step.subject : 'all', step.count),
@@ -193,7 +194,6 @@ export default function NextActionCard({
         data-kind={action.kind}
       >
         <span className="vmx-next-action-copy">
-          {primary && <span className="vmx-next-action-kicker">แนะนำตอนนี้</span>}
           <span className="vmx-next-action-title">{action.title}</span>
           <span className="vmx-next-action-sub">{action.sub}</span>
         </span>
@@ -252,12 +252,7 @@ export default function NextActionCard({
               />
             </div>
           )}
-          <div>
-            <span className="vmx-next-actions-kicker">แผนฝึกวันนี้</span>
-            <h2 id="vmx-next-actions-title" className="vmx-next-actions-heading">
-              ทำอะไรต่อดี
-            </h2>
-          </div>
+          <h2 id="vmx-next-actions-title" className="vmx-next-actions-heading">ทำอะไรต่อดี</h2>
         </div>
         {pendingResume || !plan ? <span className="vmx-next-actions-note">{guidanceNote}</span> : (
           <label className="vmx-next-actions-minutes">
@@ -317,9 +312,19 @@ export default function NextActionCard({
         )}
       </div>
 
-      {plan && !waiting && <p role="status" style={{ margin: 'var(--space-3) 0 0', color: 'var(--clr-ink-soft)', fontSize: 'var(--text-sm)', lineHeight: 1.6 }}>
-        เผื่ออ่านเฉลย {plan.reviewMinutes} นาที, แผนปรับตามผลหลังฝึกแต่ละชุด
-      </p>}
+      {plan && !waiting && (
+        // The time the student has, shared out: a stretch per step, the last for reading the answers.
+        <div className="vmx-plan-time">
+          <span className="vmx-plan-bar" aria-hidden="true">
+            {plan.steps.map((step) => <i key={step.kind} style={{ '--min': step.minutes }} />)}
+            <i className="is-read" style={{ '--min': plan.reviewMinutes }} />
+          </span>
+          <p role="status">
+            <span className="is-practice">{`ฝึก ${plan.steps.reduce((n, step) => n + step.minutes, 0)} นาที`}</span>
+            <span className="is-read">{`เผื่ออ่านเฉลย ${plan.reviewMinutes} นาที`}</span>
+          </p>
+        </div>
+      )}
 
       <ConfirmDialog
         open={confirmDiscard}

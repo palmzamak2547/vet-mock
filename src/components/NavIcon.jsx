@@ -241,6 +241,7 @@ const PATHS = {
     </>
   ),
   // star outline / bookmark this question (filled variant via `filled` prop)
+  spark: <path d="M11 4.5c.9 4.8 2.7 6.6 7.5 7.5-4.8.9-6.6 2.7-7.5 7.5-.9-4.8-2.7-6.6-7.5-7.5 4.8-.9 6.6-2.7 7.5-7.5ZM18.5 3v4m2-2h-4" />,
   star: <path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z" />,
   // pencil on a page / personal note
   note: (

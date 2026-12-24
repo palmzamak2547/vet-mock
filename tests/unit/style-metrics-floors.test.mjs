@@ -563,8 +563,6 @@ const THAI_LABELS = {
   'lecturer format chip': chain('div.vmx-lect-list', 'article.vmx-lect', 'header.vmx-lect-head', 'span.vmx-lect-chip'),
   'deck count under a cover': chain('div.vmx-lect-list', 'article.vmx-lect', 'div.vmx-lect-strip', 'div.vmx-lect-cover', 'div.vmx-lect-cover-foot', 'span.c'),
   'chip': chain('div.vmx-chip-row', 'button.vmx-chip'),
-  'Home plan kicker': chain('section', 'span.vmx-next-actions-kicker'),
-  'Home next-action kicker': chain('section', 'span.vmx-next-action-kicker'),
   'Home next-exam label': chain('section', 'span.vmx-next-exam-label'),
   'footer heading': chain('footer.vmx-footer', 'nav.vmx-footer-col', 'h2'),
   'past-paper share on a topic card': chain('div.vmx-topic-grid', 'article.vmx-topic-card', 'button.vmx-topic-main', 'span.vmx-topic-past'),
@@ -583,7 +581,6 @@ const THAI_LABELS = {
   'lesson contents head': chain('div', 'p.vmx-lesson__tochead'),
   'lesson checks head': chain('div', 'p.vmx-lesson__checkshead'),
   'night rank label': chain('div', 'div.vmx-night-rank-label'),
-  'streak milestone': chain('div', 'span.vmx-streak-milestone'),
   // Tags are codes until they are Thai: #อิงแนวข้อสอบ on Review.
   'tag pill': chain('div', 'span.vmx-tag-pill'),
 };

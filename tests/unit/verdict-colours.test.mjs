@@ -164,8 +164,6 @@ const VERDICT_VALUE = /\b(isCorrect|isCorrectAnswer|isPartial|scorePct|liveScore
 const NOT_VERDICT_LINES = [
   [/ContributeView\.jsx$/, /toast\.kind === 'ok'/, 'a save toast, not a judged answer'],
   [/SyncStatusNotice\.jsx$/, /online \?/, 'the connection state'],
-  [/DailyGoalCard\.jsx$/, /hit \? 'var\(--vmx-color-success\)'/, 'goal progress; the goal met is already the fixed success colour'],
-  [/QuestsPanel\.jsx$/, /^\s*: 'var\(--clr-sage\)',\s*$/, 'a quest progress bar'],
   [/XpChip\.jsx$/, /background: 'var\(--clr-sage, #4a6b4a\)'/, 'the level progress bar'],
   [/ReadingChecklistView\.jsx$/, /function ProgressBar/, 'a reading progress bar'],
   [/RaceView\.jsx$/, /isMe \? 'var\(--clr-sage\)'|i === 0 \?/, 'a race: who is ahead, not a judged answer'],

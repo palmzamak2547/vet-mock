@@ -420,9 +420,9 @@ test.describe('connected study experience', () => {
     await expect(page.locator('.vmx-chip').first()).not.toHaveClass(/active/);
 
     await page.locator('.vmx-back-chip').first().click();
-    // Home's global clips entry: a feature-menu card on desktop, a quick-grid
-    // tile on a phone (2026-10-12), whichever this viewport draws.
-    const globalVideos = page.locator('.vmx-feature-card, .vmx-quick-tile').filter({ hasText: /เพลย์ลิสต์ YouTube|YouTube playlist/ }).filter({ visible: true }).first();
+    // Home's global clips entry: the menu's tile on desktop, the shortcuts'
+    // on a phone (2026-10-12), whichever this viewport draws.
+    const globalVideos = page.locator('.vmx-quick-tile').filter({ hasText: /เพลย์ลิสต์ YouTube|YouTube playlist/ }).filter({ visible: true }).first();
     await expect(globalVideos).toBeVisible();
     await globalVideos.click();
     await expect(page.locator('.vmx-chip').first()).toHaveClass(/active/);
@@ -456,7 +456,7 @@ test.describe('connected study experience', () => {
     });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
-    const practical = page.locator('.vmx-feature-card').filter({ hasText: /Imaging Practical/ }).first();
+    const practical = page.locator('.vmx-feature-menu .vmx-quick-tile').filter({ hasText: /Imaging Practical/ }).first();
     await expect(practical).toBeVisible({ timeout: 15_000 });
     await practical.click();
 

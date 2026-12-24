@@ -35,26 +35,23 @@ const STREAK_KEY = 'vmx-quests-streak';
 const BONUS_XP = 30;
 
 // ── Quest template pool (~16) ─────────────────────────────────────
-// Each template:
+// Each template (its picture is chosen from the id, in QuestsPanel):
 //   id           — stable string (used in seeded RNG + claimed bookkeeping)
-//   label        — Thai-mixed copy. {N} is replaced with `target`.
-//   icon         — leading glyph for the card
+//   label        — what the student reads. {N} is replaced with `target`.
 //   target       — integer threshold to complete
 //   xp           — reward on claim
 //   match(event) — predicate over { type, payload } returning a delta (number) to add
 const QUEST_POOL = [
   {
     id: 'answer-10-any',
-    label: 'ทำ {N} ข้อ (วิชาอะไรก็ได้)',
-    icon: '🎯',
+    label: 'ทำข้อสอบ {N} ข้อ วิชาไหนก็ได้',
     target: 10,
     xp: 20,
     match: ({ type }) => (type === 'answered' ? 1 : 0),
   },
   {
     id: 'answer-15-any',
-    label: 'ทำ {N} ข้อ (วิชาอะไรก็ได้)',
-    icon: '📝',
+    label: 'ทำข้อสอบ {N} ข้อ วิชาไหนก็ได้',
     target: 15,
     xp: 25,
     match: ({ type }) => (type === 'answered' ? 1 : 0),
@@ -62,7 +59,6 @@ const QUEST_POOL = [
   {
     id: 'answer-5-correct',
     label: 'ตอบถูก {N} ข้อ',
-    icon: '✅',
     target: 5,
     xp: 20,
     match: ({ type, payload }) => (type === 'answered' && payload?.correct ? 1 : 0),
@@ -70,7 +66,6 @@ const QUEST_POOL = [
   {
     id: 'answer-10-com3',
     label: 'ทำ {N} ข้อ COM III',
-    icon: '🩺',
     target: 10,
     xp: 20,
     subject: 'com3',
@@ -79,7 +74,6 @@ const QUEST_POOL = [
   {
     id: 'answer-10-com4',
     label: 'ทำ {N} ข้อ COM IV',
-    icon: '🐾',
     target: 10,
     xp: 20,
     subject: 'com4',
@@ -88,7 +82,6 @@ const QUEST_POOL = [
   {
     id: 'answer-10-com5',
     label: 'ทำ {N} ข้อ COM V',
-    icon: '💉',
     target: 10,
     xp: 20,
     subject: 'com5',
@@ -97,7 +90,6 @@ const QUEST_POOL = [
   {
     id: 'answer-8-repro',
     label: 'ทำ {N} ข้อ Repro',
-    icon: '🐣',
     target: 8,
     xp: 18,
     subject: 'repro',
@@ -106,7 +98,6 @@ const QUEST_POOL = [
   {
     id: 'answer-8-exotic',
     label: 'ทำ {N} ข้อ Exotic',
-    icon: '🦜',
     target: 8,
     xp: 18,
     subject: 'exotic',
@@ -114,64 +105,56 @@ const QUEST_POOL = [
   },
   {
     id: 'review-5-sr',
-    label: 'ทบทวน {N} SR cards',
-    icon: '🔁',
+    label: 'ทบทวนการ์ด {N} ใบ',
     target: 5,
     xp: 15,
     match: ({ type }) => (type === 'sr-graded' ? 1 : 0),
   },
   {
     id: 'review-10-sr',
-    label: 'ทบทวน {N} SR cards',
-    icon: '🧠',
+    label: 'ทบทวนการ์ด {N} ใบ',
     target: 10,
     xp: 22,
     match: ({ type }) => (type === 'sr-graded' ? 1 : 0),
   },
   {
     id: 'sr-easy-3',
-    label: 'ตอบ SR ระดับ Easy {N} ครั้ง',
-    icon: '⭐',
+    label: 'กด Easy ตอนทบทวนการ์ด {N} ใบ',
     target: 3,
     xp: 15,
     match: ({ type, payload }) => (type === 'sr-graded' && (payload?.quality ?? 0) >= 3 ? 1 : 0),
   },
   {
     id: 'read-1-topic',
-    label: 'อ่าน {N} หัวข้อในสรุปบทเรียน',
-    icon: '📖',
+    label: 'อ่านสรุป {N} หัวข้อ',
     target: 1,
     xp: 10,
     match: ({ type }) => (type === 'notes-read' ? 1 : 0),
   },
   {
     id: 'read-3-topics',
-    label: 'อ่าน {N} หัวข้อในสรุปบทเรียน',
-    icon: '📚',
+    label: 'อ่านสรุป {N} หัวข้อ',
     target: 3,
     xp: 18,
     match: ({ type }) => (type === 'notes-read' ? 1 : 0),
   },
   {
     id: 'flashcard-1',
-    label: 'สร้าง {N} flashcard จาก summary',
-    icon: '✨',
+    label: 'สร้างแฟลชการ์ดจากสรุป {N} ใบ',
     target: 1,
     xp: 15,
     match: ({ type }) => (type === 'flashcard-created' ? 1 : 0),
   },
   {
     id: 'flashcard-3',
-    label: 'สร้าง {N} flashcards จาก summary',
-    icon: '🃏',
+    label: 'สร้างแฟลชการ์ดจากสรุป {N} ใบ',
     target: 3,
     xp: 22,
     match: ({ type }) => (type === 'flashcard-created' ? 1 : 0),
   },
   {
     id: 'answer-20-mixed',
-    label: 'ทำ {N} ข้อแบบ marathon',
-    icon: '🏃',
+    label: 'ทำข้อสอบให้ได้ {N} ข้อ',
     target: 20,
     xp: 35,
     match: ({ type }) => (type === 'answered' ? 1 : 0),
@@ -270,7 +253,6 @@ function readState(date, year) {
     quests: templates.map((t) => ({
       id: t.id,
       label: t.label.replace('{N}', String(t.target)),
-      icon: t.icon,
       target: t.target,
       xp: t.xp,
       progress: 0,
@@ -324,6 +306,8 @@ export function getTodaysQuests(year) {
   const state = readState(date, year);
   return state.quests.map((q) => ({
     ...q,
+    // The day's set is stored with its words; the words of today are the ones here.
+    label: QUEST_POOL.find((t) => t.id === q.id)?.label.replace('{N}', String(q.target)) ?? q.label,
     complete: q.progress >= q.target,
     pct: Math.min(100, Math.round((q.progress / Math.max(1, q.target)) * 100)),
   }));

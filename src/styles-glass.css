@@ -1,10 +1,10 @@
 /* The stage is shared with standalone Atlas. The page, reading and floating
    materials below use the same palette and a single hairline. */
 :root[data-design="glass"] :is(
-  .vmx-card, .vmx-mode-card, .vmx-feature-card, .vmx-subject-card, .vmx-topic-card, .vmx-topic-progress,
+  .vmx-card, .vmx-mode-card, .vmx-subject-card, .vmx-topic-card, .vmx-topic-progress,
   .vmx-quick-tile, .vmx-welcome-banner, .vmx-countdown, .vmx-next-actions, .vmx-next-ladder,
   .vmx-state-panel, .vmx-access-state, .vmx-config-panel, .vmx-decide, .vmx-paper-empty, .vmx-stat-card, .vmx-dash-card,
-  .vmx-changelog-notice, .vmx-streak-card-home, .vmx-companion-card, .vmx-weakspots, .vmx-omni-card,
+  .vmx-changelog-notice, .vmx-companion-card, .vmx-weakspots, .vmx-omni-card,
   .vmx-fac-card, .vmx-fac-toolbar, .vmx-guide-row, .vmx-guide-step, .vmx-feature-tip,
   .vmx-video-card, .vmx-pdf-dropzone,
   .vmx-clip-box, .vmx-sched-empty, .vmx-exam-card:not(.is-past), .vmx-id-row, .vmx-acct-card, .vmx-set-card,
@@ -24,7 +24,7 @@
   background: var(--g-solid, color-mix(in oklab, var(--clr-surface) 30%, transparent));
 }
 :root[data-design="glass"] .vmx-quick-tile-icon {
-  background: color-mix(in oklab, var(--clr-sage) 15%, transparent);
+  background: color-mix(in oklab, var(--tile, var(--clr-sage)) 18%, transparent);
   box-shadow: var(--g-top);
 }
 :root[data-design="glass"] :is(.vmx-home-search, .vmx-progress, .vmx-timer, .vw-search) {
@@ -312,12 +312,12 @@
 }
 
 :root[data-design="glass"] :is(.vmx-btn, .vmx-chip, .vmx-theme-btn, .vmx-cmdk-btn, .vmx-home-search,
-  .vmx-option, .vmx-tf-btn, .vmx-sr-btn, .vmx-mode-card, .vmx-feature-card, .vmx-subject-card,
+  .vmx-option, .vmx-tf-btn, .vmx-sr-btn, .vmx-mode-card, .vmx-subject-card,
   .vmx-topic-card, .vmx-quick-tile, .vmx-lib-card button, .vmx-motion-action) {
   transform: none; transition: transform var(--g-spring-chip);
 }
 :root[data-design="glass"] :is(.vmx-btn, .vmx-chip, .vmx-theme-btn, .vmx-cmdk-btn, .vmx-home-search,
-  .vmx-sr-btn, .vmx-mode-card, .vmx-feature-card, .vmx-subject-card,
+  .vmx-sr-btn, .vmx-mode-card, .vmx-subject-card,
   .vmx-topic-card, .vmx-quick-tile, .vmx-lib-card button, .vmx-motion-action):not(:disabled, [aria-disabled="true"]):active {
   transform: var(--g-press-scale); transition: transform var(--g-ease-press);
 }
@@ -328,21 +328,21 @@
     transform: var(--g-press-scale); transition: transform var(--g-ease-press);
   }
 }
-:root[data-design="glass"] :is(.vmx-mode-card, .vmx-feature-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile) {
+:root[data-design="glass"] :is(.vmx-mode-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile) {
   border-color: transparent;
 }
 @media (hover: hover) {
-  :root[data-design="glass"] :is(.vmx-mode-card, .vmx-feature-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile) {
+  :root[data-design="glass"] :is(.vmx-mode-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile) {
     position: relative;
   }
-  :root[data-design="glass"] :is(.vmx-mode-card, .vmx-feature-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile)::after {
+  :root[data-design="glass"] :is(.vmx-mode-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile)::after {
     content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
     box-shadow: var(--g-shadow-2); opacity: 0; transition: opacity var(--g-spring-control);
   }
-  :root[data-design="glass"] :is(.vmx-mode-card, .vmx-feature-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile):hover:not(:active) {
+  :root[data-design="glass"] :is(.vmx-mode-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile):hover:not(:active) {
     transform: var(--g-lift); box-shadow: var(--g-elev-1);
   }
-  :root[data-design="glass"] :is(.vmx-mode-card, .vmx-feature-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile):hover::after { opacity: 1; }
+  :root[data-design="glass"] :is(.vmx-mode-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile):hover::after { opacity: 1; }
 }
 
 :root[data-design="glass"] :is(.vmx-modal, .vmx-theme-panel, .vmx-tools-menu, .vmx-case-flyout, .vw-share-menu, .vmx-usermenu-panel) {

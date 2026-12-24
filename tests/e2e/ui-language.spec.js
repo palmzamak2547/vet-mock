@@ -306,7 +306,7 @@ test('the bottom bar, the exam-period pill, Home\'s tiles and streak row show th
   // ("Exam mode" lacked a pixel), so a copy drawn at its own width is measured against the room it has.
   // The heatmap's day labels stand in a narrow drawing of their own beside the map: a wider word is cut by its edge.
   const clipped = () => [
-    ...[...document.querySelectorAll('.vmx-bottom-nav-label, .vmx-context-pill, .vmx-context-label, .vmx-quick-tile-label, .vmx-streak-mini-text')]
+    ...[...document.querySelectorAll('.vmx-bottom-nav-label, .vmx-context-pill, .vmx-context-label, .vmx-quick-tile-label, .vmx-glance-run > span')]
       .filter((el) => {
         if (!el.getClientRects().length) return false;
         if (getComputedStyle(el).webkitLineClamp !== 'none') return el.scrollHeight > el.clientHeight + 1;

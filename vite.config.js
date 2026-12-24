@@ -135,8 +135,9 @@ export default defineConfig({
           // named too, else it would come along and every page that keeps something on the device would fetch the cards.
           if (/src\/lib\/(user-flashcards|image-occlusion|cloze)\.js/.test(id)) return 'own-cards'
           if (id.includes('src/lib/local-extras.js')) return 'local-extras'
-          // A course's picture: the list, the small copies and the plate that draws them are asked for together.
-          if (/src\/(components\/SubjectCover\.jsx|lib\/subject-cover-src\.js|data\/subject-covers\.js)/.test(id)) return 'subject-cover'
+          // A course's picture: the list, the small copies and the plate that draws them are asked for together. The ring
+          // stands with them: Home and the progress page draw both, and alone it was one more request on Home.
+          if (/src\/(components\/(SubjectCover|charts\/RingMeter)\.jsx|lib\/subject-cover-src\.js|data\/subject-covers\.js)/.test(id)) return 'subject-cover'
           if (id.includes('node_modules')) {
             if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'vendor-atlas'
             // Runtime schemas are only needed when importing JSON in two lazy

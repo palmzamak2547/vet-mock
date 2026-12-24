@@ -191,8 +191,8 @@ test('the feature menu runs the panic card through onPanic, with the palette\'s 
     onPanic: (key) => calls.push(['panic', key]),
     signedIn: false, scaffold: false, hasSupabase: true, selectedYear: 5,
   });
-  const cards = findAll(inst.tree, (n) => n.props?.className === 'vmx-feature-card');
-  const panic = cards.find((n) => textOf(n).includes('ทบทวนเร่งด่วน'));
+  const cards = findAll(inst.tree, (n) => n.props?.['data-feature']);
+  const panic = cards.find((n) => n.props['data-feature'] === 'panic-mode');
   assert.ok(panic, 'the panic card is on the menu');
   panic.props.onClick();
   assert.deepEqual(calls, [['panic', '30']], 'tapping the card starts a 30-minute panic session');
@@ -204,31 +204,29 @@ test('the feature menu runs the panic card through onPanic, with the palette\'s 
   }
   // Home's policy: the clips, the faculty index and the score weights open
   // from elsewhere; Atlas is filed under tools; the IG studio is the admin's.
-  const titles = (root) => findAll(root, (n) => n.props?.className === 'vmx-feature-card-title').map((n) => textOf(n).trim());
+  const titles = (root) => findAll(root, (n) => n.props?.className === 'vmx-quick-tile-label').map((n) => textOf(n).trim());
   const all = titles(inst.tree);
   for (const id of ['faculty', 'scores', 'ig-cards']) {
     const f = FEATURES.find((x) => x.id === id);
     assert.ok(!all.includes(f.label), `${f.label} is still on the student's Home menu`);
   }
-  // The clips stay on Home (the learn group previews four; expand it to see all).
-  const learnMore = findAll(findAll(inst.tree, (n) => n.props?.['data-category'] === 'learn')[0], (n) => n.props?.className === 'vmx-feature-more')[0];
-  if (learnMore) { learnMore.props.onClick(); inst.flush(); }
+  // Everything the student may open is drawn at once: nothing waits behind a second tap (5.358.0).
+  assert.equal(findAll(inst.tree, (n) => n.props?.['aria-expanded'] !== undefined).length, 0, 'a group is folded');
+  const allowed = visibleFeatures(FEATURES.filter((f) => !f.primary && !(homeMenuGroup(f) === 'learn' && f.rail === false)), { signedIn: false, scaffold: false, hasSupabase: true, selectedYear: 5 })
+    .filter((f) => homeMenuVisible(f, {}));
+  assert.deepEqual(cards.map((n) => n.props['data-feature']).sort(), allowed.map((f) => f.id).sort());
+  // The clips stay on Home.
   assert.ok(titles(findAll(inst.tree, (n) => n.props?.['data-category'] === 'learn')[0]).includes('คลิปย้อนหลัง'));
   const tools = findAll(inst.tree, (n) => n.props?.['data-category'] === 'tools')[0];
-  const toolsMore = findAll(tools, (n) => n.props?.className === 'vmx-feature-more')[0];
-  if (toolsMore) { toolsMore.props.onClick(); inst.flush(); }
-  const toolsAfter = findAll(inst.tree, (n) => n.props?.['data-category'] === 'tools')[0];
-  assert.ok(titles(toolsAfter).includes('Atlas สัตว์'), 'Atlas sits under tools');
+  assert.ok(titles(tools).includes('Atlas สัตว์'), 'Atlas sits under tools');
   const learnAfter = findAll(inst.tree, (n) => n.props?.['data-category'] === 'learn')[0];
   assert.ok(!titles(learnAfter).includes('Atlas สัตว์'), 'and not under learn');
   // The admin still gets the studio.
   const admin = mount(FeatureMenu, { setView: () => {}, signedIn: true, scaffold: false, hasSupabase: true, selectedYear: 5, isAdmin: true });
-  for (const group of findAll(admin.tree, (n) => n.props?.className === 'vmx-feature-more')) { group.props.onClick(); }
-  admin.flush();
   assert.ok(titles(admin.tree).includes('IG Card Studio'));
 });
 
-test('the quick grid is the kept learn group in owner order, seven tiles, each named like the menu card', async (t) => {
+test('the quick grid is the kept learn group in owner order, seven tiles, each named like the menu\'s own', async (t) => {
   t.after(sessionStorageStub());
   const { default: HomeQuickGrid } = await loadModule('src/components/HomeQuickGrid.jsx', { stubs });
   const views = [];
@@ -242,7 +240,7 @@ test('the quick grid is the kept learn group in owner order, seven tiles, each n
   assert.deepEqual(tiles.map((n) => n.props['data-feature']), ['vetwiki', 'library', 'reading-checklist', 'schedule', 'notes', 'pinboard', 'videos']);
   assert.equal(findAll(inst.tree, (n) => n.props?.['aria-expanded'] !== undefined).length, 0, 'nothing left to fold');
 
-  // A tile's accessible text is "label hint", exactly what the menu card reads as.
+  // A tile's accessible text is "label hint", exactly what the menu's tile reads as.
   const pinboard = tiles.find((n) => n.props['data-feature'] === 'pinboard');
   const pinFeature = FEATURES.find((f) => f.id === 'pinboard');
   assert.match(textOf(pinboard).replace(/\s+/g, ' ').trim(), new RegExp(`^${pinFeature.label} ${pinFeature.hint}$`));

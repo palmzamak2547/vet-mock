@@ -29,7 +29,8 @@ for (const { src } of Object.values(SUBJECT_COVERS)) {
   fs.mkdirSync(path.dirname(out), { recursive: true });
   await sharp(path.join(ROOT, 'public', src.replace(/^\//, '')))
     .resize(COVER_SMALL_PX, COVER_SMALL_PX, { fit: 'inside', kernel: 'lanczos3' })
-    .webp({ quality: 80, effort: 6 })
+    // 60 beside 80: no difference to the eye at twice the size, a sixth fewer bytes (5.358.0).
+    .webp({ quality: 60, alphaQuality: 90, effort: 6 })
     .toFile(out);
   wrote += 1;
 }
