@@ -996,6 +996,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-usermenu-trigger { min-height: var(--touch-min); padding: 6px 12px 6px 6px; border: 1px solid var(--clr-border); background: var(--clr-surface); color: var(--clr-ink); font-weight: 600; transition: background var(--dur-fast) var(--ease-out); }
 .vmx-usermenu-trigger[aria-expanded="true"] { background: var(--clr-surface-2); }
 .vmx-usermenu-face { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; background: var(--clr-surface-2); font-size: 14px; }
+.vmx-usermenu-face > img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .vmx-usermenu-name { width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
 .vmx-usermenu-level { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; padding: 8px 12px 10px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .vmx-usermenu-level-left { color: var(--clr-ink-soft); font-weight: 400; }
@@ -7734,6 +7735,15 @@ body.vmx-fullscreen .vmx-tools-fab { display: none !important; }
   .vmx-res-primary { max-width: none; box-shadow: none; }
 }
 
+/* A member's picture (Face.jsx): the ready-made one on its disc, the upload over it once it has arrived. */
+.vmx-face { position: relative; display: inline-grid; flex: none; place-items: center; width: var(--face); height: var(--face); border-radius: 50%; overflow: hidden; background: var(--clr-surface-2); font-size: calc(var(--face) * 0.56); line-height: 1; }
+.vmx-face > * { grid-area: 1 / 1; }
+.vmx-face > img { width: 100%; height: 100%; object-fit: cover; transition: opacity var(--dur) var(--ease-out); }
+.vmx-face[data-photo="coming"] > img { opacity: 0; }
+.vmx-member-face { display: inline-flex; flex: none; }
+button.vmx-member-face { padding: 6px; margin: -6px; border: 0; border-radius: 50%; background: none; cursor: zoom-in; }
+@media (prefers-reduced-motion: reduce) { .vmx-face > img { transition: none; } }
+
 /* The share sheet: the set as the friend gets it, then the ways out. */
 .vmx-set-card { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-bg); text-align: left; }
 .vmx-set-card-title { font-family: var(--vmx-display); font-size: 24px; font-weight: 700; line-height: var(--lh-heading); letter-spacing: 0; color: var(--clr-ink); }
@@ -7749,5 +7759,5 @@ body.vmx-fullscreen .vmx-tools-fab { display: none !important; }
 .vmx-send-race { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 0 0; border: 0; border-top: 1px solid var(--clr-border); background: none; color: var(--clr-ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 @media (max-width: 599px) {
   .vmx-sheet-overlay { align-items: flex-end; padding: 0; }
-  .vmx-sheet-overlay > .vmx-send-sheet { max-width: none; border-radius: var(--r-xl) var(--r-xl) 0 0; padding: 20px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .vmx-sheet-overlay > :is(.vmx-send-sheet, .vmx-photo-sheet) { max-width: none; border-radius: var(--r-xl) var(--r-xl) 0 0; padding: 20px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
 }

@@ -21,7 +21,7 @@
 //   • the profile hub (บัญชีและข้อมูล), the header menu, the palette
 // ============================================================
 
-import { shownName, shownPicture } from '../lib/public-display.js';
+import { shownName } from '../lib/public-display.js';
 import { useState, useEffect } from 'react';
 import {
   updatePassword,
@@ -40,6 +40,7 @@ import { thaiError } from '../lib/errors.js';
 import { passwordStrength } from '../lib/auth-utils.js';
 import BackBar from '../components/BackBar.jsx';
 import IdentityEditor from '../components/IdentityEditor.jsx';
+import OwnPhoto, { OwnPhotoNote } from '../components/OwnPhoto.jsx';
 import { confirmDialog } from '../lib/dialog.js';
 import { isSyntheticLineEmail } from '../lib/line-account.js';
 import { isAutoName, showsOnBoards } from '../lib/public-identity.js';
@@ -105,7 +106,6 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
   const publicName = profile?.username || '';
   const named = nameState(profile);
   const autoName = named === 'known' && isAutoName(publicName, email, user);
-  const picture = shownPicture(profile?.avatar_emoji);
 
   const reset = () => { setError(''); setInfo(''); };
 
@@ -353,7 +353,7 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
             {section !== 'identity' ? (
               <>
                 <div className="vmx-acct-id">
-                  <span className="vmx-hub-pic" aria-hidden="true">{picture}</span>
+                  <OwnPhoto user={user} profile={profile} size={72} onProfile={(next) => onIdentitySaved?.(next, { metaSaved: true })} />
                   <div className="vmx-acct-id-body">
                     <span className="vmx-hub-name">{named !== 'known' ? NAME_NOT_KNOWN[named] : autoName ? 'ยังไม่ได้ตั้งชื่อ' : shownName(publicName)}</span>
                     <span className="vmx-hub-meta">
@@ -362,11 +362,12 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
                     </span>
                   </div>
                 </div>
+                <OwnPhotoNote uid={user.id} />
                 {named === 'unread' ? (
                   <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={askForNameAgain}>ลองโหลดชื่ออีกครั้ง</button>
                 ) : (
                   <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" disabled={named !== 'known'} onClick={() => { reset(); setIdentitySaved(''); setSection('identity'); }}>
-                    แก้ไขชื่อ รูป และการแสดงบนกระดาน
+                    แก้ชื่อและการแสดงบนกระดาน
                   </button>
                 )}
                 {identitySaved && <p className="vmx-hub-saved is-on" role="status">{identitySaved}</p>}

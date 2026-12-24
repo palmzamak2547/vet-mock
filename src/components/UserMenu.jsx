@@ -12,12 +12,21 @@
 import { shownName, shownPicture } from '../lib/public-display.js';
 import { useState, useEffect, useRef } from 'react';
 import { useDropdownAnchor } from '../hooks/useDropdownAnchor.js';
+import { facePhoto } from '../hooks/useOwnFace.js';
 import NavIcon from './NavIcon.jsx';
 
 // `level` ({ level, total, pct, left }) is what the level chip read (XpChip): a ring round the picture on
 // every width, a line in the menu. `onAppearance` opens the theme panel, which has no button of its own on
 // a phone's sub-pages.
-export default function UserMenu({ profile, level = null, onLogout, onGroups, onLeaderboard, onAccount, onAppearance }) {
+// The picture is the one others see (hooks/useOwnFace.js), from this device, so it stands here in the first frame.
+function OwnPicture({ face, emoji }) {
+  const [bad, setBad] = useState('');
+  const src = facePhoto(face);
+  if (!src || src === bad) return shownPicture(emoji);
+  return <img src={src} alt="" decoding="sync" draggable={false} onError={() => setBad(src)} data-testid="header-photo" />;
+}
+
+export default function UserMenu({ profile, face = null, level = null, onLogout, onGroups, onLeaderboard, onAccount, onAppearance }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const triggerRef = useRef(null);
@@ -51,7 +60,7 @@ export default function UserMenu({ profile, level = null, onLogout, onGroups, on
         aria-label={`บัญชี ${shownName(profile.username)}`}
       >
         <span className="vmx-usermenu-face" style={level ? { '--vmx-level': `${level.pct}%` } : undefined}>
-          {shownPicture(profile.avatar_emoji)}
+          <OwnPicture face={face} emoji={profile.avatar_emoji} />
         </span>
         {/* Hidden below 600px (see styles.css): signed in with a long name on
             a phone, this pill pushed the study-context pills out of the row
@@ -93,10 +102,9 @@ export default function UserMenu({ profile, level = null, onLogout, onGroups, on
               <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)' }}>
                 บัญชีและข้อมูล
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 600, marginTop: 2 }}>
-                <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {shownPicture(profile.avatar_emoji)} {shownName(profile.username)}
-                </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 600, marginTop: 4 }}>
+                <span className="vmx-usermenu-face" aria-hidden="true"><OwnPicture face={face} emoji={profile.avatar_emoji} /></span>
+                <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{shownName(profile.username)}</span>
                 <span aria-hidden="true" style={{ color: 'var(--clr-ink-soft)', fontSize: 12 }}>›</span>
               </div>
               <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 3, textWrap: 'balance' }}>ชื่อ รูป การเข้าสู่ระบบ และข้อมูลของคุณ</div>
@@ -106,8 +114,9 @@ export default function UserMenu({ profile, level = null, onLogout, onGroups, on
               <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)' }}>
                 บัญชีและข้อมูล
               </div>
-              <div style={{ fontSize: 14, fontWeight: 600, marginTop: 2 }}>
-                {shownPicture(profile.avatar_emoji)} {shownName(profile.username)}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 600, marginTop: 4 }}>
+                <span className="vmx-usermenu-face" aria-hidden="true"><OwnPicture face={face} emoji={profile.avatar_emoji} /></span>
+                <span>{shownName(profile.username)}</span>
               </div>
             </div>
           )}

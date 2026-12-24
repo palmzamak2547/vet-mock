@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { reportFailure } from '../lib/report-failure.js';
+import { keepOwnFace, setViewer } from '../lib/own-face.js';
 import { hasSupabase, hasSavedSession, hasAuthRedirectInUrl, getSupabase, storedAuthSession, restoreSignInDestination } from '../lib/supabase.js';
 
 // useAuth() — returns { user, profile, setProfile, loading, isSignedIn }.
@@ -67,6 +68,8 @@ export function useAuth() {
     const prevId = userIdRef.current;
     const nextId = nextUser?.id ?? null;
     userIdRef.current = nextId;
+    // The name and picture this device holds for the account are drawn with it, and leave with it.
+    setViewer(nextId);
     setUser((prev) => (sameAuthUser(prev, nextUser) ? prev : nextUser));
     if (prevId !== nextId) {
       // Keep the catalogue module lazy. Its access record and live worker
@@ -294,6 +297,11 @@ export function useAuth() {
 
     return () => { cancelled = true; stopWaiting?.(); };
   }, [userId, profileRefresh]);
+
+  // The next visit opens with this name and picture (own-face.js), not with the stand-in while the row is read.
+  useEffect(() => {
+    if (profile && profile.id === userId && !profile.unread && profile.created_at) keepOwnFace(userId, { name: profile.username, emoji: profile.avatar_emoji });
+  }, [profile, userId]);
 
   return { user, profile, setProfile: keepProfile, loading, isSignedIn: !!user };
 }

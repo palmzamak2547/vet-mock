@@ -1,4 +1,5 @@
-import { shownName, shownPicture } from '../lib/public-display.js';
+import { shownName } from '../lib/public-display.js';
+import MemberFace from './MemberFace.jsx';
 import { SUBJECTS } from '../data/questions.js';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -24,8 +25,8 @@ export default function BoardRow({ row, index, mine = false }) {
           {MEDALS[index] || index + 1}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', gap: 6, fontFamily: 'var(--vmx-display)', fontWeight: 600, fontSize: 17, lineHeight: 1.4 }}>
-            <span style={{ flexShrink: 0 }}>{shownPicture(row.profiles?.avatar_emoji)}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--vmx-display)', fontWeight: 600, fontSize: 17, lineHeight: 1.4 }}>
+            <MemberFace id={row.user_id} name={row.profiles?.username} emoji={row.profiles?.avatar_emoji} />
             <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
               {shownName(row.profiles?.username, 'ไม่ระบุชื่อ')}
               {mine && ' '}{mine && <span style={{ fontSize: 14, color: 'var(--clr-sage-text)', fontStyle: 'italic', whiteSpace: 'nowrap' }}>(คุณ)</span>}

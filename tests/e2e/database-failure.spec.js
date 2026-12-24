@@ -129,7 +129,7 @@ test('a name that could not be read is not called unset, and a tap reads it agai
   state.failing = false;
   await hub.click();
   await expect(hub).toContainText('ping_vet');
-  await expect(hub).toContainText('🐴');
+  await expect(page.getByTestId('hub-photo')).toContainText('🐴');
 });
 
 test('a list that could not be read has no count beside it', async ({ page, context }) => {

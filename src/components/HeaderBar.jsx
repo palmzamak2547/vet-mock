@@ -41,6 +41,7 @@ import Wordmark from './Wordmark.jsx';
 import { phaseLabel, unsplitNotice } from '../lib/current-phase.js';
 import { streakShown } from '../hooks/utils.js';
 import { useHeaderScroll } from '../hooks/useHeaderScroll.js';
+import { useOwnFace } from '../hooks/useOwnFace.js';
 import { readBack, subscribeBack, takeBack } from '../lib/header-back.js';
 import { readDesign, subscribeDesign } from '../lib/design-preference.js';
 
@@ -87,6 +88,7 @@ export default function HeaderBar({
   // rail and hides the round search button there, so Home on a phone has
   // one search affordance, not two; every other screen keeps the button.
   const isHome = view === 'home';
+  const face = useOwnFace(user?.id || null, 'settled');
 
   // The new design's bar stays on screen, so it carries the way back and, once
   // it has scrolled away, the page's title. The classic one scrolls off with
@@ -239,9 +241,10 @@ export default function HeaderBar({
           <UserMenu
             level={level}
             onAppearance={() => askTheme((n) => n + 1)}
-            // While the profile row loads: never the email's local part, which
-            // for a Chula address is the student number.
-            profile={profile || { username: 'นิสิต', avatar_emoji: '🐾' }}
+            face={face}
+            // While the profile row loads: the name and picture this device last showed for the account, else
+            // the stand-in; never the email's local part, which for a Chula address is the student number.
+            profile={profile || { username: face?.name || 'นิสิต', avatar_emoji: face?.emoji || '🐾' }}
             onLogout={handleSignOut}
             onGroups={() => setView('groups')}
             onLeaderboard={() => setView('leaderboard-global')}

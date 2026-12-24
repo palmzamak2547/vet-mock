@@ -298,7 +298,7 @@ function buildStaticItems(ownerId, notes) {
       type: 'flashcard',
       payload: card,
       label: trunc(card.front),
-      hint: 'การ์ดของฉัน',
+      hint: 'แฟลชการ์ดของฉัน',
       kw: (card.front + ' ' + back).toLowerCase(),
     });
   }
@@ -474,7 +474,7 @@ const GROUP_META = {
   summary:      { label: 'สรุปคลิป',        icon: 'video' },
   instructor:   { label: 'อาจารย์',         icon: 'user' },
   question:     { label: 'ข้อสอบ',          icon: 'practice' },
-  flashcard:    { label: 'การ์ดของฉัน',     icon: 'repeat' },
+  flashcard:    { label: 'แฟลชการ์ดของฉัน',     icon: 'repeat' },
   'q-note':     { label: 'โน้ตของฉัน',      icon: 'note' },
 };
 const ACTION_ICON = { home: 'home', profile: 'user', bookmarks: 'bookmark', event: 'sun' };

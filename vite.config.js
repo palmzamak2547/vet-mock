@@ -108,6 +108,10 @@ export default defineConfig({
         atlas: fileURLToPath(new URL('./atlas.html', import.meta.url)),
       },
       output: {
+        // A chunk named below holds the files named for it and nothing else. Without this it also took every file those
+        // import that has no chunk of its own: the round face pulled the first load's own files into a chunk the Atlas
+        // then had to fetch, 8.5 KB.
+        onlyExplicitManualChunks: true,
         manualChunks(id) {
           // Vite's preload helper is imported by every chunk that lazy-loads.
           // Unclaimed, Rollup filed it inside data-video-summaries-barrel, so
@@ -131,6 +135,10 @@ export default defineConfig({
           // and one name in the list of files the first load carries. The same rule: no static import, but of a file in the first load.
           // The rungs of the practice ladder are here too: the first load needs only the gentle order (lib/gentle-order.js).
           if (/src\/(lib\/(api-auth|install-guide|practice-ladder|family\/hand-file)\.js|components\/DecideLines\.jsx)/.test(id)) return 'view-helpers'
+          // The round face and what is drawn with it: the profile, the cards, the boards and the race room each asked for them one by one.
+          if (/src\/(components\/(Face|MemberFace|OwnPhoto)\.jsx|lib\/photo-send\.js)/.test(id)) return 'faces'
+          // The way back and the piece that puts it in the header's bar: no page uses one without the other.
+          if (/src\/(components\/BackBar\.jsx|hooks\/useBackInBar\.js)/.test(id)) return 'back-bar'
           if (id.includes('node_modules')) {
             if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'vendor-atlas'
             // Runtime schemas are only needed when importing JSON in two lazy
@@ -186,6 +194,10 @@ export default defineConfig({
           // Splitting each into its own chunk lets the browser fetch them
           // in parallel over HTTP/2 (~6 simultaneous) and improves cache
           // granularity — editing 1 subject's Qs won't re-download the rest.
+          // The drawings of a bank go with the bank: each bank's chunk has to stand alone (data/questions.js importBank).
+          if (id.includes('src/data/images-com4.js')) return 'data-q-com4'
+          if (id.includes('src/data/images-com.js')) return 'data-q-com3'
+          if (id.includes('src/data/images.js')) return 'data-q-part1'
           if (id.includes('questions-com3-special')) return 'data-q-com3-special'
           if (id.includes('questions-com3')) return 'data-q-com3'
           if (id.includes('questions-com4')) return 'data-q-com4'

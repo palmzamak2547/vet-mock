@@ -265,7 +265,9 @@ test('the identity card edits in place and confirms in place', async ({ page, co
   await editor.getByRole('button', { name: 'บันทึก', exact: true }).click();
 
   await expect(page.getByTestId('hub-identity')).toContainText('ping_vet');
-  await expect(page.getByTestId('hub-identity')).toContainText('🐴');
+  // The picture is a button of its own beside the name.
+  await expect(page.getByTestId('hub-photo')).toContainText('🐴');
+  await expect(menu(page)).toContainText('🐴');
   await expect(page.locator('.vmx-hub-saved')).toHaveText('บันทึกแล้ว เพื่อนเห็นแบบนี้ตั้งแต่ตอนนี้');
   await expect(page.getByTestId('hub-identity')).toBeFocused();
   expect(state.writes.find((w) => w.to === 'profiles').body).toEqual({ username: 'ping_vet', avatar_emoji: '🐴' });
@@ -283,5 +285,5 @@ test('a student who chose not to appear is told so on the board and on the hub',
   await notice.getByRole('button', { name: 'เปลี่ยนที่โปรไฟล์' }).click();
   await expect(page.locator('.vmx-hero h1')).toHaveText('โปรไฟล์');
   await expect(page.getByTestId('hub-standing')).toContainText('คุณเลือกไม่แสดงบนกระดาน');
-  await expect(page.getByTestId('hub-identity')).toContainText('ไม่แสดงบนกระดานอันดับ');
+  await expect(page.locator('.vmx-hub-id').getByRole('button', { name: 'ไม่แสดงบนกระดานอันดับ' })).toBeVisible();
 });

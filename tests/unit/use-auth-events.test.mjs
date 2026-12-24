@@ -139,7 +139,7 @@ function fakeSupabase(initialUser) {
         eq: (_col, value) => { id = value; return query; },
         maybeSingle: async () => {
           calls.profile.push(id);
-          return { data: { id, username: `user-${id}`, avatar_emoji: '🐾' } };
+          return { data: { id, username: `user-${id}`, avatar_emoji: '🐾', created_at: '2026-09-01T00:00:00Z' } };
         },
       };
       return query;
@@ -168,26 +168,28 @@ function mountHook(fake, { savedSession, held = () => null, redirect = false, ge
   const hookNames = reactImport[1].split(',').map((s) => s.trim()).filter(Boolean);
   const body = source.replace(/^import .*$/gm, '').replace(/^export /gm, '');
 
+  // What the hook tells the device's own-face record (src/lib/own-face.js).
+  const faces = { viewers: [], kept: [] };
   let useAuth = null;
   const host = createHookHost(() => useAuth());
   for (const name of hookNames) assert.ok(host.react[name], `the hook host implements ${name}`);
   useAuth = new Function(
-    ...hookNames, 'hasSupabase', 'hasSavedSession', 'hasAuthRedirectInUrl', 'getSupabase', 'storedAuthSession', 'window', 'document',
+    ...hookNames, 'hasSupabase', 'hasSavedSession', 'hasAuthRedirectInUrl', 'getSupabase', 'storedAuthSession', 'setViewer', 'keepOwnFace', 'window', 'document',
     `${body}\nreturn useAuth;`,
-  )(...hookNames.map((name) => host.react[name]), true, () => savedSession, () => redirect, getSupabase, held, win, doc);
+  )(...hookNames.map((name) => host.react[name]), true, () => savedSession, () => redirect, getSupabase, held, (id) => { faces.viewers.push(id); }, (id, kept) => { faces.kept.push([id, kept]); }, win, doc);
   host.mount();
-  return { host, win, doc, libraryEvents };
+  return { host, win, doc, libraryEvents, faces };
 }
 
 // The boot counts are pinned in their own test below, so a regression there
 // cannot hide what each of the other tests is about.
 async function mountSignedIn(user) {
   const fake = fakeSupabase(user);
-  const { host, win, libraryEvents } = mountHook(fake, { savedSession: true });
+  const { host, win, libraryEvents, faces } = mountHook(fake, { savedSession: true });
   await settle();
   assert.equal(host.result.user?.id, user.id, 'precondition: the saved session hydrated');
   assert.equal(host.result.profile?.id, user.id, 'precondition: the profile loaded');
-  return { host, fake, win, libraryEvents };
+  return { host, fake, win, libraryEvents, faces };
 }
 
 test('a saved session hydrates with one profile read and leaves the catalogue alone', async () => {
@@ -347,6 +349,26 @@ test('switching accounts swaps the user, the profile and the library', async () 
   assert.equal(host.result.profile?.id, 'bob', 'never the previous account\'s profile');
   assert.equal(fake.calls.profile.at(-1), 'bob');
   assert.equal(libraryEvents.length, 1);
+});
+
+test('the device is told whose name and picture it may keep, at every change of account', async () => {
+  const { host, fake, faces } = await mountSignedIn(makeUser('alice'));
+  assert.equal(faces.viewers.at(-1), 'alice');
+  fake.emit('SIGNED_IN', makeUser('bob'));
+  await settle();
+  assert.equal(faces.viewers.at(-1), 'bob');
+  fake.emit('SIGNED_OUT', null);
+  await settle();
+  assert.equal(host.result.user, null);
+  assert.equal(faces.viewers.at(-1), null, 'signed out: the copy goes');
+  assert.deepEqual([...new Set(faces.kept.map(([id]) => id))], ['alice', 'bob']);
+  for (const [id, kept] of faces.kept) assert.equal(kept.name, `user-${id}`, 'a name is only ever kept under its own account');
+});
+
+test('a guest visit says that nobody is signed in, so a copy left behind goes too', async () => {
+  const { faces } = mountHook(fakeSupabase(null), { savedSession: false });
+  await settle();
+  assert.deepEqual(faces.viewers, [null]);
 });
 
 test('USER_UPDATED refreshes the user and the profile, and leaves the library alone', async () => {

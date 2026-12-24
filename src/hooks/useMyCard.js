@@ -3,7 +3,8 @@
 // left or the network is gone; a signed-in student's style is then saved for
 // classmates (lib/card-style-remote.js) and the status says how that went.
 // A device that has no copy yet takes the account's saved one, if any.
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useOwnFace } from './useOwnFace.js';
 import { CARD_CHANGE_EVENT, cardKey, encodeCard, readCard, readLocalCard, writeLocalCard } from '../lib/card-style.js';
 import { fetchCardStyles, saveCardStyle } from '../lib/card-style-remote.js';
 
@@ -65,21 +66,9 @@ export function useMyCard(user) {
   return { card: readCard(token), token, status, save, retry, key: cardKey(userId) };
 }
 
-/** The student's own uploaded picture ({ url, state }), or null. The picture library loads on demand, as it does
- *  on the profile page, and the picture is read again when one changes anywhere in the app. */
+/** The student's own uploaded picture ({ url, state }), or null: the copy on this device (hooks/useOwnFace.js),
+ *  so the card stands with it from the first frame and follows when it is changed anywhere in the app. */
 export function useOwnPicture(userId) {
-  const [mine, setMine] = useState(null);
-  useEffect(() => {
-    if (!userId) { setMine(null); return undefined; }
-    let live = true;
-    let stop = null;
-    import('../lib/profile-picture.js').then((lib) => {
-      if (!live) return;
-      const readMine = () => lib.picturesFor([userId]).then((found) => { if (live) setMine(found?.[userId] || null); }, () => {});
-      stop = lib.onPicturesChanged(readMine);
-      readMine();
-    }, () => {});
-    return () => { live = false; if (typeof stop === 'function') stop(); };
-  }, [userId]);
-  return mine;
+  const face = useOwnFace(userId || null, 'settled');
+  return useMemo(() => (face?.src ? { url: face.src, state: face.state || 'none' } : null), [face]);
 }

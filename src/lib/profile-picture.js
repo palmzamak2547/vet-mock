@@ -5,8 +5,11 @@
 // reads where they acted. The server judges the bytes and redraws the picture;
 // nothing here is trusted for that. Links to pictures are minted per signed-in
 // member and live for minutes, so they are kept only in memory, for as long as
-// they are valid, and never in storage.
+// they are valid, and never in storage. The student's own picture (the pixels,
+// not a link) is kept on their device by own-face.js, so it is there in the
+// first frame; readOwnPicture() below keeps that copy true.
 import { authHeader } from './api-auth.js';
+import { keepOwnFace, ownFace, tryOwnPicture, viewerId, MAX_SRC } from './own-face.js';
 
 export const SHRINK_TO = 512;
 export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
@@ -14,6 +17,9 @@ export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
 // answer with no link (no picture, or a failure) is asked again after this.
 const LINK_MARGIN_MS = 60 * 1000;
 const NO_LINK_LIFE_MS = 4 * 60 * 1000;
+// How long the device's copy of the student's own picture stands before the header asks whether it is still
+// the one (it may have been changed on another device). The profile page asks each time it opens.
+export const OWN_LIFE_MS = 30 * 60 * 1000;
 /** How long to keep a link. Counted from this device's clock with the seconds
  *  the server says are left (expiresIn), so a clock that is off does not keep a
  *  dead link or re-ask at once; expiresAt is the fallback for an older answer. */
@@ -28,6 +34,7 @@ export function keepUntil(answer, now) {
 export const PICTURE_WORDS = Object.freeze({
   uploading: 'กำลังอัปโหลดรูป',
   saved: 'ใช้รูปนี้แล้ว เพื่อนในจุฬาที่เข้าสู่ระบบเห็นรูปนี้',
+  removing: 'กำลังลบรูป',
   removed: 'ลบรูปแล้ว กลับไปใช้รูปสำเร็จรูป',
   too_large: 'รูปนี้ใหญ่เกิน 2 MB เลือกรูปที่เล็กกว่านี้',
   too_many_pixels: 'รูปนี้ใหญ่เกินไป เลือกรูปที่เล็กกว่านี้',
@@ -95,7 +102,7 @@ async function asBase64(blob) {
   return btoa(text);
 }
 
-/** @type {Map<string, { url: string | null, state: string, until: number }>} */
+/** @type {Map<string, { url: string | null, state: string, id?: string | null, failed?: boolean, until: number }>} */
 const links = new Map();
 const listeners = new Set();
 const announce = () => listeners.forEach((fn) => fn());
@@ -140,18 +147,30 @@ async function call(method, query = '', body) {
   return { ok: true, data };
 }
 
-/** Shrinks, sends and keeps the student's new picture. */
-export async function uploadPicture(file, userId) {
+const dataUrl = async (blob) => `data:${blob.type};base64,${await asBase64(blob)}`;
+
+/**
+ * Sends the student's new picture and keeps it. `file` is a chosen file (shrunk here) or, with `ready`, the
+ * square the student framed. `small` is the same picture at the size the app draws: it stands everywhere at
+ * once while the other travels, and what was there before comes back if the server does not take it.
+ */
+export async function uploadPicture(file, userId, { ready = false, small = null } = {}) {
   let blob;
   try {
-    blob = await shrinkPicture(file);
+    blob = ready ? file : await shrinkPicture(file);
   } catch (error) {
     return { ok: false, problem: /** @type {any} */ (error)?.code || 'not_picture' };
   }
+  const src = small ? await dataUrl(small) : null;
+  if (src) tryOwnPicture(userId, src);
   await sameViewer();
   const sent = await call('POST', '', `b64:${await asBase64(blob)}`);
-  if (!sent.ok) return sent;
-  links.set(userId, { url: sent.data.url || null, state: 'shown', until: keepUntil(sent.data, Date.now()) });
+  if (!sent.ok) { tryOwnPicture(userId, null); return sent; }
+  const row = { url: sent.data.url || null, state: 'shown', id: sent.data.id || null };
+  links.set(userId, { ...row, until: keepUntil(sent.data, Date.now()) });
+  if (src) keepOwnFace(userId, { src, id: row.id, state: 'shown', at: Date.now() });
+  else await copyOwnPicture(userId, row);
+  tryOwnPicture(userId, null);
   announce();
   return { ok: true };
 }
@@ -161,6 +180,7 @@ export async function removePicture(userId) {
   const done = await call('DELETE');
   if (!done.ok) return done;
   links.set(userId, { url: null, state: 'none', until: Date.now() + NO_LINK_LIFE_MS });
+  keepOwnFace(userId, { src: null, id: null, state: 'none', at: Date.now() });
   announce();
   return { ok: true };
 }
@@ -187,14 +207,70 @@ export async function picturesFor(ids) {
     // again on every redraw: the next try comes when these entries expire.
     for (const id of chunk) {
       const row = got.ok ? got.data.pictures?.[id] : null;
-      links.set(id, { url: row?.url || null, state: row?.state || 'none', until: keepUntil(row, now) });
+      links.set(id, { url: row?.url || null, state: row?.state || 'none', id: row?.id || null, failed: !got.ok, until: keepUntil(row, now) });
     }
   }
-  /** @type {Record<string, { url: string | null, state: string }>} */
+  /** @type {Record<string, { url: string | null, state: string, id?: string | null, failed?: boolean }>} */
   const out = {};
   for (const id of wanted) {
     const known = links.get(id);
-    if (known) out[id] = { url: known.url, state: known.state };
+    if (known) out[id] = { url: known.url, state: known.state, id: known.id || null, ...(known.failed ? { failed: true } : {}) };
   }
   return out;
+}
+
+// ── One row at a time ───────────────────────────────────────────────────────
+// A board, a thread of comments or a room draws each member by themselves (Face.jsx). What they ask for in
+// the same moment goes out as one request.
+let waiting = new Set();
+let timer = 0;
+/** The picture of one account as far as it is known now, or null. */
+export const pictureNow = (id) => {
+  const known = links.get(id);
+  return known && known.until > Date.now() ? known : null;
+};
+export function wantPicture(id) {
+  if (!id || pictureNow(id)) return;
+  waiting.add(id);
+  if (timer) return;
+  timer = window.setTimeout(() => {
+    const ids = [...waiting];
+    waiting = new Set();
+    timer = 0;
+    picturesFor(ids).then(announce, () => {});
+  }, 40);
+}
+
+// ── The student's own picture ───────────────────────────────────────────────
+async function copyOwnPicture(uid, row) {
+  try {
+    const response = await fetch(row.url);
+    const blob = await response.blob();
+    if (!response.ok || !/^image\/(?:webp|jpeg|png)$/.test(blob.type) || blob.size * 1.4 > MAX_SRC) return false;
+    keepOwnFace(uid, { src: await dataUrl(blob), id: row.id || null, state: row.state, at: Date.now() });
+    return true;
+  } catch { return false; }
+}
+
+let reading = null;
+/**
+ * Keeps the device's copy of the student's own picture true. Asks the server only when the copy is old, or
+ * `now` is set (the profile page opening); the picture itself is fetched only when it is another one. A
+ * failed ask changes nothing: the copy that is there stays.
+ */
+export function readOwnPicture(uid, { now = false } = {}) {
+  if (!uid || uid !== viewerId()) return Promise.resolve();
+  const age = Date.now() - (ownFace(uid)?.at || 0);
+  if (!now && age >= 0 && age < OWN_LIFE_MS) return Promise.resolve();
+  reading ||= (async () => {
+    // Asked for by hand, an answer older than a minute is not good enough: another device may have a new one.
+    if (now && age > 60 * 1000) links.delete(uid);
+    const row = (await picturesFor([uid]))[uid];
+    if (!row || row.failed || ownFace(uid)?.busy) return;
+    const held = ownFace(uid);
+    if (!row.url) keepOwnFace(uid, { src: null, id: null, state: row.state, at: Date.now() });
+    else if (row.id && row.id === held?.id && held?.src) keepOwnFace(uid, { state: row.state, at: Date.now() });
+    else await copyOwnPicture(uid, row);
+  })().finally(() => { reading = null; });
+  return reading;
 }

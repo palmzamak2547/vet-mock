@@ -144,7 +144,7 @@ test('a LINE-only account never sees its placeholder address or a password form'
   assert.ok(!acct.calls.includes('requestReauthOtp'), 'no code is mailed to the placeholder');
 
   // Editing the profile does not prefill the username with line_<sub>.
-  const edit = buttons(inst.tree).find((b) => /^แก้ไข/.test(textOf(b).trim()));
+  const edit = buttons(inst.tree).find((b) => /^แก้ชื่อ/.test(textOf(b).trim()));
   click(inst, edit);
   assert.equal(byId(inst.tree, 'vmx-account-username').props.value, '', 'the placeholder local part is not offered as a username');
   assert.ok(!shown().includes(LINE_SUB));
