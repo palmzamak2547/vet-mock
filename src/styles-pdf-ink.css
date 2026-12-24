@@ -83,6 +83,9 @@ body.vmx-reading .vmx-main { max-width: 100%; }
 .vmx-pdf-column { width: max-content; min-width: 100%; padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
 .vmx-pdf-stage { position: relative; box-sizing: border-box; transform-origin: 0 0; }
 .vmx-pdf-page { position: relative; margin-inline: auto; background: white; line-height: 0; box-shadow: 0 1px 6px rgb(0 0 0 / .28); contain: size layout style; }
+/* The browser keeps a scrolled place by holding on to something on the screen. Held by the number under a page, the
+   deck moved a pixel when the number's font arrived: only whole pages may be held. */
+.vmx-pdf-page > * { overflow-anchor: none; }
 .vmx-pdf-page.has-layer { z-index: 1; } /* what is held may reach over the next page */
 .vmx-pdf-sheet { position: absolute; inset: 0; }
 /* A finger on the ink scrolls the frame, or writes. A pen near the glass always writes: the frame lets go of it. */

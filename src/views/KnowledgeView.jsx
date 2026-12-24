@@ -32,7 +32,7 @@ import {
   listTopics, loadTopic, provenanceSummary, resolveSource,
   REVIEW_LABEL,
 } from '../lib/vetwiki/runtime.js';
-import { articleCitations, citationText, reviewHistory } from '../lib/vetwiki/cite.js';
+import { articleCitations, citationRest, citationText, reviewHistory } from '../lib/vetwiki/cite.js';
 import { isTopicRead, setTopicRead, topicProgressKey } from '../lib/study-progress.js';
 import { hasTermGlossary, loadTermGlossary } from '../lib/vetwiki/term-glossary.js';
 import { SectionEvidence, SourceList } from '../components/WikiEvidence.jsx';
@@ -230,7 +230,7 @@ function ProvenancePanel({ prov, history, sections, atHistory, onJump, onClose }
                   {s.url
                     ? <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-ocean-text)' }}>{citationText(s)}</a>
                     : <span>{citationText(s)}</span>}
-                  <span style={{ color: 'var(--clr-ink-soft)' }}>, {s.organization}</span>
+                  {citationRest(s).length > 0 && <span style={{ color: 'var(--clr-ink-soft)' }}>{`, ${citationRest(s).join(', ')}`}</span>}
                 </div>
               ))}
             </div>

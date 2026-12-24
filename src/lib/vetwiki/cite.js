@@ -99,6 +99,13 @@ export function citationText(src) {
   return String(src?.citation || src?.title || '');
 }
 
+/** What a citation line still lacks: organisation and year where the registry has
+ *  no citation, nothing where it has one. A citation names both already, so
+ *  repeating the organisation after it read "WHO. 2024., WHO" (5.347.0). */
+export function citationRest(src) {
+  return src?.citation ? [] : [src?.organization, src?.year].filter(Boolean).map(String);
+}
+
 /** "WOAH 2023": the short name and the year, where the registry has one. */
 export function sourceChipLabel(src) {
   const name = sourceShortName(src);
