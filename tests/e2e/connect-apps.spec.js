@@ -77,14 +77,11 @@ test('the exam timetable: a computer follows it whole in each calendar', async (
   await expect(card.getByRole('link', { name: 'Outlook' })).toHaveAttribute('href', new RegExp(`addfromweb\\?url=${encodeURIComponent(FEED).replace(/[?.]/g, '\\$&')}`));
 });
 
-test('the exam timetable on a phone: one tap for Apple, paper by paper for Google', async ({ page, isMobile, browserName }) => {
+test('the exam timetable on an iPhone: one tap for Apple, paper by paper for Google', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a phone');
   await open(page);
   const card = examCard(page);
-  // An iPhone has Apple's calendar, an Android phone does not.
-  const apple = card.getByRole('link', { name: 'Apple Calendar' });
-  if (browserName === 'webkit') await expect(apple).toHaveAttribute('href', FEED.replace('https:', 'webcal:'));
-  else await expect(apple).toHaveCount(0);
+  await expect(card.getByRole('link', { name: 'Apple Calendar' })).toHaveAttribute('href', FEED.replace('https:', 'webcal:'));
   await card.getByRole('button', { name: 'Google Calendar' }).click();
   const papers = card.getByRole('link', { name: /^เพิ่ม .* ลง Google Calendar$/ });
   expect(await papers.count()).toBeGreaterThan(0);
@@ -96,6 +93,19 @@ test('the exam timetable on a phone: one tap for Apple, paper by paper for Googl
   await expect(card.getByText(/วิชาที่เพิ่มตรงนี้ไม่เปลี่ยนตามเมื่อตารางสอบเปลี่ยน/)).toBeVisible();
   // A link drawn as a button is a button, with no line under its word.
   expect(await papers.first().evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe('none');
+});
+
+test('an Android phone is not offered the calendar it does not have', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a phone');
+  await page.addInitScript(() => {
+    const say = (name, value) => Object.defineProperty(Navigator.prototype, name, { configurable: true, get: () => value });
+    say('userAgent', 'Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36');
+    say('platform', 'Linux armv81');
+  });
+  await open(page);
+  const card = examCard(page);
+  await expect(card.getByRole('button', { name: 'Google Calendar' })).toBeVisible();
+  await expect(card.getByRole('link', { name: 'Apple Calendar' })).toHaveCount(0);
 });
 
 test('in English the whole page is English', async ({ page, isMobile }) => {
