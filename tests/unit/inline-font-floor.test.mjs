@@ -15,7 +15,6 @@ const ROOT = new URL('../../', import.meta.url);
 
 const BUDGET = {
   'src/components/DiagramLabelDrill.jsx': 1,
-  'src/components/ErrorBoundary.jsx': 1,
   'src/components/ImageOcclusionCard.jsx': 2,
   'src/components/MochiVoice.jsx': 3,
   'src/components/OSCEDrill.jsx': 2,

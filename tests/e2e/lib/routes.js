@@ -66,7 +66,7 @@ export function readScreen() {
     landing: !!document.querySelector('.lp-root main#lp-main'),
     view: document.querySelector('#main')?.getAttribute('data-view') || null,
     authCard: !!document.getElementById('vmx-auth-required-title'),
-    errorCard: /หน้านี้ขัดข้อง|This page crashed/.test(main?.innerText || ''),
+    errorCard: /หน้านี้(ขัดข้อง|ยังมาไม่ครบ|ยังเปิดแบบออฟไลน์ไม่ได้)|This page crashed|Part of this page hasn't arrived/.test(main?.innerText || ''),
     loading,
   };
 }

@@ -64,14 +64,14 @@ test('a missing view chunk offers an explicit retry on a narrow screen without a
   await page.setViewportSize({ width: 320, height: 740 });
   await page.route(/\/assets\/AboutView-[^/]+\.js/, route => route.abort());
   await page.goto('/app/about');
-  await expect(page.getByRole('heading', { name: 'หน้านี้ขัดข้อง', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'โหลดหน้านี้ใหม่', exact: true })).toBeVisible();
-  // The card follows the connection: offline it says why, back online it says the reload will work.
+  await expect(page.getByRole('heading', { name: 'หน้านี้ยังมาไม่ครบ', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'ลองอีกครั้ง', exact: true })).toBeVisible();
+  // The card follows the connection: offline it says why, back online it asks for the page again by itself.
   await page.context().setOffline(true);
-  await expect(page.getByText(/ยังไม่ได้ต่ออินเทอร์เน็ต/)).toBeVisible();
+  await expect(page.getByText('หน้านี้จะเปิดเองเมื่อต่ออินเทอร์เน็ต')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'หน้านี้ยังเปิดแบบออฟไลน์ไม่ได้', exact: true })).toBeVisible(); // not broken: not on this phone yet
   await page.context().setOffline(false);
-  await expect(page.getByText(/ต่ออินเทอร์เน็ตแล้ว กดโหลดใหม่/)).toBeVisible();
+  await expect(page.getByText(/สัญญาณหลุดระหว่างโหลด/)).toBeVisible();
   expect(await page.evaluate(() => performance.getEntriesByType('navigation')[0].type)).toBe('navigate');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   await page.screenshot({ path: testInfo.outputPath('chunk-retry-mobile.png') });

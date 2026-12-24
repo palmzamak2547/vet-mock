@@ -6,14 +6,25 @@
 // URL (importFresh) before anything is shown, and `.retry()` swaps in a new
 // lazy() for a boundary that offers the student another try.
 //
+// The boundary that caught the failure finds the part by its error (lostPart)
+// and fetches it behind the card: the card leaves once the part is here, never
+// for a try that fails too. A boundary that goes away forgets the failure, so
+// the next visit starts afresh.
+//
 // A part a page cannot work without renders under the page's boundary, which
-// says what failed and offers a reload. An optional part also renders inside
+// says what failed and offers another try. An optional part also renders inside
 // <OptionalFeature>, so its failure is reported through client diagnostics
 // and the rest of the screen stays. tests/unit/lazy-guard.test.mjs refuses a
 // bare lazy() anywhere else in src/.
 
 import { createElement, lazy } from 'react';
 import { importFresh } from './chunk-error.js';
+
+// The error React hands the boundary is the one the download rejected with.
+const lost = new WeakMap();
+
+/** The part whose download failed with this error: `again()` fetches it, `forget()` lets it be asked for anew. */
+export const lostPart = (error) => lost.get(error);
 
 /**
  * @param {() => Promise<any>} importView  the dynamic import()
@@ -31,7 +42,19 @@ export function lazyWithRetry(importView, pick = (mod) => mod) {
     }
     return pending;
   };
-  const make = () => lazy(() => importFresh(load, { source: importView, fits: (mod) => Boolean(pick(mod)?.default) }).then(pick));
+  const get = () => importFresh(load, { source: importView, fits: (mod) => Boolean(pick(mod)?.default) }).then(pick);
+  const make = () => {
+    const view = lazy(() => get().catch((error) => {
+      // A part that is on the screen by now is left alone: another type in its place would mount it anew.
+      const put = (next) => { if (Current === view) Current = next(); };
+      lost.set(error, {
+        again: () => get().then((mod) => put(() => mod.default)),
+        forget: () => { lost.delete(error); put(make); },
+      });
+      throw error;
+    }));
+    return view;
+  };
   let Current = make();
   function Retryable(props) { return createElement(Current, props); }
   Retryable.prefetch = () => {

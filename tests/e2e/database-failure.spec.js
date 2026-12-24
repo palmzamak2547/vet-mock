@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.js';
+import { test, expect, PAGE_CARD } from './fixtures.js';
 import { connectedOnly } from './lib/connected.js';
 
 // When the database answers 500, a signed-in student is told the account could
@@ -74,7 +74,7 @@ async function openFailing(page, context, path) {
   // The line above the header says the account was not reached and offers a retry.
   const syncRetry = page.getByRole('button', { name: 'ลองซิงก์อีกครั้ง', exact: true });
   await expect(syncRetry).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole('heading', { name: 'หน้านี้ขัดข้อง', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: PAGE_CARD })).toHaveCount(0);
   return { state, syncRetry };
 }
 
