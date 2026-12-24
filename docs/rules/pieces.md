@@ -12,6 +12,7 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 | An icon | `src/components/NavIcon.jsx` | Line icons by `name`. No emoji as an icon |
 | The mark for "opens here, in place" | `<span className="vmx-turn" aria-hidden="true" />` | It turns when the `details` around it opens |
 | Loading, error or "nothing yet" for a whole panel | `src/components/StatePanel.jsx`, `src/components/EmptyState.jsx` | A failed read is an error, never "nothing yet" |
+| To say that the signal, or the account, is out of reach | `src/components/NetNote.jsx`, from `SyncStatusNotice.jsx` | Over the page for 7 seconds, then a mark in the header bar. Only a device that cannot read or keep the student's work is told in the page itself |
 | A course's picture | `src/components/SubjectCover.jsx`, the pictures in `src/data/subject-covers.js` | A phone takes the 320 px copy |
 | A member's face | `src/components/Face.jsx`; with a name beside it, `src/components/MemberFace.jsx` | The student's own is drawn at once, a classmate's upload once its row is on screen. A share card never draws an upload |
 | A share as a ring, a week as columns, a course as a line | `src/components/charts/` (`RingMeter`, `WeekColumns`, `TrendLine`), colours (`--chart-*`) in `src/styles.css` | One scale in a frame, and the number always written beside the drawing |

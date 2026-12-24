@@ -54,7 +54,7 @@ export default function MochiView({ goHome, onOpenFocus, onOpenGame }) {
   const choices = EFFECTS.filter(item => item.group === group);
   function pickGroup(id) { setGroup(id); setSelected(EFFECTS.find(item => item.group === id).id); }
   return <div className="vmx-mochi-page">
-    <BackBar onBack={goHome} label="กลับไปเรียน" />
+    <BackBar onBack={goHome} label="หน้าแรก" />
     <header className="vmx-mochi-heading">
       <div><img src="/motion/assets/mochi.png" width="64" height="64" className="vmx-mochi-rest-portrait" alt="" onError={artImgFallback} /><p className="vmx-eyebrow">MOCHI / STUDY BREAK</p><h1>พักใจ</h1><p>โฟกัสทีละรอบ พักมือ พักสายตา แล้วกลับไปเรียนในจังหวะของตัวเอง</p></div>
       {(onOpenFocus || onOpenGame) && <div className="vmx-rest-doors">

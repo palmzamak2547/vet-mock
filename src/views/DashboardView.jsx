@@ -417,9 +417,11 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
               <li className="is-weak"><NavIcon name="target" size={22} /><b>{bankLoaded ? scopedAnalytics.weakQuestions.length : '…'}</b><span>ข้อที่ยังอ่อน</span></li>
             </ul>
             {/* Only when there is something to go back to. */}
-            {(scopedAnalytics.weakQuestions.length > 0 || bookmarks.length > 0) && (
+            {(!bankLoaded || scopedAnalytics.weakQuestions.length > 0 || bookmarks.length > 0) && (
               <div className="vmx-prog-go">
-                {scopedAnalytics.weakQuestions.length > 0 && (
+                {/* Its place is held until the questions are in: coming late, it halved the button beside it and moved it. */}
+                {!bankLoaded && <button className="vmx-btn vmx-btn-primary" disabled>ทำข้อที่อ่อน</button>}
+                {bankLoaded && scopedAnalytics.weakQuestions.length > 0 && (
                   <button className="vmx-btn vmx-btn-primary" onClick={() => { setSubject('all'); setTopic(null); setPracticeMode('weak'); setMode('quick'); setView('config'); }}
                     title={yearScope === 'all' ? 'การฝึกจะใช้เฉพาะข้อของปีที่เลือกอยู่' : undefined}>
                     {/* Practice stays within the year, so the number the button promises must too: with every year
@@ -486,7 +488,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
             <section className="vmx-dash-card vmx-prog-weak">
               <h2>หัวข้อที่ควรเก็บก่อน</h2>
               {weak.length === 0 ? (
-                <p className="vmx-prog-none">{bankLoaded ? `ยังไม่มีหัวข้อที่ตอบถูกต่ำกว่า ${WEAK_TOPIC_MAX_PCT}%` : 'กำลังโหลดคลังข้อสอบ'}</p>
+                <p className={`vmx-prog-none${bankLoaded ? '' : ' is-wait'}`}>{bankLoaded ? `ยังไม่มีหัวข้อที่ตอบถูกต่ำกว่า ${WEAK_TOPIC_MAX_PCT}%` : 'กำลังโหลดคลังข้อสอบ'}</p>
               ) : (
                 <ol className="vmx-prog-rows">
                   {weak.map((t) => (

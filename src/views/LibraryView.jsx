@@ -682,9 +682,10 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
           ค้นหาเอกสารตามชั้นปี วิชา และหัวข้อ เปิดอ่าน PDF ในแอปพร้อมขีดเขียน
           หรือเปิดเอกสาร VCA จาก Google Drive ต้นฉบับ
         </p>
-        {docs.length > 0 && (
+        {/* The line is there before the list is: it pushed the whole page down when the count came. */}
+        {(loading || docs.length > 0) && (
           <div className="vmx-lib-result-count" style={{ marginTop: 6, marginBottom: 0 }}>
-            {hasFilters && !searching
+            {loading ? '\u00a0' : hasFilters && !searching
               ? `แสดง ${filtered.length.toLocaleString()} จาก ${docs.length.toLocaleString()} รายการ`
               : `${docs.length.toLocaleString()} รายการ จาก ${subjectTotal} วิชา`}
           </div>

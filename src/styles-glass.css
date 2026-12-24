@@ -144,7 +144,7 @@
 :root[data-design="glass"]:has(:is([aria-modal="true"]:not([aria-hidden="true"]), .vmx-theme-panel, .vmx-tools-menu)) {
   --g-bars-blur: none;
 }
-:root[data-design="glass"] :is(.vmx-fs-target.is-fullscreen, .vmx-case-sheet, .vmx-annot, .vmx-image-lightbox, .vmx-tour-halo) {
+:root[data-design="glass"] :is(.vmx-fs-target.is-fullscreen, .vmx-case-sheet, .vmx-annot, .vmx-image-lightbox) {
   --g-live-blur: none; --g-solid: var(--g-flat);
 }
 :root[data-design="glass"] :is(.vmx-theme-panel, .vmx-tools-menu) .vmx-chip:not(.active, [aria-pressed="true"]) {
@@ -417,7 +417,9 @@
   border: 0; border-radius: var(--r-pill); background: transparent; box-shadow: none; color: var(--clr-ink);
   font-family: inherit; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums;
 }
-:root[data-design="glass"] .vmx-header-right { gap: var(--space-1); flex: 0 0 auto; margin-inline-start: auto; white-space: nowrap; }
+/* It fills the row from the pill on, its controls at the far end: one more of them (the level, the run, a saved
+   question, each a moment after the page) grows into the empty middle and moves neither the box nor the others. */
+:root[data-design="glass"] .vmx-header-right { gap: var(--space-1); flex: 1 0 auto; white-space: nowrap; }
 /* The ring round the picture shows how far the level has come, and the chip's own panel the figures. */
 :root[data-design="glass"] .vmx-header :is(.vmx-xp-chip-total, .vmx-xp-chip-progress, .vmx-usermenu-name) { display: none; }
 @media (hover: hover) {
@@ -482,12 +484,13 @@
   :root[data-design="glass"] .vmx-header .vmx-cmdk-kbd { display: none; }
   /* The lone glass opens the row on every page, so that a page more or less moves it nowhere. */
   :root[data-design="glass"] .vmx-header .vmx-cmdk-btn { order: -1; }
+  /* Before it, so that the signal going moves none of the others. */
+  :root[data-design="glass"] .vmx-header .vmx-net-btn { order: -2; }
 }
 
 @media (max-width: 1023px) {
   /* The title takes the place of what is studied; scrolling up, or a tap on it, brings that back. */
   :root[data-design="glass"] .vmx-header.has-title .vmx-context-group { display: none; }
-  :root[data-design="glass"] .vmx-header.has-title .vmx-header-context { flex: 1 1 auto; }
   /* Home's own field does the searching until it has scrolled away. The button keeps its place, left of
      the others, so nothing moves when it comes. */
   :root[data-design="glass"] .vmx-header--home .vmx-cmdk-btn { display: inline-flex; visibility: hidden; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }

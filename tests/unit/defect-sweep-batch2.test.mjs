@@ -29,7 +29,9 @@ test('what arrives late in the header sits left of search, and the account name 
 test('the day plan holds its place while the account and the year\'s questions arrive', () => {
   assert.match(read('src/components/NextActionCard.jsx'), /waiting \? \(/);
   assert.match(read('src/views/HomeView.jsx'), /waiting=\{planWaiting\}/);
-  assert.match(read('src/styles.css'), /\.vmx-next-actions-wait \{ min-height: \d+px;/);
+  // Held by the steps' own words, drawn and not shown: a fixed height was 21 px out on a phone and 39 px on a computer.
+  assert.match(read('src/components/NextActionCard.jsx'), /vmx-next-actions-wait[\s\S]{0,400}stepInside\([^)]*, true\)/);
+  assert.match(read('src/styles.css'), /\.vmx-next-actions-wait > :is\([^)]*\) \{ visibility: hidden; \}/);
 });
 
 test('a plan step keeps its count and "ข้อ" on one line', () => {

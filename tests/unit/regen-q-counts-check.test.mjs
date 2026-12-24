@@ -163,6 +163,7 @@ test('the รวมทุกวิชา card reads the year table once a paper 
     { match: '/lib/library\.js$', contents: `export const { ${Object.keys(library).join(', ')} } = globalThis.__allCardLibrary;` },
     { match: '/data/questions\.js$', contents: 'export const QB = []; export const isQBYearLoaded = () => true; export const isQBFullyLoaded = () => true;' },
     { match: '/data/q-counts\.js$', contents: `
+      export const Q_VISIBLE_COUNTS_BY_SUBJECT = {};
       export const Q_VISIBLE_COUNTS_BY_SUBJECT_BY_SCOPE = { '1-mid': {}, '2-final': {} };
       export const Q_VISIBLE_COUNTS_BY_YEAR_BY_SCOPE = { '1-mid': { 1: 42 }, '2-final': {} };` },
   ];

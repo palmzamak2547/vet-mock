@@ -98,10 +98,11 @@ test('group and account error panels speak Thai', () => {
   assert.ok(acct.includes("import { thaiError } from '../lib/errors.js'"));
 });
 
-test('the subject selector waits for the SELECTED year, and counts once per bank change', () => {
+test('the subject selector says its counts from the built table, and never waits for or scans the bank', () => {
   const s = src('src/views/SubjectSelectView.jsx');
-  assert.ok(s.includes('!isQBYearLoaded(selectedYear)'), 'loading must track the selected year, not the first one');
-  assert.ok(s.includes('!yearIsScaffold'), 'a scaffold year has no banks to wait for');
+  // It read "กำลังโหลด…" on every card until the year's bank had come, and the page moved when it did.
+  assert.doesNotMatch(s, /isQBYearLoaded|isQBFullyLoaded|qbLoading|\.\.\.QB/);
+  assert.ok(s.includes('Q_VISIBLE_COUNTS_BY_SUBJECT[s.id]'), 'the number is there on the first frame');
   assert.ok(s.includes('const countBySubject = useMemo('), 'counts must be memoised');
   const render = s.slice(s.indexOf('group.items.map((s) =>'));
   // The all-card sums through countOf, which reads the memo (or the phase-scoped

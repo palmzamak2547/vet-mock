@@ -148,6 +148,9 @@ function consoleFindings(log, net, state, mainText) {
 // One visit of a route at one size in one state.
 async function visitOnce(page, context, { path, size, state, net, log }) {
   const found = [];
+  // The size before left the page scrolled, and the same address again comes back to that place: its title in
+  // the bar was then read as the bar moving on 20 pages (24 Dec 2026). Each visit starts from nothing.
+  await page.goto('about:blank');
   await page.setViewportSize({ width: size.width, height: size.height });
   if (state === 'offline') {
     await context.setOffline(false);
@@ -160,7 +163,15 @@ async function visitOnce(page, context, { path, size, state, net, log }) {
     await page.evaluate((to) => { history.pushState(null, '', to); dispatchEvent(new PopStateEvent('popstate')); }, away);
     await watch(page, { ms: 8_000 });
     await context.setOffline(true);
-    await page.evaluate(() => history.back());
+    // One page put in the place of another is not a page that moves: what is counted starts two frames after
+    // the change (a page 820 px wide in place of one of 1,100 read as a shift on 14 pages, 24 Dec 2026).
+    await page.evaluate(() => new Promise((done) => {
+      const later = () => { clearTimeout(late); seen.disconnect(); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { window.__vmxDefects?.shifts.splice(0); done(); }))); };
+      const seen = new MutationObserver(later);
+      const late = setTimeout(later, 3_000);
+      seen.observe(document.querySelector('#main') || document.body, { childList: true, subtree: true });
+      history.back();
+    }));
     await page.waitForTimeout(400);
   } else {
     await visit(page, path);
@@ -190,11 +201,12 @@ async function visitOnce(page, context, { path, size, state, net, log }) {
   }
   const shifts = await page.evaluate(() => (window.__vmxDefects ? window.__vmxDefects.shifts.splice(0) : [])).catch(() => []);
   const seen = new Set();
+  const box = (r) => `${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.w)}x${Math.round(r.h)}`;
   for (const s of shifts) {
     const k = `${s.sig}|${s.text}`;
     if (seen.has(k)) continue;
     seen.add(k);
-    found.push({ detector: 'shift', detail: `layout shift of ${s.move} px after first paint`, a: { sig: s.sig || 'unknown', text: s.text, rect: { x: Math.round(s.curr.x), y: Math.round(s.curr.y), w: Math.round(s.curr.w), h: Math.round(s.curr.h) } } });
+    found.push({ detector: 'shift', detail: `layout shift of ${s.move} px after first paint, ${box(s.prev)} to ${box(s.curr)}, ${s.t} ms`, a: { sig: s.sig || 'unknown', text: s.text, rect: { x: Math.round(s.curr.x), y: Math.round(s.curr.y), w: Math.round(s.curr.w), h: Math.round(s.curr.h) } } });
   }
   found.push(...await look(page, { size }));
   const mainText = await page.evaluate(() => (document.querySelector('#main') || document.body).innerText || '').catch(() => '');

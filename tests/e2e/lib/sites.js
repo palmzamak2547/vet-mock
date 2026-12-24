@@ -59,14 +59,16 @@ const stream = (events) => events.map(([event, data]) => `event: ${event}\ndata:
 export const VISITS = {
   vetmock: {
     // `account`: the row to answer with, for a student with more behind them (scripts/landing-pictures.mjs).
+    // `state: 'loading'` holds the account, the questions and the pictures until `(await open(…)).arrive()`.
     async open(context, { origin, as, look, now, state = 'settled', account = null }) {
       const studied = await studiedQuestions();
-      const net = { state, holding: false, entry: new Set(), account: as === 'visitor' ? null : account || accountRow(studied, now) };
+      const net = { state, holding: state === 'loading', entry: new Set(), account: as === 'visitor' ? null : account || accountRow(studied, now) };
       await context.addInitScript(stubSideEffects);
       await context.addInitScript(seedPersona, { persona: as === 'visitor' ? 'visitor' : 'student', key: TOKEN_KEY, session: SESSION, now });
       await context.addInitScript(seedLook, LOOKS[look] || {});
       await network(context, origin, net);
       for (const host of FONT_HOSTS) await context.route(`https://${host}/**`, (route) => route.continue().catch(() => {}));
+      return { arrive: () => { net.holding = false; net.state = 'settled'; net.release(); } };
     },
     async ready(page) {
       const s = await page.evaluate(readScreen).catch(() => ({ loading: true }));

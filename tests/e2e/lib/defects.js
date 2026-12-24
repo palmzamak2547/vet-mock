@@ -85,7 +85,8 @@ export function readLoading() {
   // A progress bar on its own is not loading (a lesson's progress is a progressbar); a download's bar
   // says so in words, which loadingText reads.
   const busy = [...document.querySelectorAll('.vmx-view-fallback, [aria-busy="true"]')].filter(shown);
-  const words = /กำลังโหลด|กำลังเปิด|กำลังเตรียม|กำลังดึง|กำลังค้น|Loading/;
+  // "กำลังเตรียมเนื้อหา" is a year whose courses are still being written, not a page on its way.
+  const words = /กำลังโหลด|กำลังเปิด|กำลังเตรียม(?!เนื้อหา)|กำลังดึง|กำลังค้น|Loading/;
   const loadingText = [...main.querySelectorAll('p, span, div, h1, h2, h3, strong')].filter((el) => el.children.length === 0 && words.test(el.textContent || '') && shown(el));
   const spinnerish = [...document.querySelectorAll('[role="progressbar"], [aria-busy="true"], [class*="spinner"], [class*="spin "], [class*="-spin"], [class*="loader"], [class*="loading"], [class*="skeleton"]')]
     .filter((el) => shown(el));

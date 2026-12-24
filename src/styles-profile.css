@@ -22,6 +22,43 @@
    nothing moves.
    ============================================================ */
 
+/* ── Cards and what was done lately ──────────────────────── */
+.vmx-profile-card { margin-bottom: var(--space-4); }
+.vmx-profile-signin { margin-top: var(--space-2); }
+.vmx-activity { list-style: none; margin: 0; padding: 0; }
+.vmx-activity-row {
+  display: grid;
+  grid-template-columns: minmax(96px, auto) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--clr-border);
+  font-size: var(--text-base);
+}
+.vmx-activity-row:first-child { border-top: 0; padding-top: 0; }
+/* A row that opens its subject: the li keeps the list rhythm, the button
+   (which also carries .vmx-activity-row for the grid) fills it. */
+.vmx-activity-item { border-top: 1px solid var(--clr-border); }
+.vmx-activity-item:first-child { border-top: 0; }
+.vmx-activity-item > .vmx-activity-open { border-top: 0; padding: var(--space-2) 0; }
+.vmx-activity-item:first-child > .vmx-activity-open { padding-top: 0; }
+.vmx-activity-open {
+  width: 100%; min-height: var(--touch-min);
+  background: none; border: 0; border-radius: 8px;
+  font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+@media (hover: hover) { .vmx-activity-open:hover .vmx-activity-what strong { text-decoration: underline; text-underline-offset: 3px; } }
+.vmx-activity-when { font-size: var(--text-sm); color: var(--clr-ink-soft); white-space: nowrap; }
+.vmx-activity-what { min-width: 0; color: var(--clr-ink); }
+.vmx-activity-what strong { font-weight: 600; }
+.vmx-profile-theme { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; font-size: var(--text-base); color: var(--clr-ink); }
+.vmx-profile-install { margin-bottom: var(--space-3); }
+@media (max-width: 640px) {
+  .vmx-profile-hero { margin-bottom: var(--space-3); }
+  .vmx-profile-hero h1 { font-size: var(--text-xl); }
+  .vmx-profile-hero p { font-size: var(--text-sm); }
+}
+
 /* ── Hub layout ───────────────────────────────────────────── */
 .vmx-hub { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .vmx-hub-main, .vmx-hub-side { min-width: 0; }

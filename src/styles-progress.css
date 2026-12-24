@@ -13,6 +13,7 @@
 .vmx-dash-card .vmx-prog-title h2 { margin: 0; }
 .vmx-prog-title p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 .vmx-prog-title p b { color: var(--clr-ink); font-weight: 600; }
+.vmx-prog-none.is-wait { min-height: 64px; }
 .vmx-prog-none { margin: 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
 
 /* Where I stand */
@@ -25,7 +26,8 @@
 .vmx-prog-facts .is-run svg { color: var(--clr-gold-text); }
 .vmx-prog-facts .is-weak svg { color: var(--clr-rose-text); }
 .vmx-prog-go { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; }
-.vmx-prog-go .vmx-btn { flex: 1 1 auto; }
+/* Equal shares: a count that comes later changes neither button's width. */
+.vmx-prog-go .vmx-btn { flex: 1 1 0; min-width: max-content; }
 
 /* Rows that open something: a picture, a name, a share */
 .vmx-prog-key { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: -8px 0 var(--space-2); font-size: 14px; line-height: 1.7; color: var(--clr-ink-soft); }

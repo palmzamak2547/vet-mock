@@ -164,7 +164,7 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
       <div className="vmx-section-label">{listLoading || loadError ? 'กลุ่มของฉัน' : `กลุ่มของฉัน (${shownGroups.length})`}</div>
 
       {listLoading ? (
-        <StatePanel kind="loading" title="กำลังโหลดกลุ่มของคุณ…" />
+        <StatePanel kind="loading" art={EMPTY_ART.groups} title="กำลังโหลดกลุ่มของคุณ…" />
       ) : loadError ? (
         <StatePanel kind="error" title="โหลดกลุ่มไม่สำเร็จ" body={loadError} actionLabel="ลองอีกครั้ง" onAction={load} />
       ) : shownGroups.length === 0 ? (

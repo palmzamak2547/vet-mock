@@ -57,6 +57,19 @@ export function usualStudyTime(history, now = Date.now()) {
   return `${pad(Math.floor(half / 60))}:${pad(half % 60)}`;
 }
 
+/**
+ * The times offered, always as many: the student's usual one stands in place of the nearest. As a sixth choice it
+ * came with the account, pushed the others along and put one on a second row. In its neighbour's own place, the
+ * five stay in the order of the day (21:00 becomes 00:00 at the end, not at the front).
+ */
+export function reminderTimes(usual) {
+  const at = (t) => { const p = parseTime(t); return p.hour * 60 + p.minute; };
+  if (!parseTime(usual) || REMINDER_TIMES.includes(usual)) return REMINDER_TIMES;
+  const away = (t) => { const d = Math.abs(at(t) - at(usual)); return Math.min(d, 1440 - d); };
+  const nearest = REMINDER_TIMES.reduce((best, t) => (away(t) < away(best) ? t : best));
+  return REMINDER_TIMES.map((t) => (t === nearest ? usual : t));
+}
+
 /** The first moment the reminder rings: today at that Bangkok time. */
 function firstStart(time, now) {
   const { y, m, d } = bangkokParts(now);

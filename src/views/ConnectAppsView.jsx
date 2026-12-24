@@ -147,7 +147,7 @@ function CalendarSection({ selectedYear, history }) {
           <CalendarFollow year={selectedYear} />
         </Card>
         <Card logo={<span className="vmx-conn-logo is-glyph"><NavIcon name="exam" size={24} /></span>} title="เตือนทำโจทย์ทุกวัน">
-          <p className="vmx-conn-does">เลือกเวลาที่สะดวก แล้วเพิ่มนัดที่ซ้ำทุกวันลงปฏิทินของคุณ</p>
+          <p className="vmx-conn-does">{usual ? `ปกติคุณเริ่มทำโจทย์ราว ${usual} น.` : 'เลือกเวลา แล้วเพิ่มนัดซ้ำทุกวัน'}</p>
           <ReminderPicker usual={usual} />
         </Card>
       </div>
@@ -160,8 +160,8 @@ function AnkiSection({ history }) {
     .map((p) => historyKey(p.payload.subject, p.payload.id))), []);
   const wrong = useMemo(() => new Set(stillWrong(history).keys), [history]);
   const sets = [
-    { id: 'wrong', keys: wrong, label: 'ข้อที่ยังตอบผิด', file: 'vetmock-mistakes', empty: 'ข้อที่ตอบผิดล่าสุดจะรวมอยู่ที่นี่' },
-    { id: 'pins', keys: pinned, label: 'ข้อที่ปักหมุด', file: 'vetmock-pinned', empty: 'ปักหมุดข้อไหนก็ได้ระหว่างฝึก แล้วส่งเข้า Anki ได้ที่นี่' },
+    { id: 'wrong', keys: wrong, label: 'ข้อที่ยังตอบผิด', file: 'vetmock-mistakes', empty: 'ข้อที่ตอบผิดจะมารวมที่นี่' },
+    { id: 'pins', keys: pinned, label: 'ข้อที่ปักหมุด', file: 'vetmock-pinned', empty: 'ปักหมุดไว้ระหว่างฝึก' },
   ];
   return (
     <section className="vmx-conn-section" aria-labelledby="conn-review">

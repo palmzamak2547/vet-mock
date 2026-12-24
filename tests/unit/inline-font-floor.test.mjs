@@ -21,7 +21,6 @@ const BUDGET = {
   'src/components/QComments.jsx': 2,
   'src/components/ShortcutSheet.jsx': 1,
   'src/components/StudyBuddiesPanel.jsx': 1,
-  'src/components/SyncStatusNotice.jsx': 1,
   'src/components/TemplateLibrary.jsx': 2,
   'src/components/TodaysQModal.jsx': 1,
   'src/components/UserMenu.jsx': 1,
