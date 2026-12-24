@@ -2,7 +2,7 @@
 // PWAInstallChip — A2HS prompt entry point
 // ============================================================
 //
-// Renders a small "📲 ติดตั้งแอปลงเครื่อง" chip ONLY when:
+// Renders a small "ติดตั้งแอป" chip ONLY when:
 //   • Browser supports beforeinstallprompt (Chrome/Edge/Samsung)
 //   • OR running in iOS Safari itself (which doesn't fire the event but
 //     supports A2HS via Share → Add to Home Screen). Never an app's own
@@ -136,7 +136,7 @@ export default function PWAInstallChip({ hub = false }) {
           aria-label="ติดตั้ง VetMock เป็นแอปบนเครื่อง"
           title="ติดตั้งแล้วไม่มีแถบด้านบนทั้งหน้าจอ เปิดเหมือนแอปในเครื่อง"
         >
-          📲 ติดตั้งแอป
+          <NavIcon name="install" size={18} /> ติดตั้งแอป
         </button>
         {!hub && (
           <button

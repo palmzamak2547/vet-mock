@@ -100,6 +100,6 @@ test('the review row states the stored cards as a total, not as a queue', async 
 
   const hub = await openProfileHub(page);
   const row = hub.getByRole('button', { name: /ทบทวนตามรอบ/ });
-  await expect(row).toContainText('มีการ์ดทั้งหมด 3 ใบ');
+  await expect(row).toContainText('ทั้งหมด 3 ใบ');
   await expect(row).not.toContainText('อยู่ในคิว');
 });

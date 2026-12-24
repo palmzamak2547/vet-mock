@@ -7,16 +7,14 @@
 // same face with the same colours and the same crop of the plate.
 // The light it catches is lib/card-sheen.js (never under reduced motion).
 // ============================================================
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { attachSheen } from '../lib/card-sheen.js';
 import { useMotionPreferences } from '../hooks/useMotionPreferences.js';
+import Face from './Face.jsx';
 import '../styles-card.css';
 
 export default function StudentCard({ face, compact = false, still = false, className = '', onPhotoBroken = null }) {
   const ref = useRef(null);
-  // A member's own picture, when the face carries one. One that fails to load gives way to the ready-made picture.
-  const [brokenPhoto, setBrokenPhoto] = useState('');
-  const photo = face.photo && face.photo !== brokenPhoto ? face.photo : '';
   const { reduced } = useMotionPreferences();
   useEffect(() => (still ? undefined : attachSheen(ref.current, { reduced })), [reduced, still]);
   const c = face.colours;
@@ -43,9 +41,8 @@ export default function StudentCard({ face, compact = false, still = false, clas
       </div>
       <div className="vmx-scard__body">
         <span className="vmx-scard__ring" aria-hidden="true">
-          {photo
-            ? <img src={photo} alt="" referrerPolicy="no-referrer" draggable={false} onError={() => { setBrokenPhoto(photo); if (onPhotoBroken) onPhotoBroken(photo); }} />
-            : face.picture}
+          {/* A member's own picture, when the face carries one, comes in over the ready-made one. */}
+          <Face size="100%" emoji={face.picture} photo={face.photo || ''} onBroken={onPhotoBroken} />
         </span>
         <div className="vmx-scard__who">
           <figcaption className="vmx-scard__name">{face.name}</figcaption>

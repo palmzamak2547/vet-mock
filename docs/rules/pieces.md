@@ -13,6 +13,8 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 | The mark for "opens here, in place" | `<span className="vmx-turn" aria-hidden="true" />` | It turns when the `details` around it opens |
 | Loading, error or "nothing yet" for a whole panel | `src/components/StatePanel.jsx`, `src/components/EmptyState.jsx` | A failed read is an error, never "nothing yet" |
 | A course's picture | `src/components/SubjectCover.jsx`, the pictures in `src/data/subject-covers.js` | A phone takes the 320 px copy |
+| A member's face | `src/components/Face.jsx`; with a name beside it, `src/components/MemberFace.jsx` | The student's own is drawn at once, a classmate's upload once its row is on screen. A share card never draws an upload |
+| A picture to choose and frame | `src/components/PhotoSheet.jsx`, the sums in `src/lib/crop-frame.js` | |
 | A part of the page that may fail to load | `src/components/OptionalFeature.jsx` with `lazyWithRetry` (`src/lib/lazy-retry.js`) | A bare `lazy()` is refused by `tests/unit/lazy-guard.test.mjs` |
 | A question or a notice that needs an answer | `confirmDialog`, `alertDialog` (`src/lib/dialog.js`) | Dialogs of your own use `src/hooks/useModalFocus.js` |
 | A menu that hangs from a button | `src/hooks/useDropdownAnchor.js` | STABILITY.md, section 11 |
@@ -28,6 +30,7 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 | To read JSON from localStorage | `readStoredJson` (`src/lib/stored-json.js`) | `tests/unit/stored-json-readers.test.mjs` lists the few exceptions |
 | What the student opened to be there after Back | `src/hooks/useEntryState.js` | Every fold and "show more". Also what the page opened by itself |
 | Back to land on the same place | `src/lib/entry-place.js` | App does it; a view only keeps its height the same |
+| The student's own name and picture, before the server answers | `src/hooks/useOwnFace.js` (`src/lib/own-face.js`) | One record, only of the account signed in, gone at sign-out |
 | "Today", or any day | `src/lib/study-day.js` | Bangkok's day, never the device's |
 | Practice by day, sessions, the week | `src/lib/study-record.js` | |
 | How much of a course is done | `src/lib/subject-progress.js` | The same pool "เริ่มฝึก" serves |

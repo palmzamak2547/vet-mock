@@ -3,12 +3,13 @@
 // usePictures asks once for a whole list (a group's members) and redraws when a
 // picture changes anywhere in the app.
 import { useEffect, useState } from 'react';
-import { picturesFor, onPicturesChanged, forgetPictureUrl } from '../lib/profile-picture.js';
-import { shownPicture } from '../lib/public-display.js';
+import { picturesFor, pictureNow, onPicturesChanged } from '../lib/profile-picture.js';
+import Face from './Face.jsx';
 
 export function usePictures(ids, enabled = true) {
   const key = enabled ? [...new Set(ids.filter(Boolean))].sort().join(',') : '';
-  const [pictures, setPictures] = useState({});
+  // What was asked for a moment ago is drawn at once, not after the ready-made pictures.
+  const [pictures, setPictures] = useState(() => Object.fromEntries((key ? key.split(',') : []).map((id) => [id, pictureNow(id)]).filter(([, row]) => row)));
   const [round, setRound] = useState(0);
   useEffect(() => onPicturesChanged(() => setRound((n) => n + 1)), []);
   useEffect(() => {
@@ -21,31 +22,12 @@ export function usePictures(ids, enabled = true) {
 }
 
 /**
+ * A picture out of a list usePictures() holds, drawn by Face.jsx.
+ * ownerView: the admin and the owner see a hidden picture too; everyone else sees only a shown one.
  * @param {{ picture?: { url: string | null, state: string } | null, emoji?: string | null,
- *           size?: number, className?: string, ownerView?: boolean, onBroken?: () => void }} props
- * ownerView: the owner sees their own hidden picture (with the notice beside it);
- * everyone else sees only a shown one. onBroken: the picture did not load and the
- * ready-made one shows instead; the caller says so in words.
+ *           size?: number, className?: string, ownerView?: boolean, onBroken?: (src: string) => void }} props
  */
 export default function ProfilePicture({ picture, emoji, size = 40, className = '', ownerView = false, onBroken }) {
-  const [broken, setBroken] = useState(false);
-  const url = picture?.url && (picture.state === 'shown' || ownerView) ? picture.url : null;
-  useEffect(() => setBroken(false), [url]);
-  if (url && !broken) {
-    return (
-      <img
-        className={`vmx-profile-photo ${className}`.trim()}
-        src={url}
-        alt=""
-        width={size}
-        height={size}
-        decoding="async"
-        referrerPolicy="no-referrer"
-        onError={() => { forgetPictureUrl(url); setBroken(true); onBroken?.(); }}
-        style={{ width: size, height: size, borderRadius: '50%', objectFit: 'cover', display: 'block' }}
-        data-testid="profile-photo"
-      />
-    );
-  }
-  return <span className={className} aria-hidden="true" style={className ? undefined : { fontSize: size, lineHeight: 1 }}>{shownPicture(emoji)}</span>;
+  const url = picture?.url && (picture.state === 'shown' || ownerView) ? picture.url : '';
+  return <Face photo={url} emoji={emoji} size={size} className={className} onBroken={onBroken} />;
 }

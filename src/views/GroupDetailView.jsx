@@ -13,37 +13,9 @@ import { thaiError } from '../lib/errors.js';
 import StatePanel from '../components/StatePanel.jsx';
 import MemberCards from '../components/MemberCards.jsx';
 import { usePictures } from '../components/ProfilePicture.jsx';
-import { reportPicture, forgetPictureUrl, PICTURE_WORDS } from '../lib/profile-picture.js';
+import ReportPicture from '../components/ReportPicture.jsx';
+import { forgetPictureUrl, PICTURE_WORDS } from '../lib/profile-picture.js';
 import Caution from '../components/Caution.jsx';
-
-// "รายงานรูปนี้" under another member's own picture. A picture several members
-// report is hidden from everyone but its owner, who is told on their profile.
-function ReportPicture({ ownerId, name }) {
-  const [note, setNote] = useState('');
-  const [busy, setBusy] = useState(false);
-  const report = async () => {
-    const yes = await confirmDialog({
-      title: 'รายงานรูปนี้',
-      body: `รายงานรูปของ ${name} ว่าไม่เหมาะสม เมื่อมีเพื่อนรายงานรูปเดียวกันหลายคน รูปจะถูกซ่อน และผู้ดูแล VetMock จะเห็นรายการนี้`,
-      confirmLabel: 'รายงาน',
-      tone: 'danger',
-    });
-    if (!yes) return;
-    setBusy(true);
-    const done = await reportPicture(ownerId);
-    setBusy(false);
-    setNote(done.ok ? PICTURE_WORDS.reported : PICTURE_WORDS[done.problem === 'offline' ? 'offline' : 'report_failed']);
-  };
-  return (
-    <div style={{ marginTop: 8 }}>
-      {note ? (
-        <p role="status" style={{ fontSize: 14, margin: 0, color: 'var(--clr-ink-soft)' }}>{note}</p>
-      ) : (
-        <button type="button" className="vmx-hub-link" style={{ fontSize: 14 }} disabled={busy} onClick={report}>รายงานรูปนี้</button>
-      )}
-    </div>
-  );
-}
 
 // A group page is two independent requests, one per tab. (A third tab for
 // shared questions was removed: the app never had a way to share one.)

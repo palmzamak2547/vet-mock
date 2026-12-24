@@ -131,6 +131,12 @@ export default defineConfig({
           // and one name in the list of files the first load carries. The same rule: no static import, but of a file in the first load.
           // The rungs of the practice ladder are here too: the first load needs only the gentle order (lib/gentle-order.js).
           if (/src\/(lib\/(api-auth|install-guide|practice-ladder|family\/hand-file)\.js|components\/DecideLines\.jsx)/.test(id)) return 'view-helpers'
+          // The student's own cards, two kinds of them: Home counts both and the review draws both. What they store with is
+          // named too, else it would come along and every page that keeps something on the device would fetch the cards.
+          if (/src\/lib\/(user-flashcards|image-occlusion|cloze)\.js/.test(id)) return 'own-cards'
+          if (id.includes('src/lib/local-extras.js')) return 'local-extras'
+          // A course's picture: the list, the small copies and the plate that draws them are asked for together.
+          if (/src\/(components\/SubjectCover\.jsx|lib\/subject-cover-src\.js|data\/subject-covers\.js)/.test(id)) return 'subject-cover'
           if (id.includes('node_modules')) {
             if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'vendor-atlas'
             // Runtime schemas are only needed when importing JSON in two lazy

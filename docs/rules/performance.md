@@ -15,6 +15,9 @@ Budgets, targets and what each cost was measured to be.
 `vite.config.js` (`manualChunks`) decides, and Home's first visit is held to 137 requests (`tests/e2e/perf-budget.spec.js`).
 
 - A small module that several lazy pages use becomes a request of its own on Home. Put it in the shared chunk that fits: `text-helpers` for modules that import nothing (and that the Atlas does not use), `view-helpers` for the rest.
+- A named chunk also takes every file its own files import that has no name of its own. Name a small file only when what it imports is named too (or is a package that is): the round face pulled 8 KB of the first load into a chunk the Atlas then had to fetch.
+- After a change here run `node scripts/perf-budget.mjs` and read its exit code, not only the table: a file the Atlas also uses, put in a chunk that reaches the first load, is said below the table.
+- Leave `onlyExplicitManualChunks` off. With it on, the packages of the DICOM viewer came apart and no X-ray was decoded (`tests/e2e/imaging-production-headers.spec.js`).
 - A component loaded lazily by a page on the exam's path is fetched ahead in the `view === 'exam'` effect of `src/App.jsx`, so the first tap does not wait.
 - The first stylesheet is nearly full. Styles of a lazy page go in a stylesheet that page imports, and its name goes in the Styles row of [code-map.md](code-map.md).
 - Every question bank is a chunk of its own, and so is the English of each course. A bank never imports another.

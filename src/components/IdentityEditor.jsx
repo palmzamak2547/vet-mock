@@ -14,7 +14,9 @@
 
 import { shownName as drawnName, shownPicture } from '../lib/public-display.js';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { facePhoto, useOwnFace } from '../hooks/useOwnFace.js';
 import { saveIdentity, isPublicNameFree } from '../lib/identity-write.js';
+import Face from './Face.jsx';
 import {
   PICTURES, DEFAULT_PICTURE, SURFACES, checkPublicName, identityWriteError, isAutoName,
   normalizePublicName, nameLength, showsOnBoards, NAME_MAX, NAME_MIN,
@@ -32,6 +34,9 @@ export default function IdentityEditor({
   // editor starts from what others actually see.
   const startPicture = shownPicture(profile?.avatar_emoji || DEFAULT_PICTURE);
   const [picture, setPicture] = useState(startPicture);
+  // With a picture of their own, that is what others see: the preview shows it, and the ready-made ones are
+  // not offered here as if they would take its place (PhotoSheet.jsx is where one picture replaces the other).
+  const photo = facePhoto(useOwnFace(user?.id || null));
   const [shown, setShown] = useState(showsOnBoards(user));
   const [touched, setTouched] = useState(false);
   const [free, setFree] = useState(null); // true | false | null (unknown)
@@ -104,7 +109,9 @@ export default function IdentityEditor({
       <div className="vmx-id-preview" aria-live="polite">
         <span className="vmx-id-preview-label">เพื่อนจะเห็นแบบนี้</span>
         <div className={`vmx-id-row${shown ? '' : ' is-hidden'}`}>
-          <span key={picture} className="vmx-id-pic" aria-hidden="true">{picture}</span>
+          {photo
+            ? <Face className="vmx-id-pic" size={36} photo={photo} />
+            : <span key={picture} className="vmx-id-pic" aria-hidden="true">{picture}</span>}
           <span className="vmx-id-row-name" translate={previewName ? 'no' : undefined}>{previewName || 'ชื่อของคุณ'}</span>
         </div>
       </div>
@@ -130,7 +137,7 @@ export default function IdentityEditor({
         {fieldError && <p id={errId} className="vmx-id-err" role="alert">{fieldError}</p>}
       </div>
 
-      <fieldset className="vmx-id-pics">
+      {!photo && <fieldset className="vmx-id-pics">
         <legend className="vmx-sr-only">รูป</legend>
         <div className="vmx-id-pic-grid">
           {PICTURES.map((p) => (
@@ -141,7 +148,7 @@ export default function IdentityEditor({
             </label>
           ))}
         </div>
-      </fieldset>
+      </fieldset>}
 
       <div className="vmx-id-board">
         <label className="vmx-id-switch">
