@@ -71,7 +71,6 @@ function buildLearningCurve(history, daysBack = 14) {
     subjects.push({
       id,
       name: meta.name,
-      icon: meta.icon,
       color: subjectText(meta.color),
       points: arr.map((b, i) => ({ day: i, pct: b.total ? (b.correct / b.total) * 100 : null, n: b.total })),
       totalN,
@@ -115,7 +114,7 @@ function LearningCurveChart({ data }) {
             {pathD && <path d={pathD} stroke={s.color} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />}
             {valid.map((p) => (
               <circle key={p.day} cx={xFor(p.day)} cy={yFor(p.pct)} r="3" fill={s.color}>
-                <title>{s.icon} {s.name} — {data.dayLabels[p.day]}: {Math.round(p.pct)}% ({p.n} ข้อ)</title>
+                <title>{s.name} — {data.dayLabels[p.day]}: {Math.round(p.pct)}% ({p.n} ข้อ)</title>
               </circle>
             ))}
           </g>
@@ -728,7 +727,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
                 {learningCurve.subjects.map((s) => (
                   <span key={s.id} className="vmx-blueprint-legend" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 'var(--legend-type, 11px)', fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)' }}>
                     <span style={{ display: 'inline-block', width: 10, height: 2, background: s.color, borderRadius: 1 }}></span>
-                    {s.icon} {s.name} ({s.totalN})
+                    {s.name} ({s.totalN})
                   </span>
                 ))}
               </div>
@@ -760,7 +759,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
                     return (
                       <div key={id}>
                         <div className="vmx-subj-row">
-                          <span>{s.icon} {s.name}</span>
+                          <span>{s.name}</span>
                           <span className="pct">{r.pct}% ({r.covered}/{r.total})</span>
                         </div>
                         <div className="vmx-bar"><div className={`vmx-bar-fill vmx-fill-scaled ${cls}`} style={{ '--g-fill-ratio': r.pct / 100 }} /></div>
@@ -784,7 +783,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
                 return (
                   <div key={s.id}>
                     <div className="vmx-subj-row">
-                      <span>{s.icon} {s.name}</span>
+                      <span>{s.name}</span>
                       <span className="pct">{pct}% (ถูก {stat.correct} จาก {stat.total} ครั้งที่ตอบ)</span>
                     </div>
                     <div className="vmx-bar"><div className={`vmx-bar-fill vmx-fill-scaled ${cls}`} style={{ '--g-fill-ratio': pct / 100 }} /></div>
@@ -896,10 +895,6 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
             if (!result?.accepted) alertDialog('ล้างข้อมูลไม่สำเร็จ ข้อมูลเดิมยังอยู่ กรุณาลองใหม่');
           }
         }}>ล้างความคืบหน้าหลัก</button>
-      </div>
-
-      <div className="vmx-btn-row" style={{ marginTop: 24 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={() => setView('home')}>← หน้าแรก</button>
       </div>
     </>
   );

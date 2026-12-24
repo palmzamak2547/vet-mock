@@ -2492,7 +2492,7 @@ function DailyQRow({ user, setView, selectedYear, yearHasNone }) {
         className="vmx-btn vmx-btn-primary vmx-btn-sm"
         style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
       >
-        ข้อวันนี้{status.completed ? ' ✓' : ''}, {subj?.icon || ''} {subj?.name || todaysQ.subject}
+        {status.completed && <NavIcon name="check" size={18} />}ข้อวันนี้, {subj?.name || todaysQ.subject}
       </button>
       {streak >= 2 && (
         <span style={{ fontSize: 14, color: 'var(--clr-gold-text, #b88940)' }}>

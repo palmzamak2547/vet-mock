@@ -192,7 +192,7 @@ export default function AboutView({ goHome, setView, onOpenTour }) {
               borderLeft: `3px solid ${s.color}`,
             }}>
               <div style={{ fontFamily: 'var(--vmx-display)', fontWeight: 600, fontSize: 15, marginBottom: 4 }}>
-                {s.icon} {s.name}
+                {s.name}
               </div>
               {/* Topics and thanks only: the raw file names and working notes in
                   sources.js are the maintainers' provenance, not student copy. */}
@@ -229,7 +229,6 @@ export default function AboutView({ goHome, setView, onOpenTour }) {
       </div>
 
       <div className="vmx-btn-row" style={{ marginTop: 24 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
         <button className="vmx-btn vmx-btn-primary" onClick={() => setView('feedback')}>แจ้งปัญหา/เสนอแนะ</button>
       </div>
     </>

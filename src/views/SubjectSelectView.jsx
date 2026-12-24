@@ -157,9 +157,9 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
         <p>
           {isScaffoldYear ? (
             <>
-              <strong>{yearMeta.label}</strong>, {yearMeta.desc}{(() => {
+              <strong>{yearMeta.label}</strong> เรียนตามรอบฝึกงาน{(() => {
                 const line = previewYearSubtitle({ subjectIds: yearSubjects.map((x) => x.id), docCounts, docsChecked });
-                return line ? ` — ${line}` : '';
+                return line ? `, ${line}` : '';
               })()}
             </>
           ) : readingIntent ? (

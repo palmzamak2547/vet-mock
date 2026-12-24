@@ -246,10 +246,6 @@ export default function FeedbackView({ goHome, user, profile, prefill, clearPref
           ส่งตรงไปที่ <strong>{CONTACT_EMAIL}</strong>
         </div>
       </div>
-
-      <div className="vmx-btn-row" style={{ marginTop: 20 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
-      </div>
     </div>
   );
 }

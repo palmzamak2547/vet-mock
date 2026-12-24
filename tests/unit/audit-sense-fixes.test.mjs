@@ -86,12 +86,11 @@ test('the phase screen promises exactly what the pool now delivers', () => {
     // paper's content but keeps anything whose paper is still unmapped, so the
     // subtitle says what is excluded, never that what remains is exhaustive.
     assert.ok(!sub.includes('ก่อนสอบ'), `"${sub}" over-promises: it claims only-this-paper content`);
-    assert.ok(/ไม่รวมเนื้อหา(กลางภาค|ปลายภาค)/.test(sub),
+    assert.ok(/^ไม่รวม(กลางภาค|ปลายภาค)$/.test(sub),
       `"${sub}" must name the paper it excludes, which is the guarantee buildExamPool keeps`);
   }
   assert.deepEqual(new Set(subs), new Set([
-    'วิชาเทอม 1 ไม่รวมเนื้อหาปลายภาค', 'วิชาเทอม 1 ไม่รวมเนื้อหากลางภาค',
-    'วิชาเทอม 2 ไม่รวมเนื้อหาปลายภาค', 'วิชาเทอม 2 ไม่รวมเนื้อหากลางภาค',
+    'ไม่รวมปลายภาค', 'ไม่รวมกลางภาค',
   ]));
   // ...and the guarantee is real: the pool builder must apply the paper filter.
   const mid = fixture('equine-medicine', { examScope: 'midterm' });

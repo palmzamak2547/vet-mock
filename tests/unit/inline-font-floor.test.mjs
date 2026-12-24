@@ -32,15 +32,12 @@ const BUDGET = {
   'src/views/ContributeView.jsx': 3,
   'src/views/DashboardView.jsx': 2,
   'src/views/HomeView.jsx': 1,
-  'src/views/LibraryView.jsx': 1,
   'src/views/PdfAnnotateView.jsx': 1,
   'src/views/PinboardView.jsx': 3,
   'src/views/RaceView.jsx': 1,
-  'src/views/ReadingChecklistView.jsx': 1,
   'src/views/ReviewQueueView.jsx': 9,
   'src/views/TopicSelectView.jsx': 1,
   'src/views/VideoView.jsx': 4,
-  'src/views/YearSelectView.jsx': 1,
 };
 
 export function smallInlineSizes(text) {

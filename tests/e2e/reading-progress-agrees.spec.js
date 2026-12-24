@@ -44,9 +44,9 @@ test('the card counts the paper the reading list counts', async ({ page, context
   expect(await cardPercent(page)).toBe(100);
 
   await page.goto('/app/reading');
-  const subject = page.locator('text=/สุขศาสตร์น้ำนม.*หัวข้อ/').first();
+  const subject = page.locator('.vmx-rlist summary').filter({ hasText: 'สุขศาสตร์น้ำนม' });
   await expect(subject).toBeVisible({ timeout: 20000 });
-  expect(await subject.innerText()).toContain('13/13');
+  expect(await subject.innerText()).toContain('อ่านครบ 13 หัวข้อ');
 });
 
 test('the whole semester still divides by the whole subject', async ({ page, context }) => {

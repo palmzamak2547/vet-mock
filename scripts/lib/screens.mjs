@@ -14,6 +14,7 @@ import { APP_VIEW_ROUTES } from '../../src/lib/view-route.js';
 export const SIZES = {
   phone: { width: 390, height: 664, touch: true },
   'phone-small': { width: 320, height: 568, touch: true },
+  'phone-wide': { width: 480, height: 960, touch: true }, // a large phone, or display zoom turned down
   'phone-side': { width: 844, height: 390, touch: true },
   tablet: { width: 820, height: 1180, touch: true },
   'tablet-side': { width: 1180, height: 820, touch: true },
@@ -167,7 +168,7 @@ export const SWEEP_SIZES = ['phone', 'tablet', 'tablet-side', 'desktop']
   .map((name) => ({ id: `${SIZES[name].width}x${SIZES[name].height}`, ...SIZES[name] }));
 
 // Every other night a phone in WebKit, which is what most students hold; the nights between go round the rest.
-const NIGHT_SIZES = ['phone', 'desktop', 'phone', 'phone-small', 'phone', 'tablet', 'phone', 'wide', 'phone', 'phone-side', 'phone', 'tablet-side'];
+const NIGHT_SIZES = ['phone', 'desktop', 'phone', 'phone-small', 'phone-wide', 'tablet', 'phone', 'wide', 'phone', 'phone-side', 'phone-wide', 'tablet-side'];
 const NIGHT_ENGINES = ['webkit', 'chromium', 'webkit', 'firefox'];
 
 /**

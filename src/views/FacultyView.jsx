@@ -339,10 +339,6 @@ export default function FacultyView({ goHome }) {
         </div>
       )}
 
-      <div className="vmx-btn-row" style={{ marginTop: 24 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
-      </div>
-
       {openInstructor && (
         <OptionalFeature label="ข้อมูลอาจารย์" onClose={() => setOpenInstructor(null)}>
           <InstructorModal instructor={openInstructor} onClose={() => setOpenInstructor(null)} />

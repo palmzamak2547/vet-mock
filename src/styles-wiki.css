@@ -91,7 +91,7 @@
 .vw-notes-only-row { cursor: pointer; }
 .vw .vmx-wiki-subject-name { font-family: var(--vw-display); font-size: 19px; font-weight: 600; line-height: 1.45; }
 .vw .vmx-wiki-subject-code { font-size: 13px; }
-.vw .vmx-wiki-subject-count, .vw .vmx-wiki-subject-chevron { font-size: 14px; }
+.vw .vmx-wiki-subject-count { font-size: 14px; }
 .vw-topics { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .vw-topic {
   all: unset; box-sizing: border-box; cursor: pointer;
@@ -240,8 +240,6 @@
 .vw-refs { margin-top: 8px; }
 .vw-refs > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); list-style: none; }
 .vw-refs > summary::-webkit-details-marker { display: none; }
-.vw-refs > summary::after { content: '▸'; font-size: 12px; }
-.vw-refs[open] > summary::after { content: '▾'; }
 .vw-refs > summary:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; border-radius: 4px; }
 .vw-refs .vw-source { margin-top: 0; }
 

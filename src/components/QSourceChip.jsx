@@ -133,9 +133,8 @@ export default function QSourceChip({ q, revealed = false }) {
         </span>
         {/* Full opacity: at 0.7 this 11px hint measured 3.48:1 in light and
             3.91:1 in dark, under the 4.5 floor. */}
-        <span style={{ fontSize: 14, flex: '0 0 auto' }}>
-          {open ? '▴ ซ่อน' : '▾ ดูเต็ม'}
-        </span>
+        <span style={{ fontSize: 14, flex: '0 0 auto' }}>{open ? 'ซ่อน' : 'ดูเต็ม'}</span>
+        <span className="vmx-turn" aria-hidden="true" />
       </button>
 
       {expanded && (

@@ -981,7 +981,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
                     </button>
                   )}
                   {lecturer?.kind === 'text' && (
-                    <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)', alignSelf: 'center', overflowWrap: 'anywhere' }}>
+                    <span className="vmx-topic-who">
                       <LecturerNames name={lecturer.text} />
                     </span>
                   )}
@@ -1097,7 +1097,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
               }}
               aria-expanded={showEmptyTopics}
             >
-              <span aria-hidden="true">{showEmptyTopics ? '▾' : '▸'}</span>
+              <span className="vmx-turn" aria-hidden="true" />
               {showEmptyTopics ? 'ซ่อนหัวข้อที่ยังไม่มีเนื้อหา' : `แสดงหัวข้อที่ยังไม่มีเนื้อหา (${emptyCount} หัวข้อ)`}
             </button>
             <div style={{ fontSize: 14, lineHeight: 1.5 }}>
