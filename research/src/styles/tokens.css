@@ -82,6 +82,8 @@
   --rs-google-yellow: #fbbc05;
   --rs-google-green: #34a853;
   --rs-font: 'Sarabun', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* The lines of a heading: Sarabun's tone marks stand 1.25 over the line, so at 1.2 they ran into the line above. */
+  --rs-lh-heading: 1.45;
   --rs-mono: ui-monospace, 'Cascadia Mono', Consolas, 'SFMono-Regular', Menlo, monospace;
   --rs-radius: 12px;
   --rs-radius-lg: 16px;

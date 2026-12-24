@@ -32,7 +32,7 @@
   margin: 0;
   font-size: 32px;
   letter-spacing: -0.04em;
-  line-height: 1.25;
+  line-height: var(--lh-heading);
 }
 .vmx-atlas-brand h1 span {
   font-size: 13px;
@@ -717,7 +717,7 @@
 .vmx-atlas-detail-title h2 {
   font-size: 23px;
   letter-spacing: -0.025em;
-  line-height: 1.3;
+  line-height: var(--lh-heading);
   margin: 10px 0 6px;
   overflow-wrap: anywhere;
 }

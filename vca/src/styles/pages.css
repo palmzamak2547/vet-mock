@@ -3,7 +3,7 @@
 .hero-copy { min-width: 0; }
 /* The headline is two phrases that never break inside: the size follows the column so both
    fit on their own lines, and a phone too narrow for that wraps between the phrases. */
-.hero-h { margin: 22px 0 22px; font: 400 clamp(36px, 4.6vw, 64px)/1.24 var(--serif); letter-spacing: -.012em; text-wrap: balance; }
+.hero-h { margin: 22px 0 22px; font: 400 clamp(36px, 4.6vw, 64px)/var(--lh-heading) var(--serif); letter-spacing: -.012em; text-wrap: balance; }
 .hero-h em { font-style: normal; color: var(--verd); }
 .lede { max-width: 33em; margin-bottom: 32px; font-size: 18.5px; line-height: 1.75; color: var(--ink-2); }
 .lede b { color: var(--ink); font-weight: 600; }
@@ -60,7 +60,7 @@
 
 .sec { padding-top: 112px; }
 .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 48px; margin-bottom: 30px; }
-.sec-h { margin-top: 14px; font: 400 clamp(30px, 3.2vw, 44px)/1.3 var(--serif); letter-spacing: -.01em; text-wrap: balance; }
+.sec-h { margin-top: 14px; font: 400 clamp(30px, 3.2vw, 44px)/var(--lh-heading) var(--serif); letter-spacing: -.01em; text-wrap: balance; }
 .sec-p { max-width: 31em; font-size: 16.5px; line-height: 1.75; color: var(--ink-2); }
 .sec-head .sec-p { padding-bottom: 6px; }
 
@@ -161,7 +161,7 @@
 .shelf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .plan { display: grid; grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1fr); gap: 20px 32px; align-items: center; padding: 26px 30px; border-radius: var(--r-xl); }
-.plan-h { font: 400 30px/1.3 var(--serif); }
+.plan-h { font: 400 30px/var(--lh-heading) var(--serif); }
 .plan-p { margin-top: 8px; color: var(--ink-2); font-size: 15.5px; line-height: 1.7; }
 .plan-date { display: grid; gap: 8px; }
 .plan-pick { display: grid; gap: 10px; justify-items: start; }
@@ -245,7 +245,7 @@
 
 /* ═══ Shared page furniture ══════════════════════════════════════════════════════════════ */
 .page-head { padding-block: 56px 28px; max-width: 760px; }
-.page-h { margin-top: 14px; font: 400 clamp(32px, 3.6vw, 48px)/1.3 var(--serif); letter-spacing: -.01em; text-wrap: balance; }
+.page-h { margin-top: 14px; font: 400 clamp(32px, 3.6vw, 48px)/var(--lh-heading) var(--serif); letter-spacing: -.01em; text-wrap: balance; }
 .page-p { margin-top: 14px; font-size: 17px; line-height: 1.75; color: var(--ink-2); }
 .block-h { font: 600 18px/1.35 var(--sans); }
 .block-h-2 { margin-top: 26px; }
@@ -542,7 +542,7 @@
 
 /* ═══ About ══════════════════════════════════════════════════════════════════════════════ */
 .prose { display: grid; gap: 40px; max-width: 820px; }
-.prose h2 { font: 400 26px/1.3 var(--serif); margin-bottom: 12px; }
+.prose h2 { font: 400 26px/var(--lh-heading) var(--serif); margin-bottom: 12px; }
 .prose p { font-size: 16.5px; line-height: 1.8; color: var(--ink-2); }
 .prose p + p { margin-top: 12px; }
 .prose b { color: var(--ink); }

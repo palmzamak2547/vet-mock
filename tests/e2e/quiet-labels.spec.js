@@ -149,7 +149,7 @@ test('mid-exam the card shows no caution, no source and nothing carried over', a
 // moving between questions scrolls nothing by itself and the clock runs on.
 test.describe('in a running timed exam', () => {
   // 440, not 520: with the one-row header the folded table's header stays on
-  // screen at 520, and is then its own way back (no floating button).
+  // screen at 520, and is then its own way back.
   test.use({ viewport: { width: 390, height: 440 } });
 
   test('"ดูตาราง" brings a hidden table back into view, and the clock runs on', async ({ page }) => {
@@ -183,7 +183,7 @@ test.describe('in a running timed exam', () => {
     const startedAt = await seconds();
     const pane = page.locator('.vmx-q-passage-pane');
     const table = pane.locator('table.vmx-qtable');
-    const back = page.locator('.vmx-passage-fab');
+    const back = page.locator('.vmx-exam-actions .vmx-passage-jump');
 
     const hideScrollAndReturn = async (label) => {
       await expect(table, `${label}: the table is shown`).toBeVisible();
@@ -191,11 +191,11 @@ test.describe('in a running timed exam', () => {
       await expect(table).toHaveCount(0);
       await page.getByRole('group', { name: 'ตัวเลือกคำตอบ' }).scrollIntoViewIfNeeded();
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await expect(back, `${label}: the way back shows while the table is hidden`).toBeVisible();
+      await expect(back, `${label}: the way back shows while the table is hidden`).toContainText('ดูตาราง');
       await back.click();
       await expect(table, `${label}: the table is back`).toBeVisible();
       await expect(table, `${label}: and in view`).toBeInViewport();
-      await expect(back, `${label}: the button is gone`).toHaveCount(0);
+      await expect(back, `${label}: the button leads to the question again`).toContainText('ดูคำถาม');
     };
     await hideScrollAndReturn('smooth');
     await page.emulateMedia({ reducedMotion: 'reduce' });

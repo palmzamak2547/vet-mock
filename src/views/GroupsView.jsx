@@ -120,7 +120,7 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
       <BackBar onBack={goHome} label="หน้าแรก" mochi={false} />
       <div className="vmx-hero">
         <Mochi state="hearts" size={44} slot="page-intro" className="vmx-hero-mochi" />
-        <h1>กลุ่ม <em>ติว</em></h1>
+        <h1>กลุ่ม<em>ติว</em></h1>
         <p>สร้างกลุ่มแล้วส่งรหัสให้เพื่อน หรือเข้าร่วมด้วยรหัสของเพื่อน แล้วแข่งคะแนนกัน</p>
       </div>
 

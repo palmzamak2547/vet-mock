@@ -42,7 +42,7 @@
   margin: 12px 0 0;
   font-size: clamp(28px, 4.5vw, 48px);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: var(--rs-lh-heading);
 }
 .rs-entrance-sub {
   margin: 10px 0 0;
@@ -94,7 +94,7 @@
   margin: 10px 0 0;
   font-size: clamp(30px, 4vw, 44px);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: var(--rs-lh-heading);
   letter-spacing: 0;
 }
 .rs-welcome-lead {

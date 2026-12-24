@@ -21,7 +21,7 @@
 .vmx-conn-years { display: flex; gap: 8px; flex-wrap: wrap; }
 .vmx-conn-targets { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
 .vmx-conn-target { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border: 1px solid var(--clr-border); border-radius: var(--r-md); background: var(--clr-bg); color: var(--clr-ink); font-weight: 600; font-size: 15px; text-decoration: none; transition: border-color 0.15s, background 0.15s; }
-.vmx-conn-target:hover { border-color: var(--clr-border-strong); background: var(--clr-surface-2); }
+.vmx-conn-target:hover { border-color: var(--clr-ink-soft); background: var(--clr-surface-2); }
 .vmx-conn-target:focus-visible { outline: 2px solid var(--clr-ocean); outline-offset: 2px; }
 .vmx-conn-target img { flex: none; width: 22px; height: 22px; padding: 3px; box-sizing: content-box; border-radius: 6px; background: #fff; }
 .vmx-conn-copy { align-self: flex-start; min-height: 44px; }

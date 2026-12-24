@@ -4,7 +4,8 @@
 //               inside the other, whose boxes cross by more than 2 px both ways
 //   overflow-x  the page, or a scroller meant for up and down, is wider than its view
 //   clipped     text cut by its own box or an ancestor's hidden overflow with no ellipsis or line clamp,
-//               and Thai marks at risk in a line box shorter than the text needs
+//               Thai marks at risk in a line box shorter than the text needs, and two lines of Thai so
+//               near that the marks of one stand in the other
 //   off-screen  a control or text partly past the screen's side, a control the page's own hidden overflow
 //               cuts there or keeps out of reach, or either under a fixed bar at the top or the bottom with
 //               no scroll that frees it
@@ -378,6 +379,19 @@ export function scanPage({ touch }) {
         out.push({ detector: 'clipped', detail: 'a line of text cut by a box around it', a: describe(el, cut.raw) });
         continue;
       }
+    }
+    // Two lines of Thai so near that the tone mark of one stands in the vowel under the other. How near is the
+    // font's own: in Sarabun the marks need 1.65 of the size of the letters and are read well from 1.4, in Noto
+    // Serif Thai they need 1.35, in Anuphan 1.28.
+    const thai = t.text.match(/[\u0E00-\u0E7F]/g)?.length || 0;
+    if (thai > 11 && thai * 3 > t.text.length) {
+      const size = parseFloat(s.fontSize);
+      const tops = [...new Set(t.lines.map((l) => Math.round(l.raw.t)))].sort((x, y) => x - y).filter((y, i, all) => !i || y - all[i - 1] > size * 0.5);
+      const pen = (window.__vmxCanvas ||= document.createElement('canvas').getContext('2d'));
+      pen.font = s.font || `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+      const need = Math.min(size * 1.4, pen.measureText('ปี้').actualBoundingBoxAscent + pen.measureText('กู').actualBoundingBoxDescent);
+      const near = tops.findIndex((y, i) => i && y - tops[i - 1] < need - 1);
+      if (near > 0) out.push({ detector: 'clipped', detail: `two lines of Thai ${Math.round(((tops[near] - tops[near - 1]) / size) * 100) / 100} of the letters' size apart, ${Math.round((need / size) * 100) / 100} needed`, a: describe(el) });
     }
     // Thai marks above or below the line: where the ink of the text reaches (measured with the same
     // font on a canvas) against the box that clips it, the element's own hidden overflow included.

@@ -1,6 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import QuestionComponent, { typedChecked } from '../components/Question.jsx';
+import { hasTable } from '../lib/rich-blocks.js';
 import ExamClock from '../components/ExamClock.jsx';
 import NavIcon from '../components/NavIcon.jsx';
 import { isCorrect, isWritingType, isAnswered, fillFilled } from '../hooks/utils.js';
@@ -76,6 +77,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
   // passage. Restarting the animation by hand keeps every bit of that state.
   const qCardRef = useRef(null);
   const promptRef = useRef(null);
+  const [passageSlot, setPassageSlot] = useState(null);
   const passage = currentQ?.passage;
   const previous = useRef({ index: currentIdx, passage });
   useEffect(() => {
@@ -144,7 +146,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
           <button
             type="button"
             onClick={exitExam}
-            title="ออกจากชุดนี้ — คำตอบบันทึกอัตโนมัติไว้แล้ว"
+            title="ออกจากชุดนี้ คำตอบบันทึกไว้แล้ว"
             aria-label="ออกจากชุดนี้"
             className="vmx-btn vmx-btn-ghost vmx-btn-sm"
             style={{ padding: '4px 10px', fontSize: 14, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}
@@ -230,6 +232,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
       <div ref={qCardRef} tabIndex={-1} role="group" aria-labelledby="vmx-exam-position">
       <QuestionComponent
         promptRef={promptRef}
+        passageSlot={passageSlot}
         currentQ={currentQ}
         currentAnswer={currentAnswer}
         answerCurrent={answerCurrent}
@@ -266,13 +269,16 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
           of the screen (.vmx-exam-actions in styles.css) so the next question
           is always one thumb away, under the answer or under the explanation.
           The exam map opens from the position pill in the header. */}
-      <div className="vmx-btn-row vmx-exam-actions">
-        <button className="vmx-btn vmx-btn-ghost vmx-exam-prev" onClick={prevQ} disabled={currentIdx === 0}>← ข้อก่อนหน้า</button>
+      <div className={`vmx-btn-row vmx-exam-actions${passage ? ' has-passage' : ''}${passage && hasTable(passage) ? ' is-data' : ''}`}>
+        <button className="vmx-btn vmx-btn-ghost vmx-exam-prev" onClick={prevQ} disabled={currentIdx === 0}><span aria-hidden="true">←</span> <span className="w">ข้อก่อนหน้า</span></button>
+        {/* Between the article or the table and its question (Question.jsx draws the button here). It floated over the
+            card, and hid the end of the last option. */}
+        {passage && <span className="vmx-exam-jump" ref={setPassageSlot} />}
         <button
           className="vmx-btn vmx-btn-primary vmx-exam-next"
           onClick={() => { if (isLast && !practiceDone) setConfirmSubmit(true); else nextQ(); }}
         >
-          {isLast ? (practiceDone ? 'ดูผลลัพธ์ →' : 'ส่งข้อสอบ ✓') : 'ข้อถัดไป →'}
+          {isLast ? (practiceDone ? 'ดูผลลัพธ์ →' : 'ส่งข้อสอบ →') : 'ข้อถัดไป →'}
         </button>
       </div>
 

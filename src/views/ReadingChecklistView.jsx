@@ -95,7 +95,7 @@ export default function ReadingChecklistView({
     <>
       <div className="vmx-hero">
         <Mochi state="read" size={44} slot="page-intro" className="vmx-hero-mochi" />
-        <h1>รายการ <em>อ่าน</em></h1>
+        <h1>รายการ<em>อ่าน</em></h1>
         <p>ติ๊กหัวข้อที่อ่านเสร็จแล้ว ดูว่าเหลือต้องอ่านอีกกี่คาบ เก็บไว้ในเครื่องนี้ และในบัญชีเมื่อเข้าสู่ระบบ</p>
         {paperScope && (
           <p style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 4 }}>

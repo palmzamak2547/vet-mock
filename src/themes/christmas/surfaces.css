@@ -25,7 +25,7 @@
   color: #f7f0e2;
   text-shadow: 0 1px 6px rgba(9, 27, 28, 0.75);
 }
-.vmx-night-words h2 { margin: 0; font-family: var(--vmx-display); font-size: clamp(18px, 5.7vw, 22px); font-weight: 700; line-height: 1.35; text-wrap: balance; }
+.vmx-night-words h2 { margin: 0; font-family: var(--vmx-display); font-size: clamp(18px, 5.7vw, 22px); font-weight: 700; line-height: var(--lh-heading); text-wrap: balance; }
 .vmx-night-words p { margin: 2px 0 0; font-size: 14px; line-height: 1.5; }
 .vmx-night::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;

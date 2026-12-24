@@ -55,9 +55,9 @@ export default function YearSelectView({ goHome, selectedYear, setSelectedYear, 
       <div className="vmx-hero">
         <Mochi state="wave" size={56} animate slot="welcome" className="vmx-hero-mochi" />
         {firstTime ? (
-          <h1>เลือก <em>ชั้นปี</em></h1>
+          <h1>เลือก<em>ชั้นปี</em></h1>
         ) : (
-          <h1>เปลี่ยน <em>ชั้นปี</em></h1>
+          <h1>เปลี่ยน<em>ชั้นปี</em></h1>
         )}
         <p>{liveYearCopy} เปิดให้ฝึกแล้ว ส่วนชั้นปีอื่นกำลังทยอยเพิ่มเนื้อหา</p>
       </div>

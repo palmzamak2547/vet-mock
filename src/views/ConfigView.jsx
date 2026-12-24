@@ -432,7 +432,7 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
     <>
       <BackBar onBack={onBack || goHome} label={subject && subject !== 'all' ? 'เลือกหัวข้อ' : 'หน้าแรก'} />
       <div className="vmx-hero vmx-config-hero">
-        <h1>ตั้งค่า <em>{isExamMode ? 'โหมดสอบ' : 'การฝึก'}</em></h1>
+        <h1>ตั้งค่า<em>{isExamMode ? 'โหมดสอบ' : 'การฝึก'}</em></h1>
         <p>{contextLine}</p>
       </div>
 

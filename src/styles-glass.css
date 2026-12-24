@@ -56,11 +56,11 @@
 }
 :root[data-design="glass"] .vw-article .vw-main { padding-inline: var(--space-4); }
 :root[data-design="glass"] :is(
-  .vmx-explain-acc, .vmx-instant-feedback, .vmx-written-reveal, .vmx-review-explain, .vmx-case-surface, .vmx-pdf-body,
+  .vmx-explain-acc, .vmx-case-surface, .vmx-pdf-body,
   .vmx-summary-body, .vmx-notes-section-body, .vmx-qtable-wrap, .vmx-clip-slide, .vw-article table) {
   background-color: var(--g-solid, var(--g-paper));
 }
-:root[data-design="glass"] :is(.vmx-instant-feedback, .vmx-explain-acc) {
+:root[data-design="glass"] .vmx-explain-acc {
   border-width: var(--g-edge); box-shadow: var(--g-top);
 }
 :root[data-design="glass"] :is(.vmx-option, .vmx-tf-btn, .vmx-fill-input, .vmx-match-select-row,
@@ -176,9 +176,10 @@
    .vmx-lesson__bar > span, .vw-rail-track > span) {
   border-radius: inherit; background: var(--g-fill);
 }
-:root[data-design="glass"] :is(h1, h2:not(.vmx-qtext), h3, h4, h5, h6, .vmx-sidebar-heading) {
-  line-height: 1.2; letter-spacing: 0; text-wrap: balance;
-}
+:root[data-design="glass"] :is(h1, h2, h3, h4, h5, h6, .vmx-sidebar-heading) { letter-spacing: 0; }
+/* A heading's own line height and wrap win: at 1.2 for every heading, the marks under one Thai line ran into the
+   marks over the next (5.337.0 to 5.349.0). */
+:where(:root[data-design="glass"] :is(h1, h2, h3, h4, h5, h6, .vmx-sidebar-heading)) { line-height: var(--lh-heading); text-wrap: balance; }
 /* A floor only for text that sets no size of its own. In font-size, 1em is the parent's size, so at
    full specificity this replaced every paragraph's own size and line height with its parent's. */
 :where(:root[data-design="glass"] .vmx-app :is(p, li, dd, dt)) {

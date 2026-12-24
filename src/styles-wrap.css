@@ -53,7 +53,7 @@
 .vmx-deck-lect { color: var(--clr-ink-soft); }
 .vmx-deck-card { border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); padding: 14px; }
 .vmx-deck-head { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 12px; }
-.vmx-deck-head h2 { margin: 2px 0; font-size: 20px; line-height: 1.2; letter-spacing: 0; font-weight: 700; color: var(--clr-ink); text-wrap: balance; }
+.vmx-deck-head h2 { margin: 2px 0; font-size: 20px; line-height: var(--lh-heading); letter-spacing: 0; font-weight: 700; color: var(--clr-ink); text-wrap: balance; }
 .vmx-deck-head h2:focus { outline: none; }
 .vmx-deck-head h2:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: 2px; }
 .vmx-deck-facets { display: grid; gap: 8px; }
@@ -93,7 +93,7 @@
 .vmx-deck-keys kbd + kbd { margin-left: 0; }
 @media (hover: hover) and (pointer: fine) and (min-width: 641px) { .vmx-deck-keys { display: block; } }
 /* What is left to revise: inline at the end of the deck, or as a sheet over it. */
-.vmx-deck-sum h2 { margin: 0 0 4px; font-size: 20px; line-height: 1.2; letter-spacing: 0; font-weight: 700; color: var(--clr-ink); }
+.vmx-deck-sum h2 { margin: 0 0 4px; font-size: 20px; line-height: var(--lh-heading); letter-spacing: 0; font-weight: 700; color: var(--clr-ink); }
 .vmx-deck-sum h2:focus { outline: none; }
 .vmx-deck-sum-line { margin: 0 0 12px; font-size: 14px; color: var(--clr-ink-soft); }
 .vmx-deck-sum-line b { color: var(--clr-ink); font-variant-numeric: tabular-nums; }
@@ -176,7 +176,7 @@
 .vmx-board-head { margin: 0 0 14px; }
 /* Each phrase of the title stays whole where it fits (inline-block wraps inside only when it must). */
 .vmx-board-phrase { display: inline-block; }
-.vmx-board-head h2 { margin: 0 0 6px; font-family: var(--vmx-display); font-size: clamp(22px, 3.4vw, 28px); line-height: 1.2; letter-spacing: 0; font-weight: 700; color: var(--clr-ink); text-wrap: balance; }
+.vmx-board-head h2 { margin: 0 0 6px; font-family: var(--vmx-display); font-size: clamp(22px, 3.4vw, 28px); line-height: var(--lh-heading); letter-spacing: 0; font-weight: 700; color: var(--clr-ink); text-wrap: balance; }
 .vmx-board-lede { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
 .vmx-board-hide { appearance: none; min-height: var(--touch-min); display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface); color: var(--clr-ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .vmx-board-hide[aria-pressed="true"] { background: var(--clr-ink); border-color: var(--clr-ink); color: var(--clr-bg); }
@@ -223,7 +223,7 @@
 .vmx-board-cite .vmx-wrap-src { display: inline-flex; flex-flow: row wrap; align-items: center; gap: 0 6px; }
 /* One disease's card: in the sheet on a phone, in the pane on a wide screen. */
 .vmx-board-detail-head { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 8px; padding-right: 40px; }
-.vmx-board-detail-head h3 { margin: 2px 0; font-size: 20px; line-height: 1.2; letter-spacing: 0; font-weight: 700; color: var(--clr-ink); }
+.vmx-board-detail-head h3 { margin: 2px 0; font-size: 20px; line-height: var(--lh-heading); letter-spacing: 0; font-weight: 700; color: var(--clr-ink); }
 .vmx-board-detail-head h3:focus { outline: none; }
 .vmx-board-detail-head h3:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: 2px; }
 .vmx-board-agent { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--clr-ink); }

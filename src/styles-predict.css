@@ -22,7 +22,7 @@
   border-radius: var(--r-lg);
   background: var(--clr-surface);
 }
-.vmx-predict-files h3 { margin: 0 0 10px; font-family: var(--vmx-sans); font-size: 16px; font-weight: 700; line-height: 1.2; letter-spacing: 0; color: var(--clr-ink); }
+.vmx-predict-files h3 { margin: 0 0 10px; font-family: var(--vmx-sans); font-size: 16px; font-weight: 700; line-height: var(--lh-heading); letter-spacing: 0; color: var(--clr-ink); }
 .vmx-predict-files ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
@@ -51,7 +51,7 @@
 }
 .vmx-predict-file > svg { grid-area: icon; justify-self: center; width: 18px; height: 18px; color: var(--clr-gold-text); }
 .vmx-predict-file > .vmx-dl-ring { width: 20px; height: 20px; }
-.vmx-predict-file-name { grid-area: name; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.vmx-predict-file-name { grid-area: name; font-size: 15px; font-weight: 600; line-height: var(--lh-heading); }
 /* Tabular figures: the percentage and byte count change four times a second without the line jittering. */
 .vmx-predict-file-meta { grid-area: meta; font-size: 14px; line-height: 1.3; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 .vmx-predict-file-meta:empty { display: none; }
@@ -133,7 +133,7 @@ button.vmx-predict-file:active { transform: scale(0.985); }
   font-family: var(--vmx-sans);
   font-size: 28px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: var(--lh-heading);
   letter-spacing: 0;
   color: var(--clr-bg);
 }
@@ -235,7 +235,7 @@ button.vmx-predict-file:active { transform: scale(0.985); }
   font-family: var(--vmx-display);
   font-size: 20px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: var(--lh-heading);
   letter-spacing: 0;
   color: var(--clr-ink);
 }

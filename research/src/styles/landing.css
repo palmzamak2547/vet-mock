@@ -32,7 +32,7 @@
 .rs-landing h1,
 .rs-landing h2 {
   text-wrap: balance;
-  line-height: 1.2;
+  line-height: var(--rs-lh-heading);
   letter-spacing: 0;
   font-weight: 600;
 }
@@ -350,7 +350,7 @@
   color: var(--rs-ink);
   font-size: 26px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: var(--rs-lh-heading);
   text-decoration: none;
 }
 .rs-l-menu-num {
@@ -1507,7 +1507,7 @@
   margin: 0;
   font-size: clamp(44px, 7vw, 96px);
   font-weight: 600;
-  line-height: 1.32; /* the tone marks of one line stood on the vowels under the line above */
+  line-height: var(--rs-lh-heading);
   max-width: 1240px;
 }
 .rs-l-wm {

@@ -51,7 +51,7 @@ test('a stale saved recent opens the current exam preset', async ({ page }) => {
   const first = dialog.locator('[data-flat-idx="0"]');
   await expect(first).toContainText('โหมดสอบ');
   await first.click();
-  await expect(page.getByRole('heading', { name: 'ตั้งค่า โหมดสอบ' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ตั้งค่าโหมดสอบ' })).toBeVisible();
   await expect(page.getByRole('spinbutton', { name: 'จำนวนข้อแบบกำหนดเอง' })).toHaveValue('50');
   await expect(page.getByRole('button', { name: '50', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });

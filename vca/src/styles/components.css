@@ -211,7 +211,7 @@
 .footer .lockup-rule { background: var(--foot-line); }
 .footer .lockup-sub { color: var(--foot-ink-2); }
 .footer-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 40px 64px; padding-block: 84px 28px; }
-.footer-tag { margin-top: 24px; max-width: 13em; font: 400 clamp(28px, 2.8vw, 38px)/1.25 var(--serif); color: var(--foot-ink); text-wrap: balance; }
+.footer-tag { margin-top: 24px; max-width: 13em; font: 400 clamp(28px, 2.8vw, 38px)/var(--lh-heading) var(--serif); color: var(--foot-ink); text-wrap: balance; }
 .footer-cols { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 24px; }
 .footer-h { margin-bottom: 12px; font: 600 14px/1.3 var(--sans); color: var(--foot-ink-2); }
 .footer-cols a, .foot-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--foot-ink); text-decoration: none; font-size: 15.5px; opacity: .88; transition: opacity var(--t) var(--ease); }
@@ -446,7 +446,7 @@
 .notice-error .ic { color: var(--cinn); }
 
 .empty { display: grid; justify-items: center; gap: 12px; padding: 48px 20px; text-align: center; color: var(--ink-2); }
-.empty h2 { font: 400 26px/1.3 var(--serif); color: var(--ink); }
+.empty h2 { font: 400 26px/var(--lh-heading) var(--serif); color: var(--ink); }
 
 /* A change between years, as the almanac marks it: brass when a subject rises, grey when it falls. */
 .tr { font: 600 14px/1 var(--mono); color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }

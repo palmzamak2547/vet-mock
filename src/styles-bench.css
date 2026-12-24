@@ -150,7 +150,7 @@
 }
 .vmx-lesson__title {
   margin: 0; font-family: var(--vmx-display); font-size: clamp(28px, 4.6vw, 40px);
-  line-height: 1.15; text-wrap: balance; color: var(--clr-ink);
+  line-height: var(--lh-heading); text-wrap: balance; color: var(--clr-ink);
 }
 .vmx-lesson__sub { margin: 0; font-size: 17px; line-height: 1.5; color: var(--clr-ink-soft); max-width: 54ch; }
 .vmx-lesson__by { margin: var(--space-1) 0 0; font-size: 14px; font-weight: 600; color: var(--clr-sage-text); }
@@ -175,7 +175,7 @@
 
 .vmx-lesson__body { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
 .vmx-lesson__toc { position: sticky; top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-5); max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; }
-.vmx-lesson__tochead { margin: 0 0 var(--space-2); font-size: 14px; font-weight: 700; line-height: 1.35; letter-spacing: 0; text-transform: none; color: var(--clr-ink-soft); }
+.vmx-lesson__tochead { margin: 0 0 var(--space-2); font-size: 14px; font-weight: 700; line-height: var(--lh-heading); letter-spacing: 0; text-transform: none; color: var(--clr-ink-soft); }
 .vmx-lesson__toclist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
 .vmx-lesson__tocitem {
   display: flex; align-items: baseline; gap: var(--space-2); width: 100%;
@@ -197,7 +197,7 @@
 .vmx-lesson__section { display: flex; flex-direction: column; gap: var(--space-4); scroll-margin-top: var(--space-6); }
 .vmx-lesson__sectionhead { display: flex; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
 .vmx-lesson__sectionn { font-family: var(--vmx-display); font-size: 15px; color: var(--clr-gold-text); font-variant-numeric: tabular-nums; }
-.vmx-lesson__sectiontitle { margin: 0; flex: 1 1 auto; font-family: var(--vmx-display); font-size: clamp(21px, 3vw, 27px); line-height: 1.25; color: var(--clr-ink); text-wrap: balance; }
+.vmx-lesson__sectiontitle { margin: 0; flex: 1 1 auto; font-family: var(--vmx-display); font-size: clamp(21px, 3vw, 27px); line-height: var(--lh-heading); color: var(--clr-ink); text-wrap: balance; }
 .vmx-lesson__sectionmin { font-size: 14px; color: var(--clr-ink-soft); }
 
 .vmx-lesson-p { margin: 0; line-height: 1.75; color: var(--clr-ink); max-width: 68ch; }
@@ -269,7 +269,7 @@
 
 /* ── checks ─────────────────────────────────────────────────────── */
 .vmx-lesson__checks { display: flex; flex-direction: column; gap: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--clr-border); }
-.vmx-lesson__checkshead { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.35; letter-spacing: 0; text-transform: none; color: var(--clr-gold-text); }
+.vmx-lesson__checkshead { margin: 0; font-size: 14px; font-weight: 700; line-height: var(--lh-heading); letter-spacing: 0; text-transform: none; color: var(--clr-gold-text); }
 .vmx-check { display: flex; flex-direction: column; gap: var(--space-3); }
 .vmx-check__q { margin: 0; font-weight: 700; line-height: 1.6; color: var(--clr-ink); }
 .vmx-check__done { margin-left: var(--space-2); font-size: 14px; font-weight: 600; color: var(--clr-sage-text); }

@@ -303,7 +303,7 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
       <>
         <div className="vmx-hero">
         <Mochi state="think" size={44} slot="page-intro" className="vmx-hero-mochi" />
-          <h1>{editingId !== null ? 'แก้ไข' : 'เพิ่ม'} <em>ข้อสอบ</em></h1>
+          <h1>{editingId !== null ? 'แก้ไข' : 'เพิ่ม'}<em>ข้อสอบ</em></h1>
         </div>
 
         <div className="vmx-config-panel">
@@ -440,7 +440,7 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
       <BackBar onBack={goHome} label="หน้าแรก" mochi={false} />
       <div className="vmx-hero">
         <Mochi state="think" size={44} slot="page-intro" className="vmx-hero-mochi" />
-        <h1>จัดการ <em>ข้อสอบส่วนตัว</em></h1>
+        <h1>จัดการ<em>ข้อสอบส่วนตัว</em></h1>
         <p>เพิ่ม แก้ไข หรือนำเข้าข้อสอบของตัวเอง — มี {customQuestions.length} ข้อ</p>
       </div>
 

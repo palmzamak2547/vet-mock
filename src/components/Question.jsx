@@ -1,5 +1,6 @@
 import { examScopeLabel } from '../lib/question-prediction.js';
 import { scopeOfQuestion } from '../lib/exam-scope.js';
+import { createPortal } from 'react-dom';
 import { Fragment, useRef, useState, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { subjectText, isAnswered, isCorrect, fillBlankReport, fillFilledCount, fillUnorderedGroups, fillBlankNumeric, fillBlankDecimal, fillFilled, tfcOutcome, TYPED_MAX_CHARS } from '../hooks/utils.js';
 import TfcControls, { tfcText } from './TfcControls.jsx';
@@ -96,7 +97,7 @@ const checkKeyOf = (sessionId, q) => `${sessionId || ''}|${q?.subject || '?'}:${
 /** Whether a fill-in or tfc item was checked in this attempt: the live tally counts a typed item only then. */
 export const typedChecked = (q, sessionId = null) => FILL_CHECKED.has(checkKeyOf(sessionId, q));
 
-export default function QuestionComponent({ promptRef, currentQ, currentAnswer, answerCurrent, isBookmarked, toggleBookmark, note, onNoteChange, showNote, setShowNote, revealAnswer, onOpenWiki, answerRun = 0, english = null, englishNote = null, ownerId = null, clock = null, langToggle = null, timed = false, onTypedCheck = null, sessionId = null }) {
+export default function QuestionComponent({ promptRef, passageSlot = null, currentQ, currentAnswer, answerCurrent, isBookmarked, toggleBookmark, note, onNoteChange, showNote, setShowNote, revealAnswer, onOpenWiki, answerRun = 0, english = null, englishNote = null, ownerId = null, clock = null, langToggle = null, timed = false, onTypedCheck = null, sessionId = null }) {
   // A verdict is fresh when this visit to the question began unanswered: the
   // student answered it just now. Coming back to a question answered earlier
   // shows its verdict again, but Mochi does not react and the phone stays
@@ -375,8 +376,8 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
   // Passage panel (a case, or a reading passage) — handled by CasePane
   // (./case/CasePane.jsx). It owns its open state, the account's marks on the
   // case and the full-screen reading sheet.
-  // We just hold a ref so the mobile FAB can scroll the passage into
-  // view when the user taps "📄 Passage".
+  // We just hold a ref so the button in the action row can scroll the passage into
+  // view.
   const passageRef = useRef(null);
 
   // A written answer's เฉลย inside the session (AnswerReveal): when the
@@ -390,10 +391,10 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
   const writtenReveal = Boolean(revealAnswer) && (currentQ.type === 'short' || currentQ.type === 'essay');
   const writtenRevealBar = writtenReveal ? (
     <div className="vmx-written-reveal-bar">
-      <RevealTimingToggle mode={writtenTiming} onChange={setWrittenTiming} rowLabel={REVEAL_LABELS.writtenRow} endLabel={REVEAL_LABELS.end} />
       {writtenTiming === REVEAL_ROW && !writtenRevealed && (
         <button type="button" className="vmx-written-reveal-btn" onClick={() => setWrittenRevealed(true)}>ดูเฉลยข้อนี้</button>
       )}
+      <RevealTimingToggle mode={writtenTiming} onChange={setWrittenTiming} rowLabel={REVEAL_LABELS.writtenRow} endLabel={REVEAL_LABELS.end} />
     </div>
   ) : null;
   // The caution chip: a key in dispute (severity major) and nothing else, with
@@ -548,11 +549,11 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
     essayWords > softMax ? 'var(--clr-gold-text)' :
     'var(--clr-sage-text)';
 
-  // FAB action — smooth scroll passage into view, and open it if the
+  // Smooth scroll passage into view, and open it if the
   // student had hidden it: a button that brings back a closed box brings back nothing.
   const [passageNudge, setPassageNudge] = useState(0);
-  // The way back to the passage shows only while the passage is off screen: floating over the
-  // table it names, it covered the table's last cells. (The bottom 140 px belong to the action row.)
+  // One button between the passage and its question: to the question while the passage is on screen, back to the
+  // passage once it is not. (The bottom 140 px belong to the action row, where the button stands.)
   const [passageInView, setPassageInView] = useState(true);
   const hasPassage = Boolean(currentQ.passage);
   useEffect(() => {
@@ -563,6 +564,7 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
     seen.observe(el);
     return () => seen.disconnect();
   }, [compoundId, hasPassage]);
+  const focusPrompt = () => promptRef?.current?.scrollIntoView({ behavior: motionIsReduced() ? 'auto' : 'smooth', block: 'start' });
   const focusPassage = () => {
     setPassageNudge((n) => n + 1);
     // CasePane opens in this same render (see its openSignal), so by the next frame the table is
@@ -581,8 +583,8 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
   // of layout. Below it, when a passage exists, the passage and the
   // question content split into a 2-column grid on wide screens (CSS
   // class `vmx-q-with-passage` does the responsive switch — see
-  // styles.js). On narrow screens they stack as before, plus a FAB
-  // appears for one-tap "back to passage" access.
+  // styles.js). On narrow screens they stack, and the action row has
+  // a button between the two.
   const passageBlock = currentQ.passage && (
     <div ref={passageRef} className={`vmx-q-passage-pane${saysTable && readWhat === 'q' && readKind === 'stem' ? ' is-reading' : ''}`}>
       <CaseSlot
@@ -938,7 +940,7 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
         <div style={{ marginTop: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
             <div className="vmx-fill-label" style={{ marginBottom: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <label htmlFor={`vmx-essay-${currentQ.subject}-${currentQ.id}`}>Your summary</label>
+              <label htmlFor={`vmx-essay-${currentQ.subject}-${currentQ.id}`}>สรุปของคุณ</label>
               <VoiceInputButton
                 lang={(currentQ.passage_lang === 'en' || currentQ.lang === 'en') ? 'en-US' : 'th-TH'}
                 onAppend={(text) => {
@@ -949,17 +951,15 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
               />
             </div>
             <div style={{ fontVariantNumeric: 'tabular-nums', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-              <strong style={{ color: essayTextColor }}>{essayWords}</strong>
-              <span> / target {target} words</span>
-              {essayWords > hardMax && <span style={{ color: 'var(--clr-rose-text)' }}>, −2 pts (เกิน {hardMax})</span>}
-              {essayWords > softMax && essayWords <= hardMax && <span style={{ color: 'var(--clr-gold-text)' }}>, −1 pt (เกิน {softMax})</span>}
+              <strong style={{ color: essayTextColor }}>{essayWords}</strong> <span>{`จาก ${target} คำ`}</span>
+              {essayWords > softMax && <span style={{ color: essayTextColor }}>{essayWords > hardMax ? ' หัก 2 คะแนน' : ' หัก 1 คะแนน'}</span>}
             </div>
           </div>
           <textarea
             id={`vmx-essay-${currentQ.subject}-${currentQ.id}`}
             value={essayText}
             onChange={(e) => answerCurrent(e.target.value.slice(0, 5000))}
-            placeholder={`เขียน summary ~${target} คำ — ใช้ paraphrasing techniques (เปลี่ยน synonyms, structure, ฯลฯ), จับ main idea + key supporting details, ห้ามใส่ opinion`}
+            placeholder={`สรุปด้วยคำของตัวเอง ประมาณ ${target} คำ เก็บใจความหลักกับรายละเอียดที่สนับสนุน ไม่ใส่ความเห็น`}
             rows={12}
             maxLength={5000}
             style={{
@@ -991,8 +991,8 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
               }}
             />
           </div>
-          <div style={{ marginTop: 6, fontSize: 14, color: 'var(--clr-ink-soft)', lineHeight: 1.5 }}>
-            Target: <strong>{target}</strong> words, Soft cap: <strong>{softMax}</strong> (penalty −1), Hard cap: <strong>{hardMax}</strong> (penalty −2)
+          <div style={{ marginTop: 6, fontSize: 14, color: 'var(--clr-ink-soft)', lineHeight: 1.6 }}>
+            {`เกิน ${softMax} คำหัก 1 คะแนน เกิน ${hardMax} คำหัก 2 คะแนน`}
           </div>
         </div>
       )}
@@ -1133,20 +1133,12 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
         <>{contentBlock}</>
       )}
 
-      {/* Mobile/tablet only — pinned bottom-right. CSS hides it on
-          desktop because the side-by-side grid already keeps the
-          passage in view. Tap → expand+scroll the passage block. */}
-      {currentQ.passage && !passageInView && (
-        <button
-          type="button"
-          className="vmx-passage-fab"
-          onClick={focusPassage}
-          aria-label={hasTable(currentQ.passage) ? 'กลับไปดูตาราง' : 'ดู passage'}
-          title={hasTable(currentQ.passage) ? 'กลับไปดูตาราง' : 'ดู passage'}
-        >
-          <NavIcon name="book" size={16} /> {hasTable(currentQ.passage) ? 'ดูตาราง' : 'Passage'}
+      {currentQ.passage && passageSlot && createPortal((
+        <button type="button" className="vmx-btn vmx-btn-ghost vmx-passage-jump" onClick={passageInView ? focusPrompt : focusPassage}>
+          <NavIcon name={passageInView ? 'down' : 'book'} size={18} />
+          <span>{passageInView ? 'ดูคำถาม' : hasTable(currentQ.passage) ? 'ดูตาราง' : 'ดูเนื้อเรื่อง'}</span>
         </button>
-      )}
+      ), passageSlot)}
     </div>
   );
 }

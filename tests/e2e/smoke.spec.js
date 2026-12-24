@@ -269,7 +269,7 @@ test.describe('VetMock smoke flow', () => {
     await expect(page.locator('.vmx-question-card')).toBeVisible({ timeout: 30_000 });
     await answerCurrentQuestion(page);
     await page.getByRole('button', { name: 'ข้อถัดไป →', exact: true }).click();
-    await page.getByRole('button', { name: /ส่งข้อสอบ ✓/ }).click();
+    await page.getByRole('button', { name: /ส่งข้อสอบ →/ }).click();
     // Question 2 is left blank, and the set is drawn at random, so it is
     // sometimes a writing question. That used to raise a second confirm
     // ("ยังไม่ได้เขียนข้อนี้", its button also "ส่งข้อสอบ") after the submit
