@@ -44,6 +44,7 @@ globalThis.window = {
   dispatchEvent: () => true,
 };
 globalThis.document = {
+  body: {},
   visibilityState: 'visible',
   addEventListener: (type, fn) => { if (!docListeners.has(type)) docListeners.set(type, new Set()); docListeners.get(type).add(fn); },
   removeEventListener: (type, fn) => { docListeners.get(type)?.delete(fn); },
@@ -94,7 +95,7 @@ function makeRow(bank) {
     QB: bank, isQBYearLoaded: () => true, isQuestionDeliverable: () => true,
     pickTodaysQ, readTodaysQStatus, dailyQStreak, todayKey,
     fetchTodaysClassPulse: () => Promise.resolve(null),
-    SUBJECTS, NavIcon: 'NavIcon', TodaysQModal: 'TodaysQModal',
+    SUBJECTS, NavIcon: 'NavIcon', TodaysQModal: 'TodaysQModal', createPortal: (children) => children,
   };
   return new Function(...Object.keys(scope), `${rowCode}\nreturn DailyQRow;`)(...Object.values(scope));
 }

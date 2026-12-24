@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { useEntryState } from '../hooks/useEntryState.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
@@ -2387,7 +2388,9 @@ function DailyQRow({ user, setView, selectedYear, yearHasNone }) {
           <NavIcon name="users" size={13} /> {pulse.total} คนทำแล้ว, {pulse.pct}% ถูก
         </span>
       )}
-      {opened && (
+      {/* On the page itself: the column this button stands in is sticky, a layer of its own under the side menu,
+          and from in there the question opened behind the menu, which then took the tap that closes it. */}
+      {opened && createPortal(
         <OptionalFeature>
           <TodaysQModal
             q={opened.q}
@@ -2401,7 +2404,8 @@ function DailyQRow({ user, setView, selectedYear, yearHasNone }) {
               fetchTodaysClassPulse().then(setPulse).catch(() => {});
             }}
           />
-        </OptionalFeature>
+        </OptionalFeature>,
+        document.body,
       )}
     </div>
   );

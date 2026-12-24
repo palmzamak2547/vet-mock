@@ -26,6 +26,7 @@
 // ============================================================
 
 import { useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { clearInstallPrompt, getInstallPrompt, subscribeInstallPrompt } from '../lib/install-prompt.js';
 import { installEnvironment, iosSteps } from '../lib/install-guide.js';
@@ -150,7 +151,8 @@ export default function PWAInstallChip({ hub = false }) {
         )}
       </div>
 
-      {showIosTip && (
+      {/* On the page itself: Home's side column is a layer of its own, under the side menu. */}
+      {showIosTip && createPortal(
         <div
           className="vmx-modal-overlay"
           onClick={() => setShowIosTip(false)}
@@ -178,7 +180,8 @@ export default function PWAInstallChip({ hub = false }) {
               {!hub && <button className="vmx-btn vmx-btn-ghost" onClick={dismiss} type="button">ไม่แสดงอีก</button>}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
