@@ -334,7 +334,7 @@ test('an incomplete wiki search is reported as incomplete', () => {
 test('the signed-in header cannot overflow onto its own controls', () => {
   const css = src('src/styles.css');
   const mobile = css.slice(css.indexOf('@media (max-width: 600px)'), css.indexOf('@media (max-width: 340px)'));
-  assert.ok(mobile.includes('.vmx-header-context { flex: 1 1 auto; gap: 6px; flex-wrap: nowrap; min-width: 0; }'),
+  assert.ok(mobile.includes('.vmx-header-context { flex: 0 1 auto; gap: 6px; flex-wrap: nowrap; min-width: 0; }'),
     'without min-width:0 a flex item keeps its min-content width and overflows');
   assert.ok(mobile.includes('.vmx-usermenu-name { display: none; }'),
     'the account name was the widest thing in the row');

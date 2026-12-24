@@ -3629,6 +3629,7 @@ export default function App() {
               online={networkOnline}
               justChanged={networkJustChanged}
               signedIn={Boolean(user)}
+              bar={!FOCUS_VIEWS.has(view)}
               sync={userDataSync}
               onRetry={userDataSync.retry}
               onOfflineGame={() => setView('offline-game')}
@@ -3660,8 +3661,11 @@ export default function App() {
               streakData={streakData}
               history={history}
               srCards={srCards}
+              online={networkOnline}
+              accountAway={Boolean(user) && ['offline', 'error'].includes(userDataSync.phase)}
               xpReady={Boolean(user) && ['synced', 'pending'].includes(userDataSync.phase)}
               user={user}
+              accountReading={authLoading}
               profile={profile}
               handleSignOut={handleSignOut}
               theme={theme}
@@ -3752,7 +3756,7 @@ export default function App() {
               {view === 'groups' && user && <GroupsView {...{ user, profile, goHome, setActiveGroup, setView }} />}
               {view === 'group-detail' && user && activeGroup && <GroupDetailView {...{ group: activeGroup, user, goBack: () => setView('groups'), onEditIdentity: () => setView('profile') }} />}
               {view === 'leaderboard-global' && user && <LeaderboardView {...{ user, goHome, selectedYear, setView }} />}
-              {view === 'subject-select' && <SubjectSelectView {...{ setSubject, setTopic, setView, setPracticeMode, goHome, mode, customQuestions, selectedYear, selectedPhase, qbReady, history }} />}
+              {view === 'subject-select' && <SubjectSelectView {...{ setSubject, setTopic, setView, setPracticeMode, goHome, mode, customQuestions, selectedYear, selectedPhase, history }} />}
               {view === 'topic-select' && <TopicSelectView onOpenInstructor={setOpenInstructor} initialSection={topicSection} onSectionChange={setTopicSection} {...{ subject, setSubject, setTopic, setView, openScope, goHome, mode, setMode, setNumQuestions, setUseTimer, timePerQ, setTimePerQ, practiceMode, setPracticeMode, customQuestions, readingChecklist, selectedYear, selectedPhase, paperPhase, onStartPanic: startSubjectPanic, onStartLecturer: startLecturerPractice, onStartPredict: startPredictSet, onOpenDoc: openLibraryReader, instantFeedback, setInstantFeedback, onOpenWrapUp: openWrapUp, onOpenWiki: openWiki, onOpenVideos: (sourceSubject) => setView('videos', { subject: sourceSubject }), setPastOnly }} hasHistory={(history?.length || 0) > 0} />}
               {/* setSubject is what makes Back correct: NotesView already calls it when the
     reader switches subject, but without the prop the call was swallowed and

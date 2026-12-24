@@ -71,9 +71,6 @@ export default function LeaderboardView({ user, goHome, selectedYear, setView })
             : <>คะแนนสูงสุดของทุกชั้นปี</>}
         </p>
       </div>
-      {/* Where the student stands on this board, or why they are not on it. */}
-      <BoardPresenceNotice user={user} rows={loading || error ? null : scores} onEdit={setView ? () => setView('profile') : null} />
-
       {/* Year-scope toggle — Palm directive Q2=C. Defaults to current
           year (sticky via localStorage). Hidden when selectedYear is
           null (no year context, just show lifetime). */}
@@ -116,8 +113,13 @@ export default function LeaderboardView({ user, goHome, selectedYear, setView })
         </div>
       )}
 
+      {/* Where the student stands on this board, or why they are not on it. It arrives with the board, so it
+          stands with it, under the choice of year: above that it pushed the choice down as it came. An empty
+          board says itself how a name gets on it. */}
+      <BoardPresenceNotice user={user} rows={loading || error || !scores.length ? null : scores} onEdit={setView ? () => setView('profile') : null} />
+
       {loading ? (
-        <StatePanel kind="loading" title="กำลังโหลดอันดับคะแนน…" />
+        <StatePanel kind="loading" art={EMPTY_ART.leaderboard} title="กำลังโหลดอันดับคะแนน…" />
       ) : error ? (
         <StatePanel kind="error" title="โหลดอันดับคะแนนไม่สำเร็จ" body={error} actionLabel="ลองอีกครั้ง" onAction={load} />
       ) : scores.length === 0 ? (

@@ -81,7 +81,7 @@ test('the minutes of the plan are shared out as the plan has them', async ({ pag
   await seed(context, rows(NOW, [10, 0, 0, 0, 0, 0, 10], (k) => k % 3 === 0));
   await page.goto('/app');
   const plan = page.locator('.vmx-next-actions');
-  await expect(plan.locator('.vmx-plan-bar')).toBeVisible({ timeout: 20_000 });
+  await expect(plan.locator('.vmx-plan-bar i').first()).toBeVisible({ timeout: 20_000 });
   const minutes = Number(await page.locator('#vmx-daily-minutes').inputValue());
   const [practice, reading] = (await plan.getByRole('status').innerText()).match(/\d+/g).map(Number);
   expect(practice + reading, 'practice and reading fill the time the student has').toBe(minutes);

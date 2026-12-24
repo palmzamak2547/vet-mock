@@ -62,6 +62,8 @@ const PATHS = {
       <path d="M9 10v4M12 10v4" transform="rotate(-12 12 12)" strokeDasharray="1 2" />
     </>
   ),
+  // a cloud, struck through
+  offline: <path d="M9 6.7A6 6 0 0 1 18 11a3.8 3.8 0 0 1 2.4 6.2M16.6 18.6H7.2a4.2 4.2 0 0 1-.7-8.3M4 4l16 16" />,
   install: (
     <>
       <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />

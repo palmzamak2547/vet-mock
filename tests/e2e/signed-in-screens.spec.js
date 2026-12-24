@@ -1,6 +1,7 @@
 import { test, expect, PINNED_NOW } from './fixtures.js';
 import { VISITS } from './lib/sites.js';
 import { connectedOnly } from './lib/connected.js';
+import { installObservers } from './lib/defects.js';
 
 // What only a signed-in student sees, on the connected bundle: the modeled student and the answered network
 // of tests/e2e/lib/sites.js, nothing real called. Each fault below was on production on 23 Dec 2026.
@@ -79,4 +80,95 @@ test('the review page does not say there are no cards while it is still counting
   await open(page, context, '/app/review', { size: { width: 390, height: 664 }, origin: new URL(baseURL).origin });
   await expect(page.locator('.vmx-decide')).toContainText('จัดให้แล้ว', { timeout: 20_000 });
   expect(await page.evaluate(() => window.__early)).toBe(false);
+});
+
+// What a student reads while the account and the year's questions are on their way is the page they get: what
+// comes fills a place that was there. A level in the bar moved its whole right side 48 px, the plan on Home
+// pushed the courses down 21 px on a phone and 39 px on a computer, the count of the library 29 px.
+const STILL = ['/', '/app/study', '/app/progress', '/app/library', '/app/leaderboard', '/app/groups', '/app/review-queue', '/app/mochi', '/app/connect', '/app/pinboard', '/#lab'];
+for (const path of STILL) {
+  test(`nothing on ${path} moves when the account and the questions arrive`, async ({ page, context, baseURL, isMobile }) => {
+    await context.addInitScript(installObservers);
+    for (const size of isMobile ? [{ width: 390, height: 664 }, { width: 480, height: 960 }] : [{ width: 1280, height: 800 }]) {
+      await page.setViewportSize(size);
+      const visit = await VISITS.vetmock.open(context, { origin: new URL(baseURL).origin, as: 'student', look: 'plain', now: Date.parse(PINNED_NOW), state: 'loading' });
+      await page.goto('about:blank');
+      await page.goto(path, { waitUntil: 'commit' }); // the held pictures keep the load event back
+      await expect(page.locator('.vmx-header')).toBeVisible();
+      await expect(page.locator('#main h1, #main h2').first()).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(700); // the page's own first pictures and letters: not what this asks
+      const from = await page.evaluate(() => performance.now());
+      visit.arrive();
+      await expect.poll(() => VISITS.vetmock.ready(page), { timeout: 20_000 }).toBe(true);
+      await page.waitForTimeout(1200); // the questions land a moment after the account
+      const moved = await page.evaluate((t0) => window.__vmxDefects.shifts.filter((s) => s.t > t0)
+        .map((s) => `${s.sig} "${s.text}" from ${Math.round(s.prev.x)},${Math.round(s.prev.y)} ${Math.round(s.prev.w)}x${Math.round(s.prev.h)} to ${Math.round(s.curr.x)},${Math.round(s.curr.y)} ${Math.round(s.curr.w)}x${Math.round(s.curr.h)}`), from);
+      expect(moved, `${path} at ${size.width}`).toEqual([]);
+      await context.unrouteAll({ behavior: 'ignoreErrors' });
+    }
+  });
+}
+
+// The strip that said so stood above the bar: the whole page went down 43 px when the signal dropped, and up again.
+test('losing the signal moves nothing: a note over the page says it, and a mark in the bar keeps it', async ({ page, context, baseURL }) => {
+  await context.addInitScript(installObservers);
+  await open(page, context, '/app/progress', { size: { width: 390, height: 664 }, origin: new URL(baseURL).origin });
+  await page.waitForTimeout(1500);
+  const moved = () => page.evaluate(() => window.__vmxDefects.shifts.splice(0).filter((s) => !s.sig.includes('vmx-net-note'))
+    .map((s) => `${s.sig} "${s.text}" by ${s.move}`));
+  await moved();
+  await context.setOffline(true);
+  const note = page.locator('.vmx-net-note');
+  await expect(note).toContainText('ออฟไลน์');
+  const mark = page.getByRole('button', { name: 'ออฟไลน์อยู่ ดูรายละเอียด' });
+  await expect(mark).toBeVisible();
+  await expect(note).toHaveCount(0, { timeout: 12_000 });
+  await mark.click();
+  await expect(note).toContainText('ออฟไลน์');
+  expect(await moved()).toEqual([]);
+  await context.setOffline(false);
+  await expect(mark).toHaveCount(0, { timeout: 15_000 });
+  await expect(note).toContainText('กลับมาออนไลน์แล้ว');
+  expect(await moved()).toEqual([]);
+});
+
+// Results, answers and the exam's settings have no header bar, so the mark in it was not there to bring the note back.
+test('a page without the header bar keeps the mark too while the signal is gone', async ({ page, context, baseURL }) => {
+  await context.addInitScript((now) => {
+    if (sessionStorage.getItem('net-mark')) return;
+    sessionStorage.setItem('net-mark', '1');
+    const uid = '44444444-4444-4444-8444-444444444444';
+    localStorage.setItem(`vmx-inflight-exam:user:${uid}`, JSON.stringify({
+      ownerId: uid, sessionId: '6f0a1c7e-58a4-4d0b-9a55-0f2a7d3c1b92', currentIdx: 0, useTimer: false, mode: 'quick', selectedYear: 5, selectedPhase: '2-final',
+      questions: [{ id: 990011, subject: 'zoonoses', topic: 'Rabies', type: 'mcq', q: 'Which animal?', options: ['Dog', 'Cat'], answer: 0 }],
+      answers: { 990011: 1 }, savedAt: now, submitted: true, localSaved: false, detailsSaved: false,
+    }));
+  }, Date.parse(PINNED_NOW));
+  await open(page, context, '/app', { size: { width: 390, height: 664 }, origin: new URL(baseURL).origin });
+  await page.getByRole('button', { name: /กู้ผลชุดที่ยังบันทึกไม่สำเร็จ/ }).click();
+  await expect(page.getByRole('button', { name: /ดูเฉลย/ }).first()).toBeVisible();
+  await expect(page.locator('.vmx-header')).toHaveCount(0);
+  await context.setOffline(true);
+  const note = page.locator('.vmx-net-note');
+  await expect(note).toContainText('ออฟไลน์');
+  await expect(note).toHaveCount(0, { timeout: 12_000 });
+  const mark = page.getByRole('button', { name: 'ออฟไลน์อยู่ ดูรายละเอียด' });
+  await mark.click();
+  await expect(note).toContainText('ออฟไลน์');
+  await expect(mark).toHaveCount(0);
+  await context.setOffline(false);
+  await expect(note).toContainText('กลับมาออนไลน์แล้ว');
+  await expect(mark).toHaveCount(0);
+});
+
+test('a signed-in student is never offered "เข้าสู่ระบบ" while the account is read', async ({ page, context, baseURL }) => {
+  await context.addInitScript(() => {
+    window.__offered = false;
+    new MutationObserver(() => { if (document.querySelector('.vmx-login-btn')) window.__offered = true; }).observe(document, { subtree: true, childList: true });
+  });
+  // A page behind no wall draws its bar before the account is known.
+  await open(page, context, '/app/privacy', { size: { width: 1280, height: 800 }, origin: new URL(baseURL).origin });
+  await expect(page.locator('.vmx-header button.vmx-usermenu-trigger')).toBeVisible();
+  expect(await page.evaluate(() => window.__offered)).toBe(false);
 });

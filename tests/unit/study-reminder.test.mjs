@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseTime, usualStudyTime, reminderIcs, googleReminderUrl, reminderIcsUrl } from '../../src/lib/study-reminder.js';
+import { parseTime, usualStudyTime, reminderTimes, REMINDER_TIMES, reminderIcs, googleReminderUrl, reminderIcsUrl } from '../../src/lib/study-reminder.js';
 
 // 2026-10-22 10:00 Bangkok = 03:00 UTC.
 const NOW = Date.UTC(2026, 9, 22, 3, 0);
@@ -20,6 +20,15 @@ test('the usual time is the median session start of the last two weeks, to the h
   assert.equal(usualStudyTime(rows(bkk(20, 20, 0), bkk(19, 20, 0)), NOW), null);
   // Older than 14 days does not count.
   assert.equal(usualStudyTime(rows(bkk(1, 9, 0), bkk(2, 9, 0), bkk(20, 20, 0), bkk(19, 20, 0)), NOW), null);
+});
+
+test('the usual time stands in the place of its nearest, so there are always five and no other one moves', () => {
+  assert.deepEqual(reminderTimes(null), REMINDER_TIMES);
+  assert.deepEqual(reminderTimes('20:00'), REMINDER_TIMES);
+  assert.deepEqual(reminderTimes('19:30'), ['07:00', '12:00', '18:00', '19:30', '21:00']);
+  assert.deepEqual(reminderTimes('00:00'), ['07:00', '12:00', '18:00', '20:00', '00:00']);
+  assert.deepEqual(reminderTimes('05:30'), ['05:30', '12:00', '18:00', '20:00', '21:00']);
+  assert.deepEqual(reminderTimes('not a time'), REMINDER_TIMES);
 });
 
 test('late-night habits stay late at night, across midnight', () => {
@@ -72,4 +81,19 @@ test('/api/calendar serves the reminder file, refuses a time that does not parse
   handler({ method: 'GET', query: { year: String(CALENDAR_YEARS.at(-1)) } }, exam);
   assert.equal(exam.statusCode, 200);
   assert.match(exam.body, /X-WR-CALNAME/);
+});
+
+test('the usual time is the one chosen, also when it comes after the picker, and a picked one stays', async () => {
+  const { loadModule, mount, findAll, textOf } = await import('../helpers/fake-react.mjs');
+  const { default: ReminderPicker } = await loadModule('src/components/ReminderPicker.jsx', { stubs: [{ match: '\\.css$', contents: '' }] });
+  const chosen = (v) => findAll(v.tree, (n) => n.props['aria-pressed'] === true).map(textOf);
+  const view = mount(ReminderPicker, { usual: null });
+  assert.deepEqual(chosen(view), ['20:00 น.']);
+  view.update({ usual: '19:30' });
+  assert.deepEqual(chosen(view), ['19:30 น.']);
+  findAll(view.tree, (n) => n.type === 'button' && textOf(n) === '07:00 น.')[0].props.onClick();
+  view.flush();
+  assert.deepEqual(chosen(view), ['07:00 น.']);
+  view.update({ usual: '18:30' });
+  assert.deepEqual(chosen(view), ['07:00 น.']);
 });

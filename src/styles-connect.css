@@ -46,14 +46,34 @@ button.vmx-conn-target { width: 100%; font-family: inherit; text-align: left; cu
 .vmx-conn-leave p { margin: 0; font-size: 15px; }
 .vmx-conn-leave .vmx-btn { min-height: 44px; }
 .vmx-conn-sets { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.vmx-conn-sets li { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; padding: 10px 12px; border-radius: var(--r-md); background: var(--clr-surface-2); }
+/* One row, with a set to send or the few words that say how to fill it. */
+.vmx-conn-sets li { box-sizing: border-box; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; padding: 10px 12px; border-radius: var(--r-md); background: var(--clr-surface-2); }
 .vmx-conn-sets .vmx-anki { display: contents; }
 .vmx-conn-sets .vmx-anki-said { flex-basis: 100%; }
 .vmx-conn-sets .vmx-btn { min-height: 44px; }
 .vmx-conn-set-label { display: flex; align-items: baseline; gap: 8px; font-weight: 600; color: var(--clr-ink); }
 .vmx-conn-set-label b { font-weight: 500; font-size: 14px; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
-.vmx-conn-set-empty { flex: 1 0 100%; font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-conn-set-empty { flex: 1 1 0; font-size: 14px; line-height: 1.5; text-align: end; color: var(--clr-ink-soft); }
 .vmx-conn-note { margin: 4px 0 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
 @media (prefers-reduced-motion: reduce) { .vmx-conn-target { transition: none; } }
 /* A glyph on the fixed white tile, so its ink is fixed too. */
 .vmx-conn-logo.is-glyph { color: #2b2620; }
+
+/* A daily reminder (ReminderPicker): pick a time, add it to a calendar. */
+.vmx-reminder-offer { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); }
+.vmx-reminder-offer > strong { font-size: 16px; color: var(--clr-ink); }
+.vmx-reminder-offer > .vmx-btn { align-self: flex-start; min-height: 44px; }
+/* The offer is one row until the student asks for the times. */
+.vmx-reminder-offer.is-row { padding: 10px 16px; }
+.vmx-reminder-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.vmx-reminder-row > strong { font-size: 15px; flex: 1 1 12em; color: var(--clr-ink); }
+.vmx-reminder-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.vmx-reminder-row-actions .vmx-btn { min-height: 44px; }
+.vmx-reminder-picker { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.vmx-reminder-times { display: flex; flex-wrap: wrap; gap: 8px; }
+.vmx-reminder-targets { display: flex; flex-wrap: wrap; gap: 8px; }
+.vmx-reminder-target { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface-2); color: var(--clr-ink); font-size: 14px; text-decoration: none; }
+.vmx-reminder-target:hover { border-color: var(--clr-ink); }
+.vmx-reminder-target:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
+.vmx-reminder-note { margin: 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
+@media print { .vmx-reminder-offer { display: none; } }

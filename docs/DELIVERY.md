@@ -39,6 +39,9 @@ data or a permission.
 2. If the page needs something a student made first, make it in `tests/e2e/lib/sites.js`.
 3. `npm run screens -- --site=<site> --only=<id> --size=phone,phone-small,desktop --scheme=light,dark --scan --build`
    and look at the pictures.
+4. If the page shows something of the student's (an account, a history, the year's questions), add its path to
+   `STILL` in `tests/e2e/signed-in-screens.spec.js`: nothing on it may move when that arrives. Hold the place from
+   the first frame, with the words that will be there drawn unseen, not with a height guessed in pixels.
 
 The pictures on pull requests, the nightly look and the sweeps read that row; there is no second list.
 A site marked `clean` there has nothing left for the detectors (`tests/e2e/lib/defects.js`), and the pull

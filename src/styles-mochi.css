@@ -1,6 +1,6 @@
 /* The Mochi page (views/MochiView.jsx, which imports this): bounded activity, existing study and navigation contracts. */
 .vmx-mochi-page { min-width: 0; padding-bottom: 80px; }
-.vmx-mochi-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 12px 0 24px; }
+.vmx-mochi-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 0 0 24px; }
 .vmx-mochi-heading h1 { font-size: clamp(26px, 4vw, 38px); margin: 4px 0 8px; line-height: var(--lh-heading); }
 .vmx-mochi-heading p, .vmx-mochi-player-heading p { color: var(--clr-ink-soft); margin: 0; line-height: 1.7; }
 .vmx-mochi-groups { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
@@ -21,7 +21,7 @@
 .vmx-mochi-choices { display: grid; gap: 6px; max-height: 600px; overflow: auto; padding: 3px; }
 .vmx-mochi-choices button { display: flex; align-items: center; gap: 12px; min-height: 60px; width: 100%; text-align: left; border: 1px solid transparent; border-radius: var(--r-md); background: transparent; color: var(--clr-ink); padding: 10px 12px; font: inherit; cursor: pointer; }
 .vmx-mochi-choices button[aria-pressed=true] { background: var(--clr-surface); border-color: var(--clr-sage); }
-.vmx-mochi-choices strong { display: block; font-size: 14px; font-weight: 500; }
+.vmx-mochi-choices strong { display: block; font-size: 14px; line-height: 1.5; font-weight: 500; }
 .vmx-mochi-choices button span span { display: block; font-size: 14px; color: var(--clr-ink-soft); margin-top: 2px; }
 .vmx-mochi-choice-number { font: 11px var(--vmx-mono); color: var(--clr-ink-soft); }
 .vmx-mochi-page button:focus-visible, .vmx-mochi-page select:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }

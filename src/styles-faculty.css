@@ -198,7 +198,7 @@
      wraps inside its 46% instead of losing its end to an ellipsis. */
   white-space: normal;
   overflow-wrap: anywhere;
-  line-height: 1.3;
+  line-height: 1.5; /* two lines of Thai need 1.4 of the letters' size: the marks of one stood in the other */
   border-radius: var(--r-md);
 }
 .vmx-fac-card-tag-more {

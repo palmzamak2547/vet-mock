@@ -71,11 +71,26 @@ async function openFailing(page, context, path) {
   await page.goto(path);
   await expect(page.locator('#main')).toBeVisible();
   await expect.poll(() => state.failed).toBeGreaterThan(0);
-  // The line above the header says the account was not reached and offers a retry.
-  const syncRetry = page.getByRole('button', { name: 'ลองซิงก์อีกครั้ง', exact: true });
-  await expect(syncRetry).toBeVisible({ timeout: 15_000 });
+  // A note says the account was not reached and offers a retry. It goes by itself; the mark in the bar stays and
+  // opens it again.
+  const mark = page.getByRole('button', { name: 'ยังซิงก์กับบัญชีไม่ได้ ดูรายละเอียด', exact: true });
+  await expect(mark).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: PAGE_CARD })).toHaveCount(0);
-  return { state, syncRetry };
+  return { state, mark };
+}
+
+async function syncReaches(state, mark) {
+  const page = mark.page();
+  const retry = page.getByRole('button', { name: 'ลองซิงก์อีกครั้ง', exact: true });
+  const ask = async () => { if (!(await retry.isVisible())) await mark.click({ timeout: 1000 }); await retry.click({ timeout: 1000 }); };
+  const before = state.failed;
+  await expect(ask).toPass({ timeout: 10_000 });
+  await expect.poll(() => state.failed).toBeGreaterThan(before);
+  state.failing = false;
+  await expect(async () => {
+    if (await mark.count()) await ask().catch(() => {});
+    await expect(mark).toHaveCount(0, { timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
 }
 
 // The retry asks the database again (a new failed answer while it is still down);
@@ -103,15 +118,15 @@ test('progress says the account could not be read, not that there is no progress
 });
 
 test('Home does not greet an unread account as a first visit', async ({ page, context }) => {
-  const { state, syncRetry } = await openFailing(page, context, '/');
+  const { state, mark } = await openFailing(page, context, '/');
   await expect(page.getByText('ใช้ VetMock ครั้งแรก?')).toHaveCount(0);
-  await retryReaches(state, syncRetry);
+  await syncReaches(state, mark);
 });
 
 test('course scores, which come with the app, still say the account was not reached', async ({ page, context }) => {
-  const { state, syncRetry } = await openFailing(page, context, '/app/course-scores');
+  const { state, mark } = await openFailing(page, context, '/app/course-scores');
   await expect(page.locator('#main h1')).toBeVisible();
-  await retryReaches(state, syncRetry);
+  await syncReaches(state, mark);
 });
 
 // Both cards said "you have not set a name" to a student who had, whenever the account could not be read

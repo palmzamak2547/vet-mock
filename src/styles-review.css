@@ -68,7 +68,7 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin-top: 16px;
   padding: 8px 12px;
   border-radius: 12px;
   background: var(--clr-surface-2);

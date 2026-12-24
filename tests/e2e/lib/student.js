@@ -27,7 +27,8 @@ export const SESSION = {
 };
 const PROFILE = { id: UID, username: 'sweep_student', avatar_emoji: '🐾', created_at: '2026-01-01T00:00:00Z' };
 
-const DATA_CHUNK = /\/assets\/(data-|questions-|notes-|search-index|summar|video-summ|evidence|wiki-)/;
+// (notes-registry is the list of what has notes, which Home and the course page are drawn from: code, not content.)
+const DATA_CHUNK = /\/assets\/(data-|questions-|notes-(?!registry)|search-index|summar|video-summ|evidence|wiki-)/;
 
 export const pdf = (n) => Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n'
   + `2 0 obj<</Type/Pages/Kids[${Array.from({ length: n }, (_, i) => `${i + 3} 0 R`).join(' ')}]/Count ${n}>>endobj\n`

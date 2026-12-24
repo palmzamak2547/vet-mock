@@ -13,6 +13,24 @@ import { SEASONAL_MOCHI } from '../data/art.js';
 import { useMotionPreferences } from '../hooks/useMotionPreferences.js';
 import { artImgFallback } from '../lib/art-fallback.js';
 
+const BLANK_STEP = { kind: 'next', title: '\u00a0', sub: '\u00a0', cta: 'เริ่มฝึก' };
+const BLANK_REST = [BLANK_STEP, { ...BLANK_STEP, kind: 'then' }];
+
+/** What a step says. `hidden`: only its size, while the plan is on its way. */
+const stepInside = (action, hidden = false) => (
+  <>
+    <span className="vmx-next-action-copy" aria-hidden={hidden || undefined}>
+      <span className="vmx-next-action-title">{action.title}</span>
+      <span className="vmx-next-action-sub">{action.sub}</span>
+    </span>
+    {/* A step beside another shows an arrow; the word stays in the name a screen reader says. */}
+    <span className="vmx-next-action-cta" aria-hidden={hidden || undefined}>
+      <span className="vmx-next-action-cta-word">{action.cta}</span>
+      <span className="vmx-next-action-cta-arrow" aria-hidden="true">→</span>
+    </span>
+  </>
+);
+
 export default function NextActionCard({
   nextExam,
   lastExamDate = null,
@@ -193,15 +211,7 @@ export default function NextActionCard({
         className={`vmx-next-action${primary ? ' is-primary' : ''}`}
         data-kind={action.kind}
       >
-        <span className="vmx-next-action-copy">
-          <span className="vmx-next-action-title">{action.title}</span>
-          <span className="vmx-next-action-sub">{action.sub}</span>
-        </span>
-        {/* A step beside another shows an arrow; the word stays in the name a screen reader says. */}
-        <span className="vmx-next-action-cta">
-          <span className="vmx-next-action-cta-word">{action.cta}</span>
-          <span className="vmx-next-action-cta-arrow" aria-hidden="true">→</span>
-        </span>
+        {stepInside(action)}
       </MotionButton>
     );
 
@@ -254,10 +264,10 @@ export default function NextActionCard({
           )}
           <h2 id="vmx-next-actions-title" className="vmx-next-actions-heading">ทำอะไรต่อดี</h2>
         </div>
-        {pendingResume || !plan ? <span className="vmx-next-actions-note">{guidanceNote}</span> : (
+        {pendingResume || !(plan || waiting) ? <span className="vmx-next-actions-note">{guidanceNote}</span> : (
           <label className="vmx-next-actions-minutes">
             <span>วันนี้มีเวลา</span>
-            <select id="vmx-daily-minutes" value={plan.budget} onChange={e => setMinutes(Number(e.target.value))}>
+            <select id="vmx-daily-minutes" value={plan?.budget || ([15, 60].includes(minutes) ? minutes : 30)} onChange={e => setMinutes(Number(e.target.value))}>
               {[15, 30, 60].map(n => <option key={n} value={n}>{n} นาที</option>)}
             </select>
           </label>
@@ -266,10 +276,18 @@ export default function NextActionCard({
 
       <div className={`vmx-next-actions-layout${showExamContext ? ' has-exam' : ''}`}>
         {waiting ? (
-          // The place of a plan of three steps, the common one for a student
-          // with history, so the page does not move when it is drawn.
-          <div className="vmx-next-actions-plan vmx-next-actions-wait" role="status" aria-busy="true">
-            <span style={{ color: 'var(--clr-ink-soft)', fontSize: 'var(--text-sm)' }}>กำลังจัดแผนจากประวัติการฝึก</span>
+          // The plan to come, each step at its own size with its words unseen: as many steps as what is known so far
+          // gives, or three (what is due, what went wrong, the weak topic) on a device new to the account. A blank of a fixed height was up to 39 px off, and the page moved.
+          <div className="vmx-next-actions-plan">
+            <div className="vmx-next-action is-primary vmx-next-actions-wait" role="status" aria-busy="true">
+              {stepInside(plan ? primaryAction : BLANK_STEP, true)}
+              <span className="vmx-next-actions-wait-word">กำลังจัดแผนจากประวัติการฝึก</span>
+            </div>
+            {(!plan || secondaryActions.length > 0) && (
+              <div className="vmx-next-actions-secondary" aria-hidden="true">
+                {(plan ? secondaryActions : BLANK_REST).map((action) => <div key={action.kind} className="vmx-next-action vmx-next-actions-wait">{stepInside(action, true)}</div>)}
+              </div>
+            )}
           </div>
         ) : (
         <div className="vmx-next-actions-plan">
@@ -312,6 +330,7 @@ export default function NextActionCard({
         )}
       </div>
 
+      {waiting && <div className="vmx-plan-time" aria-hidden="true"><span className="vmx-plan-bar" /><p>{'\u00a0'}</p></div>}
       {plan && !waiting && (
         // The time the student has, shared out: a stretch per step, the last for reading the answers.
         <div className="vmx-plan-time">

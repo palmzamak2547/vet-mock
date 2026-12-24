@@ -841,6 +841,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     margin-top: auto;
     padding: 12px var(--vmx-nav-inset) 0;
     border-top: 1px solid var(--vmx-border-new);
+    /* With Mochi or without: the line over it stands still when the picture comes, or cannot. */
+    box-sizing: border-box; min-height: 49px;
   }
 
   .vmx-sidebar-version {
@@ -1146,6 +1148,20 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 .vmx-state-panel__title { color: var(--clr-ink); font-weight: 700; }
 .vmx-state-panel__body { margin: var(--space-1) auto var(--space-3); max-width: 48ch; font-size: 14px; line-height: 1.6; }
+/* The signal gone or back (NetNote.jsx): under the header bar, over the page. */
+.vmx-net-note {
+  position: fixed; z-index: var(--z-toast); inset: calc(env(safe-area-inset-top) + 60px) 0 auto var(--vmx-rail-w, 0px);
+  width: fit-content; max-width: min(440px, 100% - 24px - var(--vmx-rail-w, 0px)); margin-inline: auto; padding: 8px 8px 8px 14px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 10px; min-height: 60px;
+  border: 1px solid var(--clr-gold); border-radius: var(--r-lg); background: var(--clr-surface); box-shadow: var(--shadow-md);
+  font-size: 14px; line-height: 1.5; animation: vmx-tip-in var(--dur) var(--ease-out);
+}
+.vmx-net-note.is-back { border-color: var(--clr-sage); padding-inline-end: 18px; }
+.vmx-net-note > .vmx-btn, .vmx-net-note > svg { flex: 0 0 auto; }
+.vmx-net-note > svg { color: var(--clr-gold-text); }
+.vmx-net-btn { color: var(--clr-gold-text); }
+.vmx-net-mark { position: fixed; z-index: var(--z-toast); inset: auto 12px calc(env(safe-area-inset-bottom) + 84px) auto; background: var(--clr-surface); }
+@media (prefers-reduced-motion: reduce) { .vmx-net-note { animation: none; } }
 .vmx-update-notice {
   position: fixed;
   right: max(16px, env(safe-area-inset-right));
@@ -1195,7 +1211,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    radius made it the one rounded rectangle in a row of pills and circles. The
    two classes outrank .vmx-btn, which comes later in the sheet. */
 .vmx-btn.vmx-login-btn { border-radius: 999px; }
-.vmx-cmdk-kbd { font-family: var(--vmx-mono); font-size: var(--text-xs); padding: 2px 6px; border: 1px solid var(--clr-border); border-radius: 4px; background: var(--clr-bg); color: var(--clr-ink-soft); letter-spacing: 0.04em; }
+.vmx-cmdk-kbd { box-sizing: border-box; min-width: 56px; font-family: var(--vmx-mono); font-size: var(--text-xs); text-align: center; white-space: nowrap; padding: 2px 6px; border: 1px solid var(--clr-border); border-radius: 4px; background: var(--clr-bg); color: var(--clr-ink-soft); letter-spacing: 0.04em; }
 
 /* Mobile header — keeps everything visible by tightening spacing,
    shrinking icons, and hiding the streak chip (still in dashboard).
@@ -1210,10 +1226,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
      right-hand group — later in the DOM, so painted on top — ends up covering
      the pills: signed in at 390px a tap on the phase pill opened search, and at
      320px it opened the account menu. The pills now truncate instead. */
-  .vmx-header-context { flex: 1 1 auto; gap: 6px; flex-wrap: nowrap; min-width: 0; }
+  .vmx-header-context { flex: 0 1 auto; gap: 6px; flex-wrap: nowrap; min-width: 0; }
   .vmx-context-group { min-width: 0; }
   .vmx-context-pill { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .vmx-header-right { flex: 0 0 auto; gap: 4px; width: auto; justify-content: flex-end; flex-wrap: nowrap; }
+  .vmx-header-right { flex: 1 0 auto; gap: 4px; width: auto; justify-content: flex-end; flex-wrap: nowrap; }
   /* Avatar + caret only: the name is the widest thing in the row and the one
      part already available through aria-label. */
   .vmx-usermenu-name { display: none; }
@@ -1326,7 +1342,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--clr-ink);
   display: flex; align-items: baseline; white-space: nowrap;
 }
-.vmx-countdown-num.is-text { font-size: clamp(26px, 3.2vw, 34px); font-weight: 500; letter-spacing: -0.01em; color: var(--clr-rose-text); }
 .vmx-countdown-unit { font-family: var(--vmx-sans); font-size: 16px; font-weight: 600; color: var(--clr-sage-text); margin-left: 8px; letter-spacing: 0; }
 .vmx-countdown-caption { font-size: 14px; line-height: 1.45; color: var(--clr-ink-soft); }
 /* The clock: tabular so a second ticking over moves nothing but that digit.
@@ -1489,12 +1504,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* Two to a row, the button word an arrow: beside "เริ่มฝึก" a course name
    wrapped its count onto a line of its own. The whole card is the button. */
 .vmx-next-actions-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vmx-next-actions-secondary > :only-child { grid-column: 1 / -1; }
+/* Side by side a course's name takes a second line, so both hold the room for it. */
+@media (min-width: 641px) { .vmx-next-actions-secondary > :not(:only-child) { min-height: 93px; } }
 .vmx-next-action-cta-arrow { display: none; }
 .vmx-next-actions-secondary .vmx-next-action-cta { padding-inline: 4px; }
 .vmx-next-actions-secondary .vmx-next-action-cta-arrow { display: inline; font-size: var(--text-md); }
 .vmx-next-actions-secondary .vmx-next-action-cta-word { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-/* Where the plan will be: a primary step, two more and the note under them. */
-.vmx-next-actions-wait { min-height: 200px; align-content: center; justify-items: center; }
 .vmx-next-action {
   width: 100%;
   min-height: 58px;
@@ -1527,6 +1543,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-next-action.is-primary:hover {
   background: color-mix(in srgb, var(--vmx-color-learning) 15%, var(--clr-surface));
 }
+.vmx-next-action.vmx-next-actions-wait { position: relative; border-color: var(--clr-border); background: none; pointer-events: none; }
+.vmx-next-actions-wait > :is(.vmx-next-action-copy, .vmx-next-action-cta) { visibility: hidden; }
+.vmx-next-actions-wait-word { position: absolute; inset: 0; display: grid; place-content: center; padding: 0 var(--space-3); color: var(--clr-ink-soft); font-size: var(--text-sm); text-align: center; }
 .vmx-next-action-copy { min-width: 0; display: grid; gap: 2px; }
 .vmx-next-action-title {
   font-family: 'Sarabun', 'IBM Plex Sans Thai', sans-serif;
@@ -1700,7 +1719,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    comes from the subject's own colour via inline color-mix. */
 .vmx-subject-card .icon { width: 64px; height: 64px; font-size: 34px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--subject-accent, var(--clr-sage)) 14%, var(--clr-surface-2)); }
 .vmx-mode-card .title, .vmx-subject-card .title { font-family: 'Sarabun', 'IBM Plex Sans Thai', sans-serif; font-weight: 600; font-size: 16px; color: var(--clr-ink); }
-.vmx-mode-card .sub, .vmx-subject-card .sub { font-size: 14px; color: var(--clr-ink-soft); line-height: 1.4; }
+.vmx-mode-card .sub, .vmx-subject-card .sub { font-size: 14px; color: var(--clr-ink-soft); line-height: 1.55; }
 /* The card accent arrives as --badge-accent, not as a background fill.
    Filled, the 11px label sat at 1.09:1 in dark mode and never cleared
    4.5:1 in light either — --clr-ink-soft is a mid warm gray and every
@@ -1758,6 +1777,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   padding: var(--space-2);
 }
 .vmx-subject-card--illustrated.is-quiet .vmx-subject-cover img { opacity: .65; }
+/* The student's own numbers over the foot of the picture, where they take no room of the card. */
+.vmx-subject-marks { position: absolute; inset: calc(var(--subject-cover-height) - 34px) 8px auto; display: flex; gap: 6px; }
+.vmx-subject-marks > span { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 9px 0 7px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface); color: var(--clr-ink-soft); font-size: 14px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.vmx-subject-marks > span:last-child:not(:first-child) { margin-inline-start: auto; }
+.vmx-subject-marks > .is-low { color: var(--clr-rose-text); }
+.vmx-subject-marks > .is-part { color: var(--clr-part-text); }
+.vmx-subject-marks > .is-good { color: var(--clr-right-text); }
 .vmx-subject-card--illustrated .title { line-height: 1.45; }
 @media (max-width: 700px) {
   .vmx-subject-card--illustrated {
@@ -2429,6 +2455,8 @@ html.dark .vmx-panic-scrim {
   font-family: inherit;
   font-size: 15px;
   font-weight: 700;
+  /* Sarabun's own height, said: left to the font, a button was 48 px until Sarabun had loaded, then 44. */
+  line-height: 1.33;
   text-decoration: none;
   transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
   display: inline-flex;
@@ -4072,7 +4100,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   .vmx-next-actions-header { align-items: start; margin-bottom: var(--space-2); }
   .vmx-next-actions-note { display: none; }
   .vmx-next-actions-secondary { grid-template-columns: 1fr; }
-  .vmx-next-actions-wait { min-height: 270px; }
   .vmx-next-action { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
   .vmx-next-action.is-primary { min-height: 84px; padding: 10px 12px; }
   .vmx-next-action-cta { grid-column: 2; justify-self: start; min-height: 36px; padding: 5px 10px; }
@@ -5280,24 +5307,6 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 @media (max-width: 400px) { .vmx-streak-moment-week { display: none; } }
 @media print { .vmx-streak-moment { display: none; } }
 
-/* A daily reminder (ReminderPicker): pick a time, add it to a calendar. */
-.vmx-reminder-offer { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); }
-.vmx-reminder-offer > strong { font-size: 16px; color: var(--clr-ink); }
-.vmx-reminder-offer > .vmx-btn { align-self: flex-start; min-height: 44px; }
-/* The offer is one row until the student asks for the times. */
-.vmx-reminder-offer.is-row { padding: 10px 16px; }
-.vmx-reminder-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.vmx-reminder-row > strong { font-size: 15px; flex: 1 1 12em; color: var(--clr-ink); }
-.vmx-reminder-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.vmx-reminder-row-actions .vmx-btn { min-height: 44px; }
-.vmx-reminder-picker { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.vmx-reminder-times { display: flex; flex-wrap: wrap; gap: 8px; }
-.vmx-reminder-targets { display: flex; flex-wrap: wrap; gap: 8px; }
-.vmx-reminder-target { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface-2); color: var(--clr-ink); font-size: 14px; text-decoration: none; }
-.vmx-reminder-target:hover { border-color: var(--clr-ink); }
-.vmx-reminder-target:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
-.vmx-reminder-note { margin: 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
-@media print { .vmx-reminder-offer { display: none; } }
 .vmx-empty-mochi { display: flex; margin: 0 auto 8px; }
 .vmx-state-panel .vmx-state-panel__mochi { width: 56px; height: 56px; background: transparent; color: inherit; animation: none; }
 .vmx-loading-mark { height: 32px; }
@@ -5329,6 +5338,8 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   height: auto;
   margin: 0 auto var(--space-3);
 }
+.vmx-state-panel.is-roomy { box-sizing: border-box; min-height: 307px; }
+.vmx-state-panel.is-roomy .vmx-state-panel__icon { width: auto; height: 180px; align-content: center; margin-bottom: var(--space-3); }
 .vmx-state-panel__loader-art {
   display: block;
   width: 56px;
@@ -5338,6 +5349,8 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 @media (max-width: 600px) {
   .vmx-empty-art,
   .vmx-state-panel__art { width: min(200px, 72%); }
+  .vmx-state-panel.is-roomy { min-height: 299px; }
+  .vmx-state-panel.is-roomy .vmx-state-panel__icon { height: 150px; }
 }
 
 /* The rail's overflow row — everything the cap left out, handed to the
@@ -6545,56 +6558,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
    the hue that inversion flips. */
 [data-theme="dark"] .vmx-subject-cover { background: color-mix(in srgb, var(--subject-paper, var(--clr-surface-2)) 14%, var(--clr-surface-2)); }
 [data-theme="dark"] .vmx-subject-cover img { filter: invert(1) hue-rotate(180deg); }
-
-/* ── Profile hub ──────────────────────────────────────────────────────── */
-.vmx-profile-card { margin-bottom: var(--space-4); }
-.vmx-profile-signin { margin-top: var(--space-2); }
-.vmx-level-badge {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--clr-sage);
-  border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--clr-sage) 12%, var(--clr-surface));
-  color: var(--clr-sage-text);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.vmx-activity { list-style: none; margin: 0; padding: 0; }
-.vmx-activity-row {
-  display: grid;
-  grid-template-columns: minmax(96px, auto) minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: baseline;
-  padding: var(--space-2) 0;
-  border-top: 1px solid var(--clr-border);
-  font-size: var(--text-base);
-}
-.vmx-activity-row:first-child { border-top: 0; padding-top: 0; }
-/* A row that opens its subject: the li keeps the list rhythm, the button
-   (which also carries .vmx-activity-row for the grid) fills it. */
-.vmx-activity-item { border-top: 1px solid var(--clr-border); }
-.vmx-activity-item:first-child { border-top: 0; }
-.vmx-activity-item > .vmx-activity-open { border-top: 0; padding: var(--space-2) 0; }
-.vmx-activity-item:first-child > .vmx-activity-open { padding-top: 0; }
-.vmx-activity-open {
-  width: 100%; min-height: var(--touch-min);
-  background: none; border: 0; border-radius: 8px;
-  font: inherit; color: inherit; text-align: left; cursor: pointer;
-}
-@media (hover: hover) { .vmx-activity-open:hover .vmx-activity-what strong { text-decoration: underline; text-underline-offset: 3px; } }
-.vmx-activity-when { font-size: var(--text-sm); color: var(--clr-ink-soft); white-space: nowrap; }
-.vmx-activity-what { min-width: 0; color: var(--clr-ink); }
-.vmx-activity-what strong { font-weight: 600; }
-.vmx-profile-theme { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; font-size: var(--text-base); color: var(--clr-ink); }
-.vmx-profile-install { margin-bottom: var(--space-3); }
-@media (max-width: 640px) {
-  .vmx-profile-hero { margin-bottom: var(--space-3); }
-  .vmx-profile-hero h1 { font-size: var(--text-xl); }
-  .vmx-profile-hero p { font-size: var(--text-sm); }
-}
 
 /* ── Home extras: the quest and goal buttons at the touch floor ─────────
    ลุย measured 39-42px wide and เพิ่ม 43px (both 44px tall). Scoped to

@@ -112,24 +112,16 @@ export default function ReviewQueueView({ goHome, setView, user }) {
     return computeFounderStats(queue, tab);
   }, [queue, tab, showPalmTab]);
 
+  // The page's name: the same line in every state, so an answer changes only the panel under it.
+  const queueHead = <div className="vmx-hero"><h1>คิว<em>รอตรวจ</em></h1></div>;
+
   // ─── Gate 1: not signed in ───────────────────────────────────
   if (!user) {
     return (
       <>
         <BackBar onBack={goHome} label="หน้าแรก" />
-        <div className="vmx-hero">
-          <h1>คิว<em>รอตรวจ</em></h1>
-          <p>ต้องเข้าสู่ระบบเพื่อรีวิว Q ที่ contributors ส่งเข้ามา</p>
-        </div>
-        <div style={emptyPanelStyle}>
-          <div style={{ fontSize: 38, marginBottom: 12 }}>🔒</div>
-          <div style={{ fontSize: 15, marginBottom: 16, color: 'var(--clr-ink)' }}>
-            Login เพื่อรีวิว
-          </div>
-          <button className="vmx-btn vmx-btn-primary" onClick={() => setView('auth')}>
-            เข้าสู่ระบบ
-          </button>
-        </div>
+        {queueHead}
+        <StatePanel art={EMPTY_ART['review-queue']} title="เข้าสู่ระบบก่อนเริ่มตรวจ" actionLabel="เข้าสู่ระบบ" onAction={() => setView('auth')} />
       </>
     );
   }
@@ -139,20 +131,14 @@ export default function ReviewQueueView({ goHome, setView, user }) {
     return (
       <>
         <BackBar onBack={goHome} label="หน้าแรก" />
-        <div className="vmx-hero">
-          <h1>คิว<em>รอตรวจ</em></h1>
-        </div>
-        <div style={{ ...emptyPanelStyle, color: 'var(--clr-ink-soft)' }}>
-          กำลังตรวจสิทธิ์…
-        </div>
+        {queueHead}
+        <StatePanel kind="loading" art={EMPTY_ART['review-queue']} title="กำลังตรวจสิทธิ์…" />
       </>
     );
   }
 
   // ─── Gate 3: not a reviewer yet ──────────────────────────────
   if (!isReviewer(rep)) {
-    const currentRole = rep?.role || 'contributor';
-    const roleInfo = ROLE_META[currentRole] || ROLE_META.contributor;
     // A failed lookup lands here too, looking exactly like a real answer
     // about the reader's standing. Say which one it is before the panel
     // tells a reviewer they are only a contributor.
@@ -160,9 +146,7 @@ export default function ReviewQueueView({ goHome, setView, user }) {
       return (
         <>
           <BackBar onBack={goHome} label="หน้าแรก" />
-          <div className="vmx-hero">
-            <h1>คิว<em>รอตรวจ</em></h1>
-          </div>
+          {queueHead}
           <StatePanel
             kind="error"
             title="ยังตรวจสอบสิทธิ์ไม่ได้"
@@ -176,25 +160,9 @@ export default function ReviewQueueView({ goHome, setView, user }) {
     return (
       <>
         <BackBar onBack={goHome} label="หน้าแรก" />
-        <div className="vmx-hero">
-          <h1>คิว<em>รอตรวจ</em></h1>
-          <p>หน้านี้สำหรับ peer reviewer ที่ได้รับ role ระดับ verified ขึ้นไป</p>
-        </div>
-        <div style={emptyPanelStyle}>
-          <div style={{ fontSize: 38, marginBottom: 12 }}>{roleInfo.icon}</div>
-          <div style={{ fontSize: 14, color: 'var(--clr-ink)', marginBottom: 8 }}>
-            สถานะปัจจุบัน: <strong style={{ color: roleInfo.color }}>{roleInfo.label}</strong>
-          </div>
-          <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', lineHeight: 1.7, marginBottom: 18, maxWidth: 360, margin: '0 auto 18px' }}>
-            สิทธิ์รีวิวเปิดให้ผู้ที่เคยส่งคำถามผ่านการตรวจทานมาแล้วหลายข้อ — ทีมงานจะเปิดสิทธิ์ให้เองเมื่อถึงเกณฑ์ เริ่มจากส่งคำถามเข้ามาก่อนได้เลย
-          </div>
-          <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontStyle: 'italic' }}>
-            อยากเริ่ม contribute? → ส่ง Q proposal เข้ามาก่อน
-          </div>
-          <div className="vmx-btn-row is-center" style={{ marginTop: 18 }}>
-            <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
-          </div>
-        </div>
+        {queueHead}
+        <StatePanel art={EMPTY_ART['review-queue']} title="ยังไม่ได้สิทธิ์ตรวจ"
+          body="ทีมงานเปิดสิทธิ์ให้เมื่อคำถามที่คุณส่งผ่านการตรวจหลายข้อ" actionLabel="ส่งคำถาม" onAction={() => setView('contribute')} />
       </>
     );
   }

@@ -9,7 +9,8 @@
 // ============================================================
 
 import { useEffect, useState } from 'react';
-import { REMINDER_TIMES, DEFAULT_REMINDER, googleReminderUrl, reminderIcsUrl } from '../lib/study-reminder.js';
+import { reminderTimes, DEFAULT_REMINDER, googleReminderUrl, reminderIcsUrl } from '../lib/study-reminder.js';
+import '../styles-connect.css';
 
 const appNotifications = () => (typeof window !== 'undefined' ? window.VetMockApp?.notifications : null) || null;
 
@@ -54,15 +55,22 @@ export function ReminderOffer({ usual = null, className = '', style }) {
         <p className="vmx-reminder-note" role="status">เปิดปฏิทินให้แล้ว กดบันทึกนัดในปฏิทินเพื่อให้เตือน เปลี่ยนเวลาได้ที่หน้าเชื่อมแอป</p>
       )}
       {/* Inside the app the picker stays after the choice: its own line says the time the app will remind at. */}
-      {(!chosen || chosen === 'app') && expanded && <div id={pickerId}><ReminderPicker usual={usual} onChosen={choose} /></div>}
+      {(!chosen || chosen === 'app') && expanded && (
+        <div id={pickerId}>
+          {usual && <p className="vmx-reminder-note">{`ปกติคุณเริ่มทำโจทย์ราว ${usual} น.`}</p>}
+          <ReminderPicker usual={usual} onChosen={choose} />
+        </div>
+      )}
     </div>
   );
 }
 
 export default function ReminderPicker({ usual = null, onChosen }) {
   const app = appNotifications();
-  const choices = usual && !REMINDER_TIMES.includes(usual) ? [usual, ...REMINDER_TIMES] : REMINDER_TIMES;
-  const [time, setTime] = useState(usual || DEFAULT_REMINDER);
+  const choices = reminderTimes(usual);
+  // Until the student picks one: the usual time may come later than this does, with the account.
+  const [picked, setTime] = useState(null);
+  const time = choices.includes(picked) ? picked : usual || DEFAULT_REMINDER;
   const [appState, setAppState] = useState(null);
   useEffect(() => {
     if (!app?.status) return undefined;
@@ -74,13 +82,12 @@ export default function ReminderPicker({ usual = null, onChosen }) {
   const times = (
     <>
       <div className="vmx-reminder-times" role="group" aria-label="เวลาที่ให้เตือน">
-        {choices.map((t) => (
-          <button key={t} type="button" className={`vmx-chip${t === time ? ' active' : ''}`} aria-pressed={t === time} onClick={() => setTime(t)}>
+        {choices.map((t, i) => (
+          <button key={i} type="button" className={`vmx-chip${t === time ? ' active' : ''}`} aria-pressed={t === time} onClick={() => setTime(t)}>
             {t} น.
           </button>
         ))}
       </div>
-      {usual && <p className="vmx-reminder-note">เวลาที่คุณมักทำโจทย์ในสองสัปดาห์ที่ผ่านมา ราว {usual} น.</p>}
     </>
   );
 

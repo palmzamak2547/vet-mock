@@ -346,6 +346,9 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
   const bankLoaded = useSyncExternalStore(onQBMerged, () => isQBYearLoaded(selectedYear), () => false);
   const planWaiting = planWaitingNow({ capped: !planHold, shown: planShown.current, pendingResume: Boolean(pendingResume), accountReading, historyLength: history.length, bankLoaded });
   if (!planWaiting) planShown.current = true;
+  // While it waits, the shape of the plan to come: the cards due by their own dates, any course taken as
+  // having questions. The place it holds has as many steps, so nothing under it moves (NextActionCard.jsx).
+  const dueGuess = useMemo(() => (planWaiting ? getCardStats(srCards || {}, srScheduler) : null), [planWaiting, srCards, srScheduler]);
   const showWelcome = welcomeShown({ historyLength: history.length, accountUnread, accountReading, capped: !planHold, dismissed: welcomeDismissed, legacySeen: legacyOnboardingSeen });
 
   // Email-verify banner dismiss — session-only state. We don't persist
@@ -1217,10 +1220,10 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
                 lastExamDate={lastExamDate}
                 examContext={false}
                 quickStats={quickStats}
-                cardStats={cardStats}
+                cardStats={dueGuess || cardStats}
                 accBySubject={accBySubject}
                 subjects={yearSubjects}
-                practiceCounts={practiceCounts}
+                practiceCounts={planWaiting ? null : practiceCounts}
                 history={history}
                 pendingResume={pendingResume}
                 countdown={countdown}
@@ -2214,57 +2217,32 @@ function SubjectGrid({ subjects, customQuestions = NO_ITEMS, readingChecklist = 
               return <div className="vmx-subject-exam" title={title}>สอบ{label} {shortThaiDate(exam.date)}</div>;
             })()}
 
-            {/* Per-subject progress chips — clean text badges */}
+            {/* The student's own numbers, on the picture: they come after the card, and under the name they made the
+                whole row taller. How much of the course is done is the bar at the card's foot. */}
             {!isScaffold && !isEmpty && (() => {
               const acc = accBySubject[s.id];
-              const hasAccData = acc && acc.total >= 5;
-              const accPct = hasAccData ? Math.round((acc.correct / acc.total) * 100) : 0;
-              const accColor = hasAccData
-                ? (accPct < 60 ? 'var(--clr-rose-text)' : (accPct < 80 ? 'var(--clr-part-text)' : 'var(--clr-right-text)'))
-                : 'var(--clr-ink-soft)';
-              const cov = progressBySubject[s.id];
-              const hasCoverage = cov && cov.covered > 0 && cov.total > 0;
-              const showAny = readDone > 0 || bookmarkCount > 0 || hasAccData || hasCoverage;
-              if (!showAny) return null;
-              return (
-                <div style={{
-                  marginTop: 6,
-                  display: 'flex',
-                  gap: 6,
-                  flexWrap: 'wrap',
-                  fontSize: 14,
-                  color: 'var(--clr-ink-soft)',
-                }}>
-                  {hasCoverage && (
-                    <span
-                      title={`ทำไปแล้ว ${cov.covered}/${cov.total} ข้อที่พร้อมฝึกในวิชานี้`}
-                      style={{ fontWeight: 600, color: cov.pct >= 80 ? 'var(--clr-sage-text)' : 'var(--clr-gold-text)' }}
-                    >
-                      เรียนไป {cov.pct}%
+              const accPct = acc?.total >= 5 ? Math.round((acc.correct / acc.total) * 100) : null;
+              const marks = [
+                accPct != null && { id: 'right', icon: 'check', text: `${accPct}%`, says: `ตอบถูก ${acc.correct}/${acc.total} ใน 90 วันล่าสุด`,
+                  tone: accPct < 60 ? 'is-low' : accPct < 80 ? 'is-part' : 'is-good' },
+                readDone > 0 && { id: 'read', icon: 'book', text: `${readPct}%`, says: `อ่านแล้ว ${readDone}/${topics.length} หัวข้อ` },
+                bookmarkCount > 0 && { id: 'saved', icon: 'bookmark', text: String(bookmarkCount), says: `มีบันทึก ${bookmarkCount} ข้อในวิชานี้` },
+              ].filter(Boolean);
+              return marks.length > 0 && (
+                <span className="vmx-subject-marks">
+                  {marks.map((m) => (
+                    <span key={m.id} className={m.tone} title={m.says}>
+                      <NavIcon name={m.icon} size={14} /><span aria-hidden="true">{m.text}</span><span className="vmx-sr-only">{m.says}</span>
                     </span>
-                  )}
-                  {hasAccData && (
-                    <span title={`ตอบถูก ${acc.correct}/${acc.total} ใน 90 วันล่าสุด`} style={{ color: accColor, fontWeight: 600 }}>
-                      ถูกต้อง {accPct}%
-                    </span>
-                  )}
-                  {readDone > 0 && (
-                    <span title={`อ่านแล้ว ${readDone}/${topics.length} หัวข้อ`}>
-                      อ่านแล้ว {readPct}%
-                    </span>
-                  )}
-                  {bookmarkCount > 0 && (
-                    <span title={`มีบันทึก ${bookmarkCount} ข้อในวิชานี้`}>
-                      บันทึก {bookmarkCount}
-                    </span>
-                  )}
-                </div>
+                  ))}
+                </span>
               );
             })()}
 
             {s.examFormat?.choiceCount && !isScaffold && (
               <span className="vmx-subject-format">{s.examFormat.choiceCount} ตัวเลือก</span>
             )}
+            {cov?.covered > 0 && cov.total > 0 && <span className="vmx-sr-only">{`ทำไปแล้ว ${cov.covered}/${cov.total} ข้อที่พร้อมฝึกในวิชานี้`}</span>}
             {completionPct > 0 && (
               <div className="vmx-subject-progress-bar" aria-hidden="true">
                 <div

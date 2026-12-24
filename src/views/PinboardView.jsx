@@ -240,24 +240,6 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
         )}
       </div>
 
-      {savedLine && (
-        <div className="vmx-pin-saved">
-          <span>{savedLine}</span>
-          <button
-            type="button"
-            className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-            style={{ minHeight: 44 }}
-            onClick={() => {
-              if (typeof setPracticeMode === 'function') setPracticeMode('bookmarks');
-              if (typeof setMode === 'function') setMode('quick');
-              if (typeof setView === 'function') setView('config');
-            }}
-          >
-            ทำข้อที่บันทึกไว้
-          </button>
-        </div>
-      )}
-
       {/* Year-scope chips */}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
         <span style={{ fontSize: 11, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', letterSpacing: '0.08em', textTransform: 'uppercase', display: 'inline-flex', alignItems: 'center' }}>
@@ -514,6 +496,25 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Last: it comes with the account, and above the chips it pushed the whole page down 74 px. */}
+      {savedLine && (
+        <div className="vmx-pin-saved">
+          <span>{savedLine}</span>
+          <button
+            type="button"
+            className="vmx-btn vmx-btn-ghost vmx-btn-sm"
+            style={{ minHeight: 44 }}
+            onClick={() => {
+              if (typeof setPracticeMode === 'function') setPracticeMode('bookmarks');
+              if (typeof setMode === 'function') setMode('quick');
+              if (typeof setView === 'function') setView('config');
+            }}
+          >
+            ทำข้อที่บันทึกไว้
+          </button>
         </div>
       )}
     </div>

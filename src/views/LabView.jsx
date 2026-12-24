@@ -43,7 +43,8 @@ export default function LabView({ goHome }) {
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState(null);
   const [recent, setRecent] = useState([]);
-  const [showOnboarding, setShowOnboarding] = useState(false);
+  // Read before the first picture of the page: set afterwards, the hints pushed the page down 250 px.
+  const [showOnboarding, setShowOnboarding] = useState(() => { try { return !localStorage.getItem('vmx-lab-onboarded'); } catch { return false; } });
   const [syncEnabled, setSyncEnabled] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
   const [demoError, setDemoError] = useState(null);
@@ -62,11 +63,6 @@ export default function LabView({ goHome }) {
     // owner's name). Remove the copy an older version left on the device.
     dropSavedRecentFiles();
     setRecent(readRecentFiles());
-    try {
-      // One-time first-visit hint. Suppressed forever once dismissed.
-      const seen = localStorage.getItem('vmx-lab-onboarded');
-      if (!seen) setShowOnboarding(true);
-    } catch { /* ignore */ }
 
     // Fetch public cases ONCE on mount so the demo CTA label is in
     // sync with the actual data — sorts oldest-first (ASC) so the
@@ -368,6 +364,11 @@ export default function LabView({ goHome }) {
               borderRadius: 12,
               border: '1px dashed var(--clr-border)',
               background: 'var(--clr-surface)',
+              // The case's button takes this place: as tall as it.
+              minHeight: 84,
+              boxSizing: 'border-box',
+              display: 'grid',
+              placeContent: 'center',
               textAlign: 'center',
               fontSize: '0.9rem',
               color: 'var(--clr-ink-soft)',
@@ -746,6 +747,7 @@ const demoCtaBtnStyle = {
 // to fill width + slightly bigger padding. Removed the wrapping div
 // since the button is now the hero itself.
 const heroDemoBtnStyle = {
+  minHeight: 84,
   display: 'block',
   width: '100%',
   background: 'linear-gradient(135deg, var(--clr-sage) 0%, var(--clr-sage) 100%)',

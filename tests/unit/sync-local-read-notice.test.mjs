@@ -74,7 +74,10 @@ test('ordinary offline, returning-online, synced and cloud-error notices keep th
   view.update({ signedIn: false });
   assert.match(textOf(view.tree), /ใช้งานส่วนที่เปิดไว้แล้วได้ตามปกติ/);
   view.update({ online: true, signedIn: true, justChanged: true, sync: { phase: 'pending' } });
-  assert.match(textOf(view.tree), /กำลังตรวจสอบและซิงก์ข้อมูล/);
+  // One line for as long as it shows: a second half that went once the sync had ended moved the note 84 px.
+  assert.equal(textOf(view.tree), 'กลับมาออนไลน์แล้ว');
+  view.update({ sync: { phase: 'synced' } });
+  assert.equal(textOf(view.tree), 'กลับมาออนไลน์แล้ว');
   view.update({ justChanged: false, sync: { phase: 'synced' } });
   assert.equal(view.tree, null);
   view.update({ sync: { phase: 'error', error: { code: 'REMOTE_PUSH_FAILED' } }, onRetry: () => { retries++; } });

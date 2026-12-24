@@ -42,6 +42,7 @@ import { phaseLabel, unsplitNotice } from '../lib/current-phase.js';
 import { streakShown } from '../hooks/utils.js';
 import { useHeaderScroll } from '../hooks/useHeaderScroll.js';
 import { useOwnFace } from '../hooks/useOwnFace.js';
+import { NetMark } from './NetNote.jsx';
 import { readBack, subscribeBack, takeBack } from '../lib/header-back.js';
 import { readDesign, subscribeDesign } from '../lib/design-preference.js';
 
@@ -71,7 +72,11 @@ export default function HeaderBar({
   srCards = null,
   // The sync store has this account's history (the level's carry waits for it).
   xpReady = false,
-  user, profile, handleSignOut,
+  online = true,
+  // Connected, and the account does not answer.
+  accountAway = false,
+  // `accountReading`: this device has a session whose account is still being read.
+  user, accountReading = false, profile, handleSignOut,
   theme, themePref, setTheme, palette, setPalette, season, setSeasonPref, uiLang, setUiLang,
 }) {
   const showYear = selectedYearStored !== null && view !== 'year-select';
@@ -115,7 +120,7 @@ export default function HeaderBar({
   return (
     <>
     <div className="vmx-header-frame" ref={frameRef} data-over={at.over || undefined}>
-    <header className={`vmx-header${isHome ? ' vmx-header--home' : ''}${user ? ' is-signed-in' : ''}${title ? ' has-title' : ''}${at.field ? '' : ' is-field-gone'}`}>
+    <header className={`vmx-header${isHome ? ' vmx-header--home' : ''}${user || accountReading ? ' is-signed-in' : ''}${title ? ' has-title' : ''}${at.field ? '' : ' is-field-gone'}`}>
       <div className="vmx-header-context">
         {back && (
           <div className="vmx-back-bar is-in-bar">
@@ -197,6 +202,7 @@ export default function HeaderBar({
             of the row, and search, the account and the theme button never move
             under a finger. The level comes first, as it is usually the last to
             arrive (its code loads on its own): it moves nothing when it lands. */}
+        {(!online || accountAway) && <NetMark online={online} />}
         <OptionalFeature>
           <XpChip history={history} srCards={srCards} user={user} ready={xpReady} onLevel={setLevel} />
         </OptionalFeature>
@@ -251,7 +257,14 @@ export default function HeaderBar({
             onAccount={() => setView('account-settings')}
           />
         )}
-        {!user && hasSupabase && (
+        {/* Their place, until they are read: a signed-in student was offered "เข้าสู่ระบบ" for a moment,
+            and the bar moved 39 px when the account came. */}
+        {!user && accountReading && (
+          <span className="vmx-usermenu" aria-hidden="true">
+            <span className="vmx-usermenu-trigger is-wait"><span className="vmx-usermenu-face" /><span className="vmx-usermenu-name" /><span className="vmx-context-caret vmx-usermenu-caret" /></span>
+          </span>
+        )}
+        {!user && !accountReading && hasSupabase && (
           <button className="vmx-btn vmx-btn-ghost vmx-btn-sm vmx-login-btn" onClick={() => setView('auth')} aria-label="เข้าสู่ระบบ">
             <NavIcon name="user" size={18} />
             <span>เข้าสู่ระบบ</span>
