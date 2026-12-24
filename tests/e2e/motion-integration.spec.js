@@ -52,6 +52,13 @@ test('the Glass tab marker follows the active tab through motion and reduced mot
 async function openPointerPicker(page) {
   const picker = page.locator('.vmx-reading-pointer-picker');
   await picker.waitFor({ state: 'attached', timeout: 25_000 });
+  // "ย่อหน้าถัดไป" glides the page to its paragraph. A press on something that is still moving can begin on the
+  // summary and end beside it, and the picker then stays shut: wait until the page has stood still for 200 ms.
+  await page.waitForFunction(() => {
+    const now = performance.now();
+    if (window.__lastY !== window.scrollY) { window.__lastY = window.scrollY; window.__stillSince = now; }
+    return now - window.__stillSince > 200;
+  });
   if (!(await picker.evaluate((el) => el.open))) {
     await picker.locator('summary').click();
   }
