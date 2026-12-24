@@ -13,34 +13,32 @@
 // nothing, so they are not.
 
 import { useModalFocus } from '../hooks/useModalFocus.js';
+import CloseButton from './CloseButton.jsx';
 
 const SHORTCUTS = [
   {
-    section: 'Navigation',
+    section: 'เปลี่ยนข้อ',
     items: [
       { keys: ['J', '→'], label: 'ข้อถัดไป' },
       { keys: ['K', '←'], label: 'ข้อก่อนหน้า' },
-      { keys: ['Space', 'Enter'], label: 'ถัดไป / ส่งคำตอบ' },
+      { keys: ['Space', 'Enter'], label: 'ถัดไป หรือส่งคำตอบ' },
     ],
   },
   {
-    section: 'Actions',
+    section: 'ในข้อ',
     items: [
-      { keys: ['B'], label: 'บันทึก (bookmark)' },
-      { keys: ['P'], label: 'หมุด (pin)' },
-      { keys: ['1', '2', '3', '4', '5'], label: 'เลือกตัวเลือก (MCQ)' },
-      { keys: ['T', 'F'], label: 'True / False' },
+      { keys: ['B'], label: 'บันทึกข้อนี้' },
+      { keys: ['P'], label: 'ปักหมุดข้อนี้' },
+      { keys: ['1', '2', '3', '4', '5'], label: 'เลือกตัวเลือก' },
+      { keys: ['T', 'F'], label: 'ถูก หรือผิด' },
     ],
   },
   {
-    section: 'Tools',
+    section: 'หน้าต่าง',
     items: [
-      { keys: ['?'], label: 'แสดง / ปิด keyboard shortcut sheet' },
+      { keys: ['?'], label: 'เปิดหรือปิดหน้านี้' },
+      { keys: ['Esc'], label: 'ปิดหน้าต่าง' },
     ],
-  },
-  {
-    section: 'Close',
-    items: [{ keys: ['Esc'], label: 'ปิด modal' }],
   },
 ];
 
@@ -100,7 +98,7 @@ export default function ShortcutSheet({ open, onClose }) {
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label="แป้นพิมพ์ลัด (keyboard shortcuts)"
+        aria-label="แป้นลัด"
         tabIndex={-1}
         data-vmx-modal="true"
         style={{
@@ -118,41 +116,21 @@ export default function ShortcutSheet({ open, onClose }) {
         <div
           style={{
             display: 'flex',
-            alignItems: 'baseline',
+            alignItems: 'center',
             justifyContent: 'space-between',
-            marginBottom: 14,
+            marginBottom: 8,
           }}
         >
           <h2
             style={{
               margin: 0,
-              fontSize: 15,
-              fontFamily: 'var(--vmx-mono)',
-              letterSpacing: '0.04em',
-              textTransform: 'uppercase',
+              fontSize: 20,
               color: 'var(--clr-ink)',
             }}
           >
-            ⌨️ Keyboard shortcuts
+            แป้นลัด
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="ปิด"
-            style={{
-              all: 'unset',
-              cursor: 'pointer',
-              minHeight: 44,
-              minWidth: 44,
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 16,
-              color: 'var(--clr-ink-soft)',
-            }}
-          >
-            ✕
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {SHORTCUTS.map((sec) => (
@@ -160,10 +138,7 @@ export default function ShortcutSheet({ open, onClose }) {
               <h3
                 style={{
                   margin: '0 0 8px 0',
-                  fontSize: 11,
-                  fontFamily: 'var(--vmx-mono)',
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
+                  fontSize: 14,
                   color: 'var(--clr-ink-soft)',
                 }}
               >
@@ -203,17 +178,6 @@ export default function ShortcutSheet({ open, onClose }) {
             </section>
           ))}
         </div>
-        <p
-          style={{
-            margin: '14px 0 0 0',
-            fontSize: 14,
-            color: 'var(--clr-ink-soft)',
-            fontFamily: 'var(--vmx-sans)',
-            textAlign: 'center',
-          }}
-        >
-          กด <Kbd>?</Kbd> ระหว่างทำข้อสอบเพื่อเปิด/ปิด
-        </p>
       </div>
     </div>
   );

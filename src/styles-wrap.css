@@ -110,7 +110,7 @@
 .vmx-deck-scrim { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.45); }
 .vmx-deck-sheet { position: relative; width: min(560px, 100%); max-height: 86vh; max-height: 86dvh; overflow: auto; padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: var(--r-lg) var(--r-lg) 0 0; background: var(--clr-surface); color: var(--clr-ink); }
 .vmx-deck-sheet:focus { outline: none; }
-.vmx-deck-sheet-x { position: absolute; top: 6px; right: 6px; width: var(--touch-min); height: var(--touch-min); border: 0; border-radius: 999px; background: none; color: var(--clr-ink-soft); font-size: 24px; line-height: 1; cursor: pointer; }
+.vmx-deck-sheet-x { position: absolute; top: 6px; right: 6px; }
 .vmx-deck-sheet-x:focus-visible { outline: 2px solid var(--clr-ink); }
 .vmx-deck-sheet .vmx-deck-sum h2 { padding-right: 44px; }
 @media (min-width: 720px) {

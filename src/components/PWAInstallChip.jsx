@@ -29,6 +29,7 @@ import { useState, useSyncExternalStore } from 'react';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { clearInstallPrompt, getInstallPrompt, subscribeInstallPrompt } from '../lib/install-prompt.js';
 import { installEnvironment, iosSteps } from '../lib/install-guide.js';
+import NavIcon from './NavIcon.jsx';
 
 const DISMISS_KEY = 'vmx-pwa-install-dismissed';
 
@@ -144,8 +145,8 @@ export default function PWAInstallChip({ hub = false }) {
             onClick={dismiss}
             aria-label="ปิดข้อความนี้"
             title="ไม่แสดงอีก"
-            style={{ background: 'none', border: 0, padding: 0, font: 'inherit', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 'var(--touch-min)', color: 'var(--clr-ink-soft)', fontSize: 16, lineHeight: 1, borderRadius: 999 }}
-          >×</button>
+            style={{ background: 'none', border: 0, padding: 0, font: 'inherit', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 'var(--touch-min)', color: 'var(--clr-ink-soft)', borderRadius: 999 }}
+          ><NavIcon name="close" size={16} /></button>
         )}
       </div>
 

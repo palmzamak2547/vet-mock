@@ -149,7 +149,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
             className="vmx-btn vmx-btn-ghost vmx-btn-sm"
             style={{ padding: '4px 10px', fontSize: 14, marginRight: 8, display: 'inline-flex', alignItems: 'center', gap: 4 }}
           >
-            <span aria-hidden="true">✕</span>
+            <NavIcon name="close" size={16} />
             <span>ออก</span>
           </button>
         )}

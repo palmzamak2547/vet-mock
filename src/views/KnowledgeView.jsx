@@ -71,6 +71,8 @@ import { Q_COUNTS_BY_TOPIC } from '../data/q-counts.js';
 import { SHELF_TOTALS, SHELF_RELATED } from '../lib/vetwiki/shelf.generated.js';
 import { keepPlace } from '../lib/entry-place.js';
 import '../styles-wiki.css';
+import CloseButton from '../components/CloseButton.jsx';
+import NavIcon from '../components/NavIcon.jsx';
 
 const ConflictNote = lazyWithRetry(() => import('../components/ConflictNote.jsx'));
 // The card kit, the bookplate and Mochi load only when a card is asked for.
@@ -198,7 +200,7 @@ function ProvenancePanel({ prov, history, sections, atHistory, onJump, onClose }
       <div ref={dialogRef} className="vmx-modal" role="dialog" aria-modal="true" aria-label="ที่มาของเนื้อหา" tabIndex={-1} data-vmx-modal="true" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 12 }}>
           <h2 style={{ margin: 0, fontSize: 19 }}>VetMock รู้เรื่องนี้ได้อย่างไร?</h2>
-          <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={onClose} aria-label="ปิด">✕</button>
+          <CloseButton onClick={onClose} />
         </div>
         <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--clr-ink)', margin: '0 0 14px' }}>{prov.headline}</p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
@@ -698,7 +700,7 @@ function TocSheet({ sections, active, onJump, onClose }) {
             สารบัญ <span aria-hidden="true">{active + 1}/{sections.length}</span>
             <span className="vmx-sr-only">อ่านถึงหัวข้อย่อยที่ {active + 1} จาก {sections.length}</span>
           </h2>
-          <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={onClose} aria-label="ปิด">✕</button>
+          <CloseButton onClick={onClose} />
         </div>
         <TocList sections={sections} active={active} onJump={onJump} activeRef={activeRef} />
       </div>
@@ -840,7 +842,7 @@ const Section = React.memo(function Section({ s, i, chips, knowledgeId, copiedSt
           <button type="button" onClick={() => onCopyAnchor(s.id)}
             className={`vw-anchor${copiedState === 'done' ? ' is-done' : ''}`}
             title="คัดลอกลิงก์มายังหัวข้อย่อยนี้" aria-label={`คัดลอกลิงก์: ${s.heading}`}>
-            {copiedState === 'done' ? '✓' : copiedState === 'fail' ? '✕' : '#'}
+            {copiedState === 'done' ? <NavIcon name="check" size={16} /> : copiedState === 'fail' ? <NavIcon name="close" size={16} /> : '#'}
           </button>
         </div>
         <div className="vw-body">

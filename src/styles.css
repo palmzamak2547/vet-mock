@@ -3802,6 +3802,11 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   -webkit-overflow-scrolling: touch;
   box-shadow: var(--shadow-lg), 0 20px 40px rgba(43, 36, 25, 0.12);
 }
+/* A dialog whose head stays while its body scrolls: a sticky head inside the padding let the body's text pass
+   above it and beside it. */
+.vmx-modal.has-head { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.vmx-modal-head { flex: none; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-2) var(--space-3) var(--space-5); border-bottom: 1px solid var(--clr-border); }
+.vmx-modal-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: var(--space-4) var(--space-5) var(--space-5); }
 .vmx-modal h2 { font-family: var(--vmx-display); margin: 0 0 16px; font-size: 24px; color: var(--clr-ink); }
 
 /* ── วิธีใช้ guide ────────────────────────────────────────────────────
@@ -5229,12 +5234,14 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 .vmx-omni-input::placeholder { color: var(--clr-ink-soft); opacity: 1; }
 :root .vmx-omni .vmx-omni-bar .vmx-omni-input.vmx-omni-input:focus-visible,
 :root[data-design] .vmx-omni .vmx-omni-bar .vmx-omni-input.vmx-omni-input:focus-visible { outline: none !important; box-shadow: none; }
-.vmx-omni-tool {
+.vmx-omni-tool, .vmx-x {
   flex: none; display: inline-flex; align-items: center; justify-content: center;
   width: var(--touch-min); height: var(--touch-min); padding: 0;
   border: 0; border-radius: 50%; background: none; color: var(--clr-ink-soft); cursor: pointer;
 }
-.vmx-omni-tool:hover { background: var(--clr-surface-2); color: var(--clr-ink); }
+.vmx-omni-tool:hover, .vmx-x:hover { background: var(--clr-surface-2); color: var(--clr-ink); }
+.vmx-term-x { margin: -8px -8px 0 0; }
+.vmx-search-x { position: absolute; right: 2px; }
 .vmx-omni-tool.is-listening { background: color-mix(in srgb, var(--clr-rose) 14%, transparent); color: var(--clr-rose-text); }
 /* A phone: from the top of the screen to the keyboard, one size while the results change with each letter. */
 @media (max-width: 640px), (max-height: 500px) {
@@ -7465,12 +7472,12 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   .vmx-video-card:hover, .vmx-video-card:hover .vmx-video-thumb-img { transform: none; }
 }
 @media (max-width: 640px) {
-  .vmx-video-chips {
+  .vmx-video-chips, .vmx-fac-toolbar .vmx-chip-row {
     flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-4); scrollbar-width: none;
     margin-inline: calc(-1 * var(--space-4)); padding: 3px var(--space-4);
   }
-  .vmx-video-chips::-webkit-scrollbar { display: none; }
-  .vmx-video-chips > .vmx-chip { flex-shrink: 0; scroll-snap-align: start; }
+  :is(.vmx-video-chips, .vmx-fac-toolbar .vmx-chip-row)::-webkit-scrollbar { display: none; }
+  :is(.vmx-video-chips, .vmx-fac-toolbar .vmx-chip-row) > * { flex-shrink: 0; scroll-snap-align: start; }
   /* A shelf, not a feed: one row per clip with the cover on the left (the
      MasterClass and Apple Podcasts library pattern), about a third of the
      height of a full-width card. */

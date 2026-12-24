@@ -23,6 +23,7 @@ import { SUBJECTS } from '../data/curriculum.js';
 import { saveUserFlashcard, CARD_STORAGE_FULL_MESSAGE } from '../lib/user-flashcards.js';
 import ClozeEditor from './ClozeEditor.jsx';
 import { useModalFocus } from '../hooks/useModalFocus.js';
+import CloseButton from './CloseButton.jsx';
 
 const MIN_CHARS = 10;
 const DEBOUNCE_MS = 200;
@@ -295,16 +296,7 @@ export default function HighlightToCard() {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <h2 id="vmx-highlight-card-title" style={{ margin: 0, flex: 1, fontSize: 20 }}>ทำ flashcard</h2>
-              <button
-                type="button"
-                className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-                onClick={closeModal}
-                title="ปิด (Esc)"
-                aria-label="ปิดหน้าต่างทำ flashcard"
-                style={{ fontSize: 18, padding: '4px 10px' }}
-              >
-                ✕
-              </button>
+              <CloseButton onClick={closeModal} label="ปิดหน้าต่างทำ flashcard" />
             </div>
 
             {/* Mode tabs — manual vs cloze */}

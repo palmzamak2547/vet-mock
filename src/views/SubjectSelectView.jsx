@@ -13,6 +13,7 @@ import { takeViewIntent, rememberViewIntent, consumeViewIntent } from '../lib/fe
 import SubjectCover from '../components/SubjectCover.jsx';
 import NavIcon from '../components/NavIcon.jsx';
 import { searchKey, searchTerms, matchesAll } from '../lib/search-key.js';
+import CloseButton from '../components/CloseButton.jsx';
 
 export default function SubjectSelectView({ setSubject, setTopic, setView, setPracticeMode, goHome, mode, customQuestions = [], selectedYear, selectedPhase = null, qbReady = true, history = [] }) {
   const allQuestions = [...QB, ...customQuestions];
@@ -182,18 +183,7 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
             style={{ width: '100%', padding: '12px 16px 12px 42px', borderRadius: 12, border: '1px solid var(--clr-border)', background: 'var(--clr-surface)', fontSize: 16 }}
           />
           {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              aria-label="ล้างการค้นหา"
-              style={{
-                position: 'absolute', right: 12, background: 'none', border: 0,
-                color: 'var(--clr-ink-soft)', cursor: 'pointer', padding: 4, display: 'inline-flex',
-                fontSize: 16, lineHeight: 1,
-              }}
-            >
-              ×
-            </button>
+            <CloseButton onClick={() => setSearchQuery('')} label="ล้างการค้นหา" className="vmx-search-x" size={18} />
           )}
         </div>
       </div>

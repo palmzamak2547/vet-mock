@@ -4,6 +4,7 @@ import { TAG_DICT } from '../../lib/dicom/tag-dict.js';
 import { isAnonymizedTagName } from '../../lib/dicom/anonymizer.js';
 import { parsedDataSetFor } from '../../lib/dicom/parsed-dataset.js';
 import { useModalFocus } from '../../hooks/useModalFocus.js';
+import CloseButton from '../CloseButton.jsx';
 
 export default function TagInspector({ file, onClose }) {
   const searchRef = useRef(null);
@@ -83,7 +84,7 @@ export default function TagInspector({ file, onClose }) {
     <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="vmx-dicom-tags-title" tabIndex={-1} data-vmx-modal="true" className="vmx-dicom-tags-dialog" style={panelStyle}>
       <div style={panelHeaderStyle}>
         <strong id="vmx-dicom-tags-title">DICOM Tag Inspector</strong>
-        <button type="button" onClick={onClose} className="vmx-tap" aria-label="Close DICOM Tag Inspector" style={closeBtnStyle}>✕</button>
+        <CloseButton onClick={onClose} label="Close DICOM Tag Inspector" />
       </div>
 
       <div style={subHeaderStyle}>
@@ -176,18 +177,6 @@ const panelHeaderStyle = {
   borderBottom: '1px solid var(--clr-border)',
   background: 'var(--clr-surface-2)',
   borderRadius: '8px 8px 0 0',
-};
-
-const closeBtnStyle = {
-  width: 26,
-  height: 26,
-  border: '1px solid var(--clr-border)',
-  background: 'var(--clr-surface)',
-  color: 'var(--clr-ink)',
-  borderRadius: 4,
-  cursor: 'pointer',
-  fontSize: '0.85rem',
-  lineHeight: 1,
 };
 
 const subHeaderStyle = {

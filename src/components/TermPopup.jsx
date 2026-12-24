@@ -20,6 +20,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RichText } from '../lib/richtext.jsx';
+import CloseButton from './CloseButton.jsx';
 
 const POPUP_MAX_WIDTH = 360;
 // Below this a card is a sliver, not something you can read — at that point
@@ -172,22 +173,7 @@ export default function TermPopup({ entry, anchorRect, onClose, onOpenRelated, r
             <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 1 }}>{entry.thai}</div>
           )}
         </div>
-        <button
-          type="button"
-          aria-label="ปิด"
-          onClick={onClose}
-          style={{
-            minWidth: 44, minHeight: 44, width: 44, height: 44,
-            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            background: 'transparent', border: 'none',
-            color: 'var(--clr-ink-soft)',
-            fontSize: 24, lineHeight: 1, cursor: 'pointer',
-            padding: 0, margin: '-8px -8px 0 0',
-            borderRadius: 6,
-          }}
-        >
-          ×
-        </button>
+        <CloseButton onClick={onClose} className="vmx-term-x" />
       </div>
 
       {/* The meaning. Its last lines fade while there is more to scroll to;
