@@ -161,8 +161,8 @@
           "budget": 140
         },
         "imageBytes": {
-          "measured": 270082,
-          "budget": 278200
+          "measured": 217458,
+          "budget": 224000
         }
       },
       "chromium-mobile": {
@@ -171,8 +171,8 @@
           "budget": 137
         },
         "imageBytes": {
-          "measured": 204968,
-          "budget": 211200
+          "measured": 155740,
+          "budget": 160500
         }
       }
     }

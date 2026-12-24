@@ -14,7 +14,9 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 | Loading, error or "nothing yet" for a whole panel | `src/components/StatePanel.jsx`, `src/components/EmptyState.jsx` | A failed read is an error, never "nothing yet" |
 | A course's picture | `src/components/SubjectCover.jsx`, the pictures in `src/data/subject-covers.js` | A phone takes the 320 px copy |
 | A member's face | `src/components/Face.jsx`; with a name beside it, `src/components/MemberFace.jsx` | The student's own is drawn at once, a classmate's upload once its row is on screen. A share card never draws an upload |
-| A share as a ring, a week as columns, a course as a line | `src/components/charts/` (`RingMeter`, `WeekColumns`, `TrendLine`), colours in `src/styles-charts.css` | One scale in a frame, and the number always written beside the drawing |
+| A share as a ring, a week as columns, a course as a line | `src/components/charts/` (`RingMeter`, `WeekColumns`, `TrendLine`), colours (`--chart-*`) in `src/styles.css` | One scale in a frame, and the number always written beside the drawing |
+| A place to go: a line icon over its name | `src/components/HomeTile.jsx` (the menu and the quick places on Home) | What the place holds is said to a screen reader and on hover, never printed under it |
+| The run and the last seven days, small | `src/components/WeekGlance.jsx` | Once on a page. The large one is `WeekColumns` |
 | A course's picture, small and round | `src/components/CourseMark.jsx` | |
 | A picture to choose and frame | `src/components/PhotoSheet.jsx`, the sums in `src/lib/crop-frame.js` | |
 | A part of the page that may fail to load | `src/components/OptionalFeature.jsx` with `lazyWithRetry` (`src/lib/lazy-retry.js`) | A bare `lazy()` is refused by `tests/unit/lazy-guard.test.mjs` |

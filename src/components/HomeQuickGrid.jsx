@@ -13,18 +13,15 @@
 // It is CSS-gated to screens without the rail (below 1024px) and the feature
 // menu hides its learn group on those screens, so each destination has ONE
 // tile on a phone and ONE row on desktop — a consolidation, not a copy.
-//
-// The hint rides along as the tile's accessible name (visually hidden) so a
-// tile is named exactly the way the feature menu's card is, and the owner
-// order is applied by lib/nav.js, never here.
+// Both draw HomeTile, and the owner order is applied by lib/nav.js, never here.
 // ============================================================
 
-import { breakUnits } from '../lib/canvas-wrap.js';
 import { useState } from 'react';
 import { useEntryState } from '../hooks/useEntryState.js';
 import NavIcon from './NavIcon.jsx';
+import HomeTile from './HomeTile.jsx';
 import { FEATURES, visibleFeatures, rememberViewIntent } from '../lib/feature-registry.js';
-import { featureLineIcon, splitForQuickGrid, homeMenuGroup, homeMenuVisible } from '../lib/nav.js';
+import { splitForQuickGrid, homeMenuGroup, homeMenuVisible } from '../lib/nav.js';
 
 const LIST_ID = 'vmx-quick-grid-list';
 // FeatureMenu's heading, rendered on Home below this grid in every state.
@@ -39,16 +36,6 @@ function openAllMenu() {
   heading.scrollIntoView?.({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   heading.setAttribute?.('tabindex', '-1');
   heading.focus?.({ preventScroll: true });
-}
-
-// A tile label wraps only between words, never inside one: "สรุปบท / เรียน"
-// read as a broken word on a 360 px phone. canvas-wrap knows the compounds.
-// The words stay one label (data-phrase on the tile's label): the English
-// interface reads them together and lets its words wrap (.vmx-word:lang(th)).
-function TileLabel({ text }) {
-  // A space stays plain text: inside a no-wrap span it stops being a place to
-  // break, and "ตารางเรียน & สอบ" ran off a 390 px screen in WebKit.
-  return breakUnits(text).map((unit, i) => (/^\s+$/.test(unit) ? unit : <span key={i} className="vmx-word">{unit}</span>));
 }
 
 export default function HomeQuickGrid({
@@ -84,26 +71,7 @@ export default function HomeQuickGrid({
   return (
     <section className="vmx-quick-grid" aria-label="เรียน & ทบทวน">
       <ul id={LIST_ID} className="vmx-quick-grid-list">
-        {shown.map((f) => {
-          const icon = featureLineIcon(f.id);
-          return (
-            <li key={f.id}>
-              <button
-                type="button"
-                className="vmx-quick-tile"
-                data-feature={f.id}
-                onClick={() => dispatch(f.invoke)}
-                title={f.hint || undefined}
-              >
-                <span className="vmx-quick-tile-icon" aria-hidden="true">
-                  {icon ? <NavIcon name={icon} size={22} /> : f.icon}
-                </span>
-                <span className="vmx-quick-tile-label" data-phrase=""><TileLabel text={f.label} /></span>
-                {f.hint && <span className="vmx-sr-only"> {f.hint}</span>}
-              </button>
-            </li>
-          );
-        })}
+        {shown.map((f) => <li key={f.id}><HomeTile feature={f} onOpen={dispatch} /></li>)}
         {rest.length === 0 && (
           <li>
             <button type="button" className="vmx-quick-tile is-more" data-all-menu="" onClick={openAllMenu}>

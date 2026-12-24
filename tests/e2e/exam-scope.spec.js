@@ -103,8 +103,8 @@ test('final phase: the same page flips to the final paper', async ({ page, conte
   expect(sub).toContain('ปลายภาค');
   expect(count).toBeGreaterThan(0);
 
-  await expect(subjectCard(page, 'ระบาดวิทยา').locator('.vmx-subject-exam')).toHaveText(/สอบปลายภาค 4 ธ\.ค\./);
-  await expect(subjectCard(page, 'อายุรศาสตร์สัตว์ปีก').locator('.vmx-subject-exam')).toHaveText(/สอบปลายภาค 2 ธ\.ค\./);
+  await expect(subjectCard(page, 'ระบาดวิทยา').locator('.vmx-subject-exam')).toHaveText('สอบปลายภาค 4 ธ.ค.');
+  await expect(subjectCard(page, 'อายุรศาสตร์สัตว์ปีก').locator('.vmx-subject-exam')).toHaveText('สอบปลายภาค 2 ธ.ค.');
   await expect(subjectCard(page, 'POA').locator('.vmx-subject-exam')).toHaveText('ไม่มีสอบปลายภาค');
 
   await card.click();

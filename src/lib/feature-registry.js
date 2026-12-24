@@ -411,7 +411,7 @@ export const FEATURES = [
   },
   {
     id: 'feedback', category: 'tools',
-    label: 'แจ้งปัญหาและข้อเสนอแนะ', labelEn: 'Feedback', icon: '🐛',
+    label: 'แจ้งปัญหา', labelEn: 'Feedback', icon: '🐛',
     hint: 'แจ้งข้อผิดพลาด ติชม หรือขอฟีเจอร์',
     kw: 'feedback bug แจ้ง ปัญหา ติชม report ขอ',
     invoke: { kind: 'view', view: 'feedback' },

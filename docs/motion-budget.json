@@ -1,10 +1,6 @@
 {
   "about": "lint:motion budget, per file. Numbers only fall: see scripts/lint-motion.mjs.",
   "files": {
-    "src/components/DailyGoalCard.jsx": {
-      "layout-transition": 1,
-      "easing-literal": 1
-    },
     "src/components/PinButton.jsx": {
       "easing-literal": 2
     },
@@ -13,13 +9,6 @@
     },
     "src/components/Question.jsx": {
       "layout-transition": 1,
-      "easing-literal": 2
-    },
-    "src/components/QuestsPanel.jsx": {
-      "layout-transition": 1,
-      "easing-literal": 3
-    },
-    "src/components/StreakHeatmap.jsx": {
       "easing-literal": 2
     },
     "src/components/TemplateLibrary.jsx": {
@@ -80,12 +69,12 @@
       "easing-literal": 4
     },
     "src/styles.css": {
-      "layout-transition": 16,
+      "layout-transition": 14,
       "paint-keyframes": 1,
       "no-reduced-rule": 8,
       "blanket-reduced": 2,
       "infinite-loop": 8,
-      "easing-literal": 124
+      "easing-literal": 113
     },
     "src/views/AccountSettingsView.jsx": {
       "layout-transition": 1,
