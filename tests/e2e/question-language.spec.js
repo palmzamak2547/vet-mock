@@ -134,6 +134,34 @@ test('a press while English is still on its way shows the choice at once, and a 
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('th');
 });
 
+test.describe('with motion', () => {
+  test.use({ reducedMotion: 'no-preference' });
+  test('a press right after the language changed is taken, and the switch stays under the finger', async ({ page }) => {
+    await open(page, [MCQ, TF]);
+    await expect(card(page)).toContainText(smooth(MCQ.q).slice(0, 12));
+    await lang(page).click();
+    await expect(card(page).locator('.vmx-qtext')).toHaveText(ENGLISH[MCQ.id].q);
+    await page.waitForTimeout(600);
+    // Five presses at one point, each in the frame after the language changed: a cross-fade of the whole page took them for itself.
+    const presses = await lang(page).evaluate(async (el) => {
+      const r = el.getBoundingClientRect(); const x = r.left + r.width / 2; const y = r.top + r.height / 2;
+      const out = [];
+      for (let i = 0; i < 5; i += 1) {
+        const before = document.documentElement.lang;
+        const hit = document.elementFromPoint(x, y);
+        const onSwitch = Boolean(hit && el.contains(hit));
+        if (onSwitch) hit.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y }));
+        const end = performance.now() + 1500;
+        while (document.documentElement.lang === before && performance.now() < end) await new Promise(requestAnimationFrame);
+        out.push(onSwitch && document.documentElement.lang !== before);
+      }
+      return out;
+    });
+    expect(presses).toEqual([true, true, true, true, true]);
+    await expect(card(page)).toContainText(smooth(MCQ.q).slice(0, 12));
+  });
+});
+
 test('the page of answers turns with the same switch', async ({ page }) => {
   await open(page, [MCQ, TF], {
     resume: /กู้ผลชุดที่ยังบันทึกไม่สำเร็จ/,

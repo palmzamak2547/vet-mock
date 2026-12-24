@@ -558,6 +558,21 @@ export function uiText(/** @type {string} */ text) {
 /** 'en' once the page is read through the dictionary. */
 export const langOnScreen = () => (onScreen ? 'en' : 'th');
 
+/** The parts of a question that hold its words, one by one: on the question, the page of answers and a review card. */
+const QUESTION_PARTS = '.vmx-question-card > *, .vmx-review-item > *, .vmx-flashcard > * > *';
+
+// A question is turned to look at its other language and turned back at once. A cross-fade owns every press
+// until it ends, so there the words change in one frame and come up where they stand, on a page that answers.
+function turnQuestion(/** @type {() => void} */ swap) {
+  swap();
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  for (const part of document.querySelectorAll(QUESTION_PARTS)) {
+    const at = part.getBoundingClientRect();
+    if (at.bottom < 0 || at.top > window.innerHeight || part.querySelector('.vmx-lang-switch')) continue;
+    part.animate?.([{ opacity: 0.25 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+  }
+}
+
 // A switch made on a page already painted cross-fades, as App's withTransition does, and like it
 // not under reduced motion nor on WebKit, which can crash snapshotting a large page.
 function crossFade(/** @type {() => void} */ swap) {
@@ -603,7 +618,7 @@ export async function showInterfaceIn(lang, { animate = false } = {}) {
     onScreen = shown === 'en' ? dict : null;
     document.documentElement.lang = shown;
   };
-  if (animate && document.documentElement.lang !== shown) crossFade(swap);
+  if (animate && document.documentElement.lang !== shown) (document.querySelector('.vmx-lang-switch') ? turnQuestion : crossFade)(swap);
   else swap();
   return shown;
 }
