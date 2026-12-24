@@ -34,6 +34,7 @@ import NavIcon from '../components/NavIcon.jsx';
 import { thaiError } from '../lib/errors.js';
 import StatePanel from '../components/StatePanel.jsx';
 import { EMPTY_ART } from '../data/art.js';
+import Caution from '../components/Caution.jsx';
 
 const STEM_PREVIEW_CHARS = 150;
 const FEEDBACK_MIN_CHARS = 10;
@@ -257,7 +258,7 @@ export default function ReviewQueueView({ goHome, setView, user }) {
       {/* Queue */}
       {queueError && queue.length > 0 && (
         <div style={{ padding: 14, borderRadius: 10, background: 'var(--clr-rose-soft)', border: '1px solid var(--clr-rose)', marginBottom: 14, fontSize: 14 }}>
-          ⚠️ {queueError}
+          <Caution>{queueError}</Caution>
         </div>
       )}
 
@@ -620,7 +621,7 @@ function SubmissionCard({ submission, currentUserId, onVoted, onRefreshRequested
               )}
               {voteError && (
                 <div style={{ marginTop: 10, fontSize: 14, color: 'var(--clr-rose-soft-text)', padding: '6px 10px', background: 'var(--clr-rose-soft)', borderRadius: 6 }}>
-                  ⚠️ {voteError}
+                  <Caution>{voteError}</Caution>
                 </div>
               )}
               {submitting && voteMode === 'approve' && (

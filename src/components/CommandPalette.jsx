@@ -59,6 +59,7 @@ import ErrorBoundary from './ErrorBoundary.jsx';
 // the pieces that turn the palette into the app's AI search surface.
 import { OMNI_SOURCES } from '../lib/omni-sources.js';
 import { detectIntents, detectStudyIntent, studyActions } from '../lib/omni-intents.js';
+import { SUBJECT_WORDS } from '../lib/subject-words.js';
 // What a knowledge-base reply means for the student, and where to go when
 // there is no answer: pure, so every state is unit-tested (omni-ask.test).
 import {
@@ -212,7 +213,7 @@ function buildStaticItems(ownerId, notes) {
       year: yearForSubject(s.id),
       label: s.name,
       hint: s.name_en || s.code || '',
-      kw: `${s.id} ${s.name} ${s.name_en || ''} ${s.code || ''}`,
+      kw: `${s.id} ${s.name} ${s.name_en || ''} ${s.code || ''} ${SUBJECT_WORDS[s.id] || ''}`,
     });
   }
 

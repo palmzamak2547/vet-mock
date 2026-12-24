@@ -68,7 +68,7 @@ for (const mode of ['weak', 'bookmarks']) test(`Dashboard ${mode} practice survi
   await expect(page.locator('h1')).toContainText('ความคืบหน้า');
   const launch = page.getByRole('button', { name: mode === 'weak' ? 'ทำข้อที่อ่อน (1)' : 'ทำข้อที่บันทึกไว้ (1)', exact: true });
   await launch.click();
-  await expect(page.locator('.vmx-hero')).toContainText(mode === 'weak' ? 'Weak Spots — ข้อที่ผิดบ่อย' : 'Bookmark — เฉพาะข้อที่บันทึก');
+  await expect(page.locator('.vmx-hero')).toContainText(mode === 'weak' ? 'ข้อที่ผิดบ่อย' : 'เฉพาะข้อที่บันทึกไว้');
   await page.getByRole('button', { name: /^เริ่มฝึก/ }).click();
   await expect(page.locator('.vmx-question-card')).toContainText(weakQuestion.q);
   await expect(page.locator('.vmx-progress')).toContainText('1 / 1');

@@ -9,7 +9,7 @@
 // The icon cannot simply go: some notes are what a student uses to skip a
 // topic this week — "ไม่ออกสอบ", "สอนแต่ไม่ออกข้อสอบ", a lecture the
 // timetable puts "หลังสอบกลางภาค". Those carry lecturerNoteKind: 'caveat' in
-// curriculum-notes.js and keep exactly one ⚠️; the card draws it, the data never
+// curriculum-notes.js and keep exactly one warning sign; the card draws it, the data never
 // does. This file is the guard that a caveat cannot lose its mark.
 // ============================================================
 
@@ -94,15 +94,15 @@ test('UI-14: no note renders two warning signs, and the flag is well-formed', ()
   }
 });
 
-test('UI-14: the topic card draws the ⚠️ for a caveat only, and a neutral note plainly', () => {
+test('UI-14: the topic card draws the warning sign for a caveat only, and a neutral note plainly', () => {
   const view = read('src/views/TopicSelectView.jsx');
-  assert.doesNotMatch(view, /<span className="vmx-topic-note">⚠️ \{t\.lecturerNote\}<\/span>/,
+  assert.doesNotMatch(view, /<span className="vmx-topic-note">(?:⚠️ |<Caution>)\{t\.lecturerNote\}<\/span>/,
     'the unconditional icon is back');
   assert.match(view, /const caveat = t\.lecturerNoteKind === 'caveat'/);
   // Exactly one icon, drawn for a caveat only, and hidden from the screen
   // reader, which hears the caveat itself instead.
-  assert.equal((view.match(/⚠️/g) || []).length, 1, 'one warning sign in the topic card markup');
-  assert.match(view, /\{caveat && t\.lecturerNote && !isEmpty && \(\s*<span className="vmx-topic-note is-caveat">\s*<span aria-hidden="true">⚠️ <\/span>\{t\.lecturerNote\}/);
+  assert.equal((view.match(/<Caution>\{t\.lecturerNote\}/g) || []).length, 1, 'one warning sign in the topic card markup');
+  assert.match(view, /\{caveat && t\.lecturerNote && !isEmpty && \(\s*<span className="vmx-topic-note is-caveat">\s*<Caution>\{t\.lecturerNote\}<\/Caution>/);
   // The note sits inside a button whose aria-label replaces its contents, so
   // a caveat has to be in that label or a screen-reader user never hears
   // "ไม่ออกสอบ".

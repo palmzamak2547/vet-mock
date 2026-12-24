@@ -152,7 +152,7 @@ export default function SyncStatusNotice({
             }}
             aria-label="เล่นเกมลูกไก่หนีเชื้อโรคระหว่างรอเน็ตกลับ"
           >
-            🎮 เล่นเกม
+            เล่นเกม
           </button>
         )}
       </div>

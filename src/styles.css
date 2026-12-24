@@ -269,6 +269,9 @@
 
    Apply by setting <html data-palette="X">. App.jsx persists this
    in localStorage 'vmx-palette' and re-applies on mount.            */
+/* The dark theme names its action colour by value, for the green. Under another
+   palette the first card of Home kept a green frame round a plum button. */
+[data-theme="dark"][data-palette] { --vmx-color-learning: var(--clr-sage); }
 [data-palette="ocean"] {
   --clr-sage: #3d6b82;
   --clr-sage-text: #386278;
@@ -2376,6 +2379,12 @@ html.dark .vmx-panic-scrim {
 .vmx-chip { padding: 10px 16px; border: 1px solid var(--clr-border); background: var(--clr-bg); border-radius: 999px; cursor: pointer; font-size: 14px; font-family: var(--vmx-sans); font-variant-numeric: tabular-nums; transition: all 0.15s; color: var(--clr-ink-soft); display: inline-flex; align-items: center; }
 .vmx-chip:hover { border-color: var(--clr-ink); }
 .vmx-chip.active { background: var(--clr-ink); color: var(--clr-bg); border-color: var(--clr-ink); }
+.vmx-subject-elsewhere { margin: 8px var(--g-subject-inset, 20px) 24px; }
+.vmx-subject-elsewhere > h2 { margin: 0 0 10px; font: 700 14px/1.6 var(--vmx-sans); color: var(--clr-ink); }
+.vmx-subject-elsewhere .vmx-chip { gap: 8px; min-height: 44px; text-align: start; }
+.vmx-caution { display: inline-flex; align-items: flex-start; gap: 6px; }
+.vmx-caution > svg { flex: none; margin-top: 0.2em; }
+.vmx-subject-elsewhere-year { font-weight: 700; white-space: nowrap; }
 
 .vmx-toggle-row { display: flex; gap: 10px; align-items: center; }
 .vmx-toggle { position: relative; width: 44px; height: 44px; padding: 0; background: transparent; border: 0; border-radius: 999px; cursor: pointer; }
@@ -2611,6 +2620,9 @@ html.dark .vmx-panic-scrim {
    their 44px at the right. The controls come first in the DOM (focus reaches
    them first); on a wide card the line is drawn before them (order: -1), on a
    phone it takes its own row under them, never over them. */
+/* The next question on the same article is brought to the top of the screen (ExamView): below an iPhone's notch,
+   and not on the very edge, where a part of a pixel of its first line was cut. */
+.vmx-q-content-pane { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 12px); }
 .vmx-q-head {
   display: flex;
   flex-wrap: wrap;
@@ -3441,7 +3453,8 @@ html.dark .vmx-panic-scrim {
 .vmx-match-reveal-msg { font-size: 14px; opacity: 0.9; }
 
 .vmx-note-panel { background: var(--clr-surface-2); border: 1px solid var(--clr-border); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
-.vmx-note-textarea { width: 100%; min-height: 80px; padding: 10px; border-radius: 8px; border: 1px solid var(--clr-border); background: var(--clr-surface); font-family: inherit; font-size: 14px; resize: vertical; color: var(--clr-ink); }
+.vmx-note-name { font-size: 14px; font-weight: 600; color: var(--clr-ink); }
+.vmx-note-textarea { width: 100%; min-height: 80px; max-height: 50vh; field-sizing: content; padding: 10px; border-radius: 8px; border: 1px solid var(--clr-border); background: var(--clr-surface); font-family: inherit; font-size: 14px; resize: vertical; color: var(--clr-ink); }
 
 .vmx-results-hero { text-align: center; padding: 36px 20px; background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: var(--r-xl); margin-bottom: 24px; box-shadow: var(--shadow-workbench, var(--shadow-md)); position: relative; isolation: isolate; overflow: hidden; }
 /* ── Score burst ─────────────────────────────────────────────────────────
@@ -4008,7 +4021,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
      the five 44px controls leave the meta line some room on one row. */
   .vmx-question-card { padding: 12px 20px 24px; }
   .vmx-q-toolbar { gap: 2px; }
-  .vmx-q-head { margin-bottom: 16px; row-gap: 0; }
+  .vmx-q-head { margin-bottom: 16px; row-gap: 6px; }
   /* On a phone the line takes the full width under the controls: beside them
      it had about 66px and showed only "ปรนัย…", while type, subject and topic
      are what a mixed set needs at a glance. */
@@ -4020,6 +4033,9 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
     white-space: normal; overflow: visible; text-overflow: clip;
     min-height: 28px; padding-block: 2px; line-height: 1.3; position: relative;
   }
+  /* A part goes to the next line whole: อายุรศาสตร์ stood on one and สุกร on the other, with room for both. */
+  .vmx-q-head > .vmx-q-meta.vmx-qtype-badge { text-wrap-style: auto; line-height: 1.5; }
+  .vmx-q-meta > span { display: inline-block; max-width: 100%; box-sizing: border-box; }
   .vmx-q-head > .vmx-q-meta.vmx-qtype-badge::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -16px; }
   /* Badge starts below the button strip — keeps long topic labels readable */
   .vmx-qtype-badge { margin-bottom: 12px; }
@@ -7451,8 +7467,8 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   font: inherit; text-align: inherit; cursor: pointer;
 }
 .vmx-video-thumb { width: 100%; }
-.vmx-video-play { width: 56px; height: 56px; font-size: 22px; }
-.vmx-video-thumb-glyph { font-size: 50px; line-height: 1; }
+.vmx-video-play { width: 56px; height: 56px; }
+.vmx-video-thumb-glyph { line-height: 0; }
 .vmx-video-card-body { padding: 14px; min-width: 0; }
 .vmx-video-card-title { font-family: var(--vmx-display); font-weight: 600; font-size: 15px; margin-bottom: var(--space-1); line-height: 1.35; overflow-wrap: anywhere; }
 .vmx-video-card-author { font-size: var(--text-sm); color: var(--clr-ink-soft); font-style: italic; }
@@ -7491,8 +7507,8 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   /* 72 px hold two lines: the glyph and the name, or the name and that the cover is loading. All
      three were stacked, and the last was cut in half. */
   .vmx-video-thumb:has(.vmx-video-thumb-loading) .vmx-video-thumb-glyph { display: none; }
-  .vmx-video-play { width: 36px; height: 36px; font-size: 15px; }
-  .vmx-video-thumb-glyph { font-size: 28px; }
+  .vmx-video-play { width: 36px; height: 36px; }
+  .vmx-video-thumb-glyph svg { width: 28px; height: 28px; }
   .vmx-video-card-body { padding: var(--space-2) var(--space-3); }
   .vmx-video-card-title { font-size: var(--text-base); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-top: 0.3em; margin-top: -0.3em; }
   .vmx-video-card:has(.vmx-video-card-actions) .vmx-video-card-body { padding-right: calc(2 * var(--touch-min) + var(--space-3)); }

@@ -12,7 +12,7 @@ import { computeSubjectProgress } from '../lib/subject-progress.js';
 import { takeViewIntent, rememberViewIntent, consumeViewIntent } from '../lib/feature-registry.js';
 import SubjectCover from '../components/SubjectCover.jsx';
 import NavIcon from '../components/NavIcon.jsx';
-import { searchKey, searchTerms, matchesAll } from '../lib/search-key.js';
+import { subjectMatches, subjectSearchEntry } from '../lib/subject-words.js';
 import CloseButton from '../components/CloseButton.jsx';
 
 export default function SubjectSelectView({ setSubject, setTopic, setView, setPracticeMode, goHome, mode, customQuestions = [], selectedYear, selectedPhase = null, qbReady = true, history = [] }) {
@@ -105,15 +105,19 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
           : yearSubjects)
       : SUBJECTS
   ), [selectedYear, yearHasQuestions, yearSubjects]);
-  const indexedSubjects = useMemo(() => baseSubjects.map((item) => ({
-    item,
-    searchText: searchKey(`${item.name || ''} ${item.name_en || ''} ${item.code || ''}`),
-  })), [baseSubjects]);
-  const searchWords = searchTerms(searchQuery);
+  const indexedSubjects = useMemo(() => baseSubjects.map((item) => ({ item, entry: subjectSearchEntry(item) })), [baseSubjects]);
+  const searching = searchQuery.trim() !== '';
   const visibleSubjects = indexedSubjects
-    .filter(({ item, searchText }) => (!readingIntent || item.id !== 'all')
-      && (!searchWords.length || item.id === 'all' || matchesAll(searchText, searchWords)))
+    .filter(({ item, entry }) => (!readingIntent || item.id !== 'all') && (!searching || subjectMatches(entry, searchQuery)))
     .map(({ item }) => item);
+  // The same word in another year: รังสี is a course of year 4, and a student of
+  // year 5 who looked for it here read that no such course exists.
+  const elsewhere = useMemo(() => (selectedYear
+    ? YEARS.filter((y) => y.id !== selectedYear).flatMap((y) => (SUBJECTS_BY_YEAR[y.id] || [])
+      .filter((s) => (s.has_questions || hasNotes(s.id)) && s.topics?.length)
+      .map((item) => ({ item, year: y.id, entry: subjectSearchEntry(item) })))
+    : []), [selectedYear]);
+  const otherYears = searching ? elsewhere.filter(({ entry }) => subjectMatches(entry, searchQuery)).slice(0, 6) : [];
 
   // Year and term are the layer a student thinks in — "ปี 2 เทอม 1" is one
   // shelf, not thirteen loose subjects. The whole-year card and the handful of
@@ -190,7 +194,7 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
 
       {visibleSubjects.length === 0 && (
         <div className="vmx-subject-grid">
-          <div className="vmx-empty" style={{ gridColumn: '1 / -1' }}><Mochi state="curious" size={48} slot="search-empty" className="vmx-empty-mochi" />ไม่พบวิชาที่ค้นหา</div>
+          <div className="vmx-empty" style={{ gridColumn: '1 / -1' }}><Mochi state="curious" size={48} slot="search-empty" className="vmx-empty-mochi" />{selectedYear && !isScaffoldYear ? `ไม่พบวิชานี้ในปี ${selectedYear}` : 'ไม่พบวิชาที่ค้นหา'}</div>
         </div>
       )}
 
@@ -324,6 +328,20 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
           </div>
         </div>
       ))}
+
+      {otherYears.length > 0 && (
+        <section className="vmx-subject-elsewhere" aria-labelledby="vmx-subject-elsewhere-title">
+          <h2 id="vmx-subject-elsewhere-title">ในปีอื่น</h2>
+          <div className="vmx-chip-row">
+            {otherYears.map(({ item, year }) => (
+              <button key={item.id} type="button" className="vmx-chip"
+                onClick={() => { setSubject(item.id); setPracticeMode('all'); setTopic?.(null); rememberViewIntent(readingIntent ? 'notes' : undefined); setView('topic-select'); }}>
+                <span>{item.name}</span><span className="vmx-subject-elsewhere-year">{`ปี ${year}`}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {isScaffoldYear && (
         <div style={{ marginTop: 24, padding: 16, borderRadius: 12, background: 'var(--clr-surface-2)', fontSize: 14, color: 'var(--clr-ink-soft)', lineHeight: 1.7 }}>

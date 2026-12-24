@@ -44,6 +44,7 @@ import { LATEST_RELEASE } from '../../data/latest-release.generated.js';
 import { ATLAS_ASSETS } from '../../data/atlas-assets.generated.js';
 import { SQUAD_MASCOTS } from '../../data/art.js';
 import { PANIC_SIZE } from '../../lib/exam-pool.js';
+import { subjectMatches, subjectSearchEntry } from '../../lib/subject-words.js';
 import { initCard, updateCard } from '../../hooks/sm2.js';
 import { facultyExamWindow, splitCountdown } from '../../lib/exam-countdown.js';
 import { winterNightHidden } from '../../lib/winter-night.js';
@@ -441,9 +442,10 @@ function Subjects({ p }) {
   const [all, setAll] = useState(false);
   const years = useMemo(() => Array.from(new Set(p.realSubjects.map((s) => s.year))).sort(), [p.realSubjects]);
   const byCount = useMemo(() => [...p.realSubjects].sort((a, b) => b.count - a.count), [p.realSubjects]);
-  const q = query.trim().toLowerCase();
-  const filtered = p.realSubjects.filter((s) => (!year || s.year === year)
-    && (!q || subjectLabel(t, s).toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || String(s.sub).toLowerCase().includes(q)));
+  const q = query.trim();
+  // The same words the app's own search of courses knows (หมู, วัว, "com 5").
+  const entries = useMemo(() => new Map(p.realSubjects.map((s) => [s.id, subjectSearchEntry({ id: s.id, name: s.name, name_en: `${s.sub || ''} ${subjectLabel(t, s)}` })])), [p.realSubjects, t]);
+  const filtered = p.realSubjects.filter((s) => (!year || s.year === year) && (!q || subjectMatches(entries.get(s.id), q)));
   // With no filter, open on the biggest subjects and let the rest unfold.
   const windowed = !year && !q && !all;
   const list = windowed ? byCount.slice(0, FIRST_SHOWN) : filtered;

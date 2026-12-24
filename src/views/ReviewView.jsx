@@ -20,6 +20,7 @@ import EvidenceSlot from '../components/EvidenceSlot.jsx';
 import NavIcon from '../components/NavIcon.jsx';
 import OptionalFeature from '../components/OptionalFeature.jsx';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
+import Caution from '../components/Caution.jsx';
 // Read-aloud loads once this screen is open, never with Home's fetch-ahead of it.
 // A dropped request is asked for once more; if that fails too, the review
 // stays whole without listen buttons.
@@ -615,7 +616,7 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
                         </div>
                         {it.note && (
                           <div style={{ marginTop: 3, fontSize: 14, fontStyle: 'italic', color: 'var(--clr-ink-soft)' }}>
-                            ⚠️ {it.note}
+                            <Caution>{it.note}</Caution>
                           </div>
                         )}
                       </div>

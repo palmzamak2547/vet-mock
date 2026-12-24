@@ -215,13 +215,13 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
   // The phase comes from the app's one phase selector; this page only names it.
   const phaseScope = examScopeForPhase(selectedPhase);
   const scopeLabel = phaseScope ? EXAM_SCOPE_LABELS[phaseScope] : 'ทั้งเทอม';
-  const contextLine = practiceMode === 'bookmarks' ? '🔖 Bookmark — เฉพาะข้อที่บันทึก'
-    : practiceMode === 'weak' ? 'Weak Spots — ข้อที่ผิดบ่อย'
-    : practiceMode === 'wrong' ? 'ทบทวนข้อที่ตอบผิด — เรียงตามความถี่ (ผิดบ่อยขึ้นก่อน)'
-    : practiceMode === 'current-scope' ? `ตามสไลด์ปัจจุบัน — ${scopeLabel}, เฉลยตรวจแล้ว ตรง ${SEMESTER.id}`
-    : practiceMode === 'predicted' ? `ชุดหลักฐานตรงกัน — ${scopeLabel}, หลักฐานอย่างน้อย 2 ทาง`
-    : topicMeta ? `${subjMeta?.icon} ${subjMeta?.name} → ${topicMeta.icon} ${topicMeta.label}`
-    : `${subjMeta?.icon} ${subjMeta?.name}`;
+  const contextLine = practiceMode === 'bookmarks' ? 'เฉพาะข้อที่บันทึกไว้'
+    : practiceMode === 'weak' ? 'ข้อที่ผิดบ่อย'
+    : practiceMode === 'wrong' ? 'ข้อที่ตอบผิด เรียงจากผิดบ่อยที่สุด'
+    : practiceMode === 'current-scope' ? `ตามสไลด์ปัจจุบัน, ${scopeLabel}, เฉลยตรวจแล้ว ตรง ${SEMESTER.id}`
+    : practiceMode === 'predicted' ? `ชุดหลักฐานตรงกัน, ${scopeLabel}, หลักฐานอย่างน้อย 2 ทาง`
+    : topicMeta ? `${subjMeta?.name || ''} → ${topicMeta.label}`
+    : subjMeta?.name || '';
 
   // ── The ladder ────────────────────────────────────────────────────────
   // Read, not stored: the rung is whatever the mode and the clock say. The

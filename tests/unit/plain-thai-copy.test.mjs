@@ -66,7 +66,7 @@ test('the contribute form offers only the two types it can store: one answer ind
 test('the contribute button says who receives the question, in Thai', () => {
   const inst = mount(ContributeView, { user: { id: 'u1' }, goHome() {}, setView() {}, selectedYear: 4 });
   const text = textOf(inst.tree);
-  assert.match(text, /📨 ส่งคำถามให้ทีมตรวจ/);
+  assert.match(text, /ส่งคำถามให้ทีมตรวจ/);
   assert.doesNotMatch(text, /review queue/);
   inst.unmount();
 });

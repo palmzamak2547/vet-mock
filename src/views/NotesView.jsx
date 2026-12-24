@@ -763,14 +763,14 @@ function BodyItem({ item, highlight }) {
 
   if (item.callout) {
     const palette = {
-      tip: { bg: 'rgba(74, 107, 74, 0.10)', border: 'var(--clr-sage)', icon: '💡' },
-      warn: { bg: 'rgba(184, 137, 64, 0.12)', border: 'var(--clr-gold)', icon: '⚠️' },
-      flag: { bg: 'var(--clr-rose-soft)', border: 'var(--clr-rose)', icon: '🚩' },
+      tip: { bg: 'rgba(74, 107, 74, 0.10)', border: 'var(--clr-sage)', icon: 'bulb' },
+      warn: { bg: 'rgba(184, 137, 64, 0.12)', border: 'var(--clr-gold)', icon: 'caution' },
+      flag: { bg: 'var(--clr-rose-soft)', border: 'var(--clr-rose)', icon: 'flag' },
     };
     const p = palette[item.kind] || palette.tip;
     return (
       <div style={{ margin: '12px 0', padding: '10px 14px', borderRadius: 10, background: p.bg, borderLeft: `4px solid ${p.border}`, fontSize: 'max(14px, 0.93em)', lineHeight: 1.65 }} className="vmx-notes-callout">
-        <span style={{ marginRight: 6 }}>{p.icon}</span>
+        <span style={{ marginInlineEnd: 6, display: 'inline-block', verticalAlign: '-0.15em', color: p.border }}><NavIcon name={p.icon} size={16} /></span>
         <RichText text={item.callout} highlight={highlight} />
       </div>
     );

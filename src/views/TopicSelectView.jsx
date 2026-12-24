@@ -33,6 +33,7 @@ import { PRACTICE_SETUP } from '../lib/decisions/practice-setup.js';
 import { practiceSignals } from '../lib/decide-signals.js';
 import { takePhaseReturn } from '../lib/phase-return.js';
 import { topicPrimaryLabel } from '../lib/empty-state-copy.js';
+import Caution from '../components/Caution.jsx';
 
 // The profile, and the faculty directory behind it (papers and sources, about
 // 300 KB gzip), load when a lecturer's name is tapped: most students browse
@@ -967,7 +968,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
                 )}
                 {caveat && t.lecturerNote && !isEmpty && (
                   <span className="vmx-topic-note is-caveat">
-                    <span aria-hidden="true">⚠️ </span>{t.lecturerNote}
+                    <Caution>{t.lecturerNote}</Caution>
                   </span>
                 )}
               </button>
