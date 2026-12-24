@@ -237,6 +237,19 @@ test("the review queue's line reads whole with a card due", () => {
     '1 card (Due 1), All years, All subjects, All exam periods');
 });
 
+// "9 of 24 questions correct in 5, วินาที ข้าม 10 questions" stood under the score until 5.354.0: the pieces of the
+// line were read as one text, so its time and what was skipped were cut wherever the pattern liked.
+test('the line under a score reads whole, in minutes or seconds, with and without a skipped question', () => {
+  const real = compileDictionary(UI_EN);
+  for (const [th, en] of [
+    ['ถูก 9 จาก 24 ข้อ', '9 of 24 correct'],
+    ['ถูก 9 จาก 24 ข้อ ใน 5 วินาที ข้าม 10 ข้อ', '9 of 24 correct in 5 sec, 10 skipped'],
+    ['ถูก 1 จาก 1 ข้อ ใน 12 นาที', '1 of 1 correct in 12 min'],
+    ['ถูก 9 จาก 24 ข้อ ข้าม 1 ข้อ', '9 of 24 correct, 1 skipped'],
+    ['เขียนเสร็จ 2 จาก 3 ข้อ ใน 8 นาที', '2 of 3 written in 8 min'],
+  ]) assert.equal(translateString(th, real), en);
+});
+
 test('every interface string the schedule takes from its data reads in English', () => {
   const real = compileDictionary(UI_EN);
   const thai = /[฀-๿]/;

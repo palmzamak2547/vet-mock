@@ -95,7 +95,6 @@ test('the existing chunk rules are unchanged', () => {
   assert.equal(chunkOf('react/index.js'), 'vendor-react');
   assert.equal(chunkOf('react-dom/client.js'), 'vendor-react');
   assert.equal(chunkOf('scheduler/index.js'), 'vendor-react');
-  assert.equal(chunkOf('lucide-react/dist/esm/lucide-react.js'), 'vendor-icons');
   assert.equal(chunkOf('three/build/three.module.js'), 'vendor-atlas');
   assert.equal(chunkOf('valibot/dist/index.js'), 'vendor-validation');
   assert.equal(chunkOf('@supabase/supabase-js/dist/index.mjs'), 'vendor-supabase');

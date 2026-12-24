@@ -227,13 +227,13 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
   const outcomes = ['wrong', 'correct', 'self', 'skipped'].filter((id) => counts[id] > 0).length;
 
   const tabs = [
-    { id: 'all',        label: 'ทั้งหมด',    iconName: 'practice', color: 'var(--clr-ink)' },
-    { id: 'wrong',      label: 'ผิด',        iconName: 'close',    color: 'var(--clr-rose-text)' },
-    { id: 'correct',    label: 'ถูก',        iconName: 'check',    color: 'var(--clr-right-text)' },
-    { id: 'self',       label: 'ประเมินเอง', iconName: 'pen',      color: 'var(--clr-part-text)' },
-    { id: 'skipped',    label: 'ข้าม',       iconName: 'repeat',   color: 'var(--clr-ink-soft)' },
-    { id: 'bookmarked', label: 'บันทึกไว้',   iconName: 'bookmark', color: 'var(--clr-gold-text)' },
-    { id: 'noted',      label: 'มีโน้ต',     iconName: 'note',     color: 'var(--clr-plum-text)' },
+    { id: 'all',        label: 'ทั้งหมด',    iconName: 'practice' },
+    { id: 'wrong',      label: 'ผิด',        iconName: 'close' },
+    { id: 'correct',    label: 'ถูก',        iconName: 'check' },
+    { id: 'self',       label: 'ประเมินเอง', iconName: 'pen' },
+    { id: 'skipped',    label: 'ข้าม',       iconName: 'repeat' },
+    { id: 'bookmarked', label: 'บันทึกไว้',   iconName: 'star' },
+    { id: 'noted',      label: 'มีโน้ต',     iconName: 'note' },
   ];
 
   return (
@@ -259,54 +259,17 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
       {/* Filter tabs — only render if there's variety to filter (>1 unique
           state). For a 5-Q practice run with all correct, tabs add noise. */}
       {(questions.length >= 5 || outcomes > 1) && (
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18, padding: '4px 0' }}>
-          {tabs.map((t) => {
-            const n = counts[t.id];
-            if (t.id !== 'all' && n === 0) return null; // hide empty buckets
-            const active = filter === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setFilter(t.id)}
-                aria-pressed={active}
-                style={{
-                  all: 'unset',
-                  cursor: 'pointer',
-                  padding: '6px 14px',
-                  borderRadius: 999,
-                  fontSize: 14,
-                  fontWeight: active ? 700 : 500,
-                  fontFamily: 'inherit',
-                  background: active ? t.color : 'var(--clr-surface)',
-                  color: active ? 'var(--clr-bg)' : 'var(--clr-ink)',
-                  border: `1px solid ${active ? t.color : 'var(--clr-border)'}`,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  minHeight: 44,
-                  boxSizing: 'border-box',
-                }}
-              >
-                <NavIcon name={t.iconName} size={13} />
-                <span>{t.label}</span>
-                <span style={{
-                  fontSize: 11,
-                  fontFamily: 'var(--vmx-mono)',
-                  fontVariantNumeric: 'tabular-nums',
-                  padding: '1px 6px',
-                  borderRadius: 999,
-                  background: active ? 'rgba(255,255,255,0.25)' : 'var(--clr-surface-2)',
-                  color: active ? 'var(--clr-bg)' : 'var(--clr-ink-soft)',
-                }}>{n}</span>
-              </button>
-            );
-          })}
+        <div className="vmx-chip-row vmx-review-tabs">
+          {tabs.filter((t) => t.id === 'all' || counts[t.id] > 0).map((t) => (
+            <button key={t.id} type="button" className={`vmx-chip${filter === t.id ? ' active' : ''}`} aria-pressed={filter === t.id} onClick={() => setFilter(t.id)}>
+              <NavIcon name={t.iconName} size={15} />{t.label} <span>{counts[t.id]}</span>
+            </button>
+          ))}
         </div>
       )}
 
       {filtered.length === 0 && (
-        <div className="vmx-empty">ไม่มีข้อในหมวด "{tabs.find((t) => t.id === filter)?.label}" — ลองหมวดอื่น</div>
+        <div className="vmx-empty">ไม่มีข้อในหมวดนี้แล้ว</div>
       )}
 
       {visible.map((q, idx) => {
@@ -456,30 +419,16 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
             )}
             {(q.type === 'short' || q.type === 'essay') ? (
               <>
-                <div style={{ margin: '8px 0 6px', padding: 10, borderRadius: 8, background: 'var(--clr-surface-2)', border: '1px solid var(--clr-border)' }}>
-                  <div className="vmx-kicker" style={{ color: 'var(--clr-ink-soft)', marginBottom: 4 }}>คำตอบของคุณ</div>
-                  <div style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--clr-ink)', whiteSpace: 'pre-wrap' }}>{userDisplay}</div>
-                  {q.type === 'essay' && answered && typeof userAns === 'string' && userAns.trim() && (
-                    <div style={{ marginTop: 6, fontSize: 14, color: 'var(--clr-ink-soft)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      <NavIcon name="pen" size={14} /> {`${userAns.trim().split(/\s+/).length} คำ`}
-                    </div>
-                  )}
+                {/* Side by side where there is room for both, to compare. */}
+                <div className="vmx-written">
+                  <div className="is-yours"><b>คำตอบของคุณ</b>{userDisplay}</div>
+                  {q.model_answer && <div><b>คำตอบตัวอย่างจากเฉลย</b><RichText text={q.model_answer} /></div>}
                 </div>
-                {q.model_answer && (
-                  <div style={{ marginBottom: 6, padding: '10px 14px', borderRadius: 8, background: 'var(--clr-sage-soft)', border: '1px solid color-mix(in srgb, var(--clr-sage) 35%, transparent)' }}>
-                    <div style={{ fontSize: 14, color: 'var(--clr-sage-text)', marginBottom: 4, fontWeight: 700 }}>คำตอบตัวอย่างจากเฉลย</div>
-                    <div style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--clr-ink)', whiteSpace: 'pre-wrap' }}>
-                      <RichText text={q.model_answer} />
-                    </div>
-                  </div>
-                )}
                 {q.rubric && (
-                  <div style={{ marginBottom: 6, padding: '10px 14px', borderRadius: 8, background: 'var(--clr-gold-soft)', border: '1px solid color-mix(in srgb, var(--clr-gold) 35%, transparent)' }}>
-                    <div style={{ fontSize: 14, color: 'var(--clr-gold-text)', marginBottom: 4, fontWeight: 700 }}>เกณฑ์ให้คะแนน</div>
-                    <div style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--clr-ink)', whiteSpace: 'pre-wrap' }}>
-                      <RichText text={q.rubric} />
-                    </div>
-                  </div>
+                  <details className="vmx-written-rubric">
+                    <summary>เกณฑ์ให้คะแนนของข้อนี้</summary>
+                    <div><RichText text={q.rubric} /></div>
+                  </details>
                 )}
                 <SmartGrader q={q} userAnswer={userAns} />
               </>
@@ -606,8 +555,3 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
     </>
   );
 }
-
-// SelfGradeHint was replaced by SmartGrader (src/components/SmartGrader.jsx)
-// which adds keyword coverage, paraphrase detection, an interactive
-// rubric checklist with auto-totalled score, and a confidence-calibration
-// panel that tracks how well the user predicts their own grades over time.

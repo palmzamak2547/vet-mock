@@ -133,7 +133,6 @@ export default defineConfig({
           if (/src\/(lib\/(api-auth|install-guide|practice-ladder|family\/hand-file)\.js|components\/DecideLines\.jsx)/.test(id)) return 'view-helpers'
           if (id.includes('node_modules')) {
             if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'vendor-atlas'
-            if (/[\\/]node_modules[\\/]lucide-react[\\/]/.test(id)) return 'vendor-icons'
             // Runtime schemas are only needed when importing JSON in two lazy
             // views. Keep them out of the shared first-load vendor chunk.
             if (/[\\/]node_modules[\\/]valibot[\\/]/.test(id)) return 'vendor-validation'

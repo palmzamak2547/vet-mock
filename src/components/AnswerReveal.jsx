@@ -11,14 +11,14 @@
 //
 // Also here: the review page's per-row table for a matching set, the
 // explain of a set split into its organism paragraphs, and the written
-// answer's keyword checklist (the same matcher SmartGrader uses).
+// answer's keyword checklist, which SmartGrader shows again on that page.
 // ============================================================
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RichText } from '../lib/richtext.jsx';
 import TermLinkedRichText from './TermLinkedRichText.jsx';
 import RichBlocks from './RichBlocks.jsx';
-import { keywordCoverage } from './SmartGrader.jsx';
+import { keywordHit } from '../hooks/utils.js';
 import { matchLabel } from '../lib/question-language.js';
 import { langOf } from '../lib/content-lang.js';
 
@@ -223,6 +223,24 @@ export function MatchReview({ q, userAns, answered }) {
       ))}
     </div>
   );
+}
+
+/**
+ * Which keywords an answer mentions, by the same rule as the short-answer
+ * grade (keywordHit in hooks/utils.js): a Latin keyword from the start of a
+ * word (the bank writes stems such as 'Strept'), Thai as a substring (Thai
+ * runs words together), and a number never found inside a longer one. A blank
+ * keyword is skipped. A question shown in English (lib/question-language.js)
+ * also hands over the bank's own keywords, in the same order: either counts.
+ */
+export function keywordCoverage(answer, keywords, written = null) {
+  if (!keywords?.length) return null;
+  const found = [], missing = [];
+  keywords.forEach((kw, i) => {
+    if (!/[a-z0-9\u0e00-\u0e7f]/i.test(kw || '')) return;
+    (keywordHit(answer, kw) || (written?.[i] && keywordHit(answer, written[i])) ? found : missing).push(kw);
+  });
+  return { found, missing };
 }
 
 /**

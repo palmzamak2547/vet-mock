@@ -4,6 +4,7 @@ import QuestionComponent, { typedChecked } from '../components/Question.jsx';
 import { hasTable } from '../lib/rich-blocks.js';
 import ExamClock from '../components/ExamClock.jsx';
 import NavIcon from '../components/NavIcon.jsx';
+import CloseButton from '../components/CloseButton.jsx';
 import { isCorrect, isWritingType, isAnswered, fillFilled } from '../hooks/utils.js';
 import { useBuddyCountOnQ } from '../hooks/useStudyBuddies.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
@@ -317,7 +318,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
                   )}
                   {remaining > 0 && (
                     <p role="alert" style={{ margin: '0 0 4px', color: 'var(--clr-rose-text)', fontSize: 14, fontWeight: 600, lineHeight: 1.6 }}>
-                      ยังไม่ได้ตอบอีก {remaining} ข้อ — ถ้าส่งตอนนี้ ข้อที่เว้นจะไม่ได้คะแนน
+                      {`ยังไม่ได้ตอบอีก ${remaining} ข้อ ข้อที่เว้นไว้จะไม่ได้คะแนน`}
                     </p>
                   )}
                   {/* Submit stays first: the dialog's focus lands on the first button, and the order is the one students know. */}
@@ -351,16 +352,17 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
   );
 }
 
+const showCell = (cell) => cell?.scrollIntoView({ block: 'nearest' });
+
 function NavGrid({ questions, answers, bookmarks, currentIdx, onJump, onClose }) {
   const answered = questions.filter((q) => fillFilled(q, answers[q.id])).length;
-  const remaining = questions.length - answered;
   const dialogRef = useModalFocus({ onClose });
 
   return (
     <div className="vmx-modal-overlay" onClick={onClose}>
       <div
         ref={dialogRef}
-        className="vmx-modal"
+        className="vmx-modal has-head"
         onClick={(e) => e.stopPropagation()}
         style={{ maxWidth: 720 }}
         role="dialog"
@@ -369,87 +371,74 @@ function NavGrid({ questions, answers, bookmarks, currentIdx, onJump, onClose })
         tabIndex={-1}
         data-vmx-modal="true"
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16, gap: 12, flexWrap: 'wrap' }}>
-          <div>
-            <h2 id="vmx-nav-grid-title" style={{ margin: 0, fontSize: 18 }}>แผนผังข้อสอบ (EXAM MAP)</h2>
-            <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 2 }}>
-              เลือกข้อที่ต้องการตรวจคำตอบหรือทำต่อ
-            </div>
+        <div className="vmx-modal-head">
+          <div style={{ flex: 1 }}>
+            <h2 id="vmx-nav-grid-title" style={{ margin: 0, fontSize: 18 }}>แผนผังข้อสอบ</h2>
+            <p style={{ margin: 0, fontSize: 14, color: 'var(--clr-ink-soft)' }}>
+              {`ตอบแล้ว ${answered} จาก ${questions.length} ข้อ`}
+            </p>
           </div>
-          <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontVariantNumeric: 'tabular-nums' }}>
-            ตอบแล้ว <strong className="vmx-exam-map-count">{answered}</strong>/{questions.length}, เหลือ {remaining}
+          <CloseButton onClick={onClose} />
+        </div>
+        <div className="vmx-modal-body">
+          <div className="vmx-nav-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(48px, 1fr))', gap: 8 }}>
+            {questions.map((q, i) => {
+              const answeredHere = fillFilled(q, answers[q.id]);
+              // Typed into, with a blank still empty: neither done nor untouched.
+              const partHere = !answeredHere && isAnswered(answers[q.id]);
+              const isBookmarked = bookmarks?.includes(q.id);
+              const isCurrent = i === currentIdx;
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  // The map opens at the question the student is on, however long the set.
+                  ref={isCurrent ? showCell : undefined}
+                  onClick={() => onJump(i)}
+                  title={`ข้อ ${i + 1}${answeredHere ? ', ตอบแล้ว' : partHere ? ', เติมไม่ครบ' : ''}${isBookmarked ? ', บันทึกไว้' : ''}`}
+                  aria-label={`ข้อ ${i + 1}${isCurrent ? ', ข้อปัจจุบัน' : ''}${answeredHere ? ', ตอบแล้ว' : partHere ? ', เติมไม่ครบ' : ', ยังไม่ตอบ'}${isBookmarked ? ', บันทึกไว้' : ''}`}
+                  data-state={answeredHere ? 'answered' : partHere ? 'part' : 'open'}
+                  style={{
+                    all: 'unset',
+                    cursor: 'pointer',
+                    textAlign: 'center',
+                    padding: '10px 4px',
+                    borderRadius: 8,
+                    fontVariantNumeric: 'tabular-nums',
+                    fontSize: 15,
+                    fontWeight: isCurrent ? 700 : 500,
+                    position: 'relative',
+                    background: isCurrent
+                      ? 'var(--clr-ink)'
+                      : answeredHere
+                        ? 'var(--clr-sage-soft)'
+                        : 'var(--clr-surface-2)',
+                    color: isCurrent ? 'var(--clr-surface)' : 'var(--clr-ink)',
+                    border: isCurrent ? '2px solid var(--clr-ink)' : partHere ? '2px dashed var(--clr-part)' : '1px solid var(--clr-border)',
+                    transition: 'transform 0.1s',
+                    minHeight: 44,
+                  }}
+                  onMouseEnter={(e) => { if (!isCurrent) e.currentTarget.style.transform = 'translateY(-1px)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.transform = ''; }}
+                >
+                  {i + 1}
+                  {isBookmarked && (
+                    <span style={{ position: 'absolute', top: 3, right: 3, display: 'flex', color: isCurrent ? 'var(--clr-surface)' : 'var(--clr-gold-text)' }}><NavIcon name="star" size={12} filled /></span>
+                  )}
+                </button>
+              );
+            })}
           </div>
-        </div>
 
-        <div
-          className="vmx-nav-grid"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(48px, 1fr))',
-            gap: 8,
-            maxHeight: '60vh',
-            overflowY: 'auto',
-            padding: 4,
-          }}
-        >
-          {questions.map((q, i) => {
-            const answeredHere = fillFilled(q, answers[q.id]);
-            // Typed into, with a blank still empty: neither done nor untouched.
-            const partHere = !answeredHere && isAnswered(answers[q.id]);
-            const isBookmarked = bookmarks?.includes(q.id);
-            const isCurrent = i === currentIdx;
-            return (
-              <button
-                key={q.id}
-                type="button"
-                onClick={() => onJump(i)}
-                title={`ข้อ ${i + 1}${answeredHere ? ', ตอบแล้ว' : partHere ? ', เติมไม่ครบ' : ''}${isBookmarked ? ', ★' : ''}`}
-                aria-label={`ข้อ ${i + 1}${isCurrent ? ', ข้อปัจจุบัน' : ''}${answeredHere ? ', ตอบแล้ว' : partHere ? ', เติมไม่ครบ' : ', ยังไม่ตอบ'}`}
-                data-state={answeredHere ? 'answered' : partHere ? 'part' : 'open'}
-                style={{
-                  all: 'unset',
-                  cursor: 'pointer',
-                  textAlign: 'center',
-                  padding: '10px 4px',
-                  borderRadius: 8,
-                  fontFamily: 'var(--vmx-mono)',
-                  fontSize: 13,
-                  fontWeight: isCurrent ? 700 : 500,
-                  position: 'relative',
-                  background: isCurrent
-                    ? 'var(--clr-ink)'
-                    : answeredHere
-                      ? 'var(--clr-sage-soft)'
-                      : 'var(--clr-surface-2)',
-                  color: isCurrent ? 'var(--clr-surface)' : 'var(--clr-ink)',
-                  border: isCurrent ? '2px solid var(--clr-ink)' : partHere ? '2px dashed var(--clr-part)' : '1px solid var(--clr-border)',
-                  transition: 'transform 0.1s',
-                  minHeight: 44,
-                }}
-                onMouseEnter={(e) => { if (!isCurrent) e.currentTarget.style.transform = 'translateY(-1px)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.transform = ''; }}
-              >
-                {i + 1}
-                {isBookmarked && (
-                  <span style={{ position: 'absolute', top: 1, right: 4, fontSize: 9, color: isCurrent ? 'var(--clr-surface)' : 'var(--clr-gold-text)' }}>★</span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        <div style={{ marginTop: 12, display: 'flex', gap: 12, fontSize: 14, color: 'var(--clr-ink-soft)', flexWrap: 'wrap' }}>
-          <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-ink)', borderRadius: 3, verticalAlign: 'middle', marginRight: 4 }} /> ข้อปัจจุบัน</span>
-          <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-sage-soft)', borderRadius: 3, verticalAlign: 'middle', marginRight: 4 }} /> ตอบแล้ว</span>
-          <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-surface-2)', borderRadius: 3, border: '1px solid var(--clr-border)', verticalAlign: 'middle', marginRight: 4 }} /> ยังไม่ตอบ</span>
-          {questions.some((q) => isAnswered(answers[q.id]) && !fillFilled(q, answers[q.id])) && (
-            <span><span style={{ display: 'inline-block', width: 12, height: 12, borderRadius: 3, border: '2px dashed var(--clr-part)', verticalAlign: 'middle', marginRight: 4, boxSizing: 'border-box' }} /> เติมไม่ครบ</span>
-          )}
-          <span>★ Bookmark</span>
-        </div>
-
-        <div className="vmx-btn-row" style={{ marginTop: 16 }}>
-          <button type="button" className="vmx-btn vmx-btn-ghost" onClick={onClose}>ปิด</button>
+          <div style={{ marginTop: 12, display: 'flex', gap: 12, fontSize: 14, color: 'var(--clr-ink-soft)', flexWrap: 'wrap' }}>
+            <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-ink)', borderRadius: 3, verticalAlign: 'middle', marginRight: 4 }} /> ข้อปัจจุบัน</span>
+            <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-sage-soft)', borderRadius: 3, verticalAlign: 'middle', marginRight: 4 }} /> ตอบแล้ว</span>
+            <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-surface-2)', borderRadius: 3, border: '1px solid var(--clr-border)', verticalAlign: 'middle', marginRight: 4 }} /> ยังไม่ตอบ</span>
+            {questions.some((q) => isAnswered(answers[q.id]) && !fillFilled(q, answers[q.id])) && (
+              <span><span style={{ display: 'inline-block', width: 12, height: 12, borderRadius: 3, border: '2px dashed var(--clr-part)', verticalAlign: 'middle', marginRight: 4, boxSizing: 'border-box' }} /> เติมไม่ครบ</span>
+            )}
+            <span><span style={{ display: 'inline-flex', verticalAlign: 'middle', marginRight: 4, color: 'var(--clr-gold-text)' }}><NavIcon name="star" size={14} filled /></span> บันทึกไว้</span>
+          </div>
         </div>
       </div>
     </div>

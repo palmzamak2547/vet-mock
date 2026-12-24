@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, ChevronDown, ChevronRight, Eye, EyeOff, Focus, Search } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Eye, EyeOff, Focus, Search } from './atlas-icons.jsx';
 
 // Group only published parts. No system or anatomical identity is inferred
 // from geometry; absent metadata stays in the source's existing group.

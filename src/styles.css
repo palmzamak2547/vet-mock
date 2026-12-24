@@ -5106,7 +5106,6 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 /* Held in place before the first answer (ExamView), so the header keeps its rows when it fills. */
 .vmx-live-score.is-empty { visibility: hidden; }
 .vmx-live-score.low { color: var(--clr-ink); text-decoration: underline 2px var(--clr-rose); text-underline-offset: 3px; } /* over the header gradient no accent text colour reaches 4.5:1 on every palette (gold 4.3, rose 4.45), so the number keeps ink and the low state rides on a rose underline */
-.vmx-exam-map-count { color: var(--clr-sage-text); }
 
 /* ====== Match Select UI (Replaced Drag & Drop) ====== */
 .vmx-match-select-grid {
