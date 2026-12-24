@@ -483,7 +483,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
           <div style={FIELD_WRAP}>
             <label htmlFor="vmx-contribute-difficulty" style={LABEL_STYLE}>
               ความยาก: <span style={{ color: 'var(--clr-ink)' }}>
-                {['', '⭐ ง่ายมาก', '⭐⭐ ง่าย', '⭐⭐⭐ กลาง', '⭐⭐⭐⭐ ยาก', '⭐⭐⭐⭐⭐ ยากมาก'][payload.difficulty]}
+                {['', 'ง่ายมาก', 'ง่าย', 'กลาง', 'ยาก', 'ยากมาก'][payload.difficulty]}
               </span>
             </label>
             <input
