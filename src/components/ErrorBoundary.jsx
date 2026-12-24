@@ -9,23 +9,24 @@
 //     <SomeView />
 //   </ErrorBoundary>
 //
+// A part that could not be downloaded is not an error of the app: it
+// is asked for again when the connection returns and a few times on
+// its own, behind the card, and the page opens where it was.
+//
 // React doesn't yet support function-component error boundaries — we
-// have to use a class. The fallback UI is intentionally tiny so it
-// works even if styles haven't loaded.
+// have to use a class.
 // ============================================================
 
 import { Component } from 'react';
 import { isChunkLoadError } from '../lib/chunk-error.js';
+import { lostPart } from '../lib/lazy-retry.js';
+
+// A dropped request on a phone that never went offline sends no `online` event.
+const WAITS = [1500, 4000, 10000, 25000];
+const isOnline = () => navigator.onLine !== false;
 
 export default class ErrorBoundary extends Component {
-  constructor(props) {
-    super(props);
-    this.state = { error: null, online: typeof navigator === 'undefined' ? true : navigator.onLine !== false };
-  }
-
-  // A screen that failed to download while offline can open once the
-  // connection returns; the card says so instead of staying stale.
-  syncOnline = () => this.setState({ online: navigator.onLine !== false });
+  state = { error: null, online: isOnline() };
 
   componentDidMount() {
     window.addEventListener('online', this.syncOnline);
@@ -35,6 +36,7 @@ export default class ErrorBoundary extends Component {
   componentWillUnmount() {
     window.removeEventListener('online', this.syncOnline);
     window.removeEventListener('offline', this.syncOnline);
+    this.forget();
   }
 
   static getDerivedStateFromError(error) {
@@ -46,64 +48,75 @@ export default class ErrorBoundary extends Component {
     // Log to console in dev; could ship to an error service later.
     console.error('[ErrorBoundary]', error, info);
     this.props.onError?.(error);
+    this.wait(0);
   }
 
+  syncOnline = () => {
+    this.setState({ online: isOnline() });
+    if (isOnline()) this.fetchLost(0);
+  };
+
+  // Each try waits longer than the last, and four end it: a file that is gone is not asked for all day.
+  // Offline the tries rest: syncOnline goes on from there.
+  wait(turn) {
+    clearTimeout(this.timer);
+    if (WAITS[turn] && lostPart(this.state.error)) this.timer = setTimeout(() => isOnline() && this.fetchLost(turn + 1), WAITS[turn]);
+  }
+
+  /** Fetches what this card stands for; true once the page is drawn in its place. */
+  async fetchLost(next) {
+    const { error } = this.state;
+    try { await lostPart(error).again(); } catch { this.wait(next); return false; }
+    this.setState((now) => now.error === error && { error: null });
+    return true;
+  }
+
+  forget() {
+    clearTimeout(this.timer);
+    lostPart(this.state.error)?.forget();
+  }
+
+  // A file that a release has replaced comes only with the page itself, so a try the student asked for may end there.
+  retry = async () => {
+    this.setState({ asking: true });
+    if (!await this.fetchLost(0) && isOnline()) window.location.reload();
+    this.setState({ asking: false });
+  };
+
   reset = () => {
+    this.forget();
     this.setState({ error: null });
-    if (this.props.onReset) this.props.onReset();
+    this.props.onReset?.();
   };
 
   render() {
-    if (this.state.error) {
-      if (Object.prototype.hasOwnProperty.call(this.props, 'fallback')) return this.props.fallback;
-      const msg = this.state.error?.message || String(this.state.error);
-      const chunkFailed = isChunkLoadError(this.state.error);
-      const { online } = this.state;
-      return (
-        <div style={{
-          margin: '40px auto',
-          maxWidth: 560,
-          padding: 24,
-          borderRadius: 16,
-          background: 'var(--clr-rose-soft, #f5e6e6)',
-          border: '1px solid var(--clr-rose, #c26d6d)',
-          color: 'var(--clr-ink, #2d2418)',
-          fontFamily: 'inherit',
-          textAlign: 'center',
-        }}>
-          <div style={{ fontSize: 36, marginBottom: 8 }}>😿</div>
-          <h2 style={{ margin: '0 0 8px', fontFamily: 'var(--vmx-display)', fontSize: 20 }}>
-            {/* Offline, a page never opened here is not broken: it is not on this phone yet. */}
-            {chunkFailed && !online ? 'หน้านี้ยังเปิดแบบออฟไลน์ไม่ได้' : 'หน้านี้ขัดข้อง'}
-          </h2>
-          {/* Full ink: the soft ink on the rose card was 3.7:1 light and 2.7:1 dark. */}
-          <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--clr-ink, #2d2418)' }}>
-            {chunkFailed
-              ? (online
-                ? 'ต่ออินเทอร์เน็ตแล้ว กดโหลดใหม่เพื่อเปิดหน้านี้ งานที่ยังไม่ได้บันทึกในหน้านี้อาจหายไป'
-                : 'ยังไม่ได้ต่ออินเทอร์เน็ต และหน้านี้ยังไม่เคยเปิดในเครื่องนี้ ต่อแล้วกดโหลดใหม่')
-              : <>มีบางอย่างผิดพลาดในหน้านี้: ลองกลับหน้าแรกแล้วเข้าใหม่<br/>ถ้าเจอบ่อย ช่วย <strong>แจ้งปัญหา</strong> ให้รู้ได้นะ</>}
-          </p>
-          {!chunkFailed && <details style={{ marginTop: 12, fontSize: 14, color: 'var(--clr-ink, #2d2418)', textAlign: 'left' }}>
-            <summary style={{ cursor: 'pointer' }}>ข้อความผิดพลาด (แนบตอนแจ้งปัญหา)</summary>
-            <pre style={{
-              marginTop: 8,
-              padding: 10,
-              background: 'rgba(0,0,0,0.05)',
-              borderRadius: 6,
-              fontSize: 11,
-              fontFamily: 'var(--vmx-mono)',
-              overflow: 'auto',
-              maxHeight: 160,
-            }}>{msg}</pre>
-          </details>}
-          <div style={{ marginTop: 16, display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
-            {chunkFailed && <button type="button" className={`vmx-btn${online ? ' vmx-btn-primary' : ''}`} onClick={() => window.location.reload()}>โหลดหน้านี้ใหม่</button>}
-            <button type="button" className={`vmx-btn${chunkFailed && online ? '' : ' vmx-btn-primary'}`} onClick={this.reset}>กลับหน้าแรก</button>
-          </div>
+    const { error, online, asking } = this.state;
+    if (!error) return this.props.children;
+    if ('fallback' in this.props) return this.props.fallback;
+    const lost = isChunkLoadError(error);
+    return (
+      <section className="vmx-state-panel" style={{ margin: '40px auto', maxWidth: 480 }}>
+        {lost && <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 10.5a3.8 3.8 0 0 1 .5 7.5M12 12.5V16m0 3v.01" /></svg>}
+        <h2 className="vmx-state-panel__title">
+          {/* Offline, a page never opened here is not broken: it is not on this phone yet. */}
+          {!lost ? 'หน้านี้ขัดข้อง' : online ? 'หน้านี้ยังมาไม่ครบ' : 'หน้านี้ยังเปิดแบบออฟไลน์ไม่ได้'}
+        </h2>
+        <p className="vmx-state-panel__body" role="status">
+          {!lost
+            ? 'กลับหน้าแรกแล้วลองเข้าใหม่ ถ้าเจอบ่อย ช่วยแจ้งปัญหา'
+            : online
+              ? 'สัญญาณหลุดระหว่างโหลด ถ้าหน้านี้ยังไม่เปิดเอง กดลองอีกครั้ง'
+              : 'หน้านี้จะเปิดเองเมื่อต่ออินเทอร์เน็ต'}
+        </p>
+        {!lost && <details>
+          <summary>ข้อความผิดพลาด</summary>
+          <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{error.message || String(error)}</pre>
+        </details>}
+        <div className="vmx-btn-row is-center">
+          <button type="button" className={`vmx-btn vmx-btn-${lost ? 'ghost' : 'primary'}`} onClick={this.reset}>กลับหน้าแรก</button>
+          {lost && <button type="button" className="vmx-btn vmx-btn-primary" disabled={asking} onClick={this.retry}>ลองอีกครั้ง</button>}
         </div>
-      );
-    }
-    return this.props.children;
+      </section>
+    );
   }
 }

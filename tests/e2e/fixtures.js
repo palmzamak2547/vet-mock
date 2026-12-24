@@ -137,3 +137,6 @@ export async function openAdjust(page) {
 export async function openHomeModes(page) {
   await openDisclosure(page, 'โหมดอื่น');
 }
+
+/** The card in a page's place: it broke, or a part of it did not arrive (tests/unit/error-boundary-chunk.test.mjs holds the two together). */
+export const PAGE_CARD = /หน้านี้(ขัดข้อง|ยังมาไม่ครบ|ยังเปิดแบบออฟไลน์ไม่ได้)|This page crashed|Part of this page hasn't arrived|This page isn't available offline yet/;

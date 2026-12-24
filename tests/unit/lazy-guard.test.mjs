@@ -81,5 +81,8 @@ test('the header level chip is optional: its failure cannot take the header down
 
 test('lazyWithRetry asks once more under a fresh URL and keeps a named export on retry', () => {
   const helper = fs.readFileSync(path.join(ROOT, HELPER), 'utf8');
-  assert.match(helper, /lazy\(\(\) => importFresh\(load, \{ source: importView, fits: \(mod\) => Boolean\(pick\(mod\)\?\.default\) \}\)\.then\(pick\)\)/);
+  assert.match(helper, /const get = \(\) => importFresh\(load, \{ source: importView, fits: \(mod\) => Boolean\(pick\(mod\)\?\.default\) \}\)\.then\(pick\);/);
+  // The first try and every one behind the card go the same way.
+  assert.match(helper, /lazy\(\(\) => get\(\)\.catch\(/);
+  assert.match(helper, /again: \(\) => get\(\)\.then\(/);
 });

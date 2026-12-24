@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { importFresh, isChunkLoadError } from '../../src/lib/chunk-error.js';
+import { forgetLostCss } from '../../scripts/lost-css-plugin.mjs';
 
 // Every engine words a failed lazy screen differently, and Vite adds its own
 // line when a screen's stylesheet cannot load. Each one must get the card
@@ -100,4 +102,39 @@ test('in WebKit the lost file is read from the load, for a script and nothing el
   const css = new Error('Unable to preload CSS for /assets/HomeView-abc.css');
   await assert.rejects(lost('()=>h(()=>import("./HomeView-fMJmZ2cO.js"),[])', css), (e) => e === css);
   assert.equal(asked.length, 1);
+});
+
+// A stylesheet lost on the way ended in the card at once, and the build's loader, which had it down as asked for,
+// opened the page bare the next time.
+test('a lost stylesheet has the whole load run once more', async () => {
+  const css = new Error('Unable to preload CSS for /assets/HomeView-abc.css');
+  let runs = 0;
+  const page = { default: 'Home' };
+  assert.equal(await importFresh(async () => { runs += 1; if (runs === 1) throw css; return page; }), page);
+  assert.equal(runs, 2);
+  runs = 0;
+  await assert.rejects(importFresh(async () => { runs += 1; throw css; }), (e) => e === css);
+  assert.equal(runs, 2, 'and no more than once');
+});
+
+test('the build forgets a stylesheet that failed, and stops when its loader is worded anew', () => {
+  const plugin = forgetLostCss();
+  const id = '\0vite/preload-helper.js';
+  const helper = 'const seen = {};link.addEventListener("error", () => rej(new Error(`Unable to preload CSS for ${dep}`)));';
+  assert.equal(plugin.transform(helper, id).code,
+    'const seen = {};link.addEventListener("error", () => { delete seen[dep]; link.remove(); rej(new Error(`Unable to preload CSS for ${dep}`)); });');
+  assert.equal(plugin.transform(helper, '/src/App.jsx'), null);
+  const stop = { error: (message) => { throw new Error(message); } };
+  assert.throws(() => plugin.transform.call(stop, helper.replace('rej(', 'fail('), id), /lost-css-plugin/);
+});
+
+// The specs that say "no page fell over" look for the card by its headings: a heading they do not know would make
+// every one of them pass on a page that is not there.
+test('the browser tests know every heading of the card in a page\'s place', () => {
+  const card = fs.readFileSync(new URL('../../src/components/ErrorBoundary.jsx', import.meta.url), 'utf8');
+  const fixtures = fs.readFileSync(new URL('../e2e/fixtures.js', import.meta.url), 'utf8');
+  const known = new RegExp(/PAGE_CARD = \/(.+)\/;/.exec(fixtures)[1]);
+  const headings = [...card.slice(card.indexOf('<h2'), card.indexOf('</h2>')).matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  assert.equal(headings.length, 3);
+  for (const heading of headings) assert.match(heading, known);
 });

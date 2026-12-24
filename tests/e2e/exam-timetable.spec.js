@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { test, expect } from './fixtures.js';
+import { test, expect, PAGE_CARD } from './fixtures.js';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -80,7 +80,7 @@ test('a sheet that cannot load leaves the page and a note, and opens on retry', 
   await page.getByRole('button', { name: 'ดาวน์โหลดตารางสอบ' }).click();
   const note = page.getByRole('alert').filter({ hasText: 'ตารางสอบฉบับพิมพ์' });
   await expect(note).toContainText('ยังไม่ได้ต่ออินเทอร์เน็ต');
-  await expect(page.getByRole('heading', { name: 'หน้านี้ขัดข้อง', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: PAGE_CARD })).toHaveCount(0);
   await expect(cards).toHaveCount(shown);
   await expect(page.getByRole('dialog')).toHaveCount(0);
 

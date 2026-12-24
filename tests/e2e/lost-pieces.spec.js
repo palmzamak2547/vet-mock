@@ -1,7 +1,7 @@
 // A piece of the app fetched only when it is asked for can be lost on the way (a train, a lift, a release that
 // replaced the files). The page that asked must say so and ask again by itself, never sit there as if nothing
 // had been pressed.
-import { test, expect } from './fixtures.js';
+import { test, expect, PAGE_CARD } from './fixtures.js';
 import { QB_Y5_ZOONOSES_2026 } from '../../src/data/questions-y5-zoonoses-2026.js';
 import QUESTION_TRANSLATIONS_ZOONOSES from '../../src/data/question-en/zoonoses.js';
 
@@ -58,6 +58,6 @@ for (const [file, path, role, name] of [
     await page.goto(path);
     await expect(page.locator('#main').getByRole(role, { name }).first()).toBeVisible({ timeout: 20_000 });
     expect(lost).toBeGreaterThan(0);
-    await expect(page.getByText('หน้านี้ขัดข้อง')).toHaveCount(0);
+    await expect(page.getByText(PAGE_CARD)).toHaveCount(0);
   });
 }

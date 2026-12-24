@@ -29,7 +29,7 @@ function lostUrl(err, source, base) {
   const message = String(err?.message || '');
   const named = /https?:\/\/[^\s'"]+?\.(?:m?js|jsx)(?=[?#\s'"]|$)/.exec(message)?.[0];
   if (named) return asUrl(named);
-  // Only for a script: a lost stylesheet has words of its own, and its screen must not come back bare.
+  // Only for a script: a screen whose stylesheet is lost must not come back bare.
   if (!/importing a module script failed/i.test(message)) return null;
   const files = [...String(source).matchAll(/\bimport\(\s*["'`](\.\/[\w.-]+\.js)["'`]\s*\)/g)];
   return files.length === 1 ? asUrl(files[0][1], base) : null;
@@ -47,7 +47,8 @@ function unpack(file, fits) {
  * named once more under a fresh `?retry=N`. Anything else, or a URL from
  * another origin, rejects with the first error, and so does a file without
  * what `fits` looks for. `source` is the function that holds the `import()`,
- * when `load` only calls it.
+ * when `load` only calls it. A lost stylesheet is asked for by `load()` itself
+ * (scripts/lost-css-plugin.mjs), so there the whole load runs once more.
  */
 export function importFresh(load, {
   importer = (href) => import(/* @vite-ignore */ href),
@@ -56,7 +57,7 @@ export function importFresh(load, {
   source = load,
   base = import.meta.url,
 } = {}) {
-  return load().catch(async (err) => {
+  const fresh = async (err) => {
     if (!isChunkLoadError(err)) throw err;
     const url = lostUrl(err, source, base);
     if (!url || url.origin !== origin) throw err;
@@ -65,5 +66,6 @@ export function importFresh(load, {
     const mod = unpack(file, fits);
     if (!mod) throw err;
     return mod;
-  });
+  };
+  return load().catch((err) => (/preload CSS/.test(err?.message) ? load().catch(fresh) : fresh(err)));
 }
