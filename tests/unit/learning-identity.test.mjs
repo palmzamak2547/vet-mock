@@ -15,8 +15,8 @@ import { normalizeUserHistory } from '../../src/lib/user-data-row.js';
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const app = read('src/App.jsx');
 const analyticsBody = app.split('const analytics = useMemo(() => {')[1].split('}, [history, allQuestions]);')[0];
-const analytics = (history, questions) => new Function('history', 'allQuestions', 'SUBJECTS', 'stillWrong', 'WEAK_POOL_CAP', 'WEAK_TAG_MAX_PCT', analyticsBody)(
-  history, questions, SUBJECTS, stillWrong, WEAK_POOL_CAP, 70,
+const analytics = (history, questions) => new Function('history', 'allQuestions', 'SUBJECTS', 'stillWrong', 'WEAK_POOL_CAP', analyticsBody)(
+  history, questions, SUBJECTS, stillWrong, WEAK_POOL_CAP,
 );
 const question = (subject, year, id = 990_001) => ({ id, subject, year, topic: 'fixture', type: 'mcq', q: 'Recall', options: ['A', 'B'], answer: 0 });
 const attempt = (q, correct, date) => ({ questionId: q.id, subject: q.subject, year: q.year, correct, date });

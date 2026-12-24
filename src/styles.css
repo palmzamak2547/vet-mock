@@ -3694,21 +3694,11 @@ html.dark .vmx-panic-scrim {
   margin-right: 8px;
 }
 
-.vmx-dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 24px; }
 .vmx-dash-card { background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: var(--r-lg); padding: 20px; }
-/* Cards that follow each other on the progress page keep the page's rhythm; four pairs used to touch. */
-[data-view="dashboard"] :is(.vmx-dash-card, .vmx-dash-grid) + :is(.vmx-dash-card, .vmx-dash-grid):not(.vmx-dash-grid > *) { margin-top: var(--space-4); }
 /* Card titles are h2 — they sit directly under the page's h1 — and keep
    the h3 look they always had. */
 .vmx-dash-card h2, .vmx-dash-card h3 { font-family: inherit; font-size: 18px; margin: 0 0 14px; font-weight: 700; color: var(--clr-ink); }
-.vmx-bar { height: 8px; background: var(--clr-surface-2); border-radius: 999px; overflow: hidden; margin: 4px 0 12px; }
-.vmx-bar-fill { height: 100%; background: var(--clr-sage); border-radius: 999px; transition: width 0.4s; }
-.vmx-bar-fill.mid { background: var(--clr-gold); }
-.vmx-bar-fill.low { background: var(--clr-rose); }
-.vmx-subj-row { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 14px; align-items: center; color: var(--clr-ink); }
-.vmx-subj-row .pct { font-variant-numeric: tabular-nums; color: var(--clr-ink-soft); }
 .vmx-tag-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--clr-surface-2); border: 1px solid var(--clr-border); font-size: 14px; font-family: var(--vmx-sans); color: var(--clr-ink-soft); margin: 3px; }
-.vmx-tag-pill.weak { background: var(--clr-rose-soft); border-color: var(--clr-rose); color: var(--clr-ink); }
 .vmx-empty { text-align: center; padding: 40px 20px; color: var(--clr-ink-soft); font-style: italic; }
 
 .vmx-sr-grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
@@ -4052,7 +4042,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   .vmx-stat-grid:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
   .vmx-stat-grid:has(> :nth-child(3):last-child) .vmx-stat-card { padding: 14px 8px; }
   .vmx-stat-grid:has(> :nth-child(3):last-child) .vmx-stat-num { font-size: 28px; }
-  .vmx-dash-grid { grid-template-columns: 1fr; }
   .vmx-progress-bar { height: 6px; }
   .vmx-exam-top { gap: 8px; }
   .vmx-exam-top-right { gap: 6px; }
@@ -4408,140 +4397,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   100% { opacity: 1; transform: translateY(0); }
 }
 
-/* ── Dashboard streak stat card ─── */
-.vmx-streak-stat-card {
-  position: relative;
-  overflow: hidden;
-}
-
-.vmx-streak-stat-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(184, 137, 64, 0.06) 0%, transparent 50%);
-  pointer-events: none;
-}
-
-/* On the number's own line: above it, the flame made this card's row taller than the one before. */
-.vmx-streak-stat-card .vmx-stat-num::before { content: '🔥' / ''; margin-right: 6px; font-size: 0.7em; }
-
-.vmx-streak-milestone-badge {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--clr-gold-text);
-  letter-spacing: 0;
-  margin-top: 6px;
-  padding: 2px 8px;
-  border-radius: var(--r-pill);
-  background: rgba(184, 137, 64, 0.10);
-  animation: vmx-milestone-fade 0.5s ease-out;
-}
-
-/* ── Night-owl rank card (ยศโต้รุ้ง) ─── */
-.vmx-night-rank-card {
-  margin-top: 16px;
-  position: relative;
-  overflow: hidden;
-}
-
-.vmx-night-rank-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(120, 100, 180, 0.06) 0%, transparent 55%);
-  pointer-events: none;
-}
-
-.vmx-night-rank-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.vmx-night-rank-icon {
-  font-size: 34px;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.vmx-night-rank-info {
-  min-width: 0;
-}
-
-.vmx-night-rank-label {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: 0;
-}
-
-.vmx-night-rank-blurb {
-  margin-top: 2px;
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-}
-
-.vmx-night-rank-card .vmx-bar {
-  margin-top: 12px;
-}
-
-.vmx-night-rank-meta {
-  margin-top: 8px;
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-}
-
-.vmx-night-rank-meta strong {
-  color: var(--clr-gold-text);
-  font-weight: 600;
-}
-
-.vmx-night-rank-footnote {
-  margin-top: 8px;
-  font-size: 14px;
-  font-style: italic;
-  color: var(--clr-ink-soft);
-  opacity: 0.85;
-}
-
-/* Promotion banner on ResultsView — fires when a late-night session
-   pushes the user up the rank ladder. */
-.vmx-night-rank-promo {
-  margin: 12px 0 0;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 10px 2px 0;
-  border-top: 1px solid var(--clr-border);
-  animation: vmx-pop-in 0.4s ease-out;
-}
-
-.vmx-night-rank-promo-icon {
-  font-size: 16px;
-  line-height: 1;
-}
-
-.vmx-night-rank-promo-text {
-  min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 6px;
-}
-
-.vmx-night-rank-promo-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--clr-gold-text);
-}
-
-.vmx-night-rank-promo-sub {
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  line-height: 1.45;
-}
-
 /* Subject card press feedback (mobile-first touch target) */
 .vmx-subject-card:active { transform: translateY(0); box-shadow: var(--shadow-sm); transition: all 0.05s; }
 .vmx-subject-card:focus-visible {
@@ -4738,7 +4593,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   .vmx-streak-pulse,
   .vmx-streak-hot .vmx-streak-fire,
   .vmx-streak-milestone,
-  .vmx-streak-milestone-badge,
   .vmx-skeleton,
   .vmx-fade-in-up,
   .vmx-pop-in { animation: none; }
@@ -5340,10 +5194,6 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 .vmx-option.is-correct { animation: vmx-correct-pop 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
 .vmx-option.is-correct .vmx-option-letter { animation: vmx-correct-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
 
-/* Accuracy bars grow from zero on mount (they already transition on change). */
-@keyframes vmx-grow-x { from { transform: scaleX(0); } }
-.vmx-bar-fill { transform-origin: left; animation: vmx-grow-x 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-
 /* A new flashcard rises in — keyed per card so every next card replays it. */
 @keyframes vmx-card-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
 .vmx-card-in { animation: vmx-card-in 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -5371,7 +5221,6 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 
 @media (prefers-reduced-motion: reduce) {
   .vmx-option.is-wrong, .vmx-option.is-correct, .vmx-option.is-correct .vmx-option-letter { animation: none !important; }
-  .vmx-bar-fill { animation: none !important; }
   .vmx-card-in { animation: none !important; }
   .vmx-press:active { transform: none; }
   .vmx-stagger > * { animation: none !important; }
@@ -6847,10 +6696,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
    Home's own disclosure, so the panels themselves are untouched. */
 .vmx-home-extras .vmx-press,
 .vmx-home-extras .vmx-btn-sm { min-width: var(--touch-min); }
-
-/* ── Progress: the scope control ──────────────────────────────────────── */
-.vmx-dash-scope { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-4); }
-.vmx-dash-scope-label, .vmx-dash-scope-note { font-size: var(--text-sm); color: var(--clr-ink-soft); }
 
 /* ── Motion: per effect, never a blanket kill ─────────────────────────── */
 @media (prefers-reduced-motion: reduce) {

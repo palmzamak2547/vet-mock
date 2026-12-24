@@ -77,7 +77,7 @@ test('the progress page: cards keep their distance, the year map opens on this w
   await expect(year).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('main .vmx-dash-card').last()).toBeVisible();
   const seen = await page.evaluate(() => {
-    const cards = [...document.querySelectorAll('main .vmx-dash-card')].map((el) => el.getBoundingClientRect());
+    const cards = [...document.querySelectorAll('main .vmx-dash-card')].map((el) => el.getBoundingClientRect()).sort((a, b) => a.top - b.top);
     const gaps = cards.slice(1).map((b, i) => Math.round(b.top - cards[i].bottom));
     const map = document.querySelector('main svg[aria-label^="แผนที่ความหนาแน่น"]').parentElement;
     const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
@@ -97,7 +97,7 @@ test('the progress page: cards keep their distance, the year map opens on this w
   expect.soft(seen.left, 'px of the map still to the right').toBeLessThanOrEqual(1);
   expect(seen.steps).toHaveLength(5);
   for (let i = 1; i < 5; i += 1) expect.soft(seen.steps[i - 1] - seen.steps[i], `step ${i} of ${seen.steps.map(Math.round)}`).toBeGreaterThan(8);
-  await expect.soft(page.locator('.vmx-streak-stat-card .vmx-stat-num')).toHaveText('2');
+  await expect.soft(page.locator('.vmx-prog-facts .is-run b')).toHaveText('2');
   await visit(page, '/');
   await expect(page.locator('main')).toContainText(/2\s*วันต่อเนื่อง/, { timeout: 20_000 });
 });
@@ -195,4 +195,30 @@ test.describe('with reduced motion', () => {
     expect(settled).toBeLessThan(wide);
     expect(narrow).toBe(settled);
   });
+});
+
+test('the seven days are a chart to touch: a day says its right and wrong, and a course opens from its own row', async ({ page, context }) => {
+  await open(page, context, '/app/progress');
+  const days = page.locator('[data-week-days] button');
+  await expect(days).toHaveCount(7, { timeout: 20_000 });
+  // A finger has the whole share of the card to hit, not the width of the column.
+  for (const box of await days.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))) {
+    expect.soft(box.width).toBeGreaterThanOrEqual(40);
+    expect.soft(box.height).toBeGreaterThanOrEqual(44);
+  }
+  const said = page.locator('.vmx-week-said');
+  const quiet = page.locator('[data-week-days] button[aria-label$="ไม่ได้ฝึก"]');
+  await quiet.first().click();
+  await expect(said).toContainText('ไม่ได้ฝึก');
+  const busy = page.locator('[data-week-days] button:not([aria-label$="ไม่ได้ฝึก"])').last();
+  const [, total] = (await busy.getAttribute('aria-label')).match(/, (\d+) ข้อ, \d+%$/);
+  await busy.click();
+  await expect(busy).toHaveAttribute('aria-pressed', 'true');
+  const [right, wrong] = (await said.innerText()).match(/\d+(?= ข้อ)/g).map(Number);
+  expect(right + wrong).toBe(Number(total));
+  const course = page.locator('.vmx-prog-courses .vmx-prog-rows button').first();
+  const name = await course.locator('.vmx-prog-name').innerText();
+  await course.click();
+  await expect(page.getByRole('heading', { level: 1, name: 'เลือกหัวข้อ', exact: true })).toBeVisible();
+  await expect(page.locator('.vmx-hero')).toContainText(name);
 });

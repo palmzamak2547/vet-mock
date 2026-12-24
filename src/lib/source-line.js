@@ -23,6 +23,7 @@
 import { isPastPaperQuestion, isExamAlignedQuestion } from './question-metadata.js';
 import { originEntry } from '../data/exam-origins.js';
 import { humanSource } from './source-label.js';
+import { topicChipText } from './thai-text.js';
 import { SUBJECTS } from '../data/curriculum.js';
 // Both read by scripts/lint-source-line.mjs with the Node-only check and the
 // parser, so the browser carries two short lists instead of either.
@@ -125,8 +126,7 @@ export const readableSource = (s) => String(s).replace(/\s*·\s*/g, ', ').replac
 // drift from the lint's). The card prints TOPIC_CHIP_WAIT in the label's
 // place until the key is on screen.
 
-/** The topic as the card prints it: a "คาบ 3, " session prefix is dropped, and the topic screen's emoji. */
-export const topicChipText = (label) => String(label ?? '').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '').replace(/^คาบ\s*\d+(-\d+)?\s*,\s*/, '');
+export { topicChipText };
 
 /** Shown where a held topic label will appear. */
 export const TOPIC_CHIP_WAIT = 'หัวข้อแสดงหลังเฉลย';

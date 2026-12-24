@@ -39,7 +39,7 @@ test('every control in the bar is one height, and a lone glyph stands in the mid
 
 test('over the page the bar reaches from the menu to the edge of the screen', async ({ page, context, baseURL }) => {
   await open(page, context, baseURL, '/app/progress', { width: 1600, height: 900 });
-  await expect(page.locator('.vmx-stat-num').first()).toBeVisible();
+  await expect(page.locator('.vmx-dash-card').first()).toBeVisible();
   const bar = page.locator('.vmx-header-frame');
   const shown = () => bar.evaluate((el) => Number(getComputedStyle(el, '::before').opacity));
   expect(await shown()).toBe(0);
@@ -55,7 +55,7 @@ test('over the page the bar reaches from the menu to the edge of the screen', as
 
 test('the way back and the title stay in reach on a scrolled page', async ({ page, context, baseURL }) => {
   await open(page, context, baseURL, '/app/progress', PHONE);
-  await expect(page.locator('.vmx-stat-num').first()).toBeVisible();
+  await expect(page.locator('.vmx-dash-card').first()).toBeVisible();
   const header = page.locator('.vmx-header');
   const back = header.locator('.vmx-back-chip');
   await expect(back).toHaveAccessibleName('หน้าแรก');

@@ -232,11 +232,12 @@ test('COPY-03: the replacement wording says the same thing, clause for clause', 
   assert.ok(text('../../src/views/TopicSelectView.jsx').includes("kicker={`ปี ${selectedYear}${selectedPhase ? ` ${phaseLabel(selectedPhase)}` : ''}`}"));
   assert.ok(text('../../src/lib/current-phase.js').includes("label: 'เทอม 1 กลางภาค'"));
   const rank = text('../../src/components/NightRankCard.jsx');
-  assert.ok(rank.includes('ตอบดึกสะสม {nightCount} ข้อ อีก {progress.needed} ข้อได้เป็น {progress.next.label}'));
-  assert.ok(rank.includes('ตอบดึกสะสม {nightCount} ข้อ ได้ยศสูงสุดแล้ว คืนนี้พักได้'));
-  assert.ok(rank.includes('นับเฉพาะข้อที่ส่งคำตอบช่วง 23:00–04:59 ถ้าล้างประวัติ ยศจะลดตาม'));
-  // The promotion line moved to the night rank card on Progress in 5.282.0.
-  assert.ok(rank.includes('จาก {promo.from.label} เป็น {promo.to.label}, {promo.to.blurb}'));
+  // Since 5.357.0 the hours that count and the number so far are one line, and the next rank is the other.
+  assert.ok(rank.includes('`ตอบช่วง 23:00 ถึง 04:59 แล้ว ${nightCount} ข้อ`'));
+  assert.ok(rank.includes("`อีก ${progress.needed} ข้อเป็น ${progress.next.label}` : 'ได้ยศสูงสุดแล้ว คืนนี้พักได้'"));
+  // The promotion line moved to the night rank card on Progress in 5.282.0; the new rank's own line stands under it.
+  assert.ok(rank.includes('`จาก ${promo.from.label} เป็น ${promo.to.label}`'));
+  assert.ok(rank.includes('{rank.blurb}'));
   const play = read('../../src/lib/motion-kit/play.js');
   // tests/e2e/motion-kit.spec.js reads the fetch status by this prefix.
   assert.ok(play.includes('`เก็บบอลแล้ว ${n} ครั้ง เก่งมาก Mochi!`'));

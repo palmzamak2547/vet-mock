@@ -179,8 +179,8 @@ test('weak practice preserves canonical numeric and imported string IDs after sc
   const questions = [fixture({ id: 20, year: 4 }), fixture({ id: 'external-id', year: 4 }), fixture({ id: 'recovered', year: 4 })];
   const history = questions.map((q, i) => ({ questionId: q.id, subject: q.subject, correct: false, date: i + 1 }));
   history.push({ questionId: 'recovered', subject: 'surg2', correct: true, date: 10 });
-  const analytics = new Function('history', 'allQuestions', 'SUBJECTS', 'stillWrong', 'WEAK_POOL_CAP', 'WEAK_TAG_MAX_PCT', body)(
-    history, questions, [], stillWrong, WEAK_POOL_CAP, 70,
+  const analytics = new Function('history', 'allQuestions', 'SUBJECTS', 'stillWrong', 'WEAK_POOL_CAP', body)(
+    history, questions, [], stillWrong, WEAK_POOL_CAP,
   );
   assert.deepEqual(analytics.weakQuestions, [20, 'external-id']);
   const pool = buildExamPool({ questions, practiceMode: 'weak', selectedYear: 4, weakQuestions: analytics.weakQuestions });

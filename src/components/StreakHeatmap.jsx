@@ -3,7 +3,8 @@
 // ============================================================
 // Visualizes daily practice volume over the last 53 weeks. Each cell
 // = one day; color intensity = Qs answered. SVG-based, no library.
-// Click a cell to see that day's count + a hint to filter history.
+// A finger moved over the map (or a mouse) names the day under it: a cell is
+// 12 px, too small to aim at, so the whole map listens and finds the cell.
 //
 // Layout: 7 rows (Sun-Sat) × N weeks. Right-most column = today;
 // cells fill leftward. Month labels above. Day labels for Mon/Wed/Fri.
@@ -35,7 +36,9 @@ function bucket(n) {
 // One hue, each step further from the empty cell than the last, in every theme and palette: the page's gold
 // ink mixed into the empty cell. (Four gold tokens stood here in an order that put the darkest second.)
 const mix = (share) => `color-mix(in srgb, var(--clr-gold-text) ${share}%, var(--clr-surface-2))`;
-const FILL = { 0: 'var(--clr-surface-2)', 1: mix(24), 2: mix(48), 3: mix(74), 4: 'var(--clr-gold-text)' };
+const FILL = ['var(--clr-surface-2)', mix(24), mix(48), mix(74), 'var(--clr-gold-text)'];
+const side = CELL - 4;
+const square = ({ w, d }) => `M${w * (CELL + GAP) + 2} ${PAD_TOP + d * (CELL + GAP)}h${side}q2 0 2 2v${side}q0 2-2 2h-${side}q-2 0-2-2v-${side}q0-2 2-2z`;
 
 // A phone shows about four of the twelve months: open on this week, not on last January.
 const openOnThisWeek = (el) => { if (el) el.scrollLeft = el.scrollWidth; };
@@ -65,17 +68,18 @@ export default function StreakHeatmap({ history = [] }) {
     const dow = startD.getDay(); // 0=Sun
     const gridStart = new Date(startMs - dow * 86400000); // back to Sunday
     const cells = [];
-    let total = 0;
+    let total = 0, studied = 0;
     for (let w = 0; w < WEEKS + 1; w++) {
       for (let d = 0; d < ROWS; d++) {
         const cellDate = new Date(gridStart.getTime() + (w * 7 + d) * 86400000);
         if (cellDate > today) break;
         const c = counts.get(cellDate.getTime()) || 0;
         total += c;
+        if (c) studied += 1;
         cells.push({ w, d, date: cellDate, count: c });
       }
     }
-    return { cells, total };
+    return { cells, total, studied };
   }, [history]);
 
   if (grid.cells.length === 0) {
@@ -104,6 +108,13 @@ export default function StreakHeatmap({ history = [] }) {
     if (monthLabels[i + 1].w - monthLabels[i].w < 4) monthLabels.splice(i, 1);
   }
 
+  const pick = (e) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const w = Math.floor((e.clientX - box.left) / (CELL + GAP));
+    const d = Math.floor((e.clientY - box.top - PAD_TOP) / (CELL + GAP));
+    setHovered(grid.cells.find((c) => c.w === w && c.d === d) || null);
+  };
+
   const SVG_W = (WEEKS + 1) * (CELL + GAP);
   const SVG_H = PAD_TOP + ROWS * (CELL + GAP);
 
@@ -111,11 +122,11 @@ export default function StreakHeatmap({ history = [] }) {
     <div className="vmx-heatmap-wrapper">
       <div className="vmx-heatmap-header">
         <span className="vmx-heatmap-total">
-          🔥 {grid.total.toLocaleString('en-US')} ข้อใน 12 เดือน
+          {`${grid.total.toLocaleString('en-US')} ข้อ ใน ${grid.studied} วัน`}
         </span>
         {hovered && (
-          <span className="vmx-heatmap-tooltip">
-            {hovered.date.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })}, {hovered.count} ข้อ
+          <span className="vmx-heatmap-tooltip" role="status">
+            {`${hovered.date.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })}, ${hovered.count} ข้อ`}
           </span>
         )}
       </div>
@@ -136,7 +147,8 @@ export default function StreakHeatmap({ history = [] }) {
           ))}
         </svg>
         <div ref={openOnThisWeek} className="vmx-heatmap-scroll">
-        <svg width={SVG_W} height={SVG_H} role="img" aria-label="แผนที่ความหนาแน่นกิจกรรม 12 เดือน">
+        <svg width={SVG_W} height={SVG_H} role="img" aria-label="แผนที่ความหนาแน่นกิจกรรม 12 เดือน"
+          onPointerMove={(e) => { if (e.pointerType === 'mouse') pick(e); }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHovered(null); }} onClick={pick}>
           {/* Month labels */}
           {monthLabels.map((m) => (
             <text
@@ -150,31 +162,12 @@ export default function StreakHeatmap({ history = [] }) {
               {m.label}
             </text>
           ))}
-          {/* Cells */}
-          {grid.cells.map((c) => {
-            const x = c.w * (CELL + GAP);
-            const y = PAD_TOP + c.d * (CELL + GAP);
-            const isHovered = hovered && hovered.w === c.w && hovered.d === c.d;
-            const lvl = bucket(c.count);
-            return (
-              <rect
-                key={`${c.w}-${c.d}`}
-                x={x}
-                y={y}
-                width={CELL}
-                height={CELL}
-                rx="2"
-                fill={FILL[lvl]}
-                stroke={isHovered ? 'var(--clr-gold)' : 'transparent'}
-                strokeWidth={isHovered ? 2 : 0}
-                onMouseEnter={() => setHovered(c)}
-                onMouseLeave={() => setHovered(null)}
-                style={{ cursor: 'pointer', transition: 'fill 0.15s, stroke 0.15s' }}
-              >
-                <title>{c.date.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })}, {c.count} ข้อ</title>
-              </rect>
-            );
+          {/* One path per step, not a square per day: 378 squares with a name each were 756 elements. */}
+          {FILL.map((fill, step) => {
+            const cells = grid.cells.filter((c) => bucket(c.count) === step);
+            return cells.length > 0 && <path key={step} fill={fill} d={cells.map((c) => square(c)).join('')} />;
           })}
+          {hovered && <path d={square(hovered)} fill="none" stroke="var(--clr-ink)" strokeWidth="2" />}
         </svg>
         </div>
       </div>
@@ -184,7 +177,7 @@ export default function StreakHeatmap({ history = [] }) {
         {[0, 1, 2, 3, 4].map((b) => (
           <span key={b} className={`vmx-heatmap-legend-dot ${b >= 3 ? 'vmx-heatmap-legend-hot' : ''}`} style={{ background: FILL[b] }} />
         ))}
-        <span>มาก 🔥</span>
+        <span>มาก</span>
       </div>
     </div>
   );

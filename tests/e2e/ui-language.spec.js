@@ -304,7 +304,7 @@ test('the bottom bar, the exam-period pill, Home\'s tiles and streak row show th
   await context.addInitScript(() => { try { localStorage.setItem('vmx-lang', JSON.stringify('en')); } catch { /* the visit says so */ } });
   // A clamped label loses whole lines. A one-line label ends in an ellipsis however little it overflows
   // ("Exam mode" lacked a pixel), so a copy drawn at its own width is measured against the room it has.
-  // The heatmap's day labels must end before its first column of cells, which is drawn over them.
+  // The heatmap's day labels stand in a narrow drawing of their own beside the map: a wider word is cut by its edge.
   const clipped = () => [
     ...[...document.querySelectorAll('.vmx-bottom-nav-label, .vmx-context-pill, .vmx-context-label, .vmx-quick-tile-label, .vmx-streak-mini-text')]
       .filter((el) => {
@@ -317,12 +317,9 @@ test('the bottom bar, the exam-period pill, Home\'s tiles and streak row show th
         copy.remove();
         return need > el.getBoundingClientRect().width + 0.5;
       }),
-    ...[...document.querySelectorAll('.vmx-heatmap-wrapper svg')].flatMap((svg) => {
-      const grid = Math.min(...[...svg.querySelectorAll('rect')].map((cell) => cell.getBoundingClientRect().left));
-      return [...svg.querySelectorAll('text')].filter((label) => {
-        const box = label.getBoundingClientRect();
-        return box.left < grid && box.right > grid + 0.5;
-      });
+    ...[...document.querySelectorAll('.vmx-heatmap-wrapper svg[aria-hidden]')].flatMap((svg) => {
+      const edge = svg.getBoundingClientRect().right;
+      return [...svg.querySelectorAll('text')].filter((label) => label.getBoundingClientRect().right > edge + 0.5);
     }),
   ].map((el) => el.textContent.trim());
   const cut = [];

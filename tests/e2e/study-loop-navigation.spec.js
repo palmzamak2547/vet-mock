@@ -179,8 +179,12 @@ test('Dashboard restores a valid undated backup and keeps dated charts readable'
   await page.getByRole('button', { name: 'นำเข้าและทับรายการนี้', exact: true }).click();
   await expect(page.getByText('นำเข้าข้อมูลเรียบร้อยแล้ว หน้านี้อัปเดตทันที', { exact: true })).toBeVisible();
   await page.getByRole('dialog').getByRole('button').last().click();
-  await expect(page.locator('svg[aria-label="กราฟการฝึก 7 วันล่าสุด"]')).toContainText('5 ข้อ, 100%');
-  await expect(page.locator('svg[aria-label="กราฟความแม่นยำรายวิชา"]')).toContainText('100% (5 ข้อ)');
+  const days = page.locator('[data-week-days] button');
+  await expect(days).toHaveCount(7);
+  await expect(days.last()).toHaveAttribute('aria-label', /, 5 ข้อ, 100%$/);
+  // The undated answer is on no day, and still one of the six the page counts.
+  await expect(page.locator('[data-week-days] button[aria-label$="ไม่ได้ฝึก"]')).toHaveCount(6);
+  await expect(page.locator('.vmx-prog-facts li').first()).toContainText('6');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('vmx-history')).length)).toBe(6);
   await page.getByRole('heading', { level: 1 }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath('dashboard-restored.png') });
