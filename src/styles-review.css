@@ -105,3 +105,53 @@
 .vmx-sr-card-head > .vmx-qtype-badge { margin: 0; }
 .vmx-sr-card-head > :is(.vmx-qtype-badge:only-child, .vmx-lang-failed) { grid-column: 1 / -1; }
 .vmx-sr-card-head > .vmx-qtype-badge:only-child { justify-self: center; }
+
+/* A written answer on the page of answers: yours beside the key's, then the marking of it (SmartGrader.jsx). */
+.vmx-written {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 1px;
+  margin: 8px 0 16px;
+  overflow: hidden;
+  border: 1px solid var(--clr-border);
+  border-radius: 14px;
+  background: var(--clr-border);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.vmx-written > div { padding: 12px 14px; background: var(--clr-surface); white-space: pre-wrap; overflow-wrap: anywhere; }
+.vmx-written > .is-yours { background: var(--clr-surface-2); }
+.vmx-written b { display: block; margin-bottom: 2px; font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-written-rubric { margin: -4px 0 16px; font-size: 14px; line-height: 1.6; }
+.vmx-written-rubric summary { padding: 11px 0; font-weight: 600; cursor: pointer; }
+.vmx-written-rubric > div { white-space: pre-wrap; color: var(--clr-ink-soft); }
+
+.vmx-mark { display: grid; gap: 18px; font-size: 15px; line-height: 1.6; }
+.vmx-mark p { margin: 0; }
+.vmx-mark-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 8px; }
+.vmx-mark-head > span { color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-mark-facts { display: grid; gap: 6px; }
+.vmx-mark-facts q { display: block; color: var(--clr-ink-soft); }
+.vmx-mark .vmx-kw-list li { display: inline-flex; align-items: center; gap: 4px; }
+.vmx-mark-guess { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.vmx-mark-guess label { display: grid; gap: 6px; }
+.vmx-mark-guess input { width: 100%; min-height: 44px; padding: 0 14px; border: 1px solid var(--clr-border); border-radius: 12px; background: var(--clr-surface); color: var(--clr-ink); font: inherit; font-size: 16px; }
+.vmx-mark-guessed { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.vmx-mark-guessed span { color: var(--clr-ink-soft); }
+.vmx-mark-short { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: center; gap: 6px 16px; padding: 10px 0; border-top: 1px solid var(--clr-border); }
+.vmx-mark-seg { display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 14px; background: var(--clr-surface-2); }
+.vmx-mark-seg button { min-height: 44px; padding: 0 8px; border: 1px solid transparent; border-radius: 11px; background: none; color: var(--clr-ink-soft); font: inherit; font-size: 15px; cursor: pointer; }
+.vmx-mark-seg button[aria-pressed="true"] { border-color: var(--clr-sage-text); background: var(--clr-surface); color: var(--clr-sage-text); font-weight: 700; }
+.vmx-mark-group { min-width: 0; margin: 0 0 6px; padding: 0; border: 0; }
+.vmx-mark-group legend { width: 100%; padding: 10px 0 4px; border-top: 1px solid var(--clr-border); font-weight: 600; }
+.vmx-mark-group legend span { float: right; font-weight: 400; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-mark-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 44px; padding: 6px 0; cursor: pointer; }
+.vmx-mark-row input { width: 22px; height: 22px; margin: 0; accent-color: var(--clr-sage); }
+.vmx-mark-row span { text-wrap-style: balance; }
+.vmx-mark-row small { font-size: 14px; color: var(--clr-ink-soft); white-space: nowrap; }
+.vmx-mark-alert { margin-top: 8px; font-size: 14px; color: var(--clr-rose-text); }
+.vmx-mark .vmx-aigrade { margin-top: 0; }
+
+.vmx-review-tabs { margin-bottom: 20px; }
+.vmx-review-tabs .vmx-chip { min-height: 44px; gap: 6px; padding-inline: 14px; }
+.vmx-review-tabs .vmx-chip.active { font-weight: 700; }

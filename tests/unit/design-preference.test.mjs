@@ -231,12 +231,9 @@ test('wiki progress count meets 4.5:1 using its actual foreground', (t) => {
   assertContrast(t, [['--clr-surface', [wikiInk]]]);
 });
 
-test('the exam-map count keeps classic sage and switches to readable ink in glass', (t) => {
-  assert.match(exam, /<strong className="vmx-exam-map-count">\{answered\}<\/strong>/);
-  assert.equal(vars(baseSheet, '.vmx-exam-map-count').color, 'var(--clr-sage-text)');
-  const mapInk = glassProps('.vmx-exam-map-count').color?.replace(' !important', '');
-  assert.equal(mapInk, 'var(--clr-ink)');
-  assertContrast(t, [['--clr-surface', [mapInk, '--clr-ink-soft']]]);
+test("the exam map says how many are answered in the ink of small print, on the sheet's head", (t) => {
+  assert.match(exam, /<p style=\{\{[^}]*color: 'var\(--clr-ink-soft\)'[^}]*\}\}>\s*\{`ตอบแล้ว \$\{answered\} จาก/);
+  assertContrast(t, [['--clr-surface', ['--clr-ink-soft']]]);
 });
 
 test('XP text meets 4.5:1 over the chip tint on the page', (t) => {

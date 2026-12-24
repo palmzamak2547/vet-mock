@@ -1152,7 +1152,7 @@ function MCQOptions({ currentQ, currentAnswer, answerCurrent, revealed, readingO
     [currentQ?.id, currentQ?.subject, currentQ?.options]
   );
   if (!displayOptions.length) {
-    return <div className="vmx-empty">ข้อนี้ไม่มี options — ข้อมูลผิดรูปแบบ</div>;
+    return <div className="vmx-empty">ข้อมูลของข้อนี้ไม่ครบ ไม่มีตัวเลือกให้ตอบ</div>;
   }
   // `currentAnswer` is the ORIGINAL index (the source-of-truth stored
   // in `answers[q.id]`). Map to display index for "selected" styling.

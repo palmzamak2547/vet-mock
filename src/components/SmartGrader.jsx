@@ -1,100 +1,71 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import AiGradePanel from './AiGradePanel.jsx';
-import { keywordHit } from '../hooks/utils.js';
+import NavIcon from './NavIcon.jsx';
+import { keywordCoverage } from './AnswerReveal.jsx';
+import { langOf } from '../lib/content-lang.js';
 import { reportFailure } from '../lib/report-failure.js';
+import { isPlainObject, readStoredJson } from '../lib/stored-json.js';
 
 // Said under the grader when the browser refused to keep its ticks or the
 // prediction: they would be gone the next time this question opens.
 export const GRADE_NOT_SAVED = 'คะแนนที่ตรวจไว้ยังไม่ได้บันทึกในเครื่อง เบราว์เซอร์นี้เก็บข้อมูลไม่ได้ (พื้นที่เต็มหรือปิดการเก็บข้อมูลไว้) ลบไฟล์ที่ไม่ใช้ในคลังเอกสาร หรือเปิดการเก็บข้อมูลของเว็บนี้ แล้วลองอีกครั้ง';
 
 // ============================================================
-// SmartGrader — rubric-based self-grading without an LLM
+// SmartGrader: marking a written answer by hand, on the page of answers
 // ============================================================
-// Replaces the old SelfGradeHint card. Three panels stacked:
+// What the page can count, then what only the student can judge:
 //
-//   1) AUTO-ANALYSIS — three meters computed from the answer text
-//      • Word count vs target/soft/hard caps
-//      • Keyword coverage (q.keywords intersected with the answer)
-//      • Paraphrase risk (longest verbatim chunks lifted from the
-//        source passage, ≥6 consecutive words)
+//   1) The answer's own words against the key's: which keywords it holds
+//      (keywordCoverage in AnswerReveal.jsx, the rule of the exam screen).
+//      Where there is a passage, the stretches taken over word for word; for
+//      an essay, its length against the target and the caps.
+//   2) The marks. A short answer has two criteria, each not yet, partly or
+//      in full. An essay has the course's 15 points (7 + 5 + 3), one tick a
+//      criterion, less what its length costs.
+//   3) For an essay, a guess before the marking, and over three or more of
+//      them which way the guesses lean.
 //
-//   2) RUBRIC CHECKLIST — for engprof essays (15 pt = 7 + 5 + 3)
-//      we render a per-criterion checkbox group; each item carries
-//      its own point value. The total auto-totals as boxes get
-//      ticked. For short answers we render a 0/1/2 slider per
-//      bullet of q.rubric.
-//
-//   3) CONFIDENCE CALIBRATION — the user predicts their score
-//      before going through the rubric. Once they submit a
-//      prediction, the gap (and a running average across all the
-//      essays they've graded) is shown. This is the cool gimmick
-//      — students chronically over- or under-estimate, and seeing
-//      the bias makes them recalibrate.
-//
-// All grading state is per-question in localStorage:
-//   vmx-grade-<qid>  →  { checks, predicted, predictedSubmitted }
-//
-// A separate aggregate localStorage key tracks calibration across
-// the user's whole writing-grade history:
-//   vmx-grade-calibration  →  [{qid, predicted, actual, ts}]
+// Kept per question in localStorage: vmx-grade-<qid> →
+// { checks, shortGrade, predicted, predictedSubmitted }, and across essays
+// vmx-grade-calibration → [{ qid, predicted, actual, max, ts }].
 // ============================================================
 
-// Engprof essay rubric — Final's 15-pt scheme.
+// The course's scheme for the final's essay. `id` and `cat` name a tick in what
+// is already stored, so they stay as they were first written.
 const ESSAY_RUBRIC = [
-  { cat: 'Content', max: 7, color: 'var(--clr-sage-text)', items: [
-    { label: 'Topic sentence paraphrases main idea', pts: 1 },
-    { label: 'All major supporting details covered', pts: 3 },
-    { label: 'Captures author\'s key argument/conclusion', pts: 1 },
-    { label: 'No personal opinion or new info added', pts: 1 },
-    { label: 'Cites source ("In the article by [Author]...")', pts: 1 },
+  { cat: 'Content', name: 'เนื้อหา', max: 7, items: [
+    { id: 'Topic sentence paraphrases main idea', name: 'ประโยคแรกบอกใจความหลักด้วยคำของตัวเอง', pts: 1 },
+    { id: 'All major supporting details covered', name: 'มีรายละเอียดสำคัญครบ', pts: 3 },
+    { id: 'Captures author\'s key argument/conclusion', name: 'จับข้อสรุปของผู้เขียนได้', pts: 1 },
+    { id: 'No personal opinion or new info added', name: 'ไม่ใส่ความเห็นหรือข้อมูลใหม่ของตัวเอง', pts: 1 },
+    { id: 'Cites source ("In the article by [Author]...")', name: 'บอกว่าสรุปจากบทความไหน เช่น In the article by …', pts: 1 },
   ]},
-  { cat: 'Organization & Grammar', max: 5, color: 'var(--clr-gold-text)', items: [
-    { label: 'Logical paragraph flow', pts: 2 },
-    { label: 'Transitions used (However / Moreover / On the other hand)', pts: 1 },
-    { label: 'Subject-verb / tense consistency', pts: 1 },
-    { label: 'Spelling and punctuation acceptable', pts: 1 },
+  { cat: 'Organization & Grammar', name: 'การเรียบเรียงและไวยากรณ์', max: 5, items: [
+    { id: 'Logical paragraph flow', name: 'เรียงเรื่องต่อกันเป็นลำดับ', pts: 2 },
+    { id: 'Transitions used (However / Moreover / On the other hand)', name: 'ใช้คำเชื่อมประโยค เช่น However, In addition', pts: 1 },
+    { id: 'Subject-verb / tense consistency', name: 'ประธาน กริยา และ tense ตรงกันทั้งเรื่อง', pts: 1 },
+    { id: 'Spelling and punctuation acceptable', name: 'สะกดคำและใช้เครื่องหมายถูกต้อง', pts: 1 },
   ]},
-  { cat: 'Paraphrasing', max: 3, color: '#5c6b7d', items: [
-    { label: 'Synonyms used (not lifted vocabulary)', pts: 1 },
-    { label: 'Sentence structure changed (not just word swap)', pts: 1 },
-    { label: 'Source explicitly cited (in-text reference)', pts: 1 },
+  { cat: 'Paraphrasing', name: 'เขียนใหม่ด้วยคำของตัวเอง', max: 3, items: [
+    { id: 'Synonyms used (not lifted vocabulary)', name: 'ใช้คำอื่นแทนคำในบทความ', pts: 1 },
+    { id: 'Sentence structure changed (not just word swap)', name: 'เปลี่ยนโครงสร้างประโยค ไม่ใช่แค่สลับคำ', pts: 1 },
+    { id: 'Source explicitly cited (in-text reference)', name: 'อ้างอิงที่มาไว้ในเนื้อความ', pts: 1 },
   ]},
 ];
+const ESSAY_MAX = ESSAY_RUBRIC.reduce((s, g) => s + g.max, 0);
+const tickOf = (group, item) => `${group.cat}::${item.id}`;
 
-const SHORT_RUBRIC = [
-  { label: 'Main concept identified correctly', pts: 1 },
-  { label: 'Specific terminology / detail included', pts: 1 },
-];
+const SHORT_RUBRIC = ['ใจความหลัก', 'ศัพท์เฉพาะและรายละเอียด'];
+const SHORT_MARKS = [[0, 'ยัง'], [0.5, 'บางส่วน'], [1, 'ครบถ้วน']];
 
-// Strip punctuation and normalize whitespace for fuzzy matching.
-// Keep Thai (฀-๿) so Thai keywords match Thai answers.
-function normalize(s) {
-  return ' ' + (s || '').toLowerCase().replace(/[^a-z0-9฀-๿\s]/g, ' ').replace(/\s+/g, ' ') + ' ';
-}
-
-// Which keywords the answer mentions, by the same rule as the short-answer
-// grade (keywordHit in hooks/utils.js): a Latin keyword from the start of a
-// word (the bank writes stems such as 'Strept'), Thai as a substring (Thai
-// runs words together), and a number never found inside a longer one. A
-// blank keyword is skipped. A question shown in English (lib/question-language.js)
-// also hands over the bank's own keywords, in the same order: either counts.
-export function keywordCoverage(answer, keywords, written = null) {
-  if (!keywords?.length) return null;
-  const found = [], missing = [];
-  keywords.forEach((kw, i) => {
-    if (!normalize(kw).trim()) return;
-    (keywordHit(answer, kw) || (written?.[i] && keywordHit(answer, written[i])) ? found : missing).push(kw);
-  });
-  return { found, missing, pct: keywords.length ? Math.round((found.length / keywords.length) * 100) : 0 };
-}
+const words = (s) => (s || '').toLowerCase().replace(/[^a-z0-9฀-๿\s]/g, ' ').split(/\s+/).filter((x) => x.length > 1);
 
 // Find longest runs of ≥minWords consecutive words from the
 // passage that appear verbatim in the answer. Naïve O(n·m·k)
 // but answers ≤200 words and passages ≤800 words make it cheap.
 function copyDetector(passage, answer, minWords = 6) {
-  if (!passage || !answer) return [];
-  const aw = normalize(answer).trim().split(/\s+/).filter((x) => x.length > 1);
-  const pw = normalize(passage).trim().split(/\s+/).filter((x) => x.length > 1);
+  const aw = words(answer);
+  const pw = words(passage);
   if (aw.length < minWords || pw.length < minWords) return [];
   const out = [];
   let i = 0;
@@ -117,16 +88,14 @@ function copyDetector(passage, answer, minWords = 6) {
 
 export default function SmartGrader({ q, userAnswer }) {
   const isEssay = q.type === 'essay';
-  const ans = typeof userAnswer === 'string' ? userAnswer : '';
-  const trimmedAns = ans.trim();
-  const wordCount = trimmedAns ? trimmedAns.split(/\s+/).length : 0;
+  const ans = typeof userAnswer === 'string' ? userAnswer.trim() : '';
+  const wordCount = ans ? ans.split(/\s+/).length : 0;
   const target = q.target_words || 150;
   const softMax = q.soft_max_words || 180;
   const hardMax = q.hard_max_words || 200;
 
-  // Auto analyses
   const coverage = useMemo(() => keywordCoverage(ans, q.keywords, q.original?.keywords), [ans, q.keywords, q.original]);
-  const copied = useMemo(() => copyDetector(q.passage || '', ans, isEssay ? 6 : 4), [q.passage, ans, isEssay]);
+  const copied = useMemo(() => copyDetector(q.passage, ans, isEssay ? 6 : 4), [q.passage, ans, isEssay]);
 
   // Per-question saved state
   const storageKey = `vmx-grade-${q.id}`;
@@ -149,15 +118,11 @@ export default function SmartGrader({ q, userAnswer }) {
   };
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
-      setChecks(saved.checks || {});
-      setShortGrade(saved.shortGrade || {});
-      setPredicted(saved.predicted ?? '');
-      setPredictedSubmitted(!!saved.predictedSubmitted);
-    } catch {
-      setChecks({}); setShortGrade({}); setPredicted(''); setPredictedSubmitted(false);
-    }
+    const saved = readStoredJson(storageKey, {}, { accept: isPlainObject });
+    setChecks(saved.checks || {});
+    setShortGrade(saved.shortGrade || {});
+    setPredicted(saved.predicted ?? '');
+    setPredictedSubmitted(!!saved.predictedSubmitted);
   }, [storageKey]);
 
   // Debounced autosave — 400ms so a fast-typing prediction field
@@ -174,52 +139,18 @@ export default function SmartGrader({ q, userAnswer }) {
     return () => clearTimeout(id);
   }, [storageKey, checks, shortGrade, predicted, predictedSubmitted]);
 
-  // Build a flat list of rubric items so totals are easy to compute.
-  // Each item gets a stable key (cat-itemLabel) so checks survive renders.
-  const flatItems = useMemo(() => {
-    if (isEssay) {
-      const items = [];
-      ESSAY_RUBRIC.forEach((g) => g.items.forEach((it) => items.push({ key: `${g.cat}::${it.label}`, ...it, cat: g.cat, color: g.color })));
-      return items;
-    }
-    return [];
-  }, [isEssay]);
+  const maxScore = isEssay ? ESSAY_MAX : SHORT_RUBRIC.length;
+  const penalty = !isEssay ? 0 : wordCount > hardMax ? 2 : wordCount > softMax ? 1 : 0;
+  const marked = isEssay
+    ? ESSAY_RUBRIC.reduce((s, g) => s + earnedIn(g, checks), 0)
+    : SHORT_RUBRIC.reduce((s, _, i) => s + (Number(shortGrade[i]) || 0), 0);
+  const total = Math.max(0, marked - penalty);
+  const touched = Object.keys(checks).length + Object.keys(shortGrade).length > 0;
 
-  const maxScore = isEssay
-    ? ESSAY_RUBRIC.reduce((s, g) => s + g.max, 0)
-    : SHORT_RUBRIC.reduce((s, x) => s + x.pts, 0);
-
-  // Word-count penalty applies only to essays.
-  const wcPenalty = isEssay
-    ? (wordCount > hardMax ? 2 : wordCount > softMax ? 1 : 0)
-    : 0;
-
-  // Tally rubric points
-  const rubricScore = isEssay
-    ? flatItems.reduce((s, it) => s + (checks[it.key] ? it.pts : 0), 0)
-    : SHORT_RUBRIC.reduce((s, it, i) => s + (Number(shortGrade[i]) || 0), 0);
-
-  const total = Math.max(0, rubricScore - wcPenalty);
-  const pct = maxScore > 0 ? Math.round((total / maxScore) * 100) : 0;
-
-  // ── Confidence calibration ──
-  // When the user enters a prediction and clicks "เริ่มตรวจ", we
-  // record both the prediction and the eventual rubric total to a
-  // shared list keyed by qid. Re-grading the same question updates
-  // its entry rather than appending so the average stays stable.
-  const submitPrediction = () => {
-    const n = parseFloat(predicted);
-    if (!Number.isFinite(n) || n < 0 || n > maxScore) return;
-    setPredictedSubmitted(true);
-  };
-
-  // Once predictedSubmitted becomes true and the rubric has been
-  // touched at least once, persist the calibration entry. Updating
-  // an existing entry keeps the running average honest.
+  // The guess and what the marking came to go to one list keyed by qid, so
+  // marking the same essay again changes its entry instead of adding one.
   useEffect(() => {
-    if (!predictedSubmitted) return;
-    const touched = Object.keys(checks).length > 0 || Object.keys(shortGrade).length > 0;
-    if (!touched) return;
+    if (!isEssay || !predictedSubmitted || !touched) return;
     let arr;
     try {
       arr = JSON.parse(localStorage.getItem('vmx-grade-calibration') || '[]');
@@ -237,352 +168,131 @@ export default function SmartGrader({ q, userAnswer }) {
       localStorage.setItem('vmx-grade-calibration', JSON.stringify(trimmed));
       noteSave('calibration', null);
     } catch (error) { noteSave('calibration', error); }
-  }, [predictedSubmitted, checks, shortGrade, total, predicted, q.id, maxScore]);
+  }, [isEssay, predictedSubmitted, touched, total, predicted, q.id, maxScore]);
 
-  // Calibration is a small derived stat. The previous version did
-  // JSON.parse(localStorage.getItem(...)) inside a useMemo whose deps
-  // included `total` — i.e. every rubric checkbox toggle re-parsed
-  // the calibration history from localStorage. We only really care
-  // about the value when the user submits a fresh prediction; the
-  // running rubric edits don't change it. Gate the parse so it runs
-  // only when `predictedSubmitted` flips true → recompute, and stays
-  // stable otherwise. Sync read of <50-entry JSON is cheap (~0.5ms),
-  // just stop calling it on every checkbox click.
-  const calibration = useMemo(() => {
+  // Which way the guesses lean, over the essays marked before this one: read
+  // when the guess is made, not again on every tick.
+  const lean = useMemo(() => {
     if (!predictedSubmitted) return null;
-    try {
-      const arr = JSON.parse(localStorage.getItem('vmx-grade-calibration') || '[]');
-      if (arr.length < 2) return null;
-      let bias = 0; let mae = 0;
-      for (const e of arr) {
-        const d = e.predicted - e.actual;
-        bias += d;
-        mae += Math.abs(d);
-      }
-      return { count: arr.length, bias: bias / arr.length, mae: mae / arr.length };
-    } catch {
-      return null;
-    }
-    // `total` deliberately omitted — calibration history is only
-    // updated by the persistence effect above, not by rubric edits.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [predictedSubmitted]);
+    const past = readStoredJson('vmx-grade-calibration', [], { accept: Array.isArray })
+      .filter((e) => e?.max === maxScore && e.qid !== q.id && Number.isFinite(e.predicted - e.actual));
+    return past.length < 3 ? null : { count: past.length, by: past.reduce((s, e) => s + e.predicted - e.actual, 0) / past.length };
+  }, [predictedSubmitted, maxScore, q.id]);
 
-  // ── Render ──
+  if (!ans) return null;
   return (
-    <div style={{ marginTop: 12, padding: 12, borderRadius: 12, background: 'var(--clr-bg)', border: '1px solid var(--clr-border)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
-        <div className="vmx-kicker" style={{ color: 'var(--clr-ink-soft)' }}>
-          Smart Self-Grade
-        </div>
-        <ScoreBadge total={total} max={maxScore} pct={pct} touched={Object.keys(checks).length + Object.keys(shortGrade).length > 0} />
-      </div>
-      {notSaved && <div role="alert" className="vmx-grade-not-saved" style={{ marginBottom: 10, fontSize: 14, lineHeight: 1.5, color: 'var(--clr-rose-text)' }}>{GRADE_NOT_SAVED}</div>}
-
-      {/* ── Auto-analysis dashboard ── */}
-      <AutoAnalysis
-        wordCount={wordCount} target={target} softMax={softMax} hardMax={hardMax}
-        coverage={coverage}
-        copied={copied}
-        hasAnswer={!!trimmedAns}
-        isEssay={isEssay}
-      />
-
-      {/* ── Confidence calibration prompt ── */}
-      {trimmedAns && (
-        <CalibrationBlock
-          predicted={predicted} setPredicted={setPredicted}
-          submitted={predictedSubmitted} onSubmit={submitPrediction}
-          maxScore={maxScore}
-          actual={total} calibration={calibration}
-          touched={Object.keys(checks).length + Object.keys(shortGrade).length > 0}
-        />
-      )}
-
-      {/* ── Rubric checklist ── */}
-      {trimmedAns && (
-        isEssay ? (
-          <EssayRubric checks={checks} setChecks={setChecks} wcPenalty={wcPenalty} />
-        ) : (
-          <ShortRubric grade={shortGrade} setGrade={setShortGrade} rubric={q.rubric} />
-        )
-      )}
-
-      {/* ── A second opinion, asked for ──
-          Last on purpose. The panels above are where the student thinks about
-          their own answer, and a score handed over before that replaces the
-          thinking instead of checking it. Never fires on its own. */}
-      {trimmedAns && <AiGradePanel q={q} userAnswer={ans} />}
-
-      {!trimmedAns && (
-        <div style={{ padding: 12, fontSize: 14, color: 'var(--clr-ink-soft)', fontStyle: 'italic', textAlign: 'center' }}>
-          ⏭ ข้อนี้ยังไม่ได้ตอบ — ข้ามไปข้อถัดไปได้
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ── Score badge in the header ──
-function ScoreBadge({ total, max, pct, touched }) {
-  if (!touched) return (
-    <div style={{ fontSize: 14, padding: '4px 10px', borderRadius: 999, background: 'var(--clr-surface-2)', color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>
-      ติ๊กเกณฑ์เพื่อให้คะแนน
-    </div>
-  );
-  const color = pct >= 75 ? 'var(--clr-right)' : pct >= 50 ? 'var(--clr-part)' : 'var(--clr-rose)';
-  const onColor = pct >= 75 ? 'var(--clr-right-on)' : pct >= 50 ? '#2b2419' : 'var(--clr-rose-on)';
-  return (
-    <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, padding: '4px 12px', borderRadius: 999, background: color, color: onColor, fontFamily: 'var(--vmx-mono)', fontWeight: 700 }}>
-      <span style={{ fontSize: 16 }}>{total}</span>
-      <span style={{ fontSize: 14, opacity: 0.85 }}>/ {max}, {pct}%</span>
-    </div>
-  );
-}
-
-// ── Auto-analysis (3 meters) ──
-function AutoAnalysis({ wordCount, target, softMax, hardMax, coverage, copied, hasAnswer, isEssay }) {
-  if (!hasAnswer) return null;
-  return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8, marginBottom: 12 }}>
-      {/* Word count */}
-      {isEssay && (
-        <Meter
-          icon="📊"
-          label="Word count"
-          value={`${wordCount} / ${target}`}
-          status={
-            wordCount > hardMax ? { color: 'rose', text: `เกิน ${hardMax} (-2 pts)` } :
-            wordCount > softMax ? { color: 'gold', text: `เกิน ${softMax} (-1 pt)` } :
-            wordCount < target * 0.6 ? { color: 'rose', text: `สั้นเกินไป` } :
-            wordCount > target * 1.0 ? { color: 'gold', text: `ใกล้ขีด` } :
-            { color: 'sage', text: `OK` }
-          }
-        />
-      )}
-
-      {/* Keyword coverage */}
+    <section className="vmx-mark" aria-label="ตรวจคำตอบของคุณ">
       {coverage && (
-        <Meter
-          icon="🔑"
-          label="Keyword coverage"
-          value={`${coverage.found.length}/${coverage.found.length + coverage.missing.length}`}
-          status={
-            coverage.pct >= 80 ? { color: 'sage', text: `${coverage.pct}% — ครบ` } :
-            coverage.pct >= 50 ? { color: 'gold', text: `${coverage.pct}% — พอใช้` } :
-            { color: 'rose', text: `${coverage.pct}% — ไม่ครบ` }
-          }
-          detail={coverage.missing.length > 0 ? (
-            <div style={{ fontSize: 14, marginTop: 4 }}>
-              <span style={{ color: 'var(--clr-ink-soft)' }}>ขาด:</span>{' '}
-              {coverage.missing.slice(0, 4).map((m, i) => (
-                <span key={i} style={{ display: 'inline-block', padding: '1px 6px', margin: '2px 3px 0 0', borderRadius: 999, background: 'var(--clr-rose-soft, rgba(184, 88, 88, 0.12))', color: 'var(--clr-rose-soft-text)', fontSize: 14 }}>{m}</span>
-              ))}
-              {coverage.missing.length > 4 && <span style={{ color: 'var(--clr-ink-soft)' }}>+{coverage.missing.length - 4}</span>}
-            </div>
-          ) : null}
+        <div>
+          <Head title="คำสำคัญในเฉลย" note={`พบ ${coverage.found.length} จาก ${coverage.found.length + coverage.missing.length}`} />
+          <ul className="vmx-kw-list" lang={langOf(q.keywords.join(' '))}>
+            {[...coverage.found, ...coverage.missing].map((kw, i) => (
+              <li key={kw} className={i < coverage.found.length ? 'is-found' : 'is-missing'}>{i < coverage.found.length && <NavIcon name="check" size={14} />}{kw}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {(isEssay || copied.length > 0) && (
+        <div className="vmx-mark-facts">
+          {isEssay && <p><b>{`ความยาว ${wordCount} คำ`}</b> <span>{lengthNote(wordCount, { target, softMax, hardMax })}</span></p>}
+          {copied.length > 0
+            ? <p><b>{`ยกมาจากเนื้อเรื่องทั้งท่อน ${copied.length} ช่วง`}</b> <q lang="en">{copied[0].length > 60 ? `${copied[0].slice(0, 60)}…` : copied[0]}</q></p>
+            : q.passage && <p>ไม่มีช่วงที่ยกมาจากเนื้อเรื่องทั้งท่อน</p>}
+        </div>
+      )}
+      {isEssay && (
+        <Guess
+          value={predicted} onChange={setPredicted} made={predictedSubmitted} max={maxScore} lean={lean}
+          onMake={(e) => {
+            e.preventDefault();
+            const n = parseFloat(predicted);
+            if (n >= 0 && n <= maxScore) setPredictedSubmitted(true);
+          }}
         />
       )}
-
-      {/* Paraphrase risk */}
-      <Meter
-        icon="📝"
-        label="Paraphrase check"
-        value={copied.length === 0 ? 'OK' : `${copied.length} chunk${copied.length > 1 ? 's' : ''}`}
-        status={
-          copied.length === 0 ? { color: 'sage', text: 'ไม่ copy passage' } :
-          copied.length === 1 ? { color: 'gold', text: 'พบ 1 ช่วง — เสี่ยง' } :
-          { color: 'rose', text: 'copy เยอะ — แก้ paraphrase' }
-        }
-        detail={copied.length > 0 ? (
-          <div style={{ fontSize: 14, marginTop: 4, fontStyle: 'italic', color: 'var(--clr-rose-text)' }}>
-            "{copied[0].slice(0, 50)}{copied[0].length > 50 ? '...' : ''}"
-          </div>
-        ) : null}
-      />
-    </div>
+      <div>
+        <Head title="ให้คะแนนตัวเอง" note={touched ? `${total} จาก ${maxScore} คะแนน` : ''} />
+        {isEssay
+          ? <EssayMarks checks={checks} setChecks={setChecks} penalty={penalty} />
+          : <ShortMarks grade={shortGrade} setGrade={setShortGrade} />}
+        {notSaved && <p role="alert" className="vmx-mark-alert">{GRADE_NOT_SAVED}</p>}
+      </div>
+      {/* A second opinion, asked for, and last on purpose: a score handed over
+          before the student has judged their own answer replaces the thinking
+          instead of checking it. Never fires on its own. */}
+      <AiGradePanel q={q} userAnswer={ans} />
+    </section>
   );
 }
 
-function Meter({ icon, label, value, status, detail }) {
-  const colorMap = {
-    sage: { bg: 'rgba(74, 107, 74, 0.10)', border: 'var(--clr-sage)', ink: 'var(--clr-sage)' },
-    gold: { bg: 'rgba(184, 137, 64, 0.10)', border: 'var(--clr-gold)', ink: 'var(--clr-gold)' },
-    rose: { bg: 'rgba(184, 88, 88, 0.10)', border: 'var(--clr-rose)', ink: 'var(--clr-rose)' },
-  };
-  const c = colorMap[status?.color] || colorMap.sage;
-  return (
-    <div style={{ padding: 10, borderRadius: 10, background: c.bg, border: `1px solid ${c.border}` }}>
-      <div className="vmx-kicker" style={{ color: 'var(--clr-ink-soft)', marginBottom: 4 }}>
-        {icon} {label}
-      </div>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-        <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--clr-ink)' }}>{value}</span>
-        <span style={{ fontSize: 14, color: c.ink, fontWeight: 600 }}>{status?.text}</span>
-      </div>
-      {detail}
-    </div>
-  );
+const Head = ({ title, note }) => <div className="vmx-mark-head"><b>{title}</b><span role="status">{note}</span></div>;
+
+const earnedIn = (group, checks) => group.items.reduce((s, it) => s + (checks[tickOf(group, it)] ? it.pts : 0), 0);
+
+function lengthNote(count, { target, softMax, hardMax }) {
+  if (count > hardMax) return `เกิน ${hardMax} คำ หัก 2 คะแนน`;
+  if (count > softMax) return `เกิน ${softMax} คำ หัก 1 คะแนน`;
+  if (count > target) return `เกินเป้า ${target} คำ แต่ยังไม่ถูกหัก`;
+  if (count < target * 0.6) return `สั้นกว่าเป้า ${target} คำอยู่มาก`;
+  return `เป้า ${target} คำ`;
 }
 
-// ── Confidence calibration block ──
-function CalibrationBlock({ predicted, setPredicted, submitted, onSubmit, maxScore, actual, calibration, touched }) {
-  if (!submitted) {
+function Guess({ value, onChange, made, onMake, max, lean }) {
+  if (!made) {
     return (
-      <div style={{ marginBottom: 12, padding: 10, borderRadius: 10, background: 'rgba(74, 107, 74, 0.06)', border: '1px dashed var(--clr-sage)' }}>
-        <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-sage-text)', fontWeight: 700, marginBottom: 6 }}>
-          🔮 ทายคะแนนตัวเองก่อน
-        </div>
-        <div style={{ fontSize: 14, color: 'var(--clr-ink)', lineHeight: 1.5, marginBottom: 8 }}>
-          คาดว่าคำตอบจะได้กี่คะแนน (0-{maxScore}) ก่อนตรวจตาม rubric, เก็บสถิติ self-calibration ระยะยาว
-        </div>
-        <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-          <input
-            type="number" min={0} max={maxScore} step={0.5}
-            value={predicted}
-            onChange={(e) => setPredicted(e.target.value)}
-            placeholder={`0-${maxScore}`}
-            style={{ width: 80, padding: '6px 10px', borderRadius: 8, border: '1px solid var(--clr-border)', background: 'var(--clr-bg)', color: 'var(--clr-ink)', fontFamily: 'var(--vmx-mono)' }}
-          />
-          {/* The label must survive the DEFAULT state: predicted starts '', so
-              this renders disabled first, and white on --clr-surface-2 was an
-              empty cream pill (~1.2:1) until a digit was typed. Inline
-              minHeight rather than .vmx-btn: that class dims disabled buttons
-              to 45% opacity, which would push the label back under 4.5:1. */}
-          <button
-            onClick={onSubmit}
-            disabled={!predicted}
-            style={{ padding: '6px 14px', minHeight: 44, borderRadius: 8, border: 'none', background: predicted ? 'var(--clr-sage)' : 'var(--clr-surface-2)', color: predicted ? 'var(--clr-sage-on)' : 'var(--clr-ink-soft)', fontSize: 14, cursor: predicted ? 'pointer' : 'not-allowed', fontWeight: 600 }}
-          >
-            ทาย → เริ่มตรวจ
-          </button>
-        </div>
-      </div>
+      <form className="vmx-mark-guess" onSubmit={onMake}>
+        <label>
+          <b>ทายคะแนนก่อนตรวจ</b>
+          <input type="number" inputMode="decimal" min={0} max={max} step={0.5} required value={value} onChange={(e) => onChange(e.target.value)} placeholder={`0-${max}`} />
+        </label>
+        <button type="submit" className="vmx-btn vmx-btn-ghost vmx-btn-sm">ทายเลย</button>
+      </form>
     );
   }
-
-  const gap = touched ? actual - parseFloat(predicted) : null;
   return (
-    <div style={{ marginBottom: 12, padding: 10, borderRadius: 10, background: 'rgba(74, 107, 74, 0.06)', border: '1px solid var(--clr-sage)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-        <div>
-          <div style={{ fontSize: 11, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-sage-text)', fontWeight: 700, marginBottom: 4 }}>
-            🔮 Prediction
-          </div>
-          <div style={{ fontSize: 14, color: 'var(--clr-ink)' }}>
-            คาดว่า <strong>{predicted}</strong>/{maxScore}
-            {touched && (
-              <>
-                {' → ตรวจจริง '}
-                <strong>{actual}/{maxScore}</strong>
-                {' '}
-                <span style={{
-                  color: Math.abs(gap) <= 1 ? 'var(--clr-right-text)' : Math.abs(gap) <= 2 ? 'var(--clr-part-text)' : 'var(--clr-rose-text)',
-                  fontWeight: 600,
-                }}>
-                  ({gap > 0 ? '+' : ''}{gap.toFixed(1)})
-                </span>
-              </>
-            )}
-          </div>
-        </div>
-        {calibration && calibration.count >= 3 && (
-          <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', textAlign: 'right' }}>
-            <div>Avg bias (n={calibration.count}):</div>
-            <div style={{ fontFamily: 'var(--vmx-sans)', color: Math.abs(calibration.bias) < 0.5 ? 'var(--clr-sage-text)' : 'var(--clr-gold-text)' }}>
-              {calibration.bias > 0 ? `แม่นยำ มากเกิน +${calibration.bias.toFixed(1)} pts` : calibration.bias < -0.1 ? `ถ่อมตัว เกิน ${calibration.bias.toFixed(1)} pts` : 'แม่นมาก!'}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+    <p className="vmx-mark-guessed">
+      <b>{`ทายไว้ ${value} คะแนน`}</b>
+      {lean && <span>{Math.abs(lean.by) < 0.5
+        ? `${lean.count} เรื่องที่ผ่านมาทายได้ใกล้มาก`
+        : lean.by > 0
+          ? `${lean.count} เรื่องที่ผ่านมามักทายสูงไป ${lean.by.toFixed(1)} คะแนน`
+          : `${lean.count} เรื่องที่ผ่านมามักทายต่ำไป ${(-lean.by).toFixed(1)} คะแนน`}</span>}
+    </p>
   );
 }
 
-// ── Essay rubric checklist ──
-function EssayRubric({ checks, setChecks, wcPenalty }) {
-  const toggle = (key) => setChecks((c) => ({ ...c, [key]: !c[key] }));
+function EssayMarks({ checks, setChecks, penalty }) {
   return (
-    <div>
-      <div className="vmx-kicker" style={{ color: 'var(--clr-ink-soft)', marginBottom: 6 }}>
-        Rubric checklist
-      </div>
-      {ESSAY_RUBRIC.map((g) => {
-        const earned = g.items.reduce((s, it) => s + (checks[`${g.cat}::${it.label}`] ? it.pts : 0), 0);
-        return (
-          <div key={g.cat} style={{ marginBottom: 8, padding: 10, borderRadius: 10, background: 'var(--clr-surface-2)', border: '1px solid var(--clr-border)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-              <strong style={{ fontSize: 14, color: g.color }}>{g.cat}</strong>
-              <span style={{ fontFamily: 'var(--vmx-mono)', fontSize: 12, color: 'var(--clr-ink)', fontWeight: 600 }}>
-                {earned} / {g.max} pts
-              </span>
-            </div>
-            {g.items.map((it) => {
-              const k = `${g.cat}::${it.label}`;
-              const on = !!checks[k];
-              return (
-                <label key={k} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '4px 0', cursor: 'pointer', fontSize: 14, lineHeight: 1.45 }}>
-                  <input
-                    type="checkbox"
-                    checked={on}
-                    onChange={() => toggle(k)}
-                    style={{ marginTop: 2, accentColor: g.color, cursor: 'pointer' }}
-                  />
-                  <span style={{ flex: 1, color: on ? 'var(--clr-ink)' : 'var(--clr-ink-soft)', textDecoration: on ? 'none' : 'none' }}>
-                    {it.label}
-                  </span>
-                  <span style={{ fontFamily: 'var(--vmx-mono)', fontSize: 11, color: 'var(--clr-ink-soft)', minWidth: 32, textAlign: 'right' }}>
-                    +{it.pts}
-                  </span>
-                </label>
-              );
-            })}
-          </div>
-        );
-      })}
-      {wcPenalty > 0 && (
-        <div style={{ padding: 8, borderRadius: 8, background: 'rgba(184, 88, 88, 0.10)', border: '1px solid var(--clr-rose)', fontSize: 14, color: 'var(--clr-rose-text)' }}>
-          Word-count penalty: −{wcPenalty} pts
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ── Short answer rubric ──
-function ShortRubric({ grade, setGrade, rubric }) {
-  const set = (i, v) => setGrade((g) => ({ ...g, [i]: v }));
-  return (
-    <div>
-      <div className="vmx-kicker" style={{ color: 'var(--clr-ink-soft)', marginBottom: 6 }}>
-        Self-grade
-      </div>
-      {SHORT_RUBRIC.map((it, i) => (
-        <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 8px', marginBottom: 4, borderRadius: 8, background: 'var(--clr-surface-2)', border: '1px solid var(--clr-border)' }}>
-          <span style={{ fontSize: 14, flex: 1 }}>{it.label}</span>
-          <div style={{ display: 'flex', gap: 4 }}>
-            {[0, 0.5, 1].map((v) => (
-              <button
-                key={v}
-                onClick={() => set(i, v)}
-                style={{
-                  width: 32, height: 28, borderRadius: 6,
-                  border: '1px solid var(--clr-border)',
-                  background: (Number(grade[i]) || 0) === v ? 'var(--clr-sage)' : 'var(--clr-bg)',
-                  color: (Number(grade[i]) || 0) === v ? '#fff' : 'var(--clr-ink)',
-                  fontSize: 11, fontFamily: 'var(--vmx-mono)',
-                  cursor: 'pointer',
-                }}
-              >{v}</button>
-            ))}
-          </div>
-        </div>
+    <>
+      {ESSAY_RUBRIC.map((g) => (
+        <fieldset key={g.cat} className="vmx-mark-group">
+          <legend>{g.name} <span>{`${earnedIn(g, checks)} จาก ${g.max}`}</span></legend>
+          {g.items.map((it) => {
+            const key = tickOf(g, it);
+            return (
+              <label key={key} className="vmx-mark-row">
+                <input type="checkbox" checked={!!checks[key]} onChange={() => setChecks((c) => ({ ...c, [key]: !c[key] }))} />
+                <span>{it.name}</span>
+                <small>{`${it.pts} คะแนน`}</small>
+              </label>
+            );
+          })}
+        </fieldset>
       ))}
-      {rubric && (
-        <div style={{ marginTop: 6, fontSize: 14, color: 'var(--clr-ink-soft)', fontStyle: 'italic' }}>
-          จาก KEY: {rubric}
-        </div>
-      )}
-    </div>
+      {penalty > 0 && <p className="vmx-mark-alert">{`หักเพราะยาวเกิน ${penalty} คะแนน`}</p>}
+    </>
   );
+}
+
+function ShortMarks({ grade, setGrade }) {
+  return SHORT_RUBRIC.map((name, i) => (
+    <div key={name} className="vmx-mark-short" role="group" aria-label={name}>
+      <span>{name}</span>
+      <div className="vmx-mark-seg">
+        {SHORT_MARKS.map(([v, label]) => (
+          <button key={v} type="button" aria-pressed={grade[i] === v} onClick={() => setGrade((g) => ({ ...g, [i]: v }))}>{label}</button>
+        ))}
+      </div>
+    </div>
+  ));
 }

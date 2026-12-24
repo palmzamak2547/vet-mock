@@ -25,7 +25,7 @@ import {
   X,
   Moon,
   Sun,
-} from 'lucide-react';
+} from '../components/atlas-icons.jsx';
 import { ATLAS_CATALOG, getAtlasSpecimen } from '../data/atlas-catalog.js';
 import {
   readAtlasLocation,

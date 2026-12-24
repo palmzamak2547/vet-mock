@@ -199,10 +199,10 @@ test('the bank\'s own numeric keywords: one digit is found, and only as itself',
   assert.equal(utils.isCorrect(q, '460 5'), true);
 });
 
-test("SmartGrader's checklist finds a one-digit keyword, and only as itself", async () => {
+test("the keyword checklist finds a one-digit keyword, and only as itself", async () => {
   const { loadModule } = await import('../helpers/fake-react.mjs');
-  const { keywordCoverage } = await loadModule('src/components/SmartGrader.jsx', {
-    stubs: [{ match: 'AiGradePanel\.jsx$', contents: 'export default function AiGradePanel() { return null; }' }],
+  const { keywordCoverage } = await loadModule('src/components/AnswerReveal.jsx', {
+    stubs: [{ match: 'TermLinkedRichText\\.jsx$', contents: 'export default function T() { return null; }' }],
   });
   assert.deepEqual(keywordCoverage('ให้ยา 5 วัน', ['5']).found, ['5'], 'a one-digit keyword was never found');
   assert.deepEqual(keywordCoverage('ให้ยา 15 วัน', ['5']).found, [], "'5' was found inside '15'");
@@ -216,7 +216,7 @@ test("SmartGrader's checklist finds a one-digit keyword, and only as itself", as
 });
 
 test('the auto-grade and the checklist ask the same question', () => {
-  const SG = read('src/components/SmartGrader.jsx');
-  assert.match(SG, /import \{[^}]*\bkeywordHit\b[^}]*\} from '\.\.\/hooks\/utils\.js'/, 'SmartGrader matches keywords its own way');
+  assert.match(read('src/components/AnswerReveal.jsx'), /import \{[^}]*\bkeywordHit\b[^}]*\} from '\.\.\/hooks\/utils\.js'/, 'the checklist matches keywords its own way');
+  assert.match(read('src/components/SmartGrader.jsx'), /import \{[^}]*\bkeywordCoverage\b[^}]*\} from '\.\/AnswerReveal\.jsx'/, 'the page of answers has a checklist of its own');
   assert.match(read('src/hooks/utils.js'), /keys\.filter\(\(k\) => keywordHit\(/, 'the short-answer grade matches keywords its own way');
 });

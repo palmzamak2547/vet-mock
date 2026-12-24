@@ -3,9 +3,9 @@
 // score, and a self-grade the browser would not keep
 // ============================================================
 // O-022. The essay box was 14 px, so an iPhone zoomed the page the moment a
-// student tapped into it mid-set. The penalty notes after the word count and
-// the self-marked score chip each set their comma off from the word before
-// it ("words , −2 pts", "/ 15 , 60%"); since 5.350.0 the count reads in Thai.
+// student tapped into it mid-set. The penalty notes after the word count set
+// their comma off from the word before it; since 5.350.0 the count reads in
+// Thai, and since 5.354.0 so does the marking on the page of answers.
 //
 // O-283. SmartGrader keeps its ticks and the prediction in localStorage, and
 // both writes sat in empty catches: in a private window or a full browser the
@@ -92,20 +92,44 @@ test('O-022: over a limit, the word count says in Thai what it costs', () => {
   }
 });
 
-function chipOf(tree) {
-  return fr.findAll(tree, (n) => n.type === 'div' && styleOf(n).display === 'inline-flex' && styleOf(n).borderRadius === 999)[0];
-}
+const headOf = (tree, title) => fr.findAll(tree, (n) => n.props.className === 'vmx-mark-head' && fr.textOf(n).startsWith(title))[0];
 
-test('O-022: the self-marked score chip reads "1 / 15, 7%", the comma against the maximum', () => {
+test('the ticks kept since the first version still count: their names in storage are the first ones', () => {
   const env = browser();
-  env.store.set('vmx-grade-9', JSON.stringify({ checks: { 'Content::Topic sentence paraphrases main idea': true } }));
+  env.store.set('vmx-grade-9', JSON.stringify({ checks: { 'Content::Topic sentence paraphrases main idea': true, 'Organization & Grammar::Logical paragraph flow': true, 'Paraphrasing::Source explicitly cited (in-text reference)': true } }));
   const inst = fr.mount(Grader.default, { q: { id: 9, type: 'essay' }, userAnswer: 'A short summary.' });
-  const chip = chipOf(inst.tree);
-  assert.ok(chip, 'the chip is drawn once a box is ticked');
-  const parts = [].concat(chip.props.children).filter(Boolean).map((n) => fr.textOf(n));
-  assert.deepEqual(parts, ['1', '/ 15, 7%']);
-  assert.ok(!parts.some((p) => p.startsWith(',')), 'no item of the flex row opens with the comma (its gap would set it off)');
+  assert.equal(fr.textOf(headOf(inst.tree, 'ให้คะแนนตัวเอง')), 'ให้คะแนนตัวเอง4 จาก 15 คะแนน');
   inst.unmount();
+});
+
+test('a short answer: two criteria, no mark until one is given, and the mark in points', () => {
+  browser();
+  const inst = fr.mount(Grader.default, { q: { id: 7, type: 'short', keywords: ['biofilm', 'GMP'] }, userAnswer: 'biofilm ในโรงงาน' });
+  assert.equal(fr.textOf(headOf(inst.tree, 'คำสำคัญ')), 'คำสำคัญในเฉลยพบ 1 จาก 2');
+  assert.equal(fr.textOf(headOf(inst.tree, 'ให้คะแนน')), 'ให้คะแนนตัวเอง', 'nothing marked yet is not a zero');
+  const marks = fr.findAll(inst.tree, (n) => n.type === 'button' && n.props['aria-pressed'] !== undefined);
+  assert.deepEqual(marks.map((n) => [fr.textOf(n), n.props['aria-pressed']]), [['ยัง', false], ['บางส่วน', false], ['ครบถ้วน', false], ['ยัง', false], ['บางส่วน', false], ['ครบถ้วน', false]]);
+  marks[2].props.onClick(); inst.flush();
+  marks[4].props.onClick(); inst.flush();
+  assert.equal(fr.textOf(headOf(inst.tree, 'ให้คะแนน')), 'ให้คะแนนตัวเอง1.5 จาก 2 คะแนน');
+  assert.equal(fr.findAll(inst.tree, (n) => n.type === 'form').length, 0, 'a guess is asked for an essay only');
+  inst.unmount();
+});
+
+test('the guesses lean one way only over three other essays', () => {
+  const env = browser();
+  const past = (qid, predicted, actual) => ({ qid, predicted, actual, max: 15, ts: 1 });
+  const said = (list) => {
+    env.store.set('vmx-grade-9', JSON.stringify({ predicted: '9', predictedSubmitted: true }));
+    env.store.set('vmx-grade-calibration', JSON.stringify(list));
+    const inst = fr.mount(Grader.default, { q: { id: 9, type: 'essay' }, userAnswer: 'A short summary.' });
+    const [p] = fr.findAll(inst.tree, (n) => n.props.className === 'vmx-mark-guessed');
+    const text = fr.textOf(p); inst.unmount(); return text;
+  };
+  assert.equal(said([past(1, 10, 8), past(2, 11, 8), past(9, 9, 0)]), 'ทายไว้ 9 คะแนน', 'this essay is not one of the others');
+  assert.match(said([past(1, 10, 8), past(2, 11, 8), past(3, 9, 8)]), /3 เรื่องที่ผ่านมามักทายสูงไป 2\.0 คะแนน/);
+  assert.match(said([past(1, 6, 8), past(2, 7, 8), past(3, 8, 8)]), /3 เรื่องที่ผ่านมามักทายต่ำไป 1\.0 คะแนน/);
+  assert.match(said([past(1, 8, 8), past(2, 8, 8), past(3, 9, 8)]), /ทายได้ใกล้มาก/);
 });
 
 const notSavedLine = (tree) => fr.findAll(tree, (n) => n.props.role === 'alert');

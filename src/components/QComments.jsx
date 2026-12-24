@@ -193,8 +193,8 @@ export default function QComments({ qSubject, qId, user, setView }) {
       )}
 
       {!loading && !loadErr && comments.length === 0 && (
-        <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontStyle: 'italic', marginBottom: 8 }}>
-          ยังไม่มีความเห็น — เป็นคนแรกได้
+        <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 8 }}>
+          ยังไม่มีความเห็น เขียนเป็นคนแรกได้
         </div>
       )}
 
@@ -236,7 +236,7 @@ export default function QComments({ qSubject, qId, user, setView }) {
           aria-label="ความคิดเห็นหรือคำแนะนำสำหรับข้อนี้"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder={user ? 'พิมพ์ความเห็น/แก้ไข/แชร์ tip…' : 'เข้าสู่ระบบเพื่อโพสต์ อ่านได้โดยไม่ต้องเข้าสู่ระบบ'}
+          placeholder={user ? 'ถาม เสริม หรือบอกจุดที่ควรแก้' : 'เข้าสู่ระบบเพื่อโพสต์ อ่านได้โดยไม่ต้องเข้าสู่ระบบ'}
           rows={2}
           maxLength={2000}
           disabled={!user || posting}
@@ -255,7 +255,7 @@ export default function QComments({ qSubject, qId, user, setView }) {
           className="vmx-btn vmx-btn-primary vmx-btn-sm"
           style={{ alignSelf: 'flex-start' }}
         >
-          {!user ? 'เข้าสู่ระบบ' : posting ? '...' : 'โพสต์'}
+          {!user ? 'เข้าสู่ระบบ' : posting ? 'กำลังส่ง…' : 'โพสต์'}
         </button>
       </div>
       {err && <div style={{ marginTop: 6, fontSize: 14, color: 'var(--clr-rose-text)' }}>{err}</div>}
