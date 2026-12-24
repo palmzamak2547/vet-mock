@@ -79,9 +79,12 @@ const SPLIT_PAIRS = 8;
  */
 function ProseBlock({ text, block, renderText }) {
   const { lines } = block;
-  if (block.type === 'para') return <div className="vmx-rb-p">{renderText(blockText(text, block), (block.lead || lines[0])?.start ?? block.start)}</div>;
-  if (block.type === 'list') {
-    return (
+  if (block.type === 'para' && !block.lead) return <div className="vmx-rb-p">{renderText(blockText(text, block), lines[0]?.start ?? block.start)}</div>;
+  let grid;
+  if (block.type === 'para') {
+    grid = <div className="vmx-rb-p">{renderText(text.slice(lines[0].start, lines[lines.length - 1].end), lines[0].start)}</div>;
+  } else if (block.type === 'list') {
+    grid = (
       <div className="vmx-rb-list">
         {lines.map(({ start, parts }) => (
           <Fragment key={start}>
@@ -91,9 +94,7 @@ function ProseBlock({ text, block, renderText }) {
         ))}
       </div>
     );
-  }
-  let grid;
-  if (block.type === 'results') {
+  } else if (block.type === 'results') {
     grid = (
       <div className="vmx-rb-results">
         {lines.map(({ start, parts }) => (

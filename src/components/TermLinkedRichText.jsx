@@ -22,7 +22,7 @@
 // ============================================================
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RichText } from '../lib/richtext.jsx';
+import { TOKEN_RE, RichText } from '../lib/richtext.jsx';
 import { detectTerms } from '../lib/term-detect.js';
 import { entryKey } from '../data/glossary.js';
 import { importFresh } from '../lib/chunk-error.js';
@@ -109,10 +109,6 @@ function defaultOpenRelated(ids, entry) {
   } catch {}
 }
 
-// RichText's own tokens (lib/richtext.jsx TOKEN_RE): bold, italic, code, and
-// line breaks. Kept in step with it by the term-markdown test.
-const MARKDOWN_TOKEN_RE = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`|\n)/g;
-
 // Terms are detected on the whole string (their context guard reads the words
 // before them), but the markdown is split first. Cutting the raw string at
 // each term used to hand RichText a lone "**" on either side of "**DMI**", so
@@ -120,7 +116,7 @@ const MARKDOWN_TOKEN_RE = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`|\n)/g;
 // bold or italic run it sits in; one inside `code`, or straddling a marker,
 // stays plain text. Pure data, no JSX: nodes are
 //   { type: 'text', value } | { type: 'term', value, entry, at }
-//   | { type: 'raw', value }  (a code span or a line break, for RichText)
+//   | { type: 'raw', value }  (a code span, a line break or a sign, for RichText)
 //   | { type: 'strong' | 'em', children }
 function splitTermMarkdown(str, matches) {
   const terms = [];
@@ -141,9 +137,9 @@ function splitTermMarkdown(str, matches) {
   };
   const nodes = [];
   let last = 0;
-  MARKDOWN_TOKEN_RE.lastIndex = 0;
+  TOKEN_RE.lastIndex = 0;
   let t;
-  while ((t = MARKDOWN_TOKEN_RE.exec(str)) !== null) {
+  while ((t = TOKEN_RE.exec(str)) !== null) {
     const a = t.index;
     const b = a + t[0].length;
     if (a > last) nodes.push(...inside(last, a));

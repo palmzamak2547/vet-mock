@@ -16,6 +16,8 @@ ${row('reach', '<button class="reach" style="width:26px;height:26px;margin:20px"
 ${row('piled', '<p style="position:absolute;top:0;left:20px;margin:0">ข้อความชั้นล่าง</p><p style="position:absolute;top:4px;left:24px;margin:0">ข้อความชั้นบน</p>')}
 ${row('cut', '<div style="width:120px;overflow:hidden;white-space:nowrap"><span>ข้อความยาวที่ถูกกล่องตัดกลางคำ</span></div>')}
 ${row('row', '<div style="width:120px;overflow:hidden"><div style="overflow-x:auto;white-space:nowrap"><span>ข้อความยาวที่เลื่อนไปอ่านต่อได้เอง</span></div></div>')}
+${row('tight', '<h2 style="width:150px;margin:0;font-size:20px;line-height:1.2">ผู้ป่วยที่ปู่เลี้ยงไว้ดื้อที่สุดในบ้าน</h2>')}
+${row('roomy', '<h2 style="width:150px;margin:0;font-size:20px;line-height:1.45">ผู้ป่วยที่ปู่เลี้ยงไว้ดื้อที่สุดในบ้าน</h2>')}
 ${row('unfilled', '<p>เหลืออีก {count} ข้อ</p>')}
 ${row('formula', '<p>พิมพ์แบบนี้ <code>100 * {OD}</code></p>')}
 ${row('edge', `<div style="overflow-x:clip"><div style="display:flex;gap:10px">${'<button style="flex:none;width:60px;height:44px">ค</button>'.repeat(7)}</div></div>`)}
@@ -33,7 +35,7 @@ test('each fault is reported and its innocent twin is not', async ({ page }) => 
     return found.map((f) => { const y = f.a.rect.y; const home = at.find(([, top, end]) => y >= top - 1 && y < end); return `${f.detector} ${home?.[0] ?? 'elsewhere'}`; });
   };
   const found = [...new Set(await read())].sort();
-  expect(found).toEqual(['clipped cut', 'off-screen edge', 'overlap piled', 'raw unfilled', 'target small']);
+  expect(found).toEqual(['clipped cut', 'clipped tight', 'off-screen edge', 'overlap piled', 'raw unfilled', 'target small']);
   // The bar lies on whatever the page has scrolled under it, and that is what a bar does.
   await page.evaluate(() => scrollTo(0, document.getElementById('small').offsetTop - 10));
   expect((await read()).filter((f) => f.startsWith('overlap') && !f.endsWith('piled'))).toEqual([]);

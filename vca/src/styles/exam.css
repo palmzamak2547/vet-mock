@@ -47,7 +47,7 @@
 .ticket-main { display: flex; flex-direction: column; padding: 22px 22px 20px 26px; min-width: 0; }
 .ticket-k { display: flex; align-items: baseline; gap: 8px; font: 500 15px/1 var(--sans); color: var(--ink-2); }
 .ticket-k b { font: 400 54px/.8 var(--serif); letter-spacing: -.03em; color: var(--verd); }
-.ticket-date { margin-top: 16px; font: 600 17px/1.35 var(--sans); }
+.ticket-date { margin-top: 16px; font: 600 17px/1.45 var(--sans); }
 .ticket-time { margin-top: 4px; font: 500 26px/1.2 var(--mono); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .ticket-meta { display: flex; gap: 14px; margin-top: auto; padding-top: 12px; font: 500 14px/1.2 var(--mono); color: var(--ink-3); }
 .ticket-stub { display: grid; align-content: center; justify-items: center; gap: 2px; padding: 16px 10px; border-left: 2px dashed var(--line-3); text-align: center; }
@@ -58,7 +58,7 @@
 /* The paper as figures, and the way in to a full rehearsal. */
 .exam .band { margin-top: 0; }
 .rehearse { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px; margin-top: 16px; padding-block: 28px; border-radius: var(--r-xl); }
-.rehearse-h { font: 400 clamp(24px, 2.4vw, 30px)/1.25 var(--serif); }
+.rehearse-h { font: 400 clamp(24px, 2.4vw, 30px)/var(--lh-heading) var(--serif); }
 .rehearse-p { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 6px; font-size: 16px; color: var(--ink-2); }
 .rehearse-go { display: flex; flex-wrap: wrap; gap: 12px; }
 .rehearse .notice { flex-basis: 100%; }
@@ -74,7 +74,7 @@ a.ask-row:hover .ask-name { color: var(--verd); }
 .ask-rank { font: 500 11.5px/1 var(--mono); color: var(--ink-3); }
 .ask-art { width: 40px; height: 40px; object-fit: contain; filter: var(--art-filter); opacity: var(--art-opacity); }
 .ask-art-none { border-radius: 10px; border: 1px dashed var(--line-3); width: 30px; height: 30px; justify-self: center; }
-.ask-name { min-width: 0; font: 600 15.5px/1.35 var(--sans); transition: color var(--t) var(--ease); }
+.ask-name { min-width: 0; font: 600 15.5px/1.45 var(--sans); transition: color var(--t) var(--ease); }
 .ask-name small { display: block; font: italic 400 14px/1.3 var(--serif); color: var(--ink-3); }
 .ask-bar { display: block; height: 8px; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
 .ask-bar i { display: block; height: 100%; width: calc(var(--w, 0) * 100%); border-radius: inherit; background: var(--verd); transform-origin: left; }
@@ -127,7 +127,7 @@ a.ask-row:hover .ask-name { color: var(--verd); }
 
 .notes { font-size: 14.5px; line-height: 1.75; color: var(--ink-2); }
 .notes > * { max-width: 860px; }
-.notes-h { font: 400 24px/1.3 var(--serif); color: var(--ink); }
+.notes-h { font: 400 24px/var(--lh-heading) var(--serif); color: var(--ink); }
 .notes-list { margin-top: 14px; padding-left: 1.6em; list-style: decimal; }
 .notes-list li { padding-left: 4px; scroll-margin-top: 110px; }
 .notes-list li::marker { font: 600 12.5px var(--mono); color: var(--brass); }

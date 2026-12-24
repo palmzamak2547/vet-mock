@@ -161,6 +161,8 @@ const PATHS = {
   // compact navigation trigger / dismiss
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="m5 5 14 14M19 5 5 19" />,
+  // further down the same page
+  down: <path d="M12 4.5v15M5.5 13l6.5 6.5 6.5-6.5" />,
   // the way back: a chevron pointing left
   back: <path d="M15 5 8 12l7 7" />,
   check: <path d="m5 12 5 5L20 7" />,

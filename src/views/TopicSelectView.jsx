@@ -443,7 +443,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
     <>
       <BackBar onBack={goHome} label="หน้าแรก" subtitle={subjectMeta?.name || ''} />
       <div className="vmx-hero">
-        <h1>เลือก <em>หัวข้อ</em></h1>
+        <h1>เลือก<em>หัวข้อ</em></h1>
         {subject !== 'vca' && <p>{subjectMeta?.name}, เลือกเฉพาะหัวข้อที่จะสอบ หรือเลือกทำรวมทั้งวิชา</p>}
         {topics.length > 0 && (
           <button

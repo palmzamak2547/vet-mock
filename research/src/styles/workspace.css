@@ -27,9 +27,9 @@
 .rs-icon { flex-shrink: 0; }
 
 /* ---------- type ---------- */
-.rs-h1 { font-size: 26px; font-weight: 700; line-height: 1.35; letter-spacing: 0; outline-offset: 4px; }
-.rs-h2 { font-size: 19px; font-weight: 700; line-height: 1.35; }
-.rs-h3 { font-size: 16px; font-weight: 700; line-height: 1.4; margin: 0; }
+.rs-h1 { font-size: 26px; font-weight: 700; line-height: var(--rs-lh-heading); letter-spacing: 0; outline-offset: 4px; }
+.rs-h2 { font-size: 19px; font-weight: 700; line-height: var(--rs-lh-heading); }
+.rs-h3 { font-size: 16px; font-weight: 700; line-height: var(--rs-lh-heading); margin: 0; }
 .rs-eyebrow { font-size: 13.5px; font-weight: 600; color: var(--rs-ink-soft); margin: 0; }
 .rs-sub { font-size: 15.5px; color: var(--rs-ink-soft); max-width: 60rem; }
 @media (min-width: 720px) {
@@ -313,7 +313,7 @@
 }
 @media (min-width: 720px) { .rs-dlg { max-width: 34rem; border-radius: 18px; } .rs-dlg--wide { max-width: 52rem; } }
 .rs-dlg-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px 18px; border-bottom: 1px solid var(--rs-line); }
-.rs-dlg-title { flex: 1 1 auto; font-size: 18px; font-weight: 700; line-height: 1.2; }
+.rs-dlg-title { flex: 1 1 auto; font-size: 18px; font-weight: 700; line-height: var(--rs-lh-heading); }
 .rs-dlg-body { padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
 .rs-dlg-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--rs-line); }
 @keyframes rs-fade { from { opacity: 0; } to { opacity: 1; } }

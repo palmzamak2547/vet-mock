@@ -35,7 +35,7 @@ export default function PhaseSelectView({ goHome, selectedYear, selectedPhase, s
     <>
       <div className="vmx-hero">
         <Mochi state="curious" size={56} animate slot="welcome" className="vmx-hero-mochi" />
-        <h1>เลือก <em>ช่วงสอบ</em></h1>
+        <h1>เลือก<em>ช่วงสอบ</em></h1>
         <p>{yearMeta?.label || `ปี ${selectedYear}`}</p>
       </div>
 

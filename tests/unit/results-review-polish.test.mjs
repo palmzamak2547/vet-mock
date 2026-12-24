@@ -181,7 +181,7 @@ test('UI-09: the filled button takes the on-colour token, so every palette keeps
 test('UI-09: the topic name on each reviewed question is readable on every subject colour', async () => {
   const { SUBJECTS } = await import('../../src/data/curriculum.js');
   const { subjectText } = await import('../../src/hooks/utils.js');
-  const expr = review.match(/\{topicMeta \? <>, <span style=\{\{ color: (.+?), fontWeight: 600 \}\}>/)?.[1];
+  const expr = review.match(/\{topicMeta \? <span style=\{\{ color: (.+?) \}\}>/)?.[1];
   assert.ok(expr, 'the topic label in the review head is gone');
   // eslint-disable-next-line no-new-func
   const colourFor = new Function('subj', 'subjectText', `return ${expr};`);

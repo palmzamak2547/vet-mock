@@ -29,7 +29,7 @@ test('the position pill is the exam map opener and says ข้อ, not CASE', ()
 });
 
 test('previous and next are one sticky row on a phone, the next one wider', () => {
-  assert.match(exam, /<div className="vmx-btn-row vmx-exam-actions">/);
+  assert.match(exam, /<div className=\{`vmx-btn-row vmx-exam-actions\$\{passage \? ' has-passage' : ''\}/);
   assert.match(exam, /className="vmx-btn vmx-btn-ghost vmx-exam-prev"/);
   assert.match(exam, /className="vmx-btn vmx-btn-primary vmx-exam-next"/);
   const phone = night.slice(night.indexOf('.vmx-exam-actions {'), night.indexOf('.vmx-exam-actions .vmx-exam-next'));

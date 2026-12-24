@@ -410,7 +410,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
       <>
         <div className="vmx-hero">
           <Mochi state="read" size={56} slot="review-intro" className="vmx-hero-mochi" />
-          <h1>ทบทวน <em>ตามรอบ</em></h1>
+          <h1>ทบทวน<em>ตามรอบ</em></h1>
         </div>
 
         <section className="vmx-decide" aria-label="รอบทบทวนวันนี้">
@@ -742,7 +742,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
       <>
         {partialNotice}
         <div className="vmx-hero">
-          <h1>ทบทวน <em>เสร็จแล้ว</em></h1>
+          <h1>ทบทวน<em>เสร็จแล้ว</em></h1>
         </div>
         <div className="vmx-results-hero">
           <Mochi state={reviewedCount > 0 ? 'happy' : 'idle'} size={80} animate slot="review-complete" className="vmx-result-mochi" />

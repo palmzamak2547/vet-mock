@@ -118,7 +118,7 @@ export default function FeedbackView({ goHome, user, profile, prefill, clearPref
     <div className="vmx-form-page">
       <BackBar onBack={goHome} label="หน้าแรก" />
       <div className="vmx-hero">
-        <h1>แจ้งปัญหา <em>และข้อเสนอแนะ</em></h1>
+        <h1>แจ้งปัญหา<em>และข้อเสนอแนะ</em></h1>
         <p>เจอ bug? มีข้อเสนอแนะ? หรืออยากแชร์ข้อสอบเพิ่ม? ส่งมาได้เลย จะส่งตรงไปที่อีเมล Vet 86</p>
       </div>
 

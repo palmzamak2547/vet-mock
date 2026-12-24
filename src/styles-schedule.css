@@ -63,7 +63,7 @@ div.vmx-sched-class { min-height: var(--touch-min); align-items: center; padding
 .vmx-sched-next .vmx-exam-date-month { font-size: 15px; line-height: 1.2; }
 .vmx-sched-next-main { min-width: 0; display: grid; gap: 2px; }
 .vmx-sched-next .vmx-sched-next-title { margin-bottom: 2px; }
-.vmx-sched-next .vmx-sched-next-title { margin: 0; font-size: 20px; line-height: 1.2; letter-spacing: 0; font-weight: 700; color: var(--clr-ink); text-wrap: balance; overflow-wrap: anywhere; }
+.vmx-sched-next .vmx-sched-next-title { margin: 0; font-size: 20px; line-height: var(--lh-heading); letter-spacing: 0; font-weight: 700; color: var(--clr-ink); text-wrap: balance; overflow-wrap: anywhere; }
 .vmx-sched-fact { margin: 0; font-size: 15px; line-height: 1.5; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
 .vmx-sched-left { margin: 0; font-size: 15px; line-height: 1.5; font-weight: 700; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .vmx-sched-left.is-near { color: var(--clr-rose-text); }
@@ -86,7 +86,7 @@ div.vmx-sched-class { min-height: var(--touch-min); align-items: center; padding
 .vmx-sched-row .vmx-exam-date-day { font-size: 20px; line-height: 1.2; }
 .vmx-sched-row-main { flex: 1 1 auto; min-width: 0; display: grid; justify-items: start; gap: 1px; }
 .vmx-sched-row-top { justify-self: stretch; display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
-.vmx-sched-row-title { min-width: 0; font-size: 16px; line-height: 1.35; font-weight: 600; color: var(--clr-ink); overflow-wrap: anywhere; }
+.vmx-sched-row-title { min-width: 0; font-size: 16px; line-height: var(--lh-heading); font-weight: 600; color: var(--clr-ink); overflow-wrap: anywhere; }
 .vmx-sched-row-left { flex: 0 0 auto; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .vmx-sched-row-left.is-near { color: var(--clr-rose-text); font-weight: 600; }
 .vmx-sched-row-meta { margin: 0; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }

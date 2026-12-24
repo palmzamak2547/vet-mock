@@ -120,9 +120,10 @@ test('editors and fixed toast ancestors cannot match a blur rule', () => {
   assert.equal(glassProps('.vmx-annot')['--g-live-blur'], 'none');
 });
 
-test('the glass sidebar uses Thai heading metrics and classic keeps its line height', () => {
-  assert.equal(glassProps('.vmx-sidebar-heading')['line-height'], '1.2');
-  assert.equal(cssProps(baseSheet, '.vmx-sidebar-heading')['line-height'], '1.3');
+test('the sidebar heading keeps Thai heading metrics in both designs', () => {
+  // One line height for the headings of both designs (5.350.0): at 1.2 two lines of Thai ran into each other.
+  assert.equal(glassProps('.vmx-sidebar-heading')['line-height'], undefined, 'the glass sheet sets no line height over a heading of its own');
+  assert.equal(cssProps(baseSheet, '.vmx-sidebar-heading')['line-height'], 'var(--lh-heading)');
 });
 
 test('classic reuses the original picker headings and glass uses Thai heading metrics', () => {

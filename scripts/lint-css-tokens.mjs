@@ -76,6 +76,16 @@ for (const file of sourceFiles(resolve(ROOT, 'src'))) {
   }
 }
 
+// The big sheets themselves: a token that no sheet defines and no component sets inline ('--exam-color') is a
+// declaration the browser drops. `border-radius: var(--r-full)` gave the word "ผิด" four square corners that way.
+const setInline = new Set(sourceFiles(resolve(ROOT, 'src')).filter((f) => !f.endsWith('.css'))
+  .flatMap((f) => [...fs.readFileSync(f, 'utf8').matchAll(/['"`](--[a-z0-9-]+)['"`]/gi)].map((m) => m[1])));
+const dropped = STYLESHEETS.flatMap((f) => {
+  const css = fs.readFileSync(join(ROOT, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+  return [...css.matchAll(/var\(\s*(--[a-z0-9-]+)\s*\)/gi)].filter((m) => !defined.has(m[1]) && !setInline.has(m[1]))
+    .map((m) => `${m[1]} is used WITHOUT a fallback and nothing sets it (${f}:${css.slice(0, m.index).split('\n').length})`);
+});
+
 const baseline = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
 const known = new Set(baseline.undefinedTokens || []);
 
@@ -88,7 +98,7 @@ if (process.argv.includes('--write')) {
   process.exit(0);
 }
 
-const failures = [];
+const failures = [...dropped];
 // A token with no fallback anywhere is a live bug, baselined or not: the
 // declaration is simply dropped.
 for (const [token, rec] of found) {

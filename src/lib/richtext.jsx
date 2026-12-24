@@ -15,7 +15,28 @@
 import { Fragment } from 'react';
 import { KEEP_SOURCE } from './thai-keep.js';
 
-const TOKEN_RE = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`|\n)/g;
+export const TOKEN_RE = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`|\n|(?:💡|❌|✅|⚠|⭐|📊|📋|📌|📍|⛔|🚫)\uFE0F?)/gu;
+
+// About 3,300 explanations open a line with an emoji. Each phone draws its own, taller than the line and in colours
+// of its own (a red cross beside a right answer), so the app draws a line icon in the ink of the text. The character
+// stays in the page, unseen: what is written is what is copied, searched and read aloud. The data is untouched.
+const NO = 'm6 6 12 12M18 6 6 18';
+const TIP = 'M9 18h6M10 21h4M12 3a6.5 6.5 0 0 0-4.2 11.4c.8.7 1.4 1.6 1.4 2.6h5.6c0-1 .6-1.9 1.4-2.6A6.5 6.5 0 0 0 12 3Z';
+const SIGNS = {
+  '💡': TIP, '📌': TIP, '📍': TIP,
+  '❌': NO, '⛔': NO, '🚫': NO,
+  '✅': 'm4.5 12.5 5 5 10-11',
+  '⚠': 'M12 4 2.8 19.5h18.4L12 4ZM12 10v4.5M12 17v.1',
+  '⭐': 'm12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z',
+  '📊': 'M5 20V11M12 20V4M19 20v-6',
+  '📋': 'M8 6h12M8 12h12M8 18h12M4 6v.1M4 12v.1M4 18v.1',
+};
+const Sign = ({ mark }) => (
+  <span className="vmx-sign" aria-hidden="true">
+    <i>{mark}</i>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={SIGNS[mark.replace('\uFE0F', '')]} /></svg>
+  </span>
+);
 
 // Wrap occurrences of `query` in plain `text` with a <mark> element.
 // Case-insensitive, returns the original string when no match (so
@@ -90,6 +111,7 @@ export function RichText({ text, highlight }) {
       {parts.map((p, i) => {
         if (!p) return null;
         if (p === '\n') return <br key={i} />;
+        if (SIGNS[p.replace('\uFE0F', '')]) return <Sign key={i} mark={p} />;
         if (p.length >= 4 && p.startsWith('**') && p.endsWith('**')) {
           // Inherit color from parent so the bold stays readable on
           // dark/selected backgrounds (e.g. selected MCQ option)

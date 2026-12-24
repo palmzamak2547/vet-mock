@@ -99,7 +99,7 @@ test('an incomplete fill-in opens the submit warning in instant-feedback practic
   });
   await page.goto('/app');
   await page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ }).click();
-  await page.getByRole('button', { name: /^(ส่งข้อสอบ ✓|ดูผลลัพธ์ →)$/ }).click();
+  await page.getByRole('button', { name: /^(ส่งข้อสอบ →|ดูผลลัพธ์ →)$/ }).click();
   await expect(page.getByRole('heading', { name: 'ส่งข้อสอบ?' })).toBeVisible({ timeout: 3_000 });
   await expect(page.getByText('มี 1 ข้อที่ยังเติมไม่ครบทุกช่อง')).toBeVisible();
 });
@@ -194,7 +194,7 @@ test('a blank question keeps the submit check, and the result offers it again', 
   await setup(context);
   await openPractice(page);
   await play(page, 'rrrws');
-  await page.getByRole('button', { name: 'ส่งข้อสอบ ✓', exact: true }).click();
+  await page.getByRole('button', { name: 'ส่งข้อสอบ →', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'ส่งข้อสอบ?' });
   await expect(dialog).toContainText('ยังไม่ได้ตอบอีก 1 ข้อ');
   await dialog.getByRole('button', { name: 'ส่งข้อสอบ', exact: true }).click();

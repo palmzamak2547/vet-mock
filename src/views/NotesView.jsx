@@ -320,7 +320,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
     return (
       <>
         <BackBar onBack={goBack || goHome} label={goBack ? backLabel : 'หน้าแรก'} />
-        <div className="vmx-hero"><h1>กำลังเปิด <em>โน้ต</em></h1></div>
+        <div className="vmx-hero"><h1>กำลังเปิด<em>โน้ต</em></h1></div>
         <div className="vmx-config-panel" role="status" aria-live="polite">
           <Mochi state="loading" size={36} animate slot="loading" className="vmx-status-mochi" /><MotionLoader label="กำลังโหลดสรุปบทเรียน" />
           กำลังโหลดเฉพาะวิชา {subjectMeta?.name || subject}…
@@ -350,7 +350,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
     return (
       <>
         <BackBar onBack={goBack || goHome} label={goBack ? backLabel : 'หน้าแรก'} />
-        <div className="vmx-hero"><h1>ทวน <em>เนื้อหา</em></h1></div>
+        <div className="vmx-hero"><h1>ทวน<em>เนื้อหา</em></h1></div>
         <div className="vmx-empty"><Mochi state="curious" size={52} slot="empty" className="vmx-empty-mochi" />ยังไม่มีโน้ตสำหรับวิชานี้</div>
         <div className="vmx-btn-row">
           <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
@@ -363,7 +363,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
     <>
       <BackBar onBack={goBack || goHome} label={goBack ? backLabel : 'หน้าแรก'} subtitle={`${subjectMeta?.icon || ''} ${subjectMeta?.name || ''}`} />
       <div className="vmx-hero">
-        <h1>ทวน <em>เนื้อหา</em></h1>
+        <h1>ทวน<em>เนื้อหา</em></h1>
         <p>
           {subjectMeta?.icon} {subjectMeta?.name} — เนื้อหาจากสไลด์เลกเชอร์ปี 2569 และสรุปรุ่นพี่ โดยระบุแหล่งที่มาในแต่ละส่วน
         </p>

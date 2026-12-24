@@ -1,7 +1,7 @@
 /* The voice settings (VoiceSettings.jsx): one small dialog, tokens only, so
    light, dark and every theme follow. Thai headings at line-height 1.2. */
 .vmx-voice-sheet { max-width: 460px; padding: 22px 22px 16px; }
-.vmx-modal h2.vmx-voice-title { margin: 0; font-size: 22px; line-height: 1.2; letter-spacing: 0; }
+.vmx-modal h2.vmx-voice-title { margin: 0; font-size: 22px; line-height: var(--lh-heading); letter-spacing: 0; }
 .vmx-voice-lead { margin: 6px 0 14px; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
 
 .vmx-voice-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
@@ -12,7 +12,7 @@
 }
 .vmx-voice-preset:hover { border-color: var(--clr-ink-soft); }
 .vmx-voice-preset.is-on { border-color: var(--clr-ocean); box-shadow: inset 0 0 0 1px var(--clr-ocean); background: var(--clr-surface); }
-.vmx-voice-preset-name { font-size: 15px; font-weight: 700; line-height: 1.2; }
+.vmx-voice-preset-name { font-size: 15px; font-weight: 700; line-height: var(--lh-heading); }
 .vmx-voice-preset-note { font-size: 14px; line-height: 1.35; color: var(--clr-ink-soft); }
 
 .vmx-voice-row { margin-bottom: 14px; }

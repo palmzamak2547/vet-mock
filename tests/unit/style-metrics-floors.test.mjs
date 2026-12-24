@@ -327,22 +327,23 @@ test('the cascade model reads the stylesheet it is testing', () => {
 
 // ── UI-03: Thai heading metrics ───────────────────────────────────────
 
-test('the hero h1 keeps Thai heading metrics (line-height >= 1.2, letter-spacing 0) at every width', () => {
+test('the hero h1 keeps Thai heading metrics (line-height >= 1.4, letter-spacing 0) at every width', () => {
   const h1 = chain('div', 'div.vmx-hero', 'h1');
   for (const env of [PHONE, DESKTOP]) {
-    const lh = computed(h1, 'line-height', env);
+    const lh = resolveVars(computed(h1, 'line-height', env));
     const ls = computed(h1, 'letter-spacing', env);
-    assert.ok(Number(lh) >= 1.2, `.vmx-hero h1 line-height ${lh} at ${env.width}px; the stacked marks of a wrapped Thai line need 1.2`);
+    assert.ok(Number(lh) >= 1.4, `.vmx-hero h1 line-height ${lh} at ${env.width}px; the stacked marks of a wrapped Thai line need 1.4`);
     assert.ok(ls === null || ls === '0' || ls === 'normal', `.vmx-hero h1 letter-spacing ${ls} at ${env.width}px; negative tracking squeezes Thai tone marks together`);
   }
 });
 
 test('a wrapped subject-card title on a phone leaves room between a below-vowel and the next line\'s tone mark', () => {
   // 16px at 1.2 is 3.2px of leading: the sara u under สุข touched the mai
-  // tho over เนื้อ. 1.35 gives 5.6px.
+  // tho over เนื้อ. 1.35 gave 5.6px; since 5.350.0 every
+  // heading has one line height, --lh-heading.
   const title = chain('div', 'div.vmx-subject-grid', 'button.vmx-subject-card', 'div.title');
-  const lh = computed(title, 'line-height', PHONE);
-  assert.ok(Number(lh) >= 1.35, `.vmx-subject-card .title line-height ${lh} at 390px`);
+  const lh = resolveVars(computed(title, 'line-height', PHONE));
+  assert.ok(Number(lh) >= 1.4, `.vmx-subject-card .title line-height ${lh} at 390px`);
   assert.equal(computed(title, 'font-size', PHONE), '16px', 'the phone title size moved; re-check the leading against it');
 });
 

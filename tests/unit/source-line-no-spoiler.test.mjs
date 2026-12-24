@@ -247,9 +247,9 @@ test('the topic screen calls past papers ข้อสอบเก่า, and Rev
   assert.match(topics, /เป็นข้อสอบเก่า \{ppPct\}%/);
   assert.match(topics, /title=\{`ข้อสอบเก่า \$\{ppCount\} จาก \$\{count\} ข้อ`\}/);
   assert.doesNotMatch(topics, /อิงแนวเดิม \{ppCount\}/);
-  // After a timed paper Review is the only place the full source shows.
+  // After a timed paper Review is the only place the full source shows: the card's own chip, its key shown.
   const review = readFileSync(new URL('../../src/views/ReviewView.jsx', import.meta.url), 'utf8');
-  assert.match(review, /q\.examOrigin && readableSource\(q\.examOrigin\)/);
+  assert.match(review, /<QSourceChip q=\{q\} revealed \/>/);
 });
 
 test('the question card hands the chip whether the key is on screen, and the data lint runs the same check', () => {
@@ -410,7 +410,7 @@ test('the caution chip shows with the key on every question type that reveals in
 
 test('the match board shows the caution with its first key, a whole set or one row', async () => {
   const { default: MatchDragDrop } = await fr.loadModule('src/components/MatchDragDrop.jsx', {
-    stubs: [{ match: '/lib/richtext\\.jsx$', contents: 'export function RichText({ text }) { return text ?? null; }' }],
+    stubs: [{ match: '/lib/richtext\\.jsx$', contents: 'export const TOKEN_RE = /\\n/g; export function RichText({ text }) { return text ?? null; }' }],
   });
   const q = QB.find((x) => x.type === 'match' && Array.isArray(x.pairs) && x.pairs.length > 1 && !x.bank);
   const marker = { type: 'span', props: { className: 'caution-marker', children: CAUTION_CHIP_TEXT } };
@@ -565,14 +565,13 @@ test('Review applies the same rule: major as the caution, minor as a note, the c
   // Right under the key, before the reason, the note editor and the topics.
   const keyRow = review.indexOf('<span className="k">เฉลย:</span>');
   assert.ok(keyRow > 0 && keyRow < start && start < explainAt, 'the caution sits between the key and the reason');
-  assert.ok(start < review.indexOf('<ReviewNoteEditor'), 'and before the note editor');
+  assert.ok(start < review.indexOf('<ReviewNote '), 'and before the note');
   // Beside the verdict badge too.
   const badge = review.indexOf("'✗ ผิด'");
   const cautionBadge = review.indexOf('className="vmx-review-caution-badge"');
   assert.ok(cautionBadge > badge && cautionBadge - badge < 400, 'the caution is named beside the verdict');
-  // Topics by their labels, never a slug.
-  assert.doesNotMatch(review, /#\{t\}/);
-  assert.match(review, /tagTopicLabels\(q\)\.map/);
+  // Topics by their labels, never a slug: the chip lists them.
+  assert.doesNotMatch(review, /#\{t\}|q\.tags/);
 });
 
 test('the spaced-repetition card shows the caution with its key', () => {

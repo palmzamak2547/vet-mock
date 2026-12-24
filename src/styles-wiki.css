@@ -124,7 +124,7 @@
 .vw-crumbs button { all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; color: var(--clr-ocean-text); }
 .vw-crumbs button:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; border-radius: 4px; }
 .vw-chapter { font-variant-numeric: lining-nums tabular-nums; }
-.vw-title { margin: 0; font-family: var(--vw-display); font-size: var(--vw-h1); font-weight: 600; line-height: 1.35; letter-spacing: 0; text-wrap: balance; }
+.vw-title { margin: 0; font-family: var(--vw-display); font-size: var(--vw-h1); font-weight: 600; line-height: var(--lh-heading); letter-spacing: 0; text-wrap: balance; }
 .vw-byline { margin: 10px 0 0; font-family: var(--vw-label); font-size: 15px; color: var(--clr-ink-soft); }
 .vw-dek { overflow-wrap: anywhere; margin: 18px 0 0; font-family: var(--vw-body); font-size: 17px; line-height: 1.76; color: var(--clr-ink); }
 /* An article with no checked point says so where the strip would be. */
@@ -214,7 +214,7 @@
    squeezing it to 85 px and five lines on a 320 px phone. */
 .vw-h2row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--clr-border); }
 .vw-h2row .vw-num { font-size: 19px; font-variant-numeric: oldstyle-nums; }
-.vw-h2 { flex: 1 1 60%; min-width: 0; margin: 0; font-family: var(--vw-display); font-size: var(--vw-step-2); font-weight: 600; line-height: 1.36; }
+.vw-h2 { flex: 1 1 60%; min-width: 0; margin: 0; font-family: var(--vw-display); font-size: var(--vw-step-2); font-weight: 600; line-height: var(--lh-heading); }
 .vw-anchor {
   all: unset; cursor: pointer; align-self: center; flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
@@ -360,7 +360,7 @@
 }
 .vw-volume-cover-title { position: relative; font-family: var(--vw-display); font-size: 16px; font-weight: 600; line-height: 1.45; }
 .vw-volume-kicker { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0; font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
-.vw-volume-title { margin: 4px 0 0; font-family: var(--vw-display); font-size: var(--vw-step-2); font-weight: 600; line-height: 1.35; }
+.vw-volume-title { margin: 4px 0 0; font-family: var(--vw-display); font-size: var(--vw-step-2); font-weight: 600; line-height: var(--lh-heading); }
 .vw-volume-facts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 14px; padding: 0; list-style: none; font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); }
 .vw-volume-facts b { margin-right: 4px; font-family: 'Fraunces', serif; font-size: 17px; font-weight: 600; color: var(--clr-ink); font-variant-numeric: lining-nums tabular-nums; }
 .vw-volume-facts .is-conflict { color: var(--clr-rose-text); }
@@ -426,7 +426,7 @@
 .vw-book-title { position: relative; font-family: var(--vw-display); font-size: 17px; font-weight: 600; line-height: 1.45; }
 .vw-book-title > span { display: block; }
 .vw-featured-kicker { margin: 0; font-family: var(--vw-label); font-size: 14px; font-weight: 600; color: var(--clr-sage-text); }
-.vw-featured-title { margin: 6px 0 0; font-family: var(--vw-display); font-size: var(--vw-step-2); font-weight: 600; line-height: 1.35; }
+.vw-featured-title { margin: 6px 0 0; font-family: var(--vw-display); font-size: var(--vw-step-2); font-weight: 600; line-height: var(--lh-heading); }
 .vw-featured-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 14px; font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); }
 .vw-ranked-head { margin: 26px 0 6px; font-family: var(--vw-label); font-size: 15px; font-weight: 600; color: var(--clr-ink); }
 .vw-ranked { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--clr-border); }
@@ -783,7 +783,7 @@
   margin: 0 0 10px;
   font-family: var(--vw-display);
   font-size: 18px;
-  line-height: 1.2;
+  line-height: var(--lh-heading);
   letter-spacing: 0;
   color: var(--clr-ink);
 }

@@ -280,7 +280,7 @@ export default function RaceView({ goHome, setView, user, profile, selectedYear 
     return (
       <>
         <BackBar onBack={goHome} label="หน้าแรก" />
-        <div className="vmx-hero"><h1>แข่งกับ <em>เพื่อน</em></h1><p>ทำข้อสอบพร้อมกัน สร้างรหัสห้องหรือใส่รหัสจากเพื่อน</p></div>
+        <div className="vmx-hero"><h1>แข่งกับ<em>เพื่อน</em></h1><p>ทำข้อสอบพร้อมกัน สร้างรหัสห้องหรือใส่รหัสจากเพื่อน</p></div>
         <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', marginBottom: 18 }}>
           <button className="vmx-btn vmx-btn-primary" onClick={createRace} disabled={busy} style={{ padding: '14px 20px' }}>
             สร้างห้องแข่งใหม่
@@ -297,7 +297,7 @@ export default function RaceView({ goHome, setView, user, profile, selectedYear 
     return (
       <>
         <BackBar onBack={leaveWaitingRoom} label={isHost ? 'ปิดห้อง' : 'ออกจากห้อง'} />
-        <div className="vmx-hero"><h1>รหัส <em>ห้องแข่ง</em></h1></div>
+        <div className="vmx-hero"><h1>รหัส<em>ห้องแข่ง</em></h1></div>
         <div style={{ padding: 24, borderRadius: 12, background: 'var(--clr-surface-2)', textAlign: 'center', marginBottom: 16 }}>
           <div style={{ fontSize: 44, letterSpacing: '0.18em', fontFamily: 'var(--vmx-mono)', fontWeight: 700, color: 'var(--clr-sage-text)' }}>{code}</div>
           <div style={{ marginTop: 10, fontSize: 14, color: 'var(--clr-ink-soft)' }}>ส่งรหัสนี้ให้เพื่อน ทุกคนต้องเข้าห้องก่อนเริ่ม</div>
@@ -394,7 +394,7 @@ export default function RaceView({ goHome, setView, user, profile, selectedYear 
     return (
       <>
         <BackBar onBack={goHome} label="หน้าแรก" subtitle={`ห้อง ${code} จบแล้ว`} />
-        <div className="vmx-hero"><h1>ผลการ <em>แข่ง</em></h1><p>เวลา: {fmtMs(elapsed)}, ตอบถูก {correct}/{questions.length} ข้อ</p></div>
+        <div className="vmx-hero"><h1>ผลการ<em>แข่ง</em></h1><p>เวลา: {fmtMs(elapsed)}, ตอบถูก {correct}/{questions.length} ข้อ</p></div>
         <p>เรียงผู้ที่ตอบครบก่อน แล้วเรียงคะแนนเท่ากันด้วยเวลาที่ใช้ สมาชิกที่ยังไม่จบจะแสดงสถานะไว้</p>
         {error && <p role="alert">{error}</p>}
         <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>

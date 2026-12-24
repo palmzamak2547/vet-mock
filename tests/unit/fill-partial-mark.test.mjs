@@ -21,5 +21,7 @@ test('the verdict panel takes the partly-right colour for a partial result', () 
   assert.match(card, /\$\{ok \? 'is-ok' : partial \? 'is-part' : 'is-no'\}/);
   const at = css.indexOf('.vmx-instant-feedback.is-part {');
   assert.ok(at > 0, 'no rule for the partial panel');
-  assert.match(css.slice(at, css.indexOf('}', at)), /border-left: 4px solid var\(--clr-part\);/);
+  assert.match(css.slice(at, css.indexOf('}', at)), /--verdict: var\(--clr-part\);/);
+  const panel = css.slice(css.indexOf('.vmx-instant-feedback {'));
+  assert.match(panel.slice(0, panel.indexOf('}')), /border-top: 3px solid var\(--verdict\);/);
 });

@@ -194,7 +194,7 @@
   color: var(--clr-sage-text);
   font-size: var(--text-sm);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: var(--lh-heading);
   letter-spacing: 0;
 }
 

@@ -64,7 +64,7 @@ export default function LeaderboardView({ user, goHome, selectedYear, setView })
       <BackBar onBack={goHome} label="หน้าแรก" mochi={false} />
       <div className="vmx-hero">
         <Mochi state="happy" size={44} slot="page-intro" className="vmx-hero-mochi" />
-        <h1>อันดับคะแนน <em>รวม</em></h1>
+        <h1>อันดับคะแนน<em>รวม</em></h1>
         <p>
           {yearScope === 'current' && Number.isFinite(selectedYear)
             ? <>เฉพาะปี {selectedYear} เทียบกับเพื่อนรุ่นเดียวกัน</>

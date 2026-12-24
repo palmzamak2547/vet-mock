@@ -303,7 +303,7 @@ export default function HandwritingInput({ onText, maxChars = 1000 }) {
   if (!open) {
     return (
       <button type="button" className="vmx-hand-toggle" onPointerDown={prefetchInk} onFocus={prefetchInk} onClick={() => { setOpen(true); setStatus(''); }}>
-        <NavIcon name="pen" size={15} /> เขียนมือแทนพิมพ์ (นิ้ว ปากกา Apple Pencil หรือถ่ายรูปที่เขียนบนกระดาษ)
+        <NavIcon name="pen" size={18} /> เขียนด้วยมือหรือถ่ายรูป
       </button>
     );
   }

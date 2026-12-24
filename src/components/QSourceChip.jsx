@@ -105,15 +105,7 @@ export default function QSourceChip({ q, revealed = false }) {
   return (
     // The page's face, not mono: the line opens with Thai ("ที่มา:") and
     // mono has no Thai glyphs.
-    <div style={{
-      marginTop: 14,
-      padding: '0 12px',
-      borderRadius: 10,
-      background: 'rgba(74, 107, 74, 0.04)',
-      border: '1px solid var(--clr-border)',
-      fontSize: 14,
-      color: 'var(--clr-ink-soft)',
-    }}>
+    <div className="vmx-qsource">
       {/* A class, not an inline all:unset (which reset the very rules the
           control needs): the 44px floor, a focus ring, and a line icon in
           place of the 📚 emoji. */}
@@ -127,13 +119,13 @@ export default function QSourceChip({ q, revealed = false }) {
         <NavIcon name="book" size={16} />
         {/* With a paper tag the line wraps instead of cutting: on a phone the
             cut fell before the paper's name, and the tag then corrected a
-            word nobody could see. */}
+            word nobody could see. Opened, the line says all of it. */}
         <span style={{
           flex: 1,
           minWidth: 0,
           overflow: 'hidden',
           textOverflow: 'ellipsis',
-          whiteSpace: paperTag ? 'normal' : 'nowrap',
+          whiteSpace: open || paperTag ? 'normal' : 'nowrap',
           letterSpacing: 0,
         }}>
           ที่มา: {summary}
@@ -147,29 +139,18 @@ export default function QSourceChip({ q, revealed = false }) {
       </button>
 
       {expanded && (
-        <div style={{ margin: '0 0 10px', paddingTop: 10, borderTop: '1px dashed var(--clr-border)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div className="vmx-qsource-body">
           {eligibleCitation && (
-            <div style={{ padding: 8, borderRadius: 6, background: 'rgba(74, 107, 74, 0.12)', border: '1px solid var(--clr-sage)' }}>
-              {/* A new tab, like the recording moments below: the chip shows
-                  in exam mode, and a same-tab link pulled the student out of
-                  the question they were on. */}
-              <a
-                href={eligibleCitation.url}
-                target="_blank"
-                rel="noopener"
-                title="เปิดบทความใน VetWiki ในแท็บใหม่"
-                style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
-              >
-                {/* The title is the link. The page and anchor ids behind it
-                    are the wiki's own addressing, not something to read. */}
-                <Row label="อ้างอิง VetWiki" value={eligibleCitation.title} icon="🔗" iconColor="var(--clr-sage)" />
-              </a>
-            </div>
+            // A new tab, like the recording moments below: the chip shows
+            // in exam mode, and a same-tab link pulled the student out of
+            // the question they were on. The title is the link: the page and
+            // anchor ids behind it are the wiki's own addressing.
+            <a href={eligibleCitation.url} target="_blank" rel="noopener" title="เปิดบทความใน VetWiki ในแท็บใหม่" style={{ color: 'inherit' }}>
+              <Row label="อ้างอิง VetWiki" value={eligibleCitation.title} icon="link" />
+            </a>
           )}
           {!eligibleCitation && hasDisplayableWikiRefs && displayableWikiRefs.map((ref, idx) => (
-            <div key={idx} style={{ padding: 8, borderRadius: 6, background: 'rgba(74, 107, 74, 0.08)', border: '1px solid var(--clr-border)' }}>
-              <Row label="ข้อมูลอ้างอิง Wiki" value={ref.label} icon="🔗" iconColor="var(--clr-sage)" />
-            </div>
+            <Row key={idx} label="อ้างอิง VetWiki" value={ref.label} icon="link" />
           ))}
           {/* Labels as ReviewView words them. Both fields render through
               humanSource: they store "7XyI0SjnuBA [12:34]" and the student
@@ -182,13 +163,13 @@ export default function QSourceChip({ q, revealed = false }) {
           {/* With a references list below, the line leaves its bare addresses to the list. */}
           {verifiedLine(q) && (
             // The label already says ตรวจกับ: a bank line that opens with it would say it twice.
-            <Row label="ตรวจกับ" value={readable(humanSource(verifiedLine(q)).replace(/^ตรวจกับ\s*/, ''))} icon="✓" iconColor="var(--clr-sage)" />
+            <Row label="ตรวจกับ" value={readable(humanSource(verifiedLine(q)).replace(/^ตรวจกับ\s*/, ''))} />
           )}
           {/* Each cited moment of a recording opens that clip at that second.
               A new tab, so the question the student is on stays where it is. */}
           {moments.map((clip) => (
             <div key={clip.videoId} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, fontSize: 14 }}>
-              <span style={{ color: 'var(--clr-ink)' }}>▶ {clip.session}</span>
+              <span style={{ color: 'var(--clr-ink)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><NavIcon name="play" size={14} /> {clip.session}</span>
               {clip.moments.map((m) => (
                 <a
                   key={m.seconds}
@@ -292,22 +273,12 @@ function momentsByClip(q) {
   return clips;
 }
 
-function Row({ label, value, icon, iconColor }) {
+function Row({ label, value, icon }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, lineHeight: 1.5 }}>
-      {icon && (
-        <span style={{ flex: '0 0 auto', color: iconColor || 'inherit', fontSize: 14 }}>
-          {icon}
-        </span>
-      )}
-      {/* The labels are Thai now: no uppercasing, and no tracking, which
-          pulls Thai tone marks away from their consonants. */}
-      <span style={{ flex: '0 0 auto', minWidth: 60, color: 'var(--clr-ink-soft)', fontSize: 14, letterSpacing: 0 }}>
-        {label}
-      </span>
-      <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere', color: 'var(--clr-ink)', fontFamily: 'inherit', fontSize: 14 }}>
-        {value}
-      </span>
+    <div className="vmx-qsource-row">
+      {icon && <NavIcon name={icon} size={16} />}
+      <span className="l">{label}</span>
+      <span className="v">{value}</span>
     </div>
   );
 }

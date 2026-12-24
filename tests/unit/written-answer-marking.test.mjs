@@ -5,7 +5,7 @@
 // O-022. The essay box was 14 px, so an iPhone zoomed the page the moment a
 // student tapped into it mid-set. The penalty notes after the word count and
 // the self-marked score chip each set their comma off from the word before
-// it ("words , −2 pts", "/ 15 , 60%").
+// it ("words , −2 pts", "/ 15 , 60%"); since 5.350.0 the count reads in Thai.
 //
 // O-283. SmartGrader keeps its ticks and the prediction in localStorage, and
 // both writes sat in empty catches: in a private window or a full browser the
@@ -77,18 +77,17 @@ test('O-022: the essay box is 16 px, so a tap into it does not zoom an iPhone', 
   inst.unmount();
 });
 
-test('O-022: the penalty note follows the word count with the comma against the word', () => {
+test('O-022: over a limit, the word count says in Thai what it costs', () => {
   browser();
   const q = { id: 9, subject: 'engprof', type: 'essay', q: 'Summarise.', target_words: 150, soft_max_words: 180, hard_max_words: 200 };
-  for (const [words, note] of [[210, ', −2 pts (เกิน 200)'], [190, ', −1 pt (เกิน 180)']]) {
+  for (const [words, note] of [[210, 'หัก 2 คะแนน'], [190, 'หัก 1 คะแนน'], [170, null]]) {
     const inst = fr.mount(QuestionCard, {
       currentQ: q, currentAnswer: Array(words).fill('word').join(' '), answerCurrent: () => {}, isBookmarked: false,
       toggleBookmark: () => {}, note: '', onNoteChange: () => {}, showNote: false, setShowNote: () => {}, revealAnswer: false,
     });
-    const [penalty] = fr.findAll(inst.tree, (n) => n.type === 'span' && fr.textOf(n).startsWith(', −'));
-    assert.ok(penalty, `${words} words: a penalty note is shown`);
-    assert.equal(fr.textOf(penalty), note);
-    assert.equal(styleOf(penalty).marginLeft, undefined, `${words} words: nothing sets the comma off from "words"`);
+    const [penalty] = fr.findAll(inst.tree, (n) => n.type === 'span' && /^ หัก \d คะแนน$/.test(fr.textOf(n)));
+    assert.equal(penalty ? fr.textOf(penalty).trim() : null, note, `${words} words`);
+    assert.match(fr.textOf(inst.tree), new RegExp(`${words}\\s*จาก 150 คำ`));
     inst.unmount();
   }
 });
