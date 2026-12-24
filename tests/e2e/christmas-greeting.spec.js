@@ -3,7 +3,7 @@ import { test, expect } from './fixtures.js';
 // The season on Home (components/christmas/WinterNight.jsx): one picture, a bulb on its tree for every question done
 // today. Until 5.349.0 a welcome card and a banner stood here, and the first study tool of a phone was 900 px down.
 
-async function openHome(page, { width, height, done = 0, query = '?season=christmas' }) {
+async function openHome(page, { width, height, done = 0, query = '?season=christmas', waitUntil = 'load' }) {
   await page.setViewportSize({ width, height });
   await page.addInitScript((count) => {
     if (sessionStorage.getItem('winter-fixture')) return;
@@ -14,7 +14,7 @@ async function openHome(page, { width, height, done = 0, query = '?season=christ
     localStorage.setItem('vmx-consent', JSON.stringify('essential'));
     localStorage.setItem('vmx-history', JSON.stringify(Array.from({ length: count }, (_, i) => ({ date: Date.now() - i * 1000, questionId: `winter-${i}`, subject: 'epidem', year: 5, correct: true }))));
   }, done);
-  await page.goto(`/app${query}`);
+  await page.goto(`/app${query}`, { waitUntil });
 }
 
 const night = (page) => page.getByRole('region', { name: 'ภาพคริสต์มาส' });
@@ -54,7 +54,8 @@ test('nothing moves when the picture arrives late, and nothing falls over the pa
   let release;
   const held = new Promise((ok) => { release = ok; });
   await page.route(/\/assets\/WinterNight-[^/]*\.js/, async (route) => { await held; await route.continue(); });
-  await openHome(page, { width: 390, height: 844 });
+  // Asked for before the page's load event, the held file holds that event too: waiting for it would wait for ever.
+  await openHome(page, { width: 390, height: 844, waitUntil: 'commit' });
   const tile = page.locator('.vmx-quick-tile').first();
   await expect(tile).toBeVisible();
   await expect(page.locator('.vmx-night-slot')).toBeVisible();
