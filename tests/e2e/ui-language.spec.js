@@ -95,8 +95,9 @@ function wordsOutOfPlace() {
       if (keeps(left.parentElement) || keeps(right.parentElement)) continue;
       const a = glyph(left, left.nodeValue.length - 1);
       const b = glyph(right, 0);
-      // Drawn apart (another line, a chip's padding, a gap) is not run together.
-      if (!a.width || !b.width || Math.abs(a.top - b.top) > a.height / 2 || b.left - a.right > 2) continue;
+      // Drawn apart (another line, a chip's padding, a gap) is not run together; nor is the bar that floats over the
+      // page beside a line of it that happens to stand at the bar's height.
+      if (!a.width || !b.width || Math.abs(a.top - b.top) > a.height / 2 || Math.abs(b.left - a.right) > 2) continue;
       const word = left.nodeValue.match(/[A-Za-z]+$/)[0] + right.nodeValue.match(/^[A-Za-z]+/)[0];
       if (!/^(VetMock|VetWiki)$/.test(word)) found.add(`run together: ${left.nodeValue.trim().slice(-30)}|${right.nodeValue.trim().slice(0, 30)}`);
     }

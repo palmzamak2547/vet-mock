@@ -8,7 +8,7 @@
 //   • FECAVA / WSAVA guidelines
 //   • Thai veterinary pharmacology textbooks
 //
-// ⚠️ IMPORTANT: Doses are reference ranges only. Always verify
+// IMPORTANT: Doses are reference ranges only. Always verify
 // with current prescribing information, local regulations, and
 // patient-specific factors (renal/hepatic function, age, breed,
 // concurrent medications). The calculator is a study aid, NOT
@@ -82,7 +82,8 @@ export const VET_DRUGS = [
     speciesMax: { cat: 5 },
     route: 'PO/SC', freq: 'q24h',
     indication: 'Complicated UTI, prostatitis, deep pyoderma',
-    note: '⚠️ Cat: >5 mg/kg may cause acute retinopathy; max 5 mg/kg/day. Avoid in young (<12 mo dog, <8 mo giant breed); cartilage damage',
+    warn: true,
+    note: 'Cat: >5 mg/kg may cause acute retinopathy; max 5 mg/kg/day. Avoid in young (<12 mo dog, <8 mo giant breed); cartilage damage',
   },
   {
     id: 'marbofloxacin', generic: 'Marbofloxacin',
@@ -129,7 +130,8 @@ export const VET_DRUGS = [
     doseLo: 2, doseHi: 4.4, unit: 'mg/kg',
     route: 'PO/SC', freq: 'q12-24h (2 mg/kg q12h or 4 mg/kg q24h)',
     indication: 'OA pain, post-op analgesia',
-    note: '⚠️ DO NOT USE IN CATS. COX-2 selective. Monitor liver enzymes (Labrador retrievers predisposed to hepatopathy)',
+    warn: true,
+    note: 'DO NOT USE IN CATS. COX-2 selective. Monitor liver enzymes (Labrador retrievers predisposed to hepatopathy)',
   },
   {
     id: 'meloxicam', generic: 'Meloxicam',
@@ -139,7 +141,8 @@ export const VET_DRUGS = [
     speciesMax: { cat: 0.05 },
     route: 'PO/SC/IV', freq: 'Dog: 0.1 mg/kg q24h; Cat: single 0.2 mg/kg SC then 0.05 mg/kg PO q24h',
     indication: 'OA pain, post-op, acute pain',
-    note: '⚠️ Cat: 0.1 mg/kg SC single dose, then 0.05 mg/kg PO q24h. Do NOT exceed 0.05 mg/kg/day PO in cats. Acute renal failure risk in dehydrated patients',
+    warn: true,
+    note: 'Cat: 0.1 mg/kg SC single dose, then 0.05 mg/kg PO q24h. Do NOT exceed 0.05 mg/kg/day PO in cats. Acute renal failure risk in dehydrated patients',
   },
   {
     id: 'firocoxib', generic: 'Firocoxib',
@@ -224,7 +227,8 @@ export const VET_DRUGS = [
     doseLo: 0.006, doseHi: 0.3, unit: 'mg/kg',
     route: 'PO/SC', freq: 'q30d (heartworm preventive) or single (demodicosis)',
     indication: 'Heartworm prevention (0.006 mg/kg), Demodex (0.3-0.6 mg/kg)',
-    note: '⚠️ MDR1 mutation (Collies, Australian Shepherds, etc.): DO NOT use high doses (>0.1 mg/kg); neurotoxicity risk. Cat: sensitive; use cat-specific products',
+    warn: true,
+    note: 'MDR1 mutation (Collies, Australian Shepherds, etc.): DO NOT use high doses (>0.1 mg/kg); neurotoxicity risk. Cat: sensitive; use cat-specific products',
   },
   {
     id: 'milbemycin', generic: 'Milbemycin oxime',
@@ -271,7 +275,8 @@ export const VET_DRUGS = [
     doseLo: 0.2, doseHi: 0.3, unit: 'mg/kg',
     route: 'PO', freq: 'q12h (1 hr before food)',
     indication: 'CHF from DCM or MMVD (ACVIM Stage B2-C)',
-    note: '⚠️ NOT for cats (off-label, limited data). Positive inotrope + vasodilator. Give on empty stomach',
+    warn: true,
+    note: 'NOT for cats (off-label, limited data). Positive inotrope + vasodilator. Give on empty stomach',
   },
   {
     id: 'enalapril', generic: 'Enalapril',
@@ -389,7 +394,7 @@ export const VET_DRUGS = [
     doseLo: 1.25, doseHi: 2.5, unit: 'fixed', fixedUnit: 'mg/cat',
     route: 'PO', freq: 'q12h',
     indication: 'Feline hyperthyroidism',
-    note: 'Start 1.25-2.5 mg/cat q12h (fixed dose, not per kg); adjust on T4. Transdermal gel available (compounded). ⚠️ Monitor CBC (agranulocytosis)',
+    note: 'Start 1.25-2.5 mg/cat q12h (fixed dose, not per kg); adjust on T4. Transdermal gel available (compounded). Monitor CBC (agranulocytosis)',
   },
   {
     id: 'insulin-glargine', generic: 'Insulin glargine',
@@ -409,7 +414,8 @@ export const VET_DRUGS = [
     perAnimalNoteOk: 'the 1 IU/cat figure is context; the per-kg dose is authoritative',
     route: 'SC', freq: 'q12h',
     indication: 'DM (long-acting basal insulin)',
-    note: '⚠️ ขนาดเริ่มต้นเท่านั้น — ปรับตามการตอบสนอง. Cat: 0.25 IU/kg (BG <360 mg/dL) หรือ 0.5 IU/kg (BG >360); ใช้ ideal body weight และแมวทั่วไปเริ่มที่ 1 IU/cat q12h. Dog: 0.25-0.5 IU/kg, มักใช้ NPH/lente มากกว่า. First-line for feline DM (remission protocol)',
+    warn: true,
+    note: 'ขนาดเริ่มต้นเท่านั้น — ปรับตามการตอบสนอง. Cat: 0.25 IU/kg (BG <360 mg/dL) หรือ 0.5 IU/kg (BG >360); ใช้ ideal body weight และแมวทั่วไปเริ่มที่ 1 IU/cat q12h. Dog: 0.25-0.5 IU/kg, มักใช้ NPH/lente มากกว่า. First-line for feline DM (remission protocol)',
   },
   {
     id: 'trilostane', generic: 'Trilostane',
@@ -418,7 +424,7 @@ export const VET_DRUGS = [
     doseLo: 1, doseHi: 2, unit: 'mg/kg',
     route: 'PO', freq: 'q12-24h',
     indication: 'Pituitary-dependent hyperadrenocorticism (Cushing)',
-    note: 'Start 1 mg/kg q12h; monitor ACTH stim; ⚠️ adrenal necrosis risk if overdosed',
+    note: 'Start 1 mg/kg q12h; monitor ACTH stim; adrenal necrosis risk if overdosed',
   },
 
   // ── Anticonvulsants ──────────────────────────────────────
@@ -429,7 +435,7 @@ export const VET_DRUGS = [
     doseLo: 2, doseHi: 3, unit: 'mg/kg',
     route: 'PO/IV', freq: 'q12h',
     indication: 'Idiopathic epilepsy, seizure control',
-    note: 'Monitor liver enzymes + serum level (therapeutic 15-40 µg/mL). ⚠️ Cat: hepatotoxicity risk higher',
+    note: 'Monitor liver enzymes + serum level (therapeutic 15-40 µg/mL). Cat: hepatotoxicity risk higher',
   },
   {
     id: 'levetiracetam', generic: 'Levetiracetam',
@@ -447,7 +453,8 @@ export const VET_DRUGS = [
     doseLo: 0.5, doseHi: 1, unit: 'mg/kg',
     route: 'IV/rectal', freq: 'q4-6h or as needed',
     indication: 'Status epilepticus, cluster seizures, muscle relaxation',
-    note: '⚠️ ตัวเลขนี้คือขนาด IV สำหรับ status epilepticus (0.5-1 mg/kg) ทำซ้ำได้ถึง 3 ครั้ง ห่างกัน 5-10 นาที. ทางทวารหนัก (ไม่มีเส้น) ใช้ 1-2 mg/kg เพราะดูดซึมได้น้อยกว่า — อย่าใช้ตัวเลขทางทวารหนักฉีดเข้าเส้น. ⚠️ Cat: diazepam ชนิดกินทำให้ตับตายได้ ใช้ IV/rectal เท่านั้น',
+    warn: true,
+    note: 'ตัวเลขนี้คือขนาด IV สำหรับ status epilepticus (0.5-1 mg/kg) ทำซ้ำได้ถึง 3 ครั้ง ห่างกัน 5-10 นาที. ทางทวารหนัก (ไม่มีเส้น) ใช้ 1-2 mg/kg เพราะดูดซึมได้น้อยกว่า — อย่าใช้ตัวเลขทางทวารหนักฉีดเข้าเส้น. Cat: diazepam ชนิดกินทำให้ตับตายได้ ใช้ IV/rectal เท่านั้น',
   },
 
   // ── Anesthetics / Sedatives ──────────────────────────────
@@ -458,7 +465,8 @@ export const VET_DRUGS = [
     doseLo: 0.005, doseHi: 0.02, unit: 'mg/kg',
     route: 'IV/IM', freq: 'single dose',
     indication: 'Sedation, premedication, procedural sedation',
-    note: '⚠️ สุนัข: ฉลาก Dexdomitor คิดตามพื้นที่ผิว (750 µg/m² IV, 1000 µg/m² IM) ไม่ใช่ต่อ กก. — คิดต่อ กก. จะเกินขนาดในสุนัขตัวเล็ก. คลินิกทั่วไป 0.005-0.01 IV, 0.01-0.02 IM. Cat: ฉลาก 0.04 mg/kg IM (preanaesthetic, ร่วมกับ ketamine) สูงกว่าช่วงที่คำนวณไว้. α2-agonist; แก้ฤทธิ์ด้วย atipamezole (ปริมาตรเท่ากัน)',
+    warn: true,
+    note: 'สุนัข: ฉลาก Dexdomitor คิดตามพื้นที่ผิว (750 µg/m² IV, 1000 µg/m² IM) ไม่ใช่ต่อ กก. — คิดต่อ กก. จะเกินขนาดในสุนัขตัวเล็ก. คลินิกทั่วไป 0.005-0.01 IV, 0.01-0.02 IM. Cat: ฉลาก 0.04 mg/kg IM (preanaesthetic, ร่วมกับ ketamine) สูงกว่าช่วงที่คำนวณไว้. α2-agonist; แก้ฤทธิ์ด้วย atipamezole (ปริมาตรเท่ากัน)',
   },
   {
     id: 'ketamine', generic: 'Ketamine',
@@ -467,7 +475,8 @@ export const VET_DRUGS = [
     doseLo: 2, doseHi: 5, unit: 'mg/kg',
     route: 'IV', freq: 'single dose',
     indication: 'Induction (IV), sedation (IM combo), CRI analgesia',
-    note: '⚠️ ตัวเลขนี้คือขนาด IV สำหรับ induction (งานศึกษารายงาน 1-4.5 mg/kg) — ทาง IM ใช้ 5-10 mg/kg เพราะดูดซึมได้น้อยกว่า อย่าใช้ตัวเลข IM ฉีดเข้าเส้น. ห้ามให้เดี่ยว ๆ ต้องร่วมกับ benzodiazepine หรือ α2-agonist เสมอ (ไม่งั้นชักเกร็ง ตาเปิดค้าง)',
+    warn: true,
+    note: 'ตัวเลขนี้คือขนาด IV สำหรับ induction (งานศึกษารายงาน 1-4.5 mg/kg) — ทาง IM ใช้ 5-10 mg/kg เพราะดูดซึมได้น้อยกว่า อย่าใช้ตัวเลข IM ฉีดเข้าเส้น. ห้ามให้เดี่ยว ๆ ต้องร่วมกับ benzodiazepine หรือ α2-agonist เสมอ (ไม่งั้นชักเกร็ง ตาเปิดค้าง)',
   },
   {
     id: 'propofol', generic: 'Propofol',
@@ -476,7 +485,8 @@ export const VET_DRUGS = [
     doseLo: 2, doseHi: 4, unit: 'mg/kg',
     route: 'IV', freq: 'to effect (induction)',
     indication: 'Anesthetic induction, short procedures, CRI',
-    note: '⚠️ ให้ช้า ๆ จนได้ผล (to effect) ไม่ใช่ฉีดตามตัวเลขรวดเดียว. ตัวเลขนี้คือผู้ป่วยที่ได้ premed แล้ว (2-4 mg/kg; ต่ำถึง 2.1 เมื่อได้ opioid+acepromazine). ไม่ได้ premed ต้องใช้มากกว่า ~6-8 mg/kg. ⚠️ Cat: ให้ซ้ำหลายครั้งหรือ CRI นาน → Heinz body anemia',
+    warn: true,
+    note: 'ให้ช้า ๆ จนได้ผล (to effect) ไม่ใช่ฉีดตามตัวเลขรวดเดียว. ตัวเลขนี้คือผู้ป่วยที่ได้ premed แล้ว (2-4 mg/kg; ต่ำถึง 2.1 เมื่อได้ opioid+acepromazine). ไม่ได้ premed ต้องใช้มากกว่า ~6-8 mg/kg. Cat: ให้ซ้ำหลายครั้งหรือ CRI นาน → Heinz body anemia',
   },
   {
     id: 'acepromazine', generic: 'Acepromazine',
@@ -485,7 +495,7 @@ export const VET_DRUGS = [
     doseLo: 0.01, doseHi: 0.05, unit: 'mg/kg',
     route: 'PO/IV/IM/SC', freq: 'q6-8h PRN',
     indication: 'Sedation, premedication, anxiolytic',
-    note: 'Phenothiazine; long duration (4-8 hr). ⚠️ Boxers sensitive. May cause penile prolapse in stallions; hypotension risk',
+    note: 'Phenothiazine; long duration (4-8 hr). Boxers sensitive. May cause penile prolapse in stallions; hypotension risk',
   },
 
   // ── Respiratory / Antihistamine ──────────────────────────
@@ -525,7 +535,8 @@ export const VET_DRUGS = [
     doseLo: 0.5, doseHi: 2, unit: 'mg/kg',
     route: 'PO', freq: 'q12-24h (taper)',
     indication: 'Allergy, IMHA, IBD, CNS inflammation, lymphoma (protocol)',
-    note: '⚠️ Cat: use prednisolone NOT prednisone (cats cannot convert prednisone to prednisolone). Anti-inflammatory: 0.5-1 mg/kg/day; immunosuppressive: 2-4 mg/kg/day',
+    warn: true,
+    note: 'Cat: use prednisolone NOT prednisone (cats cannot convert prednisone to prednisolone). Anti-inflammatory: 0.5-1 mg/kg/day; immunosuppressive: 2-4 mg/kg/day',
   },
   {
     id: 'cyclosporine', generic: 'Cyclosporine',
@@ -543,7 +554,7 @@ export const VET_DRUGS = [
     doseLo: 10, doseHi: 20, unit: 'mg/kg',
     route: 'PO', freq: 'q12h',
     indication: 'IMHA, IMTP, immune-mediated disease (steroid-sparing)',
-    note: 'IMP dehydrogenase inhibitor; ⚠️ GI side effects common; monitor CBC',
+    note: 'IMP dehydrogenase inhibitor; GI side effects common; monitor CBC',
   },
 
   // ── Neurologic / Behavioral ──────────────────────────────
@@ -575,7 +586,8 @@ export const VET_DRUGS = [
     doseLo: 5, doseHi: 10, unit: 'mg/kg',
     route: 'PO', freq: 'q24h (pulse therapy)',
     indication: 'Dermatophytosis, systemic mycoses, Malassezia',
-    note: '⚠️ Cat: hepatotoxicity risk; use 5 mg/kg. Avoid concurrent antacids (needs acidic pH)',
+    warn: true,
+    note: 'Cat: hepatotoxicity risk; use 5 mg/kg. Avoid concurrent antacids (needs acidic pH)',
   },
   {
     id: 'fluconazole', generic: 'Fluconazole',
@@ -599,18 +611,18 @@ export const VET_DRUGS = [
 
 // ── Category groups for UI ─────────────────────────────────
 export const DRUG_CATEGORIES = [
-  { id: 'Antibiotics',         label: '💊 Antibiotics', icon: '🧫' },
-  { id: 'NSAIDs',              label: '🩹 NSAIDs', icon: '💢' },
-  { id: 'Analgesics',          label: '💉 Analgesics', icon: '🩺' },
-  { id: 'Antiparasitics',      label: '🪱 Antiparasitics', icon: '🐛' },
-  { id: 'Cardiovascular',      label: '❤️ Cardiovascular', icon: '🫀' },
-  { id: 'GI/Antiemetic',       label: '🤢 GI / Antiemetic', icon: '🤮' },
-  { id: 'Endocrine',           label: '🧪 Endocrine', icon: '🦋' },
-  { id: 'Anticonvulsants',     label: '⚡ Anticonvulsants', icon: '🧠' },
-  { id: 'Anesthetics',         label: '😴 Anesthetics/Sedatives', icon: '💤' },
-  { id: 'Antihistamine',       label: '🤧 Antihistamine', icon: '🤒' },
-  { id: 'Respiratory',         label: '🫁 Respiratory', icon: '🫁' },
-  { id: 'Immunosuppressants',  label: '🛡 Immunosuppressants', icon: '🛡️' },
-  { id: 'Behavioral',          label: '🧘 Behavioral', icon: '🧘' },
-  { id: 'Antifungals',         label: '🍄 Antifungals', icon: '🦠' },
+  { id: 'Antibiotics', label: 'Antibiotics' },
+  { id: 'NSAIDs', label: 'NSAIDs' },
+  { id: 'Analgesics', label: 'Analgesics' },
+  { id: 'Antiparasitics', label: 'Antiparasitics' },
+  { id: 'Cardiovascular', label: 'Cardiovascular' },
+  { id: 'GI/Antiemetic', label: 'GI / Antiemetic' },
+  { id: 'Endocrine', label: 'Endocrine' },
+  { id: 'Anticonvulsants', label: 'Anticonvulsants' },
+  { id: 'Anesthetics', label: 'Anesthetics/Sedatives' },
+  { id: 'Antihistamine', label: 'Antihistamine' },
+  { id: 'Respiratory', label: 'Respiratory' },
+  { id: 'Immunosuppressants', label: 'Immunosuppressants' },
+  { id: 'Behavioral', label: 'Behavioral' },
+  { id: 'Antifungals', label: 'Antifungals' },
 ];

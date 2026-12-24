@@ -28,7 +28,7 @@ test('what is typed survives a reload and a trip Home, and only the written opti
   await page.goto('/app/questions', { waitUntil: 'domcontentloaded' });
   await expect(page.getByLabel('ข้อความตัวเลือก C')).toHaveValue('30');
   // Leaving the form asks first, and the typing is still there after "keep typing".
-  await button(page, '← ยกเลิก').click();
+  await button(page, 'ยกเลิก').click();
   await button(page, 'พิมพ์ต่อ').click();
   await button(page, 'บันทึก').click();
   await expect(page.getByText('สุนัขมีฟันแท้กี่ซี่', { exact: true })).toBeInViewport();
@@ -65,7 +65,7 @@ test('the form opens at its top from far down the list, and the list comes back 
   await item.getByRole('button', { name: 'แก้', exact: true }).click();
   await expect(page.getByLabel('คำถาม', { exact: true })).toHaveValue('ข้อที่ 25');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-  await button(page, '← ยกเลิก').click();
+  await button(page, 'ยกเลิก').click();
   await expect(item).toBeInViewport();
 });
 

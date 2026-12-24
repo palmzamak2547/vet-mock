@@ -162,7 +162,6 @@ const VERDICT_VALUE = /\b(isCorrect|isCorrectAnswer|isPartial|scorePct|liveScore
 // Lines that read the accent next to such a word but paint no verdict,
 // each reviewed (12 Nov 2026) with its reason.
 const NOT_VERDICT_LINES = [
-  [/ContributeView\.jsx$/, /toast\.kind === 'ok'/, 'a save toast, not a judged answer'],
   [/SyncStatusNotice\.jsx$/, /online \?/, 'the connection state'],
   [/XpChip\.jsx$/, /background: 'var\(--clr-sage, #4a6b4a\)'/, 'the level progress bar'],
   [/ReadingChecklistView\.jsx$/, /function ProgressBar/, 'a reading progress bar'],

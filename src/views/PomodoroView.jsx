@@ -178,7 +178,7 @@ export default function PomodoroView({ goHome, backToRest = false }) {
           textAlign: 'center',
         }}
       >
-        🍅 จับเวลาโฟกัส
+        จับเวลาโฟกัส
       </h1>
 
       {/* Buddy selector: a pick here is the buddy on every screen */}

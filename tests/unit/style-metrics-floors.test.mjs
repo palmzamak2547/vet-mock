@@ -570,7 +570,7 @@ const THAI_LABELS = {
   'coach key': chain('div', 'span.vmx-coach-k'),
   'spaced-repetition interval': chain('div', 'button.vmx-sr-btn', 'div.sub'),
   'fill-in label': chain('div.vmx-question-card', 'label.vmx-fill-label'),
-  'calculator field label': chain('div', 'label.vmx-vetcalc-field-label'),
+  'calculator field label': chain('div.vmx-calc-field', 'label'),
   // The วิธีใช้ guide's text controls and the hint's link (night-b block).
   'guide back': chain('div', 'button.vmx-guide-back'),
   'guide go': chain('div', 'button.vmx-guide-go'),

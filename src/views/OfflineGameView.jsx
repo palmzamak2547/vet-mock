@@ -23,21 +23,12 @@ export default function OfflineGameView({ goBack, online, backToRest = false }) 
         <h1 style={{ margin: '0 0 4px', fontSize: 22 }}>เกมลูกไก่หนีเชื้อโรค</h1>
         <p style={{ margin: 0, fontSize: 14, color: 'var(--clr-ink-soft, #7a6f5e)' }}>
           {online
-            ? 'เกมสั้น ๆ ช่วงพัก กระโดดข้ามเชื้อ Salmonella มูลไก่ และเชื้อรา แล้วหมอบหลบแมลงวัน'
+            ? 'กระโดดข้ามเชื้อ Salmonella มูลไก่ และเชื้อรา'
             : 'ตอนนี้ใช้งานออฟไลน์อยู่ ลองเล่นเกมระหว่างรอเน็ตกลับมาก็ได้นะ'}
         </p>
       </div>
 
       <OfflineGame onClose={goBack} />
-
-      <div style={{ maxWidth: 600, margin: '24px auto 0', fontSize: 14, color: 'var(--clr-ink-soft, #7a6f5e)', lineHeight: 1.6 }}>
-        <strong style={{ color: 'var(--clr-ink, #3d3a36)' }}>วิธีเล่น</strong>
-        <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
-          <li>คอมพิวเตอร์: <code>Space</code> หรือ <code>↑</code> = กระโดด, <code>↓</code> = หมอบ, <code>Esc</code> = ปิด</li>
-          <li>มือถือ: แตะหน้าจอ = กระโดด</li>
-          <li>คะแนนสูงสุดเก็บไว้ในเครื่องนี้เท่านั้น</li>
-        </ul>
-      </div>
     </div>
   );
 }

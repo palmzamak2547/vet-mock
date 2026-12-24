@@ -90,6 +90,19 @@ test('Back on the sheet is its own popstate once, and a later one is the app\'s'
   assert.equal(leaveEntry(e), false, 'no entry left to go back through');
 });
 
+// The clinical calculator: a sheet, and a page of its own inside it. Back from the page closed the whole sheet.
+test('a page inside a sheet has its own entry: Back leaves the page and the sheet stays', () => {
+  const { win } = fakeWindow({ vmxView: 'home' });
+  globalThis.window = win;
+  const sheet = pushEntry();
+  const inside = pushEntry();
+  assert.equal(win.history.state.vmxCaseSheet, 2);
+  const onSheet = { vmxView: 'home', vmxCaseSheet: 1 };
+  assert.equal(ownPop(sheet, onSheet), false);
+  assert.equal(ownPop(inside, onSheet), true);
+  assert.equal(ownPop(sheet, { vmxView: 'home' }), true);
+});
+
 test('an open that failed takes its entry back, so the next Back is the page\'s own', async () => {
   const { win, app, here } = fakeWindow({ vmxView: 'practice' });
   globalThis.window = win;

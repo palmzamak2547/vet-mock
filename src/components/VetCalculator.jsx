@@ -1,744 +1,345 @@
 // ============================================================
-// VetCalculator — floating widget for clinical calculations
+// VetCalculator — the clinical calculator
 // ============================================================
-//
-// A small bottom-right floating button (🧮) opens a modal with
-// 5 tabs covering the formulas vet students hit most often:
-//
-//   • RER          — resting energy requirement (kcal/day)
-//   • Fluid        — total daily fluid (deficit + maintenance + ongoing)
-//   • Drug dose    — total mg from BW × mg/kg
-//   • Transfusion  — pRBC volume to raise PCV by N
-//   • DKA insulin  — regular insulin CRI rate (dog/cat)
-//
-// Lazy-loaded from App.jsx (VetCalculatorHost) so the modal and the drug
-// database stay out of the entry chunk until the first open. Self-contained — no external state, no API calls.
-// All formulas have a "Why" caption so users can verify the math
-// (and learn the formula instead of just plugging numbers).
+// A sheet with the animal and its weight on top, once for every sum. Under it the sums as tiles: the ones that
+// need nothing but the weight show their answer on the tile at once, the rest open a page of their own with the
+// sum written out in the student's numbers. The arithmetic is lib/vet-calc.js, so a test runs what the screen
+// shows. Loaded on the first open request (VetCalculatorHost in App.jsx); nothing here talks to a server.
 // ============================================================
 
-import { useState, useEffect, useMemo } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import '../styles-vetcalc.css';
-import { drugDose as computeDrugDose } from '../hooks/utils.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
-import { VET_DRUGS, DRUG_CATEGORIES } from '../data/vet-drug-database.js';
-import { fluidPlan, criPlan, CRI_EXAMPLE } from '../lib/vet-calc.js';
-import Caution from './Caution.jsx';
+import { useSheetDrag } from '../hooks/useSheetDrag.js';
+import { useBackCloses } from '../hooks/useBackCloses.js';
+import {
+  fluidPlan, criPlan, CRI_EXAMPLE, rer, dosePlan, transfusionPlan, insulinPlan, bsaPlan, UNITS, show,
+  BLOOD_ML_PER_KG, INSULIN_U_PER_KG_DAY, BSA_K,
+} from '../lib/vet-calc.js';
+import CloseButton from './CloseButton.jsx';
+import { Field, Answer, Slot, Note, Choice, Syringe } from './vetcalc/parts.jsx';
+import DrugShelf from './vetcalc/DrugShelf.jsx';
+import CalcIcon from './vetcalc/CalcIcon.jsx';
 
-const TABS = [
-  { id: 'rer',          label: 'RER',         icon: '🔥' },
-  { id: 'fluid',        label: 'Fluid',       icon: '💧' },
-  { id: 'drug',         label: 'Drug dose',   icon: '💊' },
-  { id: 'cri',          label: 'CRI rate',    icon: '⏱' },
-  { id: 'transfusion',  label: 'Transfusion', icon: '🩸' },
-  { id: 'dka',          label: 'DKA insulin', icon: '🍬' },
-  { id: 'bsa',          label: 'BSA (chemo)', icon: '🎗' },
-  { id: 'convert',      label: 'หน่วย',       icon: '🔁' },
-  { id: 'drugdb',       label: 'Drug DB',    icon: '💊' },
-];
+const ANIMALS = [{ id: 'dog', label: 'สุนัข' }, { id: 'cat', label: 'แมว' }];
+// The weight stays while the page is open, so a second look does not ask for it again.
+let kept = { bw: '', species: 'dog' };
 
-// Helpers — round to N decimals; never NaN-display
-const r = (n, d = 1) => (isFinite(n) ? +n.toFixed(d) : null);
-const fmt = (n, suffix = '') => (n === null || n === undefined ? '—' : `${n}${suffix}`);
+const n = (v) => parseFloat(v);
 
-// ── Resting Energy Requirement ─────────────────────────────────
-function RERTab() {
-  const [bw, setBw] = useState('');
-  const w = parseFloat(bw);
-  // Linear formula (30·BW + 70) is the workhorse for 2-30 kg.
-  // Allometric (70·BW^0.75) is more accurate for the extremes —
-  // show both so users can see when they diverge.
-  const linear = isFinite(w) && w > 0 ? r(30 * w + 70, 0) : null;
-  const allometric = isFinite(w) && w > 0 ? r(70 * Math.pow(w, 0.75), 0) : null;
+// ── Resting energy ─────────────────────────────────────────────
+const CURVE = { w: 320, h: 130, left: 38, right: 8, top: 10, bottom: 24, kg: 60, kcal: 2000 };
+const cx = (kg) => CURVE.left + ((CURVE.w - CURVE.left - CURVE.right) * Math.min(kg, CURVE.kg)) / CURVE.kg;
+const cy = (kcal) => CURVE.top + (CURVE.h - CURVE.top - CURVE.bottom) * (1 - Math.min(kcal, CURVE.kcal) / CURVE.kcal);
+const LINE = Array.from({ length: 60 }, (_, i) => i + 1);
+
+function EnergyCurve({ bw, at }) {
+  const path = (f) => LINE.map((kg) => `${cx(kg).toFixed(1)},${cy(f(kg)).toFixed(1)}`).join(' ');
   return (
-    <div>
-      <Field label="น้ำหนัก (kg)" value={bw} onChange={setBw} placeholder="20" type="number" />
-      <Result label="RER (linear, 30 × BW + 70)" value={fmt(linear, ' kcal/day')} accent />
-      <Result label="RER (allometric, 70 × BW^0.75)" value={fmt(allometric, ' kcal/day')} />
-      <Note>
-        ใช้ <strong>linear</strong> สำหรับ 2-30 kg (ง่าย แม่น)., <strong>allometric</strong>
-        สำหรับ &lt; 2 kg หรือ &gt; 30 kg.
-        <br />
-        Maintenance = RER × illness factor (1.0-1.4) แต่ในสัตว์ป่วยปกติเริ่มที่ RER เลย
-        แล้วค่อยเพิ่มถ้าน้ำหนักลด.
-      </Note>
-    </div>
+    <figure className="vmx-calc-curve">
+      <svg viewBox={`0 0 ${CURVE.w} ${CURVE.h}`} role="img" aria-label="พลังงานขณะพักตามน้ำหนัก 1 ถึง 60 กก. เส้นทึบคือสูตรเส้นตรง เส้นประคือสูตรยกกำลัง">
+        <rect className="fits" x={cx(2)} y={CURVE.top} width={cx(30) - cx(2)} height={CURVE.h - CURVE.top - CURVE.bottom} />
+        {[0, 1000, 2000].map((k) => (
+          <g key={k}><path className="rule" d={`M${CURVE.left} ${cy(k)}H${CURVE.w - CURVE.right}`} /><text x={CURVE.left - 6} y={cy(k) + 4} textAnchor="end">{show(k)}</text></g>
+        ))}
+        {[2, 30, 60].map((kg) => <text key={kg} x={cx(kg)} y={CURVE.h - 6} textAnchor="middle">{kg}</text>)}
+        <polyline className="linear" points={path((kg) => 30 * kg + 70)} />
+        <polyline className="curve" points={path((kg) => 70 * kg ** 0.75)} />
+        {at !== null && <circle cx={cx(bw)} cy={cy(at)} r="5" />}
+      </svg>
+      <figcaption><span className="linear">เส้นตรง</span><span className="curve">ยกกำลัง</span><span>{`แถบสี: 2-30 kg`}</span></figcaption>
+    </figure>
   );
 }
 
-// ── Daily Fluid Rate ───────────────────────────────────────────
-function FluidTab() {
-  const [bw, setBw] = useState('');
+function Energy({ bw }) {
+  const { linear, allometric, use } = rer(bw);
+  const w = n(bw);
+  const line = <><b>30</b> × <Slot value={w} name="น้ำหนัก" /> + <b>70</b></>;
+  const curve = <><b>70</b> × <Slot value={w} name="น้ำหนัก" /><sup>0.75</sup></>;
+  const first = use !== 'allometric';
+  return (
+    <>
+      <Answer label="พลังงานขณะพัก (RER)" value={first ? linear : allometric} unit="kcal/วัน" sum={first ? line : curve} missing="ใส่น้ำหนักด้านบน" />
+      <Answer small label={first ? 'สูตรยกกำลัง (allometric)' : 'สูตรเส้นตรง (linear)'} value={first ? allometric : linear} unit="kcal/วัน" sum={first ? curve : line} missing="" />
+      <EnergyCurve bw={w} at={first ? linear : allometric} />
+      <Note>
+        <p>สูตรเส้นตรงใช้กับ 2-30 kg ต่ำหรือสูงกว่านั้นใช้สูตรยกกำลัง</p>
+        <p>พลังงานที่ให้จริง = RER × illness factor (1.0-1.4) สัตว์ป่วยเริ่มที่ RER ก่อน แล้วค่อยเพิ่มถ้าน้ำหนักลด</p>
+      </Note>
+    </>
+  );
+}
+
+// ── Fluids ─────────────────────────────────────────────────────
+function Fluid({ bw }) {
   const [pct, setPct] = useState('');
   const [hours, setHours] = useState('24');
-  const [ongoing, setOngoing] = useState('0');
-  // Deficit (mL) = BW(kg) × dehyd(%) × 10. The deficit runs over the
-  // correction window; maintenance and ongoing loss are daily volumes and
-  // run over 24 h whatever the window (lib/vet-calc.js).
+  const [ongoing, setOngoing] = useState('');
   const { deficit, maint, total, ratePerHr, rateAfter } = fluidPlan({ bw, dehydPct: pct, hours, ongoing });
-  const hr = parseFloat(hours);
+  const loss = n(ongoing) > 0 ? n(ongoing) : 0;
+  const parts = [['ที่ขาดไป', deficit], ['บำรุง', maint], ['เสียต่อเนื่อง', loss]].filter(([, ml]) => ml > 0);
+  const window = n(hours) > 0 ? show(n(hours)) : null;
   return (
-    <div>
-      <Field label="น้ำหนัก (kg)" value={bw} onChange={setBw} placeholder="4" type="number" />
-      <Field label="% Dehydration" value={pct} onChange={setPct} placeholder="7" type="number" suffix="%" />
-      <Field label="แก้ภายในกี่ชม." value={hours} onChange={setHours} placeholder="24" type="number" suffix="hr" />
-      <Field label="Ongoing loss ต่อวัน (vomit/diarrhea, mL)" value={ongoing} onChange={setOngoing} placeholder="0" type="number" suffix="mL" />
-      <Result label="Deficit" value={fmt(deficit, ' mL')} />
-      <Result label="Maintenance (60 mL/kg/d)" value={fmt(maint, ' mL/day')} />
-      <Result label="รวม (deficit + maintenance และ ongoing 1 วัน)" value={fmt(total, ' mL')} />
-      <Result label={isFinite(hr) && hr > 0 ? `Rate ช่วง ${hr} ชม. แรก` : 'Rate ช่วงแก้ขาดน้ำ'} value={fmt(ratePerHr, ' mL/hr')} accent />
-      <Result label="Rate หลังแก้ขาดน้ำแล้ว" value={fmt(rateAfter, ' mL/hr')} />
+    <>
+      <div className="vmx-calc-fields">
+        <Field label="ขาดน้ำ (% dehydration)" unit="%" value={pct} onChange={setPct} placeholder="7" />
+        <Field label="แก้ให้ครบใน" unit="ชม." value={hours} onChange={setHours} placeholder="24" />
+        <Field label="เสียต่อเนื่องต่อวัน" unit="mL" value={ongoing} onChange={setOngoing} placeholder="0" />
+      </div>
+      <Answer
+        label={window ? `เปิดปั๊ม ${window} ชม. แรก` : 'เปิดปั๊มช่วงแรก'}
+        value={ratePerHr} unit="mL/hr" missing="ใส่น้ำหนักและ % ขาดน้ำ"
+        sum={ratePerHr === null ? null : <><b>{show(deficit)}</b> ÷ <b>{window}</b> + <b>{show(maint + loss)}</b> ÷ <b>24</b></>}
+      />
+      <Answer small label="หลังจากนั้น" value={rateAfter} unit="mL/hr" missing="" sum={rateAfter === null ? null : <><b>{show(maint + loss)}</b> ÷ <b>24</b></>} />
+      {total !== null && (
+        <figure className="vmx-calc-parts">
+          <div aria-hidden="true">{parts.map(([name, ml], i) => <i key={name} className={`p${i}`} style={{ '--part': ml }} />)}</div>
+          <figcaption>{parts.map(([name, ml], i) => <span key={name} className={`p${i}`}>{name} <b>{`${show(ml)} mL`}</b></span>)}</figcaption>
+        </figure>
+      )}
       <Note>
-        Deficit = BW × %dehyd × 10 ให้ภายในเวลาที่เลือก, Maintenance = 60 mL/kg/day (kitten/puppy 80-100)
-        และ ongoing loss เป็นปริมาณต่อวัน จึงหารด้วย 24 เสมอ.
-        <br />
-        Shock bolus (90 mL/kg dog, 60 mL/kg cat) แยก, ให้บางส่วนแล้ว reassess.
+        <p>ที่ขาดไป = น้ำหนัก × % ขาดน้ำ × 10 ให้ครบในเวลาที่เลือก</p>
+        <p>บำรุง = 60 mL/kg/วัน ลูกสุนัขและลูกแมว 80-100</p>
+        <p>ถ้าช็อก ให้ bolus แยกจากนี้ สุนัข 90 mL/kg แมว 60 mL/kg ให้ทีละส่วนแล้วประเมินซ้ำ</p>
       </Note>
-    </div>
+    </>
   );
 }
 
-// ── Drug Dose ──────────────────────────────────────────────────
-function DrugTab() {
-  const [bw, setBw] = useState('');
+// ── A dose ─────────────────────────────────────────────────────
+function Dose({ bw }) {
   const [dose, setDose] = useState('');
   const [conc, setConc] = useState('');
-  const w = parseFloat(bw);
-  const d = parseFloat(dose);
-  const c = parseFloat(conc);
-  const totalMg = isFinite(w) && isFinite(d) && w > 0 && d > 0 ? r(w * d, 2) : null;
-  const totalMl = totalMg !== null && isFinite(c) && c > 0 ? r(totalMg / c, 2) : null;
+  const { mg, ml } = dosePlan({ bw, dose, conc });
   return (
-    <div>
-      <Field label="น้ำหนัก (kg)" value={bw} onChange={setBw} placeholder="20" type="number" />
-      <Field label="Dose (mg/kg)" value={dose} onChange={setDose} placeholder="2.2" type="number" />
-      <Field label="Concentration (mg/mL, optional)" value={conc} onChange={setConc} placeholder="50" type="number" suffix="mg/mL" />
-      <Result label="Total dose" value={fmt(totalMg, ' mg')} accent />
-      <Result label="Volume to draw" value={fmt(totalMl, ' mL')} />
+    <>
+      <div className="vmx-calc-fields">
+        <Field label="ขนาดยา" unit="mg/kg" value={dose} onChange={setDose} placeholder="22" />
+        <Field label="ความเข้มข้นในขวด" unit="mg/mL" value={conc} onChange={setConc} placeholder="100" />
+      </div>
+      <Answer label="ยาทั้งหมด" value={mg} unit="mg" missing="ใส่น้ำหนักและขนาดยา" sum={<><Slot value={n(bw)} name="น้ำหนัก" /> × <Slot value={n(dose)} name="ขนาดยา" /></>} />
+      <Answer small label="ดูด" value={ml} unit="mL" missing="ใส่ความเข้มข้นด้วย" sum={ml === null ? null : <><b>{show(mg)}</b> ÷ <b>{show(n(conc))}</b></>} />
+      <Syringe ml={ml} />
       <Note>
-        ตัวอย่าง: Cefazolin 22 mg/kg, 20 kg dog → 440 mg, vial 100 mg/mL → 4.4 mL.
-        <br />
-        ระวัง: per-kg dose จากตำราเป็น <em>active drug</em>, concentration ใน vial บางครั้ง
-        เป็น <em>salt form</em> (e.g., enrofloxacin base vs HCl), เช็กหน้า prescribing info.
+        <p>ตัวอย่าง: cefazolin 22 mg/kg สุนัข 20 kg ได้ 440 mg ขวด 100 mg/mL ดูด 4.4 mL</p>
+        <p>ขนาดในตำราเป็นตัวยาออกฤทธิ์ แต่ขวดบางยี่ห้อบอกเป็นรูปเกลือ เช่น enrofloxacin base กับ HCl อ่านเอกสารกำกับยาก่อน</p>
       </Note>
-    </div>
+    </>
   );
 }
 
-// ── Blood Transfusion (pRBC) ───────────────────────────────────
-function TransfusionTab() {
-  const [bw, setBw] = useState('');
-  const [pcvNow, setPcvNow] = useState('');
-  const [pcvTarget, setPcvTarget] = useState('25');
-  const [pcvDonor, setPcvDonor] = useState('60');
-  const w = parseFloat(bw);
-  const now = parseFloat(pcvNow);
-  const target = parseFloat(pcvTarget);
-  const donor = parseFloat(pcvDonor);
-  // Standard formula: vol (mL) = BW(kg) × 90 × (PCV_target − PCV_now) / PCV_donor
-  // (90 = blood volume mL/kg in dog, cats use 70)
-  const [species, setSpecies] = useState('dog');
-  const bvFactor = species === 'cat' ? 66 : 90;
-  const vol = isFinite(w) && isFinite(now) && isFinite(target) && isFinite(donor) && w > 0 && donor > 0
-    ? r(w * bvFactor * (target - now) / donor, 0)
-    : null;
-  return (
-    <div>
-      <ChipRow
-        label="Species"
-        options={[{ id: 'dog', label: '🐕 Dog (90 mL/kg)' }, { id: 'cat', label: '🐈 Cat (66 mL/kg)' }]}
-        value={species}
-        onChange={setSpecies}
-      />
-      <Field label="น้ำหนัก (kg)" value={bw} onChange={setBw} placeholder="15" type="number" />
-      <Field label="PCV ปัจจุบัน (%)" value={pcvNow} onChange={setPcvNow} placeholder="12" type="number" suffix="%" />
-      <Field label="PCV เป้าหมาย (%)" value={pcvTarget} onChange={setPcvTarget} placeholder="25" type="number" suffix="%" />
-      <Field label="PCV ของ donor / unit (%)" value={pcvDonor} onChange={setPcvDonor} placeholder="60" type="number" suffix="%" />
-      <Result label="Volume of pRBC ที่ต้องให้" value={fmt(vol, ' mL')} accent />
-      <Note>
-        สูตร: V = BW × 90 (dog) หรือ 66 (cat) × (PCV_target − PCV_now) / PCV_donor.
-        <br />
-        Whole blood ใช้ 2× volume เทียบกับ pRBC., Transfusion rate: เริ่มช้า 0.25-1
-        mL/kg/hr 15-30 นาที (test dose), monitor TPR + reaction signs.
-      </Note>
-    </div>
-  );
-}
-
-// ── DKA Insulin CRI ────────────────────────────────────────────
-function DKATab() {
-  const [bw, setBw] = useState('');
-  const [species, setSpecies] = useState('dog');
-  const w = parseFloat(bw);
-  // Standard: dog 2.2 U/kg/day, cat 1.1 U/kg/day, diluted in 250 mL NSS
-  const totalU = isFinite(w) && w > 0 ? r(w * (species === 'dog' ? 2.2 : 1.1), 2) : null;
-  // Common protocol — Macintire's CRI uses 100 mL/h fixed rate but
-  // adjusts insulin amount in the bag depending on glucose
-  return (
-    <div>
-      <ChipRow
-        label="Species"
-        options={[{ id: 'dog', label: '🐕 Dog (2.2 U/kg/d)' }, { id: 'cat', label: '🐈 Cat (1.1 U/kg/d)' }]}
-        value={species}
-        onChange={setSpecies}
-      />
-      <Field label="น้ำหนัก (kg)" value={bw} onChange={setBw} placeholder="10" type="number" />
-      <Result label="Regular insulin / 24 hr" value={fmt(totalU, ' U')} accent />
-      <Result label="Diluted ใน NSS" value={fmt(totalU !== null ? r(totalU, 2) : null, ' U → 250 mL bag')} />
-      <Note>
-        Macintire CRI: ใส่ insulin ทั้งหมด (จากด้านบน) ใน NSS 250 mL, run ที่ rate
-        ตาม BG:
-        <br />
-        BG &gt; 250 → 10 mL/h, 200-250 → 7 mL/h, 150-200 → 5 mL/h, 100-150 → 5 mL/h
-        + add D2.5%, &lt; 100 → STOP + dextrose.
-        <br />
-        ห้ามให้ insulin bolus IV, ต้อง correct fluid + electrolyte (K) ก่อน.
-      </Note>
-    </div>
-  );
-}
-
-// ── CRI rate (constant rate infusion) ──────────────────────────
-// Solves the most common bedside need: "how much drug do I add to
-// a 250 mL bag, and what pump rate gives me X µg/kg/min?"
-//
-// Inputs: BW, target dose (µg/kg/min), drug stock (mg/mL), bag size,
-// fluid rate. Outputs: drug volume to add to bag and equivalent
-// total dose per hour for double-checking.
-function CRITab() {
-  const [bw, setBw] = useState('');
-  const [target, setTarget] = useState('');           // µg/kg/min
-  const [stock, setStock] = useState('');             // mg/mL
-  const [bag, setBag] = useState('250');              // mL
-  const [rate, setRate] = useState('');               // mL/hr
-  // 1 mg/kg/hr = 16.67 µg/kg/min → going via µg/kg/min for fewer slips.
-  // The arithmetic lives in lib/vet-calc.js, and the worked example below
-  // is computed by the same function so it cannot disagree with the tab.
+// ── Constant rate infusion ─────────────────────────────────────
+function Cri({ bw }) {
+  const [target, setTarget] = useState('');
+  const [stock, setStock] = useState('');
+  const [bag, setBag] = useState('250');
+  const [rate, setRate] = useState('');
+  // The worked example is computed by the same function, so it cannot disagree with the page.
   const { mgPerHr, concNeeded, drugMl } = criPlan({ bw, target, stock, bag, rate });
   const example = criPlan(CRI_EXAMPLE);
   return (
-    <div>
-      <Field label="น้ำหนัก (kg)" value={bw} onChange={setBw} placeholder="20" type="number" />
-      <Field label="Target dose (µg/kg/min)" value={target} onChange={setTarget} placeholder="5" type="number" suffix="µg/kg/min" />
-      <Field label="Drug stock (mg/mL)" value={stock} onChange={setStock} placeholder="50" type="number" suffix="mg/mL" />
-      <Field label="Bag size (mL)" value={bag} onChange={setBag} placeholder="250" type="number" suffix="mL" />
-      <Field label="Pump rate (mL/hr)" value={rate} onChange={setRate} placeholder="10" type="number" suffix="mL/hr" />
-      <Result label="Total dose / hr" value={fmt(mgPerHr, ' mg/hr')} />
-      <Result label="Concentration ในถุง" value={fmt(concNeeded, ' mg/mL')} />
-      <Result label="ดูดยาใส่ถุง" value={fmt(drugMl, ' mL')} accent />
+    <>
+      <div className="vmx-calc-fields">
+        <Field label="ขนาดที่ต้องการ" unit="µg/kg/min" value={target} onChange={setTarget} placeholder="5" />
+        <Field label="ความเข้มข้นยา" unit="mg/mL" value={stock} onChange={setStock} placeholder="40" />
+        <Field label="ขนาดถุง" unit="mL" value={bag} onChange={setBag} placeholder="250" />
+        <Field label="ปั๊มวิ่ง" unit="mL/hr" value={rate} onChange={setRate} placeholder="10" />
+      </div>
+      <Answer label="ดูดยาใส่ถุง" value={drugMl} unit="mL" missing="ใส่ให้ครบทุกช่อง" sum={drugMl === null ? null : <><b>{show(concNeeded)}</b> mg/mL × <b>{show(n(bag))}</b> ÷ <b>{show(n(stock))}</b></>} />
+      <Syringe ml={drugMl} />
+      <div className="vmx-calc-pair">
+        <Answer small label="ยาต่อชั่วโมง" value={mgPerHr} unit="mg/hr" missing="" />
+        <Answer small label="ความเข้มข้นในถุง" value={concNeeded} unit="mg/mL" missing="" />
+      </div>
       <Note>
-        ตัวอย่าง {CRI_EXAMPLE.drug} {CRI_EXAMPLE.target} µg/kg/min, dog {CRI_EXAMPLE.bw} kg, stock {CRI_EXAMPLE.stock} mg/mL, bag {CRI_EXAMPLE.bag} mL, pump {CRI_EXAMPLE.rate} mL/hr
-        → ดูดยา ≈ {example.drugMl} mL ใส่ถุง.
-        <br />
-        เช็กผลซ้ำเสมอ: หมุนกลับจาก concentration × pump rate ÷ BW × 1000/60 ควรได้ใกล้ target.
+        <p>{`ตัวอย่าง: ${CRI_EXAMPLE.drug} ${CRI_EXAMPLE.target} µg/kg/min สุนัข ${CRI_EXAMPLE.bw} kg ยา ${CRI_EXAMPLE.stock} mg/mL ถุง ${CRI_EXAMPLE.bag} mL ปั๊ม ${CRI_EXAMPLE.rate} mL/hr ดูดยา ${example.drugMl} mL`}</p>
+        <p>ตรวจย้อนกลับ: ความเข้มข้นในถุง × ปั๊ม ÷ น้ำหนัก × 1000 ÷ 60 ต้องได้ใกล้ขนาดที่ต้องการ</p>
       </Note>
-    </div>
+    </>
   );
 }
 
-// ── Body Surface Area (m²) — for chemo dosing ───────────────────
-// Standard formula: BSA = K × BW^(2/3) / 100, where K = 10.1 (dog)
-// or 10.0 (cat). Used because chemo doses don't scale linearly with
-// weight — small patients get over-dosed if you use mg/kg.
-function BSATab() {
-  const [bw, setBw] = useState('');
-  const [species, setSpecies] = useState('dog');
-  const [drugDose, setDrugDose] = useState('');
-  const w = parseFloat(bw);
-  const k = species === 'dog' ? 10.1 : 10.0;
-  const bsa = isFinite(w) && w > 0 ? r(k * Math.pow(w, 2 / 3) / 100, 3) : null;
-  const drug = parseFloat(drugDose);
-  const totalMg = bsa !== null && isFinite(drug) && drug > 0 ? r(bsa * drug, 2) : null;
-  return (
-    <div>
-      <ChipRow
-        label="Species"
-        options={[{ id: 'dog', label: '🐕 Dog (K=10.1)' }, { id: 'cat', label: '🐈 Cat (K=10.0)' }]}
-        value={species}
-        onChange={setSpecies}
-      />
-      <Field label="น้ำหนัก (kg)" value={bw} onChange={setBw} placeholder="15" type="number" />
-      <Field label="Drug dose (mg/m², optional)" value={drugDose} onChange={setDrugDose} placeholder="250" type="number" suffix="mg/m²" />
-      <Result label="BSA" value={fmt(bsa, ' m²')} accent />
-      <Result label="Total drug dose" value={fmt(totalMg, ' mg')} />
-      <Note>
-        BSA = K × BW<sup>(2/3)</sup> / 100. Used for chemo (e.g., doxorubicin 30 mg/m²).
-        <br />
-        Cats &lt; 10 kg: capped doxorubicin to 1 mg/kg (BSA over-doses small cats; known
-        weakness of the formula).
-      </Note>
-    </div>
-  );
-}
-
-// ── Unit Converter ──────────────────────────────────────────────
-// Quick toggle between common bedside units. mg ↔ µg / mL ↔ drops /
-// kg ↔ lb / °C ↔ °F. Done as a single typed value with all
-// conversions shown — way faster than swapping tabs.
-function ConvertTab() {
-  const [mode, setMode] = useState('mass');
-  const [val, setVal] = useState('');
-  const v = parseFloat(val);
-  const haveV = isFinite(v);
-  let body = null;
-  if (mode === 'mass') {
-    body = (
-      <>
-        <Field label="ใส่ค่าใน mg" value={val} onChange={setVal} placeholder="100" type="number" suffix="mg" />
-        <Result label="µg" value={fmt(haveV ? r(v * 1000, 2) : null)} />
-        <Result label="g" value={fmt(haveV ? r(v / 1000, 4) : null)} />
-        <Result label="grain" value={fmt(haveV ? r(v / 64.8, 4) : null)} />
-      </>
-    );
-  } else if (mode === 'volume') {
-    body = (
-      <>
-        <Field label="ใส่ค่าใน mL" value={val} onChange={setVal} placeholder="2" type="number" suffix="mL" />
-        <Result label="หยด (drops, 20 gtt/mL)" value={fmt(haveV ? Math.round(v * 20) : null, ' gtt')} />
-        <Result label="หยดเล็ก (60 gtt/mL)" value={fmt(haveV ? Math.round(v * 60) : null, ' µgtt')} />
-        <Result label="L" value={fmt(haveV ? r(v / 1000, 4) : null)} />
-        <Result label="tsp (5 mL)" value={fmt(haveV ? r(v / 5, 2) : null)} />
-      </>
-    );
-  } else if (mode === 'weight') {
-    body = (
-      <>
-        <Field label="ใส่ค่าใน kg" value={val} onChange={setVal} placeholder="10" type="number" suffix="kg" />
-        <Result label="lb" value={fmt(haveV ? r(v * 2.2046, 2) : null)} />
-        <Result label="g" value={fmt(haveV ? r(v * 1000, 0) : null)} />
-        <Result label="oz" value={fmt(haveV ? r(v * 35.274, 1) : null)} />
-      </>
-    );
-  } else if (mode === 'temp') {
-    body = (
-      <>
-        <Field label="ใส่ค่าใน °C" value={val} onChange={setVal} placeholder="38.5" type="number" suffix="°C" />
-        <Result label="°F" value={fmt(haveV ? r(v * 9 / 5 + 32, 1) : null)} />
-        <Result label="K" value={fmt(haveV ? r(v + 273.15, 1) : null)} />
-      </>
-    );
-  } else if (mode === 'rate') {
-    body = (
-      <>
-        <Field label="ใส่ค่าใน mL/hr" value={val} onChange={setVal} placeholder="60" type="number" suffix="mL/hr" />
-        <Result label="หยด/นาที (20 gtt/mL)" value={fmt(haveV ? r(v * 20 / 60, 1) : null, ' gtt/min')} />
-        <Result label="หยดเล็ก/นาที (60 gtt/mL)" value={fmt(haveV ? r(v, 1) : null, ' µgtt/min')} />
-        <Result label="mL/min" value={fmt(haveV ? r(v / 60, 2) : null)} />
-      </>
-    );
-  }
-  return (
-    <div>
-      <ChipRow
-        label="ประเภท"
-        options={[
-          { id: 'mass',   label: '⚖ Mass' },
-          { id: 'volume', label: '💧 Volume' },
-          { id: 'weight', label: 'BW' },
-          { id: 'temp',   label: '🌡 Temp' },
-          { id: 'rate',   label: 'Rate' },
-        ]}
-        value={mode}
-        onChange={(id) => { setMode(id); setVal(''); }}
-      />
-      {body}
-      <Note>
-        Macro drip set (10/15/20 gtt/mL), micro drip (60 gtt/mL).
-        ในเด็ก/แมวเล็กควรใช้ micro เพราะคำนวณง่ายกว่า + bolus error น้อยกว่า.
-      </Note>
-    </div>
-  );
-}
-
-// ── Drug Database — searchable / filterable by category & species ─
-// Compiled from open-source veterinary references (Plumb's, BSAVA,
-// MSD, FECAVA). Search by generic name, brand, or indication.
-// Tap a drug to see its full card; enter BW to calculate total dose.
-function DrugDBTab() {
-  const [search, setSearch] = useState('');
-  const [bw, setBw] = useState('');
-  const [selectedCat, setSelectedCat] = useState(null);
-  const [selectedSpec, setSelectedSpec] = useState(null);
-  const [expandedDrug, setExpandedDrug] = useState(null);
-  const w = parseFloat(bw);
-
-  const filtered = useMemo(() => {
-    let drugs = VET_DRUGS;
-    if (selectedCat) drugs = drugs.filter((d) => d.category === selectedCat);
-    if (selectedSpec) drugs = drugs.filter((d) => d.species === selectedSpec || d.species === 'both');
-    const q = search.toLowerCase().trim();
-    if (q) {
-      drugs = drugs.filter((d) =>
-        d.generic.toLowerCase().includes(q) ||
-        d.brand.toLowerCase().includes(q) ||
-        d.indication.toLowerCase().includes(q) ||
-        d.category.toLowerCase().includes(q),
-      );
-    }
-    return drugs;
-  }, [search, selectedCat, selectedSpec]);
-
-  const clearFilters = () => { setSearch(''); setSelectedCat(null); setSelectedSpec(null); };
-
-  return (
-    <div>
-      {/* Search */}
-      <div className="vmx-vetcalc-field-group">
-        <div className="vmx-vetcalc-field-input-wrap">
-          <input
-            type="text"
-            placeholder="ค้นหายา (ชื่อสามัญ/การค้า/ข้อบ่งใช้)…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            aria-label="ค้นหายา"
-            className="vmx-vetcalc-field-input"
-          />
-        </div>
-      </div>
-
-      {/* Category chips */}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16, maxHeight: 120, overflowY: 'auto' }}>
-        {DRUG_CATEGORIES.map((c) => (
-          <button
-            key={c.id}
-            onClick={() => setSelectedCat(selectedCat === c.id ? null : c.id)}
-            className={`vmx-vetcalc-tab-btn ${selectedCat === c.id ? 'active' : ''}`}
-            type="button"
-            style={{ fontSize: 14, padding: '6px 14px' }}
-          >
-            {c.icon} {c.label.split(' ')[0]}
-          </button>
-        ))}
-      </div>
-
-      {/* Species filter + BW */}
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: 16 }}>
-        <div style={{ flex: 1, minWidth: 100 }}>
-          <Field label="น้ำหนัก (kg)" value={bw} onChange={setBw} placeholder="10" type="number" />
-        </div>
-        <div style={{ paddingBottom: 16 }}>
-          <ChipRow
-            label="Species"
-            options={[
-              { id: 'dog', label: '🐕 Dog' },
-              { id: 'cat', label: '🐈 Cat' },
-            ]}
-            value={selectedSpec}
-            onChange={(id) => setSelectedSpec(selectedSpec === id ? null : id)}
-          />
-        </div>
-      </div>
-
-      {/* Results count */}
-      <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 12, fontFamily: 'var(--vmx-sans)', fontWeight: 600 }}>
-        {filtered.length} รายการ
-        {(selectedCat || selectedSpec) && (
-          <button type="button" onClick={clearFilters} className="vmx-inline-action" style={{ marginLeft: 12, fontSize: 14 }}>ล้าง filter</button>
-        )}
-      </div>
-
-      {/* Drug list */}
-      <div style={{ maxHeight: 360, overflowY: 'auto', WebkitOverflowScrolling: 'touch', margin: '0 -8px', padding: '0 8px' }}>
-        {filtered.length === 0 && (
-          <div style={{ textAlign: 'center', padding: 24, color: 'var(--clr-ink-soft)', fontSize: 14 }}>
-            ไม่พบยา: ลองเปลี่ยนคำค้นหรือ filter
-          </div>
-        )}
-        {filtered.map((drug) => {
-          const isExpanded = expandedDrug === drug.id;
-          // A 'fixed' dose is per animal, not per kg — multiplying it by
-          // body weight is the whole reason methimazole read as a 5x
-          // overdose. The field convention documented this unit from the
-          // start; nothing implemented it.
-          const dd = computeDrugDose(drug, w, selectedSpec);
-          const perKg = dd.perKg;
-          const hasW = isFinite(w) && w > 0;
-          const doseLo = dd.lo;
-          const doseHi = dd.hi;
-          // The displayed unit comes from the DRUG, not from how small its
-          // number happens to be. `doseLo > 1 ? 'mg' : 'µg'` labelled 26 of
-          // 57 drugs µg when the answer was mg — a thousandfold
-          // understatement on furosemide, pimobendan, enalapril and the
-          // rest — and called insulin's IU µg as well.
-          const outUnit = dd.unit;
-          const sameDose = drug.doseLo === drug.doseHi;
-          return (
-            <div
-              key={drug.id}
-              style={{
-                padding: isExpanded ? '14px 16px' : '12px 16px',
-                marginBottom: 8,
-                borderRadius: '12px',
-                border: '1px solid var(--clr-border)',
-                background: isExpanded ? 'var(--clr-surface-2)' : 'var(--clr-surface)',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                boxShadow: isExpanded ? 'var(--shadow-md)' : 'none',
-              }}
-              onClick={() => setExpandedDrug(isExpanded ? null : drug.id)}
-            >
-              {/* Collapsed row */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--clr-ink)' }}>
-                    {drug.generic}
-                    <span style={{ fontSize: 12, color: 'var(--clr-ink-soft)', marginLeft: 6, fontFamily: 'var(--vmx-mono)' }}>
-                      {drug.species === 'dog' ? '🐕' : drug.species === 'cat' ? '🐈' : '🐕🐈'}
-                    </span>
-                  </div>
-                  <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {drug.brand}, {drug.indication}
-                  </div>
-                </div>
-                <div style={{ fontSize: 13, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', whiteSpace: 'nowrap', textAlign: 'right', fontWeight: 600 }}>
-                  {drug.doseLo}{drug.doseLo !== drug.doseHi ? `-${drug.doseHi}` : ''} {drug.unit}<br />
-                  <span style={{ fontSize: 14, fontWeight: 400 }}>{drug.route}, {drug.freq}</span>
-                </div>
-              </div>
-
-              {/* Expanded card */}
-              {isExpanded && (
-                <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--clr-border)' }}>
-                  <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 12, lineHeight: 1.6 }}>
-                    <strong>ข้อบ่งใช้:</strong> {drug.indication}<br />
-                    <strong>Route:</strong> {drug.route}, <strong>Frequency:</strong> {drug.freq}<br />
-                    <strong>Brands:</strong> {drug.brand}
-                  </div>
-
-                  {/* Dose calculation */}
-                  {(hasW || !perKg) ? (
-                    <>
-                    <Result
-                      label={!perKg
-                        ? 'Dose ต่อตัว (ไม่คูณน้ำหนัก)'
-                        : (sameDose ? `Dose สำหรับ ${w} kg` : `Dose สำหรับ ${w} kg (${drug.doseLo}-${drug.doseHi} ${drug.unit})`)}
-                      value={sameDose ? fmt(doseLo, ` ${outUnit}`) : `${fmt(doseLo)}-${fmt(doseHi)} ${outUnit}`}
-                      accent
-                    />
-                    {dd.cappedFor && (
-                      <div style={{ fontSize: 14, marginTop: 6, color: 'var(--clr-rose-text)', fontWeight: 600 }}>
-                        <Caution>{`จำกัดที่ ${dd.cap} ${drug.unit} สำหรับ${dd.cappedFor === 'cat' ? 'แมว' : 'สุนัข'}: ช่วงยาเต็มคือ ${drug.doseLo}-${drug.doseHi} ${drug.unit}`}</Caution>
-                      </div>
-                    )}
-                    </>
-                  ) : (
-                    <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', padding: '12px 0', textAlign: 'center', background: 'var(--clr-surface)', borderRadius: '8px', border: '1px dashed var(--clr-border)' }}>
-                      ใส่น้ำหนักด้านบนเพื่อคำนวณ dose
-                    </div>
-                  )}
-
-                  {drug.note && (
-                    <Note>{drug.note}</Note>
-                  )}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      <Note>
-        Drug database รวบรวมจาก Plumb's Veterinary Drug Handbook, BSAVA Small Animal
-        Formulary, MSD และ FECAVA/WSAVA guidelines. Dose เป็น reference range, ตรวจสอบ
-        กับ prescribing information + patient factors ก่อนใช้จริงเสมอ.
-        <br />
-        อ่านหมายเหตุของแต่ละยา: มีคำเตือนเฉพาะ (species-specific, breed sensitivity,
-        organ impairment, drug interactions).
-      </Note>
-    </div>
-  );
-}
-
-// ── Reusable mini form parts ───────────────────────────────────
-function Field({ label, value, onChange, placeholder, type = 'text', suffix }) {
-  return (
-    <div className="vmx-vetcalc-field-group">
-      <label className="vmx-vetcalc-field-label">
-        {label}
-      </label>
-      <div className="vmx-vetcalc-field-input-wrap">
-        <input
-          type={type}
-          inputMode={type === 'number' ? 'decimal' : undefined}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          aria-label={label}
-          className="vmx-vetcalc-field-input"
-        />
-        {suffix && <span className="vmx-vetcalc-field-suffix">{suffix}</span>}
-      </div>
-    </div>
-  );
-}
-
-function Result({ label, value, accent }) {
-  return (
-    <div className={`vmx-vetcalc-result ${accent ? 'accent' : ''}`}>
-      <span className="vmx-vetcalc-result-label">{label}</span>
-      <span className="vmx-vetcalc-result-value">{value}</span>
-    </div>
-  );
-}
-
-function Note({ children }) {
-  return (
-    <div className="vmx-vetcalc-note">
-      {children}
-    </div>
-  );
-}
-
-function ChipRow({ label, options, value, onChange }) {
-  return (
-    <div style={{ marginBottom: 16 }} role="group" aria-label={label}>
-      <div className="vmx-vetcalc-field-label">
-        {label}
-      </div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {options.map((o) => (
-          <button
-            key={o.id}
-            onClick={() => onChange(o.id)}
-            className={`vmx-vetcalc-tab-btn ${value === o.id ? 'active' : ''}`}
-            type="button"
-            aria-pressed={value === o.id}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// ── Main component ─────────────────────────────────────────────
-// `showFab` (default true) controls whether this component renders
-// its own floating button. Set to `false` when an external unified
-// tools FAB drives opening — the parent dispatches a window event
-// `vmx-open-vetcalc` to trigger the modal.
-// showFab defaults OFF: the app mounts one global ToolsFAB in the same
-// corner, and a second 52px circle at the same coordinates is exactly the
-// collision this default used to arm.
-// `initialOpen` mounts the modal already open — the lazy host in App.jsx
-// consumes the very first open event itself (the chunk was not loaded yet
-// to hear it), then mounts this component in the open state.
-export default function VetCalculator({ showFab = false, initialOpen = false } = {}) {
-  const [open, setOpen] = useState(initialOpen);
-  const [activeTab, setActiveTab] = useState('rer');
-  const dialogRef = useModalFocus({ active: open, onClose: () => setOpen(false) });
-
-  // External open trigger — lets a unified ToolsFAB (or any other
-  // surface) open the calculator without depending on this component's
-  // internal FAB or React state lifting. Listener stays light-weight
-  // and idempotent.
-  useEffect(() => {
-    const onOpen = () => setOpen(true);
-    window.addEventListener('vmx-open-vetcalc', onOpen);
-    return () => window.removeEventListener('vmx-open-vetcalc', onOpen);
-  }, []);
-
+// ── Blood ──────────────────────────────────────────────────────
+function Blood({ bw, species }) {
+  const [now, setNow] = useState('');
+  const [target, setTarget] = useState('25');
+  const [donor, setDonor] = useState('60');
+  const { ml, lower } = transfusionPlan({ bw, species, now, target, donor });
+  const at = (v) => `${Math.min(100, (Math.max(0, n(v) || 0) / 60) * 100)}%`;
   return (
     <>
-      {/* Floating button — fixed bottom-right. Hidden on print so the
-          icon doesn't appear on printed quizzes/notes. Suppressed when
-          an external ToolsFAB owns the launching surface. */}
-      {showFab && (
-      <button
-        onClick={() => setOpen(true)}
-        title="เครื่องคิดเลขสำหรับสัตวแพทย์ (RER, Fluid, Dose, Transfusion, DKA)"
-        aria-label="เปิดเครื่องคิดเลขสัตวแพทย์"
-        className="vmx-vetcalc-fab"
-        style={{
-          position: 'fixed',
-          right: 16,
-          bottom: 'max(16px, env(safe-area-inset-bottom))',
-          zIndex: 900,
-          width: 52,
-          height: 52,
-          borderRadius: '50%',
-          border: '1px solid var(--clr-border)',
-          background: 'var(--clr-surface)',
-          fontSize: 22,
-          cursor: 'pointer',
-          boxShadow: '0 4px 14px rgba(0, 0, 0, 0.15)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          color: 'var(--clr-ink)',
-          fontFamily: 'inherit',
-          transition: 'transform 0.15s, box-shadow 0.15s',
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.transform = 'translateY(-2px)';
-          e.currentTarget.style.boxShadow = '0 6px 18px rgba(0, 0, 0, 0.22)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.transform = '';
-          e.currentTarget.style.boxShadow = '0 4px 14px rgba(0, 0, 0, 0.15)';
-        }}
-      >
-        🧮
-      </button>
+      <div className="vmx-calc-fields">
+        <Field label="PCV ตอนนี้" unit="%" value={now} onChange={setNow} placeholder="12" />
+        <Field label="PCV ที่อยากได้" unit="%" value={target} onChange={setTarget} placeholder="25" />
+        <Field label="PCV ของเลือดที่ให้" unit="%" value={donor} onChange={setDonor} placeholder="60" />
+      </div>
+      <Answer
+        label="เม็ดเลือดแดงอัดแน่น (pRBC)" value={ml} unit="mL"
+        missing={lower ? 'PCV ที่อยากได้ต้องสูงกว่าตอนนี้' : 'ใส่น้ำหนักและ PCV ตอนนี้'}
+        sum={<><Slot value={n(bw)} name="น้ำหนัก" /> × <b>{BLOOD_ML_PER_KG[species]}</b> × (<Slot value={n(target)} name="ที่อยากได้" /> − <Slot value={n(now)} name="ตอนนี้" />) ÷ <Slot value={n(donor)} name="ของที่ให้" /></>}
+      />
+      {n(now) >= 0 && n(target) > n(now) && (
+        <figure className="vmx-calc-pcv" style={{ '--from': at(now), '--to': at(target) }}>
+          <div aria-hidden="true"><i /></div>
+          <figcaption>{`PCV ${show(n(now))}% ขึ้นเป็น ${show(n(target))}%`}</figcaption>
+        </figure>
       )}
-
-      {open && (
-        <div className="vmx-modal-overlay" onClick={() => setOpen(false)} style={{ backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)' }}>
-          <div
-            ref={dialogRef}
-            className="vmx-vetcalc-modal"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="vmx-vetcalc-title"
-            tabIndex={-1}
-            data-vmx-modal="true"
-          >
-            <div style={{ marginBottom: 24 }}>
-              <div style={{ fontSize: 12, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>
-                Vet Calculator
-              </div>
-              <h2 id="vmx-vetcalc-title" style={{ margin: '6px 0 0', fontSize: 26, fontFamily: 'var(--vmx-display)', fontWeight: 800 }}>คำนวณคลินิก</h2>
-              <p style={{ fontSize: 14, color: 'var(--clr-ink-soft)', margin: '6px 0 0', lineHeight: 1.5 }}>
-                สูตรพื้นฐานที่นิสิต/สัตวแพทย์ใช้บ่อย, ทุกผลลัพธ์มีสูตรกำกับให้ตรวจมือซ้ำได้
-              </p>
-            </div>
-
-            {/* Tab row */}
-            <div className="vmx-vetcalc-tabs">
-              {TABS.map((t) => (
-                <button
-                  key={t.id}
-                  onClick={() => setActiveTab(t.id)}
-                  className={`vmx-vetcalc-tab-btn ${activeTab === t.id ? 'active' : ''}`}
-                  type="button"
-                >
-                  {t.icon} {t.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Active tab body */}
-            <div style={{ minHeight: 200 }}>
-              {activeTab === 'rer'         && <RERTab />}
-              {activeTab === 'fluid'       && <FluidTab />}
-              {activeTab === 'drug'        && <DrugTab />}
-              {activeTab === 'cri'         && <CRITab />}
-              {activeTab === 'transfusion' && <TransfusionTab />}
-              {activeTab === 'dka'         && <DKATab />}
-              {activeTab === 'bsa'         && <BSATab />}
-              {activeTab === 'convert'     && <ConvertTab />}
-              {activeTab === 'drugdb'      && <DrugDBTab />}
-            </div>
-
-            <div className="vmx-btn-row" style={{ marginTop: 24, paddingTop: 16, borderTop: '1px dashed var(--clr-border)' }}>
-              <button className="vmx-btn vmx-btn-ghost" onClick={() => setOpen(false)} type="button" style={{ width: '100%', justifyContent: 'center' }}>
-                ปิด (esc)
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <Note>
+        <p>ปริมาณเลือดในตัว สุนัข 90 แมว 66 mL/kg ถ้าให้เลือดครบส่วนใช้ 2 เท่าของ pRBC</p>
+        <p>เริ่มช้า 0.25-1 mL/kg/hr นาน 15-30 นาที ดู TPR และอาการแพ้เลือดไปด้วย</p>
+      </Note>
     </>
+  );
+}
+
+// ── Insulin in ketoacidosis ────────────────────────────────────
+const PUMP = [['> 250', '10'], ['200-250', '7'], ['150-200', '5'], ['100-150', '5'], ['< 100', 'หยุดอินซูลิน']];
+
+function Insulin({ bw, species }) {
+  return (
+    <>
+      <Answer label="Regular insulin ใส่ NSS 250 mL" value={insulinPlan({ bw, species })} unit="U" missing="ใส่น้ำหนักด้านบน" sum={<><Slot value={n(bw)} name="น้ำหนัก" /> × <b>{INSULIN_U_PER_KG_DAY[species]}</b> U/kg/วัน</>} />
+      <table className="vmx-calc-table">
+        <thead><tr><th scope="col">กลูโคสในเลือด (mg/dL)</th><th scope="col">ปั๊ม (mL/hr)</th></tr></thead>
+        <tbody>{PUMP.map(([bg, rate]) => <tr key={bg}><th scope="row" translate="no">{bg}</th><td>{rate}</td></tr>)}</tbody>
+      </table>
+      <Note>
+        <p>แก้สารน้ำและโพแทสเซียมก่อนเริ่มอินซูลิน ห้าม bolus เข้าหลอดเลือด</p>
+        <p>กลูโคสต่ำกว่า 250 mg/dL ให้เติม dextrose ในสารน้ำ แล้วให้อินซูลินต่อ</p>
+        <p>วัดกลูโคสทุก 1-2 ชั่วโมง ใช้ตารางของโรงพยาบาลที่ฝึกงานเป็นหลัก</p>
+      </Note>
+    </>
+  );
+}
+
+// ── Body surface ───────────────────────────────────────────────
+function Surface({ bw, species }) {
+  const [dose, setDose] = useState('');
+  const { m2, mg } = bsaPlan({ bw, species, dose });
+  return (
+    <>
+      <Answer label="พื้นที่ผิวร่างกาย (BSA)" value={m2} unit="m²" missing="ใส่น้ำหนักด้านบน" sum={<><b>{BSA_K[species]}</b> × <Slot value={n(bw)} name="น้ำหนัก" /><sup>2/3</sup> ÷ <b>100</b></>} />
+      <div className="vmx-calc-fields"><Field label="ขนาดยาต่อ m²" unit="mg/m²" value={dose} onChange={setDose} placeholder="30" /></div>
+      <Answer small label="ยาทั้งหมด" value={mg} unit="mg" missing="ใส่ขนาดยาต่อ m²" sum={mg === null ? null : <><b>{show(m2)}</b> × <b>{show(n(dose))}</b></>} />
+      <Note>
+        <p>ใช้กับยาเคมีบำบัด เช่น doxorubicin 30 mg/m²</p>
+        <p>แมวที่เบากว่า 10 kg จำกัด doxorubicin ที่ 1 mg/kg เพราะสูตรนี้ให้ค่าเกินในตัวเล็ก</p>
+      </Note>
+    </>
+  );
+}
+
+// ── Units ──────────────────────────────────────────────────────
+const KINDS = [{ id: 'mass', label: 'มวลยา' }, { id: 'volume', label: 'ปริมาตร' }, { id: 'weight', label: 'น้ำหนักตัว' }, { id: 'temp', label: 'อุณหภูมิ' }, { id: 'rate', label: 'อัตราหยด' }];
+const SAMPLE = { mass: '100', volume: '2', weight: '10', temp: '38.5', rate: '60' };
+
+function Units() {
+  const [kind, setKind] = useState('mass');
+  const [value, setValue] = useState('');
+  const { from, rows } = UNITS[kind];
+  const v = n(value);
+  return (
+    <>
+      <Choice label="ชนิดหน่วย" options={KINDS} value={kind} onChange={(id) => { setKind(id); setValue(''); }} />
+      <Field label={`ใส่ค่าเป็น ${from}`} unit={from} value={value} onChange={setValue} placeholder={SAMPLE[kind]} />
+      <table className="vmx-calc-table is-units">
+        <tbody>
+          {rows(Number.isFinite(v) ? v : n(SAMPLE[kind])).map(([amount, unit, note]) => (
+            <tr key={unit}>
+              <th scope="row"><span>{unit}</span>{note && <small>{note}</small>}</th>
+              <td className={Number.isFinite(v) ? undefined : 'is-sample'} translate="no">{show(amount)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {!Number.isFinite(v) && <p className="vmx-calc-count">{`ตัวเลขสีจางคือตัวอย่างของ ${SAMPLE[kind]} ${from}`}</p>}
+      <Note><p>ชุดให้น้ำเกลือธรรมดามี 10, 15 และ 20 หยดต่อ mL ชุดหยดเล็ก 60 หยดต่อ mL ตัวเล็กหรือแมวใช้ชุดหยดเล็ก คำนวณง่ายและพลาดน้อยกว่า</p></Note>
+    </>
+  );
+}
+
+// `quick`: the answer that needs the weight alone, shown on the tile.
+const TOOLS = [
+  { id: 'rer', name: 'พลังงาน', latin: 'RER', Page: Energy, quick: ({ bw }) => { const e = rer(bw); return e.use && [e[e.use], 'kcal/วัน']; } },
+  { id: 'fluid', name: 'สารน้ำ', latin: 'Fluid', Page: Fluid, quick: ({ bw }) => { const { rateAfter } = fluidPlan({ bw }); return rateAfter && [rateAfter, 'mL/hr', 'บำรุง']; } },
+  { id: 'drug', name: 'ขนาดยา', latin: 'Dose', Page: Dose },
+  { id: 'cri', name: 'ยาหยดต่อเนื่อง', latin: 'CRI', Page: Cri },
+  { id: 'transfusion', name: 'ให้เลือด', latin: 'Transfusion', Page: Blood },
+  { id: 'dka', name: 'อินซูลิน', latin: 'DKA', Page: Insulin, quick: (a) => { const u = insulinPlan(a); return u && [u, 'U/วัน']; } },
+  { id: 'bsa', name: 'พื้นที่ผิว', latin: 'BSA', Page: Surface, quick: (a) => { const { m2 } = bsaPlan(a); return m2 && [m2, 'm²']; } },
+  { id: 'convert', name: 'แปลงหน่วย', latin: 'Units', Page: Units, own: true },
+  { id: 'drugdb', name: 'คลังยา', latin: 'Formulary', Page: DrugShelf },
+];
+
+export default function VetCalculator({ initialOpen = false } = {}) {
+  const sheet = useBackCloses();
+  const page = useBackCloses();
+  const [tool, setTool] = useState(null);
+  const [animal, setAnimal] = useState(kept);
+  const { show: openSheet } = sheet;
+
+  useEffect(() => {
+    if (initialOpen) openSheet();
+    window.addEventListener('vmx-open-vetcalc', openSheet);
+    return () => window.removeEventListener('vmx-open-vetcalc', openSheet);
+  }, [initialOpen, openSheet]);
+
+  const close = () => { if (page.open) page.hide(() => sheet.hide()); else sheet.hide(); };
+  const change = (next) => { kept = { ...animal, ...next }; setAnimal(kept); };
+  if (!sheet.open) return null;
+  return createPortal(
+    <Sheet animal={animal} change={change} tool={page.open ? tool : null} close={close}
+      pick={(id) => { setTool(id); page.show(); }} back={() => page.hide()} />,
+    document.body,
+  );
+}
+
+function Sheet({ animal, change, tool, pick, back, close }) {
+  const ref = useModalFocus({ onClose: close });
+  const grip = useSheetDrag(ref, close);
+  const current = TOOLS.find((t) => t.id === tool);
+  const Page = current?.Page;
+  return (
+    <div className="vmx-modal-overlay vmx-sheet-overlay" onClick={close}>
+      <div ref={ref} className="vmx-modal has-head vmx-calc" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="vmx-vetcalc-title" tabIndex={-1} data-vmx-modal="true">
+        <div className="vmx-modal-head" {...grip}>
+          {current && (
+            <button type="button" className="vmx-calc-back" onClick={back} aria-label="กลับไปเลือกสูตร"><CalcIcon name="back" /></button>
+          )}
+          <h2 id="vmx-vetcalc-title">{current ? <><span>{current.name}</span> <small data-latin>{current.latin}</small></> : 'คำนวณคลินิก'}</h2>
+          <CloseButton onClick={close} label="ปิด" />
+        </div>
+        <div className="vmx-modal-body" key={tool || 'all'}>
+          {!current?.own && (
+            <div className="vmx-calc-animal">
+              <Choice label="ชนิดสัตว์" options={ANIMALS} value={animal.species} onChange={(species) => change({ species })} />
+              <Field label="น้ำหนัก" unit="kg" value={animal.bw} onChange={(bw) => change({ bw })} placeholder={animal.species === 'cat' ? '4' : '20'} />
+            </div>
+          )}
+          {Page ? <Page {...animal} /> : (
+            <>
+              <ul className="vmx-calc-tools">
+                {TOOLS.map((t) => {
+                  const quick = t.quick?.(animal);
+                  return (
+                    <li key={t.id}>
+                      <button type="button" onClick={() => pick(t.id)}>
+                        <CalcIcon name={t.id} />
+                        <span>{t.name}</span>
+                        <small data-latin={quick ? undefined : true}>{quick ? <>{quick[2] && <span>{quick[2]} </span>}<b translate="no">{show(quick[0])}</b> <span>{quick[1]}</span></> : t.latin}</small>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="vmx-calc-count">ใส่น้ำหนักครั้งเดียว ใช้ได้ทุกสูตร</p>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

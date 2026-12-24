@@ -111,7 +111,7 @@ patterns can still converge further.
 
 `src/styles-vca-entry.css` styles the licensing practice link only on VCA topic selection. The CC0 engraving is decorative and the Thai link remains readable without it.
 
-`src/styles-vetcalc.css` loads with the clinical calculator.
+`src/styles-vetcalc.css` loads with the clinical calculator, `src/styles-contribute.css` with the question form and the review queue, `src/styles-panic.css` with the exam-week card of a topic page.
 `src/styles-bench.css` loads with the screening bench controls and charts.
 `src/styles-external-doc.css` loads with the Library's external document reader.
 `src/styles-faculty.css` loads with the Faculty directory.

@@ -14,19 +14,12 @@
     "src/components/TemplateLibrary.jsx": {
       "easing-literal": 2
     },
-    "src/components/ToolsFAB.jsx": {
-      "easing-literal": 4
-    },
     "src/components/TopLoadingBar.jsx": {
       "layout-transition": 1,
       "easing-literal": 2
     },
     "src/components/UserMenu.jsx": {
       "easing-literal": 1
-    },
-    "src/components/VetCalculator.jsx": {
-      "layout-transition": 1,
-      "easing-literal": 3
     },
     "src/components/XpChip.jsx": {
       "layout-transition": 1,
@@ -74,7 +67,7 @@
       "no-reduced-rule": 8,
       "blanket-reduced": 2,
       "infinite-loop": 8,
-      "easing-literal": 113
+      "easing-literal": 110
     },
     "src/views/AccountSettingsView.jsx": {
       "layout-transition": 1,
@@ -86,9 +79,6 @@
     },
     "src/views/ConfigView.jsx": {
       "easing-literal": 2
-    },
-    "src/views/ContributeView.jsx": {
-      "easing-literal": 1
     },
     "src/views/ExamView.jsx": {
       "easing-literal": 1
@@ -110,12 +100,6 @@
     "src/views/RaceView.jsx": {
       "layout-transition": 1,
       "easing-literal": 1
-    },
-    "src/views/ReviewQueueView.jsx": {
-      "easing-literal": 1
-    },
-    "src/views/SubjectSelectView.jsx": {
-      "layout-transition": 1
     },
     "src/views/VideoView.jsx": {
       "easing-literal": 1

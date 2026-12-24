@@ -9,7 +9,8 @@
 // never hears it. The entry copies the page's state, so the app reads it as
 // the view it was opened over.
 //
-// An entry is { on, view, backing, then }: `on` while the page stands on it,
+// An entry is { on, view, depth, backing, then }: `on` while the page stands on it, `depth` how many sheets'
+// entries deep it is (1, or 2 for a page inside a sheet),
 // `backing` once the sheet's own close went back through it and its popstate
 // is on the way, `then` what to do once the page stands where it stood
 // before the sheet. Eager (the pane needs it when the sheet's code failed to
@@ -18,10 +19,12 @@
 
 /** The sheet's entry, pushed in the tap itself. */
 export function pushEntry() {
-  const e = { on: false, view: null };
+  const e = { on: false, view: null, depth: 1 };
   try {
-    e.view = window.history.state?.vmxView ?? null;
-    window.history.pushState({ ...window.history.state, vmxCaseSheet: 1 }, '');
+    const under = window.history.state;
+    e.view = under?.vmxView ?? null;
+    e.depth = (Number(under?.vmxCaseSheet) || 0) + 1;
+    window.history.pushState({ ...under, vmxCaseSheet: e.depth }, '');
     e.on = true;
   } catch { /* no history: the sheet closes with its own button only */ }
   return e;
@@ -36,9 +39,11 @@ export function leaveEntry(entry) {
   return true;
 }
 
-/** True when a popstate is the one that leaves the sheet's entry (Back, or the sheet's own close). */
-export function ownPop(entry) {
+/** True when a popstate is the one that leaves the sheet's entry (Back, or the sheet's own close). `state` is where
+ *  the page stands now: a sheet with a page of its own on a second entry stays when Back only leaves that one. */
+export function ownPop(entry, state) {
   if (!entry?.on && !entry?.backing) return false;
+  if ((Number(state?.vmxCaseSheet) || 0) >= entry.depth) return false;
   entry.on = false;
   entry.backing = false;
   return true;

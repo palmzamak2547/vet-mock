@@ -285,23 +285,23 @@ export const FEATURES = [
 
   // ── 🛠 Tools & More ──────────────────────────────────────
   {
-    id: 'vetcalc', category: 'tools', fab: true, fabHint: 'RER, Fluid, CRI',
+    id: 'vetcalc', category: 'tools', fab: true,
     label: 'เครื่องคิดเลข', labelEn: 'Vet Calculator', icon: '🧮',
-    hint: 'RER, Fluid, CRI, dose',
+    hint: 'ขนาดยา สารน้ำ พลังงาน',
     kw: 'calculator เครื่องคิดเลข rer fluid cri dose ขนาดยา คำนวณ คำนวณยา ยา',
     invoke: { kind: 'event', event: 'vmx-open-vetcalc' },
   },
   {
-    id: 'sketch', category: 'tools', fab: true, fabHint: 'sketch, diagram',
+    id: 'sketch', category: 'tools', fab: true,
     label: 'กระดานวาด', labelEn: 'Sketchpad', icon: '🎨',
-    hint: 'วาด diagram, sketch',
+    hint: 'วาดภาพหรือแผนผังเอง',
     kw: 'sketch กระดาน วาด draw diagram จด วาดรูป',
     invoke: { kind: 'sketch' },
   },
   {
-    id: 'lab', category: 'tools', fab: true, fabHint: 'DICOM, Norberg, VHS',
+    id: 'lab', category: 'tools', fab: true,
     label: 'Imaging Practical', labelEn: 'VetMock Imaging Practical', icon: '🔬',
-    hint: 'ฝึกอ่านฟิล์มแบบง่าย, DICOM, Norberg, VHS',
+    hint: 'อ่านฟิล์ม วัดข้อสะโพกและหัวใจ',
     kw: 'lab practical imaging dicom norberg vhs xray x-ray เอกซเรย์ ฟิล์ม รังสี ภาพ ฝึกอ่าน ง่าย',
     invoke: { kind: 'view', view: 'lab' },
   },
@@ -344,7 +344,7 @@ export const FEATURES = [
     invoke: { kind: 'view', view: 'mochi' },
   },
   {
-    id: 'pomodoro', category: 'focus', fab: true, fabHint: 'focus timer',
+    id: 'pomodoro', category: 'focus', fab: true,
     label: 'จับเวลาโฟกัส', labelEn: 'Pomodoro', icon: '🍅',
     hint: 'โฟกัสครั้งละ 25 นาที',
     kw: 'pomodoro focus timer 25 chick ลูกไก่ จับเวลา โฟกัส',

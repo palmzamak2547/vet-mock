@@ -428,7 +428,7 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
         </div>
 
         <div className="vmx-btn-row">
-          <button className="vmx-btn vmx-btn-ghost" onClick={cancelForm}>← ยกเลิก</button>
+          <button className="vmx-btn vmx-btn-ghost" onClick={cancelForm}>ยกเลิก</button>
           <button className="vmx-btn vmx-btn-primary" onClick={save}>บันทึก</button>
         </div>
       </>

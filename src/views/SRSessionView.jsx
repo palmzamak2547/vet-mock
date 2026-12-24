@@ -825,7 +825,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     match: 'จับคู่',
     flashcard: 'Flashcard',
     cloze: 'Cloze',
-    'image-occlusion': 'Image Occlusion',
+    'image-occlusion': 'ปิดภาพ',
   }[currentQ.type] || currentQ.type;
 
   // Where the round stands and when this card came due, over every kind of card.
