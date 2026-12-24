@@ -269,6 +269,9 @@
 
    Apply by setting <html data-palette="X">. App.jsx persists this
    in localStorage 'vmx-palette' and re-applies on mount.            */
+/* The dark theme names its action colour by value, for the green. Under another
+   palette the first card of Home kept a green frame round a plum button. */
+[data-theme="dark"][data-palette] { --vmx-color-learning: var(--clr-sage); }
 [data-palette="ocean"] {
   --clr-sage: #3d6b82;
   --clr-sage-text: #386278;
@@ -4025,6 +4028,9 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
     white-space: normal; overflow: visible; text-overflow: clip;
     min-height: 28px; padding-block: 2px; line-height: 1.3; position: relative;
   }
+  /* A part goes to the next line whole: อายุรศาสตร์ stood on one and สุกร on the other, with room for both. */
+  .vmx-q-head > .vmx-q-meta.vmx-qtype-badge { text-wrap-style: auto; line-height: 1.5; }
+  .vmx-q-meta > span { display: inline-block; max-width: 100%; box-sizing: border-box; }
   .vmx-q-head > .vmx-q-meta.vmx-qtype-badge::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -16px; }
   /* Badge starts below the button strip — keeps long topic labels readable */
   .vmx-qtype-badge { margin-bottom: 12px; }
