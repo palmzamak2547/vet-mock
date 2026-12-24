@@ -47,7 +47,7 @@ export default function FlagChip({ flag, revealed = false }) {
         }}
         title={open ? 'ซ่อนข้อควรระวัง' : 'เฉลยข้อนี้มีข้อควรระวัง กดอ่าน'}
       >
-        <NavIcon name="flag" size={13} filled /> {CAUTION_CHIP_TEXT} {open ? '▾' : '▸'}
+        <NavIcon name="flag" size={13} filled /> {CAUTION_CHIP_TEXT} <span className="vmx-turn" aria-hidden="true" />
       </button>
 
       {open && (

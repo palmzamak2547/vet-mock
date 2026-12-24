@@ -192,10 +192,6 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
           ))}
         </div>
       )}
-
-      <div className="vmx-btn-row" style={{ marginTop: 30 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
-      </div>
     </>
   );
 }

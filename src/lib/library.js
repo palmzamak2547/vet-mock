@@ -153,7 +153,7 @@ export function canStream(doc) {
 // courses resolve through library-courses.js with the course number as id.
 const SUBJECT_LOOKUP = new Map([
   ...SUBJECTS.map((s) => [s.id, s]),
-  ...EXTERNAL_COURSES.map((c) => [c.code, { id: c.code, code: c.code, name: c.name, icon: c.icon }]),
+  ...EXTERNAL_COURSES.map((c) => [c.code, { id: c.code, code: c.code, name: c.name }]),
 ]);
 
 // Which subjects actually have documents on the shelf, and how many.

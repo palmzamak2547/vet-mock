@@ -132,10 +132,6 @@ export default function LeaderboardView({ user, goHome, selectedYear, setView })
           นับเฉพาะชุดที่ระบบตรวจคำตอบ และมีอย่างน้อย {LEADERBOARD_MIN_QUESTIONS} ข้อ ไม่มีการคุมสอบ
         </p>
       )}
-
-      <div className="vmx-btn-row" style={{ marginTop: 30 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
-      </div>
     </>
   );
 }

@@ -13,6 +13,12 @@ async function switchNotesSubject(page, chipName, optionLabel) {
   }
 }
 
+// The list keeps one course open; the milk course is opened by hand, as a student does.
+async function openMilk(page) {
+  await page.goto('/app/reading');
+  await page.locator('.vmx-rlist summary').filter({ hasText: 'สุขศาสตร์น้ำนม' }).click();
+}
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('vmx-selected-year', '5');
@@ -23,9 +29,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('checklist Notes returns to the saved list position with its checkmark and browser history intact', async ({ page }, testInfo) => {
-  await page.goto('/app/reading');
+  await openMilk(page);
   await page.getByRole('button', { name: 'อ่านแล้ว Storage of raw milk', exact: true }).click();
-  await page.getByRole('button', { name: 'เปิด Notes Storage of raw milk', exact: true }).click();
+  await page.getByRole('button', { name: 'เปิดสรุป Storage of raw milk', exact: true }).click();
   await expect(page.locator('[data-reading-content]')).toBeVisible();
   const originTop = await page.evaluate(() => history.state.vmxNotesScroll);
   expect(originTop).toBeGreaterThan(100);
@@ -43,8 +49,8 @@ test('checklist Notes returns to the saved list position with its checkmark and 
 
 test('Notes retry after a failed subject download keeps the checklist return destination', async ({ page, context, browserName, isMobile }) => {
   test.skip(browserName !== 'chromium' || isMobile, 'one native-module reload proof; normal returns run in all engines');
-  await page.goto('/app/reading');
-  await page.getByRole('button', { name: 'เปิด Notes Storage of raw milk', exact: true }).click();
+  await openMilk(page);
+  await page.getByRole('button', { name: 'เปิดสรุป Storage of raw milk', exact: true }).click();
   await expect(page.locator('[data-reading-content]')).toBeVisible();
   const originTop = await page.evaluate(() => history.state.vmxNotesScroll);
   // After retry reloads, the origin's view module may be cold again.
@@ -53,7 +59,7 @@ test('Notes retry after a failed subject download keeps the checklist return des
     await route.continue();
   });
   await context.setOffline(true);
-  await page.getByRole('button', { name: '🩺 COM IV', exact: true }).click();
+  await page.getByRole('button', { name: 'COM IV', exact: true }).click();
   await expect(page.getByRole('heading', { name: /เปิดโน้ต.*ไม่สำเร็จ/ })).toBeVisible();
   await context.setOffline(false);
   await page.getByRole('button', { name: 'ลองอีกครั้ง', exact: true }).click();
@@ -66,8 +72,8 @@ test('Notes retry after a failed subject download keeps the checklist return des
 });
 
 test('a Notes entry keeps its selected topic after opening an unrelated Wiki result and going Back', async ({ page }) => {
-  await page.goto('/app/reading');
-  await page.getByRole('button', { name: 'เปิด Notes Storage of raw milk', exact: true }).click();
+  await openMilk(page);
+  await page.getByRole('button', { name: 'เปิดสรุป Storage of raw milk', exact: true }).click();
   await expect(page.locator('[data-reading-content]')).toBeVisible();
   await expect(page.locator('[data-reading-content]')).toContainText('Storage of raw milk');
   await page.getByRole('button', { name: /^ค้นหา/ }).filter({ visible: true }).first().click();
@@ -117,11 +123,11 @@ test('a view that finishes while search is downloading keeps the search return f
 });
 
 test('a failed Notes download retains the intended subject on browser Forward', async ({ page, context }) => {
-  await page.goto('/app/reading');
-  await page.getByRole('button', { name: 'เปิด Notes Storage of raw milk', exact: true }).click();
+  await openMilk(page);
+  await page.getByRole('button', { name: 'เปิดสรุป Storage of raw milk', exact: true }).click();
   await expect(page.locator('[data-reading-content]')).toContainText('Storage of raw milk');
   await context.setOffline(true);
-  await switchNotesSubject(page, '🩺 COM IV', 'COM IV');
+  await switchNotesSubject(page, 'COM IV', 'COM IV');
   await expect(page.getByRole('heading', { name: /เปิดโน้ต.*ไม่สำเร็จ/ })).toBeVisible();
   await context.setOffline(false);
   await page.locator('.vmx-back-chip').click();

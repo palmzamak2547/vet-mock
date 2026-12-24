@@ -317,7 +317,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
                 <option value="">— เลือกวิชา —</option>
                 {subjectOptions.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.icon ? `${s.icon} ` : ''}{s.name}
+                    {s.name}
                   </option>
                 ))}
               </select>
@@ -338,7 +338,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
                 <option value="">— ไม่ระบุ —</option>
                 {topicOptions.map((t) => (
                   <option key={t.id} value={t.id}>
-                    {t.icon ? `${t.icon} ` : ''}{t.label}
+                    {t.label}
                   </option>
                 ))}
               </select>
@@ -727,10 +727,6 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
             })}
           </div>
         )}
-      </div>
-
-      <div className="vmx-btn-row" style={{ marginTop: 24, marginBottom: 16 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
       </div>
     </div>
   );

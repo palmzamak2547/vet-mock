@@ -78,7 +78,7 @@ test('a retired question import stops after browser navigation; a fresh import s
   const file = { name: 'custom.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify([imported])) };
   await page.goto('/app/questions', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: '← หน้าแรก', exact: true }).click();
+  await page.locator('.vmx-header').getByRole('button', { name: 'หน้าแรก', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/app\/questions$/);

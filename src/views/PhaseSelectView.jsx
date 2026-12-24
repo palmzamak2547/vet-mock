@@ -9,10 +9,10 @@ import '../styles-phase.css';
 
 // The pool keeps unmapped topics, so describe the known scope it excludes.
 const PHASE_DETAILS = {
-  '1-mid': { sub: 'วิชาเทอม 1 ไม่รวมเนื้อหาปลายภาค', icon: 'practice' },
-  '1-final': { sub: 'วิชาเทอม 1 ไม่รวมเนื้อหากลางภาค', icon: 'exam' },
-  '2-mid': { sub: 'วิชาเทอม 2 ไม่รวมเนื้อหาปลายภาค', icon: 'practice' },
-  '2-final': { sub: 'วิชาเทอม 2 ไม่รวมเนื้อหากลางภาค', icon: 'exam' },
+  '1-mid': { sub: 'ไม่รวมปลายภาค', icon: 'practice' },
+  '1-final': { sub: 'ไม่รวมกลางภาค', icon: 'exam' },
+  '2-mid': { sub: 'ไม่รวมปลายภาค', icon: 'practice' },
+  '2-final': { sub: 'ไม่รวมกลางภาค', icon: 'exam' },
 };
 
 // Where to go after a pick: the topic screen sends a student here when the
@@ -87,7 +87,7 @@ export default function PhaseSelectView({ goHome, selectedYear, selectedPhase, s
         </>
       )}
 
-      <div className="vmx-btn-row">
+      <div className="vmx-btn-row is-bar">
         {returnView
           ? <button className="vmx-btn vmx-btn-ghost" onClick={() => leaveTo(returnView)}>← กลับหน้าหัวข้อ</button>
           : <button className="vmx-btn vmx-btn-ghost" onClick={() => leaveTo('year-select')}>← เปลี่ยนปี</button>}

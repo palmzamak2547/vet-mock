@@ -262,7 +262,7 @@ export default function PomodoroView({ goHome, backToRest = false }) {
           }}
         >
           <span>ปรับเวลาโฟกัสและพัก</span>
-          <span aria-hidden="true">{settingsOpen ? '▾' : '▸'}</span>
+          <span className="vmx-turn" aria-hidden="true" />
         </button>
         {settingsOpen && (
           <div style={{ padding: '0 14px 14px', display: 'flex', flexDirection: 'column', gap: 12 }}>

@@ -118,7 +118,7 @@ test("a page's own way home finds Home where it was left", async ({ page }) => {
   const was = await at();
   await about.click();
   await expect(page).toHaveURL(/\/app\/about$/);
-  await main(page).getByRole('button', { name: /หน้าแรก/ }).first().click();
+  await page.locator('.vmx-header').getByRole('button', { name: 'หน้าแรก', exact: true }).click();
   await expect.poll(at).toBe(was);
   await settled(page);
   expect(await at()).toBe(was);

@@ -322,7 +322,7 @@ export default function RaceView({ goHome, setView, user, profile, selectedYear 
                 {raceSubjectsByYear.map((shelf) => (
                   <optgroup key={shelf.year} label={shelf.label}>
                     {shelf.items.map((s) => (
-                      <option key={s.id} value={s.id}>{s.icon} {s.name}</option>
+                      <option key={s.id} value={s.id}>{s.name}</option>
                     ))}
                   </optgroup>
                 ))}

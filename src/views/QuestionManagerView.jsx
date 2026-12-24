@@ -313,7 +313,7 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
             <select id="vmx-custom-subject" value={formData.subject} onChange={(e) => setFormData({ ...formData, subject: e.target.value })}>
               {subjectShelves(selectedYear).map((shelf) => (
                 <optgroup key={shelf.year} label={shelf.label}>
-                  {shelf.items.map((s) => <option key={s.id} value={s.id}>{s.icon} {s.name}</option>)}
+                  {shelf.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </optgroup>
               ))}
             </select>
@@ -654,14 +654,10 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
                 fontSize: 14,
                 cursor: 'pointer',
               }}
-            >{s.icon} {s.name}</button>
+            >{s.name}</button>
           ))}
         </div>
       )}
-
-      <div className="vmx-btn-row">
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
-      </div>
     </>
   );
 }

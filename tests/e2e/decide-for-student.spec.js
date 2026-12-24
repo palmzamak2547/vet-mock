@@ -136,7 +136,7 @@ test('an exam keeps its rows in view', async ({ page, context }) => {
 
 test('the first run lands on Home with the timetable\'s paper, and เปลี่ยน still changes it', async ({ page }) => {
   await page.goto('/app/year', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: /ปี 5 LIVE/ }).click();
+  await page.getByRole('button', { name: /^ปี 5 / }).click();
   // 25 Sep 18:15 (the pinned day): year 5 has sat its midterms, the final is ahead.
   await expect(page.locator('.vmx-subject-scope-why')).toHaveText('ตามตารางสอบ', { timeout: 20_000 });
   await expect(page.locator('.vmx-subject-scope')).toContainText('เทอม 1 ปลาย');
@@ -167,7 +167,7 @@ test.describe('own clock', () => {
     // 20 Dec 2026: every paper of the term sat, the next term's table not in.
     await page.clock.setFixedTime(new Date('2026-12-20T10:00:00+07:00'));
     await page.goto('/app/year', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: /ปี 5 LIVE/ }).click();
+    await page.getByRole('button', { name: /^ปี 5 / }).click();
     await expect(page.getByRole('heading', { level: 1, name: /เลือก.*ช่วงสอบ/ })).toBeVisible();
     await page.getByRole('button', { name: /เทอม 1 ปลายภาค/ }).click();
     await expect(page.locator('.vmx-subject-grid')).toBeVisible({ timeout: 20_000 });

@@ -39,7 +39,7 @@ test('a feedback draft survives update signals, tab hiding, stale imports and su
   });
   await expect(draft).toHaveValue('ยังเขียนไม่เสร็จ ขอเก็บข้อความนี้ไว้');
   await expect(page.locator('.vmx-update-notice')).toHaveCount(0);
-  await page.getByRole('button', { name: '← หน้าแรก', exact: true }).click();
+  await page.locator('.vmx-header').getByRole('button', { name: 'หน้าแรก', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   expect(await page.evaluate(() => window.__documentIdentity)).toBe(identity);
 });

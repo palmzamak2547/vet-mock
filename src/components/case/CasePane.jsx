@@ -263,7 +263,8 @@ export default function CasePane({
         <button type="button" className="vmx-case-toggle" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
           {/* The title as its writer typed it, at the size of the text it names. */}
           <span className="vmx-case-title" id={titleId}>{title || 'Reading Passage'}</span>
-          <span className="vmx-case-toggle-word">{open ? '▾ ซ่อน' : isData ? '▸ แสดงตาราง' : '▸ ดู passage'}</span>
+          <span className="vmx-case-toggle-word">{open ? 'ซ่อน' : isData ? 'แสดงตาราง' : 'ดู passage'}</span>
+          <span className="vmx-turn" aria-hidden="true" />
         </button>
         <button type="button" className="vmx-case-full" onClick={openSheet}>
           <NavIcon name="fullscreen" size={20} />

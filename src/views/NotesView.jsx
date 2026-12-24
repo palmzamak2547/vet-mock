@@ -361,11 +361,11 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
 
   return (
     <>
-      <BackBar onBack={goBack || goHome} label={goBack ? backLabel : 'หน้าแรก'} subtitle={`${subjectMeta?.icon || ''} ${subjectMeta?.name || ''}`} />
+      <BackBar onBack={goBack || goHome} label={goBack ? backLabel : 'หน้าแรก'} subtitle={subjectMeta?.name || ''} />
       <div className="vmx-hero">
         <h1>ทวน<em>เนื้อหา</em></h1>
         <p>
-          {subjectMeta?.icon} {subjectMeta?.name} — เนื้อหาจากสไลด์เลกเชอร์ปี 2569 และสรุปรุ่นพี่ โดยระบุแหล่งที่มาในแต่ละส่วน
+          {subjectMeta?.name} — เนื้อหาจากสไลด์เลกเชอร์ปี 2569 และสรุปรุ่นพี่ โดยระบุแหล่งที่มาในแต่ละส่วน
         </p>
       </div>
 
@@ -402,7 +402,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
                       onPointerEnter={() => preloadNotesSubject(sid)}
                       onFocus={() => preloadNotesSubject(sid)}
                     >
-                      {meta?.icon} {meta?.name}
+                      {meta?.name}
                     </button>
                   );
                 })}
@@ -435,7 +435,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
                 }}
               >
                 <div style={{ fontSize: 14, fontWeight: active ? 600 : 500, lineHeight: 1.3 }}>
-                  {t.icon} {t.title}
+                  {t.title}
                 </div>
                 {/* Some decks never name their lecturer, and a bare "by Aj."
                     reads as a rendering failure rather than a missing field. */}
@@ -488,7 +488,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
               {topicLecturerLabel(activeSubject, topic.lecturer) ? `หัวข้อ ${topicIndex + 1} จาก ${topicIds.length}, ผู้สอน ${topicLecturerLabel(activeSubject, topic.lecturer).name}` : `หัวข้อ ${topicIndex + 1} จาก ${topicIds.length}`}
             </div>
             <h2 style={{ margin: '0 0 8px', fontFamily: 'var(--vmx-display)', fontSize: 22, fontWeight: 600 }}>
-              {topic.icon} {topic.title}
+              {topic.title}
             </h2>
             {topic.summary && (
               <div style={{
@@ -677,7 +677,7 @@ const SectionBlock = memo(function SectionBlock({ section, number, highlight, co
             </div>
           )}
         </div>
-        <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginLeft: 10 }}>{open ? '▾' : '▸'}</div>
+        <span className="vmx-turn" aria-hidden="true" />
       </button>
       </h3>
 

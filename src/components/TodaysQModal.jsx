@@ -104,7 +104,7 @@ export default function TodaysQModal({ q: bankQ, dateStr, onClose, onDone }) {
       >
         <div style={{ marginBottom: 10 }}>
           <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)' }}>
-            ข้อวันนี้, {subjectMeta?.icon || ''} {subjectMeta?.name || q.subject}
+            ข้อวันนี้, {subjectMeta?.name || q.subject}
           </div>
           <h2 id="vmx-todays-q-title" style={{ margin: '4px 0 0', fontSize: 20 }}>1 ข้อ ใน 1 วัน</h2>
           <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--clr-ink-soft)' }}>

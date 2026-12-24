@@ -85,7 +85,7 @@
       "no-reduced-rule": 8,
       "blanket-reduced": 2,
       "infinite-loop": 8,
-      "easing-literal": 126
+      "easing-literal": 124
     },
     "src/views/AccountSettingsView.jsx": {
       "layout-transition": 1,
@@ -121,10 +121,6 @@
     "src/views/RaceView.jsx": {
       "layout-transition": 1,
       "easing-literal": 1
-    },
-    "src/views/ReadingChecklistView.jsx": {
-      "layout-transition": 3,
-      "easing-literal": 3
     },
     "src/views/ReviewQueueView.jsx": {
       "easing-literal": 1

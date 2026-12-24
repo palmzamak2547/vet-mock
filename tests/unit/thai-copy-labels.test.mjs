@@ -79,7 +79,7 @@ test('the streak-freeze notice says a day was skipped and the run still counts',
 test('the daily-question row calls itself ข้อวันนี้ throughout', () => {
   const home = read('src/views/HomeView.jsx');
   const row = home.slice(home.indexOf('function DailyQRow('));
-  assert.ok(row.includes('ข้อวันนี้{status.completed'), 'the button label is the name');
+  assert.ok(row.includes('ข้อวันนี้, {subj?.name || todaysQ.subject}'), 'the button label is the name');
   assert.ok(!row.includes('daily streak'), 'the counter beside it was English');
   assert.ok(row.includes('ตอบข้อวันนี้ติดกัน {streak} วัน'));
   // Kept apart from the study-streak card, which counts something else.
