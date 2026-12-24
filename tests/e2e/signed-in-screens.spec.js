@@ -63,6 +63,50 @@ test('the question form asks for an answer only after the student has left the f
   await expect(form.locator('.vmx-caution')).toHaveCount(2);
 });
 
+// A text box a finger dragged by its corner grew out of its card and off the screen (Palm's phone, 24 Dec 2026):
+// a browser lets a bare one be dragged both ways. Down is enough, on every page.
+test('a text box is dragged longer, never wider than its card', async ({ page, context, baseURL }) => {
+  const origin = new URL(baseURL).origin;
+  for (const path of ['/app/contribute', '/app/feedback']) {
+    await open(page, context, path, { size: { width: 480, height: 900 }, origin });
+    const box = page.locator('#main textarea').first();
+    await box.scrollIntoViewIfNeeded();
+    const ways = await page.locator('#main textarea').evaluateAll((all) => all.map((el) => getComputedStyle(el).resize));
+    expect(ways.filter((way) => way !== 'vertical' && way !== 'none'), path).toEqual([]);
+    const card = page.locator('.vmx-config-panel').first();
+    const [b, c] = [await box.boundingBox(), await card.boundingBox()];
+    await page.mouse.move(b.x + b.width - 4, b.y + b.height - 4);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width + 160, b.y + b.height + 60, { steps: 6 });
+    await page.mouse.up();
+    const after = await box.boundingBox();
+    expect(Math.round(after.x + after.width), path).toBeLessThanOrEqual(Math.round(c.x + c.width));
+  }
+  // A page made later, with a text box nobody styled.
+  expect(await page.evaluate(() => { const el = document.body.appendChild(document.createElement('textarea')); const way = getComputedStyle(el).resize; el.remove(); return way; })).toBe('vertical');
+});
+
+test('the question form: a tap on send leads to what is missing, and an unsent question is there after a reload', async ({ page, context, baseURL }) => {
+  await open(page, context, '/app/contribute', { size: { width: 480, height: 900 }, origin: new URL(baseURL).origin });
+  await page.locator(FORM).fill('สุนัขเพศผู้ 7 ปี เป็นลมตอนออกกำลังกาย วินิจฉัยเบื้องต้นว่าอะไร');
+  const send = page.getByRole('button', { name: 'ส่งคำถามให้ทีมตรวจ' });
+  await expect(page.locator('.vmx-contrib-left')).toContainText('เหลืออีก 5 ช่อง');
+  await send.click();
+  await expect(page.locator('#vmx-contribute-subject')).toBeFocused();
+  await expect(page.locator('.vmx-contrib-miss')).toHaveCount(5);
+  // The next one down, once the first has its answer.
+  await page.locator('#vmx-contribute-subject').selectOption('zoonoses');
+  await send.click();
+  await expect(page.getByLabel('ข้อความตัวเลือก A')).toBeFocused();
+  // True or false has its two answers already.
+  await page.getByRole('button', { name: 'ถูก-ผิด' }).click();
+  await expect(page.locator('.vmx-contrib-left')).toContainText('เหลืออีก 3 ช่อง');
+  await page.reload();
+  await expect(page.locator(FORM)).toHaveValue(/^สุนัขเพศผู้ 7 ปี/);
+  await expect(page.getByRole('button', { name: 'ถูก-ผิด' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('กู้คืนข้อที่พิมพ์ค้างไว้ให้แล้ว')).toBeVisible();
+});
+
 test('the review page does not say there are no cards while it is still counting them', async ({ page, context, baseURL }) => {
   await context.addInitScript(() => {
     window.__early = false;

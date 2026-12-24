@@ -26,7 +26,13 @@ before(async () => {
         export const fetchMySubmissions = async () => [];
         export const statusMeta = () => ({ label: '', color: '', bg: '' });
         export const ROLE_META = new Proxy({}, { get: () => ({ label: '', color: '', bg: '', icon: '' }) });
-        export const ensureContributorRow = async () => {};` },
+        export const ensureContributorRow = async () => {};
+        export const loadContributionDraft = () => null;
+        export const saveContributionDraft = () => {};
+        export const letterOf = (i) => 'ABCDEF'[i];
+        export const relTime = () => '';
+        export const LEVELS = [];` },
+      { match: '\\.css$', contents: '' },
       { match: '/BackBar\\.jsx$', contents: 'export default function BackBar() { return null; }' },
       { match: '/StatePanel\\.jsx$', contents: 'export default function StatePanel() { return null; }' },
     ],

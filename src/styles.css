@@ -404,6 +404,8 @@
   [type="button"], [type="submit"], [type="reset"], [type="image"])) {
   border: 1px solid var(--clr-border); border-radius: var(--r-sm); background-color: var(--clr-bg); color: var(--clr-ink);
 }
+/* A browser lets a finger drag a text box wide, out of its card and off the screen (contribute, 24 Dec 2026): down only. */
+:where(textarea) { max-width: 100%; resize: vertical; }
 :where(select, textarea, input):where(:disabled) { color: var(--clr-ink-soft); cursor: not-allowed; }
 /* A hint wider than its field ends in "…", not in half a letter. */
 :where(input):placeholder-shown { text-overflow: ellipsis; }
@@ -450,6 +452,22 @@ button, a, [role="button"], input[type="button"], input[type="submit"], label, s
 .vmx-cmdk-btn, .vmx-tools-fab {
   min-width: 44px !important;
 }
+
+/* The tools button and its menu (ToolsFAB.jsx), on screens wide enough to have no bottom bar. */
+.vmx-tools-fab, .vmx-tools-menu { position: fixed; right: 16px; z-index: var(--z-fab); color: var(--clr-ink); }
+.vmx-tools-fab {
+  bottom: max(16px, env(safe-area-inset-bottom)); display: grid; place-items: center; width: 52px; height: 52px;
+  border: 1px solid var(--clr-border); border-radius: 50%; background: var(--clr-surface); box-shadow: var(--shadow-md); cursor: pointer;
+}
+.vmx-tools-fab[aria-expanded="true"] { background: var(--clr-ink); color: var(--clr-bg); }
+.vmx-tools-menu {
+  bottom: 78px; display: grid; padding: 8px; border: 1px solid var(--clr-border); border-radius: var(--r-lg);
+  background: var(--g-panel-bg, var(--clr-surface)); box-shadow: var(--shadow-lg);
+}
+.vmx-tools-menu button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 16px 6px 12px; border: 0; border-radius: var(--r-md); background: none; color: inherit; text-align: left; cursor: pointer; }
+.vmx-tools-menu button:hover { background: var(--clr-surface-2); }
+.vmx-tools-menu span { display: grid; font-size: 14px; line-height: 1.5; }
+.vmx-tools-menu small { font-size: 14px; color: var(--clr-ink-soft); }
 
 /* .vmx-link-btn — pattern for inline-styled compact buttons (header
    pills, footer chips, the phase-switch link).
@@ -605,10 +623,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    A safety rule that any inline style can erase is not a safety rule.
 
    The fallback below it is for iOS 14, which lacks :focus-visible. */
-:focus:where(:not([tabindex="-1"])) { outline: 2px solid var(--clr-ink) !important; outline-offset: 2px; border-radius: 4px; }
+:focus:where(:not([tabindex="-1"])) { outline: 2px solid var(--clr-ink) !important; outline-offset: 2px; }
 @supports selector(:focus-visible) {
   :focus { outline: none !important; }
-  :focus-visible:where(:not([tabindex="-1"])) { outline: 2px solid var(--clr-ink) !important; outline-offset: 2px; border-radius: 4px; }
+  :focus-visible:where(:not([tabindex="-1"])) { outline: 2px solid var(--clr-ink) !important; outline-offset: 2px; }
+  /* No weight: a round button stays round for as long as it has the focus. */
+  :where(:focus-visible:not([tabindex="-1"])) { border-radius: 4px; }
 }
 /* The other half, and it has to ship in the same breath. A scripted
    .focus() on a tabindex="-1" container matches :focus-visible on WebKit
@@ -2189,177 +2209,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 .vmx-recall-a .vmx-kicker { display: block; margin-bottom: 3px; color: var(--clr-sage-text); }
 
-/* Panic card — first cell of a subject's topic grid during its exam week.
-   One cell beside รวมทุกหัวข้อ at the same height, never a full-width poster.
-   The type is real text over a transparent illustration, so it stays crisp,
-   follows the theme and can be read aloud. */
-.vmx-panic-card {
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--panic-tint);
-  border-color: color-mix(in srgb, var(--panic-strong) 42%, var(--clr-border));
-  justify-content: flex-start;
-  /* The illustration needs somewhere to go, and the copy must not sit under
-     the widest part of it. */
-  padding-right: 46px;
-}
-/* Light: the ink colour reads on the pale paper. Dark: the paper colour is
-   what stays legible, so the roles swap rather than the card being dimmed. */
-.vmx-panic-card {
-  --panic-strong: var(--panic-ink);
-  --panic-tint: color-mix(in srgb, var(--panic-paper) 65%, var(--clr-surface));
-}
-[data-theme="dark"] .vmx-panic-card,
-html.dark .vmx-panic-card {
-  --panic-strong: var(--panic-paper);
-  --panic-tint: color-mix(in srgb, var(--panic-ink) 25%, var(--clr-surface));
-}
-.vmx-panic-card .accent, .vmx-panic-card::before { background: var(--panic-strong); }
-.vmx-panic-card:hover { border-color: var(--panic-strong); box-shadow: 0 0 0 1px var(--panic-strong); }
-.vmx-panic-card:focus-visible { outline: 3px solid var(--panic-strong); outline-offset: 3px; }
-
-.vmx-panic-kicker { display: block; font-size: 14px; font-weight: 600; color: var(--panic-strong); margin-bottom: 8px; }
-.vmx-panic-title {
-  display: block;
-  font-family: var(--vmx-display);
-  font-size: 25px;
-  font-weight: 700;
-  line-height: var(--lh-heading);
-  letter-spacing: -0.5px;
-  color: var(--panic-strong);
-  margin-bottom: 8px;
-  white-space: nowrap;
-}
-.vmx-panic-sub { display: block; font-size: 14px; line-height: 1.6; color: var(--panic-strong); }
-.vmx-panic-copy { position: relative; z-index: 1; text-align: left; }
-.vmx-panic-cta {
-  position: relative;
-  z-index: 1;
-  margin-top: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 22px;
-  padding: 8px 11px;
-  border-radius: 6px;
-  background: var(--clr-surface);
-  color: var(--panic-strong);
-  font-size: 14px;
-  font-weight: 600;
-}
-.vmx-panic-arrow { font-size: 21px; font-weight: 400; }
-
-/* Sized from the card's HEIGHT, never `cover`: these drawings are square and
-   cropping them cuts off the chicken's head and the fish's fins. */
-.vmx-panic-art {
-  position: absolute;
-  z-index: -2;
-  right: 0;
-  top: 50%;
-  height: calc(100% - 40px);
-  aspect-ratio: 1;
-  transform: translateY(-50%);
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
-  opacity: 0.7;
-  pointer-events: none;
-}
-[data-theme="dark"] .vmx-panic-art,
-html.dark .vmx-panic-art { filter: brightness(0) invert(1); opacity: 0.25; }
-/* The drawing splits at --panic-cut so the animal moves and its footing does
-   not. The side fades keep it from ending in a hard edge against the card. */
-.vmx-panic-art-main {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--panic-cut) - 7%), transparent calc(var(--panic-cut) + 9%)), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(var(--panic-cut) - 7%), transparent calc(var(--panic-cut) + 9%)), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-}
-.vmx-panic-art-base {
-  -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--panic-cut) - 9%), #000 calc(var(--panic-cut) + 5%)), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-  mask-image: linear-gradient(to bottom, transparent calc(var(--panic-cut) - 9%), #000 calc(var(--panic-cut) + 5%)), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-}
-/* Keeps the copy readable where it crosses the drawing. */
-.vmx-panic-scrim {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(90deg, var(--panic-tint) 0%, color-mix(in srgb, var(--panic-tint) 94%, transparent) 31%, color-mix(in srgb, var(--panic-tint) 25%, transparent) 64%, transparent 100%);
-}
-[data-theme="dark"] .vmx-panic-scrim,
-html.dark .vmx-panic-scrim {
-  background: linear-gradient(90deg, var(--panic-tint), color-mix(in srgb, var(--panic-tint) 92%, transparent) 31%, color-mix(in srgb, var(--panic-tint) 20%, transparent) 75%, transparent);
-}
-
-/* 3.2s, once, then still. Only the picture moves. */
-.vmx-panic-card.is-playing .vmx-panic-art-main { animation: vmx-panic-drift 3200ms cubic-bezier(.42, 0, .22, 1) both; }
-.vmx-panic-card.is-playing .vmx-panic-art-base { animation: vmx-panic-ground 3200ms ease-in-out both; }
-.vmx-panic-card.is-playing[data-motif="aquatic-clinic"] .vmx-panic-art-main { animation-name: vmx-panic-fish; }
-.vmx-panic-card.is-playing[data-motif="avian-medicine"] .vmx-panic-art-main { animation-name: vmx-panic-wing; }
-.vmx-panic-card.is-playing[data-motif="swine-clinic"] .vmx-panic-art-main { animation-name: vmx-panic-step; }
-.vmx-panic-card.is-playing[data-motif="zoonoses"] .vmx-panic-art-main { animation-name: vmx-panic-flight; }
-@keyframes vmx-panic-drift {
-  0%, 100% { transform: translateY(-50%) rotate(0); }
-  36% { transform: translate(var(--panic-dx), calc(-50% - var(--panic-lift))) rotate(var(--panic-turn)); }
-  68% { transform: translate(calc(var(--panic-dx) * -0.3), calc(-50% - var(--panic-lift) * 0.35)) rotate(calc(var(--panic-turn) * -0.4)); }
-}
-@keyframes vmx-panic-ground {
-  0%, 100% { transform: translateY(-50%); }
-  50% { transform: translate(calc(var(--panic-dx) * -0.6), -50%); }
-}
-@keyframes vmx-panic-fish {
-  0%, 100% { transform: translateY(-50%) rotate(0); }
-  28% { transform: translate(-4px, calc(-50% - 4px)) rotate(-1deg); }
-  55% { transform: translate(4px, calc(-50% - 12px)) rotate(-2deg); }
-  80% { transform: translate(6px, calc(-50% - 2px)) rotate(1deg); }
-}
-@keyframes vmx-panic-wing {
-  0%, 100% { transform: translateY(-50%); }
-  25%, 55% { transform: translateY(calc(-50% - 4px)) rotate(-1.3deg); }
-  40%, 70% { transform: translateY(calc(-50% - 1px)) rotate(0.5deg); }
-}
-@keyframes vmx-panic-step {
-  0%, 100% { transform: translateY(-50%); }
-  25%, 65% { transform: translate(3px, calc(-50% - 3px)) rotate(0.7deg); }
-  45%, 80% { transform: translate(-2px, -50%) rotate(-0.4deg); }
-}
-@keyframes vmx-panic-flight {
-  0%, 100% { transform: translateY(-50%); }
-  30% { transform: translate(6px, calc(-50% - 7px)) rotate(1deg); }
-  60% { transform: translate(-4px, calc(-50% - 4px)) rotate(-1deg); }
-}
-.vmx-panic-ripple {
-  position: absolute;
-  z-index: -1;
-  right: 20px;
-  bottom: 18px;
-  width: 90px;
-  height: 14px;
-  border: 1px solid var(--panic-strong);
-  border-radius: 50%;
-  opacity: 0;
-  pointer-events: none;
-}
-.vmx-panic-ripple + .vmx-panic-ripple { bottom: 15px; right: 10px; width: 112px; }
-.vmx-panic-card.is-playing .vmx-panic-ripple { animation: vmx-panic-ring 1800ms 1200ms ease-out both; }
-.vmx-panic-card.is-playing .vmx-panic-ripple + .vmx-panic-ripple { animation-delay: 1400ms; }
-@keyframes vmx-panic-ring {
-  0% { opacity: 0; transform: scale(0.4); }
-  20% { opacity: 0.35; }
-  100% { opacity: 0; transform: scale(1.3); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vmx-panic-card .vmx-panic-art,
-  .vmx-panic-card .vmx-panic-ripple { animation: none !important; }
-  .vmx-panic-card { transition: none; }
-}
-@media (max-width: 600px) {
-  .vmx-panic-title { font-size: 22px; }
-  .vmx-panic-card { padding-right: 40px; }
-}
-
 /* Home: quests + daily goal folded into one row so the subject grid is not
    competing with a progress report for the first screen. */
 .vmx-home-extras { border-top: 1px solid var(--clr-border); }
@@ -3791,8 +3640,9 @@ html.dark .vmx-panic-scrim {
 .vmx-draft-kept { margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--clr-border); border-radius: var(--r-md); background: var(--clr-surface-2); color: var(--clr-ink-soft); font-size: 14px; line-height: 1.6; }
 .vmx-form-group { margin-bottom: 16px; }
 .vmx-form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--clr-ink); }
+.vmx-form-group small { margin-left: 4px; font-size: 14px; font-weight: 400; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 .vmx-form-group input, .vmx-form-group textarea, .vmx-form-group select { width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--clr-border); background: var(--clr-bg); font-family: inherit; font-size: 16px; color: var(--clr-ink); min-height: var(--touch-min, 44px); }
-.vmx-form-group .vmx-own-key { display: inline-flex; flex: none; align-items: center; gap: 8px; min-width: 52px; min-height: var(--touch-min, 44px); margin: 0; font-family: var(--vmx-display); font-weight: 600; cursor: pointer; }
+.vmx-form-group .vmx-own-key { display: inline-flex; flex: none; align-items: center; gap: 8px; min-width: 52px; min-height: var(--touch-min, 44px); margin: 0; font-weight: 600; cursor: pointer; }
 .vmx-form-group .vmx-own-key input { width: 20px; min-height: 0; height: 20px; padding: 0; margin: 0; flex: none; accent-color: var(--clr-sage); }
 /* iOS auto-zooms inputs with font-size < 16px on focus — keep ≥ 16px everywhere.
    The bare element selectors (0,0,1) below lost to the class rules earlier in
@@ -4168,8 +4018,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   .vmx-review-item, .vmx-dash-card, [class*="md-h2"] { break-inside: avoid; }
   /* Force inline links to print URL after the link text */
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; color: #555; }
-  /* Don't print floating UI: vet calculator FAB + announcements */
-  .vmx-vetcalc-fab { display: none !important; }
   /* Tighten line height for ink economy */
   body, p, li, td { line-height: 1.4 !important; }
 }

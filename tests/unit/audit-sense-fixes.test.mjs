@@ -660,7 +660,7 @@ test('the panic card is one control, and its motion cannot run away', () => {
     'both guards run before anything starts');
   assert.ok(c.includes('clearTimeout(timer.current)'), 'and the timer is always cleared');
 
-  const css = src('src/styles.css');
+  const css = src('src/styles-panic.css');
   assert.ok(/\.vmx-panic-card:focus-visible \{ outline: 3px solid/.test(css), 'keyboard focus visible');
   // Only the picture moves. If the type or the CTA ever animates, the card
   // stops being a place to read and starts being a distraction.

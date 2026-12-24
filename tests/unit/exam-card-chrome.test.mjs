@@ -127,5 +127,5 @@ test('UI-17: NavIcon has a wrench for the tools button, distinct from the settin
   const icon = read('src/components/NavIcon.jsx');
   assert.match(icon, /\n {2}tools: /);
   const fab = read('src/components/ToolsFAB.jsx');
-  assert.match(fab, /<NavIcon name="tools"/);
+  assert.match(fab, /<NavIcon name=\{open \? 'close' : 'tools'\}/);
 });

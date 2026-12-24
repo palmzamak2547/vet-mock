@@ -85,6 +85,9 @@ const HITBOX_X = 24;          // a touch tighter than v1's 26 (more forgiving wh
 const PICKUP_HITBOX_X = 28;   // generous — collecting should feel easy
 const SHIELD_DURATION = 240;  // ~4 sec at 60fps
 const COMBO_TIMEOUT = 180;    // ~3 sec without a dodge resets combo
+// What a student needs to play, in one row under the field: the keys or the tap, and the two things worth catching.
+const HINTS = { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '4px 20px', margin: 0, padding: 0, listStyle: 'none', fontSize: 14, lineHeight: 1.6, color: 'var(--clr-ink-soft)' };
+const HINT = { display: 'inline-flex', alignItems: 'center', gap: 6 };
 const HIGH_SCORE_KEY = 'vmx-game-highscore';
 const BEST_COMBO_KEY = 'vmx-game-best-combo';
 
@@ -589,11 +592,17 @@ export default function OfflineGame({ onClose }) {
         aria-label="พื้นที่เล่นเกมลูกไก่หนีเชื้อโรค"
       />
 
-      <div style={{ fontSize: 14, color: 'var(--clr-ink-soft, #7a6f5e)', textAlign: 'center', lineHeight: 1.5 }}>
-        {coarsePointer
-          ? '🐤 ลูกไก่หนีเชื้อโรค แตะจอเพื่อกระโดด เก็บ 💉 ได้โล่ เก็บ 🌽 ได้ +50'
-          : '🐤 ลูกไก่หนีเชื้อโรค ↑ หรือ Space กระโดด, ↓ หมอบ, เก็บ 💉 ได้โล่, เก็บ 🌽 ได้ +50, Esc ปิด'}
-      </div>
+      <ul style={HINTS}>
+        {coarsePointer ? <li style={HINT}>แตะจอเพื่อกระโดด</li> : (
+          <>
+            <li style={HINT}><kbd>↑</kbd> <span>กระโดด</span></li>
+            <li style={HINT}><kbd>↓</kbd> <span>หมอบหลบแมลงวัน</span></li>
+            <li style={HINT}><kbd>Esc</kbd> <span>ปิด</span></li>
+          </>
+        )}
+        <li style={HINT}><img src={GAME_ART.shield} alt="" width="26" height="26" /> <span>โล่ 4 วินาที</span></li>
+        <li style={HINT}><img src={GAME_ART.speed} alt="เมล็ดข้าวโพด" width="26" height="26" /> <b>+50</b></li>
+      </ul>
 
       {/* Educational fact popup on game-over */}
       {gameState === 'gameover' && factText && (

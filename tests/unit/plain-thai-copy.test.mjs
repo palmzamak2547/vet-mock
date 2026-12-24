@@ -46,7 +46,13 @@ before(async () => {
         export const fetchMySubmissions = async () => [];
         export const statusMeta = () => ({ label: '', color: '', bg: '' });
         export const ROLE_META = new Proxy({}, { get: () => ({ label: '', color: '', bg: '', icon: '' }) });
-        export const ensureContributorRow = async () => {};` },
+        export const ensureContributorRow = async () => {};
+        export const loadContributionDraft = () => null;
+        export const saveContributionDraft = () => {};
+        export const letterOf = (i) => 'ABCDEF'[i];
+        export const relTime = () => '';
+        export const LEVELS = [];` },
+      { match: '\\.css$', contents: '' },
       { match: '/BackBar\\.jsx$', contents: 'export default function BackBar() { return null; }' },
       { match: '/StatePanel\\.jsx$', contents: 'export default function StatePanel() { return null; }' },
     ],
@@ -57,7 +63,7 @@ before(async () => {
 test('the contribute form offers only the two types it can store: one answer index, MCQ or true/false', () => {
   const inst = mount(ContributeView, { user: { id: 'u1' }, goHome() {}, setView() {}, selectedYear: 4 });
   const typeButtons = findAll(inst.tree, (n) => n?.type === 'button' && 'aria-pressed' in (n.props || {}));
-  assert.deepEqual(typeButtons.map((b) => textOf(b).trim()), ['MCQ (เลือก 1)', 'True / False']);
+  assert.deepEqual(typeButtons.map((b) => textOf(b).trim()), ['ปรนัย', 'ถูก-ผิด']);
   const src = read('src/views/ContributeView.jsx');
   assert.ok(!src.includes("id: 'multi'") && !src.includes('Multi-select'), 'the multi-select type is still offered');
   inst.unmount();

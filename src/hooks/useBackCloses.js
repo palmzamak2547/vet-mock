@@ -33,7 +33,7 @@ export function useBackCloses() {
   useEffect(() => {
     if (!open) return undefined;
     const onPop = (event) => {
-      if (!ownPop(entry.current)) return;
+      if (!ownPop(entry.current, event.state)) return;
       event.stopImmediatePropagation();
       entry.current = null;
       setOpen(false);

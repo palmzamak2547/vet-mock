@@ -119,7 +119,7 @@
 :root[data-design="glass"] .vmx-case-top > :is(.vmx-case-head, .vmx-case-tools) { background-color: transparent; }
 
 :root[data-design="glass"] :is(
-  [role="dialog"], .vmx-modal, .vmx-theme-panel, .vmx-tools-menu, .vmx-case-flyout, .vmx-vetcalc-modal,
+  [role="dialog"], .vmx-modal, .vmx-theme-panel, .vmx-tools-menu, .vmx-case-flyout,
   .vmx-card-toast, .vmx-case-toast, .vmx-update-notice, .vmx-heatmap-tooltip,
   .vw-share-menu, .vmx-lasso-bar) {
   --g-panel-bg: var(--g-solid, var(--g-sheet));
@@ -195,9 +195,11 @@
 :root[data-design="glass"] .vmx-pdf-dropzone[data-dragging] { background: var(--clr-sage-soft); }
 :root[data-design="glass"] .vmx-theme-panel {
   width: 272px !important;
-  max-height: min(620px, calc(100dvh - var(--space-16) - env(safe-area-inset-top) - env(safe-area-inset-bottom))) !important;
+  max-height: min(800px, calc(100dvh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom))) !important;
   overscroll-behavior: contain;
 }
+/* There is more below: the lower edge fades until the last row is reached. */
+:root[data-design="glass"] .vmx-theme-panel::after { content: ""; position: sticky; bottom: -10px; display: block; height: 22px; margin: 0 -10px -10px; background: linear-gradient(transparent, var(--clr-surface)); pointer-events: none; }
 :root[data-design="glass"] .vmx-theme-panel .vmx-chip { white-space: nowrap; }
 :root[data-design="glass"] :is(.vmx-reveal-toggle button, .vmx-match-native-select, .vmx-pdf-swatch) {
   min-height: var(--touch-min);

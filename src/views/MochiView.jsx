@@ -56,7 +56,7 @@ export default function MochiView({ goHome, onOpenFocus, onOpenGame }) {
   return <div className="vmx-mochi-page">
     <BackBar onBack={goHome} label="หน้าแรก" />
     <header className="vmx-mochi-heading">
-      <div><img src="/motion/assets/mochi.png" width="64" height="64" className="vmx-mochi-rest-portrait" alt="" onError={artImgFallback} /><p className="vmx-eyebrow">MOCHI / STUDY BREAK</p><h1>พักใจ</h1><p>โฟกัสทีละรอบ พักมือ พักสายตา แล้วกลับไปเรียนในจังหวะของตัวเอง</p></div>
+      <div><img src="/motion/assets/mochi.png" width="64" height="64" className="vmx-mochi-rest-portrait" alt="" onError={artImgFallback} /><h1>พักใจ</h1><p>โฟกัสทีละรอบ พักมือ พักสายตา แล้วกลับไปเรียนในจังหวะของตัวเอง</p></div>
       {(onOpenFocus || onOpenGame) && <div className="vmx-rest-doors">
         {/* The timer is this page's main door; the game is a quieter ghost button (owner: "ไม่ต้องเด่น"). */}
         {onOpenFocus && <MotionButton className="vmx-btn vmx-btn-primary" onClick={onOpenFocus}>จับเวลาโฟกัส</MotionButton>}
@@ -66,7 +66,6 @@ export default function MochiView({ goHome, onOpenFocus, onOpenGame }) {
     <StudyBreak />
     <MotionSettings />
     <section id="buddy" className="vmx-squad-showcase vmx-buddy-section" aria-labelledby="vmx-buddy-title">
-      <p className="vmx-eyebrow vmx-buddy-eyebrow">VETMOCK STUDY SQUAD</p>
       <h2 id="vmx-buddy-title" className="vmx-buddy-title">ผองเพื่อนประจำคลินิก</h2>
       <p className="vmx-buddy-lede">เลือกคู่หูไว้หนึ่งตัว แล้วคู่หูจะอ่านไปด้วยกันตอนจับเวลาโฟกัส และฉลองเมื่อคุณโฟกัสครบเวลา</p>
       <BuddySelector selectedId={buddy.id} label="เลือกคู่หู" />

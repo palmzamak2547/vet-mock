@@ -127,51 +127,35 @@ export default function IgCardStudioView({ goHome }) {
       </div>
 
       <div className="vmx-dash-card" style={{ marginBottom: 16 }}>
-        <h3>ตั้งค่า</h3>
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
-          {/* The subject names are long, so an intrinsically-sized select ran
-              past the right edge on a phone and got clipped. Cap it to the
-              row and let the label shrink. */}
-          <label style={{ fontSize: 14, minWidth: 0, maxWidth: '100%', display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: 4 }}>
-            วิชา:
-            <select value={subject} onChange={(e) => setSubject(e.target.value)} style={{ padding: '6px 10px', borderRadius: 8, maxWidth: '100%', minWidth: 0, minHeight: 44 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: '0 12px', alignItems: 'end' }}>
+          <div className="vmx-form-group" style={{ gridColumn: '1 / -1' }}>
+            <label htmlFor="vmx-ig-subject">วิชา</label>
+            <select id="vmx-ig-subject" value={subject} onChange={(e) => setSubject(e.target.value)}>
               <option value="all">ทุกวิชา</option>
-              {SUBJECT_OPTIONS.map((s) => (
-                <option key={s.id} value={s.id}>{s.year ? `ปี ${s.year} ` : ''}{s.name}</option>
-              ))}
+              {SUBJECT_OPTIONS.map((s) => <option key={s.id} value={s.id}>{s.year ? `ปี ${s.year} ` : ''}{s.name}</option>)}
             </select>
-          </label>
-          <label style={{ fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 4, minHeight: 44 }}>
-            จำนวน:
-            <input type="number" min="1" max="30" value={count} onChange={(e) => setCount(Math.max(1, Math.min(30, parseInt(e.target.value, 10) || 7)))} style={{ width: 72, padding: '6px 10px', borderRadius: 8, minHeight: 44, boxSizing: 'border-box' }} />
-          </label>
+          </div>
+          <div className="vmx-form-group">
+            <label htmlFor="vmx-ig-count">จำนวนการ์ด</label>
+            <input id="vmx-ig-count" type="number" inputMode="numeric" min="1" max="30" value={count} onChange={(e) => setCount(Math.max(1, Math.min(30, parseInt(e.target.value, 10) || 7)))} />
+          </div>
+          <div className="vmx-form-group">
+            <label htmlFor="vmx-ig-back">ลายพื้น {theme === 'dark' && <small>การ์ดสว่างเท่านั้น</small>}</label>
+            <select id="vmx-ig-back" value={bgId} onChange={(e) => setBgId(e.target.value)} disabled={theme === 'dark'}>
+              {IG_BACKGROUNDS.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="vmx-btn-row">
           <div role="group" aria-label="ธีมของการ์ด" className="vmx-share-seg">
             {[['light', 'สว่าง'], ['dark', 'มืด']].map(([id, label]) => (
               <button key={id} type="button" aria-pressed={theme === id} disabled={busy} onClick={() => setTheme(id)}>{label}</button>
             ))}
           </div>
-          <label style={{ fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 4, minHeight: 44 }}>
-            ลาย:
-            <select
-              value={bgId}
-              onChange={(e) => setBgId(e.target.value)}
-              disabled={theme === 'dark'}
-              title={theme === 'dark' ? 'ลายพื้นใช้กับการ์ดสว่างเท่านั้น' : undefined}
-              style={{ padding: '6px 10px', borderRadius: 8, maxWidth: '100%', minWidth: 0, minHeight: 44 }}
-            >
-              {IG_BACKGROUNDS.map((b) => (
-                <option key={b.id} value={b.id}>{b.label}</option>
-              ))}
-            </select>
-          </label>
-          <button className="vmx-btn vmx-btn-primary" onClick={generate} disabled={busy || pool.length === 0} style={{ minHeight: 44 }}>
-            {busy ? 'กำลังสร้าง…' : `สร้างการ์ด ${count} ใบ`}
+          <button type="button" className="vmx-btn vmx-btn-primary" onClick={generate} disabled={busy || pool.length === 0}>
+            {busy ? 'กำลังสร้าง' : `สร้างการ์ด ${count} ใบ`}
           </button>
-          {cards.length > 0 && (
-            <button className="vmx-btn vmx-btn-ghost" onClick={downloadAll} style={{ minHeight: 44 }}>
-              บันทึกทั้งหมด ({cards.length})
-            </button>
-          )}
+          {cards.length > 0 && <button type="button" className="vmx-btn vmx-btn-ghost" onClick={downloadAll}>{`บันทึกทั้งหมด ${cards.length} ใบ`}</button>}
         </div>
         <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 8 }} role="status">
           {failed

@@ -27,6 +27,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { panicCardFor } from '../data/panic-cards.js';
+import '../styles-panic.css';
 
 const PLAY_MS = 3400;
 // The ripple only makes sense where the animal is in water.

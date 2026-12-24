@@ -322,7 +322,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label="แก้ไข Image Occlusion deck"
+        aria-label="แฟลชการ์ดปิดภาพ"
         tabIndex={-1}
         data-vmx-modal="true"
       >
@@ -330,7 +330,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
           <input
             type="text"
-            aria-label="ชื่อ Image Occlusion deck"
+            aria-label="ชื่อชุด"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="ชื่อ deck (เช่น Cardiac anatomy lateral)"

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useEntryState } from '../hooks/useEntryState.js';
 import { subjectText } from '../hooks/utils.js';
+import Caution from '../components/Caution.jsx';
 import { VIDEO_LIBRARY, getVideoId, getPlaylistId, getThumbnail, handleThumbnailError, isPlaylistUrl, isChannelUrl } from '../data/videos.js';
 // Palm audit 2026-05-20 P0: VIDEO_SUMMARIES file is ~2 MB (62k lines of
 // markdown). Importing it statically pulled the whole chunk on every
@@ -1675,28 +1676,26 @@ function AddEditModal({ form, setForm, save, onClose, editing }) {
         <h2 id="vmx-video-edit-title">{editing ? 'แก้ไขคลิป' : 'เพิ่มคลิป YouTube'}</h2>
 
         <div className="vmx-form-group">
-          <label htmlFor="vmx-video-url">YouTube URL *</label>
+          <label htmlFor="vmx-video-url">ลิงก์ YouTube</label>
           <input
             ref={urlRef}
             id="vmx-video-url"
             type="url"
             value={form.url}
             onChange={(e) => setForm({ ...form, url: e.target.value })}
-            placeholder="https://youtu.be/xxx หรือลิงก์เพลย์ลิสต์"
+            placeholder="ลิงก์คลิปหรือเพลย์ลิสต์"
           />
           {form.url && (
-            <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', marginTop: 6 }}>
-              {getVideoId(form.url) && `✓ Video ID: ${getVideoId(form.url)}`}
-              {!getVideoId(form.url) && getPlaylistId(form.url) && `Playlist ID: ${getPlaylistId(form.url)}`}
-              {!getVideoId(form.url) && !getPlaylistId(form.url) && isChannelUrl(form.url) && `Channel link`}
-              {!getVideoId(form.url) && !getPlaylistId(form.url) && !isChannelUrl(form.url) && `ไม่ใช่ YouTube URL ที่ถูกต้อง`}
+            <div style={{ marginTop: 8, minHeight: 24, fontSize: 14, color: 'var(--clr-ink-soft)' }}>
+              {getVideoId(form.url) ? <img key={form.url} src={getThumbnail(form.url)} onError={handleThumbnailError} alt="ภาพปกของคลิปนี้" width="160" height="90" style={{ display: 'block', borderRadius: 'var(--r-sm)', objectFit: 'cover' }} />
+                : getPlaylistId(form.url) ? 'เพลย์ลิสต์' : isChannelUrl(form.url) ? 'ช่อง YouTube' : <Caution>ลิงก์นี้ไม่ใช่ของ YouTube</Caution>}
             </div>
           )}
         </div>
 
         <div className="vmx-form-group">
-          <label htmlFor="vmx-video-topic">หัวข้อ *</label>
-          <input id="vmx-video-topic" type="text" value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} placeholder="เช่น Cherry eye surgery" />
+          <label htmlFor="vmx-video-topic">หัวข้อ</label>
+          <input id="vmx-video-topic" type="text" value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} placeholder="เช่น ผ่าตัด cherry eye" />
         </div>
 
         <div className="vmx-form-group">
@@ -1710,12 +1709,12 @@ function AddEditModal({ form, setForm, save, onClose, editing }) {
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <div className="vmx-form-group">
-            <label htmlFor="vmx-video-author">ผู้สร้าง (optional)</label>
-            <input id="vmx-video-author" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} placeholder="Dai" />
+            <label htmlFor="vmx-video-author">สอนโดย <small>ไม่ใส่ก็ได้</small></label>
+            <input id="vmx-video-author" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} />
           </div>
           <div className="vmx-form-group">
-            <label htmlFor="vmx-video-duration">ความยาว (optional)</label>
-            <input id="vmx-video-duration" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} placeholder="10:30 หรือ เพลย์ลิสต์" />
+            <label htmlFor="vmx-video-duration">ความยาว <small>ไม่ใส่ก็ได้</small></label>
+            <input id="vmx-video-duration" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} placeholder="เช่น 10:30" />
           </div>
         </div>
 

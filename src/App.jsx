@@ -171,7 +171,7 @@ function VetCalculatorHost() {
     return () => { alive = false; window.removeEventListener('vmx-open-vetcalc', load); };
   }, [Calculator]);
   if (!Calculator) return null;
-  return <Calculator showFab={false} initialOpen />;
+  return <Calculator initialOpen />;
 }
 // Unified bottom-right FAB — single button fans out to 🧮 + 🎨. Tiny
 // component (~3 KB) and used on nearly every view, so import eagerly.

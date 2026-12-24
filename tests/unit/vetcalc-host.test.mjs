@@ -29,7 +29,7 @@ test('a failed load is caught, keeps the page, and offers a retry', () => {
   // reload of the document, never a second import() in the same one.
   assert.match(host, /\} catch \{[\s\S]*?confirmLabel: 'ลองใหม่'[\s\S]*?if \(again && alive\) window\.location\.reload\(\);/);
   assert.match(host, /window\.addEventListener\('vmx-open-vetcalc', load\);/);
-  assert.match(host, /if \(!Calculator\) return null;\n  return <Calculator showFab=\{false\} initialOpen \/>;/);
+  assert.match(host, /if \(!Calculator\) return null;\n  return <Calculator initialOpen \/>;/);
 });
 
 test('no automatic warm-up: a failing chunk must not feed the one-reload stale-deploy policy', () => {

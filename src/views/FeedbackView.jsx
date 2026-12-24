@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import BackBar from '../components/BackBar.jsx';
 import Caution from '../components/Caution.jsx';
+import NavIcon from '../components/NavIcon.jsx';
 import {
   sendFeedback,
   FEEDBACK_EMAIL as CONTACT_EMAIL,
@@ -119,8 +120,7 @@ export default function FeedbackView({ goHome, user, profile, prefill, clearPref
       <BackBar onBack={goHome} label="หน้าแรก" />
       <div className="vmx-hero">
         <h1>แจ้งปัญหา<em>และข้อเสนอแนะ</em></h1>
-        <p>เจอ bug? มีข้อเสนอแนะ? หรืออยากแชร์ข้อสอบเพิ่ม? ส่งมาได้เลย จะส่งตรงไปที่อีเมล Vet 86</p>
-      </div>
+              </div>
 
       <div className="vmx-config-panel">
         {draftRestored && status !== 'success' && (
@@ -129,17 +129,16 @@ export default function FeedbackView({ goHome, user, profile, prefill, clearPref
 
         {status === 'success' && (
           <div style={{ padding: 16, borderRadius: 12, background: 'rgba(74, 107, 74, 0.15)', border: '1px solid var(--clr-sage)', marginBottom: 16, textAlign: 'center' }}>
-            ✅ <strong>ส่งสำเร็จ!</strong><br/>
+            <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><NavIcon name="check" size={18} /> ส่งแล้ว</strong><br/>
             <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-              ข้อความถูกส่งไปที่ {CONTACT_EMAIL} แล้ว, ขอบคุณมาก! 🙏
-              {formData.fromEmail ? ' ใส่อีเมลไว้ ทีมงานตอบกลับทางอีเมลได้' : ''}
+              ขอบคุณมาก {formData.fromEmail ? 'ทีมงานจะตอบกลับทางอีเมล' : ''}
             </span>
           </div>
         )}
 
         {(status === 'api-error' || status === 'network-error') && apiError && (
           <div style={{ padding: 16, borderRadius: 12, background: 'var(--clr-rose-soft)', border: '1px solid var(--clr-rose)', marginBottom: 16 }}>
-            ❌ <strong>ส่งไม่สำเร็จ</strong>
+            <Caution><strong>ส่งไม่สำเร็จ</strong></Caution>
             {/* One Thai sentence the student can act on, from
                 lib/feedback-client.js: the question flag and the VetWiki
                 concern box show the same one for the same cause. This panel
@@ -188,12 +187,12 @@ export default function FeedbackView({ goHome, user, profile, prefill, clearPref
           </div>
 
           <div className="vmx-form-group">
-            <label htmlFor="vmx-feedback-name">ชื่อ (optional)</label>
+            <label htmlFor="vmx-feedback-name">ชื่อ <small>ไม่ใส่ก็ได้</small></label>
             <input id="vmx-feedback-name" type="text" value={formData.fromName} onChange={(e) => updateForm({ fromName: e.target.value })} placeholder="เช่น Vet86_PingP" maxLength={100} />
           </div>
 
           <div className="vmx-form-group">
-            <label htmlFor="vmx-feedback-email">Email (optional, ใส่ถ้าอยากให้ตอบกลับ)</label>
+            <label htmlFor="vmx-feedback-email">อีเมล <small>ใส่ถ้าอยากให้ตอบกลับ</small></label>
             <input
               id="vmx-feedback-email"
               type="text"
@@ -212,12 +211,12 @@ export default function FeedbackView({ goHome, user, profile, prefill, clearPref
           </div>
 
           <div className="vmx-form-group">
-            <label htmlFor="vmx-feedback-message">ข้อความ * <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontWeight: 'normal' }}>({formData.message.length}/5000)</span></label>
+            <label htmlFor="vmx-feedback-message">ข้อความ {formData.message.length > 4000 && <small>{`${formData.message.length}/5000`}</small>}</label>
             <textarea
               id="vmx-feedback-message"
               value={formData.message}
               onChange={(e) => updateForm({ message: e.target.value.slice(0, 5000) })}
-              placeholder="อธิบายปัญหา/ข้อเสนอแนะ…"
+              placeholder="เกิดอะไรขึ้น หรืออยากให้มีอะไร"
               style={{ minHeight: 140 }}
               maxLength={5000}
               aria-invalid={Boolean(error)}

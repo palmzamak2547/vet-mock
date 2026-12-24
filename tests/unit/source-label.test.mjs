@@ -116,6 +116,7 @@ const STUBS = {
   // The chip's line icon. A named function, so the tree can say which glyph.
   './NavIcon.jsx': 'export default function NavIcon() { return null; }',
   '../components/NavIcon.jsx': 'export default function NavIcon() { return null; }',
+  '../components/Caution.jsx': 'export default function Caution() { return null; }',
   '../components/CloseButton.jsx': 'export default function CloseButton() { return null; }',
   // The source clips' boundary: draws its children.
   './OptionalFeature.jsx': 'export default function OptionalFeature({ children }) { return children; }',
