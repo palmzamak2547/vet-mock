@@ -1,734 +1,102 @@
 /* ============================================================
-   Christmas Theme Surfaces — Antigravity UI, CSS Snow & Santa
+   Christmas theme, the picture (components/christmas/)
    ============================================================
-   Loaded lazily alongside Christmas components. Uses compositor-
-   only transform/opacity animations, token easings (no literal
-   easings or infinite loops), and per-selector reduced-motion rules.
+   One picture on Home and on the landing page, a small crop of it on the
+   results. Nothing falls over the words of a page. Only transform and
+   opacity move, and every animation ends.
    ============================================================ */
 
-@keyframes xmas-float-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes xmas-popup-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes xmas-snow-fall {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, -8vh, 0) rotate(0deg) scale(var(--flake-scale, 1));
-  }
-  12% {
-    opacity: 0.72;
-  }
-  85% {
-    opacity: 0.62;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--flake-drift, 24px), 108vh, 0) rotate(200deg) scale(var(--flake-scale, 1));
-  }
-}
-
-@keyframes xmas-santa-glide {
-  0% {
-    opacity: 0;
-    transform: translate3d(-22%, 6px, 0) rotate(-2.5deg) scale(0.94);
-  }
-  10% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 1;
-    transform: translate3d(42%, -7px, 0) rotate(2deg) scale(1);
-  }
-  88% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(114%, -10px, 0) rotate(-2deg) scale(0.95);
-  }
-}
-
-@keyframes xmas-ornament-sway {
-  0% {
-    transform: rotate(0deg);
-  }
-  25% {
-    transform: rotate(3deg);
-  }
-  75% {
-    transform: rotate(-3deg);
-  }
-  100% {
-    transform: rotate(0deg);
-  }
-}
-
-/* ── Pure CSS Animated Snowflakes ───────────────────────────── */
-.vmx-xmas-snow-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: var(--z-raised);
-}
-
-/* A slide is read as it was drawn: nothing falls over an open document. */
-body.vmx-reading .vmx-xmas-snow-layer {
-  display: none;
-}
-
-.vmx-xmas-flake {
-  position: fixed;
-  top: 0;
-  left: var(--flake-x, 50%);
-  color: var(--xmas-snow-primary);
-  will-change: transform, opacity;
-  animation: xmas-snow-fall var(--flake-dur, 14s) var(--xmas-ease-linear) var(--flake-delay, 0s) 10 both;
-}
-
-.vmx-xmas-flake.is-gold {
-  color: var(--xmas-snow-accent);
-}
-
-/* ── Hero Banner + Cartoon Scene + Santa Flight ─────────────── */
-.vmx-xmas-hero {
-  position: relative;
-  margin-bottom: var(--space-4);
-  perspective: var(--xmas-perspective);
-  animation: xmas-float-in var(--vm-dur-sheet) var(--vm-ease-sheet) both;
-}
-
-.vmx-xmas-hero.is-landing {
-  margin-bottom: var(--space-6);
-}
-
-.vmx-xmas-hero-frame {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.95fr);
-  gap: var(--space-4);
-  align-items: center;
-  padding: 50px var(--space-4) var(--space-4);
-  border-radius: var(--r-xl);
-  background: var(--xmas-glass-bg-strong);
-  border: 1px solid var(--xmas-glass-border);
-  box-shadow: var(--xmas-float-shadow);
-  backdrop-filter: blur(var(--xmas-glass-blur));
-  -webkit-backdrop-filter: blur(var(--xmas-glass-blur));
-  transform-style: preserve-3d;
-  transition: transform var(--dur-slow) var(--vm-ease-control), border-color var(--dur) var(--vm-ease-tap);
-  overflow: hidden;
-}
-
-@media (hover: hover) {
-  .vmx-xmas-hero-frame:hover {
-    will-change: transform;
-    transform: translateY(-2px) rotateX(0.8deg);
-  }
-}
-
-.vmx-xmas-santa-track {
-  position: absolute;
-  top: 6px;
-  left: 0;
-  right: 0;
-  height: 44px;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.vmx-xmas-santa-flight {
-  display: inline-flex;
-  align-items: center;
-  width: 158px;
-  height: 44px;
-  will-change: transform, opacity;
-  animation: xmas-santa-glide var(--xmas-santa-dur) var(--xmas-ease-drift) 0.25s 1 both;
-}
-
-.vmx-xmas-hero-glass {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-2);
-  min-width: 0;
-}
-
-.vmx-xmas-hero-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-
-.vmx-xmas-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: var(--r-pill);
-  background: var(--xmas-pine-soft);
-  color: var(--xmas-pine-text);
-  border: 1px solid var(--xmas-glass-border);
-  font-family: var(--vmx-sans);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  line-height: 1.3;
-  width: fit-content;
-}
-
-.vmx-xmas-hero-title {
-  margin: 0;
-  font-family: var(--vmx-display);
-  font-size: var(--text-xl);
-  font-weight: 700;
-  line-height: 1.32;
-  color: var(--clr-ink);
-  text-wrap: balance;
-}
-
-.vmx-xmas-hero-sub {
-  margin: 0;
-  font-family: var(--vmx-sans);
-  font-size: var(--text-sm);
-  line-height: 1.55;
-  color: var(--clr-ink-soft);
-  max-width: 52ch;
-}
-
-.vmx-xmas-hero-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-  margin-top: var(--space-1);
-}
-
-.vmx-xmas-scene-wrap {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-2);
-  border-radius: var(--r-lg);
-  background: var(--clr-surface);
-  border: 1px solid var(--xmas-glass-border);
-  box-shadow: var(--xmas-card-shadow);
-  transform: translateZ(12px);
-  transition: transform var(--dur-slow) var(--vm-ease-control);
-}
-
-.vmx-xmas-scene-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--r-md);
-}
-
-.vmx-xmas-companions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: 2px var(--space-1);
-}
-
-.vmx-xmas-companion-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: var(--r-pill);
-  background: var(--clr-surface-2);
-  border: 1px solid var(--xmas-card-gold-border);
-  color: var(--clr-ink);
-  font-family: var(--vmx-sans);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.vmx-xmas-ornament {
-  display: inline-flex;
-  transform-origin: top center;
-  animation: xmas-ornament-sway 3.2s var(--xmas-ease-drift) 0.4s 3 both;
-}
-
-.vmx-xmas-hide-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--touch-min);
-  min-height: var(--touch-min);
-  padding: 0;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--clr-border);
-  background: var(--clr-surface);
-  color: var(--clr-ink-soft);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: transform var(--dur-fast) var(--vm-ease-tap), border-color var(--dur-fast) var(--vm-ease-tap), background-color var(--dur-fast) var(--vm-ease-tap);
-}
-
-.vmx-xmas-hide-btn:hover {
-  border-color: var(--xmas-pine);
-  background-color: var(--xmas-pine-soft);
-  color: var(--clr-ink);
-  transform: scale(1.04);
-}
-
-.vmx-xmas-hide-btn:focus-visible {
-  outline: 2px solid var(--clr-sage-text);
-  outline-offset: 2px;
-}
-
-.vmx-xmas-collapsed {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--r-lg);
-  background: var(--xmas-glass-bg-strong);
-  border: 1px solid var(--xmas-glass-border);
-  box-shadow: var(--shadow-sm);
-}
-
-.vmx-xmas-collapsed-copy {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-family: var(--vmx-sans);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--clr-ink);
-}
-
-/* ── Live Christmas Countdown ───────────────────────────────── */
-.vmx-xmas-countdown {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
-  margin-top: var(--space-1);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--r-md);
-  background: var(--clr-surface);
-  border: 1px solid var(--xmas-card-gold-border);
-}
-
-.vmx-xmas-cd-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--vmx-sans);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--clr-gold-text);
-}
-
-.vmx-xmas-cd-cells {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.vmx-xmas-cd-cell {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  padding: 4px 8px;
-  border-radius: var(--r-sm);
-  background: var(--clr-surface-2);
-  border: 1px solid var(--clr-border);
-}
-
-.vmx-xmas-cd-num {
-  font-family: var(--vmx-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-md);
-  font-weight: 700;
-  color: var(--clr-sage-text);
-}
-
-.vmx-xmas-cd-unit {
-  font-family: var(--vmx-sans);
-  font-size: var(--text-sm);
-  color: var(--clr-ink-soft);
-}
-
-/* ── Christmas Welcome ──────────────────────────────────────── */
-.vmx-xmas-popup {
-  position: fixed;
-  right: max(16px, env(safe-area-inset-right));
-  bottom: calc(74px + env(safe-area-inset-bottom));
-  z-index: var(--z-raised);
-  width: min(352px, calc(100vw - 32px));
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--r-xl);
-  background: var(--g-solid, var(--xmas-glass-bg-strong));
-  border: 1px solid var(--xmas-glass-border);
-  box-shadow: var(--xmas-float-shadow);
-  backdrop-filter: var(--g-live-blur, blur(var(--xmas-glass-blur)));
-  -webkit-backdrop-filter: var(--g-live-blur, blur(var(--xmas-glass-blur)));
-  animation: xmas-popup-in var(--vm-dur-sheet) var(--vm-ease-sheet) both;
-}
-
-@media (min-width: 1024px) {
-  .vmx-xmas-popup {
-    bottom: max(20px, env(safe-area-inset-bottom));
-  }
-}
-
-/* The landing page has no bottom bar to clear, and on a phone the full notice lay over its main button. */
-@media (max-width: 1023px) {
-  .vmx-xmas-popup--landing { bottom: max(16px, env(safe-area-inset-bottom)); }
-  .vmx-xmas-popup--landing .vmx-xmas-popup-body { display: none; }
-  .vmx-xmas-popup--landing .vmx-xmas-popup-actions { margin-top: var(--space-2); }
-}
-
-@media (max-width: 1023px) {
-  .vmx-xmas-popup--inline-compact {
-    position: static;
-    width: auto;
-    margin-bottom: var(--space-4);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    animation: none;
-  }
-}
-
-.vmx-xmas-popup-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.vmx-xmas-popup-title-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.vmx-xmas-popup-emblem {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--r-pill);
-  background: var(--xmas-pine-soft);
-  border: 1px solid var(--xmas-card-gold-border);
-  flex-shrink: 0;
-}
-
-.vmx-xmas-popup-title {
-  margin: 0;
-  font-family: var(--vmx-display);
-  font-size: var(--text-lg);
-  font-weight: 700;
-  color: var(--clr-ink);
-  line-height: 1.3;
-}
-
-.vmx-xmas-popup-body {
-  margin: var(--space-2) 0 var(--space-3);
-  font-family: var(--vmx-sans);
-  font-size: var(--text-sm);
-  line-height: 1.55;
-  color: var(--clr-ink-soft);
-}
-
-.vmx-xmas-popup-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-
-.vmx-xmas-popup-actions .vmx-btn {
-  min-height: var(--touch-min);
-  font-size: var(--text-sm);
-}
-
-/* ── Results Merry Christmas Card ───────────────────────────── */
-.vmx-xmas-result {
-  margin-top: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--r-lg);
-  background: var(--clr-surface-2);
-  border: 1px solid var(--xmas-card-gold-border);
-  box-shadow: inset 0 2px 0 0 var(--xmas-card-accent), var(--xmas-card-shadow);
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  animation: xmas-float-in var(--vm-dur-sheet) var(--vm-ease-sheet) both;
-}
-
-.vmx-xmas-result-emblem {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--r-pill);
-  background: var(--xmas-pine-soft);
-  border: 1px solid var(--xmas-card-gold-border);
-  flex-shrink: 0;
-}
-
-.vmx-xmas-result-copy {
-  min-width: 0;
-  flex: 1;
-}
-
-.vmx-xmas-result-head-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.vmx-xmas-result-head {
-  margin: 0;
-  font-family: var(--vmx-display);
-  font-size: var(--text-md);
-  font-weight: 700;
-  color: var(--clr-sage-text);
-  line-height: 1.35;
-}
-
-.vmx-xmas-result-text {
-  margin: 4px 0 0;
-  font-family: var(--vmx-sans);
-  font-size: var(--text-sm);
-  line-height: 1.55;
-  color: var(--clr-ink);
-}
-
-/* ── Sidebar Christmas Accents ──────────────────────────────── */
-[data-season="christmas"] .vmx-sidebar {
-  border-right-color: var(--xmas-card-gold-border);
-}
-
-[data-season="christmas"] .vmx-sidebar-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.vmx-xmas-sidebar-mark {
-  display: inline-flex;
-  align-items: center;
-  color: var(--xmas-pine-text);
-}
-
-.vmx-xmas-sidebar-glyph {
-  display: inline-flex;
-  align-items: center;
-  margin-right: 6px;
-  color: var(--xmas-gold-text);
-  vertical-align: -2px;
-}
-
-[data-season="christmas"] .vmx-sidebar-marker {
-  background: var(--xmas-gold);
-}
-
-[data-season="christmas"] .vmx-sidebar-foot {
-  border-top-color: var(--xmas-card-gold-border);
-}
-
-.vmx-xmas-sidebar-foot-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--xmas-pine-text);
-}
-
-/* ── Cards: Green & Gold Accents ────────────────────────────── */
-[data-season="christmas"] .vmx-card,
-[data-season="christmas"] .vmx-mode-card,
-[data-season="christmas"] .vmx-command-bridge,
-[data-season="christmas"] .vmx-next-actions,
-[data-season="christmas"] .vmx-res-card {
-  border-color: var(--xmas-card-gold-border);
-  box-shadow: inset 0 2px 0 0 var(--xmas-card-accent), var(--xmas-card-shadow);
-}
-
-[data-season="christmas"] .vmx-subject-card {
-  border-color: var(--xmas-card-gold-border);
-  box-shadow: inset 0 2px 0 0 var(--xmas-card-accent), var(--xmas-card-shadow);
-  transition: transform var(--dur) var(--vm-ease-tap), border-color var(--dur) var(--vm-ease-tap);
-}
-
-[data-season="christmas"] .vmx-mode-card {
-  transition: transform var(--dur) var(--vm-ease-tap), border-color var(--dur) var(--vm-ease-tap), background-color var(--dur) var(--vm-ease-tap);
-}
-
-@media (hover: hover) {
-  [data-season="christmas"] .vmx-mode-card:hover,
-  [data-season="christmas"] .vmx-subject-card:hover {
-    border-color: var(--xmas-pine);
-    transform: translateY(-2px);
-  }
-}
-
-/* ── Buttons: Christmas Color + Hover Transition ────────────── */
-[data-season="christmas"] .vmx-btn-primary,
-[data-season="christmas"] .vmx-res-primary {
-  background-color: var(--xmas-crimson);
-  color: var(--xmas-crimson-on);
-  border-color: var(--xmas-crimson-deep);
-  transition: transform var(--dur) var(--vm-ease-tap), background-color var(--dur) var(--vm-ease-tap), border-color var(--dur) var(--vm-ease-tap), color var(--dur) var(--vm-ease-tap);
-}
-
-[data-season="christmas"] .vmx-btn-ghost {
-  border-color: var(--xmas-card-gold-border);
-  transition: transform var(--dur) var(--vm-ease-tap), background-color var(--dur) var(--vm-ease-tap), border-color var(--dur) var(--vm-ease-tap), color var(--dur) var(--vm-ease-tap);
-}
-
-[data-season="christmas"] .vmx-chip {
-  transition: transform var(--dur-fast) var(--vm-ease-tap), background-color var(--dur-fast) var(--vm-ease-tap), border-color var(--dur-fast) var(--vm-ease-tap);
-}
-
-@media (hover: hover) {
-  [data-season="christmas"] .vmx-btn-primary:hover:not(:disabled),
-  [data-season="christmas"] .vmx-res-primary:hover:not(:disabled) {
-    background-color: var(--xmas-pine);
-    color: var(--xmas-pine-on);
-    border-color: var(--xmas-gold);
-    filter: none;
-    transform: translateY(-1.5px);
-  }
-
-  [data-season="christmas"] .vmx-btn-ghost:hover:not(:disabled) {
-    background-color: var(--xmas-pine-soft);
-    border-color: var(--xmas-pine);
-    color: var(--clr-ink);
-    transform: translateY(-1px);
-  }
-
-  [data-season="christmas"] .vmx-chip:hover:not(:disabled) {
-    border-color: var(--xmas-gold);
-  }
-}
-
-.lp-season-toggle[aria-pressed="true"] {
-  background-color: var(--xmas-pine-soft);
-  color: var(--xmas-pine-text);
-  border-color: var(--xmas-card-gold-border);
-}
-
-/* ── Responsive Layout ──────────────────────────────────────── */
-@media (max-width: 780px) {
-  .vmx-xmas-hero-frame {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 46px var(--space-3) var(--space-3);
-  }
-  .vmx-xmas-scene-wrap {
-    order: -1;
-  }
-  .vmx-xmas-hero-title {
-    font-size: var(--text-lg);
-  }
-}
+/* The light of a page: frost on one side, a candle on the other. */
+[data-season="christmas"] .vmx-app {
+  background:
+    radial-gradient(680px 340px at 4% -4%, color-mix(in srgb, var(--xmas-frost) 62%, transparent), transparent 72%),
+    radial-gradient(620px 320px at 98% 0%, color-mix(in srgb, var(--xmas-candle) 34%, transparent), transparent 70%),
+    var(--clr-bg);
+}
+
+.vmx-night { animation: vmx-night-in var(--vm-dur-sheet) var(--vm-ease-sheet) both; }
+@keyframes vmx-night-in { from { opacity: 0; } }
+
+.vmx-night-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* The night's own colours, the same in both themes: the picture is a window. */
+.vmx-night-words {
+  position: absolute; left: 16px; top: 12px; right: 26%;
+  color: #f7f0e2;
+  text-shadow: 0 1px 6px rgba(9, 27, 28, 0.75);
+}
+.vmx-night-words h2 { margin: 0; font-family: var(--vmx-display); font-size: clamp(18px, 5.7vw, 22px); font-weight: 700; line-height: 1.35; text-wrap: balance; }
+.vmx-night-words p { margin: 2px 0 0; font-size: 14px; line-height: 1.5; }
+.vmx-night::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 90% at 0% 0%, rgba(9, 27, 28, 0.62), rgba(9, 27, 28, 0) 62%);
+}
+.vmx-night-words, .vmx-night-close { z-index: 1; }
+.vmx-night-close.vmx-x { position: absolute; top: 4px; right: 4px; background: none; border-color: transparent; color: #f7f0e2; }
+.vmx-night-close.vmx-x:hover { background: rgba(9, 27, 28, 0.45); }
+
+/* Falling snow: three sheets of one tile, each a layer the compositor slides by a tile's height. */
+.vmx-night-snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.vmx-night-snow i {
+  --tile: 180px;
+  position: absolute; inset: calc(var(--tile) * -1) 0 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180' fill='%23f7f0e2'%3E%3Ccircle cx='14' cy='22' r='1.5'/%3E%3Ccircle cx='58' cy='9' r='1'/%3E%3Ccircle cx='97' cy='41' r='1.7'/%3E%3Ccircle cx='150' cy='28' r='1.1'/%3E%3Ccircle cx='34' cy='74' r='1.2'/%3E%3Ccircle cx='79' cy='92' r='1'/%3E%3Ccircle cx='128' cy='83' r='1.5'/%3E%3Ccircle cx='168' cy='104' r='1.2'/%3E%3Ccircle cx='21' cy='131' r='1.7'/%3E%3Ccircle cx='66' cy='148' r='1.2'/%3E%3Ccircle cx='109' cy='137' r='1'/%3E%3Ccircle cx='143' cy='163' r='1.5'/%3E%3C/svg%3E") 0 0 / var(--tile) var(--tile);
+  animation: vmx-night-fall 13s var(--xmas-ease-fall) 24;
+}
+.vmx-night-snow i:nth-child(1) { --tile: 96px; opacity: 0.45; animation-duration: 15s; animation-iteration-count: 20; }
+.vmx-night-snow i:nth-child(2) { --tile: 168px; opacity: 0.7; }
+.vmx-night-snow i:nth-child(3) { --tile: 310px; opacity: 0.85; animation-duration: 11s; animation-iteration-count: 28; }
+@keyframes vmx-night-fall { to { transform: translate3d(0, var(--tile), 0); } }
+
+/* The lights. A bulb is a warm core and its glow in one gradient: nothing is blurred while the page scrolls. */
+.vmx-night-lights { position: absolute; inset: 0; pointer-events: none; }
+.vmx-night-lights.is-wide { display: none; }
+.vmx-night-bulb, .vmx-night-star { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); }
+.vmx-night-bulb {
+  --glow: 255, 201, 92;
+  width: 22px; height: 22px;
+  background: radial-gradient(closest-side, #fff6dc 0 13%, rgb(var(--glow)) 19%, rgba(var(--glow), 0.42) 32%, rgba(var(--glow), 0) 100%);
+  animation: vmx-night-bulb var(--dur-slow) var(--vm-ease-tap) calc(260ms + var(--i) * 55ms) both;
+}
+.vmx-night-bulb[data-tone="1"] { --glow: 240, 88, 72; }
+@keyframes vmx-night-bulb { from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); } }
+.vmx-night-star { width: 74px; height: 74px; background: radial-gradient(closest-side, rgba(255, 214, 122, 0.75), rgba(255, 201, 92, 0.22) 45%, rgba(255, 201, 92, 0) 100%); }
+
+@media (min-width: 700px) {
+  .vmx-night-lights.is-phone { display: none; }
+  .vmx-night-lights.is-wide { display: block; }
+  .vmx-night-words { left: 28px; top: 22px; right: 58%; }
+  .vmx-night-words h2 { font-size: 28px; }
+  .lp-hero-season { margin-top: 48px; }
+  .vmx-night-words p { font-size: 16px; }
+}
+
+/* Said once after the picture is put away. */
+.vmx-night-gone { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); font-size: var(--text-sm); color: var(--clr-ink-soft); }
+.vmx-night-gone > span { margin-right: auto; }
+.vmx-night-gone .vmx-btn { min-height: var(--touch-min); }
+
+/* After a set: the tree of the picture with the lights of this set. */
+.vmx-night-result {
+  display: flex; align-items: center; gap: var(--space-3);
+  margin-top: var(--space-4); padding: var(--space-2);
+  border: 1px solid var(--clr-border); border-radius: var(--r-lg);
+  background: var(--clr-surface); text-align: left;
+}
+.vmx-night-crop { position: relative; flex: 0 0 104px; height: 112px; overflow: hidden; border-radius: var(--r-md); background: #0f2b2a; }
+.vmx-night-crop > span { position: absolute; width: 224px; aspect-ratio: 1074 / 600; left: -126px; top: -4px; }
+.vmx-night-crop .vmx-night-bulb { width: 15px; height: 15px; }
+.vmx-night-crop .vmx-night-star { width: 44px; height: 44px; }
+.vmx-night-result-words { min-width: 0; }
+.vmx-night-result-words strong { display: block; font-size: var(--text-md); line-height: 1.4; color: var(--clr-ink); }
+.vmx-night-result-words p { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
+
+.vmx-xmas-sidebar-mark { display: inline-flex; align-items: center; margin-left: 6px; color: var(--clr-sage-text); }
+.lp-season-toggle[aria-pressed="true"] { background-color: var(--clr-sage-soft); color: var(--clr-sage-text); }
 
-/* ── Reduced Motion (per-effect, never blanket *) ──────────── */
 @media (prefers-reduced-motion: reduce) {
-  .vmx-xmas-snow-layer,
-  .vmx-xmas-santa-track {
-    display: none;
-  }
-  .vmx-xmas-flake,
-  .vmx-xmas-santa-flight,
-  .vmx-xmas-ornament,
-  .vmx-xmas-hero,
-  .vmx-xmas-hero-frame,
-  .vmx-xmas-scene-wrap,
-  .vmx-xmas-hide-btn,
-  .vmx-xmas-popup,
-  .vmx-xmas-result,
-  [data-season="christmas"] .vmx-subject-card,
-  [data-season="christmas"] .vmx-mode-card,
-  [data-season="christmas"] .vmx-btn-primary,
-  [data-season="christmas"] .vmx-res-primary,
-  [data-season="christmas"] .vmx-btn-ghost,
-  [data-season="christmas"] .vmx-chip {
-    animation: none;
-    transition: none;
-  }
-  .vmx-xmas-hero-frame:hover,
-  [data-season="christmas"] .vmx-mode-card:hover,
-  [data-season="christmas"] .vmx-subject-card:hover,
-  [data-season="christmas"] .vmx-btn-primary:hover:not(:disabled),
-  [data-season="christmas"] .vmx-res-primary:hover:not(:disabled),
-  [data-season="christmas"] .vmx-btn-ghost:hover:not(:disabled) {
-    transform: none;
-  }
+  .vmx-night, .vmx-night-bulb { animation: none; }
+  .vmx-night-snow { display: none; }
 }
-
-:root[data-vmx-motion="quiet"] .vmx-xmas-snow-layer,
-:root[data-vmx-motion="quiet"] .vmx-xmas-santa-track,
-:root[data-vmx-motion="off"] .vmx-xmas-snow-layer,
-:root[data-vmx-motion="off"] .vmx-xmas-santa-track {
-  display: none;
-}
-
-:root[data-vmx-motion="quiet"] .vmx-xmas-flake,
-:root[data-vmx-motion="quiet"] .vmx-xmas-santa-flight,
-:root[data-vmx-motion="quiet"] .vmx-xmas-ornament,
-:root[data-vmx-motion="quiet"] .vmx-xmas-hero,
-:root[data-vmx-motion="quiet"] .vmx-xmas-hero-frame,
-:root[data-vmx-motion="quiet"] .vmx-xmas-scene-wrap,
-:root[data-vmx-motion="quiet"] .vmx-xmas-hide-btn,
-:root[data-vmx-motion="quiet"] .vmx-xmas-popup,
-:root[data-vmx-motion="quiet"] .vmx-xmas-result,
-:root[data-vmx-motion="quiet"] .vmx-subject-card,
-:root[data-vmx-motion="quiet"] .vmx-mode-card,
-:root[data-vmx-motion="quiet"] .vmx-btn-primary,
-:root[data-vmx-motion="quiet"] .vmx-res-primary,
-:root[data-vmx-motion="quiet"] .vmx-btn-ghost,
-:root[data-vmx-motion="quiet"] .vmx-chip,
-:root[data-vmx-motion="off"] .vmx-xmas-flake,
-:root[data-vmx-motion="off"] .vmx-xmas-santa-flight,
-:root[data-vmx-motion="off"] .vmx-xmas-ornament,
-:root[data-vmx-motion="off"] .vmx-xmas-hero,
-:root[data-vmx-motion="off"] .vmx-xmas-hero-frame,
-:root[data-vmx-motion="off"] .vmx-xmas-scene-wrap,
-:root[data-vmx-motion="off"] .vmx-xmas-hide-btn,
-:root[data-vmx-motion="off"] .vmx-xmas-popup,
-:root[data-vmx-motion="off"] .vmx-xmas-result,
-:root[data-vmx-motion="off"] .vmx-subject-card,
-:root[data-vmx-motion="off"] .vmx-mode-card,
-:root[data-vmx-motion="off"] .vmx-btn-primary,
-:root[data-vmx-motion="off"] .vmx-res-primary,
-:root[data-vmx-motion="off"] .vmx-btn-ghost,
-:root[data-vmx-motion="off"] .vmx-chip {
-  animation: none;
-  transition: none;
-}
+:root:is([data-vmx-motion="quiet"], [data-vmx-motion="off"]) :is(.vmx-night, .vmx-night-bulb) { animation: none; }
+:root:is([data-vmx-motion="quiet"], [data-vmx-motion="off"]) .vmx-night-snow { display: none; }

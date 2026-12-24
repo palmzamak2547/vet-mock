@@ -43,7 +43,7 @@ test('the words around a kept answer read in English on their own', () => {
   const dict = compileDictionary(UI_EN);
   for (const [th, en] of [
     ['คุณตอบ ', 'You answered '], ['เฉลย ', 'Answer '], [' — มีข้อที่พลาด', ' — some questions were missed'],
-    ['จับคู่ข้อ 3', 'Match item 3'], ['[ใช้แล้ว]', '[Used]'], ['— เลือกคำตอบ —', '— Choose an answer —'],
+    ['จับคู่ข้อ 3', 'Match item 3'], ['[ใช้แล้ว]', '[Used]'], ['เลือกคำตอบ', 'Choose an answer'],
   ]) assert.equal(translateString(th, dict), en);
 });
 

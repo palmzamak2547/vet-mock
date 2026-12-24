@@ -96,7 +96,7 @@ const checkKeyOf = (sessionId, q) => `${sessionId || ''}|${q?.subject || '?'}:${
 /** Whether a fill-in or tfc item was checked in this attempt: the live tally counts a typed item only then. */
 export const typedChecked = (q, sessionId = null) => FILL_CHECKED.has(checkKeyOf(sessionId, q));
 
-export default function QuestionComponent({ promptRef, currentQ, currentAnswer, answerCurrent, isBookmarked, toggleBookmark, note, onNoteChange, showNote, setShowNote, revealAnswer, onOpenWiki, answerRun = 0, english = null, englishNote = null, ownerId = null, clock = null, timed = false, onTypedCheck = null, sessionId = null }) {
+export default function QuestionComponent({ promptRef, currentQ, currentAnswer, answerCurrent, isBookmarked, toggleBookmark, note, onNoteChange, showNote, setShowNote, revealAnswer, onOpenWiki, answerRun = 0, english = null, englishNote = null, ownerId = null, clock = null, langToggle = null, timed = false, onTypedCheck = null, sessionId = null }) {
   // A verdict is fresh when this visit to the question began unanswered: the
   // student answered it just now. Coming back to a question answered earlier
   // shows its verdict again, but Mochi does not react and the phone stays
@@ -640,9 +640,8 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
       {showNote && (
         <div className="vmx-note-panel">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-            <div style={{ fontSize: 12, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>NOTE</div>
+            <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>โน้ต</div>
             <VoiceInputButton
-              size={26}
               onAppend={(text) => {
                 const cur = note || '';
                 const sep = cur && !cur.endsWith(' ') && !cur.endsWith('\n') ? ' ' : '';
@@ -895,7 +894,6 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
           <div className="vmx-fill-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
             <label htmlFor={`vmx-short-${currentQ.subject}-${currentQ.id}`}>คำตอบของคุณ (พิมพ์ตอบสั้นๆ)</label>
             <VoiceInputButton
-              size={28}
               onAppend={(text) => {
                 const cur = typeof currentAnswer === 'string' ? currentAnswer : '';
                 const sep = cur && !cur.endsWith(' ') ? ' ' : '';
@@ -942,7 +940,6 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
             <div className="vmx-fill-label" style={{ marginBottom: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
               <label htmlFor={`vmx-essay-${currentQ.subject}-${currentQ.id}`}>Your summary</label>
               <VoiceInputButton
-                size={28}
                 lang={(currentQ.passage_lang === 'en' || currentQ.lang === 'en') ? 'en-US' : 'th-TH'}
                 onAppend={(text) => {
                   const cur = essayText || '';
@@ -1024,6 +1021,7 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
             two to a 40px pitch, leaving the last three overlapping and out of
             line. Spacing now comes from `gap`, so size and spacing cannot
             disagree again. */}
+        {langToggle}
         <div className="vmx-q-toolbar">
           <button ref={bookmarkMotion} data-motion-feedback="bookmark" type="button" aria-label="บันทึกข้อนี้" aria-pressed={isBookmarked} className={`vmx-bookmark-btn ${isBookmarked ? 'active' : ''}`} onClick={() => { setBookmarkPresses((n) => n + 1); toggleBookmark(currentQ.id); }} title="บันทึกข้อนี้ (B)">
             <NavIcon name="star" size={18} filled={isBookmarked} />

@@ -194,7 +194,7 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
       <div className="vmx-match-dnd-header">
         <div className="vmx-match-dnd-status">
           <span className="vmx-match-dnd-hint" style={{ fontSize: '15px' }}>
-            💡 <strong>เลือกคำตอบ</strong> {bank ? 'ตามตัวอักษรของรายการด้านล่างในแต่ละข้อ ตัวเลือกใช้ซ้ำได้' : 'จากเมนูตัวเลือกในแต่ละข้อ'} ({filledCount}/{totalSlots} ข้อ)
+            <strong>เลือกคำตอบ</strong> {bank ? 'ตามตัวอักษรของรายการด้านล่างในแต่ละข้อ ตัวเลือกใช้ซ้ำได้' : 'จากเมนูตัวเลือกในแต่ละข้อ'} ({filledCount}/{totalSlots} ข้อ)
           </span>
           {revealAnswer && <RevealTimingToggle mode={timing} onChange={setTiming} />}
         </div>
@@ -270,7 +270,7 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
                   translate="no"
                   aria-label={`${uiText(`จับคู่ข้อ ${i + 1}`)}: ${strip(pair.left)}`}
                 >
-                  <option value="">{uiText('— เลือกคำตอบ —')}</option>
+                  <option value="">{uiText('เลือกคำตอบ')}</option>
                   {rightPool.map((r, j) => {
                     const isUsedElsewhere = !bank && usedRights.has(r) && r !== val;
                     const label = bank ? `${letterOf(r)}. ${strip(r)}` : strip(r);

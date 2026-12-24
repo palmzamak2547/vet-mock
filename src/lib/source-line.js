@@ -124,8 +124,8 @@ export const readableSource = (s) => String(s).replace(/\s*·\s*/g, ', ');
 // drift from the lint's). The card prints TOPIC_CHIP_WAIT in the label's
 // place until the key is on screen.
 
-/** The topic as the card prints it: a "คาบ 3, " session prefix is dropped. */
-export const topicChipText = (label) => String(label ?? '').replace(/^คาบ\s*\d+(-\d+)?\s*,\s*/, '');
+/** The topic as the card prints it: a "คาบ 3, " session prefix is dropped, and the topic screen's emoji. */
+export const topicChipText = (label) => String(label ?? '').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '').replace(/^คาบ\s*\d+(-\d+)?\s*,\s*/, '');
 
 /** Shown where a held topic label will appear. */
 export const TOPIC_CHIP_WAIT = 'หัวข้อแสดงหลังเฉลย';

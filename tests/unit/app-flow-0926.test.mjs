@@ -324,30 +324,11 @@ test('B68: the record Home reads for a renumbered card is the one the session re
 
 // ── B42 ───────────────────────────────────────────────────────────────
 test('B42: on a phone the exam header parts never overlap', () => {
-  const phone = CSS.slice(CSS.indexOf('.vmx-exam-top { gap: 8px; }') - 3000, CSS.indexOf('.vmx-exam-top { gap: 8px; }') + 900);
-  assert.match(phone, /\.vmx-exam-top-right \{ gap: 6px; flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; \}/,
-    'the clock and live score wrap inside their track instead of spilling into the middle');
-  assert.match(CSS, /@media \(max-width: 379px\) \{\s*\n\s*\.vmx-exam-type-chip \{ display: none; \}/,
-    'below 380 px the ตอบสั้น/เขียนบรรยาย chip leaves; the card\'s own badge already says the same words');
-  assert.match(CSS, /\.vmx-exam-type-chip \{ display: inline-flex; \}/);
-  assert.match(EXAM, /className="vmx-exam-type-chip"/);
-  assert.doesNotMatch(EXAM.slice(EXAM.indexOf('vmx-exam-type-chip') - 200, EXAM.indexOf('vmx-exam-type-chip') + 700), /display: 'inline-flex'/,
-    'an inline display would beat the media rule that hides the chip');
-  // The geometry the finding measured: JetBrains Mono advances 0.6 em.
-  const mono = (n, px, track = 0) => n * (0.6 * px + track);
-  const timer = mono(5, 16) + 2 * 14 + 2;
-  const score = mono('✓ 10/12'.length, 13);
-  const progress = mono(2, 16) + mono(' / 50'.length, 13);
-  // The chip says the card badge's words in Sarabun 700 at 11 px with no
-  // tracking. Measured in Chromium (2026-10-11) with public/fonts/sarabun-700.woff2:
-  // เขียนบรรยาย 60.8 px, ตอบสั้น 34.4 px. The wider label sets the chip.
-  assert.match(EXAM, /currentQ\.type === 'essay' \? 'เขียนบรรยาย' : 'ตอบสั้น'/);
-  const chip = 8 + 12 + 4 + 60.8 + 8 + 8;
-  for (const vw of [320, 340, 360, 375, 380, 390]) {
-    const content = vw - 32;
-    const middle = progress + (vw <= 379 ? 0 : chip);
-    const track = (content - 2 * 8 - middle) / 2;
-    // Wrapping puts clock and score on separate lines, so each must fit alone.
-    assert.ok(Math.max(timer, score) <= track, `${vw}px: the right track is ${track.toFixed(1)}px`);
-  }
+  // 5.349.0: no part of the header changes with the question, and none wraps to a second row (the geometry is
+  // measured in tests/e2e/exam-header-balance.spec.js).
+  const at = CSS.indexOf('.vmx-exam-top-right {');
+  assert.ok(at > 0);
+  assert.doesNotMatch(CSS, /\.vmx-exam-top-right \{[^}]*flex-wrap: wrap/, 'the clock never drops to a line of its own');
+  assert.doesNotMatch(CSS, /\.vmx-exam-top \{[^}]*"right right right"/, 'nor does the group around it');
+  assert.doesNotMatch(EXAM, /vmx-exam-type-chip/, 'the line over the question already says ตอบสั้น or เขียนบรรยาย');
 });

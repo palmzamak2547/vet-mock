@@ -59,7 +59,7 @@
           var inXmas = (bkk.getUTCMonth() + 1) === 12 && bkk.getUTCDate() >= 1 && bkk.getUTCDate() <= 26;
           var xmasOn = sq === 'christmas' || (sq !== 'off' && (sPref === 'christmas' || (sPref !== 'off' && inXmas)));
           if (xmasOn) d.setAttribute('data-season', 'christmas');
-          d.style.background = xmasOn ? (t === 'dark' ? '#141917' : '#faf5ef') : (t === 'dark' ? '#1a1612' : '#f6efe4');
+          d.style.background = xmasOn ? (t === 'dark' ? '#0f1816' : '#f3f5f1') : (t === 'dark' ? '#1a1612' : '#f6efe4');
           if (d.dataset.design === 'glass') {
             var palette = JSON.parse(localStorage.getItem('vmx-palette'));
             if (typeof palette === 'string' && palette !== 'default') d.dataset.palette = palette;

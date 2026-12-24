@@ -33,7 +33,7 @@ import { useMediaQuery } from '../../lib/dicom/use-media-query.js';
 import Mochi from '../../components/Mochi.jsx';
 import SubjectCover from '../../components/SubjectCover.jsx';
 
-const ChristmasHeroBanner = lazyWithRetry(() => import('../../components/christmas/ChristmasHeroBanner.jsx'));
+const WinterNight = lazyWithRetry(() => import('../../components/christmas/WinterNight.jsx'));
 import NavIcon from '../../components/NavIcon.jsx';
 import XraySkull from './XraySkull.jsx';
 import { HERO_QUESTION } from './dict.js';
@@ -46,6 +46,7 @@ import { SQUAD_MASCOTS } from '../../data/art.js';
 import { PANIC_SIZE } from '../../lib/exam-pool.js';
 import { initCard, updateCard } from '../../hooks/sm2.js';
 import { facultyExamWindow, splitCountdown } from '../../lib/exam-countdown.js';
+import { winterNightHidden } from '../../lib/winter-night.js';
 
 // ---- Numbers, derived once at module load from the generated data ----
 const SUBJECTS_WITH_QUESTIONS = Object.values(Q_COUNTS_BY_SUBJECT).filter((n) => n > 0).length;
@@ -370,15 +371,15 @@ function QuestionCard({ p }) {
 
 function Hero({ p }) {
   const { t } = p;
-  // The seasonal artwork stacks at this width. On those screens the
-  // heading and practice controls come first in both reading and tab order.
+  // The heading and the two buttons come first at every width: on a phone the season's picture stands under them,
+  // on a wide screen under the whole first screen.
   const stackedSeason = useMediaQuery('(max-width: 780px)');
   const phone = useMediaQuery('(max-width: 1000px)');
   const l1 = wordsOf(t.heroL1).length;
   const l2 = wordsOf(t.heroL2).length;
   const seasonalBanner = p.season === 'christmas' && (
-    <Suspense fallback={<div className="vmx-xmas-hero-slot" style={{ minHeight: 220, marginBottom: 'var(--space-4)' }} aria-hidden="true" />}>
-      <ChristmasHeroBanner lang={p.lang} variant="landing" />
+    <Suspense fallback={winterNightHidden() ? null : <div className="vmx-night-slot" aria-hidden="true" />}>
+      <WinterNight lang={p.lang} count={p.heroRevealed ? 1 : 0} />
     </Suspense>
   );
   const model = phone ? HORSE.quick : HORSE.full;
@@ -386,7 +387,6 @@ function Hero({ p }) {
   return (
     <section id="lp-top" data-screen-label="Hero" className="lp-hero">
       <div className="lp-hero-paper" aria-hidden="true" />
-      {!stackedSeason && seasonalBanner && <div className="lp-wrap">{seasonalBanner}</div>}
       <div className="lp-wrap lp-hero-grid">
         <div className="lp-hero-copy">
           <p className="lp-eyebrow lp-in" style={{ '--i': 0 }}>
@@ -419,6 +419,7 @@ function Hero({ p }) {
           <QuestionCard p={p} />
         </div>
       </div>
+      {!stackedSeason && seasonalBanner && <div className="lp-wrap lp-hero-season">{seasonalBanner}</div>}
       <div className="lp-wrap lp-hero-count lp-in" style={{ '--i': 9 }}>
         <Countdown t={t} variant="hero" />
       </div>

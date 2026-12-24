@@ -63,7 +63,7 @@ import './styles-glass.css';
 import { followDesignStorage, readDesign } from './lib/design-preference.js';
 import { canStartViewTransition, startTransition } from './lib/view-transition.js';
 import { motionIsReduced } from './lib/motion-preferences.js';
-import { SEASON_STORAGE_KEY, SEASON_PREF_AUTO, SEASON_CHRISTMAS, SEASON_OFF, XMAS_WELCOME_KEY, effectiveSeason, readSeasonQuery } from './lib/seasonal-theme.js';
+import { SEASON_STORAGE_KEY, SEASON_PREF_AUTO, SEASON_CHRISTMAS, SEASON_OFF, effectiveSeason, readSeasonQuery } from './lib/seasonal-theme.js';
 // The landing and back-office sheets are imported by LandingView and
 // AdminView, so their lazy chunks carry them and a student's boot does not
 // (tests/unit/boot-weight.test.mjs). The two app-wide rules the landing sheet
@@ -228,9 +228,7 @@ const INFLIGHT_SAVE_FAILED = 'บันทึกคำตอบลงเคร�
 // SyntaxErrors polluting every local verification sweep.
 const Analytics = lazyWithRetry(() => import('@vercel/analytics/react'), (m) => ({ default: m.Analytics }));
 const SpeedInsights = lazyWithRetry(() => import('@vercel/speed-insights/react'), (m) => ({ default: m.SpeedInsights }));
-const ChristmasWelcomePopup = lazyWithRetry(() => import('./components/christmas/ChristmasWelcomePopup.jsx'));
-const loadChristmasSnow = () => import('./components/christmas/ChristmasSnow.jsx');
-const ChristmasSnow = lazyWithRetry(loadChristmasSnow);
+const loadChristmasTheme = () => import('./themes/christmas/index.js');
 // Mochi voice ships dark: only admins ask the server whether it is on, so no
 // one else downloads the panel or calls the route. Flip to true (and set
 // MOCHI_VOICE_OPEN=1 on the server) to open it to every signed-in student.
@@ -1468,7 +1466,6 @@ export default function App() {
   const [seasonPref, setSeasonPref] = useLocalStorage(SEASON_STORAGE_KEY, SEASON_PREF_AUTO);
   const [seasonQuery] = useState(() => readSeasonQuery());
   const season = effectiveSeason(seasonPref, { queryOverride: seasonQuery });
-  const [xmasWelcomeSeen, setXmasWelcomeSeen] = useLocalStorage(XMAS_WELCOME_KEY, false);
   const [analyticsReady, setAnalyticsReady] = useState(false);
   useEffect(() => {
     if (!analyticsAllowed || analyticsReady || IS_LOCAL_HOST) return;
@@ -1595,7 +1592,7 @@ export default function App() {
     if (season === SEASON_CHRISTMAS) {
       d.setAttribute('data-season', SEASON_CHRISTMAS);
       d.style.background = 'var(--clr-bg)';
-      loadChristmasSnow().catch(() => {});
+      loadChristmasTheme().catch(() => {});
     } else {
       d.removeAttribute('data-season');
       d.style.background = PALETTES[theme === 'dark' ? 'dark' : 'light'].bg;
@@ -3553,21 +3550,6 @@ export default function App() {
             consent={consent}
             onConsent={landingConsent}
           >
-            {/* Inside the landing root, which the new design isolates: the mobile menu stacks above them. */}
-            {season === SEASON_CHRISTMAS && (
-              <Suspense fallback={null}>
-                <ChristmasSnow routeKey="landing" />
-              </Suspense>
-            )}
-            {season === SEASON_CHRISTMAS && !xmasWelcomeSeen && consent !== 'ask' && (
-              <Suspense fallback={null}>
-                <ChristmasWelcomePopup
-                  lang={landingLang}
-                  onDismiss={() => setXmasWelcomeSeen(true)}
-                  onUseMainTheme={() => { setSeasonPref(SEASON_OFF); setXmasWelcomeSeen(true); }}
-                />
-              </Suspense>
-            )}
           </LandingView>
           <ViewEntry view={view} returnScrollRef={returnScrollRef} />
         </Suspense>
@@ -3708,17 +3690,6 @@ export default function App() {
               uiLang={landingLang}
               setUiLang={setLandingLang}
             />
-          )}
-
-          {season === SEASON_CHRISTMAS && !xmasWelcomeSeen && view === 'home' && !pendingResume && !wall.welcome && !tourOpen && !(user && !identityClosed && ((profile?.id === user.id && profile?.created_at && !user.user_metadata?.identity_intro_done) || identityShown === user.id)) && (
-            <Suspense fallback={null}>
-              <ChristmasWelcomePopup
-                inlineOnCompact
-                lang={landingLang}
-                onDismiss={() => setXmasWelcomeSeen(true)}
-                onUseMainTheme={() => { setSeasonPref(SEASON_OFF); setXmasWelcomeSeen(true); }}
-              />
-            </Suspense>
           )}
 
           {/* Async-challenge sender banner — Round 2B 2026-05-18.
@@ -3932,12 +3903,6 @@ export default function App() {
             </OptionalFeature>
           )}
         </div>
-        {/* Inside the shell: the new design isolates it, and snow drawn outside would cover its sheets. */}
-        {season === SEASON_CHRISTMAS && !FOCUS_VIEWS.has(view) && (
-          <Suspense fallback={null}>
-            <ChristmasSnow routeKey={view} />
-          </Suspense>
-        )}
       </div>
 
       {/* CommandPalette is mounted only on first open — Suspense

@@ -71,46 +71,104 @@ for (const width of [1280, 834, 390]) {
   });
 }
 
-// On a 360 px phone ไทย/EN ran over the position, and its hit area was a ::before that
-// STABILITY.md bans. Each button is now a real 44 px box that touches nothing else.
-for (const width of [320, 360]) {
-  test(`ไทย/EN are 44 px targets clear of the position at ${width}px`, async ({ page, context }) => {
-    await startAnyExam(page, context, width);
-    // A tap on each lands on it. Polled: while the screen's view transition runs, its
-    // overlay owns every point.
-    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.vmx-lang-btn')].every((el) => {
-      const r = el.getBoundingClientRect();
-      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return hit === el || el.contains(hit);
-    }))).toBe(true);
-    const geo = await page.evaluate(() => {
-      const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
-      const pill = box(document.querySelector('.vmx-progress'));
-      const exit = box(document.querySelector('.vmx-exam-top-left'));
-      const buttons = [...document.querySelectorAll('.vmx-lang-btn')].map(box);
-      return { pill, exit, buttons, overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth };
-    });
-    const apart = (a, b) => a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t;
-    expect(geo.buttons).toHaveLength(2);
-    for (const b of geo.buttons) {
-      expect(b.w).toBeGreaterThanOrEqual(44);
-      expect(b.h).toBeGreaterThanOrEqual(44);
-      expect(apart(b, geo.pill)).toBe(true);
-      expect(apart(b, geo.exit)).toBe(true);
+// Palm, 24 Dec 2026, with two pictures of a timed set: the clock had dropped to a row of its own, and stood in
+// another place on the next question. Until 5.349.0 the header also held ไทย/EN and, on a written question, a chip;
+// a phone's row had no space for the clock beside them, and the chip and the empty score moved it about.
+const QUESTIONS = [
+  { id: 6101, subject: 'one-health', type: 'mcq', q: 'ข้อปรนัยข้อแรกของชุด', options: ['ก', 'ข', 'ค', 'ง'], answer: 1, explain: 'คำอธิบาย' },
+  { id: 6102, subject: 'one-health', type: 'short', q: 'ข้อตอบสั้นข้อที่สองของชุด', model_answer: 'แนวคำตอบ', keywords: ['แนว'], explain: 'คำอธิบาย' },
+  { id: 6103, subject: 'one-health', type: 'essay', q: 'ข้อเขียนข้อที่สามของชุด', model_answer: 'แนวคำตอบ', target_words: 150, soft_max_words: 170, hard_max_words: 200, rubric: [], explain: 'คำอธิบาย' },
+  { id: 6104, subject: 'one-health', type: 'tf', q: 'ข้อถูกผิดข้อที่สี่ของชุด', answer: true, explain: 'คำอธิบาย' },
+];
+
+async function resumeTimed(page, context, { width, mode, timed = true }) {
+  await context.addInitScript(({ questions, mode, timed }) => {
+    if (sessionStorage.getItem('header-fixture')) return;
+    sessionStorage.setItem('header-fixture', '1');
+    localStorage.setItem('vmx-selected-year', '5');
+    localStorage.setItem('vmx-selected-phase', JSON.stringify('1-mid'));
+    localStorage.setItem('vmx-seen-landing', '1');
+    localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+    const now = Date.now();
+    localStorage.setItem('vmx-inflight-exam:guest', JSON.stringify({
+      ownerId: null, questions, answers: {}, currentIdx: 0, useTimer: timed, timePerQ: 180,
+      questionDeadline: now + 900_000, examStartTime: now - 1000, savedAt: now, mode, clock: 'session',
+      selectedYear: 5, selectedPhase: '1-mid',
+    }));
+  }, { questions: QUESTIONS, mode, timed });
+  await page.setViewportSize({ width, height: 800 });
+  await page.goto('/app');
+  await page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ }).click();
+  await expect(page.locator('.vmx-question-card')).toBeVisible();
+}
+
+const header = (page) => page.evaluate(() => {
+  const box = (el) => { const r = el.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; };
+  const parts = ['.vmx-exam-top-left button', '.vmx-exam-top .vmx-progress', '.vmx-exam-top .vmx-live-score', '.vmx-exam-top .vmx-timer']
+    .map((sel) => document.querySelector(sel)).filter(Boolean).map(box);
+  return { row: box(document.querySelector('.vmx-exam-top')), parts, clock: box(document.querySelector('.vmx-exam-top .vmx-timer')), wide: document.documentElement.scrollWidth - innerWidth };
+});
+
+// 'quick' shows the answers, so the running score stands beside the clock; 'exam' has the clock alone.
+for (const [width, mode] of [[320, 'quick'], [360, 'exam'], [390, 'quick'], [390, 'exam'], [480, 'exam'], [1280, 'quick']]) {
+  test(`the clock keeps one place in one row on every kind of question (${mode}, ${width}px)`, async ({ page, context }) => {
+    await resumeTimed(page, context, { width, mode });
+    const seen = [];
+    for (let i = 0; i < QUESTIONS.length; i += 1) {
+      await expect(page.locator('.vmx-exam-top .vmx-progress strong')).toHaveText(String(i + 1));
+      const now = await header(page);
+      expect(now.row.b - now.row.t, 'one row').toBe(44);
+      expect(now.row.r - now.clock.r, 'the clock ends where the row ends').toBe(0);
+      expect(now.wide).toBeLessThanOrEqual(0);
+      for (const [a, one] of now.parts.entries()) for (const two of now.parts.slice(a + 1)) {
+        expect(one.r <= two.l, `${JSON.stringify(one)} runs over ${JSON.stringify(two)}`).toBe(true);
+      }
+      seen.push(JSON.stringify(now.parts));
+      if (i === QUESTIONS.length - 1) break;
+      await page.waitForTimeout(300); // two moves within 120 ms are taken for one press
+      await page.locator('.vmx-exam-next').click();
+      const skip = page.getByRole('button', { name: 'ข้ามไปข้อถัดไป' });
+      if (['short', 'essay'].includes(QUESTIONS[i].type)) await skip.click();
     }
-    expect(geo.overflow).toBe(false);
+    expect(new Set(seen).size, `the header moved: ${seen.join(' / ')}`).toBe(1);
   });
 }
 
-// The header's height at 390 px, the most common phone: every pixel it takes is taken from the
-// question. 71 px is the 44 px ไทย/EN row, a 4 px gap and the 23 px row the score slot wraps to
-// (the 111 px right track holds the toggle or the score, not both); one more pixel for
-// engines whose Thai line box runs a pixel taller.
-test('the exam header stays at 71 px (72 at most) at 390px', async ({ page, context }) => {
+// The language of the question stands on the card. A phone has room for the one to press; each press shows the other.
+for (const width of [320, 360, 390, 480]) {
+  test(`the language of the question is a 44 px target on its card at ${width}px, both ways`, async ({ page, context }) => {
+    await startAnyExam(page, context, width);
+    const button = (name) => page.locator('.vmx-question-card .vmx-lang-btn', { hasText: name });
+    await expect(button('EN')).toBeVisible();
+    // A tap lands on it. Polled: while the screen's view transition runs, its overlay owns every point.
+    await expect.poll(() => button('EN').evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return hit === el || el.contains(hit);
+    })).toBe(true);
+    const geo = await page.evaluate(() => {
+      const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+      return { langs: [...document.querySelectorAll('.vmx-lang-btn')].filter((el) => el.getClientRects().length).map(box), tools: [...document.querySelectorAll('.vmx-q-toolbar > *')].map(box), overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+    });
+    const apart = (a, b) => a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t;
+    expect(geo.langs).toHaveLength(width >= 412 ? 2 : 1);
+    for (const b of geo.langs) {
+      expect(b.w).toBeGreaterThanOrEqual(44);
+      expect(b.h).toBeGreaterThanOrEqual(44);
+      for (const tool of geo.tools) expect(apart(b, tool)).toBe(true);
+    }
+    expect(geo.overflow).toBe(false);
+    await button('EN').click();
+    await expect(button('EN')).toHaveAttribute('aria-pressed', 'true');
+    await button('ไทย').click();
+    await expect(button('ไทย')).toHaveAttribute('aria-pressed', 'true');
+  });
+}
+
+// The lines of a question: every heading of the new design had a line height of 1.2 since 5.337.0, over the 1.55 the
+// question asks for, and the marks over a Thai line ran into the letters under the line above.
+test('a question of two lines leaves room for the marks between them', async ({ page, context }) => {
   await startAnyExam(page, context, 390);
-  const h = await page.evaluate(() => document.querySelector('.vmx-exam-top').getBoundingClientRect().height);
-  expect(h).toBeLessThanOrEqual(72);
-  // The clock or the score stands below; ออก, the position and ไทย/EN share the line above it.
-  const mids = await page.evaluate(() => ['.vmx-exam-top-left button', '.vmx-progress', '.vmx-lang-btn'].map((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return r.top + r.height / 2; }));
-  expect(Math.max(...mids) - Math.min(...mids)).toBeLessThanOrEqual(1);
+  const ratio = await page.locator('.vmx-qtext').first().evaluate((el) => { const s = getComputedStyle(el); return parseFloat(s.lineHeight) / parseFloat(s.fontSize); });
+  expect(ratio).toBeGreaterThanOrEqual(1.5);
 });

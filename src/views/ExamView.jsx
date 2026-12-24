@@ -147,10 +147,10 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
             title="ออกจากชุดนี้ — คำตอบบันทึกอัตโนมัติไว้แล้ว"
             aria-label="ออกจากชุดนี้"
             className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-            style={{ padding: '4px 10px', fontSize: 14, marginRight: 8, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+            style={{ padding: '4px 10px', fontSize: 14, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}
           >
             <NavIcon name="close" size={16} />
-            <span>ออก</span>
+            <span className="vmx-exam-exit-word">ออก</span>
           </button>
         )}
         </div>
@@ -165,36 +165,12 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
           return (
         <Pill className={`vmx-progress${jumpToQ ? ' is-opener' : ''}`} {...pillProps}>
           <span className="vmx-progress-case" aria-hidden="true">ข้อ</span>
-          <strong>{currentIdx + 1}</strong> / {questions.length}
+          <strong style={{ minWidth: `${String(questions.length).length}ch` }}>{currentIdx + 1}</strong> / {questions.length}
           {jumpToQ && <span className="vmx-progress-map" aria-hidden="true"><NavIcon name="grid2x2" size={13} /></span>}
-          {(currentQ?.type === 'essay' || currentQ?.type === 'short') && (
-            <span className="vmx-exam-type-chip" style={{
-              marginLeft: 8,
-              padding: '2px 8px',
-              borderRadius: 999,
-              background: 'rgba(184, 137, 64, 0.15)',
-              color: 'var(--clr-gold-text)',
-              fontSize: 14,
-              fontWeight: 700,
-              // The card's own badge words (Question.jsx TYPE_LABEL). Thai takes
-              // the sans stack and no tracking: the mono stack has no Thai glyphs.
-              fontFamily: 'var(--vmx-sans)',
-              alignItems: 'center', gap: 4, verticalAlign: 'middle',
-            }}>
-              <NavIcon name="pen" size={12} /> {currentQ.type === 'essay' ? 'เขียนบรรยาย' : 'ตอบสั้น'}
-            </span>
-          )}
         </Pill>
           );
         })()}
         <div className="vmx-exam-top-right">
-        <div className="vmx-lang-toggle" role="group" aria-label="ภาษาของโจทย์และตัวเลือก">
-          <button type="button" className={`vmx-lang-btn${lang === 'th' ? ' is-on' : ''}`} aria-pressed={lang === 'th'} onClick={() => setLang('th')}>ไทย</button>
-          <button type="button" className={`vmx-lang-btn${lang === 'en' ? ' is-on' : ''}`} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
-        </div>
-        {useTimer && (
-          <ExamClock announce deadline={questionDeadline} writing={currentQ?.type === 'essay' || currentQ?.type === 'short'} />
-        )}
         {revealAnswer && (() => {
           // Running tally over auto-gradable answered questions — the
           // motivational "✓ n/m" chip. Writing types self-grade in Review,
@@ -213,6 +189,10 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
             </div>
           );
         })()}
+        {/* Last, so it keeps the right edge on every question, with a score beside it or none. */}
+        {useTimer && (
+          <ExamClock announce deadline={questionDeadline} writing={currentQ?.type === 'essay' || currentQ?.type === 'short'} />
+        )}
         </div>
       </div>
       <div className="vmx-progress-bar">
@@ -268,6 +248,14 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
         english={lang === 'en' && translationsById ? (translationsById[String(currentQ.id)] ?? null) : null}
         englishNote={lang === 'en' ? englishNoteFor(questions, currentIdx, translationsById) : null}
         ownerId={user?.id || null}
+        // The language of the question stands on the question, beside its other tools: in the header it pushed
+        // the clock down to a line of its own on a phone.
+        langToggle={(
+          <div className="vmx-lang-toggle" role="group" aria-label="ภาษาของโจทย์และตัวเลือก">
+            <button type="button" className={`vmx-lang-btn${lang === 'th' ? ' is-on' : ''}`} aria-pressed={lang === 'th'} onClick={() => setLang('th')}>ไทย</button>
+            <button type="button" className={`vmx-lang-btn${lang === 'en' ? ' is-on' : ''}`} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
+          </div>
+        )}
         // The clock as an element: the case sheet shows it without importing it, so the clock stays in
         // this chunk and is not split into a file of its own that Home fetches when it warms this view.
         clock={useTimer && questionDeadline ? <ExamClock deadline={questionDeadline} /> : null}

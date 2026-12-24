@@ -3,7 +3,7 @@
 // ============================================================
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import {
   SEASON_CHRISTMAS,
   SEASON_OFF,
@@ -13,7 +13,8 @@ import {
   isChristmasWindow,
   readSeasonQuery,
 } from '../../src/lib/seasonal-theme.js';
-import { christmasCountdown } from '../../src/lib/christmas-countdown.js';
+import { BULBS, bulbsLit, winterDay, winterWords } from '../../src/lib/winter-night.js';
+import { PHONE, WIDE } from '../../src/components/christmas/winter-bulbs.js';
 
 const read = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
@@ -49,30 +50,11 @@ test('effectiveSeason respects auto window, user preference, and URL override', 
   assert.equal(effectiveSeason(SEASON_CHRISTMAS, { now: inWin, queryOverride: 'off' }), 'default');
 });
 
-// ── Countdown ─────────────────────────────────────────────────
-test('christmasCountdown computes upcoming, christmas-day, and after states in Bangkok time', () => {
-  const before = christmasCountdown(new Date('2026-12-23T22:30:15+07:00'));
-  assert.equal(before.state, 'upcoming');
-  assert.equal(before.days, 1);
-  assert.equal(before.hours, 1);
-  assert.equal(before.minutes, 29);
-  assert.equal(before.seconds, 45);
-
-  const day = christmasCountdown(new Date('2026-12-25T09:00:00+07:00'));
-  assert.equal(day.state, 'christmas-day');
-  assert.equal(day.days, 0);
-
-  const after = christmasCountdown(new Date('2026-12-26T09:00:00+07:00'));
-  assert.equal(after.state, 'after');
-});
-
 // ── Token separation & WCAG AA contrast ───────────────────────
 const mainCss = read('src/styles.css');
 const appSrc = read('src/App.jsx');
 const tokensCss = read('src/themes/christmas/tokens.css');
 const surfacesCss = read('src/themes/christmas/surfaces.css');
-const cartoonSrc = read('src/components/christmas/ChristmasCartoonArt.jsx');
-const snowSrc = read('src/components/christmas/ChristmasSnow.jsx');
 const sidebarSrc = read('src/components/Sidebar.jsx');
 
 function parseBlock(css, marker) {
@@ -115,6 +97,8 @@ function resolveColor(val, tokens, depth = 0) {
   return hexToRgb(v);
 }
 
+const resolveHex = (val, tokens) => `#${resolveColor(val, tokens).map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+
 test('Christmas tokens live strictly outside src/styles.css and never touch verdict tokens', () => {
   assert.doesNotMatch(mainCss, /data-season="christmas"/);
   assert.doesNotMatch(mainCss, /--xmas-/);
@@ -149,8 +133,6 @@ test('every Christmas light and dark token pair clears WCAG AA 4.5:1 (base, tint
       '--clr-ink-soft',
       '--clr-sage-text',
       '--clr-gold-text',
-      '--xmas-pine-text',
-      '--xmas-gold-text',
       '--clr-right-text',
       '--clr-part-text',
       '--clr-rose-text',
@@ -167,7 +149,6 @@ test('every Christmas light and dark token pair clears WCAG AA 4.5:1 (base, tint
     for (const [textTok, accentTok] of [
       ['--clr-sage-text', '--clr-sage'],
       ['--clr-gold-text', '--clr-gold'],
-      ['--xmas-pine-text', '--xmas-pine'],
     ]) {
       for (const frac of [0.10, 0.12]) {
         for (const baseSurf of ['--clr-surface', '--clr-surface-2']) {
@@ -182,12 +163,8 @@ test('every Christmas light and dark token pair clears WCAG AA 4.5:1 (base, tint
       ['--clr-sage-on', '--clr-sage'],
       ['--vmx-color-learning-on', '--vmx-color-learning'],
       ['--clr-gold-on', '--clr-gold'],
-      ['--xmas-crimson-on', '--xmas-crimson'],
-      ['--xmas-pine-on', '--xmas-pine'],
       ['--clr-ink', '--clr-sage-soft'],
       ['--clr-ink', '--clr-gold-soft'],
-      ['--clr-ink', '--xmas-pine-soft'],
-      ['--clr-ink', '--xmas-gold-soft'],
       ['--clr-right-text', '--clr-right-soft'],
       ['--clr-part-text', '--clr-part-soft'],
       ['--clr-rose-soft-text', '--clr-rose-soft'],
@@ -198,47 +175,65 @@ test('every Christmas light and dark token pair clears WCAG AA 4.5:1 (base, tint
   }
 });
 
-test('CSS animations for snow and Santa use compositor-only keyframes with reduced-motion guards', () => {
-  const cleanSurfaces = surfacesCss.replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.match(cleanSurfaces, /@keyframes xmas-snow-fall\b/);
-  assert.match(cleanSurfaces, /@keyframes xmas-santa-glide\b/);
-  assert.doesNotMatch(cleanSurfaces, /\binfinite\b/);
-  assert.match(cleanSurfaces, /@media \(prefers-reduced-motion: reduce\)/);
-  assert.match(cleanSurfaces, /data-vmx-motion="quiet"/);
-  assert.match(cleanSurfaces, /\.vmx-xmas-snow-layer/);
-  assert.match(cleanSurfaces, /\.vmx-xmas-santa-flight/);
-  assert.match(snowSrc, /vmx-xmas-snow-layer/);
-  assert.match(snowSrc, /SnowflakeSvg/);
-});
-
-test('cartoon SVG library exports all characters and reads tokens without hardcoded hexes', () => {
-  for (const name of ['ChristmasSceneSvg', 'SantaSleighSvg', 'ReindeerSvg', 'SnowmanSvg', 'SnowflakeSvg', 'HollyBadgeSvg']) {
-    assert.match(cartoonSrc, new RegExp(`export function ${name}\\(`));
+// Until 5.349.0 the season's accent was a crimson 6 degrees of hue from the colour of a wrong answer: a red button
+// stood under a red "not this one".
+test('the colour to press is not the colour of a wrong answer', () => {
+  const hue = (hex) => {
+    const [r, g, b] = hexToRgb(hex).map((v) => v / 255);
+    const max = Math.max(r, g, b); const d = max - Math.min(r, g, b);
+    const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return (h * 60 + 360) % 360;
+  };
+  const main = { light: parseBlock(mainCss, ':root, [data-theme="light"] {'), dark: parseBlock(mainCss, '[data-theme="dark"] {') };
+  const season = { light: parseBlock(tokensCss, ':root[data-season="christmas"],'), dark: parseBlock(tokensCss, '[data-theme="dark"][data-season="christmas"],') };
+  for (const mode of ['light', 'dark']) {
+    const wrong = hue(resolveHex(main[mode]['--clr-rose'], main[mode]));
+    for (const token of ['--clr-sage', '--vmx-color-learning', '--clr-gold']) {
+      const gap = Math.abs(hue(season[mode][token]) - wrong);
+      assert.ok(Math.min(gap, 360 - gap) >= 30, `${mode} ${token} ${season[mode][token]} is ${Math.min(gap, 360 - gap).toFixed(0)} degrees from the colour of a wrong answer`);
+    }
   }
-  assert.doesNotMatch(cartoonSrc, /#[0-9a-fA-F]{3,6}\b/);
-  assert.match(cartoonSrc, /var\(--xmas-svg-/);
 });
 
-test('Sidebar surfaces subtle Christmas icons only when season is christmas', () => {
+test('the winter picture moves only transform and opacity, ends by itself, and stands still for those who ask', () => {
+  const css = surfacesCss.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(css, /\binfinite\b/);
+  const frames = [...css.matchAll(/@keyframes [\w-]+ \{((?:[^{}]*\{[^{}]*\})+)\s*\}/g)].map((m) => m[1]);
+  assert.equal(frames.length, 3);
+  for (const body of frames) for (const [, property] of body.matchAll(/([a-z-]+)\s*:/g)) assert.match(property, /^(transform|opacity)$/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[^@]*\.vmx-night-snow \{ display: none; \}/);
+  assert.match(css, /data-vmx-motion="quiet"[^{]*\.vmx-night-snow \{ display: none; \}/);
+  assert.doesNotMatch(css, /filter:|box-shadow:/, 'the lights are gradients: a filter or a shadow is painted again on every frame');
+});
+
+test('nothing of the season is drawn over a page: one picture, no snow over the words', () => {
+  assert.doesNotMatch(appSrc, /ChristmasSnow|ChristmasWelcomePopup/);
+  assert.deepEqual(readdirSync(new URL('../../src/components/christmas/', import.meta.url)).sort(), ['ChristmasResultGreeting.jsx', 'WinterNight.jsx', 'WinterTree.jsx', 'winter-bulbs.js']);
   assert.match(sidebarSrc, /season === 'christmas'/);
-  assert.match(sidebarSrc, /name="pine"/);
-  assert.match(sidebarSrc, /name="bell"/);
-  assert.match(sidebarSrc, /name="snowflake"/);
+  assert.equal((sidebarSrc.match(/season === 'christmas'/g) || []).length, 1, 'one small pine by the logo');
+});
+
+test('one bulb for every question of the day, and the words say the same number', () => {
+  assert.equal(PHONE.bulbs.length, BULBS);
+  assert.equal(WIDE.bulbs.length, BULBS);
+  for (const map of [PHONE, WIDE]) for (const [x, y] of [map.star, ...map.bulbs]) assert.ok(x > 0 && x < 100 && y > 0 && y < 100);
+  assert.deepEqual([0, 1, 11, 24, 90, -3, null, 'x'].map(bulbsLit), [0, 1, 11, 24, 24, 0, 0, 0]);
+  const now = new Date('2026-12-24T10:00:00+07:00');
+  assert.deepEqual(winterWords({ count: 0, now }), { title: 'สุขสันต์คริสต์มาสอีฟ', line: 'ทำหนึ่งข้อ ไฟบนต้นไม้ติดหนึ่งดวง' });
+  assert.equal(winterWords({ count: 11, now }).line, 'วันนี้ 11 ข้อ ไฟติดแล้ว 11 ดวง');
+  assert.equal(winterWords({ count: 30, now }).line, 'วันนี้ 30 ข้อ ไฟติดครบทั้งต้น');
+  assert.equal(winterWords({ now: new Date('2026-12-10T10:00:00+07:00') }).title, 'อีก 15 วันถึงคริสต์มาส');
+  assert.equal(winterWords({ now: new Date('2026-12-25T00:30:00+07:00') }).title, 'สุขสันต์วันคริสต์มาส');
+  assert.equal(winterWords({ now: new Date('2026-12-26T12:00:00+07:00') }).title, 'ส่งท้ายคริสต์มาส');
+  assert.equal(winterWords({ now: new Date('2026-08-01T12:00:00+07:00') }).title, 'คืนหิมะตก');
+  assert.deepEqual(winterDay(new Date('2026-12-23T23:59:00+07:00')), { day: 'before', left: 2 });
 });
 
 test('Christmas CSS tokens and surfaces stay off the static boot path and load lazily when active', () => {
-  assert.doesNotMatch(appSrc, /^\s*import\s+['"][^'"]*themes\/christmas\/(?:tokens|surfaces)\.css['"]/m);
-  for (const rel of [
-    'src/components/christmas/ChristmasHeroBanner.jsx',
-    'src/components/christmas/ChristmasResultGreeting.jsx',
-    'src/components/christmas/ChristmasSnow.jsx',
-    'src/components/christmas/ChristmasWelcomePopup.jsx',
-  ]) {
-    const src = read(rel);
-    const tokensIdx = src.indexOf("import '../../themes/christmas/tokens.css';");
-    const surfacesIdx = src.indexOf("import '../../themes/christmas/surfaces.css';");
-    assert.ok(tokensIdx >= 0, `${rel} must import tokens.css`);
-    assert.ok(surfacesIdx > tokensIdx, `${rel} must import tokens.css before surfaces.css`);
+  assert.doesNotMatch(appSrc, /^\s*import\s+['"][^'"]*themes\/christmas/m);
+  assert.match(read('src/themes/christmas/index.js'), /import '\.\/tokens\.css';\nimport '\.\/surfaces\.css';/);
+  for (const rel of ['src/components/christmas/WinterNight.jsx', 'src/components/christmas/ChristmasResultGreeting.jsx']) {
+    assert.match(read(rel), /import '\.\.\/\.\.\/themes\/christmas\/index\.js';/);
   }
-  assert.match(appSrc, /if\s*\(\s*season\s*===\s*SEASON_CHRISTMAS\s*\)\s*\{[\s\S]*?loadChristmasSnow\(\)\.catch\(/);
+  assert.match(appSrc, /if\s*\(\s*season\s*===\s*SEASON_CHRISTMAS\s*\)\s*\{[\s\S]*?loadChristmasTheme\(\)\.catch\(/);
 });

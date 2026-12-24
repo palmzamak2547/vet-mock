@@ -394,18 +394,19 @@ const PATHS = {
       <path d="m9.5 4.5 2.5 2.5 2.5-2.5M9.5 19.5l2.5-2.5 2.5 2.5M5.3 10.2 7.5 8.5 6.8 5.8M18.7 13.8l-2.2 1.7.7 2.7M17.2 5.8l-.7 2.7 2.2 1.7M6.8 18.2l.7-2.7-2.2-1.7" />
     </>
   ),
+  // speak an answer, and stop
+  mic: (
+    <>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6" />
+    </>
+  ),
+  stop: <rect x="7" y="7" width="10" height="10" rx="2" />,
   // evergreen pine tree / sidebar holiday brand accent
   pine: (
     <>
       <path d="M12 3 7.5 9h3L6.5 14.5h3L5.5 19h13l-4-4.5h3L13.5 9h3L12 3Z" />
       <path d="M12 19v3" />
-    </>
-  ),
-  // holiday bell / sidebar learn heading accent
-  bell: (
-    <>
-      <path d="M6 16.5h12l-1.4-2.1a6.5 6.5 0 0 1-1.1-3.6V9.5a3.5 3.5 0 1 0-7 0v1.3a6.5 6.5 0 0 1-1.1 3.6L6 16.5Z" />
-      <path d="M10 17a2 2 0 0 0 4 0M12 3v3" />
     </>
   ),
 };

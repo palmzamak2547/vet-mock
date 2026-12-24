@@ -39,9 +39,6 @@
       "layout-transition": 1,
       "easing-literal": 3
     },
-    "src/components/VoiceInputButton.jsx": {
-      "easing-literal": 2
-    },
     "src/components/XpChip.jsx": {
       "layout-transition": 1,
       "easing-literal": 1
@@ -84,11 +81,11 @@
     },
     "src/styles.css": {
       "layout-transition": 16,
-      "paint-keyframes": 3,
+      "paint-keyframes": 1,
       "no-reduced-rule": 8,
       "blanket-reduced": 2,
-      "infinite-loop": 11,
-      "easing-literal": 131
+      "infinite-loop": 8,
+      "easing-literal": 126
     },
     "src/views/AccountSettingsView.jsx": {
       "layout-transition": 1,

@@ -986,7 +986,7 @@ test('a wide slide fits the frame of a phone, and only the page itself lies over
     const frame = row.closest('.vmx-pdf-frame');
     const [a, b] = [row.getBoundingClientRect(), frame.getBoundingClientRect()];
     return { left: a.left - b.left, right: b.right - a.right, sideways: frame.scrollWidth - frame.clientWidth,
-      fallsOver: [...document.querySelectorAll('.vmx-xmas-snow-layer')].filter((e) => getComputedStyle(e).display !== 'none').length };
+      fallsOver: [...document.querySelectorAll('.vmx-night-snow')].filter((e) => getComputedStyle(e).display !== 'none').length };
   });
   expect(seen.left).toBeGreaterThanOrEqual(0);
   expect(seen.right).toBeGreaterThanOrEqual(0);

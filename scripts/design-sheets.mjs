@@ -107,7 +107,6 @@ function seed({ design, palette, theme, season }) {
     return array;
   };
   localStorage.setItem('vmx-season-pref', JSON.stringify(season));
-  localStorage.setItem('vmx-xmas-welcome-2026', 'true');
   localStorage.setItem('vmx-design', design);
   localStorage.setItem('vmx-palette', JSON.stringify(palette));
   localStorage.setItem('vmx-theme', JSON.stringify(theme));
