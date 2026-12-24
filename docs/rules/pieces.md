@@ -1,0 +1,39 @@
+# Shared pieces
+
+Each of these exists once, on purpose. Use the piece; do not write a second one. When a piece lacks something a
+screen needs, add it to the piece. A new shared piece gets its row here in the same pull request.
+
+## On screen
+
+| You need | Use | Good to know |
+|---|---|---|
+| A way to close a panel or sheet | `src/components/CloseButton.jsx` | 44 px, says "ปิด" |
+| A way back to the page before | `src/components/BackBar.jsx` | In the default look it puts its button in the header bar |
+| An icon | `src/components/NavIcon.jsx` | Line icons by `name`. No emoji as an icon |
+| The mark for "opens here, in place" | `<span className="vmx-turn" aria-hidden="true" />` | It turns when the `details` around it opens |
+| Loading, error or "nothing yet" for a whole panel | `src/components/StatePanel.jsx`, `src/components/EmptyState.jsx` | A failed read is an error, never "nothing yet" |
+| A course's picture | `src/components/SubjectCover.jsx`, the pictures in `src/data/subject-covers.js` | A phone takes the 320 px copy |
+| A part of the page that may fail to load | `src/components/OptionalFeature.jsx` with `lazyWithRetry` (`src/lib/lazy-retry.js`) | A bare `lazy()` is refused by `tests/unit/lazy-guard.test.mjs` |
+| A question or a notice that needs an answer | `confirmDialog`, `alertDialog` (`src/lib/dialog.js`) | Dialogs of your own use `src/hooks/useModalFocus.js` |
+| A menu that hangs from a button | `src/hooks/useDropdownAnchor.js` | STABILITY.md, section 11 |
+| Settings chosen for the student, with "ปรับเอง" | `src/lib/decide.js`, `src/components/DecideLines.jsx` | [DECIDE-FOR-STUDENT.md](../DECIDE-FOR-STUDENT.md) |
+| The ไทย / EN switch | `src/components/LangSwitch.jsx` | See "Two languages" in [design.md](design.md) |
+| A picture to share or save | `src/lib/share-card/kit.js`, `src/components/ShareCardPanel.jsx` | [design.md](design.md), "Share cards and canvas" |
+| A bar, header or menu shared by the four sites | `src/lib/family/` | VCA imports it as `@vetmock/…`, declared in `VETMOCK_SHARED` |
+
+## Behind the screen
+
+| You need | Use | Good to know |
+|---|---|---|
+| To read JSON from localStorage | `readStoredJson` (`src/lib/stored-json.js`) | `tests/unit/stored-json-readers.test.mjs` lists the few exceptions |
+| What the student opened to be there after Back | `src/hooks/useEntryState.js` | Every fold and "show more". Also what the page opened by itself |
+| Back to land on the same place | `src/lib/entry-place.js` | App does it; a view only keeps its height the same |
+| "Today", or any day | `src/lib/study-day.js` | Bangkok's day, never the device's |
+| Practice by day, sessions, the week | `src/lib/study-record.js` | |
+| How much of a course is done | `src/lib/subject-progress.js` | The same pool "เริ่มฝึก" serves |
+| Which questions are still wrong | `src/lib/wrong-pool.js` | |
+| The questions of a set, or their number | `buildExamPool` (`src/lib/exam-pool.js`) | A number beside a button comes from the pool the button opens |
+| An error in Thai | `src/lib/errors.js` | Never the parser's or the server's own words |
+| A feature that is not ready for everyone | `src/lib/flags.js` | Never guards data or a permission |
+| A page's address | `src/lib/view-route.js` | A new page also takes a row in `scripts/lib/screens.mjs` |
+| A new environment variable | `scripts/lib/env-list.mjs` | It writes `docs/ENV.md` and `.env.example` |

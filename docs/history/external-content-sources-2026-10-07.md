@@ -7,7 +7,7 @@ against primary sources (official docs only), reality-checks MCP for a Vercel
 serverless website backend, and proposes an architecture that fits the existing
 repo. Every external claim carries a citation URL; repo claims cite file paths.
 
-**Where this file lives:** `docs/external-content-sources-2026-10-07.md`,
+**Where this file lives:** `docs/history/external-content-sources-2026-10-07.md`,
 following the existing kebab-case + dated-suffix convention in `docs/`
 (compare `engineering-loop-2026-10-06.md`, `research-engineering-2026-10-06.md`,
 `bugfix-audit-2026-10-05.md`).

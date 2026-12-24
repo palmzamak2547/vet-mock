@@ -43,9 +43,9 @@ Notes: 4,032 sections; governed VetWiki: 1,769 sections.
 
 The exact-commit verification of v5.81.1, the isolated browser check, the
 temporary QA account cleanup and the one follow-up fix (v5.81.2) are recorded
-in [the verification and cleanup receipt](reports/qa-cleanup-receipt-2026-09-07.md).
+in [the verification and cleanup receipt](qa-cleanup-receipt-2026-09-07.md).
 
-See [the held-content queue](content-repair-queue.csv) for every retained
+See [the held-content queue](../content-repair-queue.csv) for every retained
 question key, reason and source bank. For each item, locate the original
 question and figure, verify the answer and current scope, then rerun delivery,
 registry, question counts, question lint and inventory checks. A matching file

@@ -7,7 +7,7 @@ account deletion, live database change or production deployment was performed.
 
 The owner requested repeated in-chat cycles covering defects, smoother journeys,
 connected data, authored design and useful assets/open source. Follow the existing
-[coordination protocol](CONTINUOUS-IMPROVEMENT.md); this report records actual edges
+[coordination protocol](../CONTINUOUS-IMPROVEMENT.md); this report records actual edges
 and acceptance evidence instead of adding another runtime or status framework.
 
 ## Graph and invariants

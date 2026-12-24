@@ -17,6 +17,7 @@
 // tests/unit/e2e-clock-pin.test.mjs allows the opt-out only beside page.clock.
 import { test as base, expect } from '@playwright/test';
 import { phaseAnchor } from '../../src/lib/current-phase.js';
+import { guardOutsideHosts } from './outside-hosts.js';
 import { guardWebKitNavigation } from './webkit-navigation.js';
 
 export * from '@playwright/test';
@@ -92,6 +93,8 @@ export const test = base.extend({
   // release as seen, as on a first visit, so those two tests stay in unsteady.json until main's runs show
   // no sighting.
   page: async ({ page }, use, testInfo) => {
+    // Google Fonts not answering is no failure of ours (outside-hosts.js).
+    guardOutsideHosts(page, (description) => testInfo.annotations.push({ type: 'outside-host-slow', description }));
     if (testInfo.project.name.startsWith('webkit') && process.platform === 'linux') {
       guardWebKitNavigation(page, (description) => testInfo.annotations.push({ type: 'webkit-navigation-retried', description }));
     }

@@ -701,7 +701,7 @@ screen's English label per category (carried item 4), and examples on the projec
 
 Installed by the architect in `research/` only, exact pin: **fflate 0.7.5** (MIT, the root app's version; zip for
 .docx, zlib inflate for .zsav). `npm ls fflate` shows `fflate@0.7.5`; notice on /licenses (`licenses/notices.js`);
-adoption recorded in `docs/oss-adoption-audit-2026-08-21.md`. Considered and not added: `docx` (npm; large, an API
+adoption recorded in `docs/history/oss-adoption-audit-2026-08-21.md`. Considered and not added: `docx` (npm; large, an API
 over the same XML we need to control for Thai fonts and table headers), UTIF.js (TIFF; a 60-line LZW encoder is
 enough), expression evaluators such as expr-eval (history of prototype-pollution advisories; a fixed-grammar
 parser is smaller), `spss-reader`-style packages (unmaintained, no .zsav, no encoding records), jStat and

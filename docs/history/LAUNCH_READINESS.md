@@ -14,7 +14,7 @@ Checks: the first two gates failed from machine load only (five sessions ran e2e
 
 ## Release 5.148.0 — 2026-10-17 (Claude Code)
 
-PR #37 (VetMock VCA, vca.vetmock.com) merged into main. For vetmock.com this release is data: VCA round 1/2569 Part 2 (src/data/questions-vca-2569.js, 132 questions, 123 to learners, 9 held with a Thai note each), the VCA topics in curriculum.js and the regenerated counts. A second blind review of all 132 on the local checkout released 61 and 74, held 44, and fixed 14 others (docs/vca-handoff-2026-10-17.md). The VCA site is its own Vercel project, vetmock-vca, root vca/.
+PR #37 (VetMock VCA, vca.vetmock.com) merged into main. For vetmock.com this release is data: VCA round 1/2569 Part 2 (src/data/questions-vca-2569.js, 132 questions, 123 to learners, 9 held with a Thai note each), the VCA topics in curriculum.js and the regenerated counts. A second blind review of all 132 on the local checkout released 61 and 74, held 44, and fixed 14 others (docs/history/vca-handoff-2026-10-17.md). The VCA site is its own Vercel project, vetmock-vca, root vca/.
 
 Checks: on the final tree before the version bump, unit 3178/3178, lint:data 0 errors, regen:all clean, build; vca/ unit, test:db 13/13 and build; the palette e2e that had expected 455 VCA questions, 10 passed on chromium desktop and mobile. CI on 53a846e7: lint, build, Annotation PostgreSQL and all seven e2e shards green.
 
@@ -348,10 +348,10 @@ above records the annotation backend and frontend acceptance.
 7. Replace this checkpoint with the actual result and remaining limits; update the
    concise AGENTS handoff. Keep raw traces under work/ and retain original failures.
 
-Cross-harness coordination follows [CONTINUOUS-IMPROVEMENT.md](CONTINUOUS-IMPROVEMENT.md)
+Cross-harness coordination follows [CONTINUOUS-IMPROVEMENT.md](../CONTINUOUS-IMPROVEMENT.md)
 and `work/loop-20260930/COORDINATION.md`. Grok is unavailable; no acknowledgement is
 invented. The standalone live dashboard `http://127.0.0.1:41936/` is separate from production.
 
 Earlier launch receipts and both guide variants are preserved unchanged in
-[handoff/history-2026-09-30/](handoff/history-2026-09-30/), with checksum records.
+[handoff/history-2026-09-30/](../handoff/history-2026-09-30/), with checksum records.
 Their previous missing-material, advisory-progress and permission statuses are historical.

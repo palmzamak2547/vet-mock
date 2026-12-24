@@ -1,7 +1,7 @@
 # VetMock v5.81.1 verification, QA cleanup and v5.81.2 deployment receipt — 7 September 2026
 
 This receipt closes the remediation register in
-[audit-remediation-2026-09-07.md](../audit-remediation-2026-09-07.md). It
+[audit-remediation-2026-09-07.md](audit-remediation-2026-09-07.md). It
 records what was verified for the released commit, how the temporary QA
 accounts were removed, and what remains deferred. It contains no credentials,
 tokens, keys or personal data of real users.

@@ -2,7 +2,7 @@
 
 > Status 2026-09-30: the source tokens remain canonical. Candidate 5.133.2 adds
 > left-aligned SR passages and clear loading/retry/partial-review states; its
-> current visual and contrast evidence belongs in [LAUNCH_READINESS.md](LAUNCH_READINESS.md).
+> current visual and contrast evidence belongs in the release's own proof, `docs/releases/<version>.md`.
 > The production review date below is historical, not a claim that every surface
 > has been re-audited against the latest release.
 

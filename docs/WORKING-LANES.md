@@ -1,7 +1,7 @@
 # Working lanes
 
 How several contributors work on this repository at the same time, on any
-machine. The short rules are in `AGENTS.md` (Gitflow & parallel harnesses) and
+machine. The short rules are in [rules/shipping.md](rules/shipping.md) and
 the long ones in `docs/GITFLOW.md`; this page is what to do, in order.
 
 ## 1. Claim before you start
