@@ -22,6 +22,7 @@ import Mochi from '../components/Mochi.jsx';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { readEntry, useEntryMap, writeEntry } from '../hooks/useEntryState.js';
+import NavIcon from '../components/NavIcon.jsx';
 import BackBar from '../components/BackBar.jsx';
 import ExternalDocsSection from '../components/ExternalDocsSection.jsx';
 import '../styles-external-doc.css';
@@ -761,7 +762,8 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
               onClick={() => setSubjectFilter(null)}
               title="ล้างตัวกรองวิชา"
             >
-              วิชา: {subjectName(subjectFilter)} ✕
+              {`วิชา: ${subjectName(subjectFilter)}`}
+              <NavIcon name="close" size={14} />
             </button>
           </div>
         )}

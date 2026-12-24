@@ -26,6 +26,7 @@ import {
   ensureContributorRow,
 } from '../lib/contributions.js';
 import { SUBJECTS_BY_YEAR } from '../data/curriculum.js';
+import CloseButton from '../components/CloseButton.jsx';
 
 // ─── Relative-time formatter (Thai) ────────────────────────────
 function relTime(iso) {
@@ -439,20 +440,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
                       style={{ flex: 1, minWidth: 0, minHeight: 44, padding: '8px 10px', borderRadius: 6, boxSizing: 'border-box' }}
                     />
                     {payload.options.length > 2 && (
-                      <button
-                        type="button"
-                        onClick={() => removeOption(i)}
-                        aria-label={`ลบตัวเลือก ${i + 1}`}
-                        style={{
-                          width: 44, height: 44, borderRadius: 8,
-                          border: '1px solid var(--clr-border)',
-                          background: 'var(--clr-surface)',
-                          color: 'var(--clr-ink-soft)', fontSize: 16,
-                          cursor: 'pointer', flexShrink: 0,
-                        }}
-                      >
-                        ×
-                      </button>
+                      <CloseButton onClick={() => removeOption(i)} label={`ลบตัวเลือก ${i + 1}`} />
                     )}
                   </div>
                 );
@@ -583,15 +571,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                 <strong>ข้อสังเกต ({validation.warnings.length})</strong>
-                <button
-                  type="button"
-                  onClick={() => setWarningsDismissed(true)}
-                  aria-label="ปิดข้อสังเกต"
-                  style={{
-                    background: 'transparent', border: 'none',
-                    color: 'var(--clr-ink-soft)', cursor: 'pointer', fontSize: 16,
-                  }}
-                >×</button>
+                <CloseButton onClick={() => setWarningsDismissed(true)} label="ปิดข้อสังเกต" />
               </div>
               <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
                 {validation.warnings.map((w, i) => <li key={i}>{w.msg}</li>)}

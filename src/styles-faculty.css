@@ -73,11 +73,12 @@
 }
 .vmx-fac-filter-group .vmx-chip-row { flex: 1; min-width: 0; gap: 6px; }
 .vmx-fac-filter-group .vmx-chip { padding: 8px 14px; font-size: 14px; }
-/* Phones: the label sits above its chips. Beside them, a 64px label left
-   the 14px chips about 220px, one chip per line. */
-@media (max-width: 480px) {
-  .vmx-fac-filter-group { flex-direction: column; gap: 6px; }
-  .vmx-fac-filter-label { flex: none; padding-top: 0; }
+/* Phones: one line of chips per filter, moved sideways (styles.css, with the chips of the clips). Wrapped, the three
+   filters took a whole screen before the first name. The first chip names its filter, so the label is not drawn. */
+@media (max-width: 640px) {
+  .vmx-fac-toolbar { gap: var(--space-2); overflow: hidden; }
+  .vmx-fac-filter-label { display: none; }
+  .vmx-fac-search { margin-bottom: var(--space-1); }
 }
 .vmx-fac-chip-toggle {
   align-self: center;

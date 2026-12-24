@@ -4,6 +4,7 @@ import { thaiError } from '../lib/errors.js';
 import { useMediaQuery } from '../lib/dicom/use-media-query.js';
 import BackBar from '../components/BackBar.jsx';
 import { readRecentFiles, writeRecentFiles, dropSavedRecentFiles, RECENT_MAX } from '../lib/dicom/recent-files.js';
+import CloseButton from '../components/CloseButton.jsx';
 
 const DicomViewport = lazyWithRetry(() => import('../components/lab/DicomViewport.jsx'));
 const CaseLibrary = lazyWithRetry(() => import('../components/lab/CaseLibrary.jsx'));
@@ -323,7 +324,7 @@ export default function LabView({ goHome }) {
                 <li>เข้าครั้งหน้า bookmark URL <code>#lab</code> ตรงๆ ได้เลย</li>
               </ul>
             </div>
-            <button onClick={dismissOnboarding} className="vmx-tap" style={onboardingCloseStyle} aria-label="ปิดคำแนะนำ">✕</button>
+            <CloseButton onClick={dismissOnboarding} label="ปิดคำแนะนำ" />
           </div>
         </div>
       )}
@@ -470,13 +471,7 @@ export default function LabView({ goHome }) {
                     <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       📄 <span style={{ color: 'var(--clr-ink)' }}>{r.name}</span>, {(r.size / 1024).toFixed(0)} KB, {new Date(r.lastModified).toLocaleString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' })}
                     </span>
-                    <button
-                      onClick={() => removeRecentAt(i)}
-                      className="vmx-tap"
-                      title="ลบจากประวัติ"
-                      aria-label="ลบไฟล์นี้จากประวัติ"
-                      style={{ width: 20, height: 20, padding: 0, border: 'none', background: 'none', color: 'var(--clr-ink-soft)', cursor: 'pointer', fontSize: '0.85rem', flexShrink: 0 }}
-                    >×</button>
+                    <CloseButton onClick={() => removeRecentAt(i)} label="ลบไฟล์นี้จากประวัติ" size={16} />
                   </li>
                 ))}
               </ul>
@@ -593,15 +588,7 @@ function ViewerPane({ file, index, canRemove, onRemove, caseId, syncEnabled }) {
           </button>
           <AnonymizeButton file={file} />
           {canRemove && (
-            <button
-              onClick={onRemove}
-              aria-label="Remove this view"
-              className="vmx-tap"
-              style={removePaneBtnStyle}
-              title="ปิด view นี้"
-            >
-              ✕
-            </button>
+            <CloseButton onClick={onRemove} label="Remove this view" />
           )}
         </div>
       </div>
@@ -814,18 +801,6 @@ const onboardingStyle = {
   marginBottom: 16,
 };
 
-const onboardingCloseStyle = {
-  width: 28,
-  height: 28,
-  border: 0,
-  background: 'transparent',
-  borderRadius: 'var(--r-sm)',
-  cursor: 'pointer',
-  fontSize: '0.95rem',
-  color: 'var(--clr-ink-soft)',
-  flexShrink: 0,
-};
-
 const syncToggleStyle = {
   display: 'inline-flex',
   alignItems: 'center',
@@ -874,19 +849,6 @@ const paneHeaderStyle = {
   color: 'var(--clr-ink-soft)',
   flexWrap: 'wrap',
   gap: 6,
-};
-
-const removePaneBtnStyle = {
-  width: 24,
-  height: 24,
-  borderRadius: 4,
-  border: '1px solid var(--clr-border)',
-  background: 'var(--clr-surface)',
-  cursor: 'pointer',
-  color: 'var(--clr-ink-soft)',
-  fontSize: '0.85rem',
-  lineHeight: 1,
-  padding: 0,
 };
 
 const anonSummaryStyle = {

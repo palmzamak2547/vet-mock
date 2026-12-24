@@ -21,6 +21,7 @@ import RecallQuiz from './RecallQuiz.jsx';
 import { SUBJECTS } from '../data/curriculum.js';
 import { summaryFileName, summaryTitle } from '../lib/summary-title.js';
 import '../styles-summary.css';
+import CloseButton from './CloseButton.jsx';
 
 // ─────────────────────────────────────────────────────────────
 // Mini markdown → HTML renderer
@@ -410,16 +411,7 @@ export default function SummaryModal({ summary, onClose, onReload }) {
           >
             ดาวน์โหลด .md
           </button>
-          <button
-            type="button"
-            className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-            onClick={onClose}
-            title="ปิด (Esc)"
-            aria-label="ปิดสรุปคลิป"
-            style={{ flexShrink: 0, fontSize: 18, padding: '4px 10px', minWidth: 44, minHeight: 44 }}
-          >
-            ✕
-          </button>
+          <CloseButton onClick={onClose} label="ปิดสรุปคลิป" />
         </div>
 
         {/* Body — scrollable. Grid track `minmax(0, 1fr)` gives this

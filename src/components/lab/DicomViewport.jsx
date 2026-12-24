@@ -18,6 +18,7 @@ import VHSOverlay from './VHSOverlay.jsx';
 import { useMediaQuery } from '../../lib/dicom/use-media-query.js';
 import { alertDialog } from '../../lib/dialog.js';
 import { thaiError } from '../../lib/errors.js';
+import CloseButton from '../CloseButton.jsx';
 
 const PRESETS = [
   { id: 'smart',   label: '🪄 Auto',  voi: 'compute' },
@@ -555,13 +556,8 @@ export default function DicomViewport({ file, caseId = null, syncEnabled = false
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <strong id="vmx-lab-shortcuts-title">⌨ Keyboard shortcuts</strong>
-              <button
-                onClick={() => setShowShortcuts(false)}
-                className="vmx-tap"
-                aria-label="Close keyboard shortcuts"
-                style={{ width: 26, height: 26, border: '1px solid #ccc', background: '#fff', borderRadius: 4, cursor: 'pointer' }}
-              >✕</button>
+              <strong id="vmx-lab-shortcuts-title">Keyboard shortcuts</strong>
+              <CloseButton onClick={() => setShowShortcuts(false)} label="Close keyboard shortcuts" />
             </div>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
               <tbody>

@@ -7,6 +7,13 @@
 import React from 'react';
 
 const PATHS = {
+  // a link that leaves for another site
+  external: (
+    <>
+      <path d="M14 5h5v5M19 5l-8 8" />
+      <path d="M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" />
+    </>
+  ),
   atlas: (
     <>
       <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />

@@ -59,6 +59,7 @@ import FeatureTip from '../components/FeatureTip.jsx';
 import { loadVideoSummaryClip } from '../data/video-summaries.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
+import CloseButton from '../components/CloseButton.jsx';
 
 // A chunk that fails to load (offline, or a tab opened before a deploy that no
 // longer serves the old hash) throws straight to the caller, which shows the
@@ -1358,7 +1359,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
               {showList ? 'ซ่อนรายการ' : `ดูรายการ (${playlistItems.length})`}
             </button>
           )}
-          <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={onClose} style={{ flexShrink: 0, fontSize: 18, padding: '4px 10px', minWidth: 44, minHeight: 44 }} title="ปิด (Esc)" aria-label="ปิดเครื่องเล่นวิดีโอ">✕</button>
+          <CloseButton onClick={onClose} label="ปิดเครื่องเล่นวิดีโอ" />
         </div>
 
         <div className="vmx-player-grid" style={{ display: 'grid', gridTemplateColumns: showList && playlistItems.length > 0 ? 'minmax(0, 2.2fr) minmax(280px, 1fr)' : '1fr', gap: 0 }}>

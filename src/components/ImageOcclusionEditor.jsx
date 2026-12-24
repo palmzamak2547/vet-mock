@@ -346,10 +346,10 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
             }}
           />
           <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" style={{ minHeight: 44 }} onClick={onClose}>
-            ✕ ปิด
+            ปิด
           </button>
           <button type="button" className="vmx-btn vmx-btn-sm" style={{ minHeight: 44 }} onClick={handleSave}>
-            ✓ บันทึก
+            บันทึก
           </button>
         </div>
 

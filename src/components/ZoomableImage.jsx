@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { loadMediaSizes, mediaSize, mediaSizesLoaded } from '../lib/media-size.js';
+import NavIcon from './NavIcon.jsx';
 
 const OFFICIAL_SOURCE_HOSTS = [
   /(^|\.)who\.int$/i,
@@ -208,7 +209,7 @@ export default function ZoomableImage({
             aria-label="ปิดภาพขยาย"
             className="vmx-image-lightbox__close"
           >
-            ×
+            <NavIcon name="close" size={22} />
           </button>
           {/* The largest box of the picture's own shape that fits the screen, so
               a small picture is drawn larger here, never smaller than on the

@@ -8,8 +8,8 @@ import { createScope } from '../../src/lib/motion-kit/core.js';
 
 const modalFocusStub = { match: '/hooks/useModalFocus\\.js$', contents: 'export const useModalFocus = (o) => { globalThis.__modalOpts = o; return { current: null }; };' };
 
-test('faculty modal: a 44 px close button sits in a sticky header at the top, before the body', async () => {
-  const { default: InstructorModal } = await loadModule('src/components/InstructorModal.jsx', { stubs: [modalFocusStub] });
+test('faculty modal: the close button sits in a head of its own, outside the part that scrolls', async () => {
+  const { default: InstructorModal } = await loadModule('src/components/InstructorModal.jsx', { stubs: [modalFocusStub, { match: '\\.css$', contents: '' }] });
   let closed = 0;
   const onClose = () => { closed++; };
   const v = mount(InstructorModal, { instructor: { nameTh: 'อ. ทดสอบ', nameEn: 'Test', position: 'p', department: 'd', institution: 'i', papers: [] }, onClose });
@@ -17,11 +17,11 @@ test('faculty modal: a 44 px close button sits in a sticky header at the top, be
   const first = findAll(dialog, n => n.type === 'button')[0];
   assert.ok(first, 'a close button exists');
   assert.match(first.props['aria-label'] || textOf(first), /ปิด/);
-  assert.ok(Number.parseInt(first.props.style?.minHeight, 10) >= 44 && Number.parseInt(first.props.style?.minWidth, 10) >= 44, 'at least 44 px');
-  // The button lives in the dialog's first child (the header), which sticks.
-  const header = [].concat(dialog.props.children).find(Boolean);
-  assert.equal(header.props.style?.position, 'sticky');
-  assert.equal(findAll(header, n => n === first).length, 1, 'the close button is in the sticky header');
+  // The size and the scrolling are measured in tests/e2e/faculty-phone.spec.js.
+  const [header, body] = [].concat(dialog.props.children).filter(Boolean);
+  assert.equal(header.props.className, 'vmx-modal-head');
+  assert.equal(body.props.className, 'vmx-modal-body');
+  assert.equal(findAll(header, n => n.type === 'button' && n.props['aria-label'] === 'ปิดข้อมูลผู้สอน').length, 1, 'the close button is in the head');
   first.props.onClick();
   assert.equal(closed, 1);
   assert.equal(globalThis.__modalOpts.onClose, onClose, 'Escape and focus return still go through useModalFocus');

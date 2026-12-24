@@ -58,7 +58,7 @@ test('a backup restored in another tab refreshes the open deck before editing an
   await expect(editor.getByRole('textbox', { name: 'ชื่อ Image Occlusion deck' })).toHaveValue('After restore');
   await expect(editor.locator('img')).toHaveAttribute('src', restored.imageDataUrl);
   await expect(editor).toContainText('Restored label');
-  await editor.getByRole('button', { name: '✓ บันทึก', exact: true }).click();
+  await editor.getByRole('button', { name: 'บันทึก', exact: true }).click();
   await expect(editor).toHaveCount(0);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('vmx-local-extras-v1'))['vmx-image-occlusion-decks']);
   expect(saved.find(item => item.id === restored.id)).toMatchObject({ name: restored.name, imageDataUrl: restored.imageDataUrl, masks: restored.masks });

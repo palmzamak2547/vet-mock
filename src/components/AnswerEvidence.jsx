@@ -5,6 +5,7 @@ import { cropOf, evidenceBase, evidenceFor, forgetEvidenceBase, hasEvidence, kno
 import { forgetExcerptLinks, loadExcerpt } from '../lib/evidence-excerpt.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { EVIDENCE_LOADERS } from '../data/evidence/loaders.generated.js';
+import NavIcon from './NavIcon.jsx';
 import '../styles-evidence.css';
 
 // The slide a revealed answer rests on: the lines that state it, highlighted
@@ -250,7 +251,7 @@ function SlideEvidence({ rec, late = false }) {
           tabIndex={-1}
           className="vmx-image-lightbox"
         >
-          <button ref={closeRef} type="button" onClick={(e) => { e.stopPropagation(); close(); }} aria-label="ปิด" className="vmx-image-lightbox__close">×</button>
+          <button ref={closeRef} type="button" onClick={(e) => { e.stopPropagation(); close(); }} aria-label="ปิด" className="vmx-image-lightbox__close"><NavIcon name="close" size={22} /></button>
           {/* On a phone a landscape slide at screen width is too small to read: it opens magnified,
               scrolled to the highlighted lines, and is panned by dragging. */}
           <div

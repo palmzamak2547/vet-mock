@@ -15,6 +15,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import BackBar from '../components/BackBar.jsx';
+import NavIcon from '../components/NavIcon.jsx';
 import PomodoroTimer from '../components/PomodoroTimer.jsx';
 import BuddySelector from '../components/BuddySelector.jsx';
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
@@ -386,12 +387,12 @@ export default function PomodoroView({ goHome, backToRest = false }) {
                 border: '1px solid var(--clr-border)',
                 background: 'var(--clr-surface)',
                 color: 'var(--clr-ink)',
-                fontSize: 18,
-                lineHeight: 1,
+                display: 'grid',
+                placeItems: 'center',
                 cursor: 'pointer',
               }}
             >
-              <span aria-hidden="true">✕</span>
+              <NavIcon name="close" size={20} />
             </button>
             <div
               style={{

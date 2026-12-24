@@ -36,19 +36,19 @@ const SUBJECT_META = SUBJECTS.reduce((acc, s) => { acc[s.id] = s; return acc; },
 // Department grouping — simplifies long dept names to chip labels
 // ─────────────────────────────────────────────────────────────
 const DEPT_RULES = [
-  { id: 'medicine',     label: 'Medicine',      icon: '🩺', match: (d) => /medicine|อายุรศาสตร์/i.test(d) && !/aquatic|public health|สาธารณสุข/i.test(d) },
-  { id: 'surgery',      label: 'Surgery',       icon: '🔪', match: (d) => /surgery|ศัลยศาสตร์/i.test(d) },
-  { id: 'pathology',    label: 'Pathology',     icon: '🔬', match: (d) => /pathology|พยาธิวิทยา/i.test(d) },
-  { id: 'microbiology', label: 'Microbiology',  icon: '🦠', match: (d) => /microbiology|จุลชีววิทยา/i.test(d) },
-  { id: 'parasitology', label: 'Parasitology',  icon: '🪲', match: (d) => /parasitology|ปรสิตวิทยา/i.test(d) },
-  { id: 'pharmacology', label: 'Pharmacology',  icon: '💊', match: (d) => /pharmacology|เภสัชวิทยา/i.test(d) },
-  { id: 'physiology',   label: 'Physiology',    icon: '❤️', match: (d) => /physiology|สรีรวิทยา/i.test(d) },
-  { id: 'biochem',      label: 'Biochemistry',  icon: '🧪', match: (d) => /biochem|ชีวเคมี/i.test(d) },
-  { id: 'anatomy',      label: 'Anatomy',       icon: '🦴', match: (d) => /anatomy|กายวิภาคศาสตร์/i.test(d) },
-  { id: 'vph',          label: 'VPH',           icon: '🧫', match: (d) => /public health|vph|สัตวแพทยสาธารณสุข/i.test(d) },
-  { id: 'reproduction', label: 'Reproduction',  icon: '🐎', match: (d) => /obstetrics|reproduction|theriogenology|สูติศาสตร์|สืบพันธุ์/i.test(d) },
-  { id: 'husbandry',    label: 'Husbandry',     icon: '🌾', match: (d) => /husbandry|สัตวบาล/i.test(d) },
-  { id: 'external',     label: 'External',      icon: '🌍', match: (d) => /zpot|betagro|industry|animal space|kasetsart|mahidol/i.test(d) },
+  { id: 'medicine',     label: 'Medicine', match: (d) => /medicine|อายุรศาสตร์/i.test(d) && !/aquatic|public health|สาธารณสุข/i.test(d) },
+  { id: 'surgery',      label: 'Surgery', match: (d) => /surgery|ศัลยศาสตร์/i.test(d) },
+  { id: 'pathology',    label: 'Pathology', match: (d) => /pathology|พยาธิวิทยา/i.test(d) },
+  { id: 'microbiology', label: 'Microbiology', match: (d) => /microbiology|จุลชีววิทยา/i.test(d) },
+  { id: 'parasitology', label: 'Parasitology', match: (d) => /parasitology|ปรสิตวิทยา/i.test(d) },
+  { id: 'pharmacology', label: 'Pharmacology', match: (d) => /pharmacology|เภสัชวิทยา/i.test(d) },
+  { id: 'physiology',   label: 'Physiology', match: (d) => /physiology|สรีรวิทยา/i.test(d) },
+  { id: 'biochem',      label: 'Biochemistry', match: (d) => /biochem|ชีวเคมี/i.test(d) },
+  { id: 'anatomy',      label: 'Anatomy', match: (d) => /anatomy|กายวิภาคศาสตร์/i.test(d) },
+  { id: 'vph',          label: 'VPH', match: (d) => /public health|vph|สัตวแพทยสาธารณสุข/i.test(d) },
+  { id: 'reproduction', label: 'Reproduction', match: (d) => /obstetrics|reproduction|theriogenology|สูติศาสตร์|สืบพันธุ์/i.test(d) },
+  { id: 'husbandry',    label: 'Husbandry', match: (d) => /husbandry|สัตวบาล/i.test(d) },
+  { id: 'external',     label: 'External', match: (d) => /zpot|betagro|industry|animal space|kasetsart|mahidol/i.test(d) },
 ];
 
 function classifyDept(deptString) {
@@ -60,15 +60,15 @@ function classifyDept(deptString) {
 }
 
 const DEPT_META = DEPT_RULES.reduce((acc, r) => { acc[r.id] = r; return acc; }, {
-  other: { id: 'other', label: 'อื่นๆ', icon: '📂' },
+  other: { id: 'other', label: 'อื่นๆ' },
 });
 
 const STATUS_META = {
-  faculty: { label: 'บุคลากรปัจจุบัน', icon: '🏛️' },
-  emeritus: { label: 'ศาสตราจารย์กิตติคุณ', icon: '🎓' },
-  researcher: { label: 'โปรไฟล์นักวิจัย', icon: '🔬' },
-  external: { label: 'วิทยากรภายนอก', icon: '🌍' },
-  historical: { label: 'ข้อมูลผู้สอนย้อนหลัง', icon: '🗂️' },
+  faculty: { label: 'บุคลากรปัจจุบัน' },
+  emeritus: { label: 'ศาสตราจารย์กิตติคุณ' },
+  researcher: { label: 'โปรไฟล์นักวิจัย' },
+  external: { label: 'วิทยากรภายนอก' },
+  historical: { label: 'ข้อมูลผู้สอนย้อนหลัง' },
 };
 
 export default function FacultyView({ goHome }) {
@@ -159,12 +159,12 @@ export default function FacultyView({ goHome }) {
   }, [instructorIndex, debouncedFilter, subjectFilter, deptFilter, statusFilter]);
 
   const subjectFilters = [
-    { id: 'all', label: 'ทุกวิชา', icon: '👥' },
-    { id: 'com3', label: 'COM III', icon: '🚨' },
-    { id: 'com4', label: 'COM IV', icon: '🩺' },
-    { id: 'com5', label: 'COM V', icon: '🐕' },
-    { id: 'exotic', label: 'Exotic', icon: '🦜' },
-    { id: 'poultry', label: 'Poultry', icon: '🐔' },
+    { id: 'all', label: 'ทุกวิชา' },
+    { id: 'com3', label: 'COM III' },
+    { id: 'com4', label: 'COM IV' },
+    { id: 'com5', label: 'COM V' },
+    { id: 'exotic', label: 'Exotic' },
+    { id: 'poultry', label: 'Poultry' },
   ];
 
   // Collapsed = the six busiest depts; the active one is always kept
@@ -235,7 +235,7 @@ export default function FacultyView({ goHome }) {
                 aria-pressed={subjectFilter === sf.id}
                 onClick={() => setSubjectFilter(sf.id)}
               >
-                {sf.icon} {sf.label}
+                {sf.label}
               </button>
             ))}
           </div>
@@ -251,7 +251,7 @@ export default function FacultyView({ goHome }) {
               aria-pressed={deptFilter === 'all'}
               onClick={() => setDeptFilter('all')}
             >
-              🏛️ ทุกภาค
+              ทุกภาควิชา
             </button>
             {visibleDeptChips.map((dc) => (
               <button
@@ -261,7 +261,7 @@ export default function FacultyView({ goHome }) {
                 aria-pressed={deptFilter === dc.id}
                 onClick={() => setDeptFilter(dc.id)}
               >
-                {dc.icon} {dc.label} <span>{dc.count}</span>
+                {dc.label} <span>{dc.count}</span>
               </button>
             ))}
             {hiddenDeptCount > 0 && (
@@ -287,7 +287,7 @@ export default function FacultyView({ goHome }) {
               aria-pressed={statusFilter === 'all'}
               onClick={() => setStatusFilter('all')}
             >
-              👥 ทุกสถานะ
+              ทุกสถานะ
             </button>
             {statusChips.map((item) => (
               <button
@@ -297,7 +297,7 @@ export default function FacultyView({ goHome }) {
                 aria-pressed={statusFilter === item.id}
                 onClick={() => setStatusFilter(item.id)}
               >
-                {item.icon} {item.label} <span>{item.count}</span>
+                {item.label} <span>{item.count}</span>
               </button>
             ))}
           </div>
@@ -367,7 +367,7 @@ const FacultyCard = memo(function FacultyCard({ instructor, onOpen }) {
   const extraSubjects = Math.max((subjects?.length || 1) - 1, 0);
   const tag = firstSubject
     ? { label: `${firstSubject.icon || '📚'} ${firstSubject.name || subjects[0]}`, title: firstSubject.name || subjects[0], isSubject: true }
-    : (deptMeta ? { label: `${deptMeta.icon} ${deptMeta.label}`, title: deptMeta.label, isSubject: false } : null);
+    : (deptMeta ? { label: deptMeta.label, title: deptMeta.label, isSubject: false } : null);
 
   return (
     <button
@@ -415,11 +415,11 @@ const FacultyCard = memo(function FacultyCard({ instructor, onOpen }) {
 
       {/* Paper count + verification */}
       <div className="vmx-fac-card-foot">
-        <span>📑 ผลงานคัดเลือก {papers?.length || 0}</span>
+        <span>{`ผลงานคัดเลือก ${papers?.length || 0}`}</span>
         <span
           className={`vmx-fac-card-foot-status${verification?.status === 'verified' ? ' is-verified' : ''}`}
         >
-          {verification?.status === 'verified' ? '✓ ยืนยันแล้ว' : STATUS_META[status]?.label || 'ตรวจสอบบางส่วน'}
+          {verification?.status === 'verified' ? 'ยืนยันแล้ว' : STATUS_META[status]?.label || 'ตรวจสอบบางส่วน'}
         </span>
       </div>
     </button>
