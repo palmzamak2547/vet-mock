@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { plainText, shareText, lineUrl, lineShareUrl, markdownWithSources, htmlWithSources, ankiTsv, reviewTimes, googleCalendarUrl, icsFile, attempt, GENERAL_NOTE } from '../../src/lib/share.js';
+import { plainText, shareText, lineUrl, lineShareUrl, markdownWithSources, htmlWithSources, ankiFile, reviewTimes, googleCalendarUrl, icsFile, attempt, GENERAL_NOTE } from '../../src/lib/share.js';
 
 test('share text with no sources strips markdown and citations, ends with the address', () => {
   const t = shareText('ระยะฟักตัว rabies', '**Rabies** ฟักตัว 1 ถึง 3 เดือน [1]\n\n- ระยะแรก [2]');
@@ -41,14 +41,19 @@ test('markdown and HTML exports keep sources as links, and escape', () => {
   assert.ok(h.includes('&lt;q&gt;') && h.includes('Rabies &lt;wiki&gt;') && h.includes('<p>a</p>'));
 });
 
-test('Anki file: header, one tab-separated note per question, answer on the back', () => {
-  const tsv = ankiTsv([{ stem: 'A\tB\nC', options: ['x', 'y'], answer: 1, explain: 'because' }]);
-  const lines = tsv.trim().split('\n');
-  assert.equal(lines[0], '#separator:tab');
-  const [front, back] = lines[3].split('\t');
-  assert.ok(front.includes('A B<br>C') && front.includes('B. y'));
-  assert.ok(back.startsWith('B. y') && back.includes('because'));
-  assert.equal(lines[3].split('\t').length, 2);
+test('Anki deck: a package that opens in Anki, one card per question, under the id it has on vetmock.com', async () => {
+  const quiz = [{ key: 'zoonoses:105953', id: 105953, subject: 'Zoonoses', stem: 'A <b> **bold**\nC', options: ['x', 'y'], answer: 1, explain: 'because' }];
+  const file = await ankiFile(quiz);
+  assert.equal(file.name, 'vetmock-ai.apkg');
+  const bytes = Buffer.from(await file.arrayBuffer());
+  assert.deepEqual([...bytes.subarray(0, 4)], [0x50, 0x4b, 3, 4], 'a zip');
+  const text = bytes.toString('utf8');
+  assert.ok(text.includes('A &lt;b&gt; <b>bold</b><br>C'), 'the stem is text, its bold is bold');
+  assert.ok(text.includes('B. y') && text.includes('because'));
+  // The note's id comes from the key, as it does on vetmock.com (tests/unit/apkg.test.mjs), not from the course's name.
+  assert.ok(text.includes('vetmock:zoonoses:105953'));
+  const old = Buffer.from(await (await ankiFile([{ ...quiz[0], key: undefined }])).arrayBuffer()).toString('utf8');
+  assert.ok(old.includes('vetmock:Zoonoses:105953'), 'an answer kept from before still makes a card');
 });
 
 test('review times: 1, 3 and 7 days out at 20:00 local', () => {

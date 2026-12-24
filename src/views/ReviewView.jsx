@@ -26,6 +26,8 @@ import { lazyWithRetry } from '../lib/lazy-retry.js';
 // Read-aloud loads once this screen is open, never with Home's fetch-ahead of it.
 // A dropped request is asked for once more; if that fails too, the review
 // stays whole without listen buttons.
+// Lazy: this page is fetched ahead from Home, the button only when the page is open.
+const AnkiButton = lazyWithRetry(() => import('../components/AnkiButton.jsx'));
 const ReadAloudHost = lazyWithRetry(() => import('../components/ReadAloudListen.jsx'), (m) => ({ default: m.ReadAloudHost }));
 const NO_VOICE = { readingId: '', note: null, speak: () => {}, preload: () => {}, Button: () => null };
 
@@ -582,6 +584,12 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
         <div ref={sentinelRef} style={{ height: 80, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--clr-ink-soft)', fontSize: 14 }}>
           กำลังโหลด {Math.min(filtered.length - visibleCount, PAGE)} ข้อถัดไป…
         </div>
+      )}
+
+      {filtered.length > 0 && (
+        <OptionalFeature pending={<div className="vmx-anki is-pending" />}>
+          <AnkiButton questions={filtered} label={`ส่ง ${filtered.length} ข้อนี้เข้า Anki`} file="vetmock-review" className="vmx-btn vmx-btn-ghost" />
+        </OptionalFeature>
       )}
 
       <div className="vmx-btn-row" style={{ marginTop: 30, flexWrap: 'wrap' }}>

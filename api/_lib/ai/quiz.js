@@ -45,6 +45,8 @@ export function toQuizQuestion(q) {
   const topic = topicLabel(q.subject, q.topic);
   return {
     id: q.id,
+    // The question's own id across the bank: the same one Anki knows it by when it is sent from vetmock.com.
+    key: `${q.subject}:${q.id}`,
     stem: wholeStem(q).trim(),
     options: tf ? ['ถูก', 'ผิด'] : q.options.map((o) => String(o)),
     answer: tf ? (q.answer ? 0 : 1) : q.answer,

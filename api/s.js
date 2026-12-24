@@ -66,6 +66,16 @@ const NOT_FOUND = {
   target: '/',
 };
 
+/**
+ * The script that sends a person on. A link opened from a LINE chat stands in
+ * LINE's own browser, where nobody is signed in to VetMock and what is
+ * answered is kept apart from the rest of their work. LINE opens an address
+ * that carries openExternalBrowser=1 in the phone's browser instead (its URL
+ * scheme's documentation), so a set sent in a chat opens where the student
+ * studies. The page is cached for everyone, so the browser is asked here.
+ */
+const goTo = (target) => `var t=${target};location.replace(/ Line\\/\\d/i.test(navigator.userAgent)?t+'&openExternalBrowser=1':t)`;
+
 export function page(p, found) {
   const tag = (attr, key, value) => `<meta ${attr}="${key}" content="${esc(value)}">`;
   // The address is our own base64url text; JSON keeps it a string and the
@@ -93,7 +103,7 @@ ${tag('name', 'twitter:image', p.image)}
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6efe4;color:#2b2419;font:16px/1.6 system-ui,sans-serif}a{color:#355a39;font-weight:700}</style>
 </head><body>
 <p>${found ? `<a href="${esc(p.target)}">เปิดชุดนี้ใน VetMock</a>` : `ไม่พบชุดนี้ <a href="/">ไปที่ VetMock</a>`}</p>
-${found ? `<script>location.replace(${target})</script>` : ''}
+${found ? `<script>${goTo(target)}</script>` : ''}
 </body></html>`;
 }
 

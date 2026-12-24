@@ -245,6 +245,13 @@ Source: https://commons.wikimedia.org/wiki/File:ELLIOT(1875)_p179_-_Plate_XVIII.
 Licence: PD-old-70-1923.
 Cropped, printed in two colours.
 
+## connect-apps.png
+
+Denis Diderot and Jean le Rond d'Alembert (eds.); drawn by Lucotte, engraved by Robert Bénard ('Lucotte del.', 'Bénard fecit'), *Serrurerie: Brasures et clefs (keys and a key-cutting vice), plate from the Recueil de planches de l'Encyclopédie*, 1771. Bibliothèque nationale de France (Gallica scan), via Wikimedia Commons ('Encyclopedie volume 8-071').
+Source: https://commons.wikimedia.org/wiki/File:Encyclopedie_volume_8-071.png
+Licence: Public domain (Commons {{PD-old-100-1923}}).
+Cropped, printed in two colours.
+
 ## mochi.png, about.png
 
 Mochi is VetMock's own mascot (public/motion/poses).

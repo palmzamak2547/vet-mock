@@ -35,6 +35,7 @@ import '../styles-schedule.css';
 // own chunk: warmed when this page is idle, loaded on the tap otherwise. The
 // warm-up and the tap share one import, and a failed one is dropped so the
 // next try fetches again.
+const CalendarFollow = lazyWithRetry(() => import('../components/CalendarFollow.jsx'));
 let sheetModule = null;
 function loadSheet() {
   if (!sheetModule) {
@@ -397,6 +398,11 @@ export default function ScheduleView({ goHome, setSubject, setTopic, setMode, se
                   );
                 })}
               </div>
+            </Fold>
+          )}
+          {allExams.length > 0 && (
+            <Fold title="ใส่ตารางสอบในปฏิทินของคุณ" sub="Google, Apple, Outlook">
+              <Suspense fallback={null}><CalendarFollow year={selectedYear} /></Suspense>
             </Fold>
           )}
           {allExams.length > 0 && (

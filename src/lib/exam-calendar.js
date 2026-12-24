@@ -9,11 +9,33 @@
 // the reader's own zone. A paper whose time does not parse starts at 08:00
 // and one without a duration lasts 180 minutes, the same rules as the
 // countdown on Home.
+//
+// Following the feed is one tap for Apple's calendar. Google's phone app
+// cannot follow an address (its own help sends people to a computer), so a
+// phone that uses Google adds the papers one by one, each filled in
+// (googlePaperUrl).
 // ============================================================
 
 import { EXAM_SCHEDULE, bangkokMs, parseExamStart, examTitle } from '../data/schedule.js';
 
 export const CALENDAR_YEARS = Object.keys(EXAM_SCHEDULE).map((k) => Number(k.slice(1))).sort();
+
+const ORIGIN = 'https://vetmock.com';
+
+/** Start and end of a paper, in milliseconds. */
+export function paperTimes(exam) {
+  const start = parseExamStart(exam.time) || { hour: 8, minute: 0 };
+  const from = bangkokMs(exam.date, start.hour, start.minute);
+  return { from, to: from + (exam.duration_min || 180) * 60_000 };
+}
+
+const dated = (exam) => /^\d{4}-\d{2}-\d{2}$/.test(exam.date || '');
+
+/** The papers of a year that are not over yet, the nearest first. */
+export function papersAhead(year, now = Date.now()) {
+  return (EXAM_SCHEDULE[`y${year}`] || []).filter((exam) => dated(exam) && paperTimes(exam).to > now)
+    .sort((a, b) => paperTimes(a).from - paperTimes(b).from);
+}
 
 const stamp = (ms) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
@@ -53,17 +75,15 @@ export function examCalendar(year, { now = Date.now() } = {}) {
     'X-PUBLISHED-TTL:PT12H',
   ];
   for (const exam of exams) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(exam.date || '')) continue;
-    const start = parseExamStart(exam.time) || { hour: 8, minute: 0 };
-    const startMs = bangkokMs(exam.date, start.hour, start.minute);
-    const endMs = startMs + (exam.duration_min || 180) * 60 * 1000;
+    if (!dated(exam)) continue;
+    const { from, to } = paperTimes(exam);
     const notes = [exam.code && `รหัสวิชา ${exam.code}`, exam.time && `เวลา ${exam.time}`, exam.notes].filter(Boolean).join('\n');
     lines.push(
       'BEGIN:VEVENT',
       `UID:${exam.id}@vetmock.com`,
       `DTSTAMP:${stamp(now)}`,
-      `DTSTART:${stamp(startMs)}`,
-      `DTEND:${stamp(endMs)}`,
+      `DTSTART:${stamp(from)}`,
+      `DTEND:${stamp(to)}`,
       `SUMMARY:${text(`สอบ ${examTitle(exam)}`)}`,
       ...(exam.location ? [`LOCATION:${text(exam.location)}`] : []),
       ...(notes ? [`DESCRIPTION:${text(notes)}`] : []),
@@ -77,4 +97,30 @@ export function examCalendar(year, { now = Date.now() } = {}) {
   }
   lines.push('END:VCALENDAR');
   return lines.map(fold).join('\r\n') + '\r\n';
+}
+
+/** Where one year's timetable is followed from, app by app. */
+export function followLinks(year) {
+  const feed = `${ORIGIN}/api/calendar?year=${year}`;
+  const webcal = feed.replace(/^https:/, 'webcal:');
+  return {
+    feed,
+    apple: webcal,
+    google: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`,
+    outlook: `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(feed)}&name=${encodeURIComponent(`ตารางสอบ VetMock ปี ${year}`)}`,
+  };
+}
+
+/** Google Calendar's own "new event", filled in with one paper. */
+export function googlePaperUrl(exam) {
+  const { from, to } = paperTimes(exam);
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `สอบ ${examTitle(exam)}`,
+    dates: `${stamp(from)}/${stamp(to)}`,
+    ctz: 'Asia/Bangkok',
+    details: [exam.code && `รหัสวิชา ${exam.code}`, exam.notes, `${ORIGIN}/app/schedule`].filter(Boolean).join('\n'),
+  });
+  if (exam.location) params.set('location', exam.location);
+  return `https://calendar.google.com/calendar/render?${params}`;
 }

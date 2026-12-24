@@ -1,5 +1,7 @@
 import Mochi from '../components/Mochi.jsx';
 import BackBar from '../components/BackBar.jsx';
+import AnkiButton from '../components/AnkiButton.jsx';
+import { historyKey } from '../lib/wrong-pool.js';
 import '../styles-review.css';
 import NavIcon from '../components/NavIcon.jsx';
 // ============================================================
@@ -149,6 +151,9 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
   }, [yearFilteredPins]);
 
   const hiddenByYearScope = pins.length - yearFilteredPins.length;
+  // The questions on show, for Anki: the pins of one question each.
+  const questionKeys = useMemo(() => new Set(filtered.filter((p) => p.type === 'question' && p.payload?.id != null)
+    .map((p) => historyKey(p.payload.subject, p.payload.id))), [filtered]);
 
   const onOpen = useCallback(async (pin) => {
     const p = pin.payload || {};
@@ -284,7 +289,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
             fontSize: 14, cursor: 'pointer',
           }}
         >
-          🌐 ทุกปี
+          ทุกปี
         </button>
         {hiddenByYearScope > 0 && (
           <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontStyle: 'italic' }}>
@@ -352,6 +357,10 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
             <div style={{ fontSize: 14 }}>{emptyFilterMessage({ filter, label: TYPE_META[filter]?.label || filter, yearScope, selectedYear, hiddenByYearScope })}</div>
           </div>
         )
+      )}
+
+      {questionKeys.size > 0 && (
+        <AnkiButton keys={questionKeys} label={`ส่ง ${questionKeys.size} ข้อเข้า Anki`} file="vetmock-pinned" />
       )}
 
       {/* Grid */}

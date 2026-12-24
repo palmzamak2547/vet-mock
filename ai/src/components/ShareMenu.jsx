@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { IN_APP } from '../lib/env.js';
 import {
-  shareText, lineShareUrl, markdownWithSources, htmlWithSources, ankiTsv, reviewTimes,
-  googleCalendarUrl, icsFile, download, copyRich, attempt,
+  shareText, lineShareUrl, markdownWithSources, htmlWithSources, ankiFile, reviewTimes,
+  googleCalendarUrl, icsFile, giveFile, copyRich, attempt,
 } from '../lib/share.js';
 
 export const toast = (text) => window.dispatchEvent(new CustomEvent('vmai:toast', { detail: text }));
 
 /** One answer, sent where the student keeps things. Order follows use: a Thai
- *  student's first move is LINE, then notes, then review. Download-based
- *  targets are left out inside in-app browsers, which do not save files. */
+ *  student's first move is LINE, then notes, then review. A file goes through
+ *  the phone's share sheet to the app it is for and is a download on a
+ *  computer; inside an in-app browser, which does neither, it is left out. */
 export default function ShareMenu({ question, answer, sources, general = false, quiz, files = [], getHtml, onClose, anchor }) {
   const panel = useRef(null);
   const [placeAbove, setPlaceAbove] = useState(true);
+  // A deck that took longer to make than the browser lets a tap last: the next press hands it over.
+  const [deck, setDeck] = useState(null);
 
   useEffect(() => {
     const r = anchor?.getBoundingClientRect();
@@ -32,8 +35,25 @@ export default function ShareMenu({ question, answer, sources, general = false, 
   const done = (msg) => { toast(msg); onClose(); };
   const open = (url) => window.open(url, '_blank', 'noopener,noreferrer');
 
+  const touch = window.matchMedia?.('(pointer: coarse)').matches;
+  /** What is said once a file has left the page, or been saved. */
+  const handed = (how, saved) => {
+    if (how === 'closed') return;
+    done(how === 'shared' ? 'ส่งแล้ว' : saved);
+  };
+  const reminders = (app) => ({
+    act: 'เตือน 1, 3, 7 วัน',
+    run: async () => handed(await giveFile(new File([icsFile(title, details, times)], 'vetmock-ai-review.ics', { type: 'text/calendar' })), `ดาวน์โหลดแล้ว เปิดไฟล์เพื่อเพิ่มลง ${app}`),
+  });
+
   const items = [
-    { id: 'line', name: 'LINE', act: 'ส่งข้อความ', href: lineShareUrl(question, answer, sources, { general }) },
+    // LINE on a computer does not take the message from a link, so there it is copied for the chat.
+    touch
+      ? { id: 'line', name: 'LINE', act: 'ส่งข้อความ', href: lineShareUrl(question, answer, sources, { general }) }
+      : {
+        id: 'line', name: 'LINE', act: 'คัดลอกไปวางในแชต',
+        run: async () => { await navigator.clipboard.writeText(shareText(question, answer, { sources, general })); done('คัดลอกแล้ว วางในแชต LINE ได้เลย'); },
+      },
     {
       id: 'notion', name: 'Notion', act: 'วางในหน้าใหม่',
       run: async () => {
@@ -51,17 +71,20 @@ export default function ShareMenu({ question, answer, sources, general = false, 
       },
     },
     quiz?.length && !IN_APP && {
-      id: 'anki', name: 'Anki', act: `การ์ด ${quiz.length} ใบ`,
-      run: () => { download('vetmock-ai-anki.txt', ankiTsv(quiz), 'text/plain;charset=utf-8'); done('ดาวน์โหลดแล้ว ใน Anki เลือก File แล้ว Import'); },
+      id: 'anki', name: 'Anki', act: deck ? 'พร้อมแล้ว แตะอีกครั้ง' : `การ์ด ${quiz.length} ใบ`,
+      run: async () => {
+        const file = deck || await ankiFile(quiz);
+        const how = await giveFile(file);
+        if (how === 'tap') { setDeck(file); return; }
+        handed(how, 'ดาวน์โหลดแล้ว เปิดไฟล์เพื่อเพิ่มลง Anki');
+      },
     },
     { id: 'google-calendar', name: 'Google Calendar', act: 'เตือนพรุ่งนี้ 20:00', href: googleCalendarUrl(title, details, times[0]) },
     !IN_APP && {
-      id: 'apple-calendar', name: 'Apple Calendar', act: 'เตือน 1, 3, 7 วัน',
-      run: () => { download('vetmock-ai-review.ics', icsFile(title, details, times), 'text/calendar;charset=utf-8'); done('ดาวน์โหลดแล้ว เปิดไฟล์เพื่อเพิ่มลงปฏิทิน'); },
+      id: 'apple-calendar', name: 'Apple Calendar', ...reminders('ปฏิทิน'),
     },
     !IN_APP && {
-      id: 'outlook', name: 'Outlook', act: 'เตือน 1, 3, 7 วัน',
-      run: () => { download('vetmock-ai-review.ics', icsFile(title, details, times), 'text/calendar;charset=utf-8'); done('ดาวน์โหลดแล้ว เปิดไฟล์เพื่อเพิ่มลง Outlook'); },
+      id: 'outlook', name: 'Outlook', ...reminders('Outlook'),
     },
   ].filter(Boolean);
 

@@ -126,8 +126,10 @@ export default defineConfig({
           // Six more helpers that import nothing were a request each on Home's first visit, 0.2 to 0.5 KB apiece.
           // Only a file with no import of any kind, and none the Atlas uses, belongs here: the chunk belongs to the first load.
           if (/src\/lib\/(clipboard|content-lang|haptics|idb-touch|inapp|persist-storage|safe-url)\.js/.test(id)) return 'text-helpers'
-          // Two that views ask for but the first load does not, 0.4 and 0.6 KB: one request for both. Same rule, no static import.
-          if (/src\/(lib\/api-auth\.js|components\/DecideLines\.jsx)/.test(id)) return 'view-helpers'
+          // Small ones that several views ask for but the first load does not, 0.4 to 0.7 KB each: one request for all,
+          // and one name in the list of files the first load carries. The same rule: no static import, but of a file in the first load.
+          // The rungs of the practice ladder are here too: the first load needs only the gentle order (lib/gentle-order.js).
+          if (/src\/(lib\/(api-auth|install-guide|practice-ladder|family\/hand-file)\.js|components\/DecideLines\.jsx)/.test(id)) return 'view-helpers'
           if (id.includes('node_modules')) {
             if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'vendor-atlas'
             if (/[\\/]node_modules[\\/]lucide-react[\\/]/.test(id)) return 'vendor-icons'

@@ -97,7 +97,7 @@ import {
 } from './lib/exam-pool.js';
 import { panicPool } from './lib/question-metadata.js';
 import { adaptiveSelect, computeAbility, keepPassageOrder } from './lib/adaptive-select.js';
-import { gentlePick } from './lib/practice-ladder.js';
+import { gentlePick } from './lib/gentle-order.js';
 import { questionDifficulty } from './lib/elo.js';
 import { loadQuestionDifficulty } from './lib/question-difficulty.js';
 
@@ -1236,8 +1236,9 @@ export default function App() {
       import('./components/ImageAnnotator.jsx').catch(() => {});
       import('./components/QComments.jsx').catch(() => {});
       import('./components/ReminderPicker.jsx').catch(() => {});
-      // Review's read-aloud (loaded once the answers open, never on Home).
+      // Review's read-aloud and its Anki button (loaded once the answers open, never on Home).
       import('./components/ReadAloudListen.jsx').catch(() => {});
+      import('./components/AnkiButton.jsx').catch(() => {});
       // The 3D mascot viewer is the one exception: it carries all of three.js,
       // loads only on a tap and sits behind its own ErrorBoundary in Results.
       // Confetti is cosmetic, but its import is a bare .then() in ResultsView,
@@ -2461,7 +2462,7 @@ export default function App() {
     const ordered = USER_CURATED_MODES.has(_practiceMode) || keepOrder;
     // Exam mode never shows the pick-method row, so it is always a draw.
     const isAdaptive = _practiceMode === 'adaptive' && _mode !== 'exam';
-    // Rung 1 of the practice ladder (lib/practice-ladder.js): the config
+    // Rung 1 of the practice ladder (lib/gentle-order.js): the config
     // screen asks for the gentle order only for an untimed practice set from a
     // plain or scope pool. Never over a curated set (most-missed-first is what
     // those screens promise) and never over a Panic set (paper-proximity is
