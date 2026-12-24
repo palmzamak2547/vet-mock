@@ -11,7 +11,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SOURCES, resolveSource } from '../../src/lib/vetwiki/sources.js';
+import { SOURCES, resolveSource, workOf } from '../../src/lib/vetwiki/sources.js';
 import { VERIFICATIONS } from '../../src/lib/vetwiki/verification.js';
 import { citationRest } from '../../src/lib/vetwiki/cite.js';
 import { sameDocument, sourceIdFor } from '../../scripts/lib/source-id.mjs';
@@ -116,6 +116,20 @@ test('an id already in the registry is reused for its own document and no other'
   assert.notEqual(other, registered.id);
   assert.equal(sameDocument({ title: 'Rabies' }, { title: 'Rabies.' }), true);
   assert.equal(sameDocument({ title: 'Manual', url: 'https://a.org/1' }, { title: 'Manual', url: 'https://a.org/2' }), false);
+});
+
+test('a document read again keeps the id it has, whatever that id is called', () => {
+  const lookup = (id) => SOURCES[id];
+  const shelf = Object.values(SOURCES);
+  // As the importer sees a record: its fields, not its id.
+  const again = ({ pmid, doi, url, title, organization, year }) => sourceIdFor({ pmid, doi, url, title, organization, year }, lookup, shelf);
+  assert.equal(again(SOURCES['woah-manual-fowlpox-2023']), 'woah-manual-fowlpox-2023');
+  const moved = shelf.filter((s) => again(s) !== s.id && workOf(SOURCES[again(s)]) !== workOf(s)).map((s) => `${s.id} -> ${again(s)}`);
+  assert.deepEqual(moved, []);
+  // An index page that two works share names neither of them.
+  const index = 'https://a.org/codes';
+  const two = [{ id: 'x', title: 'Code X', url: index }, { id: 'y', title: 'Code Y', url: index }];
+  assert.ok(!['x', 'y'].includes(sourceIdFor({ title: 'Code Z', url: index, organization: 'A', year: 2020 }, () => null, two)));
 });
 
 test('a source line names the organisation once', () => {

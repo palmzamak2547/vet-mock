@@ -31,13 +31,29 @@ function baseId({ pmid, doi, organization, year }) {
   return `guide-${String(organization || 'org').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 22)}-${year || 'na'}`;
 }
 
+/** The record a document already has under any id, the hand-written ones
+ *  included ('woah-manual-fowlpox-2023'). Two different works behind one link
+ *  (an index page) settle nothing: the document gets an id of its own, and the
+ *  test of shared links asks a person. */
+function registered(doc, shelf) {
+  const addressed = (s) => (s.pmid && doc.pmid) || (s.doi && doc.doi) || (s.url && doc.url);
+  const same = [...shelf].filter((s) => sameDocument(s, doc) && (addressed(s) || String(s.year) === String(doc.year)));
+  const works = same.filter((s) => !s.work);
+  return same.find((s) => words(s.title) === words(doc.title)) || (works.length === 1 ? works[0] : null);
+}
+
 /**
  * The id a document is registered under.
  * @param {{pmid?: string, doi?: string, url?: string, title: string, organization?: string, year?: number|string}} doc
  * @param {(id: string) => object|null|undefined} lookup what already stands under an id
+ * @param {Iterable<{id: string, title: string, work?: string}>} [shelf] every record there is
  */
-export function sourceIdFor(doc, lookup) {
+export function sourceIdFor(doc, lookup, shelf = []) {
   const base = baseId(doc);
+  const there = lookup(base);
+  if (there && sameDocument(there, doc)) return base;
+  const known = registered(doc, shelf);
+  if (known) return known.id;
   const mark = createHash('sha1').update(link(doc.url) || words(doc.title)).digest('hex').slice(0, 6);
   const own = [slug(doc.title).slice(-28).replace(/^-+/, ''), mark].filter(Boolean).join('-');
   for (const id of [base, `${base}-${own}`]) {

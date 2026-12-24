@@ -208,7 +208,7 @@ const esc = (s) => String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").r
 const sources = new Map();
 const asDoc = (c) => ({ pmid: c.pmid, doi: c.doi, url: c.url, title: c._title, organization: c._org, year: c._year });
 for (const c of accepted) {
-  const id = sourceIdFor(asDoc(c), (at) => SOURCES[at] || (sources.has(at) ? asDoc(sources.get(at)) : null));
+  const id = sourceIdFor(asDoc(c), (at) => SOURCES[at] || (sources.has(at) ? asDoc(sources.get(at)) : null), Object.values(SOURCES));
   c._sourceId = id;
   if (!sources.has(id)) sources.set(id, c);
 }
