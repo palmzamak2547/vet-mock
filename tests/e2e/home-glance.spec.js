@@ -126,6 +126,8 @@ test("the day's tasks are rings that fill, with one filled button at a time", as
   expect(await rows.locator('.vmx-ring').evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).getPropertyValue('--ring-share'))))).toEqual([100, 40, 0]);
   await expect(rows.locator('.vmx-ring-in svg')).toHaveCount(3);
   await expect(panel.locator('.vmx-btn-primary')).toHaveCount(1);
+  // The button with the reward comes in with a small pop: its size is read once it stands still.
+  await expect.poll(() => panel.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)).toBe(0);
   for (const box of await panel.locator('button').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))) {
     expect.soft(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
     expect.soft(box.right).toBeLessThanOrEqual(320);
