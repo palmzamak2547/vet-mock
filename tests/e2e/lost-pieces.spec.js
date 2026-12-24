@@ -3,7 +3,7 @@
 // had been pressed.
 import { test, expect } from './fixtures.js';
 import { QB_Y5_ZOONOSES_2026 } from '../../src/data/questions-y5-zoonoses-2026.js';
-import { QUESTION_TRANSLATIONS_ZOONOSES } from '../../src/data/question-translations-zoonoses.js';
+import QUESTION_TRANSLATIONS_ZOONOSES from '../../src/data/question-en/zoonoses.js';
 
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block' });
 
@@ -21,12 +21,13 @@ async function parkSet(page, questions) {
   }, questions);
 }
 
-// The button turned to EN, the question stayed Thai, nothing was said and nothing was tried again.
+// The switch turned to EN, the question stayed Thai, nothing was said and nothing was tried again. The words of the
+// screen come in a file of their own, so the line is in English and the question it stands under is not.
 test('a question whose English text is lost says so, and turns English once it arrives', async ({ page }) => {
   const set = QB_Y5_ZOONOSES_2026.filter((q) => QUESTION_TRANSLATIONS_ZOONOSES[q.id]).slice(0, 3);
   const english = (q) => QUESTION_TRANSLATIONS_ZOONOSES[q.id].q.slice(0, 40);
   let lost = true;
-  await page.route(/translations-zoonoses[^/]*\.js/, (route) => (lost ? route.abort('connectionreset') : route.continue()));
+  await page.route(/data-q-en-zoonoses[^/]*\.js/, (route) => (lost ? route.abort('connectionreset') : route.continue()));
   await parkSet(page, set);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -34,12 +35,12 @@ test('a question whose English text is lost says so, and turns English once it a
   await page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ }).click();
   const card = page.locator('.vmx-question-card');
   await expect(card).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('button', { name: 'EN', exact: true }).click();
-  await expect(card.getByText('โหลดฉบับอังกฤษไม่สำเร็จ จึงแสดงฉบับไทยไว้ก่อน')).toBeVisible();
+  await page.getByRole('switch', { name: 'ภาษาอังกฤษ' }).click();
+  await expect(card.locator('.vmx-en-missing')).toBeVisible();
   lost = false;
-  await page.getByRole('button', { name: /ข้อถัดไป/ }).click();
+  await page.locator('.vmx-exam-next').click();
   await expect(card).toContainText(english(set[1]));
-  await expect(card.getByText(/จึงแสดงฉบับไทย/)).toHaveCount(0);
+  await expect(card.locator('.vmx-en-missing')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

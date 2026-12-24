@@ -97,7 +97,7 @@ const checkKeyOf = (sessionId, q) => `${sessionId || ''}|${q?.subject || '?'}:${
 /** Whether a fill-in or tfc item was checked in this attempt: the live tally counts a typed item only then. */
 export const typedChecked = (q, sessionId = null) => FILL_CHECKED.has(checkKeyOf(sessionId, q));
 
-export default function QuestionComponent({ promptRef, passageSlot = null, currentQ, currentAnswer, answerCurrent, isBookmarked, toggleBookmark, note, onNoteChange, showNote, setShowNote, revealAnswer, onOpenWiki, answerRun = 0, english = null, englishNote = null, ownerId = null, clock = null, langToggle = null, timed = false, onTypedCheck = null, sessionId = null }) {
+export default function QuestionComponent({ promptRef, passageSlot = null, currentQ, currentAnswer, answerCurrent, isBookmarked, toggleBookmark, note, onNoteChange, showNote, setShowNote, revealAnswer, onOpenWiki, answerRun = 0, englishNote = null, ownerId = null, clock = null, langToggle = null, timed = false, onTypedCheck = null, sessionId = null }) {
   // A verdict is fresh when this visit to the question began unanswered: the
   // student answered it just now. Coming back to a question answered earlier
   // shows its verdict again, but Mochi does not react and the phone stays
@@ -133,8 +133,9 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
   // The read-aloud (lib/read-aloud.js, loaded on the first tap) reads the
   // question, 'q', or its เหตุผล, 'explain'. Its state lives in a store small
   // enough to load with this card, so the buttons, the highlight and the bar
-  // render before the engine arrives. Job ids carry the question's id.
-  const jobPrefix = `${compoundId}:`;
+  // render before the engine arrives. Job ids carry the question's id, and its
+  // language: changing that stops the voice, which was saying the other words.
+  const jobPrefix = `${compoundId}:${currentQ?.original ? 'en:' : ''}`;
   const reading = useSyncExternalStore(readAloud.subscribe, () => {
     const s = readAloud.get();
     return s.job?.id.startsWith(jobPrefix) ? `${s.job.what}|${s.kind || ''}|${s.option}` : '';
@@ -197,11 +198,7 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
   const shownStem = displayStem(currentQ);
   const stemShortened = shownStem !== (currentQ?.q || '');
   // A long stem that ends on its question: the body above, the ask alone as the heading (rich-blocks.js splitStem).
-  const stemShown = english?.q || shownStem;
-  const stemSplit = useMemo(() => splitStem(stemShown), [stemShown]);
-  // Main's English version (5.223.0) shows instead of the Thai text; the voice still reads Thai.
-  const shownEnglishStem = Boolean(english?.q);
-  const shownEnglishOptions = Array.isArray(english?.options);
+  const stemSplit = useMemo(() => splitStem(shownStem), [shownStem]);
   // Likewise an explanation laid out as steps: the voice reads the paragraph it was written as.
   const saysParagraph = wholeExplain(currentQ) !== (currentQ?.explain || '');
   // What a job reads: options in the order the student sees them, so
@@ -219,11 +216,10 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
     // The element a piece is read from, for the phrase highlight. An option's row for its label too.
     // A stem read from `say`, or an explanation read from `explainSay`, is not the text on screen, so no
     // phrase is marked in it.
-    // The voice reads Thai: with the English stem or options on screen it marks no phrase in them.
     container: (kind, option = -1) => (kind === 'stem'
       // A fill-in stem holds its gap chips, so its text is not the text the voice reads.
-      ? (what === 'q' ? (saysTable || stemShortened || shownEnglishStem || fillParts ? null : stemRef.current) : (saysParagraph ? null : explainRef.current))
-      : (shownEnglishOptions ? null : stemRef.current?.closest('.vmx-question-card')?.querySelectorAll('.vmx-option')[option] || null)),
+      ? (what === 'q' ? (saysTable || stemShortened || fillParts ? null : stemRef.current) : (saysParagraph ? null : explainRef.current))
+      : stemRef.current?.closest('.vmx-question-card')?.querySelectorAll('.vmx-option')[option] || null),
     // The element kept above the bar while a piece is read: the table, while the voice says its numbers.
     block: (kind, option = -1) => (kind === 'stem' && what === 'q' && saysTable ? passageRef.current : null)
       || (kind === 'stem' ? (what === 'q' ? stemRef.current : explainRef.current)
@@ -349,7 +345,7 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
       const sent = await sendFeedback({
         type: 'content',
         subject: `แจ้งปัญหาข้อสอบ ${compoundId}`,
-        message: `${entry.reason}\n\nข้อ: ${compoundId}\nโจทย์: ${String(currentQ?.q || '').slice(0, 300)}`,
+        message: `${entry.reason}\n\nข้อ: ${compoundId}\nโจทย์: ${String((currentQ?.original || currentQ)?.q || '').slice(0, 300)}`,
       });
       if (!sent.ok) {
         console.warn('[flag] report not delivered:', sent.status, sent.reason);
@@ -464,8 +460,8 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
   // was typed for it. A stem whose gaps do not match its blanks keeps its
   // underscores and the fields are named by number alone.
   const fillParts = useMemo(
-    () => (fillCount ? fillStemParts(stemShown, fillCount) : null),
-    [stemShown, fillCount],
+    () => (fillCount ? fillStemParts(shownStem, fillCount) : null),
+    [shownStem, fillCount],
   );
   // Blanks that may swap places, group by group: a swap is marked right only inside its group.
   const fillGroups = useMemo(() => fillUnorderedGroups(currentQ).filter((g) => g.length > 1), [currentQ]);
@@ -595,7 +591,7 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
         questionKey={compoundId}
         defaultOpen={true}
         openSignal={passageNudge}
-        ask={stemSplit ? stemSplit.askText : stemShown}
+        ask={stemSplit ? stemSplit.askText : shownStem}
         stemBody={stemSplit ? stemSplit.bodyText : ''}
         figure={figureSrc ? { src: figureSrc, alt: figureAlt, caption: currentQ.imageCaption } : null}
         clock={clock}
@@ -627,7 +623,7 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
         </h2>
       ) : stemSplit ? (
         <SplitStem
-          text={stemShown}
+          text={shownStem}
           split={stemSplit}
           stemRef={stemRef}
           className={readWhat === 'q' && readKind === 'stem' ? 'is-reading' : ''}
@@ -635,9 +631,9 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
           ask={(content) => <h2 className="vmx-qtext">{content}</h2>}
         />
       ) : (
-        <h2 ref={stemRef} className={`vmx-qtext${readWhat === 'q' && readKind === 'stem' ? ' is-reading' : ''}`}><TermLinkedRichText text={stemShown} subject={currentQ.subject} /></h2>
+        <h2 ref={stemRef} className={`vmx-qtext${readWhat === 'q' && readKind === 'stem' ? ' is-reading' : ''}`}><TermLinkedRichText text={shownStem} subject={currentQ.subject} /></h2>
       )}
-      {englishNote && !english && <p className="vmx-en-missing">{englishNote}</p>}
+      {englishNote && <p className="vmx-en-missing">{englishNote}</p>}
 
       {showNote && (
         <div className="vmx-note-panel">
@@ -663,7 +659,6 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
             answerCurrent={answerCurrent}
             revealed={mcqRevealed}
             readingOption={readOption}
-            english={english}
           />
           {mcqRevealed && (
             <InstantFeedback
@@ -674,7 +669,7 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
               ok={mcqOk}
               run={answerRun}
               fresh={freshVerdict}
-              correctNode={Array.isArray(currentQ.options) && <RichText text={(english && english.options && english.options[currentQ.answer]) || currentQ.options[currentQ.answer]} />}
+              correctNode={Array.isArray(currentQ.options) && <RichText text={currentQ.options[currentQ.answer]} />}
               explain={currentQ.explain} listen={explainListen} listenNote={explainNote} explainRef={explainRef} reading={explainOn} onShown={warmExplain}
               figure={explainFigure}
               evidence={evidence}
@@ -1060,8 +1055,8 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
           <PinButton
             className="vmx-note-btn vmx-pin-btn"
             type="question"
-            payload={{ subject: currentQ?.subject, id: currentQ?.id, stem: (currentQ?.q || '').slice(0, 80) }}
-            label={(currentQ?.q || '').slice(0, 60)}
+            payload={{ subject: currentQ?.subject, id: currentQ?.id, stem: ((currentQ?.original || currentQ)?.q || '').slice(0, 80) }}
+            label={((currentQ?.original || currentQ)?.q || '').slice(0, 60)}
           />
         </div>
         {/* The type, subject, topic and paper as separate parts of one quiet
@@ -1148,7 +1143,7 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
 export { FlagChip };
 
 // ─── MCQ option renderer with stable per-Q shuffle ─────────────────
-function MCQOptions({ currentQ, currentAnswer, answerCurrent, revealed, readingOption = -1, english = null }) {
+function MCQOptions({ currentQ, currentAnswer, answerCurrent, revealed, readingOption = -1 }) {
   // Recompute permutation only when the question id changes — `useMemo`
   // keeps option order stable across re-renders triggered by note
   // typing, bookmark toggles, timer ticks, etc.
@@ -1174,9 +1169,6 @@ function MCQOptions({ currentQ, currentAnswer, answerCurrent, revealed, readingO
         const originalIdx = displayToOriginal[displayIdx];
         const isSelected = selectedDisplayIdx === displayIdx;
         const isAnswer = originalIdx === currentQ.answer;
-        // ฉบับ EN จับคู่กลับไปยังลำดับเดิมของคลัง (displayToOriginal) —
-        // สลับข้อความได้โดยคง chip และคำตอบที่ถูกเดิมทุกปุ่ม
-        const enText = english && Array.isArray(english.options) ? english.options[originalIdx] : undefined;
         let stateClass = '';
         let chip = String.fromCharCode(65 + displayIdx);
         if (locked) {
@@ -1204,7 +1196,7 @@ function MCQOptions({ currentQ, currentAnswer, answerCurrent, revealed, readingO
             <div className="vmx-option-indicator">
               <div className="vmx-option-letter">{chip}</div>
             </div>
-            <div className="vmx-option-text"><RichText text={enText || opt} /></div>
+            <div className="vmx-option-text"><RichText text={opt} /></div>
           </button>
         );
       })}

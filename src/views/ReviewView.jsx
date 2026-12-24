@@ -1,3 +1,4 @@
+import '../styles-review.css';
 import { displayStem } from '../lib/match-stem.js';
 import { followsExamPattern, cautionChipShown, CAUTION_CHIP_TEXT } from '../lib/source-line.js';
 import { useState, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
@@ -13,6 +14,9 @@ import SmartGrader from '../components/SmartGrader.jsx';
 import { MatchReview } from '../components/AnswerReveal.jsx';
 import { FillReview, fillScore, TfcReview, tfcScore } from '../components/TypedReview.jsx';
 import { tfcKeyLine } from '../lib/fill-stem.js';
+import { loadEnglish, useQuestionLanguage } from '../lib/question-language.js';
+import LangSwitch from '../components/LangSwitch.jsx';
+import { langOf } from '../lib/content-lang.js';
 import BackBar from '../components/BackBar.jsx';
 import ZoomableImage from '../components/ZoomableImage.jsx';
 import EvidenceSlot from '../components/EvidenceSlot.jsx';
@@ -97,7 +101,10 @@ function ReviewNote({ qId, noteText, setNote, autoFocus, onOpen }) {
   );
 }
 
-export default function ReviewView({ questions, answers, bookmarks, toggleBookmark, goHome, setView, notes, setNote, user, selectedYear = 4, selectedPhase, onOpenWiki }) {
+export default function ReviewView({ questions: bankQuestions, answers, bookmarks, toggleBookmark, goHome, setView, notes, setNote, user, selectedYear = 4, selectedPhase, onOpenWiki, setUiLang = null }) {
+  // Every row in the language on screen; the outcome of each comes from the same keys (lib/question-language.js).
+  const { show, hold } = useQuestionLanguage(bankQuestions);
+  const questions = useMemo(() => bankQuestions.map(show), [bankQuestions, show]);
   const phaseLabel = selectedPhase ? PHASE_LABEL_REV[selectedPhase] : null;
   // Read-aloud for each row (components/ReadAloudListen.jsx): the stem as it
   // shows here, and the เหตุผล where it is open. Reading changes nothing
@@ -227,7 +234,9 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
 
   return (
     <>
-      <BackBar onBack={goHome} label="หน้าแรก" subtitle={`${questions.length} ข้อ`} />
+      <BackBar onBack={goHome} label="หน้าแรก" subtitle={`${questions.length} ข้อ`}>
+        {setUiLang && <LangSwitch prepare={() => loadEnglish(bankQuestions)} onChoose={setUiLang} />}
+      </BackBar>
       <div className="vmx-hero">
         <h1>เฉลย<em>ข้อสอบ</em></h1>
         <p>เปิดดูข้อที่ผิดก่อน แล้วบันทึกข้อที่อยากกลับมาทำซ้ำ</p>
@@ -325,8 +334,8 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
           // is the authoritative pick + answer.
           // A choice, a blank and a written answer are kept as written in English: the bank's words
           // and the student's own. The words for none of them translate.
-          userDisplay = userOpt ? <span lang="th">{stripRichText(userOpt)}</span> : 'ไม่ได้ตอบ';
-          correctDisplay = corrOpt ? <span lang="th">{stripRichText(corrOpt)}</span> : 'คำตอบของข้อนี้ผิดรูปแบบ';
+          userDisplay = userOpt ? <span lang={langOf(userOpt)}>{stripRichText(userOpt)}</span> : 'ไม่ได้ตอบ';
+          correctDisplay = corrOpt ? <span lang={langOf(corrOpt)}>{stripRichText(corrOpt)}</span> : 'คำตอบของข้อนี้ผิดรูปแบบ';
         } else if (q.type === 'tf') {
           userDisplay = answered ? (userAns ? 'True' : 'False') : 'ไม่ได้ตอบ';
           correctDisplay = q.answer ? 'True' : 'False';
@@ -366,7 +375,7 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
         const isCorrectCollapsed = correct && !expandedCorrect.has(rowKey);
 
         return (
-          <div key={q.id} className={`vmx-review-item ${cls}`} data-read-row={rowKey}>
+          <div key={q.id} className={`vmx-review-item ${cls}${hold ? ' vmx-q-hold' : ''}`} data-read-row={rowKey}>
             <div className="vmx-review-head">
               <span className="vmx-review-no">{`ข้อ ${position.get(q.id) ?? idx + 1}`}</span>
               <span className={`vmx-review-result ${correct ? 'ok' : !answered ? '' : (outcome === 'self' || isPartial ? 'part' : 'no')}`}>

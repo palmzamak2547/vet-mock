@@ -125,7 +125,9 @@ export default defineConfig({
           if (id.includes('src/hooks/useEntryState.js')) return 'text-helpers'
           // Six more helpers that import nothing were a request each on Home's first visit, 0.2 to 0.5 KB apiece.
           // Only a file with no import of any kind, and none the Atlas uses, belongs here: the chunk belongs to the first load.
-          if (/src\/lib\/(clipboard|haptics|idb-touch|inapp|persist-storage|safe-url)\.js/.test(id)) return 'text-helpers'
+          if (/src\/lib\/(clipboard|content-lang|haptics|idb-touch|inapp|persist-storage|safe-url)\.js/.test(id)) return 'text-helpers'
+          // Two that views ask for but the first load does not, 0.4 and 0.6 KB: one request for both. Same rule, no static import.
+          if (/src\/(lib\/api-auth\.js|components\/DecideLines\.jsx)/.test(id)) return 'view-helpers'
           if (id.includes('node_modules')) {
             if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'vendor-atlas'
             if (/[\\/]node_modules[\\/]lucide-react[\\/]/.test(id)) return 'vendor-icons'
@@ -237,9 +239,10 @@ export default defineConfig({
           if (id.includes('questions-y5-zoonoses-final-marked')) return 'data-q-y5-zoonoses-final-marked'
           if (id.includes('questions-y5-zoonoses-class-quiz')) return 'data-q-y5-zoonoses-class-quiz'
           if (id.includes('questions-y5-zoonoses-final-pack')) return 'data-q-y5-zoonoses-final-pack'
-          // ฉบับอังกฤษของโจทย์ (นำร่อง zoonoses) และกล่องศัพท์ท้ายบท VetWiki
-          // โหลดเฉพาะเมื่อนักเรียนสลับภาษา/เปิดบทที่มี — ให้แต่ละชิ้นเป็น chunk ของตัวเอง
-          if (id.includes('question-translations-zoonoses')) return 'data-q-translations-zoonoses'
+          // The English of a course's questions, one file a course, fetched only while the site is in English.
+          const inEnglish = /data[\\/]question-en[\\/]([\w-]+)\.js/.exec(id)
+          if (inEnglish) return `data-q-en-${inEnglish[1]}`
+          // กล่องศัพท์ท้ายบท VetWiki โหลดเฉพาะเมื่อเปิดบทที่มี
           if (id.includes('vetwiki-glossary-zoonoses')) return 'data-vetwiki-glossary-zoonoses'
           if (id.includes('questions-y5-aquatic-final-recall')) return 'data-q-y5-aquatic-final-recall'
           if (id.includes('questions-y5-milk-meat-final-recall')) return 'data-q-y5-milk-meat-final-recall'

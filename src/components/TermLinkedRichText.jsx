@@ -23,6 +23,7 @@
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { TOKEN_RE, RichText } from '../lib/richtext.jsx';
+import { langOf } from '../lib/content-lang.js';
 import { detectTerms } from '../lib/term-detect.js';
 import { entryKey } from '../data/glossary.js';
 import { importFresh } from '../lib/chunk-error.js';
@@ -280,7 +281,7 @@ export default function TermLinkedRichText({ text, highlight, onOpenRelated, sub
   return (
     <>
       <span
-        lang="th"
+        lang={langOf(text)}
         ref={wrapperRef}
         onClick={onWrapperClick}
         // Keyboard support: pressing Enter/Space on a focused .vmx-term

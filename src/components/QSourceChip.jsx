@@ -140,6 +140,8 @@ export default function QSourceChip({ q, revealed = false }) {
 
       {expanded && (
         <div className="vmx-qsource-body">
+          {/* A question shown in its English (lib/question-language.js): the Thai is what the paper asked and the key answers. */}
+          {q.original && <Row label="ฉบับอังกฤษ" value="แปลจากโจทย์ภาษาไทย ยังไม่ผ่านการตรวจของอาจารย์ ถ้าต่างกันให้ยึดฉบับไทย" />}
           {eligibleCitation && (
             // A new tab, like the recording moments below: the chip shows
             // in exam mode, and a same-tab link pulled the student out of

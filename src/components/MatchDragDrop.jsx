@@ -2,6 +2,8 @@ import { useMemo, useCallback, useRef, useEffect, useState } from 'react';
 import { RichText } from '../lib/richtext.jsx';
 import { uiText, useShownLang } from '../lib/ui-lang.js';
 import { mulberry32, optionSeed } from '../lib/option-shuffle.js';
+import { matchLabel } from '../lib/question-language.js';
+import { langOf } from '../lib/content-lang.js';
 import { useRevealTiming, RevealTimingToggle, REVEAL_ROW, explainParagraphFor } from './AnswerReveal.jsx';
 
 function shuffledRights(q) {
@@ -52,6 +54,8 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
     [bank, currentQ.id, currentQ.subject, currentQ.pairs, currentQ.distractors, currentQ.shuffle],
   );
   const letterOf = (r) => (bank ? String.fromCharCode(65 + bank.indexOf(r)) : '');
+  // An answer keeps the bank's own words as its value; what is read is in the language on screen.
+  const said = (r) => strip(matchLabel(currentQ, r));
 
   const ans = currentAnswer && typeof currentAnswer === 'object' ? currentAnswer : {};
   const getVal = (i) => (Array.isArray(ans) ? ans[i] : ans[i]) || '';
@@ -218,7 +222,7 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
       {bank && (
         <ol className="vmx-match-bank" aria-label="รายการคำตอบ">
           {bank.map((r, k) => (
-            <li key={k}><span className="vmx-match-bank-letter">{String.fromCharCode(65 + k)}.</span> <RichText text={r} /></li>
+            <li key={k}><span className="vmx-match-bank-letter">{String.fromCharCode(65 + k)}.</span> <RichText text={matchLabel(currentQ, r)} /></li>
           ))}
         </ol>
       )}
@@ -234,7 +238,7 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
           const revealed = isRevealed || (locked.has(i) && isAnswered);
           // The set's explain is written organism by organism; a wrong row
           // gets the paragraph of the card it should have chosen.
-          const why = revealed && isAnswered && !isCorrect ? explainParagraphFor(currentQ.explain, pair.right) : null;
+          const why = revealed && isAnswered && !isCorrect ? explainParagraphFor(currentQ.explain, matchLabel(currentQ, pair.right)) : null;
           
           let stateClass = 'empty';
           if (revealed && isAnswered) stateClass = isCorrect ? 'correct' : 'wrong';
@@ -273,9 +277,9 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
                   <option value="">{uiText('เลือกคำตอบ')}</option>
                   {rightPool.map((r, j) => {
                     const isUsedElsewhere = !bank && usedRights.has(r) && r !== val;
-                    const label = bank ? `${letterOf(r)}. ${strip(r)}` : strip(r);
+                    const label = bank ? `${letterOf(r)}. ${said(r)}` : said(r);
                     return (
-                      <option key={j} value={r} disabled={isUsedElsewhere} lang="th">
+                      <option key={j} value={r} disabled={isUsedElsewhere} lang={langOf(label)}>
                         {isUsedElsewhere ? `${uiText('[ใช้แล้ว]')} ${label}` : label}
                       </option>
                     );
@@ -298,7 +302,7 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
                 {revealed && !isCorrect && (
                   <div className="vmx-match-answer">
                     <span className="vmx-match-answer-label">เฉลย</span>
-                    <span className="vmx-match-answer-text" lang="th">{bank ? `${letterOf(pair.right)}. ` : ''}{strip(pair.right)}</span>
+                    <span className="vmx-match-answer-text" lang={langOf(said(pair.right))}>{bank ? `${letterOf(pair.right)}. ` : ''}{said(pair.right)}</span>
                     {why && (
                       <details className="vmx-match-why">
                         <summary>เหตุผล</summary>

@@ -1,22 +1,38 @@
-// Read-aloud marks no phrase in English text (review of pull request 247).
-// The voice reads the Thai question; with the English stem or options on screen the
-// phrase highlight matched stray Latin terms ("PCV2") in the English text. The stem's
-// and the options' containers are withheld from the highlight while English is shown.
+// The voice reads the words that are on the card, in the language they are in.
+// Until 5.351.0 it read the Thai question while the English stem was on screen, and the phrase highlight matched
+// stray Latin terms ("PCV2") in the English text (review of pull request 247).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { QB, loadQB } from '../../src/data/questions.js';
+import { englishOf, loadEnglish } from '../../src/lib/question-language.js';
+import { wholeExplain, wholeStem } from '../../src/lib/rich-blocks.js';
+import { getShuffledOptions } from '../../src/lib/option-shuffle.js';
+import { questionLang } from '../../src/lib/tts-text.js';
 
-const card = readFileSync(new URL('../../src/components/Question.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const at = card.indexOf('container: (kind, option = -1) =>');
-const container = card.slice(at, card.indexOf('\n    // The element kept above the bar', at));
+await loadQB();
+const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
-test('no stem to mark while the English stem is on screen', () => {
-  assert.match(card, /const shownEnglishStem = Boolean\(english\?\.q\);/);
-  // A fill-in stem is drawn in pieces around its gaps, so it has no phrase to mark either.
-  assert.match(container, /saysTable \|\| stemShortened \|\| shownEnglishStem \|\| fillParts \? null : stemRef\.current/);
+test('a question shown in English is read in English, its options and explanation too', async () => {
+  const course = QB.filter((q) => q.subject === 'one-health' && /[ก-๙]/.test(`${q.q}${q.explain}`));
+  assert.ok(course.length > 300);
+  assert.equal(await loadEnglish(course), true);
+  for (const q of course) {
+    const shown = englishOf(q);
+    const options = Array.isArray(shown.options) ? getShuffledOptions(shown).displayOptions.map(String) : [];
+    assert.equal(questionLang(wholeStem(shown), options), 'en', `${q.id} is read in Thai`);
+    assert.equal(questionLang(wholeExplain(shown)), 'en', `${q.id}: its explanation is read in Thai`);
+  }
 });
 
-test('no option row to mark while the English options are on screen', () => {
-  assert.match(card, /const shownEnglishOptions = Array\.isArray\(english\?\.options\);/);
-  assert.match(container, /\(shownEnglishOptions \? null : stemRef\.current/);
+test('the Thai sentence written for the voice is not read over an English card', async () => {
+  const q = { id: 202275, subject: 'one-health', type: 'mcq', q: 'ไทย', options: ['ก'], say: 'ประโยคไทย', explainSay: 'คำอธิบายไทย' };
+  await loadEnglish([q]);
+  const shown = englishOf(q);
+  assert.doesNotMatch(wholeStem(shown) + wholeExplain(shown), /[ก-๙]/);
+});
+
+test('a reading belongs to the language it was started in, so changing it stops the voice', () => {
+  assert.match(read('src/components/Question.jsx'), /const jobPrefix = `[^`]*\$\{currentQ\?\.original \? 'en:' : ''\}`;/);
+  assert.match(read('src/views/SRSessionView.jsx'), /const readPrefix = `[^`]*\$\{currentQ\?\.original \? 'en:' : ''\}`;/);
 });

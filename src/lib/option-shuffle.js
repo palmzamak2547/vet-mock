@@ -70,7 +70,10 @@ export function shownRows(q) {
  */
 export function getShuffledOptions(q) {
   const options = Array.isArray(q?.options) ? q.options : [];
-  const rows = shownRows(q);
+  // A question shown in English (question-language.js) is dealt by the bank's own words: the rule below reads
+  // them, and a letter must not move because the language did.
+  const written = q?.original?.options || options;
+  const rows = shownRows(q?.original || q);
   const dealt = (displayToOriginal) => {
     const originalToDisplay = new Array(options.length);
     displayToOriginal.forEach((original, display) => { originalToDisplay[original] = display; });
@@ -102,7 +105,7 @@ export function getShuffledOptions(q) {
   const tailIndices = [];
   const headIndices = [];
   for (const i of rows) {
-    const txt = String(options[i] || '').trim();
+    const txt = String(written[i] || '').trim();
     if (TAIL_RE.test(txt)) tailIndices.push(i);
     else headIndices.push(i);
   }

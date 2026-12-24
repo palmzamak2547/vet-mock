@@ -12,34 +12,20 @@ import { correctRun } from '../lib/mochi-reactions.js';
 import { exitSetDialog } from '../lib/exit-set.js';
 import { preloadMochiRig } from '../components/MochiLive.jsx';
 import { prepareUiSound } from '../lib/ui-sound-loader.js';
-import { readQuestionLang, writeQuestionLang, loadQuestionTranslations, englishNoteFor } from '../lib/question-language.js';
+import LangSwitch from '../components/LangSwitch.jsx';
+import { englishNoteFor, loadEnglish, useQuestionLanguage } from '../lib/question-language.js';
 
-export default function ExamView({ currentQ, currentIdx, questions, questionDeadline, timedOutIdx, useTimer, isBookmarked, toggleBookmark, currentAnswer, answerCurrent, nextQ, prevQ, notes, setNote, jumpToQ, answers, bookmarks, user, goHome, mode, instantFeedback, onOpenWiki, sessionId = null }) {
+export default function ExamView({ currentQ, currentIdx, questions, questionDeadline, timedOutIdx, useTimer, isBookmarked, toggleBookmark, currentAnswer, answerCurrent, nextQ, prevQ, notes, setNote, jumpToQ, answers, bookmarks, user, goHome, mode, instantFeedback, onOpenWiki, sessionId = null, setUiLang }) {
   const [showNote, setShowNote] = useState(false);
   // A check on the card changes no answer, so it re-renders the live tally itself.
   const [, setTypedChecks] = useState(0);
   const [showNav, setShowNav] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
-  // ภาษาของโจทย์ (ไทย/EN): ข้อที่มีฉบับแปลจึงเปลี่ยนข้อความ ข้อที่ยังไม่มี
-  // คงฉบับไทยพร้อมโน้ตเงียบ ๆ · preference คงอยู่ข้ามชุด · ฉบับ EN โหลด
-  // เป็น chunk แยกเฉพาะเมื่อสลับเป็น EN เสียงอ่านยังอ่านฉบับไทย
-  // (คลิปอ่านออกเสียงเป็นคลังไทย) — toggle นี้สลับเฉพาะข้อความบนจอ
-  const [lang, setLangState] = useState(readQuestionLang);
-  const [translationsById, setTranslationsById] = useState(null); // false: asked for and lost
-  const setLang = (next) => { setLangState(next); writeQuestionLang(next); };
-  useEffect(() => {
-    if (lang !== 'en' || translationsById) return undefined;
-    let alive = true;
-    const load = () => loadQuestionTranslations().then(
-      (m) => { if (alive) setTranslationsById(m); },
-      () => { if (alive) setTranslationsById(false); },
-    );
-    load();
-    window.addEventListener('online', load);
-    return () => { alive = false; window.removeEventListener('online', load); };
-    // A file that was lost is asked for again on every question after it.
-  }, [lang, translationsById, translationsById === false && currentIdx]);
+  // The site has one language, and the switch on the card changes it: the screen's words and the question's
+  // together (lib/question-language.js). Only what is drawn changes; answers and scores stay with currentQ.
+  const { english, show, settled, lost, hold } = useQuestionLanguage(questions, currentIdx);
+  const [askedAt, setAskedAt] = useState(-1); // the question English was asked for on
   // Practice-only instant reveal: ✓/✗ + explanation right after answering.
   // Exam mode always defers feedback to the results/review flow.
   const revealAnswer = mode !== 'exam' && Boolean(instantFeedback);
@@ -229,11 +215,11 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
         </div>
       )}
 
-      <div ref={qCardRef} tabIndex={-1} role="group" aria-labelledby="vmx-exam-position">
+      <div ref={qCardRef} tabIndex={-1} role="group" aria-labelledby="vmx-exam-position" aria-busy={hold || undefined} className={hold ? 'vmx-q-hold' : undefined}>
       <QuestionComponent
         promptRef={promptRef}
         passageSlot={passageSlot}
-        currentQ={currentQ}
+        currentQ={show(currentQ)}
         currentAnswer={currentAnswer}
         answerCurrent={answerCurrent}
         isBookmarked={isBookmarked}
@@ -248,16 +234,12 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
         timed={Boolean(useTimer)}
         answerRun={answerRun}
         onOpenWiki={revealAnswer ? onOpenWiki : undefined}
-        english={lang === 'en' && translationsById ? (translationsById[String(currentQ.id)] ?? null) : null}
-        englishNote={lang === 'en' ? englishNoteFor(questions, currentIdx, translationsById) : null}
+        englishNote={english && settled ? englishNoteFor(questions, currentIdx, { lost, askedAt }) : null}
         ownerId={user?.id || null}
         // The language of the question stands on the question, beside its other tools: in the header it pushed
         // the clock down to a line of its own on a phone.
-        langToggle={(
-          <div className="vmx-lang-toggle" role="group" aria-label="ภาษาของโจทย์และตัวเลือก">
-            <button type="button" className={`vmx-lang-btn${lang === 'th' ? ' is-on' : ''}`} aria-pressed={lang === 'th'} onClick={() => setLang('th')}>ไทย</button>
-            <button type="button" className={`vmx-lang-btn${lang === 'en' ? ' is-on' : ''}`} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
-          </div>
+        langToggle={setUiLang && (
+          <LangSwitch prepare={() => loadEnglish(questions)} onChoose={(next) => { setAskedAt(currentIdx); setUiLang(next); }} />
         )}
         // The clock as an element: the case sheet shows it without importing it, so the clock stays in
         // this chunk and is not split into a file of its own that Home fetches when it warms this view.

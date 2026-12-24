@@ -575,6 +575,14 @@ function crossFade(/** @type {() => void} */ swap) {
   }
 }
 
+/** The dictionary, fetched once. A failed one is dropped, so the next call asks again. */
+async function dictionary() {
+  englishLoad ??= importFresh(() => import('../data/ui-en.js')).then((m) => compileDictionary(m.default));
+  try { return await englishLoad; } catch { englishLoad = null; return null; }
+}
+/** Fetches what English needs and changes nothing yet: true once a switch would be immediate. */
+export const prepareEnglish = async () => Boolean(await dictionary());
+
 /**
  * Shows the interface in this language and resolves to the one on screen: 'en' unless the
  * dictionary could not be fetched (offline on a first visit), when the page stays Thai.
@@ -584,16 +592,7 @@ function crossFade(/** @type {() => void} */ swap) {
 export async function showInterfaceIn(lang, { animate = false } = {}) {
   const call = ++calls;
   wanted = lang === 'en' ? 'en' : 'th';
-  /** @type {Dictionary | null} */
-  let dict = null;
-  if (wanted === 'en') {
-    try {
-      englishLoad ??= importFresh(() => import('../data/ui-en.js')).then((m) => compileDictionary(m.default));
-      dict = await englishLoad;
-    } catch {
-      englishLoad = null;
-    }
-  }
+  const dict = wanted === 'en' ? await dictionary() : null;
   const shown = wanted === 'en' && dict ? 'en' : 'th';
   const swap = () => {
     // A choice made after this one (while the dictionary was on its way, or before a cross-fade ran

@@ -21,7 +21,7 @@ test('spaced review locks cross-tab appearance only while a card is active', () 
   const sr = read('src/views/SRSessionView.jsx');
   assert.match(app, /view === 'exam' \|\| \(view === 'sr-session' && srSessionActive\)/);
   assert.match(app, /<SRSessionView[^>]+onSessionActiveChange=\{setSrSessionActive\}/);
-  assert.match(sr, /const currentCard = sessionCards\?\.\[currentIdx\];\s*const currentQ = currentCard\?\.question \|\| null;/);
+  assert.match(sr, /const currentCard = sessionCards\?\.\[currentIdx\];[\s\S]{0,160}const bankQ = currentCard\?\.question \|\| null;[\s\S]{0,240}const currentQ = bankQ && show\(bankQ\);/);
   assert.match(sr, /const sessionActive = Boolean\(currentQ\);\s*useLayoutEffect\(\(\) => \{\s*if \(!sessionActive\) return;\s*onSessionActiveChange\?\.\(true\);\s*return \(\) => onSessionActiveChange\?\.\(false\);\s*\}, \[sessionActive, onSessionActiveChange\]\);/);
   assert.match(sr, /\/\/ Session complete\s*if \(!currentQ\)/);
 });

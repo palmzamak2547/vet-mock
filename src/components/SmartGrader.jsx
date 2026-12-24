@@ -76,13 +76,14 @@ function normalize(s) {
 // grade (keywordHit in hooks/utils.js): a Latin keyword from the start of a
 // word (the bank writes stems such as 'Strept'), Thai as a substring (Thai
 // runs words together), and a number never found inside a longer one. A
-// blank keyword is skipped.
-export function keywordCoverage(answer, keywords) {
+// blank keyword is skipped. A question shown in English (lib/question-language.js)
+// also hands over the bank's own keywords, in the same order: either counts.
+export function keywordCoverage(answer, keywords, written = null) {
   if (!keywords?.length) return null;
   const found = [], missing = [];
-  keywords.forEach((kw) => {
+  keywords.forEach((kw, i) => {
     if (!normalize(kw).trim()) return;
-    (keywordHit(answer, kw) ? found : missing).push(kw);
+    (keywordHit(answer, kw) || (written?.[i] && keywordHit(answer, written[i])) ? found : missing).push(kw);
   });
   return { found, missing, pct: keywords.length ? Math.round((found.length / keywords.length) * 100) : 0 };
 }
@@ -124,7 +125,7 @@ export default function SmartGrader({ q, userAnswer }) {
   const hardMax = q.hard_max_words || 200;
 
   // Auto analyses
-  const coverage = useMemo(() => keywordCoverage(ans, q.keywords), [ans, q.keywords]);
+  const coverage = useMemo(() => keywordCoverage(ans, q.keywords, q.original?.keywords), [ans, q.keywords, q.original]);
   const copied = useMemo(() => copyDetector(q.passage || '', ans, isEssay ? 6 : 4), [q.passage, ans, isEssay]);
 
   // Per-question saved state

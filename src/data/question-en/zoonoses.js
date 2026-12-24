@@ -1,12 +1,12 @@
 // ============================================================
-// question-translations-zoonoses — ฉบับอังกฤษของโจทย์ zoonoses (นำร่อง 367 ข้อ)
+// question-en/zoonoses — ฉบับอังกฤษของโจทย์ zoonoses (นำร่อง 367 ข้อ)
 // แปลจากคลังต้นฉบับ ผ่านการตรวจของผู้ตรวจอิสระและเจ้าของ (พ.ย. 2568)
 // keyed ด้วย question id · options เรียงตามลำดับเดิมของคลัง
 // (การแสดงผลจับคู่ด้วย displayToOriginal จาก lib/option-shuffle.js)
 // ข้อ tf ไม่มี options — ปุ่ม True/False เป็นข้อความคงที่ของ UI
 // แก้ได้เฉพาะเมื่อตรวจคู่ต้นฉบับไทย และเติม/ลบ id ให้ครบกับคลังเสมอ
 // ============================================================
-export const QUESTION_TRANSLATIONS_ZOONOSES = {
+export default {
   "8031": { q: "Which of the following statements about zoonosis is correct?", options: ["Trichinellosis has poultry (birds, chickens) as the reservoir of the causative agent and causes severe illness in humans.", "Swine fever (ASF/CSF) can be transmitted to humans, with pork serving as a source of the infectious agent.", "Sodium carbonate or sodium hydroxide is a chemical unsuitable for use as a disinfectant in the control of foot-and-mouth disease (FMD).", "Trypanosomiasis (with the tsetse fly as its vector) cannot occur in Thailand.", "Duck plague is a viral disease seen in the tropics in 2519 BE (1976), caused by a herpesvirus, producing diphtheritic esophagitis."] },
   "8036": { q: "Which of the following is a set of zoonotic diseases that should be monitored in people who travel with or keep pet animals?", options: ["Rabies, leptospirosis, colibacillosis", "Anthrax, brucellosis, pseudorabies", "Tuberculosis, anthrax, tetanus", "Psittacosis, melioidosis, brucellosis", "Nipah, botulism, trichinellosis"] },
   "104000": { q: "In the classification of epidemiological studies, experimental studies are divided into three types. Which of the following lists them correctly?", options: ["Clinical trial, field trial, and community trial", "Clinical trial, cohort study, and community trial", "Field trial, case-control study, and clinical trial", "Community trial, cross-sectional study, and field trial"] },

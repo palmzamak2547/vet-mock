@@ -15,8 +15,9 @@
 import { useBackInBar } from '../hooks/useBackInBar.js';
 import Mochi from './Mochi.jsx';
 
+// `children` stand at the end of the row (the language of the answers in review).
 // `named`: the page has no heading of its own, so the bar shows the subtitle from the start and the row is the page's.
-export default function BackBar({ onBack, label = 'ย้อนกลับ', subtitle, mochi = true, named = false }) {
+export default function BackBar({ onBack, label = 'ย้อนกลับ', subtitle, mochi = true, named = false, children = null }) {
   const lifted = useBackInBar(label, onBack, subtitle, named);
   if (!onBack || (lifted && named)) return null;
   if (lifted && !subtitle) return mochi ? <Mochi slot="wayfinding" className="vmx-back-mochi is-aside" /> : null;
@@ -29,11 +30,10 @@ export default function BackBar({ onBack, label = 'ย้อนกลับ', su
         </button>
       )}
       {subtitle && (
-        <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontStyle: 'italic' }}>
-          {subtitle}
-        </span>
+        <span className="vmx-back-sub">{subtitle}</span>
       )}
       {mochi && <Mochi slot="wayfinding" className="vmx-back-mochi" />}
+      {children}
     </div>
   );
 }
