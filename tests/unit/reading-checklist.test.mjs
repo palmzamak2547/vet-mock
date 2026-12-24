@@ -17,8 +17,8 @@ const compiled = transformSync(source, { loader: 'jsx', format: 'cjs', jsx: 'aut
 const children = (node) => Array.isArray(node) ? node.flatMap(children)
   : React.isValidElement(node) ? [node, ...children(node.props.children)] : [];
 
-function checklist({ selectedYear = 5, selectedPhase = '1-mid', saved = {}, accepted = true } = {}) {
-  const cells = [], celebrations = [], alerts = [], navigation = [];
+function checklist({ selectedYear = 5, selectedPhase = '1-mid', saved = {}, accepted = true, agrees = true } = {}) {
+  const cells = [], celebrations = [], alerts = [], asked = [], navigation = [];
   let index = 0, pending = [], tree;
   const props = { selectedYear, selectedPhase, readingChecklist: saved,
     setReadingChecklist: (update) => {
@@ -38,6 +38,7 @@ function checklist({ selectedYear = 5, selectedPhase = '1-mid', saved = {}, acce
       cells[slot] = deps;
     },
   };
+  const entry = {};
   const imports = {
     react: hooks, 'react/jsx-runtime': jsx,
     '../data/curriculum.js': curriculum,
@@ -46,13 +47,19 @@ function checklist({ selectedYear = 5, selectedPhase = '1-mid', saved = {}, acce
     '../lib/exam-scope.js': scope,
     '../lib/lecturer-name.js': lecturerName,
     '../lib/confetti.js': { fireConfetti: (value) => celebrations.push(value) },
-    '../lib/dialog.js': { alertDialog: (value) => { alerts.push(value); return Promise.resolve(); } },
+    '../lib/dialog.js': { alertDialog: (value) => { alerts.push(value); return Promise.resolve(); },
+      confirmDialog: (value) => { asked.push(value); return Promise.resolve(agrees); } },
+    '../hooks/useEntryState.js': { readEntry: (key) => entry[key], writeEntry: (key, value) => { entry[key] = value; }, useEntryMap: () => {
+      const slot = index++; cells[slot] ||= new Map();
+      return [cells[slot], (name, value) => { cells[slot] = new Map(cells[slot]).set(name, value); }];
+    } },
     '../data/art.js': { EMPTY_ART: { reading: 'reading' } },
   };
   const module = { exports: {} };
   new Function('require', 'module', 'exports', compiled)((path) => {
     if (path in imports) return imports[path];
     if (path.startsWith('../components/')) return () => null;
+    if (path.endsWith('.css')) return {};
     throw new Error(`Unexpected view dependency: ${path}`);
   }, module, module.exports);
   const render = (next = {}) => {
@@ -63,11 +70,11 @@ function checklist({ selectedYear = 5, selectedPhase = '1-mid', saved = {}, acce
     return children(tree);
   };
   render();
-  return { render, celebrations, alerts, navigation,
+  return { render, celebrations, alerts, asked, navigation,
     get saved() { return saved; },
     set accepted(value) { accepted = value; },
     remote(next) { saved = next; render(); },
-    group(id) { return children(tree).find((node) => node.key === id && node.props.style?.borderLeft); },
+    group(id) { return children(tree).find((node) => node.type === 'li' && node.props['data-subject'] === id); },
     buttons() { return children(tree).filter((node) => node.type === 'button'); },
   };
 }
@@ -100,13 +107,13 @@ test('checklist uses inherited paper scope and semester without hiding unknown t
   assert.ok(view.group('engprof1'));
 });
 
-test('phase changes and bulk marking retain every out-of-scope and legacy completion', () => {
+test('phase changes and bulk marking retain every out-of-scope and legacy completion', async () => {
   const subject = curriculum.SUBJECTS_BY_YEAR[5].find((s) => s.id === 'milk-meat-hygiene');
   const final = subject.topics.find((t) => !t.hidden && scope.scopeForTopic(subject.id, t.id) === 'final');
   const finalKey = progress.topicProgressKey(subject.id, final.id);
   const original = { [finalKey]: 123, 'topic:elsewhere/hidden': 456, legacyTopic: 789 };
   const view = checklist({ saved: original });
-  const bulk = () => children(view.group(subject.id)).find((node) => node.type === 'button' && node.props.title?.startsWith('ติ๊กทุกหัวข้อ'));
+  const bulk = () => children(view.group(subject.id)).find((node) => node.type === 'button' && /ทั้งวิชา$/.test(node.props.children));
   bulk().props.onClick();
   view.render();
   const mid = subject.topics.filter((topic) => !topic.hidden && ['midterm', 'both', null].includes(scope.scopeForTopic(subject.id, topic.id)));
@@ -118,7 +125,8 @@ test('phase changes and bulk marking retain every out-of-scope and legacy comple
   assert.equal(view.celebrations.length, 1, 'changing phase must not celebrate saved reading');
   assert.equal(view.saved[finalKey], 123);
   view.render({ selectedPhase: '1-mid' });
-  bulk().props.onClick();
+  await bulk().props.onClick();
+  assert.equal(view.asked.length, 1, 'ticks made over weeks are cleared only after a yes');
   view.render();
   for (const topic of mid) assert.equal(progress.isTopicRead(view.saved, subject.id, topic.id), false);
   for (const [key, value] of Object.entries(original)) assert.equal(view.saved[key], value);
@@ -128,7 +136,7 @@ test('phase changes and bulk marking retain every out-of-scope and legacy comple
 test('rejected individual and bulk writes report failure and cannot celebrate a later remote update', () => {
   const view = checklist({ accepted: false });
   const row = view.buttons().find((node) => node.props['aria-label']?.startsWith('อ่านแล้ว '));
-  const bulk = view.buttons().find((node) => node.props.title === 'ติ๊กทุกหัวข้อ');
+  const bulk = view.buttons().find((node) => node.props.children === 'ติ๊กว่าอ่านแล้วทั้งวิชา');
   assert.ok(row && bulk);
   row.props.onClick();
   bulk.props.onClick();
@@ -149,9 +157,33 @@ test('a Notes shortcut carries the exact subject and topic without marking it re
   const subject = curriculum.SUBJECTS_BY_YEAR[5].find((s) => view.group(s.id)
     && s.topics?.some((t) => notes.hasNoteTopic(s.id, t.id) && !t.hidden
       && ['midterm', 'both', null].includes(scope.scopeForTopic(s.id, t.id))));
-  const button = children(view.group(subject.id)).find((node) => node.props['aria-label']?.startsWith('เปิด Notes '));
-  const topic = subject.topics.find((t) => `เปิด Notes ${t.label}` === button.props['aria-label']);
+  const button = children(view.group(subject.id)).find((node) => node.props['aria-label']?.startsWith('เปิดสรุป '));
+  const topic = subject.topics.find((t) => `เปิดสรุป ${t.label}` === button.props['aria-label']);
   button.props.onClick();
   assert.deepEqual(view.navigation, [['subject', subject.id], ['topic', topic.id], ['view', 'notes']]);
   assert.deepEqual(view.saved, {});
+});
+
+test('a no to clearing a course keeps every tick', async () => {
+  const subject = curriculum.SUBJECTS_BY_YEAR[5].find((s) => s.id === 'milk-meat-hygiene');
+  const saved = Object.fromEntries(subject.topics.map((t) => [progress.topicProgressKey(subject.id, t.id), 100]));
+  const view = checklist({ saved, agrees: false });
+  await children(view.group(subject.id)).find((node) => node.type === 'button' && /ทั้งวิชา$/.test(node.props.children)).props.onClick();
+  assert.equal(view.asked.length, 1);
+  assert.deepEqual(view.saved, saved);
+});
+
+test('one course stands open: the one ticked last, and a tick never folds it', () => {
+  const opened = (view) => view.render().filter((node) => node.type === 'details' && node.props.open).length;
+  const openId = (view) => view.render().find((node) => node.type === 'li' && node.props['data-subject'] && node.props.children.props.open)?.props['data-subject'];
+  const year = curriculum.SUBJECTS_BY_YEAR[5];
+  const fresh = checklist();
+  assert.equal(opened(fresh), 1, 'a student with nothing ticked sees one list of topics, not all of them');
+  const first = openId(fresh);
+  const other = year.find((s) => s.id !== first && fresh.group(s.id) && s.topics.filter((t) => !t.hidden).length > 3);
+  const topicsOf = (id) => year.find((s) => s.id === id).topics.filter((t) => !t.hidden && ['midterm', 'both', null].includes(scope.scopeForTopic(id, t.id)));
+  const back = checklist({ saved: { [progress.topicProgressKey(first, topicsOf(first)[0].id)]: 100, [progress.topicProgressKey(other.id, topicsOf(other.id)[0].id)]: 200 } });
+  assert.equal(openId(back), other.id, 'the course ticked last is open');
+  back.buttons().find((node) => node.props['aria-label'] === `อ่านแล้ว ${topicsOf(first)[1].label}`).props.onClick();
+  assert.equal(openId(back), other.id, 'a tick elsewhere leaves the open course as it is');
 });

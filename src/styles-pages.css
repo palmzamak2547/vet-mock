@@ -1,0 +1,64 @@
+/* Pages that are a list: the years, the shares of each course's marks, the reading list. One card, rows with a line
+   between them, no box in a box. */
+.vmx-rows { list-style: none; margin: 0 0 var(--space-4); padding: 0; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); overflow: hidden; }
+.vmx-rows > li + li { border-top: 1px solid var(--clr-border); }
+
+/* The years */
+.vmx-years button { display: flex; align-items: center; gap: var(--space-3); width: 100%; padding: var(--space-3) var(--space-4); border: 0; background: none; color: var(--clr-ink); font: inherit; text-align: left; cursor: pointer; }
+.vmx-years button:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: -3px; }
+.vmx-years [aria-current="true"] { background: color-mix(in srgb, var(--clr-sage) 12%, transparent); }
+.vmx-year-mark { display: grid; justify-items: center; flex: 0 0 52px; padding: 6px 0 8px; border-radius: var(--r-md); background: var(--clr-surface-2); line-height: 1.2; }
+.vmx-year-mark small { font-size: 14px; line-height: 1.4; }
+.vmx-year-mark b { font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.vmx-years [aria-current="true"] .vmx-year-mark { background: var(--clr-ink); color: var(--clr-bg); }
+.vmx-year-words { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.vmx-year-words strong { font-size: 16px; line-height: 1.5; font-weight: 600; }
+.vmx-year-words span { font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-year-go { display: inline-flex; flex: none; color: var(--clr-ink-soft); }
+.vmx-year-go.is-on { transform: rotate(180deg); }
+.vmx-years [aria-current="true"] .vmx-year-go { color: var(--clr-sage-text); }
+@media (hover: hover) { .vmx-years button:not([aria-current="true"]):hover { background: color-mix(in srgb, var(--clr-ink) 5%, transparent); } }
+
+/* The shares of a course's marks: one bar that is the whole of them */
+.vmx-share { padding: var(--space-3) var(--space-4) var(--space-4); }
+.vmx-share h2 { margin: 0; font-size: 16px; }
+.vmx-share-bar { display: flex; gap: 2px; height: 14px; margin: var(--space-2) 0; border-radius: 7px; overflow: hidden; background: var(--clr-surface-2); }
+.vmx-share-bar i { flex: 0 0 auto; background: var(--share); }
+.vmx-share-parts { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
+.vmx-share-parts li { display: inline-flex; align-items: center; gap: 6px; }
+.vmx-share-parts li::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--share); }
+.vmx-share-parts [data-share].is-unsaid::before { background: none; box-shadow: inset 0 0 0 1.5px var(--clr-ink-soft); }
+.vmx-share-parts b { color: var(--clr-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.vmx-share-note { margin: 4px 0 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
+[data-share="midterm"] { --share: var(--clr-sage-text); }
+[data-share="final"] { --share: color-mix(in srgb, var(--clr-sage) 58%, var(--clr-surface)); }
+[data-share="work"] { --share: var(--clr-gold); }
+[data-share="free"] { --share: color-mix(in srgb, var(--clr-ink) 24%, var(--clr-surface)); }
+
+/* The reading list: a course opens and closes, its topics are lines */
+.vmx-rlist-sum { margin: 0 0 var(--space-4); }
+.vmx-rlist-sum p { margin: 0 0 var(--space-2); font-size: 16px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.vmx-rlist-bar { height: 6px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--clr-ink) 10%, transparent); }
+.vmx-rlist-bar i { display: block; height: 100%; background: var(--clr-sage); }
+.vmx-rlist summary { display: flex; align-items: center; gap: var(--space-3); min-height: 64px; padding: var(--space-2) var(--space-4); list-style: none; cursor: pointer; box-sizing: border-box; }
+.vmx-rlist summary::-webkit-details-marker { display: none; }
+.vmx-rlist summary:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: -3px; border-radius: var(--r-lg); }
+.vmx-rlist-ring { flex: none; width: 32px; height: 32px; }
+.vmx-rlist-ring circle { fill: none; stroke-width: 4; }
+.vmx-rlist-name { flex: 1; min-width: 0; display: grid; }
+.vmx-rlist-name strong { font-size: 16px; line-height: 1.5; font-weight: 600; }
+.vmx-rlist-name span { font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-rlist-topics { list-style: none; margin: 0; padding: 0 0 var(--space-2); }
+.vmx-rlist-topics > li { display: flex; align-items: stretch; padding: 0 var(--space-2) 0 var(--space-4); }
+.vmx-rlist-topics > li + li { box-shadow: 0 -1px 0 color-mix(in srgb, var(--clr-ink) 8%, transparent); }
+.vmx-rlist-topics button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.vmx-rlist-tick { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-3); min-height: 52px; padding: 8px 0; text-align: left; }
+.vmx-rlist-box { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border: 2px solid var(--clr-ink-soft); border-radius: 7px; box-sizing: border-box; color: transparent; }
+[aria-pressed="true"] > .vmx-rlist-box { border-color: var(--clr-sage-text); background: var(--clr-sage-text); color: var(--clr-bg); }
+.vmx-rlist-topic { display: grid; min-width: 0; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.vmx-rlist-topic span { font-size: 14px; color: var(--clr-ink-soft); }
+[aria-pressed="true"] > .vmx-rlist-topic { color: var(--clr-ink-soft); }
+.vmx-rlist-note { display: grid; place-items: center; flex: 0 0 48px; min-height: var(--touch-min); color: var(--clr-sage-text); }
+.vmx-rlist-all { display: flex; justify-content: flex-end; padding: 0 var(--space-2) var(--space-2); }
+.vmx-rlist-all button { min-height: var(--touch-min); padding: 0 12px; border-radius: var(--r-md); color: var(--clr-sage-text); font-size: 14px; font-weight: 600; }
+@media (hover: hover) { .vmx-rlist summary:hover, .vmx-rlist-topics button:hover, .vmx-rlist-all button:hover { background: color-mix(in srgb, var(--clr-ink) 5%, transparent); } }

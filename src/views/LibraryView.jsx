@@ -96,13 +96,8 @@ const gridStyle = {
   gap: 12,
 };
 
-const mono = { fontFamily: 'var(--vmx-mono)' };
-
 function subjectName(id) {
   return subjectMeta(id)?.name || id || 'ไม่ระบุวิชา';
-}
-function subjectIcon(id) {
-  return subjectMeta(id)?.icon || '📄';
 }
 
 // ── Card ──────────────────────────────────────────────────────────────────
@@ -953,9 +948,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
                         font: 'inherit', fontSize: 15, fontWeight: 600, textAlign: 'left',
                       }}
                     >
-                      <span aria-hidden="true" style={{ ...mono, fontSize: 12, color: 'var(--clr-ink-soft)' }}>
-                        {open ? '▾' : '▸'}
-                      </span>
+                      <span className="vmx-turn" aria-hidden="true" />
                       <span>{yearLabel}</span>
                       <span className="vmx-lib-year-count">
                         {group.count} ไฟล์, {group.subjects.length} วิชา
@@ -990,7 +983,6 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
                                 aria-expanded={subjectIsOpen}
                                 onClick={() => toggleSubject(group.year, sg, group.subjects.length)}
                               >
-                                <span aria-hidden="true" className="vmx-lib-subject-icon">{subjectIcon(sg.subject)}</span>
                                 <span className="vmx-lib-subject-text">
                                   <span className="vmx-lib-subject-name">{subjectName(sg.subject)}</span>
                                   {(code || sg.semester != null) && (
@@ -1000,7 +992,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
                                   )}
                                 </span>
                                 <span className="vmx-lib-subject-count">{sg.count} ไฟล์</span>
-                                <span aria-hidden="true" className="vmx-lib-subject-chevron">{subjectIsOpen ? '▾' : '▸'}</span>
+                                <span className="vmx-turn" aria-hidden="true" />
                               </button>
                             </h3>
                             {shown.length > 0 && (

@@ -118,7 +118,7 @@ test("a page's own way home finds Home where it was left", async ({ page }) => {
   const was = await at();
   await about.click();
   await expect(page).toHaveURL(/\/app\/about$/);
-  await main(page).getByRole('button', { name: /หน้าแรก/ }).first().click();
+  await page.locator('.vmx-header').getByRole('button', { name: 'หน้าแรก', exact: true }).click();
   await expect.poll(at).toBe(was);
   await settled(page);
   expect(await at()).toBe(was);
@@ -202,6 +202,8 @@ test('a reload keeps the notes on their topic, and the profile', async ({ page }
   await main(page).getByRole('button', { name: /^สรุป/ }).nth(1).click();
   const heading = main(page).getByRole('heading', { level: 1 });
   await expect.poll(() => page.evaluate(() => window.history.state.vmxNotesTopic)).toBeTruthy();
+  // The page stands before its notes have arrived: the words to compare are the notes' own.
+  await expect(heading).not.toHaveText('กำลังเปิดโน้ต');
   const [topic, words] = [await page.evaluate(() => window.history.state.vmxNotesTopic), await heading.innerText()];
   await page.reload();
   await expect(heading).toHaveText(words);

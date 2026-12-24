@@ -210,8 +210,8 @@ test('the source line arrives with the key, one row: icon, line, "ดูเต�
   assert.equal(button(after).props['aria-disabled'], undefined);
   assert.equal(button(after).props['aria-expanded'], false);
   assert.equal(button(after).props.className, 'vmx-qsource-toggle');
-  assert.equal(button(after).props.children.filter((n) => n?.type === 'span').length, 2);
-  assert.match(after.text, /^ที่มา: Master 86 p6 \(Cysteine \+ Tyrosine semi-essential\) ▾ ดูเต็ม$/);
+  assert.equal(button(after).props.children.filter((n) => n?.type === 'span').length, 3);
+  assert.match(after.text, /^ที่มา: Master 86 p6 \(Cysteine \+ Tyrosine semi-essential\) ?ดูเต็ม$/);
   // The wait hint (the caution chip still uses it) and every kind's wording: plain Thai, no middle dot.
   for (const words of [SOURCE_LINE_WAIT, ...Object.values(SOURCE_KIND_LABEL)]) assert.ok(!words.includes('·'), words);
 });

@@ -261,7 +261,7 @@ export function buildPhaseStats({ phase, history = [], srCards = {}, bookmarks =
   // Pretty-label index for strongest/weakest
   const subjMap = {};
   for (const s of subjects || []) {
-    if (s?.id) subjMap[s.id] = { name: s.name || s.id, icon: s.icon || '📚' };
+    if (s?.id) subjMap[s.id] = { name: s.name || s.id };
   }
 
   const scoped = historyInPhase(phase, history);
@@ -337,7 +337,6 @@ export function buildPhaseStats({ phase, history = [], srCards = {}, bookmarks =
     .map(([id, v]) => ({
       id,
       name: subjMap[id]?.name || id,
-      icon: subjMap[id]?.icon || '📚',
       total: v.total,
       correct: v.correct,
       pct: Math.round((v.correct / v.total) * 100),

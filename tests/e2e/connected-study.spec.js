@@ -189,17 +189,17 @@ test.describe('connected study experience', () => {
     page.on('pageerror', (error) => pageErrors.push(error.message));
 
     await page.goto('/app/year', { waitUntil: 'domcontentloaded' });
-    const liveLabels = YEARS.filter((y) => !y.scaffold).map((y) => y.label);
-    const liveYearCopy = liveLabels.length > 1
-      ? `${liveLabels.slice(0, -1).join(', ')} และ ${liveLabels[liveLabels.length - 1]}`
-      : liveLabels[0];
-    await expect(page.getByText(`${liveYearCopy} เปิดให้ฝึกแล้ว`)).toBeVisible();
+    // Each year says what it holds, and a year with nothing to practise says so instead.
+    for (const y of YEARS) {
+      const row = page.getByRole('button', { name: new RegExp(`^${y.label} `) });
+      await expect(row).toHaveText(y.scaffold ? /กำลังเตรียมเนื้อหา|เรียนตามรอบฝึกงาน/ : /[\d,]+ ข้อ ใน \d+ วิชา/);
+    }
 
     // The timetable names the paper (the final: year 5 sat its last midterm at
     // 11:30 on the pinned day), so the year goes straight to Home with it and
     // Home says so beside เปลี่ยน (decide.js, phase.firstRun). This journey
     // opens ระบาดวิทยา, which sits no midterm at all.
-    await page.getByRole('button', { name: /ปี 5 LIVE/ }).click();
+    await page.getByRole('button', { name: /^ปี 5 / }).click();
     await expect(page.locator('.vmx-subject-scope-why')).toHaveText('ตามตารางสอบ');
     await expect(page.getByRole('button', { name: 'เปลี่ยนช่วงสอบ', exact: true })).toBeVisible();
     const epidemiology = page.locator('.vmx-subject-card').filter({ hasText: /ระบาดวิทยา/ }).first();

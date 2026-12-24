@@ -296,10 +296,6 @@ export default function ReviewQueueView({ goHome, setView, user }) {
           ))}
         </div>
       )}
-
-      <div className="vmx-btn-row" style={{ marginTop: 8 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
-      </div>
     </>
   );
 }
@@ -424,7 +420,7 @@ function SubmissionCard({ submission, currentUserId, onVoted, onRefreshRequested
       {/* Subject + topic + difficulty */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
         {subject && (
-          <span style={chipStyle}>{subject.icon} {subject.name}</span>
+          <span style={chipStyle}>{subject.name}</span>
         )}
         {topic && (
           <span style={{ ...chipStyle, background: 'var(--clr-bg)' }}>{topic.label}</span>

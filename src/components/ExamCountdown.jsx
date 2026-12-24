@@ -34,6 +34,7 @@ import { useEffect, useRef, useState } from 'react';
 import { fmtThaiDate, msUntilExam } from '../data/schedule.js';
 import { examEndMs, splitCountdown } from '../lib/exam-countdown.js';
 import { SettledDigits } from './DigitRoll.jsx';
+import NavIcon from './NavIcon.jsx';
 
 const DOW = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
 const startTime = (exam) => (exam.time || '').split('-')[0].trim();
@@ -164,7 +165,7 @@ export default function ExamCountdown({ window: w, subjects = [], onOpenSchedule
               {c.exams.length
                 ? c.exams.map((e) => (
                   <span key={e.id} className="vmx-countdown-pill" style={{ '--exam-color': e.color }}>
-                    {c.done ? '✓' : e.icon}
+                    {c.done && <NavIcon name="check" size={14} />}
                   </span>
                 ))
                 : <span className="vmx-countdown-dot" />}

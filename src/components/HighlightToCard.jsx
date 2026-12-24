@@ -410,7 +410,7 @@ export default function HighlightToCard() {
                     <option value="">— ไม่ระบุ —</option>
                     {subjectOptions.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.icon ? `${s.icon} ` : ''}{s.name}
+                        {s.name}
                       </option>
                     ))}
                   </select>

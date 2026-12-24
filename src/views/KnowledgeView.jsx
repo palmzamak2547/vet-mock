@@ -552,7 +552,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
                       onClick={() => toggleSubject(subjectId, !open)}
                     >
                       {label}
-                      <span aria-hidden="true" className="vmx-wiki-subject-chevron">{open ? '▾' : '▸'}</span>
+                      <span className="vmx-turn" aria-hidden="true" />
                     </button>
                   )}
                 </h3>
@@ -617,7 +617,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
                     {subjectMeta(id)?.code && <span className="vmx-wiki-subject-code">{subjectMeta(id).code}</span>}
                   </span>
                   <span className="vmx-wiki-subject-count">{year ? `ปี ${year}` : ''}</span>
-                  <span aria-hidden="true" className="vmx-wiki-subject-chevron">→</span>
+                  <span aria-hidden="true" className="vmx-wiki-subject-go">→</span>
                 </button>
               </li>
             ))}
@@ -1185,7 +1185,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
                 <h2>
                   <button type="button" className="vw-toc-toggle" aria-expanded={tocOpen} onClick={() => setTocOpen((v) => !v)}>
                     สารบัญ {sections.length} หัวข้อย่อย
-                    <span aria-hidden="true">{tocOpen ? '▾' : '▸'}</span>
+                    <span className="vmx-turn" aria-hidden="true" />
                   </button>
                 </h2>
               </div>

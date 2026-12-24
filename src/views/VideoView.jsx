@@ -650,7 +650,7 @@ export default function VideoView({ goHome, initialSubject = null, selectedYear 
       <div className="vmx-hero">
         <h1>คลิป<em>ย้อนหลัง</em></h1>
         <p>
-          คลิปจากช่อง <a href="https://www.youtube.com/@dai.1387" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-sage-text)' }}>Dai (@dai.1387)</a> และอื่นๆ — กดเข้าไปเพื่อเลือกคลิปในเพลย์ลิสต์ได้
+          คลิปจากช่อง <a href="https://www.youtube.com/@dai.1387" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-sage-text)' }}>Dai (@dai.1387)</a> และช่องอื่นๆ แตะการ์ดเพื่อเลือกคลิปในเพลย์ลิสต์
           {watchedCount > 0 && <>, ดูแล้ว <strong>{watchedCount}</strong> คลิป</>}
         </p>
       </div>
@@ -714,7 +714,7 @@ export default function VideoView({ goHome, initialSubject = null, selectedYear 
                         before the count ('ระบาดวิทยา2'); the margin puts
                         the gap back. No opacity: a dimmed count falls
                         below AA contrast. */}
-                    {s.icon} {s.name} <span style={{ marginLeft: 6, fontSize: 14 }}>{count}</span>
+                    {s.name} <span style={{ marginLeft: 6, fontSize: 14 }}>{count}</span>
                   </button>
                 );
               })}
@@ -750,7 +750,7 @@ export default function VideoView({ goHome, initialSubject = null, selectedYear 
                   onClick={() => setOtherYearsOpen(!showOther)}
                 >
                   <span>{showOther ? 'ซ่อนวิชาปีอื่น' : `วิชาปีอื่น ${otherCount} วิชา`}</span>
-                  <span aria-hidden="true">{showOther ? '▴' : '▾'}</span>
+                  <span className="vmx-turn" aria-hidden="true" />
                 </button>
                 <div id="vmx-video-other-years" hidden={!showOther}>
                   {showOther && otherGroups.map(renderGroup)}
@@ -767,7 +767,7 @@ export default function VideoView({ goHome, initialSubject = null, selectedYear 
       {playing && <PlayerModal key={playing.url} video={playing} onClose={closePlayer} watched={watched} markWatched={markWatched} />}
 
       {filtered.length === 0 ? (
-        <div className="vmx-empty">ยังไม่มีคลิปในวิชานี้ — กด "เพิ่มคลิป" เพื่อเพิ่ม</div>
+        <div className="vmx-empty">ยังไม่มีคลิปในวิชานี้ เพิ่มเองได้ด้วยปุ่มเพิ่มคลิป</div>
       ) : (
         <div className="vmx-video-grid">
           {filteredKeys.map(({ v, key }) => (
@@ -787,12 +787,21 @@ export default function VideoView({ goHome, initialSubject = null, selectedYear 
         <strong>หมายเหตุ:</strong> คลิปเหล่านี้เป็นของเจ้าของช่องบน YouTube ต้นฉบับ ไม่ใช่ผลงานของ VetMock<br/>
         คลิปที่เพิ่มเองและประวัติการดูเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น
       </div>
-
-      <div className="vmx-btn-row" style={{ marginTop: 24 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
-      </div>
     </>
   );
+}
+
+/** What a card calls its clip. The library names a set "course — author" or "course — what it is": the course and the
+ *  author have lines of their own on the card, so each is said once. A clip a student added keeps the words they typed. */
+export function clipWords(video) {
+  const course = SUBJECTS.find((s) => s.id === video.subject)?.name || '';
+  const [, name, tail] = (!video.custom && video.author && video.topic?.match(/^(.*?) — ([^—]*)$/)) || [];
+  if (!name) return { course, title: video.topic };
+  const said = name.replaceAll(' — ', ', ');
+  if (!video.author.startsWith(tail)) return { course, title: said === course ? tail : `${said}, ${tail}` };
+  // The author's one set for the course is the course.
+  const sets = VIDEO_LIBRARY.filter((v) => v.subject === video.subject && v.author === video.author).length;
+  return sets === 1 ? { course: '', title: course || said } : { course, title: said };
 }
 
 // ============================================================
@@ -804,6 +813,7 @@ function VideoCard({ video, onPlay, onEdit, onDelete, watched }) {
   const isChannel = isChannelUrl(video.url) && !getVideoId(video.url) && !getPlaylistId(video.url);
   const videoId = getVideoId(video.url);
   const isWatched = videoId && watched[videoId];
+  const { course, title } = clipWords(video);
 
   return (
     <div className="vmx-video-card">
@@ -812,11 +822,11 @@ function VideoCard({ video, onPlay, onEdit, onDelete, watched }) {
       <button type="button" onClick={onPlay} className="vmx-video-card-open">
         <ThumbnailWithPlayOverlay video={video} subject={subject} playlist={playlist} isChannel={isChannel} />
         <div className="vmx-video-card-body">
-          <div className="vmx-kicker" style={{ color: subjectText(subject?.color), marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            <span>{subject?.icon} {subject?.name}</span>
-            {isWatched && <span title="ดูแล้ว" style={{ color: 'var(--clr-sage-text)' }}>✓ ดูแล้ว</span>}
-          </div>
-          <div className="vmx-video-card-title">{video.topic}</div>
+          {(course || isWatched) && <div className="vmx-kicker" style={{ color: subjectText(subject?.color), marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            {course && <span>{course}</span>}
+            {isWatched && <span className="vmx-video-seen"><NavIcon name="check" size={14} />ดูแล้ว</span>}
+          </div>}
+          <div className="vmx-video-card-title">{title}</div>
           {video.author && <div className="vmx-video-card-author">โดย {video.author.replace(/ (?=[^()]*\))/g, '\u00a0')}</div>}
         </div>
       </button>
@@ -825,11 +835,11 @@ function VideoCard({ video, onPlay, onEdit, onDelete, watched }) {
         <div className="vmx-video-card-actions">
           {onEdit && (
             <button type="button" className="vmx-video-card-action" aria-label={`แก้ไขคลิป ${video.topic}`}
-              onClick={(e) => { e.stopPropagation(); onEdit(); }}><span aria-hidden="true">✏️</span></button>
+              onClick={(e) => { e.stopPropagation(); onEdit(); }}><NavIcon name="pen" size={18} /></button>
           )}
           {onDelete && (
             <button type="button" className="vmx-video-card-action" aria-label={`ลบคลิป ${video.topic}`}
-              onClick={(e) => { e.stopPropagation(); onDelete(); }}><span aria-hidden="true">🗑</span></button>
+              onClick={(e) => { e.stopPropagation(); onDelete(); }}><NavIcon name="trash" size={18} /></button>
           )}
         </div>
       )}
@@ -1341,7 +1351,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
         {/* Header bar */}
         <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--clr-border)', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 200 }}>
-            <h2 id="vmx-player-title" style={{ margin: 0, fontSize: 17, fontFamily: 'var(--vmx-display)', fontWeight: 600 }}>{video.topic}</h2>
+            <h2 id="vmx-player-title" style={{ margin: 0, fontSize: 17, fontFamily: 'var(--vmx-display)', fontWeight: 600 }}>{clipWords(video).title}</h2>
             {playlistItems.length > 0 && (
               <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)', marginTop: 2 }}>
                 {playlistItems.length} คลิป
@@ -1693,7 +1703,7 @@ function AddEditModal({ form, setForm, save, onClose, editing }) {
           <label htmlFor="vmx-video-subject">วิชา</label>
           <select id="vmx-video-subject" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })}>
             {SUBJECTS.filter((s) => s.id !== 'all').map((s) => (
-              <option key={s.id} value={s.id}>{s.icon} {s.name}</option>
+              <option key={s.id} value={s.id}>{s.name}</option>
             ))}
           </select>
         </div>

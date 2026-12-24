@@ -133,8 +133,8 @@ test('the folded notes row carries the same open marker as the empty-topics row 
   const css = read('src/styles.css');
   const view = read('src/views/TopicSelectView.jsx');
   assert.match(view, /<details className="vmx-topic-prov">/);
-  assert.match(view, /\{showEmptyTopics \? '▾' : '▸'\}/, 'the empty-topics row draws ▸ closed and ▾ open');
-  assert.match(css, /\.vmx-topic-prov > summary::before \{ content: "\\25B8"; \}/, 'closed: ▸');
-  assert.match(css, /\.vmx-topic-prov\[open\] > summary::before \{ content: "\\25BE"; \}/, 'open: ▾');
+  assert.match(view, /aria-expanded=\{showEmptyTopics\}[\s\S]{0,40}<span className="vmx-turn" aria-hidden="true" \/>/, 'the empty-topics row draws the shared mark');
+  assert.match(css, /\.vmx-turn, \.vmx-topic-prov > summary::before, [^{]*\{ content: "";/, 'closed: one rule draws both');
+  assert.match(css, /details\[open\] > summary > \.vmx-turn, \.vmx-topic-prov\[open\] > summary::before[,\s]/, 'open: one rule turns both');
   assert.match(css, /\.vmx-topic-prov > summary::-webkit-details-marker \{ display: none; \}/, 'no second marker in Safari');
 });

@@ -1360,13 +1360,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-countdown-day.is-weekend .vmx-countdown-daynum { color: var(--clr-ink-soft); }
 .vmx-countdown-day.is-today .vmx-countdown-daynum { background: var(--clr-sage); color: var(--clr-sage-on); font-weight: 700; }
 .vmx-countdown-dot { width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: var(--clr-border); }
-.vmx-countdown-pill {
-  width: 26px; height: 22px; border-radius: 7px; display: grid; place-items: center;
-  font-size: 14px; line-height: 1;
-  background: color-mix(in srgb, var(--exam-color) 16%, var(--clr-surface));
-  box-shadow: inset 0 0 0 1.5px var(--exam-color);
-}
-.vmx-countdown-day.is-done .vmx-countdown-pill { color: var(--clr-sage-text); font-size: 14px; font-weight: 700; opacity: 0.55; }
+/* A paper is a bar in its course's colour, a paper sat is a tick: the day above it and the line beside it say which. */
+.vmx-countdown-pill { width: 22px; height: 8px; margin-top: 7px; border-radius: 4px; background: var(--exam-color); }
+.vmx-countdown-pill + .vmx-countdown-pill { margin-top: 0; }
+.vmx-countdown-day.is-done .vmx-countdown-pill { display: grid; place-items: center; height: 14px; margin-top: 4px; background: none; color: var(--clr-sage-text); }
 .vmx-countdown-strip:hover .vmx-countdown-day.is-exam:not(.is-done) .vmx-countdown-pill { transform: translateY(-1px); }
 .vmx-countdown-pill { transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
 
@@ -1895,8 +1892,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-topic-prov > summary { min-height: var(--touch-min, 44px); display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; font-weight: 600; color: var(--clr-ink); }
 /* The same open marker as the empty-topics row under it (TopicSelectView): a flex summary draws none of its own. */
 .vmx-topic-prov > summary::-webkit-details-marker { display: none; }
-.vmx-topic-prov > summary::before { content: "\25B8"; }
-.vmx-topic-prov[open] > summary::before { content: "\25BE"; }
+/* The one mark of a thing that opens in place: down when shut, up when open. Stands in the button (aria-expanded) or
+   the summary it belongs to, drawn in the colour of its words. */
+.vmx-turn, .vmx-topic-prov > summary::before, .vmx-other-options > summary::after, .vw-refs > summary::after { content: ""; display: inline-block; flex: 0 0 auto; width: 7px; height: 7px; margin: 0 3px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform var(--dur) var(--ease-out); }
+[aria-expanded="true"] > .vmx-turn, details[open] > summary > .vmx-turn, .vmx-topic-prov[open] > summary::before, :is(.vmx-other-options, .vw-refs)[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+@media (prefers-reduced-motion: reduce) { .vmx-turn, .vmx-topic-prov > summary::before, .vmx-other-options > summary::after, .vw-refs > summary::after { transition: none; } }
 .vmx-topic-prov ul { margin: 0 0 8px; padding-left: 18px; }
 .vmx-topic-prov li { margin-bottom: 6px; overflow-wrap: anywhere; }
 .vmx-topic-prov b { color: var(--clr-ink); font-weight: 600; margin-right: 6px; }
@@ -1931,6 +1931,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   gap: 6px;
 }
 .vmx-topic-action:hover { background: var(--clr-surface-2); color: var(--clr-ink); }
+.vmx-topic-who { padding: 11px 8px; font-size: 14px; color: var(--clr-ink-soft); overflow-wrap: anywhere; }
 @media (max-width: 700px) {
   .vmx-topic-grid { grid-template-columns: 1fr; }
   .vmx-subject-card .sub { display: none; }
@@ -5009,8 +5010,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
   cursor: pointer; color: var(--clr-sage-text); font-weight: 600; list-style: none;
 }
 .vmx-other-options > summary::-webkit-details-marker { display: none; }
-.vmx-other-options > summary::after { content: '▾'; margin-left: auto; }
-.vmx-other-options[open] > summary::after { content: '▴'; }
+.vmx-other-options > summary::after { margin-left: auto; }
 .vmx-other-options > summary:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: 2px; border-radius: var(--r-sm); }
 /* The เหตุผล read-aloud: a real 44px button (the touch floor, STABILITY.md §1:
    no pseudo-element hit areas) that draws a 32px circle inside it. */
@@ -7342,7 +7342,7 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-lib-subject-heading { margin: 0; font: inherit; }
 .vmx-lib-subject-toggle {
   width: 100%; min-height: var(--touch-min); display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-2) var(--space-3);
+  grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-2) var(--space-3);
   padding: var(--space-2) 0; border: 0; border-bottom: 1px solid var(--clr-border);
   background: none; color: var(--clr-ink); font: inherit; text-align: start; cursor: pointer;
 }
@@ -7350,7 +7350,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-lib-subject-name { font-size: var(--text-base); font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
 .vmx-lib-subject-meta { font-size: var(--text-sm); color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 .vmx-lib-subject-count { font-size: var(--text-sm); color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.vmx-lib-subject-chevron { font-size: var(--text-sm); color: var(--clr-ink-soft); }
 .vmx-lib-subject > .vmx-stagger { margin-top: var(--space-3); }
 .vmx-lib-capped { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
 .vmx-lib-capped p { margin: 0; flex: 1 1 16em; font-size: var(--text-sm); color: var(--clr-ink-soft); }
@@ -7373,6 +7372,7 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
    folded); the topics under it are unchanged. */
 .vmx-wiki-subject { margin-bottom: var(--space-3); }
 .vmx-wiki-subject-heading { margin: 0 0 var(--space-2); font: inherit; }
+.vmx-wiki-subject-go { font-size: var(--text-sm); color: var(--clr-ink-soft); }
 .vmx-wiki-subject-row {
   width: 100%; min-height: var(--touch-min); display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-2) 0;
@@ -7383,7 +7383,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-wiki-subject-name { font-family: var(--vmx-display); font-size: 17px; font-weight: 700; }
 .vmx-wiki-subject-code { font-family: var(--vmx-mono); font-size: var(--text-xs); color: var(--clr-ink-soft); }
 .vmx-wiki-subject-count { font-size: var(--text-sm); white-space: nowrap; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
-.vmx-wiki-subject-chevron { font-size: var(--text-sm); color: var(--clr-ink-soft); }
 /* VetWiki article. */
 .vmx-wiki-toc { scroll-margin-top: var(--space-4); }
 .vmx-wiki-toc:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
@@ -7428,7 +7427,7 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-video-other-toggle {
   display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min);
   margin: 0 0 var(--space-3); padding: 0 var(--space-4);
-  border: 1px dashed var(--clr-border); border-radius: var(--r-pill);
+  border: 1px solid var(--clr-border); border-radius: var(--r-pill);
   background: none; color: var(--clr-ink-soft); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer;
 }
 .vmx-video-other-toggle:hover { border-color: var(--clr-ink); color: var(--clr-ink); }
@@ -7449,8 +7448,9 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-video-play { width: 56px; height: 56px; }
 .vmx-video-thumb-glyph { line-height: 0; }
 .vmx-video-card-body { padding: 14px; min-width: 0; }
-.vmx-video-card-title { font-family: var(--vmx-display); font-weight: 600; font-size: 15px; margin-bottom: var(--space-1); line-height: var(--lh-heading); overflow-wrap: anywhere; }
-.vmx-video-card-author { font-size: var(--text-sm); color: var(--clr-ink-soft); font-style: italic; }
+.vmx-video-card-title { font-weight: 600; font-size: 15px; margin-bottom: var(--space-1); line-height: var(--lh-heading); overflow-wrap: anywhere; }
+.vmx-video-card-author { font-size: var(--text-sm); color: var(--clr-ink-soft); }
+.vmx-video-seen { display: inline-flex; align-items: center; gap: 4px; color: var(--clr-sage-text); }
 .vmx-video-card-actions { position: absolute; top: var(--space-2); right: var(--space-2); display: flex; gap: var(--space-1); }
 /* Edit and delete were 28px emoji buttons with no name a screen reader
    could say; 44px now, named after the clip they act on. */
