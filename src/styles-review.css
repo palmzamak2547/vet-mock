@@ -53,6 +53,14 @@
 .vmx-srs-stats .vmx-stat-card:nth-child(2) .vmx-stat-num { color: var(--clr-sage-text); }
 .vmx-srs-stats .vmx-stat-card:nth-child(3) .vmx-stat-num { color: var(--clr-gold-text); }
 
+/* AnkiButton (components/AnkiButton.jsx): the button, and under it what happened. */
+.vmx-anki { display: grid; justify-items: start; gap: 6px; margin: 0 0 16px; }
+.vmx-anki.is-pending { min-height: 44px; }
+.vmx-anki-go { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.vmx-anki-go img { flex: none; }
+.vmx-anki-said { margin: 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
+.vmx-anki-said:not(:has(span:not(:empty))) { display: none; }
+
 /* Pinboard: the bookmarked questions, counted apart from the pins. */
 .vmx-pin-saved {
   display: flex;

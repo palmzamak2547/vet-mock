@@ -29,6 +29,7 @@ const VIEW_TO_PATH = Object.freeze({
   atlas: '/app/atlas',
   faculty: '/app/faculty',
   'account-settings': '/app/account',
+  'connect-apps': '/app/connect',
   'offline-game': '/app/game',
   mochi: '/app/mochi',
   pomodoro: '/app/focus',

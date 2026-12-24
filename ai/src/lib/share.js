@@ -3,10 +3,11 @@
 // ============================================================
 // Every target here works without signing in to anything: LINE takes text
 // through its share URL; Notion and Google Docs get a clipboard copy (markdown
-// or rich text) and a fresh page to paste into; Anki imports a tab-separated
-// file of real bank questions; calendars get review reminders. Pure builders,
-// so the strings can be tested without a browser.
+// or rich text) and a fresh page to paste into; Anki gets a deck of real bank
+// questions; calendars get review reminders. Pure builders, so the strings can
+// be tested without a browser.
 
+import { handFile } from '../../../src/lib/family/hand-file.js';
 
 const SITE = 'https://ai.vetmock.com';
 
@@ -120,17 +121,28 @@ export function htmlWithSources(question, answerHtml, sources = [], files = [], 
   return `<h2>${esc(question.trim())}</h2>${answerHtml}${note}${src}${fl}<p><em>จาก ${SITE}</em></p>`;
 }
 
-/** Anki "Basic" notes, tab separated, one per line; tabs and newlines inside a
- *  field become spaces and <br> (Anki reads HTML in fields). */
-export function ankiTsv(questions) {
-  const f = (s) => esc(String(s ?? '')).replace(/\t/g, ' ').replace(/\r?\n/g, '<br>');
-  const lines = ['#separator:tab', '#html:true', '#tags:vetmock'];
-  for (const q of questions) {
-    const front = `${f(q.stem)}<br><br>${q.options.map((o, i) => `${String.fromCharCode(65 + i)}. ${f(o)}`).join('<br>')}`;
-    const back = `${String.fromCharCode(65 + q.answer)}. ${f(q.options[q.answer])}${q.explain ? `<br><br>${f(q.explain)}` : ''}`;
-    lines.push(`${front}\t${back}`);
-  }
-  return `${lines.join('\n')}\n`;
+/**
+ * The bank questions of an answer as an Anki deck (src/lib/family/apkg.js): one tap opens it in Anki on a
+ * phone, a tablet or a computer. A card has the id it has when it is sent from vetmock.com, so the same
+ * question sent from both places is one card. (An answer kept from before the card carried its `key` has only
+ * the course's name, and makes a card of its own.)
+ */
+export async function ankiFile(questions) {
+  const { apkgFile, optionRow } = await import('../../../src/lib/family/apkg.js');
+  const f = (s) => esc(String(s ?? '')).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/\r?\n/g, '<br>');
+  const letter = (i) => String.fromCharCode(65 + i);
+  return apkgFile('vetmock-ai', {
+    deck: 'VetMock AI',
+    cards: questions.map((q) => ({
+      id: q.key || `${q.subject || ''}:${q.id}`,
+      question: f(q.stem),
+      options: q.options.map((o, i) => optionRow(letter(i), f(o))).join(''),
+      answer: `${letter(q.answer)}. ${f(q.options[q.answer])}`,
+      explanation: q.explain ? f(q.explain) : '',
+      link: q.url ? `<a href="${esc(q.url)}">เปิดใน VetMock</a>` : '',
+      tags: ['vetmock', q.subject].filter(Boolean),
+    })),
+  });
 }
 
 const utc = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -183,16 +195,8 @@ export function icsFile(title, details, starts, minutes = 30, now = new Date()) 
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//VetMock//AI//TH', 'CALSCALE:GREGORIAN', ...events, 'END:VCALENDAR', ''].join('\r\n');
 }
 
-export function download(name, text, type) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-}
+/** A file made here, handed to the app it is for: the share sheet on a phone, a download on a computer. */
+export { handFile as giveFile };
 
 export async function copyRich(html, plain) {
   if (window.ClipboardItem && navigator.clipboard?.write) {

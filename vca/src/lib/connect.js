@@ -2,6 +2,7 @@
 // Facebook and X on a desk), Google Calendar and any .ics calendar, and the flashcard and
 // spreadsheet apps a set can be exported to (Anki, Quizlet, Google Sheets, Notion).
 
+import { saveBlob } from '@vetmock/lib/family/hand-file.js';
 import { FORMAT, SOURCES, allDay, roundCalendar } from '../data/exam.js';
 import { questionPath } from './twin.js';
 import { LETTERS } from './format.js';
@@ -61,14 +62,7 @@ export async function copyText(text) {
 
 /** Save text as a file the browser downloads. */
 export function saveFile(name, text, type = 'text/plain;charset=utf-8') {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  saveBlob(new Blob([text], { type }), name);
 }
 
 // ── calendars ─────────────────────────────────────────────────────────────────────────────────
@@ -119,23 +113,36 @@ export function exportRows(items) {
     const stem = path ? `${plain(q.q)} (ดูภาพที่ ${siteUrl(path)})` : plain(q.q);
     return {
       id: q.id, domain: domainName, stem, options: shown.map(plain),
+      key: `vca:${q.id}`, image: q.image && q.image.startsWith('/') ? q.image : '', link: siteUrl(questionPath(q.domain, q.id) || '/'), bare: plain(q.q),
       letter: LETTERS[row], answer: plain(q.options[q.answer]), explain: plain(cleanExplain(q.explain).map((s) => s.text).join(' ')), source: plain(q.source),
     };
   });
 }
 
 /**
- * Anki's text import: tab-separated, HTML allowed, a header that tells Anki so, and tags.
- * File > Import in Anki reads it as Basic notes (front: question, back: answer and why).
+ * The rows as an Anki deck (@vetmock/lib/family/apkg.js): one tap opens it in Anki on a phone, a tablet or a
+ * computer. A figure goes inside the deck; one that cannot be fetched keeps its address.
  */
-export function toAnki(rows) {
-  const tag = (s) => String(s).replace(/\s+/g, '_');
-  const lines = rows.map((r) => {
-    const front = `${esc(r.stem)}<ol type="A">${r.options.map((o) => `<li>${esc(o)}</li>`).join('')}</ol>`;
-    const back = `<b>${r.letter}. ${esc(r.answer)}</b>${r.explain ? `<br><br>${esc(r.explain)}` : ''}${r.source ? `<br><br><small>${esc(r.source)}</small>` : ''}`;
-    return [front, back, `VetMockVCA ${tag(r.domain)}`].map((f) => f.replace(/\t/g, ' ')).join('\t');
-  });
-  return ['#separator:tab', '#html:true', '#tags column:3', ...lines].join('\n') + '\n';
+export async function ankiFile(rows, name) {
+  const { apkgFile, optionRow, pictureBytes, pictureName } = await import('@vetmock/lib/family/apkg.js');
+  const media = [];
+  const cards = await Promise.all(rows.map(async (r) => {
+    let src = r.image && siteUrl(r.image);
+    const bytes = r.image && await pictureBytes(r.image);
+    if (bytes) { src = pictureName(r.image); if (!media.some((m) => m.name === src)) media.push({ name: src, bytes }); }
+    return {
+      id: r.key,
+      question: esc(r.bare),
+      context: src ? `<img src="${src}">` : '',
+      options: r.options.map((o, i) => optionRow(LETTERS[i], esc(o))).join(''),
+      answer: `${r.letter}. ${esc(r.answer)}`,
+      explanation: [esc(r.explain), r.source && `<small>${esc(r.source)}</small>`].filter(Boolean).join('<br><br>'),
+      link: `<a href="${r.link}">เปิดข้อนี้ใน VetMock VCA</a>`,
+      deck: `VetMock VCA::${r.domain.replace(/::+/g, ' ')}`,
+      tags: ['VetMockVCA', r.domain],
+    };
+  }));
+  return apkgFile(name, { deck: 'VetMock VCA', cards, media });
 }
 
 /** Quizlet's import box: term, a tab, the definition; one card a line. */

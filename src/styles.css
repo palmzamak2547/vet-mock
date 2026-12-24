@@ -2408,6 +2408,7 @@ html.dark .vmx-panic-scrim {
   font-family: inherit;
   font-size: 15px;
   font-weight: 700;
+  text-decoration: none;
   transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
   display: inline-flex;
   align-items: center;

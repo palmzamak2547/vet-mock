@@ -56,7 +56,6 @@ export const NOT_ROUTED = {
   'card-studio': 'the card studio, opened from the card on the profile, which has no address either',
   'group-detail': 'needs a signed-in account and a chosen group',
   lab: 'Imaging Practical, opened at /#lab (an extra route below)',
-  'connect-apps': 'opened from settings with a signed-in account',
   'mock-exam': 'retired; renders the fallback only',
   'mock-results': 'retired; renders the fallback only',
 };

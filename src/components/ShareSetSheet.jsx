@@ -13,16 +13,18 @@ import { useMemo, useState } from 'react';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { buildShortShareUrl } from '../lib/share-link.js';
 import { copyText } from '../lib/clipboard.js';
+import { lineShareHref } from '../lib/family/line-share.js';
 import NavIcon from './NavIcon.jsx';
 import SharedSetCard, { sharedSetWords } from './SharedSetCard.jsx';
 import ShareCardPanel from './ShareCardPanel.jsx';
 
 /** The message that goes with the link: fixed words, the subject and the count. */
-export function shareSetMessage(items, url) {
+export function shareSetWords(items) {
   const w = sharedSetWords(items);
   const what = w.title === 'ชุดโจทย์' ? 'ชุดโจทย์' : `ชุดโจทย์ ${w.title}`;
-  return `${what} ${items.length} ข้อ ลองทำดูนะ\n${url}`;
+  return `${what} ${items.length} ข้อ ลองทำดูนะ`;
 }
+export const shareSetMessage = (items, url) => `${shareSetWords(items)}\n${url}`;
 
 export default function ShareSetSheet({ questions, note = '', story = null, onRace, onClose }) {
   const dialogRef = useModalFocus({ onClose });
@@ -72,7 +74,7 @@ export default function ShareSetSheet({ questions, note = '', story = null, onRa
                 <p className="vmx-send-link" data-testid="share-link">{url}</p>
                 <a
                   className="vmx-btn vmx-btn-primary vmx-send-line"
-                  href={`https://line.me/R/share?text=${encodeURIComponent(text)}`}
+                  href={lineShareHref({ url, text: shareSetWords(questions) })}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

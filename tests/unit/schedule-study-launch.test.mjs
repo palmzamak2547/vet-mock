@@ -293,7 +293,7 @@ test('the registration row says the window that closes first, in one line', () =
 function sheetNote({ error, repeated = false, onLine = true }) {
   const deps = {
     h, Fragment: 'Fragment', useState: (init) => [typeof init === 'function' ? init() : init, () => {}], useEffect: () => {},
-    navigator: { onLine }, isChunkLoadError: (e) => /dynamically imported module|module script/i.test(e.message),
+    navigator: { onLine }, lazyWithRetry: () => 'Lazy', isChunkLoadError: (e) => /dynamically imported module|module script/i.test(e.message),
   };
   const Note = new Function(...Object.keys(deps), `${code}\nreturn SheetFailure;`)(...Object.values(deps));
   const tree = Note({ error, repeated, onRetry() {} });
