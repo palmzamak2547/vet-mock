@@ -1,7 +1,7 @@
 // The exam header with main's language toggle (5.223.0), after a walk of the live site
 // and the review of pull request 247:
 // - with EN chosen, the line that says Thai is shown once a set, not under every stem;
-// - the ไทย/EN buttons are real 44 px targets, on a row of their own at 360 px and under;
+// - the ไทย/EN buttons are real 44 px targets, on the card since 5.349.0;
 // - the live score keeps its place before the first answer, so the card does not jump
 //   down when that answer lands.
 import test from 'node:test';
@@ -49,9 +49,13 @@ test('the ไทย/EN buttons are real 44 px targets, with no pseudo-element hi
   assert.doesNotMatch(css, /\.vmx-lang-btn::(before|after)/);
 });
 
-test('at 360 px and under the language row sits below the exit and the position', () => {
-  const css = read('src/styles.css');
-  assert.match(css, /@media \(max-width: 360px\) \{\n  \.vmx-exam-top \{ grid-template-areas: "exit pill \." "right right right"; row-gap: 8px; \}/);
+test('the language of the question stands on its card, not in the header beside the clock', () => {
+  const exam = read('src/views/ExamView.jsx');
+  const header = exam.slice(exam.indexOf('className="vmx-exam-top"'), exam.indexOf('className="vmx-progress-bar"'));
+  assert.ok(header.length > 200);
+  assert.doesNotMatch(header, /vmx-lang-toggle/);
+  assert.match(exam, /langToggle=\{\(\s*<div className="vmx-lang-toggle" role="group"/);
+  assert.match(read('src/components/Question.jsx'), /<div className="vmx-q-head">[\s\S]{0,900}\{langToggle\}\s*<div className="vmx-q-toolbar">/);
 });
 
 test('the live score holds its place before the first answer', () => {

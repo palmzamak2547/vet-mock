@@ -11,9 +11,6 @@ export const SEASON_PREF_AUTO = 'auto';
 export const SEASON_CHRISTMAS = 'christmas';
 export const SEASON_OFF = 'off';
 
-export const XMAS_WELCOME_KEY = 'vmx-xmas-welcome-2026';
-export const XMAS_BANNER_HIDE_KEY = 'vmx-xmas-banner-hidden';
-
 const BANGKOK_OFFSET_MS = 7 * 60 * 60 * 1000;
 
 /**

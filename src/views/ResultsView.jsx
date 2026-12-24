@@ -520,11 +520,7 @@ export default function ResultsView({
           )}
           {season === 'christmas' && (
             <Suspense fallback={null}>
-              <ChristmasResultGreeting
-                matchedCount={score.correct}
-                gradedTotal={autoQs.length}
-                writingOnly={autoQs.length === 0}
-              />
+              <ChristmasResultGreeting total={autoQs.length + writingQs.length} />
             </Suspense>
           )}
         </section>

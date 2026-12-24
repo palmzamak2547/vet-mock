@@ -1412,6 +1412,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    context header -> one dominant next step -> compact supporting context.
    It deliberately reuses the existing token system and plain JSX instead of
    pulling a second component stack into the app. */
+/* The room of the season's picture, kept while its file is on the way (themes/christmas/surfaces.css draws it). */
+.vmx-night-slot { position: relative; aspect-ratio: 1074 / 600; margin-bottom: var(--space-4); overflow: hidden; border-radius: var(--r-xl); background: #0f2b2a; }
+@media (min-width: 700px) { .vmx-night-slot { aspect-ratio: 2100 / 560; } }
 .vmx-next-actions {
   margin: 0 0 var(--space-5);
   padding: var(--space-4);
@@ -2534,29 +2537,35 @@ html.dark .vmx-panic-scrim {
    position properly however many of the optional pieces are on screen. */
 .vmx-exam-top {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  /* Never narrower than what stands in it: a bare 1fr let the score run under the position on a phone. */
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
   gap: 12px;
   margin-bottom: 20px;
 }
 .vmx-exam-top-left { justify-self: start; display: flex; align-items: center; min-width: 0; }
 .vmx-exam-top-right { justify-self: end; display: flex; align-items: center; gap: 10px; min-width: 0; }
-/* The SHORT/WRITING chip beside the position. Its display lives here, not
-   inline, so the narrow-screen rule below can remove it. */
-.vmx-exam-type-chip { display: inline-flex; }
-/* Below 380 px there is no room for it beside the clock, and the card's own
-   type badge already says ตอบสั้น or เขียนบรรยาย. */
-@media (max-width: 379px) {
-  .vmx-exam-type-chip { display: none; }
+/* One row at every width: the way out, the position, the score and the clock. A narrow phone drops the two
+   words, not the clock's place. */
+@media (max-width: 640px) {
+  .vmx-exam-exit-word { display: none; }
+  .vmx-exam-top-left .vmx-btn { width: var(--touch-min); }
+  .vmx-exam-top .vmx-progress { padding-inline: 10px; }
+  .vmx-exam-top .vmx-timer { padding-inline: 10px; }
 }
-/* At 360 px and under, ไทย/EN beside the clock is wider than the right track and ran
-   over the position. The exit and the position keep the first row, centred as before,
-   and the language, the clock and the score take a row of their own below. */
-@media (max-width: 360px) {
-  .vmx-exam-top { grid-template-areas: "exit pill ." "right right right"; row-gap: 8px; }
-  .vmx-exam-top-left { grid-area: exit; }
-  .vmx-exam-top > .vmx-progress { grid-area: pill; }
-  .vmx-exam-top-right { grid-area: right; }
+@media (max-width: 380px) { .vmx-exam-top .vmx-progress-case { display: none; } }
+@media (max-width: 340px) {
+  .vmx-exam-top { column-gap: 8px; }
+  .vmx-exam-top .vmx-progress-map { display: none; }
+}
+/* A set of 100 questions or more: three digits in the position, in the score, and hours on the clock. On a phone
+   the score says how many are right; the position beside it says out of how many. */
+@media (max-width: 430px) {
+  .vmx-exam-top[data-long] .vmx-live-score { min-width: 0; }
+  .vmx-exam-top[data-long] .vmx-live-of { display: none; }
+}
+@media (max-width: 340px) {
+  .vmx-exam-top[data-long] :is(.vmx-progress, .vmx-timer) { padding-inline: 6px; }
 }
 .vmx-progress {
   white-space: nowrap;
@@ -2623,6 +2632,9 @@ html.dark .vmx-panic-scrim {
    their 44px at the right. The controls come first in the DOM (focus reaches
    them first); on a wide card the line is drawn before them (order: -1), on a
    phone it takes its own row under them, never over them. */
+/* The next question on the same article is brought to the top of the screen (ExamView): below an iPhone's notch,
+   and not on the very edge, where a part of a pixel of its first line was cut. */
+.vmx-q-content-pane { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 12px); }
 .vmx-q-head {
   display: flex;
   flex-wrap: wrap;
@@ -2672,8 +2684,10 @@ html.dark .vmx-panic-scrim {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0;
   padding: 0; border: 0; border-radius: 0; background: none;
 }
-.vmx-q-meta > span:not(.vmx-origin-chip) { padding: 0 8px; border-left: 1px solid var(--clr-border); }
-.vmx-q-meta > span:first-child { padding-left: 0; border-left: 0; }
+/* The hairline stands 9px before its part. Where a part opens a line that is outside the row, and cut off with it:
+   a line that began with a bare hairline read as a quotation. */
+.vmx-q-meta > span:not(.vmx-origin-chip) { margin-left: -9px; padding: 0 17px 0 8px; border-left: 1px solid var(--clr-border); }
+.vmx-q-meta > span:first-child { margin-left: 0; padding-left: 0; border-left: 0; }
 /* The part before it already carries 8px of right padding; a margin here
    would indent the chip when it wraps to its own line on a phone. */
 .vmx-q-meta > .vmx-origin-chip { margin-left: 0; }
@@ -2685,6 +2699,9 @@ html.dark .vmx-panic-scrim {
 .vmx-q-topic-hold > [aria-hidden="true"] { visibility: hidden; }
 .vmx-q-topic-hold > .vmx-q-topic-wait { color: var(--clr-ink-soft); }
 
+.vmx-mic { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: var(--touch-min); height: var(--touch-min); padding: 0; border: 1px solid var(--clr-border); border-radius: 50%; background: var(--clr-surface); color: var(--clr-ink); cursor: pointer; }
+.vmx-mic.is-on { background: var(--clr-rose); border-color: var(--clr-rose); color: var(--clr-rose-on); }
+
 /* The "ที่มา" line under every question. A real button with the 44px floor —
    it was an inline all:unset row 20px tall — and full-opacity text. */
 .vmx-qsource-toggle {
@@ -2695,7 +2712,8 @@ html.dark .vmx-panic-scrim {
 }
 .vmx-qsource-toggle:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: 2px; border-radius: var(--r-sm); }
 .vmx-qsource-toggle svg { flex: 0 0 auto; color: var(--clr-sage-text); }
-.vmx-qtext { font-family: inherit; font-weight: 500; font-size: 17px; line-height: 1.55; margin: 0 0 24px; color: var(--clr-ink); }
+/* A question is read, not looked at: room for the marks over and under a Thai line, and lines filled to the edge. */
+.vmx-qtext { font-family: inherit; font-weight: 500; font-size: 17px; line-height: 1.55; text-wrap: pretty; margin: 0 0 24px; color: var(--clr-ink); }
 
 /* A long stem that ends on its question (rich-blocks.js splitStem): the case
    above in body type, the ask alone below it as the heading. */
@@ -4010,13 +4028,14 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   .vmx-btn-row.is-bar .vmx-btn { width: auto; }
   .vmx-mode-grid { grid-template-columns: 1fr; }
   .vmx-subject-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .vmx-tf-row { grid-template-columns: 1fr; }
+  .vmx-tf-row { gap: 8px; }
+  .vmx-tf-btn { padding: 18px 8px; }
   /* The header row is in the flow, so no top padding is reserved for the
      toolbar. Spacing is the toolbar's `gap`; it tightens to 2px on a phone so
      the five 44px controls leave the meta line some room on one row. */
   .vmx-question-card { padding: 12px 20px 24px; }
   .vmx-q-toolbar { gap: 2px; }
-  .vmx-q-head { margin-bottom: 16px; row-gap: 0; }
+  .vmx-q-head { margin-bottom: 16px; row-gap: 6px; }
   /* On a phone the line takes the full width under the controls: beside them
      it had about 66px and showed only "ปรนัย…", while type, subject and topic
      are what a mixed set needs at a glance. */
@@ -4029,7 +4048,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
     min-height: 28px; padding-block: 2px; line-height: 1.3; position: relative;
   }
   /* A part goes to the next line whole: อายุรศาสตร์ stood on one and สุกร on the other, with room for both. */
-  .vmx-q-head > .vmx-q-meta.vmx-qtype-badge { text-wrap-style: auto; line-height: 1.5; }
+  .vmx-q-head > .vmx-q-meta.vmx-qtype-badge { text-wrap-style: auto; line-height: 1.5; clip-path: inset(-4px -4px -16px -5px); }
   .vmx-q-meta > span { display: inline-block; max-width: 100%; box-sizing: border-box; }
   .vmx-q-head > .vmx-q-meta.vmx-qtype-badge::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -16px; }
   /* Badge starts below the button strip — keeps long topic labels readable */
@@ -4052,11 +4071,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   .vmx-dash-grid { grid-template-columns: 1fr; }
   .vmx-progress-bar { height: 6px; }
   .vmx-exam-top { gap: 8px; }
-  /* The right track is a third of what the middle leaves. The clock plus the
-     live score is wider than that on a phone (✓ 10/12 beside a 78 px clock
-     needs 139 px at 320 px wide, the track has 107), and it spilled into the
-     position and the SHORT/WRITING chip. Wrapping keeps each piece inside. */
-  .vmx-exam-top-right { gap: 6px; flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
+  .vmx-exam-top-right { gap: 6px; }
   .vmx-options { gap: 8px; }
   .vmx-next-actions { padding: var(--space-3); border-radius: var(--r-lg); }
   .vmx-next-actions-header { align-items: start; margin-bottom: var(--space-2); }
@@ -5063,6 +5078,12 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .vmx-case-toggle-word { margin-left: auto; font-size: 14px; color: var(--clr-ink-soft); white-space: nowrap; }
 .vmx-case-full { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--clr-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
 .vmx-case-full:hover { background: var(--clr-gold-soft); }
+/* On a phone the title of the case takes a line of its own; beside the two controls it was a column of single words. */
+@media (max-width: 640px) {
+  .vmx-case-head { padding-left: 12px; }
+  .vmx-case-toggle { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+  .vmx-case-toggle-word { margin-left: 0; }
+}
 .vmx-case-note { margin: 0; padding: 8px 14px; font-size: 14px; color: var(--clr-rose-text); }
 .vmx-case-tools.is-row { box-sizing: border-box; min-height: 49px; display: flex; flex-wrap: wrap; align-items: center; gap: 0; padding: 2px; background: var(--clr-surface); border-bottom: 1px solid var(--clr-border); }
 .vmx-case-tools.is-retry { width: 100%; border: 0; font: inherit; color: var(--clr-ink); cursor: pointer; }
@@ -6485,9 +6506,7 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-progress-case { font-family: var(--vmx-sans); letter-spacing: 0; }
 .vmx-progress-map { display: inline-flex; align-items: center; color: var(--clr-ink-soft); margin-left: 2px; }
 @media (max-width: 640px) {
-  /* The clock or the score wraps to a line of its own on the right. Centred against that taller
-     group, ออก and the position hung between its two lines; from the top, all four share the first. */
-  .vmx-exam-top { margin-bottom: 12px; align-items: start; }
+  .vmx-exam-top { margin-bottom: 12px; }
   /* Previous and next in one row at the bottom of the screen: the next
      question is one thumb away under the answer and under the explanation.
      Fitts: the frequent action gets the wider target. */
@@ -7673,12 +7692,18 @@ body.vmx-fullscreen .vmx-tools-fab { display: none !important; }
   caret-color: currentColor;
 }
 
-/* ── สลับภาษาโจทย์ (ไทย/EN) — toggle เล็กในแถบบนของชุดข้อสอบ ── */
+/* The language of the question (ไทย/EN), first in the card's row of tools. */
 .vmx-lang-toggle {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-right: 10px;
+}
+/* A phone's card has room for one of the two beside the five tools: the one to press. A 320 px card has none, and
+   the button stands at the end of the line below them. */
+@media (max-width: 411px) { .vmx-lang-btn.is-on { display: none; } }
+@media (max-width: 345px) {
+  .vmx-q-head > .vmx-lang-toggle { order: 1; }
+  .vmx-q-head > .vmx-q-meta.vmx-qtype-badge { flex-basis: 0; }
 }
 .vmx-lang-btn {
   border: 1px solid var(--clr-border);

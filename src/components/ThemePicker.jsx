@@ -16,6 +16,7 @@ import { lazyWithRetry } from '../lib/lazy-retry.js';
 import { useDropdownAnchor } from '../hooks/useDropdownAnchor.js';
 import NavIcon from './NavIcon.jsx';
 import ErrorBoundary from './ErrorBoundary.jsx';
+import { hideWinterNight } from '../lib/winter-night.js';
 
 // The motion settings (MotionSettings.jsx, with lib/haptics.js) load when the panel first opens, not with
 // every visit. Until they arrive, and if they cannot, the panel shows the same closed row they open from,
@@ -289,7 +290,7 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 12 }}>
                 <button
                   type="button"
-                  onClick={() => choose(() => setSeasonPref('christmas'))}
+                  onClick={() => choose(() => { hideWinterNight(false); setSeasonPref('christmas'); })}
                   className={`vmx-chip ${season === 'christmas' ? 'active' : ''}`}
                   aria-pressed={season === 'christmas'}
                   style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, padding: '5px 10px' }}

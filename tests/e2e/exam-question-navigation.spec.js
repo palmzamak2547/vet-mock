@@ -33,6 +33,8 @@ async function expectPrompt(page, question) {
   const stem = page.locator('.vmx-qtext');
   await expect(stem).toHaveText(question.q);
   await expect(stem).toBeInViewport({ ratio: 1 });
+  // Not on the very edge: a first line there loses a part of a pixel, and on an iPhone it stands under the clock.
+  expect((await stem.boundingBox()).y).toBeGreaterThanOrEqual(8);
 }
 
 // The session accepts a second deliberate move after the new question has painted

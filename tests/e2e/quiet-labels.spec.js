@@ -276,5 +276,9 @@ test('a part of the line over the stem is not broken when it fits on a line of i
       return fits && lines.size > 1 ? [part.textContent] : [];
     }));
     expect(broken, `question ${i + 1}`).toEqual([]);
+    // A line does not open with the hairline that stands between two parts: there it is cut off with what is outside the row.
+    const bars = await page.locator('.vmx-q-meta').evaluate((line) => [...line.children].filter((part) => parseFloat(getComputedStyle(part).borderLeftWidth) > 0)
+      .map((part) => Math.round(part.getBoundingClientRect().left - line.getBoundingClientRect().left)));
+    expect(bars.filter((x) => x > -6 && x < 4), `question ${i + 1}: hairlines at ${bars}`).toEqual([]);
   }
 });

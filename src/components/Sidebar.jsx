@@ -134,11 +134,6 @@ export default function Sidebar({
 
       <nav className="vmx-sidebar-nav" aria-label="เมนูหลัก">
         <p className="vmx-sidebar-heading">
-          {season === 'christmas' && (
-            <span className="vmx-xmas-sidebar-glyph" aria-hidden="true">
-              <NavIcon name="snowflake" size={13} />
-            </span>
-          )}
           เมนู
         </p>
         {/* The marker is positioned from --vmx-nav-active, so the row
@@ -175,11 +170,6 @@ export default function Sidebar({
         {learn.length > 0 && (
           <>
             <p className="vmx-sidebar-heading vmx-sidebar-heading-2">
-              {season === 'christmas' && (
-                <span className="vmx-xmas-sidebar-glyph" aria-hidden="true">
-                  <NavIcon name="bell" size={13} />
-                </span>
-              )}
               เรียน &amp; ทบทวน
             </p>
             <div className="vmx-sidebar-list">
@@ -205,11 +195,6 @@ export default function Sidebar({
 
       <div className="vmx-sidebar-foot">
         <span className="vmx-sidebar-version">v{LATEST_RELEASE.version}</span>
-        {season === 'christmas' && (
-          <span className="vmx-xmas-sidebar-foot-tag" aria-hidden="true">
-            <NavIcon name="snowflake" size={13} />
-          </span>
-        )}
         <Mochi size={36} slot="chrome" />
       </div>
     </aside>

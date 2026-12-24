@@ -295,7 +295,7 @@ export function useExamSession({ view, useTimer, timePerQ, onFinish, ownerId = n
         // advance simply happens a microtask later once they answer.
         const go = await confirmDialog({
           title: 'ยังไม่ได้เขียนคำตอบ',
-          body: 'ยังไม่ได้เขียนคำตอบ — ข้ามไปข้อถัดไปเลย?',
+          body: 'ข้ามไปก่อนได้ กลับมาเขียนทีหลังได้จากแผนผังข้อสอบ',
           confirmLabel: 'ข้ามไปข้อถัดไป',
         });
         if (!go) return;

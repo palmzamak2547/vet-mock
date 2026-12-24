@@ -84,11 +84,12 @@ import { practicePreset } from '../lib/app-flow.js';
 import { EXAM_SCOPE_LABELS, examScopeForPhase } from '../lib/question-prediction.js';
 import { adjustOpen, decide, peekWhy, setAdjustOpen, takeWhy } from '../lib/decide.js';
 import { HOME_MODE } from '../lib/decisions/home-mode.js';
+import { winterNightHidden } from '../lib/winter-night.js';
 // QuestsPanel — Duolingo-style daily quests. Lazy because most users
 // won't need it on first paint, and it pulls in quests + xp libs
 // (~15KB combined). Mounted under the streak chip row.
 const QuestsPanel = lazyWithRetry(() => import('../components/QuestsPanel.jsx'));
-const ChristmasHeroBanner = lazyWithRetry(() => import('../components/christmas/ChristmasHeroBanner.jsx'));
+const WinterNight = lazyWithRetry(() => import('../components/christmas/WinterNight.jsx'));
 
 // onlineCount/onlineStatus are now passed as props (hook lives in App
 // so the WebSocket presence survives view changes — see App.jsx).
@@ -945,12 +946,8 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
       </div>
 
       {season === 'christmas' && (
-        <Suspense fallback={<div className="vmx-xmas-hero-slot" style={{ minHeight: 220, marginBottom: 'var(--space-4)' }} aria-hidden="true" />}>
-          <ChristmasHeroBanner
-            lang="th"
-            variant="home"
-            onSwitchDefault={setSeasonPref ? () => setSeasonPref('off') : null}
-          />
+        <Suspense fallback={winterNightHidden() ? null : <div className="vmx-night-slot" aria-hidden="true" />}>
+          <WinterNight count={quickStats.todayCount} onStandardTheme={setSeasonPref ? () => setSeasonPref('off') : null} />
         </Suspense>
       )}
 

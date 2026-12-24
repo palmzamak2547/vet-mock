@@ -21,6 +21,7 @@
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react';
+import NavIcon from './NavIcon.jsx';
 import { speechErrorText } from '../lib/errors.js';
 
 const RecognitionCtor =
@@ -28,7 +29,7 @@ const RecognitionCtor =
     ? (window.SpeechRecognition || window.webkitSpeechRecognition)
     : null;
 
-export default function VoiceInputButton({ onAppend, lang = 'th-TH', title = 'พูดเพื่อแปลงเป็นข้อความ', size = 32 }) {
+export default function VoiceInputButton({ onAppend, lang = 'th-TH', title = 'พูดเพื่อแปลงเป็นข้อความ' }) {
   const [active, setActive] = useState(false);
   const [error, setError] = useState(null);
   const recRef = useRef(null);
@@ -110,21 +111,9 @@ export default function VoiceInputButton({ onAppend, lang = 'th-TH', title = '�
         title={active ? 'หยุดพูด' : title}
         aria-label={active ? 'หยุดพูด' : title}
         aria-pressed={active}
-        style={{
-          width: size, height: size,
-          borderRadius: '50%',
-          border: '1px solid var(--clr-border)',
-          background: active ? 'var(--clr-rose, #c0392b)' : 'var(--clr-surface)',
-          color: active ? '#fff' : 'var(--clr-ink)',
-          cursor: 'pointer',
-          fontSize: size * 0.45,
-          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-          padding: 0,
-          boxShadow: active ? '0 0 0 4px rgba(192, 57, 43, 0.15)' : '0 1px 3px rgba(0,0,0,0.06)',
-          transition: 'background 0.15s, box-shadow 0.15s',
-        }}
+        className={`vmx-mic${active ? ' is-on' : ''}`}
       >
-        {active ? '⏹' : '🎤'}
+        <NavIcon name={active ? 'stop' : 'mic'} size={20} filled={active} />
       </button>
       {error && <span style={{ fontSize: 14, color: 'var(--clr-rose-text, #c0392b)' }}>{error}</span>}
     </span>

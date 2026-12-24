@@ -113,21 +113,14 @@ test('a saved set from an older version of the app says เวอร์ชัน
   assert.doesNotMatch(html, /รุ่นก่อน/);
 });
 
-// ── The exam header names a written question the way its card does ─────────
+// ── The card names a written question in Thai ─────────────────────────────
 
-test('the exam header chip uses the card badge words, not WRITING/SHORT', () => {
-  const exam = read('src/views/ExamView.jsx');
+test('the card says เขียนบรรยาย and ตอบสั้น, not WRITING/SHORT', () => {
   const card = read('src/components/Question.jsx');
   const label = (type) => card.match(new RegExp(`^  ${type}: '([^']+)',$`, 'm'))?.[1];
   assert.equal(label('essay'), 'เขียนบรรยาย');
   assert.equal(label('short'), 'ตอบสั้น');
-  const chip = exam.slice(exam.indexOf('className="vmx-exam-type-chip"'), exam.indexOf('</span>', exam.indexOf('className="vmx-exam-type-chip"')));
-  assert.ok(chip.includes(`currentQ.type === 'essay' ? '${label('essay')}' : '${label('short')}'`), 'the chip text');
-  assert.doesNotMatch(chip, /WRITING|SHORT/);
-  // Thai with letter spacing pulls marks off their base in some engines, and
-  // the mono stack has no Thai glyphs of its own.
-  assert.match(chip, /fontFamily: 'var\(--vmx-sans\)'/);
-  assert.doesNotMatch(chip, /letterSpacing: '0\.06em'/);
+  assert.doesNotMatch(card.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''), />\s*(WRITING|SHORT)\s*</);
 });
 
 // ── Every failure says what to do next ──────────────────────────────────────
