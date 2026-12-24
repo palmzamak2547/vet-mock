@@ -2,8 +2,26 @@
 // rank (สิบเอกนอนเยอะ → พลเอกนอนน้อย) with progress toward the next
 // promotion. Purely derived from `history` timestamps — see
 // src/lib/night-rank.js. Sits on the Dashboard under the heatmap.
+// The mark is drawn here: a moon for a recruit, then stars that count one,
+// two, three within each tier and a line under them for each tier above.
 import { useEffect, useState } from 'react';
-import { getNightStats, NIGHT_RANK_EVENT, takePromotion } from '../lib/night-rank.js';
+import { getNightStats, NIGHT_RANK_EVENT, rankIndex, takePromotion } from '../lib/night-rank.js';
+import RingMeter from './charts/RingMeter.jsx';
+
+const STAR = 'M0-7 1.9-2.4 6.8-2 3-.1 4.2 4.9 0 2.2-4.2 4.9-3-.1-6.8-2-1.9-2.4Z';
+function RankMark({ index }) {
+  // 0 a moon, 1 a chevron, 2-4, 5-7 and 8-10 one to three stars with 0, 1 and 2 lines under them.
+  const stars = index < 2 ? 0 : ((index - 2) % 3) + 1;
+  const lines = index < 2 ? 0 : Math.floor((index - 2) / 3);
+  return (
+    <svg className="vmx-rank-mark" viewBox="0 0 56 56" width="52" height="52" aria-hidden="true">
+      {index <= 0 && <path className="is-line" d="M34 14a15 15 0 1 0 9 22 12.5 12.5 0 0 1-9-22Z" />}
+      {index === 1 && <path className="is-line" d="m15 27 13-10 13 10M15 37l13-10 13 10" />}
+      {Array.from({ length: stars }, (_, i) => <path key={i} d={STAR} transform={`translate(${28 + (i - (stars - 1) / 2) * 15} ${29 - lines * 4})`} />)}
+      {Array.from({ length: lines }, (_, i) => <path key={i} className="is-line" d={`M16 ${37 + i * 6}h24`} />)}
+    </svg>
+  );
+}
 
 export default function NightRankCard({ history }) {
   const { nightCount, rank, progress } = getNightStats(history);
@@ -21,49 +39,30 @@ export default function NightRankCard({ history }) {
     return () => window.removeEventListener(NIGHT_RANK_EVENT, onPromo);
   }, []);
 
+  const shown = promo?.to || rank;
   return (
-    <div className="vmx-dash-card vmx-night-rank-card">
+    <section className="vmx-dash-card vmx-night-rank-card">
       {/* h2 like every other dashboard card: this card is a peer of
           them, not a subsection of the one rendered before it. */}
-      <h2>🎖️ ยศโต้รุ้ง</h2>
+      <h2>ยศโต้รุ้ง</h2>
       {promo && (
-        <div className="vmx-night-rank-promo" role="status">
-          <span className="vmx-night-rank-promo-icon" aria-hidden="true">{promo.to.icon}</span>
-          <div className="vmx-night-rank-promo-text">
-            <div className="vmx-night-rank-promo-title">เลื่อนยศโต้รุ้ง! {promo.to.label}</div>
-            <div className="vmx-night-rank-promo-sub">
-              จาก {promo.from.label} เป็น {promo.to.label}, {promo.to.blurb}
-            </div>
-          </div>
-        </div>
+        <p className="vmx-night-rank-promo" role="status">
+          <strong>เลื่อนยศแล้ว</strong> <span>{`จาก ${promo.from.label} เป็น ${promo.to.label}`}</span>
+        </p>
       )}
       <div className="vmx-night-rank-row">
-        <span className="vmx-night-rank-icon" aria-hidden="true">{rank.icon}</span>
+        <RingMeter value={progress.hasNext ? progress.pct : 100} size={84} stroke={6} className="is-night">
+          <RankMark index={rankIndex(shown)} />
+        </RingMeter>
         <div className="vmx-night-rank-info">
-          <div className="vmx-night-rank-label">{rank.label}</div>
-          <div className="vmx-night-rank-blurb">{rank.blurb}</div>
+          <div className="vmx-night-rank-label">{shown.label}</div>
+          <div className="vmx-night-rank-blurb">{shown.blurb}</div>
         </div>
       </div>
-      <div className="vmx-bar" role="img"
-        aria-label={`คืนที่อ่านดึกสะสม ${nightCount} ข้อ`}>
-        <div
-          className="vmx-bar-fill vmx-fill-scaled"
-          style={{
-            '--g-fill-ratio': progress.hasNext ? Math.max(4, progress.pct) / 100 : 1,
-            background: 'linear-gradient(90deg, var(--clr-gold), #d4a437)',
-          }}
-        />
-      </div>
-      <div className="vmx-night-rank-meta">
-        {progress.hasNext ? (
-          <>ตอบดึกสะสม <strong>{nightCount}</strong> ข้อ อีก <strong>{progress.needed}</strong> ข้อได้เป็น <strong>{progress.next.label}</strong></>
-        ) : (
-          <>ตอบดึกสะสม <strong>{nightCount}</strong> ข้อ ได้ยศสูงสุดแล้ว คืนนี้พักได้</>
-        )}
-      </div>
-      <div className="vmx-night-rank-footnote">
-        นับเฉพาะข้อที่ส่งคำตอบช่วง 23:00–04:59 ถ้าล้างประวัติ ยศจะลดตาม
-      </div>
-    </div>
+      <p className="vmx-night-rank-meta">
+        <span>{`ตอบช่วง 23:00 ถึง 04:59 แล้ว ${nightCount} ข้อ`}</span>
+        <span>{progress.hasNext ? `อีก ${progress.needed} ข้อเป็น ${progress.next.label}` : 'ได้ยศสูงสุดแล้ว คืนนี้พักได้'}</span>
+      </p>
+    </section>
   );
 }

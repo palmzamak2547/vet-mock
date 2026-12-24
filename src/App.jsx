@@ -15,9 +15,6 @@ import { SUBJECTS, YEARS, CURRENT_YEAR, yearForSubject } from './data/curriculum
 import { stillWrong } from './lib/wrong-pool.js';
 import { GATE_PUBLIC_VIEWS } from './lib/gate-public-views.js';
 
-// A tag only counts as weak below this accuracy — the same line the accuracy
-// chart on the dashboard already draws.
-const WEAK_TAG_MAX_PCT = 70;
 const NOTES_RETURN_LABELS = new Map([
   ['reading-checklist', 'รายการอ่าน'], ['schedule', 'ตารางเรียนและสอบ'], ['knowledge', 'บทความเดิม'],
 ]);
@@ -2025,7 +2022,6 @@ export default function App() {
   const analytics = useMemo(() => {
     if (!history.length) return null;
     const bySubject = {};
-    const byTag = {};
     const questionStats = new Map();
     const scoredHistory = [];
     SUBJECTS.forEach((s) => { if (s.id !== 'all') bySubject[s.id] = { correct: 0, total: 0 }; });
@@ -2061,11 +2057,6 @@ export default function App() {
       if (!bySubject[q.subject]) bySubject[q.subject] = { correct: 0, total: 0 };
       bySubject[q.subject].total++;
       if (h.correct) { bySubject[q.subject].correct++; totalCorrect++; }
-      q.tags?.forEach((tag) => {
-        if (!byTag[tag]) byTag[tag] = { correct: 0, total: 0 };
-        byTag[tag].total++;
-        if (h.correct) byTag[tag].correct++;
-      });
       const key = q.subject + ':' + q.id;
       if (!questionStats.has(key)) questionStats.set(key, { questionId: q.id, correct: 0, total: 0, wrong: 0 });
       const stats = questionStats.get(key);
@@ -2073,14 +2064,6 @@ export default function App() {
       if (h.correct) stats.correct++;
       else stats.wrong++;
     });
-    // "หัวข้อที่อ่อน" has to mean weak. Every tag with 2+ attempts used to
-    // qualify, sorted by accuracy, so a topic answered 100% correctly appeared
-    // under that heading whenever the student had few weak topics. 70% is the
-    // threshold the dashboard's own accuracy chart already draws.
-    const weakTags = Object.entries(byTag).filter(([_, s]) => s.total >= 2)
-      .map(([tag, s]) => ({ tag, pct: Math.round((s.correct / s.total) * 100), total: s.total }))
-      .filter((t) => t.pct < WEAK_TAG_MAX_PCT)
-      .sort((a, b) => a.pct - b.pct).slice(0, 8);
     // Same rule as the 'wrong' pool: a question the student has since got
     // right is not a weak question any more. Keep each question's original ID
     // type: imported custom questions may use strings rather than numbers.
@@ -2090,7 +2073,7 @@ export default function App() {
     const weakQuestions = weakEntries.map(([, stats]) => stats.questionId);
     const weakQuestionKeys = weakEntries.map(([key]) => key);
     const overallPct = totalScored ? Math.round((totalCorrect / totalScored) * 100) : 0;
-    return { bySubject, weakTags, weakQuestions, weakQuestionKeys, totalAttempts: history.length, totalScored, overallPct };
+    return { bySubject, weakQuestions, weakQuestionKeys, totalAttempts: history.length, totalScored, overallPct };
   }, [history, allQuestions]);
 
   // Panic sends the student through the ordinary config screen, so the

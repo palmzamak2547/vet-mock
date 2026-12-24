@@ -14,6 +14,8 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 | Loading, error or "nothing yet" for a whole panel | `src/components/StatePanel.jsx`, `src/components/EmptyState.jsx` | A failed read is an error, never "nothing yet" |
 | A course's picture | `src/components/SubjectCover.jsx`, the pictures in `src/data/subject-covers.js` | A phone takes the 320 px copy |
 | A member's face | `src/components/Face.jsx`; with a name beside it, `src/components/MemberFace.jsx` | The student's own is drawn at once, a classmate's upload once its row is on screen. A share card never draws an upload |
+| A share as a ring, a week as columns, a course as a line | `src/components/charts/` (`RingMeter`, `WeekColumns`, `TrendLine`), colours in `src/styles-charts.css` | One scale in a frame, and the number always written beside the drawing |
+| A course's picture, small and round | `src/components/CourseMark.jsx` | |
 | A picture to choose and frame | `src/components/PhotoSheet.jsx`, the sums in `src/lib/crop-frame.js` | |
 | A part of the page that may fail to load | `src/components/OptionalFeature.jsx` with `lazyWithRetry` (`src/lib/lazy-retry.js`) | A bare `lazy()` is refused by `tests/unit/lazy-guard.test.mjs` |
 | A question or a notice that needs an answer | `confirmDialog`, `alertDialog` (`src/lib/dialog.js`) | Dialogs of your own use `src/hooks/useModalFocus.js` |
@@ -33,6 +35,7 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 | The student's own name and picture, before the server answers | `src/hooks/useOwnFace.js` (`src/lib/own-face.js`) | One record, only of the account signed in, gone at sign-out |
 | "Today", or any day | `src/lib/study-day.js` | Bangkok's day, never the device's |
 | Practice by day, sessions, the week | `src/lib/study-record.js` | |
+| The numbers behind a chart: a week, a course over some days, the weak topics | `src/lib/progress-charts.js` | |
 | How much of a course is done | `src/lib/subject-progress.js` | The same pool "เริ่มฝึก" serves |
 | Which questions are still wrong | `src/lib/wrong-pool.js` | |
 | The questions of a set, or their number | `buildExamPool` (`src/lib/exam-pool.js`) | A number beside a button comes from the pool the button opens |

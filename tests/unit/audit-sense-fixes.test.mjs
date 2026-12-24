@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import { semesterForSubject, SUBJECTS_BY_YEAR } from '../../src/data/curriculum.js';
 import { stillWrong } from '../../src/lib/wrong-pool.js';
 import { buildExamPool } from '../../src/lib/exam-pool.js';
+import { weakTopics, WEAK_TOPIC_MAX_PCT } from '../../src/lib/progress-charts.js';
 
 const src = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const APP = src('src/App.jsx');
@@ -172,8 +173,12 @@ test('every surface that shows "wrong" uses the one definition', () => {
 });
 
 test('the weak-topic list only contains topics that are actually weak', () => {
-  assert.ok(APP.includes('const WEAK_TAG_MAX_PCT = 70'), 'the threshold must be named');
-  assert.ok(APP.includes('.filter((t) => t.pct < WEAK_TAG_MAX_PCT)'),
+  // The list is of the curriculum's own topics since 5.357.0; tests/unit/progress-charts.test.mjs runs it.
+  assert.equal(WEAK_TOPIC_MAX_PCT, 70);
+  const questions = [1, 2, 3, 4, 5, 6].map((id) => ({ id, subject: 'x', topic: id < 4 ? 'weak' : 'good', tags: ['past-paper'] }));
+  const history = questions.map((q) => ({ questionId: q.id, subject: 'x', correct: q.id > 3, date: q.id }));
+  const subjects = [{ id: 'x', topics: [{ id: 'weak', label: 'Weak' }, { id: 'good', label: 'Good' }] }];
+  assert.deepEqual(weakTopics(history, questions, subjects).map((t) => t.topic), ['weak'],
     'every tag with two attempts used to qualify, so a 100%-correct topic appeared as weak');
 });
 

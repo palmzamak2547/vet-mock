@@ -19,7 +19,6 @@
     "components/ImageAnnotator.jsx": 8,
     "components/ImageOcclusionCard.jsx": 5,
     "components/ImageOcclusionEditor.jsx": 9,
-    "components/NightRankCard.jsx": 1,
     "components/OSCEDrill.jsx": 4,
     "components/OfflineGame.jsx": 27,
     "components/PinButton.jsx": 2,

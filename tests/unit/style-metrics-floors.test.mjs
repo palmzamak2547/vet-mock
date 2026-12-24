@@ -584,7 +584,6 @@ const THAI_LABELS = {
   'lesson checks head': chain('div', 'p.vmx-lesson__checkshead'),
   'night rank label': chain('div', 'div.vmx-night-rank-label'),
   'streak milestone': chain('div', 'span.vmx-streak-milestone'),
-  'streak milestone badge': chain('div', 'div.vmx-streak-milestone-badge'),
   // Tags are codes until they are Thai: #อิงแนวข้อสอบ on Review.
   'tag pill': chain('div', 'span.vmx-tag-pill'),
 };

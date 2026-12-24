@@ -162,12 +162,12 @@
   background: var(--g-primary);
   box-shadow: var(--g-top);
 }
-:root[data-design="glass"] :is(.vmx-progress-bar, .vmx-bar, .vmx-subject-progress-bar, .vmx-hub-bar, .vmx-summary-progress, .vmx-benchmark-track,
+:root[data-design="glass"] :is(.vmx-progress-bar, .vmx-subject-progress-bar, .vmx-hub-bar, .vmx-summary-progress, .vmx-benchmark-track,
   .vmx-lesson__bar, .vmx-deck-segs i, .vw-progress, .vmx-clip-seg) {
   height: 6px; border: 0; border-radius: var(--r-pill); background: var(--g-track);
   box-shadow: inset 0 1px 1px var(--g-shade), 0 1px 0 var(--g-hi-soft);
 }
-:root[data-design="glass"] :is(.vmx-progress-fill, .vmx-bar-fill:not(.mid, .low), .vmx-subject-progress-fill,
+:root[data-design="glass"] :is(.vmx-progress-fill, .vmx-subject-progress-fill,
   .vmx-hub-bar > span, .vmx-summary-progress > span, .vmx-benchmark-fill.is-pass, .vw-progress > span,
    .vmx-lesson__bar > span, .vw-rail-track > span) {
   border-radius: inherit; background: var(--g-fill);
@@ -217,7 +217,7 @@
   :root[data-design="glass"] :is([role="dialog"], .vmx-modal, .vmx-theme-panel, .vmx-tools-menu, .vmx-bottom-nav, .vmx-exam-actions) {
     outline: 1px solid CanvasText; outline-offset: -1px;
   }
-  :root[data-design="glass"] :is(.vmx-progress-bar, .vmx-bar, .vmx-subject-progress-bar, .vmx-hub-bar, .vmx-summary-progress, .vmx-benchmark-track,
+  :root[data-design="glass"] :is(.vmx-progress-bar, .vmx-subject-progress-bar, .vmx-hub-bar, .vmx-summary-progress, .vmx-benchmark-track,
     .vmx-lesson__bar, .vmx-deck-segs i, .vw-progress, .vmx-clip-seg) { border: 1px solid CanvasText; }
 }
 

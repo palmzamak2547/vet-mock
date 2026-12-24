@@ -117,7 +117,8 @@ patterns can still converge further.
 `src/styles-faculty.css` loads with the Faculty directory.
 `src/styles-portrait.css` loads with InstructorPortrait, wherever a lecturer's portrait is drawn.
 `src/styles-glass-light.css` loads with the glass pointer highlight on fine-pointer desktops.
-`src/styles-heatmap.css` loads with the Progress dashboard.
+`src/styles-heatmap.css` and `src/styles-progress.css` load with the Progress page.
+`src/styles-charts.css` loads with every page that draws a chart (`src/components/charts/`) or a course's round picture (`src/components/CourseMark.jsx`).
 `src/styles-pdf-ink.css` loads with the PDF reader: its shell, tools, pages and page list, and the lasso, notebooks and tape.
 `src/styles-summary.css` loads with the video summary reader and sets its Glass header layout.
 `src/styles-phase.css` loads with the exam period picker.
