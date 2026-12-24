@@ -1272,7 +1272,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
       {/* PRIMARY: Subject Grid — natural mental model is "I want to study X subject".
           Filtered to current phase (e.g. only sem 2 subjects when phase is '2-final').
           Section label uses the confident binary-frame copy pattern from
-          Airtable/ElevenLabs ref study (see DESIGN-NOTES.md): when a phase
+          Airtable/ElevenLabs ref study (see docs/history/DESIGN-NOTES.md): when a phase
           is active, lead with the action ("ลุยได้เลย —") not the inventory. */}
       <div className="vmx-section-label vmx-subject-section-head">
         <span>เลือกวิชา</span>

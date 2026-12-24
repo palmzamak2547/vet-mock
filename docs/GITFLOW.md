@@ -9,8 +9,8 @@ a harness does not have to re-derive them (or learn them by causing a regression
 
 ## 1. Releases are pull requests; a merge to `main` is the deploy
 
-Release pipeline v2 (owner-approved 2026-10-20), simplified on 2026-10-22 (OWNER DECISION at the top
-of AGENTS.md): CI is the gate. Before v2 sessions negotiated push order and version numbers by message
+Release pipeline v2 (owner-approved 2026-10-20), simplified on 2026-10-22 (owner decision, at the top
+of [rules/shipping.md](rules/shipping.md)): CI is the gate. Before v2 sessions negotiated push order and version numbers by message
 and each ran a ~70 min local gate; now:
 
 1. **Worktree from origin/main.** `git worktree add C:/dev/vetmock-<lane> -b <prefix>/<lane> origin/main`,
@@ -67,7 +67,7 @@ and each ran a ~70 min local gate; now:
 7. **Prove it** (unchanged): exact-SHA CI, the Vercel production deployment, the live flow on
    vetmock.com, recorded in `docs/releases/<version>.md` (in the release's own pull request or the
    weekly docs pull request, item 2). A merge is not proof. Main's push keeps the full e2e: the reuse
-   shadow (AGENTS.md, E2E and CI) found 2 red runs on main among 24 trees already tested green on
+   shadow (docs/rules/testing.md, E2E and CI) found 2 red runs on main among 24 trees already tested green on
    their pull requests, so a pull request's result is not reused yet.
 8. **Performance budgets** (2026-10-22). Smoothness must not regress, and the check must never be what flakes, so CI
    fails only on numbers a machine cannot move, and timings are measured by hand.
@@ -76,7 +76,7 @@ and each ran a ~70 min local gate; now:
      the build's manifest (`npm run perf:budget`: a Build step and phase C of `npm run gate`); Home's request count
      and image bytes on a first visit; and layout shift (CLS) of Home, a practice set, its results and
      `/wiki/com5/rabies`, the median of 3 fresh visits against 0.01 (`tests/e2e/perf-budget.spec.js`, Chromium only,
-     other hosts aborted). A page above 0.01 would be budgeted at its measured value and listed in AGENTS.md as work
+     other hosts aborted). A page above 0.01 would be budgeted at its measured value and listed in docs/rules/performance.md as work
      to do; none is today.
    - *Changing a budget* needs a measured reason in the pull request body. Measure again (`node scripts/perf-budget.mjs
      --write`; for the browser numbers `UPDATE_PERF_BUDGETS=1 npx playwright test tests/e2e/perf-budget.spec.js

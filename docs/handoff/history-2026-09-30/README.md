@@ -8,7 +8,7 @@ receipts. Neither copy replaces the other. Hashes and byte sizes are in
 Paths inside snapshots were written relative to the repository root. Old
 permission requests, scope precedence, worker activation rules, counts and
 pending statuses may have been superseded. Use [AGENTS.md](../../../AGENTS.md)
-for current rules and [Launch Readiness](../../LAUNCH_READINESS.md) for the
+for current rules and [Launch Readiness](../../history/LAUNCH_READINESS.md) for the
 dated current checkpoint. Keep these snapshots unchanged.
 
 | Snapshot | Original state |

@@ -5,7 +5,7 @@ Source collection: [CUVET85 VCA](https://drive.google.com/drive/folders/1FszyjmG
 ## Reconciled scope
 
 The table below records the initial intake. The subsequent
-[`owned archive reconciliation`](./vca-archive.md) identifies two Word lock
+[`owned archive reconciliation`](../vca-archive.md) identifies two Word lock
 files, verifies all source bytes and reconciles additional binary duplicates.
 
 | Item | Result |

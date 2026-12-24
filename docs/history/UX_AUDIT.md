@@ -22,7 +22,7 @@
 > Method: 6 parallel dimension auditors over the real repo + a synthesis pass.
 > Date: 2026-07-24. Stack (verified): **React 18.3.1 + Vite 5.4.8**, plain JS/JSX
 > (no TS in app code), Supabase auth, state-based view switching (no react-router),
-> PWA. This document is the input to [MIGRATION_PLAN.md](./MIGRATION_PLAN.md).
+> PWA. This document is the input to [MIGRATION_PLAN.md](MIGRATION_PLAN.md).
 
 ## TL;DR
 

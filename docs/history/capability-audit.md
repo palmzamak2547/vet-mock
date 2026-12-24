@@ -2,7 +2,7 @@
 
 > **Dated baseline:** preserve the evidence below as the pre-platform snapshot.
 > For the current architecture, inventory, and release proof, use
-> [`PROJECT_KNOWLEDGE_BASE.md`](./PROJECT_KNOWLEDGE_BASE.md) and `npm run stats`.
+> [`PROJECT_KNOWLEDGE_BASE.md`](../PROJECT_KNOWLEDGE_BASE.md) and `npm run stats`.
 > Do not reuse the 2,948-question / 41-bank figures as current totals.
 
 Ground-truth inspection before the platform work. Every row was verified

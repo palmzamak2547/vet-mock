@@ -2,18 +2,18 @@
 
 > **Status 2026-08-21:** the UX/routing/runtime migration described here is
 > complete through v5.31.0. Current architecture and release evidence live in
-> [`PROJECT_KNOWLEDGE_BASE.md`](./PROJECT_KNOWLEDGE_BASE.md). Remaining bullets
+> [`PROJECT_KNOWLEDGE_BASE.md`](../PROJECT_KNOWLEDGE_BASE.md). Remaining bullets
 > below are historical rationale or explicitly deferred product decisions.
 
 > Phased, feature-by-feature, **no rewrite, no stack change, keep it usable
 > throughout**. Every increment: builds green + `lint:all` + `test:unit` +
 > `test:e2e` + prod-verify, and preserves everything on the
-> [UX_AUDIT preserve list](./UX_AUDIT.md#preserve-do-not-break-in-the-redesign).
-> Findings referenced by number are from [UX_AUDIT.md](./UX_AUDIT.md).
+> [UX_AUDIT preserve list](UX_AUDIT.md#preserve-do-not-break-in-the-redesign).
+> Findings referenced by number are from [UX_AUDIT.md](UX_AUDIT.md).
 
 ## Principles
 - **Extend the token system, never replace it.** All new visual work references
-  tokens (see [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md)); no new magic numbers.
+  tokens (see [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md)); no new magic numbers.
 - **Additive first.** Add tokens/utilities/components without touching working
   code; migrate call-sites incrementally behind green builds.
 - **The exam engine is load-bearing.** Confirm/latch/modal changes go *around*
@@ -26,7 +26,7 @@ place so later phases edit CSS / one map instead of 100+ JSX files.
 
 - [x] **Token scales** — spacing (4px grid), radius, z-index ladder, motion,
   `--touch-min`, added additively to `styles.css :root` (2026-07-24). *(commit)*
-- [x] **Design-system doc** — [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) documents
+- [x] **Design-system doc** — [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) documents
   existing + new tokens as the current spec (supersedes the stale
   `design-system/MASTER.md`). *(commit)*
 - [ ] **Utility layer** — ~10 classes (`vmx-row/col/stack`, `vmx-gap-*`,

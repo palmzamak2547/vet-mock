@@ -182,7 +182,7 @@ DNSSEC เปิดแล้ว
 พร้อมสิ่งที่จะทำกับแต่ละไฟล์ โดยไม่แก้อะไร แล้ว `npm run mcv:sync -- --shelve` นำไฟล์ที่ผ่านทุกด่านเข้าคลัง
 ส่วนที่เหลือพักไว้พร้อมเหตุผลให้คนตัดสิน (ประกาศคะแนน รายชื่อนิสิต ไฟล์ที่ไม่ใช่ PDF หรืออ่านข้อความไม่ได้)
 ตัวเชื่อมกับ MyCourseVille อยู่บนเครื่องของ Palm ไม่ได้อยู่ใน GitHub และต้องใช้บัญชีของนิสิตที่ยังเรียนอยู่
-รายละเอียดอยู่ที่หัวไฟล์ `scripts/mcv-sync.mjs` และ AGENTS.md หัวข้อ durable rules
+รายละเอียดอยู่ที่หัวไฟล์ `scripts/mcv-sync.mjs` และ docs/rules/library.md
 
 **ถ้าจะรับดูแลต่อ** เพิ่มเป็น collaborator ระดับ Admin ของ GitHub `palmzamak2547/vet-mock`, เชิญเข้าทีม Vercel
 organization Supabase และ account Cloudflare แล้วย้ายบัตรที่จ่ายค่า Vercel และค่าโดเมน เพิ่มบัญชีผู้ดูแลใน
