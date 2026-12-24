@@ -147,6 +147,19 @@ async function call(method, query = '', body) {
   return { ok: true, data };
 }
 
+// What the student does to their own picture, one after the other: a second picture chosen while the first is
+// still travelling is sent once the first is answered, so the server keeps the last one chosen. `edits` moves
+// when a change starts and when it is answered. An answer or a download that was under way across such a move
+// speaks of the picture before, and is dropped.
+let edits = 0;
+let trying = null; // the picture drawn while it travels: the last one chosen
+let line = Promise.resolve();
+function inTurn(job) {
+  const run = line.then(job);
+  line = run.then(() => {}, () => {});
+  return run;
+}
+
 const dataUrl = async (blob) => `data:${blob.type};base64,${await asBase64(blob)}`;
 
 /**
@@ -163,26 +176,39 @@ export async function uploadPicture(file, userId, { ready = false, small = null 
   }
   const src = small ? await dataUrl(small) : null;
   if (src) tryOwnPicture(userId, src);
-  await sameViewer();
-  const sent = await call('POST', '', `b64:${await asBase64(blob)}`);
-  if (!sent.ok) { tryOwnPicture(userId, null); return sent; }
-  const row = { url: sent.data.url || null, state: 'shown', id: sent.data.id || null };
-  links.set(userId, { ...row, until: keepUntil(sent.data, Date.now()) });
-  if (src) keepOwnFace(userId, { src, id: row.id, state: 'shown', at: Date.now() });
-  else await copyOwnPicture(userId, row);
-  tryOwnPicture(userId, null);
-  announce();
-  return { ok: true };
+  const mine = trying = {};
+  edits++;
+  return inTurn(async () => {
+    if (userId !== viewerId()) return { ok: false, problem: 'signin' }; // signed out while it waited: never on the next account
+    await sameViewer();
+    const sent = await call('POST', '', `b64:${await asBase64(blob)}`);
+    edits++;
+    // A newer picture is drawn by now: it stays, whatever became of this one.
+    const settle = () => { if (trying === mine) tryOwnPicture(userId, null); };
+    if (!sent.ok) { settle(); return sent; }
+    const row = { url: sent.data.url || null, state: 'shown', id: sent.data.id || null };
+    links.set(userId, { ...row, until: keepUntil(sent.data, Date.now()) });
+    if (src) keepOwnFace(userId, { src, id: row.id, state: 'shown', at: Date.now() });
+    else await copyOwnPicture(userId, row, edits);
+    settle();
+    announce();
+    return { ok: true };
+  });
 }
 
 /** Removes the student's picture; the ready-made one shows again. */
 export async function removePicture(userId) {
-  const done = await call('DELETE');
-  if (!done.ok) return done;
-  links.set(userId, { url: null, state: 'none', until: Date.now() + NO_LINK_LIFE_MS });
-  keepOwnFace(userId, { src: null, id: null, state: 'none', at: Date.now() });
-  announce();
-  return { ok: true };
+  edits++;
+  return inTurn(async () => {
+    if (userId !== viewerId()) return { ok: false, problem: 'signin' };
+    const done = await call('DELETE');
+    edits++;
+    if (!done.ok) return done;
+    links.set(userId, { url: null, state: 'none', until: Date.now() + NO_LINK_LIFE_MS });
+    keepOwnFace(userId, { src: null, id: null, state: 'none', at: Date.now() });
+    announce();
+    return { ok: true };
+  });
 }
 
 /** Reports another member's picture. */
@@ -200,12 +226,17 @@ export async function picturesFor(ids) {
   const now = Date.now();
   const wanted = [...new Set(ids.filter((id) => typeof id === 'string' && id))];
   const missing = wanted.filter((id) => !(links.get(id)?.until > now));
+  const asker = viewer;
   for (let i = 0; i < missing.length; i += 60) {
     const chunk = missing.slice(i, i + 60);
+    const turn = edits;
     const got = await call('GET', `?users=${chunk.join(',')}`);
+    // Links minted for an account that has left are not for the one signed in now.
+    if (viewer !== asker) return {};
     // A refusal or a failure leaves the ready-made pictures, and is not asked
     // again on every redraw: the next try comes when these entries expire.
     for (const id of chunk) {
+      if (id === viewerId() && turn !== edits) continue; // changed meanwhile: what the change said stands
       const row = got.ok ? got.data.pictures?.[id] : null;
       links.set(id, { url: row?.url || null, state: row?.state || 'none', id: row?.id || null, failed: !got.ok, until: keepUntil(row, now) });
     }
@@ -242,16 +273,19 @@ export function wantPicture(id) {
 }
 
 // ── The student's own picture ───────────────────────────────────────────────
-async function copyOwnPicture(uid, row) {
+async function copyOwnPicture(uid, row, turn) {
   try {
     const response = await fetch(row.url);
     const blob = await response.blob();
     if (!response.ok || !/^image\/(?:webp|jpeg|png)$/.test(blob.type) || blob.size * 1.4 > MAX_SRC) return false;
-    keepOwnFace(uid, { src: await dataUrl(blob), id: row.id || null, state: row.state, at: Date.now() });
+    const src = await dataUrl(blob);
+    if (turn !== edits) return false;
+    keepOwnFace(uid, { src, id: row.id || null, state: row.state, at: Date.now() });
     return true;
   } catch { return false; }
 }
 
+/** @type {{ uid: string, run: Promise<void> } | null} */
 let reading = null;
 /**
  * Keeps the device's copy of the student's own picture true. Asks the server only when the copy is old, or
@@ -262,15 +296,18 @@ export function readOwnPicture(uid, { now = false } = {}) {
   if (!uid || uid !== viewerId()) return Promise.resolve();
   const age = Date.now() - (ownFace(uid)?.at || 0);
   if (!now && age >= 0 && age < OWN_LIFE_MS) return Promise.resolve();
-  reading ||= (async () => {
+  if (reading?.uid === uid) return reading.run;
+  const turn = edits;
+  const run = (async () => {
     // Asked for by hand, an answer older than a minute is not good enough: another device may have a new one.
     if (now && age > 60 * 1000) links.delete(uid);
     const row = (await picturesFor([uid]))[uid];
-    if (!row || row.failed || ownFace(uid)?.busy) return;
+    if (!row || row.failed || turn !== edits || ownFace(uid)?.busy) return;
     const held = ownFace(uid);
     if (!row.url) keepOwnFace(uid, { src: null, id: null, state: row.state, at: Date.now() });
     else if (row.id && row.id === held?.id && held?.src) keepOwnFace(uid, { state: row.state, at: Date.now() });
-    else await copyOwnPicture(uid, row);
-  })().finally(() => { reading = null; });
-  return reading;
+    else await copyOwnPicture(uid, row, turn);
+  })().finally(() => { if (reading?.run === run) reading = null; });
+  reading = { uid, run };
+  return run;
 }

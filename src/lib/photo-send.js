@@ -18,12 +18,15 @@ export function sayPhoto(next) {
   for (const fn of listeners) fn();
 }
 
+let latest = null; // the last thing asked for: only that one is spoken of
+
 // What another try can mend: no signal, or an answer that did not come.
 const MENDS = new Set(['offline', 'failed']);
 
 /** Sends the framed square; `small` is drawn meanwhile. */
 export async function sendPhoto(uid, square, small) {
   const again = () => { sendPhoto(uid, square, small); };
+  const mine = latest = {};
   sayPhoto({ uid, word: 'uploading' });
   let done;
   try {
@@ -31,11 +34,13 @@ export async function sendPhoto(uid, square, small) {
   } catch {
     done = { ok: false, problem: 'failed' };
   }
+  if (latest !== mine) return done; // another picture was chosen meanwhile: the note is about that one
   sayPhoto(done.ok ? { uid, word: 'saved' } : { uid, word: done.problem, ...(MENDS.has(done.problem) ? { again } : {}) });
   return done;
 }
 
 export async function dropPhoto(uid) {
+  const mine = latest = {};
   sayPhoto({ uid, word: 'removing' });
   let done;
   try {
@@ -43,6 +48,6 @@ export async function dropPhoto(uid) {
   } catch {
     done = { ok: false, problem: 'failed' };
   }
-  sayPhoto({ uid, word: done.ok ? 'removed' : done.problem });
+  if (latest === mine) sayPhoto({ uid, word: done.ok ? 'removed' : done.problem });
   return done;
 }

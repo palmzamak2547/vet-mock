@@ -29,14 +29,17 @@ beforeEach(() => {
   asked = [];
   served = 0;
   answers = {};
-  globalThis.fetch = async (url) => {
+  globalThis.fetch = async (url, init) => {
     if (String(url).startsWith('/api/profile-picture')) {
+      if (init?.method === 'POST' || init?.method === 'DELETE') return answers.send(init);
       const ids = new URL(url, 'https://x.test').searchParams.get('users').split(',');
       asked.push(ids);
+      await answers.hold?.[ids[0]];
       if (answers.down) throw new TypeError('network');
       return Response.json({ ready: true, pictures: Object.fromEntries(ids.filter((id) => answers[id]).map((id) => [id, answers[id]])) });
     }
     served++;
+    await answers.holdPixels;
     return new Response(new Uint8Array([1, 2, 3]), { headers: { 'Content-Type': 'image/webp' } });
   };
 });
@@ -153,4 +156,104 @@ test('rows that ask in the same moment go out as one request, and a classmate is
   pictures.wantPicture(FRIEND);
   await new Promise((resolve) => { setTimeout(resolve, 80); });
   assert.equal(asked.length, 1, 'known, so not asked again');
+});
+
+// ── Things that happen at the same time ─────────────────────────────────────
+const gate = () => {
+  let open;
+  const held = new Promise((resolve) => { open = resolve; });
+  return { held, open };
+};
+const JPEG = (n) => new Blob([new Uint8Array([n])], { type: 'image/jpeg' });
+const srcOf = (n) => `data:image/jpeg;base64,${Buffer.from([n]).toString('base64')}`;
+const soon = () => new Promise((resolve) => { setTimeout(resolve, 5); });
+
+test('a picture still coming down does not take the place of a newer one', async () => {
+  setViewer(ME);
+  answers[ME] = { url: '/blob/old', state: 'shown', id: 'old', expiresIn: 900 };
+  answers.send = async () => Response.json({ url: '/blob/new', id: 'new', expiresIn: 900 });
+  const pixels = gate();
+  answers.holdPixels = pixels.held;
+  const read = pictures.readOwnPicture(ME);
+  while (!served) await soon();
+  assert.equal((await pictures.uploadPicture(JPEG(7), ME, { ready: true, small: JPEG(7) })).ok, true);
+  assert.equal(kept().id, 'new');
+  pixels.open();
+  await read;
+  assert.deepEqual([kept().id, kept().src], ['new', srcOf(7)]);
+});
+
+test('nor does an answer about the picture before, nor one after it was removed', async () => {
+  setViewer(ME);
+  answers[ME] = { url: '/blob/old', state: 'shown', id: 'old', expiresIn: 900 };
+  answers.send = async (init) => Response.json(init.method === 'DELETE' ? {} : { url: '/blob/new', id: 'new', expiresIn: 900 });
+  for (const change of [() => pictures.uploadPicture(JPEG(7), ME, { ready: true, small: JPEG(7) }), () => pictures.removePicture(ME)]) {
+    pictures.forgetPictures();
+    keepOwnFace(ME, { at: 1 });
+    const before = asked.length;
+    const answer = gate();
+    answers.hold = { [ME]: answer.held };
+    const read = pictures.readOwnPicture(ME);
+    while (asked.length === before) await soon();
+    await change();
+    const now = kept();
+    assert.notEqual(now.id, 'old');
+    answer.open();
+    await read;
+    assert.deepEqual(kept(), now);
+    assert.notEqual(pictures.pictureNow(ME)?.url, '/blob/old', 'nor the link the rows of a board draw');
+  }
+});
+
+test('two pictures one after the other: the last one is drawn, and sent last', async () => {
+  setViewer(ME);
+  const sent = [];
+  const first = gate();
+  answers.send = async (init) => {
+    sent.push(init.body);
+    if (sent.length === 1) await first.held;
+    return Response.json({ url: `/blob/${sent.length}`, id: `n${sent.length}`, expiresIn: 900 });
+  };
+  const one = pictures.uploadPicture(JPEG(1), ME, { ready: true, small: JPEG(1) });
+  while (!sent.length) await soon();
+  const two = pictures.uploadPicture(JPEG(2), ME, { ready: true, small: JPEG(2) });
+  await soon();
+  assert.equal(ownFace(ME).src, srcOf(2));
+  assert.equal(sent.length, 1, 'the second waits for the first');
+  first.open();
+  await one;
+  assert.equal(ownFace(ME).src, srcOf(2), 'the first arriving does not bring the first one back');
+  await two;
+  assert.deepEqual([kept().src, kept().id, ownFace(ME).busy], [srcOf(2), 'n2', undefined]);
+});
+
+test('another account signing in while the first one is being asked for gets its own picture', async () => {
+  setViewer(ME);
+  answers[ME] = { url: '/blob/me', state: 'shown', id: 'mine', expiresIn: 900 };
+  answers[FRIEND] = { url: '/blob/f', state: 'shown', id: 'theirs', expiresIn: 900 };
+  const slow = gate();
+  answers.hold = { [ME]: slow.held };
+  const first = pictures.readOwnPicture(ME);
+  while (!asked.length) await soon();
+  setViewer(FRIEND);
+  await pictures.readOwnPicture(FRIEND);
+  assert.deepEqual([kept().uid, kept().id], [FRIEND, 'theirs']);
+  slow.open();
+  await first;
+  assert.deepEqual([kept().uid, kept().id], [FRIEND, 'theirs']);
+});
+
+test('a picture that waited while the account changed is not sent for the next one', async () => {
+  setViewer(ME);
+  const sent = [];
+  const first = gate();
+  answers.send = async (init) => { sent.push(init.method); await first.held; return Response.json({ url: '/blob/1', id: 'n1', expiresIn: 900 }); };
+  const one = pictures.uploadPicture(JPEG(1), ME, { ready: true, small: JPEG(1) });
+  while (!sent.length) await soon();
+  const two = pictures.uploadPicture(JPEG(2), ME, { ready: true, small: JPEG(2) });
+  const gone = pictures.removePicture(ME);
+  setViewer(FRIEND);
+  first.open();
+  await one;
+  assert.deepEqual([(await two).ok, (await gone).ok, sent, kept()], [false, false, ['POST'], null]);
 });
