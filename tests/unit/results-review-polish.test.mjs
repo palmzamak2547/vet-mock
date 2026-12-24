@@ -237,7 +237,7 @@ test('COPY-03: the replacement wording says the same thing, clause for clause', 
   assert.ok(rank.includes("`อีก ${progress.needed} ข้อเป็น ${progress.next.label}` : 'ได้ยศสูงสุดแล้ว คืนนี้พักได้'"));
   // The promotion line moved to the night rank card on Progress in 5.282.0; the new rank's own line stands under it.
   assert.ok(rank.includes('`จาก ${promo.from.label} เป็น ${promo.to.label}`'));
-  assert.ok(rank.includes('{shown.blurb}'));
+  assert.ok(rank.includes('{rank.blurb}'));
   const play = read('../../src/lib/motion-kit/play.js');
   // tests/e2e/motion-kit.spec.js reads the fetch status by this prefix.
   assert.ok(play.includes('`เก็บบอลแล้ว ${n} ครั้ง เก่งมาก Mochi!`'));

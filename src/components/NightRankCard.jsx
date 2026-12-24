@@ -39,24 +39,26 @@ export default function NightRankCard({ history }) {
     return () => window.removeEventListener(NIGHT_RANK_EVENT, onPromo);
   }, []);
 
-  const shown = promo?.to || rank;
+  // The history on the page can change under a promotion (a backup brought in): the rank is always the one it gives, and
+  // the promotion is said only while it is that rank.
+  const promoted = promo?.to.id === rank.id;
   return (
     <section className="vmx-dash-card vmx-night-rank-card">
       {/* h2 like every other dashboard card: this card is a peer of
           them, not a subsection of the one rendered before it. */}
       <h2>ยศโต้รุ้ง</h2>
-      {promo && (
+      {promoted && (
         <p className="vmx-night-rank-promo" role="status">
           <strong>เลื่อนยศแล้ว</strong> <span>{`จาก ${promo.from.label} เป็น ${promo.to.label}`}</span>
         </p>
       )}
       <div className="vmx-night-rank-row">
         <RingMeter value={progress.hasNext ? progress.pct : 100} size={84} stroke={6} className="is-night">
-          <RankMark index={rankIndex(shown)} />
+          <RankMark index={rankIndex(rank)} />
         </RingMeter>
         <div className="vmx-night-rank-info">
-          <div className="vmx-night-rank-label">{shown.label}</div>
-          <div className="vmx-night-rank-blurb">{shown.blurb}</div>
+          <div className="vmx-night-rank-label">{rank.label}</div>
+          <div className="vmx-night-rank-blurb">{rank.blurb}</div>
         </div>
       </div>
       <p className="vmx-night-rank-meta">
