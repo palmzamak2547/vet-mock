@@ -28,6 +28,7 @@ Each of these cost a red run or a wrong conclusion in December 2026.
 
 - **Run a changed spec on `chromium-mobile`, `webkit-mobile` and `chromium-desktop` before the pull request is ready.** Desktop is the one that gets forgotten.
 - **Changed a word on screen? Search the tests for the old one**, in `tests/e2e` and `tests/unit`, in Thai and in English.
+- **A new release file is read by tests of its own.** Run `tests/e2e/update-note.spec.js`: the headline of the newest release stands on Home.
 - **Run `node scripts/perf-budget.mjs` after a build, and `tests/e2e/perf-budget.spec.js`,** before the pull request is ready. A number in `perf-budgets.json` is never edited by hand: a budget is the measured value plus 3%, `tests/unit/perf-budget.test.mjs` checks it, and `node scripts/perf-budget.mjs --write` lowers it.
 - `toHaveCount(0)` passes at once on a page that is still empty and on a folded `details`. Wait for something that must be there first, or open it.
 - Before a tap on something that animates, wait for `el.getAnimations({ subtree: true })` to be empty. In Chromium and Firefox a view transition owns every tap for its 180 ms.
