@@ -52,7 +52,7 @@ button.vmx-conn-target { width: 100%; font-family: inherit; text-align: left; cu
 .vmx-conn-sets .vmx-btn { min-height: 44px; }
 .vmx-conn-set-label { display: flex; align-items: baseline; gap: 8px; font-weight: 600; color: var(--clr-ink); }
 .vmx-conn-set-label b { font-weight: 500; font-size: 14px; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
-.vmx-conn-set-empty { flex: 1 1 220px; font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-conn-set-empty { flex: 1 0 100%; font-size: 14px; color: var(--clr-ink-soft); }
 .vmx-conn-note { margin: 4px 0 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
 @media (prefers-reduced-motion: reduce) { .vmx-conn-target { transition: none; } }
 /* A glyph on the fixed white tile, so its ink is fixed too. */

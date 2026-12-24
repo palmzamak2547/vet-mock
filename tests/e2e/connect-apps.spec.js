@@ -92,6 +92,8 @@ test('the exam timetable on a phone: one tap for Apple, paper by paper for Googl
   expect(paper.origin + paper.pathname).toBe('https://calendar.google.com/calendar/render');
   expect(paper.searchParams.get('action')).toBe('TEMPLATE');
   expect(paper.searchParams.get('dates')).toMatch(/^\d{8}T\d{6}Z\/\d{8}T\d{6}Z$/);
+  // An event added this way is a copy: a paper that moves later does not move in the calendar.
+  await expect(card.getByText(/วิชาที่เพิ่มตรงนี้ไม่เปลี่ยนตามเมื่อตารางสอบเปลี่ยน/)).toBeVisible();
   // A link drawn as a button is a button, with no line under its word.
   expect(await papers.first().evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe('none');
 });

@@ -3,8 +3,9 @@
 // ============================================================
 // What works on the device in hand comes first. An iPhone follows the whole
 // timetable in one tap. Google's phone app cannot follow an address, so on a
-// phone its button opens the papers ahead, one tap each, and says how the
-// whole timetable gets there. A computer gets all three apps. The connected
+// phone its button opens the papers ahead, one tap each. Such an event is a
+// copy that no later change reaches, so the list says that, and how the whole
+// timetable gets there. A computer gets all three apps. The connected
 // apps page and the timetable page show the same thing.
 // ============================================================
 
@@ -85,7 +86,8 @@ export default function CalendarFollow({ year: given }) {
               ))}
             </ul>
           )}
-          <p className="vmx-conn-note">แอป Google Calendar บนมือถือรับได้ทีละวิชา ถ้าอยากได้ทั้งตาราง เปิดหน้านี้บนคอมแล้วกด Google Calendar ครั้งเดียว ตารางจะตามมาที่มือถือเอง</p>
+          {ahead.length > 0 && <p className="vmx-conn-note">วิชาที่เพิ่มตรงนี้ไม่เปลี่ยนตามเมื่อตารางสอบเปลี่ยน เช็กวัน เวลา และห้องใน VetMock อีกครั้งก่อนสอบ</p>}
+          <p className="vmx-conn-note">ถ้าอยากได้ทั้งตารางที่เปลี่ยนตามเอง เปิดหน้านี้บนคอมแล้วกด Google Calendar ครั้งเดียว ตารางจะตามมาที่มือถือ</p>
           <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={sendPage}>ส่งลิงก์ไปเปิดบนคอม</button>
         </div>
       )}

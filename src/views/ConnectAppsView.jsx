@@ -143,7 +143,7 @@ function CalendarSection({ selectedYear, history }) {
       <h2 id="conn-cal">ปฏิทิน</h2>
       <div className="vmx-conn-grid">
         <Card logo={<span className="vmx-conn-logo is-glyph"><NavIcon name="calendar" size={24} /></span>} title="ตารางสอบในปฏิทินของคุณ">
-          <p className="vmx-conn-does">ทุกวิชาพร้อมเวลาและห้อง ถ้าตารางเปลี่ยน ปฏิทินจะเปลี่ยนตาม</p>
+          <p className="vmx-conn-does">ทุกวิชาพร้อมเวลาและห้อง เชื่อมไว้ทั้งตาราง ถ้าตารางเปลี่ยน ปฏิทินจะเปลี่ยนตาม</p>
           <CalendarFollow year={selectedYear} />
         </Card>
         <Card logo={<span className="vmx-conn-logo is-glyph"><NavIcon name="exam" size={24} /></span>} title="เตือนทำโจทย์ทุกวัน">
