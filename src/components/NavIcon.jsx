@@ -235,6 +235,14 @@ const PATHS = {
       <path d="M16.5 3.5a1.7 1.7 0 0 1 2.4 2.4L13.6 11l-2.9.6.6-2.9 5.2-5.2Z" />
     </>
   ),
+  // the same page with writing on it: this question has a note. Filled, the
+  // pencil and the page ran into one blot.
+  'note-written': (
+    <>
+      <path d="M6.5 4h11a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" />
+      <path d="M9 9h6M9 12.5h6M9 16h3.5" />
+    </>
+  ),
   // speaker with waves / read aloud
   speaker: (
     <>
@@ -429,5 +437,28 @@ export default function NavIcon({ name, size = 22, filled = false }) {
     >
       {PATHS[name] || PATHS.home}
     </svg>
+  );
+}
+
+/** A warning in a line of text: the triangle the rest of the app draws, beside
+ *  words that wrap clear of it. An emoji here was a colour picture whose shape
+ *  changed from phone to phone, and a screen reader read its name first.
+ *  Import it from Caution.jsx. */
+export function Caution({ children, className = '' }) {
+  return (
+    <span className={`vmx-caution ${className}`.trim()}>
+      <NavIcon name="caution" size={16} />
+      <span>{children}</span>
+    </span>
+  );
+}
+
+/** The way out of a dialog, a sheet or a card: one look and 44 px everywhere, named for a screen reader.
+ *  Import it from CloseButton.jsx. */
+export function CloseButton({ onClick, label = 'ปิด', className = '', size = 20 }) {
+  return (
+    <button type="button" className={`vmx-x${className ? ` ${className}` : ''}`} onClick={onClick} aria-label={label} title={label}>
+      <NavIcon name="close" size={size} />
+    </button>
   );
 }

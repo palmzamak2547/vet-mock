@@ -11,7 +11,7 @@ const globals = new Set(['arguments', 'undefined', 'NaN', 'Infinity', 'globalThi
   'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'requestIdleCallback', 'cancelIdleCallback',
   'queueMicrotask', 'localStorage', 'sessionStorage', 'indexedDB', 'performance', 'crypto', 'location', 'history',
   'alert', 'confirm', 'prompt', 'atob', 'btoa', 'matchMedia', 'getComputedStyle', 'devicePixelRatio', 'innerWidth', 'innerHeight',
-  'scrollX', 'scrollY', 'screen', 'google', 'YT', 'webkitAudioContext', 'caches', 'createImageBitmap']);
+  'scrollX', 'scrollY', 'screen', 'google', 'YT', 'webkitAudioContext', 'caches', 'createImageBitmap', 'structuredClone']);
 for (const file of ['builtin-lower.json', 'builtin-upper.json', 'browser-upper.json']) {
   for (const name of JSON.parse(readFileSync(join(globalsRoot, 'data', file), 'utf8'))) globals.add(name);
 }
@@ -25,7 +25,7 @@ function walk(dir) {
     } else if (/\.(js|jsx)$/.test(entry.name) && !entry.name.includes('.generated.')) files.push(path);
   }
 }
-walk('src'); walk('api');
+for (const dir of ['src', 'api', 'vca/src', 'ai/src', 'research/src']) walk(dir);
 const failures = [];
 for (const file of files) {
   const source = readFileSync(file, 'utf8');

@@ -51,6 +51,24 @@ test('browser chrome follows the active palette and theme in glass', async ({ pa
   await expect(page.locator('#vmx-glass-theme-color')).not.toHaveAttribute('name', 'theme-color');
 });
 
+// The dark theme named its action colour by value, for the green: the first card of Home kept a green frame round a
+// plum button (5.348.0). The green itself stays as it was.
+test('in the dark theme the action colour follows the palette', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('vmx-theme', '"dark"'));
+  await page.goto('/');
+  const colours = (palette) => page.locator('html').evaluate((root, name) => {
+    if (name) root.dataset.palette = name; else delete root.dataset.palette;
+    const read = (key) => getComputedStyle(root).getPropertyValue(key).trim();
+    return { action: read('--vmx-color-learning'), accent: read('--clr-sage') };
+  }, palette);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  for (const palette of ['ocean', 'plum', 'cherry', 'mono', 'forest']) {
+    const { action, accent } = await colours(palette);
+    expect(action, palette).toBe(accent);
+  }
+  expect((await colours(null)).action).toBe('#5f8a5f');
+});
+
 test('the classic design persists and restores the original phone chrome', async ({ page }) => {
   await page.goto('/');
   const root = page.locator('html');

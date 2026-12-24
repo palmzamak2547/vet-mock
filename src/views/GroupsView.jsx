@@ -6,6 +6,7 @@ import { createGroup, joinGroupByCode, getMyGroups } from '../lib/api.js';
 import { alertDialog } from '../lib/dialog.js';
 import StatePanel from '../components/StatePanel.jsx';
 import { EMPTY_ART } from '../data/art.js';
+import Caution from '../components/Caution.jsx';
 
 export default function GroupsView({ user, profile, goHome, setActiveGroup, setView }) {
   const [groups, setGroups] = useState([]);
@@ -158,7 +159,7 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
         </div>
       )}
 
-      {error && <div style={{ padding: 12, borderRadius: 10, background: 'var(--clr-rose-soft)', marginBottom: 16, fontSize: 14 }}>⚠️ {error}</div>}
+      {error && <div style={{ padding: 12, borderRadius: 10, background: 'var(--clr-rose-soft)', marginBottom: 16, fontSize: 14 }}><Caution>{error}</Caution></div>}
 
       <div className="vmx-section-label">{listLoading || loadError ? 'กลุ่มของฉัน' : `กลุ่มของฉัน (${shownGroups.length})`}</div>
 

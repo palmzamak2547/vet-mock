@@ -51,7 +51,7 @@ test('the question form asks for an answer only after the student has left the f
   await open(page, context, '/app/contribute', { size: { width: 320, height: 568 }, origin: new URL(baseURL).origin });
   const form = page.locator(`form:has(${FORM})`);
   await expect(form).toBeVisible();
-  await expect(form.getByText('⚠️')).toHaveCount(0);
+  await expect(form.locator('.vmx-caution')).toHaveCount(0);
   const past = await form.evaluate((el) => [...el.querySelectorAll('input, select, textarea, button')]
     .filter((f) => f.getBoundingClientRect().right > el.getBoundingClientRect().right + 1).map((f) => f.id || f.placeholder || f.textContent));
   expect(past).toEqual([]);
@@ -59,7 +59,7 @@ test('the question form asks for an answer only after the student has left the f
   // (A first load moves no focus to #main, so there is no entry focus to wait for here.)
   await page.locator(FORM).focus();
   await page.locator(FORM).blur();
-  await expect(form.getByText('⚠️')).toHaveCount(2);
+  await expect(form.locator('.vmx-caution')).toHaveCount(2);
 });
 
 test('the review page does not say there are no cards while it is still counting them', async ({ page, context, baseURL }) => {

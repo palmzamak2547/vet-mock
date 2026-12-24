@@ -249,3 +249,32 @@ test.describe('true/false in forced colours', () => {
     await expect(no).not.toContainText('✗');
   });
 });
+
+// Type, subject, topic and paper over the stem. On an iPhone อายุรศาสตร์ stood at the end of the first line and สุกร
+// at the start of the second, with room for both (5.348.0): a part goes to the next line whole.
+test('a part of the line over the stem is not broken when it fits on a line of its own', async ({ page }) => {
+  await quietAnalytics(page);
+  await page.setViewportSize({ width: 390, height: 664 });
+  const swine = QB.filter((q) => q.year === 5 && q.subject === 'swine-clinic' && q.type === 'mcq' && q.topic && !q.passage && !q.img && isQuestionDeliverable(q))
+    .filter((q, i, all) => all.findIndex((o) => o.topic === q.topic) === i).slice(0, 8);
+  expect(swine.length).toBeGreaterThan(4);
+  await page.goto(`/?qset=${encodeQuizSet(swine)}`);
+  await expect(page.getByRole('group', { name: 'ตัวเลือกคำตอบ' })).toBeVisible({ timeout: 30_000 });
+  await page.evaluate(() => document.fonts.ready);
+  for (let i = 0; i < swine.length; i += 1) {
+    if (i) {
+      const before = await page.locator('.vmx-qtext').innerText();
+      await page.waitForTimeout(300); // A second move within 120 ms of the first is taken for a double tap (useExamSession.js).
+      await page.getByRole('button', { name: /ข้อถัดไป/ }).first().click();
+      await expect(page.locator('.vmx-qtext')).not.toHaveText(before);
+    }
+    const broken = await page.locator('.vmx-q-meta').evaluate((line) => [...line.children].flatMap((part) => {
+      const words = document.createRange(); words.selectNodeContents(part);
+      const lines = new Set([...words.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.bottom / 8)));
+      const one = document.createElement('span'); one.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap'; one.textContent = part.textContent; line.append(one);
+      const fits = one.getBoundingClientRect().width + 20 < line.clientWidth; one.remove();
+      return fits && lines.size > 1 ? [part.textContent] : [];
+    }));
+    expect(broken, `question ${i + 1}`).toEqual([]);
+  }
+});

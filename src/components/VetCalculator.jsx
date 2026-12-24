@@ -23,6 +23,7 @@ import { drugDose as computeDrugDose } from '../hooks/utils.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { VET_DRUGS, DRUG_CATEGORIES } from '../data/vet-drug-database.js';
 import { fluidPlan, criPlan, CRI_EXAMPLE } from '../lib/vet-calc.js';
+import Caution from './Caution.jsx';
 
 const TABS = [
   { id: 'rer',          label: 'RER',         icon: '🔥' },
@@ -516,7 +517,7 @@ function DrugDBTab() {
                     />
                     {dd.cappedFor && (
                       <div style={{ fontSize: 14, marginTop: 6, color: 'var(--clr-rose-text)', fontWeight: 600 }}>
-                        ⚠️ จำกัดที่ {dd.cap} {drug.unit} สำหรับ{dd.cappedFor === 'cat' ? 'แมว' : 'สุนัข'}: ช่วงยาเต็มคือ {drug.doseLo}-{drug.doseHi} {drug.unit}
+                        <Caution>{`จำกัดที่ ${dd.cap} ${drug.unit} สำหรับ${dd.cappedFor === 'cat' ? 'แมว' : 'สุนัข'}: ช่วงยาเต็มคือ ${drug.doseLo}-${drug.doseHi} ${drug.unit}`}</Caution>
                       </div>
                     )}
                     </>
@@ -537,11 +538,11 @@ function DrugDBTab() {
       </div>
 
       <Note>
-        💊 Drug database รวบรวมจาก Plumb's Veterinary Drug Handbook, BSAVA Small Animal
+        Drug database รวบรวมจาก Plumb's Veterinary Drug Handbook, BSAVA Small Animal
         Formulary, MSD และ FECAVA/WSAVA guidelines. Dose เป็น reference range, ตรวจสอบ
         กับ prescribing information + patient factors ก่อนใช้จริงเสมอ.
         <br />
-        ⚠️ อ่านหมายเหตุของแต่ละยา: มีคำเตือนเฉพาะ (species-specific, breed sensitivity,
+        อ่านหมายเหตุของแต่ละยา: มีคำเตือนเฉพาะ (species-specific, breed sensitivity,
         organ impairment, drug interactions).
       </Note>
     </div>

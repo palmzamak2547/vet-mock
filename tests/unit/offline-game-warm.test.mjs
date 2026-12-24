@@ -1,7 +1,7 @@
 // ============================================================
 // offline-game-warm.test.mjs — the offline banner's game opens offline (B77)
 // ============================================================
-// The "🎮 เล่นเกม" button renders only while the device is offline
+// The "เล่นเกม" button renders only while the device is offline
 // (SyncStatusNotice), and it opens the lazy OfflineGameView. That chunk was not
 // in index.html, not in the worker's install precache and not in the idle
 // prefetch, so the first tap on a device that had never opened the game asked
