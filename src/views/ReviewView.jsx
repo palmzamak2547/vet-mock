@@ -103,7 +103,7 @@ function ReviewNote({ qId, noteText, setNote, autoFocus, onOpen }) {
 
 export default function ReviewView({ questions: bankQuestions, answers, bookmarks, toggleBookmark, goHome, setView, notes, setNote, user, selectedYear = 4, selectedPhase, onOpenWiki, setUiLang = null }) {
   // Every row in the language on screen; the outcome of each comes from the same keys (lib/question-language.js).
-  const { show, hold } = useQuestionLanguage(bankQuestions);
+  const { english, show, hold } = useQuestionLanguage(bankQuestions);
   const questions = useMemo(() => bankQuestions.map(show), [bankQuestions, show]);
   const phaseLabel = selectedPhase ? PHASE_LABEL_REV[selectedPhase] : null;
   // Read-aloud for each row (components/ReadAloudListen.jsx): the stem as it
@@ -112,8 +112,10 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
   const [voiceNow, setVoice] = useState(null);
   const voice = voiceNow || NO_VOICE;
   const ListenButton = voice.Button;
+  // A reading belongs to the language it was started in: changing it stops the voice.
+  const readPrefix = `review:${english ? 'en:' : ''}`;
   const readJob = (q, rowKey, what) => ({
-    id: `review:${rowKey}:${what}`,
+    id: `${readPrefix}${rowKey}:${what}`,
     what,
     title: what === 'q' ? 'อ่านคำถาม' : 'อ่านเหตุผล',
     album: SUBJECT_BY_ID.get(q.subject)?.name || '',
@@ -384,7 +386,7 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
               {/* A disputed key is named beside the verdict it may have decided. */}
               {cautionChipShown(q.flag) && <span className="vmx-review-caution-badge">{CAUTION_CHIP_TEXT}</span>}
               <span className="vmx-review-tools">
-                <ListenButton what="q" on={voice.readingId === `review:${rowKey}:q`} onClick={() => voice.speak(readJob(q, rowKey, 'q'))} onPointerDown={voice.preload} />
+                <ListenButton what="q" on={voice.readingId === `${readPrefix}${rowKey}:q`} onClick={() => voice.speak(readJob(q, rowKey, 'q'))} onPointerDown={voice.preload} />
                 <button className={`vmx-bookmark-btn ${bookmarks.includes(q.id) ? 'active' : ''}`}
                   type="button"
                   aria-label={bookmarks.includes(q.id) ? 'ยกเลิกบันทึกข้อนี้' : 'บันทึกข้อนี้ไว้ทบทวน'}
@@ -403,10 +405,10 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
                 </span>
               )}
             </div>
-            <div className={`vmx-read-stem${voice.readingId === `review:${rowKey}:q` ? ' is-reading' : ''}`}>
+            <div className={`vmx-read-stem${voice.readingId === `${readPrefix}${rowKey}:q` ? ' is-reading' : ''}`}>
               <StemText text={displayStem(q)} ask={(content) => <h2 className="vmx-review-q">{content}</h2>} />
             </div>
-            {voice.note?.id?.startsWith(`review:${rowKey}:`) && <p className="vmx-tts-note" role="status">{voice.note.text}</p>}
+            {voice.note?.id?.startsWith(`${readPrefix}${rowKey}:`) && <p className="vmx-tts-note" role="status">{voice.note.text}</p>}
 
             {isCorrectCollapsed ? (
               <button
@@ -513,8 +515,8 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
               </div>
             )}
             {q.explain && q.type !== 'match' && (
-              <div className={`vmx-review-explain${voice.readingId === `review:${rowKey}:explain` ? ' is-reading' : ''}`}>
-                <div className="vmx-read-head"><span className="k">เหตุผล:</span><ListenButton what="explain" on={voice.readingId === `review:${rowKey}:explain`} onClick={() => voice.speak(readJob(q, rowKey, 'explain'))} onPointerDown={voice.preload} /></div>
+              <div className={`vmx-review-explain${voice.readingId === `${readPrefix}${rowKey}:explain` ? ' is-reading' : ''}`}>
+                <div className="vmx-read-head"><span className="k">เหตุผล:</span><ListenButton what="explain" on={voice.readingId === `${readPrefix}${rowKey}:explain`} onClick={() => voice.speak(readJob(q, rowKey, 'explain'))} onPointerDown={voice.preload} /></div>
                 <div className="vmx-read-text"><RichBlocks text={q.explain} /></div>
               </div>
             )}
@@ -592,7 +594,7 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
           <ImageAnnotator src={annotateSrc} onClose={() => setAnnotateSrc(null)} />
         </Suspense>
       )}
-      <OptionalFeature><ReadAloudHost prefix="review:" onVoice={setVoice} /></OptionalFeature>
+      <OptionalFeature><ReadAloudHost prefix={readPrefix} onVoice={setVoice} /></OptionalFeature>
     </>
   );
 }

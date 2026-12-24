@@ -35,4 +35,9 @@ test('the Thai sentence written for the voice is not read over an English card',
 test('a reading belongs to the language it was started in, so changing it stops the voice', () => {
   assert.match(read('src/components/Question.jsx'), /const jobPrefix = `[^`]*\$\{currentQ\?\.original \? 'en:' : ''\}`;/);
   assert.match(read('src/views/SRSessionView.jsx'), /const readPrefix = `[^`]*\$\{currentQ\?\.original \? 'en:' : ''\}`;/);
+  // The page of answers holds many questions at once, so there the prefix follows the language of the page.
+  const review = read('src/views/ReviewView.jsx');
+  assert.match(review, /const readPrefix = `review:\$\{english \? 'en:' : ''\}`;/);
+  assert.match(review, /<ReadAloudHost prefix=\{readPrefix\}/);
+  assert.equal(review.match(/`review:/g).length, 1, 'every id of a reading starts with that prefix');
 });
