@@ -47,6 +47,22 @@ test('checklist Notes returns to the saved list position with its checkmark and 
   await expect(page).toHaveURL(/\/app\/reading$/);
 });
 
+test('the course the list opened by itself is still open after its last tick and a look at its notes', async ({ page }) => {
+  await page.goto('/app/reading');
+  const course = page.locator('.vmx-rlist > li').filter({ has: page.locator('details[open]') });
+  await expect(course).toHaveCount(1);
+  const id = await course.getAttribute('data-subject');
+  const row = page.locator(`.vmx-rlist > [data-subject="${id}"]`);
+  await row.getByRole('button', { name: 'ติ๊กว่าอ่านแล้วทั้งวิชา', exact: true }).click();
+  await expect(row.getByText(/^อ่านครบ/)).toBeVisible();
+  await row.locator('.vmx-rlist-note').first().click();
+  await expect(page.locator('[data-reading-content]')).toBeVisible();
+  await page.locator('.vmx-back-chip').filter({ hasText: 'รายการอ่าน' }).click();
+  await expect(page).toHaveURL(/\/app\/reading$/);
+  await expect(row.locator('details')).toHaveAttribute('open', '');
+  await expect(page.locator('.vmx-rlist details[open]')).toHaveCount(1);
+});
+
 test('Notes retry after a failed subject download keeps the checklist return destination', async ({ page, context, browserName, isMobile }) => {
   test.skip(browserName !== 'chromium' || isMobile, 'one native-module reload proof; normal returns run in all engines');
   await openMilk(page);

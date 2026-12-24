@@ -38,6 +38,7 @@ function checklist({ selectedYear = 5, selectedPhase = '1-mid', saved = {}, acce
       cells[slot] = deps;
     },
   };
+  const entry = {};
   const imports = {
     react: hooks, 'react/jsx-runtime': jsx,
     '../data/curriculum.js': curriculum,
@@ -48,7 +49,7 @@ function checklist({ selectedYear = 5, selectedPhase = '1-mid', saved = {}, acce
     '../lib/confetti.js': { fireConfetti: (value) => celebrations.push(value) },
     '../lib/dialog.js': { alertDialog: (value) => { alerts.push(value); return Promise.resolve(); },
       confirmDialog: (value) => { asked.push(value); return Promise.resolve(agrees); } },
-    '../hooks/useEntryState.js': { useEntryMap: () => {
+    '../hooks/useEntryState.js': { readEntry: (key) => entry[key], writeEntry: (key, value) => { entry[key] = value; }, useEntryMap: () => {
       const slot = index++; cells[slot] ||= new Map();
       return [cells[slot], (name, value) => { cells[slot] = new Map(cells[slot]).set(name, value); }];
     } },

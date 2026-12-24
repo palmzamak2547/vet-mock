@@ -3,7 +3,7 @@ import { topicLecturerLabel } from '../lib/lecturer-name.js';
 import LecturerNames from '../components/LecturerNames.jsx';
 import { useEffect, useRef } from 'react';
 import '../styles-pages.css';
-import { useEntryMap } from '../hooks/useEntryState.js';
+import { readEntry, useEntryMap, writeEntry } from '../hooks/useEntryState.js';
 import { fireConfetti } from '../lib/confetti.js';
 // ============================================================
 // ReadingChecklistView — รายการอ่าน (study progress checklist)
@@ -81,10 +81,12 @@ export default function ReadingChecklistView({
 
   // One course stands open: the one ticked last, so a student who comes back is where they stopped. Which one that is
   // is settled when the list appears, and again when the year or the paper changes: a tick must never fold the list
-  // under the finger.
+  // under the finger, nor while they are away in a topic's notes, so the choice is kept with the history entry.
   const scope = `${selectedYear}|${selectedPhase || ''}`;
-  const open = useRef({ scope: null, id: null });
+  const open = useRef(null);
+  if (!open.current) open.current = readEntry('readingOpen') || { scope: null, id: null };
   if (open.current.scope !== scope) open.current = { scope, id: courseToOpen(subjects, readingChecklist) };
+  useEffect(() => { writeEntry('readingOpen', open.current); }, [scope]);
   // What the student opened or shut by hand stays so when they come back from a topic's notes.
   const [byHand, putByHand] = useEntryMap('readingCourses');
 
