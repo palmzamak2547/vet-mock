@@ -215,7 +215,7 @@ test('a matching question in the English interface lists its answers as the bank
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   const rows = page.locator('.vmx-match-native-select');
   // The dropdown's own words read English once the page has been read.
-  await expect(rows.first().locator('option[value=""]')).toHaveText('— Choose an answer —', { timeout: LOADING_BUDGET_MS });
+  await expect(rows.first().locator('option[value=""]')).toHaveText('Choose an answer', { timeout: LOADING_BUDGET_MS });
   const listed = (await rows.first().locator('option:not([value=""])').allTextContents()).map((s) => s.trim()).sort();
   expect(listed).toEqual([...q.pairs.map((p) => p.right), ...q.distractors].sort());
   await expect(rows.first()).toHaveAttribute('aria-label', `Match item 1: ${q.pairs[0].left}`);
