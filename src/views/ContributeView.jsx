@@ -61,6 +61,8 @@ const FIELDS = [
 const TYPES = [{ id: 'mcq', label: 'ปรนัย' }, { id: 'tf', label: 'ถูก-ผิด' }];
 const EXPLAIN_MIN = 30;
 
+const freshAnswers = () => ({ mcq: { options: ['', ''], answer_idx: 0 }, tf: { options: ['ถูก', 'ผิด'], answer_idx: 0 } });
+
 // ─── Empty payload factory ─────────────────────────────────────
 function emptyPayload(defaultYear = 4) {
   return {
@@ -179,11 +181,12 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
 
   // ─── Patch helper ────────────────────────────────────────────
   const patch = (next) => { setPayload((p) => ({ ...p, ...next })); setRestored(false); };
-  // True or false has its two answers already; what was typed for the other kind waits.
-  const typedOptions = useRef(null);
+  // Each kind keeps its own options and its own right answer while the other one is shown.
+  const kinds = useRef(freshAnswers());
   const pickType = (id) => {
     if (id === payload.q_type) return;
-    if (id === 'tf') { typedOptions.current = payload.options; patch({ q_type: id, options: ['ถูก', 'ผิด'], answer_idx: 0 }); } else patch({ q_type: id, options: typedOptions.current || ['', ''], answer_idx: 0 });
+    kinds.current[payload.q_type] = { options: payload.options, answer_idx: payload.answer_idx };
+    patch({ q_type: id, ...kinds.current[id] });
   };
 
   // ─── Option ops ──────────────────────────────────────────────
@@ -200,7 +203,8 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
     if (payload.options.length <= 2) return;
     const next = payload.options.filter((_, idx) => idx !== i);
     let nextAnswer = payload.answer_idx;
-    if (nextAnswer === i) nextAnswer = 0;
+    // The right answer itself was taken out: the student says which one it is now, never A by default.
+    if (nextAnswer === i) nextAnswer = -1;
     else if (nextAnswer > i) nextAnswer -= 1;
     patch({ options: next, answer_idx: nextAnswer });
   };
@@ -223,6 +227,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
     try {
       await submitProposal(payload);
       setPayload(emptyPayload(payload.year));
+      kinds.current = freshAnswers();
       setPassed(-1);
       setWarningsDismissed(false);
       // Toast

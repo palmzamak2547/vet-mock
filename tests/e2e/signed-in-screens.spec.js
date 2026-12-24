@@ -107,6 +107,27 @@ test('the question form: a tap on send leads to what is missing, and an unsent q
   await expect(page.getByText('กู้คืนข้อที่พิมพ์ค้างไว้ให้แล้ว')).toBeVisible();
 });
 
+test('the question form: the right answer stays right through a change of kind, and is asked for again when it is taken out', async ({ page, context, baseURL }) => {
+  await open(page, context, '/app/contribute', { size: { width: 480, height: 900 }, origin: new URL(baseURL).origin });
+  const options = page.locator('[data-field="options"]');
+  const kind = (name) => options.getByRole('button', { name, exact: true }).click();
+  const right = options.locator('input[type="radio"]:checked');
+  await options.getByRole('button', { name: 'เพิ่มตัวเลือก' }).click();
+  for (const [letter, text] of [['A', 'หัวใจล้มเหลว'], ['B', 'กล้ามเนื้อหัวใจขยายใหญ่'], ['C', 'ลิ้นหัวใจรั่ว']]) await page.getByLabel(`ข้อความตัวเลือก ${letter}`).fill(text);
+  await options.locator('.vmx-contrib-key').nth(1).click();
+  await kind('ถูก-ผิด');
+  await options.locator('.vmx-contrib-key').nth(1).click();
+  await kind('ปรนัย');
+  await expect(page.getByLabel('ข้อความตัวเลือก B')).toHaveValue('กล้ามเนื้อหัวใจขยายใหญ่');
+  await expect(right).toHaveAccessibleName('ข้อ B คือคำตอบที่ถูก');
+  await kind('ถูก-ผิด');
+  await expect(right).toHaveAccessibleName('ข้อความนี้ผิด');
+  await kind('ปรนัย');
+  await options.getByRole('button', { name: 'ลบตัวเลือก B' }).click();
+  await expect(options.getByLabel(/^ข้อความตัวเลือก/)).toHaveCount(2);
+  await expect(right).toHaveCount(0);
+});
+
 test('the review page does not say there are no cards while it is still counting them', async ({ page, context, baseURL }) => {
   await context.addInitScript(() => {
     window.__early = false;
