@@ -33,7 +33,7 @@ const session = (user) => ({
 });
 
 /** Answers the database for one modelled student and records every write. */
-async function modeled(page, context, { metadata = {}, profile = {}, board = null, takenName = null } = {}) {
+async function modeled(page, context, { metadata = {}, profile = {}, board = null, takenName = null, lateRead = false } = {}) {
   const state = {
     user: person(metadata),
     profile: { id: '33333333-3333-4333-8333-333333333333', username: 'user_2', avatar_emoji: '🐾', created_at: '2026-01-01T00:00:00Z', ...profile },
@@ -64,6 +64,8 @@ async function modeled(page, context, { metadata = {}, profile = {}, board = nul
         state.writes.push({ to: 'profiles-refused', body });
         return route.fulfill({ status: 409, json: { code: '23505', message: 'duplicate key value violates unique constraint "profiles_username_key"', details: null, hint: null } });
       }
+      // The read that the account's own write set off is on its way before the name is saved.
+      if (lateRead) await expect.poll(() => state.late).toBe('asked');
       state.writes.push({ to: 'profiles', body, filter: url.searchParams.get('id') });
       state.profile = { ...state.profile, ...body };
       return route.fulfill({ json: one ? state.profile : [state.profile] });
@@ -71,6 +73,15 @@ async function modeled(page, context, { metadata = {}, profile = {}, board = nul
     if (url.pathname === '/rest/v1/profiles' && method === 'GET') {
       // The name check asks for another member with that name: there is none.
       if (url.searchParams.get('username')) return route.fulfill({ json: [] });
+      if (lateRead && !state.late && state.writes.some((w) => w.to === 'metadata')) {
+        const row = state.profile; // as it stood when it was asked for
+        state.late = 'asked';
+        await expect.poll(() => state.writes.some((w) => w.to === 'profiles')).toBe(true);
+        await new Promise((done) => { setTimeout(done, 600); });
+        await route.fulfill({ json: one ? row : [row] });
+        state.late = 'answered';
+        return;
+      }
       return route.fulfill({ json: one ? state.profile : [state.profile] });
     }
     if (url.pathname === '/rest/v1/rpc/get_leaderboard_by_source' && board) return route.fulfill({ json: board });
@@ -105,6 +116,21 @@ async function openHub(page) {
 
 const step = (page) => page.getByRole('dialog', { name: 'เพื่อนจะเห็นคุณแบบไหน' });
 const menu = (page) => page.locator('.vmx-usermenu-trigger');
+
+// Hiding from the board saves the account first, and that word has the page read the row again. On 24 Dec 2026
+// a run of main had that answer land after the save: the header went back to the old name until a reload.
+test('a read that was on its way when a name was saved does not bring the old name back', async ({ page, context }) => {
+  const state = await modeled(page, context, { lateRead: true });
+  await open(page, state, '/');
+  const sheet = step(page);
+  await sheet.getByRole('textbox', { name: 'ชื่อที่เพื่อนเห็น' }).fill('หมอปิง');
+  await sheet.getByRole('switch', { name: /แสดงบนกระดานอันดับ/ }).uncheck();
+  await sheet.getByRole('button', { name: 'บันทึก', exact: true }).click();
+  await expect(menu(page)).toHaveAttribute('aria-label', 'บัญชี หมอปิง');
+  await expect.poll(() => state.late).toBe('answered');
+  await page.waitForTimeout(300);
+  expect(await menu(page).getAttribute('aria-label')).toBe('บัญชี หมอปิง');
+});
 
 test('the first-run step: never the student number, saved to the profile row, then gone', async ({ page, context }) => {
   const state = await modeled(page, context);

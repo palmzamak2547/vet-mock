@@ -41,6 +41,10 @@ function sameAuthUser(a, b) {
 export function useAuth() {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
+  // What a screen has just saved. Hiding from the board saves the account first, and that word sets off a
+  // read of the row; its answer could land after the new name and put the old one back until a reload.
+  const savedRef = useRef(0);
+  const keepProfile = useCallback((next) => { savedRef.current += 1; setProfile(next); }, []);
   // Bumped on USER_UPDATED so the profile is re-read for the same account.
   const [profileRefresh, setProfileRefresh] = useState(0);
   // The account id the app last settled on; undefined until a saved session's
@@ -225,6 +229,7 @@ export function useAuth() {
     };
 
     const load = async () => {
+      const turn = savedRef.current;
       attempt = 0;
       let unreachable = false;
       while (!cancelled && attempt < MAX_ATTEMPTS) {
@@ -248,7 +253,8 @@ export function useAuth() {
         } catch {
           unreachable = true;
         }
-        if (cancelled) return;
+        // A name saved while this read was on its way is newer than its answer.
+        if (cancelled || savedRef.current !== turn) return;
 
         if (data) { setProfile(data); return; }
         attempt++;
@@ -289,5 +295,5 @@ export function useAuth() {
     return () => { cancelled = true; stopWaiting?.(); };
   }, [userId, profileRefresh]);
 
-  return { user, profile, setProfile, loading, isSignedIn: !!user };
+  return { user, profile, setProfile: keepProfile, loading, isSignedIn: !!user };
 }
