@@ -20,6 +20,7 @@ import { isWebAuthnDismissal, thaiAuthError } from '../lib/auth-errors.js';
 import { STAY_SIGNED_IN_KEY } from '../lib/auth-storage.js';
 import { inAppBrowser, externalUrl, APP_NAMES, signInPlan } from '../lib/inapp.js';
 import { isLiffAvailable } from '../lib/line-liff.js';
+import Caution from '../components/Caution.jsx';
 import {
   sanitizeUsername,
   validateUsername,
@@ -654,7 +655,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
               <div style={{ marginTop: 4, fontSize: 14, color: 'var(--clr-ink-soft)', minHeight: 16 }}>
                 {(() => {
                   const v = validateUsername(username, email);
-                  if (username && !v.ok) return `⚠️ ${v.reason}`;
+                  if (username && !v.ok) return <Caution>{v.reason}</Caution>;
                   if (usernameStatus === 'taken') return 'ชื่อนี้ถูกใช้ไปแล้ว — ลองชื่ออื่น';
                   if (usernameStatus === 'available') return '✓ ชื่อนี้ใช้ได้';
                   if (usernameStatus === 'checking') return '… ตรวจอยู่';
@@ -790,7 +791,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
 
           {error && (
             <div style={{ padding: 10, borderRadius: 8, background: 'var(--clr-rose-soft)', color: 'var(--clr-ink)', fontSize: 14, marginBottom: 12, lineHeight: 1.5 }}>
-              ⚠️ {error}
+              <Caution>{error}</Caution>
             </div>
           )}
           {info && (

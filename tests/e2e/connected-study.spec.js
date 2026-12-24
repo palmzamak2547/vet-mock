@@ -501,7 +501,7 @@ test.describe('connected study experience', () => {
 
     await page.getByRole('button', { name: 'Info', exact: true }).first().click();
     await expect(page.getByRole('dialog', { name: 'DICOM Tag Inspector' })).toBeVisible();
-    await expect(page.getByText('⚠️ 6 PII tag(s) present (un-anonymized)')).toBeVisible();
+    await expect(page.getByText('6 PII tag(s) present (un-anonymized)')).toBeVisible();
     expect(
       await visibleViewportEscapes(page, '.vmx-lab-shell'),
       'the DICOM tag inspector must fit a 320px phone',

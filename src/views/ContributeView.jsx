@@ -27,6 +27,7 @@ import {
 } from '../lib/contributions.js';
 import { SUBJECTS_BY_YEAR } from '../data/curriculum.js';
 import CloseButton from '../components/CloseButton.jsx';
+import Caution from '../components/Caution.jsx';
 
 // ─── Relative-time formatter (Thai) ────────────────────────────
 function relTime(iso) {
@@ -320,7 +321,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
                   </option>
                 ))}
               </select>
-              {errorByField.subject && <div style={ERROR_TEXT}>⚠️ {errorByField.subject[0]}</div>}
+              {errorByField.subject && <div style={ERROR_TEXT}><Caution>{errorByField.subject[0]}</Caution></div>}
             </div>
           </div>
 
@@ -394,7 +395,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
               style={{ width: '100%', minHeight: 110, padding: 10, borderRadius: 8 }}
               maxLength={2000}
             />
-            {errorByField.q_text && <div style={ERROR_TEXT}>⚠️ {errorByField.q_text[0]}</div>}
+            {errorByField.q_text && <div style={ERROR_TEXT}><Caution>{errorByField.q_text[0]}</Caution></div>}
           </div>
 
           {/* Options + correct-answer radio */}
@@ -456,8 +457,8 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
                 + เพิ่มตัวเลือก
               </button>
             )}
-            {errorByField.options && <div style={ERROR_TEXT}>⚠️ {errorByField.options[0]}</div>}
-            {errorByField.answer_idx && <div style={ERROR_TEXT}>⚠️ {errorByField.answer_idx[0]}</div>}
+            {errorByField.options && <div style={ERROR_TEXT}><Caution>{errorByField.options[0]}</Caution></div>}
+            {errorByField.answer_idx && <div style={ERROR_TEXT}><Caution>{errorByField.answer_idx[0]}</Caution></div>}
           </div>
 
           {/* Explain / rationale */}
@@ -475,7 +476,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
               style={{ width: '100%', minHeight: 120, padding: 10, borderRadius: 8 }}
               maxLength={5000}
             />
-            {errorByField.explain_text && <div style={ERROR_TEXT}>⚠️ {errorByField.explain_text[0]}</div>}
+            {errorByField.explain_text && <div style={ERROR_TEXT}><Caution>{errorByField.explain_text[0]}</Caution></div>}
           </div>
 
           {/* Difficulty slider */}
@@ -518,7 +519,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
                 <option key={t.id} value={t.id}>{t.label}</option>
               ))}
             </select>
-            {errorByField.source_type && <div style={ERROR_TEXT}>⚠️ {errorByField.source_type[0]}</div>}
+            {errorByField.source_type && <div style={ERROR_TEXT}><Caution>{errorByField.source_type[0]}</Caution></div>}
           </div>
 
           <div style={FIELD_WRAP}>
@@ -532,7 +533,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
               maxLength={300}
               style={{ width: '100%', minHeight: 44, padding: '8px 10px', borderRadius: 8 }}
             />
-            {errorByField.source_ref && <div style={ERROR_TEXT}>⚠️ {errorByField.source_ref[0]}</div>}
+            {errorByField.source_ref && <div style={ERROR_TEXT}><Caution>{errorByField.source_ref[0]}</Caution></div>}
           </div>
 
           {/* Contributor note */}
@@ -612,7 +613,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
             }}
             disabled={!validation.canSubmit || submitting}
           >
-            {submitting ? 'กำลังส่ง…' : '📨 ส่งคำถามให้ทีมตรวจ'}
+            {submitting ? 'กำลังส่ง…' : 'ส่งคำถามให้ทีมตรวจ'}
           </button>
         </form>
       </div>
@@ -630,7 +631,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
             ? `${mySubs.length} รายการ, แตะเพื่อดูรายละเอียด`
             : loadingSubs ? 'กำลังโหลด…'
             : loadError ? 'ยังโหลดรายการไม่ได้'
-            : 'ยังไม่มีคำถามที่ส่ง — เริ่มส่งข้อแรกได้เลย ⬆️'}
+            : 'ยังไม่มีคำถามที่ส่ง ส่งข้อแรกจากแบบฟอร์มด้านบนได้เลย'}
         </p>
 
         {loadError && !loadingSubs && (

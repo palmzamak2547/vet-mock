@@ -640,7 +640,7 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
       {showNote && (
         <div className="vmx-note-panel">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-            <div style={{ fontSize: 12, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>NOTE</div>
+            <div className="vmx-note-name">โน้ตของฉัน</div>
             <VoiceInputButton
               size={26}
               onAppend={(text) => {
@@ -1029,7 +1029,7 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
             <NavIcon name="star" size={18} filled={isBookmarked} />
           </button>
           <button type="button" aria-label="เปิดโน้ตของข้อนี้" aria-expanded={showNote} className={`vmx-note-btn ${note ? 'has-note' : ''}`} onClick={() => setShowNote(!showNote)} title="โน้ตของข้อนี้">
-            <NavIcon name="note" size={18} filled={Boolean(note)} />
+            <NavIcon name={note ? 'note-written' : 'note'} size={18} />
           </button>
           {/* Voice TTS — reads Q + options aloud (Web Speech API, no lib).
               Click again while speaking to stop. */}

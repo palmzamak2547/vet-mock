@@ -5,6 +5,7 @@ import { isAnonymizedTagName } from '../../lib/dicom/anonymizer.js';
 import { parsedDataSetFor } from '../../lib/dicom/parsed-dataset.js';
 import { useModalFocus } from '../../hooks/useModalFocus.js';
 import CloseButton from '../CloseButton.jsx';
+import Caution from '../Caution.jsx';
 
 export default function TagInspector({ file, onClose }) {
   const searchRef = useRef(null);
@@ -89,8 +90,9 @@ export default function TagInspector({ file, onClose }) {
 
       <div style={subHeaderStyle}>
         <div style={{ fontSize: '0.75rem', color: 'var(--clr-ink-soft)' }}>
-          📄 {file?.name}, {tags.length} tags, {piiPresent > 0 && (
-            <span style={{ color: 'var(--clr-rose-text)' }}>⚠️ {piiPresent} PII tag(s) present (un-anonymized)</span>
+          {file?.name}, {tags.length} tags
+          {piiPresent > 0 && (
+            <div style={{ color: 'var(--clr-rose-text)', marginTop: 4 }}><Caution>{piiPresent} PII tag(s) present (un-anonymized)</Caution></div>
           )}
         </div>
       </div>

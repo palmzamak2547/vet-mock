@@ -42,6 +42,7 @@ function useLocalExtra(key, fallback) {
   return [value, update];
 }
 import { copyText } from '../lib/clipboard.js';
+import NavIcon from '../components/NavIcon.jsx';
 import { searchKey, searchTerms, matchesAll } from '../lib/search-key.js';
 import BackBar from '../components/BackBar.jsx';
 import SummaryModal from '../components/SummaryModal.jsx';
@@ -816,7 +817,7 @@ function VideoCard({ video, onPlay, onEdit, onDelete, watched }) {
             {isWatched && <span title="ดูแล้ว" style={{ color: 'var(--clr-sage-text)' }}>✓ ดูแล้ว</span>}
           </div>
           <div className="vmx-video-card-title">{video.topic}</div>
-          {video.author && <div className="vmx-video-card-author">โดย {video.author}</div>}
+          {video.author && <div className="vmx-video-card-author">โดย {video.author.replace(/ (?=[^()]*\))/g, '\u00a0')}</div>}
         </div>
       </button>
 
@@ -862,7 +863,7 @@ function ThumbnailWithPlayOverlay({ video, subject, playlist, isChannel }) {
         />
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(to top, rgba(0,0,0,0.4), transparent 60%)' }}>
           <div className="vmx-video-play" style={{ borderRadius: '50%', background: 'rgba(0,0,0,0.65)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', paddingLeft: 4 }}>
-            {playlist ? '📋' : '▶'}
+            <NavIcon name="play" size={24} filled />
           </div>
         </div>
         {/* Single video duration */}
@@ -897,7 +898,7 @@ function ThumbnailWithPlayOverlay({ video, subject, playlist, isChannel }) {
       : 'linear-gradient(135deg, #4a4339, #2b2419)';
   return (
     <div ref={previewRef} className="vmx-video-thumb" style={{ aspectRatio: '16/9', background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 4, color: 'white', pointerEvents: 'none', contain: 'layout paint' }}>
-      <div className="vmx-video-thumb-glyph" aria-hidden="true">{playlist ? '📋' : isChannel ? '📺' : '🎬'}</div>
+      <div className="vmx-video-thumb-glyph" aria-hidden="true"><NavIcon name="video" size={40} /></div>
       <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', fontWeight: 600 }}>
         {playlist ? 'เพลย์ลิสต์' : isChannel ? 'ช่อง' : 'คลิป'}
       </div>
@@ -1343,7 +1344,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
             <h2 id="vmx-player-title" style={{ margin: 0, fontSize: 17, fontFamily: 'var(--vmx-display)', fontWeight: 600 }}>{video.topic}</h2>
             {playlistItems.length > 0 && (
               <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)', marginTop: 2 }}>
-                📋 {playlistItems.length} คลิป
+                {playlistItems.length} คลิป
                 {currentIdx >= 0 && <>, กำลังเล่น <strong>{currentIdx + 1} / {playlistItems.length}</strong></>}
               </div>
             )}

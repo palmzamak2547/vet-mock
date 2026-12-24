@@ -230,7 +230,7 @@ export default function AboutView({ goHome, setView, onOpenTour }) {
 
       <div className="vmx-btn-row" style={{ marginTop: 24 }}>
         <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
-        <button className="vmx-btn vmx-btn-primary" onClick={() => setView('feedback')}>💌 แจ้งปัญหา/เสนอแนะ</button>
+        <button className="vmx-btn vmx-btn-primary" onClick={() => setView('feedback')}>แจ้งปัญหา/เสนอแนะ</button>
       </div>
     </>
   );

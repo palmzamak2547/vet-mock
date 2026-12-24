@@ -235,6 +235,14 @@ const PATHS = {
       <path d="M16.5 3.5a1.7 1.7 0 0 1 2.4 2.4L13.6 11l-2.9.6.6-2.9 5.2-5.2Z" />
     </>
   ),
+  // the same page with writing on it: this question has a note. Filled, the
+  // pencil and the page ran into one blot.
+  'note-written': (
+    <>
+      <path d="M6.5 4h11a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" />
+      <path d="M9 9h6M9 12.5h6M9 16h3.5" />
+    </>
+  ),
   // speaker with waves / read aloud
   speaker: (
     <>

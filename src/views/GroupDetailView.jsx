@@ -14,6 +14,7 @@ import StatePanel from '../components/StatePanel.jsx';
 import MemberCards from '../components/MemberCards.jsx';
 import { usePictures } from '../components/ProfilePicture.jsx';
 import { reportPicture, forgetPictureUrl, PICTURE_WORDS } from '../lib/profile-picture.js';
+import Caution from '../components/Caution.jsx';
 
 // "รายงานรูปนี้" under another member's own picture. A picture several members
 // report is hidden from everyone but its owner, who is told on their profile.
@@ -175,11 +176,11 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
         <button className={`vmx-nav-btn ${tab === 'members' ? 'active' : ''}`} onClick={() => setTab('members')}>{membersKnown ? `👤 สมาชิก (${members.length})` : '👤 สมาชิก'}</button>
       </div>
 
-      {actionError && <div style={{ padding: 12, borderRadius: 10, background: 'var(--clr-rose-soft)', marginBottom: 16, fontSize: 14 }}>⚠️ {actionError}</div>}
+      {actionError && <div style={{ padding: 12, borderRadius: 10, background: 'var(--clr-rose-soft)', marginBottom: 16, fontSize: 14 }}><Caution>{actionError}</Caution></div>}
 
       {hiddenFailure && (
         <div style={{ padding: 12, borderRadius: 10, background: 'var(--clr-gold-soft)', marginBottom: 16, fontSize: 14 }}>
-          ⚠️ บางส่วนของกลุ่มโหลดไม่สำเร็จ{' '}
+          <Caution>บางส่วนของกลุ่มโหลดไม่สำเร็จ</Caution>{' '}
           <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={retryFailed} style={{ marginInlineStart: 8 }}>ลองอีกครั้ง</button>
         </div>
       )}

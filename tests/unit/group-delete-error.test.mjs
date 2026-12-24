@@ -10,7 +10,7 @@
 // app never had a way to share a question), and the page's destructive
 // actions are now leaving the group and, for its last admin, deleting it.
 // The same contract holds for both: ask first, call inside a try, and on a
-// failure say so in Thai, through thaiError, in the page's ⚠️ banner, the
+// failure say so in Thai, through thaiError, in the page's warning, the
 // one GroupsView uses for its own actions.
 // ============================================================
 
@@ -57,7 +57,7 @@ test('the catch tells the student in Thai, through thaiError, on screen', () => 
     assert.doesNotMatch(fallback, /·/, 'no middle dot in user-facing text');
     const decl = SRC.match(new RegExp(`const \\[(\\w+), ${setter}\\] = useState\\(''\\);`));
     assert.ok(decl, `${setter} must have a matching useState`);
-    assert.match(SRC, new RegExp(`\\{${decl[1]} && <div[^>]*>⚠️ \\{${decl[1]}\\}</div>\\}`), `${decl[1]} must render as the inline ⚠️ banner`);
+    assert.match(SRC, new RegExp(`\\{${decl[1]} && <div[^>]*><Caution>\\{${decl[1]}\\}</Caution></div>\\}`), `${decl[1]} must render as the inline warning`);
   }
 });
 
