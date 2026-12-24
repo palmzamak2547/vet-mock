@@ -439,3 +439,26 @@ export default function NavIcon({ name, size = 22, filled = false }) {
     </svg>
   );
 }
+
+/** A warning in a line of text: the triangle the rest of the app draws, beside
+ *  words that wrap clear of it. An emoji here was a colour picture whose shape
+ *  changed from phone to phone, and a screen reader read its name first.
+ *  Import it from Caution.jsx. */
+export function Caution({ children, className = '' }) {
+  return (
+    <span className={`vmx-caution ${className}`.trim()}>
+      <NavIcon name="caution" size={16} />
+      <span>{children}</span>
+    </span>
+  );
+}
+
+/** The way out of a dialog, a sheet or a card: one look and 44 px everywhere, named for a screen reader.
+ *  Import it from CloseButton.jsx. */
+export function CloseButton({ onClick, label = 'ปิด', className = '', size = 20 }) {
+  return (
+    <button type="button" className={`vmx-x${className ? ` ${className}` : ''}`} onClick={onClick} aria-label={label} title={label}>
+      <NavIcon name="close" size={size} />
+    </button>
+  );
+}

@@ -132,7 +132,7 @@ test('the exclusion note on the review screen names every kind of question it le
 test('screen readers hear Thai names on the glossary close button, charts, dialogs and fields', () => {
   const cases = [
     ['src/components/TermPopup.jsx', 'aria-label="Close"', '<CloseButton onClick={onClose}'],
-    ['src/components/CloseButton.jsx', 'label = \'Close\'', 'label = \'ปิด\''],
+    ['src/components/NavIcon.jsx', 'label = \'Close\'', 'label = \'ปิด\''],
     ['src/views/DashboardView.jsx', 'aria-label="Learning curve per subject"', 'aria-label="กราฟความแม่นยำรายวิชา"'],
     ['src/views/DashboardView.jsx', 'aria-label="7-day study trend"', 'aria-label="กราฟการฝึก 7 วันล่าสุด"'],
     ['src/components/VoiceSettings.jsx', 'aria-label="Voice settings"', 'aria-label="ตั้งค่าเสียงอ่าน"'],
