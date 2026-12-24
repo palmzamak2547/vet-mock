@@ -15,7 +15,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { RichText } from '../lib/richtext.jsx';
 import { EVIDENCE_LABEL } from '../lib/vetwiki/schema.js';
-import { SOURCE_KIND, sourceChipLabel, citationText } from '../lib/vetwiki/cite.js';
+import { SOURCE_KIND, sourceChipLabel, citationRest, citationText } from '../lib/vetwiki/cite.js';
 import { motionIsReduced } from '../lib/motion-preferences.js';
 
 const pad = (i) => String(i + 1).padStart(2, '0');
@@ -160,7 +160,7 @@ export function SourceList({ list, sections, onJump }) {
                   : citationText(src)}
               </p>
               <p className="vw-src-meta">
-                <span>{[SOURCE_KIND[src.kind], src.citation ? '' : src.organization, src.citation ? '' : src.year].filter(Boolean).join(', ')}</span>
+                <span>{[SOURCE_KIND[src.kind], ...citationRest(src)].filter(Boolean).join(', ')}</span>
                 <span>
                 {'อ้างในหัวข้อย่อย '}
                 {/* No comma between the numbers: each is a 44 px target centred on two digits, so a comma

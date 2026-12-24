@@ -43,6 +43,8 @@
 
 import fs from 'node:fs';
 import { loadTopic } from '../src/lib/vetwiki/index.js';
+import { SOURCES } from '../src/lib/vetwiki/sources.js';
+import { sourceIdFor } from './lib/source-id.mjs';
 
 const [, , FILE] = process.argv;
 const argOf = (flag) => { const i = process.argv.indexOf(flag); return i === -1 ? null : process.argv[i + 1]; };
@@ -200,11 +202,13 @@ if (!accepted.length) { console.log('\nnothing to merge.'); process.exitCode = d
 const esc = (s) => String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
 
 // ---- build source entries ------------------------------------------------
+// One id, one document (scripts/lib/source-id.mjs): an id made of organisation
+// and year alone gave the second document of that year the first one's title
+// and address.
 const sources = new Map();
+const asDoc = (c) => ({ pmid: c.pmid, doi: c.doi, url: c.url, title: c._title, organization: c._org, year: c._year });
 for (const c of accepted) {
-  const id = c.pmid ? `pmid-${c.pmid}`
-    : c.doi ? `doi-${String(c.doi).replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`.slice(0, 52)
-      : `guide-${String(c._org || 'org').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 22)}-${c._year || 'na'}`;
+  const id = sourceIdFor(asDoc(c), (at) => SOURCES[at] || (sources.has(at) ? asDoc(sources.get(at)) : null));
   c._sourceId = id;
   if (!sources.has(id)) sources.set(id, c);
 }
@@ -235,9 +239,11 @@ for (const [id, c] of sources) {
   const vol = [c._vol, c._issue && `(${c._issue})`].filter(Boolean).join('');
   const volPages = [vol, c._pages].filter(Boolean).join(':');
   // Each part loses its own closing full stop first: PubMed titles end in
-  // one, and joined with ". " they read "saliva of dogs.. J Infect Dis".
+  // one, and joined with ". " they read "saliva of dogs.. J Infect Dis". A
+  // title that asks ("what will it take?") needs no full stop after its mark.
   const citation = [c._author, c._title, c._org, c._year && String(c._year)]
     .filter(Boolean).map((part) => String(part).replace(/\.+$/, '')).join('. ')
+    .replace(/([?!])\. /g, '$1 ')
     + (volPages ? `;${volPages}` : '')
     + (c.pmid ? `. PMID: ${c.pmid}` : '')
     + (c.doi ? `. doi:${c.doi}` : '')
