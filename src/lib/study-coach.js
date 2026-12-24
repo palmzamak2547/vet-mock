@@ -70,7 +70,7 @@ export const COACH_MESSAGE = {
 // the wrong options one at a time. Where one exists the student already has a
 // per-option account three lines up, and offering to write another is noise
 // that also spends the day's budget on a paraphrase.
-const WALKS_THE_DISTRACTORS = /ทำไมข้อ(?:อื่น|นี้)?ผิด|ข้ออื่นผิด|ตัวเลือกอื่นผิด/;
+const WALKS_THE_DISTRACTORS = /ทำไมข้อ(?:อื่น|นี้)?ผิด|ข้ออื่นผิด|ตัวเลือกอื่นผิด|Why the others are wrong/;
 
 /** Whether the bank's own explanation already accounts for this option —
  *  either by having that section, or by quoting the option outright. */

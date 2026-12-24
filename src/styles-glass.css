@@ -27,12 +27,11 @@
   background: color-mix(in oklab, var(--clr-sage) 15%, transparent);
   box-shadow: var(--g-top);
 }
-:root[data-design="glass"] :is(.vmx-home-search, .vmx-progress, .vmx-timer, .vmx-lang-btn, .vw-search) {
+:root[data-design="glass"] :is(.vmx-home-search, .vmx-progress, .vmx-timer, .vw-search) {
   background: var(--g-solid, var(--g-plate-strong));
   border: var(--g-edge) solid var(--g-border-ink);
   box-shadow: var(--g-elev-1);
 }
-:root[data-design="glass"] .vmx-lang-btn.is-on { border-color: var(--clr-sage); }
 :root[data-design="glass"] .vmx-btn-ghost { border: var(--g-edge) solid var(--g-hair); }
 :root[data-design="glass"] .vmx-command-bridge {
   background: var(--g-solid, var(--g-plate-strong));
@@ -56,12 +55,9 @@
 }
 :root[data-design="glass"] .vw-article .vw-main { padding-inline: var(--space-4); }
 :root[data-design="glass"] :is(
-  .vmx-explain-acc, .vmx-case-surface, .vmx-pdf-body,
+  .vmx-case-surface, .vmx-pdf-body,
   .vmx-summary-body, .vmx-notes-section-body, .vmx-qtable-wrap, .vmx-clip-slide, .vw-article table) {
   background-color: var(--g-solid, var(--g-paper));
-}
-:root[data-design="glass"] .vmx-explain-acc {
-  border-width: var(--g-edge); box-shadow: var(--g-top);
 }
 :root[data-design="glass"] :is(.vmx-option, .vmx-tf-btn, .vmx-fill-input, .vmx-match-select-row,
   .vmx-match-native-select, .vmx-next-action.is-primary, .vmx-note-textarea, .vmx-form-group :is(input, textarea, select)) {
@@ -206,7 +202,8 @@
 :root[data-design="glass"] :is(.vmx-reveal-toggle button, .vmx-match-native-select, .vmx-pdf-swatch) {
   min-height: var(--touch-min);
 }
-:root[data-design="glass"] .vmx-reveal-toggle { border-radius: var(--r-pill); border-color: var(--g-hair); }
+/* Half the height of a choice: a pill on one line, a rounded box when a phone or English puts one under the other. */
+:root[data-design="glass"] .vmx-reveal-toggle { border-radius: calc(var(--touch-min) / 2 + 1px); border-color: var(--g-hair); }
 :root[data-design="glass"] .vmx-reveal-toggle button { border-radius: inherit; }
 /* A term linked inside a sentence stays inline: a 44 px box would push its line apart (WCAG 2.5.8 exempts inline links). */
 

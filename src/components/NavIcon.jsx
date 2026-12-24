@@ -437,6 +437,7 @@ export default function NavIcon({ name, size = 22, filled = false }) {
       strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
+      style={{ flexShrink: 0 }} // beside words of two lines it was squeezed to 12 px
     >
       {PATHS[name] || PATHS.home}
     </svg>

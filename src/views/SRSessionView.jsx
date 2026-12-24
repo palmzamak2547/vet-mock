@@ -38,6 +38,9 @@ import { loadUserFlashcards, srCardFor } from '../lib/user-flashcards.js';
 import { loadOcclusionCards } from '../lib/image-occlusion.js';
 import ImageOcclusionCard from '../components/ImageOcclusionCard.jsx';
 import ClozeCard from '../components/ClozeCard.jsx';
+import { loadEnglish, matchLabel, useQuestionLanguage } from '../lib/question-language.js';
+import LangSwitch from '../components/LangSwitch.jsx';
+import { langOf } from '../lib/content-lang.js';
 import { isQuestionDeliverable } from '../data/question-delivery.generated.js';
 import { stillWrong } from '../lib/wrong-pool.js';
 import { adjustOpen, decide, forget, setAdjustOpen } from '../lib/decide.js';
@@ -69,7 +72,7 @@ const SIZE_PRESETS = SR_SIZES.filter((n) => n !== 'all');
 // Written by HomeView's launchSR (the daily plan), read once here.
 const SR_PLAN_SIZE_KEY = 'vmx-sr-plan-size';
 
-export default function SRSessionView({ srCards, setSrCards, goHome, customQuestions = [], selectedYear = 4, selectedPhase, qbReady = true, qbRevision = 0, loadAllYears = null, onOpenWiki = null, ownerId = null, history = [], startExam = null, onSessionActiveChange = null }) {
+export default function SRSessionView({ srCards, setSrCards, goHome, customQuestions = [], selectedYear = 4, selectedPhase, qbReady = true, qbRevision = 0, loadAllYears = null, onOpenWiki = null, ownerId = null, history = [], startExam = null, onSessionActiveChange = null, setUiLang = null }) {
   // Merge in user-authored flashcards (from "Highlight → Flashcard"
   // in SummaryModal). They live in localStorage and don't trigger
   // React updates by themselves — we read on mount and let the
@@ -304,14 +307,18 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   // Read-aloud for the card on screen: its front, and its เหตุผล once turned
   // over. A new card (or leaving) stops the reading of the last one.
   const currentCard = sessionCards?.[currentIdx];
-  const currentQ = currentCard?.question || null;
+  // Drawn in the language on screen; what is graded and kept names the bank's own question.
+  const bankQ = currentCard?.question || null;
+  const roundQs = useMemo(() => (sessionCards || []).map((c) => c.question).filter(Boolean), [sessionCards]);
+  const { show, hold } = useQuestionLanguage(roundQs);
+  const currentQ = bankQ && show(bankQ);
   const sessionActive = Boolean(currentQ);
   useLayoutEffect(() => {
     if (!sessionActive) return;
     onSessionActiveChange?.(true);
     return () => onSessionActiveChange?.(false);
   }, [sessionActive, onSessionActiveChange]);
-  const readPrefix = `sr:${currentQ?.subject || ''}:${currentQ?.id ?? ''}:`;
+  const readPrefix = `sr:${currentQ?.subject || ''}:${currentQ?.id ?? ''}:${currentQ?.original ? 'en:' : ''}`;
   const voice = useReadAloud(readPrefix);
   const frontRef = useRef(null);
   const backTextRef = useRef(null);
@@ -685,7 +692,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
 
   // A re-queued relearn copy is the PRE-Again snapshot; the grade already
   // reads the live record, the interval previews on the buttons did not.
-  const liveRecord = currentCard ? srCardFor(srCards, { ...currentQ, id: currentCard.questionId }) : undefined;
+  const liveRecord = currentCard ? srCardFor(srCards, { ...bankQ, id: currentCard.questionId }) : undefined;
   const liveCard = liveRecord ? { ...liveRecord } : currentCard;
 
   const handleGrade = (quality) => {
@@ -693,11 +700,11 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     if (gradedRef.current === token) return;
     let event;
     const result = setSrCards(current => {
-      const { _relearn: _runtime, ...before } = srCardFor(current, { ...currentQ, id: currentCard.questionId }) || initCard(currentCard.questionId);
+      const { _relearn: _runtime, ...before } = srCardFor(current, { ...bankQ, id: currentCard.questionId }) || initCard(currentCard.questionId);
       // Both schedulers advance on every grade (dual-write), so switching the
       // preference never restarts a schedule from a stale snapshot.
       const updated = gradeCard(before, quality, { scheduler });
-      event = createReviewEvent({ question: currentQ, quality, before, after: updated,
+      event = createReviewEvent({ question: bankQ, quality, before, after: updated,
         sessionId: reviewSessionId, elapsedMs: timingRef.current.snapshot()[currentQ.id] || 0,
         algorithm: algorithmFor(scheduler) });
       return { ...current, [currentCard.questionId]: updated };
@@ -802,7 +809,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     // The numbered key the printed paper and the Anki card use: "(1) a (2) b", and where the order is free it says so.
     answerText = fillKeyLine(currentQ, stripRichText);
   } else if (currentQ.type === 'match') {
-    answerText = currentQ.pairs.map((p) => `${stripRichText(p.left)} → ${stripRichText(p.right)}`).join('\n');
+    answerText = currentQ.pairs.map((p) => `${stripRichText(p.left)} → ${stripRichText(matchLabel(currentQ, p.right))}`).join('\n');
   } else if (currentQ.type === 'flashcard') {
     // User-authored card from "Highlight → Flashcard" — back side
     // is plain text the user typed; fall back to `answer` for any
@@ -885,11 +892,14 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
       {partialNotice}
       {cardHead}
 
-      <div key={currentQ.id} className="vmx-flashcard vmx-card-in">
+      <div key={currentQ.id} className={`vmx-flashcard vmx-card-in${hold ? ' vmx-q-hold' : ''}`}>
         <div className="front">
-          <div className="vmx-qtype-badge">
-            {SUBJECTS.find((s) => s.id === currentQ.subject)?.name || currentQ.subject}
-            {', '}{typeLabel}
+          <div className="vmx-sr-card-head">
+            <div className="vmx-qtype-badge">
+              {SUBJECTS.find((s) => s.id === currentQ.subject)?.name || currentQ.subject}
+              {', '}{typeLabel}
+            </div>
+            {setUiLang && <LangSwitch prepare={() => loadEnglish(roundQs)} onChoose={setUiLang} />}
           </div>
           {currentQ.passage && (
             <div style={{ textAlign: 'left' }}>
@@ -924,7 +934,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
         {showAnswer && (
           <MotionEnter effect="flip" className="back">
             <div className="answer">
-              {answerNode || answerText}
+              {answerNode || <span lang={langOf(answerText)}>{answerText}</span>}
             </div>
             {/* A disputed key (major flag) carries its caution here too: all
                 15 can enter spaced repetition, and the card shows the key. */}

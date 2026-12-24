@@ -558,6 +558,21 @@ export function uiText(/** @type {string} */ text) {
 /** 'en' once the page is read through the dictionary. */
 export const langOnScreen = () => (onScreen ? 'en' : 'th');
 
+/** The parts of a question that hold its words, one by one: on the question, the page of answers and a review card. */
+const QUESTION_PARTS = '.vmx-question-card > *, .vmx-review-item > *, .vmx-flashcard > * > *';
+
+// A question is turned to look at its other language and turned back at once. A cross-fade owns every press
+// until it ends, so there the words change in one frame and come up where they stand, on a page that answers.
+function turnQuestion(/** @type {() => void} */ swap) {
+  swap();
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  for (const part of document.querySelectorAll(QUESTION_PARTS)) {
+    const at = part.getBoundingClientRect();
+    if (at.bottom < 0 || at.top > window.innerHeight || part.querySelector('.vmx-lang-switch')) continue;
+    part.animate?.([{ opacity: 0.25 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+  }
+}
+
 // A switch made on a page already painted cross-fades, as App's withTransition does, and like it
 // not under reduced motion nor on WebKit, which can crash snapshotting a large page.
 function crossFade(/** @type {() => void} */ swap) {
@@ -575,6 +590,14 @@ function crossFade(/** @type {() => void} */ swap) {
   }
 }
 
+/** The dictionary, fetched once. A failed one is dropped, so the next call asks again. */
+async function dictionary() {
+  englishLoad ??= importFresh(() => import('../data/ui-en.js')).then((m) => compileDictionary(m.default));
+  try { return await englishLoad; } catch { englishLoad = null; return null; }
+}
+/** Fetches what English needs and changes nothing yet: true once a switch would be immediate. */
+export const prepareEnglish = async () => Boolean(await dictionary());
+
 /**
  * Shows the interface in this language and resolves to the one on screen: 'en' unless the
  * dictionary could not be fetched (offline on a first visit), when the page stays Thai.
@@ -584,16 +607,7 @@ function crossFade(/** @type {() => void} */ swap) {
 export async function showInterfaceIn(lang, { animate = false } = {}) {
   const call = ++calls;
   wanted = lang === 'en' ? 'en' : 'th';
-  /** @type {Dictionary | null} */
-  let dict = null;
-  if (wanted === 'en') {
-    try {
-      englishLoad ??= importFresh(() => import('../data/ui-en.js')).then((m) => compileDictionary(m.default));
-      dict = await englishLoad;
-    } catch {
-      englishLoad = null;
-    }
-  }
+  const dict = wanted === 'en' ? await dictionary() : null;
   const shown = wanted === 'en' && dict ? 'en' : 'th';
   const swap = () => {
     // A choice made after this one (while the dictionary was on its way, or before a cross-fade ran
@@ -604,7 +618,7 @@ export async function showInterfaceIn(lang, { animate = false } = {}) {
     onScreen = shown === 'en' ? dict : null;
     document.documentElement.lang = shown;
   };
-  if (animate && document.documentElement.lang !== shown) crossFade(swap);
+  if (animate && document.documentElement.lang !== shown) (document.querySelector('.vmx-lang-switch') ? turnQuestion : crossFade)(swap);
   else swap();
   return shown;
 }

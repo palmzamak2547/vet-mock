@@ -597,10 +597,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    A safety rule that any inline style can erase is not a safety rule.
 
    The fallback below it is for iOS 14, which lacks :focus-visible. */
-:focus { outline: 2px solid var(--clr-ink) !important; outline-offset: 2px; border-radius: 4px; }
+:focus:where(:not([tabindex="-1"])) { outline: 2px solid var(--clr-ink) !important; outline-offset: 2px; border-radius: 4px; }
 @supports selector(:focus-visible) {
   :focus { outline: none !important; }
-  :focus-visible { outline: 2px solid var(--clr-ink) !important; outline-offset: 2px; border-radius: 4px; }
+  :focus-visible:where(:not([tabindex="-1"])) { outline: 2px solid var(--clr-ink) !important; outline-offset: 2px; border-radius: 4px; }
 }
 /* The other half, and it has to ship in the same breath. A scripted
    .focus() on a tabindex="-1" container matches :focus-visible on WebKit
@@ -608,7 +608,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    frame around every dialog and drawer on Safari — the exact black-frame
    bug 9432c68 fixed — while looking clean in a Chromium pane. These
    elements are script-focus-only and never keyboard-tabbable, so a ring
-   on them means nothing. Higher specificity beats the !important above. */
+   on them means nothing. Higher specificity beats the !important above, and
+   the rounded corners that go with a ring are not theirs either: a written
+   answer's key, focused as it opens, showed two stray corner marks. */
 [tabindex="-1"]:focus,
 [tabindex="-1"]:focus-visible { outline: none !important; }
 .vmx-theme-panel [role="radio"]:focus-visible { outline: 2px solid var(--clr-ink) !important; }
@@ -2504,6 +2506,9 @@ html.dark .vmx-panic-scrim {
 .vmx-form-page { max-width: 600px; margin-inline: auto; }
 .vmx-form-page:has(> .vmx-wrapped) { max-width: 560px; }
 .vmx-back-bar { display: flex; align-items: center; gap: 8px; margin: -8px 0 18px; }
+.vmx-back-sub { min-width: 0; font-size: 14px; color: var(--clr-ink-soft); overflow-wrap: break-word; }
+/* The answers page puts the language here too: on the narrowest phones the buddy makes room for it. */
+@media (max-width: 359px) { .vmx-back-bar:has(.vmx-lang-switch) .vmx-back-mochi { display: none; } .vmx-back-bar .vmx-lang-switch { margin-left: auto; } }
 .vmx-back-chip {
   display: inline-flex; align-items: center; gap: 6px;
   min-height: 44px;
@@ -2694,6 +2699,8 @@ html.dark .vmx-panic-scrim {
 /* The part before it already carries 8px of right padding; a margin here
    would indent the chip when it wraps to its own line on a phone. */
 .vmx-q-meta > .vmx-origin-chip { margin-left: 0; }
+/* Taller than a line of the row, it touched the words above it once the row had wrapped. */
+@media (max-width: 640px) { .vmx-q-meta > .vmx-origin-chip:not(:first-child) { margin-top: 3px; } }
 /* A topic label that would name the key waits for it (5.189.2): the label
    and the line standing in for it share one grid cell, so the part is as
    wide and as tall before the answer as after, and the row never reflows. */
@@ -3315,26 +3322,6 @@ html.dark .vmx-panic-scrim {
 .vmx-reveal-toggle button:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: -2px; }
 .vmx-match-why { margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--clr-ink); }
 .vmx-match-why summary { cursor: pointer; font-size: 14px; color: var(--clr-ink-soft); }
-.vmx-match-review-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; font-size: 14px; }
-.vmx-match-review-filter { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--clr-ink-soft); cursor: pointer; }
-.vmx-match-review-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.vmx-match-review-row { display: flex; gap: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--clr-border); background: var(--clr-bg); }
-.vmx-match-review-row.is-wrong { border-color: var(--clr-rose); }
-.vmx-match-review-row.is-ok { opacity: .8; }
-.vmx-match-review-row .n { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-family: var(--vmx-mono); background: var(--clr-surface-2); color: var(--clr-ink-soft); }
-.vmx-match-review-row .body { flex: 1 1 auto; min-width: 0; }
-.vmx-match-review-row .left { appearance: none; border: 0; background: none; padding: 0; margin: 0; font: inherit; font-size: 14px; line-height: 1.45; color: var(--clr-ink); text-align: left; cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.vmx-match-review-row .left.is-open { display: block; }
-.vmx-match-review-row .ans { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 4px; font-size: 14px; font-family: var(--vmx-mono); }
-.vmx-match-review-row .ans .ok, .vmx-match-review-row .ans .key { color: var(--clr-right-text); }
-.vmx-match-review-row .ans .you { color: var(--clr-rose-text); }
-.vmx-explain-acc { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--clr-surface-2); border-left: 3px solid var(--clr-gold); font-size: 14px; line-height: 1.5; }
-.vmx-explain-acc .k { font-weight: 700; color: var(--clr-gold-text); margin-bottom: 4px; }
-.vmx-explain-acc details { border-top: 1px solid var(--clr-border); padding: 6px 0; }
-.vmx-explain-acc details:first-of-type { border-top: 0; }
-.vmx-explain-acc summary { cursor: pointer; font-weight: 600; color: var(--clr-ink); }
-.vmx-explain-acc details.is-missed summary { color: var(--clr-rose-text); }
-.vmx-explain-acc details > :not(summary) { margin-top: 6px; color: var(--clr-ink-soft); }
 /* A table inside a passage or an explanation (src/lib/rich-blocks.js, components/RichBlocks.jsx). It is as wide
    as its cells need and its frame scrolls, so a wide one never pushes the card sideways; a frame that does
    scroll says so under it and keeps the row names in view. It sits on its own surface, the same on every
@@ -3587,7 +3574,7 @@ html.dark .vmx-panic-scrim {
 .vmx-review-tools .vmx-bookmark-btn { position: static; display: inline-flex; align-items: center; justify-content: center; }
 /* The same circles as in the toolbar of the question, one size. */
 .vmx-review-tools .vmx-listen-dot { width: var(--touch-min); height: var(--touch-min); }
-.vmx-review-where .vmx-origin-chip { margin-left: 0; }
+.vmx-review-where .vmx-origin-chip { margin: 2px 0; }
 .vmx-review-where { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin-bottom: 12px; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
 .vmx-review-result {
   display: inline-flex;
@@ -7670,42 +7657,26 @@ body.vmx-fullscreen .vmx-tools-fab { display: none !important; }
   caret-color: currentColor;
 }
 
-/* The language of the question (ไทย/EN), first in the card's row of tools. */
-.vmx-lang-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+/* The site's language on a question (components/LangSwitch.jsx), first in the card's row of tools: a pill 36 px tall in
+   a 44 px target. The thumb is half the pill and slides under the word that is on. */
+.vmx-lang-switch {
+  flex: 0 0 auto; display: inline-flex; align-items: center; min-width: 76px; min-height: 44px; padding: 0;
+  border: 0; background: none; font: inherit; color: inherit; cursor: pointer; touch-action: manipulation;
 }
-/* A phone's card has room for one of the two beside the five tools: the one to press. A 320 px card has none, and
-   the button stands at the end of the line below them. */
-@media (max-width: 411px) { .vmx-lang-btn.is-on { display: none; } }
-@media (max-width: 345px) {
-  .vmx-q-head > .vmx-lang-toggle { order: 1; }
-  .vmx-q-head > .vmx-q-meta.vmx-qtype-badge { flex-basis: 0; }
+.vmx-lang-pill {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; align-items: center; width: 100%; height: 36px; box-sizing: border-box; padding: 2px;
+  border: 1px solid var(--clr-border); border-radius: 999px; background: var(--clr-surface-2); color: var(--clr-ink-soft); font-size: 14px; line-height: 1; text-align: center;
 }
-.vmx-lang-btn {
-  border: 1px solid var(--clr-border);
-  background: transparent;
-  color: var(--clr-ink-soft);
-  font: inherit;
-  font-size: 14px;
-  padding: 0 10px;
-  border-radius: 999px;
-  cursor: pointer;
-  /* A real 44 px target, as tall as the exit button and the position beside it, and
-     nothing reaches past the button's own edge (STABILITY.md rule 1). */
-  min-width: 44px;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.vmx-lang-pill::before {
+  content: ""; position: absolute; z-index: -1; inset: 2px auto 2px 2px; width: calc(50% - 2px); border-radius: inherit; background: var(--clr-surface);
+  box-shadow: 0 0 0 1px var(--clr-sage), var(--shadow-sm); transition: transform var(--dur-fast) var(--ease-out);
 }
-.vmx-lang-btn.is-on {
-  background: var(--clr-surface);
-  border-color: var(--clr-sage);
-  color: var(--clr-sage-text);
-  font-weight: 700;
-}
+.vmx-lang-switch[data-on="en"] .vmx-lang-pill::before { transform: translateX(100%); }
+.vmx-lang-switch[data-on="th"] .vmx-lang-pill > :first-child, .vmx-lang-switch[data-on="en"] .vmx-lang-pill > :last-child { color: var(--clr-sage-text); font-weight: 700; }
+.vmx-lang-switch[data-busy] .vmx-lang-pill::before { opacity: .55; }
+.vmx-lang-failed { flex: 1 0 100%; margin: 0; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
+/* A question opened in English is held a moment for its English, so the Thai does not flash by first. */
+.vmx-q-hold :is(.vmx-qtext, .vmx-qstem, .vmx-options, .vmx-match-dnd, .vmx-q-passage-pane), .vmx-q-hold:is(.vmx-review-item, .vmx-flashcard) { visibility: hidden; }
 .vmx-en-missing {
   margin: 4px 0 0;
   font-size: 14px;

@@ -149,34 +149,36 @@ for (const width of [320, 360, 390, 480]) {
   });
 }
 
-// The language of the question stands on the card. A phone has room for the one to press; each press shows the other.
+// The language of the question stands on the card: one switch with both words in sight, at every width.
 for (const width of [320, 360, 390, 480]) {
   test(`the language of the question is a 44 px target on its card at ${width}px, both ways`, async ({ page, context }) => {
     await startAnyExam(page, context, width);
-    const button = (name) => page.locator('.vmx-question-card .vmx-lang-btn', { hasText: name });
-    await expect(button('EN')).toBeVisible();
+    const button = page.locator('.vmx-question-card').getByRole('switch', { name: /ภาษาอังกฤษ|English/ });
+    await expect(button).toBeVisible();
+    await expect(button).toHaveText('ไทยEN');
     // A tap lands on it. Polled: while the screen's view transition runs, its overlay owns every point.
-    await expect.poll(() => button('EN').evaluate((el) => {
+    await expect.poll(() => button.evaluate((el) => {
       const r = el.getBoundingClientRect();
       const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
       return hit === el || el.contains(hit);
     })).toBe(true);
-    const geo = await page.evaluate(() => {
-      const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
-      return { langs: [...document.querySelectorAll('.vmx-lang-btn')].filter((el) => el.getClientRects().length).map(box), tools: [...document.querySelectorAll('.vmx-q-toolbar > *')].map(box), overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+    const look = () => page.evaluate(() => {
+      const box = (el) => { const r = el.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; };
+      return { lang: box(document.querySelector('.vmx-lang-switch')), tools: [...document.querySelectorAll('.vmx-q-toolbar > *')].map(box), overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth };
     });
     const apart = (a, b) => a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t;
-    expect(geo.langs).toHaveLength(width >= 412 ? 2 : 1);
-    for (const b of geo.langs) {
-      expect(b.w).toBeGreaterThanOrEqual(44);
-      expect(b.h).toBeGreaterThanOrEqual(44);
-      for (const tool of geo.tools) expect(apart(b, tool)).toBe(true);
-    }
-    expect(geo.overflow).toBe(false);
-    await button('EN').click();
-    await expect(button('EN')).toHaveAttribute('aria-pressed', 'true');
-    await button('ไทย').click();
-    await expect(button('ไทย')).toHaveAttribute('aria-pressed', 'true');
+    const thai = await look();
+    expect(thai.lang.r - thai.lang.l).toBeGreaterThanOrEqual(76);
+    expect(thai.lang.b - thai.lang.t).toBeGreaterThanOrEqual(44);
+    for (const tool of thai.tools) expect(apart(thai.lang, tool)).toBe(true);
+    expect(thai.overflow).toBe(false);
+    await button.click();
+    await expect(button).toBeChecked();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    expect(await look(), 'nothing in the row moves with the language').toEqual(thai);
+    await button.click();
+    await expect(button).not.toBeChecked();
+    expect(await look()).toEqual(thai);
   });
 }
 

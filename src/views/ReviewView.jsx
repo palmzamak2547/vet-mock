@@ -1,3 +1,4 @@
+import '../styles-review.css';
 import { displayStem } from '../lib/match-stem.js';
 import { followsExamPattern, cautionChipShown, CAUTION_CHIP_TEXT } from '../lib/source-line.js';
 import { useState, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
@@ -13,6 +14,9 @@ import SmartGrader from '../components/SmartGrader.jsx';
 import { MatchReview } from '../components/AnswerReveal.jsx';
 import { FillReview, fillScore, TfcReview, tfcScore } from '../components/TypedReview.jsx';
 import { tfcKeyLine } from '../lib/fill-stem.js';
+import { loadEnglish, useQuestionLanguage } from '../lib/question-language.js';
+import LangSwitch from '../components/LangSwitch.jsx';
+import { langOf } from '../lib/content-lang.js';
 import BackBar from '../components/BackBar.jsx';
 import ZoomableImage from '../components/ZoomableImage.jsx';
 import EvidenceSlot from '../components/EvidenceSlot.jsx';
@@ -97,7 +101,10 @@ function ReviewNote({ qId, noteText, setNote, autoFocus, onOpen }) {
   );
 }
 
-export default function ReviewView({ questions, answers, bookmarks, toggleBookmark, goHome, setView, notes, setNote, user, selectedYear = 4, selectedPhase, onOpenWiki }) {
+export default function ReviewView({ questions: bankQuestions, answers, bookmarks, toggleBookmark, goHome, setView, notes, setNote, user, selectedYear = 4, selectedPhase, onOpenWiki, setUiLang = null }) {
+  // Every row in the language on screen; the outcome of each comes from the same keys (lib/question-language.js).
+  const { english, show, hold } = useQuestionLanguage(bankQuestions);
+  const questions = useMemo(() => bankQuestions.map(show), [bankQuestions, show]);
   const phaseLabel = selectedPhase ? PHASE_LABEL_REV[selectedPhase] : null;
   // Read-aloud for each row (components/ReadAloudListen.jsx): the stem as it
   // shows here, and the เหตุผล where it is open. Reading changes nothing
@@ -105,8 +112,10 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
   const [voiceNow, setVoice] = useState(null);
   const voice = voiceNow || NO_VOICE;
   const ListenButton = voice.Button;
+  // A reading belongs to the language it was started in: changing it stops the voice.
+  const readPrefix = `review:${english ? 'en:' : ''}`;
   const readJob = (q, rowKey, what) => ({
-    id: `review:${rowKey}:${what}`,
+    id: `${readPrefix}${rowKey}:${what}`,
     what,
     title: what === 'q' ? 'อ่านคำถาม' : 'อ่านเหตุผล',
     album: SUBJECT_BY_ID.get(q.subject)?.name || '',
@@ -227,7 +236,9 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
 
   return (
     <>
-      <BackBar onBack={goHome} label="หน้าแรก" subtitle={`${questions.length} ข้อ`} />
+      <BackBar onBack={goHome} label="หน้าแรก" subtitle={`${questions.length} ข้อ`}>
+        {setUiLang && <LangSwitch prepare={() => loadEnglish(bankQuestions)} onChoose={setUiLang} />}
+      </BackBar>
       <div className="vmx-hero">
         <h1>เฉลย<em>ข้อสอบ</em></h1>
         <p>เปิดดูข้อที่ผิดก่อน แล้วบันทึกข้อที่อยากกลับมาทำซ้ำ</p>
@@ -325,8 +336,8 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
           // is the authoritative pick + answer.
           // A choice, a blank and a written answer are kept as written in English: the bank's words
           // and the student's own. The words for none of them translate.
-          userDisplay = userOpt ? <span lang="th">{stripRichText(userOpt)}</span> : 'ไม่ได้ตอบ';
-          correctDisplay = corrOpt ? <span lang="th">{stripRichText(corrOpt)}</span> : 'คำตอบของข้อนี้ผิดรูปแบบ';
+          userDisplay = userOpt ? <span lang={langOf(userOpt)}>{stripRichText(userOpt)}</span> : 'ไม่ได้ตอบ';
+          correctDisplay = corrOpt ? <span lang={langOf(corrOpt)}>{stripRichText(corrOpt)}</span> : 'คำตอบของข้อนี้ผิดรูปแบบ';
         } else if (q.type === 'tf') {
           userDisplay = answered ? (userAns ? 'True' : 'False') : 'ไม่ได้ตอบ';
           correctDisplay = q.answer ? 'True' : 'False';
@@ -366,7 +377,7 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
         const isCorrectCollapsed = correct && !expandedCorrect.has(rowKey);
 
         return (
-          <div key={q.id} className={`vmx-review-item ${cls}`} data-read-row={rowKey}>
+          <div key={q.id} className={`vmx-review-item ${cls}${hold ? ' vmx-q-hold' : ''}`} data-read-row={rowKey}>
             <div className="vmx-review-head">
               <span className="vmx-review-no">{`ข้อ ${position.get(q.id) ?? idx + 1}`}</span>
               <span className={`vmx-review-result ${correct ? 'ok' : !answered ? '' : (outcome === 'self' || isPartial ? 'part' : 'no')}`}>
@@ -375,7 +386,7 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
               {/* A disputed key is named beside the verdict it may have decided. */}
               {cautionChipShown(q.flag) && <span className="vmx-review-caution-badge">{CAUTION_CHIP_TEXT}</span>}
               <span className="vmx-review-tools">
-                <ListenButton what="q" on={voice.readingId === `review:${rowKey}:q`} onClick={() => voice.speak(readJob(q, rowKey, 'q'))} onPointerDown={voice.preload} />
+                <ListenButton what="q" on={voice.readingId === `${readPrefix}${rowKey}:q`} onClick={() => voice.speak(readJob(q, rowKey, 'q'))} onPointerDown={voice.preload} />
                 <button className={`vmx-bookmark-btn ${bookmarks.includes(q.id) ? 'active' : ''}`}
                   type="button"
                   aria-label={bookmarks.includes(q.id) ? 'ยกเลิกบันทึกข้อนี้' : 'บันทึกข้อนี้ไว้ทบทวน'}
@@ -394,10 +405,10 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
                 </span>
               )}
             </div>
-            <div className={`vmx-read-stem${voice.readingId === `review:${rowKey}:q` ? ' is-reading' : ''}`}>
+            <div className={`vmx-read-stem${voice.readingId === `${readPrefix}${rowKey}:q` ? ' is-reading' : ''}`}>
               <StemText text={displayStem(q)} ask={(content) => <h2 className="vmx-review-q">{content}</h2>} />
             </div>
-            {voice.note?.id?.startsWith(`review:${rowKey}:`) && <p className="vmx-tts-note" role="status">{voice.note.text}</p>}
+            {voice.note?.id?.startsWith(`${readPrefix}${rowKey}:`) && <p className="vmx-tts-note" role="status">{voice.note.text}</p>}
 
             {isCorrectCollapsed ? (
               <button
@@ -504,8 +515,8 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
               </div>
             )}
             {q.explain && q.type !== 'match' && (
-              <div className={`vmx-review-explain${voice.readingId === `review:${rowKey}:explain` ? ' is-reading' : ''}`}>
-                <div className="vmx-read-head"><span className="k">เหตุผล:</span><ListenButton what="explain" on={voice.readingId === `review:${rowKey}:explain`} onClick={() => voice.speak(readJob(q, rowKey, 'explain'))} onPointerDown={voice.preload} /></div>
+              <div className={`vmx-review-explain${voice.readingId === `${readPrefix}${rowKey}:explain` ? ' is-reading' : ''}`}>
+                <div className="vmx-read-head"><span className="k">เหตุผล:</span><ListenButton what="explain" on={voice.readingId === `${readPrefix}${rowKey}:explain`} onClick={() => voice.speak(readJob(q, rowKey, 'explain'))} onPointerDown={voice.preload} /></div>
                 <div className="vmx-read-text"><RichBlocks text={q.explain} /></div>
               </div>
             )}
@@ -583,7 +594,7 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
           <ImageAnnotator src={annotateSrc} onClose={() => setAnnotateSrc(null)} />
         </Suspense>
       )}
-      <OptionalFeature><ReadAloudHost prefix="review:" onVoice={setVoice} /></OptionalFeature>
+      <OptionalFeature><ReadAloudHost prefix={readPrefix} onVoice={setVoice} /></OptionalFeature>
     </>
   );
 }

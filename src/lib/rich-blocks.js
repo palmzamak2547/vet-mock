@@ -248,7 +248,7 @@ const CARRIES_ON = /^(?:[→⇒➜➔↳=]|->|=>)/;
 const LEAD_END = /(?:ดังนี้|ดังต่อไปนี้|:)\s*(?:\([^()\n]*\))?\s*$/;
 const LETTER = /[A-Za-zก-ฮ]/;
 // The heading some explanations write as a line of their own: "❌ ทำไมข้ออื่นผิด", "💡 Prevention:".
-const SIGN_HEAD = /^\s*(?:💡|❌|✅|⚠|⭐|📊|📋|📌|📍)\uFE0F?\s*(?:(?:ทำไม)?ข้ออื่น.{0,24}|\S.{0,40}:)\s*$/u;
+const SIGN_HEAD = /^\s*(?:💡|❌|✅|⚠|⭐|📊|📋|📌|📍)\uFE0F?\s*(?:(?:ทำไม)?ข้ออื่น.{0,24}|Why the others are wrong|\S.{0,40}:)\s*$/u;
 const LEAD_SHORT = 32;
 const LEAD_LABEL = 40;
 // A line that asks: it ends in a question mark, or holds a question word.

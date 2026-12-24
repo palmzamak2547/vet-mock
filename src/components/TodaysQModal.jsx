@@ -25,6 +25,7 @@ import { buildShareUrl } from '../lib/share-link.js';
 import { copyText } from '../lib/clipboard.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { wholeExplain, wholeStem } from '../lib/rich-blocks.js';
+import { useQuestionLanguage } from '../lib/question-language.js';
 import { useReadAloud, ListenButton } from './ReadAloudListen.jsx';
 
 // Lazy-load the share card — it pulls a 1080×1920 canvas helper and
@@ -32,7 +33,10 @@ import { useReadAloud, ListenButton } from './ReadAloudListen.jsx';
 // Keeps the daily-Q modal opening fast on slow networks.
 const DailyQShareCard = lazyWithRetry(() => import('./DailyQShareCard.jsx'));
 
-export default function TodaysQModal({ q, dateStr, onClose, onDone }) {
+export default function TodaysQModal({ q: bankQ, dateStr, onClose, onDone }) {
+  // The day's question in the language on screen; the pick is checked and kept by the same source index.
+  const { show } = useQuestionLanguage([bankQ]);
+  const q = bankQ && show(bankQ);
   const [picked, setPicked] = useState(null);
   const [revealed, setRevealed] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);

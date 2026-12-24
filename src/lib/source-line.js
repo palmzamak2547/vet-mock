@@ -113,7 +113,8 @@ export function sourceLineBeforeAnswer(question) {
 
 // Stored origins join their parts with "·" (exam-origins.js keys them that
 // way); a student reads commas. The stored text is never rewritten.
-export const readableSource = (s) => String(s).replace(/\s*·\s*/g, ', ');
+// "น.2" after a file's name is its page; after an hour น. is the hour's own word and stays.
+export const readableSource = (s) => String(s).replace(/\s*·\s*/g, ', ').replace(/([^\d\s.])(\s+)น\.\s?(?=\d)/g, '$1$2หน้า ');
 
 // ── The topic chip in the card's meta row ────────────────────────────────
 // The same rule holds above the stem: on 129 questions the topic label alone

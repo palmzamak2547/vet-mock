@@ -210,7 +210,7 @@ function grade(quality, accepted = true) {
   let cards = { [questionId]: initCard(questionId) };
   const state = { correct: 0, reviewed: 0, index: 0, errors: 0 };
   const scope = vm.createContext({ quality, reviewSessionId: 'review', currentIdx: 0, gradedRef: { current: null },
-    currentCard: cards[questionId], currentQ: { id: questionId, type: 'flashcard', front: 'F', back: 'B' },
+    currentCard: cards[questionId], currentQ: { id: questionId, type: 'flashcard', front: 'F', back: 'B' }, bankQ: { id: questionId, type: 'flashcard', front: 'F', back: 'B' },
     sessionCards: [cards[questionId]], correctCount: 0, reviewedCount: 0, RELEARN_CAP: 2,
     timingRef: { current: { snapshot: () => ({}) } },
     srCardFor: (value, q) => value[q.id], initCard, updateCard, createReviewEvent: () => null,

@@ -14,6 +14,7 @@
 
 import { Fragment } from 'react';
 import { KEEP_SOURCE } from './thai-keep.js';
+import { langOf } from './content-lang.js';
 
 export const TOKEN_RE = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`|\n|(?:💡|❌|✅|⚠|⭐|📊|📋|📌|📍|⛔|🚫)\uFE0F?)/gu;
 
@@ -107,7 +108,7 @@ export function RichText({ text, highlight }) {
   const parts = str.split(TOKEN_RE);
   // Content in its own language: the English interface (lib/ui-translate.js) leaves it as written.
   return (
-    <span lang="th">
+    <span lang={langOf(str)}>
       {parts.map((p, i) => {
         if (!p) return null;
         if (p === '\n') return <br key={i} />;

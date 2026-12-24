@@ -19,6 +19,7 @@ import { readStoredJson } from '../lib/stored-json.js';
 import { isQuestionDeliverable } from '../data/question-delivery.generated.js';
 import { raceEligibleQuestions } from '../lib/question-surfaces.js';
 import { wholeStem } from '../lib/rich-blocks.js';
+import { useQuestionLanguage } from '../lib/question-language.js';
 import { StemText } from '../components/RichBlocks.jsx';
 
 // One per page: a remount (leave and rejoin the same room) keeps its list.
@@ -56,6 +57,7 @@ export default function RaceView({ goHome, setView, user, profile, selectedYear 
   const count = Math.max(5, Math.min(50, parseInt(countText, 10) || 5));
   const [participants, setParticipants] = useState({});
   const [questions, setQuestions] = useState([]);
+  const { show } = useQuestionLanguage(questions);
   const [idx, setIdx] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -359,7 +361,7 @@ export default function RaceView({ goHome, setView, user, profile, selectedYear 
   const fmtMs = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`;
 
   if (phase === 'run') {
-    const q = questions[idx];
+    const q = questions[idx] && show(questions[idx]);
     return (
       <>
         <BackBar onBack={async () => { if (await confirmDialog({ title: 'ออกจากการแข่ง?', body: `คำตอบที่ส่งแล้วยังเก็บไว้ ใส่รหัส ${code} อีกครั้งเพื่อตอบต่อจากข้อเดิม`, confirmLabel: 'ออก' })) goHome(); }} label="ออก" subtitle={`ห้อง ${code}`} />
