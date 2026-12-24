@@ -9,6 +9,7 @@ export default function SyncStatusNotice({
   online,
   justChanged,
   signedIn,
+  bar = true,
   sync,
   onRetry,
   onOfflineGame,
@@ -71,13 +72,14 @@ export default function SyncStatusNotice({
   if (online && !justChanged && !hasSyncProblem) return null;
 
   if (!localFailure && online && hasSyncProblem) {
-    return <NetNote is="trouble" message={sync?.error?.message || 'ยังซิงก์ข้อมูลกับบัญชีไม่ได้ ข้อมูลในเครื่องยังอยู่ครบ'}
+    return <NetNote is="trouble" bar={bar} message={sync?.error?.message || 'ยังซิงก์ข้อมูลกับบัญชีไม่ได้ ข้อมูลในเครื่องยังอยู่ครบ'}
       action={sync?.error?.retryable === false ? null : { label: 'ลองซิงก์อีกครั้ง', onClick: onRetry }} />;
   }
   if (!localFailure) {
     return (
       <NetNote
         is={online ? 'back' : 'offline'}
+        bar={bar}
         action={online ? null : { label: 'เล่นเกม', name: 'เล่นเกมลูกไก่หนีเชื้อโรคระหว่างรอเน็ตกลับ', onClick: onOfflineGame }}
         message={online
           ? 'กลับมาออนไลน์แล้ว'

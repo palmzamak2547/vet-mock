@@ -42,7 +42,7 @@ import { phaseLabel, unsplitNotice } from '../lib/current-phase.js';
 import { streakShown } from '../hooks/utils.js';
 import { useHeaderScroll } from '../hooks/useHeaderScroll.js';
 import { useOwnFace } from '../hooks/useOwnFace.js';
-import { NET_NOTE_SHOW } from './NetNote.jsx';
+import { NetMark } from './NetNote.jsx';
 import { readBack, subscribeBack, takeBack } from '../lib/header-back.js';
 import { readDesign, subscribeDesign } from '../lib/design-preference.js';
 
@@ -202,12 +202,7 @@ export default function HeaderBar({
             of the row, and search, the account and the theme button never move
             under a finger. The level comes first, as it is usually the last to
             arrive (its code loads on its own): it moves nothing when it lands. */}
-        {(!online || accountAway) && (
-          <button type="button" className="vmx-theme-btn vmx-net-btn" onClick={() => window.dispatchEvent(new Event(NET_NOTE_SHOW))}
-            title={online ? 'ยังซิงก์กับบัญชีไม่ได้' : 'ออฟไลน์อยู่'} aria-label={online ? 'ยังซิงก์กับบัญชีไม่ได้ ดูรายละเอียด' : 'ออฟไลน์อยู่ ดูรายละเอียด'}>
-            <NavIcon name="offline" size={20} />
-          </button>
-        )}
+        {(!online || accountAway) && <NetMark online={online} />}
         <OptionalFeature>
           <XpChip history={history} srCards={srCards} user={user} ready={xpReady} onLevel={setLevel} />
         </OptionalFeature>

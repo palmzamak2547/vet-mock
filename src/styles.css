@@ -1160,6 +1160,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-net-note > .vmx-btn, .vmx-net-note > svg { flex: 0 0 auto; }
 .vmx-net-note > svg { color: var(--clr-gold-text); }
 .vmx-net-btn { color: var(--clr-gold-text); }
+.vmx-net-mark { position: fixed; z-index: var(--z-toast); inset: auto 12px calc(env(safe-area-inset-bottom) + 84px) auto; background: var(--clr-surface); }
 @media (prefers-reduced-motion: reduce) { .vmx-net-note { animation: none; } }
 .vmx-update-notice {
   position: fixed;

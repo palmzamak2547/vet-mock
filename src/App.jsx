@@ -3629,6 +3629,7 @@ export default function App() {
               online={networkOnline}
               justChanged={networkJustChanged}
               signedIn={Boolean(user)}
+              bar={!FOCUS_VIEWS.has(view)}
               sync={userDataSync}
               onRetry={userDataSync.retry}
               onOfflineGame={() => setView('offline-game')}

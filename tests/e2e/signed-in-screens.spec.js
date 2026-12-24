@@ -133,6 +133,35 @@ test('losing the signal moves nothing: a note over the page says it, and a mark 
   expect(await moved()).toEqual([]);
 });
 
+// Results, answers and the exam's settings have no header bar, so the mark in it was not there to bring the note back.
+test('a page without the header bar keeps the mark too while the signal is gone', async ({ page, context, baseURL }) => {
+  await context.addInitScript((now) => {
+    if (sessionStorage.getItem('net-mark')) return;
+    sessionStorage.setItem('net-mark', '1');
+    const uid = '44444444-4444-4444-8444-444444444444';
+    localStorage.setItem(`vmx-inflight-exam:user:${uid}`, JSON.stringify({
+      ownerId: uid, sessionId: '6f0a1c7e-58a4-4d0b-9a55-0f2a7d3c1b92', currentIdx: 0, useTimer: false, mode: 'quick', selectedYear: 5, selectedPhase: '2-final',
+      questions: [{ id: 990011, subject: 'zoonoses', topic: 'Rabies', type: 'mcq', q: 'Which animal?', options: ['Dog', 'Cat'], answer: 0 }],
+      answers: { 990011: 1 }, savedAt: now, submitted: true, localSaved: false, detailsSaved: false,
+    }));
+  }, Date.parse(PINNED_NOW));
+  await open(page, context, '/app', { size: { width: 390, height: 664 }, origin: new URL(baseURL).origin });
+  await page.getByRole('button', { name: /กู้ผลชุดที่ยังบันทึกไม่สำเร็จ/ }).click();
+  await expect(page.getByRole('button', { name: /ดูเฉลย/ }).first()).toBeVisible();
+  await expect(page.locator('.vmx-header')).toHaveCount(0);
+  await context.setOffline(true);
+  const note = page.locator('.vmx-net-note');
+  await expect(note).toContainText('ออฟไลน์');
+  await expect(note).toHaveCount(0, { timeout: 12_000 });
+  const mark = page.getByRole('button', { name: 'ออฟไลน์อยู่ ดูรายละเอียด' });
+  await mark.click();
+  await expect(note).toContainText('ออฟไลน์');
+  await expect(mark).toHaveCount(0);
+  await context.setOffline(false);
+  await expect(note).toContainText('กลับมาออนไลน์แล้ว');
+  await expect(mark).toHaveCount(0);
+});
+
 test('a signed-in student is never offered "เข้าสู่ระบบ" while the account is read', async ({ page, context, baseURL }) => {
   await context.addInitScript(() => {
     window.__offered = false;
