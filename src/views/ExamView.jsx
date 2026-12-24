@@ -138,7 +138,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
 
   return (
     <>
-      <div className="vmx-exam-top">
+      <div className="vmx-exam-top" data-long={questions.length > 99 || undefined}>
         <div className="vmx-exam-top-left">
         {goHome && (
           <button
@@ -185,7 +185,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
           const ok = graded.filter((q) => isCorrect(q, answers[q.id])).length;
           return (
             <div className={`vmx-live-score ${ok / graded.length >= 0.6 ? '' : 'low'}`} title="คะแนนสดของชุดนี้ (เฉพาะข้อตรวจอัตโนมัติ)">
-              ✓ {ok}/{graded.length}
+              ✓ {ok}<span className="vmx-live-of">/{graded.length}</span>
             </div>
           );
         })()}

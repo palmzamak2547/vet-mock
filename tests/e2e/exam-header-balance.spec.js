@@ -81,8 +81,8 @@ const QUESTIONS = [
   { id: 6104, subject: 'one-health', type: 'tf', q: 'ข้อถูกผิดข้อที่สี่ของชุด', answer: true, explain: 'คำอธิบาย' },
 ];
 
-async function resumeTimed(page, context, { width, mode, timed = true }) {
-  await context.addInitScript(({ questions, mode, timed }) => {
+async function resumeTimed(page, context, { width, mode, timed = true, questions = QUESTIONS, answers = {}, currentIdx = 0, left = 900_000 }) {
+  await context.addInitScript(({ questions, mode, timed, answers, currentIdx, left }) => {
     if (sessionStorage.getItem('header-fixture')) return;
     sessionStorage.setItem('header-fixture', '1');
     localStorage.setItem('vmx-selected-year', '5');
@@ -91,11 +91,11 @@ async function resumeTimed(page, context, { width, mode, timed = true }) {
     localStorage.setItem('vmx-consent', JSON.stringify('essential'));
     const now = Date.now();
     localStorage.setItem('vmx-inflight-exam:guest', JSON.stringify({
-      ownerId: null, questions, answers: {}, currentIdx: 0, useTimer: timed, timePerQ: 180,
-      questionDeadline: now + 900_000, examStartTime: now - 1000, savedAt: now, mode, clock: 'session',
+      ownerId: null, questions, answers, currentIdx, useTimer: timed, timePerQ: 180,
+      questionDeadline: now + left, examStartTime: now - 1000, savedAt: now, mode, clock: 'session',
       selectedYear: 5, selectedPhase: '1-mid',
     }));
-  }, { questions: QUESTIONS, mode, timed });
+  }, { questions, mode, timed, answers, currentIdx, left });
   await page.setViewportSize({ width, height: 800 });
   await page.goto('/app');
   await page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ }).click();
@@ -131,6 +131,21 @@ for (const [width, mode] of [[320, 'quick'], [360, 'exam'], [390, 'quick'], [390
       if (['short', 'essay'].includes(QUESTIONS[i].type)) await skip.click();
     }
     expect(new Set(seen).size, `the header moved: ${seen.join(' / ')}`).toBe(1);
+  });
+}
+
+// A long set: three digits in the position and in the score, and hours on the clock.
+for (const width of [320, 360, 390, 480]) {
+  test(`a set of 120 questions, all answered, with hours left, still has its header on one row at ${width}px`, async ({ page, context }) => {
+    const questions = Array.from({ length: 120 }, (_, i) => ({ ...QUESTIONS[0], id: 6200 + i, q: `ข้อที่ ${i + 1} ของชุดยาว` }));
+    const answers = Object.fromEntries(questions.map((q) => [q.id, 1]));
+    await resumeTimed(page, context, { width, mode: 'quick', questions, answers, currentIdx: 119, left: 5 * 3600_000 });
+    await expect(page.locator('.vmx-exam-top .vmx-live-score')).toContainText('120');
+    const now = await header(page);
+    expect(now.row.b - now.row.t, 'one row').toBe(44);
+    expect(now.row.r - now.clock.r, 'the clock ends where the row ends').toBe(0);
+    expect(now.wide).toBeLessThanOrEqual(0);
+    for (const [i, one] of now.parts.entries()) for (const two of now.parts.slice(i + 1)) expect(one.r, JSON.stringify(now.parts)).toBeLessThanOrEqual(two.l);
   });
 }
 
