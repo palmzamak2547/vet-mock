@@ -320,7 +320,7 @@
 .seg-opt:has(input:focus-visible) { outline: 2px solid var(--verd); outline-offset: 2px; }
 .seg-opt.on { background: var(--verd-soft); box-shadow: inset 0 0 0 1.5px var(--verd); }
 .seg-opt.off { opacity: .45; cursor: not-allowed; }
-.seg-main { font: 600 15px/1.3 var(--sans); }
+.seg-main { font: 600 15px/1.45 var(--sans); }
 .seg-hint { font-size: 14px; line-height: 1.4; color: var(--ink-3); }
 
 .badge { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--r-pill); font: 600 14px/1 var(--sans); white-space: nowrap; }
@@ -431,7 +431,7 @@
 .sheet-wide { width: min(760px, 100%); }
 @keyframes lift { from { opacity: 0; transform: translateY(14px) scale(.985); } }
 .sheet-head { display: flex; align-items: center; gap: 12px; padding: 14px 10px 6px 24px; }
-.sheet-title { flex: 1; font: 600 19px/1.35 var(--sans); }
+.sheet-title { flex: 1; font: 600 19px/1.45 var(--sans); }
 .sheet-body { padding: 6px 24px 24px; overflow: auto; overscroll-behavior: contain; }
 @media (max-width: 760px) {
   .sheet-veil { place-items: end stretch; padding: 0; }
@@ -467,7 +467,7 @@
 .export-list { display: grid; gap: 8px; margin-top: 16px; }
 .export-opt, .cal-opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 14px; width: 100%; padding: 14px 16px; border: 0; border-radius: var(--r-md); background: var(--glass-2); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink); text-align: left; text-decoration: none; font: inherit; cursor: pointer; transition: box-shadow var(--t) var(--ease), background-color var(--t) var(--ease); }
 .export-opt:hover, .cal-opt:hover { box-shadow: inset 0 0 0 1px var(--line-3); background: var(--glass); }
-.export-app, .cal-app { grid-column: 1; font: 600 15.5px/1.35 var(--sans); }
+.export-app, .cal-app { grid-column: 1; font: 600 15.5px/1.45 var(--sans); }
 .export-how, .cal-how { grid-column: 1; font-size: 13.5px; line-height: 1.5; color: var(--ink-3); }
 .export-opt .ic, .cal-opt .ic { grid-column: 2; grid-row: 1 / span 2; color: var(--ink-2); }
 .cal-list { display: grid; gap: 8px; margin-top: 16px; }

@@ -59,8 +59,9 @@
   background: var(--rs-gold-tint);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
 }
-.rs-tl-flow-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 13.5px; color: var(--rs-ink); }
-.rs-tl-flow-card-desc { font-size: 11.5px; color: var(--rs-ink-soft); line-height: 1.35; margin: 0; }
+.rs-tl-flow-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; font-weight: 700; font-size: 15px; line-height: var(--rs-lh-heading); color: var(--rs-ink); }
+.rs-tl-flow-card-head .rs-chip { white-space: nowrap; }
+.rs-tl-flow-card-desc { font-size: 14px; color: var(--rs-ink-soft); line-height: 1.5; margin: 0; }
 
 .rs-tl-epi-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 @media (min-width: 900px) { .rs-tl-epi-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr); gap: 24px; } }

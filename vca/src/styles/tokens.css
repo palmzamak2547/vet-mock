@@ -27,8 +27,9 @@
 :root {
   --sans: Inter, Anuphan, system-ui, -apple-system, "Segoe UI", "Sukhumvit Set", "Leelawadee UI", sans-serif;
   --serif: "Instrument Serif", "Serif Thai", Anuphan, Georgia, serif;
-  /* The lines of a heading in the serif: its tone marks and the vowels under the line above need 1.35. */
-  --lh-heading: 1.38;
+  /* The lines of a heading in the serif: its tone marks and the vowels under the line above need 1.37, and a
+     line's place is rounded to whole pixels. A name in the sans at a heading's weight needs 1.43, so 1.45. */
+  --lh-heading: 1.42;
   /* Figures and catalogue numbers in Geist Mono; any Thai inside a label falls to Anuphan,
      never to a system monospace. Labels that can hold Thai carry no letter-spacing. */
   --mono: "Geist Mono", Anuphan, ui-monospace, "SFMono-Regular", Menlo, monospace;

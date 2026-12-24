@@ -382,7 +382,7 @@ export function scanPage({ touch }) {
     }
     // Two lines of Thai so near that the tone mark of one stands in the vowel under the other. How near is the
     // font's own: in Sarabun the marks need 1.65 of the size of the letters and are read well from 1.4, in Noto
-    // Serif Thai they need 1.35, in Anuphan 1.28.
+    // Serif Thai they need 1.37, in Anuphan 1.28 in plain text and 1.43 in bold.
     const thai = t.text.match(/[\u0E00-\u0E7F]/g)?.length || 0;
     if (thai > 11 && thai * 3 > t.text.length) {
       const size = parseFloat(s.fontSize);

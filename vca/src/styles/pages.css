@@ -66,7 +66,7 @@
 
 .walltext { display: flex; flex-direction: column; min-height: 236px; padding: 18px 4px 16px 18px; border-left: 1px solid var(--line-3); }
 .walltext-n { font: italic 400 64px/1 var(--serif); letter-spacing: -.02em; color: var(--verd); }
-.walltext-h { margin-top: auto; font: 600 19px/1.35 var(--sans); }
+.walltext-h { margin-top: auto; font: 600 19px/1.45 var(--sans); }
 .walltext-en { margin-top: 2px; font: italic 400 15px/1.35 var(--serif); color: var(--ink-2); }
 .walltext-meta { display: flex; gap: 14px; margin-top: 12px; font: 500 14px/1.3 var(--mono); color: var(--ink-3); }
 .dcard.dcard-all { justify-content: flex-start; background: var(--ink); color: var(--bg); box-shadow: var(--shadow); }
@@ -100,7 +100,7 @@
 .dcard-art { position: absolute; left: 0; bottom: 0; width: calc(100% / 2.6); height: auto; aspect-ratio: 1; object-fit: contain; filter: var(--art-filter); opacity: var(--art-opacity); transition: transform var(--t-slow) var(--ease); pointer-events: none; }
 .dcard:hover .dcard-art { transform: scale(1.04) rotate(-1deg); }
 .dcard-pl { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
-.dcard-th { position: relative; max-width: 12em; margin-top: 10px; font: 600 18.5px/1.35 var(--sans); }
+.dcard-th { position: relative; max-width: 12em; margin-top: 10px; font: 600 18.5px/1.45 var(--sans); }
 .dcard-en { position: relative; max-width: 13em; margin-top: 2px; font: italic 400 14.5px/1.35 var(--serif); color: var(--ink-2); }
 .dcard-n { position: relative; margin-top: auto; padding-top: 18px; font-size: 14px; color: var(--ink-2); }
 .dcard-n b { font: 400 30px/1 var(--serif); letter-spacing: -.02em; color: var(--ink); margin-right: 4px; }
@@ -110,7 +110,7 @@
 .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .mode { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 22px; border-radius: var(--r-lg); color: inherit; text-decoration: none; transition: transform var(--t) var(--ease), box-shadow var(--t) var(--ease); }
 .mode:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
-.mode h3 { display: flex; align-items: center; gap: 10px; margin-top: 8px; font: 600 19px/1.35 var(--sans); }
+.mode h3 { display: flex; align-items: center; gap: 10px; margin-top: 8px; font: 600 19px/1.45 var(--sans); }
 .mode h3 .ic { color: var(--verd); }
 .mode p { font-size: 15px; line-height: 1.7; color: var(--ink-2); }
 .mode p.mode-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 14px; color: var(--ink-3); }
@@ -247,7 +247,7 @@
 .page-head { padding-block: 56px 28px; max-width: 760px; }
 .page-h { margin-top: 14px; font: 400 clamp(32px, 3.6vw, 48px)/var(--lh-heading) var(--serif); letter-spacing: -.01em; text-wrap: balance; }
 .page-p { margin-top: 14px; font-size: 17px; line-height: 1.75; color: var(--ink-2); }
-.block-h { font: 600 18px/1.35 var(--sans); }
+.block-h { font: 600 18px/1.45 var(--sans); }
 .block-h-2 { margin-top: 26px; }
 .row-gap { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .panel { padding: 22px 24px; border-radius: var(--r-xl); }
@@ -443,7 +443,7 @@
 .shelves { display: grid; gap: 30px; margin-top: 8px; }
 .shelf { scroll-margin-top: 220px; }
 .shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line-3); }
-.shelf-h { font: 600 19px/1.35 var(--sans); }
+.shelf-h { font: 600 19px/1.45 var(--sans); }
 .shelf-en { margin-left: 10px; font: italic 400 15px/1.3 var(--serif); color: var(--ink-3); }
 .shelf-n { font: 500 14px/1 var(--mono); color: var(--ink-3); }
 .shelf-go { margin-left: auto; font-size: 14px; }
