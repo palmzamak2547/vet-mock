@@ -33,6 +33,7 @@ Each of these cost a red run or a wrong conclusion in December 2026.
 - `toHaveCount(0)` passes at once on a page that is still empty and on a folded `details`. Wait for something that must be there first, or open it.
 - Before a tap on something that animates, wait for `el.getAnimations({ subtree: true })` to be empty. In Chromium and Firefox a view transition owns every tap for its 180 ms.
 - When a test holds back a file the page asks for before its load event, use `page.goto(url, { waitUntil: 'commit' })`.
+- A goto waits for the page's own files however long they take, and 4 s longer for another host's (Google Fonts): `tests/e2e/outside-hosts.js`. A test must never need another host to answer.
 - A spec that opens a page of a year seeds `vmx-selected-year`, `vmx-seen-landing` and `vmx-consent` in `page.addInitScript`. `vmx-lang` holds JSON: `JSON.stringify('en')`.
 - `/?qset=…` (`encodeQuizSet`) opens an exam straight away. The exam ignores a second move within 120 ms: leave 300 ms between two taps on "next".
 - Thai on screen is split into spans, so look for a short piece of it. Test titles are fixed text, never a value of the run. A text read from the page to compare with later is read once the page has its own words, not the ones it shows while loading.
