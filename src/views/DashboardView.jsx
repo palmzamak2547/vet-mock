@@ -5,6 +5,7 @@ import { SUBJECTS, QB, isQBYearLoaded, onQBMerged } from '../data/questions.js';
 import { buildExamPool } from '../lib/exam-pool.js';
 import { yearForSubject } from '../data/curriculum.js';
 import { downloadJSON } from '../hooks/utils.js';
+import { useBackCloses } from '../hooks/useBackCloses.js';
 import { useEntryState } from '../hooks/useEntryState.js';
 import {
   describeBackupFields,
@@ -37,8 +38,8 @@ import { EMPTY_ART } from '../data/art.js';
 
 // OSCE drill is a heavier interactive modal — lazy load when launched.
 const OSCEDrill = lazyWithRetry(() => import('../components/OSCEDrill.jsx'));
-// Diagram label exercise — anatomy hot-spot labeling (canvas-light SVG drill).
-const DiagramLabelDrill = lazyWithRetry(() => import('../components/DiagramLabelDrill.jsx'));
+// One organ of a real specimen lit at a time, to be named.
+const NamePartDrill = lazyWithRetry(() => import('../components/NamePartDrill.jsx'));
 
 // A file name a student can read back: "vetmock-backup-2026-10-20-2130.json"
 // in Bangkok time, not milliseconds since 1970.
@@ -225,8 +226,8 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
   const [backupOpen, setBackupOpen] = useEntryState('progressBackup', false);
   const openCourse = (id) => { setSubject(id); setTopic(null); setPracticeMode('all'); setView('topic-select'); };
   const practiseTopic = (t) => { setSubject(t.subject); setTopic(t.topic); setPracticeMode('all'); setMode('quick'); setView('config'); };
-  const [osceOpen, setOsceOpen] = useState(false);
-  const [diagramOpen, setDiagramOpen] = useState(false);
+  const osce = useBackCloses();
+  const naming = useBackCloses();
   const exportData = () => {
     const data = {
       exportDate: new Date().toISOString(),
@@ -547,26 +548,26 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
       <section className="vmx-dash-card vmx-prog-drills">
         <h2>ฝึกมือ ฝึกตา</h2>
         <div>
-          <button type="button" onClick={() => setOsceOpen(true)}>
+          <button type="button" onClick={osce.show}>
             <CourseMark subjectId="rotation-small-animal" size={72} />
-            <strong>ฝึก OSCE</strong><span>ทีละขั้น จับเวลา</span>
+            <strong>ฝึก OSCE</strong><span>6 สถานี จับเวลา</span>
           </button>
-          <button type="button" onClick={() => setDiagramOpen(true)}>
+          <button type="button" onClick={naming.show}>
             <CourseMark subjectId="vet-anat-1" size={72} />
-            <strong>ชี้ชื่ออวัยวะ</strong><span>แตะภาพ เลือกชื่อ</span>
+            <strong>ชี้ชื่ออวัยวะ</strong><span>6 ภาพจากโมเดลจริง</span>
           </button>
         </div>
       </section>
 
-      {osceOpen && (
-        <OptionalFeature label="แบบฝึก OSCE" onClose={() => setOsceOpen(false)}>
-          <OSCEDrill onClose={() => setOsceOpen(false)} />
+      {osce.open && (
+        <OptionalFeature label="แบบฝึก OSCE" onClose={() => osce.hide()}>
+          <OSCEDrill onClose={() => osce.hide()} />
         </OptionalFeature>
       )}
 
-      {diagramOpen && (
-        <OptionalFeature label="แบบฝึก diagram" onClose={() => setDiagramOpen(false)}>
-          <DiagramLabelDrill onClose={() => setDiagramOpen(false)} />
+      {naming.open && (
+        <OptionalFeature label="แบบฝึกชี้ชื่ออวัยวะ" onClose={() => naming.hide()}>
+          <NamePartDrill onClose={() => naming.hide()} />
         </OptionalFeature>
       )}
 

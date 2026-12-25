@@ -4,7 +4,7 @@ export const PLATES = [
  {
   "id": "dog-organs-left",
   "title": "อวัยวะจากด้านซ้าย",
-  "animal": "สุนัข",
+  "titleEn": "Organs from the left",
   "src": "/figures/plates/dog-organs-left-5d02e704a3.webp",
   "height": 384,
   "specimen": "canine-visible-ajou",
@@ -72,7 +72,7 @@ export const PLATES = [
  {
   "id": "dog-organs-right",
   "title": "อวัยวะจากด้านขวา",
-  "animal": "สุนัข",
+  "titleEn": "Organs from the right",
   "src": "/figures/plates/dog-organs-right-e42f7ccd87.webp",
   "height": 384,
   "specimen": "canine-visible-ajou",
@@ -134,7 +134,7 @@ export const PLATES = [
  {
   "id": "dog-organs-below",
   "title": "อวัยวะจากด้านท้อง",
-  "animal": "สุนัข",
+  "titleEn": "Organs from below",
   "src": "/figures/plates/dog-organs-below-da60e5f303.webp",
   "height": 401,
   "specimen": "canine-visible-ajou",
@@ -202,7 +202,7 @@ export const PLATES = [
  {
   "id": "dog-skeleton",
   "title": "โครงกระดูก",
-  "animal": "สุนัข",
+  "titleEn": "Skeleton",
   "src": "/figures/plates/dog-skeleton-fce7a1c006.webp",
   "height": 590,
   "specimen": "canine-musculoskeletal-stark",
@@ -306,7 +306,7 @@ export const PLATES = [
  {
   "id": "dog-heart-airway",
   "title": "หัวใจและทางเดินหายใจ",
-  "animal": "สุนัข",
+  "titleEn": "Heart and airway",
   "src": "/figures/plates/dog-heart-airway-523cc97a51.webp",
   "height": 404,
   "specimen": "canine-visible-ajou",
@@ -350,7 +350,7 @@ export const PLATES = [
  {
   "id": "dog-brain-eye",
   "title": "สมองและตา",
-  "animal": "สุนัข",
+  "titleEn": "Brain and eye",
   "src": "/figures/plates/dog-brain-eye-4c95822c7d.webp",
   "height": 704,
   "specimen": "canine-visible-ajou",

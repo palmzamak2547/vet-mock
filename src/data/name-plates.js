@@ -10,19 +10,19 @@ const HEAD = ['cerebrum', 'cerebellum', 'brainstem', 'optic-nerve', 'eyeball', '
 
 export const NAME_PLATES = [
   {
-    id: 'dog-organs-left', title: 'อวัยวะจากด้านซ้าย', animal: 'สุนัข', specimen: 'canine-visible-ajou', parts: SOFT, frame: TRUNK, from: [0, 0.12, 1],
+    id: 'dog-organs-left', title: 'อวัยวะจากด้านซ้าย', titleEn: 'Organs from the left', specimen: 'canine-visible-ajou', parts: SOFT, frame: TRUNK, from: [0, 0.12, 1],
     ask: [['left-lung'], ['heart'], ['liver'], ['stomach'], ['spleen'], ['left-kidney'], ['descending-colon'], ['small-intestine'], ['rectum']],
   },
   {
-    id: 'dog-organs-right', title: 'อวัยวะจากด้านขวา', animal: 'สุนัข', specimen: 'canine-visible-ajou', parts: SOFT, frame: TRUNK, from: [0, 0.12, -1],
+    id: 'dog-organs-right', title: 'อวัยวะจากด้านขวา', titleEn: 'Organs from the right', specimen: 'canine-visible-ajou', parts: SOFT, frame: TRUNK, from: [0, 0.12, -1],
     ask: [['right-lung'], ['heart'], ['liver'], ['right-kidney'], ['ascending-colon'], ['transverse-colon'], ['small-intestine'], ['rectum']],
   },
   {
-    id: 'dog-organs-below', title: 'อวัยวะจากด้านท้อง', animal: 'สุนัข', specimen: 'canine-visible-ajou', parts: SOFT, frame: TRUNK, from: [0, -1, -0.02],
+    id: 'dog-organs-below', title: 'อวัยวะจากด้านท้อง', titleEn: 'Organs from below', specimen: 'canine-visible-ajou', parts: SOFT, frame: TRUNK, from: [0, -1, -0.02],
     ask: [['heart'], ['right-lung'], ['left-lung'], ['liver'], ['gallbladder'], ['spleen'], ['small-intestine'], ['ascending-colon'], ['rectum']],
   },
   {
-    id: 'dog-skeleton', title: 'โครงกระดูก', animal: 'สุนัข', specimen: 'canine-musculoskeletal-stark', from: [0.12, 0.12, -1],
+    id: 'dog-skeleton', title: 'โครงกระดูก', titleEn: 'Skeleton', specimen: 'canine-musculoskeletal-stark', from: [0.12, 0.12, -1],
     parts: ['caput', 'cervix', 'thorax', 'abdomen', 'cauda', 'pelvis', 'right-scapula', 'right-humerus', 'right-antebrachium', 'right-carpus', 'right-forepaw', 'right-femur', 'right-crus', 'right-calx', 'right-hindpaw'],
     ask: [
       ['caput', 'กะโหลก', 'Skull'], ['cervix', 'กระดูกสันหลังส่วนคอ', 'Cervical vertebrae'], ['thorax', 'กระดูกสันหลังส่วนอกและซี่โครง', 'Thoracic vertebrae and ribs'],
@@ -33,11 +33,11 @@ export const NAME_PLATES = [
     ],
   },
   {
-    id: 'dog-heart-airway', title: 'หัวใจและทางเดินหายใจ', animal: 'สุนัข', specimen: 'canine-visible-ajou', parts: CHEST, from: [-0.2, 0.35, -1],
+    id: 'dog-heart-airway', title: 'หัวใจและทางเดินหายใจ', titleEn: 'Heart and airway', specimen: 'canine-visible-ajou', parts: CHEST, from: [-0.2, 0.35, -1],
     ask: [['heart'], ['aorta'], ['trachea'], ['esophagus'], [['right-bronchus', 'left-bronchus'], 'หลอดลมใหญ่', 'Principal bronchi']],
   },
   {
-    id: 'dog-brain-eye', title: 'สมองและตา', animal: 'สุนัข', specimen: 'canine-visible-ajou', parts: HEAD, from: [0.5, 0.45, -1],
+    id: 'dog-brain-eye', title: 'สมองและตา', titleEn: 'Brain and eye', specimen: 'canine-visible-ajou', parts: HEAD, from: [0.5, 0.45, -1],
     ask: [['cerebrum'], ['cerebellum'], ['brainstem'], ['optic-nerve'], ['eyeball']],
   },
 ];

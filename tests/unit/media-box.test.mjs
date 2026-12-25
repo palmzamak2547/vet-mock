@@ -76,7 +76,7 @@ test('every figure the banks show has a size: a file from the registry, an inlin
       }
     }
   }
-  assert.ok(files >= 150 && inline >= 9, `${files} file figures, ${inline} inline`);
+  assert.ok(files >= 163 && inline > 0, `${files} file figures, ${inline} inline`);
 });
 
 test('a path the browser spells differently still finds its size', async () => {

@@ -12,7 +12,7 @@
     "CommandPalette": "./src/components/CommandPalette.jsx",
     "DailyGoalCard": "./src/components/DailyGoalCard.jsx",
     "DailyQShareCard": "./src/components/DailyQShareCard.jsx",
-    "DiagramLabelDrill": "./src/components/DiagramLabelDrill.jsx",
+    "NamePartDrill": "./src/components/NamePartDrill.jsx",
     "ErrorBoundary": "./src/components/ErrorBoundary.jsx",
     "FeatureMenu": "./src/components/FeatureMenu.jsx",
     "Footer": "./src/components/Footer.jsx",

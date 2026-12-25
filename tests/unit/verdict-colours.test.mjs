@@ -166,7 +166,6 @@ const NOT_VERDICT_LINES = [
   [/XpChip\.jsx$/, /background: 'var\(--clr-sage, #4a6b4a\)'/, 'the level progress bar'],
   [/ReadingChecklistView\.jsx$/, /function ProgressBar/, 'a reading progress bar'],
   [/RaceView\.jsx$/, /isMe \? 'var\(--clr-sage\)'|i === 0 \?/, 'a race: who is ahead, not a judged answer'],
-  [/OSCEDrill\.jsx$/, /must hit/, 'the word is in a tooltip'],
   [/ReportConcern\.jsx$/, /role="status"/, 'a report was sent'],
   [/TermLinkedRichText\.jsx$/, /text-decoration-color/, 'the word is in a comment about tap targets'],
   [/ResultsView\.jsx$/, /\{skipCount\}|\{hint && |เร็วกว่า/, 'skipped count, a copy hint, the faster player'],

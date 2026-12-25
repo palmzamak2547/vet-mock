@@ -6,6 +6,7 @@
 //   node scripts/atlas-figure.mjs --specimen=<id> --out=x.webp  one picture
 //     --parts=a,b   only these parts      --lit=a     the rest step back     --from=x,y,z  where the eye stands
 //     --size=1200x900  --plain  one bone colour      --ground=#fdf8ef  a ground in place of a clear one
+//     --frame=a,b   the parts the picture is framed on             --detail  the fine geometry
 import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { basename, resolve } from 'node:path';
@@ -110,7 +111,7 @@ async function plates(studio) {
     const src = `/figures/plates/${plate.id}-${createHash('sha256').update(bytes).digest('hex').slice(0, 10)}.webp`;
     for (const old of readdirSync(dir)) if (new RegExp(`^${plate.id}-[0-9a-f]{10}\\.webp$`).test(old)) unlinkSync(resolve(dir, old));
     writeFileSync(resolve(dir, basename(src)), bytes);
-    out.push({ id: plate.id, title: plate.title, animal: plate.animal, src, height: Math.round(h * unit), specimen: specimen.id, credit: specimen.authors, license: specimen.license, licenseUrl: specimen.licenseUrl, source: specimen.sourceUrl, parts });
+    out.push({ id: plate.id, title: plate.title, titleEn: plate.titleEn, src, height: Math.round(h * unit), specimen: specimen.id, credit: specimen.authors, license: specimen.license, licenseUrl: specimen.licenseUrl, source: specimen.sourceUrl, parts });
     console.log(`${src} ${(bytes.length / 1024).toFixed(1)} KB, ${parts.length} parts, ${(JSON.stringify(parts).length / 1024).toFixed(1)} KB of outlines`);
   }
   writeFileSync('src/data/name-plates.generated.js', `// Written by \`node scripts/atlas-figure.mjs --plates\` from src/data/name-plates.js. Do not edit.\n// Outlines are in units of a thousandth of the picture's width.\nexport const PLATES = ${JSON.stringify(out, null, 1)};\n`);
@@ -145,6 +146,7 @@ if (import.meta.main ?? process.argv[1]?.endsWith('atlas-figure.mjs')) {
       const [width, height] = (asked.size || '720x720').split('x').map(Number);
       const bytes = await studio.draw(specimen, {
         parts: list(asked.parts), lit: list(asked.lit), from: list(asked.from)?.map(Number), width, height, plain: 'plain' in asked, ground: asked.ground,
+        frame: list(asked.frame), profile: 'detail' in asked ? 'detail' : 'quick',
       });
       writeFileSync(asked.out, bytes);
       console.log(`${asked.out} ${(bytes.length / 1024).toFixed(1)} KB. Credit: ${specimen.authors}, ${specimen.license}, ${specimen.sourceUrl}`);

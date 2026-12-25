@@ -181,11 +181,13 @@ export function installDom() {
 
 /** An esbuild plugin that replaces any module whose path matches `filter`. */
 export function stubModule(filter, source) {
+  // A namespace of its own: with one shared by all, the first stub would answer for every other.
+  const namespace = `mini-dom-stub ${String(filter)}`;
   return {
     name: `stub-${String(filter)}`,
     setup(b) {
-      b.onResolve({ filter }, () => ({ path: `stub:${String(filter)}`, namespace: 'mini-dom-stub' }));
-      b.onLoad({ filter: /.*/, namespace: 'mini-dom-stub' }, () => ({ contents: source, loader: 'jsx', resolveDir: repoRoot }));
+      b.onResolve({ filter }, () => ({ path: `stub:${String(filter)}`, namespace }));
+      b.onLoad({ filter: /.*/, namespace }, () => ({ contents: source, loader: 'jsx', resolveDir: repoRoot }));
     },
   };
 }

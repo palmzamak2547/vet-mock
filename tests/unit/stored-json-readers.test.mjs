@@ -34,7 +34,6 @@ export function directReads(src) {
 const KNOWN = [
   ['src/App.jsx', 1, 'not yet moved to readStoredJson; no screen broke through it in the 11 Nov stored-key sweep'],
   ['src/components/CommandPalette.jsx', 1, 'not yet moved to readStoredJson; no screen broke through it in the 11 Nov stored-key sweep'],
-  ['src/components/OSCEDrill.jsx', 1, 'not yet moved to readStoredJson; no screen broke through it in the 11 Nov stored-key sweep'],
   ['src/components/Question.jsx', 1, 'not yet moved to readStoredJson; no screen broke through it in the 11 Nov stored-key sweep'],
   ['src/components/SmartGrader.jsx', 1, 'the grading history: one that cannot be read is counted, not taken for an empty one and written over'],
   ['src/data/how-to.js', 1, 'not yet moved to readStoredJson; no screen broke through it in the 11 Nov stored-key sweep'],

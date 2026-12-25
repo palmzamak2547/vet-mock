@@ -2,7 +2,7 @@
   "note": "lint:voice budgets: findings by pattern and group (scripts/voice-patterns.json says what each pattern is and how to rewrite it). A number may only go down. \"files\" is where the findings were when the numbers were last written, so a count that grows can name the file. node scripts/lint-voice.mjs --list prints every finding; --write lowers the numbers after a cleanup.",
   "budget": {
     "long-dash": {
-      "interface": 95,
+      "interface": 89,
       "notes": 1438,
       "questions": 15871,
       "wrapups": 353,
@@ -77,15 +77,13 @@
   },
   "files": {
     "long-dash": {
-      "src/App.jsx": 3,
+      "src/App.jsx": 2,
       "src/components/ClozeEditor.jsx": 4,
       "src/components/CommandPalette.jsx": 1,
-      "src/components/DiagramLabelDrill.jsx": 2,
       "src/components/HeaderBar.jsx": 2,
       "src/components/HighlightToCard.jsx": 2,
       "src/components/ImageOcclusionEditor.jsx": 4,
       "src/components/MotionSettings.jsx": 1,
-      "src/components/OSCEDrill.jsx": 3,
       "src/components/QComments.jsx": 1,
       "src/components/TermLinkedRichText.jsx": 2,
       "src/components/TodaysQModal.jsx": 2,
