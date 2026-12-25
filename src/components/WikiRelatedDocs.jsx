@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import RelatedDocs from './RelatedDocs.jsx';
 import { fetchRelatedDocs } from '../lib/library.js';
 import { takeRelatedReturn } from '../lib/related-return.js';
+import '../styles-wiki-related.css';
 
 export default function WikiRelatedDocs({ target, onOpenDoc }) {
   const [rows, setRows] = useState(null);

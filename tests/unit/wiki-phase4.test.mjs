@@ -45,6 +45,7 @@ test('the map lists every topic once, grouped year then subject, each a link to 
   browser(t);
   const { default: WikiMap } = await loadModule('src/components/WikiMap.jsx', { stubs: [
     { match: 'useModalFocus\\.js$', contents: 'export const useModalFocus = () => null;' },
+    { match: '\\.css$', contents: '' },
   ] });
   const topics = listTopics();
   const bySubject = new Map();

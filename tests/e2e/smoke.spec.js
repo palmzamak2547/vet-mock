@@ -441,7 +441,7 @@ test.describe('VetMock smoke flow', () => {
     await expect(page.locator('#com5--rabies--overview .vw-chip').first()).toBeVisible();
 
     // Provenance panel opens and cites a REAL source (never fabricated).
-    await page.getByRole('button', { name: /VetMock รู้เรื่องนี้ได้อย่างไร/ }).click();
+    await page.locator('.vw-strip-cell', { hasText: 'จุดที่ตรวจทานแล้ว' }).click();
     const dialog = page.getByRole('dialog', { name: /ที่มาของเนื้อหา/ });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText(/WOAH/i).first()).toBeVisible();

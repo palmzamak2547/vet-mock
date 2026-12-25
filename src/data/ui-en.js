@@ -7134,6 +7134,8 @@ export default {
   "ช่วงลงทะเบียน": "Registration period",
   "วิชาที่เหลือ": "Exams left",
   "อ่านสรุป {a}": "Read the summary: {a}",
+  "กำลังเปิดแผนที่ VetWiki": "Opening the VetWiki map",
+  "ดูครบ {0} หัวข้อ": "Show all {0} topics",
   "ให้สองฟิล์มเลื่อนไปด้วยกัน": "Move both films together",
   "{0}. สรุป OSCE วัวมอมอ.pdf": "OSCE summary, cattle, file {0} (PDF)",
   "{0}. ข้อสอบพยาธิ ปี {1}.pdf p.{2}": "Year {1} pathology exam, file {0} (PDF), p. {2}",

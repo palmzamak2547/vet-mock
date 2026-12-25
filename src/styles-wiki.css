@@ -107,7 +107,7 @@
 
 /* ── Article: chapter opener ─────────────────────────────────── */
 .vw-crumbs {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 0 0 6px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 0 0 6px; padding-top: 8px;
   font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft);
 }
 .vw-crumbs button { all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; color: var(--clr-ocean-text); }
@@ -117,6 +117,8 @@
 .vw-byline { margin: 10px 0 0; font-family: var(--vw-label); font-size: 15px; color: var(--clr-ink-soft); }
 .vw-dek { overflow-wrap: anywhere; margin: 18px 0 0; font-family: var(--vw-body); font-size: 17px; line-height: 1.76; color: var(--clr-ink); }
 /* An article with no checked point says so where the strip would be. */
+.vw-dek.is-short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.vw-dek-more { margin-top: 0; }
 .vw-strip-note { margin: 24px 0 0; padding: 12px 0; border-top: 1px solid var(--clr-border); border-bottom: 1px solid var(--clr-border); font-family: var(--vw-label); font-size: 15px; line-height: 1.6; color: var(--clr-ink-soft); }
 
 /* Provenance: four hairline cells, each a door. The overflow hides the
@@ -221,12 +223,15 @@
 .vw-table table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.55; }
 .vw-table th { padding: 9px 12px; text-align: left; border-bottom: 2px solid var(--clr-border); color: var(--clr-ink-soft); font-weight: 600; }
 .vw-table td { padding: 9px 12px; vertical-align: top; border-bottom: 1px solid var(--clr-border); }
-.vw-callout { margin: 0 0 14px; padding: 12px 16px; border-radius: 10px; background: var(--clr-surface-2); }
+.vw-callout { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; margin: 0 0 14px; padding: 12px 16px; border-radius: 10px; background: var(--clr-surface-2); }
+.vw-callout > svg { margin-top: 5px; color: var(--clr-sage-text); }
+.vw-callout.is-warn > svg { color: var(--clr-gold-text); }
+.vw-callout.is-flag > svg { color: var(--clr-rose-text); }
 .vw-source { margin-top: 6px; font-family: var(--vw-label); font-size: 14px; line-height: 1.55; color: var(--clr-ink-soft); }
 /* A section's sources, checks and report control, one folded row (5.226). */
 .vw-refs { margin-top: 8px; }
-.vw-refs > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); list-style: none; }
-.vw-refs > summary::-webkit-details-marker { display: none; }
+.vw-refs > summary, .vw .vmx-reading-pointer-picker > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); list-style: none; }
+.vw-refs > summary::-webkit-details-marker, .vw .vmx-reading-pointer-picker > summary::-webkit-details-marker { display: none; }
 .vw-refs > summary:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; border-radius: 4px; }
 .vw-refs .vw-source { margin-top: 0; }
 
@@ -237,8 +242,11 @@
 
 @media (max-width: 640px) {
   .vw, .vw-over { --vw-step-1: 20.4px; --vw-step-2: 24.48px; } /* 17 x 1.2 and 1.2^2 on a phone */
-  .vw-strip-cell { flex-basis: 45%; padding: 10px 12px; }
-  .vw-strip-cell b { font-size: 22px; }
+  /* Three doors in one row: the counts as wide as their words, the date the rest. */
+  .vw-strip-cell { flex: 1 1 auto; padding: 10px 4px 10px 10px; }
+  .vw-strip-cell:first-child { padding-left: 2px; }
+  .vw-strip-cell b, .vw-strip-cell span { white-space: nowrap; }
+  .vw-strip-cell b, .vw-strip-cell.is-date b { font-size: 19px; line-height: 1.4; }
 }
 
 /* Print. The app hides every button on paper (styles.css), but here buttons
@@ -249,6 +257,7 @@
 @media print {
   .vw-home, .vw-actions, .vw-anchor, .vw-share-menu, .vw-library, .vw-view-bar, .vw-search { display: none !important; }
   .vw-strip { break-inside: avoid; }
+  .vw-dek.is-short { display: block; overflow: visible; }
   .vw-strip-cell, .vw-crumbs button { display: flex !important; }
   .vw-toc-toggle { display: inline-flex !important; }
   .vw-toc-toggle > span { display: none !important; }
@@ -597,6 +606,7 @@
 .vw-end-list button:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: -2px; }
 .vw-end-list b { flex: 1 1 60%; min-width: 0; font-family: var(--vw-display); font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--clr-ocean-text); }
 .vw-end-list b + span { font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); }
+.vw-volume-more { margin-top: 12px; }
 .vw-end-list .vw-num { min-width: 2ch; font-size: 15px; }
 .vw-end-list .is-here b { color: var(--clr-ink); }
 .vw-end-list .vw-read-mark { margin-left: auto; padding-left: 8px; font-family: var(--vw-label); font-size: 14px; color: var(--clr-sage-text); white-space: nowrap; }
@@ -674,129 +684,9 @@
 .vw-tree-door span span { font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); }
 .vw-tree-door small { font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); font-style: italic; }
 
-.vw-map-overlay { align-items: center; justify-content: center; }
-.vw-map {
-  box-sizing: border-box; width: min(960px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain;
-  padding: 20px 24px 28px; border-radius: 16px; background: var(--clr-surface); color: var(--clr-ink);
-}
-.vw-map:focus { outline: none; }
-.vw-map-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
-.vw-map-head h2 { margin: 0; font-family: var(--vw-display); font-size: var(--vw-step-2); font-weight: 600; }
-.vw-map-head p { margin: 4px 0 0; font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); }
-.vw-map-close { min-height: 44px; min-width: 44px; flex: none; }
-.vw-tree, .vw-tree ol { margin: 0; padding: 0; list-style: none; }
-.vw-tree ol { position: relative; margin-left: 10px; padding-left: 18px; }
-/* The branch: one ink line down each list, a short stroke to each entry.
-   Only the lines draw on; the names are always there, even if animations
-   never run (a background tab). */
-.vw-tree ol::before {
-  content: ''; position: absolute; left: 0; top: 4px; bottom: 14px; width: 1px; background: var(--clr-ink-soft);
-  transform-origin: top; animation: vw-branch 240ms var(--ease-out) var(--vw-d, 0ms) both;
-}
-.vw-tree ol > li { position: relative; }
-.vw-tree ol > li::before { content: ''; position: absolute; left: -18px; top: 1.05em; width: 12px; height: 1px; background: var(--clr-ink-soft); }
-.vw-tree-node { display: inline-block; padding: 6px 0; font-family: var(--vw-display); font-weight: 600; color: var(--clr-ink); }
-.vw-tree-year { margin-top: 10px; }
-.vw-tree-year > .vw-tree-node { font-size: var(--vw-step-2); }
-.vw-tree-subject > .vw-tree-node { font-size: 17px; }
-.vw-tree-subject > ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); column-gap: 18px; }
-.vw-tree-subject > ol::before { bottom: 22px; }
-.vw-tree a {
-  display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 0;
-  font-family: var(--vw-body); font-size: 15px; line-height: 1.45; color: var(--clr-ink); text-decoration: none;
-}
-.vw-tree a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.vw-tree a:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; border-radius: 4px; }
-@keyframes vw-branch { from { transform: scaleY(0); } to { transform: none; } }
-@media (max-width: 640px) {
-  .vw-map-overlay { padding: 0; }
-  .vw-map { width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
-}
-
 .vw-shelf-mochi { align-self: flex-end; margin-left: -10px; }
 .vw-shelf-mochi:empty { display: none; } /* Mochi turned off */
 .vw-empty-mochi { display: block; margin: 0 auto 8px; }
-@media (prefers-reduced-motion: reduce) {
-  .vw-tree ol::before { animation: none; }
-}
 @media print {
   .vw-tree-door, .vw-shelf-mochi { display: none !important; }
-}
-
-/* ── Article end: library pages about this topic (RelatedDocs variant "wiki")
-   Same rows as the other end blocks, not cards. ───────────────────────────── */
-.vw .vmx-related-docs.is-wiki { margin-top: 0; }
-.vw .vmx-related-docs.is-wiki .vmx-related-heading { margin: 0 0 8px; font-family: var(--vw-label); font-size: 15px; font-weight: 600; color: var(--clr-ink); }
-.vw .vmx-related-docs.is-wiki ul { display: block; border-top: 1px solid var(--clr-border); }
-.vw .vmx-related-docs.is-wiki li { border-bottom: 1px solid var(--clr-border); }
-.vw .vmx-related-docs.is-wiki li button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 2px; width: 100%; min-height: 44px; padding: 10px 4px; }
-.vw .vmx-related-docs.is-wiki li button:hover { background: var(--clr-surface-2); }
-.vw .vmx-related-docs.is-wiki li button:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: -2px; }
-.vw .vmx-related-docs.is-wiki .vmx-related-title { font-family: var(--vw-display); font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--clr-ocean-text); }
-.vw .vmx-related-docs.is-wiki .vmx-related-meta,
-.vw .vmx-related-docs.is-wiki .vmx-related-evidence,
-.vw .vmx-related-docs.is-wiki .vmx-related-note,
-.vw .vmx-related-docs.is-wiki .vmx-related-more { font-family: var(--vw-label); font-size: 14px; }
-.vw .vmx-related-docs.is-wiki .vmx-related-meta { color: var(--clr-ink-soft); }
-.vw .vmx-related-docs.is-wiki .vmx-related-more { padding: 0 4px; }
-
-/* ── กล่อง "ศัพท์เฉพาะทางในบทนี้" ท้ายบท (นำร่อง zoonoses) ── */
-.vw-glossary {
-  margin-top: 28px;
-  padding: 18px 20px;
-  border: 1px solid var(--clr-border);
-  border-radius: 14px;
-  background: var(--clr-surface);
-}
-.vw-glossary-title {
-  margin: 0 0 10px;
-  font-family: var(--vw-display);
-  font-size: 18px;
-  line-height: var(--lh-heading);
-  letter-spacing: 0;
-  color: var(--clr-ink);
-}
-.vw-glossary-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-.vw-glossary-table th,
-.vw-glossary-table td {
-  border-top: 1px solid var(--clr-border);
-  padding: 8px 10px;
-  text-align: left;
-  vertical-align: top;
-  font-family: var(--vw-body);
-  color: var(--clr-ink);
-  overflow-wrap: break-word;
-  min-width: 5.5em;
-}
-.vw-glossary-table thead th {
-  border-top: none;
-  color: var(--clr-ink-soft);
-}
-.vw-glossary-table tbody th[scope="row"] {
-  font-weight: 700;
-}
-/* A phone has no room for three columns: each word became its own line. Each term becomes one
-   entry instead (the term, its Thai, then the meaning), and the column heads stay for screen
-   readers only. The roles on the table in KnowledgeView keep it a table to assistive tech. */
-@media (max-width: 640px) {
-  .vw-glossary { padding: 16px; }
-  .vw-glossary-table thead {
-    position: absolute; width: 1px; height: 1px; overflow: hidden;
-    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
-  }
-  .vw-glossary-table,
-  .vw-glossary-table tbody,
-  .vw-glossary-table tr,
-  .vw-glossary-table th,
-  .vw-glossary-table td { display: block; }
-  .vw-glossary-table tbody tr { border-top: 1px solid var(--clr-border); padding: 10px 0; }
-  .vw-glossary-table tbody tr:first-child { border-top: none; padding-top: 0; }
-  .vw-glossary-table th,
-  .vw-glossary-table td { border-top: none; padding: 0; min-width: 0; }
-  .vw-glossary-table tbody td:nth-of-type(1) { margin-top: 2px; color: var(--clr-ink-soft); }
-  .vw-glossary-table tbody td:nth-of-type(2) { margin-top: 4px; }
 }

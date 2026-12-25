@@ -1,0 +1,22 @@
+/* The lists of a note (components/NoteList.jsx), on a VetWiki article and on the notes page. */
+.vmx-note-named { --name: 12; display: block; margin: 0 0 16px; border-top: 1px solid var(--clr-border); }
+/* Every row has the same first column, as wide as the longest name wants and never more than a good third. */
+.vmx-note-named > div {
+  display: grid; grid-template-columns: min(38%, calc(var(--name) * 0.62em + 6px)) minmax(0, 1fr); column-gap: 14px;
+  padding: 9px 0; border-bottom: 1px solid var(--clr-border);
+}
+.vmx-note-named dt { font-weight: 600; line-height: 1.55; color: var(--clr-sage-text); overflow-wrap: anywhere; }
+.vmx-note-named dd { min-width: 0; margin: 0; line-height: 1.65; overflow-wrap: anywhere; }
+
+.vmx-note-shares { margin: 0 0 18px; }
+.vmx-note-shares > div { --share: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; position: relative; margin: 0 0 10px; padding: 0 0 12px; }
+.vmx-note-shares dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* The whole is the track, the share stands on it. */
+.vmx-note-shares > div::before, .vmx-note-shares > div::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 10px; border-radius: 4px; background: var(--chart-track); }
+.vmx-note-shares > div::after { width: max(4px, calc(var(--share) * 1%)); background: var(--chart-right); }
+
+/* Under .vw-body's own rule for a list, so an article keeps its measure. */
+.vmx-note-list { margin: 0 0 12px; padding-left: 22px; line-height: 1.7; }
+.vmx-note-list li { margin-bottom: 4px; }
+
+@media print { .vmx-note-named > div, .vmx-note-shares > div { break-inside: avoid; } }

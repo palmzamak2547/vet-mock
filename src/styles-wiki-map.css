@@ -1,0 +1,42 @@
+/* แผนที่ VetWiki (components/WikiMap.jsx), loaded when it is opened. The door to it stays in styles-wiki.css. */
+.vw-map-overlay { align-items: center; justify-content: center; }
+.vw-map {
+  box-sizing: border-box; width: min(960px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain;
+  padding: 20px 24px 28px; border-radius: 16px; background: var(--clr-surface); color: var(--clr-ink);
+}
+.vw-map:focus { outline: none; }
+.vw-map-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.vw-map-head h2 { margin: 0; font-family: var(--vw-display); font-size: var(--vw-step-2); font-weight: 600; }
+.vw-map-head p { margin: 4px 0 0; font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); }
+.vw-map-close { min-height: 44px; min-width: 44px; flex: none; }
+.vw-tree, .vw-tree ol { margin: 0; padding: 0; list-style: none; }
+.vw-tree ol { position: relative; margin-left: 10px; padding-left: 18px; }
+/* The branch: one ink line down each list, a short stroke to each entry.
+   Only the lines draw on; the names are always there, even if animations
+   never run (a background tab). */
+.vw-tree ol::before {
+  content: ''; position: absolute; left: 0; top: 4px; bottom: 14px; width: 1px; background: var(--clr-ink-soft);
+  transform-origin: top; animation: vw-branch 240ms var(--ease-out) var(--vw-d, 0ms) both;
+}
+.vw-tree ol > li { position: relative; }
+.vw-tree ol > li::before { content: ''; position: absolute; left: -18px; top: 1.05em; width: 12px; height: 1px; background: var(--clr-ink-soft); }
+.vw-tree-node { display: inline-block; padding: 6px 0; font-family: var(--vw-display); font-weight: 600; color: var(--clr-ink); }
+.vw-tree-year { margin-top: 10px; }
+.vw-tree-year > .vw-tree-node { font-size: var(--vw-step-2); }
+.vw-tree-subject > .vw-tree-node { font-size: 17px; }
+.vw-tree-subject > ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); column-gap: 18px; }
+.vw-tree-subject > ol::before { bottom: 22px; }
+.vw-tree a {
+  display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 0;
+  font-family: var(--vw-body); font-size: 15px; line-height: 1.45; color: var(--clr-ink); text-decoration: none;
+}
+.vw-tree a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.vw-tree a:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; border-radius: 4px; }
+@keyframes vw-branch { from { transform: scaleY(0); } to { transform: none; } }
+@media (max-width: 640px) {
+  .vw-map-overlay { padding: 0; }
+  .vw-map { width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vw-tree ol::before { animation: none; }
+}

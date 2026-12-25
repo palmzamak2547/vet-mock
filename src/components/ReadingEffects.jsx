@@ -34,7 +34,7 @@ export default function ReadingEffects({ children, contentKey }) {
   const effectivePointer = resolveReadingPointer(pointer, { finePointer, reduced });
   const setPointer = value => setNotice(saveMotionPreferences({ readingPointer: value }) ? '' : 'ใช้ตัวชี้ที่เลือกได้ในครั้งนี้ แต่เบราว์เซอร์จำค่าไว้ไม่ได้');
   const clearMarks = () => { marked.current.forEach(node => node.classList.remove('vm-reading-selected')); marked.current = []; };
-  const collect = () => Array.from(content.current?.querySelectorAll('p, li, blockquote, pre, table') || [])
+  const collect = () => Array.from(content.current?.querySelectorAll('p, li, dl > div, blockquote, pre, table') || [])
     .filter(node => node.getClientRects().length && node.textContent.trim().length > 15 && !node.parentElement?.closest('li, blockquote, pre, table'));
   const select = (index, scroll = false) => {
     clearMarks();
@@ -69,7 +69,7 @@ export default function ReadingEffects({ children, contentKey }) {
           turn them off lived under the theme panel. "ปิดตัวชี้" is already one
           of the options in here, so nothing new is needed to switch it off. */}
       <details className="vmx-reading-pointer-picker">
-        <summary>ตัวชี้ขณะอ่าน</summary>
+        <summary>ตัวชี้ขณะอ่าน<span className="vmx-turn" aria-hidden="true" /></summary>
         <label>เลือกตัวชี้ <select aria-label="ตัวชี้ขณะอ่าน" value={pointer} onChange={event => setPointer(event.target.value)}>{POINTERS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
       </details>
       {focus && <div className="vmx-reading-focus-controls">
