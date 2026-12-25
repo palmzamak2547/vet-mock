@@ -28,7 +28,7 @@ const NUMBER = /\d+(?:,\d{3})*(?:\.\d+)?/g;
 const WILD = /\{=?([a-h])\}/g;
 // "12.00 น." is noon, not an amount.
 const THAI_TIME = /\b(\d{1,2}\.\d{2}) น\./g;
-const ATTRS = ['aria-label', 'title', 'placeholder', 'alt'];
+const ATTRS = ['aria-label', 'title', 'placeholder', 'alt', 'aria-valuetext'];
 const NO_TEXT = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'CODE', 'PRE']);
 const LISTS = [' — ', ', '];
 const EMOJI_LEAD = /^\p{Extended_Pictographic}[\p{Extended_Pictographic}️‍]*\s+/u;

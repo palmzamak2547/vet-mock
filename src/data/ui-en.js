@@ -7159,4 +7159,5 @@ export default {
   "อีกข้าง": "Other side",
   "{0} ชิ้น": { "one": "{0} part", "other": "{0} parts" },
   "ภาพนิ่ง": "Still image",
+  "แหล่งที่มา": "Sources",
 };
