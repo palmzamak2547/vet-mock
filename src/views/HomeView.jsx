@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useEntryState } from '../hooks/useEntryState.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
-import { shownName, shownPicture } from '../lib/public-display.js';
+import { shownName, shownPicture, nameWords } from '../lib/public-display.js';
 import { isAutoName } from '../lib/identity-gate.js';
 import { subjectText, streakShown, bangkokDayNumber } from '../hooks/utils.js';
 import { QB, isQBYearLoaded, onQBMerged } from '../data/questions.js';
@@ -927,7 +927,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
       <div className="vmx-hero vmx-home-hero">
         <h1>
           {user
-            ? <>สวัสดีคุณ <em>{isAutoName(profile?.username, user?.email, user) ? 'นิสิต' : shownName(profile.username)}</em></>
+            ? <>สวัสดีคุณ <em translate={isAutoName(profile?.username, user?.email, user) ? undefined : nameWords(profile.username)}>{isAutoName(profile?.username, user?.email, user) ? 'นิสิต' : shownName(profile.username)}</em></>
             : <>พร้อมฝึกสำหรับ <em>{phaseMeta?.short || yearMeta?.label || 'วันนี้'}</em></>}
         </h1>
         {isScaffoldYear ? (

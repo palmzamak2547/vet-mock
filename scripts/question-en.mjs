@@ -29,7 +29,10 @@ const englishOf = async (course) => (existsSync(fileOf(course)) ? (await import(
 function sheet(q) {
   const lines = [`#${q.id} ${q.type}${q.type === 'tf' ? ` ${q.answer}` : Number.isInteger(q.answer) ? ` key ${LETTERS[q.answer]}` : ''}`];
   lines.push(`@q ${q.q}`);
-  q.options?.forEach((o, i) => lines.push(`@${LETTERS[i]} ${o}`));
+  // Options that hold no Thai are taken as they are: one line names them, for the sense of the question only.
+  const kept = q.options?.map((o, i) => (THAI.test(o) ? null : `${LETTERS[i]} ${o}`)).filter(Boolean) || [];
+  if (kept.length) lines.push(`(as they are: ${kept.join(' | ')})`);
+  q.options?.forEach((o, i) => { if (THAI.test(o)) lines.push(`@${LETTERS[i]} ${o}`); });
   q.pairs?.forEach((p, i) => lines.push(`@P${i + 1} ${p.left} => ${p.right}`));
   q.distractors?.forEach((d, i) => lines.push(`@D${i + 1} ${d}`));
   if (q.keywords) lines.push(`@K ${q.keywords.join(' | ')}`);

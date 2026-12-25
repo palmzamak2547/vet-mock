@@ -272,7 +272,8 @@ test('every interface string the schedule takes from its data reads in English',
 
 test('the dictionary itself: no Thai outside quotation marks, every placeholder kept, no middle dot', () => {
   const thai = /[\u0E00-\u0E7F]/;
-  const holes = (s) => (s.match(/\{(?:\d+|[a-h])\}/g) || []).sort().join(',');
+  // "{=a}" keeps {a} as it was written; "{b?subject:subjects}" only picks a word by it.
+  const holes = (s) => (s.replace(/\{=/g, '{').match(/\{(?:\d+|[a-h])\}/g) || []).sort().join(',');
   const problems = [];
   for (const [th, en] of Object.entries(UI_EN)) {
     const forms = typeof en === 'string' ? [en] : [en.one, en.other];
@@ -285,4 +286,50 @@ test('the dictionary itself: no Thai outside quotation marks, every placeholder 
   }
   assert.deepEqual(problems, []);
   assert.ok(Object.keys(UI_EN).length > 4000, 'the interface has thousands of strings');
+});
+
+// A group, a notebook or a search is the student's own words. Read like any other part of a line, a group named
+// "สรุป หัวใจ" came back as "Summary หัวใจ", and the box that asks for the exact name showed another one.
+test("a person's own words stay as they were written", () => {
+  const real = compileDictionary(UI_EN);
+  for (const own of ['สรุป หัวใจ', 'ข้อสอบ', 'กลุ่มติว 86', 'วันนี้']) {
+    assert.equal(translateString(`เปิดกลุ่ม ${own} รหัส AB12`, real), `Open group ${own}, code AB12`);
+    assert.equal(translateString(`ลบสมุด “${own}”?`, real), `Delete notebook “${own}”?`);
+    assert.equal(translateString(`พิมพ์ "${own}" ให้ตรงเพื่อยืนยัน`, real), `Type "${own}" exactly to confirm`);
+    assert.equal(translateString(`ไม่พบ "${own}"`, real), `No results for "${own}"`);
+    assert.equal(translateString(`ดูรูปของ ${own}`, real), `View ${own}’s photo`);
+  }
+  // The word the app writes where a name is missing is its own, and is read.
+  assert.equal(translateString('ดูรูปของ นิสิต', real), 'View student’s photo');
+});
+
+test('a second number in a line picks its own word', () => {
+  const real = compileDictionary(UI_EN);
+  const files = Object.keys(UI_EN).find((k) => /^[^{]*\{a\}[^{]*\{b\}[^{]*$/.test(k) && /file.*\{b\?subject:subjects\}/.test(JSON.stringify(UI_EN[k])));
+  assert.ok(files, 'an entry that counts two things');
+  assert.equal(translateString('ยังมีภาษาไทย 1 จาก 1 ข้อ', real), '1 of 1 question still in Thai');
+  assert.equal(translateString('ยังมีภาษาไทย 1 จาก 20 ข้อ', real), '1 of 20 questions still in Thai');
+  const at = (a, b) => translateString(files.replace('{a}', a).replace('{b}', b), real);
+  assert.match(at('3', '1'), /\b1 subject\b/);
+  assert.match(at('3', '2'), /\b2 subjects\b/);
+});
+
+// "1 subjects", "12 questions on 1 days": a line with two counts had one word for both forms of the second.
+test('no entry writes a plural after a count that can be one', () => {
+  const nouns = 'questions|days|points|cases|results|films|topics|essays|words|slides|subjects|sets|files|parts|types|courses|cards|weeks|hours|minutes|sessions|items|boxes';
+  const left = [];
+  for (const [th, en] of Object.entries(UI_EN)) {
+    for (const form of typeof en === 'string' ? [en] : [en.one]) {
+      for (const m of form.matchAll(new RegExp(`\\{([a-h0-9])\\} (?:${nouns})\\b`, 'g'))) {
+        // "Year {a} topics", "term {0} subjects", "No {a} questions yet": the placeholder is a name, not a count.
+        if (!/(?:term|the|year|round|vet|no|are no|^) ?$/i.test(form.slice(0, m.index)) || (m.index === 0 && /^\{\d\}/.test(form))) left.push(`${th}: ${form}`);
+      }
+    }
+  }
+  assert.deepEqual(left, []);
+});
+
+test('a time written the Thai way, with a full stop, reads as a time', () => {
+  const real = compileDictionary(UI_EN);
+  assert.equal(translateString('เปิด 12.00 น. ปิด 9.30 น.', real), 'opens 12:00, closes 9:30');
 });

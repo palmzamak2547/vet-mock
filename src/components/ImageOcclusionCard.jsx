@@ -163,8 +163,8 @@ export default function ImageOcclusionCard({ q, showAnswer, onReveal }) {
           fontSize: 16,
           lineHeight: 1.45,
         }}>
-          {q.label && <div style={{ fontSize: 12, opacity: 0.75, fontFamily: 'var(--vmx-sans)', marginBottom: 4 }}>{q.label}</div>}
-          เฉลย: {q.answer || q.back || '(no answer)'}
+          {q.label && <div translate="no" style={{ fontSize: 12, opacity: 0.75, fontFamily: 'var(--vmx-sans)', marginBottom: 4 }}>{q.label}</div>}
+          <span>เฉลย:</span>{' '}<span translate="no">{q.answer || q.back || '(no answer)'}</span>
         </div>
       ) : null}
     </div>

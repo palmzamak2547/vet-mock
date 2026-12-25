@@ -14,7 +14,7 @@ import SmartGrader from '../components/SmartGrader.jsx';
 import { MatchReview } from '../components/AnswerReveal.jsx';
 import { FillReview, fillScore, TfcReview, tfcScore } from '../components/TypedReview.jsx';
 import { tfcKeyLine } from '../lib/fill-stem.js';
-import { loadEnglish, useQuestionLanguage } from '../lib/question-language.js';
+import { loadEnglish, useQuestionLanguage, withThai } from '../lib/question-language.js';
 import LangSwitch from '../components/LangSwitch.jsx';
 import { langOf } from '../lib/content-lang.js';
 import BackBar from '../components/BackBar.jsx';
@@ -106,8 +106,9 @@ function ReviewNote({ qId, noteText, setNote, autoFocus, onOpen }) {
 
 export default function ReviewView({ questions: bankQuestions, answers, bookmarks, toggleBookmark, goHome, setView, notes, setNote, user, selectedYear = 4, selectedPhase, onOpenWiki, setUiLang = null }) {
   // Every row in the language on screen; the outcome of each comes from the same keys (lib/question-language.js).
-  const { english, show, hold } = useQuestionLanguage(bankQuestions);
+  const { english, show, settled, hold } = useQuestionLanguage(bankQuestions);
   const questions = useMemo(() => bankQuestions.map(show), [bankQuestions, show]);
+  const thaiLeft = useMemo(() => (english && settled ? withThai(questions) : 0), [english, settled, questions]);
   const phaseLabel = selectedPhase ? PHASE_LABEL_REV[selectedPhase] : null;
   // Read-aloud for each row (components/ReadAloudListen.jsx): the stem as it
   // shows here, and the เหตุผล where it is open. Reading changes nothing
@@ -262,6 +263,7 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
       <div className="vmx-hero">
         <h1>เฉลย<em>ข้อสอบ</em></h1>
         <p>เปิดดูข้อที่ผิดก่อน แล้วบันทึกข้อที่อยากกลับมาทำซ้ำ</p>
+        {thaiLeft > 0 && <p className="vmx-thai-note">{`ยังมีภาษาไทย ${thaiLeft} จาก ${questions.length} ข้อ`}</p>}
         {(phaseLabel || selectedYear) && (
           <div style={{
             marginTop: 8, display: 'inline-block',

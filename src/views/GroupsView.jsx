@@ -181,7 +181,7 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
                   style={{ flex: '1 1 220px', padding: 0 }}
                   aria-label={`เปิดกลุ่ม ${g.name} รหัส ${g.code}`}
                 >
-                  <h3 style={{ margin: 0 }}>{g.name}</h3>
+                  <h3 translate="no" style={{ margin: 0 }}>{g.name}</h3>
                   <div style={{ fontFamily: 'var(--vmx-sans)', fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 4 }}>
                     รหัส: <strong style={{ color: 'var(--clr-gold-text)' }}>{g.code}</strong>, {g.role === 'admin' ? '👑 ผู้ดูแล' : 'สมาชิก'}
                   </div>

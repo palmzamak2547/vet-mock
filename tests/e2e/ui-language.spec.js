@@ -125,6 +125,19 @@ function wordsOutOfPlace() {
       if (!JOINED.test(word)) found.add(`glued: ${word}`);
     }
   }
+  // A line put together from pieces, read as a person reads it: a number stuck to its unit ("0min"), a comma left
+  // over from a part that is empty, a year of the Buddhist era, one of a thing in the plural ("1 subjects").
+  const UNITS = 'days?|weeks?|hours?|mins?|minutes?|questions?|cards?|topics?|subjects?|courses?|files?|documents?|clips?|sets?|notes?|sessions?|points?|people|exams?|items?|boxes';
+  const ODD = [
+    ['number stuck to its unit', new RegExp(`\\d(?:${UNITS})\\b`)],
+    ['comma with nothing before it', /,\s*,|\(\s*,|^,\s/],
+    ['Buddhist year', /\b25[67]\d\b/],
+    ['one in the plural', /(?:^|[^\d.,/-])1 (?:days|weeks|hours|minutes|questions|cards|topics|subjects|courses|files|documents|clips|sets|notes|sessions|points|people|exams|items|boxes)\b/],
+  ];
+  for (const el of document.body.querySelectorAll('*')) {
+    if (!el.innerText || el.innerText.length > 240 || keeps(el) || el.querySelector('[lang],[translate="no"]')) continue;
+    for (const line of el.innerText.split('\n')) for (const [what, odd] of ODD) if (odd.test(line)) found.add(`${what}: ${line.trim().slice(0, 80)}`);
+  }
   return [...found];
 }
 
@@ -184,6 +197,29 @@ for (const [view, path] of ROUTES) {
     expect(words, `${path}: English words out of place`).toEqual([]);
   });
 }
+
+// A count and its word are often drawn apart ("<b>12</b><small>ข้อ</small>"). Read alone, the word is the label of a
+// column: the page said "12 Question", "3 Day", "1 cards". The words come back when the page is Thai again.
+test('a word drawn apart from its number is read with it, and again when the number changes', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('vmx-lang', JSON.stringify('en')); } catch { /* the switch says so */ } });
+  await page.goto('/app/tools/cards');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await settle(page);
+  await page.evaluate(() => {
+    const box = document.createElement('section');
+    box.id = 'counts';
+    box.innerHTML = '<p>12<span>ข้อ</span></p><p><b>3</b> วัน</p><p><b>1</b><small>ใบ</small></p><p><b>05</b><i>นาที</i></p><p><b>1,204</b><small>หัวข้อ</small></p><p><b>รวม</b><i>ข้อ</i></p>';
+    document.querySelector('#main').append(box);
+  });
+  const rows = page.locator('#counts p');
+  await expect(rows).toHaveText(['12 questions', '3 days', '1 card', /^05\s?min$/, '1,204 topics', /^Overall\s?Question$/]);
+  await page.evaluate(() => {
+    document.querySelector('#counts p').firstChild.nodeValue = '1';
+    document.querySelectorAll('#counts b')[0].firstChild.nodeValue = '1';
+    document.querySelectorAll('#counts b')[1].firstChild.nodeValue = '2';
+  });
+  await expect(rows).toHaveText(['1 question', '1 day', '2 cards', /^05\s?min$/, '1,204 topics', /^Overall\s?Question$/]);
+});
 
 // The card around a question turns English; the question, its choices and its key stay as written.
 // Exotic 50053's last choice, หัวใจ, is also the interface's word for a life in the game.

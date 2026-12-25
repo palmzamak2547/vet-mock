@@ -63,3 +63,7 @@ export function shownName(value, fallback = STAND_IN) {
   if (/@|https?:|www\./i.test(n)) return fallback;
   return n;
 }
+
+/** `translate` for an element that holds a name as `shownName` draws it: the person's own words are never put
+ *  into English, while the stand-in for a missing name is the app's word and is. */
+export const nameWords = (value) => (shownName(value, '') ? 'no' : undefined);

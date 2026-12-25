@@ -1,47 +1,56 @@
 // The exam header with main's language toggle (5.223.0), after a walk of the live site
 // and the review of pull request 247:
-// - with English chosen, the line that says Thai is shown once a set, not under every stem;
+// - with English chosen, a question still in Thai says so in a few words on its card, and one that reads in English says nothing;
 // - the ไทย/EN switch is a real 44 px target, on the card since 5.349.0, one press for the whole site since 5.351.0;
 // - the live score keeps its place before the first answer, so the card does not jump
 //   down when that answer lands.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { englishNoteFor, NO_ENGLISH_ITEM, NO_ENGLISH_SET, ENGLISH_LOST } from '../../src/lib/question-language.js';
+import { thaiNoteFor, withThai, THAI_ONLY, ENGLISH_LOST } from '../../src/lib/question-language.js';
 
 const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const q = (id) => ({ id });
-const has = (x) => x.id === 1 || x.id === 3;
-const notes = (set, more = {}) => set.map((_, i) => englishNoteFor(set, i, { has, ...more }));
+const quiet = { card: null, reason: null };
+const mcq = (more = {}) => ({ id: 1, subject: 'vca', q: 'Which one?', options: ['A', 'B'], explain: 'Because.', ...more });
 
-test('a mixed set says it once, on its first question with no English', () => {
-  const set = [q(1), q(2), q(3), q(4)];
-  assert.deepEqual(notes(set), [null, NO_ENGLISH_ITEM, null, null]);
+test('a question with Thai on its card says so on the card, wherever the Thai stands', () => {
+  for (const more of [{ q: 'ข้อใดถูก' }, { options: ['ถูก', 'B'] }, { passage: 'สุนัขอายุ 3 ปี' }, { pairs: [{ left: 'ตับ', right: 'x' }] }, { pairs: [{ left: 'x', right: 'ตับ' }] }, { bank: ['ตับ'] }]) {
+    assert.deepEqual(thaiNoteFor(mcq(more)), { card: THAI_ONLY, reason: null }, JSON.stringify(more));
+  }
 });
 
-test('a set with no English at all says it once, at the start', () => {
-  const set = [q(7), q(8), q(9)];
-  assert.deepEqual(notes(set), [NO_ENGLISH_SET, null, null]);
+// 260 questions of the bank are asked in English: the line about a missing English version stood under them too.
+test('a question the bank holds in English says nothing, with an English file or without', () => {
+  assert.deepEqual(thaiNoteFor(mcq()), quiet);
+  assert.deepEqual(thaiNoteFor(null), quiet);
+  assert.deepEqual(thaiNoteFor(mcq({ q: 'What does the sign “ห้ามเข้า” mean?' })), quiet);
 });
 
-test('asked for in the middle of a set, the line stands under the question it was asked on', () => {
-  assert.deepEqual(notes([q(7), q(8), q(9)], { askedAt: 2 }), [NO_ENGLISH_SET, null, NO_ENGLISH_SET]);
-  assert.deepEqual(notes([q(1), q(2), q(3), q(4)], { askedAt: 3 }), [null, NO_ENGLISH_ITEM, null, NO_ENGLISH_ITEM]);
+test('a match in English is read by its labels, not by the Thai it is scored with', () => {
+  const match = mcq({ q: 'Match', options: undefined, pairs: [{ left: 'Liver', right: 'ตับ' }], distractors: ['ไต'], bank: ['ตับ'] });
+  assert.equal(thaiNoteFor(match).card, THAI_ONLY);
+  assert.deepEqual(thaiNoteFor({ ...match, labels: { ตับ: 'The liver', ไต: 'The kidney' } }), quiet);
 });
 
-test('a set that is whole in English says nothing', () => {
-  assert.deepEqual(notes([q(1), q(3)]), [null, null]);
+test('a question whose explanation alone is in Thai says so beside the explanation', () => {
+  assert.deepEqual(thaiNoteFor(mcq({ explain: 'เพราะ' })), { card: null, reason: THAI_ONLY });
 });
 
-test('English that was lost on the way says so on every question', () => {
-  assert.deepEqual(notes([q(4), q(5), q(6)], { lost: true }), [ENGLISH_LOST, ENGLISH_LOST, ENGLISH_LOST]);
+test('English that was lost on the way is told from English that was never written', () => {
+  assert.equal(thaiNoteFor(mcq({ subject: 'one-health', q: 'ข้อใดถูก' }), true).card, ENGLISH_LOST);
+  assert.equal(thaiNoteFor(mcq({ subject: 'vca', q: 'ข้อใดถูก' }), true).card, THAI_ONLY);
 });
 
-test('the lines are plain Thai with no dash, and the card prints only what the session hands it', () => {
-  for (const line of [NO_ENGLISH_ITEM, NO_ENGLISH_SET, ENGLISH_LOST]) assert.doesNotMatch(line, /[—–·]/);
+test('the page of answers counts the questions that still have Thai to read', () => {
+  assert.equal(withThai([mcq(), mcq({ q: 'ข้อใดถูก' }), mcq({ explain: 'เพราะ' })]), 2);
+});
+
+test('the words are plain Thai with no dash, and each card prints what the session hands it', () => {
+  for (const line of [THAI_ONLY, ENGLISH_LOST]) assert.doesNotMatch(line, /[—–·]/);
   const card = read('src/components/Question.jsx');
-  assert.match(card, /\{englishNote && <p className="vmx-en-missing">\{englishNote\}<\/p>\}/);
-  assert.match(read('src/views/ExamView.jsx'), /englishNote=\{english && settled \? englishNoteFor\(questions, currentIdx, \{ lost, askedAt \}\) : null\}/);
+  assert.match(card, /thaiNote\?\.card && <p className="vmx-thai-note">/);
+  assert.match(card, /thaiNote\?\.reason && <span className="vmx-thai-note">/);
+  assert.match(read('src/views/ExamView.jsx'), /thaiNote=\{english && settled \? thaiNoteFor\(show\(currentQ\), lost\) : null\}/);
 });
 
 test('the ไทย/EN switch is a real 44 px target, with no pseudo-element hit area', () => {

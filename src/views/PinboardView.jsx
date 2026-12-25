@@ -415,6 +415,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
                   </span>
                   {snip && (
                     <span
+                      lang={pin.type === 'summary' ? undefined : 'th'}
                       style={{
                         fontSize: 14,
                         color: 'var(--clr-ink-soft)',
@@ -445,6 +446,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
                           บันทึกส่วนตัว
                         </span>
                         <span
+                          lang="th"
                           style={{
                             fontSize: 14,
                             color: 'var(--clr-ink)',
