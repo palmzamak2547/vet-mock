@@ -18,6 +18,10 @@ One page. Rules for branches and merging are in `docs/GITFLOW.md`, the CI detail
 A red automation opens an issue (`scheduled-red.yml`); a red main is rerun once, then opens one
 (`main-rerun-once.yml`). The next green run closes the issue, so an open one is a red that stands.
 
+A checkout that receives nothing for 30 s is given up and asked for again: each workflow that checks out sets
+`GIT_HTTP_LOW_SPEED_LIMIT` and `GIT_HTTP_LOW_SPEED_TIME`. On 25 Dec 2026 one stood still for ten minutes, until its
+job ran out of time, and the release waited for the second run (#517). A normal one takes 5 to 10 s.
+
 ## When production is broken
 
     npm run rollback              # what is live, what would come back; changes nothing

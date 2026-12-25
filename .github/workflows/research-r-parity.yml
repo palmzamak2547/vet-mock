@@ -49,6 +49,11 @@ concurrency:
 permissions:
   contents: read
 
+# A download from GitHub that stands still for 30 s is given up, and the checkout step asks again (docs/DELIVERY.md).
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '30'
+
 jobs:
   # Required checks cannot be path-filtered (a check that never runs blocks the
   # pull request forever), so pull requests always start this workflow and this
