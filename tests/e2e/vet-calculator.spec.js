@@ -32,6 +32,28 @@ test('the weight is typed once, and every sum has it', async ({ page }) => {
   await expect(calc.locator('.vmx-calc-answer')).toContainText('PCV ที่อยากได้ต้องสูงกว่าตอนนี้');
 });
 
+test('a field touched as the sheet opens keeps the keyboard, so nothing typed is lost', async ({ page }) => {
+  await page.goto('/app/about');
+  await expect(page.locator('#main h1')).toBeVisible();
+  const moves = page.evaluate(() => new Promise((resolve) => {
+    const seen = [];
+    new MutationObserver((_, watch) => {
+      const field = document.querySelector('.vmx-calc input');
+      if (!field) return;
+      watch.disconnect();
+      field.focus();
+      document.addEventListener('focusin', (event) => seen.push(event.target.getAttribute('aria-label') || event.target.tagName));
+      // The dialog takes the keyboard on its first frame, which WebKit drew up to a quarter of a second later.
+      setTimeout(() => resolve([document.activeElement === field, seen]), 1200);
+    }).observe(document.body, { childList: true, subtree: true });
+    const ask = setInterval(() => {
+      if (document.querySelector('.vmx-calc')) clearInterval(ask);
+      else dispatchEvent(new Event('vmx-open-vetcalc'));
+    }, 100);
+  }));
+  expect(await moves).toEqual([true, []]);
+});
+
 test('Back goes from a sum to the list, then closes, and the page under it stays', async ({ page }) => {
   const sheet = await open(page);
   const calc = page.locator('.vmx-calc');

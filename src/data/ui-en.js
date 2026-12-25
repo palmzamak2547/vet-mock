@@ -4149,6 +4149,7 @@ export default {
   "ย้อนกลับไม่ได้": "This can’t be undone.",
   "ย้อนไปจุดก่อนหน้า": "Go back to the previous point",
   "ย้อนเส้นล่าสุด": "Undo last stroke",
+  "วาดเส้นที่ย้อนกลับมา": "Redo the stroke",
   "ย้อนหลัง": "on demand",
   "ย่อโมเดล": "Zoom out",
   "ย้อม acid fast staining": "Acid fast staining",

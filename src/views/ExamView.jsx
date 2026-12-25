@@ -355,7 +355,8 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
   );
 }
 
-const showCell = (cell) => cell?.scrollIntoView({ block: 'nearest' });
+// In the middle, so the questions before and after it show too. At the edge WebKit left a sliver of it cut.
+const showCell = (cell) => cell?.scrollIntoView({ block: 'center' });
 
 function NavGrid({ questions, answers, bookmarks, currentIdx, onJump, onClose }) {
   const answered = questions.filter((q) => fillFilled(q, answers[q.id])).length;

@@ -106,7 +106,7 @@ function DrillRunner({ drill, onBack, onClose }) {
   return (
     <OverPage>
     <div className="vmx-modal-overlay" onClick={onClose}>
-      <div ref={dialogRef} className="vmx-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 720, maxHeight: '90vh', overflow: 'auto' }} role="dialog" aria-modal="true" aria-labelledby="vmx-diagram-drill-title" tabIndex={-1} data-vmx-modal="true">
+      <div ref={dialogRef} className="vmx-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 720, overflow: 'auto' }} role="dialog" aria-modal="true" aria-labelledby="vmx-diagram-drill-title" tabIndex={-1} data-vmx-modal="true">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
           <button type="button" onClick={onBack} className="vmx-btn vmx-btn-ghost vmx-btn-sm">← เปลี่ยน diagram</button>
           <span style={{ fontFamily: 'var(--vmx-sans)', fontSize: 14 }}>

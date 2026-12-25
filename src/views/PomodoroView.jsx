@@ -366,7 +366,7 @@ export default function PomodoroView({ goHome, backToRest = false }) {
               border: '1px solid var(--clr-border)',
               maxWidth: 440,
               width: '100%',
-              maxHeight: '90vh',
+              maxHeight: 'min(90vh, calc(100dvh - 24px))',
               overflow: 'hidden',
               boxShadow: 'var(--shadow-lg)',
               display: 'flex',
