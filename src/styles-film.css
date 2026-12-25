@@ -172,6 +172,7 @@
 .vmx-film-source { margin: var(--space-3) 0 0; font-size: var(--text-sm); line-height: 1.6; color: var(--clr-ink-soft); }
 .vmx-film-source a { color: inherit; }
 .vmx-film-source > * { display: inline-block; }
+.vmx-film-source img { vertical-align: -4px; }
 /* The way on stays at the foot of the panel while its words scroll. */
 .vmx-film-foot { position: sticky; bottom: calc(-1 * var(--space-4) - env(safe-area-inset-bottom)); margin: var(--space-3) 0 calc(-1 * var(--space-4) - env(safe-area-inset-bottom)); padding: var(--space-2) 0 calc(var(--space-4) + env(safe-area-inset-bottom)); background: var(--clr-surface); }
 .vmx-film-foot::before { content: ""; position: absolute; inset: -20px 0 100%; background: linear-gradient(to top, var(--clr-surface), transparent); pointer-events: none; }

@@ -56,13 +56,6 @@
   font-size: var(--vw-step-1); line-height: 1.5; color: var(--clr-ink);
 }
 .vw-tagline span { display: inline-block; }
-.vw-lede { margin: 8px 0 0; max-width: 62ch; font-family: var(--vw-body); font-size: 15px; line-height: 1.7; color: var(--clr-ink-soft); }
-.vw-totals { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 16px 0 0; padding: 0; list-style: none; }
-.vw-totals li { font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); }
-.vw-totals b {
-  margin-right: 6px; font-family: 'Fraunces', serif; font-weight: 600; font-size: var(--vw-step-1);
-  color: var(--clr-ink); font-variant-numeric: lining-nums tabular-nums;
-}
 
 /* ── Index: search ───────────────────────────────────────────── */
 .vw-search {
@@ -104,11 +97,6 @@
 .vw-topic-title { display: block; font-family: var(--vw-display); font-size: 18px; font-weight: 600; line-height: 1.5; color: var(--clr-ocean-text); }
 .vw-topic-summary { display: block; margin-top: 3px; font-family: var(--vw-body); font-size: 14px; line-height: 1.65; color: var(--clr-ink-soft); overflow-wrap: anywhere; }
 /* Said in words, quietly: on 91 of 210 rows a bordered chip read like an error list. */
-.vw-conflict-chip {
-  display: inline-flex; align-items: baseline; gap: 6px; margin-top: 4px;
-  font-family: var(--vw-label); font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--clr-rose-text);
-}
-.vw-conflict-chip::before { content: ''; width: 7px; height: 7px; border-radius: 2px; background: currentColor; transform: translateY(-1px); }
 .vw-found { padding: 0 10px 10px 25px; margin-top: -4px; font-family: var(--vw-label); font-size: 14px; line-height: 1.6; color: var(--clr-sage-text); }
 .vw-found button {
   all: unset; cursor: pointer; padding: 4px 0; color: inherit;
@@ -149,7 +137,6 @@
 }
 .vw-strip-cell span { font-family: var(--vw-label); text-wrap-style: auto; font-size: 14px; line-height: 1.45; color: var(--clr-ink-soft); }
 .vw-strip-cell:hover b { color: var(--clr-sage-text); }
-.vw-strip-cell.is-conflict b, .vw-strip-cell.is-conflict:hover b { color: var(--clr-rose-text); }
 .vw-strip-cell.is-date b { font-size: var(--vw-step-1); line-height: 1.55; } /* a date is longer than a count */
 .vw-how {
   all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px;
@@ -202,7 +189,6 @@
 /* 10 px a side makes each entry 44.8 px tall, the touch floor. */
 .vw-toc a { display: inline-block; padding: 10px 0; font-family: var(--vw-body); font-size: 16px; line-height: 1.55; color: var(--clr-ocean-text); text-underline-offset: 3px; }
 /* rose-on: white on the light rose (4.9:1; the page colour gave 4.3). */
-.vw-flag { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 4px; font-family: var(--vw-label); font-size: 13px; font-weight: 700; line-height: 1; color: var(--clr-rose-on); background: var(--clr-rose); flex-shrink: 0; }
 .vw-meta-tag { font-family: var(--vw-label); font-size: 14px; color: var(--clr-gold-text); white-space: nowrap; }
 
 /* ── Article: sections ───────────────────────────────────────── */
@@ -265,7 +251,6 @@
   .vw-strip-cell, .vw-crumbs button { display: flex !important; }
   .vw-toc-toggle { display: inline-flex !important; }
   .vw-toc-toggle > span { display: none !important; }
-  .vw-flag { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .vmx-skip-link, .vmx-bottom-nav { display: none !important; }
   [data-theme='dark'] .vw {
     --clr-ink: #2b2419; --clr-ink-soft: #5c4f3d; --clr-border: #d8c9a8;
@@ -275,7 +260,7 @@
   }
 }
 
-/* ── Index: the view switch and the conflicts filter ─────────────── */
+/* ── Index: the view switch ───────────────────────────────────────── */
 .vw-view-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 22px 0 0; }
 .vw-view-switch { display: inline-flex; padding: 2px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface); }
 .vw-view-switch button {
@@ -285,13 +270,7 @@
 /* The primary button's sage: an ink block was the darkest thing on the light
    page and, inverted, the brightest on the dark one. */
 .vw-view-switch button[aria-pressed='true'] { background: var(--clr-sage); color: var(--clr-sage-on); }
-.vw-view-switch button:focus-visible, .vw-filter:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
-.vw-filter {
-  all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
-  border: 1px solid var(--clr-border); border-radius: var(--r-pill); font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink);
-}
-.vw-filter::before { content: ''; width: 7px; height: 7px; border-radius: 2px; background: var(--clr-rose); }
-.vw-filter[aria-pressed='true'] { border-color: var(--clr-rose); color: var(--clr-rose-text); background: var(--clr-surface); }
+.vw-view-switch button:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
 
 /* ── Index: the shelves ───────────────────────────────────────────
    A spine's size is data (WikiShelves.spineSize); its cloth is the subject's
@@ -361,7 +340,6 @@
 .vw-volume-title { margin: 4px 0 0; font-family: var(--vw-display); font-size: var(--vw-step-2); font-weight: 600; line-height: var(--lh-heading); }
 .vw-volume-facts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 14px; padding: 0; list-style: none; font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); }
 .vw-volume-facts b { margin-right: 4px; font-family: 'Fraunces', serif; font-size: 17px; font-weight: 600; color: var(--clr-ink); font-variant-numeric: lining-nums tabular-nums; }
-.vw-volume-facts .is-conflict { color: var(--clr-rose-text); }
 .vw-volume-facts .is-read { color: var(--clr-sage-text); }
 .vw-read-mark { margin-left: auto; padding-left: 8px; font-family: var(--vw-label); font-size: 14px; color: var(--clr-sage-text); white-space: nowrap; }
 .vw-volume-chapters { list-style: none; margin: 0 0 14px; padding: 0; border-top: 1px solid var(--clr-border); }
@@ -489,8 +467,6 @@
 
 /* ── Article: the rail ─────────────────────────────────────────── */
 .vw-rail-head { margin: 0 0 6px; font-family: var(--vw-label); font-size: 15px; font-weight: 600; color: var(--clr-ink); }
-.vw-legend { margin: 0 0 8px; font-family: var(--vw-label); font-size: 14px; line-height: 1.55; color: var(--clr-ink-soft); }
-.vw-rail .vw-legend { display: flex; gap: 6px; align-items: baseline; }
 .vw-rail-list { position: relative; padding-left: 14px; }
 /* The track is the article; its ink grows with the reading, and the entry
    being read carries a 2 px ink bar on it. */
@@ -548,27 +524,21 @@
   border: 1px solid var(--clr-border); border-radius: 8px; background: var(--clr-surface);
   font-family: var(--vw-label); font-size: 14px; line-height: 1.45; color: var(--clr-ink);
 }
-.vw-chip-n {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 6px;
-  background: var(--clr-surface-2); font-family: 'Fraunces', serif; font-size: 14px; font-weight: 500; line-height: 1;
-  font-variant-numeric: lining-nums tabular-nums; color: var(--clr-ink-soft);
-}
+.vw-chip-n { min-width: 2ch; padding-left: 4px; font-family: 'Fraunces', serif; font-weight: 500; text-align: right; font-variant-numeric: lining-nums tabular-nums; color: var(--clr-ink-soft); }
 .vw-chip-name { min-width: 0; overflow-wrap: anywhere; }
 .vw-chip:hover .vw-chip-face { border-color: var(--clr-sage); }
 .vw-chip[aria-expanded='true'] .vw-chip-face { border-color: var(--clr-sage); background: var(--clr-sage-soft); color: var(--clr-ink); }
-.vw-chip[aria-expanded='true'] .vw-chip-n { background: var(--clr-surface); }
 .vw-chip:focus-visible .vw-chip-face { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
 /* Brought into view when it opens: 68 px clears the contents pill (44 px
-   and its 16 px from the tab bar, plus 8) above the tab bar's own height. */
+   and its 12 px from the tab bar, plus 12) above the tab bar's own height. */
 .vw-ev-drawer {
-  margin: 6px 0 4px; padding: 14px 16px; border: 1px solid var(--clr-border); border-left: 3px solid var(--clr-sage); border-radius: 10px; background: var(--clr-surface);
+  margin: 6px 0 4px; padding: 14px 16px; border: 1px solid var(--clr-border); border-radius: 12px; background: var(--clr-surface);
   scroll-margin: 70px 0 calc(var(--vmx-bottom-nav-h, 0px) + 68px);
 }
-.vw-ev-cite { margin: 0; font-family: var(--vw-body); font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
-.vw-ev-kind {
-  display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: var(--r-pill); background: var(--clr-surface-2);
-  font-family: var(--vw-label); font-size: 14px; font-weight: 600; line-height: 1.7; color: var(--clr-ink-soft);
-}
+.vw-ev-drawer > .vmx-x { float: right; margin: -8px -10px 0 8px; }
+.vw-work-of { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-family: var(--vw-label); font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
+.vw-work-rest { margin: 4px 0 0; font-family: var(--vw-label); font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; color: var(--clr-ink-soft); }
+.vw-ev-steps { margin-right: 6px; vertical-align: -1px; }
 .vw-ev-sub { margin: 12px 0 4px; font-family: var(--vw-label); font-size: 14px; font-weight: 600; color: var(--clr-ink-soft); }
 .vw-ev-points { margin: 0; padding-left: 18px; font-family: var(--vw-body); font-size: 15px; line-height: 1.7; }
 .vw-ev-points li { margin-bottom: 8px; }
@@ -634,12 +604,12 @@
 .vw-sources { margin-top: 8px; padding-top: 22px; border-top: 1px solid var(--clr-border); }
 .vw-sources:focus { outline: none; }
 .vw-sources ol { list-style: none; margin: 0; padding: 0; }
-.vw-sources li { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--clr-border); scroll-margin-top: 70px; }
+.vw-sources li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr); gap: 8px; padding: 14px 0 10px; border-bottom: 1px solid var(--clr-border); scroll-margin-top: 70px; }
 .vw-sources li:focus { outline: none; background: var(--clr-surface-2); }
-.vw-src-n { font-family: 'Fraunces', serif; font-size: 17px; font-weight: 500; line-height: 1.5; color: var(--clr-ink-soft); font-variant-numeric: lining-nums tabular-nums; text-align: right; }
-.vw-src-cite { margin: 0; font-family: var(--vw-body); font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
+.vw-src-n { font-family: 'Fraunces', serif; font-size: 17px; font-weight: 500; line-height: 24px; color: var(--clr-ink-soft); font-variant-numeric: lining-nums tabular-nums; }
+.vw-src-cite { margin: 0; font-family: var(--vw-body); font-size: 16px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
 /* The title is the link to the source: a whole 44 px row to tap, not a 19 px line of text. */
-.vw-src-cite a { display: block; min-height: 44px; padding-block: 10px; margin-block: -10px; color: var(--clr-ocean-text); }
+.vw-src-cite a { display: block; min-height: 44px; padding-block: 10px; margin-block: -10px; color: var(--clr-ocean-text); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .vw-src-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0 0; font-family: var(--vw-label); font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
 .vw-src-meta a {
   display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: -11px -6px;

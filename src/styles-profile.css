@@ -71,6 +71,7 @@
 .vmx-hub-num { font-variant-numeric: tabular-nums lining-nums; }
 .vmx-profile-row-text { display: flex; flex-direction: column; min-width: 0; }
 .vmx-profile-row-label { font-size: var(--text-sm); color: var(--clr-ink); }
+.vmx-profile-row-apps { display: flex; flex: none; gap: 8px; }
 .vmx-profile-row-note { font-size: var(--text-sm); font-weight: 400; color: var(--clr-ink-soft); }
 /* A row is its picture, its words, and the mark of a way on. */
 .vmx-hub .vmx-profile-row { position: relative; flex-wrap: nowrap; gap: var(--space-3); padding: var(--space-2) var(--space-1); min-height: 52px; }

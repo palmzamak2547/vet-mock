@@ -564,7 +564,7 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
             position: 'fixed',
             // Above the bottom nav, not on top of it — the nav must stay
             // tappable while questions are selected.
-            bottom: 'calc(var(--vmx-bottom-nav-h, 0px) + max(16px, env(safe-area-inset-bottom)))',
+            bottom: 'calc(var(--vmx-bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px) + 16px)',
             left: '50%',
             transform: 'translateX(-50%)',
             zIndex: 800,
@@ -619,7 +619,7 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
         <div
           style={{
             position: 'fixed',
-            bottom: 'calc(var(--vmx-bottom-nav-h, 0px) + max(16px, env(safe-area-inset-bottom)) + 64px)',
+            bottom: 'calc(var(--vmx-bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px) + 80px)',
             left: '50%',
             transform: 'translateX(-50%)',
             zIndex: 801,

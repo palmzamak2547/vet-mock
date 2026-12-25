@@ -78,7 +78,7 @@ export default function ShareSetSheet({ questions, note = '', story = null, onRa
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  ส่งใน LINE
+                  <img src="/brand/line.svg" alt="" width="22" height="22" decoding="async" /> ส่งใน LINE
                 </a>
                 <div className="vmx-send-row">
                   <button type="button" className="vmx-btn vmx-btn-ghost" onClick={copy}>

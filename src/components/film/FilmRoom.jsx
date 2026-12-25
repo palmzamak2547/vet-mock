@@ -154,7 +154,7 @@ export default function FilmRoom({ film: c, place, total, next, onRead, onNext, 
             <p className="vmx-film-source">
               <a href={sourceUrl(c.source)} target="_blank" rel="noopener noreferrer" translate="no">{c.source.by} {c.source.year}, <i>{c.source.journal}</i>, {c.source.fig}</a>
               {' '}
-              <a href={licenceUrl(c.source.licence)} target="_blank" rel="noopener noreferrer" translate="no">{c.source.licence}</a>
+              <a href={licenceUrl(c.source.licence)} target="_blank" rel="noopener noreferrer" translate="no"><img src="/brand/creative-commons.svg" alt="" width="18" height="18" decoding="async" /> {c.source.licence}</a>
               {' '}
               <span>ตัดขอบและย่อภาพแล้ว</span>
             </p>

@@ -119,6 +119,7 @@ patterns can still converge further.
 `src/styles-glass-light.css` loads with the glass pointer highlight on fine-pointer desktops.
 `src/styles-heatmap.css` and `src/styles-progress.css` load with the Progress page.
 `src/styles-charts.css` loads with every page that draws columns or a line (`src/components/charts/`) or a course's round picture (`src/components/CourseMark.jsx`). The ring and the chart colours (`--chart-*`) are in `src/styles.css`, since Home draws them too.
+`src/styles-source-mark.css` loads where a source shows its mark (`src/components/SourceMark.jsx`): VetWiki and the library.
 `src/styles-pdf-ink.css` loads with the PDF reader: its shell, tools, pages and page list, and the lasso, notebooks and tape.
 `src/styles-summary.css` loads with the video summary reader and sets its Glass header layout.
 `src/styles-phase.css` loads with the exam period picker.

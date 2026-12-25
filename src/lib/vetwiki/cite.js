@@ -99,6 +99,20 @@ export function citationText(src) {
   return String(src?.citation || src?.title || '');
 }
 
+/**
+ * A citation in two parts for the eye: the work's title, and the rest of the line in the order it was written
+ * ("Fekadu M. J Infect Dis. 1982;145(5):715-9."). Read together they are the whole citation. Where the citation
+ * words the title in its own way, it stands whole under the title.
+ */
+export function citationParts(src) {
+  const title = String(src?.title || '').trim().replace(/\.$/, '');
+  const whole = citationText(src);
+  if (!title || whole.trim().replace(/\.$/, '') === title) return { title: whole, rest: citationRest(src).join(', ') };
+  const at = whole.toLowerCase().indexOf(title.toLowerCase());
+  const rest = at < 0 ? whole : `${whole.slice(0, at).trim()} ${whole.slice(at + title.length).replace(/^[.\s]+/, '')}`.trim();
+  return { title, rest };
+}
+
 /** What a citation line still lacks: organisation and year where the registry has
  *  no citation, nothing where it has one. A citation names both already, so
  *  repeating the organisation after it read "WHO. 2024., WHO" (5.347.0). */
