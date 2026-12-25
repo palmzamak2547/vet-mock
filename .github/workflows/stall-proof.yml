@@ -1,0 +1,21 @@
+name: Stall proof
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - run: |
+          nohup node -e "require('net').createServer(() => {}).listen(9999, '127.0.0.1')" > /dev/null 2>&1 &
+          sleep 1
+      - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+        with:
+          github-server-url: http://127.0.0.1:9999
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
+      - run: echo "first ${{ steps.checkout.outcome }}"; test -f package.json; git log --oneline -1

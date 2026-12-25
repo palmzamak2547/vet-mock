@@ -49,11 +49,6 @@ concurrency:
 permissions:
   contents: read
 
-# A download from GitHub that stands still for 30 s is given up, and the checkout step asks again (docs/DELIVERY.md).
-env:
-  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
-  GIT_HTTP_LOW_SPEED_TIME: '30'
-
 jobs:
   # Required checks cannot be path-filtered (a check that never runs blocks the
   # pull request forever), so pull requests always start this workflow and this
@@ -66,7 +61,15 @@ jobs:
     outputs:
       relevant: ${{ steps.diff.outputs.relevant }}
     steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
       - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+        with:
+          fetch-depth: 2
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
         with:
           fetch-depth: 2
       - id: diff
@@ -85,7 +88,13 @@ jobs:
       run:
         working-directory: research
     steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
       - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
 
       - uses: actions/setup-node@v7
         with:
@@ -125,7 +134,13 @@ jobs:
     # drc, logistf and MASS. An archived version installs from source, so the job gets more time than M1's 30 minutes.
     timeout-minutes: 45
     steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
       - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
 
       - uses: actions/setup-node@v7
         with:

@@ -49,11 +49,6 @@ concurrency:
   group: dependency-updates
   cancel-in-progress: false
 
-# A download from GitHub that stands still for 30 s is given up, and the checkout step asks again (docs/DELIVERY.md).
-env:
-  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
-  GIT_HTTP_LOW_SPEED_TIME: '30'
-
 jobs:
   merge:
     if: >-
@@ -73,7 +68,20 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
       - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/dependabot-merge-gate.mjs
+            src/data/semester.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false

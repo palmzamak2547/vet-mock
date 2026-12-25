@@ -18,9 +18,10 @@ One page. Rules for branches and merging are in `docs/GITFLOW.md`, the CI detail
 A red automation opens an issue (`scheduled-red.yml`); a red main is rerun once, then opens one
 (`main-rerun-once.yml`). The next green run closes the issue, so an open one is a red that stands.
 
-A checkout that receives nothing for 30 s is given up and asked for again: each workflow that checks out sets
-`GIT_HTTP_LOW_SPEED_LIMIT` and `GIT_HTTP_LOW_SPEED_TIME`. On 25 Dec 2026 one stood still for ten minutes, until its
-job ran out of time, and the release waited for the second run (#517). A normal one takes 5 to 10 s.
+A checkout that stands still is given up after a minute and asked for again: every job checks out with two steps, and
+the second runs only when the first did not end well. On 25 Dec 2026 `git fetch` stood still without a word until its
+job ran out of time, on main (#517) and again on a pull request with git's own limit for slow downloads set (#520). A
+normal checkout takes 5 to 20 s.
 
 ## When production is broken
 

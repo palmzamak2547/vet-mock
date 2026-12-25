@@ -51,18 +51,23 @@ test('every workflow is one GitHub can read', () => {
   assert.equal(unreadable('jobs:\n  a:\n    run: |\n      echo "a: b: c"\n    name: "a: b"\n').length, 0);
 });
 
-// On 25 Dec 2026 the fetch of one checkout stood still for ten minutes, until its job ran out of time, and the
-// release waited for main's second run. Git waits for ever by itself; with these two it gives up a download that
-// stands still, and actions/checkout asks again.
-test('a checkout that stands still is given up, in every workflow that has one', () => {
+// On 25 Dec 2026 `git fetch` of one checkout stood still without a word until its job ran out of time, twice in one
+// morning, the second time with git's own limit for slow downloads set. Only a limit on the step ends it.
+const checkouts = (yaml) => yaml.split(/^(?= *- )/m).filter((step) => /actions\/checkout@/.test(step.replace(/^ *#.*$/gm, '')))
+  .map((step) => step.replace(/^ *#.*\n/gm, '').trimEnd());
+const twice = ([first, again]) => {
+  const asks = (step = '') => step.replace(/^ *(id|timeout-minutes|continue-on-error|if): .*\n?/gm, '').trimEnd();
+  const minutes = Number(first.match(/^ +timeout-minutes: (\d+)$/m)?.[1]);
+  return minutes >= 1 && minutes <= 2 && /^ +id: checkout$/m.test(first) && /^ +continue-on-error: true$/m.test(first)
+    && /^ +if: steps\.checkout\.outcome != 'success'$/m.test(again ?? '') && !/continue-on-error/.test(again) && asks(first) === asks(again);
+};
+test('a checkout that stands still is given up and asked for again, in every job that has one', () => {
   const dir = new URL('../../.github/workflows/', import.meta.url);
-  const files = readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).map((f) => [f, readFileSync(new URL(f, dir), 'utf8')])
-    .filter(([, yaml]) => yaml.includes('actions/checkout@'));
-  assert.ok(files.length > 5);
-  for (const [file, yaml] of files) {
-    const top = yaml.match(/^env:\n((?: {2}.*\n)+)/m)?.[1] ?? '';
-    assert.ok(Number(top.match(/^ {2}GIT_HTTP_LOW_SPEED_LIMIT: '(\d+)'$/m)?.[1]) >= 1000, `${file}: GIT_HTTP_LOW_SPEED_LIMIT for every job`);
-    const seconds = Number(top.match(/^ {2}GIT_HTTP_LOW_SPEED_TIME: '(\d+)'$/m)?.[1]);
-    assert.ok(seconds >= 10 && seconds <= 60, `${file}: GIT_HTTP_LOW_SPEED_TIME for every job`);
+  let jobs = 0;
+  for (const file of readdirSync(dir).filter((f) => /\.ya?ml$/.test(f))) {
+    const steps = checkouts(readFileSync(new URL(file, dir), 'utf8'));
+    for (let i = 0; i < steps.length; i += 2, jobs++) assert.ok(twice(steps.slice(i, i + 2)), `${file}:\n${steps[i]}`);
   }
+  assert.ok(jobs > 15);
+  assert.equal(twice(checkouts('steps:\n  - uses: actions/checkout@v7\n  - run: a\n')), false);
 });
