@@ -5,6 +5,13 @@ import { useMediaQuery } from '../lib/dicom/use-media-query.js';
 import BackBar from '../components/BackBar.jsx';
 import { readRecentFiles, writeRecentFiles, dropSavedRecentFiles, RECENT_MAX } from '../lib/dicom/recent-files.js';
 import CloseButton from '../components/CloseButton.jsx';
+import NavIcon from '../components/NavIcon.jsx';
+import FilmWall from '../components/film/FilmWall.jsx';
+import FilmRoom from '../components/film/FilmRoom.jsx';
+import { useBackCloses } from '../hooks/useBackCloses.js';
+import { filmOfDay, nextFilm, noteReading, readReadings } from '../lib/film/reading.js';
+import { FILM_CASES } from '../data/film-cases.js';
+import '../styles-film.css';
 
 const DicomViewport = lazyWithRetry(() => import('../components/lab/DicomViewport.jsx'));
 const CaseLibrary = lazyWithRetry(() => import('../components/lab/CaseLibrary.jsx'));
@@ -43,8 +50,11 @@ export default function LabView({ goHome }) {
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState(null);
   const [recent, setRecent] = useState([]);
-  // Read before the first picture of the page: set afterwards, the hints pushed the page down 250 px.
-  const [showOnboarding, setShowOnboarding] = useState(() => { try { return !localStorage.getItem('vmx-lab-onboarded'); } catch { return false; } });
+  // The films from papers: which one is open, and what this device has read.
+  const [filmId, setFilmId] = useState(null);
+  const [readings, setReadings] = useState(() => readReadings());
+  const room = useBackCloses();
+  const [today] = useState(() => filmOfDay(FILM_CASES));
   const [syncEnabled, setSyncEnabled] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
   const [demoError, setDemoError] = useState(null);
@@ -91,11 +101,6 @@ export default function LabView({ goHome }) {
       }
     })();
   }, [retryTick]);
-
-  const dismissOnboarding = useCallback(() => {
-    setShowOnboarding(false);
-    try { localStorage.setItem('vmx-lab-onboarded', '1'); } catch { /* noop */ }
-  }, []);
 
   const addToRecent = useCallback((f) => {
     if (!f) return;
@@ -215,9 +220,9 @@ export default function LabView({ goHome }) {
     currentCase?.attribution || currentCase?.license || currentCase?.source_url
   ) ? (
     <div style={attributionRowStyle}>
-      {currentCase?.license && <span>📜 <strong>{currentCase.license}</strong></span>}
+      {currentCase?.license && <span><strong>{currentCase.license}</strong></span>}
       {currentCase?.source_url && currentCase.source_url !== 'internal' && (
-        <span>, <a href={currentCase.source_url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-ocean-text)' }}>source ↗</a></span>
+        <span>, <a href={currentCase.source_url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-ocean-text)' }}>ที่มา</a></span>
       )}
       {currentCase?.attribution && (
         <div style={{ marginTop: 3, fontSize: '0.7rem', color: 'var(--clr-ink-soft)' }}>{currentCase.attribution}</div>
@@ -264,225 +269,96 @@ export default function LabView({ goHome }) {
     }
   }, [demoCases, handleOpenCase]);
 
+  const openLibrary = useCallback(() => {
+    if (catalogState === 'unavailable') { setCatalogState('loading'); setRetryTick((n) => n + 1); }
+    setShowCases(true);
+  }, [catalogState]);
+
+  const openFilm = useCallback((id) => { setFilmId(id); room.show(); }, [room.show]); // eslint-disable-line react-hooks/exhaustive-deps
+  const film = room.open ? FILM_CASES.find((c) => c.id === filmId) : null;
+  const next = film ? nextFilm(FILM_CASES, readings, film.id) : null;
+
   const subView = files.length > 0 ? 'viewer' : (showCases ? 'cases' : 'home');
   const firstFile = files[0];  // for header label
 
   return (
-    <div className="vmx-lab-shell" style={{ maxWidth: 1400, margin: '0 auto' }}>
+    <div className="vmx-lab-shell">
       <BackBar onBack={handleBack} label="หน้าแรก" />
-      <header style={{ marginBottom: 16 }}>
-        <div>
-          <h1 style={{ fontSize: '1.4rem', margin: 0 }}>Practical Imaging Lab</h1>
-          {/* Consolidated subtitle — replaces the old standalone yellow
-              disclaimer banner. Liability stays visible on every visit
-              (always rendered, not dismissible) but takes a single line
-              instead of 50 px of vertical clutter. */}
-          <p style={{ fontSize: '14px', color: 'var(--clr-ink-soft)', margin: '4px 0 0', lineHeight: 1.5 }}>
-            เปิดเคส ฝึกวัด และอ่านภาพแบบ practical ได้ทันที
-            <span className="vmx-lab-safety-note">ใช้เพื่อการเรียน ไม่ใช้แทนการ workup ผู้ป่วยจริง</span>
-          </p>
-        </div>
+      <header className="vmx-lab-head">
+        <h1>Practical Imaging Lab</h1>
+        {subView === 'home' && <p>{`ฟิล์มจริง ${FILM_CASES.length} แผ่นจากงานวิจัย อ่านก่อนแล้วค่อยดูเฉลย`}</p>}
       </header>
 
       {subView === 'home' && (
-        <section className="vmx-lab-mode-card" aria-labelledby="vmx-lab-mode-title">
-          <div className="vmx-lab-mode-copy">
-            <span className="vmx-lab-mode-icon" aria-hidden="true">🩻</span>
-            <div>
-              <span className="vmx-lab-mode-badge">VetMock Practical</span>
-              <strong id="vmx-lab-mode-title">เบา ง่าย พร้อมฝึก</strong>
-              <p>เหมาะกับทบทวนเคสทั่วไป วัด Norberg / VHS และเทียบภาพ 2 views</p>
-            </div>
-          </div>
-          <a
-            className="vmx-lab-pro-link"
-            href={IMAGING_PRO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="เปิด CUVETSMO Imaging Pro ในแท็บใหม่"
-          >
-            <span>ต้องการชุดเครื่องมือเต็ม?</span>
-            <strong>เปิด CUVETSMO Imaging Pro <span aria-hidden="true">↗</span></strong>
-          </a>
-        </section>
-      )}
-
-      {showOnboarding && subView === 'home' && (
-        <div style={onboardingStyle}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
-            <div style={{ flex: 1 }}>
-              <strong style={{ fontSize: '0.95rem' }}>👋 ยินดีต้อนรับ Practical Imaging Lab</strong>
-              <ul style={{ margin: '8px 0 0', paddingLeft: 22, fontSize: '14px', lineHeight: 1.6, color: 'var(--clr-ink-soft)' }}>
-                <li>ลาก DICOM (<code>.dcm</code>) ลงด้านล่าง: ลากครั้งละ 2 ไฟล์ได้ (เปิด side-by-side)</li>
-                <li>เปิด viewer แล้วกด <kbd style={kbdInlineStyle}>?</kbd> ดู 16 keyboard shortcuts</li>
-                <li>มี Norberg + VHS + Length/Angle ครบ, Anonymize ก่อน share ภาพออก</li>
-                <li>ไฟล์ render ใน browser ล้วน: ไม่ขึ้น server</li>
-                <li>เข้าครั้งหน้า bookmark URL <code>#lab</code> ตรงๆ ได้เลย</li>
-              </ul>
-            </div>
-            <CloseButton onClick={dismissOnboarding} label="ปิดคำแนะนำ" />
-          </div>
-        </div>
-      )}
-
-      {subView === 'home' && (
         <>
-          {/* ── HERO — primary action: try a curated case in 1 click ── */}
-          {demoCases.length > 0 ? (
-            <button
-              onClick={tryDemo}
-              disabled={demoLoading}
-              aria-busy={demoLoading}
-              className="vmx-lab-demo"
-              style={{
-                ...heroDemoBtnStyle,
-                padding: isMobile ? '14px 16px' : '18px 22px',
-              }}
-              title={`เปิด: ${demoCases[0].title}`}
-            >
-              {demoLoading ? (
-                'กำลังโหลดเคสจริง…'
-              ) : (
-                <>
-                  <span style={{ fontSize: isMobile ? '1.05rem' : '1.15rem' }}>
-                    ▶️ เปิดเคสจริง: <strong>{demoCases[0].title}</strong>
-                  </span>
-                  {demoCases.length > 1 && (
-                    <span style={{ display: 'block', fontWeight: 400, fontSize: '14px', opacity: 0.85, marginTop: 4 }}>
-                      case แรกจาก {demoCases.length} cases, กด Browse ด้านล่างดูทั้งหมด
-                    </span>
-                  )}
-                </>
-              )}
-            </button>
-          ) : (
-            /* No fake disabled CTA: say what happened and give a way out.
-               'loading' shows a quiet placeholder; 'unavailable' offers a
-               retry; a genuinely empty catalog points at the upload lane. */
-            <div style={{
-              padding: isMobile ? '14px 16px' : '18px 22px',
-              borderRadius: 12,
-              border: '1px dashed var(--clr-border)',
-              background: 'var(--clr-surface)',
-              // The case's button takes this place: as tall as it.
-              minHeight: 84,
-              boxSizing: 'border-box',
-              display: 'grid',
-              placeContent: 'center',
-              textAlign: 'center',
-              fontSize: '0.9rem',
-              color: 'var(--clr-ink-soft)',
-            }}>
-              {catalogState === 'loading' ? (
-                'กำลังเช็กเคสตัวอย่าง…'
-              ) : catalogState === 'unavailable' ? (
-                <>
-                  <div>โหลดรายการเคสตัวอย่างไม่ได้ตอนนี้</div>
-                  <button
-                    type="button"
-                    className="vmx-btn vmx-btn-sm"
-                    style={{ marginTop: 8 }}
-                    onClick={() => { setCatalogState('loading'); setRetryTick((t) => t + 1); }}
-                  >
-                    ลองใหม่
-                  </button>
-                </>
-              ) : (
-                'ยังไม่มีเคสตัวอย่างเผยแพร่: ลากไฟล์ DICOM ของคุณเองด้านล่างเพื่อเริ่มฝึกได้เลย'
-              )}
-            </div>
-          )}
-          {demoError && (
-            <p role="alert" style={{ color: 'var(--clr-rose-text)', fontSize: '14px', margin: '8px 0 0', textAlign: 'center' }}>
-              เปิดเคสไม่สำเร็จ: {demoError}
-            </p>
-          )}
+          <FilmWall cases={FILM_CASES} readings={readings} today={today} onOpen={openFilm} />
 
-          {/* ── SECONDARY actions — Browse + Upload side-by-side ── */}
-          <div style={secondaryGridStyle(isMobile)}>
-            <button
-              onClick={() => setShowCases(true)}
-              className="vmx-lab-action-card"
-              style={secondaryCardStyle}
-              title={demoCases.length > 0 ? `ดูเคสทั้งหมด ${demoCases.length} เคส, filter ตาม modality (X-ray/CT/MRI/US)` : "ดูรายการเคส: filter ตาม modality (X-ray/CT/MRI/US)"}
-            >
-              <div style={{ fontSize: '1.6rem', marginBottom: 4 }}>📚</div>
-              <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>
-                Browse case library
-              </div>
-              <div style={{ fontSize: '14px', color: 'var(--clr-ink-soft)', marginTop: 2 }}>
-                {demoCases.length > 0 ? `${demoCases.length} cases, X-ray / CT / MRI / US` : 'ดู cases ทั้งหมด'}
-              </div>
-            </button>
-
-            <label
-              className="vmx-lab-action-card vmx-lab-upload-card"
-              onDrop={onDrop}
-              onDragOver={onDragOver}
-              onDragLeave={onDragLeave}
-              style={{
-                ...secondaryCardStyle,
-                ...(dragging ? secondaryCardDraggingStyle : {}),
-                cursor: 'pointer',
-                display: 'block',
-              }}
-              title="Drag .dcm ลงตรงนี้ หรือคลิกเลือกไฟล์, render ใน browser ล้วน, ไม่ upload"
-            >
-              <div style={{ fontSize: '1.6rem', marginBottom: 4 }}>📁</div>
-              <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>
-                Upload DICOM ของคุณ
-              </div>
-              <div style={{ fontSize: '14px', color: 'var(--clr-ink-soft)', marginTop: 2 }}>
-                Drag .dcm, ครั้งละ {MAX_FILES} ไฟล์, ไม่ขึ้น server
-              </div>
-              <input
-                className="vmx-lab-file-input"
-                type="file"
-                accept=".dcm,application/dicom"
-                multiple
-                onChange={onFileInput}
-              />
-            </label>
-          </div>
-
-          {error && (
-            <p role="alert" style={{ color: 'var(--clr-rose-text)', fontSize: '0.82rem', margin: '4px 0 0', textAlign: 'center' }}>
-              {error}
-            </p>
-          )}
-
-          {recent.length > 0 && (
-            <div style={recentBoxStyle}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <strong style={{ fontSize: '14px', color: 'var(--clr-ink-soft)' }}>🕘 ไฟล์ที่เปิดล่าสุด</strong>
-                <button
-                  onClick={clearRecent}
-                  className="vmx-tap"
-                  style={{ fontSize: '14px', color: 'var(--clr-ink-soft)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}
-                >
-                  ล้าง
+          <section className="vmx-lab-own" aria-labelledby="vmx-lab-own">
+            <h2 id="vmx-lab-own">เปิดไฟล์ DICOM</h2>
+            <div className="vmx-lab-ways">
+              <label className={`vmx-lab-way ${dragging ? 'is-over' : ''}`} onDrop={onDrop} onDragOver={onDragOver} onDragLeave={onDragLeave}>
+                <NavIcon name="files" size={24} />
+                <span><strong>ไฟล์ของฉัน</strong><small>{`ครั้งละ ${MAX_FILES} ไฟล์ เปิดในเครื่องนี้ ไม่ส่งขึ้นเว็บ`}</small></span>
+                <input className="vmx-lab-file-input" type="file" accept=".dcm,application/dicom" multiple onChange={onFileInput} />
+              </label>
+              {demoCases.length > 0 ? (
+                <button type="button" className="vmx-lab-way" onClick={tryDemo} disabled={demoLoading} aria-busy={demoLoading}>
+                  <NavIcon name="scan" size={24} />
+                  <span><strong>{demoLoading ? 'กำลังโหลดเคสจริง…' : 'เคสแรกในคลัง'}</strong><small translate="no">{demoCases[0].title}</small></span>
                 </button>
-              </div>
-              <div style={{ fontSize: '14px', color: 'var(--clr-ink-soft)', marginBottom: 6 }}>
-                รายการนี้อยู่จนกว่าจะปิดแท็บ และไม่เก็บตัวไฟล์ ลากไฟล์เดิมจากเครื่องมาเปิดอีกครั้ง
-              </div>
-              <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
-                {recent.map((r, i) => (
-                  <li key={i} style={{ fontSize: '0.8rem', color: 'var(--clr-ink-soft)', padding: '4px 0', borderTop: i > 0 ? '1px solid var(--clr-border)' : 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                    <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      📄 <span style={{ color: 'var(--clr-ink)' }}>{r.name}</span>, {(r.size / 1024).toFixed(0)} KB, {new Date(r.lastModified).toLocaleString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' })}
-                    </span>
-                    <CloseButton onClick={() => removeRecentAt(i)} label="ลบไฟล์นี้จากประวัติ" size={16} />
-                  </li>
-                ))}
-              </ul>
+              ) : null}
+              <button type="button" className="vmx-lab-way" onClick={openLibrary}>
+                <NavIcon name="book" size={24} />
+                <span>
+                  <strong>คลังเคสของคณะ</strong>
+                  {catalogState === 'loading' && <small>กำลังเช็กรายการ…</small>}
+                  {catalogState === 'unavailable' && <small>ยังโหลดรายการไม่ได้ กดเพื่อลองอีกครั้ง</small>}
+                  {catalogState === 'ready' && <small>{demoCases.length ? `${demoCases.length} เคส` : 'ยังไม่มีเคสเผยแพร่'}</small>}
+                </span>
+              </button>
+              <a className="vmx-lab-way" href={IMAGING_PRO_URL} target="_blank" rel="noopener noreferrer" aria-label="เปิด CUVETSMO Imaging Pro ในแท็บใหม่">
+                <NavIcon name="tune" size={24} />
+                <span><strong translate="no">CUVETSMO Imaging Pro</strong><small>เครื่องมือวัดและเทียบภาพครบชุด</small></span>
+                <NavIcon name="external" size={20} />
+              </a>
             </div>
-          )}
+            {demoError && <p role="alert" className="vmx-lab-problem">{`เปิดเคสไม่สำเร็จ: ${demoError}`}</p>}
+            {error && <p role="alert" className="vmx-lab-problem">{error}</p>}
+
+            {recent.length > 0 && (
+              <div className="vmx-lab-recent">
+                <div><strong>ไฟล์ที่เปิดล่าสุด</strong><button type="button" onClick={clearRecent}>ล้าง</button></div>
+                <p>เหลือแค่ชื่อจนกว่าจะปิดแท็บ เลือกไฟล์เดิมจากเครื่องเพื่อเปิดอีกครั้ง</p>
+                <ul>
+                  {recent.map((r, i) => (
+                    <li key={`${r.name}-${r.size}`}>
+                      <span translate="no">{r.name}</span>
+                      <CloseButton onClick={() => removeRecentAt(i)} label="ลบไฟล์นี้จากประวัติ" size={16} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+          <p className="vmx-lab-note">ใช้เพื่อการเรียน ไม่ใช้แทนการ workup ผู้ป่วยจริง</p>
         </>
       )}
 
+      {film && (
+        <FilmRoom
+          key={film.id}
+          film={film}
+          place={FILM_CASES.indexOf(film) + 1}
+          total={FILM_CASES.length}
+          next={next}
+          onRead={(id, right) => setReadings((all) => noteReading(all, id, right))}
+          onNext={() => (next ? setFilmId(next.id) : room.hide())}
+          onClose={() => room.hide()}
+        />
+      )}
+
       {subView === 'cases' && (
-        <Suspense fallback={<div style={loadingFallbackStyle}>กำลังโหลด case library…</div>}>
+        <Suspense fallback={<div style={loadingFallbackStyle}>กำลังโหลดคลังเคส…</div>}>
           <CaseLibrary onOpenCase={handleOpenCase} onBack={() => setShowCases(false)} />
         </Suspense>
       )}
@@ -500,7 +376,7 @@ export default function LabView({ goHome }) {
                 </>
               ) : (
                 <>
-                  📄 {files.length === 1
+                  {files.length === 1
                     ? `${firstFile.name}, ${(firstFile.size / 1024).toFixed(0)} KB`
                     : `Study (${files.length} views): ${files.map(f => f.name).join(' + ')}`}
                 </>
@@ -522,9 +398,8 @@ export default function LabView({ goHome }) {
               <button
                 onClick={backFromViewer}
                 className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-                title={fileSource === 'library' ? 'กลับไปหน้า Case Library' : 'กลับไปหน้าเลือกไฟล์'}
               >
-                {fileSource === 'library' ? '← Back to library' : '← Back to drop zone'}
+                {fileSource === 'library' ? 'กลับไปคลังเคส' : 'กลับไปห้องฟิล์ม'}
               </button>
             </div>
           </div>
@@ -639,7 +514,7 @@ function AnonymizeButton({ file }) {
       {summary && status !== 'working' && (
         <div style={anonSummaryStyle}>
           {summary.error ? (
-            <span style={{ color: 'var(--clr-rose-text)' }}>❌ {summary.error}</span>
+            <span style={{ color: 'var(--clr-rose-text)' }}>{summary.error}</span>
           ) : (
             <>
               <strong>Stripped {summary.count} tags</strong>
@@ -659,26 +534,6 @@ function AnonymizeButton({ file }) {
 }
 
 // ─── styles ───────────────────────────────────────────────────
-
-// Kept for any view that still references it (none after Wave UX —
-// disclaimer is now inlined in the page subtitle).
-const disclaimerStyle = {
-  fontSize: '0.8rem',
-  color: 'var(--clr-gold-text)',
-  padding: '8px 12px',
-  background: 'var(--clr-gold-soft)',
-  border: '1px solid var(--clr-gold)',
-  borderRadius: 6,
-  marginBottom: 16,
-};
-
-const modeButtonsStyle = {
-  display: 'flex',
-  gap: 12,
-  marginBottom: 16,
-  alignItems: 'center',
-  flexWrap: 'wrap',
-};
 
 const viewerHeaderStyle = {
   display: 'flex',
@@ -725,84 +580,6 @@ const loadingFallbackStyle = {
   color: 'var(--clr-ink-soft)',
 };
 
-const demoCtaWrapStyle = {
-  marginBottom: 16,
-};
-
-const demoCtaBtnStyle = {
-  width: '100%',
-  padding: '16px 20px',
-  background: 'linear-gradient(135deg, var(--clr-sage) 0%, var(--clr-sage) 100%)',
-  color: 'var(--clr-surface)',
-  border: 'none',
-  borderRadius: 10,
-  cursor: 'pointer',
-  fontSize: '1rem',
-  fontWeight: 600,
-  boxShadow: '0 2px 8px rgba(74,107,74,0.25)',
-  transition: 'transform 120ms, box-shadow 120ms, filter 120ms',
-};
-
-// Hero (Phase Wave UX) — same sage gradient as old CTA but stretches
-// to fill width + slightly bigger padding. Removed the wrapping div
-// since the button is now the hero itself.
-const heroDemoBtnStyle = {
-  minHeight: 84,
-  display: 'block',
-  width: '100%',
-  background: 'linear-gradient(135deg, var(--clr-sage) 0%, var(--clr-sage) 100%)',
-  color: 'var(--clr-surface)',
-  border: 'none',
-  borderRadius: 12,
-  fontWeight: 600,
-  boxShadow: '0 3px 10px rgba(74,107,74,0.28)',
-  transition: 'transform 100ms, box-shadow 100ms',
-  marginBottom: 12,
-  textAlign: 'center',
-};
-
-const secondaryGridStyle = (isMobile) => ({
-  display: 'grid',
-  gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
-  gap: 10,
-  margin: '12px 0',
-});
-
-const secondaryCardStyle = {
-  padding: '14px 16px',
-  background: 'var(--clr-surface-2)',
-  border: '1px solid var(--clr-border)',
-  borderRadius: 10,
-  textAlign: 'center',
-  cursor: 'pointer',
-  transition: 'background 120ms, border-color 120ms, transform 120ms, box-shadow 120ms',
-  fontFamily: 'inherit',
-  color: 'var(--clr-ink)',
-};
-
-const secondaryCardDraggingStyle = {
-  background: 'var(--clr-surface-2)',
-  borderColor: 'var(--clr-sage)',
-  borderWidth: 2,
-  borderStyle: 'dashed',
-};
-
-const recentBoxStyle = {
-  marginTop: 16,
-  padding: '10px 14px',
-  background: 'var(--clr-surface-2)',
-  border: '1px solid var(--clr-border)',
-  borderRadius: 6,
-};
-
-const onboardingStyle = {
-  padding: '12px 16px',
-  background: 'var(--clr-surface-2)',
-  border: '1px solid var(--clr-ocean-soft, #b8d4ff)',
-  borderRadius: 8,
-  marginBottom: 16,
-};
-
 const syncToggleStyle = {
   display: 'inline-flex',
   alignItems: 'center',
@@ -816,16 +593,6 @@ const syncToggleStyle = {
   whiteSpace: 'nowrap',
   minHeight: 36,
   boxSizing: 'border-box',
-};
-
-const kbdInlineStyle = {
-  display: 'inline-block',
-  padding: '1px 6px',
-  background: 'var(--clr-surface)',
-  border: '1px solid var(--clr-border)',
-  borderRadius: 3,
-  fontFamily: 'monospace',
-  fontSize: '0.78rem',
 };
 
 const studyGridStyle = (isMobile) => ({

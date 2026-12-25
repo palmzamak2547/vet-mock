@@ -29,7 +29,7 @@ for (const file of FILES) {
 
 test('the loading lines in LabView and the case library read the settled way', () => {
   const lab = strings('src/views/LabView.jsx').map((r) => r.text);
-  for (const text of ['กำลังเช็กเคสตัวอย่าง…', 'กำลังโหลดเคสจริง…', 'กำลังโหลด case library…', 'กำลังโหลด viewer…']) {
+  for (const text of ['กำลังเช็กรายการ…', 'กำลังโหลดเคสจริง…', 'กำลังโหลดคลังเคส…', 'กำลังโหลด viewer…']) {
     assert.ok(lab.includes(text), `LabView says ${JSON.stringify(text)}`);
   }
   const library = strings('src/components/lab/CaseLibrary.jsx').map((r) => r.text);

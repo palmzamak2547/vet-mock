@@ -86,9 +86,6 @@
     "src/views/ImageOcclusionView.jsx": {
       "easing-literal": 2
     },
-    "src/views/LabView.jsx": {
-      "easing-literal": 9
-    },
     "src/views/NotesView.jsx": {
       "layout-transition": 1,
       "easing-literal": 1
