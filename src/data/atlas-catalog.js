@@ -12,8 +12,23 @@ const EDINBURGH = {
   sourceCheckedAt: '2026-09-06',
   geometryReview: 'source-linked',
 };
+// `turn` (degrees about x, y, z) stands a model the way every whole animal here stands: head to the right of the
+// screen (-x), back up (+y), its right side to the student (-z). `standing` says that this has been checked
+// against the geometry (tests/unit/atlas-clinic.test.mjs), so directions and sections may carry their names.
+const FELINE_POSE = {
+  standing: true,
+  turn: [0, -90, 0],
+  clinicViews: [
+    { id: 'right', label: 'จากขวา', direction: [0, 0.12, -1] },
+    { id: 'left', label: 'จากซ้าย', direction: [0, 0.12, 1] },
+    { id: 'head', label: 'จากหัว', direction: [-1, 0.12, 0] },
+    { id: 'tail', label: 'จากหาง', direction: [1, 0.12, 0] },
+    { id: 'top', label: 'จากบน', direction: [0, 1, -0.02] },
+  ],
+};
+
 const definitions = [
-  VISIBLE_DOG,
+  { ...VISIBLE_DOG, standing: true },
   {
     id: 'canine-abdomen-pixelbeaker',
     speciesId: 'dog', species: 'สุนัข', speciesEn: 'Dog',
@@ -21,7 +36,7 @@ const definitions = [
     scientificName: 'Canis lupus familiaris',
     subtitle: 'สำรวจปอด หลอดเลือด และอวัยวะช่องท้องจาก CT',
     collectionLabel: 'CT ORGAN SURFACES', partSearchLabel: 'ค้นหาโครงสร้าง',
-    kind: 'segmented', institution: 'Pixelbeaker, veterinary training models',
+    kind: 'segmented', standing: true, turn: [0, 0, 180], institution: 'Pixelbeaker, veterinary training models',
     authors: 'Pixelbeaker (2018)',
     sourceUrl: 'https://sketchfab.com/3d-models/3d-canine-anatomy-normal-abdomen-962de878d2e94b75b10075931f0edaa3',
     sourceOverview: 'https://sketchfab.com/pixelbeaker',
@@ -48,7 +63,7 @@ const definitions = [
     scientificName: 'Canis lupus familiaris',
     subtitle: 'หัวถึงหาง, แยกส่วนโครงกระดูก, ดูแนวกล้ามเนื้อ',
     collectionLabel: 'SKELETON + MUSCLE PATHS', partSearchLabel: 'ค้นหาโครงสร้าง',
-    kind: 'segmented', institution: 'FSU Jena, SimTK DogModel',
+    kind: 'segmented', standing: true, institution: 'FSU Jena, SimTK DogModel',
     authors: 'Heiko Stark, source project FSU Jena (2021)',
     sourceUrl: 'https://simtk.org/projects/dogmodel',
     sourceOverview: 'https://doi.org/10.1038/s41598-021-90058-0',
@@ -128,15 +143,7 @@ const definitions = [
     scope:
       'โครงกระดูกแมวที่ศิลปินสลักเพื่อเป็นฐานงาน ecorche เป็นการตีความรูปร่าง ไม่ใช่สแกนตัวอย่างจริง เก็บผิวเป็นชิ้นเดียวทั้งตัว ไม่แยกชื่อกระดูกแต่ละชิ้น และไม่ระบุสายพันธุ์ อายุ หรือเพศ ใช้ดูรูปร่างรวมและเทียบกับสัตว์ชนิดอื่น',
     reading: ATLAS_READING.map((book) => ({ ...book, locator: 'อ่านประกอบระบบกระดูกและข้อต่อของแมว' })),
-    // Verified from the source geometry: the head end is the wide skull blob
-    // at +Y (the tail tapers thin at -Y) and the side profile faces -Z, the
-    // direction the poster camera sees. The narrow X axis is left–right.
-    clinicViews: [
-      { id: 'head', label: 'จากปลายหัว', direction: [0, 1, 0.3] },
-      { id: 'tail', label: 'จากปลายหาง', direction: [0, -1, 0.3] },
-      { id: 'side-a', label: 'ด้านข้าง A', direction: [0.3, 0.35, -1] },
-      { id: 'side-b', label: 'ด้านข้าง B', direction: [0.3, 0.35, 1] },
-    ],
+    ...FELINE_POSE,
   },
   {
     id: 'feline-ecorche-westerly',
@@ -161,13 +168,7 @@ const definitions = [
     scope:
       'ชั้นกล้ามเนื้อแมวที่ศิลปินสลัก (ผิวถอดแสดงกล้ามเนื้อ) เป็นการตีความรูปร่าง ไม่ใช่สแกนตัวอย่างจริง เก็บผิวเป็นชิ้นเดียวทั้งตัว ไม่แยกชื่อกล้ามเนื้อแต่ละมัด ไม่ระบุสายพันธุ์ อายุ หรือเพศ และไม่ได้จัดตำแหน่งร่วมกับโมเดลโครงกระดูก',
     reading: ATLAS_READING.map((book) => ({ ...book, locator: 'อ่านประกอบระบบกล้ามเนื้อของแมว' })),
-    // The ecorche shares the skeleton sculpt's standing pose and display axes.
-    clinicViews: [
-      { id: 'head', label: 'จากปลายหัว', direction: [0, 1, 0.3] },
-      { id: 'tail', label: 'จากปลายหาง', direction: [0, -1, 0.3] },
-      { id: 'side-a', label: 'ด้านข้าง A', direction: [0.3, 0.35, -1] },
-      { id: 'side-b', label: 'ด้านข้าง B', direction: [0.3, 0.35, 1] },
-    ],
+    ...FELINE_POSE,
   },
   {
     id: 'canine-skull-nih282',

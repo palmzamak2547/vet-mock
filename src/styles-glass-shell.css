@@ -102,7 +102,6 @@
   accent-color: var(--clr-sage-text);
   scrollbar-color: var(--clr-ink-soft) var(--clr-bg);
   font-variant-numeric: tabular-nums;
-  --atlas-home-label: var(--text-sm);
 }
 :root[data-design="glass"] ::selection { color: var(--clr-bg); background: var(--clr-ink); }
 

@@ -48,7 +48,7 @@ function thaiLeftovers() {
   }
   for (const el of document.querySelectorAll('[aria-label],[title],[placeholder],[alt]')) {
     if (keeps(el)) continue;
-    for (const name of ['aria-label', 'title', 'placeholder', 'alt']) {
+    for (const name of ['aria-label', 'title', 'placeholder', 'alt', 'aria-valuetext']) {
       const value = el.getAttribute(name);
       if (value && THAI.test(value)) found.add(`@${name} ${value.slice(0, 120)}`);
     }

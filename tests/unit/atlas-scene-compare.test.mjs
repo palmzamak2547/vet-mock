@@ -27,7 +27,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { atlasFitDistance, atlasMotionValue } from '../../src/lib/atlas-workspace.js';
+import { atlasBoxDistance, atlasCut, atlasFitDistance, atlasMotionValue } from '../../src/lib/atlas-workspace.js';
+import { partTint } from '../../src/data/atlas-tints.js';
 import { atlasIsTap } from '../../src/lib/atlas.js';
 
 const source = readFileSync(new URL('../../src/components/AtlasScene.jsx', import.meta.url), 'utf8');
@@ -187,7 +188,10 @@ function world(layout = 'desktop') {
     OrbitControls: Controls,
     GLTFLoader: Loader,
     loadAtlasAsset,
+    atlasBoxDistance,
+    atlasCut,
     atlasFitDistance,
+    partTint,
     atlasMotionValue,
     atlasIsTap,
     window: win,

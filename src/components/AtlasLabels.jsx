@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ATLAS_LABELS } from '../data/atlas-labels.generated.js';
-import { anchorVisible, labelPresentation, placeLabels, projectToScreen } from '../lib/atlas-labels.js';
+import { anchorVisible, labelPresentation, lineTo, placeLabels, projectToScreen } from '../lib/atlas-labels.js';
 import '../styles-atlas-labels.css';
 
 // True when the specimen has an authored label set. The generated registry is
@@ -45,6 +45,7 @@ export default function AtlasLabels({
   visibleIds,
   registerFrame,
   lastPayload,
+  english = false,
 }) {
   const labels = ATLAS_LABELS[specimenId]?.labels ?? [];
   const nameOf = useMemo(() => new Map(parts.map((part) => [part.id, part])), [parts]);
@@ -55,6 +56,7 @@ export default function AtlasLabels({
   // name's box changes size, so collisions are judged on the widths on screen.
   const sizes = useRef(new Map());
   const [stageSize, setStageSize] = useState(Infinity);
+  const [stageHeight, setStageHeight] = useState(Infinity);
 
   useEffect(() => {
     sizes.current.clear();
@@ -65,25 +67,30 @@ export default function AtlasLabels({
   useEffect(() => {
     const el = layer.current;
     if (!el) return undefined;
-    const observer = new ResizeObserver(([entry]) => setStageSize(entry.contentRect.width));
+    const observer = new ResizeObserver(([{ contentRect }]) => { setStageSize(contentRect.width); setStageHeight(contentRect.height); });
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  const presentation = labelPresentation({ mode, labelsVisible, stageSize, exploded, sceneReady });
+  const presentation = labelPresentation({ mode, labelsVisible, stageSize, stageHeight, exploded, sceneReady });
 
   // One clock: the scene fires this after every real render and state sync;
   // positions are written straight to style.transform (no React re-render).
   useEffect(() => {
+    let kept = {};
+    let rest;
     const apply = (payload) => {
       const el = layer.current;
       if (!el) return;
-      if (!payload?.ready || presentation === 'hidden' || !labels.length) {
+      // A stage with a panel over most of it has no room for names.
+      if (!payload?.ready || presentation === 'hidden' || !labels.length || payload.room?.[3] < 120) {
         el.hidden = true;
         return;
       }
       el.hidden = false;
       const clip = payload.clip;
+      // Names keep to the part of the stage no panel lies over.
+      const [left, top, width, height] = payload.room || [0, 0, el.clientWidth, el.clientHeight];
       const items = [];
       for (const label of labels) {
         const node = nodes.current.get(label.partId);
@@ -101,13 +108,13 @@ export default function AtlasLabels({
         node.style.display = shown ? '' : 'none';
         if (leader) leader.style.display = 'none';
         if (!shown) continue;
-        const x = payload.pane.left + projected.x;
-        const y = payload.pane.top + projected.y;
+        const x = payload.pane.left + projected.x - left;
+        const y = payload.pane.top + projected.y - top;
         const dot = presentation === 'dots' && !emphasized;
         node.classList.toggle('is-dot', dot);
         node.classList.toggle('is-selected', emphasized);
         if (dot) {
-          node.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+          node.style.transform = `translate(${x + left}px, ${y + top}px) translate(-50%, -50%)`;
           continue;
         }
         let size = sizes.current.get(label.partId);
@@ -117,18 +124,24 @@ export default function AtlasLabels({
         }
         items.push({ id: label.partId, x, y, w: size.w, h: size.h, first: emphasized });
       }
-      // Every name stays text: a name that would cross another moves to the
-      // other sides of its point, then further out with a leader line.
-      const spots = placeLabels(items, { width: el.clientWidth || Infinity, height: el.clientHeight || Infinity });
-      for (const spot of spots) {
+      // Names on the plate keep their seats while the model turns and only their lines follow, so they can be
+      // read; once it rests they are seated anew.
+      const key = [width, height, selected, ...items.map((item) => item.id + item.w)].join();
+      const sight = payload.viewProjection.join();
+      clearTimeout(rest);
+      if (items.length > 3 && kept.key === key && !payload.still) {
+        kept.spots = kept.spots.map((spot, i) => ({ ...spot, leader: lineTo({ ...items[i], ...spot }, items[i]) }));
+        if (kept.sight !== sight) rest = setTimeout(() => apply({ ...payload, still: true }), 160);
+      } else kept = { key, sight, spots: placeLabels(items, { width, height }) };
+      for (const spot of kept.spots) {
         const node = nodes.current.get(spot.id);
-        node.style.transform = `translate(${spot.left}px, ${spot.top}px)`;
+        node.style.transform = `translate(${spot.left + left}px, ${spot.top + top}px)`;
         const leader = leaders.current.get(spot.id);
         if (!leader || !spot.leader) continue;
         const { x1, y1, x2, y2 } = spot.leader;
         leader.style.display = '';
         leader.style.width = `${Math.hypot(x2 - x1, y2 - y1)}px`;
-        leader.style.transform = `translate(${x1}px, ${y1}px) rotate(${Math.atan2(y2 - y1, x2 - x1)}rad)`;
+        leader.style.transform = `translate(${x1 + left}px, ${y1 + top}px) rotate(${Math.atan2(y2 - y1, x2 - x1)}rad)`;
       }
     };
     registerFrame(apply);
@@ -155,6 +168,7 @@ export default function AtlasLabels({
     });
     for (const node of nodes.current.values()) observer.observe(node, { box: 'border-box' });
     return () => {
+      clearTimeout(rest);
       observer.disconnect();
       registerFrame(null);
     };
@@ -183,7 +197,7 @@ export default function AtlasLabels({
               else nodes.current.delete(label.partId);
             }}
           >
-            <b>{label.th || meta?.th || meta?.en}</b>
+            <b>{(english && meta?.en) || label.th || meta?.th || meta?.en}</b>
             <i lang="la">{label.latin}</i>
           </span>
           </span>
