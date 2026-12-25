@@ -220,7 +220,7 @@ export default function TodaysQModal({ q: bankQ, dateStr, onClose, onDone }) {
             marginTop: 8,
             fontSize: 12,
             color: 'var(--clr-sage-text, #4a6b4a)',
-            fontFamily: 'var(--vmx-mono)',
+            fontFamily: 'var(--vmx-sans)',
             textAlign: 'center',
             overflowWrap: 'anywhere',
           }}>

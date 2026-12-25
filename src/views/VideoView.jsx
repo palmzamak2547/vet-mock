@@ -881,7 +881,7 @@ function ThumbnailWithPlayOverlay({ video, playlist, isChannel }) {
         </div>
         {/* Single video duration */}
         {!playlist && video.duration && (
-          <div style={{ position: 'absolute', bottom: 8, right: 8, padding: '2px 7px', background: 'rgba(0,0,0,0.85)', color: 'white', borderRadius: 4, fontSize: 11, fontFamily: 'var(--vmx-mono)', fontWeight: 600 }}>
+          <div style={{ position: 'absolute', bottom: 8, right: 8, padding: '2px 7px', background: 'rgba(0,0,0,0.85)', color: 'white', borderRadius: 4, fontSize: 11, fontFamily: 'var(--vmx-sans)', fontWeight: 600 }}>
             {video.duration}
           </div>
         )}
@@ -1535,7 +1535,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
                 }}>คัดลอกลิงก์</button>
               )}
               <div style={{ flex: 1 }} />
-              <span className="vmx-player-kbd-hint" style={{ fontSize: 11, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>
+              <span className="vmx-player-kbd-hint" style={{ fontSize: 11, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>
                 ⌨ ← →, /, Esc
               </span>
             </div>
@@ -1601,7 +1601,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
                           onError={(e) => handleThumbnailError(e.target, item.id)}
                         />
                         {item.duration && (
-                          <div style={{ position: 'absolute', bottom: 3, right: 3, padding: '0px 5px', background: 'rgba(0,0,0,0.85)', color: 'white', borderRadius: 3, fontSize: 11, fontFamily: 'var(--vmx-mono)', fontWeight: 600 }}>
+                          <div style={{ position: 'absolute', bottom: 3, right: 3, padding: '0px 5px', background: 'rgba(0,0,0,0.85)', color: 'white', borderRadius: 3, fontSize: 11, fontFamily: 'var(--vmx-sans)', fontWeight: 600 }}>
                             {item.duration}
                           </div>
                         )}
@@ -1611,7 +1611,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
                       </div>
                       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                         <div>
-                          <div style={{ fontSize: 11, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+                          <div style={{ fontSize: 11, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
                             <span>#{realIdx + 1}</span>
                             {isWatched && <span title="ดูแล้ว" style={{ color: 'var(--clr-sage-text)' }}>✓</span>}
                             {hasSummary && (

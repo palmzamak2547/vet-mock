@@ -22,6 +22,7 @@ import ZoomableImage from '../components/ZoomableImage.jsx';
 import EvidenceSlot from '../components/EvidenceSlot.jsx';
 import NavIcon from '../components/NavIcon.jsx';
 import OptionalFeature from '../components/OptionalFeature.jsx';
+import { askReviewAt, reviewAskedAt, reviewKey } from '../lib/review-jump.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 // Read-aloud loads once this screen is open, never with Home's fetch-ahead of it.
 // A dropped request is asked for once more; if that fails too, the review
@@ -140,12 +141,18 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
   // reviewing a 200-Q exam, scrolling linearly to find the 30 wrong
   // ones is brutal. Start with wrong/skipped work when present; all-correct
   // sessions fall back to the complete list.
+  // The map on the results page asks for one question: the whole list then, open at that one.
+  const [openAt] = useState(() => {
+    const key = reviewAskedAt();
+    return key ? questions.findIndex((q) => reviewKey(q) === key) : -1;
+  });
   const [filter, setFilter] = useState(() => {
+    if (openAt >= 0) return 'all';
     if (questions.some((q) => reviewOutcome(q, answers[q.id]) === 'wrong')) return 'wrong';
     if (questions.some((q) => reviewOutcome(q, answers[q.id]) === 'skipped')) return 'skipped';
     return 'all';
   });
-  const [expandedCorrect, setExpandedCorrect] = useState(() => new Set());
+  const [expandedCorrect, setExpandedCorrect] = useState(() => new Set(openAt >= 0 ? [reviewKey(questions[openAt])] : []));
   // Image annotator — opens for the URL we set here.
   const [annotateSrc, setAnnotateSrc] = useState(null);
   // Set of `subject:id` keys whose comment thread the user has opened.
@@ -198,10 +205,21 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
   // use an IntersectionObserver sentinel: render N items, observe the
   // bottom of the list, append +N when it scrolls into view.
   const PAGE = 30;
-  const [visibleCount, setVisibleCount] = useState(PAGE);
+  const [visibleCount, setVisibleCount] = useState(Math.max(PAGE, openAt + 10));
   const sentinelRef = useRef(null);
   // Reset on filter change so the user always sees from the top
-  useEffect(() => { setVisibleCount(PAGE); }, [filter]);
+  const filterShown = useRef(filter);
+  useEffect(() => {
+    if (filterShown.current === filter) return;
+    filterShown.current = filter;
+    setVisibleCount(PAGE);
+  }, [filter]);
+  // After the app has put the page at its top (placeView in App.jsx).
+  useEffect(() => {
+    askReviewAt(null);
+    if (openAt < 0) return;
+    document.querySelector(`[data-read-row="${reviewKey(questions[openAt])}"]`)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, as the page opens
   // Resetting an equal-size filter replaces the sentinel; each page must re-arm it.
   useEffect(() => {
     const node = sentinelRef.current;
@@ -337,7 +355,7 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
         // scans of the 7-element SUBJECTS array per render).
         const subj = SUBJECT_BY_ID.get(q.subject);
         const topicMeta = q.topic && subj?.topics?.find((tp) => tp.id === q.topic);
-        const rowKey = `${q.subject}:${q.id}`;
+        const rowKey = reviewKey(q);
         const figureSrc = safeImageUrl(q.image || q.imagePath);
         const isCorrectCollapsed = correct && !expandedCorrect.has(rowKey);
 

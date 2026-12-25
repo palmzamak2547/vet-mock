@@ -30,6 +30,7 @@ import { MOCHI_POSE_ASSETS } from '../data/mochi-poses.generated.js';
 import { SUBJECTS } from '../data/curriculum.js';
 import { earnedBadges } from '../lib/badges.js';
 import { calendarDaysBetween } from '../data/schedule.js';
+import '../styles-wrapped.css';
 
 // Calendar days on Bangkok's clock, as every other countdown counts them; the
 // device's midnight put a phone set to UTC a day off from 17:00 to midnight.

@@ -43,7 +43,7 @@ export default function BoardRow({ row, index, mine = false }) {
         </div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
           <div style={{ fontFamily: 'var(--vmx-display)', fontWeight: 700, fontSize: 24, color: pctColor(row.pct) }}>{row.pct}%</div>
-          <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>{row.correct}/{row.total}</div>
+          <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>{row.correct}/{row.total}</div>
         </div>
       </div>
     </div>

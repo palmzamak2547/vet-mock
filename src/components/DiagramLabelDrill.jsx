@@ -21,7 +21,7 @@ export default function DiagramLabelDrill({ onClose }) {
       <div className="vmx-modal-overlay" onClick={onClose}>
         <div ref={dialogRef} className="vmx-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 540 }} role="dialog" aria-modal="true" aria-labelledby="vmx-diagram-picker-title" tabIndex={-1} data-vmx-modal="true">
           <div style={{ marginBottom: 12 }}>
-            <div style={{ fontSize: 11, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+            <div style={{ fontSize: 11, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
               Diagram label drill
             </div>
             <h2 id="vmx-diagram-picker-title" style={{ margin: '4px 0 0', fontSize: 22 }}>เลือก diagram ที่จะฝึก</h2>

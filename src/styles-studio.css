@@ -46,7 +46,7 @@
 .vmx-studio__h small { font-family: var(--vmx-sans); font-size: 14px; font-weight: 400; color: var(--clr-ink-soft); margin-left: 8px; }
 .vmx-studio__quiet, .vmx-studio__next { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
 .vmx-studio__next { padding: 14px 0 4px; border-top: 1px solid var(--clr-border); margin-top: 14px; }
-.vmx-studio__next b { font-family: var(--vmx-mono); color: var(--clr-ink); font-weight: 600; }
+.vmx-studio__next b { font-family: var(--vmx-sans); color: var(--clr-ink); font-weight: 600; }
 
 /* ── Picker tiles: a sample, not a word ── */
 .vmx-studio button:not(.vmx-btn) { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }

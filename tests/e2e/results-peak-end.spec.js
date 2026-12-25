@@ -55,6 +55,7 @@ async function openPractice(page, count = 5) {
 
 /** Plays a set: 'r' right, 'w' wrong, 's' skipped, one letter per question. */
 async function play(page, plan) {
+  const pill = (n) => page.getByRole('button', { name: `ข้อ ${n} จาก ${plan.length}, เปิดแผนผังข้อสอบ` });
   for (let i = 0; i < plan.length; i++) {
     if (plan[i] !== 's') {
       const stem = norm(await page.locator('.vmx-qtext').innerText());
@@ -69,7 +70,12 @@ async function play(page, plan) {
       expect(picked).toBe(true);
       await expect(page.locator('.vmx-instant-feedback')).toBeVisible();
     }
-    if (i < plan.length - 1) await page.getByRole('button', { name: 'ข้อถัดไป →', exact: true }).click();
+    if (i === plan.length - 1) return;
+    // The session leaves out a second move within 120 ms, and a skipped question moves at once.
+    await expect(async () => {
+      if (!(await pill(i + 2).isVisible())) await page.getByRole('button', { name: 'ข้อถัดไป →', exact: true }).click();
+      await expect(pill(i + 2)).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 10_000 });
   }
 }
 
@@ -240,4 +246,37 @@ test('one share entry opens one sheet with a short link and no score', async ({ 
   await expect(sheet.getByRole('button', { name: 'สตอรี่' })).toHaveCount(0);
   await sheet.getByRole('button', { name: 'ปิด', exact: true }).click();
   await expect(sheet).toHaveCount(0);
+});
+
+test('the map says how each question went, and a cell opens the answers at that question', async ({ page, context }) => {
+  await setup(context);
+  await openPractice(page, 10);
+  await play(page, 'rrwrrwrsrw');
+  // One was left blank, so the set asks before it is handed in.
+  await page.getByRole('button', { name: /^(ส่งข้อสอบ →|ดูผลลัพธ์ →)$/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^ส่ง/ }).click();
+  await results(page);
+
+  const cells = page.locator('.vmx-res-map').getByRole('button');
+  await expect(cells).toHaveCount(10);
+  const words = { r: 'ถูก', w: 'ผิด', s: 'ข้าม' };
+  expect(await cells.evaluateAll((all) => all.map((b) => b.getAttribute('aria-label')))).toEqual([...'rrwrrwrsrw'].map((c, i) => `ข้อ ${i + 1} ${words[c]} เปิดเฉลย`));
+  for (const box of await cells.evaluateAll((all) => all.map((b) => { const r = b.getBoundingClientRect(); return [r.width, r.height]; }))) {
+    expect(Math.min(...box)).toBeGreaterThanOrEqual(44);
+  }
+
+  // The ninth was right: the answers open on every question, at that one, with its answer unfolded.
+  await cells.nth(8).click();
+  const ninth = page.locator('.vmx-review-item').nth(8);
+  await expect(ninth).toContainText('ข้อ 9');
+  await expect.poll(() => ninth.evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBeLessThan(140);
+  expect(await ninth.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
+  await expect(page.getByRole('button', { name: /ทั้งหมด/ })).toHaveAttribute('aria-pressed', 'true');
+
+  // The ordinary way in still opens on the misses.
+  await page.goBack();
+  await results(page);
+  await page.getByRole('button', { name: 'ดูเฉลย', exact: true }).click();
+  await expect(page.getByRole('button', { name: /ผิด/ }).first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.vmx-review-item')).toHaveCount(3);
 });

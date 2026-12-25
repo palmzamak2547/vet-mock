@@ -23,6 +23,7 @@ import { useModalFocus } from '../hooks/useModalFocus.js';
 import { useFullscreen } from '../hooks/useFullscreen.js';
 import NavIcon from './NavIcon.jsx';
 import { createInkEngine } from '../lib/ink/engine.js';
+import '../styles-annotator.css';
 
 const PEN_COLORS = [
   { id: 'red',    rgb: '#c0392b', name: 'แดง' },

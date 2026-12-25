@@ -21,7 +21,7 @@
 .vmx-voice-chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .vmx-voice-chip {
   min-height: 44px; padding: 0 4px; border: 1px solid var(--clr-border); border-radius: 999px; background: var(--clr-bg); color: var(--clr-ink-soft);
-  font-family: var(--vmx-mono); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer;
+  font-family: var(--vmx-sans); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer;
 }
 .vmx-voice-chip:hover { border-color: var(--clr-ink-soft); color: var(--clr-ink); }
 .vmx-voice-chip.is-on { background: var(--clr-ocean); border-color: var(--clr-ocean); color: var(--clr-surface); }

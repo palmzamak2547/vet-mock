@@ -97,7 +97,7 @@ export default function TemplateLibrary({ onPick, onClose }) {
           <div
             style={{
               fontSize: 11,
-              fontFamily: 'var(--vmx-mono)',
+              fontFamily: 'var(--vmx-sans)',
               color: 'var(--clr-ink-soft)',
               textTransform: 'uppercase',
               letterSpacing: '0.08em',
@@ -183,7 +183,7 @@ export default function TemplateLibrary({ onPick, onClose }) {
                   <div
                     style={{
                       fontSize: 11,
-                      fontFamily: 'var(--vmx-mono)',
+                      fontFamily: 'var(--vmx-sans)',
                       color: 'var(--clr-ink-soft)',
                       textTransform: 'uppercase',
                       letterSpacing: '0.06em',

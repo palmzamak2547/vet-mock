@@ -38,6 +38,7 @@ import { appendCustomQuestions } from './lib/custom-question-ids.js';
 import ThemePicker from './components/ThemePicker.jsx';
 import UserMenu from './components/UserMenu.jsx';
 import HeaderBar from './components/HeaderBar.jsx';
+import NavIcon from './components/NavIcon.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import Footer from './components/Footer.jsx';
 import SyncStatusNotice from './components/SyncStatusNotice.jsx';
@@ -1233,6 +1234,7 @@ export default function App() {
       import('./components/ImageAnnotator.jsx').catch(() => {});
       import('./components/QComments.jsx').catch(() => {});
       import('./components/ReminderPicker.jsx').catch(() => {});
+      import('./lib/share-card/score-card.js').catch(() => {});
       // Review's read-aloud and its Anki button (loaded once the answers open, never on Home).
       import('./components/ReadAloudListen.jsx').catch(() => {});
       import('./components/AnkiButton.jsx').catch(() => {});
@@ -3681,10 +3683,10 @@ export default function App() {
           )}
 
           {/* Async-challenge sender banner — Round 2B 2026-05-18.
-              Visible during exam + results so the receiver knows what
-              score to beat. Survives view changes within the same
-              shared-link session; cleared by goHome or new session. */}
-          {challengeSender && (view === 'exam' || view === 'results' || view === 'review') && (
+              Visible during the set so the receiver knows what score to
+              beat; the results draw the two scores beside each other.
+              Cleared by goHome or a new session. */}
+          {challengeSender && view === 'exam' && (
             <div
               role="status"
               style={{
@@ -3699,16 +3701,16 @@ export default function App() {
                 flexWrap: 'wrap',
               }}
             >
-              <div style={{ fontSize: 22, lineHeight: 1, flexShrink: 0 }} aria-hidden>📨</div>
+              <span style={{ display: 'inline-flex', flexShrink: 0, color: 'var(--clr-gold-text)' }} aria-hidden="true"><NavIcon name="users" size={20} /></span>
               <div style={{ flex: 1, minWidth: 0, fontSize: 14, lineHeight: 1.5, color: 'var(--clr-ink)' }}>
-                <strong>{challengeSender.senderName ? `${challengeSender.senderName}` : 'เพื่อน'}</strong>{' '}
+                <strong translate={challengeSender.senderName ? 'no' : undefined}>{challengeSender.senderName || 'เพื่อน'}</strong>{' '}
                 ท้าคุณ
                 {challengeSender.senderScore
                   ? <>, ผู้ส่งได้ <strong>{challengeSender.senderScore.correct}/{challengeSender.senderScore.total}</strong>
                     {Number.isFinite(challengeSender.senderTimeSec) && challengeSender.senderTimeSec > 0
                       ? <> ใน <strong>{Math.floor(challengeSender.senderTimeSec / 60)}:{String(Math.floor(challengeSender.senderTimeSec % 60)).padStart(2, '0')}</strong></>
                       : null}
-                    {' '}— ลองว่าคุณได้เท่าไหร่</>
+                    </>
                   : <>, ลองทำชุดเดียวกัน</>}
               </div>
             </div>

@@ -131,7 +131,12 @@ export default defineConfig({
           // Small ones that several views ask for but the first load does not, 0.4 to 0.7 KB each: one request for all,
           // and one name in the list of files the first load carries. The same rule: no static import, but of a file in the first load.
           // The rungs of the practice ladder are here too: the first load needs only the gentle order (lib/gentle-order.js).
-          if (/src\/(lib\/(api-auth|install-guide|practice-ladder|family\/hand-file)\.js|components\/DecideLines\.jsx)/.test(id)) return 'view-helpers'
+          // What every share card is drawn and handed over with, one request. The card colours are the first load's own
+          // (the look panel shows them), so they are named too, else this whole piece would come with it.
+          if (/src\/lib\/share-card\/(kit|fonts|share)\.js/.test(id)) return 'share-kit'
+          if (id.includes('src/lib/canvas-wrap.js')) return 'canvas-wrap'
+          if (id.includes('src/lib/share-card/palettes.js')) return 'text-helpers'
+          if (/src\/(lib\/(api-auth|install-guide|practice-ladder|review-jump|first-tip|family\/hand-file)\.js|components\/DecideLines\.jsx)/.test(id)) return 'view-helpers'
           // The student's own cards, two kinds of them: Home counts both and the review draws both. What they store with is
           // named too, else it would come along and every page that keeps something on the device would fetch the cards.
           if (/src\/lib\/(user-flashcards|image-occlusion|cloze)\.js/.test(id)) return 'own-cards'

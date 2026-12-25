@@ -66,8 +66,9 @@ Additive. Existing code + magic values still work; new/migrated code uses these.
 ## Typography
 Thai-first. Base stack `'Sarabun','IBM Plex Sans Thai','Fraunces',system-ui`
 (set on `.vmx-app` and `html,body`). Core UI headings and controls use Sarabun;
-the brand wordmark alone keeps `Fraunces`. Mono
-(codes/kbd) = `JetBrains Mono`. Wiki reference titles carry **no emoji** and no
+the brand wordmark alone keeps `Fraunces`. Numbers are Sarabun too, big ones
+included (its digits are all one width). Mono (keys and codes only, never a
+number: its zero has a dot) = `JetBrains Mono`. Wiki reference titles carry **no emoji** and no
 study annotations (see `lib/vetwiki/schema.js wikiTitle`). *Consolidated 2026-09-03: self-hosted woff2 in `public/fonts/`
 (`npm run fonts:convert`), Google Fonts no longer serves Sarabun; only the six
 wired weights exist.*
@@ -121,6 +122,7 @@ patterns can still converge further.
 `src/styles-charts.css` loads with every page that draws columns or a line (`src/components/charts/`) or a course's round picture (`src/components/CourseMark.jsx`). The ring and the chart colours (`--chart-*`) are in `src/styles.css`, since Home draws them too.
 `src/styles-source-mark.css` loads where a source shows its mark (`src/components/SourceMark.jsx`): VetWiki and the library.
 `src/styles-topic.css` loads with a course's page of topics (`TopicSelectView`): its cards, bars and key.
+`src/styles-wrapped.css` loads with the story of a term (`PhaseWrappedView`), `src/styles-annotator.css` with drawing on a picture (`ImageAnnotator`).
 `src/styles-pdf-ink.css` loads with the PDF reader: its shell, tools, pages and page list, and the lasso, notebooks and tape.
 `src/styles-summary.css` loads with the video summary reader and sets its Glass header layout.
 `src/styles-phase.css` loads with the exam period picker.

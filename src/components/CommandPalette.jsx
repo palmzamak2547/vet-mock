@@ -667,7 +667,7 @@ function DoseCard({ intent, onOpenCalc }) {
       <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', margin: '10px 0 2px' }}>
         {perKgText && <div>
           <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>ช่วงขนาดยา</div>
-          <div style={{ fontFamily: 'var(--vmx-mono)', fontSize: 15, fontWeight: 600 }}>
+          <div style={{ fontFamily: 'var(--vmx-sans)', fontSize: 15, fontWeight: 600 }}>
             {perKgText} <span style={{ fontWeight: 400, fontSize: 14 }}>{drug.route}</span>
           </div>
         </div>}

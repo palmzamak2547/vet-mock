@@ -1,0 +1,18 @@
+/* Drawing on a picture (ImageAnnotator): loaded with it, so no other page pays for it. */
+/* Image markup (components/ImageAnnotator.jsx): icon tools at touch size,
+   and in full screen the picture takes every pixel the bars leave. */
+.vmx-annot-head { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+.vmx-annot-head h2 { flex: 1; min-width: 0; margin: 0; font-size: 20px; }
+.vmx-annot-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 10px; }
+.vmx-annot-sep { width: 1px; height: 24px; margin: 0 4px; background: var(--clr-border); }
+.vmx-annot-tool {
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid transparent; border-radius: var(--r-sm); background: none; color: var(--clr-ink); cursor: pointer;
+}
+.vmx-annot-tool:hover { background: var(--clr-surface-2); }
+.vmx-annot-tool.is-active, .vmx-annot-tool[aria-pressed="true"] { background: var(--clr-surface-2); border-color: var(--clr-ink); }
+.vmx-annot-tool:disabled { opacity: .45; cursor: default; }
+.vmx-annot-tool:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
+.vmx-annot.is-fullscreen { max-width: none !important; max-height: none !important; width: 100vw; height: 100dvh; border-radius: 0; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+.vmx-annot.is-fullscreen .vmx-annot-stage > div { display: block !important; width: 100%; max-width: none !important; }
+.vmx-annot.is-fullscreen .vmx-annot-stage canvas { width: 100%; max-width: none !important; height: auto; }

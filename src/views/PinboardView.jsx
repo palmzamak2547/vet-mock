@@ -224,7 +224,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
         <h1 style={{ margin: 0, fontFamily: 'var(--vmx-display)', fontSize: 22, fontWeight: 600, flex: 1, minWidth: 200 }}>
           <Mochi state="read" size={32} slot="pinboard" className="vmx-status-mochi" />กระดานทบทวน
-          <span data-aside style={{ marginLeft: 10, fontSize: 13, color: 'var(--clr-ink-soft)', fontWeight: 400, fontFamily: 'var(--vmx-mono)' }}>
+          <span data-aside style={{ marginLeft: 10, fontSize: 13, color: 'var(--clr-ink-soft)', fontWeight: 400, fontFamily: 'var(--vmx-sans)' }}>
             {pins.length} / {PINBOARD_MAX}
           </span>
         </h1>
@@ -242,7 +242,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
 
       {/* Year-scope chips */}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
-        <span style={{ fontSize: 11, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', letterSpacing: '0.08em', textTransform: 'uppercase', display: 'inline-flex', alignItems: 'center' }}>
+        <span style={{ fontSize: 11, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', letterSpacing: '0.08em', textTransform: 'uppercase', display: 'inline-flex', alignItems: 'center' }}>
           <NavIcon name="calendar" size={14} />
         </span>
         <button
@@ -389,7 +389,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
                     <span
                       style={{
                         fontSize: 11,
-                        fontFamily: 'var(--vmx-mono)',
+                        fontFamily: 'var(--vmx-sans)',
                         color: subjectText(meta.color),
                         textTransform: 'uppercase',
                         letterSpacing: '0.06em',
