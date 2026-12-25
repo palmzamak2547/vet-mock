@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { expect, test } from './fixtures.js';
+import { seedShelf } from './lib/shelf.js';
 
 // The reader's loading screen for a shelf deck, while a large file arrives.
 // On a 412 px Android phone (15 Nov 2026, a 24.5 MB VCA deck) the mascot's paw
@@ -63,11 +64,6 @@ const TITLES = {
 
 // The shelf snapshot answers findLibraryDoc first, so a deck of any shape can
 // be put on this device's shelf without a database (CI builds without one).
-// It is written by an init script in the reader's own document, and every
-// caches.open waits for that write: Playwright's WebKit keeps Cache Storage
-// only for the document that wrote it (measured 15 Nov 2026: put, navigate,
-// match finds nothing), so a snapshot written on an earlier page never reached
-// the reader there and the deck came up "not found", with no download at all.
 // The link names the slow server itself, so the body streams from a real
 // socket on every engine (a plain WebKit fetch from that server streams 1.3 MB
 // in 49 reads before the end, as Chromium does).
@@ -75,20 +71,11 @@ async function openShelved(page, { slug, title, ranged, sized = true }) {
   await page.route(/\/_vercel\/(insights|speed-insights)\/script[^/]*\.js|va\.vercel-scripts\.com\/.*script/,
     (route) => route.fulfill({ contentType: 'application/javascript', body: '' }));
   await page.route('**/api/library-file?slug=*', (route) => route.fulfill({ json: { url: `http://127.0.0.1:${port}/deck.pdf${sized ? '' : '?unsized'}` } }));
-  await page.addInitScript((doc) => {
-    if (typeof caches === 'undefined') return;
-    const proto = Object.getPrototypeOf(caches);
-    const open = proto.open;
-    const ready = open.call(caches, 'vmx-library-catalog-v1')
-      .then((cache) => cache.put('/__vmx/library-catalog.json', new Response(JSON.stringify({ at: Date.now(), docs: [doc] }),
-        { headers: { 'content-type': 'application/json' } })))
-      .catch(() => {});
-    proto.open = function openAfterSeed(name) { return ready.then(() => open.call(this, name)); };
-  }, {
+  await seedShelf(page, [{
     id: slug, slug, title, status: 'public', mime: 'application/pdf', storage_provider: 'r2',
     storage_key: `test/${slug}.pdf`, byte_size: TOTAL, page_count: 40, sha256_16: null,
     linearized: false, range_supported: ranged, subject: 'vca', year: 5,
-  });
+  }]);
   await page.goto(`/app/tools/pdf?doc=${slug}`);
 }
 

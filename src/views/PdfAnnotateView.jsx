@@ -29,7 +29,7 @@
 
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { flushSync } from 'react-dom';
-import { loadPdfjs } from '../lib/load-pdfjs.js';
+import { bootPdfjs, loadPdfjs } from '../lib/load-pdfjs.js';
 import BackBar from '../components/BackBar.jsx';
 import MotionLoader from '../components/MotionLoader.jsx';
 import { MotionEnter } from '../components/MotionFeedback.jsx';
@@ -76,7 +76,7 @@ import NotebookShelf, { NOT_SAVED } from '../components/NotebookShelf.jsx';
 import { reportFailure } from '../lib/report-failure.js';
 import { buildNotebookPdf, notebookKey, updateNotebook, NOTEBOOK_MAX_PAGES } from '../lib/notebook.js';
 import { selectStrokes, boundsOf, transformStroke } from '../lib/lasso.js';
-import { RangedPdfSource, rangeableLength, RANGE_CHUNK } from '../lib/pdf-range-source.js';
+import { RangedPdfSource, RANGE_CHUNK } from '../lib/pdf-range-source.js';
 
 const PEN_COLORS = [
   { id: 'red',  rgb: '#c0392b', name: 'แดง' },
@@ -102,6 +102,10 @@ const WRITE_HINT_KEY = 'vmx-pdf-two-finger-hint';
 const SIZE_WARN_MB = 30;
 const SIZE_HARD_MB = 60;
 const AUTOSAVE_MS = 500;
+/** How long a document that is ready waits for the account's copy of its strokes. */
+const ACCOUNT_WAIT_MS = 300;
+const LATE = Symbol('late');
+const FIRST_PAGE_MS = 20_000;
 
 export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = null, onOpenLibrary = null, ownerId = null, exitLabel = 'กลับคลังเอกสาร' }) {
   // These closures retain the owner across async saves and unmount cleanup.
@@ -297,8 +301,12 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   const pendingAbortRef = useRef(null);
   // The ranged source of the document on screen (lib/pdf-range-source.js).
   const rangedRef = useRef(null);
+  const foldInRef = useRef(null);
   // False while a ranged document's download still runs behind page one.
   const [fileWhole, setFileWhole] = useState(true);
+  // False until a document that is read piece by piece has shown the page it
+  // opens at: until then no other page may ask for its own part of the file.
+  const [firstUp, setFirstUp] = useState(true);
   const [exporting, setExporting] = useState(null); // null | {done,total}
   // Page text, extracted once per document and reused for every later search.
   // `pending` is the extraction still running, so a second query joins it.
@@ -481,15 +489,16 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   // learn which strokes belong to it.
   //
   // Linearized PDFs and the VCA archive copies are handed to pdf.js as a URL
-  // and read by HTTP range. Everything else starts one whole download, and
-  // when the server can answer byte ranges, page one is drawn from the bytes
-  // that have arrived plus a few ranges (lib/pdf-range-source.js) while the
-  // rest comes in behind it. Without ranges it is the old whole download.
+  // and read by HTTP range. Everything else is asked for by range as well: the
+  // two ends of the file, then the few places the page it opens at names, and
+  // the whole file only once that page is drawn (lib/pdf-range-source.js). A
+  // server that answers no ranges sends it whole, as before.
   const ingestRemote = useCallback(async (asked) => {
     if (!asked?.url && !asked?.resolve && !asked?.bytes && !asked?.fromUrl) return;
     const gen = supersedeOpen();
     const current = () => gen === loadGenRef.current;
     let doc = asked;
+    let reader = null;
     setError(null);
     setDownloadProgress(null);
     setLoading(true);
@@ -523,31 +532,49 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       // does not allow fetching blob: and should not need to.
       // The document request does not wait for the reader's own code: the
       // download starts the moment the link is in, and pdf.js joins it.
-      const pdfjsReady = loadPdfjs();
-      pdfjsReady.catch(() => {});
+      reader = bootPdfjs();
+      // library_docs.sha256_16 is NOT NULL, so this normally comes straight
+      // from the catalog. The slug fallback exists only so a malformed row
+      // degrades to "annotations scoped to this document" rather than
+      // scattering strokes across a fresh key on every open — deriving it
+      // from bytes here would mean downloading the whole file to name it,
+      // which is exactly what streaming avoids.
+      const hash = doc.sha256 || (doc.slug ? `slug:${doc.slug}` : null);
+      if (!hash) throw new Error('เอกสารนี้ไม่มีรหัสอ้างอิง');
+      // The student's strokes are known by that name too, so they are asked
+      // for beside the file. Asked for after it, page one waited for them.
+      const ink = (async () => {
+        const local = await loadAnnotations(hash);
+        // Bring in whatever this account already holds for the document. Merging
+        // is a union, so a device that has been offline contributes rather than
+        // overwrites; signed out this returns the local record untouched.
+        return { local, account: pullAndMerge(hash, local).catch(() => local), legacy: Boolean(await loadLegacyAnnotations(hash, ownerId)) };
+      })();
+      ink.catch(() => {});
       const url = doc.bytes ? null : doc.url ? doc.url : await doc.resolve();
       if (!current()) return;
       const stream = !doc.bytes && !!(doc.linearized || doc.rangeSupported);
       let task;
       let ranged = null;
       if (stream) {
-        const pdfjs = await pdfjsReady;
+        const pdfjs = await reader.ready;
         if (!current()) return;
-        task = pdfjs.getDocument({ url, rangeChunkSize: doc.rangeSupported ? 262144 : 65536,
+        task = reader.open(pdfjs, { url, rangeChunkSize: doc.rangeSupported ? 262144 : 65536,
           ...(doc.rangeSupported ? { disableAutoFetch: true, disableStream: true } : {}) });
       } else if (doc.bytes) {
-        const pdfjs = await pdfjsReady;
+        const pdfjs = await reader.ready;
         if (!current()) return;
-        task = pdfjs.getDocument({ data: new Uint8Array(doc.bytes) });
+        task = reader.open(pdfjs, { data: new Uint8Array(doc.bytes) });
       } else {
         // Back, or another document, while this downloads: stop it rather than
         // pull the whole file over mobile data and assemble it in memory for
         // nobody. The abort lands in the catch below as a withdrawn open.
         const download = new AbortController();
         pendingAbortRef.current = download;
-        const res = await fetch(url, { signal: download.signal });
+        const source = new RangedPdfSource({ url, size: doc.size, aborter: download });
+        const res = await source.open(); // null: it is read by range
         if (!current()) return;
-        if (!res.ok) {
+        if (res && !res.ok) {
           // The worker answers an offline request for a document that was
           // never opened on this device with a 503 whose body says so. Turning
           // that into "HTTP 503" made the catch below tell an offline student
@@ -556,15 +583,15 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
           if (res.status === 503 && (body.error === 'offline_not_cached' || body.error === 'Offline')) {
             throw new Error('ออฟไลน์อยู่ และยังไม่เคยเปิดไฟล์นี้ในเครื่อง จึงเปิดไม่ได้ตอนนี้');
           }
+          if (res.status === 403) doc.forget?.(); // a link the server no longer takes
           throw new Error(`HTTP ${res.status}`);
         }
-        const length = rangeableLength(res);
-        const pdfjs = await pdfjsReady;
+        const pdfjs = await reader.ready;
         if (!current()) { download.abort(); return; }
-        if (length) {
-          ranged = new RangedPdfSource({ url, response: res, length });
-          task = pdfjs.getDocument({
-            range: ranged.attach(new pdfjs.PDFDataRangeTransport(length, null, false, null)),
+        if (!res) {
+          ranged = source;
+          task = reader.open(pdfjs, {
+            range: ranged.attach(new pdfjs.PDFDataRangeTransport(ranged.length, null, false, null)),
             rangeChunkSize: RANGE_CHUNK,
           });
           // The download broke and ranges cannot finish it: before page one the
@@ -578,13 +605,10 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
             if (current()) setFileWhole(true);
           }, () => {});
         } else {
-          // Read the body as a stream so the wait can be counted out loud.
-          // Exactly one document in the shelf of 1,383 is linearized, so this
-          // branch IS the reader: everyone waits for the whole file before page
-          // one can paint, and half the shelf is over 5 MB. A spinner that says
-          // nothing for fifteen seconds is indistinguishable from a hang — and
-          // a student who cannot tell the difference reloads, which starts the
-          // download again from zero.
+          // Read the body as a stream so the wait can be counted out loud: a
+          // spinner that says nothing for fifteen seconds is indistinguishable
+          // from a hang, and a student who cannot tell the difference reloads,
+          // which starts the download again from zero.
           // Progress from a withdrawn open must not write over the newer one's.
           const buf = await readWithProgress(res,
             (msg) => { if (current()) setLoadingMsg(msg); },
@@ -593,16 +617,18 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
           // worker may still be writing to its cache.
           if (pendingAbortRef.current === download) pendingAbortRef.current = null;
           if (!current()) return;
-          task = pdfjs.getDocument({ data: buf });
+          task = reader.open(pdfjs, { data: buf });
         }
       }
       pendingTaskRef.current = task;
-      setLoadingMsg('กำลังแกะ PDF…');
+      setLoadingMsg(ranged ? 'กำลังเปิดเอกสาร…' : 'กำลังแกะ PDF…');
       setDownloadProgress(null);
       if (stream || ranged) {
         let lastProgressAt = 0;
         task.onProgress = ({ loaded, total }) => {
-          if (!current()) return;
+          // Page one waits for a twentieth of the file, so "3% of 15 MB" would
+          // name a wait that is not there. Counted only once the whole is asked for.
+          if (!current() || (ranged && !ranged.running)) return;
           const now = Date.now();
           if (now - lastProgressAt < 250) return;
           lastProgressAt = now;
@@ -618,20 +644,16 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       const superseded = () => { if (current()) return false; pdf.destroy?.().catch(() => {}); return true; };
       if (superseded()) return;
       setDownloadProgress(null);
-      // library_docs.sha256_16 is NOT NULL, so this normally comes straight
-      // from the catalog. The slug fallback exists only so a malformed row
-      // degrades to "annotations scoped to this document" rather than
-      // scattering strokes across a fresh key on every open — deriving it
-      // from bytes here would mean downloading the whole file to name it,
-      // which is exactly what streaming avoids.
-      const hash = doc.sha256 || (doc.slug ? `slug:${doc.slug}` : null);
-      if (!hash) throw new Error('เอกสารนี้ไม่มีรหัสอ้างอิง');
-      const local = await loadAnnotations(hash);
-      // Bring in whatever this account already holds for the document. Merging
-      // is a union, so a device that has been offline contributes rather than
-      // overwrites; signed out this returns the local record untouched.
-      const existing = await pullAndMerge(hash, local);
-      const legacy = Boolean(await loadLegacyAnnotations(hash, ownerId));
+      const { local, account, legacy } = await ink;
+      // The account's copy had the whole of the opening to arrive. One that is
+      // still out (a weak signal, a session being renewed) is folded in when it
+      // comes, as a stroke from another device is.
+      const existing = await Promise.race([account, new Promise((r) => { setTimeout(r, ACCOUNT_WAIT_MS, LATE); })])
+        .then((got) => {
+          if (got !== LATE) return got;
+          account.then((late) => { if (current()) foldInRef.current?.(hash, late); }).catch(() => {});
+          return local;
+        });
       if (superseded()) return;
       setLegacyAvailable(legacy);
       const restoredStrokes = existing?.strokesByPage || {};
@@ -651,6 +673,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       else sourceRef.current = { kind: 'url', url, resolve: typeof doc.resolve === 'function' ? doc.resolve : null, ready: ranged?.done || null };
       rangedRef.current = ranged;
       setFileWhole(!ranged || ranged.complete);
+      setFirstUp(!ranged && !stream);
       // A document opens to be read, a notebook to be written in. The same one again keeps the tool in hand.
       if (latestRef.current.fileHash !== hash) setTool(doc.notebook ? 'pen' : 'read');
       setPdfDoc(pdf);
@@ -693,6 +716,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       // 'ลิงก์อาจหมดอายุ' as the cause for every failure, expiry or not.
       setError(thaiError(e, 'เปิดเอกสารจากคลังไม่สำเร็จ ลองกดลองเปิดอีกครั้ง'));
     } finally {
+      reader?.drop(); // its worker, when no document took it
       if (current()) {
         setLoading(false);
         setLoadingMsg('');
@@ -873,11 +897,19 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
     stage.drop();
   }, [pdfDoc, stage]);
 
+  // A page that never says it is up must not hold the others for good.
+  useEffect(() => {
+    if (firstUp || !pdfDoc) return undefined;
+    const t = setTimeout(setFirstUp, FIRST_PAGE_MS, true);
+    return () => clearTimeout(t);
+  }, [firstUp, pdfDoc]);
+
   // A page has its picture. A ranged document stops asking for byte ranges and
   // leaves every later page to the download behind it; and ink that was being
   // drawn while the page changed its size is put back under the pen.
   const pageDrawn = useCallback((n) => {
     rangedRef.current?.settle();
+    setFirstUp(true);
     const live = drawingRef.current;
     if (!live?.on || !live.stroke || drawPageRef.current !== n) return;
     const c = overlayFor(n);
@@ -946,8 +978,13 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   async function pullLatest() {
     const l = latestRef.current;
     if (!l.fileHash) return;
-    const merged = await pullAndMerge(l.fileHash, peekAnnotations(l.fileHash));
-    if (!merged) return;
+    foldIn(l.fileHash, await pullAndMerge(l.fileHash, peekAnnotations(l.fileHash)));
+  }
+
+  function foldIn(hash, merged) {
+    const l = latestRef.current;
+    if (!merged || l.fileHash !== hash) return;
+    if (drawingRef.current?.on) { pendingPullRef.current = true; return; }
     const live = mergeRecords(merged, {
       hash: l.fileHash,
       fileName: l.fileName,
@@ -965,6 +1002,8 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
     // server they were never there. Re-arm it with the merged record.
     if (saveTimerRef.current) scheduleSave(live.strokesByPage || {}, live.deleted || []);
   }
+
+  foldInRef.current = foldIn;
 
   // Live cross-device sync: the server says this document's row changed (the
   // student's other iPad, their laptop) and this device folds it in as it
@@ -2287,6 +2326,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       ? externalUrl(app, initialDoc.slug ? new URL(readerUrl(initialDoc.slug, initialDoc.page), window.location.href).href : window.location.href)
       : null;
     const fallback = typeof shown.resolve === 'function';
+    const savesHere = fallback && !app && !shown.rangeSupported;
     const fail = (e) => setError(thaiError(e, 'เปิดไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง'));
     return (
       <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
@@ -2298,7 +2338,9 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
               <p style={{ margin: 0 }}>{error}</p>
               <div className="vmx-doc-opening-actions">
                 <button type="button" className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={() => ingestRemote(initialDoc)}>ลองเปิดอีกครั้ง</button>
-                {fallback && (
+                {/* Chrome on Android shows a PDF's tab wholly grey until its
+                    last byte is in, so there the download stands alone. */}
+                {fallback && !(savesHere && /Android/.test(navigator.userAgent)) && (
                   <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => { openDocInTab(shown.resolve).catch(fail); }}>
                     เปิดไฟล์ต้นฉบับ
                   </button>
@@ -2306,7 +2348,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
                 {/* App browsers do not save files (VetMock AI hides this too). An
                     archive copy is read by range from another origin, which no
                     download link can name: its tab saves it. */}
-                {fallback && !app && !shown.rangeSupported && (
+                {savesHere && (
                   <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm"
                     onClick={() => { downloadDocFile(shown.resolve, shown.mime && shown.mime !== 'application/pdf' ? '' : shown.fileName).catch(fail); }}>
                     ดาวน์โหลดไฟล์
@@ -2770,6 +2812,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
               onPageSelect={(n) => { goToPage(n); if (pagesAreADrawer()) setSidebarOpen(false); }}
               annotatedPages={annotatedPages}
               queue={queue}
+              wait={!firstUp}
             />
           </div>
         )}
@@ -2792,6 +2835,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
               scale={pageScale}
               zoom={zoom}
               guess={firstSize}
+              wait={!firstUp && n !== currentPage}
               strokes={strokesByPage[n]}
               queue={queue}
               small={smallRef.current}

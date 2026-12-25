@@ -24,12 +24,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { readEntry, useEntryMap, writeEntry } from '../hooks/useEntryState.js';
 import NavIcon from '../components/NavIcon.jsx';
 import BackBar from '../components/BackBar.jsx';
+import DocSaveButton, { savesInPlace } from '../components/DocSaveButton.jsx';
 import ExternalDocsSection from '../components/ExternalDocsSection.jsx';
 import '../styles-external-doc.css';
 import FeatureTip from '../components/FeatureTip.jsx';
 import { takeViewIntent, consumeViewIntent } from '../lib/feature-registry.js';
 import { viewForAppPath } from '../lib/view-route.js';
 import { thaiError } from '../lib/errors.js';
+import { warmPdfjs } from '../lib/load-pdfjs.js';
 import { googleDriveSourceUrl, mergeLibrarySources, vcaFileDoc } from '../lib/vca-library.js';
 import { openSourceLine } from '../lib/open-sources.js';
 import { EMPTY_ART } from '../data/art.js';
@@ -162,7 +164,9 @@ function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject }) {
         </button>
         {/* For a non-PDF the primary button already opens the original,
             so a second button saying the same thing is noise. */}
-        {mode.action === 'read' && (
+        {mode.action === 'read' && (savesInPlace(doc) ? (
+          <DocSaveButton doc={doc} disabled={busy} intent={intentProps(doc)} />
+        ) : (
           <button
             type="button"
             className="vmx-btn vmx-btn-ghost vmx-btn-sm"
@@ -172,7 +176,7 @@ function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject }) {
           >
             เปิดไฟล์ต้นฉบับ
           </button>
-        )}
+        ))}
       </div>
       {doc.source_files?.length > 0 && (
         <details style={{ fontSize: 14, lineHeight: 1.6 }}>
@@ -455,12 +459,12 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
 
   // Warm the reader chunk while the shelf sits idle, so the first เปิดอ่าน
   // waits only for document bytes, not for JavaScript. pdf.js has a chunk of
-  // its own that the reader imports only when a document opens, so it is
-  // warmed here too.
+  // its own that the reader imports only when a document opens, and a worker
+  // that is a file of its own, so both are warmed here too.
   useEffect(() => {
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
     const cancel = window.cancelIdleCallback || clearTimeout;
-    const id = idle(() => { import('./PdfAnnotateView.jsx').catch(() => {}); import('pdfjs-dist').catch(() => {}); });
+    const id = idle(() => { import('./PdfAnnotateView.jsx').catch(() => {}); warmPdfjs().catch(() => {}); });
     return () => cancel(id);
   }, []);
 

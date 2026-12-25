@@ -46,6 +46,7 @@ export default memo(function PdfPage({
   scale,
   zoom = 1,
   guess = null, // the first page's size in points, until this one has said its own
+  wait = false, // the document has not shown its first page yet, and this is not it
   strokes,
   queue,
   small, // Map: page number -> the small picture it left behind
@@ -101,17 +102,21 @@ export default memo(function PdfPage({
   // A row handed another document keeps the page it has until the new one
   // answers, exactly as it kept its old size before, so the column does not
   // collapse to placeholders for the length of a worker round trip.
+  //
+  // `wait`: where a page stands in the file is where its size has to be read,
+  // so a hundred rows asking at once fetched a deck from end to end before the
+  // one page the reader had come for (lib/pdf-range-source.js).
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      if (!pdfDoc) return;
+      if (!pdfDoc || wait) return;
       try {
         const page = await pdfDoc.getPage(pageNum);
         if (!cancelled) setMeasured(page);
       } catch { /* a page that will not measure will not render either */ }
     })();
     return () => { cancelled = true; };
-  }, [pdfDoc, pageNum]);
+  }, [pdfDoc, pageNum, wait]);
 
   const size = useMemo(() => { // { w, h } in CSS px at this scale
     if (!measured) return null;
@@ -214,6 +219,7 @@ export default memo(function PdfPage({
       setRenderStatus('idle');
       return undefined;
     }
+    if (wait) return undefined;
     let over = false;
     let task = null;
     setRenderStatus('loading');
@@ -251,6 +257,7 @@ export default memo(function PdfPage({
           if (!over && e?.name !== 'RenderingCancelledException') {
             setRenderStatus('error');
             console.error('[pdf-page] render failed on page', pageNum, e);
+            onDrawn?.(pageNum); // it has had its turn: the others need not wait for it
           }
         }
       },
@@ -263,7 +270,7 @@ export default memo(function PdfPage({
     // `strokes` is deliberately absent: repainting the ink does not need the
     // page rendered again, and the effect above does it on its own.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pdfDoc, pageNum, scale, near, size?.w, size?.h, density, queue, renderAttempt]);
+  }, [pdfDoc, pageNum, scale, near, wait, size?.w, size?.h, density, queue, renderAttempt]);
 
   // A phone short of graphics memory takes a canvas back. The browser says when
   // it may be drawn on again.

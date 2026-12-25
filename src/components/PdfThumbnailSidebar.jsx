@@ -15,7 +15,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 
 const THUMB_W = 240; // device pixels: the row is about 110 points wide
 const BEHIND_THE_PAGES = 1e6;
 
-export default function PdfThumbnailSidebar({ pdfDoc, currentPage, onPageSelect, annotatedPages, queue }) {
+export default function PdfThumbnailSidebar({ pdfDoc, currentPage, onPageSelect, annotatedPages, queue, wait = false }) {
   const railRef = useRef(null);
   const total = pdfDoc?.numPages || 0;
   const [shape, setShape] = useState(0); // the first page's proportions stand for every page not measured yet
@@ -45,13 +45,13 @@ export default function PdfThumbnailSidebar({ pdfDoc, currentPage, onPageSelect,
     <div ref={railRef} className="vmx-pdf-sidebar" role="list" aria-label="หน้าของ PDF" style={{ '--shape': shape || 0.75 }}>
       {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
         <Thumb key={n} pdfDoc={pdfDoc} pageNum={n} isActive={n === currentPage}
-          hasAnnotation={annotatedPages?.has(n) || false} onSelect={select} queue={queue} />
+          hasAnnotation={annotatedPages?.has(n) || false} onSelect={select} queue={queue} wait={wait} />
       ))}
     </div>
   );
 }
 
-const Thumb = memo(function Thumb({ pdfDoc, pageNum, isActive, hasAnnotation, onSelect, queue }) {
+const Thumb = memo(function Thumb({ pdfDoc, pageNum, isActive, hasAnnotation, onSelect, queue, wait }) {
   const rowRef = useRef(null);
   const canvasRef = useRef(null);
   const [near, setNear] = useState(false);
@@ -69,7 +69,7 @@ const Thumb = memo(function Thumb({ pdfDoc, pageNum, isActive, hasAnnotation, on
   }, [near]);
 
   useEffect(() => {
-    if (!near) return undefined;
+    if (!near || wait) return undefined; // the page itself is drawn first
     let over = false;
     let task = null;
     const withdraw = queue.add({
@@ -93,7 +93,7 @@ const Thumb = memo(function Thumb({ pdfDoc, pageNum, isActive, hasAnnotation, on
       },
     });
     return () => { over = true; withdraw(); task?.cancel(); };
-  }, [near, pdfDoc, pageNum, queue]);
+  }, [near, pdfDoc, pageNum, queue, wait]);
 
   return (
     <button ref={rowRef} type="button" className="vmx-pdf-thumb" onClick={() => onSelect(pageNum)}

@@ -333,3 +333,11 @@ body.vmx-reading .vmx-main { max-width: 100%; }
   .vmx-tape { transition: opacity 120ms linear; }
   .vmx-tape.is-peeled { transform: rotate(var(--tilt)); }
 }
+
+/* From the tap on a sheet stands where the page will: the wait has the shape of what is coming. */
+.vmx-doc-opening > .vmx-document-loading {
+  box-sizing: border-box; justify-content: center; min-height: min(75vw, 420px); padding: var(--space-6) var(--space-4);
+  background: var(--clr-surface); border-radius: var(--r-sm); box-shadow: 0 1px 6px rgb(0 0 0 / .18);
+}
+.vmx-doc-opening .vmx-motion-loader:not(.is-measured) { width: 118px; height: 47px; }
+.vmx-doc-opening .vmx-motion-loader:not(.is-measured) .vm-loader { transform: scale(.42); }

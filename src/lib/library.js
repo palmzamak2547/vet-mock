@@ -859,20 +859,26 @@ export async function findLibraryDocsFresh(slugs) {
 //
 // Safe to cache because tokens are minted against fixed hour boundaries: a
 // prefetch and the click that follows produce the SAME url, byte for byte.
-// Held for 60 s only — long enough to cover intent-then-tap, far short of the
-// window itself, so nobody is ever handed a link that is about to expire.
-const _urlIntent = new Map(); // slug -> { at: number, p: Promise<string> }
+// A prefetch is held for 60 s, enough to cover intent-then-tap. A link that
+// says how long it lives is held until five minutes before its end, so a deck
+// closed and opened again waits for no mint, and nobody is ever handed a link
+// that is about to expire. Everything is forgotten when the account changes.
+const _urlIntent = new Map(); // slug -> { until: number, p: Promise<string>, epoch?: string }
 const INTENT_TTL_MS = 60_000;
+const LINK_SPARE_MS = 5 * 60_000;
+
+/** A link the server refused is asked for afresh next time. */
+export function forgetDocUrl(doc) { if (doc?.slug) _urlIntent.delete(doc.slug); }
 
 export function prefetchDocUrl(doc) {
   if (doc?.storage_provider === 'google-drive' || doc?.storage_provider === 'external') return;
   if (!doc?.slug) return;
   const hit = _urlIntent.get(doc.slug);
-  if (hit && Date.now() - hit.at < INTENT_TTL_MS) return;
+  if (hit && Date.now() < hit.until) return;
   // A rejected prefetch must not be remembered as the answer — drop it so the
   // real open retries and reports its own error.
   const p = resolveDocUrl(doc).catch((e) => { _urlIntent.delete(doc.slug); throw e; });
-  _urlIntent.set(doc.slug, { at: Date.now(), p });
+  _urlIntent.set(doc.slug, { until: Date.now() + INTENT_TTL_MS, p });
   // Nothing awaits a prefetch; swallow here so it can never surface as an
   // unhandled rejection in a student's console.
   p.catch(() => {});
@@ -906,7 +912,10 @@ export async function resolveDocUrl(doc) {
     return url;
   }
   const hit = doc.slug ? _urlIntent.get(doc.slug) : null;
-  if (hit && hit === intentAtStart && Date.now() - hit.at < INTENT_TTL_MS) return hit.p;
+  // A link kept from an earlier open leads to the network, so it is no answer
+  // offline: there the mint's own failure leads to the copy on this device.
+  const online = typeof navigator === 'undefined' || navigator.onLine !== false;
+  if (hit && hit === intentAtStart && Date.now() < hit.until && (hit.epoch === undefined || (online && hit.epoch === accessEpoch))) return hit.p;
 
   if (doc.storage_provider === 'r2') {
     if (doc.status === 'public') {
@@ -995,16 +1004,21 @@ export async function resolveDocUrl(doc) {
               : 'เปิดไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง',
       );
     }
-    const { url } = await res.json();
+    const { url, expiresIn } = await res.json();
     if (!url) throw new Error('ขอลิงก์ไฟล์ไม่สำเร็จ');
+    const keep = (link) => {
+      const ms = Number(expiresIn) * 1000 - LINK_SPARE_MS;
+      if (doc.slug && !doc.ticket && ms > INTENT_TTL_MS) _urlIntent.set(doc.slug, { until: Date.now() + ms, epoch: accessEpoch, p: Promise.resolve(link) });
+      return link;
+    };
     // `h` is not part of the signed token — it is the content hash the
     // service worker uses as a stable cache key across mint windows, which
     // is what makes "open the same deck again next week, offline on the
     // train" work.
     if (url.startsWith('/api/library-blob?') && doc.sha256_16) {
-      return `${url}&h=${encodeURIComponent(doc.sha256_16)}${accessEpoch ? `&a=${encodeURIComponent(accessEpoch)}` : ''}`;
+      return keep(`${url}&h=${encodeURIComponent(doc.sha256_16)}${accessEpoch ? `&a=${encodeURIComponent(accessEpoch)}` : ''}`);
     }
-    return url;
+    return keep(url);
   }
 
   if (!isSafeStorageKey(doc.storage_key)) {
@@ -1275,12 +1289,14 @@ export function readerPayload(doc, { page = null, returnTarget = null, ticket = 
     page,
     returnTarget,
     resolve: () => resolveDocUrl(ticket ? { ...doc, ticket } : doc),
+    forget: () => forgetDocUrl(doc),
     fileName: `${doc.title}.pdf`,
     mime: doc.mime,
     sha256: doc.sha256_16,
     slug: doc.slug,
     linearized: doc.linearized,
     rangeSupported: doc.range_supported,
+    size: Number(doc.byte_size) || 0,
     title: doc.title,
     subject: doc.subject,
   };

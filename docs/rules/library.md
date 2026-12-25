@@ -13,6 +13,13 @@ Documents, page text, the sync engine and what a student keeps.
 - The sync engine is the atomic RPC `sync_user_data_v2` (cc742166): the re-land branches (sync/reland-0926, claude/sync-atomic-tests-1011, vmu/sync-reland-1011) are retired, and the earlier rejected CAS patch is never applied (rollout boundaries: `docs/data-durability-and-operations.md`). "ใช้ข้อมูลในเครื่อง" keeps what the account gained meanwhile and carries only the old build's own unsent work (archive: Polish sweep release 5.143.0; Night release 5.144.0, the Sync note; Historical release candidate - 2026-10-05).
 - Async work keeps the owner that started it: replay and bank-await capture the original owner before session or navigation writes, and a stale request is consumed without falling back to the next account. FSRS review events are labelled `vetmock-fsrs6-v2` (archive: Released pin recovery; Polish sweep release 5.143.0).
 
+## Opening a document
+
+- Until page one is on screen nothing else uses the line: `src/lib/pdf-range-source.js` asks for both ends of the file, then for what page one names, and starts the whole download only in `settle()`. A new thing the reader needs (another page, a thumbnail, the account's strokes) waits for `firstUp` or runs beside it without being awaited.
+- `scripts/pdf-worker-plugin.mjs` changes one function of the pdf.js worker at build time: page n of a flat list is read at its own place, not after every page before it. A pdf.js update that rewrites that function stops the build on purpose. Import the worker only through `src/lib/load-pdfjs.js`; a second `new URL(...)` to it ships the unchanged file as well.
+- Android gets no link to a PDF's own tab: Chrome shows it wholly grey until the last byte. A shelf card uses `src/components/DocSaveButton.jsx` there. iPhone, iPad and computers keep the tab.
+- Measure on a deck whose pages lie along the whole file (macOS and PowerPoint write them so), not on one whose page list a tool has packed together: the first kind took 15 s where the second took 3.
+
 ## From earlier handoffs
 
 - A prefetched resolver promise inserted during an awaited access check can become its own cache result. Capture the pre-await intent and recheck the current entry; preserve owner/access invalidation. See the library sign-out/prefetch regression.
