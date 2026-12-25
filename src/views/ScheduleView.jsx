@@ -3,7 +3,7 @@ import { useEntryState } from '../hooks/useEntryState.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import {
   CLASS_TIMETABLE, EXAM_SCHEDULE, SEMESTER, examTitle, fmtThaiDate, getTopMilestone, getUpcomingEvents, getUpcomingExams,
-  shortCountdown, examEndMs, termPhase,
+  shortCountdown, examEndMs, termPhase, ACADEMIC_MILESTONES, CAMPUS_EVENTS, bangkokDate, describeMilestone, fmtThaiRange,
 } from '../data/schedule.js';
 import { examTimetable } from '../lib/exam-timetable.js';
 import { scheduleCourseDocs, syllabusDoc, teachingDoc } from '../lib/course-docs.js';
@@ -21,6 +21,11 @@ import BackBar from '../components/BackBar.jsx';
 import FeatureTip from '../components/FeatureTip.jsx';
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
 import { importFresh, isChunkLoadError } from '../lib/chunk-error.js';
+import { dayMarks, nearestDay } from '../lib/schedule-month.js';
+import MonthCalendar from '../components/MonthCalendar.jsx';
+import CourseMark from '../components/CourseMark.jsx';
+import NavIcon from '../components/NavIcon.jsx';
+import '../styles-charts.css';
 import '../styles-schedule.css';
 
 // The page, top to bottom (styles-schedule.css):
@@ -86,7 +91,7 @@ function SheetFailure({ error, repeated, onRetry, what = 'ตารางสอ�
 // What a tap opened is brought into view when part of it would sit under the
 // bottom bar: as little movement as shows it, and none when it already fits
 // (the stylesheet keeps the row clear of the bar).
-function Fold({ title, sub, subClass = '', note, children }) {
+function Fold({ icon, title, sub, subClass = '', note, children }) {
   // Kept with the history entry: the sheets inside open pages of their own, and Back found the row folded.
   const [open, setOpen] = useEntryState(`fold:${title} ${sub || ''}`, false);
   const row = useRef(null);
@@ -102,6 +107,7 @@ function Fold({ title, sub, subClass = '', note, children }) {
       <summary>
         {/* The row is a span of its own: older WebKit lays a flex summary out as a block. */}
         <span className="vmx-sched-fold-row">
+          <NavIcon name={icon} size={20} />
           <span className="vmx-sched-fold-title">
             {title}
             {sub && <span className={`vmx-sched-fold-sub${subClass}`}>{sub}</span>}
@@ -231,6 +237,8 @@ export default function ScheduleView({ goHome, setSubject, setTopic, setMode, se
       {exam.location && <>, <span className="vmx-sched-nowrap">{exam.location}</span></>}
     </>
   );
+  // Under its own day in the calendar a paper needs the hours and the room only.
+  const whereOnly = (exam) => <>{exam.time}{exam.location && <>, <span className="vmx-sched-nowrap">{exam.location}</span></>}</>;
   // What a row holds beyond its date and place. Older entries carry a
   // hand-written content outline, a remark or a link to shared past papers;
   // the officially published rows do not, so every part stays optional. A
@@ -268,8 +276,6 @@ export default function ScheduleView({ goHome, setSubject, setTopic, setMode, se
     const near = shortCountdown(exam);
     return { near: !!near, text: near ? near.text : exam.daysLeft === 0 ? 'วันนี้' : `อีก ${exam.daysLeft} วัน` };
   };
-  const paperLabel = (exam, withTerm) => `${examTitle(exam)}${withTerm && exam.term ? ` ${EXAM_SCOPE_LABEL[exam.term]}` : ''}`;
-
   // The next paper: the one card, and its button is the page's only filled one.
   const paperCard = (exam) => {
     const phase = examPhase(exam);
@@ -284,6 +290,7 @@ export default function ScheduleView({ goHome, setSubject, setTopic, setMode, se
             <p className={`vmx-sched-left${left.near ? ' is-near' : ''}`}>{left.text}</p>
             {extras(exam, false)}
           </div>
+          <CourseMark subjectId={exam.subject} size={64} />
         </div>
         {hasContent(exam.subject, phase) ? (
           <button type="button" className="vmx-btn vmx-btn-primary vmx-sched-go" onClick={() => openSubject(exam.subject, phase)}>
@@ -295,30 +302,86 @@ export default function ScheduleView({ goHome, setSubject, setTopic, setMode, se
       </article>
     );
   };
-  // Every other paper: one row. A past paper keeps full ink (it used to fade
-  // to half opacity, under the contrast floor) and sits behind its own row.
-  const paperRow = (exam) => {
+  // Any other paper: one row, in the list of the ones left, under a day of the calendar, or among the ones sat.
+  // A past paper keeps full ink (it used to fade to half opacity, under the contrast floor) and starts nothing.
+  const paperRow = (exam, { dated = true } = {}) => {
     const isPast = isOver(exam);
     const left = isPast ? null : timeLeft(exam);
+    const phase = examPhase(exam);
     return (
-      <li key={exam.id} className={`vmx-exam-card vmx-sched-row${isPast ? ' is-past' : ''}`}>
-        {dateLeaf(exam)}
+      <li key={exam.id} className={`vmx-sched-row${isPast ? ' is-past' : ''}`}>
+        {dated ? dateLeaf(exam) : <CourseMark subjectId={exam.subject} size={44} />}
         <div className="vmx-sched-row-main">
           <span className="vmx-sched-row-top">
             <span className="vmx-sched-row-title">{examTitle(exam)}</span>
             {left && <span className={`vmx-sched-row-left${left.near ? ' is-near' : ''}`}>{left.text}</span>}
           </span>
-          <p className="vmx-sched-row-meta">{whenWhere(exam)}</p>
+          <p className="vmx-sched-row-meta">{dated ? whenWhere(exam) : whereOnly(exam)}</p>
           {extras(exam, isPast)}
+        </div>
+        {!isPast && hasContent(exam.subject, phase) && (
+          <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm vmx-sched-go" onClick={() => openSubject(exam.subject, phase)}
+            aria-label={`${hasQuestions(exam.subject, phase) ? 'ฝึกข้อสอบ' : 'อ่านสรุป'} ${examTitle(exam)}`}>
+            {hasQuestions(exam.subject, phase) ? 'ฝึก' : 'อ่าน'}
+          </button>
+        )}
+      </li>
+    );
+  };
+  // A registrar's window under its day: its name, its dates, and how long is left of it.
+  const windowRow = (raw) => {
+    const m = describeMilestone(raw);
+    const state = m.past ? 'ปิดแล้ว'
+      : m.active ? (m.daysLeftToEnd === 0 ? 'วันสุดท้ายวันนี้' : `เหลืออีก ${m.daysLeftToEnd} วัน`)
+        : m.daysLeft === 0 ? 'เริ่มวันนี้' : `เริ่มในอีก ${m.daysLeft} วัน`;
+    return (
+      <li key={m.id} className="vmx-sched-row vmx-sched-window">
+        <span className="vmx-sched-window-mark" aria-hidden="true"><NavIcon name={m.kind === 'payment' ? 'finish' : 'calendar'} size={22} /></span>
+        <div className="vmx-sched-row-main">
+          <span className="vmx-sched-row-title">{m.shortTh}</span>
+          <p className="vmx-sched-row-meta">{fmtThaiRange(m.start, m.end)}{m.endTimeTh && !m.past ? `, ${m.endTimeTh}` : ''}</p>
+          <span className={`vmx-sched-row-left${m.active && m.daysLeftToEnd === 0 ? ' is-near' : ''}`}>{state}</span>
         </div>
       </li>
     );
   };
+  const eventRow = (e) => (
+    <li key={e.id} className="vmx-sched-row">
+      <span className="vmx-sched-window-mark" aria-hidden="true"><NavIcon name="users" size={22} /></span>
+      <div className="vmx-sched-row-main">
+        <span className="vmx-sched-row-title">{e.titleTh}</span>
+        <p className="vmx-sched-row-meta">{e.start}-{e.end}, {e.location}</p>
+      </div>
+    </li>
+  );
 
-  // The other papers a tap can start: one button each, named by its course
-  // (and by its paper when the list holds two papers of one course).
-  const pickable = rest.filter((exam) => hasContent(exam.subject, examPhase(exam)));
-  const twoTerms = new Set(upcoming.map((exam) => exam.term)).size > 1;
+  // The month: every paper on its day, the registrar's windows, the announced events.
+  const today = bangkokDate();
+  const days = dayMarks({
+    exams: allExams, milestones: ACADEMIC_MILESTONES,
+    events: CAMPUS_EVENTS.filter((e) => !e.audienceYears || e.audienceYears.includes(Number(selectedYear))),
+  });
+  const calendar = (
+    <MonthCalendar
+      key={selectedYear}
+      days={days}
+      today={today}
+      // With a paper ahead its card already stands above; with none, the nearest day says what comes next.
+      openOn={next ? null : nearestDay(days, today)}
+      startOn={next?.date}
+      isOver={isOver}
+      renderDay={(ymd, marks) => (
+        <>
+          <p className="vmx-sched-label">{fmtThaiDate(ymd).split(' ').slice(0, 3).join(' ')}{ymd === today && <>{' '}<span className="vmx-sched-tag">วันนี้</span></>}</p>
+          <ul className="vmx-sched-rows">
+            {marks.exams.map((exam) => paperRow(exam, { dated: false }))}
+            {marks.events.map(eventRow)}
+            {[...marks.last, ...marks.windows].map(windowRow)}
+          </ul>
+        </>
+      )}
+    />
+  );
 
   const inClassWeek = termPhase().phase === 'classes';
   const week = (
@@ -354,24 +417,15 @@ export default function ScheduleView({ goHome, setSubject, setTopic, setMode, se
       </div>
 
       <div className="vmx-sched">
+       <div className="vmx-sched-main">
         {/* วันนี้เรียนอะไร — the question students open this page for */}
         {inClassWeek && week}
 
         {allExams.length > 0 && (
           <section className="vmx-sched-papers" aria-labelledby="vmx-sched-papers-title">
             <p className="vmx-sched-label" id="vmx-sched-papers-title">{`ตารางสอบ${EXAM_SCOPE_LABEL[next?.term] || ''}`}</p>
-            {next ? paperCard(next) : <p className="vmx-sched-done">สอบครบทุกวิชาในตารางแล้ว</p>}
+            {next ? paperCard(next) : <p className="vmx-sched-done"><NavIcon name="check" size={20} /><span>สอบครบทุกวิชาในตารางแล้ว</span></p>}
             {upcoming.some((e) => hasQuestions(e.subject, examPhase(e))) && <FeatureTip id="schedule" />}
-            {rest.length > 0 && (
-              <ul className="vmx-sched-rows">
-                {rest.map((exam, i) => [
-                  exam.term && exam.term !== (i === 0 ? next.term : rest[i - 1].term)
-                    ? <li key={`${exam.id}-paper`} className="vmx-sched-subhead">{`ตารางสอบ${EXAM_SCOPE_LABEL[exam.term]}`}</li>
-                    : null,
-                  paperRow(exam),
-                ])}
-              </ul>
-            )}
           </section>
         )}
 
@@ -385,40 +439,42 @@ export default function ScheduleView({ goHome, setSubject, setTopic, setMode, se
           </p>
         )}
 
+        {calendar}
+       </div>
+
+       <div className="vmx-sched-side">
         <div className="vmx-sched-more">
-          {pickable.length > 0 && (
-            <Fold title="ฝึกวิชาอื่น" note={`${pickable.length} วิชา`}>
-              <div className="vmx-sched-pick">
-                {pickable.map((exam) => {
-                  const phase = examPhase(exam);
-                  return (
-                    <button key={exam.id} type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm vmx-sched-go" onClick={() => openSubject(exam.subject, phase)}>
-                      {paperLabel(exam, twoTerms)}{hasQuestions(exam.subject, phase) ? '' : ' (อ่านสรุป)'}
-                    </button>
-                  );
-                })}
-              </div>
+          {rest.length > 0 && (
+            <Fold icon="exam" title="วิชาที่เหลือ" note={`${rest.length} วิชา`}>
+              <ul className="vmx-sched-rows">
+                {rest.map((exam, i) => [
+                  exam.term && exam.term !== (i === 0 ? next.term : rest[i - 1].term)
+                    ? <li key={`${exam.id}-paper`} className="vmx-sched-subhead">{`ตารางสอบ${EXAM_SCOPE_LABEL[exam.term]}`}</li>
+                    : null,
+                  paperRow(exam),
+                ])}
+              </ul>
             </Fold>
           )}
           {allExams.length > 0 && (
-            <Fold title="ใส่ตารางสอบในปฏิทินของคุณ" sub="Google, Apple, Outlook">
+            <Fold icon="calendar" title="ใส่ตารางสอบในปฏิทินของคุณ" sub="Google, Apple, Outlook">
               <Suspense fallback={null}><CalendarFollow year={selectedYear} /></Suspense>
             </Fold>
           )}
           {allExams.length > 0 && (
-            <button type="button" className="vmx-sched-act" onClick={openSheet}>ดาวน์โหลดตารางสอบ</button>
+            <button type="button" className="vmx-sched-act" onClick={openSheet}><NavIcon name="install" size={20} />ดาวน์โหลดตารางสอบ</button>
           )}
           {sheetSlot('exams')}
           {past.length > 0 && (
-            <Fold title="สอบที่ผ่านแล้ว" note={`${past.length} วิชา`}>
-              <ul className="vmx-sched-rows">{past.map(paperRow)}</ul>
+            <Fold icon="check" title="สอบที่ผ่านแล้ว" note={`${past.length} วิชา`}>
+              <ul className="vmx-sched-rows">{past.map((exam) => paperRow(exam))}</ul>
             </Fold>
           )}
           {docTerms.map(({ term, label, courses }) => {
             const termLabel = docTerms.length > 1 || term !== SEMESTER.id ? label : '';
             return (
               <section key={term} aria-label={`ประมวลรายวิชาและตารางสอน ปี ${selectedYear}${termLabel ? ` ${termLabel}` : ''}`}>
-                <Fold title="ประมวลรายวิชาและตารางสอน" sub={termLabel} note={`${courses.length} วิชา`}>
+                <Fold icon="files" title="ประมวลรายวิชาและตารางสอน" sub={termLabel} note={`${courses.length} วิชา`}>
                   <p className="vmx-sched-fold-lede">ฉบับอ่านง่าย เปิดแล้วดาวน์โหลดเป็น PDF หรือรูปได้</p>
                   {sheetSlot(term)}
                   <ul className="vmx-sched-docs">
@@ -442,7 +498,7 @@ export default function ScheduleView({ goHome, setSubject, setTopic, setMode, se
               </section>
             );
           })}
-          <Fold title="ปฏิทินลงทะเบียนและชำระเงิน" sub={calendarLine} subClass={lastDay ? ' is-last-day' : ''}>
+          <Fold icon="pin" title="ปฏิทินลงทะเบียนและชำระเงิน" sub={calendarLine} subClass={lastDay ? ' is-last-day' : ''}>
             <AcademicCalendar year={selectedYear} />
           </Fold>
         </div>
@@ -455,6 +511,7 @@ export default function ScheduleView({ goHome, setSubject, setTopic, setMode, se
             <button type="button" className="vmx-inline-action vmx-schedule-report" onClick={() => setView('feedback')}>แจ้งข้อมูลผิด</button>
           </p>
         )}
+       </div>
       </div>
     </>
   );

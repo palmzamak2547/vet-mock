@@ -51,5 +51,7 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 | The questions of a set, or their number | `buildExamPool` (`src/lib/exam-pool.js`) | A number beside a button comes from the pool the button opens |
 | An error in Thai | `src/lib/errors.js` | Never the parser's or the server's own words |
 | A feature that is not ready for everyone | `src/lib/flags.js` | Never guards data or a permission |
+| A month with something on its days | `src/components/MonthCalendar.jsx`, days from `src/lib/schedule-month.js` | Only a day that holds something is a button; the page draws what a day opens |
+| How a finished set went | `src/components/SetSeen.jsx` (`SetMap`, `TopicScores`) | A cell per question, a bar per topic; styles stay in `src/styles.css` (the results page has no sheet of its own) |
 | A page's address | `src/lib/view-route.js` | A new page also takes a row in `scripts/lib/screens.mjs` |
 | A new environment variable | `scripts/lib/env-list.mjs` | It writes `docs/ENV.md` and `.env.example` |

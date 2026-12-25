@@ -6782,7 +6782,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 /* The month in Thai (พ.ย.), not "NOV" in the mono face. */
 .vmx-exam-date-month { font-size: var(--text-sm); font-weight: 600; color: var(--clr-ink-soft); }
 .vmx-exam-date-day { font-family: var(--vmx-display); font-weight: 700; font-size: 32px; line-height: 1; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
-.vmx-exam-card.is-past { background: var(--clr-surface-2); box-shadow: none; }
 .vmx-exam-link { display: inline-flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-3); font-size: var(--text-sm); }
 .vmx-schedule-report { display: inline-flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-1); }
 @media (max-width: 420px) {
