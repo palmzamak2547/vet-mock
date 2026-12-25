@@ -468,7 +468,7 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
           data-cut-axis={specimen.clinicViews && cut > 0 ? cutAxis : undefined}
           data-cut-side={specimen.clinicViews && cut > 0 && cutSide === -1 ? 'flipped' : undefined}
           data-camera-view={clinicView || undefined}
-          data-shown={visibleIds.length}
+          data-parts-shown={visibleIds.length}
         >
           <div className={`vmx-atlas-posters${comparison ? ' is-comparing' : ''}`}>
             {[specimen, comparison].filter(Boolean).map((item, index) => (

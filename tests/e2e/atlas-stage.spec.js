@@ -36,6 +36,12 @@ test('the model has the whole screen, and nothing lies over the part the camera 
     for (const mode of MODES) {
       await page.getByRole('group', { name: 'โหมด Atlas' }).getByRole('button', { name: mode, exact: true }).click();
       await expect(page.locator('.vmx-atlas-view')).toHaveClass(new RegExp(`is-${['explore', 'compare', 'recall', 'find'][MODES.indexOf(mode)]}`));
+      if (mode === 'สำรวจ') {
+        // The list as it stands when the page is opened at this size: a sheet that waits on a phone, a column beside the model elsewhere.
+        const list = page.getByRole('button', { name: 'ชิ้นส่วน', exact: true });
+        const open = width >= 760;
+        if (await list.getAttribute('aria-expanded') !== String(open)) await list.click();
+      }
       if (mode === 'เปรียบเทียบ') continue; // two panes: "comparison keeps two usable panes"
       await expect.poll(async () => { const { over, cut, stage } = await stageOf(page); return { over, cut, stage }; }, { message: `${width}x${height} ${mode}` })
         .toEqual({ over: [], cut: [], stage: [0, 0, 0, 0] });
@@ -47,12 +53,12 @@ test('the model has the whole screen, and nothing lies over the part the camera 
 test('the slider peels the dog from the skin to the organs, and the list follows', async ({ page }) => {
   await page.goto('/app/atlas');
   await atlasReady(page, 45_000);
-  const shown = page.locator('[data-shown]');
-  await expect(shown).toHaveAttribute('data-shown', '30');
+  const shown = page.locator('[data-parts-shown]');
+  await expect(shown).toHaveAttribute('data-parts-shown', '30');
   const stops = page.getByRole('group', { name: 'ชั้นที่อยู่บนสุด' });
   for (const [stop, count] of [['ผิวหนัง', 32], ['กล้ามเนื้อ', 31], ['กระดูก', 30], ['อวัยวะ', 29]]) {
     await stops.getByRole('button', { name: stop, exact: true }).click();
-    await expect(shown).toHaveAttribute('data-shown', String(count));
+    await expect(shown).toHaveAttribute('data-parts-shown', String(count));
     await expect(stops.getByRole('button', { name: stop, exact: true })).toHaveAttribute('aria-pressed', 'true');
   }
   await openParts(page);

@@ -31,7 +31,7 @@ test('direct link, search, selection, visibility and recall work together', asyn
   await expect(page.getByRole('heading', { name: 'ชิ้นนี้ชื่ออะไร?', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Basisphenoid', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'คืนมุมมองเริ่มต้น', exact: true }).click();
-  await expect(page.locator('[data-shown]')).toHaveAttribute('data-shown', '1');
+  await expect(page.locator('[data-parts-shown]')).toHaveAttribute('data-parts-shown', '1');
   await page.getByRole('button', { name: 'แสดงคำตอบ', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Basisphenoid', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'ชิ้นถัดไป', exact: true }).click();
