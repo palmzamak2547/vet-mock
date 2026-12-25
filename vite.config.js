@@ -135,7 +135,7 @@ export default defineConfig({
           if (/src\/lib\/share-card\/(kit|fonts|share)\.js/.test(id)) return 'share-kit'
           if (id.includes('src/lib/canvas-wrap.js')) return 'canvas-wrap'
           if (id.includes('src/lib/share-card/palettes.js')) return 'text-helpers'
-          if (/src\/(lib\/(api-auth|install-guide|practice-ladder|review-jump|first-tip|family\/hand-file)\.js|components\/DecideLines\.jsx)/.test(id)) return 'view-helpers'
+          if (/src\/(lib\/(api-auth|install-guide|line-liff|practice-ladder|review-jump|first-tip|family\/hand-file)\.js|components\/DecideLines\.jsx)/.test(id)) return 'view-helpers'
           // The student's own cards, two kinds of them: Home counts both and the review draws both. What they store with is
           // named too, else it would come along and every page that keeps something on the device would fetch the cards.
           if (/src\/lib\/(user-flashcards|image-occlusion|cloze)\.js/.test(id)) return 'own-cards'

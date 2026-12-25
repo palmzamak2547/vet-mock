@@ -1,15 +1,9 @@
-/* Charts of the student's own numbers (components/charts), and the course pictures that stand beside them. Loaded
-   with the views that draw one, never on the first visit. Their colours and the ring stand in styles.css: Home draws both. */
+/* Charts of the student's own numbers (components/charts). Loaded with the views that draw one, never on the first
+   visit. Their colours and the ring stand in styles.css: Home draws both. */
 :root {
-  /* Set on the mark itself by the piece that draws it. */
-  --mark: 44px; --share: 0; --tall: 0;
+  /* Set on a bar itself by the piece that draws it. */
+  --share: 0; --tall: 0;
 }
-
-/* The course's picture */
-.vmx-course-mark { display: grid; place-items: center; flex: none; width: var(--mark); height: var(--mark); border-radius: 50%; overflow: hidden; background: var(--subject-paper, var(--clr-surface-2)); color: var(--clr-ink-soft); }
-.vmx-course-mark img { width: 88%; height: 88%; object-fit: contain; }
-[data-theme="dark"] .vmx-course-mark { background: color-mix(in srgb, var(--subject-paper, var(--clr-surface-2)) 14%, var(--clr-surface-2)); }
-[data-theme="dark"] .vmx-course-mark img { filter: invert(1) hue-rotate(180deg); }
 
 /* Seven days */
 .vmx-week-days { display: grid; grid-template-columns: repeat(7, 1fr); }

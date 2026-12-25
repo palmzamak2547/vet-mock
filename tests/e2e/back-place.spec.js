@@ -68,7 +68,7 @@ async function leave(page) {
 
 const PAGES = [
   { path: '/wiki', open: (m) => m.getByRole('button', { name: /^อายุรศาสตร์สุกร/ }) },
-  { path: '/app/schedule', open: (m) => m.locator('.vmx-sched-fold > summary').last() },
+  { path: '/app/schedule', open: (m) => m.locator('.vmx-sched-fold > summary').filter({ hasText: 'ประมวลรายวิชาและตารางสอน' }).last() },
   { path: '/app/videos', open: (m) => m.getByRole('button', { name: /วิชาปีอื่น/ }), share: 0.3 },
   { path: '/app/faculty' },
   { path: '/app/reading' },
