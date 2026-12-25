@@ -110,7 +110,7 @@ test('UI-14: the topic card draws the warning sign for a caveat only, and a neut
 });
 
 test('UI-14: a neutral note reads upright at 14px (the Thai floor); a caveat reads in full ink', () => {
-  const css = read('src/styles.css');
+  const css = read('src/styles-topic.css');
   const rule = css.match(/\n\.vmx-topic-note \{([^}]*)\}/)?.[1];
   assert.ok(rule, '.vmx-topic-note moved');
   assert.match(rule, /font-size: 14px;/);

@@ -219,6 +219,5 @@ test('the seven days are a chart to touch: a day says its right and wrong, and a
   const course = page.locator('.vmx-prog-courses .vmx-prog-rows button').first();
   const name = await course.locator('.vmx-prog-name').innerText();
   await course.click();
-  await expect(page.getByRole('heading', { level: 1, name: 'เลือกหัวข้อ', exact: true })).toBeVisible();
-  await expect(page.locator('.vmx-hero')).toContainText(name);
+  await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
 });

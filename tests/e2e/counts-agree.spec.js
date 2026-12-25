@@ -40,7 +40,7 @@ for (const phase of ['1-mid', '1-final']) {
     expect(onCard, 'the subject card prints a count').toBeGreaterThan(0);
 
     await card.click();
-    await expect(page.getByRole('heading', { level: 1, name: /เลือก.*หัวข้อ/ })).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('.vmx-topic-hero h1')).toBeVisible({ timeout: 20000 });
 
     const allTopics = page.locator('.vmx-subject-card', { hasText: 'รวมทุกหัวข้อ' }).first();
     await expect(allTopics).toBeVisible();
@@ -75,7 +75,7 @@ async function openFromSearch(page, query) {
   const onCard = num((await card.innerText()).match(/(\d[\d,]*)\s*ข้อ/)?.[1]);
   expect(onCard, 'the search card prints a count').toBeGreaterThan(0);
   await card.click();
-  await expect(page.getByRole('heading', { level: 1, name: /เลือก.*หัวข้อ/ })).toBeVisible({ timeout: 20000 });
+  await expect(page.locator('.vmx-topic-hero h1')).toBeVisible({ timeout: 20000 });
   return onCard;
 }
 
@@ -161,11 +161,11 @@ test('another year\'s course opened offline gets its count once the network is b
 // (a reload would drop it), so an offline step only lacks the banks.
 async function warmViews(page) {
   await page.locator('.vmx-subject-card', { hasText: /\d+\s*ข้อ/ }).first().click();
-  await expect(page.getByRole('heading', { level: 1, name: /เลือก.*หัวข้อ/ })).toBeVisible({ timeout: 20000 });
+  await expect(page.locator('.vmx-topic-hero h1')).toBeVisible({ timeout: 20000 });
   await page.locator('.vmx-subject-card', { hasText: 'รวมทุกหัวข้อ' }).first().click();
   await expect(page.locator('#vmx-config-count-help')).toContainText(/มี [\d,]+ ข้อในชุดนี้/, { timeout: 20000 });
   await page.locator('.vmx-back-bar').getByRole('button').first().click();
-  await expect(page.getByRole('heading', { level: 1, name: /เลือก.*หัวข้อ/ })).toBeVisible({ timeout: 20000 });
+  await expect(page.locator('.vmx-topic-hero h1')).toBeVisible({ timeout: 20000 });
   await page.locator('.vmx-back-bar').getByRole('button', { name: /หน้าแรก/ }).first().click();
   await expect(page.locator('.vmx-subject-grid')).toBeVisible({ timeout: 20000 });
   await page.getByRole('button', { name: /^ค้นหา/ }).filter({ visible: true }).first().click();
@@ -304,7 +304,7 @@ test('a bank load that fails as the app opens is tried again', async ({ page, co
   ));
   await open(page, context, { year: 5, phase: '1-final' });
   await page.locator('.vmx-subject-card', { hasText: /\d+\s*ข้อ/ }).first().click();
-  await expect(page.getByRole('heading', { level: 1, name: /เลือก.*หัวข้อ/ })).toBeVisible({ timeout: 20000 });
+  await expect(page.locator('.vmx-topic-hero h1')).toBeVisible({ timeout: 20000 });
   await page.locator('.vmx-subject-card', { hasText: 'รวมทุกหัวข้อ' }).first().click();
   await expect(page.locator('#vmx-config-count-help')).toContainText(/มี [\d,]+ ข้อในชุดนี้/, { timeout: 30000 });
   expect(aborted, 'a boot bank request was failed').toBeGreaterThan(0);

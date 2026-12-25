@@ -1,7 +1,7 @@
 /* The stage is shared with standalone Atlas. The page, reading and floating
    materials below use the same palette and a single hairline. */
 :root[data-design="glass"] :is(
-  .vmx-card, .vmx-mode-card, .vmx-subject-card, .vmx-topic-card, .vmx-topic-progress,
+  .vmx-card, .vmx-mode-card, .vmx-subject-card, .vmx-topic-card,
   .vmx-quick-tile, .vmx-welcome-banner, .vmx-countdown, .vmx-next-actions, .vmx-next-ladder,
   .vmx-state-panel, .vmx-access-state, .vmx-config-panel, .vmx-decide, .vmx-paper-empty, .vmx-stat-card, .vmx-dash-card,
   .vmx-changelog-notice, .vmx-companion-card, .vmx-weakspots, .vmx-omni-card,
