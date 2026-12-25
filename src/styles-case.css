@@ -74,7 +74,9 @@
 .vmx-case-surface.is-sheet { padding: 0; font-size: inherit; line-height: inherit; }
 .vmx-case-sheet-col.is-writing .vmx-case-surface { touch-action: none; }
 
-.vmx-case-part { margin-top: 28px; padding-left: 16px; border-left: 3px solid var(--clr-ocean); }
+/* 19 px on the left whatever marks the part: the pen's lines are kept by their place on this sheet. */
+.vmx-case-part { position: relative; margin-top: 28px; padding-left: 19px; }
+.vmx-case-part::before { content: ""; position: absolute; left: 1px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--clr-ocean); }
 .vmx-case-part-label { margin: 0 0 6px; font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--clr-ocean-text); }
 .vmx-case-part-body { white-space: normal; }
 .vmx-case-figure { margin-top: 20px; }

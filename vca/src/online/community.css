@@ -126,7 +126,7 @@ a.post-card:active { transform: translateY(0) scale(.995); }
 .cmt-who:hover .byline-name { text-decoration: underline; text-underline-offset: 3px; }
 .cmt-body { display: grid; gap: 10px; margin-top: 6px; font-size: 15.5px; line-height: 1.75; overflow-wrap: anywhere; }
 .cmt-acts { display: flex; flex-wrap: wrap; gap: 2px; margin: 6px 0 0 -10px; }
-.cmt-replies { margin-left: 44px; padding-left: 14px; border-left: 2px solid var(--line); }
+.cmt-replies { margin-left: 44px; padding-left: 14px; border-left: 1px solid var(--line); }
 .cmt-child { padding-top: 10px; }
 
 .composer {

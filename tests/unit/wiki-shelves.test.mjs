@@ -12,9 +12,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadModule, mount, settle, findAll, textOf } from '../helpers/fake-react.mjs';
 import { SHELF_TOTALS, SHELF_SUBJECTS } from '../../src/lib/vetwiki/shelf.generated.js';
+import { thaiDay } from '../../src/lib/vetwiki/thai-day.js';
 import { SUBJECTS } from '../../src/data/curriculum.js';
 
-const { default: WikiShelves, WikiFeatured, spineSize, spineLabel, spineFontSize, thaiDay } = await loadModule('src/components/WikiShelves.jsx', { stubs: [
+const { default: WikiShelves, WikiFeatured, spineSize, spineLabel, spineFontSize } = await loadModule('src/components/WikiShelves.jsx', { stubs: [
   { match: '(^|/)Mochi\\.jsx$', contents: 'export default () => null;' },
 ] });
 
@@ -103,6 +104,9 @@ test('the index opens on the shelves: every subject a volume, no library counts,
   const { default: KnowledgeView } = await loadModule('src/views/KnowledgeView.jsx', { stubs: [
     { match: '\\.css$', contents: '' },
     { match: 'Mochi\\.jsx$', contents: 'export default () => null;' },
+    // The shelves are a file of their own: here they are at once, and every other late piece draws nothing.
+    { match: '/lazy-retry\\.js$', contents: `import WikiShelves, { WikiFeatured } from '${new URL('../../src/components/WikiShelves.jsx', import.meta.url).pathname}';
+      export const lazyWithRetry = (load, pick) => Object.assign(/loadShelves|WikiShelves/.test(load.name + load) ? (pick ? pick({ default: WikiShelves, WikiFeatured }).default : WikiShelves) : () => null, { prefetch() {} });` },
     { match: '/components/(FeatureTip|ReadingEffects|ReportConcern|SlideFigures|ConflictNote|StatePanel|OptionalFeature)\\.jsx$',
       contents: 'export default (p) => (p && p.children) || null;' },
   ] });

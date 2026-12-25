@@ -171,6 +171,7 @@
     "lint:question-tables": "node scripts/lint-question-tables.mjs",
     "regen:source-line": "node scripts/lint-source-line.mjs --write",
     "lint:flag-severity": "node scripts/lint-flag-severity.mjs",
+    "lint:side-edges": "node scripts/lint-side-edges.mjs",
     "lint:option-letters": "node scripts/lint-option-letters.mjs"
   },
   "browserslist": [

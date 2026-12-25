@@ -680,7 +680,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
       </div>
 
       {subjectMeta?.examFormat && (
-        <ExamFormatBanner format={subjectMeta.examFormat} accent={subjectMeta.color} />
+        <ExamFormatBanner format={subjectMeta.examFormat} />
       )}
 
       {/* VCA-only: extra mock exam preset row (Quick 25 / Mock 100 / Marathon 200).
@@ -1172,7 +1172,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
 // Weighting, cutoffs and where they came from are bookkeeping a student reads
 // once, so they sit closed (5.226; they were also a chip on 12 of 19 cards in
 // the subject picker until then).
-function ExamFormatBanner({ format, accent }) {
+function ExamFormatBanner({ format }) {
   const items = [];
   if (announced(format.weight)) items.push({ k: 'สัดส่วนวิชา', v: announced(format.weight) });
   if (format.perSession) items.push({ k: 'จำนวนข้อ', v: format.perSession });
@@ -1183,7 +1183,6 @@ function ExamFormatBanner({ format, accent }) {
     <details className="vmx-exam-format" style={{
       padding: '4px 18px',
       borderRadius: 12,
-      borderLeft: `4px solid ${accent || 'var(--clr-ink)'}`,
       background: 'var(--clr-surface)',
       border: '1px solid var(--clr-border)',
       marginBottom: 20,

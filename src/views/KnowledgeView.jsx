@@ -61,7 +61,7 @@ import { useModalFocus } from '../hooks/useModalFocus.js';
 import StatePanel from '../components/StatePanel.jsx';
 import Mochi from '../components/Mochi.jsx';
 import { useBackInBar } from '../hooks/useBackInBar.js';
-import WikiShelves, { WikiFeatured, thaiDay } from '../components/WikiShelves.jsx';
+import { thaiDay } from '../lib/vetwiki/thai-day.js';
 // Bundled, not lazy: small, and a separate chunk left the tap waiting on a
 // cold first load (7 s in Firefox while the index's other chunks loaded).
 import { Q_COUNTS_BY_TOPIC } from '../data/q-counts.js';
@@ -80,6 +80,11 @@ import CourseMark from '../components/CourseMark.jsx';
 // lost on a weak signal comes back under a second address, and a file that asked for the first would stay lost.
 let Evidence = null;
 const loadEvidence = async () => { Evidence ??= await import('../components/WikiEvidence.jsx'); };
+// The index alone draws its shelves. src/app/lazy-views.js asks for them side by side with this file when the page is
+// not an article, and an open article asks for them once it is drawn.
+const loadShelves = () => import('../components/WikiShelves.jsx');
+const WikiShelves = lazyWithRetry(loadShelves);
+const WikiFeatured = lazyWithRetry(loadShelves, (m) => ({ default: m?.WikiFeatured }));
 const ConflictNote = lazyWithRetry(() => import('../components/ConflictNote.jsx'));
 // The card kit, the bookplate and Mochi load only when a card is asked for.
 // With the library's catalogue behind it: an article asks for it, the index of the wiki does not.
@@ -1143,6 +1148,11 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
   const hasToc = sections.length > 2;
   // The bar's way back from an article is the book it came from; the crumbs say the same on the page.
   useBackInBar('VetWiki', onBackToIndex);
+  // By the time a reader goes back to the index, its shelves are here.
+  useEffect(() => {
+    const t = setTimeout(() => WikiShelves.prefetch(), 2500);
+    return () => clearTimeout(t);
+  }, []);
 
   return (
     <div className="vmx-view vw vw-article">

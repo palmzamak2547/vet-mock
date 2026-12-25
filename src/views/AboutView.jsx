@@ -188,8 +188,7 @@ export default function AboutView({ goHome, setView, onOpenTour }) {
           if (!src) return null;
           return (
             <div key={s.id} style={{
-              marginBottom: 14, paddingLeft: 12,
-              borderLeft: `3px solid ${s.color}`,
+              marginBottom: 14,
             }}>
               <div style={{ fontFamily: 'var(--vmx-display)', fontWeight: 600, fontSize: 15, marginBottom: 4 }}>
                 {s.name}

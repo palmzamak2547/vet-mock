@@ -1582,7 +1582,6 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
                         cursor: 'pointer',
                         borderRadius: 8,
                         background: active ? 'var(--clr-rose-soft)' : 'transparent',
-                        borderLeft: active ? '3px solid var(--clr-rose)' : '3px solid transparent',
                         transition: 'background 0.12s',
                       }}
                       onMouseEnter={(e) => { if (!active) e.currentTarget.style.background = 'var(--clr-bg)'; }}

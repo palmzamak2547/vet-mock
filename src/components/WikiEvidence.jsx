@@ -19,6 +19,7 @@ import { SOURCE_KIND, sourceChipLabel, citationParts, citationText } from '../li
 import { motionIsReduced } from '../lib/motion-preferences.js';
 import NavIcon, { CloseButton } from './NavIcon.jsx';
 import SourceMark from './SourceMark.jsx';
+import '../styles-wiki-article.css';
 
 // The article's numbering and history, for KnowledgeView: they live with the sources, not with the index.
 export { articleCitations, citationRest, citationText, reviewHistory } from '../lib/vetwiki/cite.js';

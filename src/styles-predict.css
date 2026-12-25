@@ -292,7 +292,8 @@ button.vmx-predict-file:active { transform: scale(0.985); }
 .vmx-predict-why > p { margin: 0 0 12px; }
 .vmx-predict-why > ol { display: grid; gap: 16px; margin: 0 0 10px; padding: 0; list-style: none; }
 .vmx-predict .vmx-predict-why li { margin-bottom: 0; }
-.vmx-predict-why > ol > li { padding-left: 12px; border-left: 3px solid var(--tone, var(--clr-sage)); }
+.vmx-predict-why > ol > li { position: relative; padding-left: 20px; }
+.vmx-predict-why > ol > li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 10px; height: 10px; border-radius: 50%; background: var(--tone, var(--clr-sage)); }
 .vmx-predict-why > ol > li > p { margin: 0; }
 .vmx-predict-why > ol > li > p span { white-space: nowrap; }
 .vmx-predict-why .vmx-predict-ev { margin: 6px 0 0; padding: 0; }

@@ -615,7 +615,6 @@ export default function OfflineGame({ onClose }) {
             borderRadius: 12,
             background: 'var(--clr-surface, #fdf8ef)',
             border: '1px solid var(--clr-gold, #b88940)',
-            borderLeft: '4px solid var(--clr-gold, #b88940)',
             fontSize: 14,
             lineHeight: 1.55,
             color: 'var(--clr-ink, #2b2419)',
