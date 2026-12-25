@@ -1,0 +1,29 @@
+// The frame of the two drills of the progress page: a screen of its own with one bar on top, over the whole app.
+import { useEffect } from 'react';
+import { useModalFocus } from '../hooks/useModalFocus.js';
+import NavIcon, { CloseButton } from './NavIcon.jsx';
+import { OverPage } from './OverPage.jsx';
+import '../styles-drills.css';
+
+/** `at`: what is on screen; a new one starts at its top. `way`: how far the round is, 0 to 1. */
+export default function DrillShell({ title, at, way, onBack, backLabel, onClose, aside, children }) {
+  const frame = useModalFocus({ onClose });
+  useEffect(() => {
+    const box = frame.current;
+    if (box) box.querySelector?.('.vmx-drill-body')?.scrollTo?.(0, 0);
+  }, [at, frame]);
+  return (
+    <OverPage>
+      <div ref={frame} className="vmx-drill" data-vmx-modal="true" role="dialog" aria-modal="true" aria-labelledby="vmx-drill-title" tabIndex={-1}>
+        <header className="vmx-drill-bar">
+          {onBack && <button type="button" className="vmx-drill-back" onClick={onBack} aria-label={backLabel}><NavIcon name="back" size={22} /></button>}
+          <h2 id="vmx-drill-title">{title}</h2>
+          {aside}
+          <CloseButton onClick={onClose} />
+          {way != null && <i className="vmx-drill-way" style={{ '--way': way }} aria-hidden="true" />}
+        </header>
+        <div className="vmx-drill-body">{children}</div>
+      </div>
+    </OverPage>
+  );
+}

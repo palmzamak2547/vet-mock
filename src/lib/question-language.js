@@ -19,6 +19,7 @@ export const FILES = {
   com1: () => import('../data/question-en/com1.js'),
   'comp-med-clinic': () => import('../data/question-en/comp-med-clinic.js'),
   'comp-repro-clinic': () => import('../data/question-en/comp-repro-clinic.js'),
+  'food-safety-y4': () => import('../data/question-en/food-safety-y4.js'),
   engprof: () => import('../data/question-en/engprof.js'),
   engprof1: () => import('../data/question-en/engprof1.js'),
   'livestock-pathology': () => import('../data/question-en/livestock-pathology.js'),

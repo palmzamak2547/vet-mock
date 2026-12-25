@@ -6,7 +6,7 @@ Same gate as all apps (DesignSync needs `/login` design scopes, unavailable in t
 ## ⚠️ MUST SLIM before upload — bundle is 7.1 MB (> 5 MB hard upload limit)
 `[FILE_OVER_5MB]`: `_ds_bundle.js` is 7.1 MB, 55 inlined npm packages. The claude.ai/design upload rejects files > 5 MB. **Next session: trim the entry.** Start by excluding heavy components from `gen-entry` args, rebuild, recheck size:
 - `PdfThumbnailSidebar` (pdfjs) — definitely heavy
-- likely also: `ImageAnnotator`, `ImageOcclusionEditor`, `DiagramLabelDrill`, `OSCEDrill`, `VideoNotePanel`, `TermLinkedRichText`, `SmartGrader`, `TemplateLibrary`, `CommandPalette`
+- likely also: `ImageAnnotator`, `ImageOcclusionEditor`, `NamePartDrill`, `OSCEDrill`, `VideoNotePanel`, `TermLinkedRichText`, `SmartGrader`, `TemplateLibrary`, `CommandPalette`
 - Many of these floor-card anyway (live data / editors) → dropping them loses little and is the fastest path under 5 MB.
 - After trimming, `node .ds-sync/package-build.mjs … && node .ds-sync/package-validate.mjs ./ds-bundle` and confirm no `[FILE_OVER_5MB]`.
 

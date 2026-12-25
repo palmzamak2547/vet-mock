@@ -14,10 +14,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 const ROOT = new URL('../../', import.meta.url);
 
 const BUDGET = {
-  'src/components/DiagramLabelDrill.jsx': 1,
   'src/components/ImageOcclusionCard.jsx': 2,
   'src/components/MochiVoice.jsx': 3,
-  'src/components/OSCEDrill.jsx': 2,
   'src/components/QComments.jsx': 2,
   'src/components/ShortcutSheet.jsx': 1,
   'src/components/StudyBuddiesPanel.jsx': 1,

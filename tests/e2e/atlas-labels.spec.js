@@ -44,7 +44,7 @@ const settle = (page) => page.evaluate(async () => {
   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 });
 
-test('labels render on the visible dog and answer the existing controls', async ({ page }) => {
+test('labels render on the visible dog and stay while it turns', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   // Text labels need a stage above the density threshold; pin the viewport so
@@ -74,6 +74,18 @@ test('labels render on the visible dog and answer the existing controls', async 
   await page.mouse.up();
   await expect(layer).toBeVisible();
   await expect(labels.first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+// Apart from the test above: on a machine that draws without a graphics card the two together outlast one test's time.
+test('the names on the visible dog go and come back, and a chosen part keeps its own', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openAtlas(page);
+  await ready(page);
+  const count = await page.locator(LABEL).count();
+  expect(count).toBeGreaterThanOrEqual(10);
   // Toggle off: every label collapses to a dot; nothing textual remains.
   await showNames(page, false);
   await expect(page.locator(`${LABEL}:not(.is-dot)`)).toHaveCount(0);

@@ -158,6 +158,11 @@ test('the contents pill steps aside while the reader goes on, and is back on the
   await expect(pill, 'after a jump').toBeVisible();
   const gap = await page.evaluate(() => document.querySelector('.vmx-bottom-nav').getBoundingClientRect().top - document.querySelector('.vmx-wiki-toc-return').getBoundingClientRect().bottom);
   expect(gap, 'px between the pill and the bar').toBeGreaterThanOrEqual(8);
+  // Something above arrives late: the browser keeps the words in place by moving the page, and nobody has read on.
+  await page.evaluate(() => { const late = document.createElement('div'); late.style.height = '300px'; document.querySelector('#com5--rabies--overview').before(late); });
+  await by(1);
+  await by(1);
+  await expect(pill, 'after a late figure above').toBeVisible();
   for (let i = 0; i < 4; i += 1) await by(90);
   await expect(pill, 'reading on').toHaveCount(0);
   await by(-60);

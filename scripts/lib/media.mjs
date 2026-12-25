@@ -48,7 +48,9 @@ export const SAME_BYTES_ALLOWED = [];
 const GOVERNED_ROOTS = ['figures', 'images'];
 // The films of the Practical Imaging Lab are named by src/data/film-cases.js, and tests/unit/film-cases.test.mjs
 // holds them to the same rules: none missing, none left over, none too heavy, no name that names the answer.
-const HELD_ELSEWHERE = ['figures/film'];
+// The pictures of the naming drill are named by src/data/name-plates.generated.js, held the same way by
+// tests/unit/name-part.test.mjs.
+const HELD_ELSEWHERE = ['figures/film', 'figures/plates'];
 
 /** The kind a file's folder gives it, before anything says what shows it. */
 export function kindByFolder(sitePath) {

@@ -17,6 +17,8 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 | A course's picture | `src/components/SubjectCover.jsx`, the pictures in `src/data/subject-covers.js` | A phone takes the 320 px copy |
 | A member's face | `src/components/Face.jsx`; with a name beside it, `src/components/MemberFace.jsx` | The student's own is drawn at once, a classmate's upload once its row is on screen. A share card never draws an upload |
 | A share as a ring, a week as columns, a course as a line | `src/components/charts/` (`RingMeter`, `WeekColumns`, `TrendLine`), colours (`--chart-*`) in `src/styles.css` | One scale in a frame, and the number always written beside the drawing |
+| A drill on a screen of its own, one bar on top | `src/components/DrillShell.jsx` (over `OverPage`) | takes the title, how far the round is, Back and the cross; give the pages inside it `useBackCloses` each, so Back leads one step at a time |
+| An organ or a bone shown where it lies | `src/components/OrganPlate.jsx`, pictures and outlines in `src/data/name-plates.generated.js` | drawn from the Atlas models by `node scripts/atlas-figure.mjs --plates`; add a picture or a part in `src/data/name-plates.js`, never by hand in the generated file |
 | How much of a topic is answered right | `src/lib/topic-progress.js` (`topicProgress`) | The latest answer decides. Hand it the same narrowing as the count beside it, so no ring passes its own number |
 | A place to go: a line icon over its name | `src/components/HomeTile.jsx` (the menu and the quick places on Home) | What the place holds is said to a screen reader and on hover, never printed under it |
 | The run and the last seven days, small | `src/components/WeekGlance.jsx` | Once on a page. The large one is `WeekColumns` |

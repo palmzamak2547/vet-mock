@@ -904,14 +904,18 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
     if (!main) return undefined;
     const els = sections.map((s) => document.getElementById(s.id));
     let frame = 0;
-    let from = window.scrollY;
+    // How far the reader has read is told by the words on screen, not by the page's own offset: the browser moves that by
+    // itself when a figure above arrives late, and the pill went away right after a jump.
+    let mark = els[0];
+    const topOf = (el) => (el ? el.getBoundingClientRect().top : -window.scrollY);
+    let from = topOf(mark);
     const measure = () => {
       frame = 0;
-      const moved = window.scrollY - from;
+      const moved = from - topOf(mark);
       if (moved < -16 || moved > 120) {
         // It stays for a keyboard that stands on it: gone from under the focus, Tab would start the page again.
         setReadingOn(moved > 0 && moved < window.innerHeight && !document.activeElement?.matches('.vmx-wiki-toc-return:focus-visible'));
-        from += moved;
+        from -= moved;
       }
       const line = window.innerHeight * 0.3;
       let at = 0;
@@ -920,6 +924,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
         else break;
       }
       setActive(at);
+      if (els[at] && els[at] !== mark) { from += topOf(els[at]) - topOf(mark); mark = els[at]; }
       // display:none (the rail's widths) measures 0: never away.
       if (tocRef.current) setTocAway(tocRef.current.getBoundingClientRect().bottom < 0);
       if (endRef.current) setEndNear(endRef.current.getBoundingClientRect().top < window.innerHeight + 200);

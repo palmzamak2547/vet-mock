@@ -5,9 +5,9 @@
   },
   "totals": {
     "question": {
-      "files": 136,
-      "bytes": 5584330,
-      "inline": 9
+      "files": 138,
+      "bytes": 5603882,
+      "inline": 7
     },
     "slide": {
       "files": 1756,
@@ -57,6 +57,8 @@
 {"path":"/figures/questions/q105208.webp","kind":"question","width":1400,"height":787,"bytes":65184,"hash":"aad3103bab082d0d","usedBy":["question:aquatic-clinic:105208:image"]},
 {"path":"/figures/questions/q207498.webp","kind":"question","width":196,"height":339,"bytes":6488,"hash":"aa1adf70fd2b8d35","usedBy":["question:equine-medicine:207498:image"]},
 {"path":"/figures/questions/q207544.webp","kind":"question","width":1393,"height":662,"bytes":71186,"hash":"fa1b070ea10caf19","usedBy":["question:equine-medicine:207544:image"]},
+{"path":"/figures/questions/q25.webp","kind":"question","width":840,"height":640,"bytes":10364,"hash":"0f7ee086fa65c50d","usedBy":["question:surg3:25:image"]},
+{"path":"/figures/questions/q27.webp","kind":"question","width":840,"height":640,"bytes":9188,"hash":"82d08b0b98e4acde","usedBy":["question:surg3:27:image"]},
 {"path":"/figures/questions/vet-juris-218723.webp","kind":"question","width":719,"height":482,"bytes":29864,"hash":"18a1285917db69ed","usedBy":["question:vet-juris:218723:image"]},
 {"path":"/figures/vet-histo/histo--avian/p10-0.webp","kind":"slide","width":1400,"height":1040,"bytes":393592,"hash":"4d549b9edeccd195","usedBy":["note:vet-histo--histo--avian--องค์ประกอบเซลล์ใน-cerebrum-และ-cerebellum"]},
 {"path":"/figures/vet-histo/histo--avian/p10-1.webp","kind":"slide","width":1400,"height":675,"bytes":200876,"hash":"eea21c5b1c76c9e5","usedBy":["note:vet-histo--histo--avian--องค์ประกอบเซลล์ใน-cerebrum-และ-cerebellum"]},
