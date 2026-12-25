@@ -1,5 +1,5 @@
 // What a list of a note is, read from how it was written. A list where every line begins with its own name
-// ("Virus: …", "Bacteria: …") is a small table, and one where every line is a name and a share ("Virus 23%") is a
+// ("Virus: …", "Bacteria: …", or all of them "5 ส.ค. — …") is a small table, and one where every line is a name and a share ("Virus 23%") is a
 // row of bars. Anything less regular stays the list it was: no word is added, dropped or moved.
 const MARKS = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g;
 const LONGEST = 34;
@@ -8,17 +8,20 @@ const LONGEST = 34;
 const letters = (text) => text.replace(/\*\*/g, '').replace(MARKS, '').length;
 const whole = (text) => (text.match(/\*\*/g) || []).length % 2 === 0;
 
-/** @param {unknown} line @returns {{ label: string, text: string } | null} */
-function named(line) {
+const COLON = /:(?:\*\*)?\s+\S/;
+const DASH = /\s[—–]\s+\S/;
+
+/** @param {unknown} line @param {RegExp} mark @returns {{ label: string, text: string } | null} */
+function named(line, mark) {
   if (line && typeof line === 'object') {
     const { label, value } = /** @type {{ label?: unknown, value?: unknown }} */ (line);
     return typeof label === 'string' && typeof value === 'string' && label.trim() && value.trim() ? { label: label.trim(), text: value.trim() } : null;
   }
   if (typeof line !== 'string') return null;
-  const at = line.search(/:(?:\*\*)?\s+\S/);
+  const at = line.search(mark);
   if (at < 1) return null;
   let label = line.slice(0, at).trim();
-  let text = line.slice(at + 1).trim();
+  let text = line.slice(at + (mark === DASH ? 2 : 1)).trim();
   if (text.startsWith('**') && !whole(label)) { label += '**'; text = text.slice(2).trim(); } // **Name:** text
   if (!whole(label) && !whole(text)) { label += '**'; text = `**${text}`; } // **Name: text**
   if (!text || !whole(label) || !whole(text) || /[.;?!]\s|[([][^)\]]*$/.test(label)) return null;
@@ -26,11 +29,13 @@ function named(line) {
 }
 
 /** @param {unknown[]} lines @returns {{ rows: { label: string, text: string }[], wide: number } | null} */
-export function labelledRows(lines) {
+export const labelledRows = (lines) => rowsBy(lines, COLON) || rowsBy(lines, DASH);
+
+function rowsBy(lines, mark) {
   if (!Array.isArray(lines) || lines.length < 2) return null;
   const rows = [];
   for (const line of lines) {
-    const row = named(line);
+    const row = named(line, mark);
     if (!row || letters(row.label) > LONGEST) return null;
     rows.push(row);
   }

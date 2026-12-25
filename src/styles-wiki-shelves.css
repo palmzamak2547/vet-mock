@@ -1,11 +1,11 @@
-/* The shelves of the VetWiki index and the book it opens with (components/WikiShelves.jsx): loaded with them, so an
+/* The shelves of the VetWiki index and the book it opens with (components/WikiShelves.jsx): loaded with the index, so an
    article does without. */
 /* ── Index: the shelves ───────────────────────────────────────────
    A spine's size is data (WikiShelves.spineSize); its cloth is the subject's
    paper made cloth at build time, light or dark with the theme. Motion: a
    spring of response 0.30 s and damping 0.70 lifts a spine (491 ms, peak
    1.046); 0.45 s at critical damping pulls one out (661 ms, no overshoot);
-   0.35 s and 0.82 opens the card (480 ms). Sampled as CSS linear(). */
+   0.35 s and 0.82 opens the card (480 ms). Sampled as linear() in styles-wiki.css. */
 .vw-library { margin-top: 4px; }
 .vw-shelf .vw-year { margin-top: 26px; }
 /* A bookcase, not a carousel: volumes wrap onto as many boards as the width
@@ -79,9 +79,9 @@
 .vw-volume-chapters button:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: -2px; }
 .vw-volume-chapters .vw-num { min-width: 2ch; font-size: 14px; }
 @supports (transition-timing-function: linear(0, 1)) {
-  .vw-spine { transition: transform 491ms linear(0, 0.075, 0.242, 0.436, 0.62, 0.772, 0.887, 0.965, 1.013, 1.037, 1.046, 1.044, 1.037, 1.028, 1.02, 1.012, 1.006, 1.002, 1, 0.998, 0.998, 0.998, 0.998, 0.999, 1); }
-  .vw-spine[aria-expanded='true'] { transition-duration: 661ms; transition-timing-function: linear(0, 0.057, 0.18, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1); }
-  .vw-volume { animation-duration: 480ms; animation-timing-function: linear(0, 0.053, 0.174, 0.32, 0.467, 0.6, 0.712, 0.802, 0.871, 0.922, 0.958, 0.982, 0.997, 1.005, 1.01, 1.011, 1.011, 1.01, 1.008, 1.006, 1.005, 1.004, 1.002, 1.002, 1); }
+  .vw-spine { transition: transform 491ms var(--vw-spring-lift); }
+  .vw-spine[aria-expanded='true'] { transition-duration: 661ms; transition-timing-function: var(--vw-spring-sheet); }
+  .vw-volume { animation-duration: 480ms; animation-timing-function: var(--vw-spring-in); }
 }
 @media (max-width: 640px) {
   .vw-volume { grid-template-columns: 1fr; padding: 14px; }
@@ -136,7 +136,7 @@
 .vw-ranked-title { font-family: var(--vw-display); font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--clr-ocean-text); }
 .vw-ranked-subject { font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); }
 @supports (transition-timing-function: linear(0, 1)) {
-  .vw-book { transition: transform 491ms linear(0, 0.075, 0.242, 0.436, 0.62, 0.772, 0.887, 0.965, 1.013, 1.037, 1.046, 1.044, 1.037, 1.028, 1.02, 1.012, 1.006, 1.002, 1, 0.998, 0.998, 0.998, 0.998, 0.999, 1); }
+  .vw-book { transition: transform 491ms var(--vw-spring-lift); }
 }
 @media (max-width: 640px) {
   .vw-featured { grid-template-columns: 1fr; gap: 20px; }
@@ -150,3 +150,29 @@
 .vw-shelf-mochi { align-self: flex-end; margin-left: -10px; }
 .vw-shelf-mochi:empty { display: none; }
 @keyframes vw-volume-in { from { opacity: 0; transform: translateY(-8px); } }
+
+/* ── Index: colophon ─────────────────────────────────────────────── */
+.vw-colophon { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--clr-border); font-family: var(--vw-body); font-size: 15px; line-height: 1.7; color: var(--clr-ink-soft); }
+.vw-colophon p { margin: 0 0 12px; }
+.vw-colophon b { font-weight: 600; color: var(--clr-rose-text); }
+.vw-colophon .vw-colophon-date { margin-top: 14px; font-family: var(--vw-label); font-size: 14px; }
+
+/* ── Index: the door to the map ──────────────────────────────────── */
+.vw-tree-door {
+  display: flex; align-items: center; gap: 16px; width: 100%; margin-top: 18px; padding: 12px; min-height: 44px;
+  border: 1px solid var(--clr-border); border-radius: 12px; background: transparent; color: var(--clr-ink);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.vw-tree-door:hover { border-color: var(--clr-ink-soft); }
+.vw-tree-door:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
+.vw-tree-print {
+  flex: none; width: 72px; height: 91px; background: var(--clr-ink);
+  -webkit-mask: url('/art/wiki-tree.webp') center / contain no-repeat; mask: url('/art/wiki-tree.webp') center / contain no-repeat;
+}
+.vw-tree-door > span:last-child { display: grid; gap: 2px; }
+.vw-tree-door b { font-family: var(--vw-display); font-size: var(--vw-step-1); font-weight: 600; color: var(--clr-ink); }
+.vw-tree-door span span { font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); }
+.vw-tree-door small { font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); font-style: italic; } /* Mochi turned off */
+@media print {
+  .vw-tree-door, .vw-shelf-mochi { display: none !important; }
+}

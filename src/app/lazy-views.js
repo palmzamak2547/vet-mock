@@ -120,9 +120,10 @@ export const NotesView = lazyWithRetry(() => import('../views/NotesView.jsx'));
 export const LibraryView = lazyWithRetry(() => import('../views/LibraryView.jsx'));
 // ExternalDocView is removed
 export const KnowledgeView = lazyWithRetry(() => {
-  // The shelves of the index come side by side with it. An article (/wiki/com5/rabies) does without.
-  if (!/^\/wiki\/[^/]+\/[^/]/.test(window.location.pathname)) import('../components/WikiShelves.jsx').catch(() => {});
-  return import('../views/KnowledgeView.jsx');
+  // The index of VetWiki comes with its shelves, fetched side by side. An article (/wiki/com5/rabies) does without.
+  const shelves = /^\/wiki\/[^/]+\/[^/]/.test(window.location.pathname) ? null
+    : import('../components/WikiShelves.jsx').catch(() => {});
+  return import('../views/KnowledgeView.jsx').then((page) => (shelves ? page.loadShelves().then(() => page, () => page) : page));
 });
 export const ReadingChecklistView = lazyWithRetry(() => import('../views/ReadingChecklistView.jsx'));
 export const FacultyView = lazyWithRetry(() => import('../views/FacultyView.jsx'));

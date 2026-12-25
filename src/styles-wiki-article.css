@@ -28,7 +28,7 @@
 .vw-h2:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 4px; border-radius: 4px; }
 
 /* The phone's pill says where the reader is: "สารบัญ 3/9". */
-.vw-pill-count { font-family: 'Fraunces', serif; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; color: var(--clr-ink-soft); }
+.vw-pill-count { font-weight: 500; font-variant-numeric: lining-nums tabular-nums; color: var(--clr-ink-soft); }
 /* Its sheet: a flat tint behind (a blur over a long article costs every
    frame on a phone), rising from the bottom edge. */
 .vw-sheet-overlay { align-items: flex-end; padding: max(12px, env(safe-area-inset-top, 0px)) 0 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -40,7 +40,7 @@
 }
 .vw-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
 .vw-sheet-head h2 { margin: 0; font-family: var(--vw-label); font-size: 16px; font-weight: 600; }
-.vw-sheet-head h2 span { margin-left: 6px; font-family: 'Fraunces', serif; font-weight: 500; color: var(--clr-ink-soft); font-variant-numeric: lining-nums tabular-nums; }
+.vw-sheet-head h2 span { margin-left: 6px; font-weight: 500; color: var(--clr-ink-soft); font-variant-numeric: lining-nums tabular-nums; }
 .vw-sheet ol { list-style: none; margin: 0; padding: 0; }
 .vw-sheet li { display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid var(--clr-border); }
 .vw-sheet li.is-active { margin-inline: -8px; padding-inline: 8px; border-radius: 8px; background: var(--clr-surface-2); }
@@ -161,8 +161,8 @@
 .vw-ev-drawer { animation: vw-rise 180ms var(--ease-out) both; }
 .vw-sheet { animation: vw-sheet-in 300ms var(--ease-out) both; }
 @supports (animation-timing-function: linear(0, 1)) {
-  .vw-ev-drawer { animation-duration: 480ms; animation-timing-function: linear(0, 0.053, 0.174, 0.32, 0.467, 0.6, 0.712, 0.802, 0.871, 0.922, 0.958, 0.982, 0.997, 1.005, 1.01, 1.011, 1.011, 1.01, 1.008, 1.006, 1.005, 1.004, 1.002, 1.002, 1); }
-  .vw-sheet { animation-duration: 661ms; animation-timing-function: linear(0, 0.057, 0.18, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1); }
+  .vw-ev-drawer { animation-duration: 480ms; animation-timing-function: var(--vw-spring-in); }
+  .vw-sheet { animation-duration: 661ms; animation-timing-function: var(--vw-spring-sheet); }
 }
 @media (prefers-reduced-motion: reduce) {
   .vw-ev-drawer, .vw-sheet, .vw-stamp { animation: none; }

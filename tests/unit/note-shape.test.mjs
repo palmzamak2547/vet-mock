@@ -5,6 +5,8 @@ import { listTopics, loadTopic } from '../../src/lib/vetwiki/index.js';
 
 const bare = (text) => text.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
 const written = (line) => bare(typeof line === 'string' ? line : `${line.label}: ${line.value}`).replace(/^([^:]*?)\s+:\s/, '$1: ');
+// A dash after a name is the edge of its column now.
+const undashed = (text) => text.replace(/\s[—–]\s+/, ': ');
 
 test('a list whose every line begins with its own name reads as names and what is said of each', () => {
   assert.deepEqual(labelledRows(['**Virus**: Asfivirus', '**Vector:** *Ornithodoros*', '**Signs: fever, cyanosis**']).rows, [
@@ -13,6 +15,14 @@ test('a list whose every line begins with its own name reads as names and what i
     { label: 'Signs', text: '**fever, cyanosis**' },
   ]);
   assert.deepEqual(labelledRows([{ label: 'Dose', value: '2 mg/kg' }, 'Route: IV']).rows.map((row) => row.label), ['Dose', 'Route']);
+});
+
+test('a list written with a dash after every name reads the same way, the dash left to the column', () => {
+  assert.deepEqual(labelledRows(['**5 ส.ค.** — Farm biosecurity', '12 ส.ค. — วันหยุด: ไม่มีคาบ']).rows, [
+    { label: '5 ส.ค.', text: 'Farm biosecurity' },
+    { label: '12 ส.ค.', text: 'วันหยุด: ไม่มีคาบ' },
+  ]);
+  assert.equal(labelledRows(['5 ส.ค. — Farm biosecurity', '12 ส.ค.: วันหยุด']), null, 'one way of writing for the whole list');
 });
 
 test('anything less regular stays a list', () => {
@@ -52,7 +62,9 @@ test('no word of any VetWiki article is added, dropped or moved by the shape of 
       const rows = shares ? shares.map((row) => `${row.label} ${row.said}`) : named?.rows.map((row) => bare(`${row.label}: ${row.text}`));
       if (!rows) continue;
       if (shares) bars += 1; else tables += 1;
-      assert.deepEqual(rows, item.bullets.map((line) => (shares ? written(line).replace(/\s*[:=]\s*(?=\d)/, ' ') : written(line))), where);
+      const lines = item.bullets.map((line) => (shares ? written(line).replace(/\s*[:=]\s*(?=\d)/, ' ') : written(line)));
+      const dashed = !shares && rows.some((row, i) => row !== lines[i]);
+      assert.deepEqual(rows, dashed ? item.bullets.map((line) => undashed(bare(line))) : lines, where);
     }
   };
   for (const topic of listTopics()) for (const section of (await loadTopic(topic.subject, topic.topic)).sections) walk(section.body, section.id);

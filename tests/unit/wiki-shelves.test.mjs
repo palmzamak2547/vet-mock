@@ -101,12 +101,9 @@ test('a spine pulls its volume out and the volume opens a chapter', async () => 
 });
 
 test('the index opens on the shelves: every subject a volume, no library counts, a book to start from', async (t) => {
-  const { default: KnowledgeView } = await loadModule('src/views/KnowledgeView.jsx', { stubs: [
+  const { default: KnowledgeView, loadShelves } = await loadModule('src/views/KnowledgeView.jsx', { stubs: [
     { match: '\\.css$', contents: '' },
     { match: 'Mochi\\.jsx$', contents: 'export default () => null;' },
-    // The shelves are a file of their own: here they are at once, and every other late piece draws nothing.
-    { match: '/lazy-retry\\.js$', contents: `import WikiShelves, { WikiFeatured } from '${new URL('../../src/components/WikiShelves.jsx', import.meta.url).pathname}';
-      export const lazyWithRetry = (load, pick) => Object.assign(/loadShelves|WikiShelves/.test(load.name + load) ? (pick ? pick({ default: WikiShelves, WikiFeatured }).default : WikiShelves) : () => null, { prefetch() {} });` },
     { match: '/components/(FeatureTip|ReadingEffects|ReportConcern|SlideFigures|ConflictNote|StatePanel|OptionalFeature)\\.jsx$',
       contents: 'export default (p) => (p && p.children) || null;' },
   ] });
@@ -123,6 +120,8 @@ test('the index opens on the shelves: every subject a volume, no library counts,
   };
   t.after(() => { for (const k of ['window', 'localStorage', 'sessionStorage']) delete globalThis[k]; });
 
+  // src/app/lazy-views.js has the shelves here before the index is drawn.
+  await loadShelves();
   const v = mount(KnowledgeView, { goHome() {}, setView() {} });
   await settle(v);
   const spines = () => findAll(v.tree, (n) => n.type === 'button' && /vw-spine/.test(n.props.className || ''));

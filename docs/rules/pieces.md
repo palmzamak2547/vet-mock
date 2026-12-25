@@ -54,6 +54,8 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 | An error in Thai | `src/lib/errors.js` | Never the parser's or the server's own words |
 | A feature that is not ready for everyone | `src/lib/flags.js` | Never guards data or a permission |
 | A month with something on its days | `src/components/MonthCalendar.jsx`, days from `src/lib/schedule-month.js` | Only a day that holds something is a button; the page draws what a day opens |
+| A list of a note or an article | `src/components/NoteList.jsx` | Reads the shape its lines have (`src/lib/note-shape.js`): names in a column, shares as bars, else a list |
+| Where a source disagrees with the lecture | `src/components/ConflictNote.jsx` | Both sides, never one answer; what to say in the exam under them |
 | How a finished set went | `src/components/SetSeen.jsx` (`SetMap`, `TopicScores`) | A cell per question, a bar per topic; styles stay in `src/styles.css` (the results page has no sheet of its own) |
 | A page's address | `src/lib/view-route.js` | A new page also takes a row in `scripts/lib/screens.mjs` |
 | A new environment variable | `scripts/lib/env-list.mjs` | It writes `docs/ENV.md` and `.env.example` |

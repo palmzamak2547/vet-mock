@@ -17,3 +17,7 @@
 .vmx-conflict-more:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
 .vmx-conflict-exam { margin-top: 8px; box-shadow: inset 0 0 0 1px var(--clr-sage); }
 .vmx-conflict-exam .vmx-conflict-side { color: var(--clr-sage-text); }
+@media print {
+  .vmx-conflict-short { display: block; }
+  .vmx-conflict-more { display: none !important; }
+}

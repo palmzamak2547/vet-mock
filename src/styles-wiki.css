@@ -37,6 +37,15 @@
 .vw-index { max-width: 780px; margin: 0 auto; }
 /* The article's own width is set by .vw-grid (article layout, below). */
 
+/* Three springs, sampled: what rises (0.35 s and 0.82), the sheet, and a book lifted off its shelf. */
+@supports (transition-timing-function: linear(0, 1)) {
+  .vw, .vw-over {
+    --vw-spring-in: linear(0, 0.053, 0.174, 0.32, 0.467, 0.6, 0.712, 0.802, 0.871, 0.922, 0.958, 0.982, 0.997, 1.005, 1.01, 1.011, 1.011, 1.01, 1.008, 1.006, 1.005, 1.004, 1.002, 1.002, 1);
+    --vw-spring-sheet: linear(0, 0.057, 0.18, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1);
+    --vw-spring-lift: linear(0, 0.075, 0.242, 0.436, 0.62, 0.772, 0.887, 0.965, 1.013, 1.037, 1.046, 1.044, 1.037, 1.028, 1.02, 1.012, 1.006, 1.002, 1, 0.998, 0.998, 0.998, 0.998, 0.999, 1);
+  }
+}
+
 /* ── Index: masthead ─────────────────────────────────────────── */
 .vw-home {
   all: unset; box-sizing: border-box; cursor: pointer;
@@ -284,12 +293,6 @@
 .vw-read-mark { margin-left: auto; padding-left: 8px; font-family: var(--vw-label); font-size: 14px; color: var(--clr-sage-text); white-space: nowrap; }
 /* Reduced motion: no spine moves; the open one is marked by its underline. */
 
-/* ── Index: colophon ─────────────────────────────────────────────── */
-.vw-colophon { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--clr-border); font-family: var(--vw-body); font-size: 15px; line-height: 1.7; color: var(--clr-ink-soft); }
-.vw-colophon p { margin: 0 0 12px; }
-.vw-colophon b { font-weight: 600; color: var(--clr-rose-text); }
-.vw-colophon .vw-colophon-date { margin-top: 14px; font-family: var(--vw-label); font-size: 14px; }
-
 /* ── Article: layout ──────────────────────────────────────────────
    One column on a phone. The rail beside it from a main area of 852 px
    (rail 208 + gap 32 + column 612); the margin too from 1,100 px (+ gap 32
@@ -327,23 +330,4 @@
   .vw-main > :not(.vmx-reading-effects), .vw-main .vmx-reading-tools, .vw-section { max-width: 612px; }
 }
 
-/* ── Index: the door to the map ──────────────────────────────────── */
-.vw-tree-door {
-  display: flex; align-items: center; gap: 16px; width: 100%; margin-top: 18px; padding: 12px; min-height: 44px;
-  border: 1px solid var(--clr-border); border-radius: 12px; background: transparent; color: var(--clr-ink);
-  font: inherit; text-align: left; cursor: pointer;
-}
-.vw-tree-door:hover { border-color: var(--clr-ink-soft); }
-.vw-tree-door:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
-.vw-tree-print {
-  flex: none; width: 72px; height: 91px; background: var(--clr-ink);
-  -webkit-mask: url('/art/wiki-tree.webp') center / contain no-repeat; mask: url('/art/wiki-tree.webp') center / contain no-repeat;
-}
-.vw-tree-door > span:last-child { display: grid; gap: 2px; }
-.vw-tree-door b { font-family: var(--vw-display); font-size: var(--vw-step-1); font-weight: 600; color: var(--clr-ink); }
-.vw-tree-door span span { font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); }
-.vw-tree-door small { font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); font-style: italic; } /* Mochi turned off */
 .vw-empty-mochi { display: block; margin: 0 auto 8px; }
-@media print {
-  .vw-tree-door, .vw-shelf-mochi { display: none !important; }
-}

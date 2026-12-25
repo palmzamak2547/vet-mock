@@ -80,11 +80,10 @@ import CourseMark from '../components/CourseMark.jsx';
 // lost on a weak signal comes back under a second address, and a file that asked for the first would stay lost.
 let Evidence = null;
 const loadEvidence = async () => { Evidence ??= await import('../components/WikiEvidence.jsx'); };
-// The index alone draws its shelves. src/app/lazy-views.js asks for them side by side with this file when the page is
-// not an article, and an open article asks for them once it is drawn.
-const loadShelves = () => import('../components/WikiShelves.jsx');
-const WikiShelves = lazyWithRetry(loadShelves);
-const WikiFeatured = lazyWithRetry(loadShelves, (m) => ({ default: m?.WikiFeatured }));
+// The index alone draws its shelves. src/app/lazy-views.js fetches them side by side with this file and has them here
+// before the index is drawn; an article asks for them a while after it stands, for the way back to the index.
+let Shelves = null;
+export const loadShelves = async () => { Shelves ??= await import('../components/WikiShelves.jsx'); return Shelves; };
 const ConflictNote = lazyWithRetry(() => import('../components/ConflictNote.jsx'));
 // The card kit, the bookplate and Mochi load only when a card is asked for.
 // With the library's catalogue behind it: an article asks for it, the index of the wiki does not.
@@ -314,7 +313,11 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
   };
   // No "conflicts only" filter (5.226): a disagreement is marked once, at the
   // section it concerns, where the student meets it while reading.
-  const showShelves = !query && layout === 'shelf';
+  // null until the shelves' file is here, false when it did not come: the list needs none of it.
+  const [shelves, setShelves] = useState(Shelves);
+  const askForShelves = useCallback(() => { loadShelves().then(setShelves, () => setShelves(false)); }, []);
+  useEffect(() => { if (!Shelves) askForShelves(); }, [askForShelves]);
+  const showShelves = !query && layout === 'shelf' && shelves !== false;
   // The count is read out once it has settled and typing has paused, not on
   // every keystroke (the visible line above it updates at once).
   const [announce, setAnnounce] = useState('');
@@ -412,14 +415,14 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
       {!query && (
         <div className="vw-view-bar">
           <div className="vw-view-switch" role="group" aria-label="มุมมอง">
-            <button type="button" aria-pressed={showShelves} onClick={() => setLayout('shelf')}>ชั้นหนังสือ</button>
+            <button type="button" aria-pressed={showShelves} onClick={() => { setLayout('shelf'); if (!shelves) askForShelves(); }}>ชั้นหนังสือ</button>
             <button type="button" aria-pressed={!showShelves} onClick={() => setLayout('list')}>รายการ</button>
           </div>
         </div>
       )}
 
-      {showShelves && flagship && (
-        <WikiFeatured
+      {showShelves && shelves && flagship && (
+        <shelves.WikiFeatured
           flagship={flagship}
           ranked={ranked}
           heading={ownYear ? `หัวข้อที่มีโจทย์ฝึกมากที่สุดในปี ${ownYear}` : 'หัวข้อที่มีโจทย์ฝึกมากที่สุด'}
@@ -428,8 +431,8 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
         />
       )}
 
-      {showShelves && (
-        <WikiShelves
+      {showShelves && shelves && (
+        <shelves.default
           years={shelfYears}
           ownYear={ownYear}
           topicsBySubject={topicsBySubject}
@@ -559,7 +562,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
         </section>
       )}
 
-      {!query && (
+      {!query && shelves && (
         <footer className="vw-colophon">
           {SHELF_TOTALS.newestReview && <p className="vw-colophon-date">ตรวจทานครั้งล่าสุด {thaiDay(SHELF_TOTALS.newestReview)}</p>}
           <button type="button" className="vw-tree-door" onClick={() => setMapOpen(true)} aria-haspopup="dialog"
@@ -1069,7 +1072,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
   useBackInBar('VetWiki', onBackToIndex);
   // By the time a reader goes back to the index, its shelves are here.
   useEffect(() => {
-    const t = setTimeout(() => WikiShelves.prefetch(), 2500);
+    const t = setTimeout(() => { if (!navigator.connection?.saveData) loadShelves().catch(() => {}); }, 2500);
     return () => clearTimeout(t);
   }, []);
 
