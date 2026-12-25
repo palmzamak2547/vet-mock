@@ -13,6 +13,12 @@ export function readOwnedExam(storage, owner) {
     return null;
   } catch { return null; }
 }
+/** The parked set, when it is these very questions, unfinished and younger than the resume card allows. */
+export function parkedSameSet(saved, questions, now = Date.now()) {
+  if (!saved || saved.submitted || now - (saved.savedAt || 0) > 6 * 60 * 60 * 1000) return false;
+  const key = (q) => `${q?.subject}:${q?.id}`;
+  return saved.questions.length === questions.length && saved.questions.every((q, i) => key(q) === key(questions[i]));
+}
 export function readUnclaimedExam(storage) {
   try {
     const saved = JSON.parse(storage.getItem(LEGACY));

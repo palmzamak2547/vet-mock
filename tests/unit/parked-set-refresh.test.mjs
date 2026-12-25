@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { refreshParkedQuestions, PARKED_ANSWER_SPACE } from '../../src/lib/exam-recovery.js';
+import { parkedSameSet, refreshParkedQuestions, PARKED_ANSWER_SPACE } from '../../src/lib/exam-recovery.js';
 
 const mcq = (over = {}) => ({ id: 101, subject: 'com5', year: 4, type: 'mcq', q: 'stem', options: ['a', 'b', 'c', 'd'], answer: 1,
   explain: 'old explanation', passage: 'old passage', image: '/figures/old.webp', ...over });
@@ -83,7 +83,16 @@ test('App resumes through the guarded runner and shows the card busy meanwhile',
   const fn = app.slice(app.indexOf('const resumePendingExam = useCallback('), app.indexOf('const dismissPendingExam'));
   assert.match(fn, /resumeFlightRef\.current\(async \(\) => \{/, 'one resume at a time');
   assert.match(fn, /resumeParkedSet\(\{/);
-  assert.match(fn, /stillCurrent: \(saved\) => eventContextRef\.current\.owner === owner && viewRef\.current === 'home'\s*&& parkedStillCurrent\(window\.localStorage, owner, saved\)/);
+  assert.match(fn, /stillCurrent: \(saved\) => eventContextRef\.current\.owner === owner && viewRef\.current === on\s*&& \(on === 'home' \? parkedStillCurrent\(window\.localStorage, owner, saved\)/);
+  // A set opened from a link and reloaded: the same questions go on, others start as a new set.
+  assert.match(app, /parkedSameSet\(readOwnedExam\(window\.localStorage, user\?\.id \?\? null\), matched\)\s*&& \(await resumePendingExam\('exam'\)\) === 'resumed'\) return;/);
+  const at = Date.UTC(2026, 11, 26);
+  const parked = { questions: [{ subject: 'com4', id: 1 }, { subject: 'com5', id: 1 }], savedAt: at - 60_000 };
+  assert.equal(parkedSameSet(parked, parked.questions, at), true);
+  assert.equal(parkedSameSet(parked, [...parked.questions].reverse(), at), false);
+  assert.equal(parkedSameSet({ ...parked, submitted: true }, parked.questions, at), false);
+  assert.equal(parkedSameSet(parked, parked.questions, at + 7 * 3600_000), false);
+  assert.equal(parkedSameSet(null, parked.questions, at), false);
   assert.match(fn, /onBusy: setResumeBusy/);
   assert.match(app, /pendingResume: resumeBusy && pendingResume \? \{ \.\.\.pendingResume, busy: true \} : pendingResume/, 'Home is told the resume is running');
   const card = readFileSync(new URL('../../src/components/NextActionCard.jsx', import.meta.url), 'utf8');

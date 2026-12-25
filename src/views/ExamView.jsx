@@ -16,6 +16,7 @@ import { prepareUiSound } from '../lib/ui-sound-loader.js';
 import LangSwitch from '../components/LangSwitch.jsx';
 import { englishNoteFor, loadEnglish, useQuestionLanguage } from '../lib/question-language.js';
 import { OverPage } from '../components/OverPage.jsx';
+import { inkWaiting } from '../lib/ink-drafts.js';
 
 export default function ExamView({ currentQ, currentIdx, questions, questionDeadline, timedOutIdx, useTimer, isBookmarked, toggleBookmark, currentAnswer, answerCurrent, nextQ, prevQ, notes, setNote, jumpToQ, answers, bookmarks, user, goHome, mode, instantFeedback, onOpenWiki, sessionId = null, setUiLang }) {
   const [showNote, setShowNote] = useState(false);
@@ -307,6 +308,9 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
               const answered = questions.filter((q) => fillFilled(q, answers[q.id])).length;
               const partFilled = questions.filter((q) => isAnswered(answers[q.id]) && !fillFilled(q, answers[q.id])).length;
               const remaining = questions.length - answered - partFilled;
+              // Handwriting counts once it is text: ink left on its paper would go in as no answer at all.
+              const ids = questions.map((q) => `${q.subject}:${q.id}`);
+              const inked = inkWaiting(ids).map((id) => ids.indexOf(id) + 1).join(', ');
               return (
                 <>
                   <h2 id="vmx-submit-title" style={{ margin: '0 0 8px' }}>ส่งข้อสอบ?</h2>
@@ -321,6 +325,11 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
                   {remaining > 0 && (
                     <p role="alert" style={{ margin: '0 0 4px', color: 'var(--clr-rose-text)', fontSize: 14, fontWeight: 600, lineHeight: 1.6 }}>
                       {`ยังไม่ได้ตอบอีก ${remaining} ข้อ ข้อที่เว้นไว้จะไม่ได้คะแนน`}
+                    </p>
+                  )}
+                  {inked && (
+                    <p role="alert" style={{ margin: '0 0 4px', color: 'var(--clr-rose-text)', fontSize: 14, fontWeight: 600, lineHeight: 1.6 }}>
+                      {`ข้อ ${inked} มีลายมือที่ยังไม่ได้แปลงเป็นข้อความ`}
                     </p>
                   )}
                   {/* Submit stays first: the dialog's focus lands on the first button, and the order is the one students know. */}

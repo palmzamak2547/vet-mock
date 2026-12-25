@@ -253,7 +253,7 @@ function hookAt(props) {
     useCallback: (fn) => fn,
     useEffect: () => {},
     timeForQuestion, isWritingType, confirmDialog: async () => true,
-    inflightExamKey, isOwnedExam, secondsUntilDeadline, examNow,
+    inflightExamKey, isOwnedExam, secondsUntilDeadline, examNow, dropInk: () => {}, inkWaiting: () => [],
     createQuestionTiming, newStudySessionId, validSessionId,
   });
   return vm.runInContext(`${src}\nuseExamSession`, ctx)(props);

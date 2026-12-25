@@ -29,7 +29,6 @@
     "components/ThemePicker.jsx": 6,
     "components/TodaysQModal.jsx": 3,
     "components/TopLoadingBar.jsx": 2,
-    "components/VoiceInputButton.jsx": 1,
     "components/Wordmark.jsx": 2,
     "components/XpChip.jsx": 1,
     "lib/web-vitals.js": 3,
@@ -39,7 +38,7 @@
     "lib/motion-kit/mochi/renderer-3d.js": 5,
     "lib/motion-kit/mochi/svg-art.js": 50,
     "lib/motion-kit/particles.js": 21,
-    "components/HandwritingInput.jsx": 3,
+    "components/HandwritingInput.jsx": 2,
     "lib/share-card/kit.js": 28,
     "lib/share-card/palettes.js": 29,
     "lib/vetwiki/shelf.generated.js": 42

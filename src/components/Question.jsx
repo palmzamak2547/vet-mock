@@ -22,8 +22,8 @@ import CaseSlot from './case/CaseSlot.jsx';
 import NavIcon from './NavIcon.jsx';
 import ZoomableImage from './ZoomableImage.jsx';
 import EvidenceSlot, { useEvidenceWarmup } from './EvidenceSlot.jsx';
+import AnswerDesk from './AnswerDesk.jsx';
 import VoiceInputButton from './VoiceInputButton.jsx';
-import HandwritingInput from './HandwritingInput.jsx';
 import { useRevealTiming, RevealTimingToggle, REVEAL_ROW, REVEAL_LABELS, WrittenReveal } from './AnswerReveal.jsx';
 import { unlockAudio } from '../lib/audio-unlock.js';
 import { canWarmQuestion, readAloud, primePlayer, reserveReadAloud } from '../lib/read-aloud-store.js';
@@ -388,7 +388,7 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
   const writtenRevealBar = writtenReveal ? (
     <div className="vmx-written-reveal-bar">
       {writtenTiming === REVEAL_ROW && !writtenRevealed && (
-        <button type="button" className="vmx-written-reveal-btn" onClick={() => setWrittenRevealed(true)}>ดูเฉลยข้อนี้</button>
+        <button type="button" className="vmx-written-reveal-btn is-quiet" onClick={() => setWrittenRevealed(true)}>ดูเฉลยข้อนี้</button>
       )}
       <RevealTimingToggle mode={writtenTiming} onChange={setWrittenTiming} rowLabel={REVEAL_LABELS.writtenRow} endLabel={REVEAL_LABELS.end} />
     </div>
@@ -640,6 +640,8 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
             <div className="vmx-note-name">โน้ตของฉัน</div>
             <VoiceInputButton
+              key={compoundId}
+              className="vmx-mic"
               onAppend={(text) => {
                 const cur = note || '';
                 const sep = cur && !cur.endsWith(' ') && !cur.endsWith('\n') ? ' ' : '';
@@ -887,40 +889,16 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
           keyword matching against q.keywords; user can also self-grade
           or self-grade in Review since open-text grading is fuzzy. */}
       {currentQ.type === 'short' && (
-        <div className="vmx-fill-row">
-          <div className="vmx-fill-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <label htmlFor={`vmx-short-${currentQ.subject}-${currentQ.id}`}>คำตอบของคุณ (พิมพ์ตอบสั้นๆ)</label>
-            <VoiceInputButton
-              onAppend={(text) => {
-                const cur = typeof currentAnswer === 'string' ? currentAnswer : '';
-                const sep = cur && !cur.endsWith(' ') ? ' ' : '';
-                answerCurrent((cur + sep + text).slice(0, 1000));
-              }}
-            />
-          </div>
-          <textarea
-            id={`vmx-short-${currentQ.subject}-${currentQ.id}`}
-            className="vmx-fill-input"
-            value={typeof currentAnswer === 'string' ? currentAnswer : ''}
-            onChange={(e) => answerCurrent(e.target.value.slice(0, 1000))}
-            placeholder="เขียนคำตอบสั้น ๆ 1 ถึง 3 ประโยค หรือกดไมค์เพื่อพูด"
-            rows={3}
-            style={{ minHeight: 70, fontFamily: 'inherit', resize: 'vertical', width: '100%', boxSizing: 'border-box', padding: 10 }}
-            maxLength={1000}
-          />
-          <div style={{ marginTop: 4, fontSize: 14, color: 'var(--clr-ink-soft)', fontVariantNumeric: 'tabular-nums' }}>
-            {(typeof currentAnswer === 'string' ? currentAnswer.length : 0).toLocaleString('th-TH')} / 1,000 ตัวอักษร
-          </div>
-          {/* Optional third way in: handwriting, transcribed into the same
-              box so the student edits it before it is graded. */}
-          <HandwritingInput
+        <div>
+          <AnswerDesk
             key={compoundId}
-            maxChars={1000}
-            onText={(text) => {
-              const cur = typeof currentAnswer === 'string' ? currentAnswer : '';
-              const sep = cur && !cur.endsWith('\n') ? '\n' : '';
-              answerCurrent((cur + sep + text).slice(0, 1000));
-            }}
+            id={`vmx-short-${currentQ.subject}-${currentQ.id}`}
+            draftKey={compoundId}
+            value={typeof currentAnswer === 'string' ? currentAnswer : ''}
+            onChange={answerCurrent}
+            max={1000}
+            placeholder="ตอบสั้นๆ 1 ถึง 3 ประโยค"
+            count={`${(typeof currentAnswer === 'string' ? currentAnswer.length : 0).toLocaleString('th-TH')} / 1,000 ตัวอักษร`}
           />
           {writtenRevealBar}
           {writtenRevealPanel}
@@ -932,63 +910,29 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
           color (sage → gold → rose) so the user self-regulates length
           against the Final's penalty zones. */}
       {currentQ.type === 'essay' && (
-        <div style={{ marginTop: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
-            <div className="vmx-fill-label" style={{ marginBottom: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <label htmlFor={`vmx-essay-${currentQ.subject}-${currentQ.id}`}>สรุปของคุณ</label>
-              <VoiceInputButton
-                lang={(currentQ.passage_lang === 'en' || currentQ.lang === 'en') ? 'en-US' : 'th-TH'}
-                onAppend={(text) => {
-                  const cur = essayText || '';
-                  const sep = cur && !cur.endsWith(' ') ? ' ' : '';
-                  answerCurrent((cur + sep + text).slice(0, 5000));
-                }}
-              />
-            </div>
-            <div style={{ fontVariantNumeric: 'tabular-nums', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-              <strong style={{ color: essayTextColor }}>{essayWords}</strong> <span>{`จาก ${target} คำ`}</span>
-              {essayWords > softMax && <span style={{ color: essayTextColor }}>{essayWords > hardMax ? ' หัก 2 คะแนน' : ' หัก 1 คะแนน'}</span>}
-            </div>
-          </div>
-          <textarea
-            id={`vmx-essay-${currentQ.subject}-${currentQ.id}`}
-            value={essayText}
-            onChange={(e) => answerCurrent(e.target.value.slice(0, 5000))}
-            placeholder={`สรุปด้วยคำของตัวเอง ประมาณ ${target} คำ เก็บใจความหลักกับรายละเอียดที่สนับสนุน ไม่ใส่ความเห็น`}
-            rows={12}
-            maxLength={5000}
-            style={{
-              width: '100%', boxSizing: 'border-box',
-              minHeight: 240, padding: 12, fontFamily: 'inherit', fontSize: 16, lineHeight: 1.6,
-              border: '1px solid var(--clr-border)', borderRadius: 10, background: 'var(--clr-bg)', color: 'var(--clr-ink)',
-              resize: 'vertical',
-            }}
-          />
-          <HandwritingInput
+        <div>
+          <AnswerDesk
             key={compoundId}
-            maxChars={5000}
-            onText={(text) => {
-              const cur = essayText || '';
-              const sep = cur && !cur.endsWith('\n') ? '\n' : '';
-              answerCurrent((cur + sep + text).slice(0, 5000));
-            }}
+            id={`vmx-essay-${currentQ.subject}-${currentQ.id}`}
+            draftKey={compoundId}
+            value={essayText}
+            onChange={answerCurrent}
+            max={5000}
+            tall
+            lang={(currentQ.passage_lang === 'en' || currentQ.lang === 'en') ? 'en-US' : 'th-TH'}
+            placeholder={`เขียนด้วยคำของตัวเอง ประมาณ ${target} คำ`}
+            count={(
+              <>
+                <strong style={{ color: essayTextColor }}>{essayWords}</strong> <span>{`จาก ${target} คำ`}</span>
+                {essayWords > softMax && <span style={{ color: essayTextColor }}>{essayWords > hardMax ? ' หัก 2 คะแนน' : ' หัก 1 คะแนน'}</span>}
+              </>
+            )}
           />
+          {/* Words so far against the paper's own limits, right under them. */}
+          <div className="vmx-essay-bar"><span style={{ transform: `scaleX(${Math.min(1, essayWords / hardMax)})`, background: essayBarColor }} /></div>
+          <p className="vmx-essay-rule">{`เกิน ${softMax} คำหัก 1 คะแนน เกิน ${hardMax} คำหัก 2 คะแนน`}</p>
           {writtenRevealBar}
           {writtenRevealPanel}
-          {/* Word-count bar (visual) */}
-          <div style={{ marginTop: 8, height: 4, background: 'var(--clr-surface-2)', borderRadius: 999, overflow: 'hidden' }}>
-            <div
-              style={{
-                height: '100%',
-                width: `${Math.min(100, (essayWords / hardMax) * 100)}%`,
-                background: essayBarColor,
-                transition: 'width 0.2s, background 0.2s',
-              }}
-            />
-          </div>
-          <div style={{ marginTop: 6, fontSize: 14, color: 'var(--clr-ink-soft)', lineHeight: 1.6 }}>
-            {`เกิน ${softMax} คำหัก 1 คะแนน เกิน ${hardMax} คำหัก 2 คะแนน`}
-          </div>
         </div>
       )}
 

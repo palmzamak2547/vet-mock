@@ -2446,8 +2446,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-q-topic-hold > [aria-hidden="true"] { visibility: hidden; }
 .vmx-q-topic-hold > .vmx-q-topic-wait { color: var(--clr-ink-soft); }
 
-.vmx-mic { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: var(--touch-min); height: var(--touch-min); padding: 0; border: 1px solid var(--clr-border); border-radius: 50%; background: var(--clr-surface); color: var(--clr-ink); cursor: pointer; }
-.vmx-mic.is-on { background: var(--clr-rose); border-color: var(--clr-rose); color: var(--clr-rose-on); }
 
 /* The "ที่มา" line under every question. A real button with the 44px floor —
    it was an inline all:unset row 20px tall — and full-opacity text. */
@@ -2888,53 +2886,64 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-fill-label { font-family: var(--vmx-sans); font-size: 14px; font-weight: 600; color: var(--clr-ink-soft); margin-bottom: 4px; }
 .vmx-fill-input { width: 100%; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--clr-border); background: var(--clr-bg); font-family: 'IBM Plex Sans Thai', sans-serif; font-size: 15px; transition: all 0.15s; color: var(--clr-ink); }
 .vmx-fill-input:focus { outline: none; border-color: var(--clr-ink); background: var(--clr-surface); }
-/* Handwriting pad under a written answer (HandwritingInput.jsx). The pad is
-   white with dark ink in both themes: it is the paper the model reads. */
-.vmx-hand-toggle {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
-  margin-top: 6px; padding: 8px 16px 8px 14px; appearance: none;
-  border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: transparent;
-  font: inherit; font-size: 14px; font-weight: 500; color: var(--clr-ink); cursor: pointer;
+/* A written answer (AnswerDesk): four ways in, one sheet. */
+.vmx-desk { margin-top: 8px; }
+.vmx-desk-name { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--clr-ink-soft); }
+.vmx-desk-ways { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--clr-surface-2); }
+.vmx-desk-way {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 0; padding: 4px 6px;
+  border: 1px solid transparent; border-radius: 10px; background: none; color: var(--clr-ink); font: inherit; font-size: 14px; line-height: 1.4; white-space: nowrap; cursor: pointer;
 }
-.vmx-hand-toggle:hover { border-color: var(--clr-ink-soft); }
-/* Full screen: the pad takes all the height the actions leave. */
-.vmx-hand.is-fullscreen { border: 0; border-radius: 0; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
-.vmx-hand.is-fullscreen .vmx-hand-hint { display: none; }
-.vmx-hand.is-fullscreen .vmx-hand-stage { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
-.vmx-hand.is-fullscreen .vmx-hand-pad { flex: 1 1 0; min-height: 0; height: auto; }
-/* The pad before its pointer loop has loaded, or when it could not be: a note
-   over the paper, so a stroke that would be dropped is never drawn on blind.
-   The loading note waits a moment, so a quick load does not flash it. */
-.vmx-hand-stage { position: relative; }
+.vmx-desk-way[aria-pressed="true"] { background: var(--clr-surface); border-color: var(--clr-border); font-weight: 600; }
+.vmx-desk-way:disabled { opacity: .5; cursor: default; }
+@media (max-width: 420px) { .vmx-desk-way { flex-direction: column; gap: 0; } }
+.vmx-desk-text, .vmx-hand-stage { margin-top: 8px; border: 1px solid var(--clr-border); border-radius: 12px; box-sizing: border-box; width: 100%; }
+.vmx-desk-text {
+  display: block; min-height: 96px; padding: 12px 14px; resize: none; field-sizing: content;
+  background: var(--clr-bg); color: var(--clr-ink); font: inherit; font-size: 16px; line-height: 1.6;
+}
+.vmx-desk-text[hidden] { display: none; }
+.vmx-desk.is-tall .vmx-desk-text { min-height: 220px; }
+.vmx-desk-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 28px; margin-top: 6px; font-size: 14px; line-height: 1.55; color: var(--clr-ink-soft); }
+.vmx-desk-say { flex: 1; min-width: 0; margin: 0; }
+.vmx-desk-say q, .vmx-hand-say q { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: var(--clr-ink); overflow-wrap: anywhere; quotes: "“" "”"; }
+.vmx-desk-count { flex: none; font-variant-numeric: tabular-nums; }
+
+/* The paper is white with dark ink in both themes: it is what the model reads. */
+.vmx-hand-stage { position: relative; overflow: hidden; background: white; }
+.vmx-hand-pad { display: block; width: 100%; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.vmx-hand-hint { position: absolute; inset: 24px 16px auto; margin: 0; text-align: center; font-size: 14px; line-height: 1.55; color: #6b6b6b; pointer-events: none; }
+/* Before its pointer loop is here, or when it could not be: a note over the paper, so a line that would be dropped is
+   never drawn on blind. The loading note waits a moment, so a quick load does not flash it. */
 .vmx-hand-wait {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 10px; padding: 16px; border-radius: 8px; text-align: center;
-  background: rgba(255, 255, 255, .88); color: #3a3a3a; font-size: 14px; line-height: 1.45;
+  gap: 10px; padding: 16px; text-align: center; background: rgba(255, 255, 255, .88); color: #3a3a3a; font-size: 14px; line-height: 1.45;
   animation: vmx-hand-wait-in var(--vm-dur-fade) var(--vm-ease-tap) .35s both;
 }
 .vmx-hand-wait.is-failed { animation: none; color: #141414; }
-.vmx-hand-wait button {
-  appearance: none; font: inherit; font-size: 14px; min-height: 44px; padding: 6px 18px; border-radius: 999px;
-  border: 1px solid #141414; background: #141414; color: #fff; cursor: pointer;
-}
+.vmx-hand-wait button { appearance: none; font: inherit; font-size: 14px; min-height: 44px; padding: 6px 18px; border-radius: 999px; border: 1px solid #141414; background: #141414; color: white; cursor: pointer; }
 @keyframes vmx-hand-wait-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .vmx-hand-wait { animation-duration: 0s; } }
-.vmx-hand { margin-top: 8px; padding: 10px; border: 1px solid var(--clr-border); border-radius: 10px; background: var(--clr-surface); }
-.vmx-hand-hint { margin: 0 0 8px; font-size: 14px; line-height: 1.45; color: var(--clr-ink-soft); }
-.vmx-hand-pad {
-  display: block; width: 100%; box-sizing: border-box;
-  border: 1px dashed var(--clr-border); border-radius: 8px;
-  touch-action: none; cursor: crosshair;
-}
-.vmx-hand-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
-.vmx-hand-actions button, .vmx-hand-file {
-  appearance: none; font: inherit; font-size: 14px; min-height: 44px; padding: 6px 14px; border-radius: 999px;
-  display: inline-flex; align-items: center; gap: 6px;
-  border: 1px solid var(--clr-border); background: var(--clr-bg); color: var(--clr-ink); cursor: pointer;
-}
-.vmx-hand-actions button.is-primary { background: var(--clr-ink); color: var(--clr-bg); border-color: var(--clr-ink); }
-.vmx-hand-actions button:disabled { opacity: .5; cursor: default; }
-.vmx-hand-status { flex: 1 0 100%; font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-hand-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; }
+.vmx-hand-tool { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--clr-ink); cursor: pointer; }
+.vmx-hand-tool:hover { background: var(--clr-surface-2); }
+.vmx-hand-tool:disabled { opacity: .35; background: none; cursor: default; }
+.vmx-hand-read { flex: 1 1 148px; min-height: 44px; padding: 6px 8px; border: 1px solid var(--clr-ink); border-radius: 12px; background: var(--clr-ink); color: var(--clr-bg); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+@media (max-width: 420px) { .vmx-hand-actions { gap: 0; } .vmx-hand-read { flex-basis: 128px; } }
+.vmx-hand-read:disabled { border-color: var(--clr-border); background: none; color: var(--clr-ink-soft); cursor: default; }
+.vmx-desk :is(button, textarea):focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
+.vmx-hand-say { margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: var(--clr-ink-soft); }
+/* Full screen: the paper takes the height the tools leave, and scrolls inside it once it is longer. */
+.vmx-hand.is-fullscreen { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.vmx-hand.is-fullscreen .vmx-hand-stage { flex: 1 1 0; min-height: 0; margin-top: 0; overflow: hidden auto; overscroll-behavior: contain; }
+.vmx-essay-bar { height: 4px; border-radius: 999px; background: var(--clr-surface-2); overflow: hidden; }
+.vmx-essay-bar > span { display: block; height: 100%; border-radius: inherit; transform-origin: left; transition: transform var(--dur-fast) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .vmx-essay-bar > span { transition: none; } }
+.vmx-essay-rule { margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
+.vmx-mic-row { display: flex; flex: 1; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; font-size: 14px; line-height: 1.55; color: var(--clr-ink-soft); }
+.vmx-mic { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; padding: 4px 14px; border: 1px solid var(--clr-border); border-radius: 999px; background: none; color: var(--clr-ink); font: inherit; font-size: 14px; cursor: pointer; }
+.vmx-mic[aria-pressed="true"] { border-color: var(--clr-ink); background: var(--clr-ink); color: var(--clr-bg); }
+
 /* The lecturer block's reveal switch (LecturerSets.jsx). */
 .vmx-lect-reveal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 12px; }
 .vmx-lect-reveal .vmx-reveal-toggle { margin-top: 0; }
@@ -3047,7 +3056,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-wrap-strip-btn:hover { border-color: var(--clr-ink); }
 @media print { .vmx-wrap-index, .vmx-wrap-actions { display: none !important; } .vmx-wrap-item { break-inside: avoid; } }
 /* The pad keeps the page still under a pen or a finger. */
-.vmx-hand-pad { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 /* AnswerReveal: when a matching set or a written answer shows เฉลย. */
 /* The switch wraps as a whole: each choice keeps its words together and moves
    to the next line when it does not fit, at any width and any text size
@@ -3089,6 +3097,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 .vmx-written-reveal-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .vmx-written-reveal-btn { appearance: none; width: 100%; min-height: 48px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--clr-ink); background: var(--clr-ink); color: var(--clr-bg); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.vmx-written-reveal-btn.is-quiet { background: none; color: var(--clr-ink); border-color: var(--clr-border); }
 .vmx-written-reveal-btn:disabled { cursor: default; opacity: 0.45; }
 /* Fill-in: the stem's gaps are numbered places that take the typed words, and
    each field under the stem is headed by the words beside its gap. The mark of
@@ -4387,10 +4396,12 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .vmx-case-toggle-word { margin-left: auto; font-size: 14px; color: var(--clr-ink-soft); white-space: nowrap; }
 .vmx-case-full { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--clr-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
 .vmx-case-full:hover { background: var(--clr-gold-soft); }
-/* On a phone the title of the case takes a line of its own; beside the two controls it was a column of single words. */
-@media (max-width: 640px) {
+/* On a phone, and in the narrow column beside the question, the title of the case takes a line of its own; beside the
+   two controls it was a column of single words. */
+@media (max-width: 640px), (min-width: 1024px) {
   .vmx-case-head { padding-left: 12px; }
-  .vmx-case-toggle { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+  .vmx-case-toggle { flex-wrap: wrap; align-content: center; gap: 0 6px; }
+  .vmx-case-title { flex: 1 0 100%; }
   .vmx-case-toggle-word { margin-left: 0; }
 }
 .vmx-case-note { margin: 0; padding: 8px 14px; font-size: 14px; color: var(--clr-rose-text); }
@@ -5851,14 +5862,17 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
      question is one thumb away under the answer and under the explanation.
      Fitts: the frequent action gets the wider target. */
   .vmx-exam-actions {
-    position: sticky;
-    bottom: calc(var(--vmx-bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px) + 8px);
+    /* It stands on the edge of the screen, from side to side: as a floating card it let half a line of the page show
+       through under and beside it. */
+    position: sticky; bottom: 0;
     z-index: var(--z-raised);
     flex-direction: row; flex-wrap: nowrap; gap: var(--space-2);
-    margin-top: var(--space-3); padding: var(--space-2);
-    border: 1px solid var(--clr-border); border-radius: var(--r-lg);
+    margin: var(--space-3) calc(-1 * max(16px, env(safe-area-inset-right))) 0 calc(-1 * max(16px, env(safe-area-inset-left)));
+    padding: var(--space-2) max(16px, env(safe-area-inset-right)) max(var(--space-2), env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    border: 1px solid var(--clr-border); border-width: 1px 0 0;
     background: var(--clr-surface); box-shadow: var(--shadow-md);
   }
+  .vmx-app:has(.vmx-exam-actions) { padding-bottom: 0; }
   .vmx-exam-actions .vmx-btn { width: auto; }
   .vmx-exam-actions .vmx-exam-prev { flex: 0 1 38%; padding-inline: 10px; font-size: 14px; white-space: nowrap; }
   .vmx-exam-actions .vmx-exam-next { flex: 1 1 62%; }
@@ -5867,6 +5881,8 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   .vmx-exam-actions.has-passage .vmx-exam-prev .w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .vmx-exam-actions .vmx-passage-jump { flex: 0 0 auto; min-width: 9.4em; padding-inline: 10px; font-size: 14px; }
   .vmx-exam-actions.has-passage .vmx-exam-next { flex: 1 1 0; padding-inline: 10px; white-space: nowrap; }
+  /* The English words are longer: at 320 px the three pushed the way back off the screen. */
+  @media (max-width: 359px) { .vmx-exam-actions .vmx-passage-jump { min-width: 0; padding-inline: 8px; } .vmx-exam-actions .vmx-passage-jump svg { display: none; } }
   /* The explanation is read on this screen more than anywhere: Thai body
      at 15px with the stacked-marks line height. */
   .vmx-question-card { margin-bottom: 12px; }

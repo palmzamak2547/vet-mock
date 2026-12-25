@@ -40,6 +40,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { timeForQuestion, isWritingType, isAnswered } from './utils.js';
 import { confirmDialog } from '../lib/dialog.js';
 import { inflightExamKey, isOwnedExam } from '../lib/exam-recovery.js';
+import { dropInk, inkWaiting } from '../lib/ink-drafts.js';
 import { secondsUntilDeadline, examNow } from '../lib/exam-clock.js';
 import { resumedDeadline, unsavedResult } from '../lib/app-flow.js';
 import { createQuestionTiming, newStudySessionId, validSessionId } from '../lib/study-events.js';
@@ -294,8 +295,9 @@ export function useExamSession({ view, useTimer, timePerQ, onFinish, ownerId = n
         // Async on purpose: nothing reads nextQ's return value, so the
         // advance simply happens a microtask later once they answer.
         const go = await confirmDialog({
-          title: 'ยังไม่ได้เขียนคำตอบ',
-          body: 'ข้ามไปก่อนได้ กลับมาเขียนทีหลังได้จากแผนผังข้อสอบ',
+          ...(inkWaiting([`${cur.subject}:${cur.id}`]).length
+            ? { title: 'ลายมือยังไม่ได้แปลงเป็นข้อความ', body: 'ลายมือเก็บไว้ที่ข้อนี้ กลับมาแปลงทีหลังได้ คะแนนคิดจากข้อความเท่านั้น' }
+            : { title: 'ยังไม่ได้เขียนคำตอบ', body: 'ข้ามไปก่อนได้ กลับมาเขียนทีหลังได้จากแผนผังข้อสอบ' }),
           confirmLabel: 'ข้ามไปข้อถัดไป',
         });
         if (!go) return;
@@ -390,6 +392,7 @@ export function useExamSession({ view, useTimer, timePerQ, onFinish, ownerId = n
     setSessionId(newStudySessionId());
     setQuestions(picked);
     setAnswers({});
+    dropInk();
     setCurrentIdx(0);
     setTimedOutIdx(null);
     // firstTime is the caller's per-question allowance. Under one clock the

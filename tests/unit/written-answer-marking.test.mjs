@@ -17,6 +17,7 @@
 // ============================================================
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as fr from '../helpers/fake-react.mjs';
 import { FAILURE_EVENT } from '../../src/lib/report-failure.js';
 
@@ -32,9 +33,10 @@ const STUBS = [
   { match: 'MotionFeedback\\.jsx$', contents: 'export const MotionEnter = ({ children, className, role }) => ({ type: "div", props: { className, role, children } }); export const useMotionFeedback = () => null;' },
   { match: '/hooks/useMotionPreferences\\.js$', contents: 'export const useMotionPreferences = () => ({ preferences: { mode: "auto", companion: true, haptics: false }, reduced: true });' },
   { match: '/lib/haptics\\.js$', contents: 'export const haptic = () => false;' },
+  { match: 'HandwritingInput\\.jsx$', contents: `${nothing}\nexport const prefetchInk = () => {};` },
   { match: 'EvidenceSlot\\.jsx$', contents: `${nothing}\nexport const useEvidenceWarmup = () => {};` },
   ...['WikiLinkForQuestion', 'SmartPassage', 'CasePane', 'NavIcon', 'ZoomableImage', 'VoiceInputButton',
-    'HandwritingInput', 'QSourceChip', 'PinButton', 'MissCoach', 'Mochi', 'AiGradePanel', 'MatchDragDrop']
+    'QSourceChip', 'PinButton', 'MissCoach', 'Mochi', 'AiGradePanel', 'MatchDragDrop']
     .map((name) => ({ match: `${name}\\.jsx$`, contents: nothing })),
 ];
 const { default: QuestionCard } = await fr.loadModule('src/components/Question.jsx', { stubs: STUBS });
@@ -60,7 +62,6 @@ function browser() {
   return env;
 }
 
-const styleOf = (n) => n.props.style || {};
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const AUTOSAVE_MS = 450; // SmartGrader writes 400 ms after the last change
 
@@ -73,7 +74,9 @@ test('O-022: the essay box is 16 px, so a tap into it does not zoom an iPhone', 
   });
   const [box] = fr.findAll(inst.tree, (n) => n.type === 'textarea');
   assert.ok(box, 'the essay box is drawn');
-  assert.ok(Number(styleOf(box).fontSize) >= 16, `the essay box is ${styleOf(box).fontSize} px`);
+  const css = readFileSync(new URL('../../src/styles.css', import.meta.url), 'utf8');
+  const rule = css.split(`\n.${box.props.className} {`)[1].split('}')[0];
+  assert.ok(Number(/font-size: (\d+)px/.exec(rule)?.[1]) >= 16, `the essay box is drawn by: ${rule}`);
   inst.unmount();
 });
 

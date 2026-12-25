@@ -250,8 +250,9 @@ test('on a phone the way back to a table is in the row of the next button, over 
   expect(q, 'no Epidemiology passage holds a table under a lead sentence any more').toBeTruthy();
   // Short enough that the options sit below the table and, once it is hidden,
   // its header scrolls off too: at 520 the one-row card header (11 Nov 2026)
-  // left the folded header on screen, where it is its own way back.
-  await page.setViewportSize({ width: 390, height: 440 });
+  // left the folded header on screen, where it is its own way back; at 440 so did
+  // the row of buttons once it stood on the edge of the screen (5.368.2).
+  await page.setViewportSize({ width: 390, height: 380 });
   await openPinned(page, q);
   const pane = page.locator('.vmx-q-passage-pane');
   const back = page.locator('.vmx-exam-actions .vmx-passage-jump');

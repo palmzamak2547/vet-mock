@@ -1,38 +1,29 @@
 // ============================================================
-// HandwritingInput — write by hand, get text back to edit
+// HandwritingInput: the paper of a written answer
 // ============================================================
-// The written paper is handwritten. This is the optional third way in,
-// beside typing and the microphone: write with a finger, a stylus or an
-// Apple Pencil on the pad, or photograph a page written on paper, and the
-// words appear in the answer box a few seconds later — as text the student
-// checks and edits before submitting. Nothing about grading changes; the
-// answer that is graded is the text in the box.
+// Write with a finger, a stylus or an Apple Pencil; "แปลงเป็นข้อความ" turns the ink into text that the student checks
+// and edits (AnswerDesk.jsx holds that text). The answer that is graded is always the text.
 //
-// The pad keeps every stroke as points (x, y, width). That is what makes a
-// pen feel like a pen (pressure sets the width, coalesced events keep the
-// curve, the palm is ignored once the pen is down), what lets a stroke be
-// undone, and what the model reads: not a screenshot of the pad but the
-// ink alone, cropped and redrawn at up to four times the size, so tone
-// marks and the vowels above and below the line survive.
-//
-// The transcription happens on the server (/api/transcribe-handwriting,
-// a vision model told to copy, never to correct). When that route is not
-// configured the status says so and typing still works.
+// The paper keeps every line as points (x, y, width) in its own measure: its width when the first line was written.
+// A narrower screen shows the same paper smaller, a longer text makes it taller, and nothing written is ever outside
+// it. It used to be a window of fixed size: ink written in full screen vanished on the way back, and what the model
+// read was cut to what the window showed. The ink stays with its question until it is text (lib/ink-drafts.js).
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react';
-import { strokeWidth, padHeight, inkBounds, fitScale } from '../lib/handwriting-pad.js';
+import {
+  LINE_GAP, drawEnd, drawPiece, fitScale, inkBounds, padHeight, paperHeight, paperRatio, strokeWidth,
+} from '../lib/handwriting-pad.js';
+import { inkDraft, keepInkSoon, settleInk } from '../lib/ink-drafts.js';
 import { useFullscreen } from '../hooks/useFullscreen.js';
 import NavIcon from './NavIcon.jsx';
-import { authHeader } from '../lib/api-auth.js';
 import { importFresh } from '../lib/chunk-error.js';
 
 // The pointer loop, lib/ink/engine.js, is its own chunk so the exam card does
 // not carry it for students who never write by hand. It is asked for as soon
-// as the student reaches for the pad (pointer or focus on the toggle), and
-// through importFresh, so a chunk that failed to download is fetched again
-// under a new address when the student retries. A failed load is forgotten,
-// never kept as the answer.
+// as the student reaches for the pad, and through importFresh, so a chunk that
+// failed to download is fetched again under a new address when the student
+// retries. A failed load is forgotten, never kept as the answer.
 let inkModule = null;
 function loadInk() {
   if (!inkModule) {
@@ -41,284 +32,208 @@ function loadInk() {
   }
   return inkModule;
 }
-const prefetchInk = () => { loadInk().catch(() => {}); };
+export const prefetchInk = () => { loadInk().catch(() => {}); };
 
 const INK = '#141414';
-const PAPER = '#ffffff';
+const PAPER = 'white';
 const GUIDE = '#e3e3e3';
-const GUIDE_GAP = 84; // CSS px between the ruled lines on the pad
 const EXPORT_MARGIN = 24;
+// A second finger this soon after the first means two fingers, to scroll: later it is the side of the hand.
+const TOGETHER = 220;
 
-function toBase64(dataUrl) {
-  const comma = dataUrl.indexOf(',');
-  return { mime: dataUrl.slice(5, dataUrl.indexOf(';')), image: dataUrl.slice(comma + 1) };
-}
-
-// A photo is downsized on the device to the size the model reads at full
-// detail; pixels past that are dropped by the provider anyway, and the
-// request stays small on a phone connection.
-function photoToDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const scale = fitScale(img.naturalWidth, img.naturalHeight, { min: 0, max: 1 });
-      const c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(img.naturalWidth * scale));
-      c.height = Math.max(1, Math.round(img.naturalHeight * scale));
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = PAPER;
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL('image/jpeg', 0.9));
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
-    img.src = url;
-  });
-}
-
-// White paper, optionally ruled. The ruling is only on the visible pad; the
-// export redraws the strokes on plain white.
-function paintPaper(ctx, w, h, ruled) {
-  ctx.fillStyle = PAPER;
-  ctx.fillRect(0, 0, w, h);
-  if (!ruled) return;
-  ctx.strokeStyle = GUIDE;
-  ctx.lineWidth = 1;
-  for (let y = GUIDE_GAP; y < h - 12; y += GUIDE_GAP) {
-    ctx.beginPath();
-    ctx.moveTo(12, y + 0.5);
-    ctx.lineTo(w - 12, y + 0.5);
-    ctx.stroke();
-  }
-}
-
-// Each segment at its own width, so a pen stroke thins and thickens with
-// pressure; round caps and joins hide the seams.
-function drawStroke(ctx, pts) {
-  if (!pts.length) return;
+function paint(ctx, strokes) {
   ctx.strokeStyle = INK;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  if (pts.length === 1) {
-    const [x, y, w] = pts[0];
-    ctx.beginPath();
-    ctx.lineWidth = w;
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + 0.1, y + 0.1);
-    ctx.stroke();
-    return;
-  }
-  for (let i = 1; i < pts.length; i++) {
-    const [x0, y0, w0] = pts[i - 1];
-    const [x1, y1, w1] = pts[i];
-    ctx.beginPath();
-    ctx.lineWidth = (w0 + w1) / 2;
-    ctx.moveTo(x0, y0);
-    ctx.lineTo(x1, y1);
-    ctx.stroke();
+  for (const pts of strokes) {
+    for (let n = 2; n <= pts.length; n += 1) drawPiece(ctx, pts, n);
+    drawEnd(ctx, pts);
   }
 }
 
-export default function HandwritingInput({ onText, maxChars = 1000 }) {
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [strokeCount, setStrokeCount] = useState(0);
-  const [status, setStatus] = useState('');
-  const [height, setHeight] = useState(() => padHeight(typeof window !== 'undefined' ? window.innerWidth : 375));
+// Ink kept from before can be taken back line by line too.
+const firstInk = (draft) => (draft ? { ...draft, past: draft.strokes.map((_, n) => draft.strokes.slice(0, n)) } : { w: 0, strokes: [], past: [] });
+
+/** @param {{ draftKey: string, busy?: boolean, say?: { text: string, words?: string } | null, onRead: (picture: string) => Promise<boolean>, onWrite?: () => void }} props */
+export default function HandwritingInput({ draftKey, busy = false, say = null, onRead, onWrite }) {
   const padRef = useRef(null);
+  const stageRef = useRef(null);
   const boxRef = useRef(null);
   const fullscreen = useFullscreen(boxRef);
-  const strokes = useRef([]);      // finished strokes: arrays of [x, y, width] in CSS px
-  // The pointer loop (loadInk above). Until it is here the pad takes no ink
-  // and says so; if it cannot be loaded the pad says that, with a retry.
-  const ink = useRef(null);        // { engine, coalescedSamples }
+  // The paper: { w, strokes }, with the steps behind and ahead of it. w is its width in its own px.
+  const paper = useRef(null);
+  if (!paper.current) paper.current = { ...firstInk(inkDraft(draftKey)), future: [] };
+  const [, drawn] = useState(0);
+  const refresh = () => drawn((n) => n + 1);
   const [inkState, setInkState] = useState('loading'); // 'loading' | 'ready' | 'failed'
   const [inkTry, setInkTry] = useState(0);
-  const hostRef = useRef(null);
-  const onTextRef = useRef(onText);
-  useEffect(() => { onTextRef.current = onText; });
-  // One pad per question (Question.jsx keys it by the question). A reading
-  // that comes back after the pad has gone, because the clock or ถัดไป moved
-  // on, is dropped: onTextRef would otherwise be the next question's, and
-  // the handwriting would land in an answer it was not written for.
-  const alive = useRef(true);
-  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  const fileRef = useRef(null);
+  const ink = useRef(null); // { engine, coalescedSamples }
+  const host = useRef(null);
+  const view = useRef({ scale: 1 });
+  const pen = useRef(false); // a pen has touched: from then on a finger is the hand, and scrolls
+  const began = useRef({ type: '', at: 0 });
+  const pinch = useRef(0);
 
-  // Full screen: the pad takes whatever height the screen leaves it.
-  const padSize = () => [padRef.current?.clientWidth || 320, fullscreen.on ? (padRef.current?.clientHeight || height) : height];
-
-  // Size the backing store to the box at device resolution and paint every
-  // stroke again — the pad survives a rotation or a resize with its ink.
+  // Sizes the canvas to the paper at the screen's sharpness and lays every line again.
   const redraw = () => {
     const c = padRef.current;
     if (!c) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    const [w, h] = padSize();
-    c.width = Math.round(w * dpr);
-    c.height = Math.round(h * dpr);
+    const p = paper.current;
+    const width = c.clientWidth || 320;
+    if (!p.w || !p.strokes.length) p.w = width;
+    const scale = width / p.w;
+    const visible = fullscreen.on ? (stageRef.current?.clientHeight || 0) : padHeight(window.innerWidth);
+    const tall = Math.round(paperHeight(p.strokes, visible / scale) * scale);
+    const ratio = paperRatio(width, tall, window.devicePixelRatio || 1);
+    c.style.height = `${tall}px`;
+    c.width = Math.round(width * ratio);
+    c.height = Math.round(tall * ratio);
+    view.current = { scale };
     const ctx = c.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    paintPaper(ctx, w, h, true);
-    for (const pts of strokes.current) drawStroke(ctx, pts);
+    ctx.setTransform(ratio * scale, 0, 0, ratio * scale, 0, 0);
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, p.w, tall / scale);
+    ctx.strokeStyle = GUIDE;
+    ctx.lineWidth = 1 / scale;
+    for (let y = LINE_GAP; y < tall / scale - 12; y += LINE_GAP) {
+      ctx.beginPath();
+      ctx.moveTo(12, y + 0.5);
+      ctx.lineTo(p.w - 12, y + 0.5);
+      ctx.stroke();
+    }
+    paint(ctx, p.strokes);
   };
+  const redrawRef = useRef(redraw);
+  redrawRef.current = redraw;
   useEffect(() => {
-    if (!open) return undefined;
-    redraw();
-    const onResize = () => { setHeight(padHeight(window.innerWidth)); redraw(); };
-    window.addEventListener('resize', onResize);
-    // Entering or leaving full screen resizes the pad without a window resize
-    // (the CSS layer alone, on iPhone): repaint once the new box is laid out.
-    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(redraw) : 0;
-    return () => { window.removeEventListener('resize', onResize); if (raf) cancelAnimationFrame(raf); };
-  }, [open, height, fullscreen.on]); // eslint-disable-line react-hooks/exhaustive-deps
+    redrawRef.current();
+    const again = () => redrawRef.current();
+    window.addEventListener('resize', again);
+    // Full screen changes the box without a window resize where the browser has none of its own (iPhone).
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(again) : 0;
+    return () => { window.removeEventListener('resize', again); if (raf) cancelAnimationFrame(raf); };
+  }, [fullscreen.on]);
+
+  // Kept a moment after each line, and at once when the page goes away: opening the camera may cost a phone the page.
+  useEffect(() => {
+    window.addEventListener('pagehide', settleInk);
+    return () => { window.removeEventListener('pagehide', settleInk); settleInk(); };
+  }, []);
+
+  const become = (strokes, { past, future }) => {
+    Object.assign(paper.current, { strokes, past, future });
+    keepInkSoon(draftKey, paper.current);
+    refresh();
+  };
+  const step = (strokes) => { const p = paper.current; become(strokes, { past: [...p.past, p.strokes], future: [] }); };
+  const undo = () => { const p = paper.current; if (!p.past.length) return; become(p.past.at(-1), { past: p.past.slice(0, -1), future: [...p.future, p.strokes] }); redraw(); };
+  const redo = () => { const p = paper.current; if (!p.future.length) return; become(p.future.at(-1), { past: [...p.past, p.strokes], future: p.future.slice(0, -1) }); redraw(); };
+  const clear = () => { if (paper.current.strokes.length) step([]); pen.current = false; redraw(); };
 
   useEffect(() => {
-    if (!open || ink.current) return undefined;
+    if (ink.current) return undefined;
     let live = true;
     setInkState('loading');
     loadInk().then((m) => {
       if (!live) return;
-      if (!ink.current) ink.current = { engine: m.createInkEngine(hostRef.current), coalescedSamples: m.coalescedSamples };
+      if (!ink.current) ink.current = { engine: m.createInkEngine(host.current), coalescedSamples: m.coalescedSamples };
       setInkState('ready');
-    }, () => {
-      if (live) setInkState('failed');
-    });
+    }, () => { if (live) setInkState('failed'); });
     return () => { live = false; };
-  }, [open, inkTry]);
+  }, [inkTry]);
 
   const point = (ev) => {
     const r = padRef.current.getBoundingClientRect();
-    return [ev.clientX - r.left, ev.clientY - r.top, strokeWidth(ev.pointerType, ev.pressure)];
+    const { scale } = view.current;
+    return [(ev.clientX - r.left) / scale, (ev.clientY - r.top) / scale, strokeWidth(ev.pointerType, ev.pressure) / scale];
   };
-  // What the pad asks of the engine: any pointer writes until a pen has
-  // touched (then fingers are the palm, until the pad is cleared), one
-  // pointer at a time, no pinch and no double tap. A pencil reports up to
-  // 240 samples a second; the browser hands the ones between two frames as
-  // coalesced events, which keep the curve.
-  hostRef.current = {
-    penLocksTouch: true,
-    pinch: false,
-    beforeDown: (e) => !(busy || ink.current.engine.drawingRef.current.on
-      || (e.pointerType === 'mouse' && e.button !== 0)),
-    toStored: (ev) => point(ev),
+  const scroller = () => (fullscreen.on ? stageRef.current : document.scrollingElement);
+  const middle = (two) => (two[0].y + two[1].y) / 2;
+  const drop = () => { ink.current.engine.drawingRef.current = { on: false, points: [] }; redraw(); };
+  // What the paper asks of the engine. Any pointer writes until a pen has touched; from then on a finger scrolls.
+  // Two fingers scroll in any case. A pen that comes down on a hand already resting takes the paper from it.
+  const h = {
+    penOnly: true,
+    beforeDown: (e) => {
+      const live = ink.current.engine.drawingRef.current.on;
+      if (busy || (e.pointerType === 'mouse' && e.button !== 0)) return false;
+      const now = performance.now();
+      if (live) {
+        if (e.pointerType === 'pen' && began.current.type === 'touch') drop();
+        else if (e.pointerType !== 'touch' || began.current.type !== 'touch' || now - began.current.at > TOGETHER) return false;
+      }
+      began.current = { type: e.pointerType, at: now };
+      if (e.pointerType === 'pen') pen.current = true;
+      h.penOnly = e.pointerType === 'pen' || (pen.current && e.pointerType === 'touch');
+      return true;
+    },
+    scroller,
+    pinchDown: (two) => { pinch.current = middle(two); },
+    pinchMove: (two) => { const el = scroller(); const at = middle(two); if (el) el.scrollTop -= at - pinch.current; pinch.current = at; },
+    discardLive: () => redraw(),
+    toStored: point,
     samples: (e) => ink.current.coalescedSamples(e.nativeEvent || e),
     near: (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.5,
     newId: () => 0,
     colorFor: () => INK,
-    started: (st) => drawStroke(padRef.current.getContext('2d'), st.points),
+    started: () => onWrite?.(),
     grow: (st, added) => {
       const ctx = padRef.current.getContext('2d');
-      const pts = st.points;
-      for (let i = pts.length - added; i < pts.length; i++) drawStroke(ctx, [pts[i - 1], pts[i]]);
+      ctx.strokeStyle = INK;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (let n = st.points.length - added + 1; n <= st.points.length; n += 1) drawPiece(ctx, st.points, n);
     },
     commit: (st) => {
-      strokes.current.push(st.points);
-      setStrokeCount(strokes.current.length);
+      const before = paperHeight(paper.current.strokes, 0);
+      step([...paper.current.strokes, st.points.map(([x, y, w]) => [x, y, w])]);
+      const ctx = padRef.current.getContext('2d');
+      ctx.strokeStyle = INK;
+      ctx.lineCap = 'round';
+      drawEnd(ctx, st.points);
+      // Room under the lowest line: the paper is laid again only when it has to grow.
+      const need = paperHeight(paper.current.strokes, 0) * view.current.scale;
+      if (need > before * view.current.scale && need > padRef.current.clientHeight + 1) redraw();
     },
   };
-  ink.current?.engine.setHost(hostRef.current);
+  host.current = h;
+  ink.current?.engine.setHost(h);
   const down = (e) => ink.current?.engine.onPointerDown(e);
   const move = (e) => ink.current?.engine.onPointerMove(e);
   const up = (e) => ink.current?.engine.onPointerUp(e);
 
-  const undo = () => {
-    if (busy || !strokes.current.length) return;
-    strokes.current.pop();
-    setStrokeCount(strokes.current.length);
-    redraw();
-  };
-  const clear = () => {
-    strokes.current = [];
-    if (ink.current) {
-      ink.current.engine.drawingRef.current = { on: false, points: [] };
-      ink.current.engine.resetHand();
-    }
-    setStrokeCount(0);
-    redraw();
-  };
-
-  // The ink alone, cropped with a margin and redrawn on white at the size the
-  // model reads at full detail.
-  const exportPad = () => {
-    const [w, h] = padSize();
-    const box = inkBounds(strokes.current, { margin: EXPORT_MARGIN, width: w, height: h });
+  // The ink alone, cropped with a margin and laid again on white at the size the model reads in full detail: tone
+  // marks and the vowels above and below the line are the first thing a small picture loses.
+  const picture = () => {
+    const { strokes, w } = paper.current;
+    const box = inkBounds(strokes, { margin: EXPORT_MARGIN, width: w });
     if (!box) return null;
     const scale = fitScale(box.w, box.h);
     const c = document.createElement('canvas');
     c.width = Math.round(box.w * scale);
     c.height = Math.round(box.h * scale);
     const ctx = c.getContext('2d');
-    paintPaper(ctx, c.width, c.height, false);
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, c.width, c.height);
     ctx.setTransform(scale, 0, 0, scale, -box.x * scale, -box.y * scale);
-    for (const pts of strokes.current) drawStroke(ctx, pts);
+    paint(ctx, strokes);
     return c.toDataURL('image/png');
   };
-
-  async function transcribe(dataUrl) {
-    if (!alive.current) return;
-    setBusy(true);
-    setStatus('กำลังอ่านลายมือ');
-    try {
-      const res = await fetch('/api/transcribe-handwriting', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
-        body: JSON.stringify(toBase64(dataUrl)),
-        signal: AbortSignal.timeout(50000),
-      });
-      const data = await res.json().catch(() => null);
-      if (!alive.current) return;
-      if (res.status === 503) { setStatus(/capacity/i.test(data?.error || '') ? 'วันนี้ใช้อ่านลายมือครบโควตาแล้ว พรุ่งนี้ใช้ได้อีก พิมพ์ตอบได้ตามเดิม' : 'อ่านลายมือไม่ได้ตอนนี้ พิมพ์ตอบได้ตามเดิม'); return; }
-      if (res.status === 429) { setStatus('ใช้บ่อยเกินไป รอสักครู่แล้วลองใหม่'); return; }
-      if (!res.ok || typeof data?.text !== 'string') { setStatus('อ่านไม่สำเร็จ ลองอีกครั้ง'); return; }
-      const text = data.text.trim();
-      if (!text) { setStatus('อ่านไม่ออก ลองเขียนให้ใหญ่ขึ้น หรือถ่ายให้ชัดขึ้น'); return; }
-      onTextRef.current?.(text.slice(0, maxChars));
-      setStatus('ถอดแล้ว ตรวจและแก้ในช่องคำตอบได้เลย');
-      clear();
-    } catch {
-      if (alive.current) setStatus('เชื่อมต่อไม่ได้ ลองอีกครั้ง');
-    } finally {
-      if (alive.current) setBusy(false);
-    }
-  }
-
-  const convertPad = () => {
-    const dataUrl = exportPad();
-    if (dataUrl) transcribe(dataUrl);
-  };
-  const onFile = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      transcribe(await photoToDataUrl(file));
-    } catch {
-      setStatus('เปิดรูปไม่ได้');
-    }
+  const convert = async () => {
+    const image = picture();
+    if (image && await onRead(image)) clear();
   };
 
-  if (!open) {
-    return (
-      <button type="button" className="vmx-hand-toggle" onPointerDown={prefetchInk} onFocus={prefetchInk} onClick={() => { setOpen(true); setStatus(''); }}>
-        <NavIcon name="pen" size={18} /> เขียนด้วยมือหรือถ่ายรูป
-      </button>
-    );
-  }
-
-  const hasInk = strokeCount > 0;
+  const { strokes, past, future } = paper.current;
+  const tool = (name, label, act, off) => (
+    <button type="button" className="vmx-hand-tool" onClick={act} disabled={off} aria-label={label} title={label}><NavIcon name={name} size={20} /></button>
+  );
   return (
     <div ref={boxRef} className={`vmx-hand vmx-fs-target${fullscreen.on ? ' is-fullscreen' : ''}`} role="group" aria-label="เขียนคำตอบด้วยลายมือ">
-      <p className="vmx-hand-hint">
-        เขียนในกรอบด้วยนิ้ว ปากกา หรือ Apple Pencil (เมื่อใช้ปากกา ฝ่ามือที่วางบนจอจะไม่ถูกนับ) แล้วกด แปลงเป็นข้อความ ข้อความจะไปต่อท้ายในช่องคำตอบให้ตรวจและแก้ก่อนส่ง เขียนตัวใหญ่ตามเส้นบรรทัด ทีละหนึ่งหรือสองบรรทัด อ่านได้แม่นกว่า
-      </p>
-      <div className="vmx-hand-stage">
+      <div ref={stageRef} className="vmx-hand-stage">
         <canvas
           ref={padRef}
           className="vmx-hand-pad"
-          style={fullscreen.on ? undefined : { height }}
           aria-busy={inkState === 'loading' || undefined}
           onPointerDown={down}
           onPointerMove={move}
@@ -327,6 +242,7 @@ export default function HandwritingInput({ onText, maxChars = 1000 }) {
           onPointerLeave={up}
           onContextMenu={(e) => e.preventDefault()}
         />
+        {inkState === 'ready' && !strokes.length && <p className="vmx-hand-hint">เขียนตรงนี้ ตัวใหญ่ตามเส้น กระดาษยาวขึ้นเอง</p>}
         {inkState !== 'ready' && (
           <div className={`vmx-hand-wait${inkState === 'failed' ? ' is-failed' : ''}`} role="status">
             {inkState === 'failed' ? (
@@ -340,22 +256,14 @@ export default function HandwritingInput({ onText, maxChars = 1000 }) {
           </div>
         )}
       </div>
+      {/* The line under the answer is out of sight here. */}
+      {fullscreen.on && say && <p className="vmx-hand-say" role="status">{say.text}{say.words && <> <q translate="no">{say.words}</q></>}</p>}
       <div className="vmx-hand-actions">
-        <button type="button" className="is-primary" onClick={convertPad} disabled={busy || !hasInk}>แปลงเป็นข้อความ</button>
-        <button type="button" onClick={undo} disabled={busy || !hasInk}>ย้อนเส้นล่าสุด</button>
-        <button type="button" onClick={clear} disabled={busy || !hasInk}>ล้าง</button>
-        {/* A real button, so the keyboard reaches it; the input is visually
-            hidden rather than display:none, so clicking it by script works
-            on every browser and it is not a second, invisible tab stop. */}
-        <button type="button" className="vmx-hand-file" onClick={() => fileRef.current?.click()} disabled={busy}>
-          ถ่ายรูปที่เขียนบนกระดาษ
-        </button>
-        <input ref={fileRef} type="file" accept="image/*" capture="environment" className="vmx-sr-only" tabIndex={-1} aria-hidden="true" disabled={busy} onChange={onFile} />
-        <button type="button" onClick={fullscreen.toggle} aria-pressed={fullscreen.on} className="vmx-hand-fs">
-          <NavIcon name={fullscreen.on ? 'fullscreen-exit' : 'fullscreen'} size={16} /> {fullscreen.on ? 'ออกจากเต็มจอ' : 'เต็มจอ'}
-        </button>
-        <button type="button" onClick={() => { fullscreen.exit(); setOpen(false); }} disabled={busy}>ปิด</button>
-        {status && <span className="vmx-hand-status" role="status">{status}</span>}
+        {tool('undo', 'ย้อนเส้นล่าสุด', undo, busy || !past.length)}
+        {tool('redo', 'วาดเส้นที่ย้อนกลับมา', redo, busy || !future.length)}
+        {tool('trash', 'ล้าง', clear, busy || !strokes.length)}
+        {tool(fullscreen.on ? 'fullscreen-exit' : 'fullscreen', fullscreen.on ? 'ออกจากเต็มจอ' : 'เต็มจอ', fullscreen.toggle, false)}
+        <button type="button" className="vmx-hand-read" onClick={convert} disabled={busy || !strokes.length}>{busy ? 'กำลังอ่านลายมือ' : 'แปลงเป็นข้อความ'}</button>
       </div>
     </div>
   );

@@ -26,8 +26,50 @@ export function padHeight(viewportWidth) {
   return viewportWidth >= 768 ? 380 : 300;
 }
 
+/** The paper's ruled lines, in paper px. */
+export const LINE_GAP = 84;
+
+/** How tall the paper is, in paper px: what the student sees of it, and always a line and a half free under the
+ *  lowest ink. So it grows as it is written on, and what was written on a larger screen is never cut off. */
+export function paperHeight(strokes, visible) {
+  let low = 0;
+  for (const pts of strokes) for (const p of pts) if (p[1] > low) low = p[1];
+  return Math.max(visible, low ? low + LINE_GAP * 1.5 : 0);
+}
+
+/** Canvas pixels per CSS pixel: the screen's own, less on a paper so long that a phone would refuse the canvas. */
+export function paperRatio(width, height, screen = 1, most = 12_000_000) {
+  return Math.min(3, screen, Math.sqrt(most / Math.max(1, width * height)));
+}
+
+/** Draws the piece of a line that its n-th point adds: a curve to the middle of the last two points, bent by the
+ *  one between. Straight pieces left a corner at every sample, and a finger gives only 60 a second. */
+export function drawPiece(ctx, pts, n) {
+  const b = pts[n - 1];
+  const a = pts[n - 2];
+  if (!a) return;
+  const from = n > 2 ? pts[n - 3] : null;
+  ctx.beginPath();
+  ctx.lineWidth = (a[2] + b[2]) / 2;
+  if (from) ctx.moveTo((from[0] + a[0]) / 2, (from[1] + a[1]) / 2); else ctx.moveTo(a[0], a[1]);
+  if (from) ctx.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+  else ctx.lineTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+  ctx.stroke();
+}
+
+/** The end of a line, from the middle of its last two points to the last. A tap is a dot. */
+export function drawEnd(ctx, pts) {
+  const b = pts[pts.length - 1];
+  const a = pts[pts.length - 2] || b;
+  ctx.beginPath();
+  ctx.lineWidth = b[2];
+  ctx.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+  ctx.lineTo(b[0] + 0.1, b[1] + 0.1);
+  ctx.stroke();
+}
+
 /** The box around every stroke point (each point is [x, y, width]), grown by
- *  `margin` and clamped to the pad. Null when nothing was drawn. */
+ *  `margin` and clamped to the paper. Null when nothing was drawn. */
 export function inkBounds(strokes, { margin = 24, width = Infinity, height = Infinity } = {}) {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const pts of strokes) {

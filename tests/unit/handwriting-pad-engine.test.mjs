@@ -15,8 +15,9 @@ import { loadModule, mount, settle, findAll, textOf } from '../helpers/fake-reac
 let HandwritingInput;
 const saved = {};
 before(async () => {
-  for (const k of ['window', 'requestAnimationFrame', 'cancelAnimationFrame']) saved[k] = globalThis[k];
+  for (const k of ['window', 'document', 'requestAnimationFrame', 'cancelAnimationFrame']) saved[k] = globalThis[k];
   globalThis.window = { innerWidth: 390, devicePixelRatio: 2, addEventListener() {}, removeEventListener() {} };
+  globalThis.document = { scrollingElement: { scrollTop: 0, scrollLeft: 0 } };
   HandwritingInput = (await loadModule('src/components/HandwritingInput.jsx')).default;
 });
 after(() => {
@@ -31,6 +32,7 @@ function fakeCanvas() {
   });
   return {
     drawn,
+    style: {},
     clientWidth: 320,
     clientHeight: 300,
     getContext: () => ctx,
@@ -40,9 +42,7 @@ function fakeCanvas() {
 }
 
 async function openPad() {
-  const inst = mount(HandwritingInput, { onText: () => {}, maxChars: 1000 });
-  findAll(inst.tree, (n) => n.type === 'button')[0].props.onClick();
-  inst.flush();
+  const inst = mount(HandwritingInput, { draftKey: 'qa:1', onRead: async () => true });
   const canvas = findAll(inst.tree, (n) => n.type === 'canvas')[0];
   const el = fakeCanvas();
   canvas.props.ref.current = el;
@@ -51,7 +51,7 @@ async function openPad() {
 }
 
 const pad = (inst) => findAll(inst.tree, (n) => n.type === 'canvas')[0].props;
-const button = (inst, label) => findAll(inst.tree, (n) => n.type === 'button' && textOf(n).includes(label))[0];
+const button = (inst, label) => findAll(inst.tree, (n) => n.type === 'button' && (n.props['aria-label'] || textOf(n)).includes(label))[0];
 
 function ev(pointerId, pointerType, x, y, extra = {}) {
   const e = { pointerId, pointerType, clientX: x, clientY: y, button: 0, buttons: 1, pressure: pointerType === 'pen' ? 0.5 : 0, preventDefault() {}, ...extra };
@@ -76,7 +76,7 @@ test('a finger writes until a pen touches; then a finger is the palm and a mouse
   const { inst, el } = await openPad();
   write(inst, 1, 'touch');
   assert.equal(button(inst, 'แปลงเป็นข้อความ').props.disabled, false, 'a finger stroke left no ink');
-  assert.deepEqual(el.drawn, [[40.1, 40.1], [70, 50]], 'the dot and the segment are drawn in pad pixels, and the move under half a pixel adds nothing');
+  assert.deepEqual(el.drawn, [[55, 45], [70.1, 50.1]], 'the line to the middle and its end are drawn in paper pixels, and the move under half a pixel adds nothing');
   write(inst, 2, 'pen');
   write(inst, 3, 'touch');
   write(inst, 4, 'mouse');
@@ -91,20 +91,55 @@ test('clearing the pad lets a finger write again', async () => {
   write(inst, 2, 'touch');
   button(inst, 'ล้าง').props.onClick();
   inst.flush();
+  assert.equal(button(inst, 'แปลงเป็นข้อความ').props.disabled, true);
   write(inst, 3, 'touch');
-  assert.equal(strokesOnPad(inst), 1);
+  assert.equal(button(inst, 'แปลงเป็นข้อความ').props.disabled, false, 'the finger is still taken for a palm');
   inst.unmount();
 });
 
-test('a second pointer while one is writing is ignored', async () => {
+test('the side of the hand, landing while a finger writes, is ignored', async () => {
   const { inst } = await openPad();
   pad(inst).onPointerDown(ev(1, 'touch', 50, 60));
+  await new Promise((r) => setTimeout(r, 260)); // two fingers that land together scroll the page instead
   pad(inst).onPointerDown(ev(2, 'touch', 150, 160));
   pad(inst).onPointerMove(ev(1, 'touch', 80, 70));
   pad(inst).onPointerUp(ev(2, 'touch', 150, 160));
   pad(inst).onPointerUp(ev(1, 'touch', 80, 70));
   inst.flush();
   assert.equal(strokesOnPad(inst), 1);
+  inst.unmount();
+});
+
+test('two fingers scroll the page and leave no line', async () => {
+  const { inst } = await openPad();
+  const page = document.scrollingElement;
+  page.scrollTop = 400;
+  pad(inst).onPointerDown(ev(1, 'touch', 50, 160));
+  pad(inst).onPointerDown(ev(2, 'touch', 150, 160));
+  pad(inst).onPointerMove(ev(1, 'touch', 50, 100));
+  pad(inst).onPointerMove(ev(2, 'touch', 150, 100));
+  pad(inst).onPointerUp(ev(2, 'touch', 150, 100));
+  pad(inst).onPointerUp(ev(1, 'touch', 50, 100));
+  inst.flush();
+  assert.equal(page.scrollTop, 460);
+  assert.equal(strokesOnPad(inst), 0, 'scrolling left a line on the paper');
+  inst.unmount();
+});
+
+test('undo gives back what the bin took, and redo brings a line back', async () => {
+  const { inst } = await openPad();
+  write(inst, 1, 'touch');
+  write(inst, 2, 'touch');
+  button(inst, 'ล้าง').props.onClick();
+  inst.flush();
+  assert.equal(button(inst, 'แปลงเป็นข้อความ').props.disabled, true);
+  button(inst, 'ย้อนเส้นล่าสุด').props.onClick();
+  inst.flush();
+  assert.equal(button(inst, 'แปลงเป็นข้อความ').props.disabled, false, 'one wrong tap on the bin lost the answer');
+  assert.equal(strokesOnPad(inst), 2);
+  button(inst, 'วาดเส้นที่ย้อนกลับมา').props.onClick();
+  inst.flush();
+  assert.equal(button(inst, 'แปลงเป็นข้อความ').props.disabled, false);
   inst.unmount();
 });
 
@@ -129,9 +164,7 @@ test('a pad whose pointer loop is loading or failed to load says so, and the ret
   globalThis.__inkLoads = 0;
   globalThis.__inkLoadFails = 1;
   try {
-    const inst = mount(Pad, { onText: () => {}, maxChars: 1000 });
-    findAll(inst.tree, (n) => n.type === 'button')[0].props.onClick();
-    inst.flush();
+    const inst = mount(Pad, { draftKey: 'qa:1', onRead: async () => true });
     assert.match(textOf(inst.tree), /กำลังเตรียมช่องเขียน/, 'the pad does not say it is not ready yet');
     const el = fakeCanvas();
     findAll(inst.tree, (n) => n.type === 'canvas')[0].props.ref.current = el;
@@ -146,7 +179,7 @@ test('a pad whose pointer loop is loading or failed to load says so, and the ret
     assert.doesNotMatch(textOf(inst.tree), /เปิดช่องเขียนไม่ได้|กำลังเตรียมช่องเขียน/);
     write(inst, 2, 'touch');
     assert.equal(button(inst, 'แปลงเป็นข้อความ').props.disabled, false, 'the pad takes no ink after the retry');
-    assert.deepEqual(el.drawn, [[40.1, 40.1], [70, 50]]);
+    assert.deepEqual(el.drawn, [[55, 45], [70.1, 50.1]]);
     inst.unmount();
   } finally {
     delete globalThis.__inkLoads;

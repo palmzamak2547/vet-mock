@@ -26,7 +26,7 @@ const notesReturnFrom = (state) => ({
 import { useLocalStorage } from './hooks/useStorage.js';
 import { useSelectedPhase } from './hooks/useSelectedPhase.js';
 import { contentPhase, phaseOrder } from './lib/current-phase.js';
-import { inflightExamKey, isOwnedExam, readOwnedExam, readUnclaimedExam, claimLegacyExam, markExamDetailsSaved } from './lib/exam-recovery.js';
+import { inflightExamKey, isOwnedExam, parkedSameSet, readOwnedExam, readUnclaimedExam, claimLegacyExam, markExamDetailsSaved } from './lib/exam-recovery.js';
 import { createSingleFlight, parkedStillCurrent, resumeParkedSet } from './lib/parked-resume.js';
 import { useAuth } from './hooks/useAuth.js';
 import { useWakeLock } from './hooks/useWakeLock.js';
@@ -422,6 +422,11 @@ export default function App() {
         .map((k) => map.get(k.subject + ':' + k.id))
         .filter(Boolean);
       sharedResolvedRef.current = true;
+      // The page came back with the link still in its address: a reload, or a phone that let the page go while
+      // the camera was open. The set goes on where it was, with its answers.
+      if (matched.length > 0 && parkedSameSet(readOwnedExam(window.localStorage, user?.id ?? null), matched)
+        && (await resumePendingExam('exam')) === 'resumed') return;
+      if (cancelled) return;
       if (matched.length > 0) {
         setMode('quick');
         session.startNewSession(matched, timeForQuestion(matched[0], timePerQ), {
@@ -1786,7 +1791,8 @@ export default function App() {
   const resumeFlightRef = useRef(null);
   if (!resumeFlightRef.current) resumeFlightRef.current = createSingleFlight();
   const [resumeBusy, setResumeBusy] = useState(false);
-  const resumePendingExam = useCallback(() => resumeFlightRef.current(async () => {
+  const resumePendingExam = useCallback((from) => resumeFlightRef.current(async () => {
+    const on = from === 'exam' ? 'exam' : 'home';
     const owner = user?.id ?? null;
     const outcome = await resumeParkedSet({
       read: async () => {
@@ -1805,8 +1811,10 @@ export default function App() {
       },
       loadYear: (year) => loadQBForYear(year),
       bank: () => QB,
-      stillCurrent: (saved) => eventContextRef.current.owner === owner && viewRef.current === 'home'
-        && parkedStillCurrent(window.localStorage, owner, saved),
+      // On the exam screen the record is saved again while the banks load, so there the set itself is compared.
+      stillCurrent: (saved) => eventContextRef.current.owner === owner && viewRef.current === on
+        && (on === 'home' ? parkedStillCurrent(window.localStorage, owner, saved)
+          : readOwnedExam(window.localStorage, owner)?.sessionId === saved.sessionId),
       prime: (saved) => {
         const { year, phase } = eventContextRef.current.studyScope;
         keepOptionSeed(saved.optionSeed);
@@ -1842,6 +1850,7 @@ export default function App() {
       onBusy: setResumeBusy,
     });
     if (outcome === 'refused') setPendingResume(null);
+    return outcome;
   }), [user?.id, authLoading, session.primeFromSaved]);
 
   const dismissPendingExam = useCallback(() => {

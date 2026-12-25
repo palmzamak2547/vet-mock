@@ -17,6 +17,10 @@ import { useShownLang } from './ui-lang.js';
 
 export const FILES = {
   'one-health': () => import('../data/question-en/one-health.js'),
+  repro: () => import('../data/question-en/repro.js'),
+  surg1: () => import('../data/question-en/surg1.js'),
+  surg2: () => import('../data/question-en/surg2.js'),
+  surg3: () => import('../data/question-en/surg3.js'),
   zoonoses: () => import('../data/question-en/zoonoses.js'),
 };
 
