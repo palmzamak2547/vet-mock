@@ -51,3 +51,13 @@ export function pinchView(view, before, after, stage, film) {
   const zoomed = zoomAt(view, apart(after) / apart(before), from, stage, film);
   return settleView({ ...zoomed, x: zoomed.x + to.x - from.x, y: zoomed.y + to.y - from.y }, stage, film);
 }
+
+/** Where one looks, said without the window's size or the film's, so a second film can follow. */
+export function lookOf(view, stage, film) {
+  const middle = toFilm(view, { x: stage.width / 2, y: stage.height / 2 });
+  return { near: view.k / fitView(stage, film).k, x: middle.x / film.width, y: middle.y / film.height };
+}
+export function lookAt(look, stage, film) {
+  const k = fitView(stage, film).k * look.near;
+  return settleView({ k, x: stage.width / 2 - look.x * film.width * k, y: stage.height / 2 - look.y * film.height * k }, stage, film);
+}

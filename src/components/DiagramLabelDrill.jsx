@@ -126,7 +126,7 @@ function DrillRunner({ drill, onBack, onClose }) {
               const stroke = activeAnchor === a.id ? '#000' : '#fff';
               return `<g class="anchor" data-id="${a.id}" tabindex="0" role="button" aria-label="เลือกจุด ${a.id}">
                 <circle cx="${a.x}" cy="${a.y}" r="11" fill="${fill}" stroke="${stroke}" stroke-width="2" style="cursor:pointer"/>
-                <text x="${a.x}" y="${a.y + 4}" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="white">${p?.correct ? '✓' : (p?.picked ? '✗' : '?')}</text>
+                <text x="${a.x}" y="${a.y + 4}" text-anchor="middle" font-size="11" font-family="Sarabun, sans-serif" font-weight="700" fill="white">${p?.correct ? '✓' : (p?.picked ? '✗' : '?')}</text>
               </g>`;
             }).join('') }}
             onClick={(e) => {

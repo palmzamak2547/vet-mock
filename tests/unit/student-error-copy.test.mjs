@@ -78,8 +78,6 @@ test('a broken backup file is named as such, with no parser text', () => {
 const NOT_YET = new Map([
   ['src/views/FeedbackView.jsx', 1],
   ['src/views/QuestionManagerView.jsx', 1],
-  ['src/components/lab/DicomViewport.jsx', 1],
-  ['src/components/lab/TagInspector.jsx', 1],
 ]);
 
 test('no view or component prints an exception message into state or an alert', () => {

@@ -1,6 +1,5 @@
-// Tiny media-query hook used across lab components for responsive
-// layout decisions. Lives here (not in vet-mock's hooks/) so it can
-// move out with the lab if it's ever spun out.
+// Whether a media query holds now, kept up to date. For a decision React has to make
+// (which part to draw); how a part looks at a width belongs in the stylesheet.
 
 import { useEffect, useState } from 'react';
 

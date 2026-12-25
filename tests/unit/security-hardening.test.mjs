@@ -6,7 +6,6 @@ import { resolve } from 'node:path';
 import { safeImageUrl, safeLinkUrl } from '../../src/lib/safe-url.js';
 import {
   ANON_TAGS,
-  isAnonymizedTagName,
 } from '../../src/lib/dicom/anonymizer.js';
 import { decodeQuizSet, encodeQuizSet, readSenderInfoFromLocation } from '../../src/lib/share-link.js';
 import { headerText } from '../../api/send-feedback.js';
@@ -135,8 +134,9 @@ test('DICOM owner contact tags are stripped and inspector warnings share that so
   assert.equal(byTag.get('x00102155'), 'PatientTelecomInformation');
   assert.equal(byTag.get('x00102297'), 'ResponsiblePerson');
   assert.equal(byTag.get('x00102299'), 'ResponsibleOrganization');
-  assert.equal(isAnonymizedTagName('ResponsiblePerson'), true);
-  assert.equal(isAnonymizedTagName('PixelData'), false);
+  assert.equal(byTag.has('x7fe00010'), false, 'the picture itself stays');
+  // The sheet that lists a file (FileFacts.jsx) marks what this same list strips, by its tag.
+  assert.match(readFileSync(resolve('src/components/film/FileFacts.jsx'), 'utf8'), /new Set\(ANON_TAGS\.map\(\(\{ tag \}\) => tag\)\)/);
 });
 
 test('shared quiz URLs reject oversized and malformed payloads before use', () => {
@@ -214,7 +214,7 @@ test('only the decode workers (DICOM, and pdf.js since B56) may compile WebAssem
   // 'wasm-unsafe-eval' without widening the policy of any page (2026-09-25).
   const cfg = JSON.parse(readFileSync(resolve('vercel.json'), 'utf8'));
   const csp = (path) => vercelHeadersFor(path, cfg)['content-security-policy'] || '';
-  const worker = csp('/assets/decodeImageFrameWorker-AbC123.js');
+  const worker = csp('/assets/film-worker-AbC123.js');
   assert.match(worker, /script-src 'self' 'wasm-unsafe-eval'(;|$)/);
   assert.doesNotMatch(worker, /'unsafe-eval'|'unsafe-inline'|https:/);
   for (const path of ['/', '/index.html', '/app/study', '/assets/main-AbC123.js', '/sw.js']) {

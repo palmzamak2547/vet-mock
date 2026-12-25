@@ -240,7 +240,8 @@ before editing it:
   console, not an error the student sees.
 - **The DICOM decode worker has a policy of its own (2026-09-25).** The
   Imaging Practical decodes JPEG 2000, JPEG-LS, HTJ2K and greyscale JPEG with
-  WebAssembly codecs inside `/assets/decodeImageFrameWorker-*.js`. The page
+  WebAssembly codecs inside `/assets/film-worker-*.js` (until 5.365.0:
+  `decodeImageFrameWorker-*.js`, Cornerstone's own worker). The page
   policy has no `'wasm-unsafe-eval'`, so production refused all four and those
   files opened to a black viewer, while dev and `vite preview` (which send no
   CSP) worked. A worker takes its CSP from its own response, so `vercel.json`
@@ -252,7 +253,7 @@ before editing it:
     exam included, keeps the page policy, and the worker loses everything
     else the page allows: inline script, third-party script hosts, and
     connections to Supabase, LINE, Google and Vercel.
-  - Not granted: `'unsafe-eval'`. The codec builds Cornerstone 4.22.13 pins
+  - Not granted: `'unsafe-eval'`. The codec builds the image loader 4.22.13 pins
     create functions from strings (`new Function`, Embind invokers), so
     `package.json` `overrides` pins eval-free builds: codec-openjpeg 1.3.6,
     codec-charls 1.2.7, codec-openjph 2.4.11, codec-libjpeg-turbo-8bit

@@ -1,8 +1,7 @@
 // Compact dictionary of common DICOM tags (subset of DICOM PS3.6
-// Data Dictionary). Used by TagInspector to render human-readable
-// names alongside the (gggg,eeee) hex codes. Tags not in the
-// dictionary fall back to "(unknown)" — that's expected for vendor
-// private tags and unusual SOP classes.
+// Data Dictionary). Used by FileFacts.jsx to show readable names
+// beside the (gggg,eeee) hex codes. A tag that is not here is shown by
+// its code alone: vendors' private tags and unusual SOP classes are.
 //
 // Keys are dicom-parser's `xGGGGEEEE` lowercase format.
 
@@ -15,6 +14,11 @@ export const TAG_DICT = {
   'x00020010': 'TransferSyntaxUID',
   'x00020012': 'ImplementationClassUID',
   'x00020013': 'ImplementationVersionName',
+
+  'x00080005': 'SpecificCharacterSet',
+  'x00080008': 'ImageType',
+  'x00080016': 'SOPClassUID',
+  'x00080018': 'SOPInstanceUID',
 
   // ── Identifying info (PII candidates) ──
   'x00080020': 'StudyDate',

@@ -29,7 +29,7 @@ import { FAMILY_TITLE } from '../../lib/family/family.js';
 import { FamilyLinks } from '../../lib/family/FamilyMenu.jsx';
 import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyWithRetry } from '../../lib/lazy-retry.js';
-import { useMediaQuery } from '../../lib/dicom/use-media-query.js';
+import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import Mochi from '../../components/Mochi.jsx';
 import SubjectCover from '../../components/SubjectCover.jsx';
 

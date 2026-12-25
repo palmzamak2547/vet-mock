@@ -32,6 +32,6 @@ test('no rule sets a number in the coding face', () => {
 });
 
 test('no component sets a number in the coding face', () => {
-  const wrong = files(/\.jsx?$/).filter((f) => /--vmx-mono|JetBrains/.test(read(f)) && !CODES_JSX.has(f));
+  const wrong = files(/\.jsx?$/).filter((f) => /--vmx-mono|JetBrains|(font-family="|fontFamily: ')monospace/.test(read(f)) && !CODES_JSX.has(f));
   assert.deepEqual(wrong, []);
 });

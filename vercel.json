@@ -139,7 +139,7 @@
       ]
     },
     {
-      "source": "/assets/decodeImageFrameWorker-(.*).js",
+      "source": "/assets/film-worker-(.*).js",
       "headers": [
         {
           "key": "Content-Security-Policy",
