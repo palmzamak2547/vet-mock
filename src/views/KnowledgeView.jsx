@@ -201,87 +201,6 @@ function NoteBody({ item }) {
 
 const pad2 = (i) => String(i + 1).padStart(2, '0');
 
-function ProvenancePanel({ prov, history, sections, atHistory, onJump, onClose }) {
-  const dialogRef = useModalFocus({ onClose });
-  const historyRef = useRef(null);
-  // Opened from the strip's date, the panel starts at its history.
-  useLayoutEffect(() => {
-    if (atHistory) historyRef.current?.scrollIntoView({ block: 'start' });
-  }, [atHistory]);
-  return (
-    <OverPage>
-    <div className="vmx-modal-overlay vw-over" onClick={onClose}>
-      <div ref={dialogRef} className="vmx-modal" role="dialog" aria-modal="true" aria-label="ที่มาของเนื้อหา" tabIndex={-1} data-vmx-modal="true" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <h2 style={{ margin: 0, fontSize: 19 }}>VetMock รู้เรื่องนี้ได้อย่างไร?</h2>
-          <CloseButton onClick={onClose} />
-        </div>
-        <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--clr-ink)', margin: '0 0 14px' }}>{prov.headline}</p>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
-          <div style={{ flex: 1, minWidth: 130, padding: 12, borderRadius: 12, background: 'var(--clr-surface-2)' }}>
-            <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--clr-sage-text)' }}>{prov.verifiedClaimCount}</div>
-            <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>จุดที่ตรวจทานกับแหล่งอ้างอิงแล้ว</div>
-          </div>
-          {prov.draftSectionCount > 0 && (
-            <div style={{ flex: 1, minWidth: 130, padding: 12, borderRadius: 12, background: 'var(--clr-surface-2)' }}>
-              <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--clr-ink-soft)' }}>{prov.draftSectionCount}</div>
-              <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>หัวข้อย่อยรอตรวจทาน</div>
-            </div>
-          )}
-          {(prov.metadataSectionCount || 0) > 0 && (
-            <div style={{ flex: 1, minWidth: 130, padding: 12, borderRadius: 12, background: 'var(--clr-surface-2)' }}>
-              <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--clr-ink-soft)' }}>{prov.metadataSectionCount}</div>
-              <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>หัวข้อย่อยที่ไม่ได้ตรวจทาน</div>
-            </div>
-          )}
-        </div>
-        {prov.sources.length > 0 && (
-          <>
-            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--clr-ink-soft)', marginBottom: 6 }}>แหล่งอ้างอิงที่ใช้ตรวจทาน</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {prov.sources.map((s) => (
-                <div key={s.id} style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--clr-ink)' }}>
-                  {s.url
-                    ? <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-ocean-text)' }}>{Evidence.citationText(s)}</a>
-                    : <span>{Evidence.citationText(s)}</span>}
-                  {Evidence.citationRest(s).length > 0 && <span style={{ color: 'var(--clr-ink-soft)' }}>{`, ${Evidence.citationRest(s).join(', ')}`}</span>}
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-        {history.length > 0 && (
-          <section className="vw-hist" ref={historyRef} aria-labelledby="vw-hist-title">
-            <h3 id="vw-hist-title">ประวัติการตรวจทาน</h3>
-            <p className="vw-hist-how">ทุกจุดตรวจโดยเทียบข้อความกับแหล่งอ้างอิงภายนอกที่ตามไปอ่านได้ ไม่ใช่การรับรองโดยอาจารย์หรือผู้เชี่ยวชาญ</p>
-            <ol>
-              {history.map((day) => (
-                <li key={day.date}>
-                  <b>{thaiDay(day.date)}</b>
-                  <span>ตรวจทาน {day.claims.toLocaleString('en-US')} จุด กับแหล่งอ้างอิง {day.sources.toLocaleString('en-US')} แหล่ง</span>
-                  <span className="vw-hist-secs">
-                    {day.sections.map((si) => (
-                      <button key={si} type="button" onClick={() => onJump(sections[si].id)}>
-                        {pad2(si)} {sections[si].heading}
-                      </button>
-                    ))}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-        <p style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--clr-ink-soft)', marginTop: 14, paddingTop: 12, borderTop: '1px dashed var(--clr-border)' }}>
-          {prov.draftSectionCount > 0
-            ? 'เนื้อหาที่รอตรวจทานมาจากโน้ตใน VetMock ยังไม่ได้เทียบกับแหล่งอ้างอิง ใช้เพื่อการเรียนรู้ ไม่ใช่คำแนะนำทางคลินิก'
-            : 'ใช้เพื่อการเรียนรู้ ไม่ใช่คำแนะนำทางคลินิก จุดที่ตรวจทานแล้วทุกจุดบอกแหล่งอ้างอิงที่ตามไปอ่านได้'}
-        </p>
-      </div>
-    </div>
-    </OverPage>
-  );
-}
-
 // ================= INDEX =================
 // Exported for tests: mounted alone, its own state can be driven.
 export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, goHome, focusSubject = null, subjectAddress = false, readingChecklist = null, missing = false }) {
@@ -1308,7 +1227,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
         </OptionalFeature>
       )}
       {provAt && prov && (
-        <ProvenancePanel prov={prov} history={history} sections={sections}
+        <Evidence.ProvenancePanel prov={prov} history={history} sections={sections}
           atHistory={provAt === 'history'} onJump={jumpFromProv} onClose={() => setProvAt('')} />
       )}
     </div>

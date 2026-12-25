@@ -80,7 +80,7 @@ test('a wiki source lists the sections that cite it without a comma floating bet
   const at = evidence.indexOf("{'อ้างในหัวข้อย่อย '}");
   const list = evidence.slice(at, evidence.indexOf('</span>', at));
   assert.doesNotMatch(list, /', '/);
-  assert.match(read('src/styles-wiki.css'), /\.vw-src-meta a \{\n\s+display: inline-flex; align-items: center; justify-content: center; min-width: 44px;/);
+  assert.match(read('src/styles-wiki-article.css'), /\.vw-src-meta a \{\n\s+display: inline-flex; align-items: center; justify-content: center; min-width: 44px;/);
 });
 
 test('the result bar names its mark once, with room above for the flag', () => {

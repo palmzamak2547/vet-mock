@@ -54,8 +54,11 @@
       "infinite-loop": 11,
       "easing-literal": 20
     },
-    "src/styles-wiki.css": {
-      "easing-literal": 6
+    "src/styles-wiki-article.css": {
+      "easing-literal": 2
+    },
+    "src/styles-wiki-shelves.css": {
+      "easing-literal": 4
     },
     "src/styles-wrap.css": {
       "infinite-loop": 1,
