@@ -129,7 +129,7 @@ test.describe('Practical Imaging under production headers', () => {
 
     const input = page.locator('input[type="file"][accept*="dcm"]');
     for (const pair of [files.slice(0, 2), files.slice(2, 4), files.slice(4)]) {
-      if (!(await input.count())) await page.getByRole('button', { name: '← Back to drop zone' }).click();
+      if (!(await input.count())) await page.getByRole('button', { name: 'กลับไปห้องฟิล์ม' }).click();
       await input.setInputFiles(pair.map(({ size, ...file }) => file));
       for (const file of pair) {
         await expect(page.getByText(`${file.size} × ${file.size} pixels`), `${file.name} should decode`).toBeVisible({ timeout: 30_000 });
@@ -143,7 +143,7 @@ test.describe('Practical Imaging under production headers', () => {
     // A load that yields no image must say so, not sit "ready" over a black
     // canvas. (Cornerstone leaves its own rejection unhandled, hence no page
     // error check after this point.)
-    await page.getByRole('button', { name: '← Back to drop zone' }).click();
+    await page.getByRole('button', { name: 'กลับไปห้องฟิล์ม' }).click();
     await input.setInputFiles(unreadable);
     await expect(page.getByText('อ่านภาพในไฟล์นี้ไม่ได้')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText('? × ? pixels')).toHaveCount(0);
