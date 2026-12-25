@@ -1,0 +1,86 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "library",
+  "path": "/app/library",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 2312,
+  "state": "changed",
+  "picture": "01-vetmock-library-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "videos",
+  "path": "/app/videos",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 1604,
+  "state": "changed",
+  "picture": "02-vetmock-videos-phone-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "videos",
+  "path": "/app/videos",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 1550,
+  "state": "changed",
+  "picture": "03-vetmock-videos-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "wiki-article",
+  "path": "/wiki/com5/rabies",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 557,
+  "state": "changed",
+  "picture": "04-vetmock-wiki-article-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "account-settings",
+  "path": "/app/account",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 465,
+  "state": "changed",
+  "picture": "05-vetmock-account-settings-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "account-settings",
+  "path": "/app/account",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 446,
+  "state": "changed",
+  "picture": "06-vetmock-account-settings-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "account-settings",
+  "path": "/app/account",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 442,
+  "state": "changed",
+  "picture": "07-vetmock-account-settings-phone-light.jpg"
+ }
+]
