@@ -16,10 +16,11 @@
    never run (a background tab). */
 .vw-tree ol::before {
   content: ''; position: absolute; left: 0; top: 4px; bottom: 14px; width: 1px; background: var(--clr-ink-soft);
-  transform-origin: top; animation: vw-branch 240ms var(--ease-out) var(--vw-d, 0ms) both;
+  transform-origin: top; animation: vw-branch 240ms var(--ease-out) var(--vw-d) both;
 }
 .vw-tree ol > li { position: relative; }
 .vw-tree ol > li::before { content: ''; position: absolute; left: -18px; top: 1.05em; width: 12px; height: 1px; background: var(--clr-ink-soft); }
+.vw-tree { --vw-d: 0ms; } /* each branch sets its own */
 .vw-tree-node { display: inline-block; padding: 6px 0; font-family: var(--vw-display); font-weight: 600; color: var(--clr-ink); }
 .vw-tree-year { margin-top: 10px; }
 .vw-tree-year > .vw-tree-node { font-size: var(--vw-step-2); }
