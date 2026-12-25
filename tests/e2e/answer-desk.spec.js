@@ -182,8 +182,9 @@ test('nothing of the question shows under or beside the row of buttons', async (
     const leaks = await page.evaluate(() => {
       const row = document.querySelector('.vmx-exam-actions');
       const top = row.getBoundingClientRect().top;
+      const wide = document.documentElement.clientWidth; // without the scroll bar a computer draws beside the page
       const out = [];
-      for (let y = Math.ceil(top) + 2; y < innerHeight; y += 6) for (const x of [2, 12, innerWidth / 2, innerWidth - 12, innerWidth - 2]) if (!row.contains(document.elementFromPoint(x, y))) out.push([Math.round(x), y]);
+      for (let y = Math.ceil(top) + 2; y < innerHeight; y += 6) for (const x of [2, 12, wide / 2, wide - 12, wide - 2]) if (!row.contains(document.elementFromPoint(x, y))) out.push([Math.round(x), y]);
       return out;
     });
     expect(leaks, 'points of the page showing round the buttons').toEqual([]);
