@@ -3,8 +3,9 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { loadAtlasAsset } from '../lib/atlas-cache.js';
-import { atlasFitDistance, atlasMotionValue } from '../lib/atlas-workspace.js';
+import { atlasBoxDistance, atlasFitDistance, atlasMotionValue } from '../lib/atlas-workspace.js';
 import { atlasIsTap } from '../lib/atlas.js';
+import { partTint } from '../data/atlas-tints.js';
 
 // Each cut axis names the pair of sides the planes divide. 'z' keeps the
 // legacy plane; the pose-verified specimens may also cut perpendicular to
@@ -28,18 +29,23 @@ export default function AtlasScene({
   exploded,
   coloured,
   ghost,
+  fading,
+  dimOthers,
   cut,
   cutAxis,
   cutSide,
   command,
   onSelect,
+  onMiss,
   onStatus,
   onExport,
   onSceneFrame,
 }) {
   const host = useRef(null),
     leftPane = useRef(null),
-    rightPane = useRef(null);
+    rightPane = useRef(null),
+    // Where the model stands: the part of the stage no panel lies over (styles-atlas.css places it).
+    clearing = useRef(null);
   const engine = useRef(null),
     latest = useRef(null),
     savedPose = useRef(null);
@@ -49,11 +55,14 @@ export default function AtlasScene({
     exploded,
     coloured,
     ghost,
+    fading,
+    dimOthers,
     cut,
     cutAxis,
     cutSide,
     command,
     onSelect,
+    onMiss,
     onStatus,
     onExport,
     onSceneFrame,
@@ -125,15 +134,17 @@ export default function AtlasScene({
     renderer.localClippingEnabled = true;
     function addView(data, index, pane) {
       const scene = new T.Scene();
-      scene.add(new T.HemisphereLight(0xffffff, 0x726b62, 2.4));
-      const key = new T.DirectionalLight(0xffffff, 2.1);
-      key.position.set(-3, 5, -4);
-      scene.add(key);
-      const fill = new T.DirectionalLight(0xffffff, 0.9);
-      fill.position.set(3, -1, 3);
-      scene.add(fill);
-      const camera = new T.PerspectiveCamera(35, 1, 0.01, 100);
-      camera.position.set(2.5, 1.5, -4);
+      // The lamps hang on the camera, so whichever side is turned to the student is the lit one: a warm
+      // key from the upper left, a low cool fill, and a rim from behind that draws the edge on the dark ground.
+      scene.add(new T.HemisphereLight(0xffffff, 0x5b5148, 1.5));
+      const camera = new T.PerspectiveCamera(30, 1, 0.01, 100);
+      camera.position.set(0.5, 1.15, -4.1);
+      for (const [colour, strength, ...at] of [[0xfff4e4, 2.6, -2.5, 3, 2], [0xdfeaff, 0.7, 3, -1, 2], [0xffffff, 1.7, 1.5, 3, -4]]) {
+        const lamp = new T.DirectionalLight(colour, strength);
+        lamp.position.set(...at);
+        camera.add(lamp, lamp.target);
+      }
+      scene.add(camera);
       const controls = new OrbitControls(camera, pane);
       controls.enableDamping = true;
       controls.dampingFactor = 0.13;
@@ -152,6 +163,11 @@ export default function AtlasScene({
         cleanups: [],
         cameraMotion: null,
         fittedExplosion: targetExplosion,
+        // Turned or moved by hand since it was last framed.
+        handled: false,
+        // The clearing the camera frames now, and the one it is on the way to.
+        room: null,
+        roomTo: null,
         abort: new AbortController(),
         timeout: 0,
         removed: false,
@@ -187,9 +203,15 @@ export default function AtlasScene({
       placeParts(displayedExplosion);
       let moving = displayedExplosion !== targetExplosion;
       for (const view of views) {
+        if (view.room && view.roomTo && view.room.some((value, i) => value !== view.roomTo[i])) {
+          view.room = view.room.map((value, i) => atlasMotionValue(value, view.roomTo[i], elapsed, reducedMotion.matches));
+          aim(view);
+          if (!view.handled && !view.cameraMotion) fit(view);
+          moving = true;
+        }
         const motion = view.cameraMotion;
         if (!motion) continue;
-        const progress = reducedMotion.matches ? 1 : Math.min(1, (now - motion.started) / 240);
+        const progress = reducedMotion.matches ? 1 : Math.min(1, (now - motion.started) / 420);
         const eased = progress * progress * (3 - 2 * progress);
         view.camera.position.lerpVectors(motion.fromPosition, motion.position, eased);
         view.controls.target.lerpVectors(motion.fromTarget, motion.target, eased);
@@ -243,8 +265,23 @@ export default function AtlasScene({
         worldMatrix: Array.from(view.model.matrixWorld.elements),
         viewProjection: Array.from(viewProjection.elements),
         pane: { left: pane.left - hostRect.left, top: pane.top - hostRect.top, width: pane.width, height: pane.height },
+        room: view.room,
         clip: { normal: view.clipping.normal.toArray(), constant: view.clipping.constant },
       });
+    }
+    /** The clearing of a view, in pixels of its own pane: left, top, width, height. */
+    function roomOf(view) {
+      const pane = view.pane.getBoundingClientRect();
+      const box = views.length === 1 ? clearing.current?.getBoundingClientRect() : null;
+      return box?.width > 40 && box.height > 40
+        ? [box.left - pane.left, box.top - pane.top, box.width, box.height]
+        : [0, 0, Math.max(1, pane.width), Math.max(1, pane.height)];
+    }
+    /** The camera frames the clearing and still draws the whole pane, so the model runs on under the panels. */
+    function aim(view) {
+      const pane = view.pane.getBoundingClientRect();
+      const [left, top, width, height] = view.room;
+      view.camera.setViewOffset(width, height, -left, -top, Math.max(1, pane.width), Math.max(1, pane.height));
     }
     function copyPose(from) {
       syncing = true;
@@ -275,10 +312,14 @@ export default function AtlasScene({
       const fromPosition = view.camera.position.clone();
       const fromTarget = view.controls.target.clone();
       view.controls.target.copy(sphere.center);
-      view.camera.position
-        .copy(sphere.center)
-        .addScaledVector(direction, atlasFitDistance(sphere.radius, view.camera.fov, view.camera.aspect));
+      // One model fills the clearing from where it is seen. Two that turn together keep the distance that
+      // holds at every turn, so neither runs into the other.
+      const distance = views.length > 1
+        ? atlasFitDistance(sphere.radius, view.camera.fov, view.camera.aspect)
+        : Math.max(selectionOnly ? 0.5 : 0.2, atlasBoxDistance(box, sphere.center, direction, view.camera.fov, view.camera.aspect, selectionOnly ? 2.2 : 1.06));
+      view.camera.position.copy(sphere.center).addScaledVector(direction, distance);
       view.fittedExplosion = targetExplosion;
+      view.handled = selectionOnly;
       view.cameraMotion = null;
       if (smooth && !reducedMotion.matches) {
         view.cameraMotion = {
@@ -314,7 +355,9 @@ export default function AtlasScene({
       view.controls.target.copy(sphere.center);
       view.camera.position.copy(sphere.center).addScaledVector(
         direction,
-        atlasFitDistance(sphere.radius, view.camera.fov, view.camera.aspect) * 1.1,
+        views.length > 1
+          ? atlasFitDistance(sphere.radius, view.camera.fov, view.camera.aspect) * 1.1
+          : atlasBoxDistance(box, sphere.center, direction, view.camera.fov, view.camera.aspect),
       );
       view.fittedExplosion = targetExplosion;
       if (reducedMotion.matches) {
@@ -340,7 +383,8 @@ export default function AtlasScene({
       if (view.index > 0 && states[0].kind === 'ready') copyPose(views[0]);
       else if (matches && saved.poses[view.index]) applyPose(view, saved.poses[view.index]);
     }
-    const accent = new T.Color();
+    const accent = new T.Color(),
+      black = new T.Color(0);
     const readColours = () => accent.set(getComputedStyle(el).getPropertyValue('--clr-sage').trim());
     readColours();
     function exportView() {
@@ -404,20 +448,20 @@ export default function AtlasScene({
         view.clipping.constant = 1.4 - (value.cut / 100) * 2.8;
         for (const mesh of view.meshes) {
           mesh.visible = index > 0 || visible.has(mesh.name);
-          const isSelected = index === 0 && view.data.kind === 'segmented' && mesh.name === value.selected;
-          mesh.material.color.copy(
-            isSelected
-              ? accent
-              : value.coloured && view.data.kind === 'segmented'
-                ? mesh.userData.colour
-                : mesh.userData.boneColour,
-          );
-          mesh.material.emissive.copy(accent);
-          mesh.material.emissiveIntensity = isSelected ? 0.12 : 0;
-          const translucent = index === 0 && value.ghost && !isSelected && view.data.kind === 'segmented';
-          mesh.material.transparent = translucent;
-          mesh.material.opacity = translucent ? 0.16 : 1;
-          mesh.material.depthWrite = !translucent;
+          const segmented = view.data.kind === 'segmented';
+          const isSelected = index === 0 && segmented && mesh.name === value.selected;
+          const own = value.coloured && segmented ? mesh.userData.colour : mesh.userData.boneColour;
+          mesh.material.color.copy(isSelected && !value.coloured ? accent : own);
+          // The chosen part glows in its own colour and the rest step back, as under a lamp.
+          if (index === 0 && value.dimOthers && !isSelected) mesh.material.color.multiplyScalar(0.5);
+          mesh.material.emissive.copy(isSelected ? (value.coloured ? own : accent) : black);
+          mesh.material.emissiveIntensity = isSelected ? 0.42 : 0;
+          const left = index > 0 || !segmented || isSelected ? 1
+            : value.fading?.id === mesh.name ? value.fading.left : value.ghost ? 0.16 : 1;
+          mesh.material.transparent = left < 1;
+          mesh.material.opacity = left;
+          mesh.material.depthWrite = left > 0.6;
+          mesh.renderOrder = left < 1 ? 1 : 0;
           mesh.material.clippingPlanes = value.cut > 0 ? [view.clipping] : null;
         }
       });
@@ -461,7 +505,7 @@ export default function AtlasScene({
     function listen(view) {
       view.controls.addEventListener('start', () => {
         activeIndex = view.index;
-        views.forEach((item) => { item.cameraMotion = null; });
+        views.forEach((item) => { item.cameraMotion = null; item.handled = true; });
       });
       view.controls.addEventListener('change', () => {
         if (!syncing) copyPose(view);
@@ -512,8 +556,11 @@ export default function AtlasScene({
             view.meshes.filter((mesh) => mesh.visible),
             false,
           )
-          .find((hit) => latest.current.cut <= 0 || view.clipping.distanceToPoint(hit.point) >= 0);
+          // A layer on its way off lets the finger through once more than half of it is gone.
+          .find((hit) => (latest.current.cut <= 0 || view.clipping.distanceToPoint(hit.point) >= 0)
+            && !(latest.current.fading?.id === hit.object.name && latest.current.fading.left < 0.5));
         if (hit) latest.current.onSelect(hit.object.name);
+        else latest.current.onMiss?.();
       };
       const cancel = () => {
         pointers.clear();
@@ -542,9 +589,8 @@ export default function AtlasScene({
       // transient pose that the moving parts would immediately outgrow.
       placeParts(targetExplosion);
       for (const view of views) {
-        const rect = view.pane.getBoundingClientRect();
-        view.camera.aspect = Math.max(1, rect.width) / Math.max(1, rect.height);
-        view.camera.updateProjectionMatrix();
+        view.room = view.roomTo = roomOf(view);
+        aim(view);
         fit(view);
       }
       placeParts(displayedExplosion);
@@ -597,23 +643,17 @@ export default function AtlasScene({
           sphere = bounds.getBoundingSphere(new T.Sphere());
         view.model.scale.setScalar(1 / sphere.radius);
         view.model.position.copy(sphere.center).multiplyScalar(-1 / sphere.radius);
-        for (const [partIndex, mesh] of meshes.entries()) {
+        for (const mesh of meshes) {
           mesh.geometry.computeBoundingBox();
           mesh.userData.originalPosition = mesh.position.clone();
           mesh.userData.explodeDirection = mesh.geometry.boundingBox
             .getCenter(new T.Vector3())
             .sub(sphere.center)
             .normalize();
-          mesh.userData.colour = new T.Color().setHSL((partIndex * 0.137 + 0.04) % 1, 0.2, 0.68);
+          mesh.userData.colour = new T.Color(partTint(view.data.parts.find((part) => part.id === mesh.name)));
           mesh.userData.boneColour = new T.Color(0xe0d7c4);
-          const partMetadata = view.data.parts.find((part) => part.id === mesh.name);
-          if (partMetadata?.representation === 'muscle-path') {
-            mesh.userData.colour.set(getComputedStyle(el).getPropertyValue('--clr-rose').trim());
-          } else if (partMetadata?.representation === 'source-segment') {
-            mesh.userData.colour.copy(mesh.userData.boneColour);
-          }
           mesh.material.dispose();
-          mesh.material = new T.MeshStandardMaterial({ roughness: 0.7, side: T.DoubleSide });
+          mesh.material = new T.MeshStandardMaterial({ roughness: 0.58, side: T.DoubleSide });
         }
         view.scene.add(view.model);
         applyState();
@@ -669,6 +709,14 @@ export default function AtlasScene({
     };
     const resize = new ResizeObserver(layout);
     resize.observe(el);
+    // A panel that opens or closes moves the clearing: the model glides over and the canvas keeps its size.
+    const shift = new ResizeObserver(() => {
+      if (views.length !== 1 || !views[0].room) return;
+      views[0].roomTo = roomOf(views[0]);
+      lastMotionTime = null;
+      requestRender();
+    });
+    if (clearing.current) shift.observe(clearing.current);
     const observer = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
       if (inView) requestRender();
@@ -709,6 +757,7 @@ export default function AtlasScene({
       engine.current = null;
       if (frame) cancelAnimationFrame(frame);
       resize.disconnect();
+      shift.disconnect();
       observer.disconnect();
       theme.disconnect();
       document.removeEventListener('visibilitychange', visibility);
@@ -728,9 +777,10 @@ export default function AtlasScene({
   }, [specimen.id, quality, comparison?.id]);
   useEffect(() => {
     engine.current?.sync();
-  }, [selected, visibleIds, exploded, coloured, ghost, cut, cutAxis, cutSide, command]);
+  }, [selected, visibleIds, exploded, coloured, ghost, fading?.id, fading?.left, dimOthers, cut, cutAxis, cutSide, command]);
   return (
     <div className={`vmx-atlas-scene-host${comparison ? ' is-comparing' : ''}`} ref={host}>
+      <div className="vmx-atlas-clearing" ref={clearing} aria-hidden="true" />
       <div
         className="vmx-atlas-interaction"
         ref={leftPane}

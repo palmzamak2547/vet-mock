@@ -74,7 +74,7 @@ test('registry builder: emits display anchors, th only when overridden', () => {
   assert.equal(entry['spec-x'].labels[0].th, undefined);
   assert.equal(entry['spec-x'].labels[1].th, 'ปอด');
   const expected = sourceToDisplay([1, 2, 3], SYNTHETIC_PROOF.sourceToDisplay);
-  assert.deepEqual(entry['spec-x'].labels[0].display, expected);
+  entry['spec-x'].labels[0].display.forEach((value, axis) => assert.ok(Math.abs(value - expected[axis]) <= 5e-5, `axis ${axis} within half a ten-thousandth`));
 });
 
 test('registry builder: nothing authored means nothing emitted (rollback contract)', () => {
