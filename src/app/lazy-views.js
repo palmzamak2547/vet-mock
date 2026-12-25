@@ -119,12 +119,14 @@ export const TopicSelectView = lazyWithRetry(() => import('../views/TopicSelectV
 export const NotesView = lazyWithRetry(() => import('../views/NotesView.jsx'));
 export const LibraryView = lazyWithRetry(() => import('../views/LibraryView.jsx'));
 // ExternalDocView is removed
-export const KnowledgeView = lazyWithRetry(() => {
-  // The index of VetWiki comes with its shelves, fetched side by side. An article (/wiki/com5/rabies) does without.
+// The index of VetWiki comes with its shelves, fetched side by side. An article (/wiki/com5/rabies) does without.
+// Kept out of the loader below: Safari finds a lost page by the one import its loader names (chunk-error.js).
+function withShelves(page) {
   const shelves = /^\/wiki\/[^/]+\/[^/]/.test(window.location.pathname) ? null
     : import('../components/WikiShelves.jsx').catch(() => {});
-  return import('../views/KnowledgeView.jsx').then((page) => (shelves ? page.loadShelves().then(() => page, () => page) : page));
-});
+  return page.then((mod) => (shelves ? mod.loadShelves().then(() => mod, () => mod) : mod));
+}
+export const KnowledgeView = lazyWithRetry(() => withShelves(import('../views/KnowledgeView.jsx')));
 export const ReadingChecklistView = lazyWithRetry(() => import('../views/ReadingChecklistView.jsx'));
 export const FacultyView = lazyWithRetry(() => import('../views/FacultyView.jsx'));
 export const PrivacyView = lazyWithRetry(() => import('../views/PrivacyView.jsx'));

@@ -16,6 +16,7 @@ import { importFresh } from './chunk-error.js';
 import { useShownLang } from './ui-lang.js';
 
 export const FILES = {
+  com1: () => import('../data/question-en/com1.js'),
   'comp-med-clinic': () => import('../data/question-en/comp-med-clinic.js'),
   'comp-repro-clinic': () => import('../data/question-en/comp-repro-clinic.js'),
   engprof: () => import('../data/question-en/engprof.js'),
@@ -30,6 +31,7 @@ export const FILES = {
   surg3: () => import('../data/question-en/surg3.js'),
   'swine-repro': () => import('../data/question-en/swine-repro.js'),
   'vet-dev-anat': () => import('../data/question-en/vet-dev-anat.js'),
+  'vet-imaging': () => import('../data/question-en/vet-imaging.js'),
   zoonoses: () => import('../data/question-en/zoonoses.js'),
 };
 

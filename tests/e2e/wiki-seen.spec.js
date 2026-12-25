@@ -58,8 +58,11 @@ test('the index keeps its list when the file of its shelves does not come', asyn
   await page.goto('/wiki');
   await expect(page.locator('.vmx-wiki-subject').first()).toBeVisible();
   expect(await page.locator('.vmx-wiki-subject').count()).toBeGreaterThan(15);
+  await expect(page.locator('.vw-shelf')).toHaveCount(0);
   // Once the file can be had again, one tap brings the shelves.
   await page.unroute(/\/assets\/WikiShelves-[^/]*\.js/);
+  await page.getByRole('button', { name: 'ชั้นหนังสือ', exact: true }).click();
+  await expect(page.locator('.vw-shelf').first()).toBeVisible();
 });
 
 test('a source that disagrees with the lecture stands beside it, with no edge on one side', async ({ page }) => {

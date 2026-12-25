@@ -18,6 +18,7 @@
 // review metadata, related topics.
 // ============================================================
 
+import { importFresh } from '../lib/chunk-error.js';
 import { thaiError } from '../lib/errors.js';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useEntryMap, useEntryState } from '../hooks/useEntryState.js';
@@ -83,7 +84,7 @@ const loadEvidence = async () => { Evidence ??= await import('../components/Wiki
 // The index alone draws its shelves. src/app/lazy-views.js fetches them side by side with this file and has them here
 // before the index is drawn; an article asks for them a while after it stands, for the way back to the index.
 let Shelves = null;
-export const loadShelves = async () => { Shelves ??= await import('../components/WikiShelves.jsx'); return Shelves; };
+export const loadShelves = async () => { Shelves ??= await importFresh(() => import('../components/WikiShelves.jsx')); return Shelves; };
 const ConflictNote = lazyWithRetry(() => import('../components/ConflictNote.jsx'));
 // The card kit, the bookplate and Mochi load only when a card is asked for.
 // With the library's catalogue behind it: an article asks for it, the index of the wiki does not.
