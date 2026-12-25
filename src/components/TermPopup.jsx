@@ -21,6 +21,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RichText } from '../lib/richtext.jsx';
 import CloseButton from './CloseButton.jsx';
+import { OverPage } from './OverPage.jsx';
 
 const POPUP_MAX_WIDTH = 360;
 // Below this a card is a sliver, not something you can read — at that point
@@ -127,6 +128,7 @@ export default function TermPopup({ entry, anchorRect, onClose, onOpenRelated, r
   if (!entry) return null;
 
   return (
+    <OverPage>
     <div
       ref={popupRef}
       role="dialog"
@@ -232,5 +234,6 @@ export default function TermPopup({ entry, anchorRect, onClose, onOpenRelated, r
         </div>
       )}
     </div>
+    </OverPage>
   );
 }

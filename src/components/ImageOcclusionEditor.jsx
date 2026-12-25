@@ -18,6 +18,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { genMaskId } from '../lib/image-occlusion.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import NavIcon from './NavIcon.jsx';
+import { OverPage } from './OverPage.jsx';
 
 const ACCEPT_TYPES = 'image/png,image/jpeg,image/jpg,image/webp,image/svg+xml';
 const WARN_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB → warn but allow
@@ -304,6 +305,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
   };
 
   return (
+    <OverPage>
     <div
       className="vmx-modal-overlay vmx-editor-overlay"
       style={{ alignItems: 'flex-start', padding: 'env(safe-area-inset-top) 0 env(safe-area-inset-bottom)', overflow: 'auto' }}
@@ -625,5 +627,6 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
         )}
       </div>
     </div>
+    </OverPage>
   );
 }

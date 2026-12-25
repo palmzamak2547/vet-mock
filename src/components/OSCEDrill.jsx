@@ -14,6 +14,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { reportFailure } from '../lib/report-failure.js';
 import { OSCE_CHECKLISTS } from '../data/osce-checklists.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
+import { OverPage } from './OverPage.jsx';
 
 const ATTEMPTS_KEY = 'vmx-osce-attempts';
 
@@ -142,6 +143,7 @@ export default function OSCEDrill({ onClose }) {
   const liveScore = totalW > 0 ? Math.round((earnedW / totalW) * 100) : 0;
 
   return (
+    <OverPage>
     <div className="vmx-modal-overlay" onClick={onClose}>
       <div ref={dialogRef} className="vmx-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 640, maxHeight: 'min(90vh, calc(100dvh - 24px))', overflowY: 'auto' }} role="dialog" aria-modal="true" aria-labelledby="vmx-osce-title" tabIndex={-1} data-vmx-modal="true">
         <div style={{ marginBottom: 12 }}>
@@ -255,5 +257,6 @@ export default function OSCEDrill({ onClose }) {
         </div>
       </div>
     </div>
+    </OverPage>
   );
 }

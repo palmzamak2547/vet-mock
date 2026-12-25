@@ -12,10 +12,11 @@ test('modal return focus follows the actual pointer, keyboard or explicit launch
     getClientRects() { return [{}]; }
     focus() { document.activeElement = this; }
     querySelectorAll() { return [acknowledge]; }
+    contains(node) { return node === acknowledge || node === field; }
   }
   const body = new Control('body'), stale = new Control('earlier parent control');
   const pointer = new Control('tapped launcher'), keyboard = new Control('keyboard launcher');
-  const explicit = new Control('explicit launcher'), acknowledge = new Control('acknowledge');
+  const explicit = new Control('explicit launcher'), acknowledge = new Control('acknowledge'), field = new Control('field');
   globalThis.Element = globalThis.HTMLElement = Control;
   globalThis.document = {
     body, activeElement: stale,
@@ -45,4 +46,11 @@ test('modal return focus follows the actual pointer, keyboard or explicit launch
     panel.unmount();
     assert.equal(document.activeElement, { pointer, keyboard, explicit }[kind], `${kind}: closing restores its real launcher`);
   }
+  // A field that took the keyboard before the dialog's first frame keeps it.
+  document.activeElement = stale;
+  const panel = mount(Dialog, {});
+  field.focus();
+  frames.splice(0).forEach(callback => callback());
+  assert.equal(document.activeElement, field, 'the field being typed into keeps the keyboard');
+  panel.unmount();
 });

@@ -16,6 +16,7 @@
 // ============================================================
 
 import { useModalFocus } from '../hooks/useModalFocus.js';
+import { OverPage } from './OverPage.jsx';
 
 const TEMPLATES = [
   {
@@ -72,6 +73,7 @@ export default function TemplateLibrary({ onPick, onClose }) {
   const dialogRef = useModalFocus({ onClose });
 
   return (
+    <OverPage>
     <div
       className="vmx-modal-overlay"
       onClick={onClose}
@@ -217,5 +219,6 @@ export default function TemplateLibrary({ onPick, onClose }) {
         </div>
       </div>
     </div>
+    </OverPage>
   );
 }

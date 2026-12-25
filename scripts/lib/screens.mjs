@@ -18,6 +18,7 @@ export const SIZES = {
   'phone-side': { width: 844, height: 390, touch: true },
   tablet: { width: 820, height: 1180, touch: true },
   'tablet-side': { width: 1180, height: 820, touch: true },
+  'tablet-mini': { width: 1133, height: 687, touch: true }, // an iPad mini on its side, under Safari's bar
   desktop: { width: 1280, height: 800, touch: false },
   wide: { width: 1920, height: 1080, touch: false },
 };
@@ -168,7 +169,7 @@ export const SWEEP_SIZES = ['phone', 'tablet', 'tablet-side', 'desktop']
   .map((name) => ({ id: `${SIZES[name].width}x${SIZES[name].height}`, ...SIZES[name] }));
 
 // Every other night a phone in WebKit, which is what most students hold; the nights between go round the rest.
-const NIGHT_SIZES = ['phone', 'desktop', 'phone', 'phone-small', 'phone-wide', 'tablet', 'phone', 'wide', 'phone', 'phone-side', 'phone-wide', 'tablet-side'];
+const NIGHT_SIZES = ['phone', 'desktop', 'phone', 'phone-small', 'phone-wide', 'tablet', 'phone', 'wide', 'phone', 'phone-side', 'phone-wide', 'tablet-side', 'phone', 'tablet-mini'];
 const NIGHT_ENGINES = ['webkit', 'chromium', 'webkit', 'firefox'];
 
 /**

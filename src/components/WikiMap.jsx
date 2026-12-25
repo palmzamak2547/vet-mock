@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { wikiPath } from '../lib/vetwiki/url.js';
+import { OverPage } from './OverPage.jsx';
 
 // The map of VetWiki: every year, subject and topic as one tree, drawn after
 // the Encyclopédie's "Système figuré des connaissances humaines" (1751) that
@@ -21,7 +22,8 @@ export default function WikiMap({ yearGroups, nameOf, isRead, onOpen, onClose })
   const delay = () => `${Math.round(200 * (1 - 0.8 ** k++))}ms`;
 
   return (
-    <div className="vmx-modal-overlay vw-map-overlay" onClick={onClose}>
+    <OverPage>
+    <div className="vmx-modal-overlay vw-map-overlay vw-over" onClick={onClose}>
       <div ref={dialogRef} className="vw-map" role="dialog" aria-modal="true" aria-labelledby="vw-map-title"
         tabIndex={-1} data-vmx-modal="true" onClick={(e) => e.stopPropagation()}>
         <header className="vw-map-head">
@@ -62,5 +64,6 @@ export default function WikiMap({ yearGroups, nameOf, isRead, onOpen, onClose })
         </ol>
       </div>
     </div>
+    </OverPage>
   );
 }

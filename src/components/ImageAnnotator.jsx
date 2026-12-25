@@ -24,6 +24,7 @@ import { useFullscreen } from '../hooks/useFullscreen.js';
 import NavIcon from './NavIcon.jsx';
 import { createInkEngine } from '../lib/ink/engine.js';
 import '../styles-annotator.css';
+import { OverPage } from './OverPage.jsx';
 
 const PEN_COLORS = [
   { id: 'red',    rgb: '#c0392b', name: 'แดง' },
@@ -57,7 +58,10 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
   const [tool, setTool] = useState('pen');         // pen | highlighter | eraser
   const [color, setColor] = useState('red');
   const [size, setSize] = useState(3);
-  const [history, setHistory] = useState([]);      // stack of dataURLs for undo
+  // What was drawn, kept as strokes: undo and redo lay them again, with no picture of the whole board to encode
+  // each time the pen lifts. `{ clear: true }` is a step of its own.
+  const [done, setDone] = useState([]);
+  const [undone, setUndone] = useState([]);
   const [imgReady, setImgReady] = useState(false);
   // Palm rejection — when ON, only pointerType==='pen' (Apple Pencil /
   // Surface Pen / Android stylus) draws. Touch + mouse are ignored,
@@ -80,27 +84,46 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
   if (!engineRef.current) engineRef.current = createInkEngine();
   const engine = engineRef.current;
 
+  const blank = !effectiveSrc || mode === 'sketch';
+  const [paper, setPaper] = useState(null);        // the blank paper's size in CSS pixels
+  const scaleRef = useRef(1);                      // canvas pixels per CSS pixel of the blank paper
+  const strokesRef = useRef([]);
+  strokesRef.current = done;
+
   // Load image + size canvas to image's natural dimensions (clamped to
   // a reasonable max so giant radiographs don't blow up the modal).
-  // In sketch mode (no src), use a fixed-size blank canvas instead.
+  // In sketch mode (no src) the paper is blank and as large as its stage.
   // Template mode reuses the image-loading path with a same-origin
   // /templates/*.svg URL so the canvas isn't tainted on export.
   useEffect(() => {
-    if (!effectiveSrc || mode === 'sketch') {
-      // Blank sketch pad — fixed size keeps proportions sane and
-      // avoids re-flow if the user resizes the modal.
-      const base = baseRef.current, draw = drawRef.current;
-      if (!base || !draw) return;
-      const cw = 800, ch = 560;
-      base.width = cw; base.height = ch;
-      draw.width = cw; draw.height = ch;
-      // Paint base white so saved PNG has a non-transparent background
-      const bctx = base.getContext('2d');
-      bctx.fillStyle = '#ffffff';
-      bctx.fillRect(0, 0, cw, ch);
+    if (blank) {
+      const stage = wrapRef.current;
+      if (!stage || !baseRef.current || !drawRef.current) return undefined;
+      // The paper covers its stage at the screen's own sharpness and grows with it (full screen, a turned tablet).
+      // It never shrinks, so nothing drawn is cut off. At a fixed 800 px it left the rest of a wider board black.
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      let w = 0;
+      let h = 0;
+      const grow = () => {
+        const nextW = Math.max(w, Math.floor(stage.clientWidth * ratio));
+        const nextH = Math.max(h, Math.floor(stage.clientHeight * ratio));
+        if (nextW === w && nextH === h) return;
+        w = nextW;
+        h = nextH;
+        for (const canvas of [baseRef.current, drawRef.current]) { canvas.width = w; canvas.height = h; }
+        const bctx = baseRef.current.getContext('2d');
+        // White, so the saved picture has a ground.
+        bctx.fillStyle = '#ffffff';
+        bctx.fillRect(0, 0, w, h);
+        repaint(strokesRef.current);
+        setPaper({ width: w / ratio, height: h / ratio });
+      };
+      scaleRef.current = ratio;
+      grow();
       setImgReady(true);
-      pushHistory();
-      return;
+      const watch = new ResizeObserver(grow);
+      watch.observe(stage);
+      return () => watch.disconnect();
     }
     const img = new Image();
     img.crossOrigin = 'anonymous'; // best effort — works for same-origin/Supabase
@@ -128,44 +151,40 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
       }
       bctx.drawImage(img, 0, 0, cw, ch);
       setImgReady(true);
-      pushHistory(); // initial blank-overlay snapshot
     };
     img.onerror = () => setImgReady(true); // still allow drawing on blank canvas
     img.src = effectiveSrc;
+    return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [effectiveSrc, mode]);
 
-  function pushHistory() {
+  function repaint(strokes) {
     const c = drawRef.current;
-    if (!c) return;
-    try {
-      const url = c.toDataURL();
-      setHistory((h) => [...h.slice(-9), url]); // keep last 10
-    } catch {}
-  }
-
-  function undo() {
-    setHistory((h) => {
-      if (h.length <= 1) return h;
-      const trimmed = h.slice(0, -1);
-      const last = trimmed[trimmed.length - 1];
-      const c = drawRef.current;
-      if (!c) return trimmed;
-      const ctx = c.getContext('2d');
-      ctx.clearRect(0, 0, c.width, c.height);
-      const img = new Image();
-      img.onload = () => ctx.drawImage(img, 0, 0);
-      img.src = last;
-      return trimmed;
-    });
-  }
-
-  function clearAll() {
-    const c = drawRef.current;
-    if (!c) return;
-    const ctx = c.getContext('2d');
+    const ctx = c?.getContext('2d');
+    if (!ctx) return;
+    ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, c.width, c.height);
-    pushHistory();
+    for (const stroke of strokes.slice(strokes.map((s) => Boolean(s.clear)).lastIndexOf(true) + 1)) {
+      for (let n = 2; n <= stroke.points.length; n += 1) paintTo(stroke, n);
+      paintTail(stroke);
+    }
+  }
+  function show(strokes) { setDone(strokes); repaint(strokes); }
+  function add(stroke) { setDone((all) => [...all, stroke]); setUndone([]); }
+  function undo() {
+    if (!done.length) return;
+    setUndone([...undone, done.at(-1)]);
+    show(done.slice(0, -1));
+  }
+  function redo() {
+    if (!undone.length) return;
+    setUndone(undone.slice(0, -1));
+    show([...done, undone.at(-1)]);
+  }
+  function clearAll() {
+    if (!done.length || done.at(-1).clear) return;
+    add({ clear: true });
+    repaint([]);
   }
 
   // Map raw pointer pressure (0..1) to a stroke-width multiplier in
@@ -178,9 +197,10 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
     return 0.4 + clamped * 1.2; // 0.05→0.46, 0.5→1.0, 1.0→1.6
   }
 
-  // Configure the draw context for the current tool. Called once per
+  // Configure the draw context for a stroke's own tool. Called once per
   // segment so highlighter alpha + eraser composite mode are correct.
-  function applyToolStyle(ctx, widthMul) {
+  function applyToolStyle(ctx, { tool, color, size: nib }, widthMul) {
+    const size = nib * scaleRef.current;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     if (tool === 'eraser') {
@@ -224,12 +244,13 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
   }
 
   // Paint the segment that the n-th point of a stroke adds.
-  function paintTo(pts, n) {
+  function paintTo(stroke, n) {
+    const pts = stroke.points;
     const ctx = drawRef.current.getContext('2d');
     // Eraser uses raw line segments — spatial accuracy matters more
     // than visual smoothness, and the wide nib hides any blockiness.
-    if (tool === 'eraser') {
-      applyToolStyle(ctx, 1.0);
+    if (stroke.tool === 'eraser') {
+      applyToolStyle(ctx, stroke, 1.0);
       const a = pts[n - 2], b = pts[n - 1];
       ctx.beginPath();
       ctx.moveTo(a[0], a[1]);
@@ -240,7 +261,7 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
     if (n === 2) {
       // First segment — straight line, no smoothing possible yet.
       const a = pts[0], b = pts[1];
-      applyToolStyle(ctx, pressureToWidthMul(b[2]));
+      applyToolStyle(ctx, stroke, pressureToWidthMul(b[2]));
       ctx.beginPath();
       ctx.moveTo(a[0], a[1]);
       ctx.lineTo(b[0], b[1]);
@@ -253,7 +274,7 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
       const a = pts[n - 3], b = pts[n - 2], d = pts[n - 1];
       const m1x = (a[0] + b[0]) / 2, m1y = (a[1] + b[1]) / 2;
       const m2x = (b[0] + d[0]) / 2, m2y = (b[1] + d[1]) / 2;
-      applyToolStyle(ctx, pressureToWidthMul(b[2]));
+      applyToolStyle(ctx, stroke, pressureToWidthMul(b[2]));
       ctx.beginPath();
       ctx.moveTo(m1x, m1y);
       ctx.quadraticCurveTo(b[0], b[1], m2x, m2y);
@@ -261,24 +282,19 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
     }
   }
 
-  function endStroke(stroke) {
-    // Close out the last segment so the stroke reaches the final
-    // raw point (smoothing leaves us at the midpoint between the
-    // last two points; without this tail the line falls short).
-    const c = drawRef.current;
-    if (c && tool !== 'eraser' && stroke.points.length >= 2) {
-      const pts = stroke.points;
-      const n = pts.length;
-      const b = pts[n - 2], d = pts[n - 1];
-      const mx = (b[0] + d[0]) / 2, my = (b[1] + d[1]) / 2;
-      const ctx = c.getContext('2d');
-      applyToolStyle(ctx, pressureToWidthMul(d[2]));
-      ctx.beginPath();
-      ctx.moveTo(mx, my);
-      ctx.lineTo(d[0], d[1]);
-      ctx.stroke();
-    }
-    pushHistory();
+  // The last segment, so the stroke reaches its final point: smoothing leaves the line at the midpoint of the
+  // last two.
+  function paintTail(stroke) {
+    const pts = stroke.points;
+    if (stroke.tool === 'eraser' && pts.length > 1) return;
+    // A tap is a dot.
+    const [b, d] = pts.length > 1 ? pts.slice(-2) : [pts[0], pts[0]];
+    const ctx = drawRef.current.getContext('2d');
+    applyToolStyle(ctx, stroke, pressureToWidthMul(d[2]));
+    ctx.beginPath();
+    ctx.moveTo((b[0] + d[0]) / 2, (b[1] + d[1]) / 2);
+    ctx.lineTo(d[0] + 0.01, d[1]);
+    ctx.stroke();
   }
 
   // What this surface asks of the engine: every pointer draws (with pen only
@@ -299,9 +315,13 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
     surface: () => drawRef.current,
     grow: (stroke, added) => {
       const n = stroke.points.length;
-      for (let i = Math.max(2, n - added + 1); i <= n; i++) paintTo(stroke.points, i);
+      for (let i = Math.max(2, n - added + 1); i <= n; i++) paintTo({ tool, color, size, points: stroke.points }, i);
     },
-    commit: (stroke) => endStroke(stroke),
+    commit: ({ points }) => {
+      const stroke = { tool, color, size, points };
+      paintTail(stroke);
+      add(stroke);
+    },
   });
 
   function downloadPNG() {
@@ -350,12 +370,13 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
   }
 
   return (
+    <OverPage>
     <div className="vmx-modal-overlay vmx-editor-overlay" onClick={dismiss}>
       <div
         ref={dialogRef}
         className={`vmx-modal vmx-annot vmx-fs-target${fullscreen.on ? ' is-fullscreen' : ''}`}
         onClick={(e) => e.stopPropagation()}
-        style={fullscreen.on ? undefined : { maxWidth: 960, maxHeight: '90vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
+        style={fullscreen.on ? undefined : { maxWidth: 960, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
         role="dialog"
         aria-modal="true"
         aria-label={alt || 'Image annotator'}
@@ -403,8 +424,11 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
             <input type="range" min="1" max="10" value={size} onChange={(e) => setSize(parseInt(e.target.value, 10))} aria-label="ขนาดปากกา" style={{ width: 80 }} />
           </label>
           <span className="vmx-annot-sep" aria-hidden="true" />
-          <button type="button" className="vmx-annot-tool" onClick={undo} disabled={history.length <= 1} aria-label="ย้อนเส้นล่าสุด" title="ย้อนเส้นล่าสุด">
+          <button type="button" className="vmx-annot-tool" onClick={undo} disabled={!done.length} aria-label="ย้อนเส้นล่าสุด" title="ย้อนเส้นล่าสุด">
             <NavIcon name="undo" size={20} />
+          </button>
+          <button type="button" className="vmx-annot-tool" onClick={redo} disabled={!undone.length} aria-label="วาดเส้นที่ย้อนกลับมา" title="วาดเส้นที่ย้อนกลับมา">
+            <NavIcon name="redo" size={20} />
           </button>
           <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={clearAll}>ล้าง</button>
           <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={downloadPNG}>บันทึกเป็นรูป</button>
@@ -421,10 +445,10 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
         </div>
 
         {/* Canvas stack — base image + draw overlay */}
-        <div ref={wrapRef} className="vmx-annot-stage" style={{ flex: 1, minHeight: 0, overflow: 'auto', background: '#000', borderRadius: fullscreen.on ? 0 : 8, border: fullscreen.on ? 0 : '1px solid var(--clr-border)' }}>
+        <div ref={wrapRef} className={`vmx-annot-stage${blank ? ' is-paper' : ''}`} style={{ flex: blank ? '1 1 560px' : 1, minHeight: 0, overflow: 'auto', background: blank ? 'white' : '#000', borderRadius: fullscreen.on ? 0 : 8, border: fullscreen.on ? 0 : '1px solid var(--clr-border)' }}>
           {!imgReady && <div className="vmx-empty" style={{ color: '#ccc' }}>กำลังโหลดภาพ…</div>}
-          <div style={{ position: 'relative', display: 'inline-block', maxWidth: '100%', lineHeight: 0 }}>
-            <canvas ref={baseRef} style={{ display: 'block', maxWidth: '100%', height: 'auto', touchAction: palmReject ? 'pan-y' : 'none' }} />
+          <div style={{ position: 'relative', display: blank ? 'block' : 'inline-block', maxWidth: '100%', lineHeight: 0 }}>
+            <canvas ref={baseRef} style={{ display: 'block', ...(paper || { maxWidth: '100%', height: 'auto' }), touchAction: palmReject ? 'pan-y' : 'none' }} />
             <canvas
               ref={drawRef}
               onPointerDown={engine.onPointerDown}
@@ -436,7 +460,7 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
               // pan the viewport (so users can still scroll a tall
               // image), but the pen still draws because
               // pointer-cancel-on-scroll never fires for stylus.
-              style={{ position: 'absolute', top: 0, left: 0, maxWidth: '100%', height: 'auto', touchAction: palmReject ? 'pan-y' : 'none', cursor: tool === 'eraser' ? 'crosshair' : 'crosshair' }}
+              style={{ position: 'absolute', top: 0, left: 0, ...(paper || { maxWidth: '100%', height: 'auto' }), touchAction: palmReject ? 'pan-y' : 'none', cursor: tool === 'eraser' ? 'crosshair' : 'crosshair' }}
             />
             {palmFlash && (
               <div
@@ -463,5 +487,6 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
 
       </div>
     </div>
+    </OverPage>
   );
 }

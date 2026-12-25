@@ -36,6 +36,7 @@ import { GUIDE_REOPEN_HINT, featureInvoke, goLabel, guideContext, guidePathsFor 
 import { consumeGuidePath, markGuideSeen, peekGuidePath, readGuideProgress } from '../lib/guide-progress.js';
 import { commandShortcutLabel, runNav } from '../lib/nav.js';
 import { rememberViewIntent } from '../lib/feature-registry.js';
+import { OverPage } from './OverPage.jsx';
 
 // One phone glyph the shared icon set does not have, drawn on the same grid
 // and stroke as NavIcon so the list reads as one family.
@@ -254,6 +255,7 @@ export default function OnboardingTour({ onDismiss, onStart, returnFocusRef, nav
   );
 
   return (
+    <OverPage>
     <div className="vmx-tour-overlay">
       <div className="vmx-tour-backdrop" aria-hidden="true" onClick={onDismiss} />
       <div
@@ -271,5 +273,6 @@ export default function OnboardingTour({ onDismiss, onStart, returnFocusRef, nav
         </div>
       </div>
     </div>
+    </OverPage>
   );
 }

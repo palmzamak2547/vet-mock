@@ -10,6 +10,7 @@
 import { useMemo, useState } from 'react';
 import { DIAGRAM_DRILLS } from '../data/diagram-drills.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
+import { OverPage } from './OverPage.jsx';
 
 export default function DiagramLabelDrill({ onClose }) {
   const [drillId, setDrillId] = useState(null);
@@ -18,6 +19,7 @@ export default function DiagramLabelDrill({ onClose }) {
 
   if (!drill) {
     return (
+      <OverPage>
       <div className="vmx-modal-overlay" onClick={onClose}>
         <div ref={dialogRef} className="vmx-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 540 }} role="dialog" aria-modal="true" aria-labelledby="vmx-diagram-picker-title" tabIndex={-1} data-vmx-modal="true">
           <div style={{ marginBottom: 12 }}>
@@ -50,6 +52,7 @@ export default function DiagramLabelDrill({ onClose }) {
           </div>
         </div>
       </div>
+      </OverPage>
     );
   }
 
@@ -101,8 +104,9 @@ function DrillRunner({ drill, onBack, onClose }) {
   const remainingLabels = labelPool.filter((l) => !usedCorrectly.has(l));
 
   return (
+    <OverPage>
     <div className="vmx-modal-overlay" onClick={onClose}>
-      <div ref={dialogRef} className="vmx-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 720, maxHeight: '90vh', overflow: 'auto' }} role="dialog" aria-modal="true" aria-labelledby="vmx-diagram-drill-title" tabIndex={-1} data-vmx-modal="true">
+      <div ref={dialogRef} className="vmx-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 720, overflow: 'auto' }} role="dialog" aria-modal="true" aria-labelledby="vmx-diagram-drill-title" tabIndex={-1} data-vmx-modal="true">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
           <button type="button" onClick={onBack} className="vmx-btn vmx-btn-ghost vmx-btn-sm">← เปลี่ยน diagram</button>
           <span style={{ fontFamily: 'var(--vmx-sans)', fontSize: 14 }}>
@@ -219,5 +223,6 @@ function DrillRunner({ drill, onBack, onClose }) {
         </div>
       </div>
     </div>
+    </OverPage>
   );
 }

@@ -15,6 +15,7 @@ import { preloadMochiRig } from '../components/MochiLive.jsx';
 import { prepareUiSound } from '../lib/ui-sound-loader.js';
 import LangSwitch from '../components/LangSwitch.jsx';
 import { englishNoteFor, loadEnglish, useQuestionLanguage } from '../lib/question-language.js';
+import { OverPage } from '../components/OverPage.jsx';
 
 export default function ExamView({ currentQ, currentIdx, questions, questionDeadline, timedOutIdx, useTimer, isBookmarked, toggleBookmark, currentAnswer, answerCurrent, nextQ, prevQ, notes, setNote, jumpToQ, answers, bookmarks, user, goHome, mode, instantFeedback, onOpenWiki, sessionId = null, setUiLang }) {
   const [showNote, setShowNote] = useState(false);
@@ -287,6 +288,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
       />
 
       {confirmSubmit && (
+        <OverPage>
         <div className="vmx-modal-overlay" onClick={() => setConfirmSubmit(false)}>
           <div
             ref={submitDialogRef}
@@ -347,18 +349,21 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
             })()}
           </div>
         </div>
+        </OverPage>
       )}
     </>
   );
 }
 
-const showCell = (cell) => cell?.scrollIntoView({ block: 'nearest' });
+// In the middle, so the questions before and after it show too. At the edge WebKit left a sliver of it cut.
+const showCell = (cell) => cell?.scrollIntoView({ block: 'center' });
 
 function NavGrid({ questions, answers, bookmarks, currentIdx, onJump, onClose }) {
   const answered = questions.filter((q) => fillFilled(q, answers[q.id])).length;
   const dialogRef = useModalFocus({ onClose });
 
   return (
+    <OverPage>
     <div className="vmx-modal-overlay" onClick={onClose}>
       <div
         ref={dialogRef}
@@ -442,5 +447,6 @@ function NavGrid({ questions, answers, bookmarks, currentIdx, onJump, onClose })
         </div>
       </div>
     </div>
+    </OverPage>
   );
 }

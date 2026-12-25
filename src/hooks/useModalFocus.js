@@ -163,6 +163,9 @@ export function useModalFocus({ active = true, onClose, initialFocusRef, returnF
     setSheetOrigin(dialogRef.current, returnTarget);
 
     const focusDialog = () => {
+      // Already in the dialog: a field with autoFocus, or one touched before this frame. Moving on would lose
+      // what is typed into it.
+      if (dialogRef.current?.contains(document.activeElement)) return;
       const target = initialFocusRef?.current
         || getFocusableElements(dialogRef.current)[0]
         || dialogRef.current;

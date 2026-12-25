@@ -15,6 +15,7 @@ import { useModalFocus } from '../hooks/useModalFocus.js';
 import { saveIdentity } from '../lib/identity-write.js';
 import { identityIntroDue, introSeen, markIntroSeen } from '../lib/identity-gate.js';
 import '../styles-profile.css';
+import { OverPage } from './OverPage.jsx';
 
 /** The whole gate, here rather than in App so the first load carries none of
  *  it. App only mounts this on Home with nothing in progress. */
@@ -48,6 +49,7 @@ function IdentitySheet({ user, profile, onSaved, onClose, onShown }) {
   const dialogRef = useModalFocus({ active: true, onClose: skip, initialFocusRef: firstRef });
 
   return (
+    <OverPage>
     <div className="vmx-id-step-scrim">
       <div ref={dialogRef} className="vmx-id-step" role="dialog" aria-modal="true" aria-labelledby={headingId}>
         <h2 id={headingId} ref={firstRef} tabIndex={-1}>เพื่อนจะเห็นคุณแบบไหน</h2>
@@ -62,5 +64,6 @@ function IdentitySheet({ user, profile, onSaved, onClose, onShown }) {
         />
       </div>
     </div>
+    </OverPage>
   );
 }

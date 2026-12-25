@@ -21,7 +21,8 @@
   unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC;
 }
 
-.vw {
+/* The two dialogs of an article and the map hang on <body> (OverPage.jsx), so they carry the tokens themselves. */
+.vw, .vw-over {
   --vw-display: 'Fraunces', 'vw-serif-thai', 'Sarabun', serif;
   --vw-body: 'Sarabun', 'IBM Plex Sans Thai', system-ui, sans-serif;
   --vw-label: 'IBM Plex Sans Thai', 'Sarabun', system-ui, sans-serif;
@@ -235,7 +236,7 @@
 @media (min-width: 1024px) { .vw .vmx-wiki-toc-return { left: 272px; } }
 
 @media (max-width: 640px) {
-  .vw { --vw-step-1: 20.4px; --vw-step-2: 24.48px; } /* 17 x 1.2 and 1.2^2 on a phone */
+  .vw, .vw-over { --vw-step-1: 20.4px; --vw-step-2: 24.48px; } /* 17 x 1.2 and 1.2^2 on a phone */
   .vw-strip-cell { flex-basis: 45%; padding: 10px 12px; }
   .vw-strip-cell b { font-size: 22px; }
 }

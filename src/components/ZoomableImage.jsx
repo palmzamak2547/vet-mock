@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { loadMediaSizes, mediaSize, mediaSizesLoaded } from '../lib/media-size.js';
 import NavIcon from './NavIcon.jsx';
+import { OverPage } from './OverPage.jsx';
 
 const OFFICIAL_SOURCE_HOSTS = [
   /(^|\.)who\.int$/i,
@@ -192,6 +193,7 @@ export default function ZoomableImage({
         )}
       </figure>
       {open && !failed && (
+        <OverPage>
         <div
           ref={dialogRef}
           onClick={closeLightbox}
@@ -234,6 +236,7 @@ export default function ZoomableImage({
             แตะนอกภาพ, กด ×, Esc เพื่อปิด
           </div>
         </div>
+        </OverPage>
       )}
     </>
   );

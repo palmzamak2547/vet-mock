@@ -27,6 +27,7 @@ import { useModalFocus } from '../hooks/useModalFocus.js';
 import { wholeExplain, wholeStem } from '../lib/rich-blocks.js';
 import { useQuestionLanguage } from '../lib/question-language.js';
 import { useReadAloud, ListenButton } from './ReadAloudListen.jsx';
+import { OverPage } from './OverPage.jsx';
 
 // Lazy-load the share card — it pulls a 1080×1920 canvas helper and
 // isn't needed until the user actually picks an answer + taps share.
@@ -90,6 +91,7 @@ export default function TodaysQModal({ q: bankQ, dateStr, onClose, onDone }) {
   }
 
   return (
+    <OverPage>
     <div className="vmx-modal-overlay" onClick={onClose}>
       <div
         ref={dialogRef}
@@ -241,5 +243,6 @@ export default function TodaysQModal({ q: bankQ, dateStr, onClose, onDone }) {
         </OptionalFeature>
       )}
     </div>
+    </OverPage>
   );
 }

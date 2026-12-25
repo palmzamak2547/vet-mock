@@ -34,6 +34,7 @@ import {
   getSessionsCount,
   POMODORO_DEFAULTS,
 } from '../lib/pomodoro.js';
+import { OverPage } from '../components/OverPage.jsx';
 
 const MascotSquad3DViewer = lazyWithRetry(() => import('../components/MascotSquad3DViewer.jsx'));
 
@@ -336,6 +337,7 @@ export default function PomodoroView({ goHome, backToRest = false }) {
           back. The close control sits at the top so a short phone reaches it
           without scrolling past the 3D canvas. */}
       {celebrationOpen && (
+        <OverPage>
         <div
           ref={celebrationRef}
           role="dialog"
@@ -364,7 +366,7 @@ export default function PomodoroView({ goHome, backToRest = false }) {
               border: '1px solid var(--clr-border)',
               maxWidth: 440,
               width: '100%',
-              maxHeight: '90vh',
+              maxHeight: 'min(90vh, calc(100dvh - 24px))',
               overflow: 'hidden',
               boxShadow: 'var(--shadow-lg)',
               display: 'flex',
@@ -446,6 +448,7 @@ export default function PomodoroView({ goHome, backToRest = false }) {
             </div>
           </div>
         </div>
+        </OverPage>
       )}
     </div>
   );

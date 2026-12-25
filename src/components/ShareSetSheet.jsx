@@ -17,6 +17,7 @@ import { lineShareHref } from '../lib/family/line-share.js';
 import NavIcon from './NavIcon.jsx';
 import SharedSetCard, { sharedSetWords } from './SharedSetCard.jsx';
 import ShareCardPanel from './ShareCardPanel.jsx';
+import { OverPage } from './OverPage.jsx';
 
 /** The message that goes with the link: fixed words, the subject and the count. */
 export function shareSetWords(items) {
@@ -48,6 +49,7 @@ export default function ShareSetSheet({ questions, note = '', story = null, onRa
   };
 
   return (
+    <OverPage>
     <div className="vmx-modal-overlay vmx-sheet-overlay" style={{ zIndex: 1100 }} onClick={(e) => { e.stopPropagation(); onClose?.(); }}>
       <div
         ref={dialogRef}
@@ -105,5 +107,6 @@ export default function ShareSetSheet({ questions, note = '', story = null, onRa
         )}
       </div>
     </div>
+    </OverPage>
   );
 }

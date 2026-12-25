@@ -57,7 +57,9 @@ const tick = (t, ms) => mod.act(async () => { t.mock.timers.tick(ms); });
 async function runningStation(t) {
   t.mock.timers.enable({ apis: ['Date', 'setInterval'], now: 1_700_000_000_000 });
   dom.storage.clear();
-  const { container } = await mountElement(t, mod, dom.document, mod.createElement(mod.OSCEDrill, { onClose() {} }));
+  await mountElement(t, mod, dom.document, mod.createElement(mod.OSCEDrill, { onClose() {} }));
+  // The dialog hangs on the body, over the page (OverPage.jsx).
+  const container = dom.document.body;
   await click(mod, buttonsWithText(container, STATION.title)[0]);
   const boxes = checkboxes(container);
   await mod.act(async () => {
