@@ -6,7 +6,7 @@
 // found no one: 32 buttons opened nothing, and some read "อาจารย์ COM III
 // Final 2019 past exam" or "อาจารย์ Surgery staff". The card now shows a
 // profile button only when the directory resolves the string, and plain text
-// (with no "อาจารย์") otherwise.
+// (with no "อ." in front) otherwise.
 //
 // The view's real lecturerChip, cut and run under vm over every curriculum
 // topic with the real label and directory helpers.
@@ -53,19 +53,19 @@ test('every profile button opens a profile', () => {
   for (const b of buttons) assert.ok(b.profile, `${b.subject}/${b.topic}: ${b.lecturer}`);
 });
 
-test('an unresolved lecturer string is plain text and never called อาจารย์', () => {
+test('an unresolved lecturer string is plain text and never called อาจารย์ or อ.', () => {
   const texts = chips().filter((c) => c.chip.kind === 'text');
   assert.ok(texts.length > 0, 'the corpus has lecturer strings with no directory profile');
   for (const t of texts) {
     assert.equal(t.profile, null);
-    assert.doesNotMatch(t.chip.text, /^อาจารย์ /, `${t.subject}/${t.topic}: ${t.chip.text}`);
+    assert.doesNotMatch(t.chip.text, /^(?:อาจารย์|อ\.) /, `${t.subject}/${t.topic}: ${t.chip.text}`);
   }
   const pastExam = texts.find((t) => /past exam/i.test(t.lecturer));
   if (pastExam) assert.equal(pastExam.chip.text, pastExam.lecturer.trim());
 });
 
 test('the card renders the button only for a resolved profile', () => {
-  assert.match(SRC, /\{lecturer\?\.kind === 'profile' && \(\s*<button/);
-  assert.match(SRC, /\{lecturer\?\.kind === 'text' && \(\s*<span/);
+  assert.match(SRC, /if \(who\.kind === 'text'\) return <span className="vmx-topic-who">/);
+  assert.equal((SRC.match(/openInstructorFor\(t\.lecturer\)/g) || []).length, 1, 'one place draws the button, after the text case has left');
   assert.doesNotMatch(SRC, /\{lecturerLabel && \(\s*<button/);
 });

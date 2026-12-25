@@ -52,9 +52,13 @@ export function compileDictionary(raw) {
     const parts = key.split(WILD).filter((_, i) => i % 2 === 0);
     // Two values the code wrote side by side ("{a}{b}") have no knowable split between them: the
     // first capture takes both and the second stays empty, so a Thai word is never cut in half.
-    const groups = parts.slice(1).map((_, i) => (i > 0 && parts[i] === '' ? '()' : '(.+?)'));
+    // A counted value right after a name is a number, so a name of several words stays whole: "Study designs
+    // 40 ข้อ" is 40 questions of Study designs, never "designs 40" of Study.
+    const count = countName(en);
+    const groups = parts.slice(1).map((_, i) => (
+      i > 0 && parts[i] === '' ? '()' : i > 0 && parts[i] === ' ' && names[i] === count ? '(\\d[\\d,.]*)' : '(.+?)'));
     const re = new RegExp('^' + escape(parts[0]) + groups.map((g, i) => g + escape(parts[i + 1])).join('') + '$');
-    const pattern = { re, names, parts, empty: groups.map((g) => g === '()'), literal: parts.find((p) => THAI.test(p)) || parts.join(''), size: parts.join('').length, en, count: countName(en) };
+    const pattern = { re, names, parts, empty: groups.map((g) => g === '()'), literal: parts.find((p) => THAI.test(p)) || parts.join(''), size: parts.join('').length, en, count };
     // A pattern that opens with words is found by its first two characters; one that opens with a
     // wildcard is tried on every string that holds its first Thai words.
     if (parts[0].length >= 2) {

@@ -376,7 +376,7 @@ test.describe('connected study experience', () => {
     await expect(com5).toBeVisible({ timeout: 15_000 });
     await com5.click();
 
-    await expect(page.getByRole('heading', { level: 1, name: /เลือก.*หัวข้อ/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /COM V/ })).toBeVisible();
     const rabies = page.locator('.vmx-topic-card').filter({ hasText: /Rabies/ }).first();
     await expect(rabies).toBeVisible();
     await expect(rabies.getByRole('button', { name: 'สรุป', exact: true })).toBeVisible();

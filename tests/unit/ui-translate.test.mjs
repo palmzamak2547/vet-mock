@@ -181,6 +181,9 @@ test('an exam phase or a countdown read into a sentence is a word of its own', (
 // half of it stayed Thai, and a whole line read as one pattern counted its first number ("อีก 1 วัน") for a plural.
 test('a name with spaces is read whole, and a plural counts the number before its word', () => {
   const real = compileDictionary(UI_EN);
+  // The topic page read "Practice Study (designs 40 questions)" until 5.365.
+  assert.equal(translateString('ฝึกข้อสอบ Study designs 40 ข้อ, เป็นข้อสอบเก่า 12 ข้อ', real), 'Practice Study designs (40 questions), 12 from past papers');
+  assert.equal(translateString('Outbreak investigation & control 1 ข้อ', real), 'Outbreak investigation & control, 1 question');
   assert.equal(translateString('สอบไปแล้ว 5 จาก 10 วิชา ต่อไป สุขศาสตร์น้ำนม + เนื้อ จันทร์ 08:30', real), 'Exams completed: 5 of 10. Next: Milk Hygiene & Meat Inspection Mon 08:30');
   assert.equal(translateString('สุขศาสตร์น้ำนม + เนื้อ ห้อง VET6 807 เหลือเวลาสอบอีก', real), 'Milk Hygiene & Meat Inspection, room VET6 807, time left');
   // The countdown's label opens with the window's own name, as ExamCountdown writes it (the 29 Nov walk:

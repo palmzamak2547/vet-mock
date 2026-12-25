@@ -34,7 +34,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const CSS = read('../../src/styles.css') + '\n' + read('../../src/styles-vetcalc.css');
+const CSS = read('../../src/styles.css') + '\n' + read('../../src/styles-vetcalc.css') + '\n' + read('../../src/styles-topic.css');
 const XP_CHIP = read('../../src/components/XpChip.jsx');
 
 // ── Stylesheet parsing ────────────────────────────────────────────────
@@ -565,7 +565,7 @@ const THAI_LABELS = {
   'chip': chain('div.vmx-chip-row', 'button.vmx-chip'),
   'Home next-exam label': chain('section', 'span.vmx-next-exam-label'),
   'footer heading': chain('footer.vmx-footer', 'nav.vmx-footer-col', 'h2'),
-  'past-paper share on a topic card': chain('div.vmx-topic-grid', 'article.vmx-topic-card', 'button.vmx-topic-main', 'span.vmx-topic-past'),
+  'key above the topic cards': chain('div.vmx-topic-list', 'div.vmx-topic-key', 'span.vmx-key'),
   'sidebar heading': chain('aside.vmx-sidebar', 'nav.vmx-sidebar-nav', 'p.vmx-sidebar-heading'),
   'coach key': chain('div', 'span.vmx-coach-k'),
   'spaced-repetition interval': chain('div', 'button.vmx-sr-btn', 'div.sub'),

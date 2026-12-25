@@ -1,5 +1,5 @@
 import VcaEntry from '../components/VcaEntry.jsx';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useEntryState } from '../hooks/useEntryState.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
@@ -10,7 +10,11 @@ import { Q_PANIC_COUNTS_BY_SUBJECT, Q_PANIC_COUNTS_BY_SUBJECT_BY_SCOPE, Q_COUNTS
 import { scopeForPhase, scopeForTopic, questionInScope, phaseForCourse, topicOnPaper, EXAM_SCOPE_LABEL } from '../lib/exam-scope.js';
 import { oldContentLine, phaseLabel, timetableStatus } from '../lib/current-phase.js';
 import { isPastPaperQuestion } from '../lib/question-metadata.js';
+import { isQuestionDeliverable } from '../data/question-delivery.generated.js';
 import NavIcon from '../components/NavIcon.jsx';
+import CourseMark from '../components/CourseMark.jsx';
+import RingMeter from '../components/charts/RingMeter.jsx';
+import { topicProgress } from '../lib/topic-progress.js';
 import { createStudyCatalog } from '../lib/study-catalog.js';
 import { SUBJECTS, announced, hiddenTopicIdsFor } from '../data/curriculum.js';
 import { withNotes } from '../data/curriculum-notes.js';
@@ -34,6 +38,8 @@ import { practiceSignals } from '../lib/decide-signals.js';
 import { takePhaseReturn } from '../lib/phase-return.js';
 import { topicPrimaryLabel } from '../lib/empty-state-copy.js';
 import Caution from '../components/Caution.jsx';
+import '../styles-charts.css';
+import '../styles-topic.css';
 
 // The profile, and the faculty directory behind it (papers and sources, about
 // 300 KB gzip), load when a lecturer's name is tapped: most students browse
@@ -94,11 +100,13 @@ function loadInstructorLookup() {
 // person ("COM III Final 2019 past exam", "Surgery staff").
 function lecturerChip(label, profile) {
   if (!label) return null;
-  if (profile) return { kind: 'profile', text: label.titled ? label.name : `อาจารย์ ${label.name}` };
-  return { kind: 'text', text: label.name };
+  // The stored initials ("(CN)") are the roster's own; a card has no room for them and no student needs them.
+  const name = label.name.replace(/\s*\([A-Z]{2,3}\)$/, '');
+  if (profile) return { kind: 'profile', text: label.titled ? name : `อ. ${name}` };
+  return { kind: 'text', text: name };
 }
 
-export default function TopicSelectView({ subject, setSubject, setTopic, setView, openScope, goHome, mode, setMode, setNumQuestions, setUseTimer, timePerQ = 60, setTimePerQ, practiceMode = 'all', setPracticeMode = null, hasHistory = false, customQuestions = [], readingChecklist = {}, onOpenWiki, onOpenVideos, onOpenInstructor = null, initialSection = 'topics', onSectionChange, selectedYear = null, selectedPhase: chosenPhase = null, paperPhase: chosenPaper = chosenPhase, onStartPanic = null, onStartLecturer = null, onStartPredict = null, onOpenDoc = null, instantFeedback = true, setInstantFeedback = null, onOpenWrapUp = null, setPastOnly = null }) {
+export default function TopicSelectView({ subject, setSubject, setTopic, setView, openScope, goHome, mode, setMode, setNumQuestions, setUseTimer, timePerQ = 60, setTimePerQ, practiceMode = 'all', setPracticeMode = null, hasHistory = false, history = [], questions = [], customQuestions = [], readingChecklist = {}, onOpenWiki, onOpenVideos, onOpenInstructor = null, initialSection = 'topics', onSectionChange, selectedYear = null, selectedPhase: chosenPhase = null, paperPhase: chosenPaper = chosenPhase, onStartPanic = null, onStartLecturer = null, onStartPredict = null, onOpenDoc = null, instantFeedback = true, setInstantFeedback = null, onOpenWrapUp = null, setPastOnly = null }) {
   // The period narrows a course of the student's own year only; another
   // year's course opens whole (phaseForCourse), as its study card counts it
   // and as the config pool serves it. Every period-driven number and notice
@@ -333,6 +341,16 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
   };
   // "ข้อสอบเก่า 12 ข้อ" under the switch, "12 ข้อ" without it.
   const countLabel = (n) => (pastMode ? `ข้อสอบเก่า ${n} ข้อ` : `${n} ข้อ`);
+  // The rings: right by the latest answer, among the very questions the number beside the ring counts. A student
+  // who has not met this course gets no empty rings, only the bars.
+  const { met, right } = useMemo(
+    () => topicProgress(history, questions, subject, (q) => questionInScope(q, paperScope) && (!pastMode || isPastPaperQuestion(q)) && isQuestionDeliverable(q)),
+    [history, questions, subject, paperScope, pastMode],
+  );
+  const ringOf = (n, total) => (total > 0 ? Math.min(100, ((n || 0) / total) * 100) : 0);
+  const hiddenIds = hiddenTopicIdsFor(subject);
+  const rightAll = Object.entries(right).reduce((sum, [id, n]) => sum + (hiddenIds.has(id) ? 0 : n), 0);
+  const showMarks = met || subjReadDone > 0;
 
   const hasTopicContent = (entry) => Boolean(
     entry?.questionCount > 0
@@ -340,6 +358,37 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
     || entry?.resources?.wiki?.enabled
     || (subject === 'vca' && VCA_NOTES_MAP[entry?.id]),
   );
+
+  // One bar per topic, all on one scale: the longest is the topic with the most questions on this page.
+  const largest = Math.max(1, ...topics.map((t) => servedCountFor(t.id)));
+
+  // Who teaches: the name the lecturer section uses for the same person, null for TBD. One person teaching every
+  // topic is named once, under the course, and not again on each card.
+  const whoTeaches = (t) => {
+    const label = topicLecturerLabel(subject, t.lecturer);
+    return lecturerChip(label, label ? findInstructor?.(t.lecturer) : null);
+  };
+  const lecturerButton = (t, className) => {
+    const who = whoTeaches(t);
+    if (!who) return null;
+    if (who.kind === 'text') return <span className="vmx-topic-who"><LecturerNames name={who.text} /></span>;
+    return (
+      <button type="button" className={className} onPointerDown={warmInstructorProfile} onFocus={warmInstructorProfile} onClick={() => openInstructorFor(t.lecturer)} title="ดูโปรไฟล์อาจารย์ + งานวิจัย">
+        <NavIcon name="user" size={16} /> {className.includes('is-wide') ? <span lang="th">{who.text}</span> : <LecturerNames name={who.text} />}
+      </button>
+    );
+  };
+  const taught = topics.filter(hasTopicContent);
+  const names = new Set(taught.map((t) => whoTeaches(t)?.text));
+  const soleLecturer = taught.length > 1 && names.size === 1 && !names.has(undefined) ? taught[0] : null;
+
+  // What the small pictures on the cards open. The key names them where a card is too narrow for the words.
+  const waysIn = [
+    ['note', 'สรุป', taught.some((t) => t.resources?.notes?.enabled)],
+    ['wiki', 'VetWiki', taught.some((t) => t.resources?.wiki?.enabled)],
+    ['files', 'เอกสาร', taught.some((t) => relatedDocs.get(`${subject}/${t.id}`)?.length > 0)],
+    ['video', 'คลิป', taught.some((t) => clipCounts[t.id] > 0)],
+  ].filter(([, , here]) => here);
 
   const runStudyAction = (studyAction) => {
     const next = catalog.open(studyAction);
@@ -441,10 +490,10 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
 
   return (
     <>
-      <BackBar onBack={goHome} label="หน้าแรก" subtitle={subjectMeta?.name || ''} />
-      <div className="vmx-hero">
-        <h1>เลือก<em>หัวข้อ</em></h1>
-        {subject !== 'vca' && <p>{subjectMeta?.name}, เลือกเฉพาะหัวข้อที่จะสอบ หรือเลือกทำรวมทั้งวิชา</p>}
+      <BackBar onBack={goHome} label="หน้าแรก" />
+      <div className="vmx-hero vmx-topic-hero">
+        <CourseMark subjectId={subject} size={72} />
+        <h1>{subjectMeta?.name}</h1>
         {topics.length > 0 && (
           <button
             type="button"
@@ -456,9 +505,10 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
             {/* Every topic of the syllabus, the reading list's own count. The cards
                 below leave out topics with nothing to study yet (24 against 19
                 for epidemiology), so the number says what it counts. */}
-            อ่านแล้ว <strong>{subjReadDone}/{topics.length}</strong> หัวข้อในแผนการสอน
+            <NavIcon name="book" size={16} /> อ่านแล้ว <strong>{subjReadDone}/{topics.length}</strong> หัวข้อในแผนการสอน
           </button>
         )}
+        {soleLecturer && lecturerButton(soleLecturer, 'vmx-topic-lecturer')}
       </div>
 
       {subject === 'vca' && <VcaEntry />}
@@ -826,6 +876,17 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
           )}
         </div>
       )}
+      <div className="vmx-topic-list">
+      {!paperEmpty && (
+        <div className="vmx-topic-key">
+          {pastAll > 0 && <span className="vmx-key is-past">ข้อสอบเก่า</span>}
+          {pastAll > 0 && !pastMode && topics.some((t) => servedCountFor(t.id) > pastPaperCountFor(t.id)) && <span className="vmx-key is-rest">ข้อฝึกเพิ่ม</span>}
+          {met && <span><RingMeter value={70} size={16} stroke={3} /> ตอบถูกแล้ว</span>}
+          {subjReadDone > 0 && <span><NavIcon name="check" size={16} /> อ่านแล้ว</span>}
+          {/* On a line of their own: documents and clips are heard of last, and must not push the cards down. */}
+          {waysIn.length > 0 && <div className="vmx-topic-ways">{waysIn.map(([icon, word]) => <span key={icon}><NavIcon name={icon} size={16} /> {word}</span>)}</div>}
+        </div>
+      )}
       {!paperEmpty && (
       <div className="vmx-topic-grid">
         {/* Panic Mode takes the first cell, immediately before รวมทุกหัวข้อ and
@@ -854,10 +915,8 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
           onClick={() => choose('all')}
           style={{ opacity: setAvailable ? 1 : 0.5, cursor: setAvailable ? 'pointer' : 'not-allowed', '--subject-accent': subjectMeta?.color || 'var(--clr-ink)' }}
         >
-          <div className="accent" style={{ background: subjectMeta?.color || 'var(--clr-ink)' }}></div>
-          <div className="icon"><NavIcon name="practice" size={22} /></div>
+          <RingMeter value={ringOf(rightAll, servedCountFor('all'))} size={52} stroke={5}><NavIcon name="practice" size={22} /></RingMeter>
           <div className="title">รวมทุกหัวข้อ</div>
-          <div className="sub">{subjectMeta?.name} ทุกหัวข้อ</div>
           <div className="count">{countLabel(servedCountFor('all'))}</div>
         </button>
         )}
@@ -873,10 +932,8 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
               onClick={() => { if (cnt > 0) choose(c.id); }}
               style={{ opacity: cnt === 0 ? 0.5 : 1, cursor: cnt === 0 ? 'not-allowed' : 'pointer', '--subject-accent': c.accent || subjectMeta?.color || 'var(--clr-ink)' }}
             >
-              <div className="accent" style={{ background: c.accent || subjectMeta?.color || 'var(--clr-ink)' }}></div>
-              <div className="icon">{c.label.match(/^\p{Emoji}/u)?.[0] || '📦'}</div>
+              <span className="icon"><NavIcon name="files" size={22} /></span>
               <div className="title">{c.label.replace(/^\p{Emoji}\s*/u, '')}</div>
-              <div className="sub">{c.sub}</div>
               <div className="count">{cnt > 0 || !pastMode ? countLabel(cnt) : 'ไม่มีข้อสอบเก่า'}</div>
             </button>
           );
@@ -892,7 +949,6 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
           const visible = showEmptyTopics ? [...ready, ...empty] : ready;
           return visible.map(({ t, count }) => {
           const ppCount = Math.min(pastPaperCountFor(t.id), count);
-          const ppPct = count > 0 ? Math.round((ppCount / count) * 100) : 0;
           const hasQuestions = count > 0;
           // Under the ข้อสอบเก่า switch a topic with questions but no past
           // paper stays in its place (nothing is hidden) and says so; it opens
@@ -909,17 +965,15 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
           // stays on the card, with its warning sign. Schedule and
           // provenance notes are in the page's one folded row (5.226).
           const caveat = t.lecturerNoteKind === 'caveat';
-          // The name the lecturer section above uses for the same person;
-          // null for TBD, which gets no button at all.
-          const lecturerLabel = topicLecturerLabel(subject, t.lecturer);
-          const lecturer = lecturerChip(lecturerLabel, lecturerLabel ? findInstructor?.(t.lecturer) : null);
           // Under a paper, a topic whose paper nobody has recorded is kept (an
           // unknown is never filtered out) and says so, apart from the topics
           // that are on this paper.
           const unscoped = Boolean(paperScope) && !scopeForTopic(subject, t.id);
-          const primaryLabelBase = pastMode && hasQuestions
+          // What the ring and the bar draw, in words, for a student who hears the page.
+          const rightHere = showMarks && hasQuestions && right[t.id] ? `, ตอบถูกแล้ว ${right[t.id]} ข้อ` : '';
+          const primaryLabelBase = (pastMode && hasQuestions
             ? (noPast ? `หัวข้อ ${t.label} ไม่มีข้อสอบเก่า` : `ฝึกข้อสอบเก่า ${t.label} ${ppCount} ข้อ`)
-            : topicPrimaryLabel({ label: t.label, count, notes: hasNotesForTopic, wiki: hasWikiForTopic });
+            : `${topicPrimaryLabel({ label: t.label, count, notes: hasNotesForTopic, wiki: hasWikiForTopic })}${ppCount > 0 ? `, เป็นข้อสอบเก่า ${ppCount} ข้อ` : ''}`) + rightHere;
           const primaryLabel = `${primaryLabelBase}${unscoped ? ', ยังไม่ระบุช่วงสอบ' : ''}${isRead ? ', อ่านแล้ว' : ''}${caveat && !isEmpty ? `, ${t.lecturerNote}` : ''}`;
           const openPrimary = () => {
             if (noPast) return;
@@ -946,26 +1000,26 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
                 aria-label={primaryLabel}
                 title={isEmpty ? 'ยังไม่มีข้อสอบ, Notes หรือ VetWiki ในหัวข้อนี้' : primaryLabel}
               >
-                {isRead && <span className="vmx-topic-read" aria-hidden="true" title="อ่านแล้ว">✓</span>}
-                <span className="title">{t.label}</span>
-                {unscoped && <span className="vmx-topic-unscoped">ยังไม่ระบุช่วงสอบ</span>}
-                <span className="count" style={{ color: isEmpty ? 'var(--clr-rose-text)' : 'var(--clr-ink-soft)' }}>
+                {showMarks && (
+                  <RingMeter value={ringOf(right[t.id], pastMode ? ppCount : count)} size={36} stroke={4} className="vmx-topic-ring">
+                    {isRead && <NavIcon name="check" size={16} />}
+                  </RingMeter>
+                )}
+                <span className="vmx-topic-text">
+                  <span className="title">{t.label}</span>
+                  {unscoped && <span className="vmx-topic-unscoped">ยังไม่ระบุช่วงสอบ</span>}
+                  {hasQuestions && (
+                    <span className="vmx-topic-bar" aria-hidden="true"
+                      style={{ '--past': ppCount / largest, '--rest': pastMode ? 0 : (count - ppCount) / largest }}>
+                      <i className={ppCount > 0 ? undefined : 'is-none'} /><i className={!pastMode && count > ppCount ? undefined : 'is-none'} />
+                    </span>
+                  )}
+                </span>
+                <span className="count">
                   {hasQuestions
-                    ? (noPast ? 'ไม่มีข้อสอบเก่า' : countLabel(pastMode ? ppCount : count))
+                    ? (noPast ? 'ไม่มีข้อสอบเก่า' : `${pastMode ? ppCount : count} ข้อ`)
                     : hasNotesForTopic ? (hasWikiForTopic ? 'มีสรุปและ VetWiki' : 'มีสรุป') : 'รอเนื้อหาเพิ่ม'}
                 </span>
-                {/* Under the switch every number on the card is already past
-                    papers, so the share would only repeat it. */}
-                {ppCount > 0 && hasQuestions && !pastMode && (
-                  // ข้อสอบเก่า, the word the question card's source line uses for
-                  // the same predicate (isPastPaperQuestion). It read อิงแนวเดิม,
-                  // the card chip's word for a wider set, until 5.189.2.
-                  // One figure, said as a sentence (5.226): "36% of these are
-                  // past-paper questions", with the count in the tooltip.
-                  <span className="vmx-topic-past" title={`ข้อสอบเก่า ${ppCount} จาก ${count} ข้อ`}>
-                    เป็นข้อสอบเก่า {ppPct}%
-                  </span>
-                )}
                 {caveat && t.lecturerNote && !isEmpty && (
                   <span className="vmx-topic-note is-caveat">
                     <Caution>{t.lecturerNote}</Caution>
@@ -973,26 +1027,20 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
                 )}
               </button>
 
-              {!isEmpty && (lecturerLabel || hasNotesForTopic || hasWikiForTopic || related.length > 0 || clipCounts[t.id] > 0 || (subject === 'vca' && VCA_NOTES_MAP[t.id])) && (
+              {!isEmpty && ((!soleLecturer && whoTeaches(t)) || hasNotesForTopic || hasWikiForTopic || related.length > 0 || clipCounts[t.id] > 0 || (subject === 'vca' && VCA_NOTES_MAP[t.id])) && (
                 <div className="vmx-topic-actions" role="group" aria-label={`แหล่งเรียน ${t.label}`}>
-                  {lecturer?.kind === 'profile' && (
-                    <button type="button" className="vmx-topic-action is-wide" onPointerDown={warmInstructorProfile} onFocus={warmInstructorProfile} onClick={() => openInstructorFor(t.lecturer)} title="ดูโปรไฟล์อาจารย์ + งานวิจัย">
-                      <NavIcon name="user" size={15} /> <LecturerNames name={lecturer.text} />
-                    </button>
-                  )}
-                  {lecturer?.kind === 'text' && (
-                    <span className="vmx-topic-who">
-                      <LecturerNames name={lecturer.text} />
-                    </span>
-                  )}
-                  {hasNotesForTopic && (
-                    <button type="button" className="vmx-topic-action" onClick={() => runStudyAction(t.resources.notes)}>
-                      <NavIcon name="note" size={15} /> สรุป
-                    </button>
-                  )}
-                  {hasWikiForTopic && (
-                    <button type="button" className="vmx-topic-action" onClick={() => runStudyAction(t.resources.wiki)}>
-                      <NavIcon name="wiki" size={15} /> VetWiki
+                  {!soleLecturer && lecturerButton(t, 'vmx-topic-action is-wide')}
+                  {/* Clips and documents are heard of last. They come in on the left, so no button moves under a finger. */}
+                  {clipCounts[t.id] > 0 && (
+                    <button
+                      type="button"
+                      className="vmx-topic-action"
+                      aria-expanded={openClips === t.id}
+                      aria-label={`คลิป ${clipCounts[t.id]}`}
+                      title={`คลิป ${clipCounts[t.id]}`}
+                      onClick={() => setOpenClips((cur) => (cur === t.id ? null : t.id))}
+                    >
+                      <NavIcon name="video" size={20} /> <span className="w">คลิป</span> {clipCounts[t.id]}
                     </button>
                   )}
                   {related.length > 0 && (
@@ -1000,19 +1048,21 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
                       type="button"
                       className="vmx-topic-action"
                       aria-expanded={openRelated === t.id}
+                      aria-label={`เอกสาร ${related.length}`}
+                      title={`เอกสาร ${related.length}`}
                       onClick={() => setOpenRelated((cur) => (cur === t.id ? null : t.id))}
                     >
-                      <NavIcon name="files" size={15} /> เอกสาร {related.length}
+                      <NavIcon name="files" size={20} /> <span className="w">เอกสาร</span> {related.length}
                     </button>
                   )}
-                  {clipCounts[t.id] > 0 && (
-                    <button
-                      type="button"
-                      className="vmx-topic-action"
-                      aria-expanded={openClips === t.id}
-                      onClick={() => setOpenClips((cur) => (cur === t.id ? null : t.id))}
-                    >
-                      <NavIcon name="video" size={15} /> คลิป {clipCounts[t.id]}
+                  {hasNotesForTopic && (
+                    <button type="button" className="vmx-topic-action" aria-label="สรุป" title="สรุป" onClick={() => runStudyAction(t.resources.notes)}>
+                      <NavIcon name="note" size={20} /> <span className="w">สรุป</span>
+                    </button>
+                  )}
+                  {hasWikiForTopic && (
+                    <button type="button" className="vmx-topic-action" aria-label="VetWiki" title="VetWiki" onClick={() => runStudyAction(t.resources.wiki)}>
+                      <NavIcon name="wiki" size={20} /> <span className="w">VetWiki</span>
                     </button>
                   )}
                   {subject === 'vca' && VCA_NOTES_MAP[t.id] && (
@@ -1047,6 +1097,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
         })()}
       </div>
       )}
+      </div>
 
       {/* Schedule and provenance notes for the topics on this page, one
           closed row (5.226); they were a line on 17 of 25 equine cards. */}

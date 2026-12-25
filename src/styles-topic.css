@@ -1,0 +1,103 @@
+/* เลือกหัวข้อ: the page of one course (TopicSelectView). Loaded with its view. What it shares with other cards
+   (.vmx-subject-card, .vmx-mode-card, .vmx-section-tabs, .vmx-topic-prov) is in styles.css. */
+:root {
+  /* A topic's bar: its past-paper questions, then the rest, both as shares of the longest bar on the page. */
+  --past: 0; --rest: 0;
+  --topic-past: color-mix(in srgb, var(--clr-gold) 76%, var(--clr-ink));
+}
+
+/* The course: its picture, its name, how much of it is read, who teaches it */
+.vmx-topic-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 var(--space-4); }
+/* The buddy beside the name takes no height, or the whole block would stand narrower for it (a grid keeps clear of a float) */
+:root[data-design="glass"] .vmx-back-mochi.is-aside:has(+ .vmx-topic-hero) { margin-bottom: -80px; }
+.vmx-back-mochi.is-aside + .vmx-topic-hero h1 { padding-right: 56px; }
+.vmx-topic-hero .vmx-course-mark { grid-row: 1 / span 3; align-self: start; }
+.vmx-topic-hero h1 { margin: 0; overflow-wrap: anywhere; }
+.vmx-topic-hero h1:last-child { align-self: center; grid-row: 1 / span 3; }
+.vmx-topic-hero :is(.vmx-topic-progress, .vmx-topic-lecturer, .vmx-topic-who) { grid-column: 2; justify-self: start; }
+.vmx-topic-progress, .vmx-topic-lecturer {
+  min-height: var(--touch-min); max-width: 100%; padding: 0;
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 6px;
+  border: 0; border-radius: var(--r-sm); background: none; color: var(--clr-ink-soft);
+  font: inherit; font-size: var(--text-sm); line-height: 1.5; text-align: left; cursor: pointer;
+}
+.vmx-topic-progress strong { color: var(--clr-ink); font-variant-numeric: tabular-nums; }
+.vmx-topic-lecturer { flex-wrap: nowrap; }
+:is(.vmx-topic-progress, .vmx-topic-lecturer):hover { color: var(--clr-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+.vmx-topic-head { flex-wrap: wrap; row-gap: 8px; }
+/* The list measures its own width: cards stand in two columns, and their small pictures carry their words, where there is room */
+.vmx-topic-list { container: vmx-topics / inline-size; }
+/* What the ring, the bar and the pictures say, once, above the first of them */
+.vmx-topic-key { display: flex; flex-wrap: wrap; gap: 4px var(--space-4); margin: 0 0 var(--space-3); font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
+.vmx-topic-key span { display: inline-flex; align-items: center; gap: 6px; }
+.vmx-topic-ways { flex: 0 0 100%; display: flex; flex-wrap: wrap; gap: 4px var(--space-4); }
+.vmx-key.is-past { --key: var(--topic-past); }
+.vmx-key.is-rest { --key: var(--chart-rule); }
+
+.vmx-topic-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-3); margin-bottom: 32px; }
+
+/* The whole course, or a block of it: a row like the topics under it, in the course's colour */
+.vmx-topic-grid > .vmx-subject-card:not(.vmx-panic-card) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-3); padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3); }
+.vmx-topic-grid > .vmx-subject-card:not(.vmx-panic-card) .icon { width: 52px; height: 52px; border-radius: 50%; }
+.vmx-topic-grid > .vmx-subject-card:not(.vmx-panic-card) .count { margin: 0; }
+.vmx-topic-grid .vmx-ring-in { color: var(--clr-sage-text); }
+
+/* A topic: the main destination and its other ways in are siblings, never a button inside a button, and notes or
+   VetWiki stay in reach before a topic has questions. */
+.vmx-topic-card {
+  position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--clr-border); border-radius: var(--r-lg);
+  background: var(--clr-surface); color: var(--clr-ink); box-shadow: var(--shadow-sm);
+  transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.vmx-topic-card:hover { border-color: var(--clr-ink); background: var(--clr-surface-2); box-shadow: var(--shadow-workbench, var(--shadow-sm)); }
+.vmx-topic-card:has(> .vmx-topic-related) { grid-column: 1 / -1; }
+.vmx-topic-main {
+  position: relative; flex: 1 0 auto; width: 100%; padding: var(--space-3) var(--space-4) var(--space-2) var(--space-3);
+  border: 0; background: transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3);
+}
+.vmx-topic-main:has(> .vmx-ring) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.vmx-topic-main:last-child { padding-bottom: var(--space-3); }
+.vmx-topic-main:disabled { cursor: not-allowed; }
+.vmx-topic-main:focus-visible, .vmx-topic-action:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: -3px; }
+.vmx-topic-text { display: grid; gap: 6px; min-width: 0; }
+.vmx-topic-card .title { font-family: 'Sarabun', 'IBM Plex Sans Thai', sans-serif; font-size: 16px; font-weight: 600; line-height: var(--lh-heading); overflow-wrap: anywhere; }
+.vmx-topic-card .count, .vmx-topic-grid .count { color: var(--clr-ink-soft); font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
+.vmx-topic-unscoped { justify-self: start; padding: 3px 8px; border: 1px dashed var(--clr-ink-soft); border-radius: 999px; color: var(--clr-ink-soft); font-size: 14px; }
+/* Grown by width from the left edge, on one scale for the page: the eye finds the big topics before it reads a number */
+.vmx-topic-bar { display: flex; height: 8px; }
+.vmx-topic-bar i { width: calc(var(--rest) * (100% - 2px)); min-width: 3px; border-radius: 0 4px 4px 0; background: var(--chart-rule) }
+.vmx-topic-bar i:first-child { width: calc(var(--past) * (100% - 2px)); background: var(--topic-past); }
+.vmx-topic-bar i.is-none { min-width: 0; }
+.vmx-topic-bar i:not(.is-none) + i:not(.is-none) { margin-left: 2px; }
+@media (forced-colors: active) { .vmx-topic-bar i { forced-color-adjust: none; } }
+/* Under ข้อสอบเก่า a topic with questions but no past paper keeps its place and reads as unavailable by its words
+   and the secondary ink, never by opacity (DESIGN_SYSTEM.md). Its notes and wiki buttons are untouched. */
+.vmx-topic-card[data-no-past] .vmx-topic-main { color: var(--clr-ink-soft); }
+.vmx-topic-card[data-no-past]:hover { border-color: var(--clr-border); background: var(--clr-surface); box-shadow: var(--shadow-sm); }
+.vmx-topic-note { padding: 6px 8px; border-radius: 6px; background: var(--clr-surface-2); color: var(--clr-ink-soft); font-size: 14px; line-height: 1.45; grid-column: 1 / -1; }
+/* A note that says the topic is off the paper, the one a student may use to skip it this week, reads in full ink. */
+.vmx-topic-note.is-caveat { color: var(--clr-ink); }
+
+/* The other ways into a topic: who teaches it, then one picture each. The words are on the buttons for a screen reader. */
+.vmx-topic-actions { display: flex; align-items: center; justify-content: flex-end; padding: 0 var(--space-2) 2px; }
+.vmx-topic-action {
+  min-width: 44px; min-height: 44px; flex: none; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: none;
+  color: var(--clr-sage-text); font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums; text-align: left; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+}
+.vmx-topic-action.is-wide { flex: 1 1 0; min-width: 0; padding: 0 4px; justify-content: flex-start; gap: 6px; color: var(--clr-ink-soft); font-weight: 400; }
+.vmx-topic-action.is-wide > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vmx-topic-action.is-wide > svg { flex: none; }
+.vmx-topic-action:hover { background: var(--clr-surface-2); color: var(--clr-ink); }
+.vmx-topic-who { padding: 11px 4px; font-size: 14px; color: var(--clr-ink-soft); overflow-wrap: anywhere; }
+.vmx-topic-actions > .vmx-topic-who { flex: 1 1 0; min-width: 0; }
+.vmx-topic-related { padding: 0 8px 10px; }
+.vmx-topic-action .w { display: none; }
+@container vmx-topics (min-width: 440px) { .vmx-topic-action .w { display: inline; } .vmx-topic-ways { display: none; } }
+@container vmx-topics (min-width: 680px) {
+  .vmx-topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vmx-topic-action .w { display: none; } .vmx-topic-ways { display: flex; }
+}
+@container vmx-topics (min-width: 900px) { .vmx-topic-action .w { display: inline; } .vmx-topic-ways { display: none; } }

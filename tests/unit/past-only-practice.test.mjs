@@ -413,8 +413,10 @@ test('the switch counts past papers, keeps a topic without them in place, and is
   const noPast = Object.keys(allCounts).find((id) => allCounts[id] > 0 && !pastCounts[id] && cardOf(view.tree, id));
   assert.ok(withPast && noPast, 'the fixture lost one of its two kinds of topic');
   const a = cardOf(view.tree, withPast);
-  assert.match(textOf(a), new RegExp(`ข้อสอบเก่า ${pastCounts[withPast]} ข้อ`));
-  assert.equal(findAll(a, (n) => n.props?.className === 'vmx-topic-past').length, 0, 'the share chip would only repeat the count');
+  assert.equal(textOf(findAll(a, (n) => n.props?.className === 'count')[0]), `${pastCounts[withPast]} ข้อ`);
+  assert.match(mainOf(a).props['aria-label'], new RegExp(`^ฝึกข้อสอบเก่า .+ ${pastCounts[withPast]} ข้อ`));
+  const bar = findAll(a, (n) => n.props?.className === 'vmx-topic-bar')[0].props.style;
+  assert.ok(bar['--past'] > 0 && bar['--rest'] === 0, 'the bar keeps only its past papers');
   const b = cardOf(view.tree, noPast);
   assert.equal(b.props['data-no-past'], '', 'the card is marked for its quieter style');
   assert.equal(mainOf(b).props.disabled, true, 'a topic with no past paper opens no empty set');

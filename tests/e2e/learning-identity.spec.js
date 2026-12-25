@@ -52,8 +52,7 @@ for (const mode of ['weak', 'bookmarks']) test(`Dashboard ${mode} practice survi
   await page.goto('/app', { waitUntil: 'domcontentloaded' });
   const named = page.locator('.vmx-subject-card').filter({ hasText: priorSubject.name });
   await named.click();
-  await expect(page.getByRole('heading', { level: 1, name: 'เลือกหัวข้อ', exact: true })).toBeVisible();
-  await expect(page.locator('.vmx-hero')).toContainText(priorSubject.name);
+  await expect(page.getByRole('heading', { level: 1, name: priorSubject.name, exact: true })).toBeVisible();
   // The desktop rail still has a ความคืบหน้า row; the phone bar gave that
   // slot to ทบทวน (2026-10-12) and carries progress inside the profile hub,
   // so a phone reaches the page the way a student does: โปรไฟล์ → ความคืบหน้า.

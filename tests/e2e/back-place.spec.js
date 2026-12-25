@@ -152,7 +152,7 @@ const SUBJECT = 'อายุรศาสตร์สุกร';
 async function openSubject(page) {
   await page.goto('/app/study');
   await main(page).getByRole('button', { name: new RegExp(`^${SUBJECT}`) }).first().click();
-  await expect(main(page)).toContainText(`${SUBJECT}, เลือกเฉพาะหัวข้อที่จะสอบ`);
+  await expect(main(page).getByRole('heading', { level: 1, name: SUBJECT, exact: true })).toBeVisible();
   await expect(main(page)).toBeFocused();
 }
 
@@ -164,7 +164,7 @@ test("Back to a subject's page after an article of another subject: still that s
   await expect(page).toHaveURL(/\/wiki\/avian-medicine\//);
   await expect(main(page).getByRole('heading', { level: 1 })).toBeVisible();
   await page.goBack();
-  await expect(main(page)).toContainText(`${SUBJECT}, เลือกเฉพาะหัวข้อที่จะสอบ`);
+  await expect(main(page).getByRole('heading', { level: 1, name: SUBJECT, exact: true })).toBeVisible();
 });
 
 test('a reload keeps the subject, the set-up page and what was chosen on it; Back after a reload finds them too', async ({ page }) => {
@@ -173,7 +173,7 @@ test('a reload keeps the subject, the set-up page and what was chosen on it; Bac
   await homeDone(page);
   await openSubject(page);
   await page.reload();
-  await expect(main(page)).toContainText(`${SUBJECT}, เลือกเฉพาะหัวข้อที่จะสอบ`);
+  await expect(main(page).getByRole('heading', { level: 1, name: SUBJECT, exact: true })).toBeVisible();
   await main(page).getByRole('button', { name: /^ฝึกข้อสอบ .+ ข้อ/ }).first().click();
   const start = main(page).getByRole('button', { name: /^เริ่มฝึก/ });
   await expect(start).toBeEnabled();
@@ -209,7 +209,7 @@ test('a reload keeps the notes on their topic, and the profile', async ({ page }
   await expect(heading).toHaveText(words);
   expect(await page.evaluate(() => window.history.state.vmxNotesTopic)).toBe(topic);
   await page.goBack();
-  await expect(main(page)).toContainText(`${SUBJECT}, เลือกเฉพาะหัวข้อที่จะสอบ`);
+  await expect(main(page).getByRole('heading', { level: 1, name: SUBJECT, exact: true })).toBeVisible();
 
   await page.getByRole('navigation', { name: 'เมนูหลัก' }).filter({ visible: true }).getByRole('button', { name: 'โปรไฟล์' }).click();
   await expect.poll(() => page.evaluate(() => window.history.state.vmxView)).toBe('profile');
