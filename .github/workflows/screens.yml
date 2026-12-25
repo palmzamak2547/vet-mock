@@ -47,7 +47,17 @@ jobs:
       sites: ${{ steps.touched.outputs.sites }}
       unclean: ${{ steps.take.outputs.unclean }}
     steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
       - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+        with:
+          # A pull request's merge commit: its first parent is main as it would be merged into.
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
         with:
           # A pull request's merge commit: its first parent is main as it would be merged into.
           ref: ${{ inputs.ref || github.ref }}
@@ -132,7 +142,16 @@ jobs:
       contents: write
       pull-requests: write
     steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
       - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false

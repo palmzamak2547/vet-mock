@@ -56,6 +56,11 @@ and each ran a ~70 min local gate; now:
    changes no commit. On a draft the job behind `smoke` reports under another name, so the draft's
    commit has no `smoke` result: a skipped `smoke` would pass the required check, and merging right
    after `gh pr ready` could otherwise land before the e2e run had started.
+   **After a push, mark it ready only once that push's runs show on the pull request.** Both send an
+   event, GitHub starts the two in either order, and the ruleset counts a workflow's newest run only: a
+   draft's run that starts last hides the full run's green `smoke`, and the merge waits for a check that
+   never comes (#463 on 23 Dec 2026, #520 on 25 Dec). Re-running the green job does not help; the next
+   push does.
 5. **Merging.** The ruleset on `main` requires those five checks. It no longer requires the branch to be
    up to date with main, and the Queue workflow (deleted; GitHub's merge queue is not offered to a personal repository) used to run: its bot
    updates left runs waiting in `action_required` (#45 waited 215 min). A pull request merges when its
