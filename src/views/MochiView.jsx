@@ -10,6 +10,7 @@ import { EFFECTS, GROUPS } from '../lib/motion-kit/catalog.js';
 import { artImgFallback } from '../lib/art-fallback.js';
 import { canShow3D } from '../lib/buddy.js';
 import { useBuddy } from '../hooks/useBuddy.js';
+import { readStoredJson } from '../lib/stored-json.js';
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
 import MascotStill from '../components/MascotStill.jsx';
 import '../styles-buddy.css';
@@ -17,9 +18,16 @@ import '../styles-mochi.css';
 
 const MascotSquad3DViewer = lazyWithRetry(() => import('../components/MascotSquad3DViewer.jsx'));
 
+// The student's own choice of picture or 3D figure, kept on the device.
+const MODE_KEY = 'vmx-buddy-view';
+
 export default function MochiView({ goHome, onOpenFocus, onOpenGame }) {
   const { buddy } = useBuddy();
-  const [squadViewMode, setSquadViewMode] = useState('2d');
+  const [squadViewMode, setSquadViewMode] = useState(() => (readStoredJson(MODE_KEY, '2d') === '3d' ? '3d' : '2d'));
+  const pickMode = (mode) => {
+    setSquadViewMode(mode);
+    try { localStorage.setItem(MODE_KEY, JSON.stringify(mode)); } catch { /* kept for this visit only */ }
+  };
   // A new pick greets the student once (a hop on the picture, a wave in 3D);
   // opening the page or switching 2D and 3D does not.
   const [arriving, setArriving] = useState(false);
@@ -78,8 +86,8 @@ export default function MochiView({ goHome, onOpenFocus, onOpenGame }) {
             <span className="vmx-buddy-species">{buddy.species}</span>
           </div>
           {can3D && <div className="vmx-buddy-mode" role="group" aria-label="รูปแบบการแสดงคู่หู">
-            <button type="button" aria-pressed={!show3D} onClick={() => setSquadViewMode('2d')}>ภาพ 2D</button>
-            <button type="button" aria-pressed={show3D} onClick={() => setSquadViewMode('3d')}>โมเดล 3D</button>
+            <button type="button" aria-pressed={!show3D} onClick={() => pickMode('2d')}>ภาพ 2D</button>
+            <button type="button" aria-pressed={show3D} onClick={() => pickMode('3d')}>โมเดล 3D</button>
           </div>}
         </div>
         {show3D ? (
@@ -110,7 +118,7 @@ export default function MochiView({ goHome, onOpenFocus, onOpenGame }) {
           <button type="button" className="vmx-btn vmx-btn-ghost" onClick={() => setRestart(v => v + 1)}>เริ่มกิจกรรมใหม่</button>
           <button type="button" className="vmx-btn vmx-btn-primary" onClick={goHome}>กลับไปเรียน</button>
         </div>
-        {['loading', 'interaction', 'celebration'].includes(group) && <p className="vmx-mochi-example-note">พื้นที่ทดลองเอฟเฟกต์ — ปุ่มและข้อความในกรอบนี้เป็นตัวอย่าง ไม่เปลี่ยนโน้ต คะแนน หรือสตรีกของคุณ</p>}
+        {['loading', 'interaction', 'celebration'].includes(group) && <p className="vmx-mochi-example-note">พื้นที่ทดลองเอฟเฟกต์ ปุ่มและข้อความในกรอบนี้เป็นตัวอย่าง ไม่เปลี่ยนโน้ต คะแนน หรือสตรีกของคุณ</p>}
       </section>
       <section className="vmx-mochi-picker" aria-label="เลือกกิจกรรม">
         <label className="vmx-mochi-select">เลือกกิจกรรม

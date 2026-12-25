@@ -9,17 +9,19 @@
  *
  * Checks: every path the registry can hand out exists under public/, is a real
  * WebP, and is not so large that it costs more than the empty space it fills.
- * Every study-squad mascot has its 3D model (a real GLB within its budget).
+ * Every study buddy has its 3D figure (a real GLB within its budget, named after what is in it).
  * Also flags files shipped in public/art that nothing references.
  *
  * Usage:  node scripts/lint-art.mjs
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { allArtPaths, SQUAD_MASCOTS } = await import(pathToFileURL(path.join(ROOT, 'src/data/art.js')).href);
+const { SQUAD_MODELS } = await import(pathToFileURL(path.join(ROOT, 'src/data/squad-models.generated.js')).href);
 const { SUBJECT_COVERS } = await import(pathToFileURL(path.join(ROOT, 'src/data/subject-covers.js')).href);
 const { SUBJECTS_BY_YEAR } = await import(pathToFileURL(path.join(ROOT, 'src/data/curriculum.js')).href);
 
@@ -27,24 +29,12 @@ const { SUBJECTS_BY_YEAR } = await import(pathToFileURL(path.join(ROOT, 'src/dat
 // bank for a student's data allowance.
 const MAX_KB = 120;
 
-// 3D study-squad models. MascotSquad3DViewer requests /art/models/<id>.glb for
-// every SQUAD_MASCOTS id, so a missing or renamed model is the same silent
-// breakage as a missing picture: an empty pedestal on a student's screen.
-//
-// The ceiling comes from docs/squad-3d-blueprints.md, which caps a character at
-// 6,000 triangles for mobile web. The eight models built to it weigh 33-40 bytes
-// per triangle (untextured, KHR_materials_unlit; porky 91,820 B for 2,304 tris,
-// oto 133,644 B for 4,020), so a model at the cap is 200-240 KB. Anything over
-// 240 KB is over the blueprint, and on a phone it is a first download several
-// times any other mascot.
+// The 3D figures of the study buddies. MascotSquad3DViewer loads SQUAD_MODELS[id] for Mochi and every SQUAD_MASCOTS
+// id, so a missing or renamed file is the same silent breakage as a missing picture: an empty stage on a student's
+// screen. The hash in the name is that of the file: /art is kept by browsers for a week, so a figure that changed
+// under its old name would meet a viewer it was not made for. All ten are made by scripts/squad/make.mjs and weigh
+// 188 to 229 KB; more than this is a slow first picture on a phone.
 const GLB_MAX_KB = 240;
-// ponytail: moocha.glb has been 624,896 B (21,872 triangles, 46 meshes) since the
-// 2026-10-11 vinyl sculpt, and it is the default buddy. It is held at exactly that
-// size as a ratchet: it may only shrink, and a smaller file must lower this number.
-// Upgrade path: rebuild Moocha in scripts/generate-squad-3d-glb.mjs with fewer
-// sphere/curve segments until it is under 6,000 triangles (or post-process it with
-// gltfpack and meshopt decoding in the loader), then delete this entry.
-const GLB_RATCHET_BYTES = { moocha: 624896 };
 
 const errors = [];
 const warnings = [];
@@ -71,15 +61,14 @@ for (const [id, cover] of Object.entries(SUBJECT_COVERS)) {
 const referenced = new Set();
 let bytes = 0;
 
-for (const id of Object.keys(GLB_RATCHET_BYTES)) {
-  if (!SQUAD_MASCOTS[id]) errors.push(`GLB_RATCHET_BYTES names ${id}, which is not a squad mascot; remove it`);
-}
-for (const id of Object.keys(SQUAD_MASCOTS)) {
-  const url = `/art/models/${id}.glb`;
+referenced.add('/art/squad/MESHOPTIMIZER-LICENSE.txt'); // of the decoder in src/lib/squad/meshopt.js
+for (const id of ['mochi', ...Object.keys(SQUAD_MASCOTS)]) {
+  const url = SQUAD_MODELS[id];
+  if (!url) { errors.push(`${id} has no 3D figure: node scripts/squad/make.mjs ${id}`); continue; }
   referenced.add(url);
   const file = path.join(ROOT, 'public', url.replace(/^\//, ''));
   if (!fs.existsSync(file)) {
-    errors.push(`${url} is missing: the 3D viewer loads it for the ${id} mascot`);
+    errors.push(`${url} is missing: the 3D viewer loads it for ${id}`);
     continue;
   }
   const buf = fs.readFileSync(file);
@@ -87,18 +76,12 @@ for (const id of Object.keys(SQUAD_MASCOTS)) {
     errors.push(`${url} is not a binary glTF 2.0 file`);
     continue;
   }
-  const size = buf.length;
-  const ratchet = GLB_RATCHET_BYTES[id];
-  const limit = ratchet ?? GLB_MAX_KB * 1024;
-  if (size > limit) {
-    errors.push(ratchet
-      ? `${url} grew to ${size} B, over its held size of ${ratchet} B; it may only shrink (budget ${GLB_MAX_KB} KB)`
-      : `${url} is ${(size / 1024).toFixed(0)} KB, over the ${GLB_MAX_KB} KB model budget (6,000 triangles in docs/squad-3d-blueprints.md)`);
-  } else if (ratchet && size <= GLB_MAX_KB * 1024) {
-    errors.push(`${url} is now ${(size / 1024).toFixed(0)} KB, within the ${GLB_MAX_KB} KB budget: delete its GLB_RATCHET_BYTES entry`);
-  } else if (ratchet && size < ratchet) {
-    errors.push(`${url} shrank to ${size} B: lower GLB_RATCHET_BYTES.${id} from ${ratchet} to ${size}`);
-  }
+  const hash = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 8);
+  if (url !== `/art/squad/${id}.${hash}.glb`) errors.push(`${url} holds another figure than its name says (${hash}): node scripts/squad/make.mjs ${id}`);
+  if (buf.length > GLB_MAX_KB * 1024) errors.push(`${url} is ${(buf.length / 1024).toFixed(0)} KB, over the ${GLB_MAX_KB} KB of a 3D figure`);
+}
+for (const id of Object.keys(SQUAD_MODELS)) {
+  if (id !== 'mochi' && !SQUAD_MASCOTS[id]) errors.push(`SQUAD_MODELS names ${id}, which is not a study buddy`);
 }
 
 for (const url of [...allArtPaths(), ...coverPaths]) {

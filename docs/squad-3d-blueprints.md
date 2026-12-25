@@ -1,24 +1,31 @@
-# VetMock Study Squad — 3D Character Blueprints & Blender Production Guide
-> สเปกพิมพ์เขียว 3D, ค่าสี, สัดส่วนโมเดล Chibi และคู่มือการปั้นใน Blender สำหรับแสดงผลบน Three.js
+# ตัวละคร 3D ของ VetMock
 
-เอกสารนี้ระบุรายละเอียดทางเทคนิคสำหรับการขึ้นโมเดล 3D ของมาสคอตประจำคลินิกทั้ง 5 ตัวละครใน **VetMock Study Squad** เพื่อให้ได้ขนาดไฟล์เบา สวยงามในสไตล์ **Soft Clay / Vinyl Figurine** (สไตล์ Pop Mart / Animal Crossing) และพร้อมใช้งานบนเว็บผ่าน **Three.js (.glb)**
-
----
-
-## 1. ข้อกำหนดทางเทคนิคทั่วไป (Global 3D Specs for Three.js)
-
-| หัวข้อ | ข้อกำหนด (Specification) | เหตุผล |
-| :--- | :--- | :--- |
-| **Polygon Budget** | 3,000 – 6,000 Triangles ต่อ 1 ตัวละคร | ปลอดภัยสำหรับ Mobile Web (iOS Safari / Android) โหลดไว ไม่หน่วงเฟรมเรต |
-| **Scale / Units** | 1 Blender Unit = 1 Meter (ตัวละครสูง ~0.80 - 0.90 m) | มาตรฐานสเกลสำหรับ Three.js และระบบแสง PBR |
-| **Topology** | Quads-dominant (โพลีกอน 4 เหลี่ยมเป็นหลัก), มี Loop รอบข้อต่อ | ดัดงอและเคลื่อนไหวตามกระดูกได้เนียน ไม่บิดเบี้ยว |
-| **Material / Shading** | Blender Principled BSDF → Three.js `MeshStandardMaterial` | Roughness 0.45–0.55, Subsurface 0.05–0.1 (ให้ความรู้สึกผิวดินน้ำมัน/ยางนุ่ม) |
-| **Facial System** | Curved Decal Plane แปะแนบผิวหน้า + Texture Atlas (PNG) | เปลี่ยน UV Offset หรือ Texture สลับตากะพริบ/ยิ้มได้ลื่นไหล ไม่เปลืองกระดูก |
-| **Export Format** | `.glb` (Binary glTF) พร้อม Embedded Textures & Animations | รวมไฟล์เดียวจบ โหลดง่ายผ่าน `GLTFLoader` |
+ตัวละครทั้ง 10 ตัว (Mochi กับมาสคอตประจำคลินิกอีก 9) ปั้นด้วยโค้ดใน `scripts/squad/` ไม่ได้ใช้ Blender และไม่ได้โหลดโมเดลจากที่อื่น
+ส่วนที่ 1 บอกว่าทำอย่างไร ส่วนที่ 2 คือพิมพ์เขียวเดิมของตัวละครแต่ละตัว: นิสัย ชุด และของประจำตัว
+ตอนปั้นยึดภาพ 2D ใน `public/art/characters/` เป็นหลัก ถ้าพิมพ์เขียวกับภาพไม่ตรงกันให้ถือตามภาพ และค่าสีที่ใช้จริงอยู่ในไฟล์ของแต่ละตัว
 
 ---
 
-## 2. พิมพ์เขียวและสเปกรายตัวละคร (Character Blueprints)
+## 1. ทำอย่างไร
+
+| เรื่อง | อยู่ที่ไหน |
+| :--- | :--- |
+| รูปทรง | `scripts/squad/figures/<id>.mjs` ต่อทรงกลม แคปซูล และรูปวาดเข้าด้วยกันแบบเนื้อเดียว (signed distance field) เครื่องมืออยู่ใน `sdf.mjs`, `kit.mjs` ฐานและของวางอยู่ใน `props.mjs` |
+| ทำไฟล์ | `node scripts/squad/make.mjs [id ...]` ราวครึ่งนาทีต่อตัว ได้ `public/art/squad/<id>.<hash>.glb` กับ `src/data/squad-models.generated.js` ห้ามแก้สองอย่างนี้ด้วยมือ |
+| ลองดูระหว่างปั้น | `node scripts/squad/make.mjs mochi --out=<โฟลเดอร์> --draft` ไม่ถึง 10 วินาที |
+| ผิว แสง เงา | `src/lib/squad/look.js` วัสดุเดียวทั้งสิบตัว สีและเงาในซอกอยู่ในจุดของโมเดล จึงไม่มีไฟล์ภาพ |
+| ท่าทาง | `src/lib/squad/moves.js` ทุกตัวหายใจ กะพริบตา โบกมือ ดีใจ และมีท่าของตัวเองหนึ่งท่า |
+| แสดงบนหน้าเว็บ | `src/components/MascotSquad3DViewer.jsx` |
+
+- **งบต่อตัว:** ไฟล์ไม่เกิน 240 KB (`npm run lint:art`) และไม่เกิน 36,000 สามเหลี่ยม วาดครั้งเดียวจบ (`tests/unit/squad-figures.test.mjs`)
+- **ขนาด:** สูงราว 0.8 ถึง 1.1 ยืนกลางฐานรัศมี 0.5 ไฟล์บอกความสูงและความกว้างของตัวเองไว้ กล้องวางระยะจากค่านั้น
+- **ข้อต่อ:** `Body Head ArmL ArmR LegL LegR EarL EarR EyeL EyeR JoyL JoyR Held Tail1 Tail2 Tail3 Jaw Mane` ตัวไหนไม่มีข้อต่อไหนก็ข้ามไปได้
+- **ถอดไฟล์โดยไม่ใช้ WebAssembly:** CSP ของหน้าเว็บไม่อนุญาต จึงใช้ตัวถอด JavaScript ล้วน (`src/lib/squad/meshopt.js`)
+- **เพิ่มตัวใหม่:** เพิ่มใน `SQUAD_MASCOTS` (`src/data/art.js`), เขียนไฟล์ใน `figures/`, เพิ่มแถวใน `NATURE` ของ `moves.js` แล้วรัน `make.mjs` ถ้าขาดข้อไหน test จะบอก
+
+---
+
+## 2. ตัวละครแต่ละตัว
 
 ### 🐮 1. มูชา (Moocha) — สัตว์ใหญ่ & โค-ปศุสัตว์
 *สายพันธุ์: ลูกวัวโคนม (Holstein Calf) | บุคลิก: ใจดี ขยัน อบอุ่น เป็นมิตร*

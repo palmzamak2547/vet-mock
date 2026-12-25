@@ -405,7 +405,6 @@ export default function PomodoroView({ goHome, backToRest = false }) {
               }}
             >
               <div style={{ textAlign: 'center', marginBottom: 12, padding: '0 40px' }}>
-                <div style={{ fontSize: 28, marginBottom: 4 }} aria-hidden="true">🎉</div>
                 <h2 id="pomodoro-celebration-title" style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--clr-ink)' }}>
                   สำเร็จแล้ว! โฟกัสครบเวลา
                 </h2>
