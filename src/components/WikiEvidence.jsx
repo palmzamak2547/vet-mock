@@ -6,19 +6,23 @@
 // drawer in place, not a floating popover: it never covers the text, needs no
 // position maths, and reads in order on a phone. The drawer holds the points
 // this section checked against that source, their evidence, the full citation
-// and the two ways on. Where the page has a margin (styles-wiki.css), the
+// and the two ways on. Where the page has a margin (styles-wiki-article.css), the
 // same block stands beside its section as a sidenote. The points themselves
 // open from a chip there too: they run 216 characters at the median, about
 // nine lines each in a 216 px margin, taller than most sections.
 // ============================================================
 
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { RichText } from '../lib/richtext.jsx';
 import { EVIDENCE_LABEL } from '../lib/vetwiki/schema.js';
-import { SOURCE_KIND, sourceChipLabel, citationParts, citationText } from '../lib/vetwiki/cite.js';
+import { SOURCE_KIND, sourceChipLabel, citationParts, citationRest, citationText } from '../lib/vetwiki/cite.js';
 import { motionIsReduced } from '../lib/motion-preferences.js';
+import { thaiDay } from '../lib/vetwiki/thai-day.js';
+import { useModalFocus } from '../hooks/useModalFocus.js';
+import { OverPage } from './OverPage.jsx';
 import NavIcon, { CloseButton } from './NavIcon.jsx';
 import SourceMark from './SourceMark.jsx';
+import '../styles-wiki-article.css';
 
 // The article's numbering and history, for KnowledgeView: they live with the sources, not with the index.
 export { articleCitations, citationRest, citationText, reviewHistory } from '../lib/vetwiki/cite.js';
@@ -191,5 +195,87 @@ export function SourceList({ list, sections, onJump }) {
         ))}
       </ol>
     </section>
+  );
+}
+
+/** What the whole article was checked against, and when. */
+export function ProvenancePanel({ prov, history, sections, atHistory, onJump, onClose }) {
+  const dialogRef = useModalFocus({ onClose });
+  const historyRef = useRef(null);
+  // Opened from the strip's date, the panel starts at its history.
+  useLayoutEffect(() => {
+    if (atHistory) historyRef.current?.scrollIntoView({ block: 'start' });
+  }, [atHistory]);
+  return (
+    <OverPage>
+    <div className="vmx-modal-overlay vw-over" onClick={onClose}>
+      <div ref={dialogRef} className="vmx-modal" role="dialog" aria-modal="true" aria-label="ที่มาของเนื้อหา" tabIndex={-1} data-vmx-modal="true" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+          <h2 style={{ margin: 0, fontSize: 19 }}>VetMock รู้เรื่องนี้ได้อย่างไร?</h2>
+          <CloseButton onClick={onClose} />
+        </div>
+        <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--clr-ink)', margin: '0 0 14px' }}>{prov.headline}</p>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
+          <div style={{ flex: 1, minWidth: 130, padding: 12, borderRadius: 12, background: 'var(--clr-surface-2)' }}>
+            <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--clr-sage-text)' }}>{prov.verifiedClaimCount}</div>
+            <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>จุดที่ตรวจทานกับแหล่งอ้างอิงแล้ว</div>
+          </div>
+          {prov.draftSectionCount > 0 && (
+            <div style={{ flex: 1, minWidth: 130, padding: 12, borderRadius: 12, background: 'var(--clr-surface-2)' }}>
+              <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--clr-ink-soft)' }}>{prov.draftSectionCount}</div>
+              <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>หัวข้อย่อยรอตรวจทาน</div>
+            </div>
+          )}
+          {(prov.metadataSectionCount || 0) > 0 && (
+            <div style={{ flex: 1, minWidth: 130, padding: 12, borderRadius: 12, background: 'var(--clr-surface-2)' }}>
+              <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--clr-ink-soft)' }}>{prov.metadataSectionCount}</div>
+              <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>หัวข้อย่อยที่ไม่ได้ตรวจทาน</div>
+            </div>
+          )}
+        </div>
+        {prov.sources.length > 0 && (
+          <>
+            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--clr-ink-soft)', marginBottom: 6 }}>แหล่งอ้างอิงที่ใช้ตรวจทาน</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {prov.sources.map((s) => (
+                <div key={s.id} style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--clr-ink)' }}>
+                  {s.url
+                    ? <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-ocean-text)' }}>{citationText(s)}</a>
+                    : <span>{citationText(s)}</span>}
+                  {citationRest(s).length > 0 && <span style={{ color: 'var(--clr-ink-soft)' }}>{`, ${citationRest(s).join(', ')}`}</span>}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+        {history.length > 0 && (
+          <section className="vw-hist" ref={historyRef} aria-labelledby="vw-hist-title">
+            <h3 id="vw-hist-title">ประวัติการตรวจทาน</h3>
+            <p className="vw-hist-how">ทุกจุดตรวจโดยเทียบข้อความกับแหล่งอ้างอิงภายนอกที่ตามไปอ่านได้ ไม่ใช่การรับรองโดยอาจารย์หรือผู้เชี่ยวชาญ</p>
+            <ol>
+              {history.map((day) => (
+                <li key={day.date}>
+                  <b>{thaiDay(day.date)}</b>
+                  <span>ตรวจทาน {day.claims.toLocaleString('en-US')} จุด กับแหล่งอ้างอิง {day.sources.toLocaleString('en-US')} แหล่ง</span>
+                  <span className="vw-hist-secs">
+                    {day.sections.map((si) => (
+                      <button key={si} type="button" onClick={() => onJump(sections[si].id)}>
+                        {pad(si)} {sections[si].heading}
+                      </button>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+        <p style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--clr-ink-soft)', marginTop: 14, paddingTop: 12, borderTop: '1px dashed var(--clr-border)' }}>
+          {prov.draftSectionCount > 0
+            ? 'เนื้อหาที่รอตรวจทานมาจากโน้ตใน VetMock ยังไม่ได้เทียบกับแหล่งอ้างอิง ใช้เพื่อการเรียนรู้ ไม่ใช่คำแนะนำทางคลินิก'
+            : 'ใช้เพื่อการเรียนรู้ ไม่ใช่คำแนะนำทางคลินิก จุดที่ตรวจทานแล้วทุกจุดบอกแหล่งอ้างอิงที่ตามไปอ่านได้'}
+        </p>
+      </div>
+    </div>
+    </OverPage>
   );
 }

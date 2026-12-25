@@ -873,7 +873,6 @@
 .vm-focus-line.is-focused {
   color: var(--clr-ink-soft);
   background: var(--clr-surface-2);
-  box-shadow: -3px 0 0 #6E8B58;
 }
 .vm-focus-article > .vm-button {
   margin-top: 20px;

@@ -18,9 +18,10 @@
 // review metadata, related topics.
 // ============================================================
 
+import { importFresh } from '../lib/chunk-error.js';
 import { thaiError } from '../lib/errors.js';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useEntryMap } from '../hooks/useEntryState.js';
+import { useEntryMap, useEntryState } from '../hooks/useEntryState.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import FeatureTip from '../components/FeatureTip.jsx';
 import ReadingEffects from '../components/ReadingEffects.jsx';
@@ -61,10 +62,9 @@ import { useModalFocus } from '../hooks/useModalFocus.js';
 import StatePanel from '../components/StatePanel.jsx';
 import Mochi from '../components/Mochi.jsx';
 import { useBackInBar } from '../hooks/useBackInBar.js';
-import WikiShelves, { WikiFeatured, thaiDay } from '../components/WikiShelves.jsx';
+import { thaiDay } from '../lib/vetwiki/thai-day.js';
 // Bundled, not lazy: small, and a separate chunk left the tap waiting on a
 // cold first load (7 s in Firefox while the index's other chunks loaded).
-import WikiMap from '../components/WikiMap.jsx';
 import { Q_COUNTS_BY_TOPIC } from '../data/q-counts.js';
 import { SHELF_TOTALS, SHELF_RELATED } from '../lib/vetwiki/shelf.generated.js';
 import { keepPlace } from '../lib/entry-place.js';
@@ -72,16 +72,25 @@ import '../styles-wiki.css';
 import CloseButton from '../components/CloseButton.jsx';
 import NavIcon from '../components/NavIcon.jsx';
 import { OverPage } from '../components/OverPage.jsx';
+import NoteList from '../components/NoteList.jsx';
+import { withoutSign } from '../lib/note-shape.js';
+import CourseMark from '../components/CourseMark.jsx';
 
 // The sources of an article, their numbering and their marks come with the first article opened, beside its text
 // (see the open-article effect): the index draws none of them. That file borrows nothing from this one: a page
 // lost on a weak signal comes back under a second address, and a file that asked for the first would stay lost.
 let Evidence = null;
 const loadEvidence = async () => { Evidence ??= await import('../components/WikiEvidence.jsx'); };
+// The index alone draws its shelves. src/app/lazy-views.js fetches them side by side with this file and has them here
+// before the index is drawn; an article asks for them a while after it stands, for the way back to the index.
+let Shelves = null;
+export const loadShelves = async () => { Shelves ??= await importFresh(() => import('../components/WikiShelves.jsx')); return Shelves; };
 const ConflictNote = lazyWithRetry(() => import('../components/ConflictNote.jsx'));
 // The card kit, the bookplate and Mochi load only when a card is asked for.
 // With the library's catalogue behind it: an article asks for it, the index of the wiki does not.
 const WikiRelatedDocs = lazyWithRetry(() => import('../components/WikiRelatedDocs.jsx'));
+const WikiGlossary = lazyWithRetry(() => import('../components/WikiGlossary.jsx'));
+const WikiMap = lazyWithRetry(() => import('../components/WikiMap.jsx'));
 const WikiTopicCard = lazyWithRetry(() => import('../components/WikiTopicCard.jsx'));
 
 const TONE = {
@@ -148,19 +157,11 @@ function StatusBadge({ label }) {
 
 // ---- note-body renderer (bullets | sub | table | callout | string) ----
 // Set by styles-wiki.css (.vw-body): 17 px Sarabun on a 30 px line.
+const CALLOUT_ICON = { tip: 'bulb', warn: 'caution', flag: 'flag' };
+
 function NoteBody({ item }) {
   if (typeof item === 'string') return <p><RichText text={item} /></p>;
-  if (item?.bullets) {
-    return (
-      <ul>
-        {item.bullets.map((b, i) => (
-          <li key={i}>
-            <RichText text={typeof b === 'string' ? b : `${b.label}: ${b.value}`} />
-          </li>
-        ))}
-      </ul>
-    );
-  }
+  if (item?.bullets) return <NoteList lines={item.bullets} />;
   if (item?.sub) {
     return (
       <div className="vw-body-sub">
@@ -186,92 +187,19 @@ function NoteBody({ item }) {
       </ScrollFrame>
     );
   }
-  if (item?.callout) return <p className="vw-callout"><RichText text={item.callout} /></p>;
+  if (item?.callout) {
+    const kind = CALLOUT_ICON[item.kind] ? item.kind : 'tip';
+    return (
+      <p className={`vw-callout is-${kind}`}>
+        <NavIcon name={CALLOUT_ICON[kind]} size={20} />
+        <span><RichText text={withoutSign(item.callout)} /></span>
+      </p>
+    );
+  }
   return null;
 }
 
 const pad2 = (i) => String(i + 1).padStart(2, '0');
-
-function ProvenancePanel({ prov, history, sections, atHistory, onJump, onClose }) {
-  const dialogRef = useModalFocus({ onClose });
-  const historyRef = useRef(null);
-  // Opened from the strip's date, the panel starts at its history.
-  useLayoutEffect(() => {
-    if (atHistory) historyRef.current?.scrollIntoView({ block: 'start' });
-  }, [atHistory]);
-  return (
-    <OverPage>
-    <div className="vmx-modal-overlay vw-over" onClick={onClose}>
-      <div ref={dialogRef} className="vmx-modal" role="dialog" aria-modal="true" aria-label="ที่มาของเนื้อหา" tabIndex={-1} data-vmx-modal="true" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <h2 style={{ margin: 0, fontSize: 19 }}>VetMock รู้เรื่องนี้ได้อย่างไร?</h2>
-          <CloseButton onClick={onClose} />
-        </div>
-        <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--clr-ink)', margin: '0 0 14px' }}>{prov.headline}</p>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
-          <div style={{ flex: 1, minWidth: 130, padding: 12, borderRadius: 12, background: 'var(--clr-surface-2)' }}>
-            <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--clr-sage-text)' }}>{prov.verifiedClaimCount}</div>
-            <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>จุดที่ตรวจทานกับแหล่งอ้างอิงแล้ว</div>
-          </div>
-          {prov.draftSectionCount > 0 && (
-            <div style={{ flex: 1, minWidth: 130, padding: 12, borderRadius: 12, background: 'var(--clr-surface-2)' }}>
-              <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--clr-ink-soft)' }}>{prov.draftSectionCount}</div>
-              <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>หัวข้อย่อยรอตรวจทาน</div>
-            </div>
-          )}
-          {(prov.metadataSectionCount || 0) > 0 && (
-            <div style={{ flex: 1, minWidth: 130, padding: 12, borderRadius: 12, background: 'var(--clr-surface-2)' }}>
-              <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--clr-ink-soft)' }}>{prov.metadataSectionCount}</div>
-              <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>หัวข้อย่อยที่ไม่ได้ตรวจทาน</div>
-            </div>
-          )}
-        </div>
-        {prov.sources.length > 0 && (
-          <>
-            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--clr-ink-soft)', marginBottom: 6 }}>แหล่งอ้างอิงที่ใช้ตรวจทาน</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {prov.sources.map((s) => (
-                <div key={s.id} style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--clr-ink)' }}>
-                  {s.url
-                    ? <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-ocean-text)' }}>{Evidence.citationText(s)}</a>
-                    : <span>{Evidence.citationText(s)}</span>}
-                  {Evidence.citationRest(s).length > 0 && <span style={{ color: 'var(--clr-ink-soft)' }}>{`, ${Evidence.citationRest(s).join(', ')}`}</span>}
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-        {history.length > 0 && (
-          <section className="vw-hist" ref={historyRef} aria-labelledby="vw-hist-title">
-            <h3 id="vw-hist-title">ประวัติการตรวจทาน</h3>
-            <p className="vw-hist-how">ทุกจุดตรวจโดยเทียบข้อความกับแหล่งอ้างอิงภายนอกที่ตามไปอ่านได้ ไม่ใช่การรับรองโดยอาจารย์หรือผู้เชี่ยวชาญ</p>
-            <ol>
-              {history.map((day) => (
-                <li key={day.date}>
-                  <b>{thaiDay(day.date)}</b>
-                  <span>ตรวจทาน {day.claims.toLocaleString('en-US')} จุด กับแหล่งอ้างอิง {day.sources.toLocaleString('en-US')} แหล่ง</span>
-                  <span className="vw-hist-secs">
-                    {day.sections.map((si) => (
-                      <button key={si} type="button" onClick={() => onJump(sections[si].id)}>
-                        {pad2(si)} {sections[si].heading}
-                      </button>
-                    ))}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-        <p style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--clr-ink-soft)', marginTop: 14, paddingTop: 12, borderTop: '1px dashed var(--clr-border)' }}>
-          {prov.draftSectionCount > 0
-            ? 'เนื้อหาที่รอตรวจทานมาจากโน้ตใน VetMock ยังไม่ได้เทียบกับแหล่งอ้างอิง ใช้เพื่อการเรียนรู้ ไม่ใช่คำแนะนำทางคลินิก'
-            : 'ใช้เพื่อการเรียนรู้ ไม่ใช่คำแนะนำทางคลินิก จุดที่ตรวจทานแล้วทุกจุดบอกแหล่งอ้างอิงที่ตามไปอ่านได้'}
-        </p>
-      </div>
-    </div>
-    </OverPage>
-  );
-}
 
 // ================= INDEX =================
 // Exported for tests: mounted alone, its own state can be driven.
@@ -386,7 +314,11 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
   };
   // No "conflicts only" filter (5.226): a disagreement is marked once, at the
   // section it concerns, where the student meets it while reading.
-  const showShelves = !query && layout === 'shelf';
+  // null until the shelves' file is here, false when it did not come: the list needs none of it.
+  const [shelves, setShelves] = useState(Shelves);
+  const askForShelves = useCallback(() => { loadShelves().then(setShelves, () => setShelves(false)); }, []);
+  useEffect(() => { if (!Shelves) askForShelves(); }, [askForShelves]);
+  const showShelves = !query && layout === 'shelf' && shelves !== false;
   // The count is read out once it has settled and typing has paused, not on
   // every keystroke (the visible line above it updates at once).
   const [announce, setAnnounce] = useState('');
@@ -484,14 +416,14 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
       {!query && (
         <div className="vw-view-bar">
           <div className="vw-view-switch" role="group" aria-label="มุมมอง">
-            <button type="button" aria-pressed={showShelves} onClick={() => setLayout('shelf')}>ชั้นหนังสือ</button>
+            <button type="button" aria-pressed={showShelves} onClick={() => { setLayout('shelf'); if (!shelves) askForShelves(); }}>ชั้นหนังสือ</button>
             <button type="button" aria-pressed={!showShelves} onClick={() => setLayout('list')}>รายการ</button>
           </div>
         </div>
       )}
 
-      {showShelves && flagship && (
-        <WikiFeatured
+      {showShelves && shelves && flagship && (
+        <shelves.WikiFeatured
           flagship={flagship}
           ranked={ranked}
           heading={ownYear ? `หัวข้อที่มีโจทย์ฝึกมากที่สุดในปี ${ownYear}` : 'หัวข้อที่มีโจทย์ฝึกมากที่สุด'}
@@ -500,8 +432,8 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
         />
       )}
 
-      {showShelves && (
-        <WikiShelves
+      {showShelves && shelves && (
+        <shelves.default
           years={shelfYears}
           ownYear={ownYear}
           topicsBySubject={topicsBySubject}
@@ -631,7 +563,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
         </section>
       )}
 
-      {!query && (
+      {!query && shelves && (
         <footer className="vw-colophon">
           {SHELF_TOTALS.newestReview && <p className="vw-colophon-date">ตรวจทานครั้งล่าสุด {thaiDay(SHELF_TOTALS.newestReview)}</p>}
           <button type="button" className="vw-tree-door" onClick={() => setMapOpen(true)} aria-haspopup="dialog"
@@ -646,6 +578,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
         </footer>
       )}
       {mapOpen && (
+        <OptionalFeature label="แผนที่ VetWiki" onClose={() => setMapOpen(false)} pending={<OverlayPending label="กำลังเปิดแผนที่ VetWiki" />}>
         <WikiMap
           yearGroups={yearGroups}
           nameOf={subjectName}
@@ -653,6 +586,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
           onOpen={(id) => { setMapOpen(false); onOpen(id); }}
           onClose={() => setMapOpen(false)}
         />
+        </OptionalFeature>
       )}
     </div>
   );
@@ -763,9 +697,16 @@ function ReadMark({ current, reading }) {
 
 // The end of a chapter: mark it read, the topics either side of it, the ones
 // that check against the same sources, and the rest of its volume.
+const AROUND = 5;
+
 function ChapterEnd({ current, siblings, prev, next, neighbours, reading, checklist, onOpen, related = null }) {
   // Read as รายการอ่าน counts it: only a topic it lists can be read.
   const isRead = (t) => !!checklist && inReadingList(t.subject, t.topic) && isTopicRead(checklist, t.subject, t.topic);
+  // A long volume shows the topics around this one, and the rest on a tap.
+  const [whole, setWhole] = useEntryState('wiki-volume', false);
+  const here = siblings.findIndex((t) => t.id === current.id);
+  const from = whole || siblings.length <= AROUND + 2 ? 0 : Math.max(0, Math.min(here - 2, siblings.length - AROUND));
+  const near = whole || siblings.length <= AROUND + 2 ? siblings : siblings.slice(from, from + AROUND);
   return (
     <section className="vw-end" aria-label="ท้ายหัวข้อ">
       {reading && <ReadMark current={current} reading={reading} />}
@@ -807,7 +748,7 @@ function ChapterEnd({ current, siblings, prev, next, neighbours, reading, checkl
         <div className="vw-end-block">
           <h2>ในเล่มเดียวกัน</h2>
           <ol className="vw-end-list is-volume">
-            {siblings.map((t, i) => (
+            {near.map((t, k) => { const i = from + k; return (
               <li key={t.id}>
                 {t.id === current.id ? (
                   <span className="is-here" aria-current="page">
@@ -823,11 +764,29 @@ function ChapterEnd({ current, siblings, prev, next, neighbours, reading, checkl
                   </button>
                 )}
               </li>
-            ))}
+            ); })}
           </ol>
+          {near.length < siblings.length && (
+            <button type="button" className="vmx-btn vmx-btn-ghost vw-volume-more" onClick={() => setWhole(true)}>
+              ดูครบ {siblings.length} หัวข้อ <span className="vmx-turn" aria-hidden="true" />
+            </button>
+          )}
         </div>
       )}
     </section>
+  );
+}
+
+// What the article is about. Some run to fifteen lines on a phone, a screen of text ahead of the first section: those
+// show four and the rest on a tap. The text itself is whole for a screen reader, a search in the page and paper.
+const DEK_WHOLE = 210;
+function Dek({ text }) {
+  const [open, setOpen] = useState(text.length <= DEK_WHOLE);
+  return (
+    <>
+      <p className={`vw-dek${open ? '' : ' is-short'}`}>{keepWords(text, 'd')}</p>
+      {!open && <button type="button" className="vw-how vw-dek-more" onClick={() => setOpen(true)}>อ่านต่อ</button>}
+    </>
   );
 }
 
@@ -846,12 +805,12 @@ const Section = React.memo(function Section({ s, i, chips, knowledgeId, copiedSt
         <div className="vw-h2row">
           <span className="vw-num" aria-hidden="true">{pad2(i)}</span>
           <h2 className="vw-h2" tabIndex={-1}>{keepWords(s.heading)}</h2>
-          <StatusBadge label={rev} />
           <button type="button" onClick={() => onCopyAnchor(s.id)}
             className={`vw-anchor${copiedState === 'done' ? ' is-done' : ''}`}
             title="คัดลอกลิงก์มายังหัวข้อย่อยนี้" aria-label={`คัดลอกลิงก์: ${s.heading}`}>
             {copiedState === 'done' ? <NavIcon name="check" size={16} /> : copiedState === 'fail' ? <NavIcon name="close" size={16} /> : '#'}
           </button>
+          <StatusBadge label={rev} />
         </div>
         <div className="vw-body">
           {s.body.map((item, j) => <NoteBody key={j} item={item} />)}
@@ -1112,6 +1071,11 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
   const hasToc = sections.length > 2;
   // The bar's way back from an article is the book it came from; the crumbs say the same on the page.
   useBackInBar('VetWiki', onBackToIndex);
+  // By the time a reader goes back to the index, its shelves are here.
+  useEffect(() => {
+    const t = setTimeout(() => { if (!navigator.connection?.saveData) loadShelves().catch(() => {}); }, 2500);
+    return () => clearTimeout(t);
+  }, []);
 
   return (
     <div className="vmx-view vw vw-article">
@@ -1122,6 +1086,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
           <div className="vw-progress" aria-hidden="true"><span ref={barRef} /></div>
           {/* Breadcrumb, with the chapter's place in its subject */}
           <nav aria-label="breadcrumb" className="vw-crumbs">
+            <CourseMark subjectId={current.subject} size={44} />
             <button type="button" onClick={onBackToIndex}>VetWiki</button>
             <span aria-hidden="true">›</span>
             <span>{subjectName(current.subject)}</span>
@@ -1133,7 +1098,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
           {/* A person or nothing: "TBD" names nobody (topics built from MSD
               tables have no lecturer at all; tests/unit/wiki-bylines.test.mjs). */}
           {knowledge.lecturer && !/^tbd\b/i.test(knowledge.lecturer) && <p className="vw-byline">บรรยายโดย {knowledge.lecturer}</p>}
-          {knowledge.summary && <p className="vw-dek">{keepWords(knowledge.summary, 'd')}</p>}
+          {knowledge.summary && <Dek key={knowledge.id} text={knowledge.summary} />}
 
           {/* Provenance: one strip in place of the meta line, the provenance box
               and the sources button. An absent count is left out, not shown as 0,
@@ -1145,7 +1110,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
           {prov && prov.verifiedClaimCount > 0 && (
             <div className="vw-strip">
               {prov.verifiedClaimCount > 0 && (
-                <button type="button" className="vw-strip-cell" onClick={onShowProv}>
+                <button type="button" className="vw-strip-cell" title="VetMock รู้เรื่องนี้ได้อย่างไร?" onClick={onShowProv}>
                   <b>{prov.verifiedClaimCount.toLocaleString('en-US')}</b>
                   <span>จุดที่ตรวจทานแล้ว</span>
                 </button>
@@ -1165,7 +1130,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
               )}
             </div>
           )}
-          {prov && (
+          {prov && prov.verifiedClaimCount === 0 && (
             <button type="button" className="vw-how" onClick={onShowProv}>VetMock รู้เรื่องนี้ได้อย่างไร?</button>
           )}
 
@@ -1224,25 +1189,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
 
           <div ref={endRef} aria-hidden="true" className="vmx-reading-end" />
           {termGlossary && termGlossary.length > 0 && (
-            <aside className="vw-glossary" aria-label="ศัพท์เฉพาะทางในบทนี้">
-              <h2 className="vw-glossary-title">ศัพท์เฉพาะทางในบทนี้</h2>
-              {/* The roles keep this a table to screen readers when a phone lays its rows out as
-                  blocks (styles-wiki.css), which drops the native table semantics in some browsers. */}
-              <table className="vw-glossary-table" role="table">
-                <thead role="rowgroup">
-                  <tr role="row"><th scope="col" role="columnheader">ศัพท์</th><th scope="col" role="columnheader">คำแปลไทย</th><th scope="col" role="columnheader">ความหมายทางเวชศาสตร์</th></tr>
-                </thead>
-                <tbody role="rowgroup">
-                  {termGlossary.map((row) => (
-                    <tr key={row.term} role="row">
-                      <th scope="row" role="rowheader">{row.term}</th>
-                      <td role="cell">{row.th}</td>
-                      <td role="cell">{row.meaning}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </aside>
+            <OptionalFeature><WikiGlossary rows={termGlossary} /></OptionalFeature>
           )}
           <ChapterEnd current={current} siblings={siblings} prev={prev} next={next}
             neighbours={neighbours} reading={reading} checklist={checklist} onOpen={onOpen}
@@ -1284,7 +1231,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
         </OptionalFeature>
       )}
       {provAt && prov && (
-        <ProvenancePanel prov={prov} history={history} sections={sections}
+        <Evidence.ProvenancePanel prov={prov} history={history} sections={sections}
           atHistory={provAt === 'history'} onJump={jumpFromProv} onClose={() => setProvAt('')} />
       )}
     </div>

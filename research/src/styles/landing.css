@@ -622,9 +622,6 @@
 .rs-l-hlrow td {
   background: var(--rs-landing-hl);
 }
-.rs-l-hlrow td:first-child {
-  box-shadow: inset 3px 0 0 var(--rs-landing-hl-line);
-}
 .rs-l-na {
   font-family: var(--rs-mono);
   font-size: 12px;

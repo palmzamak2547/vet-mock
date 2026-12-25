@@ -117,9 +117,10 @@
         }
       },
       "wikiIndex": {
-        "label": "VetWiki index (/wiki), opened after the first load: the view alone",
+        "label": "VetWiki index (/wiki), opened after the first load: the view and its shelves",
         "entries": [
-          "KnowledgeView"
+          "KnowledgeView",
+          "WikiShelves"
         ],
         "after": "firstLoad",
         "note": "5.221.0: js 126,626 B (5.218.0 measurement, 130,500 B budget) to 131,456 B (budget 135,400 B, the rule). The wiki registry data grew with the final-paper notes: Swine 8 topics and 64 sections, One Health 5 topics and 38 sections, Equine Medicine 2 new topics (equine-derm, equine-surgery-wound) with 163 sections written or rewritten; the wiki went from 235 topics and 1,897 sections on origin/main of 15 Nov to 249 and 2,099.",

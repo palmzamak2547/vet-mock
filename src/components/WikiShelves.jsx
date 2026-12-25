@@ -15,6 +15,8 @@ import { SHELF_SUBJECTS, SHELF_TOPICS } from '../lib/vetwiki/shelf.generated.js'
 import { SUBJECT_COVERS } from '../data/subject-covers.js';
 import { motionIsReduced } from '../lib/motion-preferences.js';
 import { keepWords } from '../lib/richtext.jsx';
+import { thaiDay } from '../lib/vetwiki/thai-day.js';
+import '../styles-wiki-shelves.css';
 
 // The open volume belongs to this history entry, so Back from a chapter finds
 // it open where it was; a fresh visit to the index starts with every volume in.
@@ -49,13 +51,6 @@ export function spineFontSize(label, height) {
   const em = bases.reduce((w, ch) => w + (/\p{Script=Thai}/u.test(ch) ? 0.62 : 0.55), 0) || 1;
   const thai = bases.some((ch) => /\p{Script=Thai}/u.test(ch));
   return Math.max(thai ? 14 : 13, Math.min(15, Math.floor((height - 56) / em)));
-}
-
-// "2026-10-06" as "6 ต.ค. 2569".
-const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-export function thaiDay(iso) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
-  return m ? `${Number(m[3])} ${TH_MONTHS[Number(m[2]) - 1]} ${Number(m[1]) + 543}` : '';
 }
 
 const n = (v) => Number(v || 0).toLocaleString('en-US');

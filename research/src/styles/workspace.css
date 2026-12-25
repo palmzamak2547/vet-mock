@@ -540,7 +540,7 @@
 .rs-strobe-item { display: grid; grid-template-columns: 20px 44px minmax(0, 1fr); gap: 8px; padding: 8px 0; border-top: 1px solid var(--rs-line); font-size: 13.5px; }
 .rs-strobe-item > .rs-icon { color: var(--rs-sage-text); }
 .rs-strobe-item--open > .rs-icon { color: var(--rs-gold-text); }
-.rs-flow { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--rs-sage-soft); display: flex; flex-direction: column; gap: 12px; }
+.rs-flow { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 1px solid var(--rs-line); display: flex; flex-direction: column; gap: 12px; }
 .rs-flow li { display: flex; flex-direction: column; }
 .rs-flow-big { font-size: 20px; font-weight: 700; }
 

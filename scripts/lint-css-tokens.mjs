@@ -27,13 +27,13 @@ import { resolve, join, sep } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const BASELINE_PATH = resolve(ROOT, 'docs/css-token-baseline.json');
-const STYLESHEETS = ['src/styles.css', 'src/styles-landing.css', 'src/styles-wiki.css', 'src/styles-connect.css', 'src/styles-pages.css', 'src/styles-photo.css', 'src/styles-profile.css', 'src/styles-gate.css', 'src/themes/christmas/tokens.css', 'src/themes/christmas/surfaces.css'];
+const STYLESHEETS = ['src/styles.css', 'src/styles-landing.css', 'src/styles-wiki.css', 'src/styles-wiki-article.css', 'src/styles-wiki-shelves.css', 'src/styles-conflict.css', 'src/styles-connect.css', 'src/styles-pages.css', 'src/styles-photo.css', 'src/styles-profile.css', 'src/styles-gate.css', 'src/themes/christmas/tokens.css', 'src/themes/christmas/surfaces.css'];
 
 // The glass overlay supplies tokens and is also checked for bad references.
 const TOKEN_DEFINITIONS = [
   ...STYLESHEETS, 'src/styles-glass-shell.css', 'src/styles-glass.css', 'src/styles-bench.css',
   'src/styles-heatmap.css', 'src/styles-summary.css', 'src/styles-wrap.css', 'src/styles-pdf-ink.css',
-  'src/styles-scope.css', 'src/styles-charts.css', 'src/styles-vetcalc.css', 'src/styles-contribute.css', 'src/styles-panic.css',
+  'src/styles-scope.css', 'src/styles-note-list.css', 'src/styles-wiki-map.css', 'src/styles-charts.css', 'src/styles-vetcalc.css', 'src/styles-contribute.css', 'src/styles-panic.css',
   'src/styles-film.css', 'src/styles-film-desk.css', 'src/styles-topic.css',
 ];
 

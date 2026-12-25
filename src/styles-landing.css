@@ -452,7 +452,7 @@ html.lp-active { overflow-anchor: none; }
 .lp-pen-strike path { fill: none; stroke: var(--lp-pen); stroke-opacity: .8; stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: lp-draw .55s var(--lp-ease) forwards; animation-delay: calc(.2s + var(--i, 0) * 90ms); }
 .lp-qcard-conf { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 16px; font-size: 13px; color: var(--clr-ink-soft); }
 .lp-qcard-conf > div { display: flex; gap: 6px; flex-wrap: wrap; }
-.lp-qcard-explain { position: relative; margin-top: 18px; padding: 14px 16px 18px; border-radius: 16px; background: var(--clr-bg); border-left: 3px solid var(--clr-gold); animation: lp-why-in .7s var(--lp-ease) both; }
+.lp-qcard-explain { position: relative; margin-top: 18px; padding: 14px 16px 18px; border-radius: 16px; background: var(--clr-bg); animation: lp-why-in .7s var(--lp-ease) both; }
 .lp-qcard-verdict-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .lp-qcard-verdict { margin: 0; font-family: var(--lp-sans); font-size: 14px; font-weight: 700; }
 .lp-qcard-verdict.is-right { color: var(--clr-right-text); }
@@ -629,7 +629,7 @@ html.lp-active { overflow-anchor: none; }
 .lp-opt.is-dark.is-miss .lp-opt-letter { background: #edaaaa; color: var(--lp-room); }
 .lp-opt.is-dark .lp-pen-ring path { stroke: #f2b7a7; }
 .lp-opt.is-dark:has(.lp-opt-input:focus-visible) { box-shadow: 0 0 0 2px var(--lp-glow); }
-.lp-station-explain { margin: 14px 0 0; padding: 14px 16px; border-radius: 14px; background: rgba(143, 211, 238, 0.07); border-left: 3px solid var(--lp-glow); font-size: 14px; line-height: 1.75; color: var(--lp-room-soft); animation: lp-why-in .7s var(--lp-ease) both; }
+.lp-station-explain { margin: 14px 0 0; padding: 14px 16px; border-radius: 14px; background: rgba(143, 211, 238, 0.07); border: 1px solid var(--lp-room-line); font-size: 14px; line-height: 1.75; color: var(--lp-room-soft); animation: lp-why-in .7s var(--lp-ease) both; }
 .lp-station-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
 .lp-station-credit { font-family: var(--lp-sans); font-size: 11px; color: var(--lp-room-soft); }
 .lp-atlas h3 { font-family: var(--lp-display); font-weight: 700; font-size: clamp(22px, 1.2vw + 16px, 30px); line-height: 1.4; margin: 18px 0 10px; color: var(--lp-room-ink); text-wrap: balance; }

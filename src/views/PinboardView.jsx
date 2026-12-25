@@ -371,7 +371,6 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
                     textAlign: 'start',
                     background: 'var(--clr-surface, #fff)',
                     border: '1px solid var(--clr-border)',
-                    borderLeft: `4px solid ${meta.color}`,
                     borderRadius: 12,
                     padding: '12px 14px 14px',
                     cursor: 'pointer',

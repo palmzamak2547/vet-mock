@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { wikiPath } from '../lib/vetwiki/url.js';
 import { OverPage } from './OverPage.jsx';
+import '../styles-wiki-map.css';
 
 // The map of VetWiki: every year, subject and topic as one tree, drawn after
 // the Encyclopédie's "Système figuré des connaissances humaines" (1751) that

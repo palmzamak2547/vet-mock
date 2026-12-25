@@ -247,6 +247,8 @@ export default defineConfig({
           // The English of a course's questions, one file a course, fetched only while the site is in English.
           const inEnglish = /data[\\/]question-en[\\/]([\w-]+)\.js/.exec(id)
           if (inEnglish) return `data-q-en-${inEnglish[1]}`
+          // The shelf numbers of VetWiki: read by the page, by its shelves and by the card of a topic, which load apart.
+          if (/vetwiki[\\/](?:shelf\.generated|thai-day)/.test(id)) return 'data-vetwiki-shelf'
           // กล่องศัพท์ท้ายบท VetWiki โหลดเฉพาะเมื่อเปิดบทที่มี
           if (id.includes('vetwiki-glossary-zoonoses')) return 'data-vetwiki-glossary-zoonoses'
           if (id.includes('questions-y5-aquatic-final-recall')) return 'data-q-y5-aquatic-final-recall'

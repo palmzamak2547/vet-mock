@@ -89,7 +89,6 @@
 .rs-tl-summary-box {
   background: var(--rs-surface);
   border: 1px solid var(--rs-line);
-  border-left: 4px solid var(--rs-sage);
   border-radius: var(--rs-radius);
   padding: 14px 16px;
   display: flex;

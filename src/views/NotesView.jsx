@@ -27,6 +27,8 @@ import TemplateLibrary from '../components/TemplateLibrary.jsx';
 import { saveNoteRetryTarget } from '../lib/note-retry.js';
 import { recordQuestEvent, todayKey } from '../lib/quests.js';
 import NavIcon from '../components/NavIcon.jsx';
+import NoteList from '../components/NoteList.jsx';
+import { withoutSign } from '../lib/note-shape.js';
 import { motionIsReduced } from '../lib/motion-preferences.js';
 // A file name a registered document claims is shown as that document's title
 // (the same line the VetWiki article shows).
@@ -430,7 +432,6 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
                   borderRadius: 10,
                   background: active ? 'var(--clr-rose-soft)' : 'var(--clr-surface)',
                   border: `1px solid ${active ? 'var(--clr-rose)' : 'var(--clr-border)'}`,
-                  borderLeft: active ? '4px solid var(--clr-rose)' : '1px solid var(--clr-border)',
                   transition: 'all 0.12s',
                 }}
               >
@@ -500,7 +501,6 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
                 borderRadius: 8,
                 background: 'var(--clr-surface-2)',
                 border: '1px solid var(--clr-border)',
-                borderLeft: '3px solid var(--clr-gold)',
               }}>
                 <span style={{ fontWeight: 700, color: 'var(--clr-gold-text)', marginRight: 6 }}>สรุปสั้น:</span>
                 {topic.summary}
@@ -707,21 +707,11 @@ function BodyItem({ item, highlight }) {
     return <p style={{ margin: '0 0 10px' }}><RichText text={item} highlight={highlight} /></p>;
   }
 
-  if (item.bullets) {
-    return (
-      <ul style={{ margin: '0 0 12px', paddingLeft: 22, lineHeight: 1.7 }}>
-        {item.bullets.map((b, i) => (
-          <li key={i} style={{ marginBottom: 4 }}>
-            <RichText text={typeof b === 'string' ? b : `${b.label}: ${b.value}`} highlight={highlight} />
-          </li>
-        ))}
-      </ul>
-    );
-  }
+  if (item.bullets) return <NoteList lines={item.bullets} highlight={highlight} />;
 
   if (item.sub) {
     return (
-      <div style={{ margin: '12px 0', paddingLeft: 14, borderLeft: '3px solid var(--clr-border)' }}>
+      <div style={{ margin: '16px 0' }}>
         <div style={{ fontFamily: 'var(--vmx-display)', fontWeight: 600, fontSize: 14, marginBottom: 8, color: 'var(--clr-ink)' }}>
           <RichText text={item.sub} highlight={highlight} />
         </div>
@@ -769,9 +759,9 @@ function BodyItem({ item, highlight }) {
     };
     const p = palette[item.kind] || palette.tip;
     return (
-      <div style={{ margin: '12px 0', padding: '10px 14px', borderRadius: 10, background: p.bg, borderLeft: `4px solid ${p.border}`, fontSize: 'max(14px, 0.93em)', lineHeight: 1.65 }} className="vmx-notes-callout">
+      <div style={{ margin: '12px 0', padding: '10px 14px', borderRadius: 10, background: p.bg, fontSize: 'max(14px, 0.93em)', lineHeight: 1.65 }} className="vmx-notes-callout">
         <span style={{ marginInlineEnd: 6, display: 'inline-block', verticalAlign: '-0.15em', color: p.border }}><NavIcon name={p.icon} size={16} /></span>
-        <RichText text={item.callout} highlight={highlight} />
+        <RichText text={withoutSign(item.callout)} highlight={highlight} />
       </div>
     );
   }

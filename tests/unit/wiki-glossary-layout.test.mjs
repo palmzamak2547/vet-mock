@@ -34,21 +34,21 @@ test('no stylesheet sets a colour from a font-stack token', () => {
 });
 
 test('the glossary title and cells take the wiki faces', () => {
-  const css = read('src/styles-wiki.css');
+  const css = read('src/styles-wiki-glossary.css');
   const block = (sel) => { const at = css.indexOf(`\n${sel} {`); assert.notEqual(at, -1, `${sel} is missing`); return css.slice(at, css.indexOf('\n}', at)); };
   assert.match(block('.vw-glossary-title'), /font-family:\s*var\(--vw-display\)/);
   assert.match(block('.vw-glossary-table td'), /font-family:\s*var\(--vw-body\)/);
 });
 
 test('on a phone each glossary term is one entry, and the table keeps its roles', () => {
-  const css = read('src/styles-wiki.css');
+  const css = read('src/styles-wiki-glossary.css');
   const media = [...css.matchAll(/@media \(max-width: (\d+)px\) \{([\s\S]*?)\n\}/g)]
     .filter((m) => Number(m[1]) >= 430 && m[2].includes('.vw-glossary-table'));
   assert.equal(media.length, 1, 'one phone block for the glossary');
   const body = media[0][2];
   assert.match(body, /\.vw-glossary-table tr,[\s\S]*?\{ display: block; \}/, 'rows become blocks');
   assert.match(body, /\.vw-glossary-table thead \{[\s\S]*?clip-path: inset\(50%\)/, 'column heads stay for screen readers only');
-  const jsx = read('src/views/KnowledgeView.jsx');
+  const jsx = read('src/components/WikiGlossary.jsx');
   const at = jsx.indexOf('className="vw-glossary-table"');
   assert.notEqual(at, -1);
   const table = jsx.slice(at - 200, jsx.indexOf('</table>', at));
