@@ -52,7 +52,8 @@ const namesPart = (hash, { selected }) => new URLSearchParams(hash.replace(/^#/,
 const wideScreen = () => window.matchMedia?.('(min-width: 760px)').matches ?? true;
 const lessMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const MODES = [['explore', 'สำรวจ', Box], ['compare', 'เปรียบเทียบ', Columns2], ['recall', 'ทบทวนชื่อ', GraduationCap], ['find', 'หาให้เจอ', Target]];
-const AXES = [['x', 'ซ้าย–ขวา'], ['y', 'หัว–หาง'], ['z', 'หลัง–ท้อง']];
+// Every standing animal has its head at -x, its back at +y and its right side at -z (atlas-catalog.js).
+const AXES = [['z', 'ซ้าย–ขวา'], ['x', 'หัว–หาง'], ['y', 'หลัง–ท้อง']];
 
 /** One button over the stage: a sign, and its name for the pointer and the screen reader. */
 function Tool({ icon: Icon, label, ...rest }) {
@@ -465,8 +466,8 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
           data-comparison-state={
             comparison ? (staticMode ? 'static' : status.views?.[1]?.kind || 'loading') : 'none'
           }
-          data-cut-axis={specimen.clinicViews && cut > 0 ? cutAxis : undefined}
-          data-cut-side={specimen.clinicViews && cut > 0 && cutSide === -1 ? 'flipped' : undefined}
+          data-cut-axis={specimen.standing && cut > 0 ? cutAxis : undefined}
+          data-cut-side={specimen.standing && cut > 0 && cutSide === -1 ? 'flipped' : undefined}
           data-camera-view={clinicView || undefined}
           data-parts-shown={visibleIds.length}
         >
@@ -665,7 +666,7 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
               </label>
             )}
             <label className="vmx-atlas-range">
-              <span>เปิดผิวโมเดล <output>{cut}%</output></span>
+              <span>ผ่าดูข้างใน <output>{cut}%</output></span>
               <input
                 type="range"
                 min="0"
@@ -677,7 +678,7 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
                 aria-label="ระดับการเปิดผิวโมเดล"
               />
             </label>
-            {specimen.clinicViews && cut > 0 && (
+            {specimen.standing && cut > 0 && (
               <div className="vmx-atlas-cut-axis" role="group" aria-label="แนวหน้าตัด">
                 {AXES.map(([axis, label]) => (
                   <button

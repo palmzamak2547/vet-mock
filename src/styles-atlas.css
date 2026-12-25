@@ -128,7 +128,8 @@
 .vmx-atlas-peel > div { display: flex; justify-content: space-between; }
 .vmx-atlas-peel button { min-width: 56px; min-height: 44px; margin-top: -6px; padding: 0 8px; border: 0; border-radius: var(--r-md); background: none; }
 .vmx-atlas-view .vmx-atlas-peel button[aria-pressed="true"] { color: var(--clr-sage-text); background: none; font-weight: 700; }
-.vmx-atlas-clinic { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.vmx-atlas-clinic { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.vmx-atlas-view .vmx-atlas-clinic button { flex: none; padding: 0 10px; }
 .vmx-atlas-compare { display: flex; align-items: center; justify-content: center; gap: 4px 10px; width: max-content; max-width: calc(100% - 24px); font-size: var(--text-sm); }
 
 /* The card of the part picked, and the list under it */

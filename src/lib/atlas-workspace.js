@@ -87,6 +87,18 @@ export function atlasBoxDistance(box, centre, direction, verticalFov, aspect, pa
   return distance;
 }
 
+// The side of the animal that goes first on each axis of a section: the head, the back, the side the page opens on.
+const CUT_FROM = { x: [1, 0, 0], y: [0, -1, 0], z: [0, 0, 1] };
+
+// The plane that has taken `percent` of a box away along an axis: 50 is the middle of the animal. What stays
+// is where normal . point + constant is not below zero.
+export function atlasCut(box, axis, side, percent) {
+  const normal = (CUT_FROM[axis] || CUT_FROM.z).map((value) => value * side || 0);
+  const ends = [box.min, box.max].map((end) => normal[0] * end.x + normal[1] * end.y + normal[2] * end.z);
+  const from = Math.min(...ends);
+  return { normal, constant: -(from + (percent / 100) * Math.abs(ends[1] - ends[0])) };
+}
+
 export function atlasMotionValue(current, target, elapsedMs, reducedMotion = false) {
   const difference = target - current;
   if (reducedMotion || Math.abs(difference) < 0.02) return target;

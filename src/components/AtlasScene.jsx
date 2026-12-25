@@ -3,19 +3,13 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { loadAtlasAsset } from '../lib/atlas-cache.js';
-import { atlasBoxDistance, atlasFitDistance, atlasMotionValue } from '../lib/atlas-workspace.js';
+import { atlasBoxDistance, atlasCut, atlasFitDistance, atlasMotionValue } from '../lib/atlas-workspace.js';
 import { atlasIsTap } from '../lib/atlas.js';
 import { partTint } from '../data/atlas-tints.js';
 
 // Each cut axis names the pair of sides the planes divide. 'z' keeps the
 // legacy plane; the pose-verified specimens may also cut perpendicular to
 // the other two display axes, flipping to peel the opposite side.
-const CLIP_NORMALS = {
-  x: new T.Vector3(1, 0, 0),
-  y: new T.Vector3(0, 1, 0),
-  z: new T.Vector3(0, 0, -1),
-};
-
 // How far the first frame of a motion moves the parts: one frame at 60 Hz.
 const FIRST_FRAME_MS = 16;
 
@@ -159,6 +153,7 @@ export default function AtlasScene({
         clipping: new T.Plane(new T.Vector3(0, 0, -1), 2),
         pane,
         model: null,
+        span: null,
         meshes: [],
         cleanups: [],
         cameraMotion: null,
@@ -443,9 +438,10 @@ export default function AtlasScene({
       if (reducedMotion.matches) displayedExplosion = targetExplosion;
       views.forEach((view, index) => {
         if (!view.model) return;
-        view.clipping.normal.copy(CLIP_NORMALS[value.cutAxis || 'z']);
-        if (value.cutSide === -1) view.clipping.normal.negate();
-        view.clipping.constant = 1.4 - (value.cut / 100) * 2.8;
+        const plane = atlasCut(view.span, value.cutAxis, value.cutSide === -1 ? -1 : 1, value.cut);
+        view.clipping.normal.set(...plane.normal);
+        // Uncut, the plane stands far off: the names beside the model ask it too.
+        view.clipping.constant = value.cut > 0 ? plane.constant : 100;
         for (const mesh of view.meshes) {
           mesh.visible = index > 0 || visible.has(mesh.name);
           const segmented = view.data.kind === 'segmented';
@@ -639,10 +635,13 @@ export default function AtlasScene({
           new Set(meshes.map((mesh) => mesh.name)).size !== meshes.length
         )
           throw new Error('ชื่อชิ้นส่วนไม่ตรงกับข้อมูลต้นฉบับ');
+        // Every animal stands the same way: its head to the right of the screen, its back up.
+        view.model.rotation.set(...(view.data.turn || [0, 0, 0]).map(T.MathUtils.degToRad));
         const bounds = new T.Box3().setFromObject(view.model),
           sphere = bounds.getBoundingSphere(new T.Sphere());
         view.model.scale.setScalar(1 / sphere.radius);
         view.model.position.copy(sphere.center).multiplyScalar(-1 / sphere.radius);
+        view.span = new T.Box3().setFromObject(view.model);
         for (const mesh of meshes) {
           mesh.geometry.computeBoundingBox();
           mesh.userData.originalPosition = mesh.position.clone();

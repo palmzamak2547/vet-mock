@@ -1,7 +1,7 @@
 // The model has the screen: no panel over the part of the stage the camera frames, at any size and in any
 // mode, and what is peeled, found and named answers on the model itself.
 import { test, expect } from './fixtures.js';
-import { atlasReady, openParts } from './lib/atlas.js';
+import { atlasReady, openParts, openLook } from './lib/atlas.js';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -80,4 +80,18 @@ test('"หาให้เจอ" says what was tapped, shows the part when asked
   await card.getByRole('button', { name: 'ดูเฉลย', exact: true }).click();
   await expect(card).toContainText('ชิ้นที่สว่างอยู่ แตะเพื่อไปต่อ');
   await expect(card.getByRole('button', { name: 'ดูเฉลย', exact: true })).toBeDisabled();
+});
+
+test('a section takes the near side away and leaves the far side to look at', async ({ page }) => {
+  await page.setViewportSize({ width: 1133, height: 687 });
+  await page.goto('/app/atlas');
+  await atlasReady(page);
+  const name = (text) => page.locator('.vmx-atlas-label').filter({ hasText: text });
+  await expect(name('ไตขวา')).toBeVisible();
+  await expect(name('ไตซ้าย')).toBeVisible();
+  await openLook(page);
+  await page.getByLabel('ระดับการเปิดผิวโมเดล').fill('60');
+  // The page opens on the right side of the dog: past the middle, the right kidney is gone and the left one is not.
+  await expect(name('ไตขวา')).toBeHidden();
+  await expect(name('ไตซ้าย')).toBeVisible();
 });
