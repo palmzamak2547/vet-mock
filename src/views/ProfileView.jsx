@@ -353,7 +353,7 @@ export default function ProfileView({
               <span>ธีมและสี</span>
               <ThemePicker theme={theme} themePref={themePref} setTheme={setTheme} palette={palette} setPalette={setPalette} uiLang={uiLang} setUiLang={setUiLang} />
             </div>
-            <Row icon="link" label="เชื่อมแอป" note="ปฏิทิน Anki LINE" onClick={() => setView('connect-apps')} />
+            <Row icon="link" label="เชื่อมแอป" note="ปฏิทิน Anki LINE" apps={['google-calendar', 'anki', 'line']} onClick={() => setView('connect-apps')} />
             {user && (
               <Row icon="settings" label="บัญชีและข้อมูล" note="เข้าสู่ระบบ ดาวน์โหลดข้อมูล ออกจากระบบ" onClick={() => setView('account-settings')} />
             )}
@@ -543,7 +543,7 @@ function StandingStrip({ user, year, setView }) {
 // 14px. Box, alignment, spacing, hover and keyboard focus all belong to the
 // class; nothing here may re-declare them inline, or the two start competing
 // on source order again. Only the copy inside the row keeps its own sizes.
-function Row({ icon, label, note, onClick, testId }) {
+function Row({ icon, label, note, apps, onClick, testId }) {
   return (
     <button
       type="button"
@@ -554,8 +554,9 @@ function Row({ icon, label, note, onClick, testId }) {
       <NavIcon name={icon} size={20} />
       <span className="vmx-profile-row-text">
         <span className="vmx-profile-row-label">{label}</span>
-        {note && <span className="vmx-profile-row-note">{note}</span>}
+        {note && <span className={apps ? 'vmx-sr-only' : 'vmx-profile-row-note'}>{note}</span>}
       </span>
+      {apps && <span className="vmx-profile-row-apps">{apps.map((a) => <img key={a} src={`/brand/${a}.svg`} alt="" width="22" height="22" decoding="async" />)}</span>}
       <span aria-hidden="true" className="vmx-turn" />
     </button>
   );

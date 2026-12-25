@@ -133,12 +133,13 @@
         }
       },
       "wikiArticle": {
-        "label": "VetWiki article (/wiki/com5/rabies), opened after the first load: the view and what an article loads with it (the adapter, the subject's text, the conflict note)",
+        "label": "VetWiki article (/wiki/com5/rabies), opened after the first load: the view and what an article loads with it (the adapter, the subject's text, the conflict note, the sources)",
         "entries": [
           "KnowledgeView",
           "src/lib/vetwiki/runtime-adapter.js",
           "src/lib/vetwiki/runtime-data/subject-com5.generated.js",
-          "src/components/ConflictNote.jsx"
+          "src/components/ConflictNote.jsx",
+          "src/components/WikiEvidence.jsx"
         ],
         "after": "firstLoad",
         "js": {

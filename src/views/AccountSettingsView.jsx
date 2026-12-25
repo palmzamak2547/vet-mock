@@ -63,6 +63,7 @@ export const EXPORT_HOLDS = Object.freeze([
 ]);
 
 const PROVIDER_NAME = { google: 'Google', line: 'LINE', email: 'อีเมลและรหัสผ่าน' };
+const PROVIDER_LOGO = { google: '/brand/google-g.svg', line: '/brand/line.svg' };
 
 export default function AccountSettingsView({ user, profile = null, goHome, setView, onSignedOut, coreData, onIdentitySaved = null, selectedYear = null }) {
   const [section, setSection] = useState(null); // null | 'identity' | 'password' | 'email' | 'delete'
@@ -418,6 +419,7 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
                     <ul className="vmx-acct-methods">
                       {identities.map((i, n) => (
                         <li key={`${i.provider}-${n}`}>
+                          {PROVIDER_LOGO[i.provider] && <img src={PROVIDER_LOGO[i.provider]} alt="" width="18" height="18" decoding="async" style={{ verticalAlign: '-3px', marginRight: 6 }} />}
                           {PROVIDER_NAME[i.provider] || i.provider}
                           {/* The address shows once: a method signed in with the account's own email names only the method. */}
                           {i.email && !isSyntheticLineEmail(i.email) && i.email.toLowerCase() !== String(email || '').toLowerCase() ? <span className="vmx-acct-mail"> {i.email}</span> : null}

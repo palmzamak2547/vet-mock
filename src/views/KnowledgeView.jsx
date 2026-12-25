@@ -32,10 +32,8 @@ import {
   listTopics, loadTopic, provenanceSummary, resolveSource,
   REVIEW_LABEL,
 } from '../lib/vetwiki/runtime.js';
-import { articleCitations, citationRest, citationText, reviewHistory } from '../lib/vetwiki/cite.js';
 import { isTopicRead, setTopicRead, topicProgressKey } from '../lib/study-progress.js';
 import { hasTermGlossary, loadTermGlossary } from '../lib/vetwiki/term-glossary.js';
-import { SectionEvidence, SourceList } from '../components/WikiEvidence.jsx';
 import { wikiPracticeTarget } from '../lib/vetwiki/practice-target.js';
 import { copyText } from '../lib/clipboard.js';
 import { wikiPath, wikiUrl, parseWikiPath, wikiEntry, WIKI_BASE } from '../lib/vetwiki/url.js';
@@ -74,6 +72,11 @@ import '../styles-wiki.css';
 import CloseButton from '../components/CloseButton.jsx';
 import NavIcon from '../components/NavIcon.jsx';
 
+// The sources of an article, their numbering and their marks come with the first article opened, beside its text
+// (see the open-article effect): the index draws none of them. That file borrows nothing from this one: a page
+// lost on a weak signal comes back under a second address, and a file that asked for the first would stay lost.
+let Evidence = null;
+const loadEvidence = async () => { Evidence ??= await import('../components/WikiEvidence.jsx'); };
 const ConflictNote = lazyWithRetry(() => import('../components/ConflictNote.jsx'));
 // The card kit, the bookplate and Mochi load only when a card is asked for.
 // With the library's catalogue behind it: an article asks for it, the index of the wiki does not.
@@ -228,9 +231,9 @@ function ProvenancePanel({ prov, history, sections, atHistory, onJump, onClose }
               {prov.sources.map((s) => (
                 <div key={s.id} style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--clr-ink)' }}>
                   {s.url
-                    ? <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-ocean-text)' }}>{citationText(s)}</a>
-                    : <span>{citationText(s)}</span>}
-                  {citationRest(s).length > 0 && <span style={{ color: 'var(--clr-ink-soft)' }}>{`, ${citationRest(s).join(', ')}`}</span>}
+                    ? <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-ocean-text)' }}>{Evidence.citationText(s)}</a>
+                    : <span>{Evidence.citationText(s)}</span>}
+                  {Evidence.citationRest(s).length > 0 && <span style={{ color: 'var(--clr-ink-soft)' }}>{`, ${Evidence.citationRest(s).join(', ')}`}</span>}
                 </div>
               ))}
             </div>
@@ -864,7 +867,7 @@ const Section = React.memo(function Section({ s, i, chips, knowledgeId, copiedSt
         <details className="vw-refs">
           <summary>แหล่งอ้างอิง</summary>
           {noteRef && <div className="vw-source">ที่มา: {sourceLine ? sourceLine(noteRef.locator) : noteRef.locator}</div>}
-          <SectionEvidence chips={chips} onGoToSource={onGoToSource} />
+          <Evidence.SectionEvidence chips={chips} onGoToSource={onGoToSource} />
           <div className="vw-section-report">
             <ReportConcern topicId={knowledgeId} sectionId={s.id} sectionHeading={s.heading} />
           </div>
@@ -903,18 +906,21 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
 
   // Sources numbered across the article (lib/vetwiki/cite.js): the chips under
   // each section and the list at the end share the numbers.
-  const cites = useMemo(() => articleCitations(sections, resolveSource), [sections]);
+  const cites = useMemo(() => Evidence.articleCitations(sections, resolveSource), [sections]);
 
   // On a phone the contents box sits in the page; once it is above the
   // screen, a pill offers it again. It stands aside from the end of the
   // chapter on (reached 200 px early), where it would cover the mark-read
-  // button and the topics either side. Measured in the frame handler below,
+  // button and the topics either side, and while the reader moves on down the
+  // page, where it lay over the line being read: it comes back with the first
+  // move up, or after a jump. Measured in the frame handler below,
   // not observed: a jump past the box (a shared #section link, the sheet)
   // never makes it intersect, so an observer never said it was away.
   const tocRef = useRef(null);
   const endRef = useRef(null);
   const [tocAway, setTocAway] = useState(false);
   const [endNear, setEndNear] = useState(false);
+  const [readingOn, setReadingOn] = useState(false);
   const [tocOpen, setTocOpen] = useState(() => !prefersCompactReading());
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -934,8 +940,15 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
     if (!main) return undefined;
     const els = sections.map((s) => document.getElementById(s.id));
     let frame = 0;
+    let from = window.scrollY;
     const measure = () => {
       frame = 0;
+      const moved = window.scrollY - from;
+      if (moved < -16 || moved > 120) {
+        // It stays for a keyboard that stands on it: gone from under the focus, Tab would start the page again.
+        setReadingOn(moved > 0 && moved < window.innerHeight && !document.activeElement?.matches('.vmx-wiki-toc-return:focus-visible'));
+        from += moved;
+      }
       const line = window.innerHeight * 0.3;
       let at = 0;
       for (let i = 0; i < els.length; i++) {
@@ -989,7 +1002,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
   // 'how' or 'history': which part the provenance panel opens at.
   const [provAt, setProvAt] = useState('');
   const onShowProv = useCallback(() => setProvAt('how'), []);
-  const history = useMemo(() => reviewHistory(sections, resolveSource), [sections]);
+  const history = useMemo(() => Evidence.reviewHistory(sections, resolveSource), [sections]);
   const jumpFromProv = (id) => {
     setProvAt('');
     window.requestAnimationFrame(() => jumpTo(id));
@@ -1229,7 +1242,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
           <ChapterEnd current={current} siblings={siblings} prev={prev} next={next}
             neighbours={neighbours} reading={reading} checklist={checklist} onOpen={onOpen}
             related={<OptionalFeature><WikiRelatedDocs target={`${current.subject}/${current.topic}`} onOpenDoc={onOpenDoc} /></OptionalFeature>} />
-          <SourceList list={cites.list} sections={sections} onJump={jumpTo} />
+          <Evidence.SourceList list={cites.list} sections={sections} onJump={jumpTo} />
         </div>
         {/* The contents beside the article where there is room, after it in
             the page so Tab reaches the title first (styles-wiki.css places it). */}
@@ -1245,7 +1258,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
       </div>
       {/* Kept while its sheet is open (the sheet covers it): closing the sheet
           hands focus back to it, and it used to be gone, leaving <body>. */}
-      {hasToc && (sheetOpen || (tocAway && !endNear)) && (
+      {hasToc && (sheetOpen || (tocAway && !endNear && !readingOn)) && (
         <button type="button" className="vmx-wiki-toc-return" aria-haspopup="dialog" aria-expanded={sheetOpen}
           aria-label={`สารบัญ อ่านถึงหัวข้อย่อยที่ ${active + 1} จาก ${sections.length}`} onClick={() => setSheetOpen(true)}>
           สารบัญ <span className="vw-pill-count" aria-hidden="true">{active + 1}/{sections.length}</span>
@@ -1314,8 +1327,8 @@ export default function KnowledgeView({ subject, topic, openNonce = 0, setView, 
     }
     let active = true;
     setArticleLoad({ id: current.id, status: 'loading', data: null, error: '' });
-    loadTopic(current.subject, current.topic)
-      .then((data) => {
+    Promise.all([loadTopic(current.subject, current.topic), loadEvidence()])
+      .then(([data]) => {
         if (!active) return;
         if (!data) throw new Error('ไม่พบบทความนี้ในคลังความรู้');
         setArticleLoad({ id: current.id, status: 'ready', data, error: '' });

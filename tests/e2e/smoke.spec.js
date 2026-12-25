@@ -488,7 +488,7 @@ test.describe('VetMock smoke flow', () => {
     const drawer = page.getByRole('region', { name: 'แหล่งอ้างอิงที่ 1' });
     await expect(drawer).toBeVisible();
     await expect(drawer).toContainText('Terrestrial Manual');
-    await expect(drawer).toContainText('จุดในหัวข้อย่อยนี้ที่ตรวจทานกับแหล่งนี้');
+    await expect(drawer).toContainText('จุดที่ตรวจทานกับแหล่งนี้');
     await expect(drawer).toContainText('ระดับหลักฐาน:');
     // Escape from inside the drawer closes it and returns focus to its chip.
     await drawer.getByRole('link', { name: 'ดูในรายการแหล่งอ้างอิง' }).focus();

@@ -129,3 +129,55 @@ test('notes tables and callouts are 14 px or more on a desktop', async ({ page }
   expect(sizes.length).toBeGreaterThan(0);
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(14);
 });
+
+// The floating bar stands 12 px off the bottom, and everything that rests above it counted only the bar's own
+// 58 px: on 25 Dec 2026 a phone picture showed the contents pill sunk under the bar and lying over the text.
+test('what rests above the bottom bar stands clear of it, whatever the screen', async ({ page }) => {
+  await page.goto('/wiki/com5/rabies');
+  await expect(page.locator('.vw-section').first()).toBeAttached({ timeout: 60_000 });
+  const bar = page.locator('.vmx-bottom-nav');
+  for (const size of [PHONE, { width: 320, height: 568 }, { width: 480, height: 900 }, { width: 844, height: 390 }, { width: 820, height: 1180 }]) {
+    await page.setViewportSize(size);
+    if (!await bar.isVisible()) continue;
+    const at = await bar.evaluate((el) => {
+      const app = document.querySelector('.vmx-app');
+      return { top: el.getBoundingClientRect().top, screen: window.innerHeight, told: parseFloat(getComputedStyle(app).getPropertyValue('--vmx-bottom-nav-h')) };
+    });
+    expect(at.screen - at.top, `the bar's top edge at ${size.width}x${size.height}, and what --vmx-bottom-nav-h says`).toBeLessThanOrEqual(at.told + 1);
+  }
+});
+
+test('the contents pill steps aside while the reader goes on, and is back on the way up', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto('/wiki/com5/rabies');
+  await expect(page.locator('.vw-section').first()).toBeAttached({ timeout: 60_000 });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const pill = page.locator('.vmx-wiki-toc-return');
+  const by = (px) => page.evaluate((d) => new Promise((r) => { window.scrollBy({ top: d, behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(r)); }), px);
+  await page.evaluate(() => document.getElementById('com5--rabies--diagnosis').scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await expect(pill, 'after a jump').toBeVisible();
+  const gap = await page.evaluate(() => document.querySelector('.vmx-bottom-nav').getBoundingClientRect().top - document.querySelector('.vmx-wiki-toc-return').getBoundingClientRect().bottom);
+  expect(gap, 'px between the pill and the bar').toBeGreaterThanOrEqual(8);
+  for (let i = 0; i < 4; i += 1) await by(90);
+  await expect(pill, 'reading on').toHaveCount(0);
+  await by(-60);
+  await expect(pill, 'on the way up').toBeVisible();
+});
+
+test('a source is known by its mark, and its card says the title once', async ({ page }) => {
+  await page.setViewportSize({ width: 480, height: 900 });
+  await page.goto('/wiki/com5/rabies');
+  const section = page.locator('#com5--rabies--overview');
+  await expect(section).toBeAttached({ timeout: 60_000 });
+  await section.locator('.vw-refs > summary').click();
+  const chip = section.locator('.vw-chip').first();
+  await expect(chip.locator('.vmx-mark')).toHaveText('WOAH');
+  await chip.click();
+  const card = section.getByRole('region', { name: 'แหล่งอ้างอิงที่ 1' });
+  await expect(card.locator('.vmx-mark')).toHaveText('WOAH');
+  await expect(card.getByRole('button', { name: 'ปิด', exact: true })).toHaveCount(1);
+  // The title stands apart from the citation, so the citation under it leaves it out.
+  const words = await card.innerText();
+  expect(words.split('Manual of Diagnostic Tests').length - 1).toBe(1);
+  await expect(card.getByRole('link', { name: 'เปิดแหล่งอ้างอิง' })).toHaveAttribute('rel', /noopener/);
+});

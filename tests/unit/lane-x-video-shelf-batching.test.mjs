@@ -26,7 +26,7 @@ test('cover and loading updates are coalesced into one frame', () => {
 });
 
 test('the cover box holds its own layout and the image reserves its size', () => {
-  const thumbs = src.match(/className="vmx-video-thumb"[^>]*>/g) || [];
+  const thumbs = src.match(/className="vmx-video-thumb( is-bare)?"[^>]*>/g) || [];
   assert.equal(thumbs.length, 2);
   for (const t of thumbs) assert.match(t, /contain: 'layout paint'/);
   assert.match(src, /<img src=\{thumbSrc\} alt="" loading="lazy" decoding="async" width="480" height="270"/);

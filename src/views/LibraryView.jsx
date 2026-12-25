@@ -34,6 +34,10 @@ import { thaiError } from '../lib/errors.js';
 import { warmPdfjs } from '../lib/load-pdfjs.js';
 import { googleDriveSourceUrl, mergeLibrarySources, vcaFileDoc } from '../lib/vca-library.js';
 import { openSourceLine } from '../lib/open-sources.js';
+import { sourceMark } from '../lib/vetwiki/source-mark.js';
+import SourceMark from '../components/SourceMark.jsx';
+import CourseMark from '../components/CourseMark.jsx';
+import '../styles-charts.css';
 import { EMPTY_ART } from '../data/art.js';
 import { cardDescription, ownYearFirst, prefersCompactReading } from '../lib/reading-layout.js';
 import {
@@ -120,7 +124,7 @@ function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject }) {
   // PowerPoint, video and images, and their card should say so before the
   // button explains what tapping it will do.
   const physical = [
-    mode.action !== 'read' ? (doc.storage_provider === 'external' ? 'ลิงก์ไปเว็บต้นทาง' : docTypeLabel(doc.mime)) : null,
+    mode.action !== 'read' && doc.storage_provider !== 'external' ? docTypeLabel(doc.mime) : null,
     doc.page_count ? `${doc.page_count} หน้า` : null,
     // A link to a publisher's page has no file here, so no size (formatBytes would print "—").
     doc.byte_size ? formatBytes(doc.byte_size) : null,
@@ -143,7 +147,7 @@ function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject }) {
       )}
 
       {doc.open ? (
-        <div className="vmx-lib-card-meta">แหล่งภายนอก: {openSourceLine(doc.open)}</div>
+        <div className="vmx-lib-card-meta vmx-lib-card-of"><SourceMark mark={sourceMark({ organization: doc.open.org })} kind={doc.open.kind} /><span><span className="vmx-sr-only">แหล่งภายนอก: </span>{openSourceLine(doc.open)}</span></div>
       ) : (doc.lecturer || doc.attribution || doc.cohort) && (
         <div className="vmx-lib-card-meta">
           {doc.lecturer ? `ผู้สอน: ${doc.lecturer}` : null}
@@ -160,7 +164,7 @@ function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject }) {
           {...intentProps(doc)}
           onClick={() => onOpen(doc)}
         >
-          {busy ? 'กำลังเปิด…' : mode.label}
+          {busy ? 'กำลังเปิด…' : mode.label}{doc.storage_provider === 'external' && <NavIcon name="external" size={16} />}
         </button>
         {/* For a non-PDF the primary button already opens the original,
             so a second button saying the same thing is noise. */}
@@ -194,7 +198,7 @@ function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject }) {
                   </button>;
                 })}
                 {href && <a href={href} target="_blank" rel="noopener noreferrer"
-                  style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>ที่มาใน Google Drive</a>}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44 }}><img src="/brand/google-drive.svg" alt="" width="20" height="20" loading="lazy" decoding="async" />ที่มาใน Google Drive</a>}
               </div>
             </div>;
           })}
@@ -988,6 +992,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
                                 aria-expanded={subjectIsOpen}
                                 onClick={() => toggleSubject(group.year, sg, group.subjects.length)}
                               >
+                                <CourseMark subjectId={sg.subject} size={40} />
                                 <span className="vmx-lib-subject-text">
                                   <span className="vmx-lib-subject-name">{subjectName(sg.subject)}</span>
                                   {(code || sg.semester != null) && (

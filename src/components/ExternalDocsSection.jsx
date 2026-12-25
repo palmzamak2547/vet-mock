@@ -330,6 +330,7 @@ export default function ExternalDocsSection({ user }) {
     const google = provider === 'google';
     const pickButton = google && (
       <button type="button" className="vmx-btn vmx-btn-sm" disabled={picking} onClick={pickFromDrive}>
+        <img src="/brand/google-drive.svg" alt="" width="20" height="20" decoding="async" />
         {picking ? 'กำลังเปิด Google Drive…' : 'เลือกไฟล์จาก Google Drive'}
       </button>
     );

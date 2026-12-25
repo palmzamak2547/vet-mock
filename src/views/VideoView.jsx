@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useEntryState } from '../hooks/useEntryState.js';
 import { subjectText } from '../hooks/utils.js';
 import Caution from '../components/Caution.jsx';
+import CourseMark from '../components/CourseMark.jsx';
+import '../styles-charts.css';
 import { VIDEO_LIBRARY, getVideoId, getPlaylistId, getThumbnail, handleThumbnailError, isPlaylistUrl, isChannelUrl } from '../data/videos.js';
 // Palm audit 2026-05-20 P0: VIDEO_SUMMARIES file is ~2 MB (62k lines of
 // markdown). Importing it statically pulled the whole chunk on every
@@ -821,7 +823,7 @@ function VideoCard({ video, onPlay, onEdit, onDelete, watched }) {
       {/* Hover lift is CSS now, on hover-capable pointers only: the inline
           mouseenter version also fired on touch and left a card lifted. */}
       <button type="button" onClick={onPlay} className="vmx-video-card-open">
-        <ThumbnailWithPlayOverlay video={video} subject={subject} playlist={playlist} isChannel={isChannel} />
+        <ThumbnailWithPlayOverlay video={video} playlist={playlist} isChannel={isChannel} />
         <div className="vmx-video-card-body">
           {(course || isWatched) && <div className="vmx-kicker" style={{ color: subjectText(subject?.color), marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
             {course && <span>{course}</span>}
@@ -848,7 +850,7 @@ function VideoCard({ video, onPlay, onEdit, onDelete, watched }) {
   );
 }
 
-function ThumbnailWithPlayOverlay({ video, subject, playlist, isChannel }) {
+function ThumbnailWithPlayOverlay({ video, playlist, isChannel }) {
   // Single videos use direct YouTube thumbnail; playlists use first-video preview from API
   const playlistId = playlist ? getPlaylistId(video.url) : null;
   const [playlistPreview, previewRef, previewLoading] = usePlaylistPreview(playlistId);
@@ -893,29 +895,14 @@ function ThumbnailWithPlayOverlay({ video, subject, playlist, isChannel }) {
     );
   }
 
-  // Fallback / channel / loading playlist — gradient placeholder
-  // The label sits in white on top of these, and the old gradients ran into
-  // light sand (#e8d4a8) and light sage (#a8c0a8) — 1.46:1 and 1.95:1 at the
-  // pale end, i.e. white text on a pale wash. Same hues, taken down so white
-  // clears 4.5:1 across the whole sweep rather than only at the dark end.
-  const bg = playlist
-    ? 'linear-gradient(135deg, #93454b, #6e5a3a)'
-    : isChannel
-      ? 'linear-gradient(135deg, #4e6b4e, #2f5468)'
-      // The third branch was left on a LIGHT surface while the label above
-      // it stayed `color: white` — 1.06:1, i.e. an invisible caption on
-      // every video whose cover had not loaded yet. Same treatment as its
-      // two siblings: a dark ground so the white label holds.
-      : 'linear-gradient(135deg, #4a4339, #2b2419)';
+  // No cover (a channel, a list still loading, or YouTube out of reach): the course's own picture, so fifty
+  // rows are told apart at a glance, and one line that says what the card holds.
   return (
-    <div ref={previewRef} className="vmx-video-thumb" style={{ aspectRatio: '16/9', background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 4, color: 'white', pointerEvents: 'none', contain: 'layout paint' }}>
-      <div className="vmx-video-thumb-glyph" aria-hidden="true"><NavIcon name="video" size={40} /></div>
-      <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', fontWeight: 600 }}>
-        {playlist ? 'เพลย์ลิสต์' : isChannel ? 'ช่อง' : 'คลิป'}
-      </div>
-      {playlist && previewLoading && (
-        <div className="vmx-video-thumb-loading" style={{ fontSize: 14, marginTop: 4, opacity: 0.85 }}>กำลังโหลดหน้าปก…</div>
-      )}
+    <div ref={previewRef} className="vmx-video-thumb is-bare" style={{ aspectRatio: '16/9', pointerEvents: 'none', contain: 'layout paint' }}>
+      <CourseMark subjectId={video.subject} size={44} />
+      {playlist && previewLoading
+        ? <span className="vmx-video-thumb-loading">กำลังโหลดหน้าปก…</span>
+        : <span>{playlist ? 'เพลย์ลิสต์' : isChannel ? 'ช่อง' : 'คลิป'}</span>}
     </div>
   );
 }

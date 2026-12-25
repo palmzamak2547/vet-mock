@@ -117,6 +117,8 @@ const STUBS = {
   './NavIcon.jsx': 'export default function NavIcon() { return null; }',
   '../components/NavIcon.jsx': 'export default function NavIcon() { return null; }',
   '../components/Caution.jsx': 'export default function Caution() { return null; }',
+  '../components/CourseMark.jsx': 'export default function CourseMark() { return null; }',
+  '../styles-charts.css': '',
   '../components/CloseButton.jsx': 'export default function CloseButton() { return null; }',
   // The source clips' boundary: draws its children.
   './OptionalFeature.jsx': 'export default function OptionalFeature({ children }) { return children; }',
