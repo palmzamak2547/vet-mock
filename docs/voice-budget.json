@@ -2,7 +2,7 @@
   "note": "lint:voice budgets: findings by pattern and group (scripts/voice-patterns.json says what each pattern is and how to rewrite it). A number may only go down. \"files\" is where the findings were when the numbers were last written, so a count that grows can name the file. node scripts/lint-voice.mjs --list prints every finding; --write lowers the numbers after a cleanup.",
   "budget": {
     "long-dash": {
-      "interface": 123,
+      "interface": 95,
       "notes": 1438,
       "questions": 15871,
       "wrapups": 353,
@@ -67,7 +67,7 @@
     "en-ad-word": {
       "interface": 0,
       "changelog": 1,
-      "docs": 12
+      "docs": 9
     },
     "en-essay": {
       "interface": 1,
@@ -89,10 +89,7 @@
       "src/components/QComments.jsx": 1,
       "src/components/TermLinkedRichText.jsx": 2,
       "src/components/TodaysQModal.jsx": 2,
-      "src/components/ToolsFAB.jsx": 1,
       "src/components/VideoNotePanel.jsx": 1,
-      "src/components/lab/DicomViewport.jsx": 6,
-      "src/components/lab/VHSOverlay.jsx": 1,
       "src/data/changelog.js": 109,
       "src/data/notes-85-milk-meat-hygiene.js": 1,
       "src/data/notes-cliapprum.js": 36,
@@ -219,19 +216,16 @@
       "src/views/AdminView.jsx": 2,
       "src/views/AuthView.jsx": 19,
       "src/views/ConfigView.jsx": 5,
-      "src/views/ContributeView.jsx": 10,
-      "src/views/DashboardView.jsx": 4,
+      "src/views/DashboardView.jsx": 1,
       "src/views/FeedbackView.jsx": 1,
       "src/views/GroupDetailView.jsx": 1,
-      "src/views/HomeView.jsx": 6,
+      "src/views/HomeView.jsx": 5,
       "src/views/KnowledgeView.jsx": 4,
       "src/views/LibraryView.jsx": 1,
-      "src/views/MochiView.jsx": 1,
       "src/views/NotesView.jsx": 1,
       "src/views/PdfAnnotateView.jsx": 2,
       "src/views/QuestionManagerView.jsx": 2,
       "src/views/RaceView.jsx": 2,
-      "src/views/ReviewQueueView.jsx": 5,
       "src/views/SRSessionView.jsx": 1,
       "src/views/SubjectSelectView.jsx": 2,
       "src/views/VideoView.jsx": 6
@@ -500,8 +494,6 @@
       "docs/CONTINUOUS-IMPROVEMENT.md": 3,
       "docs/ENV.md": 3,
       "docs/GITFLOW.md": 2,
-      "docs/history/LAUNCH_READINESS.md": 2,
-      "docs/PROJECT_KNOWLEDGE_BASE.md": 1,
       "docs/veterinary-atlas-pilot.md": 1,
       "src/data/changelog.js": 1
     },

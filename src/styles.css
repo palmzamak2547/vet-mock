@@ -4111,7 +4111,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   .vmx-fade-in-up,
   .vmx-pop-in { animation: none; }
   .vmx-lib-card { transition: none; }
-  .vmx-lab-skeleton { animation: none !important; }
   .vmx-skeleton { background: var(--clr-surface-2); }
 }
 
@@ -4265,17 +4264,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
    the hit area (labels already wrap them). */
 input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-color: var(--clr-sage); flex-shrink: 0; }
 :where(label):has(> input[type="checkbox"], > input[type="radio"]) { min-height: var(--touch-min, 44px); }
-
-/* Keep the DICOM dialogs inside both legacy mobile viewports and modern
-   dynamic viewports. Separate declarations preserve the Safari fallback. */
-.vmx-lab-shortcuts-dialog {
-  max-height: 85vh;
-  max-height: 85dvh;
-}
-.vmx-dicom-tags-dialog {
-  max-height: calc(100vh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-}
 
 /* ─── Instant feedback (โหมดฝึก — เฉลยทันทีหลังตอบ, v5.29) ───────
    Appended last so the verdict colors win the cascade over

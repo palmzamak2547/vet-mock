@@ -1,0 +1,154 @@
+/* ============================================================
+   styles-film-desk.css: a DICOM file on the light box (FilmDesk.jsx), the marks a student measures with
+   (FilmMarks.jsx, FilmScale.jsx) and what the file says (FileFacts.jsx). The room itself, its bar and its panel
+   are in styles-film.css. Loaded when the first file is opened.
+   ============================================================ */
+.vmx-film-desk {
+  --desk-mark: rgb(255 214 102);
+  --desk-ruler: rgb(142 205 255);
+}
+
+/* ─── The films ─── */
+.vmx-desk-films { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+.vmx-desk-pane { position: relative; grid-area: 2 / 1; min-width: 0; min-height: 0; visibility: hidden; }
+.vmx-desk-pane[data-shown] { visibility: visible; }
+.vmx-desk-pane > .vmx-film-box { height: 100%; }
+.vmx-desk-pane canvas:not(.vmx-desk-glass) { opacity: 0; transition: opacity var(--dur) var(--ease-out); }
+.vmx-desk-pane canvas[data-ready] { opacity: 1; }
+.vmx-desk-pane[data-tool="measure"] .vmx-film-stage { cursor: crosshair; }
+.vmx-desk-pane[data-tool="light"] .vmx-film-stage { cursor: ns-resize; }
+/* With the keyboard, Enter marks the middle of the window: it shows where that is. */
+.vmx-desk-pane[data-tool="measure"] .vmx-film-stage:focus-visible::after {
+  content: ""; position: absolute; inset: calc(50% - 15px) auto auto calc(50% - 15px); width: 30px; height: 30px; pointer-events: none;
+  background: linear-gradient(var(--desk-mark), var(--desk-mark)) center / 30px 2px no-repeat, linear-gradient(var(--desk-mark), var(--desk-mark)) center / 2px 30px no-repeat;
+}
+.vmx-desk-wait { position: absolute; inset: 40% 0 auto; margin: 0; text-align: center; color: var(--film-ink-soft); }
+
+.vmx-desk-switch { display: flex; gap: var(--space-2); padding: 0 var(--space-3) var(--space-2); }
+.vmx-desk-switch button {
+  flex: 0 1 auto; min-width: 44px; min-height: 44px; padding: 0 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border: 1px solid rgb(255 255 255 / .24); border-radius: var(--r-pill); background: none; color: var(--film-ink); font: inherit; font-size: var(--text-sm); cursor: pointer;
+}
+.vmx-desk-switch button[aria-pressed="true"] { background: var(--film-ink); border-color: var(--film-ink); color: var(--film-dark); }
+.vmx-desk-switch .vmx-desk-link { flex: none; display: grid; place-items: center; margin-left: auto; padding: 0; }
+
+/* The magnifier over a point that is held. */
+.vmx-desk-glass {
+  position: absolute; left: var(--space-3); top: var(--space-3); width: 120px; height: 120px; border-radius: 50%; border: 2px solid var(--film-ink); pointer-events: none;
+  visibility: hidden; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); background: black;
+  -webkit-mask: radial-gradient(circle, transparent 1.5px, black 2px); mask: radial-gradient(circle, transparent 1.5px, black 2px);
+}
+.vmx-desk-glass[data-right] { left: auto; right: var(--space-3); }
+.vmx-desk-glass[data-on] { visibility: visible; opacity: 1; }
+
+.vmx-desk-mark { color: var(--desk-mark); }
+.vmx-desk-mark[data-back] { opacity: .4; }
+.vmx-desk-mark[data-back] text { display: none; }
+.vmx-desk-ruler { color: var(--desk-ruler); }
+.vmx-film-over .vmx-desk-dot { fill: currentColor; stroke: black; stroke-width: 1.5; }
+.vmx-film-over .vmx-desk-dot[data-ruler] { fill: var(--desk-ruler); }
+.vmx-film-over .vmx-desk-dot[data-held] { fill: none; stroke: currentColor; }
+.vmx-desk-mark text { paint-order: stroke; stroke: black; stroke-width: 4px; stroke-linejoin: round; }
+
+/* ─── What the hand works with ─── */
+.vmx-film-room .vmx-desk-panel { display: flex; flex-direction: column; max-height: 56dvh; padding: 0 0 env(safe-area-inset-bottom); overflow: hidden; }
+.vmx-film-room .vmx-desk-panel > * { max-width: none; margin-inline: 0; }
+.vmx-desk-part { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-4) calc(var(--space-4) + env(safe-area-inset-right)) var(--space-1) calc(var(--space-4) + env(safe-area-inset-left)); }
+.vmx-desk-part .vmx-film-story { padding-right: 0; }
+.vmx-desk-who { margin: 0 0 var(--space-1); font-weight: 600; line-height: 1.6; }
+.vmx-desk-goals { margin: 0; padding-left: 20px; font-size: var(--text-sm); line-height: 1.65; color: var(--clr-ink-soft); }
+.vmx-desk-tools { display: flex; flex: none; padding: var(--space-1) var(--space-1); }
+.vmx-desk-tools button {
+  flex: 1 1 auto; display: grid; justify-items: center; align-content: center; gap: 1px; min-width: 44px; min-height: 58px; padding: 4px 2px; border: 0; border-radius: var(--r-md);
+  background: none; color: var(--clr-ink-soft); font: inherit; font-size: 14px; line-height: 1.4; cursor: pointer;
+}
+.vmx-desk-tools button[aria-pressed="true"] { background: var(--clr-surface-2); color: var(--clr-ink); font-weight: 600; }
+
+.vmx-desk-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.vmx-desk-chips button {
+  min-height: 44px; padding: 0 14px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: none; color: var(--clr-ink); font: inherit; font-size: var(--text-sm); cursor: pointer;
+}
+.vmx-desk-chips button[aria-pressed="true"] { background: var(--clr-ink); border-color: var(--clr-ink); color: var(--clr-surface); }
+.vmx-desk-slides { display: grid; grid-template-columns: 1fr 1fr 44px; align-items: end; gap: 0 var(--space-4); margin-top: var(--space-2); }
+.vmx-desk-slides label { display: grid; font-size: var(--text-sm); color: var(--clr-ink-soft); }
+.vmx-desk-slides input { width: 100%; height: 36px; margin: 0; accent-color: var(--clr-sage); touch-action: pan-y; }
+.vmx-desk-slides button { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid var(--clr-border); border-radius: 50%; background: none; color: var(--clr-ink); cursor: pointer; }
+.vmx-desk-slides button[aria-pressed="true"] { background: var(--clr-ink); border-color: var(--clr-ink); color: var(--clr-surface); }
+
+.vmx-desk-steps { display: flex; align-items: center; min-height: 44px; }
+.vmx-desk-dots { flex: 1; display: flex; gap: 6px; }
+.vmx-desk-dots i { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--clr-border); font: 600 14px/1 var(--vmx-sans); color: var(--clr-ink-soft); }
+.vmx-desk-dots i[data-on="now"] { border-color: var(--clr-ink); background: var(--clr-ink); color: var(--clr-surface); }
+.vmx-desk-dots i[data-on="done"] { border-color: transparent; background: var(--clr-surface-2); color: var(--clr-ink); }
+.vmx-desk-steps > button { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--clr-ink); cursor: pointer; }
+.vmx-desk-steps > button:disabled { opacity: .35; cursor: default; }
+.vmx-desk-step { margin: var(--space-1) 0 var(--space-2); font-size: var(--text-md); font-weight: 600; line-height: 1.55; }
+.vmx-desk-big { flex: 1; font-size: var(--text-2xl); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.vmx-desk-note { margin: var(--space-2) 0; font-size: var(--text-sm); line-height: 1.6; color: var(--clr-ink-soft); }
+.vmx-desk-note[data-care] { color: var(--clr-gold-text); }
+.vmx-desk-note a { color: inherit; }
+
+/* A row for each value on one line: the band is what is normal, the tick what values are held against. */
+.vmx-desk-scale { margin: var(--space-2) 0 0; }
+.vmx-desk-scale p { display: grid; grid-template-columns: auto minmax(0, 1fr) 48px; align-items: center; gap: var(--space-3); margin: 0; min-height: 30px; line-height: 1.4; }
+.vmx-desk-scale p > span { min-width: 32px; font-size: var(--text-sm); color: var(--clr-ink-soft); }
+.vmx-desk-scale p > b { font-size: var(--text-lg); text-align: right; font-variant-numeric: tabular-nums; }
+.vmx-desk-scale i { position: relative; display: block; height: 10px; border-radius: 5px; background: var(--clr-surface-2); font-style: normal; }
+.vmx-desk-scale u { position: absolute; inset-block: 0; border-radius: 5px; background: var(--chart-right); opacity: .45; }
+.vmx-desk-scale s { position: absolute; inset-block: -5px; width: 2px; margin-left: -1px; background: var(--clr-ink-soft); }
+.vmx-desk-scale em { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--clr-ink); box-shadow: 0 0 0 2px var(--clr-surface); }
+.vmx-desk-scale .vmx-desk-axis { min-height: 20px; }
+.vmx-desk-axis i { height: 20px; background: none; }
+.vmx-desk-axis small { position: absolute; top: 0; transform: translateX(-50%); font-size: 14px; line-height: 20px; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+
+.vmx-desk-choice .vmx-desk-chips { text-transform: capitalize; }
+.vmx-desk-choice { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
+.vmx-desk-count { display: flex; align-items: center; font-size: var(--text-sm); }
+.vmx-desk-count b { min-width: 52px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.vmx-desk-count button { width: 44px; height: 44px; padding: 0; border: 1px solid var(--clr-border); border-radius: 50%; background: none; color: var(--clr-ink); font: 400 22px/1 var(--vmx-sans); cursor: pointer; }
+.vmx-desk-count button:disabled { opacity: .35; cursor: default; }
+.vmx-desk-keep { flex: 1; }
+.vmx-desk-keep button { min-height: 44px; padding: 0 16px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: none; color: var(--clr-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.vmx-desk-keep button:disabled { color: var(--clr-sage-text); cursor: default; }
+.vmx-desk-problem { margin: 0; padding: var(--space-2) var(--space-4) 0; font-size: var(--text-sm); line-height: 1.6; color: var(--clr-rose-text); }
+.vmx-desk-part > .vmx-desk-problem { padding-inline: 0; }
+
+@media (min-width: 900px), (orientation: landscape) and (max-height: 480px) {
+  .vmx-film-room .vmx-desk-panel { max-height: none; }
+  .vmx-desk-panel > .vmx-desk-tools { order: -1; padding: var(--space-3) var(--space-2) var(--space-1); }
+}
+/* Side by side where there is room for two; the one the tools work on has a line round it. */
+@media (min-width: 900px) {
+  .vmx-film-desk[data-two] .vmx-desk-films { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4px; }
+  .vmx-desk-films > .vmx-desk-switch { grid-column: 1 / -1; padding: var(--space-2) var(--space-3); }
+  .vmx-film-desk[data-two] .vmx-desk-pane { grid-area: auto; grid-row: 2; visibility: visible; }
+  .vmx-film-desk[data-two] .vmx-desk-pane[data-shown]::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--film-ink); pointer-events: none; }
+}
+
+/* ─── What the file says ─── */
+.vmx-facts { display: flex; flex-direction: column; gap: var(--space-3); max-width: 560px; max-height: min(86dvh, 760px); padding: var(--space-4); overflow: hidden; }
+/* A long list is read on solid ground: the glass of the other dialogs lets the film show through it. */
+.vmx-facts[role][aria-modal][data-vmx-modal] { background: var(--clr-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.vmx-facts-overlay { z-index: var(--z-overlay); }
+.vmx-facts-head { display: flex; align-items: center; justify-content: space-between; }
+.vmx-facts-head h2 { margin: 0; font-size: var(--text-lg); line-height: 1.45; }
+.vmx-facts > p { margin: 0; }
+.vmx-facts-care { display: grid; justify-items: start; gap: var(--space-2); }
+.vmx-facts-care p { margin: 0; font-size: var(--text-sm); line-height: 1.55; overflow-wrap: anywhere; }
+.vmx-facts-care[data-personal] > p:first-child { font-size: var(--text-md); font-weight: 600; }
+.vmx-facts-care small { font-size: var(--text-sm); line-height: 1.55; color: var(--clr-ink-soft); }
+.vmx-facts-find { display: flex; gap: var(--space-2); }
+.vmx-facts-find input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface); color: var(--clr-ink); font: inherit; font-size: 16px; }
+.vmx-facts-find button { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: none; color: var(--clr-ink); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.vmx-facts-find button[aria-pressed="true"] { background: var(--clr-ink); border-color: var(--clr-ink); color: var(--clr-surface); }
+.vmx-facts-list { flex: 1; min-height: 120px; margin: 0; overflow-y: auto; overscroll-behavior: contain; }
+.vmx-facts-list > div { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 13fr); gap: var(--space-3); padding: 8px 2px; border-top: 1px solid var(--clr-border); font-size: var(--text-sm); line-height: 1.5; }
+.vmx-facts-list dt { overflow-wrap: anywhere; }
+.vmx-facts-list dt small { display: block; font-size: 14px; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-facts-list dd { margin: 0; overflow-wrap: anywhere; color: var(--clr-ink-soft); }
+.vmx-facts-list > [data-personal] dd { color: var(--clr-rose-text); font-weight: 600; }
+
+/* A phone on its side: the whole sheet scrolls, or the list would have one row to itself. */
+@media (max-height: 480px) { .vmx-facts { overflow-y: auto; } .vmx-facts-list { flex: none; overflow: visible; } }
+
+@media (prefers-reduced-motion: reduce) { .vmx-desk-pane canvas:not(.vmx-desk-glass), .vmx-desk-glass { transition: none; } }

@@ -436,7 +436,7 @@ test.describe('connected study experience', () => {
 
     // The upload smoke is deliberately local-only. Stub the optional public
     // case catalogue so a third-party CORS/network wobble cannot masquerade
-    // as a Cornerstone regression (especially in parallel WebKit runs).
+    // as a fault of the film reader (especially in parallel WebKit runs).
     await page.route(/\/rest\/v1\/imaging_cases(?:\?|$)/, async (route) => {
       const corsHeaders = {
         'access-control-allow-origin': '*',
@@ -483,33 +483,24 @@ test.describe('connected study experience', () => {
         buffer: minimalDicomFixture(),
       },
     ]);
-    await expect(page.getByText(/2 × 2 pixels/).first()).toBeVisible({ timeout: 30_000 });
-    await expect(page.locator('.vmx-lab-shell canvas')).toHaveCount(2, { timeout: 30_000 });
-    await expect(page.locator('.vmx-lab-shell canvas').first()).toBeVisible();
+    const desk = page.getByRole('dialog', { name: /vetmock-e2e-a\.dcm/ });
+    await expect(desk.getByText('2 × 2 พิกเซล')).toBeVisible({ timeout: 30_000 });
+    await expect(desk.locator('canvas[data-ready]')).toHaveCount(2, { timeout: 30_000 });
     expect(
-      await visibleViewportEscapes(page, '.vmx-lab-shell'),
-      'the decoded Practical viewer must fit a 320px phone without silent clipping',
+      await visibleViewportEscapes(page, '.vmx-film-desk'),
+      'the DICOM light box must fit a 320px phone without silent clipping',
     ).toEqual([]);
 
-    await page.getByRole('button', { name: 'Keyboard shortcuts (?)' }).first().click();
-    await expect(page.getByRole('dialog', { name: /Keyboard shortcuts/ })).toBeVisible();
+    await desk.getByRole('button', { name: 'ข้อมูลในไฟล์' }).click();
+    const facts = page.getByRole('dialog', { name: 'ข้อมูลในไฟล์' });
+    await expect(facts.getByText('มีข้อมูลระบุตัวเจ้าของหรือสัตว์ 6 ช่อง')).toBeVisible();
     expect(
-      await visibleViewportEscapes(page, '.vmx-lab-shell'),
-      'the Practical shortcuts dialog must fit a 320px phone',
+      await visibleViewportEscapes(page, '.vmx-facts'),
+      'the list of what the file says must fit a 320px phone',
     ).toEqual([]);
-    await page.getByRole('button', { name: 'Close keyboard shortcuts' }).click();
-
-    await page.getByRole('button', { name: 'Info', exact: true }).first().click();
-    await expect(page.getByRole('dialog', { name: 'DICOM Tag Inspector' })).toBeVisible();
-    await expect(page.getByText('6 PII tag(s) present (un-anonymized)')).toBeVisible();
-    expect(
-      await visibleViewportEscapes(page, '.vmx-lab-shell'),
-      'the DICOM tag inspector must fit a 320px phone',
-    ).toEqual([]);
-    await page.getByRole('button', { name: 'Close DICOM Tag Inspector' }).click();
 
     const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Anonymize', exact: true }).first().click();
+    await facts.getByRole('button', { name: 'บันทึกสำเนาที่ลบแล้ว' }).click();
     const download = await downloadPromise;
     const downloadedPath = await download.path();
     const anonymized = dicomParser.parseDicom(new Uint8Array(await readFile(downloadedPath)));
@@ -523,6 +514,9 @@ test.describe('connected study experience', () => {
     ]) {
       expect((anonymized.string(tag) || '').trim(), `${tag} must be blank in the downloaded copy`).toBe('');
     }
+    await facts.getByRole('button', { name: 'ปิด', exact: true }).click();
+    await desk.getByRole('button', { name: 'ปิดฟิล์ม' }).click();
+    await expect(desk).toHaveCount(0);
     expect(pageErrors).toEqual([]);
 
     await page.locator('.vmx-header').getByRole('button', { name: 'หน้าแรก', exact: true }).click();
