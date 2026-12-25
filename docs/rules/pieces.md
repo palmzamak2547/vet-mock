@@ -19,6 +19,7 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 | A place to go: a line icon over its name | `src/components/HomeTile.jsx` (the menu and the quick places on Home) | What the place holds is said to a screen reader and on hover, never printed under it |
 | The run and the last seven days, small | `src/components/WeekGlance.jsx` | Once on a page. The large one is `WeekColumns` |
 | A course's picture, small and round | `src/components/CourseMark.jsx` | |
+| A radiograph to move and bring closer under the finger, with marks on it | `src/components/film/FilmStage.jsx` (`src/hooks/useFilmView.js`, the sums in `src/lib/film/view.js`) | Marks are drawn in the film's own pixels and stay sharp at every distance |
 | A picture to choose and frame | `src/components/PhotoSheet.jsx`, the sums in `src/lib/crop-frame.js` | |
 | A part of the page that may fail to load | `src/components/OptionalFeature.jsx` with `lazyWithRetry` (`src/lib/lazy-retry.js`) | A bare `lazy()` is refused by `tests/unit/lazy-guard.test.mjs` |
 | A question or a notice that needs an answer | `confirmDialog`, `alertDialog` (`src/lib/dialog.js`) | Dialogs of your own use `src/hooks/useModalFocus.js` |

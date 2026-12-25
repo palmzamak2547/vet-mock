@@ -38,6 +38,7 @@ is. A deck figure is never drawn wider than its own pixels or taller than 80% of
 | Deck figure under a note section | `public/figures/<subject>/<topic>/p<page>-<n>.webp` | `src/data/slide-images.generated.js`, written by `scripts/extract-slide-figures.mjs` | `slide` |
 | A page's own picture inside those folders | `public/images/landing/` | a path written out whole in `src/`, `vca/src/`, a page at the root or a static page under `public/` (the blog) | `page` |
 | The slide under a revealed answer | R2 bucket `vetmock-evidence`, never in this repository | `src/data/evidence/<subject>.generated.js` (`docs/ANSWER-EVIDENCE.md`) | no |
+| A film of the Practical Imaging Lab, and its square for the wall | `public/figures/film/<id>.webp`, `<id>-s.webp` | `src/data/film-cases.js`, cut by `scripts/film-picture.mjs` from a paper whose licence allows it (`tests/unit/film-cases.test.mjs`) | no |
 | Course covers, plates, share-card art | `public/subject-art/`, `public/art/`, `public/panic-art/`, `public/og/` | `src/data/subject-covers.js`, `src/data/art.js`, `src/data/panic-cards.js`; `lint:art`, `lint:og` | no |
 | 3D specimens | `public/atlas/` | `src/data/atlas-assets.generated.js` (`lint:atlas`) | no |
 | Mochi | `public/motion/poses/` (`lint:mochi`), `public/motion/assets/mochi.png` | `src/data/mochi-poses.generated.js` | no |

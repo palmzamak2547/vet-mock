@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { thaiError } from '../../lib/errors.js';
 import { reportFailure } from '../../lib/report-failure.js';
+import NavIcon from '../NavIcon.jsx';
 
 // DICOM Modality (0008,0060) values map into 5 user-facing buckets.
 // X-ray rolls up DX/CR/RG/RF/MG/PX since to a vet student they're
@@ -183,8 +184,8 @@ export default function CaseLibrary({ onOpenCase, onBack }) {
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-        <h2 style={{ fontSize: '1.15rem', margin: 0 }}>Case library</h2>
-        <button onClick={onBack} className="vmx-btn vmx-btn-ghost vmx-btn-sm">← back to drag-drop</button>
+        <h2 style={{ fontSize: '1.15rem', margin: 0 }}>คลังเคสของคณะ</h2>
+        <button onClick={onBack} className="vmx-btn vmx-btn-ghost vmx-btn-sm">กลับไปห้องฟิล์ม</button>
       </div>
 
       {loading && (
@@ -225,11 +226,8 @@ export default function CaseLibrary({ onOpenCase, onBack }) {
 
       {!loading && !error && cases.length === 0 && (
         <div style={emptyStyle}>
-          <div style={{ fontSize: '2rem', marginBottom: 8 }}>📭</div>
-          <div>ยังไม่มี public case ในระบบ</div>
-          <div style={{ fontSize: '14px', marginTop: 12, color: '#888', lineHeight: 1.5 }}>
-            เคสจะทยอยเพิ่มหลังตรวจ anonymization และสิทธิ์การใช้งานเรียบร้อยแล้ว
-          </div>
+          <NavIcon name="scan" size={36} />
+          <div>ยังไม่มีเคสเผยแพร่</div>
         </div>
       )}
 
@@ -240,13 +238,8 @@ export default function CaseLibrary({ onOpenCase, onBack }) {
         if (filtered.length === 0) {
           return (
             <div style={emptyModalityStyle}>
-              <div style={{ fontSize: '2rem', marginBottom: 6 }}>📭</div>
-              <div>ยังไม่มี <strong>{modalityShortLabel(modalityFilter)}</strong> case ใน library</div>
-              <div style={{ fontSize: '14px', color: '#888', marginTop: 6 }}>
-                {modalityFilter === 'xray'
-                  ? 'ควรมี X-ray cases ใน library, ลอง refresh อีกครั้ง'
-                  : `${modalityShortLabel(modalityFilter)} cases จะเพิ่มในเซสชันถัดไป (ขึ้นกับ CC dataset ที่หาเจอ + CUVET path)`}
-              </div>
+              <NavIcon name="scan" size={36} />
+              <div>{`ยังไม่มีเคส ${modalityShortLabel(modalityFilter)} ในคลัง`}</div>
             </div>
           );
         }
@@ -418,7 +411,7 @@ const openErrorStyle = {
 const emptyStyle = {
   padding: 36,
   textAlign: 'center',
-  color: '#666',
+  color: 'var(--clr-ink-soft)',
   background: 'var(--clr-surface-2)',
   border: '1px dashed var(--clr-border)',
   borderRadius: 8,
@@ -496,7 +489,7 @@ const tabBtnEmptyStyle = {
 const emptyModalityStyle = {
   padding: 36,
   textAlign: 'center',
-  color: '#666',
+  color: 'var(--clr-ink-soft)',
   background: 'var(--clr-surface-2)',
   border: '1px dashed var(--clr-border)',
   borderRadius: 8,
