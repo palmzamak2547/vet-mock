@@ -179,15 +179,17 @@ test('nothing of the question shows under or beside the row of buttons', async (
   await openEssays(page);
   for (const where of [0.4, 1]) {
     await page.evaluate((share) => window.scrollTo(0, document.documentElement.scrollHeight * share), where);
-    const leaks = await page.evaluate(() => {
+    const found = await page.evaluate(() => {
       const row = document.querySelector('.vmx-exam-actions');
-      const top = row.getBoundingClientRect().top;
-      const wide = document.documentElement.clientWidth; // without the scroll bar a computer draws beside the page
+      const box = row.getBoundingClientRect();
+      const wide = document.documentElement.clientWidth;
       const out = [];
-      for (let y = Math.ceil(top) + 2; y < innerHeight; y += 6) for (const x of [2, 12, wide / 2, wide - 12, wide - 2]) if (!row.contains(document.elementFromPoint(x, y))) out.push([Math.round(x), y]);
-      return out;
+      // The right edge is read from the box alone: Firefox lays its scroll bar over the last 12 px, and a point there finds the bar.
+      for (let y = Math.ceil(box.top) + 2; y < innerHeight; y += 6) for (const x of [2, 12, wide / 2, wide - 24]) if (!row.contains(document.elementFromPoint(x, y))) out.push([Math.round(x), y]);
+      return { leaks: out, sides: [Math.round(box.left), Math.round(wide - box.right)] };
     });
-    expect(leaks, 'points of the page showing round the buttons').toEqual([]);
+    expect(found.sides, 'px between the row and the left and right edge of the screen').toEqual([0, 0]);
+    expect(found.leaks, 'points of the page showing round the buttons').toEqual([]);
   }
 });
 
