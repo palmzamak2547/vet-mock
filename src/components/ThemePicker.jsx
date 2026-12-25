@@ -60,7 +60,7 @@ const PALETTES = [
 // Each language is named in its own language and marked with it, so the page's translation leaves
 // both names as they are and a reader of either finds theirs.
 const LANGUAGES = [{ id: 'th', name: 'ไทย' }, { id: 'en', name: 'English' }];
-const HEAD = { fontSize: 14, color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.06em', fontFamily: 'var(--vmx-mono)', marginBottom: 6 };
+const HEAD = { fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)', marginBottom: 6 };
 const GLASS_HEAD = { fontSize: 14, fontWeight: 600, color: 'var(--clr-ink-soft)', lineHeight: 1.2, letterSpacing: 0, marginBottom: 6 };
 const APPEARANCE_LABEL = 'ตั้งค่าหน้าตาแอป';
 const DESIGNS = [{ id: 'glass', label: 'ดีไซน์ใหม่' }, { id: 'classic', label: 'ดีไซน์เดิม' }];

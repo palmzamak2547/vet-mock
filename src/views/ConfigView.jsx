@@ -450,9 +450,8 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
         }}>
           <div style={{
             fontSize: 14,
-            fontFamily: 'var(--vmx-mono)',
+            fontFamily: 'var(--vmx-sans)',
             color: 'var(--clr-sage-text)',
-            textTransform: 'uppercase',
             letterSpacing: '0.08em',
             marginBottom: 8,
             fontWeight: 700,

@@ -63,7 +63,7 @@ body.vmx-reading .vmx-main { max-width: 100%; }
   border: 1px solid transparent; border-radius: 50%; background: var(--ink) content-box;
 }
 .vmx-pdf-swatch[data-tip="highlighter"] { border-radius: 14px; }
-.vmx-pdf-zoom { min-width: 52px; flex-shrink: 0; font-family: var(--vmx-mono); }
+.vmx-pdf-zoom { min-width: 52px; flex-shrink: 0; font-family: var(--vmx-sans); }
 
 /* What belongs to the tool in hand, and the menu: panes over the page, which does not move for them. */
 .vmx-pdf-pane {
@@ -106,7 +106,7 @@ body.vmx-reading .vmx-main { max-width: 100%; }
 }
 .vmx-pdf-page-note.is-error { pointer-events: auto; }
 /* A page's number stands under it, beside the pen mark of a page that was written on: over the page it hid a slide's corner. */
-.vmx-pdf-page-number { position: absolute; top: 100%; right: 2px; display: flex; align-items: center; gap: 4px; height: 14px; pointer-events: none; color: var(--clr-ink-soft); font: 11px/14px var(--vmx-mono); }
+.vmx-pdf-page-number { position: absolute; top: 100%; right: 2px; display: flex; align-items: center; gap: 4px; height: 14px; pointer-events: none; color: var(--clr-ink-soft); font: 11px/14px var(--vmx-sans); }
 
 .vmx-pdf-pager {
   position: absolute; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 2; transform: translateX(-50%);
@@ -140,7 +140,7 @@ body.vmx-reading .vmx-main { max-width: 100%; }
 .vmx-pdf-thumb-sheet { position: relative; display: block; width: 100%; aspect-ratio: var(--shape); border-radius: 2px; background: white; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
 .vmx-pdf-thumb-sheet canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
 .vmx-pdf-thumb-inked { position: absolute; top: 4px; right: 4px; box-sizing: border-box; width: 12px; height: 12px; border: 1.5px solid white; border-radius: 50%; background: var(--clr-gold); }
-.vmx-pdf-thumb-number { font: 12px/1.4 var(--vmx-mono); }
+.vmx-pdf-thumb-number { font: 12px/1.4 var(--vmx-sans); }
 .vmx-pdf-thumb[aria-current="page"] .vmx-pdf-thumb-number { font-weight: 700; }
 @media (max-width: 640px), (max-height: 500px) {
   /* A drawer over the pages: beside them it left a slide half its width. */

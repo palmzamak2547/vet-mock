@@ -48,7 +48,7 @@ html.lp-active { background: var(--clr-bg); }
   /* type */
   --lp-display: 'Fraunces', 'lp-serif-thai', 'Sarabun', 'IBM Plex Sans Thai', serif;
   --lp-sans: 'Sarabun', 'IBM Plex Sans Thai', system-ui, sans-serif;
-  --lp-mono: var(--vmx-mono);
+  --lp-mono: var(--vmx-sans);
   /* layout */
   --lp-gutter: clamp(16px, 4vw, 40px);
   --lp-max: 1240px;

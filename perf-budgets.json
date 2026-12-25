@@ -23,8 +23,8 @@
           "budget": 230100
         },
         "css": {
-          "measured": 50635,
-          "budget": 52200
+          "measured": 50329,
+          "budget": 51900
         }
       },
       "atlas": {
@@ -33,12 +33,12 @@
           "atlas.html"
         ],
         "js": {
-          "measured": 79008,
-          "budget": 81400
+          "measured": 78775,
+          "budget": 81200
         },
         "css": {
-          "measured": 52746,
-          "budget": 54400
+          "measured": 48497,
+          "budget": 50000
         }
       },
       "atlasLabels": {
@@ -78,8 +78,8 @@
         ],
         "after": "firstLoad",
         "js": {
-          "measured": 150102,
-          "budget": 154700
+          "measured": 148637,
+          "budget": 153100
         },
         "css": {
           "measured": 0,
@@ -108,8 +108,8 @@
         ],
         "after": "firstLoad",
         "js": {
-          "measured": 41998,
-          "budget": 43300
+          "measured": 36456,
+          "budget": 37600
         },
         "css": {
           "measured": 0,
@@ -143,8 +143,8 @@
         ],
         "after": "firstLoad",
         "js": {
-          "measured": 168555,
-          "budget": 173700
+          "measured": 165242,
+          "budget": 170200
         },
         "css": {
           "measured": 12076,

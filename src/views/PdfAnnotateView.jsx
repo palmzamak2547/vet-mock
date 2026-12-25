@@ -2759,7 +2759,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
               onChange={(e) => setSize(parseInt(e.target.value, 10))}
               style={{ flex: 1, minWidth: 80 }}
             />
-            <span style={{ fontFamily: 'var(--vmx-mono)', minWidth: 18, textAlign: 'right' }}>{size}</span>
+            <span style={{ fontFamily: 'var(--vmx-sans)', minWidth: 18, textAlign: 'right' }}>{size}</span>
           </label>
         </div>
       )}
@@ -2982,7 +2982,7 @@ function SyncBadge({ state }) {
       role="status"
       aria-live="polite"
       title={state.reason || undefined}
-      style={{ fontSize: 11, color: tone, fontFamily: 'var(--vmx-mono)', whiteSpace: 'nowrap' }}
+      style={{ fontSize: 11, color: tone, fontFamily: 'var(--vmx-sans)', whiteSpace: 'nowrap' }}
     >{label}</span>
   );
 }

@@ -5,7 +5,7 @@
 .vmx-mochi-heading p, .vmx-mochi-player-heading p { color: var(--clr-ink-soft); margin: 0; line-height: 1.7; }
 .vmx-mochi-groups { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .vmx-mochi-groups button { min-height: 44px; display: flex; gap: 10px; align-items: center; padding: 8px 14px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface); color: var(--clr-ink); font: inherit; font-size: 14px; cursor: pointer; }
-.vmx-mochi-groups button span { font-family: var(--vmx-mono); font-size: 14px; }
+.vmx-mochi-groups button span { font-family: var(--vmx-sans); font-size: 14px; }
 .vmx-mochi-groups button[aria-pressed=true] { background: var(--clr-sage); color: var(--clr-sage-on); border-color: var(--clr-sage); }
 .vmx-mochi-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 24px; }
 .vmx-mochi-player { min-width: 0; border: 1px solid var(--clr-border); border-radius: var(--r-xl); background: var(--clr-surface); overflow: hidden; }
@@ -23,7 +23,7 @@
 .vmx-mochi-choices button[aria-pressed=true] { background: var(--clr-surface); border-color: var(--clr-sage); }
 .vmx-mochi-choices strong { display: block; font-size: 14px; line-height: 1.5; font-weight: 500; }
 .vmx-mochi-choices button span span { display: block; font-size: 14px; color: var(--clr-ink-soft); margin-top: 2px; }
-.vmx-mochi-choice-number { font: 11px var(--vmx-mono); color: var(--clr-ink-soft); }
+.vmx-mochi-choice-number { font: 11px var(--vmx-sans); color: var(--clr-ink-soft); }
 .vmx-mochi-page button:focus-visible, .vmx-mochi-page select:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
 .vmx-mochi-page > .vmx-study-break { max-width: none; margin-bottom: var(--space-4); }
 .vmx-mochi-rest-portrait { float: right; object-fit: contain; margin-left: var(--space-3); }

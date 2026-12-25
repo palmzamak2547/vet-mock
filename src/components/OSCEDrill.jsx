@@ -145,7 +145,7 @@ export default function OSCEDrill({ onClose }) {
     <div className="vmx-modal-overlay" onClick={onClose}>
       <div ref={dialogRef} className="vmx-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 640, maxHeight: 'min(90vh, calc(100dvh - 24px))', overflowY: 'auto' }} role="dialog" aria-modal="true" aria-labelledby="vmx-osce-title" tabIndex={-1} data-vmx-modal="true">
         <div style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 11, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>OSCE Drill</div>
+          <div style={{ fontSize: 11, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>OSCE Drill</div>
           <h2 id="vmx-osce-title" style={{ margin: '4px 0 0', fontSize: 22 }}>ฝึก station จับเวลา + checklist</h2>
         </div>
 
@@ -176,7 +176,7 @@ export default function OSCEDrill({ onClose }) {
           <>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
               <button type="button" onClick={() => pickStation(null)} className="vmx-btn vmx-btn-ghost vmx-btn-sm">← เปลี่ยน station</button>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontFamily: 'var(--vmx-mono)', fontSize: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontFamily: 'var(--vmx-sans)', fontSize: 14 }}>
                 <span>⏱ {fmtMs(elapsed)}</span>
                 <span style={{ color: 'var(--clr-ink-soft)' }}>/ {station.minutes}:00,</span>
                 <span style={{ fontWeight: 700 }}>{liveScore}%</span>
@@ -225,7 +225,7 @@ export default function OSCEDrill({ onClose }) {
                       <span style={{ flex: 1, fontSize: 14, lineHeight: 1.5, textDecoration: isChecked ? 'line-through' : 'none', color: isChecked ? 'var(--clr-ink-soft)' : 'var(--clr-ink)' }}>
                         {it.text}
                       </span>
-                      {critical && <span title="critical step — must hit" style={{ fontSize: 11, padding: '2px 6px', borderRadius: 999, background: 'var(--clr-gold, #b88940)', color: '#fff', fontFamily: 'var(--vmx-mono)', flexShrink: 0 }}>★ critical</span>}
+                      {critical && <span title="critical step — must hit" style={{ fontSize: 11, padding: '2px 6px', borderRadius: 999, background: 'var(--clr-gold, #b88940)', color: '#fff', fontFamily: 'var(--vmx-sans)', flexShrink: 0 }}>★ critical</span>}
                     </label>
                   </li>
                 );

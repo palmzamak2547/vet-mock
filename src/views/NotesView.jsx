@@ -382,7 +382,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
             <>
               {subjectShelves.map((shelf) => (
               <div key={shelf.year}>
-              <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>
+              <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', marginBottom: 4 }}>
                 {shelf.label}
               </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
@@ -661,7 +661,7 @@ const SectionBlock = memo(function SectionBlock({ section, number, highlight, co
         style={{ all: 'unset', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', width: '100%', boxSizing: 'border-box', borderBottom: open ? '1px solid var(--clr-border)' : 'none' }}
       >
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', fontVariantNumeric: 'tabular-nums', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 2 }}>
+          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', fontVariantNumeric: 'tabular-nums', color: 'var(--clr-ink-soft)', marginBottom: 2 }}>
             §{number}
           </div>
           <div style={{ fontFamily: 'var(--vmx-display)', fontSize: 17, fontWeight: 600, lineHeight: 1.3 }}>
@@ -739,7 +739,7 @@ function BodyItem({ item, highlight }) {
           <thead>
             <tr style={{ background: 'var(--clr-surface-2)' }}>
               {headers.map((h, i) => (
-                <th key={i} style={{ padding: '8px 10px', borderBottom: '1px solid var(--clr-border)', textAlign: 'left', fontFamily: 'var(--vmx-mono)', fontSize: 14, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--clr-ink-soft)' }}>
+                <th key={i} style={{ padding: '8px 10px', borderBottom: '1px solid var(--clr-border)', textAlign: 'left', fontFamily: 'var(--vmx-sans)', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
                   <RichText text={h} highlight={highlight} />
                 </th>
               ))}

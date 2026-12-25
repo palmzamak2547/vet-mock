@@ -21,7 +21,7 @@ export default function DiagramLabelDrill({ onClose }) {
       <div className="vmx-modal-overlay" onClick={onClose}>
         <div ref={dialogRef} className="vmx-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 540 }} role="dialog" aria-modal="true" aria-labelledby="vmx-diagram-picker-title" tabIndex={-1} data-vmx-modal="true">
           <div style={{ marginBottom: 12 }}>
-            <div style={{ fontSize: 11, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+            <div style={{ fontSize: 11, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
               Diagram label drill
             </div>
             <h2 id="vmx-diagram-picker-title" style={{ margin: '4px 0 0', fontSize: 22 }}>เลือก diagram ที่จะฝึก</h2>
@@ -126,7 +126,7 @@ function DrillRunner({ drill, onBack, onClose }) {
               const stroke = activeAnchor === a.id ? '#000' : '#fff';
               return `<g class="anchor" data-id="${a.id}" tabindex="0" role="button" aria-label="เลือกจุด ${a.id}">
                 <circle cx="${a.x}" cy="${a.y}" r="11" fill="${fill}" stroke="${stroke}" stroke-width="2" style="cursor:pointer"/>
-                <text x="${a.x}" y="${a.y + 4}" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="white">${p?.correct ? '✓' : (p?.picked ? '✗' : '?')}</text>
+                <text x="${a.x}" y="${a.y + 4}" text-anchor="middle" font-size="11" font-family="Sarabun, sans-serif" font-weight="700" fill="white">${p?.correct ? '✓' : (p?.picked ? '✗' : '?')}</text>
               </g>`;
             }).join('') }}
             onClick={(e) => {

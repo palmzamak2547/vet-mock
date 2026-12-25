@@ -204,7 +204,7 @@
 .vmx-fac-card-tag-more {
   flex-shrink: 0;
   font-size: 14px;
-  font-family: var(--vmx-mono);
+  font-family: var(--vmx-sans);
   color: var(--clr-ink-soft);
   align-self: center;
 }
@@ -228,7 +228,7 @@
 }
 .vmx-fac-card-areas-more {
   font-size: 14px;
-  font-family: var(--vmx-mono);
+  font-family: var(--vmx-sans);
   color: var(--clr-ink-soft);
   padding: 2px 4px;
 }

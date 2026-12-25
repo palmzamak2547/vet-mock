@@ -8,7 +8,7 @@
   .vmx-fac-card, .vmx-fac-toolbar, .vmx-guide-row, .vmx-guide-step, .vmx-feature-tip,
   .vmx-video-card, .vmx-pdf-dropzone,
   .vmx-clip-box, .vmx-sched-empty, .vmx-exam-card:not(.is-past), .vmx-id-row, .vmx-acct-card, .vmx-set-card,
-  .vmx-res-next, .vmx-nb-paper, .vmx-pin-saved, .vmx-bench-headline, .vmx-conn-card,
+  .vmx-res-next, .vmx-res-find, .vmx-nb-paper, .vmx-pin-saved, .vmx-bench-headline, .vmx-conn-card,
   .vmx-reminder-offer, .vmx-mochi-player, .vmx-buddy-chip, .vmx-study-break, .vmx-pomodoro-panel, .vm-study-card, .vm-memory-tile,
   .vmx-wrap-entry, .vmx-lect, .vmx-lesson-card, .vmx-vitals-panel, .vmx-gate-id, .vmx-gate-note,
   .ad-card, .ad-kpi, .ad-locked, .ad-option, .vw-volume, .vw-glossary, .vw-pager-btn) {
@@ -370,7 +370,7 @@
 :root[data-design="glass"] :is(.vmx-fill-scaled:not(.vm-progress-fill), .vmx-progress-fill, .vmx-subject-progress-fill, .vmx-hub-bar > span, .vmx-summary-progress > span) { transition: transform var(--g-spring-progress); }
 :root[data-design="glass"] :is(.vmx-timer, .vmx-live-score, .vmx-score-big, .vmx-countdown-num,
   .vmx-countdown-clock b, .vmx-pomo-clock, .vmx-saved-count, .vmx-streak, .vm-progress-value) {
-  font-family: var(--vmx-mono); font-variant-numeric: tabular-nums;
+  font-family: var(--vmx-sans); font-variant-numeric: tabular-nums;
 }
 :root[data-design="glass"] .vmx-digit-strip { transition: transform var(--g-spring-chip); transition-delay: 0s !important; }
 :root[data-design="glass"] .vmx-digit-changed { animation: vmx-glass-fade var(--g-spring-chip); }

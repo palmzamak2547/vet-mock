@@ -154,7 +154,7 @@
 }
 .vmx-clip-t {
   color: var(--clr-sage-text);
-  font-family: var(--vmx-mono);
+  font-family: var(--vmx-sans);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

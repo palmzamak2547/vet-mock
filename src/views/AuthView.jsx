@@ -860,7 +860,7 @@ function UsernameStatusBadge({ status, username }) {
   const s = styles[status];
   if (!s) return null;
   return (
-    <span style={{ fontSize: 11, fontWeight: 500, color: s.color, fontFamily: 'var(--vmx-mono)' }}>
+    <span style={{ fontSize: 11, fontWeight: 500, color: s.color, fontFamily: 'var(--vmx-sans)' }}>
       {s.text}
     </span>
   );

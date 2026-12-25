@@ -111,7 +111,7 @@ function WebVitalsPanel() {
             <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '6px 8px', borderRadius: 8, background: 'var(--clr-bg-soft, rgba(0,0,0,0.03))' }}>
               <span style={{ fontSize: 16 }}>{rate(key, s.p75) || '⚪'}</span>
               <span style={{ flex: 1, fontSize: 14 }}>{labels[key]}</span>
-              <span style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--clr-ink-soft)' }}>
+              <span style={{ fontSize: 12, color: 'var(--clr-ink-soft)' }}>
                 p75 {fmt(key, s.p75)}, med {fmt(key, s.median)}
               </span>
             </div>

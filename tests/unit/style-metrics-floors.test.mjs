@@ -535,13 +535,12 @@ test('UI-02: the wrap-up and countdown labels are Sarabun, untracked and not upp
   for (const [name, node] of Object.entries(EXAM_WEEK_LABELS)) assertThaiLabel(name, node);
 });
 
-test('UI-02: the wrap-up pills keep their dates aligned with tabular digits, and the countdown digits stay mono', () => {
+test('UI-02: the wrap-up pills keep their dates aligned with tabular digits, and the countdown digits are Sarabun', () => {
   const pill = EXAM_WEEK_LABELS['wrap-up pill'];
   for (const env of [PHONE, DESKTOP]) {
     assert.equal(computed(pill, 'font-variant-numeric', env), 'tabular-nums');
-    // The digits of the clock are digits only: they keep the mono face.
     const digits = chain(...COUNTDOWN_LEAD, 'span.vmx-countdown-clock', 'b');
-    assert.match(resolveVars(computed(digits, 'font-family', env)), /JetBrains Mono/);
+    assert.match(resolveVars(computed(digits, 'font-family', env)), /^'?"?Sarabun/);
   }
 });
 

@@ -371,7 +371,7 @@ export default function RaceView({ goHome, setView, user, profile, selectedYear 
         {error && <p role="alert" style={{ color: 'var(--clr-rose-text)' }}>{error}</p>}
         {q && (
           <div style={{ marginTop: 18 }}>
-            <div style={{ fontSize: 12, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)', marginBottom: 4 }}>Q{idx + 1} / {questions.length}</div>
+            <div style={{ fontSize: 12, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)', marginBottom: 4 }}>Q{idx + 1} / {questions.length}</div>
             {/* A long stem as the card draws it: the case above, the ask alone (RichBlocks.jsx StemText). */}
             <StemText
               text={wholeStem(q)}
@@ -406,7 +406,7 @@ export default function RaceView({ goHome, setView, user, profile, selectedYear 
               <span style={{ fontSize: 22 }}>{['🥇', '🥈', '🥉'][i] || `#${i + 1}`}</span>
               <MemberFace id={p.user_id} name={p.username} emoji={p.avatar} size={36} />
               <span style={{ flex: 1, fontWeight: p.user_id === user.id ? 700 : 400 }}>{shownName(p.username)}{p.user_id === user.id && ' (คุณ)'}</span>
-              <span style={{ fontFamily: 'var(--vmx-mono)', fontSize: 14 }}>{p.correct}/{questions.length}, Q{p.idx}{!p.finished && ' (ยังไม่จบ)'}</span>
+              <span style={{ fontFamily: 'var(--vmx-sans)', fontSize: 14 }}>{p.correct}/{questions.length}, Q{p.idx}{!p.finished && ' (ยังไม่จบ)'}</span>
             </li>
           ))}
         </ol>
@@ -452,7 +452,7 @@ function ProgressBars({ myIdx, myCorrect, mySelf, others, total }) {
     const pct = total > 0 ? (idx / total) * 100 : 0;
     return (
       <div style={{ marginBottom: 10 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, marginBottom: 3, fontFamily: 'var(--vmx-mono)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, marginBottom: 3, fontFamily: 'var(--vmx-sans)' }}>
           <span style={{ fontWeight: isMe ? 700 : 400 }}>{name}{isMe && ' (คุณ)'}</span>
           <span>{correct}/{idx} ถูก, Q{idx}/{total}</span>
         </div>

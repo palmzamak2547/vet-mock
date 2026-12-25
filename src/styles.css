@@ -24,20 +24,19 @@
      Thai ("ปรนัย, แนวข้อสอบเก่า VCA"). Those characters fell through to
      whatever generic `monospace` the OS picked, so Thai in these labels
      rendered in a different face on Windows, Android and iOS, and never in
-     the one the design intends. Font fallback is per-glyph, so naming the
-     Thai face before the generic keeps digits and codes in JetBrains Mono
-     while Thai gets Sarabun, the face of every line around it.
-     That fallback is a safety net, not a style: since UI-01 (2026-09) a label
-     that carries Thai is set in --vmx-sans below, and mono is for digits and
-     codes only (timer, kbd, counts). The canvas share cards still name IBM
+     the one the design intends. That fallback is a safety net, not a style.
+     Mono is for keys and codes only (kbd, code, a room's code): it is a
+     programmer's face, and its zero carries a dot so nobody reads it as an O.
+     On a score or a clock that dot looks like a mistake (Palm, 25 Dec 2026).
+     Numbers are set in --vmx-sans, whose digits are all one width anyway;
+     tests/unit/number-face.test.mjs keeps it so. The canvas share cards still name IBM
      Plex after JetBrains Mono for their own Thai lines. */
   --vmx-mono: 'JetBrains Mono', 'Sarabun', 'IBM Plex Sans Thai', ui-monospace, monospace;
   /* The page's own face, for a label that sits inside a mono parent (the
      countdown's ชม. นาที วินาที) or that used to be mono. A small label that
      can carry Thai is set in this, untracked and never uppercased: the mono
      stack reaches Thai only through the loopless IBM Plex fallback, which
-     reads as pasted in beside looped Sarabun. Mono stays for digits and
-     codes (timer, kbd, counts). */
+     reads as pasted in beside looped Sarabun. */
   --vmx-sans: 'Sarabun', 'IBM Plex Sans Thai', system-ui, sans-serif;
   /* Display face for headings and numerals. Fraunces carries no Thai glyphs,
      and the inline 'var(--vmx-display)' stacks scattered through the views fell
@@ -867,7 +866,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
   .vmx-sidebar-version {
     font-size: 11px;
-    font-family: var(--vmx-mono);
+    font-family: var(--vmx-sans);
     /* Same reason as the heading above: opacity took this to 2.87:1. */
     color: var(--vmx-text-muted);
   }
@@ -1156,7 +1155,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   place-items: center;
   background: var(--clr-surface-2);
   color: var(--clr-ink-soft);
-  font-family: var(--vmx-mono);
+  font-family: var(--vmx-sans);
   font-weight: 700;
 }
 .vmx-state-panel--loading .vmx-state-panel__icon {
@@ -1219,7 +1218,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* Saved-questions chip — icon + live count, rendered only when > 0. */
 .vmx-saved-btn { position: relative; gap: 4px; width: auto; min-width: var(--touch-min); padding: 0 10px; border-radius: var(--r-pill); }
-.vmx-saved-count { font-family: var(--vmx-mono); font-size: 12px; font-weight: 600; }
+.vmx-saved-count { font-family: var(--vmx-sans); font-size: 12px; font-weight: 600; }
 .vmx-theme-btn { width: 44px; height: 44px; min-width: 44px; border-radius: 50%; border: 1px solid var(--clr-border); background: var(--clr-surface); cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; color: var(--clr-ink); }
 .vmx-theme-btn:hover { border-color: var(--clr-ink); }
 .vmx-theme-btn:disabled { cursor: not-allowed; }
@@ -1323,7 +1322,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 
 .vmx-nav { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-.vmx-nav-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--clr-border); background: transparent; font-size: 14px; font-family: var(--vmx-mono); color: var(--clr-ink-soft); cursor: pointer; transition: all 0.15s; }
+.vmx-nav-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--clr-border); background: transparent; font-size: 14px; font-family: var(--vmx-sans); color: var(--clr-ink-soft); cursor: pointer; transition: all 0.15s; }
 .vmx-nav-btn:hover { border-color: var(--clr-ink); color: var(--clr-ink); }
 .vmx-nav-btn.active { background: var(--clr-ink); color: var(--clr-bg); border-color: var(--clr-ink); }
 
@@ -1368,7 +1367,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    The seconds carry the one accent, the same rose the wordmark's tail uses. */
 .vmx-countdown-clock {
   display: inline-flex; align-items: baseline; flex-wrap: wrap;
-  font-family: var(--vmx-mono); font-variant-numeric: tabular-nums; font-size: 22px; line-height: 1;
+  font-family: var(--vmx-sans); font-variant-numeric: tabular-nums; font-size: 22px; line-height: 1;
   letter-spacing: 0.02em; color: var(--clr-ink); margin-top: 2px;
 }
 .vmx-countdown-clock b { font-weight: 600; }
@@ -1391,7 +1390,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-countdown-day { flex: 0 0 34px; display: grid; gap: 4px; justify-items: center; }
 .vmx-countdown-dow { font-size: 14px; color: var(--clr-ink-soft); line-height: 1; }
 .vmx-countdown-daynum {
-  font-family: var(--vmx-mono); font-size: 11.5px; line-height: 1; color: var(--clr-ink);
+  font-family: var(--vmx-sans); font-size: 11.5px; line-height: 1; color: var(--clr-ink);
   width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%;
 }
 /* A weekend recedes by token, not by opacity: ink-soft at 0.7 and 0.45 blended
@@ -1928,7 +1927,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   border-bottom: 1px solid var(--clr-border);
 }
 .vmx-aigrade-cat { font-size: 14px; font-weight: 600; color: var(--clr-ink); }
-.vmx-aigrade-pts { font-family: var(--vmx-mono); font-size: 14px; color: var(--clr-sage-text); }
+.vmx-aigrade-pts { font-family: var(--vmx-sans); font-size: 14px; color: var(--clr-sage-text); }
 .vmx-aigrade-why { grid-column: 1 / -1; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
 .vmx-aigrade-overall { margin: 0 0 var(--space-2); font-size: 14px; line-height: 1.6; color: var(--clr-ink); }
 .vmx-aigrade-list { margin-bottom: var(--space-2); }
@@ -1976,15 +1975,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   border-radius: var(--r-md);
   background: var(--clr-surface);
 }
-.vmx-weakspots-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  margin-bottom: var(--space-2);
-}
-.vmx-weakspots-head .vmx-kicker { color: var(--clr-ocean-text); }
+.vmx-weakspots > .vmx-kicker { color: var(--clr-ocean-text); }
 .vmx-weakspot + .vmx-weakspot {
   margin-top: var(--space-3);
   padding-top: var(--space-3);
@@ -2042,7 +2033,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-recall-q { margin: 0 0 var(--space-2); font-size: 14px; line-height: 1.6; color: var(--clr-ink); }
 .vmx-recall-q::before {
   content: counter(vmx-recall) ". ";
-  font-family: var(--vmx-mono);
+  font-family: var(--vmx-sans);
   color: var(--clr-ink-soft);
 }
 /* The answer is the lecture's own words, so it is set as a quotation. */
@@ -2119,7 +2110,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   border-radius: var(--r-pill);
   background: var(--clr-bg);
   color: var(--clr-ink);
-  font-family: var(--vmx-mono);
+  font-family: var(--vmx-sans);
   font-size: 16px;
   text-align: center;
 }
@@ -2252,7 +2243,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* A page that is one 600 px form: its back button, heading and card stand on the same left edge. They
    did not on a desktop, where the card was centred under a heading that was not. */
 .vmx-form-page { max-width: 600px; margin-inline: auto; }
-.vmx-form-page:has(> .vmx-wrapped) { max-width: 560px; }
 .vmx-back-bar { display: flex; align-items: center; gap: 8px; margin: -8px 0 18px; }
 .vmx-back-sub { min-width: 0; font-size: 14px; color: var(--clr-ink-soft); overflow-wrap: break-word; }
 /* The answers page puts the language here too: on the narrowest phones the buddy makes room for it. */
@@ -2324,7 +2314,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 .vmx-progress {
   white-space: nowrap;
-  font-family: var(--vmx-mono);
+  font-family: var(--vmx-sans);
   font-variant-numeric: tabular-nums;
   font-size: 14px;
   color: var(--clr-ink-soft);
@@ -2344,7 +2334,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-sr-due { font-size: 14px; color: var(--clr-ink-soft); }
 .vmx-progress strong { color: var(--clr-ink); font-size: 16px; font-weight: 700; }
 .vmx-progress-case { font-size: 14px; font-weight: 700; color: var(--clr-ink-soft); }
-.vmx-timer { font-family: var(--vmx-mono); font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; padding: 6px 14px; border-radius: 999px; background: var(--clr-surface); border: 1px solid var(--clr-border); color: var(--clr-ink); box-shadow: var(--shadow-sm); }
+.vmx-timer { font-family: var(--vmx-sans); font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; padding: 6px 14px; border-radius: 999px; background: var(--clr-surface); border: 1px solid var(--clr-border); color: var(--clr-ink); box-shadow: var(--shadow-sm); }
 .vmx-timer.warn { background: var(--clr-rose); color: var(--clr-rose-on); border-color: var(--clr-rose); animation: pulse 1s infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
 /* A QR code is for another device: on the phone itself it cannot be scanned. */
@@ -2831,7 +2821,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--vmx-mono);
+  font-family: var(--vmx-sans);
   font-weight: 600;
   font-size: 13px;
   background: var(--clr-surface);
@@ -2968,7 +2958,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-wrap-legend b { color: var(--clr-ink); font-weight: 700; }
 .vmx-wrap-index { position: sticky; top: 0; z-index: 2; display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; margin: 0 0 12px; background: color-mix(in srgb, var(--clr-bg) 88%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); scrollbar-width: thin; }
 .vmx-wrap-index a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--clr-border); background: var(--clr-surface); color: var(--clr-ink); font-size: 14px; text-decoration: none; white-space: nowrap; }
-.vmx-wrap-index a b { font-family: var(--vmx-mono); font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-wrap-index a b { font-family: var(--vmx-sans); font-size: 14px; color: var(--clr-ink-soft); }
 .vmx-wrap-index a:hover { border-color: var(--clr-ink); }
 /* The progress strip: the count stays pinned at the strip's start while the chips scroll under it, and the item being read is the dark chip. */
 .vmx-wrap-where { position: sticky; left: 0; z-index: 1; flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 36px; padding: 0 8px 0 0; margin-right: -2px; background: var(--clr-bg); color: var(--clr-ink); font-family: var(--vmx-sans); font-size: 14px; font-weight: 700; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -2982,7 +2972,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-wrap-group-note { flex: 1 0 100%; margin: 0; font-size: 14px; line-height: 1.45; color: var(--clr-ink-soft); }
 .vmx-wrap-item { scroll-margin-top: 56px; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); padding: 14px 16px; margin: 0 0 10px; break-inside: avoid; }
 .vmx-wrap-item-head { display: flex; align-items: flex-start; gap: 12px; }
-.vmx-wrap-n { flex: 0 0 auto; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 999px; background: var(--clr-ink); color: var(--clr-bg); font-family: var(--vmx-mono); font-size: 12px; font-weight: 700; }
+.vmx-wrap-n { flex: 0 0 auto; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 999px; background: var(--clr-ink); color: var(--clr-bg); font-family: var(--vmx-sans); font-size: 12px; font-weight: 700; }
 .vmx-wrap-title { flex: 1 1 auto; min-width: 0; }
 .vmx-wrap-title h3 { margin: 2px 0; font-size: 17px; line-height: var(--lh-heading); letter-spacing: 0; font-weight: 700; color: var(--clr-ink); }
 .vmx-wrap-th { font-size: 14px; color: var(--clr-ink-soft); }
@@ -3106,7 +3096,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    nothing narrows when the check lands. */
 .vmx-fill-stem { line-height: 1.9; }
 .vmx-fill-gap { display: inline-flex; align-items: baseline; gap: 6px; min-width: 56px; margin: 0 3px; padding: 0 8px 0 3px; border: 1px dashed var(--clr-ink-soft); border-radius: 8px; background: var(--clr-surface); font-weight: 600; line-height: 1.5; vertical-align: baseline; overflow-wrap: anywhere; }
-.vmx-fill-gap .n, .vmx-fill-field .vmx-fill-label .n { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; border-radius: 6px; background: var(--clr-ink); color: var(--clr-bg); font-family: var(--vmx-mono); font-size: 12px; font-weight: 700; line-height: 1; align-self: center; }
+.vmx-fill-gap .n, .vmx-fill-field .vmx-fill-label .n { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; border-radius: 6px; background: var(--clr-ink); color: var(--clr-bg); font-family: var(--vmx-sans); font-size: 12px; font-weight: 700; line-height: 1; align-self: center; }
 .vmx-fill-gap.is-typed { border-style: solid; border-color: var(--clr-ink); }
 .vmx-fill-gap.is-ok { border-style: solid; border-color: var(--clr-right); }
 .vmx-fill-gap.is-no { border-style: solid; border-color: var(--clr-rose); }
@@ -3151,7 +3141,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-fill-actions .vmx-reveal-toggle button { min-height: var(--touch-min); }
 .vmx-written-reveal { margin-top: 24px; padding-top: 14px; border-top: 3px solid var(--clr-ink); font-size: 15px; line-height: 1.65; color: var(--clr-ink); }
 .vmx-written-reveal .k { font-weight: 700; color: var(--clr-gold-text); margin-bottom: 4px; }
-.vmx-written-reveal .k .c { font-family: var(--vmx-mono); font-weight: 400; color: var(--clr-ink-soft); margin-left: 6px; }
+.vmx-written-reveal .k .c { font-family: var(--vmx-sans); font-weight: 400; color: var(--clr-ink-soft); margin-left: 6px; }
 .vmx-kw-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .vmx-kw-list li { padding: 3px 10px; border-radius: 999px; font-size: 14px; border: 1px solid var(--clr-border); background: var(--clr-bg); color: var(--clr-ink-soft); }
 .vmx-kw-list li.is-found { border-color: var(--clr-right); color: var(--clr-right-text); }
@@ -3166,7 +3156,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-match-dnd-hint { font-size: 14px; color: var(--clr-ink-soft); line-height: 1.5; }
 .vmx-match-clear-all-btn { font-size: 14px; padding: 4px 10px; }
 
-.vmx-match-dnd-slot-num { width: 24px; height: 24px; border-radius: 999px; background: var(--clr-surface-2); border: 1px solid var(--clr-border); color: var(--clr-ink-soft); font-size: 11px; font-weight: 700; font-family: var(--vmx-mono); display: grid; place-items: center; flex-shrink: 0; }
+.vmx-match-dnd-slot-num { width: 24px; height: 24px; border-radius: 999px; background: var(--clr-surface-2); border: 1px solid var(--clr-border); color: var(--clr-ink-soft); font-size: 11px; font-weight: 700; font-family: var(--vmx-sans); display: grid; place-items: center; flex-shrink: 0; }
 
 .vmx-match-dnd-badge { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
 .vmx-match-dnd-badge.ok { background: var(--clr-right); }
@@ -3260,7 +3250,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   top: -20px;
   line-height: 1.35;
   transform: translateX(-50%);
-  font-family: var(--vmx-mono);
+  font-family: var(--vmx-sans);
   font-size: 14px;
   font-weight: 600;
   color: var(--clr-ink-soft);
@@ -3301,6 +3291,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
   position: relative;
 }
+.vmx-review-item { scroll-margin-top: 12px; }
 .vmx-review-item:hover {
   box-shadow: var(--shadow-workbench, var(--shadow-sm));
 }
@@ -4436,7 +4427,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .vmx-read-btn:disabled { opacity: 0.4; cursor: default; }
 .vmx-read-btn:hover:not(:disabled) { background: var(--clr-surface-2); }
 .vmx-read-main, .vmx-read-main:hover:not(:disabled) { background: var(--clr-ocean); color: var(--clr-surface); }
-.vmx-read-rate { width: auto; min-width: 44px; padding: 0 8px; border-radius: 22px; font-family: var(--vmx-mono); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vmx-read-rate { width: auto; min-width: 44px; padding: 0 8px; border-radius: 22px; font-family: var(--vmx-sans); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .vmx-read-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vmx-read-where { font-weight: 500; color: var(--clr-ink-soft); margin-left: 8px; }
 .vmx-read-state { font-size: 14px; min-height: 1.3em; color: var(--clr-ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -4444,7 +4435,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .vmx-read-bar.is-error .vmx-read-title { display: none; }
 .vmx-read-bar.is-error .vmx-read-state { color: var(--clr-rose-text); white-space: normal; min-height: 2.6em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .vmx-read-bar-scrub input[type="range"] { flex: 1; min-width: 0; height: 28px; margin: 0; accent-color: var(--clr-ocean); }
-.vmx-read-time { font-family: var(--vmx-mono); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--clr-ink-soft); white-space: nowrap; }
+.vmx-read-time { font-family: var(--vmx-sans); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--clr-ink-soft); white-space: nowrap; }
 .vmx-read-spin { width: 18px; height: 18px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: vmx-read-spin 0.8s linear infinite; }
 @keyframes vmx-read-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .vmx-read-spin { animation: none; opacity: 0.6; } }
@@ -4456,7 +4447,7 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   to { opacity: 1; transform: translateY(0); }
 }
 /* Running ✓ n/m chip in the exam header during practice */
-.vmx-live-score { font-family: var(--vmx-mono); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 700; color: var(--clr-sage-text); white-space: nowrap; min-width: 7ch; text-align: end; }
+.vmx-live-score { font-family: var(--vmx-sans); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 700; color: var(--clr-sage-text); white-space: nowrap; min-width: 7ch; text-align: end; }
 /* Held in place before the first answer (ExamView), so the header keeps its rows when it fills. */
 .vmx-live-score.is-empty { visibility: hidden; }
 .vmx-live-score.low { color: var(--clr-ink); text-decoration: underline 2px var(--clr-rose); text-underline-offset: 3px; } /* over the header gradient no accent text colour reaches 4.5:1 on every palette (gold 4.3, rose 4.45), so the number keeps ink and the low state rides on a rose underline */
@@ -5273,7 +5264,7 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   font-size: 14px; line-height: 1.45;
 }
 .vmx-match-bank li { display: flex; gap: 6px; align-items: baseline; min-width: 0; }
-.vmx-match-bank-letter { font-family: var(--vmx-mono); font-weight: 700; flex: 0 0 auto; }
+.vmx-match-bank-letter { font-family: var(--vmx-sans); font-weight: 700; flex: 0 0 auto; }
 @media (max-width: 600px) {
   .vmx-match-bank { grid-template-columns: 1fr 1fr; font-size: 14px; gap: 1px 10px; }
 }
@@ -5589,7 +5580,7 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 }
 .vmx-vitals-row-meta {
   font-size: 14px;
-  font-family: var(--vmx-mono);
+  font-family: var(--vmx-sans);
   color: var(--clr-ink-soft);
   flex-shrink: 0;
 }
@@ -5761,7 +5752,7 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-ladder-n {
   flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  font-family: var(--vmx-mono); font-size: 13px; font-weight: 700;
+  font-family: var(--vmx-sans); font-size: 13px; font-weight: 700;
   background: var(--clr-surface-2); color: var(--clr-ink); border: 1px solid var(--clr-border);
 }
 .vmx-ladder-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -5845,7 +5836,7 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 /* The exam screen */
 .vmx-progress.is-opener {
   appearance: none; -webkit-appearance: none;
-  font: inherit; font-family: var(--vmx-mono); font-size: 14px;
+  font: inherit; font-family: var(--vmx-sans); font-size: 14px;
   cursor: pointer; min-height: var(--touch-min); padding: 0 14px;
 }
 .vmx-progress.is-opener:hover { border-color: var(--clr-ink); }
@@ -6672,7 +6663,7 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-wiki-subject-toggle { cursor: pointer; }
 .vmx-wiki-subject-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); min-width: 0; }
 .vmx-wiki-subject-name { font-family: var(--vmx-display); font-size: 17px; font-weight: 700; }
-.vmx-wiki-subject-code { font-family: var(--vmx-mono); font-size: var(--text-xs); color: var(--clr-ink-soft); }
+.vmx-wiki-subject-code { font-family: var(--vmx-sans); font-size: var(--text-xs); color: var(--clr-ink-soft); }
 .vmx-wiki-subject-count { font-size: var(--text-sm); white-space: nowrap; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 /* VetWiki article. */
 .vmx-wiki-toc { scroll-margin-top: var(--space-4); }
@@ -6858,22 +6849,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-timetable-preview[data-pages]:not([data-pages="1"]) { overflow-y: auto; overscroll-behavior: contain; }
 .vmx-timetable-preview[data-pages]:not([data-pages="1"]) img { height: auto; object-fit: initial; }
 
-/* ── Phase Wrapped page (views/PhaseWrappedView.jsx) ─────────────── */
-.vmx-wrapped { max-width: 560px; margin: 0 auto; padding: 8px 0 max(40px, env(safe-area-inset-bottom)); display: grid; gap: 18px; }
-.vmx-wrapped-head h1 { margin: 0; font-family: var(--vmx-display); font-size: clamp(24px, 6vw, 30px); line-height: var(--lh-heading); color: var(--clr-ink); }
-.vmx-wrapped-head p { margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
-.vmx-wrapped-none, .vmx-wrapped-empty p { font-size: 15px; line-height: 1.7; color: var(--clr-ink-soft); }
-.vmx-wrapped-empty { max-width: 480px; margin: 24px auto; padding: clamp(20px, 5vw, 32px); border-radius: 24px; border: 1px dashed var(--clr-border); text-align: center; }
-.vmx-wrapped-empty h1 { margin: 0; font-family: var(--vmx-display); font-size: 22px; color: var(--clr-ink); }
-.vmx-wrapped-dismiss { justify-self: center; min-height: 44px; }
-.vmx-wrapped-none ~ .vmx-wrapped-dismiss { justify-self: start; }
-.vmx-wrapped-badges h2 { font-size: 15px; margin: 0 0 12px; color: var(--clr-ink); }
-.vmx-wrapped-badges ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px; }
-.vmx-wrapped-badges li { text-align: center; min-width: 0; }
-.vmx-wrapped-badges img { width: 72px; height: 72px; object-fit: contain; display: block; margin: 0 auto 6px; }
-.vmx-wrapped-badge-name { font-size: 14px; font-weight: 600; color: var(--clr-ink); }
-.vmx-wrapped-badge-why { font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
-
 /* ── Conflict note (components/ConflictNote.jsx): the wiki and the notes ── */
 .vmx-conflict { margin-top: 16px; border: 1px solid var(--clr-border); border-left: 3px solid var(--clr-rose); border-radius: 10px; background: var(--clr-surface); }
 .vmx-conflict.is-narrows { border-left-color: var(--clr-gold); }
@@ -6913,24 +6888,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   box-sizing: border-box;
 }
 body.vmx-fullscreen { overflow: hidden; overscroll-behavior: none; }
-
-/* Image markup (components/ImageAnnotator.jsx): icon tools at touch size,
-   and in full screen the picture takes every pixel the bars leave. */
-.vmx-annot-head { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
-.vmx-annot-head h2 { flex: 1; min-width: 0; margin: 0; font-size: 20px; }
-.vmx-annot-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 10px; }
-.vmx-annot-sep { width: 1px; height: 24px; margin: 0 4px; background: var(--clr-border); }
-.vmx-annot-tool {
-  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0;
-  border: 1px solid transparent; border-radius: var(--r-sm); background: none; color: var(--clr-ink); cursor: pointer;
-}
-.vmx-annot-tool:hover { background: var(--clr-surface-2); }
-.vmx-annot-tool.is-active, .vmx-annot-tool[aria-pressed="true"] { background: var(--clr-surface-2); border-color: var(--clr-ink); }
-.vmx-annot-tool:disabled { opacity: .45; cursor: default; }
-.vmx-annot-tool:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
-.vmx-annot.is-fullscreen { max-width: none !important; max-height: none !important; width: 100vw; height: 100dvh; border-radius: 0; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
-.vmx-annot.is-fullscreen .vmx-annot-stage > div { display: block !important; width: 100%; max-width: none !important; }
-.vmx-annot.is-fullscreen .vmx-annot-stage canvas { width: 100%; max-width: none !important; height: auto; }
 /* Nothing floats over a full-screen writing surface. */
 body.vmx-fullscreen .vmx-tools-fab { display: none !important; }
 
@@ -7003,14 +6960,14 @@ body.vmx-fullscreen .vmx-tools-fab { display: none !important; }
 .vmx-res-primary:hover { filter: brightness(0.95); }
 .vmx-res-primary:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 2px; }
 .vmx-res-primary-words { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.vmx-res-primary-label { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.vmx-res-primary-label { text-wrap: balance; font-size: 16px; font-weight: 700; line-height: 1.3; }
 .vmx-res-primary-sub { font-size: 14px; line-height: 1.4; }
 .vmx-res-primary-arrow { font-size: 20px; flex-shrink: 0; }
 .vmx-res-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
-.vmx-res-pair > .vmx-btn { min-height: 48px; width: 100%; justify-content: center; }
-.vmx-res-next { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 16px; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); color: var(--clr-ink); font: inherit; text-align: left; cursor: pointer; }
-.vmx-res-next:hover { border-color: var(--clr-ink-soft); }
-.vmx-res-next:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 2px; }
+.vmx-res-pair > .vmx-btn { text-wrap: balance; min-height: 48px; width: 100%; justify-content: center; }
+.vmx-res-find, .vmx-res-next { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 16px; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); color: var(--clr-ink); font: inherit; text-align: left; cursor: pointer; }
+.vmx-res-find:hover, .vmx-res-next:hover { border-color: var(--clr-ink-soft); }
+.vmx-res-find:focus-visible, .vmx-res-next:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 2px; }
 .vmx-res-next-icon { display: inline-flex; color: var(--clr-ink-soft); flex-shrink: 0; }
 .vmx-res-next-words { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .vmx-res-next-label { font-size: 16px; font-weight: 700; line-height: 1.3; }
@@ -7022,6 +6979,46 @@ body.vmx-fullscreen .vmx-tools-fab { display: none !important; }
   .vmx-res-thumb { position: static; padding: 0; background: none; order: -1; }
   .vmx-res-primary { max-width: none; box-shadow: none; }
 }
+
+/* ── How the set went, seen ────────────────────────────────────────────
+   One cell per question in the order of the set (SetSeen.jsx). A mark and a
+   colour each, so the misses are found at a glance; a tap opens that answer. */
+.vmx-res-seen { --save-notice-gap: 0px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.vmx-res-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; margin: 20px 0 0; padding: 0; list-style: none; }
+.vmx-res-cell { display: grid; place-content: center; justify-items: center; gap: 2px; width: 100%; height: 44px; padding: 0; border: 1px solid transparent; border-radius: var(--r-md); font: 700 14px/1 var(--vmx-sans); font-variant-numeric: tabular-nums; cursor: pointer; }
+.vmx-res-cell.is-correct { background: var(--clr-right-soft); color: var(--clr-right-text); }
+.vmx-res-cell.is-wrong { background: var(--clr-rose-soft); color: var(--clr-rose-soft-text); }
+.vmx-res-cell.is-self { background: var(--clr-part-soft); color: var(--clr-part-text); }
+.vmx-res-cell.is-skipped { border: 1px dashed var(--clr-ink-soft); background: none; color: var(--clr-ink-soft); }
+.vmx-res-cell.is-more { border-color: var(--clr-border); background: var(--clr-surface-2); color: var(--clr-ink); }
+.vmx-res-cell:hover { filter: brightness(0.96); }
+
+.vmx-res-topics { padding: 12px 16px; border: 1px solid var(--clr-border); border-radius: var(--r-xl); background: var(--clr-surface); }
+.vmx-res-topics h3 { margin: 0; font-size: 14px; font-weight: 700; line-height: var(--lh-heading); color: var(--clr-ink-soft); }
+.vmx-res-topics ul { margin: 0; padding: 0; list-style: none; }
+.vmx-res-topics li + li { border-top: 1px solid var(--clr-border); }
+.vmx-res-topics li button { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 12px; width: 100%; min-height: 56px; padding: 8px 0; border: 0; background: none; color: var(--clr-ink); font: inherit; text-align: left; cursor: pointer; }
+.vmx-res-topics li svg.vmx-nav-icon { color: var(--clr-ink-soft); }
+.vmx-res-topic-name { font-size: 16px; line-height: 1.4; }
+.vmx-res-topic-bar { grid-column: 1 / -1; display: flex; gap: 2px; width: var(--of, 100%); height: 8px; }
+.vmx-res-topic-bar i { flex: var(--n, 1) 1 0; border-radius: 2px; background: var(--chart-wrong); }
+.vmx-res-topic-bar .is-right { background: var(--chart-right); }
+.vmx-res-topic-n { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vmx-res-more { min-height: 44px; padding: 0; border: 0; background: none; color: var(--clr-ocean-text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+/* An old challenge link: the two results as two bars. */
+.vmx-res-duel { padding: 12px 16px 16px; border: 1px solid var(--clr-border); border-radius: var(--r-xl); background: var(--clr-surface); }
+.vmx-res-duel h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 18px; line-height: var(--lh-heading); }
+.vmx-res-duel.is-win h3 { color: var(--clr-right-text); }
+.vmx-res-duel.is-lose h3 { color: var(--clr-rose-text); }
+.vmx-res-duel.is-tie h3 { color: var(--clr-part-text); }
+.vmx-res-duel dl { display: grid; gap: 12px; margin: 0; }
+.vmx-res-duel dt, .vmx-res-duel dd { margin: 0; font-size: 14px; line-height: 1.5; }
+.vmx-res-duel dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+.vmx-res-duel dt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--clr-ink-soft); }
+.vmx-res-duel dd { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--clr-ink); }
+.vmx-res-duel-bar { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--chart-track); overflow: hidden; }
+.vmx-res-duel-bar i { display: block; width: var(--duel, 0%); height: 100%; border-radius: 4px; background: var(--chart-right); }
 
 /* A member's picture (Face.jsx): the ready-made one on its disc, the upload over it once it has arrived. */
 .vmx-face { position: relative; display: inline-grid; flex: none; place-items: center; width: var(--face); height: var(--face); border-radius: 50%; overflow: hidden; background: var(--clr-surface-2); font-size: calc(var(--face) * 0.56); line-height: 1; }

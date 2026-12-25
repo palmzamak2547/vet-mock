@@ -209,7 +209,7 @@ export default function QComments({ qSubject, qId, user, setView }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                   <MemberFace id={c.user_id} name={c.profiles?.username} emoji={c.profiles?.avatar_emoji} size={28} />
                   <span style={{ fontSize: 14, fontWeight: 600 }}>{author}</span>
-                  <span style={{ fontSize: 11, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>{fmtTime(c.created_at)}</span>
+                  <span style={{ fontSize: 11, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>{fmtTime(c.created_at)}</span>
                   {(mine || isAdmin) && (
                     <button
                       type="button"
