@@ -148,10 +148,10 @@ export default function PomodoroView({ goHome, backToRest = false }) {
 
   const statsRow = useMemo(
     () => [
-      { label: 'นาทีวันนี้', value: stats.today, suffix: 'นาที' },
-      { label: 'รอบวันนี้', value: stats.counts.today, suffix: 'ครั้ง' },
-      { label: '7 วันล่าสุด', value: stats.counts.week, suffix: 'ครั้ง' },
-      { label: 'วันต่อเนื่อง', value: stats.streak, suffix: 'วัน' },
+      { label: 'นาทีวันนี้', value: stats.today },
+      { label: 'รอบวันนี้', value: stats.counts.today },
+      { label: 'รอบใน 7 วัน', value: stats.counts.week },
+      { label: 'โฟกัสต่อเนื่อง', value: `${stats.streak} วัน` },
     ],
     [stats]
   );
@@ -226,10 +226,7 @@ export default function PomodoroView({ goHome, backToRest = false }) {
         {statsRow.map((s) => (
           <div key={s.label} style={{ textAlign: 'center', padding: '4px 2px' }}>
             <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', whiteSpace: 'nowrap' }}>{s.label}</div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--clr-gold-text)' }}>
-              {s.value}
-              <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginLeft: 2 }}>{s.suffix}</span>
-            </div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--clr-gold-text)' }}>{s.value}</div>
           </div>
         ))}
       </div>

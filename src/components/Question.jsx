@@ -97,7 +97,7 @@ const checkKeyOf = (sessionId, q) => `${sessionId || ''}|${q?.subject || '?'}:${
 /** Whether a fill-in or tfc item was checked in this attempt: the live tally counts a typed item only then. */
 export const typedChecked = (q, sessionId = null) => FILL_CHECKED.has(checkKeyOf(sessionId, q));
 
-export default function QuestionComponent({ promptRef, passageSlot = null, currentQ, currentAnswer, answerCurrent, isBookmarked, toggleBookmark, note, onNoteChange, showNote, setShowNote, revealAnswer, onOpenWiki, answerRun = 0, englishNote = null, ownerId = null, clock = null, langToggle = null, timed = false, onTypedCheck = null, sessionId = null }) {
+export default function QuestionComponent({ promptRef, passageSlot = null, currentQ, currentAnswer, answerCurrent, isBookmarked, toggleBookmark, note, onNoteChange, showNote, setShowNote, revealAnswer, onOpenWiki, answerRun = 0, thaiNote = null, ownerId = null, clock = null, langToggle = null, timed = false, onTypedCheck = null, sessionId = null }) {
   // A verdict is fresh when this visit to the question began unanswered: the
   // student answered it just now. Coming back to a question answered earlier
   // shows its verdict again, but Mochi does not react and the phone stays
@@ -293,17 +293,20 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
   // there from the panel's first paint, so nothing moves.
   const explainOn = readWhat === 'explain';
   const explainListen = currentQ?.explain ? (
-    <button
-      type="button"
-      aria-label={explainOn ? 'หยุดอ่านออกเสียง' : 'อ่านเหตุผลออกเสียง'}
-      aria-pressed={explainOn}
-      className={`vmx-listen-btn${explainOn ? ' is-on' : ''}`}
-      onClick={() => speak('explain')}
-      onPointerDown={preloadTts}
-      title={explainOn ? 'หยุดอ่าน' : 'อ่านออกเสียง'}
-    >
-      <span className="vmx-listen-dot"><NavIcon name={explainOn ? 'speaker-off' : 'speaker'} size={16} /></span>
-    </button>
+    <>
+      {thaiNote?.reason && <span className="vmx-thai-note">{thaiNote.reason}</span>}
+      <button
+        type="button"
+        aria-label={explainOn ? 'หยุดอ่านออกเสียง' : 'อ่านเหตุผลออกเสียง'}
+        aria-pressed={explainOn}
+        className={`vmx-listen-btn${explainOn ? ' is-on' : ''}`}
+        onClick={() => speak('explain')}
+        onPointerDown={preloadTts}
+        title={explainOn ? 'หยุดอ่าน' : 'อ่านออกเสียง'}
+      >
+        <span className="vmx-listen-dot"><NavIcon name={explainOn ? 'speaker-off' : 'speaker'} size={16} /></span>
+      </button>
+    </>
   ) : null;
   const explainNote = ttsNote?.what === 'explain' ? ttsNote.text : null;
 
@@ -633,7 +636,6 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
       ) : (
         <h2 ref={stemRef} className={`vmx-qtext${readWhat === 'q' && readKind === 'stem' ? ' is-reading' : ''}`}><TermLinkedRichText text={shownStem} subject={currentQ.subject} /></h2>
       )}
-      {englishNote && <p className="vmx-en-missing">{englishNote}</p>}
 
       {showNote && (
         <div className="vmx-note-panel">
@@ -1046,7 +1048,7 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
             </span>
           )}
         </MetaLine>
-
+        {thaiNote?.card && <p className="vmx-thai-note">{thaiNote.card}</p>}
       </div>
       {ttsNote?.what === 'q' && <p className="vmx-tts-note" role="status">{ttsNote.text}</p>}
       <OptionalFeature label="เสียงอ่าน"><ReadAloudBar jobPrefix={jobPrefix} engine={engine} timed={timed} /></OptionalFeature>

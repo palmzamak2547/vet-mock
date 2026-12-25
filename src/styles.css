@@ -6945,11 +6945,13 @@ body.vmx-fullscreen .vmx-tools-fab { display: none !important; }
 .vmx-lang-failed { flex: 1 0 100%; margin: 0; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
 /* A question opened in English is held a moment for its English, so the Thai does not flash by first. */
 .vmx-q-hold :is(.vmx-qtext, .vmx-qstem, .vmx-options, .vmx-match-dnd, .vmx-q-passage-pane), .vmx-q-hold:is(.vmx-review-item, .vmx-flashcard) { visibility: hidden; }
-.vmx-en-missing {
-  margin: 4px 0 0;
-  font-size: 14px;
-  color: var(--clr-ink-soft);
+.vmx-thai-note {
+  width: fit-content; margin: 0; padding: 2px 10px; border-radius: var(--r-md); background: var(--clr-surface-2);
+  font-size: 14px; font-weight: 400; line-height: 1.5; color: var(--clr-ink-soft);
 }
+/* On a line of its own, over the question; beside the word "Reason" when only that is in Thai. */
+.vmx-q-head > .vmx-thai-note { order: 1; margin-right: 100%; white-space: nowrap; }
+.vmx-feedback-explain-head > .vmx-thai-note { margin: 0 auto 0 8px; }
 
 /* ── The screen after a set (5.282.0): one card, one thumb ─────────────
    work/results-design direction 1. The score is said once in one card; one

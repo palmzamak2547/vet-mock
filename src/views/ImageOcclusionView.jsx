@@ -62,6 +62,7 @@ function DeckCard({ deck, onOpen, onDelete }) {
           <img
             src={deck.imageDataUrl}
             alt={deck.name}
+            translate="no"
             draggable={false}
             style={{ width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }}
           />
@@ -100,7 +101,7 @@ function DeckCard({ deck, onOpen, onDelete }) {
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
-          }}>
+          }} translate="no">
             {deck.name}
           </span>
           <span style={{ display: 'block', fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 2 }}>

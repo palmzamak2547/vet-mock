@@ -15,22 +15,27 @@
 // Dictionary keys, all Thai as the screen shows it, spaces collapsed:
 //   'ฝึกข้อสอบ'            an exact string
 //   '{0} ข้อ'              numbers as {0}, {1} in order; the value may be { one, other }
-//   'สรุป {a}'             {a}, {b} any text, matched in order; Thai inside is looked up too
+//   'สรุป {a}'             {a}, {b} any text, matched in order; Thai inside is looked up too.
+//                          '{=a}' in the English keeps the words as they were written: a student's own name,
+//                          note title or search, which would otherwise come back half in English
 // ponytail: one observer over the whole page; observe per subtree if English ever profiles slow.
 import { importFresh } from './chunk-error.js';
+import { STAND_IN } from './public-display.js';
 
 const THAI = /[\u0E00-\u0E7F]/;
 // "2,014" is one number; in "บทที่ 3, ส่วนที่ 2" the comma after 3 belongs to the list.
 const NUMBER = /\d+(?:,\d{3})*(?:\.\d+)?/g;
-const WILD = /\{([a-h])\}/g;
+const WILD = /\{=?([a-h])\}/g;
+// "12.00 น." is noon, not an amount.
+const THAI_TIME = /\b(\d{1,2}\.\d{2}) น\./g;
 const ATTRS = ['aria-label', 'title', 'placeholder', 'alt'];
 const NO_TEXT = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'CODE', 'PRE']);
 const LISTS = [' — ', ', '];
 const EMOJI_LEAD = /^\p{Extended_Pictographic}[\p{Extended_Pictographic}️‍]*\s+/u;
 
 /** @typedef {string | { one: string, other: string }} Entry */
-/** @typedef {{ re: RegExp, names: string[], parts: string[], empty: boolean[], literal: string, size: number, en: Entry, count: string | undefined }} Pattern */
-/** @typedef {{ exact: Map<string, Entry>, byPrefix: Map<string, Pattern[]>, loose: Pattern[], reach: number, memo: Map<string, string | null> }} Dictionary */
+/** @typedef {{ re: RegExp, names: string[], parts: string[], empty: boolean[], literal: string, size: number, en: Entry, count: string | undefined, own: Set<string> }} Pattern */
+/** @typedef {{ exact: Map<string, Entry>, byPrefix: Map<string, Pattern[]>, loose: Pattern[], units: Map<string, { one: string, other: string }>, reach: number, memo: Map<string, string | null> }} Dictionary */
 
 const collapse = (/** @type {string} */ s) => s.trim().replace(/\s+/g, ' ');
 const escape = (/** @type {string} */ s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -40,10 +45,15 @@ const MEMO_SIZE = 20000;
 /** @param {Record<string, Entry>} raw @returns {Dictionary} */
 export function compileDictionary(raw) {
   /** @type {Dictionary} */
-  const dict = { exact: new Map(), byPrefix: new Map(), loose: [], reach: 160, memo: new Map() };
+  const dict = { exact: new Map(), byPrefix: new Map(), loose: [], units: new Map(), reach: 160, memo: new Map() };
   for (const [th, en] of Object.entries(raw)) {
     // Read the way the screen's strings are read before they are looked up (dates in English).
     const key = collapse(englishDates(th));
+    // "{a} ข้อ": the word that follows a number, for a page that draws the number and its word apart.
+    const unit = /^\{[a0]\} ?([^{}]+)$/.exec(key)?.[1];
+    if (unit && typeof en !== 'string' && /^\{[a0]\} /.test(en.one) && /^\{[a0]\} /.test(en.other)) {
+      dict.units.set(unit, { one: en.one.slice(4), other: en.other.slice(4) });
+    }
     if (!/\{[a-h]\}/.test(key)) { dict.exact.set(key, en); continue; }
     // A string much longer than every pattern is a paragraph, not a label with a name in it: it is
     // read only whole, so a pattern never spends long on it (four lazy captures backtrack).
@@ -58,7 +68,7 @@ export function compileDictionary(raw) {
     const groups = parts.slice(1).map((_, i) => (
       i > 0 && parts[i] === '' ? '()' : i > 0 && parts[i] === ' ' && names[i] === count ? '(\\d[\\d,.]*)' : '(.+?)'));
     const re = new RegExp('^' + escape(parts[0]) + groups.map((g, i) => g + escape(parts[i + 1])).join('') + '$');
-    const pattern = { re, names, parts, empty: groups.map((g) => g === '()'), literal: parts.find((p) => THAI.test(p)) || parts.join(''), size: parts.join('').length, en, count };
+    const pattern = { re, names, parts, empty: groups.map((g) => g === '()'), literal: parts.find((p) => THAI.test(p)) || parts.join(''), size: parts.join('').length, en, count, own: new Set([...(typeof en === 'string' ? en : en.other).matchAll(/\{=([a-h])\}/g)].map((m) => m[1])) };
     // A pattern that opens with words is found by its first two characters; one that opens with a
     // wildcard is tried on every string that holds its first Thai words.
     if (parts[0].length >= 2) {
@@ -78,7 +88,18 @@ export function compileDictionary(raw) {
 function fill(entry, nums) {
   const tpl = typeof entry === 'string' ? entry
     : Number(String(nums[0] ?? '').replace(/,/g, '')) === 1 ? entry.one : entry.other;
-  return tpl.replace(/\{(\d+)\}/g, (m, i) => nums[Number(i)] ?? m);
+  return plurals(tpl, (i) => nums[Number(i)]).replace(/\{(\d+)\}/g, (m, i) => nums[Number(i)] ?? m);
+}
+
+/**
+ * "{b?subject:subjects}": the word for the number in {b}, where an entry's `one` and `other` follow another number.
+ * @param {string} tpl @param {(name: string) => string | undefined} value
+ */
+function plurals(tpl, value) {
+  return tpl.replace(/\{(\w)\?([^:}]*):([^}]*)\}/g, (m, name, one, many) => {
+    const n = value(name);
+    return n === undefined ? m : Number(n.replace(/,/g, '').trim()) === 1 ? one : many;
+  });
 }
 
 /**
@@ -182,7 +203,8 @@ function lookup(core, dict, depth, partialOk) {
   for (const pattern of candidates) {
     const m = pattern.re.exec(core);
     if (!m) continue;
-    const reading = readFit(pattern, m.slice(1), dict, depth, false);
+    // A capture that ends in a comma cut through a list ("3109502, ภาคต้น"): the list reading below keeps its parts.
+    const reading = m.slice(1).some((c) => /,\s*$/.test(c)) ? { whole: false, out: '' } : readFit(pattern, m.slice(1), dict, depth, false);
     if (reading.whole) return reading.out;
     first ??= m.slice(1);
     matched.push(pattern);
@@ -228,7 +250,7 @@ function readFit(pattern, caps, dict, depth, partialOk) {
     // A capture keeps the spaces it was written with ("วันนี้สอบ โรค…" captures " โรค…"); its words
     // are looked up without them, as an entry is.
     const [, lead, part, trail] = /** @type {RegExpExecArray} */ (/^(\s*)([\s\S]*?)(\s*)$/.exec(caps[i]));
-    const en = THAI.test(part) ? lookup(part, dict, depth + 1, false) : part;
+    const en = THAI.test(part) && !(pattern.own.has(name) && part !== STAND_IN) ? lookup(part, dict, depth + 1, false) : part;
     if (en === null) whole = false;
     got[name] = lead + (en ?? (partialOk ? lookup(part, dict, depth + 1, true) : null) ?? part) + trail;
   });
@@ -238,7 +260,7 @@ function readFit(pattern, caps, dict, depth, partialOk) {
   const values = pattern.names.map((name) => got[name]);
   const count = near ?? values.map((v) => v.trim()).find((v) => /^\d[\d,]*$/.test(v)) ?? values.join(' ').match(/\d[\d,]*/)?.[0];
   // The spaces a capture kept stay inside the line; at its ends only the entry's own are kept (" (year {a})").
-  const filled = fill(pattern.en, count ? [count] : []);
+  const filled = plurals(fill(pattern.en, count ? [count] : []), (name) => got[name]);
   return { out: edges(filled, filled.replace(WILD, (_, name) => got[name] ?? '').trim()), whole };
 }
 
@@ -298,7 +320,8 @@ export function translateString(text, dict) {
   const known = dict.memo.get(text);
   if (known !== undefined) return known;
   spareFits = SPARE_FITS;
-  const found = readString(text, dict);
+  let found = readString(text, dict);
+  if (found !== null) for (const [, time] of text.matchAll(THAI_TIME)) found = found.replace(time, time.replace('.', ':'));
   if (dict.memo.size >= MEMO_SIZE) dict.memo.clear();
   dict.memo.set(text, found);
   return found;
@@ -377,7 +400,7 @@ function translateText(el, dict) {
   // No Thai left (React took away the node that held it): what this module wrote goes back.
   if (!originals.some((t) => THAI.test(t))) { texts.forEach((node, i) => put(node, originals[i])); return; }
   if (!onlyText && readSentence(el, texts, originals, dict)) return true;
-  const parts = () => originals.map((t) => translateString(t, dict) ?? t);
+  const parts = () => originals.map((t, i) => afterNumber(texts[i], t, dict) ?? translateString(t, dict) ?? t);
   // React writes "5" and " ข้อ" as two text nodes; read together they are one string to look up.
   // A whole reading that keeps some Thai loses to the parts read one by one when they come out whole.
   if (onlyText && texts.length > 1) {
@@ -392,6 +415,39 @@ function translateText(el, dict) {
   }
   const each = parts();
   texts.forEach((node, i) => put(node, spaced(node, originals[i], each[i])));
+}
+
+/**
+ * A word drawn apart from the number it counts ("<b>12</b><small>ข้อ</small>"). Read alone it is a label of its own,
+ * "12 Question"; read with the number it is "12 questions", and "1 question" for one.
+ * @param {Text} node @param {string} original @param {Dictionary} dict
+ */
+function afterNumber(node, original, dict) {
+  const word = collapse(original);
+  const unit = dict.units.get(word);
+  const number = unit && numberBefore(node);
+  if (!unit || !number) return null;
+  const many = Number(number.replace(/,/g, '')) !== 1;
+  // Kept short where it stands alone ("min" under the countdown's digits): there is no room for more.
+  if (/^(?:min|hr|sec)$/.test(String(dict.exact.get(word)))) return null;
+  // Thai sets the word against its number; English does not. At the start of a line the space takes no room.
+  return ` ${many ? unit.other : unit.one}${/\s$/.test(original) ? ' ' : ''}`;
+}
+
+/** The number written right before a text, in the same line of the page or the box before it. @param {Text} node */
+function numberBefore(node) {
+  /** @type {Node | null} */
+  let at = node;
+  for (let up = 0; at && up < 3; up++) {
+    let before = at.previousSibling;
+    while (before && (before.nodeType === 8 || (before.nodeType === 3 && !before.nodeValue?.trim()))) before = before.previousSibling;
+    if (before) {
+      const text = before.nodeType === 3 ? originalOf(/** @type {Text} */ (before)) : before.nodeType === 1 ? edgeText(/** @type {Element} */ (before), true) : '';
+      return /(\d[\d,]*(?:\.\d+)?)\s*$/.exec(text)?.[1] ?? null;
+    }
+    at = at.parentElement;
+  }
+  return null;
 }
 
 /** A heading's accent, "ตาราง<em>เรียนและสอบ</em>": one text node in an <em>. @param {Node} node */
@@ -517,9 +573,24 @@ function translateElement(el, dict) {
   translateAttributes(el, dict);
 }
 
+/**
+ * The element of a text and, where the text ends in a number, the word after it: the page changes the
+ * number alone, and "1 card" becomes "2 cards" (afterNumber). @param {Node} node @param {Set<Element>} into
+ */
+function gatherText(node, into) {
+  const box = node.parentElement;
+  if (!box) return;
+  into.add(box);
+  if (!/\d\s*$/.test(node.nodeValue ?? '')) return;
+  for (const next of [node.nextSibling, box.nextSibling]) {
+    const el = next?.nodeType === 1 ? /** @type {Element} */ (next) : next?.parentElement;
+    if (el) into.add(el);
+  }
+}
+
 /** Every element at and under a node. @param {Node} node @param {Set<Element>} into */
 function gather(node, into) {
-  if (node.nodeType === 3) { if (node.parentElement) into.add(node.parentElement); return; }
+  if (node.nodeType === 3) { gatherText(node, into); return; }
   if (node.nodeType !== 1) return;
   into.add(/** @type {Element} */ (node));
   const walker = /** @type {Document} */ (node.ownerDocument).createTreeWalker(node, 1);
@@ -651,7 +722,7 @@ export function startUiTranslation(dict, doc = document) {
         // Every record here is the page's own write (this module's are taken below), even one that
         // wrote the value this module last gave the node ("Fish" typed after "ปลา" read as Fish).
         WRITTEN.delete(r.target);
-        if (r.target.parentElement) pending.add(r.target.parentElement);
+        gatherText(r.target, pending);
       } else {
         ATTR_WRITTEN.get(/** @type {Element} */ (r.target))?.delete(r.attributeName ?? '');
         pending.add(/** @type {Element} */ (r.target));

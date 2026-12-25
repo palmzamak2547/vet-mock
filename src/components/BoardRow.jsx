@@ -1,4 +1,4 @@
-import { shownName } from '../lib/public-display.js';
+import { shownName, nameWords } from '../lib/public-display.js';
 import MemberFace from './MemberFace.jsx';
 import { SUBJECTS } from '../data/questions.js';
 
@@ -28,7 +28,7 @@ export default function BoardRow({ row, index, mine = false }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--vmx-display)', fontWeight: 600, fontSize: 17, lineHeight: 1.4 }}>
             <MemberFace id={row.user_id} name={row.profiles?.username} emoji={row.profiles?.avatar_emoji} />
             <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-              {shownName(row.profiles?.username, 'ไม่ระบุชื่อ')}
+              <span translate={nameWords(row.profiles?.username)}>{shownName(row.profiles?.username, 'ไม่ระบุชื่อ')}</span>
               {mine && ' '}{mine && <span style={{ fontSize: 14, color: 'var(--clr-sage-text)', fontStyle: 'italic', whiteSpace: 'nowrap' }}>(คุณ)</span>}
             </span>
           </div>

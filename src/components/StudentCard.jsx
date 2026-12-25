@@ -7,6 +7,7 @@
 // same face with the same colours and the same crop of the plate.
 // The light it catches is lib/card-sheen.js (never under reduced motion).
 // ============================================================
+import { nameWords } from '../lib/public-display.js';
 import { useEffect, useRef } from 'react';
 import { attachSheen } from '../lib/card-sheen.js';
 import { useMotionPreferences } from '../hooks/useMotionPreferences.js';
@@ -45,7 +46,7 @@ export default function StudentCard({ face, compact = false, still = false, clas
           <Face size="100%" emoji={face.picture} photo={face.photo || ''} onBroken={onPhotoBroken} />
         </span>
         <div className="vmx-scard__who">
-          <figcaption className="vmx-scard__name">{face.name}</figcaption>
+          <figcaption className="vmx-scard__name" translate={nameWords(face.name === 'นิสิต' ? '' : face.name)}>{face.name}</figcaption>
           {face.title && <p className="vmx-scard__title">{face.title}</p>}
         </div>
       </div>

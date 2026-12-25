@@ -22,6 +22,7 @@ import NavIcon from '../components/NavIcon.jsx';
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { subjectText } from '../hooks/utils.js';
 import { loadPins, removePins, subscribePins, PINBOARD_MAX } from '../lib/pinboard.js';
+import { langOf } from '../lib/content-lang.js';
 import { SUBJECTS_BY_YEAR, SUBJECTS } from '../data/curriculum.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
 import { EMPTY_ART } from '../data/art.js';
@@ -400,6 +401,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
                     </span>
                   </span>
                   <span
+                    lang={pin.label && pin.type !== 'summary' ? langOf(pin.label) : undefined}
                     style={{
                       fontSize: 14,
                       fontWeight: 600,
@@ -415,6 +417,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
                   </span>
                   {snip && (
                     <span
+                      lang={pin.type === 'summary' ? undefined : langOf(snip)}
                       style={{
                         fontSize: 14,
                         color: 'var(--clr-ink-soft)',
@@ -445,6 +448,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
                           บันทึกส่วนตัว
                         </span>
                         <span
+                          lang={langOf(noteContent)}
                           style={{
                             fontSize: 14,
                             color: 'var(--clr-ink)',

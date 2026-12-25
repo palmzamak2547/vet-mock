@@ -38,7 +38,7 @@ import { loadUserFlashcards, srCardFor } from '../lib/user-flashcards.js';
 import { loadOcclusionCards } from '../lib/image-occlusion.js';
 import ImageOcclusionCard from '../components/ImageOcclusionCard.jsx';
 import ClozeCard from '../components/ClozeCard.jsx';
-import { loadEnglish, matchLabel, useQuestionLanguage } from '../lib/question-language.js';
+import { loadEnglish, matchLabel, thaiNoteFor, useQuestionLanguage } from '../lib/question-language.js';
 import LangSwitch from '../components/LangSwitch.jsx';
 import { langOf } from '../lib/content-lang.js';
 import { isQuestionDeliverable } from '../data/question-delivery.generated.js';
@@ -310,8 +310,9 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   // Drawn in the language on screen; what is graded and kept names the bank's own question.
   const bankQ = currentCard?.question || null;
   const roundQs = useMemo(() => (sessionCards || []).map((c) => c.question).filter(Boolean), [sessionCards]);
-  const { show, hold } = useQuestionLanguage(roundQs);
+  const { english, show, settled, lost, hold } = useQuestionLanguage(roundQs, currentIdx);
   const currentQ = bankQ && show(bankQ);
+  const thaiNote = english && settled ? thaiNoteFor(currentQ, lost).card : null;
   const sessionActive = Boolean(currentQ);
   useLayoutEffect(() => {
     if (!sessionActive) return;
@@ -901,6 +902,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
             </div>
             {setUiLang && <LangSwitch prepare={() => loadEnglish(roundQs)} onChoose={setUiLang} />}
           </div>
+          {thaiNote && <p className="vmx-thai-note">{thaiNote}</p>}
           {currentQ.passage && (
             <div style={{ textAlign: 'left' }}>
               <CaseSlot text={currentQ.passage} title={currentQ.passage_title} subject={currentQ.subject} ownerId={ownerId} ask={currentQ.q || ''} questionKey={`${currentQ.subject}:${currentQ.id}`} />

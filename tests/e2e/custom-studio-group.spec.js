@@ -22,9 +22,9 @@ const me = { id: '11111111-1111-4111-8111-111111111111', email: 'card-me@example
   aud: 'authenticated', role: 'authenticated', app_metadata: { provider: 'email', providers: ['email'] },
   user_metadata: { username: 'palmcard' }, identities: [{ provider: 'google', identity_data: { email: 'modeled@student.chula.ac.th', email_verified: true, custom_claims: { hd: 'student.chula.ac.th' } } }], created_at: '2026-01-01T00:00:00Z' };
 const pat = '22222222-2222-4222-8222-222222222222';
-const group = { id: '33333333-3333-4333-8333-333333333333', name: 'กลุ่มติวการ์ด', code: 'CARD01', created_at: '2026-11-01T00:00:00Z' };
+const GROUP = { id: '33333333-3333-4333-8333-333333333333', name: 'กลุ่มติวการ์ด', code: 'CARD01', created_at: '2026-11-01T00:00:00Z' };
 
-async function signedInGroup(page, context, { column, theirName = 'patcard', board = [] }) {
+async function signedInGroup(page, context, { column, theirName = 'patcard', board = [], group = GROUP }) {
   const asked = [];
   await context.routeWebSocket('**/*', (socket) => socket.close());
   await page.route('**://*.supabase.co/**', async (route) => {
@@ -67,7 +67,7 @@ async function signedInGroup(page, context, { column, theirName = 'patcard', boa
   await expect(page.locator('#main, .vmx-gate').first()).toBeVisible();
   await expect.poll(() => asked.length, { message: 'the bundle asks the database', timeout: 10_000 }).toBeGreaterThan(0);
   await page.getByText(group.name).first().click();
-  if (!board.length) await page.getByRole('button', { name: /สมาชิก/ }).click();
+  if (!board.length) await page.getByRole('button', { name: /สมาชิก|members?/i }).click();
   return asked;
 }
 
@@ -96,7 +96,7 @@ test('a Thai name keeps its marks on the card', async ({ page, context }) => {
 // The longest name the app takes pushed the score out of its card in a group, and not on the board of everyone.
 test('the longest name leaves the score in its place on a group board', async ({ page, context }) => {
   const name = 'W'.repeat(24);
-  const row = { id: 'r1', user_id: pat, mode: 'exam', subject: 'a-subject-that-left', total: 40, correct: 36, pct: 90, year: 5, created_at: group.created_at, username: name, avatar_emoji: '🐱', profiles: { username: name, avatar_emoji: '🐱' } };
+  const row = { id: 'r1', user_id: pat, mode: 'exam', subject: 'a-subject-that-left', total: 40, correct: 36, pct: 90, year: 5, created_at: GROUP.created_at, username: name, avatar_emoji: '🐱', profiles: { username: name, avatar_emoji: '🐱' } };
   await signedInGroup(page, context, { column: true, theirName: name, board: [row] });
   const card = page.locator('.vmx-board-row');
   await expect(card).toBeVisible({ timeout: 30_000 });
@@ -107,4 +107,13 @@ test('the longest name leaves the score in its place on a group board', async ({
     expect(b.x).toBeGreaterThanOrEqual(box.x);
     expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width);
   }
+});
+
+// A group and a classmate may be called by words the dictionary knows ("สรุป" is Summary, "ทบทวน" is Review).
+test('in English a group and a classmate keep the names they were given', async ({ page, context }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('vmx-lang', JSON.stringify('en')); } catch { /* a page without storage */ } });
+  await signedInGroup(page, context, { column: true, theirName: 'ทบทวน', group: { ...GROUP, name: 'สรุป' } });
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('สรุป');
+  await expect(page.getByRole('figure').getByText('ทบทวน', { exact: true })).toBeVisible({ timeout: 30_000 });
 });

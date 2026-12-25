@@ -36,11 +36,11 @@ test('a question whose English text is lost says so, and turns English once it a
   const card = page.locator('.vmx-question-card');
   await expect(card).toBeVisible({ timeout: 20_000 });
   await page.getByRole('switch', { name: 'ภาษาอังกฤษ' }).click();
-  await expect(card.locator('.vmx-en-missing')).toBeVisible();
+  await expect(card.locator('.vmx-thai-note')).toBeVisible();
   lost = false;
   await page.locator('.vmx-exam-next').click();
   await expect(card).toContainText(english(set[1]));
-  await expect(card.locator('.vmx-en-missing')).toHaveCount(0);
+  await expect(card.locator('.vmx-thai-note')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

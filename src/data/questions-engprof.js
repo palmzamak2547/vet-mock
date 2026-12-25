@@ -347,7 +347,7 @@ export const QB_ENGPROF = [
       'Davis observed both linguists and animal behaviorists were taken by surprise upon learning of an ape\'s ability to use sign language.',
       'A signing ape was very surprising news.',
     ],
-    answer: 2, explain: 'Acceptable = เปลี่ยน word choice + structure → own words. Option 0 = borrow phrases. Option 1 = borrow structure (if X, also Y). Option 3 = no citation + incomplete',
+    answer: 2, explain: 'Acceptable = เปลี่ยน word choice + structure → own words. “unsettled linguists and startled animal behaviorists” = borrow phrases. “if the presence … it was also …” = borrow structure (if X, also Y). “A signing ape was very surprising news” = no citation + incomplete',
     verified: 'Textbook p.147-148' },
 
   { id: 51012, subject: 'engprof', topic: 'paraphrasing', year: 4,

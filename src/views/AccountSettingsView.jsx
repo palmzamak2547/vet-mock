@@ -21,7 +21,7 @@
 //   • the profile hub (บัญชีและข้อมูล), the header menu, the palette
 // ============================================================
 
-import { shownName } from '../lib/public-display.js';
+import { shownName, nameWords } from '../lib/public-display.js';
 import { useState, useEffect } from 'react';
 import {
   updatePassword,
@@ -356,7 +356,7 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
                 <div className="vmx-acct-id">
                   <OwnPhoto user={user} profile={profile} size={72} onProfile={(next) => onIdentitySaved?.(next, { metaSaved: true })} />
                   <div className="vmx-acct-id-body">
-                    <span className="vmx-hub-name">{named !== 'known' ? NAME_NOT_KNOWN[named] : autoName ? 'ยังไม่ได้ตั้งชื่อ' : shownName(publicName)}</span>
+                    <span className="vmx-hub-name" translate={named === 'known' && !autoName ? nameWords(publicName) : undefined}>{named !== 'known' ? NAME_NOT_KNOWN[named] : autoName ? 'ยังไม่ได้ตั้งชื่อ' : shownName(publicName)}</span>
                     <span className="vmx-hub-meta">
                       {autoName && publicName ? `ตอนนี้เพื่อนเห็นเป็น ${publicName} ซึ่งระบบตั้งให้ ` : ''}
                       {showsOnBoards(user) ? 'แสดงบนกระดานอันดับ' : 'ไม่แสดงบนกระดานอันดับ'}

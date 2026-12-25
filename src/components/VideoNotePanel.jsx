@@ -281,6 +281,7 @@ export default function VideoNotePanel({ videoId, playerRef, currentTime }) {
                 ) : (
                   <div
                     onClick={() => beginEdit(n)}
+                    lang="th"
                     style={{
                       flex: 1, minWidth: 0, fontSize: 14, lineHeight: 1.5,
                       color: 'var(--clr-ink)', whiteSpace: 'pre-wrap', wordBreak: 'break-word',

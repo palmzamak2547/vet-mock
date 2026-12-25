@@ -24,7 +24,7 @@
 // local study data, and the identity card becomes the invitation to sign in.
 // ============================================================
 
-import { shownName } from '../lib/public-display.js';
+import { shownName, nameWords } from '../lib/public-display.js';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import BackBar from '../components/BackBar.jsx';
 import ThemePicker from '../components/ThemePicker.jsx';
@@ -442,7 +442,7 @@ function IdentityCard({ user, profile, year, cohort, level, onSaved, onYear }) {
                 aria-label={named === 'unread' ? 'ลองโหลดชื่ออีกครั้ง' : `แก้ชื่อที่เพื่อนเห็น ตอนนี้ ${nameLine}`}
                 data-testid="hub-identity"
               >
-                <span className={`vmx-hub-name${LONG_WORD.test(nameLine) ? ' is-long' : ''}`}>{nameLine}</span>
+                <span translate={held || (named === 'known' && !auto) ? nameWords(nameLine === 'นิสิต' ? '' : nameLine) : undefined} className={`vmx-hub-name${LONG_WORD.test(nameLine) ? ' is-long' : ''}`}>{nameLine}</span>
                 <NavIcon name={named === 'unread' ? 'repeat' : 'pen'} size={18} />
               </button>
               <div className="vmx-hub-chips">

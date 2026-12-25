@@ -3,7 +3,7 @@
 // ============================================================
 // The site has one language (ui-lang.js). While it is English, a question that
 // has an English version is shown in it: the stem, the options, a passage, and
-// the explanation after the answer. A question with none stays in Thai and says so.
+// the explanation after the answer. A question with none stays in Thai and says so (thaiNoteFor).
 //
 // One file per course under src/data/question-en/, keyed by question id, options
 // in the bank's own order. It is fetched only while the site is in English.
@@ -16,11 +16,20 @@ import { importFresh } from './chunk-error.js';
 import { useShownLang } from './ui-lang.js';
 
 export const FILES = {
+  'comp-med-clinic': () => import('../data/question-en/comp-med-clinic.js'),
+  'comp-repro-clinic': () => import('../data/question-en/comp-repro-clinic.js'),
+  engprof: () => import('../data/question-en/engprof.js'),
+  engprof1: () => import('../data/question-en/engprof1.js'),
+  'livestock-pathology': () => import('../data/question-en/livestock-pathology.js'),
   'one-health': () => import('../data/question-en/one-health.js'),
+  'rec-adv-bioscience': () => import('../data/question-en/rec-adv-bioscience.js'),
   repro: () => import('../data/question-en/repro.js'),
+  'ruminant-clinical': () => import('../data/question-en/ruminant-clinical.js'),
   surg1: () => import('../data/question-en/surg1.js'),
   surg2: () => import('../data/question-en/surg2.js'),
   surg3: () => import('../data/question-en/surg3.js'),
+  'swine-repro': () => import('../data/question-en/swine-repro.js'),
+  'vet-dev-anat': () => import('../data/question-en/vet-dev-anat.js'),
   zoonoses: () => import('../data/question-en/zoonoses.js'),
 };
 
@@ -104,19 +113,29 @@ export function useQuestionLanguage(questions, at = 0) {
   return { english, show, settled, lost: !here && settled && state.lost, hold: !settled && held !== courses };
 }
 
-/** Said under a stem that is still in Thai while the site is in English. */
-export const NO_ENGLISH_ITEM = 'ข้อนี้ยังไม่มีฉบับอังกฤษ จึงแสดงฉบับไทย';
-export const NO_ENGLISH_SET = 'ชุดนี้ยังไม่มีฉบับอังกฤษ จึงแสดงฉบับไทย';
+/** Said on a question that is in Thai while the site is in English. */
+export const THAI_ONLY = 'ยังมีแค่ฉบับไทย';
 export const ENGLISH_LOST = 'โหลดฉบับอังกฤษไม่สำเร็จ จึงแสดงฉบับไทยไว้ก่อน';
 
+/** Thai in these words. An English version may quote the Thai of a sign or a law, inside “ ”. */
+const inThai = (...words) => /[\u0E00-\u0E7F]/.test(JSON.stringify(words).replace(/“[^”]*”/g, ''));
+
+/** The words a question's card shows before it is answered. A match is drawn with `labels`, keyed by the bank's own Thai: only their values are on the card. */
+const onCard = (q) => [q.q, q.options, q.passage_title, q.passage, q.pairs?.map((p) => p.left),
+  q.labels ? Object.values(q.labels) : [q.pairs?.map((p) => p.right), q.distractors, q.bank]];
+
 /**
- * That line for the question at `idx`: under the question the student was on when they asked for English
- * (`askedAt`), and once a set, so it does not stand under every stem.
+ * What a question says about its language, from the words the card shows: some questions of the bank were
+ * written in English and need no English version. `reason` is for a question whose explanation alone is in Thai.
+ * @param {any} q as `show` gives it @param {boolean} [lost] its English did not arrive
+ * @returns {{ card: string | null, reason: string | null }}
  */
-export function englishNoteFor(questions, idx, { lost = false, askedAt = -1, has = (q) => Boolean(englishOf(q)) } = {}) {
-  const q = questions?.[idx];
-  if (!q || has(q)) return null;
-  if (lost) return ENGLISH_LOST;
-  if (!questions.some(has)) return idx === 0 || idx === askedAt ? NO_ENGLISH_SET : null;
-  return idx === askedAt || idx === questions.findIndex((x) => !has(x)) ? NO_ENGLISH_ITEM : null;
+export function thaiNoteFor(q, lost = false) {
+  if (!q) return { card: null, reason: null };
+  const card = inThai(onCard(q))
+    ? (lost && FILES[q.subject] && !arrived.has(q.subject) ? ENGLISH_LOST : THAI_ONLY) : null;
+  return { card, reason: !card && inThai(q.explain) ? THAI_ONLY : null };
 }
+
+/** How many of these questions, as `show` gives them, still have Thai to read. */
+export const withThai = (questions) => questions.filter((q) => inThai(onCard(q), q.explain)).length;

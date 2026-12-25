@@ -14,7 +14,7 @@ import { exitSetDialog } from '../lib/exit-set.js';
 import { preloadMochiRig } from '../components/MochiLive.jsx';
 import { prepareUiSound } from '../lib/ui-sound-loader.js';
 import LangSwitch from '../components/LangSwitch.jsx';
-import { englishNoteFor, loadEnglish, useQuestionLanguage } from '../lib/question-language.js';
+import { loadEnglish, thaiNoteFor, useQuestionLanguage } from '../lib/question-language.js';
 import { OverPage } from '../components/OverPage.jsx';
 import { inkWaiting } from '../lib/ink-drafts.js';
 
@@ -28,7 +28,6 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
   // The site has one language, and the switch on the card changes it: the screen's words and the question's
   // together (lib/question-language.js). Only what is drawn changes; answers and scores stay with currentQ.
   const { english, show, settled, lost, hold } = useQuestionLanguage(questions, currentIdx);
-  const [askedAt, setAskedAt] = useState(-1); // the question English was asked for on
   // Practice-only instant reveal: ✓/✗ + explanation right after answering.
   // Exam mode always defers feedback to the results/review flow.
   const revealAnswer = mode !== 'exam' && Boolean(instantFeedback);
@@ -237,12 +236,12 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
         timed={Boolean(useTimer)}
         answerRun={answerRun}
         onOpenWiki={revealAnswer ? onOpenWiki : undefined}
-        englishNote={english && settled ? englishNoteFor(questions, currentIdx, { lost, askedAt }) : null}
+        thaiNote={english && settled ? thaiNoteFor(show(currentQ), lost) : null}
         ownerId={user?.id || null}
         // The language of the question stands on the question, beside its other tools: in the header it pushed
         // the clock down to a line of its own on a phone.
         langToggle={setUiLang && (
-          <LangSwitch prepare={() => loadEnglish(questions)} onChoose={(next) => { setAskedAt(currentIdx); setUiLang(next); }} />
+          <LangSwitch prepare={() => loadEnglish(questions)} onChoose={setUiLang} />
         )}
         // The clock as an element: the case sheet shows it without importing it, so the clock stays in
         // this chunk and is not split into a file of its own that Home fetches when it warms this view.

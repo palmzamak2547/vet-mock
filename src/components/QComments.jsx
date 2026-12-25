@@ -15,7 +15,7 @@
 // fall back to a sign-in CTA + read-only view (anyone can read).
 // ============================================================
 
-import { shownName } from '../lib/public-display.js';
+import { shownName, nameWords } from '../lib/public-display.js';
 import MemberFace from './MemberFace.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { hasSupabase } from '../lib/supabase.js';
@@ -208,7 +208,7 @@ export default function QComments({ qSubject, qId, user, setView }) {
               <li key={c.id} style={{ padding: '8px 10px', borderRadius: 8, background: 'var(--clr-surface)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                   <MemberFace id={c.user_id} name={c.profiles?.username} emoji={c.profiles?.avatar_emoji} size={28} />
-                  <span style={{ fontSize: 14, fontWeight: 600 }}>{author}</span>
+                  <span translate={nameWords(c.profiles?.username)} style={{ fontSize: 14, fontWeight: 600 }}>{author}</span>
                   <span style={{ fontSize: 11, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>{fmtTime(c.created_at)}</span>
                   {(mine || isAdmin) && (
                     <button

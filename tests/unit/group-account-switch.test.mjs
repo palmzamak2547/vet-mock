@@ -27,7 +27,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { shownName, shownPicture } from '../../src/lib/public-display.js';
+import { nameWords, shownName, shownPicture } from '../../src/lib/public-display.js';
 
 const { transformWithEsbuild } = await import('vite');
 const { leaveRule } = await import('../../src/lib/group-membership.js');
@@ -144,7 +144,7 @@ function deferred() {
 const GROUP = { id: 'g-A', name: 'A study group', code: 'AAAAAA', openedBy: 'A' };
 const BOARD = [{ id: 'r1', user_id: 'A', profiles: { username: 'palm' }, mode: 'exam', subject: null, pct: 90, correct: 45, total: 50 }];
 const SUBJECTS = [{ id: 'com5', name: 'Companion V' }];
-const BoardRow = (await loadView('src/components/BoardRow.jsx', { shownName, shownPicture, SUBJECTS }))({});
+const BoardRow = (await loadView('src/components/BoardRow.jsx', { nameWords, shownName, shownPicture, SUBJECTS }))({});
 const MEMBERS = [{ id: 'A', username: 'palm', role: 'admin' }, { id: 'M2', username: 'friend', role: 'member' }];
 
 async function detailView({ members, board, props = {}, deps = {} } = {}) {

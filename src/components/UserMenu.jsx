@@ -9,7 +9,7 @@
 // useDropdownAnchor hook + STABILITY.md rule 11.
 // ============================================================
 
-import { shownName, shownPicture } from '../lib/public-display.js';
+import { shownName, shownPicture, nameWords } from '../lib/public-display.js';
 import { useState, useEffect, useRef } from 'react';
 import { useDropdownAnchor } from '../hooks/useDropdownAnchor.js';
 import { facePhoto } from '../hooks/useOwnFace.js';
@@ -69,7 +69,7 @@ export default function UserMenu({ profile, face = null, level = null, onLogout,
             reaches assistive tech through the button's aria-label. */}
         {/* The slot keeps its width so the header does not move when the name arrives; a short
             name sits in its middle instead of leaving an empty run before the arrow. */}
-        <span className="vmx-usermenu-name" title={shownName(profile.username)}>
+        <span className="vmx-usermenu-name" translate={nameWords(profile.username)} title={shownName(profile.username)}>
           {shownName(profile.username)}
         </span>
         <span className="vmx-context-caret vmx-usermenu-caret" aria-hidden="true" />
@@ -104,7 +104,7 @@ export default function UserMenu({ profile, face = null, level = null, onLogout,
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 600, marginTop: 4 }}>
                 <span className="vmx-usermenu-face" aria-hidden="true"><OwnPicture face={face} emoji={profile.avatar_emoji} /></span>
-                <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{shownName(profile.username)}</span>
+                <span translate={nameWords(profile.username)} style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{shownName(profile.username)}</span>
                 <span aria-hidden="true" style={{ color: 'var(--clr-ink-soft)', fontSize: 12 }}>›</span>
               </div>
               <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 3, textWrap: 'balance' }}>ชื่อ รูป การเข้าสู่ระบบ และข้อมูลของคุณ</div>
@@ -116,7 +116,7 @@ export default function UserMenu({ profile, face = null, level = null, onLogout,
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 600, marginTop: 4 }}>
                 <span className="vmx-usermenu-face" aria-hidden="true"><OwnPicture face={face} emoji={profile.avatar_emoji} /></span>
-                <span>{shownName(profile.username)}</span>
+                <span translate={nameWords(profile.username)}>{shownName(profile.username)}</span>
               </div>
             </div>
           )}

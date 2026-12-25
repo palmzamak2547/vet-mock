@@ -76,7 +76,7 @@ export default function NotebookShelf({ onOpen }) {
               <button type="button" className="vmx-nb-open" onClick={() => onOpen(nb)}>
                 <span className={`vmx-nb-sheet is-${nb.paper}`} aria-hidden="true" />
                 <span className="vmx-nb-meta">
-                  <b>{nb.title}</b>
+                  <b translate="no">{nb.title}</b>
                   <span>{nb.pages} หน้า, เปิดล่าสุด {fmt(nb.updatedAt)}</span>
                 </span>
               </button>
