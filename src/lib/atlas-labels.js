@@ -5,6 +5,8 @@
 // number is measured on the real 320 px layout and pinned by test; the tests
 // assert behavior relative to the constant so the measured value can move.
 export const DENSITY_THRESHOLD_PX = 640;
+// A phone on its side is wide enough and yet the names would cover the animal.
+export const SHORT_STAGE_PX = 480;
 
 /**
  * Presentation state machine for the label layer.
@@ -17,11 +19,11 @@ export const DENSITY_THRESHOLD_PX = 640;
  *    also keeps dots, so self-testing still has anchors to select (reveal =
  *    selection; no revealedIds state exists).
  */
-export function labelPresentation({ mode, labelsVisible = true, stageSize = Infinity, exploded = 0, sceneReady = true }) {
+export function labelPresentation({ mode, labelsVisible = true, stageSize = Infinity, stageHeight = Infinity, exploded = 0, sceneReady = true }) {
   if (mode !== 'explore') return 'hidden';
   if (!sceneReady) return 'hidden';
   if (Number.isFinite(exploded) && exploded > 0) return 'hidden';
-  if (stageSize < DENSITY_THRESHOLD_PX) return 'dots';
+  if (stageSize < DENSITY_THRESHOLD_PX || stageHeight < SHORT_STAGE_PX) return 'dots';
   return labelsVisible ? 'text' : 'dots';
 }
 

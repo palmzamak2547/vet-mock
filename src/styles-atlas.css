@@ -14,12 +14,14 @@
   inset: 0;
   z-index: var(--z-raised);
   overflow: hidden;
+  overflow: clip; /* and never scrolled by a focus */
   color: var(--clr-ink);
   background: var(--atlas-ground);
 }
 :root[data-theme="dark"] .vmx-atlas-view { --atlas-ground: #16130f; --atlas-on: var(--clr-ink); }
 .vmx-atlas-view.is-listed { --al: calc(var(--panel) + 24px); }
 .vmx-atlas-view.has-dock { --ab: 112px; }
+.vmx-atlas-view.is-compare { --ab: 88px; }
 .vmx-atlas-view button { font: inherit; font-size: var(--text-sm); color: inherit; cursor: pointer; }
 .vmx-atlas-view button:disabled { cursor: default; opacity: .45; }
 .vmx-atlas-view :is(h1, h2, h3, p) { margin: 0; }
@@ -28,7 +30,8 @@
 .vmx-atlas-stage, .vmx-atlas-render, .vmx-atlas-scene-host { position: absolute; inset: 0; }
 /* The panes stand beside each other on a wide screen, one over the other on a phone. */
 .vmx-atlas-scene-host { display: flex; }
-.vmx-atlas-scene-host canvas { position: absolute; inset: 0; display: block; }
+/* The buffer has more pixels than the box on a sharp screen: without a size of its own the canvas would stand at the buffer's. */
+.vmx-atlas-scene-host canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .vmx-atlas-clearing, .vmx-atlas-posters {
   position: absolute;
   inset: var(--at) var(--ar) var(--ab) var(--al);
@@ -74,6 +77,7 @@
 }
 .vmx-atlas-now img { width: 40px; height: 40px; object-fit: contain; border-radius: var(--r-sm); background: var(--atlas-ground); }
 .vmx-atlas-now > span { display: grid; min-width: 0; line-height: 1.4; }
+.vmx-atlas-now strong { margin-top: -3px; padding-top: 3px; }
 .vmx-atlas-now :is(strong, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); }
 .vmx-atlas-now small, .vmx-atlas-view :is(em, small) { color: var(--clr-ink-soft); font-size: var(--text-sm); }
 .vmx-atlas-modes { display: flex; gap: 2px; margin-inline: auto; }
@@ -107,7 +111,7 @@
   background: var(--clr-surface); color: var(--clr-ink); font: inherit; font-size: var(--text-sm);
 }
 .vmx-atlas-pair, .vmx-atlas-cut-axis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.vmx-atlas-tools :is(.vmx-atlas-pair, .vmx-atlas-cut-axis) button, .vmx-atlas-says button, .vmx-atlas-part-actions button, .vmx-atlas-show-all, .vmx-atlas-clinic button {
+:is(.vmx-atlas-pair, .vmx-atlas-cut-axis, .vmx-atlas-says, .vmx-atlas-part-actions, .vmx-atlas-clinic) button, .vmx-atlas-show-all {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; min-height: 44px; padding: 0 12px;
   border: 1px solid var(--clr-border); border-radius: var(--r-md); background: var(--clr-surface); white-space: nowrap;
 }
@@ -125,7 +129,7 @@
 .vmx-atlas-peel button { min-width: 56px; min-height: 44px; margin-top: -6px; padding: 0 8px; border: 0; border-radius: var(--r-md); background: none; }
 .vmx-atlas-view .vmx-atlas-peel button[aria-pressed="true"] { color: var(--clr-sage-text); background: none; font-weight: 700; }
 .vmx-atlas-clinic { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-.vmx-atlas-compare { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; font-size: var(--text-sm); }
+.vmx-atlas-compare { display: flex; align-items: center; justify-content: center; gap: 4px 10px; width: max-content; max-width: calc(100% - 24px); font-size: var(--text-sm); }
 
 /* The card of the part picked, and the list under it */
 .vmx-atlas-panel {
@@ -226,7 +230,18 @@
   .vmx-atlas-bar h1 { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .vmx-atlas-modes button { padding: 0 10px; }
 }
-/* Little height (a phone on its side): the camera's keys fold into one */
+/* Little height (a phone on its side): the camera's keys fold into one, and every strip gives a little */
+@media (max-height: 560px) {
+  .vmx-atlas-view { --at: 68px; --panel: 280px; }
+  .vmx-atlas-view:is(.has-card, .has-list) { --al: calc(var(--panel) + 24px); }
+  .vmx-atlas-view.is-compare { --ab: 64px; }
+  .vmx-atlas-bar { top: 8px; }
+  .vmx-atlas-dock { bottom: 8px; }
+  .vmx-atlas-compare { padding: 3px 12px; }
+}
+@media (max-height: 560px) and (max-width: 799px) {
+  .vmx-atlas-now > span, .vmx-atlas-fullscreen, .vmx-atlas-compare > :is(svg, span) { display: none; }
+}
 @media (max-height: 560px), (max-width: 759px) {
   .vmx-atlas-tools .vmx-atlas-camera-key { display: grid; }
   .vmx-atlas-tools:not(.is-open) .vmx-atlas-camera { display: none; }
@@ -235,11 +250,16 @@
     border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface);
   }
 }
+/* Upright, two models stand one over the other */
+@media (orientation: portrait) {
+  .vmx-atlas-pane-names, .vmx-atlas-scene-host.is-comparing, .vmx-atlas-posters.is-comparing { flex-direction: column; }
+  .vmx-atlas-pane-names span:last-child { left: 0; top: calc((100vh - var(--at) - var(--ab)) / 2 + 6px); }
+}
 /* A phone, or a tablet upright: the bar, the modes under it, the card at the foot */
-@media (max-width: 759px) {
+@media (max-width: 559px), (max-width: 759px) and (orientation: portrait) {
   .vmx-atlas-view { --at: 172px; --ar: 8px; --al: 8px; --ab: 16px; --foot: 0px; --card: calc(136px + env(safe-area-inset-bottom)); }
   .vmx-atlas-view.is-listed { --al: 8px; }
-  .vmx-atlas-view.has-card { --card: calc(148px + env(safe-area-inset-bottom)); }
+  .vmx-atlas-view.has-card { --card: calc(132px + env(safe-area-inset-bottom)); }
   .vmx-atlas-view:is(.has-list, .has-card) { --foot: var(--card); --ab: calc(var(--foot) + 8px); }
   .vmx-atlas-view.has-dock { --ab: calc(var(--foot) + 96px); }
   .vmx-atlas-view.is-listed { --foot: 60vh; --ab: calc(60vh + 8px); }
@@ -248,19 +268,21 @@
   .vmx-atlas-now { flex: 1; max-width: none; }
   .vmx-atlas-modes {
     position: absolute; inset: calc(100% + 6px) 0 auto; padding: 2px; margin: 0;
-    border: 1px solid var(--clr-border); background: var(--clr-surface);
+    border: 1px solid var(--clr-border); border-radius: var(--r-xl); background: var(--clr-surface);
   }
   .vmx-atlas-modes button { flex: 1 1 auto; min-height: 40px; padding: 0 6px; }
   .vmx-atlas-fullscreen { display: none !important; }
   .vmx-atlas-tools { top: calc(env(safe-area-inset-top) + 114px); right: 8px; flex-direction: row; }
   .vmx-atlas-camera, .vmx-atlas-visibility > div { top: calc(100% + 8px); right: -1px; }
   .vmx-atlas-visibility > div { max-width: calc(100vw - 16px); max-height: calc(100vh - 190px); }
-  .vmx-atlas-pane-names, .vmx-atlas-scene-host.is-comparing, .vmx-atlas-posters.is-comparing { flex-direction: column; }
-  .vmx-atlas-pane-names span:last-child { left: 0; top: calc((100vh - var(--at) - var(--ab)) / 2 + 6px); }
   .vmx-atlas-dock { bottom: calc(var(--foot) + 8px); max-width: calc(100% - 16px); }
   .vmx-atlas-peel { width: calc(100% - 16px); }
   .is-listed .vmx-atlas-dock { visibility: hidden; }
+  .vmx-atlas-view.is-compare { --at: 118px; --ab: calc(env(safe-area-inset-bottom) + 98px); }
   .is-compare .vmx-atlas-dock { bottom: calc(env(safe-area-inset-bottom) + 8px); }
+  .vmx-atlas-compare { flex-wrap: wrap; width: calc(100% - 16px); padding: 6px 12px; }
+  .vmx-atlas-compare select { flex: 1; min-width: 0; }
+  .vmx-atlas-pane-names span:first-child { max-width: calc(100% - 156px); }
   .vmx-atlas-panel {
     inset: auto 0 0; width: auto; height: 60vh; max-height: none; transform: translateY(calc(100% - var(--foot)));
     border-width: 1px 0 0; border-radius: var(--r-xl) var(--r-xl) 0 0; transition: transform var(--dur-slow) var(--ease-out);
@@ -268,7 +290,8 @@
   }
   .vmx-atlas-card { grid-template-columns: 1fr auto; align-items: start; padding: 18px 12px 8px 16px; touch-action: none; }
   .vmx-atlas-card::before { content: ""; position: absolute; top: 7px; left: calc(50% - 18px); width: 36px; height: 4px; border-radius: 2px; background: var(--clr-border); }
-  .has-card .vmx-atlas-card { grid-template-columns: 1fr; }
+  .has-card .vmx-atlas-card { align-items: center; }
+  .has-card .vmx-atlas-ask:not(:nth-last-child(2)) { grid-column: 1 / -1; }
   .has-card .vmx-atlas-card::before { display: none; }
   .vmx-atlas-part-actions { gap: 4px; }
   .has-list .vmx-atlas-part-actions { flex-wrap: nowrap; }
@@ -276,9 +299,11 @@
   .has-list .vmx-atlas-part-actions button span { display: none; }
   .vmx-atlas-detail-title :is(h2, p, em) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vmx-atlas-detail-title em { display: none; }
-  .vmx-atlas-says { width: calc(100% - 128px); }
+  .vmx-atlas-says { width: calc(100% - 16px); }
+  .is-compare .vmx-atlas-says { top: 176px; }
+  .vmx-atlas-says [role="alert"] { flex-wrap: nowrap; }
 }
-@media (max-width: 759px) and (max-height: 700px) { .vmx-atlas-view.is-listed { --foot: 66vh; --ab: calc(66vh + 8px); } .vmx-atlas-panel { height: 66vh; } }
+@media (max-width: 559px) and (max-height: 700px) { .vmx-atlas-view.is-listed { --foot: 66vh; --ab: calc(66vh + 8px); } .vmx-atlas-panel { height: 66vh; } }
 @media (max-width: 359px) {
   .vmx-atlas-now img { display: none; }
   .vmx-atlas-now { padding-left: 10px; }

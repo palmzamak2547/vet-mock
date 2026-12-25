@@ -42,6 +42,7 @@ import { findDone, findable, showsAnswer, startFind, tapFind, wantedPart } from 
 import '../styles-atlas.css';
 import AtlasPartDirectory from '../components/AtlasPartDirectory.jsx';
 import { useAtlasOffline } from '../lib/atlas-offline.js';
+import { useShownLang } from '../lib/ui-lang.js';
 const AtlasScene = lazyWithRetry(() => import('../components/AtlasScene.jsx'));
 const AtlasSheets = lazyWithRetry(() => import('../components/AtlasSheets.jsx'));
 const formatBytes = (value) =>
@@ -140,6 +141,8 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
   const canPeel = layers.length > 0 && !isolated && (mode === 'explore' || finding);
   const canFind = segmented && findable(specimen, layers).length >= 5;
   const wanted = finding ? partOf(wantedPart(game)) : null;
+  const inEnglish = useShownLang() === 'en';
+  const named = (item) => (inEnglish ? item.en : item.th);
   // What the model lights up: the part picked, the one asked about, or the last one tapped in the game.
   const lit = finding ? (wanted && showsAnswer(game) ? wanted.id : game.last?.id ?? null) : recall || picked ? part.id : null;
   const visibleIds = useMemo(
@@ -465,6 +468,7 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
           data-cut-axis={specimen.clinicViews && cut > 0 ? cutAxis : undefined}
           data-cut-side={specimen.clinicViews && cut > 0 && cutSide === -1 ? 'flipped' : undefined}
           data-camera-view={clinicView || undefined}
+          data-shown={visibleIds.length}
         >
           <div className={`vmx-atlas-posters${comparison ? ' is-comparing' : ''}`}>
             {[specimen, comparison].filter(Boolean).map((item, index) => (
@@ -477,7 +481,7 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
               >
                 <img src={item.poster} alt={`ภาพตัวอย่างจากโมเดล ${item.title}`} width="600" height="600" />
                 {(staticMode || status.views?.[index]?.kind === 'error') && (
-                  <span>{staticMode ? 'ภาพนิ่งจากโมเดล' : 'ภาพนิ่งจากโมเดล (เครื่องนี้เปิด 3D ไม่ได้)'}</span>
+                  <span>ภาพนิ่งจากโมเดล</span>
                 )}
               </div>
             ))}
@@ -511,6 +515,7 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
                 visibleIds={visibleIds}
                 registerFrame={registerLabelsFrame}
                 lastPayload={scenePayload}
+                english={inEnglish}
               />
             </Suspense>
           )}
@@ -628,8 +633,8 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
           <Tool icon={Focus} label="จัดทุกชิ้นให้พอดีจอ" disabled={!ready} onClick={() => run('fit')} />
         </div>
         <Tool icon={Undo} label="คืนมุมมองเริ่มต้น" disabled={!ready} onClick={reset} />
-        {labelsAvailable && (
-          <Tool icon={Tag} label="แสดงป้ายชื่อบนโมเดล" aria-pressed={labelsVisible} disabled={!ready || mode !== 'explore'}
+        {labelsAvailable && mode === 'explore' && (
+          <Tool icon={Tag} label="แสดงป้ายชื่อบนโมเดล" aria-pressed={labelsVisible} disabled={!ready}
             onClick={() => setLabelsVisible(!labelsVisible)} />
         )}
         <details className="vmx-atlas-visibility"
@@ -825,11 +830,11 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
                   </>
                 ) : (
                   <>
-                    <h2><small>แตะที่</small> {wanted.th}</h2>
+                    <h2><small>แตะที่</small> {named(wanted)}</h2>
                     <p>
                       {showsAnswer(game) ? 'ชิ้นที่สว่างอยู่ แตะเพื่อไปต่อ'
-                        : !game.last ? wanted.en
-                          : game.last.right ? `ใช่แล้ว นั่นคือ${partOf(game.last.id).th}` : `นั่นคือ${partOf(game.last.id).th} ลองอีกครั้ง`}
+                        : !game.last ? (inEnglish ? wanted.latin : wanted.en)
+                          : game.last.right ? `ใช่แล้ว นั่นคือ${named(partOf(game.last.id))}` : `นั่นคือ${named(partOf(game.last.id))} ลองอีกครั้ง`}
                     </p>
                   </>
                 )}
@@ -840,7 +845,7 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
                 {segmented && (picked || recall) && <i className="vmx-atlas-dot" style={{ background: partTint(part) }} />}
                 <div>
                   <h2>{segmented && (picked || recall) ? part.en : specimen.titleEn}</h2>
-                  <p lang="th">
+                  <p lang={segmented && (picked || recall) ? 'th' : undefined}>
                     {segmented && (picked || recall)
                       ? `${part.th}${part.side ? ` (${part.side}ของสัตว์)` : ''}`
                       : segmented ? 'แตะที่โมเดลเพื่อดูชื่อ ลากเพื่อหมุน' : 'ลากเพื่อหมุน กางนิ้วเพื่อซูม'}

@@ -22,6 +22,7 @@ test('presentation: below the density threshold everything is a dot, at it text 
   assert.equal(labelPresentation({ mode: 'explore', labelsVisible: true, stageSize: DENSITY_THRESHOLD_PX - 1, sceneReady: true }), 'dots');
   assert.equal(labelPresentation({ mode: 'explore', labelsVisible: true, stageSize: DENSITY_THRESHOLD_PX, sceneReady: true }), 'text');
   assert.equal(labelPresentation({ mode: 'explore', labelsVisible: false, stageSize: DENSITY_THRESHOLD_PX - 1, sceneReady: true }), 'dots');
+  assert.equal(labelPresentation({ mode: 'explore', labelsVisible: true, stageSize: 844, stageHeight: 390, sceneReady: true }), 'dots');
 });
 
 test('presentation: compare, recall, exploded and dead scenes hide the layer', () => {

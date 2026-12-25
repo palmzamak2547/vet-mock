@@ -45,6 +45,7 @@ export default function AtlasLabels({
   visibleIds,
   registerFrame,
   lastPayload,
+  english = false,
 }) {
   const labels = ATLAS_LABELS[specimenId]?.labels ?? [];
   const nameOf = useMemo(() => new Map(parts.map((part) => [part.id, part])), [parts]);
@@ -55,6 +56,7 @@ export default function AtlasLabels({
   // name's box changes size, so collisions are judged on the widths on screen.
   const sizes = useRef(new Map());
   const [stageSize, setStageSize] = useState(Infinity);
+  const [stageHeight, setStageHeight] = useState(Infinity);
 
   useEffect(() => {
     sizes.current.clear();
@@ -65,12 +67,12 @@ export default function AtlasLabels({
   useEffect(() => {
     const el = layer.current;
     if (!el) return undefined;
-    const observer = new ResizeObserver(([entry]) => setStageSize(entry.contentRect.width));
+    const observer = new ResizeObserver(([{ contentRect }]) => { setStageSize(contentRect.width); setStageHeight(contentRect.height); });
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  const presentation = labelPresentation({ mode, labelsVisible, stageSize, exploded, sceneReady });
+  const presentation = labelPresentation({ mode, labelsVisible, stageSize, stageHeight, exploded, sceneReady });
 
   // One clock: the scene fires this after every real render and state sync;
   // positions are written straight to style.transform (no React re-render).
@@ -195,7 +197,7 @@ export default function AtlasLabels({
               else nodes.current.delete(label.partId);
             }}
           >
-            <b>{label.th || meta?.th || meta?.en}</b>
+            <b>{(english && meta?.en) || label.th || meta?.th || meta?.en}</b>
             <i lang="la">{label.latin}</i>
           </span>
           </span>

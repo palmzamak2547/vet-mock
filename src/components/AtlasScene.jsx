@@ -111,7 +111,7 @@ export default function AtlasScene({
     } catch {
       states[0] = {
         kind: 'error',
-        message: 'อุปกรณ์นี้เปิดภาพ 3D ไม่ได้ ใช้ภาพตัวอย่างและแหล่งอ้างอิงด้านล่างได้',
+        message: 'อุปกรณ์นี้เปิดภาพ 3D ไม่ได้ ดูภาพนิ่งกับรายชื่อชิ้นส่วนแทนได้',
       };
       emit();
       return undefined;
