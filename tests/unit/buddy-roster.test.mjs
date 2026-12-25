@@ -11,8 +11,7 @@
 //   a name, a picture and a Thai alt text.
 // - No pick means Mochi; a stored id that names nobody is no pick at all; an
 //   unknown id is never stored.
-// - Every buddy has a way to be drawn in 3D: a GLB that exists, or Mochi's
-//   own model.
+// - Every buddy has a 3D figure that exists and a move of its own.
 // - Results and Home ask the same module and agree with the pick.
 // - The 3D probe answers once and releases its context.
 // - useBuddy follows a pick made elsewhere, in this tab or another.
@@ -40,6 +39,8 @@ if (typeof globalThis.Event === 'undefined') globalThis.Event = class { construc
 
 const buddy = await import('../../src/lib/buddy.js');
 const { SQUAD_MASCOTS, SUBJECT_MOCHI } = await import('../../src/data/art.js');
+const { SQUAD_MODELS } = await import('../../src/data/squad-models.generated.js');
+const { NATURE } = await import('../../src/lib/squad/moves.js');
 const { MOCHI_POSE_ASSETS } = await import('../../src/data/mochi-poses.generated.js');
 
 beforeEach(() => {
@@ -79,14 +80,11 @@ test('no pick means Mochi; a stale id is no pick; an unknown id is never stored'
   assert.equal(buddy.currentBuddy('chicky').id, 'mochi', 'an explicit Mochi beats a screen fallback');
 });
 
-test('every buddy can be drawn in 3D: a GLB that exists, or Mochi built from the Motion Kit', () => {
-  assert.deepEqual(buddy.buddyModel('mochi'), { kind: 'mochi' });
-  for (const id of Object.keys(SQUAD_MASCOTS)) {
-    const m = buddy.buddyModel(id);
-    assert.equal(m.kind, 'glb');
-    assert.ok(existsSync(path.join(repoRoot, 'public', m.url)), `${m.url} exists`);
-  }
-  assert.equal(buddy.buddyModel('nobody'), null);
+test('every buddy of the roster has a 3D figure and a move of its own', () => {
+  const ids = ['mochi', ...Object.keys(SQUAD_MASCOTS)].sort();
+  assert.deepEqual(Object.keys(SQUAD_MODELS).sort(), ids);
+  assert.deepEqual(Object.keys(NATURE).sort(), ids);
+  for (const id of ids) assert.ok(existsSync(path.join(repoRoot, 'public', SQUAD_MODELS[id])), `${SQUAD_MODELS[id]} exists`);
 });
 
 test('a moment picture: Mochi has a drawn pose, a clinic mascot its one picture', () => {
