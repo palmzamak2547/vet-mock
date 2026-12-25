@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { searchPages, pageTextFromItems } from '../../src/lib/thai-search.js';
-import { RangedPdfSource, rangeableLength, RANGE_CHUNK } from '../../src/lib/pdf-range-source.js';
+import { RangedPdfSource, RANGE_CHUNK } from '../../src/lib/pdf-range-source.js';
 
 const SRC = readFileSync(new URL('../../src/views/PdfAnnotateView.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
@@ -67,10 +67,16 @@ function reader({ fetch, realRead = false } = {}) {
     pendingTaskRef: { current: null },
     pendingAbortRef: { current: null },
     rangedRef: { current: null },
-    // These fakes answer no Accept-Ranges, so every whole-file open here takes
-    // the old whole download (pdf-range-source.test.mjs covers the ranged one).
-    RangedPdfSource, rangeableLength, RANGE_CHUNK,
+    // These fakes answer no 206, so every whole-file open here takes the whole
+    // download (pdf-range-source.test.mjs covers the ranged one).
+    RangedPdfSource: class extends RangedPdfSource { constructor(o) { super({ ...o, fetchImpl: (...a) => ctx.fetch(...a) }); } },
+    RANGE_CHUNK,
     AbortController,
+    setTimeout,
+    ACCOUNT_WAIT_MS: 300,
+    LATE: Symbol('late'),
+    foldInRef: { current: null },
+    bootPdfjs: () => ({ ready: ctx.loadPdfjs(), open: (pdfjs, source) => pdfjs.getDocument(source), drop() { state.dropped = (state.dropped || 0) + 1; } }),
     useCallback: (fn) => fn,
     SIZE_WARN_MB: 30,
     SIZE_HARD_MB: 60,
@@ -93,7 +99,7 @@ function reader({ fetch, realRead = false } = {}) {
     thaiError: (e) => String(e?.message || e),
     mb: (n) => String(n),
   };
-  for (const s of ['FileWhole', 'Error', 'DownloadProgress', 'Loading', 'LoadingMsg', 'LegacyAvailable', 'Deleted', 'FileHash', 'FileName', 'PageCount', 'StrokesByPage', 'CurrentPage', 'Tool']) {
+  for (const s of ['FileWhole', 'FirstUp', 'Error', 'DownloadProgress', 'Loading', 'LoadingMsg', 'LegacyAvailable', 'Deleted', 'FileHash', 'FileName', 'PageCount', 'StrokesByPage', 'CurrentPage', 'Tool']) {
     ctx[`set${s}`] = (v) => { state[s] = v; if (s === 'Loading') state.loading.push(v); if (s === 'LoadingMsg') state.messages.push(v); };
   }
   ctx.setPdfDoc = (doc) => { state.PdfDoc = doc; state.published.push(doc.identity); };

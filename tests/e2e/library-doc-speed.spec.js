@@ -1,12 +1,15 @@
 import http from 'node:http';
 import { expect, test } from './fixtures.js';
+import { seedShelf } from './lib/shelf.js';
 
 // A library PDF used to be downloaded whole before page one was drawn: 22 s
-// for a 24 MB deck on a 10 Mbit/s phone (docs/releases/5.238.0.md). Now the
-// reader draws page one from the first bytes plus a byte range for the file's
-// end (its cross-reference table), and the rest arrives behind it
-// (src/lib/pdf-range-source.js). A server that cannot answer ranges gets the
-// old whole download.
+// for a 24 MB deck on a 10 Mbit/s phone (docs/releases/5.238.0.md). Then page
+// one shared the line with the whole download, and pdf.js read the place of
+// every other page first, which for a deck from macOS or PowerPoint is the
+// whole file again (docs/releases/5.361.0.md). Now both ends of the file and
+// page one's own bytes come first, and the rest only once page one is on
+// screen (src/lib/pdf-range-source.js, scripts/pdf-worker-plugin.mjs). A
+// server that cannot answer ranges gets the old whole download.
 //
 // The file is served by a small server in this test, because the point is a
 // response that slows to a trickle after its first megabyte: Playwright's own
@@ -18,37 +21,39 @@ import { expect, test } from './fixtures.js';
 // end) and draws page one with about 1 MB of 8 through the whole download,
 // as Chromium does. Its first CI failure was this file's own setup, not the
 // reader: the catalogue copy written on an earlier page was gone (see
-// openDeck), and the handed-over request was refused for want of CORS.
+// lib/shelf.js), and the handed-over request was refused for want of CORS.
 
 test.use({ serviceWorkers: 'block' });
 
 const SLUG = 'speed-test-deck';
 const MB = 1024 * 1024;
 
-// Page one near the start, 8 MB of filler no page uses, the other pages and
-// the cross-reference table at the end: the layout of a slide deck exported
-// to PDF, where page one is not reachable without the end of the file.
+const PAGES = 40;
+
+// Forty pages, each beside 200 KB no page draws, in one flat list, with the
+// list, the catalogue and the cross-reference table at the end: the layout of
+// a slide deck exported by macOS or by PowerPoint.
 function deck() {
   const parts = [];
   const offsets = [];
   let length = 0;
   const add = (s) => { const b = Buffer.isBuffer(s) ? s : Buffer.from(s, 'latin1'); parts.push(b); length += b.length; };
-  const obj = (n, body) => { offsets[n] = length; add(`${n} 0 obj\n${body}\nendobj\n`); };
+  const open = (n) => { offsets[n] = length; add(`${n} 0 obj\n`); };
+  const obj = (n, body) => { open(n); add(`${body}\nendobj\n`); };
   const content = (text) => { const s = `BT /F1 28 Tf 60 400 Td (${text}) Tj ET`; return `<</Length ${s.length}>>\nstream\n${s}\nendstream`; };
+  const page = (i) => 4 + i * 3;
+  const beside = Buffer.alloc((8 * MB) / PAGES, 0x20);
   add('%PDF-1.4\n');
-  const pages = 3;
-  obj(1, '<</Type/Catalog/Pages 2 0 R>>');
-  obj(2, `<</Type/Pages/Kids[${Array.from({ length: pages }, (_, i) => `${10 + i * 2} 0 R`).join(' ')}]/Count ${pages}>>`);
-  obj(3, '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>');
-  obj(10, '<</Type/Page/Parent 2 0 R/MediaBox[0 0 500 600]/Resources<</Font<</F1 3 0 R>>>>/Contents 11 0 R>>');
-  obj(11, content('First page'));
-  offsets[4] = length;
-  add(`4 0 obj\n<</Length ${8 * MB}>>\nstream\n`); add(Buffer.alloc(8 * MB, 0x20)); add('\nendstream\nendobj\n');
-  for (let i = 1; i < pages; i++) {
-    obj(10 + i * 2, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 500 600]/Resources<</Font<</F1 3 0 R>>>>/Contents ${11 + i * 2} 0 R>>`);
-    obj(11 + i * 2, content(i === pages - 1 ? 'Lastpageword' : `Page ${i + 1}`));
+  for (let i = 0; i < PAGES; i++) {
+    obj(page(i), `<</Type/Page/Parent 2 0 R/MediaBox[0 0 500 600]/Resources<</Font<</F1 3 0 R>>>>/Contents ${page(i) + 1} 0 R>>`);
+    obj(page(i) + 1, content(i === 0 ? 'First page' : i === PAGES - 1 ? 'Lastpageword' : `Page ${i + 1}`));
+    open(page(i) + 2);
+    add(`<</Length ${beside.length}>>\nstream\n`); add(beside); add('\nendstream\nendobj\n');
   }
-  const size = 11 + (pages - 1) * 2 + 1;
+  obj(3, '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>');
+  obj(2, `<</Type/Pages/Kids[${Array.from({ length: PAGES }, (_, i) => `${page(i)} 0 R`).join(' ')}]/Count ${PAGES}>>`);
+  obj(1, '<</Type/Catalog/Pages 2 0 R>>');
+  const size = page(PAGES);
   const xref = length;
   add(`xref\n0 ${size}\n`);
   for (let n = 0; n < size; n++) add(offsets[n] === undefined ? '0000000000 65535 f \n' : `${String(offsets[n]).padStart(10, '0')} 00000 n \n`);
@@ -60,8 +65,10 @@ const FILE = deck();
 // Serves FILE. The whole download sends its first megabyte and then waits for
 // release(); a byte range is answered at once. `ranges: false` is a server
 // that ignores Range and says so, as /api/library-blob did before 5.238.0.
+// `asked` is every request in order; `wholeSent` the bytes of the whole
+// download that went furthest.
 function fileServer({ ranges }) {
-  const state = { wholeSent: 0, rangeRequests: [], release: null };
+  const state = { wholeSent: 0, asked: [], byRange: 0, release: null };
   const released = new Promise((resolve) => { state.release = resolve; });
   const server = http.createServer(async (req, res) => {
     // Playwright's WebKit sends a request whose URL route.continue changed to
@@ -82,16 +89,19 @@ function fileServer({ ranges }) {
     const m = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range || '');
     if (ranges && m) {
       const from = Number(m[1]); const to = Math.min(FILE.length - 1, Number(m[2]));
-      state.rangeRequests.push(`${from}-${to}`);
+      state.asked.push(`${from}-${to}`);
+      state.byRange += to - from + 1;
       res.writeHead(206, { ...cors, 'content-type': 'application/pdf', 'content-length': to - from + 1, 'content-range': `bytes ${from}-${to}/${FILE.length}`, 'accept-ranges': 'bytes' });
       res.end(FILE.subarray(from, to + 1));
       return;
     }
-    if (m) state.rangeRequests.push(`ignored ${m[0]}`);
+    state.asked.push(m ? `ignored ${m[0]}` : 'whole');
     res.writeHead(200, { ...cors, 'content-type': 'application/pdf', 'content-length': FILE.length, 'accept-ranges': ranges ? 'bytes' : 'none' });
     const head = FILE.subarray(0, MB);
+    let sent = head.length;
+    const put = (piece) => { sent += piece.length; state.wholeSent = Math.max(state.wholeSent, sent); return res.write(piece); };
     res.write(head);
-    state.wholeSent = head.length;
+    state.wholeSent = Math.max(state.wholeSent, sent);
     // Then a trickle, not silence: some engines hold a body back until more
     // bytes come, and a phone on a slow link is a trickle too.
     let held = true;
@@ -99,13 +109,10 @@ function fileServer({ ranges }) {
     while (held && !res.destroyed) {
       await new Promise((r) => setTimeout(r, 300));
       if (!held) break;
-      res.write(FILE.subarray(state.wholeSent, state.wholeSent + 16));
-      state.wholeSent += 16;
+      put(FILE.subarray(sent, sent + 16));
     }
-    for (let at = state.wholeSent; at < FILE.length; at += 256 * 1024) {
-      const piece = FILE.subarray(at, at + 256 * 1024);
-      if (!res.write(piece)) await new Promise((r) => res.once('drain', r));
-      state.wholeSent += piece.length;
+    while (sent < FILE.length && !res.destroyed) {
+      if (!put(FILE.subarray(sent, sent + 256 * 1024))) await new Promise((r) => { res.once('drain', r); res.once('close', r); });
     }
     res.end();
   });
@@ -117,44 +124,43 @@ async function openDeck(page, origin) {
     (route) => route.fulfill({ contentType: 'application/javascript', body: '' }));
   await page.route('**/api/library-file?slug=*', (route) => route.fulfill({ json: { url: '/__speed-deck.pdf' } }));
   await page.route('**/__speed-deck.pdf', (route) => route.continue({ url: `${origin}/deck.pdf` }));
-  // The shelf's own saved copy of the catalogue names the deck, as on a phone
-  // that has opened the library before. It is written by an init script in
-  // the reader's own document, and every caches.open waits for that write:
-  // Playwright's WebKit keeps Cache Storage only for the document that wrote
-  // it, so a copy written on an earlier page never reached the reader there
-  // and the deck was "not found" (library-doc-loading-layout.spec.js).
-  await page.addInitScript(({ slug, size }) => {
-    if (typeof caches === 'undefined') return;
-    const proto = Object.getPrototypeOf(caches);
-    const open = proto.open;
-    const ready = open.call(caches, 'vmx-library-catalog-v1')
-      .then((cache) => cache.put('/__vmx/library-catalog.json', new Response(JSON.stringify({ at: Date.now(), docs: [{
-        id: slug, slug, title: 'Speed test deck', status: 'public', storage_provider: 'r2',
-        mime: 'application/pdf', byte_size: size, sha256_16: 'abcdef0123456789', subject: 'epid',
-      }] }), { headers: { 'content-type': 'application/json' } })))
-      .catch(() => {});
-    proto.open = function openAfterSeed(name) { return ready.then(() => open.call(this, name)); };
-  }, { slug: SLUG, size: FILE.length });
+  await seedShelf(page, [{
+    id: SLUG, slug: SLUG, title: 'Speed test deck', status: 'public', storage_provider: 'r2',
+    mime: 'application/pdf', byte_size: FILE.length, sha256_16: 'abcdef0123456789', subject: 'epid',
+  }]);
   await page.goto(`/app/tools/pdf?doc=${SLUG}`);
 }
 
 const ready = (page, n = 1) => page.locator(`[data-page="${n}"][data-render-state="ready"]`);
 
-test('page one is drawn while most of the file has not arrived, and the rest still comes', async ({ page }) => {
+test('page one is drawn from its own bytes, before the rest of the file is asked for, and the rest still comes', async ({ page }) => {
   const { server, state, origin } = await fileServer({ ranges: true });
   try {
+    await page.addInitScript(() => {
+      window.__percents = [];
+      new MutationObserver(() => {
+        const said = document.querySelector('[data-loading-percent]')?.textContent;
+        if (said) window.__percents.push(said);
+      }).observe(document, { subtree: true, childList: true, characterData: true });
+    });
     await openDeck(page, origin);
     await expect(ready(page)).toBeVisible({ timeout: 30_000 });
-    expect(state.wholeSent / FILE.length, 'about one megabyte of eight had come through the whole download').toBeLessThan(0.2);
-    expect(state.rangeRequests.length, 'the end of the file came by range').toBeGreaterThan(0);
-    expect(state.rangeRequests.length).toBeLessThanOrEqual(6);
+    expect(await page.evaluate(() => window.__percents), 'a percentage of the file is not the wait for page one').toEqual([]);
+    expect(state.asked[0], 'the start of the file, and not the file, is asked for first').toMatch(/^0-/);
+    const ranges = state.asked.filter((r) => r !== 'whole');
+    expect(ranges.length, `asked: ${state.asked.join(', ')}`).toBeLessThanOrEqual(4);
+    expect(state.byRange / FILE.length, 'the places of the other pages are not read for page one').toBeLessThan(0.25);
+    expect(state.wholeSent / FILE.length, 'most of the file has not arrived').toBeLessThan(0.2);
+    // Page one on screen is what starts the rest, once.
+    await expect.poll(() => state.asked.filter((r) => r === 'whole').length).toBe(1);
+    expect(state.asked.at(-1)).toBe('whole');
     state.release();
     // The rest arrives behind page one, and search reads every page.
     await expect.poll(() => state.wholeSent, { timeout: 30_000 }).toBe(FILE.length);
     await page.getByRole('button', { name: /ค้นหาในเอกสาร/ }).first().click();
     await page.locator('#vmx-pdf-search').fill('Lastpageword');
     await page.locator('#vmx-pdf-search').press('Enter');
-    await expect(page.getByText('1/1 หน้า 3')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(`1/1 หน้า ${PAGES}`)).toBeVisible({ timeout: 30_000 });
   } finally {
     state.release();
     server.close();
@@ -173,7 +179,10 @@ test('a server that cannot answer ranges gets the whole download, as before', as
     state.release();
     await expect(ready(page)).toBeVisible({ timeout: 30_000 });
     expect(state.wholeSent).toBe(FILE.length);
-    expect(state.rangeRequests, 'no range was asked of a server that said none').toEqual([]);
+    // Both ends were asked for side by side; the answer to the first is the
+    // whole file, and it is read as that instead of being asked for again.
+    expect(state.asked.length, `asked: ${state.asked.join(', ')}`).toBeLessThanOrEqual(2);
+    expect(state.asked).not.toContain('whole');
   } finally {
     state.release();
     server.close();

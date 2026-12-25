@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { test, expect, PINNED_NOW } from './fixtures.js';
 import { VISITS } from './lib/sites.js';
 import { connectedOnly } from './lib/connected.js';
@@ -236,4 +237,76 @@ test('a signed-in student is never offered "เข้าสู่ระบบ" w
   await open(page, context, '/app/privacy', { size: { width: 1280, height: 800 }, origin: new URL(baseURL).origin });
   await expect(page.locator('.vmx-header button.vmx-usermenu-trigger')).toBeVisible();
   expect(await page.evaluate(() => window.__offered)).toBe(false);
+});
+
+// "เปิดไฟล์ต้นฉบับ" on Android opened a tab that stayed wholly grey until the last byte was in, 15 s for a
+// 16 MB deck (phone picture, 25 Dec 2026): Chrome's own viewer there shows nothing before that. The card
+// reads the file itself, says how far it is, and hands it over. Other devices keep the tab (library.spec.js).
+test.describe('a shelf PDF on Android', () => {
+  test.use({ userAgent: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36' });
+  const FILE = Buffer.alloc(600 * 1024, 'a deck ');
+  const TITLE = 'Android test deck';
+
+  async function shelf(page, context, baseURL) {
+    const state = { release: null, asked: 0 };
+    const held = new Promise((resolve) => { state.release = resolve; });
+    // A phone's Chrome: a finger, and a share sheet that takes files.
+    await page.addInitScript(() => {
+      const mm = window.matchMedia.bind(window);
+      window.matchMedia = (q) => (q === '(pointer: coarse)' ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : mm(q));
+      Object.defineProperty(navigator, 'canShare', { value: () => true });
+      Object.defineProperty(navigator, 'share', { value: async ({ files }) => { window.__shared = [files[0].name, files[0].size]; } });
+    });
+    const origin = new URL(baseURL).origin;
+    await open(page, context, '/app', { size: { width: 390, height: 664 }, origin });
+    await context.route(/\/rest\/v1\/library_docs/, (route) => route.fulfill({
+      headers: { 'content-range': '0-0/1', 'access-control-allow-origin': '*' },
+      json: [{ id: 'android-deck', slug: 'android-deck', title: TITLE, kind: 'slide', status: 'restricted', storage_provider: 'r2', mime: 'application/pdf',
+        byte_size: FILE.length, page_count: 12, sha256_16: createHash('sha256').update(FILE).digest('hex').slice(0, 16), subject: 'one-health', year: 5, semester: 1 }],
+    }));
+    await context.route('**/api/library-file?slug=*', (route) => route.fulfill({ json: { url: '/__android-deck.pdf' } }));
+    await context.route('**/__android-deck.pdf', async (route) => {
+      state.asked += 1;
+      await held;
+      await route.fulfill({ body: FILE, contentType: 'application/pdf' }).catch(() => {});
+    });
+    await page.goto(`/app/library?q=${encodeURIComponent(TITLE)}`);
+    const card = page.locator('.vmx-lib-card').filter({ has: page.getByRole('heading', { name: TITLE, exact: true }) });
+    await expect(card.getByRole('button', { name: 'เปิดอ่าน', exact: true })).toBeVisible({ timeout: 15_000 });
+    return { state, card, stop: card.getByRole('button', { name: `ยกเลิกการดาวน์โหลด ${TITLE}` }), save: card.getByRole('button', { name: 'ดาวน์โหลด', exact: true }) };
+  }
+
+  test('is read in the card, never in a grey tab, then shared or saved', async ({ page, context, baseURL }) => {
+    const { state, card, stop, save } = await shelf(page, context, baseURL);
+    await expect(card.getByRole('button', { name: 'เปิดไฟล์ต้นฉบับ' })).toHaveCount(0);
+    await save.click();
+    // Said at once, with a way to stop, while the first byte is still on its way.
+    await expect(stop).toHaveText('0%');
+    state.release();
+    const share = card.getByRole('button', { name: 'แชร์ไฟล์', exact: true });
+    await expect(share).toBeVisible({ timeout: 15_000 });
+    await expect(card.getByRole('status')).toHaveText('ไฟล์พร้อมแล้ว');
+    expect(context.pages(), 'no tab was opened').toHaveLength(1);
+    // A tap in the first 400 ms belongs to the button that stood there before.
+    await expect(async () => {
+      await share.click();
+      expect(await page.evaluate(() => window.__shared)).toEqual([`${TITLE}.pdf`, FILE.length]);
+    }).toPass({ timeout: 10_000 });
+    const download = page.waitForEvent('download');
+    await card.getByRole('button', { name: 'บันทึกไฟล์', exact: true }).click();
+    expect((await download).suggestedFilename()).toBe(`${TITLE}.pdf`);
+    expect(state.asked, 'one read of the file for both').toBe(1);
+  });
+
+  test('gives the button back when the read is stopped', async ({ page, context, baseURL }) => {
+    const { state, stop, save } = await shelf(page, context, baseURL);
+    await save.click();
+    // The second half of a double tap does not count, so this waits it out.
+    await expect(async () => {
+      if (await stop.count()) await stop.click({ timeout: 1_000 });
+      await expect(stop).toHaveCount(0, { timeout: 300 });
+    }).toPass({ timeout: 10_000 });
+    await expect(save).toBeVisible();
+    state.release();
+  });
 });

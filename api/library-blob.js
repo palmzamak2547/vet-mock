@@ -19,7 +19,7 @@
 
 import { verifyBlobToken } from './_lib/blob-token.js';
 import { presign, tokenKeyEnv } from './_lib/r2.js';
-import { rateLimit, rateLimitLocal, clientIP } from './_lib/rate-limit.js';
+import { rateLimit, rateLimitLocal, rateRefund, clientIP } from './_lib/rate-limit.js';
 import { byteRange } from '../workers/library-archive.js';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -286,8 +286,6 @@ export default async function handler(req, res) {
   const linkKey = String(url.searchParams.get('s') || '').slice(0, 22);
   const ip = clientIP(req);
   const who = typeof payload.u === 'string' && payload.u ? `user:${payload.u}` : `addr:${ip}`;
-  const limit = await count(`library-blob:${who}:${linkKey}`, BLOB_RATE.max, BLOB_RATE.windowMs, 1);
-  if (!limit.ok) return refuse(res, limit);
   const budget = payload.u ? BLOB_BYTES.max : BLOB_BYTES.address;
   // The range as the catalogue measures it, for the count only; the cut below
   // measures the object itself. A document range this cannot read (several
@@ -299,10 +297,20 @@ export default async function handler(req, res) {
   const wantsRange = asksRange && !ignoreRange;
   const direct = await storageUrl(payload);
   const charge = bytesPulled(payload, media, asked, { fromStart: !direct });
-  if (charge > 0) {
-    const bytes = await count(`library-blob-bytes:${who}`, budget, BLOB_BYTES.windowMs, charge);
-    if (!bytes.ok) return refuse(res, bytes);
+  // Both counts at once: each is a trip to the shared limiter in US East (about
+  // 220 ms from here), and the reader asks for a document in several ranges.
+  // The link is judged first, and its refusal gives the bytes back, so a
+  // refused request costs a member's byte budget nothing, as before.
+  const bytesKey = `library-blob-bytes:${who}`;
+  const [limit, bytes] = await Promise.all([
+    count(`library-blob:${who}:${linkKey}`, BLOB_RATE.max, BLOB_RATE.windowMs, 1),
+    charge > 0 ? count(bytesKey, budget, BLOB_BYTES.windowMs, charge) : { ok: true },
+  ]);
+  if (!limit.ok) {
+    if (charge > 0) await rateRefund(bytesKey, BLOB_BYTES.windowMs, { by: charge });
+    return refuse(res, limit);
   }
+  if (!bytes.ok) return refuse(res, bytes);
   // A document of unknown size: what it really sent is counted once it ends,
   // awaited before the handler returns (a frozen function would lose it).
   const unsized = !media && !sizedDoc;
@@ -412,6 +420,9 @@ export default async function handler(req, res) {
     const v = upstream.headers.get(h);
     if (v) res.setHeader(h, v);
   }
+  // Tells the reader what its range was counted as: its own bytes, where
+  // storage read only those (lib/pdf-range-source.js keeps the bill).
+  if (direct && asked && upstream.status === 206) res.setHeader('X-VetMock-Read', 'range');
   if (range) {
     res.statusCode = 206;
     res.setHeader('Content-Range', `bytes ${range.offset}-${range.offset + range.length - 1}/${total}`);

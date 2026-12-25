@@ -329,8 +329,9 @@ test('the pdf.js worker may compile its JPEG 2000 decoder and nothing more (B56)
   // Both readers use the loader that asks Vite for this worker file.
   for (const file of ['src/views/PdfAnnotateView.jsx', 'src/lib/evidence-pdf.js']) {
     const reader = readFileSync(resolve(file), 'utf8');
-    assert.match(reader, /import \{ loadPdfjs \} from '[^']*load-pdfjs\.js'/);
+    assert.match(reader, /import \{ (?:bootPdfjs, )?loadPdfjs \} from '[^']*load-pdfjs\.js'/);
     assert.match(reader, /await loadPdfjs\(\)/);
+    assert.doesNotMatch(reader, /import\(['"]pdfjs-dist/);
   }
   const loader = readFileSync(resolve('src/lib/load-pdfjs.js'), 'utf8');
   assert.match(loader, /pdfjs-dist\/build\/pdf\.worker\.min\.mjs\?url/);
