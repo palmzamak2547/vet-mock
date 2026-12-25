@@ -969,9 +969,11 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
           // unknown is never filtered out) and says so, apart from the topics
           // that are on this paper.
           const unscoped = Boolean(paperScope) && !scopeForTopic(subject, t.id);
-          const primaryLabelBase = pastMode && hasQuestions
+          // What the ring and the bar draw, in words, for a student who hears the page.
+          const rightHere = showMarks && hasQuestions && right[t.id] ? `, ตอบถูกแล้ว ${right[t.id]} ข้อ` : '';
+          const primaryLabelBase = (pastMode && hasQuestions
             ? (noPast ? `หัวข้อ ${t.label} ไม่มีข้อสอบเก่า` : `ฝึกข้อสอบเก่า ${t.label} ${ppCount} ข้อ`)
-            : `${topicPrimaryLabel({ label: t.label, count, notes: hasNotesForTopic, wiki: hasWikiForTopic })}${ppCount > 0 ? `, เป็นข้อสอบเก่า ${ppCount} ข้อ` : ''}`;
+            : `${topicPrimaryLabel({ label: t.label, count, notes: hasNotesForTopic, wiki: hasWikiForTopic })}${ppCount > 0 ? `, เป็นข้อสอบเก่า ${ppCount} ข้อ` : ''}`) + rightHere;
           const primaryLabel = `${primaryLabelBase}${unscoped ? ', ยังไม่ระบุช่วงสอบ' : ''}${isRead ? ', อ่านแล้ว' : ''}${caveat && !isEmpty ? `, ${t.lecturerNote}` : ''}`;
           const openPrimary = () => {
             if (noPast) return;

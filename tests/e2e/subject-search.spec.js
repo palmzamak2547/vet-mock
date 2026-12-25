@@ -30,6 +30,6 @@ test('a course of another year is named with its year, and opens', async ({ page
   const box = await there.boundingBox();
   expect(box.height, 'a target for a finger').toBeGreaterThanOrEqual(44);
   await there.click();
-  await expect(main(page).getByRole('heading', { level: 1 })).toContainText('หัวข้อ');
-  await expect(main(page)).toContainText('การถ่ายภาพทางสัตวแพทย์');
+  await expect(main(page).getByRole('heading', { level: 1 })).toHaveText('การถ่ายภาพทางสัตวแพทย์');
+  await expect(main(page)).toContainText('เลือกหัวข้อที่จะฝึก');
 });

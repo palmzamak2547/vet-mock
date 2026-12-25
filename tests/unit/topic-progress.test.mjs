@@ -67,6 +67,9 @@ test('a card draws the share of its own number, and a course never met draws no 
   const ring = rings(cardOf(view.tree))[0];
   assert.ok(ring, 'a course that was met draws its rings');
   assert.ok(Math.abs(ring.props.style['--ring-share'] - (2 / total) * 100) < 1e-9, `${ring.props.style['--ring-share']} of ${total}`);
+  // What the ring draws is said in the button's name too.
+  const main = findAll(cardOf(view.tree), (n) => String(n.props?.className || '').startsWith('vmx-topic-main'))[0];
+  assert.match(main.props['aria-label'], /, ตอบถูกแล้ว 2 ข้อ/);
   view.unmount();
 
   const fresh = mount(TopicSelectView, { ...base, history: [], questions });
