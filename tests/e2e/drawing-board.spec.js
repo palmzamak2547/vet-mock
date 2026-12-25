@@ -13,7 +13,7 @@ const paper = (page) => page.locator('.vmx-annot-stage').evaluate((stage) => {
   for (let i = 3; i < ink.length; i += 4) if (ink[i]) inked += 1;
   return {
     right: Math.round(s.right - box.right), below: Math.round(s.bottom - box.bottom),
-    corner: at(base, base.width - 1, base.height - 1), inked, sharp: base.width / box.width,
+    corner: at(base, base.width - 1, base.height - 1), inked, sharp: base.width / base.offsetWidth,
   };
 });
 
@@ -30,6 +30,8 @@ for (const size of SIZES) {
     await page.getByRole('option', { name: /กระดานวาด/ }).first().click();
     const board = page.locator('.vmx-annot');
     await expect(board).toBeVisible();
+    // Places on the screen are read once the dialog stands still: it grows a little as it opens.
+    await board.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     const covered = async () => {
       await expect.poll(async () => { const p = await paper(page); return Math.max(p.right, p.below); }).toBeLessThanOrEqual(1);
       expect((await paper(page)).corner).toEqual([255, 255, 255, 255]);
