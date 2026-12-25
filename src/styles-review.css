@@ -105,6 +105,7 @@
 .vmx-sr-card-head > .vmx-qtype-badge { margin: 0; }
 .vmx-sr-card-head > :is(.vmx-qtype-badge:only-child, .vmx-lang-failed) { grid-column: 1 / -1; }
 .vmx-sr-card-head > .vmx-qtype-badge:only-child { justify-self: center; }
+.vmx-sr-card-head + .vmx-thai-note { margin: -6px 0 12px; }
 
 /* A written answer on the page of answers: yours beside the key's, then the marking of it (SmartGrader.jsx). */
 .vmx-written {

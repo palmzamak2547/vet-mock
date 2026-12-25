@@ -19,10 +19,10 @@ import { SUBJECTS } from '../data/curriculum.js';
 // Until that lookup exists on the database the row is a count alone.
 export function namesLine(list) {
   const named = (list || []).filter((b) => b?.username);
-  if (!named.length) return '';
+  if (!named.length) return ['', ''];
   const shown = named.slice(0, 3).map((b) => `${shownPicture(b.avatar)} ${shownName(b.username)}`).join(', ');
   const rest = (list || []).length - Math.min(3, named.length);
-  return ` ${shown}${rest > 0 ? ` +${rest}` : ''}`;
+  return [shown, rest > 0 ? `และอีก ${rest} คน` : ''];
 }
 
 export default function StudyBuddiesPanel({ buddies = {}, selfUserId, onJumpToSubject }) {
@@ -65,6 +65,7 @@ export default function StudyBuddiesPanel({ buddies = {}, selfUserId, onJumpToSu
         {grouped.groups.map((g) => {
           const m = g.subjectMeta;
           const idle = g.subjectId === '_idle' || !m;
+          const [names, more] = namesLine(g.list);
           return (
             <button
               key={g.subjectId}
@@ -86,7 +87,7 @@ export default function StudyBuddiesPanel({ buddies = {}, selfUserId, onJumpToSu
               <span style={{ flex: 1, fontSize: 14 }}>
                 <strong>{m?.name || 'ยังไม่เลือกวิชา'}</strong>
                 <span style={{ marginLeft: 8, color: 'var(--clr-ink-soft)' }}>
-                  <span>{g.list.length} คน</span><span translate="no">{namesLine(g.list)}</span>
+                  <span>{g.list.length} คน</span> <span translate="no">{names}</span> <span>{more}</span>
                 </span>
               </span>
               {!idle && <span style={{ fontSize: 11, color: 'var(--clr-ink-soft)' }}>→</span>}

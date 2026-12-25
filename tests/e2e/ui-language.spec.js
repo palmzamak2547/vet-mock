@@ -434,3 +434,27 @@ test('switching to English and back gives the Thai page exactly as it was', asyn
   await expect(page.locator('html')).toHaveAttribute('lang', 'th');
   await expect.poll(() => page.evaluate(pageText)).toBe(thai);
 });
+
+// Words a student typed are theirs, also when they happen to be words the dictionary knows.
+test('in English, what a student wrote stays as it was written', async ({ page, context }) => {
+  test.setTimeout(90_000);
+  await context.addInitScript(seedStudent, { now: Date.parse(PINNED_NOW), studied: await studiedQuestions() });
+  await context.addInitScript((now) => {
+    try {
+      const put = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+      put('vmx-lang', 'en');
+      put('vmx-custom-q', [{ id: 60001, subject: 'epidemiology', year: 5, type: 'mcq', q: 'ทบทวน', options: ['แมว', 'สุนัข', 'ถูก', 'ผิด'], correct: 1, explain: 'เฉลย' }]);
+      put('vmx-pinboard', [{ id: 1, type: 'question', label: 'สรุป', payload: { id: 60001, subject: 'epidemiology', stem: 'หัวใจ' }, addedAt: now }]);
+      put('vmx-notes', { 60001: 'วันนี้' });
+      put('vmx-notebooks-v1', [{ id: 'nb1', title: 'ทบทวน', paper: 'lined', pages: 4, createdAt: now, updatedAt: now }]);
+    } catch { /* a page without storage */ }
+  }, Date.parse(PINNED_NOW));
+  const theirs = async (path, words) => {
+    await visit(page, path);
+    await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe('en');
+    for (const word of words) await expect(page.locator('main').getByText(word, { exact: true }).first(), `${path}: ${word}`).toBeVisible();
+  };
+  await theirs('/app/questions', ['ทบทวน']);
+  await theirs('/app/pinboard', ['สรุป', 'หัวใจ', 'วันนี้']);
+  await theirs('/app/tools/pdf', ['ทบทวน']);
+});

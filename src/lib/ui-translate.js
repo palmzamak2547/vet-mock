@@ -20,13 +20,14 @@
 //                          note title or search, which would otherwise come back half in English
 // ponytail: one observer over the whole page; observe per subtree if English ever profiles slow.
 import { importFresh } from './chunk-error.js';
+import { STAND_IN } from './public-display.js';
 
 const THAI = /[\u0E00-\u0E7F]/;
 // "2,014" is one number; in "บทที่ 3, ส่วนที่ 2" the comma after 3 belongs to the list.
 const NUMBER = /\d+(?:,\d{3})*(?:\.\d+)?/g;
 const WILD = /\{=?([a-h])\}/g;
-// What the app writes where a name is missing (lib/public-display.js): its own words, so they are read.
-const STAND_IN = 'นิสิต';
+// "12.00 น." is noon, not an amount.
+const THAI_TIME = /\b(\d{1,2}\.\d{2}) น\./g;
 const ATTRS = ['aria-label', 'title', 'placeholder', 'alt'];
 const NO_TEXT = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'CODE', 'PRE']);
 const LISTS = [' — ', ', '];
@@ -287,8 +288,6 @@ function englishDates(text) {
       `${day} ${EN_MONTHS[MONTHS.indexOf(month)]}${year ? ` ${(year.length === 2 ? 2500 : 0) + Number(year) - 543}` : ''}`)
     .replace(THAI_WEEKDAY, (_, before, day) => `${before}${EN_WEEKDAYS[WEEKDAYS.indexOf(day)]} `)
     .replace(NUMERIC_DATE, (_, dayMonth, year) => `${dayMonth}${Number(year) - 543}`)
-    // "12.00 น." is noon, not a price.
-    .replace(/(\d{1,2})\.(\d{2})(?= น\.)/g, '$1:$2')
     .replace(TERM_YEAR, (_, term, year) => `${term} ${Number(year) - 543}`);
 }
 
@@ -321,7 +320,8 @@ export function translateString(text, dict) {
   const known = dict.memo.get(text);
   if (known !== undefined) return known;
   spareFits = SPARE_FITS;
-  const found = readString(text, dict);
+  let found = readString(text, dict);
+  if (found !== null) for (const [, time] of text.matchAll(THAI_TIME)) found = found.replace(time, time.replace('.', ':'));
   if (dict.memo.size >= MEMO_SIZE) dict.memo.clear();
   dict.memo.set(text, found);
   return found;

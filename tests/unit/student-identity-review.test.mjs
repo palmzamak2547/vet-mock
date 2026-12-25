@@ -169,6 +169,7 @@ test('every read of a member name or picture in src is drawn through public-disp
     'src/components/QComments.jsx: c.profiles?.username': 'given to MemberFace, which draws it through shownName',
     'src/components/QComments.jsx: c.profiles?.avatar_emoji': 'given to MemberFace, whose Face draws it through shownPicture',
     'src/views/RaceView.jsx: p.username': 'given to MemberFace, which draws it through shownName',
+    'src/views/RaceView.jsx: mySelf?.username': 'given to Bar, which draws it through shownName',
     'src/views/RaceView.jsx: p.avatar': 'given to MemberFace, whose Face draws it through shownPicture',
     'src/components/UserMenu.jsx: profile.avatar_emoji': 'given to OwnPicture beside it, which draws it through shownPicture',
     'src/hooks/useAuth.js: profile.username': 'the student\'s own name, kept on the device for the next visit; drawn through shownName',
@@ -223,7 +224,8 @@ test('every read of a member name or picture in src is drawn through public-disp
     for (const line of lines) {
       if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
       for (const m of line.matchAll(/([A-Za-z_$][\w$]*(?:\??\.[A-Za-z_$][\w$]*|\[[^\]]+\])*)\??\.(username|avatar_emoji|author_name|avatar)\b/g)) {
-        if (/(shownName|shownPicture)\($/.test(line.slice(0, m.index))) continue;
+        // nameWords draws nothing: it says whether shownName would draw the person's own words.
+        if (/(shownName|shownPicture|nameWords)\($/.test(line.slice(0, m.index))) continue;
         const key = `${f}: ${m[0]}`;
         seen.add(key);
         if (!EXEMPT[key]) unlisted.push(key);
