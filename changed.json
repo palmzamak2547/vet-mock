@@ -1,0 +1,14 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "pomodoro",
+  "path": "/app/focus",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 1197,
+  "state": "changed",
+  "picture": "01-vetmock-pomodoro-desktop-light.jpg"
+ }
+]
