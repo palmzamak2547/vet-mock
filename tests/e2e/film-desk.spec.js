@@ -34,10 +34,20 @@ async function openFiles(page, files) {
   await page.locator('input[type="file"][accept*="dcm"]').setInputFiles(files);
   await expect(page.locator('.vmx-film-desk canvas[data-ready]')).toHaveCount(files.length);
 }
-/** Taps the film at one of its own pixels. */
+/**
+ * Taps the film at one of its own pixels, once the film stands still: choosing a tool gives the film less room, it is
+ * fitted again on the next frame, and a place read before that is another pixel by the time the tap lands.
+ */
 async function tapFilm(page, x, y) {
-  const at = await layer(page).evaluate((el, spot) => {
-    const b = el.getBoundingClientRect();
+  const at = await layer(page).evaluate(async (el, spot) => {
+    const frame = () => new Promise((next) => { requestAnimationFrame(next); });
+    let b = el.getBoundingClientRect();
+    for (let same = 0; same < 3;) {
+      await frame();
+      const now = el.getBoundingClientRect();
+      same = now.left === b.left && now.top === b.top && now.width === b.width ? same + 1 : 0;
+      b = now;
+    }
     return { x: b.left + (b.width * spot.x) / spot.wide, y: b.top + (b.height * spot.y) / spot.high };
   }, { x, y, wide: WIDE, high: HIGH });
   await page.mouse.click(at.x, at.y);
