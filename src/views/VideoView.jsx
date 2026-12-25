@@ -63,6 +63,7 @@ import { loadVideoSummaryClip } from '../data/video-summaries.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import CloseButton from '../components/CloseButton.jsx';
+import { OverPage } from '../components/OverPage.jsx';
 
 // A chunk that fails to load (offline, or a tab opened before a deploy that no
 // longer serves the old hash) throws straight to the caller, which shows the
@@ -1308,14 +1309,10 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
 
   return (
     <>
-      {/* SummaryModal renders OUTSIDE the player overlay so its fixed
-          positioning naturally sits on top in DOM order — previously
-          it was nested inside, where the player modal (rendered after
-          it as a sibling) painted on top and made the summary
-          unreachable on desktop. Also prevents click bubbling: tapping
-          the summary's overlay no longer also closes the underlying
-          player. */}
+      {/* Beside the player and not inside it: a tap on the summary's cover must not close the player
+          under it. Both hang on the body (OverPage.jsx), where the one opened last lies on top. */}
       {openSummary && <SummaryModal summary={openSummary} onClose={() => setOpenSummary(null)} />}
+    <OverPage>
     <div className="vmx-modal-overlay" onClick={onClose}>
       {/* Player modal: overflowX hidden (sidebar not allowed to escape
           horizontally), but overflowY MUST be auto so the player column
@@ -1646,6 +1643,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
         )}
       </div>
     </div>
+    </OverPage>
     </>
   );
 }
@@ -1657,6 +1655,7 @@ function AddEditModal({ form, setForm, save, onClose, editing }) {
   const urlRef = useRef(null);
   const dialogRef = useModalFocus({ onClose, initialFocusRef: urlRef });
   return (
+    <OverPage>
     <div className="vmx-modal-overlay" onClick={onClose}>
       <div ref={dialogRef} className="vmx-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="vmx-video-edit-title" tabIndex={-1} data-vmx-modal="true">
         <h2 id="vmx-video-edit-title">{editing ? 'แก้ไขคลิป' : 'เพิ่มคลิป YouTube'}</h2>
@@ -1710,5 +1709,6 @@ function AddEditModal({ form, setForm, save, onClose, editing }) {
         </div>
       </div>
     </div>
+    </OverPage>
   );
 }

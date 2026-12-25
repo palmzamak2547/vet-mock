@@ -20,6 +20,7 @@ import {
 } from '../lib/image-occlusion.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
 import BackBar from '../components/BackBar.jsx';
+import { OverPage } from '../components/OverPage.jsx';
 
 const ImageOcclusionEditor = lazyWithRetry(() => import('../components/ImageOcclusionEditor.jsx'));
 
@@ -296,6 +297,7 @@ export default function ImageOcclusionView({ goHome /*, setView */ }) {
       </div>
 
       {toast && (
+        <OverPage>
         <div style={{
           position: 'fixed',
           bottom: 'calc(var(--vmx-bottom-nav-h, 0px) + 24px + env(safe-area-inset-bottom))',
@@ -312,6 +314,7 @@ export default function ImageOcclusionView({ goHome /*, setView */ }) {
         }}>
           {toast}
         </div>
+        </OverPage>
       )}
     </div>
   );

@@ -4233,6 +4233,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
      bar, so reserving its height just pushed 58px of empty space under every
      question card. Zero the var too, so the ToolsFAB doesn't float above a
      bar that isn't there. */
+  :root:has(.vmx-app.is-focus) { --vmx-bottom-nav-h: 0px; } /* what floats over the page hangs on <body> */
   .vmx-app.is-focus { --vmx-bottom-nav-h: 0px; padding-bottom: max(48px, env(safe-area-inset-bottom)); }
 }
 @media (min-width: 1024px) {

@@ -13,6 +13,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { OverPage } from './OverPage.jsx';
 import PinButton from './PinButton.jsx';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { useMotionPreferences } from '../hooks/useMotionPreferences.js';
@@ -331,6 +332,7 @@ export default function SummaryModal({ summary, onClose, onReload }) {
       </footer>
     </div>
     ), document.body)}
+    <OverPage>
     <div className="vmx-modal-overlay" onClick={onClose} style={{ zIndex: 1100 }}>
       {/* Grid > flex for the header / body / footer split: with
           flex-column we needed `min-height: 0` on the body to bypass
@@ -477,6 +479,7 @@ export default function SummaryModal({ summary, onClose, onReload }) {
         )}
       </div>
     </div>
+    </OverPage>
     </>
   );
 }

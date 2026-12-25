@@ -171,6 +171,7 @@ const VIEW_CODE = compiled.replace(/(from\s*|import\s*\(\s*)"([^"]+)"/g, (_, lea
   let target;
   if (spec === EDITOR_SPEC) { editorImports += 1; target = dataUrl(EDITOR_STUB); }
   // The way back and the icon are not what these tests are about, and Node cannot read their JSX.
+  else if (spec === '../components/OverPage.jsx') target = dataUrl('export const OverPage = ({ children }) => children;');
   else if (spec === '../components/BackBar.jsx' || spec === '../components/NavIcon.jsx') target = dataUrl('export default () => null;');
   else if (spec.startsWith('.')) target = pathToFileURL(resolve(dirname(VIEW_PATH), spec)).href;
   else target = import.meta.resolve(spec);

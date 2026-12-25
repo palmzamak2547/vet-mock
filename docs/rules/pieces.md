@@ -7,6 +7,7 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 
 | You need | Use | Good to know |
 |---|---|---|
+| Anything that covers the screen: a dialog, a sheet, a floating note | `src/components/OverPage.jsx` | hangs it on `<body>`; inside a card with a backdrop-filter or a transform, `position: fixed` counts from the card |
 | A way to close a panel or sheet | `src/components/CloseButton.jsx` | 44 px, says "ปิด" |
 | A way back to the page before | `src/components/BackBar.jsx` | In the default look it puts its button in the header bar |
 | An icon | `src/components/NavIcon.jsx` | Line icons by `name`. No emoji as an icon |

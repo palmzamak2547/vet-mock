@@ -144,7 +144,7 @@
   --g-solid: var(--g-flat);
 }
 :root[data-design="glass"]:has(:is([aria-modal="true"]:not([aria-hidden="true"]), .vmx-theme-panel, .vmx-tools-menu)) {
-  --g-bars-blur: none;
+  --g-bars-blur: none; --g-bar: var(--g-flat); /* a clear bar with nothing blurred behind it lets the page's words show through */
 }
 :root[data-design="glass"] :is(.vmx-fs-target.is-fullscreen, .vmx-case-sheet, .vmx-annot, .vmx-image-lightbox) {
   --g-live-blur: none; --g-solid: var(--g-flat);

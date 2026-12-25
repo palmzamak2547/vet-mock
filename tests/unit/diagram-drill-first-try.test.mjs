@@ -46,7 +46,9 @@ after(() => {
 const textOf = (node) => node.textContent.replace(/\s+/g, ' ').trim();
 
 async function openDrill(t) {
-  const { container } = await mountElement(t, mod, dom.document, mod.createElement(mod.DiagramLabelDrill, { onClose() {} }));
+  await mountElement(t, mod, dom.document, mod.createElement(mod.DiagramLabelDrill, { onClose() {} }));
+  // The dialog hangs on the body, over the page (OverPage.jsx).
+  const container = dom.document.body;
   await click(mod, buttonsWithText(container, DRILL.title)[0]);
   return container;
 }

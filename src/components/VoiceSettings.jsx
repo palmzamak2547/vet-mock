@@ -15,6 +15,7 @@ import {
 } from '../lib/read-aloud-store.js';
 import { PITCH_LABELS, PRESETS, presetOf } from '../lib/voice-choices.js';
 import '../styles-voice.css';
+import { OverPage } from './OverPage.jsx';
 
 const NO_THAI = 'เครื่องนี้ไม่มีเสียงอ่านภาษาไทย เพิ่มได้ในการตั้งค่าเสียงของเครื่อง';
 const rateText = (r) => `${r}x`;
@@ -71,6 +72,7 @@ export default function VoiceSettings({ onClose }) {
   const listing = !voices || (!voices.loaded && !thai.length);
 
   return (
+    <OverPage>
     <div className="vmx-modal-overlay" onClick={onClose}>
       <div
         ref={dialogRef}
@@ -200,5 +202,6 @@ export default function VoiceSettings({ onClose }) {
         </div>
       </div>
     </div>
+    </OverPage>
   );
 }

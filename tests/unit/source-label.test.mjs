@@ -119,6 +119,8 @@ const STUBS = {
   '../components/Caution.jsx': 'export default function Caution() { return null; }',
   '../components/CourseMark.jsx': 'export default function CourseMark() { return null; }',
   '../styles-charts.css': '',
+  // Hangs a dialog on the body; here it stays in place.
+  '../components/OverPage.jsx': 'export const OverPage = ({ children }) => children;',
   '../components/CloseButton.jsx': 'export default function CloseButton() { return null; }',
   // The source clips' boundary: draws its children.
   './OptionalFeature.jsx': 'export default function OptionalFeature({ children }) { return children; }',

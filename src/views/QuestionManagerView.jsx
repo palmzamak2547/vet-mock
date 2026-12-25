@@ -15,6 +15,7 @@ import { EMPTY_ART } from '../data/art.js';
 import EmptyState from '../components/EmptyState.jsx';
 import QuestionPaper, { PAPER_FORMS, paperTitle } from '../components/QuestionPaper.jsx';
 import { printDocument } from '../lib/print-document.js';
+import { OverPage } from '../components/OverPage.jsx';
 
 const TYPE_NAME = { mcq: 'ปรนัย', tf: 'ถูก-ผิด', fill: 'เติมคำ', match: 'จับคู่', short: 'ตอบสั้น', essay: 'อัตนัย' };
 
@@ -559,6 +560,7 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
 
       {/* Sticky floating bulk-action bar (a.k.a. "lasso" action pill) */}
       {selectedIds.size > 0 && (
+        <OverPage>
         <div
           style={{
             position: 'fixed',
@@ -612,10 +614,12 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
             style={{ ...bulkBtn, opacity: 0.7 }}
           >ยกเลิก</button>
         </div>
+        </OverPage>
       )}
 
       {/* Subject picker popover — sits above the floating bar */}
       {showSubjectPicker && selectedIds.size > 0 && (
+        <OverPage>
         <div
           style={{
             position: 'fixed',
@@ -657,6 +661,7 @@ export default function QuestionManagerView({ customQuestions, setCustomQuestion
             >{s.name}</button>
           ))}
         </div>
+        </OverPage>
       )}
     </>
   );

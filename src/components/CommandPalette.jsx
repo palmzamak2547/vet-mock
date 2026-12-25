@@ -70,6 +70,7 @@ import { displayDocTitle, docOpenMode, openDocOrOffer, readerPayload, recordRece
 import { authHeader } from '../lib/api-auth.js';
 import { crossingHref, chosenTheme } from '../lib/family/family.js';
 import { searchKey, searchTerms } from '../lib/search-key.js';
+import { OverPage } from './OverPage.jsx';
 
 // localStorage keys for user-authored content surfaced in the palette.
 // Keeping the literals here mirrors the convention used by NotesView
@@ -1896,6 +1897,7 @@ export default function CommandPalette({
 function PaletteDialog({ shell, dialogRef, onClose, children }) {
   if (shell) return children;
   return (
+    <OverPage>
     <div
       className="vmx-modal-overlay vmx-omni-overlay"
       onClick={onClose}
@@ -1913,5 +1915,6 @@ function PaletteDialog({ shell, dialogRef, onClose, children }) {
         {children}
       </div>
     </div>
+    </OverPage>
   );
 }

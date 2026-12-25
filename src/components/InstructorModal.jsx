@@ -3,6 +3,7 @@ import InstructorPortrait from './InstructorPortrait.jsx';
 import CloseButton from './CloseButton.jsx';
 import NavIcon from './NavIcon.jsx';
 import '../styles-instructor.css';
+import { OverPage } from './OverPage.jsx';
 
 const STATUS_LABELS = {
   faculty: 'บุคลากรในรายชื่อหน่วยงานปัจจุบัน',
@@ -55,6 +56,7 @@ export default function InstructorModal({ instructor, onClose }) {
   const name = nameTh || nameEn;
 
   return (
+    <OverPage>
     <div className="vmx-modal-overlay" onClick={onClose}>
       <div
         ref={dialogRef}
@@ -141,5 +143,6 @@ export default function InstructorModal({ instructor, onClose }) {
         </div>
       </div>
     </div>
+    </OverPage>
   );
 }

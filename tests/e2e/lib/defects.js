@@ -317,6 +317,21 @@ export function scanPage({ touch }) {
     }
   }
 
+  // A box fixed to the screen that is caught in a card: a filter, a transform or a container round it
+  // makes it count from that card, so a dialog covers the card and not the page (Home, 25 Dec 2026).
+  const holds = (s) => s.transform !== 'none' || s.filter !== 'none' || s.perspective !== 'none'
+    || (s.backdropFilter || s.webkitBackdropFilter || 'none') !== 'none'
+    || /transform|filter|perspective/.test(s.willChange) || /paint|layout|strict|content/.test(s.contain)
+    || Boolean(s.containerType && s.containerType !== 'normal');
+  for (const el of document.body.querySelectorAll('*')) {
+    if (style(el).position !== 'fixed' || !el.getClientRects().length) continue;
+    let holder = el.parentElement;
+    while (holder && holder !== document.documentElement && !holds(style(holder))) holder = holder.parentElement;
+    if (!holder || holder === document.documentElement) continue;
+    out.push({ detector: 'overlap', detail: 'a box fixed to the screen is caught inside another (hang it on the body: OverPage.jsx)',
+      a: describe(el, box(el.getBoundingClientRect())), b: describe(holder, box(holder.getBoundingClientRect())) });
+  }
+
   // --- overflow-x
   const root = document.documentElement;
   const pageOver = Math.max(root.scrollWidth, document.body.scrollWidth) - root.clientWidth;

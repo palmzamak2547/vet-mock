@@ -71,6 +71,7 @@ import { keepPlace } from '../lib/entry-place.js';
 import '../styles-wiki.css';
 import CloseButton from '../components/CloseButton.jsx';
 import NavIcon from '../components/NavIcon.jsx';
+import { OverPage } from '../components/OverPage.jsx';
 
 // The sources of an article, their numbering and their marks come with the first article opened, beside its text
 // (see the open-article effect): the index draws none of them. That file borrows nothing from this one: a page
@@ -199,7 +200,8 @@ function ProvenancePanel({ prov, history, sections, atHistory, onJump, onClose }
     if (atHistory) historyRef.current?.scrollIntoView({ block: 'start' });
   }, [atHistory]);
   return (
-    <div className="vmx-modal-overlay" onClick={onClose}>
+    <OverPage>
+    <div className="vmx-modal-overlay vw-over" onClick={onClose}>
       <div ref={dialogRef} className="vmx-modal" role="dialog" aria-modal="true" aria-label="ที่มาของเนื้อหา" tabIndex={-1} data-vmx-modal="true" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 12 }}>
           <h2 style={{ margin: 0, fontSize: 19 }}>VetMock รู้เรื่องนี้ได้อย่างไร?</h2>
@@ -267,6 +269,7 @@ function ProvenancePanel({ prov, history, sections, atHistory, onJump, onClose }
         </p>
       </div>
     </div>
+    </OverPage>
   );
 }
 
@@ -695,7 +698,8 @@ function TocSheet({ sections, active, onJump, onClose }) {
     sheet.scrollTop += a.getBoundingClientRect().top - sheet.getBoundingClientRect().top - sheet.clientHeight / 3;
   }, [dialogRef]);
   return (
-    <div className="vmx-modal-overlay vw-sheet-overlay" onClick={onClose}>
+    <OverPage>
+    <div className="vmx-modal-overlay vw-sheet-overlay vw-over" onClick={onClose}>
       <div ref={dialogRef} className="vw-sheet" role="dialog" aria-modal="true" aria-labelledby="vw-sheet-title" tabIndex={-1}
         data-vmx-modal="true" onClick={(e) => e.stopPropagation()}>
         <div className="vw-sheet-head">
@@ -708,6 +712,7 @@ function TocSheet({ sections, active, onJump, onClose }) {
         <TocList sections={sections} active={active} onJump={onJump} activeRef={activeRef} />
       </div>
     </div>
+    </OverPage>
   );
 }
 

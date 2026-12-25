@@ -20,6 +20,7 @@ import { paperForYear, paperLine } from '../lib/scope-choice.js';
 import { takeWhy } from '../lib/decide.js';
 import NavIcon from './NavIcon.jsx';
 import '../styles-scope.css';
+import { OverPage } from './OverPage.jsx';
 
 export default function ScopeSheet({ view, setView, selectedYear, setSelectedYear, selectedPhase, setSelectedPhase, phaseStatus, onClose, under, now = () => Date.now() }) {
   const close = () => onClose();
@@ -59,6 +60,7 @@ export default function ScopeSheet({ view, setView, selectedYear, setSelectedYea
   };
 
   return (
+    <OverPage>
     <div ref={overlay} className="vmx-modal-overlay vmx-sheet-overlay vmx-scope-overlay" onClick={close}>
       <div
         ref={sheetRef}
@@ -120,5 +122,6 @@ export default function ScopeSheet({ view, setView, selectedYear, setSelectedYea
         )}
       </div>
     </div>
+    </OverPage>
   );
 }

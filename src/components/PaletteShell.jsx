@@ -19,6 +19,7 @@
 // ============================================================
 
 import { createContext, useLayoutEffect, useMemo, useRef } from 'react';
+import { OverPage } from './OverPage.jsx';
 
 export const PaletteShellContext = createContext(null);
 
@@ -41,6 +42,7 @@ export default function PaletteShell({ onClose, children }) {
   }, []);
 
   return (
+    <OverPage>
     <div
       className="vmx-modal-overlay vmx-omni-overlay"
       onClick={() => (closer.current || onClose)?.()}
@@ -58,5 +60,6 @@ export default function PaletteShell({ onClose, children }) {
         <PaletteShellContext.Provider value={shell}>{children}</PaletteShellContext.Provider>
       </div>
     </div>
+    </OverPage>
   );
 }

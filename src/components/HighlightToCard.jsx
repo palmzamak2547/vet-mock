@@ -24,6 +24,7 @@ import { saveUserFlashcard, CARD_STORAGE_FULL_MESSAGE } from '../lib/user-flashc
 import ClozeEditor from './ClozeEditor.jsx';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import CloseButton from './CloseButton.jsx';
+import { OverPage } from './OverPage.jsx';
 
 const MIN_CHARS = 10;
 const DEBOUNCE_MS = 200;
@@ -52,6 +53,7 @@ function getSelectionInfo() {
 
 function Toast({ message }) {
   return (
+    <OverPage>
     <div
       className="vmx-card-toast"
       role="status"
@@ -76,6 +78,7 @@ function Toast({ message }) {
     >
       {message}
     </div>
+    </OverPage>
   );
 }
 
@@ -256,6 +259,7 @@ export default function HighlightToCard() {
   return (
     <>
       {anchor && !modalOpen && (
+        <OverPage>
         <button
           type="button"
           data-vmx-highlight-btn
@@ -267,9 +271,11 @@ export default function HighlightToCard() {
         >
           ทำ flashcard
         </button>
+        </OverPage>
       )}
 
       {modalOpen && (
+        <OverPage>
         <div
           className="vmx-modal-overlay"
           onClick={closeModal}
@@ -447,6 +453,7 @@ export default function HighlightToCard() {
             )}
           </div>
         </div>
+        </OverPage>
       )}
 
       {toast && <Toast message={toast} />}

@@ -14,6 +14,7 @@
 
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import CloseButton from './CloseButton.jsx';
+import { OverPage } from './OverPage.jsx';
 
 const SHORTCUTS = [
   {
@@ -73,6 +74,7 @@ export default function ShortcutSheet({ open, onClose }) {
   if (!open) return null;
 
   return (
+    <OverPage>
     <div
       onClick={onClose}
       style={{
@@ -180,5 +182,6 @@ export default function ShortcutSheet({ open, onClose }) {
         </div>
       </div>
     </div>
+    </OverPage>
   );
 }

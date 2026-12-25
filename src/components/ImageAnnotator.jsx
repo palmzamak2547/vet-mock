@@ -24,6 +24,7 @@ import { useFullscreen } from '../hooks/useFullscreen.js';
 import NavIcon from './NavIcon.jsx';
 import { createInkEngine } from '../lib/ink/engine.js';
 import '../styles-annotator.css';
+import { OverPage } from './OverPage.jsx';
 
 const PEN_COLORS = [
   { id: 'red',    rgb: '#c0392b', name: 'แดง' },
@@ -350,6 +351,7 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
   }
 
   return (
+    <OverPage>
     <div className="vmx-modal-overlay vmx-editor-overlay" onClick={dismiss}>
       <div
         ref={dialogRef}
@@ -463,5 +465,6 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
 
       </div>
     </div>
+    </OverPage>
   );
 }
