@@ -127,7 +127,7 @@ test('the sidebar heading keeps Thai heading metrics in both designs', () => {
 });
 
 test('classic reuses the original picker headings and glass uses Thai heading metrics', () => {
-  assert.match(picker, /const HEAD = \{ fontSize: 14, color: 'var\(--clr-ink-soft\)', textTransform: 'uppercase', letterSpacing: '0\.06em', fontFamily: 'var\(--vmx-mono\)', marginBottom: 6 \}/);
+  assert.match(picker, /const HEAD = \{ fontSize: 14, color: 'var\(--clr-ink-soft\)', fontFamily: 'var\(--vmx-sans\)', marginBottom: 6 \}/);
   assert.match(picker, /const GLASS_HEAD = \{ fontSize: 14, fontWeight: 600, color: 'var\(--clr-ink-soft\)', lineHeight: 1\.2, letterSpacing: 0, marginBottom: 6 \}/);
   assert.match(picker, /const heading = design === 'glass' \? GLASS_HEAD : HEAD/);
   // ภาษา, โหมด, เทศกาล and จานสี: every group heading follows the design.
