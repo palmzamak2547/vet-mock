@@ -37,7 +37,6 @@ import { openSourceLine } from '../lib/open-sources.js';
 import { sourceMark } from '../lib/vetwiki/source-mark.js';
 import SourceMark from '../components/SourceMark.jsx';
 import CourseMark from '../components/CourseMark.jsx';
-import '../styles-charts.css';
 import { EMPTY_ART } from '../data/art.js';
 import { cardDescription, ownYearFirst, prefersCompactReading } from '../lib/reading-layout.js';
 import {

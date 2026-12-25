@@ -25,7 +25,6 @@ import { dayMarks, nearestDay } from '../lib/schedule-month.js';
 import MonthCalendar from '../components/MonthCalendar.jsx';
 import CourseMark from '../components/CourseMark.jsx';
 import NavIcon from '../components/NavIcon.jsx';
-import '../styles-charts.css';
 import '../styles-schedule.css';
 
 // The page, top to bottom (styles-schedule.css):

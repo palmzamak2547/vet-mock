@@ -47,8 +47,11 @@ test('a day opens what it holds, the month moves by button, and a paper starts f
 
 test('no row of a paper runs its text to the edge of a card', async ({ page }) => {
   await page.goto('/app/schedule');
-  await page.locator('.vmx-sched-fold > summary').filter({ hasText: 'วิชาที่เหลือ' }).click();
-  const rows = page.locator('.vmx-sched-fold-body .vmx-sched-row');
+  // The papers sat, and the ones left wherever the page keeps them.
+  const folds = page.locator('.vmx-sched-fold > summary').filter({ hasText: /วิชาที่เหลือ|สอบที่ผ่านแล้ว/ });
+  await expect(folds.first()).toBeVisible();
+  for (const fold of await folds.all()) await fold.click();
+  const rows = page.locator('.vmx-sched-row');
   await expect(rows.first()).toBeVisible();
   const tight = await rows.evaluateAll((all) => all.filter((row) => {
     const look = getComputedStyle(row);

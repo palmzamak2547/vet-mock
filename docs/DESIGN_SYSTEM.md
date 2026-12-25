@@ -119,7 +119,7 @@ patterns can still converge further.
 `src/styles-portrait.css` loads with InstructorPortrait, wherever a lecturer's portrait is drawn.
 `src/styles-glass-light.css` loads with the glass pointer highlight on fine-pointer desktops.
 `src/styles-heatmap.css` and `src/styles-progress.css` load with the Progress page.
-`src/styles-charts.css` loads with every page that draws columns or a line (`src/components/charts/`) or a course's round picture (`src/components/CourseMark.jsx`). The ring and the chart colours (`--chart-*`) are in `src/styles.css`, since Home draws them too.
+`src/styles-charts.css` loads with every page that draws columns or a line (`src/components/charts/`). The ring, a course's round picture (`src/components/CourseMark.jsx`) and the chart colours (`--chart-*`) are in `src/styles.css`, since Home draws them too.
 `src/styles-source-mark.css` loads where a source shows its mark (`src/components/SourceMark.jsx`): VetWiki and the library.
 `src/styles-topic.css` loads with a course's page of topics (`TopicSelectView`): its cards, bars and key.
 `src/styles-wrapped.css` loads with the story of a term (`PhaseWrappedView`), `src/styles-annotator.css` with drawing on a picture (`ImageAnnotator`).

@@ -3,7 +3,6 @@ import { useEntryState } from '../hooks/useEntryState.js';
 import { subjectText } from '../hooks/utils.js';
 import Caution from '../components/Caution.jsx';
 import CourseMark from '../components/CourseMark.jsx';
-import '../styles-charts.css';
 import { VIDEO_LIBRARY, getVideoId, getPlaylistId, getThumbnail, handleThumbnailError, isPlaylistUrl, isChannelUrl } from '../data/videos.js';
 // Palm audit 2026-05-20 P0: VIDEO_SUMMARIES file is ~2 MB (62k lines of
 // markdown). Importing it statically pulled the whole chunk on every

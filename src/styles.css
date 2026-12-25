@@ -6787,6 +6787,12 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 @media (max-width: 420px) {
   .vmx-exam-date-day { font-size: 28px; }
 }
+/* The course's picture, small and round (components/CourseMark.jsx): ten pages draw it. The piece sets --mark itself. */
+.vmx-course-mark { display: grid; place-items: center; flex: none; width: var(--mark, 44px); height: var(--mark, 44px); border-radius: 50%; overflow: hidden; background: var(--subject-paper, var(--clr-surface-2)); color: var(--clr-ink-soft); }
+.vmx-course-mark img { width: 88%; height: 88%; object-fit: contain; }
+[data-theme="dark"] .vmx-course-mark { background: color-mix(in srgb, var(--subject-paper, var(--clr-surface-2)) 14%, var(--clr-surface-2)); }
+[data-theme="dark"] .vmx-course-mark img { filter: invert(1) hue-rotate(180deg); }
+
 /* === end night-a2 === */
 
 /* ── Share cards (components/ShareCardPanel.jsx) ─────────────────────
