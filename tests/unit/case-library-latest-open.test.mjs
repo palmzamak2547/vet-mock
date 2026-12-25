@@ -196,9 +196,9 @@ test('opening another case clears the previous failure at once', async () => {
 
 test('only a failed list load hides the list; a failed open shows its own notice with a retry', () => {
   for (const gate of [
-    '{!loading && !error && cases.length > 0 && (\n        <ModalityTabs',
-    '{!loading && !error && cases.length === 0 && (',
-    '{!loading && !error && cases.length > 0 && (() => {',
+    '{!loading && !error && cases.length > 0 && (',
+    '{!loading && !error && shown.length === 0 && (',
+    '{!loading && !error && shown.length > 0 && (',
   ]) assert.ok(SRC.includes(gate), `the list must still hide on the list error alone: ${gate.split('\n')[0]}`);
   assert.doesNotMatch(handleOpenSource(), /\bsetError\(/, 'an open failure must not use the list\'s error state');
 

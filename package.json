@@ -181,9 +181,7 @@
     "not op_mini all"
   ],
   "dependencies": {
-    "@cornerstonejs/core": "4.22.13",
     "@cornerstonejs/dicom-image-loader": "4.22.13",
-    "@cornerstonejs/tools": "4.22.13",
     "@line/liff": "^2.32.1",
     "@supabase/supabase-js": "^2.120.0",
     "@vercel/analytics": "1.6.1",

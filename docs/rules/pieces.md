@@ -24,6 +24,8 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 | A real logo of an app or an owner | `public/brand/<name>.svg` | Read the owner's rules first, then a row in `public/brand/ATTRIBUTION.md` |
 | Resting above the bottom bar | `bottom: calc(var(--vmx-bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px) + …)` | The variable is the bar's top edge, 0 where there is no bar |
 | A radiograph to move and bring closer under the finger, with marks on it | `src/components/film/FilmStage.jsx` (`src/hooks/useFilmView.js`, the sums in `src/lib/film/view.js`) | Marks are drawn in the film's own pixels and stay sharp at every distance |
+| A DICOM file opened, lit and measured | `src/components/film/FilmDesk.jsx`; reading in `src/lib/film/open-film.js` (one worker per film), sums in `src/lib/film/measure.js` and `pixels.js` | A plain canvas, never WebGL: a phone whose chip cannot smooth floating point textures shows a black film |
+| Where a value lies beside its normal range | `src/components/film/FilmScale.jsx` | The range and its source stand in words below it |
 | A picture to choose and frame | `src/components/PhotoSheet.jsx`, the sums in `src/lib/crop-frame.js` | |
 | A part of the page that may fail to load | `src/components/OptionalFeature.jsx` with `lazyWithRetry` (`src/lib/lazy-retry.js`) | A bare `lazy()` is refused by `tests/unit/lazy-guard.test.mjs` |
 | A question or a notice that needs an answer | `confirmDialog`, `alertDialog` (`src/lib/dialog.js`) | Dialogs of your own use `src/hooks/useModalFocus.js` |

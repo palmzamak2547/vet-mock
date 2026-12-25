@@ -10,8 +10,8 @@
 // who never opens a PDF downloaded and compiled all of it.
 //
 // The rules now keep `vendor` to a short allowlist. The PDF reader and
-// pdf-lib's fonts get chunks of their own, the DICOM decoders stay with
-// Cornerstone, and any other package is left to Rollup, which places it
+// pdf-lib's fonts get chunks of their own, the DICOM decoders are in the film
+// reader's worker (film-worker.js) and in no chunk, and any other package is left to Rollup, which places it
 // beside the code that imports it.
 //
 // pdf.js used to arrive with that idle chunk, so opening a PDF never had to
@@ -68,8 +68,8 @@ test('the shared vendor chunk is a short allowlist of packages the idle loaders 
 });
 
 test('a package without a rule is left to Rollup instead of joining the shared chunk', () => {
-  // These all sat in the 666 KB chunk. Cornerstone imports them statically,
-  // so Rollup pulls them into vendor-cornerstone; LIFF gets its own chunk.
+  // These all sat in the 666 KB chunk. LIFF gets its own chunk; the DICOM
+  // packages are reached from the film reader's worker alone (open-film.test.mjs).
   for (const id of [
     'pako/dist/pako.esm.mjs',
     'seedrandom/index.js',
@@ -81,14 +81,9 @@ test('a package without a rule is left to Rollup instead of joining the shared c
     'd3-array/src/index.js',
     '@line/liff/dist/lib/index.js',
     'whatwg-fetch/fetch.js',
+    'dicom-parser/dist/dicomParser.min.js',
     'some-future-package/index.js',
   ]) assert.equal(chunkOf(id), undefined, id);
-});
-
-test('the lossless JPEG decoder stays inside the Cornerstone chunk that loads it', () => {
-  // Cornerstone imports it with import(); on its own it would become a chunk
-  // fetched in the middle of decoding an image.
-  assert.equal(chunkOf('jpeg-lossless-decoder-js/release/lossless.js'), 'vendor-cornerstone');
 });
 
 test('the existing chunk rules are unchanged', () => {
@@ -99,14 +94,6 @@ test('the existing chunk rules are unchanged', () => {
   assert.equal(chunkOf('valibot/dist/index.js'), 'vendor-validation');
   assert.equal(chunkOf('@supabase/supabase-js/dist/index.mjs'), 'vendor-supabase');
   assert.equal(chunkOf('@supabase/phoenix/priv/static/phoenix.mjs'), 'vendor-supabase');
-  for (const id of [
-    '@cornerstonejs/core/dist/esm/index.js',
-    '@cornerstonejs/dicom-image-loader/dist/esm/index.js',
-    '@kitware/vtk.js/index.js',
-    'dicom-parser/dist/dicomParser.min.js',
-    'gl-matrix/esm/index.js',
-    'comlink/dist/esm/comlink.mjs',
-  ]) assert.equal(chunkOf(id), 'vendor-cornerstone', id);
   assert.equal(manualChunks('C:/work/vet-mock/src/data/questions-com3.js'), 'data-q-com3');
   assert.equal(manualChunks('C:/work/vet-mock/src/views/HomeView.jsx'), undefined);
 });

@@ -34,9 +34,7 @@ const files = (dir) => readdirSync(new URL(`../../src/${dir}`, import.meta.url),
   .filter((f) => /\.(jsx|css)$/.test(f)).map((f) => `${dir}/${f}`);
 
 test('what opens in place is marked by .vmx-turn, not by a triangle typed into the text', () => {
-  // The two measuring overlays of the Lab open upwards over a picture and are still to be drawn again.
-  const LEFT = ['components/lab/VHSOverlay.jsx', 'components/lab/NorbergOverlay.jsx'];
   const typed = [...files('views'), ...files('components'), 'styles.css', 'styles-wiki.css', 'styles-schedule.css', 'styles-pages.css']
     .filter((f) => /[▾▸▴▼▲▿▹]/.test(readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '')));
-  assert.deepEqual(typed.sort(), LEFT.sort());
+  assert.deepEqual(typed, []);
 });

@@ -29,13 +29,13 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
-  // Cornerstone's image loader owns its web workers. Keep it out of Vite's
-  // dependency pre-bundle. Vite 6 handles dicom-parser's CJS conversion.
+  // The DICOM reader (src/lib/film/film-worker.js) takes one file out of
+  // Cornerstone's image loader: keep the package out of Vite's pre-bundle.
   optimizeDeps: {
     exclude: ['@cornerstonejs/dicom-image-loader'],
-    // The loader owns its workers, but its WASM glue files are UMD/CommonJS.
-    // Prebundle those deep imports explicitly so `npm run dev` gets the same
-    // default-export interop Rollup provides in production builds.
+    // Its codecs' WASM glue files are UMD/CommonJS. Prebundle those deep
+    // imports explicitly so `npm run dev` gets the same default-export interop
+    // Rollup provides in production builds.
     include: [
       'dicom-parser',
       '@cornerstonejs/codec-libjpeg-turbo-8bit/decodewasmjs',
@@ -91,7 +91,6 @@ export default defineConfig({
           deps = deps.filter((dep) => !FIRST_LOAD_CHUNKS.includes(chunkName(dep)));
         }
         const SKIP_PRELOAD_PATTERNS = [
-          /vendor-cornerstone/,        // Practical Imaging Lab only
           /vendor-atlas/,              // Anatomy viewer only
           /AtlasLabels/,               // Atlas label layer · fetched with the atlas page, never preloaded
           /data-q-/,                   // Q banks · 16 chunks · ~2 MB (Phase 2+3 will lazy them)
@@ -168,20 +167,11 @@ export default defineConfig({
               /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)
             ) return 'vendor-react'
             if (id.includes('@supabase')) return 'vendor-supabase'
-            if (
-              id.includes('@cornerstonejs') ||
-              id.includes('@kitware/vtk.js') ||
-              id.includes('dicom-parser') ||
-              id.includes('gl-matrix') ||
-              id.includes('comlink') ||
-              // Cornerstone import()s this decoder; kept here, it arrives with
-              // the viewer instead of as a fetch in the middle of a decode.
-              id.includes('jpeg-lossless-decoder-js')
-            ) return 'vendor-cornerstone'
             // The shared chunk loads at idle for every visitor (the Supabase
             // client and Vercel analytics import it), so it holds only the
             // small packages those loaders share. It used to be a catch-all
-            // and grew to 666 KB of PDF and DICOM code.
+            // and grew to 666 KB of PDF and DICOM code. The DICOM decoders are
+            // in the reader's own worker and in no chunk of the page.
             if (/[\\/]node_modules[\\/](tslib|iceberg-js|clsx|tailwind-merge|@vercel[\\/](analytics|speed-insights))[\\/]/.test(id)) return 'vendor'
             // Every other package is left to Rollup. Rollup pulls a static
             // dependency of a chunk above into that chunk, and a package two

@@ -799,7 +799,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
       {loading && (
         <div role="status" aria-label="กำลังโหลดคลังเอกสาร" style={gridStyle}>
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="vmx-lab-skeleton" aria-hidden="true" style={{ ...cardStyle, height: 150, animationDelay: `${i * 0.12}s` }} />
+            <div key={i} className="vmx-skeleton" aria-hidden="true" style={{ ...cardStyle, height: 150, animationDelay: `${i * 0.12}s` }} />
           ))}
         </div>
       )}

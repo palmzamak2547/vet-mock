@@ -111,7 +111,7 @@
   border: 0; border-radius: 50%; background: rgb(20 18 16 / .82); color: var(--film-ink); cursor: pointer;
   visibility: hidden; opacity: 0; transition: opacity var(--dur) var(--ease-out), visibility var(--dur) var(--ease-out);
 }
-.vmx-film-stage[data-near] + .vmx-film-whole { visibility: visible; opacity: 1; }
+.vmx-film-stage[data-near] ~ .vmx-film-whole { visibility: visible; opacity: 1; }
 
 /* ─── The room ─── */
 /* Named three times over: the glass design paints every dialog as a sheet of glass. */
@@ -218,6 +218,32 @@
 .vmx-lab-recent ul { margin: 0; padding: 0; list-style: none; }
 .vmx-lab-recent li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); border-top: 1px solid var(--clr-border); font-size: var(--text-sm); }
 .vmx-lab-recent li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vmx-lab-loading { margin: var(--space-6) 0; text-align: center; color: var(--clr-ink-soft); }
+
+/* The faculty's own cases (CaseLibrary.jsx). */
+.vmx-shelf-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: var(--space-3) 0; }
+.vmx-shelf-head h2 { margin: 0; font-size: var(--text-lg); }
+.vmx-shelf-kinds { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.vmx-shelf-kinds button { min-height: 44px; padding: 0 14px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: none; color: var(--clr-ink); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.vmx-shelf-kinds button[aria-pressed="true"] { background: var(--clr-ink); border-color: var(--clr-ink); color: var(--clr-surface); }
+.vmx-shelf-kinds b { font-weight: 600; font-variant-numeric: tabular-nums; opacity: .75; }
+.vmx-shelf-cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.vmx-shelf-case { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); }
+.vmx-shelf-case > * { margin: 0; }
+.vmx-shelf-case h3 { font-size: var(--text-md); line-height: 1.5; overflow-wrap: anywhere; }
+.vmx-shelf-who, .vmx-shelf-story { font-size: var(--text-sm); line-height: 1.6; color: var(--clr-ink-soft); overflow-wrap: anywhere; }
+.vmx-shelf-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.vmx-shelf-tags span { padding: 2px 10px; border-radius: var(--r-pill); background: var(--clr-surface-2); font-size: var(--text-sm); line-height: 1.6; }
+.vmx-shelf-case > .vmx-btn { margin-top: auto; }
+.vmx-shelf-source { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-3); font-size: var(--text-sm); color: var(--clr-ink-soft); }
+.vmx-shelf-source a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
+.vmx-shelf-cases[data-loading] i { height: 14px; border-radius: 4px; background: var(--clr-surface-2); }
+.vmx-shelf-cases[data-loading] i:nth-child(2) { width: 70%; }
+.vmx-shelf-cases[data-loading] i:nth-child(3) { height: 44px; }
+.vmx-shelf-failed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); padding: var(--space-3); border: 1px solid var(--clr-rose); border-radius: var(--r-md); }
+.vmx-shelf-failed p { flex: 1 1 220px; min-width: 0; margin: 0; font-size: var(--text-sm); line-height: 1.6; overflow-wrap: anywhere; }
+.vmx-shelf-empty { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-6) var(--space-4); color: var(--clr-ink-soft); }
+.vmx-shelf-empty p { margin: 0; }
 .vmx-lab-note { margin: var(--space-5) 0 0; font-size: var(--text-sm); color: var(--clr-ink-soft); }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,17 +1,18 @@
 // The light box a film stands on. It is moved and brought closer by hand
 // (hooks/useFilmView.js). `over` is drawn on top in the film's own pixels, by
 // an SVG as large as the window, so lines and numbers stay sharp and keep
-// their size at every distance. Used by the case room (FilmRoom.jsx).
+// their size at every distance. Used by the case room (FilmRoom.jsx) and by a
+// DICOM file (FilmDesk.jsx).
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { useFilmView } from '../../hooks/useFilmView.js';
 import NavIcon from '../NavIcon.jsx';
 import '../../styles-film.css';
 
-const FilmStage = forwardRef(function FilmStage({ film, label, onTap, over, children, className = '' }, ref) {
+const FilmStage = forwardRef(function FilmStage({ film, label, onTap, onGrab, onLook, twice, over, children, className = '', aside }, ref) {
   const stage = useRef(null);
   const layer = useRef(null);
   const marks = useRef(null);
-  const { act, hand } = useFilmView({ stage, layer, marks, film, onTap });
+  const { act, hand } = useFilmView({ stage, layer, marks, film, onTap, onGrab, onLook, twice });
   useImperativeHandle(ref, () => act, [act]);
   return (
     <div className={`vmx-film-box ${className}`}>
@@ -26,6 +27,7 @@ const FilmStage = forwardRef(function FilmStage({ film, label, onTap, over, chil
         <div ref={layer} className="vmx-film-layer" style={film ? { width: film.width, height: film.height } : undefined}>{children}</div>
         {film && <svg className="vmx-film-over" aria-hidden="true"><g ref={marks}>{over}</g></svg>}
       </div>
+      {aside}
       <button type="button" className="vmx-film-whole" aria-label="ดูทั้งฟิล์ม" onClick={() => act.fit()}><NavIcon name="fullscreen" size={22} /></button>
     </div>
   );

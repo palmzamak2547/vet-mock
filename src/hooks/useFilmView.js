@@ -3,7 +3,7 @@
 // kept in React, so nothing is drawn again while a finger moves. The sums are
 // in lib/film/view.js.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { fitView, pinchView, settleView, toFilm, viewOf, zoomAt } from '../lib/film/view.js';
+import { fitView, lookAt, lookOf, pinchView, settleView, toFilm, viewOf, zoomAt } from '../lib/film/view.js';
 
 const STILL = 8; // px a tap may wander
 const TAP = 450; // ms
@@ -16,8 +16,16 @@ const GLIDE = 260; // ms
  * SVG group drawn over it in the film's pixels. `film` is { width, height } or
  * null while it loads. Spread `hand` on the window. The window carries
  * `data-near` while the film is larger than it.
+ *
+ * `onGrab({ spot, at, k, touch })` may take the first finger for itself, by
+ * answering { move({ spot, at }), end(), taps }: a point under the finger, or
+ * the light. Two fingers always bring the film closer. `taps: false` keeps
+ * what follows from being read as a tap. `onLook` hears where one looks
+ * (lib/film/view.js, lookOf) each time a hand moved the film. With `twice`
+ * off, two quick taps are two taps: a student marking the two edges of one
+ * vertebra taps nearly the same place.
  */
-export function useFilmView({ stage, layer, marks, film, onTap }) {
+export function useFilmView({ stage, layer, marks, film, onTap, onGrab, onLook, twice = true }) {
   const view = useRef(null);
   const size = useRef({ width: 0, height: 0 });
   const down = useRef(new Map());
@@ -25,10 +33,13 @@ export function useFilmView({ stage, layer, marks, film, onTap }) {
   const lastTap = useRef(null);
   const glide = useRef(0);
   const lay = useRef(null);
+  const grip = useRef(null);
   const shown = useRef(film);
   shown.current = film;
+  const looks = useRef(onLook);
+  looks.current = onLook;
 
-  const put = useCallback((next) => {
+  const put = useCallback((next, follows = false) => {
     view.current = next;
     if (!layer.current) return;
     layer.current.style.transform = `translate3d(${next.x}px, ${next.y}px, 0) scale(${next.k})`;
@@ -37,6 +48,7 @@ export function useFilmView({ stage, layer, marks, film, onTap }) {
     if (!box || !shown.current) return;
     box.style.setProperty('--film-k', String(next.k));
     box.toggleAttribute('data-near', next.k > fitView(size.current, shown.current).k * 1.02);
+    if (!follows) looks.current?.(lookOf(next, size.current, shown.current));
   }, [layer, marks, stage]);
 
   const goTo = useCallback((next) => {
@@ -74,10 +86,16 @@ export function useFilmView({ stage, layer, marks, film, onTap }) {
       lay.current?.(); // the words beside the film may have just taken some of its room
       goTo(viewOf(spot, size.current, shown.current, fill));
     },
+    /** Look where another film is looked at, without telling it back. */
+    follow(look) {
+      if (!shown.current || !size.current.width) return;
+      cancelAnimationFrame(glide.current);
+      put(lookAt(look, size.current, shown.current), true);
+    },
     /** Where a place on the window lies on the film, in the film's pixels. */
     under(at) { return view.current ? toFilm(view.current, at) : null; },
     get now() { return view.current; },
-  }), [goTo]);
+  }), [goTo, put]);
 
   // Before the first paint, and whenever the window or the film changes.
   useLayoutEffect(() => {
@@ -91,9 +109,9 @@ export function useFilmView({ stage, layer, marks, film, onTap }) {
       size.current = now;
       cancelAnimationFrame(glide.current);
       const whole = !was || !before.width || Math.abs(was.k - fitView(before, film).k) < 1e-6;
-      if (whole) { put(fitView(size.current, film)); return; }
+      if (whole) { put(fitView(size.current, film), true); return; }
       const middle = toFilm(was, { x: before.width / 2, y: before.height / 2 });
-      put(settleView({ k: was.k, x: size.current.width / 2 - middle.x * was.k, y: size.current.height / 2 - middle.y * was.k }, size.current, film));
+      put(settleView({ k: was.k, x: size.current.width / 2 - middle.x * was.k, y: size.current.height / 2 - middle.y * was.k }, size.current, film), true);
     };
     view.current = null;
     lay.current = fresh;
@@ -126,6 +144,8 @@ export function useFilmView({ stage, layer, marks, film, onTap }) {
   const lift = (event, tapped) => {
     const held = down.current;
     if (!held.delete(event.pointerId)) return;
+    grip.current?.end?.();
+    grip.current = null;
     if (held.size === 0) stage.current?.removeAttribute('data-held');
     const p = press.current;
     if (held.size || !p) return;
@@ -134,7 +154,7 @@ export function useFilmView({ stage, layer, marks, film, onTap }) {
     const at = place(event);
     const before = lastTap.current;
     lastTap.current = { at: event.timeStamp, place: at };
-    if (before && event.timeStamp - before.at < TWICE && Math.hypot(at.x - before.place.x, at.y - before.place.y) < 28) {
+    if (twice && before && event.timeStamp - before.at < TWICE && Math.hypot(at.x - before.place.x, at.y - before.place.y) < 28) {
       lastTap.current = null;
       const least = fitView(size.current, shown.current).k;
       if (view.current.k > least * 1.2) act.fit(); else act.zoom(2.6, at);
@@ -151,8 +171,15 @@ export function useFilmView({ stage, layer, marks, film, onTap }) {
       try { stage.current.setPointerCapture(event.pointerId); } catch { /* the pointer has gone already */ }
       down.current.set(event.pointerId, place(event));
       stage.current.setAttribute('data-held', '');
-      if (down.current.size === 1) press.current = { at: event.timeStamp, from: place(event), wandered: false };
-      else if (press.current) press.current.wandered = true;
+      if (down.current.size === 1) {
+        const at = place(event);
+        grip.current = (view.current && onGrab?.({ spot: toFilm(view.current, at), at, k: view.current.k, touch: event.pointerType !== 'mouse' })) || null;
+        press.current = { at: event.timeStamp, from: at, wandered: grip.current?.taps === false };
+      } else {
+        grip.current?.end?.();
+        grip.current = null;
+        if (press.current) press.current.wandered = true;
+      }
     },
     onPointerMove: (event) => {
       const held = down.current;
@@ -163,6 +190,7 @@ export function useFilmView({ stage, layer, marks, film, onTap }) {
       if (p && !p.wandered && Math.hypot(at.x - p.from.x, at.y - p.from.y) > STILL) p.wandered = true;
       if (held.size === 1) {
         held.set(event.pointerId, at);
+        if (grip.current) { if (!p || p.wandered) grip.current.move({ spot: toFilm(view.current, at), at }); return; }
         if (!p || p.wandered) put(settleView({ ...view.current, x: view.current.x + at.x - was.x, y: view.current.y + at.y - was.y }, size.current, shown.current));
         return;
       }

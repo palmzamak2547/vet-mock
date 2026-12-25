@@ -1,7 +1,7 @@
 // The sums behind a film under the hand (src/lib/film/view.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fitView, pinchView, settleView, toFilm, toStage, viewOf, zoomAt } from '../../src/lib/film/view.js';
+import { fitView, lookAt, lookOf, pinchView, settleView, toFilm, toStage, viewOf, zoomAt } from '../../src/lib/film/view.js';
 
 const stage = { width: 390, height: 300 };
 const film = { width: 1000, height: 500 };
@@ -58,4 +58,18 @@ test('two fingers bring closer and move in one step', () => {
   const back = toStage(now, spot);
   near(back.x, 200, 'x');
   near(back.y, 160, 'y');
+});
+
+test('a second film follows: the same share of it stands in the middle, as many times nearer', () => {
+  const other = { stage: { width: 200, height: 260 }, film: { width: 800, height: 900 } };
+  const view = zoomAt(fitView(stage, film), 3, { x: 195, y: 150 }, stage, film);
+  const look = lookOf(view, stage, film);
+  near(look.near, 3, 'nearer');
+  const there = lookAt(look, other.stage, other.film);
+  near(there.k, fitView(other.stage, other.film).k * 3, 'scale');
+  const again = lookOf(there, other.stage, other.film);
+  near(again.x, look.x, 'x');
+  near(again.y, look.y, 'y');
+  const whole = lookAt({ near: 1, x: 0.5, y: 0.5 }, other.stage, other.film);
+  assert.deepEqual(whole, fitView(other.stage, other.film));
 });
