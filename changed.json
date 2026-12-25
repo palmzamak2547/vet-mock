@@ -1,0 +1,122 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "wiki-article",
+  "path": "/wiki/com5/rabies",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 43401,
+  "state": "changed",
+  "picture": "01-vetmock-wiki-article-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "bench",
+  "path": "/app/bench",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 23227,
+  "state": "changed",
+  "picture": "02-vetmock-bench-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "wiki-article",
+  "path": "/wiki/com5/rabies",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 22993,
+  "state": "changed",
+  "picture": "03-vetmock-wiki-article-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "wiki-article",
+  "path": "/wiki/com5/rabies",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 21785,
+  "state": "changed",
+  "picture": "04-vetmock-wiki-article-phone-light.jpg"
+ },
+ {
+  "site": "research",
+  "screen": "openepi",
+  "path": "/app/tools/openepi",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 15696,
+  "state": "changed",
+  "picture": "05-research-openepi-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "wiki-article",
+  "path": "/wiki/com5/rabies",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 11773,
+  "state": "changed",
+  "picture": "06-vetmock-wiki-article-phone-small-light.jpg"
+ },
+ {
+  "site": "vca",
+  "screen": "session",
+  "path": "/session",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 1815,
+  "state": "changed",
+  "picture": "07-vca-session-phone-small-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "feedback",
+  "path": "/app/feedback",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 786,
+  "state": "changed",
+  "picture": "08-vetmock-feedback-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "feedback",
+  "path": "/app/feedback",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 741,
+  "state": "changed",
+  "picture": "09-vetmock-feedback-phone-light.jpg"
+ },
+ {
+  "site": "research",
+  "screen": "pane-sampling",
+  "path": "/app/p/86cbff2a-7d59-4df9-aab2-9ef5b0b74760/sampling",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 624,
+  "state": "changed",
+  "picture": "10-research-pane-sampling-phone-dark.jpg"
+ }
+]
