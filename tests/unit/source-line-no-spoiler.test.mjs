@@ -288,7 +288,7 @@ const CARD_STUBS = [
   { match: '/hooks/useMotionPreferences\\.js$', contents: 'export const useMotionPreferences = () => ({ preferences: { mode: "auto", companion: true, haptics: false }, reduced: true });' },
   { match: '/lib/haptics\\.js$', contents: 'export const haptic = () => false;' },
   ...['WikiLinkForQuestion', 'TermLinkedRichText', 'CasePane', 'NavIcon', 'ZoomableImage', 'VoiceInputButton',
-    'HandwritingInput', 'QSourceChip', 'PinButton', 'MissCoach', 'Mochi', 'AiGradePanel', 'MatchDragDrop']
+    'HandwritingInput', 'AnswerDesk', 'QSourceChip', 'PinButton', 'MissCoach', 'Mochi', 'AiGradePanel', 'MatchDragDrop']
     .map((name) => ({ match: `${name}\\.jsx$`, contents: nothing })),
   // The slide under a revealed answer loads its own runtime; these tests read the card's text.
   { match: 'EvidenceSlot\\.jsx$', contents: `${nothing}\nexport const useEvidenceWarmup = () => {};` },
@@ -379,7 +379,7 @@ test('the caution chip shows with the key on every question type that reveals in
     });
     if (reveal) {
       // ดูเฉลยข้อนี้ under a written answer, ตรวจคำตอบ under a fill-in item.
-      const [button] = fr.findAll(inst.tree, (n) => n.props?.className === 'vmx-written-reveal-btn' || n.props?.className === 'vmx-fill-check');
+      const [button] = fr.findAll(inst.tree, (n) => n.props?.className?.startsWith?.('vmx-written-reveal-btn') || n.props?.className === 'vmx-fill-check');
       assert.ok(button, `${q.type}: the written answer offers its เฉลย`);
       button.props.onClick();
       inst.flush();

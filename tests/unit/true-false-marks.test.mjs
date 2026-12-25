@@ -26,7 +26,7 @@ const STUBS = [
   { match: '/lib/haptics\\.js$', contents: 'export const haptic = () => false;' },
   { match: 'EvidenceSlot\\.jsx$', contents: `${nothing}\nexport const useEvidenceWarmup = () => {};` },
   ...['WikiLinkForQuestion', 'CasePane', 'NavIcon', 'ZoomableImage', 'VoiceInputButton',
-    'HandwritingInput', 'QSourceChip', 'PinButton', 'MissCoach', 'Mochi', 'AiGradePanel', 'MatchDragDrop']
+    'HandwritingInput', 'AnswerDesk', 'QSourceChip', 'PinButton', 'MissCoach', 'Mochi', 'AiGradePanel', 'MatchDragDrop']
     .map((name) => ({ match: `${name}\\.jsx$`, contents: nothing })),
 ];
 const { default: QuestionCard } = await fr.loadModule('src/components/Question.jsx', { stubs: STUBS });

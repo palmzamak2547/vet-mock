@@ -16,7 +16,7 @@ import { compileDictionary, translateString } from '../../src/lib/ui-translate.j
 import { THAI, faults, sourceHash, thaiFields } from '../../scripts/lib/question-en.mjs';
 
 /** Every question of these courses is in English, its explanation too. A course is added here when it is whole. */
-const WHOLE = ['one-health'];
+const WHOLE = ['one-health', 'repro', 'surg1', 'surg2', 'surg3'];
 /** Written before the explanations were: stem and options only. */
 const STEMS_ONLY = ['zoonoses'];
 
