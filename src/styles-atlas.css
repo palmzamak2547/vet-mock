@@ -210,7 +210,7 @@
 .vmx-atlas-sheet header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 12px 0; background: var(--clr-surface); }
 .vmx-atlas-sheet header h2 { font-size: var(--text-xl); line-height: var(--lh-heading); }
 .vmx-atlas-sheet header button { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; border-radius: var(--r-md); background: none; }
-.vmx-atlas-specimens { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.vmx-atlas-specimens { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 45%), 1fr)); gap: 12px; }
 .vmx-atlas-specimen { position: relative; display: grid; align-content: start; gap: 2px; padding: 0 0 10px; overflow: hidden; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); text-align: left; }
 .vmx-atlas-specimen img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: var(--atlas-ground); }
 .vmx-atlas-specimen :is(strong, small) { padding: 0 12px; font-size: var(--text-sm); line-height: 1.45; }
