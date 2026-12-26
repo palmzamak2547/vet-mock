@@ -17,6 +17,9 @@
 #   e2e                 the whole suite on the runners listed below
 #   unit (clock ...)    the unit suite with the clock moved
 #   Annotation PostgreSQL
+#   first look          a push to main whose files a pull request already tested:
+#                       one spec on a phone in Chromium and WebKit, in place of
+#                       the five jobs above it
 #   smoke               passes only when every job above passed
 #
 # The tests run on the real minified production bundle, because a variable read
@@ -42,6 +45,16 @@
 #     browser (scripts/ci-docs-only.mjs). Before, it ran everything: 16.6 to
 #     17.2 minutes for #440 and #456.
 # The tests are the same ones: 730 per engine before and after.
+#
+# 2026-12-26: main no longer runs every browser a second time before students get
+# a fix. A green pull request run records the tree it tested; a push to main with
+# that same tree runs `build` and the first look, and goes live. The whole suite
+# then runs behind it (after-deploy.yml starts it here by workflow_dispatch), six
+# runners at a time, and a red one is rerun once and then opens the issue "main is
+# red". Measured on the last run of the old way (bbbf12be): 14.5 minutes from merge
+# to live, all of it this workflow, of which `build` took 5.2. Of the 107 pushes
+# watched since 17 Nov, 83 had a tree already tested, and three of those 83 runs
+# were not green on main (one red, two that never started their browsers).
 #
 # At most 20 jobs of this account run at once, and past that a runner waits in
 # line, so the runners below plus `build` and the two clock jobs make 20. The
@@ -93,9 +106,12 @@ on:
 # A draft's run has a group of its own. Opening a pull request and marking it ready within the same second sends
 # two events, and GitHub starts them in either order: on 23 Dec 2026 the draft's run started last and cancelled the
 # full run of #463, so the ready pull request had a failed `smoke` and nothing left to replace it.
+#
+# A run started by hand, or behind a deployment, has a group of its own as well, and the next one replaces it: only
+# the newest main is worth a whole suite, and it must not wait for, or stop, the run a deployment waits for.
 concurrency:
-  group: smoke-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}${{ github.event.pull_request.draft && '-draft' || '' }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: smoke-${{ github.event_name == 'workflow_dispatch' && 'behind-' || '' }}${{ github.event_name != 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.sha || github.ref }}${{ github.event.pull_request.draft && '-draft' || '' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' || github.event_name == 'workflow_dispatch' }}
 
 jobs:
   # The required check `build`: scripts/push-gate.mjs, the same script as `npm run gate:push` and the
@@ -282,14 +298,10 @@ jobs:
           # and the previous main commit on a push): the `changed specs` job runs them first.
           specs=$(node scripts/push-gate.mjs --list-specs --base=HEAD^1)
           echo "specs=$specs" | tee -a "$GITHUB_OUTPUT"
-      # Reuse, in shadow (Palm's call through the main session, 2 Nov): a green pull request run
-      # records the tree it tested (`smoke` below), and a push to main whose tree one already
-      # tested could skip e2e. Nothing is skipped: the full gate runs and decides, `smoke` logs the
-      # prediction beside the result, and scripts/ci-reuse-shadow-report.mjs gives the agreement
-      # rate. Switch it on only if it never disagreed. It has: the 9 Nov report (44 main pushes
-      # since 2 Nov) found 2 of 24 would-skip runs red on main, each on a chromium-mobile spec that
-      # failed both attempts on a tree its pull request had passed (323cc32d read-aloud.spec.js:152,
-      # 9a63e550 library-doc-open.spec.js:97). So the shadow stays on and nothing is skipped.
+      # A green pull request run records the tree it tested (`smoke` below). A push to main with that very
+      # tree is the same files, so it takes the first look instead of every browser again, and the whole
+      # suite runs behind the deployment. `tested` is the only answer that shortens anything: a tree nobody
+      # tested, and a lookup that failed, run everything first.
       - id: reuse
         env:
           GH_TOKEN: ${{ github.token }}
@@ -302,7 +314,7 @@ jobs:
             # but a small count reads as lookup-failed, never as a hit.
             hits=$(timeout 30 gh api "repos/${{ github.repository }}/actions/artifacts?name=e2e-tested-tree-$tree&per_page=5" \
               --jq '[.artifacts[] | select((.expired | not) and .workflow_run.head_repository_id == .workflow_run.repository_id)] | length' 2>/dev/null) || hits=failed
-            case "$hits" in 0) reuse=would-run ;; [1-5]) reuse=would-skip ;; *) reuse=lookup-failed ;; esac
+            case "$hits" in 0) reuse=untested ;; [1-5]) reuse=tested ;; *) reuse=lookup-failed ;; esac
           fi
           echo "tree=$tree" | tee -a "$GITHUB_OUTPUT"
           echo "reuse=$reuse" | tee -a "$GITHUB_OUTPUT"
@@ -316,7 +328,7 @@ jobs:
   annotation-db:
     name: Annotation PostgreSQL
     needs: changes
-    if: needs.changes.outputs.app == 'true'
+    if: needs.changes.outputs.app == 'true' && needs.changes.outputs.reuse != 'tested'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # GitHub prints a service's whole log when the job ends. These harnesses make PostgreSQL log so much that
@@ -385,7 +397,7 @@ jobs:
   unit-clock:
     name: unit (clock windows)${{ matrix.label }}
     needs: changes
-    if: needs.changes.outputs.app == 'true'
+    if: needs.changes.outputs.app == 'true' && needs.changes.outputs.reuse != 'tested'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     # Two windows a runner, side by side: all four on one took 9.2 to 12 minutes, longer than any browser.
@@ -420,7 +432,7 @@ jobs:
   changed-specs:
     name: changed specs (${{ matrix.project }})
     needs: [changes, bundle]
-    if: needs.changes.outputs.app == 'true' && needs.changes.outputs.specs != ''
+    if: needs.changes.outputs.app == 'true' && needs.changes.outputs.reuse != 'tested' && needs.changes.outputs.specs != ''
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -490,7 +502,7 @@ jobs:
     # the newer run waited for them.
     needs: [changes, bundle, changed-specs]
     if: >-
-      !cancelled() && needs.changes.outputs.app == 'true' && needs.bundle.result == 'success' &&
+      !cancelled() && needs.changes.outputs.app == 'true' && needs.changes.outputs.reuse != 'tested' && needs.bundle.result == 'success' &&
       (needs.changed-specs.result == 'success' || needs.changed-specs.result == 'skipped')
     runs-on: ubuntu-24.04
     permissions:
@@ -503,7 +515,8 @@ jobs:
       # Dependabot's runs go three browsers at a time. The repository has 20 runners: on 23 Dec 2026 a merge
       # that touched package-lock.json made it rebase seven pull requests at once, and main's run, the one a
       # deployment waits for, stood behind them for 17 minutes. Nobody waits for an update at that moment.
-      max-parallel: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && 3 || 20 }}
+      # The whole suite behind a deployment takes six, so that the next pull request finds runners free.
+      max-parallel: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && 3 || github.event_name == 'workflow_dispatch' && 6 || 20 }}
       matrix:
         # `shard` is this runner's part of its engine's spec files, packed by measured time
         # (scripts/e2e-shards.mjs). To add a runner, raise every "of" of that engine and say so in the
@@ -794,6 +807,65 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
+  # What stands between a merge and students when a pull request already tested these very files: does the
+  # bundle this commit built open, from the front page through a set to its results, and a wiki article, on a
+  # phone in Chromium and in Safari's engine. It ends before `build` does. The whole suite runs behind the
+  # deployment (after-deploy.yml).
+  first-look:
+    name: first look (${{ matrix.project }})
+    needs: [changes, bundle]
+    if: needs.changes.outputs.app == 'true' && needs.changes.outputs.reuse == 'tested'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: chromium-mobile, engine: chromium, workers: 2 }
+          - { project: webkit-mobile, engine: webkit, workers: 1 }
+    steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
+      - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci --no-audit --no-fund
+      - name: Fetch the bundle this run built
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-bundle.mjs fetch bundle-plain dist
+      - id: browser
+        run: echo "key=$ImageVersion-$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache the browser and its system packages
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/vmx-debs
+          key: ${{ runner.os }}-browser-${{ matrix.engine }}-${{ steps.browser.outputs.key }}
+      - name: Install the browser and software graphics
+        run: bash scripts/ci-browser.sh ${{ matrix.engine }} --gl
+      - name: The way through the app
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: xvfb-run --auto-servernum npx playwright test --project=${{ matrix.project }} --workers=${{ matrix.workers }} tests/e2e/smoke.spec.js
+      - name: Upload HTML report on failure
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-first-look-${{ matrix.project }}
+          path: playwright-report/
+          retention-days: 7
+
   # The required check. Its name has been `smoke` since this workflow began,
   # and Vercel's deployment checks and branch protection wait for that name,
   # so it stays. `always()` makes it report even when an e2e runner failed or
@@ -803,7 +875,7 @@ jobs:
   # skips there so that the name is evaluated and the check reads plainly.
   smoke:
     name: ${{ github.event.pull_request.draft && 'smoke (draft, e2e runs once marked ready)' || 'smoke' }}
-    needs: [changes, build, bundle, annotation-db, unit-clock, changed-specs, e2e]
+    needs: [changes, build, bundle, annotation-db, unit-clock, changed-specs, e2e, first-look]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -816,24 +888,28 @@ jobs:
         env:
           CHANGES: ${{ needs.changes.result }}
           APP: ${{ needs.changes.outputs.app }}
+          REUSE: ${{ needs.changes.outputs.reuse }}
+          FIRST: ${{ needs.first-look.result }}
           RESULT: ${{ needs.e2e.result }}
           CHANGED: ${{ needs.changed-specs.result }}
           CLOCK: ${{ needs.unit-clock.result }}
           BUILD: ${{ needs.build.result }}
           DATABASE: ${{ needs.annotation-db.result }}
         run: |
-          echo "changes: $CHANGES, app: $APP, build: $BUILD, PostgreSQL: $DATABASE, changed specs: $CHANGED, clock windows: $CLOCK, e2e runners: $RESULT"
+          echo "changes: $CHANGES, app: $APP, build: $BUILD, PostgreSQL: $DATABASE, changed specs: $CHANGED, clock windows: $CLOCK, e2e runners: $RESULT, tree: $REUSE, first look: $FIRST"
           test "$CHANGES" = "success"
           # `build` has its own required check, but a push to main promotes on this one too.
           test "$BUILD" = "success"
           if [ "$APP" = "false" ]; then exit 0; fi
+          # A pull request's green run tested these very files: the first look decides, the whole suite follows.
+          if [ "$REUSE" = "tested" ]; then test "$FIRST" = "success"; exit 0; fi
           # A failed bundle skips the e2e runners; that is a red smoke, never a pass.
           test "$RESULT" = "success"
           test "$CLOCK" = "success"
           # Its own required check too, but a draft's run can leave a later, skipped result under that name.
           test "$DATABASE" = "success"
           test "$CHANGED" = "success" || test "$CHANGED" = "skipped"
-      # Reuse shadow (see `changes`): only a run where every e2e runner passed records its tree.
+      # Only a run where every e2e runner passed records its tree (see `changes`).
       - name: Record the tree this green run tested
         if: success() && github.event_name == 'pull_request' && needs.e2e.result == 'success'
         continue-on-error: true
@@ -846,6 +922,3 @@ jobs:
           name: e2e-tested-tree-${{ needs.changes.outputs.tree }}
           path: tested/tree.txt
           retention-days: 14
-      - name: Reuse shadow verdict
-        if: always() && github.event_name == 'push'
-        run: echo "::notice title=reuse-shadow::predicted=${{ needs.changes.outputs.reuse }} e2e=${{ needs.e2e.result }} tree=${{ needs.changes.outputs.tree }}"

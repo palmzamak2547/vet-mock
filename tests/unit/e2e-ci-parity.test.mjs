@@ -95,7 +95,9 @@ test('the connected-bundle step runs every spec that skips without a database, a
   assert.ok(skipping.length >= 11, `expected at least the eleven known specs, found ${skipping.join(', ')}`);
   // Waiting for a call to the database before skipping cost 174 s on one runner: ask the served files instead.
   for (const name of skipping) assert.doesNotMatch(read(name), /test\.skip\([^)\n]*=== 0,/, `${name}: use connectedOnly() (tests/e2e/lib/connected.js)`);
-  const connected = playwrightSteps.filter(namesSpecFiles);
+  // The first look names one spec as well (26 Dec 2026), and needs no database settings for it.
+  const [firstLook, ...connected] = playwrightSteps.filter(namesSpecFiles).sort((a, b) => a.length - b.length);
+  assert.deepEqual([...firstLook.matchAll(/tests\/e2e\/[\w-]+\.spec\.js/g)].map((m) => m[0]), ['tests/e2e/smoke.spec.js']);
   assert.equal(connected.length, 1, 'one step runs the specs that need a configured bundle');
   const [step] = connected;
   const named = [...step.matchAll(/tests\/e2e\/[\w-]+\.spec\.js/g)].map((m) => m[0]).sort();

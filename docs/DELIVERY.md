@@ -9,9 +9,9 @@ One page. Rules for branches and merging are in `docs/GITFLOW.md`, the CI detail
 |---|---|---|
 | Draft pull request | Lints, unit suite, bundle budgets. Before and after pictures in one comment; a fault on a screen of VCA, AI or Research fails the check `clean` | `smoke-e2e.yml` (`build`), `screens.yml` |
 | Ready | One build, every runner tests those bytes: Chromium, WebKit, Firefox, the database tests, the clock windows | `smoke-e2e.yml` |
-| Merge | The same checks on main; docs-only since the live commit runs no browser | `smoke-e2e.yml`, `ci-docs-only.mjs` |
+| Merge | `build` and a first look on two phones when the pull request tested these very files, else the same checks again; docs-only since the live commit runs no browser | `smoke-e2e.yml`, `ci-docs-only.mjs` |
 | Live | Vercel promotes main once `build` and `smoke` pass | Vercel |
-| After | The live site is read once on a phone, signed out: right commit, the front page's question, the sign-in button behind which the app opens, its largest files byte for byte, a wiki page | `after-deploy.yml` |
+| After | The live site is read once on a phone, signed out: right commit, the front page's question, the sign-in button behind which the app opens, its largest files byte for byte, a wiki page. The whole suite runs on main behind it when the first look let it through | `after-deploy.yml` |
 | Nights | Every screen of the four sites in another size, theme, look and engine; what is new goes in one issue | `nightly-screens.yml` |
 | Every 6 h | Health, home pages, sitemap | `production-watch.yml` |
 

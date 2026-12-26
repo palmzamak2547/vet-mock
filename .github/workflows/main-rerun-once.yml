@@ -17,6 +17,9 @@
 #
 # It never reruns more than once (attempt 2 is never rerun), and it never acts
 # on a pull request's run.
+#
+# The whole suite that after-deploy.yml starts behind a deployment (26 Dec 2026) is a
+# workflow_dispatch on main, and a red one is treated the same way.
 name: Main rerun once
 
 on:
@@ -38,7 +41,7 @@ jobs:
     # Only a failed run of main. Cancelled and skipped runs are left alone.
     if: >-
       github.event.workflow_run.conclusion == 'failure' &&
-      github.event.workflow_run.event == 'push' &&
+      contains(fromJSON('["push", "workflow_dispatch"]'), github.event.workflow_run.event) &&
       github.event.workflow_run.head_branch == 'main' &&
       github.event.workflow_run.run_attempt == 1
     steps:
@@ -55,7 +58,7 @@ jobs:
     timeout-minutes: 5
     if: >-
       github.event.workflow_run.conclusion == 'failure' &&
-      github.event.workflow_run.event == 'push' &&
+      contains(fromJSON('["push", "workflow_dispatch"]'), github.event.workflow_run.event) &&
       github.event.workflow_run.head_branch == 'main' &&
       github.event.workflow_run.run_attempt >= 2
     steps:
