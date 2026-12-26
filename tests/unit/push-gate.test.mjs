@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ALL_STEPS, changedSpecs, hookSteps } from '../../scripts/push-gate.mjs';
+import { ALL_STEPS, changedSpecs, hookSteps, runPushGate } from '../../scripts/push-gate.mjs';
 import { clockWindows, failuresFromJunit } from '../../scripts/unit-clock-windows.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -34,6 +34,10 @@ test('the scripts: gate:push, the prepare step that installs the hook, the clock
   assert.match(hook, /^#!\/bin\/sh\n/);
   assert.match(hook, /\nexec node scripts\/pre-push\.mjs "\$@"\n/);
   assert.match(fs.readFileSync(path.join(repo, '.gitattributes'), 'utf8'), /^\.githooks\/\* text eol=lf\r?$/m);
+});
+
+test('a part of the unit suite is asked for as i/n, and anything else stops the run', async () => {
+  for (const bad of ['3', '0/3', '1/0', 'a/b', '1-3']) await assert.rejects(runPushGate({ cwd: repo, argv: ['--steps=unit', `--shard=${bad}`], log: () => {} }), /cannot read --shard/, bad);
 });
 
 test('the changed specs are the spec files added, changed or renamed since the base, nothing else', () => {

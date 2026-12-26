@@ -29,8 +29,8 @@ What the hook runs by default: **the data step only**, the lints (about a minute
 **588 s** (9.8 min) on a warm tree on 16 Nov 2026: data 60 s with unit 418 s beside it, build 73,
 budget 1, dist 22, specs 75. Many worktrees push from one machine in the same hour, so a hook of seven
 minutes or more per push turns that machine into the queue for everything, and a push that outlasts ten
-minutes is cut off by the tools that run it. The unit suite is not lost: CI's `build` job runs the data
-lints and the unit suite on every push, a draft's included, so push as a draft first and mark it ready
+minutes is cut off by the tools that run it. The unit suite is not lost: CI runs the data lints (`build`)
+and the unit suite (`unit`, three runners) on every push, a draft's included, so push as a draft first and mark it ready
 when `build` is green: the browser runners no longer wait for it (23 Dec 2026).
 
 To run more before a push, ask for it:
