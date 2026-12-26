@@ -113,7 +113,7 @@ export const QB_FOOD_SAFETY_Y4 = [
       "เส้นตรงตลอดช่วง (linear — เพิ่มขึ้นคงที่ไม่มีจุดอิ่มตัว)"
     ],
     "answer": 2,
-    "explain": "Dose-response curve สำหรับ microbial hazard ส่วนใหญ่ใช้ Beta-Poisson model:\nP(D) = 1 - [1 + Dose/β]^(-α)\n\nลักษณะเส้น = ลาดขึ้น (probability of illness เพิ่มเมื่อ dose เพิ่ม) แบบ S-curve / sigmoidal, ไม่ใช่เส้นตรง เพราะมี threshold effect ที่ low dose และ saturation ที่ high dose\n\nค่าตัวอย่าง Salmonella: α = 0.1324, β = 51.45",
+    "explain": "Dose-response ของ microbial hazard ส่วนใหญ่เป็นเส้นลาดขึ้น (monotonic increasing) เช่น Beta-Poisson P(D) = 1 - [1 + D/β]^(-α) ซึ่งเป็น non-threshold (single-hit) model ไม่มี threshold dose และเมื่อพล็อตกับ log dose จะเป็นรูป sigmoid ที่ค่อยๆ เข้าใกล้ 1 ที่ dose สูง",
     "verified": "QMRA slide 26, Food Safety Final 86 Q6"
   },
   {
@@ -163,7 +163,7 @@ export const QB_FOOD_SAFETY_Y4 = [
       "75-100 °C"
     ],
     "answer": 2,
-    "explain": "Salmonella = mesophile → Optimal 30-45 °C, Tmax ~54 °C, สามารถเจริญที่ pH 4.5-9.5 (optimum 6.5-7.5), aw > 0.93\n\nDanger zone สำหรับ food safety = 4-60 °C (40-140 °F) — ช่วงที่เชื้อ mesophile (รวม Salmonella) เจริญได้ ต้องเก็บอาหารต่ำกว่า 4 °C หรือสูงกว่า 60 °C",
+    "explain": "Salmonella เป็น mesophile เจริญได้ช่วงประมาณ 5-47 °C optimum ราว 35-43 °C, pH 4.5-9.5 (optimum 6.5-7.5), aw > 0.93; food danger zone = 4-60 °C",
     "verified": "QMRA slide 11, Food Safety Mid Choice Q3"
   },
   {
@@ -617,7 +617,7 @@ export const QB_FOOD_SAFETY_Y4 = [
       "Probably not carcinogenic to humans (หลักฐานบ่งชี้ว่าไม่ก่อมะเร็งทั้งในมนุษย์และในสัตว์)"
     ],
     "answer": 1,
-    "explain": "IARC carcinogen classification:\n- Group 1 = Carcinogenic to humans (มีหลักฐานในมนุษย์เพียงพอ — เช่น aflatoxin B1, asbestos, vinyl chloride, tobacco)\n- Group 2A = Probably carcinogenic (ข้อมูลในมนุษย์ limited + ข้อมูลในสัตว์ sufficient — เช่น styrene, antimony trioxide, red meat)\n- Group 2B = Possibly carcinogenic (ข้อมูลในมนุษย์ inadequate + ข้อมูลในสัตว์ limited/sufficient — เช่น DEHP, BPA bisphenol, ochratoxin, fumonisin)\n- Group 3 = Not classifiable (insufficient evidence — DON, zearalenone)\n- Group 4 = Probably not carcinogenic (เลิกใช้แล้วใน IARC 2019)\n\n💡 จำตัวอย่าง: vinyl chloride = 1, styrene = 2A, DEHP = 2B, DON/zearalenone = 3",
+    "explain": "IARC: Group 1 = carcinogenic (เช่น aflatoxin B1, vinyl chloride); Group 2A = probably carcinogenic (หลักฐานในคนจำกัด + ในสัตว์เพียงพอ เช่น red meat, styrene); Group 2B = possibly carcinogenic (เช่น DEHP, ochratoxin A, fumonisin B1); Group 3 = not classifiable (เช่น DON, zearalenone); Group 4 ถูกยกเลิกปี 2019",
     "verified": "Food Safety Mid Choice Q16, packaging Q1-Q10 (IARC groups)"
   },
   {
@@ -643,7 +643,7 @@ export const QB_FOOD_SAFETY_Y4 = [
       "Styrene monomer จาก polystyrene เท่านั้น"
     ],
     "answer": 2,
-    "explain": "Endocrine disruptors จากบรรจุภัณฑ์อาหาร (3 ตัวสำคัญ):\n1. BPA (Bisphenol A) — จาก polycarbonate + epoxy lining ของกระป๋อง → estrogen-mimicking\n2. DEHP (Di(2-ethylhexyl)phthalate) — plasticizer ใน PVC → anti-androgen, IARC Group 2B\n3. Nonylphenol — surfactant + impurity → estrogen-mimicking\n\nรบกวน hormone signaling (estrogen, androgen, thyroid) → reproductive disorders, developmental defects\n\n⚠️ Antimony trioxide จาก PET = IARC 2B carcinogen แต่ไม่ใช่ endocrine disruptor\n⚠️ Styrene จาก polystyrene = IARC 2A + CNS effect แต่ไม่ใช่ endocrine disruptor",
+    "explain": "Endocrine disruptor จากบรรจุภัณฑ์อาหาร: BPA (polycarbonate, epoxy can lining), DEHP (phthalate plasticizer ใน PVC, anti-androgenic) และ nonylphenol (estrogen-mimicking). Antimony trioxide จาก PET (trivalent antimony, IARC 2A ตั้งแต่ 2022) และ styrene (IARC 2A) เป็นประเด็นสารก่อมะเร็ง ไม่ใช่ endocrine disruptor หลัก",
     "verified": "Food Safety Mid Choice Q2, Q12, packaging Q3-Q5"
   },
   {

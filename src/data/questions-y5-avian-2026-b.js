@@ -1610,7 +1610,7 @@ export const QUESTIONS_Y5_AVIAN_2026_B = [
       "เพราะ poxvirus เป็น RNA virus ที่กลายพันธุ์เร็ว จึงปรับให้ตรงสายพันธุ์ได้ทัน"
     ],
     "answer": 2,
-    "explain": "poxvirus ใช้เป็น vector โดยตัดยีนส่วนที่กระตุ้นภูมิของไวรัสอื่นมาใส่ เช่น F gene ของ NDV หรือ HN gene ของ ILT แล้วไก่จะสร้างภูมิคุ้มกันต่อไวรัสทั้งสอง ข้อที่ว่าไม่ก่อโรคในไก่ผิดเพราะ fowlpox ก่อโรคในไก่ ข้อที่ว่าแพร่เร็วผิดเพราะ fowlpox แพร่ระบาดช้า และข้อที่ว่าเป็น RNA virus ผิดเพราะ poxvirus เป็น dsDNA virus",
+    "explain": "poxvirus ใช้เป็น vector โดยตัดยีนที่กระตุ้นภูมิของไวรัสอื่นมาใส่ เช่น F หรือ HN gene ของ NDV หรือ glycoprotein B (gB) gene ของ ILTV แล้วไก่จะสร้างภูมิต่อไวรัสทั้งสองตัว fowlpox ก่อโรคในไก่ แพร่ระบาดช้า และเป็น dsDNA virus ตัวเลือกอื่นจึงผิด",
     "verified": "KFC MED Mid น.4",
     "sourcePages": [{ "doc": "kfc-med-mid", "edition": "17p", "page": 4 }],
     "sourceType": "lecture-derived",

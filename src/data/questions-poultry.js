@@ -37,8 +37,8 @@ export const QB_POULTRY = [
     examOrigin: 'Poultry Final 2019',
     tags: ['aMPV', 'virus'], type: 'tf',
     q: 'Avian Metapneumovirus (aMPV) ทำให้นกแสดงอาการ: หัวบวม + อาการระบบทางเดินหายใจ + ระบบประสาทชัก + ตาย',
-    answer: false,
-    explain: 'aMPV: swollen head + URI signs (cough, sneeze, conjunctivitis) + drop in egg production, "ระบบประสาทชัก" (seizures) ไม่ใช่ลักษณะเฉพาะของ aMPV — เป็นของ ND/AE มากกว่า' },
+    answer: true,
+    explain: 'ถูก, aMPV ในไก่ทำให้เกิด swollen head syndrome: หัว/ใต้ตาบวม, ตาเป็นฟอง, น้ำมูก, respiratory signs และอาจมี neurologic signs เช่น torticollis, opisthotonos (จาก ear infection) ร่วมกับ mortality ส่วนใหญ่ <2% แต่อาจสูงถึง 50% เมื่อมี secondary E. coli infection' },
 
   { id: 1701, subject: 'poultry', topic: 'uncertain-scope', year: 4,
     source: 'Final Exotic 2019 (poultry subset)',
@@ -523,7 +523,7 @@ export const QB_POULTRY = [
     tags: ['quality-assurance', 'FCR', 'broiler'], type: 'tf',
     q: 'Slow growth ทำให้ไก่ น้ำหนักดี โตดี FCR สูง',
     answer: false,
-    explain: 'Slow growth = FCR ต่ำ (low feed conversion ratio) — หมายถึงใช้อาหารน้อยลงต่อกิโลกรัมเนื้อ, FCR สูง = ไม่ดี (ใช้อาหารเยอะแต่โตน้อย)' },
+    explain: 'ผิด, Slow growth ทำให้น้ำหนักตัวต่ำและใช้เวลาเลี้ยงนาน FCR จึงสูง (ไม่ดี) เช่น slow-growing strains FCR ~1.9–2.2 เทียบกับ fast-growing ~1.4–1.5; FCR สูง = ใช้อาหารมากต่อน้ำหนักที่ได้' },
 
   { id: 1753, subject: 'poultry', topic: 'quality-assurance', year: 4,
     source: 'POULTRY FINAL 86 รวมข้อสอบเก่า (study summary)',
@@ -563,7 +563,7 @@ export const QB_POULTRY = [
     tags: ['quality-assurance', 'slow-growth', 'welfare'], type: 'tf',
     q: 'Slow growth (broiler โตช้า) มีข้อดี: animal welfare ดีขึ้น + คุณภาพเนื้อดีขึ้น + genetic diversity เพิ่ม + communicate กับสังคมง่ายขึ้น (แต่กินอาหารเยอะ + ต้นทุนสูง)',
     answer: true,
-    explain: 'Slow-growth broiler trend: trade-off ระหว่าง welfare/quality กับ economics, กินอาหารเยอะกว่า fast-growth (FCR ต่ำกว่า) แต่กล้ามเนื้อดี + ขาแข็งแรง + เห็นแสงเพียงพอ, social acceptance สูงในยุโรป' },
+    explain: 'Slow-growth broiler: trade-off ระหว่าง welfare/meat quality กับ economics, กินอาหารต่อ kg น้ำหนักที่เพิ่มมากกว่า fast-growth จึงมี FCR สูงกว่า (แย่กว่า) และต้นทุนสูงกว่า แต่ขาแข็งแรง กล้ามเนื้อคุณภาพดี และสังคมยอมรับมากขึ้น (โดยเฉพาะยุโรป)' },
 
   { id: 1758, subject: 'poultry', topic: 'quality-assurance', year: 4,
     source: 'POULTRY FINAL 86 รวมข้อสอบเก่า (study summary)',
@@ -794,7 +794,7 @@ export const QB_POULTRY = [
     tags: ['wing-web', 'fowl-pox', 'AE'], type: 'tf',
     q: 'หลังทำ Wing web vaccination ควรตรวจหลัง 10 วัน ถ้าเจอตุ่ม 2 ตุ่ม คือใช้ได้',
     answer: false,
-    explain: 'ตรวจหลัง 7 วัน (ไม่ใช่ 10), ใช้กับ Fowl pox + AE vaccine, ใช้เข็มเจาะปีกที่ไม่มีเส้นเลือด, เจอตุ่ม = take, ไม่เจอ = ต้องทำใหม่' },
+    explain: 'Wing web vaccination (Fowl pox ± AE) ตรวจ \'take\' ราว 7-10 วันหลังทำ โดยดูตุ่ม/สะเก็ดบวมที่ตำแหน่งแทงเข็มในสุ่มไก่ส่วนหนึ่งของฝูง ถ้าไม่พบ take ในสัดส่วนที่เหมาะสมต้องทำวัคซีนซ้ำ' },
 
   { id: 1910, subject: 'poultry', topic: 'first-week-mortality', year: 4,
     source: 'Kimchii85 Poultry Final Vet 83 — Aj. Somsak T/F#1 (page 4)',
@@ -835,8 +835,8 @@ export const QB_POULTRY = [
       'Formalin : KMnO4 = 1 : 1',
       'ใช้ Formalin อย่างเดียว ไม่ผสม KMnO4',
     ],
-    answer: 1,
-    explain: 'อัตราที่ถูก: ด่างทับทิม : Formalin = 2 : 1 (น้ำหนัก), เช่น KMnO4 40 g + Formalin 20 ml ต่อพื้นที่ 2.83 m³, ทำให้เกิด formaldehyde gas → ฆ่าเชื้อ Salmonella + E. coli บน egg shell, ก่อนเข้าตู้ฟัก' },
+    answer: 0,
+    explain: 'Egg fumigation ใช้ Formalin : KMnO4 = 2 : 1 (ml : g) เช่น formalin 37-40% 1.2 ml + KMnO4 0.6 g ต่อ 1 ft³ (หรือ 40 ml + 20 g ต่อ 100 ft³ ≈ 2.83 m³) เทฟอร์มาลินลงบนด่างทับทิมในภาชนะใหญ่ เกิด formaldehyde gas ฆ่าเชื้อบนเปลือกไข่' },
 
   { id: 1914, subject: 'poultry', topic: 'first-week-mortality', year: 4,
     source: 'Kimchii85 Poultry Final Vet 83 — Aj. Somsak T/F#20 (page 4)',
@@ -856,7 +856,7 @@ export const QB_POULTRY = [
     q: 'Pasgar score ใช้ประเมินคุณภาพลูกไก่แรกเกิดโดยตรวจดูกี่จุด/อย่าง',
     options: ['3 อย่าง', '5 อย่าง', '7 อย่าง', '10 อย่าง'],
     answer: 1,
-    explain: 'Pasgar = ประเมิน 5 อย่าง: (1) ปาก beak, (2) ท้อง belly, (3) สะดือ navel, (4) ขา leg, (5) hock flexibility (HFlex) จับนอนตะแคงดูว่าพลิกกลับได้ไหม, score 0-10 (max 10), บอกคุณภาพของ hatchery + egg quality' },
+    explain: 'Pasgar score ดู 5 อย่าง: Reflex (จับนอนหงาย ต้องพลิกตัวยืนได้ภายใน 3 วินาที), Navel, Legs/Hocks, Beak, Belly แต่ละข้อที่ผิดปกติหัก 1 คะแนนจาก 10' },
 
   { id: 1916, subject: 'poultry', topic: 'first-week-mortality', year: 4,
     source: 'Kimchii85 Poultry Final Vet 83 — Aj. Somsak self-Q#19 (page 7)',
@@ -1199,12 +1199,12 @@ export const QB_POULTRY = [
     q: 'ยาฆ่าเชื้อกลุ่มใดเป็น "Dose-dependent" antimicrobial (เพิ่ม peak concentration → ฆ่าเชื้อได้ดีขึ้น)',
     options: [
       'Macrolide, Penicillin, Cephalosporin (Time-dependent)',
-      'Aminoglycoside, Fluoroquinolone, Amoxicillin',
+      'Aminoglycoside, Fluoroquinolone, Colistin (Polymyxin)',
       'Tetracycline, Sulfonamide เท่านั้น',
       'ไม่มียาแบบ dose-dependent ในไก่',
     ],
     answer: 1,
-    explain: 'Dose-dependent (concentration-dependent) → Cmax/MIC ratio, กลุ่มหลัก: Aminoglycoside (Gentamicin/Streptomycin) + Fluoroquinolone (Enrofloxacin) + Amoxicillin, ให้ครั้งเดียวขนาดสูง (once daily), vs Time-dependent: Macrolide + β-lactam (Penicillin/Cephalosporin) → T>MIC ratio, ต้องให้บ่อย' },
+    explain: 'Concentration-dependent (Cmax/MIC หรือ AUC/MIC): Aminoglycoside (Gentamicin), Fluoroquinolone (Enrofloxacin), Polymyxin (Colistin) ให้ขนาดสูงวันละครั้งได้ ส่วน Time-dependent (T>MIC): β-lactam (Penicillin/Amoxicillin/Cephalosporin), Tetracycline, Macrolide, Sulfonamide ต้องให้ถี่เพื่อคงระดับเหนือ MIC' },
 
   { id: 1945, subject: 'poultry', topic: 'avian-drugs', year: 4,
     source: 'POULTRY FINAL 86.pdf, jubing vet86 — Aj. Niwat drug page',
@@ -1234,7 +1234,7 @@ export const QB_POULTRY = [
     q: '"กรมปศุสัตว์ห้ามใช้" ในไก่เนื้อ/ไก่ไข่ ข้อใดเป็นรายการที่ห้ามทั้งหมด',
     options: ['Tylosin, Tetracycline, Amoxicillin, Sulfa', 'Doxycycline, Enrofloxacin, Gentamicin', 'Nitrofurans (Furazolidone/Furaltadone)', 'Ionophore (Narasin, Salinomycin) เท่านั้น'],
     answer: 2,
-    explain: 'กรมปศุสัตว์ banned: (1) Nitrofurans = carcinogen, (2) Nitroimidazoles (Metronidazole) = mutagen, (3) Glycopeptide (Vancomycin) = WHO last-resort, (4) β-agonists (Clenbuterol/Diethylstilbestrol) = anabolic, ทำให้เนื้อนุ่ม + carcinogen, (5) Chloramphenicol = aplastic anemia, (6) Enrofloxacin (in layers) = AMR, 3 ตัวที่ห้ามแน่นอน: Diethylstilbestrol, Vancomycin, Chloramphenicol\n\n💡 Vancomycin, Chloramphenicol, Diethylstilbestrol, Clenbuterol, Metronidazole' },
+    explain: 'Nitrofurans (furazolidone, furaltadone) ห้ามใช้ในสัตว์ที่ใช้เป็นอาหารเพราะ metabolite ตกค้างนานและเป็น carcinogen; กลุ่มที่ห้ามเช่นเดียวกันได้แก่ chloramphenicol, nitroimidazoles, β-agonists (สารเร่งเนื้อแดง เช่น clenbuterol, salbutamol, ractopamine) และ stilbenes เช่น diethylstilbestrol ซึ่งเป็น synthetic nonsteroidal estrogen ไม่ใช่ β-agonist. ข้ออื่นเป็นยาที่ขึ้นทะเบียนใช้รักษาได้ภายใต้ withdrawal period หรือเป็น ionophore anticoccidial ไม่ใช่ยาห้ามใช้ทั้งกลุ่ม' },
 
   { id: 1948, subject: 'poultry', topic: 'avian-drugs', year: 4,
     source: 'POULTRY FINAL 86.pdf, jubing vet86 — Aj. Niwat drug page',
@@ -1846,7 +1846,7 @@ export const QB_POULTRY = [
     q: 'ยาที่ห้ามใช้ทั้งในไก่เนื้อและไก่ไข่',
     options: ['Enrofloxacin', 'Penicillin', 'Tylosin', 'Doxycycline'],
     answer: 0,
-    explain: 'Enrofloxacin = Fluoroquinolones, กรมปศุสัตว์ห้ามใช้ในไก่ไข่และไก่เนื้อเด็ดขาด เพราะ EU ห้ามใช้ในสัตว์อาหาร (50% ส่งออก EU), เป็น Extra-label use ที่ห้าม, ไทยส่งออก EU 50% + JP 40% → ระเบียบยึด EU เป็นหลัก\n\n💡 กลุ่ม Fluoroquinolones',
+    explain: 'Enrofloxacin (Fluoroquinolone) เป็นยากลุ่ม critically important ต่อการรักษาในคน การใช้ในไก่ drive ให้เกิด FQ-resistant Campylobacter/Salmonella จึงถูกงดใช้ในการผลิตไก่เนื้อและไก่ไข่ตามแนวทางที่สอนในรายวิชา ส่วนใน EU ยังขึ้นทะเบียนใช้ในไก่เนื้อ/ไก่งวงได้แต่มี withdrawal period',
     verified: 'สรุปรวมไก่ p32 (Vet 85 "อิงแนวข้อสอบรอบเดียวกัน") + p36-39 by praewpsr' },
 
   { id: 4047, subject: 'poultry', topic: 'mahahon-poultry-drugs', year: 4,

@@ -451,7 +451,7 @@ export const QB_COM4 = [
       "Clindamycin กลุ่ม lincosamide"
     ],
     "answer": 2,
-    "explain": "ATB ที่ไม่เข้าผิวหนังพอ: Amoxicillin (ใช้ amoxi-clav แทน), Penicillin, Ampicillin, Streptomycin, ATB ที่เข้าผิวหนังดี: Cephalexin (1st choice), Amoxi-clav, Cefadroxil, Cefovecin, Doxycycline, Clindamycin, FQ (enrofloxacin/marbofloxacin), ต้องเลือกตาม C&S เพราะ MRSP บ่อย\n\n❌ ทำไมข้ออื่นผิด\n— Cephalexin = first-line (เข้าผิวดี)\n— Doxycycline = เข้าผิวดี (ใช้ใน MRSP บางครั้ง)\n— Clindamycin = เข้าผิวดี (alternate cephalexin)",
+    "explain": "Amoxicillin/ampicillin/penicillin ไม่เหมาะกับ staphylococcal pyoderma เพราะ S. pseudintermedius ส่วนใหญ่สร้าง β-lactamase ทำลายยา (ไม่ใช่เพราะยาเข้าผิวหนังไม่ได้) ส่วน amoxicillin-clavulanate, cephalexin, clindamycin ใช้เป็น first-choice ได้ และ doxycycline ใช้ได้ตามผล C&S",
     "verified": "Derm__4_Bacterial_skin_diseases.pdf p.11"
   },
   {
@@ -2544,12 +2544,12 @@ export const QB_COM4 = [
     "q": "Life stages ของสุนัข แบ่งเป็นกี่ระยะหลัก",
     "options": [
       "2 ระยะ (puppy + adult)",
-      "Puppy (0-6/9 mo)",
+      "5 ระยะ",
       "10 ระยะ",
       "ไม่แบ่ง"
     ],
     "answer": 1,
-    "explain": "Dog life stages: Puppy 0 to 6-9 months (depend on breed/size — small breed mature เร็วกว่า), Young adult 6-9 mo to 3-4 yr, Mature adult ถึง last 25% of estimated lifespan, Senior = last 25%, Cats: Kitten birth-1 yr, Young 1-6 yr, Mature 7-10 yr, Senior > 10 yr\n\n❌ ทำไมข้ออื่นผิด\n— \"2 ระยะ\" = oversimplify\n— \"10 ระยะ\" = ละเอียดเกิน\n— \"ไม่แบ่ง\" = ผิด, AAHA/AAFP มี standard\n\n💡 3-4 yr), Mature adult (4 yr - last 25%), Senior\n\n💡 Young adult (6-9 mo",
+    "explain": "AAHA 2019 Canine Life Stage Guidelines แบ่ง 5 ระยะ: Puppy (แรกเกิด–6/9 mo ตาม breed/size), Young adult (ถึงประมาณ 3–4 yr), Mature adult, Senior (last 25% of estimated lifespan) และ End-of-life",
     "verified": "Pediatrics_and_Geriatrics.pdf p.2"
   },
   {
@@ -2636,7 +2636,7 @@ export const QB_COM4 = [
       "1 เดือน"
     ],
     "answer": 2,
-    "explain": "Colostrum: critical within 24 hr of birth (gut permeability declines after 8 hr, closes 48-72 hr), IgG + IgA passively absorbed (IgM too large), maternal serum (from healthy adult dog) PO เป็น alternative ถ้า colostrum ไม่มี, check ALP/GGT — high ในช่วง 2 wk แรก (เป็น marker ของ colostrum intake), failure of passive transfer = ↑ neonatal mortality\n\n❌ ทำไมข้ออื่นผิด\n— \"ไม่จำเป็น\" = ผิด\n— \"1 wk\" / \"1 mo\" = สายเกิน, gut closed แล้ว\n\n💡 ถ้าไม่มี colostrum ใช้ maternal serum oral",
+    "explain": "ลูกสุนัข/ลูกแมวต้องได้ colostrum ภายใน 24 hr (ดีที่สุดใน 8 hr แรก) เพราะการดูดซึม IgG ลดลงอย่างรวดเร็วและ intestinal closure เกิดภายในราว 24 hr หลังคลอด ถ้าไม่ได้ colostrum ใช้ serum/plasma จากแม่หรือสุนัขที่ได้รับวัคซีนแทน",
     "verified": "Pediatrics_and_Geriatrics.pdf p.13"
   },
   {
@@ -2658,7 +2658,7 @@ export const QB_COM4 = [
       "> 100°F ถือว่า hypothermia"
     ],
     "answer": 0,
-    "explain": "Hypothermia: temp < 96°F (35.5°C) — neonate ปกติ 95-97°F (rectal), effects: bradycardia, ileus, bloat, dyspnea, immune failure, WARM SLOW: increase ≤ 2°F per hour, methods: incubator, heat lamp, circulating water blanket, warm towels, provide space to crawl away (avoid burns), environmental humidity 55-66%, rapid warming = peripheral vasodilation → cold blood return → core shock (cry, dehydration, panting)\n\n❌ ทำไมข้ออื่นผิด\n— \"< 90°F\" + rapid warm = อันตราย\n— \"ไม่ต้องวอร์ม\" = ผิด\n— \"> 100°F\" = hyperthermia\n\n💡 warm slow ≤ 2°F/hr, ระวัง rapid warming → vasodilation → core shock",
+    "explain": "อุณหภูมิ rectal ปกติของลูกสุนัข/ลูกแมวสัปดาห์แรกคือ 95–99°F (35–37.2°C) และ 97–100°F (36.1–37.8°C) ในสัปดาห์ที่ 2–3; เมื่อต่ำกว่า ~94°F (34.4°C) จะเกิด ileus และลูกสัตว์หยุดดูดนม ลูกสัตว์ที่ hypothermia ต้อง warm ช้าๆ ภายใน 1–3 ชั่วโมงร่วมกับ warmed fluids และห้ามป้อนนมจนกว่าอุณหภูมิกลับปกติ เพราะการ rapid warming เพิ่ม metabolic demand เกินกำลังระบบหัวใจและปอด ทำให้เกิด peripheral vasodilation และ hypoxia ของอวัยวะสำคัญ\n\n❌ ทำไมข้ออื่นผิด\n— \"< 90°F + rapid warm\" = การ warm เร็วเป็นอันตราย\n— \"ไม่ต้อง warm\" = ลูกสัตว์แรกเกิดควบคุมอุณหภูมิกายเองไม่ได้\n— \"> 100°F\" = สูงกว่าช่วงปกติ ไม่ใช่ hypothermia",
     "verified": "Pediatrics_and_Geriatrics.pdf p.21"
   },
   {
@@ -2680,7 +2680,7 @@ export const QB_COM4 = [
       "No fluids needed"
     ],
     "answer": 2,
-    "explain": "Neonate maintenance: 120-180 ml/kg/d, Pediatric (older): 80-120 ml/kg/d, Higher than adult เพราะ: ↑ body surface area : weight ratio, ↑ extracellular fluid, less body fat, ↑ metabolic + respiratory rate, ↓ renal concentrating ability, severe dehydration shock dose: 30-45 ml/kg dog, 20-30 ml/kg cat, routes: oral-gastric (NOT in hypothermic), SC/IP (no dextrose, normothermic), IV/IO (jugular, tibial crest, humerus)\n\n❌ ทำไมข้ออื่นผิด\n— 10-20 = adult maintenance\n— 300 = สูงเกินไป\n— No fluids = ผิด\n\n💡 pediatric",
+    "explain": "Neonate maintenance 120-180 ml/kg/d สูงกว่า adult (dog ~60 ml/kg/d, cat ~40 ml/kg/d) เพราะ body surface area : weight สูง, body water มาก และไต concentrate ปัสสาวะไม่ได้ดี; 10-20 ml/kg/d ต่ำเกินไปแม้สำหรับ adult",
     "verified": "Pediatrics_and_Geriatrics.pdf p.22"
   },
   {
@@ -3395,7 +3395,7 @@ export const QB_COM4 = [
       "รอ 1 สัปดาห์แล้วประเมินใหม่"
     ],
     "answer": 2,
-    "explain": "Iatrogenic hypoadrenocorticism (Addisonian crisis from over-suppression by Trilostane) — emergency!\n\n💡 Classic electrolyte: Na ↓ + K ↑ (Na:K ratio < 27)\n💡 Signs: weakness, vomit, anorexia, dehydration, bradycardia, collapse\n\nManagement:\n1. STOP Trilostane immediately\n2. IV crystalloid (0.9% NaCl) — ลด K, expand volume\n3. Hydrocortisone Na succinate IV หรือ Dexamethasone Na phosphate (มี mineralocorticoid effect ด้วย)\n4. Treat hyperkalemia: Calcium gluconate IV (cardio-protective), insulin + dextrose ถ้า severe\n5. ACTH stim test เพื่อยืนยัน (low cortisol response)\n6. หลัง stabilize → restart Trilostane ที่ dose ลดลง 25-50% หรือ off ถาวร\n\n💡 monitor Na/K every 3 months ใน Trilostane long-term ★",
+    "explain": "Iatrogenic hypoadrenocorticism จาก trilostane: หยุดยา + IV 0.9% NaCl + glucocorticoid; hydrocortisone มีทั้ง glucocorticoid และ mineralocorticoid activity ส่วน dexamethasone ไม่มี mineralocorticoid effect (แต่ไม่รบกวน ACTH stim test) จึงอาจต้องเสริม mineralocorticoid ถ้า Na:K ต่ำต่อเนื่อง",
     "verified": "Endocrine_skin_diseases.pdf + COM IV Master 86 supplemental p.23 (Aj. Rosama warning ★)"
   },
   {
@@ -3511,13 +3511,13 @@ export const QB_COM4 = [
     "q": "หลังเริ่ม Levothyroxine 20 µg/kg PO q12h ใน hypothyroid dog — ระยะเวลาที่จะเห็น clinical improvement คือ",
     "options": [
       "1-2 วัน → ทุกอย่าง",
-      "Systemic signs",
+      "Systemic 1-2 wk, ขน 1-3 เดือน",
       "6 เดือน ทุกอย่าง",
       "1 ปี",
-      "ไม่ดีขึ้นเลย ต้องผ่าตัด"
+      "ไม่ดีขึ้นเลย จึงต้องผ่าตัดแก้ไข"
     ],
     "answer": 1,
-    "explain": "Levothyroxine response timeline:\n• Systemic signs: 2-4 wks — energy, mentation, exercise tolerance, weight loss, ↓ cholesterol\n• Dermatological signs: 8-12 wks — hair regrowth ต้องรอ anagen phase กลับมา + recovered sebaceous gland → coat quality + ↓ recurrent pyoderma\n• Recheck TT4 4-6 hr post-pill ที่ 4 wks → target post-pill TT4 ใน upper-half of reference range\n• Lifelong treatment\n• Dose adjustment ทำตาม TT4 + clinical response, ไม่ตาม cTSH (cTSH กดได้ช้ากว่า)\n\n💡 energy, weight, mentation",
+    "explain": "หลังเริ่ม levothyroxine อาการ systemic เช่น lethargy, mentation ดีขึ้นภายในประมาณ 1–2 wk ส่วน dermatologic signs (hair regrowth, coat quality) ใช้เวลานานกว่า อาจถึง 3 เดือน",
     "verified": "Endocrine_skin_diseases.pdf + COM IV Master 86 supplemental p.19"
   },
   {
@@ -3589,7 +3589,7 @@ export const QB_COM4 = [
       "High-dose prednisolone ระยะยาวร่วมกับ ciclosporin"
     ],
     "answer": 2,
-    "explain": "Alopecia X stepwise treatment (no guaranteed cure):\n\nStep 1: Neutering (Castration/OVH)\n— First-line if intact, response 20-30%, monitor hair regrowth 4-8 wks\n\nStep 2: Melatonin 3-9 mg/dog q12h\n— 2nd-line, cure rate 40-60%, max 9 mg/dose, trial 3 months, AE: sedation, insulin resistance\n\nStep 3: Trilostane 5-10 mg/kg/day\n— Use lower dose than Cushing's (Cushing dose 0.5-2.5 mg/kg BID = 1-5 mg/kg/day; Alopecia X dose 5-10 mg/kg/day)\n— Response 80-90% but only ~5-10% maintain long-term\n— Hair regrowth 3-6 months\n\nOther: Microneedling (induce trauma → stimulate hair growth at site), GnRH analogues (deslorelin), methyltestosterone\n\n💡 trial each step ≥ 3 months before moving to next",
+    "explain": "Alopecia X รักษาแบบ stepwise: neuter → melatonin (ทดลอง 3-4 เดือน) → trilostane ขนาดไม่เกิน ~1-2 mg/kg BID พร้อม monitor อาการ hypoadrenocorticism เพราะเป็นโรคด้าน cosmetic",
     "verified": "Endocrine_skin_diseases.pdf + COM IV Master 86 supplemental p.25-26 ★"
   },
   {
@@ -3613,7 +3613,7 @@ export const QB_COM4 = [
       "Dermal fibrosis only"
     ],
     "answer": 2,
-    "explain": "Alopecia X histopath:\n• \"Flame follicles\" / Trichilemmal keratinization — pathognomonic\n• Excessive keratin in hair follicle infundibulum forming flame patterns\n• Orthokeratotic hyperkeratosis (variable)\n• NO acantholysis (rules out pemphigus)\n• NO epidermal atrophy (rules out Cushing's)\n• NO inflammation (rules out infectious / immune-mediated)\n\n❌ ทำไมข้ออื่นผิด\n— Subcorneal pustule + acantholysis = Pemphigus foliaceus\n— Suprabasilar cleft + tombstone = Pemphigus vulgaris\n— Eosinophilic granuloma = feline EGC, parasitic\n— Dermal fibrosis = chronic process, scarring",
+    "explain": "Histopath ของ Alopecia X: trichilemmal keratinization ('flame follicles') + follicular keratosis/hair cycle arrest เป็นลักษณะ characteristic แต่ไม่ pathognomonic ต้องแปลผลร่วมกับ breed, ประวัติ และการ R/O endocrine diseases",
     "verified": "Endocrine_skin_diseases.pdf + COM IV Master 86 supplemental p.25"
   },
   {
@@ -3828,7 +3828,7 @@ export const QB_COM4 = [
       "ต้องเก็บ urine 24 ชม. เท่านั้น"
     ],
     "answer": 1,
-    "explain": "UPC ratio interpretation (IRIS guidelines):\n• Normal: ≤ 0.5 (dog), ≤ 0.4 (cat)\n• Borderline: 0.5-2.0\n• Proteinuric: > 2.0 — glomerular disease likely (GN, amyloidosis)\n\nWorkup ก่อน UPC:\n1. Rule out post-renal (UTI, sediment, culture)\n2. Rule out pre-renal (Bence-Jones, hemoglobinuria, myoglobinuria)\n3. ถ้า persistent + sediment inactive + UPC > 0.5 → renal proteinuria → workup glomerular dz\n\nGlomerular dz causes:\n— Immune complex (Type III) — chronic infection (Ehrlichia, Borrelia, Bartonella, heartworm), SLE, neoplasia\n— Amyloidosis (Shar-Pei, Abyssinian)\n— Hereditary GN (Samoyed XL, Doberman, Bull Terrier)\n\n💡 Urinary protein loss > 30 mg/kg/day → significant",
+    "explain": "IRIS substaging โดย UPC: สุนัข <0.2 = nonproteinuric, 0.2-0.5 = borderline, >0.5 = proteinuric; แมว <0.2, 0.2-0.4, >0.4; persistent renal proteinuria ต้อง R/O pre-renal และ post-renal ก่อน และ UPC >2.0 ชี้ว่าน่าจะเป็น glomerular disease",
     "verified": "Glomerulonephritis_lecture.pdf + COM IV Master 86 supplemental p.10-11"
   },
   {
@@ -3948,7 +3948,7 @@ export const QB_COM4 = [
       "6 ชม. แล้วจบ"
     ],
     "answer": 1,
-    "explain": "Colostrum window:\n• Optimal: first 8 hours (peak absorption)\n• Effective: 24 hours (mostly closes after this)\n• Gut closure complete: 48-72 hours\n\nWhy critical:\n• Neonate has NO maternal antibody transplacentally in dog/cat (unlike human) — เพราะ epitheliochorial placenta blocks Ab transfer\n• Colostrum = primary source of passive immunity (IgG dominant, also IgA, IgM lower)\n• Failure of passive transfer (FPT): serum IgG < 200 mg/dL → infection risk ↑↑↑\n\nIf missed colostrum:\n• Plasma transfusion (from vaccinated bitch/queen) — 22 ml/kg PO หรือ SC ใน first 24 hr, then IV/IP\n• ALP + GGT in colostrum → can measure neonatal serum ALP/GGT รังสี first 2 days as proxy of colostrum intake\n\n💡 Type B blood queens nursing type A/AB kittens → Neonatal Isoerythrolysis ภายในชั่วโมงแรกๆ — must remove kittens from queen for first 24-48 hr\n\n💡 gut closure ปิด → IgG ดูดซึมไม่ได้",
+    "explain": "สุนัขและแมวมี endotheliochorial placenta ซึ่งผ่าน IgG ได้น้อย (~5-10%) ลูกจึงต้องพึ่ง colostrum ภายใน 24 hr (ดีที่สุด 8 hr แรก) ก่อน intestinal closure; ถ้าไม่ได้ colostrum ให้ serum/plasma จากแม่หรือสัตว์ที่ได้รับวัคซีน",
     "verified": "Pediatrics_and_Geriatrics.pdf + COM IV Master 86 supplemental p.62"
   },
   {
@@ -3972,7 +3972,7 @@ export const QB_COM4 = [
       "Always trauma"
     ],
     "answer": 1,
-    "explain": "Fading puppy/kitten syndrome = multifactorial:\n\nCanine viruses: CDV, CPV-2, CHV-1, CAV-1/2\nFeline viruses: Feline panleukopenia (FPV), FHV-1, Feline calicivirus (FCV) ★ most common, FeLV, FIPV\nBacterial: Bordetella, Mycoplasma, E. coli, Streptococcus, Staphylococcus, Clostridium\nRickettsial: Ehrlichia canis, Anaplasma\nParasitic: endoparasites (hookworm, ascarids, coccidia), ectoparasites\n\nMaternal factors: poor nutrition, illness, lactation failure\nNeonatal factors: hypothermia, hypoglycemia, congenital defects (cleft palate, PDA, atresia ani), low birth weight\nEnvironmental: poor hygiene, overcrowding, stress\n\n💡 Most deaths occur 9-10 weeks after birth when maternal antibody wanes but vaccine protection not fully established (immune gap)",
+    "explain": "Fading puppy/kitten syndrome เป็น multifactorial (maternal, neonatal, environmental, infectious เช่น CHV-1, CPV-2, FPV, FHV-1, bacterial septicemia) การตายส่วนใหญ่เกิดในสัปดาห์แรกถึง 2 สัปดาห์แรกของชีวิต",
     "verified": "Pediatrics_and_Geriatrics.pdf + COM IV Master 86 supplemental p.66"
   },
   {
@@ -3996,7 +3996,7 @@ export const QB_COM4 = [
       "ไม่พบในแมว พบเฉพาะในลูกม้า (NI)"
     ],
     "answer": 2,
-    "explain": "Feline NEI:\n• Cat blood types: A (most common), B, AB (rare)\n• Type B cat = naturally strong anti-A alloantibody (no prior sensitization needed!)\n• Type A cat = weak anti-B (less clinical impact)\n• NEI scenario: Type B queen + Type A or AB sire → kitten inherits A or AB → kitten nurses from queen → ingests anti-A IgG via colostrum → IgG attacks kitten's type A RBCs → massive hemolysis ภายใน hours\n\nPredisposed breeds (high prevalence of type B):\n— British Shorthair (~60%!), Rex (Cornish/Devon), Angora, Exotic Shorthair, Ragdoll, Persian, Himalayan, Abyssinian, Birman\n\nSigns (within 24-72 hr):\n— Sudden death, hemoglobinuria (red urine), jaundice, anemia, tachypnea, necrosis of tail tip / extremities (microthrombi)\n\nTreatment:\n— Within 24 hr: remove kittens from queen × 24-48 hr (use nurse queen type A or milk replacer); kitten can return to queen after gut closure (no more Ab absorption)\n— Severe anemia: blood transfusion type-matched\n\nPrevention: blood type queen + sire ก่อน mating, DEA cross-match",
+    "explain": "Feline NEI เกิดเมื่อ queen type B ผสมกับ tom type A/AB ลูก type A/AB ดูดซึม anti-A จาก colostrum; ป้องกันโดยตรวจหมู่เลือดระบบ AB ของ queen และ tom ก่อนผสม หรือแยกลูกจากแม่ใน 24-48 hr แรก",
     "verified": "Pediatrics_and_Geriatrics.pdf + COM IV Master 86 supplemental p.67"
   },
   {
@@ -4020,7 +4020,7 @@ export const QB_COM4 = [
       "IM route ดีที่สุด"
     ],
     "answer": 2,
-    "explain": "Geriatric pharmacokinetics:\n\nAbsorption:\n— ↓ GI motility, ↓ HCl, ↓ blood flow → erratic absorption\n— Avoid IM (limited muscle mass) → use PO/IV/SC\n\nDistribution:\n— ↑ ECF (water) — but ↓ body fat\n— ↓ albumin → ↑ free drug fraction (esp. NSAIDs, warfarin, phenobarb)\n— Prefer water-soluble (e.g., β-lactam) > fat-soluble (e.g., diazepam, propofol — accumulate)\n\nMetabolism:\n— ↓ CYP450 activity → liver metabolism slow\n— Avoid prodrugs (need conversion)\n\nElimination:\n— ↓ GFR + ↓ tubular secretion → accumulation of renally-excreted drugs\n— Adjust dose: aminoglycosides, NSAIDs, fluconazole, allopurinol\n\nDrug class preferences:\n— β-lactam = good (high dose with longer interval — wide safety margin)\n— Avoid: aminoglycosides (nephrotoxic), NSAIDs (in CKD), corticosteroids long-term (immunosuppressed)\n\n💡 NSAIDs avoid in neonates < 6-8 wks (immature liver/kidney) — separate concept",
+    "explain": "Geriatric PK: total body water และ lean body mass ลดลง (มักน้ำหนักเกิน) → ยา water-soluble มีความเข้มข้นในพลาสมาสูงขึ้น, ↓ albumin เพิ่ม free drug, ↓ hepatic metabolism และ ↓ GFR จึงต้องปรับขนาดยาตาม renal/hepatic function",
     "verified": "Pediatrics_and_Geriatrics.pdf + COM IV Master 86 supplemental p.69"
   },
   {
@@ -4671,7 +4671,7 @@ export const QB_COM4 = [
       "ผิด (False)"
     ],
     "answer": 0,
-    "explain": "✅ ถูก, Azathioprine ห้ามใช้ในแมวเด็ดขาด ★\n\n💡 Mechanism of toxicity:\n— Cats lack TPMT (Thiopurine S-methyltransferase) — enzyme ที่ metabolize azathioprine ให้เป็น inactive form\n— Without TPMT → azathioprine → 6-mercaptopurine (6-MP) accumulates → severely toxic\n\n💡 Toxicity signs:\n1. Severe myelosuppression → pancytopenia (anemia + leukopenia + thrombocytopenia) → fatal\n2. Acute pancreatic necrosis (pathognomonic in cat!)\n3. Hepatotoxicity\n\n💡 Alternative immunosuppressants in cat:\n— Chlorambucil 0.1-0.2 mg/kg PO q24-48h (1st choice steroid-sparing in feline IBD/PF/IMHA)\n— Cyclosporine 5 mg/kg PO q12h\n— Mycophenolate (MMF) — limited cat data\n— Leflunomide\n\n💡 ในสุนัข Azathioprine ใช้ได้ปลอดภัย: 2 mg/kg q24h × 7-14 days → q48h maintenance, monitor CBC q2wks, onset 3-5 wks",
+    "explain": "✅ ถูก, แมวมี thiopurine methyltransferase (TPMT) activity ต่ำกว่าสุนัขและคนมาก ทำให้ thioguanine metabolites สะสม → severe myelosuppression จึงจัดเป็นข้อห้ามใช้ในแมว; pancreatitis เป็น adverse effect ที่มีรายงานของ azathioprine (มักพบร่วมกับการใช้ glucocorticoid) ใช้ chlorambucil หรือ cyclosporine แทนในแมว",
     "verified": "TJ86 รวบรวมข้อสอบเก่ารุ่นพี่ p.2 IBD #12 (T) ★★ Aj. Rosama เน้น"
   },
   {
@@ -5186,8 +5186,8 @@ export const QB_COM4 = [
       "ถูก (True)",
       "ผิด (False)"
     ],
-    "answer": 0,
-    "explain": "✅ ถูก\n\n💡 Feline renal amyloidosis (familial AA-type):\n— Abyssinian (most reported, autosomal dominant inheritance pattern)\n— Siamese\n— Oriental Shorthair\n— Birman occasionally\n\n💡 Amyloid deposition site in cat:\n— Renal medulla / interstitium (medullary amyloidosis pattern) ★ เด่นกว่าใน cat\n— Renal cortex (glomerular) — also affected\n— Liver (hepatic amyloidosis can lead to spontaneous hepatic rupture in Siamese/Oriental)\n\n💡 Compare to dog amyloidosis:\n— Shar-Pei: familial fever syndrome → reactive amyloidosis (medullary > glomerular)\n— Most dogs: glomerular pattern (cortex predominant) → severe proteinuria\n\n💡 Clinical signs:\n— PU/PD, weight loss, vomit, anorexia\n— Mild proteinuria (less severe than glomerular type — UPC < 2 typically)\n— Progressive azotemia\n— Hepatic rupture if liver involvement (Siamese)\n\n💡 Diagnosis: renal biopsy + Congo red stain (apple-green birefringence under polarized light)\n💡 Tx: limited — colchicine, DMSO (questionable efficacy), supportive CKD care, poor prognosis",
+    "answer": 1,
+    "explain": "❌ ผิด, Familial renal amyloidosis ในแมว (Abyssinian, Siamese, Oriental Shorthair) สะสม amyloid เด่นที่ renal medulla (medullary interstitium) ไม่ใช่ cortex; glomerular deposition มีได้แต่ไม่สม่ำเสมอ จึงทำให้ proteinuria ไม่รุนแรงและ renal biopsy อาจ negative ได้ (ต่างจากสุนัขที่มักเป็น glomerular amyloidosis)",
     "verified": "อ.รสมา original Fangfuay vet81 #16 (T)"
   },
   {
@@ -5302,8 +5302,8 @@ export const QB_COM4 = [
       "ถูก (True)",
       "ผิด (False)"
     ],
-    "answer": 0,
-    "explain": "✅ ถูก (แต่มี nuance สำคัญ ★)\n\n⚠️ BUT modern guideline = ระวัง over-supplementation in large/giant breeds!\n\n💡 Calcium ใน growing puppy — dual perspective:\n\n✅ \"เสริม\" perspective:\n— Active growth requires Ca + P balance for bone + dental development\n— Deficient Ca → poor bone mineralization, dental issues\n— Severe deficiency → rickets, secondary nutritional hyperparathyroidism\n— Especially critical in kittens (cat can't convert vit D from skin sunlight as efficiently)\n\n⚠️ Modern caveat (over-supplementation harm):\n— Large/Giant breed puppies (> 25 kg adult weight): excess Ca → Developmental Orthopedic Disease (DOD)\n  • Osteochondrosis (OCD)\n  • Hip dysplasia worsening\n  • Hypertrophic osteodystrophy (HOD)\n  • Wobbler syndrome (Great Dane, Doberman)\n— Calcitonin response immature → can't protect against excess Ca\n— Calcium > 1.5% DM = excessive (small breed tolerate up to 2.5%, large breed should not exceed 1.2%)\n\n💡 Modern recommendation:\n— Use balanced commercial puppy diet (Ca:P ratio 1.2-1.4:1)\n— Avoid additional Ca supplementation if eating quality puppy food\n— Large breed: feed large breed puppy diet specifically (lower Ca + adjusted nutrient density)\n— Small/medium: standard puppy diet\n— Special supplementation only if veterinary-prescribed (specific deficiency, raw/homemade diet)\n\n💡 Bottom line: Adequate Ca = essential, but balanced + appropriate to breed/size = key. Over-supplementation harmful especially in giant breeds.",
+    "answer": 1,
+    "explain": "❌ ผิด, ลูกสุนัขที่ได้ balanced commercial puppy diet ไม่จำเป็นต้องเสริม calcium; Ca เกิน (โดยเฉพาะ large/giant breed) เพิ่มความเสี่ยง developmental orthopedic disease เช่น osteochondrosis, hypertrophic osteodystrophy การเสริมจึงไม่ได้ป้องกันข้อเสื่อมแต่อาจก่อโรคกระดูก/ข้อแทน",
     "verified": "อ.รสมา original Fangfuay vet81 #50 (T) — context-dependent in modern practice"
   },
   {
@@ -5348,7 +5348,7 @@ export const QB_COM4 = [
       "chayot"
     ],
     "type": "mcq",
-    "q": "ข้อใด \"ไม่ใช่\" extrinsic factor ที่มีผลต่อการเจริญของขน",
+    "q": "ข้อใด \"ไม่ใช่\" intrinsic factor ที่มีผลต่อการเจริญของขน",
     "options": [
       "Thyroid hormones",
       "Glucocorticoids",
@@ -5357,7 +5357,7 @@ export const QB_COM4 = [
       "Oestrogen"
     ],
     "answer": 3,
-    "explain": "Ambient temperature = External factor (ภายนอกตัว) ไม่ใช่ extrinsic factor ในความหมาย \"ภายในร่างกายแต่มาจากภายนอก hair follicle\"\n\n💡 Extrinsic factors of hair growth (ภายในร่างกาย แต่มาจากภายนอก hair follicle):\n— Hormones: Thyroid (stimulator), GH/IGF-1, Estrogen + Glucocorticoids + Cortisol (inhibitors), Prolactin\n— Genetics: breed-specific patterns (Chow Chow plush, Greyhound short)\n— Immunological status: autoimmune attack (alopecia areata), hypersensitivity\n— Nutritional status: protein, EFA, zinc, biotin, vitamin A/E\n— Disease: systemic illness, neoplasia\n— Drugs: chemotherapy → effluvium\n\n💡 External factors (ภายนอกร่างกาย, environmental):\n— Ambient temperature ✓ (this Q)\n— Photoperiod / day length (seasonal coat change in some breeds)\n— UV exposure\n— Humidity\n\n💡 Intrinsic factors (within hair follicle itself):\n— Local growth factors\n— Cytokines\n— Local hormones\n— Cell-cell signaling\n\nโจทย์ใช้คำ \"extrinsic\" → external factor (temperature) ไม่ใช่คำตอบที่ใกล้เคียง → answer = Ambient temperature\n\n💡 อุณหภูมิรอบตัว",
+    "explain": "Ambient temperature (และ photoperiod) เป็น extrinsic/environmental factor ต่อ hair cycle ส่วน thyroid hormone (stimulator), glucocorticoid และ oestrogen (inhibitor of anagen) และ genetics เป็น intrinsic factor ภายในร่างกาย",
     "verified": "อ.ชัยยศ Fangfuay vet81 #4"
   },
   {
@@ -5450,14 +5450,14 @@ export const QB_COM4 = [
     "type": "mcq",
     "q": "ยาปฏิชีวนะ \"First-line\" สำหรับการรักษา pyoderma เบื้องต้น ตาม Aj. Chayot คือ",
     "options": [
-      "Trimethoprim-sulfamethoxazole (TMS)",
+      "Rifampicin",
       "Enrofloxacin (2nd line) + Marbofloxacin",
       "Amoxicillin (alone — ASAP not enough)",
       "Azithromycin",
       "Cephalexin หรือ Amoxicillin-clavulanate"
     ],
     "answer": 4,
-    "explain": "1st-line ABO สำหรับ canine pyoderma:\n\n1. Cephalexin (1st generation cephalosporin)\n— Dose: 22-30 mg/kg PO q12h (or q8h)\n— Excellent against S. pseudintermedius\n— Wide safety margin\n— First choice ★\n\n2. Amoxicillin-clavulanate (Amoxi-clav, Augmentin)\n— Dose: 12.5-25 mg/kg PO q12h\n— Beta-lactamase resistant\n— Equivalent to cephalexin\n\n💡 Why not other choices:\n— TMS: 2nd-line, KCS risk, hepatotoxic, sulfa hypersensitivity\n— Enrofloxacin / Marbofloxacin: 2nd-line ★ — reserved for resistant cases or C&S-guided, cartilage damage in young\n— Amoxicillin alone: insufficient — most Staph produce β-lactamase, requires clavulanate\n— Azithromycin: not standard, less evidence in canine pyoderma\n\n💡 Treatment duration:\n— Surface/Superficial pyoderma: 3 wks minimum, continue 1 wk past clinical resolution\n— Deep pyoderma: 6-12 weeks (3 months) — long course, monitor closely\n— Recurrent/refractory: C&S testing always, consider underlying cause (atopy, endocrine, demodex)",
+    "explain": "First-tier empiric ABO สำหรับ canine superficial pyoderma: cephalexin, amoxicillin-clavulanate, clindamycin และ trimethoprim-sulfonamide (ระวัง KCS, hypersensitivity, hepatotoxicity) ส่วน fluoroquinolone (enrofloxacin, marbofloxacin) เป็น 2nd-tier ใช้ตามผล C&S",
     "verified": "อ.ชัยยศ Fangfuay vet81 #18, #20"
   },
   {
@@ -5680,11 +5680,11 @@ export const QB_COM4 = [
       "เส้นขนมีโปรตีนเป็นส่วนประกอบถึง 95%",
       "Phenylalanine + Tyrosine → melanin (precursors) สำหรับสีขนเข้ม",
       "การเจริญของเส้นขนต้องใช้โปรตีน 25-30% of daily protein requirement (long/double coat) หรือ 10% (short coat)",
-      "Vitamin A-responsive dermatosis ใน Cocker Spaniel — สุนัขขาด Vit A (deficiency)",
+      "Vitamin A-responsive dermatosis ใน Cocker Spaniel เป็นความผิดปกติของ keratinization ที่ตอบสนองต่อการเสริม Vit A ขนาดสูง (ไม่ได้ขาด Vit A)",
       "โรคผิวหนังจากการขาดโปรตีนพบได้บ่อยในทางคลินิก"
     ],
     "answer": 4,
-    "explain": "มี 2 ข้อผิดในชุดนี้ — ที่ explicit ผิดที่สุด:\n\n❌ \"โรคผิวหนังจากการขาดโปรตีน พบได้บ่อยทางคลินิก\" — ผิด, มันพบได้น้อย ★\n\n💡 Protein deficiency dermatosis:\n— Rare in commercial diet (modern pet food has adequate protein 18-30%)\n— Common in: starvation, severe systemic illness (malabsorption, cancer cachexia), homemade unbalanced diets, very poor-quality cheap food\n— Signs: dull dry coat, depigmentation, slow hair growth, hyperpigmentation, secondary pyoderma\n\n💡 Other facts (correct in this Q):\n\nHair protein composition ✓\n— Hair = 95% protein (mostly keratin)\n— Sulfur-rich (cysteine, methionine forming disulfide bonds)\n— High dietary requirement to support continuous hair growth\n\nPhenylalanine + Tyrosine ✓\n— Both AA → tyrosinase → DOPA → DOPAquinone → eumelanin (black/brown) or pheomelanin (red/yellow)\n— Deficiency → coat color change (black coat browning, \"rusting\" of black coat) ★\n\nDaily protein requirement for coat:\n— Short coat breeds: ~ 10% of daily protein for hair\n— Long/double coat breeds (Husky, Samoyed, Pomeranian): ~ 25-30% of daily protein for hair\n\n💡 Vitamin A-responsive dermatosis (Cocker Spaniel) ★ — annotated tricky:\n— Cocker Spaniel NOT actually Vit A deficient in serum levels\n— \"Responsive\" = symptoms improve when given supplemental Vit A\n— Mechanism: defect in keratinization at hair follicle level → responds to high-dose Vit A which normalizes cornification\n— Dose: Retinol 600-1000 IU/kg PO q24h × 4-6 wks\n— Improved coat quality, ↓ scaling, ↓ follicular plugging\n— Different from true Vit A deficiency (rare, generalized hyperkeratosis)",
+    "explain": "❌ โรคผิวหนังจากการขาดโปรตีนพบน้อยในทางคลินิกเพราะอาหารสำเร็จรูปมีโปรตีนเพียงพอ ส่วน Vitamin A-responsive dermatosis ใน Cocker Spaniel เป็น primary keratinization defect ที่ตอบสนองต่อ retinol ขนาดสูง ไม่ใช่ dietary vitamin A deficiency",
     "verified": "อ.ชัยยศ Fangfuay vet81 #41, #42 (annotated \"ไม่ได้ขาด แต่ responsive\")"
   },
   {

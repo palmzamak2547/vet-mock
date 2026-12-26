@@ -217,14 +217,14 @@ export const QB_Y5_PATHO = [
     tags: ['fungi', 'mycology', 'differential'], type: 'mcq',
     q: 'ข้อใด ไม่ใช่ โรคที่เกิดจากการติดเชื้อรา หรือ dimorphic fungi',
     options: [
-      'Pythiosis, Blastomycosis',
+      'Histoplasmosis, Blastomycosis',
       'Dermatophytosis, Mycetoma',
       'Sporotrichosis, Candidiasis',
       'Botryomycosis, Cryptococcosis',
       'Phaeohyphomycosis, Coccidioidomycosis'
     ],
     answer: 3,
-    explain: 'Botryomycosis = แบคทีเรีย (Staphylococcus aureus) granuloma ที่มี Splendore-Hoeppli phenomenon — NOT fungus\n- Pythium = oomycete (รา-like)\n- Crypto = yeast (encapsulated)\n- ข้ออื่นทุกตัวเป็นรา/dimorphic ครบ',
+    explain: 'Botryomycosis เป็น granuloma จากแบคทีเรีย (ส่วนใหญ่ Staphylococcus aureus) ที่มี Splendore-Hoeppli material ไม่ใช่เชื้อรา ส่วน Cryptococcosis, Blastomycosis, Sporotrichosis, Coccidioidomycosis, Candidiasis, Dermatophytosis และ Phaeohyphomycosis เป็นโรคจากเชื้อราหรือ dimorphic fungi',
     verified: 'Final Patho prac.pdf p.3',
     sourcePages: [{ doc: 'final-patho-prac', edition: '15p', page: 3 }] },
 
@@ -627,8 +627,8 @@ export const QB_Y5_PATHO = [
       'Liver failure',
       'ผิดทุกข้อ เพราะพบหมด'
     ],
-    answer: 3,
-    explain: 'Liver failure ก็ทำให้เกิด PU/PD ได้ผ่าน:\n- ลด urea synthesis → medullary washout → reduced concentrating ability\n- Hepatic encephalopathy → polydipsia\n→ ตามตำรา ทุกข้อทำ PU/PD ได้ ข้อนี้จึงยังมีข้อโต้แย้งว่าคำตอบที่ถูกคือ "ผิดทุกข้อ"',
+    answer: 4,
+    explain: 'ทุกโรคในตัวเลือกทำให้เกิด PU/PD ได้ Renal failure ทำให้ไตทำปัสสาวะให้เข้มข้นไม่ได้ Pyometra (endotoxin จาก E. coli) และ Cushing\'s ทำให้ไตตอบสนองต่อ ADH ลดลง ส่วน liver failure ลดการสร้าง urea ทำให้เกิด medullary washout และอาจทำให้เกิด primary polydipsia จึงตอบว่าพบหมด',
     verified: 'Final Patho prac.pdf p.8-9',
     sourcePages: [{ doc: 'final-patho-prac', edition: '15p', page: 8 }, { doc: 'final-patho-prac', edition: '15p', page: 9 }],
     flag: { note: 'Vet 81 ตอบ Liver failure แต่คำอธิบายของรุ่นพี่และตำราตอบ \"ผิดทุกข้อ เพราะพบหมด\" เพราะ liver failure ก็ทำให้เกิด PU/PD ได้ เฉลยของข้อนี้ยังเป็น Liver failure ตาม Vet 81', sources: ['Final Patho prac.pdf p.8-9'], severity: 'major' } },
@@ -885,10 +885,10 @@ export const QB_Y5_PATHO = [
       'Simple sedimentation technique',
       'Beads sedimentation technique',
       'Fluke finder',
-      'McMaster method'
+      'Formalin-ethyl acetate sedimentation'
     ],
     answer: 0,
-    explain: 'Trematode (fluke) eggs = HEAVY ไข่ใหญ่ + operculate + specific gravity สูง → ไม่ลอย ใน flotation solution (sg ~1.18-1.30)\n→ Simple flotation = FALSE NEGATIVE สำหรับ fluke\nวิธีที่ใช้: sedimentation, fluke finder (เครื่อง centrifuge เฉพาะ), modified Stoll\nMcMaster = egg count quantitative (เห็น strongyle, ascarid, ไม่ใช่ fluke เป็นหลัก)',
+    explain: 'ไข่พยาธิใบไม้มีขนาดใหญ่ มีฝาเปิด และหนัก จึงลอยในสารลอยได้ไม่ดี วิธีที่ใช้ตรวจคือ sedimentation, beads sedimentation และ Flukefinder ส่วน simple flotation และ McMaster ซึ่งใช้สารลอยไม่เหมาะกับไข่ fluke',
     verified: 'Final Patho prac.pdf p.12-13',
     sourcePages: [{ doc: 'final-patho-prac', edition: '15p', page: 12 }, { doc: 'final-patho-prac', edition: '15p', page: 13 }] },
 
@@ -1074,10 +1074,10 @@ export const QB_Y5_PATHO = [
       'สุนัขไม่มี Punctate reticulocyte',
       'Reticulocyte คือเซลล์เม็ดเลือดแดงที่เป็น Macrocyte',
       'ค่า Aggregate reticulocyte เท่านั้นที่มีประโยชน์ในการแปลผลเลือดในแมว',
-      'การพบ Punctate reticulocyte ในแมวบ่งบอกว่ามีการสร้างเม็ดเลือดแดงในช่วง 3 อาทิตย์ที่ผ่านมา'
+      'การพบ Punctate reticulocyte ในแมวบ่งบอกว่าไขกระดูกกำลังตอบสนองต่อภาวะโลหิตจางในปัจจุบัน'
     ],
     answer: 2,
-    explain: 'แมวมี reticulocyte 2 รูปแบบ:\n- Aggregate retic (newer, <12 hr after release) = นับสำหรับ regenerative response\n- Punctate retic (older, persists 7-21 days) = อยู่นานในเลือด, ไม่บ่ง regeneration ปัจจุบัน\n→ ใช้เฉพาะ aggregate retic ในการประเมิน regenerative response\nA ผิด: สุนัขมีทั้ง 2 รูปแบบ (Macrocytic polychromatophil = aggregate-like)\nB ผิด: Retic คือ immature RBC ที่ stained with new methylene blue → reticular pattern; ไม่ใช่ทุกตัวเป็น macrocyte\nD ส่วน punctate retic บ่ง erythropoiesis 7-21 วันก่อน (ไม่ใช่ 3 สัปดาห์เป๊ะ) — แต่ถูกในแง่ time window',
+    explain: 'ในแมวนับเฉพาะ aggregate reticulocyte เพื่อประเมิน regenerative response ปัจจุบัน เพราะ aggregate เปลี่ยนเป็น punctate ภายใน 12 ถึง 24 ชั่วโมง ส่วน punctate reticulocyte อยู่ในเลือดได้ราว 7 วันและนานถึง 21 วัน จึงสะท้อนการสร้างเม็ดเลือดแดงในอดีต ไม่ใช่การตอบสนองล่าสุด',
     verified: 'Final Patho prac.pdf p.15',
     sourcePages: [{ doc: 'final-patho-prac', edition: '15p', page: 15 }] },
 
