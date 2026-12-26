@@ -5,7 +5,8 @@ import { encodeQuizSet } from '../../src/lib/share-link.js';
 
 test.use({ reducedMotion: 'reduce' });
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, info) => {
+  if (info.title.startsWith('on the front page')) return;
   await page.addInitScript(() => {
     localStorage.setItem('vmx-selected-year', '5');
     localStorage.setItem('vmx-selected-phase', JSON.stringify('1-mid'));
@@ -61,4 +62,21 @@ test('in a set, Back closes the question the X asks, and the set stays', async (
   await page.goBack();
   await expect(box(page)).toHaveCount(0);
   await expect(card).toBeVisible();
+});
+
+test('on the front page, Back closes the menu, and the sign-in box opened from it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?e2e-fresh=1');
+  const menu = page.locator('#lp-mobile-menu');
+  const signIn = page.locator('.lp-login-card');
+  await page.locator('.lp-nav-burger').click();
+  await expect(menu).toHaveClass(/is-open/);
+  await page.goBack();
+  await expect(menu).not.toHaveClass(/is-open/);
+  await page.locator('.lp-nav-burger').click();
+  await menu.getByRole('button', { name: 'เข้าสู่ระบบ', exact: true }).click();
+  await expect(signIn).toBeVisible();
+  await page.goBack();
+  await expect(signIn).toHaveCount(0);
+  await expect(page.locator('.lp-nav-burger')).toBeVisible();
 });
