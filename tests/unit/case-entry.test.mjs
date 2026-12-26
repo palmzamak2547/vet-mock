@@ -9,15 +9,19 @@ import { pushEntry, leaveEntry, ownPop, dropEntry, openSheet, enterPage } from '
 // app listener in the bubble phase that counts what it hears (App.jsx reads Back in a paper there).
 function fakeWindow(state = { vmxView: 'exam' }) {
   const entries = [state];
+  const places = ['auto']; // each entry's own scrollRestoration, as in a browser: a new one takes the last one's
   let at = 0;
   const capture = new Set();
   const app = [];
   const backs = [];
+  const landed = []; // what the entry a Back landed on said about its scroll at that moment
   const win = {
     history: {
       get state() { return entries[at]; },
       get length() { return entries.length; },
-      pushState(s) { entries.splice(at + 1); entries.push(s); at += 1; },
+      get scrollRestoration() { return places[at]; },
+      set scrollRestoration(mode) { places[at] = mode; },
+      pushState(s) { entries.splice(at + 1); entries.push(s); places.splice(at + 1); places.push(places[at]); at += 1; },
       replaceState(s) { entries[at] = s; },
       back() { win.history.go(-1); },
       go(by) {
@@ -25,6 +29,7 @@ function fakeWindow(state = { vmxView: 'exam' }) {
         setTimeout(() => {
           if (at + by < 0) return;
           at += by;
+          landed.push(places[at]);
           let stopped = false;
           const e = { state: entries[at], stopImmediatePropagation() { stopped = true; } };
           for (const fn of [...capture]) { fn(e); if (stopped) return; }
@@ -36,12 +41,36 @@ function fakeWindow(state = { vmxView: 'exam' }) {
     addEventListener(type, fn, cap) { if (type === 'popstate' && cap) capture.add(fn); },
     removeEventListener(type, fn, cap) { if (type === 'popstate' && cap) capture.delete(fn); },
   };
-  return { win, app, backs, here: () => at, entries };
+  return { win, app, backs, landed, here: () => at, entries };
 }
 // Timers of the same length run in the order they were set, so a fixed number of turns settles every chain,
 // however busy the machine is.
 const turn = () => new Promise((r) => setTimeout(r, 0));
 const tick = async () => { for (let i = 0; i < 12; i += 1) await turn(); };
+
+test('the page keeps its own place while a sheet closes, and the browser keeps it again after', async () => {
+  const { win, landed, here } = fakeWindow({ vmxView: 'exam' });
+  globalThis.window = win;
+  // Closed by a choice in it (question 3 on the exam map), then by the student's Back.
+  for (const close of [(gone) => gone(), () => win.history.back()]) {
+    let gone = null;
+    gone = openSheet(() => gone());
+    assert.equal(here(), 1);
+    close(gone);
+    await tick();
+    assert.equal(here(), 0);
+    assert.equal(landed.at(-1), 'manual', 'the browser does not put the old scroll back');
+    await new Promise((r) => setTimeout(r, 120));
+    assert.equal(win.history.scrollRestoration, 'auto');
+  }
+  // A page opened from the sheet takes the entry, and is an ordinary page.
+  const gone = openSheet(() => {});
+  enterPage({ vmxView: 'library' }, '/library');
+  gone();
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(here(), 1);
+  assert.equal(win.history.scrollRestoration, 'auto');
+});
 
 test('a sheet closed by the card takes its entry back, and the app never hears it', async () => {
   const { win, app, backs, here } = fakeWindow();

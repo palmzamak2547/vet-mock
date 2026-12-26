@@ -44,11 +44,27 @@ export function hearFirst(ask) {
   return () => first.delete(ask);
 }
 
+// Going back to the page, a browser puts its scroll of the moment the sheet opened back, over the place a choice
+// in the sheet has just taken it to (question 3 on the exam map, a section of an article). It reads that wish from
+// the entry it goes back to, so it is written on the page's own entry, before the sheet's is pushed, and taken off
+// a moment after the landing: Chromium moves the page while it draws the next frame.
+let was = null;
+function settle() {
+  const h = window.history;
+  setTimeout(() => {
+    if (was === null || h.state?.vmxCaseSheet) return;
+    h.scrollRestoration = was;
+    was = null;
+  }, 100);
+}
+
 /** The sheet's entry, pushed in the tap itself. */
 export function pushEntry() {
   const e = { on: false, view: null, depth: 1 };
   try {
     const under = window.history.state;
+    was ??= window.history.scrollRestoration || 'auto';
+    window.history.scrollRestoration = 'manual';
     e.view = under?.vmxView ?? null;
     e.depth = (Number(under?.vmxCaseSheet) || 0) + 1;
     window.history.pushState({ ...under, vmxCaseSheet: e.depth }, '');
@@ -73,6 +89,7 @@ export function ownPop(entry, state) {
   if ((Number(state?.vmxCaseSheet) || 0) >= entry.depth) return false;
   entry.on = false;
   entry.backing = false;
+  settle();
   return true;
 }
 
@@ -92,17 +109,13 @@ function afterLanding(then) {
 function goBack(steps, then, { send = true, keep = false } = {}) {
   going = [];
   const left = keep ? { state: window.history.state, href: window.location.href } : null;
-  // The browser would put back the page's scroll of the moment the sheet opened, after this popstate and
-  // over whatever `then` does: for this one step the page keeps its place itself.
   const h = window.history;
-  const restore = h.scrollRestoration;
-  try { h.scrollRestoration = 'manual'; } catch { /* not settable */ }
   let landed = false;
   const land = (event) => {
     if (landed) return false;
     landed = true;
     deaf();
-    setTimeout(() => { try { h.scrollRestoration = restore; } catch { /* as above */ } }, 0);
+    settle();
     // What the page wrote on its entry while the sheet lay over it (a filter, an address) goes back with it.
     if (event && left) {
       try { h.replaceState({ ...left.state, vmxCaseSheet: h.state?.vmxCaseSheet ?? null }, '', left.href); } catch { /* it keeps the older one */ }
@@ -215,5 +228,5 @@ export function enterPage(state, url, replace = false) {
   if (!onGuard()) { h[replace ? 'replaceState' : 'pushState'](state, '', url); return; }
   guard = null;
   if (replace) goBack(1, () => h.replaceState(state, '', url));
-  else h.replaceState(state, '', url);
+  else { h.replaceState(state, '', url); settle(); }
 }
