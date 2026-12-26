@@ -486,10 +486,6 @@
 }
 @media (max-width: 1199px) {
   :root[data-design="glass"] .vmx-header .vmx-cmdk-kbd { display: none; }
-  /* The lone glass opens the row on every page, so that a page more or less moves it nowhere. */
-  :root[data-design="glass"] .vmx-header .vmx-cmdk-btn { order: -1; }
-  /* Before it, so that the signal going moves none of the others. */
-  :root[data-design="glass"] .vmx-header .vmx-net-btn { order: -2; }
 }
 
 @media (max-width: 1023px) {
@@ -497,10 +493,15 @@
   :root[data-design="glass"] .vmx-header.has-title .vmx-context-group { display: none; }
   /* Home's own field does the searching until it has scrolled away. The button keeps its place, left of
      the others, so nothing moves when it comes. */
-  :root[data-design="glass"] .vmx-header--home .vmx-cmdk-btn { display: inline-flex; visibility: hidden; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+  :root[data-design="glass"] .vmx-header--home .vmx-cmdk-btn { order: -1; display: inline-flex; visibility: hidden; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
   :root[data-design="glass"] .vmx-header--home.is-field-gone .vmx-cmdk-btn { visibility: visible; opacity: 1; }
+  /* Before it, so that the signal going moves none of the others. */
+  :root[data-design="glass"] .vmx-header .vmx-net-btn { order: -2; }
 }
 @media (max-width: 600px) {
+  /* On a phone the lone glass opens the row on every page, so that a page more or less moves it nowhere. Wider than
+     that the level and the run stand in the row too, and come late: there it stays right of them, or each pushed it. */
+  :root[data-design="glass"] .vmx-header .vmx-cmdk-btn { order: -1; }
   :root[data-design="glass"] .vmx-header-right { gap: 0; }
   :root[data-design="glass"] .vmx-back-bar.is-in-bar .vmx-back-chip, :root[data-design="glass"] .vmx-header--home .vmx-logo-btn { width: var(--touch-min); padding-inline: 0; margin-inline-start: -10px; flex: 0 0 auto; }
   /* The arrow's tip on the page's own left edge, as the paw stands on Home. */

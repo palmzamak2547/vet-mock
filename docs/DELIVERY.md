@@ -7,7 +7,7 @@ One page. Rules for branches and merging are in `docs/GITFLOW.md`, the CI detail
 
 | Step | What happens | Where |
 |---|---|---|
-| Draft pull request | Lints, unit suite, bundle budgets. Before and after pictures in one comment; a fault on a screen of VCA, AI or Research fails the check `clean` | `smoke-e2e.yml` (`build`), `screens.yml` |
+| Draft pull request | Lints, unit suite, bundle budgets. Before and after pictures in one comment; a fault on a screen of VCA, AI or Research fails the check `clean` | `smoke-e2e.yml` (`build`, `unit`), `screens.yml` |
 | Ready | One build, every runner tests those bytes: Chromium, WebKit, Firefox, the database tests, the clock windows | `smoke-e2e.yml` |
 | Merge | `build` and a first look on two phones when the pull request tested these very files, else the same checks again; docs-only since the live commit runs no browser | `smoke-e2e.yml`, `ci-docs-only.mjs` |
 | Live | Vercel promotes main once `build` and `smoke` pass | Vercel |
@@ -74,6 +74,7 @@ Measured on real runs. "Before" is six runs of 20 to 22 Dec 2026.
 | One full run | 15.5 to 17.9 min | 11.1 to 12.9 min |
 | Runner time a run | 160 to 167 min | 139 to 154 min |
 | Merge to live, app change | 20.5 min (#463) | 11.2 to 16.3 min over nine releases, half of them under 13.4 (#462, #464, #465, #467 to #471, #473) |
+| Merge to live, files a green pull request tested | the same 20.5 min | 5:28 on 26 Dec 2026 (#541; the release before it, #540, took 14:32) |
 | Merge to live, docs only | 16.6 to 17.2 min | no browser run |
 | Tests an engine | 730 | 730 |
 

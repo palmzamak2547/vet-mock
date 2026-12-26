@@ -88,10 +88,10 @@ test('Annotation PostgreSQL lives here, under its required name, and nowhere els
 });
 
 test('smoke waits for every e2e runner and passes only when all of them passed', () => {
-  assert.match(jobs.smoke, /^    needs: \[changes, build, bundle, annotation-db, unit-clock, changed-specs, e2e, first-look\]$/m);
+  assert.match(jobs.smoke, /^    needs: \[changes, build, unit, bundle, annotation-db, unit-clock, changed-specs, e2e, first-look\]$/m);
   // The runners no longer wait for `build` (23 Dec 2026), so smoke itself refuses a red one.
   assert.match(jobs.smoke, /BUILD: \$\{\{ needs\.build\.result \}\}/);
-  assert.match(jobs.smoke, /test "\$BUILD" = "success"\n\s+if \[ "\$APP" = "false" \]/, 'on a docs-only change too');
+  assert.match(jobs.smoke, /test "\$BUILD" = "success"\n(?:\s+#.*\n)?\s+test "\$UNIT" = "success"\n\s+if \[ "\$APP" = "false" \]/, 'on a docs-only change too');
   // And for the clock windows and the changed specs (skipped only when no spec file changed).
   assert.match(jobs.smoke, /test "\$CLOCK" = "success"/);
   // A draft's run may finish after the ready one and leave a skipped `Annotation PostgreSQL` as the newest.
@@ -232,6 +232,18 @@ test('the runner list in the header, the matrix and smoke\'s needs agree', () =>
 // 9-15 Nov: 51 of 84 lost rounds were build-job failures or a spec the pull request changed, each found
 // after every runner had started. The browsers waited for the build job too until 23 Dec 2026: that cost
 // every green run 5 to 7 minutes (its unit suite), more than the red ones saved. They wait for the bundle.
+// 26 Dec 2026: the unit suite was 4:21 of `build`, which was all main still waited for.
+test('the unit suite runs whole, in parts beside the build, and smoke reads it before anything else', () => {
+  assert.doesNotMatch(jobs.unit, /^    (needs|if):/m, 'it waits for nothing and runs on every event, a draft included');
+  const parts = jobs.unit.match(/^        part: \[([\d, ]+)\]$/m)[1].split(',').map(Number);
+  assert.deepEqual(parts, parts.map((_, i) => i + 1));
+  assert.ok(jobs.unit.includes(`--steps=unit --shard=\${{ matrix.part }}/${parts.length} `), 'every part of as many as there are runners');
+  assert.match(jobs.unit, /^      fail-fast: false$/m);
+  const smoke = jobs.smoke;
+  assert.ok(smoke.indexOf('test "$UNIT" = "success"') > 0);
+  assert.ok(smoke.indexOf('test "$UNIT" = "success"') < smoke.indexOf('exit 0; fi'), 'documents only, or a tree already tested, still needs it');
+});
+
 test('the browsers wait for the bundle, and for the changed specs when a spec changed', () => {
   assert.ok(jobs.build, 'the required check build is a job of this workflow');
   assert.doesNotMatch(jobs.build, /^    needs:/m, 'build waits for nothing');

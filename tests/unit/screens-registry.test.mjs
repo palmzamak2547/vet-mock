@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ENGINES, LOOKS, NOT_ROUTED, ROUTES, SCHEMES, SITES, SIZES, SWEEP_SIZES, nightRounds, sitesTouched, within } from '../../scripts/lib/screens.mjs';
+import { ENGINES, LOOKS, NOT_ROUTED, ROUTES, SCHEMES, SITES, SIZES, SWEEP_SIZES, nightRounds, sitesTouched, sweepSizes, within } from '../../scripts/lib/screens.mjs';
 import { ROUTES as SPEC_ROUTES } from '../e2e/lib/routes.js';
 import { VISITS } from '../e2e/lib/sites.js';
 import * as research from '../../research/src/router.js';
@@ -86,6 +86,13 @@ test('sixty nights see every size, theme, look and engine of each site', () => {
   }
   assert.ok(Object.keys(LOOKS).length >= 9);
   assert.deepEqual(SWEEP_SIZES.map((s) => s.id), ['390x664', '820x1180', '1180x820', '1280x800'], "the names the sweep's baseline was counted with");
+});
+
+test('a narrowed sweep looks at any size it is asked for', () => {
+  assert.equal(sweepSizes(''), SWEEP_SIZES);
+  assert.equal(sweepSizes('390x664')[0], SWEEP_SIZES[0], 'a size of the list is that size');
+  assert.deepEqual(sweepSizes('1133x687, 700x900').map((s) => [s.id, s.width, s.height, s.touch]), [['1133x687', 1133, 687, true], ['700x900', 700, 900, true]]);
+  assert.throws(() => sweepSizes('phone'), /390x664/);
 });
 
 test('one screen that never answers does not hold the others', async () => {

@@ -40,6 +40,7 @@
 // that was the problem, not the safety.
 
 import { test, expect, openAdjust } from './fixtures.js';
+import * as exotic from '../../src/data/questions-exotic.js';
 
 const noise = /Vercel Web Analytics|Vercel Speed Insights|va\.vercel-scripts|vitals\.vercel-insights|Unrecognized feature|_vercel\/(insights|speed-insights)|Failed to load resource.*404|downloadable font|Unexpected token '<'|expected expression, got '<'|__cf_bm|rejected for invalid domain/i;
 
@@ -97,6 +98,22 @@ async function openTopicPractice(page, { count = 3, instant = true } = {}) {
   // The navigation's focus hand-off to <main> (mochi-presence.spec.js explains
   // it): an option focused before it lost its Enter here (CI 2026-10-06).
   await expect(page.locator('#main')).toBeFocused();
+}
+
+const BANK = Object.values(exotic).find(Array.isArray).filter((q) => q.topic === 'bird-infect');
+const plain = (text) => String(text).replace(/[*_`\s]+/g, '');
+
+/** Answer the question on screen by the bank's own key, rightly or wrongly. The options are shuffled, so by their words. */
+async function answer(page, { right }) {
+  const words = plain(await page.locator('.vmx-qtext').first().innerText());
+  const q = BANK.find((one) => plain(one.q) === words);
+  expect(q, `the bank has the question on screen: ${words.slice(0, 60)}`).toBeTruthy();
+  const shown = (await page.locator('.vmx-option').allInnerTexts()).map((t) => plain(t));
+  const key = plain(q.options[q.answer]);
+  const at = shown.findIndex((t) => t.endsWith(key) === right);
+  expect(at, right ? 'the right option is on screen' : 'a wrong option is on screen').toBeGreaterThanOrEqual(0);
+  await page.locator('.vmx-option').nth(at).click();
+  await expect(page.locator('.vmx-option.selected')).toHaveClass(right ? /is-correct/ : /is-wrong/);
 }
 
 /** The exam entry on the subject screen's second tab: whole-subject pool, exam mode. */
@@ -177,46 +194,35 @@ test.describe('instant answer feedback', () => {
   // question maps to an article, so the old "skip when this question has
   // no article" escape is gone: after the first miss the button MUST be
   // on screen, and clicking it must open the article's /wiki/ URL.
-  // Six questions, because answering all six correctly is the only
-  // failure left, and it is no better than a skip — a rare red telling
-  // the truth beats a common green that proves nothing.
+  // The key comes from the bank, by the question on screen: the first card is
+  // answered right and the second wrong. It used to press the first option of
+  // six questions and hope that one was wrong; on 26 Dec 2026 none was.
   test('a wrong answer offers the VetWiki summary and it navigates', async ({ page }) => {
-    await openTopicPractice(page, { count: 6 });
+    await openTopicPractice(page, { count: 2 });
 
     const wikiLink = /อ่านสรุปเรื่องนี้ใน VetWiki|จุดที่หลักฐานไม่ตรงกับที่บรรยาย/;
-    for (let i = 0; i < 6; i++) {
-      await page.locator('.vmx-option').first().click();
-      const verdict = page.locator('.vmx-instant-feedback');
-      await expect(verdict).toBeVisible();
+    const verdict = page.locator('.vmx-instant-feedback');
 
-      const picked = page.locator('.vmx-option.selected');
-      const wasCorrect = await picked.evaluate((el) => el.classList.contains('is-correct'));
+    // Correct answer: the nudge must stay hidden, review's rule, pinned for
+    // instant feedback too.
+    await answer(page, { right: true });
+    await expect(verdict).toBeVisible();
+    await expect(verdict.getByRole('button', { name: wikiLink })).toHaveCount(0);
+    await page.getByRole('button', { name: /ข้อถัดไป/ }).first().click();
+    await expect(page.locator('.vmx-instant-feedback')).toHaveCount(0);
 
-      if (!wasCorrect) {
-        // The miss this test exists for — and on this topic there is no
-        // question for which that is not true.
-        const wikiButton = verdict.getByRole('button', { name: wikiLink });
-        await expect(wikiButton).toBeVisible();
+    // The miss this test exists for: on this topic there is no question for
+    // which the button is not there.
+    await answer(page, { right: false });
+    const wikiButton = verdict.getByRole('button', { name: wikiLink });
+    await expect(wikiButton).toBeVisible();
 
-        await wikiButton.click();
-        // openWiki() routes the knowledge view and writes the article's
-        // path into the URL — the same deep-link the wiki share button
-        // produces, so this is the navigation contract, not a cosmetic hop.
-        await expect(page).toHaveURL(/\/wiki\//, { timeout: 15_000 });
-        await expect(page.locator('.vmx-question-card')).toHaveCount(0);
-        expect(consoleErrors.join('\n')).toBe('');
-        return;
-      }
-
-      // Correct answer: the nudge must stay hidden — review's rule,
-      // now pinned for instant feedback too.
-      await expect(verdict.getByRole('button', { name: wikiLink })).toHaveCount(0);
-      const next = page.getByRole('button', { name: /ข้อถัดไป/ }).first();
-      if (!(await next.isVisible().catch(() => false))) break;
-      await next.click();
-      await expect(page.locator('.vmx-option').first()).toBeVisible();
-    }
-
-    throw new Error('six correct answers in a row on this topic — raise the set size, or repoint the topic to another strict one');
+    await wikiButton.click();
+    // openWiki() routes the knowledge view and writes the article's
+    // path into the URL — the same deep-link the wiki share button
+    // produces, so this is the navigation contract, not a cosmetic hop.
+    await expect(page).toHaveURL(/\/wiki\//, { timeout: 15_000 });
+    await expect(page.locator('.vmx-question-card')).toHaveCount(0);
+    expect(consoleErrors.join('\n')).toBe('');
   });
 });

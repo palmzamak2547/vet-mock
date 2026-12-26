@@ -152,8 +152,8 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Lints, generated files and the unit suite (push gate, data + unit)
-        run: node scripts/push-gate.mjs --steps=data,unit --github --summary="$GITHUB_STEP_SUMMARY"
+      - name: Lints and generated files (push gate, data)
+        run: node scripts/push-gate.mjs --steps=data --jobs=4 --github --summary="$GITHUB_STEP_SUMMARY"
 
       - name: Fetch the bundle this run built
         env:
@@ -193,6 +193,34 @@ jobs:
         continue-on-error: true
         timeout-minutes: 2
         run: npm audit --omit=dev --audit-level=high || echo "::warning title=Security audit::npm audit found high-severity advisories (warn-only step, does not block)"
+
+  # The unit suite, a third of its files on each of three runners. Beside the lints in `build` it took
+  # 4:21 of that job's 5:13 (26 Dec 2026), and once main goes live on a first look nothing else was
+  # as long. Like `build` it waits for nothing and runs on every event; `smoke` reads its result first,
+  # so nothing merges or goes live on a red one.
+  unit:
+    name: unit (${{ matrix.part }} of 3)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
+      - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci --no-audit --no-fund
+      - name: A third of the unit suite (push gate, unit)
+        run: node scripts/push-gate.mjs --steps=unit --shard=${{ matrix.part }}/3 --github --summary="$GITHUB_STEP_SUMMARY"
 
   # The app, built once a run. `plain` is what ships, minus the database settings: other specs assume no
   # backend. `connected` is the same sources with placeholder database settings, for the specs that model a
@@ -879,7 +907,7 @@ jobs:
   # skips there so that the name is evaluated and the check reads plainly.
   smoke:
     name: ${{ github.event.pull_request.draft && 'smoke (draft, e2e runs once marked ready)' || 'smoke' }}
-    needs: [changes, build, bundle, annotation-db, unit-clock, changed-specs, e2e, first-look]
+    needs: [changes, build, unit, bundle, annotation-db, unit-clock, changed-specs, e2e, first-look]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -898,12 +926,15 @@ jobs:
           CHANGED: ${{ needs.changed-specs.result }}
           CLOCK: ${{ needs.unit-clock.result }}
           BUILD: ${{ needs.build.result }}
+          UNIT: ${{ needs.unit.result }}
           DATABASE: ${{ needs.annotation-db.result }}
         run: |
-          echo "changes: $CHANGES, app: $APP, build: $BUILD, PostgreSQL: $DATABASE, changed specs: $CHANGED, clock windows: $CLOCK, e2e runners: $RESULT, tree: $REUSE, first look: $FIRST"
+          echo "changes: $CHANGES, app: $APP, build: $BUILD, unit: $UNIT, PostgreSQL: $DATABASE, changed specs: $CHANGED, clock windows: $CLOCK, e2e runners: $RESULT, tree: $REUSE, first look: $FIRST"
           test "$CHANGES" = "success"
           # `build` has its own required check, but a push to main promotes on this one too.
           test "$BUILD" = "success"
+          # All three parts, documents only or not: the matrix reads `success` only when every part passed.
+          test "$UNIT" = "success"
           if [ "$APP" = "false" ]; then exit 0; fi
           # A pull request's green run tested these very files: the first look decides, the whole suite follows.
           if [ "$REUSE" = "tested" ]; then test "$FIRST" = "success"; exit 0; fi
