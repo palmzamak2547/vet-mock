@@ -95,7 +95,7 @@ test('the terms say the questions are practice questions, and the links reach th
 });
 
 test('every file the landing names under public/ exists', () => {
-  const sources = ['src/views/LandingView.jsx', 'src/views/landing/LandingBody.jsx', 'src/views/landing/XraySkull.jsx', 'src/styles-landing.css']
+  const sources = ['src/views/LandingView.jsx', 'src/views/landing/LandingBody.jsx', 'src/views/landing/XraySkull.jsx', 'src/components/AppScreen.jsx', 'src/styles-landing.css']
     .map(read).join('\n');
   const paths = [...new Set([...sources.matchAll(/['"(](\/(?:landing|fonts|images)\/[^'")?#\s]+)/g)].map((m) => m[1]))];
   // The screens of the app are named by a pattern, one light and one dark: written out here as the page asks for them.

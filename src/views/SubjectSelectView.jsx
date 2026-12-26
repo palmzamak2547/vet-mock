@@ -146,7 +146,7 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
           ) : mode === 'exam' ? (
             'โหมดสอบ จับเวลาเหมือนสอบจริง ตั้งจำนวนข้อและเวลาได้ในขั้นถัดไป'
           ) : (
-            'ฝึกแบบเลือกจำนวน — สุ่มข้อสอบตามจำนวนที่เลือก'
+            'สุ่มข้อสอบตามจำนวนที่เลือก'
           )}
         </p>
       </div>

@@ -47,7 +47,8 @@ import { isAutoName, showsOnBoards } from '../lib/public-identity.js';
 import { NAME_NOT_KNOWN, askForNameAgain, nameState } from '../lib/identity-gate.js';
 import { getXpState } from '../lib/xp.js';
 import '../styles-profile.css';
-import { Way } from '../components/NavIcon.jsx';
+import { useEntryState } from '../hooks/useEntryState.js';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 
 // Typed to confirm a delete. Thai only, so nobody switches keyboards halfway.
 const DELETE_PHRASE = 'ลบบัญชี';
@@ -66,11 +67,22 @@ export const EXPORT_HOLDS = Object.freeze([
 const PROVIDER_NAME = { google: 'Google', line: 'LINE', email: 'อีเมลและรหัสผ่าน' };
 const PROVIDER_LOGO = { google: '/brand/google-g.svg', line: '/brand/line.svg' };
 
+// One thing to do on this page: its icon, its name, at most a few words, and where it leads. A plain function, so the
+// button stands in the page's own tree.
+const acctLine = ({ icon, label, note, onClick, disabled = false }) => (
+  <button type="button" className="vmx-acct-line" onClick={onClick} disabled={disabled}>
+    <span className="vmx-acct-line-icon" aria-hidden="true"><NavIcon name={icon} size={20} /></span>
+    <span className="vmx-acct-line-copy"><strong>{label}</strong>{note && <small>{note}</small>}</span>
+    <Way />
+  </button>
+);
+
 export default function AccountSettingsView({ user, profile = null, goHome, setView, onSignedOut, coreData, onIdentitySaved = null, selectedYear = null }) {
   const [section, setSection] = useState(null); // null | 'identity' | 'password' | 'email' | 'delete'
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
+  const [holdsOpen, setHoldsOpen] = useEntryState('acctHolds', false);
 
   // Form state
   const [newPassword, setNewPassword] = useState('');
@@ -344,7 +356,6 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
 
       <div className="vmx-hero vmx-acct-hero">
         <h1>บัญชีและข้อมูล</h1>
-        <p>วิธีเข้าสู่ระบบ ข้อมูลของคุณ และการออกจากบัญชี</p>
       </div>
 
       <div className="vmx-acct">
@@ -439,16 +450,12 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
             </dl>
           </div>
 
-          {/* Passkeys — the only place they can be created, since registering
-              one requires being signed in already. Hidden entirely on browsers
-              that cannot do WebAuthn rather than shown as a dead control. */}
-          {isPasskeySupported() && (
-            <div className="vmx-acct-card">
-              <h3>Passkey</h3>
-              <p className="vmx-acct-note">
-                เข้าสู่ระบบด้วยลายนิ้วมือ ใบหน้า หรือ PIN ของเครื่อง ไม่ต้องจำรหัสผ่าน
-                และหน้าเว็บปลอมขโมยไปใช้ไม่ได้ เพราะ passkey ผูกกับที่อยู่เว็บจริงเท่านั้น
-              </p>
+          {/* One line for each thing to change; what it asks for opens in its place. */}
+          <div className="vmx-acct-card is-lines">
+            {/* Passkeys: the only place they can be created, since registering one requires being signed in already.
+                Hidden on a browser that cannot do WebAuthn, never shown as a dead control. */}
+            {isPasskeySupported() && (
+              <div className="vmx-acct-part">
               {passkeysFailed && (
                 <div role="alert" className="vmx-acct-inline">
                   <span>โหลดรายการ passkey ไม่สำเร็จ</span>
@@ -470,28 +477,23 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
                   ))}
                 </ul>
               )}
-              <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={handleRegisterPasskey} disabled={loading}>
-                {loading ? '…' : passkeys.length ? 'เพิ่ม passkey อีกอัน' : 'สร้าง passkey บนเครื่องนี้'}
-              </button>
-            </div>
-          )}
-
-          {/* Change password */}
-          <div className="vmx-acct-card">
-            <h3>{lineOnly ? 'ตั้งรหัสผ่าน' : 'เปลี่ยนรหัสผ่าน'}</h3>
-            {lineOnly ? (
-              /* The reauth code would go to the LINE placeholder, which no mail
-                 reaches, so the form could never finish. Say what to do instead. */
-              <p className="vmx-acct-note">{LINE_ONLY_PASSWORD}</p>
-            ) : section !== 'password' ? (
-              <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => { reset(); setSection('password'); }}>
-                เปลี่ยนรหัสผ่าน <Way />
-              </button>
-            ) : (
-              /* Two steps on purpose. A live session alone used to be enough to
+                {acctLine({ icon: 'user', label: passkeys.length ? 'เพิ่ม passkey อีกอัน' : 'สร้าง passkey บนเครื่องนี้',
+                  note: 'ลายนิ้วมือ ใบหน้า หรือ PIN แทนรหัสผ่าน', onClick: handleRegisterPasskey, disabled: loading })}
+              </div>
+            )}
+            <div className="vmx-acct-part">
+              {lineOnly ? (
+                /* The reauth code would go to the LINE placeholder, which no mail
+                   reaches, so the form could never finish. Say what to do instead. */
+                <><h3>ตั้งรหัสผ่าน</h3><p className="vmx-acct-note">{LINE_ONLY_PASSWORD}</p></>
+              ) : section !== 'password' ? (
+                acctLine({ icon: 'settings', label: 'เปลี่ยนรหัสผ่าน', onClick: () => { reset(); setSection('password'); } })
+              ) : (
+                <><h3>เปลี่ยนรหัสผ่าน</h3>
+              {/* Two steps on purpose. A live session alone used to be enough to
                  set a new password, so a borrowed phone or a shared library
                  machine handed over the account for good. The second step proves
-                 whoever is typing can also read the account's email. */
+                 whoever is typing can also read the account's email. */}
               <form onSubmit={reauthSent ? handleChangePassword : handleRequestReauth}>
                 <div className="vmx-form-group">
                   <label htmlFor="vmx-account-password">รหัสผ่านใหม่</label>
@@ -525,17 +527,14 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
                   </button>
                 </div>
               </form>
-            )}
-          </div>
-
-          {/* Change email */}
-          <div className="vmx-acct-card">
-            <h3>{lineOnly ? 'เพิ่มอีเมล' : 'เปลี่ยนอีเมล'}</h3>
-            {section !== 'email' ? (
-              <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => { reset(); setSection('email'); }}>
-                {lineOnly ? 'เพิ่มอีเมล' : 'เปลี่ยนอีเมล'} <Way />
-              </button>
-            ) : (
+                </>
+              )}
+            </div>
+            <div className="vmx-acct-part">
+              {section !== 'email' ? (
+                acctLine({ icon: 'said', label: lineOnly ? 'เพิ่มอีเมล' : 'เปลี่ยนอีเมล', onClick: () => { reset(); setSection('email'); } })
+              ) : (
+                <><h3>{lineOnly ? 'เพิ่มอีเมล' : 'เปลี่ยนอีเมล'}</h3>
               <form onSubmit={handleChangeEmail}>
                 <div className="vmx-form-group">
                   <label htmlFor="vmx-account-email">อีเมลใหม่</label>
@@ -553,67 +552,51 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
                   </button>
                 </div>
               </form>
-            )}
-          </div>
-
-          <div className="vmx-acct-card">
-            <h3>ออกจากระบบทุกเครื่อง</h3>
-            <p className="vmx-acct-note">ใช้ตอนลืมออกจากเครื่องคนอื่น หรือสงสัยว่ามีคนอื่นเข้าบัญชีนี้</p>
-            <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={handleLogoutAll} disabled={loading}>
-              ออกจากระบบทุกเครื่อง
-            </button>
+                </>
+              )}
+            </div>
           </div>
         </section>
 
         {/* ── Your data ──────────────────────────────────────────────── */}
         <section className="vmx-acct-group" aria-labelledby="acct-data">
           <h2 id="acct-data">ข้อมูลของคุณ</h2>
-          <div className="vmx-acct-card">
-            <h3>ดาวน์โหลดข้อมูลทั้งหมด</h3>
-            <p className="vmx-acct-note">ไฟล์เดียวที่มีทุกอย่างด้านล่าง หน้าความคืบหน้านำกลับเข้าได้เฉพาะประวัติ ข้อที่บันทึก โน้ต การ์ดทบทวน ข้อที่เขียนเอง และรายการอ่าน</p>
-            <ul className="vmx-acct-holds">
-              {EXPORT_HOLDS.map((line) => <li key={line}>{line}</li>)}
-            </ul>
-            <p className="vmx-acct-note">ประวัติแบบละเอียดรายข้อและลายมือบน PDF ไฟล์ใหญ่ จึงดาวน์โหลดแยกที่หน้าความคืบหน้าและหน้า PDF</p>
-            <button className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={handleExportData} disabled={loading}>
-              {loading ? '…' : 'ดาวน์โหลดไฟล์ข้อมูล'}
-            </button>
-          </div>
-          {/* Google Drive and Notion grants are ended on the connected-apps page. */}
-          {setView && (
-            <div className="vmx-acct-card">
-              <h3>แอปที่เชื่อมไว้</h3>
-              <p className="vmx-acct-note">ตารางสอบในปฏิทิน และแอปที่ได้รับสิทธิ์อ่านข้อมูล ยกเลิกสิทธิ์ได้ที่หน้านี้</p>
-              <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => setView('connect-apps')}>เปิดหน้าเชื่อมแอป</button>
+          <div className="vmx-acct-card is-lines">
+            <div className="vmx-acct-part">
+              {acctLine({ icon: 'save', label: 'ดาวน์โหลดข้อมูลทั้งหมด', note: 'เก็บไว้เป็นไฟล์เดียว', onClick: handleExportData, disabled: loading })}
+              <details className="vmx-acct-more" open={holdsOpen} onToggle={(e) => { if (e.currentTarget.open !== holdsOpen) setHoldsOpen(e.currentTarget.open); }}>
+                <summary>ในไฟล์มีอะไรบ้าง<span className="vmx-turn" aria-hidden="true" /></summary>
+                <ul className="vmx-acct-holds">
+                  {EXPORT_HOLDS.map((line) => <li key={line}>{line}</li>)}
+                </ul>
+                <p className="vmx-acct-note">หน้าความคืบหน้านำกลับเข้าได้เฉพาะประวัติ ข้อที่บันทึก โน้ต การ์ดทบทวน ข้อที่เขียนเอง และรายการอ่าน</p>
+                <p className="vmx-acct-note">ประวัติแบบละเอียดรายข้อและลายมือบน PDF ไฟล์ใหญ่ จึงดาวน์โหลดแยกที่หน้าความคืบหน้าและหน้า PDF</p>
+              </details>
             </div>
-          )}
+            {/* Google Drive and Notion grants are ended on the connected-apps page. */}
+            {setView && (
+              <div className="vmx-acct-part">
+                {acctLine({ icon: 'link', label: 'แอปที่เชื่อมไว้', note: 'ปฏิทิน และแอปที่อ่านข้อมูลของคุณได้', onClick: () => setView('connect-apps') })}
+              </div>
+            )}
+          </div>
         </section>
 
         {/* ── Leaving ────────────────────────────────────────────────── */}
         <section className="vmx-acct-group" aria-labelledby="acct-leave">
           <h2 id="acct-leave">ออกจากบัญชี</h2>
-          <div className="vmx-acct-card">
-            <h3>ออกจากระบบเครื่องนี้</h3>
-            <p className="vmx-acct-note">ข้อมูลในบัญชียังอยู่ครบ เข้าสู่ระบบใหม่เมื่อไหร่ก็ใช้ต่อได้</p>
-            <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={handleSignOut} disabled={loading}>
-              ออกจากระบบเฉพาะเครื่องนี้
-            </button>
-          </div>
-
-          {/* Danger zone — delete account */}
-          <div className="vmx-acct-card is-danger">
-            <h3>ลบบัญชี</h3>
+          <div className="vmx-acct-card is-lines">
+            <div className="vmx-acct-part">
+              {acctLine({ icon: 'logout', label: 'ออกจากระบบเครื่องนี้', note: 'ข้อมูลในบัญชียังอยู่ครบ', onClick: handleSignOut, disabled: loading })}
+            </div>
+            <div className="vmx-acct-part">
+              {acctLine({ icon: 'users', label: 'ออกจากระบบทุกเครื่อง', note: 'ลืมออกจากเครื่องคนอื่น หรือสงสัยว่ามีคนอื่นเข้าบัญชีนี้', onClick: handleLogoutAll, disabled: loading })}
+            </div>
+            <div className="vmx-acct-part is-danger">
             {section !== 'delete' ? (
-              <>
-                <p className="vmx-acct-note">ลบบัญชีและข้อมูลในบัญชีทั้งหมด กู้คืนไม่ได้ ดาวน์โหลดข้อมูลไว้ก่อนได้จากหัวข้อด้านบน</p>
-                <button
-                  className="vmx-btn vmx-btn-ghost vmx-btn-sm vmx-acct-danger"
-                  onClick={() => { reset(); setSection('delete'); }}
-                >
-                  ลบบัญชี <Way />
-                </button>
-              </>
+              acctLine({ icon: 'trash', label: 'ลบบัญชี', note: 'กู้คืนไม่ได้ ดาวน์โหลดข้อมูลไว้ก่อน', onClick: () => { reset(); setSection('delete'); } })
             ) : (
+              <><h3>ลบบัญชี</h3>
               <form onSubmit={handleDelete}>
                 <div className="vmx-acct-warn">
                   <strong>การลบบัญชีจะ:</strong>
@@ -648,8 +631,9 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
                     ยกเลิก
                   </button>
                 </div>
-              </form>
+              </form></>
             )}
+            </div>
           </div>
         </section>
 

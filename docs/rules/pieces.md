@@ -66,5 +66,6 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 | A list of a note or an article | `src/components/NoteList.jsx` | Reads the shape its lines have (`src/lib/note-shape.js`): names in a column, shares as bars, else a list |
 | Where a source disagrees with the lecture | `src/components/ConflictNote.jsx` | Both sides, never one answer; what to say in the exam under them |
 | How a finished set went | `src/components/SetSeen.jsx` (`SetMap`, `TopicScores`) | A cell per question, a bar per topic; styles stay in `src/styles.css` (the results page has no sheet of its own) |
+| A screen of the app as a picture | `src/components/AppScreen.jsx` | The theme on the page, and only that one is asked for |
 | A page's address | `src/lib/view-route.js` | A new page also takes a row in `scripts/lib/screens.mjs` |
 | A new environment variable | `scripts/lib/env-list.mjs` | It writes `docs/ENV.md` and `.env.example` |

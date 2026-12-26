@@ -399,8 +399,29 @@
   padding: var(--space-4); margin-bottom: var(--space-2);
 }
 .vmx-acct-card h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); font-weight: 600; color: var(--clr-ink); }
-.vmx-acct-card.is-danger { border-color: color-mix(in srgb, var(--clr-rose) 55%, var(--clr-border)); }
-.vmx-acct-card.is-danger h3 { color: var(--clr-rose-text); }
+/* A card of lines: each opens or does one thing; a hairline parts them, and a form stands in the place of its line. */
+.vmx-acct-card.is-lines { padding: 0; overflow: hidden; }
+.vmx-acct-part { padding: var(--space-4); }
+.vmx-acct-part + .vmx-acct-part { border-top: 1px solid var(--clr-border); }
+.vmx-acct-part:has(> .vmx-acct-line) { padding: 0; }
+.vmx-acct-part.is-danger h3 { color: var(--clr-rose-text); }
+.vmx-acct-line {
+  display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 60px; padding: var(--space-2) var(--space-4);
+  border: 0; border-radius: 0; background: transparent; color: var(--clr-ink); font: inherit; text-align: start; cursor: pointer;
+}
+.vmx-acct-line:hover { background: color-mix(in srgb, var(--clr-sage) 8%, transparent); }
+.vmx-acct-line:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: -3px; }
+.vmx-acct-line:disabled { opacity: 0.6; cursor: default; }
+.vmx-acct-line-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--clr-sage-text); background: color-mix(in srgb, var(--clr-sage) 13%, transparent); }
+.vmx-acct-line-copy { flex: 1; min-width: 0; display: grid; }
+.vmx-acct-line-copy strong { font-size: var(--text-md); font-weight: 600; line-height: 1.5; }
+.vmx-acct-line-copy small { font-size: var(--text-sm); line-height: 1.5; color: var(--clr-ink-soft); }
+.is-danger > .vmx-acct-line { color: var(--clr-rose-text); }
+.is-danger > .vmx-acct-line .vmx-acct-line-icon { color: var(--clr-rose-text); background: color-mix(in srgb, var(--clr-rose) 13%, transparent); }
+.vmx-acct-part:has(> .vmx-acct-line) > :is(.vmx-acct-list, .vmx-acct-inline) { margin: var(--space-3) var(--space-4) 0; }
+.vmx-acct-more { padding: 0 var(--space-4); }
+.vmx-acct-more > summary { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding-inline-start: 52px; list-style: none; cursor: pointer; font-size: var(--text-sm); font-weight: 600; color: var(--clr-ink-soft); }
+.vmx-acct-more > summary::-webkit-details-marker { display: none; }
 .vmx-acct-note { margin: 0 0 var(--space-3); font-size: var(--text-sm); line-height: 1.6; color: var(--clr-ink-soft); }
 .vmx-acct-id { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3); align-items: center; margin-bottom: var(--space-3); }
 .vmx-acct-id-body { display: grid; gap: 2px; min-width: 0; }
@@ -423,7 +444,6 @@
 .vmx-acct-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .vmx-acct-warn { padding: var(--space-3); border-radius: var(--r-sm); margin-bottom: var(--space-3); font-size: var(--text-sm); line-height: 1.6; background: color-mix(in srgb, var(--clr-rose) 12%, var(--clr-surface)); }
 .vmx-acct-warn ul { margin: 6px 0 0 16px; padding: 0; }
-.vmx-acct-danger { color: var(--clr-rose-text); border-color: var(--clr-rose); }
 .vmx-acct-banner {
   position: sticky; bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); z-index: var(--z-raised);
   padding: var(--space-3); border-radius: var(--r-sm); font-size: var(--text-sm); line-height: 1.55; color: var(--clr-ink);

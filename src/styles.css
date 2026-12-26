@@ -1803,12 +1803,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     --subject-cover-height: 116px;
   }
 }
+/* Inside the card's round corners: at its very edge the first percents of a course were cut off by the corner. */
 .vmx-subject-progress-bar {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
+  bottom: 8px;
+  left: var(--space-4);
+  right: var(--space-4);
+  height: 4px;
+  border-radius: var(--r-pill);
   background: var(--clr-surface-2);
   overflow: hidden;
   pointer-events: none;
@@ -1818,7 +1820,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   width: 100%;
   /* Scale, not width: two dozen cards growing by width laid the page out on
      every frame of a page change. --p is the 0-1 fill. */
-  transform: scaleX(var(--p, 0));
+  transform: scaleX(max(0.03, var(--p, 0)));
   transform-origin: left center;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -2042,19 +2044,23 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* Home: quests + daily goal folded into one row so the subject grid is not
    competing with a progress report for the first screen. */
-.vmx-home-extras { border-top: 1px solid var(--clr-border); }
+.vmx-home-extras { border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); padding: 0 var(--space-4); }
 .vmx-home-extras > summary {
   min-height: var(--touch-min);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   padding: var(--space-3) 0;
   cursor: pointer;
   font-weight: 600;
   font-size: 14px;
-  color: var(--clr-ink-soft);
+  color: var(--clr-ink);
 }
-.vmx-home-extras[open] > summary { color: var(--clr-ink); }
+.vmx-home-extras > summary > svg { color: var(--clr-sage-text); }
+.vmx-home-extras > summary > .vmx-turn { margin-left: auto; }
+/* An offer to install the app, which is often not there: then it takes no room either. */
+.vmx-install-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.vmx-install-row:empty { display: none; }
 @media (max-width: 640px) {
   .vmx-reading-tools select { font-size: 16px; }
 }
@@ -2327,9 +2333,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-timer { font-family: var(--vmx-sans); font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; padding: 6px 14px; border-radius: 999px; background: var(--clr-surface); border: 1px solid var(--clr-border); color: var(--clr-ink); box-shadow: var(--shadow-sm); }
 .vmx-timer.warn { background: var(--clr-rose); color: var(--clr-rose-on); border-color: var(--clr-rose); animation: pulse 1s infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
-/* A QR code is for another device: on the phone itself it cannot be scanned. */
-.vmx-about-qr { display: block; }
-@media (pointer: coarse) { .vmx-about-qr { display: none; } }
 .vmx-tts-note { margin: 0 0 12px; font-size: 14px; color: var(--clr-rose-text); }
 .vmx-exam-timeout-note { margin: -16px 0 16px; font-size: 14px; color: var(--clr-gold-text); }
 .vmx-progress-bar { height: 4px; background: var(--clr-surface-2); border-radius: 999px; overflow: hidden; margin-bottom: 28px; border: 1px solid var(--clr-border); }
@@ -5842,6 +5845,8 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-decide-toggle::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform var(--dur-fast) var(--ease-out); }
 .vmx-decide-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(-135deg); }
 .vmx-decide-toggle:hover { border-color: var(--clr-ink); }
+.vmx-decide-toggle.is-quiet { align-self: center; margin-block: -10px; padding: 0 var(--space-1); border-color: transparent; }
+.vmx-decide-toggle.is-quiet:hover { color: var(--clr-sage-text); }
 .vmx-decide-toggle:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: 2px; }
 .vmx-decide-region { margin-top: var(--space-3); }
 .vmx-decide-reset { margin-left: var(--space-2); vertical-align: middle; }
@@ -6126,19 +6131,39 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   .vmx-mode-grid { grid-template-columns: 1fr; }
 }
 /* Home's first practice mode (decide.js, home.mode): a lone card takes the
-   whole row, its reason sits right under it, and โหมดอื่น is a chip under that. */
-.vmx-mode-grid.vmx-mode-first { margin-bottom: 0; }
-.vmx-mode-grid.vmx-mode-first[data-count="1"] { grid-template-columns: 1fr; }
-.vmx-mode-first + .vmx-decide-toggle { margin-top: var(--space-3); }
-/* The whole row, also beside the card of due reviews: a ring, a name and a button do not fit half a phone. */
+   whole row, its reason sits right under it, and โหมดอื่น stands on the line of the section's name. */
+.vmx-mode-grid.vmx-mode-first { margin-bottom: 0; grid-template-columns: 1fr; }
+/* A first mode is a row: its picture, what it is, and the mark that starts it. Two of them stand one under the other on a
+   phone and side by side on a desk, so neither leaves a hole beside it. */
+.vmx-mode-first .vmx-mode-card { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.vmx-mode-first .vmx-mode-card:not(.is-weak) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px var(--space-4); }
+.vmx-mode-first .vmx-mode-card:not(.is-weak) .icon { grid-row: 1 / 3; width: 48px; height: 48px; border-radius: 50%; }
+.vmx-mode-first .vmx-mode-card .title { align-self: end; }
+.vmx-mode-first .vmx-mode-card .sub { align-self: start; }
+.vmx-mode-first .vmx-mode-card .badge { display: none; }
+.vmx-mode-first .vmx-mode-card .vmx-mode-go { grid-area: 1 / 3 / 3 / 4; }
+@media (min-width: 641px) {
+  .vmx-mode-grid.vmx-mode-first[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vmx-mode-first .vmx-mode-card.is-weak { grid-column: auto; }
+}
 .vmx-mode-card.is-weak { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: var(--space-4); }
 .vmx-mode-card.is-weak b { font-size: 16px; font-variant-numeric: tabular-nums; }
 .vmx-weak-copy { flex: 1 1 auto; display: grid; gap: 2px; min-width: 0; }
-.vmx-weak-go { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--clr-sage); color: var(--clr-sage-on); }
+.vmx-mode-go { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--clr-sage); color: var(--clr-sage-on); }
+.vmx-mode-card:not(.is-weak) > .vmx-mode-go { display: none; }
+.vmx-mode-first .vmx-mode-card > .vmx-mode-go { display: grid; }
 
 /* ── วันนี้ panel: rows at the touch floor, Thai in the page's face ──── */
 .vmx-vitals-row { min-height: var(--touch-min); }
 .vmx-vitals-row-meta { font-family: var(--vmx-sans); font-size: var(--text-sm); }
+/* The question of the day: two lines high from the first draw on, whatever its facts bring later. */
+.vmx-daily .vmx-vitals-row { gap: var(--space-3); min-height: 60px; }
+.vmx-daily-copy { flex: 1 1 auto; min-width: 0; display: grid; }
+.vmx-daily-copy strong { display: flex; align-items: center; gap: 4px; font-weight: 600; }
+.vmx-daily-copy small { font-size: var(--text-sm); color: var(--clr-ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.6; }
+.vmx-daily [data-done] strong { color: var(--clr-right-text); }
+.vmx-daily-facts { flex: none; display: grid; justify-items: end; font-size: var(--text-sm); color: var(--clr-ink-soft); }
+.vmx-daily-facts .is-run { color: var(--clr-gold-text); }
 .vmx-vitals-panel-date { font-size: var(--text-sm); font-weight: 500; color: var(--clr-ink-soft); }
 .vmx-vitals-mochi { display: none; }
 @media (max-width: 640px) {

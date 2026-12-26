@@ -63,6 +63,8 @@ async function visit(as, scheme, options) {
   await VISITS.vetmock.open(context, { origin: site.base, as, look: 'plain', now: NOW, account });
   await extra?.route?.(context);
   await context.route(/\/rest\/v1\/(profiles|rpc\/ensure_profile)/, (route) => route.fulfill({ json: /pgrst\.object/.test(route.request().headers().accept || '') || route.request().method() === 'POST' ? PROFILE : [PROFILE] }));
+  // The finished set is taken in, as the server does: without a receipt the results screen says it is still waiting.
+  await context.route('**/api/exam-result', (route) => route.fulfill({ json: { ok: true, id: route.request().postDataJSON().id } }));
   const page = await context.newPage();
   await page.clock.setFixedTime(NOW);
   // The same dice each time, so the same questions come up.
@@ -97,7 +99,9 @@ if (ONLY.includes('skulls')) {
 
 // Sits a timed set of ten on the phone, answering from the bank's own key; two of the ten go wrong.
 const squeeze = (text) => String(text).replace(/\s+/g, '');
-const KEY = new Map(BANK.map((q) => [squeeze(q.q), squeeze(q.options[q.answer])]));
+const YEAR = BANK.concat((await Promise.all(readdirSync(DATA).filter((f) => /^questions-vca.*\.js$/.test(f)).map((f) => import(pathToFileURL(path.join(DATA, f)).href))))
+  .flatMap((module) => Object.values(module).filter(Array.isArray).flat()).filter((q) => q?.id && Array.isArray(q.options) && Number.isInteger(q.answer)));
+const KEY = new Map(YEAR.map((q) => [squeeze(q.q), squeeze(q.options[q.answer])]));
 async function sit(page, until) {
   await page.goto(`${site.base}/`);
   await page.getByRole('button', { name: 'โหมดสอบ' }).first().click();
@@ -110,6 +114,7 @@ async function sit(page, until) {
   for (let i = 0; i < 10; i += 1) {
     const text = squeeze(await card.innerText());
     const right = [...KEY].find(([q]) => text.includes(q))?.[1];
+    if (!right) console.warn(`question ${i + 1}: not found in the bank, answered blind: ${text.slice(0, 80)}`);
     const options = card.getByRole('button').or(card.getByRole('radio')).filter({ visible: true, hasText: /^\s*([A-E]|ถูก|ผิด)/ });
     const at = Math.max(0, (await options.allInnerTexts()).findIndex((t) => right && squeeze(t).endsWith(right)));
     const count = await options.count(); // a matching question has none, and is left blank
