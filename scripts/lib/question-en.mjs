@@ -93,3 +93,11 @@ export function englishFrom(q, w) {
   }
   return en;
 }
+
+/** The page's list of course files (src/lib/question-language.js) with this course in it: a file it does not name is never fetched. */
+export function withCourse(source, course) {
+  if (source.includes(`'../data/question-en/${course}.js'`)) return source;
+  const open = source.indexOf('export const FILES = {'); const end = source.indexOf('\n};', open);
+  if (open < 0 || end < 0) throw new Error('question-language.js no longer holds its list FILES');
+  return `${source.slice(0, end)}\n  ${/^[a-z_]\w*$/i.test(course) ? course : `'${course}'`}: () => import('../data/question-en/${course}.js'),${source.slice(end)}`;
+}

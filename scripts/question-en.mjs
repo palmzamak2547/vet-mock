@@ -6,7 +6,7 @@
 //   node scripts/question-en.mjs print <course> [from-to]    the questions still without it, as a sheet to write from
 //   node scripts/question-en.mjs write <course> <file>...    checks the written sheets and puts them in
 //                                                            src/data/question-en/<course>.js
-//   node scripts/question-en.mjs auto <course> [--go]        the same through a model, which costs money: without --go it
+//   node scripts/question-en.mjs auto <course>...|all [--go] the same through a model, which costs money: without --go it
 //                                                            only counts. A question whose meaning moved is held
 // A sheet names each question and then its fields, each opened by @:
 //   #202275
@@ -17,12 +17,13 @@
 // The checks are scripts/lib/question-en.mjs, the same the unit test runs.
 // ============================================================
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { englishFrom, faults, read, sheet, sourceHash, thaiFields } from './lib/question-en.mjs';
+import { englishFrom, faults, read, sheet, sourceHash, thaiFields, withCourse } from './lib/question-en.mjs';
 import { READER, WRITER, batches, translate } from './lib/question-en-auto.mjs';
 
 const root = new URL('../', import.meta.url);
 const fileOf = (course) => new URL(`src/data/question-en/${course}.js`, root);
 const SOURCES = new URL('src/data/question-en/sources.json', root);
+const LIST = new URL('src/lib/question-language.js', root);
 const HEAD = '// The English of this course\'s questions, by question id. Written with scripts/question-en.mjs, which checks it.\n';
 
 const bankOf = async () => { const m = await import('../src/data/questions.js'); await m.loadQB(); return Array.isArray(m.QB) ? m.QB : Object.values(m.QB).flat(); };
@@ -35,6 +36,7 @@ async function save(course, entries, byId) {
   for (const id of Object.keys(entries)) mine[id] = sourceHash(byId.get(id));
   const ids = Object.keys(en).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
   writeFileSync(fileOf(course), `${HEAD}export default {\n${ids.map((id) => `  ${JSON.stringify(id)}: ${JSON.stringify(en[id])},`).join('\n')}\n};\n`);
+  const list = readFileSync(LIST, 'utf8'); const named = withCourse(list, course); if (named !== list) writeFileSync(LIST, named);
   sources[course] = Object.fromEntries(ids.filter((id) => mine[id]).map((id) => [id, mine[id]]));
   writeFileSync(SOURCES, `${JSON.stringify(sources, null, 1)}\n`);
   return ids.length;
@@ -114,5 +116,10 @@ if (cmd === 'status') {
   console.log(`${course}: ${Object.keys(entries).length} put in, ${refused} refused, ${all} in all`);
   process.exitCode = refused ? 1 : 0;
 } else if (cmd === 'auto') {
-  await auto(course, rest);
-} else console.log('question-en.mjs status | print <course> [from-to] | write <course> <file>... | auto <course> [--limit=8] [--go]');
+  const flags = rest.filter((a) => a.startsWith('--')); let courses = [course, ...rest.filter((a) => !a.startsWith('--'))];
+  const known = [...new Set(bank.map((q) => q.subject))]; const open = (id) => bank.filter((q) => q.subject === id && thaiFields(q).length).length;
+  if (course === 'all') courses = known.filter(open).sort((a, b) => open(a) - open(b)); // the small ones first: more courses are whole sooner
+  const strange = courses.filter((id) => !known.includes(id));
+  if (strange.length) throw new Error(`no such course: ${strange.join(', ')} (status lists them)`);
+  for (const id of courses) await auto(id, flags);
+} else console.log('question-en.mjs status | print <course> [from-to] | write <course> <file>... | auto <course>...|all [--limit=8] [--go]');

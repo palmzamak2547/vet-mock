@@ -2,7 +2,9 @@
 // Nothing here asks a model: the two readers are stand-ins.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { batches, translate } from '../../scripts/lib/question-en-auto.mjs';
+import { withCourse } from '../../scripts/lib/question-en.mjs';
 
 const question = (id, extra = {}) => ({ id, subject: 'x', type: 'mcq', q: `ข้อ ${id} ให้ยา 20 mg/kg กี่วัน`, options: ['5 วัน', '7 วัน'], answer: 1, explain: 'ให้ 7 วัน\n- ยา 20 mg/kg', ...extra });
 const good = (id) => `#${id}\n@q Question ${id}: 20 mg/kg is given for how many days?\n@A 5 days\n@B 7 days\n@explain Give it for 7 days\n- The drug at 20 mg/kg`;
@@ -49,4 +51,23 @@ test('without a second reading nothing goes in', async () => {
   const { put, held } = await translate([question(1)], { write: async () => good(1), compare: async () => null });
   assert.deepEqual(put, {});
   assert.deepEqual(held, [{ id: '1', why: 'no second reading' }]);
+});
+
+test('a course written for the first time gets its line in the list the page fetches from', () => {
+  const list = readFileSync(new URL('../../src/lib/question-language.js', import.meta.url), 'utf8');
+  assert.equal(withCourse(list, 'com1'), list, 'one that is there stays as it is');
+  const next = withCourse(list, 'never-seen');
+  assert.match(next, /\n  'never-seen': \(\) => import\('\.\.\/data\/question-en\/never-seen\.js'\),\n\};/);
+  assert.equal(next.replace(/\n  'never-seen'.*/, ''), list, 'and nothing else changes');
+  assert.match(withCourse(list, 'com9'), /\n  com9: /);
+  assert.throws(() => withCourse('nothing here', 'com9'), /no longer holds its list/);
+});
+
+test('only a person starts the workflow that pays, and what it makes waits as a draft', () => {
+  const wf = readFileSync(new URL('../../.github/workflows/question-english.yml', import.meta.url), 'utf8');
+  assert.match(wf, /\non:\n  workflow_dispatch:\n    inputs:/);
+  assert.doesNotMatch(wf, /^  (push|schedule|pull_request|workflow_run):/m);
+  assert.match(wf, /gh pr create --draft --base main/);
+  assert.match(wf, /default: '8'/, 'a first press tries eight questions');
+  assert.doesNotMatch(wf.match(/run: \|[\s\S]*?question-en\.mjs auto.*/)[0], /\$\{\{/, 'what is typed into the form reaches the shell as a variable, never as code');
 });

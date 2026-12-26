@@ -1,0 +1,77 @@
+# ============================================================
+# Question English: the bank put into English, started by a person
+# ============================================================
+# Actions, "Question English", Run workflow: works from a phone as well. It costs money, so nothing
+# starts it but a person, and it needs the repository secret DEEPSEEK_API_KEY.
+#
+# scripts/question-en.mjs auto does the work: every question is checked, read a second time against the
+# Thai, and held back when its meaning moved. Try a course with `limit` 8 first; the log says what it cost.
+# What passed goes to a branch of its own with a draft pull request. The bot's own pull request starts no
+# checks: marking it ready does, so nothing reaches students before a person has looked at it.
+name: Question English
+
+on:
+  workflow_dispatch:
+    inputs:
+      courses:
+        description: 'A course (vet-pharm-2), several with spaces between, or all'
+        required: true
+        default: 'vet-pharm-2'
+      limit:
+        description: 'Questions a course at most (0: all of them)'
+        required: true
+        default: '8'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: question-english
+  cancel-in-progress: false
+
+jobs:
+  translate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci --no-audit --no-fund
+      - name: Put the questions into English
+        id: work
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          COURSES: ${{ inputs.courses }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DEEPSEEK_API_KEY" ]; then echo "::error title=no key::Add the repository secret DEEPSEEK_API_KEY first (Settings, Secrets and variables, Actions)."; exit 1; fi
+          [[ "$LIMIT" =~ ^[0-9]+$ ]] || { echo "::error::limit is a number"; exit 1; }
+          read -ra courses <<< "$COURSES"
+          node scripts/question-en.mjs auto "${courses[@]}" --limit="$LIMIT" --at-once=12 --go | tee english.log
+      # Also when it stopped half way: each group is saved as it passes, and paid for.
+      - name: Open a draft with what passed
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain -- src/data/question-en src/lib/question-language.js)" ]; then echo "Nothing passed, nothing to open."; exit 0; fi
+          branch="content/question-english-${GITHUB_RUN_ID}"
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -b "$branch"; git add src/data/question-en src/lib/question-language.js
+          git commit -m "Put more questions into English"; git push origin "$branch"
+          { echo 'Written with `node scripts/question-en.mjs auto`, checked and read a second time against the Thai. Not read by faculty.'; echo; echo '```'; tail -40 english.log 2>/dev/null || true; echo '```'; echo; echo 'Give it a release file, look at a few questions, then mark it ready: that starts the checks.'; } > body.md
+          gh pr create --draft --base main --head "$branch" --title "Put more questions into English" --body-file body.md
+      - name: Keep the held questions for a person
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: held-questions
+          path: work/question-en/
+          if-no-files-found: ignore
+          retention-days: 30
