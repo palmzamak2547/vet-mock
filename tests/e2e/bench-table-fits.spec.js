@@ -78,3 +78,30 @@ for (const [width, height, screens] of [[1133, 687, 4], [480, 960, 4]]) {
     await expect(title).toHaveText(name, { timeout: 20000 });
   });
 }
+
+// The page chose the first part with a question left and kept that nowhere: with its questions answered, a
+// reload chose again and opened the next part.
+test('a part the page opened by itself is still open after its questions are answered and the page reloaded', async ({ page }) => {
+  await page.setViewportSize({ width: 480, height: 960 });
+  await page.goto('/app/bench');
+  const title = page.locator('.vmx-lesson__sectiontitle');
+  await expect(title).toBeVisible({ timeout: 20000 });
+  const name = await title.textContent();
+  const checks = page.locator('.vmx-check');
+  const count = await checks.count();
+  expect(count).toBeGreaterThan(0);
+  for (let c = 0; c < count; c++) {
+    const check = checks.nth(c);
+    const options = await check.locator('.vmx-check__option').count();
+    for (let i = 0; i < options; i++) {
+      await check.locator('.vmx-check__option').nth(i).click();
+      await expect(check.locator('.vmx-check__why')).toBeVisible();
+      if (await check.locator('.vmx-check__why.is-right').count()) break;
+      await check.locator('.vmx-check__why button').click();
+      await expect(check.locator('.vmx-check__why')).toHaveCount(0);
+    }
+    await expect(check.locator('.vmx-check__why.is-right')).toBeVisible();
+  }
+  await page.reload();
+  await expect(title).toHaveText(name, { timeout: 20000 });
+});

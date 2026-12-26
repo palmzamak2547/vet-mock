@@ -263,6 +263,9 @@ export default function BenchView({ goHome }) {
   const [listOpen, setListOpen] = useState(false);
   const [first] = useState(() => sections.find((s) => s.checks.some((c) => !cleared.has(c.id))) || sections[0]);
   const part = sections.find((s) => s.id === partId) || first;
+  // The part the page chose is kept with the entry as well: once its questions are answered, `first` would name
+  // the next one, and a reload would open that part at this part's place.
+  useEffect(() => { if (!partId) setPartId(first.id); }, [partId, setPartId, first]);
   const at = sections.indexOf(part);
   const before = sections[at - 1];
   const after = sections[at + 1];
