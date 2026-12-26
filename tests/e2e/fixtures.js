@@ -137,6 +137,18 @@ export async function openAdjust(page) {
 }
 
 /** Home's practice modes: the first is shown, the rest wait under โหมดอื่น. */
+/** Go to the next question without answering this one. A written question left blank asks first, so a walk over a random set must answer that. */
+export async function passQuestion(page) {
+  const before = await page.locator('.vmx-qtext').innerText();
+  await page.waitForTimeout(150); // a second move within 120 ms of the first is taken for a double tap (useExamSession.js)
+  await page.locator('.vmx-exam-next').click();
+  const skip = page.getByRole('button', { name: 'ข้ามไปข้อถัดไป', exact: true });
+  await expect(async () => {
+    if (await skip.isVisible()) await skip.click({ timeout: 1_000 });
+    await expect(page.locator('.vmx-qtext')).not.toHaveText(before, { timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
+}
+
 export async function openHomeModes(page) {
   await openDisclosure(page, 'โหมดอื่น');
 }

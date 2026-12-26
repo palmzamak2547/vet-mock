@@ -35,7 +35,7 @@ Each of these cost a red run or a wrong conclusion in December 2026.
 - When a test holds back a file the page asks for before its load event, use `page.goto(url, { waitUntil: 'commit' })`.
 - A goto waits for the page's own files however long they take, and 4 s longer for another host's (Google Fonts): `tests/e2e/outside-hosts.js`. A test must never need another host to answer.
 - A spec that opens a page of a year seeds `vmx-selected-year`, `vmx-seen-landing` and `vmx-consent` in `page.addInitScript`. `vmx-lang` holds JSON: `JSON.stringify('en')`.
-- `/?qset=…` (`encodeQuizSet`) opens an exam straight away. The exam ignores a second move within 120 ms: leave 300 ms between two taps on "next".
+- `/?qset=…` (`encodeQuizSet`) opens an exam straight away. The exam ignores a second move within 120 ms: leave 300 ms between two taps on "next". A walk over a random set goes on with `passQuestion(page)` (`fixtures.js`): a written question left blank asks first.
 - Thai on screen is split into spans, so look for a short piece of it. Test titles are fixed text, never a value of the run. A text read from the page to compare with later is read once the page has its own words, not the ones it shows while loading.
 - Linux WebKit draws no backdrop blur and breaks lines inside Thai words. Neither is a bug of ours, and neither is proof about an iPhone.
 - When a round is red, let the other jobs finish before the next push: one push then answers all of them.
