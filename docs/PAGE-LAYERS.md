@@ -33,7 +33,8 @@ there. `pages.json` is written last: a folder that has it is whole.
 | A page of the app | `usePageLayers()` once, then `<PagePicture sha16 page ready />`; `sharp` where it stands wide enough to be read |
 | The reader, while the file is on its way | `src/components/OpeningPage.jsx`: the page it will open at |
 | Any other browser code | `pagePicture(sha16, page, 'small' or 'full')`, `documentPages(sha16)` in `src/lib/page-layers.js` |
-| A function, the assistant | `pagePictureUrl`, `pageLines`, `pageRecord` in `api/_lib/page-layers.js` |
+| A function, the assistant | `pagesOnHand`, `pagePictureUrl`, `pageLines`, `pageRecord` in `api/_lib/page-layers.js` |
+| An answer of VetMock AI | `api/_lib/ai/library.js` puts `picture` on a source and on a file, for a member's session only |
 
 A page without its layers, a visitor outside the wall and a device offline all get the same answer: no picture, and
 the words stand as they always did. No caller needs a case for it.
@@ -62,5 +63,5 @@ disk and says what the rest would weigh, before anything is sent.
 ## Not done yet
 
 - The pictures are not in the folder yet: `run` needs the R2 token, which only the owner's machine has.
-- The assistant can name a page and quote it; showing its picture in the answer comes next.
+- The assistant shows a slide beside its source. Reading the picture itself, for a slide that is all figure, comes next.
 - Word, PowerPoint and image files on the shelf have no pages of their own. They need turning into PDF first.

@@ -27,6 +27,23 @@ async function read(path, as, { env = process.env, fetchImpl = fetch } = {}) {
 /** The documents that have their pages: the first 8 characters of each hash, end to end. */
 export const pageDirectory = (opts) => read('have.txt', 'text', opts);
 
+// Kept for ten minutes by the instance: an answer asks for it beside the library's own search, and never waits long.
+const KEEP_MS = 10 * 60_000;
+let kept = { base: null, at: 0, list: null };
+export const forgetPageDirectory = () => { kept = { base: null, at: 0, list: null }; };
+
+/** Which documents have their pages, as a Set; what is not known within `waitMs` is an empty one. */
+export async function pagesOnHand({ env = process.env, fetchImpl = fetch, waitMs = 500, now = Date.now() } = {}) {
+  const base = layersBase(env);
+  if (!base) return new Set();
+  if (kept.base === base && now - kept.at < KEEP_MS) return kept.list;
+  let timer;
+  const text = await Promise.race([pageDirectory({ env, fetchImpl }), new Promise((r) => { timer = setTimeout(r, waitMs, undefined); })]).finally(() => clearTimeout(timer));
+  const list = new Set(/^([0-9a-f]{8})+\s*$/.test(text || '') ? text.match(/[0-9a-f]{8}/g) : []);
+  if (text !== undefined) kept = { base, at: now, list };   // a folder with no list yet is not asked about at every answer
+  return list;
+}
+
 /** The size of each page and the boxes of its figures: { v, n, p: [[w, h, figures, clean]] }. */
 export const pageRecord = (sha16, opts) => (SHA.test(String(sha16)) ? read(`${sha16}/pages.json`, 'json', opts) : Promise.resolve(null));
 

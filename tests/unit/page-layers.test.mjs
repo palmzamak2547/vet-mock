@@ -109,3 +109,12 @@ test('the picture answer evidence shows and the picture of the page are one file
   assert.match(evidence, new RegExp(`^QUALITY = ${quality}\\b`, 'm'));
   assert.match(layers, /text_status is distinct from 'pii_held'/, 'a document held for personal data is never drawn');
 });
+
+test('both sites that draw a page are allowed to by their own policy', () => {
+  for (const file of ['../../vercel.json', '../../ai/vercel.json']) {
+    const site = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
+    const policy = site.headers.find((h) => h.source === '/(.*)').headers.find((h) => h.key === 'Content-Security-Policy').value;
+    const images = policy.match(/img-src ([^;]*)/)[1].split(' ');
+    assert.ok(images.includes('https:') || images.includes('https://slides.vetmock.com'), `${file}: ${images.join(' ')}`);
+  }
+});
