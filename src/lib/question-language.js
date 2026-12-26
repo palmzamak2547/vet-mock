@@ -30,6 +30,7 @@ export const FILES = {
   surg1: () => import('../data/question-en/surg1.js'),
   surg2: () => import('../data/question-en/surg2.js'),
   surg3: () => import('../data/question-en/surg3.js'),
+  'swine-herd': () => import('../data/question-en/swine-herd.js'),
   'swine-repro': () => import('../data/question-en/swine-repro.js'),
   'vet-dev-anat': () => import('../data/question-en/vet-dev-anat.js'),
   'vet-imaging': () => import('../data/question-en/vet-imaging.js'),

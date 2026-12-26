@@ -47,6 +47,7 @@ export const QUESTION_MEDIA_SIZES = {
   "/figures/questions/q207544.webp": [1393, 662],
   "/figures/questions/q25.webp": [840, 640],
   "/figures/questions/q27.webp": [840, 640],
+  "/figures/questions/q60.webp": [744, 530],
   "/figures/questions/vet-juris-218723.webp": [719, 482],
   "/images/practrum/dystocia/grid-A-L.webp": [1200, 1424],
   "/images/repro-us/q10.webp": [720, 420],

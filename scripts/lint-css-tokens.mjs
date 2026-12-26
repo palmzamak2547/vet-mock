@@ -35,7 +35,7 @@ const TOKEN_DEFINITIONS = [
   'src/styles-heatmap.css', 'src/styles-summary.css', 'src/styles-wrap.css', 'src/styles-pdf-ink.css',
   'src/styles-scope.css', 'src/styles-note-list.css', 'src/styles-wiki-map.css', 'src/styles-charts.css', 'src/styles-vetcalc.css', 'src/styles-contribute.css', 'src/styles-panic.css',
   'src/styles-film.css', 'src/styles-film-desk.css', 'src/styles-topic.css', 'src/styles-atlas.css',
-  'src/styles-drills.css',
+  'src/styles-drills.css', 'src/styles-pictures.css',
 ];
 
 function definedTokens() {

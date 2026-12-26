@@ -24,6 +24,8 @@ import NavIcon, { CloseButton } from './NavIcon.jsx';
 import SourceMark from './SourceMark.jsx';
 import '../styles-wiki-article.css';
 
+// Drawn only inside an article, so the list of articles does not carry it.
+export { default as SlideFigures } from './SlideFigures.jsx';
 // The article's numbering and history, for KnowledgeView: they live with the sources, not with the index.
 export { articleCitations, citationRest, citationText, reviewHistory } from '../lib/vetwiki/cite.js';
 

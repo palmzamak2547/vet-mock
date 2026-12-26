@@ -110,7 +110,7 @@ export function navItemsFor(surface) {
  *  file's owner moves them, so Home has one policy and not three. */
 export const HOME_MENU_HIDDEN = Object.freeze(['faculty', 'scores', 'pomodoro', 'offline-game']);
 export const HOME_MENU_ADMIN_ONLY = Object.freeze(['ig-cards']);
-export const HOME_MENU_GROUP = Object.freeze({ atlas: 'tools' });
+export const HOME_MENU_GROUP = Object.freeze({ atlas: 'tools', tissues: 'tools' });
 
 export function homeMenuGroup(feature) {
   return HOME_MENU_GROUP[feature?.id] || feature?.category;
@@ -151,6 +151,7 @@ export const FEATURE_LINE_ICON = Object.freeze({
   library: 'files',
   vetwiki: 'wiki',
   atlas: 'atlas',
+  tissues: 'scan',
   bench: 'target',
   notes: 'note',
   'external-docs': 'files',

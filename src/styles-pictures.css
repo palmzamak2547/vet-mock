@@ -1,0 +1,90 @@
+/* Pictures one looks into: the stage under the hand (PictureStage), the room round it (PictureRoom), the tissue
+   library (TissuesView) and its naming round (TissueDrill). The frame and the answers are in styles-drills.css. */
+.vmx-pic { position: relative; min-height: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--clr-surface-2); }
+.vmx-pic-stage {
+  --film-k: 1;
+  position: relative; width: 100%; height: 100%; overflow: hidden; contain: strict; cursor: grab;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.vmx-pic-stage[data-held] { cursor: grabbing; }
+.vmx-pic-stage:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: -5px; }
+.vmx-pic-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.vmx-pic-stage[data-held] > .vmx-pic-layer { will-change: transform; }
+.vmx-pic-layer > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.vmx-pic-lost { position: absolute; inset: auto 0 var(--space-4); display: grid; justify-items: center; gap: var(--space-2); }
+.vmx-pic-lost span { padding: 2px var(--space-3); border-radius: var(--r-pill); background: var(--clr-surface); }
+.vmx-pic-whole, .vmx-pic-turn {
+  position: absolute; display: grid; place-items: center; width: var(--touch-min); height: var(--touch-min); padding: 0;
+  border: 1px solid var(--clr-border); border-radius: 50%; color: var(--clr-ink); background: var(--clr-surface); cursor: pointer;
+}
+.vmx-pic-whole { right: var(--space-2); bottom: var(--space-2); visibility: hidden; }
+.vmx-pic-stage[data-near] ~ .vmx-pic-whole { visibility: visible; }
+.vmx-pic-turn { top: calc(50% - var(--touch-min) / 2); }
+.vmx-pic-turn.is-back { left: var(--space-2); }
+.vmx-pic-turn.is-on { right: var(--space-2); }
+.vmx-pic-turn.is-on svg { transform: scaleX(-1); }
+.vmx-pic-turn:disabled, .vmx-pic-stage[data-near] ~ .vmx-pic-turn { visibility: hidden; }
+
+/* One height for every picture of a room, so the words under it stay where they are from picture to picture. */
+.vmx-pic-room > .vmx-pic { height: clamp(200px, min(62vw, 46dvh), 460px); }
+.vmx-pic-room .vmx-drill-ask h3[lang] { font-weight: 600; }
+.vmx-pic-see { line-height: 1.7; }
+.vmx-pic-facts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-sm); }
+.vmx-pic-facts div { display: flex; gap: var(--space-2); }
+.vmx-pic-facts dt { color: var(--clr-ink-soft); }
+.vmx-pic-facts dd { margin: 0; font-weight: 600; }
+.vmx-pic-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: var(--space-2); }
+.vmx-pic-strip button { display: block; width: 100%; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: var(--r-sm); background: var(--clr-surface-2); cursor: pointer; }
+.vmx-pic-strip [aria-current] { border-color: var(--clr-ink); }
+.vmx-pic-strip img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.vmx-pic-door { justify-self: start; }
+
+/* ─── The wall ─── */
+.vmx-tis { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.vmx-tis-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); }
+.vmx-tis-head :is(h1, p) { margin: 0; }
+.vmx-tis-head p { color: var(--clr-ink-soft); }
+.vmx-tis-play {
+  display: flex; flex: 1 1 300px; align-items: center; gap: var(--space-3); min-height: 76px; padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--clr-border); border-radius: var(--r-lg); color: inherit; background: var(--clr-surface); font: inherit; text-align: start; cursor: pointer;
+}
+.vmx-tis-play > span:last-child { display: grid; line-height: 1.5; }
+.vmx-tis-play strong { font-size: var(--text-lg); font-weight: 600; }
+.vmx-tis-play > span:last-child > span { font-size: var(--text-sm); color: var(--clr-ink-soft); }
+.vmx-tis-find { position: relative; display: block; }
+.vmx-tis-find svg { position: absolute; left: 14px; top: calc(50% - 10px); color: var(--clr-ink-soft); pointer-events: none; }
+.vmx-tis-find input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 var(--space-4) 0 44px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); color: var(--clr-ink); background: var(--clr-surface); font: inherit; font-size: var(--text-md); }
+.vmx-tis-groups { position: relative; display: flex; gap: var(--space-2); margin-inline: calc(-1 * var(--space-4)); padding: 2px var(--space-4); overflow-x: auto; scrollbar-width: none; }
+.vmx-tis-groups::-webkit-scrollbar { display: none; }
+.vmx-tis-groups button { flex: none; min-height: var(--touch-min); padding: 0 var(--space-4); border: 1px solid var(--clr-border); border-radius: var(--r-pill); color: inherit; background: var(--clr-surface); font: inherit; white-space: nowrap; cursor: pointer; }
+.vmx-tis-groups [aria-pressed="true"] { border-color: var(--clr-ink); color: var(--clr-bg); background: var(--clr-ink); }
+.vmx-tis section { display: grid; gap: var(--space-3); }
+.vmx-tis h2 { margin: var(--space-2) 0 0; font-size: var(--text-lg); }
+.vmx-tis-wall, .vmx-tis-played { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(104px, 30%), 1fr)); gap: var(--space-4) var(--space-3); margin: 0; padding: 0; list-style: none; }
+:is(.vmx-tis-wall, .vmx-tis-played) button { position: relative; display: grid; align-content: start; width: 100%; padding: 0; border: 0; color: inherit; background: none; font: inherit; font-size: var(--text-sm); line-height: 1.45; text-align: start; cursor: pointer; }
+/* A lab photograph has the bars of the slide viewer along its edges: the tile shows the middle of it. */
+.vmx-tis-frame { display: block; margin-bottom: 6px; overflow: hidden; border-radius: var(--r-md); background: var(--clr-surface-2); }
+.vmx-tis-frame img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transform: scale(1.22); }
+:is(.vmx-tis-wall, .vmx-tis-played) strong { font-weight: 600; overflow-wrap: anywhere; }
+:is(.vmx-tis-wall, .vmx-tis-played) :is(em, span[lang]) { font-style: normal; color: var(--clr-ink-soft); overflow-wrap: anywhere; }
+:is(.vmx-tis-wall, .vmx-tis-played) button:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 3px; border-radius: var(--r-md); }
+.vmx-tis-many, .vmx-tis-known, .vmx-tis-played .is-known, .vmx-tis-played .is-missed {
+  position: absolute; top: 6px; display: grid; place-items: center; min-width: 26px; height: 26px; box-sizing: border-box; border: 1px solid var(--clr-border); border-radius: var(--r-pill); color: var(--clr-ink); background: var(--clr-surface); font-weight: 600; line-height: 1;
+}
+.vmx-tis-many { left: 6px; }
+.vmx-tis-known, .vmx-tis-played :is(.is-known, .is-missed) { right: 6px; }
+.vmx-tis-known, .vmx-tis-played .is-known { color: var(--clr-right-text); background: var(--clr-right-soft); }
+.vmx-tis-played .is-missed { color: var(--clr-rose-soft-text); background: var(--clr-rose-soft); }
+.vmx-tis-none { margin: 0; color: var(--clr-ink-soft); }
+.vmx-tis-why { display: grid; gap: var(--space-3); }
+.vmx-tis-done { max-width: 760px; margin-inline: auto; }
+
+@media (min-width: 760px) {
+  .vmx-tis-play { flex: 0 1 340px; }
+  .vmx-tis-wall { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
+  .vmx-tis-played { grid-template-columns: repeat(5, 1fr); }
+  .vmx-tis-groups { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; overflow: visible; }
+  .vmx-pic-room > .vmx-pic { height: calc(100dvh - 60px - 2 * var(--space-4) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+}
+@media (max-height: 460px) and (orientation: landscape) and (max-width: 759px) { .vmx-pic-room > .vmx-pic { height: calc(100dvh - 92px); } }
+@media (hover: hover) { .vmx-tis-play:hover, .vmx-tis-groups button:hover { border-color: var(--clr-ink-soft); } :is(.vmx-tis-wall, .vmx-tis-played) button:hover strong { text-decoration: underline; text-underline-offset: 3px; } }

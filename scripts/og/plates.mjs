@@ -48,6 +48,7 @@ export const PLATES = {
   faculty: { kicker: 'อาจารย์ผู้สอน', palette: 'clay' },
   'account-settings': { kicker: 'บัญชี', palette: 'night' },
   'connect-apps': { kicker: 'เชื่อมแอป', palette: 'ochre' },
+  tissues: { kicker: 'คลังภาพเนื้อเยื่อ', palette: 'rose' },
   'offline-game': { kicker: 'พักใจ', palette: 'rose' },
   mochi: { kicker: 'พักใจ', palette: 'rose' },
   pomodoro: { kicker: 'จับเวลาโฟกัส', palette: 'rose' },
@@ -485,3 +486,5 @@ export const ART = {
 
 // The keys of the account cover, in another colour: the page that opens other apps.
 ART['connect-apps'] = ART['account-settings'];
+// Hooke's microscope, for the pictures seen through one.
+ART.tissues = ART['review-queue'];

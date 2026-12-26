@@ -7,7 +7,8 @@ const mixed = (list, random) => {
   return out;
 };
 
-/** `only`: the ids to ask, for a round of what was missed. */
+/** `only`: the ids to ask, for a round of what was missed. A plate with `rivals(id)` says itself which names may stand
+    beside a part, the likeliest first. */
 export function startRound(plate, { only, random = Math.random } = {}) {
   const ids = plate.parts.map((part) => part.id).filter((id) => !only || only.includes(id));
   return ask({ size: ids.length, queue: mixed(ids, random), right: [], missed: [], picked: null, options: [] }, plate, random);
@@ -16,7 +17,7 @@ export function startRound(plate, { only, random = Math.random } = {}) {
 function ask(round, plate, random) {
   const [id] = round.queue;
   if (!id) return { ...round, picked: null, options: [] };
-  const others = mixed(plate.parts.map((part) => part.id).filter((other) => other !== id), random).slice(0, 3);
+  const others = (plate.rivals ? plate.rivals(id, random) : mixed(plate.parts.map((part) => part.id).filter((other) => other !== id), random)).slice(0, 3);
   return { ...round, picked: null, options: mixed([id, ...others], random) };
 }
 

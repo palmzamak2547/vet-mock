@@ -59,6 +59,7 @@ test('Home\'s menu policy demotes what opens elsewhere and files Atlas under too
     assert.ok(FEATURE_CATEGORIES.some((c) => c.id === group), `${group} is not a category`);
   }
   assert.equal(homeMenuGroup(byId.get('atlas')), 'tools');
+  assert.equal(homeMenuGroup(byId.get('tissues')), 'tools', 'the tissue pictures stand beside the Atlas');
   assert.equal(homeMenuGroup(byId.get('library')), 'learn');
   // The clips keep their door on Home (a walked student path); the faculty
   // index and the score weights open from elsewhere.

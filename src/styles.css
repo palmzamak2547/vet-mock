@@ -2639,6 +2639,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   font-weight: 700;
   text-underline-offset: 2px;
 }
+/* A note's deck figure opens on the whole screen; its name, when it has one, and "บันทึกภาพ" share the line under it. */
+.vmx-slide-open { display: block; padding: 0; border: 0; border-radius: var(--r-sm); background: none; cursor: zoom-in; }
+.vmx-slide-open:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 3px; }
+.vmx-slide-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--touch-min); font-size: var(--text-sm); line-height: 1.45; color: var(--clr-ink-soft); }
+.vmx-slide-foot > a:first-child:not([download]) { color: var(--clr-ink); font-weight: 600; text-underline-offset: 3px; }
+.vmx-slide-foot > [download] { flex: none; }
 /* "บันทึกภาพ" under a note's deck figure (components/SlideFigures.jsx): a line of
    text 81 by 18 px was the whole target. */
 .vmx-slide-save {
@@ -6571,6 +6577,7 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-notes-sidebar { position: sticky; top: var(--space-4); display: flex; flex-direction: column; gap: 6px; }
 .vmx-notes-picker { display: none; }
 .vmx-notes-topic-head { scroll-margin-top: var(--space-4); }
+.vmx-notes-section { scroll-margin-top: 72px; }
 .vmx-notes-topic-head:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
 .vmx-notes-topic-head:focus:not(:focus-visible) { outline: none; }
 /* The lecturer's name was set in the mono face, upper-cased: Thai has no

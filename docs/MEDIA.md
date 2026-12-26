@@ -79,13 +79,20 @@ and a drawn shape (below), keeps one file per picture, removes files no section 
 the hand placements. Without the decks, `--clean --write` does the template, shape, copy and unlisted
 passes on what is on disk. Then `npm run regen:media`.
 
-What a person decided about a figure is three tables in `scripts/lib/slide-figure-placements.mjs`:
+What a person decided about a figure is four tables in `scripts/lib/slide-figure-placements.mjs`:
 - `REKEYS`: `{ figure, to: [topic, heading], label }` files a figure under a note section, and
   `{ figure, drop }` takes one out for good. A listed figure is shown where its rows say and nowhere
   else, so a figure that belongs in two sections has two rows; `--clean` fails, naming the row to add,
   when a section showed a second file of a hand-placed picture.
 - `KEEP_REPEATED`: a real figure that repeats four times in its deck.
 - `KEEP_FLAT`: a real figure whose pixels read as a drawn shape.
+- `CROPS`: a lab photograph that shows more than the slide, with the part that stays. `--crop` says what is
+  not cut yet, `--crop --write` cuts it, and a fresh extraction does it by itself.
+
+**Histology pictures** have names: `src/data/tissues.js` says what each shows, what to look for, the slide,
+and the heading of the notes it belongs to. The lab photographs are filed under the notes from there
+(`LAB_PHOTOS` in the placements file). Their small pictures are in `public/figures/tissues`, made by
+`npm run regen:tissues` and held by `tests/unit/tissues.test.mjs`.
 
 The tables name files. A fresh extraction numbers a page's figures in the order it keeps them, so a
 page that loses template art or a shape before a figure gives that figure a lower number than it has

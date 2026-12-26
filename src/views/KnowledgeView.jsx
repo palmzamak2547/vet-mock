@@ -39,7 +39,6 @@ import { wikiPracticeTarget } from '../lib/vetwiki/practice-target.js';
 import { copyText } from '../lib/clipboard.js';
 import { wikiPath, wikiUrl, parseWikiPath, wikiEntry, WIKI_BASE } from '../lib/vetwiki/url.js';
 import ReportConcern from '../components/ReportConcern.jsx';
-import SlideFigures from '../components/SlideFigures.jsx';
 import ScrollFrame from '../components/ScrollFrame.jsx';
 // The source-line label (lib/note-source-line.js) carries the recording and
 // lecturer tables, about 22 KB the article does not need before the first
@@ -818,7 +817,7 @@ const Section = React.memo(function Section({ s, i, chips, knowledgeId, copiedSt
         {/* Real figures from the lecture deck this section cites: the
             neuroanatomy articles were describing structures the
             extracted slides already show. */}
-        <SlideFigures sectionId={s.id} source={noteRef?.locator || ''} />
+        <Evidence.SlideFigures sectionId={s.id} source={noteRef?.locator || ''} />
         {(s.corrections || []).map((c, k) => (
           <OptionalFeature key={k} pending={<div className="vmx-skeleton" style={{ height: 72, borderRadius: 10, marginTop: 12 }} />}>
             <ConflictNote item={c} />
