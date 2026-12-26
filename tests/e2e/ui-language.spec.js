@@ -391,7 +391,7 @@ test('the recap card is drawn again in English when the language switches', asyn
 
 // Home and the landing page wait for their own words only (scripts/english-first-plugin.mjs). A word the split misses
 // would show in Thai until the rest arrives, so here the rest is held back.
-for (const [name, path, seeded] of [['Home', '/', true], ['the landing page', '/?e2e-fresh=1', false]]) {
+for (const [name, path, seeded] of [['Home', '/', true], ['the landing page', '/', false]]) {
   test(`${name} is all English before the rest of the dictionary is in, and the rest comes by itself`, async ({ page, context }, info) => {
     test.skip(info.project.name !== 'chromium-mobile', 'WebKit names no URL in its import error, so there is none to fetch afresh');
     test.setTimeout(90_000);

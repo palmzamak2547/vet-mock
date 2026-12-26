@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import UI_EN from '../../src/data/ui-en.js';
 import { firstText, splitEnglish } from '../../scripts/english-first-plugin.mjs';
 import { compileDictionary, translateString } from '../../src/lib/ui-translate.js';
+import { opensOnFirstPage } from '../../src/lib/view-route.js';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const { first, rest } = splitEnglish(UI_EN, firstText(root));
@@ -37,4 +38,20 @@ test('read in two steps, the dictionary answers as one that was read whole', () 
   const say = (dict) => Object.keys(UI_EN).filter((_, i) => i % 9 === 0).map((k) => translateString(k.replace(/\{\w+\}/g, '12'), dict));
   assert.equal(translateString(late, steps), translateString(late, whole));
   assert.deepEqual(say(steps), say(whole));
+});
+
+test('only a visit that must open on Home or the landing page goes by the first half', () => {
+  const at = (address, stored = {}, type = 'navigate') => opensOnFirstPage({
+    location: new URL(address, 'https://vetmock.com'), performance: { getEntriesByType: () => [{ type }] },
+    localStorage: { getItem: (key) => stored[key] ?? null },
+  });
+  const picked = { 'vmx-selected-year': '"5"', 'vmx-seen-landing': '1' };
+  assert.equal(at('/'), true, 'the landing page');
+  assert.equal(at('/', picked), true, 'Home');
+  assert.equal(at('/', { 'vmx-seen-landing': '1' }), false, 'the year is asked for');
+  assert.equal(at('/#lab', picked), false);
+  assert.equal(at('/?qset=x', picked), false);
+  assert.equal(at('/?auth=reset'), false);
+  assert.equal(at('/app/study', picked), false);
+  assert.equal(at('/', picked, 'reload'), false, 'a page without an address, reloaded in place');
 });

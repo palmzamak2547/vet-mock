@@ -20,6 +20,7 @@ import './lib/app-lifecycle.js'
 import './lib/install-prompt.js'
 import { applyMotionPreference, subscribeMotionPreferences } from './lib/motion-preferences.js'
 import { readUiLang, showInterfaceIn } from './lib/ui-lang.js'
+import { opensOnFirstPage } from './lib/view-route.js'
 
 // Everything that reads the student's stored data, in the order it always ran.
 function startApp() {
@@ -79,7 +80,7 @@ if (IS_APP) before.push(import('./lib/native-app.js').catch(() => {}))
 // English chosen: the words are in and the page is watched before React draws, so the first paint is
 // already English. Home and the landing page wait for their own words only, a quarter of the dictionary;
 // App asks for the rest once it stands. If they cannot load, the app starts in Thai.
-if (readUiLang() === 'en') before.push(showInterfaceIn('en', { first: /^\/(app\/home\/?)?$/.test(window.location.pathname) }))
+if (readUiLang() === 'en') before.push(showInterfaceIn('en', { first: opensOnFirstPage() }))
 const moveDue = dueMoveJobs(window)
 window.__vmxMoveDue = [...moveDue]
 const move = moveWork(window, Date.now(), moveDue)

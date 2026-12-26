@@ -181,6 +181,18 @@ export function frontDoorFor(view, { storedYearRaw, seenLanding } = {}) {
 }
 
 /**
+ * Whether this visit opens on Home or the landing page, whose words are a file of their own. App decides what opens
+ * (`initialView`); this says yes only where nothing can send the visit elsewhere: a plain first look at the bare
+ * address, with a year chosen (Home) or nothing chosen yet (the landing page). Anything else waits for all words.
+ */
+export function opensOnFirstPage(win = window) {
+  try {
+    return win.location.href === `${win.location.origin}/` && /** @type {PerformanceNavigationTiming} */ (win.performance.getEntriesByType('navigation')[0]).type === 'navigate'
+      && (hasPickedYear(win.localStorage.getItem('vmx-selected-year')) || !win.localStorage.getItem('vmx-seen-landing'));
+  } catch { return false; }
+}
+
+/**
  * The same door inside the app. The bar, the rail, a Home card or the palette
  * reach these views without a page load, so frontDoorFor never sees them; App
  * asks here whenever the view changes. `selectedYear` is App's stored pick,
