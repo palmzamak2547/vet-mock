@@ -9,7 +9,7 @@ import { SEMESTER } from '../data/schedule.js';
 import { EXAM_SCOPE_LABELS, examScopeForPhase } from '../lib/question-prediction.js';
 import BackBar from '../components/BackBar.jsx';
 import LadderStrip from '../components/LadderStrip.jsx';
-import { wholeSetTime, wholeSetTimeLabel } from '../hooks/utils.js';
+import { wholeSetTime, wholeSetTimeLabel } from '../lib/set-time.js';
 import NavIcon, { Way } from '../components/NavIcon.jsx';
 import { hasMeasuredDifficulty } from '../lib/elo.js';
 import { loadQuestionDifficulty } from '../lib/question-difficulty.js';

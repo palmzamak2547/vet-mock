@@ -47,6 +47,7 @@ import '../styles-wrap.css';
 import { topicPractice } from '../lib/lecturer-count.js';
 import { isChunkLoadError } from '../lib/chunk-error.js';
 import { useReadAloud, ListenButton, shownText } from '../components/ReadAloudListen.jsx';
+import { leaveFor } from '../lib/case-entry.js';
 
 const TH_MONTH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 function thaiDate(iso) {
@@ -373,7 +374,7 @@ export default function WrapUpView({ subject, subjectName = '', goBack, onStartT
               : 'เปิด wrap-up ไม่สำเร็จ กดลองอีกครั้ง'}</p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
             <button type="button" className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={() => setAttempt((n) => n + 1)}>ลองอีกครั้ง</button>
-            {chunk && !offline && <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => window.location.reload()}>โหลดหน้านี้ใหม่</button>}
+            {chunk && !offline && <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => leaveFor(() => window.location.reload())}>โหลดหน้านี้ใหม่</button>}
           </div>
         </div>
       </div>

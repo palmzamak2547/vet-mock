@@ -3,7 +3,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'nod
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { brokenWords, dice, join, nextStep } from '../../scripts/walk.mjs';
+import UI_EN from '../../src/data/ui-en.js';
+import { brokenWords, CRASH, dice, join, nextStep } from '../../scripts/walk.mjs';
 
 test('a walk is made again by its number', () => {
   const steps = (seed) => { const roll = dice(seed); return Array.from({ length: 200 }, () => nextStep(roll())); };
@@ -19,6 +20,15 @@ test('the words no page should show, and the ones that only look like them', () 
   assert.match(brokenWords('สวัสดี undefined'), /undefined/);
   assert.match(brokenWords('[object Object]'), /object/);
   assert.equal(brokenWords('The null hypothesis is rejected; annulled, NaNobody'), '');
+});
+
+test('the walk knows the error cards of the site by their own words, in both languages', () => {
+  const card = readFileSync(new URL('../../src/components/ErrorBoundary.jsx', import.meta.url), 'utf8');
+  const [, crashed, lost] = card.match(/\{!lost \? '([^']+)' : online \? '([^']+)'/);
+  for (const title of [crashed, lost]) {
+    assert.match(title, CRASH);
+    assert.match(UI_EN[title], CRASH);
+  }
 });
 
 test('only what broke goes into the nightly issue, with its picture and its own command', (t) => {

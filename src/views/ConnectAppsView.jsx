@@ -26,6 +26,7 @@ import AnkiButton from '../components/AnkiButton.jsx';
 import { APP_NAMES, externalUrl, inAppBrowser } from '../lib/inapp.js';
 import { loadPins } from '../lib/pinboard.js';
 import { stillWrong, historyKey } from '../lib/wrong-pool.js';
+import { leaveFor } from '../lib/case-entry.js';
 
 const DOC_APPS = [
   { id: 'google', name: 'Google Drive', logo: '/brand/google-drive.svg', does: 'เลือกเอกสารหรือชีตจาก Drive มาอ่านต่อในคลังเอกสาร แอปเปิดได้เฉพาะไฟล์ที่คุณเลือก' },
@@ -80,7 +81,7 @@ function DocsSection({ user, setView }) {
   const connect = useCallback(async (provider) => {
     setBusy(provider); setMessage('');
     const r = await startExternalConnection(provider, { ownerId, signal: abortRef.current?.signal });
-    if (r.ok) { window.location.assign(r.url); return; }
+    if (r.ok) { leaveFor(r.url); return; }
     setBusy('');
     setMessage(r.error || 'เชื่อมต่อไม่สำเร็จ ลองอีกครั้ง');
   }, [ownerId]);

@@ -53,7 +53,10 @@ export function brokenWords(text) {
 }
 
 const LONG = `${'ข้อความยาวมากไม่มีวรรค'.repeat(14)}${' W'.repeat(20)}${'supercalifragilistic'.repeat(4)}`;
-const CRASH = /หน้านี้มีปัญหา|เกิดข้อผิดพลาดที่ไม่คาดคิด|หน้านี้เปิดไม่สำเร็จ|เปิดหน้านี้ไม่สำเร็จ|Something went wrong/;
+// The words of the error cards, of the four sites. tests/unit/walk.test.mjs holds them to src/components/ErrorBoundary.jsx.
+export const CRASH = /หน้านี้(?:ขัดข้อง|มีปัญหา|เปิดไม่สำเร็จ|ยังมาไม่ครบ)|เกิดข้อผิดพลาดที่ไม่คาดคิด|เปิดหน้านี้ไม่สำเร็จ|This page crashed|Part of this page hasn't arrived|Something went wrong/;
+// Honest while the walk itself holds the scripts back; a page that crashed never is.
+const LOST = /ยังมาไม่ครบ|hasn't arrived/;
 
 // In the page: one control a finger can reach, picked by a number from 0 to 1.
 function pick(f) {
@@ -82,7 +85,7 @@ function state() {
   return { text: document.body.innerText || '', over: document.documentElement.scrollWidth - innerWidth, locked: held && !open };
 }
 
-export async function walk({ site = 'vetmock', size = 'phone-wide', engine = 'chromium', seed = 1, walks = 8, steps = 60, secs = 60, loss = 0, out = path.join(ROOT, 'work', 'walk'), dist = path.join(ROOT, SITES[site].dist), extra = null, log = console.log }) {
+export async function walk({ site = 'vetmock', size = 'phone-wide', engine = 'chromium', seed = 1, walks = 8, steps = 60, secs = 60, loss = 0, same = [], out = path.join(ROOT, 'work', 'walk'), dist = path.join(ROOT, SITES[site].dist), extra = null, log = console.log }) {
   const [playwright, { VISITS }, D, { ALLOW }] = await Promise.all([
     import('@playwright/test'), import('../tests/e2e/lib/sites.js'), import('../tests/e2e/lib/defects.js'), import('../tests/e2e/lib/defect-allow.js'),
   ]);
@@ -161,7 +164,7 @@ export async function walk({ site = 'vetmock', size = 'phone-wide', engine = 'ch
       const blank = s.text.trim().length < 15;
       const crash = CRASH.exec(s.text);
       if (blank) await broke('blank');
-      if (crash && !offline) await broke(`an error card: ${s.text.slice(crash.index, crash.index + 120).replace(/\s+/g, ' ')}`);
+      if (crash && !(LOST.test(crash[0]) && (offline || loss))) await broke(`an error card: ${s.text.slice(crash.index, crash.index + 120).replace(/\s+/g, ' ')}`);
       if (brokenWords(s.text)) await broke(`says "${brokenWords(s.text)}"`);
       if (s.over > 1) await broke(`${s.over} px wider than the screen`);
       if (s.locked) await broke('will not scroll, and nothing is open over it');
@@ -192,7 +195,8 @@ export async function walk({ site = 'vetmock', size = 'phone-wide', engine = 'ch
   await within(15_000, browser.close()).catch(() => {});
   await close();
 
-  const again = (f) => `npm run hunt:walk -- --site=${site} --size=${size} --engine=${engine} --seed=${f.seed} --walks=1`;
+  // Everything that decides the steps, and time enough to reach the last of them.
+  const again = (f) => [`npm run hunt:walk -- --site=${site} --size=${size} --engine=${engine} --seed=${f.seed} --walks=1 --secs=600`, ...same].join(' ');
   const rows = [...found.values()].map((f) => ({
     site, size, engine, scheme: f.scheme, look: 'plain', screen: `walk ${f.at}`, path: f.at, errors: [], picture: f.picture, again: again(f), trail: f.trail,
     findings: [{ detector: f.detector, detail: `${f.detail}, after ${f.trail.slice(-3).join(' > ')}`, a: f.a, signature: f.signature, times: f.times }],
@@ -225,6 +229,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const run = await walk({
     site, engine, size, out, seed: Number(opt('seed', 1)), walks: Number(opt('walks', 8)), steps: Number(opt('steps', 60)), secs: Number(opt('secs', 60)), loss: Number(opt('loss', 0)),
     ...(opt('dist', '') ? { dist: path.resolve(opt('dist', '')) } : {}),
+    same: process.argv.slice(2).filter((a) => /^--(steps|loss|dist|with)=/.test(a)),
     extra: opt('with', '') ? await import(pathToFileURL(path.resolve(opt('with', ''))).href) : null,
   });
   for (const f of run.found) {

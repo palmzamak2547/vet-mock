@@ -1,7 +1,7 @@
 // A sheet over the page stands on a history entry of its own (lib/case-entry.js): Back, or the swipe from the edge
 // of an iPhone, closes the sheet and leaves the student on the page they were reading.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { dropEntry, ownPop, pushEntry } from '../lib/case-entry.js';
+import { dropEntry, hearFirst, ownPop, pushEntry } from '../lib/case-entry.js';
 
 /**
  * { open, show, hide, under }. `show` belongs in the tap that opens the sheet. `hide(then)` closes it; `then` runs
@@ -32,14 +32,12 @@ export function useBackCloses() {
   }, []);
   useEffect(() => {
     if (!open) return undefined;
-    const onPop = (event) => {
-      if (!ownPop(entry.current, event.state)) return;
-      event.stopImmediatePropagation();
+    return hearFirst((event) => {
+      if (!ownPop(entry.current, event.state)) return false;
       entry.current = null;
       setOpen(false);
-    };
-    window.addEventListener('popstate', onPop, true);
-    return () => window.removeEventListener('popstate', onPop, true);
+      return true;
+    });
   }, [open]);
   return { open, show, hide, under };
 }

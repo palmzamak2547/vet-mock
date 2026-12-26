@@ -126,7 +126,16 @@ test('on a phone the sheet goes down with the finger', async ({ page, context })
   await settled(page);
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x, y + 60, { steps: 3 });
+  // The finger's times are written on the moves: a busy machine sent the three of them so slowly that they were no flick.
+  await sheet(page).locator('.vmx-scope-head').evaluate((head, at) => {
+    const now = performance.now();
+    const send = (type, dy, ms) => {
+      const event = new PointerEvent(type, { bubbles: true, clientX: at.x, clientY: at.y + dy, pointerId: 1 });
+      Object.defineProperty(event, 'timeStamp', { value: now + ms });
+      head.dispatchEvent(event);
+    };
+    send('pointermove', 20, 10); send('pointermove', 40, 20); send('pointermove', 60, 30); send('pointerup', 60, 35);
+  }, { x, y });
   await page.mouse.up();
   await expect(sheet(page)).toBeHidden();
 });

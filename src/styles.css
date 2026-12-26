@@ -1023,7 +1023,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-usermenu, .vmx-theme-wrap { position: relative; }
 .vmx-xp-chip, .vmx-usermenu-trigger { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-pill); font-size: 14px; }
 .vmx-xp-chip { min-height: 36px; padding: 6px 12px; border: 1px solid var(--clr-sage); background: color-mix(in srgb, var(--clr-sage) 10%, transparent); color: var(--clr-sage-text); font-variant-numeric: tabular-nums; line-height: 1.1; }
-.vmx-usermenu-trigger { min-height: var(--touch-min); padding: 6px 12px 6px 6px; border: 1px solid var(--clr-border); background: var(--clr-surface); color: var(--clr-ink); font-weight: 600; transition: background var(--dur-fast) var(--ease-out); }
+.vmx-usermenu-trigger { min-height: var(--touch-min); min-width: var(--touch-min); padding: 6px 12px 6px 6px; border: 1px solid var(--clr-border); background: var(--clr-surface); color: var(--clr-ink); font-weight: 600; transition: background var(--dur-fast) var(--ease-out); }
 .vmx-usermenu-trigger[aria-expanded="true"] { background: var(--clr-surface-2); }
 .vmx-usermenu-face { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; background: var(--clr-surface-2); font-size: 14px; }
 .vmx-usermenu-face > img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
@@ -5202,7 +5202,7 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain; /* the whole slide: its title is at its edge */
   background: var(--clr-surface); border-bottom: 1px solid var(--clr-border);
 }
-.vmx-lect-cover .t { padding: 8px 10px 0; font-weight: 700; font-size: 14px; line-height: 1.25; letter-spacing: 0; }
+.vmx-lect-cover .t { padding: 8px 10px 0; font-weight: 700; font-size: 14px; line-height: 1.45; letter-spacing: 0; }
 .vmx-lect-cover .c { padding: 3px 10px 0; font-size: 14px; font-family: var(--vmx-sans); font-variant-numeric: tabular-nums; color: var(--clr-ink-soft); }
 .vmx-lect-cover .s { padding: 2px 10px 10px; font-size: 14px; color: var(--clr-ink-soft); }
 .vmx-lect-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
