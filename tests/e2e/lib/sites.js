@@ -50,7 +50,12 @@ const ANSWER = `**Rabies** ในสุนัขมีระยะฟักต�
 const SOURCES = [
   { n: 1, kind: 'wiki', title: 'Rabies ในสุนัข', subtitle: 'COM5', subject: 'com5', url: 'https://vetmock.com/wiki/com5/rabies', snippet: 'ระยะฟักตัวขึ้นกับตำแหน่งที่ถูกกัดและปริมาณเชื้อ' },
   { n: 2, kind: 'note', title: 'Rabies: clinical signs', subtitle: 'โน้ต COM5', subject: 'com5', url: 'https://vetmock.com/', snippet: 'furious form และ paralytic form' },
+  // a member's answer carries the slide it names (docs/PAGE-LAYERS.md)
+  { n: 3, kind: 'library', title: 'Rabies and the dog', subtitle: 'สไลด์ COM5, หน้า 12', subject: 'com5', url: 'https://vetmock.com/app/tools/pdf?doc=modeled&page=12', snippet: 'incubation period 2 to 8 weeks', picture: 'https://slides.vetmock.com/e/00000000000000000000000000000000/aaaaaaaa00000001/t012.webp' },
 ];
+const FILES = { type: 'files', related: true, items: [{ slug: 'modeled', title: 'Rabies and the dog', description: '', format: 'PDF', kind: 'slide', kindLabel: 'สไลด์', subject: 'com5', subjectName: 'COM V', lecturer: '', year: 5, pages: 34, bytes: 4_000_000,
+  page: 12, snippet: 'incubation period 2 to 8 weeks', open: SOURCES[2].url, file: SOURCES[2].url, download: SOURCES[2].url, picture: SOURCES[2].picture }] };
+const SLIDE = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#fff"/><rect x="24" y="22" width="190" height="18" fill="#2b2419"/><rect x="24" y="62" width="272" height="8" fill="#b9b1a0"/><rect x="24" y="82" width="250" height="8" fill="#b9b1a0"/><rect x="24" y="108" width="120" height="50" fill="#7ba87b"/></svg>';
 const QUIZ = { type: 'quiz', title: 'COM5', questions: [
   { id: 'modeled-1', stem: 'เชื้อใดเป็นสาเหตุของโรคพิษสุนัขบ้า', options: ['Lyssavirus', 'Parvovirus', 'Morbillivirus', 'Coronavirus'], answer: 0, explain: 'Rabies virus อยู่ในสกุล Lyssavirus', subject: 'com5', url: 'https://vetmock.com/' },
 ] };
@@ -120,6 +125,7 @@ export const VISITS = {
           else await json(route, url.pathname.startsWith('/auth/v1/') ? SESSION : []);
           return true;
         }
+        if (url.hostname === 'slides.vetmock.com') { await route.fulfill({ contentType: 'image/svg+xml', body: SLIDE }); return true; }
         if (!url.pathname.startsWith('/api/')) return false;
         if (route.request().method() !== 'POST') await json(route, { ok: true });
         else if (said.mode === 'fail') await json(route, { error: 'unavailable_in_test', message: 'ระบบตอบไม่ได้ในตอนนี้ ลองอีกครั้ง' }, 503);
@@ -129,7 +135,7 @@ export const VISITS = {
             ['status', { phase: 'search', label: 'ค้นในคลัง VetMock' }],
             ['sources', { covered: true, items: quiz ? [] : SOURCES }],
             ['delta', { text: quiz ? 'โจทย์ฝึกจากคลัง 1 ข้อ ลองทำดู' : ANSWER }],
-            ...(quiz ? [['cards', { items: [QUIZ] }]] : []),
+            ['cards', { items: [quiz ? QUIZ : FILES] }],
             ['check', { ungrounded: [], invalidCitations: [] }], ['done', { ms: 900, model: 'primary' }],
           ]) });
         }

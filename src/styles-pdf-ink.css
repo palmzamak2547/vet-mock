@@ -341,3 +341,9 @@ body.vmx-reading .vmx-main { max-width: 100%; }
 }
 .vmx-doc-opening .vmx-motion-loader:not(.is-measured) { width: 118px; height: 47px; }
 .vmx-doc-opening .vmx-motion-loader:not(.is-measured) .vm-loader { transform: scale(.42); }
+/* The page itself, from its picture, before the file is here: its shape is the picture's own, the wait is one line. */
+.vmx-doc-first { display: grid; gap: var(--space-3); }
+.vmx-doc-first-page { position: relative; overflow: hidden; background: #fff; border-radius: 2px; box-shadow: 0 1px 6px rgb(0 0 0 / .18); }
+.vmx-doc-first-page img { display: block; width: 100%; height: auto; }
+.vmx-doc-first-page img + img { position: absolute; inset: 0; height: 100%; }
+.vmx-doc-first .vmx-document-loading { gap: var(--space-1); }

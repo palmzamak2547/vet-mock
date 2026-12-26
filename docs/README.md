@@ -45,6 +45,7 @@ One file each, short lines, every line with the test or the reason that holds it
 | [DATA-INTEGRITY-ROADMAP.md](DATA-INTEGRITY-ROADMAP.md) | Provenance, citations, counts and the gate |
 | [PROVENANCE-CROPS.md](PROVENANCE-CROPS.md) | Proof pictures of where a question came from |
 | [ANSWER-EVIDENCE.md](ANSWER-EVIDENCE.md) | The slide shown under an answer |
+| [PAGE-LAYERS.md](PAGE-LAYERS.md) | Any page of any document as a picture, its lines and its figures |
 | [MEDIA.md](MEDIA.md) | Every picture: where it lives, how it is checked |
 | [VIDEO-LIBRARY.md](VIDEO-LIBRARY.md) | Lecture videos and their copies |
 | [STUDY_LIBRARY.md](STUDY_LIBRARY.md) | The document library |

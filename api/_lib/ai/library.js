@@ -39,6 +39,7 @@ import { normalizeQuery } from '../../../src/lib/vetwiki/query-terms.js';
 import { clip, stripBroken } from './text.js';
 import { RARE_SHARE } from './textindex.js';
 import { mintOpenTicket, ticketQuery } from '../open-ticket.js';
+import { pagePictureUrl, pagesOnHand } from '../page-layers.js';
 import { readerUrl } from '../../../src/lib/view-route.js';
 import { cardDescription } from '../../../src/lib/reading-layout.js';
 
@@ -50,7 +51,7 @@ const FILES_TIMEOUT_MS = 4000;
 // pages ~4.5, a syllabus that mentions it once ~2.9; a deck that only words any
 // lecture uses found can reach ~4.7, and findFiles' gate keeps it off instead)
 const RELATED_FLOOR = 3.5;
-const COLUMNS = 'id,slug,title,description,kind,subject,year,semester,academic_year,lecturer,page_count,byte_size,mime,storage_provider';
+const COLUMNS = 'id,slug,title,description,kind,subject,year,semester,academic_year,lecturer,page_count,byte_size,mime,storage_provider,sha256_16';
 
 const FILE_KINDS = Object.freeze({
   slide: 'สไลด์',
@@ -310,6 +311,9 @@ export async function findFiles({ terms = [], needles = [], subjects = [], kind 
   // each lookup keeps what the others found; one that got no answer (a 503, a
   // dropped connection, the time limit) leaves no evidence the file is not there
   let missed = false;
+  // The page itself, small, for a member: the picture's address is the grant, so nobody else is given one (docs/PAGE-LAYERS.md).
+  const onHand = token ? pagesOnHand({ env, fetchImpl }) : null;
+  const pictured = async (d, page) => ((await onHand)?.has(String(d.sha256_16 || '').slice(0, 8)) ? pagePictureUrl(d.sha256_16, Number(page) || 1, { env, small: true }) : null);
   const miss = () => { missed = true; return []; };
   try {
     // page search for every phrase, and (for a request for files) titles too:
@@ -383,8 +387,9 @@ export async function findFiles({ terms = [], needles = [], subjects = [], kind 
       seen.add(key);
       return true;
     });
-    const items = unique.slice(0, files ? 8 : 3).map((d) => {
+    const items = await Promise.all(unique.slice(0, files ? 8 : 3).map(async (d) => {
       const page = Number(d.page) || 0;
+      const picture = await pictured(d, page);
       return {
         slug: d.slug,
         title: clip(displayTitle(d.title), 140),
@@ -401,8 +406,9 @@ export async function findFiles({ terms = [], needles = [], subjects = [], kind 
         page: page || null,
         snippet: tidySnippet(d.snippet),
         ...fileLinks(d.slug, page, d.title, d.mime || undefined, token ? mintOpenTicket(d.slug) : null, d.storage_provider),
+        ...(picture ? { picture } : {}),
       };
-    });
+    }));
 
     // the text of the two best pages, for an answer to cite (not for a request
     // for files: there the card speaks for itself)
@@ -412,13 +418,14 @@ export async function findFiles({ terms = [], needles = [], subjects = [], kind 
       if (best.length) {
         const or = best.map((d) => `and(doc_id.eq.${d.id},page.eq.${Number(d.page)})`).join(',');
         const bodies = await getJSON(`${cfg.base}/rest/v1/library_doc_pages?select=doc_id,page,body&or=${encodeURIComponent(`(${or})`)}`, io).catch(miss);
-        pages = best.map((d) => {
+        const found = best.map((d) => {
           const b = (Array.isArray(bodies) ? bodies : []).find((x) => x.doc_id === d.id && x.page === Number(d.page));
           const body = String(b?.body || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
           // a cover (title, lecturer, department) names the topic and says nothing about it
           if (!body || garbled(body) || (Number(d.page) <= 2 && body.length < 320)) return null;
           return { doc: d, page: Number(d.page), body };
         }).filter(Boolean).slice(0, 2);
+        pages = await Promise.all(found.map(async (p) => ({ ...p, picture: await pictured(p.doc, p.page) })));
       }
     }
     return { items, pages, failed: missed && !items.length };
@@ -429,7 +436,7 @@ export async function findFiles({ terms = [], needles = [], subjects = [], kind 
 }
 
 /** A matching page as a numbered source: the writer reads it, the page links to it. */
-export function pageSource({ doc, page, body }, { needles = [], token = null } = {}) {
+export function pageSource({ doc, page, body, picture = null }, { needles = [], token = null } = {}) {
   const kindLabel = FILE_KINDS[doc.kind] || FILE_KINDS.other;
   const subject = subjectLabel(doc.subject);
   const flat = body.replace(/\s+/g, ' ');
@@ -444,6 +451,7 @@ export function pageSource({ doc, page, body }, { needles = [], token = null } =
     subject,
     url: links.open,
     file: links.file,
+    ...(picture ? { picture } : {}),
     snippet: clip(flat.slice(Math.max(0, at - 60)), 220),
     context: clip(body, 1500),
   };

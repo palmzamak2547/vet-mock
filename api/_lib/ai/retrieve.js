@@ -326,6 +326,7 @@ export function numberSources(sources, { budget = CONTEXT_CHARS } = {}) {
     const item = { n: i + 1, kind: s.kind, title: tidy(s.title), url: s.url, snippet: s.snippet };
     if (s.subtitle) item.subtitle = tidy(s.subtitle);
     if (s.subject) item.subject = s.subject;
+    if (s.picture) item.picture = s.picture;   // the slide itself, for a member
     return item;
   });
   const esc = (t) => String(t).replace(/<\/?source/gi, '‹source');

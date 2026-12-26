@@ -326,3 +326,41 @@ test('a deck titled by a code is found and named through its description, a kind
   assert.ok(filesLead([code]).includes('เรื่อง One Health approach for livestock waste management'));
   assert.ok(lib.calls.some((u) => decodeURIComponent(u).includes('description,kind')), 'the description column is fetched');
 });
+
+test('a member sees the slide an answer rests on, as a picture; nobody else is given its address', async () => {
+  const { forgetPageDirectory } = await import('../../api/_lib/page-layers.js');
+  const { numberSources } = await import('../../api/_lib/ai/retrieve.js');
+  const BASE = 'https://slides.vetmock.com/e/0123456789abcdef0123456789abcdef';
+  const env = { ...ENV, EVIDENCE_BASE: BASE };
+  const deck = (sha) => ({ id: 'd1', slug: 'rabies-com5', title: 'Rabies', kind: 'slide', subject: 'com5', page_count: 34, mime: 'application/pdf', storage_provider: 'r2', sha256_16: sha });
+  const asked = [];
+  const net = (sha, list) => async (url) => {
+    const u = String(url);
+    if (u.startsWith(BASE)) { asked.push(u.slice(BASE.length)); if (list instanceof Promise) return list; return list === null ? new Response('', { status: 404 }) : new Response(list); }
+    if (u.includes('/rpc/library_search')) return Response.json([{ slug: 'rabies-com5', page: 12, hits: 6, snippet: 'Negri bodies' }]);
+    if (u.includes('/library_doc_pages')) return Response.json([{ doc_id: 'd1', page: 12, body: 'Negri bodies are eosinophilic inclusions in neurons of the hippocampus and the cerebellum. '.repeat(5) }]);
+    if (u.includes('/library_docs')) return Response.json([deck(sha)]);
+    return Response.json([]);
+  };
+  const find = async (sha, list, who) => { forgetPageDirectory(); asked.length = 0; return findFiles({ terms: ['rabies'], needles: ['Negri'], subjects: ['com5'] }, { env, fetchImpl: net(sha, list), ...who }); };
+
+  const member = await find('aaaaaaaa11112222', 'aaaaaaaa', { token: 'session' });
+  const picture = `${BASE}/aaaaaaaa11112222/t012.webp`;
+  assert.equal(member.items[0].picture, picture);
+  const sent = numberSources([pageSource(member.pages[0], { needles: ['Negri'], token: 'session' })]);
+  assert.equal(sent.items[0].picture, picture, 'it reaches the page');
+  assert.ok(!sent.contextBlocks.includes('slides.vetmock.com') && !sent.contextText.includes('slides.vetmock.com'), 'and never the writer');
+
+  for (const who of [{}, { bearer: 'server-key' }]) {
+    const other = await find('aaaaaaaa11112222', 'aaaaaaaa', who);
+    assert.equal(other.items.length, 1);
+    assert.ok(!JSON.stringify(other).includes('slides.vetmock.com'), 'no address without a session');
+    assert.deepEqual(asked, [], 'and the folder is not read');
+  }
+  assert.ok(!('picture' in (await find('bbbbbbbb11112222', 'aaaaaaaa', { token: 't' })).items[0]), 'a deck without its pages');
+  assert.ok(!('picture' in (await find('aaaaaaaa11112222', null, { token: 't' })).items[0]), 'no list yet');
+  const t0 = Date.now();
+  const slow = await find('aaaaaaaa11112222', new Promise(() => {}), { token: 't' });
+  assert.equal(slow.items.length, 1);
+  assert.ok(Date.now() - t0 < 2500, 'a folder that does not answer holds nothing up for long');
+});

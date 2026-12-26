@@ -39,6 +39,7 @@ import { APP_NAMES, externalUrl, inAppBrowser } from '../lib/inapp.js';
 import { readerUrl } from '../lib/view-route.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
 import PdfThumbnailSidebar from '../components/PdfThumbnailSidebar.jsx';
+import OpeningPage from '../components/OpeningPage.jsx';
 import NavIcon from '../components/NavIcon.jsx';
 import PdfPage from '../components/PdfPage.jsx';
 import { drawStroke, redrawInk, inkScaleOf, markInk, paintLiveHighlighter, releaseHighlighterCopy, swipeIsLaid, inkDpr } from '../lib/ink.js';
@@ -152,6 +153,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   const [size, setSize] = useState(3);
   const [loading, setLoading] = useState(false);
   const [loadingMsg, setLoadingMsg] = useState('');
+  const [openingAt, setOpeningAt] = useState(null);   // the page the document will open at, known before its file is here
   const [downloadProgress, setDownloadProgress] = useState(null);
   const [error, setError] = useState(null);
   // A shelf deck named only by the reader's address, once its row is found:
@@ -503,6 +505,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
     setDownloadProgress(null);
     setLoading(true);
     setLoadingMsg('กำลังเปิดเอกสาร…');
+    setOpeningAt(null);
     try {
       // Named only by the reader's address (a reload, Forward, a link from
       // VetMock AI): the catalog row first, then the shelf's own payload.
@@ -545,6 +548,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       // for beside the file. Asked for after it, page one waited for them.
       const ink = (async () => {
         const local = await loadAnnotations(hash);
+        if (current()) setOpeningAt(doc.page || Number(local?.lastPage) || 1);
         // Bring in whatever this account already holds for the document. Merging
         // is a union, so a device that has been offline contributes rather than
         // overwrites; signed out this returns the local record untouched.
@@ -2360,7 +2364,9 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
                 : <p style={{ margin: 'var(--space-3) 0 0' }}>ตอนนี้เปิดอยู่ในแอป {APP_NAMES[app] || 'อื่น'} กดปุ่มเมนู (⋯ หรือ ⋮) ที่มุมจอ แล้วเลือกเปิดในเบราว์เซอร์</p>)}
             </div>
           ) : (
-            <DocLoading progress={downloadProgress} text={loadingMsg || 'กำลังเปิดเอกสาร…'} />
+            <OpeningPage sha16={openingAt ? shown.sha256 : null} page={openingAt} title={displayDocTitle(shown.title || '')}>
+              <DocLoading progress={downloadProgress} text={loadingMsg || 'กำลังเปิดเอกสาร…'} />
+            </OpeningPage>
           )}
         </div>
         {toast && <Toast text={toast} />}

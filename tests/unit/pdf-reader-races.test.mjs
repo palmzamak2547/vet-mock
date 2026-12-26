@@ -99,7 +99,7 @@ function reader({ fetch, realRead = false } = {}) {
     thaiError: (e) => String(e?.message || e),
     mb: (n) => String(n),
   };
-  for (const s of ['FileWhole', 'FirstUp', 'Error', 'DownloadProgress', 'Loading', 'LoadingMsg', 'LegacyAvailable', 'Deleted', 'FileHash', 'FileName', 'PageCount', 'StrokesByPage', 'CurrentPage', 'Tool']) {
+  for (const s of ['FileWhole', 'FirstUp', 'Error', 'DownloadProgress', 'Loading', 'LoadingMsg', 'OpeningAt', 'LegacyAvailable', 'Deleted', 'FileHash', 'FileName', 'PageCount', 'StrokesByPage', 'CurrentPage', 'Tool']) {
     ctx[`set${s}`] = (v) => { state[s] = v; if (s === 'Loading') state.loading.push(v); if (s === 'LoadingMsg') state.messages.push(v); };
   }
   ctx.setPdfDoc = (doc) => { state.PdfDoc = doc; state.published.push(doc.identity); };
@@ -133,6 +133,20 @@ test('a slower first open finishing after a newer one neither shows nor exports'
   assert.deepEqual(r.state.saves, ['B'], 'the withdrawn open still saved its metadata');
   assert.equal(r.state.Error, null, 'the cancelled open showed an error');
   assert.equal(r.state.Loading, false);
+});
+
+test('the page drawn before the file is the one left last time, and never the page of a withdrawn open', async () => {
+  const r = reader();
+  r.ctx.loadAnnotations = async (hash) => ({ lastPage: hash === 'A' ? 9 : 4 });
+  r.ctx.pullAndMerge = async (hash, local) => local;
+  const a = r.ingestRemote(r.remote('A'));
+  assert.equal(r.state.OpeningAt, null, 'a new open starts without the last one\'s page');
+  const b = r.ingestRemote(r.remote('B'));
+  await tick(); await tick();
+  assert.equal(r.state.OpeningAt, 4);
+  r.tasks.get('audit:B').resolve(6);
+  await Promise.all([a, b]);
+  assert.equal(r.state.CurrentPage, 4);
 });
 
 // A reload, browser Forward or a VetMock AI link names a shelf deck only by
@@ -172,6 +186,7 @@ test('a deck named only by the reader address opens from its row, at the page th
   await open;
   assert.deepEqual(r.state.published, ['deck']);
   assert.equal(r.state.CurrentPage, 3);
+  assert.equal(r.state.OpeningAt, 3, 'the page drawn while the file is on its way is the page it opens at');
   assert.equal(r.state.opened?.title, 'Deck', 'the opening panel and its fallbacks know the deck');
   assert.equal(r.state.Error, null);
 });

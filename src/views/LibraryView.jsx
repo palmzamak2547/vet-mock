@@ -27,6 +27,7 @@ import BackBar from '../components/BackBar.jsx';
 import DocSaveButton, { savesInPlace } from '../components/DocSaveButton.jsx';
 import ExternalDocsSection from '../components/ExternalDocsSection.jsx';
 import '../styles-external-doc.css';
+import PagePicture, { usePageLayers } from '../components/PagePicture.jsx';
 import FeatureTip from '../components/FeatureTip.jsx';
 import { takeViewIntent, consumeViewIntent } from '../lib/feature-registry.js';
 import { viewForAppPath } from '../lib/view-route.js';
@@ -107,7 +108,7 @@ function subjectName(id) {
 
 // ── Card ──────────────────────────────────────────────────────────────────
 
-function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject }) {
+function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject, pictures }) {
   const mode = docOpenMode(doc);
 
   // In browse mode the year and the term are already the headings above the
@@ -132,11 +133,14 @@ function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject }) {
 
   return (
     <article className="vmx-lib-card" style={cardStyle}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, justifyContent: 'space-between' }}>
-        <h3 className="vmx-lib-card-title">{displayDocTitle(doc.title)}</h3>
-        <span className="vmx-lib-card-kind" style={{ color: KIND_TONE[doc.kind] || KIND_TONE.other }}>
-          {kindLabel(doc.kind)}
-        </span>
+      <div className="vmx-lib-card-head">
+        <PagePicture sha16={doc.sha256_16} ready={pictures} />
+        <div className="vmx-lib-card-name">
+          <h3 className="vmx-lib-card-title">{displayDocTitle(doc.title)}</h3>
+          <span className="vmx-lib-card-kind" style={{ color: KIND_TONE[doc.kind] || KIND_TONE.other }}>
+            {kindLabel(doc.kind)}
+          </span>
+        </div>
       </div>
 
       {description && <p className="vmx-lib-card-desc">{description}</p>}
@@ -291,6 +295,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
     } catch { /* no window in tests or history refused: the tab is already open */ }
   }, []);
   const [docs, setDocs] = useState([]);
+  const pictures = usePageLayers(docs.length > 0);
   const [configured, setConfigured] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -858,6 +863,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
           <div className="vmx-stagger" style={gridStyle}>
             {visibleFlat.map((doc) => (
               <DocCard
+                pictures={pictures}
                 key={doc.id}
                 doc={doc}
                 busy={busyId === doc.id}
@@ -884,6 +890,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
           <div style={gridStyle}>
             {contentHits.map(({ doc, page, hits, snippet }) => (
               <article key={doc.id} className="vmx-lib-card" style={cardStyle}>
+                <PagePicture sha16={doc.sha256_16} page={page} ready={pictures} sharp />
                 <h3 className="vmx-lib-card-title">{displayDocTitle(doc.title)}</h3>
                 {snippet && (
                   <p className="vmx-lib-card-desc vmx-lib-snippet" lang="th">
@@ -1008,6 +1015,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
                               <div className="vmx-stagger" style={gridStyle}>
                                 {shown.map((doc) => (
                                   <DocCard
+                                    pictures={pictures}
                                     key={doc.id}
                                     doc={doc}
                                     busy={busyId === doc.id}
