@@ -49,7 +49,9 @@ const formatBytes = (value) =>
   value < 1000000 ? `${Math.round(value / 1000)} KB` : `${(value / 1000000).toFixed(1)} MB`;
 // A link that names a part opens on it; without one, nothing is picked yet and the whole animal is lit.
 const namesPart = (hash, { selected }) => new URLSearchParams(hash.replace(/^#/, '')).get('part') === selected;
-const wideScreen = () => window.matchMedia?.('(min-width: 760px)').matches ?? true;
+// The list stands open beside the model where the screen is wider than it is high. An iPad held upright gives the
+// width to the animal, and the list is one tap away.
+const wideScreen = () => window.matchMedia?.('(min-width: 760px) and (orientation: landscape)').matches ?? true;
 const lessMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const MODES = [['explore', 'สำรวจ', Box], ['compare', 'เปรียบเทียบ', Columns2], ['recall', 'ทบทวนชื่อ', GraduationCap], ['find', 'หาให้เจอ', Target]];
 // Every standing animal has its head at -x, its back at +y and its right side at -z (atlas-catalog.js).

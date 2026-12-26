@@ -107,6 +107,7 @@
 }
 .rs-iconbtn { border-color: transparent; background: transparent; color: var(--rs-ink); border-radius: 10px; }
 .rs-iconbtn--sm { width: 36px; height: 36px; }
+@media (pointer: coarse) { .rs-iconbtn--sm { width: 44px; height: 44px; } }
 
 /* ---------- rail ---------- */
 .rs-rail {
@@ -320,7 +321,8 @@
 @keyframes rs-rise { from { transform: translateY(16px); opacity: 0.002; } to { transform: translateY(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .rs-dlg-scrim, .rs-dlg { animation: none; } }
 .rs-acc-block { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--rs-line); }
-.rs-acc-links { display: flex; flex-wrap: wrap; gap: 16px; min-height: 44px; align-items: center; }
+.rs-acc-links { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+.rs-acc-links a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ---------- status line ---------- */
 .rs-status {

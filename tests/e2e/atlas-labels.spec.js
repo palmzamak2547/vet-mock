@@ -221,3 +221,22 @@ test('the offline shell manifest carries the label chunk when one is built', asy
   const shell = await response.json();
   expect(shell.assets.some(asset => /AtlasLabels/.test(asset.url))).toBe(true);
 });
+
+test('on an iPad held upright the animal has the width, and its names stand close to it', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await openAtlas(page);
+  await ready(page);
+  const list = page.getByRole('button', { name: /^ชิ้นส่วน/ });
+  await expect(list).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator(LAYER)).toBeVisible();
+  await settle(page);
+  // From one row of names to the other: the animal and three rows on either side, not the height of the stage.
+  const reach = async () => { const boxes = await textBoxes(page); return Math.round(Math.max(...boxes.map(({ b }) => b)) - Math.min(...boxes.map(({ t }) => t))); };
+  await expect.poll(async () => (await textBoxes(page)).length).toBeGreaterThanOrEqual(10);
+  await expect.poll(reach).toBeLessThan(800);
+  expect(crossings(await textBoxes(page))).toEqual([]);
+  // With the list open the stage is half as wide, the animal smaller, and the names follow it.
+  await list.click();
+  await expect(list).toHaveAttribute('aria-expanded', 'true');
+  await expect.poll(reach).toBeLessThan(620);
+});

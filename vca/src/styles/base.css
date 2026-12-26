@@ -61,8 +61,8 @@ h1:focus, h1:focus-visible { outline: none; }
    ::after: the link's own box, taller or wider to 44 px and never smaller (so a link that is
    already 44 px or more is unchanged), and the neighbours' rows are spaced to keep clear. */
 @media (pointer: coarse) {
-  .text-link, .crumbs a, .map-name, .mrow-name, .drow-name, .dhero-exam-link, .bk-no, .alm-subj sup a { position: relative; }
-  .text-link::after, .crumbs a::after, .map-name::after, .mrow-name::after, .drow-name::after, .dhero-exam-link::after, .bk-no::after, .alm-subj sup a::after {
+  .text-link, .crumbs a, .map-name, .mrow-name, .drow-name, .dhero-exam-link, .bk-no, .prov-talk, .alm-subj sup a { position: relative; }
+  .text-link::after, .crumbs a::after, .map-name::after, .mrow-name::after, .drow-name::after, .dhero-exam-link::after, .bk-no::after, .prov-talk::after, .alm-subj sup a::after {
     content: ""; position: absolute; inset: min(0px, calc((100% - var(--touch)) / 2));
   }
   /* Signed-in controls: comment and chat actions grow in community.css; the profile

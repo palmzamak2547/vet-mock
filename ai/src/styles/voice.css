@@ -332,7 +332,7 @@
   color: var(--text-2);
   position: relative;
 }
-.voice-cc::after { content: ''; position: absolute; inset: -6px -2px; } /* 44 px touch target */
+.voice-cc::after { content: ''; position: absolute; inset: -7px -2px; } /* 44 px touch target, measured from inside the 1 px border */
 .voice-cc.is-on { color: var(--accent-ink); background: var(--accent); border-color: transparent; }
 
 /* ── the words to catch: English terms as they are said ── */

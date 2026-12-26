@@ -6,6 +6,7 @@ import { pickLang, useT } from '../../i18n/index.js';
 import Icon from './Icon.jsx';
 import Link from './Link.jsx';
 import AccountMenu from './AccountMenu.jsx';
+import { useWs } from '../ws-context.js';
 import { FamilyMenu } from '@vetmock/lib/family/FamilyMenu.jsx';
 
 /** ไทย/EN: a pressed-button group; the choice is kept per device (prefs.lang). */
@@ -24,6 +25,7 @@ export function LangSwitch() {
  */
 export default function TopBar({ crumb = null, onMenu = null, menuOpen = false }) {
   const { t, lang } = useT();
+  const { inside } = useWs();
   const [account, setAccount] = useState(false);
   return (
     <header className={crumb ? 'rs-top rs-top--in' : 'rs-top'}>
@@ -52,10 +54,15 @@ export default function TopBar({ crumb = null, onMenu = null, menuOpen = false }
       </span>
       <LangSwitch />
       <FamilyMenu self="research" lang={lang} carryLang={lang} buttonClassName="rs-iconbtn" />
-      <button type="button" className="rs-avatar" onClick={() => setAccount(true)} aria-haspopup="dialog" aria-label={t('ws.account.open')}>
-        <Icon name="user" />
-      </button>
-      <AccountMenu open={account} onClose={() => setAccount(false)} />
+      {/* On /licenses there is no open store and no status line: its "delete all" would delete nothing and say nothing. */}
+      {inside ? (
+        <>
+          <button type="button" className="rs-avatar" onClick={() => setAccount(true)} aria-haspopup="dialog" aria-label={t('ws.account.open')}>
+            <Icon name="user" />
+          </button>
+          <AccountMenu open={account} onClose={() => setAccount(false)} />
+        </>
+      ) : null}
     </header>
   );
 }
