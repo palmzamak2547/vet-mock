@@ -65,8 +65,8 @@
 .vmx-drill-options :is(.is-right, .is-wrong) span { color: inherit; }
 .vmx-drill-options .is-out { opacity: 0.55; }
 .vmx-drill-next:disabled { visibility: hidden; }
-.vmx-drill-credit { font-size: var(--text-sm); color: var(--clr-ink-soft); }
-.vmx-drill-credit a { display: inline-block; padding: 4px 0; color: inherit; }
+.vmx-drill-credit { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-4); font-size: var(--text-sm); color: var(--clr-ink-soft); }
+.vmx-drill-credit a { display: inline-flex; align-items: center; min-height: var(--touch-min); color: inherit; }
 
 /* The end of a round */
 .vmx-drill-score { display: flex; align-items: center; gap: var(--space-4); }

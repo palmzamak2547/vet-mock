@@ -1253,23 +1253,9 @@ function LecturerSetsSkeleton({ count }) {
     <div className="vmx-lect-list" aria-busy="true">
       <span className="vmx-sr-only" role="status">กำลังโหลดข้อสอบแยกตามอาจารย์</span>
       <span className="vmx-skeleton vmx-skeleton-line vmx-lect-skel-intro" aria-hidden="true" />
-      <span className="vmx-skeleton vmx-lect-skel-btn" aria-hidden="true" />
-      {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="vmx-lect" aria-hidden="true">
-          <div className="vmx-lect-head">
-            <span className="vmx-skeleton vmx-lect-skel-name" />
-            <span className="vmx-skeleton vmx-lect-skel-chip" />
-            <span className="vmx-skeleton vmx-skeleton-line vmx-lect-skel-note" />
-          </div>
-          <div className="vmx-lect-strip">
-            <span className="vmx-skeleton vmx-lect-skel-cover" />
-            <span className="vmx-skeleton vmx-lect-skel-cover" />
-          </div>
-          <div className="vmx-lect-actions">
-            <span className="vmx-skeleton vmx-lect-skel-btn" />
-          </div>
-        </div>
-      ))}
+      <div className="vmx-lect-row" aria-hidden="true">
+        {Array.from({ length: count }, (_, i) => <span key={i} className="vmx-skeleton vmx-lect-skel-pick" />)}
+      </div>
     </div>
   );
 }

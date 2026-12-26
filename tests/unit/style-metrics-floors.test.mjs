@@ -357,8 +357,8 @@ const TOUCH = {
   'lecturer practice button': chain('div.vmx-lect-list', 'article.vmx-lect', 'div.vmx-lect-actions', 'button.vmx-lect-btn'),
   'lecturer primary practice button': chain('div.vmx-lect-list', 'article.vmx-lect', 'div.vmx-lect-actions', 'button.vmx-lect-btn.is-primary'),
   'lecturer name (opens the profile)': chain('div.vmx-lect-list', 'article.vmx-lect', 'header.vmx-lect-head', 'button.vmx-lect-name'),
-  'topic-screen reveal switch': chain('div.vmx-lect-list', 'div.vmx-lect-reveal', 'div.vmx-reveal-toggle', 'button'),
-  'topic-screen reveal switch (on)': chain('div.vmx-lect-list', 'div.vmx-lect-reveal', 'div.vmx-reveal-toggle', 'button.is-on'),
+  'topic-screen reveal switch': chain('div.vmx-lect-list', 'article.vmx-lect', 'div.vmx-lect-reveal', 'div.vmx-reveal-toggle', 'button'),
+  'topic-screen reveal switch (on)': chain('div.vmx-lect-list', 'article.vmx-lect', 'div.vmx-lect-reveal', 'div.vmx-reveal-toggle', 'button.is-on'),
 };
 
 test('the exam-week controls are at least 44px tall on a phone, and the box is the tap area', () => {

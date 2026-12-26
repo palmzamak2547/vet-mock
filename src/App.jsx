@@ -1016,10 +1016,12 @@ export default function App() {
       if (viewRef.current === 'exam' && next !== 'exam') {
         // The app's own dialog is async, and popstate can't be un-fired, so
         // put the exam entry back straight away and only navigate once they
-        // say yes. Staying put then needs no further history work.
+        // say yes. Staying put then needs no further history work. What was
+        // opened on the page behind (vmxOpen) stays in it: that page is drawn
+        // while this entry is still the current one, and reads it here.
         try {
           window.history.pushState(
-            { ...(window.history.state || {}), vmxView: 'exam', vmxKey: null, vmxOpen: null, vmxSet: null },
+            { ...(window.history.state || {}), vmxView: 'exam', vmxKey: null, vmxSet: null },
             '',
           );
         } catch {}
