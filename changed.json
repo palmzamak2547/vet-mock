@@ -1,0 +1,110 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "bench",
+  "path": "/app/bench",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 95664,
+  "state": "changed",
+  "picture": "01-vetmock-bench-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "reading-checklist",
+  "path": "/app/reading",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 18464,
+  "state": "changed",
+  "picture": "02-vetmock-reading-checklist-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "bench",
+  "path": "/app/bench",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 16149,
+  "state": "changed",
+  "picture": "03-vetmock-bench-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "bench",
+  "path": "/app/bench",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 15873,
+  "state": "changed",
+  "picture": "04-vetmock-bench-phone-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "bench",
+  "path": "/app/bench",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 7815,
+  "state": "changed",
+  "picture": "05-vetmock-bench-phone-small-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "leaderboard-global",
+  "path": "/app/leaderboard",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 4568,
+  "state": "changed",
+  "picture": "06-vetmock-leaderboard-global-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "leaderboard-global",
+  "path": "/app/leaderboard",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 4454,
+  "state": "changed",
+  "picture": "07-vetmock-leaderboard-global-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "leaderboard-global",
+  "path": "/app/leaderboard",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 4453,
+  "state": "changed",
+  "picture": "08-vetmock-leaderboard-global-phone-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "leaderboard-global",
+  "path": "/app/leaderboard",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 4213,
+  "state": "changed",
+  "picture": "09-vetmock-leaderboard-global-phone-small-light.jpg"
+ }
+]
