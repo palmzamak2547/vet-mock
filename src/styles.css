@@ -6777,13 +6777,11 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-video-card-author { font-size: var(--text-sm); color: var(--clr-ink-soft); }
 /* A course is a row at every width: its small print beside its name. A cover over it held one picture of 60 px in a
    strip 150 px tall, and the thirteen courses of year 5 ran past an iPad's screen. */
-@media (min-width: 601px) {
-  .vmx-video-grid:has(> .is-course) { grid-template-columns: repeat(auto-fill, minmax(264px, 1fr)); gap: var(--space-3); }
-  .vmx-video-card.is-course { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: stretch; min-height: 96px; }
-  .vmx-video-card.is-course .vmx-video-thumb { width: 78px; height: 100%; aspect-ratio: auto; }
-  .vmx-video-card.is-course .vmx-video-thumb .vmx-course-mark { width: 66px; height: 66px; }
-  .vmx-video-card.is-course .vmx-video-card-body { align-self: center; padding: var(--space-2) var(--space-3); }
-}
+@media (min-width: 601px) { .vmx-video-grid:has(> .is-course) { grid-template-columns: repeat(auto-fill, minmax(264px, 1fr)); gap: var(--space-3); } }
+.vmx-video-card.is-course { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: stretch; min-height: 96px; }
+.vmx-video-card.is-course .vmx-video-thumb { width: 78px; pointer-events: none; }
+.vmx-video-card.is-course .vmx-video-thumb .vmx-course-mark { width: 66px; height: 66px; }
+.vmx-video-card.is-course .vmx-video-card-body { align-self: center; padding: var(--space-2) var(--space-3); }
 .vmx-video-seen { display: inline-flex; align-items: center; gap: 4px; color: var(--clr-sage-text); }
 .vmx-video-card-actions { position: absolute; top: var(--space-2); right: var(--space-2); display: flex; gap: var(--space-1); }
 /* Edit and delete were 28px emoji buttons with no name a screen reader
@@ -6813,7 +6811,7 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
      MasterClass and Apple Podcasts library pattern), about a third of the
      height of a full-width card. */
   .vmx-video-grid { gap: var(--space-2); }
-  .vmx-video-card-open, .vmx-video-card.is-course { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: stretch; }
+  .vmx-video-card-open { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: stretch; }
   /* The cover is the card's left edge from top to bottom, whatever the title's height. */
   .vmx-video-card .vmx-video-thumb { width: 128px; min-height: 72px; }
   .vmx-video-card .vmx-video-card-body { align-self: center; }
@@ -6823,7 +6821,7 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   .vmx-video-card:has(.vmx-video-card-actions) .vmx-video-card-body { padding-right: calc(2 * var(--touch-min) + var(--space-3)); }
 }
 @media (max-width: 360px) {
-  .vmx-video-card-open, .vmx-video-card.is-course { grid-template-columns: 96px minmax(0, 1fr); }
+  .vmx-video-card-open { grid-template-columns: 96px minmax(0, 1fr); }
   .vmx-video-card .vmx-video-thumb { width: 96px; }
 }
 /* Keyboard shortcuts mean nothing on a touch screen; the hint was also

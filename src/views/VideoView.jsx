@@ -741,13 +741,15 @@ function Shelf({ title, action, children }) {
   );
 }
 
-/** A card per course: the cover and the name open the newest set, and each set has its own button when there are more. */
+/** A card per course: the picture and the name open the newest set, and each set has its own button when there are more.
+    The picture is the course's own print. The first clip's cover from YouTube, a title slide cut down to a corner of the
+    card, cost one request for each course on the screen. */
 function Courses({ year, onPlay }) {
   return (
     <div className="vmx-video-grid">
       {year.courses.map(({ id, name, sets }) => (
         <div key={id} className="vmx-video-card is-course">
-          <ThumbnailWithPlayOverlay video={sets[0].video} playlist={isPlaylistUrl(sets[0].video.url)} isChannel={false} />
+          <div className="vmx-video-thumb is-bare"><CourseMark subjectId={id} size={66} /></div>
           <div className="vmx-video-card-body">
             <button type="button" className="vmx-video-card-title" onClick={() => onPlay(sets[0].video)}>{name}</button>
             {sets.length === 1 ? <div className="vmx-video-card-author">{sets[0].name}</div> : (
