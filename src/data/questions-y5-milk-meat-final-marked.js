@@ -7491,7 +7491,7 @@ export const QUESTIONS_Y5_MILK_MEAT_FINAL_MARKED = [
       "การทำสลบด้วยไฟฟ้า ใช้กับสัตว์ปีกที่แขวนบน shackle แล้วจุ่มหัวและคอในอ่างน้ำที่มีไฟฟ้า"
     ],
     "answer": 3,
-    "explain": "Water bath stunning เป็นการทำสลบด้วยไฟฟ้าอีกแบบหนึ่งนอกจาก direct electrical stunning ใช้กับสัตว์ปีกที่แขวนบน shackle แล้วจุ่มหัวและคอลงในอ่างน้ำที่มีกระแสไฟฟ้า กระแสผ่านทั้งตัว มีทั้งแบบที่สัตว์ฟื้นได้ (reversible) ใช้แรงดันต่ำความถี่สูง และแบบไม่ฟื้น (non-reversible) ใช้แรงดันสูงความถี่สูงกว่า การทำสลบด้วยก๊าซ CO2 และการยิง captive bolt เป็นอีกสองกลุ่มของวิธีทำสลบ",
+    "explain": "Water bath stunning เป็นการทำสลบด้วยไฟฟ้า ใช้กับสัตว์ปีกที่แขวนบน shackle แล้วจุ่มหัวและคอลงในอ่างน้ำที่มีกระแสไฟฟ้า กระแสผ่านทั้งตัว แบบที่สัตว์ฟื้นได้ (reversible) มักใช้ความถี่สูง ส่วนแบบไม่ฟื้น (stun-kill) ใช้ความถี่ต่ำ เช่น 50 Hz และกระแสสูงพอทำให้หัวใจหยุดเต้น (cardiac arrest) การทำสลบด้วยก๊าซ CO2 และการยิง captive bolt เป็นอีกสองกลุ่มของวิธีทำสลบ",
     "source": "Slaughterhouse: Production Facilities & Sanitary Practices deck 2024 หน้า 14, 15, 17, 21 และ 22",
     "verified": "สไลด์ Slaughterhouse: Production Facilities & Sanitary Practices ชุดปี 2567 หน้า 14 มาร์คโดย Vet 84",
     "sourceType": "exam-aligned",

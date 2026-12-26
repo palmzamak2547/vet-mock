@@ -661,8 +661,8 @@ export const QB_Y5_FINAL_MIXED = [
     examOrigin: 'Vet 80 past paper · Vet 83 update commentary',
     tags: ['colostrum', 'IgG', 'neonate'], type: 'mcq',
     q: 'การให้นมเหลือง (colostrum) ของแม่สุนัข มี Ig class ใดเด่นสุด',
-    options: ['IgG (500-2200 mg/dL ใน colostrum, 10-30 ใน milk)', 'IgM (70-370 mg/dL ใน colostrum)', 'IgA (150-340 colostrum, 110-620 ใน milk)', 'IgE (trace, <5 mg/dL ใน colostrum)', 'IgD (trace, ตรวจไม่พบใน colostrum)'],
+    options: ["IgG", "IgM", "IgA", "IgE", "IgD"],
     answer: 0,
-    explain: 'Canine colostrum:\n• IgG: 500-2200 mg/dL ★ (เด่นสุด)\n• IgM: 70-370\n• IgA: 150-340\n\nCanine milk:\n• IgG: 10-30\n• IgM: 10-54\n• IgA: 110-620 ★ (เด่นใน milk)\n\nColostrum = passive immunity transfer (IgG เด่น)\nMilk = ongoing protection (IgA mucosal)',
+    explain: "น้ำนมเหลืองสุนัขมี IgG เด่นที่สุด ราว 15 ถึง 30 g/L ในวันแรกหรือ 60 ถึง 75% ของ immunoglobulin ทั้งหมด ส่วน IgA ราว 16 ถึง 40% และตรวจไม่พบ IgE หลังจากนั้น IgG ลดลงเร็วจนต่ำกว่า 1 g/L ภายในวันที่ 14 และ IgA กลายเป็น Ig หลักในน้ำนม (milk)",
     verified: 'สรุป 80 p.14 (last page table จาก Vet 83 notes — Canine colostrum IgG 500-2200)' },
 ];
