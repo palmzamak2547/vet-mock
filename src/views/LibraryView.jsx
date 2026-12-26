@@ -756,7 +756,8 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
         <ChipRow label="ชนิดเอกสาร" options={kindOptions} value={kind} onChange={setKind} allLabel="ทุกชนิด" />
       </div>
 
-      <FeatureTip id="library" />
+      {/* With the list, not before it: the rows of filters above come with the documents and pushed it down 62 px. */}
+      {!loading && <FeatureTip id="library" />}
 
       {error && (
         <div role="alert" style={{
