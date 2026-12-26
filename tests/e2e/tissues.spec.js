@@ -1,4 +1,4 @@
-// The picture library at /app/tissues, its two shelves, its naming round, and the slide pictures under the notes that lead to it.
+// The picture library at /app/tissues, its three shelves, its naming round, and the slide pictures under the notes that lead to it.
 import { test, expect } from './fixtures.js';
 
 const student = async (page) => page.addInitScript(() => {
@@ -31,7 +31,7 @@ test('a system, a tissue, its pictures; Back closes the picture and keeps the sy
 test('the second shelf: its own groups, its own round, and an address that opens on it', async ({ page }) => {
   await page.goto('/app/tissues');
   const shelves = page.getByRole('group', { name: 'เลือกชั้นภาพ' }).getByRole('button');
-  await expect(shelves).toHaveCount(2);
+  await expect(shelves).toHaveCount(3);
   // The pictures of a shelf stay inside its door on the smallest phone.
   const { width, height } = page.viewportSize();
   await page.setViewportSize({ width: 320, height: 568 });
@@ -57,6 +57,37 @@ test('the second shelf: its own groups, its own round, and an address that opens
   await expect(room(page)).toHaveAccessibleName('ทดสอบการใช้ citrate');
   await page.keyboard.press('Escape');
   await expect(shelves.nth(1)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the third shelf: a lesion says whose tissue it is, what its marks mean and which paper it comes from', async ({ page }) => {
+  await page.goto('/app/tissues');
+  const shelves = page.getByRole('group', { name: 'เลือกชั้นภาพ' }).getByRole('button');
+  await shelves.nth(2).click();
+  await expect(page.getByText('ภาพจริงจากงานวิจัยทางสัตวแพทย์')).toBeVisible();
+  // A door is as tall as its own pictures and words, and the pictures on it stay round at every width.
+  const { width, height } = page.viewportSize();
+  for (const size of [{ width: 1133, height: 687 }, { width: 820, height: 1180 }, { width: 480, height: 960 }]) {
+    await page.setViewportSize(size);
+    await expect.poll(() => shelves.locator('img').evaluateAll((all) => all.every((img) => { const { width: w, height: h } = img.getBoundingClientRect(); return w > 30 && Math.abs(w - h) < 1; })), `${size.width}`).toBe(true);
+  }
+  await page.setViewportSize({ width, height });
+  await page.getByPlaceholder('ค้นชื่อหรือคำที่จำได้').fill('แมว');
+  await expect(page.locator('.vmx-tis-wall button').first()).toBeVisible();
+  await page.getByPlaceholder('ค้นชื่อหรือคำที่จำได้').fill('');
+  await page.locator('.vmx-tis-wall').getByRole('button', { name: /Negri body/ }).click();
+  await expect(large(page)).toBeVisible();
+  await expect(room(page).locator('.vmx-pic-facts')).toContainText('สุนัข');
+  await expect(room(page).locator('.vmx-pic-mark')).toContainText('ลูกศร: Negri body');
+  const paper = room(page).locator('.vmx-pic-source a').first();
+  await expect(paper).toHaveAttribute('href', 'https://doi.org/10.3390/vetsci12090869');
+  await expect(paper).toContainText('Nägler et al. 2025');
+  await expect(room(page).locator('.vmx-pic-source')).toContainText('CC BY 4.0');
+  await expect(page.getByRole('button', { name: 'อ่านในสรุป' })).toBeVisible();
+  // A lesion the notes do not tell of has no door to them.
+  await page.keyboard.press('Escape');
+  await page.locator('.vmx-tis-wall').getByRole('button', { name: /Mast cell tumour/ }).click();
+  await expect(large(page)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'อ่านในสรุป' })).toHaveCount(0);
 });
 
 test('a picture under the parasitology notes says what it is and leads to its shelf', async ({ page }) => {

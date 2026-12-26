@@ -1,4 +1,4 @@
-// The picture library (src/data/tissues.js, src/data/microbes.js): every picture there, small and large, named once, standing under words of
+// The picture library (src/data/tissues.js, src/data/microbes.js, src/data/lesions.js): every picture there, small and large, named once, standing under words of
 // the notes that are about it, and a naming round that never offers two right names.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,13 +6,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { NOT_TOGETHER, TISSUES } from '../../src/data/tissues.js';
 import { MICROBES, MICROBES_APART } from '../../src/data/microbes.js';
+import { LESIONS, LESIONS_APART, PAPERS } from '../../src/data/lesions.js';
+import { loadNotesSubject } from '../../src/data/note-corpus.js';
+import { LICENCES, sourceUrl } from '../../src/lib/paper-source.js';
+import sharp from 'sharp';
 import { SLIDE_IMAGES } from '../../src/data/slide-images.generated.js';
 import { slideImageSize } from '../../src/data/slide-image-sizes.generated.js';
 import * as histo from '../../src/data/notes-y2-histo.js';
 import * as microbio from '../../src/data/notes-y2-microbio-1.js';
 import * as parasit from '../../src/data/notes-y2-parasit-1.js';
 import { sectionId } from '../../src/lib/vetwiki/schema.js';
-import { askable, canAsk, countOf, findTissues, noteOf, pictureSrc, rivals, ROWS, rowOf, shelfOf, SHELVES, thumbSrc, tissueOf } from '../../src/lib/tissues.js';
+import { askable, canAsk, countOf, findTissues, itemOf, noteOf, pictureSrc, rivals, ROWS, rowOf, shelfOf, SHELVES, thumbSrc, tissueOf } from '../../src/lib/tissues.js';
 import { answer, askedPart, nextPart, roundDone, roundScore, startRound } from '../../src/lib/name-part.js';
 import { CROPS } from '../../scripts/lib/slide-figure-placements.mjs';
 import { cropsToDo } from '../../scripts/lib/slide-figure-crop.mjs';
@@ -25,7 +29,7 @@ test('every picture is on disk, large and small, with its size known, and is nam
   for (const { picture, tissue } of pictures) {
     assert.ok(fs.existsSync(onDisk(pictureSrc(picture))), `${tissue.id}: ${pictureSrc(picture)}`);
     assert.ok(fs.existsSync(onDisk(thumbSrc(picture))), `${tissue.id}: ${thumbSrc(picture)}; run npm run regen:tissues`);
-    assert.ok(slideImageSize(pictureSrc(picture)), `${picture.at}: no size; run npm run regen:media`);
+    assert.ok(picture.size || slideImageSize(pictureSrc(picture)), `${picture.at}: no size; run npm run regen:media`);
     assert.equal(tissueOf(pictureSrc(picture)).tissue, tissue);
   }
   assert.equal(new Set(pictures.map(({ picture }) => picture.at)).size, pictures.length);
@@ -51,10 +55,41 @@ test('every tissue has a system, both names and what to look for', () => {
 
 test('every tissue leads to a heading the notes have', () => {
   for (const { tissue, picture } of pictures) {
+    if (shelfOf(tissue.id).papers) continue;
     const { subject, topic, heading } = noteOf(tissue, picture);
     assert.ok(NOTES[topic]?.sections.some((section) => section.heading === heading), `${tissue.id}: ${topic}, ${heading}`);
     assert.ok(pictureSrc(picture).startsWith(`/figures/${subject}/`), `${tissue.id}: a picture of another course`);
   }
+});
+
+test('a lesion comes out of a paper that says so, and its file is named after it', async () => {
+  const cut = LESIONS.flatMap((lesion) => lesion.pictures.map(({ at }) => at));
+  assert.deepEqual(fs.readdirSync('public/figures/lesions').sort(), cut.map((at) => `${path.basename(at)}.webp`).sort(), 'every file of the folder is a picture of the shelf');
+  const used = new Set();
+  for (const { tissue, picture } of rowOf(shelfOf('papilloma').rows)) {
+    const { source, at, size } = picture;
+    used.add(/pmc(\d+)-/.exec(at)[1]);
+    assert.ok(source.by && source.year && source.journal && LICENCES[source.licence], at);
+    assert.match(sourceUrl(source), /^https:\/\/doi\.org\/10\./, at);
+    assert.match(source.fig, /^Fig\. \d+[A-Z]?$/, at);
+    const { width, height } = await sharp(onDisk(pictureSrc(picture))).metadata();
+    assert.deepEqual([width, height], size, at);
+    assert.deepEqual([itemOf(picture).width, itemOf(picture).height], size, at);
+    for (const words of [picture.animal, picture.mark]) if (words) assert.ok(words.th && words.en && !/[\u0e00-\u0e7f]/.test(words.en), `${tissue.id} ${at}`);
+  }
+  assert.deepEqual([...used].sort(), Object.keys(PAPERS).sort(), 'a paper nothing came out of');
+});
+
+test('a lesion the notes tell of leads there, and the others offer no door', async () => {
+  const told = LESIONS.filter(({ read }) => read);
+  assert.ok(told.length >= 10);
+  for (const lesion of told) {
+    const [subject, topic, heading] = lesion.read;
+    assert.deepEqual(noteOf(lesion, lesion.pictures[0]), { subject, topic, heading });
+    const notes = await loadNotesSubject(subject);
+    assert.ok(notes?.[topic]?.sections.some((section) => section.heading === heading), `${lesion.id}: ${topic}, ${heading}`);
+  }
+  assert.equal(noteOf(LESIONS.find(({ read }) => !read), {}), null);
 });
 
 test('a photograph of the lab screen stands under the words about what it shows', () => {
@@ -80,8 +115,9 @@ test('the lab photographs of the crop table are cut to the slide', async () => {
 });
 
 test('the naming round: no printed name, three rivals that are wrong, the own system first', () => {
-  const apart = new Set([...NOT_TOGETHER, ...MICROBES_APART].flatMap(([a, b]) => [`${a} ${b}`, `${b} ${a}`]));
-  for (const [a, b] of [...NOT_TOGETHER, ...MICROBES_APART]) assert.ok(tissueIds.has(a) && tissueIds.has(b), `${a} ${b}`);
+  const pairs = [...NOT_TOGETHER, ...MICROBES_APART, ...LESIONS_APART];
+  const apart = new Set(pairs.flatMap(([a, b]) => [`${a} ${b}`, `${b} ${a}`]));
+  for (const [a, b] of pairs) assert.ok(tissueIds.has(a) && tissueIds.has(b), `${a} ${b}`);
   for (const shelf of SHELVES) for (const tissue of askable('all', shelf)) {
     const names = rivals(tissue.id);
     assert.ok(!names.includes(tissue.id));
@@ -110,6 +146,7 @@ test('the search finds a tissue by its Thai name, its English name and its slide
   assert.equal(findTissues('').length, ROWS.length);
   assert.ok(findTissues('พยาธิ', MICROBES).length === 0 && findTissues('citrate', MICROBES).some(({ id }) => id === 'citrate'));
   assert.ok(findTissues('ม้าม').some(({ id }) => id === 'spleen'));
+  assert.ok(findTissues('แมว', shelfOf('papilloma').rows).length >= 5, 'a lesion is found by its animal');
   assert.ok(findTissues('SMOOTH').some(({ id }) => id === 'smooth-muscle'));
   const slide = pictures.find(({ picture }) => picture.slide);
   assert.ok(findTissues(slide.picture.slide).includes(slide.tissue));
@@ -118,7 +155,7 @@ test('the search finds a tissue by its Thai name, its English name and its slide
 
 test('a shelf is long enough for a round, and every group of it can be read about', () => {
   assert.ok(countOf(SHELVES[0]) >= 350 && countOf(SHELVES[1]) >= 140);
-  for (const shelf of SHELVES) assert.ok(askable('all', shelf).length >= 40, shelf.id);
+  for (const shelf of SHELVES) assert.ok(askable('all', shelf).length >= (shelf.papers ? 28 : 40), shelf.id);
 });
 
 test('the numbers written on the doors are the numbers inside', () => {

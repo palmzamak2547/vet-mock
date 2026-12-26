@@ -1,15 +1,19 @@
 #!/usr/bin/env node
-// Cuts one film of the Practical Imaging Lab out of a paper's figure.
+// Cuts one film of the Practical Imaging Lab, or one picture of the lesion shelf, out of a paper's figure.
 //
 //   node scripts/film-picture.mjs <picture> <case id> [left,top,right,bottom] [x,y]
+//   node scripts/film-picture.mjs <picture> <name> [left,top,right,bottom] --to=lesions
 //
 // The first four numbers are the panel to keep, in per cent of the picture; the last two are what the square
 // on the wall must show, in per cent of the panel. Writes public/figures/film/<id>.webp and <id>-s.webp and
-// prints the size for src/data/film-cases.js. Only crops and scales: a medical picture is never retouched.
+// prints the size for src/data/film-cases.js. With --to=lesions it writes public/figures/lesions/<name>.webp alone,
+// for a row of src/data/lesions.js (then npm run regen:tissues). Only crops and scales: a medical picture is never
+// retouched.
 import { mkdir } from 'node:fs/promises';
 import sharp from 'sharp';
 
-const [picture, id, box = '0,0,100,100', focus = '50,50'] = process.argv.slice(2);
+const LESION = process.argv.includes('--to=lesions');
+const [picture, id, box = '0,0,100,100', focus = '50,50'] = process.argv.slice(2).filter((word) => !word.startsWith('--'));
 if (!picture || !/^[a-z0-9-]+$/.test(id || '')) {
   console.error('node scripts/film-picture.mjs <picture> <case id> [left,top,right,bottom] [x,y]');
   process.exit(1);
@@ -23,7 +27,7 @@ const numbers = (text, count) => {
 };
 const [left, top, right, bottom] = numbers(box, 4);
 const [x, y] = numbers(focus, 2);
-const out = 'public/figures/film';
+const out = LESION ? 'public/figures/lesions' : 'public/figures/film';
 await mkdir(out, { recursive: true });
 
 const whole = await sharp(picture).metadata();
@@ -35,6 +39,10 @@ const panel = {
 };
 const cut = await sharp(picture).extract(panel).removeAlpha().toColourspace('srgb').png().toBuffer();
 const film = await sharp(cut).resize({ width: MOST, height: MOST, fit: 'inside', withoutEnlargement: true }).webp({ quality: 84 }).toFile(`${out}/${id}.webp`);
+if (LESION) {
+  console.log(`${id}: ${film.width}x${film.height}  (${Math.round(film.size / 1024)} KB)`);
+  process.exit(0);
+}
 const side = Math.min(panel.width, panel.height);
 const at = (share, room) => Math.round(Math.min(room - side, Math.max(0, (room * share) / 100 - side / 2)));
 const small = await sharp(cut).extract({ left: at(x, panel.width), top: at(y, panel.height), width: side, height: side })

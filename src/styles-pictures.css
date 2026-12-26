@@ -33,6 +33,11 @@
 .vmx-pic-facts div { display: flex; gap: var(--space-2); }
 .vmx-pic-facts dt { color: var(--clr-ink-soft); }
 .vmx-pic-facts dd { margin: 0; font-weight: 600; }
+.vmx-pic-facts .vmx-pic-mark { flex-basis: 100%; flex-wrap: wrap; }
+.vmx-pic-source { margin: 0; font-size: var(--text-sm); line-height: 1.7; color: var(--clr-ink-soft); }
+.vmx-pic-source a { color: inherit; }
+.vmx-pic-source > * { display: inline-block; }
+.vmx-pic-source img { vertical-align: -4px; }
 .vmx-pic-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: var(--space-2); }
 .vmx-pic-strip button { display: block; width: 100%; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: var(--r-sm); background: var(--clr-surface-2); cursor: pointer; }
 .vmx-pic-strip [aria-current] { border-color: var(--clr-ink); }
@@ -51,7 +56,7 @@
 .vmx-tis-play > span:last-child { display: grid; line-height: 1.5; }
 .vmx-tis-play strong { font-size: var(--text-lg); font-weight: 600; }
 .vmx-tis-play > span:last-child > span { font-size: var(--text-sm); color: var(--clr-ink-soft); }
-.vmx-tis-shelves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.vmx-tis-shelves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
 .vmx-tis-shelves button {
   display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; padding: var(--space-3) var(--space-2); border: 2px solid var(--clr-border); border-radius: var(--r-lg);
   color: inherit; background: var(--clr-surface); font: inherit; line-height: 1.5; text-align: center; cursor: pointer;
@@ -59,7 +64,7 @@
 .vmx-tis-shelves [aria-pressed="true"] { border-color: var(--clr-ink); }
 .vmx-tis-shelves strong { font-size: var(--text-md); font-weight: 600; }
 .vmx-tis-shelves button > span:last-child { font-size: var(--text-sm); color: var(--clr-ink-soft); }
-.vmx-tis-fan { display: flex; justify-content: center; box-sizing: border-box; max-width: 100%; margin-bottom: var(--space-2); padding-inline: 9px; }
+.vmx-tis-fan { display: flex; align-items: center; justify-content: center; box-sizing: border-box; max-width: 100%; margin-bottom: var(--space-2); padding-inline: 9px; }
 .vmx-tis-fan img {
   flex: 0 1 64px; width: 64px; min-width: 0; height: auto; aspect-ratio: 1; margin-inline: -9px; border: 3px solid var(--clr-surface); border-radius: var(--r-pill); object-fit: cover;
   transition: transform var(--dur-slow) var(--ease-out);
@@ -80,6 +85,7 @@
 .vmx-tis-frame img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transform: scale(1.22); }
 /* A histology slide carries its label along the edge, a tube its answer near the top. */
 [data-shelf="microbes"] .vmx-tis-frame img { object-position: 50% 22%; transform: none; }
+[data-shelf="lesions"] .vmx-tis-frame img { transform: none; }
 :is(.vmx-tis-wall, .vmx-tis-played) strong { font-weight: 600; overflow-wrap: anywhere; }
 :is(.vmx-tis-wall, .vmx-tis-played) :is(em, span[lang]) { font-style: normal; color: var(--clr-ink-soft); overflow-wrap: anywhere; }
 :is(.vmx-tis-wall, .vmx-tis-played) button:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 3px; border-radius: var(--r-md); }
@@ -96,13 +102,12 @@
 
 @media (min-width: 760px) {
   .vmx-tis-play { flex: 0 1 340px; }
-  .vmx-tis-shelves button { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-4); justify-items: start; align-content: center; padding-inline: var(--space-4); text-align: start; }
-  .vmx-tis-fan { grid-row: 1 / 3; margin: 0; }
-  .vmx-tis-shelves strong { align-self: end; }
+  .vmx-tis-shelves { gap: var(--space-3); }
   .vmx-tis-wall { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
   .vmx-tis-played { grid-template-columns: repeat(5, 1fr); }
   .vmx-tis-groups { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; overflow: visible; }
-  .vmx-pic-room > .vmx-pic { height: calc(100dvh - 60px - 2 * var(--space-4) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  /* On an iPad held upright the stage is no taller than its picture needs. */
+  .vmx-pic-room > .vmx-pic { height: min(72vw, calc(100dvh - 60px - 2 * var(--space-4) - env(safe-area-inset-top) - env(safe-area-inset-bottom))); }
 }
 /* The three pictures of a shelf open a little under the hand. */
 @media (prefers-reduced-motion: no-preference) { :is(.vmx-tis-shelves [aria-pressed="true"], .vmx-tis-shelves button:hover) .vmx-tis-fan :is(img:first-child) { transform: translateX(-5px); } :is(.vmx-tis-shelves [aria-pressed="true"], .vmx-tis-shelves button:hover) .vmx-tis-fan :is(img:last-child) { transform: translateX(5px); } }

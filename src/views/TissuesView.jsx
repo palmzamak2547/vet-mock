@@ -1,8 +1,8 @@
-// คลังภาพแล็บ: the pictures of our own slides, named and hung on two shelves, the tissues by organ and the microbes by
-// kind. The names, what to look for and the slide of every picture are in src/data/tissues.js and src/data/microbes.js.
+// คลังภาพแล็บ: pictures of the microscope, named and hung on three shelves: the tissues by organ and the microbes by
+// kind, both out of our own slides, and the lesions out of openly licensed papers. The names, what to look for and the
+// slide or the paper of every picture are in src/data/tissues.js, src/data/microbes.js and src/data/lesions.js.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { slideImageSize } from '../data/slide-image-sizes.generated.js';
-import { askable, countOf, findTissues, noteOf, pictureSrc, rowOf, shelfOf, SHELVES, thumbSrc } from '../lib/tissues.js';
+import { askable, countOf, findTissues, itemOf, noteOf, rowOf, shelfOf, SHELVES, thumbSrc } from '../lib/tissues.js';
 import { sectionId } from '../lib/vetwiki/schema.js';
 import { isPlainObject, readStoredJson } from '../lib/stored-json.js';
 import { useBackCloses } from '../hooks/useBackCloses.js';
@@ -17,12 +17,7 @@ import RingMeter from '../components/charts/RingMeter.jsx';
 const KEY = 'vmx-tissues-known';
 const readKnown = () => readStoredJson(KEY, {}, { accept: isPlainObject });
 
-function itemsOf(tissues) {
-  return rowOf(tissues).map(({ tissue, picture }) => {
-    const src = pictureSrc(picture), [width, height] = slideImageSize(src) || [1400, 730];
-    return { src, thumb: thumbSrc(picture), width, height, tissue, picture };
-  });
-}
+const itemsOf = (tissues) => rowOf(tissues).map(({ tissue, picture }) => ({ ...itemOf(picture), tissue }));
 
 function Tile({ tissue, english, known, onOpen }) {
   return (
@@ -77,7 +72,9 @@ export default function TissuesView({ goHome, onOpenNotes }) {
     return next;
   });
   const door = ({ tissue, picture }) => {
-    const { subject, topic, heading } = noteOf(tissue, picture);
+    const note = noteOf(tissue, picture);
+    if (!note) return null;
+    const { subject, topic, heading } = note;
     return { label: 'อ่านในสรุป', go: () => room.hide(() => onOpenNotes(subject, topic, sectionId(subject, topic, heading))) };
   };
   const chip = (id, name) => <button key={id} type="button" aria-pressed={group === id} onClick={() => setGroup(id)}>{name}</button>;
@@ -92,7 +89,7 @@ export default function TissuesView({ goHome, onOpenNotes }) {
       <header className="vmx-tis-head">
         <div>
           <h1>คลังภาพแล็บ</h1>
-          <p>ภาพจริงจากสไลด์ที่ใช้เรียน</p>
+          <p>{shelf.papers ? 'ภาพจริงจากงานวิจัยทางสัตวแพทย์' : 'ภาพจริงจากสไลด์ที่ใช้เรียน'}</p>
         </div>
         <button type="button" className="vmx-tis-play" onClick={drill.show}>
           <RingMeter value={asked.length ? (learned / asked.length) * 100 : 0} size={52} stroke={6}><NavIcon name="target" size={22} /></RingMeter>

@@ -38,6 +38,7 @@ is. A deck figure is never drawn wider than its own pixels or taller than 80% of
 | A page's own picture inside those folders | `public/images/landing/` | a path written out whole in `src/`, `vca/src/`, a page at the root or a static page under `public/` (the blog) | `page` |
 | The slide under a revealed answer | R2 bucket `vetmock-evidence`, never in this repository | `src/data/evidence/<subject>.generated.js` (`docs/ANSWER-EVIDENCE.md`) | no |
 | A film of the Practical Imaging Lab, and its square for the wall | `public/figures/film/<id>.webp`, `<id>-s.webp` | `src/data/film-cases.js`, cut by `scripts/film-picture.mjs` from a paper whose licence allows it (`tests/unit/film-cases.test.mjs`) | no |
+| A picture of the pathology shelf | `public/figures/lesions/pmc<paper>-<figure><panel>.webp` | `src/data/lesions.js`, cut by `scripts/film-picture.mjs --to=lesions` from a paper whose licence allows it (`tests/unit/tissues.test.mjs`) | no |
 | Course covers, plates, share-card art | `public/subject-art/`, `public/art/`, `public/panic-art/`, `public/og/` | `src/data/subject-covers.js`, `src/data/art.js`, `src/data/panic-cards.js`; `lint:art`, `lint:og` | no |
 | 3D specimens | `public/atlas/` | `src/data/atlas-assets.generated.js` (`lint:atlas`) | no |
 | Mochi | `public/motion/poses/` (`lint:mochi`), `public/motion/assets/mochi.png` | `src/data/mochi-poses.generated.js` | no |
@@ -91,7 +92,11 @@ What a person decided about a figure is four tables in `scripts/lib/slide-figure
 **Histology pictures** have names: `src/data/tissues.js` says what each shows, what to look for, the slide,
 and the heading of the notes it belongs to. The lab photographs are filed under the notes from there
 (`LAB_PHOTOS` in the placements file). Their small pictures are in `public/figures/tissues`, made by
-`npm run regen:tissues` and held by `tests/unit/tissues.test.mjs`.
+`npm run regen:tissues` and held by `tests/unit/tissues.test.mjs`. Two more shelves stand beside them:
+`src/data/microbes.js`, also out of our slides, and `src/data/lesions.js`, out of published papers. A lesion's
+file is named by the paper's PMC number and the figure, and the table of papers there gives its makers, DOI and
+licence. Its name, stain, animal and marks are the authors' own caption: a figure without one, or one a paper took
+from somebody else, is not used.
 
 The tables name files. A fresh extraction numbers a page's figures in the order it keeps them, so a
 page that loses template art or a shape before a figure gives that figure a lower number than it has
