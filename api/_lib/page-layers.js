@@ -19,7 +19,7 @@ async function read(path, as, { env = process.env, fetchImpl = fetch } = {}) {
   const base = layersBase(env);
   if (!base) return null;
   try {
-    const res = await fetchImpl(`${base}/${path}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const res = await fetchImpl(`${base}/${path}`, { redirect: 'error', signal: AbortSignal.timeout(TIMEOUT_MS) });
     return res.ok ? await res[as]() : null;
   } catch { return null; }   // a slow or missing folder is a page without its picture, never a failed request
 }
