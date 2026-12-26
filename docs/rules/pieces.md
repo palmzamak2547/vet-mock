@@ -27,6 +27,7 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 | The name of a lab picture (tissue, microbe, parasite, lesion, real organ) | `tissueOf(src)` in `src/lib/tissues.js`, rows in `src/data/tissues.js`, `src/data/microbes.js`, `src/data/lesions.js` and `src/data/specimens.js`, a new shelf in `SHELVES` | after adding a picture run `npm run regen:media` and `npm run regen:tissues`; `tissuePath(id)` opens the library at it |
 | How much of a topic is answered right | `src/lib/topic-progress.js` (`topicProgress`) | The latest answer decides. Hand it the same narrowing as the count beside it, so no ring passes its own number |
 | A place to go: a line icon over its name | `src/components/HomeTile.jsx` (the menu and the quick places on Home) | What the place holds is said to a screen reader and on hover, never printed under it |
+| What a round of review holds, and the week to come | `src/components/ReviewPack.jsx` (`PackToday`, `DueWeek`), counts from `src/lib/review-week.js` | One card drawn for each card of the round, over 50 a bar. The same colour means "can be reviewed now" in both |
 | The run and the last seven days, small | `src/components/WeekGlance.jsx` | Once on a page. The large one is `WeekColumns` |
 | A course's picture, small and round | `src/components/CourseMark.jsx` | |
 | Whose source it is (WOAH, JAVMA) | `src/components/SourceMark.jsx` | The names are in `src/lib/vetwiki/source-mark.js`: only names in use, never made-up initials |

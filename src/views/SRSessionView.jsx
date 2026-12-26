@@ -2,6 +2,7 @@ import Mochi from '../components/Mochi.jsx';
 import { displayStem } from '../lib/match-stem.js';
 import '../styles-review.css';
 import DecideLines from '../components/DecideLines.jsx';
+import { DueWeek, PackToday } from '../components/ReviewPack.jsx';
 import { MotionEnter, MotionButton } from '../components/MotionFeedback.jsx';
 import { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react';
 import { createQuestionTiming, createReviewEvent, newStudySessionId } from '../lib/study-events.js';
@@ -15,6 +16,7 @@ import {
   SCHEDULER_CHOICES, SCHEDULER_LABELS,
 } from '../lib/sr-scheduler.js';
 import { isFlashcardCompatible, reviewQuestionsInContext } from '../hooks/sr-filter.js';
+import { dueWeek, isMetCard } from '../lib/review-week.js';
 import { EXAM_SCOPE_LABEL, scopeForPhase } from '../lib/exam-scope.js';
 import { fmtDate } from '../hooks/utils.js';
 import { safeImageUrl } from '../lib/safe-url.js';
@@ -223,8 +225,8 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
       // it as due for exactly that reason, so counting it as new here made
       // Home say "ทบทวน 1" while this screen said 0 due and 1 new — the same
       // card, described two ways, one screen apart.
-      dueReviewedCount: due.filter((c) => c.totalReviews > 0 || c.autoPromoted).length,
-      newCount: due.filter((c) => c.totalReviews === 0 && !c.autoPromoted).length,
+      dueReviewedCount: due.filter(isMetCard).length,
+      newCount: due.filter((c) => !isMetCard(c)).length,
       excludedCount: inSubject.length - eligible.length,
       eligibleCount: eligible.length,
     };
@@ -246,7 +248,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     inSubject.filter(isFlashcardCompatible).forEach((q) => { if (!eligible.has(q.id)) eligible.set(q.id, q); });
     const filtered = {};
     for (const [id, q] of eligible) { const card = srCardFor(srCards, q); if (card) filtered[id] = card; }
-    return getCardStats(filtered, scheduler);
+    return { ...getCardStats(filtered, scheduler), week: dueWeek(Object.values(filtered), scheduler) };
   }, [srCards, allQuestions, subjectFilter, yearScope, selectedYear, selectedPhase, phaseScope, scheduler]);
 
   // Subjects that actually have at least one card in the bank
@@ -369,14 +371,12 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     const decision = decide(SR_SETUP, signals, rowsIO);
     const lineDue = counting ? lineReviewed + lineNew : dueCount;
     const todayCount = sessionSize === 'all' ? lineDue : Math.min(sessionSize, lineDue);
-    // What the session holds, so 25 unseen cards are never announced as 25 due.
-    const split = [
-      lineReviewed > 0 ? `ค้างทบทวน ${lineReviewed.toLocaleString()}` : null,
-      lineNew > 0 ? `ใหม่ ${lineNew.toLocaleString()}` : null,
-    ].filter(Boolean).join(', ');
+    // What this round holds, so 25 unseen cards are never announced as 25 due. The queue is in the order the cards
+    // came due. Until 5.387.0 the line gave the whole bank in the round's brackets: "25 ใบ (ค้างทบทวน 1, ใหม่ 4,617)".
+    const packDue = counting ? Math.min(lineReviewed, todayCount) : duePool.slice(0, todayCount).filter(isMetCard).length;
     const subjectName = subjectFilter === 'all' ? 'ทุกวิชา' : (SUBJECTS.find((x) => x.id === subjectFilter)?.name || 'วิชาที่เลือกไว้');
     const sessionLine = [
-      `${todayCount.toLocaleString()} ใบ${split ? ` (${split})` : ''}`,
+      `${todayCount.toLocaleString()} ใบ`,
       subjectFilter === 'all' ? (yearScope === 'all' ? 'ทุกปี' : `ปี ${selectedYear}`) : null,
       subjectName,
       selectedPaper ? (phaseScope === 'all' ? 'ทุกช่วงสอบ' : EXAM_SCOPE_LABEL[selectedPaper]) : null,
@@ -430,6 +430,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
           {counting ? <DecideLines id="vmx-srs-summary" pending="กำลังนับใบที่ถึงรอบ…" what={decidedLine} why={whyLine} />
             : dueCount === 0 ? <DecideLines id="vmx-srs-summary" what="วันนี้ไม่มีใบถึงรอบ" />
               : <DecideLines id="vmx-srs-summary" what={decidedLine} why={whyLine} />}
+          <PackToday key={counting ? 'counting' : todayCount} due={packDue} fresh={todayCount - packDue} hidden={counting} />
           {yearScope === 'all' && allYearsLoad === 'failed' && (
             <div className="vmx-config-availability" role="status">
               ยังโหลดทุกปีไม่ครบ ตอนนี้มีเฉพาะปีที่โหลดแล้ว{' '}
@@ -681,6 +682,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
         </div>
 
         </div>
+        {!counting && <DueWeek days={stats.week} />}
       </>
     );
   }

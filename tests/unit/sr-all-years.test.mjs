@@ -27,6 +27,7 @@ import { getDueCards, getCardStats } from '../../src/lib/sr-scheduler.js';
 import { SUBJECTS } from '../../src/data/curriculum.js';
 import { questionInScope, scopeForPhase } from '../../src/lib/exam-scope.js';
 import { srCardFor } from '../../src/lib/user-flashcards.js';
+import { dueWeek, isMetCard } from '../../src/lib/review-week.js';
 
 const read = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const SR = read('src/views/SRSessionView.jsx');
@@ -95,7 +96,7 @@ async function openSR({ yearScope, network = 'up', selectedPhase = null, subject
   function render() {
     const scope = vm.createContext({
       QB: bank.QB, isQBFullyLoaded: bank.isQBFullyLoaded,
-      isQuestionDeliverable, isFlashcardCompatible, reviewQuestionsInContext, initCard, getDueCards, getCardStats, srCardFor,
+      isQuestionDeliverable, isFlashcardCompatible, reviewQuestionsInContext, initCard, getDueCards, getCardStats, srCardFor, dueWeek, isMetCard,
       // The view reads the device scheduler preference through this state
       // variable; the harness pins it to the SM-2 default.
       scheduler: 'sm2',
