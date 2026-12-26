@@ -1,0 +1,14 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "home",
+  "path": "/",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 1983,
+  "state": "changed",
+  "picture": "01-vetmock-home-desktop-light.jpg"
+ }
+]
