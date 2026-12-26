@@ -108,6 +108,7 @@
     "screens": "node scripts/screens.mjs",
     "live:check": "node scripts/live-check.mjs",
     "rollback": "node scripts/rollback.mjs",
+    "hunt:walk": "node scripts/walk.mjs",
     "hunt:screens": "node scripts/screen-hunt.mjs",
     "sheets:design": "node scripts/design-sheets.mjs",
     "landing:pictures": "node scripts/landing-pictures.mjs",
