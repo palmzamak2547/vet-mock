@@ -133,7 +133,7 @@ were cleared by the 2026-08-11 overrides documented above.
 
 ## Hardening pass — 2026-05-20 (Palm 10/10 audit)
 
-**Historical npm audit state (superseded 2026-08-11):**
+**Historical npm audit state (superseded 2026-08-11; the Cornerstone viewer itself left the site on 2026-12-25, #525):**
 - 7 moderate (was 10 before fix) — ALL in the Cornerstone3D dependency chain (`@kitware/vtk.js` → `xmlbuilder2` → `js-yaml`; plus `uuid <11.1.1` in dicom-image-loader). No upstream fixes available yet.
 - **Containment**: Cornerstone is loaded ONLY on `/lab` (Imaging Lab, accessed via `#lab` hash — not surfaced in nav). The `vendor-cornerstone` chunk is excluded from `modulePreload` (see `vite.config.js`) so unaffected users never download the vulnerable code.
 - **Usage**: lab opens user-provided local DICOM files in-browser; no network exfil from cornerstone.

@@ -75,11 +75,21 @@ Measured on real runs. "Before" is six runs of 20 to 22 Dec 2026.
 | Runner time a run | 160 to 167 min | 139 to 154 min |
 | Merge to live, app change | 20.5 min (#463) | 11.2 to 16.3 min over nine releases, half of them under 13.4 (#462, #464, #465, #467 to #471, #473) |
 | Merge to live, files a green pull request tested | the same 20.5 min | 3:27 to 5:28 on 26 Dec 2026 (#541, #542, #544; the release before them, #540, took 14:32) |
-| Ready to live, files a green pull request tested | about 35 min | 18:32 on 26 Dec 2026 (#542); the goal is 20 |
+| Ready to live, files a green pull request tested | about 35 min | 17:07 to 19:37 on 26 Dec 2026 in the rounds that needed no fix after ready (#542, #548, #549, #550, #552); #555 took 22:27 for the pictures; the goal is 20 |
 | Pictures of a pull request that touches all four sites | 17:17 (#555) | see the next one that does: the sites are read beside each other since 5.376.3 |
 | Merge to live, docs only | 16.6 to 17.2 min | no browser run |
 | Tests an engine | 730 | 730 |
 
-What makes a round slow is waiting for a runner: the account runs 20 jobs at once, and one full run has about
+A round is slow when it waits for a runner: the account runs 20 jobs at once, and one full run has about
 26. Merge one pull request at a time when you can. Dependabot's runs take three browsers at a time, so a
 week's updates cannot hold up a deployment.
+
+## Weighed and left as it is
+
+Measured on 26 Dec 2026. Look again when a number here has changed.
+
+| Idea | What the numbers say |
+|---|---|
+| Run only the browser tests a change needs | 67 of the last 80 merges touch `src/`, and 61 of those touch a file every page loads (`App.jsx`, `styles.css`, the curriculum, the English dictionary, the release note). A choice by file would pick the whole suite 9 times in 10. What does pay is in place: `changed specs` first, no browser for docs, a first look on main for files already tested |
+| Pay for more runners at once | In nine runs with one pull request at a time no job waited longer than 17 seconds. More room only helps rounds that overlap |
+| Stop committing the files a script makes (`q-counts.js`, the share bank, the exam counts) | Since they hold one row a topic and no totals (#297, 16 Nov 2026), 154 pairs of merges that stood close together changed the same file: 111 merge by themselves, none conflicts, and in the other 43 the later change built on the earlier one's rows. Making them at build time would put the functions of the live site at risk for nothing |
