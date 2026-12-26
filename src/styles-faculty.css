@@ -29,6 +29,8 @@
 .vmx-fac-card-name-th { font-size: var(--text-md); font-weight: 600; color: var(--clr-ink); }
 .vmx-fac-card-words em { font-style: normal; color: var(--clr-sage-text); }
 .vmx-fac-people.is-faces { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) var(--space-1); }
+/* The longest surname is 91px at this size, and a third of a 320px screen is 93px: a hair less and it broke in two. */
+@media (max-width: 359px) { .vmx-fac-people.is-faces { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 440px) { .vmx-fac-people.is-faces { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 760px) { .vmx-fac-people.is-faces { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .is-faces > .vmx-fac-card { flex-direction: column; justify-content: flex-start; gap: var(--space-2); padding-inline: 0; text-align: center; }
