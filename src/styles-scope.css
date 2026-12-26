@@ -1,0 +1,59 @@
+/* The sheet that changes the class year and the exam period (components/ScopeSheet.jsx), loaded with it. */
+.vmx-scope-overlay { --scope-x: 12px; --scope-y: 60px; }
+.vmx-scope { display: flex; flex-direction: column; gap: var(--space-3); max-width: 420px; padding: var(--space-4); touch-action: pan-y; }
+.vmx-scope-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.vmx-scope-head h2 { margin: 0; font-size: 20px; line-height: 1.5; }
+.vmx-scope-head .vmx-btn { min-width: var(--touch-min); min-height: var(--touch-min); }
+.vmx-scope button { font-family: inherit; cursor: pointer; }
+
+.vmx-scope-years { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--clr-ink) 8%, transparent); }
+.vmx-scope-years button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 52px; padding: 2px 0;
+  border: 0; border-radius: calc(var(--r-lg) - 3px); background: transparent; color: var(--clr-ink-soft); transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+.vmx-scope-years span { font-size: 14px; line-height: 1.4; }
+.vmx-scope-years strong { font-size: 18px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.vmx-scope-years [aria-pressed="true"] { background: var(--clr-ink); color: var(--clr-bg); }
+.vmx-scope-about, .vmx-scope-note { margin: 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+
+.vmx-scope-whole { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.vmx-scope-whole button {
+  min-height: var(--touch-min); padding: 0 var(--space-4); border: 1px solid var(--clr-border); border-radius: var(--r-pill);
+  background: transparent; color: var(--clr-ink); font-size: 14px; font-weight: 600;
+}
+.vmx-scope-whole [aria-pressed="true"] { border-color: var(--clr-ink); background: var(--clr-ink); color: var(--clr-bg); }
+
+/* The school year as a line: what is written is filled, what is next stands out, what is ahead is open. */
+.vmx-scope-papers { list-style: none; margin: 0; padding: 0; }
+.vmx-scope-papers button {
+  position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 18px; align-items: center; gap: var(--space-2);
+  width: 100%; min-height: 60px; padding: 6px var(--space-2); border: 0; border-radius: var(--r-md); background: transparent; color: var(--clr-ink); text-align: start;
+}
+.vmx-scope-papers [aria-pressed="true"] { background: color-mix(in srgb, var(--clr-sage) 14%, transparent); }
+.vmx-scope-dot { position: relative; justify-self: center; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--clr-ink-soft); }
+.vmx-scope-papers button::before { content: ""; position: absolute; left: 17px; top: 0; bottom: 0; width: 2px; background: var(--clr-border); }
+.vmx-scope-papers li:first-child button::before { top: 50%; }
+.vmx-scope-papers li:last-child button::before { bottom: 50%; }
+.vmx-scope-papers button .vmx-scope-dot { background: var(--clr-surface); }
+.vmx-scope-papers [data-state="past"] .vmx-scope-dot { background: var(--clr-ink-soft); }
+.vmx-scope-papers :is([data-state="now"], [data-state="next"]) .vmx-scope-dot { border-color: var(--clr-sage); background: var(--clr-sage); box-shadow: 0 0 0 4px color-mix(in srgb, var(--clr-sage) 25%, transparent); }
+.vmx-scope-paper { display: flex; flex-direction: column; min-width: 0; }
+.vmx-scope-paper strong { font-size: 16px; line-height: 1.5; }
+.vmx-scope-paper span, .vmx-scope-count { font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-scope-papers :is([data-state="now"], [data-state="next"]) .vmx-scope-paper span { color: var(--clr-sage-text); }
+.vmx-scope-check { display: inline-flex; color: var(--clr-sage-text); }
+@media (hover: hover) {
+  .vmx-scope-papers button:hover, .vmx-scope-years button:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--clr-ink) 6%, transparent); }
+  .vmx-scope-papers [aria-pressed="true"]:hover { background: color-mix(in srgb, var(--clr-sage) 18%, transparent); }
+}
+
+@media (max-width: 599px) {
+  .vmx-scope-overlay > .vmx-scope { max-width: none; border-radius: var(--r-xl) var(--r-xl) 0 0; padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); }
+  .vmx-scope-head { position: relative; margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0; padding: var(--space-4) var(--space-4) 0; touch-action: none; }
+  .vmx-scope-head::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--clr-border); }
+}
+@media (max-width: 599px) and (prefers-reduced-motion: no-preference) { .vmx-scope-overlay { --g-sheet-closed: translateY(60%); } }
+@media (min-width: 600px) {
+  .vmx-scope-overlay { --g-sheet-origin: 40px -12px; align-items: flex-start; justify-content: flex-start; padding: var(--scope-y) 12px 12px var(--scope-x); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .vmx-scope-overlay > .vmx-scope { max-height: calc(100dvh - var(--scope-y) - 12px); }
+}

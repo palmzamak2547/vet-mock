@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createOcean } from './ocean/index.js';
+import { CARD_VEIL, FIRST_SCREEN_VEIL } from './lib/veil.js';
 import Composer from './components/Composer.jsx';
 import Message from './components/Message.jsx';
 import HeroWord from './components/HeroWord.jsx';
@@ -180,7 +181,8 @@ export default function App() {
         const x = Math.min(h.left, d.left) - 32;
         const y = h.top - 24;
         const og = heroRef.current?.classList.contains('og');
-        o.setContent({ x, y, w: Math.max(h.right, d.right) + 32 - x, h: d.bottom + 24 - y }, og ? 0.42 : 0.62);
+        const w = Math.max(h.right, d.right) + 32 - x;
+        o.setContent({ x, y, w, h: d.bottom + 24 - y }, og ? CARD_VEIL : FIRST_SCREEN_VEIL);
       }
     }
   }, []);

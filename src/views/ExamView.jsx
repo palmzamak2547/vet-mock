@@ -1,8 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import QuestionComponent, { typedChecked } from '../components/Question.jsx';
+import { hasTable } from '../lib/rich-blocks.js';
 import ExamClock from '../components/ExamClock.jsx';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
+import CloseButton from '../components/CloseButton.jsx';
 import { isCorrect, isWritingType, isAnswered, fillFilled } from '../hooks/utils.js';
 import { useBuddyCountOnQ } from '../hooks/useStudyBuddies.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
@@ -11,28 +13,21 @@ import { correctRun } from '../lib/mochi-reactions.js';
 import { exitSetDialog } from '../lib/exit-set.js';
 import { preloadMochiRig } from '../components/MochiLive.jsx';
 import { prepareUiSound } from '../lib/ui-sound-loader.js';
-import { readQuestionLang, writeQuestionLang, loadQuestionTranslations, englishNoteFor } from '../lib/question-language.js';
+import LangSwitch from '../components/LangSwitch.jsx';
+import { loadEnglish, thaiNoteFor, useQuestionLanguage } from '../lib/question-language.js';
+import { OverPage } from '../components/OverPage.jsx';
+import { inkWaiting } from '../lib/ink-drafts.js';
 
-export default function ExamView({ currentQ, currentIdx, questions, questionDeadline, timedOutIdx, useTimer, isBookmarked, toggleBookmark, currentAnswer, answerCurrent, nextQ, prevQ, notes, setNote, jumpToQ, answers, bookmarks, user, goHome, mode, instantFeedback, onOpenWiki, sessionId = null }) {
+export default function ExamView({ currentQ, currentIdx, questions, questionDeadline, timedOutIdx, useTimer, isBookmarked, toggleBookmark, currentAnswer, answerCurrent, nextQ, prevQ, notes, setNote, jumpToQ, answers, bookmarks, user, goHome, mode, instantFeedback, onOpenWiki, sessionId = null, setUiLang }) {
   const [showNote, setShowNote] = useState(false);
   // A check on the card changes no answer, so it re-renders the live tally itself.
   const [, setTypedChecks] = useState(0);
   const [showNav, setShowNav] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
-  // ภาษาของโจทย์ (ไทย/EN): ข้อที่มีฉบับแปลจึงเปลี่ยนข้อความ ข้อที่ยังไม่มี
-  // คงฉบับไทยพร้อมโน้ตเงียบ ๆ · preference คงอยู่ข้ามชุด · ฉบับ EN โหลด
-  // เป็น chunk แยกเฉพาะเมื่อสลับเป็น EN เสียงอ่านยังอ่านฉบับไทย
-  // (คลิปอ่านออกเสียงเป็นคลังไทย) — toggle นี้สลับเฉพาะข้อความบนจอ
-  const [lang, setLangState] = useState(readQuestionLang);
-  const [translationsById, setTranslationsById] = useState(null);
-  const setLang = (next) => { setLangState(next); writeQuestionLang(next); };
-  useEffect(() => {
-    if (lang !== 'en' || translationsById) return undefined;
-    let alive = true;
-    loadQuestionTranslations().then((m) => { if (alive) setTranslationsById(m); });
-    return () => { alive = false; };
-  }, [lang, translationsById]);
+  // The site has one language, and the switch on the card changes it: the screen's words and the question's
+  // together (lib/question-language.js). Only what is drawn changes; answers and scores stay with currentQ.
+  const { english, show, settled, lost, hold } = useQuestionLanguage(questions, currentIdx);
   // Practice-only instant reveal: ✓/✗ + explanation right after answering.
   // Exam mode always defers feedback to the results/review flow.
   const revealAnswer = mode !== 'exam' && Boolean(instantFeedback);
@@ -70,6 +65,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
   // passage. Restarting the animation by hand keeps every bit of that state.
   const qCardRef = useRef(null);
   const promptRef = useRef(null);
+  const [passageSlot, setPassageSlot] = useState(null);
   const passage = currentQ?.passage;
   const previous = useRef({ index: currentIdx, passage });
   useEffect(() => {
@@ -122,21 +118,29 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
     setConfirmExit(true);
   };
 
+  // A timed paper stands still. The mark is on the root, not found from there with :has(): that made the browser
+  // style the whole page again for every node put into any page (tests/e2e/restyle-scope.spec.js).
+  useLayoutEffect(() => {
+    if (!useTimer) return undefined;
+    document.documentElement.setAttribute('data-vmx-timed', '');
+    return () => document.documentElement.removeAttribute('data-vmx-timed');
+  }, [useTimer]);
+
   return (
     <>
-      <div className="vmx-exam-top" data-vmx-timed={useTimer ? '' : undefined}>
+      <div className="vmx-exam-top" data-long={questions.length > 99 || undefined}>
         <div className="vmx-exam-top-left">
         {goHome && (
           <button
             type="button"
             onClick={exitExam}
-            title="ออกจากชุดนี้ — คำตอบบันทึกอัตโนมัติไว้แล้ว"
+            title="ออกจากชุดนี้ คำตอบบันทึกไว้แล้ว"
             aria-label="ออกจากชุดนี้"
             className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-            style={{ padding: '4px 10px', fontSize: 14, marginRight: 8, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+            style={{ padding: '4px 10px', fontSize: 14, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}
           >
-            <span aria-hidden="true">✕</span>
-            <span>ออก</span>
+            <NavIcon name="close" size={16} />
+            <span className="vmx-exam-exit-word">ออก</span>
           </button>
         )}
         </div>
@@ -151,36 +155,12 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
           return (
         <Pill className={`vmx-progress${jumpToQ ? ' is-opener' : ''}`} {...pillProps}>
           <span className="vmx-progress-case" aria-hidden="true">ข้อ</span>
-          <strong>{currentIdx + 1}</strong> / {questions.length}
+          <strong style={{ minWidth: `${String(questions.length).length}ch` }}>{currentIdx + 1}</strong> / {questions.length}
           {jumpToQ && <span className="vmx-progress-map" aria-hidden="true"><NavIcon name="grid2x2" size={13} /></span>}
-          {(currentQ?.type === 'essay' || currentQ?.type === 'short') && (
-            <span className="vmx-exam-type-chip" style={{
-              marginLeft: 8,
-              padding: '2px 8px',
-              borderRadius: 999,
-              background: 'rgba(184, 137, 64, 0.15)',
-              color: 'var(--clr-gold-text)',
-              fontSize: 14,
-              fontWeight: 700,
-              // The card's own badge words (Question.jsx TYPE_LABEL). Thai takes
-              // the sans stack and no tracking: the mono stack has no Thai glyphs.
-              fontFamily: 'var(--vmx-sans)',
-              alignItems: 'center', gap: 4, verticalAlign: 'middle',
-            }}>
-              <NavIcon name="pen" size={12} /> {currentQ.type === 'essay' ? 'เขียนบรรยาย' : 'ตอบสั้น'}
-            </span>
-          )}
         </Pill>
           );
         })()}
         <div className="vmx-exam-top-right">
-        <div className="vmx-lang-toggle" role="group" aria-label="ภาษาของโจทย์และตัวเลือก">
-          <button type="button" className={`vmx-lang-btn${lang === 'th' ? ' is-on' : ''}`} aria-pressed={lang === 'th'} onClick={() => setLang('th')}>ไทย</button>
-          <button type="button" className={`vmx-lang-btn${lang === 'en' ? ' is-on' : ''}`} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
-        </div>
-        {useTimer && (
-          <ExamClock announce deadline={questionDeadline} writing={currentQ?.type === 'essay' || currentQ?.type === 'short'} />
-        )}
         {revealAnswer && (() => {
           // Running tally over auto-gradable answered questions — the
           // motivational "✓ n/m" chip. Writing types self-grade in Review,
@@ -195,10 +175,14 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
           const ok = graded.filter((q) => isCorrect(q, answers[q.id])).length;
           return (
             <div className={`vmx-live-score ${ok / graded.length >= 0.6 ? '' : 'low'}`} title="คะแนนสดของชุดนี้ (เฉพาะข้อตรวจอัตโนมัติ)">
-              ✓ {ok}/{graded.length}
+              ✓ {ok}<span className="vmx-live-of">/{graded.length}</span>
             </div>
           );
         })()}
+        {/* Last, so it keeps the right edge on every question, with a score beside it or none. */}
+        {useTimer && (
+          <ExamClock announce deadline={questionDeadline} writing={currentQ?.type === 'essay' || currentQ?.type === 'short'} />
+        )}
         </div>
       </div>
       <div className="vmx-progress-bar">
@@ -233,10 +217,11 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
         </div>
       )}
 
-      <div ref={qCardRef} tabIndex={-1} role="group" aria-labelledby="vmx-exam-position">
+      <div ref={qCardRef} tabIndex={-1} role="group" aria-labelledby="vmx-exam-position" aria-busy={hold || undefined} className={hold ? 'vmx-q-hold' : undefined}>
       <QuestionComponent
         promptRef={promptRef}
-        currentQ={currentQ}
+        passageSlot={passageSlot}
+        currentQ={show(currentQ)}
         currentAnswer={currentAnswer}
         answerCurrent={answerCurrent}
         isBookmarked={isBookmarked}
@@ -251,9 +236,13 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
         timed={Boolean(useTimer)}
         answerRun={answerRun}
         onOpenWiki={revealAnswer ? onOpenWiki : undefined}
-        english={lang === 'en' && translationsById ? (translationsById[String(currentQ.id)] ?? null) : null}
-        englishNote={lang === 'en' ? englishNoteFor(questions, currentIdx, translationsById) : null}
+        thaiNote={english && settled ? thaiNoteFor(show(currentQ), lost) : null}
         ownerId={user?.id || null}
+        // The language of the question stands on the question, beside its other tools: in the header it pushed
+        // the clock down to a line of its own on a phone.
+        langToggle={setUiLang && (
+          <LangSwitch prepare={() => loadEnglish(questions)} onChoose={setUiLang} />
+        )}
         // The clock as an element: the case sheet shows it without importing it, so the clock stays in
         // this chunk and is not split into a file of its own that Home fetches when it warms this view.
         clock={useTimer && questionDeadline ? <ExamClock deadline={questionDeadline} /> : null}
@@ -264,13 +253,16 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
           of the screen (.vmx-exam-actions in styles.css) so the next question
           is always one thumb away, under the answer or under the explanation.
           The exam map opens from the position pill in the header. */}
-      <div className="vmx-btn-row vmx-exam-actions">
-        <button className="vmx-btn vmx-btn-ghost vmx-exam-prev" onClick={prevQ} disabled={currentIdx === 0}>← ข้อก่อนหน้า</button>
+      <div className={`vmx-btn-row vmx-exam-actions${passage ? ' has-passage' : ''}${passage && hasTable(passage) ? ' is-data' : ''}`}>
+        <button className="vmx-btn vmx-btn-ghost vmx-exam-prev" onClick={prevQ} disabled={currentIdx === 0}><Way to="back" /> <span className="w">ข้อก่อนหน้า</span></button>
+        {/* Between the article or the table and its question (Question.jsx draws the button here). It floated over the
+            card, and hid the end of the last option. */}
+        {passage && <span className="vmx-exam-jump" ref={setPassageSlot} />}
         <button
           className="vmx-btn vmx-btn-primary vmx-exam-next"
           onClick={() => { if (isLast && !practiceDone) setConfirmSubmit(true); else nextQ(); }}
         >
-          {isLast ? (practiceDone ? 'ดูผลลัพธ์ →' : 'ส่งข้อสอบ ✓') : 'ข้อถัดไป →'}
+          {isLast ? (practiceDone ? 'ดูผลลัพธ์' : 'ส่งข้อสอบ') : 'ข้อถัดไป'} <Way />
         </button>
       </div>
 
@@ -296,6 +288,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
       />
 
       {confirmSubmit && (
+        <OverPage>
         <div className="vmx-modal-overlay" onClick={() => setConfirmSubmit(false)}>
           <div
             ref={submitDialogRef}
@@ -314,6 +307,9 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
               const answered = questions.filter((q) => fillFilled(q, answers[q.id])).length;
               const partFilled = questions.filter((q) => isAnswered(answers[q.id]) && !fillFilled(q, answers[q.id])).length;
               const remaining = questions.length - answered - partFilled;
+              // Handwriting counts once it is text: ink left on its paper would go in as no answer at all.
+              const ids = questions.map((q) => `${q.subject}:${q.id}`);
+              const inked = inkWaiting(ids).map((id) => ids.indexOf(id) + 1).join(', ');
               return (
                 <>
                   <h2 id="vmx-submit-title" style={{ margin: '0 0 8px' }}>ส่งข้อสอบ?</h2>
@@ -327,7 +323,12 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
                   )}
                   {remaining > 0 && (
                     <p role="alert" style={{ margin: '0 0 4px', color: 'var(--clr-rose-text)', fontSize: 14, fontWeight: 600, lineHeight: 1.6 }}>
-                      ยังไม่ได้ตอบอีก {remaining} ข้อ — ถ้าส่งตอนนี้ ข้อที่เว้นจะไม่ได้คะแนน
+                      {`ยังไม่ได้ตอบอีก ${remaining} ข้อ ข้อที่เว้นไว้จะไม่ได้คะแนน`}
+                    </p>
+                  )}
+                  {inked && (
+                    <p role="alert" style={{ margin: '0 0 4px', color: 'var(--clr-rose-text)', fontSize: 14, fontWeight: 600, lineHeight: 1.6 }}>
+                      {`ข้อ ${inked} มีลายมือที่ยังไม่ได้แปลงเป็นข้อความ`}
                     </p>
                   )}
                   {/* Submit stays first: the dialog's focus lands on the first button, and the order is the one students know. */}
@@ -356,21 +357,25 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
             })()}
           </div>
         </div>
+        </OverPage>
       )}
     </>
   );
 }
 
+// In the middle, so the questions before and after it show too. At the edge WebKit left a sliver of it cut.
+const showCell = (cell) => cell?.scrollIntoView({ block: 'center' });
+
 function NavGrid({ questions, answers, bookmarks, currentIdx, onJump, onClose }) {
   const answered = questions.filter((q) => fillFilled(q, answers[q.id])).length;
-  const remaining = questions.length - answered;
   const dialogRef = useModalFocus({ onClose });
 
   return (
+    <OverPage>
     <div className="vmx-modal-overlay" onClick={onClose}>
       <div
         ref={dialogRef}
-        className="vmx-modal"
+        className="vmx-modal has-head"
         onClick={(e) => e.stopPropagation()}
         style={{ maxWidth: 720 }}
         role="dialog"
@@ -379,89 +384,77 @@ function NavGrid({ questions, answers, bookmarks, currentIdx, onJump, onClose })
         tabIndex={-1}
         data-vmx-modal="true"
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16, gap: 12, flexWrap: 'wrap' }}>
-          <div>
-            <h2 id="vmx-nav-grid-title" style={{ margin: 0, fontSize: 18 }}>แผนผังข้อสอบ (EXAM MAP)</h2>
-            <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 2 }}>
-              เลือกข้อที่ต้องการตรวจคำตอบหรือทำต่อ
-            </div>
+        <div className="vmx-modal-head">
+          <div style={{ flex: 1 }}>
+            <h2 id="vmx-nav-grid-title" style={{ margin: 0, fontSize: 18 }}>แผนผังข้อสอบ</h2>
+            <p style={{ margin: 0, fontSize: 14, color: 'var(--clr-ink-soft)' }}>
+              {`ตอบแล้ว ${answered} จาก ${questions.length} ข้อ`}
+            </p>
           </div>
-          <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontVariantNumeric: 'tabular-nums' }}>
-            ตอบแล้ว <strong className="vmx-exam-map-count">{answered}</strong>/{questions.length}, เหลือ {remaining}
+          <CloseButton onClick={onClose} />
+        </div>
+        <div className="vmx-modal-body">
+          <div className="vmx-nav-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(48px, 1fr))', gap: 8 }}>
+            {questions.map((q, i) => {
+              const answeredHere = fillFilled(q, answers[q.id]);
+              // Typed into, with a blank still empty: neither done nor untouched.
+              const partHere = !answeredHere && isAnswered(answers[q.id]);
+              const isBookmarked = bookmarks?.includes(q.id);
+              const isCurrent = i === currentIdx;
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  // The map opens at the question the student is on, however long the set.
+                  ref={isCurrent ? showCell : undefined}
+                  onClick={() => onJump(i)}
+                  title={`ข้อ ${i + 1}${answeredHere ? ', ตอบแล้ว' : partHere ? ', เติมไม่ครบ' : ''}${isBookmarked ? ', บันทึกไว้' : ''}`}
+                  aria-label={`ข้อ ${i + 1}${isCurrent ? ', ข้อปัจจุบัน' : ''}${answeredHere ? ', ตอบแล้ว' : partHere ? ', เติมไม่ครบ' : ', ยังไม่ตอบ'}${isBookmarked ? ', บันทึกไว้' : ''}`}
+                  data-state={answeredHere ? 'answered' : partHere ? 'part' : 'open'}
+                  style={{
+                    all: 'unset',
+                    cursor: 'pointer',
+                    textAlign: 'center',
+                    padding: '10px 4px',
+                    borderRadius: 8,
+                    fontVariantNumeric: 'tabular-nums',
+                    fontSize: 15,
+                    fontWeight: isCurrent ? 700 : 500,
+                    position: 'relative',
+                    background: isCurrent
+                      ? 'var(--clr-ink)'
+                      : answeredHere
+                        ? 'var(--clr-sage-soft)'
+                        : 'var(--clr-surface-2)',
+                    color: isCurrent ? 'var(--clr-surface)' : 'var(--clr-ink)',
+                    border: isCurrent ? '2px solid var(--clr-ink)' : partHere ? '2px dashed var(--clr-part)' : '1px solid var(--clr-border)',
+                    transition: 'transform 0.1s',
+                    minHeight: 44,
+                  }}
+                  onMouseEnter={(e) => { if (!isCurrent) e.currentTarget.style.transform = 'translateY(-1px)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.transform = ''; }}
+                >
+                  {i + 1}
+                  {isBookmarked && (
+                    <span style={{ position: 'absolute', top: 3, right: 3, display: 'flex', color: isCurrent ? 'var(--clr-surface)' : 'var(--clr-gold-text)' }}><NavIcon name="star" size={12} filled /></span>
+                  )}
+                </button>
+              );
+            })}
           </div>
-        </div>
 
-        <div
-          className="vmx-nav-grid"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(48px, 1fr))',
-            gap: 8,
-            maxHeight: '60vh',
-            overflowY: 'auto',
-            padding: 4,
-          }}
-        >
-          {questions.map((q, i) => {
-            const answeredHere = fillFilled(q, answers[q.id]);
-            // Typed into, with a blank still empty: neither done nor untouched.
-            const partHere = !answeredHere && isAnswered(answers[q.id]);
-            const isBookmarked = bookmarks?.includes(q.id);
-            const isCurrent = i === currentIdx;
-            return (
-              <button
-                key={q.id}
-                type="button"
-                onClick={() => onJump(i)}
-                title={`ข้อ ${i + 1}${answeredHere ? ', ตอบแล้ว' : partHere ? ', เติมไม่ครบ' : ''}${isBookmarked ? ', ★' : ''}`}
-                aria-label={`ข้อ ${i + 1}${isCurrent ? ', ข้อปัจจุบัน' : ''}${answeredHere ? ', ตอบแล้ว' : partHere ? ', เติมไม่ครบ' : ', ยังไม่ตอบ'}`}
-                data-state={answeredHere ? 'answered' : partHere ? 'part' : 'open'}
-                style={{
-                  all: 'unset',
-                  cursor: 'pointer',
-                  textAlign: 'center',
-                  padding: '10px 4px',
-                  borderRadius: 8,
-                  fontFamily: 'var(--vmx-mono)',
-                  fontSize: 13,
-                  fontWeight: isCurrent ? 700 : 500,
-                  position: 'relative',
-                  background: isCurrent
-                    ? 'var(--clr-ink)'
-                    : answeredHere
-                      ? 'var(--clr-sage-soft)'
-                      : 'var(--clr-surface-2)',
-                  color: isCurrent ? 'var(--clr-surface)' : 'var(--clr-ink)',
-                  border: isCurrent ? '2px solid var(--clr-ink)' : partHere ? '2px dashed var(--clr-part)' : '1px solid var(--clr-border)',
-                  transition: 'transform 0.1s',
-                  minHeight: 44,
-                }}
-                onMouseEnter={(e) => { if (!isCurrent) e.currentTarget.style.transform = 'translateY(-1px)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.transform = ''; }}
-              >
-                {i + 1}
-                {isBookmarked && (
-                  <span style={{ position: 'absolute', top: 1, right: 4, fontSize: 9, color: isCurrent ? 'var(--clr-surface)' : 'var(--clr-gold-text)' }}>★</span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        <div style={{ marginTop: 12, display: 'flex', gap: 12, fontSize: 14, color: 'var(--clr-ink-soft)', flexWrap: 'wrap' }}>
-          <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-ink)', borderRadius: 3, verticalAlign: 'middle', marginRight: 4 }} /> ข้อปัจจุบัน</span>
-          <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-sage-soft)', borderRadius: 3, verticalAlign: 'middle', marginRight: 4 }} /> ตอบแล้ว</span>
-          <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-surface-2)', borderRadius: 3, border: '1px solid var(--clr-border)', verticalAlign: 'middle', marginRight: 4 }} /> ยังไม่ตอบ</span>
-          {questions.some((q) => isAnswered(answers[q.id]) && !fillFilled(q, answers[q.id])) && (
-            <span><span style={{ display: 'inline-block', width: 12, height: 12, borderRadius: 3, border: '2px dashed var(--clr-part)', verticalAlign: 'middle', marginRight: 4, boxSizing: 'border-box' }} /> เติมไม่ครบ</span>
-          )}
-          <span>★ Bookmark</span>
-        </div>
-
-        <div className="vmx-btn-row" style={{ marginTop: 16 }}>
-          <button type="button" className="vmx-btn vmx-btn-ghost" onClick={onClose}>ปิด</button>
+          <div style={{ marginTop: 12, display: 'flex', gap: 12, fontSize: 14, color: 'var(--clr-ink-soft)', flexWrap: 'wrap' }}>
+            <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-ink)', borderRadius: 3, verticalAlign: 'middle', marginRight: 4 }} /> ข้อปัจจุบัน</span>
+            <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-sage-soft)', borderRadius: 3, verticalAlign: 'middle', marginRight: 4 }} /> ตอบแล้ว</span>
+            <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-surface-2)', borderRadius: 3, border: '1px solid var(--clr-border)', verticalAlign: 'middle', marginRight: 4 }} /> ยังไม่ตอบ</span>
+            {questions.some((q) => isAnswered(answers[q.id]) && !fillFilled(q, answers[q.id])) && (
+              <span><span style={{ display: 'inline-block', width: 12, height: 12, borderRadius: 3, border: '2px dashed var(--clr-part)', verticalAlign: 'middle', marginRight: 4, boxSizing: 'border-box' }} /> เติมไม่ครบ</span>
+            )}
+            <span><span style={{ display: 'inline-flex', verticalAlign: 'middle', marginRight: 4, color: 'var(--clr-gold-text)' }}><NavIcon name="star" size={14} filled /></span> บันทึกไว้</span>
+          </div>
         </div>
       </div>
     </div>
+    </OverPage>
   );
 }

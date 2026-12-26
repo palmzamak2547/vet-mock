@@ -13,14 +13,18 @@
 //
 // `rest` is the pose it turns from: { yaw, pitch, dist, at }. The turn and
 // the drag's coast use time constants, so they read the same on a 60 Hz and
-// a 120 Hz screen.
+// a 120 Hz screen. The poster is a still of the same pose drawn by the same
+// shader (scripts/landing-pictures.mjs), so the model takes over in place.
 //
-// Cost rules: the model is fetched only when the stage is near the viewport,
-// the loop runs only while the stage is on screen and the tab is visible,
-// the drawing buffer is sized once (WebKit stops showing a WebGL canvas whose
+// `answer` is what the reader's answer was: 'yes' nods, 'no' shakes the head.
+//
+// Cost rules: the model is fetched only when the stage is near the viewport
+// and the page has loaded, never for a reader who asked to save data; the
+// loop runs only while the stage is on screen and the tab is visible; the
+// drawing buffer is sized once (WebKit stops showing a WebGL canvas whose
 // buffer is resized after it has been on screen, see AtlasScene.jsx), and
-// reduced motion keeps the skull still unless the reader drags it. Any failure (no WebGL2, a lost context, a failed
-// fetch) leaves the poster.
+// reduced motion keeps the skull still unless the reader drags it. Any
+// failure (no WebGL2, a lost context, a failed fetch) leaves the poster.
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react';
@@ -89,13 +93,18 @@ function modelView(yaw, pitch, dist, at = [0, 0, 0]) {
 }
 
 const DEFAULT_TINT = [0.78, 0.9, 1.0];
-const IDLE = { yaw: -0.6, pitch: 0.12, dist: 3.3, at: [0, 0, 0] };
+// A nod and a shake: how far, how often a second, and how fast it dies out.
+const GESTURES = { yes: { pitch: 0.34, hz: 1.7 }, no: { yaw: 0.5, hz: 2 } };
+const FADE_PER_S = 2.2;
+const GESTURE_S = 2;
+const IDLE = { yaw: -0.6, pitch: 0.12, dist: 3.8, at: [0, 0, 0] };
 
-export default function XraySkull({ model, poster, label, hint, tint = DEFAULT_TINT, rest = IDLE, spin = 0.32, className = '' }) {
+export default function XraySkull({ model, poster, label, hint, tint = DEFAULT_TINT, rest = IDLE, spin = 0.32, answer = null, eager = false, className = '' }) {
   const stage = useRef(null);
   const canvas = useRef(null);
   const tintRef = useRef(tint);
   tintRef.current = tint;
+  const gesture = useRef(null);
   const [live, setLive] = useState(false);
 
   useEffect(() => {
@@ -106,7 +115,7 @@ export default function XraySkull({ model, poster, label, hint, tint = DEFAULT_T
     const { dist, at } = rest;
     let yaw = rest.yaw, pitch = rest.pitch;
     let vyaw = 0, vpitch = 0, last = 0, dragging = false, px = 0, py = 0;
-    let count = 0, uMV = null;
+    let count = 0, uMV = null, offLoad = null;
 
     const stop = () => { if (frame) cancelAnimationFrame(frame); frame = 0; };
     const loop = (t) => {
@@ -123,8 +132,17 @@ export default function XraySkull({ model, poster, label, hint, tint = DEFAULT_T
         pitch = Math.max(-0.6, Math.min(0.6, pitch + vpitch * dt));
         moving = moving || !reduced;
       }
+      // The nod or the shake rides on top of the turn and leaves it where it was.
+      let turn = yaw, tip = pitch;
+      const g = gesture.current;
+      if (g && !reduced) {
+        g.t += dt;
+        const swing = Math.sin(g.t * g.hz * 2 * Math.PI) * Math.exp(-g.t * FADE_PER_S);
+        turn += (g.yaw || 0) * swing; tip += (g.pitch || 0) * swing;
+        if (g.t > GESTURE_S) gesture.current = null; else moving = true;
+      }
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniformMatrix4fv(uMV, false, modelView(yaw, pitch, dist, at));
+      gl.uniformMatrix4fv(uMV, false, modelView(turn, tip, dist, at));
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
       if (moving) frame = requestAnimationFrame(loop);
     };
@@ -182,9 +200,18 @@ export default function XraySkull({ model, poster, label, hint, tint = DEFAULT_T
       }
     }
 
+    // After the page's own files, so a skull at the top of a phone never holds them up.
+    const begin = () => {
+      if (started || navigator.connection?.saveData) return;
+      if (document.readyState === 'complete') { start(); return; }
+      if (offLoad) return;
+      const loaded = () => { offLoad?.(); if (onScreen) begin(); };
+      window.addEventListener('load', loaded);
+      offLoad = () => { window.removeEventListener('load', loaded); offLoad = null; };
+    };
     const io = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting;
-      if (onScreen && !started) start();
+      if (onScreen) begin();
       if (onScreen) kick(); else stop();
     }, { rootMargin: '300px 0px' });
     io.observe(el);
@@ -215,7 +242,7 @@ export default function XraySkull({ model, poster, label, hint, tint = DEFAULT_T
     cv.addEventListener('pointerup', onUp);
     cv.addEventListener('pointercancel', onUp);
     return () => {
-      disposed = true; stop(); io.disconnect();
+      disposed = true; stop(); io.disconnect(); offLoad?.();
       document.removeEventListener('visibilitychange', onVisibility);
       cv.removeEventListener('webglcontextlost', onLost);
       cv.removeEventListener('pointerdown', onDown);
@@ -226,9 +253,13 @@ export default function XraySkull({ model, poster, label, hint, tint = DEFAULT_T
     };
   }, [model, spin, rest]);
 
+  useEffect(() => {
+    gesture.current = GESTURES[answer] ? { ...GESTURES[answer], t: 0 } : null;
+  }, [answer]);
+
   return (
     <div ref={stage} className={`lp-skull${live ? ' is-live' : ''}${className ? ` ${className}` : ''}`}>
-      <img className="lp-skull-poster" src={poster} alt="" width={600} height={600} loading="lazy" decoding="async" />
+      <img className="lp-skull-poster" src={poster} alt="" width={800} height={800} loading={eager ? 'eager' : 'lazy'} decoding="async" />
       <canvas ref={canvas} className="lp-skull-canvas" role="img" aria-label={label} />
       {live && hint && <span className="lp-skull-hint" aria-hidden="true">{hint}</span>}
     </div>

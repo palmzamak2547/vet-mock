@@ -15,8 +15,8 @@ import { normalizeUserHistory } from '../../src/lib/user-data-row.js';
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const app = read('src/App.jsx');
 const analyticsBody = app.split('const analytics = useMemo(() => {')[1].split('}, [history, allQuestions]);')[0];
-const analytics = (history, questions) => new Function('history', 'allQuestions', 'SUBJECTS', 'stillWrong', 'WEAK_POOL_CAP', 'WEAK_TAG_MAX_PCT', analyticsBody)(
-  history, questions, SUBJECTS, stillWrong, WEAK_POOL_CAP, 70,
+const analytics = (history, questions) => new Function('history', 'allQuestions', 'SUBJECTS', 'stillWrong', 'WEAK_POOL_CAP', analyticsBody)(
+  history, questions, SUBJECTS, stillWrong, WEAK_POOL_CAP,
 );
 const question = (subject, year, id = 990_001) => ({ id, subject, year, topic: 'fixture', type: 'mcq', q: 'Recall', options: ['A', 'B'], answer: 0 });
 const attempt = (q, correct, date) => ({ questionId: q.id, subject: q.subject, year: q.year, correct, date });
@@ -200,12 +200,17 @@ test('a remembered SR subject loads its own year, including refusal and retry', 
   assert.equal(state.session[0].question.subject, 'com4');
   assert.equal(state.bankError, false);
 });
+test('a changed review plan withdraws the old start before the new one can be tapped', () => {
+  // As a passive effect this ran after the paint, and took back a tap on เริ่มทบทวน made in between.
+  const source = readFileSync(new URL('../../src/views/SRSessionView.jsx', import.meta.url), 'utf8');
+  assert.match(source, /useLayoutEffect\(\(\) => \{\s*startRequestRef\.current = null;[\s\S]{0,200}\}, \[startIntent\]\);/);
+});
 function grade(quality, accepted = true) {
   const questionId = 9_100_001;
   let cards = { [questionId]: initCard(questionId) };
   const state = { correct: 0, reviewed: 0, index: 0, errors: 0 };
   const scope = vm.createContext({ quality, reviewSessionId: 'review', currentIdx: 0, gradedRef: { current: null },
-    currentCard: cards[questionId], currentQ: { id: questionId, type: 'flashcard', front: 'F', back: 'B' },
+    currentCard: cards[questionId], currentQ: { id: questionId, type: 'flashcard', front: 'F', back: 'B' }, bankQ: { id: questionId, type: 'flashcard', front: 'F', back: 'B' },
     sessionCards: [cards[questionId]], correctCount: 0, reviewedCount: 0, RELEARN_CAP: 2,
     timingRef: { current: { snapshot: () => ({}) } },
     srCardFor: (value, q) => value[q.id], initCard, updateCard, createReviewEvent: () => null,

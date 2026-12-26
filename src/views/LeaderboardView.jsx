@@ -1,13 +1,13 @@
+import BackBar from '../components/BackBar.jsx';
 import Mochi from '../components/Mochi.jsx';
-import { shownName, shownPicture } from '../lib/public-display.js';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { getLeaderboard } from '../lib/api.js';
 import { aggregateLeaderboard, LEADERBOARD_MIN_QUESTIONS } from '../lib/leaderboard-gate.js';
-import { SUBJECTS } from '../data/questions.js';
 import StatePanel from '../components/StatePanel.jsx';
 import { thaiError } from '../lib/errors.js';
 import { EMPTY_ART } from '../data/art.js';
 import BoardPresenceNotice from '../components/BoardPresenceNotice.jsx';
+import BoardRow from '../components/BoardRow.jsx';
 
 export default function LeaderboardView({ user, goHome, selectedYear, setView }) {
   // Raw rows from the API — 1 row per exam attempt. The display below
@@ -61,18 +61,16 @@ export default function LeaderboardView({ user, goHome, selectedYear, setView })
 
   return (
     <>
+      <BackBar onBack={goHome} label="หน้าแรก" mochi={false} />
       <div className="vmx-hero">
         <Mochi state="happy" size={44} slot="page-intro" className="vmx-hero-mochi" />
-        <h1>อันดับคะแนน <em>รวม</em></h1>
+        <h1>อันดับคะแนน<em>รวม</em></h1>
         <p>
           {yearScope === 'current' && Number.isFinite(selectedYear)
             ? <>เฉพาะปี {selectedYear} เทียบกับเพื่อนรุ่นเดียวกัน</>
             : <>คะแนนสูงสุดของทุกชั้นปี</>}
         </p>
       </div>
-      {/* Where the student stands on this board, or why they are not on it. */}
-      <BoardPresenceNotice user={user} rows={loading || error ? null : scores} onEdit={setView ? () => setView('profile') : null} />
-
       {/* Year-scope toggle — Palm directive Q2=C. Defaults to current
           year (sticky via localStorage). Hidden when selectedYear is
           null (no year context, just show lifetime). */}
@@ -102,8 +100,8 @@ export default function LeaderboardView({ user, goHome, selectedYear, setView })
                 cursor: 'pointer',
                 padding: '6px 14px',
                 borderRadius: 999,
-                fontSize: 12,
-                fontFamily: 'var(--vmx-mono)',
+                fontSize: 14,
+                fontFamily: 'var(--vmx-sans)',
                 fontWeight: yearScope === opt.id ? 700 : 500,
                 background: yearScope === opt.id ? 'var(--clr-sage)' : 'transparent',
                 color: yearScope === opt.id ? 'var(--clr-bg)' : 'var(--clr-ink-soft)',
@@ -115,45 +113,20 @@ export default function LeaderboardView({ user, goHome, selectedYear, setView })
         </div>
       )}
 
+      {/* Where the student stands on this board, or why they are not on it. It arrives with the board, so it
+          stands with it, under the choice of year: above that it pushed the choice down as it came. An empty
+          board says itself how a name gets on it. */}
+      <BoardPresenceNotice user={user} rows={loading || error || !scores.length ? null : scores} onEdit={setView ? () => setView('profile') : null} />
+
       {loading ? (
-        <StatePanel kind="loading" title="กำลังโหลดอันดับคะแนน…" />
+        <StatePanel kind="loading" art={EMPTY_ART.leaderboard} title="กำลังโหลดอันดับคะแนน…" />
       ) : error ? (
         <StatePanel kind="error" title="โหลดอันดับคะแนนไม่สำเร็จ" body={error} actionLabel="ลองอีกครั้ง" onAction={load} />
       ) : scores.length === 0 ? (
         <StatePanel art={EMPTY_ART.leaderboard} title="ยังไม่มีคะแนน" body="ทำชุดข้อสอบอย่างน้อย 5 ข้อแล้วส่งผลสำเร็จ คะแนนจะขึ้นที่นี่" />
       ) : (
         <div>
-          {scores.map((r, idx) => (
-            <div key={r.id} className="vmx-review-item" style={{
-              background: idx === 0 ? 'rgba(184, 137, 64, 0.15)' :
-                          idx < 3 ? 'rgba(184, 137, 64, 0.08)' : 'var(--clr-surface)',
-              borderLeft: idx < 3 ? '4px solid var(--clr-gold)' : undefined,
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                <div style={{ width: 44, height: 44, borderRadius: '50%', background: idx < 3 ? 'var(--clr-gold)' : 'var(--clr-surface-2)', color: idx < 3 ? 'var(--clr-surface)' : 'var(--clr-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--vmx-display)', fontWeight: 700, fontSize: 20, flexShrink: 0 }}>
-                  {idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1}
-                </div>
-                <div style={{ flex: 1, minWidth: 160 }}>
-                  <div style={{ fontFamily: 'var(--vmx-display)', fontWeight: 600, fontSize: 17 }}>
-                    {shownPicture(r.profiles?.avatar_emoji)} {shownName(r.profiles?.username, 'ไม่ระบุชื่อ')}
-                    {r.user_id === user?.id && <span style={{ marginLeft: 8, fontSize: 14, color: 'var(--clr-sage-text)', fontStyle: 'italic' }}>(คุณ)</span>}
-                  </div>
-                  <div style={{ fontSize: 12, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)', marginTop: 2 }}>
-                    {r.mode === 'exam' ? 'สอบ' : 'ฝึก'} {r.subject ? SUBJECTS.find((s) => s.id === r.subject)?.name : 'ทุกวิชา'}
-                    {r.attempts > 1 && (
-                      <span title={`ทำ ${r.attempts} ครั้ง, แสดงคะแนนสูงสุด`} style={{ marginLeft: 8, padding: '1px 6px', borderRadius: 4, background: 'var(--clr-surface-2)', fontSize: 14 }}>
-                        × {r.attempts}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontFamily: 'var(--vmx-display)', fontWeight: 700, fontSize: 24, color: r.pct >= 80 ? 'var(--clr-right-text)' : r.pct >= 60 ? 'var(--clr-part-text)' : 'var(--clr-rose-text)' }}>{r.pct}%</div>
-                  <div style={{ fontSize: 11, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>{r.correct}/{r.total}</div>
-                </div>
-              </div>
-            </div>
-          ))}
+          {scores.map((r, idx) => <BoardRow key={r.id} row={r} index={idx} mine={r.user_id === user?.id} />)}
         </div>
       )}
       {!loading && !error && scores.length > 0 && (
@@ -161,10 +134,6 @@ export default function LeaderboardView({ user, goHome, selectedYear, setView })
           นับเฉพาะชุดที่ระบบตรวจคำตอบ และมีอย่างน้อย {LEADERBOARD_MIN_QUESTIONS} ข้อ ไม่มีการคุมสอบ
         </p>
       )}
-
-      <div className="vmx-btn-row" style={{ marginTop: 30 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
-      </div>
     </>
   );
 }

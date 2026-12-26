@@ -13,6 +13,7 @@
 // ============================================================
 
 import { useState } from 'react';
+import NavIcon, { Way } from './NavIcon.jsx';
 import { reviewMisses, COACH_MESSAGE } from '../lib/study-coach.js';
 
 const shortLabel = (q) => {
@@ -47,54 +48,46 @@ export default function WeakSpots({ wrongQs, answers }) {
   const data = state.data;
   const patterns = data?.patterns || [];
 
-  return (
-    <div className="vmx-weakspots">
-      <div className="vmx-weakspots-head">
-        <span className="vmx-kicker">ที่พลาดรอบนี้มีอะไรร่วมกัน</span>
-        {state.status !== 'done' && (
-          <button
-            type="button"
-            className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-            onClick={run}
-            disabled={state.status === 'loading'}
-          >
-            {state.status === 'loading' ? 'กำลังอ่าน…' : 'หาจุดร่วม'}
-          </button>
-        )}
+  if (state.status !== 'done') {
+    const reading = state.status === 'loading';
+    return (
+      <div>
+        <button type="button" className="vmx-res-find" onClick={run} disabled={reading} aria-busy={reading}>
+          <span className="vmx-res-next-icon" aria-hidden="true"><NavIcon name="search" size={20} /></span>
+          <span className="vmx-res-next-words">
+            <span className="vmx-res-next-label">{reading ? 'กำลังอ่านข้อที่ผิด' : 'หาจุดร่วมของข้อที่ผิด'}</span>
+            <span className="vmx-res-next-sub">{trimmed > 0 ? `เทียบ ${considered.length} จาก ${gradeable.length} ข้อ` : `เทียบ ${considered.length} ข้อ`}</span>
+          </span>
+          <span className="vmx-res-next-go" aria-hidden="true"><Way /></span>
+        </button>
+        {state.status === 'failed' && <p className="vmx-coach-foot" role="status">{state.message}</p>}
       </div>
+    );
+  }
 
-      {state.status === 'idle' && (
+  return (
+    <div className="vmx-weakspots" role="status">
+      <span className="vmx-kicker">ที่พลาดรอบนี้มีอะไรร่วมกัน</span>
+      {patterns.length === 0 && (
         <p className="vmx-coach-foot">
-          เทียบ {considered.length} ข้อที่ผิดรอบนี้ดูว่าพลาดด้วยเหตุผลเดียวกันหรือเปล่า
-          {trimmed > 0 && ` (จากทั้งหมด ${gradeable.length} ข้อ)`}
+          รอบนี้ข้อที่ผิดไม่ได้พลาดด้วยเหตุผลเดียวกัน แยกทบทวนเป็นข้อ ๆ ได้เลย
         </p>
       )}
-      {state.status === 'failed' && <p className="vmx-coach-foot">{state.message}</p>}
-
-      {state.status === 'done' && (
-        <>
-          {patterns.length === 0 && (
-            <p className="vmx-coach-foot">
-              รอบนี้ข้อที่ผิดไม่ได้พลาดด้วยเหตุผลเดียวกัน แยกทบทวนเป็นข้อ ๆ ได้เลย
-            </p>
-          )}
-          {patterns.map((p, i) => (
-            <div key={i} className="vmx-weakspot">
-              <p className="vmx-weakspot-text">{p.text}</p>
-              <ul className="vmx-weakspot-refs">
-                {p.questionIds.map((id) => (
-                  <li key={id}>{shortLabel(byId.get(String(id)))}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          {data.focus && (
-            <div className="vmx-weakspot-focus">
-              <span className="vmx-kicker">ทำต่อ</span>
-              <p>{data.focus}</p>
-            </div>
-          )}
-        </>
+      {patterns.map((p, i) => (
+        <div key={i} className="vmx-weakspot">
+          <p className="vmx-weakspot-text">{p.text}</p>
+          <ul className="vmx-weakspot-refs">
+            {p.questionIds.map((id) => (
+              <li key={id}>{shortLabel(byId.get(String(id)))}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {data.focus && (
+        <div className="vmx-weakspot-focus">
+          <span className="vmx-kicker">ทำต่อ</span>
+          <p>{data.focus}</p>
+        </div>
       )}
     </div>
   );

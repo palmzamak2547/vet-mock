@@ -12,6 +12,7 @@
 // "my submissions" list with live validation feedback.
 // ============================================================
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import '../styles-contribute.css';
 import BackBar from '../components/BackBar.jsx';
 import StatePanel from '../components/StatePanel.jsx';
 import { thaiError } from '../lib/errors.js';
@@ -24,42 +25,43 @@ import {
   statusMeta,
   ROLE_META,
   ensureContributorRow,
+  loadContributionDraft,
+  saveContributionDraft,
+  letterOf,
+  relTime,
+  LEVELS,
 } from '../lib/contributions.js';
-import { SUBJECTS_BY_YEAR } from '../data/curriculum.js';
+import { SUBJECTS, SUBJECTS_BY_YEAR } from '../data/curriculum.js';
+import CloseButton from '../components/CloseButton.jsx';
+import Caution from '../components/Caution.jsx';
+import NavIcon from '../components/NavIcon.jsx';
 
-// ─── Relative-time formatter (Thai) ────────────────────────────
-function relTime(iso) {
-  if (!iso) return '';
-  const then = new Date(iso).getTime();
-  const diff = Math.max(0, Date.now() - then);
-  const m = Math.floor(diff / 60000);
-  if (m < 1) return 'เมื่อสักครู่';
-  if (m < 60) return `${m} นาทีที่แล้ว`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h} ชั่วโมงที่แล้ว`;
-  const d = Math.floor(h / 24);
-  if (d < 7) return `${d} วันที่แล้ว`;
-  return new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
-}
+const day = (iso) => new Date(iso).toLocaleString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
 
-// ─── Shared styles (CSS-in-JS to stay in line with FeedbackView) ──
-const LABEL_STYLE = {
-  display: 'block',
-  fontFamily: 'var(--vmx-mono)',
-  fontSize: 11,
-  letterSpacing: '0.06em',
-  textTransform: 'uppercase',
-  color: 'var(--clr-ink-soft)',
-  marginBottom: 6,
-};
-const FIELD_WRAP = { marginBottom: 16 };
-const ERROR_TEXT = { fontSize: 14, color: 'var(--clr-rose-text)', marginTop: 4, lineHeight: 1.5 };
-const CARD_BASE = {
-  padding: 16,
-  borderRadius: 14,
-  background: 'var(--clr-surface)',
-  border: '1px solid var(--clr-border)',
-};
+// The way of a question, drawn: who has it at each step.
+const STEPS = [['note-written', 'คุณเขียน'], ['users', 'เพื่อนตรวจ 2 คน'], ['search', 'ทีมงานตรวจ'], ['practice', 'เข้าคลังข้อสอบ']];
+const Steps = () => (
+  <ol className="vmx-contrib-steps">
+    {STEPS.map(([icon, label]) => <li key={icon}><NavIcon name={icon} size={20} /><span>{label}</span></li>)}
+  </ol>
+);
+
+const Miss = ({ of }) => (of ? <div className="vmx-contrib-miss"><Caution>{of[0]}</Caution></div> : null);
+
+// The fields that can hold an error, in the order they stand on the page: [names in
+// validateSubmission, the control's id or its group's data-field].
+const FIELDS = [
+  [['subject'], 'vmx-contribute-subject'],
+  [['q_text'], 'vmx-contribute-question'],
+  [['options', 'answer_idx'], 'options'],
+  [['explain_text'], 'vmx-contribute-explanation'],
+  [['source_type'], 'vmx-contribute-source-type'],
+  [['source_ref'], 'vmx-contribute-source-ref'],
+];
+const TYPES = [{ id: 'mcq', label: 'ปรนัย' }, { id: 'tf', label: 'ถูก-ผิด' }];
+const EXPLAIN_MIN = 30;
+
+const freshAnswers = () => ({ mcq: { options: ['', ''], answer_idx: 0 }, tf: { options: ['ถูก', 'ผิด'], answer_idx: 0 } });
 
 // ─── Empty payload factory ─────────────────────────────────────
 function emptyPayload(defaultYear = 4) {
@@ -90,22 +92,12 @@ export default function ContributeView({ goHome, setView, user, selectedYear = 4
     <>
       <BackBar onBack={goHome} label="หน้าแรก" />
       <div className="vmx-hero">
-        <h1><em>ส่งคำถาม</em> ให้ Q bank</h1>
-        <p>เข้าสู่ระบบก่อนเพื่อส่งคำถาม — ทุกข้อผ่านการตรวจ 4 ชั้น (ระบบคัดกรอง → เพื่อนตรวจ 2 คน → ทีมงาน → เผยแพร่) ก่อนเข้าคลังข้อสอบ</p>
+        <h1><em>ส่งคำถาม</em>เข้าคลัง</h1>
       </div>
-      <div style={{ ...CARD_BASE, maxWidth: 480, margin: '24px auto', textAlign: 'center' }}>
-        <div style={{ fontSize: 36, marginBottom: 12 }}>🔐</div>
-        <p style={{ marginBottom: 16, color: 'var(--clr-ink-soft)', lineHeight: 1.6 }}>
-          ต้องเข้าสู่ระบบด้วยบัญชี VetMock ก่อนถึงจะส่งคำถามได้
-        </p>
-        <button
-          type="button"
-          className="vmx-btn vmx-btn-primary"
-          style={{ padding: '12px 20px' }}
-          onClick={() => setView && setView('auth')}
-        >
-          เข้าสู่ระบบเพื่อส่งคำถาม →
-        </button>
+      <Steps />
+      <div className="vmx-config-panel vmx-contrib-gate">
+        <p>เข้าสู่ระบบด้วยบัญชี VetMock ก่อน แล้วส่งคำถามได้เลย</p>
+        <button type="button" className="vmx-btn vmx-btn-primary" onClick={() => setView && setView('auth')}>เข้าสู่ระบบเพื่อส่งคำถาม</button>
       </div>
     </>
   );
@@ -113,9 +105,13 @@ export default function ContributeView({ goHome, setView, user, selectedYear = 4
 
 function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
   // ─── Form state ─────────────────────────────────────────────
-  const [payload, setPayload] = useState(() => emptyPayload(selectedYear));
+  const [draft] = useState(loadContributionDraft);
+  const [payload, setPayload] = useState(() => ({ ...emptyPayload(selectedYear), ...draft }));
+  const [restored, setRestored] = useState(Boolean(draft));
+  useEffect(() => { saveContributionDraft(payload); }, [payload]);
+  const formRef = useRef(null);
   const [submitting, setSubmitting] = useState(false);
-  const [toast, setToast] = useState(null); // {kind: 'ok'|'err', msg}
+  const [toast, setToast] = useState('');
   const [warningsDismissed, setWarningsDismissed] = useState(false);
   const [submitError, setSubmitError] = useState(null);
 
@@ -165,17 +161,33 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
 
   // ─── Live validation ─────────────────────────────────────────
   const validation = useMemo(() => validateSubmission(payload), [payload]);
+  // A field asks for its answer once the student has left it, with the ones above it: a form
+  // nobody had typed in opened on five red lines. The line above the send button counts all of them.
+  const [passed, setPassed] = useState(-1);
+  const leaveField = (e) => {
+    const at = FIELDS.findIndex(([, id]) => e.target.id === id || e.target.closest?.(`[data-field="${id}"]`));
+    setPassed((p) => Math.max(p, at));
+  };
   const errorByField = useMemo(() => {
     const map = {};
+    const later = new Set(FIELDS.slice(passed + 1).flatMap(([names]) => names));
     for (const e of validation.errors) {
+      if (later.has(e.field.replace(/\[\d+\]$/, ''))) continue;
       if (!map[e.field]) map[e.field] = [];
       map[e.field].push(e.msg);
     }
     return map;
-  }, [validation.errors]);
+  }, [validation.errors, passed]);
 
   // ─── Patch helper ────────────────────────────────────────────
-  const patch = (next) => setPayload((p) => ({ ...p, ...next }));
+  const patch = (next) => { setPayload((p) => ({ ...p, ...next })); setRestored(false); };
+  // Each kind keeps its own options and its own right answer while the other one is shown.
+  const kinds = useRef(freshAnswers());
+  const pickType = (id) => {
+    if (id === payload.q_type) return;
+    kinds.current[payload.q_type] = { options: payload.options, answer_idx: payload.answer_idx };
+    patch({ q_type: id, ...kinds.current[id] });
+  };
 
   // ─── Option ops ──────────────────────────────────────────────
   const setOption = (i, val) => {
@@ -191,7 +203,8 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
     if (payload.options.length <= 2) return;
     const next = payload.options.filter((_, idx) => idx !== i);
     let nextAnswer = payload.answer_idx;
-    if (nextAnswer === i) nextAnswer = 0;
+    // The right answer itself was taken out: the student says which one it is now, never A by default.
+    if (nextAnswer === i) nextAnswer = -1;
     else if (nextAnswer > i) nextAnswer -= 1;
     patch({ options: next, answer_idx: nextAnswer });
   };
@@ -199,17 +212,28 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
   // ─── Submit handler ──────────────────────────────────────────
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validation.canSubmit || submitting) return;
+    if (submitting) return;
+    if (!validation.canSubmit) {
+      // The button answers: every field that lacks something says so, and the first one is brought to the thumb.
+      setPassed(FIELDS.length);
+      const at = FIELDS.find(([names]) => validation.errors.some((x) => names.includes(x.field.replace(/\[\d+\]$/, ''))))?.[1];
+      const box = formRef.current?.querySelector(at ? `#${at}, [data-field="${at}"]` : '.vmx-contrib-lint');
+      box?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      (box?.matches('input, select, textarea') ? box : [...(box?.querySelectorAll('input[type="text"]') || [])].find((f) => !f.value.trim()))?.focus({ preventScroll: true });
+      return;
+    }
     setSubmitting(true);
     setSubmitError(null);
     try {
       await submitProposal(payload);
       setPayload(emptyPayload(payload.year));
+      kinds.current = freshAnswers();
+      setPassed(-1);
       setWarningsDismissed(false);
       // Toast
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-      setToast({ kind: 'ok', msg: 'ส่งแล้ว — คำถามเข้าคิวตรวจทานเรียบร้อย' });
-      toastTimerRef.current = setTimeout(() => setToast(null), 4500);
+      setToast('ส่งแล้ว คำถามอยู่ในคิวตรวจ');
+      toastTimerRef.current = setTimeout(() => setToast(''), 4500);
       // Refresh "my submissions" + reputation (count bumps)
       refreshAll();
     } catch (err) {
@@ -225,515 +249,192 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
   };
 
   // ─── Render ──────────────────────────────────────────────────
-  const roleMeta = rep?.role ? (ROLE_META[rep.role] || ROLE_META.contributor) : ROLE_META.contributor;
+  const role = (rep?.role && ROLE_META[rep.role]) || ROLE_META.contributor;
   const showWarnings = validation.warnings.length > 0 && !warningsDismissed;
+  const missing = FIELDS.map(([names]) => validation.errors.some((e) => names.includes(e.field.replace(/\[\d+\]$/, ''))));
+  const left = missing.filter(Boolean).length;
+  const short = EXPLAIN_MIN - payload.explain_text.length;
+  const tf = payload.q_type === 'tf';
 
   return (
-    <>
+    <div className="vmx-form-page">
       <BackBar onBack={goHome} label="หน้าแรก" />
       <div className="vmx-hero">
-        <h1>ส่ง<em>คำถาม</em>ให้ Q bank</h1>
-        <p>
-          ทุกข้อผ่านการตรวจ 4 ชั้น: <strong>ระบบคัดกรอง</strong> → <strong>เพื่อนตรวจ 2 คน</strong> → <strong>ทีมงานตรวจรอบสุดท้าย</strong> → เผยแพร่เข้าคลังข้อสอบ
-        </p>
+        <h1><em>ส่งคำถาม</em>เข้าคลัง</h1>
       </div>
+      <Steps />
+      <p className="vmx-contrib-me" aria-busy={loadingSubs && !rep}>
+        <span style={{ color: role.color }}><NavIcon name={role.icon} size={18} /><b>{role.label}</b></span>
+        {!(loadError && !rep) && <><span>{`คะแนน ${rep?.score ?? 0}`}</span><span>{`ผ่านแล้ว ${rep?.approved_count ?? 0} ข้อ`}</span></>}
+      </p>
 
-      {/* Reputation chip */}
-      <div style={{ maxWidth: 600, margin: '0 auto 16px', display: 'flex', justifyContent: 'center' }}>
-        <div style={{
-          display: 'inline-flex', alignItems: 'center', gap: 12,
-          padding: '8px 14px', borderRadius: 999,
-          background: 'var(--clr-surface)', border: `1px solid color-mix(in srgb, ${roleMeta.color} 35%, transparent)`,
-        }}>
-          <span style={{ fontSize: 18 }}>{roleMeta.icon}</span>
-          <span style={{ fontWeight: 600, color: roleMeta.color }}>{roleMeta.label}</span>
-          <span style={{ width: 1, height: 16, background: 'var(--clr-border)' }} />
-          <span style={{ fontFamily: '"JetBrains Mono", "IBM Plex Sans Thai", monospace', fontSize: 12, color: 'var(--clr-ink-soft)' }}>
-            score <strong style={{ color: 'var(--clr-ink)' }}>{loadError && !rep ? '—' : (rep?.score ?? 0)}</strong>
-          </span>
-          <span style={{ width: 1, height: 16, background: 'var(--clr-border)' }} />
-          <span style={{ fontFamily: '"JetBrains Mono", "IBM Plex Sans Thai", monospace', fontSize: 12, color: 'var(--clr-ink-soft)' }}>
-            approved <strong style={{ color: 'var(--clr-ink)' }}>{loadError && !rep ? '—' : (rep?.approved_count ?? 0)}</strong>
-          </span>
-        </div>
-      </div>
-
-      {/* Toast */}
-      {toast && (
-        <div style={{
-          maxWidth: 600, margin: '0 auto 16px', padding: 14, borderRadius: 12,
-          background: toast.kind === 'ok' ? 'rgba(74, 107, 74, 0.15)' : 'var(--clr-rose-soft)',
-          border: `1px solid ${toast.kind === 'ok' ? 'var(--clr-sage)' : 'var(--clr-rose)'}`,
-          textAlign: 'center', fontSize: 14,
-        }}>
-          {toast.msg}
-        </div>
-      )}
-
-      <div style={{ ...CARD_BASE, maxWidth: 600, margin: '0 auto' }}>
-        <form onSubmit={handleSubmit} noValidate>
-          {/* Year + Subject */}
-          <div style={{ display: 'grid', gridTemplateColumns: '110px 1fr', gap: 12, ...FIELD_WRAP }}>
-            <div>
-              <label htmlFor="vmx-contribute-year" style={LABEL_STYLE}>ชั้นปี</label>
-              <select
-                id="vmx-contribute-year"
-                value={payload.year}
-                onChange={(e) => patch({ year: Number(e.target.value), subject: '', topic: '' })}
-                style={{ width: '100%', minHeight: 44 }}
-              >
-                {[1, 2, 3, 4, 5, 6].map((y) => (
-                  <option key={y} value={y}>ปี {y}</option>
-                ))}
+      <div className="vmx-config-panel">
+        {restored && <p className="vmx-draft-kept" role="status">กู้คืนข้อที่พิมพ์ค้างไว้ให้แล้ว แก้ต่อหรือส่งได้เลย</p>}
+        <form ref={formRef} onSubmit={handleSubmit} onBlur={leaveField} noValidate>
+          <div className="vmx-contrib-row">
+            <div className="vmx-form-group">
+              <label htmlFor="vmx-contribute-year">ชั้นปี</label>
+              <select id="vmx-contribute-year" value={payload.year} onChange={(e) => patch({ year: Number(e.target.value), subject: '', topic: '' })}>
+                {[1, 2, 3, 4, 5, 6].map((y) => <option key={y} value={y}>{`ปี ${y}`}</option>)}
               </select>
             </div>
-            <div>
-              <label htmlFor="vmx-contribute-subject" style={LABEL_STYLE}>วิชา *</label>
-              <select
-                id="vmx-contribute-subject"
-                value={payload.subject}
-                onChange={(e) => patch({ subject: e.target.value, topic: '' })}
-                style={{ width: '100%', minHeight: 44 }}
-              >
-                <option value="">— เลือกวิชา —</option>
-                {subjectOptions.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.icon ? `${s.icon} ` : ''}{s.name}
-                  </option>
-                ))}
+            <div className="vmx-form-group">
+              <label htmlFor="vmx-contribute-subject">วิชา</label>
+              <select id="vmx-contribute-subject" value={payload.subject} onChange={(e) => patch({ subject: e.target.value, topic: '' })}>
+                <option value="">เลือกวิชา</option>
+                {subjectOptions.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
-              {errorByField.subject && <div style={ERROR_TEXT}>⚠️ {errorByField.subject[0]}</div>}
+              <Miss of={errorByField.subject} />
             </div>
           </div>
 
-          {/* Topic (optional, filtered by subject) */}
           {topicOptions.length > 0 && (
-            <div style={FIELD_WRAP}>
-              <label htmlFor="vmx-contribute-topic" style={LABEL_STYLE}>หัวข้อย่อย (optional)</label>
-              <select
-                id="vmx-contribute-topic"
-                value={payload.topic}
-                onChange={(e) => patch({ topic: e.target.value })}
-                style={{ width: '100%', minHeight: 44 }}
-              >
-                <option value="">— ไม่ระบุ —</option>
-                {topicOptions.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.icon ? `${t.icon} ` : ''}{t.label}
-                  </option>
-                ))}
+            <div className="vmx-form-group">
+              <label htmlFor="vmx-contribute-topic">หัวข้อ <small>ไม่ใส่ก็ได้</small></label>
+              <select id="vmx-contribute-topic" value={payload.topic} onChange={(e) => patch({ topic: e.target.value })}>
+                <option value="">ไม่ระบุ</option>
+                {topicOptions.map((topic) => <option key={topic.id} value={topic.id}>{topic.label}</option>)}
               </select>
             </div>
           )}
 
-          {/* Question type */}
-          <div style={FIELD_WRAP} role="group" aria-labelledby="vmx-contribute-type-label">
-            <div id="vmx-contribute-type-label" style={LABEL_STYLE}>รูปแบบคำถาม</div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {[
-                { id: 'mcq', label: 'MCQ (เลือก 1)' },
-                { id: 'tf', label: 'True / False' },
-              ].map((t) => {
-                const active = payload.q_type === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => patch({ q_type: t.id })}
-                    aria-pressed={active}
-                    style={{
-                      flex: '1 1 100px',
-                      minHeight: 44,
-                      padding: '8px 12px',
-                      borderRadius: 10,
-                      border: `1px solid ${active ? 'var(--clr-sage)' : 'var(--clr-border)'}`,
-                      background: active ? 'rgba(74, 107, 74, 0.12)' : 'var(--clr-surface)',
-                      color: 'var(--clr-ink)',
-                      fontSize: 14,
-                      fontWeight: active ? 600 : 400,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {t.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Question stem */}
-          <div style={FIELD_WRAP}>
-            <label htmlFor="vmx-contribute-question" style={LABEL_STYLE}>
-              โจทย์ * <span style={{ fontWeight: 'normal', textTransform: 'none', letterSpacing: 0 }}>
-                ({payload.q_text.length}/2000)
-              </span>
-            </label>
-            <textarea
-              id="vmx-contribute-question"
-              value={payload.q_text}
+          <div className="vmx-form-group">
+            <label htmlFor="vmx-contribute-question">คำถาม {payload.q_text.length > 1500 && <small>{`${payload.q_text.length}/2000`}</small>}</label>
+            <textarea id="vmx-contribute-question" rows={3} value={payload.q_text} maxLength={2000}
               onChange={(e) => patch({ q_text: e.target.value.slice(0, 2000) })}
-              placeholder="เช่น สุนัขพันธุ์ Doberman 7 ปี เพศผู้ มาด้วยอาการ syncope ออกกำลังกายแล้วเป็นลม ผล echo พบ…"
-              style={{ width: '100%', minHeight: 110, padding: 10, borderRadius: 8 }}
-              maxLength={2000}
-            />
-            {errorByField.q_text && <div style={ERROR_TEXT}>⚠️ {errorByField.q_text[0]}</div>}
+              placeholder="เช่น Doberman เพศผู้ 7 ปี เป็นลมตอนออกกำลังกาย echo พบหัวใจห้องล่างซ้ายโต วินิจฉัยว่าอะไร" />
+            <Miss of={errorByField.q_text} />
           </div>
 
-          {/* Options + correct-answer radio */}
-          <div style={FIELD_WRAP} role="group" aria-labelledby="vmx-contribute-options-label">
-            <div id="vmx-contribute-options-label" style={LABEL_STYLE}>
-              ตัวเลือก * <span style={{ fontWeight: 'normal', textTransform: 'none', letterSpacing: 0 }}>
-                ({payload.options.length}/6, กดวงกลมเพื่อระบุข้อที่ถูก)
+          <div className="vmx-form-group" role="group" aria-labelledby="vmx-contribute-options-label" data-field="options">
+            <div className="vmx-contrib-options-head">
+              <span id="vmx-contribute-options-label">คำตอบ <small>แตะตัวอักษรของข้อที่ถูก</small></span>
+              <span className="vmx-contrib-type" role="group" aria-label="รูปแบบคำถาม">
+                {TYPES.map((kind) => <button key={kind.id} type="button" aria-pressed={payload.q_type === kind.id} onClick={() => pickType(kind.id)}>{kind.label}</button>)}
               </span>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <ul className="vmx-contrib-options">
               {payload.options.map((opt, i) => {
-                const isCorrect = payload.answer_idx === i;
-                const hasErr = errorByField[`options[${i}]`];
+                const letter = tf ? ['ถ', 'ผ'][i] : letterOf(i);
                 return (
-                  <div key={i} style={{
-                    display: 'flex', alignItems: 'center', gap: 8,
-                    padding: 8, borderRadius: 10,
-                    background: isCorrect ? 'rgba(74, 107, 74, 0.08)' : 'transparent',
-                    border: `1px solid ${isCorrect ? 'var(--clr-right)' : 'var(--clr-border)'}`,
-                  }}>
-                    <button
-                      type="button"
-                      onClick={() => patch({ answer_idx: i })}
-                      aria-label={`ทำเครื่องหมายตัวเลือก ${i + 1} เป็นคำตอบที่ถูก`}
-                      style={{
-                        width: 44, height: 44, borderRadius: '50%',
-                        border: `2px solid ${isCorrect ? 'var(--clr-right)' : 'var(--clr-border)'}`,
-                        background: isCorrect ? 'var(--clr-right)' : 'transparent',
-                        color: isCorrect ? 'var(--clr-right-on)' : 'var(--clr-ink-soft)',
-                        fontSize: 14, fontWeight: 700,
-                        cursor: 'pointer', flexShrink: 0,
-                      }}
-                    >
-                      {isCorrect ? '✓' : String.fromCharCode(65 + i)}
-                    </button>
-                    <input
-                      type="text"
-                      aria-label={`ข้อความตัวเลือก ${String.fromCharCode(65 + i)}`}
-                      value={opt}
-                      onChange={(e) => setOption(i, e.target.value)}
-                      placeholder={`ตัวเลือก ${String.fromCharCode(65 + i)}`}
-                      maxLength={500}
-                      style={{ flex: 1, minHeight: 44, padding: '8px 10px', borderRadius: 6, boxSizing: 'border-box' }}
-                    />
-                    {payload.options.length > 2 && (
-                      <button
-                        type="button"
-                        onClick={() => removeOption(i)}
-                        aria-label={`ลบตัวเลือก ${i + 1}`}
-                        style={{
-                          width: 44, height: 44, borderRadius: 8,
-                          border: '1px solid var(--clr-border)',
-                          background: 'var(--clr-surface)',
-                          color: 'var(--clr-ink-soft)', fontSize: 16,
-                          cursor: 'pointer', flexShrink: 0,
-                        }}
-                      >
-                        ×
-                      </button>
+                  <li key={i} className={payload.answer_idx === i ? 'is-right' : undefined}>
+                    <label className="vmx-contrib-key">
+                      <input type="radio" name="vmx-contribute-answer" checked={payload.answer_idx === i} onChange={() => patch({ answer_idx: i })} aria-label={tf ? ['ข้อความนี้ถูก', 'ข้อความนี้ผิด'][i] : `ข้อ ${letter} คือคำตอบที่ถูก`} />
+                      <span aria-hidden="true">{payload.answer_idx === i ? <NavIcon name="check" size={20} /> : letter}</span>
+                    </label>
+                    {tf ? <span className="vmx-contrib-fixed">{['ข้อความนี้ถูก', 'ข้อความนี้ผิด'][i]}</span> : (
+                      <input type="text" value={opt} onChange={(e) => setOption(i, e.target.value)} maxLength={500}
+                        aria-label={`ข้อความตัวเลือก ${letter}`} placeholder={`ตัวเลือก ${letter}`} />
                     )}
-                  </div>
+                    {!tf && payload.options.length > 2 && <CloseButton onClick={() => removeOption(i)} label={`ลบตัวเลือก ${letter}`} />}
+                  </li>
                 );
               })}
-            </div>
-            {payload.options.length < 6 && (
-              <button
-                type="button"
-                onClick={addOption}
-                className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-                style={{ marginTop: 8 }}
-              >
-                + เพิ่มตัวเลือก
-              </button>
-            )}
-            {errorByField.options && <div style={ERROR_TEXT}>⚠️ {errorByField.options[0]}</div>}
-            {errorByField.answer_idx && <div style={ERROR_TEXT}>⚠️ {errorByField.answer_idx[0]}</div>}
+            </ul>
+            {!tf && payload.options.length < 6 && <button type="button" onClick={addOption} className="vmx-btn vmx-btn-ghost vmx-btn-sm">เพิ่มตัวเลือก</button>}
+            <Miss of={payload.options.map((_, i) => errorByField[`options[${i}]`]).find(Boolean) || errorByField.options || errorByField.answer_idx} />
           </div>
 
-          {/* Explain / rationale */}
-          <div style={FIELD_WRAP}>
-            <label htmlFor="vmx-contribute-explanation" style={LABEL_STYLE}>
-              เฉลย + อธิบายเหตุผล * <span style={{ fontWeight: 'normal', textTransform: 'none', letterSpacing: 0 }}>
-                ({payload.explain_text.length} ตัวอักษร, ขั้นต่ำ 30)
-              </span>
-            </label>
-            <textarea
-              id="vmx-contribute-explanation"
-              value={payload.explain_text}
+          <div className="vmx-form-group">
+            <label htmlFor="vmx-contribute-explanation">อธิบายเฉลย {payload.explain_text && short > 0 && <small>{`อีก ${short} ตัวอักษร`}</small>}</label>
+            <textarea id="vmx-contribute-explanation" rows={4} value={payload.explain_text} maxLength={5000}
               onChange={(e) => patch({ explain_text: e.target.value.slice(0, 5000) })}
-              placeholder="ทำไมข้อ X ถึงถูก, ทำไมข้อ Y, Z ถึงผิด, อ้างอิงสไลด์/ตำราหน้าไหน"
-              style={{ width: '100%', minHeight: 120, padding: 10, borderRadius: 8 }}
-              maxLength={5000}
-            />
-            {errorByField.explain_text && <div style={ERROR_TEXT}>⚠️ {errorByField.explain_text[0]}</div>}
+              placeholder="ข้อนี้ถูกเพราะอะไร ข้ออื่นผิดตรงไหน" />
+            <Miss of={errorByField.explain_text} />
           </div>
 
-          {/* Difficulty slider */}
-          <div style={FIELD_WRAP}>
-            <label htmlFor="vmx-contribute-difficulty" style={LABEL_STYLE}>
-              ความยาก: <span style={{ color: 'var(--clr-ink)' }}>
-                {['', '⭐ ง่ายมาก', '⭐⭐ ง่าย', '⭐⭐⭐ กลาง', '⭐⭐⭐⭐ ยาก', '⭐⭐⭐⭐⭐ ยากมาก'][payload.difficulty]}
-              </span>
-            </label>
-            <input
-              id="vmx-contribute-difficulty"
-              type="range"
-              min={1}
-              max={5}
-              step={1}
-              value={payload.difficulty}
-              onChange={(e) => patch({ difficulty: Number(e.target.value) })}
-              style={{ width: '100%', height: 44, margin: 0 }}
-            />
-            <div style={{
-              display: 'flex', justifyContent: 'space-between',
-              fontSize: 11, fontFamily: '"JetBrains Mono", "IBM Plex Sans Thai", monospace',
-              color: 'var(--clr-ink-soft)', marginTop: 2,
-            }}>
-              <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+          <div className="vmx-form-group">
+            <label htmlFor="vmx-contribute-difficulty">ความยาก <small>{LEVELS[payload.difficulty]}</small></label>
+            <input id="vmx-contribute-difficulty" className="vmx-contrib-level" type="range" min={1} max={5} step={1} value={payload.difficulty}
+              aria-valuetext={LEVELS[payload.difficulty]} onChange={(e) => patch({ difficulty: Number(e.target.value) })} />
+          </div>
+
+          <div className="vmx-contrib-row is-source">
+            <div className="vmx-form-group">
+              <label htmlFor="vmx-contribute-source-type">มาจาก</label>
+              <select id="vmx-contribute-source-type" value={payload.source_type} onChange={(e) => patch({ source_type: e.target.value })}>
+                <option value="">เลือกแหล่งที่มา</option>
+                {CONTRIBUTION_SOURCE_TYPES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+              </select>
+              <Miss of={errorByField.source_type} />
+            </div>
+            <div className="vmx-form-group">
+              <label htmlFor="vmx-contribute-source-ref">ตรงไหน</label>
+              <input id="vmx-contribute-source-ref" type="text" value={payload.source_ref} maxLength={300}
+                onChange={(e) => patch({ source_ref: e.target.value.slice(0, 300) })} placeholder="เช่น สัปดาห์ 3 หน้า 12" />
+              <Miss of={errorByField.source_ref} />
             </div>
           </div>
 
-          {/* Source type + ref */}
-          <div style={FIELD_WRAP}>
-            <label htmlFor="vmx-contribute-source-type" style={LABEL_STYLE}>ประเภทแหล่งที่มา *</label>
-            <select
-              id="vmx-contribute-source-type"
-              value={payload.source_type}
-              onChange={(e) => patch({ source_type: e.target.value })}
-              style={{ width: '100%', minHeight: 44 }}
-            >
-              <option value="">— เลือกประเภท —</option>
-              {CONTRIBUTION_SOURCE_TYPES.map((t) => (
-                <option key={t.id} value={t.id}>{t.label}</option>
-              ))}
-            </select>
-            {errorByField.source_type && <div style={ERROR_TEXT}>⚠️ {errorByField.source_type[0]}</div>}
+          <div className="vmx-form-group">
+            <label htmlFor="vmx-contribute-note">ฝากถึงคนตรวจ <small>ไม่ใส่ก็ได้</small></label>
+            <textarea id="vmx-contribute-note" rows={2} value={payload.contributor_note} maxLength={1000}
+              onChange={(e) => patch({ contributor_note: e.target.value.slice(0, 1000) })} placeholder="เช่น ไม่แน่ใจข้อ C ช่วยดูให้หน่อย" />
           </div>
 
-          <div style={FIELD_WRAP}>
-            <label htmlFor="vmx-contribute-source-ref" style={LABEL_STYLE}>อ้างอิงแหล่งที่มา *</label>
-            <input
-              id="vmx-contribute-source-ref"
-              type="text"
-              value={payload.source_ref}
-              onChange={(e) => patch({ source_ref: e.target.value.slice(0, 300) })}
-              placeholder='เช่น "Aj. Nan slide สัปดาห์ 3 หน้า 12" หรือ "Ettinger 8th ed., Ch. 251"'
-              maxLength={300}
-              style={{ width: '100%', minHeight: 44, padding: '8px 10px', borderRadius: 8 }}
-            />
-            {errorByField.source_ref && <div style={ERROR_TEXT}>⚠️ {errorByField.source_ref[0]}</div>}
-          </div>
-
-          {/* Contributor note */}
-          <div style={FIELD_WRAP}>
-            <label htmlFor="vmx-contribute-note" style={LABEL_STYLE}>โน้ตถึง reviewer (optional)</label>
-            <textarea
-              id="vmx-contribute-note"
-              value={payload.contributor_note}
-              onChange={(e) => patch({ contributor_note: e.target.value.slice(0, 1000) })}
-              placeholder="เช่น 'จุดที่ไม่แน่ใจคือ option C — ขอ peer ช่วยเช็กให้หน่อย'"
-              style={{ width: '100%', minHeight: 70, padding: 10, borderRadius: 8 }}
-              maxLength={1000}
-            />
-          </div>
-
-          {/* Banned-word lint errors (academic_safety bucket) */}
           {errorByField.academic_safety && (
-            <div style={{
-              padding: 12, borderRadius: 10, background: 'var(--clr-rose-soft)',
-              border: '1px solid var(--clr-rose)', marginBottom: 12, fontSize: 14,
-            }}>
-              <strong>⛔ academic-safety lint:</strong>
-              <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-                {errorByField.academic_safety.map((m, i) => <li key={i}>{m}</li>)}
-              </ul>
+            <div className="vmx-contrib-lint is-stop">
+              <Caution><b>แก้คำเหล่านี้ก่อนส่ง</b></Caution>
+              <ul>{errorByField.academic_safety.map((m, i) => <li key={i}>{m}</li>)}</ul>
             </div>
           )}
-
-          {/* Warnings panel (non-blocking) */}
           {showWarnings && (
-            <div style={{
-              padding: 12, borderRadius: 10,
-              background: 'rgba(184, 137, 64, 0.12)',
-              border: '1px solid var(--clr-gold)',
-              marginBottom: 12, fontSize: 14,
-            }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                <strong>ข้อสังเกต ({validation.warnings.length})</strong>
-                <button
-                  type="button"
-                  onClick={() => setWarningsDismissed(true)}
-                  aria-label="ปิดข้อสังเกต"
-                  style={{
-                    background: 'transparent', border: 'none',
-                    color: 'var(--clr-ink-soft)', cursor: 'pointer', fontSize: 16,
-                  }}
-                >×</button>
-              </div>
-              <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-                {validation.warnings.map((w, i) => <li key={i}>{w.msg}</li>)}
-              </ul>
+            <div className="vmx-contrib-lint">
+              <div className="vmx-contrib-lint-head"><b>{`ข้อสังเกต ${validation.warnings.length} จุด`}</b><CloseButton onClick={() => setWarningsDismissed(true)} label="ปิดข้อสังเกต" /></div>
+              <ul>{validation.warnings.map((w, i) => <li key={i}>{w.msg}</li>)}</ul>
             </div>
           )}
+          {submitError && <div className="vmx-contrib-lint is-stop" role="alert"><Caution>{submitError}</Caution></div>}
 
-          {/* Submit error */}
-          {submitError && (
-            <div style={{
-              padding: 12, borderRadius: 10, background: 'var(--clr-rose-soft)',
-              border: '1px solid var(--clr-rose)', marginBottom: 12, fontSize: 14,
-            }}>
-              ❌ {submitError}
+          <div className="vmx-contrib-send">
+            <div className="vmx-contrib-left">
+              <span aria-hidden="true">{missing.map((gone, i) => <i key={FIELDS[i][1]} className={gone ? undefined : 'is-done'} />)}</span>
+              <span role="status">{toast || (left > 0 ? `เหลืออีก ${left} ช่อง` : validation.canSubmit ? 'ครบแล้ว ส่งได้เลย' : 'มีคำที่ต้องแก้ก่อนส่ง')}</span>
             </div>
-          )}
-
-          {/* Ready banner */}
-          <div style={{
-            padding: 10, borderRadius: 10,
-            background: validation.canSubmit ? 'rgba(74, 107, 74, 0.12)' : 'rgba(184, 137, 64, 0.10)',
-            border: `1px solid ${validation.canSubmit ? 'var(--clr-sage)' : 'var(--clr-gold)'}`,
-            marginBottom: 14, fontSize: 14, textAlign: 'center',
-          }}>
-            {validation.canSubmit
-              ? 'พร้อมส่ง — ทุกอย่างผ่าน auto-screen'
-              : `ยังมี ${validation.errors.length} จุดที่ต้องแก้ก่อนส่ง`}
+            <button type="submit" className="vmx-btn vmx-btn-primary" disabled={submitting}>{submitting ? 'กำลังส่ง' : 'ส่งคำถามให้ทีมตรวจ'}</button>
           </div>
-
-          <button
-            type="submit"
-            className="vmx-btn vmx-btn-primary"
-            style={{
-              width: '100%', justifyContent: 'center',
-              padding: '14px', fontSize: 15,
-              opacity: validation.canSubmit && !submitting ? 1 : 0.55,
-              cursor: validation.canSubmit && !submitting ? 'pointer' : 'not-allowed',
-            }}
-            disabled={!validation.canSubmit || submitting}
-          >
-            {submitting ? 'กำลังส่ง…' : '📨 ส่งคำถามให้ทีมตรวจ'}
-          </button>
         </form>
       </div>
 
-      {/* ─── My Submissions ─────────────────────────────────────── */}
-      <div style={{ maxWidth: 600, margin: '28px auto 0' }}>
-        <h2 style={{
-          fontFamily: 'var(--vmx-display)',
-          fontSize: 20, marginBottom: 4,
-        }}>
-          คำถามที่ส่งล่าสุด
-        </h2>
-        <p style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 14 }}>
-          {mySubs.length > 0
-            ? `${mySubs.length} รายการ, แตะเพื่อดูรายละเอียด`
-            : loadingSubs ? 'กำลังโหลด…'
-            : loadError ? 'ยังโหลดรายการไม่ได้'
-            : 'ยังไม่มีคำถามที่ส่ง — เริ่มส่งข้อแรกได้เลย ⬆️'}
-        </p>
-
+      <section className="vmx-contrib-mine" aria-labelledby="vmx-contrib-mine-title">
+        <h2 id="vmx-contrib-mine-title">คำถามที่ส่งไปแล้ว</h2>
         {loadError && !loadingSubs && (
-          <StatePanel
-            kind="error"
-            title="โหลดคำถามที่ส่งไม่สำเร็จ"
-            body={loadError}
-            actionLabel="ลองอีกครั้ง"
-            onAction={refreshAll}
-          />
+          <StatePanel kind="error" title="โหลดคำถามที่ส่งไม่สำเร็จ" body={loadError} actionLabel="ลองอีกครั้ง" onAction={refreshAll} />
         )}
+        {mySubs.length === 0 && !(loadError && !loadingSubs) && <p>{loadingSubs ? 'กำลังโหลด' : 'ยังไม่มี ส่งข้อแรกจากด้านบนได้เลย'}</p>}
+        {mySubs.length > 0 && <ul>{mySubs.map((s) => <Sent key={s.id} s={s} open={expandedId === s.id} onToggle={() => setExpandedId(expandedId === s.id ? null : s.id)} />)}</ul>}
+      </section>
+    </div>
+  );
+}
 
-        {mySubs.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {mySubs.map((s) => {
-              const meta = statusMeta(s.status);
-              const isOpen = expandedId === s.id;
-              const isPositive = s.status === 'approved' || s.status === 'published';
-              const isNegative = s.status === 'screen_failed' || s.status === 'peer_failed' || s.status === 'rejected';
-              const preview = (s.q_text || '').slice(0, 80) + ((s.q_text || '').length > 80 ? '…' : '');
-              return (
-                <div
-                  key={s.id}
-                  onClick={() => setExpandedId(isOpen ? null : s.id)}
-                  style={{
-                    ...CARD_BASE,
-                    padding: 12,
-                    cursor: 'pointer',
-                    borderLeft: `4px solid ${meta.color}`,
-                    transition: 'transform 0.1s ease',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                    <span style={{
-                      display: 'inline-flex', alignItems: 'center', gap: 4,
-                      fontSize: 14, padding: '2px 8px', borderRadius: 999,
-                      background: `${meta.color}22`, color: meta.color, fontWeight: 600,
-                    }}>
-                      <span>{meta.icon}</span>
-                      <span>{meta.label}</span>
-                    </span>
-                    {isPositive && <span style={{ color: 'var(--clr-sage-text)' }}>✓</span>}
-                    <span style={{
-                      marginLeft: 'auto', fontSize: 11,
-                      color: 'var(--clr-ink-soft)',
-                      fontFamily: '"JetBrains Mono", "IBM Plex Sans Thai", monospace',
-                    }}>
-                      {relTime(s.created_at)}
-                    </span>
-                  </div>
-                  <div style={{ fontSize: 14, lineHeight: 1.5, marginBottom: 4 }}>
-                    {preview || <em style={{ color: 'var(--clr-ink-soft)' }}>(ไม่มีโจทย์)</em>}
-                  </div>
-                  <div style={{ fontSize: 11, color: 'var(--clr-ink-soft)', fontFamily: '"JetBrains Mono", "IBM Plex Sans Thai", monospace' }}>
-                    {s.subject || '—'}{s.topic ? `, ${s.topic}` : ''}
-                  </div>
+const logLine = (line) => (typeof line === 'string' ? line : (line?.msg || JSON.stringify(line)));
 
-                  {/* Inline summary of failure reason */}
-                  {isNegative && (s.rejection_reason || (Array.isArray(s.screen_log) && s.screen_log.length > 0)) && (
-                    <div style={{
-                      marginTop: 8, padding: 8, borderRadius: 6,
-                      background: 'var(--clr-rose-soft)', fontSize: 14, lineHeight: 1.5,
-                    }}>
-                      {s.rejection_reason && <div>📌 {s.rejection_reason}</div>}
-                      {Array.isArray(s.screen_log) && s.screen_log.slice(0, 2).map((line, i) => (
-                        <div key={i} style={{ marginTop: 4 }}>• {typeof line === 'string' ? line : (line?.msg || JSON.stringify(line))}</div>
-                      ))}
-                      {Array.isArray(s.screen_log) && s.screen_log.length > 2 && (
-                        <div style={{ marginTop: 4, fontStyle: 'italic' }}>+ อีก {s.screen_log.length - 2} ข้อ…</div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Expanded full Q + timestamps */}
-                  {isOpen && (
-                    <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--clr-border)', fontSize: 14, lineHeight: 1.6 }}>
-                      <div style={{ marginBottom: 8 }}>
-                        <strong style={{ fontSize: 14, color: 'var(--clr-ink-soft)', textTransform: 'uppercase' }}>โจทย์เต็ม</strong>
-                        <div style={{ marginTop: 4 }}>{s.q_text}</div>
-                      </div>
-                      <div style={{
-                        fontSize: 11, color: 'var(--clr-ink-soft)',
-                        fontFamily: '"JetBrains Mono", "IBM Plex Sans Thai", monospace', lineHeight: 1.8,
-                      }}>
-                        <div>created: {new Date(s.created_at).toLocaleString('th-TH')}</div>
-                        {s.reviewed_at && <div>reviewed: {new Date(s.reviewed_at).toLocaleString('th-TH')}</div>}
-                        {s.approved_at && <div>approved: {new Date(s.approved_at).toLocaleString('th-TH')}</div>}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      <div className="vmx-btn-row" style={{ marginTop: 24, marginBottom: 16 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
-      </div>
-    </>
+/** One question sent: how far it is along the four steps, and the whole of it when opened. */
+function Sent({ s, open, onToggle }) {
+  const meta = statusMeta(s.status);
+  const subject = SUBJECTS.find((x) => x.id === s.subject);
+  const topic = subject?.topics?.find((x) => x.id === s.topic);
+  const log = Array.isArray(s.screen_log) ? s.screen_log : [];
+  const why = meta.ok === false ? [s.rejection_reason, ...log.map(logLine)].filter(Boolean) : [];
+  return (
+    <li className={open ? 'is-open' : undefined}>
+      <button type="button" aria-expanded={open} onClick={onToggle}>
+        <span className="vmx-contrib-status" style={{ color: meta.color }}><NavIcon name={meta.icon} size={16} /><b>{meta.label}</b></span>
+        <span className="vmx-contrib-when">{relTime(s.created_at)}</span>
+        <span className="vmx-turn" aria-hidden="true" />
+        <span className="vmx-contrib-q" translate="no">{s.q_text}</span>
+        <span className="vmx-contrib-way" aria-hidden="true" style={{ '--way': meta.color }}>{STEPS.map(([icon], i) => <i key={icon} className={i < meta.step ? 'is-done' : undefined} />)}</span>
+      </button>
+      {why.length > 0 && <ul className="vmx-contrib-why">{(open ? why : why.slice(0, 2)).map((line, i) => <li key={i} translate="no">{line}</li>)}</ul>}
+      {open && (
+        <dl>
+          {subject && <div><dt>วิชา</dt><dd>{subject.name}{topic && <>, {topic.label}</>}</dd></div>}
+          <div><dt>ส่งเมื่อ</dt><dd>{day(s.created_at)}</dd></div>
+          {s.reviewed_at && <div><dt>ตรวจเมื่อ</dt><dd>{day(s.reviewed_at)}</dd></div>}
+          {s.approved_at && <div><dt>ผ่านเมื่อ</dt><dd>{day(s.approved_at)}</dd></div>}
+        </dl>
+      )}
+    </li>
   );
 }

@@ -1,5 +1,8 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useEntryState } from '../hooks/useEntryState.js';
 import { subjectText } from '../hooks/utils.js';
+import Caution from '../components/Caution.jsx';
+import CourseMark from '../components/CourseMark.jsx';
 import { VIDEO_LIBRARY, getVideoId, getPlaylistId, getThumbnail, handleThumbnailError, isPlaylistUrl, isChannelUrl } from '../data/videos.js';
 // Palm audit 2026-05-20 P0: VIDEO_SUMMARIES file is ~2 MB (62k lines of
 // markdown). Importing it statically pulled the whole chunk on every
@@ -41,6 +44,7 @@ function useLocalExtra(key, fallback) {
   return [value, update];
 }
 import { copyText } from '../lib/clipboard.js';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import { searchKey, searchTerms, matchesAll } from '../lib/search-key.js';
 import BackBar from '../components/BackBar.jsx';
 import SummaryModal from '../components/SummaryModal.jsx';
@@ -58,6 +62,9 @@ import FeatureTip from '../components/FeatureTip.jsx';
 import { loadVideoSummaryClip } from '../data/video-summaries.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
+import CloseButton from '../components/CloseButton.jsx';
+import { OverPage } from '../components/OverPage.jsx';
+import { leaveFor } from '../lib/case-entry.js';
 
 // A chunk that fails to load (offline, or a tab opened before a deploy that no
 // longer serves the old hash) throws straight to the caller, which shows the
@@ -481,7 +488,7 @@ export default function VideoView({ goHome, initialSubject = null, selectedYear 
       return;
     }
     closePlayer();
-    window.location.reload();
+    leaveFor(() => window.location.reload());
   };
   const [showAdd, setShowAdd] = useState(false);
   const [editingIdx, setEditingIdx] = useState(null);
@@ -579,7 +586,7 @@ export default function VideoView({ goHome, initialSubject = null, selectedYear 
   // filled two and a half screens before the first clip. Wider screens and a
   // shelf that is already filtered to one of those years keep them open.
   const [otherYearsOpenByDefault] = useState(() => !prefersCompactReading());
-  const [otherYearsOpen, setOtherYearsOpen] = useState(null);
+  const [otherYearsOpen, setOtherYearsOpen] = useEntryState('videoOtherYears', null);
   // Cards keyed by the clip, not the slot: after a subject switch a card at
   // the same index kept the previous playlist's cover, count, and error state.
   const filteredKeys = videoCardKeys(filtered);
@@ -647,7 +654,7 @@ export default function VideoView({ goHome, initialSubject = null, selectedYear 
       <div className="vmx-hero">
         <h1>คลิป<em>ย้อนหลัง</em></h1>
         <p>
-          คลิปจากช่อง <a href="https://www.youtube.com/@dai.1387" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-sage-text)' }}>Dai (@dai.1387)</a> และอื่นๆ — กดเข้าไปเพื่อเลือกคลิปในเพลย์ลิสต์ได้
+          คลิปจากช่อง <a href="https://www.youtube.com/@dai.1387" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-sage-text)' }}>Dai (@dai.1387)</a> และช่องอื่นๆ แตะการ์ดเพื่อเลือกคลิปในเพลย์ลิสต์
           {watchedCount > 0 && <>, ดูแล้ว <strong>{watchedCount}</strong> คลิป</>}
         </p>
       </div>
@@ -707,11 +714,8 @@ export default function VideoView({ goHome, initialSubject = null, selectedYear 
                     onClick={() => chooseFilter(s.id)}
                     title={`${count} ชุดวิดีโอ`}
                   >
-                    {/* .vmx-chip is inline-flex, which drops the space
-                        before the count ('ระบาดวิทยา2'); the margin puts
-                        the gap back. No opacity: a dimmed count falls
-                        below AA contrast. */}
-                    {s.icon} {s.name} <span style={{ marginLeft: 6, fontSize: 14 }}>{count}</span>
+                    {/* No opacity: a dimmed count falls below AA contrast. */}
+                    {s.name} <span>{count}</span>
                   </button>
                 );
               })}
@@ -747,7 +751,7 @@ export default function VideoView({ goHome, initialSubject = null, selectedYear 
                   onClick={() => setOtherYearsOpen(!showOther)}
                 >
                   <span>{showOther ? 'ซ่อนวิชาปีอื่น' : `วิชาปีอื่น ${otherCount} วิชา`}</span>
-                  <span aria-hidden="true">{showOther ? '▴' : '▾'}</span>
+                  <span className="vmx-turn" aria-hidden="true" />
                 </button>
                 <div id="vmx-video-other-years" hidden={!showOther}>
                   {showOther && otherGroups.map(renderGroup)}
@@ -764,7 +768,7 @@ export default function VideoView({ goHome, initialSubject = null, selectedYear 
       {playing && <PlayerModal key={playing.url} video={playing} onClose={closePlayer} watched={watched} markWatched={markWatched} />}
 
       {filtered.length === 0 ? (
-        <div className="vmx-empty">ยังไม่มีคลิปในวิชานี้ — กด "เพิ่มคลิป" เพื่อเพิ่ม</div>
+        <div className="vmx-empty">ยังไม่มีคลิปในวิชานี้ เพิ่มเองได้ด้วยปุ่มเพิ่มคลิป</div>
       ) : (
         <div className="vmx-video-grid">
           {filteredKeys.map(({ v, key }) => (
@@ -784,12 +788,21 @@ export default function VideoView({ goHome, initialSubject = null, selectedYear 
         <strong>หมายเหตุ:</strong> คลิปเหล่านี้เป็นของเจ้าของช่องบน YouTube ต้นฉบับ ไม่ใช่ผลงานของ VetMock<br/>
         คลิปที่เพิ่มเองและประวัติการดูเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น
       </div>
-
-      <div className="vmx-btn-row" style={{ marginTop: 24 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
-      </div>
     </>
   );
+}
+
+/** What a card calls its clip. The library names a set "course — author" or "course — what it is": the course and the
+ *  author have lines of their own on the card, so each is said once. A clip a student added keeps the words they typed. */
+export function clipWords(video) {
+  const course = SUBJECTS.find((s) => s.id === video.subject)?.name || '';
+  const [, name, tail] = (!video.custom && video.author && video.topic?.match(/^(.*?) — ([^—]*)$/)) || [];
+  if (!name) return { course, title: video.topic };
+  const said = name.replaceAll(' — ', ', ');
+  if (!video.author.startsWith(tail)) return { course, title: said === course ? tail : `${said}, ${tail}` };
+  // The author's one set for the course is the course.
+  const sets = VIDEO_LIBRARY.filter((v) => v.subject === video.subject && v.author === video.author).length;
+  return sets === 1 ? { course: '', title: course || said } : { course, title: said };
 }
 
 // ============================================================
@@ -801,20 +814,21 @@ function VideoCard({ video, onPlay, onEdit, onDelete, watched }) {
   const isChannel = isChannelUrl(video.url) && !getVideoId(video.url) && !getPlaylistId(video.url);
   const videoId = getVideoId(video.url);
   const isWatched = videoId && watched[videoId];
+  const { course, title } = clipWords(video);
 
   return (
     <div className="vmx-video-card">
       {/* Hover lift is CSS now, on hover-capable pointers only: the inline
           mouseenter version also fired on touch and left a card lifted. */}
       <button type="button" onClick={onPlay} className="vmx-video-card-open">
-        <ThumbnailWithPlayOverlay video={video} subject={subject} playlist={playlist} isChannel={isChannel} />
+        <ThumbnailWithPlayOverlay video={video} playlist={playlist} isChannel={isChannel} />
         <div className="vmx-video-card-body">
-          <div className="vmx-kicker" style={{ color: subjectText(subject?.color), marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            <span>{subject?.icon} {subject?.name}</span>
-            {isWatched && <span title="ดูแล้ว" style={{ color: 'var(--clr-sage-text)' }}>✓ ดูแล้ว</span>}
-          </div>
-          <div className="vmx-video-card-title">{video.topic}</div>
-          {video.author && <div className="vmx-video-card-author">โดย {video.author}</div>}
+          {(course || isWatched) && <div className="vmx-kicker" style={{ color: subjectText(subject?.color), marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            {course && <span>{course}</span>}
+            {isWatched && <span className="vmx-video-seen"><NavIcon name="check" size={14} />ดูแล้ว</span>}
+          </div>}
+          <div className="vmx-video-card-title">{title}</div>
+          {video.author && <div className="vmx-video-card-author">โดย {video.author.replace(/ (?=[^()]*\))/g, '\u00a0')}</div>}
         </div>
       </button>
 
@@ -822,11 +836,11 @@ function VideoCard({ video, onPlay, onEdit, onDelete, watched }) {
         <div className="vmx-video-card-actions">
           {onEdit && (
             <button type="button" className="vmx-video-card-action" aria-label={`แก้ไขคลิป ${video.topic}`}
-              onClick={(e) => { e.stopPropagation(); onEdit(); }}><span aria-hidden="true">✏️</span></button>
+              onClick={(e) => { e.stopPropagation(); onEdit(); }}><NavIcon name="pen" size={18} /></button>
           )}
           {onDelete && (
             <button type="button" className="vmx-video-card-action" aria-label={`ลบคลิป ${video.topic}`}
-              onClick={(e) => { e.stopPropagation(); onDelete(); }}><span aria-hidden="true">🗑</span></button>
+              onClick={(e) => { e.stopPropagation(); onDelete(); }}><NavIcon name="trash" size={18} /></button>
           )}
         </div>
       )}
@@ -834,7 +848,7 @@ function VideoCard({ video, onPlay, onEdit, onDelete, watched }) {
   );
 }
 
-function ThumbnailWithPlayOverlay({ video, subject, playlist, isChannel }) {
+function ThumbnailWithPlayOverlay({ video, playlist, isChannel }) {
   // Single videos use direct YouTube thumbnail; playlists use first-video preview from API
   const playlistId = playlist ? getPlaylistId(video.url) : null;
   const [playlistPreview, previewRef, previewLoading] = usePlaylistPreview(playlistId);
@@ -860,12 +874,12 @@ function ThumbnailWithPlayOverlay({ video, subject, playlist, isChannel }) {
         />
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(to top, rgba(0,0,0,0.4), transparent 60%)' }}>
           <div className="vmx-video-play" style={{ borderRadius: '50%', background: 'rgba(0,0,0,0.65)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', paddingLeft: 4 }}>
-            {playlist ? '📋' : '▶'}
+            <NavIcon name="play" size={24} filled />
           </div>
         </div>
         {/* Single video duration */}
         {!playlist && video.duration && (
-          <div style={{ position: 'absolute', bottom: 8, right: 8, padding: '2px 7px', background: 'rgba(0,0,0,0.85)', color: 'white', borderRadius: 4, fontSize: 11, fontFamily: 'var(--vmx-mono)', fontWeight: 600 }}>
+          <div style={{ position: 'absolute', bottom: 8, right: 8, padding: '2px 7px', background: 'rgba(0,0,0,0.85)', color: 'white', borderRadius: 4, fontSize: 11, fontFamily: 'var(--vmx-sans)', fontWeight: 600 }}>
             {video.duration}
           </div>
         )}
@@ -879,29 +893,14 @@ function ThumbnailWithPlayOverlay({ video, subject, playlist, isChannel }) {
     );
   }
 
-  // Fallback / channel / loading playlist — gradient placeholder
-  // The label sits in white on top of these, and the old gradients ran into
-  // light sand (#e8d4a8) and light sage (#a8c0a8) — 1.46:1 and 1.95:1 at the
-  // pale end, i.e. white text on a pale wash. Same hues, taken down so white
-  // clears 4.5:1 across the whole sweep rather than only at the dark end.
-  const bg = playlist
-    ? 'linear-gradient(135deg, #93454b, #6e5a3a)'
-    : isChannel
-      ? 'linear-gradient(135deg, #4e6b4e, #2f5468)'
-      // The third branch was left on a LIGHT surface while the label above
-      // it stayed `color: white` — 1.06:1, i.e. an invisible caption on
-      // every video whose cover had not loaded yet. Same treatment as its
-      // two siblings: a dark ground so the white label holds.
-      : 'linear-gradient(135deg, #4a4339, #2b2419)';
+  // No cover (a channel, a list still loading, or YouTube out of reach): the course's own picture, so fifty
+  // rows are told apart at a glance, and one line that says what the card holds.
   return (
-    <div ref={previewRef} className="vmx-video-thumb" style={{ aspectRatio: '16/9', background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 4, color: 'white', pointerEvents: 'none', contain: 'layout paint' }}>
-      <div className="vmx-video-thumb-glyph" aria-hidden="true">{playlist ? '📋' : isChannel ? '📺' : '🎬'}</div>
-      <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', fontWeight: 600 }}>
-        {playlist ? 'เพลย์ลิสต์' : isChannel ? 'ช่อง' : 'คลิป'}
-      </div>
-      {playlist && previewLoading && (
-        <div style={{ fontSize: 14, marginTop: 4, opacity: 0.85 }}>กำลังโหลดหน้าปก…</div>
-      )}
+    <div ref={previewRef} className="vmx-video-thumb is-bare" style={{ aspectRatio: '16/9', pointerEvents: 'none', contain: 'layout paint' }}>
+      <CourseMark subjectId={video.subject} size={44} />
+      {playlist && previewLoading
+        ? <span className="vmx-video-thumb-loading">กำลังโหลดหน้าปก…</span>
+        : <span>{playlist ? 'เพลย์ลิสต์' : isChannel ? 'ช่อง' : 'คลิป'}</span>}
     </div>
   );
 }
@@ -1308,14 +1307,10 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
 
   return (
     <>
-      {/* SummaryModal renders OUTSIDE the player overlay so its fixed
-          positioning naturally sits on top in DOM order — previously
-          it was nested inside, where the player modal (rendered after
-          it as a sibling) painted on top and made the summary
-          unreachable on desktop. Also prevents click bubbling: tapping
-          the summary's overlay no longer also closes the underlying
-          player. */}
+      {/* Beside the player and not inside it: a tap on the summary's cover must not close the player
+          under it. Both hang on the body (OverPage.jsx), where the one opened last lies on top. */}
       {openSummary && <SummaryModal summary={openSummary} onClose={() => setOpenSummary(null)} />}
+    <OverPage>
     <div className="vmx-modal-overlay" onClick={onClose}>
       {/* Player modal: overflowX hidden (sidebar not allowed to escape
           horizontally), but overflowY MUST be auto so the player column
@@ -1338,10 +1333,10 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
         {/* Header bar */}
         <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--clr-border)', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 200 }}>
-            <h2 id="vmx-player-title" style={{ margin: 0, fontSize: 17, fontFamily: 'var(--vmx-display)', fontWeight: 600 }}>{video.topic}</h2>
+            <h2 id="vmx-player-title" style={{ margin: 0, fontSize: 17, fontFamily: 'var(--vmx-display)', fontWeight: 600 }}>{clipWords(video).title}</h2>
             {playlistItems.length > 0 && (
-              <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)', marginTop: 2 }}>
-                📋 {playlistItems.length} คลิป
+              <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)', marginTop: 2 }}>
+                {playlistItems.length} คลิป
                 {currentIdx >= 0 && <>, กำลังเล่น <strong>{currentIdx + 1} / {playlistItems.length}</strong></>}
               </div>
             )}
@@ -1357,7 +1352,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
               {showList ? 'ซ่อนรายการ' : `ดูรายการ (${playlistItems.length})`}
             </button>
           )}
-          <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={onClose} style={{ flexShrink: 0, fontSize: 18, padding: '4px 10px', minWidth: 44, minHeight: 44 }} title="ปิด (Esc)" aria-label="ปิดเครื่องเล่นวิดีโอ">✕</button>
+          <CloseButton onClick={onClose} label="ปิดเครื่องเล่นวิดีโอ" />
         </div>
 
         <div className="vmx-player-grid" style={{ display: 'grid', gridTemplateColumns: showList && playlistItems.length > 0 ? 'minmax(0, 2.2fr) minmax(280px, 1fr)' : '1fr', gap: 0 }}>
@@ -1428,7 +1423,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
               </div>
             ) : isChannel ? (
               <div style={{ padding: 30, background: 'var(--clr-surface-2)', borderRadius: 12, textAlign: 'center' }}>
-                <div style={{ fontSize: 40, marginBottom: 8 }}>📺</div>
+                <div style={{ marginBottom: 8 }}><NavIcon name="video" size={36} /></div>
                 <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>ลิงก์นี้เป็นช่อง YouTube เปิดใน YouTube เพื่อเลือกคลิป</div>
               </div>
             ) : (
@@ -1438,7 +1433,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
             {/* Current-clip line + previous/next controls */}
             {playlistItems.length > 0 && currentItem && (
               <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goPrev} disabled={currentIdx <= 0} title="ก่อนหน้า (←)" style={{ padding: '6px 12px' }}>← ก่อนหน้า</button>
+                <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goPrev} disabled={currentIdx <= 0} title="ก่อนหน้า (←)" style={{ padding: '6px 12px' }}><Way to="back" /> ก่อนหน้า</button>
                 <div style={{ flex: 1, minWidth: 200 }}>
                   <div className="vmx-kicker" style={{ color: 'var(--clr-ink-soft)' }}>
                     กำลังเล่นคลิปที่ {currentIdx + 1}
@@ -1450,7 +1445,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
                     <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontStyle: 'italic', marginTop: 1 }}>โดย {currentItem.channel}</div>
                   )}
                 </div>
-                <button className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={goNext} disabled={currentIdx < 0 || currentIdx >= playlistItems.length - 1} title="ถัดไป (→)" style={{ padding: '6px 12px' }}>ถัดไป →</button>
+                <button className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={goNext} disabled={currentIdx < 0 || currentIdx >= playlistItems.length - 1} title="ถัดไป (→)" style={{ padding: '6px 12px' }}>ถัดไป <Way /></button>
               </div>
             )}
 
@@ -1486,7 +1481,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
                       || (permanent
                         ? <>คลิกปุ่ม <kbd style={{ padding: '1px 6px', background: 'var(--clr-bg)', borderRadius: 4, fontFamily: 'var(--vmx-mono)' }}>≡</kbd> ในเครื่องเล่นเพื่อดูรายการจาก YouTube โดยตรง</>
                         : 'คลิปยังเล่นได้ตามปกติ ตรงนี้แค่รายชื่อคลิปที่ยังไม่มา')}
-                    <a href={video.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-sage-text)', marginLeft: 4, textDecoration: 'underline' }}>เปิดใน YouTube →</a>
+                    <a href={video.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-sage-text)', marginLeft: 4, textDecoration: 'underline' }}>เปิดใน YouTube <Way to="external" /></a>
                   </span>
                   {!permanent && (
                     <div style={{ marginTop: 8 }}>
@@ -1521,7 +1516,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
                 </button>
               )}
               <a className="vmx-btn vmx-btn-ghost vmx-btn-sm" href={currentVideoId ? `https://www.youtube.com/watch?v=${currentVideoId}${playlistId ? `&list=${playlistId}` : ''}${startAt > 0 ? `&t=${startAt}s` : ''}` : video.url} target="_blank" rel="noopener noreferrer">
-                เปิดใน YouTube ↗
+                เปิดใน YouTube <Way to="external" />
               </a>
               {currentVideoId && (
                 <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={async () => {
@@ -1534,8 +1529,8 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
                 }}>คัดลอกลิงก์</button>
               )}
               <div style={{ flex: 1 }} />
-              <span className="vmx-player-kbd-hint" style={{ fontSize: 11, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>
-                ⌨ ← →, /, Esc
+              <span className="vmx-player-kbd-hint" style={{ fontSize: 11, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>
+                ← →, /, Esc
               </span>
             </div>
           </div>
@@ -1585,7 +1580,6 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
                         cursor: 'pointer',
                         borderRadius: 8,
                         background: active ? 'var(--clr-rose-soft)' : 'transparent',
-                        borderLeft: active ? '3px solid var(--clr-rose)' : '3px solid transparent',
                         transition: 'background 0.12s',
                       }}
                       onMouseEnter={(e) => { if (!active) e.currentTarget.style.background = 'var(--clr-bg)'; }}
@@ -1600,7 +1594,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
                           onError={(e) => handleThumbnailError(e.target, item.id)}
                         />
                         {item.duration && (
-                          <div style={{ position: 'absolute', bottom: 3, right: 3, padding: '0px 5px', background: 'rgba(0,0,0,0.85)', color: 'white', borderRadius: 3, fontSize: 11, fontFamily: 'var(--vmx-mono)', fontWeight: 600 }}>
+                          <div style={{ position: 'absolute', bottom: 3, right: 3, padding: '0px 5px', background: 'rgba(0,0,0,0.85)', color: 'white', borderRadius: 3, fontSize: 11, fontFamily: 'var(--vmx-sans)', fontWeight: 600 }}>
                             {item.duration}
                           </div>
                         )}
@@ -1610,14 +1604,14 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
                       </div>
                       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                         <div>
-                          <div style={{ fontSize: 11, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+                          <div style={{ fontSize: 11, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
                             <span>#{realIdx + 1}</span>
                             {isWatched && <span title="ดูแล้ว" style={{ color: 'var(--clr-sage-text)' }}>✓</span>}
                             {hasSummary && (
                               <span
                                 title="มีสรุปคลิปแล้ว — คลิกเปิดเล่นคลิปเพื่ออ่าน"
                                 style={{ color: 'var(--clr-rose-text)', fontWeight: 700 }}
-                              >📝</span>
+                              ><NavIcon name="note-written" size={14} /></span>
                             )}
                           </div>
                           <div style={{ fontSize: 14, lineHeight: 1.35, color: 'var(--clr-ink)', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', fontWeight: active ? 600 : 400 }}>
@@ -1640,12 +1634,13 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
 
         {/* Loading state if list pending and no items */}
         {loadingList && playlistId && (
-          <div style={{ position: 'absolute', top: 70, right: 18, padding: '4px 10px', borderRadius: 6, background: 'var(--clr-surface-2)', fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>
+          <div style={{ position: 'absolute', top: 70, right: 18, padding: '4px 10px', borderRadius: 6, background: 'var(--clr-surface-2)', fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>
             กำลังโหลดรายการ…
           </div>
         )}
       </div>
     </div>
+    </OverPage>
     </>
   );
 }
@@ -1657,52 +1652,51 @@ function AddEditModal({ form, setForm, save, onClose, editing }) {
   const urlRef = useRef(null);
   const dialogRef = useModalFocus({ onClose, initialFocusRef: urlRef });
   return (
+    <OverPage>
     <div className="vmx-modal-overlay" onClick={onClose}>
       <div ref={dialogRef} className="vmx-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="vmx-video-edit-title" tabIndex={-1} data-vmx-modal="true">
         <h2 id="vmx-video-edit-title">{editing ? 'แก้ไขคลิป' : 'เพิ่มคลิป YouTube'}</h2>
 
         <div className="vmx-form-group">
-          <label htmlFor="vmx-video-url">YouTube URL *</label>
+          <label htmlFor="vmx-video-url">ลิงก์ YouTube</label>
           <input
             ref={urlRef}
             id="vmx-video-url"
             type="url"
             value={form.url}
             onChange={(e) => setForm({ ...form, url: e.target.value })}
-            placeholder="https://youtu.be/xxx หรือลิงก์เพลย์ลิสต์"
+            placeholder="ลิงก์คลิปหรือเพลย์ลิสต์"
           />
           {form.url && (
-            <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', marginTop: 6 }}>
-              {getVideoId(form.url) && `✓ Video ID: ${getVideoId(form.url)}`}
-              {!getVideoId(form.url) && getPlaylistId(form.url) && `Playlist ID: ${getPlaylistId(form.url)}`}
-              {!getVideoId(form.url) && !getPlaylistId(form.url) && isChannelUrl(form.url) && `Channel link`}
-              {!getVideoId(form.url) && !getPlaylistId(form.url) && !isChannelUrl(form.url) && `ไม่ใช่ YouTube URL ที่ถูกต้อง`}
+            <div style={{ marginTop: 8, minHeight: 24, fontSize: 14, color: 'var(--clr-ink-soft)' }}>
+              {getVideoId(form.url) ? <img key={form.url} src={getThumbnail(form.url)} onError={handleThumbnailError} alt="ภาพปกของคลิปนี้" width="160" height="90" style={{ display: 'block', borderRadius: 'var(--r-sm)', objectFit: 'cover' }} />
+                : getPlaylistId(form.url) ? 'เพลย์ลิสต์' : isChannelUrl(form.url) ? 'ช่อง YouTube' : <Caution>ลิงก์นี้ไม่ใช่ของ YouTube</Caution>}
             </div>
           )}
         </div>
 
         <div className="vmx-form-group">
-          <label htmlFor="vmx-video-topic">หัวข้อ *</label>
-          <input id="vmx-video-topic" type="text" value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} placeholder="เช่น Cherry eye surgery" />
+          <label htmlFor="vmx-video-topic">หัวข้อ</label>
+          <input id="vmx-video-topic" type="text" value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} placeholder="เช่น ผ่าตัด cherry eye" />
         </div>
 
         <div className="vmx-form-group">
           <label htmlFor="vmx-video-subject">วิชา</label>
           <select id="vmx-video-subject" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })}>
             {SUBJECTS.filter((s) => s.id !== 'all').map((s) => (
-              <option key={s.id} value={s.id}>{s.icon} {s.name}</option>
+              <option key={s.id} value={s.id}>{s.name}</option>
             ))}
           </select>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <div className="vmx-form-group">
-            <label htmlFor="vmx-video-author">ผู้สร้าง (optional)</label>
-            <input id="vmx-video-author" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} placeholder="Dai" />
+            <label htmlFor="vmx-video-author">สอนโดย <small>ไม่ใส่ก็ได้</small></label>
+            <input id="vmx-video-author" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} />
           </div>
           <div className="vmx-form-group">
-            <label htmlFor="vmx-video-duration">ความยาว (optional)</label>
-            <input id="vmx-video-duration" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} placeholder="10:30 หรือ เพลย์ลิสต์" />
+            <label htmlFor="vmx-video-duration">ความยาว <small>ไม่ใส่ก็ได้</small></label>
+            <input id="vmx-video-duration" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} placeholder="เช่น 10:30" />
           </div>
         </div>
 
@@ -1712,5 +1706,6 @@ function AddEditModal({ form, setForm, save, onClose, editing }) {
         </div>
       </div>
     </div>
+    </OverPage>
   );
 }

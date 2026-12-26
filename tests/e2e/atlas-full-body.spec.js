@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures.js';
+import { openGroup, openLook, openParts } from './lib/atlas.js';
 
 test.use({ serviceWorkers: 'block' });
 test('separation interpolates real geometry, settles to idle and respects reduced motion', async ({ page }) => {
@@ -58,7 +59,8 @@ test('full-body model opens, switches systems and retains real part identity', a
   await page.goto('/app/atlas#specimen=canine-musculoskeletal-stark&part=thorax');
   await expect(page.locator('[data-atlas-state]')).toHaveAttribute('data-atlas-state', 'ready', { timeout: 30000 });
   await expect(page.getByText('182 / 182 ชิ้นที่แสดง', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'ปิดชั้น แนวกล้ามเนื้อจำลอง', exact: true }).click();
+  await openParts(page);
+  await page.getByRole('button', { name: 'ซ่อนหมวด แนวกล้ามเนื้อจำลอง', exact: true }).click();
   await expect(page.getByText('24 / 182 ชิ้นที่แสดง', { exact: true })).toBeVisible();
   await page.getByRole('searchbox', { name: 'ค้นหาโครงสร้าง', exact: true }).fill('left femur');
   await page.getByRole('button', { name: 'เลือก Left Femur', exact: true }).click();
@@ -66,9 +68,12 @@ test('full-body model opens, switches systems and retains real part identity', a
   await page.getByRole('button', { name: 'ดูเฉพาะชิ้นนี้', exact: true }).click();
   await expect(page.getByText('1 / 182 ชิ้นที่แสดง', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'แสดงทุกชิ้นร่วมกัน', exact: true }).click();
-  await page.getByRole('button', { name: 'ปิดชั้น โครงกระดูก', exact: true }).click();
+  await page.getByRole('searchbox', { name: 'ค้นหาโครงสร้าง', exact: true }).fill('');
+  await page.getByRole('button', { name: 'ซ่อนหมวด โครงกระดูก', exact: true }).click();
   await expect(page.getByText('158 / 182 ชิ้นที่แสดง', { exact: true })).toBeVisible();
+  await openGroup(page, 'แนวกล้ามเนื้อจำลอง');
   await expect(page.getByText('เส้นแสดงแนวจำลอง ไม่ใช่รูปร่างกล้ามเนื้อ', { exact: true })).toBeVisible();
+  await openLook(page);
   await page.getByRole('combobox', { name: 'คุณภาพ', exact: true }).selectOption('detail');
   await expect(page.locator('[data-atlas-state]')).toHaveAttribute('data-atlas-state', 'ready', { timeout: 30000 });
   await expect(page.getByText('158 / 182 ชิ้นที่แสดง', { exact: true })).toBeVisible();

@@ -56,10 +56,9 @@ test('an inline SVG figure gives its size from its viewBox', () => {
   assert.deepEqual(mediaSize(long), { width: 200, height: 100 });
 });
 
-test('every figure the banks show has a size: a file from the registry, an inline one from its viewBox', async () => {
+test('every figure the banks show has a size from the registry', async () => {
   await loadMediaSizes();
   let files = 0;
-  let inline = 0;
   for (const bank of BANK_REGISTRY) {
     for (const q of await bank.load()) {
       for (const field of ['image', 'imagePath', 'explainImage']) {
@@ -72,11 +71,11 @@ test('every figure the banks show has a size: a file from the registry, an inlin
         const size = mediaSize(shown);
         assert.ok(size && size.width > 0 && size.height > 0, `${q.subject}:${q.id} ${field} has no size as the card asks for it (${shown.slice(0, 80)})`);
         assert.deepEqual(size, mediaSize(src), `${q.subject}:${q.id} ${field}: the raw path and the card's path name one size`);
-        if (String(src).startsWith('data:')) inline++; else files++;
+        files++;
       }
     }
   }
-  assert.ok(files >= 150 && inline >= 9, `${files} file figures, ${inline} inline`);
+  assert.ok(files >= 179, `${files} figures`);
 });
 
 test('a path the browser spells differently still finds its size', async () => {
@@ -129,6 +128,7 @@ before(async () => {
       "export { default as SlideFigures } from './src/components/SlideFigures.jsx';",
       "export { loadMediaSizes, mediaSizesLoaded } from './src/lib/media-size.js';",
     ].join('\n'),
+    plugins: [stubModule(/\.css$/, '')],
   });
   mod = bundle.mod;
 });
@@ -243,15 +243,20 @@ test('a note\'s deck figures are drawn with their width and height, once the map
     assert.equal(img.style.width, '100%');
     // Never wider than its own pixels (an 84 px picture was drawn 652 px wide), and never
     // taller than most of the screen: the width is held to what gives that height.
-    assert.equal(img.style.maxWidth, `min(${width}px, calc(80vh * ${(width / height).toFixed(4)}))`);
+    // The width belongs to the button round the picture, so the tap is as large as the picture.
+    assert.equal(img.parentNode.tagName, 'BUTTON');
+    assert.equal(img.parentNode.style.maxWidth, `min(${width}px, calc(80vh * ${(width / height).toFixed(4)}))`);
     // Each figure of a section has a name of its own.
     assert.equal(img.getAttribute('alt'), `ภาพจากสไลด์ deck p.3 ภาพที่ ${i + 1}`);
   }
   assert.equal(new Set(drawn.map((n) => n.getAttribute('alt'))).size, drawn.length);
   // "บันทึกภาพ" is a control of its own, with an icon and no arrow character.
   const links = findAll(container, (n) => n.tagName === 'A');
-  assert.equal(links.length, drawn.length);
-  for (const link of links) {
+  const saves = links.filter((n) => n.hasAttribute('download'));
+  assert.equal(saves.length, drawn.length);
+  // The other links are a histology picture's name, which opens it in the library.
+  for (const link of links) if (!saves.includes(link)) assert.match(link.getAttribute('href'), /^\/app\/tissues#[a-z0-9-]+$/);
+  for (const link of saves) {
     assert.equal(link.getAttribute('class'), 'vmx-slide-save');
     assert.equal(link.textContent, 'บันทึกภาพ');
   }
@@ -270,7 +275,7 @@ test('when the sizes do not arrive the figures are still drawn, as they were bef
   const broken = await bundleModule({
     prefix: 'media-box-nosizes-',
     contents: "export { default as SlideFigures } from './src/components/SlideFigures.jsx';",
-    plugins: [stubModule(/slide-image-sizes\.generated\.js$/, "throw new TypeError('Failed to fetch dynamically imported module: https://vetmock.example/assets/slide-image-sizes.js');")],
+    plugins: [stubModule(/slide-image-sizes\.generated\.js$/, "throw new TypeError('Failed to fetch dynamically imported module: https://vetmock.example/assets/slide-image-sizes.js');"), stubModule(/\.css$/, '')],
   });
   t.after(() => broken.dispose());
   const [sectionId, figures] = Object.entries(SLIDE_IMAGES).find(([, list]) => list.length >= 2);

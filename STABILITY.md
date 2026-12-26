@@ -308,7 +308,7 @@ current worker number in this guide. Preserve rule 0.1.1 during any version bump
 
 **Rule:** A change reaches main only through a pull request whose CI is
 green, and CI builds it (Build: unit tests, `lint:data`, `npm run build`,
-`perf:budget`, `lint:dist`). Owner decision 2026-10-22 (top of AGENTS.md):
+`perf:budget`, `lint:dist`). Owner decision 2026-10-22 (docs/rules/shipping.md):
 no local gate before a pull request; run a build or a spec locally only to
 debug a CI failure. A broken build on main still leaves the previous deploy
 live at Vercel, so watch main's push CI after each merge.
@@ -349,8 +349,8 @@ from the LEFT viewport edge → dropdown extends 220px LEFTWARD →
 theme กลายเป็นว่าตัวเลือกที่ให้เปลี่ยนโดนบังเพราะอยู่ขอบจอซ้าย".
 
 Same hardcoded pattern in 3 places (ThemePicker, UserMenu, XpChip).
-ToolsFAB was safe because it uses `position: fixed; right: 16`
-(viewport-anchored, not button-anchored).
+The tools menu (`ToolsMenu.jsx`) needs no hook: its button is in the header only from 1024 px on, always
+far enough from the left edge.
 
 **Correct usage:**
 ```jsx

@@ -55,6 +55,7 @@ async function openPractice(page, count = 5) {
 
 /** Plays a set: 'r' right, 'w' wrong, 's' skipped, one letter per question. */
 async function play(page, plan) {
+  const pill = (n) => page.getByRole('button', { name: `ข้อ ${n} จาก ${plan.length}, เปิดแผนผังข้อสอบ` });
   for (let i = 0; i < plan.length; i++) {
     if (plan[i] !== 's') {
       const stem = norm(await page.locator('.vmx-qtext').innerText());
@@ -69,7 +70,12 @@ async function play(page, plan) {
       expect(picked).toBe(true);
       await expect(page.locator('.vmx-instant-feedback')).toBeVisible();
     }
-    if (i < plan.length - 1) await page.getByRole('button', { name: 'ข้อถัดไป →', exact: true }).click();
+    if (i === plan.length - 1) return;
+    // The session leaves out a second move within 120 ms, and a skipped question moves at once.
+    await expect(async () => {
+      if (!(await pill(i + 2).isVisible())) await page.getByRole('button', { name: 'ข้อถัดไป', exact: true }).click();
+      await expect(pill(i + 2)).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 10_000 });
   }
 }
 
@@ -99,7 +105,7 @@ test('an incomplete fill-in opens the submit warning in instant-feedback practic
   });
   await page.goto('/app');
   await page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ }).click();
-  await page.getByRole('button', { name: /^(ส่งข้อสอบ ✓|ดูผลลัพธ์ →)$/ }).click();
+  await page.getByRole('button', { name: /^(ส่งข้อสอบ|ดูผลลัพธ์)$/ }).click();
   await expect(page.getByRole('heading', { name: 'ส่งข้อสอบ?' })).toBeVisible({ timeout: 3_000 });
   await expect(page.getByText('มี 1 ข้อที่ยังเติมไม่ครบทุกช่อง')).toBeVisible();
 });
@@ -108,7 +114,7 @@ test('a perfect first set of the day: no submit check, the count starts, Mochi c
   await setup(context);
   await openPractice(page);
   await play(page, 'rrrrr');
-  await page.getByRole('button', { name: 'ดูผลลัพธ์ →', exact: true }).click();
+  await page.getByRole('button', { name: 'ดูผลลัพธ์', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'ส่งข้อสอบ?' })).toHaveCount(0);
   await results(page);
 
@@ -141,7 +147,7 @@ test('a seventh day says so; a second set the same day shows no card', async ({ 
   await setup(context, { streak: { streak: 6, daysAgo: 1 } });
   await openPractice(page);
   await play(page, 'rrrrw');
-  await page.getByRole('button', { name: 'ดูผลลัพธ์ →', exact: true }).click();
+  await page.getByRole('button', { name: 'ดูผลลัพธ์', exact: true }).click();
   await results(page);
   await expect(page.locator('.vmx-streak-moment')).toContainText('ครบ 7 วันติดต่อกัน');
   // Polled: the call follows the card's own paint, and a WebKit run under load read the list before it came.
@@ -150,7 +156,7 @@ test('a seventh day says so; a second set the same day shows no card', async ({ 
   await page.getByRole('button', { name: 'หน้าแรก', exact: true }).click();
   await openPractice(page);
   await play(page, 'rrrrr');
-  await page.getByRole('button', { name: 'ดูผลลัพธ์ →', exact: true }).click();
+  await page.getByRole('button', { name: 'ดูผลลัพธ์', exact: true }).click();
   await results(page);
   await expect(page.locator('.vmx-streak-moment')).toHaveCount(0);
 });
@@ -159,7 +165,7 @@ test('misses come first, and the buddy and the ladder say one thing', async ({ p
   await setup(context);
   await openPractice(page);
   await play(page, 'rrrww'); // 60%: the practice mark, under the 80% to climb
-  await page.getByRole('button', { name: 'ดูผลลัพธ์ →', exact: true }).click();
+  await page.getByRole('button', { name: 'ดูผลลัพธ์', exact: true }).click();
   await results(page);
   // 5.282.0: the score is said once, in the card; the misses are the one filled button, and the rung
   // waits as the next step (the ladder's "ได้ 60% ..." sentence went).
@@ -181,7 +187,7 @@ test('a climb the set earned waits under the misses', async ({ page, context }) 
   await setup(context);
   await openPractice(page);
   await play(page, 'rrrrw'); // 80%: climbs from rung 1
-  await page.getByRole('button', { name: 'ดูผลลัพธ์ →', exact: true }).click();
+  await page.getByRole('button', { name: 'ดูผลลัพธ์', exact: true }).click();
   await results(page);
   // The redo is the one filled button; the climb is the next-step row, one tap away.
   await expect(filled(page)).toContainText('แก้ข้อที่ผิด 1 ข้อ');
@@ -194,7 +200,7 @@ test('a blank question keeps the submit check, and the result offers it again', 
   await setup(context);
   await openPractice(page);
   await play(page, 'rrrws');
-  await page.getByRole('button', { name: 'ส่งข้อสอบ ✓', exact: true }).click();
+  await page.getByRole('button', { name: 'ส่งข้อสอบ', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'ส่งข้อสอบ?' });
   await expect(dialog).toContainText('ยังไม่ได้ตอบอีก 1 ข้อ');
   await dialog.getByRole('button', { name: 'ส่งข้อสอบ', exact: true }).click();
@@ -207,7 +213,7 @@ test('reduced motion: the result is simply there', async ({ page, context }) => 
   await setup(context);
   await openPractice(page);
   await play(page, 'rrrrr');
-  await page.getByRole('button', { name: 'ดูผลลัพธ์ →', exact: true }).click();
+  await page.getByRole('button', { name: 'ดูผลลัพธ์', exact: true }).click();
   await results(page);
   expect(await page.locator('.vmx-res-card').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   expect(await page.locator('.vmx-streak-moment-flame').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
@@ -220,7 +226,7 @@ test('one share entry opens one sheet with a short link and no score', async ({ 
   await setup(context);
   await openPractice(page);
   await play(page, 'rrrww');
-  await page.getByRole('button', { name: 'ดูผลลัพธ์ →', exact: true }).click();
+  await page.getByRole('button', { name: 'ดูผลลัพธ์', exact: true }).click();
   await results(page);
   for (const old of ['ท้าเพื่อนทำชุดนี้', 'ส่งเข้ากลุ่ม', 'สร้างรูปคะแนน', 'ชวนเพื่อน']) {
     await expect(page.getByText(old)).toHaveCount(0);
@@ -240,4 +246,37 @@ test('one share entry opens one sheet with a short link and no score', async ({ 
   await expect(sheet.getByRole('button', { name: 'สตอรี่' })).toHaveCount(0);
   await sheet.getByRole('button', { name: 'ปิด', exact: true }).click();
   await expect(sheet).toHaveCount(0);
+});
+
+test('the map says how each question went, and a cell opens the answers at that question', async ({ page, context }) => {
+  await setup(context);
+  await openPractice(page, 10);
+  await play(page, 'rrwrrwrsrw');
+  // One was left blank, so the set asks before it is handed in.
+  await page.getByRole('button', { name: /^(ส่งข้อสอบ|ดูผลลัพธ์)$/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^ส่ง/ }).click();
+  await results(page);
+
+  const cells = page.locator('.vmx-res-map').getByRole('button');
+  await expect(cells).toHaveCount(10);
+  const words = { r: 'ถูก', w: 'ผิด', s: 'ข้าม' };
+  expect(await cells.evaluateAll((all) => all.map((b) => b.getAttribute('aria-label')))).toEqual([...'rrwrrwrsrw'].map((c, i) => `ข้อ ${i + 1} ${words[c]} เปิดเฉลย`));
+  for (const box of await cells.evaluateAll((all) => all.map((b) => { const r = b.getBoundingClientRect(); return [r.width, r.height]; }))) {
+    expect(Math.min(...box)).toBeGreaterThanOrEqual(44);
+  }
+
+  // The ninth was right: the answers open on every question, at that one, with its answer unfolded.
+  await cells.nth(8).click();
+  const ninth = page.locator('.vmx-review-item').nth(8);
+  await expect(ninth).toContainText('ข้อ 9');
+  await expect.poll(() => ninth.evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBeLessThan(140);
+  expect(await ninth.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
+  await expect(page.getByRole('button', { name: /ทั้งหมด/ })).toHaveAttribute('aria-pressed', 'true');
+
+  // The ordinary way in still opens on the misses.
+  await page.goBack();
+  await results(page);
+  await page.getByRole('button', { name: 'ดูเฉลย', exact: true }).click();
+  await expect(page.getByRole('button', { name: /ผิด/ }).first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.vmx-review-item')).toHaveCount(3);
 });

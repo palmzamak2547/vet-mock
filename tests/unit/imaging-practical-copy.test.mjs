@@ -14,6 +14,8 @@ import { extractStrings } from '../../scripts/lint-ui-copy.mjs';
 const FILES = [
   'src/views/LabView.jsx',
   'src/components/lab/CaseLibrary.jsx',
+  'src/components/film/FilmDesk.jsx',
+  'src/components/film/FileFacts.jsx',
   'src/lib/dicom/save-attempt.js',
   'src/lib/dicom/recent-files.js',
 ];
@@ -29,7 +31,7 @@ for (const file of FILES) {
 
 test('the loading lines in LabView and the case library read the settled way', () => {
   const lab = strings('src/views/LabView.jsx').map((r) => r.text);
-  for (const text of ['กำลังเช็กเคสตัวอย่าง…', 'กำลังโหลดเคสจริง…', 'กำลังโหลด case library…', 'กำลังโหลด viewer…']) {
+  for (const text of ['กำลังเช็กรายการ…', 'กำลังโหลดเคสจริง…', 'กำลังโหลดคลังเคส…', 'กำลังเปิดฟิล์ม…']) {
     assert.ok(lab.includes(text), `LabView says ${JSON.stringify(text)}`);
   }
   const library = strings('src/components/lab/CaseLibrary.jsx').map((r) => r.text);

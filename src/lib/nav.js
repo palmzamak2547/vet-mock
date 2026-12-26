@@ -110,7 +110,7 @@ export function navItemsFor(surface) {
  *  file's owner moves them, so Home has one policy and not three. */
 export const HOME_MENU_HIDDEN = Object.freeze(['faculty', 'scores', 'pomodoro', 'offline-game']);
 export const HOME_MENU_ADMIN_ONLY = Object.freeze(['ig-cards']);
-export const HOME_MENU_GROUP = Object.freeze({ atlas: 'tools' });
+export const HOME_MENU_GROUP = Object.freeze({ atlas: 'tools', tissues: 'tools' });
 
 export function homeMenuGroup(feature) {
   return HOME_MENU_GROUP[feature?.id] || feature?.category;
@@ -151,12 +151,42 @@ export const FEATURE_LINE_ICON = Object.freeze({
   library: 'files',
   vetwiki: 'wiki',
   atlas: 'atlas',
+  tissues: 'scan',
   bench: 'target',
   notes: 'note',
   'external-docs': 'files',
   'connect-apps': 'link',
   'panic-mode': 'lightning',
   'sr-session': 'repeat',
+  'quick-practice': 'practice',
+  'exam-mode': 'exam',
+  race: 'finish',
+  'review-queue': 'check',
+  admin: 'settings',
+  dashboard: 'progress',
+  scores: 'sheet',
+  'leaderboard-global': 'trophy',
+  'phase-wrapped': 'star',
+  vetcalc: 'calculator',
+  sketch: 'note-written',
+  lab: 'scan',
+  'imaging-pro': 'zoom-in',
+  'research-studio': 'progress',
+  'image-occlusion': 'image',
+  'pdf-annotate': 'highlighter',
+  mochi: 'heart',
+  pomodoro: 'clock',
+  groups: 'users',
+  contribute: 'bulb',
+  'question-manager': 'pen',
+  'ig-cards': 'image',
+  'voice-settings': 'speaker',
+  'offline-game': 'game',
+  'account-settings': 'user',
+  about: 'info',
+  feedback: 'said',
+  'vca-site': 'sheet',
+  'ai-tutor': 'spark',
 });
 
 export function featureLineIcon(id) {

@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import BackBar from '../components/BackBar.jsx';
+import Caution from '../components/Caution.jsx';
+import NavIcon from '../components/NavIcon.jsx';
 import {
   sendFeedback,
   FEEDBACK_EMAIL as CONTACT_EMAIL,
@@ -114,36 +116,29 @@ export default function FeedbackView({ goHome, user, profile, prefill, clearPref
   };
 
   return (
-    <>
+    <div className="vmx-form-page">
       <BackBar onBack={goHome} label="หน้าแรก" />
       <div className="vmx-hero">
-        <h1>แจ้งปัญหา <em>และข้อเสนอแนะ</em></h1>
-        <p>เจอ bug? มีข้อเสนอแนะ? หรืออยากแชร์ข้อสอบเพิ่ม? ส่งมาได้เลย จะส่งตรงไปที่อีเมล Vet 86</p>
-      </div>
+        <h1>แจ้งปัญหา<em>และข้อเสนอแนะ</em></h1>
+              </div>
 
-      <div className="vmx-config-panel" style={{ maxWidth: 600, margin: '0 auto' }}>
+      <div className="vmx-config-panel">
         {draftRestored && status !== 'success' && (
-          <div
-            role="status"
-            style={{ padding: 10, borderRadius: 8, background: 'var(--clr-surface-2)', border: '1px solid var(--clr-border)', fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 16 }}
-          >
-            📝 กู้คืนข้อความที่พิมพ์ค้างไว้จากครั้งก่อนให้แล้ว แก้ต่อหรือส่งได้เลย
-          </div>
+          <p className="vmx-draft-kept" role="status">กู้คืนข้อความที่พิมพ์ค้างไว้จากครั้งก่อนให้แล้ว แก้ต่อหรือส่งได้เลย</p>
         )}
 
         {status === 'success' && (
           <div style={{ padding: 16, borderRadius: 12, background: 'rgba(74, 107, 74, 0.15)', border: '1px solid var(--clr-sage)', marginBottom: 16, textAlign: 'center' }}>
-            ✅ <strong>ส่งสำเร็จ!</strong><br/>
+            <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><NavIcon name="check" size={18} /> ส่งแล้ว</strong><br/>
             <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-              ข้อความถูกส่งไปที่ {CONTACT_EMAIL} แล้ว, ขอบคุณมาก! 🙏
-              {formData.fromEmail ? ' ใส่อีเมลไว้ ทีมงานตอบกลับทางอีเมลได้' : ''}
+              ขอบคุณมาก {formData.fromEmail ? 'ทีมงานจะตอบกลับทางอีเมล' : ''}
             </span>
           </div>
         )}
 
         {(status === 'api-error' || status === 'network-error') && apiError && (
           <div style={{ padding: 16, borderRadius: 12, background: 'var(--clr-rose-soft)', border: '1px solid var(--clr-rose)', marginBottom: 16 }}>
-            ❌ <strong>ส่งไม่สำเร็จ</strong>
+            <Caution><strong>ส่งไม่สำเร็จ</strong></Caution>
             {/* One Thai sentence the student can act on, from
                 lib/feedback-client.js: the question flag and the VetWiki
                 concern box show the same one for the same cause. This panel
@@ -166,14 +161,14 @@ export default function FeedbackView({ goHome, user, profile, prefill, clearPref
                 className="vmx-btn vmx-btn-ghost vmx-btn-sm"
                 onClick={copyDraft}
               >
-                {copied ? '📋 คัดลอกแล้ว' : '📋 คัดลอกข้อความ'}
+                {copied ? 'คัดลอกแล้ว' : 'คัดลอกข้อความ'}
               </button>
               <button
                 type="button"
                 className="vmx-btn vmx-btn-ghost vmx-btn-sm"
                 onClick={openMailto}
               >
-                💌 เปิดแอปอีเมลแทน
+                เปิดแอปอีเมลแทน
               </button>
             </div>
           </div>
@@ -183,21 +178,21 @@ export default function FeedbackView({ goHome, user, profile, prefill, clearPref
           <div className="vmx-form-group">
             <label htmlFor="vmx-feedback-type">ประเภท</label>
             <select id="vmx-feedback-type" value={formData.type} onChange={(e) => updateForm({ type: e.target.value })}>
-              <option value="Bug">🐛 แจ้งปัญหา</option>
+              <option value="Bug">แจ้งปัญหา</option>
               <option value="Feature">ขอฟีเจอร์</option>
-              <option value="Question">❓ คำถาม</option>
+              <option value="Question">คำถาม</option>
               <option value="Content">เนื้อหา (เพิ่มข้อสอบ/ตารางสอบ)</option>
-              <option value="Other">📨 อื่นๆ</option>
+              <option value="Other">อื่นๆ</option>
             </select>
           </div>
 
           <div className="vmx-form-group">
-            <label htmlFor="vmx-feedback-name">ชื่อ (optional)</label>
+            <label htmlFor="vmx-feedback-name">ชื่อ <small>ไม่ใส่ก็ได้</small></label>
             <input id="vmx-feedback-name" type="text" value={formData.fromName} onChange={(e) => updateForm({ fromName: e.target.value })} placeholder="เช่น Vet86_PingP" maxLength={100} />
           </div>
 
           <div className="vmx-form-group">
-            <label htmlFor="vmx-feedback-email">Email (optional, ใส่ถ้าอยากให้ตอบกลับ)</label>
+            <label htmlFor="vmx-feedback-email">อีเมล <small>ใส่ถ้าอยากให้ตอบกลับ</small></label>
             <input
               id="vmx-feedback-email"
               type="text"
@@ -216,12 +211,12 @@ export default function FeedbackView({ goHome, user, profile, prefill, clearPref
           </div>
 
           <div className="vmx-form-group">
-            <label htmlFor="vmx-feedback-message">ข้อความ * <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontWeight: 'normal' }}>({formData.message.length}/5000)</span></label>
+            <label htmlFor="vmx-feedback-message">ข้อความ {formData.message.length > 4000 && <small>{`${formData.message.length}/5000`}</small>}</label>
             <textarea
               id="vmx-feedback-message"
               value={formData.message}
               onChange={(e) => updateForm({ message: e.target.value.slice(0, 5000) })}
-              placeholder="อธิบายปัญหา/ข้อเสนอแนะ…"
+              placeholder="เกิดอะไรขึ้น หรืออยากให้มีอะไร"
               style={{ minHeight: 140 }}
               maxLength={5000}
               aria-invalid={Boolean(error)}
@@ -232,7 +227,7 @@ export default function FeedbackView({ goHome, user, profile, prefill, clearPref
           {error && (
             // role=alert: a screen reader hears why nothing was sent.
             <div id="vmx-feedback-error" role="alert" style={{ padding: 10, borderRadius: 8, background: 'var(--clr-rose-soft)', color: 'var(--clr-ink)', fontSize: 14, marginBottom: 12 }}>
-              ⚠️ {error}
+              <Caution>{error}</Caution>
             </div>
           )}
 
@@ -242,18 +237,14 @@ export default function FeedbackView({ goHome, user, profile, prefill, clearPref
             style={{ width: '100%', justifyContent: 'center', padding: '14px' }}
             disabled={status === 'sending' || status === 'success'}
           >
-            {status === 'sending' ? 'กำลังส่ง…' : status === 'success' ? 'ส่งสำเร็จแล้ว' : '📨 ส่งข้อความ'}
+            {status === 'sending' ? 'กำลังส่ง…' : status === 'success' ? 'ส่งสำเร็จแล้ว' : 'ส่งข้อความ'}
           </button>
         </form>
 
         <div style={{ marginTop: 20, fontSize: 14, color: 'var(--clr-ink-soft)', textAlign: 'center', lineHeight: 1.6 }}>
-          💌 ส่งตรงไปที่ <strong>{CONTACT_EMAIL}</strong>
+          ส่งตรงไปที่ <strong>{CONTACT_EMAIL}</strong>
         </div>
       </div>
-
-      <div className="vmx-btn-row" style={{ marginTop: 20 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
-      </div>
-    </>
+    </div>
   );
 }

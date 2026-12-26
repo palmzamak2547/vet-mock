@@ -8,7 +8,7 @@
 // (data/questions.js), so by the time a card can render, its figure's size is
 // in memory and the card reads it without waiting for anything.
 //
-// An inline SVG figure (data/images-com.js) carries its size in its viewBox.
+// An inline SVG figure carries its size in its viewBox.
 // A figure a student added to a question of their own has no size here and
 // shows as it did before.
 // ============================================================

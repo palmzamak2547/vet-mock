@@ -110,7 +110,7 @@
 .vm-family-pop .vm-family-here { background: var(--verd-soft); }
 .vm-family-pop .vm-family-name { font: 600 15px/1.35 var(--sans); }
 .vm-family-pop .vm-family-line { font: 400 13px/1.5 var(--sans); color: var(--ink-2); }
-.topnav-link { display: inline-flex; align-items: center; min-height: var(--touch); padding: 0 14px; border-radius: var(--r-pill); color: var(--ink-2); text-decoration: none; font: 500 14.5px/1 var(--sans); transition: color var(--t) var(--ease), background-color var(--t) var(--ease); }
+.topnav-link { display: inline-flex; align-items: center; justify-content: center; min-width: var(--touch); min-height: var(--touch); padding: 0 14px; border-radius: var(--r-pill); color: var(--ink-2); text-decoration: none; font: 500 14.5px/1 var(--sans); transition: color var(--t) var(--ease), background-color var(--t) var(--ease); }
 .topnav-link:hover { color: var(--ink); background: var(--line); }
 .topnav-link.on { color: var(--ink); background: var(--verd-soft); }
 
@@ -192,8 +192,10 @@
     display: grid; grid-template-columns: repeat(5, 1fr); height: 64px; padding: 0 4px; border-radius: 22px;
     /* Almost solid: on a short page the bar floats over the cobalt footer, and a clearer glass let
        the footer's big cream line show through the labels (2.6:1 by day, as low as 2.2:1 after hours). */
-    background: var(--glass-solid); background: color-mix(in srgb, var(--glass-solid) 92%, transparent);
+    background: var(--glass-solid); background: color-mix(in srgb, var(--glass-solid) 95%, transparent);
   }
+  /* So are the bars that hold a page's main button: the choices going by under the set-up bar were read through it. */
+  .glass:is(.run-bar, .run-actions, .bank-tools, .builder-sum) { background: var(--glass-solid); background: color-mix(in srgb, var(--glass-solid) 95%, transparent); }
   .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: var(--touch); border-radius: 16px; color: var(--ink-3); text-decoration: none; font: 600 12.5px/1.2 var(--sans); }
   .tab .ic { transition: transform var(--t) var(--ease-spring); }
   .tab.on { color: var(--ink); }
@@ -211,7 +213,7 @@
 .footer .lockup-rule { background: var(--foot-line); }
 .footer .lockup-sub { color: var(--foot-ink-2); }
 .footer-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 40px 64px; padding-block: 84px 28px; }
-.footer-tag { margin-top: 24px; max-width: 13em; font: 400 clamp(28px, 2.8vw, 38px)/1.25 var(--serif); color: var(--foot-ink); text-wrap: balance; }
+.footer-tag { margin-top: 24px; max-width: 13em; font: 400 clamp(28px, 2.8vw, 38px)/var(--lh-heading) var(--serif); color: var(--foot-ink); text-wrap: balance; }
 .footer-cols { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 24px; }
 .footer-h { margin-bottom: 12px; font: 600 14px/1.3 var(--sans); color: var(--foot-ink-2); }
 .footer-cols a, .foot-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--foot-ink); text-decoration: none; font-size: 15.5px; opacity: .88; transition: opacity var(--t) var(--ease); }
@@ -270,7 +272,7 @@
 .foot-start:hover { box-shadow: 0 12px 28px -12px rgba(0, 0, 0, .6); }
 .vca-l { --t: clamp(0, var(--p, 1) * 1.8 - var(--i) * .32, 1); position: relative; display: flex; flex-direction: column; align-items: flex-start; }
 .vca-g {
-  display: block; margin-bottom: -.06em; font: 400 1em/.8 var(--serif); letter-spacing: 0;
+  display: block; margin-bottom: -.035em; font: 400 1em/.8 var(--serif); letter-spacing: 0;
   color: transparent; -webkit-text-stroke: 1.25px var(--foot-ink);
   background: repeating-linear-gradient(-62deg, var(--foot-ink) 0 1px, transparent 1px 5.5px);
   -webkit-background-clip: text; background-clip: text;
@@ -320,7 +322,7 @@
 .seg-opt:has(input:focus-visible) { outline: 2px solid var(--verd); outline-offset: 2px; }
 .seg-opt.on { background: var(--verd-soft); box-shadow: inset 0 0 0 1.5px var(--verd); }
 .seg-opt.off { opacity: .45; cursor: not-allowed; }
-.seg-main { font: 600 15px/1.3 var(--sans); }
+.seg-main { font: 600 15px/1.45 var(--sans); }
 .seg-hint { font-size: 14px; line-height: 1.4; color: var(--ink-3); }
 
 .badge { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--r-pill); font: 600 14px/1 var(--sans); white-space: nowrap; }
@@ -406,6 +408,9 @@
 .why-label { display: block; margin-bottom: 6px; font: 600 13px/1.3 var(--sans); color: var(--verd-text); }
 .why-body p { font-size: 16px; line-height: 1.75; overflow-wrap: anywhere; }
 .why-body .q-fig { margin: 14px 0 0; }
+.why-body .q-fig img { max-height: 440px; }
+.q-fig figcaption { margin-top: 10px; font-size: 14px; line-height: 1.6; color: #4a4338; }
+.q-fig figcaption span { display: block; }
 .why-none { color: var(--ink-3); font-size: 15px; }
 
 .prov { display: grid; gap: 10px; padding: 14px 4px 2px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.6; color: var(--ink-2); }
@@ -431,7 +436,7 @@
 .sheet-wide { width: min(760px, 100%); }
 @keyframes lift { from { opacity: 0; transform: translateY(14px) scale(.985); } }
 .sheet-head { display: flex; align-items: center; gap: 12px; padding: 14px 10px 6px 24px; }
-.sheet-title { flex: 1; font: 600 19px/1.35 var(--sans); }
+.sheet-title { flex: 1; font: 600 19px/1.45 var(--sans); }
 .sheet-body { padding: 6px 24px 24px; overflow: auto; overscroll-behavior: contain; }
 @media (max-width: 760px) {
   .sheet-veil { place-items: end stretch; padding: 0; }
@@ -446,13 +451,13 @@
 .notice-error .ic { color: var(--cinn); }
 
 .empty { display: grid; justify-items: center; gap: 12px; padding: 48px 20px; text-align: center; color: var(--ink-2); }
-.empty h2 { font: 400 26px/1.3 var(--serif); color: var(--ink); }
+.empty h2 { font: 400 26px/var(--lh-heading) var(--serif); color: var(--ink); }
 
 /* A change between years, as the almanac marks it: brass when a subject rises, grey when it falls. */
 .tr { font: 600 14px/1 var(--mono); color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tr-up { color: var(--brass); }
 .tr-down { color: var(--ink-2); }
-.tr-none { color: var(--line-3); }
+.tr-none { color: var(--ink-3); }
 
 /* ── Out to other apps: the share sheet, calendars, flashcards ─────────────────────────────── */
 .share-apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
@@ -467,7 +472,7 @@
 .export-list { display: grid; gap: 8px; margin-top: 16px; }
 .export-opt, .cal-opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 14px; width: 100%; padding: 14px 16px; border: 0; border-radius: var(--r-md); background: var(--glass-2); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink); text-align: left; text-decoration: none; font: inherit; cursor: pointer; transition: box-shadow var(--t) var(--ease), background-color var(--t) var(--ease); }
 .export-opt:hover, .cal-opt:hover { box-shadow: inset 0 0 0 1px var(--line-3); background: var(--glass); }
-.export-app, .cal-app { grid-column: 1; font: 600 15.5px/1.35 var(--sans); }
+.export-app, .cal-app { grid-column: 1; font: 600 15.5px/1.45 var(--sans); }
 .export-how, .cal-how { grid-column: 1; font-size: 13.5px; line-height: 1.5; color: var(--ink-3); }
 .export-opt .ic, .cal-opt .ic { grid-column: 2; grid-row: 1 / span 2; color: var(--ink-2); }
 .cal-list { display: grid; gap: 8px; margin-top: 16px; }

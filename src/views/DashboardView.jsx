@@ -1,10 +1,12 @@
-import { useMemo, useState, useEffect, useRef } from 'react';
+import { useMemo, useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
-import { SUBJECTS, QB } from '../data/questions.js';
+import { SUBJECTS, QB, isQBYearLoaded, onQBMerged } from '../data/questions.js';
 import { buildExamPool } from '../lib/exam-pool.js';
 import { yearForSubject } from '../data/curriculum.js';
-import { downloadJSON, subjectText } from '../hooks/utils.js';
+import { downloadJSON } from '../hooks/utils.js';
+import { useBackCloses } from '../hooks/useBackCloses.js';
+import { useEntryState } from '../hooks/useEntryState.js';
 import {
   describeBackupFields,
   parseUserBackup,
@@ -14,14 +16,21 @@ import {
   progressResetPatch,
 } from '../lib/user-data-schema.js';
 import BackBar from '../components/BackBar.jsx';
+import CourseMark from '../components/CourseMark.jsx';
 import DigitRoll from '../components/DigitRoll.jsx';
+import RingMeter from '../components/charts/RingMeter.jsx';
+import TrendLine from '../components/charts/TrendLine.jsx';
+import WeekColumns from '../components/charts/WeekColumns.jsx';
 import NightRankCard from '../components/NightRankCard.jsx';
-import { getWebVitalsSamples, summarize } from '../lib/web-vitals.js';
+import { getWebVitalsSamples, summarize } from '../lib/web-vitals-read.js';
 import StreakHeatmap from '../components/StreakHeatmap.jsx';
+import '../styles-charts.css';
 import '../styles-heatmap.css';
+import '../styles-progress.css';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
 import { thaiError } from '../lib/errors.js';
 import { computeSubjectProgress } from '../lib/subject-progress.js';
+import { courseTrends, weakTopics, weekColumns, WEAK_TOPIC_MAX_PCT } from '../lib/progress-charts.js';
 import EmptyState from '../components/EmptyState.jsx';
 import StatePanel from '../components/StatePanel.jsx';
 import NavIcon from '../components/NavIcon.jsx';
@@ -29,164 +38,8 @@ import { EMPTY_ART } from '../data/art.js';
 
 // OSCE drill is a heavier interactive modal — lazy load when launched.
 const OSCEDrill = lazyWithRetry(() => import('../components/OSCEDrill.jsx'));
-// Diagram label exercise — anatomy hot-spot labeling (canvas-light SVG drill).
-const DiagramLabelDrill = lazyWithRetry(() => import('../components/DiagramLabelDrill.jsx'));
-
-// Bucket history into per-subject daily accuracy over the last `daysBack`
-// days. Returns { dayLabels, subjects: [{id, name, icon, color, points,
-// totalN}] } or null if no usable data.
-//
-// Why: drives the multi-line "learning curve" — Palm wanted to see if
-// each subject is improving or plateauing as the exam approaches.
-// Subjects with <5 attempts in the window are skipped (noise floor).
-function buildLearningCurve(history, daysBack = 14) {
-  if (!history?.length) return null;
-  const MS_DAY = 24 * 60 * 60 * 1000;
-  const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
-  const t0 = todayStart.getTime();
-  const dayBuckets = [];
-  for (let i = daysBack - 1; i >= 0; i--) {
-    const start = t0 - i * MS_DAY;
-    dayBuckets.push({ start, label: new Date(start).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) });
-  }
-  const startMs = dayBuckets[0].start;
-  const bySubject = new Map();
-  for (const h of history) {
-    // Backups permit undated attempts; older synced rows can use ISO dates.
-    const date = new Date(h?.date).getTime();
-    if (!h?.subject || !Number.isFinite(date) || date < startMs) continue;
-    const idx = Math.floor((date - startMs) / MS_DAY);
-    if (idx < 0 || idx >= daysBack) continue;
-    if (!bySubject.has(h.subject)) bySubject.set(h.subject, Array.from({ length: daysBack }, () => ({ total: 0, correct: 0 })));
-    const arr = bySubject.get(h.subject);
-    arr[idx].total += 1;
-    if (h.correct) arr[idx].correct += 1;
-  }
-  const subjects = [];
-  for (const [id, arr] of bySubject) {
-    const totalN = arr.reduce((s, x) => s + x.total, 0);
-    if (totalN < 5) continue;
-    const meta = SUBJECTS.find((s) => s.id === id);
-    if (!meta) continue;
-    subjects.push({
-      id,
-      name: meta.name,
-      icon: meta.icon,
-      color: subjectText(meta.color),
-      points: arr.map((b, i) => ({ day: i, pct: b.total ? (b.correct / b.total) * 100 : null, n: b.total })),
-      totalN,
-    });
-  }
-  if (subjects.length === 0) return null;
-  subjects.sort((a, b) => b.totalN - a.totalN);
-  return { dayLabels: dayBuckets.map((d) => d.label), subjects };
-}
-
-// Multi-line SVG chart — one line per subject. No chart lib.
-// Lines skip days with no data (each subject has its own point set).
-function LearningCurveChart({ data }) {
-  const W = 360, H = 200, PADL = 36, PADR = 12, PADT = 14, PADB = 24;
-  const innerW = W - PADL - PADR;
-  const innerH = H - PADT - PADB;
-  const days = data.dayLabels.length;
-  const xFor = (i) => PADL + (days <= 1 ? innerW / 2 : (innerW * i) / (days - 1));
-  const yFor = (pct) => PADT + innerH * (1 - pct / 100);
-  const shownDays = curveDayLabels(days);
-
-  return (
-    // One width for the chart and its dates, as tall as 260 px at most, so the
-    // dates stay under the days they name.
-    <div style={{ maxWidth: Math.round((260 * W) / (H - PADB + 4)), margin: '0 auto' }}>
-    <svg viewBox={`0 0 ${W} ${H - PADB + 4}`} style={{ width: '100%', height: 'auto', maxHeight: 260, display: 'block' }} aria-label="กราฟความแม่นยำรายวิชา">
-      {[0, 50, 70, 100].map((y) => (
-        <g key={y}>
-          <line x1={PADL} y1={yFor(y)} x2={W - PADR} y2={yFor(y)} stroke="var(--clr-border)" strokeDasharray={y === 70 ? '0' : '2 4'} opacity={y === 70 ? 0.5 : 0.4} />
-          <text x={PADL - 4} y={yFor(y) + 3} textAnchor="end" fontSize="9" fontFamily="var(--vmx-mono)" fill="var(--clr-ink-soft)">{y}%</text>
-        </g>
-      ))}
-      {data.subjects.map((s) => {
-        const valid = s.points.filter((p) => p.pct !== null);
-        if (valid.length === 0) return null;
-        const pathD = valid.length >= 2
-          ? valid.map((p, i) => `${i === 0 ? 'M' : 'L'}${xFor(p.day).toFixed(1)},${yFor(p.pct).toFixed(1)}`).join(' ')
-          : '';
-        return (
-          <g key={s.id}>
-            {pathD && <path d={pathD} stroke={s.color} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />}
-            {valid.map((p) => (
-              <circle key={p.day} cx={xFor(p.day)} cy={yFor(p.pct)} r="3" fill={s.color}>
-                <title>{s.icon} {s.name} — {data.dayLabels[p.day]}: {Math.round(p.pct)}% ({p.n} ข้อ)</title>
-              </circle>
-            ))}
-          </g>
-        );
-      })}
-    </svg>
-    {/* The dates sit under the chart as page text at 14 px: inside the SVG they
-        shrank with it, and the last two were printed over each other. */}
-    <div className="vmx-curve-days" style={{ position: 'relative', height: 22, fontSize: 14, color: 'var(--clr-ink-soft)', whiteSpace: 'nowrap' }}>
-      {shownDays.map((i) => (
-        <span
-          key={i}
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: `${(xFor(i) / W) * 100}%`,
-            transform: i === 0 ? 'translateX(-20%)' : i === days - 1 ? 'translateX(-80%)' : 'translateX(-50%)',
-          }}
-        >
-          {data.dayLabels[i]}
-        </span>
-      ))}
-    </div>
-    </div>
-  );
-}
-
-/**
- * Which days of the learning curve carry a date under it: the first, the last
- * and evenly spaced ones between, at most four, never two neighbours.
- */
-export function curveDayLabels(days) {
-  if (days <= 0) return [];
-  if (days === 1) return [0];
-  const stride = Math.max(1, Math.ceil((days - 1) / 3));
-  const out = [];
-  for (let i = 0; i < days - 1; i += stride) {
-    if (i === 0 || days - 1 - i >= stride / 2 + 1) out.push(i);
-  }
-  out.push(days - 1);
-  return out;
-}
-
-// Compute last-7-days bucket — returns one entry per day (oldest →
-// newest) with `total` attempts + `correct` count + `pct`. Returns
-// null if there's no history at all (caller hides the chart).
-function build7DayTrend(history) {
-  if (!history?.length) return null;
-  const MS_DAY = 24 * 60 * 60 * 1000;
-  const now = Date.now();
-  // Round to start of today in local time so day buckets align with
-  // the user's calendar (not UTC).
-  const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
-  const t0 = todayStart.getTime();
-  const days = [];
-  for (let i = 6; i >= 0; i--) {
-    const start = t0 - i * MS_DAY;
-    const end = start + MS_DAY;
-    const slice = history.filter((h) => {
-      const date = new Date(h?.date).getTime();
-      return date >= start && date < end;
-    });
-    const correct = slice.filter((h) => h.correct).length;
-    const total = slice.length;
-    const dateLabel = new Date(start).toLocaleDateString('th-TH', { weekday: 'short' });
-    days.push({ start, total, correct, pct: total ? Math.round((correct / total) * 100) : null, label: dateLabel });
-  }
-  // If all 7 days are 0 attempts, no value in showing
-  if (days.every((d) => d.total === 0)) return null;
-  return days;
-}
+// One organ of a real specimen lit at a time, to be named.
+const NamePartDrill = lazyWithRetry(() => import('../components/NamePartDrill.jsx'));
 
 // A file name a student can read back: "vetmock-backup-2026-10-20-2130.json"
 // in Bangkok time, not milliseconds since 1970.
@@ -195,69 +48,6 @@ function fileStamp(now = new Date()) {
     timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   }).formatToParts(now).map((x) => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}-${p.hour}${p.minute}`;
-}
-
-// Compact 7-day trend chart — renders as inline SVG, no chart lib.
-// Bars = attempts count (heights normalized to max), thin gold line
-// = accuracy % (skips days with no attempts so it doesn't dive to 0).
-function TrendChart({ days }) {
-  const W = 320, H = 80, PAD = 8;
-  const maxAttempts = Math.max(1, ...days.map((d) => d.total));
-  const barW = (W - PAD * 2) / days.length;
-  // Build the accuracy polyline only across days that have data
-  const linePoints = [];
-  days.forEach((d, i) => {
-    if (d.pct === null) return;
-    const x = PAD + barW * i + barW / 2;
-    const y = PAD + (H - PAD * 2) * (1 - d.pct / 100);
-    linePoints.push(`${x},${y}`);
-  });
-
-  return (
-    // Bars and day labels share one width: a height cap on the SVG alone
-    // shrank the bars and left the labels spread under the whole card.
-    <div style={{ marginTop: 8, maxWidth: (110 * W) / H }}>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }} aria-label="กราฟการฝึก 7 วันล่าสุด">
-        {/* Bars — attempt count */}
-        {days.map((d, i) => {
-          const h = d.total ? Math.max(2, ((H - PAD * 2) * d.total / maxAttempts)) : 0;
-          const x = PAD + barW * i + 4;
-          const y = H - PAD - h;
-          return (
-            <rect
-              key={i}
-              x={x} y={y} width={barW - 8} height={h}
-              fill={d.pct !== null && d.pct >= 70 ? 'var(--clr-right)' : d.pct !== null && d.pct >= 50 ? 'var(--clr-part)' : d.pct !== null ? 'var(--clr-rose)' : 'var(--clr-border)'}
-              rx={2}
-              opacity={d.total === 0 ? 0.3 : 0.7}
-            >
-              <title>{d.label}, {d.total} ข้อ{d.total ? `, ${d.pct}%` : ''}</title>
-            </rect>
-          );
-        })}
-        {/* Accuracy line on top */}
-        {linePoints.length >= 2 && (
-          <polyline
-            fill="none"
-            stroke="var(--clr-ink)"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            points={linePoints.join(' ')}
-            opacity="0.55"
-          />
-        )}
-      </svg>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 4, padding: `0 ${(PAD / W) * 100}%` }}>
-        {days.map((d, i) => (
-          <span key={i} style={{ flex: 1, textAlign: 'center' }}>{d.label}</span>
-        ))}
-      </div>
-      <div style={{ marginTop: 6, fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-        แท่ง = จำนวนข้อ, สี = ความแม่น (เขียว ≥70%, ทอง 50-69%, ชมพู &lt;50%)
-      </div>
-    </div>
-  );
 }
 
 // ── Web Vitals panel ─────────────────────────────────────────────
@@ -322,7 +112,7 @@ function WebVitalsPanel() {
             <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '6px 8px', borderRadius: 8, background: 'var(--clr-bg-soft, rgba(0,0,0,0.03))' }}>
               <span style={{ fontSize: 16 }}>{rate(key, s.p75) || '⚪'}</span>
               <span style={{ flex: 1, fontSize: 14 }}>{labels[key]}</span>
-              <span style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--clr-ink-soft)' }}>
+              <span style={{ fontSize: 12, color: 'var(--clr-ink-soft)' }}>
                 p75 {fmt(key, s.p75)}, med {fmt(key, s.median)}
               </span>
             </div>
@@ -336,7 +126,9 @@ function WebVitalsPanel() {
   );
 }
 
-export default function DashboardView({ analytics, bookmarks, setHistory, setBookmarks, setSrCards, setNotes, setCustomQuestions, setStreakData, setPracticeMode, setView, setMode, setSubject, setTopic, history, notes, srCards, streak, streakData, customQuestions, selectedYear = 4, selectedPhase, readingChecklist = {}, pendingExamResults = [], restoreUserData, ownerId = null, recoveryArchive = null, accountUnread = false, onRetrySync = null }) {
+export default function DashboardView({ analytics, bookmarks, setHistory, setBookmarks, setSrCards, setNotes, setCustomQuestions, setStreakData, setPracticeMode, setView, setMode, setSubject, setTopic, history, notes, srCards, streak, streakData, customQuestions, selectedYear = 4, selectedPhase, readingChecklist = {}, pendingExamResults = [], restoreUserData, ownerId = null, recoveryArchive = null, accountUnread = false, accountReading = false, onRetrySync = null }) {
+  // Numbers read off the question bank (still weak, covered) are unknown until this year's bank is in, not 0.
+  const bankLoaded = useSyncExternalStore(onQBMerged, () => isQBYearLoaded(selectedYear), () => false);
   const [archiveBusy, setArchiveBusy] = useState(false);
   const [eventArchiveParts, setEventArchiveParts] = useState([]);
   const mountedRef = useRef(true);
@@ -366,9 +158,13 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
     });
   }, [history, yearScope, selectedYear]);
 
-  const trend = useMemo(() => build7DayTrend(scopedHistory), [scopedHistory]);
-  const [curveDays, setCurveDays] = useState(14);
-  const learningCurve = useMemo(() => buildLearningCurve(scopedHistory, curveDays), [scopedHistory, curveDays]);
+  const week = useMemo(() => weekColumns(scopedHistory), [scopedHistory]);
+  // The window the student chose; when it holds no line yet but the longest one does, that one is shown.
+  const [curveDays, setCurveDays] = useEntryState('progressDays', 14);
+  const trends = useMemo(() => courseTrends(scopedHistory, curveDays), [scopedHistory, curveDays]);
+  // Every small line is on the same scale: from the lowest day shown (50% at most) to 100%.
+  const trendFloor = Math.floor(Math.min(50, ...trends.slice(0, 6).flatMap((t) => t.points.map((p) => p.pct))) / 10) * 10;
+  const hasTrends = useMemo(() => courseTrends(scopedHistory, 30).length > 0, [scopedHistory]);
   // "เรียนวิชานี้ไปกี่ %" — coverage of each subject's practice pool from
   // the same year-scoped history every card here reads, so the toggle
   // governs it too. QB lazy-loads in place; QB.length is the pool-change
@@ -378,14 +174,6 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scopedHistory, customQuestions, QB.length],
   );
-  const coverageRows = useMemo(
-    () => Object.entries(coverageBySubject)
-      .filter(([, r]) => r.covered > 0 && r.total > 0)
-      .sort((a, b) => b[1].pct - a[1].pct)
-      .slice(0, 8),
-    [coverageBySubject],
-  );
-
   // Year-scoped analytics override — data-layer audit 2026-05-19 round 3.
   // The `analytics` prop is computed cross-year in App.jsx (used by other
   // surfaces too). When DashboardView's yearScope toggle is 'current',
@@ -423,8 +211,23 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
       weakQuestionKeys: weakPool.map(q => `${q.subject}:${q.id}`),
     };
   }, [analytics, scopedHistory, yearScope, selectedYear, customQuestions, QB.length]);
-  const [osceOpen, setOsceOpen] = useState(false);
-  const [diagramOpen, setDiagramOpen] = useState(false);
+  // One row per course: its share right and how much of its bank has been met, the most practised first.
+  const courseRows = useMemo(() => Object.entries(scopedAnalytics?.bySubject || {})
+    .filter(([id, stat]) => stat?.total > 0 && SUBJECTS.some((s) => s.id === id))
+    .map(([id, stat]) => ({
+      id, name: SUBJECTS.find((s) => s.id === id).name, total: stat.total,
+      pct: Math.round((stat.correct / stat.total) * 100), coverage: coverageBySubject[id],
+    }))
+    .sort((a, b) => b.total - a.total), [scopedAnalytics, coverageBySubject]);
+  const [allCourses, setAllCourses] = useEntryState('progressCourses', false);
+  const weak = useMemo(() => weakTopics(scopedHistory, QB, SUBJECTS),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scopedHistory, QB.length]);
+  const [backupOpen, setBackupOpen] = useEntryState('progressBackup', false);
+  const openCourse = (id) => { setSubject(id); setTopic(null); setPracticeMode('all'); setView('topic-select'); };
+  const practiseTopic = (t) => { setSubject(t.subject); setTopic(t.topic); setPracticeMode('all'); setMode('quick'); setView('config'); };
+  const osce = useBackCloses();
+  const naming = useBackCloses();
   const exportData = () => {
     const data = {
       exportDate: new Date().toISOString(),
@@ -568,43 +371,17 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
   return (
     <>
       <BackBar onBack={() => setView('home')} label="หน้าแรก" />
-      <div className="vmx-hero">
-        {/* Matches the nav label in src/lib/nav.js — the menu said
-            "ความคืบหน้า" and the page it opened said "Analytics Dashboard",
-            in English, on a Thai-first app. */}
+      <div className="vmx-hero vmx-prog-head">
+        {/* The nav label's own word (src/lib/nav.js), and beside it whose answers are counted. */}
         <h1>ความ<em>คืบหน้า</em></h1>
-        <p>สถิติการฝึกของคุณ, ฝึกต่อเนื่อง {streak || 0} วัน</p>
-      </div>
-
-      {/* Year-scope toggle — sets context for trend chart, heatmap,
-          and learning curve. Stat cards above still show lifetime
-          totals (from `analytics` which is computed cross-year). */}
-      {/* A plain Thai label and two chips at the touch floor: the label used
-          to be a tracked mono "ขอบเขต:" (a Latin eyebrow on a Thai page) and
-          the chips were pinned to 32px under a globe emoji. */}
-      <div className="vmx-dash-scope" role="group" aria-label="ดูข้อมูลของปีไหน">
-        <span className="vmx-dash-scope-label">ดูข้อมูลของ</span>
-        <button
-          type="button"
-          className={`vmx-chip ${yearScope === 'current' ? 'active' : ''}`}
-          aria-pressed={yearScope === 'current'}
-          onClick={() => setYearScope('current')}
-        >
-          ปี {selectedYear}
-        </button>
-        <button
-          type="button"
-          className={`vmx-chip ${yearScope === 'all' ? 'active' : ''}`}
-          aria-pressed={yearScope === 'all'}
-          onClick={() => setYearScope('all')}
-        >
-          ทุกปี
-        </button>
-        {yearScope === 'current' && (
-          <span className="vmx-dash-scope-note">
-            {scopedHistory.length}/{history?.length || 0} ข้อที่ทำ
-          </span>
-        )}
+        <div className="vmx-prog-scope" role="group" aria-label="ดูข้อมูลของปีไหน">
+          {['current', 'all'].map((scope) => (
+            <button key={scope} type="button" className={`vmx-chip ${yearScope === scope ? 'active' : ''}`}
+              aria-pressed={yearScope === scope} onClick={() => setYearScope(scope)}>
+              {scope === 'all' ? 'ทุกปี' : `ปี ${selectedYear}`}
+            </button>
+          ))}
+        </div>
       </div>
 
       {!scopedAnalytics && accountUnread ? (
@@ -616,6 +393,9 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
           actionLabel={typeof onRetrySync === 'function' ? 'ลองอีกครั้ง' : undefined}
           onAction={typeof onRetrySync === 'function' ? onRetrySync : undefined}
         />
+      ) : !scopedAnalytics && accountReading ? (
+        // Not "no progress yet" either while the account is still being read.
+        <StatePanel kind="loading" title="กำลังอ่านความคืบหน้าจากบัญชีของคุณ" />
       ) : !scopedAnalytics ? (
         <EmptyState
           art={EMPTY_ART.dashboard}
@@ -626,229 +406,182 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
           onCta={() => { setPracticeMode?.('all'); setMode?.('quick'); setView?.('config'); }}
         />
       ) : (
-        <>
-          {/* Stat cards now reflect yearScope toggle (Palm round 3
-              audit). 'current' → year-scoped totals/accuracy/weak-Q
-              count. 'all' → lifetime (passed through unchanged). */}
-          <div className="vmx-stat-grid">
-            <div className="vmx-stat-card">
-              <div className="vmx-stat-num"><DigitRoll value={scopedAnalytics.totalAttempts} /></div>
-              <div className="vmx-stat-lbl">ข้อที่ทำทั้งหมด</div>
-            </div>
-            <div className="vmx-stat-card">
-              <div className="vmx-stat-num" style={{ color: 'var(--clr-right-text)' }}><DigitRoll value={scopedAnalytics.overallPct} />%</div>
-              <div className="vmx-stat-lbl">ความแม่นยำรวม</div>
-            </div>
-            <div className="vmx-stat-card vmx-streak-stat-card">
-              <div className="vmx-streak-stat-icon">🔥</div>
-              <div className="vmx-stat-num" style={{ color: 'var(--clr-gold-text)' }}>{streak || 0}</div>
-              <div className="vmx-stat-lbl">วันต่อเนื่อง</div>
-              {streak >= 7 && (
-                <div className="vmx-streak-milestone-badge">
-                  {streak >= 30 ? 'เทพ!' : streak >= 14 ? 'แข็งแกร่ง!' : 'สุดยอด!'}
-                </div>
-              )}
-            </div>
-            <div className="vmx-stat-card">
-              <div className="vmx-stat-num" style={{ color: 'var(--clr-rose-text)' }}>{scopedAnalytics.weakQuestions.length}</div>
-              <div className="vmx-stat-lbl">ข้อที่ยังอ่อน</div>
-            </div>
-          </div>
+        <div className="vmx-prog-grid">
+          <section className="vmx-dash-card vmx-prog-now" aria-label="สรุปการฝึก">
+            <RingMeter value={scopedAnalytics.overallPct} size={132} stroke={13}>
+              <b className="vmx-prog-pct"><DigitRoll value={scopedAnalytics.overallPct} />%</b>
+              <span>ตอบถูก</span>
+            </RingMeter>
+            <ul className="vmx-prog-facts">
+              <li><NavIcon name="practice" size={22} /><b>{scopedAnalytics.totalAttempts.toLocaleString('en-US')}</b><span>ข้อที่ทำ</span></li>
+              <li className="is-run"><NavIcon name="flame" size={22} /><b>{streak || 0}</b><span>วันต่อเนื่อง</span></li>
+              <li className="is-weak"><NavIcon name="target" size={22} /><b>{bankLoaded ? scopedAnalytics.weakQuestions.length : '…'}</b><span>ข้อที่ยังอ่อน</span></li>
+            </ul>
+            {/* Only when there is something to go back to. */}
+            {(!bankLoaded || scopedAnalytics.weakQuestions.length > 0 || bookmarks.length > 0) && (
+              <div className="vmx-prog-go">
+                {/* Its place is held until the questions are in: coming late, it halved the button beside it and moved it. */}
+                {!bankLoaded && <button className="vmx-btn vmx-btn-primary" disabled>ทำข้อที่อ่อน</button>}
+                {bankLoaded && scopedAnalytics.weakQuestions.length > 0 && (
+                  <button className="vmx-btn vmx-btn-primary" onClick={() => { setSubject('all'); setTopic(null); setPracticeMode('weak'); setMode('quick'); setView('config'); }}
+                    title={yearScope === 'all' ? 'การฝึกจะใช้เฉพาะข้อของปีที่เลือกอยู่' : undefined}>
+                    {/* Practice stays within the year, so the number the button promises must too: with every year
+                        counted it would promise more than it starts, and steps aside. */}
+                    {yearScope === 'all' ? 'ทำข้อที่อ่อนของปีนี้' : `ทำข้อที่อ่อน (${scopedAnalytics.weakQuestions.length})`}
+                  </button>
+                )}
+                {bookmarks.length > 0 && (
+                  <button className="vmx-btn vmx-btn-ghost" onClick={() => { setSubject('all'); setTopic(null); setPracticeMode('bookmarks'); setMode('quick'); setView('config'); }}>
+                    ทำข้อที่บันทึกไว้ ({bookmarks.length})
+                  </button>
+                )}
+              </div>
+            )}
+          </section>
 
-          {/* Only when it has a shortcut to offer: with no weak questions and
-              no bookmarks this card was a heading over nothing. */}
-          {(scopedAnalytics.weakQuestions.length > 0 || bookmarks.length > 0) && (
-          <div className="vmx-dash-card" style={{ marginTop: 16 }}>
-            <h2>ทางลัด</h2>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
-              {scopedAnalytics.weakQuestions.length > 0 && (
-                <button className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={() => { setSubject('all'); setTopic(null); setPracticeMode('weak'); setMode('quick'); setView('config'); }}
-                  title={yearScope === 'all' ? 'การฝึกจะใช้เฉพาะข้อของปีที่เลือกอยู่' : undefined}>
-                  {/* The practice engine is year-scoped, so the number the
-                      button promises must be too — in "ทุกปี" stats view the
-                      count would over-promise, so it steps aside. */}
-                  {yearScope === 'all' ? 'ทำข้อที่อ่อนของปีนี้' : `ทำข้อที่อ่อน (${scopedAnalytics.weakQuestions.length})`}
-                </button>
-              )}
-              {bookmarks.length > 0 && (
-                <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => { setSubject('all'); setTopic(null); setPracticeMode('bookmarks'); setMode('quick'); setView('config'); }}>
-                  ทำ Bookmarks ({bookmarks.length})
-                </button>
-              )}
-            </div>
-          </div>
+          {week && (
+            <section className="vmx-dash-card vmx-prog-week">
+              <div className="vmx-prog-title">
+                <h2>7 วันล่าสุด</h2>
+                <p>
+                  <b>{`${week.total} ข้อ`}</b>
+                  {week.before > 0 && <span>{`7 วันก่อนหน้า ${week.before} ข้อ`}</span>}
+                </p>
+              </div>
+              {/* A new set changes the columns: they open on its day again. */}
+              <WeekColumns key={week.total} week={week} />
+            </section>
           )}
 
-          {trend && (
-            <div className="vmx-dash-card" style={{ marginTop: 16 }}>
-              <h2>7 วันล่าสุด</h2>
-              <TrendChart days={trend} />
-            </div>
+          {courseRows.length > 0 && (
+            <section className="vmx-dash-card vmx-prog-courses">
+              <h2>แต่ละวิชา</h2>
+              <p className="vmx-prog-key" aria-hidden="true">
+                <span className="is-ring">ทำไปแล้ว</span>
+                <span className="is-meter">ตอบถูก</span>
+                <span className="is-goal">{`${WEAK_TOPIC_MAX_PCT}%`}</span>
+              </p>
+              <ul className="vmx-prog-rows">
+                {(allCourses ? courseRows : courseRows.slice(0, 6)).map((c) => (
+                  <li key={c.id}>
+                    <button type="button" onClick={() => openCourse(c.id)}>
+                      <RingMeter value={c.coverage?.pct || 0} size={56} stroke={5}><CourseMark subjectId={c.id} size={42} /></RingMeter>
+                      <span className="vmx-prog-row">
+                        <span className="vmx-prog-name">{c.name}</span>
+                        <span className="vmx-meter has-goal"><i style={{ '--share': c.pct }} /></span>
+                        {/* The line is there before the bank is, so nothing moves when the count comes. */}
+                        <span className="vmx-prog-said">{c.coverage?.total > 0 ? `ทำแล้ว ${c.coverage.covered}/${c.coverage.total} ข้อ` : '\u00a0'}</span>
+                      </span>
+                      <span className="vmx-prog-pair"><b>{`${c.pct}%`}</b></span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {courseRows.length > 6 && (
+                <button type="button" className="vmx-prog-more" aria-expanded={allCourses} onClick={() => setAllCourses((v) => !v)}>
+                  {allCourses ? 'ย่อรายการวิชา' : `ดูอีก ${courseRows.length - 6} วิชา`}<span className="vmx-turn" aria-hidden="true" />
+                </button>
+              )}
+            </section>
           )}
 
-          {/* Late-night rank — derived from history timestamps, no
-              separate store. Placed next to the trend so both read as
-              "study habits". Margin comes from .vmx-night-rank-card. */}
-          <NightRankCard history={history} />
-
-          <div className="vmx-dash-card" style={{ marginTop: 16 }}>
-            <h2>ความหนาแน่น 12 เดือน{yearScope === 'current' ? `, ปี ${selectedYear}` : ''}</h2>
-            <StreakHeatmap history={scopedHistory} />
+          <div className="vmx-prog-side">
+            <section className="vmx-dash-card vmx-prog-weak">
+              <h2>หัวข้อที่ควรเก็บก่อน</h2>
+              {weak.length === 0 ? (
+                <p className={`vmx-prog-none${bankLoaded ? '' : ' is-wait'}`}>{bankLoaded ? `ยังไม่มีหัวข้อที่ตอบถูกต่ำกว่า ${WEAK_TOPIC_MAX_PCT}%` : 'กำลังโหลดคลังข้อสอบ'}</p>
+              ) : (
+                <ol className="vmx-prog-rows">
+                  {weak.map((t) => (
+                    <li key={`${t.subject}:${t.topic}`}>
+                      <button type="button" onClick={() => practiseTopic(t)}>
+                        <CourseMark subjectId={t.subject} size={36} />
+                        <span className="vmx-prog-row">
+                          <span className="vmx-prog-name">{t.label}</span>
+                          <span className="vmx-meter has-goal is-low"><i style={{ '--share': t.pct }} /></span>
+                        </span>
+                        <span className="vmx-prog-pair"><b>{`${t.pct}%`}</b><span>{`${t.right}/${t.total} ข้อ`}</span></span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </section>
+            <NightRankCard history={history} />
           </div>
 
-          {learningCurve && (
-            <div className="vmx-dash-card" style={{ marginTop: 16 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
-                <h2 style={{ margin: 0 }}>กราฟความแม่นยำรายวิชา</h2>
-                <div style={{ display: 'flex', gap: 4 }}>
-                  {/* "7 วัน", not "7d": the one Thai word the page already
-                      uses, at the chip's own padding so the target stays 44px. */}
+          {hasTrends && (
+            <section className="vmx-dash-card vmx-prog-wide">
+              <div className="vmx-prog-title">
+                <h2>ความแม่นยำขึ้นหรือลง</h2>
+                <div className="vmx-prog-scope" role="group" aria-label="ช่วงเวลาของกราฟ">
                   {[7, 14, 30].map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => setCurveDays(d)}
-                      className={`vmx-chip ${curveDays === d ? 'active' : ''}`}
-                      aria-pressed={curveDays === d}
-                      style={{ fontSize: 14 }}
-                    >{d} วัน</button>
+                    <button key={d} type="button" onClick={() => setCurveDays(d)} className={`vmx-chip ${curveDays === d ? 'active' : ''}`} aria-pressed={curveDays === d}>{d} วัน</button>
                   ))}
                 </div>
               </div>
-              <LearningCurveChart data={learningCurve} />
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
-                {learningCurve.subjects.map((s) => (
-                  <span key={s.id} className="vmx-blueprint-legend" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 'var(--legend-type, 11px)', fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)' }}>
-                    <span style={{ display: 'inline-block', width: 10, height: 2, background: s.color, borderRadius: 1 }}></span>
-                    {s.icon} {s.name} ({s.totalN})
-                  </span>
-                ))}
-              </div>
-              <div style={{ marginTop: 6, fontSize: 14, color: 'var(--clr-ink-soft)', fontStyle: 'italic' }}>
-                เส้นแต่ละสีคือความแม่นยำต่อวันของแต่ละวิชา, เส้น 70% เป็นเกณฑ์เป้าหมาย, แตะจุดเพื่อดูจำนวนข้อ
-              </div>
-            </div>
-          )}
-
-          <div className="vmx-dash-grid">
-            <div className="vmx-dash-card">
-              {/* Says what it measures. "เรียนไปแล้ว" read as reading or
-                  understanding, but this counts distinct questions attempted —
-                  right or wrong — while reading progress is recorded by the
-                  checklist on another screen entirely. */}
-              <h2>ทำข้อสอบไปแล้วกี่ % รายวิชา</h2>
-              {coverageRows.length === 0 ? (
-                <div className="vmx-empty" style={{ padding: 20 }}>ยังไม่ได้เริ่มทำข้อสอบ — กด "เริ่มฝึก" ชุดแรกแล้วความคืบหน้าของแต่ละวิชาจะขึ้นที่นี่</div>
-              ) : (
-                <>
-                  {coverageRows.map(([id, r]) => {
-                    const s = SUBJECTS.find((x) => x.id === id);
-                    if (!s) return null;
-                    // Same tier thresholds as accuracy, but reversed in
-                    // meaning: green = the subject is nearly covered.
-                    const cls = r.pct >= 80 ? '' : r.pct >= 40 ? 'mid' : 'low';
-                    return (
-                      <div key={id}>
-                        <div className="vmx-subj-row">
-                          <span>{s.icon} {s.name}</span>
-                          <span className="pct">{r.pct}% ({r.covered}/{r.total})</span>
-                        </div>
-                        <div className="vmx-bar"><div className={`vmx-bar-fill vmx-fill-scaled ${cls}`} style={{ '--g-fill-ratio': r.pct / 100 }} /></div>
-                      </div>
+              {trends.length === 0 ? <p className="vmx-prog-none">ช่วงนี้ฝึกยังไม่ถึง 2 วันต่อวิชา ลองดูช่วงที่ยาวขึ้น</p> : (
+                <ul className="vmx-prog-trends">
+                  {trends.slice(0, 6).map((t) => {
+                    const name = SUBJECTS.find((s) => s.id === t.subject)?.name;
+                    return name && (
+                      <li key={t.subject}>
+                        <span className="vmx-prog-name">{name}</span>
+                        <TrendLine points={t.points} days={curveDays} goal={WEAK_TOPIC_MAX_PCT} floor={trendFloor}
+                          label={`ความแม่นยำของ ${name}: ${t.points.map((p) => `${p.pct}% (${p.total} ข้อ)`).join(', ')}`} />
+                        <span className="vmx-prog-said"><b>{`${t.last.pct}%`}</b><span>{`${t.total} ข้อ`}</span></span>
+                      </li>
                     );
                   })}
-                  <div className="vmx-empty" style={{ padding: '10px 0 0', fontSize: 14 }}>
-                    นับเฉพาะข้อที่เคยตอบอย่างน้อยครั้งเดียว ตอบถูกหรือผิดก็นับ
-                  </div>
-                </>
+                </ul>
               )}
-            </div>
+            </section>
+          )}
 
-            <div className="vmx-dash-card">
-              <h2>ความแม่นยำตามวิชา</h2>
-              {SUBJECTS.filter((s) => s.id !== 'all').map((s) => {
-                const stat = scopedAnalytics.bySubject[s.id];
-                if (!stat || stat.total === 0) return null;
-                const pct = Math.round((stat.correct / stat.total) * 100);
-                const cls = pct >= 70 ? '' : pct >= 50 ? 'mid' : 'low';
-                return (
-                  <div key={s.id}>
-                    <div className="vmx-subj-row">
-                      <span>{s.icon} {s.name}</span>
-                      <span className="pct">{pct}% (ถูก {stat.correct} จาก {stat.total} ครั้งที่ตอบ)</span>
-                    </div>
-                    <div className="vmx-bar"><div className={`vmx-bar-fill vmx-fill-scaled ${cls}`} style={{ '--g-fill-ratio': pct / 100 }} /></div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="vmx-dash-card">
-              <h2>หัวข้อที่อ่อน</h2>
-              {analytics.weakTags.length === 0 ? (
-                <div className="vmx-empty" style={{ padding: 20 }}>ยังไม่มีข้อมูลพอวิเคราะห์จุดอ่อน — ทำข้อสอบสัก 2-3 ชุดแล้วหัวข้อที่ควรเก็บจะขึ้นตรงนี้</div>
-              ) : (
-                <div style={{ display: 'flex', flexWrap: 'wrap' }}>
-                  {analytics.weakTags.map((t) => (
-                    <span key={t.tag} className={`vmx-tag-pill ${t.pct < 60 ? 'weak' : ''}`}>
-                      #{t.tag}, {t.pct}% ({t.total})
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </>
+          <section className="vmx-dash-card vmx-prog-wide">
+            <h2>12 เดือนที่ผ่านมา</h2>
+            <StreakHeatmap history={scopedHistory} />
+          </section>
+        </div>
       )}
 
-      <div className="vmx-dash-card">
-        <h2>ฝึก OSCE</h2>
-        <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 12 }}>
-          ฝึก clinical-skills station แบบจับเวลา + checklist (PE, IV, intubation, suture,
-          anesthesia check, CPCR). มี critical step weight เหมือนสถานีจริง.
+      <section className="vmx-dash-card vmx-prog-drills">
+        <h2>ฝึกมือ ฝึกตา</h2>
+        <div>
+          <button type="button" onClick={osce.show}>
+            <CourseMark subjectId="rotation-small-animal" size={72} />
+            <strong>ฝึก OSCE</strong><span>6 สถานี</span>
+          </button>
+          <button type="button" onClick={naming.show}>
+            <CourseMark subjectId="vet-anat-1" size={72} />
+            <strong>ชี้ชื่ออวัยวะ</strong><span>6 ภาพ</span>
+          </button>
+          <button type="button" onClick={() => setView('tissues')}>
+            <CourseMark subjectId="vet-histo" size={72} />
+            <strong>ภาพเนื้อเยื่อ</strong><span>356 ภาพ</span>
+          </button>
         </div>
-        <button
-          type="button"
-          className="vmx-btn vmx-btn-primary vmx-btn-sm"
-          onClick={() => setOsceOpen(true)}
-        >
-          ▶️ เริ่มฝึก OSCE
-        </button>
-      </div>
+      </section>
 
-      {osceOpen && (
-        <OptionalFeature label="แบบฝึก OSCE" onClose={() => setOsceOpen(false)}>
-          <OSCEDrill onClose={() => setOsceOpen(false)} />
+      {osce.open && (
+        <OptionalFeature label="แบบฝึก OSCE" onClose={() => osce.hide()}>
+          <OSCEDrill onClose={() => osce.hide()} />
         </OptionalFeature>
       )}
 
-      <div className="vmx-dash-card">
-        <h2>ฝึกระบุชื่อบน diagram</h2>
-        <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 12 }}>
-          ฝึก label anatomy แบบ active recall — แตะจุดบน diagram → เลือก label, ตอนนี้มี 2 ชุด (Heart, Eye) เริ่มต้นไว้
-        </div>
-        <button
-          type="button"
-          className="vmx-btn vmx-btn-primary vmx-btn-sm"
-          onClick={() => setDiagramOpen(true)}
-        >
-          ▶️ เริ่มฝึก diagram
-        </button>
-      </div>
-
-      {diagramOpen && (
-        <OptionalFeature label="แบบฝึก diagram" onClose={() => setDiagramOpen(false)}>
-          <DiagramLabelDrill onClose={() => setDiagramOpen(false)} />
+      {naming.open && (
+        <OptionalFeature label="แบบฝึกชี้ชื่ออวัยวะ" onClose={() => naming.hide()}>
+          <NamePartDrill onClose={() => naming.hide()} />
         </OptionalFeature>
       )}
 
       <WebVitalsPanel />
 
-      <div className="vmx-dash-card">
-        <h2>สำรองและย้ายข้อมูล</h2>
-        <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 12 }}>
+      <details className="vmx-dash-card vmx-prog-backup" open={backupOpen} onToggle={(ev) => { if (ev.currentTarget.open !== backupOpen) setBackupOpen(ev.currentTarget.open); }}>
+        <summary><NavIcon name="save" size={22} /><h2>สำรองและย้ายข้อมูล</h2><span className="vmx-turn" aria-hidden="true" /></summary>
+        <p>
           ข้อมูลหลักรวมข้อที่บันทึก ประวัติ โน้ต การ์ดทบทวน และ checklist ส่วนประวัติรายละเอียดและเครื่องมือในเครื่องมีไฟล์สำรองแยก ก่อนนำเข้าระบบจะตรวจและสรุปรายการให้ยืนยัน
-        </div>
+        </p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={exportData}>ส่งออกไฟล์สำรอง</button>
           <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" disabled={archiveBusy} onClick={exportDetails}>{archiveBusy ? 'กำลังอ่านประวัติ…' : 'สำรองประวัติแบบละเอียด'}</button>
@@ -870,11 +603,8 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
             <button key={index} type="button" className="vmx-btn vmx-btn-ghost" onClick={() => downloadJSON(part, `vetmock-study-events-part-${index + 1}.json`)}>ส่วน {index + 1}, {part.events.length} รายการ</button>
           ))}</div>
         </div>}
-        <p style={{ marginTop: 12, fontSize: 14, color: 'var(--clr-ink-soft)' }}>เครื่องมือในเครื่องรวมโน้ตวิดีโอ Pinboard Flashcard/Cloze และชุดปิดภาพ รอยเขียน PDF ส่งออกพร้อมไฟล์ได้จากหน้าอ่าน PDF</p>
-      </div>
-
-      <div className="vmx-btn-row" style={{ marginTop: 20 }}>
-        <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={async () => {
+        <p>เครื่องมือในเครื่องรวมโน้ตวิดีโอ Pinboard Flashcard/Cloze และชุดปิดภาพ รอยเขียน PDF ส่งออกพร้อมไฟล์ได้จากหน้าอ่าน PDF</p>
+        <button type="button" className="vmx-prog-clear" onClick={async () => {
           if (await confirmDialog({
             title: 'ล้างความคืบหน้าหลัก?',
             body: 'ข้อที่บันทึก ประวัติการฝึก โน้ต การ์ดทบทวน checklist และวันต่อเนื่องจะถูกล้าง ประวัติรายละเอียดและเครื่องมือในเครื่องเป็นข้อมูลแยก',
@@ -886,11 +616,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
             if (!result?.accepted) alertDialog('ล้างข้อมูลไม่สำเร็จ ข้อมูลเดิมยังอยู่ กรุณาลองใหม่');
           }
         }}>ล้างความคืบหน้าหลัก</button>
-      </div>
-
-      <div className="vmx-btn-row" style={{ marginTop: 24 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={() => setView('home')}>← หน้าแรก</button>
-      </div>
+      </details>
     </>
   );
 }

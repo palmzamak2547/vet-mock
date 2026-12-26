@@ -31,7 +31,7 @@ function cut(src, start, end) {
 
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(`${cut(SRC, 'const MARKDOWN_TOKEN_RE', ';\n')}\n${cut(SRC, 'function splitTermMarkdown(', '\n}\n')}\nthis.split = splitTermMarkdown;`, ctx);
+vm.runInContext(`${cut(RICH, 'const TOKEN_RE', ';\n')}\n${cut(SRC, 'function splitTermMarkdown(', '\n}\n')}\nthis.split = splitTermMarkdown;`, ctx);
 const split = (str, subject = 'cliapprum') => ctx.split(str, detectTerms(str, subject));
 
 // Flatten back to what the reader would see: markers never survive as text.
@@ -39,10 +39,9 @@ function visible(nodes) {
   return nodes.map((n) => (n.children ? visible(n.children) : n.value)).join('');
 }
 
-test('the splitter tokenises exactly as RichText does', () => {
-  const mine = cut(SRC, 'const MARKDOWN_TOKEN_RE = ', ';\n').replace('const MARKDOWN_TOKEN_RE = ', '');
-  const theirs = cut(RICH, 'const TOKEN_RE = ', ';\n').replace('const TOKEN_RE = ', '');
-  assert.equal(mine, theirs);
+test('the splitter tokenises exactly as RichText does: with its own expression', () => {
+  assert.match(SRC, /import \{ TOKEN_RE,[^}]*\} from '\.\.\/lib\/richtext\.jsx';/);
+  assert.match(cut(SRC, 'function splitTermMarkdown(', '\n}\n'), /TOKEN_RE\.exec\(str\)/);
 });
 
 test('a term inside **bold** renders bold, with no stray asterisks, and stays tappable', () => {

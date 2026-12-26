@@ -18,7 +18,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const SRC = readFileSync(join(resolve(process.cwd()), 'src/views/PdfAnnotateView.jsx'), 'utf8');
@@ -73,4 +73,23 @@ test('the strokes-of-this-page ref is refreshed when the pen lands on another pa
   assert.notEqual(at, -1, 'onPointerDown must refresh currentStrokesRef on a page change');
   const after = SRC.slice(at, at + 200);
   assert.match(after, /currentStrokesRef\.current = \(latestRef\.current\.strokesByPage \|\| \{\}\)\[onPage\] \|\| \[\];/);
+});
+
+// A canvas with `desynchronized` goes to the screen past the page's own
+// compositing. The ink lies over a slide with the page number above it, which
+// that path does not allow: on a phone the slide went black under the pen.
+test('no drawing surface of any site asks for the low-latency path', () => {
+  const files = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name.startsWith('dist')) continue;
+      const at = join(dir, entry.name);
+      if (entry.isDirectory()) walk(at);
+      else if (/\.(?:js|jsx|mjs)$/.test(entry.name)) files.push(at);
+    }
+  };
+  for (const site of ['src', 'vca/src', 'ai/src', 'research/src']) walk(join(resolve(process.cwd()), site));
+  assert.ok(files.length > 500, `only ${files.length} files read`);
+  const asks = files.filter((f) => /desynchronized['"]?\s*:/.test(readFileSync(f, 'utf8')));
+  assert.deepEqual(asks, []);
 });

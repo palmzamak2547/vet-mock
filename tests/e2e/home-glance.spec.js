@@ -1,0 +1,155 @@
+import { test, expect, PINNED_NOW } from './fixtures.js';
+import { initCard } from '../../src/hooks/sm2.js';
+import { QB, loadQB } from '../../src/data/questions.js';
+import { isQuestionDeliverable } from '../../src/data/question-delivery.generated.js';
+import { isFlashcardCompatible } from '../../src/hooks/sr-filter.js';
+
+// Home says a student's week, weak topic and minutes as pictures (5.358.0). A picture that is out by one is worse than
+// the sentence it replaced, so each is held against the answers it was drawn from.
+
+await loadQB();
+const DAY = 86_400_000;
+const NOW = Date.parse(PINNED_NOW);
+const bank = QB.filter((q) => q?.year === 5 && q.subject === 'zoonoses' && isQuestionDeliverable(q));
+const rows = (now, perDay, right = () => true) => perDay.flatMap((n, i) => Array.from({ length: n }, (_, k) => {
+  const q = bank[k % bank.length];
+  return { date: now - (perDay.length - 1 - i) * DAY - 60_000 * (k + 1), questionId: q.id, correct: right(k), subject: q.subject, year: 5 };
+}));
+
+const seed = (context, history, extra = {}) => context.addInitScript(({ history, extra }) => {
+  try {
+    if (sessionStorage.getItem('glance-seeded')) return;
+    sessionStorage.setItem('glance-seeded', '1');
+    localStorage.setItem('vmx-selected-year', '5');
+    localStorage.setItem('vmx-seen-landing', '1');
+    localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+    localStorage.setItem('vmx-history', JSON.stringify(history));
+    for (const [k, v] of Object.entries(extra)) localStorage.setItem(k, v);
+  } catch { /* the visit says so */ }
+}, { history, extra });
+
+/** Each day's column: how tall it stands, and the number over it. */
+const columns = (glance) => glance.locator('.vmx-glance-days > span').evaluateAll((els) => els.map((el) => ({
+  tall: el.querySelector('i').getBoundingClientRect().height, none: el.querySelector('i').classList.contains('is-none'), says: el.querySelector('b')?.textContent ?? '',
+})));
+
+test.describe('outside an exam window', () => {
+  test.use({ pinCalendar: false });
+
+  test('the week stands at the top of Home, a column per day, and opens the progress page', async ({ page, context }) => {
+    const now = Date.parse('2026-12-20T10:00:00+07:00');
+    await page.clock.setFixedTime(new Date(now));
+    await seed(context, rows(now, [0, 10, 0, 0, 5, 20, 10]));
+    await page.goto('/app');
+    const glance = page.locator('[data-week-glance]');
+    await expect(glance).toBeVisible({ timeout: 20_000 });
+    // Once on the page: the panel under the courses said the run a second time, and a third on a computer.
+    await expect(glance).toHaveCount(1);
+    await expect(glance).toHaveAccessibleName('ต่อเนื่อง 3 วัน, 7 วันล่าสุดทำ 45 ข้อ, เปิดความคืบหน้า');
+    await expect(glance.locator('.vmx-glance-run b')).toHaveText('3');
+    const days = await columns(glance);
+    expect(days.map((d) => d.none)).toEqual([true, false, true, true, false, false, false]);
+    expect(days.map((d) => d.says), 'today says its number').toEqual(['', '', '', '', '', '', '10']);
+    // One scale for all seven: twice the answers, twice the height.
+    expect(Math.abs(days[5].tall - 2 * days[6].tall)).toBeLessThanOrEqual(1);
+    expect(Math.abs(days[1].tall - days[6].tall)).toBeLessThanOrEqual(1);
+    expect(Math.abs(days[5].tall - 4 * days[4].tall)).toBeLessThanOrEqual(2);
+    await glance.click();
+    await expect(page).toHaveURL(/\/app\/progress$/);
+  });
+
+  test('a first visit draws no week it does not have', async ({ page, context }) => {
+    await page.clock.setFixedTime(new Date('2026-12-20T10:00:00+07:00'));
+    await seed(context, []);
+    await page.goto('/app');
+    const glance = page.locator('[data-week-glance]');
+    await expect(glance).toContainText('เริ่มวันแรกวันนี้', { timeout: 20_000 });
+    expect((await columns(glance)).every((d) => d.none && d.says === '')).toBe(true);
+  });
+});
+
+test('in an exam window the countdown has the top, and the week stands with today', async ({ page, context }) => {
+  await seed(context, rows(NOW, [0, 0, 0, 0, 5, 20, 10]));
+  await page.goto('/app');
+  await expect(page.locator('.vmx-command-bridge .vmx-countdown')).toBeVisible({ timeout: 20_000 });
+  const glance = page.locator('[data-week-glance]');
+  await expect(glance).toHaveCount(1);
+  await expect(page.locator('.vmx-vitals-panel [data-week-glance]')).toBeVisible();
+});
+
+test('the minutes of the plan are shared out as the plan has them', async ({ page, context }) => {
+  await seed(context, rows(NOW, [10, 0, 0, 0, 0, 0, 10], (k) => k % 3 === 0));
+  await page.goto('/app');
+  const plan = page.locator('.vmx-next-actions');
+  await expect(plan.locator('.vmx-plan-bar i').first()).toBeVisible({ timeout: 20_000 });
+  const minutes = Number(await page.locator('#vmx-daily-minutes').inputValue());
+  const [practice, reading] = (await plan.getByRole('status').innerText()).match(/\d+/g).map(Number);
+  expect(practice + reading, 'practice and reading fill the time the student has').toBe(minutes);
+  const bar = await plan.locator('.vmx-plan-bar i').evaluateAll((els) => els.map((el) => ({ w: el.getBoundingClientRect().width, read: el.classList.contains('is-read') })));
+  const wide = (read) => bar.filter((b) => b.read === read).reduce((n, b) => n + b.w, 0);
+  expect(Math.abs(wide(true) / (wide(true) + wide(false)) - reading / minutes)).toBeLessThan(0.03);
+});
+
+test('the weak topic has a row of its own beside the due reviews, its ring as full as its share', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  const due = QB.find((q) => q?.year === 5 && isQuestionDeliverable(q) && isFlashcardCompatible(q));
+  // Three right of ten in one topic, well before the papers of the window: the weakest thing this student has.
+  const topic = bank.filter((q) => q.topic && q.topic === bank.find((b) => b.topic)?.topic).slice(0, 10);
+  const history = topic.map((q, i) => ({ date: NOW - 3 * DAY - i * 60_000, questionId: q.id, correct: i < 3, subject: q.subject, year: 5 }));
+  await seed(context, history, { 'vmx-sr-cards': JSON.stringify({ [due.id]: { ...initCard(due.id), totalReviews: 1, repetitions: 1, interval: 1, lastReview: NOW - 4 * DAY, nextReview: NOW - 2 * DAY } }) });
+  await page.goto('/app');
+  await page.getByRole('button', { name: 'โหมดอื่น', exact: true }).click({ timeout: 20_000 });
+  const card = page.locator('.vmx-mode-card.is-weak');
+  await expect(card).toBeVisible();
+  await expect(card.locator('.vmx-ring-in')).toHaveText('30%');
+  const share = await card.locator('.vmx-ring').evaluate((el) => Number(getComputedStyle(el).getPropertyValue('--ring-share')));
+  expect(share).toBe(30);
+  // Beside the review card it had a hundred pixels for the ring, the name and the button: the name ran down the page a letter to a line.
+  const [box, grid] = await Promise.all([card.boundingBox(), card.locator('..').boundingBox()]);
+  expect(Math.abs(box.width - grid.width)).toBeLessThan(2);
+  expect(box.height).toBeLessThan(160);
+});
+
+test("the day's tasks are rings that fill, with one filled button at a time", async ({ page, context }) => {
+  await page.setViewportSize({ width: 320, height: 664 });
+  const task = (id, target, progress, claimed = false) => ({ id, label: 'คำเดิมที่เครื่องเก็บไว้', target, xp: 20, progress, claimed });
+  await seed(context, [], { 'vmx-quests-2026-09-25': JSON.stringify({ date: '2026-09-25', bonusClaimed: false,
+    quests: [task('answer-5-correct', 5, 5), task('answer-10-any', 10, 4), task('review-5-sr', 5, 0)] }) });
+  await page.goto('/app');
+  await page.locator('.vmx-home-extras > summary').click({ timeout: 20_000 });
+  const panel = page.getByRole('region', { name: 'ภารกิจประจำวัน' });
+  const rows = panel.locator('.vmx-quest');
+  await expect(rows).toHaveCount(3);
+  // The words are the ones the app has today, also for a set the device drew this morning with older words.
+  await expect(panel).not.toContainText('คำเดิม');
+  await expect(rows.nth(1)).toContainText('ทำข้อสอบ 10 ข้อ วิชาไหนก็ได้');
+  expect(await rows.locator('.vmx-ring').evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).getPropertyValue('--ring-share'))))).toEqual([100, 40, 0]);
+  await expect(rows.locator('.vmx-ring-in svg')).toHaveCount(3);
+  await expect(panel.locator('.vmx-btn-primary')).toHaveCount(1);
+  // The button with the reward comes in with a small pop: its size is read once it stands still.
+  await expect.poll(() => panel.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)).toBe(0);
+  for (const box of await panel.locator('button').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))) {
+    expect.soft(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    expect.soft(box.right).toBeLessThanOrEqual(320);
+  }
+  await panel.getByRole('button', { name: 'รับ 20 XP' }).click();
+  await expect(rows.first()).toContainText('รับแล้ว');
+  await expect(panel.getByRole('status')).toHaveText('เสร็จ 1/3');
+  // The next open task is the one to press now, without a second box to say so.
+  await expect(panel.locator('.vmx-btn-primary')).toHaveCount(1);
+  await expect(rows.nth(1).locator('.vmx-btn-primary')).toHaveAccessibleName(/เริ่มภารกิจ/);
+});
+
+test('in English a student\'s own to-do keeps the words it was written with', async ({ page, context }) => {
+  const mine = 'ทำโจทย์ระบาดวิทยา 20 ข้อ';
+  await seed(context, rows(NOW, [0, 0, 0, 0, 5, 20, 10]), { 'vmx-lang': JSON.stringify('en'), 'vmx-day-tasks': JSON.stringify({ '2026-09-25': [{ id: 1, text: mine, done: false }] }) });
+  await page.goto('/app');
+  await page.locator('.vmx-home-extras > summary').click({ timeout: 20_000 });
+  const card = page.locator('.vmx-goal-card');
+  await expect(card.getByRole('heading')).toHaveText('Daily practice goal');
+  await expect(card.locator('.vmx-day-task span')).toHaveText(mine);
+  for (const name of ['Edit goal', 'Delete item']) {
+    const box = await card.getByRole('button', { name }).boundingBox();
+    expect.soft(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  }
+});

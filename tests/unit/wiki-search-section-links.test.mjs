@@ -30,7 +30,10 @@ test('openSection opens the article and puts the section in the address', () => 
     // Opening an article ends a subject request, so Back finds the reader's own view.
     setIndexFocus: (f) => focus.push(f),
     wikiPath,
-    window: { history: { pushState: (state, _t, url) => pushed.push([state.vetwiki, url]) }, scrollTo() {} },
+    openId: null,
+    keepPlace() {},
+    enterPage: (state, url) => pushed.push([state.vetwiki, url]),
+    window: { scrollTo() {} },
   };
   vm.createContext(ctx);
   const openSection = vm.runInContext(`(() => { ${cut('const openSection = (id, sectionId) => {', '\n  };\n')} return openSection; })()`, ctx);

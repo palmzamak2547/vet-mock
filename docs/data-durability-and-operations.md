@@ -52,7 +52,7 @@ The additive source migration is
 `supabase/migrations/20261005140235_user_data_operation_sync.sql`.
 `scripts/test-user-data-db.mjs` checks SQL contracts, with native PostgreSQL
 lock races and 8-second history-write probes in CI. Provider installation and
-live evidence are separate release gates in [Launch Readiness](LAUNCH_READINESS.md).
+live evidence are separate release gates in [Launch Readiness](history/LAUNCH_READINESS.md).
 
 ## Atomic annotation write boundary — 2026-10-01
 
@@ -63,7 +63,7 @@ The trigger runs as invoker and keeps ownership, identity and post-merge size ch
 Native PostgreSQL 17.6 races, normal-member API tests and the real signed-in
 draw/reopen/erase/redo journey passed. Temporary document rows were removed while
 existing Agenda metadata was retained. The original account deletion remains pending.
-See [Launch Readiness](LAUNCH_READINESS.md) for exact source/provider versions, hashes,
+See [Launch Readiness](history/LAUNCH_READINESS.md) for exact source/provider versions, hashes,
 deployment evidence and the separate validation limits.
 
 ## Score and race authority

@@ -15,6 +15,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import BackBar from '../components/BackBar.jsx';
+import NavIcon from '../components/NavIcon.jsx';
 import PomodoroTimer from '../components/PomodoroTimer.jsx';
 import BuddySelector from '../components/BuddySelector.jsx';
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
@@ -33,6 +34,7 @@ import {
   getSessionsCount,
   POMODORO_DEFAULTS,
 } from '../lib/pomodoro.js';
+import { OverPage } from '../components/OverPage.jsx';
 
 const MascotSquad3DViewer = lazyWithRetry(() => import('../components/MascotSquad3DViewer.jsx'));
 
@@ -146,47 +148,19 @@ export default function PomodoroView({ goHome, backToRest = false }) {
 
   const statsRow = useMemo(
     () => [
-      { label: 'นาทีวันนี้', value: stats.today, suffix: 'นาที' },
-      { label: 'รอบวันนี้', value: stats.counts.today, suffix: 'ครั้ง' },
-      { label: '7 วันล่าสุด', value: stats.counts.week, suffix: 'ครั้ง' },
-      { label: 'วันต่อเนื่อง', value: stats.streak, suffix: 'วัน' },
+      { label: 'นาทีวันนี้', value: stats.today },
+      { label: 'รอบวันนี้', value: stats.counts.today },
+      { label: 'รอบใน 7 วัน', value: stats.counts.week },
+      { label: 'โฟกัสต่อเนื่อง', value: `${stats.streak} วัน` },
     ],
     [stats]
   );
 
   return (
-    <div className="vmx-pomodoro"
-      style={{
-        minHeight: '100dvh',
-        paddingTop: 'calc(env(safe-area-inset-top) + 8px)',
-        paddingBottom: 'calc(env(safe-area-inset-bottom) + 24px)',
-        paddingLeft: 'max(env(safe-area-inset-left), 16px)',
-        paddingRight: 'max(env(safe-area-inset-right), 16px)',
-        background: 'var(--g-focus-bg, linear-gradient(180deg, var(--clr-surface) 0%, var(--clr-bg) 100%))',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 16,
-      }}
-    >
-      <BackBar onBack={goHome} label={backToRest ? 'พักใจ' : 'หน้าแรก'} subtitle="โฟกัสกับคู่หู" />
+    <div className="vmx-pomodoro">
+      <BackBar onBack={goHome} label={backToRest ? 'พักใจ' : 'หน้าแรก'} />
 
-      {/* Title — short, no clutter; the ring is the hero. */}
-      <h1
-        style={{
-          margin: '4px 0 0',
-          fontSize: 20,
-          fontWeight: 800,
-          color: 'var(--clr-ink)',
-          textAlign: 'center',
-        }}
-      >
-        🍅 จับเวลาโฟกัส
-      </h1>
-
-      {/* Buddy selector: a pick here is the buddy on every screen */}
-      <div style={{ maxWidth: 440, width: '100%', margin: '0 auto' }}>
-        <BuddySelector selectedId={selectedBuddyId} />
-      </div>
+      <h1 className="vmx-focus-title">จับเวลาโฟกัส</h1>
 
       {/* Escape banner — appears for 6 s after a failed session */}
       {escapeNotice && (
@@ -204,20 +178,25 @@ export default function PomodoroView({ goHome, backToRest = false }) {
             fontSize: 14,
           }}
         >
-          💔 {buddyName || 'ลูกไก่'}หนีไปแล้ว รอบหน้าอยู่ในหน้านี้จนครบเวลานะ
+          {buddyName || 'ลูกไก่'}หนีไปแล้ว รอบหน้าอยู่ในหน้านี้จนครบเวลานะ
         </div>
       )}
 
+      <div className="vmx-focus-body">
+      {/* Buddy selector: a pick here is the buddy on every screen */}
+      <div className="vmx-focus-buddies">
+        <BuddySelector selectedId={selectedBuddyId} />
+      </div>
+
       {/* Timer */}
-      <div style={{ flex: '1 0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div className="vmx-focus-timer">
         <PomodoroTimer config={config} avatar={buddyAvatar} buddyName={buddyName} onSessionComplete={onSessionComplete} />
       </div>
 
       {/* Stats panel */}
-      <div className="vmx-pomodoro-panel"
+      <div className="vmx-pomodoro-panel vmx-pomodoro-stats"
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
           gap: 6,
           padding: 10,
           background: 'var(--g-plate-bg, var(--clr-surface))',
@@ -228,10 +207,7 @@ export default function PomodoroView({ goHome, backToRest = false }) {
         {statsRow.map((s) => (
           <div key={s.label} style={{ textAlign: 'center', padding: '4px 2px' }}>
             <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', whiteSpace: 'nowrap' }}>{s.label}</div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--clr-gold-text)' }}>
-              {s.value}
-              <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginLeft: 2 }}>{s.suffix}</span>
-            </div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--clr-gold-text)' }}>{s.value}</div>
           </div>
         ))}
       </div>
@@ -265,12 +241,12 @@ export default function PomodoroView({ goHome, backToRest = false }) {
           }}
         >
           <span>ปรับเวลาโฟกัสและพัก</span>
-          <span aria-hidden="true">{settingsOpen ? '▾' : '▸'}</span>
+          <span className="vmx-turn" aria-hidden="true" />
         </button>
         {settingsOpen && (
           <div style={{ padding: '0 14px 14px', display: 'flex', flexDirection: 'column', gap: 12 }}>
             <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 14, color: 'var(--clr-ink)', fontWeight: 600, padding: '4px 0', cursor: 'pointer' }}>
-              <span>🐣 โหมดเข้ม (ห้ามออกจากหน้าเกิน 5 วินาที)</span>
+              <span>โหมดเข้ม (ห้ามออกจากหน้าเกิน 5 วินาที)</span>
               <input
                 type="checkbox"
                 checked={config.strictFocus !== false}
@@ -328,10 +304,11 @@ export default function PomodoroView({ goHome, backToRest = false }) {
       </div>
 
       {/* Hint footer */}
-      <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', textAlign: 'center', padding: '4px 8px' }}>
+      <p className="vmx-focus-hint">
         {config.strictFocus !== false
           ? `โหมดเข้ม: เปลี่ยนแท็บ พับหน้าต่าง หรือล็อกหน้าจอเกิน 5 วินาที ${buddyName || 'ลูกไก่'}จะหนี`
           : 'โหมดสบาย: สลับแอปไปอ่าน PDF หรือสรุปได้ รอบโฟกัสยังนับต่อ'}
+      </p>
       </div>
 
       {/* Mascot celebration on focus completion. useModalFocus moves focus
@@ -339,6 +316,7 @@ export default function PomodoroView({ goHome, backToRest = false }) {
           back. The close control sits at the top so a short phone reaches it
           without scrolling past the 3D canvas. */}
       {celebrationOpen && (
+        <OverPage>
         <div
           ref={celebrationRef}
           role="dialog"
@@ -367,7 +345,7 @@ export default function PomodoroView({ goHome, backToRest = false }) {
               border: '1px solid var(--clr-border)',
               maxWidth: 440,
               width: '100%',
-              maxHeight: '90vh',
+              maxHeight: 'min(90vh, calc(100dvh - 24px))',
               overflow: 'hidden',
               boxShadow: 'var(--shadow-lg)',
               display: 'flex',
@@ -390,12 +368,12 @@ export default function PomodoroView({ goHome, backToRest = false }) {
                 border: '1px solid var(--clr-border)',
                 background: 'var(--clr-surface)',
                 color: 'var(--clr-ink)',
-                fontSize: 18,
-                lineHeight: 1,
+                display: 'grid',
+                placeItems: 'center',
                 cursor: 'pointer',
               }}
             >
-              <span aria-hidden="true">✕</span>
+              <NavIcon name="close" size={20} />
             </button>
             <div
               style={{
@@ -408,7 +386,6 @@ export default function PomodoroView({ goHome, backToRest = false }) {
               }}
             >
               <div style={{ textAlign: 'center', marginBottom: 12, padding: '0 40px' }}>
-                <div style={{ fontSize: 28, marginBottom: 4 }} aria-hidden="true">🎉</div>
                 <h2 id="pomodoro-celebration-title" style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--clr-ink)' }}>
                   สำเร็จแล้ว! โฟกัสครบเวลา
                 </h2>
@@ -450,6 +427,7 @@ export default function PomodoroView({ goHome, backToRest = false }) {
             </div>
           </div>
         </div>
+        </OverPage>
       )}
     </div>
   );

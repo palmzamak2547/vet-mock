@@ -52,16 +52,16 @@ test('a draft pull request runs no e2e and no PostgreSQL job, and marking it rea
   assert.match(jobs.changes, /^    if: \$\{\{ !github\.event\.pull_request\.draft \}\}$/m);
   for (const id of ['annotation-db', 'unit-clock']) {
     assert.match(jobs[id], /^    needs: changes$/m, `${id} needs changes`);
-    assert.match(jobs[id], /^    if: needs\.changes\.outputs\.app == 'true'$/m, `${id} runs only when changes ran and said app`);
+    assert.match(jobs[id], /^    if: needs\.changes\.outputs\.app == 'true' && needs\.changes\.outputs\.reuse != 'tested'$/m, `${id} runs only when changes ran and said app`);
   }
   // The runners and the changed specs need changes too, and wait for its app=true.
   assert.match(jobs.e2e, /^    needs: \[changes, bundle, changed-specs\]$/m);
   assert.match(jobs.e2e, /needs\.changes\.outputs\.app == 'true'/);
   assert.match(jobs['changed-specs'], /^    needs: \[changes, bundle\]$/m);
-  assert.match(jobs['changed-specs'], /^    if: needs\.changes\.outputs\.app == 'true' && needs\.changes\.outputs\.specs != ''$/m);
+  assert.match(jobs['changed-specs'], /^    if: needs\.changes\.outputs\.app == 'true' && needs\.changes\.outputs\.reuse != 'tested' && needs\.changes\.outputs\.specs != ''$/m);
   // A newer push still replaces a pull request's run, and never a main commit's.
-  assert.match(workflow, /^  group: smoke-\$\{\{ github\.ref == 'refs\/heads\/main' && github\.sha \|\| github\.ref \}\}/m);
-  assert.match(workflow, /^  cancel-in-progress: \$\{\{ github\.ref != 'refs\/heads\/main' \}\}$/m);
+  assert.match(workflow, /^  group: smoke-.*github\.event_name != 'workflow_dispatch' && github\.ref == 'refs\/heads\/main' && github\.sha \|\| github\.ref \}\}/m);
+  assert.match(workflow, /^  cancel-in-progress: \$\{\{ github\.ref != 'refs\/heads\/main' \|\| github\.event_name == 'workflow_dispatch' \}\}$/m);
 });
 
 // A skipped job passes a required check. Had a draft's `smoke` passed (or skipped) under its own
@@ -88,10 +88,10 @@ test('Annotation PostgreSQL lives here, under its required name, and nowhere els
 });
 
 test('smoke waits for every e2e runner and passes only when all of them passed', () => {
-  assert.match(jobs.smoke, /^    needs: \[changes, build, bundle, annotation-db, unit-clock, changed-specs, e2e\]$/m);
+  assert.match(jobs.smoke, /^    needs: \[changes, build, unit, bundle, annotation-db, unit-clock, changed-specs, e2e, first-look\]$/m);
   // The runners no longer wait for `build` (23 Dec 2026), so smoke itself refuses a red one.
   assert.match(jobs.smoke, /BUILD: \$\{\{ needs\.build\.result \}\}/);
-  assert.match(jobs.smoke, /test "\$BUILD" = "success"\n\s+if \[ "\$APP" = "false" \]/, 'on a docs-only change too');
+  assert.match(jobs.smoke, /test "\$BUILD" = "success"\n(?:\s+#.*\n)?\s+test "\$UNIT" = "success"\n\s+if \[ "\$APP" = "false" \]/, 'on a docs-only change too');
   // And for the clock windows and the changed specs (skipped only when no spec file changed).
   assert.match(jobs.smoke, /test "\$CLOCK" = "success"/);
   // A draft's run may finish after the ready one and leave a skipped `Annotation PostgreSQL` as the newest.
@@ -232,15 +232,72 @@ test('the runner list in the header, the matrix and smoke\'s needs agree', () =>
 // 9-15 Nov: 51 of 84 lost rounds were build-job failures or a spec the pull request changed, each found
 // after every runner had started. The browsers waited for the build job too until 23 Dec 2026: that cost
 // every green run 5 to 7 minutes (its unit suite), more than the red ones saved. They wait for the bundle.
+// 26 Dec 2026: the unit suite was 4:21 of `build`, which was all main still waited for.
+test('the unit suite runs whole, in parts beside the build, and smoke reads it before anything else', () => {
+  assert.doesNotMatch(jobs.unit, /^    (needs|if):/m, 'it waits for nothing and runs on every event, a draft included');
+  const parts = jobs.unit.match(/^        part: \[([\d, ]+)\]$/m)[1].split(',').map(Number);
+  assert.deepEqual(parts, parts.map((_, i) => i + 1));
+  assert.ok(jobs.unit.includes(`--steps=unit --shard=\${{ matrix.part }}/${parts.length} `), 'every part of as many as there are runners');
+  assert.match(jobs.unit, /^      fail-fast: false$/m);
+  const smoke = jobs.smoke;
+  assert.ok(smoke.indexOf('test "$UNIT" = "success"') > 0);
+  assert.ok(smoke.indexOf('test "$UNIT" = "success"') < smoke.indexOf('exit 0; fi'), 'documents only, or a tree already tested, still needs it');
+});
+
 test('the browsers wait for the bundle, and for the changed specs when a spec changed', () => {
   assert.ok(jobs.build, 'the required check build is a job of this workflow');
   assert.doesNotMatch(jobs.build, /^    needs:/m, 'build waits for nothing');
   assert.doesNotMatch(jobs.build, /^    if:/m, 'build runs on every event, a draft included');
-  assert.match(jobs.e2e, /^      !cancelled\(\) && needs\.changes\.outputs\.app == 'true' && needs\.bundle\.result == 'success' &&$/m);
+  assert.match(jobs.e2e, /^      !cancelled\(\) && needs\.changes\.outputs\.app == 'true' && needs\.changes\.outputs\.reuse != 'tested' && needs\.bundle\.result == 'success' &&$/m);
   assert.match(jobs.e2e, /^      \(needs\.changed-specs\.result == 'success' \|\| needs\.changed-specs\.result == 'skipped'\)$/m);
   assert.match(jobs['changed-specs'], /node scripts\/push-gate\.mjs --steps=specs --projects=\$\{\{ matrix\.project \}\} --base=HEAD\^1/);
   for (const p of ['chromium-desktop', 'chromium-mobile', 'webkit-mobile', 'firefox-desktop']) {
     assert.match(jobs['changed-specs'], new RegExp(`project: ${p},`), `changed specs run on ${p}`);
   }
   assert.match(jobs.changes, /^      specs: \$\{\{ steps\.diff\.outputs\.specs \}\}$/m);
+});
+
+// 23 Dec 2026: a merge that touched package-lock.json had seven update pull requests rebased at once. Their runs
+// took all twenty runners, and main's run, which the deployment waits for, started its first job 5 minutes late
+// and stood in the queue for 17.
+test('an update pull request leaves runners for the run a deployment waits for', () => {
+  const cap = /^      max-parallel: \$\{\{ github\.event\.pull_request\.user\.login == 'dependabot\[bot\]' && (\d+) \|\| github\.event_name == 'workflow_dispatch' && 6 \|\| (\d+) \}\}$/m.exec(jobs.e2e);
+  assert.ok(cap, 'the e2e matrix is capped for Dependabot');
+  assert.ok(Number(cap[1]) <= 4, 'a few browsers at a time');
+  assert.ok(Number(cap[2]) >= Object.values(matrixCounts(workflow)).reduce((a, b) => a + b, 0), 'every other run keeps all its browsers side by side');
+});
+
+// 26 Dec 2026: main ran every browser again on files its pull request had just tested, and students waited 14.5
+// minutes for each fix. Such a push takes `build` and the first look now, and the whole suite runs behind it.
+test('main goes live on the first look only when a green pull request run tested the same files', () => {
+  // `tested` comes from one place: an unexpired record of this very tree, from a run on this repository.
+  assert.match(jobs.changes, /artifacts\?name=e2e-tested-tree-\$tree/);
+  assert.match(jobs.changes, /select\(\(\.expired \| not\) and \.workflow_run\.head_repository_id == \.workflow_run\.repository_id\)/);
+  assert.match(jobs.changes, /case "\$hits" in 0\) reuse=untested ;; \[1-5\]\) reuse=tested ;; \*\) reuse=lookup-failed ;; esac/,
+    'a lookup that failed runs everything first');
+  assert.equal((workflow.match(/reuse=tested/g) || []).length, 1);
+  assert.match(jobs.changes, /reuse=not-a-push\n\s+if \[ "\$\{\{ github\.event_name \}\}" = push \]/, 'a pull request and a dispatch never reuse');
+  // The record is written by a run whose whole matrix passed, after `smoke` itself did.
+  assert.match(jobs.smoke, /if: success\(\) && github\.event_name == 'pull_request' && needs\.e2e\.result == 'success'\n[\s\S]*name: e2e-tested-tree-\$\{\{ needs\.changes\.outputs\.tree \}\}/);
+  // The first look opens this commit's own bundle, on a phone, in Chromium and in Safari's engine.
+  assert.match(jobs['first-look'], /^    if: needs\.changes\.outputs\.app == 'true' && needs\.changes\.outputs\.reuse == 'tested'$/m);
+  assert.match(jobs['first-look'], /ci-bundle\.mjs fetch bundle-plain dist$/m);
+  assert.deepEqual([...jobs['first-look'].matchAll(/project: ([\w-]+),/g)].map((m) => m[1]), ['chromium-mobile', 'webkit-mobile']);
+  // `smoke` runs with `bash -e`: a first look that failed, or was skipped, stops here.
+  const gate = jobs.smoke.slice(jobs.smoke.indexOf('test "$BUILD"'));
+  assert.match(gate, /if \[ "\$REUSE" = "tested" \]; then test "\$FIRST" = "success"; exit 0; fi\n[\s\S]*test "\$RESULT" = "success"/);
+});
+
+test('the whole suite runs behind such a deployment, and a red one is reported', () => {
+  const after = readFileSync(new URL('../../.github/workflows/after-deploy.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const job = after.slice(after.indexOf('\n  whole-suite:'));
+  assert.match(job, /deployment_status\.state == 'success'/);
+  assert.match(job, /endsWith\(github\.event\.deployment\.environment, 'vetmock'\)/, 'not for a sister site');
+  assert.ok(job.includes(`check_name=${jobs['first-look'].match(/name: (first look) \(/)[1].replace(' ', '%20')}%20(webkit-mobile)`), 'it asks for the check by its name');
+  assert.match(job, /gh workflow run smoke-e2e\.yml --repo "\$GITHUB_REPOSITORY" --ref main$/m);
+  assert.match(job, /^      actions: write$/m);
+  // It never stands in the way of the run a deployment waits for: a group of its own, six runners at a time.
+  assert.match(workflow, /^  group: smoke-\$\{\{ github\.event_name == 'workflow_dispatch' && 'behind-' \|\| '' \}\}/m);
+  const rerun = readFileSync(new URL('../../.github/workflows/main-rerun-once.yml', import.meta.url), 'utf8');
+  assert.equal((rerun.match(/contains\(fromJSON\('\["push", "workflow_dispatch"\]'\), github\.event\.workflow_run\.event\)/g) || []).length, 3, 'rerun, report and close all take it');
 });

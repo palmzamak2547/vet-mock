@@ -27,7 +27,7 @@ const STUBS = [
   { match: 'exam-scope\\.js$', contents: 'export const scopeOfQuestion = () => null;' },
   { match: '/data/questions\\.js$', contents: 'export const SUBJECTS = [];' },
   { match: '/lib/richtext\\.jsx$', contents: 'export function RichText({ text }) { return text ?? null; }' },
-  { match: '/lib/option-shuffle\\.js$', contents: 'export const getShuffledOptions = (q) => ({ displayOptions: q.options || [], displayToOriginal: (q.options || []).map((_, i) => i), originalToDisplay: (q.options || []).map((_, i) => i) });' },
+  { match: '/lib/option-shuffle\\.js$', contents: 'export const getShuffledOptions = (q) => ({ displayOptions: q.options || [], displayToOriginal: (q.options || []).map((_, i) => i), originalToDisplay: (q.options || []).map((_, i) => i) }); export const mulberry32 = () => () => 0; export const optionSeed = () => 0;' },
   { match: '/lib/safe-url\\.js$', contents: 'export const safeImageUrl = () => null;' },
   { match: '/lib/audio-unlock\\.js$', contents: 'export const unlockAudio = () => {};' },
   { match: '/lib/dialog\\.js$', contents: 'export const promptDialog = async () => null; export const alertDialog = async () => {};' },
@@ -38,7 +38,7 @@ const STUBS = [
   // The source chip is a probe: it draws what it was told, so the test can read `revealed`.
   { match: 'QSourceChip\\.jsx$', contents: "export default function QSourceChip({ revealed }) { return { type: 'i', props: { 'data-source-revealed': Boolean(revealed) }, key: null }; }" },
   ...['WikiLinkForQuestion', 'TermLinkedRichText', 'CasePane', 'NavIcon', 'ZoomableImage', 'VoiceInputButton',
-    'HandwritingInput', 'PinButton', 'MissCoach', 'Mochi', 'AiGradePanel', 'ReadAloudBar', 'EvidenceSlot']
+    'HandwritingInput', 'AnswerDesk', 'PinButton', 'MissCoach', 'Mochi', 'AiGradePanel', 'ReadAloudBar', 'EvidenceSlot']
     .map((name) => ({ match: `${name}\\.jsx$`, contents: `${nothing}\nexport const useEvidenceWarmup = () => {};` })),
 ];
 

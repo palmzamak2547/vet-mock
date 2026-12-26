@@ -45,7 +45,7 @@ test('a subject library handoff retains its exact filters through the reader and
   await expect(page).toHaveURL(/\/app\/library\?subject=vca$/);
   const search = page.getByRole('searchbox', { name: 'ค้นหาเอกสารในคลัง' });
   await expect(search).toHaveValue('');
-  await expect(page.getByRole('button', { name: /วิชา:.*VCA.*✕/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^วิชา:.*VCA/ })).toBeVisible();
   await search.fill(title);
   const document = page.locator('.vmx-lib-card').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
   await expect(document).toHaveCount(1);

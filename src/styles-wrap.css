@@ -53,7 +53,7 @@
 .vmx-deck-lect { color: var(--clr-ink-soft); }
 .vmx-deck-card { border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); padding: 14px; }
 .vmx-deck-head { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 12px; }
-.vmx-deck-head h2 { margin: 2px 0; font-size: 20px; line-height: 1.2; letter-spacing: 0; font-weight: 700; color: var(--clr-ink); text-wrap: balance; }
+.vmx-deck-head h2 { margin: 2px 0; font-size: 20px; line-height: var(--lh-heading); letter-spacing: 0; font-weight: 700; color: var(--clr-ink); text-wrap: balance; }
 .vmx-deck-head h2:focus { outline: none; }
 .vmx-deck-head h2:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: 2px; }
 .vmx-deck-facets { display: grid; gap: 8px; }
@@ -93,7 +93,7 @@
 .vmx-deck-keys kbd + kbd { margin-left: 0; }
 @media (hover: hover) and (pointer: fine) and (min-width: 641px) { .vmx-deck-keys { display: block; } }
 /* What is left to revise: inline at the end of the deck, or as a sheet over it. */
-.vmx-deck-sum h2 { margin: 0 0 4px; font-size: 20px; line-height: 1.2; letter-spacing: 0; font-weight: 700; color: var(--clr-ink); }
+.vmx-deck-sum h2 { margin: 0 0 4px; font-size: 20px; line-height: var(--lh-heading); letter-spacing: 0; font-weight: 700; color: var(--clr-ink); }
 .vmx-deck-sum h2:focus { outline: none; }
 .vmx-deck-sum-line { margin: 0 0 12px; font-size: 14px; color: var(--clr-ink-soft); }
 .vmx-deck-sum-line b { color: var(--clr-ink); font-variant-numeric: tabular-nums; }
@@ -110,7 +110,7 @@
 .vmx-deck-scrim { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.45); }
 .vmx-deck-sheet { position: relative; width: min(560px, 100%); max-height: 86vh; max-height: 86dvh; overflow: auto; padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: var(--r-lg) var(--r-lg) 0 0; background: var(--clr-surface); color: var(--clr-ink); }
 .vmx-deck-sheet:focus { outline: none; }
-.vmx-deck-sheet-x { position: absolute; top: 6px; right: 6px; width: var(--touch-min); height: var(--touch-min); border: 0; border-radius: 999px; background: none; color: var(--clr-ink-soft); font-size: 24px; line-height: 1; cursor: pointer; }
+.vmx-deck-sheet-x { position: absolute; top: 6px; right: 6px; }
 .vmx-deck-sheet-x:focus-visible { outline: 2px solid var(--clr-ink); }
 .vmx-deck-sheet .vmx-deck-sum h2 { padding-right: 44px; }
 @media (min-width: 720px) {
@@ -176,7 +176,7 @@
 .vmx-board-head { margin: 0 0 14px; }
 /* Each phrase of the title stays whole where it fits (inline-block wraps inside only when it must). */
 .vmx-board-phrase { display: inline-block; }
-.vmx-board-head h2 { margin: 0 0 6px; font-family: var(--vmx-display); font-size: clamp(22px, 3.4vw, 28px); line-height: 1.2; letter-spacing: 0; font-weight: 700; color: var(--clr-ink); text-wrap: balance; }
+.vmx-board-head h2 { margin: 0 0 6px; font-family: var(--vmx-display); font-size: clamp(22px, 3.4vw, 28px); line-height: var(--lh-heading); letter-spacing: 0; font-weight: 700; color: var(--clr-ink); text-wrap: balance; }
 .vmx-board-lede { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
 .vmx-board-hide { appearance: none; min-height: var(--touch-min); display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface); color: var(--clr-ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .vmx-board-hide[aria-pressed="true"] { background: var(--clr-ink); border-color: var(--clr-ink); color: var(--clr-bg); }
@@ -192,7 +192,7 @@
 .vmx-board-row { display: grid; grid-template-columns: minmax(0, 0.85fr) 14px minmax(0, 1.15fr); gap: 8px; align-items: start; padding: 10px 0; border-top: 1px solid var(--clr-border); }
 .vmx-board-row:first-child { border-top: 0; }
 .vmx-board-clue { padding: 9px 10px; border-radius: var(--r-sm); background: var(--clr-surface-2); font-size: 15px; line-height: 1.4; color: var(--clr-ink); overflow-wrap: break-word; }
-.vmx-board-arrow { padding-top: 10px; font-size: 15px; line-height: 1.4; color: var(--clr-ink-soft); text-align: center; }
+.vmx-board-arrow { display: flex; justify-content: center; padding-top: 11px; color: var(--clr-ink-soft); }
 .vmx-board-to { display: grid; gap: 6px; min-width: 0; }
 .vmx-board-note { margin: 0; font-size: 14px; line-height: 1.45; color: var(--clr-ink-soft); }
 .vmx-board-result { padding: 9px 0; font-size: 15px; line-height: 1.4; font-weight: 700; color: var(--clr-ink); overflow-wrap: break-word; }
@@ -213,7 +213,7 @@
 @media (max-width: 559px) {
   .vmx-board-row { grid-template-columns: 18px minmax(0, 1fr); gap: 6px 4px; }
   .vmx-board-clue { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
-  .vmx-board-arrow { padding-top: 9px; text-align: left; }
+  .vmx-board-arrow { justify-content: start; padding-top: 10px; }
 }
 .vmx-board-cite { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--clr-border); font-size: 14px; color: var(--clr-ink-soft); }
 .vmx-board-cite-l { flex: 0 0 auto; font-weight: 700; color: var(--clr-ink); line-height: 1.5; }
@@ -223,7 +223,7 @@
 .vmx-board-cite .vmx-wrap-src { display: inline-flex; flex-flow: row wrap; align-items: center; gap: 0 6px; }
 /* One disease's card: in the sheet on a phone, in the pane on a wide screen. */
 .vmx-board-detail-head { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 8px; padding-right: 40px; }
-.vmx-board-detail-head h3 { margin: 2px 0; font-size: 20px; line-height: 1.2; letter-spacing: 0; font-weight: 700; color: var(--clr-ink); }
+.vmx-board-detail-head h3 { margin: 2px 0; font-size: 20px; line-height: var(--lh-heading); letter-spacing: 0; font-weight: 700; color: var(--clr-ink); }
 .vmx-board-detail-head h3:focus { outline: none; }
 .vmx-board-detail-head h3:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: 2px; }
 .vmx-board-agent { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--clr-ink); }

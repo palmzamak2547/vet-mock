@@ -301,6 +301,18 @@ test('reading pictures: only what the database lets this member see, as signed l
   assert.equal((await call(handler, request('GET', { query: `?users=${many}` }))).status, 400);
 });
 
+test('each picture has a name of its own that does not say where it is stored', async () => {
+  const uploaded = await uploads('valid.png');
+  const key = uploaded.log.stored[0].key;
+  const read = harness({ own: { picture_key: key, picture_state: 'shown' } });
+  const { id } = (await call(read.handler, request('GET', { query: `?users=${ME}` }))).body.pictures[ME];
+  assert.match(id, /^[\w-]{16}$/);
+  assert.equal(uploaded.answer.body.id, id, 'the upload and a later read call it the same');
+  assert.ok(!key.includes(id));
+  const other = await uploads('valid.png');
+  assert.notEqual(other.answer.body.id, id, 'sent again, it is another picture');
+});
+
 test('before the migration is applied everyone keeps the ready-made picture', async () => {
   const { handler } = harness({ rpcStatus: 404 });
   const read = await call(handler, request('GET', { query: `?users=${ME}` }));

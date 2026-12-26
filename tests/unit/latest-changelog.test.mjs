@@ -39,10 +39,14 @@ test('each carried release keeps what the note shows and drops what it never ren
   assert.doesNotMatch(src, /\bc\.desc\b|\bc\.scope\b/, 'the note would need desc or scope, which the module no longer carries');
 });
 
-test('the entry-chunk consumers import the generated module, not the full history', () => {
-  for (const file of ['../../src/views/HomeView.jsx', '../../src/components/Sidebar.jsx']) {
+test('Home imports the recent notes, the first load only the newest version, and neither the full history', async () => {
+  const { LATEST_RELEASE } = await import('../../src/data/latest-release.generated.js');
+  assert.deepEqual(LATEST_RELEASE, { version: gen.LATEST_CHANGELOG.version, date: gen.LATEST_CHANGELOG.date });
+  // 1 KB gzipped of notes came with every first load while the sidebar's version number was read off them.
+  for (const [file, module] of [['../../src/views/HomeView.jsx', 'latest-changelog'], ['../../src/components/Sidebar.jsx', 'latest-release'], ['../../src/lib/client-diagnostics.js', 'latest-release']]) {
     const src = read(file);
-    assert.match(src, /from '\.\.\/data\/latest-changelog\.generated\.js'/, `${file} must import the generated module`);
+    assert.match(src, new RegExp(`from '\\.\\./data/${module}\\.generated\\.js'`), `${file} must import ${module}.generated.js`);
+    if (module === 'latest-release') assert.doesNotMatch(src, /latest-changelog/, `${file} is in the first load, which carries no notes`);
     assert.doesNotMatch(src, /from '\.\.\/data\/changelog\.js'/, `${file} must not import the full history`);
   }
 });
@@ -57,7 +61,7 @@ test('build, dev and the unit suite write the modules first, and lint:data valid
   assert.match(lintDataCommands().join(' && '), /npm run lint:changelog-latest/);
   // Derived files are not committed: two releases in flight would both rewrite them.
   const ignored = read('../../.gitignore');
-  for (const f of ['src/data/latest-changelog.generated.js', 'src/data/changelog-releases.generated.js']) assert.match(ignored, new RegExp(`^${f}$`, 'm'));
+  for (const f of ['src/data/latest-changelog.generated.js', 'src/data/latest-release.generated.js', 'src/data/changelog-releases.generated.js']) assert.match(ignored, new RegExp(`^${f}$`, 'm'));
 });
 
 // One file per release (src/data/changelog/<version>.js), so two releases never edit the same lines.

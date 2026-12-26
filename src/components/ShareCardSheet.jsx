@@ -8,10 +8,12 @@
 
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import ShareCardPanel from './ShareCardPanel.jsx';
+import { OverPage } from './OverPage.jsx';
 
 export default function ShareCardSheet({ title, onClose, ...panel }) {
   const dialogRef = useModalFocus({ onClose });
   return (
+    <OverPage>
     <div
       className="vmx-modal-overlay"
       style={{ zIndex: 1100 }}
@@ -34,5 +36,6 @@ export default function ShareCardSheet({ title, onClose, ...panel }) {
         <ShareCardPanel title={title} {...panel} />
       </div>
     </div>
+    </OverPage>
   );
 }

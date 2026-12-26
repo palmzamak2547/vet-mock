@@ -1,4 +1,5 @@
 import Mochi from './Mochi.jsx';
+import NetNote from './NetNote.jsx';
 import { useState } from 'react';
 import { downloadJSON } from '../hooks/utils.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
@@ -8,6 +9,7 @@ export default function SyncStatusNotice({
   online,
   justChanged,
   signedIn,
+  bar = true,
   sync,
   onRetry,
   onOfflineGame,
@@ -69,90 +71,76 @@ export default function SyncStatusNotice({
     || localFailure;
   if (online && !justChanged && !hasSyncProblem) return null;
 
-  const syncing = signedIn && ['hydrating', 'pending', 'syncing'].includes(sync?.phase);
-  const message = localFailure ? `● ${localMessage}` : !online
-    ? (
-      signedIn
-        ? (sync?.pending
-          ? '● ออฟไลน์ — บันทึกการเปลี่ยนแปลงไว้ในเครื่องแล้ว และจะซิงก์เมื่อเน็ตกลับ'
-          : '● ออฟไลน์ — ใช้งานต่อได้ ข้อมูลใหม่จะเก็บไว้ในเครื่อง')
-        : '● ออฟไลน์ — ใช้งานส่วนที่เปิดไว้แล้วได้ตามปกติ'
-    )
-    : hasSyncProblem
-      ? `● ${sync?.error?.message || 'ยังซิงก์ข้อมูลกับบัญชีไม่ได้ ข้อมูลในเครื่องยังอยู่ครบ'}`
-      : syncing
-        ? '● กลับมาออนไลน์แล้ว — กำลังตรวจสอบและซิงก์ข้อมูล'
-        : '● กลับมาออนไลน์แล้ว';
+  if (!localFailure && online && hasSyncProblem) {
+    return <NetNote is="trouble" bar={bar} message={sync?.error?.message || 'ยังซิงก์ข้อมูลกับบัญชีไม่ได้ ข้อมูลในเครื่องยังอยู่ครบ'}
+      action={sync?.error?.retryable === false ? null : { label: 'ลองซิงก์อีกครั้ง', onClick: onRetry }} />;
+  }
+  if (!localFailure) {
+    return (
+      <NetNote
+        is={online ? 'back' : 'offline'}
+        bar={bar}
+        action={online ? null : { label: 'เล่นเกม', name: 'เล่นเกมลูกไก่หนีเชื้อโรคระหว่างรอเน็ตกลับ', onClick: onOfflineGame }}
+        message={online
+          ? 'กลับมาออนไลน์แล้ว'
+          : !signedIn
+            ? 'ออฟไลน์ ใช้งานส่วนที่เปิดไว้แล้วได้ตามปกติ'
+            : sync?.pending
+              ? 'ออฟไลน์ บันทึกการเปลี่ยนแปลงไว้ในเครื่องแล้ว และจะซิงก์เมื่อเน็ตกลับ'
+              : 'ออฟไลน์ ใช้งานต่อได้ ข้อมูลใหม่จะเก็บไว้ในเครื่อง'}
+      />
+    );
+  }
 
-  // Losing a save is not good news, so it must not be painted in the same
-  // green as "back online".
-  const color = localFailure
-    ? 'var(--clr-rose-text, #b3453f)'
-    : (online ? 'var(--clr-sage-text, #4a6b4a)' : 'var(--clr-gold-text, #b88940)');
+  // What stays in the page, above everything: this device could not read or keep the student's work.
+  // Losing a save is not good news, so it must not be painted in the green of "back online".
+  const color = 'var(--clr-rose-text, #b3453f)';
   return (
     <div
       role="status"
       aria-live="polite"
       style={{
         display: 'flex',
+        flexWrap: 'wrap',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 12,
+        justifyContent: 'flex-end',
+        gap: '4px 12px',
         padding: '8px 14px',
         marginBottom: 8,
         borderRadius: 8,
         fontSize: 14,
-        background: online
-          ? 'rgba(74, 107, 74, 0.12)'
-          : 'rgba(184, 137, 64, 0.18)',
+        background: 'color-mix(in srgb, var(--clr-rose-text) 10%, var(--clr-surface))',
         color,
       }}
     >
-      <span>
-        <Mochi state={hasSyncProblem ? 'encourage' : online ? 'happy' : 'sleepy'} size={28} slot="connection" className="vmx-status-mochi" />{message}
+      <span style={{ display: 'flex', alignItems: 'center', flex: '1 1 180px', minWidth: 0 }}>
+        <Mochi state="encourage" size={28} slot="connection" className="vmx-status-mochi" />
+        <span>{localMessage}
         {/* When the device is full, say WHICH keys are using the room. A
             screenshot of this line is what ends the guessing. */}
-        {localFailure && sync?.error?.detail && (
-          <span style={{ display: 'block', fontSize: 11.5, opacity: 0.8, marginTop: 2, fontFamily: 'var(--vmx-mono)' }}>
+        {sync?.error?.detail && (
+          <span style={{ display: 'block', fontSize: 14, opacity: 0.8, marginTop: 2 }}>
             {sync.error.detail}
           </span>
         )}
+        </span>
       </span>
-      <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
-        {(online || localReadFailure) && hasSyncProblem && sync?.error?.retryable !== false && (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-            style={{
-              padding: '4px 10px',
-              fontSize: 14,
-              color,
-              border: '1px solid currentColor',
-              background: 'transparent',
-            }}
-          >
-            {localReadFailure ? readRetryLabel : 'ลองซิงก์อีกครั้ง'}
-          </button>
-        )}
-        {!online && (
-          <button
-            type="button"
-            onClick={onOfflineGame}
-            className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-            style={{
-              padding: '4px 10px',
-              fontSize: 14,
-              color,
-              border: '1px solid currentColor',
-              background: 'transparent',
-            }}
-            aria-label="เล่นเกมลูกไก่หนีเชื้อโรคระหว่างรอเน็ตกลับ"
-          >
-            🎮 เล่นเกม
-          </button>
-        )}
-      </div>
+      {(online || localReadFailure) && sync?.error?.retryable !== false && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="vmx-btn vmx-btn-ghost vmx-btn-sm"
+          style={{
+            padding: '4px 10px',
+            fontSize: 14,
+            color,
+            border: '1px solid currentColor',
+            background: 'transparent',
+          }}
+        >
+          {localReadFailure ? readRetryLabel : 'ลองซิงก์อีกครั้ง'}
+        </button>
+      )}
     </div>
   );
 }

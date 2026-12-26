@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import { semesterForSubject, SUBJECTS_BY_YEAR } from '../../src/data/curriculum.js';
 import { stillWrong } from '../../src/lib/wrong-pool.js';
 import { buildExamPool } from '../../src/lib/exam-pool.js';
+import { weakTopics, WEAK_TOPIC_MAX_PCT } from '../../src/lib/progress-charts.js';
 
 const src = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const APP = src('src/App.jsx');
@@ -86,12 +87,11 @@ test('the phase screen promises exactly what the pool now delivers', () => {
     // paper's content but keeps anything whose paper is still unmapped, so the
     // subtitle says what is excluded, never that what remains is exhaustive.
     assert.ok(!sub.includes('ก่อนสอบ'), `"${sub}" over-promises: it claims only-this-paper content`);
-    assert.ok(/ไม่รวมเนื้อหา(กลางภาค|ปลายภาค)/.test(sub),
+    assert.ok(/^ไม่รวม(กลางภาค|ปลายภาค)$/.test(sub),
       `"${sub}" must name the paper it excludes, which is the guarantee buildExamPool keeps`);
   }
   assert.deepEqual(new Set(subs), new Set([
-    'วิชาเทอม 1 ไม่รวมเนื้อหาปลายภาค', 'วิชาเทอม 1 ไม่รวมเนื้อหากลางภาค',
-    'วิชาเทอม 2 ไม่รวมเนื้อหาปลายภาค', 'วิชาเทอม 2 ไม่รวมเนื้อหากลางภาค',
+    'ไม่รวมปลายภาค', 'ไม่รวมกลางภาค',
   ]));
   // ...and the guarantee is real: the pool builder must apply the paper filter.
   const mid = fixture('equine-medicine', { examScope: 'midterm' });
@@ -173,8 +173,12 @@ test('every surface that shows "wrong" uses the one definition', () => {
 });
 
 test('the weak-topic list only contains topics that are actually weak', () => {
-  assert.ok(APP.includes('const WEAK_TAG_MAX_PCT = 70'), 'the threshold must be named');
-  assert.ok(APP.includes('.filter((t) => t.pct < WEAK_TAG_MAX_PCT)'),
+  // The list is of the curriculum's own topics since 5.357.0; tests/unit/progress-charts.test.mjs runs it.
+  assert.equal(WEAK_TOPIC_MAX_PCT, 70);
+  const questions = [1, 2, 3, 4, 5, 6].map((id) => ({ id, subject: 'x', topic: id < 4 ? 'weak' : 'good', tags: ['past-paper'] }));
+  const history = questions.map((q) => ({ questionId: q.id, subject: 'x', correct: q.id > 3, date: q.id }));
+  const subjects = [{ id: 'x', topics: [{ id: 'weak', label: 'Weak' }, { id: 'good', label: 'Good' }] }];
+  assert.deepEqual(weakTopics(history, questions, subjects).map((t) => t.topic), ['weak'],
     'every tag with two attempts used to qualify, so a 100%-correct topic appeared as weak');
 });
 
@@ -330,7 +334,7 @@ test('an incomplete wiki search is reported as incomplete', () => {
 test('the signed-in header cannot overflow onto its own controls', () => {
   const css = src('src/styles.css');
   const mobile = css.slice(css.indexOf('@media (max-width: 600px)'), css.indexOf('@media (max-width: 340px)'));
-  assert.ok(mobile.includes('.vmx-header-context { flex: 1 1 auto; gap: 6px; flex-wrap: nowrap; min-width: 0; }'),
+  assert.ok(mobile.includes('.vmx-header-context { flex: 0 1 auto; gap: 6px; flex-wrap: nowrap; min-width: 0; }'),
     'without min-width:0 a flex item keeps its min-content width and overflows');
   assert.ok(mobile.includes('.vmx-usermenu-name { display: none; }'),
     'the account name was the widest thing in the row');
@@ -543,7 +547,7 @@ test('the exam clock is a budget for the paper', () => {
 
 test('the home screen folds its two coaching surfaces into one row', () => {
   const home = src('src/views/HomeView.jsx');
-  const details = home.indexOf('<details className="vmx-home-extras">');
+  const details = home.indexOf('<details className="vmx-home-extras"');
   assert.ok(details > 0, 'quests and the daily goal share one disclosure');
   assert.ok(home.indexOf('<QuestsPanel') > details && home.indexOf('<DailyGoalCard') > details,
     'both live inside it');
@@ -656,7 +660,7 @@ test('the panic card is one control, and its motion cannot run away', () => {
     'both guards run before anything starts');
   assert.ok(c.includes('clearTimeout(timer.current)'), 'and the timer is always cleared');
 
-  const css = src('src/styles.css');
+  const css = src('src/styles-panic.css');
   assert.ok(/\.vmx-panic-card:focus-visible \{ outline: 3px solid/.test(css), 'keyboard focus visible');
   // Only the picture moves. If the type or the CTA ever animates, the card
   // stops being a place to read and starts being a distraction.

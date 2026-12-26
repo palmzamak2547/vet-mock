@@ -37,18 +37,18 @@ export function statusLabel(state, strictFocus = true, minutes, buddy, paused = 
   if (paused && ACTIVE.has(state)) return 'หยุดไว้ชั่วคราว กด ทำต่อ เมื่อพร้อม';
   switch (state) {
     case 'idle':
-      if (!strictFocus) return 'พร้อมเริ่ม กด เริ่ม เพื่อเริ่มโฟกัส (โหมดสบาย สลับไปอ่านแอปอื่นได้)';
+      if (!strictFocus) return 'พร้อมเริ่ม กด เริ่ม เพื่อเริ่มโฟกัส';
       return buddy
-        ? `พร้อมเริ่ม กด เริ่ม เพื่อโฟกัสกับ${buddy} (โหมดเข้ม ห้ามออกจากหน้าเกิน 5 วินาที)`
-        : 'พร้อมเริ่ม กด เริ่ม เพื่อฟักลูกไก่ (โหมดเข้ม ห้ามออกจากหน้าเกิน 5 วินาที)';
+        ? `พร้อมเริ่ม กด เริ่ม เพื่อโฟกัสกับ${buddy}`
+        : 'พร้อมเริ่ม กด เริ่ม เพื่อฟักลูกไก่';
     case 'focus':
       return strictFocus
         ? `กำลังโฟกัส: อย่าออกจากหน้านี้เกิน 5 วินาทีนะ ${buddy || 'ไก่'}จะหนี!`
-        : 'กำลังโฟกัส: สลับแอปอ่าน PDF/สรุปได้ตามสะดวก 📚';
+        : 'กำลังโฟกัส: สลับแอปอ่าน PDF/สรุปได้ตามสะดวก';
     case 'shortBreak':
       return `พักสายตา ${minutes || DEFAULTS.shortBreakMin} นาที`;
     case 'longBreak':
-      return `พักยาว ${minutes || DEFAULTS.longBreakMin} นาที 🌻`;
+      return `พักยาว ${minutes || DEFAULTS.longBreakMin} นาที`;
     case 'failed':
       return `${who}หนีไปแล้ว! เริ่มใหม่อีกครั้ง`;
     default:

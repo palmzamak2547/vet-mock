@@ -65,7 +65,7 @@ test('a topic tap shows what was set up and starts in one tap, the same set as b
   await expect(page.getByRole('spinbutton', { name: /จำนวนข้อ.*กำหนดเอง/ })).toBeHidden();
   await expect(page.getByRole('switch', { name: /เฉลยทันที/ })).toBeHidden();
 
-  await page.getByRole('button', { name: `เริ่มฝึก ${expected} ข้อ →`, exact: true }).click();
+  await page.getByRole('button', { name: `เริ่มฝึก ${expected} ข้อ`, exact: true }).click();
   await expect(page.locator('.vmx-question-card')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.vmx-progress')).toContainText(`1 / ${expected}`);
 });
@@ -85,10 +85,10 @@ test('a changed row is remembered as the student\'s own, and กลับไป�
     expect(await bar.evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
   }
   await page.getByRole('spinbutton', { name: /จำนวนข้อ.*กำหนดเอง/ }).fill(String(own));
-  await expect(page.getByRole('button', { name: `เริ่มฝึก ${own} ข้อ →`, exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: `เริ่มฝึก ${own} ข้อ`, exact: true })).toBeVisible();
 
   // Back to the topics and in again: the next visit follows the student.
-  await page.getByRole('button', { name: '← เลือกหัวข้อ', exact: true }).first().click();
+  await page.getByRole('button', { name: 'เลือกหัวข้อ', exact: true }).first().click();
   await page.locator('.vmx-topic-main', { hasText: TOPIC_HAS_TEXT }).click();
   await expect(page.locator('#vmx-config-summary')).toHaveText(`ตั้งไว้แล้ว: ${own} ข้อ, ไม่จับเวลา, เฉลยทันทีรายข้อ`);
   await expect(page.locator('.vmx-decide-why')).toContainText('ตามที่คุณตั้งไว้');
@@ -100,9 +100,9 @@ test('a changed row is remembered as the student\'s own, and กลับไป�
   await restore.click();
   await expect(page.locator('#vmx-config-summary')).toHaveText(`จัดให้แล้ว: ${expected} ข้อ, ไม่จับเวลา, เฉลยทันทีรายข้อ`);
   await expect(page.getByRole('button', { name: 'กลับไปใช้ค่าที่จัดให้', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: `เริ่มฝึก ${expected} ข้อ →`, exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: `เริ่มฝึก ${expected} ข้อ`, exact: true })).toBeFocused();
   expect(await page.evaluate(() => localStorage.getItem('vmx-decide:practice.setup'))).toBeNull();
-  await page.getByRole('button', { name: `เริ่มฝึก ${expected} ข้อ →`, exact: true }).click();
+  await page.getByRole('button', { name: `เริ่มฝึก ${expected} ข้อ`, exact: true }).click();
   await expect(page.locator('.vmx-progress')).toContainText(`1 / ${expected}`, { timeout: 30_000 });
 });
 
@@ -136,15 +136,21 @@ test('an exam keeps its rows in view', async ({ page, context }) => {
 
 test('the first run lands on Home with the timetable\'s paper, and เปลี่ยน still changes it', async ({ page }) => {
   await page.goto('/app/year', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: /ปี 5 LIVE/ }).click();
+  await page.getByRole('button', { name: /^ปี 5 / }).click();
   // 25 Sep 18:15 (the pinned day): year 5 has sat its midterms, the final is ahead.
   await expect(page.locator('.vmx-subject-scope-why')).toHaveText('ตามตารางสอบ', { timeout: 20_000 });
   await expect(page.locator('.vmx-subject-scope')).toContainText('เทอม 1 ปลาย');
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('vmx-selected-phase')))).toBe('1-final');
 
-  // A11: the phase screen still works as a screen: the timetable's paper is
-  // recommended, the bottom nav steps aside, and a hand pick is the student's.
+  // เปลี่ยน opens the sheet over Home (tests/e2e/scope-sheet.spec.js), and a hand pick is the student's.
   await page.getByRole('button', { name: 'เปลี่ยนช่วงสอบ', exact: true }).click();
+  await page.getByRole('dialog', { name: 'ชั้นปีและช่วงสอบ' }).getByRole('button', { name: /เทอม 1 กลางภาค/ }).click();
+  await expect(page.locator('.vmx-subject-scope')).toContainText('เทอม 1 กลาง');
+  await expect(page.locator('.vmx-subject-scope-why')).toHaveCount(0);
+
+  // A11: the phase screen still works as a screen (a first visit without a timetable, the classic design): the
+  // timetable's paper is recommended, the bottom nav steps aside, and a hand pick is the student's.
+  await page.goto('/app/phase');
   await expect(page.getByRole('heading', { level: 1, name: /เลือก.*ช่วงสอบ/ })).toBeVisible();
   await expect(page.getByText('แนะนำ', { exact: true })).toBeVisible();
   await expect(page.locator('.vmx-bottom-nav')).toHaveCount(0);
@@ -161,7 +167,7 @@ test.describe('own clock', () => {
     // 20 Dec 2026: every paper of the term sat, the next term's table not in.
     await page.clock.setFixedTime(new Date('2026-12-20T10:00:00+07:00'));
     await page.goto('/app/year', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: /ปี 5 LIVE/ }).click();
+    await page.getByRole('button', { name: /^ปี 5 / }).click();
     await expect(page.getByRole('heading', { level: 1, name: /เลือก.*ช่วงสอบ/ })).toBeVisible();
     await page.getByRole('button', { name: /เทอม 1 ปลายภาค/ }).click();
     await expect(page.locator('.vmx-subject-grid')).toBeVisible({ timeout: 20_000 });

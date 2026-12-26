@@ -22,11 +22,24 @@
 // ============================================================
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RichText } from '../lib/richtext.jsx';
+import { TOKEN_RE, RichText } from '../lib/richtext.jsx';
+import { langOf } from '../lib/content-lang.js';
 import { detectTerms } from '../lib/term-detect.js';
 import { entryKey } from '../data/glossary.js';
-import { GLOSSARY_RELATED } from '../data/glossary-related.generated.js';
+import { importFresh } from '../lib/chunk-error.js';
 import TermPopup from './TermPopup.jsx';
+
+// Which questions a term's card can open is asked for only on a tap, so the index (32 KB on the wire) is
+// not part of the question screen. It comes once the first text with a term in it has been read for a
+// moment, and on the tap itself if that is sooner. Without it the card has its meaning and no such button.
+let relatedIndex = null;
+let relatedLoad = null;
+function loadRelated() {
+  relatedLoad ||= importFresh(() => import('../data/glossary-related.generated.js'))
+    .then((m) => { relatedIndex = m.GLOSSARY_RELATED; return relatedIndex; })
+    .catch(() => { relatedLoad = null; return null; });
+  return relatedLoad;
+}
 
 // One-shot stylesheet injection. We attach a single <style> to the
 // document head when the first TermLinkedRichText mounts. Cheaper
@@ -97,10 +110,6 @@ function defaultOpenRelated(ids, entry) {
   } catch {}
 }
 
-// RichText's own tokens (lib/richtext.jsx TOKEN_RE): bold, italic, code, and
-// line breaks. Kept in step with it by the term-markdown test.
-const MARKDOWN_TOKEN_RE = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`|\n)/g;
-
 // Terms are detected on the whole string (their context guard reads the words
 // before them), but the markdown is split first. Cutting the raw string at
 // each term used to hand RichText a lone "**" on either side of "**DMI**", so
@@ -108,7 +117,7 @@ const MARKDOWN_TOKEN_RE = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`|\n)/g;
 // bold or italic run it sits in; one inside `code`, or straddling a marker,
 // stays plain text. Pure data, no JSX: nodes are
 //   { type: 'text', value } | { type: 'term', value, entry, at }
-//   | { type: 'raw', value }  (a code span or a line break, for RichText)
+//   | { type: 'raw', value }  (a code span, a line break or a sign, for RichText)
 //   | { type: 'strong' | 'em', children }
 function splitTermMarkdown(str, matches) {
   const terms = [];
@@ -129,9 +138,9 @@ function splitTermMarkdown(str, matches) {
   };
   const nodes = [];
   let last = 0;
-  MARKDOWN_TOKEN_RE.lastIndex = 0;
+  TOKEN_RE.lastIndex = 0;
   let t;
-  while ((t = MARKDOWN_TOKEN_RE.exec(str)) !== null) {
+  while ((t = TOKEN_RE.exec(str)) !== null) {
     const a = t.index;
     const b = a + t[0].length;
     if (a > last) nodes.push(...inside(last, a));
@@ -164,28 +173,24 @@ export default function TermLinkedRichText({ text, highlight, onOpenRelated, sub
   if (!closeSelf.current) closeSelf.current = () => { setOpenAt(null); setAnchorRect(null); };
   useEffect(() => () => { if (closeOpenCard === closeSelf.current) closeOpenCard = null; }, []);
 
-  // Compute segments + related-Q counts once per text change.
+  // Compute segments once per text change.
   // Memoized because Question.jsx may re-render frequently (timers,
   // bookmark state, etc.) but text rarely changes mid-Q.
-  const { nodes, terms, relatedCountByTerm } = useMemo(() => {
-    if (!text) return { nodes: [], terms: [], relatedCountByTerm: new Map() };
+  const { nodes, terms } = useMemo(() => {
+    if (!text) return { nodes: [], terms: [] };
     const str = String(text);
     const matches = detectTerms(str, subject);
-    if (matches.length === 0) {
-      return { nodes: [{ type: 'raw', value: str }], terms: [], relatedCountByTerm: new Map() };
-    }
-    const { nodes: built, terms: found } = splitTermMarkdown(str, matches);
-
-    // Related-Q counts come from the build-time index, not a scan of
-    // whatever the session has loaded — see regen-glossary-related.mjs.
-    const counts = new Map();
-    for (const m of matches) {
-      const key = m.entry.term.toLowerCase();
-      if (counts.has(key)) continue;
-      counts.set(key, (GLOSSARY_RELATED[entryKey(m.entry)] || []).length);
-    }
-    return { nodes: built, terms: found, relatedCountByTerm: counts };
+    if (matches.length === 0) return { nodes: [{ type: 'raw', value: str }], terms: [] };
+    return splitTermMarkdown(str, matches);
   }, [text, subject]);
+
+  const [related, setRelated] = useState(relatedIndex);
+  const hasTerms = terms.length > 0;
+  useEffect(() => {
+    if (!hasTerms || relatedIndex) return undefined;
+    const wait = setTimeout(loadRelated, 2500);
+    return () => clearTimeout(wait);
+  }, [hasTerms]);
 
   // Delegated click handler — fires for any descendant.
   // Walks up to the nearest .vmx-term button (closest()) and toggles
@@ -207,6 +212,7 @@ export default function TermLinkedRichText({ text, highlight, onOpenRelated, sub
     const rect = btn.getBoundingClientRect();
     if (closeOpenCard && closeOpenCard !== closeSelf.current) closeOpenCard();
     closeOpenCard = closeSelf.current;
+    if (relatedIndex) setRelated(relatedIndex); else loadRelated().then(setRelated);
     setOpenAt(at);
     setAnchorRect(rect);
   }, [openAt]);
@@ -217,7 +223,7 @@ export default function TermLinkedRichText({ text, highlight, onOpenRelated, sub
   }, []);
 
   const openRelated = useCallback((entry) => {
-    const ids = GLOSSARY_RELATED[entryKey(entry)] || [];
+    const ids = related?.[entryKey(entry)] || [];
     if (typeof onOpenRelated === 'function') {
       onOpenRelated(ids, entry);
     } else {
@@ -225,7 +231,7 @@ export default function TermLinkedRichText({ text, highlight, onOpenRelated, sub
     }
     // Close popup after firing — host opens the exam in its own UI.
     closePopup();
-  }, [onOpenRelated, closePopup]);
+  }, [onOpenRelated, closePopup, related]);
 
   // Resolve the currently-open entry for the popup. We look up via the
   // glossary index (not the segment array) so the popup survives
@@ -234,9 +240,9 @@ export default function TermLinkedRichText({ text, highlight, onOpenRelated, sub
   // changed under us the index no longer names a term, and nothing opens.
   const openSegment = openAt != null ? terms[openAt] : null;
   const openEntry = openSegment && openSegment.type === 'term' ? openSegment.entry : null;
-  const openRelatedCount = openEntry
-    ? (relatedCountByTerm.get(openEntry.term.toLowerCase()) ?? 0)
-    : 0;
+  // The count comes from the build-time index, not a scan of whatever the
+  // session has loaded — see regen-glossary-related.mjs.
+  const openRelatedCount = openEntry ? (related?.[entryKey(openEntry)] || []).length : 0;
 
   // Plain runs and raw tokens go through RichText so highlight and code still
   // render; bold and italic wrap their own children, terms included.
@@ -275,7 +281,7 @@ export default function TermLinkedRichText({ text, highlight, onOpenRelated, sub
   return (
     <>
       <span
-        lang="th"
+        lang={langOf(text)}
         ref={wrapperRef}
         onClick={onWrapperClick}
         // Keyboard support: pressing Enter/Space on a focused .vmx-term

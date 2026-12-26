@@ -1,0 +1,78 @@
+import { test, expect } from './fixtures.js';
+
+// Everything the search finds can be reached. The results had a height of their own (52vh) under cards that had
+// theirs, in a dialog that cut what ran past its end: on a 390x664 phone "COM5" drew 736 px into 596, and the last
+// rows, "แสดงเพิ่ม" and the foot could not be scrolled to by any means.
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('vmx-selected-year', '5');
+    localStorage.setItem('vmx-seen-landing', '1');
+    localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+  });
+  await page.route(/\/_vercel\/(?:insights|speed-insights)\/script\.js/, route => route.fulfill({ contentType: 'application/javascript', body: '' }));
+});
+
+async function openSearch(page) {
+  await page.goto('/app/about');
+  await expect(page.locator('#main')).toBeFocused();
+  await page.getByRole('button', { name: /^ค้นหา/ }).filter({ visible: true }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'ค้นหาอัจฉริยะ' });
+  await expect(dialog).not.toHaveAttribute('data-palette-frame', /./, { timeout: 30_000 });
+  return { dialog, box: dialog.getByRole('combobox', { name: 'ค้นหาใน VetMock' }) };
+}
+
+// The part of the element that can be seen: cut by every box around it that cuts, and by the screen.
+const seenHeight = (el) => el.evaluate((node) => {
+  const r = node.getBoundingClientRect();
+  let top = Math.max(r.top, 0), bottom = Math.min(r.bottom, window.innerHeight);
+  for (let up = node.parentElement; up; up = up.parentElement) {
+    if (getComputedStyle(up).overflowY === 'visible') continue;
+    const box = up.getBoundingClientRect();
+    top = Math.max(top, box.top); bottom = Math.min(bottom, box.bottom);
+  }
+  return Math.round(Math.max(0, bottom - top)) - Math.round(r.height);
+});
+
+for (const [name, height] of [['a phone', null], ['a phone with its keyboard up', 380]]) {
+  test(`the last result can be scrolled to under a course card, on ${name}`, async ({ page }) => {
+    const { dialog, box } = await openSearch(page);
+    if (height) await page.setViewportSize({ width: page.viewportSize().width, height });
+    for (const words of ['com5', 'parvo']) {
+      await box.fill(words);
+      const foot = dialog.getByText(/^[\d,]+ ผลลัพธ์$/);
+      await expect(foot).toBeVisible();
+      await expect(dialog.getByRole('status', { name: 'กำลังโหลดแหล่งข้อมูล' })).toHaveCount(0, { timeout: 20_000 });
+      // The rows are drawn again as the box settles: scroll, then look, until both hold on the same rows.
+      await expect(async () => {
+        const last = dialog.getByRole('option').last();
+        await last.evaluate((row) => row.scrollIntoView({ block: 'end', behavior: 'instant' }));
+        expect(await seenHeight(last), `"${words}": the last row, whole`).toBeGreaterThanOrEqual(-1);
+        expect(await seenHeight(foot), `"${words}": the count under the results`).toBeGreaterThanOrEqual(-1);
+      }).toPass({ timeout: 10_000 });
+    }
+  });
+}
+
+test('new words start the results from the top, and a button closes the search', async ({ page }) => {
+  const { dialog, box } = await openSearch(page);
+  await box.fill('com5');
+  const card = dialog.locator('.vmx-omni-go-primary');
+  await expect(card).toBeVisible();
+  await expect(async () => {
+    await dialog.getByRole('option').last().evaluate((row) => row.scrollIntoView({ block: 'end', behavior: 'instant' }));
+    await expect(card).not.toBeInViewport({ timeout: 500 });
+  }).toPass({ timeout: 10_000 });
+  await box.fill('com3');
+  await expect(card).toBeInViewport();
+  await dialog.getByRole('button', { name: 'ปิดการค้นหา' }).click();
+  await expect(dialog).toHaveCount(0);
+});
+
+test('"โหมดมืด" opens the panel that has it', async ({ page }) => {
+  const { dialog, box } = await openSearch(page);
+  await box.fill('โหมดมืด');
+  await dialog.getByRole('option', { name: /หน้าตาแอปและภาษา/ }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'มืด', exact: true })).toBeVisible();
+});

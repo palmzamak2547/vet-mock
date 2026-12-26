@@ -150,7 +150,7 @@ test('App asks that rule on every view change, for every year-scoped page and no
   assert.match(guard[0], /rememberFrontDoorReturn\(view\);/, 'the page the visitor asked for must open after the picks, not Home');
   assert.match(guard[0], /setView\(door, \{ replace: true \}\);/,
     'the picker must take the asked page\'s place in history, or Back lands on that page and bounces to the picker again');
-  assert.match(APP, /\|\| navigationState\?\.replace\) \{\s*window\.history\.replaceState\(/, 'setView ignores a replace');
+  assert.match(APP, /enterPage\(state, url \|\| undefined,[^;]*\|\| Boolean\(navigationState\?\.replace\)\);/, 'setView ignores a replace');
   // Until the picker is up, a year-scoped page is not drawn with the default year.
   assert.match(APP, /\{authLoading \|\| yearGateFor\(view, selectedYearStored\) \? <ViewFallback \/> : \(/,
     'a year-scoped page is drawn for a moment as year 5 before the picker opens');

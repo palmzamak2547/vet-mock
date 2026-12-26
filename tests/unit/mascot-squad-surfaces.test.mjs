@@ -354,5 +354,8 @@ test('Mochi page: /app/mochi#buddy opens on the buddy section', () => {
 test('the mini game speaks plain Thai: no storage or server words on screen', () => {
   const src = read('src/views/OfflineGameView.jsx');
   assert.doesNotMatch(src, /localStorage\)|server<|ขึ้น server|อีสเตอร์เอ้ก/, 'no build words in the copy');
-  assert.match(src, /คะแนนสูงสุดเก็บไว้ในเครื่องนี้เท่านั้น/);
+  // The two things worth catching are shown as the pictures the field draws, and how to play is said once.
+  const game = read('src/components/OfflineGame.jsx');
+  assert.match(game, /GAME_ART\.shield[\s\S]*GAME_ART\.speed/);
+  assert.doesNotMatch(src, /วิธีเล่น/);
 });

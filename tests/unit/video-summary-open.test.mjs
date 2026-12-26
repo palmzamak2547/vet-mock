@@ -142,8 +142,8 @@ test('the player speaks Thai to the student and never names the storage API', ()
   for (const said of [
     'หมายเหตุ:',
     'คลิปที่เพิ่มเองและประวัติการดูเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น',
-    '← ก่อนหน้า',
-    'ถัดไป →',
+    '<Way to="back" /> ก่อนหน้า',
+    'ถัดไป <Way />',
     'กำลังเล่นคลิปที่ {currentIdx + 1}',
     'คัดลอกลิงก์',
     "'ซ่อนรายการ'",
@@ -157,9 +157,9 @@ test('the player speaks Thai to the student and never names the storage API', ()
 });
 
 test('the paging buttons keep their Thai titles and their handlers', () => {
-  assert.ok(/onClick=\{goPrev\} disabled=\{currentIdx <= 0\} title="ก่อนหน้า \(←\)"[^>]*>← ก่อนหน้า<\/button>/.test(SRC),
+  assert.ok(/onClick=\{goPrev\} disabled=\{currentIdx <= 0\} title="ก่อนหน้า \(←\)"[^>]*><Way to="back" \/> ก่อนหน้า<\/button>/.test(SRC),
     'the previous-clip button lost its handler, its guard or its label');
-  assert.ok(/onClick=\{goNext\} disabled=\{currentIdx < 0 \|\| currentIdx >= playlistItems\.length - 1\} title="ถัดไป \(→\)"[^>]*>ถัดไป →<\/button>/.test(SRC),
+  assert.ok(/onClick=\{goNext\} disabled=\{currentIdx < 0 \|\| currentIdx >= playlistItems\.length - 1\} title="ถัดไป \(→\)"[^>]*>ถัดไป <Way \/><\/button>/.test(SRC),
     'the next-clip button lost its handler, its guard or its label');
 });
 
@@ -167,9 +167,8 @@ test('the paging buttons keep their Thai titles and their handlers', () => {
 
 test('each subject chip keeps a gap before its clip count, at full strength', () => {
   // .vmx-chip is inline-flex, which drops the trailing space of the name, so
-  // the chips read 'ระบาดวิทยา2'. The gap has to come from the count itself.
-  const m = SRC.match(/\{s\.icon\} \{s\.name\} <span style=\{\{([^}]*)\}\}>\{count\}<\/span>/);
-  assert.ok(m, 'the subject chip label is no longer shaped as expected');
-  assert.match(m[1], /marginLeft: 6\b/);
-  assert.doesNotMatch(m[1], /opacity/, 'a dimmed count falls below AA contrast');
+  // the chips read 'ระบาดวิทยา2'. The gap is the chip's own, for every chip.
+  assert.match(SRC, /\{s\.name\} <span>\{count\}<\/span>/, 'the subject chip label is no longer shaped as expected, or its count is dimmed');
+  const css = readFileSync(new URL('../../src/styles.css', import.meta.url), 'utf8');
+  assert.match(css, /^\.vmx-chip \{[^}]*display: inline-flex;[^}]*gap: 6px;/m);
 });

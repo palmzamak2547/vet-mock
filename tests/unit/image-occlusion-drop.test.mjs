@@ -1,7 +1,7 @@
 // ============================================================
 // image-occlusion-drop.test.mjs — a dropped picture opens in the editor
 // ============================================================
-// The empty Image Occlusion screen says "ลากรูปมาวาง". Dropping a picture on
+// The empty Image Occlusion screen takes a dropped picture. Dropping a picture on
 // it set editing = { _bootstrapFile } and EditorBootstrap mounted the editor
 // straight away with initialDeck = null, then read the file in an effect.
 // The editor reads initialDeck only when it mounts (useState and useRef
@@ -170,6 +170,9 @@ let editorImports = 0;
 const VIEW_CODE = compiled.replace(/(from\s*|import\s*\(\s*)"([^"]+)"/g, (_, lead, spec) => {
   let target;
   if (spec === EDITOR_SPEC) { editorImports += 1; target = dataUrl(EDITOR_STUB); }
+  // The way back and the icon are not what these tests are about, and Node cannot read their JSX.
+  else if (spec === '../components/OverPage.jsx') target = dataUrl('export const OverPage = ({ children }) => children;');
+  else if (spec === '../components/BackBar.jsx' || spec === '../components/NavIcon.jsx') target = dataUrl('export default () => null;');
   else if (spec.startsWith('.')) target = pathToFileURL(resolve(dirname(VIEW_PATH), spec)).href;
   else target = import.meta.resolve(spec);
   return `${lead}${JSON.stringify(target)}`;
@@ -269,7 +272,7 @@ const png = () => new File([Uint8Array.of(0x89, 0x50, 0x4e, 0x47)], 'heart.png',
 
 test('a picture dropped on the empty screen opens in the editor (editor chunk not loaded yet)', async () => {
   const view = await mountView();
-  assert.match(view.text(), /สร้าง deck แรก/);
+  assert.match(view.text(), /เริ่มจากรูปหนึ่งรูป/);
   await view.drop(png());
   assert.equal(reads.length, 1, 'the dropped file is read once');
   assert.equal(reads[0].file.name, 'heart.png');
@@ -287,13 +290,13 @@ test('a picture dropped on the empty screen opens in the editor (editor chunk no
   await settle(view.container);
   assert.equal(saved?.imageDataUrl, PNG);
   assert.equal(io.loadDecks().length, 1);
-  assert.match(view.text(), /1\/30 decks/);
+  assert.match(view.text(), /1 จาก 30 ชุด/);
   await view.unmount();
 });
 
 test('a picture dropped after the editor chunk has loaded also opens in the editor', async () => {
   const view = await mountView();
-  await view.click('เลือกรูปและสร้าง deck');
+  await view.click('เลือกรูป');
   assert.equal(mounts.length, 1, 'the CTA opens the editor');
   await act(async () => { mounts[0].onClose(); });
   await view.drop(png());
@@ -310,7 +313,7 @@ test('a dropped file that is not a picture only says so', async () => {
   assert.match(view.text(), /ไฟล์ไม่ใช่รูป/);
   assert.equal(reads.length, 0, 'nothing is read');
   assert.equal(mounts.length, 0, 'the editor stays closed');
-  assert.match(view.text(), /สร้าง deck แรก/);
+  assert.match(view.text(), /เริ่มจากรูปหนึ่งรูป/);
   await view.unmount();
 });
 
@@ -321,13 +324,13 @@ test('a dropped picture that cannot be read shows the error, and ปิด goes 
   assert.match(view.text(), /อ่านไฟล์ไม่ได้/);
   assert.equal(mounts.length, 0, 'no empty editor behind the error');
   await view.click('ปิด');
-  assert.match(view.text(), /สร้าง deck แรก/);
+  assert.match(view.text(), /เริ่มจากรูปหนึ่งรูป/);
   await view.unmount();
 });
 
 test('a new deck and an existing deck still open the editor straight away', async () => {
   const view = await mountView();
-  await view.click('เลือกรูปและสร้าง deck');
+  await view.click('เลือกรูป');
   assert.equal(mounts.length, 1);
   assert.equal(mounts[0].initialDeck, null, 'a new deck opens with no picture');
   assert.equal(reads.length, 0);

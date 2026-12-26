@@ -22,9 +22,9 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
 import { registerHooks } from 'node:module';
+
+import { loadModule, mount, settle, textOf } from '../helpers/fake-react.mjs';
 
 const STUB_URL = 'vetmock-test:supabase-stub';
 
@@ -96,57 +96,49 @@ for (const [name, call] of FETCHERS) {
 }
 
 // ─── ContributeView: the failure has somewhere to go ─────────────
-// The view is JSX, so its contract is pinned at the source level.
-const VIEW = readFileSync(join(resolve(process.cwd()), 'src/views/ContributeView.jsx'), 'utf8');
-
-function refreshAllBlock() {
-  const start = VIEW.indexOf('const refreshAll = useCallback(async () => {');
-  assert.notEqual(start, -1, 'ContributeView must still load reputation + submissions in refreshAll');
-  const end = VIEW.indexOf('}, []);', start);
-  assert.notEqual(end, -1, 'could not find the end of refreshAll');
-  return VIEW.slice(start, end);
+// The page itself, with the two reads standing in for a server that answers, that has nothing, and that fails.
+async function contribute(reputation, submissions) {
+  globalThis.__reads = { reputation, submissions };
+  const { default: View } = await loadModule('src/views/ContributeView.jsx', {
+    stubs: [
+      { match: '/lib/supabase\\.js$', contents: 'export const getSupabase = async () => null;' },
+      { match: '\\.css$', contents: '' },
+      { match: '/BackBar\\.jsx$', contents: 'export default function BackBar() { return null; }' },
+      { match: '/StatePanel\\.jsx$', contents: 'export default function StatePanel({ title, actionLabel }) { return title + actionLabel; }' },
+      { match: '/lib/contributions\\.js$', contents: `
+        export const CONTRIBUTION_SOURCE_TYPES = [], LEVELS = [];
+        export const validateSubmission = () => ({ canSubmit: false, errors: [], warnings: [] });
+        export const submitProposal = async () => ({}), ensureContributorRow = async () => {};
+        export const loadContributionDraft = () => null, saveContributionDraft = () => {};
+        export const letterOf = () => 'A', relTime = () => '';
+        export const statusMeta = () => ({ label: 'สถานะ', step: 1 });
+        export const ROLE_META = { contributor: { label: 'ผู้ส่งคำถาม' } };
+        export const fetchMyReputation = async () => globalThis.__reads.reputation();
+        export const fetchMySubmissions = async () => globalThis.__reads.submissions();` },
+    ],
+  });
+  // The page is a door (signed in or not) and the form behind it, which holds the state.
+  const form = View({ user: { id: 'u1' }, goHome() {}, setView() {}, selectedYear: 5 });
+  const inst = mount(form.type, form.props);
+  const early = textOf(inst.tree);
+  await settle(inst, 10);
+  const text = textOf(inst.tree);
+  inst.unmount();
+  return { early, text };
 }
+const EMPTY = /ยังไม่มี ส่งข้อแรก/;
+const down = async () => { throw new Error('connection reset'); };
 
-test('ContributeView: a failed refresh is surfaced through thaiError, not only console.warn', () => {
-  const block = refreshAllBlock();
-  const catchAt = block.indexOf('catch (e) {');
-  assert.notEqual(catchAt, -1, 'refreshAll must still catch its own failure');
-  const finallyAt = block.indexOf('} finally {', catchAt);
-  assert.notEqual(finallyAt, -1, 'refreshAll must still clear its loading flag');
-  const catchBody = block.slice(catchAt, finallyAt);
-  assert.match(
-    catchBody,
-    /setLoadError\(\s*thaiError\(/,
-    'the catch block only logs — rep stays null and mySubs stays [], so the screen reads as a brand-new contributor',
-  );
+test('ContributeView: a failed read says so with a way to try again, not "none yet" and not score 0', async () => {
+  const { text } = await contribute(down, down);
+  assert.match(text, /โหลดคำถามที่ส่งไม่สำเร็จ[\s\S]*ลองอีกครั้ง/);
+  assert.doesNotMatch(text, EMPTY);
+  assert.doesNotMatch(text, /คะแนน 0|ผ่านแล้ว 0/);
 });
 
-test('ContributeView: "ยังไม่มีคำถามที่ส่ง" is not the fallback for a load that failed', () => {
-  const emptyCopyAt = VIEW.indexOf("'ยังไม่มีคำถามที่ส่ง");
-  assert.notEqual(emptyCopyAt, -1, 'the empty-state copy should still exist for a real empty list');
-  const decisionStart = VIEW.lastIndexOf('{mySubs.length > 0', emptyCopyAt);
-  assert.notEqual(decisionStart, -1, 'could not find the caption ternary');
-  assert.match(
-    VIEW.slice(decisionStart, emptyCopyAt),
-    /loadError/,
-    'the caption reaches the definite "never submitted" copy without checking whether the load failed',
-  );
-  const sectionStart = VIEW.indexOf('My Submissions');
-  const listStart = VIEW.indexOf('{mySubs.length > 0 && (', sectionStart);
-  assert.ok(sectionStart !== -1 && listStart !== -1, 'could not isolate the My Submissions section');
-  assert.match(
-    VIEW.slice(sectionStart, listStart),
-    /<StatePanel[\s\S]*?kind="error"[\s\S]*?onAction=\{refreshAll\}/,
-    'a failed load needs an error panel with a retry, the way GroupsView shows one',
-  );
-});
-
-test('ContributeView: the reputation chip does not print 0 for a lookup that failed', () => {
-  const chipStart = VIEW.indexOf('{/* Reputation chip */}');
-  const chipEnd = VIEW.indexOf('{/* Toast */}', chipStart);
-  assert.ok(chipStart !== -1 && chipEnd !== -1, 'could not isolate the reputation chip');
-  const chip = VIEW.slice(chipStart, chipEnd);
-  assert.doesNotMatch(chip, /\{rep\?\.score \?\? 0\}/, 'a bare `rep?.score ?? 0` shows score 0 when the read failed');
-  assert.doesNotMatch(chip, /\{rep\?\.approved_count \?\? 0\}/, 'a bare `rep?.approved_count ?? 0` shows approved 0 when the read failed');
-  assert.match(chip, /loadError/, 'the chip must consult the load-error state before printing a number');
+test('ContributeView: a new student reads "none yet" once the answer is in, and not before', async () => {
+  const { early, text } = await contribute(async () => null, async () => []);
+  assert.doesNotMatch(early, EMPTY);
+  assert.match(text, EMPTY);
+  assert.match(text, /คะแนน 0/);
 });

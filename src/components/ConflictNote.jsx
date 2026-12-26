@@ -13,32 +13,43 @@
 // the top of src/lib/vetwiki/corrections.js.
 // ============================================================
 
-import React from 'react';
+import React, { useState } from 'react';
 import { RichText } from '../lib/richtext.jsx';
+import NavIcon from './NavIcon.jsx';
+import '../styles-conflict.css';
+
+// About five lines in half a column. What a source says runs to 1,379 characters with its citation, beside a line
+// or two from the lecture: whole, it pushed the advice for the exam off the screen.
+const WHOLE = 260;
+
+function Side({ icon, name, text }) {
+  const [open, setOpen] = useState(text.length <= WHOLE);
+  return (
+    <div className={`vmx-conflict-half${open && text.length > WHOLE ? ' is-open' : ''}`}>
+      <div className="vmx-conflict-side"><NavIcon name={icon} size={16} />{name}</div>
+      <div className={open ? undefined : 'vmx-conflict-short'}><RichText text={text} /></div>
+      {!open && <button type="button" className="vmx-conflict-more" onClick={() => setOpen(true)}>อ่านต่อ</button>}
+    </div>
+  );
+}
 
 /** @param {{ item: {severity: string, lectureSays: string, evidenceSays: string, examAdvice?: string, sourceRef?: string} }} props */
-// Both sides side by side from 640 px (styles.css .vmx-conflict), then what to
-// do in the exam across the full width. Nothing is struck through.
+// Both sides as two sheets, side by side from 640 px, then what to do in the exam. Nothing is struck through.
 export default function ConflictNote({ item }) {
   const strong = item.severity === 'contradicts';
   return (
     <div className={`vmx-conflict${strong ? '' : ' is-narrows'}`}>
       <div className="vmx-conflict-label">
+        <NavIcon name="caution" size={18} />
         {strong ? 'ตรงนี้แหล่งอ้างอิงไม่ตรงกับที่สอน' : 'ตรงนี้ที่สอนกว้างกว่าที่แหล่งอ้างอิงยืนยัน'}
       </div>
       <div className="vmx-conflict-sides">
-        <div>
-          <div className="vmx-conflict-side">ที่สอนในคาบ</div>
-          <RichText text={item.lectureSays} />
-        </div>
-        <div>
-          <div className="vmx-conflict-side">แหล่งอ้างอิงว่า</div>
-          <RichText text={item.evidenceSays} />
-        </div>
+        <Side icon="said" name="ที่สอนในคาบ" text={item.lectureSays} />
+        <Side icon="sheet" name="แหล่งอ้างอิงว่า" text={item.evidenceSays} />
       </div>
       {item.examAdvice && (
         <div className="vmx-conflict-exam">
-          <span className="vmx-conflict-side">ตอนสอบ</span>
+          <div className="vmx-conflict-side"><NavIcon name="target" size={16} />ตอนสอบ</div>
           <RichText text={item.examAdvice} />
         </div>
       )}

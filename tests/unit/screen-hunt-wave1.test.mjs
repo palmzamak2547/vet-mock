@@ -39,9 +39,10 @@ test('the phone header logo may give way, so the paper pill never runs under the
 
 test('Home prints a subject\'s accuracy in the text shades, which read 4.5:1, not the fill shades', () => {
   const home = read('src/views/HomeView.jsx');
-  const acc = home.slice(home.indexOf('const accColor = hasAccData'), home.indexOf("'var(--clr-ink-soft)';", home.indexOf('const accColor = hasAccData')));
-  assert.match(acc, /--clr-rose-text/);
-  assert.doesNotMatch(acc, /var\(--clr-(rose|gold|sage)\)/);
+  assert.match(home, /tone: accPct < 60 \? 'is-low' : accPct < 80 \? 'is-part' : 'is-good'/);
+  for (const [tone, ink] of [['is-low', 'rose-text'], ['is-part', 'part-text'], ['is-good', 'right-text']]) {
+    assert.ok(CSS.includes(`.vmx-subject-marks > .${tone} { color: var(--clr-${ink}); }`), tone);
+  }
 });
 
 test('the open topic in the notes list reads its lecturer and size in ink, legible on the rose tint', () => {
@@ -79,7 +80,7 @@ test('a wiki source lists the sections that cite it without a comma floating bet
   const at = evidence.indexOf("{'อ้างในหัวข้อย่อย '}");
   const list = evidence.slice(at, evidence.indexOf('</span>', at));
   assert.doesNotMatch(list, /', '/);
-  assert.match(read('src/styles-wiki.css'), /\.vw-src-meta a \{\n\s+display: inline-flex; align-items: center; justify-content: center; min-width: 44px;/);
+  assert.match(read('src/styles-wiki-article.css'), /\.vw-src-meta a \{\n\s+display: inline-flex; align-items: center; justify-content: center; min-width: 44px;/);
 });
 
 test('the result bar names its mark once, with room above for the flag', () => {

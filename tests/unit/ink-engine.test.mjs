@@ -20,7 +20,7 @@ function rig({ penOnly = false, sawPen = false, tool = 'pen', eraserMode = 'stro
   const wrap = { scrollLeft: 100, scrollTop: 500 };
   let ids = 0;
   const host = {
-    penOnly, sawPen, zoom: 1, tool, eraserMode, size: 3,
+    penOnly, sawPen, tool, eraserMode, size: 3,
     toStored: (e, pressure) => (pressure > 0 ? [e.clientX / 1000, e.clientY / 1000, pressure] : [e.clientX / 1000, e.clientY / 1000]),
     newId: () => `s${++ids}`,
     colorFor: (t) => (t === 'highlighter' ? 'rgb(255,214,10)' : 'rgb(43,36,25)'),
@@ -32,7 +32,8 @@ function rig({ penOnly = false, sawPen = false, tool = 'pen', eraserMode = 'stro
     commit: (stroke) => out.committed.push(stroke),
     discardLive: () => { out.discarded += 1; },
     onDoubleTap: () => { out.doubleTaps += 1; },
-    pinchTo: (z, x, y) => out.pinches.push([z, x, y]),
+    pinchMove: (two) => out.pinches.push(two.map((p) => [p.x, p.y])),
+    pinchUp: () => { out.lifted = (out.lifted || 0) + 1; },
   };
   const engine = createInkEngine(host);
   return { engine, host, out, wrap };
@@ -146,12 +147,32 @@ test('a second finger turns a stroke into a pinch, and the stroke is thrown away
   assert.equal(out.discarded, 1);
   assert.equal(engine.drawingRef.current.on, false);
   engine.onPointerMove(ev(2, 'touch', 490, 100)); // fingers 190 apart become 380
-  assert.deepEqual(out.pinches.at(-1), [2, 300, 100]);
+  assert.deepEqual(out.pinches.at(-1), [[110, 100], [490, 100]]);
   engine.onPointerUp(ev(2, 'touch', 490, 100));
   engine.onPointerUp(ev(1, 'touch', 110, 100));
   assert.equal(out.committed.length, 0, 'a pinch left a mark behind');
+  assert.equal(out.lifted, 1, 'the pinch ends once, with the first of its fingers');
   assert.equal(engine.activePointers.current.size, 0);
   assert.equal(engine.gestureRef.current, null);
+});
+
+test('the first finger of a pinch rubs nothing out, and a finger that taps does', () => {
+  const { engine, out } = rig({ tool: 'eraser', eraserMode: 'stroke' });
+  engine.onPointerDown(ev(1, 'touch', 100, 100));
+  assert.deepEqual(out.erased, [], 'the ink under a finger went before the finger did anything');
+  engine.onPointerDown(ev(2, 'touch', 300, 100));
+  engine.onPointerMove(ev(2, 'touch', 400, 100));
+  engine.onPointerUp(ev(2, 'touch', 400, 100));
+  engine.onPointerUp(ev(1, 'touch', 100, 100));
+  assert.deepEqual(out.erased, [], 'zooming with the eraser in hand rubbed ink out');
+  // One finger alone: a tap erases where it was, a drag from where it began.
+  engine.onPointerDown(ev(3, 'touch', 50, 60));
+  engine.onPointerUp(ev(3, 'touch', 50, 60));
+  assert.deepEqual(out.erased, [[50, 60]]);
+  engine.onPointerDown(ev(4, 'touch', 10, 10));
+  engine.onPointerMove(ev(4, 'touch', 20, 10));
+  engine.onPointerUp(ev(4, 'touch', 20, 10));
+  assert.deepEqual(out.erased.slice(1), [[10, 10], [20, 10]]);
 });
 
 test('a third finger, or a pen without pen only, that lands during a pinch leaves no dot', () => {

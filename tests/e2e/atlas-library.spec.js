@@ -2,6 +2,7 @@ import { test, expect } from './fixtures.js';
 import { readFile } from 'node:fs/promises';
 import { ATLAS_CACHE_NAME } from '../../src/lib/atlas-cache.js';
 import { DEFAULT_ATLAS_ID, getAtlasSpecimen } from '../../src/data/atlas-catalog.js';
+import { chooseSpecimen, openCamera, openLook } from './lib/atlas.js';
 import { isCacheShutdownDiagnostic } from '../helpers/browser-diagnostics.mjs';
 
 test.use({ serviceWorkers: 'block' });
@@ -19,11 +20,12 @@ test('specimen comparison uses one canvas and survives reselecting, quality and 
     else errors.push(error.message);
   });
   await page.goto('/app/atlas'); await ready(page);
-  await page.getByRole('button', { name: 'เปิด กะโหลกสุนัข', exact: true }).click(); await ready(page);
+  await chooseSpecimen(page, 'กะโหลกสุนัข'); await ready(page);
   await page.getByRole('button', { name: 'เปรียบเทียบ', exact: true }).click();
   await expect(state(page)).toHaveAttribute('data-comparison-state', 'ready');
   await expect(page.locator('.vmx-atlas-scene-host canvas')).toHaveCount(1);
   await expect(page.locator('.vmx-atlas-interaction')).toHaveCount(2);
+  await openCamera(page);
   const firstBefore = await page.locator('.vmx-atlas-interaction').nth(0).screenshot();
   const secondBefore = await page.locator('.vmx-atlas-interaction').nth(1).screenshot();
   await page.getByRole('button', { name: 'หมุนโมเดลไปทางซ้าย', exact: true }).click();
@@ -32,6 +34,7 @@ test('specimen comparison uses one canvas and survives reselecting, quality and 
   expect(firstBefore.equals(firstAfter)).toBe(false);
   expect(secondBefore.equals(secondAfter)).toBe(false);
   await expect(page.getByText('ปรับขนาดให้พอดีจอ ไม่ใช่มาตราส่วนจริง', { exact: true })).toBeVisible();
+  await openLook(page);
   await page.getByRole('combobox', { name: 'คุณภาพ', exact: true }).selectOption('detail');
   await ready(page); await expect(state(page)).toHaveAttribute('data-comparison-state', 'ready');
   navigating = true;
@@ -68,6 +71,7 @@ test('comparison keeps two usable panes at phone, tablet and landscape dimension
       };
     });
     expect(comparisonLabel.available).toBeGreaterThanOrEqual(comparisonLabel.required);
+    await openCamera(page);
     await page.getByRole('button', { name: 'หมุนโมเดลไปทางซ้าย', exact: true }).click();
     await ready(page);
   }
@@ -80,6 +84,7 @@ test('a broken comparison download keeps the first model usable and retries both
   await ready(page);
   await expect(state(page)).toHaveAttribute('data-comparison-state', 'error');
   await expect(page.getByRole('img', { name: 'ภาพตัวอย่างจากโมเดล กะโหลกม้า', exact: true })).toBeVisible();
+  await openCamera(page);
   await expect(page.getByRole('button', { name: 'ขยายโมเดล', exact: true })).toBeEnabled();
   fail = false;
   await page.getByRole('button', { name: 'ลองใหม่ทั้งสองภาพ', exact: true }).click();
@@ -104,6 +109,7 @@ test('corrupt cached geometry is rejected and fetched again', async ({ page }) =
 
 test('export produces an actual PNG with a source-caption area', async ({ page }, testInfo) => {
   await page.goto('/app/atlas'); await ready(page);
+  await openLook(page);
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'บันทึกภาพพร้อมอ้างอิง', exact: true }).click();
   const download = await downloadPromise;
@@ -129,6 +135,7 @@ test('an idle atlas stops WebGL drawing and static view releases its canvas', as
   const before = await page.evaluate(() => window.atlasDrawCount);
   await page.waitForTimeout(350);
   expect(await page.evaluate(() => window.atlasDrawCount)).toBe(before);
+  await openLook(page);
   await page.getByRole('button', { name: 'สลับภาพนิ่ง', exact: true }).click();
   await expect(state(page)).toHaveAttribute('data-atlas-state', 'static');
   await expect(page.locator('.vmx-atlas-scene-host canvas')).toHaveCount(0);

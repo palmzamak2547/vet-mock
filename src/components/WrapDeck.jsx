@@ -22,6 +22,7 @@ import { topicPractice } from '../lib/lecturer-count.js';
 import { FORMAT_LABEL } from '../data/lecturer-sets.js';
 import { CitedText, Keywords, Line, SignalLabel } from './WrapParts.jsx';
 import WrapSlide from './WrapSlide.jsx';
+import CloseButton from './CloseButton.jsx';
 
 const NONE = new Set();
 
@@ -356,7 +357,7 @@ export default function WrapDeck({ items, storageKey, course = '', slideOf = () 
             tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
           >
-            <button type="button" className="vmx-deck-sheet-x" aria-label="ปิด" onClick={closePile}>×</button>
+            <CloseButton className="vmx-deck-sheet-x" onClick={closePile} />
             <Summary {...summaryProps} done={false} headingRef={pileHeading} headingId="vmx-deck-sum-h" />
           </div>
         </div>

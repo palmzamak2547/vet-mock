@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { evidenceBase, forgetEvidenceBase, knownBase, slideUrl } from '../lib/evidence.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
+import NavIcon from './NavIcon.jsx';
 import '../styles-evidence.css';
 
 const KIND = { slide: 'สไลด์', handout: 'เอกสารประกอบ' };
@@ -156,7 +157,7 @@ export default function WrapSlide({ rec, base }) {
           tabIndex={-1}
           className="vmx-image-lightbox"
         >
-          <button ref={closeRef} type="button" onClick={(e) => { e.stopPropagation(); close(); }} aria-label="ปิด" className="vmx-image-lightbox__close">×</button>
+          <button ref={closeRef} type="button" onClick={(e) => { e.stopPropagation(); close(); }} aria-label="ปิด" className="vmx-image-lightbox__close"><NavIcon name="close" size={22} /></button>
           <div
             className={`vmx-evi-scroll${zoom > 1 ? ' is-zoomed' : ''}`}
             style={narrow ? undefined : { width: `min(100%, calc((100vh - 120px) * ${ratio}))` }}

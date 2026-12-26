@@ -1,40 +1,12 @@
 // The routes a student can open, and the way a visit to one is seeded and read. Shared by the route
 // sweep (tests/e2e/route-sweep.spec.js) and the defect sweep (tests/e2e/defect-sweep.spec.js), so the
-// two read one list: every view in `APP_VIEW_ROUTES` (src/lib/view-route.js) plus EXTRA_ROUTES, with
-// NOT_ROUTED naming each view App.jsx renders that has no address, and why.
-import { APP_VIEW_ROUTES } from '../../../src/lib/view-route.js';
+// two read one list (scripts/lib/screens.mjs): every view in `APP_VIEW_ROUTES` (src/lib/view-route.js)
+// plus EXTRA_ROUTES, with NOT_ROUTED naming each view App.jsx renders that has no address, and why.
 import { QB, loadQB } from '../../../src/data/questions.js';
 import { isQuestionDeliverable } from '../../../src/data/question-delivery.generated.js';
 
-// Views App.jsx renders that have no address of their own, and why.
-export const NOT_ROUTED = {
-  landing: 'the front door at / for a visitor with no year (the visitor persona of / and of year-scoped routes)',
-  auth: 'sign-in screen, opened from a button; this bundle has no backend to sign in to',
-  'topic-select': 'needs a chosen subject: a step of the practice flow',
-  config: 'needs a chosen subject and topic: a step of the practice flow',
-  exam: 'needs a running set',
-  results: 'needs a finished set',
-  review: 'needs a finished set',
-  wrapup: 'needs a chosen paper wrap-up, opened from Home',
-  notes: 'needs a chosen subject; reached from a topic',
-  knowledge: 'the wiki reader, served at /wiki/* (opened below as an extra route)',
-  wiki: 'the wiki reader, served at /wiki/* (opened below as an extra route)',
-  profile: 'a personal hub opened from the bar; view-route.js explains why it has no link',
-  'card-studio': 'the card studio, opened from the card on the profile, which has no address either',
-  'group-detail': 'needs a signed-in account and a chosen group',
-  lab: 'Imaging Practical, opened at /#lab (an extra route below)',
-  'connect-apps': 'opened from settings with a signed-in account',
-  'mock-exam': 'retired; renders the fallback only',
-  'mock-results': 'retired; renders the fallback only',
-};
-
-// Addresses that are routes but not views of APP_VIEW_ROUTES: [view App shows, path].
-export const EXTRA_ROUTES = [
-  ['knowledge', '/wiki'],
-  ['lab', '/#lab'],
-];
-
-export const ROUTES = [...Object.entries(APP_VIEW_ROUTES), ...EXTRA_ROUTES];
+// The lists themselves are in the one registry every screen tool reads.
+export { NOT_ROUTED, EXTRA_ROUTES, ROUTES } from '../../../scripts/lib/screens.mjs';
 
 // The student's history and cards name real questions of their year, as a real student's do.
 let studiedOnce;
@@ -94,7 +66,7 @@ export function readScreen() {
     landing: !!document.querySelector('.lp-root main#lp-main'),
     view: document.querySelector('#main')?.getAttribute('data-view') || null,
     authCard: !!document.getElementById('vmx-auth-required-title'),
-    errorCard: /หน้านี้ขัดข้อง|This page crashed/.test(main?.innerText || ''),
+    errorCard: /หน้านี้(ขัดข้อง|ยังมาไม่ครบ|ยังเปิดแบบออฟไลน์ไม่ได้)|This page crashed|Part of this page hasn't arrived/.test(main?.innerText || ''),
     loading,
   };
 }

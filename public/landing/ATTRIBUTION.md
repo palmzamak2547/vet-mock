@@ -18,7 +18,17 @@ the dataset's annotation; the landing page says so and does not add a diagnosis 
 `/fonts/noto-serif-thai-var.woff2` is the Thai subset of Noto Serif Thai (variable weight
 300 to 900), SIL Open Font License 1.1, see `/fonts/noto-serif-thai-OFL.txt`.
 
-## app-tour.mp4, app-tour.webm, app-tour-poster.webp
+## horse-xray.webp, dog-xray.webp
 
-A screen recording of VetMock itself (the real app, a phone-sized browser window, 7-8 Oct
-2026): the home page, one practice question, its answer and explanation. Our own work.
+Stills of the two skulls the page draws from its own 3D models, made by
+`npm run landing:pictures` with the page's renderer, at the pose each one turns from.
+
+- Horse: Edinburgh University skull from a CT scan, the Atlas model
+  `equine-skull-edinburgh`. Source, licence and changes: `/atlas/ATTRIBUTION.md`.
+- Dog: NIH 3D, 3DPX-000282, from a CT scan, the Atlas model `canine-skull-nih282`,
+  public domain (CC0 1.0).
+
+## app-*-light.webp, app-*-dark.webp
+
+Five screens of VetMock itself on a phone, made by `npm run landing:pictures` from a local
+build with a modelled student. The numbers in them belong to nobody. Our own work.

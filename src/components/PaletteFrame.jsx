@@ -11,6 +11,7 @@
 // ============================================================
 
 import { useContext, useLayoutEffect, useRef, useState } from 'react';
+import NavIcon from './NavIcon.jsx';
 import { PaletteShellContext } from './PaletteShell.jsx';
 import { pointerLauncher, setSheetOrigin } from '../hooks/useModalFocus.js';
 import {
@@ -74,13 +75,10 @@ export default function PaletteFrame({ onClose, failed = false, onRetry }) {
   // Keys are handled on a wrapper that draws no box of its own (display: contents).
   return (
     <div ref={bodyRef} className="vmx-palette-frame-body" onKeyDown={onKeyDown} style={{ display: 'contents' }}>
-        <div className="vmx-omni-topbar" aria-hidden="true" />
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: 12, padding: '16px 20px',
-          borderBottom: '1px solid var(--clr-border)',
-        }}>
-          <span className="vmx-omni-spark" aria-hidden="true" style={{ fontSize: 18, color: 'var(--clr-sage-text)' }}>✦</span>
+        <div className="vmx-omni-bar">
+          <span className="vmx-omni-bar-icon" aria-hidden="true"><NavIcon name="search" size={20} /></span>
           <input
+            className="vmx-omni-input"
             ref={inputRef}
             type="text"
             value={text}
@@ -91,13 +89,10 @@ export default function PaletteFrame({ onClose, failed = false, onRetry }) {
             role="combobox"
             aria-autocomplete="list"
             aria-expanded="false"
-            style={{
-              all: 'unset', flex: 1, fontSize: 16, color: 'var(--clr-ink)',
-              fontFamily: 'inherit', minWidth: 0, textOverflow: 'ellipsis',
-            }}
             autoComplete="off"
             spellCheck="false"
           />
+          <button type="button" className="vmx-omni-tool" aria-label="ปิดการค้นหา" onClick={close}><NavIcon name="close" size={20} /></button>
         </div>
         {failed ? (
           <div role="alert" style={{ padding: '16px 20px', display: 'grid', gap: 12 }}>

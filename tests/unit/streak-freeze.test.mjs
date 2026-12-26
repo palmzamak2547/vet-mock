@@ -14,7 +14,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { updateStreak, bangkokDayNumber } from '../../src/hooks/utils.js';
+import { streakRecord, streakShown, updateStreak, bangkokDayNumber } from '../../src/hooks/utils.js';
 
 const DAY = 86400000;
 // Bangkok midnights, the days updateStreak counts in, so the cases hold in any zone.
@@ -51,7 +51,25 @@ test('HomeView defers to the saved streak', () => {
   const SRC = readFileSync(new URL('../../src/views/HomeView.jsx', import.meta.url), 'utf8');
   assert.match(
     SRC,
-    /if \(streakData\?\.lastDate\) streak = streakShown\(streakData\)/,
+    /const streak = streakShown\(streakData, Date\.now\(\), history\);/,
     'HomeView is computing its own streak again — it will contradict the freeze toast',
   );
+});
+
+// The screens count the days in the history when no record is saved (streakShown), and a finished set counted from
+// nothing: "2 วันต่อเนื่อง" on Home, then "วันนี้เป็นวันที่ 1" on the results, and the two were gone.
+test('with no record saved, a finished set counts on from the run the screens show', () => {
+  const now = Date.parse('2026-12-23T03:00:00Z');
+  const day = 86_400_000;
+  const history = [now - day, now - day - 60_000, now - 2 * day].map((date, i) => ({ date, subject: 's', questionId: i }));
+  const finish = (data, rows) => { const from = streakRecord(data, rows, now); return updateStreak(from.lastDate, from.streak, from.freezeUsedAt, now); };
+  assert.equal(streakShown({}, now, history), 2);
+  assert.equal(finish({}, history).streak, 3);
+  assert.equal(streakShown(finish({}, history), now, history), 3);
+  // An earlier set today already counts today, once.
+  assert.equal(finish({}, [...history, { date: now - 3_600_000, subject: 's', questionId: 9 }]).streak, 3);
+  // A run that ended, a first answer ever, and a saved record are as they were.
+  assert.equal(finish({}, [{ date: now - 5 * day }]).streak, 1);
+  assert.equal(finish(undefined, []).streak, 1);
+  assert.equal(finish({ streak: 9, lastDate: now - day, freezeUsedAt: null }, history).streak, 10);
 });

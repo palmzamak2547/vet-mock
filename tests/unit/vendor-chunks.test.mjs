@@ -10,8 +10,8 @@
 // who never opens a PDF downloaded and compiled all of it.
 //
 // The rules now keep `vendor` to a short allowlist. The PDF reader and
-// pdf-lib's fonts get chunks of their own, the DICOM decoders stay with
-// Cornerstone, and any other package is left to Rollup, which places it
+// pdf-lib's fonts get chunks of their own, the DICOM decoders are in the film
+// reader's worker (film-worker.js) and in no chunk, and any other package is left to Rollup, which places it
 // beside the code that imports it.
 //
 // pdf.js used to arrive with that idle chunk, so opening a PDF never had to
@@ -68,8 +68,8 @@ test('the shared vendor chunk is a short allowlist of packages the idle loaders 
 });
 
 test('a package without a rule is left to Rollup instead of joining the shared chunk', () => {
-  // These all sat in the 666 KB chunk. Cornerstone imports them statically,
-  // so Rollup pulls them into vendor-cornerstone; LIFF gets its own chunk.
+  // These all sat in the 666 KB chunk. LIFF gets its own chunk; the DICOM
+  // packages are reached from the film reader's worker alone (open-film.test.mjs).
   for (const id of [
     'pako/dist/pako.esm.mjs',
     'seedrandom/index.js',
@@ -81,33 +81,19 @@ test('a package without a rule is left to Rollup instead of joining the shared c
     'd3-array/src/index.js',
     '@line/liff/dist/lib/index.js',
     'whatwg-fetch/fetch.js',
+    'dicom-parser/dist/dicomParser.min.js',
     'some-future-package/index.js',
   ]) assert.equal(chunkOf(id), undefined, id);
-});
-
-test('the lossless JPEG decoder stays inside the Cornerstone chunk that loads it', () => {
-  // Cornerstone imports it with import(); on its own it would become a chunk
-  // fetched in the middle of decoding an image.
-  assert.equal(chunkOf('jpeg-lossless-decoder-js/release/lossless.js'), 'vendor-cornerstone');
 });
 
 test('the existing chunk rules are unchanged', () => {
   assert.equal(chunkOf('react/index.js'), 'vendor-react');
   assert.equal(chunkOf('react-dom/client.js'), 'vendor-react');
   assert.equal(chunkOf('scheduler/index.js'), 'vendor-react');
-  assert.equal(chunkOf('lucide-react/dist/esm/lucide-react.js'), 'vendor-icons');
   assert.equal(chunkOf('three/build/three.module.js'), 'vendor-atlas');
   assert.equal(chunkOf('valibot/dist/index.js'), 'vendor-validation');
   assert.equal(chunkOf('@supabase/supabase-js/dist/index.mjs'), 'vendor-supabase');
   assert.equal(chunkOf('@supabase/phoenix/priv/static/phoenix.mjs'), 'vendor-supabase');
-  for (const id of [
-    '@cornerstonejs/core/dist/esm/index.js',
-    '@cornerstonejs/dicom-image-loader/dist/esm/index.js',
-    '@kitware/vtk.js/index.js',
-    'dicom-parser/dist/dicomParser.min.js',
-    'gl-matrix/esm/index.js',
-    'comlink/dist/esm/comlink.mjs',
-  ]) assert.equal(chunkOf(id), 'vendor-cornerstone', id);
   assert.equal(manualChunks('C:/work/vet-mock/src/data/questions-com3.js'), 'data-q-com3');
   assert.equal(manualChunks('C:/work/vet-mock/src/views/HomeView.jsx'), undefined);
 });
@@ -124,7 +110,7 @@ test('the text helpers share one chunk in the first load, off the React chunk th
 
 function isolatedPdfLoader() {
   const source = readFileSync(new URL('../../src/lib/load-pdfjs.js', import.meta.url), 'utf8');
-  return source.replace('export async function', 'async function')
+  return source.replaceAll('export async function', 'async function').replaceAll('export function', 'function')
     .replaceAll('import.meta.url', '__metaUrl')
     .replaceAll('import(', '__import(');
 }
@@ -193,9 +179,76 @@ test('the library shelf warms pdf.js along with the reader while it sits idle', 
     window: { requestIdleCallback: (fn) => { fn(); return 1; }, cancelIdleCallback: () => {} },
     setTimeout,
     clearTimeout,
+    warmPdfjs: async () => { warmed.push('warmPdfjs'); throw new TypeError('offline'); },
     __import: async (specifier) => { warmed.push(specifier); throw new TypeError('offline'); },
   });
   vm.runInContext(code, context);
   await new Promise((resolve) => setImmediate(resolve));
-  assert.deepEqual([...warmed].sort(), ['./PdfAnnotateView.jsx', 'pdfjs-dist']);
+  assert.deepEqual([...warmed].sort(), ['./PdfAnnotateView.jsx', 'warmPdfjs']);
+});
+
+/** The loader's three functions over a fake pdf.js. */
+function pdfLoader(pdfjs, more = {}) {
+  const context = vm.createContext({
+    URL, ...more,
+    __import: async (specifier) => (specifier === 'pdfjs-dist' ? pdfjs : { default: '/assets/pdf.worker.min.mjs' }),
+  });
+  return vm.runInContext(`${isolatedPdfLoader()}\n;({ loadPdfjs, warmPdfjs, bootPdfjs })`, context);
+}
+
+test('warming fetches the worker\'s file too, to its last byte', async () => {
+  // 400 KB on the wire: until 5.361.0 it came after the document's first
+  // bytes, on the same line, and page one waited for both.
+  const asked = [];
+  let read = false;
+  const { warmPdfjs } = pdfLoader({ GlobalWorkerOptions: {} }, {
+    fetch: async (url) => { asked.push(url); return { blob: async () => { read = true; } }; },
+  });
+  await warmPdfjs();
+  assert.deepEqual(asked, ['/assets/pdf.worker.min.mjs']);
+  assert.equal(read, true, 'a body nobody reads is not kept');
+});
+
+test('the worker starts with the open and ends with its document, or with an open no document came of', async () => {
+  const workers = [];
+  const given = [];
+  const pdfjs = {
+    GlobalWorkerOptions: {},
+    PDFWorker: class { constructor() { this.ended = 0; workers.push(this); } destroy() { this.ended += 1; } },
+    getDocument(source) {
+      given.push(source);
+      const task = { destroy: async () => { task.gone = true; } };
+      task.promise = new Promise((resolve, reject) => { task.fail = reject; });
+      return task;
+    },
+  };
+  const { bootPdfjs } = pdfLoader(pdfjs);
+
+  const reader = bootPdfjs();
+  await reader.ready;
+  assert.equal(workers.length, 1, 'started before any document is handed over');
+  const task = reader.open(pdfjs, { data: 'x' });
+  assert.equal(given[0].worker, workers[0]);
+  assert.equal(given[0].data, 'x');
+  reader.drop();
+  assert.equal(workers[0].ended, 0, 'the document on screen keeps it');
+  await task.destroy();
+  assert.equal(task.gone, true);
+  assert.equal(workers[0].ended, 1);
+
+  const failed = bootPdfjs();
+  const broken = failed.open(await failed.ready, {});
+  broken.promise.catch(() => {});
+  broken.fail(new Error('not a PDF'));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(workers[1].ended, 1, 'a file pdf.js cannot read ends its worker');
+
+  const withdrawn = bootPdfjs();
+  await withdrawn.ready;
+  withdrawn.drop();
+  assert.equal(workers[2].ended, 1);
+  const early = bootPdfjs();
+  early.drop();
+  await early.ready;
+  assert.equal(workers.length, 3, 'withdrawn before pdf.js came: none is started');
 });

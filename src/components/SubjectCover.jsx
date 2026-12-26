@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { SUBJECT_COVERS } from '../data/subject-covers.js';
+import { COVER_SIZES, coverSrcSet } from '../lib/subject-cover-src.js';
 
 // The browser's own lazy loading starts every cover within a few screens: on
 // a first phone visit Home asked for 21 covers (1.4 MB) while two were on
@@ -10,7 +11,7 @@ const NEAR = '600px 0px';
 
 /** Decorative bookplate. The card retains its name and action if art fails. */
 export default function SubjectCover({ subjectId }) {
-  const [failedSrc, setFailedSrc] = useState(null);
+  const [failed, setFailed] = useState(null); // { src, small }: which cover failed, and whether its full file is still to try
   const plate = useRef(null);
   const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined');
   useEffect(() => {
@@ -24,6 +25,13 @@ export default function SubjectCover({ subjectId }) {
   // The aggregate is a study action, so it reuses the collection's open book.
   const cover = SUBJECT_COVERS[subjectId === 'all' ? 'senior-project' : subjectId];
   if (!cover) return null;
+  // A phone takes the 320 px copy (src/lib/subject-cover-src.js); src stays the
+  // full file for a browser without srcset, and when the copy fails.
+  // React sets the attributes in the order written, so sizes and srcset come
+  // before src and no browser starts the large file before it sees the choice.
+  // When the small copy fails, the full file may still be here: a phone that visited before has it saved offline.
+  const failure = failed?.src === cover.src ? failed : null;
+  const srcSet = failure ? null : coverSrcSet(cover.src);
 
   return (
     <span
@@ -34,15 +42,17 @@ export default function SubjectCover({ subjectId }) {
     >
       {near && (
         <img
+          loading="lazy"
+          decoding="async"
+          sizes={srcSet ? COVER_SIZES : undefined}
+          srcSet={srcSet || undefined}
           src={cover.src}
           alt=""
           width={512}
           height={512}
-          loading="lazy"
-          decoding="async"
           draggable="false"
-          style={failedSrc === cover.src ? { visibility: 'hidden' } : undefined}
-          onError={() => setFailedSrc(cover.src)}
+          style={failure && !failure.small ? { visibility: 'hidden' } : undefined}
+          onError={() => setFailed({ src: cover.src, small: Boolean(srcSet) })}
         />
       )}
     </span>

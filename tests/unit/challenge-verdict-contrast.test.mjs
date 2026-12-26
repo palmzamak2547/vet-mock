@@ -7,8 +7,7 @@
 // for win and lose, 2.5:1 in light mode for a tie. Text that size needs
 // 4.5:1. The rest of Results already uses the --clr-*-text tokens.
 //
-// The test reads the colour the kicker actually uses out of the JSX, resolves
-// it against styles.css, lays the box tint over the page and measures.
+// The test reads the colours out of styles.css, resolves them and measures.
 // ============================================================
 
 import test from 'node:test';
@@ -51,42 +50,28 @@ const ratio = (a, b) => {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 };
-const over = (tint, base, alpha) => tint.map((c, i) => c * alpha + base[i] * (1 - alpha));
+// 5.367.0: the box is a plain card with two bars, and only its heading takes the colour of the verdict.
+const headingColour = (verdict) => css.match(new RegExp(`\\.vmx-res-duel\\.is-${verdict} h3 \\{ color: ([^;]+); \\}`))?.[1];
 
-// The verdictMeta entry for one verdict, as an object of its string fields.
-function verdictEntry(verdict) {
-  const at = results.indexOf('const verdictMeta = {');
-  assert.ok(at >= 0, 'the challenge box no longer builds verdictMeta');
-  const line = results.slice(at).match(new RegExp(`\\n\\s+${verdict}:\\s+\\{([^\\n]+)\\},?\\n`));
-  assert.ok(line, `verdictMeta has no ${verdict} entry`);
-  return Object.fromEntries([...line[1].matchAll(/(\w+): '([^']+)'/g)].map((m) => [m[1], m[2]]));
-}
-
-test('B43: the challenge kicker reads at 4.5:1 for every verdict, in light and dark', () => {
-  const kicker = results.match(/className="vmx-kicker" style=\{\{ color: verdictMeta\.(\w+), marginBottom: 6 \}\}>\s*\n\s*ผลการท้า/);
-  assert.ok(kicker, 'the challenge kicker no longer takes its colour from verdictMeta');
-  const field = kicker[1];
+test('B43: the challenge heading reads at 4.5:1 for every verdict, in light and dark', () => {
+  assert.match(results, /<section className=\{`vmx-res-duel is-\$\{verdict\}`\}/);
+  assert.match(css, /\.vmx-res-duel \{[^}]*background: var\(--clr-surface\);/);
   for (const verdict of ['win', 'lose', 'tie']) {
-    const entry = verdictEntry(verdict);
-    const text = entry[field];
-    const tint = entry.tint ?? entry.color;
-    assert.ok(text && tint, `${verdict}: no text or tint colour`);
+    const text = headingColour(verdict);
+    assert.match(String(text), /^var\(--clr-[\w-]+-text\)$/, `${verdict}: a theme token, not a fixed hex`);
     for (const [theme, tokens] of [['light', LIGHT], ['dark', DARK]]) {
-      for (const base of ['--clr-bg', '--clr-surface']) {
-        // The strongest corner of the gradient is a 12% tint.
-        const bg = over(rgbOf(tint, tokens), rgbOf(`var(${base})`, tokens), 0.12);
-        const r = ratio(rgbOf(text, tokens), bg);
-        assert.ok(r >= 4.5, `${verdict} ${theme} on ${base}: ${text} is ${r.toFixed(2)}:1`);
-      }
+      const r = ratio(rgbOf(text, tokens), rgbOf('var(--clr-surface)', tokens));
+      assert.ok(r >= 4.5, `${verdict} ${theme}: ${text} is ${r.toFixed(2)}:1`);
     }
   }
 });
 
-test('B43: the verdict colours are theme tokens, not fixed hex', () => {
-  for (const verdict of ['win', 'lose', 'tie']) {
-    for (const [key, value] of Object.entries(verdictEntry(verdict))) {
-      if (key === 'icon' || key === 'label' || key === 'copy') continue;
-      assert.match(value, /^var\(--clr-/, `${verdict}.${key} is ${value}`);
+test('every cell of the map reads at 4.5:1 on its own ground, in light and dark', () => {
+  for (const kind of ['correct', 'wrong', 'self']) {
+    const [, ground, text] = css.match(new RegExp(`\\.vmx-res-cell\\.is-${kind} \\{ background: ([^;]+); color: ([^;]+); \\}`)) || [];
+    for (const [theme, tokens] of [['light', LIGHT], ['dark', DARK]]) {
+      const r = ratio(rgbOf(text, tokens), rgbOf(ground, tokens));
+      assert.ok(r >= 4.5, `${kind} ${theme}: ${text} on ${ground} is ${r.toFixed(2)}:1`);
     }
   }
 });

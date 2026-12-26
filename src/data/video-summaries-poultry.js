@@ -1301,7 +1301,7 @@ export const VIDEO_SUMMARIES_POULTRY = {
 - ⛔ Lecturer "Aj. Kriengwich Limpavithayakul" — speaker is **พี่อู๋** (course coord)
 - ⛔ Specific cross-link to biosec L11 by L-number
 
-(Cross-ref VetMock Q1781-1784, Q1797 — vault-side cross-ref)`,
+(ข้อสอบที่เกี่ยวข้อง: ข้อ 1781-1784 และ 1797)`,
   },
   "MuvMzjceQa8": {
     videoId: "MuvMzjceQa8",

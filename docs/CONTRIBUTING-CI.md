@@ -29,8 +29,8 @@ What the hook runs by default: **the data step only**, the lints (about a minute
 **588 s** (9.8 min) on a warm tree on 16 Nov 2026: data 60 s with unit 418 s beside it, build 73,
 budget 1, dist 22, specs 75. Many worktrees push from one machine in the same hour, so a hook of seven
 minutes or more per push turns that machine into the queue for everything, and a push that outlasts ten
-minutes is cut off by the tools that run it. The unit suite is not lost: CI's `build` job runs the data
-lints and the unit suite on every push, a draft's included, so push as a draft first and mark it ready
+minutes is cut off by the tools that run it. The unit suite is not lost: CI runs the data lints (`build`)
+and the unit suite (`unit`, three runners) on every push, a draft's included, so push as a draft first and mark it ready
 when `build` is green: the browser runners no longer wait for it (23 Dec 2026).
 
 To run more before a push, ask for it:
@@ -55,11 +55,18 @@ The hook prints one line saying what it runs and how to run the whole gate.
 
 One workflow, `Smoke e2e` (`.github/workflows/smoke-e2e.yml`): `build` (the gate above) and `bundle` (the
 app, built once for every job that tests it) start together. When the bundle is ready: `changed specs`
-(your changed spec files on all four engines), then the e2e runners. Beside them: `unit (clock windows)`,
+(those of your changed spec files that fit in 100 seconds, new ones first, on all four engines), then the
+e2e runners, which run every file. Beside them: `unit (clock windows)`,
 `Annotation PostgreSQL`, VCA and Research R parity when their files changed. A new spec file needs no
 registration: `scripts/e2e-shards.mjs` puts every spec on one runner of each engine, by measured time. A
+spec that needs the bundle with database settings calls `connectedOnly()` (`tests/e2e/lib/connected.js`) and
+is named in the workflow's connected step; the unit suite fails when it is not. A
 draft runs `build` only; mark it ready once it is done (GITFLOW.md, section 1). Every required check
 stays required: `build`, `smoke`, `Annotation PostgreSQL`, `VCA`, `Research R parity`.
+
+On main, a commit with the very files its pull request tested runs `build` and `first look` (two phones), goes
+live, and gets the whole suite behind it. So bring main in before you mark a pull request ready: a merge on top
+of a newer main is a tree nobody tested, and students wait the full run for it.
 
 A run marked **cancelled** because you pushed again is not a failure: read the newest run for the newest
 commit.
@@ -96,6 +103,8 @@ commit.
   use it: any other test that passes only on its retry fails its job. The list holds the reason and the
   date, and `tests/unit/e2e-unsteady.test.mjs` pins its length to a budget that only goes down. Fix an
   unsteady test at its cause (read its trace first); never raise a timeout without a measured cause.
+  What the page showed at each failed attempt is folded in the job's log, under "Only a listed test may
+  pass on its retry", so the cause can be read without downloading the artifact.
 
 ## 4. Files that two pull requests both touch
 

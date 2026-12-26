@@ -27,7 +27,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { shownName, shownPicture } from '../../src/lib/public-display.js';
+import { nameWords, shownName, shownPicture } from '../../src/lib/public-display.js';
 
 const { transformWithEsbuild } = await import('vite');
 const { leaveRule } = await import('../../src/lib/group-membership.js');
@@ -38,7 +38,7 @@ const h = (type, props, ...children) => ({ type, props: props || {}, children: c
 async function loadView(file, deps) {
   const src = readFileSync(resolve(process.cwd(), file), 'utf8');
   const name = src.match(/export default function (\w+)/)[1];
-  const body = src.replace(/^import[^\n]*\n/gm, '').replace('export default function ', 'function ');
+  const body = src.replace(/^import[^\n]*\n/gm, '').replace('export default function ', 'function ').replace(/^export (?=function |const )/gm, '');
   const { code } = await transformWithEsbuild(body, file, {
     loader: 'jsx', jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment',
   });
@@ -120,7 +120,8 @@ function mount(make, props) {
 const textOf = (node) => (node == null || typeof node === 'boolean' ? ''
   : typeof node !== 'object' ? String(node)
     : Array.isArray(node) ? node.map(textOf).join('')
-      : textOf(node.children));
+      : typeof node.type === 'function' ? textOf(node.type(node.props))
+        : textOf(node.children));
 function findAll(node, pred, out = []) {
   if (!node || typeof node !== 'object') return out;
   if (Array.isArray(node)) { for (const n of node) findAll(n, pred, out); return out; }
@@ -142,13 +143,15 @@ function deferred() {
 // ── Group detail ──────────────────────────────────────────────────────────
 const GROUP = { id: 'g-A', name: 'A study group', code: 'AAAAAA', openedBy: 'A' };
 const BOARD = [{ id: 'r1', user_id: 'A', profiles: { username: 'palm' }, mode: 'exam', subject: null, pct: 90, correct: 45, total: 50 }];
+const SUBJECTS = [{ id: 'com5', name: 'Companion V' }];
+const BoardRow = (await loadView('src/components/BoardRow.jsx', { nameWords, shownName, shownPicture, SUBJECTS }))({});
 const MEMBERS = [{ id: 'A', username: 'palm', role: 'admin' }, { id: 'M2', username: 'friend', role: 'member' }];
 
 async function detailView({ members, board, props = {}, deps = {} } = {}) {
   const calls = { members: 0, board: 0, left: [], deletedGroups: [], confirms: [] };
   const answer = (spec, fallback) => (typeof spec === 'function' ? spec() : Promise.resolve(spec ?? fallback));
   const make = await loadView('src/views/GroupDetailView.jsx', {
-    shownName, shownPicture,
+    shownName,
     getGroupMembers: () => { calls.members++; return answer(members, MEMBERS); },
     getGroupLeaderboard: () => { calls.board++; return answer(board, BOARD); },
     leaveGroup: async (groupId, userId) => { calls.left.push([groupId, userId]); },
@@ -156,7 +159,7 @@ async function detailView({ members, board, props = {}, deps = {} } = {}) {
     leaveRule,
     qualifiesForLeaderboard: () => true,
     copyText: async () => ({ ok: true }),
-    SUBJECTS: [{ id: 'com5', name: 'Companion V' }],
+    BoardRow,
     confirmDialog: async (opts) => { calls.confirms.push(opts); return true; },
     alertDialog: () => {},
     thaiError: (e, fallback) => e?.message || fallback,
@@ -183,7 +186,7 @@ test('PF-20: the tab on screen paints when ITS request lands, not the slowest hi
   assert.equal(panel(view.tree, 'loading'), null, 'the board must not wait behind the members list');
   assert.match(textOf(view.tree), /palm/, 'the board row is on screen');
   assert.match(textOf(view.tree), /90%/);
-  openTab(view, '👤 สมาชิก');
+  openTab(view, 'สมาชิก');
   assert.ok(panel(view.tree, 'loading'), 'the members tab is still loading, and says so');
   slowMembers.resolve(MEMBERS);
   await view.settle();
@@ -198,7 +201,7 @@ test('PF-20: a failed hidden section leaves the tab on screen and says so; its o
   });
   assert.match(textOf(view.tree), /90%/, 'the board that loaded stays on screen');
   assert.match(textOf(view.tree), /บางส่วนของกลุ่มโหลดไม่สำเร็จ/, 'a hidden failure is announced');
-  openTab(view, '👤 สมาชิก');
+  openTab(view, 'สมาชิก');
   const error = panel(view.tree, 'error');
   assert.ok(error, 'the members tab must not pass off a failed load as an empty group');
   assert.equal(findAll(view.tree, (n) => n.props.className === 'vmx-dash-card').length, 0);
@@ -222,7 +225,7 @@ test('PF-20: a failed board is an error, not "nobody has scored yet"', async () 
 test('PF-20: tab switching still works, and the shared-questions tab is gone', async () => {
   const { view } = await detailView();
   assert.equal(tabButton(view.tree, 'ข้อที่แชร์'), null, 'no tab for a share action the app never had');
-  openTab(view, '👤 สมาชิก');
+  openTab(view, 'สมาชิก');
   assert.match(onScreen(view.tree), /friend/);
   openTab(view, 'อันดับคะแนน');
   assert.match(textOf(view.tree), /90%/);
@@ -365,7 +368,7 @@ test('DA-01: a create still out when the account switches is not added to B\'s l
 
 test('DA-01: a group opened from the list remembers which account opened it', async () => {
   const { view, calls } = await groupsView();
-  find(view.tree, (n) => n.type === 'button' && textOf(n) === 'เปิด →').props.onClick();
+  find(view.tree, (n) => n.type === 'button' && textOf(n) === 'เปิด').props.onClick();
   assert.equal(calls.opened[0].id, 'g-A');
   assert.equal(calls.opened[0].openedBy, 'A');
 });

@@ -62,7 +62,7 @@ const EFFECTS = body.filter((node) => node.type === 'ExpressionStatement' && nod
   .map(({ expression: call }) => ({ factory: sourceOf(call.arguments[0]), deps: sourceOf(call.arguments[1]) }))
   // The only effect this is about: the one that fetches the other years.
   .filter((e) => e.factory.includes('loadAllYears'));
-const CURRENT_Q = sourceOf(initializer('currentQ'));
+const CURRENT_Q = sourceOf(initializer('bankQ'));
 const APP_LOADER = APP.match(/const loadAllYears = useCallback\(([\s\S]*?), \[\]\);/)?.[1] ?? null;
 
 const same = (a, b) => a.length === b.length && a.every((x, i) => Object.is(x, b[i]));

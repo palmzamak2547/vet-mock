@@ -53,7 +53,6 @@ export function libraryDocEntry(doc) {
       payload: doc,
       label: doc.title,
       hint,
-      icon: meta?.icon || '📄',
       kw: [subjectName, meta?.name_en, meta?.code, doc.subject, doc.description, 'library เอกสาร คลัง ชีท สไลด์']
         .filter(Boolean).join(' '),
     }),
@@ -70,7 +69,6 @@ export function drugEntry(drug) {
     payload: { id: drug.id },
     label: drug.generic,
     hint: [drug.category, drug.indication].filter(Boolean).join(', '),
-    icon: '💊',
     kw: [drug.generic, drug.brand, drug.category, drug.indication, 'drug dose ยา ขนาดยา']
       .filter(Boolean).join(' '),
   });
@@ -80,7 +78,6 @@ export const OMNI_SOURCES = [
   {
     id: 'library',
     label: 'คลังเอกสาร',
-    icon: '📚',
     async load() {
       if (cache.has('library')) return cache.get('library');
       const epoch = cacheEpoch;
@@ -97,7 +94,6 @@ export const OMNI_SOURCES = [
   {
     id: 'drugs',
     label: 'ขนาดยา',
-    icon: '💊',
     async load() {
       if (cache.has('drugs')) return cache.get('drugs');
       const { VET_DRUGS } = await import('../data/vet-drug-database.js');

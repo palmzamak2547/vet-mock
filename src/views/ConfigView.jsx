@@ -9,8 +9,8 @@ import { SEMESTER } from '../data/schedule.js';
 import { EXAM_SCOPE_LABELS, examScopeForPhase } from '../lib/question-prediction.js';
 import BackBar from '../components/BackBar.jsx';
 import LadderStrip from '../components/LadderStrip.jsx';
-import { wholeSetTime, wholeSetTimeLabel } from '../hooks/utils.js';
-import NavIcon from '../components/NavIcon.jsx';
+import { wholeSetTime, wholeSetTimeLabel } from '../lib/set-time.js';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import { hasMeasuredDifficulty } from '../lib/elo.js';
 import { loadQuestionDifficulty } from '../lib/question-difficulty.js';
 import { USER_CURATED_MODES } from '../lib/exam-pool.js';
@@ -171,10 +171,12 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
     [practiceMode, difficultyData, availablePool],
   );
 
+  // The count as it is asked for now, not as it was when the pool was counted: a tap between that render and
+  // this effect asked for 10 and got the whole pool (63 in Panic, CI, 23 Dec 2026).
   useEffect(() => {
     if (knownAvailableCount == null || knownAvailableCount < 1 || numQuestions <= knownAvailableCount) return;
-    questionCountRef.current = knownAvailableCount;
-    setNumQuestions(knownAvailableCount);
+    questionCountRef.current = Math.min(questionCountRef.current, knownAvailableCount);
+    setNumQuestions(questionCountRef.current);
   }, [knownAvailableCount, numQuestions, setNumQuestions]);
 
   const updateQuestionCount = (e) => {
@@ -213,13 +215,13 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
   // The phase comes from the app's one phase selector; this page only names it.
   const phaseScope = examScopeForPhase(selectedPhase);
   const scopeLabel = phaseScope ? EXAM_SCOPE_LABELS[phaseScope] : 'ทั้งเทอม';
-  const contextLine = practiceMode === 'bookmarks' ? '🔖 Bookmark — เฉพาะข้อที่บันทึก'
-    : practiceMode === 'weak' ? 'Weak Spots — ข้อที่ผิดบ่อย'
-    : practiceMode === 'wrong' ? 'ทบทวนข้อที่ตอบผิด — เรียงตามความถี่ (ผิดบ่อยขึ้นก่อน)'
-    : practiceMode === 'current-scope' ? `ตามสไลด์ปัจจุบัน — ${scopeLabel}, เฉลยตรวจแล้ว ตรง ${SEMESTER.id}`
-    : practiceMode === 'predicted' ? `ชุดหลักฐานตรงกัน — ${scopeLabel}, หลักฐานอย่างน้อย 2 ทาง`
-    : topicMeta ? `${subjMeta?.icon} ${subjMeta?.name} → ${topicMeta.icon} ${topicMeta.label}`
-    : `${subjMeta?.icon} ${subjMeta?.name}`;
+  const contextLine = practiceMode === 'bookmarks' ? 'เฉพาะข้อที่บันทึกไว้'
+    : practiceMode === 'weak' ? 'ข้อที่ผิดบ่อย'
+    : practiceMode === 'wrong' ? 'ข้อที่ตอบผิด เรียงจากผิดบ่อยที่สุด'
+    : practiceMode === 'current-scope' ? `ตามสไลด์ปัจจุบัน, ${scopeLabel}, เฉลยตรวจแล้ว ตรง ${SEMESTER.id}`
+    : practiceMode === 'predicted' ? `ชุดหลักฐานตรงกัน, ${scopeLabel}, หลักฐานอย่างน้อย 2 ทาง`
+    : topicMeta ? `${subjMeta?.name || ''} → ${topicMeta.label}`
+    : subjMeta?.name || '';
 
   // ── The ladder ────────────────────────────────────────────────────────
   // Read, not stored: the rung is whatever the mode and the clock say. The
@@ -408,7 +410,7 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
   const actionsRow = (
     <div className="vmx-btn-row is-bar">
       <button className="vmx-btn vmx-btn-ghost vmx-config-back" onClick={onBack || goHome}>
-        ← {subject && subject !== 'all' ? 'เลือกหัวข้อ' : 'หน้าแรก'}
+        <Way to="back" /> {subject && subject !== 'all' ? 'เลือกหัวข้อ' : 'หน้าแรก'}
       </button>
       <button
         ref={startRef}
@@ -421,7 +423,7 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
           ...(gentle ? { gentle: true } : {}),
         })}
       >
-        {isExamMode ? 'เริ่มสอบ' : 'เริ่มฝึก'}{knownAvailableCount ? ` ${servedCount.toLocaleString()} ข้อ` : ''} →
+        {isExamMode ? 'เริ่มสอบ' : 'เริ่มฝึก'}{knownAvailableCount ? ` ${servedCount.toLocaleString()} ข้อ` : ''} <Way />
       </button>
     </div>
   );
@@ -430,7 +432,7 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
     <>
       <BackBar onBack={onBack || goHome} label={subject && subject !== 'all' ? 'เลือกหัวข้อ' : 'หน้าแรก'} />
       <div className="vmx-hero vmx-config-hero">
-        <h1>ตั้งค่า <em>{isExamMode ? 'โหมดสอบ' : 'การฝึก'}</em></h1>
+        <h1>ตั้งค่า<em>{isExamMode ? 'โหมดสอบ' : 'การฝึก'}</em></h1>
         <p>{contextLine}</p>
       </div>
 
@@ -448,9 +450,8 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
         }}>
           <div style={{
             fontSize: 14,
-            fontFamily: 'var(--vmx-mono)',
+            fontFamily: 'var(--vmx-sans)',
             color: 'var(--clr-sage-text)',
-            textTransform: 'uppercase',
             letterSpacing: '0.08em',
             marginBottom: 8,
             fontWeight: 700,

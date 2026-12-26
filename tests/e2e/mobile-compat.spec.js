@@ -395,7 +395,7 @@ test.describe('whole-app mobile compatibility', () => {
     await recordStage(page, testInfo, failures, 'active-question');
 
     await answerCurrentQuestion(page);
-    await page.getByRole('button', { name: 'ข้อถัดไป →', exact: true }).click();
+    await page.getByRole('button', { name: 'ข้อถัดไป', exact: true }).click();
     await page.locator('.vmx-btn-row .vmx-btn-primary').last().click();
     const submitDialog = page.locator('.vmx-modal[role="dialog"]');
     await submitDialog.waitFor({ state: 'visible' });
@@ -467,8 +467,8 @@ test.describe('whole-app mobile compatibility', () => {
 
     await gotoSurface(page, '/app/tools/image-occlusion');
     await waitForSurface(page);
-    await page.getByRole('button', { name: /เลือก.*รูป.*สร้าง deck/ }).click();
-    await page.getByRole('dialog', { name: 'แก้ไข Image Occlusion deck' }).waitFor({ state: 'visible', timeout: 20_000 });
+    await page.getByRole('button', { name: 'เลือกรูป', exact: true }).click();
+    await page.getByRole('dialog', { name: 'แฟลชการ์ดปิดภาพ' }).waitFor({ state: 'visible', timeout: 20_000 });
     await recordStage(page, testInfo, failures, 'image-occlusion-editor');
 
     await gotoSurface(page, '/?e2e-fresh=1');

@@ -4,11 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { subjectCardCopy, topicPrimaryLabel, previewYearSubtitle, NO_CONTENT_TEXT } from '../../src/lib/empty-state-copy.js';
 
-const base = { qbLoading: false, count: 0, hasNotes: false, docs: 0, docsChecked: true, outOfPhase: false };
+const base = { count: 0, hasNotes: false, docs: 0, docsChecked: true, outOfPhase: false };
 
 test('a subject card says "no content" only when the shelf is known to be empty too', () => {
   assert.equal(subjectCardCopy(base).text, NO_CONTENT_TEXT);
-  assert.equal(subjectCardCopy({ ...base, qbLoading: true }).kind, 'loading');
   assert.notEqual(subjectCardCopy({ ...base, docs: null, docsChecked: false }).text, NO_CONTENT_TEXT);
   assert.notEqual(subjectCardCopy({ ...base, docs: null, docsChecked: true }).text, NO_CONTENT_TEXT);
   assert.notEqual(subjectCardCopy({ ...base, docs: 3 }).text, NO_CONTENT_TEXT);
@@ -18,7 +17,7 @@ test('a subject card says "no content" only when the shelf is known to be empty 
 });
 
 test('the card tooltip says "no content" only in the same case', () => {
-  for (const o of [{ docs: null, docsChecked: false }, { docs: null }, { docs: 2 }, { hasNotes: true }, { count: 4 }, { outOfPhase: true }, { qbLoading: true }]) {
+  for (const o of [{ docs: null, docsChecked: false }, { docs: null }, { docs: 2 }, { hasNotes: true }, { count: 4 }, { outOfPhase: true }]) {
     assert.ok(!subjectCardCopy({ ...base, ...o }).title.includes('ยังไม่มีเนื้อหา'), JSON.stringify(o));
   }
   assert.ok(subjectCardCopy(base).title.includes('ยังไม่มีเนื้อหา'));

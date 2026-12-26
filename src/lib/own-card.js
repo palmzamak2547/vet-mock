@@ -8,7 +8,7 @@ import { cardAllowance, cardFace, shownPhoto, wearable } from './card-style.js';
 
 export function ownCard({ card, user = null, profile = null, history = [], srCards = {}, streakData = null, selectedYear = null, theme = 'light', now = Date.now(), ownPicture = null } = {}) {
   const rows = Array.isArray(history) ? history : [];
-  const streak = streakShown(streakData, now);
+  const streak = streakShown(streakData, now, rows);
   const allowance = cardAllowance({ history: rows, srCards: srCards || {}, currentStreak: streak });
   const worn = wearable(card, allowance);
   const year = Number(selectedYear);

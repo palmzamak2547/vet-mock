@@ -1,47 +1,22 @@
+import BackBar from '../components/BackBar.jsx';
 import Mochi from '../components/Mochi.jsx';
-import { shownName, shownPicture } from '../lib/public-display.js';
+import { shownName } from '../lib/public-display.js';
 import BoardPresenceNotice from '../components/BoardPresenceNotice.jsx';
+import BoardRow from '../components/BoardRow.jsx';
 import { useState, useEffect, useRef } from 'react';
 import { getGroupMembers, getGroupLeaderboard, leaveGroup, deleteGroup } from '../lib/api.js';
 import { leaveRule } from '../lib/group-membership.js';
 import { qualifiesForLeaderboard } from '../lib/leaderboard-gate.js';
 import { copyText } from '../lib/clipboard.js';
-import { SUBJECTS } from '../data/questions.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
 import { thaiError } from '../lib/errors.js';
 import StatePanel from '../components/StatePanel.jsx';
 import MemberCards from '../components/MemberCards.jsx';
 import { usePictures } from '../components/ProfilePicture.jsx';
-import { reportPicture, forgetPictureUrl, PICTURE_WORDS } from '../lib/profile-picture.js';
-
-// "รายงานรูปนี้" under another member's own picture. A picture several members
-// report is hidden from everyone but its owner, who is told on their profile.
-function ReportPicture({ ownerId, name }) {
-  const [note, setNote] = useState('');
-  const [busy, setBusy] = useState(false);
-  const report = async () => {
-    const yes = await confirmDialog({
-      title: 'รายงานรูปนี้',
-      body: `รายงานรูปของ ${name} ว่าไม่เหมาะสม เมื่อมีเพื่อนรายงานรูปเดียวกันหลายคน รูปจะถูกซ่อน และผู้ดูแล VetMock จะเห็นรายการนี้`,
-      confirmLabel: 'รายงาน',
-      tone: 'danger',
-    });
-    if (!yes) return;
-    setBusy(true);
-    const done = await reportPicture(ownerId);
-    setBusy(false);
-    setNote(done.ok ? PICTURE_WORDS.reported : PICTURE_WORDS[done.problem === 'offline' ? 'offline' : 'report_failed']);
-  };
-  return (
-    <div style={{ marginTop: 8 }}>
-      {note ? (
-        <p role="status" style={{ fontSize: 14, margin: 0, color: 'var(--clr-ink-soft)' }}>{note}</p>
-      ) : (
-        <button type="button" className="vmx-hub-link" style={{ fontSize: 14 }} disabled={busy} onClick={report}>รายงานรูปนี้</button>
-      )}
-    </div>
-  );
-}
+import ReportPicture from '../components/ReportPicture.jsx';
+import { forgetPictureUrl, PICTURE_WORDS } from '../lib/profile-picture.js';
+import Caution from '../components/Caution.jsx';
+import { Way } from '../components/NavIcon.jsx';
 
 // A group page is two independent requests, one per tab. (A third tab for
 // shared questions was removed: the app never had a way to share one.)
@@ -93,7 +68,7 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
       };
       return request[key](group.id).then(
         (rows) => settle(() => show[key](rows)),
-        (err) => settle(() => setFailed((f) => ({ ...f, [key]: thaiError(err, 'โหลดข้อมูลกลุ่มไม่สำเร็จ') }))),
+        (err) => settle(() => setFailed((f) => ({ ...f, [key]: thaiError(err, 'ระบบขัดข้องชั่วคราว ลองใหม่อีกครั้ง') }))),
       );
     }));
   };
@@ -113,6 +88,7 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
     return () => { for (const key of SECTIONS) latest.current[key] += 1; };
   }, [group.id, user.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const membersKnown = !pending.members && !failed.members;
   const status = pending[tab] ? 'loading' : failed[tab] ? 'error' : 'ready';
   // The tab on screen speaks for itself; this is for a failure out of sight.
   const hiddenFailure = status !== 'error' && SECTIONS.some((key) => key !== tab && failed[key]);
@@ -157,26 +133,27 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
 
   return (
     <>
+      <BackBar onBack={goBack} label="กลุ่มทั้งหมด" mochi={false} />
       <div className="vmx-hero">
         <Mochi state="hearts" size={44} slot="page-intro" className="vmx-hero-mochi" />
-        <h1><em>{group.name}</em></h1>
+        <h1><em translate="no" style={{ whiteSpace: 'normal' }}>{group.name}</em></h1>
         <p>
           รหัสกลุ่ม <strong style={{ color: 'var(--clr-gold-text)', fontFamily: 'var(--vmx-mono)' }}>{group.code}</strong>
           {', '}<button type="button" className="vmx-footer-link" onClick={copyCode} style={{ border: 0, background: 'transparent', padding: 0, color: 'inherit', font: 'inherit', textDecoration: 'underline' }}>คัดลอก</button>
-          {', '}สมาชิก {members.length} คน
+          {membersKnown && `, สมาชิก ${members.length} คน`}
         </p>
       </div>
 
       <div className="vmx-nav" style={{ marginBottom: 24 }}>
         <button className={`vmx-nav-btn ${tab === 'leaderboard' ? 'active' : ''}`} onClick={() => setTab('leaderboard')}>อันดับคะแนน</button>
-        <button className={`vmx-nav-btn ${tab === 'members' ? 'active' : ''}`} onClick={() => setTab('members')}>👤 สมาชิก ({members.length})</button>
+        <button className={`vmx-nav-btn ${tab === 'members' ? 'active' : ''}`} onClick={() => setTab('members')}>{membersKnown ? `สมาชิก (${members.length})` : 'สมาชิก'}</button>
       </div>
 
-      {actionError && <div style={{ padding: 12, borderRadius: 10, background: 'var(--clr-rose-soft)', marginBottom: 16, fontSize: 14 }}>⚠️ {actionError}</div>}
+      {actionError && <div style={{ padding: 12, borderRadius: 10, background: 'var(--clr-rose-soft)', marginBottom: 16, fontSize: 14 }}><Caution>{actionError}</Caution></div>}
 
       {hiddenFailure && (
         <div style={{ padding: 12, borderRadius: 10, background: 'var(--clr-gold-soft)', marginBottom: 16, fontSize: 14 }}>
-          ⚠️ บางส่วนของกลุ่มโหลดไม่สำเร็จ{' '}
+          <Caution>บางส่วนของกลุ่มโหลดไม่สำเร็จ</Caution>{' '}
           <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={retryFailed} style={{ marginInlineStart: 8 }}>ลองอีกครั้ง</button>
         </div>
       )}
@@ -191,30 +168,9 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
           </div>
           <BoardPresenceNotice user={user} rows={leaderboard} scope="group" onEdit={onEditIdentity} />
           {leaderboard.length === 0 ? (
-            <div className="vmx-empty">ยังไม่มีใครทำข้อสอบในกลุ่มนี้ — ลองเป็นคนแรกกันเถอะ 💪</div>
+            <div className="vmx-empty">ยังไม่มีใครในกลุ่มทำข้อสอบ ลองเป็นคนแรก</div>
           ) : (
-            leaderboard.map((r, idx) => (
-              <div key={r.id} className="vmx-review-item" style={{ background: idx === 0 ? 'rgba(184, 137, 64, 0.1)' : 'var(--clr-surface)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div style={{ width: 40, height: 40, borderRadius: '50%', background: idx < 3 ? 'var(--clr-gold)' : 'var(--clr-surface-2)', color: idx < 3 ? 'var(--clr-surface)' : 'var(--clr-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--vmx-display)', fontWeight: 700, fontSize: 18, flexShrink: 0 }}>
-                    {idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1}
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontFamily: 'var(--vmx-display)', fontWeight: 600, fontSize: 16 }}>
-                      {shownPicture(r.profiles?.avatar_emoji)} {shownName(r.profiles?.username, 'ไม่ระบุชื่อ')}
-                      {r.user_id === user.id && <span style={{ marginLeft: 8, fontSize: 14, color: 'var(--clr-sage-text)', fontStyle: 'italic' }}>(คุณ)</span>}
-                    </div>
-                    <div style={{ fontSize: 12, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)', marginTop: 2 }}>
-                      {r.mode === 'exam' ? 'สอบ' : 'ฝึก'}, {r.subject ? SUBJECTS.find((s) => s.id === r.subject)?.name : 'ทุกวิชา'}
-                    </div>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontFamily: 'var(--vmx-display)', fontWeight: 700, fontSize: 22, color: r.pct >= 80 ? 'var(--clr-right-text)' : r.pct >= 60 ? 'var(--clr-part-text)' : 'var(--clr-rose-text)' }}>{r.pct}%</div>
-                    <div style={{ fontSize: 11, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>{r.correct}/{r.total}</div>
-                  </div>
-                </div>
-              </div>
-            ))
+            leaderboard.map((r, idx) => <BoardRow key={r.id} row={r} index={idx} mine={r.user_id === user.id} />)
           )}
         </div>
       )}
@@ -235,7 +191,7 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
       )}
 
       <div className="vmx-btn-row" style={{ marginTop: 30 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goBack}>← กลับกลุ่มทั้งหมด</button>
+        <button className="vmx-btn vmx-btn-ghost" onClick={goBack}><Way to="back" /> กลับกลุ่มทั้งหมด</button>
       </div>
 
       {rule && (

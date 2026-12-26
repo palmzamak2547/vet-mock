@@ -48,7 +48,7 @@ function thaiLeftovers() {
   }
   for (const el of document.querySelectorAll('[aria-label],[title],[placeholder],[alt]')) {
     if (keeps(el)) continue;
-    for (const name of ['aria-label', 'title', 'placeholder', 'alt']) {
+    for (const name of ['aria-label', 'title', 'placeholder', 'alt', 'aria-valuetext']) {
       const value = el.getAttribute(name);
       if (value && THAI.test(value)) found.add(`@${name} ${value.slice(0, 120)}`);
     }
@@ -95,8 +95,9 @@ function wordsOutOfPlace() {
       if (keeps(left.parentElement) || keeps(right.parentElement)) continue;
       const a = glyph(left, left.nodeValue.length - 1);
       const b = glyph(right, 0);
-      // Drawn apart (another line, a chip's padding, a gap) is not run together.
-      if (!a.width || !b.width || Math.abs(a.top - b.top) > a.height / 2 || b.left - a.right > 2) continue;
+      // Drawn apart (another line, a chip's padding, a gap) is not run together; nor is the bar that floats over the
+      // page beside a line of it that happens to stand at the bar's height.
+      if (!a.width || !b.width || Math.abs(a.top - b.top) > a.height / 2 || Math.abs(b.left - a.right) > 2) continue;
       const word = left.nodeValue.match(/[A-Za-z]+$/)[0] + right.nodeValue.match(/^[A-Za-z]+/)[0];
       if (!/^(VetMock|VetWiki)$/.test(word)) found.add(`run together: ${left.nodeValue.trim().slice(-30)}|${right.nodeValue.trim().slice(0, 30)}`);
     }
@@ -123,6 +124,19 @@ function wordsOutOfPlace() {
     for (const [word] of n.nodeValue.matchAll(/[A-Za-z]*[a-z][A-Z][A-Za-z]*/g)) {
       if (!JOINED.test(word)) found.add(`glued: ${word}`);
     }
+  }
+  // A line put together from pieces, read as a person reads it: a number stuck to its unit ("0min"), a comma left
+  // over from a part that is empty, a year of the Buddhist era, one of a thing in the plural ("1 subjects").
+  const UNITS = 'days?|weeks?|hours?|mins?|minutes?|questions?|cards?|topics?|subjects?|courses?|files?|documents?|clips?|sets?|notes?|sessions?|points?|people|exams?|items?|boxes';
+  const ODD = [
+    ['number stuck to its unit', new RegExp(`\\d(?:${UNITS})\\b`)],
+    ['comma with nothing before it', /,\s*,|\(\s*,|^,\s/],
+    ['Buddhist year', /\b25[67]\d\b/],
+    ['one in the plural', /(?:^|[^\d.,/-])1 (?:days|weeks|hours|minutes|questions|cards|topics|subjects|courses|files|documents|clips|sets|notes|sessions|points|people|exams|items|boxes)\b/],
+  ];
+  for (const el of document.body.querySelectorAll('*')) {
+    if (!el.innerText || el.innerText.length > 240 || keeps(el) || el.querySelector('[lang],[translate="no"]')) continue;
+    for (const line of el.innerText.split('\n')) for (const [what, odd] of ODD) if (odd.test(line)) found.add(`${what}: ${line.trim().slice(0, 80)}`);
   }
   return [...found];
 }
@@ -184,6 +198,29 @@ for (const [view, path] of ROUTES) {
   });
 }
 
+// A count and its word are often drawn apart ("<b>12</b><small>ข้อ</small>"). Read alone, the word is the label of a
+// column: the page said "12 Question", "3 Day", "1 cards". The words come back when the page is Thai again.
+test('a word drawn apart from its number is read with it, and again when the number changes', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('vmx-lang', JSON.stringify('en')); } catch { /* the switch says so */ } });
+  await page.goto('/app/tools/cards');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await settle(page);
+  await page.evaluate(() => {
+    const box = document.createElement('section');
+    box.id = 'counts';
+    box.innerHTML = '<p>12<span>ข้อ</span></p><p><b>3</b> วัน</p><p><b>1</b><small>ใบ</small></p><p><b>05</b><i>นาที</i></p><p><b>1,204</b><small>หัวข้อ</small></p><p><b>รวม</b><i>ข้อ</i></p>';
+    document.querySelector('#main').append(box);
+  });
+  const rows = page.locator('#counts p');
+  await expect(rows).toHaveText(['12 questions', '3 days', '1 card', /^05\s?min$/, '1,204 topics', /^Overall\s?Question$/]);
+  await page.evaluate(() => {
+    document.querySelector('#counts p').firstChild.nodeValue = '1';
+    document.querySelectorAll('#counts b')[0].firstChild.nodeValue = '1';
+    document.querySelectorAll('#counts b')[1].firstChild.nodeValue = '2';
+  });
+  await expect(rows).toHaveText(['1 question', '1 day', '2 cards', /^05\s?min$/, '1,204 topics', /^Overall\s?Question$/]);
+});
+
 // The card around a question turns English; the question, its choices and its key stay as written.
 // Exotic 50053's last choice, หัวใจ, is also the interface's word for a life in the game.
 test('a question in the English interface reads exactly as the bank wrote it', async ({ page, context }, info) => {
@@ -215,7 +252,7 @@ test('a matching question in the English interface lists its answers as the bank
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   const rows = page.locator('.vmx-match-native-select');
   // The dropdown's own words read English once the page has been read.
-  await expect(rows.first().locator('option[value=""]')).toHaveText('— Choose an answer —', { timeout: LOADING_BUDGET_MS });
+  await expect(rows.first().locator('option[value=""]')).toHaveText('Choose an answer', { timeout: LOADING_BUDGET_MS });
   const listed = (await rows.first().locator('option:not([value=""])').allTextContents()).map((s) => s.trim()).sort();
   expect(listed).toEqual([...q.pairs.map((p) => p.right), ...q.distractors].sort());
   await expect(rows.first()).toHaveAttribute('aria-label', `Match item 1: ${q.pairs[0].left}`);
@@ -255,7 +292,7 @@ test('the page\'s own writes win over the English', async ({ page, context }, in
   });
   await frame();
   expect(await text('vmx-t-counted'), 'the Thai part went, and its English with it').toBe('2');
-  await page.locator('button.vmx-theme-btn[aria-expanded]').first().click();
+  await page.locator('.vmx-theme-wrap > button[aria-expanded]').click();
   await page.getByRole('button', { name: 'ไทย', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'th');
   expect(await text('vmx-t-typed'), 'what the student typed stays').toBe('Fish');
@@ -288,7 +325,7 @@ test('a two-tone heading reads as one sentence and keeps its accent', async ({ p
   const heading = page.locator('h1').filter({ has: page.locator('em') }).first();
   await expect(heading).toHaveText('Class and exam schedule');
   await expect(heading.locator('em')).toHaveText('schedule');
-  await page.locator('button.vmx-theme-btn[aria-expanded]').first().click();
+  await page.locator('.vmx-theme-wrap > button[aria-expanded]').click();
   await page.getByRole('button', { name: 'ไทย', exact: true }).click();
   await expect(heading).toHaveText('ตารางเรียนและสอบ');
   await expect(heading.locator('em')).toHaveText('เรียนและสอบ');
@@ -304,9 +341,9 @@ test('the bottom bar, the exam-period pill, Home\'s tiles and streak row show th
   await context.addInitScript(() => { try { localStorage.setItem('vmx-lang', JSON.stringify('en')); } catch { /* the visit says so */ } });
   // A clamped label loses whole lines. A one-line label ends in an ellipsis however little it overflows
   // ("Exam mode" lacked a pixel), so a copy drawn at its own width is measured against the room it has.
-  // The heatmap's day labels must end before its first column of cells, which is drawn over them.
+  // The heatmap's day labels stand in a narrow drawing of their own beside the map: a wider word is cut by its edge.
   const clipped = () => [
-    ...[...document.querySelectorAll('.vmx-bottom-nav-label, .vmx-context-pill, .vmx-context-label, .vmx-quick-tile-label, .vmx-streak-mini-text')]
+    ...[...document.querySelectorAll('.vmx-bottom-nav-label, .vmx-context-pill, .vmx-context-label, .vmx-quick-tile-label, .vmx-glance-run > span')]
       .filter((el) => {
         if (!el.getClientRects().length) return false;
         if (getComputedStyle(el).webkitLineClamp !== 'none') return el.scrollHeight > el.clientHeight + 1;
@@ -317,12 +354,9 @@ test('the bottom bar, the exam-period pill, Home\'s tiles and streak row show th
         copy.remove();
         return need > el.getBoundingClientRect().width + 0.5;
       }),
-    ...[...document.querySelectorAll('.vmx-heatmap-wrapper svg')].flatMap((svg) => {
-      const grid = Math.min(...[...svg.querySelectorAll('rect')].map((cell) => cell.getBoundingClientRect().left));
-      return [...svg.querySelectorAll('text')].filter((label) => {
-        const box = label.getBoundingClientRect();
-        return box.left < grid && box.right > grid + 0.5;
-      });
+    ...[...document.querySelectorAll('.vmx-heatmap-wrapper svg[aria-hidden]')].flatMap((svg) => {
+      const edge = svg.getBoundingClientRect().right;
+      return [...svg.querySelectorAll('text')].filter((label) => label.getBoundingClientRect().right > edge + 0.5);
     }),
   ].map((el) => el.textContent.trim());
   const cut = [];
@@ -346,7 +380,7 @@ test('the recap card is drawn again in English when the language switches', asyn
   const card = page.locator('.vmx-share-preview img');
   await expect(card).toHaveAttribute('alt', /^สรุป/, { timeout: LOADING_BUDGET_MS });
   await page.evaluate(() => window.__vmxCanvasThai.clear());
-  await page.locator('button.vmx-theme-btn[aria-expanded]').first().click();
+  await page.locator('.vmx-theme-wrap > button[aria-expanded]').click();
   await page.getByRole('button', { name: 'English', exact: true }).click();
   await expect(card).toHaveAttribute('alt', /^Exam period summary/, { timeout: LOADING_BUDGET_MS });
   await expect.poll(() => page.evaluate(thaiLeftovers)).toEqual([]);
@@ -366,7 +400,7 @@ test('English that cannot load leaves the page and the menu Thai, and a later pr
   // The translator and the dictionary, under any query.
   const english = /\/assets\/ui-(?:en|translate)-[^/?]+\.js(?:\?.*)?$/;
   await page.route(english, (route) => route.abort());
-  const openMenu = () => page.locator('button.vmx-theme-btn[aria-expanded]').first().click();
+  const openMenu = () => page.locator('.vmx-theme-wrap > button[aria-expanded]').click();
   await openMenu();
   await page.getByRole('button', { name: 'English', exact: true }).click();
   await openMenu();
@@ -388,7 +422,7 @@ test('switching to English and back gives the Thai page exactly as it was', asyn
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('th');
 
   // The theme menu's own button: the saved-questions button beside it shares the class.
-  const openMenu = () => page.locator('button.vmx-theme-btn[aria-expanded]').first().click();
+  const openMenu = () => page.locator('.vmx-theme-wrap > button[aria-expanded]').click();
   await openMenu();
   await page.getByRole('button', { name: 'English', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -399,4 +433,28 @@ test('switching to English and back gives the Thai page exactly as it was', asyn
   await page.getByRole('button', { name: 'ไทย', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'th');
   await expect.poll(() => page.evaluate(pageText)).toBe(thai);
+});
+
+// Words a student typed are theirs, also when they happen to be words the dictionary knows.
+test('in English, what a student wrote stays as it was written', async ({ page, context }) => {
+  test.setTimeout(90_000);
+  await context.addInitScript(seedStudent, { now: Date.parse(PINNED_NOW), studied: await studiedQuestions() });
+  await context.addInitScript((now) => {
+    try {
+      const put = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+      put('vmx-lang', 'en');
+      put('vmx-custom-q', [{ id: 60001, subject: 'epidemiology', year: 5, type: 'mcq', q: 'ทบทวน', options: ['แมว', 'สุนัข', 'ถูก', 'ผิด'], correct: 1, explain: 'เฉลย' }]);
+      put('vmx-pinboard', [{ id: 1, type: 'question', label: 'สรุป', payload: { id: 60001, subject: 'epidemiology', stem: 'หัวใจ' }, addedAt: now }]);
+      put('vmx-notes', { 60001: 'วันนี้' });
+      put('vmx-notebooks-v1', [{ id: 'nb1', title: 'ทบทวน', paper: 'lined', pages: 4, createdAt: now, updatedAt: now }]);
+    } catch { /* a page without storage */ }
+  }, Date.parse(PINNED_NOW));
+  const theirs = async (path, words) => {
+    await visit(page, path);
+    await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe('en');
+    for (const word of words) await expect(page.locator('main').getByText(word, { exact: true }).first(), `${path}: ${word}`).toBeVisible();
+  };
+  await theirs('/app/questions', ['ทบทวน']);
+  await theirs('/app/pinboard', ['สรุป', 'หัวใจ', 'วันนี้']);
+  await theirs('/app/tools/pdf', ['ทบทวน']);
 });

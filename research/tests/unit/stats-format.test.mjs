@@ -4,7 +4,7 @@
 // CI 1.43 to 3.12, numbers.json assoc). OWNER: stats role.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatP, formatNumber, formatCi } from '../../src/lib/stats/format.js';
+import { formatP, formatNumber, formatCi, formatCiRange } from '../../src/lib/stats/format.js';
 import dict from '../../src/i18n/stats.js';
 
 test('format: p-values', () => {
@@ -112,4 +112,13 @@ test('format: a value judged against a threshold keeps its side of it (below / a
   assert.equal(formatNumber(4.996, { kind: 'statistic', digits: 2, below: [5] }), '4.996');
   // Without thresholds nothing changes.
   assert.equal(formatNumber(4.996, { kind: 'statistic' }), '5.00');
+});
+
+test('a sentence that has given the estimate prints the interval alone', () => {
+  const rr = { value: 2.11, ci: [1.43, 3.12], kind: 'ratio' };
+  assert.equal(formatCiRange(rr, 'en'), '1.43 to 3.12');
+  assert.equal(formatCiRange(rr, 'th'), '1.43 ถึง 3.12');
+  assert.equal(formatCi(rr, 'en'), `2.11 (${formatCiRange(rr, 'en')})`);
+  assert.equal(formatCiRange({ value: 3.2 }, 'en'), '—');
+  assert.equal(formatCiRange({ value: 4.996, ci: [3.2, 4.9996], kind: 'statistic', below: [5] }, 'en'), '3.20 to 4.9996');
 });

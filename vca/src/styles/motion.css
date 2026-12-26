@@ -149,6 +149,9 @@
 
 /* ── Pages without view transitions arrive with a short rise ──────────────────────────── */
 html:not(.has-vt) .page { animation: rise-in 520ms var(--ease-out) both; }
+/* While the page moves, a bar fixed to the screen counts from the page: the answer bar of a set stood off
+   the screen until the rise was over. A page with that bar fades in where it stands. */
+html:not(.has-vt) .page:has(.run-actions) { animation-name: fade; }
 
 /* ── View transitions between pages ───────────────────────────────────────────────────── */
 ::view-transition-old(root) { animation: 260ms var(--ease-in-out) both vt-out; }

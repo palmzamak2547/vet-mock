@@ -61,7 +61,6 @@ const NO_ROUTE = {
   lab: 'the Imaging lab owns the shareable #lab hash instead (App.jsx initial view)',
   'group-detail': 'one group, opened from the groups list; needs the group in state',
   'card-studio': 'a personal screen opened from the profile hub; a reload lands on Home',
-  'connect-apps': 'reached from the profile and account screens only; a reload lands on Home',
   'mock-exam': 'legacy id kept so old state does not crash; draws only the fallback',
   'mock-results': 'legacy id kept so old state does not crash; draws only the fallback',
 };
@@ -83,7 +82,8 @@ const NOT_A_SCREEN = {
 };
 
 test('every screen App.jsx draws is a lazy view, and every lazy view is drawn', () => {
-  const lazyViews = new Map([...LAZY.matchAll(/export const (\w+) = lazyWithRetry\(\(\) => import\('\.\.\/views\/(\w+)\.jsx'\)\)/g)]
+  // One import in each loader: Safari finds a lost page by it (chunk-error.js).
+  const lazyViews = new Map([...LAZY.matchAll(/export const (\w+) = lazyWithRetry\(\(\) => (?:\w+\()?import\('\.\.\/views\/(\w+)\.jsx'\)\)?[,)]/g)]
     .map((m) => [m[1], m[2]]));
   assert.ok(lazyViews.size > 40, `lazy views found: ${lazyViews.size}`);
   for (const [view, comps] of RENDERED) {

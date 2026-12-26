@@ -1,0 +1,25 @@
+/* The picture of a document's page (src/components/PagePicture.jsx). The frame has its shape before the picture
+   is here, so the words beside it do not move. A tall handout shows its head, where its title stands. */
+.vmx-page-pic {
+  display: block; flex: none; aspect-ratio: 16 / 9; overflow: hidden;
+  border: 1px solid var(--clr-border); border-radius: var(--r-sm); background: var(--clr-surface-2);
+}
+.vmx-page-pic img {
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: top;
+  opacity: 0; transition: opacity var(--dur) var(--ease-out);
+}
+.vmx-page-pic.is-ready img { opacity: 1; }
+/* A card of the shelf: the cover over the name on a wide screen, beside it on a phone, where a list is walked with a thumb. */
+.vmx-lib-card-head { display: flex; flex-direction: column; gap: var(--space-3); }
+.vmx-lib-card-name { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+@media (max-width: 719px) {
+  .vmx-lib-card-head { flex-direction: row; }
+  .vmx-lib-card-name { flex: 1; }
+  .vmx-page-pic + .vmx-lib-card-name { flex-direction: column; justify-content: flex-start; gap: var(--space-1); }
+  .vmx-lib-card-head > .vmx-page-pic { width: 112px; align-self: flex-start; }
+}
+.vmx-related-docs li button:has(.vmx-page-pic),
+.vw .vmx-related-docs.is-wiki li button:has(.vmx-page-pic) { grid-template-columns: 104px minmax(0, 1fr); align-content: start; column-gap: var(--space-3); }
+.vmx-related-docs .vmx-page-pic { grid-row: 1 / span 3; align-self: start; }
+.vmx-related-docs .vmx-page-pic ~ * { grid-column: 2; }
+@media (prefers-reduced-motion: reduce) { .vmx-page-pic img { transition: none; } }

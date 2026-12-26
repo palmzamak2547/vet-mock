@@ -55,6 +55,11 @@ async function readDays(utilsUrl, scheduleUrl) {
       streakShown({ streak: 3, lastDate: at('2026-11-01T10:00:00Z') }, NOW), // too short for the freeze
       streakShown({ streak: 10, lastDate: at('2026-10-10T10:00:00Z') }, NOW), // weeks ago
       streakShown({ streak: 10, lastDate: null }, NOW),
+      // No saved record: the days with an answer, up to today or yesterday, on Bangkok's calendar.
+      streakShown(null, NOW, [{ date: at('2026-11-02T10:00:00Z') }, { date: '2026-11-01T18:00:00Z' }, { date: at('2026-11-01T10:00:00Z') }]),
+      streakShown({ streak: 0, lastDate: null }, NOW, [{ date: at('2026-10-30T10:00:00Z') }]), // over
+      // A saved record is the authority, also when it says the run is over.
+      streakShown({ streak: 10, lastDate: at('2026-10-10T10:00:00Z') }, NOW, [{ date: at('2026-11-02T10:00:00Z') }]),
     ],
     registrar: [
       // Round 3 of the second term shuts at 12.00 on 29 Dec (its row prints the
@@ -72,7 +77,7 @@ async function readDays(utilsUrl, scheduleUrl) {
 const EXPECTED = {
   due: ['เมื่อวาน', 'วันนี้', 'พรุ่งนี้', '4 วันที่แล้ว'],
   streak: [5, 4, '2026-11-02T17:00:00.000Z'],
-  shown: [6, 6, 0, 0, 0, 0],
+  shown: [6, 6, 0, 0, 0, 0, 2, 0, 0],
   registrar: [[0, true, false], [0, false, true], [0, true, false], [-1, false, true], false],
 };
 
@@ -109,14 +114,14 @@ for (const tz of ['UTC', 'America/Los_Angeles', 'Asia/Bangkok']) {
 test('the screens read the Bangkok helpers', () => {
   const read = (path) => readFileSync(new URL(`../../src/${path}`, import.meta.url), 'utf8');
   // A run that ended reads 0 everywhere it is printed.
-  assert.match(read('components/HeaderBar.jsx'), /const streakNow = streakShown\(streakData\);/);
-  assert.match(read('views/ProfileView.jsx'), /streak: streakShown\(streakData\),/);
-  assert.match(read('App.jsx'), /streak: streakShown\(streakData\), streakData,/);
-  assert.match(read('views/HomeView.jsx'), /if \(streakData\?\.lastDate\) streak = streakShown\(streakData\);/);
+  assert.match(read('components/HeaderBar.jsx'), /const streakNow = streakShown\(streakData, Date\.now\(\), history\);/);
+  assert.match(read('views/ProfileView.jsx'), /streak: streakShown\(streakData, Date\.now\(\), rows\),/);
+  assert.match(read('App.jsx'), /streak: streakShown\(streakData, Date\.now\(\), history\), streakData,/);
+  assert.match(read('views/HomeView.jsx'), /const streak = streakShown\(streakData, Date\.now\(\), history\);/);
   // Home's "today" and its streak walk count Bangkok days.
   assert.match(read('views/HomeView.jsx'), /const ymd = \(d\) => bangkokDayNumber\(d\);/);
   // The subject cards print the paper's own day, not the phone's.
-  assert.match(read('views/HomeView.jsx'), /const d = calendarDay\(dateStr\);\s*return Number\.isNaN\(d\.getTime\(\)\) \? '' : `\$\{d\.getUTCDate\(\)\} \$\{TH_MONTHS\[d\.getUTCMonth\(\)\]\}`;/);
+  assert.match(read('views/HomeView.jsx'), /const d = calendarDay\(dateStr\);\s*return Number\.isNaN\(d\.getTime\(\)\) \? '' : `\$\{d\.getUTCDate\(\)\}\\u00a0\$\{TH_MONTHS\[d\.getUTCMonth\(\)\]\}`;/);
   // The recap counts calendar days on Bangkok's clock.
   assert.match(read('views/PhaseWrappedView.jsx'), /return calendarDaysBetween\(now, date\);/);
   // A paper is sat once it has ended, and the date tile prints the row's day.

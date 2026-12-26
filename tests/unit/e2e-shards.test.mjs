@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { ENGINES, matrixCounts, packShards, secondsFromLog, specFiles } from '../../scripts/e2e-shards.mjs';
+import { CONNECTED_SECONDS, ENGINES, matrixCounts, packShards, secondsFromLog, specFiles } from '../../scripts/e2e-shards.mjs';
 
 const weights = JSON.parse(readFileSync(new URL('../e2e/shard-seconds.json', import.meta.url), 'utf8'));
 process.env.CI = '1';
@@ -65,7 +65,7 @@ test('the packing is the same on every runner, and one name never selects anothe
 
 test('the first Chromium runner keeps room for the connected specs', () => {
   const [first, ...others] = packShards({ engine: 'chromium', count: 5, files: specFiles(), weights: { ...weights } });
-  const own = first.files.reduce((sum, f) => sum + weights['chromium-desktop'][f] + weights['chromium-mobile'][f], 0);
+  const own = first.seconds - CONNECTED_SECONDS; // a spec nobody has measured counts at the median, here too
   assert.ok(own < Math.min(...others.map((s) => s.seconds)) - 200, `${Math.round(own)} s of its own`);
 });
 

@@ -38,7 +38,7 @@ test('Home notes intent reaches the subject reader tab and does not leak into no
   await expect(page.getByRole('tabpanel', { name: 'สื่อเรียนและโหมดสอบ', exact: true })).toBeVisible();
   await expect(page.locator('.vmx-hero')).toContainText(subject.name);
 
-  await page.locator('main').getByRole('button', { name: 'หน้าแรก', exact: true }).click();
+  await page.locator('.vmx-header').getByRole('button', { name: 'หน้าแรก', exact: true }).click();
   await expect(subjectCard).toHaveCount(1);
   await subjectCard.click(); // Ordinary subject practice writer after reading.
   await expect(topics).toHaveAttribute('aria-selected', 'true');

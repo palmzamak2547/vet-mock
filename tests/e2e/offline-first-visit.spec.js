@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.js';
+import { test, expect, PAGE_CARD } from './fixtures.js';
 import { createServer } from 'node:http';
 test.use({ serviceWorkers: 'allow' });
 
@@ -63,7 +63,7 @@ test('one online visit is enough to reopen Home with no connection', async ({ pa
       .catch(error => { throw new Error(`${error.message}
 requests that failed offline: ${failed.join(', ')}`); });
     await expect(page.locator('#main')).not.toHaveText(/^\s*$/);
-    await expect(page.getByRole('heading', { name: 'หน้านี้ขัดข้อง' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: PAGE_CARD })).toHaveCount(0);
     // A reload can reuse a resource already in the document loader. Also
     // request its entry explicitly to verify the worker can serve the bytes.
     const size = await page.evaluate(async url => {

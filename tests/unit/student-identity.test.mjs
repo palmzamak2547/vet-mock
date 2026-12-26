@@ -150,7 +150,8 @@ test('no screen writes the picture to metadata alone any more', () => {
 test('the header shows a stand-in, never the email local part, while the profile loads', () => {
   const header = read('src/components/HeaderBar.jsx');
   assert.doesNotMatch(header, /email\??\.split\('@'\)/);
-  assert.match(header, /username: 'นิสิต'/);
+  // Until the profile is here: the name this device drew last time for the account, else the stand-in.
+  assert.match(header, /username: face\?\.name \|\| 'นิสิต'/);
 });
 
 test('signup proposes no name from the email', () => {
@@ -202,7 +203,7 @@ test('the account editor starts empty for an auto-made name and never offers the
   const inst = mount(AccountView, { user: CHULA_USER, profile: AUTO_PROFILE, goHome() {}, coreData: {} });
   assert.match(textOf(inst.tree), /ยังไม่ได้ตั้งชื่อ/, 'the auto name is said for what it is');
   assert.match(textOf(inst.tree), /user_2 ซึ่งระบบตั้งให้/);
-  buttons(inst.tree).find((b) => /^แก้ไข/.test(textOf(b).trim())).props.onClick();
+  buttons(inst.tree).find((b) => /^แก้ชื่อ/.test(textOf(b).trim())).props.onClick();
   inst.flush();
   const input = byId(inst.tree, 'vmx-account-username');
   assert.equal(input.props.value, '', 'nothing prefilled');
@@ -343,12 +344,12 @@ test('the cohort comes from the app year and the semester note', () => {
 });
 
 // ── Every statement on the hub true ────────────────────────────────
-test('the review row says what the student gets, no algorithm names', () => {
+test('the way to the review is named by what the student gets, no algorithm names', () => {
   const hub = read('src/views/ProfileView.jsx');
   // Code comments may name the scheduler; what a student reads may not.
   const shown = hub.split('\n').filter((l) => !/^\s*(\/\/|\/\*|\*)/.test(l)).join('\n');
   assert.doesNotMatch(shown, /SM-2|FSRS/);
-  assert.match(hub, /แอปเลือกวันให้เอง/);
+  assert.match(hub, /label="ทบทวนตามรอบ"/);
 });
 
 test('the streak tile and the streak trophies read one number', () => {

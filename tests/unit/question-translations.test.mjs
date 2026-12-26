@@ -1,5 +1,5 @@
 // ============================================================
-// ยามข้อมูลของระบบภาษาอังกฤษ (นำร่อง zoonoses)
+// ยามข้อมูลของระบบภาษาอังกฤษ (นำร่อง zoonoses) ยามของทุกวิชาอยู่ที่ question-english.test.mjs
 // — โจทย์ฉบับ EN ต้องครบกับคลัง ตัวเลือกเรียงตรงต้นฉบับ
 // — กล่องศัพท์ท้ายบท VetWiki ต้องมี 16 บท แถวครบช่อง
 // — ตรึงการแก้จากการตรวจของเจ้าของ (ก.ย.–พ.ย. 2568) ไม่ให้ย้อนกลับ
@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { QUESTION_TRANSLATIONS_ZOONOSES } from '../../src/data/question-translations-zoonoses.js';
+import QUESTION_TRANSLATIONS_ZOONOSES from '../../src/data/question-en/zoonoses.js';
 import { VETWIKI_GLOSSARY_ZOONOSES } from '../../src/data/vetwiki-glossary-zoonoses.js';
 import { QUESTIONS_MID86_ZOONOSES } from '../../src/data/questions-mid86-zoonoses.js';
 import { QB_Y5_ZOONOSES_0925 } from '../../src/data/questions-y5-zoonoses-0925.js';

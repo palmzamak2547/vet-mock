@@ -21,7 +21,7 @@ test('a final timetable entry launches its own paper despite the selected midter
   await page.goto('/app/schedule');
   const card = page.locator('.vmx-dash-card').filter({ has: page.getByRole('heading', { name: examTitle(exam) }) });
   await card.getByRole('button', { name: 'ฝึกข้อสอบวิชานี้', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'ตั้งค่า การฝึก', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ตั้งค่าการฝึก', exact: true })).toBeVisible();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('vmx-selected-phase')))).toBe('1-final');
   await openAdjust(page);
   await page.getByRole('spinbutton', { name: /จำนวนข้อ.*กำหนดเอง/ }).fill('3');

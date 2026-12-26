@@ -58,13 +58,6 @@ export const ANON_TAGS = [
   { tag: 'x00081050', label: 'PerformingPhysicianName' },
 ];
 
-// Tag Inspector imports this predicate so its PII warning cannot drift away
-// from what the download action actually strips.
-const ANON_TAG_NAMES = new Set(ANON_TAGS.map(({ label }) => label));
-export function isAnonymizedTagName(name) {
-  return ANON_TAG_NAMES.has(name);
-}
-
 export async function anonymizeDicom(file) {
   const buf = await file.arrayBuffer();
   const u8 = new Uint8Array(buf);

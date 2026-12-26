@@ -29,7 +29,7 @@
 // ============================================================
 
 import { useEffect, useState } from 'react';
-import NavIcon from './NavIcon.jsx';
+import NavIcon, { Way } from './NavIcon.jsx';
 import HowToText from './HowToText.jsx';
 import { decideTip, dismissTip, markTipSeen } from '../lib/first-tip.js';
 import { FEATURE_TIPS, pickTip } from '../data/how-to.js';
@@ -79,7 +79,7 @@ export default function FeatureTip({ id, surface = null, title: legacyTitle = nu
             className="vmx-feature-tip-more"
             onClick={(event) => openGuide(guide, event.currentTarget)}
           >
-            ดูวิธีใช้เรื่องนี้ทั้งหมด <span aria-hidden="true">›</span>
+            ดูวิธีใช้เรื่องนี้ทั้งหมด <Way />
           </button>
         )}
       </div>

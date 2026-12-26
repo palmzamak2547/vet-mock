@@ -15,7 +15,8 @@
 // fall back to a sign-in CTA + read-only view (anyone can read).
 // ============================================================
 
-import { shownName, shownPicture } from '../lib/public-display.js';
+import { shownName, nameWords } from '../lib/public-display.js';
+import MemberFace from './MemberFace.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { hasSupabase } from '../lib/supabase.js';
 import {
@@ -24,6 +25,7 @@ import {
 import { confirmDialog } from '../lib/dialog.js';
 import { thaiError } from '../lib/errors.js';
 import { checkIsAdmin } from '../lib/admin-api.js';
+import NavIcon from './NavIcon.jsx';
 
 function fmtTime(iso) {
   if (!iso) return '';
@@ -175,7 +177,7 @@ export default function QComments({ qSubject, qId, user, setView }) {
 
   return (
     <div style={{ marginTop: 12, padding: 12, borderRadius: 10, background: 'rgba(74, 107, 74, 0.04)', border: '1px solid var(--clr-border)' }}>
-      <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>
+      <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', marginBottom: 8 }}>
         ความเห็น {comments.length > 0 && `(${comments.length})`}
       </div>
 
@@ -193,8 +195,8 @@ export default function QComments({ qSubject, qId, user, setView }) {
       )}
 
       {!loading && !loadErr && comments.length === 0 && (
-        <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontStyle: 'italic', marginBottom: 8 }}>
-          ยังไม่มีความเห็น — เป็นคนแรกได้
+        <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 8 }}>
+          ยังไม่มีความเห็น เขียนเป็นคนแรกได้
         </div>
       )}
 
@@ -203,13 +205,12 @@ export default function QComments({ qSubject, qId, user, setView }) {
           {comments.map((c) => {
             const mine = user && c.user_id === user.id;
             const author = shownName(c.profiles?.username, 'ผู้ใช้');
-            const avatar = shownPicture(c.profiles?.avatar_emoji);
             return (
               <li key={c.id} style={{ padding: '8px 10px', borderRadius: 8, background: 'var(--clr-surface)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                  <span style={{ fontSize: 14 }}>{avatar}</span>
-                  <span style={{ fontSize: 14, fontWeight: 600 }}>{author}</span>
-                  <span style={{ fontSize: 11, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>{fmtTime(c.created_at)}</span>
+                  <MemberFace id={c.user_id} name={c.profiles?.username} emoji={c.profiles?.avatar_emoji} size={28} />
+                  <span translate={nameWords(c.profiles?.username)} style={{ fontSize: 14, fontWeight: 600 }}>{author}</span>
+                  <span style={{ fontSize: 11, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>{fmtTime(c.created_at)}</span>
                   {(mine || isAdmin) && (
                     <button
                       type="button"
@@ -218,7 +219,7 @@ export default function QComments({ qSubject, qId, user, setView }) {
                       aria-label="ลบความคิดเห็น"
                       className="vmx-icon-close"
                       style={{ marginLeft: 'auto', background: 'transparent', border: 'none', color: 'var(--clr-ink-soft)', cursor: 'pointer', fontSize: 12 }}
-                    >🗑</button>
+                    ><NavIcon name="trash" size={16} /></button>
                   )}
                 </div>
                 <div lang="th" style={{ fontSize: 14, lineHeight: 1.55, whiteSpace: 'pre-wrap', color: 'var(--clr-ink)' }}>
@@ -236,7 +237,7 @@ export default function QComments({ qSubject, qId, user, setView }) {
           aria-label="ความคิดเห็นหรือคำแนะนำสำหรับข้อนี้"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder={user ? 'พิมพ์ความเห็น/แก้ไข/แชร์ tip…' : 'เข้าสู่ระบบเพื่อโพสต์ อ่านได้โดยไม่ต้องเข้าสู่ระบบ'}
+          placeholder={user ? 'ถาม เสริม หรือบอกจุดที่ควรแก้' : 'เข้าสู่ระบบเพื่อโพสต์ อ่านได้โดยไม่ต้องเข้าสู่ระบบ'}
           rows={2}
           maxLength={2000}
           disabled={!user || posting}
@@ -255,7 +256,7 @@ export default function QComments({ qSubject, qId, user, setView }) {
           className="vmx-btn vmx-btn-primary vmx-btn-sm"
           style={{ alignSelf: 'flex-start' }}
         >
-          {!user ? 'เข้าสู่ระบบ' : posting ? '...' : 'โพสต์'}
+          {!user ? 'เข้าสู่ระบบ' : posting ? 'กำลังส่ง…' : 'โพสต์'}
         </button>
       </div>
       {err && <div style={{ marginTop: 6, fontSize: 14, color: 'var(--clr-rose-text)' }}>{err}</div>}

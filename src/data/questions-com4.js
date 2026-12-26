@@ -1,16 +1,14 @@
-// ==========================================================
-// COM IV — Companion Animal Clinical Sciences IV
-// Topics: Dermatology series (8) + Immune-mediated (drugs/IMHA/SLE)
-//         + IBD + Pediatrics & Geriatrics
-// IDs: 900-1099 (room for ~200)
-//
-// Each question has the standard schema:
-//   id, subject: 'com4', topic, year, source, tags, type,
-//   q, options/answer/blanks/pairs, explain, verified?, flag?
-// ==========================================================
-
-import { IMG_HAIR_CYCLE, IMG_SPHEROCYTE } from './images-com4.js';
-
+// ==========================================================
+// COM IV — Companion Animal Clinical Sciences IV
+// Topics: Dermatology series (8) + Immune-mediated (drugs/IMHA/SLE)
+//         + IBD + Pediatrics & Geriatrics
+// IDs: 900-1099 (room for ~200)
+//
+// Each question has the standard schema:
+//   id, subject: 'com4', topic, year, source, tags, type,
+//   q, options/answer/blanks/pairs, explain, verified?, flag?
+// ==========================================================
+
 export const QB_COM4 = [
   {
     "id": 900,
@@ -75,8 +73,11 @@ export const QB_COM4 = [
     ],
     "answer": 3,
     "explain": "Hair cycle 3 ระยะหลัก: Anagen (growth) → Catagen (transitional, สั้น) → Telogen (resting), Exogen = sub-phase ของการหลุดร่วง (ไม่นับเป็นระยะหลัก)\n\n❌ ทำไมข้ออื่นผิด\n— Anagen = growth (ไม่ใช่ transitional)\n— Telogen = resting\n— Exogen = sub-phase shedding ไม่ใช่ transitional หลัก",
-    "image": IMG_HAIR_CYCLE,
-    "imageAlt": "แผนภาพวงจรการเจริญของขนสามระยะ ได้แก่ Anagen, Catagen และ Telogen วางเป็นวงพร้อมลูกศรบอกทิศทางของวงจร",
+    "explainImage": "/figures/questions/q902.webp",
+    "explainImageAlt": "ภาพตัดขวางรูขุมขนสามภาพเรียงจากบนลงล่าง ระยะ Anagen, Catagen และ Telogen ในระยะ Anagen เห็น inner root sheath ติดสีแดงหนารอบเส้นขน",
+    "explainImageCaption": "รูขุมขนของจามรี (yak) ตัดขวาง ย้อม Sacpic ซึ่งให้ inner root sheath เป็นสีแดง ตัวอักษร PF คือ primary follicle, SF คือ secondary follicle",
+    "explainImageCredit": "Liao et al. 2023, Frontiers in Veterinary Science (CC BY 4.0) ตัดเฉพาะส่วนจากภาพที่ 3",
+    "explainImageSourceUrl": "https://doi.org/10.3389/fvets.2023.1277586",
     "verified": "Derm_1__2_Dermatology_introduction.pdf p.5"
   },
   {
@@ -1889,8 +1890,11 @@ export const QB_COM4 = [
     ],
     "answer": 0,
     "explain": "IMHA findings: spherocytes (small dense RBC, no central pallor — partial phagocytosis), autoagglutination (positive saline test), regenerative anemia (reticulocyte ↑, polychromasia, anisocytosis) ใน 70% of cases, 30% non-regenerative (peracute, ก่อน BM response, หรือ precursor-targeted), Coombs' test + (DAT)\n\n❌ ทำไมข้ออื่นผิด\n— Pancytopenia + non-regenerative = aplastic / BM suppression (parvo, ehrlichia, drug)\n— Schistocytes + thrombocytopenia = MAHA (DIC, HUS, vasculitis) — fragmentation hemolysis ไม่ใช่ immune\n— Howell-Jolly + nRBC = post-splenectomy / hyposplenism — splenic filter หาย",
-    "image": IMG_SPHEROCYTE,
-    "imageAlt": "ภาพวาดเม็ดเลือดแดงสองกลุ่มใน blood smear ซ้ายเป็นสุนัขปกติที่มีคำบรรยายรูปร่าง ขวาเป็นสุนัขที่เป็น IMHA ซึ่งวาดไว้โดยไม่ระบุชื่อเซลล์",
+    "explainImage": "/figures/questions/q985.webp",
+    "explainImageAlt": "สเมียร์เลือดสุนัขที่เป็น IMHA เม็ดเลือดแดงหลายเม็ดกลม เล็ก ติดสีเข้มทึบทั้งเม็ด ปนกับเม็ดที่ยังเห็นวงซีดตรงกลาง",
+    "explainImageCaption": "สเมียร์เลือดสุนัข IMHA เม็ดเล็กสีเข้มที่ไม่มีวงซีดตรงกลางคือ Spherocyte เทียบกับเม็ดที่ยังมีวงซีด",
+    "explainImageCredit": "Yuki & Naitoh 2019, Veterinary Sciences (CC BY 4.0) ตัดเฉพาะส่วนจากภาพที่ 1",
+    "explainImageSourceUrl": "https://doi.org/10.3390/vetsci6020055",
     "verified": "Immune-mediated_Hemolytic_anemia.pdf p.22"
   },
   {
@@ -3139,6 +3143,11 @@ export const QB_COM4 = [
     ],
     "answer": 2,
     "explain": "Spherocyte = pathognomonic ของ extravascular hemolysis ใน canine IMHA (cat ดูยาก เพราะ feline RBC ไม่มี central pallor ชัดเจน)\n\n💡 กลไก: Macrophage (spleen, liver) → phagocytose IgG-coated RBC → กิน membrane ส่วนหนึ่ง → RBC เหลือเล็กลง + กลม + loss of central pallor → spherocyte\n💡 Spherocyte ≥ 5/HPF + anemia + saline agglutination → strong evidence IMHA\n\n❌ ทำไมข้ออื่นผิด\n— Schistocyte = DIC, microangiopathic\n— Heinz body = oxidative\n— Howell-Jolly = splenectomy / hyposplenia\n— Target cell = liver / iron deficiency",
+    "explainImage": "/figures/questions/q985.webp",
+    "explainImageAlt": "สเมียร์เลือดสุนัขที่เป็น IMHA เม็ดเลือดแดงหลายเม็ดกลม เล็ก ติดสีเข้มทึบทั้งเม็ด ปนกับเม็ดที่ยังเห็นวงซีดตรงกลาง",
+    "explainImageCaption": "สเมียร์เลือดสุนัข IMHA เม็ดเล็กสีเข้มที่ไม่มีวงซีดตรงกลางคือ Spherocyte เทียบกับเม็ดที่ยังมีวงซีด",
+    "explainImageCredit": "Yuki & Naitoh 2019, Veterinary Sciences (CC BY 4.0) ตัดเฉพาะส่วนจากภาพที่ 1",
+    "explainImageSourceUrl": "https://doi.org/10.3390/vetsci6020055",
     "verified": "Immune-mediated_Hemolytic_anemia.pdf + COM IV Master 86 supplemental p.7"
   },
   {
@@ -5320,6 +5329,11 @@ export const QB_COM4 = [
     ],
     "answer": 2,
     "explain": "Anagen = active growth phase ของ hair cycle\n\n💡 Hair cycle 3 phases หลัก:\n1. Anagen — active growth (matrix cells divide, keratinize, push hair shaft up)\n   — Duration: variable (months-years in human, 1-6 mo in dog)\n   — Stimulators: thyroid hormones, growth factors\n   — Inhibitors: glucocorticoids, estrogens, cortisol\n2. Catagen — transitional (sudden stop in growth, follicle regresses)\n   — Short duration (days-weeks)\n3. Telogen — resting phase (hair retained but not growing)\n   — Eventually shed (Exogen sub-phase)\n\n💡 Hair cycle dysregulation:\n— Hypothyroidism → ↓ Anagen → bilateral symmetrical alopecia\n— Cushing's → cortisol inhibits Anagen → alopecia\n— Telogen effluvium → stress/illness pushes hairs into Telogen prematurely → mass shedding\n— Alopecia X → hair cycle arrest → flame follicles\n\n❌ ทำไมข้ออื่นผิด:\n— Telogen = ระยะพัก (ไม่เจริญ)\n— Catagen = ระยะหยุด/transitional (ไม่ใช่ growth)\n— Xelogen, Chemogen = made-up terms (ไม่มีจริง)\n\n💡 ระยะเจริญ/active growth",
+    "explainImage": "/figures/questions/q902.webp",
+    "explainImageAlt": "ภาพตัดขวางรูขุมขนสามภาพเรียงจากบนลงล่าง ระยะ Anagen, Catagen และ Telogen ในระยะ Anagen เห็น inner root sheath ติดสีแดงหนารอบเส้นขน",
+    "explainImageCaption": "รูขุมขนของจามรี (yak) ตัดขวาง ย้อม Sacpic ซึ่งให้ inner root sheath เป็นสีแดง ตัวอักษร PF คือ primary follicle, SF คือ secondary follicle",
+    "explainImageCredit": "Liao et al. 2023, Frontiers in Veterinary Science (CC BY 4.0) ตัดเฉพาะส่วนจากภาพที่ 3",
+    "explainImageSourceUrl": "https://doi.org/10.3389/fvets.2023.1277586",
     "verified": "อ.ชัยยศ Fangfuay vet81 #1"
   },
   {

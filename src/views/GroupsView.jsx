@@ -1,3 +1,4 @@
+import BackBar from '../components/BackBar.jsx';
 import Mochi from '../components/Mochi.jsx';
 import { useState, useEffect, useRef } from 'react';
 import { thaiError } from '../lib/errors.js';
@@ -5,6 +6,7 @@ import { createGroup, joinGroupByCode, getMyGroups } from '../lib/api.js';
 import { alertDialog } from '../lib/dialog.js';
 import StatePanel from '../components/StatePanel.jsx';
 import { EMPTY_ART } from '../data/art.js';
+import Caution from '../components/Caution.jsx';
 
 export default function GroupsView({ user, profile, goHome, setActiveGroup, setView }) {
   const [groups, setGroups] = useState([]);
@@ -48,7 +50,7 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
       const listedIds = new Set(rows.map((row) => row.id));
       const created = [...createdDuringLoad.values()].filter((row) => !listedIds.has(row.id));
       setGroups([...rows, ...created]);
-    } catch (e) { if (isCurrent()) setLoadError(thaiError(e, 'โหลดกลุ่มไม่สำเร็จ')); }
+    } catch (e) { if (isCurrent()) setLoadError(thaiError(e, 'ระบบขัดข้องชั่วคราว ลองใหม่อีกครั้ง')); }
     finally {
       if (isCurrent()) {
         groupLoadRef.current = null;
@@ -115,13 +117,14 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
 
   return (
     <>
+      <BackBar onBack={goHome} label="หน้าแรก" mochi={false} />
       <div className="vmx-hero">
         <Mochi state="hearts" size={44} slot="page-intro" className="vmx-hero-mochi" />
-        <h1>กลุ่ม <em>ติว</em></h1>
-        <p>สร้างกลุ่มแล้วส่งรหัสกลุ่มให้เพื่อน หรือเข้าร่วมด้วยรหัสของเพื่อน แข่งคะแนนและเรียนไปด้วยกัน</p>
+        <h1>กลุ่ม<em>ติว</em></h1>
+        <p>สร้างกลุ่มแล้วส่งรหัสให้เพื่อน หรือเข้าร่วมด้วยรหัสของเพื่อน แล้วแข่งคะแนนกัน</p>
       </div>
 
-      <div className="vmx-btn-row" style={{ marginBottom: 24, justifyContent: 'flex-start' }}>
+      <div className="vmx-btn-row is-stack" style={{ marginBottom: 24 }}>
         <button className="vmx-btn vmx-btn-primary" onClick={() => { setShowCreate(!showCreate); setShowJoin(false); }}>สร้างกลุ่ม</button>
         <button className="vmx-btn vmx-btn-ghost" onClick={() => { setShowJoin(!showJoin); setShowCreate(false); }}>เข้าร่วมด้วยรหัส</button>
       </div>
@@ -156,12 +159,12 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
         </div>
       )}
 
-      {error && <div style={{ padding: 12, borderRadius: 10, background: 'var(--clr-rose-soft)', marginBottom: 16, fontSize: 14 }}>⚠️ {error}</div>}
+      {error && <div style={{ padding: 12, borderRadius: 10, background: 'var(--clr-rose-soft)', marginBottom: 16, fontSize: 14 }}><Caution>{error}</Caution></div>}
 
-      <div className="vmx-section-label">กลุ่มของฉัน ({shownGroups.length})</div>
+      <div className="vmx-section-label">{listLoading || loadError ? 'กลุ่มของฉัน' : `กลุ่มของฉัน (${shownGroups.length})`}</div>
 
       {listLoading ? (
-        <StatePanel kind="loading" title="กำลังโหลดกลุ่มของคุณ…" />
+        <StatePanel kind="loading" art={EMPTY_ART.groups} title="กำลังโหลดกลุ่มของคุณ…" />
       ) : loadError ? (
         <StatePanel kind="error" title="โหลดกลุ่มไม่สำเร็จ" body={loadError} actionLabel="ลองอีกครั้ง" onAction={load} />
       ) : shownGroups.length === 0 ? (
@@ -178,21 +181,17 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
                   style={{ flex: '1 1 220px', padding: 0 }}
                   aria-label={`เปิดกลุ่ม ${g.name} รหัส ${g.code}`}
                 >
-                  <h3 style={{ margin: 0 }}>{g.name}</h3>
-                  <div style={{ fontFamily: 'var(--vmx-mono)', fontSize: 12, color: 'var(--clr-ink-soft)', marginTop: 4 }}>
-                    รหัส: <strong style={{ color: 'var(--clr-gold-text)' }}>{g.code}</strong>, {g.role === 'admin' ? '👑 ผู้ดูแล' : 'สมาชิก'}
+                  <h3 translate="no" style={{ margin: 0 }}>{g.name}</h3>
+                  <div style={{ fontFamily: 'var(--vmx-sans)', fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 4 }}>
+                    รหัส: <strong style={{ color: 'var(--clr-gold-text)' }}>{g.code}</strong>, {g.role === 'admin' ? 'ผู้ดูแล' : 'สมาชิก'}
                   </div>
                 </button>
-                <button className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={() => openGroup(g)}>เปิด →</button>
+                <button className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={() => openGroup(g)}>เปิด</button>
               </div>
             </div>
           ))}
         </div>
       )}
-
-      <div className="vmx-btn-row" style={{ marginTop: 30 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
-      </div>
     </>
   );
 }

@@ -164,6 +164,16 @@ test('every read of a member name or picture in src is drawn through public-disp
   // sits directly inside shownName( or shownPicture(. Every other read is
   // listed with its reason, so a new surface that skips the helper fails.
   const EXEMPT = {
+    'src/components/BoardRow.jsx: row.profiles?.username': 'given to MemberFace, which draws it through shownName',
+    'src/components/BoardRow.jsx: row.profiles?.avatar_emoji': 'given to MemberFace, whose Face draws it through shownPicture',
+    'src/components/QComments.jsx: c.profiles?.username': 'given to MemberFace, which draws it through shownName',
+    'src/components/QComments.jsx: c.profiles?.avatar_emoji': 'given to MemberFace, whose Face draws it through shownPicture',
+    'src/views/RaceView.jsx: p.username': 'given to MemberFace, which draws it through shownName',
+    'src/views/RaceView.jsx: mySelf?.username': 'given to Bar, which draws it through shownName',
+    'src/views/RaceView.jsx: p.avatar': 'given to MemberFace, whose Face draws it through shownPicture',
+    'src/components/UserMenu.jsx: profile.avatar_emoji': 'given to OwnPicture beside it, which draws it through shownPicture',
+    'src/hooks/useAuth.js: profile.username': 'the student\'s own name, kept on the device for the next visit; drawn through shownName',
+    'src/hooks/useAuth.js: profile.avatar_emoji': 'the student\'s own picture, kept the same way; drawn through shownPicture',
     'src/components/IdentityEditor.jsx: profile?.username': 'the student\'s own name, put into the input to edit; the preview draws it through shownName',
     'src/components/StudyBuddiesPanel.jsx: b?.username': 'only picks who has a name; namesLine draws it through shownName',
     'src/hooks/useStudyBuddies.js: named?.username': 'copies the server\'s name into the panel store; StudyBuddiesPanel draws it with shownName',
@@ -214,7 +224,8 @@ test('every read of a member name or picture in src is drawn through public-disp
     for (const line of lines) {
       if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
       for (const m of line.matchAll(/([A-Za-z_$][\w$]*(?:\??\.[A-Za-z_$][\w$]*|\[[^\]]+\])*)\??\.(username|avatar_emoji|author_name|avatar)\b/g)) {
-        if (/(shownName|shownPicture)\($/.test(line.slice(0, m.index))) continue;
+        // nameWords draws nothing: it says whether shownName would draw the person's own words.
+        if (/(shownName|shownPicture|nameWords)\($/.test(line.slice(0, m.index))) continue;
         const key = `${f}: ${m[0]}`;
         seen.add(key);
         if (!EXEMPT[key]) unlisted.push(key);
@@ -229,6 +240,12 @@ test('every read of a member name or picture in src is drawn through public-disp
   assert.deepEqual([...new Set(unlisted)], [], 'these read a member\'s name or picture without shownName/shownPicture and are not listed with a reason');
   const stale = Object.keys(EXEMPT).filter((k) => !seen.has(k));
   assert.deepEqual(stale, [], 'listed reads that are gone: take them off the list');
+  // What the reasons above rest on: the pieces that are given a raw name or picture draw neither.
+  const member = read('src/components/MemberFace.jsx');
+  assert.equal((member.match(/\{name\}|\$\{name\}/g) || []).length, 0, 'MemberFace never draws the raw name');
+  assert.match(member, /name=\{shownName\(name\)\}/);
+  assert.match(read('src/components/Face.jsx'), /\{shownPicture\(emoji\)\}/);
+  assert.match(read('src/components/UserMenu.jsx'), /return shownPicture\(emoji\);/);
 });
 
 // ── Re-read of ab7036db ────────────────────────────────────────────
@@ -319,7 +336,7 @@ test('names saved before this release keep showing, and the owner is told when t
     '1234567', '643 1234567', '6431.234.567', '081-234-5678', '081 2345678']) assert.equal(shownName(n), 'นิสิต', n);
   const hub = read('src/views/ProfileView.jsx');
   assert.match(hub, /const masked = Boolean\(name\) && shownName\(name\) === 'นิสิต'/);
-  assert.match(hub, /เพื่อนเห็นคุณเป็น นิสิต เพราะชื่อนี้อ่านเหมือนรหัสหรืออีเมล แตะการ์ดเพื่อตั้งชื่อใหม่/);
+  assert.match(hub, /เพื่อนเห็นคุณเป็น นิสิต เพราะชื่อนี้อ่านเหมือนรหัสหรืออีเมล แตะที่ชื่อเพื่อตั้งใหม่/);
 });
 
 // ── 6. The export copy ─────────────────────────────────────────────

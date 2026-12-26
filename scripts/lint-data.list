@@ -62,6 +62,7 @@ lint:registry
 lint:release-number
 lint:share-bank
 lint:shipped-quotes
+lint:side-edges
 lint:source-docs
 lint:source-line
 lint:staged-summaries

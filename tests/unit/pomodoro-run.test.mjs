@@ -535,10 +535,8 @@ test('the timer follows the theme and speaks Thai', () => {
   view.render();
   const pause = button(view, 'หยุดชั่วคราว');
   assert.equal(textOf(pause).trim(), 'หยุดชั่วคราว');
-  assert.equal(pause.props.style.background, 'var(--clr-surface)', 'a themed surface, not a fixed white');
-  assert.equal(pause.props.style.color, 'var(--clr-ink)');
-  assert.equal(pause.props.style.fontFamily, 'inherit', 'the screen font, not the platform button font');
-  assert.equal(pause.props.style.minHeight, 'var(--touch-min)');
+  assert.match(pause.props.className, /\bvmx-btn\b/, 'the site\'s own button: its surface, ink, font and 44 px, not colours of the timer\'s own');
+  assert.equal(pause.props.style?.background ?? pause.props.style?.color, undefined);
   const reset = button(view, 'เริ่มใหม่');
   assert.equal(textOf(reset).trim(), 'เริ่มใหม่');
   const track = findAll(view.tree, (n) => n.type === 'circle')[0];

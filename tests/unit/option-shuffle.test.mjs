@@ -216,7 +216,9 @@ test('across the real bank, only ทั้ง… rows and the All correct / ก�
       if (before[i] && !after[i]) freed.push(`${label} ${t}`);
       if (!before[i] && after[i]) {
         added.push(`${label} ${t}`);
-        assert.ok(after.slice(i).every(Boolean), `${label}: "${t}" was not authored below the options it covers`);
+        // "All are not correct." was typed on any row (its ten questions share four options in four orders),
+        // so it is known by its words; every other catch-all was authored last, which is how it is known.
+        if (t !== 'All are not correct.') assert.ok(after.slice(i).every(Boolean), `${label}: "${t}" was not authored below the options it covers`);
       }
     });
   }
@@ -229,8 +231,27 @@ test('across the real bank, only ทั้ง… rows and the All correct / ก�
     assert.doesNotMatch(text, /^ทั้ง(?:หมด|คู่|สอง|สาม)(?:ข้อ)?\s*(?:ถูก(?:ต้อง)?|ผิด)?\s*$/, `${row}: a catch-all lost its pin`);
   }
   assert.ok(added.length >= 1, 'no All correct / กล่าวผิด row pins: the new forms never fire');
-  assert.ok(added.length <= 20, `${added.length} rows newly pin; the pin is catching more than catch-alls`);
+  const byWords = added.filter((row) => row.endsWith(' All are not correct.'));
+  assert.ok(byWords.length <= 10, `${byWords.length} rows say "All are not correct."`);
+  assert.ok(added.length - byWords.length <= 20, `${added.length - byWords.length} rows newly pin; the pin is catching more than catch-alls`);
   for (const row of added) {
-    assert.match(row.slice(row.indexOf(' ') + 1), /^(?:all\s+(?:in)?correct|ไม่มีข้อ(?:ใด|ไหน)?กล่าว(?:ถูก|ผิด))\s*\.?$/i, `${row} is not one of the new catch-alls`);
+    assert.match(row.slice(row.indexOf(' ') + 1), /^(?:all\s+(?:are\s+not\s+)?(?:in)?correct|ไม่มีข้อ(?:ใด|ไหน)?กล่าว(?:ถูก|ผิด)|(?:ติด|รวมกัน)ทุกข้อ)\s*\.?$/i, `${row} is not one of the new catch-alls`);
   }
+});
+
+// The seed was made anew with every page, so a set left in the background and reopened (a phone reloads such a page
+// by itself) came back with other letters: the D a student had read was an A.
+test('a parked set deals its options as before once its seed is handed back', async () => {
+  const first = await import('../../src/lib/option-shuffle.js?page-one');
+  const second = await import('../../src/lib/option-shuffle.js?page-two');
+  const sets = Array.from({ length: 40 }, (_, i) => ({ id: 1000 + i, options: ['w', 'x', 'y', 'z', 'All are not correct.'] }));
+  const orders = (page) => sets.map((q) => page.getShuffledOptions(q).displayToOriginal);
+  assert.notDeepEqual(orders(second), orders(first), 'two pages deal differently, or this proves nothing');
+  second.keepOptionSeed(JSON.parse(JSON.stringify({ optionSeed: first.optionSeed() })).optionSeed);
+  assert.deepEqual(orders(second), orders(first));
+  // A record from before this, or a damaged one, keeps the page's own order.
+  const own = orders(second);
+  for (const bad of [undefined, null, -1, 1.5, 2 ** 40, '7', NaN]) second.keepOptionSeed(bad);
+  assert.deepEqual(orders(second), own);
+  assert.ok(orders(second).every((o) => o[4] === 4), 'and the catch-all stays on the last row');
 });

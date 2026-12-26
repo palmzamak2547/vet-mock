@@ -34,6 +34,7 @@ import { examPeriodReport, reportTerm, STATUS_LABEL, STATUS_TODO } from '../lib/
 // this page, so they are not part of the stylesheet every student's boot
 // waits for. Every rule in it is scoped to .ad-* (tests/unit/boot-weight).
 import '../styles-admin.css';
+import { leaveFor } from '../lib/case-entry.js';
 
 const RANGES = [[7, '7 วัน'], [30, '30 วัน'], [90, '90 วัน'], [0, 'ทั้งหมด']];
 const rangeName = (days) => RANGES.find(([d]) => d === days)?.[1] || '';
@@ -561,7 +562,7 @@ export default function AdminView({ goHome, user, onOpenQuestion, onlineCount = 
   const reloadBank = async () => {
     const current = lifetime.current;
     const accepted = await confirmDialog({ title: 'โหลดหน้านี้ใหม่?', body: 'บันทึกงานที่ค้างก่อน เอกสารที่เปิดอยู่จะปิดเมื่อโหลดหน้าใหม่', confirmLabel: 'โหลดหน้าใหม่' });
-    if (accepted && current && lifetime.current === current) window.location.reload();
+    if (accepted && current && lifetime.current === current) leaveFor(() => window.location.reload());
   };
 
   if (gate !== 'ok') {
@@ -569,7 +570,7 @@ export default function AdminView({ goHome, user, onOpenQuestion, onlineCount = 
       <div className="ad-locked" aria-live="polite">
         <span aria-hidden="true" style={{ fontSize: 34 }}>🐾</span>
         <h1>{gate === 'checking' ? 'กำลังตรวจสิทธิ์' : gate === 'error' ? 'ตรวจสิทธิ์ไม่สำเร็จ' : 'หน้านี้เปิดให้เฉพาะผู้ดูแล'}</h1>
-        <p>{gate === 'nobackend'
+        <p style={{ textWrap: 'balance' }}>{gate === 'nobackend'
           ? 'เครื่องนี้ไม่ได้ต่อกับฐานข้อมูล จึงไม่มีอะไรให้ดู'
           : gate === 'checking' ? 'ถามฐานข้อมูลอยู่ว่าบัญชีนี้เปิดดูได้ไหม'
             : gate === 'error' ? 'ตรวจการเชื่อมต่ออินเทอร์เน็ต แล้วลองตรวจสิทธิ์อีกครั้ง'

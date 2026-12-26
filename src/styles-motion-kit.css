@@ -272,7 +272,6 @@
 .vm-demo-tag {
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: .15em;
   color: var(--clr-ink-soft);
 }
 .vm-loader {
@@ -874,7 +873,6 @@
 .vm-focus-line.is-focused {
   color: var(--clr-ink-soft);
   background: var(--clr-surface-2);
-  box-shadow: -3px 0 0 #6E8B58;
 }
 .vm-focus-article > .vm-button {
   margin-top: 20px;

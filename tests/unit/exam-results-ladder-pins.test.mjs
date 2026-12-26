@@ -29,12 +29,14 @@ test('the position pill is the exam map opener and says ข้อ, not CASE', ()
 });
 
 test('previous and next are one sticky row on a phone, the next one wider', () => {
-  assert.match(exam, /<div className="vmx-btn-row vmx-exam-actions">/);
+  assert.match(exam, /<div className=\{`vmx-btn-row vmx-exam-actions\$\{passage \? ' has-passage' : ''\}/);
   assert.match(exam, /className="vmx-btn vmx-btn-ghost vmx-exam-prev"/);
   assert.match(exam, /className="vmx-btn vmx-btn-primary vmx-exam-next"/);
   const phone = night.slice(night.indexOf('.vmx-exam-actions {'), night.indexOf('.vmx-exam-actions .vmx-exam-next'));
   assert.match(phone, /position: sticky;/);
-  assert.match(phone, /bottom: calc\(var\(--vmx-bottom-nav-h, 0px\) \+ env\(safe-area-inset-bottom, 0px\) \+ 8px\);/);
+  // On the edge of the screen, clear of the home indicator (5.368.2: as a floating card it let half a line show under it).
+  assert.match(phone, /position: sticky; bottom: 0;/);
+  assert.match(phone, /padding: [^;]*env\(safe-area-inset-bottom\)/);
   assert.match(phone, /flex-direction: row; flex-wrap: nowrap;/);
   assert.match(night, /\.vmx-exam-actions \.vmx-exam-prev \{ flex: 0 1 38%/);
   assert.match(night, /\.vmx-exam-actions \.vmx-exam-next \{ flex: 1 1 62%; \}/);

@@ -15,7 +15,7 @@
 .vmx-case-surface.is-highlighter { cursor: text; }
 .vmx-case-mark.is-erasing { opacity: 0.25; }
 .vmx-case-wet-box { position: absolute; left: 0; top: 0; background: var(--clr-case-lemon); mix-blend-mode: var(--clr-case-blend); border-radius: 2px; }
-.vmx-case-toast { position: fixed; left: 50%; bottom: calc(var(--vmx-bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px) + 84px); transform: translateX(-50%); z-index: var(--z-toast); display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 16px; background: var(--clr-ink); color: var(--clr-surface); border-radius: var(--r-pill); font-size: 14px; box-shadow: var(--shadow-md); }
+.vmx-case-toast { position: fixed; left: 50%; bottom: calc(var(--vmx-bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px) + 84px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); z-index: var(--z-toast); display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 16px; background: var(--clr-ink); color: var(--clr-surface); border-radius: var(--r-pill); font-size: 14px; box-shadow: var(--shadow-md); }
 .vmx-case-toast-undo { min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: transparent; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
 
 /* The tool buttons, in the pane's row, the sheet's rail and the phone's bar. */
@@ -59,7 +59,7 @@
 }
 .vmx-case-sheet-title {
   flex: 1 1 auto; min-width: 0; margin: 0;
-  font-size: 18px; font-weight: 600; line-height: 1.2; letter-spacing: 0;
+  font-size: 18px; font-weight: 600; line-height: 1.6; letter-spacing: 0;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .vmx-case-sheet-clock { flex: 0 0 auto; }
@@ -74,7 +74,9 @@
 .vmx-case-surface.is-sheet { padding: 0; font-size: inherit; line-height: inherit; }
 .vmx-case-sheet-col.is-writing .vmx-case-surface { touch-action: none; }
 
-.vmx-case-part { margin-top: 28px; padding-left: 16px; border-left: 3px solid var(--clr-ocean); }
+/* 19 px on the left whatever marks the part: the pen's lines are kept by their place on this sheet. */
+.vmx-case-part { position: relative; margin-top: 28px; padding-left: 19px; }
+.vmx-case-part::before { content: ""; position: absolute; left: 1px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--clr-ocean); }
 .vmx-case-part-label { margin: 0 0 6px; font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--clr-ocean-text); }
 .vmx-case-part-body { white-space: normal; }
 .vmx-case-figure { margin-top: 20px; }

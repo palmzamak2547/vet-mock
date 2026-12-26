@@ -24,7 +24,7 @@ async function openReview(page, withoutObserver = false) {
   await page.goto('/app');
   await page.getByRole('button', { name: /กู้ผลชุดที่ยังบันทึกไม่สำเร็จ/ }).click();
   await page.getByRole('button', { name: 'ดูเฉลย', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'เฉลย ข้อสอบ', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'เฉลยข้อสอบ', exact: true })).toBeVisible();
 }
 
 test('review keeps loading after equal-size filters replace a completed list', async ({ page }) => {

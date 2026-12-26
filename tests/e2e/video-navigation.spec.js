@@ -6,7 +6,7 @@ const courses = [...new Set(VIDEO_LIBRARY.map((video) => video.subject))]
   .map((id) => SUBJECTS.find((subject) => subject.id === id)).filter(Boolean);
 const [firstCourse, secondCourse] = courses;
 const chip = (page, subject) => page.getByRole('button', {
-  name: `${subject.icon} ${subject.name} ${VIDEO_LIBRARY.filter((video) => video.subject === subject.id).length}`,
+  name: `${subject.name} ${VIDEO_LIBRARY.filter((video) => video.subject === subject.id).length}`,
   exact: true,
 });
 const allChip = (page) => page.getByRole('button', { name: /^ทั้งหมด \d+ ชุด$/ });
@@ -101,12 +101,12 @@ test('playlist switching retires stale note decisions and a new clip intent sele
     { id: 'clipTwo0002', title: 'Second clip' },
   ] } }));
   await page.goto(`/app/videos?subject=${firstCourse.id}`);
-  await page.locator('.vmx-video-card').filter({ hasText: VIDEO_LIBRARY[0].topic }).first().getByRole('button').first().click();
+  await page.locator('.vmx-video-card').filter({ hasText: VIDEO_LIBRARY[0].topic.split(' — ').pop() }).first().getByRole('button').first().click();
   await expect(page.locator('iframe[data-test-video="clipOne0001"]')).toBeVisible();
-  const player = page.getByRole('dialog', { name: VIDEO_LIBRARY[0].topic });
-  await player.getByRole('button', { name: 'ถัดไป →', exact: true }).click();
+  const player = page.getByRole('dialog', { name: VIDEO_LIBRARY[0].topic.split(' — ').pop() });
+  await player.getByRole('button', { name: 'ถัดไป', exact: true }).click();
   await expect(page.locator('iframe[data-test-video="clipTwo0002"]')).toBeVisible();
-  await player.getByRole('button', { name: '← ก่อนหน้า', exact: true }).click();
+  await player.getByRole('button', { name: 'ก่อนหน้า', exact: true }).click();
   await expect(page.locator('iframe[data-test-video="clipOne0001"]')).toBeVisible();
   const savedNotes = await page.evaluate(() => localStorage.getItem('vmx-video-notes'));
   await player.getByText('A delete', { exact: true }).locator('..').getByRole('button', { name: 'ลบโน้ต', exact: true }).click();
@@ -162,7 +162,7 @@ test('deleting the last clip of the chosen course clears it from the address too
   const address = () => page.evaluate(() => ({ url: location.pathname + location.search, course: history.state?.vmxVideoSubject ?? null }));
   await page.goto('/app/videos');
   await addClip('คลิปของฉัน');
-  const courseChip = page.getByRole('button', { name: `${course.icon} ${course.name} 1`, exact: true });
+  const courseChip = page.getByRole('button', { name: `${course.name} 1`, exact: true });
   await courseChip.click();
   await expect(courseChip).toHaveAttribute('aria-pressed', 'true');
   expect(await address()).toEqual({ url: `/app/videos?subject=${course.id}`, course: course.id });
@@ -171,7 +171,7 @@ test('deleting the last clip of the chosen course clears it from the address too
   await expect(allChip(page)).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(address).toEqual({ url: '/app/videos', course: null });
   await addClip('คลิปของฉันอีกครั้ง');
-  await expect(page.getByRole('button', { name: `${course.icon} ${course.name} 1`, exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('button', { name: `${course.name} 1`, exact: true })).toHaveAttribute('aria-pressed', 'false');
   await expect(allChip(page)).toHaveAttribute('aria-pressed', 'true');
   expect(await address()).toEqual({ url: '/app/videos', course: null });
 });

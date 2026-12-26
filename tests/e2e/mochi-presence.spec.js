@@ -1,4 +1,4 @@
-import { test, expect, openAdjust, openHomeModes } from './fixtures.js';
+import { test, expect, openAdjust, openHomeModes, passQuestion } from './fixtures.js';
 import { MOCHI_POSE_ASSETS } from '../../src/data/mochi-poses.generated.js';
 
 test.setTimeout(90_000);
@@ -54,7 +54,7 @@ async function startQuestions(page, exam = false) {
   await expect(page.locator('#main')).toBeFocused();
   for (let i = 0; i < 10; i++) {
     if (await page.locator('.vmx-option').first().isVisible()) return;
-    await page.getByRole('button', { name: /ข้อถัดไป/ }).first().click();
+    await passQuestion(page);
   }
   throw new Error('No MCQ found in this ten-question fixture');
 }

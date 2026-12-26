@@ -1,0 +1,24 @@
+# Speed
+
+Budgets, targets and what each cost was measured to be.
+
+## Performance
+
+- Budgets follow `docs/GITFLOW.md` section 1, item 8: CI fails only on numbers a machine cannot move (`perf-budgets.json`, each budget beside the number it was set from) and timings are measured by hand (`npm run perf`, `perf-baseline.json`). A budget is an alarm, not a target, and never turns CI red for a reason that is not the code; `perf:budget` names a lazy view by chunk name, not manifest key (archive: Performance budgets).
+- Targets: INP 100 ms, no long task over 50 ms in an interaction, CLS 0. The open gaps are the answer tap and a practice journey's long tasks, and Home's first visit (136 requests, 1.48 MB of images on 22 Oct) is work to do. Measure plugged in: on battery `npm run perf` warns and refuses `--update`; `networkidle` misses the idle prefetch; Event Timing and frames move in steps (`FLOORS`) (archive: Performance budgets).
+- Measured 7 Nov (phone 390x844 @3x, CPU 4x, built dist): the first answer of a set spent most of its 192 ms laying out the newly revealed panel (Thai text shaping 73 of 79 ms of layout), so `InstantFeedback` paints the verdict and the correct answer first and the explanation, figure, coach and wiki link one frame later, and a due in-flight save runs just after that paint (React flushes a click's passive effects before painting); alternating old and new builds 4 times each, the first answer went from a median 328 to 192 ms (#170). Home's first phone visit fetched 21 subject covers through native lazy loading while two were on screen; `SubjectCover` mounts its image within 600 px of view (chromium-mobile: 121 requests, 399 KB of images, CLS 0). Every folder of art, models or fonts in `public/` has a cache rule in `vercel.json` (`static-cache-headers.test.mjs` walks them): `/subject-art`, `/atlas` (3 to 10 MB specimens), `/panic-art`, `/brand`, `/templates` and `/Sarabun` were served `max-age=0` until #170. Open: the firstLoad budgets still read 136 requests and 1.48 MB (lower them with `UPDATE_PERF_BUDGETS=1` on a quiet machine), the covers are heavy for 512 px (recompressing needs the original PNGs and Palm's eye), fonts are 284 KB in five files, and a machine syncing OneDrive cannot run `npm run perf` (journeys drifted from 24 to 60 s) (release 5.192.1).
+- Functions run in sin1 by default (`vercel.json` `regions`), beside Supabase (ap-southeast-1), the library's R2 bucket (APAC) and the students; they ran in iad1 until 5.180.0. The limiter (Upstash), Resend and Anthropic are in US East, so a function stays pinned to iad1 while its calls in a row to them outnumber one plus its calls to Supabase or R2; exam-result and race-start also stay until the finals end on 4 Dec. A new function joins the list only for that measured reason (`tests/unit/function-regions.test.mjs`, `docs/releases/5.180.0.md`), and `node scripts/probe-api-latency.mjs` measures a region change.
+- Progress fills scale `--p` with `transform: scaleX`, never width, and the Pomodoro ring steps once a second. Glass only on a few small chrome surfaces (nav, sheets, chips), never on reading text, and no frame-costing change before the perf baseline in `docs/ux/journeys.md` exists (owner decision; round two is items 4-7) (archive: Polish sweep 5.149.1; UX journeys 5.159.0).
+
+## Which file a module lands in
+
+`vite.config.js` (`manualChunks`) decides, and Home's first visit is held to 137 requests (`tests/e2e/perf-budget.spec.js`).
+
+- A small module that several lazy pages use becomes a request of its own on Home. Put it in the shared chunk that fits: `text-helpers` for modules that import nothing (and that the Atlas does not use), `view-helpers` for the rest.
+- A named chunk also takes every file its own files import that has no name of its own. Name a small file only when what it imports is named too (or is a package that is): the round face pulled 8 KB of the first load into a chunk the Atlas then had to fetch.
+- After a change here run `node scripts/perf-budget.mjs` and read its exit code, not only the table: a file the Atlas also uses, put in a chunk that reaches the first load, is said below the table.
+- Leave `onlyExplicitManualChunks` off. With it on, the packages of the DICOM viewer came apart and no X-ray was decoded (`tests/e2e/imaging-production-headers.spec.js`).
+- A component loaded lazily by a page on the exam's path is fetched ahead in the `view === 'exam'` effect of `src/App.jsx`, so the first tap does not wait.
+- The first stylesheet is nearly full. Styles of a lazy page go in a stylesheet that page imports, and its name goes in the Styles row of [code-map.md](code-map.md).
+- Every question bank is a chunk of its own, and so is the English of each course. A bank never imports another.
+- A dynamic import of a generated table can pull the whole table into the first load. Read the chunk after the change, not only the total.

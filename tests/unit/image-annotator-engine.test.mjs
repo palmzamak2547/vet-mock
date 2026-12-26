@@ -40,7 +40,6 @@ function fakeCanvas() {
     ops, width: 800, height: 560,
     getContext: () => ctx,
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 280 }),
-    toDataURL: () => 'data:,',
     setPointerCapture() {},
   };
 }
@@ -72,8 +71,6 @@ function draw(inst, id, type) {
 test('a finger, a mouse and a pen each draw, at canvas scale, one undo step per stroke', async () => {
   const { inst, el } = open();
   await settle(inst);
-  // Here the canvases get their refs after mount, so the blank first snapshot
-  // is not taken: each stroke's snapshot is the history, and undo needs two.
   draw(inst, 1, 'touch');
   assert.deepEqual(el.ops.filter((o) => o[0] === 'lineTo')[0], ['lineTo', 40, 20], 'the first segment is in canvas pixels');
   assert.ok(el.ops.some((o) => o[0] === 'quadraticCurveTo'), 'later segments are smoothed curves');
@@ -81,7 +78,13 @@ test('a finger, a mouse and a pen each draw, at canvas scale, one undo step per 
   draw(inst, 3, 'pen');
   let undos = 0;
   while (!undoBtn(inst).props.disabled) { undoBtn(inst).props.onClick(); inst.flush(); undos += 1; }
-  assert.equal(undos, 2, 'a stroke was not one undo step');
+  assert.equal(undos, 3, 'a stroke was not one undo step');
+  const laid = () => el.ops.filter((o) => o[0] === 'moveTo').length;
+  const before = laid();
+  btn(inst, (n) => n.props['aria-label'] === 'วาดเส้นที่ย้อนกลับมา').props.onClick();
+  inst.flush();
+  assert.ok(laid() > before, 'the stroke taken back was not laid again');
+  assert.equal(undoBtn(inst).props.disabled, false);
   inst.unmount();
 });
 

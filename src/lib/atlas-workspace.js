@@ -66,6 +66,39 @@ export function atlasFitDistance(radius, verticalFov, aspect, padding = 1.12) {
   return (Math.max(0.05, radius) / Math.sin(Math.min(halfVertical, halfHorizontal))) * padding;
 }
 
+// How far back the camera stands for a box to fill the frame as it is seen from `direction`: every corner
+// inside, the nearest edge at `padding`. A dog is three times as long as it is deep, and the sphere round it
+// left two thirds of a wide screen empty.
+export function atlasBoxDistance(box, centre, direction, verticalFov, aspect, padding = 1.06) {
+  const length = Math.hypot(direction.x, direction.y, direction.z) || 1;
+  const d = [direction.x / length, direction.y / length, direction.z / length];
+  // Right and up of a camera that looks along -direction with y up; straight down it takes z for up.
+  const flat = Math.hypot(d[0], d[2]);
+  const right = flat < 1e-4 ? [1, 0, 0] : [d[2] / flat, 0, -d[0] / flat];
+  const up = [d[1] * right[2] - d[2] * right[1], d[2] * right[0] - d[0] * right[2], d[0] * right[1] - d[1] * right[0]];
+  const tall = Math.tan((verticalFov * Math.PI) / 360) / padding;
+  const wide = tall * Math.max(0.1, aspect);
+  let distance = 0;
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+    const p = [x - centre.x, y - centre.y, z - centre.z];
+    const along = (axis) => p[0] * axis[0] + p[1] * axis[1] + p[2] * axis[2];
+    distance = Math.max(distance, along(d) + Math.abs(along(right)) / wide, along(d) + Math.abs(along(up)) / tall);
+  }
+  return distance;
+}
+
+// The side of the animal that goes first on each axis of a section: the head, the back, the side the page opens on.
+const CUT_FROM = { x: [1, 0, 0], y: [0, -1, 0], z: [0, 0, 1] };
+
+// The plane that has taken `percent` of a box away along an axis: 50 is the middle of the animal. What stays
+// is where normal . point + constant is not below zero.
+export function atlasCut(box, axis, side, percent) {
+  const normal = (CUT_FROM[axis] || CUT_FROM.z).map((value) => value * side || 0);
+  const ends = [box.min, box.max].map((end) => normal[0] * end.x + normal[1] * end.y + normal[2] * end.z);
+  const from = Math.min(...ends);
+  return { normal, constant: -(from + (percent / 100) * Math.abs(ends[1] - ends[0])) };
+}
+
 export function atlasMotionValue(current, target, elapsedMs, reducedMotion = false) {
   const difference = target - current;
   if (reducedMotion || Math.abs(difference) < 0.02) return target;

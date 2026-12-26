@@ -21,7 +21,7 @@ test('spaced review locks cross-tab appearance only while a card is active', () 
   const sr = read('src/views/SRSessionView.jsx');
   assert.match(app, /view === 'exam' \|\| \(view === 'sr-session' && srSessionActive\)/);
   assert.match(app, /<SRSessionView[^>]+onSessionActiveChange=\{setSrSessionActive\}/);
-  assert.match(sr, /const currentCard = sessionCards\?\.\[currentIdx\];\s*const currentQ = currentCard\?\.question \|\| null;/);
+  assert.match(sr, /const currentCard = sessionCards\?\.\[currentIdx\];[\s\S]{0,160}const bankQ = currentCard\?\.question \|\| null;[\s\S]{0,240}const currentQ = bankQ && show\(bankQ\);/);
   assert.match(sr, /const sessionActive = Boolean\(currentQ\);\s*useLayoutEffect\(\(\) => \{\s*if \(!sessionActive\) return;\s*onSessionActiveChange\?\.\(true\);\s*return \(\) => onSessionActiveChange\?\.\(false\);\s*\}, \[sessionActive, onSessionActiveChange\]\);/);
   assert.match(sr, /\/\/ Session complete\s*if \(!currentQ\)/);
 });
@@ -58,11 +58,16 @@ test('the header picker lives outside papers and adds no exam control', () => {
   assert.doesNotMatch(exam, /ThemePicker|DesignChoices|chooseDesign|vmx-design/);
 });
 
-test('the Glass header sticks and its material follows the first 24 px of scroll', () => {
+test('the Glass header sticks and its material is there only while the page is under it', () => {
   assert.equal(cssProps(baseSheet, '.vmx-header-frame').position, undefined);
   assert.equal(glassProps('.vmx-header-frame').position, 'sticky');
   assert.equal(glassProps('.vmx-header-frame').top, 'env(safe-area-inset-top)');
-  assert.match(sheet.toString(), /animation-timeline: scroll\(root\);\s*animation-range: 0px 24px/);
+  const material = glassProps('.vmx-header-frame::before');
+  assert.equal(material.opacity, '0');
+  assert.equal(glassProps('.vmx-header-frame[data-over]::before').opacity, '1');
+  // From the rail to the edge of the screen: tied to the column it stood as a loose slab at 1440 px.
+  assert.equal(material.position, 'fixed');
+  assert.equal(material.inset, '0 0 auto var(--vmx-rail-w, 0px)');
 });
 
 test('the appearance picker can stack above bottom navigation independently of the header', () => {
@@ -115,13 +120,14 @@ test('editors and fixed toast ancestors cannot match a blur rule', () => {
   assert.equal(glassProps('.vmx-annot')['--g-live-blur'], 'none');
 });
 
-test('the glass sidebar uses Thai heading metrics and classic keeps its line height', () => {
-  assert.equal(glassProps('.vmx-sidebar-heading')['line-height'], '1.2');
-  assert.equal(cssProps(baseSheet, '.vmx-sidebar-heading')['line-height'], '1.3');
+test('the sidebar heading keeps Thai heading metrics in both designs', () => {
+  // One line height for the headings of both designs (5.350.0): at 1.2 two lines of Thai ran into each other.
+  assert.equal(glassProps('.vmx-sidebar-heading')['line-height'], undefined, 'the glass sheet sets no line height over a heading of its own');
+  assert.equal(cssProps(baseSheet, '.vmx-sidebar-heading')['line-height'], 'var(--lh-heading)');
 });
 
 test('classic reuses the original picker headings and glass uses Thai heading metrics', () => {
-  assert.match(picker, /const HEAD = \{ fontSize: 14, color: 'var\(--clr-ink-soft\)', textTransform: 'uppercase', letterSpacing: '0\.06em', fontFamily: 'var\(--vmx-mono\)', marginBottom: 6 \}/);
+  assert.match(picker, /const HEAD = \{ fontSize: 14, color: 'var\(--clr-ink-soft\)', fontFamily: 'var\(--vmx-sans\)', marginBottom: 6 \}/);
   assert.match(picker, /const GLASS_HEAD = \{ fontSize: 14, fontWeight: 600, color: 'var\(--clr-ink-soft\)', lineHeight: 1\.2, letterSpacing: 0, marginBottom: 6 \}/);
   assert.match(picker, /const heading = design === 'glass' \? GLASS_HEAD : HEAD/);
   // ภาษา, โหมด, เทศกาล and จานสี: every group heading follows the design.
@@ -225,21 +231,14 @@ test('wiki progress count meets 4.5:1 using its actual foreground', (t) => {
   assertContrast(t, [['--clr-surface', [wikiInk]]]);
 });
 
-test('the exam-map count keeps classic sage and switches to readable ink in glass', (t) => {
-  assert.match(exam, /<strong className="vmx-exam-map-count">\{answered\}<\/strong>/);
-  assert.equal(vars(baseSheet, '.vmx-exam-map-count').color, 'var(--clr-sage-text)');
-  const mapInk = glassProps('.vmx-exam-map-count').color?.replace(' !important', '');
-  assert.equal(mapInk, 'var(--clr-ink)');
-  assertContrast(t, [['--clr-surface', [mapInk, '--clr-ink-soft']]]);
+test("the exam map says how many are answered in the ink of small print, on the sheet's head", (t) => {
+  assert.match(exam, /<p style=\{\{[^}]*color: 'var\(--clr-ink-soft\)'[^}]*\}\}>\s*\{`ตอบแล้ว \$\{answered\} จาก/);
+  assertContrast(t, [['--clr-surface', ['--clr-ink-soft']]]);
 });
 
 test('XP text meets 4.5:1 over the chip tint on the page', (t) => {
-  const xp = read('src/components/XpChip.jsx');
-  const chip = xp.match(/className=\{`vmx-xp-chip[\s\S]+?style=\{\{([\s\S]*?)\}\}/)[1];
-  const tint = chip.match(/background: '([^']+)'/)[1];
-  const inlineInk = chip.match(/color: 'var\((--[\w-]+)/)[1];
-  const override = glassProps('.vmx-xp-chip').color;
-  const ink = override?.endsWith(' !important') ? override.replace(' !important', '') : inlineInk;
+  const tint = cssProps(baseSheet, '.vmx-xp-chip').background;
+  const ink = glassProps('.vmx-xp-chip').color.replace(' !important', '');
   assertContrast(t, [['--clr-bg', [ink], tint]]);
 });
 
@@ -645,6 +644,22 @@ test('ink and ink-soft pass on all four materials in every palette and theme', (
     }
   }
   t.diagnostic(`${checks} comparisons. ${Object.entries(floors).map(([key, ratio]) => `${key} ${ratio.toFixed(2)}:1`).join(', ')}`);
+});
+
+test('the page\'s own words cannot be read through a bar, blurred or not', () => {
+  for (const theme of ['light', 'dark']) {
+    for (const palette of ['default', 'forest', 'ocean', 'plum', 'cherry', 'mono']) {
+      const mode = `[data-theme="${theme}"]`;
+      const accent = `[data-palette="${palette}"]`;
+      const tokens = {
+        ...vars(baseSheet, ':root, [data-theme="light"]'), ...vars(baseSheet, mode),
+        ...vars(baseSheet, accent), ...vars(baseSheet, mode + accent), ...materialTokens(theme, true),
+      };
+      const [paper, word] = ['--clr-bg', '--clr-ink'].map((name) => rgb(tokens['--g-bar'], tokens, rgb(tokens[name], tokens)));
+      const ratio = colorContrast(paper, word);
+      assert.ok(ratio < 1.2, `${theme} ${palette}: a word under the bar stands out ${ratio.toFixed(2)}:1`);
+    }
+  }
 });
 
 test('only chrome and sheets request live blur, with paired WebKit declarations', () => {

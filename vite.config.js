@@ -1,9 +1,12 @@
 import { fileURLToPath } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, transformWithEsbuild } from 'vite'
 import react from '@vitejs/plugin-react'
 import { atlasLocalPlugin } from './scripts/atlas-local-plugin.mjs'
 import { stripUnreadFieldsPlugin } from './scripts/strip-unread-fields.mjs'
 import { FIRST_LOAD_CHUNKS, chunkName } from './scripts/lib/first-load-chunks.mjs'
+import { bootGuard } from './src/lib/family/boot-guard-plugin.mjs'
+import { forgetLostCss } from './scripts/lost-css-plugin.mjs'
+import { pdfWorkerPlugin } from './scripts/pdf-worker-plugin.mjs'
 
 const atlasEntry = (server) => {
   server.middlewares.use((request, _response, next) => {
@@ -15,7 +18,7 @@ const atlasEntry = (server) => {
 export default defineConfig({
   // stripUnreadFieldsPlugin: question and wrap-up fields only the repository's scripts read stay
   // in src/ and out of what the browser downloads (scripts/strip-unread-fields.mjs).
-  plugins: [stripUnreadFieldsPlugin(), react(), atlasLocalPlugin(),{ name: 'atlas-entry', configureServer: atlasEntry, configurePreviewServer: atlasEntry },
+  plugins: [stripUnreadFieldsPlugin(), react(), forgetLostCss(), pdfWorkerPlugin(), bootGuard({ transform: transformWithEsbuild, inline: true }), atlasLocalPlugin(),{ name: 'atlas-entry', configureServer: atlasEntry, configurePreviewServer: atlasEntry },
     // The commit a Vercel build serves, so a live check reads it from the page instead of from a
     // version string that a release without a changelog entry never changes (5.180.0). Not in
     // atlas.html: its bytes are Atlas's offline revision, and a new revision on every deploy would
@@ -26,13 +29,13 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
-  // Cornerstone's image loader owns its web workers. Keep it out of Vite's
-  // dependency pre-bundle. Vite 6 handles dicom-parser's CJS conversion.
+  // The DICOM reader (src/lib/film/film-worker.js) takes one file out of
+  // Cornerstone's image loader: keep the package out of Vite's pre-bundle.
   optimizeDeps: {
     exclude: ['@cornerstonejs/dicom-image-loader'],
-    // The loader owns its workers, but its WASM glue files are UMD/CommonJS.
-    // Prebundle those deep imports explicitly so `npm run dev` gets the same
-    // default-export interop Rollup provides in production builds.
+    // Its codecs' WASM glue files are UMD/CommonJS. Prebundle those deep
+    // imports explicitly so `npm run dev` gets the same default-export interop
+    // Rollup provides in production builds.
     include: [
       'dicom-parser',
       '@cornerstonejs/codec-libjpeg-turbo-8bit/decodewasmjs',
@@ -41,7 +44,7 @@ export default defineConfig({
       '@cornerstonejs/codec-openjph/wasmjs',
     ],
   },
-  worker: { format: 'es' },
+  worker: { format: 'es', plugins: () => [pdfWorkerPlugin()] },
   build: {
     manifest: true,
     // Palm compat audit 2026-05-24: was 'esnext' which emits whatever
@@ -88,7 +91,6 @@ export default defineConfig({
           deps = deps.filter((dep) => !FIRST_LOAD_CHUNKS.includes(chunkName(dep)));
         }
         const SKIP_PRELOAD_PATTERNS = [
-          /vendor-cornerstone/,        // Practical Imaging Lab only
           /vendor-atlas/,              // Anatomy viewer only
           /AtlasLabels/,               // Atlas label layer · fetched with the atlas page, never preloaded
           /data-q-/,                   // Q banks · 16 chunks · ~2 MB (Phase 2+3 will lazy them)
@@ -120,9 +122,29 @@ export default defineConfig({
           // fill-stem then sat in vendor-react, which put them on the Atlas's first
           // load too, though it uses neither (perf-budget.mjs, atlas).
           if (/src\/lib\/(public-display|thai-text|search-key|fill-stem)\.js/.test(id)) return 'text-helpers'
+          // Every page that keeps what was open on it uses this one, 390 B; alone it was one more request on Home.
+          if (id.includes('src/hooks/useEntryState.js')) return 'text-helpers'
+          // Six more helpers that import nothing were a request each on Home's first visit, 0.2 to 0.5 KB apiece.
+          // Only a file with no import of any kind, and none the Atlas uses, belongs here: the chunk belongs to the first load.
+          if (/src\/lib\/(clipboard|content-lang|haptics|idb-touch|inapp|persist-storage|safe-url)\.js/.test(id)) return 'text-helpers'
+          // Small ones that several views ask for but the first load does not, 0.4 to 0.7 KB each: one request for all,
+          // and one name in the list of files the first load carries. The same rule: no static import, but of a file in the first load.
+          // The rungs of the practice ladder are here too: the first load needs only the gentle order (lib/gentle-order.js).
+          // What every share card is drawn and handed over with, one request. The card colours are the first load's own
+          // (the look panel shows them), so they are named too, else this whole piece would come with it.
+          if (/src\/lib\/share-card\/(kit|fonts|share)\.js/.test(id)) return 'share-kit'
+          if (id.includes('src/lib/canvas-wrap.js')) return 'canvas-wrap'
+          if (id.includes('src/lib/share-card/palettes.js')) return 'text-helpers'
+          if (/src\/(lib\/(api-auth|install-guide|line-liff|practice-ladder|review-jump|first-tip|family\/hand-file)\.js|components\/DecideLines\.jsx)/.test(id)) return 'view-helpers'
+          // The student's own cards, two kinds of them: Home counts both and the review draws both. What they store with is
+          // named too, else it would come along and every page that keeps something on the device would fetch the cards.
+          if (/src\/lib\/(user-flashcards|image-occlusion|cloze)\.js/.test(id)) return 'own-cards'
+          if (id.includes('src/lib/local-extras.js')) return 'local-extras'
+          // A course's picture: the list, the small copies and the plate that draws them are asked for together. The ring
+          // stands with them: Home and the progress page draw both, and alone it was one more request on Home.
+          if (/src\/(components\/(SubjectCover|charts\/RingMeter)\.jsx|lib\/subject-cover-src\.js|data\/subject-covers\.js)/.test(id)) return 'subject-cover'
           if (id.includes('node_modules')) {
             if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'vendor-atlas'
-            if (/[\\/]node_modules[\\/]lucide-react[\\/]/.test(id)) return 'vendor-icons'
             // Runtime schemas are only needed when importing JSON in two lazy
             // views. Keep them out of the shared first-load vendor chunk.
             if (/[\\/]node_modules[\\/]valibot[\\/]/.test(id)) return 'vendor-validation'
@@ -150,20 +172,11 @@ export default defineConfig({
               /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)
             ) return 'vendor-react'
             if (id.includes('@supabase')) return 'vendor-supabase'
-            if (
-              id.includes('@cornerstonejs') ||
-              id.includes('@kitware/vtk.js') ||
-              id.includes('dicom-parser') ||
-              id.includes('gl-matrix') ||
-              id.includes('comlink') ||
-              // Cornerstone import()s this decoder; kept here, it arrives with
-              // the viewer instead of as a fetch in the middle of a decode.
-              id.includes('jpeg-lossless-decoder-js')
-            ) return 'vendor-cornerstone'
             // The shared chunk loads at idle for every visitor (the Supabase
             // client and Vercel analytics import it), so it holds only the
             // small packages those loaders share. It used to be a catch-all
-            // and grew to 666 KB of PDF and DICOM code.
+            // and grew to 666 KB of PDF and DICOM code. The DICOM decoders are
+            // in the reader's own worker and in no chunk of the page.
             if (/[\\/]node_modules[\\/](tslib|iceberg-js|clsx|tailwind-merge|@vercel[\\/](analytics|speed-insights))[\\/]/.test(id)) return 'vendor'
             // Every other package is left to Rollup. Rollup pulls a static
             // dependency of a chunk above into that chunk, and a package two
@@ -231,9 +244,12 @@ export default defineConfig({
           if (id.includes('questions-y5-zoonoses-final-marked')) return 'data-q-y5-zoonoses-final-marked'
           if (id.includes('questions-y5-zoonoses-class-quiz')) return 'data-q-y5-zoonoses-class-quiz'
           if (id.includes('questions-y5-zoonoses-final-pack')) return 'data-q-y5-zoonoses-final-pack'
-          // ฉบับอังกฤษของโจทย์ (นำร่อง zoonoses) และกล่องศัพท์ท้ายบท VetWiki
-          // โหลดเฉพาะเมื่อนักเรียนสลับภาษา/เปิดบทที่มี — ให้แต่ละชิ้นเป็น chunk ของตัวเอง
-          if (id.includes('question-translations-zoonoses')) return 'data-q-translations-zoonoses'
+          // The English of a course's questions, one file a course, fetched only while the site is in English.
+          const inEnglish = /data[\\/]question-en[\\/]([\w-]+)\.js/.exec(id)
+          if (inEnglish) return `data-q-en-${inEnglish[1]}`
+          // The shelf numbers of VetWiki: read by the page, by its shelves and by the card of a topic, which load apart.
+          if (/vetwiki[\\/](?:shelf\.generated|thai-day)/.test(id)) return 'data-vetwiki-shelf'
+          // กล่องศัพท์ท้ายบท VetWiki โหลดเฉพาะเมื่อเปิดบทที่มี
           if (id.includes('vetwiki-glossary-zoonoses')) return 'data-vetwiki-glossary-zoonoses'
           if (id.includes('questions-y5-aquatic-final-recall')) return 'data-q-y5-aquatic-final-recall'
           if (id.includes('questions-y5-milk-meat-final-recall')) return 'data-q-y5-milk-meat-final-recall'

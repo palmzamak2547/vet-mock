@@ -2,7 +2,7 @@
 // PWAInstallChip — A2HS prompt entry point
 // ============================================================
 //
-// Renders a small "📲 ติดตั้งแอปลงเครื่อง" chip ONLY when:
+// Renders a small "ติดตั้งแอป" chip ONLY when:
 //   • Browser supports beforeinstallprompt (Chrome/Edge/Samsung)
 //   • OR running in iOS Safari itself (which doesn't fire the event but
 //     supports A2HS via Share → Add to Home Screen). Never an app's own
@@ -26,9 +26,11 @@
 // ============================================================
 
 import { useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { clearInstallPrompt, getInstallPrompt, subscribeInstallPrompt } from '../lib/install-prompt.js';
 import { installEnvironment, iosSteps } from '../lib/install-guide.js';
+import NavIcon from './NavIcon.jsx';
 
 const DISMISS_KEY = 'vmx-pwa-install-dismissed';
 
@@ -135,7 +137,7 @@ export default function PWAInstallChip({ hub = false }) {
           aria-label="ติดตั้ง VetMock เป็นแอปบนเครื่อง"
           title="ติดตั้งแล้วไม่มีแถบด้านบนทั้งหน้าจอ เปิดเหมือนแอปในเครื่อง"
         >
-          📲 ติดตั้งแอป
+          <NavIcon name="install" size={18} /> ติดตั้งแอป
         </button>
         {!hub && (
           <button
@@ -144,12 +146,13 @@ export default function PWAInstallChip({ hub = false }) {
             onClick={dismiss}
             aria-label="ปิดข้อความนี้"
             title="ไม่แสดงอีก"
-            style={{ background: 'none', border: 0, padding: 0, font: 'inherit', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 'var(--touch-min)', color: 'var(--clr-ink-soft)', fontSize: 16, lineHeight: 1, borderRadius: 999 }}
-          >×</button>
+            style={{ background: 'none', border: 0, padding: 0, font: 'inherit', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 'var(--touch-min)', color: 'var(--clr-ink-soft)', borderRadius: 999 }}
+          ><NavIcon name="close" size={16} /></button>
         )}
       </div>
 
-      {showIosTip && (
+      {/* On the page itself: Home's side column is a layer of its own, under the side menu. */}
+      {showIosTip && createPortal(
         <div
           className="vmx-modal-overlay"
           onClick={() => setShowIosTip(false)}
@@ -177,7 +180,8 @@ export default function PWAInstallChip({ hub = false }) {
               {!hub && <button className="vmx-btn vmx-btn-ghost" onClick={dismiss} type="button">ไม่แสดงอีก</button>}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

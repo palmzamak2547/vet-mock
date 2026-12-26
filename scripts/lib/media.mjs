@@ -46,6 +46,13 @@ export const QUESTION_IMAGE_MAX_BYTES = 200 * 1024;
 export const SAME_BYTES_ALLOWED = [];
 
 const GOVERNED_ROOTS = ['figures', 'images'];
+// The films of the Practical Imaging Lab are named by src/data/film-cases.js, and tests/unit/film-cases.test.mjs
+// holds them to the same rules: none missing, none left over, none too heavy, no name that names the answer.
+// The pictures of the naming drill are named by src/data/name-plates.generated.js, held the same way by
+// tests/unit/name-part.test.mjs. The small pictures of the tissue library are made by scripts/tissue-thumbs.mjs
+// and held by tests/unit/tissues.test.mjs. None of these folders is a deck: `extract-slide-figures.mjs --clean`
+// removes what no note section lists, and would take the films with it.
+export const HELD_ELSEWHERE = ['figures/film', 'figures/plates', 'figures/tissues'];
 
 /** The kind a file's folder gives it, before anything says what shows it. */
 export function kindByFolder(sitePath) {
@@ -68,8 +75,10 @@ export function governedFiles(publicDir) {
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const abs = path.join(dir, e.name);
+      const site = path.relative(publicDir, abs).split(path.sep).join('/');
+      if (HELD_ELSEWHERE.includes(site)) continue;
       if (e.isDirectory()) walk(abs);
-      else out.set(`/${path.relative(publicDir, abs).split(path.sep).join('/')}`, abs);
+      else out.set(`/${site}`, abs);
     }
   };
   for (const root of GOVERNED_ROOTS) {

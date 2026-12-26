@@ -13,7 +13,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { fluidPlan, criPlan, CRI_EXAMPLE } from '../../src/lib/vet-calc.js';
+import {
+  fluidPlan, criPlan, CRI_EXAMPLE, rer, dosePlan, syringeFor, transfusionPlan, insulinPlan, bsaPlan, UNITS, show,
+} from '../../src/lib/vet-calc.js';
 
 const calc = readFileSync(new URL('../../src/components/VetCalculator.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
@@ -65,4 +67,41 @@ test('the calculator screen uses these helpers and prints the example from them'
   assert.match(calc, /criPlan\(CRI_EXAMPLE\)/);
   assert.doesNotMatch(calc, /ดูดยา ≈ 1\.5 mL/, 'the hand-typed wrong example is gone');
   assert.doesNotMatch(calc, /total \/ hr/, 'no whole-day volume divided by the correction window');
+});
+
+test('resting energy: the straight line between 2 and 30 kg, the curve outside it', () => {
+  assert.deepEqual(rer(20), { linear: 670, allometric: 662, use: 'linear' });
+  assert.equal(rer(1).use, 'allometric');
+  assert.equal(rer(45).use, 'allometric');
+  assert.equal(rer('').use, null);
+});
+
+test('a dose, the volume to draw and the syringe that holds it', () => {
+  assert.deepEqual(dosePlan({ bw: '20', dose: '22', conc: '100' }), { mg: 440, ml: 4.4 });
+  assert.deepEqual(dosePlan({ bw: '20', dose: '22' }), { mg: 440, ml: null });
+  assert.deepEqual(dosePlan({ dose: '22', conc: '0' }), { mg: null, ml: null });
+  assert.deepEqual([0.4, 1, 1.2, 4.4, 5, 21, 51, 0, null].map(syringeFor), [1, 1, 3, 5, 5, 50, null, null, null]);
+});
+
+test('blood: a target no higher than the PCV of now gives no volume, and says so', () => {
+  assert.deepEqual(transfusionPlan({ bw: 20, species: 'dog', now: 12, target: 25, donor: 60 }), { ml: 390, lower: false });
+  assert.equal(transfusionPlan({ bw: 4, species: 'cat', now: 12, target: 25, donor: 60 }).ml, 57);
+  // It used to answer -150 mL.
+  assert.deepEqual(transfusionPlan({ bw: 20, species: 'dog', now: 30, target: 25, donor: 60 }), { ml: null, lower: true });
+  assert.deepEqual(transfusionPlan({ bw: 20, now: 12, target: 25, donor: 0 }), { ml: null, lower: false });
+});
+
+test('insulin and body surface go by the animal', () => {
+  assert.equal(insulinPlan({ bw: 20, species: 'dog' }), 44);
+  assert.equal(insulinPlan({ bw: 4, species: 'cat' }), 4.4);
+  assert.deepEqual(bsaPlan({ bw: 20, species: 'dog', dose: 30 }), { m2: 0.744, mg: 22.32 });
+  assert.deepEqual(bsaPlan({ bw: 4, species: 'cat' }), { m2: 0.252, mg: null });
+});
+
+test('units, and a number as it is written on the page', () => {
+  assert.deepEqual(UNITS.temp.rows(38.5).map(([v]) => v), [101.3, 311.6]);
+  assert.deepEqual(UNITS.mass.rows(100).map(([v]) => v), [100000, 0.1, 1.5432]);
+  assert.deepEqual(UNITS.rate.rows(60).map(([v]) => v), [20, 60, 1]);
+  assert.equal(show(1400), '1,400');
+  assert.equal(show(NaN), '');
 });

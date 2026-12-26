@@ -15,7 +15,7 @@ import { useDropdownAnchor } from '../hooks/useDropdownAnchor.js';
 // shows the same number as the profile hub (lib/xp.js shownXp), so a level is
 // the same on every device. While signed in it also carries this device's
 // quest points to the account, and the old counter's lead once.
-export default function XpChip({ history = null, srCards = null, user = null, ready = false }) {
+export default function XpChip({ history = null, srCards = null, user = null, ready = false, onLevel = null }) {
   const [state, setState] = useState(() => getXpState());
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
@@ -124,6 +124,9 @@ export default function XpChip({ history = null, srCards = null, user = null, re
   const lvl = levelFor(total);
   const prog = xpForNextLevel(total);
 
+  // The ring round the account's picture and the line in its menu, on every width.
+  useEffect(() => { onLevel?.(total > 0 ? { level: lvl, total, pct: prog.pct, left: prog.needed - prog.current } : null); }, [onLevel, total, lvl, prog.pct, prog.needed, prog.current]);
+
   // Nothing earned yet? Say nothing. This chip sat in the most valuable slot
   // in the header telling a brand-new student they have zero, next to an
   // empty progress bar — a scoreboard before the game starts. It appears on
@@ -143,22 +146,6 @@ export default function XpChip({ history = null, srCards = null, user = null, re
         title={`Lv ${lvl}, ${total.toLocaleString()} XP, อีก ${prog.needed - prog.current} XP ไปอีก level`}
         aria-label={`ระดับ ${lvl}, ${total} XP`}
         aria-expanded={open}
-        style={{
-          all: 'unset',
-          cursor: 'pointer',
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 6,
-          minHeight: 36,
-          padding: '6px 12px',
-          borderRadius: 999,
-          background: 'rgba(74, 107, 74, 0.10)',
-          border: '1px solid var(--clr-sage, #4a6b4a)',
-          fontSize: 13,
-          fontFamily: 'var(--vmx-mono)',
-          color: 'var(--clr-sage-text, #4a6b4a)',
-          lineHeight: 1.1,
-        }}
       >
         <span><strong>Lv {lvl}</strong></span>
         {/* A hairline, not punctuation — "Lv 0" and "0 XP" sitting in a flex
@@ -210,17 +197,17 @@ export default function XpChip({ history = null, srCards = null, user = null, re
             boxShadow: '0 6px 24px rgba(0,0,0,0.18)',
             minWidth: DROPDOWN_MIN_W,
             maxWidth: 'calc(100vw - 24px)',
-            fontFamily: 'var(--vmx-mono)',
             fontSize: 14,
+            fontVariantNumeric: 'tabular-nums',
             color: 'var(--clr-ink)',
             lineHeight: 1.5,
           }}
         >
           <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>
-            Level {lvl}
+            {`เลเวล ${lvl}`}
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-            <span style={{ color: 'var(--clr-ink-soft)' }}>Total XP</span>
+            <span style={{ color: 'var(--clr-ink-soft)' }}>XP ทั้งหมด</span>
             <span><strong>{total.toLocaleString()}</strong></span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
@@ -228,7 +215,7 @@ export default function XpChip({ history = null, srCards = null, user = null, re
             <span>+{(state.todayXp || 0).toLocaleString()} XP</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-            <span style={{ color: 'var(--clr-ink-soft)' }}>Lifetime Qs</span>
+            <span style={{ color: 'var(--clr-ink-soft)' }}>ข้อที่ทำมาแล้ว</span>
             <span>{(state.lifetimeQs || 0).toLocaleString()}</span>
           </div>
           <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', borderTop: '1px solid var(--clr-border)', paddingTop: 8 }}>

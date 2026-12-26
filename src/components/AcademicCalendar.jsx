@@ -19,6 +19,7 @@
 // ============================================================
 
 import { useState } from 'react';
+import { Way } from './NavIcon.jsx';
 import {
   ACADEMIC_MILESTONES, COURSE_GROUPS, PAYMENT_NOTICE_DAYS,
   describeMilestone, fmtThaiRange, fmtThaiDate, getActiveMilestones, getUpcomingEvents, semesterLabelTh,
@@ -66,7 +67,7 @@ function EventRow({ e }) {
       {Array.isArray(e.links) && e.links.length > 0 && (
         <div className="vmx-cal-links">
           {e.links.map((l) => (
-            <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="vmx-cal-link">{l.label} ↗</a>
+            <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="vmx-cal-link">{l.label} <Way to="external" /></a>
           ))}
         </div>
       )}

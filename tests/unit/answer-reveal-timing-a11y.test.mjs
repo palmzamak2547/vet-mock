@@ -34,11 +34,6 @@ before(async () => {
   };
   AR = await loadModule('src/components/AnswerReveal.jsx', {
     stubs: [
-      { match: '/SmartGrader\\.jsx$', contents: `export function keywordCoverage(text, kws) {
-          if (!Array.isArray(kws) || !kws.length) return null;
-          const found = kws.filter((k) => String(text).includes(k));
-          return { found, missing: kws.filter((k) => !found.includes(k)) };
-        }` },
       { match: '/TermLinkedRichText\\.jsx$', contents: 'export default function TermLinkedRichText({ text }) { return <span className="stub-rich">{text}</span>; }' },
     ],
   });

@@ -18,7 +18,9 @@
 // lost now and then).
 // ============================================================
 
-import { createContext, useMemo, useRef } from 'react';
+import { createContext, useLayoutEffect, useMemo, useRef } from 'react';
+import { OverPage } from './OverPage.jsx';
+import { openSheet } from '../lib/case-entry.js';
 
 export const PaletteShellContext = createContext(null);
 
@@ -29,17 +31,31 @@ export default function PaletteShell({ onClose, children }) {
     dialogRef,
     setCloser(fn) { closer.current = fn || null; },
   }), []);
+  // Back closes the box from its first frame, while the palette itself is still on its way.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useLayoutEffect(() => openSheet(() => (closer.current || closeRef.current)?.()), []);
+  // An on-screen keyboard shrinks what can be seen, not the page. The dialog is sized to what can be
+  // seen, so the results end above the keyboard. Pinching in shrinks it too, and is left alone.
+  useLayoutEffect(() => {
+    const seen = window.visualViewport;
+    if (!seen) return undefined;
+    const fit = () => dialogRef.current?.style.setProperty('--omni-seen', `${Math.round(seen.height * seen.scale)}px`);
+    fit();
+    seen.addEventListener('resize', fit);
+    return () => seen.removeEventListener('resize', fit);
+  }, []);
+
   return (
+    <OverPage>
     <div
-      className="vmx-modal-overlay"
+      className="vmx-modal-overlay vmx-omni-overlay"
       onClick={() => (closer.current || onClose)?.()}
-      style={{ alignItems: 'flex-start', paddingTop: 'min(12vh, 90px)', backdropFilter: 'var(--g-scrim-filter, blur(5px))' }}
     >
       <div
         ref={dialogRef}
-        className="vmx-modal"
+        className="vmx-modal vmx-omni"
         onClick={(e) => e.stopPropagation()}
-        style={{ maxWidth: 640, padding: 0, overflow: 'hidden' }}
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
@@ -49,5 +65,6 @@ export default function PaletteShell({ onClose, children }) {
         <PaletteShellContext.Provider value={shell}>{children}</PaletteShellContext.Provider>
       </div>
     </div>
+    </OverPage>
   );
 }

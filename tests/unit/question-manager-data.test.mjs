@@ -14,6 +14,10 @@ globalThis.__questionManagerDialogs = {
   confirmDialog: (...args) => confirmation(...args),
   promptDialog: async () => null,
 };
+// The form keeps what is typed in the tab and scrolls the page.
+const tab = new Map();
+globalThis.window = { scrollY: 0, scrollTo() {}, sessionStorage: {
+  getItem: key => tab.get(key) ?? null, setItem: (key, value) => tab.set(key, value), removeItem: key => tab.delete(key) } };
 const { default: QuestionManager } = await loadModule('src/views/QuestionManagerView.jsx', { stubs: [
   { match: '/data/questions\\.js$', contents: 'export const QB = []; export const SUBJECTS = [{ id: "surg2", name: "Surgery" }];' },
   { match: '/components/(Mochi|EmptyState)\\.jsx$', contents: 'export default () => null;' },
@@ -32,6 +36,7 @@ function input(view, id, value) {
 }
 function setup(initial, { reject = false } = {}) {
   alerts.length = 0;
+  tab.clear();
   confirmation = async () => true;
   let questions = initial;
   const view = mount(QuestionManager, { customQuestions: questions, goHome() {},
@@ -153,7 +158,8 @@ test('a delayed delete preserves questions added after its confirmation opened',
   const state = setup([fixture()]);
   let approve;
   confirmation = () => new Promise(resolve => { approve = resolve; });
-  click(state.view, '🗑');
+  findAll(state.view.tree, n => n.props['aria-label'] === 'ลบข้อนี้')[0].props.onClick({ stopPropagation() {} });
+  state.view.flush();
   const other = fixture({ id: 'another-tab' });
   state.replace([fixture(), other]);
   approve(true);
@@ -173,8 +179,8 @@ test('weak practice preserves canonical numeric and imported string IDs after sc
   const questions = [fixture({ id: 20, year: 4 }), fixture({ id: 'external-id', year: 4 }), fixture({ id: 'recovered', year: 4 })];
   const history = questions.map((q, i) => ({ questionId: q.id, subject: q.subject, correct: false, date: i + 1 }));
   history.push({ questionId: 'recovered', subject: 'surg2', correct: true, date: 10 });
-  const analytics = new Function('history', 'allQuestions', 'SUBJECTS', 'stillWrong', 'WEAK_POOL_CAP', 'WEAK_TAG_MAX_PCT', body)(
-    history, questions, [], stillWrong, WEAK_POOL_CAP, 70,
+  const analytics = new Function('history', 'allQuestions', 'SUBJECTS', 'stillWrong', 'WEAK_POOL_CAP', body)(
+    history, questions, [], stillWrong, WEAK_POOL_CAP,
   );
   assert.deepEqual(analytics.weakQuestions, [20, 'external-id']);
   const pool = buildExamPool({ questions, practiceMode: 'weak', selectedYear: 4, weakQuestions: analytics.weakQuestions });
@@ -223,4 +229,17 @@ test('the Question Manager import hands the allocator the IDs the account has us
   assert.ok(app.includes('changeUserData((data, sync) => ({ customQuestions: appendCustomQuestions(data, incoming, sync?.takenCustomQuestionIds()) }))'));
   const hook = readFileSync(new URL('../../src/hooks/useUserDataSync.js', import.meta.url), 'utf8');
   assert.ok(hook.includes("derive: (current, context) => typeof patch === 'function' ? patch(current, context) : patch"));
+});
+
+test('moving questions to another subject moves their year too, and drops the old subject\'s topic', () => {
+  const state = setup([fixture({ year: 4, topic: 'surg-topic' }), fixture({ id: 'stays', year: 4, topic: 'surg-topic' })]);
+  click(state.view, 'เลือกหลายข้อ');
+  findAll(state.view.tree, n => n.props.type === 'checkbox')[0].props.onChange({ nativeEvent: { shiftKey: false } });
+  state.view.flush();
+  click(state.view, 'ย้ายวิชา');
+  const year5 = findAll(state.view.tree, n => n.type === 'button' && /ระบาดวิทยา/.test(textOf(n)))[0];
+  year5.props.onClick();
+  assert.equal(state.questions[0].year, 5, 'left at 4, it stayed in the sets of the year it came from');
+  assert.equal('topic' in state.questions[0], false);
+  assert.deepEqual(state.questions[1], fixture({ id: 'stays', year: 4, topic: 'surg-topic' }));
 });

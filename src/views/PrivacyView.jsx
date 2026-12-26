@@ -17,7 +17,7 @@ export default function PrivacyView({ goHome, setView, consent, analyticsAllowed
 
   return <main style={{ maxWidth: 820, margin: '0 auto', lineHeight: 1.8 }}>
     <BackBar onBack={goHome} label="หน้าแรก" />
-    <div className="vmx-hero"><h1>ข้อตกลงการใช้งาน<em>และความเป็นส่วนตัว</em></h1><p>ปรับปรุง 22 ตุลาคม 2569</p></div>
+    <div className="vmx-hero"><h1>ข้อตกลงการใช้งาน<em style={{ whiteSpace: 'normal' }}>และความเป็นส่วนตัว</em></h1><p>ปรับปรุง 22 ตุลาคม 2569</p></div>
     <p>VetMock เป็นพื้นที่ฝึกเรียนสัตวแพทย์ ผู้ดูแลติดต่อได้ที่ <a href="mailto:palmzamak2547@gmail.com">palmzamak2547@gmail.com</a> หรือหน้าแจ้งปัญหา</p>
     <p><a href="#terms">ข้อตกลงการใช้งาน</a>, <a href="#privacy">ความเป็นส่วนตัว</a></p>
 
