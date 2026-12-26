@@ -362,7 +362,7 @@ for (const [name, selector] of [['question map', '.vmx-progress.is-opener'], ['s
 state('paper results', 'question', async (page) => {
   await resume(page, question, { paper: true, answered: true });
   await click(page, '.vmx-exam-next');
-  await page.getByRole('button', { name: 'ส่งข้อสอบ', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'ส่งข้อสอบ', exact: true }).click();
   await page.getByRole('region', { name: 'ผลชุดนี้' }).waitFor();
 }, null);
 state('paper review', 'question', async (page) => {

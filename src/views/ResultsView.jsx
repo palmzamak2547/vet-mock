@@ -30,7 +30,7 @@ import { markTipSeen, shouldShowTip } from '../lib/first-tip.js';
 import { SetMap, TopicScores } from '../components/SetSeen.jsx';
 import { setTopics } from '../lib/set-topics.js';
 import { askReviewAt, reviewKey } from '../lib/review-jump.js';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import { useMotionPreferences } from '../hooks/useMotionPreferences.js';
 import LadderStrip from '../components/LadderStrip.jsx';
 import { ladderStep, ladderStepFor, ladderVerdict, rememberLadderStep } from '../lib/practice-ladder.js';
@@ -553,7 +553,7 @@ export default function ResultsView({
                   <span className="vmx-res-primary-label">{primary.label}</span>
                   {primary.sub ? <span className="vmx-res-primary-sub">{primary.sub}</span> : null}
                 </span>
-                <span className="vmx-res-primary-arrow" aria-hidden="true">→</span>
+                <span className="vmx-res-primary-arrow" aria-hidden="true"><Way /></span>
               </button>
             </div>
           ) : null}
@@ -574,7 +574,7 @@ export default function ResultsView({
                 <span className="vmx-res-next-label">{nextRow.label}</span>
                 {nextRow.sub ? <span className="vmx-res-next-sub">{nextRow.sub}</span> : null}
               </span>
-              <span className="vmx-res-next-go" aria-hidden="true">›</span>
+              <span className="vmx-res-next-go" aria-hidden="true"><Way /></span>
             </button>
           ) : null}
 

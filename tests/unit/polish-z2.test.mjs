@@ -33,7 +33,7 @@ test('notes: the subject picker comes before the topic picker', async t => {
     { match: '\\.css$', contents: '' },
     { match: '/data/note-corpus\\.js$', contents: `export const NOTE_SUBJECT_IDS = ['fa', 'fb']; export const clearNotesSubjectCache = () => {}; export const getCachedNotesSubject = () => globalThis.__notesFixture; export const loadNotesSubject = async () => globalThis.__notesFixture; export const preloadNotesSubject = () => {};` },
     { match: '/data/curriculum\\.js$', contents: `export const SUBJECTS = [{ id: 'fa', name: 'A', icon: '', semester: 1, topics: [{ id: 'first' }] }, { id: 'fb', name: 'B', icon: '', semester: 2, topics: [] }]; export const YEARS = [{ id: 5, label: 'ปี 5' }]; export const yearForSubject = () => 5;` },
-    { match: '/components/(Mochi|ReadingEffects|MotionLoader|SlideFigures|ConflictNote|FeatureTip|ImageAnnotator|TemplateLibrary|BackBar|NavIcon)\\.jsx$', contents: 'export default (p) => p && p.children ? p.children : null;' },
+    { match: '/components/(Mochi|ReadingEffects|MotionLoader|SlideFigures|ConflictNote|FeatureTip|ImageAnnotator|TemplateLibrary|BackBar|NavIcon)\\.jsx$', contents: 'export default (p) => p && p.children ? p.children : null; export const Way = () => null;' },
     { match: '/components/MotionFeedback\\.jsx$', contents: 'export const MotionEnter = (p) => p.children;' },
     { match: '/lib/richtext\\.jsx$', contents: 'export const RichText = (p) => p.text;' },
     { match: '/lib/vetwiki/registry\\.js$', contents: 'export const hasTopic = () => false;' },

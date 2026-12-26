@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ALL_STEPS, changedSpecs, hookSteps, runPushGate } from '../../scripts/push-gate.mjs';
+import { ALL_STEPS, changedSpecs, hookSteps, runPushGate, specsWithin } from '../../scripts/push-gate.mjs';
 import { clockWindows, failuresFromJunit } from '../../scripts/unit-clock-windows.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -38,6 +38,21 @@ test('the scripts: gate:push, the prepare step that installs the hook, the clock
 
 test('a part of the unit suite is asked for as i/n, and anything else stops the run', async () => {
   for (const bad of ['3', '0/3', '1/0', 'a/b', '1-3']) await assert.rejects(runPushGate({ cwd: repo, argv: ['--steps=unit', `--shard=${bad}`], log: () => {} }), /cannot read --shard/, bad);
+});
+
+test('before the matrix run the changed specs that fit in the time: new ones first, then the quickest', () => {
+  const known = { 'slow.spec.js': 90, 'quick.spec.js': 5, 'middle.spec.js': 40 };
+  const cost = (file) => ({ measured: file in known, seconds: known[file] ?? 10 });
+  const all = ['slow', 'quick', 'middle', 'unseen'].map((n) => `tests/e2e/${n}.spec.js`);
+  const names = (within, list = all) => specsWithin(list, within, cost).map((f) => f.slice(10, -8));
+  assert.deepEqual(names(1000), ['middle', 'quick', 'slow', 'unseen']);
+  assert.deepEqual(names(60), ['middle', 'quick', 'unseen']);
+  assert.deepEqual(names(12), ['unseen']);
+  assert.deepEqual(names(10, ['tests/e2e/slow.spec.js']), ['slow'], 'one is always run');
+  assert.deepEqual(names(100, []), []);
+  // The real weights: a spec costs what its slowest engine takes, and Chromium takes two at a time.
+  const real = specsWithin(['tests/e2e/update-note.spec.js', 'tests/e2e/nobody-has-measured.spec.js'], 1);
+  assert.deepEqual(real, ['tests/e2e/nobody-has-measured.spec.js']);
 });
 
 test('the changed specs are the spec files added, changed or renamed since the base, nothing else', () => {

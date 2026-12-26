@@ -12,6 +12,7 @@ import { seasonalMochiKey } from '../lib/seasonal-mochi.js';
 import { SEASONAL_MOCHI } from '../data/art.js';
 import { useMotionPreferences } from '../hooks/useMotionPreferences.js';
 import { artImgFallback } from '../lib/art-fallback.js';
+import { Way } from './NavIcon.jsx';
 
 const BLANK_STEP = { kind: 'next', title: '\u00a0', sub: '\u00a0', cta: 'เริ่มฝึก' };
 const BLANK_REST = [BLANK_STEP, { ...BLANK_STEP, kind: 'then' }];
@@ -26,7 +27,7 @@ const stepInside = (action, hidden = false) => (
     {/* A step beside another shows an arrow; the word stays in the name a screen reader says. */}
     <span className="vmx-next-action-cta" aria-hidden={hidden || undefined}>
       <span className="vmx-next-action-cta-word">{action.cta}</span>
-      <span className="vmx-next-action-cta-arrow" aria-hidden="true">→</span>
+      <span className="vmx-next-action-cta-arrow" aria-hidden="true"><Way /></span>
     </span>
   </>
 );

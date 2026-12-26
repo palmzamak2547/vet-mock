@@ -44,7 +44,7 @@ function useLocalExtra(key, fallback) {
   return [value, update];
 }
 import { copyText } from '../lib/clipboard.js';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import { searchKey, searchTerms, matchesAll } from '../lib/search-key.js';
 import BackBar from '../components/BackBar.jsx';
 import SummaryModal from '../components/SummaryModal.jsx';
@@ -1432,7 +1432,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
             {/* Current-clip line + previous/next controls */}
             {playlistItems.length > 0 && currentItem && (
               <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goPrev} disabled={currentIdx <= 0} title="ก่อนหน้า (←)" style={{ padding: '6px 12px' }}>← ก่อนหน้า</button>
+                <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goPrev} disabled={currentIdx <= 0} title="ก่อนหน้า (←)" style={{ padding: '6px 12px' }}><Way to="back" /> ก่อนหน้า</button>
                 <div style={{ flex: 1, minWidth: 200 }}>
                   <div className="vmx-kicker" style={{ color: 'var(--clr-ink-soft)' }}>
                     กำลังเล่นคลิปที่ {currentIdx + 1}
@@ -1444,7 +1444,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
                     <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontStyle: 'italic', marginTop: 1 }}>โดย {currentItem.channel}</div>
                   )}
                 </div>
-                <button className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={goNext} disabled={currentIdx < 0 || currentIdx >= playlistItems.length - 1} title="ถัดไป (→)" style={{ padding: '6px 12px' }}>ถัดไป →</button>
+                <button className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={goNext} disabled={currentIdx < 0 || currentIdx >= playlistItems.length - 1} title="ถัดไป (→)" style={{ padding: '6px 12px' }}>ถัดไป <Way /></button>
               </div>
             )}
 
@@ -1480,7 +1480,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
                       || (permanent
                         ? <>คลิกปุ่ม <kbd style={{ padding: '1px 6px', background: 'var(--clr-bg)', borderRadius: 4, fontFamily: 'var(--vmx-mono)' }}>≡</kbd> ในเครื่องเล่นเพื่อดูรายการจาก YouTube โดยตรง</>
                         : 'คลิปยังเล่นได้ตามปกติ ตรงนี้แค่รายชื่อคลิปที่ยังไม่มา')}
-                    <a href={video.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-sage-text)', marginLeft: 4, textDecoration: 'underline' }}>เปิดใน YouTube →</a>
+                    <a href={video.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-sage-text)', marginLeft: 4, textDecoration: 'underline' }}>เปิดใน YouTube <Way to="external" /></a>
                   </span>
                   {!permanent && (
                     <div style={{ marginTop: 8 }}>
@@ -1515,7 +1515,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
                 </button>
               )}
               <a className="vmx-btn vmx-btn-ghost vmx-btn-sm" href={currentVideoId ? `https://www.youtube.com/watch?v=${currentVideoId}${playlistId ? `&list=${playlistId}` : ''}${startAt > 0 ? `&t=${startAt}s` : ''}` : video.url} target="_blank" rel="noopener noreferrer">
-                เปิดใน YouTube ↗
+                เปิดใน YouTube <Way to="external" />
               </a>
               {currentVideoId && (
                 <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={async () => {

@@ -14,7 +14,7 @@ import { useModalFocus } from '../hooks/useModalFocus.js';
 import { buildShortShareUrl } from '../lib/share-link.js';
 import { copyText } from '../lib/clipboard.js';
 import { lineShareHref } from '../lib/family/line-share.js';
-import NavIcon from './NavIcon.jsx';
+import NavIcon, { Way } from './NavIcon.jsx';
 import SharedSetCard, { sharedSetWords } from './SharedSetCard.jsx';
 import ShareCardPanel from './ShareCardPanel.jsx';
 import { OverPage } from './OverPage.jsx';
@@ -100,7 +100,7 @@ export default function ShareSetSheet({ questions, note = '', story = null, onRa
             {onRace ? (
               <button type="button" className="vmx-send-race" onClick={onRace}>
                 <span><strong>ทำพร้อมกันตอนนี้</strong> เปิดห้องให้เพื่อนเข้ามาทำด้วย</span>
-                <span aria-hidden="true">›</span>
+                <Way />
               </button>
             ) : null}
           </>

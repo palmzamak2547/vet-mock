@@ -85,7 +85,7 @@ test('guest mode is called โหมดผู้เยี่ยมชม whereve
   assert.ok(unavailable.includes(GUEST), 'the sign-in-unavailable panel');
   assert.ok(!unavailable.includes('Guest'), 'the panel still says Guest');
   const auth = read('src/views/AuthView.jsx');
-  assert.ok(auth.includes(`← ใช้งานใน${GUEST}`), 'the sign-in page back button');
+  assert.ok(auth.includes(`<Way to="back" /> ใช้งานใน${GUEST}`), 'the sign-in page back button');
   assert.ok(!auth.includes('single-player') && !auth.includes('ไม่ login'), 'the sign-in page still names guest mode another way');
 });
 

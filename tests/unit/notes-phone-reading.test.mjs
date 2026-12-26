@@ -39,7 +39,7 @@ const { default: NotesView } = await loadModule('src/views/NotesView.jsx', { stu
     export const YEARS = [{ id: 5, label: 'ปี 5' }];
     export const yearForSubject = () => 5;` },
   { match: '/components/(Mochi|ReadingEffects|MotionLoader|SlideFigures|ConflictNote|FeatureTip|ImageAnnotator|TemplateLibrary|BackBar|NavIcon)\\.jsx$',
-    contents: 'export default (p) => p && p.children ? p.children : null;' },
+    contents: 'export default (p) => p && p.children ? p.children : null; export const Way = () => null;' },
   { match: '/components/MotionFeedback\\.jsx$', contents: 'export const MotionEnter = (p) => p.children;' },
   { match: '/lib/richtext\\.jsx$', contents: 'export const RichText = (p) => p.text;' },
   { match: '/lib/vetwiki/registry\\.js$', contents: 'export const hasTopic = () => false;' },

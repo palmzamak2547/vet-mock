@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { Way } from './NavIcon.jsx';
 
 /**
  * The frame a wide note table scrolls in, in the notes reader and the VetWiki
@@ -70,7 +71,7 @@ export default function ScrollFrame({ children, className = '', style, label }) 
       >
         {children}
       </div>
-      {wide && <p className="vmx-scroll-hint">เลื่อนตารางไปด้านข้างเพื่อดูคอลัมน์ที่เหลือ <span aria-hidden="true">→</span></p>}
+      {wide && <p className="vmx-scroll-hint">เลื่อนตารางไปด้านข้างเพื่อดูคอลัมน์ที่เหลือ <Way /></p>}
     </>
   );
 }

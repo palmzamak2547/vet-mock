@@ -101,6 +101,7 @@ npm run test:unit       # the unit suite
 npm run test:e2e        # Playwright, four engines
 npm run lint:all        # every lint and integrity check
 npm run screens         # pictures of any screen: --site --only --size --scheme --look --at
+npm run hunt:walk       # presses whatever is there for a minute and reads every step: --size --engine --seed
 npm run release:new     # -- minor|patch
 npm run live:check      # reads the four live sites, writes nothing
 npm run rollback        # what would come back; add -- --go to do it

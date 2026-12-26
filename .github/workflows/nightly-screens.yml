@@ -7,6 +7,7 @@
 # palettes, Christmas, 200% text, Firefox: nightRounds in scripts/lib/screens.mjs),
 # reads each with the defect detectors, and keeps ONE issue up to date with what
 # the nights before had not seen. It gates nothing and holds up no pull request.
+# Then it walks with no plan for four minutes (scripts/walk.mjs): menus open, the signal gone, Back.
 #
 # By hand: Run workflow; `day` picks the rounds of another night.
 name: Nightly screens
@@ -56,6 +57,14 @@ jobs:
           DAY: ${{ inputs.day }}
         # A screen that will not open is written up with the rest.
         run: node scripts/screens.mjs --night${DAY:+=$DAY} --scan --build --out=night || true
+      - name: Walk with no plan
+        # Presses whatever is there for four minutes, from another start every night (scripts/walk.mjs).
+        env:
+          DAY: ${{ inputs.day }}
+        run: |
+          DAY=${DAY:-$(( $(date +%s) / 86400 ))}
+          sizes=(phone phone-wide tablet-mini) engines=(webkit chromium)
+          timeout 360 node scripts/walk.mjs --size=${sizes[DAY % 3]} --engine=${engines[DAY % 2]} --seed=$((DAY * 100)) --walks=60 --secs=240 --out=night/walk --join=night || true
       - name: What is new since the nights before
         run: |
           mkdir last

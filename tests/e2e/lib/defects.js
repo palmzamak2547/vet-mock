@@ -241,7 +241,9 @@ export function scanPage({ touch }) {
   // With a modal open, the page behind it is covered: only the modal (and what sits above it) is read.
   const modals = [...document.querySelectorAll('[aria-modal="true"], dialog[open]')].filter((d) => shown(d));
   const modal = modals[modals.length - 1] || null;
-  const inScope = (el) => !modal || modal.contains(el) || !!(inFixed(el) && !inFixed(el).contains(modal) && style(inFixed(el)).zIndex !== 'auto' && Number(style(inFixed(el)).zIndex) > Number(style(modal).zIndex || 0));
+  // How high a modal stands is said by the fixed box that holds it (.vmx-tour-overlay), not by the card in it.
+  const height = modal ? Number(style(inFixed(modal) || modal).zIndex) || 0 : 0;
+  const inScope = (el) => !modal || modal.contains(el) || !!(inFixed(el) && !inFixed(el).contains(modal) && style(inFixed(el)).zIndex !== 'auto' && Number(style(inFixed(el)).zIndex) > height);
   const textItems = [...texts.values()].filter((e) => e && e.lines.length && inScope(e.el));
 
   const CONTROL = 'button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="link"], [role="tab"], [role="checkbox"], [role="radio"], [role="switch"], [role="menuitem"], [role="option"], [contenteditable="true"]';

@@ -21,6 +21,7 @@ import { STAY_SIGNED_IN_KEY } from '../lib/auth-storage.js';
 import { inAppBrowser, externalUrl, APP_NAMES, signInPlan } from '../lib/inapp.js';
 import { isLiffAvailable } from '../lib/line-liff.js';
 import Caution from '../components/Caution.jsx';
+import { Way } from '../components/NavIcon.jsx';
 import {
   sanitizeUsername,
   validateUsername,
@@ -838,7 +839,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
 
       <div className="vmx-btn-row is-center" style={{ marginTop: 30 }}>
         <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={onBack}>
-          ← ใช้งานในโหมดผู้เยี่ยมชม
+          <Way to="back" /> ใช้งานในโหมดผู้เยี่ยมชม
         </button>
       </div>
 

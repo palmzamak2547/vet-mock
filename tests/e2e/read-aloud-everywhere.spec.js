@@ -96,7 +96,7 @@ test('results review reads a row\'s question and its เหตุผล, and cha
   // Reading again, then leaving the screen, stops it.
   await row.getByRole('button', { name: 'อ่านคำถามออกเสียง' }).click();
   await expect(bar(page).getByRole('status')).toHaveText('เสียงอ่านของเครื่อง');
-  await page.getByRole('button', { name: '← หน้าแรก', exact: true }).click();
+  await page.locator('.vmx-btn', { hasText: 'หน้าแรก' }).click();
   await expectStopped(page);
 });
 
@@ -259,7 +259,7 @@ test('a first tap still loading the reader when the student leaves reads nothing
   await page.getByRole('button', { name: 'ดูเฉลย', exact: true }).click();
   const row = page.locator('.vmx-review-item').first();
   await row.getByRole('button', { name: 'อ่านคำถามออกเสียง' }).click();
-  await page.getByRole('button', { name: '← หน้าแรก', exact: true }).click();
+  await page.locator('.vmx-btn', { hasText: 'หน้าแรก' }).click();
   await expect(page.locator('.vmx-review-item')).toHaveCount(0);
   const arrived = page.waitForResponse(/\/assets\/read-aloud-[\w-]+\.js$/);
   release();

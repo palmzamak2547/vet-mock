@@ -16,6 +16,7 @@ import { usePictures } from '../components/ProfilePicture.jsx';
 import ReportPicture from '../components/ReportPicture.jsx';
 import { forgetPictureUrl, PICTURE_WORDS } from '../lib/profile-picture.js';
 import Caution from '../components/Caution.jsx';
+import { Way } from '../components/NavIcon.jsx';
 
 // A group page is two independent requests, one per tab. (A third tab for
 // shared questions was removed: the app never had a way to share one.)
@@ -190,7 +191,7 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
       )}
 
       <div className="vmx-btn-row" style={{ marginTop: 30 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goBack}>← กลับกลุ่มทั้งหมด</button>
+        <button className="vmx-btn vmx-btn-ghost" onClick={goBack}><Way to="back" /> กลับกลุ่มทั้งหมด</button>
       </div>
 
       {rule && (

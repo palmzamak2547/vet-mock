@@ -235,7 +235,7 @@ test.describe('VetMock smoke flow', () => {
     // Practice with instant answers (the default) and every question
     // answered: the last button shows the result, with no "ส่งข้อสอบ?" check
     // (that dialog is for a paper, or for blanks: the next test).
-    await page.getByRole('button', { name: 'ดูผลลัพธ์ →', exact: true }).click();
+    await page.getByRole('button', { name: 'ดูผลลัพธ์', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'ส่งข้อสอบ?' })).toHaveCount(0);
 
     await expect(page.getByRole('region', { name: 'ผลชุดนี้' })).toBeVisible({ timeout: 15_000 });
@@ -268,15 +268,15 @@ test.describe('VetMock smoke flow', () => {
 
     await expect(page.locator('.vmx-question-card')).toBeVisible({ timeout: 30_000 });
     await answerCurrentQuestion(page);
-    await page.getByRole('button', { name: 'ข้อถัดไป →', exact: true }).click();
-    await page.getByRole('button', { name: /ส่งข้อสอบ →/ }).click();
+    await page.getByRole('button', { name: 'ข้อถัดไป', exact: true }).click();
+    await page.getByRole('button', { name: /ส่งข้อสอบ/ }).click();
     // Question 2 is left blank, and the set is drawn at random, so it is
     // sometimes a writing question. That used to raise a second confirm
     // ("ยังไม่ได้เขียนข้อนี้", its button also "ส่งข้อสอบ") after the submit
     // dialog had already counted the blank. The submit dialog is now the only
     // confirm: one press submits, whatever the draw.
     await expect(page.getByRole('heading', { name: 'ส่งข้อสอบ?' })).toBeVisible();
-    await page.getByRole('button', { name: 'ส่งข้อสอบ', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'ส่งข้อสอบ', exact: true }).click();
 
     await expect(page.getByRole('region', { name: 'ผลชุดนี้' })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole('button', { name: 'ส่งข้อสอบ', exact: true })).toHaveCount(0);

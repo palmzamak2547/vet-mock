@@ -47,6 +47,7 @@ import { isAutoName, showsOnBoards } from '../lib/public-identity.js';
 import { NAME_NOT_KNOWN, askForNameAgain, nameState } from '../lib/identity-gate.js';
 import { getXpState } from '../lib/xp.js';
 import '../styles-profile.css';
+import { Way } from '../components/NavIcon.jsx';
 
 // Typed to confirm a delete. Thai only, so nobody switches keyboards halfway.
 const DELETE_PHRASE = 'ลบบัญชี';
@@ -484,7 +485,7 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
               <p className="vmx-acct-note">{LINE_ONLY_PASSWORD}</p>
             ) : section !== 'password' ? (
               <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => { reset(); setSection('password'); }}>
-                เปลี่ยนรหัสผ่าน →
+                เปลี่ยนรหัสผ่าน <Way />
               </button>
             ) : (
               /* Two steps on purpose. A live session alone used to be enough to
@@ -532,7 +533,7 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
             <h3>{lineOnly ? 'เพิ่มอีเมล' : 'เปลี่ยนอีเมล'}</h3>
             {section !== 'email' ? (
               <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => { reset(); setSection('email'); }}>
-                {lineOnly ? 'เพิ่มอีเมล →' : 'เปลี่ยนอีเมล →'}
+                {lineOnly ? 'เพิ่มอีเมล' : 'เปลี่ยนอีเมล'} <Way />
               </button>
             ) : (
               <form onSubmit={handleChangeEmail}>
@@ -609,7 +610,7 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
                   className="vmx-btn vmx-btn-ghost vmx-btn-sm vmx-acct-danger"
                   onClick={() => { reset(); setSection('delete'); }}
                 >
-                  ลบบัญชี →
+                  ลบบัญชี <Way />
                 </button>
               </>
             ) : (

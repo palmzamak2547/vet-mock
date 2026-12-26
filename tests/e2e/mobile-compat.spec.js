@@ -395,7 +395,7 @@ test.describe('whole-app mobile compatibility', () => {
     await recordStage(page, testInfo, failures, 'active-question');
 
     await answerCurrentQuestion(page);
-    await page.getByRole('button', { name: 'ข้อถัดไป →', exact: true }).click();
+    await page.getByRole('button', { name: 'ข้อถัดไป', exact: true }).click();
     await page.locator('.vmx-btn-row .vmx-btn-primary').last().click();
     const submitDialog = page.locator('.vmx-modal[role="dialog"]');
     await submitDialog.waitFor({ state: 'visible' });

@@ -179,6 +179,7 @@ const PATHS = {
   down: <path d="M12 4.5v15M5.5 13l6.5 6.5 6.5-6.5" />,
   // the way back: a chevron pointing left
   back: <path d="M15 5 8 12l7 7" />,
+  forward: <path d="m9 5 7 7-7 7" />,
   check: <path d="m5 12 5 5L20 7" />,
   // account / sign in
   user: (
@@ -457,6 +458,12 @@ export default function NavIcon({ name, size = 22, filled = false }) {
       {PATHS[name] || PATHS.home}
     </svg>
   );
+}
+
+/** Where a button or a link leads, beside its words: on, back (`to="back"`) or out to another site (`to="external"`).
+ *  A typed arrow took its shape and height from whichever font a phone had for it. */
+export function Way({ to = 'forward', size = 18 }) {
+  return <span className="vmx-way" aria-hidden="true"><NavIcon name={to} size={size} /></span>;
 }
 
 /** A warning in a line of text: the triangle the rest of the app draws, beside

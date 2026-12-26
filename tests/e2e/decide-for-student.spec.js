@@ -65,7 +65,7 @@ test('a topic tap shows what was set up and starts in one tap, the same set as b
   await expect(page.getByRole('spinbutton', { name: /จำนวนข้อ.*กำหนดเอง/ })).toBeHidden();
   await expect(page.getByRole('switch', { name: /เฉลยทันที/ })).toBeHidden();
 
-  await page.getByRole('button', { name: `เริ่มฝึก ${expected} ข้อ →`, exact: true }).click();
+  await page.getByRole('button', { name: `เริ่มฝึก ${expected} ข้อ`, exact: true }).click();
   await expect(page.locator('.vmx-question-card')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.vmx-progress')).toContainText(`1 / ${expected}`);
 });
@@ -85,10 +85,10 @@ test('a changed row is remembered as the student\'s own, and กลับไป�
     expect(await bar.evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
   }
   await page.getByRole('spinbutton', { name: /จำนวนข้อ.*กำหนดเอง/ }).fill(String(own));
-  await expect(page.getByRole('button', { name: `เริ่มฝึก ${own} ข้อ →`, exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: `เริ่มฝึก ${own} ข้อ`, exact: true })).toBeVisible();
 
   // Back to the topics and in again: the next visit follows the student.
-  await page.getByRole('button', { name: '← เลือกหัวข้อ', exact: true }).first().click();
+  await page.getByRole('button', { name: 'เลือกหัวข้อ', exact: true }).first().click();
   await page.locator('.vmx-topic-main', { hasText: TOPIC_HAS_TEXT }).click();
   await expect(page.locator('#vmx-config-summary')).toHaveText(`ตั้งไว้แล้ว: ${own} ข้อ, ไม่จับเวลา, เฉลยทันทีรายข้อ`);
   await expect(page.locator('.vmx-decide-why')).toContainText('ตามที่คุณตั้งไว้');
@@ -100,9 +100,9 @@ test('a changed row is remembered as the student\'s own, and กลับไป�
   await restore.click();
   await expect(page.locator('#vmx-config-summary')).toHaveText(`จัดให้แล้ว: ${expected} ข้อ, ไม่จับเวลา, เฉลยทันทีรายข้อ`);
   await expect(page.getByRole('button', { name: 'กลับไปใช้ค่าที่จัดให้', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: `เริ่มฝึก ${expected} ข้อ →`, exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: `เริ่มฝึก ${expected} ข้อ`, exact: true })).toBeFocused();
   expect(await page.evaluate(() => localStorage.getItem('vmx-decide:practice.setup'))).toBeNull();
-  await page.getByRole('button', { name: `เริ่มฝึก ${expected} ข้อ →`, exact: true }).click();
+  await page.getByRole('button', { name: `เริ่มฝึก ${expected} ข้อ`, exact: true }).click();
   await expect(page.locator('.vmx-progress')).toContainText(`1 / ${expected}`, { timeout: 30_000 });
 });
 

@@ -55,7 +55,8 @@ The hook prints one line saying what it runs and how to run the whole gate.
 
 One workflow, `Smoke e2e` (`.github/workflows/smoke-e2e.yml`): `build` (the gate above) and `bundle` (the
 app, built once for every job that tests it) start together. When the bundle is ready: `changed specs`
-(your changed spec files on all four engines), then the e2e runners. Beside them: `unit (clock windows)`,
+(those of your changed spec files that fit in 100 seconds, new ones first, on all four engines), then the
+e2e runners, which run every file. Beside them: `unit (clock windows)`,
 `Annotation PostgreSQL`, VCA and Research R parity when their files changed. A new spec file needs no
 registration: `scripts/e2e-shards.mjs` puts every spec on one runner of each engine, by measured time. A
 spec that needs the bundle with database settings calls `connectedOnly()` (`tests/e2e/lib/connected.js`) and
