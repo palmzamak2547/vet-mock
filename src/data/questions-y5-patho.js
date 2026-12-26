@@ -268,15 +268,9 @@ export const QB_Y5_PATHO = [
     examOrigin: 'Vet 81 Patho prac final · cross-validated by พี่ใหม่ Vet 81 update',
     tags: ['gross-histo-correlation'], type: 'mcq',
     q: 'โรคใดที่ทำให้เกิดรอยโรคทางมหพยาธิวิทยาและจุลพยาธิวิทยาที่สัมพันธ์กันมากที่สุด',
-    options: [
-      'Dirofilariasis — Nutmeg liver — Centrilobular fatty degeneration',
-      'Feline herpes virus infection — Ulcerative glossitis — Intranuclear inclusion of conjunctival epithelium',
-      'Canine parvoviral enteritis — Watery diarrhea — Destruction of intestinal crypts',
-      'Feline distemper — Catarrhal enteritis — Destruction of intestinal crypts',
-      'PRRS virus — Diffuse pneumonia — Bronchointerstitial pneumonia'
-    ],
+    options: ["Dirofilariasis — Nutmeg liver — Centrilobular congestion", "Feline herpes virus infection — Ulcerative glossitis — Intranuclear inclusion of conjunctival epithelium", "Canine parvoviral enteritis — Hemorrhagic gastritis — Hepatic necrosis", "Feline panleukopenia — Catarrhal enteritis — Villous hyperplasia", "PRRS virus — Diffuse pneumonia — Fibrinous pleuropneumonia"],
     answer: 0,
-    explain: 'Dirofilariasis → R-heart failure → chronic passive congestion of liver → "nutmeg liver" gross → centrilobular fatty degeneration histology — match ครบทุก level\n- FHV-1 = corneal ulcer + IB in epithelium (glossitis ไม่ใช่ feature หลัก)\n- CPV = BLOODY diarrhea (not watery) + crypt necrosis\n- FPV = catarrhal + crypt damage (พอใช้แต่ A ดีกว่า)\n- PRRS = bronchointerstitial pneumonia ✓ แต่ "diffuse" ไม่เน้นทั่ว',
+    explain: "Dirofilariasis ทำให้หัวใจซีกขวาล้มเหลว เกิด chronic passive congestion ของตับ gross เห็นเป็น nutmeg liver และ histology เป็น centrilobular congestion ร่วมกับการสูญเสีย hepatocyte รอบ central vein ข้ออื่นมีระดับที่ไม่เข้ากัน: FHV-1 ทำให้ ulcer ที่ cornea และทางเดินหายใจส่วนบน, canine parvovirus ทำลาย crypt ของลำไส้ไม่ใช่ตับ, feline panleukopenia ทำลาย crypt จนวิลไลหดสั้นไม่ใช่ hyperplasia และ PRRS ทำให้ interstitial pneumonia ไม่ใช่ fibrinous pleuropneumonia",
     verified: 'Final Patho prac.pdf p.4',
     sourcePages: [{ doc: 'final-patho-prac', edition: '15p', page: 4 }] },
 
@@ -407,16 +401,10 @@ export const QB_Y5_PATHO = [
     source: '1. Final Patho prac.pdf',
     examOrigin: 'Vet 81 Patho prac final · cross-validated by พี่ใหม่ Vet 81 update',
     tags: ['swine', 'enteritis', 'differential'], type: 'mcq',
-    q: 'เชื้อในข้อใดที่ ไม่ทำให้ เกิดลำไส้อักเสบในสุกร',
-    options: [
-      'Isospora suis, Porcine parvovirus, Salmonella spp.',
-      'Porcine circovirus type II, Clostridium difficile, Brachyspira pilosicoli',
-      'Brachyspira hyodysenteriae, Classical swine fever virus, Candida albicans',
-      'Lawsonia intracellularis, Balantidium coli, Porcine epidemic diarrhea virus',
-      'Transmissible gastroenteritis virus, E. coli, Trichuris suis'
-    ],
+    q: "เชื้อใดต่อไปนี้ไม่ใช่สาเหตุของลำไส้อักเสบ (enteritis) ในสุกร",
+    options: ["Lawsonia intracellularis", "Brachyspira hyodysenteriae", "Porcine parvovirus", "Isospora suis", "Transmissible gastroenteritis virus"],
     answer: 2,
-    explain: 'Candida albicans = oral thrush/esophagitis, ไม่ใช่สาเหตุของ enteritis หลักในสุกร\nA: Isospora (coccidia)/PPV/Salmonella ทำ enteritis ✓\nB: PCV2 (granulomatous enteritis)/C. diff/B. pilosicoli ✓\nD: Lawsonia (PPE)/Balantidium/PED ✓\nE: TGE/ETEC/Trichuris ✓\n→ C ผิด เพราะ Candida',
+    explain: "Porcine parvovirus ทำให้เกิดความล้มเหลวทางระบบสืบพันธุ์ (SMEDI: stillbirth, mummification, embryonic death, infertility) ไม่ได้ทำให้ลำไส้อักเสบ ส่วน Lawsonia intracellularis ทำให้เกิด proliferative enteropathy, Brachyspira hyodysenteriae ทำให้เกิด swine dysentery ซึ่งเป็น mucohemorrhagic typhlocolitis, Isospora suis ทำให้เกิด coccidiosis ในลูกสุกรดูดนม และ TGEV ทำให้เกิด gastroenteritis ที่มี villous atrophy",
     verified: 'Final Patho prac.pdf p.6',
     sourcePages: [{ doc: 'final-patho-prac', edition: '15p', page: 6 }] },
 
