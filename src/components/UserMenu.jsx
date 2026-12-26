@@ -13,7 +13,7 @@ import { shownName, shownPicture, nameWords } from '../lib/public-display.js';
 import { useState, useEffect, useRef } from 'react';
 import { useDropdownAnchor } from '../hooks/useDropdownAnchor.js';
 import { facePhoto } from '../hooks/useOwnFace.js';
-import NavIcon from './NavIcon.jsx';
+import NavIcon, { Way } from './NavIcon.jsx';
 
 // `level` ({ level, total, pct, left }) is what the level chip read (XpChip): a ring round the picture on
 // every width, a line in the menu. `onAppearance` opens the theme panel, which has no button of its own on
@@ -105,7 +105,7 @@ export default function UserMenu({ profile, face = null, level = null, onLogout,
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 600, marginTop: 4 }}>
                 <span className="vmx-usermenu-face" aria-hidden="true"><OwnPicture face={face} emoji={profile.avatar_emoji} /></span>
                 <span translate={nameWords(profile.username)} style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{shownName(profile.username)}</span>
-                <span aria-hidden="true" style={{ color: 'var(--clr-ink-soft)', fontSize: 12 }}>›</span>
+                <Way />
               </div>
               <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 3, textWrap: 'balance' }}>ชื่อ รูป การเข้าสู่ระบบ และข้อมูลของคุณ</div>
             </button>

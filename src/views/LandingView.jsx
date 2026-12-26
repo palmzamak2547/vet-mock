@@ -28,7 +28,7 @@ import { Q_VISIBLE_COUNTS_BY_SUBJECT } from '../data/q-counts.js';
 import { DICT, CHULA_ONLY, HERO_QUESTION } from './landing/dict.js';
 import LandingBody from './landing/LandingBody.jsx';
 import { useLandingMotion } from './landing/useLandingMotion.js';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import { EMPTY_ART } from '../data/art.js';
 import { inAppBrowser, externalUrl, APP_NAMES } from '../lib/inapp.js';
 import { setSheetOrigin } from '../hooks/useModalFocus.js';
@@ -720,7 +720,7 @@ export default function LandingView({
                 onClick={closeMobileMenu}
               >
                 <span>{link.label}</span>
-                <span aria-hidden="true">→</span>
+                <Way />
               </a>
             ))}
           </nav>

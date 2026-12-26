@@ -53,7 +53,7 @@ test('what is read aloud, the coach and the export read the whole field, untouch
 });
 
 // ── The card itself, over the real bank ──────────────────────────────────
-const nothing = 'export default function Stub() { return null; }';
+const nothing = 'export default function Stub() { return null; } export const Way = () => null;';
 const STUBS = [
   { match: '/data/questions\\.js$', contents: "export { SUBJECTS } from './src/data/curriculum.js';" },
   { match: '/lib/richtext\\.jsx$', contents: 'export function RichText({ text }) { return text ?? null; }' },

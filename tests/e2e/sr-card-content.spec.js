@@ -237,7 +237,7 @@ test('a foreground bank recovery refreshes planning counts and native subject re
   await page.getByRole('button', { name: 'เริ่มทบทวน', exact: true }).click();
   await expect(page.locator('.vmx-flashcard .front')).toContainText(figure.q);
   await expect(page.locator('.vmx-progress')).toContainText('1 / 3');
-  await page.getByRole('button', { name: '← เปลี่ยนการตั้งค่า', exact: true }).click();
+  await page.getByRole('button', { name: 'เปลี่ยนการตั้งค่า', exact: true }).click();
   await expect(dueCount).toHaveText('3ใบ');
   const subjects = page.getByRole('combobox', { name: 'วิชา', exact: true });
   await expect(subjects.locator('option[value="engprof"]')).toHaveCount(1);

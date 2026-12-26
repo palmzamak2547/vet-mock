@@ -120,7 +120,7 @@ test('the phase picker goes back where it came from, once, and never anywhere it
   let view = mount(PhaseSelectView, { goHome() {}, selectedYear: 5, selectedPhase: '1-mid', setSelectedPhase() {}, setView: (v) => views.push(v) });
   const cards = findAll(view.tree, (n) => n.type === 'button' && n.props.className === 'vmx-mode-card');
   assert.equal(cards.length, 4);
-  assert.ok(findAll(view.tree, (n) => n.type === 'button' && textOf(n) === '← กลับหน้าหัวข้อ')[0], 'the way back is named while an origin is remembered');
+  assert.ok(findAll(view.tree, (n) => n.type === 'button' && textOf(n).trim() === 'กลับหน้าหัวข้อ')[0], 'the way back is named while an origin is remembered');
   cards[1].props.onClick();
   assert.deepEqual(views, ['topic-select']);
   assert.equal(peekPhaseReturn(), null, 'taken once');

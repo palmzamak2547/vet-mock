@@ -23,7 +23,7 @@ import { articleForQuestion } from '../lib/vetwiki/registry-lite.js';
 // off the index — Home prefetches these surfaces at idle).
 import { conflictCountFor } from '../lib/vetwiki/conflict-summary.generated.js';
 import { FEATURE_FLAGS } from '../lib/feature-registry.js';
-import NavIcon from './NavIcon.jsx';
+import NavIcon, { Way } from './NavIcon.jsx';
 
 export default function WikiLinkForQuestion({ q, onOpenWiki, onlyWhenWrong = true, correct = false }) {
   if (!onOpenWiki) return null;
@@ -46,8 +46,8 @@ export default function WikiLinkForQuestion({ q, onOpenWiki, onlyWhenWrong = tru
     >
       <NavIcon name="book" size={18} />
       <span>{conflicts > 0
-        ? `หัวข้อนี้มี ${conflicts} จุดที่หลักฐานไม่ตรงกับที่บรรยาย →`
-        : 'อ่านสรุปเรื่องนี้ใน VetWiki →'}</span>
+        ? `หัวข้อนี้มี ${conflicts} จุดที่หลักฐานไม่ตรงกับที่บรรยาย`
+        : 'อ่านสรุปเรื่องนี้ใน VetWiki'} <Way /></span>
     </button>
   );
 }

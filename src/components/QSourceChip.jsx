@@ -43,7 +43,7 @@ import { isDisplayableWikiRef, getEligibleCitationForQuestion } from '../lib/cit
 import { archivedSourceUrl, googleDriveSourceUrl, signedArchiveUrl } from '../lib/vca-library.js';
 import { authHeader } from '../lib/api-auth.js';
 import { verificationRefs, sourceDocumentPointer, verifiedLine } from '../lib/source-refs.js';
-import NavIcon from './NavIcon.jsx';
+import NavIcon, { Way } from './NavIcon.jsx';
 
 export { isDisplayableWikiRef, getEligibleCitationForQuestion };
 
@@ -247,7 +247,7 @@ export default function QSourceChip({ q, revealed = false }) {
               }}
               title="เปิดชั้นเอกสารของวิชานี้ในคลังเอกสาร"
             >
-              เปิดชั้นเอกสารวิชานี้ →
+              เปิดชั้นเอกสารวิชานี้ <Way />
             </button>
           )}
         </div>

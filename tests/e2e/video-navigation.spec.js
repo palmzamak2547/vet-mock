@@ -104,9 +104,9 @@ test('playlist switching retires stale note decisions and a new clip intent sele
   await page.locator('.vmx-video-card').filter({ hasText: VIDEO_LIBRARY[0].topic.split(' — ').pop() }).first().getByRole('button').first().click();
   await expect(page.locator('iframe[data-test-video="clipOne0001"]')).toBeVisible();
   const player = page.getByRole('dialog', { name: VIDEO_LIBRARY[0].topic.split(' — ').pop() });
-  await player.getByRole('button', { name: 'ถัดไป →', exact: true }).click();
+  await player.getByRole('button', { name: 'ถัดไป', exact: true }).click();
   await expect(page.locator('iframe[data-test-video="clipTwo0002"]')).toBeVisible();
-  await player.getByRole('button', { name: '← ก่อนหน้า', exact: true }).click();
+  await player.getByRole('button', { name: 'ก่อนหน้า', exact: true }).click();
   await expect(page.locator('iframe[data-test-video="clipOne0001"]')).toBeVisible();
   const savedNotes = await page.evaluate(() => localStorage.getItem('vmx-video-notes'));
   await player.getByText('A delete', { exact: true }).locator('..').getByRole('button', { name: 'ลบโน้ต', exact: true }).click();

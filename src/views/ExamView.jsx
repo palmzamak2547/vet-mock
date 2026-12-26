@@ -3,7 +3,7 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import QuestionComponent, { typedChecked } from '../components/Question.jsx';
 import { hasTable } from '../lib/rich-blocks.js';
 import ExamClock from '../components/ExamClock.jsx';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import CloseButton from '../components/CloseButton.jsx';
 import { isCorrect, isWritingType, isAnswered, fillFilled } from '../hooks/utils.js';
 import { useBuddyCountOnQ } from '../hooks/useStudyBuddies.js';
@@ -254,7 +254,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
           is always one thumb away, under the answer or under the explanation.
           The exam map opens from the position pill in the header. */}
       <div className={`vmx-btn-row vmx-exam-actions${passage ? ' has-passage' : ''}${passage && hasTable(passage) ? ' is-data' : ''}`}>
-        <button className="vmx-btn vmx-btn-ghost vmx-exam-prev" onClick={prevQ} disabled={currentIdx === 0}><span aria-hidden="true">←</span> <span className="w">ข้อก่อนหน้า</span></button>
+        <button className="vmx-btn vmx-btn-ghost vmx-exam-prev" onClick={prevQ} disabled={currentIdx === 0}><Way to="back" /> <span className="w">ข้อก่อนหน้า</span></button>
         {/* Between the article or the table and its question (Question.jsx draws the button here). It floated over the
             card, and hid the end of the last option. */}
         {passage && <span className="vmx-exam-jump" ref={setPassageSlot} />}
@@ -262,7 +262,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
           className="vmx-btn vmx-btn-primary vmx-exam-next"
           onClick={() => { if (isLast && !practiceDone) setConfirmSubmit(true); else nextQ(); }}
         >
-          {isLast ? (practiceDone ? 'ดูผลลัพธ์ →' : 'ส่งข้อสอบ →') : 'ข้อถัดไป →'}
+          {isLast ? (practiceDone ? 'ดูผลลัพธ์' : 'ส่งข้อสอบ') : 'ข้อถัดไป'} <Way />
         </button>
       </div>
 

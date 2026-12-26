@@ -45,6 +45,7 @@ import { isQuestionDeliverable } from '../data/question-delivery.generated.js';
 import { stillWrong } from '../lib/wrong-pool.js';
 import { adjustOpen, decide, forget, setAdjustOpen } from '../lib/decide.js';
 import { SR_KEYS, SR_SETUP, SR_SIZES } from '../lib/decisions/sr-setup.js';
+import { Way } from '../components/NavIcon.jsx';
 
 // ============================================================
 // SRSessionView — Spaced Repetition flashcard session
@@ -403,7 +404,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     ) : null;
     const startRow = (
       <div className="vmx-btn-row">
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← ย้อนกลับ</button>
+        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}><Way to="back" /> กลับ</button>
         <button
           ref={startButtonRef}
           className="vmx-btn vmx-btn-primary"
@@ -764,7 +765,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
           <div className="vmx-stat-card"><div className="vmx-stat-num" style={{ color: 'var(--clr-gold-text)' }}>{remaining > 0 ? remaining : stats.dueTomorrow}</div><div className="vmx-stat-lbl">{remaining > 0 ? 'ค้างอีก' : 'ถึงรอบพรุ่งนี้'}</div></div>
         </div>
         <div className="vmx-btn-row">
-          <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← กลับหน้าแรก</button>
+          <button className="vmx-btn vmx-btn-ghost" onClick={goHome}><Way to="back" /> กลับหน้าแรก</button>
           {remaining > 0 && (
             <button className="vmx-btn vmx-btn-primary" onClick={() => { setSessionCards(null); }}>
               ทำต่ออีกรอบ
@@ -1002,7 +1003,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
 
       {voice.bar}
       <div className="vmx-btn-row" style={{ marginTop: 16 }}>
-        <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => setSessionCards(null)}>← เปลี่ยนการตั้งค่า</button>
+        <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => setSessionCards(null)}><Way to="back" /> เปลี่ยนการตั้งค่า</button>
         <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goHome}>หยุดและออก</button>
       </div>
     </>

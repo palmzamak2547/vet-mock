@@ -142,8 +142,8 @@ test('the player speaks Thai to the student and never names the storage API', ()
   for (const said of [
     'หมายเหตุ:',
     'คลิปที่เพิ่มเองและประวัติการดูเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น',
-    '← ก่อนหน้า',
-    'ถัดไป →',
+    '<Way to="back" /> ก่อนหน้า',
+    'ถัดไป <Way />',
     'กำลังเล่นคลิปที่ {currentIdx + 1}',
     'คัดลอกลิงก์',
     "'ซ่อนรายการ'",
@@ -157,9 +157,9 @@ test('the player speaks Thai to the student and never names the storage API', ()
 });
 
 test('the paging buttons keep their Thai titles and their handlers', () => {
-  assert.ok(/onClick=\{goPrev\} disabled=\{currentIdx <= 0\} title="ก่อนหน้า \(←\)"[^>]*>← ก่อนหน้า<\/button>/.test(SRC),
+  assert.ok(/onClick=\{goPrev\} disabled=\{currentIdx <= 0\} title="ก่อนหน้า \(←\)"[^>]*><Way to="back" \/> ก่อนหน้า<\/button>/.test(SRC),
     'the previous-clip button lost its handler, its guard or its label');
-  assert.ok(/onClick=\{goNext\} disabled=\{currentIdx < 0 \|\| currentIdx >= playlistItems\.length - 1\} title="ถัดไป \(→\)"[^>]*>ถัดไป →<\/button>/.test(SRC),
+  assert.ok(/onClick=\{goNext\} disabled=\{currentIdx < 0 \|\| currentIdx >= playlistItems\.length - 1\} title="ถัดไป \(→\)"[^>]*>ถัดไป <Way \/><\/button>/.test(SRC),
     'the next-clip button lost its handler, its guard or its label');
 });
 

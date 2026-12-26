@@ -11,7 +11,7 @@ import { subjectCardCopy, previewYearSubtitle } from '../lib/empty-state-copy.js
 import { computeSubjectProgress } from '../lib/subject-progress.js';
 import { takeViewIntent, rememberViewIntent, consumeViewIntent } from '../lib/feature-registry.js';
 import SubjectCover from '../components/SubjectCover.jsx';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import { subjectMatches, subjectSearchEntry } from '../lib/subject-words.js';
 import CloseButton from '../components/CloseButton.jsx';
 
@@ -321,7 +321,7 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
       )}
 
       <div className="vmx-btn-row">
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← ย้อนกลับ</button>
+        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}><Way to="back" /> กลับ</button>
       </div>
     </>
   );

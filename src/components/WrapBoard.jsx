@@ -24,6 +24,7 @@ import { slideWord } from '../lib/wrap-cite.js';
 import { Cite, CitedText, Keywords, Line, SignalLabel } from './WrapParts.jsx';
 import WrapSlide from './WrapSlide.jsx';
 import CloseButton from './CloseButton.jsx';
+import { Way } from './NavIcon.jsx';
 
 const WIDE = '(min-width: 1024px)';
 const wideNow = () => { try { return window.matchMedia(WIDE).matches; } catch { return false; } };
@@ -192,7 +193,7 @@ export default function WrapBoard({ board, items, storageKey, course = '', slide
                 {step.rows.map((row, ri) => (
                   <li key={ri} className="vmx-board-row">
                     <div className="vmx-board-clue">{slideWord(row.clue.text)}</div>
-                    <span className="vmx-board-arrow" aria-hidden="true">→</span>
+                    <span className="vmx-board-arrow"><Way size={16} /></span>
                     <div className="vmx-board-to">
                       {row.note && <p className="vmx-board-note">{slideWord(row.note)}</p>}
                       {row.to.map((t, ti) => {

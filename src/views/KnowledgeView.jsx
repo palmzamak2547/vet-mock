@@ -69,7 +69,7 @@ import { SHELF_TOTALS, SHELF_RELATED } from '../lib/vetwiki/shelf.generated.js';
 import { keepPlace } from '../lib/entry-place.js';
 import '../styles-wiki.css';
 import CloseButton from '../components/CloseButton.jsx';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import { OverPage } from '../components/OverPage.jsx';
 import NoteList from '../components/NoteList.jsx';
 import { withoutSign } from '../lib/note-shape.js';
@@ -370,7 +370,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
   return (
     <div className="vmx-view vw vw-index">
       <Mochi state="read" size={44} slot="wiki-index" className="vmx-hero-mochi" />
-      {!inBar && <button type="button" className="vw-home" onClick={goHome}>← หน้าแรก</button>}
+      {!inBar && <button type="button" className="vw-home" onClick={goHome}><Way to="back" /> หน้าแรก</button>}
 
       <header className="vw-mast">
         <h1 className="vw-wordmark">Vet<em>Wiki</em></h1>
@@ -554,7 +554,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
                     {subjectMeta(id)?.code && <span className="vmx-wiki-subject-code">{subjectMeta(id).code}</span>}
                   </span>
                   <span className="vmx-wiki-subject-count">{year ? `ปี ${year}` : ''}</span>
-                  <span aria-hidden="true" className="vmx-wiki-subject-go">→</span>
+                  <span aria-hidden="true" className="vmx-wiki-subject-go"><Way /></span>
                 </button>
               </li>
             ))}
@@ -713,13 +713,13 @@ function ChapterEnd({ current, siblings, prev, next, neighbours, reading, checkl
         <nav className="vw-pager" aria-label="หัวข้ออื่นในวิชานี้">
           {prev && (
             <button type="button" className="vw-pager-btn is-prev" onClick={() => onOpen(prev.id)}>
-              <span><span aria-hidden="true">← </span>หัวข้อก่อนหน้า</span>
+              <span><Way to="back" /> หัวข้อก่อนหน้า</span>
               <b>{keepWords(prev.title)}</b>
             </button>
           )}
           {next && (
             <button type="button" className="vw-pager-btn is-next" onClick={() => onOpen(next.id)}>
-              <span>หัวข้อถัดไป<span aria-hidden="true"> →</span></span>
+              <span>หัวข้อถัดไป <Way /></span>
               <b>{keepWords(next.title)}</b>
             </button>
           )}
@@ -1092,7 +1092,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
           <nav aria-label="breadcrumb" className="vw-crumbs">
             <CourseMark subjectId={current.subject} size={44} />
             <button type="button" onClick={onBackToIndex}>VetWiki</button>
-            <span aria-hidden="true">›</span>
+            <Way />
             <span>{subjectName(current.subject)}</span>
             {chapter && <span className="vw-chapter">หัวข้อที่ {chapter.index} จาก {chapter.count}</span>}
           </nav>
@@ -1471,7 +1471,7 @@ export default function KnowledgeView({ subject, topic, openNonce = 0, setView, 
     return (
       <div>
         <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={backToIndex} style={{ marginBottom: 16 }}>
-          ← สารบัญ VetWiki
+          <Way to="back" /> สารบัญ VetWiki
         </button>
         <StatePanel
           kind={failed ? 'error' : 'loading'}

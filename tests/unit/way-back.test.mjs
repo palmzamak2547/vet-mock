@@ -17,7 +17,7 @@ const OWN_WAY_BACK = new Map([
 ]);
 
 test('a view with a way back at its foot has one at its top', () => {
-  const without = views.filter(([f, src]) => /← (?:หน้าแรก|กลับ)/.test(src) && !/<BackBar\b/.test(src)).map(([f]) => f).sort();
+  const without = views.filter(([f, src]) => /<Way to="back" \/> (?:หน้าแรก|กลับ)/.test(src) && !/<BackBar\b/.test(src)).map(([f]) => f).sort();
   assert.deepEqual(without, [...OWN_WAY_BACK.keys()].sort());
 });
 

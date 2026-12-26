@@ -17,7 +17,7 @@ import * as fr from '../helpers/fake-react.mjs';
 import { FAILURE_EVENT } from '../../src/lib/report-failure.js';
 import { inflightExamKey } from '../../src/lib/exam-recovery.js';
 
-const nothing = 'export default function Stub() { return null; }';
+const nothing = 'export default function Stub() { return null; } export const Way = () => null;';
 const stubs = [
   ...['BackBar', 'ExamSaveNotice', 'DigitRoll', 'ScoreBurst', 'MochiLive', 'StreakMoment', 'ShareSetSheet', 'WeakSpots', 'NavIcon', 'LadderStrip']
     .map((name) => ({ match: `/${name}\\.jsx$`, contents: nothing })),

@@ -40,7 +40,7 @@ import { readerUrl } from '../lib/view-route.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
 import PdfThumbnailSidebar from '../components/PdfThumbnailSidebar.jsx';
 import OpeningPage from '../components/OpeningPage.jsx';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import PdfPage from '../components/PdfPage.jsx';
 import { drawStroke, redrawInk, inkScaleOf, markInk, paintLiveHighlighter, releaseHighlighterCopy, swipeIsLaid, inkDpr } from '../lib/ink.js';
 import { createLivePen } from '../lib/ink/live-pen.js';
@@ -2883,12 +2883,12 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
         </div>
         {/* Where the reader is: over the pages, so it costs them no room. */}
         <div className="vmx-pdf-pager" data-tool={tool}>
-          <button type="button" onClick={() => goToPage(Math.max(1, currentPage - 1))} disabled={currentPage <= 1}>← ก่อน</button>
+          <button type="button" onClick={() => goToPage(Math.max(1, currentPage - 1))} disabled={currentPage <= 1}><Way to="back" /> ก่อน</button>
           <button type="button" className="vmx-pdf-at" onClick={() => setSidebarOpen((o) => !o)} aria-expanded={sidebarOpen}
             title={sidebarOpen ? 'ซ่อนหน้าทั้งหมด' : 'แสดงหน้าทั้งหมด'}>
             หน้า <strong>{currentPage}</strong> / {pageCount}
           </button>
-          <button type="button" onClick={() => goToPage(Math.min(pageCount, currentPage + 1))} disabled={currentPage >= pageCount}>ถัดไป →</button>
+          <button type="button" onClick={() => goToPage(Math.min(pageCount, currentPage + 1))} disabled={currentPage >= pageCount}>ถัดไป <Way /></button>
         </div>
       </div>
 

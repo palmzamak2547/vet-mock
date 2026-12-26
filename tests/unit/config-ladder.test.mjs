@@ -203,9 +203,9 @@ test('the start bar is one line of what the set is plus the button, and no middl
   // A practice set leads with what the app set up (decide.js); an exam keeps the bare line.
   assert.equal(textOf(summary), 'จัดให้แล้ว: 10 ข้อ, ไม่จับเวลา, เฉลยทันทีรายข้อ');
   assert.equal(textOf(view.tree).includes('·'), false);
-  const back = byText(view.tree, /^← เลือกหัวข้อ$/);
+  const back = buttons(view.tree).find((b) => String(b.props.className).includes('vmx-config-back'));
   assert.ok(back, 'the bar holds the way back beside the start, the pair the exam screen uses');
-  assert.ok(String(back.props.className).includes('vmx-config-back'));
+  assert.equal(textOf(back).trim(), 'เลือกหัวข้อ');
   view.unmount();
 });
 

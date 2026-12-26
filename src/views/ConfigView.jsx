@@ -10,7 +10,7 @@ import { EXAM_SCOPE_LABELS, examScopeForPhase } from '../lib/question-prediction
 import BackBar from '../components/BackBar.jsx';
 import LadderStrip from '../components/LadderStrip.jsx';
 import { wholeSetTime, wholeSetTimeLabel } from '../hooks/utils.js';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import { hasMeasuredDifficulty } from '../lib/elo.js';
 import { loadQuestionDifficulty } from '../lib/question-difficulty.js';
 import { USER_CURATED_MODES } from '../lib/exam-pool.js';
@@ -410,7 +410,7 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
   const actionsRow = (
     <div className="vmx-btn-row is-bar">
       <button className="vmx-btn vmx-btn-ghost vmx-config-back" onClick={onBack || goHome}>
-        ← {subject && subject !== 'all' ? 'เลือกหัวข้อ' : 'หน้าแรก'}
+        <Way to="back" /> {subject && subject !== 'all' ? 'เลือกหัวข้อ' : 'หน้าแรก'}
       </button>
       <button
         ref={startRef}
@@ -423,7 +423,7 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
           ...(gentle ? { gentle: true } : {}),
         })}
       >
-        {isExamMode ? 'เริ่มสอบ' : 'เริ่มฝึก'}{knownAvailableCount ? ` ${servedCount.toLocaleString()} ข้อ` : ''} →
+        {isExamMode ? 'เริ่มสอบ' : 'เริ่มฝึก'}{knownAvailableCount ? ` ${servedCount.toLocaleString()} ข้อ` : ''} <Way />
       </button>
     </div>
   );

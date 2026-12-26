@@ -81,7 +81,7 @@ test('a link to page 40 of a long slide deck opens page 40, at its top, and keep
   expect(await top(40)).toBe(8);
   await expect(page.locator('strong').filter({ hasText: /^40$/ })).toBeVisible();
 
-  await page.getByRole('button', { name: 'ถัดไป →', exact: true }).click();
+  await page.getByRole('button', { name: 'ถัดไป', exact: true }).click();
   await expect.poll(() => top(41)).toBe(8);
   await expect(page.locator('strong').filter({ hasText: /^41$/ })).toBeVisible();
 
@@ -151,7 +151,7 @@ test('turning the page while a linked deck is still being measured goes to that 
     const shown = (n) => [...document.querySelectorAll('strong')].some((e) => e.textContent.trim() === String(n));
     const watch = setInterval(() => {
       const taps = window.__unsizedAtTap;
-      const next = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'ถัดไป →' && !b.disabled);
+      const next = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'ถัดไป' && !b.disabled);
       if (!next || !(taps.length ? shown(41) && top(41) === 8 : shown(40))) return;
       taps.push(document.querySelectorAll('[data-page]:not([data-sized])').length);
       if (taps.length === 2) clearInterval(watch);

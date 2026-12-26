@@ -262,7 +262,7 @@ test.describe('connected study experience', () => {
     const timer = page.getByRole('switch', { name: /จับเวลา/ });
     if (await timer.getAttribute('aria-checked') === 'true') await timer.click();
     await expect(timer).toHaveAttribute('aria-checked', 'false');
-    await page.getByRole("button", { name: `เริ่มฝึก ${introCount} ข้อ →`, exact: true }).click();
+    await page.getByRole("button", { name: `เริ่มฝึก ${introCount} ข้อ`, exact: true }).click();
 
     let visualQuestions = 0;
     const wrongOptionByStem = [
@@ -333,7 +333,7 @@ test.describe('connected study experience', () => {
       await expect(liveScore).toHaveText(`✓ 0/${index + 1}`);
 
       if (index < introCount - 1) {
-        const next = page.getByRole('button', { name: 'ข้อถัดไป →', exact: true });
+        const next = page.getByRole('button', { name: 'ข้อถัดไป', exact: true });
         if (index === 0) await next.click();
         else await activateWithEnter(next);
       }
@@ -341,7 +341,7 @@ test.describe('connected study experience', () => {
 
     expect(visualQuestions).toBe(2);
     // Every answer is in and shown, so the last button shows the result.
-    await page.getByRole('button', { name: 'ดูผลลัพธ์ →', exact: true }).click();
+    await page.getByRole('button', { name: 'ดูผลลัพธ์', exact: true }).click();
     await expect(page.getByRole('region', { name: 'ผลชุดนี้' })).toBeVisible();
     // 5.282.0: the advice box is gone; the card names the topic and the misses are counted on their row.
     await expect(page.getByRole('region', { name: 'ผลชุดนี้' }).locator('.vmx-res-scope')).toContainText('Intro to Vet Epidemiology');

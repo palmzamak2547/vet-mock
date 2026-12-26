@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import Mochi from '../components/Mochi.jsx';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import '../styles-pages.css';
 import { YEARS, SUBJECTS_BY_YEAR } from '../data/curriculum.js';
 // Use precomputed counts (Phase 2 perf) — this view never reads Q
@@ -76,7 +76,7 @@ export default function YearSelectView({ goHome, selectedYear, setSelectedYear, 
 
       {!firstTime && (
         <div className="vmx-btn-row">
-          <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
+          <button className="vmx-btn vmx-btn-ghost" onClick={goHome}><Way to="back" /> หน้าแรก</button>
         </div>
       )}
     </>

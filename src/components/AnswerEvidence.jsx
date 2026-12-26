@@ -5,7 +5,7 @@ import { cropOf, evidenceBase, evidenceFor, forgetEvidenceBase, hasEvidence, kno
 import { forgetExcerptLinks, loadExcerpt } from '../lib/evidence-excerpt.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { EVIDENCE_LOADERS } from '../data/evidence/loaders.generated.js';
-import NavIcon from './NavIcon.jsx';
+import NavIcon, { Way } from './NavIcon.jsx';
 import '../styles-evidence.css';
 
 // The slide a revealed answer rests on: the lines that state it, highlighted
@@ -56,7 +56,7 @@ export default function AnswerEvidence(props) {
     <div className="vmx-evi">
       <div className="vmx-evi-head"><span className="k">{method ? 'หลักที่ใช้แปลผล' : 'หลักฐานเสริม'}</span><span className="vmx-evi-cite">{quote.title}</span></div>
       <blockquote className="vmx-evi-quote" lang={/[ก-๙]/.test(quote.text) ? 'th' : 'en'}><mark>{quote.text}</mark></blockquote>
-      <a href={quote.url} target="_blank" rel="noopener noreferrer">อ่านต้นฉบับจาก {quote.publisher} ↗</a>
+      <a href={quote.url} target="_blank" rel="noopener noreferrer">อ่านต้นฉบับจาก {quote.publisher} <Way to="external" /></a>
     </div>
   );
   return <SlideEvidence {...props} />;
@@ -98,7 +98,7 @@ function IndexedEvidence({ source }) {
           {text ? <mark>{text}</mark> : unavailable ? 'อ่านข้อความได้จากสไลด์ต้นฉบับด้านล่าง' : 'กำลังโหลดข้อความ…'}
         </blockquote>
       </details>
-      <a href={readerUrl(source.slug, source.page)} target="_blank" rel="noopener noreferrer">เปิดสไลด์หน้า {source.page} ↗</a>
+      <a href={readerUrl(source.slug, source.page)} target="_blank" rel="noopener noreferrer">เปิดสไลด์หน้า {source.page} <Way to="external" /></a>
     </div>
   );
 }
@@ -205,7 +205,7 @@ function SlideEvidence({ rec, late = false }) {
       {canShow && state === 'failed' && (rec.native || rec.clip) ? (
         <a className="vmx-evi-frame" style={{ aspectRatio: String(crop.shape) }}
           href={readerUrl(rec.clip?.book.slug || rec.slug, rec.clip?.bookPage || rec.page)} target="_blank" rel="noopener noreferrer">
-          <span className="vmx-evi-note">โหลดภาพสไลด์ไม่ได้<br />เปิดเอกสารในคลัง ↗</span>
+          <span className="vmx-evi-note">โหลดภาพสไลด์ไม่ได้<br />เปิดเอกสารในคลัง <Way to="external" /></span>
         </a>
       ) : canShow && (
         <button

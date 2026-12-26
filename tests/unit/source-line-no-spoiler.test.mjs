@@ -50,7 +50,7 @@ const STUBS = {
     'export const jsx = (type, props, key) => ({ type, props: props || {}, key });',
     'export const jsxs = jsx;',
   ].join('\n'),
-  './NavIcon.jsx': 'export default function NavIcon() { return null; }',
+  './NavIcon.jsx': 'export default function NavIcon() { return null; } export function Way() { return null; }',
   // The source clips' boundary: draws its children.
   './OptionalFeature.jsx': 'export default function OptionalFeature({ children }) { return children; }',
 };

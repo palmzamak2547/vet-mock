@@ -26,7 +26,7 @@ import ImageAnnotator from '../components/ImageAnnotator.jsx';
 import TemplateLibrary from '../components/TemplateLibrary.jsx';
 import { saveNoteRetryTarget } from '../lib/note-retry.js';
 import { recordQuestEvent, todayKey } from '../lib/quests.js';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import NoteList from '../components/NoteList.jsx';
 import { withoutSign } from '../lib/note-shape.js';
 import { motionIsReduced } from '../lib/motion-preferences.js';
@@ -366,7 +366,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
         <div className="vmx-hero"><h1>ทวน<em>เนื้อหา</em></h1></div>
         <div className="vmx-empty"><Mochi state="curious" size={52} slot="empty" className="vmx-empty-mochi" />ยังไม่มีโน้ตสำหรับวิชานี้</div>
         <div className="vmx-btn-row">
-          <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
+          <button className="vmx-btn vmx-btn-ghost" onClick={goHome}><Way to="back" /> หน้าแรก</button>
         </div>
       </>
     );
@@ -464,7 +464,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
             );
           })}
           <div className="vmx-btn-row" style={{ marginTop: 12, flexDirection: 'column' }}>
-            {goBack && <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goBack} style={{ justifyContent: 'center' }}>← ย้อนกลับ</button>}
+            {goBack && <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goBack} style={{ justifyContent: 'center' }}><Way to="back" /> กลับ</button>}
             <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goHome} style={{ justifyContent: 'center' }}>หน้าแรก</button>
           </div>
         </div>
@@ -616,13 +616,13 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
             <nav className="vmx-notes-pager" aria-label="หัวข้อก่อนหน้าและถัดไป">
               {prevTopicId ? (
                 <button type="button" className="vmx-notes-pager-btn" onClick={() => openTopic(prevTopicId)}>
-                  <span className="vmx-notes-pager-kicker">← หัวข้อก่อนหน้า</span>
+                  <span className="vmx-notes-pager-kicker"><Way to="back" /> หัวข้อก่อนหน้า</span>
                   <span className="vmx-notes-pager-title">{notes[prevTopicId].title}</span>
                 </button>
               ) : <span aria-hidden="true" />}
               {nextTopicId && (
                 <button type="button" className="vmx-notes-pager-btn is-next" onClick={() => openTopic(nextTopicId)}>
-                  <span className="vmx-notes-pager-kicker">หัวข้อถัดไป →</span>
+                  <span className="vmx-notes-pager-kicker">หัวข้อถัดไป <Way /></span>
                   <span className="vmx-notes-pager-title">{notes[nextTopicId].title}</span>
                 </button>
               )}
