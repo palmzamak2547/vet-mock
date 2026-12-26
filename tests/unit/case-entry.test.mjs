@@ -72,6 +72,48 @@ test('the page keeps its own place while a sheet closes, and the browser keeps i
   assert.equal(win.history.scrollRestoration, 'auto');
 });
 
+test('a sheet that is slow to go after Back gets no new entry; one that stays gets one', async () => {
+  const { win, here, entries } = fakeWindow({ vmxView: 'landing' });
+  globalThis.window = win;
+  const pushes = () => entries.length - 1;
+  // The app draws the closing 40 ms later, as a busy phone does, and the next sheet opens in the meantime.
+  let gone = null;
+  gone = openSheet(() => setTimeout(() => gone(), 40));
+  win.history.back();
+  await tick();
+  assert.equal(here(), 0, 'nothing is put under a sheet on its way out');
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(here(), 0);
+  const next = openSheet(() => {});
+  assert.equal(here(), 1);
+  // This one does not close on Back (it asks something first): it has an entry again.
+  win.history.back();
+  await tick();
+  assert.equal(here(), 0);
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(here(), 1);
+  assert.equal(pushes(), 1);
+  next();
+  await tick();
+  assert.equal(here(), 0);
+});
+
+test('a sheet opened as another closes keeps the entry, and a Back in the same moment closes it alone', async () => {
+  const { win, here, backs } = fakeWindow({ vmxView: 'landing' });
+  globalThis.window = win;
+  const menu = openSheet(() => {});
+  let closed = 0;
+  let box = null;
+  // The Back was sent before the turn that clears up after the menu, and lands in front of it.
+  win.history.back();
+  menu();
+  box = openSheet(() => { closed += 1; box(); });
+  await tick();
+  assert.equal(closed, 1);
+  assert.equal(here(), 0);
+  assert.equal(backs.length, 1, 'one Back, not one more of the page\'s own');
+});
+
 test('a sheet closed by the card takes its entry back, and the app never hears it', async () => {
   const { win, app, backs, here } = fakeWindow();
   globalThis.window = win;

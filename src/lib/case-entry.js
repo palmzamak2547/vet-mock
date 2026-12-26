@@ -124,7 +124,7 @@ function goBack(steps, then, { send = true, keep = false } = {}) {
     going = null;
     then?.();
     waiting.forEach((go) => go());
-    if (sheets.length) raise();
+    raise();
     return true;
   };
   const deaf = hearFirst(land);
@@ -174,7 +174,7 @@ const onGuard = () => {
 };
 
 function raise() {
-  if (going || onGuard()) return;
+  if (going || onGuard() || sheets.every((sheet) => sheet.closing)) return;
   // A page nobody has touched: the browser's Back would pass over it together with the guard.
   if (window.navigator?.userActivation?.hasBeenActive === false) return;
   const href = window.location.href;
@@ -198,8 +198,11 @@ function onPop(event) {
   if ((event.state?.vmxView ?? null) !== view || window.location.href !== href) return false;
   // The sheet had closed a moment before: this Back was the page's own, and is sent again.
   if (clearing) { clearTimeout(clearing); clearing = 0; window.history.back(); return true; }
-  sheets.at(-1)?.();
-  setTimeout(() => { if (sheets.length) raise(); }, 0);
+  // Told to close, it is gone once the app has drawn: on a busy phone that took longer than the next turn, and a
+  // guard put up for it in between was on its way out again when the next sheet opened.
+  const top = sheets.at(-1);
+  if (top) { top.closing = true; setTimeout(() => { top.closing = false; raise(); }, 250); top(); }
+  setTimeout(raise, 0);
   return true;
 }
 
@@ -207,6 +210,9 @@ function onPop(event) {
 export function openSheet(close) {
   if (typeof window === 'undefined' || !window.history?.pushState) return () => {};
   hearFirst(onPop);
+  // Opened as another closed: the guard stays, and the next Back is this one's.
+  clearTimeout(clearing);
+  clearing = 0;
   const sheet = () => close();
   sheets.push(sheet);
   raise();

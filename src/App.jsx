@@ -81,7 +81,7 @@ import { streakMoment, stashStreakMoment } from './lib/streak-moment.js';
 import { weekTrack } from './lib/study-record.js';
 // The streak as of today, for the dashboard (a run that ended reads 0).
 import { streakShown } from './hooks/utils.js';
-import { usualStudyTime } from './lib/study-reminder.js';
+import { usualStudyTime } from './lib/usual-study-time.js';
 import { findAutoPromoteCandidates, makeLowEaseCard } from './lib/wrong-to-sr.js';
 import { migrateUniqueTopicProgress } from './lib/study-progress.js';
 import { viewTitle } from './lib/nav.js';
