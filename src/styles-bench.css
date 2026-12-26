@@ -3,7 +3,7 @@
    between the dot field, the 2x2 and the dials: sage = found correctly,
    rose = false alarm, plum = missed. Gold is prevalence — the dial the
    lesson is about — and is never used for an outcome. */
-.vmx-bench { display: flex; flex-direction: column; gap: var(--space-6); }
+.vmx-bench { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-6); }
 
 .vmx-bench__scenarios { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .vmx-bench-scenario {
@@ -18,8 +18,14 @@
 :root[data-design="glass"] .vmx-bench-scenario { font: inherit; font-size: var(--text-sm); }
 .vmx-bench-scenario__note { font-size: 14px; line-height: var(--lh-heading); color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 
-.vmx-bench__body { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
-.vmx-bench__controls { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+/* The dials stand over the answer, side by side where there is room; beside it only when the bench itself is wide.
+   Measured by the window, the answer had 260 px on an iPad on its side and its table was cut at the edge. */
+.vmx-bench__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.vmx-bench__controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: var(--space-4) var(--space-6); min-width: 0; }
+@container (min-width: 820px) {
+  .vmx-bench__body { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); }
+  .vmx-bench__controls { grid-template-columns: minmax(0, 1fr); }
+}
 .vmx-bench__readout { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
 
 .vmx-bench-dial { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -123,9 +129,6 @@
 .vmx-bench-curve__now { fill: var(--clr-rose); stroke: var(--clr-surface); stroke-width: 2; }
 .vmx-bench-curve__axis-title { margin: 0; font-size: 14px; color: var(--clr-ink-soft); text-align: center; }
 
-@media (max-width: 860px) {
-  .vmx-bench__body { grid-template-columns: minmax(0, 1fr); }
-}
 @media (prefers-reduced-motion: reduce) {
   .vmx-bench-dot { animation: none; }
   .vmx-bench-scenario:hover { transform: none; }
@@ -164,37 +167,43 @@
   transform: scaleX(var(--g-fill-ratio)); transform-origin: left; transition: transform 320ms var(--ease-out);
 }
 .vmx-lesson__reset {
-  align-self: flex-start; padding: 0; background: none; border: 0; cursor: pointer;
+  align-self: flex-start; min-height: var(--touch-min); padding: 0; background: none; border: 0; cursor: pointer;
   font-size: 14px; color: var(--clr-ink-soft); text-decoration: underline;
 }
-.vmx-lesson__disclaimer {
-  margin: 0; padding: var(--space-3) var(--space-4); font-size: 14px; line-height: 1.6;
-  color: var(--clr-ink-soft); background: var(--clr-surface);
-  border: 1px dashed var(--clr-border); border-radius: var(--r-md);
-}
 
-.vmx-lesson__body { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+.vmx-lesson__body { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: var(--space-8); align-items: start; scroll-margin-top: 76px; }
+/* Where the student is, on a phone: a step per part. It opens the list. */
+.vmx-lesson__where { display: none; align-items: center; gap: var(--space-3); width: 100%; min-height: 48px; padding: var(--space-2) var(--space-4); font: inherit; font-size: 14px; font-weight: 700; color: var(--clr-ink); text-align: left; background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: var(--r-md); cursor: pointer; }
+.vmx-lesson__steps { flex: 1; display: flex; gap: 3px; }
+.vmx-lesson__steps i { flex: 1; height: 6px; border-radius: 3px; background: var(--chart-track); }
+.vmx-lesson__steps .is-done { background: color-mix(in srgb, var(--clr-sage) 50%, var(--chart-track)); }
+.vmx-lesson__steps .is-here { background: var(--clr-ink); }
 .vmx-lesson__toc { position: sticky; top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-5); max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; }
 .vmx-lesson__tochead { margin: 0 0 var(--space-2); font-size: 14px; font-weight: 700; line-height: var(--lh-heading); letter-spacing: 0; text-transform: none; color: var(--clr-ink-soft); }
 .vmx-lesson__toclist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
 .vmx-lesson__tocitem {
-  display: flex; align-items: baseline; gap: var(--space-2); width: 100%;
+  display: flex; align-items: flex-start; gap: var(--space-3); width: 100%;
   min-height: var(--touch-min); padding: 11px var(--space-2); text-align: left; cursor: pointer;
   background: none; border: 0; border-radius: var(--r-sm);
   font-size: 14px; line-height: 1.4; color: var(--clr-ink-soft);
 }
 .vmx-lesson__tocitem:hover { background: var(--clr-surface); color: var(--clr-ink); }
 .vmx-lesson__tocitem.is-active { background: var(--clr-surface); color: var(--clr-ink); font-weight: 700; }
-.vmx-lesson__tocn { flex: 0 0 auto; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--clr-gold-text); font-weight: 700; }
+.vmx-lesson__ring { flex: 0 0 auto; width: 20px; height: 20px; fill: none; stroke: var(--clr-border); stroke-width: 3; }
+.vmx-lesson__ring .is-done { stroke: var(--clr-sage); }
+.vmx-lesson__ring.is-full { display: grid; place-items: center; border-radius: 50%; background: var(--clr-sage); color: var(--clr-sage-on, var(--clr-bg)); }
 .vmx-lesson__toclabel { flex: 1 1 auto; min-width: 0; }
-.vmx-lesson__toccount {
-  flex: 0 0 auto; font-size: 11px; font-variant-numeric: tabular-nums;
-  color: var(--clr-ink-soft);
-}
-.vmx-lesson__toccount.is-full { color: var(--clr-sage-text); font-weight: 700; }
 
-.vmx-lesson__main { min-width: 0; display: flex; flex-direction: column; gap: var(--space-12); }
-.vmx-lesson__section { display: flex; flex-direction: column; gap: var(--space-4); scroll-margin-top: var(--space-6); }
+.vmx-lesson__main { min-width: 0; display: flex; flex-direction: column; gap: var(--space-8); }
+.vmx-lesson__section { display: flex; flex-direction: column; gap: var(--space-4); }
+.vmx-lesson__sectiontitle:focus { outline: none; }
+.vmx-lesson__turn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); }
+.vmx-lesson__go { flex: 1 1 260px; display: flex; align-items: center; gap: var(--space-3); min-height: 64px; padding: var(--space-3) var(--space-4); font: inherit; text-align: left; color: var(--clr-ink); background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: var(--r-lg); cursor: pointer; }
+.vmx-lesson__go > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.vmx-lesson__go small { font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-lesson__go b { font-weight: 700; line-height: 1.5; }
+.vmx-lesson__go.is-next { text-align: right; border-color: var(--clr-sage); }
+@media (hover: hover) { .vmx-lesson__go:hover { border-color: var(--clr-ink-soft); } }
 .vmx-lesson__sectionhead { display: flex; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
 .vmx-lesson__sectionn { font-family: var(--vmx-display); font-size: 15px; color: var(--clr-gold-text); font-variant-numeric: tabular-nums; }
 .vmx-lesson__sectiontitle { margin: 0; flex: 1 1 auto; font-family: var(--vmx-display); font-size: clamp(21px, 3vw, 27px); line-height: var(--lh-heading); color: var(--clr-ink); text-wrap: balance; }
@@ -238,6 +247,11 @@
   border: 1px solid var(--clr-border); border-radius: var(--r-md);
 }
 .vmx-lesson-card__n { font-family: var(--vmx-display); font-size: 13px; color: var(--clr-gold-text); }
+/* Names alone take the room of their words: seven of them stood as six and a stray one, or as seven rows on a phone. */
+.vmx-lesson-cards__grid.is-names { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.is-names .vmx-lesson-card { padding: var(--space-2) var(--space-4); }
+.is-numbered .vmx-lesson-card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); align-content: start; }
+.is-numbered .vmx-lesson-card__n { grid-row: span 2; font-size: 16px; }
 .vmx-lesson-card__label { font-weight: 700; color: var(--clr-ink); line-height: 1.45; }
 .vmx-lesson-card__text { font-size: 14px; line-height: 1.55; color: var(--clr-ink-soft); }
 
@@ -304,8 +318,8 @@
 .vmx-check__verdict { font-weight: 700; color: var(--clr-right-text); margin-bottom: 2px !important; }
 .vmx-check__why.is-wrong .vmx-check__verdict { color: var(--clr-rose-text); }
 
-.vmx-lesson__foot { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; padding-top: var(--space-4); border-top: 1px solid var(--clr-border); }
-.vmx-lesson__foot p { margin: 0; flex: 1 1 340px; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
+.vmx-lesson__foot { display: grid; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--clr-border); }
+.vmx-lesson__foot p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
 
 @media (max-width: 700px) {
   .vmx-lesson-cards__grid { grid-template-columns: minmax(0, 1fr); }
@@ -313,8 +327,9 @@
 }
 @media (max-width: 900px) {
   .vmx-lesson__body { grid-template-columns: minmax(0, 1fr); }
-  .vmx-lesson__toc { position: static; max-height: none; }
-  .vmx-lesson__main { gap: var(--space-10); }
+  .vmx-lesson__toc { position: static; max-height: none; gap: var(--space-3); }
+  .vmx-lesson__where { display: flex; }
+  .vmx-lesson__toc:not(.is-open) .vmx-lesson__tocgroup { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .vmx-lesson__bar > span { transition: none; }

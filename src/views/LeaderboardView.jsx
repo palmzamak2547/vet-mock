@@ -78,13 +78,12 @@ export default function LeaderboardView({ user, goHome, selectedYear, setView })
         <div style={{
           display: 'flex',
           gap: 8,
-          marginBottom: 18,
           padding: 4,
           borderRadius: 999,
           background: 'var(--clr-surface)',
           border: '1px solid var(--clr-border)',
           width: 'fit-content',
-          margin: '0 auto 18px',
+          margin: '0 0 18px',
         }}>
           {[
             { id: 'current', label: `ปี ${selectedYear}` },

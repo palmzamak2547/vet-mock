@@ -72,10 +72,11 @@ const PAGES = [
   { path: '/app/videos', open: (m) => m.getByRole('button', { name: /วิชาปีอื่น/ }), share: 0.3 },
   { path: '/app/faculty' },
   { path: '/app/reading' },
+  { path: '/app/bench', step: (m) => m.locator('.vmx-lesson__go.is-next') },
   { path: '/app', open: (m) => m.getByText('เป้าหมายและภารกิจวันนี้', { exact: true }), done: homeDone },
 ];
 
-for (const { path, open, done, share = 0.6 } of PAGES) {
+for (const { path, open, step, done, share = 0.6 } of PAGES) {
   test(`Back to ${path}: the same place, what was open still open`, async ({ page }) => {
     await page.goto(path);
     if (open) {
@@ -83,6 +84,7 @@ for (const { path, open, done, share = 0.6 } of PAGES) {
       const folded = await fold.evaluate((el) => (el.closest('details') ? !el.closest('details').open : el.getAttribute('aria-expanded') === 'false'));
       if (folded) await fold.click();
     }
+    if (step) await step(main(page)).click();
     if (done) await done(page);
     const was = await scrollTo(page, share);
     await leave(page);
