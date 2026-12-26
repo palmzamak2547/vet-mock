@@ -1,0 +1,26 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "feedback",
+  "path": "/app/feedback",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 767,
+  "state": "changed",
+  "picture": "01-vetmock-feedback-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "home",
+  "path": "/",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 274,
+  "state": "changed",
+  "picture": "02-vetmock-home-phone-small-light.jpg"
+ }
+]
