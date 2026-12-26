@@ -287,5 +287,5 @@ test('the whole suite runs behind such a deployment, and a red one is reported',
   // It never stands in the way of the run a deployment waits for: a group of its own, six runners at a time.
   assert.match(workflow, /^  group: smoke-\$\{\{ github\.event_name == 'workflow_dispatch' && 'behind-' \|\| '' \}\}/m);
   const rerun = readFileSync(new URL('../../.github/workflows/main-rerun-once.yml', import.meta.url), 'utf8');
-  assert.equal((rerun.match(/contains\(fromJSON\('\["push", "workflow_dispatch"\]'\), github\.event\.workflow_run\.event\)/g) || []).length, 2, 'rerun and report both take it');
+  assert.equal((rerun.match(/contains\(fromJSON\('\["push", "workflow_dispatch"\]'\), github\.event\.workflow_run\.event\)/g) || []).length, 3, 'rerun, report and close all take it');
 });

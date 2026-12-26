@@ -858,6 +858,10 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: xvfb-run --auto-servernum npx playwright test --project=${{ matrix.project }} --workers=${{ matrix.workers }} tests/e2e/smoke.spec.js
+      # The same rule as on the runners above: a pass that needed its retry is a failure unless listed.
+      - name: Only a listed test may pass on its retry
+        if: ${{ !cancelled() }}
+        run: node scripts/e2e-unsteady.mjs e2e-results.json
       - name: Upload HTML report on failure
         if: failure() || cancelled()
         uses: actions/upload-artifact@v7

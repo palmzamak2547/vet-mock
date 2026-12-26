@@ -259,6 +259,10 @@ test('a report closes itself once the red is over, so an open one is a red that 
   };
   const main = healed('main-rerun-once.yml');
   assert.match(main, /workflow_run\.head_branch == 'main'/);
+  // A push may go live on the first look alone (26 Dec 2026): such a run never opened the test that was red.
+  assert.match(main, /startswith\("e2e \("\)\) and \.conclusion == "success"/);
+  assert.ok(main.indexOf('exit 0') > 0 && main.indexOf('exit 0') < main.indexOf('reports="$(gh api'), 'it stops before it reads the reports');
+  assert.match(main, /\["push", "workflow_dispatch"\]/, 'the suite behind a deployment closes them too');
   assert.match(main, /compare\/\$\{at\}\.\.\.\$\{SHA\}/, 'only the reports of commits this one follows');
   const scheduled = healed('scheduled-red.yml');
   assert.doesNotMatch(scheduled, /'push'/, 'a main push may run fewer jobs than the schedule');
