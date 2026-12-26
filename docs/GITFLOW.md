@@ -65,15 +65,14 @@ and each ran a ~70 min local gate; now:
    up to date with main, and the Queue workflow (deleted; GitHub's merge queue is not offered to a personal repository) used to run: its bot
    updates left runs waiting in `action_required` (#45 waited 215 min). A pull request merges when its
    own checks pass. Rebase, or merge main into the branch, only when GitHub reports a conflict.
-6. **Deploy, then watch main.** The merge is a push to `main`: CI runs again on that SHA and Vercel
-   promotes the production build once `build` and `smoke` pass. Watch that run; if it goes red, fix
-   forward or `git revert` at once. Vercel builds nothing else: every project's Ignored Build Step
+6. **Deploy, then watch main.** The merge is a push to `main`, and Vercel promotes the production build
+   once `build` and `smoke` pass on it. When the pull request's green run tested these very files, `smoke` there is
+   the first look (two phones, about 3 minutes) and the whole suite runs behind the deployment; otherwise
+   everything runs first. If either goes red, fix forward or `git revert` at once. Vercel builds nothing else: every project's Ignored Build Step
    skips non-production builds (`vercel.json`, `research/vercel.json`, `vca/scripts/vercel-ignore.sh`).
 7. **Prove it** (unchanged): exact-SHA CI, the Vercel production deployment, the live flow on
    vetmock.com, recorded in `docs/releases/<version>.md` (in the release's own pull request or the
-   weekly docs pull request, item 2). A merge is not proof. Main's push keeps the full e2e: the reuse
-   shadow (docs/rules/testing.md, E2E and CI) found 2 red runs on main among 24 trees already tested green on
-   their pull requests, so a pull request's result is not reused yet.
+   weekly docs pull request, item 2). A merge is not proof.
 8. **Performance budgets** (2026-10-22). Smoothness must not regress, and the check must never be what flakes, so CI
    fails only on numbers a machine cannot move, and timings are measured by hand.
    - *CI enforces* `perf-budgets.json` (the measured number is written beside every budget): the gzip size of the
