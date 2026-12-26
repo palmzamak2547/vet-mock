@@ -76,6 +76,7 @@ Measured on real runs. "Before" is six runs of 20 to 22 Dec 2026.
 | Merge to live, app change | 20.5 min (#463) | 11.2 to 16.3 min over nine releases, half of them under 13.4 (#462, #464, #465, #467 to #471, #473) |
 | Merge to live, files a green pull request tested | the same 20.5 min | 3:27 to 5:28 on 26 Dec 2026 (#541, #542, #544; the release before them, #540, took 14:32) |
 | Ready to live, files a green pull request tested | about 35 min | 18:32 on 26 Dec 2026 (#542); the goal is 20 |
+| Pictures of a pull request that touches all four sites | 17:17 (#555) | see the next one that does: the sites are read beside each other since 5.376.3 |
 | Merge to live, docs only | 16.6 to 17.2 min | no browser run |
 | Tests an engine | 730 | 730 |
 

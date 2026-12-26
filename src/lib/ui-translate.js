@@ -1,4 +1,5 @@
 // @ts-check
+/// <reference path="../data/ui-en.halves.d.ts" />
 // English for the app's interface, without a line changed in the screens.
 //
 // With English chosen, every Thai string the interface shows is looked up in one dictionary
@@ -42,10 +43,12 @@ const escape = (/** @type {string} */ s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\
 // ponytail: answers kept per string, emptied whole when full; an LRU only if a long session profiles slow.
 const MEMO_SIZE = 20000;
 
-/** @param {Record<string, Entry>} raw @returns {Dictionary} */
-export function compileDictionary(raw) {
-  /** @type {Dictionary} */
-  const dict = { exact: new Map(), byPrefix: new Map(), loose: [], units: new Map(), reach: 160, memo: new Map() };
+/** @returns {Dictionary} */
+const emptyDictionary = () => ({ exact: new Map(), byPrefix: new Map(), loose: [], units: new Map(), reach: 160, memo: new Map() });
+
+/** Reads entries into a dictionary: a new one, or one that already holds others. @param {Record<string, Entry>} raw @param {Dictionary} [dict] */
+export function compileDictionary(raw, dict = emptyDictionary()) {
+  dict.memo.clear(); // answers given without these entries
   for (const [th, en] of Object.entries(raw)) {
     // Read the way the screen's strings are read before they are looked up (dates in English).
     const key = collapse(englishDates(th));
@@ -621,6 +624,12 @@ function restore(doc) {
 
 /** @type {Promise<Dictionary> | null} */
 let englishLoad = null;
+/** @type {Promise<{ default: Record<string, Entry> }> | null} */
+let restLoad = null;
+/** All the words are in, and the page was read with all of them. */
+let whole = false, readWhole = false;
+/** How long until the rest is asked for again, after it did not arrive. */
+let restWait = 4000;
 /** @type {null | (() => void)} */
 let stopTranslating = null;
 /** The dictionary the page is read through, null while it is Thai. @type {Dictionary | null} */
@@ -668,36 +677,51 @@ function crossFade(/** @type {() => void} */ swap) {
   }
 }
 
-/** The dictionary, fetched once. A failed one is dropped, so the next call asks again. */
-async function dictionary() {
-  englishLoad ??= importFresh(() => import('../data/ui-en.js')).then((m) => compileDictionary(m.default));
+/** The words of Home and the landing page, a quarter of all (scripts/english-first-plugin.mjs), fetched once. A failed load is dropped, so the next call asks again. */
+async function firstWords() {
+  englishLoad ??= importFresh(() => import('../data/ui-en.js?first')).then((m) => compileDictionary(m.default));
   try { return await englishLoad; } catch { englishLoad = null; return null; }
 }
+/** The whole dictionary. Without the signal for the rest it is the first words, which beat a page back in Thai. */
+async function dictionary() {
+  const asked = restLoad ??= importFresh(() => import('../data/ui-en.js?rest'));
+  const [dict, rest] = await Promise.all([firstWords(), asked.catch(() => null)]);
+  if (!rest) restLoad = null;
+  else if (dict && !whole) { compileDictionary(rest.default, dict); whole = true; }
+  return dict;
+}
 /** Fetches what English needs and changes nothing yet: true once a switch would be immediate. */
-export const prepareEnglish = async () => Boolean(await dictionary());
+export const prepareEnglish = async () => Boolean(await dictionary() && whole);
 
 /**
  * Shows the interface in this language and resolves to the one on screen: 'en' unless the
  * dictionary could not be fetched (offline on a first visit), when the page stays Thai.
- * @param {string} lang @param {{ animate?: boolean }} [options]
+ * With `first` it does not wait for more than the words of the first pages; the next call brings the rest.
+ * @param {string} lang @param {{ animate?: boolean, first?: boolean }} [options]
  * @returns {Promise<'th' | 'en'>}
  */
-export async function showInterfaceIn(lang, { animate = false } = {}) {
+export async function showInterfaceIn(lang, { animate = false, first = false } = {}) {
   const call = ++calls;
   wanted = lang === 'en' ? 'en' : 'th';
-  const dict = wanted === 'en' ? await dictionary() : null;
+  const dict = wanted === 'en' ? await (first ? firstWords() : dictionary()) : null;
   const shown = wanted === 'en' && dict ? 'en' : 'th';
   const swap = () => {
     // A choice made after this one (while the dictionary was on its way, or before a cross-fade ran
     // this) has done its own swap.
     if (call !== calls) return;
-    if (shown === 'en' && dict) stopTranslating ??= startUiTranslation(dict);
-    else { stopTranslating?.(); stopTranslating = null; }
+    // The page was read with the first words alone: it is read again now that all of them are here.
+    if (shown !== 'en' || (whole && !readWhole)) { stopTranslating?.(); stopTranslating = null; }
+    if (shown === 'en' && dict && !stopTranslating) { stopTranslating = startUiTranslation(dict); readWhole = whole; }
     onScreen = shown === 'en' ? dict : null;
     document.documentElement.lang = shown;
   };
   if (animate && document.documentElement.lang !== shown) (document.querySelector('.vmx-lang-switch') ? turnQuestion : crossFade)(swap);
   else swap();
+  // The first words are on screen and the rest was lost on the way: asked again by itself, more slowly each time.
+  if (shown === 'en' && !whole && !first) {
+    setTimeout(() => { if (wanted === 'en' && !whole) showInterfaceIn('en'); }, restWait);
+    restWait = Math.min(restWait * 2, 60_000);
+  }
   return shown;
 }
 

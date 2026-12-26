@@ -389,6 +389,31 @@ test('the recap card is drawn again in English when the language switches', asyn
   await expect(page.locator('.vmx-share-preview')).toHaveAttribute('data-layout', 'clean');
 });
 
+// Home and the landing page wait for their own words only (scripts/english-first-plugin.mjs). A word the split misses
+// would show in Thai until the rest arrives, so here the rest is held back.
+for (const [name, path, seeded] of [['Home', '/', true], ['the landing page', '/', false]]) {
+  test(`${name} is all English before the rest of the dictionary is in, and the rest comes by itself`, async ({ page, context }, info) => {
+    test.skip(info.project.name !== 'chromium-mobile', 'WebKit names no URL in its import error, so there is none to fetch afresh');
+    test.setTimeout(90_000);
+    await page.setViewportSize(PHONE);
+    if (seeded) await context.addInitScript(seedStudent, { now: Date.parse(PINNED_NOW), studied: await studiedQuestions() });
+    await context.addInitScript(() => { localStorage.setItem('vmx-lang', JSON.stringify('en')); });
+    const rest = /\/assets\/ui-en-rest-[^/?]+\.js(?:\?.*)?$/;
+    let asked = 0;
+    await page.route(rest, (route) => { asked += 1; return route.abort(); });
+    await visit(page, path);
+    await settle(page);
+    expect(asked, 'the page waited for the first words alone').toBeGreaterThan(0);
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe('en');
+    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); });
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(thaiLeftovers), `${name}: Thai while the rest is on its way`).toEqual([]);
+    const got = page.waitForResponse((r) => rest.test(r.url()) && r.ok(), { timeout: 60_000 });
+    await page.unroute(rest);
+    await got;
+  });
+}
+
 // English that cannot be fetched (a first visit offline) leaves the page Thai and the menu saying so;
 // a press once online loads it. Chromium keeps a failed import failed, so that press must fetch afresh.
 test('English that cannot load leaves the page and the menu Thai, and a later press loads it', async ({ page, context }, info) => {
