@@ -106,11 +106,13 @@ test('on a phone the reader\'s year comes first and its subjects start folded', 
   v.unmount();
 });
 
-test('wider screens keep every subject of the open year expanded', async (t) => {
+test('a wider screen starts folded as well, and a course opens in place', async (t) => {
   browser(t, { compact: false });
   const v = mount(LibraryView, { selectedYear: 5, goHome() {}, onOpenDoc() {} });
   await settle(v);
-  assert.ok(subjectToggles(v).every((b) => b.props['aria-expanded'] === true));
+  assert.ok(subjectToggles(v).every((b) => b.props['aria-expanded'] === false));
+  assert.equal(cards(v).length, 0);
+  for (let i = 0; i < subjectToggles(v).length; i += 1) { subjectToggles(v)[i].props.onClick(); v.flush(); }
   assert.equal(cards(v).length, 4);
   assert.match(textOf(cards(v).find((c) => /Aquatic/.test(textOf(c)))), /Field guide/, 'a real description is kept');
   v.unmount();

@@ -34,9 +34,10 @@
 .vmx-meter.is-low i { background: var(--chart-wrong); }
 
 /* One course over some days */
-.vmx-trend { display: block; width: 100%; height: auto; }
-.vmx-trend polyline { fill: none; stroke: var(--chart-right); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.vmx-trend circle { fill: var(--chart-right); stroke: var(--clr-surface); stroke-width: 2; }
-.vmx-trend-goal { stroke: var(--chart-rule); stroke-width: 1; }
+.vmx-trend { display: block; width: 100%; height: auto; aspect-ratio: 160 / 56; max-height: 132px; }
+.vmx-trend > * { fill: none; stroke: var(--chart-right); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.vmx-trend > .vmx-trend-ring { stroke: var(--clr-surface); stroke-width: 13; }
+.vmx-trend > .vmx-trend-dot { stroke-width: 9; }
+.vmx-trend > .vmx-trend-goal { stroke: var(--chart-rule); stroke-width: 1; }
 
 @media (forced-colors: active) { .vmx-week-col i, .vmx-meter i, .vmx-key::before { forced-color-adjust: none; } }

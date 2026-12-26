@@ -1,5 +1,5 @@
-// Home's side column is sticky, and a sticky box is a layer of its own. A sheet drawn inside it is
-// painted in that layer, under the side menu of a wide screen: the daily question opened behind the
+// Home's side column was sticky until 5.384.0, and a sticky box is a layer of its own. A sheet drawn inside
+// it was painted in that layer, under the side menu of a wide screen: the daily question opened behind the
 // menu, and the menu took the tap that closes it. Whatever opens from the column is drawn on the page.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,6 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), '
 const home = read('src/views/HomeView.jsx');
 
 test('nothing opened from the side column of Home is drawn inside it', () => {
-  assert.match(read('src/styles.css'), /\.vmx-vitals-rail \{ position: sticky;/);
   const start = home.indexOf('className="vmx-vitals-rail"');
   const rail = home.slice(start, home.indexOf('</aside>', start));
   const names = [...new Set([...rail.matchAll(/<([A-Z]\w+)/g)].map((m) => m[1]))];

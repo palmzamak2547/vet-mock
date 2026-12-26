@@ -40,7 +40,7 @@ import { sourceMark } from '../lib/vetwiki/source-mark.js';
 import SourceMark from '../components/SourceMark.jsx';
 import CourseMark from '../components/CourseMark.jsx';
 import { EMPTY_ART } from '../data/art.js';
-import { cardDescription, ownYearFirst, prefersCompactReading } from '../lib/reading-layout.js';
+import { cardDescription, ownYearFirst } from '../lib/reading-layout.js';
 import {
   LIBRARY_KINDS,
   SEMESTERS,
@@ -75,7 +75,16 @@ import {
 const MAX_RESULTS = 60;
 const MAX_BROWSE_CARDS = 150;
 // One tap on a capped subject's "แสดงอีก" mounts this many more of its cards.
-const BROWSE_STEP = 150;
+const BROWSE_STEP = 30;
+// An open course shows this many first: 22 cards were 7,000px on a phone, and one course has 294.
+const FIRST_CARDS = 12;
+
+/** The class or collection that every file of a course comes from, or '' when they differ. */
+function sharedCredit(docs) {
+  const [first] = docs;
+  const name = docs.length > 1 && !first.open && (first.cohort || first.attribution);
+  return name && docs.every((doc) => !doc.open && (doc.cohort || doc.attribution) === name) ? name : '';
+}
 
 const KIND_TONE = {
   textbook: 'var(--clr-plum-text)',
@@ -109,7 +118,7 @@ function subjectName(id) {
 
 // ── Card ──────────────────────────────────────────────────────────────────
 
-function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject, pictures }) {
+function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject, pictures, credit = '' }) {
   const mode = docOpenMode(doc);
 
   // In browse mode the year and the term are already the headings above the
@@ -131,6 +140,9 @@ function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject, pictures }) {
     doc.byte_size ? formatBytes(doc.byte_size) : null,
   ].filter(Boolean).join(', ');
   const description = cardDescription(doc, kindLabel(doc.kind));
+  // A name every file of the course carries is said once, over the cards.
+  const own = doc.cohort || doc.attribution;
+  const from = own === credit ? null : own;
 
   return (
     <article className="vmx-lib-card" style={cardStyle}>
@@ -152,11 +164,11 @@ function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject, pictures }) {
 
       {doc.open ? (
         <div className="vmx-lib-card-meta vmx-lib-card-of"><SourceMark mark={sourceMark({ organization: doc.open.org })} kind={doc.open.kind} /><span><span className="vmx-sr-only">แหล่งภายนอก: </span>{openSourceLine(doc.open)}</span></div>
-      ) : (doc.lecturer || doc.attribution || doc.cohort) && (
+      ) : (doc.lecturer || from) && (
         <div className="vmx-lib-card-meta">
           {doc.lecturer ? `ผู้สอน: ${doc.lecturer}` : null}
-          {doc.lecturer && (doc.attribution || doc.cohort) ? ', ' : null}
-          {doc.cohort || doc.attribution}
+          {doc.lecturer && from ? ', ' : null}
+          {from}
         </div>
       )}
 
@@ -188,7 +200,7 @@ function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject, pictures }) {
       </div>
       {doc.source_files?.length > 0 && (
         <details style={{ fontSize: 14, lineHeight: 1.6 }}>
-          <summary style={{ cursor: 'pointer', padding: '10px 0', minHeight: 44, boxSizing: 'border-box' }}>ไฟล์ที่เกี่ยวข้อง {doc.source_files.length} ไฟล์</summary>
+          <summary className="vmx-lib-card-more">ไฟล์ที่เกี่ยวข้อง {doc.source_files.length} ไฟล์<span className="vmx-turn" aria-hidden="true" /></summary>
           {doc.source_files.map((file) => {
             const href = googleDriveSourceUrl(file.url);
             return <div key={file.id} style={{ padding: '6px 0', overflowWrap: 'anywhere' }}>
@@ -529,16 +541,15 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
     [filtered, searching, selectedYear],
   );
 
-  // Inside an open year, each subject folds on a phone: the year's 400-odd
-  // cards in one column were a 37,000px page. Wider screens keep every subject
-  // open, as before. A subject the student picked, or a year with only one,
-  // opens anyway; a tap always wins over the default.
-  const [subjectsOpenByDefault] = useState(() => !prefersCompactReading());
+  // Inside an open year, each subject folds: the year's 400-odd cards in one
+  // column were a 37,000px page on a phone and 17,000px on an iPad on its side.
+  // A subject the student picked, or a year with only one, opens anyway; a tap
+  // always wins over the default.
   const [subjectToggles, setSubjectToggle] = useEntryMap('librarySubjects');
   const subjectOpen = (year, sg, count) => {
     const key = `${year}|${sg.subject}`;
     if (subjectToggles.has(key)) return subjectToggles.get(key);
-    return subjectsOpenByDefault || subjectFilter === sg.subject || count === 1;
+    return subjectFilter === sg.subject || count === 1;
   };
   const toggleSubject = (year, sg, count) => {
     const key = `${year}|${sg.subject}`;
@@ -960,7 +971,8 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
                         // shelf looked empty rather than capped. Keep the
                         // heading and the count line; only the card grid is
                         // skipped, so nothing extra is mounted.
-                        const budget = Math.max(0, MAX_BROWSE_CARDS - rendered);
+                        const share = Math.max(0, MAX_BROWSE_CARDS - rendered);
+                        const budget = Math.min(FIRST_CARDS, share);
                         const subjectIsOpen = subjectOpen(group.year, sg, group.subjects.length);
                         const extra = subjectExtra.get(`${group.year}|${sg.subject}`) || 0;
                         const shown = subjectIsOpen ? sg.docs.slice(0, budget + extra) : [];
@@ -968,8 +980,9 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
                         rendered += Math.min(shown.length, budget);
                         const hidden = sg.docs.length - shown.length;
                         const code = subjectMeta(sg.subject)?.code;
+                        const credit = sharedCredit(sg.docs);
                         return (
-                          <div key={sg.subject} className="vmx-lib-subject">
+                          <div key={sg.subject} className={`vmx-lib-subject${subjectIsOpen ? ' is-open' : ''}`}>
                             <h3 className="vmx-lib-subject-heading">
                               <button
                                 type="button"
@@ -990,6 +1003,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
                                 <span className="vmx-turn" aria-hidden="true" />
                               </button>
                             </h3>
+                            {shown.length > 0 && credit && <p className="vmx-lib-credit">{credit}</p>}
                             {shown.length > 0 && (
                               <div className="vmx-stagger" style={gridStyle}>
                                 {shown.map((doc) => (
@@ -1001,6 +1015,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
                                     onOpen={openDoc}
                                     onOpenOriginal={openOriginal}
                                     showSubject={false}
+                                    credit={credit}
                                   />
                                 ))}
                               </div>
