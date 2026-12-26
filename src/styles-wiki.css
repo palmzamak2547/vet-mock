@@ -127,7 +127,7 @@
 .vw-dek { overflow-wrap: anywhere; margin: 18px 0 0; font-family: var(--vw-body); font-size: 17px; line-height: 1.76; color: var(--clr-ink); }
 /* An article with no checked point says so where the strip would be. */
 .vw-dek.is-short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-.vw-dek-more { margin-top: 0; }
+.vw-dek-more { margin-top: 0; min-width: 44px; text-align: left; }
 .vw-strip-note { margin: 24px 0 0; padding: 12px 0; border-top: 1px solid var(--clr-border); border-bottom: 1px solid var(--clr-border); font-family: var(--vw-label); font-size: 15px; line-height: 1.6; color: var(--clr-ink-soft); }
 
 /* Provenance: four hairline cells, each a door. The overflow hides the

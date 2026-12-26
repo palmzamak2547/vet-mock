@@ -24,7 +24,7 @@ import { OverPage } from './OverPage.jsx';
 
 export default function ScopeSheet({ view, setView, selectedYear, setSelectedYear, selectedPhase, setSelectedPhase, phaseStatus, onClose, under, now = () => Date.now() }) {
   const close = () => onClose();
-  const sheetRef = useModalFocus({ onClose: close });
+  const sheetRef = useModalFocus({ onClose: close, ownBack: true });
   const grip = useSheetDrag(sheetRef, close);
   const overlay = useRef(null);
   const [opened] = useState(now);

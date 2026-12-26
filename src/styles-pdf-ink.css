@@ -71,6 +71,9 @@ body.vmx-reading .vmx-main { max-width: 100%; }
   border-bottom: 1px solid var(--clr-border); background: var(--clr-bg); box-shadow: 0 8px 20px rgb(0 0 0 / .14);
 }
 
+/* A finger's room on the size slider, as on every other control of the pane. */
+.vmx-pdf-pane input[type="range"] { height: var(--touch-min); }
+
 /* ── The pages ────────────────────────────────────────────────────────────
    Frame: what scrolls. Column: keeps the room the pages take, and room for the counter under the last one. Stage: the
    one layer a hand moves and scales (lib/reader/stage.js), so its corner is the place every row is counted from.

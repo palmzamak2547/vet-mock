@@ -7,7 +7,7 @@ import '../styles-drills.css';
 
 /** `at`: what is on screen; a new one starts at its top. `way`: how far the round is, 0 to 1. */
 export default function DrillShell({ title, at, way, onBack, backLabel, onClose, aside, children }) {
-  const frame = useModalFocus({ onClose });
+  const frame = useModalFocus({ onClose, ownBack: true });
   useEffect(() => {
     const box = frame.current;
     if (box) box.querySelector?.('.vmx-drill-body')?.scrollTo?.(0, 0);

@@ -78,9 +78,10 @@ test('a missing view chunk offers an explicit retry on a narrow screen without a
 });
 
 test('choosing notes from the palette while already choosing a subject changes the intent in place', async ({ page }) => {
+  await page.goto('/app/progress');
+  await expect(page.locator('#main')).toBeFocused();
   await page.goto('/app/study');
   await expect(page.getByRole('textbox', { name: 'ค้นหาวิชา' })).toBeVisible();
-  const historyLength = await page.evaluate(() => history.length);
   await page.getByRole('button', { name: /^ค้นหา/ }).filter({ visible: true }).first().click();
   await page.getByRole('combobox', { name: 'ค้นหาใน VetMock' }).fill('สรุปบทเรียน');
   // The ask-the-corpus button repeats the query and appears before results.
@@ -88,10 +89,13 @@ test('choosing notes from the palette while already choosing a subject changes t
   await page.getByRole('dialog', { name: 'ค้นหาอัจฉริยะ' })
     .getByRole('option', { name: /^สรุปบทเรียน สรุปจากสไลด์/ }).click();
   await expect(page.getByText('เลือกวิชาเพื่ออ่านสรุปจากสไลด์ พร้อมแหล่งอ้างอิงในแต่ละส่วน', { exact: true })).toBeVisible();
-  expect(await page.evaluate(() => history.length)).toBe(historyLength);
   // A subsequent practice request has no reading intent and must clear it.
   await page.evaluate(() => dispatchEvent(new CustomEvent('vmx-view-intent', { detail: { view: 'subject-select' } })));
   await expect(page.getByText('ฝึกแบบเลือกจำนวน — สุ่มข้อสอบตามจำนวนที่เลือก', { exact: true })).toBeVisible();
+  // In place: no copy of the page, and nothing of the search box, is left for Back to go through.
+  await expect.poll(() => page.evaluate(() => history.state?.vmxCaseSheet ?? null)).toBe(null);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/app\/progress$/);
 });
 
 test('returning from Notes keeps the resources tab that opened it', async ({ page }) => {

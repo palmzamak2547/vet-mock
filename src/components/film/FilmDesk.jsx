@@ -308,7 +308,7 @@ function CasePart({ about }) {
  * and for a case of the library `about` (lib/dicom/case-about.js).
  */
 export default function FilmDesk({ files, views, title: caseTitle, about = null, onClose }) {
-  const box = useModalFocus({ onClose });
+  const box = useModalFocus({ onClose, ownBack: true });
   const stages = [useRef(null), useRef(null)];
   const [films, setFilms] = useState(() => files.map(fresh));
   const [now, setNow] = useState(0);

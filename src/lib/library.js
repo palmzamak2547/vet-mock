@@ -30,6 +30,7 @@ import { googleDriveSourceUrl, mergeLibrarySources, vcaFileDoc, vcaLibraryDocs }
 import { openSourceDocs, openSourceUrl, withOpenLabels } from './open-sources.js';
 import { hasStoredAuthToken } from './auth-storage.js';
 import { searchKey, searchTerms, matchesAll } from './search-key.js';
+import { leaveFor } from './case-entry.js';
 
 const CDN_BASE = import.meta.env?.VITE_LIBRARY_CDN_BASE || '';
 
@@ -1222,7 +1223,7 @@ export async function openDocInTab(resolve) {
   try {
     const url = await resolve();
     if (win) win.location.replace(url);
-    else window.location.assign(url);
+    else leaveFor(url);
   } catch (e) {
     if (win) { try { win.close(); } catch { /* already gone */ } }
     throw e;
@@ -1256,7 +1257,7 @@ export async function openDocOrOffer(resolve, { title = '', ask, toShelf, open =
 export async function downloadDocFile(resolve, name) {
   const url = new URL(await resolve(), window.location.href);
   if (url.origin !== window.location.origin || url.pathname !== '/api/library-blob') {
-    window.location.assign(url.href);
+    leaveFor(url.href);
     return;
   }
   // Offline the worker answers from its cache, or with a 503 that saving

@@ -18,6 +18,7 @@
 import { test as base, expect } from '@playwright/test';
 import { phaseAnchor } from '../../src/lib/current-phase.js';
 import { guardOutsideHosts } from './outside-hosts.js';
+import { guardStandingStill } from './standing-still.js';
 import { guardWebKitNavigation } from './webkit-navigation.js';
 
 export * from '@playwright/test';
@@ -98,6 +99,7 @@ export const test = base.extend({
     if (testInfo.project.name.startsWith('webkit') && process.platform === 'linux') {
       guardWebKitNavigation(page, (description) => testInfo.annotations.push({ type: 'webkit-navigation-retried', description }));
     }
+    guardStandingStill(page);
     await use(page);
   },
 });

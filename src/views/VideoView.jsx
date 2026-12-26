@@ -64,6 +64,7 @@ import { confirmDialog, alertDialog } from '../lib/dialog.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import CloseButton from '../components/CloseButton.jsx';
 import { OverPage } from '../components/OverPage.jsx';
+import { leaveFor } from '../lib/case-entry.js';
 
 // A chunk that fails to load (offline, or a tab opened before a deploy that no
 // longer serves the old hash) throws straight to the caller, which shows the
@@ -487,7 +488,7 @@ export default function VideoView({ goHome, initialSubject = null, selectedYear 
       return;
     }
     closePlayer();
-    window.location.reload();
+    leaveFor(() => window.location.reload());
   };
   const [showAdd, setShowAdd] = useState(false);
   const [editingIdx, setEditingIdx] = useState(null);

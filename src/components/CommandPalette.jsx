@@ -69,6 +69,7 @@ import {
 import { displayDocTitle, docOpenMode, openDocOrOffer, readerPayload, recordRecentDoc, resolveDocUrl } from '../lib/library.js';
 import { authHeader } from '../lib/api-auth.js';
 import { crossingHref, chosenTheme } from '../lib/family/family.js';
+import { leaveFor } from '../lib/case-entry.js';
 import { searchKey, searchTerms } from '../lib/search-key.js';
 import { OverPage } from './OverPage.jsx';
 
@@ -346,7 +347,7 @@ function runItem(item, handlers) {
         case 'panic':     onPanic?.(inv.timeKey || '30'); return;
         case 'event':     try { window.dispatchEvent(new Event(inv.event)); } catch { /* no-op */ } return;
         case 'sketch':    onSketch?.(); return;
-        case 'external':  if (inv.url) window.location.assign(crossingHref(inv.url, { theme: chosenTheme() })); return;
+        case 'external':  if (inv.url) leaveFor(crossingHref(inv.url, { theme: chosenTheme() })); return;
         // voice-settings opens an overlay instead of navigating — keeps
         // the user on the current Q if they triggered from ExamView.
         case 'voice':     openVoiceSettings?.(); return;
@@ -1063,13 +1064,13 @@ export default function CommandPalette({
     try { rec.start(); } catch { recRef.current = null; setVoice('error'); }
   };
   useEffect(() => () => { try { recRef.current?.stop(); } catch { /* unmount race */ } }, []);
+  const shell = useContext(PaletteShellContext);
   const dialogRef = useModalFocus({
     active: open, onClose, initialFocusRef: inputRef,
-    returnFocusRef: handoff?.returnTarget ? handoffReturnRef : undefined,
+    returnFocusRef: handoff?.returnTarget ? handoffReturnRef : undefined, ownBack: Boolean(shell),
   });
   // Inside the one search dialog, the focus trap and a tap on the dim background
   // are this palette's from the commit that shows it.
-  const shell = useContext(PaletteShellContext);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   useLayoutEffect(() => {

@@ -67,6 +67,7 @@ import { thaiDay } from '../lib/vetwiki/thai-day.js';
 import { Q_COUNTS_BY_TOPIC } from '../data/q-counts.js';
 import { SHELF_TOTALS, SHELF_RELATED } from '../lib/vetwiki/shelf.generated.js';
 import { keepPlace } from '../lib/entry-place.js';
+import { enterPage, leaveFor } from '../lib/case-entry.js';
 import '../styles-wiki.css';
 import CloseButton from '../components/CloseButton.jsx';
 import NavIcon, { Way } from '../components/NavIcon.jsx';
@@ -242,7 +243,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
   // lands on the browser's offline page. Same rule as NotesView.retryLoad.
   const retrySearch = () => {
     if (navigator.onLine !== false) {
-      window.location.reload();
+      leaveFor(() => window.location.reload());
       return;
     }
     setRetryNonce((n) => n + 1);
@@ -1358,9 +1359,7 @@ export default function KnowledgeView({ subject, topic, openNonce = 0, setView, 
     keepPlace();
     setIndexFocus(null);
     setOpenId(id);
-    if (typeof window !== 'undefined' && window.history?.pushState) {
-      window.history.pushState({ vetwiki: id, vetwikiFromIndex: !openId }, '', wikiPath(t.subject, t.topic, sectionId));
-    }
+    enterPage({ vetwiki: id, vetwikiFromIndex: !openId }, wikiPath(t.subject, t.topic, sectionId));
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
   // The article's way back to the index it was opened from is Back itself: its subjects open, its place kept.
@@ -1478,7 +1477,7 @@ export default function KnowledgeView({ subject, topic, openNonce = 0, setView, 
           title={failed ? 'โหลดบทความไม่สำเร็จ' : `กำลังเปิด ${current.title}…`}
           body={failed ? articleLoad.error : 'กำลังโหลดเฉพาะเนื้อหาของวิชานี้'}
           actionLabel={failed ? 'ลองอีกครั้ง' : undefined}
-          onAction={failed ? () => window.location.reload() : undefined}
+          onAction={failed ? () => leaveFor(() => window.location.reload()) : undefined}
         />
       </div>
     );

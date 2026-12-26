@@ -27,6 +27,7 @@ import * as curriculum from '../../src/data/curriculum.js';
 import { stillWrong } from '../../src/lib/wrong-pool.js';
 import { isQuestionDeliverable } from '../../src/data/question-delivery.generated.js';
 import * as utils from '../../src/hooks/utils.js';
+import * as setTime from '../../src/lib/set-time.js';
 import { panicPool } from '../../src/lib/question-metadata.js';
 import * as examPool from '../../src/lib/exam-pool.js';
 import { createQuestionTiming, newStudySessionId, validSessionId } from '../../src/lib/study-events.js';
@@ -300,7 +301,7 @@ function configClockLabel({ numQuestions, timePerQ, availablePool }) {
   // From the first examBudget declaration to the blank line after the label.
   const m = CONFIG.match(/\n {2}(const examBudget[\s\S]+?;)\n\n/);
   assert.ok(m && m[1].includes('const examBudgetLabel = '), 'ConfigView no longer declares examBudgetLabel');
-  const ctx = vm.createContext({ ...utils, numQuestions, timePerQ, availablePool });
+  const ctx = vm.createContext({ ...utils, ...setTime, numQuestions, timePerQ, availablePool });
   return vm.runInContext(`${m[1]}\nexamBudgetLabel`, ctx);
 }
 // Minutes named in a label: '50 นาที' -> [50], '50 ถึง 67 นาที' -> [50, 67].

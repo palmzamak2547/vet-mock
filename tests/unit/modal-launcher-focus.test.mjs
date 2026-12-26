@@ -24,8 +24,12 @@ test('modal return focus follows the actual pointer, keyboard or explicit launch
     removeEventListener(type, listener) { events.get(type)?.delete(listener); },
     querySelectorAll() { return []; },
   };
-  globalThis.window = { requestAnimationFrame(callback) { frames.push(callback); return frames.length; }, cancelAnimationFrame() {} };
-  t.after(() => { for (const [key, value] of previous) { if (value === undefined) delete globalThis[key]; else globalThis[key] = value; } });
+  globalThis.window = { requestAnimationFrame(callback) { frames.push(callback); return frames.length; }, cancelAnimationFrame() {},
+    history: { state: null, pushState() {}, replaceState() {}, back() {}, go() {} }, location: { href: '' }, addEventListener() {}, removeEventListener() {} };
+  t.after(async () => {
+    // A closed dialog gives its history entry back in the next turn, with the window still there.
+    await new Promise((r) => setTimeout(r, 0));
+    for (const [key, value] of previous) { if (value === undefined) delete globalThis[key]; else globalThis[key] = value; } });
   const { useModalFocus } = await loadModule('src/hooks/useModalFocus.js');
   const dispatch = (type, event) => { for (const listener of events.get(type) || []) listener(event); };
   function Dialog(props) {
