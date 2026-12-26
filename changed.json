@@ -1,0 +1,50 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "sr-session",
+  "path": "/app/review",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 35299,
+  "state": "changed",
+  "picture": "01-vetmock-sr-session-phone-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "sr-session",
+  "path": "/app/review",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 34601,
+  "state": "changed",
+  "picture": "02-vetmock-sr-session-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "sr-session",
+  "path": "/app/review",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 28570,
+  "state": "changed",
+  "picture": "03-vetmock-sr-session-phone-small-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "sr-session",
+  "path": "/app/review",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 17380,
+  "state": "changed",
+  "picture": "04-vetmock-sr-session-desktop-light.jpg"
+ }
+]
