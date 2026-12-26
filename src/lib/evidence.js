@@ -8,7 +8,7 @@
 // gives to Chula members only, so a visitor outside the wall gets the
 // citation and never the slide.
 import { evidenceHash } from './evidence-hash.js';
-import { resetEvidenceBase } from './evidence-base.js';
+import { resetEvidenceBase } from './slides-base.js';
 import { EVIDENCE_LOADERS } from '../data/evidence/loaders.generated.js';
 
 const loaded = new Map();    // subject → { docs, q }, or null when it has no file
@@ -110,7 +110,7 @@ export function resetEvidence() {
 }
 
 // ---------- the page images ----------
-export { evidenceBase, forgetEvidenceBase, knownBase } from './evidence-base.js';
+export { evidenceBase, forgetEvidenceBase, knownBase } from './slides-base.js';
 
 export const slideUrl = (address, rec) => `${address}/${rec.sha16}/p${String(rec.page).padStart(3, '0')}.webp`;
 

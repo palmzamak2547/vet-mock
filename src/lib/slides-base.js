@@ -1,5 +1,5 @@
 // ============================================================
-// evidence-base.js: where the pictures of pages are, for a member
+// slides-base.js: where the pictures of pages are, for a member
 // ============================================================
 // Every picture of a library page (docs/PAGE-LAYERS.md), the slide under an
 // answer (docs/ANSWER-EVIDENCE.md) and a lecturer's portrait stand in one

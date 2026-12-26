@@ -11,7 +11,7 @@
 // visitor outside the wall, a page has no picture and nothing is drawn. The
 // list and a document's figures come through /api/evidence-pass (members only);
 // the pictures themselves come straight from the edge.
-import { evidenceBase, knownBase } from './evidence-base.js';
+import { evidenceBase, knownBase } from './slides-base.js';
 
 const SHA = /^[0-9a-f]{16}$/;
 const CUT = 8;                          // the list keeps this much of each hash, end to end

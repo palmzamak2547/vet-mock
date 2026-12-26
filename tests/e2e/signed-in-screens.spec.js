@@ -330,7 +330,7 @@ test.describe('the shelf shows the pages it names (docs/PAGE-LAYERS.md)', () => 
   }
   const cardOf = (page, title) => page.locator('.vmx-lib-card').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
 
-  for (const [what, q, file] of [['a card its first page', 'Leptospirosis', 't001'], ['a hit the page the words are on', 'carrier', 't007']]) {
+  for (const [what, q, file] of [['a card its first page', 'Leptospirosis', /^t001$/], ['a hit the page the words are on', 'carrier', /^[pt]007$/]]) {
     test(what, async ({ page, context, baseURL }) => {
       const asked = await shelf(page, context, baseURL);
       await page.goto(`/app/library?q=${q}`);
@@ -341,7 +341,7 @@ test.describe('the shelf shows the pages it names (docs/PAGE-LAYERS.md)', () => 
       await expect(picture.locator('img')).toHaveCSS('opacity', '1');
       await expect(cardOf(page, WITHOUT.title).first()).toBeVisible();
       await expect(cardOf(page, WITHOUT.title).locator('.vmx-page-pic'), 'a document without its pages keeps its card').toHaveCount(0);
-      expect(asked).toContain(`/aaaaaaaa00000001/${file}.webp`);
+      expect(asked.map((a) => a.slice(18, -5)), 'the small one on a card; a hit is read, so a sharp screen takes the reader\'s own').toContainEqual(expect.stringMatching(file));
       expect(asked.filter((a) => !a.startsWith('/aaaaaaaa')), 'nothing is asked for that is not there').toEqual([]);
     });
   }
