@@ -7,7 +7,6 @@
 // Optional: tags (for weak-topic analytics), image (URL or data URI)
 // ============================================================
 
-import { IMG_CYTO } from './images.js';
 
 export const QB = [
   // ═════════════════════════════════════════════════════
@@ -220,8 +219,12 @@ export const QB = [
   { id: 60, subject: 'repro', topic: 'vaginal-cytology', year: 4, source: 'ข้อสอบเก่า_Repro_Lab_Vet8385.pdf / animal_repro_ข้อสอบเก่า.pdf', tags: ['cytology'], type: 'mcq',
     q: 'เซลล์ที่พบเด่นในช่วง Estrus',
     options: ['Parabasal cells', 'Small intermediate', 'Cornified / Superficial', 'Metestrum cells'],
-    answer: 2, explain: 'Cornified > 80%, background สะอาด\nCornified cell เกิดเมื่อ estrogen ทำให้เยื่อบุช่องคลอดเพิ่มจำนวนจนเซลล์ชั้นบนถูกดันห่างจากเส้นเลือดแล้วตายและเหี่ยวลง และเกณฑ์ของ estrus คือ cornified cell เกิน 80%', image: IMG_CYTO,
-    imageAlt: 'ภาพวาดเซลล์จากการตรวจ vaginal cytology ในระยะ estrus หลายเซลล์บนพื้นหลังที่สะอาด' },
+    answer: 2, explain: 'Cornified > 80%, background สะอาด\nCornified cell เกิดเมื่อ estrogen ทำให้เยื่อบุช่องคลอดเพิ่มจำนวนจนเซลล์ชั้นบนถูกดันห่างจากเส้นเลือดแล้วตายและเหี่ยวลง และเกณฑ์ของ estrus คือ cornified cell เกิน 80%',
+    // The right half of Fig 1 of the paper (CC BY), whose legend calls it advanced estrus. The circles and the arrow are the paper's.
+    image: '/figures/questions/q60.webp',
+    imageAlt: 'ภาพถ่ายจากกล้องจุลทรรศน์ของ vaginal cytology สุนัข เซลล์ขอบเหลี่ยมติดสีน้ำเงินเกาะกันเป็นกลุ่ม ส่วนใหญ่ไม่เห็นนิวเคลียส พื้นหลังสะอาด',
+    imageCaption: 'Vaginal cytology ของสุนัขเพศเมีย กำลังขยาย 200 เท่า',
+    imageCredit: 'Pereira และคณะ, Front Vet Sci 2026 (CC BY) ตัดมาครึ่งขวาของภาพ', imageSourceUrl: 'https://doi.org/10.3389/fvets.2026.1788539' },
   { id: 61, subject: 'repro', topic: 'vaginal-cytology', year: 4, source: 'ข้อสอบเก่า_Repro_Lab_Vet8385.pdf / animal_repro_ข้อสอบเก่า.pdf', tags: ['cytology'], type: 'mcq',
     q: 'ลักษณะเซลล์ในระยะ Diestrus',
     options: ['Cornified อย่างเดียว', 'Intermediate + clumping', 'Parabasal เท่านั้น', 'RBC ปนนิวโทรฟิล'],

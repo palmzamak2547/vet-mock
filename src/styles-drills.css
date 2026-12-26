@@ -57,6 +57,8 @@
 .vmx-drill-options strong { font-weight: 600; }
 .vmx-drill-options span, .vmx-drill-names span { font-size: var(--text-sm); color: var(--clr-ink-soft); }
 .vmx-drill-options button > svg { position: absolute; top: 8px; right: 8px; }
+/* The mark of an answer stands in the corner: a long name keeps clear of it from the start, so no line breaks anew. */
+.vmx-drill-options button > :first-child { padding-inline-end: 20px; }
 .vmx-drill-options button[aria-disabled] { cursor: default; }
 .vmx-drill-options .is-right { border-color: currentColor; color: var(--clr-right-text); background: var(--clr-right-soft); }
 .vmx-drill-options .is-wrong { border-color: currentColor; color: var(--clr-rose-soft-text); background: var(--clr-rose-soft); }

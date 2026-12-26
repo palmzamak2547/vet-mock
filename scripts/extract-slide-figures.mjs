@@ -43,7 +43,9 @@ import sharp from 'sharp';
 import { sectionId } from '../src/lib/vetwiki/schema.js';
 import { FURNITURE_MIN_REPEATS, applyPlacements, cleanWithPlacements, deckOf, furnitureHashes } from './lib/slide-figure-clean.mjs';
 // What a person decided about a figure: where it goes, that it goes, that it stays.
-import { KEEP_FLAT, KEEP_REPEATED, REKEYS } from './lib/slide-figure-placements.mjs';
+import { CROPS, KEEP_FLAT, KEEP_REPEATED, REKEYS } from './lib/slide-figure-placements.mjs';
+import { crop, cropsToDo } from './lib/slide-figure-crop.mjs';
+import { HELD_ELSEWHERE } from './lib/media.mjs';
 import { describeShape, measureShape } from './lib/slide-figure-shape.mjs';
 
 const argOf = (f, d) => { const i = process.argv.indexOf(f); return i === -1 ? d : process.argv[i + 1]; };
@@ -75,7 +77,7 @@ const WRITE = process.argv.includes('--write');
 const MAP_FILE = 'src/data/slide-images.generated.js';
 const FIGURES_DIR = path.join('public', 'figures');
 // public/figures/questions holds question figures; every other folder is a subject's decks.
-const NOT_DECKS = new Set(['questions']);
+const NOT_DECKS = new Set(['questions', ...HELD_ELSEWHERE.map((folder) => folder.split('/')[1])]);
 
 const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
@@ -207,6 +209,15 @@ export function slidesFor(id) {
   return SLIDE_IMAGES[id] || null;
 }
 `);
+}
+
+if (process.argv.includes('--crop')) {
+  const { todo, problems } = await cropsToDo(CROPS);
+  for (const p of problems) console.error(`  ✗ ${p}`);
+  if (WRITE) for (const row of todo) await crop(row, { quality: QUALITY });
+  else for (const row of todo) console.log(`  ✗ ${row.figure}: not cut yet; run: node scripts/extract-slide-figures.mjs --crop --write`);
+  console.log(`  ${CROPS.length} row(s), ${todo.length} ${WRITE ? 'cut now' : 'to cut'}`);
+  process.exit(problems.length || (todo.length && !WRITE) ? 1 : 0);
 }
 
 if (process.argv.includes('--rekey')) {
@@ -447,6 +458,9 @@ if (WRITE) {
   if (tidy.problems.length) process.exit(1);
   reportClean(tidy.plan, tidy.shapes);
   removeFigures(tidy.plan.remove);
+  const cuts = await cropsToDo(CROPS.filter((row) => row.figure.split('/')[2] === SUBJECT));
+  for (const p of cuts.problems) console.error(`  ✗ ${p}`);
+  for (const row of cuts.todo) await crop(row, { quality: QUALITY });
   writeMap(tidy.map);
   console.log(`  wrote ${out} (${Object.keys(tidy.map).length} sections total)`);
   console.log('  now run: npm run regen:media');

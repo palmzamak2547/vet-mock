@@ -550,11 +550,15 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
         <div>
           <button type="button" onClick={osce.show}>
             <CourseMark subjectId="rotation-small-animal" size={72} />
-            <strong>ฝึก OSCE</strong><span>6 สถานี จับเวลา</span>
+            <strong>ฝึก OSCE</strong><span>6 สถานี</span>
           </button>
           <button type="button" onClick={naming.show}>
             <CourseMark subjectId="vet-anat-1" size={72} />
-            <strong>ชี้ชื่ออวัยวะ</strong><span>6 ภาพจากโมเดลจริง</span>
+            <strong>ชี้ชื่ออวัยวะ</strong><span>6 ภาพ</span>
+          </button>
+          <button type="button" onClick={() => setView('tissues')}>
+            <CourseMark subjectId="vet-histo" size={72} />
+            <strong>ภาพเนื้อเยื่อ</strong><span>356 ภาพ</span>
           </button>
         </div>
       </section>

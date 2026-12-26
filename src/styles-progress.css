@@ -56,8 +56,8 @@
 .vmx-prog-trends .vmx-prog-name { font-size: 14px; align-self: start; }
 
 /* Drills */
-.vmx-prog-drills > div { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-.vmx-prog-drills button { display: grid; justify-items: center; gap: 2px; padding: var(--space-4) var(--space-2); border: 1px solid var(--clr-border); border-radius: var(--r-md); background: none; color: var(--clr-ink-soft); font: inherit; font-size: 14px; line-height: 1.5; text-align: center; cursor: pointer; }
+.vmx-prog-drills > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.vmx-prog-drills button { display: grid; justify-items: center; align-content: start; gap: 2px; padding: var(--space-4) var(--space-1); border: 1px solid var(--clr-border); border-radius: var(--r-md); background: none; color: var(--clr-ink-soft); font: inherit; font-size: 14px; line-height: 1.5; text-align: center; cursor: pointer; }
 .vmx-prog-drills strong { margin-top: 6px; font-size: 16px; font-weight: 600; color: var(--clr-ink); }
 
 /* The ladder of late nights */
@@ -84,6 +84,7 @@
   .vmx-prog-now { gap: var(--space-4); }
   .vmx-prog-now .vmx-ring { --ring: 104px !important; }
   .vmx-prog-pct { font-size: 26px; }
+  .vmx-prog-drills .vmx-course-mark { width: 56px; height: 56px; }
 }
 @media (min-width: 900px) {
   .vmx-prog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }

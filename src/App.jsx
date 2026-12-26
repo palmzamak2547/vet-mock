@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, Suspense } from 'react';
 import { lazyWithRetry } from './lib/lazy-retry.js';
-import { keepPlace, keptTop, returnTo, stopReturn, watchPlaces } from './lib/entry-place.js';
+import { holdAt, keepPlace, keptTop, returnTo, stopReturn, watchPlaces } from './lib/entry-place.js';
 import { keepSet, setIn, pageOnReload } from './lib/set-entry.js';
 import { getShuffledOptions, keepOptionSeed, optionSeed } from './lib/option-shuffle.js';
 import { flushSync } from 'react-dom';
@@ -16,7 +16,7 @@ import { stillWrong } from './lib/wrong-pool.js';
 import { GATE_PUBLIC_VIEWS } from './lib/gate-public-views.js';
 
 const NOTES_RETURN_LABELS = new Map([
-  ['reading-checklist', 'รายการอ่าน'], ['schedule', 'ตารางเรียนและสอบ'], ['knowledge', 'บทความเดิม'],
+  ['tissues', 'คลังภาพเนื้อเยื่อ'], ['reading-checklist', 'รายการอ่าน'], ['schedule', 'ตารางเรียนและสอบ'], ['knowledge', 'บทความเดิม'],
 ]);
 const notesReturnFrom = (state) => ({
   view: NOTES_RETURN_LABELS.has(state?.vmxNotesReturn) ? state.vmxNotesReturn : 'topic-select',
@@ -112,7 +112,7 @@ import { clearPaletteHandoff } from './lib/palette-handoff.js';
 // src/app/lazy-views.js.
 import {
   HomeView, CommandPalette, InstructorProfile, VoiceSettings,
-  ImageAnnotator, LabView, WrapUpView, AtlasView, PinboardView,
+  ImageAnnotator, LabView, WrapUpView, AtlasView, TissuesView, PinboardView,
   ContributeView, ConnectAppsView, ReviewQueueView, BenchView, AdminView, HighlightToCard,
   ShortcutSheet, OnboardingTour, SubjectSelectView, ConfigView, ExamView,
   ResultsView, ReviewView, SRSessionView, DashboardView,
@@ -242,7 +242,7 @@ const IS_LOCAL_HOST = typeof window !== 'undefined'
 const WIDE_VIEWS = new Set([
   'home', 'subject-select', 'topic-select', 'dashboard', 'videos', 'notes',
   'reading-checklist', 'faculty', 'pinboard', 'lab', 'pdf-annotate', 'library',
-  'image-occlusion', 'knowledge', 'wiki', 'atlas', 'mochi', 'bench', 'admin',
+  'image-occlusion', 'knowledge', 'wiki', 'atlas', 'tissues', 'mochi', 'bench', 'admin',
 ]);
 
 // Focus views intentionally remove navigation chrome. In particular, hiding
@@ -1066,7 +1066,8 @@ export default function App() {
   // without prop-drilling setView through the exam tree — same event-bus
   // pattern the VetCalculator FAB uses.
   useEffect(() => {
-    const onOpenLibrary = () => setView('library');
+    // `detail` names another shelf, such as one tissue of the picture library.
+    const onOpenLibrary = ({ detail }) => setView(detail?.view || 'library', detail?.path ? { path: detail.path } : undefined);
     window.addEventListener('vmx-open-library', onOpenLibrary);
     return () => window.removeEventListener('vmx-open-library', onOpenLibrary);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2966,6 +2967,15 @@ export default function App() {
     setView('knowledge', { path: wikiPath(subj, top, sectionId) });
   };
 
+  // The notes, at one section of a topic: a picture of the tissue library leads to the words about it.
+  const [noteSection, setNoteSection] = useState(null);
+  const openNotes = (subj, top, sectionId) => {
+    setSubject(subj);
+    setTopic(top);
+    setNoteSection(sectionId);
+    setView('notes');
+  };
+
   // Set when the reader opens a document from the library, so PdfAnnotateView
   // knows to stream it instead of showing its drag-drop empty state. Cleared
   // on the way out (below) — a stale value would silently reopen the last
@@ -3784,7 +3794,7 @@ export default function App() {
                   selectedPhase={paperPhase}
                 />
               )}
-{view === 'notes' && <NotesView subject={subject || 'com5'} initialTopic={topic} setSubject={setSubject} goBack={returnFromNotes} backLabel={(notesReturnRef.current.view === 'knowledge' && /^\/wiki\/?$/.test(notesReturnRef.current.path || '') ? 'สารบัญ VetWiki' : NOTES_RETURN_LABELS.get(notesReturnRef.current.view)) || 'เลือกหัวข้ออื่น'} goHome={goHome} onOpenWiki={openWiki} />}
+{view === 'notes' && <NotesView subject={subject || 'com5'} initialTopic={topic} initialSection={noteSection} onSection={(el) => { setNoteSection(null); if (el) holdAt(el); }} setSubject={setSubject} goBack={returnFromNotes} backLabel={(notesReturnRef.current.view === 'knowledge' && /^\/wiki\/?$/.test(notesReturnRef.current.path || '') ? 'สารบัญ VetWiki' : NOTES_RETURN_LABELS.get(notesReturnRef.current.view)) || 'เลือกหัวข้ออื่น'} goHome={goHome} onOpenWiki={openWiki} />}
               {(view === 'knowledge' || view === 'wiki') && <KnowledgeView {...{ subject, topic, openNonce: wikiOpenNonce, setView, setSubject, setTopic, goHome, startExam, readingChecklist, setReadingChecklist, onOpenDoc: openLibraryReader }} />}
               {view === 'config' && <ConfigView {...{ practiceMode, setPracticeMode, subject, setSubject, topic, setTopic, numQuestions, setNumQuestions, useTimer, setUseTimer, timePerQ, setTimePerQ, questionCategory, setQuestionCategory, instantFeedback, setInstantFeedback, startExam, goHome, mode, setMode, selectedYear, selectedPhase, panicPending, setPanicPending }} hasHistory={(history?.length || 0) > 0} showCategoryPicker={categoryPickerShown(subject, practiceMode)} availableCount={configAvailableCount} availablePool={configServedPool} pastOnly={configPastOnly} setPastOnly={configPastShown ? setPastOnly : null} pastCount={configPastCount} onBack={goBackFromConfig} />}
               {view === 'exam' && !currentQ && <ViewFallback />}
@@ -3844,6 +3854,7 @@ export default function App() {
               {view === 'admin' && <AdminView goHome={goHome} user={user} onOpenQuestion={openQuestionById} onlineCount={onlineCount} onlineStatus={onlineStatus} />}
               {view === 'race' && user && <RaceView key={user?.id ?? 'guest'} selectedYear={selectedYear} goHome={goHome} setView={setView} user={user} profile={profile} />}
               {view === 'lab' && <LabView goHome={() => setView(selectedYearStored == null ? 'landing' : 'home')} />}
+              {view === 'tissues' && <TissuesView goHome={goHome} onOpenNotes={openNotes} />}
               {view === 'atlas' && <AtlasView goHome={() => setView(selectedYearStored == null ? 'landing' : 'home')} theme={theme} onToggleTheme={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} />}
               {view === 'library' && <LibraryView goHome={goHome} selectedYear={selectedYear} user={user} onOpenDoc={openLibraryReader} onOpenLocalPdf={() => openLibraryReader()} />}
               {view === 'pdf-annotate' && (

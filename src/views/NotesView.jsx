@@ -67,6 +67,7 @@ function markTopicReadOnce(subject, topic) {
 // Props:
 //   subject: string (com3 | com5)
 //   initialTopic: string | null    — open this topic by default
+//   initialSection: string | null  — and stand at this section of it, by its id (lib/vetwiki/schema.js)
 //   setSubject: function (optional, for in-view subject switching)
 //   goBack, goHome
 // ============================================================
@@ -106,7 +107,7 @@ function getSectionHaystack(sec) {
   return out;
 }
 
-export default function NotesView({ subject: subjectProp = 'com5', initialTopic = null, setSubject: setSubjectProp, goBack, backLabel = 'เลือกหัวข้ออื่น', goHome, onOpenWiki }) {
+export default function NotesView({ subject: subjectProp = 'com5', initialTopic = null, initialSection = null, onSection, setSubject: setSubjectProp, goBack, backLabel = 'เลือกหัวข้ออื่น', goHome, onOpenWiki }) {
   const [activeSubject, setActiveSubjectLocal] = useState(subjectProp);
   const subject = activeSubject;
   const [notesState, setNotesState] = useState({ subject: null, status: 'loading', notes: EMPTY_NOTES, error: null });
@@ -274,6 +275,16 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
       if (head && head.getBoundingClientRect().top < 0) head.scrollIntoView({ block: 'start' });
     }
   }, [validTopic, subject]);
+
+  // The section a picture of the tissue library asked for, once its topic is drawn. The app keeps it on screen while
+  // the figures above it arrive, and forgets it, so the next visit to the notes starts at the top again.
+  const wantedSection = useRef(initialSection);
+  useEffect(() => {
+    if (!notesReady || !wantedSection.current) return;
+    const id = wantedSection.current;
+    wantedSection.current = null;
+    onSection?.([...document.querySelectorAll('.vmx-notes-section')].find((el) => el.dataset.section === id));
+  }, [notesReady]);
 
   // Credit the reading quests. The quest templates and their matcher existed,
   // but nothing in the app ever emitted 'notes-read', so "อ่าน 3 หัวข้อ" had a
@@ -647,7 +658,7 @@ const SectionBlock = memo(function SectionBlock({ section, number, highlight, co
   const hasConflict = conflicts.length > 0;
 
   return (
-    <div style={{ marginBottom: 16, borderRadius: 12, background: 'var(--clr-surface)', border: '1px solid var(--clr-border)', boxShadow: 'var(--shadow-sm)', overflow: 'hidden' }}>
+    <div className="vmx-notes-section" data-section={figSectionId} style={{ marginBottom: 16, borderRadius: 12, background: 'var(--clr-surface)', border: '1px solid var(--clr-border)', boxShadow: 'var(--shadow-sm)', overflow: 'hidden' }}>
       {/* The ARIA accordion pattern: the heading WRAPS the button. These
           section titles were styled divs inside the button, so they looked like
           headings but a screen reader could not jump between them the way it

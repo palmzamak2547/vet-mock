@@ -125,3 +125,24 @@ export function returnTo(top) {
   go(0);
   put();
 }
+
+/** Keeps `el` at the top of the screen while what stands above it is still arriving, until the student's own hand. */
+export function holdAt(el) {
+  stopReturn();
+  let sizes = null;
+  const stop = () => {
+    if (under === stop) under = null;
+    clearTimeout(end);
+    sizes?.disconnect();
+    OWN_HAND.forEach((name) => window.removeEventListener(name, stop, true));
+  };
+  const put = () => { if (el.isConnected) el.scrollIntoView({ block: 'start', behavior: 'instant' }); else stop(); };
+  const end = setTimeout(stop, WAIT_MS);
+  OWN_HAND.forEach((name) => window.addEventListener(name, stop, { capture: true, passive: true }));
+  if (typeof ResizeObserver !== 'undefined') {
+    sizes = new ResizeObserver(put);
+    sizes.observe(document.body);
+  }
+  under = stop;
+  put();
+}

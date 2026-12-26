@@ -1,11 +1,12 @@
 // ============================================================
 // slide-figure-placements.mjs: what a person decided about a deck figure
 // ============================================================
-// Three tables, read by scripts/extract-slide-figures.mjs (which applies
+// Four tables, read by scripts/extract-slide-figures.mjs (which applies
 // them), by lint:media (scripts/lib/media.mjs) and by the tests. They name
 // files, so they are true of the figures as they are numbered today: after a
 // fresh extraction of a deck, look at each of its rows' pictures again.
 // ============================================================
+import { TISSUES } from '../../src/data/tissues.js';
 
 // ── Figures placed by hand ───────────────────────────────────────────
 // Page matching files a figure under every section whose source cites its
@@ -30,7 +31,7 @@
 // A figure whose place would need the original deck is NOT listed here. It
 // stays an orphan in tests/unit/slide-figures-resolve.test.mjs until someone
 // can read the deck.
-export const REKEYS = [
+const PLACED = [
   // The same drawing sits on slides p.8 and p.18. It is one file, the hand-placed
   // p18-0, and it left this section when its p.8 copy went (11 Nov 2026).
   { figure: '/figures/vet-neuroanat/neuroanat--midbrain/p18-0.webp', to: ['neuroanat--midbrain', 'Tectum: rostral และ caudal colliculi'],
@@ -76,7 +77,35 @@ export const REKEYS = [
   // Two shapes the pixel rule keeps, looked at beside what it takes, 11 Nov 2026.
   { figure: '/figures/vet-histo/histo--bone-marrow/p51-1.webp', drop: 'a grey rectangle with a blurred edge, 84 by 134 pixels: the shadow of the picture beside it; it shows nothing' },
   { figure: '/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p10-2.webp', drop: 'an empty frame from the slide: white inside, teal waves along its edge; it shows nothing' },
+  // Decorations of the histology decks, found while naming every picture of them, 25 Dec 2026.
+  { figure: '/figures/vet-histo/histo--histo-lab-block-ii/p1-0.webp', drop: 'a cartoon beside the title of the deck' },
+  { figure: '/figures/vet-histo/histo--histo-lab-block-ii/p1-1.webp', drop: 'a cartoon beside the title of the deck' },
+  { figure: '/figures/vet-histo/histo--histo-lab-block-ii/p1-2.webp', drop: 'a cartoon beside the title of the deck' },
+  { figure: '/figures/vet-histo/histo--cytology-lab-11aug23/p1-0.webp', drop: "the faculty's seal on the title slide" },
+  { figure: '/figures/vet-histo/histo--cytology/p3-0.webp', drop: 'a decoration: a dog with toy bones, no cell in it' },
+  { figure: '/figures/vet-histo/histo--male-reproductive-system/p3-1.webp', drop: 'a decoration: horses in a field, no organ in it' },
+  { figure: '/figures/vet-histo/histo--respiratory-system/p1-0.webp', drop: 'the title slide, no organ on it' },
+  // Lab photographs that the library leaves out, under the section that explains them.
+  { figure: '/figures/vet-histo/histo--integument/p11-0.webp', to: ['histo--integument', 'Hoof ส่วน periople และ coronet'],
+    label: 'the edge of a hoof with the letters a to g on it, no name printed' },
 ];
+
+// The figures of these histology decks are photographs of the lab screen, three to a page, not the slides of the
+// lecture the note follows: matched by page, they stood under whatever section cites that page, a kidney under the
+// heading on the bladder. Each is filed by what it shows, which src/data/tissues.js says.
+const LAB_DECKS = new Set([
+  'avian', 'circulatory-system', 'endocrine', 'epithelium', 'fish', 'integument', 'nervous-system', 'placenta-lab-manual',
+  'special-sense', 'urinary-system',
+]);
+const LAB_PHOTOS = TISSUES.flatMap((tissue) => tissue.pictures
+  .filter(({ at }) => LAB_DECKS.has(at.split('/')[0]))
+  .map((picture) => {
+    const [deck, heading] = picture.under || tissue.note;
+    return { figure: `/figures/vet-histo/histo--${picture.at}.webp`, to: [`histo--${deck}`, heading], label: `${tissue.en}${picture.slide ? `, slide ${picture.slide}` : ''}` };
+  }))
+  .filter(({ figure }) => !PLACED.some((row) => row.figure === figure));
+
+export const REKEYS = [...PLACED, ...LAB_PHOTOS];
 
 // ── Figures that repeat and are not template art ─────────────────────
 // A picture drawn four or more times in one deck is taken for its template
@@ -109,3 +138,21 @@ export const KEEP_REPEATED = [];
 // Empty on 11 Nov 2026: all 75 pictures the rule took were looked at and none
 // was a figure.
 export const KEEP_FLAT = [];
+
+// ── Lab photographs cut to the slide itself ──────────────────────────
+// Photographs of a screen that show something else beside the slide. `from` is the size the extraction writes, `keep`
+// the part that stays: [left, top, width, height] in those pixels. `extract-slide-figures.mjs --crop` finds a file
+// that still has its first size, `--crop --write` cuts it; a fresh extraction does the same by itself.
+export const CROPS = [
+  { figure: '/figures/vet-histo/histo--placenta-lab-manual/p8-1.webp', from: [1400, 761], keep: [0, 0, 1183, 761] },
+  { figure: '/figures/vet-histo/histo--placenta-lab-manual/p9-1.webp', from: [1400, 769], keep: [0, 0, 1197, 769] },
+  { figure: '/figures/vet-histo/histo--special-sense/p2-0.webp', from: [1400, 818], keep: [112, 0, 1176, 569] },
+  { figure: '/figures/vet-histo/histo--special-sense/p2-1.webp', from: [1400, 806], keep: [0, 0, 1281, 806] },
+  { figure: '/figures/vet-histo/histo--special-sense/p2-2.webp', from: [1400, 744], keep: [70, 0, 1330, 510] },
+  { figure: '/figures/vet-histo/histo--special-sense/p4-0.webp', from: [1400, 749], keep: [0, 0, 1260, 749] },
+  { figure: '/figures/vet-histo/histo--special-sense/p4-1.webp', from: [1162, 555], keep: [0, 0, 970, 555] },
+  { figure: '/figures/vet-histo/histo--special-sense/p6-0.webp', from: [1400, 889], keep: [0, 0, 1232, 889] },
+  { figure: '/figures/vet-histo/histo--special-sense/p6-1.webp', from: [1400, 767], keep: [280, 0, 935, 767] },
+  { figure: '/figures/vet-histo/histo--special-sense/p6-2.webp', from: [1400, 655], keep: [420, 0, 718, 655] },
+  { figure: '/figures/vet-histo/histo--special-sense/p7-1.webp', from: [1400, 695], keep: [70, 0, 1110, 695] },
+];

@@ -59,6 +59,8 @@ export const ImageAnnotator = lazyWithRetry(() => import('../components/ImageAnn
 export const LabView = lazyWithRetry(() => import('../views/LabView.jsx'));
 export const WrapUpView = lazyWithRetry(() => import('../views/WrapUpView.jsx'));
 export const AtlasView = lazyWithRetry(() => import('../views/AtlasView.jsx'));
+// The histology pictures of our slides, named (src/data/tissues.js).
+export const TissuesView = lazyWithRetry(() => import('../views/TissuesView.jsx'));
 
 // PinboardView — personal pin grid (Qs / summaries / flashcards /
 // notes). Lazy because most sessions never open it.
