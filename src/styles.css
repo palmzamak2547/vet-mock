@@ -1375,14 +1375,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-countdown.is-sitting .vmx-countdown-eyebrow { color: var(--clr-rose-text); }
 
 .vmx-countdown-strip {
-  display: flex; gap: 6px; align-items: start;
+  display: flex; gap: 2px; align-items: start;
   padding: 6px 4px; margin: 0; border: 0; background: transparent; color: inherit;
   cursor: pointer; overflow-x: auto; scrollbar-width: none; min-width: 0;
   border-radius: var(--r-md, 12px);
 }
 .vmx-countdown-strip::-webkit-scrollbar { display: none; }
 .vmx-countdown-strip:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
-.vmx-countdown-day { flex: 0 0 34px; display: grid; gap: 4px; justify-items: center; }
+/* Two weeks fit in half an iPad: they scrolled, and the days of the exams themselves were the ones out of sight. */
+.vmx-countdown-day { flex: 1 0 26px; display: grid; gap: 4px; justify-items: center; }
 .vmx-countdown-dow { font-size: 14px; color: var(--clr-ink-soft); line-height: 1; }
 .vmx-countdown-daynum {
   font-family: var(--vmx-sans); font-size: 11.5px; line-height: 1; color: var(--clr-ink);
@@ -4334,7 +4335,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .vmx-instant-feedback .vmx-feedback-explain-head .k { margin-bottom: 0; }
 .vmx-instant-feedback .w .vmx-tts-note { margin: 6px 0 0; }
 /* The caution chip under the key: air above and below, never against a row. */
-.vmx-caution { margin: 10px 0 4px; }
+.vmx-flag-line { margin: 10px 0 4px; }
 /* The other options' reasons, folded after a correct answer: one 44px row. */
 .vmx-other-options { margin-top: 8px; border-top: 1px dashed var(--clr-border); }
 .vmx-other-options > summary {
@@ -5429,9 +5430,16 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   .vmx-command-bridge .vmx-countdown {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    justify-content: space-between;
+    gap: var(--space-5);
     align-items: stretch;
+    height: 100%;
   }
+  .vmx-command-bridge .vmx-countdown-strip { padding: var(--space-1) 0; }
+  .vmx-command-bridge .vmx-countdown-day { gap: 6px; }
+  .vmx-command-bridge .vmx-countdown-daynum { width: min(34px, 100%); height: auto; aspect-ratio: 1; font-size: 15px; }
+  .vmx-command-bridge .vmx-countdown-pill { width: min(56px, 88%); height: 22px; margin-top: 0; border-radius: var(--r-sm); }
+  .vmx-command-bridge .vmx-countdown-day.is-done .vmx-countdown-pill { height: 22px; margin-top: 0; background: var(--clr-sage-soft); }
 }
 
 .vmx-command-bridge .vmx-next-actions {
@@ -5453,9 +5461,10 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 .vmx-glance-run strong { font-size: 16px; color: var(--clr-ink); }
 .vmx-glance-days { --high: 40px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .vmx-glance-days > span { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: calc(var(--high) + 46px); color: var(--clr-ink-soft); }
-.vmx-glance-days b { font-weight: 600; line-height: 1.4; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
+.vmx-glance-days b { font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .vmx-glance-days i { width: min(22px, 72%); height: max(4px, calc(var(--tall, 0) * var(--high))); border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--clr-right) 52%, var(--clr-surface)); }
 .vmx-glance-days i.is-none { height: 2px; border-radius: 0; background: var(--chart-rule); }
+.vmx-glance-days .is-today b { color: var(--clr-ink); }
 .vmx-glance-days .is-today i:not(.is-none) { background: var(--chart-right); }
 .vmx-glance-days span span { margin-top: 4px; line-height: 1.6; }
 .vmx-glance-days .is-today span { min-width: 30px; border-radius: var(--r-pill); background: var(--clr-ink); color: var(--clr-bg); font-weight: 600; text-align: center; }
@@ -5466,7 +5475,9 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   .vmx-glance-days { --high: 84px; }
   /* Alone in its half of the plan, it is as tall as the plan beside it. */
   .vmx-command-bridge-left > .vmx-glance { height: 100%; grid-template-rows: auto 1fr; align-items: stretch; }
-  .vmx-command-bridge-left > .vmx-glance > .vmx-glance-days { --high: 132px; align-items: end; }
+  .vmx-command-bridge-left > .vmx-glance > .vmx-glance-days { --high: 132px; align-items: end; min-height: 178px; container-type: size; }
+  /* The fullest day reaches the top of the panel, however tall the plan beside it is: 46 px are its number and its letter. */
+  @supports (height: 1cqh) { .vmx-command-bridge-left > .vmx-glance > .vmx-glance-days > span { --high: calc(100cqh - 46px); } }
 }
 @media (forced-colors: active) { .vmx-glance-days i, .vmx-ring-share { forced-color-adjust: none; } }
 

@@ -49,13 +49,50 @@ test.describe('outside an exam window', () => {
     await expect(glance.locator('.vmx-glance-run b')).toHaveText('3');
     const days = await columns(glance);
     expect(days.map((d) => d.none)).toEqual([true, false, true, true, false, false, false]);
-    expect(days.map((d) => d.says), 'today says its number').toEqual(['', '', '', '', '', '', '10']);
+    expect(days.map((d) => d.says), 'today and the fullest day say their number').toEqual(['', '', '', '', '', '20', '10']);
     // One scale for all seven: twice the answers, twice the height.
     expect(Math.abs(days[5].tall - 2 * days[6].tall)).toBeLessThanOrEqual(1);
     expect(Math.abs(days[1].tall - days[6].tall)).toBeLessThanOrEqual(1);
     expect(Math.abs(days[5].tall - 4 * days[4].tall)).toBeLessThanOrEqual(2);
     await glance.click();
     await expect(page).toHaveURL(/\/app\/progress$/);
+  });
+
+  test('beside the plan the fullest day reaches the top of its half', async ({ page, context }) => {
+    // Until 5.380.0 the columns stopped at 132 px, and on Palm's iPad a third of the panel over them was empty.
+    const now = Date.parse('2026-12-20T10:00:00+07:00');
+    await page.clock.setFixedTime(new Date(now));
+    await page.setViewportSize({ width: 1133, height: 687 });
+    await seed(context, rows(now, [0, 10, 0, 0, 5, 20, 10]));
+    await page.goto('/app');
+    const glance = page.locator('[data-week-glance]');
+    await expect(glance).toBeVisible({ timeout: 20_000 });
+    await expect.poll(() => glance.evaluate((el) => {
+      const run = el.querySelector('.vmx-glance-run').getBoundingClientRect();
+      const top = Math.min(...[...el.querySelectorAll('.vmx-glance-days b')].map((b) => b.getBoundingClientRect().top));
+      return Math.round(top - run.bottom);
+    }), { message: 'air between the run and the number of the fullest day' }).toBeLessThanOrEqual(24);
+    const days = await columns(glance);
+    expect(Math.abs(days[5].tall - 2 * days[6].tall)).toBeLessThanOrEqual(1);
+  });
+
+  test('nine days before the exams every day of them is in sight on an iPad, across the whole half', async ({ page, context }) => {
+    // Until 5.380.0 a day was 34 px wide whatever the room: two weeks scrolled, and the last days of the exams were out
+    // of sight; in the exam week five days stood in a third of the panel.
+    await seed(context, []);
+    for (const [day, size] of [['2026-09-12', { width: 1133, height: 687 }], ['2026-09-12', { width: 820, height: 1180 }], ['2026-09-22', { width: 1280, height: 800 }]]) {
+      await page.clock.setFixedTime(new Date(`${day}T13:00:00+07:00`));
+      await page.setViewportSize(size);
+      await page.goto('/app');
+      const strip = page.locator('.vmx-countdown-strip');
+      await expect(strip).toBeVisible({ timeout: 20_000 });
+      const { hidden, used } = await strip.evaluate((el) => {
+        const first = el.firstElementChild.getBoundingClientRect(); const last = el.lastElementChild.getBoundingClientRect();
+        return { hidden: el.scrollWidth - el.clientWidth, used: (last.right - first.left) / el.clientWidth };
+      });
+      expect(hidden, `${day} at ${size.width}`).toBeLessThanOrEqual(0);
+      expect(used, `${day} at ${size.width}`).toBeGreaterThan(0.9);
+    }
   });
 
   test('a first visit draws no week it does not have', async ({ page, context }) => {

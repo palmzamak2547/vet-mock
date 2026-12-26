@@ -64,6 +64,8 @@
 .vmx-topic-text { display: grid; gap: 6px; min-width: 0; }
 .vmx-topic-card .title { font-family: 'Sarabun', 'IBM Plex Sans Thai', sans-serif; font-size: 16px; font-weight: 600; line-height: var(--lh-heading); overflow-wrap: anywhere; }
 .vmx-topic-card .count, .vmx-topic-grid .count { color: var(--clr-ink-soft); font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
+/* What changes what to study in this topic, the few words a student may use to skip it this week: full ink. */
+.vmx-topic-tag { display: inline-flex; justify-self: start; padding: 2px 10px 2px 8px; border-radius: 999px; background: var(--clr-surface-2); color: var(--clr-ink); font-size: 14px; line-height: 1.5; }
 .vmx-topic-unscoped { justify-self: start; padding: 3px 8px; border: 1px dashed var(--clr-ink-soft); border-radius: 999px; color: var(--clr-ink-soft); font-size: 14px; }
 /* Grown by width from the left edge, on one scale for the page: the eye finds the big topics before it reads a number */
 .vmx-topic-bar { display: flex; height: 8px; }
@@ -76,9 +78,6 @@
    and the secondary ink, never by opacity (DESIGN_SYSTEM.md). Its notes and wiki buttons are untouched. */
 .vmx-topic-card[data-no-past] .vmx-topic-main { color: var(--clr-ink-soft); }
 .vmx-topic-card[data-no-past]:hover { border-color: var(--clr-border); background: var(--clr-surface); box-shadow: var(--shadow-sm); }
-.vmx-topic-note { padding: 6px 8px; border-radius: 6px; background: var(--clr-surface-2); color: var(--clr-ink-soft); font-size: 14px; line-height: 1.45; grid-column: 1 / -1; }
-/* A note that says the topic is off the paper, the one a student may use to skip it this week, reads in full ink. */
-.vmx-topic-note.is-caveat { color: var(--clr-ink); }
 
 /* The other ways into a topic: who teaches it, then one picture each. The words are on the buttons for a screen reader. */
 .vmx-topic-actions { display: flex; align-items: center; justify-content: flex-end; padding: 0 var(--space-2) 2px; }
