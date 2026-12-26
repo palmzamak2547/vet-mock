@@ -22,7 +22,7 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 | A drill on a screen of its own, one bar on top | `src/components/DrillShell.jsx` (over `OverPage`) | takes the title, how far the round is, Back and the cross; give the pages inside it `useBackCloses` each, so Back leads one step at a time |
 | An organ or a bone shown where it lies | `src/components/OrganPlate.jsx`, pictures and outlines in `src/data/name-plates.generated.js` | drawn from the Atlas models by `node scripts/atlas-figure.mjs --plates`; add a picture or a part in `src/data/name-plates.js`, never by hand in the generated file |
 | A picture one looks into: two fingers, the wheel, a stroke to the next | `src/components/PictureRoom.jsx` (whole screen, on `DrillShell`), `src/components/PictureStage.jsx` (the picture alone) | give each picture its width and height; `thumb` stands in its place until the large file has come |
-| The name of a histology picture | `tissueOf(src)` in `src/lib/tissues.js`, rows in `src/data/tissues.js` | after adding a picture run `npm run regen:media` and `npm run regen:tissues`; `tissuePath(id)` opens the library at it |
+| The name of a lab picture (tissue, microbe, parasite) | `tissueOf(src)` in `src/lib/tissues.js`, rows in `src/data/tissues.js` and `src/data/microbes.js`, a new shelf in `SHELVES` | after adding a picture run `npm run regen:media` and `npm run regen:tissues`; `tissuePath(id)` opens the library at it |
 | How much of a topic is answered right | `src/lib/topic-progress.js` (`topicProgress`) | The latest answer decides. Hand it the same narrowing as the count beside it, so no ring passes its own number |
 | A place to go: a line icon over its name | `src/components/HomeTile.jsx` (the menu and the quick places on Home) | What the place holds is said to a screen reader and on hover, never printed under it |
 | The run and the last seven days, small | `src/components/WeekGlance.jsx` | Once on a page. The large one is `WeekColumns` |
@@ -38,7 +38,7 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 | A picture of a part of an animal, for a question or a page | `node scripts/atlas-figure.mjs --specimen=<id> --parts=<ids> --out=<file>` | Drawn from the Atlas's own geometry; the credit it prints goes beside the picture |
 | A picture to choose and frame | `src/components/PhotoSheet.jsx`, the sums in `src/lib/crop-frame.js` | |
 | A part of the page that may fail to load | `src/components/OptionalFeature.jsx` with `lazyWithRetry` (`src/lib/lazy-retry.js`) | A bare `lazy()` is refused by `tests/unit/lazy-guard.test.mjs` |
-| A question or a notice that needs an answer | `confirmDialog`, `alertDialog` (`src/lib/dialog.js`) | Dialogs of your own use `src/hooks/useModalFocus.js` |
+| A question or a notice that needs an answer | `confirmDialog`, `alertDialog` (`src/lib/dialog.js`) | Dialogs of your own use `src/hooks/useModalFocus.js`: focus, Escape and Back, which closes the top one and leaves the page. A sheet opened with `useBackCloses` passes `ownBack` |
 | A menu that hangs from a button | `src/hooks/useDropdownAnchor.js` | STABILITY.md, section 11 |
 | Settings chosen for the student, with "ปรับเอง" | `src/lib/decide.js`, `src/components/DecideLines.jsx` | [DECIDE-FOR-STUDENT.md](../DECIDE-FOR-STUDENT.md) |
 | The ไทย / EN switch | `src/components/LangSwitch.jsx` | See "Two languages" in [design.md](design.md) |

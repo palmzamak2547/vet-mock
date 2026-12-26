@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { loadModule, mount, findAll, textOf } from '../helpers/fake-react.mjs';
 
 const stubs = [
-  { match: '/hooks/useMotionPreferences\.js$', contents: 'export const useMotionPreferences = () => ({ reduced: true });' },
+  { match: '/hooks/useMotionPreferences\.js$', contents: 'export const useMotionPreferences = () => ({ reduced: true, preferences: { mode: "off", companion: false } });' },
   { match: '/components/Mochi\.jsx$', contents: 'export default () => null;' },
   { match: '/components/MotionFeedback\.jsx$', contents: 'export const useMotionFeedback = () => ({ current: null });' },
   { match: '/lib/dialog\.js$', contents: 'export const alertDialog = () => {}; export const confirmDialog = async () => true;' },

@@ -646,6 +646,22 @@ test('ink and ink-soft pass on all four materials in every palette and theme', (
   t.diagnostic(`${checks} comparisons. ${Object.entries(floors).map(([key, ratio]) => `${key} ${ratio.toFixed(2)}:1`).join(', ')}`);
 });
 
+test('the page\'s own words cannot be read through a bar, blurred or not', () => {
+  for (const theme of ['light', 'dark']) {
+    for (const palette of ['default', 'forest', 'ocean', 'plum', 'cherry', 'mono']) {
+      const mode = `[data-theme="${theme}"]`;
+      const accent = `[data-palette="${palette}"]`;
+      const tokens = {
+        ...vars(baseSheet, ':root, [data-theme="light"]'), ...vars(baseSheet, mode),
+        ...vars(baseSheet, accent), ...vars(baseSheet, mode + accent), ...materialTokens(theme, true),
+      };
+      const [paper, word] = ['--clr-bg', '--clr-ink'].map((name) => rgb(tokens['--g-bar'], tokens, rgb(tokens[name], tokens)));
+      const ratio = colorContrast(paper, word);
+      assert.ok(ratio < 1.2, `${theme} ${palette}: a word under the bar stands out ${ratio.toFixed(2)}:1`);
+    }
+  }
+});
+
 test('only chrome and sheets request live blur, with paired WebKit declarations', () => {
   let liveRules = 0;
   const plateClasses = new Set();

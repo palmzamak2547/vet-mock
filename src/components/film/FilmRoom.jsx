@@ -28,7 +28,7 @@ function Ring({ spot, number, now }) {
 export default function FilmRoom({ film: c, place, total, next, onRead, onNext, onClose }) {
   const lang = useShownLang();
   const t = (pair) => said(pair, lang);
-  const box = useModalFocus({ onClose });
+  const box = useModalFocus({ onClose, ownBack: true });
   const stage = useRef(null);
   const verdict = useRef(null);
   const [pin, setPin] = useState(null);

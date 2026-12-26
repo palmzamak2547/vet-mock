@@ -44,6 +44,7 @@ import { archivedSourceUrl, googleDriveSourceUrl, signedArchiveUrl } from '../li
 import { authHeader } from '../lib/api-auth.js';
 import { verificationRefs, sourceDocumentPointer, verifiedLine } from '../lib/source-refs.js';
 import NavIcon, { Way } from './NavIcon.jsx';
+import { leaveFor } from '../lib/case-entry.js';
 
 export { isDisplayableWikiRef, getEligibleCitationForQuestion };
 
@@ -59,7 +60,7 @@ export default function QSourceChip({ q, revealed = false }) {
     const tab = window.open('about:blank', '_blank');
     const signed = await signedArchiveUrl(q.sourceDocument, { headers: await authHeader() }).catch(() => null);
     const target = signed || googleDriveSourceUrl(q?.sourceDocument?.url);
-    if (!tab) { if (target) window.location.assign(target); return; }
+    if (!tab) { if (target) leaveFor(target); return; }
     if (!target) { tab.close(); return; }
     tab.opener = null;
     tab.location.replace(target);

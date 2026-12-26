@@ -226,14 +226,10 @@ export default function ImageOcclusionView({ goHome /*, setView */ }) {
       }}>
         <BackBar onBack={goHome} label="หน้าแรก" />
         {/* Header */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-          <div style={{ flex: '1 1 260px', minWidth: 0 }}>
-            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: 'var(--clr-ink)' }}>
-              แฟลชการ์ดปิดภาพ
-            </h1>
-            <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 2 }}>
-              วางกล่องทับชื่อในรูป แล้วทายว่าใต้กล่องคืออะไร
-            </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'end', gap: 'var(--space-2)', marginBottom: 'var(--space-4)' }}>
+          <div className="vmx-hero" style={{ flex: '1 1 260px', minWidth: 0, margin: 0 }}>
+            <h1>แฟลชการ์ดปิดภาพ</h1>
+            <p>วางกล่องทับชื่อในรูป แล้วทายว่าใต้กล่องคืออะไร</p>
           </div>
           {decks.length > 0 && (
             <button

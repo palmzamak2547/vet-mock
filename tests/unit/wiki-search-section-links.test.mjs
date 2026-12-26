@@ -32,7 +32,8 @@ test('openSection opens the article and puts the section in the address', () => 
     wikiPath,
     openId: null,
     keepPlace() {},
-    window: { history: { pushState: (state, _t, url) => pushed.push([state.vetwiki, url]) }, scrollTo() {} },
+    enterPage: (state, url) => pushed.push([state.vetwiki, url]),
+    window: { scrollTo() {} },
   };
   vm.createContext(ctx);
   const openSection = vm.runInContext(`(() => { ${cut('const openSection = (id, sectionId) => {', '\n  };\n')} return openSection; })()`, ctx);

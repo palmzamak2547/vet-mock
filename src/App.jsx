@@ -16,7 +16,7 @@ import { stillWrong } from './lib/wrong-pool.js';
 import { GATE_PUBLIC_VIEWS } from './lib/gate-public-views.js';
 
 const NOTES_RETURN_LABELS = new Map([
-  ['tissues', 'คลังภาพเนื้อเยื่อ'], ['reading-checklist', 'รายการอ่าน'], ['schedule', 'ตารางเรียนและสอบ'], ['knowledge', 'บทความเดิม'],
+  ['tissues', 'คลังภาพแล็บ'], ['reading-checklist', 'รายการอ่าน'], ['schedule', 'ตารางเรียนและสอบ'], ['knowledge', 'บทความเดิม'],
 ]);
 const notesReturnFrom = (state) => ({
   view: NOTES_RETURN_LABELS.has(state?.vmxNotesReturn) ? state.vmxNotesReturn : 'topic-select',
@@ -31,6 +31,7 @@ import { createSingleFlight, parkedStillCurrent, resumeParkedSet } from './lib/p
 import { useAuth } from './hooks/useAuth.js';
 import { useWakeLock } from './hooks/useWakeLock.js';
 import { useBackCloses } from './hooks/useBackCloses.js';
+import { enterPage, leaveFor } from './lib/case-entry.js';
 import { useOnlineCount } from './hooks/useOnlineCount.js';
 import { useOnlineStatus } from './hooks/useOnlineStatus.js';
 import { useUserDataSync } from './hooks/useUserDataSync.js';
@@ -80,7 +81,7 @@ import { streakMoment, stashStreakMoment } from './lib/streak-moment.js';
 import { weekTrack } from './lib/study-record.js';
 // The streak as of today, for the dashboard (a run that ended reads 0).
 import { streakShown } from './hooks/utils.js';
-import { usualStudyTime } from './lib/study-reminder.js';
+import { usualStudyTime } from './lib/usual-study-time.js';
 import { findAutoPromoteCandidates, makeLowEaseCard } from './lib/wrong-to-sr.js';
 import { migrateUniqueTopicProgress } from './lib/study-progress.js';
 import { viewTitle } from './lib/nav.js';
@@ -163,7 +164,7 @@ function VetCalculatorHost() {
           confirmLabel: 'ลองใหม่',
           cancelLabel: 'ปิด',
         });
-        if (again && alive) window.location.reload();
+        if (again && alive) leaveFor(() => window.location.reload());
         return;
       }
       loadingRef.current = false;
@@ -899,11 +900,8 @@ export default function App() {
           && !enteringLab
           && window.location.hash !== '#lab';
         // A redirect (the year gate below) stands in for the entry it leaves.
-        if (previous === 'exam' || labHashAlreadyCreated || labHashAlreadyRemoved || navigationState?.replace) {
-          window.history.replaceState(state, '', url || undefined);
-        } else {
-          window.history.pushState(state, '', url || undefined);
-        }
+        enterPage(state, url || undefined,
+          previous === 'exam' || labHashAlreadyCreated || labHashAlreadyRemoved || Boolean(navigationState?.replace));
       } catch {}
     }
     viewRef.current = next;
@@ -3568,7 +3566,7 @@ export default function App() {
 
   if (wall.state !== 'open' && !GATE_PUBLIC_VIEWS.has(view)) {
     return (
-      <ErrorBoundary onReset={() => window.location.reload()}>
+      <ErrorBoundary onReset={() => leaveFor(() => window.location.reload())}>
         <Suspense fallback={<div style={{ minHeight: '100dvh', background: 'var(--clr-bg)' }} aria-busy="true" />}>
           <ChulaGateView wall={wall} user={user} onAbout={() => setView('landing')} />
         </Suspense>

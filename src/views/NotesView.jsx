@@ -35,6 +35,7 @@ import { motionIsReduced } from '../lib/motion-preferences.js';
 import { noteSourceLine } from '../lib/note-source-line.js';
 import ScrollFrame from '../components/ScrollFrame.jsx';
 import { searchKey, searchTerms, matchesAll } from '../lib/search-key.js';
+import { leaveFor } from '../lib/case-entry.js';
 
 // One topic can only count once a day towards the reading quests, so
 // re-opening the same page cannot tick the counter three times. The day is
@@ -323,7 +324,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
     // exact Notes destination so that reload returns here instead of Home.
     if (navigator.onLine !== false) {
       saveNoteRetryTarget(subject, activeTopic);
-      window.location.reload();
+      leaveFor(() => window.location.reload());
       return;
     }
     setLoadVersion((v) => v + 1);
