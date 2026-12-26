@@ -382,6 +382,12 @@ test('the X and the browser Back ask the same question, and it keeps the set', a
   const fromX = (await dialog.innerText()).replace(/\s+/g, ' ').trim();
   await dialog.getByRole('button', { name: 'ทำต่อ', exact: true }).click();
   await expect(dialog).toHaveCount(0);
+  // Back asks as well, and Back again takes the question away and keeps the set.
+  await page.goBack();
+  await expect(dialog).toBeVisible();
+  await page.goBack();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('.vmx-option').first()).toBeVisible();
   await page.goBack();
   await expect(dialog).toBeVisible();
   const fromBack = (await dialog.innerText()).replace(/\s+/g, ' ').trim();

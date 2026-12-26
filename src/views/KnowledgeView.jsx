@@ -67,6 +67,7 @@ import { thaiDay } from '../lib/vetwiki/thai-day.js';
 import { Q_COUNTS_BY_TOPIC } from '../data/q-counts.js';
 import { SHELF_TOTALS, SHELF_RELATED } from '../lib/vetwiki/shelf.generated.js';
 import { keepPlace } from '../lib/entry-place.js';
+import { enterPage } from '../lib/case-entry.js';
 import '../styles-wiki.css';
 import CloseButton from '../components/CloseButton.jsx';
 import NavIcon, { Way } from '../components/NavIcon.jsx';
@@ -1358,9 +1359,7 @@ export default function KnowledgeView({ subject, topic, openNonce = 0, setView, 
     keepPlace();
     setIndexFocus(null);
     setOpenId(id);
-    if (typeof window !== 'undefined' && window.history?.pushState) {
-      window.history.pushState({ vetwiki: id, vetwikiFromIndex: !openId }, '', wikiPath(t.subject, t.topic, sectionId));
-    }
+    enterPage({ vetwiki: id, vetwikiFromIndex: !openId }, wikiPath(t.subject, t.topic, sectionId));
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
   // The article's way back to the index it was opened from is Back itself: its subjects open, its place kept.

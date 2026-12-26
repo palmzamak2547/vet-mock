@@ -33,7 +33,8 @@ test('Escape pressed before the passive effects run closes the dialog', async (t
     removeEventListener(type, fn) { listeners.get(type)?.delete(fn); },
     querySelectorAll() { return []; },
   };
-  globalThis.window = { requestAnimationFrame: () => 1, cancelAnimationFrame() {} };
+  globalThis.window = { requestAnimationFrame: () => 1, cancelAnimationFrame() {},
+    history: { state: null, pushState() {}, replaceState() {}, back() {}, go() {} }, location: { href: '' }, addEventListener() {}, removeEventListener() {} };
 
   const layout = [];
   const passive = [];

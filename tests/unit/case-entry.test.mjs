@@ -3,7 +3,7 @@
 // leave-the-set dialog in the middle of a timed paper.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pushEntry, leaveEntry, ownPop, dropEntry } from '../../src/lib/case-entry.js';
+import { pushEntry, leaveEntry, ownPop, dropEntry, openSheet, enterPage } from '../../src/lib/case-entry.js';
 
 // A window with a history stack whose Back fires popstate a task later, as a browser's does, and an
 // app listener in the bubble phase that counts what it hears (App.jsx reads Back in a paper there).
@@ -19,11 +19,12 @@ function fakeWindow(state = { vmxView: 'exam' }) {
       get length() { return entries.length; },
       pushState(s) { entries.splice(at + 1); entries.push(s); at += 1; },
       replaceState(s) { entries[at] = s; },
-      back() {
+      back() { win.history.go(-1); },
+      go(by) {
         backs.push(at);
         setTimeout(() => {
-          if (at === 0) return;
-          at -= 1;
+          if (at + by < 0) return;
+          at += by;
           let stopped = false;
           const e = { state: entries[at], stopImmediatePropagation() { stopped = true; } };
           for (const fn of [...capture]) { fn(e); if (stopped) return; }
@@ -31,12 +32,16 @@ function fakeWindow(state = { vmxView: 'exam' }) {
         }, 0);
       },
     },
+    location: { href: 'https://vetmock.com/' },
     addEventListener(type, fn, cap) { if (type === 'popstate' && cap) capture.add(fn); },
     removeEventListener(type, fn, cap) { if (type === 'popstate' && cap) capture.delete(fn); },
   };
-  return { win, app, backs, here: () => at };
+  return { win, app, backs, here: () => at, entries };
 }
-const tick = () => new Promise((r) => setTimeout(r, 5));
+// Timers of the same length run in the order they were set, so a fixed number of turns settles every chain,
+// however busy the machine is.
+const turn = () => new Promise((r) => setTimeout(r, 0));
+const tick = async () => { for (let i = 0; i < 12; i += 1) await turn(); };
 
 test('a sheet closed by the card takes its entry back, and the app never hears it', async () => {
   const { win, app, backs, here } = fakeWindow();
@@ -112,4 +117,103 @@ test('an open that failed takes its entry back, so the next Back is the page\'s 
   assert.equal(here(), 0);
   assert.equal(win.history.state.vmxCaseSheet, undefined);
   assert.deepEqual(app, []);
+});
+
+// The guard: one entry for every other sheet, dialog and enlarged picture (hooks/useModalFocus.js).
+const views = (entries) => entries.map((s) => `${s.vmxView}${s.vmxCaseSheet ? `+${s.vmxCaseSheet}` : ''}`);
+
+test('Back closes the dialog that lies on top, one at a time, and the app hears nothing until none is left', async () => {
+  const { win, app, here } = fakeWindow({ vmxView: 'home' });
+  globalThis.window = win;
+  win.history.pushState({ vmxView: 'library' });
+  const closed = [];
+  const release = {};
+  const show = (name) => { release[name] = openSheet(() => { closed.push(name); release[name](); }); };
+  show('sheet'); show('dialog');
+  assert.equal(here(), 2, 'they share one entry');
+  win.history.back(); await tick();
+  assert.deepEqual(closed, ['dialog']);
+  assert.equal(here(), 2, 'the sheet under it has a guard again');
+  win.history.back(); await tick();
+  assert.deepEqual(closed, ['dialog', 'sheet']);
+  assert.deepEqual([here(), app.length], [1, 0], 'still on the page');
+  win.history.back(); await tick();
+  assert.deepEqual(views(app), ['home'], 'and now Back is the page\'s');
+});
+
+test('a dialog closed by its own button leaves no entry behind, and what the page wrote meanwhile is kept', async () => {
+  const { win, app, here } = fakeWindow({ vmxView: 'library' });
+  globalThis.window = win;
+  const gone = openSheet(() => {});
+  win.history.replaceState({ ...win.history.state, vmxOpen: { year: 5 } });
+  gone(); await tick();
+  assert.deepEqual([here(), app.length], [0, 0]);
+  assert.deepEqual(win.history.state, { vmxView: 'library', vmxOpen: { year: 5 }, vmxCaseSheet: null });
+});
+
+test('one dialog after another keeps the same entry', async () => {
+  const { win, backs, here } = fakeWindow({ vmxView: 'home' });
+  globalThis.window = win;
+  const first = openSheet(() => {});
+  first();
+  const second = openSheet(() => {});
+  await tick();
+  assert.deepEqual([here(), backs.length], [1, 0]);
+  second(); await tick();
+  assert.equal(here(), 0);
+});
+
+test('a page opened from a sheet takes its place: one Back leads to the page the sheet lay on', async () => {
+  const { win, entries, app } = fakeWindow({ vmxView: 'home' });
+  globalThis.window = win;
+  const gone = openSheet(() => {});
+  enterPage({ vmxView: 'atlas' }, '/app/atlas');
+  gone(); await tick();
+  assert.deepEqual(views(entries), ['home', 'atlas']);
+  win.history.back(); await tick();
+  assert.deepEqual(views(app), ['home']);
+});
+
+test('leaving a paper by its dialog: the next page stands where the paper stood', async () => {
+  const { win, entries, app, here } = fakeWindow({ vmxView: 'home' });
+  globalThis.window = win;
+  win.history.pushState({ vmxView: 'exam' });
+  const gone = openSheet(() => {});
+  enterPage({ vmxView: 'results' }, undefined, true);
+  gone(); await tick();
+  assert.deepEqual(views(entries.slice(0, here() + 1)), ['home', 'results']);
+  assert.equal(app.length, 0);
+  // A page change while the page is still on its way back waits for the landing.
+  const again = openSheet(() => {});
+  again(); await new Promise((r) => setTimeout(r, 0));
+  enterPage({ vmxView: 'review' });
+  await tick();
+  assert.deepEqual(views(entries), ['home', 'results', 'review']);
+});
+
+test('a dialog over a sheet that has an entry of its own: both go in one step', async () => {
+  const { win, here, app } = fakeWindow({ vmxView: 'exam' });
+  globalThis.window = win;
+  const sheet = pushEntry();
+  const dialog = openSheet(() => {});
+  assert.equal(here(), 2);
+  dialog(); dropEntry(sheet);
+  await tick(); await tick();
+  assert.deepEqual([here(), app.length], [0, 0]);
+});
+
+test('a page nobody has touched gets no guard, and a Back that passes over the page is the app\'s', async () => {
+  const quiet = fakeWindow({ vmxView: 'home' });
+  globalThis.window = { ...quiet.win, navigator: { userActivation: { hasBeenActive: false } } };
+  openSheet(() => {})();
+  assert.equal(quiet.here(), 0);
+  await tick();
+  const { win, app } = fakeWindow({ vmxView: 'home' });
+  globalThis.window = win;
+  win.history.pushState({ vmxView: 'library' });
+  let closed = 0;
+  const gone = openSheet(() => { closed += 1; });
+  win.history.go(-2); await tick();
+  assert.deepEqual([views(app), closed], [['home'], 0]);
+  gone();
 });

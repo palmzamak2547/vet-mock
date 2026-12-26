@@ -31,6 +31,7 @@ import { createSingleFlight, parkedStillCurrent, resumeParkedSet } from './lib/p
 import { useAuth } from './hooks/useAuth.js';
 import { useWakeLock } from './hooks/useWakeLock.js';
 import { useBackCloses } from './hooks/useBackCloses.js';
+import { enterPage } from './lib/case-entry.js';
 import { useOnlineCount } from './hooks/useOnlineCount.js';
 import { useOnlineStatus } from './hooks/useOnlineStatus.js';
 import { useUserDataSync } from './hooks/useUserDataSync.js';
@@ -899,11 +900,8 @@ export default function App() {
           && !enteringLab
           && window.location.hash !== '#lab';
         // A redirect (the year gate below) stands in for the entry it leaves.
-        if (previous === 'exam' || labHashAlreadyCreated || labHashAlreadyRemoved || navigationState?.replace) {
-          window.history.replaceState(state, '', url || undefined);
-        } else {
-          window.history.pushState(state, '', url || undefined);
-        }
+        enterPage(state, url || undefined,
+          previous === 'exam' || labHashAlreadyCreated || labHashAlreadyRemoved || Boolean(navigationState?.replace));
       } catch {}
     }
     viewRef.current = next;

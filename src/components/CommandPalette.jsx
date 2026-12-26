@@ -1063,13 +1063,13 @@ export default function CommandPalette({
     try { rec.start(); } catch { recRef.current = null; setVoice('error'); }
   };
   useEffect(() => () => { try { recRef.current?.stop(); } catch { /* unmount race */ } }, []);
+  const shell = useContext(PaletteShellContext);
   const dialogRef = useModalFocus({
     active: open, onClose, initialFocusRef: inputRef,
-    returnFocusRef: handoff?.returnTarget ? handoffReturnRef : undefined,
+    returnFocusRef: handoff?.returnTarget ? handoffReturnRef : undefined, ownBack: Boolean(shell),
   });
   // Inside the one search dialog, the focus trap and a tap on the dim background
   // are this palette's from the commit that shows it.
-  const shell = useContext(PaletteShellContext);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   useLayoutEffect(() => {
