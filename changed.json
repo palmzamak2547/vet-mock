@@ -1,0 +1,38 @@
+[
+ {
+  "site": "research",
+  "screen": "licenses",
+  "path": "/licenses",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 113,
+  "state": "changed",
+  "picture": "01-research-licenses-desktop-light.jpg"
+ },
+ {
+  "site": "research",
+  "screen": "licenses",
+  "path": "/licenses",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 93,
+  "state": "changed",
+  "picture": "02-research-licenses-phone-dark.jpg"
+ },
+ {
+  "site": "research",
+  "screen": "licenses",
+  "path": "/licenses",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 87,
+  "state": "changed",
+  "picture": "03-research-licenses-phone-light.jpg"
+ }
+]
