@@ -30,24 +30,22 @@ test('UI-22: the LecturerSets fallback is a skeleton, not a bare loading line', 
   assert.match(opener, /pending=\{<LecturerSetsSkeleton count=\{lecturerCount\} \/>\}/);
 });
 
-test('UI-22: the skeleton reserves one card per lecturer in the set, in the real card classes', () => {
+test('UI-22: the skeleton reserves one card per lecturer in the set, in the real row', () => {
   assert.match(view, /const lecturerCount = lecturerSetFor\(subject, selectedYear, paperPhase\)\?\.lecturers\?\.length \|\| 1;/);
   const fn = view.slice(view.indexOf('function LecturerSetsSkeleton'));
   assert.ok(fn.length > 0, 'LecturerSetsSkeleton is gone');
   const body = fn.slice(0, fn.indexOf('\n}\n'));
-  for (const cls of ['vmx-lect-list', 'vmx-lect ', 'vmx-lect-head', 'vmx-lect-strip', 'vmx-lect-actions']) {
-    assert.ok(body.includes(cls.trim()), `the skeleton does not use ${cls.trim()}`);
-  }
+  for (const cls of ['vmx-lect-list', 'vmx-lect-row', 'vmx-lect-skel-pick']) assert.ok(body.includes(cls), `the skeleton does not use ${cls}`);
   // Decorative to assistive tech, with one status line saying what is coming.
   assert.match(body, /aria-busy="true"/);
   assert.match(body, /role="status"/);
   assert.match(body, /aria-hidden="true"/);
 });
 
-test('UI-22: the skeleton blocks carry the real cover and button geometry, and the shimmer stops under reduced motion', () => {
-  assert.match(css, /\.vmx-lect-skel-cover \{[^}]*flex: 0 0 232px;[^}]*\}/);
-  assert.match(css, /\.vmx-lect-skel-btn \{[^}]*height: var\(--touch-min\);[^}]*\}/);
-  assert.match(css, /@media \(max-width: 600px\) \{[^}]*\.vmx-lect-skel-cover \{ flex-basis: 204px;/);
+test('UI-22: a skeleton block is as wide as a card of the row, and the shimmer stops under reduced motion', () => {
+  const card = /\.vmx-lect-row > li \{[^}]*flex: 0 0 (\d+)px;/.exec(css)?.[1];
+  assert.ok(card);
+  assert.match(css, new RegExp(`\\.vmx-lect-skel-pick \\{[^}]*flex: 0 0 ${card}px;`));
   // The shared skeleton already stops shimmering under reduced motion.
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.vmx-skeleton,[\s\S]*?\{ animation: none; \}/);
 });

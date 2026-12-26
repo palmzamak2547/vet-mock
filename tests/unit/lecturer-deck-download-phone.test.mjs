@@ -55,9 +55,18 @@ function device({ ua, share }) {
 }
 
 const label = 'ดาวน์โหลดสไลด์ Role of Veterinarians in One Health';
+// The cards are closed until their lecturer is tapped in the row.
+async function openCards(inst) {
+  const pick = findAll(inst.tree, (n) => n.type === 'button' && n.props.className === 'vmx-lect-pick')[0];
+  assert.ok(pick, 'no row of lecturers');
+  pick.props.onClick();
+  await settle(inst);
+}
+
 async function mountDeck() {
   const inst = mount(LecturerSets, { subject: 'one-health', topics: [], onStart: () => {}, onOpenDoc: () => {}, selectedYear: 5, selectedPhase: '1-mid' });
   await settle(inst);
+  await openCards(inst);
   const btn = findAll(inst.tree, (n) => n.type === 'button' && n.props['aria-label'] === label)[0];
   assert.ok(btn, 'the deck download button did not render');
   return { inst, btn };
