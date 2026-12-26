@@ -6189,14 +6189,9 @@ export const QUESTIONS_Y5_MILK_MEAT_FINAL_MARKED = [
     "year": 5,
     "type": "mcq",
     "q": "สารเคมีที่ใช้ถนอมเนื้อสัตว์ ข้อใดจับคู่สารกับบทบาทได้ถูกต้อง",
-    "options": [
-      "เกลือยับยั้ง Clostridium ในเนื้อกระป๋อง ส่วน sodium nitrite ลด aW และเป็น antioxidant",
-      "Sodium lactate ลด aW และเป็น antioxidant ส่วนเกลือทำให้เนื้อหมักมีสีชมพู",
-      "เกลือลด aW และเป็น antioxidant ส่วน sodium nitrite ยับยั้ง Clostridium ในเนื้อกระป๋อง",
-      "Sodium nitrite สร้างกรดแลคติกให้ pH ลดลง ส่วน sodium lactate ยับยั้ง Clostridium ในเนื้อกระป๋อง"
-    ],
+    "options": ["เกลือยับยั้ง Clostridium ในเนื้อกระป๋อง ส่วน sodium nitrite ลด aW และเป็น antioxidant", "Sodium lactate ลด aW และเป็น antioxidant ส่วนเกลือทำให้เนื้อหมักมีสีชมพู", "เกลือลด aW จึงยับยั้งจุลินทรีย์ ส่วน sodium nitrite ยับยั้ง Clostridium ในเนื้อกระป๋องและเป็น antioxidant", "Sodium nitrite สร้างกรดแลคติกให้ pH ลดลง ส่วน sodium lactate ยับยั้ง Clostridium ในเนื้อกระป๋อง"],
     "answer": 2,
-    "explain": "เกลือลด water activity (aW) จึงยับยั้งการเจริญของจุลินทรีย์ และยังเป็น antioxidant ส่วน sodium nitrite ยับยั้งการเจริญของจุลินทรีย์และใช้ยับยั้ง Clostridium ในเนื้อกระป๋อง ทั้งยังทำปฏิกิริยากับ myoglobin เป็น nitric oxide myoglobin สีแดง ซึ่งเมื่อผ่านความร้อนจะเป็น nitrosohemochrome สีชมพูของเนื้อหมัก (cured meat) Sodium lactate ทำงานต่างออกไป คือสร้างกรดแลคติกให้ pH ลดลงจนจุลินทรีย์เจริญไม่ได้ การสลับบทบาทระหว่างเกลือกับ nitrite จึงผิด",
+    "explain": "เกลือลด water activity (aW) จึงยับยั้งการเจริญของจุลินทรีย์ แต่ในเนื้อสัตว์ NaCl เป็น pro-oxidant ที่เร่ง lipid oxidation ไม่ใช่ antioxidant ส่วน sodium nitrite ยับยั้ง Clostridium botulinum ในเนื้อกระป๋อง เป็น antioxidant และทำปฏิกิริยากับ myoglobin จนเมื่อผ่านความร้อนได้ nitrosohemochrome สีชมพูของเนื้อหมัก (cured meat) nitrite ไม่ได้ลด aW หรือสร้างกรดแลคติก และสีชมพูของเนื้อหมักไม่ได้มาจากเกลือ",
     "source": "Storage of meat and meat products หน้า 26, 27 และ 29",
     "verified": "สรุปบทเรียน storage, meat quality และ molecular ที่ติดดาวในชุดไฟล์ Vet 84 หน้า 1 มาร์คโดย Vet 84; สรุปปลายภาค Meat hygiene ของ Vet 85 หน้า 10 มาร์คโดย Vet 85; สไลด์ Storage of meat & meat products ชุดปี 2567 หน้า 26 มาร์คโดย Vet 84",
     "sourceType": "exam-aligned",
@@ -8422,7 +8417,7 @@ export const QUESTIONS_Y5_MILK_MEAT_FINAL_MARKED = [
       "ถ้า pH ยังสูงมาก (มากกว่า 6.5) ความสามารถในการจับน้ำจะต่ำมาก"
     ],
     "answer": 0,
-    "explain": "หลังตาย สีของกล้ามเนื้อเปลี่ยนจากแดงเข้มเป็นแดงสดเมื่อสัมผัสอากาศ ความแน่นของกล้ามเนื้อสูงสุดช่วง rigor สมบูรณ์ แล้วลดลงจากการย่อยของเอนไซม์และการเสียสภาพของโปรตีน ส่วนความสามารถในการจับน้ำขึ้นกับ pH ถ้า pH ยังสูงมาก (มากกว่า 6.5) การจับน้ำจะปกติ แต่ถ้า pH ลดลงเร็ว การจับน้ำจะต่ำ",
+    "explain": "หลังตาย สีของกล้ามเนื้อเปลี่ยนจากแดงเข้มเป็นแดงสดเมื่อสัมผัสอากาศ ความแน่นของกล้ามเนื้อสูงสุดช่วง rigor สมบูรณ์ แล้วลดลงจากการย่อยของเอนไซม์และการเสียสภาพของโปรตีน ความสามารถในการจับน้ำ (water holding capacity) ขึ้นกับ pH ถ้า pH ลดลงเร็วขณะซากยังร้อน โปรตีนเสียสภาพและการจับน้ำจะต่ำ (แบบ PSE) ส่วนถ้า pH ยังสูง (มากกว่า 6.5) การจับน้ำจะสูงและมี drip loss น้อย (แบบ DFD)",
     "source": "Postmortem Changes & Factors, Meat Cutting & Grading deck 2024 หน้า 11",
     "verified": "สไลด์ Postmortem Changes & Factors, Meat Cutting & Grading ชุดปี 2567 หน้า 11 มาร์คโดย Vet 84",
     "sourceType": "exam-aligned",
