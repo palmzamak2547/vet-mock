@@ -56,6 +56,7 @@
 .rs-pub-facts { margin: 0; padding-left: 1.1em; }
 .rs-pub-facts li + li { margin-top: 2px; }
 .rs-pub-url { overflow-wrap: anywhere; word-break: break-word; }
+@media (pointer: coarse) { .rs-pub-url { display: inline-block; padding-block: 10px; } }
 
 .rs-pub-toc-link {
   display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rs-line); border-radius: var(--rs-radius-lg);

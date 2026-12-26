@@ -222,8 +222,9 @@ test('the real pictures nearest to a shape are still shown, and still read as pi
     ['/figures/vet-parasit-1/parasit-1--lect-12-2-diagnostic-techniques/p3-0.webp', (s) => s.tones[2] < SHAPE_RULE.FLAT_TONES && s.exact < 0.5],
     // a dog drawn on black: 76.4% in two exact colours; 25 colours and 94.3% in three tones
     ['/figures/vet-physio-lab-1/physio-lab-1--endocrine-physiology-ivggt-lab-2023-sp/p12-0.webp', (s) => s.colours > 20 && s.tones[2] < SHAPE_RULE.FLAT_TONES],
-    // a labelled scan on black: 79.8% in two exact colours; 16 colours and 92.6% in three tones
-    ['/figures/vet-microbio-1/microbio-1--epidemiology-of-viral-infection/p5-1.webp', (s) => s.colours > SHAPE_RULE.MAX_COLOURS && s.tones[2] < SHAPE_RULE.FLAT_TONES],
+    // insulin against its four opponents on a scale, on black: 78.8% in two exact colours; 27 colours and 84.9% in three
+    // tones (it stands here since 26 Dec 2026, for a dog in outline that turned out to be a decoration)
+    ['/figures/vet-physio-lab-1/physio-lab-1--endocrine-physiology-ivggt-lab-2023-sp/p19-0.webp', (s) => s.colours > SHAPE_RULE.MAX_COLOURS && s.tones[2] < SHAPE_RULE.FLAT_TONES],
     // a test tube on a white bench, the smoothest photograph: 97.1% smooth; 77.8% in three tones
     ['/figures/vet-microbio-1/microbio-1--bacterial-metabolism/p28-0.webp', (s) => s.smooth < SHAPE_RULE.GRADIENT && s.tones[2] < 0.85],
     // an antibiotic disc plate: 95.8% smooth; 89.8% in three tones

@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { anchorVisible, DENSITY_THRESHOLD_PX, labelPresentation, placeLabels, projectToScreen } from '../../src/lib/atlas-labels.js';
+import { anchorVisible, DENSITY_THRESHOLD_PX, labelPresentation, placeLabels, projectToScreen, reachOf } from '../../src/lib/atlas-labels.js';
 import { buildLabelRegistry } from '../../scripts/lib/atlas-label-registry.mjs';
 import { displayToSource, sourceToDisplay } from '../../scripts/lib/atlas-label-transform.mjs';
 
@@ -186,6 +186,26 @@ test('placement: crowded names never cross, and every one keeps a box of its own
       assert.equal(under, undefined, spot.id + "'s line runs under " + under?.id);
     }
   }
+});
+
+test('placement: on a tall stage the names stand close over and under the animal, not at the far edges', () => {
+  // An iPad held upright: an animal 180 px high in the middle of a stage of 1,000 px.
+  const items = Array.from({ length: 12 }, (_, i) => ({ id: 'p' + i, x: 60 + i * 27, y: 430 + (i % 5) * 34, w: 92, h: 38 }));
+  const spots = placeLabels(items, { width: 400, height: 1000, from: 410, to: 590 });
+  for (const spot of spots) {
+    assert.ok(spot.top + 38 <= 410 || spot.top >= 590, `${spot.id} stands on the animal`);
+    assert.ok(spot.top >= 410 - 150 && spot.top + 38 <= 590 + 150, `${spot.id} stands ${Math.round(spot.top)} px down`);
+    assert.ok(spot.leader, spot.id);
+  }
+  // An animal that fills the stage leaves the names where they were, along the edges.
+  const wide = { width: 1180, height: 760 };
+  assert.deepEqual(placeLabels(items, { ...wide, from: 40, to: 730 }), placeLabels(items, wide));
+});
+
+test('placement: the reach of the animal is its box seen through the camera', () => {
+  const flat = [0.5, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  assert.deepEqual(reachOf([[-1, -1, 0], [1, 1, 0]], flat, { top: 20, width: 400, height: 800 }, 10), { from: 210, to: 610 });
+  assert.deepEqual(reachOf(null, flat, { top: 0, width: 1, height: 1 }), {});
 });
 
 test('placement: a lone name sits straight above its point with no line, the selected name is placed first', () => {

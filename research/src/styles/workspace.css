@@ -73,18 +73,18 @@
   flex: 0 1 auto; min-width: 0; font-weight: 600; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere;
 }
 @media (min-width: 720px) { .rs-top-sep { display: block; } }
+.rs-top-local { white-space: nowrap; }
 @media (max-width: 719.98px) {
   .rs-top--in .rs-wordmark { justify-content: center; }
   .rs-top--in .rs-wordmark::before { margin: 0; }
-  .rs-top--in .rs-wordmark > span, .rs-top--in .rs-top-local { display: none; }
+  .rs-top--in .rs-wordmark > span, .rs-top .rs-top-local { display: none; }
 }
-.rs-top-local { white-space: nowrap; }
-/* Phones: the bar must fit 320 px. Below 480 px the switch is one plain button with the language you are not
-   reading, and the lock goes: without its words it told nobody anything, and the rail and the project list say
-   the same in full. Below 375 px the second half of the wordmark goes. */
+/* Phones: the bar must fit 320 px. Below 720 px the lock goes (above): the rail and the project list say the same in
+   full, and at 480 px it pushed the account button off the screen. Below 480 px the switch is one plain button with the
+   language you are not reading. Below 375 px the second half of the wordmark goes. */
 @media (max-width: 479.98px) {
   .rs-top { gap: 4px; padding-left: 8px; padding-right: 6px; }
-  .rs-top .rs-top-local, .rs-top .rs-seg-btn[aria-pressed='true'] { display: none; }
+  .rs-top .rs-seg-btn[aria-pressed='true'] { display: none; }
   .rs-top--in .vm-family { display: none; } /* the name needs the room, and the mark leads to the page that has it */
   .rs-top .rs-seg { border: 0; }
   .rs-top .rs-seg-btn { padding: 0 8px; color: var(--rs-ink); }
@@ -107,6 +107,7 @@
 }
 .rs-iconbtn { border-color: transparent; background: transparent; color: var(--rs-ink); border-radius: 10px; }
 .rs-iconbtn--sm { width: 36px; height: 36px; }
+@media (pointer: coarse) { .rs-iconbtn--sm { width: 44px; height: 44px; } }
 
 /* ---------- rail ---------- */
 .rs-rail {
@@ -320,7 +321,8 @@
 @keyframes rs-rise { from { transform: translateY(16px); opacity: 0.002; } to { transform: translateY(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .rs-dlg-scrim, .rs-dlg { animation: none; } }
 .rs-acc-block { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--rs-line); }
-.rs-acc-links { display: flex; flex-wrap: wrap; gap: 16px; min-height: 44px; align-items: center; }
+.rs-acc-links { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+.rs-acc-links a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ---------- status line ---------- */
 .rs-status {

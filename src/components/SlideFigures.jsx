@@ -27,10 +27,10 @@ import OptionalFeature from './OptionalFeature.jsx';
 
 const PictureRoom = lazyWithRetry(() => import('./PictureRoom.jsx'));
 
-// The names of the histology pictures (src/data/tissues.js), asked for once a section shows one of them. Without them
-// a figure is what it was before: a picture that opens, with nothing written under it.
+// The names of the pictures in the library (src/lib/tissues.js), asked for once a section of their courses shows one.
+// Without them a figure is what it was before: a picture that opens, with nothing written under it.
 let _names = null;
-const HISTOLOGY = '/figures/vet-histo/';
+const NAMED_COURSES = ['/figures/vet-histo/', '/figures/vet-microbio-1/', '/figures/vet-parasit-1/'];
 const loadNames = () => importFresh(() => import('../lib/tissues.js')).then((m) => { _names = m; return m; });
 
 // Both modules, once they are in memory: a section opened after that reads
@@ -95,13 +95,13 @@ export default function SlideFigures({ sectionId, source = '' }) {
 
   const slides = data && sectionId ? data.slidesFor(sectionId) : null;
   const [names, setNames] = useState(_names);
-  const histology = Boolean(slides?.[0]?.startsWith(HISTOLOGY));
+  const named = NAMED_COURSES.some((course) => slides?.[0]?.startsWith(course));
   useEffect(() => {
-    if (!histology || names) return undefined;
+    if (!named || names) return undefined;
     let alive = true;
     loadNames().then((m) => { if (alive) setNames(m); }).catch(() => {});
     return () => { alive = false; };
-  }, [histology, names]);
+  }, [named, names]);
   const [at, setAt] = useState(0);
   const room = useBackCloses(), english = useShownLang() === 'en';
   const from = `ภาพจากสไลด์ ${source || ''}`.trim();
@@ -111,7 +111,7 @@ export default function SlideFigures({ sectionId, source = '' }) {
   }), [slides, data, names, from]);
   if (!slides || slides.length === 0) return null;
   const toLibrary = (tissue) => window.dispatchEvent(new CustomEvent('vmx-open-library', { detail: { view: 'tissues', path: names.tissuePath(tissue.id) } }));
-  const door = ({ tissue }) => tissue && { label: 'ดูในคลังภาพเนื้อเยื่อ', go: () => room.hide(() => toLibrary(tissue)) };
+  const door = ({ tissue }) => tissue && { label: 'ดูในคลังภาพแล็บ', go: () => room.hide(() => toLibrary(tissue)) };
   return (
     <div style={{ marginTop: 14, display: 'grid', gap: 10 }}>
       {slides.map((src, i) => {

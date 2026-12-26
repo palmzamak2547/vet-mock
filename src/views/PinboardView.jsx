@@ -1,4 +1,3 @@
-import Mochi from '../components/Mochi.jsx';
 import BackBar from '../components/BackBar.jsx';
 import AnkiButton from '../components/AnkiButton.jsx';
 import { historyKey } from '../lib/wrong-pool.js';
@@ -218,17 +217,13 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
         paddingBottom: 'max(24px, env(safe-area-inset-bottom))',
       }}
     >
-      <BackBar onBack={() => (typeof goHome === 'function' ? goHome() : setView?.('home'))} label="หน้าแรก" mochi={false} />
+      <BackBar onBack={() => (typeof goHome === 'function' ? goHome() : setView?.('home'))} label="หน้าแรก" />
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
-        <h1 style={{ margin: 0, fontFamily: 'var(--vmx-display)', fontSize: 22, fontWeight: 600, flex: 1, minWidth: 200 }}>
-          <Mochi state="read" size={32} slot="pinboard" className="vmx-status-mochi" />กระดานทบทวน
-          {pins.length > 0 && (
-            <span data-aside style={{ marginLeft: 10, fontSize: 14, color: 'var(--clr-ink-soft)', fontWeight: 400, fontFamily: 'var(--vmx-sans)' }}>
-              {pins.length} / {PINBOARD_MAX}
-            </span>
-          )}
-        </h1>
+      <div style={{ display: 'flex', alignItems: 'end', gap: 'var(--space-2)', flexWrap: 'wrap', marginBottom: 'var(--space-4)' }}>
+        <div className="vmx-hero" style={{ flex: '1 1 200px', margin: 0 }}>
+          <h1>กระดานทบทวน</h1>
+          {pins.length > 0 && <p>{pins.length} / {PINBOARD_MAX}</p>}
+        </div>
         {pins.length > 0 && (
           <button
             className="vmx-btn vmx-btn-ghost vmx-btn-sm"

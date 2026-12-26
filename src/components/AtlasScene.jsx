@@ -261,6 +261,7 @@ export default function AtlasScene({
         viewProjection: Array.from(viewProjection.elements),
         pane: { left: pane.left - hostRect.left, top: pane.top - hostRect.top, width: pane.width, height: pane.height },
         room: view.room,
+        span: view.span && [view.span.min.toArray(), view.span.max.toArray()],
         clip: { normal: view.clipping.normal.toArray(), constant: view.clipping.constant },
       });
     }

@@ -188,6 +188,9 @@ export function scanPage({ touch }) {
     if (s.overflowY === 'hidden' || s.overflowY === 'clip') hard = { ...hard, t: Math.max(hard.t, r.t), b: Math.min(hard.b, r.b) };
     // A box that scrolls sideways brings what is past its edge into view, whatever clips the box itself.
     if (/auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth + 1) hard = { ...hard, l: INF.l, r: INF.r };
+    // So does one that scrolls up and down by a line or more, when all of it is in view: a table's last row, half in
+    // view, is read by scrolling. Where a box around it cuts the scroller itself, its last row never comes into view.
+    if (/auto|scroll/.test(s.overflowY) && p.scrollHeight > p.clientHeight + 24 && r.t >= base.hard.t - 1 && r.b <= base.hard.b + 1) hard = { ...hard, t: INF.t, b: INF.b };
     c = { all, hard };
     childClip.set(p, c);
     return c;
@@ -624,15 +627,24 @@ export async function scanContrast({ maxScreens = 6 } = {}) {
   const out = []; let measured = 0; let unsure = 0;
   const done = new Set();
   const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  // Any colour a browser can paint, read off a painted dot: a glass bar's colour comes back as oklab(…), and while
+  // only rgb() was read the bar counted as not there and its labels were held against the page under it.
+  const dot = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  const read = new Map();
   const parse = (c) => {
-    const m = /rgba?\(([^)]+)\)/.exec(c || '');
-    if (!m) {
-      const o = /color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/.exec(c || '');
-      if (o) return [o[1] * 255, o[2] * 255, o[3] * 255, o[4] === undefined ? 1 : +o[4]];
-      return null;
+    if (!c) return null;
+    if (!read.has(c)) {
+      const m = /^rgba?\(([^)]+)\)$/.exec(c);
+      const p = m && m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+      if (p && p.every(Number.isFinite)) read.set(c, [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]);
+      else if (!CSS.supports('color', c)) read.set(c, null);
+      else {
+        dot.clearRect(0, 0, 1, 1); dot.fillStyle = c; dot.fillRect(0, 0, 1, 1);
+        const [r, g, b, al] = dot.getImageData(0, 0, 1, 1).data;
+        read.set(c, [r, g, b, al / 255]);
+      }
     }
-    const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
-    return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+    return read.get(c);
   };
   const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const over = (top, under) => { const a = top[3]; return [top[0] * a + under[0] * (1 - a), top[1] * a + under[1] * (1 - a), top[2] * a + under[2] * (1 - a), 1]; };
@@ -680,6 +692,9 @@ export async function scanContrast({ maxScreens = 6 } = {}) {
       const layers = []; let solid = false; let doubt = false;
       for (const e of stack.slice(at)) {
         const es = getComputedStyle(e);
+        // A bar painted by the box's own ::before (the header's, once the page is under it) is in no stack.
+        const own = e.contains(el) ? getComputedStyle(e, '::before') : null;
+        if (own && own.content !== 'none' && /fixed|absolute/.test(own.position) && +own.opacity > 0 && (parse(own.backgroundColor)?.[3] || 0) > 0.5) { doubt = true; break; }
         if (es.backgroundImage && es.backgroundImage !== 'none') { doubt = true; break; }
         if (e !== el && /^(IMG|VIDEO|CANVAS|PICTURE)$/.test(e.tagName)) { doubt = true; break; }
         if (es.filter !== 'none' || es.mixBlendMode !== 'normal') { doubt = true; break; }

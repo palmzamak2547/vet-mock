@@ -74,7 +74,7 @@
 
 /* ── Top bar: three pieces floating apart, the page scrolling under them ────────────────── */
 .topbar { position: sticky; top: 0; z-index: 40; padding: 14px 20px 0; pointer-events: none; }
-.topbar-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; max-width: 1276px; height: 62px; margin: 0 auto; }
+.topbar-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 16px; max-width: 1276px; height: 62px; margin: 0 auto; }
 .topbar-in > * { pointer-events: auto; }
 /* A piece that stands on the wall at the top of a page and turns to glass once it moves. The glass
    is a layer of its own that fades in and out by opacity, which the compositor runs alone. It used
@@ -110,7 +110,7 @@
 .vm-family-pop .vm-family-here { background: var(--verd-soft); }
 .vm-family-pop .vm-family-name { font: 600 15px/1.35 var(--sans); }
 .vm-family-pop .vm-family-line { font: 400 13px/1.5 var(--sans); color: var(--ink-2); }
-.topnav-link { display: inline-flex; align-items: center; min-height: var(--touch); padding: 0 14px; border-radius: var(--r-pill); color: var(--ink-2); text-decoration: none; font: 500 14.5px/1 var(--sans); transition: color var(--t) var(--ease), background-color var(--t) var(--ease); }
+.topnav-link { display: inline-flex; align-items: center; justify-content: center; min-width: var(--touch); min-height: var(--touch); padding: 0 14px; border-radius: var(--r-pill); color: var(--ink-2); text-decoration: none; font: 500 14.5px/1 var(--sans); transition: color var(--t) var(--ease), background-color var(--t) var(--ease); }
 .topnav-link:hover { color: var(--ink); background: var(--line); }
 .topnav-link.on { color: var(--ink); background: var(--verd-soft); }
 
@@ -192,8 +192,10 @@
     display: grid; grid-template-columns: repeat(5, 1fr); height: 64px; padding: 0 4px; border-radius: 22px;
     /* Almost solid: on a short page the bar floats over the cobalt footer, and a clearer glass let
        the footer's big cream line show through the labels (2.6:1 by day, as low as 2.2:1 after hours). */
-    background: var(--glass-solid); background: color-mix(in srgb, var(--glass-solid) 92%, transparent);
+    background: var(--glass-solid); background: color-mix(in srgb, var(--glass-solid) 95%, transparent);
   }
+  /* So are the bars that hold a page's main button: the choices going by under the set-up bar were read through it. */
+  .glass:is(.run-bar, .run-actions, .bank-tools, .builder-sum) { background: var(--glass-solid); background: color-mix(in srgb, var(--glass-solid) 95%, transparent); }
   .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: var(--touch); border-radius: 16px; color: var(--ink-3); text-decoration: none; font: 600 12.5px/1.2 var(--sans); }
   .tab .ic { transition: transform var(--t) var(--ease-spring); }
   .tab.on { color: var(--ink); }

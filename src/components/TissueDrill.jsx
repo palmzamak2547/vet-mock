@@ -1,29 +1,28 @@
-// "ทายชื่อเนื้อเยื่อ": a real slide without its name, four names beside it. What to look for is said after the answer.
+// "ทายชื่อจากภาพ": a real slide without its name, four names beside it. What to look for is said after the answer.
 import { useEffect, useMemo, useState } from 'react';
 import { slideImageSize } from '../data/slide-image-sizes.generated.js';
 import { answer, askedPart, firstRight, nextPart, roundDone, roundScore, startRound } from '../lib/name-part.js';
-import { askable, canAsk, pictureSrc, rivals, thumbSrc } from '../lib/tissues.js';
+import { askable, canAsk, pictureSrc, rivals, ROWS, thumbSrc } from '../lib/tissues.js';
 import { useShownLang } from '../lib/ui-lang.js';
 import NavIcon from './NavIcon.jsx';
 import DrillShell from './DrillShell.jsx';
 import PictureStage from './PictureStage.jsx';
 import { PictureFacts } from './PictureRoom.jsx';
 import RingMeter from './charts/RingMeter.jsx';
-import { TISSUES } from '../data/tissues.js';
 
 const LONG = 10; // questions in a round
-const byId = (id) => TISSUES.find((tissue) => tissue.id === id);
+const byId = (id) => ROWS.find((tissue) => tissue.id === id);
 
 /** The tissues of a round: those not yet known first. */
-function newRound(group, known, only) {
-  const all = only || askable(group).map((tissue) => tissue.id);
+function newRound(shelf, group, known, only) {
+  const all = only || askable(group, shelf).map((tissue) => tissue.id);
   const mixed = all.map((id) => [known[id] ? 1 : 0, Math.random(), id]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , id]) => id);
   const parts = mixed.slice(0, LONG).map((id) => ({ id }));
   return { plate: { parts, rivals }, state: startRound({ parts, rivals }), seed: Math.floor(Math.random() * 100), turn: 0 };
 }
 
-export default function TissueDrill({ group, known, onKnown, onSee, onClose }) {
-  const [{ plate, state: round, seed, turn }, setRound] = useState(() => newRound(group, known));
+export default function TissueDrill({ shelf, group, known, onKnown, onSee, onClose }) {
+  const [{ plate, state: round, seed, turn }, setRound] = useState(() => newRound(shelf, group, known));
   const english = useShownLang() === 'en';
   const nameOf = (tissue) => (english || tissue.en === tissue.th
     ? <strong lang="en">{tissue.en}</strong> : <><strong>{tissue.th}</strong><span lang="en">{tissue.en}</span></>);
@@ -50,13 +49,13 @@ export default function TissueDrill({ group, known, onKnown, onSee, onClose }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
-  const again = (only) => setRound(newRound(group, known, only));
+  const again = (only) => setRound(newRound(shelf, group, known, only));
 
   if (roundDone(round)) {
     const score = roundScore(round);
     const played = [...plate.parts].sort((a, b) => round.missed.includes(b.id) - round.missed.includes(a.id));
     return (
-      <DrillShell title="ทายชื่อเนื้อเยื่อ" at="done" onClose={onClose}>
+      <DrillShell title="ทายชื่อจากภาพ" at="done" onClose={onClose}>
         <section className="vmx-drill-ask vmx-tis-done">
           <div className="vmx-drill-score">
             <RingMeter value={score} size={104} stroke={10} className={score < 70 ? 'is-low' : ''}><strong>{score}%</strong></RingMeter>
@@ -66,7 +65,7 @@ export default function TissueDrill({ group, known, onKnown, onSee, onClose }) {
             {round.missed.length > 0 && <button type="button" className="vmx-btn vmx-btn-primary" onClick={() => again(round.missed)}>ฝึกที่พลาด {round.missed.length} ชื่อ</button>}
             <button type="button" className={`vmx-btn ${round.missed.length ? 'vmx-btn-ghost' : 'vmx-btn-primary'}`} onClick={() => again()}>เล่นอีกรอบ</button>
           </div>
-          <ul className="vmx-tis-played">
+          <ul className="vmx-tis-played" data-shelf={shelf.id}>
             {played.map(({ id }) => {
               const missed = round.missed.includes(id);
               const one = byId(id);
@@ -86,10 +85,10 @@ export default function TissueDrill({ group, known, onKnown, onSee, onClose }) {
     );
   }
   return (
-    <DrillShell title="ทายชื่อเนื้อเยื่อ" at={turn} onClose={onClose} way={round.right.length / round.size}
+    <DrillShell title="ทายชื่อจากภาพ" at={turn} onClose={onClose} way={round.right.length / round.size}
       aside={<output className="vmx-drill-count">{round.right.length} / {round.size}</output>}>
       <div className="vmx-drill-run vmx-pic-room">
-        <PictureStage key={turn} picture={shown} label="ภาพเนื้อเยื่อที่ให้ทาย" />
+        <PictureStage key={turn} picture={shown} label="ภาพที่ให้ทาย" />
         <section className="vmx-drill-ask">
           <h3>ภาพนี้คืออะไร</h3>
           <div className="vmx-drill-options">
