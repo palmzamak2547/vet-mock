@@ -39,5 +39,7 @@
 .vmx-trend > .vmx-trend-ring { stroke: var(--clr-surface); stroke-width: 13; }
 .vmx-trend > .vmx-trend-dot { stroke-width: 9; }
 .vmx-trend > .vmx-trend-goal { stroke: var(--chart-rule); stroke-width: 1; }
+.vmx-trend-key { display: inline-flex; align-items: center; gap: var(--space-2); margin-right: auto; font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-trend-key::before { content: ""; width: 20px; height: 1px; background: var(--chart-rule); }
 
 @media (forced-colors: active) { .vmx-week-col i, .vmx-meter i, .vmx-key::before { forced-color-adjust: none; } }

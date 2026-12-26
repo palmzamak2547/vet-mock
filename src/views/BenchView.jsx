@@ -9,9 +9,14 @@
 //
 // The screening bench sits inside sections 3 and 4, where the lecture puts
 // its two worked numbers, rather than being a separate toy.
+//
+// One part at a time since 5.385.0: all ten under each other were 18,476 px on an iPad on its side. The
+// lesson opens on the first part that still has a question to answer; Back and a reload find the part left.
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { MODULE5, ALL_CHECKS } from '../data/epi-module5.js';
+import NavIcon from '../components/NavIcon.jsx';
 import ScreeningBench from '../components/ScreeningBench.jsx';
+import { useEntryState } from '../hooks/useEntryState.js';
 
 const PROGRESS_KEY = 'vmx-epi-m5-progress-v1';
 const GROUPS = [
@@ -99,7 +104,10 @@ function Block({ block }) {
           {/* An explicit column count, not auto-fit: four items in a
               three-column track leaves one card alone on its own row, which
               reads as a mistake rather than a list. */}
-          <ul className="vmx-lesson-cards__grid" style={{ '--cols': columnsFor(block.items.length) }}>
+          <ul
+            className={`vmx-lesson-cards__grid${block.numbered ? ' is-numbered' : block.items.some((it) => it.text) ? '' : ' is-names'}`}
+            style={{ '--cols': columnsFor(block.items.length) }}
+          >
             {block.items.map((it, i) => (
               <li key={it.label} className="vmx-lesson-card">
                 {block.numbered && <span className="vmx-lesson-card__n">{i + 1}</span>}
@@ -175,22 +183,20 @@ function Block({ block }) {
 }
 
 // ── a check ──────────────────────────────────────────────────────
-function Check({ check, cleared, onClear }) {
-  const [picked, setPicked] = useState(null);
+// The pick is the lesson's, so a part opened again shows what was answered in it.
+function Check({ check, picked = null, onPick, cleared }) {
   const answered = picked !== null;
   const correct = answered && picked === check.answer;
 
   const choose = (i) => {
-    if (answered) return;
-    setPicked(i);
-    if (i === check.answer) onClear(check.id);
+    if (!answered) onPick(check, i);
   };
 
   return (
     <div className={`vmx-check ${answered ? 'is-answered' : ''} ${cleared && !answered ? 'is-cleared' : ''}`}>
       <p className="vmx-check__q">
         {check.q}
-        {cleared && !answered && <span className="vmx-check__done" title="เคยตอบถูกแล้ว">ตอบถูกแล้ว</span>}
+        {cleared && !answered && <span className="vmx-check__done">ตอบถูกแล้ว</span>}
       </p>
       <ul className="vmx-check__options">
         {check.options.map((opt, i) => {
@@ -205,7 +211,7 @@ function Check({ check, cleared, onClear }) {
                 disabled={answered}
                 aria-pressed={picked === i}
               >
-                <span className="vmx-check__mark" aria-hidden="true">{state === 'is-right' ? '✓' : state === 'is-wrong' ? '✗' : String.fromCharCode(97 + i)}</span>
+                <span className="vmx-check__mark" aria-hidden="true">{state === 'is-right' ? <NavIcon name="check" size={14} /> : state === 'is-wrong' ? <NavIcon name="close" size={14} /> : String.fromCharCode(97 + i)}</span>
                 <span>{opt}</span>
               </button>
             </li>
@@ -224,7 +230,7 @@ function Check({ check, cleared, onClear }) {
               type="button"
               className="vmx-btn vmx-btn-ghost vmx-btn-sm"
               style={{ marginTop: 10 }}
-              onClick={() => setPicked(null)}
+              onClick={() => onPick(check, null)}
             >
               ลองอีกครั้ง
             </button>
@@ -236,19 +242,39 @@ function Check({ check, cleared, onClear }) {
 }
 
 // ── the view ─────────────────────────────────────────────────────
+const { sections } = MODULE5;
+
+/** How many of a part's questions are answered: the ring beside its name fills with them. */
+function PartRing({ done, of }) {
+  if (done === of) return <span className="vmx-lesson__ring is-full" aria-hidden="true"><NavIcon name="check" size={14} /></span>;
+  return (
+    <svg className="vmx-lesson__ring" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      {done > 0 && <circle className="is-done" cx="12" cy="12" r="10" pathLength={of} strokeDasharray={`${done} ${of}`} transform="rotate(-90 12 12)" />}
+    </svg>
+  );
+}
+
 export default function BenchView({ goHome }) {
   const [cleared, setCleared] = useState(() => (typeof window === 'undefined' ? new Set() : readProgress()));
-  // Each Check keeps its own pick; bumping this remounts them on reset so
-  // every check can be answered again, not only counted again.
-  const [resetCount, setResetCount] = useState(0);
-  const [active, setActive] = useState(MODULE5.sections[0].id);
-  const sectionRefs = useRef({});
+  const [picks, setPicks] = useState({});
+  const [partId, setPartId] = useEntryState('lessonPart', null);
+  // The list of parts on a phone, folded under the part that is open; a wide screen always shows it.
+  const [listOpen, setListOpen] = useState(false);
+  const [first] = useState(() => sections.find((s) => s.checks.some((c) => !cleared.has(c.id))) || sections[0]);
+  const part = sections.find((s) => s.id === partId) || first;
+  const at = sections.indexOf(part);
+  const before = sections[at - 1];
+  const after = sections[at + 1];
+  const doneIn = (s) => s.checks.filter((c) => cleared.has(c.id)).length;
 
-  const onClear = useCallback((id) => {
+  const onPick = useCallback((check, i) => {
+    setPicks((all) => ({ ...all, [check.id]: i }));
+    if (i !== check.answer) return;
     setCleared((prev) => {
-      if (prev.has(id)) return prev;
+      if (prev.has(check.id)) return prev;
       const next = new Set(prev);
-      next.add(id);
+      next.add(check.id);
       writeProgress(next);
       return next;
     });
@@ -257,37 +283,34 @@ export default function BenchView({ goHome }) {
   const reset = useCallback(() => {
     setCleared(new Set());
     writeProgress(new Set());
-    setResetCount((n) => n + 1);
+    setPicks({});
   }, []);
 
   const total = ALL_CHECKS.length;
   const done = useMemo(() => ALL_CHECKS.filter((c) => cleared.has(c.id)).length, [cleared]);
 
-  // Which section is on screen, so the contents list can say where you are
-  // without the page having to be a router.
-  useEffect(() => {
-    const els = MODULE5.sections.map((s) => sectionRefs.current[s.id]).filter(Boolean);
-    if (!els.length || typeof IntersectionObserver === 'undefined') return undefined;
-    const io = new IntersectionObserver(
-      (entries) => {
-        const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (top?.target?.dataset?.section) setActive(top.target.dataset.section);
-      },
-      { rootMargin: '-80px 0px -60% 0px', threshold: 0 },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-
-  const jump = (id) => {
-    sectionRefs.current[id]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // A part opened from the list or from the foot of another starts at its top, and a screen reader hears its name.
+  const body = useRef(null);
+  const title = useRef(null);
+  const moved = useRef(false);
+  const open = (s) => {
+    setListOpen(false);
+    if (s.id === part.id) return;
+    moved.current = true;
+    setPartId(s.id);
   };
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    body.current?.scrollIntoView({ block: 'start' });
+    title.current?.focus({ preventScroll: true });
+  }, [part]);
 
   // The minutes come from the sections themselves, so the contents list can
   // never disagree with the times printed beside each section.
   const groups = GROUPS.map((g) => ({
     ...g,
-    minutes: MODULE5.sections
+    minutes: sections
       .filter((s) => s.group === g.id)
       .reduce((sum, s) => sum + (s.minutes || 0), 0),
   }));
@@ -325,77 +348,82 @@ export default function BenchView({ goHome }) {
         </div>
       </header>
 
-      <p className="vmx-lesson__disclaimer" lang="th">{MODULE5.disclaimer}</p>
-
-      <div className="vmx-lesson__body">
-        <nav className="vmx-lesson__toc" aria-label="สารบัญบทเรียน" lang="th">
+      <div className="vmx-lesson__body" ref={body}>
+        <nav className={`vmx-lesson__toc${listOpen ? ' is-open' : ''}`} aria-label="สารบัญบทเรียน">
+          <button type="button" className="vmx-lesson__where" aria-expanded={listOpen} onClick={() => setListOpen((v) => !v)}>
+            <span>{`ตอนที่ ${at + 1} จาก ${sections.length}`}</span>
+            <span className="vmx-lesson__steps" aria-hidden="true">
+              {sections.map((s) => <i key={s.id} className={s === part ? 'is-here' : doneIn(s) === s.checks.length ? 'is-done' : undefined} />)}
+            </span>
+            <span className="vmx-turn" aria-hidden="true" />
+          </button>
           {groups.map((g) => (
             <div key={g.id} className="vmx-lesson__tocgroup">
-              <p className="vmx-lesson__tochead">{g.label} ({g.minutes} นาที)</p>
+              <p className="vmx-lesson__tochead" lang="th">{g.label} ({g.minutes} นาที)</p>
               <ol className="vmx-lesson__toclist">
-                {MODULE5.sections.filter((s) => s.group === g.id).map((s) => {
-                  const n = MODULE5.sections.indexOf(s) + 1;
-                  const sectionChecks = s.checks.filter((c) => cleared.has(c.id)).length;
-                  return (
-                    <li key={s.id}>
-                      <button
-                        type="button"
-                        className={`vmx-lesson__tocitem ${active === s.id ? 'is-active' : ''}`}
-                        onClick={() => jump(s.id)}
-                      >
-                        <span className="vmx-lesson__tocn">{n}</span>
-                        <span className="vmx-lesson__toclabel">{s.title}</span>
-                        {s.checks.length > 0 && (
-                          <span className={`vmx-lesson__toccount ${sectionChecks === s.checks.length ? 'is-full' : ''}`}>
-                            {sectionChecks}/{s.checks.length}
-                          </span>
-                        )}
-                      </button>
-                    </li>
-                  );
-                })}
+                {sections.filter((s) => s.group === g.id).map((s) => (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      className={`vmx-lesson__tocitem ${s === part ? 'is-active' : ''}`}
+                      aria-current={s === part ? 'step' : undefined}
+                      onClick={() => open(s)}
+                    >
+                      <PartRing done={doneIn(s)} of={s.checks.length} />
+                      <span className="vmx-lesson__toclabel" lang="th">{s.title}</span>
+                      <span className="vmx-sr-only">{`ตอบถูกแล้ว ${doneIn(s)} จาก ${s.checks.length} ข้อ`}</span>
+                    </button>
+                  </li>
+                ))}
               </ol>
             </div>
           ))}
         </nav>
 
         <div className="vmx-lesson__main">
-          {MODULE5.sections.map((s, i) => (
-            <section
-              key={s.id}
-              lang="th"
-              className="vmx-lesson__section"
-              data-section={s.id}
-              ref={(el) => { sectionRefs.current[s.id] = el; }}
-              aria-labelledby={`h-${s.id}`}
-            >
-              <div className="vmx-lesson__sectionhead">
-                <span className="vmx-lesson__sectionn">{String(i + 1).padStart(2, '0')}</span>
-                <h2 className="vmx-lesson__sectiontitle" id={`h-${s.id}`}>{s.title}</h2>
-                <span className="vmx-lesson__sectionmin">{s.minutes} นาที</span>
+          <section key={part.id} lang="th" className="vmx-lesson__section" data-section={part.id} aria-labelledby={`h-${part.id}`}>
+            <div className="vmx-lesson__sectionhead">
+              <span className="vmx-lesson__sectionn">{String(at + 1).padStart(2, '0')}</span>
+              <h2 className="vmx-lesson__sectiontitle" id={`h-${part.id}`} ref={title} tabIndex={-1}>{part.title}</h2>
+              <span className="vmx-lesson__sectionmin">{part.minutes} นาที</span>
+            </div>
+            {part.blocks.map((b, bi) => <Block key={bi} block={b} />)}
+            {part.checks.length > 0 && (
+              <div className="vmx-lesson__checks">
+                <p className="vmx-lesson__checkshead">ลองตอบดู</p>
+                {part.checks.map((c) => (
+                  <Check key={c.id} check={c} picked={picks[c.id] ?? null} onPick={onPick} cleared={cleared.has(c.id)} />
+                ))}
               </div>
-              {s.blocks.map((b, bi) => <Block key={bi} block={b} />)}
-              {s.checks.length > 0 && (
-                <div className="vmx-lesson__checks">
-                  <p className="vmx-lesson__checkshead">ลองตอบดู</p>
-                  {s.checks.map((c) => (
-                    <Check key={`${c.id}:${resetCount}`} check={c} cleared={cleared.has(c.id)} onClear={onClear} />
-                  ))}
-                </div>
-              )}
-            </section>
-          ))}
+            )}
+          </section>
 
-          <footer className="vmx-lesson__foot">
-            <p lang="th">
+          <div className="vmx-lesson__turn">
+            {before && (
+              <button type="button" className="vmx-lesson__go is-back" onClick={() => open(before)}>
+                <NavIcon name="back" size={18} />
+                <span><small>ตอนก่อนหน้า</small><b lang="th">{before.title}</b></span>
+              </button>
+            )}
+            {after ? (
+              <button type="button" className="vmx-lesson__go is-next" onClick={() => open(after)}>
+                <span><small>ตอนต่อไป</small><b lang="th">{after.title}</b></span>
+                <NavIcon name="forward" size={18} />
+              </button>
+            ) : goHome && (
+              <button type="button" className="vmx-lesson__go is-next" onClick={goHome}>
+                <span><small>จบบทเรียนแล้ว</small><b>กลับหน้าแรก</b></span>
+                <NavIcon name="home" size={18} />
+              </button>
+            )}
+          </div>
+
+          <footer className="vmx-lesson__foot" lang="th">
+            <p>{MODULE5.disclaimer}</p>
+            <p>
               เนื้อหาทั้งหมดมาจากสไลด์ {MODULE5.module} วิชา{MODULE5.course} ({MODULE5.courseNo}) โดย{MODULE5.lecturer}
               ซึ่งอยู่ในคลังเอกสารของแอป ตัวเลขในโต๊ะทดลองคำนวณสดจากค่าที่ตั้ง ไม่ได้พิมพ์ค้างไว้
             </p>
-            {goHome && (
-              <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goHome}>
-                กลับหน้าแรก
-              </button>
-            )}
           </footer>
         </div>
       </div>

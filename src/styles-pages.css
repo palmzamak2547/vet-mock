@@ -48,8 +48,9 @@
 .vmx-rlist-name { flex: 1; min-width: 0; display: grid; }
 .vmx-rlist-name strong { font-size: 16px; line-height: 1.5; font-weight: 600; }
 .vmx-rlist-name span { font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
-.vmx-rlist-topics { list-style: none; margin: 0; padding: 0 0 var(--space-2); }
-.vmx-rlist-topics > li { display: flex; align-items: stretch; padding: 0 var(--space-2) 0 var(--space-4); }
+/* Down one column and then the next where there is room: 24 topics in one column were two screens of an iPad on its side. */
+.vmx-rlist-topics { list-style: none; margin: 0; padding: 0 0 var(--space-2); columns: 2 380px; column-gap: var(--space-4); }
+.vmx-rlist-topics > li { display: flex; align-items: stretch; break-inside: avoid; padding: 0 var(--space-2) 0 var(--space-4); }
 .vmx-rlist-topics > li + li { box-shadow: 0 -1px 0 color-mix(in srgb, var(--clr-ink) 8%, transparent); }
 .vmx-rlist-topics button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .vmx-rlist-tick { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-3); min-height: 52px; padding: 8px 0; text-align: left; }

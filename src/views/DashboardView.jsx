@@ -514,6 +514,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
             <section className="vmx-dash-card vmx-prog-wide">
               <div className="vmx-prog-title">
                 <h2>ความแม่นยำขึ้นหรือลง</h2>
+                {trends.length > 0 && <span className="vmx-trend-key">{`เส้น ${WEAK_TOPIC_MAX_PCT}%`}</span>}
                 <div className="vmx-prog-scope" role="group" aria-label="ช่วงเวลาของกราฟ">
                   {[7, 14, 30].map((d) => (
                     <button key={d} type="button" onClick={() => setCurveDays(d)} className={`vmx-chip ${curveDays === d ? 'active' : ''}`} aria-pressed={curveDays === d}>{d} วัน</button>

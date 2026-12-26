@@ -113,4 +113,17 @@ test.describe('an iPad on its side', () => {
     expect(Math.abs(a - b)).toBeLessThan(2);
     await expect(page.locator('.vw-topic-rule')).toHaveCount(0);
   });
+
+  test('the reading list has two columns, and the game has its name at the left like every page', async ({ page }) => {
+    await page.goto('/app/reading');
+    const topics = page.locator('.vmx-rlist details[open] .vmx-rlist-topics > li');
+    await expect(topics.first()).toBeVisible();
+    const lefts = await topics.evaluateAll((all) => [...new Set(all.map((el) => Math.round(el.getBoundingClientRect().left)))]);
+    expect(lefts.length, 'columns of topics').toBe(2);
+
+    await page.goto('/app/game');
+    await expect(main(page).locator('h1')).toBeVisible();
+    const gap = await main(page).locator('h1').evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().left - el.getBoundingClientRect().left; });
+    expect(gap, 'the words of the heading start at the left of the page').toBeLessThan(6);
+  });
 });

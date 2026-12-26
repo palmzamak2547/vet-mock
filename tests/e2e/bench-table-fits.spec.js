@@ -8,13 +8,26 @@ import { test, expect } from './fixtures.js';
 // A number a student cannot finish reading is the same failure as an answer key
 // that is not there: the page shows something that cannot be used. The table now
 // scrolls inside its panel, so every figure is reachable at any width.
+//
+// Since 5.385.0 the lesson shows one part at a time, and the bench measures itself and not the window:
+// at 1133 (an iPad on its side) the last column was still past the edge until the student scrolled.
 
 test.setTimeout(90_000);
 
-for (const width of [1280, 834, 390]) {
+/** Opens part n from the list of parts, which a phone keeps folded. */
+async function openPart(page, n) {
+  const where = page.locator('.vmx-lesson__where');
+  await expect(page.locator('.vmx-lesson__section')).toBeVisible({ timeout: 20000 });
+  if (await where.isVisible()) await where.click();
+  await page.locator('.vmx-lesson__tocitem').nth(n - 1).click();
+  await expect(page.locator('.vmx-lesson__sectionn')).toHaveText(String(n).padStart(2, '0'));
+}
+
+for (const width of [1280, 1133, 834, 480, 390]) {
   test(`every figure in the 2x2 table is reachable at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/app/bench');
+    await openPart(page, 4);
     const table = page.locator('.vmx-bench-table').first();
     await expect(table).toBeVisible({ timeout: 20000 });
 
@@ -35,12 +48,33 @@ for (const width of [1280, 834, 390]) {
       };
     });
 
-    // Either everything fits, or the container is genuinely scrollable.
-    if (geo.overflowing > 0) {
-      expect(geo.scrollable, 'cells past the edge must be scrollable to').toBe(true);
-    }
+    // The figures of the lecture's own example fit; a larger herd may scroll.
+    expect(geo.overflowing, 'cells past the edge').toBe(0);
     expect(geo.canScroll).toBe('auto');
     // And the table never pushes the whole page sideways.
     expect(geo.pageOverflow).toBe(false);
+  });
+}
+
+// All ten parts stood under each other with every question open: 18,476 px at 1133.
+for (const [width, height, screens] of [[1133, 687, 4], [480, 960, 4]]) {
+  test(`the lesson shows one part at a time at ${width}px, and a reload keeps it`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/app/bench');
+    await expect(page.locator('.vmx-lesson__section')).toHaveCount(1, { timeout: 20000 });
+    expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toBeLessThan(screens);
+
+    // The next part starts at its top, under the header bar.
+    const next = page.locator('.vmx-lesson__go.is-next');
+    const name = await next.locator('b').textContent();
+    await next.click();
+    const title = page.locator('.vmx-lesson__sectiontitle');
+    await expect(title).toHaveText(name);
+    await expect(title).toBeInViewport({ ratio: 1 });
+    const bar = await page.locator('.vmx-header').evaluate((el) => el.getBoundingClientRect().bottom);
+    expect((await title.boundingBox()).y).toBeGreaterThanOrEqual(bar - 1);
+
+    await page.reload();
+    await expect(title).toHaveText(name, { timeout: 20000 });
   });
 }

@@ -19,9 +19,9 @@ export default function OfflineGameView({ goBack, online, backToRest = false }) 
   return (
     <div className="vmx-page" style={{ padding: '0 0 48px' }}>
       <BackBar onBack={goBack} label={backToRest ? 'พักใจ' : 'หน้าแรก'} mochi={false} />
-      <div className="vmx-hero" style={{ textAlign: 'center' }}>
+      <div className="vmx-hero">
         <h1>เกมลูกไก่หนีเชื้อโรค</h1>
-        <p style={{ marginInline: 'auto' }}>
+        <p>
           {online
             ? 'กระโดดข้ามเชื้อ Salmonella มูลไก่ และเชื้อรา'
             : 'ตอนนี้ใช้งานออฟไลน์อยู่ ลองเล่นเกมระหว่างรอเน็ตกลับมาก็ได้นะ'}

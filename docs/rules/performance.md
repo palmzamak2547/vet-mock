@@ -12,7 +12,7 @@ Budgets, targets and what each cost was measured to be.
 
 ## Which file a module lands in
 
-`vite.config.js` (`manualChunks`) decides, and Home's first visit is held to 137 requests (`tests/e2e/perf-budget.spec.js`).
+`vite.config.js` (`manualChunks`) decides, and Home's first visit is held to 137 requests (`tests/e2e/perf-budget.spec.js`). A change of Home's layout moves which covers stand near the screen: run that spec on `chromium-desktop` before the first push (5.384.0 asked for 151).
 
 - A small module that several lazy pages use becomes a request of its own on Home. Put it in the shared chunk that fits: `text-helpers` for modules that import nothing (and that the Atlas does not use), `view-helpers` for the rest.
 - A named chunk also takes every file its own files import that has no name of its own. Name a small file only when what it imports is named too (or is a package that is): the round face pulled 8 KB of the first load into a chunk the Atlas then had to fetch.
