@@ -641,7 +641,7 @@ export const QB_ENGPROF1 = [
       "Because NSAIDs only act in the peripheral nervous system and never reach the stomach"
     ],
     "answer": 1,
-    "explain": "✓ ตามบันทึกบรรยาย Unit 3 คำตอบคือ B. ข้อควรระวังทางวิชาการ: prostaglandins (PGE2/PGI2) ยับยั้งการหลั่งกรดและกระตุ้น mucus + bicarbonate การใช้ NSAIDs จึงเพิ่มความเสี่ยง GI ulceration ไม่ได้ป้องกัน ข้อความในบรรยายจึงใช้ได้เฉพาะในบริบทข้อสอบฟัง",
+    "explain": "✓ Per the Unit 3 lecture notes the answer is B. Academic caution: prostaglandins (PGE2/PGI2) inhibit acid secretion and stimulate mucus and bicarbonate, so NSAIDs raise the risk of GI ulceration rather than preventing it. The lecture's statement holds only within this listening-exam item.",
     "verified": "Unit 3 p.19 Part A Q7-Q8 (Talk/Lecture II)"
   },
   {
