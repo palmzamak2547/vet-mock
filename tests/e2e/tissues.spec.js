@@ -77,6 +77,10 @@ test('the third shelf: a lesion says whose tissue it is, what its marks mean and
   await page.locator('.vmx-tis-wall').getByRole('button', { name: /Negri body/ }).click();
   await expect(large(page)).toBeVisible();
   await expect(room(page).locator('.vmx-pic-facts')).toContainText('สุนัข');
+  // On an iPad held upright the picture takes the width of the screen, and its words stand under it.
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await expect.poll(async () => (await large(page).boundingBox()).width).toBeGreaterThan(700);
+  await page.setViewportSize({ width, height });
   await expect(room(page).locator('.vmx-pic-mark')).toContainText('ลูกศร: Negri body');
   const paper = room(page).locator('.vmx-pic-source a').first();
   await expect(paper).toHaveAttribute('href', 'https://doi.org/10.3390/vetsci12090869');

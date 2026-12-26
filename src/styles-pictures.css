@@ -106,8 +106,12 @@
   .vmx-tis-wall { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
   .vmx-tis-played { grid-template-columns: repeat(5, 1fr); }
   .vmx-tis-groups { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; overflow: visible; }
-  /* On an iPad held upright the stage is no taller than its picture needs. */
-  .vmx-pic-room > .vmx-pic { height: min(72vw, calc(100dvh - 60px - 2 * var(--space-4) - env(safe-area-inset-top) - env(safe-area-inset-bottom))); }
+  .vmx-pic-room > .vmx-pic { height: calc(100dvh - 60px - 2 * var(--space-4) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+}
+/* An iPad held upright: the picture takes the whole width, the words stand under it. */
+@media (min-width: 760px) and (orientation: portrait) {
+  .vmx-drill-run.vmx-pic-room { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .vmx-pic-room > .vmx-pic { height: min(72vw, 60dvh); }
 }
 /* The three pictures of a shelf open a little under the hand. */
 @media (prefers-reduced-motion: no-preference) { :is(.vmx-tis-shelves [aria-pressed="true"], .vmx-tis-shelves button:hover) .vmx-tis-fan :is(img:first-child) { transform: translateX(-5px); } :is(.vmx-tis-shelves [aria-pressed="true"], .vmx-tis-shelves button:hover) .vmx-tis-fan :is(img:last-child) { transform: translateX(5px); } }
