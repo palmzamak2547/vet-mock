@@ -24819,7 +24819,7 @@ export const INSTRUCTOR_DIRECTORY = [
     "nameTh": "ศิริรัตน์ รัตนภุชพงศ์",
     "aliases": [],
     "position": "ผศ. สพ.ญ. ดร.",
-    "department": "ไม่สังกัดภาควิชา — academic-administration role only (confirmed by Palm 2026-05-30)",
+    "department": "ไม่สังกัดภาควิชา (งานบริหารวิชาการ)",
     "institution": "คณะสัตวแพทยศาสตร์ จุฬาลงกรณ์มหาวิทยาลัย",
     "email": "sirirat.ra@chula.ac.th",
     "status": "researcher",

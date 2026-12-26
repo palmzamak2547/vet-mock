@@ -492,6 +492,15 @@ test('the session date under a deck cover starts on the same left edge as the de
   }
 });
 
+// ── The warning line ──────────────────────────────────────────────────
+
+test('a warning in a line of text brings no margin of its own', () => {
+  // The flag under an answer's key had taken the same class name, and its air above and below went to every warning:
+  // 10 px over the words in each error box, form and calculator row.
+  for (const side of ['margin-top', 'margin-bottom']) assert.equal(px(computed(chain('span.vmx-caution'), side, PHONE)), 0, side);
+  assert.equal(px(computed(chain('div.vmx-flag-line'), 'margin-top', PHONE)), 10);
+});
+
 // ── UI-02: the exam-week labels read in the page's Thai face ──────────
 // The wrap-up page and the Home countdown are what a student reads the night
 // before a paper. Their small labels were a Latin eyebrow style — the mono

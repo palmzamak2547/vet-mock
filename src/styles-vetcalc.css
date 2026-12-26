@@ -19,7 +19,7 @@ html[lang="en"] .vmx-calc [data-latin] { display: none; }
 /* The animal and its weight, on top of every page. */
 .vmx-calc-animal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); align-items: end; }
 .vmx-calc-choice { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 3px; border-radius: var(--r-md); background: color-mix(in srgb, var(--clr-ink) 8%, transparent); }
-.vmx-calc-choice button { min-height: 42px; padding: 0 var(--space-2); border: 0; border-radius: 9px; background: transparent; color: var(--clr-ink-soft); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.vmx-calc-choice button { min-height: 44px; padding: 0 var(--space-2); border: 0; border-radius: 9px; background: transparent; color: var(--clr-ink-soft); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 .vmx-calc-choice button::first-letter { text-transform: uppercase; }
 .vmx-calc-choice button[aria-pressed="true"] { background: var(--clr-ink); color: var(--clr-bg); }
 .vmx-calc-choice:has(> :nth-child(5)) { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); }

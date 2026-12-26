@@ -1,5 +1,5 @@
 // The last seven days on Home: the run in one number, the answers of each day as columns. One series on one scale, so
-// it needs no legend; today carries its number, and the whole of it opens the progress page, where each day is told.
+// it needs no legend; today and the fullest day carry their number, and the whole of it opens the progress page, where each day is told.
 import NavIcon from './NavIcon.jsx';
 import { streakShown } from '../hooks/utils.js';
 
@@ -19,7 +19,7 @@ export default function WeekGlance({ streakData, history, days, onOpen }) {
       <span className="vmx-glance-days">
         {days.map((d) => (
           <span key={d.date} className={d.isToday ? 'is-today' : undefined}>
-            {d.isToday && d.count > 0 && <b>{d.count}</b>}
+            {d.count > 0 && (d.isToday || d.count === most) && <b>{d.count}</b>}
             <i className={d.count ? undefined : 'is-none'} style={d.count ? { '--tall': d.count / most } : undefined} />
             <span>{d.dowLabel}</span>
           </span>

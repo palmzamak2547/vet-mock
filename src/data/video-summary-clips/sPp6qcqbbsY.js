@@ -79,10 +79,6 @@ export default {
 - Cardiac echo (with cardiology)
 - CT (mass workup, trauma)
 
-### Connection to senior project (Palm)
-- Norberg angle / CHD AI project — uses CUVET PACS
-- Aj. Nan top advisor candidate
-
 ## 💉 Anesthesiology
 
 ### Faculty

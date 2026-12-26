@@ -23,7 +23,7 @@ export default function FlagChip({ flag, revealed = false }) {
   const palette = { bg: 'rgba(194, 109, 109, 0.12)', border: 'var(--clr-rose)', text: 'var(--clr-rose-text)' };
 
   return (
-    <div className="vmx-caution">
+    <div className="vmx-flag-line">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

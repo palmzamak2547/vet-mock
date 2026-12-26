@@ -960,11 +960,10 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
           const related = relatedDocs.get(`${subject}/${t.id}`) || [];
           const isEmpty = !hasTopicContent(t);
           const isRead = t.read;
-          // Only a note that changes what to study (curriculum.js marks it
-          // 'caveat': off the timetable, not examined, still on the paper)
-          // stays on the card, with its warning sign. Schedule and
-          // provenance notes are in the page's one folded row (5.226).
-          const caveat = t.lecturerNoteKind === 'caveat';
+          // What changes what to study (off the timetable, not examined, still
+          // on the paper) stands on the card in a few words, with a warning
+          // sign. The whole note is in the page's one folded row.
+          const caveat = t.lecturerNoteTag;
           // Under a paper, a topic whose paper nobody has recorded is kept (an
           // unknown is never filtered out) and says so, apart from the topics
           // that are on this paper.
@@ -974,7 +973,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
           const primaryLabelBase = (pastMode && hasQuestions
             ? (noPast ? `หัวข้อ ${t.label} ไม่มีข้อสอบเก่า` : `ฝึกข้อสอบเก่า ${t.label} ${ppCount} ข้อ`)
             : `${topicPrimaryLabel({ label: t.label, count, notes: hasNotesForTopic, wiki: hasWikiForTopic })}${ppCount > 0 ? `, เป็นข้อสอบเก่า ${ppCount} ข้อ` : ''}`) + rightHere;
-          const primaryLabel = `${primaryLabelBase}${unscoped ? ', ยังไม่ระบุช่วงสอบ' : ''}${isRead ? ', อ่านแล้ว' : ''}${caveat && !isEmpty ? `, ${t.lecturerNote}` : ''}`;
+          const primaryLabel = `${primaryLabelBase}${unscoped ? ', ยังไม่ระบุช่วงสอบ' : ''}${isRead ? ', อ่านแล้ว' : ''}${caveat && !isEmpty ? `, ${caveat}` : ''}`;
           const openPrimary = () => {
             if (noPast) return;
             if (hasQuestions) choose(t.id);
@@ -1014,17 +1013,13 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
                       <i className={ppCount > 0 ? undefined : 'is-none'} /><i className={!pastMode && count > ppCount ? undefined : 'is-none'} />
                     </span>
                   )}
+                  {caveat && !isEmpty && <span className="vmx-topic-tag"><Caution>{caveat}</Caution></span>}
                 </span>
                 <span className="count">
                   {hasQuestions
                     ? (noPast ? 'ไม่มีข้อสอบเก่า' : `${pastMode ? ppCount : count} ข้อ`)
                     : hasNotesForTopic ? (hasWikiForTopic ? 'มีสรุปและ VetWiki' : 'มีสรุป') : 'รอเนื้อหาเพิ่ม'}
                 </span>
-                {caveat && t.lecturerNote && !isEmpty && (
-                  <span className="vmx-topic-note is-caveat">
-                    <Caution>{t.lecturerNote}</Caution>
-                  </span>
-                )}
               </button>
 
               {!isEmpty && ((!soleLecturer && whoTeaches(t)) || hasNotesForTopic || hasWikiForTopic || related.length > 0 || clipCounts[t.id] > 0 || (subject === 'vca' && VCA_NOTES_MAP[t.id])) && (
@@ -1102,7 +1097,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
       {/* Schedule and provenance notes for the topics on this page, one
           closed row (5.226); they were a line on 17 of 25 equine cards. */}
       {(() => {
-        const notes = topics.filter((t) => hasTopicContent(t) && t.lecturerNote && t.lecturerNoteKind !== 'caveat');
+        const notes = topics.filter((t) => hasTopicContent(t) && t.lecturerNote);
         if (!notes.length) return null;
         return (
           <details className="vmx-topic-prov">
