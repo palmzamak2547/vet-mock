@@ -1,0 +1,98 @@
+[
+ {
+  "site": "research",
+  "screen": "licenses",
+  "path": "/licenses",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 2699,
+  "state": "changed",
+  "picture": "01-research-licenses-desktop-light.jpg"
+ },
+ {
+  "site": "research",
+  "screen": "not-found",
+  "path": "/no-such-page",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 2699,
+  "state": "changed",
+  "picture": "02-research-not-found-desktop-light.jpg"
+ },
+ {
+  "site": "research",
+  "screen": "licenses",
+  "path": "/licenses",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 550,
+  "state": "changed",
+  "picture": "03-research-licenses-phone-dark.jpg"
+ },
+ {
+  "site": "research",
+  "screen": "not-found",
+  "path": "/no-such-page",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 550,
+  "state": "changed",
+  "picture": "04-research-not-found-phone-dark.jpg"
+ },
+ {
+  "site": "research",
+  "screen": "licenses",
+  "path": "/licenses",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 543,
+  "state": "changed",
+  "picture": "05-research-licenses-phone-light.jpg"
+ },
+ {
+  "site": "research",
+  "screen": "not-found",
+  "path": "/no-such-page",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 543,
+  "state": "changed",
+  "picture": "06-research-not-found-phone-light.jpg"
+ },
+ {
+  "site": "research",
+  "screen": "licenses",
+  "path": "/licenses",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 543,
+  "state": "changed",
+  "picture": "07-research-licenses-phone-small-light.jpg"
+ },
+ {
+  "site": "research",
+  "screen": "not-found",
+  "path": "/no-such-page",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 543,
+  "state": "changed",
+  "picture": "08-research-not-found-phone-small-light.jpg"
+ }
+]
