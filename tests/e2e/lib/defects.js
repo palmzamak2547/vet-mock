@@ -188,6 +188,9 @@ export function scanPage({ touch }) {
     if (s.overflowY === 'hidden' || s.overflowY === 'clip') hard = { ...hard, t: Math.max(hard.t, r.t), b: Math.min(hard.b, r.b) };
     // A box that scrolls sideways brings what is past its edge into view, whatever clips the box itself.
     if (/auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth + 1) hard = { ...hard, l: INF.l, r: INF.r };
+    // So does one that scrolls up and down by a line or more, when all of it is in view: a table's last row, half in
+    // view, is read by scrolling. Where a box around it cuts the scroller itself, its last row never comes into view.
+    if (/auto|scroll/.test(s.overflowY) && p.scrollHeight > p.clientHeight + 24 && r.t >= base.hard.t - 1 && r.b <= base.hard.b + 1) hard = { ...hard, t: INF.t, b: INF.b };
     c = { all, hard };
     childClip.set(p, c);
     return c;

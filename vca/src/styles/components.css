@@ -74,7 +74,7 @@
 
 /* ── Top bar: three pieces floating apart, the page scrolling under them ────────────────── */
 .topbar { position: sticky; top: 0; z-index: 40; padding: 14px 20px 0; pointer-events: none; }
-.topbar-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; max-width: 1276px; height: 62px; margin: 0 auto; }
+.topbar-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 16px; max-width: 1276px; height: 62px; margin: 0 auto; }
 .topbar-in > * { pointer-events: auto; }
 /* A piece that stands on the wall at the top of a page and turns to glass once it moves. The glass
    is a layer of its own that fades in and out by opacity, which the compositor runs alone. It used
