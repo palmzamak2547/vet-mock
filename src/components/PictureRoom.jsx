@@ -48,8 +48,8 @@ export default function PictureRoom({ items, start = 0, title, door, onClose }) 
     turn(event.key === 'ArrowRight' ? 1 : -1);
   };
   return (
-    <DrillShell title={name} at={tissue?.id} onClose={onClose} aside={near.length > 1 && <output className="vmx-drill-count">{place + 1} / {near.length}</output>}>
-      <div className="vmx-drill-run vmx-pic-room" onKeyDown={onKeyDown}>
+    <DrillShell title={name} at={tissue?.id} onClose={onClose} onKeyDown={onKeyDown} aside={near.length > 1 && <output className="vmx-drill-count">{place + 1} / {near.length}</output>}>
+      <div className="vmx-drill-run vmx-pic-room">
         <PictureStage key={item.src} picture={item} label={`ภาพขยาย ${tissue ? (english ? tissue.en : tissue.th) : item.alt || ''}`.trim()} onTurn={turn}>
           <button type="button" className="vmx-pic-turn is-back" aria-label="ภาพก่อนหน้า" disabled={at === 0} onClick={() => turn(-1)}><NavIcon name="back" size={22} /></button>
           <button type="button" className="vmx-pic-turn is-on" aria-label="ภาพถัดไป" disabled={at === items.length - 1} onClick={() => turn(1)}><NavIcon name="back" size={22} /></button>

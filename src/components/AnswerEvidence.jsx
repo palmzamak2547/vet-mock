@@ -5,6 +5,8 @@ import { cropOf, evidenceBase, evidenceFor, forgetEvidenceBase, hasEvidence, kno
 import { forgetExcerptLinks, loadExcerpt } from '../lib/evidence-excerpt.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { EVIDENCE_LOADERS } from '../data/evidence/loaders.generated.js';
+import { pictureFor } from '../lib/question-pictures.js';
+import AnswerPicture from './AnswerPicture.jsx';
 import NavIcon, { Way } from './NavIcon.jsx';
 import '../styles-evidence.css';
 
@@ -274,7 +276,12 @@ function SlideEvidence({ rec, late = false }) {
 
 // A review row can acquire its source while it is visible. On a practice
 // card a late arrival waits for a tap so the next-question button stays put.
-export function EvidencePanel({ q, late, initialRequest }) {
+export function EvidencePanel(props) {
+  const picture = pictureFor(props.q.original || props.q);
+  return <><SlideOrQuote {...props} />{picture && <AnswerPicture row={picture} />}</>;
+}
+
+function SlideOrQuote({ q, late, initialRequest }) {
   const [rec, setRec] = useState(() => evidenceFor(q));
   const [requested, setRequested] = useState(initialRequest);
   useEffect(() => {
