@@ -2380,15 +2380,10 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', width: '100%', maxWidth: 720, marginInline: 'auto' }}>
         <BackBar onBack={onExit || goHome} label={onExit ? exitLabel : 'หน้าแรก'} />
         <div style={{ paddingBottom: 24, width: '100%' }}>
-          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)' }}>
-            สไลด์บรรยาย และตำรา
+          <div className="vmx-hero">
+            <h1>เปิด PDF แล้วเขียนทับได้เลย</h1>
+            <p>รอยเขียนบันทึกให้เอง และตามไปทุกเครื่องที่เข้าสู่ระบบ ตัวไฟล์ไม่ถูกเก็บไว้ จะเขียนต่อให้เลือกไฟล์เดิม</p>
           </div>
-          <h1 style={{ margin: '6px 0 4px', fontSize: 22 }}>เปิด PDF แล้วเขียนทับได้เลย</h1>
-          <p style={{ color: 'var(--clr-ink-soft)', fontSize: 14, margin: '0 0 16px' }}>
-            ลากไฟล์มาวางหรือกดเลือกไฟล์ รอยเขียนบันทึกให้เองในเครื่อง
-            และถ้าเข้าสู่ระบบไว้จะตามไปทุกเครื่องด้วย ส่วนตัวไฟล์ PDF ไม่ได้ถูกเก็บไว้
-            จึงต้องเลือกไฟล์เดิมอีกครั้งเมื่อจะเขียนต่อ
-          </p>
 
           <div
             className="vmx-pdf-dropzone"
