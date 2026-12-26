@@ -324,7 +324,7 @@ jobs:
           echo "app=$app" | tee -a "$GITHUB_OUTPUT"
           # The spec files this change adds or changes (HEAD^1 is main on a pull request's merge commit,
           # and the previous main commit on a push): the `changed specs` job runs them first.
-          specs=$(node scripts/push-gate.mjs --list-specs --base=HEAD^1)
+          specs=$(node scripts/push-gate.mjs --list-specs --base=HEAD^1 --within=100)
           echo "specs=$specs" | tee -a "$GITHUB_OUTPUT"
       # A green pull request run records the tree it tested (`smoke` below). A push to main with that very
       # tree is the same files, so it takes the first look instead of every browser again, and the whole
@@ -456,7 +456,8 @@ jobs:
   # every engine at once, each time after all eleven runners had started. Same script as the local gate
   # (scripts/push-gate.mjs --steps=specs), with one retry and --fail-on-flaky-tests: a new spec that
   # passes only on its retry is not ready. Skipped when no spec file changed. Nothing leaves the full
-  # matrix below, which runs these files again.
+  # matrix below, which runs these files again. Those that fit in 100 seconds on the slowest engine: this job is
+  # there to answer early, and thirteen changed files kept the matrix waiting for ten minutes (26 Dec 2026).
   changed-specs:
     name: changed specs (${{ matrix.project }})
     needs: [changes, bundle]
@@ -510,7 +511,7 @@ jobs:
         timeout-minutes: 12
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
-        run: xvfb-run --auto-servernum node scripts/push-gate.mjs --steps=specs --projects=${{ matrix.project }} --base=HEAD^1 --workers=${{ matrix.workers }}
+        run: xvfb-run --auto-servernum node scripts/push-gate.mjs --steps=specs --projects=${{ matrix.project }} --base=HEAD^1 --within=100 --workers=${{ matrix.workers }}
       - name: Upload HTML report on failure
         if: failure() || cancelled()
         uses: actions/upload-artifact@v7

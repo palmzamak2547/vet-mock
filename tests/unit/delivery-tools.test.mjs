@@ -66,6 +66,17 @@ test('the nights: known at the first look, new after it, gone when it is no long
   assert.deepEqual(Object.values(four.findings).filter((x) => x.state === 'new').map((x) => x.detector), ['failed']);
 });
 
+test('the nightly ledger: what broke on a walk is new at once and stays, though the next walk goes elsewhere', () => {
+  const broke = { ...round, screen: 'walk', path: '/bank', again: 'npm run hunt:walk -- --seed=7 --walks=1', findings: [{ detector: 'walk', detail: 'blank, after Back', a: { sig: 'blank', text: '' } }] };
+  const one = nextLedger(null, [broke], '2026-12-26');
+  assert.deepEqual(Object.values(one.findings).map((x) => x.state), ['new']);
+  assert.deepEqual(one.looked, [], 'a walk is no look at every screen of that size');
+  assert.match(nightSummary(one, [round]), /hunt:walk -- --seed=7/);
+  const elsewhere = [{ ...broke, findings: [{ detector: 'walk', detail: 'threw', a: { sig: 'threw', text: '' } }] }];
+  assert.equal(Object.keys(nextLedger(one, elsewhere, '2027-01-05').findings).length, 2);
+  assert.equal(Object.keys(nextLedger(one, elsewhere, '2027-01-12').findings).length, 1, 'after two weeks unmet it goes');
+});
+
 test('the live check looks for the sign-in button each site really draws', () => {
   const walls = { vetmock: 'src/views/ChulaGateView.jsx', vca: 'vca/src/online/ui/ChulaWall.jsx', ai: 'ai/src/components/Wall.jsx', research: 'research/src/workspace/components/ChulaGate.jsx' };
   assert.deepEqual(Object.keys(OWN_BUTTON).sort(), Object.keys(SITES).sort());

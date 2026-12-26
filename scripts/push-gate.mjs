@@ -37,6 +37,7 @@
 //        --jobs=N      lint steps at a time (default: half the cores, at most 6; 2 in CI)
 //        --shard=i/n   only this part of the unit files, three at a time (the runner has nothing else to do)
 //        --workers=N   Playwright workers for specs (default 2 here, the config's in CI)
+//        --within=N    only the changed specs that fit in about N seconds, new files first, then the quickest
 // A green run of every step on a clean tree is remembered for that tree (git dir, vetmock-gate/), so
 // the hook does not run it again for the same commit.
 // ============================================================
@@ -45,7 +46,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inDefaultRun } from './e2e-shards.mjs';
+import { inDefaultRun, specSeconds } from './e2e-shards.mjs';
 import { runAll } from './lint-all.mjs';
 
 export const ALL_STEPS = ['data', 'unit', 'build', 'budget', 'dist', 'specs'];
@@ -78,6 +79,24 @@ export function changedSpecs(cwd, base) {
     .filter((f) => fs.existsSync(path.join(cwd, f)))
     .sort();
 }
+
+/**
+ * The changed specs CI runs before the matrix: those that fit in about `seconds` on the slowest engine, a file
+ * nobody has measured first (it is new, and most likely to be wrong), then the quickest. The matrix runs every
+ * spec anyway, so what is left out is only learned later. Thirteen changed files once kept the matrix waiting
+ * more than ten minutes on WebKit (26 Dec 2026), longer than the matrix itself.
+ */
+export function specsWithin(specs, seconds, cost = specSeconds()) {
+  const order = specs.map((file) => ({ file, ...cost(path.posix.basename(file)) }))
+    .sort((a, b) => Number(a.measured) - Number(b.measured) || a.seconds - b.seconds || a.file.localeCompare(b.file));
+  let left = seconds;
+  return order.filter((s, i) => { left -= s.seconds; return i === 0 || left >= 0; }).map((s) => s.file).sort();
+}
+
+const asked = (cwd, opt) => {
+  const specs = changedSpecs(cwd, opt('base'));
+  return Number(opt('within')) > 0 ? specsWithin(specs, Number(opt('within'))) : specs;
+};
 
 /** Tracked files that differ from HEAD: what the gate would test but the push would not send. */
 export function dirtyTracked(cwd) {
@@ -204,7 +223,7 @@ export async function runPushGate({ cwd = process.cwd(), argv = [], log = consol
     if (r.code !== 0) { log(tail(r.output, 40)); return finish(); }
   }
   if (want('specs')) {
-    const specs = changedSpecs(cwd, opt('base'));
+    const specs = asked(cwd, opt);
     if (!specs.length) {
       say('specs', true, 0, 'no spec file added or changed');
     } else {
@@ -222,7 +241,7 @@ export async function runPushGate({ cwd = process.cwd(), argv = [], log = consol
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain && process.argv.includes('--list-specs')) {
-  console.log(changedSpecs(process.cwd(), process.argv.find((a) => a.startsWith('--base='))?.slice(7)).join(' '));
+  console.log(asked(process.cwd(), (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)).join(' '));
 } else if (isMain) {
   runPushGate({ argv: process.argv.slice(2) }).then((code) => { process.exitCode = code; }, (error) => {
     console.error(`✗ push gate: ${error.stack || error.message}`);

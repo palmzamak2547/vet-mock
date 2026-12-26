@@ -40,3 +40,15 @@ test('each fault is reported and its innocent twin is not', async ({ page }) => 
   await page.evaluate(() => scrollTo(0, document.getElementById('small').offsetTop - 10));
   expect((await read()).filter((f) => f.startsWith('overlap') && !f.endsWith('piled'))).toEqual([]);
 });
+
+test('a sheet covers the page\'s own bars: only a bar that stands above it is read with it', async ({ page }) => {
+  const sheet = (bar) => `<!doctype html><html lang="th"><body style="margin:0;font:16px/1.6 sans-serif">
+    <nav style="position:fixed;inset:auto 0 0;z-index:${bar};height:56px;background:#fff"><button style="width:90px;height:56px">หน้าแรก</button></nav>
+    <div style="position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end">
+      <div role="dialog" aria-modal="true" style="position:relative;z-index:10;width:100%;background:#eee;padding:6px"><button style="width:120px;height:44px">เรื่องถัดไป</button></div>
+    </div></body></html>`;
+  await page.setViewportSize({ width: 390, height: 664 });
+  const piled = async (bar) => { await page.setContent(sheet(bar)); return (await page.evaluate(scanPage, { touch: true })).filter((f) => f.detector === 'overlap').length; };
+  expect(await piled(700)).toBe(0);
+  expect(await piled(1100)).toBeGreaterThan(0);
+});

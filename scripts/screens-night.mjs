@@ -7,12 +7,17 @@
 //   new    not in the ledger, though that site was already looked at in that size: written up with a picture
 //   known  met the first time a site was looked at in a size, before there was anything to compare with
 //   gone   the same screen in the same size no longer has it: dropped, and new again if it comes back
+// What broke on the walk with no plan (scripts/walk.mjs --join) is new from its first night and stays for
+// WALK_DAYS: the next walk goes elsewhere, so not meeting it again says nothing.
 // Writes out/ledger.json, out/summary.md and the pictures the summary shows. It gates nothing.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const MOST = 40;
+const WALK_DAYS = 14;
+const walked = (r) => r.screen === 'walk';
+const days = (from, to) => (Date.parse(to) - Date.parse(from)) / 864e5;
 const place = (r) => `${r.site}|${r.size}`;
 const id = (r, f) => [r.site, r.size, r.screen, f.detector, f.a?.sig || ''].join('|');
 
@@ -25,19 +30,20 @@ export function nextLedger(last, rows, day) {
   for (const r of rows) {
     for (const f of r.findings) {
       const k = id(r, f);
-      if (!seen.has(k)) seen.set(k, { site: r.site, size: r.size, screen: r.screen, path: r.path, scheme: r.scheme, look: r.look, engine: r.engine, detector: f.detector, sig: f.a?.sig || '', text: (f.a?.text || '').slice(0, 60), detail: String(f.detail).slice(0, 160), picture: r.picture, count: 0 });
+      if (!seen.has(k)) seen.set(k, { site: r.site, size: r.size, screen: r.screen, path: r.path, scheme: r.scheme, look: r.look, engine: r.engine, detector: f.detector, sig: f.a?.sig || '', text: (f.a?.text || '').slice(0, 60), detail: String(f.detail).slice(0, 160), picture: r.picture, ...(r.again ? { again: r.again } : {}), count: 0 });
       seen.get(k).count += 1;
     }
     if (r.failed) seen.set([r.site, r.size, r.screen, 'failed', ''].join('|'), { site: r.site, size: r.size, screen: r.screen, path: r.path, scheme: r.scheme, look: r.look, engine: r.engine, detector: 'failed', sig: '', text: '', detail: r.failed, picture: r.picture, count: 1 });
   }
   for (const k of Object.keys(findings)) {
-    if (!seen.has(k) && here.has(`${k.split('|').slice(0, 3).join('|')}|`)) delete findings[k];
+    const gone = walked(findings[k]) ? days(findings[k].last, day) > WALK_DAYS : here.has(`${k.split('|').slice(0, 3).join('|')}|`);
+    if (!seen.has(k) && gone) delete findings[k];
   }
   for (const [k, row] of seen) {
     const was = findings[k];
-    findings[k] = was ? { ...was, last: day } : { ...row, first: day, last: day, state: looked.has(place(row)) ? 'new' : 'known' };
+    findings[k] = was ? { ...was, last: day } : { ...row, first: day, last: day, state: walked(row) || looked.has(place(row)) ? 'new' : 'known' };
   }
-  return { day, looked: [...new Set([...looked, ...rows.map(place)])].sort(), findings };
+  return { day, looked: [...new Set([...looked, ...rows.filter((r) => !walked(r)).map(place)])].sort(), findings };
 }
 
 export function nightSummary(ledger, rounds) {
@@ -45,7 +51,7 @@ export function nightSummary(ledger, rounds) {
   const fresh = all.filter((f) => f.state === 'new').sort((a, b) => b.first.localeCompare(a.first) || a.site.localeCompare(b.site) || a.screen.localeCompare(b.screen));
   const known = all.filter((f) => f.state === 'known');
   const round = (r) => `${r.site} ${r.size} ${r.scheme}${r.look === 'plain' ? '' : ` ${r.look}`} ${r.engine}`;
-  const command = (f) => `npm run screens -- --site=${f.site} --size=${f.size} --scheme=${f.scheme} --look=${f.look} --engine=${f.engine} --only==${f.screen} --scan --build`;
+  const command = (f) => f.again || `npm run screens -- --site=${f.site} --size=${f.size} --scheme=${f.scheme} --look=${f.look} --engine=${f.engine} --only==${f.screen} --scan --build`;
   const bySite = Object.entries(Object.groupBy(known, (f) => f.site)).map(([site, list]) => `${site} ${list.length}`).join(', ');
   return [
     `Looked at last on ${ledger.day}: ${rounds.map(round).join('; ')}.`, '',

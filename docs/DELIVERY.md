@@ -74,7 +74,8 @@ Measured on real runs. "Before" is six runs of 20 to 22 Dec 2026.
 | One full run | 15.5 to 17.9 min | 11.1 to 12.9 min |
 | Runner time a run | 160 to 167 min | 139 to 154 min |
 | Merge to live, app change | 20.5 min (#463) | 11.2 to 16.3 min over nine releases, half of them under 13.4 (#462, #464, #465, #467 to #471, #473) |
-| Merge to live, files a green pull request tested | the same 20.5 min | 5:28 on 26 Dec 2026 (#541; the release before it, #540, took 14:32) |
+| Merge to live, files a green pull request tested | the same 20.5 min | 3:27 to 5:28 on 26 Dec 2026 (#541, #542, #544; the release before them, #540, took 14:32) |
+| Ready to live, files a green pull request tested | about 35 min | 18:32 on 26 Dec 2026 (#542); the goal is 20 |
 | Merge to live, docs only | 16.6 to 17.2 min | no browser run |
 | Tests an engine | 730 | 730 |
 
