@@ -10,51 +10,18 @@
 // instant repeated daily stays on the same Bangkok time all year.
 // ============================================================
 
-import { recentSessions } from './study-record.js';
+import { bangkokParts, pad, BANGKOK_OFFSET_MIN, DAY_MS } from './usual-study-time.js';
+
+export { usualStudyTime } from './usual-study-time.js';
 
 export const REMINDER_TIMES = Object.freeze(['07:00', '12:00', '18:00', '20:00', '21:00']);
 export const DEFAULT_REMINDER = '20:00';
 const ORIGIN = 'https://vetmock.com';
-const BANGKOK_OFFSET_MIN = 7 * 60;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** "20:00" -> { hour: 20, minute: 0 }; anything else -> null. */
 export function parseTime(value) {
   const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(value ?? ''));
   return m ? { hour: Number(m[1]), minute: Number(m[2]) } : null;
-}
-
-const pad = (n) => String(n).padStart(2, '0');
-const bangkokParts = (ms) => {
-  const d = new Date(ms + BANGKOK_OFFSET_MIN * 60 * 1000);
-  return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), minutes: d.getUTCHours() * 60 + d.getUTCMinutes() };
-};
-
-/**
- * When this student usually starts practising: the median start time of
- * their sessions in the last 14 days, rounded to the half hour, or null with
- * fewer than 3 sessions (two points are not a habit). The clock is a circle:
- * sessions at 23:30 and 00:30 are an hour apart, not eleven, so the day is cut
- * at the widest gap between sessions before taking the median.
- */
-export function usualStudyTime(history, now = Date.now()) {
-  const since = now - 14 * DAY_MS;
-  const starts = recentSessions(history, { limit: 200 })
-    .filter((s) => s.startedAt >= since && s.startedAt <= now)
-    .map((s) => bangkokParts(s.startedAt).minutes)
-    .sort((a, b) => a - b);
-  const n = starts.length;
-  if (n < 3) return null;
-  let cut = 0;
-  let widest = -1;
-  for (let i = 0; i < n; i++) {
-    const gap = (i + 1 < n ? starts[i + 1] : starts[0] + 1440) - starts[i];
-    if (gap > widest) { widest = gap; cut = (i + 1) % n; }
-  }
-  const line = [...starts.slice(cut), ...starts.slice(0, cut).map((v) => v + 1440)];
-  const mid = n % 2 ? line[(n - 1) / 2] : (line[n / 2 - 1] + line[n / 2]) / 2;
-  const half = (Math.round(mid / 30) * 30) % 1440;
-  return `${pad(Math.floor(half / 60))}:${pad(half % 60)}`;
 }
 
 /**

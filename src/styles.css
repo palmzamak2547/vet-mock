@@ -5202,7 +5202,7 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain; /* the whole slide: its title is at its edge */
   background: var(--clr-surface); border-bottom: 1px solid var(--clr-border);
 }
-.vmx-lect-cover .t { padding: 8px 10px 0; font-weight: 700; font-size: 14px; line-height: 1.25; letter-spacing: 0; }
+.vmx-lect-cover .t { padding: 8px 10px 0; font-weight: 700; font-size: 14px; line-height: 1.45; letter-spacing: 0; }
 .vmx-lect-cover .c { padding: 3px 10px 0; font-size: 14px; font-family: var(--vmx-sans); font-variant-numeric: tabular-nums; color: var(--clr-ink-soft); }
 .vmx-lect-cover .s { padding: 2px 10px 10px; font-size: 14px; color: var(--clr-ink-soft); }
 .vmx-lect-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }

@@ -24,6 +24,7 @@ import { useQuestionLanguage } from '../lib/question-language.js';
 import { StemText } from '../components/RichBlocks.jsx';
 import { EMPTY_ART } from '../data/art.js';
 import { artImgFallback } from '../lib/art-fallback.js';
+import { leaveFor } from '../lib/case-entry.js';
 
 // One per page: a remount (leave and rejoin the same room) keeps its list.
 const resolveRoomQuestions = createRaceQuestionCache();
@@ -265,7 +266,7 @@ export default function RaceView({ goHome, setView, user, profile, selectedYear 
         <BackBar onBack={goHome} label="หน้าแรก" />
         <StatePanel kind="error" title="ข้อสอบในเครื่องนี้ไม่ตรงกับห้อง"
           body="โหลดหน้าใหม่แล้วเข้าห้องเดิมอีกครั้ง คำตอบที่ส่งแล้วยังอยู่"
-          actionLabel="โหลดหน้าใหม่" onAction={() => window.location.reload()} />
+          actionLabel="โหลดหน้าใหม่" onAction={() => leaveFor(() => window.location.reload())} />
       </>
     );
   }

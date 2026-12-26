@@ -197,7 +197,7 @@ export default function PhotoSheet({ user, profile, face = null, onProfile, onCl
   const [pick, setPick] = useState(has ? '' : emoji);
   const view = useRef(WHOLE);
   const input = useRef(null);
-  const sheet = useModalFocus({ onClose });
+  const sheet = useModalFocus({ onClose, ownBack: true });
   const grip = useSheetDrag(sheet, onClose);
   // Swiped down or closed while a file was opening: nothing to draw on any more.
   const gone = useRef(false);

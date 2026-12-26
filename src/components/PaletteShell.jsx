@@ -20,6 +20,7 @@
 
 import { createContext, useLayoutEffect, useMemo, useRef } from 'react';
 import { OverPage } from './OverPage.jsx';
+import { openSheet } from '../lib/case-entry.js';
 
 export const PaletteShellContext = createContext(null);
 
@@ -30,6 +31,10 @@ export default function PaletteShell({ onClose, children }) {
     dialogRef,
     setCloser(fn) { closer.current = fn || null; },
   }), []);
+  // Back closes the box from its first frame, while the palette itself is still on its way.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useLayoutEffect(() => openSheet(() => (closer.current || closeRef.current)?.()), []);
   // An on-screen keyboard shrinks what can be seen, not the page. The dialog is sized to what can be
   // seen, so the results end above the keyboard. Pinching in shrinks it too, and is left alone.
   useLayoutEffect(() => {

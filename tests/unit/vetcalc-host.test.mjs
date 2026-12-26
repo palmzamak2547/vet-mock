@@ -27,7 +27,7 @@ test('a failed load is caught, keeps the page, and offers a retry', () => {
   assert.match(host, /const mod = await loadVetCalculator\(\);/);
   // A failed module fetch is memoised by the browser, so the retry is a
   // reload of the document, never a second import() in the same one.
-  assert.match(host, /\} catch \{[\s\S]*?confirmLabel: 'ลองใหม่'[\s\S]*?if \(again && alive\) window\.location\.reload\(\);/);
+  assert.match(host, /\} catch \{[\s\S]*?confirmLabel: 'ลองใหม่'[\s\S]*?if \(again && alive\) leaveFor\(\(\) => window\.location\.reload\(\)\);/);
   assert.match(host, /window\.addEventListener\('vmx-open-vetcalc', load\);/);
   assert.match(host, /if \(!Calculator\) return null;\n  return <Calculator initialOpen \/>;/);
 });

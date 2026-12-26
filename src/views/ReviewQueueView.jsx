@@ -32,6 +32,7 @@ import { thaiError } from '../lib/errors.js';
 import StatePanel from '../components/StatePanel.jsx';
 import { EMPTY_ART } from '../data/art.js';
 import Caution from '../components/Caution.jsx';
+import { leaveFor } from '../lib/case-entry.js';
 
 const FEEDBACK_MIN_CHARS = 10;
 
@@ -142,7 +143,7 @@ export default function ReviewQueueView({ goHome, setView, user }) {
             title="ยังตรวจสอบสิทธิ์ไม่ได้"
             body={queueError}
             actionLabel="ลองอีกครั้ง"
-            onAction={() => window.location.reload()}
+            onAction={() => leaveFor(() => window.location.reload())}
           />
         </>
       );

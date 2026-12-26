@@ -68,9 +68,12 @@ test('a pending Pinboard clear cancels on browser Back and a fresh keyboard conf
   const clear = page.locator('main').getByRole('button', { name: 'ล้างทั้งหมด', exact: true });
   await clear.click();
   await expect(page.getByRole('dialog')).toBeVisible();
+  // Back takes the question away and leaves the page alone; Back again leaves the page.
+  await page.goBack();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/app\/pinboard$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
   // Firefox may restore the back entry from the back-forward cache before the
   // app's popstate handling has finished cancelling the dialog, and a restored
   // snapshot can carry a pending storage write. Both reads below therefore

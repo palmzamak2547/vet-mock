@@ -5,7 +5,7 @@ import { hasTable } from '../../lib/rich-blocks.js';
 import { createHandPolicy } from '../../lib/ink/hand-policy.js';
 import { importFresh } from '../../lib/chunk-error.js';
 import { readCaseMarks, resolveRanges } from '../../lib/case-marks.js';
-import { pushEntry, dropEntry, leaveEntry, ownPop } from '../../lib/case-entry.js';
+import { pushEntry, dropEntry, hearFirst, leaveEntry, ownPop } from '../../lib/case-entry.js';
 
 // Runs `fn` once the browser has rendered once more: an observer reports only after a rendering update, by
 // which time the browser's own scrolling for a popstate is done.
@@ -315,6 +315,7 @@ export default function CasePane({
           hand={handNow()}
           CaseText={CaseText}
           leaveEntry={leaveEntry}
+          hearFirst={hearFirst}
           ownPop={ownPop}
           dropEntry={dropEntry}
           policy={policy}

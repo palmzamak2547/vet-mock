@@ -38,7 +38,7 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 | A picture of a part of an animal, for a question or a page | `node scripts/atlas-figure.mjs --specimen=<id> --parts=<ids> --out=<file>` | Drawn from the Atlas's own geometry; the credit it prints goes beside the picture |
 | A picture to choose and frame | `src/components/PhotoSheet.jsx`, the sums in `src/lib/crop-frame.js` | |
 | A part of the page that may fail to load | `src/components/OptionalFeature.jsx` with `lazyWithRetry` (`src/lib/lazy-retry.js`) | A bare `lazy()` is refused by `tests/unit/lazy-guard.test.mjs` |
-| A question or a notice that needs an answer | `confirmDialog`, `alertDialog` (`src/lib/dialog.js`) | Dialogs of your own use `src/hooks/useModalFocus.js` |
+| A question or a notice that needs an answer | `confirmDialog`, `alertDialog` (`src/lib/dialog.js`) | Dialogs of your own use `src/hooks/useModalFocus.js`: focus, Escape and Back, which closes the top one and leaves the page. A sheet opened with `useBackCloses` passes `ownBack` |
 | A menu that hangs from a button | `src/hooks/useDropdownAnchor.js` | STABILITY.md, section 11 |
 | Settings chosen for the student, with "ปรับเอง" | `src/lib/decide.js`, `src/components/DecideLines.jsx` | [DECIDE-FOR-STUDENT.md](../DECIDE-FOR-STUDENT.md) |
 | The ไทย / EN switch | `src/components/LangSwitch.jsx` | See "Two languages" in [design.md](design.md) |

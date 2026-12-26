@@ -61,6 +61,7 @@ function press(onLine) {
     navigator: { onLine },
     window: { location },
     location,
+    leaveFor: (load) => load(), // no sheet lies over the wiki here (tests/unit/case-entry.test.mjs)
     setRetryNonce: (v) => { calls.nonce.push(typeof v === 'function' ? v(0) : v); },
   });
   handler();

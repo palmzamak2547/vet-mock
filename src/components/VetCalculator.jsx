@@ -298,7 +298,7 @@ export default function VetCalculator({ initialOpen = false } = {}) {
 }
 
 function Sheet({ animal, change, tool, pick, back, close }) {
-  const ref = useModalFocus({ onClose: close });
+  const ref = useModalFocus({ onClose: close, ownBack: true });
   const grip = useSheetDrag(ref, close);
   const current = TOOLS.find((t) => t.id === tool);
   const Page = current?.Page;

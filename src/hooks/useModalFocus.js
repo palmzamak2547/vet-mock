@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
+import { openSheet } from '../lib/case-entry.js';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -59,12 +60,16 @@ function getFocusableElements(container) {
  *
  * The hook deliberately owns behavior only. Views keep their own visual shell,
  * while focus entry, focus trapping, Escape, nested-modal ordering, and focus
- * restoration stay identical across features.
+ * restoration stay identical across features. So does Back, the phone's button and the swipe from the edge: it
+ * closes the dialog and leaves the page under it alone (lib/case-entry.js). `ownBack` is for a sheet that
+ * already stands on a history entry of its own (hooks/useBackCloses.js).
  */
-export function useModalFocus({ active = true, onClose, initialFocusRef, returnFocusRef } = {}) {
+export function useModalFocus({ active = true, onClose, initialFocusRef, returnFocusRef, ownBack = false } = {}) {
   const dialogRef = useRef(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+
+  useLayoutEffect(() => (active && !ownBack ? openSheet(() => closeRef.current?.()) : undefined), [active, ownBack]);
 
   // Keys are listened for from the commit that shows the dialog. A passive
   // effect runs after the browser paints, and WebKit delivered an Escape

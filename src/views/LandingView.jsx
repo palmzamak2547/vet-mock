@@ -32,6 +32,7 @@ import NavIcon, { Way } from '../components/NavIcon.jsx';
 import { EMPTY_ART } from '../data/art.js';
 import { inAppBrowser, externalUrl, APP_NAMES } from '../lib/inapp.js';
 import { setSheetOrigin } from '../hooks/useModalFocus.js';
+import { openSheet } from '../lib/case-entry.js';
 import { motionIsReduced } from '../lib/motion-preferences.js';
 import '../styles-landing.css';
 
@@ -381,6 +382,10 @@ export default function LandingView({
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
   }, [lang, restReady]);
+
+  // Back closes the menu and the sign-in box, and leaves the page alone.
+  useEffect(() => (mobileOpen ? openSheet(closeMobileMenu) : undefined), [closeMobileMenu, mobileOpen]);
+  useEffect(() => (loginOpen ? openSheet(closeLogin) : undefined), [closeLogin, loginOpen]);
 
   // The landing menu is a real modal navigation surface on compact screens.
   // It stays mounted while closed so links remain in the document, then

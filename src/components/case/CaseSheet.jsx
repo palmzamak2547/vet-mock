@@ -31,7 +31,7 @@ export default function CaseSheet({
   canUndo, canRedo, onUndo, onRedo, onClear, toast, onUndoClear, entry = { on: false }, hand,
   // What the sheet shares with the pane comes as props. Importing those files here would make the pane's
   // chunk one that this file imports from, and it could then not be fetched again after a failed download.
-  CaseText, leaveEntry, ownPop, dropEntry,
+  CaseText, leaveEntry, hearFirst, ownPop, dropEntry,
 }) {
   const { attachCaseSurface, readingPlace, placeDelta, Tools: CaseTools, MarkBar, PickBar } = hand;
   const scrollRef = useRef(null);
@@ -54,21 +54,20 @@ export default function CaseSheet({
   const closeRef = useRef(null);
   closeRef.current = () => onClose(here());
   useEffect(() => {
-    const onPop = (e) => {
-      if (!ownPop(entry)) return;
-      e.stopImmediatePropagation();
+    const deaf = hearFirst((e) => {
+      if (!ownPop(entry, e.state)) return false;
       closeRef.current();
-    };
-    window.addEventListener('popstate', onPop, true);
+      return true;
+    });
     return () => {
-      window.removeEventListener('popstate', onPop, true);
+      deaf();
       // Closed from the card (another question, the paper's end), or while its own close is on the way
       // back: the entry goes without the app hearing it, and never twice.
       dropEntry(entry);
     };
-  }, [entry, ownPop, dropEntry]);
+  }, [entry, hearFirst, ownPop, dropEntry]);
   const close = () => { if (!leaveEntry(entry)) closeRef.current(); };
-  const dialogRef = useModalFocus({ active: true, onClose: close, initialFocusRef: backRef });
+  const dialogRef = useModalFocus({ active: true, onClose: close, initialFocusRef: backRef, ownBack: true });
 
   // Open at the pane's character; keep it on top through a rotation or a resize.
   const settle = () => {
