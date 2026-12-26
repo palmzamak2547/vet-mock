@@ -6,25 +6,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { QB, loadQB } from '../../src/data/questions.js';
-import UI_EN from '../../src/data/ui-en.js';
 import { FILES, coursesWithEnglish, englishOf, loadEnglish, matchLabel } from '../../src/lib/question-language.js';
 import { getShuffledOptions } from '../../src/lib/option-shuffle.js';
 import { otherOptionsFold } from '../../src/lib/explain-fold.js';
-import { humanSource } from '../../src/lib/source-label.js';
-import { readableSource, sourceLineAfterAnswer } from '../../src/lib/source-line.js';
-import { compileDictionary, translateString } from '../../src/lib/ui-translate.js';
-import { THAI, faults, sourceHash, thaiFields } from '../../scripts/lib/question-en.mjs';
+import { readableSource } from '../../src/lib/source-line.js';
+import { thaiSourceLines } from '../../scripts/lib/question-en-sources.mjs';
+import { THAI, faults, sourceHash, stillThai, thaiFields } from '../../scripts/lib/question-en.mjs';
 
-/** Written before the explanations were: stem and options only. */
-const STEMS_ONLY = ['zoonoses'];
 /** The Thai of these came out of a scanned paper as broken letters, so there is nothing to write their English from. */
 const UNREADABLE = new Set([8044, 8049]);
 
 await loadQB();
 const folder = new URL('../../src/data/question-en/', import.meta.url);
 const courses = readdirSync(folder).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3)).sort();
-const WHOLE = courses.filter((c) => !STEMS_ONLY.includes(c));
 const sources = JSON.parse(readFileSync(new URL('sources.json', folder), 'utf8'));
+/** A course on its way: the questions still in Thai alone, by id, written by scripts/question-en.mjs when it saves. */
+const waiting = JSON.parse(readFileSync(new URL('waiting.json', folder), 'utf8'));
 const english = Object.fromEntries(await Promise.all(courses.map(async (c) => [c, (await import(new URL(`${c}.js`, folder))).default])));
 const bank = (course) => QB.filter((q) => q.subject === course);
 await loadEnglish(courses.map((subject) => ({ subject })));
@@ -35,17 +32,25 @@ test('every file of English questions is one the app can fetch, and no other is 
   assert.deepEqual(coursesWithEnglish(QB).sort(), courses);
 });
 
-for (const course of WHOLE) {
+test('a question waits for its English only while it has none', () => {
+  for (const [course, ids] of Object.entries(waiting)) {
+    assert.ok(courses.includes(course), `${course}: no such course`);
+    assert.deepEqual(ids, stillThai(bank(course), english[course]), `${course}: node scripts/question-en.mjs writes this list when it saves`);
+  }
+});
+
+for (const course of courses) {
   test(`${course}: every question that holds Thai has all of it in English`, () => {
-    const thai = bank(course).filter((q) => thaiFields(q).length && !UNREADABLE.has(q.id));
-    assert.ok(thai.length > 0);
+    const thai = bank(course).filter((q) => thaiFields(q).length && !UNREADABLE.has(q.id) && !waiting[course]?.includes(q.id));
+    assert.ok(thai.length + (waiting[course]?.length || 0) > 0);
     const wrong = thai.flatMap((q) => faults(q, english[course][q.id]).map((f) => `${q.id} ${f}`));
     assert.deepEqual(wrong, []);
-    assert.deepEqual(Object.keys(english[course]).filter((id) => !thai.some((q) => String(q.id) === id)), [], 'an English version of a question that is not there');
+    const there = new Set(bank(course).filter((q) => thaiFields(q).length).map((q) => String(q.id)));
+    assert.deepEqual(Object.keys(english[course]).filter((id) => !there.has(id)), [], 'an English version of a question that is not there');
   });
 
   test(`${course}: the English was written from the Thai that is in the bank today`, () => {
-    const old = bank(course).filter((q) => english[course][q.id] && sources[course][q.id] !== sourceHash(q)).map((q) => q.id);
+    const old = bank(course).filter((q) => english[course][q.id] && !waiting[course]?.includes(q.id) && sources[course][q.id] !== sourceHash(q)).map((q) => q.id);
     assert.deepEqual(old, [], 'the Thai of these changed: write their English again (node scripts/question-en.mjs)');
   });
 
@@ -55,9 +60,8 @@ for (const course of WHOLE) {
   });
 
   test(`${course}: where a question comes from reads in English too`, () => {
-    const dict = compileDictionary(UI_EN);
-    const lines = new Set(bank(course).flatMap((q) => [sourceLineAfterAnswer(q), q.source && readableSource(humanSource(q.source))]).filter(Boolean));
-    assert.deepEqual([...lines].filter((l) => THAI.test(translateString(l, dict) ?? l)), []);
+    const read = bank(course).filter((q) => !waiting[course]?.includes(q.id));
+    assert.deepEqual(thaiSourceLines(read), [], 'give these their English in src/data/ui-en.js');
   });
 }
 
