@@ -50,6 +50,15 @@ const median = (values) => {
   return v.length ? v[Math.floor(v.length / 2)] : 1;
 };
 
+/** What a spec file costs on its slowest engine, as a runner feels it: Chromium's projects run two files at a time. */
+export function specSeconds(weights = JSON.parse(fs.readFileSync(WEIGHTS, 'utf8'))) {
+  const part = (p) => (ENGINES.chromium.includes(p) ? 0.5 : 1);
+  return (file) => ({
+    measured: Object.values(weights).some((w) => file in w),
+    seconds: Math.max(...Object.entries(weights).map(([p, w]) => part(p) * (w[file] ?? median(Object.values(w))))),
+  });
+}
+
 /** Longest file first, each to the runner with the least so far. Same input, same answer, on every runner. */
 export function packShards({ engine, count, files, weights, reserve = engine === 'chromium' ? CONNECTED_SECONDS : 0 }) {
   const projects = ENGINES[engine];
