@@ -1,6 +1,6 @@
-// คลังภาพแล็บ: pictures of the microscope, named and hung on three shelves: the tissues by organ and the microbes by
-// kind, both out of our own slides, and the lesions out of openly licensed papers. The names, what to look for and the
-// slide or the paper of every picture are in src/data/tissues.js, src/data/microbes.js and src/data/lesions.js.
+// คลังภาพแล็บ: pictures of the microscope, named and hung on shelves: the tissues by organ and the microbes by kind, both
+// out of our own slides, the lesions out of openly licensed papers, and whole organs out of a museum of anatomy. The
+// names, what to look for and the source of every picture are in the file of each shelf (SHELVES in src/lib/tissues.js).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { askable, countOf, findTissues, itemOf, noteOf, rowOf, shelfOf, SHELVES, thumbSrc } from '../lib/tissues.js';
 import { sectionId } from '../lib/vetwiki/schema.js';
@@ -23,7 +23,7 @@ function Tile({ tissue, english, known, onOpen }) {
   return (
     <li>
       <button type="button" onClick={() => onOpen(tissue.id)}>
-        <span className="vmx-tis-frame"><img src={thumbSrc(tissue.pictures[0])} alt="" width="300" height="225" loading="lazy" decoding="async" /></span>
+        <span className="vmx-tis-frame"><img src={thumbSrc(tissue.pictures[0])} style={{ objectPosition: tissue.pictures[0].focus }} alt="" width="300" height="225" loading="lazy" decoding="async" /></span>
         {tissue.pictures.length > 1 && <span className="vmx-tis-many" role="img" aria-label={`${tissue.pictures.length} ภาพ`}>{tissue.pictures.length}</span>}
         {known && <span className="vmx-tis-known" role="img" aria-label="ทายถูกแล้ว"><NavIcon name="check" size={16} /></span>}
         {english ? <strong lang="en">{tissue.en}</strong> : <strong>{tissue.th}</strong>}
@@ -89,7 +89,7 @@ export default function TissuesView({ goHome, onOpenNotes }) {
       <header className="vmx-tis-head">
         <div>
           <h1>คลังภาพแล็บ</h1>
-          <p>{shelf.papers ? 'ภาพจริงจากงานวิจัยทางสัตวแพทย์' : 'ภาพจริงจากสไลด์ที่ใช้เรียน'}</p>
+          <p>{shelf.from}</p>
         </div>
         <button type="button" className="vmx-tis-play" onClick={drill.show}>
           <RingMeter value={asked.length ? (learned / asked.length) * 100 : 0} size={52} stroke={6}><NavIcon name="target" size={22} /></RingMeter>

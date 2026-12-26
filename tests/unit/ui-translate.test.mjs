@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileDictionary, translateString } from '../../src/lib/ui-translate.js';
 import UI_EN from '../../src/data/ui-en.js';
+import { FEATURES } from '../../src/lib/feature-registry.js';
 import * as SCHEDULE from '../../src/data/schedule.js';
 import { TERM_LABEL } from '../../src/lib/exam-countdown.js';
 import { EXAM_SCOPE_LABEL } from '../../src/lib/exam-scope.js';
@@ -290,6 +291,15 @@ test('the dictionary itself: no Thai outside quotation marks, every placeholder 
 
 // A group, a notebook or a search is the student's own words. Read like any other part of a line, a group named
 // "สรุป หัวใจ" came back as "Summary หัวใจ", and the box that asks for the exact name showed another one.
+// Shown on the tools of Home, in the menu and in the search box. 5.382.0 was first written with a new hint for the
+// picture library and the old one in the dictionary: English went back to Thai there.
+test('every feature has its name and its hint in English', () => {
+  const thai = /[\u0E00-\u0E7F]/, english = compileDictionary(UI_EN);
+  for (const feature of FEATURES) for (const words of [feature.label, feature.hint]) {
+    if (thai.test(words || '')) assert.doesNotMatch(translateString(words, english) || words, thai, feature.id);
+  }
+});
+
 test("a person's own words stay as they were written", () => {
   const real = compileDictionary(UI_EN);
   for (const own of ['สรุป หัวใจ', 'ข้อสอบ', 'กลุ่มติว 86', 'วันนี้']) {

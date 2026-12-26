@@ -189,8 +189,8 @@ export const FEATURES = [
   {
     id: 'tissues', category: 'learn',
     label: 'คลังภาพแล็บ', labelEn: 'Lab pictures', icon: '🔬',
-    hint: 'ภาพเนื้อเยื่อ เชื้อ ปรสิต และผลทดสอบ พร้อมจุดสังเกตและเกมทายชื่อ',
-    kw: 'คลังภาพเนื้อเยื่อ microbiology parasitology จุลชีววิทยา ปรสิต แบคทีเรีย เชื้อรา ไวรัส โปรโตซัว bacteria fungi virus protozoa parasite gram stain biochemical test colony histology histo เนื้อเยื่อ จุลกายวิภาค สไลด์ slide กล้องจุลทรรศน์ microscope ภาพ รูป epithelium ทายชื่อ',
+    hint: 'ภาพเนื้อเยื่อ เชื้อ รอยโรค และอวัยวะจริง พร้อมจุดสังเกตและเกมทายชื่อ',
+    kw: 'คลังภาพเนื้อเยื่อ microbiology parasitology จุลชีววิทยา ปรสิต แบคทีเรีย เชื้อรา ไวรัส โปรโตซัว bacteria fungi virus protozoa parasite gram stain biochemical test colony histology histo เนื้อเยื่อ จุลกายวิภาค สไลด์ slide กล้องจุลทรรศน์ microscope ภาพ รูป epithelium ทายชื่อ pathology รอยโรค อวัยวะจริง specimen',
     invoke: { kind: 'view', view: 'tissues' },
   },
   {

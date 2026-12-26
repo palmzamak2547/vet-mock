@@ -1,4 +1,4 @@
-// The picture library at /app/tissues, its three shelves, its naming round, and the slide pictures under the notes that lead to it.
+// The picture library at /app/tissues, its four shelves, its naming round, and the slide pictures under the notes that lead to it.
 import { test, expect } from './fixtures.js';
 
 const student = async (page) => page.addInitScript(() => {
@@ -31,14 +31,16 @@ test('a system, a tissue, its pictures; Back closes the picture and keeps the sy
 test('the second shelf: its own groups, its own round, and an address that opens on it', async ({ page }) => {
   await page.goto('/app/tissues');
   const shelves = page.getByRole('group', { name: 'เลือกชั้นภาพ' }).getByRole('button');
-  await expect(shelves).toHaveCount(3);
-  // The pictures of a shelf stay inside its door on the smallest phone.
+  await expect(shelves).toHaveCount(4);
+  // On a phone a door shows one picture beside its name, from 760 px three over it, always inside the door.
   const { width, height } = page.viewportSize();
-  await page.setViewportSize({ width: 320, height: 568 });
-  await expect.poll(() => shelves.evaluateAll((doors) => doors.every((door) => {
-    const box = door.getBoundingClientRect(), all = [...door.querySelectorAll('img')].map((img) => img.getBoundingClientRect());
-    return all.length === 3 && all.every((img) => img.width > 30 && img.left >= box.left && img.right <= box.right);
-  }))).toBe(true);
+  for (const [size, pictures] of [[{ width: 320, height: 568 }, 1], [{ width: 820, height: 1180 }, 3]]) {
+    await page.setViewportSize(size);
+    await expect.poll(() => shelves.evaluateAll((doors, many) => doors.every((door) => {
+      const box = door.getBoundingClientRect(), seen = [...door.querySelectorAll('img')].map((img) => img.getBoundingClientRect()).filter((img) => img.width);
+      return seen.length === many && seen.every((img) => img.width > 30 && img.left >= box.left && img.right <= box.right);
+    }), pictures), `${size.width}`).toBe(true);
+  }
   await page.setViewportSize({ width, height });
   await shelves.nth(1).click();
   await expect(shelves.nth(1)).toHaveAttribute('aria-pressed', 'true');
@@ -68,7 +70,7 @@ test('the third shelf: a lesion says whose tissue it is, what its marks mean and
   const { width, height } = page.viewportSize();
   for (const size of [{ width: 1133, height: 687 }, { width: 820, height: 1180 }, { width: 480, height: 960 }]) {
     await page.setViewportSize(size);
-    await expect.poll(() => shelves.locator('img').evaluateAll((all) => all.every((img) => { const { width: w, height: h } = img.getBoundingClientRect(); return w > 30 && Math.abs(w - h) < 1; })), `${size.width}`).toBe(true);
+    await expect.poll(() => shelves.locator('img').evaluateAll((all) => all.filter((img) => img.offsetWidth).every((img) => { const { width: w, height: h } = img.getBoundingClientRect(); return w > 30 && Math.abs(w - h) < 1; })), `${size.width}`).toBe(true);
   }
   await page.setViewportSize({ width, height });
   await page.getByPlaceholder('ค้นชื่อหรือคำที่จำได้').fill('แมว');
@@ -92,6 +94,41 @@ test('the third shelf: a lesion says whose tissue it is, what its marks mean and
   await page.locator('.vmx-tis-wall').getByRole('button', { name: /Mast cell tumour/ }).click();
   await expect(large(page)).toBeVisible();
   await expect(page.getByRole('button', { name: 'อ่านในสรุป' })).toHaveCount(0);
+});
+
+test('the fourth shelf: a real organ says whose it is, how it was prepared and which museum keeps it', async ({ page }) => {
+  await page.goto('/app/tissues');
+  const shelves = page.getByRole('group', { name: 'เลือกชั้นภาพ' }).getByRole('button');
+  await shelves.nth(3).click();
+  await expect(page.getByText('ชิ้นส่วนจริงจากพิพิธภัณฑ์กายวิภาคสัตว์ FMVZ USP')).toBeVisible();
+  await page.getByRole('button', { name: 'หัวและขา', exact: true }).click();
+  await page.locator('.vmx-tis-wall').getByRole('button', { name: /ข้อขาหลังม้าผ่ากลาง/ }).click();
+  await expect(large(page)).toBeVisible();
+  await expect(room(page).locator('.vmx-pic-facts')).toContainText('ม้า');
+  await expect(room(page).locator('.vmx-pic-facts')).toContainText('ดองฟอร์มาลิน');
+  const source = room(page).locator('.vmx-pic-source');
+  await expect(source.locator('a').first()).toHaveAttribute('href', /^https:\/\/commons\.wikimedia\.org\/wiki\/File:Equine_tarsal/);
+  await expect(source).toContainText('Museum of Veterinary Anatomy FMVZ USP');
+  await expect(source).toContainText('CC BY-SA 4.0');
+  await page.goBack();
+  // The small pictures of an organ stand in even rows, none alone on the last one.
+  await page.getByRole('button', { name: 'หัวใจ', exact: true }).click();
+  await page.locator('.vmx-tis-wall button').first().click();
+  const small = room(page).locator('.vmx-pic-strip button');
+  await expect(small).toHaveCount(7);
+  const rows = await small.evaluateAll((all) => Object.values(all.reduce((by, one) => { const y = Math.round(one.getBoundingClientRect().top); by[y] = (by[y] || 0) + 1; return by; }, {})));
+  expect(Math.max(...rows) - Math.min(...rows)).toBeLessThan(2);
+});
+
+test('on the narrowest phone the name of a shelf breaks between its words, in English too', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('vmx-lang', '"en"'));
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/app/tissues');
+  const names = page.locator('.vmx-tis-shelves strong');
+  await expect(names.last()).toHaveText('Specimens');
+  // A name of one word stands on one line, one of three on no more than two.
+  const lines = await names.evaluateAll((all) => all.map((name) => { const words = document.createRange(); words.selectNodeContents(name); return new Set([...words.getClientRects()].map((line) => Math.round(line.top))).size; }));
+  expect(lines).toEqual([1, 2, 1, 1]);
 });
 
 test('a picture under the parasitology notes says what it is and leads to its shelf', async ({ page }) => {

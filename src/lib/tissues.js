@@ -1,18 +1,21 @@
 // What the picture library, its naming round and the pictures under the notes ask of src/data/tissues.js,
-// src/data/microbes.js and src/data/lesions.js. Plain sums over the data, so scripts and tests read the same answers.
+// src/data/microbes.js, src/data/lesions.js and src/data/specimens.js. Plain sums over the data, so scripts and tests read the same answers.
 import { GROUPS, NOT_TOGETHER, TISSUES } from '../data/tissues.js';
 import { MICROBE_GROUPS, MICROBES, MICROBES_APART } from '../data/microbes.js';
-import { LESION_GROUPS, LESIONS, LESIONS_APART, sourceOf } from '../data/lesions.js';
+import { LESION_GROUPS, LESIONS, LESIONS_APART, sourceOf as paperOf } from '../data/lesions.js';
+import { MUSEUM, SPECIMEN_GROUPS, SPECIMENS, SPECIMENS_APART } from '../data/specimens.js';
 import { slideImageSize } from '../data/slide-image-sizes.generated.js';
 
-// A lesion's picture as the room shows it: with its animal and the paper it comes from.
-const PAPER_ROWS = LESIONS.map((row) => ({ ...row, pictures: row.pictures.map((picture) => ({ animal: row.animal, ...picture, source: sourceOf(picture) })) }));
+// A picture from outside as the room shows it: with its animal and where it comes from.
+const sourced = (rows, sourceOf) => rows.map((row) => ({ ...row, pictures: row.pictures.map((picture) => ({ animal: row.animal, ...picture, source: sourceOf(picture) })) }));
 
-/** The shelves of the library. A new one needs its rows, its groups and a line here; `cover`: three rows for its door; `papers`: its pictures come out of published papers, not out of our slides. */
+const SLIDES = 'ภาพจริงจากสไลด์ที่ใช้เรียน';
+/** The shelves of the library. A new one needs its rows, its groups and a line here; `cover`: three rows for its door; `from`: where its pictures come from; `outside`: not out of our own slides, so a row may have no note. */
 export const SHELVES = [
-  { id: 'tissues', th: 'เนื้อเยื่อ', en: 'Tissues', groups: GROUPS, rows: TISSUES, cover: ['liver', 'cerebellum', 'thick-skin'] },
-  { id: 'microbes', th: 'เชื้อและปรสิต', en: 'Microbes and parasites', groups: MICROBE_GROUPS, rows: MICROBES, cover: ['trypanosoma', 'aspergillus', 'citrate'] },
-  { id: 'lesions', th: 'พยาธิวิทยา', en: 'Pathology', groups: LESION_GROUPS, rows: PAPER_ROWS, cover: ['papilloma', 'tuberculosis', 'toxoplasma-brain'], papers: true },
+  { id: 'tissues', th: 'เนื้อเยื่อ', en: 'Tissues', groups: GROUPS, rows: TISSUES, cover: ['liver', 'cerebellum', 'thick-skin'], from: SLIDES },
+  { id: 'microbes', th: 'เชื้อและปรสิต', en: 'Microbes and parasites', groups: MICROBE_GROUPS, rows: MICROBES, cover: ['trypanosoma', 'aspergillus', 'citrate'], from: SLIDES },
+  { id: 'lesions', th: 'พยาธิวิทยา', en: 'Pathology', groups: LESION_GROUPS, rows: sourced(LESIONS, paperOf), cover: ['papilloma', 'tuberculosis', 'toxoplasma-brain'], from: 'ภาพจริงจากงานวิจัยทางสัตวแพทย์', outside: true },
+  { id: 'specimens', th: 'อวัยวะจริง', en: 'Specimens', groups: SPECIMEN_GROUPS, rows: sourced(SPECIMENS, ({ file }) => ({ ...MUSEUM, file })), cover: ['real-heart', 'real-brain-slices', 'real-lungs-cast'], from: 'ชิ้นส่วนจริงจากพิพิธภัณฑ์กายวิภาคสัตว์ FMVZ USP', outside: true },
 ];
 export const ROWS = SHELVES.flatMap((shelf) => shelf.rows);
 const SHELF_OF = new Map(SHELVES.flatMap((shelf) => shelf.rows.map((row) => [row.id, shelf])));
@@ -22,14 +25,14 @@ export const countOf = ({ rows }) => rows.reduce((sum, row) => sum + row.picture
 // The histology rows name a deck without its course ("epithelium"), the others in full ("parasit-1--lect-8").
 const courseOf = (deck) => (deck.includes('--') ? `vet-${deck.split('--')[0]}` : 'vet-histo');
 const topicOf = (deck) => (deck.includes('--') ? deck : `histo--${deck}`);
-export const pictureSrc = ({ at }) => (at.startsWith('lesions/') ? `/figures/${at}.webp` : `/figures/${courseOf(at)}/${topicOf(at)}.webp`);
+export const pictureSrc = ({ at }) => (/^(?:lesions|specimens)\//.test(at) ? `/figures/${at}.webp` : `/figures/${courseOf(at)}/${topicOf(at)}.webp`);
 export const thumbSrc = ({ at }) => `/figures/tissues/${at.replace('/', '-')}.webp`;
 /** A picture as the room and the round draw it. */
 export function itemOf(picture) {
   const src = pictureSrc(picture), [width, height] = picture.size || slideImageSize(src) || [1400, 730];
   return { src, thumb: thumbSrc(picture), width, height, picture };
 }
-/** Where the words about a picture stand: { subject, topic, heading }, or null for a lesion no note tells of. */
+/** Where the words about a picture stand: { subject, topic, heading }, or null for a row no note tells of. */
 export const noteOf = (tissue, picture) => {
   if (tissue.read) { const [subject, topic, heading] = tissue.read; return { subject, topic, heading }; }
   if (!tissue.note) return null;
@@ -50,7 +53,7 @@ export const rowOf = (tissues) => tissues.flatMap((tissue) => tissue.pictures.ma
 export const canAsk = (picture) => !picture.named && !picture.hard;
 export const askable = (group = 'all', shelf = SHELVES[0]) => shelf.rows.filter((tissue) => (group === 'all' || tissue.group === group) && tissue.pictures.some(canAsk));
 
-const APART = new Set([...NOT_TOGETHER, ...MICROBES_APART, ...LESIONS_APART].flatMap(([a, b]) => [`${a} ${b}`, `${b} ${a}`]));
+const APART = new Set([...NOT_TOGETHER, ...MICROBES_APART, ...LESIONS_APART, ...SPECIMENS_APART].flatMap(([a, b]) => [`${a} ${b}`, `${b} ${a}`]));
 /** The names that may stand beside `id`: its own group first, then the rest of its shelf, never one that would also be right. */
 export function rivals(id, random = Math.random) {
   const { rows } = shelfOf(id), own = rows.find((tissue) => tissue.id === id);

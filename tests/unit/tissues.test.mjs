@@ -1,4 +1,4 @@
-// The picture library (src/data/tissues.js, src/data/microbes.js, src/data/lesions.js): every picture there, small and large, named once, standing under words of
+// The picture library (src/data/tissues.js, microbes.js, lesions.js and specimens.js): every picture there, small and large, named once, standing under words of
 // the notes that are about it, and a naming round that never offers two right names.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,8 +7,11 @@ import path from 'node:path';
 import { NOT_TOGETHER, TISSUES } from '../../src/data/tissues.js';
 import { MICROBES, MICROBES_APART } from '../../src/data/microbes.js';
 import { LESIONS, LESIONS_APART, PAPERS } from '../../src/data/lesions.js';
+import { SPECIMENS, SPECIMENS_APART } from '../../src/data/specimens.js';
 import { loadNotesSubject } from '../../src/data/note-corpus.js';
 import { LICENCES, sourceUrl } from '../../src/lib/paper-source.js';
+import { PHOTOS } from '../../src/data/atlas-tints.js';
+import { VISIBLE_DOG } from '../../src/data/atlas-visible-dog.js';
 import sharp from 'sharp';
 import { SLIDE_IMAGES } from '../../src/data/slide-images.generated.js';
 import { slideImageSize } from '../../src/data/slide-image-sizes.generated.js';
@@ -55,7 +58,7 @@ test('every tissue has a system, both names and what to look for', () => {
 
 test('every tissue leads to a heading the notes have', () => {
   for (const { tissue, picture } of pictures) {
-    if (shelfOf(tissue.id).papers) continue;
+    if (shelfOf(tissue.id).outside) continue;
     const { subject, topic, heading } = noteOf(tissue, picture);
     assert.ok(NOTES[topic]?.sections.some((section) => section.heading === heading), `${tissue.id}: ${topic}, ${heading}`);
     assert.ok(pictureSrc(picture).startsWith(`/figures/${subject}/`), `${tissue.id}: a picture of another course`);
@@ -80,9 +83,23 @@ test('a lesion comes out of a paper that says so, and its file is named after it
   assert.deepEqual([...used].sort(), Object.keys(PAPERS).sort(), 'a paper nothing came out of');
 });
 
-test('a lesion the notes tell of leads there, and the others offer no door', async () => {
-  const told = LESIONS.filter(({ read }) => read);
-  assert.ok(told.length >= 10);
+test('a specimen names its file at the museum, and its picture is the size the row says', async () => {
+  const cut = SPECIMENS.flatMap((specimen) => specimen.pictures);
+  assert.deepEqual(fs.readdirSync('public/figures/specimens').sort(), cut.map(({ at }) => `${path.basename(at)}.webp`).sort(), 'every file of the folder is a picture of the shelf');
+  assert.equal(new Set(cut.map(({ file }) => file)).size, cut.length, 'one photograph, one picture');
+  for (const { tissue, picture } of rowOf(shelfOf('real-heart').rows)) {
+    const { source, at, size } = picture;
+    assert.ok(source.by && source.place && LICENCES[source.licence], at);
+    assert.match(sourceUrl(source), /^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^ ]+\.jpe?g$/, at);
+    const { width, height } = await sharp(onDisk(pictureSrc(picture))).metadata();
+    assert.deepEqual([width, height], size, at);
+    for (const words of [picture.animal, picture.made, picture.mark]) if (words || words === picture.made) assert.ok(words.th && words.en && !/[\u0e00-\u0e7f]/.test(words.en), `${tissue.id} ${at}`);
+  }
+});
+
+test('a row from outside that the notes tell of leads there, and the others offer no door', async () => {
+  const told = [...LESIONS, ...SPECIMENS].filter(({ read }) => read);
+  assert.ok(told.length >= 18);
   for (const lesion of told) {
     const [subject, topic, heading] = lesion.read;
     assert.deepEqual(noteOf(lesion, lesion.pictures[0]), { subject, topic, heading });
@@ -115,7 +132,7 @@ test('the lab photographs of the crop table are cut to the slide', async () => {
 });
 
 test('the naming round: no printed name, three rivals that are wrong, the own system first', () => {
-  const pairs = [...NOT_TOGETHER, ...MICROBES_APART, ...LESIONS_APART];
+  const pairs = [...NOT_TOGETHER, ...MICROBES_APART, ...LESIONS_APART, ...SPECIMENS_APART];
   const apart = new Set(pairs.flatMap(([a, b]) => [`${a} ${b}`, `${b} ${a}`]));
   for (const [a, b] of pairs) assert.ok(tissueIds.has(a) && tissueIds.has(b), `${a} ${b}`);
   for (const shelf of SHELVES) for (const tissue of askable('all', shelf)) {
@@ -155,7 +172,14 @@ test('the search finds a tissue by its Thai name, its English name and its slide
 
 test('a shelf is long enough for a round, and every group of it can be read about', () => {
   assert.ok(countOf(SHELVES[0]) >= 350 && countOf(SHELVES[1]) >= 140);
-  for (const shelf of SHELVES) assert.ok(askable('all', shelf).length >= (shelf.papers ? 28 : 40), shelf.id);
+  for (const shelf of SHELVES) assert.ok(askable('all', shelf).length >= ({ lesions: 28, specimens: 20 }[shelf.id] || 40), shelf.id);
+});
+
+test('an organ of the Atlas opens photographs the library has', () => {
+  for (const [part, id] of Object.entries(PHOTOS)) {
+    assert.ok(VISIBLE_DOG.parts.some((one) => one.id === part), part);
+    assert.equal(shelfOf(`real-${id}`)?.id, 'specimens', part);
+  }
 });
 
 test('the numbers written on the doors are the numbers inside', () => {

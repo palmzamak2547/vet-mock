@@ -23,6 +23,7 @@ test('whole-body default opens and keeps source organs through layer and quality
   await expect(page.getByText('31 / 32 ชิ้นที่แสดง', { exact: true })).toBeVisible();
   await page.getByRole('searchbox', { name: 'ค้นหาโครงสร้าง', exact: true }).fill('Right kidney');
   await page.getByRole('button', { name: 'เลือก Right kidney', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'ดูภาพจริง', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'ดูเฉพาะชิ้นนี้', exact: true }).click();
   await expect(page.getByText('1 / 32 ชิ้นที่แสดง', { exact: true })).toBeVisible();
   await openLook(page);
@@ -33,3 +34,32 @@ test('whole-body default opens and keeps source organs through layer and quality
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+// A link opens the Atlas as a page of its own (src/atlas-main.jsx), the app opens it as a view: two ways to the library.
+for (const way of ['by its link', 'inside the app']) {
+  test(`an organ of the model opened ${way} leads to its photograph, and Back to the same organ again`, async ({ page }) => {
+    const atlas = '/app/atlas#specimen=canine-visible-ajou&part=heart';
+    if (way === 'by its link') await page.goto(atlas);
+    else {
+      await page.goto('/app/tissues');
+      await page.locator('#main h1').click();
+      await page.evaluate((path) => window.dispatchEvent(new CustomEvent('vmx-open-library', { detail: { view: 'atlas', path } })), atlas);
+    }
+    await expect(page.locator('[data-atlas-state]')).toHaveAttribute('data-atlas-state', 'ready', { timeout: 45000 });
+    await page.getByRole('button', { name: 'ดูภาพจริง', exact: true }).click();
+    await expect(page.getByRole('dialog')).toHaveAccessibleName('หัวใจ');
+    await expect(page.locator('.vmx-pic-layer img[data-ready]')).toBeVisible();
+    await page.getByRole('dialog').getByRole('button', { name: 'ภาพถัดไป' }).click();
+    await page.goBack();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.locator('#main h1').click();
+    await page.goBack();
+    await expect(page).toHaveURL(/part=heart/);
+    await expect(page.getByRole('heading', { name: 'Heart', exact: true })).toBeVisible();
+    // A part the library has no photograph of offers none.
+    await openParts(page);
+    await page.getByRole('searchbox', { name: 'ค้นหาโครงสร้าง', exact: true }).fill('Stomach');
+    await page.getByRole('button', { name: 'เลือก Stomach', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'ดูภาพจริง', exact: true })).toHaveCount(0);
+  });
+}
