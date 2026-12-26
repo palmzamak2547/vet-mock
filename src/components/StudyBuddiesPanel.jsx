@@ -3,7 +3,7 @@
 // ============================================================
 // Reads the realtime presence map produced by useStudyBuddies. Renders
 // a compact card on HomeView grouping buddies by current subject so
-// you can see "🩺 5 คนเรียน COM IV อยู่" + click to jump there.
+// you can see "5 คนเรียน COM IV อยู่" + click to jump there.
 //
 // Self is hidden from the list (we know we're online). Empty list (no
 // other buddies online) is hidden completely — no point showing an
@@ -13,6 +13,7 @@
 import { shownName, shownPicture } from '../lib/public-display.js';
 import { useMemo } from 'react';
 import { SUBJECTS } from '../data/curriculum.js';
+import CourseMark from './CourseMark.jsx';
 
 // Names come from the server's profile of each account (useStudyBuddies
 // asks buddy_profiles); a classmate it does not name is counted, not named.
@@ -83,14 +84,14 @@ export default function StudyBuddiesPanel({ buddies = {}, selfUserId, onJumpToSu
               }}
               title={idle ? 'ออนไลน์ (ยังไม่เลือกวิชา)' : `ไปยัง ${m.name}`}
             >
-              <span style={{ fontSize: 18 }}>{m?.icon || '💤'}</span>
+              {m && <CourseMark subjectId={g.subjectId} size={28} />}
               <span style={{ flex: 1, fontSize: 14 }}>
                 <strong>{m?.name || 'ยังไม่เลือกวิชา'}</strong>
                 <span style={{ marginLeft: 8, color: 'var(--clr-ink-soft)' }}>
                   <span>{g.list.length} คน</span> <span translate="no">{names}</span> <span>{more}</span>
                 </span>
               </span>
-              {!idle && <span style={{ fontSize: 11, color: 'var(--clr-ink-soft)' }}>→</span>}
+              {!idle && <span className="vmx-turn" aria-hidden="true" />}
             </button>
           );
         })}

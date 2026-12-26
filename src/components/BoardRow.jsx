@@ -2,7 +2,6 @@ import { shownName, nameWords } from '../lib/public-display.js';
 import MemberFace from './MemberFace.jsx';
 import { SUBJECTS } from '../data/questions.js';
 
-const MEDALS = ['🥇', '🥈', '🥉'];
 const pctColor = (pct) => (pct >= 80 ? 'var(--clr-right-text)' : pct >= 60 ? 'var(--clr-part-text)' : 'var(--clr-rose-text)');
 
 /** What a row was: "สอบ, COM V", "ฝึก, ทุกวิชา", or the mode alone when its subject has left the list. */
@@ -21,7 +20,7 @@ export default function BoardRow({ row, index, mine = false }) {
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <div style={{ width: 44, height: 44, borderRadius: '50%', background: top ? 'var(--clr-gold)' : 'var(--clr-surface-2)', color: top ? 'var(--clr-surface)' : 'var(--clr-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--vmx-display)', fontWeight: 700, fontSize: 20, flexShrink: 0 }}>
-          {MEDALS[index] || index + 1}
+          {index + 1}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--vmx-display)', fontWeight: 600, fontSize: 17, lineHeight: 1.4 }}>

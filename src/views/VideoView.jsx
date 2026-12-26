@@ -713,11 +713,8 @@ export default function VideoView({ goHome, initialSubject = null, selectedYear 
                     onClick={() => chooseFilter(s.id)}
                     title={`${count} ชุดวิดีโอ`}
                   >
-                    {/* .vmx-chip is inline-flex, which drops the space
-                        before the count ('ระบาดวิทยา2'); the margin puts
-                        the gap back. No opacity: a dimmed count falls
-                        below AA contrast. */}
-                    {s.name} <span style={{ marginLeft: 6, fontSize: 14 }}>{count}</span>
+                    {/* No opacity: a dimmed count falls below AA contrast. */}
+                    {s.name} <span>{count}</span>
                   </button>
                 );
               })}
@@ -1425,7 +1422,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
               </div>
             ) : isChannel ? (
               <div style={{ padding: 30, background: 'var(--clr-surface-2)', borderRadius: 12, textAlign: 'center' }}>
-                <div style={{ fontSize: 40, marginBottom: 8 }}>📺</div>
+                <div style={{ marginBottom: 8 }}><NavIcon name="video" size={36} /></div>
                 <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>ลิงก์นี้เป็นช่อง YouTube เปิดใน YouTube เพื่อเลือกคลิป</div>
               </div>
             ) : (
@@ -1532,7 +1529,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
               )}
               <div style={{ flex: 1 }} />
               <span className="vmx-player-kbd-hint" style={{ fontSize: 11, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>
-                ⌨ ← →, /, Esc
+                ← →, /, Esc
               </span>
             </div>
           </div>
@@ -1613,7 +1610,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
                               <span
                                 title="มีสรุปคลิปแล้ว — คลิกเปิดเล่นคลิปเพื่ออ่าน"
                                 style={{ color: 'var(--clr-rose-text)', fontWeight: 700 }}
-                              >📝</span>
+                              ><NavIcon name="note-written" size={14} /></span>
                             )}
                           </div>
                           <div style={{ fontSize: 14, lineHeight: 1.35, color: 'var(--clr-ink)', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', fontWeight: active ? 600 : 400 }}>

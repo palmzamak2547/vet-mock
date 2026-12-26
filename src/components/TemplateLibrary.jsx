@@ -23,25 +23,25 @@ const TEMPLATES = [
     url: '/templates/dog-skeleton.svg',
     title: 'โครงกระดูกสุนัข',
     subtitle: 'Canine skeleton (lateral)',
-    category: '🦴 โครงกระดูก',
+    category: 'โครงกระดูก',
   },
   {
     url: '/templates/cat-skeleton.svg',
     title: 'โครงกระดูกแมว',
     subtitle: 'Feline skeleton (lateral)',
-    category: '🦴 โครงกระดูก',
+    category: 'โครงกระดูก',
   },
   {
     url: '/templates/dog-heart-anatomy.svg',
     title: 'หัวใจสุนัข 4 ห้อง',
     subtitle: 'Canine heart: RA/RV/LA/LV',
-    category: '❤️ Cardio',
+    category: 'Cardio',
   },
   {
     url: '/templates/kidney-anatomy.svg',
     title: 'ไต: sagittal',
     subtitle: 'Cortex / medulla / pelvis',
-    category: '🫘 Renal',
+    category: 'Renal',
   },
   {
     url: '/templates/ecg-strip.svg',
@@ -59,13 +59,13 @@ const TEMPLATES = [
     url: '/templates/dental-chart-dog.svg',
     title: 'Dental chart สุนัข',
     subtitle: 'Triadan 101–110 / 201–210 / 301–311 / 401–411',
-    category: '🦷 ทันตกรรม',
+    category: 'ทันตกรรม',
   },
   {
     url: '/templates/dental-chart-cat.svg',
     title: 'Dental chart แมว',
     subtitle: 'Triadan 101–109 / 201–209 / 301–309 / 401–409',
-    category: '🦷 ทันตกรรม',
+    category: 'ทันตกรรม',
   },
 ];
 
@@ -96,21 +96,9 @@ export default function TemplateLibrary({ onPick, onClose }) {
         aria-labelledby="vmx-template-library-title"
       >
         <div style={{ marginBottom: 12 }}>
-          <div
-            style={{
-              fontSize: 11,
-              fontFamily: 'var(--vmx-sans)',
-              color: 'var(--clr-ink-soft)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.08em',
-            }}
-          >
-            🩻 Template library
-          </div>
-          <h2 id="vmx-template-library-title" style={{ margin: '4px 0 0', fontSize: 20 }}>เลือก template เพื่อวาดทับ</h2>
+          <h2 id="vmx-template-library-title" style={{ margin: 0, fontSize: 20 }}>เลือกภาพเพื่อวาดทับ</h2>
           <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--clr-ink-soft)', lineHeight: 1.5 }}>
-            แต่ละ template เป็น outline เปล่า, เปิดในกระดานวาด แล้วทำ label / mark lesion / hatch
-            anatomy ได้ตามต้องการ
+            ภาพเป็นเส้นโครงเปล่า เปิดในกระดานวาดแล้วเขียนชื่อหรือทำเครื่องหมายรอยโรคได้
           </p>
         </div>
 

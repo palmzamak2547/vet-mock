@@ -214,7 +214,7 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
             }}
             title={locked.size ? 'ล้างคำตอบของข้อที่ยังไม่เฉลย' : 'ล้างคำตอบทั้งหมด'}
           >
-            🗑️ ล้างทั้งหมด
+            ล้างทั้งหมด
           </button>
         )}
       </div>
@@ -330,11 +330,11 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
             return (
               <div className={`vmx-match-reveal-banner ${isAllCorrect ? 'pass' : correct > 0 ? 'partial' : 'fail'}`}>
                 <span className="vmx-match-reveal-score">
-                  {isAllCorrect ? '🎉' : correct > 0 ? '⚡' : '❌'} ได้ <strong>{correct}/{total}</strong> คู่ ({pct}%)
+                  ได้ <strong>{correct}/{total}</strong> คู่ ({pct}%)
                 </span>
                 <span className="vmx-match-reveal-msg">
                   {isAllCorrect
-                    ? 'ถูกต้องครบทุกคู่!'
+                    ? 'ถูกครบทุกคู่'
                     : 'เฉลยของคู่ที่ยังไม่ถูก แสดงไว้ใต้ช่องคำตอบของคู่นั้นแล้ว'}
                 </span>
               </div>

@@ -493,7 +493,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
         {/* Email-verification pending banner */}
         {emailVerifyPending && (
           <div style={{ padding: 14, borderRadius: 12, background: 'rgba(184, 137, 64, 0.12)', border: '1px solid var(--clr-gold)', marginBottom: 16, fontSize: 14, lineHeight: 1.6 }}>
-            📧 <strong>ตรวจอีเมลของคุณ</strong><br/>
+            <strong>ตรวจอีเมลของคุณ</strong><br/>
             <span style={{ color: 'var(--clr-ink-soft)' }}>
               เราส่งลิงก์ยืนยันไปที่ <code>{emailVerifyPending.email}</code>, คลิกลิงก์นั้นเพื่อยืนยันก่อนเข้าสู่ระบบ (อาจอยู่ใน junk/spam)
             </span>
@@ -505,7 +505,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
                 className="vmx-btn vmx-btn-ghost vmx-btn-sm"
                 style={{ minHeight: 32, fontSize: 14 }}
               >
-                {resendCooldown > 0 ? `รอ ${resendCooldown}s` : '↻ ส่งใหม่'}
+                {resendCooldown > 0 ? `รอ ${resendCooldown}s` : 'ส่งใหม่'}
               </button>
               <button
                 type="button"
@@ -513,7 +513,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
                 className="vmx-btn vmx-btn-ghost vmx-btn-sm"
                 style={{ minHeight: 32, fontSize: 14 }}
               >
-                ✓ ยืนยันแล้ว — ไปเข้าสู่ระบบ
+                ยืนยันแล้ว ไปเข้าสู่ระบบ
               </button>
             </div>
           </div>
@@ -702,7 +702,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === 'signup' ? 'อย่างน้อย 8 ตัว' : ''}
                   autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                  style={{ paddingRight: 44, width: '100%', boxSizing: 'border-box' }}
+                  style={{ paddingRight: 64, width: '100%', boxSizing: 'border-box' }}
                 />
                 <button
                   type="button"
@@ -717,13 +717,13 @@ export default function AuthView({ onBack, onSuccess, user }) {
                     background: 'transparent',
                     border: 'none',
                     cursor: 'pointer',
-                    padding: 6,
-                    fontSize: 16,
+                    minHeight: 44, minWidth: 44, padding: 6,
+                    fontSize: 14,
                     color: 'var(--clr-ink-soft)',
-                    lineHeight: 1,
+                    lineHeight: 1.45,
                   }}
                 >
-                  {showPassword ? '🙈' : '👁'}
+                  {showPassword ? 'ซ่อน' : 'ดู'}
                 </button>
               </div>
               {mode === 'signup' && password && <PasswordStrengthBar password={password} />}
@@ -812,7 +812,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
             }
           >
             {loading
-              ? '⏳ …'
+              ? 'กำลังทำงาน…'
               : rateLimitCountdown > 0
                 ? `รอ ${rateLimitCountdown}s แล้วลองใหม่`
                 : heading.cta}

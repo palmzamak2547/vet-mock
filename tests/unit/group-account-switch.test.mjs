@@ -186,7 +186,7 @@ test('PF-20: the tab on screen paints when ITS request lands, not the slowest hi
   assert.equal(panel(view.tree, 'loading'), null, 'the board must not wait behind the members list');
   assert.match(textOf(view.tree), /palm/, 'the board row is on screen');
   assert.match(textOf(view.tree), /90%/);
-  openTab(view, '👤 สมาชิก');
+  openTab(view, 'สมาชิก');
   assert.ok(panel(view.tree, 'loading'), 'the members tab is still loading, and says so');
   slowMembers.resolve(MEMBERS);
   await view.settle();
@@ -201,7 +201,7 @@ test('PF-20: a failed hidden section leaves the tab on screen and says so; its o
   });
   assert.match(textOf(view.tree), /90%/, 'the board that loaded stays on screen');
   assert.match(textOf(view.tree), /บางส่วนของกลุ่มโหลดไม่สำเร็จ/, 'a hidden failure is announced');
-  openTab(view, '👤 สมาชิก');
+  openTab(view, 'สมาชิก');
   const error = panel(view.tree, 'error');
   assert.ok(error, 'the members tab must not pass off a failed load as an empty group');
   assert.equal(findAll(view.tree, (n) => n.props.className === 'vmx-dash-card').length, 0);
@@ -225,7 +225,7 @@ test('PF-20: a failed board is an error, not "nobody has scored yet"', async () 
 test('PF-20: tab switching still works, and the shared-questions tab is gone', async () => {
   const { view } = await detailView();
   assert.equal(tabButton(view.tree, 'ข้อที่แชร์'), null, 'no tab for a share action the app never had');
-  openTab(view, '👤 สมาชิก');
+  openTab(view, 'สมาชิก');
   assert.match(onScreen(view.tree), /friend/);
   openTab(view, 'อันดับคะแนน');
   assert.match(textOf(view.tree), /90%/);
@@ -368,7 +368,7 @@ test('DA-01: a create still out when the account switches is not added to B\'s l
 
 test('DA-01: a group opened from the list remembers which account opened it', async () => {
   const { view, calls } = await groupsView();
-  find(view.tree, (n) => n.type === 'button' && textOf(n) === 'เปิด →').props.onClick();
+  find(view.tree, (n) => n.type === 'button' && textOf(n) === 'เปิด').props.onClick();
   assert.equal(calls.opened[0].id, 'g-A');
   assert.equal(calls.opened[0].openedBy, 'A');
 });

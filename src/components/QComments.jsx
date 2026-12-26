@@ -25,6 +25,7 @@ import {
 import { confirmDialog } from '../lib/dialog.js';
 import { thaiError } from '../lib/errors.js';
 import { checkIsAdmin } from '../lib/admin-api.js';
+import NavIcon from './NavIcon.jsx';
 
 function fmtTime(iso) {
   if (!iso) return '';
@@ -218,7 +219,7 @@ export default function QComments({ qSubject, qId, user, setView }) {
                       aria-label="ลบความคิดเห็น"
                       className="vmx-icon-close"
                       style={{ marginLeft: 'auto', background: 'transparent', border: 'none', color: 'var(--clr-ink-soft)', cursor: 'pointer', fontSize: 12 }}
-                    >🗑</button>
+                    ><NavIcon name="trash" size={16} /></button>
                   )}
                 </div>
                 <div lang="th" style={{ fontSize: 14, lineHeight: 1.55, whiteSpace: 'pre-wrap', color: 'var(--clr-ink)' }}>

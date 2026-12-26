@@ -206,7 +206,7 @@ test('a changed SR year scope withdraws a pending start before its bank finishes
     await page.getByRole('button', { name: 'เริ่มทบทวน', exact: true }).click();
     await expect(page.getByRole('button', { name: 'กำลังโหลดคลังข้อสอบ…', exact: true })).toBeDisabled();
     await openAdjust(page);
-    await page.getByRole('button', { name: '🌐 ทุกปี', exact: true }).click();
+    await page.getByRole('button', { name: 'ทุกปี', exact: true }).click();
     bank.release();
     await expect(page.getByText('Due ทบทวน', { exact: true }).locator('..').locator('div').last()).toHaveText('2ใบ');
     await expect(page.locator('.vmx-flashcard')).toHaveCount(0);

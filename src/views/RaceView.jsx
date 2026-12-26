@@ -22,6 +22,8 @@ import { raceEligibleQuestions } from '../lib/question-surfaces.js';
 import { wholeStem } from '../lib/rich-blocks.js';
 import { useQuestionLanguage } from '../lib/question-language.js';
 import { StemText } from '../components/RichBlocks.jsx';
+import { EMPTY_ART } from '../data/art.js';
+import { artImgFallback } from '../lib/art-fallback.js';
 
 // One per page: a remount (leave and rejoin the same room) keeps its list.
 const resolveRoomQuestions = createRaceQuestionCache();
@@ -241,7 +243,7 @@ export default function RaceView({ goHome, setView, user, profile, selectedYear 
       <>
         <BackBar onBack={goHome} label="หน้าแรก" />
         <div className="vmx-empty">
-          🏁 Race ต้อง Supabase + login ก่อน — single-player ใช้ไม่ได้
+          แข่งกับเพื่อนต้องเข้าสู่ระบบและต่ออินเทอร์เน็ต
         </div>
       </>
     );
@@ -251,7 +253,7 @@ export default function RaceView({ goHome, setView, user, profile, selectedYear 
       <>
         <BackBar onBack={goHome} label="หน้าแรก" />
         <div className="vmx-empty">
-          ต้อง login ก่อนเพื่อแข่ง — <button className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={() => setView('auth')}>Login</button>
+          เข้าสู่ระบบก่อนแข่งกับเพื่อน <button className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={() => setView('auth')}>เข้าสู่ระบบ</button>
         </div>
       </>
     );
@@ -283,14 +285,24 @@ export default function RaceView({ goHome, setView, user, profile, selectedYear 
     return (
       <>
         <BackBar onBack={goHome} label="หน้าแรก" />
-        <div className="vmx-hero"><h1>แข่งกับ<em>เพื่อน</em></h1><p>ทำข้อสอบพร้อมกัน สร้างรหัสห้องหรือใส่รหัสจากเพื่อน</p></div>
+        <div className="vmx-hero"><h1>แข่งกับ<em>เพื่อน</em></h1><p>ทำข้อสอบชุดเดียวกันพร้อมกัน ใครถูกมากกว่าชนะ</p></div>
         <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', marginBottom: 18 }}>
           <button className="vmx-btn vmx-btn-primary" onClick={createRace} disabled={busy} style={{ padding: '14px 20px' }}>
             สร้างห้องแข่งใหม่
           </button>
           <JoinForm onJoin={joinRace} busy={busy} initial={rememberedRoom(user?.id)} />
         </div>
-        {error && <div style={{ color: 'var(--clr-rose-text, #c0392b)', fontSize: 14 }}>{error}</div>}
+        {error && <div role="alert" style={{ color: 'var(--clr-rose-text, #c0392b)', fontSize: 14 }}>{error}</div>}
+        {/* What a race is, seen before it is read: the track, and the three things that happen on it. */}
+        <img className="vmx-empty-art" src={EMPTY_ART.race.src} alt="" width={640} height={480} decoding="async" onError={artImgFallback} />
+        <ol style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 'var(--space-2)', maxWidth: 560, margin: '0 auto', padding: 0, listStyle: 'none', textAlign: 'center' }}>
+          {['สร้างห้อง', 'ส่งรหัสให้เพื่อน', 'เริ่มพร้อมกัน'].map((step, i) => (
+            <li key={step} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-2)', fontSize: 14 }}>
+              <span aria-hidden="true" style={{ display: 'grid', placeItems: 'center', width: 32, height: 32, borderRadius: '50%', background: 'var(--clr-sage-soft)', color: 'var(--clr-sage-text)', fontWeight: 700 }}>{i + 1}</span>
+              {step}
+            </li>
+          ))}
+        </ol>
       </>
     );
   }
@@ -336,7 +348,7 @@ export default function RaceView({ goHome, setView, user, profile, selectedYear 
                 onBlur={() => setCountText(String(count))} style={{ width: 64, padding: '4px 8px', borderRadius: 6, border: '1px solid var(--clr-border)', background: 'var(--clr-bg)', color: 'var(--clr-ink)', fontSize: 16, minHeight: 44 }} />
             </div>
             <button className="vmx-btn vmx-btn-primary" onClick={startRace} disabled={busy || loadingBank || others.length === 0} style={{ width: '100%' }}>
-              {others.length === 0 ? '🕐 รอเพื่อนเข้าห้อง…' : `🏁 เริ่ม! (${others.length + 1} คน)`}
+              {others.length === 0 ? 'รอเพื่อนเข้าห้อง' : `เริ่มแข่ง ${others.length + 1} คน`}
             </button>
           </div>
         )}
@@ -403,7 +415,7 @@ export default function RaceView({ goHome, setView, user, profile, selectedYear 
         <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
           {allRows.map((p, i) => (
             <li key={p.user_id} style={{ padding: 12, borderRadius: 10, background: i === 0 ? 'rgba(184, 137, 64, 0.18)' : 'var(--clr-surface)', border: i === 0 ? '1px solid var(--clr-gold)' : '1px solid var(--clr-border)', display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span style={{ fontSize: 22 }}>{['🥇', '🥈', '🥉'][i] || `#${i + 1}`}</span>
+              <span style={{ fontSize: 22 }}>{i + 1}</span>
               <MemberFace id={p.user_id} name={p.username} emoji={p.avatar} size={36} />
               <span style={{ flex: 1, fontWeight: p.user_id === user.id ? 700 : 400 }}><span translate={nameWords(p.username)}>{shownName(p.username)}</span>{p.user_id === user.id && ' (คุณ)'}</span>
               <span style={{ fontFamily: 'var(--vmx-sans)', fontSize: 14 }}>{p.correct}/{questions.length}, Q{p.idx}{!p.finished && ' (ยังไม่จบ)'}</span>
@@ -411,7 +423,7 @@ export default function RaceView({ goHome, setView, user, profile, selectedYear 
           ))}
         </ol>
         <div className="vmx-btn-row" style={{ marginTop: 16 }}>
-          <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
+          <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>หน้าแรก</button>
           <button className="vmx-btn vmx-btn-primary" onClick={() => { forgetRoom(); setPhase('lobby'); setCode(''); setParticipants({}); setIdx(0); setCorrect(0); setFinished(false); setQuestions([]); progressRef.current = {}; startedRef.current = false; }}>แข่งอีกรอบ</button>
         </div>
       </>

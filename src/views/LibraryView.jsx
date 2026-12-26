@@ -26,6 +26,7 @@ import NavIcon from '../components/NavIcon.jsx';
 import BackBar from '../components/BackBar.jsx';
 import DocSaveButton, { savesInPlace } from '../components/DocSaveButton.jsx';
 import ExternalDocsSection from '../components/ExternalDocsSection.jsx';
+import '../styles-library.css';
 import '../styles-external-doc.css';
 import PagePicture, { usePageLayers } from '../components/PagePicture.jsx';
 import FeatureTip from '../components/FeatureTip.jsx';
@@ -227,8 +228,7 @@ function ChipRow({ label, options, value, onChange, allLabel = 'ทั้งห�
   if (options.length < 2) return null;
   return (
     <div className="vmx-lib-filter">
-      <div className="vmx-lib-filter-label">{label}</div>
-      {/* One scrolling line on a phone (CSS), the wrapping row elsewhere. */}
+      {/* One scrolling line on a phone (CSS), the wrapping row elsewhere. "ทุกชนิด" at its head says what it sorts by. */}
       <div className="vmx-chip-row vmx-lib-filter-chips" role="group" aria-label={label}>
         <button
           type="button"
@@ -687,49 +687,31 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
     <div>
       <BackBar onBack={goHome} label="หน้าแรก" />
 
-      <div className="vmx-library-intro">
-        <div className="vmx-library-intro-copy">
-        <h1 style={{ margin: '0 0 4px', fontSize: 22 }}>คลังเอกสารการเรียน</h1>
-        <p style={{ color: 'var(--clr-ink-soft)', fontSize: 14, margin: 0 }}>
-          ค้นหาเอกสารตามชั้นปี วิชา และหัวข้อ เปิดอ่าน PDF ในแอปพร้อมขีดเขียน
-          หรือเปิดเอกสาร VCA จาก Google Drive ต้นฉบับ
-        </p>
+      <header className="vmx-library-intro">
+        <h1>คลังเอกสารการเรียน</h1>
         {/* The line is there before the list is: it pushed the whole page down when the count came. */}
         {(loading || docs.length > 0) && (
-          <div className="vmx-lib-result-count" style={{ marginTop: 6, marginBottom: 0 }}>
+          <span className="vmx-lib-result-count">
             {loading ? '\u00a0' : hasFilters && !searching
               ? `แสดง ${filtered.length.toLocaleString()} จาก ${docs.length.toLocaleString()} รายการ`
               : `${docs.length.toLocaleString()} รายการ จาก ${subjectTotal} วิชา`}
+          </span>
+        )}
+        <div className="vmx-lib-doors">
+          <div className="vmx-reveal-toggle" role="group" aria-label="แหล่งเอกสาร">
+            {[['internal', 'เอกสารในระบบ', 'ในระบบ'], ['external', 'เอกสารภายนอก', 'ภายนอก']].map(([id, name, word]) => (
+              <button key={id} type="button" className={activeTab === id ? 'is-on' : ''} aria-label={name} aria-pressed={activeTab === id} onClick={() => setActiveTab(id)}>
+                {word}
+              </button>
+            ))}
           </div>
-        )}
+          {onOpenLocalPdf && (
+            <button type="button" className="vmx-btn vmx-btn-ghost vmx-library-local-pdf" onClick={onOpenLocalPdf}>
+              เปิด PDF ของฉัน
+            </button>
+          )}
         </div>
-        {onOpenLocalPdf && (
-          <button type="button" className="vmx-btn vmx-library-local-pdf" onClick={onOpenLocalPdf}>
-            เปิด PDF ของฉัน
-          </button>
-        )}
-      </div>
-
-      <FeatureTip id="library" />
-
-      <div className="vmx-chip-row" role="group" aria-label="แหล่งเอกสาร" style={{ marginBottom: 16 }}>
-        <button
-          type="button"
-          className={`vmx-chip ${activeTab === 'internal' ? 'active' : ''}`}
-          aria-pressed={activeTab === 'internal'}
-          onClick={() => setActiveTab('internal')}
-        >
-          เอกสารในระบบ
-        </button>
-        <button
-          type="button"
-          className={`vmx-chip ${activeTab === 'external' ? 'active' : ''}`}
-          aria-pressed={activeTab === 'external'}
-          onClick={() => setActiveTab('external')}
-        >
-          เอกสารภายนอก
-        </button>
-      </div>
+      </header>
 
       {activeTab === 'external' && <ExternalDocsSection user={user} />}
 
@@ -744,24 +726,18 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
         </p>
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 18 }}>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="ค้นหาชื่อเอกสาร วิชา ผู้สอน หรือคำในเนื้อหา…"
-          aria-label="ค้นหาเอกสารในคลัง"
-          className="vmx-lib-search"
-          enterKeyHint="search"
-          style={{
-            // fontSize omitted deliberately: the inline 14px overrode the
-            // max(16px, 1em) input floor in styles.css, and iOS zooms the whole
-            // page when a focused input is under 16px.
-            width: '100%', padding: '10px 14px',
-            border: '1px solid var(--clr-border)', borderRadius: 8,
-            background: 'var(--clr-bg)', color: 'var(--clr-ink)',
-          }}
-        />
+      <div className="vmx-lib-find">
+        <label className="vmx-lib-search">
+          <NavIcon name="search" size={20} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="ชื่อเอกสาร วิชา ผู้สอน หรือคำในเนื้อหา"
+            aria-label="ค้นหาเอกสารในคลัง"
+            enterKeyHint="search"
+          />
+        </label>
         {subjectFilter && (
           <div className="vmx-chip-row">
             <button
@@ -779,6 +755,8 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
         <ChipRow label="ปีการศึกษา" options={academicYearOptions} value={academicYear} onChange={setAcademicYear} allLabel="ทุกปี" />
         <ChipRow label="ชนิดเอกสาร" options={kindOptions} value={kind} onChange={setKind} allLabel="ทุกชนิด" />
       </div>
+
+      <FeatureTip id="library" />
 
       {error && (
         <div role="alert" style={{

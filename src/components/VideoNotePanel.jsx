@@ -20,6 +20,7 @@ import {
   formatTimestamp,
 } from '../lib/video-notes.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
+import NavIcon from './NavIcon.jsx';
 
 export default function VideoNotePanel({ videoId, playerRef, currentTime }) {
   const [notes, setNotes] = useState(() => (videoId ? loadNotes(videoId) : []));
@@ -302,7 +303,7 @@ export default function VideoNotePanel({ videoId, playerRef, currentTime }) {
                       alignSelf: 'center', letterSpacing: '0.06em',
                     }}
                   >
-                    ● PLAYING
+                    กำลังเล่น
                   </span>
                 )}
 
@@ -313,7 +314,7 @@ export default function VideoNotePanel({ videoId, playerRef, currentTime }) {
                   title="ลบโน้ต"
                   aria-label="ลบโน้ต"
                 >
-                  🗑
+                  <NavIcon name="trash" size={16} />
                 </button>
               </div>
             );
