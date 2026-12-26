@@ -538,22 +538,6 @@ export default {
    "t": 0
   },
   {
-   "number": "1-3% at 70-80˚C and 20-30 min.",
-   "t": 600,
-   "slide": {
-    "doc": "7-cleaning-and-disinfectants-in-milk-collecting-center-and-milk-processing-sj-20-53802a",
-    "page": 6
-   }
-  },
-  {
-   "number": "0.5-1% at 60-65˚C and 20-30 min.",
-   "t": 600,
-   "slide": {
-    "doc": "7-cleaning-and-disinfectants-in-milk-collecting-center-and-milk-processing-sj-20-53802a",
-    "page": 6
-   }
-  },
-  {
    "number": "If there is no pasteurization more than 4 hrs,",
    "t": 600,
    "slide": {

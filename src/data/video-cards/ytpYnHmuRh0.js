@@ -280,54 +280,6 @@ export default {
    }
   },
   {
-   "number": "80-100%",
-   "t": 0,
-   "slide": {
-    "doc": "dermatology-3-parasitic-skin-disease-70497e",
-    "page": 2
-   }
-  },
-  {
-   "number": "50-80%",
-   "t": 0,
-   "slide": {
-    "doc": "dermatology-3-parasitic-skin-disease-70497e",
-    "page": 2
-   }
-  },
-  {
-   "number": "<10%",
-   "t": 0,
-   "slide": {
-    "doc": "dermatology-3-parasitic-skin-disease-70497e",
-    "page": 2
-   }
-  },
-  {
-   "number": "40-60%",
-   "t": 4980,
-   "slide": {
-    "doc": "dermatology-3-parasitic-skin-disease-70497e",
-    "page": 5
-   }
-  },
-  {
-   "number": "10-20%",
-   "t": 4980,
-   "slide": {
-    "doc": "dermatology-3-parasitic-skin-disease-70497e",
-    "page": 5
-   }
-  },
-  {
-   "number": "<5%",
-   "t": 4980,
-   "slide": {
-    "doc": "dermatology-3-parasitic-skin-disease-70497e",
-    "page": 5
-   }
-  },
-  {
    "number": "IVERMECTIN 0.2–0.4 mg/kg PO q 7 days, or SC q 14 days for 2-3 times",
    "t": 5880,
    "slide": {
@@ -360,15 +312,7 @@ export default {
    }
   },
   {
-   "number": "24 h for 30 days or 2 mg/kg PO q 7 days for 3-5 weeks",
-   "t": 5880,
-   "slide": {
-    "doc": "dermatology-3-parasitic-skin-disease-70497e",
-    "page": 9
-   }
-  },
-  {
-   "number": "❖Antipruritic : prednisolone 0.5-1 mg/kg/day for 7-10 days",
+   "number": "Antipruritic : prednisolone 0.5-1 mg/kg/day for 7-10 days",
    "t": 5880,
    "slide": {
     "doc": "dermatology-3-parasitic-skin-disease-70497e",

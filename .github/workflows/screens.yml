@@ -58,6 +58,7 @@ jobs:
           fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
       - uses: actions/checkout@v7
         if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
         with:
           # A pull request's merge commit: its first parent is main as it would be merged into.
           ref: ${{ inputs.ref || github.ref }}
@@ -162,6 +163,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v7
         if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false

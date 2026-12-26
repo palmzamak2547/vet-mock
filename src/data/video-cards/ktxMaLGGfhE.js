@@ -687,54 +687,6 @@ export default {
    }
   },
   {
-   "number": "≥5 mg/L",
-   "t": 1800,
-   "slide": {
-    "doc": "amphibian-medicine-part-2-b9c8ab",
-    "page": 32
-   }
-  },
-  {
-   "number": "< 0.01 mg/L",
-   "t": 1800,
-   "slide": {
-    "doc": "amphibian-medicine-part-2-b9c8ab",
-    "page": 32
-   }
-  },
-  {
-   "number": "< 0.1 mg/L",
-   "t": 1800,
-   "slide": {
-    "doc": "amphibian-medicine-part-2-b9c8ab",
-    "page": 32
-   }
-  },
-  {
-   "number": "0-5 mg/L",
-   "t": 1800,
-   "slide": {
-    "doc": "amphibian-medicine-part-2-b9c8ab",
-    "page": 32
-   }
-  },
-  {
-   "number": "75-150 mg/L",
-   "t": 1800,
-   "slide": {
-    "doc": "amphibian-medicine-part-2-b9c8ab",
-    "page": 32
-   }
-  },
-  {
-   "number": "20-100 mg/L",
-   "t": 1800,
-   "slide": {
-    "doc": "amphibian-medicine-part-2-b9c8ab",
-    "page": 32
-   }
-  },
-  {
    "number": "1% Body weight",
    "t": 2820,
    "slide": {

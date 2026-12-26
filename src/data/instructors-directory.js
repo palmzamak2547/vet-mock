@@ -30174,7 +30174,7 @@ export const INSTRUCTOR_DIRECTORY = [
       {
         "title": "Suppression of cardiomyocyte functions by β-CTX isolated from the Thai king cobra (Ophiophagus hannah) venom via an alternative method",
         "year": 2020,
-        "journal": "The Journal of venomous animals and toxins including tropical diseases",
+        "journal": "The Journal of venomous animals and toxins including tropical diseases",
         "authors": "Tuchakorn Lertwanakarn, Montamas Suntravat, Elda Eliza Sanchez, Worakan Boonhoh, Ross John Solaro, Beata Maria Wolska, Joel W. Martin, Pieter P. de Tombe, Kittipong Tachampa",
         "url": "https://doi.org/10.1590/1678-9199-jvatitd-2020-0005",
         "doi": "10.1590/1678-9199-jvatitd-2020-0005",

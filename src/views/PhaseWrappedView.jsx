@@ -13,6 +13,7 @@
 
 import { useCallback, useMemo } from 'react';
 import BackBar from '../components/BackBar.jsx';
+import EmptyState from '../components/EmptyState.jsx';
 import ShareCardPanel from '../components/ShareCardPanel.jsx';
 import {
   getCompletedPhase,
@@ -28,6 +29,7 @@ import { uiText, useShownLang } from '../lib/ui-lang.js';
 import { picture } from '../lib/share-card/kit.js';
 import { MOCHI_POSE_ASSETS } from '../data/mochi-poses.generated.js';
 import { SUBJECTS } from '../data/curriculum.js';
+import { EMPTY_ART } from '../data/art.js';
 import { earnedBadges } from '../lib/badges.js';
 import { calendarDaysBetween } from '../data/schedule.js';
 import '../styles-wrapped.css';
@@ -49,7 +51,7 @@ function altText(s) {
   return parts.join(', ');
 }
 
-export default function PhaseWrappedView({ goHome, history = [], srCards = {}, bookmarks = [], customQuestions = [], selectedYear = null }) {
+export default function PhaseWrappedView({ goHome, history = [], srCards = {}, bookmarks = [], customQuestions = [], selectedYear = null, setView = null }) {
   // bannerId: the phase Home is still offering, so "stop reminding me" only
   // shows where it changes something.
   const { phase, bannerId } = useMemo(() => {
@@ -85,10 +87,8 @@ export default function PhaseWrappedView({ goHome, history = [], srCards = {}, b
     return (
       <>
         <BackBar onBack={goHome} label="หน้าแรก" />
-        <div className="vmx-wrapped-empty">
-          <h1>สรุปช่วงสอบ</h1>
-          <p>ยังไม่มีช่วงสอบที่จบ สรุปจะขึ้นให้เองหลังสอบเสร็จ</p>
-        </div>
+        <div className="vmx-hero"><h1>สรุป<em>ช่วงสอบ</em></h1></div>
+        <EmptyState art={EMPTY_ART.dashboard} title="ยังไม่มีช่วงสอบที่จบ" body="สรุปจะขึ้นให้เองหลังสอบเสร็จ" />
       </>
     );
   }
@@ -105,23 +105,25 @@ export default function PhaseWrappedView({ goHome, history = [], srCards = {}, b
   return (
     <div className="vmx-form-page">
       <BackBar onBack={goHome} label="หน้าแรก" />
-      <div className="vmx-wrapped vmx-share-page">
-        <header className="vmx-wrapped-head">
-          <h1>สรุป{stats.phaseLabel}</h1>
-          {isPreview && (
-            <p>
-              ช่วงสอบนี้ยังไม่จบ ตัวเลขยังขยับได้
-              {daysLeft === 0 ? ' วันนี้เป็นวันสอบวันสุดท้าย' : ''}
-              {daysLeft > 0 ? ` อีก ${daysLeft} วันถึงวันสอบวันสุดท้าย` : ''}
-            </p>
-          )}
-        </header>
-        {stats.isEmpty ? (
-          <p className="vmx-wrapped-none">
-            {isPreview
-              ? 'ช่วงนี้ยังไม่ได้ทำข้อในแอป ทำสักชุดแล้วกลับมาดูสรุปได้'
-              : 'ช่วงสอบนี้ไม่ได้ทำข้อในแอป เลยไม่มีสรุปให้ดู'}
+      <header className="vmx-hero vmx-wrapped-head">
+        <h1>สรุป<em>{stats.phaseLabel}</em></h1>
+        {isPreview && (
+          <p>
+            ช่วงสอบนี้ยังไม่จบ ตัวเลขยังขยับได้
+            {daysLeft === 0 ? ' วันนี้เป็นวันสอบวันสุดท้าย' : ''}
+            {daysLeft > 0 ? ` อีก ${daysLeft} วันถึงวันสอบวันสุดท้าย` : ''}
           </p>
+        )}
+      </header>
+      <div className="vmx-wrapped vmx-share-page">
+        {stats.isEmpty ? (
+          <EmptyState
+            art={EMPTY_ART.dashboard}
+            title={isPreview ? 'ช่วงนี้ยังไม่ได้ทำข้อในแอป' : 'ช่วงสอบนี้ไม่ได้ทำข้อในแอป'}
+            body={isPreview ? 'ทำสักชุดแล้วกลับมาดูสรุปได้' : 'ช่วงหน้าทำสักชุด ตรงนี้จะมีโปสเตอร์สรุปให้เก็บ'}
+            ctaLabel={setView ? 'ฝึกข้อสอบ' : null}
+            onCta={() => setView('subject-select')}
+          />
         ) : (
           <ShareCardPanel
             draw={draw}
@@ -143,10 +145,12 @@ export default function PhaseWrappedView({ goHome, history = [], srCards = {}, b
               {badges.map((b) => (
                 <li key={b.id}>
                   <img src={b.src} alt="" aria-hidden="true" width={512} height={512} loading="lazy" decoding="async" />
-                  <div className="vmx-wrapped-badge-name">{b.label}</div>
                   {/* The reason is the point: a mark with no stated basis is
                       decoration pretending to be an achievement. */}
-                  <div className="vmx-wrapped-badge-why">{b.why}</div>
+                  <div>
+                    <div className="vmx-wrapped-badge-name">{b.label}</div>
+                    <div className="vmx-wrapped-badge-why">{b.why}</div>
+                  </div>
                 </li>
               ))}
             </ul>

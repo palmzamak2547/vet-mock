@@ -88,7 +88,7 @@ export default {
  "chapters": [
   {
    "t": 540,
-   "title": "",
+   "title": "",
    "line": "GI parasite แบ่งเป็น Stomach, Small intestine และ Large intestine, A. perfoliata เป็น Lappetted Tape worm ที่ ileum และ cecum, Strongylus vulgaris เป็น larva ในระบบหมุนเวียนโลหิต",
    "slides": [
     {
@@ -380,7 +380,7 @@ export default {
   },
   {
    "t": 2760,
-   "title": "",
+   "title": "",
    "line": "Fecal culture ใช้ขี้เลื่อยผสมอุจจาระในขวด Nesco และจำแนก L3 ด้วย ITS2",
    "slides": [
     {
@@ -414,7 +414,7 @@ export default {
   },
   {
    "t": 3420,
-   "title": "",
+   "title": "",
    "line": "Piroplasmosis จาก Babesia ทำให้มีไข้ anemia และ jaundice พบได้ใน tropical และ subtropical area ทั่วโลก",
    "slides": [
     {
@@ -433,7 +433,7 @@ export default {
   },
   {
    "t": 3780,
-   "title": " (ต่อ)",
+   "title": "",
    "line": "เห็บ 14 ชนิดส่งเชื้อ Babesia แบบ transovarian ส่วน B. equi ยังไม่แน่นอน",
    "slides": [
     {
@@ -448,7 +448,7 @@ export default {
   },
   {
    "t": 3960,
-   "title": "",
+   "title": "",
    "line": "Treatment equine piroplasmosis ให้ imidocarb 4 mg/kg นาน 3 วัน, ตรวจเลือดม้าลำปาง 167 ตัวอย่างพบ B. equi 7.19%, Boophilus microplus อาจเป็นพาหะนำโรค",
    "slides": [
     {
@@ -913,14 +913,6 @@ export default {
    }
   },
   {
-   "number": "5-8 mm",
-   "t": 780,
-   "slide": {
-    "doc": "equine-parasites-873838",
-    "page": 16
-   }
-  },
-  {
    "number": "PPP= 2 months",
    "t": 900,
    "slide": {
@@ -969,7 +961,7 @@ export default {
    }
   },
   {
-   "number": " Fenbendazole 5 mg/kg PO",
+   "number": "Fenbendazole 5 mg/kg PO",
    "t": 1020,
    "slide": {
     "doc": "equine-parasites-873838",
@@ -977,7 +969,7 @@ export default {
    }
   },
   {
-   "number": " Piperazine 88 mg/kg PO",
+   "number": "Piperazine 88 mg/kg PO",
    "t": 1020,
    "slide": {
     "doc": "equine-parasites-873838",
@@ -985,7 +977,7 @@ export default {
    }
   },
   {
-   "number": " Thiabendazole 100 mg/kg PO",
+   "number": "Thiabendazole 100 mg/kg PO",
    "t": 1020,
    "slide": {
     "doc": "equine-parasites-873838",
@@ -993,7 +985,7 @@ export default {
    }
   },
   {
-   "number": " Pyrantel 6.6 mg/kg PO",
+   "number": "Pyrantel 6.6 mg/kg PO",
    "t": 1020,
    "slide": {
     "doc": "equine-parasites-873838",
@@ -1001,7 +993,7 @@ export default {
    }
   },
   {
-   "number": " Mebendazole 8.8 mg/kg PO",
+   "number": "Mebendazole 8.8 mg/kg PO",
    "t": 1020,
    "slide": {
     "doc": "equine-parasites-873838",
@@ -1017,7 +1009,7 @@ export default {
    }
   },
   {
-   "number": "Piperazine dose 5.7 g/100lb PO",
+   "number": "Piperazine dose 5.7 g/100lb PO",
    "t": 2220,
    "slide": {
     "doc": "equine-parasites-873838",
@@ -1025,7 +1017,7 @@ export default {
    }
   },
   {
-   "number": "Pyrantel dose 12.5 mg/kg PO",
+   "number": "Pyrantel dose 12.5 mg/kg PO",
    "t": 2220,
    "slide": {
     "doc": "equine-parasites-873838",
@@ -1033,7 +1025,7 @@ export default {
    }
   },
   {
-   "number": "Thiabendazole 2g/100 lb PO",
+   "number": "Thiabendazole 2g/100 lb PO",
    "t": 2220,
    "slide": {
     "doc": "equine-parasites-873838",
@@ -1065,7 +1057,7 @@ export default {
    }
   },
   {
-   "number": " Immidocarb 4 mg/kg for 3 days",
+   "number": "Immidocarb 4 mg/kg for 3 days",
    "t": 3960,
    "slide": {
     "doc": "equine-parasites-873838",
@@ -1073,7 +1065,7 @@ export default {
    }
   },
   {
-   "number": "Buffy coat thin blood smear ตรวจพบ B. equi จ ำนวน  12 ตัวอย่ำงคิดเป็น 7.19%",
+   "number": "Buffy coat thin blood smear ตรวจพบ B. equi จำนวน 12 ตัวอย่างคิดเป็น 7.19%",
    "t": 4020,
    "slide": {
     "doc": "equine-parasites-873838",
@@ -1089,7 +1081,7 @@ export default {
    }
   },
   {
-   "number": "Smallest 1-2 mm",
+   "number": "Smallest 1-2 mm",
    "t": 4440,
    "slide": {
     "doc": "equine-parasites-873838",
@@ -1097,7 +1089,7 @@ export default {
    }
   },
   {
-   "number": "Size 3-3.5 mm",
+   "number": "Size 3-3.5 mm",
    "t": 4440,
    "slide": {
     "doc": "equine-parasites-873838",

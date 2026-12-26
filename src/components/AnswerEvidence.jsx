@@ -95,7 +95,7 @@ function IndexedEvidence({ source }) {
         setExpanded(e.currentTarget.open);
         if (!e.currentTarget.open) { setText(null); setUnavailable(false); }
       }}>
-        <summary>อ่านข้อความที่ไฮไลต์</summary>
+        <summary>อ่านข้อความที่ไฮไลต์<span className="vmx-turn" aria-hidden="true" /></summary>
         <blockquote className="vmx-evi-quote vmx-evi-indexed">
           {text ? <mark>{text}</mark> : unavailable ? 'อ่านข้อความได้จากสไลด์ต้นฉบับด้านล่าง' : 'กำลังโหลดข้อความ…'}
         </blockquote>

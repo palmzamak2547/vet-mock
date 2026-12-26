@@ -542,7 +542,7 @@ export default {
    }
   },
   {
-   "number": "African genotype (80%): seven genotypes",
+   "number": "African genotype (80%): seven genotypes",
    "t": 1440,
    "slide": {
     "doc": "vector-borne-viral-zoonosis-5a9ae4",
@@ -550,7 +550,7 @@ export default {
    }
   },
   {
-   "number": "South American genotype (20%): genotypes I and II",
+   "number": "South American genotype (20%): genotypes I and II",
    "t": 1440,
    "slide": {
     "doc": "vector-borne-viral-zoonosis-5a9ae4",
@@ -558,7 +558,7 @@ export default {
    }
   },
   {
-   "number": "Case-fatality rate is 30%",
+   "number": "Case-fatality rate is 30%",
    "t": 1500,
    "slide": {
     "doc": "vector-borne-viral-zoonosis-5a9ae4",
@@ -566,7 +566,7 @@ export default {
    }
   },
   {
-   "number": "Permanent neurologic or psychiatric sequelae can occur in 30%–50%",
+   "number": "Permanent neurologic or psychiatric sequelae can occur in 30%–50%",
    "t": 1500,
    "slide": {
     "doc": "vector-borne-viral-zoonosis-5a9ae4",
@@ -574,7 +574,7 @@ export default {
    }
   },
   {
-   "number": "9-50% mortality",
+   "number": "9-50% mortality",
    "t": 1560,
    "slide": {
     "doc": "vector-borne-viral-zoonosis-5a9ae4",
@@ -582,7 +582,7 @@ export default {
    }
   },
   {
-   "number": "Mortality rate: 6-27% (base on genotype)",
+   "number": "Mortality rate: 6-27% (base on genotype)",
    "t": 2460,
    "slide": {
     "doc": "vector-borne-viral-zoonosis-5a9ae4",

@@ -21,6 +21,7 @@ import { takenVideos } from './video-media.mjs';
 import { SUBJECTS_BY_YEAR } from '../src/data/curriculum.js';
 import { allLecturerSets } from '../src/data/lecturer-sets.js';
 import { overlap, thaiFold } from '../src/lib/video-summary-check.js';
+import { readGlyphs } from './lib/slide-glyphs.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = process.env.VIDEO_DATA_DIR || 'C:/dev/vetmock-video-data';
@@ -50,7 +51,7 @@ export function displayTitle(title) {
 // ("การจ าแนก"), a degree sign read as "o" ("20 oซ"), an exponent set inline ("8 x 106").
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 export function tidyText(text) {
-  return String(text)
+  return readGlyphs(text)
     .replace(/([ก-ฮ])([่-๋]?)\s+([่-๋]?)า/g, '$1$2$3ำ')
     .replace(/(\d)\s*o\s*[ซC](?![A-Za-z])/g, '$1 °C')
     .replace(/(\d)\s*[x×]\s*10([1-9]|1[0-2])(?!\d)/g, (m, d, e) => `${d} × 10${[...e].map((c) => SUP[c]).join('')}`);
@@ -109,7 +110,10 @@ export function tidyHeading(title, count = lectureWords) {
   // What a slide's text layer adds to a heading (15 Nov, the 2569 decks): a bullet glyph before it
   // ("o โรคนิวคาสเซิล", "û Intro to zoonoses"), the bullets of the lines after it ("อาการ #IBD o ซึม"),
   // a source URL, and sara am split off by a space ("การน ำไปใช้").
-  const cleaned = thaiFold(String(title ?? ''))
+  // A line drawn with a bullet of the deck's own font is one of the slide's points. A short one names the
+  // stretch well enough ("Aspergillosis"); a sentence caught in the middle does not.
+  if (/^\s*[\uE000-\uF6FF]\s*[a-z]/.test(String(title ?? '')) && readGlyphs(title).split(/\s+/).length > 6) return null;
+  const cleaned = thaiFold(readGlyphs(title))
     .replace(/^(?:[oûü•▪◦●■§Ø*-]\s+)+/, '')
     .split(/\s+[oûü•▪◦●■§Ø]\s+/)[0]
     .replace(/\s*https?:\/\/\S+/g, '')
@@ -123,6 +127,8 @@ export function tidyHeading(title, count = lectureWords) {
   let t = tidyText(title).replace(new RegExp(SPACED.source, 'g'), (run) => readSpaced(run, count) ?? ((unread = true), run))
     .replace(/\s*·\s*/g, ': ').replace(/\s+:/g, ':').replace(/\s+/g, ' ').replace(/(\s*\(ต่อ\))+$/, ' (ต่อ)').trim();
   if (unread) return null;
+  // Past this it is a slide's sentence, not its name, and the chapter's line says the same in fewer words.
+  if (t.length > 80) return null;
   if (spaced) t = t.replace(/(^|:\s)([a-z])/g, (m, p, c) => p + c.toUpperCase()).replace(/\bone health\b/gi, 'One Health');
   else if (!/[a-z]/.test(t) && /[A-Z]{6}/.test(t)) t = t.charAt(0) + t.slice(1).toLowerCase();
   return t;
@@ -226,6 +232,16 @@ export function indexTerm(term, said, { caps, plain, forms, lectures } = deckWor
 // One fact once on the card (the review of #147): an emphasis or remember item
 // that a key point beside it already says marks that point stressed instead.
 const SAME = 0.85;
+// A row of the numbers panel says what its number is of. A bare amount ("95%", "14 g", "0.25 mg/kg q48h IV")
+// or half of a sum ("= 70%") is a cell of a table read without its table, and a list of them teaches nothing.
+const AMOUNT = /[=≈~≥≤<>±×°µ−–\-+/().,:;%]|\d+|\b(?:[kmcunµ]?g|[mkc]?m|[mdu]?l|bw|iu|h|hrs?|m|s|min|sec|days?|weeks?|wk|months?|years?|yrs?|old|q\d*(?:h|hr|d|wk)?|x|c|f|po|iv|im|sc|sq|il|per|for|to|at|no|of|and|cat|dog|head|total|approximately|about)\b|(?:กรัม|กก|มก|มล|ลิตร|ชั่วโมง|ชม|นาที|วัน|สัปดาห์|เดือน|ปี|ครั้ง|ตัว|เท่า|แค่|ราว|ประมาณ|ถึง|ไม่เกิน|อย่างน้อย)/gi;
+export function saysWhat(number) {
+  const row = String(number ?? '').trim();
+  if (row.startsWith('=')) return false;
+  const left = row.replace(/(\d)(?=[a-zµ])/gi, '$1 ').replace(AMOUNT, ' ').replace(AMOUNT, ' ');
+  return /[A-Za-z]{3,}|[ก-๙]{3,}|[A-Z]{2}/.test(left);
+}
+
 function cardOf(v, a, s, stale) {
   const dir = path.join(DATA, v.id);
   const deck = readJSON(path.join(dir, 'deck.json'));
@@ -263,8 +279,8 @@ function cardOf(v, a, s, stale) {
     chapters: chapters.map((c, i) => ({ t: c.start, title: titles[i], line: lines[i].line, ...(c.pages?.length && { slides: c.pages.map(pageOf).filter(Boolean) }) })),
     // Once each, without the slide's bullet characters, as the deck printed them.
     // A heading's ordinary word and a number row without a number ("effective") are no entries.
-    index: s.topicIndex.map((x) => (x.kind === 'concept' ? { term: indexTerm(x.term, spoken), t: x.at } : { number: tidyText(String(x.text).replace(/^[\s•▪◦●▸►‣∙·\-–—*]+/, '')), t: x.at, ...(pageOf(x.page) && { slide: pageOf(x.page) }) }))
-      .filter((x) => x.term || /\d/.test(x.number || ''))
+    index: s.topicIndex.map((x) => (x.kind === 'concept' ? { term: indexTerm(x.term, spoken), t: x.at } : { number: tidyText(String(x.text).replace(/^[\s•▪◦●▸►‣∙·\-–—*◼■□▫◻◾❑❖➢➤✓✔]+/, '')), t: x.at, ...(pageOf(x.page) && { slide: pageOf(x.page) }) }))
+      .filter((x) => x.term || (/\d/.test(x.number || '') && saysWhat(x.number)))
       // A word the index says longer at the same moment goes: "culture" beside "cultures",
       // "standing" beside "Standing anesthesia". Elsewhere in the lecture it is its own
       // jump point, and "encephalitis" stays beside "Japanese encephalitis": another concept.

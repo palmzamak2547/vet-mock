@@ -260,7 +260,7 @@ export default {
   },
   {
    "t": 1500,
-   "title": "A surveillance programme in the design of which exposure and risk assessment methods have been applied together with traditional design approaches in order to assure appropriate and cost- effective data collection.",
+   "title": "",
    "line": "มาตรการหลักมี 4 ข้อ คือ เฝ้าระวังโรค เสริมสร้างภูมิคุ้มกัน ควบคุมเคลื่อนย้ายสัตว์และซากสัตว์ และปรับระบบป้องกันโรคในสถานที่ผลิตสัตว์",
    "slides": [
     {

@@ -109,7 +109,7 @@ export default class ErrorBoundary extends Component {
               : 'หน้านี้จะเปิดเองเมื่อต่ออินเทอร์เน็ต'}
         </p>
         {!lost && <details>
-          <summary>ข้อความผิดพลาด</summary>
+          <summary>ข้อความผิดพลาด<span className="vmx-turn" aria-hidden="true" /></summary>
           <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{error.message || String(error)}</pre>
         </details>}
         <div className="vmx-btn-row is-center">

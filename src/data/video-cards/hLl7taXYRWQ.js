@@ -124,7 +124,7 @@ export default {
   },
   {
    "t": 780,
-   "title": "The identification of biological, chemical, and physical agents capable of causing adverse",
+   "title": "",
    "line": "Risk Assessment มี 4 ขั้นตอน คือ Hazard Identification, Hazard Characterization, Exposure Assessment และ Risk Characterization",
    "slides": [
     {
@@ -143,7 +143,7 @@ export default {
   },
   {
    "t": 960,
-   "title": "The process of determining the qualitative and/or quantitative estimation, including attendant uncertainties, of the probability of occurrence and severity of known or potential adverse health effects in a given population based on hazard identification, hazard characterization and exposure assessment",
+   "title": "",
    "line": "Hazard Characterization คือ Dose-Response และ Exposure Assessment คือโอกาสได้รับเชื้อ",
    "slides": [
     {

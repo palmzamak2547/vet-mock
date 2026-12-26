@@ -670,14 +670,6 @@ export default {
    }
   },
   {
-   "number": "72 h.",
-   "t": 3480,
-   "slide": {
-    "doc": "lecture-7-ภาวะเยื่อบุผนังชั้นในมดลูกอักเสบในม้า-8e9d6f",
-    "page": 28
-   }
-  },
-  {
    "number": "1.1 Uterine lavage with warm 1-2 litres sterile",
    "t": 3600,
    "slide": {
@@ -710,7 +702,7 @@ export default {
    }
   },
   {
-   "number": "PGF2: Cloprostenol (250 µg IM)",
+   "number": "PGF2α: Cloprostenol (250 µg IM)",
    "t": 3600,
    "slide": {
     "doc": "lecture-7-ภาวะเยื่อบุผนังชั้นในมดลูกอักเสบในม้า-8e9d6f",

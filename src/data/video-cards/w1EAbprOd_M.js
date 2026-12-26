@@ -1153,7 +1153,7 @@ export default {
    "t": 5400
   },
   {
-   "number": "◼incubation period approximately 1 – 2 weeks",
+   "number": "incubation period approximately 1 – 2 weeks",
    "t": 150,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1161,7 +1161,7 @@ export default {
    }
   },
   {
-   "number": "◼two distinct clinical syndromes: anicteric type (90%)",
+   "number": "two distinct clinical syndromes: anicteric type (90%)",
    "t": 150,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1177,7 +1177,7 @@ export default {
    }
   },
   {
-   "number": "◼“acute leptospiremic phase”, lasting 7 to 10 days",
+   "number": "“acute leptospiremic phase”, lasting 7 to 10 days",
    "t": 150,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1185,7 +1185,7 @@ export default {
    }
   },
   {
-   "number": "◼long incubation period (4 to 6 weeks)",
+   "number": "long incubation period (4 to 6 weeks)",
    "t": 2520,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1201,7 +1201,7 @@ export default {
    }
   },
   {
-   "number": "◼result is read after 48 to 72 hours",
+   "number": "result is read after 48 to 72 hours",
    "t": 3360,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1217,7 +1217,7 @@ export default {
    }
   },
   {
-   "number": "◼base of the ear in swine with 2,000 IU of mammalian and",
+   "number": "base of the ear in swine with 2,000 IU of mammalian and",
    "t": 3360,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1225,7 +1225,7 @@ export default {
    }
   },
   {
-   "number": "◼rifampin (10 mg/kg/day; max. 600 mg/day)",
+   "number": "rifampin (10 mg/kg/day; max. 600 mg/day)",
    "t": 3540,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1233,7 +1233,7 @@ export default {
    }
   },
   {
-   "number": "◼isoniazid (5 mg/kg/day; max. 300 mg/day)",
+   "number": "isoniazid (5 mg/kg/day; max. 300 mg/day)",
    "t": 3540,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1241,15 +1241,7 @@ export default {
    }
   },
   {
-   "number": "◼ethambutol (15 to 25 mg/kg/day) or streptomycin",
-   "t": 3540,
-   "slide": {
-    "doc": "bacterial-zoonoses-115b9f",
-    "page": 106
-   }
-  },
-  {
-   "number": "◼for 6 to 9 months",
+   "number": "ethambutol (15 to 25 mg/kg/day) or streptomycin",
    "t": 3540,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1265,7 +1257,7 @@ export default {
    }
   },
   {
-   "number": "◼long incubation period (9 to 40 days)",
+   "number": "long incubation period (9 to 40 days)",
    "t": 4080,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1273,7 +1265,7 @@ export default {
    }
   },
   {
-   "number": "◼incubation period (1 – 2 weeks)",
+   "number": "incubation period (1 – 2 weeks)",
    "t": 4740,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1281,7 +1273,7 @@ export default {
    }
   },
   {
-   "number": "◼azithromycin (500 mg on the first day and",
+   "number": "azithromycin (500 mg on the first day and",
    "t": 4920,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1297,7 +1289,7 @@ export default {
    }
   },
   {
-   "number": "◼1 - 4 weeks in humans (generally",
+   "number": "1 - 4 weeks in humans (generally",
    "t": 5100,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1313,7 +1305,7 @@ export default {
    }
   },
   {
-   "number": "◼3 days to 2 - 3 weeks in animals",
+   "number": "3 days to 2 - 3 weeks in animals",
    "t": 5100,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1353,7 +1345,7 @@ export default {
    }
   },
   {
-   "number": "◼sporadic CJD (spontaneous mutation): 85% of cases",
+   "number": "sporadic CJD (spontaneous mutation): 85% of cases",
    "t": 6360,
    "slide": {
     "doc": "prion-diseases-d43716",
@@ -1361,7 +1353,7 @@ export default {
    }
   },
   {
-   "number": "◼familial or inherited CJD: 5 – 15% of cases",
+   "number": "familial or inherited CJD: 5 – 15% of cases",
    "t": 6360,
    "slide": {
     "doc": "prion-diseases-d43716",
@@ -1369,7 +1361,7 @@ export default {
    }
   },
   {
-   "number": "◼iatrogenic CJD: less than 5% of cases",
+   "number": "iatrogenic CJD: less than 5% of cases",
    "t": 6360,
    "slide": {
     "doc": "prion-diseases-d43716",
@@ -1377,7 +1369,7 @@ export default {
    }
   },
   {
-   "number": "◼death usually occurs within 1 year of onset of illness",
+   "number": "death usually occurs within 1 year of onset of illness",
    "t": 6360,
    "slide": {
     "doc": "prion-diseases-d43716",
@@ -1385,7 +1377,7 @@ export default {
    }
   },
   {
-   "number": "◼accounts for less than 1% of cases",
+   "number": "accounts for less than 1% of cases",
    "t": 6360,
    "slide": {
     "doc": "prion-diseases-d43716",
@@ -1393,7 +1385,7 @@ export default {
    }
   },
   {
-   "number": "◼median age at death of vCJD patients is 28 years",
+   "number": "median age at death of vCJD patients is 28 years",
    "t": 6360,
    "slide": {
     "doc": "prion-diseases-d43716",
@@ -1409,7 +1401,7 @@ export default {
    }
   },
   {
-   "number": "◼median duration of illness for vCJD is 14 months",
+   "number": "median duration of illness for vCJD is 14 months",
    "t": 6360,
    "slide": {
     "doc": "prion-diseases-d43716",
@@ -1425,7 +1417,7 @@ export default {
    }
   },
   {
-   "number": "◼unknown incubation period (≈ 10 years according to CDC)",
+   "number": "unknown incubation period (≈ 10 years according to CDC)",
    "t": 6360,
    "slide": {
     "doc": "prion-diseases-d43716",
@@ -1433,7 +1425,7 @@ export default {
    }
   },
   {
-   "number": "◼6 – 24 months duration of illness",
+   "number": "6 – 24 months duration of illness",
    "t": 6360,
    "slide": {
     "doc": "prion-diseases-d43716",
@@ -1441,39 +1433,7 @@ export default {
    }
   },
   {
-   "number": "68 years",
-   "t": 6420,
-   "slide": {
-    "doc": "prion-diseases-d43716",
-    "page": 19
-   }
-  },
-  {
-   "number": "28 years",
-   "t": 6420,
-   "slide": {
-    "doc": "prion-diseases-d43716",
-    "page": 19
-   }
-  },
-  {
-   "number": "4 – 5 months",
-   "t": 6420,
-   "slide": {
-    "doc": "prion-diseases-d43716",
-    "page": 19
-   }
-  },
-  {
-   "number": "13 – 14 months",
-   "t": 6420,
-   "slide": {
-    "doc": "prion-diseases-d43716",
-    "page": 19
-   }
-  },
-  {
-   "number": "◼a long incubation period of 4 – 5 years",
+   "number": "a long incubation period of 4 – 5 years",
    "t": 7380,
    "slide": {
     "doc": "prion-diseases-d43716",
@@ -1489,7 +1449,7 @@ export default {
    }
   },
   {
-   "number": "◼fatal for cattle within 2 weeks to",
+   "number": "fatal for cattle within 2 weeks to",
    "t": 7380,
    "slide": {
     "doc": "prion-diseases-d43716",
@@ -1505,7 +1465,7 @@ export default {
    }
   },
   {
-   "number": "◼2 – 5 years of incubation period",
+   "number": "2 – 5 years of incubation period",
    "t": 8520,
    "slide": {
     "doc": "prion-diseases-d43716",
@@ -1513,7 +1473,7 @@ export default {
    }
   },
   {
-   "number": "◼rarely detected in sheep less than 1 year old",
+   "number": "rarely detected in sheep less than 1 year old",
    "t": 8520,
    "slide": {
     "doc": "prion-diseases-d43716",
@@ -1521,7 +1481,7 @@ export default {
    }
   },
   {
-   "number": "◼death usually occurs within 1 – 6 months",
+   "number": "death usually occurs within 1 – 6 months",
    "t": 8520,
    "slide": {
     "doc": "prion-diseases-d43716",

@@ -989,14 +989,6 @@ export default {
    }
   },
   {
-   "number": "~130 x 350 nm",
-   "t": 1560,
-   "slide": {
-    "doc": "diseases-in-shrimp-culture-0c4a96",
-    "page": 15
-   }
-  },
-  {
    "number": "100% mortality within 3-10",
    "t": 1680,
    "slide": {
@@ -1082,14 +1074,6 @@ export default {
    "slide": {
     "doc": "diseases-in-shrimp-culture-0c4a96",
     "page": 58
-   }
-  },
-  {
-   "number": "11/ 5-7 days)",
-   "t": 6780,
-   "slide": {
-    "doc": "diseases-in-shrimp-culture-0c4a96",
-    "page": 76
    }
   },
   {

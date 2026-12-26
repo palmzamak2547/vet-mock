@@ -717,22 +717,6 @@ export default {
    "t": 2880
   },
   {
-   "number": "(5%)",
-   "t": 97,
-   "slide": {
-    "doc": "concept-of-causation-tc-3-august-2026-80e8f8",
-    "page": 9
-   }
-  },
-  {
-   "number": "(2%)",
-   "t": 97,
-   "slide": {
-    "doc": "concept-of-causation-tc-3-august-2026-80e8f8",
-    "page": 9
-   }
-  },
-  {
    "number": "Foot-and-Mouth Disease (FMD): 2 to 10 days",
    "t": 97,
    "slide": {
@@ -762,30 +746,6 @@ export default {
    "slide": {
     "doc": "concept-of-causation-tc-3-august-2026-80e8f8",
     "page": 21
-   }
-  },
-  {
-   "number": "2-14 days",
-   "t": 1380,
-   "slide": {
-    "doc": "concept-of-disease-transmission-tc-3-august-2026-d182ba",
-    "page": 15
-   }
-  },
-  {
-   "number": "3-5 days",
-   "t": 1380,
-   "slide": {
-    "doc": "concept-of-disease-transmission-tc-3-august-2026-d182ba",
-    "page": 15
-   }
-  },
-  {
-   "number": "3-7 days",
-   "t": 1380,
-   "slide": {
-    "doc": "concept-of-disease-transmission-tc-3-august-2026-d182ba",
-    "page": 15
    }
   },
   {

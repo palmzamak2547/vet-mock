@@ -446,7 +446,7 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
                 </div>
                 {q.rubric && (
                   <details className="vmx-written-rubric">
-                    <summary>เกณฑ์ให้คะแนนของข้อนี้</summary>
+                    <summary>เกณฑ์ให้คะแนนของข้อนี้<span className="vmx-turn" aria-hidden="true" /></summary>
                     <div><RichText text={q.rubric} /></div>
                   </details>
                 )}

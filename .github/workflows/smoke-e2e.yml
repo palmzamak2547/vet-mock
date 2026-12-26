@@ -143,6 +143,7 @@ jobs:
         continue-on-error: true
       - uses: actions/checkout@v7
         if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
 
       - uses: actions/setup-node@v7
         with:
@@ -214,6 +215,7 @@ jobs:
         continue-on-error: true
       - uses: actions/checkout@v7
         if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -243,6 +245,7 @@ jobs:
         continue-on-error: true
       - uses: actions/checkout@v7
         if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -309,6 +312,7 @@ jobs:
           fetch-depth: 2
       - uses: actions/checkout@v7
         if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
         with:
           fetch-depth: 2
       - id: diff
@@ -381,6 +385,7 @@ jobs:
         continue-on-error: true
       - uses: actions/checkout@v7
         if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -443,6 +448,7 @@ jobs:
         continue-on-error: true
       - uses: actions/checkout@v7
         if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -485,6 +491,7 @@ jobs:
           fetch-depth: 2
       - uses: actions/checkout@v7
         if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
         with:
           fetch-depth: 2
       - uses: actions/setup-node@v7
@@ -662,6 +669,7 @@ jobs:
         continue-on-error: true
       - uses: actions/checkout@v7
         if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
 
       - uses: actions/setup-node@v7
         with:
@@ -863,6 +871,7 @@ jobs:
         continue-on-error: true
       - uses: actions/checkout@v7
         if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
       - uses: actions/setup-node@v7
         with:
           node-version: '24'

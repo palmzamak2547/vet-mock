@@ -473,54 +473,6 @@ export default {
    }
   },
   {
-   "number": "11.5%",
-   "t": 900,
-   "slide": {
-    "doc": "one-health-amr-abb5e5",
-    "page": 5
-   }
-  },
-  {
-   "number": "10.3%",
-   "t": 900,
-   "slide": {
-    "doc": "one-health-amr-abb5e5",
-    "page": 5
-   }
-  },
-  {
-   "number": "37%",
-   "t": 900,
-   "slide": {
-    "doc": "one-health-amr-abb5e5",
-    "page": 5
-   }
-  },
-  {
-   "number": "45%",
-   "t": 900,
-   "slide": {
-    "doc": "one-health-amr-abb5e5",
-    "page": 5
-   }
-  },
-  {
-   "number": "33%",
-   "t": 900,
-   "slide": {
-    "doc": "one-health-amr-abb5e5",
-    "page": 5
-   }
-  },
-  {
-   "number": "22%",
-   "t": 900,
-   "slide": {
-    "doc": "one-health-amr-abb5e5",
-    "page": 5
-   }
-  },
-  {
    "number": "at 62-70 days of age in 3 commercial farms,",
    "t": 2220,
    "slide": {

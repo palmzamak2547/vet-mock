@@ -872,22 +872,6 @@ export default {
    }
   },
   {
-   "number": "80–90%",
-   "t": 3240,
-   "slide": {
-    "doc": "conservation-aquatic-animal-management-medicine-marine-mammals-2026-52bd37",
-    "page": 34
-   }
-  },
-  {
-   "number": "10–15%",
-   "t": 3240,
-   "slide": {
-    "doc": "conservation-aquatic-animal-management-medicine-marine-mammals-2026-52bd37",
-    "page": 34
-   }
-  },
-  {
    "number": "(bottlenose dolphin about 12–13 months)",
    "t": 3960,
    "slide": {
@@ -917,14 +901,6 @@ export default {
    "slide": {
     "doc": "conservation-aquatic-animal-management-medicine-marine-mammals-2026-52bd37",
     "page": 60
-   }
-  },
-  {
-   "number": "~36.5 °C",
-   "t": 6420,
-   "slide": {
-    "doc": "conservation-aquatic-animal-management-medicine-marine-mammals-2026-52bd37",
-    "page": 61
    }
   },
   {
@@ -992,14 +968,6 @@ export default {
    }
   },
   {
-   "number": "≤3 L",
-   "t": 10020,
-   "slide": {
-    "doc": "conservation-aquatic-animal-management-medicine-marine-mammals-2026-52bd37",
-    "page": 102
-   }
-  },
-  {
    "number": "per 200 kg PO, by hydration",
    "t": 10020,
    "slide": {
@@ -1021,22 +989,6 @@ export default {
    "slide": {
     "doc": "conservation-aquatic-animal-management-medicine-marine-mammals-2026-52bd37",
     "page": 102
-   }
-  },
-  {
-   "number": "10–28 °C",
-   "t": 10020,
-   "slide": {
-    "doc": "conservation-aquatic-animal-management-medicine-marine-mammals-2026-52bd37",
-    "page": 104
-   }
-  },
-  {
-   "number": "2 h",
-   "t": 10020,
-   "slide": {
-    "doc": "conservation-aquatic-animal-management-medicine-marine-mammals-2026-52bd37",
-    "page": 104
    }
   },
   {
