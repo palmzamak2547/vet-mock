@@ -43,7 +43,8 @@ test('the picture of what the answer names comes with the answer, holds its plac
   const room = page.getByRole('dialog', { name: 'แกรนูโลมาจากวัณโรค' });
   await expect(room).toBeVisible();
   await expect(room).toContainText('1 / 6');
-  // The arrow turns the picture, not the question behind it.
+  // The arrow turns the picture, not the question behind it, with the focus where the room puts it: on its close button.
+  await expect(room.getByRole('button', { name: 'ปิด', exact: true })).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(room).toContainText('2 / 6');
   await page.goBack();
