@@ -1,0 +1,52 @@
+// A course put into English by a model (scripts/lib/question-en-auto.mjs): what may go in, and what is held for a person.
+// Nothing here asks a model: the two readers are stand-ins.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { batches, translate } from '../../scripts/lib/question-en-auto.mjs';
+
+const question = (id, extra = {}) => ({ id, subject: 'x', type: 'mcq', q: `ข้อ ${id} ให้ยา 20 mg/kg กี่วัน`, options: ['5 วัน', '7 วัน'], answer: 1, explain: 'ให้ 7 วัน\n- ยา 20 mg/kg', ...extra });
+const good = (id) => `#${id}\n@q Question ${id}: 20 mg/kg is given for how many days?\n@A 5 days\n@B 7 days\n@explain Give it for 7 days\n- The drug at 20 mg/kg`;
+const same = async () => ({ differs: [] });
+
+test('the questions keep their order, and a group holds no more than one call can carry', () => {
+  const all = Array.from({ length: 21 }, (_, i) => question(i + 1));
+  const groups = batches(all, { count: 8 });
+  assert.deepEqual(groups.map((g) => g.length), [8, 8, 5]);
+  assert.deepEqual(groups.flat().map((q) => q.id), all.map((q) => q.id));
+  assert.deepEqual(batches([question(1, { explain: 'ก'.repeat(500) }), question(2)], { chars: 300 }).map((g) => g.length), [1, 1], 'a long question goes alone, and is not left out');
+});
+
+test('a version that lost a number goes back once, with what was wrong named', async () => {
+  const asked = [];
+  const write = async (user) => { asked.push(user); return asked.length === 1 ? `${good(1)}\n${good(2).replaceAll('20 mg/kg', 'the dose')}` : good(2); };
+  const { put, held } = await translate([question(1), question(2)], { write, compare: same });
+  assert.deepEqual(Object.keys(put), ['1', '2']);
+  assert.deepEqual(held, []);
+  assert.equal(asked.length, 2);
+  assert.match(asked[1], /^#2 /, 'only the refused one is asked again');
+  assert.match(asked[1], /2: q: number 20 is not in the English/);
+});
+
+test('one that fails twice is held, and the rest of its group still goes in', async () => {
+  const write = async () => `${good(1)}\n#2\n@q ยังเป็นไทย 20 mg/kg`;
+  const { put, held } = await translate([question(1), question(2)], { write, compare: same });
+  assert.deepEqual(Object.keys(put), ['1']);
+  assert.equal(held.length, 1);
+  assert.equal(held[0].id, '2');
+  assert.match(held[0].why, /Thai left/);
+});
+
+test('one whose meaning moved is held for a person', async () => {
+  const seen = [];
+  const compare = async (user) => { seen.push(user); return { differs: [{ id: '2', field: 'q', why: 'the Thai asks for the dose' }] }; };
+  const { put, held } = await translate([question(1), question(2)], { write: async () => `${good(1)}\n${good(2)}`, compare });
+  assert.deepEqual(Object.keys(put), ['1']);
+  assert.deepEqual(held, [{ id: '2', why: 'q: the Thai asks for the dose' }]);
+  assert.match(seen[0], /ให้ยา 20 mg\/kg[\s\S]*20 mg\/kg is given/, 'the second reader sees both languages');
+});
+
+test('without a second reading nothing goes in', async () => {
+  const { put, held } = await translate([question(1)], { write: async () => good(1), compare: async () => null });
+  assert.deepEqual(put, {});
+  assert.deepEqual(held, [{ id: '1', why: 'no second reading' }]);
+});

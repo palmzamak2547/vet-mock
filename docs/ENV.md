@@ -70,7 +70,7 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 
 | Name | Need | Runtime | Read in | Without it / what it does |
 |---|---|---|---|---|
-| `DEEPSEEK_API_KEY` | required | function, script | `api/_lib/ai/config.js`, `api/_lib/ai/health.js`, `api/_lib/ai/writer.js` +8 | DeepSeek key (secret), the first model of every chain. Without it and ANTHROPIC_API_KEY the AI features are off; without it alone everything runs on Anthropic. Scripts use it too. |
+| `DEEPSEEK_API_KEY` | required | function, script | `api/_lib/ai/config.js`, `api/_lib/ai/health.js`, `api/_lib/ai/writer.js` +9 | DeepSeek key (secret), the first model of every chain. Without it and ANTHROPIC_API_KEY the AI features are off; without it alone everything runs on Anthropic. Scripts use it too. |
 | `ANTHROPIC_API_KEY` | optional | function | `api/_lib/ai/config.js`, `api/_lib/ai/health.js`, `api/_lib/ai/writer.js` +2 | Anthropic key (secret), the fallback model. Without it a DeepSeek outage leaves the AI with no fallback. |
 | `LLM_MODEL` | optional | function, script | `api/_lib/ai/config.js`, `api/_lib/ai/writer.js`, `api/_lib/llm.js` +2 | Overrides the primary DeepSeek model id; also the video-summary script's model. |
 | `LLM_VISION_MODEL` | optional | function | `api/_lib/llm.js` | Overrides the DeepSeek model for image reading. |

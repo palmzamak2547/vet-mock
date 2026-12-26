@@ -51,3 +51,45 @@ export function faults(q, en) {
   for (const key of Object.keys(en)) if (!FIELDS.includes(key)) out.push(`${key}: not a field that has a language`);
   return out;
 }
+
+const LETTERS = 'ABCDEFGHIJ';
+
+/** A question as a sheet to write its English from. */
+export function sheet(q) {
+  const lines = [`#${q.id} ${q.type}${q.type === 'tf' ? ` ${q.answer}` : Number.isInteger(q.answer) ? ` key ${LETTERS[q.answer]}` : ''}`];
+  lines.push(`@q ${q.q}`);
+  // Options that hold no Thai are taken as they are: one line names them, for the sense of the question only.
+  const kept = q.options?.map((o, i) => (THAI.test(o) ? null : `${LETTERS[i]} ${o}`)).filter(Boolean) || [];
+  if (kept.length) lines.push(`(as they are: ${kept.join(' | ')})`);
+  q.options?.forEach((o, i) => { if (THAI.test(o)) lines.push(`@${LETTERS[i]} ${o}`); });
+  q.pairs?.forEach((p, i) => lines.push(`@P${i + 1} ${p.left} => ${p.right}`));
+  q.distractors?.forEach((d, i) => lines.push(`@D${i + 1} ${d}`));
+  if (q.keywords) lines.push(`@K ${q.keywords.join(' | ')}`);
+  for (const f of ['passage_title', 'passage', 'imageAlt', 'model_answer', 'explain']) if (THAI.test(q[f] || '')) lines.push(`@${f} ${q[f]}`);
+  if (THAI.test(q.flag?.note || '')) lines.push(`@flag ${q.flag.note}`);
+  return lines.join('\n').replaceAll('❌ ทำไมข้ออื่นผิด', 'X');
+}
+
+/** A written sheet as { id: { field: text } }, options and pairs still by their letter or number. */
+export function read(text) {
+  const out = {}; let q = null; let key = null;
+  for (const line of text.split('\n')) {
+    const id = line.match(/^#(\S+)/); const field = line.match(/^@(\w+) ?(.*)$/);
+    if (id) { q = out[id[1]] = {}; key = null; } else if (field && q) { key = field[1]; q[key] = field[2]; } else if (key) q[key] += `\n${line === 'X' ? '❌ Why the others are wrong' : line}`;
+  }
+  for (const w of Object.values(out)) for (const k of Object.keys(w)) w[k] = w[k].trim();
+  return out;
+}
+
+/** A written sheet's fields as the version the app reads. */
+export function englishFrom(q, w) {
+  const en = {}; const kept = (written, own) => written ?? (THAI.test(own) ? '' : own);
+  for (const f of thaiFields(q)) {
+    if (f === 'options') en.options = q.options.map((o, i) => kept(w[LETTERS[i]], String(o)));
+    else if (f === 'pairs') en.pairs = q.pairs.map((p, i) => { const [l, r] = (w[`P${i + 1}`] || '=>').split('=>').map((s) => s.trim()); return [kept(l || undefined, p.left), kept(r || undefined, p.right)]; });
+    else if (f === 'distractors') en.distractors = q.distractors.map((d, i) => kept(w[`D${i + 1}`], d));
+    else if (f === 'keywords') en.keywords = (w.K || '').split('|').map((s) => s.trim());
+    else if (f === 'flag') { if (w.flag) en.flag = { ...q.flag, note: w.flag }; } else if (w[f]) en[f] = w[f];
+  }
+  return en;
+}
