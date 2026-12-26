@@ -35,9 +35,36 @@ test('no picture where it would say nothing or something else', () => {
   assert.equal(pictureFor({ q: '', options: [] }), null);
 });
 
+test('the species, the stage and the animal of the picture count', () => {
+  assert.equal(of(7010), 'ehrlichia-canis');
+  assert.equal(of(202004), null, 'E. chaffeensis is not E. canis');
+  assert.equal(of(106078), null, 'E. phagocytophila lives in neutrophils, the picture shows a monocyte');
+  assert.equal(of(7012), 'haemotropic-mycoplasma');
+  assert.equal(of(105599), null, "M. suis of pigs beside a picture of a cat's red cells");
+  assert.equal(of(694609), 'cystoisospora');
+  assert.equal(of(107320), null, "a kitten's Isospora beside a picture of C. suis");
+  assert.equal(of(692003), 'balantidium');
+  assert.equal(of(204016), null, "a frog's Balantidium is not B. coli");
+  assert.equal(of(8055), null, "a fish's Pythium is not P. insidiosum");
+  assert.equal(of(551), null, "Sporothrix is oval, the yeast of the picture is large and round");
+  assert.equal(of(520), null, 'an oocyst beside a picture of tachyzoites');
+  assert.equal(of(105539), 'cowdry-a');
+  assert.equal(of(6212), null, "an adenovirus beside a picture of a herpesvirus's inclusion");
+  assert.equal(of(8014), 'distemper-brain', 'the disease before the kind of inclusion');
+  assert.equal(of(1062), null, 'pemphigus vulgaris is not foliaceus');
+});
+
+test('no picture vouches for the odd one out, or for a statement that is wrong', () => {
+  assert.equal(of(8212), null, 'which one is not a fungus');
+  assert.equal(of(8427), null, 'all except');
+  assert.equal(of(106136), null, 'which one is wrong');
+  assert.equal(of(206078), null, 'the statement is false');
+  assert.equal(of(209164), null, 'a disinfectant');
+});
+
 test('the tissues are read in histology only, and a few hundred answers have a picture', () => {
   const histology = PICTURED_ROWS.slice(PICTURED_ROWS.indexOf('bird-bursa'));
   const seen = QB.map((q) => [q, pictureFor(q)]).filter(([, row]) => row);
   assert.deepEqual(seen.filter(([q, row]) => q.subject !== 'vet-histo' && histology.includes(row)).map(([q]) => q.id), []);
-  assert.ok(seen.length > 300, `${seen.length} answers`);
+  assert.ok(seen.length > 250, `${seen.length} answers`);
 });
