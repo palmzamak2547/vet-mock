@@ -212,8 +212,9 @@ test('a card opens when its cover arrives in the middle of the press', async ({ 
     await pressed;
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(PLAYLIST) });
   });
-  await page.goto('/app/videos');
-  const cover = milk(page).locator('.vmx-video-thumb');
+  // The sets of one course, where a card still carries its playlist's cover (the shelf of courses shows our own prints).
+  await page.goto('/app/videos?subject=milk-meat-hygiene');
+  const cover = page.locator('.vmx-video-card').first().locator('.vmx-video-thumb');
   await cover.scrollIntoViewIfNeeded();
   await expect(cover).toHaveAttribute('data-cover', 'coming');
   const box = await cover.boundingBox();
