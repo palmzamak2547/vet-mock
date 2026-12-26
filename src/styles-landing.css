@@ -653,7 +653,7 @@ html.lp-active { overflow-anchor: none; }
 .lp-screens {
   list-style: none; margin: 0; display: flex; gap: clamp(14px, 1.6vw, 22px);
   padding: 14px max(var(--lp-gutter), calc((100% - var(--lp-max)) / 2)) 26px;
-  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--lp-gutter); scrollbar-width: none;
+  overflow: auto hidden; scroll-snap-type: x mandatory; scroll-padding-inline: var(--lp-gutter); scrollbar-width: none;
 }
 .lp-screens::-webkit-scrollbar { display: none; }
 .lp-screen { flex: 1 0 clamp(200px, 60vw, 216px); scroll-snap-align: start; }

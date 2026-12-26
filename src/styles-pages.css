@@ -60,5 +60,5 @@
 [aria-pressed="true"] > .vmx-rlist-topic { color: var(--clr-ink-soft); }
 .vmx-rlist-note { display: grid; place-items: center; flex: 0 0 48px; min-height: var(--touch-min); color: var(--clr-sage-text); }
 .vmx-rlist-all { display: flex; justify-content: flex-end; padding: 0 var(--space-2) var(--space-2); }
-.vmx-rlist-all button { min-height: var(--touch-min); padding: 0 12px; border-radius: var(--r-md); color: var(--clr-sage-text); font-size: 14px; font-weight: 600; }
+.vmx-rlist-all button { min-height: var(--touch-min); padding: 0 12px; border: 0; border-radius: var(--r-md); background: none; color: var(--clr-sage-text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 @media (hover: hover) { .vmx-rlist summary:hover, .vmx-rlist-topics button:hover, .vmx-rlist-all button:hover { background: color-mix(in srgb, var(--clr-ink) 5%, transparent); } }

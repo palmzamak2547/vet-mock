@@ -168,6 +168,18 @@ export const sitesTouched = (files) => Object.keys(SITES).filter((site) => files
 export const SWEEP_SIZES = ['phone', 'tablet', 'tablet-side', 'desktop']
   .map((name) => ({ id: `${SIZES[name].width}x${SIZES[name].height}`, ...SIZES[name] }));
 
+/** The sizes a narrowed sweep asks for, `480x960,1133x687`: any size, on the list or not. A size that was not on it opened no page and read as "0 findings". */
+export function sweepSizes(asked) {
+  if (!asked) return SWEEP_SIZES;
+  return asked.split(',').map((text) => {
+    const id = text.trim();
+    const [, width, height] = /^(\d{3,4})x(\d{3,4})$/.exec(id) || [];
+    if (!width) throw new Error(`a size is written 390x664, not "${id}"`);
+    const same = (s) => s.width === +width && s.height === +height;
+    return SWEEP_SIZES.find(same) || { id, width: +width, height: +height, touch: true, ...Object.values(SIZES).find(same) };
+  });
+}
+
 // Every other night a phone in WebKit, which is what most students hold; the nights between go round the rest.
 const NIGHT_SIZES = ['phone', 'desktop', 'phone', 'phone-small', 'phone-wide', 'tablet', 'phone', 'wide', 'phone', 'phone-side', 'phone-wide', 'tablet-side', 'phone', 'tablet-mini'];
 const NIGHT_ENGINES = ['webkit', 'chromium', 'webkit', 'firefox'];

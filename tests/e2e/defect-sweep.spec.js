@@ -30,14 +30,14 @@ import { ROUTES, studiedQuestions, isNoise, visit, readScreen } from './lib/rout
 import * as D from './lib/defects.js';
 import { ALLOW } from './lib/defect-allow.js';
 import { TOKEN_KEY, SESSION, UID, accountRow, network, pdf, seedPersona, stubSideEffects } from './lib/student.js';
-import { SCHEMES } from '../../scripts/lib/screens.mjs';
+import { SCHEMES, sweepSizes } from '../../scripts/lib/screens.mjs';
 import { isUnknownAppPath } from '../../src/lib/view-route.js';
 import { QB, loadQB } from '../../src/data/questions.js';
 
 const env = (k) => process.env[k] || '';
 const ONLY = env('VMX_DEFECT_ONLY');
 const WANT_STATES = env('VMX_DEFECT_STATES') ? env('VMX_DEFECT_STATES').split(',') : D.STATES;
-const WANT_SIZES = env('VMX_DEFECT_SIZES') ? D.SIZES.filter((s) => env('VMX_DEFECT_SIZES').split(',').includes(s.id)) : D.SIZES;
+const WANT_SIZES = sweepSizes(env('VMX_DEFECT_SIZES'));
 const WANT_SCHEMES = env('VMX_DEFECT_SCHEMES') ? env('VMX_DEFECT_SCHEMES').split(',') : SCHEMES;
 const PARTS = env('VMX_DEFECT_PARTS') ? env('VMX_DEFECT_PARTS').split(',') : ['routes', 'probe', 'flows'];
 // VMX_DEFECT_SHOTS=<folder>: also keep a picture of each settled visit there, for judging a change by eye
