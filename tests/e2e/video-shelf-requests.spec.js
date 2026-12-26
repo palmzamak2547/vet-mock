@@ -47,6 +47,9 @@ test('@smoke a cold video shelf fetches covers for what is on screen, not all 41
   // yet and the count read 0 (4 of 4 loaded gate runs, STAB-07).
   const countThumbs = () => page.evaluate(() => [...document.querySelectorAll('div')]
     .filter((d) => /aspect-ratio/.test(d.getAttribute('style') || '')).length);
+  // The other years are folded (5.383.0): opened by the page itself, so nothing scrolls to them.
+  await expect.poll(countThumbs, { timeout: 15_000 }).toBeGreaterThan(10);
+  await page.locator('.vmx-video-other-toggle').evaluate((toggle) => toggle.click());
   await expect.poll(countThumbs, { timeout: 15_000 }).toBeGreaterThan(20);
 
   // Guard the guard: in a hidden tab nothing loads and the count would be 0

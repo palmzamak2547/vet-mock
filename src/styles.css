@@ -544,7 +544,7 @@ html, body {
    What is typed must not move the lines above it. */
 :where(button, label, summary, strong, b, th, .vmx-video-card-title, .vmx-feature-tip-text, textarea, [contenteditable]) { text-wrap-style: auto; }
 /* A name on two lines: "อายุรศาสตร์ / สัตว์เล็ก 1", not "อายุรศาสตร์สัตว์ / เล็ก 1"; a surname in one piece. */
-:where(h1, h2, h3, h4, .title, .vmx-fac-card-name-th, .vmx-fac-card-tag, .vmx-sched-fold-title, .vmx-quick-tile-label, .vmx-next-action-sub) { text-wrap-style: balance; }
+:where(h1, h2, h3, h4, .title, .vmx-fac-card-name-th, .vmx-sched-fold-title, .vmx-quick-tile-label, .vmx-next-action-sub) { text-wrap-style: balance; }
 :where(.vmx-option-text, .vmx-check__option) { text-wrap-style: pretty; }
 /* Beside the buddy a title is not balanced, so its second half moves down in one piece. */
 .vmx-hero h1 em { white-space: nowrap; }
@@ -1903,7 +1903,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-theme-motion-settings .vmx-motion-settings-body { display: flex; flex-direction: column; }
 .vmx-theme-motion-settings select { width: 100%; max-width: 100%; min-width: 0; }
 .vmx-motion-examples { margin-top: var(--space-4); border-top: 1px solid var(--clr-border); }
-.vmx-motion-examples > summary { min-height: var(--touch-min); padding: var(--space-3) 0; cursor: pointer; font-weight: 600; }
+.vmx-motion-examples > summary { min-height: var(--touch-min); padding: var(--space-3) 0; }
 
 /* The AI second opinion on a written answer. Deliberately quieter than the
    self-grading panels above it: it is a check on the student's own judgement,
@@ -4739,7 +4739,10 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 
 /* The motion settings, shown on the Mochi page and in the appearance menu. The page's own rules are in styles-mochi.css. */
 .vmx-motion-settings { border: 1px solid var(--clr-border); border-radius: var(--r-md); margin-bottom: 20px; background: var(--clr-surface); }
-.vmx-motion-settings summary { min-height: 48px; padding: 12px 16px; cursor: pointer; font-weight: 600; }
+.vmx-motion-settings > summary { min-height: 48px; padding: 12px 16px; }
+:is(.vmx-motion-settings, .vmx-motion-examples) > summary { display: flex; align-items: center; list-style: none; cursor: pointer; font-weight: 600; }
+:is(.vmx-motion-settings, .vmx-motion-examples) > summary::-webkit-details-marker { display: none; }
+:is(.vmx-motion-settings, .vmx-motion-examples) > summary > .vmx-turn { margin-left: auto; }
 .vmx-motion-settings-body { padding: 8px 16px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .vmx-motion-settings label, .vmx-mochi-select { display: flex; flex-direction: column; gap: 8px; font-size: 14px; min-width: 0; }
 .vmx-motion-settings select, .vmx-mochi-select select { min-height: 44px; width: 100%; min-width: 0; font: inherit; border: 1px solid var(--clr-border); border-radius: var(--r-sm); background-color: var(--clr-surface-2); color: var(--clr-ink); padding: 8px; -webkit-appearance: none; appearance: none; }
@@ -6727,7 +6730,16 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 }
 
 /* Clips (คลิปย้อนหลัง). */
-.vmx-video-group { margin-bottom: var(--space-3); }
+.vmx-video-shelf { margin-bottom: var(--space-5); }
+.vmx-video-shelf-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+.vmx-video-shelf-head h2 { flex: 1; margin: 0; font-size: var(--text-lg); }
+.vmx-video-note { margin: var(--space-4) 0; font-size: var(--text-sm); color: var(--clr-ink-soft); }
+/* A course: the whole card is its name's button, and the buttons of its sets stand over that. */
+.is-course button.vmx-video-card-title { display: block; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; text-align: start; cursor: pointer; }
+.is-course button.vmx-video-card-title::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-lg); }
+.is-course button.vmx-video-card-title:focus-visible { outline: none; }
+.is-course button.vmx-video-card-title:focus-visible::after { outline: 2px solid var(--clr-sage); outline-offset: -2px; }
+.vmx-video-sets { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: var(--space-2); width: fit-content; }
 .vmx-video-other-toggle {
   display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min);
   margin: 0 0 var(--space-3); padding: 0 var(--space-4);
@@ -6735,7 +6747,7 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   background: none; color: var(--clr-ink-soft); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer;
 }
 .vmx-video-other-toggle:hover { border-color: var(--clr-ink); color: var(--clr-ink); }
-.vmx-video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: var(--space-4); }
+.vmx-video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: var(--space-4); }
 /* Its own class family, not .vmx-mode-card: that one is padded 18px
    !important on a phone, which inset every cover from its card edge. */
 .vmx-video-card {
@@ -6777,24 +6789,28 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   .vmx-video-card:hover, .vmx-video-card:hover .vmx-video-thumb-img { transform: none; }
 }
 @media (max-width: 640px) {
-  .vmx-video-chips, .vmx-fac-toolbar .vmx-chip-row {
+  .vmx-fac-chips {
     flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-4); scrollbar-width: none;
     margin-inline: calc(-1 * var(--space-4)); padding: 3px var(--space-4);
   }
-  :is(.vmx-video-chips, .vmx-fac-toolbar .vmx-chip-row)::-webkit-scrollbar { display: none; }
-  :is(.vmx-video-chips, .vmx-fac-toolbar .vmx-chip-row) > * { flex-shrink: 0; scroll-snap-align: start; }
+  .vmx-fac-chips::-webkit-scrollbar { display: none; }
+  .vmx-fac-chips > * { flex-shrink: 0; scroll-snap-align: start; }
   /* A shelf, not a feed: one row per clip with the cover on the left (the
      MasterClass and Apple Podcasts library pattern), about a third of the
      height of a full-width card. */
   .vmx-video-grid { gap: var(--space-2); }
-  .vmx-video-card-open { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: stretch; }
+  .vmx-video-card-open, .vmx-video-card.is-course { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: stretch; }
   /* The cover is the card's left edge from top to bottom, whatever the title's height. */
-  .vmx-video-card-open .vmx-video-thumb { width: 128px; min-height: 72px; }
-  .vmx-video-card-open .vmx-video-card-body { align-self: center; }
+  .vmx-video-card .vmx-video-thumb { width: 128px; min-height: 72px; }
+  .vmx-video-card .vmx-video-card-body { align-self: center; }
   .vmx-video-play { width: 36px; height: 36px; }
   .vmx-video-card-body { padding: var(--space-2) var(--space-3); }
   .vmx-video-card-title { font-size: var(--text-base); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-top: 0.3em; margin-top: -0.3em; }
   .vmx-video-card:has(.vmx-video-card-actions) .vmx-video-card-body { padding-right: calc(2 * var(--touch-min) + var(--space-3)); }
+}
+@media (max-width: 360px) {
+  .vmx-video-card-open, .vmx-video-card.is-course { grid-template-columns: 96px minmax(0, 1fr); }
+  .vmx-video-card .vmx-video-thumb { width: 96px; }
 }
 /* Keyboard shortcuts mean nothing on a touch screen; the hint was also
    dimmed with opacity, under the contrast floor. */

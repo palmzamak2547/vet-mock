@@ -432,7 +432,7 @@ test.describe('whole-app mobile compatibility', () => {
     await videoEditor.getByRole('button', { name: 'ยกเลิก' }).click();
 
     // Clip cards have their own class family (2026-10-12), not .vmx-mode-card.
-    const firstVideo = page.locator('.vmx-video-card > button').first();
+    const firstVideo = page.locator('.vmx-video-card button').first();
     await firstVideo.waitFor({ state: 'visible', timeout: 20_000 });
     // The shelf loads its cover images as cards enter the viewport, so the
     // card re-renders shortly after it first becomes visible. A click that

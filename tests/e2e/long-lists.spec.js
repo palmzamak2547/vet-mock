@@ -1,0 +1,72 @@
+// Pages that were one endless list (5.383.0). At 480 px, the width of a common phone, the lecturers took 81,281 px for
+// 310 cards and the clips 5,838 px for 55 cards of 33 courses. They open on the student's own year now, and the rest
+// is one press away.
+import { test, expect } from './fixtures.js';
+
+const main = (page) => page.locator('#main');
+const height = (page) => page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
+
+test.beforeEach(async ({ page }) => {
+  if (page.viewportSize().width < 700) await page.setViewportSize({ width: 480, height: 960 });
+  await page.addInitScript(() => {
+    localStorage.setItem('vmx-selected-year', '5');
+    localStorage.setItem('vmx-seen-landing', '1');
+    localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+  });
+  await page.route('**/api/playlist?*', (route) => route.fulfill({ json: { items: [] } }));
+  await page.route(/https:\/\/(?:[^/]+\.)?(?:youtube\.com|youtube-nocookie\.com|ytimg\.com)\//, (route) => route.abort());
+});
+
+test('the lecturers: the own year, then a bar per department that opens on its people', async ({ page }) => {
+  await page.goto('/app/faculty');
+  await expect(main(page).locator('.vmx-fac-card').first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await height(page), 'screens').toBeLessThan(3.5);
+  const row = main(page).locator('.vmx-fac-departments button').first();
+  const count = Number(await row.locator('b').textContent());
+  await row.click();
+  await expect(row).toHaveAttribute('aria-expanded', 'true');
+  await expect(main(page).locator('.vmx-fac-departments .vmx-fac-card')).toHaveCount(count);
+  // The number is one word, however narrow the row.
+  expect(await main(page).locator('.vmx-fac-departments b').evaluateAll((all) => all.filter((b) => {
+    const range = document.createRange(); range.selectNodeContents(b);
+    return range.getClientRects().length > 1;
+  }).length)).toBe(0);
+});
+
+test('a lecturer is found by the course they teach', async ({ page }) => {
+  await page.goto('/app/faculty');
+  await page.getByRole('textbox', { name: 'ค้นหาอาจารย์' }).fill('ระบาดวิทยา');
+  await expect(page.getByRole('status').filter({ hasText: /^พบ \d+ คน$/ })).toBeVisible();
+  await expect(main(page).locator('.vmx-fac-card em', { hasText: 'ระบาดวิทยา' }).first()).toBeVisible();
+  // Back from another page finds the search as it was left.
+  await main(page).locator('.vmx-fac-card').first().click();
+  await page.getByRole('button', { name: 'ปิดข้อมูลผู้สอน' }).click();
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: 'ค้นหาอาจารย์' })).toHaveValue('ระบาดวิทยา');
+});
+
+test('the clips: a card per course with a button per set, every one inside its card', async ({ page }) => {
+  await page.goto('/app/videos');
+  const cards = main(page).locator('.vmx-video-card');
+  await expect(cards.first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await height(page), 'screens').toBeLessThan(3.5);
+  const names = await cards.locator('.vmx-video-card-title').allTextContents();
+  expect(new Set(names).size, 'each course once').toBe(names.length);
+  await page.locator('.vmx-video-other-toggle').click();
+  await expect.poll(() => cards.count()).toBeGreaterThan(names.length);
+  expect(await cards.evaluateAll((all) => all.flatMap((card) => {
+    const box = card.getBoundingClientRect(), title = card.querySelector('.vmx-video-card-title').getBoundingClientRect();
+    return [...card.querySelectorAll('.vmx-chip')].map((chip) => chip.getBoundingClientRect())
+      .filter((chip) => chip.right > box.right || chip.bottom > box.bottom || chip.top < title.bottom - 1 || chip.height < 43.5).map(() => card.textContent);
+  }))).toEqual([]);
+  // The set's own button opens that set; anywhere else on the card opens the newest one.
+  const card = cards.filter({ hasText: 'ระบาดวิทยา' });
+  await card.getByRole('button', { name: 'Vet 85', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'ระบาดวิทยา, Vet 85' })).toBeVisible();
+  await page.getByRole('button', { name: 'ปิดเครื่องเล่นวิดีโอ' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await card.locator('.vmx-video-thumb').click({ position: { x: 12, y: 12 }, force: true });
+  await expect(page.getByRole('dialog', { name: 'ระบาดวิทยา, Vet 86' })).toBeVisible();
+});

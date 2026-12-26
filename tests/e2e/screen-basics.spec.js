@@ -104,10 +104,10 @@ test('the progress page: cards keep their distance, the year map opens on this w
 
 test("a phone's video cover is as tall as its card", async ({ page, context }) => {
   await open(page, context, '/app/videos');
-  await expect(page.locator('.vmx-video-card-open').first()).toBeVisible({ timeout: 20_000 });
-  const short = await page.locator('.vmx-video-card-open').evaluateAll((els) => els.slice(0, 12).map((el) => {
+  await expect(page.locator('.vmx-video-card').first()).toBeVisible({ timeout: 20_000 });
+  const short = await page.locator('.vmx-video-card').evaluateAll((els) => els.slice(0, 12).map((el) => {
     const cover = el.querySelector('.vmx-video-thumb').getBoundingClientRect();
-    return Math.round(el.getBoundingClientRect().height - cover.height);
+    return Math.round(el.clientHeight - cover.height);
   }).filter((d) => d > 1));
   expect(short).toEqual([]);
 });

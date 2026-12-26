@@ -29,6 +29,9 @@ const PLAYLIST = {
   ],
 };
 
+// The course the clip belongs to: a card with a button per set (5.383.0).
+const milk = (page) => page.locator('.vmx-video-card').filter({ hasText: 'สุขศาสตร์น้ำนม' });
+
 // ── No third-party video in this spec ───────────────────────────────────
 // Picking a clip mounts the YouTube player, and nothing here is about the
 // player. On Firefox and WebKit, which run headful on software GL in CI, the
@@ -56,8 +59,7 @@ async function openASummary(page) {
     status: 200, contentType: 'application/json', body: JSON.stringify(PLAYLIST),
   }));
   await page.goto('/app/videos');
-  const playlist = page.getByRole('button', { name: /VET86/ }).filter({ hasText: /Milk|น้ำนม/ }).first();
-  await playlist.click();
+  await milk(page).getByRole('button', { name: 'Vet 86', exact: true }).click();
   lap('shelf');
   const clip = page.getByText('Milk microbiology', { exact: false }).first();
   await clip.click();
@@ -197,8 +199,8 @@ test('the printed sheet hides the app and sets Thai type on white', async ({ pag
 
 // The way into every summary above is a press on a shelf card. On 2026-10-11
 // Firefox failed the first test on both tries with the Milk card focused and
-// nothing open: the press went down on the card's "กำลังโหลดหน้าปก…" line,
-// the cover arrived and replaced that line before the release, and a press
+// nothing open: the press went down on the card's "กำลังโหลดหน้าปก…" line
+// (a line of its own until 5.383.0), the cover arrived and replaced that line before the release, and a press
 // released after its node is gone is not a click in any engine, so the card
 // never opened. A student with a mouse loses the same click when a cover lands
 // mid-press. Every cover here waits until the button is down, so the swap
@@ -211,17 +213,15 @@ test('a card opens when its cover arrives in the middle of the press', async ({ 
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(PLAYLIST) });
   });
   await page.goto('/app/videos');
-  const card = page.getByRole('button', { name: /VET86/ }).filter({ hasText: /Milk|น้ำนม/ }).first();
-  await card.scrollIntoViewIfNeeded();
-  const loading = card.getByText('กำลังโหลดหน้าปก…');
-  await expect(loading).toBeVisible();
-  const line = await loading.elementHandle();
-  const box = await loading.boundingBox();
+  const cover = milk(page).locator('.vmx-video-thumb');
+  await cover.scrollIntoViewIfNeeded();
+  await expect(cover).toHaveAttribute('data-cover', 'coming');
+  const box = await cover.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   releaseCovers();
-  // The line the press went down on is gone before the button comes up.
-  await expect.poll(() => line.evaluate((el) => el.isConnected)).toBe(false);
+  // The cover is there before the button comes up.
+  await expect(cover).not.toHaveAttribute('data-cover', 'coming');
   await page.mouse.up();
   await expect(page.getByText('Milk microbiology').first()).toBeVisible();
 });
