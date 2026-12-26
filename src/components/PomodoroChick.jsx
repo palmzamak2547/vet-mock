@@ -178,7 +178,7 @@ export default function PomodoroChick({ progress = 0, state = 'idle' }) {
           <g>
             {[[50, 42, 11, 0], [165, 47, 10, 0.3], [39, 133, 8, 0.6], [169, 128, 8, 0.9]].map(([x, y, r, wait]) => (
               <g key={x} transform={`translate(${x} ${y}) scale(${r / 10})`}>
-                <path d="M0-10 2.4-2.4 10 0 2.4 2.4 0 10-2.4 2.4-10 0-2.4-2.4Z" fill="#ffd633" stroke="#c69300" strokeLinejoin="round" className={!reduced ? 'pmd-sparkle' : ''} style={{ animationDelay: `${wait}s` }} />
+                <path d="M0-10 2.4-2.4 10 0 2.4 2.4 0 10-2.4 2.4-10 0-2.4-2.4Z" fill="var(--clr-gold)" className={!reduced ? 'pmd-sparkle' : ''} style={{ animationDelay: `${wait}s` }} />
               </g>
             ))}
           </g>

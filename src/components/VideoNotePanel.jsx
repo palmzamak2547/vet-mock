@@ -300,7 +300,7 @@ export default function VideoNotePanel({ videoId, playerRef, currentTime }) {
                     style={{
                       flexShrink: 0, fontSize: 11, fontWeight: 700,
                       color: 'var(--clr-sage-text)', fontFamily: 'var(--vmx-sans)',
-                      alignSelf: 'center', letterSpacing: '0.06em',
+                      alignSelf: 'center',
                     }}
                   >
                     กำลังเล่น

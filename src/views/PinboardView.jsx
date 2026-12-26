@@ -74,9 +74,8 @@ function snippetFor(pin) {
   }
 }
 
-// What an empty filter says. A chip with nothing behind it is still pressable
-// (disabling it would hide why the list is empty), so pressing it must answer:
-// which category, that it holds nothing, and where the rest went. A year scope
+// What an empty filter says. The chosen chip stays when its last pin goes, so
+// the list must answer: which category, that it holds nothing, and where the rest went. A year scope
 // that hides pins is named, because "ทั้งหมด 0" while the board has pins reads
 // as data loss.
 export function emptyFilterMessage({ filter, label, yearScope, selectedYear, hiddenByYearScope }) {
