@@ -107,6 +107,7 @@ for (const width of [320, 375, 390, 430]) {
     await page.goto('/app/faculty');
     const people = '.vmx-fac-card-name-th';
     await expect(page.locator(people).first()).toBeVisible();
+    await page.getByRole('button', { name: /^ดูอีก \d+ คน$/ }).click();
     await page.evaluate(() => document.fonts.ready);
     expect.soft(await cut(page, people, '\\S+$'), 'the surnames').toEqual([]);
     await page.goto('/app/schedule');

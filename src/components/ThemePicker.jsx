@@ -33,7 +33,7 @@ function MotionSettingsSlot() {
   const box = useRef(null);
   const row = (
     <details className="vmx-motion-settings" onToggle={(e) => { opened.current = e.currentTarget.open; }}>
-      <summary onFocus={() => { focused.current = true; }} onBlur={() => { focused.current = false; }}>{MOTION_SETTINGS_SUMMARY}</summary>
+      <summary onFocus={() => { focused.current = true; }} onBlur={() => { focused.current = false; }}>{MOTION_SETTINGS_SUMMARY}<span className="vmx-turn" aria-hidden="true" /></summary>
     </details>
   );
   const reopen = () => {

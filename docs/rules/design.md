@@ -57,12 +57,13 @@ Palm, 24 Dec 2026: "ตอนนี้แอบ text เยอะ ลองห�
 
 ## Quiet screens (Palm, 11 Nov 2026: "เรื่องพวกป้ายย้อนแย้ง อย่าให้มันเยอะไปจนน่ารำคาญนะครับ จุดอื่นๆด้วย ดูดีๆ")
 
-Five rules for anything on screen that is not the content a student came for; the audit and the before/after counts are in `docs/releases/5.226.0/quiet-screens.md`.
+Six rules for anything on screen that is not the content a student came for; the audit and the before/after counts are in `docs/releases/5.226.0/quiet-screens.md`.
 1. A fact appears once per screen (the exam clock rule is said at its switch only; "ลองทำ 1 ข้อแรก" on the plan card only).
 2. A hint shows once ever, then lives behind a "?" or the how-to; nothing is "once a day". `lib/first-tip.js`: any `vmx-first-tip` entry means seen; one hint per feature and surface (`how-to-content.test.mjs`).
 3. Provenance and bookkeeping (source, dates, course codes, counts, version) live in one folded row per page or per section: VetWiki's "แหล่งอ้างอิง" per section, the topic screen's "ที่มาและตารางสอนของแต่ละหัวข้อ", the subject screen's "สัดส่วนคะแนนและรูปแบบข้อสอบ". Never on a picker card, never a library count on an index.
 4. A warning stays only if it changes what the student does next: a lecture-evidence disagreement is marked once, at its section (`ConflictNote`), not on rows, shelves, contents or headers (`wiki-index-conflict-chip.test.mjs`); a topic note stays on its card only as `lecturerNoteKind: 'caveat'` (`topic-note-caveats.test.mjs` holds the scope wordings to the flag); tuition shows on Home only in its last 14 days (`getHomeMilestone`).
 5. A chip is a decision or a verdict ("เป็นข้อสอบเก่า 36%", not "ข้อสอบเก่า 31/87, 36%"). A new notice ships with its storage key, its cap and its end condition: Home's update chip is `vmx-update-chip-day`, news only (a `feature` or `content` change), one Home visit a day, no count, ended by closing the note (`changelog-seen.js`).
+6. A long list opens on the student's own year or course, and the rest stands folded behind its count: a page under three and a half screens, never everything at once (`tests/e2e/long-lists.spec.js`).
 Never cut under these rules: a disputed-answer marker, the exam timer, "หมดเวลาข้อ N" and the submit confirmation, sync, offline and storage-failure notices, delete and overwrite confirmations, the verdict and the answer row, scope caveats, the exam countdown, the clinical disclaimer once per article, the consent card.
 
 ## Share cards and canvas

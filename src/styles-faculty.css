@@ -1,256 +1,50 @@
-/* ============================================================
-   Faculty Directory — Clinical Staff Registry (FacultyView)
-   One toolbar panel owns search + the three filter groups, so
-   the directory opens with its content instead of a pill wall.
-   ============================================================ */
-.vmx-fac-toolbar {
-  background: var(--clr-surface);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-sm);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-bottom: 16px;
-}
-.vmx-fac-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.vmx-fac-search-icon {
-  position: absolute;
-  left: 14px;
-  color: var(--clr-ink-soft);
-  pointer-events: none;
-  display: inline-flex;
-}
+/* The people who teach (views/FacultyView.jsx): faces for the student's own year, bars for the departments. */
+.vmx-fac, .vmx-fac > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.vmx-fac { gap: var(--space-6); }
+.vmx-fac h2 { margin: 0; font-size: var(--text-lg); }
+
+.vmx-fac-search { position: relative; display: flex; align-items: center; }
+.vmx-fac-search-icon { position: absolute; left: 14px; color: var(--clr-ink-soft); pointer-events: none; display: inline-flex; }
 .vmx-fac-search input {
-  width: 100%;
-  box-sizing: border-box;
-  min-height: 44px;
-  padding: 10px 40px 10px 40px;
-  border: 1px solid var(--clr-border);
-  border-radius: var(--r-pill);
-  background: var(--clr-bg);
-  color: var(--clr-ink);
-  font-family: inherit;
-  font-size: 16px; /* iOS no-zoom floor */
+  width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 52px 10px 42px; border: 1px solid var(--clr-border); border-radius: var(--r-pill);
+  background: var(--clr-surface); color: var(--clr-ink); font-family: inherit; font-size: 16px; /* iOS no-zoom floor */
 }
-.vmx-fac-search input:focus-visible {
-  outline: 2px solid var(--clr-sage);
-  outline-offset: 1px;
-  border-color: var(--clr-sage);
-}
+.vmx-fac-search input:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 1px; border-color: var(--clr-sage); }
 .vmx-fac-search-clear {
-  position: absolute;
-  right: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border: none;
-  border-radius: 50%;
-  background: var(--clr-surface-2);
-  color: var(--clr-ink-soft);
-  cursor: pointer;
+  position: absolute; right: 2px; display: inline-flex; align-items: center; justify-content: center; width: var(--touch-min); height: var(--touch-min);
+  border: 0; border-radius: 50%; background: none; color: var(--clr-ink-soft); cursor: pointer;
 }
 .vmx-fac-search-clear:hover { color: var(--clr-ink); }
-.vmx-fac-filter-group {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-.vmx-fac-filter-label {
-  flex: 0 0 64px;
-  padding-top: 10px; /* optical centre against the 44px chips */
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--clr-ink-soft);
-  letter-spacing: 0.02em;
-}
-.vmx-fac-filter-group .vmx-chip-row { flex: 1; min-width: 0; gap: 6px; }
-.vmx-fac-filter-group .vmx-chip { padding: 8px 14px; font-size: 14px; }
-/* Phones: one line of chips per filter, moved sideways (styles.css, with the chips of the clips). Wrapped, the three
-   filters took a whole screen before the first name. The first chip names its filter, so the label is not drawn. */
-@media (max-width: 640px) {
-  .vmx-fac-toolbar { gap: var(--space-2); overflow: hidden; }
-  .vmx-fac-filter-label { display: none; }
-  .vmx-fac-search { margin-bottom: var(--space-1); }
-}
-.vmx-fac-chip-toggle {
-  align-self: center;
-  border: none;
-  background: transparent;
-  color: var(--clr-sage-text);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 8px 10px;
-  min-height: 44px;
-}
-.vmx-fac-chip-toggle:hover { text-decoration: underline; }
-.vmx-fac-toolbar-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  border-top: 1px solid var(--clr-border);
-  padding-top: 12px;
-}
-.vmx-fac-count {
-  font-family: var(--vmx-sans);
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  letter-spacing: 0;
-  text-transform: none;
-  font-variant-numeric: tabular-nums;
-}
-.vmx-fac-clear {
-  border: none;
-  background: transparent;
-  color: var(--clr-rose-text);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 8px 10px;
-  min-height: 44px;
-  border-radius: var(--r-sm);
-}
-.vmx-fac-clear:hover { text-decoration: underline; }
+.vmx-fac-count { margin: 0; font-size: var(--text-sm); color: var(--clr-ink-soft); }
+.vmx-fac-chips { gap: var(--space-2); }
+.vmx-fac-more { justify-self: center; }
 
-.vmx-fac-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
-}
+/* A row per person; `is-faces` stands the same card on end. */
+.vmx-fac-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 0 var(--space-4); }
 .vmx-fac-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  text-align: left;
-  background: var(--clr-surface);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--r-md);
-  padding: 16px 18px;
-  cursor: pointer;
-  color: var(--clr-ink);
-  font-family: inherit;
-  box-shadow: var(--shadow-sm);
-  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  display: flex; align-items: center; gap: var(--space-3); min-width: 0; min-height: 64px; padding: var(--space-2); border: 0; border-radius: var(--r-md);
+  background: none; color: var(--clr-ink); font-family: inherit; text-align: start; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out);
 }
-.vmx-fac-card:hover {
-  border-color: var(--clr-sage);
-  box-shadow: var(--shadow-workbench, var(--shadow-md));
-  transform: translateY(-2px);
+.vmx-fac-card-words { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--clr-ink-soft); }
+.vmx-fac-card-name-th { font-size: var(--text-md); font-weight: 600; color: var(--clr-ink); }
+.vmx-fac-card-words em { font-style: normal; color: var(--clr-sage-text); }
+.vmx-fac-people.is-faces { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) var(--space-1); }
+@media (min-width: 440px) { .vmx-fac-people.is-faces { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 760px) { .vmx-fac-people.is-faces { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.is-faces > .vmx-fac-card { flex-direction: column; justify-content: flex-start; gap: var(--space-2); padding-inline: 0; text-align: center; }
+.is-faces .vmx-fac-card-name-th { font-size: var(--text-sm); }
+.is-faces .vmx-fac-card-words em { color: var(--clr-ink-soft); }
+@media (hover: hover) { .vmx-fac-card:hover { background: var(--clr-surface-2); } }
+.vmx-fac-card:focus-visible, .vmx-fac-departments button:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
+
+/* The number of people is the length of the bar; the name and the number say it too. */
+.vmx-fac-departments { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); overflow: hidden; }
+.vmx-fac-departments > li + li { border-top: 1px solid var(--clr-border); }
+.vmx-fac-departments > li > button {
+  display: grid; grid-template-columns: minmax(0, 11em) minmax(48px, 1fr) 1.6em auto; align-items: center; gap: var(--space-3); width: 100%; min-height: 52px; padding: var(--space-2) var(--space-4);
+  border: 0; background: none; color: inherit; font: inherit; line-height: 1.5; text-align: start; cursor: pointer;
 }
-.vmx-fac-card:focus-visible {
-  outline: 2px solid var(--clr-sage);
-  outline-offset: 2px;
-}
-/* The subject tag sits on its own line under the names: beside them, a long
-   Thai name (one unbroken word) ran under the tag. */
-.vmx-fac-card-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px 10px;
-}
-.vmx-fac-card-names { flex: 1 1 calc(100% - 50px); min-width: 0; }
-/* Beside the portrait the names keep room for a two-word Thai name. */
-.vmx-fac-card-portrait ~ .vmx-fac-card-tag { margin-left: 50px; max-width: calc(100% - 100px); }
-.vmx-fac-card-name-th {
-  font-size: 17px;
-  font-weight: 650;
-  color: var(--clr-ink);
-  line-height: var(--lh-heading);
-}
-.vmx-fac-card-name-en {
-  font-family: var(--vmx-display);
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  line-height: 1.5; /* the line clips what leaves it: at 1.2 the tails of g, j and p were cut off */
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.vmx-fac-card-tag {
-  flex-shrink: 0;
-  max-width: 46%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--clr-ink);
-  background: var(--clr-surface-2);
-  padding: 3px 9px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--clr-border);
-}
-.vmx-fac-card-tag.is-subject {
-  background: var(--clr-bg);
-  /* A course name is Thai and long (อุตสาหกรรมอาหาร (FIQC)); at 14px it
-     wraps inside its 46% instead of losing its end to an ellipsis. */
-  white-space: normal;
-  overflow-wrap: anywhere;
-  line-height: 1.5; /* two lines of Thai need 1.4 of the letters' size: the marks of one stood in the other */
-  border-radius: var(--r-md);
-}
-.vmx-fac-card-tag-more {
-  flex-shrink: 0;
-  font-size: 14px;
-  font-family: var(--vmx-sans);
-  color: var(--clr-ink-soft);
-  align-self: center;
-}
-.vmx-fac-card-position {
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  line-height: 1.4;
-}
-.vmx-fac-card-areas {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-  margin-top: 2px;
-}
-.vmx-fac-card-area {
-  font-size: 14px;
-  padding: 2px 9px;
-  background: var(--clr-surface-2);
-  border-radius: var(--r-pill);
-  color: var(--clr-ink);
-}
-.vmx-fac-card-areas-more {
-  font-size: 14px;
-  font-family: var(--vmx-sans);
-  color: var(--clr-ink-soft);
-  padding: 2px 4px;
-}
-.vmx-fac-card-foot {
-  margin-top: auto;
-  padding-top: 8px;
-  border-top: 1px dashed var(--clr-border);
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.vmx-fac-card-foot-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.vmx-fac-card-foot-status.is-verified { color: var(--clr-sage-text); }
-.vmx-fac-filter-group .vmx-chip > span { margin-left: 5px; }
+.vmx-fac-departments i { display: block; height: 8px; border-radius: var(--r-pill); background: var(--chart-track); }
+.vmx-fac-departments i > i { background: var(--chart-right); }
+.vmx-fac-departments b { font-weight: 600; text-align: end; font-variant-numeric: tabular-nums; }
+.vmx-fac-departments .vmx-fac-people { padding: 0 var(--space-2) var(--space-3); }

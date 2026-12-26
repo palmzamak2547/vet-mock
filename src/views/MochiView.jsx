@@ -104,7 +104,7 @@ export default function MochiView({ goHome, onOpenFocus, onOpenGame }) {
       </div>
     </section>
     <details className="vmx-motion-examples" onToggle={event => setExamplesOpen(event.currentTarget.open)}>
-    <summary>ดูตัวอย่างเอฟเฟกต์และท่า Mochi</summary>
+    <summary>ดูตัวอย่างเอฟเฟกต์และท่า Mochi<span className="vmx-turn" aria-hidden="true" /></summary>
     {examplesOpen && <>
     <div className="vmx-mochi-groups" role="group" aria-label="หมวดกิจกรรม">
       {GROUPS.map(item => { const n = EFFECTS.filter(e => e.group === item.id).length; return <button type="button" key={item.id} aria-pressed={group === item.id} aria-label={`${item.name} ${n}`} onClick={() => pickGroup(item.id)}>{item.name}<span aria-hidden="true">{n}</span></button>; })}

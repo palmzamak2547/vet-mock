@@ -1,20 +1,18 @@
 // ============================================================
 // FacultyView — typing in the search box must not redraw every card
 // ============================================================
-// The faculty directory holds every instructor profile (147 at the time
-// of writing). The search box is controlled, so each keystroke re-renders
-// FacultyView at once, and the debounced filter re-renders it again 80 ms
-// later. Every card used to render on both, because the grid handed each
-// card a fresh inline onClick. The cards are memoised now, with a stable
-// onOpen, so a keystroke renders no card at all and a narrowing filter
-// renders none either.
+// The search box is controlled, so each keystroke re-renders FacultyView at
+// once, and the debounced filter re-renders it again 80 ms later. A card is
+// memoised with a stable onOpen, so a keystroke renders no card at all and a
+// narrowing search renders none that is already on screen.
 //
 // This is a real render, not a source pin: FacultyView is bundled with
 // esbuild and mounted with react-dom/client into a minimal DOM, and a
 // counter is added at the top of FacultyCard's body so each card render
-// is counted. The same harness pins that the list itself behaves exactly
-// as before: the same cards in the same order for every query and chip,
-// the same count line and the same empty state.
+// is counted. The same harness pins what the page shows (5.383.0): the
+// lecturers of the student's own year by course, a bar per department whose
+// people are folded inside, and for a query the same people in the same order
+// as an independent search.
 
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -163,6 +161,8 @@ before(async () => {
     addEventListener() {},
     removeEventListener() {},
     location: { protocol: 'file:' },
+    history: { state: null, replaceState(state) { this.state = state; } },
+    matchMedia: () => ({ matches: false }),
   };
   globalThis.window = fakeWindow;
   globalThis.document = document;
@@ -201,6 +201,8 @@ before(async () => {
     stdin: {
       contents: [
         "export { default as FacultyView } from './src/views/FacultyView.jsx';",
+        "export { departmentOf } from './src/views/FacultyView.jsx';",
+        "export { SUBJECTS, SUBJECTS_BY_YEAR } from './src/data/curriculum.js';",
         "export { ALL_INSTRUCTORS } from './src/data/instructors.js';",
         "export { act, createElement } from 'react';",
         "export { createRoot } from 'react-dom/client';",
@@ -236,11 +238,12 @@ const renders = () => globalThis.__facultyCardRenders || 0;
 
 // Unmounted after the test even when it fails, so a pending debounce never
 // lands outside act() and muddles the next test.
-async function mount(t) {
+async function mount(t, props = { selectedYear: 5 }) {
+  window.history.state = null;
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = mod.createRoot(container);
-  await mod.act(async () => { root.render(mod.createElement(mod.FacultyView, {})); });
+  await mod.act(async () => { root.render(mod.createElement(mod.FacultyView, props)); });
   t.after(async () => {
     await mod.act(async () => { root.unmount(); });
     document.body.removeChild(container);
@@ -248,17 +251,16 @@ async function mount(t) {
   return { container };
 }
 
-const grid = (container) => findAll(container, (n) => n.style.display === 'grid')[0] || null;
-const cards = (container) => grid(container)?.childNodes || [];
+const has = (n, name) => (n.getAttribute('class') || '').split(' ').includes(name);
+const cards = (node) => findAll(node, (n) => has(n, 'vmx-fac-card'));
 const searchBox = (container) => findAll(container, (n) => n.tagName === 'INPUT' && n.getAttribute('aria-label') === 'ค้นหาอาจารย์')[0];
-const countLine = (container) => findAll(container, (n) => /^แสดง \d+ \/ \d+ โปรไฟล์$/.test(n.textContent) && n.childNodes.every((c) => c.nodeType === TEXT_NODE))[0]?.textContent ?? null;
-const emptyState = (container) => findAll(container, (n) => n.getAttribute('class') === 'vmx-empty')[0]?.textContent ?? null;
-const chip = (container, label) => {
-  const g = grid(container);
-  const hits = findAll(container, (n) => n.tagName === 'BUTTON' && n.parentNode !== g && n.textContent.includes(label));
-  assert.equal(hits.length, 1, `expected one chip labelled "${label}", found ${hits.length}`);
+const statusLine = (container) => findAll(container, (n) => n.getAttribute('role') === 'status')[0]?.textContent ?? null;
+const button = (node, label) => {
+  const hits = findAll(node, (n) => n.tagName === 'BUTTON' && !has(n, 'vmx-fac-card') && n.textContent.startsWith(label));
+  assert.equal(hits.length, 1, `expected one button "${label}", found ${hits.length}`);
   return hits[0];
 };
+const region = (container, id) => findAll(container, (n) => n.getAttribute('aria-labelledby') === id)[0];
 
 // One keystroke: the controlled input's onChange, exactly as React calls it.
 // Returns how many cards rendered in that commit, before the debounce fires.
@@ -279,108 +281,113 @@ async function click(node) {
   await mod.act(async () => { await sleep(0); });
 }
 
-// The list contract, written out independently of the component: the same
+// The search contract, written out independently of the component: the same
 // fields searched, case-insensitive and trimmed, then ordered by English name.
-function expectedList({ q = '', subject = 'all', status = 'all' } = {}) {
+const STATUS = { emeritus: 'ศาสตราจารย์กิตติคุณ', researcher: 'โปรไฟล์นักวิจัย', external: 'วิทยากรภายนอก', historical: 'ข้อมูลผู้สอนย้อนหลัง' };
+const byName = (a, b) => { const [x, y] = [a, b].map((ins) => (ins.nameEn || '').toLowerCase()); return x < y ? -1 : x > y ? 1 : 0; };
+function expectedList(q) {
   const lq = q.trim().toLowerCase();
+  const course = (id) => mod.SUBJECTS.find((s) => s.id === id)?.name;
   const hay = (ins) => [
-    ins.nameEn, ins.nameTh, ins.position, ins.department,
-    ins.institution, ins.nickname, ...(ins.aliases || []), ...(ins.areas || []),
+    ins.nameEn, ins.nameTh, ins.position, ins.department, ins.institution, ins.nickname,
+    ...(ins.aliases || []), ...(ins.areas || []), ...(ins.subjects || []).map(course), STATUS[ins.status],
   ].filter(Boolean).join(' ').toLowerCase();
-  const key = (ins) => (ins.nameEn || '').toLowerCase();
-  return mod.ALL_INSTRUCTORS
-    .filter((ins) => subject === 'all' || (ins.subjects || []).includes(subject))
-    .filter((ins) => status === 'all' || ins.status === status)
-    .filter((ins) => !lq || hay(ins).includes(lq))
-    .sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+  return mod.ALL_INSTRUCTORS.filter((ins) => hay(ins).includes(lq)).sort(byName);
 }
 
-function assertCardsMatch(container, expected, label) {
-  const shown = cards(container);
+function assertCardsMatch(node, expected, label) {
+  const shown = cards(node);
   assert.equal(shown.length, expected.length, `${label}: card count`);
   expected.forEach((ins, i) => {
     const text = shown[i].textContent;
-    assert.ok(text.includes(ins.nameEn), `${label}: card ${i} should be ${ins.nameEn}, got "${text.slice(0, 80)}"`);
-    if (ins.nameTh) assert.ok(text.includes(ins.nameTh), `${label}: card ${i} should carry ${ins.nameTh}`);
+    assert.ok(text.includes(ins.nameTh || ins.nameEn), `${label}: card ${i} should be ${ins.nameEn}, got "${text.slice(0, 80)}"`);
   });
-  const total = mod.ALL_INSTRUCTORS.length;
-  assert.equal(countLine(container), `แสดง ${expected.length} / ${total} โปรไฟล์`, `${label}: count line`);
 }
 
 // ─────────────────────────────────────────────────────────────
 // Tests
 // ─────────────────────────────────────────────────────────────
-test('a keystroke in the faculty search renders no card, and a narrowing filter renders none either', async (t) => {
-  const view = await mount(t);
-  const total = mod.ALL_INSTRUCTORS.length;
-  assert.ok(total > 100, `the directory should hold every profile, got ${total}`);
-  assert.equal(cards(view.container).length, total);
-
+test('a keystroke in the faculty search renders no card, and a narrowing search renders none either', async (t) => {
+  const { container } = await mount(t);
   // Each letter re-renders FacultyView at once (the input is controlled).
-  // No card may render on that commit: its instructor and onOpen are unchanged.
-  assert.equal(await keystroke(view.container, 's'), 0, 'typing "s" re-rendered the cards');
-  assert.equal(await settle(), 0, 'the debounced "s" filter re-rendered cards that were already on screen');
-  assert.equal(await keystroke(view.container, 'sw'), 0, 'typing "w" re-rendered the cards');
-  assert.equal(await keystroke(view.container, 'swi'), 0, 'typing "i" re-rendered the cards');
-  assert.equal(await settle(), 0, 'narrowing to "swi" re-rendered cards that stayed on screen');
-  assertCardsMatch(view.container, expectedList({ q: 'swi' }), '"swi"');
-
-  // Clearing the query brings the hidden cards back: only those mount.
-  const shownBefore = cards(view.container).length;
-  assert.equal(await keystroke(view.container, ''), 0, 'clearing the box re-rendered the cards');
-  assert.equal(await settle(), total - shownBefore, 'widening should mount only the cards that were hidden');
-  assertCardsMatch(view.container, expectedList(), 'cleared');
+  // No card may render on that commit: its instructor, note and onOpen are unchanged.
+  assert.equal(await keystroke(container, 's'), 0, 'typing "s" re-rendered the cards');
+  await settle();
+  assertCardsMatch(container, expectedList('s'), '"s"');
+  assert.equal(await keystroke(container, 'sw'), 0, 'typing "w" re-rendered the cards');
+  assert.equal(await keystroke(container, 'swi'), 0, 'typing "i" re-rendered the cards');
+  const before = new Set(cards(container));
+  await settle();
+  assertCardsMatch(container, expectedList('swi'), '"swi"');
+  assert.ok(cards(container).every((card) => before.has(card)), 'a card that stays is the same card');
 });
 
-test('search results, their order and the count line are unchanged for every kind of query', async (t) => {
-  const view = await mount(t);
-  assertCardsMatch(view.container, expectedList(), 'no query');
-  for (const q of ['a', 'swine', 'PATHOLOGY', '  aquatic  ', 'zoonos', 'Med']) {
-    await keystroke(view.container, q);
+test('search results and their order for every kind of query, with how many were found', async (t) => {
+  const { container } = await mount(t);
+  for (const q of ['a', 'swine', 'PATHOLOGY', '  aquatic  ', 'zoonos', 'Med', 'วิทยากรภายนอก', 'ระบาดวิทยา']) {
+    await keystroke(container, q);
     await settle();
-    assertCardsMatch(view.container, expectedList({ q }), JSON.stringify(q));
-    assert.equal(emptyState(view.container), null, `${JSON.stringify(q)} should not show the empty state`);
+    const expected = expectedList(q);
+    assert.ok(expected.length, q);
+    assertCardsMatch(container, expected, JSON.stringify(q));
+    assert.equal(statusLine(container), `พบ ${expected.length} คน`);
   }
+  await keystroke(container, 'zzqx-no-such-lecturer');
+  await settle();
+  assert.equal(cards(container).length, 0);
+  assert.equal(statusLine(container), 'ไม่พบอาจารย์ที่ตรงกับ "zzqx-no-such-lecturer"');
 });
 
-test('a query with no match shows the empty state with what was typed', async (t) => {
-  const view = await mount(t);
-  await keystroke(view.container, 'zzqx-no-such-lecturer');
-  await settle();
-  assert.equal(grid(view.container), null, 'the grid should give way to the empty state');
-  // The message names what was typed, then offers the way out.
-  assert.equal(emptyState(view.container), 'ไม่พบอาจารย์ที่ตรงกับ "zzqx-no-such-lecturer"ล้างตัวกรองทั้งหมด');
-  assert.equal(countLine(view.container), `แสดง 0 / ${mod.ALL_INSTRUCTORS.length} โปรไฟล์`);
+test("the student's own year: its lecturers, a chip per course, and the rest one press away", async (t) => {
+  const { container } = await mount(t);
+  const ids = mod.SUBJECTS_BY_YEAR[5].map((s) => s.id);
+  const team = mod.ALL_INSTRUCTORS.filter((ins) => ins.subjects?.some((id) => ids.includes(id)));
+  const year = () => region(container, 'vmx-fac-year');
+  assert.ok(cards(year()).length < team.length);
+  await click(button(year(), `ดูอีก ${team.length - cards(year()).length} คน`));
+  assert.equal(cards(year()).length, team.length, 'each once, whatever number of courses they teach');
+  const zoonoses = mod.ALL_INSTRUCTORS.filter((ins) => ins.subjects?.includes('zoonoses')).sort(byName);
+  const chip = button(year(), mod.SUBJECTS.find((s) => s.id === 'zoonoses').name);
+  assert.ok(chip.textContent.endsWith(String(zoonoses.length)));
+  await click(chip);
+  assert.equal(cards(year()).length < zoonoses.length, zoonoses.length > 8, 'a long course folds as well');
+  if (zoonoses.length > 8) await click(button(year(), 'ดูอีก'));
+  assertCardsMatch(year(), zoonoses, 'zoonoses');
 });
 
-test('subject, status and department chips filter exactly as before, together with the query', async (t) => {
-  const view = await mount(t);
-  await click(chip(view.container, 'COM V'));
-  assertCardsMatch(view.container, expectedList({ subject: 'com5' }), 'COM V');
-  await keystroke(view.container, 'a');
-  await settle();
-  assertCardsMatch(view.container, expectedList({ subject: 'com5', q: 'a' }), 'COM V + "a"');
-  await click(chip(view.container, 'ทุกวิชา'));
-  await keystroke(view.container, '');
-  await settle();
+test('a year whose courses name nobody has no empty section', async (t) => {
+  const { container } = await mount(t, { selectedYear: 1 });
+  assert.equal(region(container, 'vmx-fac-year'), undefined);
+  assert.ok(region(container, 'vmx-fac-departments'));
+});
 
-  await click(chip(view.container, 'วิทยากรภายนอก'));
-  assertCardsMatch(view.container, expectedList({ status: 'external' }), 'external');
-  await click(chip(view.container, 'ทุกสถานะ'));
-
-  // A department chip carries its own count; selecting it shows that many.
-  const medicine = chip(view.container, 'Medicine');
-  const advertised = Number(medicine.textContent.match(/(\d+)\s*$/)[1]);
-  await click(medicine);
-  assert.equal(cards(view.container).length, advertised);
-  assert.equal(countLine(view.container), `แสดง ${advertised} / ${mod.ALL_INSTRUCTORS.length} โปรไฟล์`);
+test('every lecturer stands in one department of one faculty, and the bar counts them', async (t) => {
+  const { container } = await mount(t);
+  const part = () => region(container, 'vmx-fac-departments');
+  const seen = [];
+  for (const place of ['จุฬาฯ', 'เกษตรศาสตร์', 'มหิดล']) {
+    await click(button(part(), place));
+    assert.equal(cards(part()).length, 0, 'the people are folded');
+    for (const row of findAll(part(), (n) => n.tagName === 'BUTTON' && n.getAttribute('aria-expanded') === 'false')) {
+      await click(row);
+      const people = cards(row.parentNode).map((n) => n.textContent);
+      const count = findAll(row, (n) => n.tagName === 'B')[0].textContent;
+      assert.equal(String(people.length), count, row.textContent);
+      seen.push(...people);
+      await click(row);
+    }
+  }
+  await click(button(part(), 'หน่วยงานอื่น'));
+  assert.equal(seen.length + cards(part()).length, mod.ALL_INSTRUCTORS.length);
+  assert.equal(mod.departmentOf({ department: 'เวชศาสตร์คลินิกและการสาธารณสุข, กลุ่มวิชาสุกร' }), 'สุกร');
+  assert.equal(mod.departmentOf({ department: 'ภาควิชาอายุรศาสตร์, หน่วยเวชศาสตร์ป้องกันการสัตว์และโรคสัตว์ปีก' }), 'อายุรศาสตร์');
 });
 
 test('opening a card still opens that instructor', async (t) => {
   const view = await mount(t);
   await keystroke(view.container, 'swine');
   await settle();
-  const expected = expectedList({ q: 'swine' });
+  const expected = expectedList('swine');
   assert.ok(expected.length > 1);
   await click(cards(view.container)[1]);
   const modal = findAll(view.container, (n) => n.getAttribute('class') === 'stub-instructor-modal');

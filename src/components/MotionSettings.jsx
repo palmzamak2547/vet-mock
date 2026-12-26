@@ -30,7 +30,7 @@ export default function MotionSettings() {
     if (volume.current) volume.current.value = String(sound.volume * 100);
   }, [showVolume, sound.volume]);
   return <details className="vmx-motion-settings">
-    <summary>ตั้งค่า Mochi และการเคลื่อนไหว</summary>
+    <summary>ตั้งค่า Mochi และการเคลื่อนไหว<span className="vmx-turn" aria-hidden="true" /></summary>
     <div className="vmx-motion-settings-body">
       <label>การเคลื่อนไหว
         <select value={preferences.mode} onChange={e => save({ mode: e.target.value })}>

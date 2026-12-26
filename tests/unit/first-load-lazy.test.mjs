@@ -93,10 +93,10 @@ test('a lazyOnly helper is imported only by the module it leaves with', () => {
 test('the theme panel holds the motion settings\' closed row while they load, word for word', () => {
   const picker = readFileSync(join(ROOT, 'src/components/ThemePicker.jsx'), 'utf8');
   const settings = readFileSync(join(ROOT, 'src/components/MotionSettings.jsx'), 'utf8');
-  const shown = settings.match(/<details className="([^"]+)">\s*<summary>([^<]+)<\/summary>/);
+  const shown = settings.match(/<details className="([^"]+)">\s*<summary>([^<]+)(<span className="vmx-turn" aria-hidden="true" \/>)<\/summary>/);
   assert.ok(shown, 'MotionSettings opens from a <details> row');
   assert.match(picker, new RegExp(`const MOTION_SETTINGS_SUMMARY = '${shown[2]}';`));
-  assert.match(picker, new RegExp(`<details className="${shown[1]}"[\\s\\S]*?<summary[\\s\\S]*?>\\{MOTION_SETTINGS_SUMMARY\\}</summary>\\s*</details>`));
+  assert.match(picker, new RegExp(`<details className="${shown[1]}"[\\s\\S]*?<summary[\\s\\S]*?>\\{MOTION_SETTINGS_SUMMARY\\}${shown[3]}</summary>\\s*</details>`));
   assert.match(settings, /export default function MotionSettings\(\)/, 'the component keeps its default export and no props');
 });
 

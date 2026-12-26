@@ -36,7 +36,7 @@ async function settled(page) {
   await expect.poll(async () => {
     const [now, loading] = await page.evaluate(() => [
       `${document.documentElement.scrollHeight} ${window.scrollY}`,
-      document.querySelectorAll('.vmx-video-thumb-loading').length,
+      document.querySelectorAll('.vmx-video-thumb[data-cover="coming"]').length,
     ]);
     const same = now === last && loading === 0; last = now;
     return same;
