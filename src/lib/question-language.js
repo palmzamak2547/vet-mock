@@ -33,6 +33,7 @@ export const FILES = {
   com2: () => import('../data/question-en/com2.js'),
   'vet-neuroanat': () => import('../data/question-en/vet-neuroanat.js'),
   'swine-herd': () => import('../data/question-en/swine-herd.js'),
+  'herd-health-rum': () => import('../data/question-en/herd-health-rum.js'),
   'swine-repro': () => import('../data/question-en/swine-repro.js'),
   'vet-dev-anat': () => import('../data/question-en/vet-dev-anat.js'),
   'vet-imaging': () => import('../data/question-en/vet-imaging.js'),

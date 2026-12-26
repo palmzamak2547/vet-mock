@@ -39,8 +39,12 @@ const RetryIcon = () => (
 );
 
 // On a wide screen a tall picture stood in a frame as wide as the card, between two white bars. The figure is
-// as wide as the picture at its full height (and its border), and never too narrow for its caption.
-const figureWidth = (size, maxHeight) => Math.max(260, Math.ceil((maxHeight * size.width) / size.height) + 2);
+// as wide as the picture at its full height (and its border), and never too narrow for its caption. The height
+// is a number of pixels, or a length of its own (the review card's follows the screen).
+const figureWidth = (size, maxHeight) => {
+  const tall = typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight;
+  return `max(260px, calc(${tall} * ${(size.width / size.height).toFixed(4)} + 2px))`;
+};
 
 // Inline image that opens in a full-screen lightbox modal when tapped.
 // Tap anywhere outside the image (or the × button, or press Esc) to close.
