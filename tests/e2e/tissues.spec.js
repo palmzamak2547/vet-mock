@@ -29,7 +29,10 @@ test('a system, a tissue, its pictures; Back closes the picture and keeps the sy
 });
 
 test('the words of a tissue open at their heading, and Back leads to the library again', async ({ page }) => {
-  await page.goto('/app/tissues#smooth-muscle');
+  // From the wall, as a student does: Firefox's Back passes over a page nobody has touched, and a picture opened by
+  // its address stands over one.
+  await page.goto('/app/tissues');
+  await page.locator('.vmx-tis-wall').getByRole('button', { name: /กล้ามเนื้อเรียบ/ }).click();
   await expect(large(page)).toBeVisible();
   await page.getByRole('button', { name: 'อ่านในสรุป' }).click();
   const section = page.locator('.vmx-notes-section').filter({ has: page.getByRole('heading', { name: /Smooth muscle/ }) }).first();
