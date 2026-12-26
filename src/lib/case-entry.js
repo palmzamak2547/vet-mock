@@ -17,6 +17,8 @@
 // load), and small.
 // ============================================================
 
+import { keepPlace } from './entry-place.js';
+
 // ------------------------------------------------------------
 // Who hears a popstate first
 // ------------------------------------------------------------
@@ -62,6 +64,7 @@ function settle() {
 export function pushEntry() {
   const e = { on: false, view: null, depth: 1 };
   try {
+    keepPlace(); // a scroll of a moment ago is still waiting to be kept, and would be kept for the sheet's entry
     const under = window.history.state;
     was ??= window.history.scrollRestoration || 'auto';
     window.history.scrollRestoration = 'manual';
@@ -253,5 +256,5 @@ export function leaveFor(to) {
   if (!onGuard()) { go(); return; }
   guard = null;
   sheets.forEach((sheet) => { sheet.closing = true; });
-  goBack(1, go);
+  goBack(1, () => setTimeout(go, 0)); // left from within the popstate itself, Firefox's next Back did nothing
 }

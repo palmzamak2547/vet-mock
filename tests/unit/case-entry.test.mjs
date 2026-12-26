@@ -220,7 +220,19 @@ test('a dialog closed by its own button leaves no entry behind, and what the pag
   win.history.replaceState({ ...win.history.state, vmxOpen: { year: 5 } });
   gone(); await tick();
   assert.deepEqual([here(), app.length], [0, 0]);
-  assert.deepEqual(win.history.state, { vmxView: 'library', vmxOpen: { year: 5 }, vmxCaseSheet: null });
+  const { vmxKey, ...kept } = win.history.state;
+  assert.deepEqual(kept, { vmxView: 'library', vmxOpen: { year: 5 }, vmxCaseSheet: null });
+  assert.ok(vmxKey);
+});
+
+test('the place on the page is kept for the page as a sheet opens, and not for the sheet\'s entry alone', async () => {
+  const { win, entries } = fakeWindow({ vmxView: 'tissues' });
+  globalThis.window = win;
+  win.scrollY = 700; // scrolled a moment ago: the timer that keeps the place has not run
+  const gone = openSheet(() => {});
+  assert.ok(entries[0].vmxKey, 'a page opened from the sheet takes the sheet\'s entry, and Back looks here');
+  assert.equal(entries[1].vmxKey, entries[0].vmxKey);
+  gone(); await tick();
 });
 
 test('one dialog after another keeps the same entry', async () => {
