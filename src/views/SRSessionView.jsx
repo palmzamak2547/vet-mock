@@ -22,6 +22,7 @@ import { useLocalStorage } from '../hooks/useStorage.js';
 import { RichText, stripRichText } from '../lib/richtext.jsx';
 import RichBlocks, { StemText } from '../components/RichBlocks.jsx';
 import WikiLinkForQuestion from '../components/WikiLinkForQuestion.jsx';
+import EvidenceSlot, { useEvidenceWarmup } from '../components/EvidenceSlot.jsx';
 import ZoomableImage from '../components/ZoomableImage.jsx';
 import CaseSlot from '../components/case/CaseSlot.jsx';
 import FlagChip from '../components/FlagChip.jsx';
@@ -313,6 +314,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   const roundQs = useMemo(() => (sessionCards || []).map((c) => c.question).filter(Boolean), [sessionCards]);
   const { english, show, settled, lost, hold } = useQuestionLanguage(roundQs, currentIdx);
   const currentQ = bankQ && show(bankQ);
+  useEvidenceWarmup(bankQ?.subject);
   const thaiNote = english && settled ? thaiNoteFor(currentQ, lost).card : null;
   const sessionActive = Boolean(currentQ);
   useLayoutEffect(() => {
@@ -960,6 +962,8 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
                 maxHeight={420}
               />
             )}
+            {/* The slide the answer rests on and the real picture of what it names, as in practice. */}
+            <EvidenceSlot key={bankQ.id} q={currentQ} />
             {/* The moment a card is revealed is the moment to offer the
                 checked summary — same judged mapping ReviewView uses, so
                 past-paper cards resolve to a real article too. Shown for

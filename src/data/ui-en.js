@@ -44,6 +44,8 @@ export default {
   "คลังภาพแล็บ": "Lab pictures",
   "ภาพแล็บ": "Lab pictures",
   "ภาพจริงจากสไลด์ที่ใช้เรียน": "Real pictures from the slides used in class",
+  "ภาพจริงของเรื่องนี้": "What it really looks like",
+  "โหลดภาพไม่ได้ แตะเพื่อลองใหม่": "The picture did not load. Tap to try again",
   "ภาพจริงจากงานวิจัยทางสัตวแพทย์": "Real pictures from published veterinary papers",
   "ทายชื่อจากภาพ": "Name the picture",
   "ทายถูกแล้ว {0} จาก {1}": "{0} of {1} named",
