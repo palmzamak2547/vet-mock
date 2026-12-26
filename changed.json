@@ -1,0 +1,62 @@
+[
+ {
+  "site": "ai",
+  "screen": "chat-answer",
+  "path": "/",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 8870,
+  "state": "changed",
+  "picture": "01-ai-chat-answer-desktop-light.jpg"
+ },
+ {
+  "site": "ai",
+  "screen": "chat-quiz",
+  "path": "/",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 1510,
+  "state": "changed",
+  "picture": "02-ai-chat-quiz-desktop-light.jpg"
+ },
+ {
+  "site": "ai",
+  "screen": "chat-answer",
+  "path": "/",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 932,
+  "state": "changed",
+  "picture": "03-ai-chat-answer-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "feedback",
+  "path": "/app/feedback",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 741,
+  "state": "changed",
+  "picture": "04-vetmock-feedback-desktop-light.jpg"
+ },
+ {
+  "site": "ai",
+  "screen": "chat-answer",
+  "path": "/",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 331,
+  "state": "changed",
+  "picture": "05-ai-chat-answer-phone-light.jpg"
+ }
+]
