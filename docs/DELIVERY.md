@@ -43,7 +43,7 @@ data or a permission.
 1. Add its row to the site in `scripts/lib/screens.mjs`. `tests/unit/screens-registry.test.mjs` fails until
    it is there, or until `off` says why it cannot be opened.
 2. If the page needs something a student made first, make it in `tests/e2e/lib/sites.js`.
-3. `npm run screens -- --site=<site> --only=<id> --size=phone,phone-small,desktop --scheme=light,dark --scan --build`
+3. `npm run screens -- --site=<site> --only=<id> --size=phone,phone-wide,phone-small,tablet-mini,tablet,desktop --scheme=light,dark --scan --build`
    and look at the pictures.
 4. If the page shows something of the student's (an account, a history, the year's questions), add its path to
    `STILL` in `tests/e2e/signed-in-screens.spec.js`: nothing on it may move when that arrives. Hold the place from

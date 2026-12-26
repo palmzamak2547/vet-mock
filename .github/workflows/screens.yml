@@ -105,7 +105,17 @@ jobs:
             node scripts/screens.mjs --root="$1" --out="$2" --build --at="$at" --site="$SITES" --size=phone --scheme=light,dark $3 2>&1 | tee -a "$2.log"
             node scripts/screens.mjs --root="$1" --out="$2-desktop" --at="$at" --site="$SITES" --size=desktop,phone-small $3 2>&1 | tee -a "$2.log"
           }
+          # A wide phone and an iPad both ways: read, not compared, so only the new side and only the clean sites.
+          wide() {
+            local clean; clean=$(node --input-type=module -e "import { SITES } from './scripts/lib/screens.mjs'; console.log(process.env.SITES.split(',').filter((s) => SITES[s].clean).join(','))")
+            [ -n "$clean" ] || return 0
+            for size in phone-wide tablet-mini tablet; do
+              node scripts/screens.mjs --out="$RUNNER_TEMP/$size" --at="$at" --site="$clean" --size=$size --strict 2>&1 | tee -a "$RUNNER_TEMP/after.log" &
+            done
+            wait
+          }
           side ../before "$RUNNER_TEMP/before" & side . "$RUNNER_TEMP/after" --strict & wait
+          wide
           { echo 'unclean<<END'; grep '^not clean: ' "$RUNNER_TEMP/after.log" | sort -u | head -60 || true; echo END; } >> "$GITHUB_OUTPUT"
           node scripts/screens-diff.mjs "$RUNNER_TEMP/before,$RUNNER_TEMP/before-desktop" "$RUNNER_TEMP/after,$RUNNER_TEMP/after-desktop" screens-out
           grep -v '^!\[' screens-out/summary.md >> "$GITHUB_STEP_SUMMARY"

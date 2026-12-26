@@ -115,6 +115,8 @@ test('a site marked clean is read strictly on every pull request, and vetmock.co
   assert.deepEqual(Object.keys(SITES).filter((name) => !SITES[name].clean), ['vetmock']);
   const flow = read('.github/workflows/screens.yml');
   assert.match(flow, /side \. "\$RUNNER_TEMP\/after" --strict/, 'the pull request\'s own side');
+  assert.match(flow, /--strict & wait\n +wide\n/, 'and after it a wide phone and an iPad');
+  assert.match(flow, /for size in phone-wide tablet-mini tablet; do\n.*--size=\$size --strict/);
   assert.match(flow, /^ {2}clean:\n {4}needs: pictures\n {4}if: needs\.pictures\.outputs\.unclean != ''/m);
   assert.match(read('scripts/screens.mjs'), /process\.exit\(failed\.length \|\| unclean\.length \? 1 : 0\)/);
 });
