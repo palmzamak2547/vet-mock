@@ -30,7 +30,7 @@ import {
   Box,
 } from '../components/atlas-icons.jsx';
 import { ATLAS_CATALOG, getAtlasSpecimen } from '../data/atlas-catalog.js';
-import { partTint, peelAt, peelOf, peeledLayers } from '../data/atlas-tints.js';
+import { partTint, peelAt, peelOf, peeledLayers, PHOTOS } from '../data/atlas-tints.js';
 import {
   readAtlasLocation,
   atlasSharePath,
@@ -908,6 +908,14 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
                     <Eye size={18} aria-hidden="true" />
                     <span>{isolated ? 'ดูร่วมกัน' : 'ดูเดี่ยว'}</span>
                   </button>
+                  {PHOTOS[part.id] && (
+                    <button type="button" aria-label="ดูภาพจริง" title="ดูภาพจริง"
+                      onClick={() => window.dispatchEvent(new CustomEvent('vmx-open-library', { detail: { view: 'tissues', path: `/app/tissues#real-${PHOTOS[part.id]}` } }))}
+                    >
+                      <Image size={18} aria-hidden="true" />
+                      <span>ภาพจริง</span>
+                    </button>
+                  )}
                   {part.pair && (
                     <button type="button" aria-label="เทียบกับอีกข้าง" title="เทียบกับอีกข้าง"
                       onClick={() => {

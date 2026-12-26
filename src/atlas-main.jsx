@@ -57,6 +57,8 @@ function AtlasShell() {
 }
 
 const goAtlasHome = () => location.assign('/');
+// Inside the app App.jsx hears this; this page has no other view, so the picture library is a page of its own.
+window.addEventListener('vmx-open-library', ({ detail }) => location.assign(detail.path));
 
 startWebVitals();
 // The site's language reaches Atlas too: with English chosen, its dictionary arrives before the first

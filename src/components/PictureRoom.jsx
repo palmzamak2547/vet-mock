@@ -13,11 +13,12 @@ export function PictureFacts({ tissue, picture, english }) {
   return (
     <>
       <p className="vmx-pic-see" lang={english ? 'en' : undefined}>{english ? tissue.see.en : tissue.see.th}</p>
-      {(picture.slide || picture.stain || picture.animal || picture.mark) && (
+      {(picture.slide || picture.stain || picture.made || picture.animal || picture.mark) && (
         <dl className="vmx-pic-facts">
           {picture.slide && <div><dt>ชื่อสไลด์</dt><dd lang="en">{picture.slide}</dd></div>}
           {picture.animal && <div><dt>สัตว์</dt><dd>{say(picture.animal)}</dd></div>}
           {picture.stain && <div><dt>ย้อม</dt><dd lang="en">{picture.stain}</dd></div>}
+          {picture.made && <div><dt>วิธีเตรียม</dt><dd>{say(picture.made)}</dd></div>}
           {picture.mark && <div className="vmx-pic-mark"><dt>เครื่องหมายบนภาพ</dt><dd>{say(picture.mark)}</dd></div>}
         </dl>
       )}
@@ -25,6 +26,9 @@ export function PictureFacts({ tissue, picture, english }) {
     </>
   );
 }
+
+/** How many small pictures stand beside each other: all of them up to six, then rows as even as they come. */
+const across = (count) => Math.ceil(count / Math.ceil(count / 6));
 
 /**
  * `items`: { src, thumb, width, height, tissue?, picture? }, in the order a stroke turns them. Those that show one
@@ -58,11 +62,11 @@ export default function PictureRoom({ items, start = 0, title, door, onClose }) 
           {tissue && !english && tissue.en !== tissue.th && <h3 lang="en">{tissue.en}</h3>}
           {tissue ? <PictureFacts tissue={tissue} picture={item.picture} english={english} /> : <p className="vmx-pic-see">{item.alt}</p>}
           {near.length > 1 && (
-            <ul className="vmx-pic-strip">
+            <ul className="vmx-pic-strip" style={{ gridTemplateColumns: `repeat(${across(near.length)}, minmax(0, 80px))` }}>
               {near.map(({ other, index }, i) => (
                 <li key={other.src}>
                   <button type="button" aria-label={`ภาพที่ ${i + 1}`} aria-current={index === at || undefined} onClick={() => setAt(index)}>
-                    <img src={other.thumb || other.src} alt="" width="72" height="54" loading="lazy" decoding="async" />
+                    <img src={other.thumb || other.src} alt="" width="80" height="80" loading="lazy" decoding="async" />
                   </button>
                 </li>
               ))}

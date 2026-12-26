@@ -20,6 +20,12 @@ const SYSTEMS = {
   'แนวกล้ามเนื้อจำลอง': '#c8685c',
 };
 
+/** The photographs of the same organ in the picture library (src/data/specimens.js), by part. */
+export const PHOTOS = {
+  heart: 'heart', 'right-lung': 'lungs', 'left-lung': 'lungs', trachea: 'lungs', liver: 'liver-cast', gallbladder: 'gallbladder', 'small-intestine': 'small-intestine',
+  'right-kidney': 'kidney-dog', 'left-kidney': 'kidney-dog', cerebrum: 'brain', cerebellum: 'brain', brainstem: 'brain', eyeball: 'brain-eyes',
+};
+
 const PARTS = {
   esophagus: '#e3b08f', stomach: '#e2a679', 'small-intestine': '#eec09a',
   'ascending-colon': '#c98a5b', 'transverse-colon': '#bd7d50', 'descending-colon': '#b17247', 'sigmoid-colon': '#a5683f',
