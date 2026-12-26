@@ -60,11 +60,11 @@ test('lint:data keeps its name and stops at the first failure; lint:data:all run
   assert.equal(readLintList(repo)[0], 'lint:untracked');
 });
 
-test('the build job runs every lint step through the push gate, beside the unit suite and before the build', () => {
+test('the build job runs every lint step through the push gate, before the build', () => {
   const steps = read('.github/workflows/smoke-e2e.yml').split(/\n\s*- name: /).slice(1);
-  const data = steps.findIndex((s) => /run: node scripts\/push-gate\.mjs --steps=data,unit --github --summary="\$GITHUB_STEP_SUMMARY"/.test(s));
+  const data = steps.findIndex((s) => /run: node scripts\/push-gate\.mjs --steps=data --jobs=4 --github --summary="\$GITHUB_STEP_SUMMARY"/.test(s));
   const budget = steps.findIndex((s) => /run: node scripts\/push-gate\.mjs --steps=budget\b/.test(s));
-  assert.ok(data >= 0, 'one step runs the data lints and the unit suite');
+  assert.ok(data >= 0, 'one step runs the data lints');
   assert.ok(budget > data, 'the built bundle is judged after the lints');
 });
 
