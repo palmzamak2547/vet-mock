@@ -512,6 +512,13 @@ export function scanPage({ touch }) {
     }
   }
 
+  // --- a button no rule has dressed: the browser's own grey box and bevel stand there
+  for (const el of document.querySelectorAll('button')) {
+    if (el.checkVisibility?.({ visibilityProperty: true }) && getComputedStyle(el).borderTopStyle === 'outset') {
+      out.push({ detector: 'raw', detail: "a button in the browser's own clothes", a: describe(el) });
+    }
+  }
+
   // --- raw text
   const RAW = [
     [/\[object Object\]/, '[object Object]'],

@@ -3,6 +3,7 @@ import { test, expect, PINNED_NOW } from './fixtures.js';
 import { VISITS } from './lib/sites.js';
 import { connectedOnly } from './lib/connected.js';
 import { installObservers } from './lib/defects.js';
+import { ROUTES } from '../../scripts/lib/screens.mjs';
 
 // What only a signed-in student sees, on the connected bundle: the modeled student and the answered network
 // of tests/e2e/lib/sites.js, nothing real called. Each fault below was on production on 23 Dec 2026.
@@ -175,6 +176,48 @@ for (const path of STILL) {
     }
   });
 }
+
+// Between 601 and 1199 px (an iPad, on its side or upright) the search button stood first in the row, and the level, the run and
+// the saved questions, each a moment after the page, pushed it 48 px at a time on every page.
+test('on an iPad the search button stays where it first stood', async ({ page, context, baseURL }) => {
+  await context.addInitScript(() => {
+    window.__at = [];
+    const look = () => {
+      const b = document.querySelector('.vmx-header .vmx-cmdk-btn');
+      const x = b && Math.round(b.getBoundingClientRect().x);
+      if (x && window.__at.at(-1) !== x) window.__at.push(x);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  for (const size of [{ width: 1133, height: 687 }, { width: 744, height: 1133 }]) {
+    await open(page, context, '/app/study', { size, origin: new URL(baseURL).origin });
+    await expect(page.locator('.vmx-header .vmx-xp-chip')).toBeVisible();
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => window.__at), `${size.width} wide`).toHaveLength(1);
+  }
+});
+
+// "ติ๊กว่าอ่านแล้วทั้งวิชา" on the reading list was the browser's own grey button with a bevel: its rule gave it a
+// height and a colour and left the rest.
+test('no page shows a button in the browser\'s own clothes', async ({ page, context, baseURL }) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize({ width: 390, height: 664 });
+  await VISITS.vetmock.open(context, { origin: new URL(baseURL).origin, as: 'student', look: 'plain', now: Date.parse(PINNED_NOW) });
+  const bare = [];
+  const paths = [...new Set(ROUTES.map(([, path]) => path))].filter((path) => path.startsWith('/'));
+  expect(paths.length).toBeGreaterThan(25);
+  for (const path of paths) {
+    await page.goto('about:blank');
+    await page.goto(path);
+    await expect.poll(() => VISITS.vetmock.ready(page), { timeout: 20_000 }).toBe(true);
+    await page.evaluate(() => document.querySelectorAll('main details').forEach((d) => { d.open = true; }));
+    bare.push(...await page.evaluate((at) => [...document.querySelectorAll('button')]
+      .filter((b) => b.checkVisibility() && getComputedStyle(b).borderTopStyle === 'outset')
+      .map((b) => `${at}: ${b.className || b.parentElement.className} "${b.textContent.trim().slice(0, 40)}"`), path));
+  }
+  expect([...new Set(bare)]).toEqual([]);
+});
 
 // The strip that said so stood above the bar: the whole page went down 43 px when the signal dropped, and up again.
 test('losing the signal moves nothing: a note over the page says it, and a mark in the bar keeps it', async ({ page, context, baseURL }) => {

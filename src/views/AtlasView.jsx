@@ -634,8 +634,9 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
           <Tool icon={Focus} label="จัดทุกชิ้นให้พอดีจอ" disabled={!ready} onClick={() => run('fit')} />
         </div>
         <Tool icon={Undo} label="คืนมุมมองเริ่มต้น" disabled={!ready} onClick={reset} />
-        {labelsAvailable && mode === 'explore' && (
-          <Tool icon={Tag} label="แสดงป้ายชื่อบนโมเดล" aria-pressed={labelsVisible} disabled={!ready}
+        {/* Its place is held while the names load: the row of tools grew by a button under the finger. */}
+        {(labelsAvailable || !labelsModule) && mode === 'explore' && (
+          <Tool icon={Tag} label="แสดงป้ายชื่อบนโมเดล" aria-pressed={labelsVisible} disabled={!ready || !labelsAvailable}
             onClick={() => setLabelsVisible(!labelsVisible)} />
         )}
         <details className="vmx-atlas-visibility"
