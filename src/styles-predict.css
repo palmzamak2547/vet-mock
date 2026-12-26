@@ -204,6 +204,7 @@ button.vmx-predict-file:active { transform: scale(0.985); }
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
+  scroll-padding-inline: 2px;
   scrollbar-width: thin;
 }
 .vmx-predict-part {

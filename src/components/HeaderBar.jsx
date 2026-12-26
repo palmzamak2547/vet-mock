@@ -34,6 +34,7 @@ import OptionalFeature from './OptionalFeature.jsx';
 import { hasSupabase } from '../lib/supabase.js';
 import UserMenu from './UserMenu.jsx';
 import ThemePicker from './ThemePicker.jsx';
+import ToolsMenu from './ToolsMenu.jsx';
 import { OPEN_APPEARANCE } from '../lib/header-events.js';
 import NavIcon from './NavIcon.jsx';
 import { commandShortcutLabel } from '../lib/nav.js';
@@ -77,7 +78,7 @@ export default function HeaderBar({
   accountAway = false,
   // `accountReading`: this device has a session whose account is still being read.
   user, accountReading = false, profile, handleSignOut,
-  theme, themePref, setTheme, palette, setPalette, season, setSeasonPref, uiLang, setUiLang,
+  theme, themePref, setTheme, palette, setPalette, season, setSeasonPref, uiLang, setUiLang, onSketch,
 }) {
   const showYear = selectedYearStored !== null && view !== 'year-select';
   const unsplit = unsplitNotice(phaseStatus);
@@ -241,6 +242,8 @@ export default function HeaderBar({
           <span className="vmx-cmdk-text">ค้นหาวิชา ข้อสอบ สรุป คลิป</span>
           <kbd className="vmx-cmdk-kbd">{shortcutLabel}</kbd>
         </button>
+
+        <ToolsMenu onSketch={onSketch} onView={setView} />
 
         <ThemePicker theme={theme} themePref={themePref} setTheme={setTheme} palette={palette} setPalette={setPalette} season={season} setSeasonPref={setSeasonPref} uiLang={uiLang} setUiLang={setUiLang} asked={themeAsked} />
         {user && (

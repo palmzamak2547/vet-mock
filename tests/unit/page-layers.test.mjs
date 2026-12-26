@@ -108,6 +108,7 @@ test('the picture answer evidence shows and the picture of the page are one file
   assert.match(evidence, new RegExp(`^LONG_SIDE = ${side}\\b`, 'm'));
   assert.match(evidence, new RegExp(`^QUALITY = ${quality}\\b`, 'm'));
   assert.match(layers, /text_status is distinct from 'pii_held'/, 'a document held for personal data is never drawn');
+  assert.match(layers, /status in \('public', 'restricted'\)/, 'every document the library opens for a member');
 });
 
 test('both sites that draw a page are allowed to by their own policy', () => {

@@ -230,7 +230,7 @@ test.describe('connected study experience', () => {
       })
       : 0;
     expect(epidemiologyBox.y - wrapStripHeight).toBeLessThan(900);
-    await expect(page.locator('.vmx-tools-fab')).not.toBeVisible();
+    await expect(page.locator('.vmx-tools')).not.toBeVisible();
     await epidemiology.click();
 
     await expect(page.getByRole('tab', { name: 'ฝึกตามหัวข้อ' })).toHaveAttribute('aria-selected', 'true');

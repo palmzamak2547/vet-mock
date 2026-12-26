@@ -101,7 +101,12 @@ test('the tools button stays round when it is pressed', async ({ page, isMobile 
   const fab = page.getByRole('button', { name: 'เครื่องมือ', exact: true });
   await fab.click();
   await expect(page.getByRole('menuitem', { name: /เครื่องคิดเลข/ })).toBeVisible();
-  await expect(fab).toHaveCSS('border-radius', '50%');
+  // 50% and 999px draw the same circle on a square: ask for the shape, not for the way it is written.
+  await expect.poll(() => fab.evaluate((el) => {
+    const { width, height } = el.getBoundingClientRect();
+    const radius = getComputedStyle(el).borderTopLeftRadius;
+    return Math.abs(width - height) < 1 && (radius.endsWith('%') ? parseFloat(radius) >= 50 : parseFloat(radius) >= width / 2);
+  })).toBe(true);
   await page.getByRole('menuitem', { name: /เครื่องคิดเลข/ }).click();
   await expect(page.locator('.vmx-calc')).toBeVisible();
 });

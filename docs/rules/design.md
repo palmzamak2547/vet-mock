@@ -14,7 +14,7 @@ Palm, 2026-11-14: "การจัดวางlayoutต่างๆ จิตว
 
 ## Sizes to look at
 
-390 x 664 first (the real first screen of a phone's browser), then 480 (a large phone), 320, and 1280. Light and dark. `npm run screens` takes the pictures, `--look=classic` takes the other design.
+390 x 664 first (the real first screen of a phone's browser), then 480 (a large phone), 320, 1133 x 687 (an iPad mini on its side) and 1280. Light and dark. `npm run screens` takes the pictures, `--look=classic` takes the other design.
 
 ## Two languages
 
@@ -43,6 +43,7 @@ Palm, 24 Dec 2026: "ตอนนี้แอบ text เยอะ ลองห�
 
 ## UI and study flow
 
+- Nothing of the shell is fixed over a page: a page too short to scroll cannot be moved out from under it. A tool of every page goes in the header (`tests/e2e/tools-in-the-bar.spec.js`).
 - A choice a student makes before studying is decided for them in `src/lib/decide.js` (Palm, 11 Nov 2026: "ใช้จิตวิทยาตัดสินใจสิ่งที่ดีที่สุด...ให้แทน จะได้ไม่รก"): one line `จัดให้แล้ว:` with the value and a short why, the action under it, and every option inside one disclosure (`ปรับเอง`, `โหมดอื่น`: a real `<button aria-expanded aria-controls>`, closed by default, its open state kept per device). Add a registry entry, never a one-off default in a view (`docs/DECIDE-FOR-STUDENT.md`).
 - Yours wins: a row the student changes is remembered through the engine (`vmx-decide:*`, or the planner's own `vmx-sr-*` keys) and the line then reads `ตั้งไว้แล้ว: ... ตามที่คุณตั้งไว้`; `กลับไปใช้ค่าที่จัดให้` forgets it. A rule is pure (time and storage passed in) and `tests/unit/decide.test.mjs` holds a table per decision.
 - A default may not change what a student who never opens the disclosure gets without the owner's call: `practice.setup` wraps `ladderPreset`, `phase.firstRun` only skips the phase screen when the timetable names a paper (Rule 10 unchanged), and an exam (`สอบจริง`, `จำลองสนามสอบ`) keeps its rows in view.

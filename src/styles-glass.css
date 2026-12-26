@@ -304,9 +304,9 @@
   transition: transform var(--g-spring-control);
 }
 :root[data-design="glass"] .vmx-sidebar-marker .vmx-tab-capsule { width: 100%; height: 100%; }
-:root[data-design="glass"] :is(.vmx-bottom-nav-item, .vmx-nav-row) {
-  position: relative; transition: none; animation: none;
-}
+:root[data-design="glass"] :is(.vmx-bottom-nav-item, .vmx-nav-row) { transition: none; animation: none; }
+/* Over the capsule that slides behind them. The rail's last row is pinned to its foot (.vmx-sidebar-more). */
+:root[data-design="glass"] :is(.vmx-bottom-nav-item, .vmx-nav-row:not(.vmx-sidebar-more)) { position: relative; }
 :root[data-design="glass"] :is(.vmx-bottom-nav-item:active, .vmx-nav-row.is-active:not(.is-secondary)) { background: transparent; }
 :root[data-design="glass"] :is(.vmx-bottom-nav-icon, .vmx-nav-row .vmx-sidebar-icon) {
   transform: none; transition: transform var(--g-spring-chip);
@@ -354,7 +354,7 @@
   transition: transform var(--g-spring-panel), opacity var(--g-spring-panel);
   animation: none !important;
 }
-:root[data-design="glass"] .vmx-tools-menu { --g-sheet-origin: calc(100% - 26px) calc(100% + 36px); }
+:root[data-design="glass"] .vmx-tools-menu { --g-sheet-origin: calc(100% - 22px) -28px; }
 @starting-style {
   :root[data-design="glass"] .vmx-tab-capsule { transform: var(--g-stretch); }
   :root[data-design="glass"]:not([data-vmx-timed]) :is(.vmx-modal, .vmx-theme-panel, .vmx-tools-menu, .vmx-case-flyout, .vw-share-menu, .vmx-usermenu-panel, .lp-mobile-menu.is-open) {

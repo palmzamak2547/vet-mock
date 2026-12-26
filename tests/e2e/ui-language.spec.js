@@ -292,7 +292,7 @@ test('the page\'s own writes win over the English', async ({ page, context }, in
   });
   await frame();
   expect(await text('vmx-t-counted'), 'the Thai part went, and its English with it').toBe('2');
-  await page.locator('button.vmx-theme-btn[aria-expanded]').first().click();
+  await page.locator('.vmx-theme-wrap > button[aria-expanded]').click();
   await page.getByRole('button', { name: 'ไทย', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'th');
   expect(await text('vmx-t-typed'), 'what the student typed stays').toBe('Fish');
@@ -325,7 +325,7 @@ test('a two-tone heading reads as one sentence and keeps its accent', async ({ p
   const heading = page.locator('h1').filter({ has: page.locator('em') }).first();
   await expect(heading).toHaveText('Class and exam schedule');
   await expect(heading.locator('em')).toHaveText('schedule');
-  await page.locator('button.vmx-theme-btn[aria-expanded]').first().click();
+  await page.locator('.vmx-theme-wrap > button[aria-expanded]').click();
   await page.getByRole('button', { name: 'ไทย', exact: true }).click();
   await expect(heading).toHaveText('ตารางเรียนและสอบ');
   await expect(heading.locator('em')).toHaveText('เรียนและสอบ');
@@ -380,7 +380,7 @@ test('the recap card is drawn again in English when the language switches', asyn
   const card = page.locator('.vmx-share-preview img');
   await expect(card).toHaveAttribute('alt', /^สรุป/, { timeout: LOADING_BUDGET_MS });
   await page.evaluate(() => window.__vmxCanvasThai.clear());
-  await page.locator('button.vmx-theme-btn[aria-expanded]').first().click();
+  await page.locator('.vmx-theme-wrap > button[aria-expanded]').click();
   await page.getByRole('button', { name: 'English', exact: true }).click();
   await expect(card).toHaveAttribute('alt', /^Exam period summary/, { timeout: LOADING_BUDGET_MS });
   await expect.poll(() => page.evaluate(thaiLeftovers)).toEqual([]);
@@ -400,7 +400,7 @@ test('English that cannot load leaves the page and the menu Thai, and a later pr
   // The translator and the dictionary, under any query.
   const english = /\/assets\/ui-(?:en|translate)-[^/?]+\.js(?:\?.*)?$/;
   await page.route(english, (route) => route.abort());
-  const openMenu = () => page.locator('button.vmx-theme-btn[aria-expanded]').first().click();
+  const openMenu = () => page.locator('.vmx-theme-wrap > button[aria-expanded]').click();
   await openMenu();
   await page.getByRole('button', { name: 'English', exact: true }).click();
   await openMenu();
@@ -422,7 +422,7 @@ test('switching to English and back gives the Thai page exactly as it was', asyn
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('th');
 
   // The theme menu's own button: the saved-questions button beside it shares the class.
-  const openMenu = () => page.locator('button.vmx-theme-btn[aria-expanded]').first().click();
+  const openMenu = () => page.locator('.vmx-theme-wrap > button[aria-expanded]').click();
   await openMenu();
   await page.getByRole('button', { name: 'English', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');

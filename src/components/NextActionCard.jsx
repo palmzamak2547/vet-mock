@@ -164,10 +164,10 @@ export default function NextActionCard({
         : `ฝึกโจทย์ ${step.count}\u00a0ข้อ`,
       // Its minutes are in the bar under the plan. At the end of this line they were cut: "ประมาณ 24 นาที" read "ประมาณ 2…".
       sub: step.kind === 'exam' ? `กำหนดสอบ ${fmtThaiDate(nextExam.date)}`
-        : step.kind === 'sr' ? 'ถึงรอบทบทวนในช่วงที่เลือก'
-        : step.kind === 'wrong' ? 'ข้อที่ยังตอบผิดจากประวัติการฝึก'
-        : step.kind === 'weak' ? `ความถูกต้อง ${Math.round(weak[1].correct / weak[1].total * 100)}% จาก ${weak[1].total} ครั้งใน 90 วัน`
-        : 'โจทย์ในปีและช่วงสอบที่เลือก',
+        : step.kind === 'sr' ? 'ถึงรอบทบทวนแล้ว'
+        : step.kind === 'wrong' ? 'ที่ยังตอบผิดอยู่'
+        : step.kind === 'weak' ? `ตอบถูก ${Math.round(weak[1].correct / weak[1].total * 100)}% ใน 90 วัน`
+        : 'ในช่วงสอบที่เลือก',
       onClick: () => step.kind === 'sr' ? onPickSR?.(step.count)
         : step.kind === 'wrong' ? onPickWrong?.(step.count)
         : onPickPlannedPractice?.(step.kind === 'exam' ? nextExam.subject : step.kind === 'weak' ? step.subject : 'all', step.count),

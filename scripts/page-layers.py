@@ -86,15 +86,20 @@ def merge(boxes, gap=8):
 
 
 def figures(placed):
-    """[[boxes of the pictures of a page], ...] -> the figures of each page, without the deck's own template."""
+    """[[(box, picture), ...] of a page, ...] -> the figures of each page, without the deck's own template.
+
+    The template is the same picture at the same place: another photograph in the place of the last one is a figure."""
     seen = {}
-    for boxes in placed:
-        for key in {tuple(round(v / 10) for v in b) for b in boxes}:
-            seen[key] = seen.get(key, 0) + 1
+
+    def key(b, picture):
+        return (picture, *(round(v / 10) for v in b))
+    for page in placed:
+        for k in {key(*one) for one in page}:
+            seen[k] = seen.get(k, 0) + 1
     often = {k for k, n in seen.items() if len(placed) >= 4 and n / len(placed) >= TEMPLATE_SHARE}
     out = []
-    for boxes in placed:
-        own = [b for b in boxes if tuple(round(v / 10) for v in b) not in often and b[2] > 0 and b[3] > 0]
+    for page in placed:
+        own = [b for b, picture in page if key(b, picture) not in often and b[2] > 0 and b[3] > 0]
         out.append([b for b in merge(own) if FIG_MIN <= b[2] * b[3] / 1e6 <= FIG_MAX])
     return out
 
@@ -117,11 +122,11 @@ def make(data, out, pages_py):
         lines, ok = pages_py.page_lines(doc, page, cache)
         text.append([[*per_mille(l[:4], w, h), l[4]] for l in lines] if ok else [])
         boxes = []
-        for info in page.get_image_info():
+        for info in page.get_image_info(hashes=True):
             r = fitz.Rect(info['bbox']) * page.rotation_matrix
             r.normalize()
             if r.x1 > 0 and r.y1 > 0 and r.x0 < w and r.y0 < h:
-                boxes.append(per_mille(r, w, h))
+                boxes.append((per_mille(r, w, h), info['digest'].hex()))
         placed.append(boxes)
         z = min(WIDTH / w, LONG_SIDE / max(w, h))
         pix = page.get_pixmap(matrix=fitz.Matrix(z, z), alpha=False)
@@ -169,9 +174,9 @@ def r2(method, key, body=None, headers=None):
 
 
 def served(library):
-    """The PDFs a member can open: never one held for personal data, never one taken off the shelf."""
+    """The PDFs a signed-in member can open (the two statuses of the library's own rule): never one held for personal data, never one taken off the shelf."""
     return library.sql("select d.sha256_16 as sha, min(d.storage_key) as key, max(d.page_count) as pages from library_docs d "
-                       "where d.status = 'public' and d.text_status is distinct from 'pii_held' and d.text_status is not null "
+                       "where d.status in ('public', 'restricted') and d.text_status is distinct from 'pii_held' and d.text_status is not null "
                        "and d.text_status <> 'unreadable' and d.mime = 'application/pdf' and d.storage_provider = 'r2' "
                        "and d.sha256_16 is not null group by 1 order by 3 nulls last, 1")
 
@@ -289,8 +294,9 @@ def selftest():
     assert per_mille([-10, 0, 1000, 540], 960, 540) == [0, 0, 1000, 1000], 'a picture that runs over the page ends at its edge'
     assert merge([[0, 0, 100, 100], [105, 0, 100, 100], [400, 400, 50, 50]]) == [[0, 0, 205, 100], [400, 400, 50, 50]]
     logo, photo = [10, 10, 300, 200], [500, 300, 300, 300]
-    assert figures([[logo, photo], [logo], [logo], [logo]]) == [[photo], [], [], []], 'the template is not a figure'
-    assert figures([[[0, 0, 1000, 1000]]]) == [[]], 'a scanned page is not a figure of itself'
+    assert figures([[(logo, 'a'), (photo, 'b')], *[[(logo, 'a')]] * 3]) == [[photo], [], [], []], 'the template is not a figure'
+    assert figures([[(logo, 'a'), (photo, n)] for n in 'bcde']) == [[photo]] * 4, 'another photograph at the same place is a figure'
+    assert figures([[([0, 0, 1000, 1000], 'a')]]) == [[]], 'a scanned page is not a figure of itself'
     assert directory({'b' * 16: V, 'a' * 16: V, 'c' * 16: 0}) == b'aaaaaaaabbbbbbbb'
     home = tempfile.mkdtemp()
     try:

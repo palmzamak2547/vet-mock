@@ -27,6 +27,8 @@
 .vmx-mochi-page button:focus-visible, .vmx-mochi-page select:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
 .vmx-mochi-page > .vmx-study-break { max-width: none; margin-bottom: var(--space-4); }
 .vmx-mochi-rest-portrait { float: right; object-fit: contain; margin-left: var(--space-3); }
+/* Beside the doors the words are only as wide as they are: at their right the picture stood in the middle of the page. */
+@media (min-width: 901px) { .vmx-mochi-rest-portrait { float: left; margin: 4px var(--space-4) 0 0; } .vmx-mochi-heading p { overflow: hidden; } .vmx-rest-doors { flex: none; } }
 @media (max-width: 900px) {
   .vmx-mochi-workspace { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .vmx-mochi-picker { grid-row: 1; }

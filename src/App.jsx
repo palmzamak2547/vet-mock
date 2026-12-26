@@ -127,11 +127,11 @@ import {
 } from './app/lazy-views.js';
 
 // VetCalculator — clinical math modal (RER, fluid, drug dose, transfusion,
-// DKA insulin). It used to be imported eagerly "because the FAB needs to
-// render on every page", but the FAB is ToolsFAB; the calculator itself,
+// DKA insulin). It used to be imported eagerly, for its button on every
+// page, but the button is ToolsMenu in the header; the calculator itself,
 // with the drug database it carries, is ~60 KB of source that most sessions
 // never open. VetCalculatorHost below keeps it out of the entry chunk: it
-// listens for the ToolsFAB's open event, loads the module on the first
+// listens for that menu's open event, loads the module on the first
 // request and mounts the modal already open. The load is a plain import()
 // promise rather than React.lazy: a chunk that fails to arrive (offline, a
 // flaky connection) is caught here and answered with a retry, instead of
@@ -174,9 +174,6 @@ function VetCalculatorHost() {
   if (!Calculator) return null;
   return <Calculator initialOpen />;
 }
-// Unified bottom-right FAB — single button fans out to 🧮 + 🎨. Tiny
-// component (~3 KB) and used on nearly every view, so import eagerly.
-import ToolsFAB from './components/ToolsFAB.jsx';
 import BottomNav from './components/BottomNav.jsx';
 
 // XpChip + QuestsPanel are NOT imported here anymore (2026-05-27):
@@ -730,7 +727,7 @@ export default function App() {
   // or anywhere else that wants to expose the TTS pace/pause/speed sliders.
   const [voiceSettingsOpen, setVoiceSettingsOpen] = useState(false);
   // Sketchpad open state — opens the ImageAnnotator in 'sketch' mode
-  // (blank canvas) when the user taps the 🎨 FAB.
+  // (blank canvas), from the header's tools or the search box.
   const [sketchOpen, setSketchOpen] = useState(false);
   // Linear-style keyboard shortcut sheet — opened by pressing '?' while
   // in exam or review. Closed by Esc / overlay click. State lives here
@@ -1064,7 +1061,7 @@ export default function App() {
 
   // Deep components (e.g. the per-question source panel) open the library
   // without prop-drilling setView through the exam tree — same event-bus
-  // pattern the VetCalculator FAB uses.
+  // pattern the VetCalculator uses.
   useEffect(() => {
     // `detail` names another shelf, such as one tissue of the picture library.
     const onOpenLibrary = ({ detail }) => setView(detail?.view || 'library', detail?.path ? { path: detail.path } : undefined);
@@ -3698,6 +3695,7 @@ export default function App() {
               setSeasonPref={setSeasonPref}
               uiLang={landingLang}
               setUiLang={setLandingLang}
+              onSketch={() => setSketchOpen(true)}
             />
           )}
 
@@ -3888,25 +3886,12 @@ export default function App() {
               desktop Sidebar (lib/nav.js); hidden mid-exam via the same gate. */}
           {!FOCUS_VIEWS.has(view) && <BottomNav view={view} handlers={navHandlers} intentFor={navIntent} />}
 
-          {/* Floating clinical-math FAB — visible on every view except
-              auth (we want to nudge users to log in, not show them tools
-              first) and during an active exam (don't tempt them with the
-              calculator UI mid-question — exam already shows wake lock).
-              Rendered eagerly so the button is on first paint. */}
-          {/* The calculator's host lives in the tree (listener only) and
-              renders no FAB of its own — ToolsFAB drives opening via a
-              window event; the modal chunk loads on the first request. */}
+          {/* The calculator's host: a listener with no button of its own. The
+              header's tools open it with a window event, and the modal's
+              chunk loads on the first request. Not during an exam or on the
+              way in. */}
           {!FOCUS_VIEWS.has(view) && <VetCalculatorHost />}
 
-          {/* Unified ToolsFAB — one button bottom-right that fans out
-              into the calculator + sketchpad. Replaces what used to be
-              two stacked floats. Hidden during exam/auth like before. */}
-          {!FOCUS_VIEWS.has(view) && view !== 'home' && (
-            <ToolsFAB
-              onSketch={() => setSketchOpen(true)}
-              onView={setView}
-            />
-          )}
           {sketchOpen && (
             <OptionalFeature label="กระดานวาด" onClose={() => setSketchOpen(false)} pending={<OverlayPending label="กำลังเปิดกระดานวาด" />}>
               <ImageAnnotator src={null} mode="sketch" onClose={() => setSketchOpen(false)} />

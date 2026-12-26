@@ -442,25 +442,20 @@ button, a, [role="button"], input[type="button"], input[type="submit"], label, s
 .vmx-btn, .vmx-btn-sm, .vmx-option, .vmx-tf-btn,
 .vmx-chip, .vmx-nav-btn,
 .vmx-bookmark-btn, .vmx-note-btn, .vmx-theme-btn,
-.vmx-cmdk-btn,
-.vmx-tools-fab {
+.vmx-cmdk-btn {
   min-height: 44px !important;
 }
-/* Square-ish buttons (icons, theme, FAB) get width floor too */
+/* Square-ish buttons (icons, theme) get width floor too */
 .vmx-theme-btn, .vmx-bookmark-btn, .vmx-note-btn,
-.vmx-cmdk-btn, .vmx-tools-fab {
+.vmx-cmdk-btn {
   min-width: 44px !important;
 }
 
-/* The tools button and its menu (ToolsFAB.jsx), on screens wide enough to have no bottom bar. */
-.vmx-tools-fab, .vmx-tools-menu { position: fixed; right: 16px; z-index: var(--z-fab); color: var(--clr-ink); }
-.vmx-tools-fab {
-  bottom: max(16px, env(safe-area-inset-bottom)); display: grid; place-items: center; width: 52px; height: 52px;
-  border: 1px solid var(--clr-border); border-radius: 50%; background: var(--clr-surface); box-shadow: var(--shadow-md); cursor: pointer;
-}
-.vmx-tools-fab[aria-expanded="true"] { background: var(--clr-ink); color: var(--clr-bg); }
+/* The tools in the header bar (ToolsMenu.jsx), on screens wide enough to have no bottom bar. */
+.vmx-tools { position: relative; }
 .vmx-tools-menu {
-  bottom: 78px; display: grid; padding: 8px; border: 1px solid var(--clr-border); border-radius: var(--r-lg);
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; color: var(--clr-ink); white-space: nowrap;
+  display: grid; padding: 8px; border: 1px solid var(--clr-border); border-radius: var(--r-lg);
   background: var(--g-panel-bg, var(--clr-surface)); box-shadow: var(--shadow-lg);
 }
 .vmx-tools-menu button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 16px 6px 12px; border: 0; border-radius: var(--r-md); background: none; color: inherit; text-align: left; cursor: pointer; }
@@ -871,6 +866,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     color: var(--vmx-text-muted);
   }
 }
+/* An iPad mini on its side (687 px high): the starred rows and "ทั้งหมด" all stand on it, without a scroll. */
+@media (min-width: 1024px) and (max-height: 740px) {
+  .vmx-sidebar { --vmx-nav-row: 44px; --vmx-nav-space: 2px; padding-block: 16px 10px; }
+  .vmx-sidebar-brand { margin-bottom: 14px; }
+  .vmx-sidebar-heading-2 { margin-top: 10px; }
+}
 
 .vmx-container { max-width: 1100px; margin: 0 auto; }
 
@@ -1187,12 +1188,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   bottom: calc(var(--vmx-bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px) + 16px);
   z-index: var(--z-toast);
 }
-/* Desktop shows the ToolsFAB in this exact corner — lift the notice above
-   it so an update card never buries the FAB (or the open tools menu's own
-   trigger). The FAB is display:none below 1024px, so mobile stays put. */
-@media (min-width: 1024px) {
-  .vmx-update-notice { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 76px); }
-}
 .vmx-update-notice {
   width: min(420px, calc(100vw - 32px));
   padding: 10px 12px;
@@ -1488,7 +1483,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-next-actions-minutes { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; font-size: 14px; white-space: nowrap; }
 .vmx-next-actions-minutes select { min-height: 44px; padding: 4px 7px; border-radius: 8px; background: var(--clr-surface); color: var(--clr-ink); }
 /* Beside each other they left the title a third of a phone, and both broke mid-phrase. */
-@media (min-width: 360px) and (max-width: 480px) { .vmx-next-actions-minutes { flex-direction: column; align-items: stretch; gap: 2px; } }
+@media (min-width: 360px) and (max-width: 480px), (min-width: 1024px) and (max-width: 1120px) { .vmx-next-actions-minutes { flex-direction: column; align-items: stretch; gap: 2px; } }
 .vmx-next-actions-note {
   max-width: 32ch;
   color: var(--clr-ink-soft);
@@ -1574,13 +1569,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 .vmx-next-action.is-primary .vmx-next-action-title { font-size: var(--text-lg); }
 .vmx-next-action-sub {
-  overflow: hidden;
   color: var(--vmx-text-muted);
   font-family: 'Sarabun', 'IBM Plex Sans Thai', sans-serif;
   font-size: var(--text-sm);
   line-height: 1.6;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .vmx-next-action-cta {
   min-height: 36px;
@@ -2996,7 +2988,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* "เคยออก N รุ่น": how many senior cohorts were asked this item, with which. History, so it reads as a quiet fact, not an alarm. */
 .vmx-wrap-seen { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; margin-top: 6px; padding: 2px 10px; border-radius: var(--r-pill); background: var(--clr-gold-soft); color: var(--clr-ink); font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .vmx-wrap-seen b { font-weight: 700; }
-.vmx-wrap-cover { flex: 0 0 auto; width: 84px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-sm); border: 1px solid var(--clr-border); }
+.vmx-wrap-cover { flex: 0 0 auto; width: 84px; aspect-ratio: 16 / 9; object-fit: contain; border-radius: var(--r-sm); border: 1px solid var(--clr-border); }
 .vmx-wrap-keys { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0 0; }
 .vmx-wrap-key { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--clr-gold-soft); color: var(--clr-ink); font-size: 14px; font-weight: 600; line-height: 1.3; }
 /* A "Term: detail" chip: the term carries the weight, the detail reads plain. */
@@ -3643,8 +3635,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
    :where() has zero specificity. Bumping every class to 44px so the
    floor actually holds. .vmx-btn was already at 40 — bumped to 44 to
    match. Override remains valid (and harmless) so individual classes
-   can still go LARGER (e.g. .vmx-tools-fab) but never
-   smaller. */
+  can still go LARGER but never smaller. */
 .vmx-btn { min-height: 44px; }
 .vmx-btn-sm { min-height: 44px; }
 .vmx-chip { min-height: 44px; }
@@ -4220,8 +4211,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   overflow-wrap: anywhere;
   max-width: 100%;
 }
-/* Reserve space so the fixed bar never covers content, and expose the bar
-   height as a var so the ToolsFAB lifts above it (kept in sync, one value). */
 /* 320 px wide (an iPhone SE, or Display Zoom on): the five names fit whole. "ฝึกข้อส…" and "โหมดส…" did not. */
 @media (max-width: 359px) {
   /* Each as wide as its word: at five equal shares ฝึกข้อสอบ and โหมดสอบ ran into one. */
@@ -4230,19 +4219,15 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   /* The plan's title keeps its line; the minutes go under it. */
   .vmx-next-actions-header { flex-wrap: wrap; }
 }
-.vmx-pomodoro-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 359px) { .vmx-pomodoro-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1023px) {
   :root { --vmx-bottom-nav-h: 58px; }
   .vmx-app { padding-bottom: calc(var(--vmx-bottom-nav-h) + env(safe-area-inset-bottom) + 8px); }
-  /* Mobile already has bottom navigation, search and the categorized tool
-     menu on Home. A floating sixth navigation layer obscured cards. */
-  .vmx-tools-fab,
-  .vmx-tools-menu { display: none !important; }
+  /* A phone has the bottom bar, the search box and the tools by kind on Home; its header has no room for one more. */
+  .vmx-tools { display: none; }
   /* Focus views (exam, results, review, auth, year-select) don't render the
      bar, so reserving its height just pushed 58px of empty space under every
-     question card. Zero the var too, so the ToolsFAB doesn't float above a
-     bar that isn't there. */
+     question card. Zero the var too, so that nothing floats above a bar
+     that isn't there. */
   :root:has(.vmx-app.is-focus) { --vmx-bottom-nav-h: 0px; } /* what floats over the page hangs on <body> */
   .vmx-app.is-focus { --vmx-bottom-nav-h: 0px; padding-bottom: max(48px, env(safe-area-inset-bottom)); }
 }
@@ -4945,7 +4930,8 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   bottom: 0;
   color: var(--clr-ink-soft);
   background: var(--vmx-surface);
-  box-shadow: 0 -8px 12px -8px rgba(0, 0, 0, 0.18);
+  border-radius: 0;
+  box-shadow: 0 -1px 0 var(--vmx-border-new);
 }
 .vmx-sidebar-count {
   margin-left: auto; padding: 1px 7px; border-radius: var(--r-pill);
@@ -5011,8 +4997,7 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   html[data-vmx-printing="summary"] .vmx-modal-overlay,
   html[data-vmx-printing="summary"] .vmx-header-frame,
   html[data-vmx-printing="summary"] .vmx-footer,
-  html[data-vmx-printing="summary"] .vmx-bottom-nav,
-  html[data-vmx-printing="summary"] .vmx-tools-fab { display: none !important; }
+  html[data-vmx-printing="summary"] .vmx-bottom-nav { display: none !important; }
 
   /* --- the title block ------------------------------------- */
   .vmx-print-head { border-bottom: 1.4pt solid #16181c; padding-bottom: 7pt; margin-bottom: 14pt; }
@@ -5159,7 +5144,7 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 .vmx-lect-strip {
   display: flex; gap: 12px;
   overflow-x: auto; overflow-y: hidden;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x mandatory; scroll-padding-inline: 16px; /* without it the first slide snapped onto the card's own edge */
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   margin: 10px -16px 0; padding: 4px 16px 8px;
@@ -5223,7 +5208,7 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   .vmx-dl-ring.is-unknown { animation: none; }
 }
 .vmx-lect-cover img, .vmx-lect-cover-blank {
-  display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover;
+  display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain; /* the whole slide: its title is at its edge */
   background: var(--clr-surface); border-bottom: 1px solid var(--clr-border);
 }
 .vmx-lect-cover .t { padding: 8px 10px 0; font-weight: 700; font-size: 14px; line-height: 1.25; letter-spacing: 0; }
@@ -5241,7 +5226,7 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 .vmx-lect-btn:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: 2px; }
 @media (max-width: 600px) {
   .vmx-lect { padding: 12px 14px 14px; }
-  .vmx-lect-strip { margin: 10px -14px 0; padding: 4px 14px 8px; }
+  .vmx-lect-strip { margin: 10px -14px 0; padding: 4px 14px 8px; scroll-padding-inline: 14px; }
   .vmx-lect-cover { flex-basis: 204px; }
 }
 .vmx-lect-block { margin-bottom: 22px; }
@@ -5468,6 +5453,9 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   .vmx-glance-run { grid-template-columns: auto auto 1fr; }
   .vmx-glance-run > span { grid-column: auto; font-size: 16px; }
   .vmx-glance-days { --high: 84px; }
+  /* Alone in its half of the plan, it is as tall as the plan beside it. */
+  .vmx-command-bridge-left > .vmx-glance { height: 100%; grid-template-rows: auto 1fr; align-items: stretch; }
+  .vmx-command-bridge-left > .vmx-glance > .vmx-glance-days { --high: 132px; align-items: end; }
 }
 @media (forced-colors: active) { .vmx-glance-days i, .vmx-ring-share { forced-color-adjust: none; } }
 
@@ -5972,6 +5960,12 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
    step, instead of 26px over two blocks): the header pill already says the
    term, so the hero should cost one line, not three. */
 .vmx-home-tour { margin-top: 10px; }
+@media (min-width: 1024px) {
+  .vmx-home-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); }
+  .vmx-home-hero h1 { flex: 1 1 0; min-width: 0; }
+  .vmx-home-hero p { flex: 1 1 100%; order: 3; }
+  .vmx-home-tour { margin-top: 0; }
+}
 @media (max-width: 640px) {
   .vmx-home-hero { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
   .vmx-home-hero h1 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: var(--text-xl); line-height: var(--lh-heading); }
@@ -6685,8 +6679,7 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-wiki-toc { scroll-margin-top: var(--space-4); }
 .vmx-wiki-toc:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
 .vmx-wiki-toc:focus:not(:focus-visible) { outline: none; }
-/* Back to the contents: one small pill, bottom centre (the tools button owns
-   the right corner on wide screens), above the tab bar and the home
+/* Back to the contents: one small pill, bottom centre, above the tab bar and the home
    indicator. It fades and rises 8px in 180ms; with reduced motion it only
    fades, because where you can go is information but the rise is not. */
 .vmx-wiki-toc-return {
@@ -6898,8 +6891,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   box-sizing: border-box;
 }
 body.vmx-fullscreen { overflow: hidden; overscroll-behavior: none; }
-/* Nothing floats over a full-screen writing surface. */
-body.vmx-fullscreen .vmx-tools-fab { display: none !important; }
 
 /* ── Text note editor (components/TextNoteEditor.jsx) ─────────────────────
    Sits exactly where the note will be painted, in the note's own font, size

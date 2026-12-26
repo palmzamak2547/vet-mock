@@ -190,7 +190,7 @@ async function recordMotion(browser) {
     await page.locator('.vmx-quick-tile:visible:not(.is-more)').first().click({ delay: 125 });
     await ready(page);
     await hold();
-    await page.locator('.vmx-theme-btn:visible').first().tap();
+    await page.locator('.vmx-theme-wrap > button').tap();
     await themePanel(page).waitFor();
     await hold();
     await page.keyboard.press('Escape');
@@ -271,7 +271,7 @@ state('all menu', 'navigation', async (page) => {
   await page.locator('.vmx-feature-menu').getByRole('heading').first().scrollIntoViewIfNeeded();
 });
 state('appearance menu', 'overlays', async (page) => {
-  await click(page, '.vmx-theme-btn');
+  await click(page, '.vmx-theme-wrap > button');
   await themePanel(page).waitFor();
 });
 state('search palette', 'overlays', async (page) => {

@@ -74,7 +74,7 @@ const PICTO = /\p{Extended_Pictographic}/u;
 const CHROME_FILES = [
   'src/views/ResultsView.jsx',
   'src/views/ExamView.jsx',
-  'src/components/ToolsFAB.jsx',
+  'src/components/ToolsMenu.jsx',
   'src/components/Question.jsx',
   'src/views/HomeView.jsx',
 ];
@@ -126,6 +126,6 @@ test('UI-17: the checker catches the shapes that shipped', () => {
 test('UI-17: NavIcon has a wrench for the tools button, distinct from the settings gear', () => {
   const icon = read('src/components/NavIcon.jsx');
   assert.match(icon, /\n {2}tools: /);
-  const fab = read('src/components/ToolsFAB.jsx');
-  assert.match(fab, /<NavIcon name=\{open \? 'close' : 'tools'\}/);
+  const menu = read('src/components/ToolsMenu.jsx');
+  assert.match(menu, /<NavIcon name=\{open \? 'close' : 'tools'\}/);
 });
