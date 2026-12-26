@@ -115,8 +115,10 @@ const subjectAnchor = (id) => `wiki-subject-${id}`;
 // A note's shorthand runs up to 695 characters; the index row keeps about the
 // first 140, cut between words, and the article shows it whole.
 let teaserWords;
-function summaryTeaser(s, max = 140) {
-  const text = String(s || '');
+// Where the note came from is said in the article. A summary that then only says the title again has no row.
+function summaryTeaser({ title, summary }, max = 140) {
+  const text = String(summary || '').replace(/^สรุปของ Vet \d+ เรื่อง\s*/, '');
+  if (title.toLowerCase().includes(text.trim().toLowerCase())) return '';
   if (Array.from(text).length <= max) return text;
   if (teaserWords === undefined) {
     try { teaserWords = new Intl.Segmenter('th', { granularity: 'word' }); } catch { teaserWords = null; }
@@ -294,11 +296,10 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
     return m;
   }, [results]);
 
-  // The reader's own year first; on a phone every subject starts folded, so
-  // the index is a short list of subjects instead of a 33,000px column of
-  // 210 summaries. A search opens every subject it found something in.
+  // The reader's own year first, and every subject starts folded, so the
+  // index is a short list of subjects instead of a column of 210 summaries:
+  // 33,000px on a phone, 27,000px on an iPad on its side. A search opens every subject it found something in.
   const [ownYear] = useState(() => storedSelectedYear());
-  const [subjectsOpenByDefault] = useState(() => !prefersCompactReading());
   // The subjects opened and folded by hand stay with this history entry: Back from an article came to the index
   // with every subject folded, so the saved place on the page showed another part of the list.
   const [subjectToggles, toggleSubject] = useEntryMap('vetwikiSubjects');
@@ -455,7 +456,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
         </div>
       )}
 
-      {!showShelves && yearGroups.map(([year, yearList]) => (
+      {!showShelves && <div className="vw-list">{yearGroups.map(([year, yearList]) => (
         <React.Fragment key={year}>
           <h2 className="vw-year">
             {year ? `ปี ${year}` : 'วิชาอื่น'}
@@ -467,9 +468,10 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
             // starts open, folded or not; a tap still wins.
             const open = query ? true
               : subjectToggles.has(subjectId) ? subjectToggles.get(subjectId)
-              : subjectId === focusSubject || subjectsOpenByDefault;
+              : subjectId === focusSubject;
             const label = (
               <>
+                <CourseMark subjectId={subjectId} size={40} />
                 <span className="vmx-wiki-subject-title">
                   <span className="vmx-wiki-subject-name">{subjectName(subjectId)}</span>
                   {meta?.code && <span className="vmx-wiki-subject-code">{meta.code}</span>}
@@ -478,7 +480,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
               </>
             );
             return (
-              <section key={subjectId} id={subjectAnchor(subjectId)} className="vmx-wiki-subject" style={{ scrollMarginTop: 'var(--space-4)' }}>
+              <section key={subjectId} id={subjectAnchor(subjectId)} className={`vmx-wiki-subject${open ? ' is-open' : ''}`} style={{ scrollMarginTop: 'var(--space-4)' }}>
                 <h3 className="vmx-wiki-subject-heading">
                   {/* Searching, every subject shows its rows, so a
                       toggle here would do nothing now and fold the subject later. */}
@@ -499,14 +501,9 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
                   {list.map((t) => (
                     <li key={t.id}>
                       <button type="button" className="vw-topic" onClick={() => onOpen(t.id)}>
-                        {/* No per-topic emoji: a reference list is grouped by
-                            subject, so a decorative glyph per row is noise that
-                            stops scaling once the corpus grows. A thin
-                            subject-toned rule anchors the row instead. */}
-                        <span aria-hidden="true" className="vw-topic-rule" />
                         <span className="vw-topic-text">
                           <span className="vw-topic-title">{keepWords(t.title)}</span>
-                          {t.summary && <span className="vw-topic-summary">{keepWords(summaryTeaser(t.summary))}</span>}
+                          {summaryTeaser(t) && <span className="vw-topic-summary">{keepWords(summaryTeaser(t))}</span>}
                         </span>
                       </button>
                       {/* Which sections matched: a hit is only useful if you can
@@ -538,7 +535,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
             );
           })}
         </React.Fragment>
-      ))}
+      ))}</div>}
 
       {/* Subjects whose notes have no checked articles yet: listed, so the
           wiki finds every subject with notes, and opened in the notes reader. */}

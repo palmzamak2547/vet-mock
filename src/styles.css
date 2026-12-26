@@ -1462,9 +1462,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 .vmx-next-actions-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-1) var(--space-4);
   margin-bottom: var(--space-3);
 }
 .vmx-next-exam-label {
@@ -4211,8 +4212,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   /* Each as wide as its word: at five equal shares ฝึกข้อสอบ and โหมดสอบ ran into one. */
   .vmx-bottom-nav-item { flex: 1 1 auto; padding-inline: 0; }
   .vmx-bottom-nav-label { letter-spacing: -0.02em; }
-  /* The plan's title keeps its line; the minutes go under it. */
-  .vmx-next-actions-header { flex-wrap: wrap; }
 }
 @media (max-width: 1023px) {
   :root { --vmx-bottom-nav-h: 58px; }
@@ -5536,15 +5535,18 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 .vmx-duty-stream > :is(.vmx-section-label, .vmx-subject-grid, .vmx-phase-moved) { margin-bottom: 0; }
 .vmx-duty-stream > .vmx-phase-moved { margin-top: 0; }
 .vmx-duty-stream > .vmx-subject-grid ~ .vmx-section-label { margin-top: var(--space-4); }
+/* From an iPad on its side up, the courses and the panels of today share one grid: the panels take its last two columns
+   beside the first two rows of courses, and every row after them has the whole width. As a column of its own, the panels
+   left a third of the page empty all the way down the courses. */
 @media (min-width: 1024px) {
-  .vmx-command-center-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 300px);
-    align-items: start;
-  }
-  .vmx-command-center .vmx-subject-grid { grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); }
-}
-@media (min-width: 1024px) and (min-height: 740px) {
-  .vmx-vitals-rail { position: sticky; top: var(--space-4); }
+  .vmx-command-center-layout { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-4) 12px; }
+  .vmx-command-center-layout > .vmx-duty-stream, .vmx-duty-stream > .vmx-subject-grid { display: contents; }
+  .vmx-duty-stream > * { grid-column: 1 / -1; min-width: 0; }
+  .vmx-duty-stream > :is(.vmx-subject-section-head, .vmx-phase-moved) { grid-column: 1 / -3; }
+  .vmx-vitals-rail { grid-column: -3 / -1; grid-row: 1 / span 3; align-self: start; }
+  .vmx-command-center-layout:has(> .vmx-duty-stream > .vmx-phase-moved) > .vmx-vitals-rail { grid-row-end: span 4; }
+  .vmx-command-center .vmx-subject-card--illustrated { --subject-card-inset: 14px; --subject-cover-height: 128px; }
+  .vmx-command-center .vmx-subject-card .sub { display: none; }
 }
 .vmx-duty-stream {
   display: flex;

@@ -30,7 +30,8 @@ for (const width of [390, 480, 1133]) {
     await page.goto('/app');
     const first = page.locator('.vmx-mode-first');
     const cards = first.locator('.vmx-mode-card');
-    await expect(cards.first()).toBeVisible({ timeout: 20_000 });
+    // The review card comes once the due cards are counted: measured before that, there was one box for two marks.
+    await expect(cards).toHaveCount(2, { timeout: 20_000 });
     const [grid, boxes] = await Promise.all([box(first), cards.evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top }; }))]);
     await expect(cards.locator('.vmx-mode-go').filter({ visible: true })).toHaveCount(boxes.length);
     // Every row of cards reaches from one side of the section to the other.

@@ -52,6 +52,7 @@
 /* A small line per course */
 .vmx-prog-trends { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); margin: 0; padding: 0; list-style: none; }
 .vmx-prog-trends li { display: grid; align-content: end; gap: 4px; min-width: 0; }
+.vmx-prog-trends li:only-child { grid-column: 1 / -1; }
 .vmx-prog-trends .vmx-prog-said { display: flex; justify-content: space-between; }
 .vmx-prog-trends .vmx-prog-name { font-size: 14px; align-self: start; }
 

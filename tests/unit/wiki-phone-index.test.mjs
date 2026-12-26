@@ -72,12 +72,13 @@ test('on a phone the index is a short list of subjects, the reader\'s year first
   v.unmount();
 });
 
-test('wider screens keep every subject open', async (t) => {
+test('a wider screen starts folded as well: open, the list was 27,682 px on an iPad on its side', async (t) => {
   browser(t, { compact: false });
   const v = mount(KnowledgeView, { goHome() {}, setView() {} });
   await settle(v);
-  assert.ok(toggles(v).every((b) => b.props['aria-expanded'] === true));
-  assert.ok(topicRows(v).length >= 100);
+  assert.ok(toggles(v).length >= 10);
+  assert.ok(toggles(v).every((b) => b.props['aria-expanded'] === false));
+  assert.equal(topicRows(v).length, 0);
   v.unmount();
 });
 

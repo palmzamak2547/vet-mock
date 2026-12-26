@@ -102,6 +102,19 @@ test('the progress page: cards keep their distance, the year map opens on this w
   await expect(page.locator('main')).toContainText(/2\s*วันต่อเนื่อง/, { timeout: 20_000 });
 });
 
+test('the progress page on an iPad on its side: the whole year is in its card, and one course is a thin line', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1133, height: 687 });
+  await open(page, context, '/app/progress');
+  const map = page.locator('.vmx-heatmap-scroll');
+  await expect(map).toBeVisible({ timeout: 20_000 });
+  expect(await map.evaluate((el) => el.scrollWidth - el.clientWidth), 'px of the year outside its card').toBe(0);
+  const line = page.locator('.vmx-trend').first();
+  await expect(line).toBeVisible();
+  // Drawn as a picture it grew with its card: 281 px tall, its line 10 px thick.
+  expect(await line.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThanOrEqual(132);
+  await expect(line.locator('polyline')).toHaveCSS('vector-effect', 'non-scaling-stroke');
+});
+
 test("a phone's video cover is as tall as its card", async ({ page, context }) => {
   await open(page, context, '/app/videos');
   await expect(page.locator('.vmx-video-card').first()).toBeVisible({ timeout: 20_000 });

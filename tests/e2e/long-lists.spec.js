@@ -1,4 +1,4 @@
-// Pages that were one endless list (5.383.0). At 480 px, the width of a common phone, the lecturers took 81,281 px for
+// Pages that were one endless list (5.383.0, and since 5.384.0 on an iPad on its side too). At 480 px, the width of a common phone, the lecturers took 81,281 px for
 // 310 cards and the clips 5,838 px for 55 cards of 33 courses. They open on the student's own year now, and the rest
 // is one press away.
 import { test, expect } from './fixtures.js';
@@ -69,4 +69,48 @@ test('the clips: a card per course with a button per set, every one inside its c
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await card.locator('.vmx-video-thumb').click({ position: { x: 12, y: 12 }, force: true });
   await expect(page.getByRole('dialog', { name: 'ระบาดวิทยา, Vet 86' })).toBeVisible();
+});
+
+test.describe('an iPad on its side', () => {
+  test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1133, height: 687 }); });
+
+  test('Home: the courses take the whole width once the panels of today end', async ({ page }) => {
+    await page.goto('/app');
+    const cards = main(page).locator('.vmx-subject-card');
+    await expect(cards.first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const at = await page.evaluate(() => {
+      const box = (el) => { const b = el.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
+      return { panels: box(document.querySelector('.vmx-vitals-rail')), cards: [...document.querySelectorAll('.vmx-subject-card')].map(box) };
+    });
+    const under = at.cards.filter((c) => c.t >= at.panels.b);
+    expect(at.cards.filter((c) => c.t < at.panels.b && c.r > at.panels.l + 1), 'no course under the panels').toEqual([]);
+    expect(Math.max(...under.map((c) => c.r)), 'the right edge of the rows below').toBeGreaterThan(at.panels.r - 2);
+    // The space beside the last row of the panels is less than one row of courses.
+    expect(Math.min(...under.map((c) => c.t)) - at.panels.b).toBeLessThan(at.cards[0].b - at.cards[0].t);
+  });
+
+  test('the library and the list of VetWiki start folded, and a course opens in place', async ({ page }) => {
+    await page.goto('/app/library');
+    const courses = page.locator('.vmx-lib-subject-toggle');
+    await expect(courses.first()).toBeVisible();
+    expect(await height(page), 'screens of the library').toBeLessThan(3.5);
+    await courses.first().click();
+    await expect(page.locator('.vmx-lib-subject.is-open .vmx-lib-card').first()).toBeVisible();
+    expect(await page.locator('.vmx-lib-subject.is-open .vmx-lib-card').count()).toBeLessThanOrEqual(12);
+
+    await page.goto('/wiki');
+    await page.getByRole('button', { name: 'รายการ', exact: true }).click();
+    const subjects = page.locator('.vmx-wiki-subject-toggle');
+    await expect(subjects.first()).toBeVisible();
+    await expect(page.locator('.vw-topic')).toHaveCount(0);
+    expect(await height(page), 'screens of the list').toBeLessThan(4.5);
+    await subjects.first().click();
+    // Two columns of topics, and no bar down their left side.
+    const topics = page.locator('.vw-topic');
+    await expect(topics.first()).toBeVisible();
+    const [a, b] = await topics.evaluateAll((all) => all.slice(0, 2).map((el) => el.getBoundingClientRect().top));
+    expect(Math.abs(a - b)).toBeLessThan(2);
+    await expect(page.locator('.vw-topic-rule')).toHaveCount(0);
+  });
 });
