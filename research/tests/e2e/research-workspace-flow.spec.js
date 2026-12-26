@@ -17,6 +17,19 @@ async function noSideScroll(page, where) {
   expect(over, `${where}: the page is ${over} px wider than the screen`).toBeLessThanOrEqual(0);
 }
 
+test('every control of the bar stays on the screen at every width', async ({ page }) => {
+  await seenEntrance(page);
+  await page.goto('/licenses');
+  await expect(page.locator('.rs-top .rs-avatar')).toBeVisible();
+  for (const width of [320, 375, 430, 480, 500, 600, 719, 720, 900, 1133]) {
+    await page.setViewportSize({ width, height: 700 });
+    const lost = await page.evaluate(() => [...document.querySelectorAll('.rs-top :is(a, button)')]
+      .filter((el) => !el.closest('.vm-family-pop')).map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width > 0 && (r.left < 0 || r.right > innerWidth)).length);
+    expect(lost, `${width} px: controls past the edge`).toBe(0);
+  }
+});
+
 test('import the serosurvey, answer the two questions, reach the codebook, switch to English', async ({ page }) => {
   test.setTimeout(90_000);
   await seenEntrance(page);
