@@ -101,3 +101,6 @@ export function withCourse(source, course) {
   if (open < 0 || end < 0) throw new Error('question-language.js no longer holds its list FILES');
   return `${source.slice(0, end)}\n  ${/^[a-z_]\w*$/i.test(course) ? course : `'${course}'`}: () => import('../data/question-en/${course}.js'),${source.slice(end)}`;
 }
+
+/** The questions of a course that hold Thai and have no whole English yet, by id: what src/data/question-en/waiting.json says. */
+export const stillThai = (questions, en) => questions.filter((q) => thaiFields(q).length && faults(q, en[q.id]).length).map((q) => q.id).sort((a, b) => a - b);

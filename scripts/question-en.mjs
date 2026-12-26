@@ -17,12 +17,13 @@
 // The checks are scripts/lib/question-en.mjs, the same the unit test runs.
 // ============================================================
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { englishFrom, faults, read, sheet, sourceHash, thaiFields, withCourse } from './lib/question-en.mjs';
-import { READER, WRITER, batches, translate } from './lib/question-en-auto.mjs';
+import { englishFrom, faults, read, sheet, sourceHash, stillThai, thaiFields, withCourse } from './lib/question-en.mjs';
+import { READER, WRITER, batches, everySoOften, translate } from './lib/question-en-auto.mjs';
 
 const root = new URL('../', import.meta.url);
 const fileOf = (course) => new URL(`src/data/question-en/${course}.js`, root);
 const SOURCES = new URL('src/data/question-en/sources.json', root);
+const WAITING = new URL('src/data/question-en/waiting.json', root);
 const LIST = new URL('src/lib/question-language.js', root);
 const HEAD = '// The English of this course\'s questions, by question id. Written with scripts/question-en.mjs, which checks it.\n';
 
@@ -39,6 +40,9 @@ async function save(course, entries, byId) {
   const list = readFileSync(LIST, 'utf8'); const named = withCourse(list, course); if (named !== list) writeFileSync(LIST, named);
   sources[course] = Object.fromEntries(ids.filter((id) => mine[id]).map((id) => [id, mine[id]]));
   writeFileSync(SOURCES, `${JSON.stringify(sources, null, 1)}\n`);
+  const waiting = JSON.parse(readFileSync(WAITING, 'utf8')); const left = stillThai([...byId.values()], en);
+  if (left.length) waiting[course] = left; else delete waiting[course];
+  writeFileSync(WAITING, `${JSON.stringify(waiting, null, 1)}\n`);
   return ids.length;
 }
 
@@ -57,8 +61,9 @@ async function auto(course, flags) {
   const { balance } = await import('./evidence/build.mjs');
   const spent = { calls: 0, in: 0, out: 0 }; const before = await balance(key);
   if (!before.ok) throw new Error(`the provider's balance is ${before.cny ?? 'unknown'} CNY, under the floor left for the live site: top up first`);
+  const watch = everySoOften(50, async () => { if (!(await balance(key)).ok) throw new Error('the balance has come down to the floor left for the live site: stopped'); });
   const ask = async (model, system, user, json) => {
-    if (spent.calls % 50 === 49 && !(await balance(key)).ok) throw new Error('the balance has come down to the floor left for the live site: stopped');
+    await watch();
     for (let attempt = 0; ; attempt += 1) {
       const res = await fetch('https://api.deepseek.com/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
         body: JSON.stringify({ model, temperature: 0, max_tokens: 8000, thinking: { type: 'disabled' }, ...(json ? { response_format: { type: 'json_object' } } : {}), messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) });
@@ -85,6 +90,9 @@ async function auto(course, flags) {
     writeFileSync(file, `${held.map((h) => `# ${h.id}: ${h.why}\n${sheet(byId.get(h.id))}`).join('\n\n')}\n`);
     console.log(`held for a person: work/question-en/${course}.held.txt`);
   }
+  const { thaiSourceLines } = await import('./lib/question-en-sources.mjs');
+  const lines = thaiSourceLines(Object.keys(put).map((id) => byId.get(id)));
+  if (lines.length) console.log(`${lines.length} lines on where these questions come from have no English yet; the unit tests ask for it in src/data/ui-en.js:\n${lines.map((l) => `  ${l}`).join('\n')}`);
   const after = await balance(key);
   console.log(`${spent.calls} calls, tokens in ${spent.in}, out ${spent.out}; balance ${before.cny} CNY before, ${after.cny} after (the live site draws on it too)`);
   if (stopped) throw stopped;

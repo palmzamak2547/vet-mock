@@ -3,8 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { batches, translate } from '../../scripts/lib/question-en-auto.mjs';
-import { withCourse } from '../../scripts/lib/question-en.mjs';
+import { batches, everySoOften, translate } from '../../scripts/lib/question-en-auto.mjs';
+import { stillThai, withCourse } from '../../scripts/lib/question-en.mjs';
 
 const question = (id, extra = {}) => ({ id, subject: 'x', type: 'mcq', q: `ข้อ ${id} ให้ยา 20 mg/kg กี่วัน`, options: ['5 วัน', '7 วัน'], answer: 1, explain: 'ให้ 7 วัน\n- ยา 20 mg/kg', ...extra });
 const good = (id) => `#${id}\n@q Question ${id}: 20 mg/kg is given for how many days?\n@A 5 days\n@B 7 days\n@explain Give it for 7 days\n- The drug at 20 mg/kg`;
@@ -51,6 +51,25 @@ test('without a second reading nothing goes in', async () => {
   const { put, held } = await translate([question(1)], { write: async () => good(1), compare: async () => null });
   assert.deepEqual(put, {});
   assert.deepEqual(held, [{ id: '1', why: 'no second reading' }]);
+});
+
+test('the balance is looked at every fifty calls, however many workers ask at once', async () => {
+  let looks = 0; let open = 0; let calls = 0;
+  const watch = everySoOften(50, async () => { looks += 1; });
+  // Twelve workers whose answers come in bunches: counted as they end, the fiftieth went by between two of them.
+  const worker = async () => { while (calls < 600) { calls += 1; await watch(); open += 1; await new Promise((r) => setTimeout(r, open % 3)); open -= 1; } };
+  await Promise.all(Array.from({ length: 12 }, worker));
+  assert.equal(looks, 12);
+  const low = everySoOften(2, async () => { throw new Error('under the floor'); });
+  await low();
+  await assert.rejects(low, /under the floor/);
+});
+
+test('a course on its way says which questions still wait', () => {
+  const all = [question(12), question(3), { ...question(4), q: 'Which drug?', options: ['A', 'B'], explain: 'None' }];
+  const whole = { q: 'Question 12: 20 mg/kg is given for how many days?', options: ['5 days', '7 days'], explain: 'Give it for 7 days\n- The drug at 20 mg/kg' };
+  assert.deepEqual(stillThai(all, {}), [3, 12], 'one without Thai never waits');
+  assert.deepEqual(stillThai(all, { 12: whole }), [3]);
 });
 
 test('a course written for the first time gets its line in the list the page fetches from', () => {

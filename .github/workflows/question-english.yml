@@ -71,7 +71,7 @@ jobs:
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git checkout -b "$branch"; git add src/data/question-en src/lib/question-language.js
           git commit -m "Put more questions into English"; git push origin "$branch"
-          { echo 'Written with `node scripts/question-en.mjs auto`, checked and read a second time against the Thai. Not read by faculty.'; echo; echo '```'; tail -40 english.log 2>/dev/null || true; echo '```'; echo; echo 'Give it a release file, look at a few questions, then mark it ready: that starts the checks.'; } > body.md
+          { echo 'Written with `node scripts/question-en.mjs auto`, checked and read a second time against the Thai. Not read by faculty.'; echo; echo '```'; tail -40 english.log 2>/dev/null || true; echo '```'; echo; echo 'Give it a release file, look at a few questions, put in the lines the log asks for in src/data/ui-en.js, then mark it ready: that starts the checks.'; } > body.md
           gh pr create --draft --base main --head "$branch" --title "Put more questions into English" --body-file body.md
       - name: Keep the held questions for a person
         if: ${{ !cancelled() }}

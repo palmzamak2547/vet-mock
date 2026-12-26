@@ -58,3 +58,9 @@ export async function translate(questions, { write, compare }) {
   }
   return { put, held };
 }
+
+/** Runs `check` at every `n`th call. Counted as a call comes in, not as one ends, so workers side by side cannot step over it. */
+export function everySoOften(n, check) {
+  let calls = 0;
+  return async () => { calls += 1; if (calls % n === 0) await check(); };
+}
