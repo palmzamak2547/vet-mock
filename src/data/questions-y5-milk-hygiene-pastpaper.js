@@ -633,9 +633,14 @@ export const QB_Y5_MILK_HYGIENE_PASTPAPER = [
     "year": 5,
     "type": "mcq",
     "q": "[ข้อจับคู่ Question 1] มักไม่แสดงอาการ ถ้าแสดงอาการมักจะรุนแรง อาจทำให้เสียแม่โคด้วย \"gangrene mastitis\" น้ำนมมักมี somatic cell count สูง",
-    "options": ["เต้านมอักเสบที่เกิดจากการติดเชื้อ Corynbacterium bovis", "เต้านมอักเสบที่เกิดจากการติดเชื้อ Environmental Streptococcal species", "เต้านมอักเสบที่เกิดจากการติดเชื้อ Pseudomonas aeruginosa", "เต้านมอักเสบที่เกิดจากการติดเชื้อ Streptococcus agalactiae"],
+    "options": [
+      "เต้านมอักเสบที่เกิดจากการติดเชื้อ Corynbacterium bovis",
+      "เต้านมอักเสบที่เกิดจากการติดเชื้อ Environmental Streptococcal species",
+      "เต้านมอักเสบที่เกิดจากการติดเชื้อ Pseudomonas aeruginosa",
+      "เต้านมอักเสบที่เกิดจากการติดเชื้อ Staphylococcus aureus"
+    ],
     "answer": 2,
-    "explain": "Pseudomonas aeruginosa มักทำให้เกิดการติดเชื้อเรื้อรัง (persistent infection) ที่อาจไม่แสดงอาการ แต่บางรายกำเริบเป็น peracute mastitis ที่มี toxemia รุนแรงและอัตราตายสูง ส่วน Streptococcus agalactiae เป็น contagious pathogen ที่มักทำให้เกิด subclinical mastitis และ SCC สูง แต่ไม่ค่อยรุนแรงถึงขั้นเต้านมเน่าตายหรือโคตาย",
+    "explain": "ในการจับคู่นี้ Pseudomonas aeruginosa คือเชื้อที่มักติดแบบไม่แสดงอาการ (เรื้อรัง/พาหะจากน้ำและอุปกรณ์ปนเปื้อน) แต่เมื่อกำเริบจะรุนแรงถึงขั้นเต้านมเน่าตายและโคตายได้ ข้อควรระวัง: ตำราทั่วไปมัก ผูก gangrenous mastitis กับ Staph. aureus ด้วย แต่ในการจับคู่นี้ Staph. aureus จับคู่กับลักษณะเต้านมแข็งเป็นก้อนมีพังผืดแทรก",
     "source": "สรุปรวมรุ่นพี่ Milk Hygiene, บันทึกแบบทดสอบไว้ทั้งชุด",
     "verified": "อิงแนวข้อสอบ, ตรวจคำตอบซ้ำกับลายมือที่แก้ไว้ในสรุป",
     "tags": [
