@@ -310,3 +310,48 @@ test.describe('a shelf PDF on Android', () => {
     state.release();
   });
 });
+
+test.describe('the shelf shows the pages it names (docs/PAGE-LAYERS.md)', () => {
+  const BASE = 'https://slides.vetmock.com/e/00000000000000000000000000000000';
+  const PICTURE = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#7ba87b"/></svg>';
+  const deck = (sha, title) => ({ id: sha, slug: `deck-${sha}`, title, kind: 'slide', status: 'restricted', storage_provider: 'r2', mime: 'application/pdf',
+    byte_size: 4_000_000, page_count: 40, sha256_16: sha, subject: 'one-health', year: 5, semester: 1 });
+  const WITH = deck('aaaaaaaa00000001', 'Leptospirosis with pages'); const WITHOUT = deck('bbbbbbbb00000001', 'Leptospirosis without pages');
+
+  async function shelf(page, context, baseURL, { picture = 200 } = {}) {
+    const asked = [];
+    await open(page, context, '/app', { size: { width: 390, height: 664 }, origin: new URL(baseURL).origin });
+    await context.route(/\/rest\/v1\/library_docs/, (route) => route.fulfill({ headers: { 'content-range': '0-1/2', 'access-control-allow-origin': '*' }, json: [WITH, WITHOUT] }));
+    await context.route(/\/rest\/v1\/rpc\/library_search/, (route) => route.fulfill({ headers: { 'access-control-allow-origin': '*' },
+      json: [WITH, WITHOUT].map((d) => ({ slug: d.slug, page: 7, hits: 2, snippet: 'the renal carrier state' })) }));
+    await context.route('**/api/evidence-pass**', (route) => route.fulfill({ json: { base: BASE, ...(route.request().url().includes('pages=all') ? { pages: 'aaaaaaaa' } : {}) } }));
+    await context.route(`${BASE}/**`, (route) => { asked.push(route.request().url().slice(BASE.length)); return route.fulfill({ status: picture, contentType: 'image/svg+xml', body: picture === 200 ? PICTURE : '' }); });
+    return asked;
+  }
+  const cardOf = (page, title) => page.locator('.vmx-lib-card').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+
+  for (const [what, q, file] of [['a card its first page', 'Leptospirosis', 't001'], ['a hit the page the words are on', 'carrier', 't007']]) {
+    test(what, async ({ page, context, baseURL }) => {
+      const asked = await shelf(page, context, baseURL);
+      await page.goto(`/app/library?q=${q}`);
+      const picture = cardOf(page, WITH.title).first().locator('.vmx-page-pic');
+      await expect(picture).toBeVisible();
+      await picture.scrollIntoViewIfNeeded();
+      await expect(picture).toHaveClass(/is-ready/);
+      await expect(picture.locator('img')).toHaveCSS('opacity', '1');
+      await expect(cardOf(page, WITHOUT.title).first()).toBeVisible();
+      await expect(cardOf(page, WITHOUT.title).locator('.vmx-page-pic'), 'a document without its pages keeps its card').toHaveCount(0);
+      expect(asked).toContain(`/aaaaaaaa00000001/${file}.webp`);
+      expect(asked.filter((a) => !a.startsWith('/aaaaaaaa')), 'nothing is asked for that is not there').toEqual([]);
+    });
+  }
+
+  test('and a picture that does not arrive leaves no empty frame', async ({ page, context, baseURL }) => {
+    const asked = await shelf(page, context, baseURL, { picture: 404 });
+    await page.goto('/app/library?q=Leptospirosis');
+    await cardOf(page, WITH.title).first().scrollIntoViewIfNeeded();
+    await expect.poll(() => asked.length).toBeGreaterThan(0);
+    await expect(page.locator('.vmx-page-pic')).toHaveCount(0);
+  });
+});
+

@@ -14,9 +14,15 @@
 // switched off the gate lets everyone through; this function still answers
 // members only.
 //
+// With ?pages=all the answer also names the documents whose every page is there
+// (docs/PAGE-LAYERS.md), and with ?pages=<sha256_16> the size and the figures
+// of that document's pages. They are read here and not by the browser, so the
+// folder needs no cross-origin rule and the page's own policy stays as it is.
+//
 // Rotating the address: docs/ANSWER-EVIDENCE.md, "To retire a leaked address".
 
 import { requireChula, CHULA_REQUIRED } from './_lib/chula-gate.js';
+import { pageDirectory, pageRecord } from './_lib/page-layers.js';
 
 const HOST = 'https://slides.vetmock.com/';
 
@@ -35,5 +41,7 @@ export default async function handler(req, res) {
   if (!gate.member) return send(res, CHULA_REQUIRED.status, CHULA_REQUIRED.body);
   const base = String(process.env.EVIDENCE_BASE || '').replace(/\/+$/, '');
   if (!base.startsWith(HOST)) return send(res, 503, { error: 'not_configured' });
-  return send(res, 200, { base });
+  const wanted = new URL(req.url || '/', 'http://x').searchParams.get('pages');
+  if (!wanted) return send(res, 200, { base });
+  return send(res, 200, { base, pages: wanted === 'all' ? await pageDirectory() : await pageRecord(wanted) });
 }
