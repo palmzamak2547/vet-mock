@@ -495,7 +495,10 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
               <ZoomableImage
                 src={safeImageUrl(q.explainImage)}
                 alt={q.explainImageAlt || `ภาพประกอบเฉลยข้อ ${q.id}`}
-                maxHeight={320}
+                caption={q.explainImageCaption}
+                credit={q.explainImageCredit}
+                sourceUrl={q.explainImageSourceUrl}
+                maxHeight={420}
               />
             )}
             <EvidenceSlot q={q} late />

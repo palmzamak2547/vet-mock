@@ -73,14 +73,14 @@ export async function openStudio() {
   await page.addScriptTag({ content: script.text });
   return {
     close: () => browser.close(),
-    async draw(specimen, { parts, lit = [], from = [0.12, 0.28, -1], width = 720, height = 720, plain = false, ground, cut, frame, where = 0, profile = 'quick' } = {}) {
+    async draw(specimen, { parts, lit = [], from = [0.12, 0.28, -1], width = 720, height = 720, plain = false, ground, cut, frame, where = 0, profile = 'quick', paint = {} } = {}) {
       const known = specimen.parts.map((part) => part.id);
-      for (const id of [...(parts || []), ...lit]) if (!known.includes(id)) throw new Error(`${specimen.id} has no part "${id}"`);
+      for (const id of [...(parts || []), ...lit, ...Object.keys(paint)]) if (!known.includes(id)) throw new Error(`${specimen.id} has no part "${id}"`);
       const whole = specimen.kind !== 'segmented' || plain;
       const { picture, map } = await page.evaluate((asked) => window.drawSpecimen(asked), {
         bytes: readFileSync(resolve('public', specimen.profiles[profile].model.slice(1))).toString('base64'),
         parts: parts || known, lit, turn: specimen.turn || [0, 0, 0], from, width: width * 2, height: height * 2, cut, frame, where,
-        tints: Object.fromEntries(specimen.parts.map((part) => [part.id, whole ? '#e0d7c4' : partTint(part)])),
+        tints: Object.fromEntries(specimen.parts.map((part) => [part.id, paint[part.id] || (whole ? '#e0d7c4' : partTint(part))])),
       });
       const image = sharp(Buffer.from(picture.split(',')[1], 'base64')).resize(width, height);
       if (where) return { image, map: { ...map, spots: Buffer.from(map.spots, 'base64') } };

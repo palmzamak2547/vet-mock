@@ -2510,7 +2510,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    keyboard-accessible zoom affordance. The control stays visually quiet so
    the clinical/lecture figure remains the focal point. */
 .vmx-zoom-figure {
-  margin: var(--space-3) 0 var(--space-5);
+  margin: var(--space-3) auto var(--space-5);
 }
 .vmx-zoom-trigger {
   position: relative;

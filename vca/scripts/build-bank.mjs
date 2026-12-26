@@ -179,6 +179,7 @@ function record(q) {
     verified: typeof q.verified === 'string' && q.verified.trim() && q.verified.trim() !== 'อิงแนวข้อสอบ' ? scrub(q.verified) || undefined : undefined,
     refs: undefined, image: figure(q.image || q.imagePath), imageAlt: q.imageAlt || undefined,
     explainImage: figure(q.explainImage), explainImageAlt: q.explainImageAlt || undefined,
+    explainImageCaption: q.explainImageCaption || undefined, explainImageCredit: q.explainImageCredit || undefined,
     noShuffle: q.noShuffle === true ? true : undefined,
   };
   const refs = refsOf(q);

@@ -953,7 +953,10 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
               <ZoomableImage
                 src={safeImageUrl(currentQ.explainImage)}
                 alt={currentQ.explainImageAlt || `ภาพประกอบเฉลยข้อ ${currentQ.id}`}
-                maxHeight={320}
+                caption={currentQ.explainImageCaption}
+                credit={currentQ.explainImageCredit}
+                sourceUrl={currentQ.explainImageSourceUrl}
+                maxHeight={420}
               />
             )}
             {/* The moment a card is revealed is the moment to offer the

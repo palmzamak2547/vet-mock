@@ -856,6 +856,10 @@ export const QB_COM2 = [
     ],
     "answer": 2,
     "explain": "Dog sitting posture = paraplegia ที่ขาหลังอย่างเดียว (front limbs ปกติ) → lesion อยู่ที่ T3-L3 (เพราะ T3-L3 = UMN segments ของ pelvic limb)\n\n✓ UMN signs at hindlimbs:\n— Hyperreflexia (patellar reflex ↑)\n— Spasticity\n— Decreased voluntary movement\n— Crossed extensor reflex\n\n✓ Deep pain ยัง positive → grade 4 (paraplegia + DPP retained)\n\n💡 Spinal segment localization table:\n— C1-C5 (tetraparesis, UMN all 4 limbs)\n— C6-T2 (tetraparesis, LMN forelimb + UMN hindlimb)\n— T3-L3 (paraparesis, UMN hindlimb, normal forelimb) → dog sitting / paraplegia\n— L4-S3 (paraparesis, LMN hindlimb)",
+    "explainImage": "/figures/questions/q890.webp",
+    "explainImageAlt": "โครงกระดูกสุนัขสี่ตัวแยกตามช่วงไขสันหลัง: C1-C5 เป็น UMN ทั้งขาหน้าและขาหลัง, C6-T2 ขาหน้าเป็น LMN ขาหลังเป็น UMN, T3-L3 ขาหน้าปกติ ขาหลังเป็น UMN, L4-S3 ขาหน้าปกติ ขาหลังเป็น LMN",
+    "explainImageCaption": "สีฟ้าคือขาที่พบ UMN signs สีแดงคือขาที่พบ LMN signs สีกระดูกคือขาที่ปกติ",
+    "explainImageCredit": "โครงกระดูก: Heiko Stark, FSU Jena, DogModel (MIT)",
     "verified": "com2 final TJ p.5 #14, Mod com2 final TJ p.5 #14",
     "sourcePages": [{ "doc": "com2-final-tj", "edition": "8p", "page": 5 }]
   },

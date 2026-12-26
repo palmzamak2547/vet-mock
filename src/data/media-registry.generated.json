@@ -5,9 +5,9 @@
   },
   "totals": {
     "question": {
-      "files": 139,
-      "bytes": 5630936,
-      "inline": 6
+      "files": 144,
+      "bytes": 5931102,
+      "inline": 0
     },
     "slide": {
       "files": 1749,
@@ -60,6 +60,11 @@
 {"path":"/figures/questions/q25.webp","kind":"question","width":840,"height":640,"bytes":10364,"hash":"0f7ee086fa65c50d","usedBy":["question:surg3:25:image"]},
 {"path":"/figures/questions/q27.webp","kind":"question","width":840,"height":640,"bytes":9188,"hash":"82d08b0b98e4acde","usedBy":["question:surg3:27:image"]},
 {"path":"/figures/questions/q60.webp","kind":"question","width":744,"height":530,"bytes":27054,"hash":"2550cb897594c9db","usedBy":["question:repro:60:image"]},
+{"path":"/figures/questions/q821.webp","kind":"question","width":1080,"height":1116,"bytes":36878,"hash":"b6025f53987cf5b6","usedBy":["question:com3:821:explainImage","question:com3:874:explainImage"]},
+{"path":"/figures/questions/q822.webp","kind":"question","width":1080,"height":1014,"bytes":40038,"hash":"48907589ae871f37","usedBy":["question:com3:1329:explainImage","question:com3:1382:explainImage","question:com3:1551:explainImage","question:com3:822:explainImage"]},
+{"path":"/figures/questions/q890.webp","kind":"question","width":1080,"height":1134,"bytes":63956,"hash":"78394e8d3352d46b","usedBy":["question:com2:90532:explainImage","question:com3:1393:explainImage","question:com3:785:explainImage","question:com3:890:explainImage","question:vca:200216:explainImage","question:vca:693068:explainImage","question:vca:694460:explainImage"]},
+{"path":"/figures/questions/q902.webp","kind":"question","width":1080,"height":1395,"bytes":142676,"hash":"cbfff5ee9ab28f50","usedBy":["question:com4:1132:explainImage","question:com4:902:explainImage"]},
+{"path":"/figures/questions/q985.webp","kind":"question","width":634,"height":424,"bytes":16618,"hash":"30cef97c485ac1e4","usedBy":["question:com4:1041:explainImage","question:com4:985:explainImage","question:vca:200253:explainImage"]},
 {"path":"/figures/questions/vet-juris-218723.webp","kind":"question","width":719,"height":482,"bytes":29864,"hash":"18a1285917db69ed","usedBy":["question:vet-juris:218723:image"]},
 {"path":"/figures/vet-histo/histo--avian/p10-0.webp","kind":"slide","width":1400,"height":1040,"bytes":393592,"hash":"4d549b9edeccd195","usedBy":["note:vet-histo--histo--avian--medullary-cone-และ-ureter"]},
 {"path":"/figures/vet-histo/histo--avian/p10-1.webp","kind":"slide","width":1400,"height":675,"bytes":200876,"hash":"eea21c5b1c76c9e5","usedBy":["note:vet-histo--histo--avian--urinary-system-kidney"]},

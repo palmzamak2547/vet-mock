@@ -56,10 +56,9 @@ test('an inline SVG figure gives its size from its viewBox', () => {
   assert.deepEqual(mediaSize(long), { width: 200, height: 100 });
 });
 
-test('every figure the banks show has a size: a file from the registry, an inline one from its viewBox', async () => {
+test('every figure the banks show has a size from the registry', async () => {
   await loadMediaSizes();
   let files = 0;
-  let inline = 0;
   for (const bank of BANK_REGISTRY) {
     for (const q of await bank.load()) {
       for (const field of ['image', 'imagePath', 'explainImage']) {
@@ -72,11 +71,11 @@ test('every figure the banks show has a size: a file from the registry, an inlin
         const size = mediaSize(shown);
         assert.ok(size && size.width > 0 && size.height > 0, `${q.subject}:${q.id} ${field} has no size as the card asks for it (${shown.slice(0, 80)})`);
         assert.deepEqual(size, mediaSize(src), `${q.subject}:${q.id} ${field}: the raw path and the card's path name one size`);
-        if (String(src).startsWith('data:')) inline++; else files++;
+        files++;
       }
     }
   }
-  assert.ok(files >= 163 && inline > 0, `${files} file figures, ${inline} inline`);
+  assert.ok(files >= 179, `${files} figures`);
 });
 
 test('a path the browser spells differently still finds its size', async () => {
