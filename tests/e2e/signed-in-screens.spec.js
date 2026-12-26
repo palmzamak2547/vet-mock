@@ -30,6 +30,27 @@ test('a page that is one form keeps its heading and card on one left edge, its w
   }
 });
 
+// Eight cards each said their name twice, over a sentence and again on a button: 2,000 px of a phone (5.381.0).
+test('the account page says each thing once, and a form opens in the place of its line', async ({ page, context, baseURL }) => {
+  await open(page, context, '/app/account', { size: { width: 480, height: 960 }, origin: new URL(baseURL).origin });
+  const lines = page.locator('.vmx-acct-line');
+  await expect(lines.filter({ hasText: 'ลบบัญชี' })).toBeVisible();
+  for (const name of ['เปลี่ยนรหัสผ่าน', 'เปลี่ยนอีเมล', 'ดาวน์โหลดข้อมูลทั้งหมด', 'ออกจากระบบเครื่องนี้', 'ออกจากระบบทุกเครื่อง', 'ลบบัญชี']) {
+    await expect(page.locator('#main').getByText(name, { exact: true })).toHaveCount(1);
+  }
+  const boxes = await lines.evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return { left: r.left, width: r.width, height: r.height }; }));
+  expect(new Set(boxes.map((b) => `${b.left} ${b.width}`)).size, 'one edge and one width').toBe(1);
+  expect(Math.min(...boxes.map((b) => b.height))).toBeGreaterThanOrEqual(44);
+  const line = lines.filter({ hasText: 'เปลี่ยนอีเมล' });
+  const before = (await line.boundingBox()).y;
+  await line.click();
+  const heading = page.getByRole('heading', { name: 'เปลี่ยนอีเมล' });
+  await expect(heading).toBeVisible();
+  expect(Math.abs((await heading.boundingBox()).y - before)).toBeLessThan(40);
+  await page.getByRole('button', { name: 'ยกเลิก' }).click();
+  await expect(line).toBeVisible();
+});
+
 // Lab and image occlusion had a way back of their own kind, below or beside the title; Lab and the PDF page
 // stood 10 to 16 px further in than every other page.
 test('Lab, image occlusion and the PDF page begin like the other pages', async ({ page, context, baseURL }) => {

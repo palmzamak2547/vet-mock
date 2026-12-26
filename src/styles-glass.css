@@ -10,7 +10,7 @@
   .vmx-clip-box, .vmx-sched-empty, .vmx-exam-card, .vmx-id-row, .vmx-acct-card, .vmx-set-card,
   .vmx-res-next, .vmx-res-find, .vmx-nb-paper, .vmx-pin-saved, .vmx-bench-headline, .vmx-conn-card,
   .vmx-reminder-offer, .vmx-mochi-player, .vmx-buddy-chip, .vmx-study-break, .vmx-pomodoro-panel, .vm-study-card, .vm-memory-tile,
-  .vmx-wrap-entry, .vmx-lect, .vmx-lesson-card, .vmx-vitals-panel, .vmx-gate-id, .vmx-gate-note,
+  .vmx-wrap-entry, .vmx-lect, .vmx-lesson-card, .vmx-vitals-panel, .vmx-home-extras, .vmx-gate-id, .vmx-gate-note,
   .ad-card, .ad-kpi, .ad-locked, .ad-option, .vw-volume, .vw-glossary, .vw-pager-btn) {
   --g-plate-bg: var(--g-solid, var(--g-plate));
   --g-plate-radius: var(--r-xl);

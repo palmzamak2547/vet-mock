@@ -16,8 +16,7 @@ const news = (v) => isNews(CHANGELOG.find((item) => item.version === v));
 // green release-note flow red), and looks each one up in the source changelog.
 async function announce(page, pick = (versions) => versions.find(news)) {
   await page.goto('/');
-  const stripLink = page.locator('.vmx-link-btn')
-    .filter({ hasText: /อัปเดตล่าสุด|มีอะไรใหม่/ });
+  const stripLink = page.locator('#main [data-feature="changelog"]');
   await expect(stripLink).toBeVisible();
   // A first visit is met by no announcement: the newest release reads as seen.
   await expect(stripLink).toHaveText('อัปเดตล่าสุด');
@@ -76,7 +75,7 @@ test('a release of fixes only raises no chip, and the foot link still opens its 
   const fixOnly = CHANGELOG.find((r) => Array.isArray(r.changes) && r.changes.length && !isNews(r));
   test.skip(!fixOnly, 'no fix-only release in this build');
   await page.goto('/');
-  const stripLink = page.locator('.vmx-link-btn').filter({ hasText: /อัปเดตล่าสุด|มีอะไรใหม่/ });
+  const stripLink = page.locator('#main [data-feature="changelog"]');
   await expect(stripLink).toBeVisible();
   await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), SEEN_KEY)).not.toBeNull();
   const versions = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SEEN_KEY);

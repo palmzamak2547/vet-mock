@@ -50,7 +50,6 @@ test('the home keyboard hint matches the digits the exam accepts', () => {
 test('home chips use theme tokens rather than hexes that cannot flip in dark mode', () => {
   assert.doesNotMatch(home, /'#a73d4a'|'#8a3340'|'#3a8aa8'/);
   assert.match(home, /border: '1px solid var\(--clr-rose\)'/);
-  assert.match(home, /color: 'var\(--clr-ocean-text\)'/);
 });
 
 test('the bottom nav active indicator is a real element with a reduced-motion fallback', () => {

@@ -326,8 +326,8 @@ test("the row of today's question holds its place while the year's questions are
     await page.goto('/app', { waitUntil: 'commit' });
     const main = page.locator('#main');
     const today = main.getByRole('button', { name: /^ข้อวันนี้/ });
-    // What stands under the goals: the row's place first, then the row itself.
-    const row = main.locator('.vmx-home-extras + div');
+    // The last row of the panel "วันนี้": its place first, then the row itself.
+    const row = main.locator('.vmx-vitals-panel > .vmx-daily');
     await expect(row).toBeAttached();
     const height = async () => Math.round((await row.boundingBox())?.height ?? 0);
     const kept = await height();

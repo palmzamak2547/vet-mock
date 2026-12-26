@@ -30,6 +30,7 @@ import { FamilyLinks } from '../../lib/family/FamilyMenu.jsx';
 import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyWithRetry } from '../../lib/lazy-retry.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
+import AppScreen from '../../components/AppScreen.jsx';
 import Mochi from '../../components/Mochi.jsx';
 import SubjectCover from '../../components/SubjectCover.jsx';
 
@@ -709,18 +710,6 @@ function ReadingRoom({ p }) {
 // ============================================================
 // In the app: the real screens, and what else it holds
 // ============================================================
-// One picture for each theme; the one that does not show is never asked for
-// (display: none keeps a lazy picture from loading).
-function AppScreen({ name, alt }) {
-  return (
-    <div className="lp-phone">
-      {['light', 'dark'].map((look) => (
-        <img key={look} className={`is-${look}`} src={`/landing/app-${name}-${look}.webp`} alt={alt} width={520} height={1040} loading="lazy" decoding="async" />
-      ))}
-    </div>
-  );
-}
-
 function Inside({ p }) {
   const { t } = p;
   return (
@@ -733,7 +722,7 @@ function Inside({ p }) {
       <ul className="lp-screens" aria-label={t.insideLabel} tabIndex={0}>
         {t.inside.map((s, i) => (
           <li key={s.key} className="lp-screen lp-reveal" style={{ '--i': i }}>
-            <AppScreen name={s.key} alt={s.alt} />
+            <div className="lp-phone"><AppScreen name={s.key} alt={s.alt} /></div>
             <h3>{s.title}</h3>
             <p>{typeof s.body === 'function' ? s.body(NOTE_TOPICS, NOTE_SUBJECTS) : s.body}</p>
           </li>
