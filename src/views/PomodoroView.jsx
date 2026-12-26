@@ -157,35 +157,10 @@ export default function PomodoroView({ goHome, backToRest = false }) {
   );
 
   return (
-    <div className="vmx-pomodoro"
-      style={{
-        minHeight: '100dvh',
-        paddingTop: 'calc(env(safe-area-inset-top) + 8px)',
-        paddingBottom: 'calc(env(safe-area-inset-bottom) + 24px)',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 16,
-      }}
-    >
+    <div className="vmx-pomodoro">
       <BackBar onBack={goHome} label={backToRest ? 'พักใจ' : 'หน้าแรก'} />
 
-      {/* Title — short, no clutter; the ring is the hero. */}
-      <h1
-        style={{
-          margin: '4px 0 0',
-          fontSize: 20,
-          fontWeight: 800,
-          color: 'var(--clr-ink)',
-          textAlign: 'center',
-        }}
-      >
-        จับเวลาโฟกัส
-      </h1>
-
-      {/* Buddy selector: a pick here is the buddy on every screen */}
-      <div style={{ maxWidth: 440, width: '100%', margin: '0 auto' }}>
-        <BuddySelector selectedId={selectedBuddyId} />
-      </div>
+      <h1 className="vmx-focus-title">จับเวลาโฟกัส</h1>
 
       {/* Escape banner — appears for 6 s after a failed session */}
       {escapeNotice && (
@@ -203,12 +178,18 @@ export default function PomodoroView({ goHome, backToRest = false }) {
             fontSize: 14,
           }}
         >
-          💔 {buddyName || 'ลูกไก่'}หนีไปแล้ว รอบหน้าอยู่ในหน้านี้จนครบเวลานะ
+          {buddyName || 'ลูกไก่'}หนีไปแล้ว รอบหน้าอยู่ในหน้านี้จนครบเวลานะ
         </div>
       )}
 
+      <div className="vmx-focus-body">
+      {/* Buddy selector: a pick here is the buddy on every screen */}
+      <div className="vmx-focus-buddies">
+        <BuddySelector selectedId={selectedBuddyId} />
+      </div>
+
       {/* Timer */}
-      <div style={{ flex: '1 0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div className="vmx-focus-timer">
         <PomodoroTimer config={config} avatar={buddyAvatar} buddyName={buddyName} onSessionComplete={onSessionComplete} />
       </div>
 
@@ -265,7 +246,7 @@ export default function PomodoroView({ goHome, backToRest = false }) {
         {settingsOpen && (
           <div style={{ padding: '0 14px 14px', display: 'flex', flexDirection: 'column', gap: 12 }}>
             <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 14, color: 'var(--clr-ink)', fontWeight: 600, padding: '4px 0', cursor: 'pointer' }}>
-              <span>🐣 โหมดเข้ม (ห้ามออกจากหน้าเกิน 5 วินาที)</span>
+              <span>โหมดเข้ม (ห้ามออกจากหน้าเกิน 5 วินาที)</span>
               <input
                 type="checkbox"
                 checked={config.strictFocus !== false}
@@ -323,10 +304,11 @@ export default function PomodoroView({ goHome, backToRest = false }) {
       </div>
 
       {/* Hint footer */}
-      <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', textAlign: 'center', padding: '4px 8px' }}>
+      <p className="vmx-focus-hint">
         {config.strictFocus !== false
           ? `โหมดเข้ม: เปลี่ยนแท็บ พับหน้าต่าง หรือล็อกหน้าจอเกิน 5 วินาที ${buddyName || 'ลูกไก่'}จะหนี`
           : 'โหมดสบาย: สลับแอปไปอ่าน PDF หรือสรุปได้ รอบโฟกัสยังนับต่อ'}
+      </p>
       </div>
 
       {/* Mascot celebration on focus completion. useModalFocus moves focus

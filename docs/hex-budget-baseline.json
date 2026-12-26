@@ -20,7 +20,7 @@
     "components/OfflineGame.jsx": 25,
     "components/PinButton.jsx": 2,
     "components/PomodoroChick.jsx": 54,
-    "components/PomodoroTimer.jsx": 10,
+    "components/PomodoroTimer.jsx": 5,
     "components/SyncStatusNotice.jsx": 1,
     "components/TemplateLibrary.jsx": 1,
     "components/TermLinkedRichText.jsx": 1,

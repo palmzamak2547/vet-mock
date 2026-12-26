@@ -162,7 +162,7 @@ for (const viewport of [{ width: 390, height: 664 }, { width: 664, height: 390 }
     const root = page.locator('html');
     const header = page.locator('.vmx-header');
     const frame = page.locator('.vmx-header-frame');
-    const trigger = header.locator('.vmx-theme-btn[aria-expanded]');
+    const trigger = header.locator('.vmx-theme-wrap > button[aria-expanded]');
     const panel = header.locator('.vmx-theme-panel');
     await expect(trigger).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
@@ -239,7 +239,7 @@ test('phone overlays stay flat inside each other and use opaque fallbacks', asyn
     return { total: blurred.length, nested: blurred.some((el) => blurred.some((parent) => parent !== el && parent.contains(el))) };
   });
   await expect(page.locator('.vmx-bottom-nav')).toHaveCSS('backdrop-filter', /blur\(22px\)/);
-  await page.locator('.vmx-theme-btn').click();
+  await page.locator('.vmx-theme-wrap > button').click();
   await expect(page.locator('.vmx-theme-panel')).toHaveCSS('backdrop-filter', /blur\(22px\)/);
   const { total, nested } = await count();
   expect(total).toBeLessThanOrEqual(3);
@@ -249,7 +249,7 @@ test('phone overlays stay flat inside each other and use opaque fallbacks', asyn
   // drew the fallback after a reload. So the page loads under the setting, as a student's would.
   await page.emulateMedia({ contrast: 'more' });
   await page.reload();
-  await page.locator('.vmx-theme-btn').click();
+  await page.locator('.vmx-theme-wrap > button').click();
   await expect(page.locator('.vmx-theme-panel')).toHaveCSS('backdrop-filter', 'none');
   await expect(page.locator('.vmx-theme-panel')).toHaveCSS('background-color', 'rgb(253, 248, 239)');
   await page.emulateMedia({ forcedColors: 'active' });

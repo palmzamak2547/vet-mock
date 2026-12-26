@@ -23,8 +23,8 @@
   padding: 4px; margin: -4px; scrollbar-width: none;
 }
 .vmx-buddy-row::-webkit-scrollbar { display: none; }
-/* A mouse cannot swipe: wrap instead of hiding buddies past the edge. */
-@media (hover: hover) and (pointer: fine) {
+/* A mouse cannot swipe, and a tablet has the room: wrap instead of hiding buddies past the edge. */
+@media (hover: hover) and (pointer: fine), (min-width: 700px) {
   .vmx-buddy-row { flex-wrap: wrap; overflow: visible; }
 }
 
@@ -243,4 +243,25 @@
 .vmx-mochi-page .vm-breath-circle strong {
   max-width: 72%; text-align: center; line-height: 1.45;
   font-size: clamp(16px, 4.6vw, 20px);
+}
+
+/* The focus page (views/PomodoroView.jsx). On a tablet and wider the clock and its button stand beside what is
+   chosen and counted, all on the first screen; the buddies filled a strip that hid six of the ten. */
+.vmx-pomodoro, .vmx-focus-body { display: flex; flex-direction: column; gap: var(--space-4); }
+.vmx-pomodoro { min-height: 100dvh; box-sizing: border-box; padding-block: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-bottom) + 24px); }
+.vmx-focus-body { flex: 1 0 auto; }
+.vmx-focus-title { margin: 4px 0 0; font-size: 20px; font-weight: 800; text-align: center; }
+.vmx-focus-buddies { width: 100%; max-width: 440px; margin: 0 auto; }
+.vmx-focus-timer { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; }
+.vmx-focus-timer .vmx-btn { min-width: 120px; }
+.vmx-focus-hint { margin: 0; padding: 4px 8px; font-size: 14px; color: var(--clr-ink-soft); text-align: center; }
+.vmx-pomodoro-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 359px) { .vmx-pomodoro-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  .vmx-pomodoro { min-height: 0; }
+  .vmx-focus-title { font-size: 26px; text-align: start; }
+  .vmx-focus-body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-4) var(--space-6); align-content: start; }
+  .vmx-focus-body > * { grid-column: 2; }
+  .vmx-focus-body > .vmx-focus-timer { grid-column: 1; grid-row: 1 / span 4; align-items: start; }
+  .vmx-pomodoro-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

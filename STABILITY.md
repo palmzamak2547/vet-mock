@@ -349,8 +349,8 @@ from the LEFT viewport edge → dropdown extends 220px LEFTWARD →
 theme กลายเป็นว่าตัวเลือกที่ให้เปลี่ยนโดนบังเพราะอยู่ขอบจอซ้าย".
 
 Same hardcoded pattern in 3 places (ThemePicker, UserMenu, XpChip).
-ToolsFAB was safe because it uses `position: fixed; right: 16`
-(viewport-anchored, not button-anchored).
+The tools menu (`ToolsMenu.jsx`) needs no hook: its button is in the header only from 1024 px on, always
+far enough from the left edge.
 
 **Correct usage:**
 ```jsx

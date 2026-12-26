@@ -387,47 +387,6 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
       ? '#82c91e'
       : '#f59f00';
 
-  // The ring is a 12px stroke with no text on it, so it can stay bright. The
-  // primary button carries a white 15px label, and white on these hues is
-  // 2.1-2.7:1 — well under the 4.5 it needs. Same family, taken down far
-  // enough to be readable.
-  const primaryBg =
-    state === 'failed'
-      ? '#a51111'
-      : state === 'shortBreak'
-      ? '#1667a8'
-      : state === 'longBreak'
-      ? '#3d6b0e'
-      : '#b35c00';
-
-  // --- Buttons ------------------------------------------------------------
-  const btnBase = {
-    minHeight: 'var(--touch-min)',
-    minWidth: 96,
-    padding: '10px 18px',
-    // A bare <button> takes the platform font (MS Shell Dlg on Windows,
-    // SF on iOS), not Sarabun like the rest of the screen.
-    fontFamily: 'inherit',
-    fontSize: 15,
-    fontWeight: 600,
-    borderRadius: 12,
-    border: 'none',
-    cursor: 'pointer',
-    touchAction: 'manipulation',
-  };
-  const primaryBtn = {
-    ...btnBase,
-    background: primaryBg,
-    color: '#fff',
-    boxShadow: `0 2px 6px ${primaryBg}55`,
-  };
-  // Theme tokens: the fixed white button was a bright block in dark mode.
-  const ghostBtn = {
-    ...btnBase,
-    background: 'var(--clr-surface)',
-    color: 'var(--clr-ink)',
-    border: '1px solid var(--clr-border)',
-  };
   // The ring's track and the cycle dots' empty state: a pale gold in the
   // light theme, a deep one in the dark (the fixed #fff3bf stays as the
   // fallback where color-mix is missing; alone it was a bright ring on a
@@ -611,22 +570,22 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
       </select></label>
       <div ref={controlsRef} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
         {state === 'idle' && (
-          <MotionButton type="button" onClick={() => keepFocus(startFocus)} style={primaryBtn} aria-label="เริ่มโฟกัส">
+          <MotionButton type="button" className="vmx-btn vmx-btn-primary" onClick={() => keepFocus(startFocus)} aria-label="เริ่มโฟกัส">
             เริ่ม
           </MotionButton>
         )}
         {isTimerActive && !paused && (
-          <button type="button" onClick={() => keepFocus(pause)} style={ghostBtn} aria-label="หยุดชั่วคราว">
+          <button type="button" className="vmx-btn vmx-btn-ghost" onClick={() => keepFocus(pause)} aria-label="หยุดชั่วคราว">
             หยุดชั่วคราว
           </button>
         )}
         {paused && (
-          <button type="button" onClick={() => keepFocus(resume)} style={primaryBtn} aria-label="ทำต่อ">
+          <button type="button" className="vmx-btn vmx-btn-primary" onClick={() => keepFocus(resume)} aria-label="ทำต่อ">
             ทำต่อ
           </button>
         )}
         {(isTimerActive || state === 'failed') && (
-          <button type="button" onClick={confirmReset} style={ghostBtn} aria-label="เริ่มใหม่">
+          <button type="button" className="vmx-btn vmx-btn-ghost" onClick={confirmReset} aria-label="เริ่มใหม่">
             เริ่มใหม่
           </button>
         )}

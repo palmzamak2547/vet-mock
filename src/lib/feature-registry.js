@@ -7,7 +7,7 @@
 //
 // Why a registry (2026-05-31): features had sprawled to ~30 entry
 // points scattered across 6 surfaces (mode cards, a "เครื่องมือปีX"
-// row, social cards, footer links, a floating ToolsFAB, ⌘K) with no
+// row, social cards, footer links, a floating tools button, ⌘K) with no
 // shared categorization. Palm: "พอวิชาเยอะ เริ่มรก จัดเป็นหมวดหมู่".
 // Adding a feature in two hand-synced places drifted (⌘K was missing
 // 7 navigable features). Now: add ONE entry here → it appears on the
@@ -492,7 +492,7 @@ export function featuresByCategory(categoryId) {
   return FEATURES.filter((f) => f.category === categoryId);
 }
 
-/** Quick-access tools surfaced in the floating ToolsFAB (🧮/🎨/🔬). */
+/** The quick tools of the header's menu (ToolsMenu.jsx). */
 export function fabFeatures() {
   return FEATURES.filter((f) => f.fab);
 }
