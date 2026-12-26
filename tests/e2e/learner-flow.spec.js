@@ -46,7 +46,7 @@ async function openResults(page, context, width) {
   const qs = MCQ.slice(0, 3);
   const answers = Object.fromEntries(qs.map((q, i) => [q.id, i === 0 ? q.answer : (q.answer + 1) % q.options.length]));
   await resume(page, context, { questions: qs, mode: 'quick', answers, currentIdx: 2 });
-  await page.getByRole('button', { name: 'ดูผลลัพธ์ →', exact: true }).click();
+  await page.getByRole('button', { name: 'ดูผลลัพธ์', exact: true }).click();
   await expect(page.getByRole('region', { name: 'ผลชุดนี้' })).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
 }
@@ -505,7 +505,7 @@ test('at 320x812 the score and the next step still open the page with a personal
       return real.call(this, k, v);
     };
   });
-  await page.getByRole('button', { name: 'ดูผลลัพธ์ →', exact: true }).click();
+  await page.getByRole('button', { name: 'ดูผลลัพธ์', exact: true }).click();
   await expect(page.getByRole('region', { name: 'ผลชุดนี้' })).toBeVisible();
   // 5.282.0: the personal best is still recorded, and no banner says the score a second time. The results
   // view records it in an effect, which can run after the card is on screen (up to 27 ms later, measured on

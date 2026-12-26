@@ -24,7 +24,7 @@ import { importFresh, isChunkLoadError } from '../lib/chunk-error.js';
 import { dayMarks, nearestDay } from '../lib/schedule-month.js';
 import MonthCalendar from '../components/MonthCalendar.jsx';
 import CourseMark from '../components/CourseMark.jsx';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import '../styles-schedule.css';
 
 // The page, top to bottom (styles-schedule.css):
@@ -262,7 +262,7 @@ export default function ScheduleView({ goHome, setSubject, setTopic, setMode, se
         {Array.isArray(exam.links) && exam.links.length > 0 && (
           <div className="vmx-sched-links">
             {exam.links.map((lnk, i) => (
-              <a key={i} href={lnk.url} target="_blank" rel="noopener noreferrer" className="vmx-exam-link">{lnk.label} ↗</a>
+              <a key={i} href={lnk.url} target="_blank" rel="noopener noreferrer" className="vmx-exam-link">{lnk.label} <Way to="external" /></a>
             ))}
           </div>
         )}

@@ -114,8 +114,8 @@ const STUBS = {
   '../hooks/useEntryState.js': 'export const useEntryState = (key, v) => globalThis.__vmxHooks.useState(v);',
   '../hooks/useModalFocus.js': 'export const useModalFocus = () => ({ current: null });',
   // The chip's line icon. A named function, so the tree can say which glyph.
-  './NavIcon.jsx': 'export default function NavIcon() { return null; }',
-  '../components/NavIcon.jsx': 'export default function NavIcon() { return null; }',
+  './NavIcon.jsx': 'export default function NavIcon() { return null; } export function Way() { return null; }',
+  '../components/NavIcon.jsx': 'export default function NavIcon() { return null; } export function Way() { return null; }',
   '../components/Caution.jsx': 'export default function Caution() { return null; }',
   '../components/CourseMark.jsx': 'export default function CourseMark() { return null; }',
   '../styles-charts.css': '',

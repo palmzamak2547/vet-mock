@@ -70,5 +70,5 @@ test('a plan step is named by its words, and its arrow is not read out', async (
   const cta = html.match(/<span class="vmx-next-action-cta">([\s\S]*?)<\/span><\/span>/);
   assert.ok(cta, 'the step has its button word');
   assert.match(cta[1], /<span class="vmx-next-action-cta-word">เริ่ม[^<]+<\/span>/);
-  assert.match(cta[1], /<span class="vmx-next-action-cta-arrow" aria-hidden="true">→/);
+  assert.match(cta[1], /<span class="vmx-next-action-cta-arrow" aria-hidden="true"><span class="vmx-way" aria-hidden="true"><svg /);
 });

@@ -20,7 +20,7 @@ import { langOf } from '../lib/content-lang.js';
 import BackBar from '../components/BackBar.jsx';
 import ZoomableImage from '../components/ZoomableImage.jsx';
 import EvidenceSlot from '../components/EvidenceSlot.jsx';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import OptionalFeature from '../components/OptionalFeature.jsx';
 import { askReviewAt, reviewAskedAt, reviewKey } from '../lib/review-jump.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
@@ -565,8 +565,8 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
       )}
 
       <div className="vmx-btn-row" style={{ marginTop: 30, flexWrap: 'wrap' }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
-        <button className="vmx-btn vmx-btn-primary" onClick={() => setView('config')}>ทำชุดใหม่ →</button>
+        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}><Way to="back" /> หน้าแรก</button>
+        <button className="vmx-btn vmx-btn-primary" onClick={() => setView('config')}>ทำชุดใหม่ <Way /></button>
       </div>
 
       {annotateSrc && (

@@ -28,6 +28,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { panicCardFor } from '../data/panic-cards.js';
 import '../styles-panic.css';
+import { Way } from './NavIcon.jsx';
 
 const PLAY_MS = 3400;
 // The ripple only makes sense where the animal is in water.
@@ -123,7 +124,7 @@ export default function PanicCard({ subjectId, subjectName, kicker = '', onStart
           the card ever stated. */}
       <span className="vmx-panic-cta">
         <span>เริ่มทบทวน {questionCount} ข้อ</span>
-        <span className="vmx-panic-arrow" aria-hidden="true">→</span>
+        <span className="vmx-panic-arrow" aria-hidden="true"><Way /></span>
       </span>
     </button>
   );

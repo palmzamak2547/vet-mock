@@ -34,7 +34,7 @@ import Mochi from '../../components/Mochi.jsx';
 import SubjectCover from '../../components/SubjectCover.jsx';
 
 const WinterNight = lazyWithRetry(() => import('../../components/christmas/WinterNight.jsx'));
-import NavIcon from '../../components/NavIcon.jsx';
+import NavIcon, { Way } from '../../components/NavIcon.jsx';
 import XraySkull from './XraySkull.jsx';
 import { HERO_QUESTION } from './dict.js';
 import { Q_COUNTS_BY_SUBJECT, Q_VISIBLE_COUNTS_BY_SUBJECT } from '../../data/q-counts.js';
@@ -356,7 +356,7 @@ function QuestionCard({ p }) {
           <>
             <button type="button" className="lp-link-btn" onClick={() => { p.setHeroPicked(null); p.setHeroRevealed(false); setElapsed(0); }}>{t.reset}</button>
             <button type="button" className="vmx-btn vmx-btn-primary lp-go" onClick={(e) => p.portal(() => p.onPickSubject(Q.year, Q.subject))(e)}>
-              {t.keepGoing} <span aria-hidden="true">→</span>
+              {t.keepGoing} <Way />
             </button>
           </>
         ) : (
@@ -404,7 +404,7 @@ function Hero({ p }) {
           <p className="lp-hero-sub lp-in" style={{ '--i': 6 }}>{t.heroSub}</p>
           <div className="lp-hero-ctas lp-in" style={{ '--i': 7 }}>
             <button type="button" {...p.enterIntent} onClick={p.portal(p.onEnterApp)} className="vmx-btn vmx-btn-primary lp-cta-main lp-cta-glow">
-              {t.heroCta1} <span aria-hidden="true">→</span>
+              {t.heroCta1} <Way />
             </button>
             <a href="#subjects" className="vmx-btn vmx-btn-ghost lp-cta-ghost">{t.heroCta2}</a>
           </div>
@@ -609,7 +609,7 @@ function NightPanic({ p }) {
             <p className="lp-night-size" aria-live="polite">{t.panicSize(n, timed)}</p>
           </div>
           <div className="lp-night-cta lp-reveal">
-            <button type="button" onClick={(e) => p.portal(() => p.onStartPanic(p.panicTime))(e)} className="vmx-btn lp-cta-gold">{t.panicCta} <span aria-hidden="true">→</span></button>
+            <button type="button" onClick={(e) => p.portal(() => p.onStartPanic(p.panicTime))(e)} className="vmx-btn lp-cta-gold">{t.panicCta} <Way /></button>
           </div>
         </div>
         <div className="lp-night-side">
@@ -689,7 +689,7 @@ function ReadingRoom({ p }) {
             <div className="lp-station-foot">
               <span className="lp-station-credit">{t.labCredit}</span>
               {p.labRevealed
-                ? <button type="button" className="vmx-btn lp-cta-light" onClick={(e) => p.portal(p.onOpenLab)(e)}>{t.labNext} <span aria-hidden="true">→</span></button>
+                ? <button type="button" className="vmx-btn lp-cta-light" onClick={(e) => p.portal(p.onOpenLab)(e)}>{t.labNext} <Way /></button>
                 : <button type="button" className="vmx-btn lp-cta-light" disabled={p.labPicked === null} onClick={p.onCheckLab}>{t.check}</button>}
             </div>
           </div>
@@ -697,7 +697,7 @@ function ReadingRoom({ p }) {
             {DOG.model && <XraySkull model={DOG.model} poster={DOG.poster} label={t.atlasLabel} hint={t.atlasHint} />}
             <h3><Lines text={t.atlasHead} /></h3>
             <p>{t.atlasBody}</p>
-            <a className="lp-atlas-cta" href="/app/atlas">{t.atlasCta} <span aria-hidden="true">→</span></a>
+            <a className="lp-atlas-cta" href="/app/atlas">{t.atlasCta} <Way /></a>
             <p className="lp-atlas-credit">{t.atlasCredit}</p>
           </div>
         </div>
@@ -791,7 +791,7 @@ function FinalCta({ p }) {
             ))}
           </h2>
           <div className="lp-final-ctas">
-            <button type="button" {...p.enterIntent} onClick={p.portal(p.onEnterApp)} className="vmx-btn lp-cta-light">{t.cta1} <span aria-hidden="true">→</span></button>
+            <button type="button" {...p.enterIntent} onClick={p.portal(p.onEnterApp)} className="vmx-btn lp-cta-light">{t.cta1} <Way /></button>
             <a href="#subjects" className="lp-link-light">{t.cta2}</a>
           </div>
         </div>

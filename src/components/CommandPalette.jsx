@@ -22,7 +22,7 @@ import { useState, useEffect, useLayoutEffect, useMemo, useRef, useId, useContex
 // The one search dialog (PaletteShell.jsx): the frame drew into it while this chunk downloaded.
 import { PaletteShellContext } from './PaletteShell.jsx';
 // What the student typed into the frame shown while this chunk downloaded.
-import NavIcon from './NavIcon.jsx';
+import NavIcon, { Way } from './NavIcon.jsx';
 import { OPEN_APPEARANCE } from '../lib/header-events.js';
 import { featureLineIcon } from '../lib/nav.js';
 import { peekPaletteHandoff, clearPaletteHandoff } from '../lib/palette-handoff.js';
@@ -828,7 +828,7 @@ function AskAnswerCard({ ask, onOpenWiki, onClose, fallback }) {
                         ...(touch ? { display: 'inline-flex', alignItems: 'center', minHeight: 44 } : null),
                       }}
                     >
-                      → {m.topicTitle}{m.heading ? <span style={{ fontWeight: 400 }}>, {m.heading}</span> : null}
+                      <Way size={16} /> {m.topicTitle}{m.heading ? <span style={{ fontWeight: 400 }}>, {m.heading}</span> : null}
                     </button>
                   );
                 })}
@@ -880,7 +880,7 @@ function AskFallbackCard({ ask, onOpenWiki, onClose, onRetry, nearby = [], libra
               className="vmx-omni-related-link"
               onClick={() => { onOpenWiki?.(n.subject, n.topic, n.sectionId); onClose(); }}
             >
-              <span aria-hidden="true">→ </span>{n.topicTitle || n.title}
+              <Way size={16} /> {n.topicTitle || n.title}
               {n.heading ? <span className="vmx-omni-related-heading">, {n.heading}</span> : null}
             </button>
           ))}
@@ -1809,7 +1809,7 @@ export default function CommandPalette({
                       className="vmx-omni-related-link"
                       onClick={onSettled(() => { handlersRef.current.onOpenWiki?.(t.subject, t.topic); onClose(); })}
                     >
-                      <span aria-hidden="true">→ </span>{t.title}
+                      <Way size={16} /> {t.title}
                     </button>
                   ))}
                 </div>

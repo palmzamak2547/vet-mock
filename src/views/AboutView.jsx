@@ -1,6 +1,7 @@
 import { SUBJECTS } from '../data/curriculum.js';
 import { QUESTION_SOURCES } from '../data/sources.js';
 import BackBar from '../components/BackBar.jsx';
+import { Way } from '../components/NavIcon.jsx';
 
 export default function AboutView({ goHome, setView, onOpenTour }) {
   return (
@@ -26,7 +27,7 @@ export default function AboutView({ goHome, setView, onOpenTour }) {
             onClick={(e) => onOpenTour(e.currentTarget)}
             aria-label="เปิดคำแนะนำการใช้งาน"
           >
-            คำแนะนำการใช้งาน →
+            คำแนะนำการใช้งาน <Way />
           </button>
         </div>
       )}
@@ -73,7 +74,7 @@ export default function AboutView({ goHome, setView, onOpenTour }) {
               className="vmx-btn vmx-btn-primary"
               style={{ display: 'inline-block', textDecoration: 'none', padding: '8px 16px', fontSize: 14 }}
             >
-              เปิด Instagram →
+              เปิด Instagram <Way to="external" />
             </a>
           </div>
         </div>

@@ -19,7 +19,7 @@ import test, { before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadModule, mount, findAll, textOf } from '../helpers/fake-react.mjs';
 
-const nothing = 'export default function Stub() { return null; }';
+const nothing = 'export default function Stub() { return null; } export const Way = () => null;';
 const STUBS = [
   { match: 'question-prediction\\.js$', contents: "export const examScopeLabel = () => '';" },
   { match: 'exam-scope\\.js$', contents: 'export const scopeOfQuestion = () => null;' },

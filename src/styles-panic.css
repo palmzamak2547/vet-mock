@@ -57,7 +57,7 @@ html.dark .vmx-panic-card {
   font-size: 14px;
   font-weight: 600;
 }
-.vmx-panic-arrow { font-size: 21px; font-weight: 400; }
+.vmx-panic-arrow { display: inline-flex; }
 
 /* Sized from the card's HEIGHT, never `cover`: these drawings are square and
    cropping them cuts off the chicken's head and the fish's fins. */

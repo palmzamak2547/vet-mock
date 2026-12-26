@@ -13,7 +13,7 @@
 // ============================================================
 
 import { useState } from 'react';
-import NavIcon from './NavIcon.jsx';
+import NavIcon, { Way } from './NavIcon.jsx';
 import { reviewMisses, COACH_MESSAGE } from '../lib/study-coach.js';
 
 const shortLabel = (q) => {
@@ -58,7 +58,7 @@ export default function WeakSpots({ wrongQs, answers }) {
             <span className="vmx-res-next-label">{reading ? 'กำลังอ่านข้อที่ผิด' : 'หาจุดร่วมของข้อที่ผิด'}</span>
             <span className="vmx-res-next-sub">{trimmed > 0 ? `เทียบ ${considered.length} จาก ${gradeable.length} ข้อ` : `เทียบ ${considered.length} ข้อ`}</span>
           </span>
-          <span className="vmx-res-next-go" aria-hidden="true">›</span>
+          <span className="vmx-res-next-go" aria-hidden="true"><Way /></span>
         </button>
         {state.status === 'failed' && <p className="vmx-coach-foot" role="status">{state.message}</p>}
       </div>

@@ -34,7 +34,7 @@ async function finishOneSet(page) {
   await expect(page.locator('#main')).toBeFocused();
   const right = KEY.get(norm(await page.locator('.vmx-qtext').innerText()));
   await page.locator('.vmx-option', { hasText: right }).first().click();
-  await page.getByRole('button', { name: 'ดูผลลัพธ์ →', exact: true }).click();
+  await page.getByRole('button', { name: 'ดูผลลัพธ์', exact: true }).click();
   await expect(page.getByRole('region', { name: 'ผลชุดนี้' })).toBeVisible({ timeout: 15_000 });
 }
 

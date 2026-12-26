@@ -1,5 +1,5 @@
 import Mochi from '../components/Mochi.jsx';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import { YEARS, SUBJECTS_BY_YEAR } from '../data/curriculum.js';
 import { Q_VISIBLE_COUNTS_BY_SUBJECT_BY_SCOPE } from '../data/q-counts.js';
 import { detectCurrentPhase, PHASES } from '../lib/current-phase.js';
@@ -89,8 +89,8 @@ export default function PhaseSelectView({ goHome, selectedYear, selectedPhase, s
 
       <div className="vmx-btn-row is-bar">
         {returnView
-          ? <button className="vmx-btn vmx-btn-ghost" onClick={() => leaveTo(returnView)}>← กลับหน้าหัวข้อ</button>
-          : <button className="vmx-btn vmx-btn-ghost" onClick={() => leaveTo('year-select')}>← เปลี่ยนปี</button>}
+          ? <button className="vmx-btn vmx-btn-ghost" onClick={() => leaveTo(returnView)}><Way to="back" /> กลับหน้าหัวข้อ</button>
+          : <button className="vmx-btn vmx-btn-ghost" onClick={() => leaveTo('year-select')}><Way to="back" /> เปลี่ยนปี</button>}
         <button className="vmx-btn vmx-btn-ghost" onClick={() => { takePhaseReturn(); takeFrontDoorReturn(); goHome(); }}>หน้าแรก</button>
       </div>
     </>

@@ -85,7 +85,7 @@ export async function completePractice(page) {
   await start.click({ timeout });
   await expect(page.locator('.vmx-question-card')).toBeVisible({ timeout });
   await answer(page);
-  await page.getByRole('button', { name: 'ดูผลลัพธ์ →', exact: true }).click({ timeout });
+  await page.getByRole('button', { name: 'ดูผลลัพธ์', exact: true }).click({ timeout });
   await expect(results(page)).toBeVisible({ timeout });
 }
 
