@@ -16,7 +16,7 @@ import { stillWrong } from './lib/wrong-pool.js';
 import { GATE_PUBLIC_VIEWS } from './lib/gate-public-views.js';
 
 const NOTES_RETURN_LABELS = new Map([
-  ['tissues', 'คลังภาพเนื้อเยื่อ'], ['reading-checklist', 'รายการอ่าน'], ['schedule', 'ตารางเรียนและสอบ'], ['knowledge', 'บทความเดิม'],
+  ['tissues', 'คลังภาพแล็บ'], ['reading-checklist', 'รายการอ่าน'], ['schedule', 'ตารางเรียนและสอบ'], ['knowledge', 'บทความเดิม'],
 ]);
 const notesReturnFrom = (state) => ({
   view: NOTES_RETURN_LABELS.has(state?.vmxNotesReturn) ? state.vmxNotesReturn : 'topic-select',

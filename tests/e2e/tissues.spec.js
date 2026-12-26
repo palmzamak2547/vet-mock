@@ -1,4 +1,4 @@
-// The tissue library at /app/tissues, its naming round, and the slide pictures under the notes that lead to it.
+// The picture library at /app/tissues, its two shelves, its naming round, and the slide pictures under the notes that lead to it.
 import { test, expect } from './fixtures.js';
 
 const student = async (page) => page.addInitScript(() => {
@@ -28,6 +28,49 @@ test('a system, a tissue, its pictures; Back closes the picture and keeps the sy
   await expect(page.getByRole('button', { name: 'กล้ามเนื้อ', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('the second shelf: its own groups, its own round, and an address that opens on it', async ({ page }) => {
+  await page.goto('/app/tissues');
+  const shelves = page.getByRole('group', { name: 'เลือกชั้นภาพ' }).getByRole('button');
+  await expect(shelves).toHaveCount(2);
+  // The pictures of a shelf stay inside its door on the smallest phone.
+  const { width, height } = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect.poll(() => shelves.evaluateAll((doors) => doors.every((door) => {
+    const box = door.getBoundingClientRect(), all = [...door.querySelectorAll('img')].map((img) => img.getBoundingClientRect());
+    return all.length === 3 && all.every((img) => img.width > 30 && img.left >= box.left && img.right <= box.right);
+  }))).toBe(true);
+  await page.setViewportSize({ width, height });
+  await shelves.nth(1).click();
+  await expect(shelves.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'เชื้อในเลือด', exact: true }).click();
+  await page.locator('.vmx-tis-wall').getByRole('button', { name: /Trypanosoma/ }).first().click();
+  await expect(large(page)).toBeVisible();
+  await page.goBack();
+  await expect(shelves.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'เชื้อในเลือด', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(shelves.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  // From the tissues, the address of a microbe opens its shelf and the picture over it.
+  await shelves.nth(0).click();
+  await page.goto('/app/study');
+  await page.goto('/app/tissues#citrate');
+  await expect(room(page)).toHaveAccessibleName('ทดสอบการใช้ citrate');
+  await page.keyboard.press('Escape');
+  await expect(shelves.nth(1)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a picture under the parasitology notes says what it is and leads to its shelf', async ({ page }) => {
+  await page.goto('/app/tissues#trypanosoma');
+  await page.getByRole('button', { name: 'อ่านในสรุป' }).click();
+  const link = page.locator('.vmx-notes-section .vmx-slide-foot > a:not([download])').first();
+  await link.scrollIntoViewIfNeeded();
+  const name = await link.innerText();
+  await link.click();
+  await expect(room(page)).toHaveAccessibleName(name);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('group', { name: 'เลือกชั้นภาพ' }).getByRole('button').nth(1)).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('the words of a tissue open at their heading, and Back leads to the library again', async ({ page }) => {
   // From the wall, as a student does: Firefox's Back passes over a page nobody has touched, and a picture opened by
   // its address stands over one.
@@ -40,13 +83,13 @@ test('the words of a tissue open at their heading, and Back leads to the library
   // Below the bar of the page, and in the upper half of the screen.
   await expect.poll(async () => { const box = await section.boundingBox(); return box.y > 40 && box.y < 220; }).toBe(true);
   await page.goBack();
-  await expect(page.getByRole('heading', { level: 1, name: 'คลังภาพเนื้อเยื่อ' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'คลังภาพแล็บ' })).toBeVisible();
 });
 
 test('a round: a miss comes back until it is named, and what was named stays marked', async ({ page }) => {
   test.slow();
   await page.goto('/app/tissues');
-  await page.getByRole('button', { name: /ทายชื่อเนื้อเยื่อ/ }).click();
+  await page.getByRole('button', { name: /ทายชื่อจากภาพ/ }).click();
   const options = page.locator('.vmx-drill-options button'), next = page.getByRole('button', { name: 'ต่อไป', exact: true });
   const learned = new Set(); // the names that were right after a miss: the round asks for them again
   for (let i = 0; i < 60 && !(await page.locator('.vmx-tis-done').count()); i += 1) {
@@ -91,7 +134,7 @@ test('a slide picture under the notes opens on the whole screen and names its ti
   await figure.getByRole('button', { name: /^ขยายภาพจากสไลด์/ }).click();
   await expect(room(page)).toHaveAccessibleName(name);
   await expect(large(page)).toBeVisible();
-  await page.getByRole('button', { name: 'ดูในคลังภาพเนื้อเยื่อ' }).click();
+  await page.getByRole('button', { name: 'ดูในคลังภาพแล็บ' }).click();
   await expect(page).toHaveURL(/\/app\/tissues$/);
   await expect(room(page)).toHaveAccessibleName(name);
 });
