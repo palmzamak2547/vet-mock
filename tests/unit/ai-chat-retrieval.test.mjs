@@ -196,6 +196,14 @@ test('a related file covers the most specific whole term the question names, on 
   assert.equal(share('ข้อสอบเพิ่มเติม(Entomology)'), 1, 'no animal named, nothing to step back for');
 });
 
+// The figure under an explanation is a help, not half of the question.
+test('a question with a figure under its explanation can still be asked on a card', async () => {
+  const told = [...(await questionCatalog()).values()].filter((q) => q.type === 'mcq' && q.explainImage && !q.image && !q.imagePath);
+  assert.ok(told.length >= 15, `${told.length} questions explain with a figure`);
+  for (const q of told) assert.ok(isQuizzable(q), `${q.subject}:${q.id} left the corpus`);
+  assert.equal(isQuizzable({ type: 'mcq', q: 'ภาพนี้คืออะไร', image: '/figures/questions/q1.webp', options: ['a', 'b'], answer: 0 }), false);
+});
+
 // A stem whose numbers moved to a passage table keeps its whole sentence in `say`. The corpus reads
 // that sentence, so the question stays where an answer can find it, cite it and quiz on it.
 test('a question that keeps its whole sentence stays in the corpus, read as that sentence', async () => {

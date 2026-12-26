@@ -123,7 +123,10 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
     <ZoomableImage
       src={explainFigureSrc}
       alt={currentQ.explainImageAlt || `ภาพประกอบเฉลยข้อ ${currentQ?.id || ''}`.trim()}
-      maxHeight={320}
+      caption={currentQ.explainImageCaption}
+      credit={currentQ.explainImageCredit}
+      sourceUrl={currentQ.explainImageSourceUrl}
+      maxHeight={420}
     />
   ) : null;
   // The slide this answer rests on (docs/ANSWER-EVIDENCE.md). Its index and its

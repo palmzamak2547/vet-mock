@@ -170,10 +170,11 @@ async function videoDocs() {
 
 // Only what a card or a citation can show faithfully: a figure, a reading
 // passage or a matching grid would arrive without the half that makes sense
-// of it.
+// of it. A figure under the explanation does not count: the explanation reads whole without it
+// (tests/unit/figure-answer-leak.test.mjs).
 export function isQuizzable(q) {
   // A passage question that keeps its whole sentence in `say` reads complete without the passage (wholeStem).
-  if (q.image || q.imagePath || (q.passage && wholeStem(q) === q.q) || q.explainImage) return false;
+  if (q.image || q.imagePath || (q.passage && wholeStem(q) === q.q)) return false;
   if (q.type === 'mcq') {
     return Array.isArray(q.options) && q.options.length >= 2 && q.options.length <= 8
       && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length

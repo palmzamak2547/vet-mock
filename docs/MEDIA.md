@@ -33,8 +33,7 @@ is. A deck figure is never drawn wider than its own pixels or taller than 80% of
 
 | Kind | Folder | Named by | In the registry |
 |---|---|---|---|
-| Question figure | `public/figures/questions/` (`q<id>.webp`, or one name for a figure several questions share), `public/images/<set>/` (older sets) | the bank row's `image`, `imagePath` or `explainImage`, with `imageAlt` | `question` |
-| Inline question figure | `src/data/images-com.js`, `images-com4.js` (SVG as a data URI) | the bank row's `image` or `explainImage` | counted (`totals.question.inline`) |
+| Question figure | `public/figures/questions/` (`q<id>.webp`, or one name for a figure several questions share), `public/images/<set>/` (older sets) | the bank row's `image`, `imagePath` or `explainImage`, with `imageAlt` or `explainImageAlt`. A figure drawn by us (the trauma score, the Cushing reflex, the four parts of the spinal cord) comes from `scripts/explain-figures.mjs`; no figure is written inside the bank | `question` |
 | Deck figure under a note section | `public/figures/<subject>/<topic>/p<page>-<n>.webp` | `src/data/slide-images.generated.js`, written by `scripts/extract-slide-figures.mjs` | `slide` |
 | A page's own picture inside those folders | `public/images/landing/` | a path written out whole in `src/`, `vca/src/`, a page at the root or a static page under `public/` (the blog) | `page` |
 | The slide under a revealed answer | R2 bucket `vetmock-evidence`, never in this repository | `src/data/evidence/<subject>.generated.js` (`docs/ANSWER-EVIDENCE.md`) | no |

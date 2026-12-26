@@ -168,7 +168,12 @@ export const Question = memo(function Question({ q, order, choice, revealed, onC
               <span className="why-label">ทำไม</span>
               <p><Explain text={q.explain} /></p>
               {q.explainImage && (
-                <figure className="q-fig"><img src={q.explainImage} alt={q.explainImageAlt || 'ภาพประกอบคำอธิบาย'} loading="lazy" decoding="async" /></figure>
+                <figure className="q-fig">
+                  <img src={q.explainImage} alt={q.explainImageAlt || 'ภาพประกอบคำอธิบาย'} loading="lazy" decoding="async" />
+                  {(q.explainImageCaption || q.explainImageCredit) && (
+                    <figcaption>{q.explainImageCaption}{q.explainImageCredit && <span>{q.explainImageCredit}</span>}</figcaption>
+                  )}
+                </figure>
               )}
             </div>
           ) : (

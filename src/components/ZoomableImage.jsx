@@ -38,6 +38,10 @@ const RetryIcon = () => (
   </svg>
 );
 
+// On a wide screen a tall picture stood in a frame as wide as the card, between two white bars. The figure is
+// as wide as the picture at its full height (and its border), and never too narrow for its caption.
+const figureWidth = (size, maxHeight) => Math.max(260, Math.ceil((maxHeight * size.width) / size.height) + 2);
+
 // Inline image that opens in a full-screen lightbox modal when tapped.
 // Tap anywhere outside the image (or the × button, or press Esc) to close.
 //
@@ -131,7 +135,7 @@ export default function ZoomableImage({
 
   return (
     <>
-      <figure className="vmx-zoom-figure">
+      <figure className="vmx-zoom-figure" style={size ? { maxWidth: figureWidth(size, maxHeight) } : undefined}>
         {failed ? (
           // The frame the picture would have had, to the pixel: the note takes
           // the picture's place and the retry takes the strip's.
