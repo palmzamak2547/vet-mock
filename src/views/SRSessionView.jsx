@@ -501,7 +501,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
                   aria-pressed={yearScope === 'all'}
                   onClick={() => setYearScope('all')}
                 >
-                  🌐 ทุกปี
+                  ทุกปี
                 </button>
               </div>
               {yearScope === 'all' && allYearsLoad === 'loading' && (

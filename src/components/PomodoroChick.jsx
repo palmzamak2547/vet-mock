@@ -176,30 +176,14 @@ export default function PomodoroChick({ progress = 0, state = 'idle' }) {
         {/* Completion sparkles */}
         {completed && (
           <g>
-            <text x="40" y="50" fontSize="22" className={!reduced ? 'pmd-sparkle' : ''}>✨</text>
-            <text x="155" y="55" fontSize="20" className={!reduced ? 'pmd-sparkle' : ''} style={{ animationDelay: '0.3s' }}>✨</text>
-            <text x="30" y="140" fontSize="18" className={!reduced ? 'pmd-sparkle' : ''} style={{ animationDelay: '0.6s' }}>⭐</text>
-            <text x="160" y="135" fontSize="18" className={!reduced ? 'pmd-sparkle' : ''} style={{ animationDelay: '0.9s' }}>⭐</text>
+            {[[50, 42, 11, 0], [165, 47, 10, 0.3], [39, 133, 8, 0.6], [169, 128, 8, 0.9]].map(([x, y, r, wait]) => (
+              <g key={x} transform={`translate(${x} ${y}) scale(${r / 10})`}>
+                <path d="M0-10 2.4-2.4 10 0 2.4 2.4 0 10-2.4 2.4-10 0-2.4-2.4Z" fill="var(--clr-gold)" className={!reduced ? 'pmd-sparkle' : ''} style={{ animationDelay: `${wait}s` }} />
+              </g>
+            ))}
           </g>
         )}
       </svg>
-
-      {/* Escape overlay — sad face */}
-      {escaped && (
-        <div
-          style={{
-            position: 'absolute',
-            top: '50%',
-            left: '50%',
-            transform: 'translate(-50%, -50%)',
-            fontSize: 56,
-            filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.2))',
-            opacity: 0.95,
-          }}
-        >
-          💔
-        </div>
-      )}
     </div>
   );
 }

@@ -158,7 +158,7 @@ export default function AboutView({ goHome, setView, onOpenTour }) {
             ]}
           />
           <FeatureGroup
-            title="👥 Cloud features (เลือกเปิด: ต้อง Login)"
+            title="เมื่อเข้าสู่ระบบ"
             items={[
               'กลุ่มติว + อันดับคะแนน',
               'Sync bookmark/note/SR ข้ามเครื่อง',
@@ -169,7 +169,7 @@ export default function AboutView({ goHome, setView, onOpenTour }) {
             title="Customize"
             items={[
               'เพิ่มโจทย์ฝึกเอง (custom question manager)',
-              'Theme: ☀️ light / 🌙 dark',
+              'โหมดสว่างและมืด',
               'Mobile-friendly: ใช้บน iPad, มือถือ portrait/landscape ได้',
             ]}
           />

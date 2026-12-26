@@ -40,21 +40,25 @@ test('every pin and unpin press announces what happened, politely', t => {
   assert.equal(nodes.length, 1, 'the region is reused, not rebuilt');
 });
 
-test('an empty pinboard chip shows its count and pressing it says the category is empty', t => {
+test('the board offers only the kinds it holds, and says so when the chosen one runs out', t => {
   browser(t);
   localStorage.setItem('vmx-pinboard-v1', JSON.stringify([]));
   const view = mount(PinboardView, { selectedYear: 4 });
   // seed through the real store so the shape is the real one
-  return import('../../src/lib/pinboard.js').then(({ addPin }) => {
+  return import('../../src/lib/pinboard.js').then(({ addPin, loadPins, removePin }) => {
     addPin({ type: 'question', label: 'ข้อ 1', payload: { questionId: 'q1' } });
+    addPin({ type: 'note', label: 'โน้ต 1', payload: { id: 'n1' } });
     view.unmount();
     const v = mount(PinboardView, { selectedYear: 4 });
-    const chip = findAll(v.tree, n => n.type === 'button' && /สรุปคลิป/.test(n.props['aria-label'] || textOf(n)))[0];
-    assert.match(chip.props['aria-label'] || '', /สรุปคลิป 0 รายการ/, 'count on the chip');
-    assert.equal(chip.props['aria-pressed'], false);
-    chip.props.onClick(); v.flush();
+    const chip = (name) => findAll(v.tree, n => n.type === 'button' && name.test(n.props['aria-label'] || ''))[0];
+    assert.ok(!chip(/สรุปคลิป/), 'no chip for a kind the board does not hold');
+    assert.match(chip(/โน้ตข้อ/).props['aria-label'], /โน้ตข้อ 1 รายการ/, 'count on the chip');
+    assert.equal(chip(/โน้ตข้อ/).props['aria-pressed'], false);
+    chip(/โน้ตข้อ/).props.onClick(); v.flush();
+    removePin(loadPins().find((p) => p.type === 'note').id); v.flush();
+    assert.equal(chip(/โน้ตข้อ/).props['aria-pressed'], true, 'the chosen chip stays when its last pin goes');
     const status = findAll(v.tree, n => n.props.role === 'status')[0];
     assert.ok(status, 'the empty answer is a status');
-    assert.match(textOf(status), /ยังไม่มีสรุปคลิป/);
+    assert.match(textOf(status), /ยังไม่มีโน้ตข้อ/);
   });
 });

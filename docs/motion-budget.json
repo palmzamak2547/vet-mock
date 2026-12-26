@@ -60,7 +60,7 @@
       "no-reduced-rule": 8,
       "blanket-reduced": 2,
       "infinite-loop": 8,
-      "easing-literal": 107
+      "easing-literal": 104
     },
     "src/views/AccountSettingsView.jsx": {
       "layout-transition": 1,

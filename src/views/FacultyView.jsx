@@ -362,7 +362,7 @@ const FacultyCard = memo(function FacultyCard({ instructor, onOpen }) {
   const firstSubject = subjects?.length ? SUBJECT_META[subjects[0]] : null;
   const extraSubjects = Math.max((subjects?.length || 1) - 1, 0);
   const tag = firstSubject
-    ? { label: `${firstSubject.icon || '📚'} ${firstSubject.name || subjects[0]}`, title: firstSubject.name || subjects[0], isSubject: true }
+    ? { label: firstSubject.name || subjects[0], title: firstSubject.name || subjects[0], isSubject: true }
     : (deptMeta ? { label: deptMeta.label, title: deptMeta.label, isSubject: false } : null);
 
   return (

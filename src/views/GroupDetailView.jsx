@@ -145,7 +145,7 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
 
       <div className="vmx-nav" style={{ marginBottom: 24 }}>
         <button className={`vmx-nav-btn ${tab === 'leaderboard' ? 'active' : ''}`} onClick={() => setTab('leaderboard')}>อันดับคะแนน</button>
-        <button className={`vmx-nav-btn ${tab === 'members' ? 'active' : ''}`} onClick={() => setTab('members')}>{membersKnown ? `👤 สมาชิก (${members.length})` : '👤 สมาชิก'}</button>
+        <button className={`vmx-nav-btn ${tab === 'members' ? 'active' : ''}`} onClick={() => setTab('members')}>{membersKnown ? `สมาชิก (${members.length})` : 'สมาชิก'}</button>
       </div>
 
       {actionError && <div style={{ padding: 12, borderRadius: 10, background: 'var(--clr-rose-soft)', marginBottom: 16, fontSize: 14 }}><Caution>{actionError}</Caution></div>}
@@ -167,7 +167,7 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
           </div>
           <BoardPresenceNotice user={user} rows={leaderboard} scope="group" onEdit={onEditIdentity} />
           {leaderboard.length === 0 ? (
-            <div className="vmx-empty">ยังไม่มีใครทำข้อสอบในกลุ่มนี้ — ลองเป็นคนแรกกันเถอะ 💪</div>
+            <div className="vmx-empty">ยังไม่มีใครในกลุ่มทำข้อสอบ ลองเป็นคนแรก</div>
           ) : (
             leaderboard.map((r, idx) => <BoardRow key={r.id} row={r} index={idx} mine={r.user_id === user.id} />)
           )}

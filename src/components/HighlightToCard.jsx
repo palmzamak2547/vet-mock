@@ -25,6 +25,7 @@ import ClozeEditor from './ClozeEditor.jsx';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import CloseButton from './CloseButton.jsx';
 import { OverPage } from './OverPage.jsx';
+import NavIcon from './NavIcon.jsx';
 
 const MIN_CHARS = 10;
 const DEBOUNCE_MS = 200;
@@ -326,7 +327,7 @@ export default function HighlightToCard() {
                 className={`vmx-btn vmx-btn-sm ${mode === 'manual' ? 'vmx-btn-primary' : 'vmx-btn-ghost'}`}
                 style={{ flex: 1, minHeight: 36, fontWeight: 600 }}
               >
-                ✍️ Manual back
+                <NavIcon name="pen" size={16} /> เขียนด้านหลังเอง
               </button>
               <button
                 type="button"

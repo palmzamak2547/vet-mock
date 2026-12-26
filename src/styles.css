@@ -2066,9 +2066,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 
 /* One reading flow: the shelf also opens personal PDFs in the shared reader. */
-.vmx-library-intro { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-1) 0 var(--space-4); }
-.vmx-library-intro-copy { flex: 1 1 320px; min-width: 0; }
-.vmx-library-local-pdf { flex: 0 1 auto; }
 .vmx-pdf-dropzone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-8) var(--space-4); border: 2px dashed var(--clr-border); border-radius: var(--r-md); background: var(--clr-surface); transition: border-color var(--dur-fast), background var(--dur-fast); }
 .vmx-pdf-dropzone[data-dragging] { border-color: var(--clr-sage); background: var(--clr-sage-soft); }
 .vmx-pdf-library-link { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); margin-top: var(--space-3); color: var(--clr-ink-soft); font-size: var(--text-sm); }
@@ -2107,7 +2104,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-number-pill:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: 2px; }
 .vmx-label { font-size: 14px; font-weight: 600; margin-bottom: 10px; display: block; color: var(--clr-ink); }
 .vmx-chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.vmx-chip { padding: 10px 16px; border: 1px solid var(--clr-border); background: var(--clr-bg); border-radius: 999px; cursor: pointer; font-size: 14px; font-family: var(--vmx-sans); font-variant-numeric: tabular-nums; transition: all 0.15s; color: var(--clr-ink-soft); display: inline-flex; align-items: center; }
+.vmx-chip { padding: 10px 16px; border: 1px solid var(--clr-border); background: var(--clr-bg); border-radius: 999px; cursor: pointer; font-size: 14px; font-family: var(--vmx-sans); font-variant-numeric: tabular-nums; transition: all 0.15s; color: var(--clr-ink-soft); display: inline-flex; align-items: center; gap: 6px; }
 .vmx-chip:hover { border-color: var(--clr-ink); }
 .vmx-chip.active { background: var(--clr-ink); color: var(--clr-bg); border-color: var(--clr-ink); }
 .vmx-subject-elsewhere { margin: 8px var(--g-subject-inset, 20px) 24px; }
@@ -4089,20 +4086,12 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   display: inline-block;
 }
 
-@media (hover: hover) {
-  .vmx-lib-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--clr-sage); }
-}
-
-/* Library shelf cards — lift on hover (pointer devices only, see above) */
-.vmx-lib-card { transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease; }
-
 /* Reduced-motion respect */
 @media (prefers-reduced-motion: reduce) {
   .vmx-streak-pulse,
   .vmx-skeleton,
   .vmx-fade-in-up,
   .vmx-pop-in { animation: none; }
-  .vmx-lib-card { transition: none; }
   .vmx-skeleton { background: var(--clr-surface-2); }
 }
 
@@ -6616,49 +6605,16 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 @media print {
   .vmx-notes-picker, .vmx-notes-pager, .vmx-reading-return { display: none !important; }
 }
-
-/* Library. Thai labels were set in the mono face (it has no Thai, so each
-   fell back to another font mid-line) at 10 to 11.5px; they are body face at
-   the scale's caption size now, numbers in tabular figures. */
-.vmx-lib-filter-label { margin-bottom: 6px; font-size: var(--text-sm); color: var(--clr-ink-soft); }
-.vmx-lib-result-count { margin-bottom: 10px; font-size: var(--text-sm); color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
-.vmx-lib-search { min-height: var(--touch-min); }
-.vmx-lib-card-title { margin: 0; min-width: 0; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
-.vmx-lib-card-kind { flex-shrink: 0; font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
-.vmx-lib-card-desc { margin: 0; font-size: var(--text-sm); line-height: 1.55; color: var(--clr-ink-soft); }
-.vmx-lib-snippet mark { background: var(--clr-gold-soft); color: var(--clr-ink); border-radius: 3px; padding: 0 2px; }
-.vmx-lib-card-meta { font-size: var(--text-sm); line-height: 1.55; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
-.vmx-lib-card-of { display: flex; align-items: flex-start; gap: var(--space-2); }
-.vmx-lib-year-count { margin-left: auto; font-size: var(--text-sm); font-weight: 400; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
-.vmx-lib-year-body { padding: var(--space-1) var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
-.vmx-lib-subject-heading { margin: 0; font: inherit; }
-.vmx-lib-subject-toggle {
-  width: 100%; min-height: var(--touch-min); display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-2) var(--space-3);
-  padding: var(--space-2) 0; border: 0; border-bottom: 1px solid var(--clr-border);
-  background: none; color: var(--clr-ink); font: inherit; text-align: start; cursor: pointer;
-}
-.vmx-lib-subject-text { display: flex; flex-direction: column; min-width: 0; }
-.vmx-lib-subject-name { font-size: var(--text-base); font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
-.vmx-lib-subject-meta { font-size: var(--text-sm); color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
-.vmx-lib-subject-count { font-size: var(--text-sm); color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.vmx-lib-subject > .vmx-stagger { margin-top: var(--space-3); }
-.vmx-lib-capped { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
-.vmx-lib-capped p { margin: 0; flex: 1 1 16em; font-size: var(--text-sm); color: var(--clr-ink-soft); }
 @media (max-width: 640px) {
   /* Each filter is one line that scrolls sideways (the way Google Drive and
      Apple Fitness+ lay out filter chips) instead of three wrapped rows that
      pushed the first document a screen down. Padding keeps the focus ring
      inside the scroller's clip. */
-  .vmx-lib-filter-chips {
-    flex-wrap: nowrap; overflow-x: auto;
-    scroll-snap-type: x proximity; scroll-padding-inline: var(--space-4); scrollbar-width: none;
-    margin-inline: calc(-1 * var(--space-4)); padding: 3px var(--space-4);
-  }
-  .vmx-lib-filter-chips::-webkit-scrollbar { display: none; }
-  .vmx-lib-filter-chips > .vmx-chip { flex-shrink: 0; scroll-snap-align: start; }
-  .vmx-lib-year-body { padding-inline: var(--space-3); }
 }
+
+/* A found line of a document, on the library's page and beside a topic (the rest of the library: styles-library.css). */
+.vmx-lib-snippet mark { background: var(--clr-gold-soft); color: var(--clr-ink); border-radius: 3px; padding: 0 2px; }
+.vmx-lib-card-meta { font-size: var(--text-sm); line-height: 1.55; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 
 /* VetWiki index: each subject is a row that folds (on a phone it starts
    folded); the topics under it are unchanged. */

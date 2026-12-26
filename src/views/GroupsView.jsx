@@ -183,10 +183,10 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
                 >
                   <h3 translate="no" style={{ margin: 0 }}>{g.name}</h3>
                   <div style={{ fontFamily: 'var(--vmx-sans)', fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 4 }}>
-                    รหัส: <strong style={{ color: 'var(--clr-gold-text)' }}>{g.code}</strong>, {g.role === 'admin' ? '👑 ผู้ดูแล' : 'สมาชิก'}
+                    รหัส: <strong style={{ color: 'var(--clr-gold-text)' }}>{g.code}</strong>, {g.role === 'admin' ? 'ผู้ดูแล' : 'สมาชิก'}
                   </div>
                 </button>
-                <button className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={() => openGroup(g)}>เปิด →</button>
+                <button className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={() => openGroup(g)}>เปิด</button>
               </div>
             </div>
           ))}

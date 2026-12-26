@@ -379,7 +379,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
             onClick={() => setTool('select')}
             title="เลือก / ย้าย / ปรับขนาด"
           >
-            ↖ เลือก
+            เลือก
           </button>
           <button
             type="button"
@@ -388,7 +388,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
             onClick={() => setTool('rect')}
             title="ลากเพื่อสร้างกล่อง"
           >
-            🟦 วาดกล่อง
+            วาดกล่อง
           </button>
           <button
             type="button"
