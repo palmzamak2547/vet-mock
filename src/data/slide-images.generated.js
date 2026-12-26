@@ -6,43 +6,6 @@
 // ============================================================
 
 export const SLIDE_IMAGES = {
-  "vet-histo--histo--avian--scopes-ของเล็กเชอร์นี้": [
-    "/figures/vet-histo/histo--avian/p3-0.webp",
-    "/figures/vet-histo/histo--avian/p3-1.webp",
-    "/figures/vet-histo/histo--avian/p3-2.webp"
-  ],
-  "vet-histo--histo--avian--blood-ภาพรวมชนิดเซลล์": [
-    "/figures/vet-histo/histo--avian/p4-0.webp",
-    "/figures/vet-histo/histo--avian/p4-1.webp",
-    "/figures/vet-histo/histo--avian/p4-2.webp"
-  ],
-  "vet-histo--histo--avian--erythrocyte-และ-thrombocyte": [
-    "/figures/vet-histo/histo--avian/p5-0.webp",
-    "/figures/vet-histo/histo--avian/p5-1.webp",
-    "/figures/vet-histo/histo--avian/p5-2.webp"
-  ],
-  "vet-histo--histo--avian--leukocytes-agranulocytes": [
-    "/figures/vet-histo/histo--avian/p6-0.webp",
-    "/figures/vet-histo/histo--avian/p6-1.webp",
-    "/figures/vet-histo/histo--avian/p6-2.webp"
-  ],
-  "vet-histo--histo--avian--leukocytes-granulocytes": [
-    "/figures/vet-histo/histo--avian/p7-0.webp",
-    "/figures/vet-histo/histo--avian/p7-1.webp",
-    "/figures/vet-histo/histo--avian/p7-2.webp"
-  ],
-  "vet-histo--histo--avian--nervous-system-ภาพรวม": [
-    "/figures/vet-histo/histo--avian/p9-0.webp",
-    "/figures/vet-histo/histo--avian/p9-1.webp",
-    "/figures/vet-histo/histo--avian/p9-2.webp"
-  ],
-  "vet-histo--histo--avian--องค์ประกอบเซลล์ใน-cerebrum-และ-cerebellum": [
-    "/figures/vet-histo/histo--avian/p10-0.webp",
-    "/figures/vet-histo/histo--avian/p10-1.webp",
-    "/figures/vet-histo/histo--avian/p10-2.webp",
-    "/figures/vet-histo/histo--avian/p11-0.webp",
-    "/figures/vet-histo/histo--avian/p11-1.webp"
-  ],
   "vet-histo--histo--bone-marrow-laboratory--ดัชนีภาพ-wright-giemsa-megakaryocyte": [
     "/figures/vet-histo/histo--bone-marrow-laboratory/p22-0.webp",
     "/figures/vet-histo/histo--bone-marrow-laboratory/p47-0.webp"
@@ -97,83 +60,6 @@ export const SLIDE_IMAGES = {
     "/figures/vet-histo/histo--bone-marrow/p45-1.webp",
     "/figures/vet-histo/histo--bone-marrow/p46-2.webp"
   ],
-  "vet-histo--histo--circulatory-system--objectives-และการแบ่งระบบไหลเวียน": [
-    "/figures/vet-histo/histo--circulatory-system/p2-0.webp",
-    "/figures/vet-histo/histo--circulatory-system/p3-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--functions-ของ-blood-และ-lymph-circulation": [
-    "/figures/vet-histo/histo--circulatory-system/p4-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--องค์ประกอบและลำดับของ-blood-circulatory-system": [
-    "/figures/vet-histo/histo--circulatory-system/p5-0.webp",
-    "/figures/vet-histo/histo--circulatory-system/p6-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--heart-ภาพรวม": [
-    "/figures/vet-histo/histo--circulatory-system/p7-0.webp",
-    "/figures/vet-histo/histo--circulatory-system/p8-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--ผนังหัวใจ-3-ชั้น-และ-endocardium": [
-    "/figures/vet-histo/histo--circulatory-system/p9-0.webp",
-    "/figures/vet-histo/histo--circulatory-system/p11-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--purkinje-fibers": [
-    "/figures/vet-histo/histo--circulatory-system/p13-0.webp",
-    "/figures/vet-histo/histo--circulatory-system/p14-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--myocardium-และ-cardiac-muscle": [
-    "/figures/vet-histo/histo--circulatory-system/p15-0.webp",
-    "/figures/vet-histo/histo--circulatory-system/p16-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--epicardium": [
-    "/figures/vet-histo/histo--circulatory-system/p17-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--cardiac-skeleton": [
-    "/figures/vet-histo/histo--circulatory-system/p18-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--impulse-conducting-system": [
-    "/figures/vet-histo/histo--circulatory-system/p20-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--blood-vessels-general-structure-3-coats": [
-    "/figures/vet-histo/histo--circulatory-system/p22-0.webp",
-    "/figures/vet-histo/histo--circulatory-system/p23-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--artery-ภาพรวมและการแบ่งชนิด": [
-    "/figures/vet-histo/histo--circulatory-system/p25-0.webp",
-    "/figures/vet-histo/histo--circulatory-system/p26-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--1-elastic-large-artery": [
-    "/figures/vet-histo/histo--circulatory-system/p27-0.webp",
-    "/figures/vet-histo/histo--circulatory-system/p30-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--2-muscular-artery": [
-    "/figures/vet-histo/histo--circulatory-system/p31-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--3-arteriole-small-artery": [
-    "/figures/vet-histo/histo--circulatory-system/p35-0.webp",
-    "/figures/vet-histo/histo--circulatory-system/p36-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--4-capillary": [
-    "/figures/vet-histo/histo--circulatory-system/p37-0.webp",
-    "/figures/vet-histo/histo--circulatory-system/p38-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--สไลด์ที่เป็นภาพหรือไม่มีข้อความ": [
-    "/figures/vet-histo/histo--circulatory-system/p39-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--vein-การแบ่งชนิด-และ-small-vein-venule": [
-    "/figures/vet-histo/histo--circulatory-system/p40-0.webp",
-    "/figures/vet-histo/histo--circulatory-system/p41-0.webp",
-    "/figures/vet-histo/histo--circulatory-system/p42-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--2-medium-sized-vein": [
-    "/figures/vet-histo/histo--circulatory-system/p43-0.webp",
-    "/figures/vet-histo/histo--circulatory-system/p44-0.webp"
-  ],
-  "vet-histo--histo--circulatory-system--3-large-vein": [
-    "/figures/vet-histo/histo--circulatory-system/p45-0.webp"
-  ],
-  "vet-histo--histo--cytology-lab-11aug23--เดคนี้คืออะไร-และให้ข้อมูลแค่ไหน": [
-    "/figures/vet-histo/histo--cytology-lab-11aug23/p1-0.webp"
-  ],
   "vet-histo--histo--cytology-lab-11aug23--cell-size": [
     "/figures/vet-histo/histo--cytology-lab-11aug23/p2-0.webp"
   ],
@@ -202,7 +88,6 @@ export const SLIDE_IMAGES = {
     "/figures/vet-histo/histo--cytology-lab-11aug23/p16-0.webp"
   ],
   "vet-histo--histo--cytology--cytology-คืออะไร-และเซลล์ประกอบขึ้นเป็นร่างกายอย่างไร": [
-    "/figures/vet-histo/histo--cytology/p3-0.webp",
     "/figures/vet-histo/histo--cytology/p3-2.webp",
     "/figures/vet-histo/histo--cytology/p4-1.webp"
   ],
@@ -363,106 +248,11 @@ export const SLIDE_IMAGES = {
   "vet-histo--histo--endocrine--นิยามของระบบต่อมไร้ท่อ": [
     "/figures/vet-histo/histo--endocrine/p2-0.webp"
   ],
-  "vet-histo--histo--endocrine--pineal-gland": [
-    "/figures/vet-histo/histo--endocrine/p23-0.webp",
-    "/figures/vet-histo/histo--endocrine/p23-1.webp"
-  ],
-  "vet-histo--histo--endocrine--thyroid-follicle-active-vs-inactive": [
-    "/figures/vet-histo/histo--endocrine/p27-0.webp"
-  ],
   "vet-histo--histo--endocrine--pancreas-และ-islets-of-langerhans": [
     "/figures/vet-histo/histo--endocrine/p40-0.webp"
   ],
   "vet-histo--histo--endocrine--นิยามท้ายเด็ค-apud-cells-และ-pas-reaction": [
     "/figures/vet-histo/histo--endocrine/p41-0.webp"
-  ],
-  "vet-histo--histo--epithelium--epithelium-อยู่ตรงไหนในลำดับชั้นของร่างกาย": [
-    "/figures/vet-histo/histo--epithelium/p2-0.webp",
-    "/figures/vet-histo/histo--epithelium/p3-0.webp"
-  ],
-  "vet-histo--histo--epithelium--คุณสมบัติร่วมของ-epithelial-tissue": [
-    "/figures/vet-histo/histo--epithelium/p4-0.webp"
-  ],
-  "vet-histo--histo--epithelium--development-จาก-germ-layers": [
-    "/figures/vet-histo/histo--epithelium/p5-0.webp"
-  ],
-  "vet-histo--histo--epithelium--epithelium-แบ่งใหญ่เป็น-2-ประเภท": [
-    "/figures/vet-histo/histo--epithelium/p7-0.webp"
-  ],
-  "vet-histo--histo--epithelium--หลักการจำแนก-covering-lining-epithelium": [
-    "/figures/vet-histo/histo--epithelium/p8-0.webp"
-  ],
-  "vet-histo--histo--epithelium--simple-epithelium-ภาพรวมและชนิดย่อย": [
-    "/figures/vet-histo/histo--epithelium/p10-0.webp",
-    "/figures/vet-histo/histo--epithelium/p11-0.webp"
-  ],
-  "vet-histo--histo--epithelium--simple-squamous-epithelium-และชื่อเฉพาะตามตำแหน่ง": [
-    "/figures/vet-histo/histo--epithelium/p12-0.webp",
-    "/figures/vet-histo/histo--epithelium/p13-0.webp"
-  ],
-  "vet-histo--histo--epithelium--cornea-จุดที่ชื่อกับชนิดของ-epithelium-ไม่ตรงกัน": [
-    "/figures/vet-histo/histo--epithelium/p16-0.webp",
-    "/figures/vet-histo/histo--epithelium/p17-0.webp",
-    "/figures/vet-histo/histo--epithelium/p18-0.webp"
-  ],
-  "vet-histo--histo--epithelium--simple-cuboidal-epithelium": [
-    "/figures/vet-histo/histo--epithelium/p19-0.webp"
-  ],
-  "vet-histo--histo--epithelium--simple-columnar-epithelium-และ-cell-modification": [
-    "/figures/vet-histo/histo--epithelium/p21-0.webp",
-    "/figures/vet-histo/histo--epithelium/p22-0.webp",
-    "/figures/vet-histo/histo--epithelium/p6-0.webp"
-  ],
-  "vet-histo--histo--epithelium--pseudostratified-columnar-epithelium": [
-    "/figures/vet-histo/histo--epithelium/p25-0.webp",
-    "/figures/vet-histo/histo--epithelium/p26-0.webp"
-  ],
-  "vet-histo--histo--epithelium--สูตรจำ-goblet-cell-คู่กับ-striation": [
-    "/figures/vet-histo/histo--epithelium/p29-0.webp"
-  ],
-  "vet-histo--histo--epithelium--ตารางสรุป-simple-epithelium": [
-    "/figures/vet-histo/histo--epithelium/p30-0.webp"
-  ],
-  "vet-histo--histo--epithelium--ตารางจับคู่-modification-กับตำแหน่ง": [
-    "/figures/vet-histo/histo--epithelium/p31-0.webp"
-  ],
-  "vet-histo--histo--epithelium--stratified-epithelium-ภาพรวมและชนิดย่อย": [
-    "/figures/vet-histo/histo--epithelium/p32-0.webp",
-    "/figures/vet-histo/histo--epithelium/p33-0.webp",
-    "/figures/vet-histo/histo--epithelium/p34-0.webp"
-  ],
-  "vet-histo--histo--epithelium--keratinized-กับ-non-keratinized-stratified-squamous": [
-    "/figures/vet-histo/histo--epithelium/p35-0.webp",
-    "/figures/vet-histo/histo--epithelium/p36-0.webp",
-    "/figures/vet-histo/histo--epithelium/p37-0.webp"
-  ],
-  "vet-histo--histo--epithelium--5-ชั้นของ-stratified-squamous-epithelium": [
-    "/figures/vet-histo/histo--epithelium/p41-0.webp",
-    "/figures/vet-histo/histo--epithelium/p42-0.webp"
-  ],
-  "vet-histo--histo--epithelium--stratified-cuboidal-และ-stratified-columnar": [
-    "/figures/vet-histo/histo--epithelium/p43-0.webp",
-    "/figures/vet-histo/histo--epithelium/p44-0.webp"
-  ],
-  "vet-histo--histo--epithelium--transitional-epithelium": [
-    "/figures/vet-histo/histo--epithelium/p46-0.webp"
-  ],
-  "vet-histo--histo--epithelium--ตารางสรุป-stratified-epithelium": [
-    "/figures/vet-histo/histo--epithelium/p48-0.webp"
-  ],
-  "vet-histo--histo--epithelium--type-2-secretory-glandular-epithelium-กำเนิดของ-gland": [
-    "/figures/vet-histo/histo--epithelium/p49-0.webp",
-    "/figures/vet-histo/histo--epithelium/p50-0.webp"
-  ],
-  "vet-histo--histo--epithelium--a-แบ่งตาม-morphology": [
-    "/figures/vet-histo/histo--epithelium/p51-0.webp",
-    "/figures/vet-histo/histo--epithelium/p52-0.webp"
-  ],
-  "vet-histo--histo--epithelium--b-แบ่งตาม-function-endocrine-กับ-exocrine": [
-    "/figures/vet-histo/histo--epithelium/p53-0.webp"
-  ],
-  "vet-histo--histo--epithelium--รูปร่างของ-secretory-unit-และ-duct-system-ของ-exocrine-gland": [
-    "/figures/vet-histo/histo--epithelium/p55-0.webp"
   ],
   "vet-histo--histo--female-reproductive-organ--เด็คนี้ต้องการให้ทำอะไรได้": [
     "/figures/vet-histo/histo--female-reproductive-organ/p2-0.webp"
@@ -581,45 +371,6 @@ export const SLIDE_IMAGES = {
     "/figures/vet-histo/histo--female-reproductive-organ/p40-0.webp",
     "/figures/vet-histo/histo--female-reproductive-organ/p40-1.webp",
     "/figures/vet-histo/histo--female-reproductive-organ/p41-0.webp"
-  ],
-  "vet-histo--histo--fish--ปลาอยู่ตรงไหนในอนุกรมวิธาน-และแบ่งเป็น-3-กลุ่ม": [
-    "/figures/vet-histo/histo--fish/p2-0.webp",
-    "/figures/vet-histo/histo--fish/p2-1.webp",
-    "/figures/vet-histo/histo--fish/p2-2.webp"
-  ],
-  "vet-histo--histo--fish--cartilaginous-fish-เทียบ-bony-fish": [
-    "/figures/vet-histo/histo--fish/p3-0.webp",
-    "/figures/vet-histo/histo--fish/p3-1.webp",
-    "/figures/vet-histo/histo--fish/p3-2.webp",
-    "/figures/vet-histo/histo--fish/p4-0.webp",
-    "/figures/vet-histo/histo--fish/p4-1.webp",
-    "/figures/vet-histo/histo--fish/p4-2.webp"
-  ],
-  "vet-histo--histo--fish--body-morphology-และรูปทรงลำตัว": [
-    "/figures/vet-histo/histo--fish/p5-0.webp",
-    "/figures/vet-histo/histo--fish/p5-1.webp",
-    "/figures/vet-histo/histo--fish/p5-2.webp",
-    "/figures/vet-histo/histo--fish/p6-0.webp",
-    "/figures/vet-histo/histo--fish/p6-1.webp",
-    "/figures/vet-histo/histo--fish/p6-2.webp",
-    "/figures/vet-histo/histo--fish/p7-0.webp",
-    "/figures/vet-histo/histo--fish/p7-1.webp",
-    "/figures/vet-histo/histo--fish/p7-2.webp"
-  ],
-  "vet-histo--histo--fish--ลำดับช่วงชีวิตของปลา": [
-    "/figures/vet-histo/histo--fish/p8-0.webp",
-    "/figures/vet-histo/histo--fish/p8-1.webp",
-    "/figures/vet-histo/histo--fish/p8-2.webp"
-  ],
-  "vet-histo--histo--fish--histological-techniques-ตั้งแต่เก็บตัวอย่างถึง-coverslipping": [
-    "/figures/vet-histo/histo--fish/p9-0.webp",
-    "/figures/vet-histo/histo--fish/p9-1.webp",
-    "/figures/vet-histo/histo--fish/p9-2.webp"
-  ],
-  "vet-histo--histo--histo-lab-block-ii--เดคนี้คืออะไร-และอ่านยังไง": [
-    "/figures/vet-histo/histo--histo-lab-block-ii/p1-0.webp",
-    "/figures/vet-histo/histo--histo-lab-block-ii/p1-1.webp",
-    "/figures/vet-histo/histo--histo-lab-block-ii/p1-2.webp"
   ],
   "vet-histo--histo--histo-lab-block-ii--muscular-system-ตารางเทียบกล้ามเนื้อ-3-ชนิด": [
     "/figures/vet-histo/histo--histo-lab-block-ii/p2-0.webp",
@@ -818,38 +569,6 @@ export const SLIDE_IMAGES = {
     "/figures/vet-histo/histo--histo-lab-block-ii/p50-1.webp",
     "/figures/vet-histo/histo--histo-lab-block-ii/p50-2.webp"
   ],
-  "vet-histo--histo--integument--หน้าที่ของ-integument": [
-    "/figures/vet-histo/histo--integument/p2-0.webp",
-    "/figures/vet-histo/histo--integument/p2-1.webp",
-    "/figures/vet-histo/histo--integument/p2-2.webp"
-  ],
-  "vet-histo--histo--integument--development-of-the-skin": [
-    "/figures/vet-histo/histo--integument/p3-0.webp",
-    "/figures/vet-histo/histo--integument/p3-1.webp",
-    "/figures/vet-histo/histo--integument/p3-2.webp"
-  ],
-  "vet-histo--histo--integument--องค์ประกอบของ-integument-และรอยต่อ-epidermis-กับ-dermis": [
-    "/figures/vet-histo/histo--integument/p4-0.webp",
-    "/figures/vet-histo/histo--integument/p4-1.webp",
-    "/figures/vet-histo/histo--integument/p4-2.webp",
-    "/figures/vet-histo/histo--integument/p6-0.webp",
-    "/figures/vet-histo/histo--integument/p6-1.webp",
-    "/figures/vet-histo/histo--integument/p6-2.webp"
-  ],
-  "vet-histo--histo--integument--skin-cutis-แบ่งเป็น-2-ชั้น": [
-    "/figures/vet-histo/histo--integument/p7-0.webp",
-    "/figures/vet-histo/histo--integument/p7-1.webp",
-    "/figures/vet-histo/histo--integument/p7-2.webp"
-  ],
-  "vet-histo--histo--integument--epidermis-5-layers": [
-    "/figures/vet-histo/histo--integument/p9-0.webp",
-    "/figures/vet-histo/histo--integument/p9-1.webp",
-    "/figures/vet-histo/histo--integument/p9-2.webp",
-    "/figures/vet-histo/histo--integument/p10-0.webp",
-    "/figures/vet-histo/histo--integument/p10-1.webp",
-    "/figures/vet-histo/histo--integument/p10-2.webp",
-    "/figures/vet-histo/histo--integument/p11-0.webp"
-  ],
   "vet-histo--histo--lymphatic-organ-i--immune-system-และ-lymphatic-system-คืออะไร": [
     "/figures/vet-histo/histo--lymphatic-organ-i/p2-0.webp"
   ],
@@ -960,7 +679,6 @@ export const SLIDE_IMAGES = {
   "vet-histo--histo--male-reproductive-system--องค์ประกอบและหน้าที่ของระบบ": [
     "/figures/vet-histo/histo--male-reproductive-system/p2-0.webp",
     "/figures/vet-histo/histo--male-reproductive-system/p3-0.webp",
-    "/figures/vet-histo/histo--male-reproductive-system/p3-1.webp",
     "/figures/vet-histo/histo--male-reproductive-system/p3-2.webp"
   ],
   "vet-histo--histo--male-reproductive-system--testis-เปลือกและโครงร่างพยุง": [
@@ -1038,60 +756,6 @@ export const SLIDE_IMAGES = {
   "vet-histo--histo--male-reproductive-system--lab-slide-checklist-ductus-deferens-urethra-penis-prepuce": [
     "/figures/vet-histo/histo--male-reproductive-system/p53-0.webp"
   ],
-  "vet-histo--histo--nervous-system--ส่วนประกอบของ-neuron-ตาม-label-ในสไลด์": [
-    "/figures/vet-histo/histo--nervous-system/p5-0.webp"
-  ],
-  "vet-histo--histo--nervous-system--nerve-fiber-และ-myelination": [
-    "/figures/vet-histo/histo--nervous-system/p12-0.webp",
-    "/figures/vet-histo/histo--nervous-system/p13-0.webp"
-  ],
-  "vet-histo--histo--nervous-system--synapse": [
-    "/figures/vet-histo/histo--nervous-system/p14-0.webp"
-  ],
-  "vet-histo--histo--nervous-system--receptor-ที่สไลด์ยกมา": [
-    "/figures/vet-histo/histo--nervous-system/p19-0.webp",
-    "/figures/vet-histo/histo--nervous-system/p20-0.webp"
-  ],
-  "vet-histo--histo--nervous-system--cns-glial-cells-astrocyte": [
-    "/figures/vet-histo/histo--nervous-system/p21-0.webp",
-    "/figures/vet-histo/histo--nervous-system/p22-0.webp"
-  ],
-  "vet-histo--histo--nervous-system--cns-glial-cells-oligodendrocyte": [
-    "/figures/vet-histo/histo--nervous-system/p24-0.webp"
-  ],
-  "vet-histo--histo--nervous-system--cns-glial-cells-microglia": [
-    "/figures/vet-histo/histo--nervous-system/p25-0.webp"
-  ],
-  "vet-histo--histo--nervous-system--cns-glial-cells-ependymal-cells-และ-choroid-plexus": [
-    "/figures/vet-histo/histo--nervous-system/p26-0.webp",
-    "/figures/vet-histo/histo--nervous-system/p27-0.webp"
-  ],
-  "vet-histo--histo--nervous-system--pns-glial-cells-schwann-cell-neurolemmocyte": [
-    "/figures/vet-histo/histo--nervous-system/p28-0.webp",
-    "/figures/vet-histo/histo--nervous-system/p29-0.webp"
-  ],
-  "vet-histo--histo--nervous-system--pns-glial-cells-satellite-cell": [
-    "/figures/vet-histo/histo--nervous-system/p31-0.webp"
-  ],
-  "vet-histo--histo--nervous-system--อวัยวะที่สไลด์ให้ดูภาพ-histology": [
-    "/figures/vet-histo/histo--nervous-system/p32-0.webp",
-    "/figures/vet-histo/histo--nervous-system/p33-0.webp",
-    "/figures/vet-histo/histo--nervous-system/p34-0.webp",
-    "/figures/vet-histo/histo--nervous-system/p35-0.webp"
-  ],
-  "vet-histo--histo--nervous-system--enteric-plexus-ในทางเดินอาหาร": [
-    "/figures/vet-histo/histo--nervous-system/p36-0.webp"
-  ],
-  "vet-histo--histo--placenta-lab-manual--rabbit-placenta-การจำแนกและ-4-zone": [
-    "/figures/vet-histo/histo--placenta-lab-manual/p8-0.webp",
-    "/figures/vet-histo/histo--placenta-lab-manual/p8-1.webp",
-    "/figures/vet-histo/histo--placenta-lab-manual/p8-2.webp"
-  ],
-  "vet-histo--histo--placenta-lab-manual--หน้าที่เป็นภาพล้วน-ไม่มีคำบรรยาย": [
-    "/figures/vet-histo/histo--placenta-lab-manual/p9-0.webp",
-    "/figures/vet-histo/histo--placenta-lab-manual/p9-1.webp",
-    "/figures/vet-histo/histo--placenta-lab-manual/p9-2.webp"
-  ],
   "vet-histo--histo--placenta--placentation-คืออะไร": [
     "/figures/vet-histo/histo--placenta/p3-0.webp",
     "/figures/vet-histo/histo--placenta/p3-1.webp"
@@ -1120,7 +784,8 @@ export const SLIDE_IMAGES = {
     "/figures/vet-histo/histo--placenta/p18-0.webp"
   ],
   "vet-histo--histo--placenta--pig-diffuse-fold-non-deciduate-epitheliochorial": [
-    "/figures/vet-histo/histo--placenta/p10-0.webp"
+    "/figures/vet-histo/histo--placenta/p10-0.webp",
+    "/figures/vet-histo/histo--placenta-lab-manual/p9-1.webp"
   ],
   "vet-histo--histo--placenta--สรุปชุด-classification-4-คำของแต่ละสปีชีส์-ตามหัวสไลด์": [
     "/figures/vet-histo/histo--placenta/p10-0.webp"
@@ -1138,7 +803,6 @@ export const SLIDE_IMAGES = {
     "/figures/vet-histo/histo--placenta/p38-1.webp"
   ],
   "vet-histo--histo--respiratory-system--โครงสร้างของ-respiratory-system-แบ่งเป็น-3-ส่วน": [
-    "/figures/vet-histo/histo--respiratory-system/p1-0.webp",
     "/figures/vet-histo/histo--respiratory-system/p1-1.webp",
     "/figures/vet-histo/histo--respiratory-system/p1-2.webp"
   ],
@@ -1166,28 +830,6 @@ export const SLIDE_IMAGES = {
   "vet-histo--histo--respiratory-system--interalveolar-septum": [
     "/figures/vet-histo/histo--respiratory-system/p19-0.webp",
     "/figures/vet-histo/histo--respiratory-system/p20-1.webp"
-  ],
-  "vet-histo--histo--special-sense--ภาพรวมของ-the-eye-หน้าที่และ-3-ชั้นของผนังลูกตา": [
-    "/figures/vet-histo/histo--special-sense/p2-0.webp",
-    "/figures/vet-histo/histo--special-sense/p2-1.webp",
-    "/figures/vet-histo/histo--special-sense/p2-2.webp"
-  ],
-  "vet-histo--histo--special-sense--compartments-of-the-eye": [
-    "/figures/vet-histo/histo--special-sense/p4-0.webp",
-    "/figures/vet-histo/histo--special-sense/p4-1.webp"
-  ],
-  "vet-histo--histo--special-sense--sclera": [
-    "/figures/vet-histo/histo--special-sense/p6-0.webp",
-    "/figures/vet-histo/histo--special-sense/p6-1.webp",
-    "/figures/vet-histo/histo--special-sense/p6-2.webp"
-  ],
-  "vet-histo--histo--special-sense--cornea-5-ชั้น": [
-    "/figures/vet-histo/histo--special-sense/p7-0.webp",
-    "/figures/vet-histo/histo--special-sense/p7-1.webp",
-    "/figures/vet-histo/histo--special-sense/p7-2.webp"
-  ],
-  "vet-histo--histo--special-sense--corneoscleral-junction-limbus": [
-    "/figures/vet-histo/histo--special-sense/p9-0.webp"
   ],
   "vet-histo--histo--tissue-preparation--histology-คืออะไร": [
     "/figures/vet-histo/histo--tissue-preparation/p2-0.webp",
@@ -1231,38 +873,6 @@ export const SLIDE_IMAGES = {
   ],
   "vet-histo--histo--tissue-preparation--artifacts": [
     "/figures/vet-histo/histo--tissue-preparation/p29-0.webp"
-  ],
-  "vet-histo--histo--urinary-system--องค์ประกอบและหน้าที่ของ-urinary-system": [
-    "/figures/vet-histo/histo--urinary-system/p2-0.webp",
-    "/figures/vet-histo/histo--urinary-system/p2-1.webp",
-    "/figures/vet-histo/histo--urinary-system/p2-2.webp"
-  ],
-  "vet-histo--histo--urinary-system--uriniferous-tubule-และจำนวน-nephron-รายชนิดสัตว์": [
-    "/figures/vet-histo/histo--urinary-system/p4-0.webp",
-    "/figures/vet-histo/histo--urinary-system/p4-1.webp"
-  ],
-  "vet-histo--histo--urinary-system--ชนิดของ-nephron": [
-    "/figures/vet-histo/histo--urinary-system/p6-0.webp",
-    "/figures/vet-histo/histo--urinary-system/p6-1.webp",
-    "/figures/vet-histo/histo--urinary-system/p6-2.webp"
-  ],
-  "vet-histo--histo--urinary-system--renal-function-4-กระบวนการ": [
-    "/figures/vet-histo/histo--urinary-system/p7-0.webp",
-    "/figures/vet-histo/histo--urinary-system/p7-1.webp",
-    "/figures/vet-histo/histo--urinary-system/p7-2.webp"
-  ],
-  "vet-histo--histo--urinary-system--unilobar-vs-multilobar-kidney": [
-    "/figures/vet-histo/histo--urinary-system/p8-0.webp",
-    "/figures/vet-histo/histo--urinary-system/p8-1.webp",
-    "/figures/vet-histo/histo--urinary-system/p8-2.webp"
-  ],
-  "vet-histo--histo--urinary-system--renal-capsule": [
-    "/figures/vet-histo/histo--urinary-system/p9-0.webp"
-  ],
-  "vet-histo--histo--urinary-system--ภาพรวม-cortex-และ-medulla": [
-    "/figures/vet-histo/histo--urinary-system/p10-0.webp",
-    "/figures/vet-histo/histo--urinary-system/p10-1.webp",
-    "/figures/vet-histo/histo--urinary-system/p10-2.webp"
   ],
   "vet-microbio-1--microbio-1--antimicrobial-resistance--outline-ของบทเรียน": [
     "/figures/vet-microbio-1/microbio-1--antimicrobial-resistance/p1-0.webp",
@@ -3842,8 +3452,373 @@ export const SLIDE_IMAGES = {
   "vet-histo--histo--bone-marrow--ความต่างหลักระหว่างเซลล์ต้นกำเนิดของ-erythropoiesis-กับ-granulop": [
     "/figures/vet-histo/histo--bone-marrow/p39-0.webp"
   ],
+  "vet-histo--histo--epithelium--simple-columnar-epithelium-และ-cell-modification": [
+    "/figures/vet-histo/histo--epithelium/p6-0.webp",
+    "/figures/vet-histo/histo--epithelium/p5-0.webp",
+    "/figures/vet-histo/histo--epithelium/p7-0.webp"
+  ],
   "vet-neuroanat--neuroanat--diencephalon--obesity-และ-narcolepsy": [
     "/figures/vet-neuroanat/neuroanat--diencephalon/p5-0.webp"
+  ],
+  "vet-histo--histo--integument--hoof-ส่วน-periople-และ-coronet": [
+    "/figures/vet-histo/histo--integument/p11-0.webp"
+  ],
+  "vet-histo--histo--epithelium--simple-squamous-epithelium-และชื่อเฉพาะตามตำแหน่ง": [
+    "/figures/vet-histo/histo--epithelium/p2-0.webp",
+    "/figures/vet-histo/histo--epithelium/p3-0.webp",
+    "/figures/vet-histo/histo--epithelium/p18-0.webp",
+    "/figures/vet-histo/histo--epithelium/p4-0.webp"
+  ],
+  "vet-histo--histo--epithelium--simple-cuboidal-epithelium": [
+    "/figures/vet-histo/histo--epithelium/p11-0.webp",
+    "/figures/vet-histo/histo--epithelium/p13-0.webp",
+    "/figures/vet-histo/histo--epithelium/p17-0.webp"
+  ],
+  "vet-histo--histo--epithelium--keratinized-กับ-non-keratinized-stratified-squamous": [
+    "/figures/vet-histo/histo--epithelium/p36-0.webp",
+    "/figures/vet-histo/histo--epithelium/p37-0.webp",
+    "/figures/vet-histo/histo--epithelium/p48-0.webp",
+    "/figures/vet-histo/histo--epithelium/p49-0.webp"
+  ],
+  "vet-histo--histo--epithelium--stratified-cuboidal-และ-stratified-columnar": [
+    "/figures/vet-histo/histo--epithelium/p19-0.webp",
+    "/figures/vet-histo/histo--epithelium/p25-0.webp",
+    "/figures/vet-histo/histo--epithelium/p26-0.webp",
+    "/figures/vet-histo/histo--epithelium/p21-0.webp"
+  ],
+  "vet-histo--histo--epithelium--c-แบ่งตาม-nature-of-secretory-product": [
+    "/figures/vet-histo/histo--epithelium/p16-0.webp",
+    "/figures/vet-histo/histo--epithelium/p22-0.webp",
+    "/figures/vet-histo/histo--epithelium/p55-0.webp"
+  ],
+  "vet-histo--histo--circulatory-system--ผนังหัวใจ-3-ชั้น-และ-endocardium": [
+    "/figures/vet-histo/histo--circulatory-system/p2-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p3-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p7-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p8-0.webp"
+  ],
+  "vet-histo--histo--circulatory-system--epicardium": [
+    "/figures/vet-histo/histo--circulatory-system/p4-0.webp"
+  ],
+  "vet-histo--histo--circulatory-system--heart-ภาพรวม": [
+    "/figures/vet-histo/histo--circulatory-system/p40-0.webp"
+  ],
+  "vet-histo--histo--circulatory-system--purkinje-fibers": [
+    "/figures/vet-histo/histo--circulatory-system/p5-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p6-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p9-0.webp"
+  ],
+  "vet-histo--histo--circulatory-system--1-elastic-large-artery": [
+    "/figures/vet-histo/histo--circulatory-system/p11-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p13-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p14-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p15-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p16-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p17-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p18-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p20-0.webp"
+  ],
+  "vet-histo--histo--circulatory-system--blood-vessels-general-structure-3-coats": [
+    "/figures/vet-histo/histo--circulatory-system/p42-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p43-0.webp"
+  ],
+  "vet-histo--histo--circulatory-system--2-muscular-artery": [
+    "/figures/vet-histo/histo--circulatory-system/p22-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p23-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p25-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p26-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p27-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p30-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p31-0.webp"
+  ],
+  "vet-histo--histo--circulatory-system--3-arteriole-small-artery": [
+    "/figures/vet-histo/histo--circulatory-system/p35-0.webp"
+  ],
+  "vet-histo--histo--circulatory-system--3-large-vein": [
+    "/figures/vet-histo/histo--circulatory-system/p36-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p37-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p38-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p39-0.webp"
+  ],
+  "vet-histo--histo--circulatory-system--lymph-vessels": [
+    "/figures/vet-histo/histo--circulatory-system/p41-0.webp"
+  ],
+  "vet-histo--histo--nervous-system--pns-glial-cells-satellite-cell": [
+    "/figures/vet-histo/histo--nervous-system/p12-0.webp",
+    "/figures/vet-histo/histo--nervous-system/p13-0.webp",
+    "/figures/vet-histo/histo--nervous-system/p14-0.webp"
+  ],
+  "vet-histo--histo--nervous-system--nerve-fiber-และ-myelination": [
+    "/figures/vet-histo/histo--nervous-system/p5-0.webp"
+  ],
+  "vet-histo--histo--nervous-system--อวัยวะที่สไลด์ให้ดูภาพ-histology": [
+    "/figures/vet-histo/histo--nervous-system/p29-0.webp",
+    "/figures/vet-histo/histo--nervous-system/p31-0.webp",
+    "/figures/vet-histo/histo--nervous-system/p33-0.webp",
+    "/figures/vet-histo/histo--nervous-system/p34-0.webp",
+    "/figures/vet-histo/histo--nervous-system/p19-0.webp",
+    "/figures/vet-histo/histo--nervous-system/p20-0.webp",
+    "/figures/vet-histo/histo--nervous-system/p21-0.webp",
+    "/figures/vet-histo/histo--nervous-system/p22-0.webp",
+    "/figures/vet-histo/histo--nervous-system/p24-0.webp",
+    "/figures/vet-histo/histo--nervous-system/p25-0.webp",
+    "/figures/vet-histo/histo--nervous-system/p26-0.webp",
+    "/figures/vet-histo/histo--nervous-system/p27-0.webp",
+    "/figures/vet-histo/histo--nervous-system/p28-0.webp"
+  ],
+  "vet-histo--histo--nervous-system--cns-glial-cells-oligodendrocyte": [
+    "/figures/vet-histo/histo--nervous-system/p32-0.webp"
+  ],
+  "vet-histo--histo--nervous-system--enteric-plexus-ในทางเดินอาหาร": [
+    "/figures/vet-histo/histo--nervous-system/p35-0.webp",
+    "/figures/vet-histo/histo--nervous-system/p36-0.webp"
+  ],
+  "vet-histo--histo--integument--thick-skin-กับ-thin-skin": [
+    "/figures/vet-histo/histo--integument/p2-1.webp",
+    "/figures/vet-histo/histo--epithelium/p43-0.webp",
+    "/figures/vet-histo/histo--epithelium/p44-0.webp",
+    "/figures/vet-histo/histo--epithelium/p46-0.webp"
+  ],
+  "vet-histo--histo--integument--cells-in-epidermis-4-ชนิด": [
+    "/figures/vet-histo/histo--integument/p2-2.webp",
+    "/figures/vet-histo/histo--integument/p2-0.webp"
+  ],
+  "vet-histo--histo--integument--hair-follicles-และ-root-sheath": [
+    "/figures/vet-histo/histo--integument/p3-0.webp",
+    "/figures/vet-histo/histo--integument/p3-1.webp",
+    "/figures/vet-histo/histo--integument/p3-2.webp"
+  ],
+  "vet-histo--histo--integument--tactile-hair-follicle-องค์ประกอบที่ต้องชี้ได้ในภาพ": [
+    "/figures/vet-histo/histo--integument/p4-1.webp",
+    "/figures/vet-histo/histo--integument/p4-2.webp"
+  ],
+  "vet-histo--histo--integument--sebaceous-gland": [
+    "/figures/vet-histo/histo--integument/p4-0.webp"
+  ],
+  "vet-histo--histo--epithelium--d-แบ่งตาม-mode-of-secretion": [
+    "/figures/vet-histo/histo--epithelium/p41-0.webp",
+    "/figures/vet-histo/histo--epithelium/p42-0.webp",
+    "/figures/vet-histo/histo--epithelium/p52-0.webp",
+    "/figures/vet-histo/histo--epithelium/p53-0.webp"
+  ],
+  "vet-histo--histo--integument--ceruminous-gland": [
+    "/figures/vet-histo/histo--integument/p6-1.webp"
+  ],
+  "vet-histo--histo--integument--mammary-gland": [
+    "/figures/vet-histo/histo--integument/p6-0.webp",
+    "/figures/vet-histo/histo--integument/p6-2.webp",
+    "/figures/vet-histo/histo--integument/p7-0.webp",
+    "/figures/vet-histo/histo--integument/p7-1.webp",
+    "/figures/vet-histo/histo--integument/p7-2.webp"
+  ],
+  "vet-histo--histo--integument--wall-of-hoof-แบ่งเป็น-3-ชั้น": [
+    "/figures/vet-histo/histo--integument/p9-0.webp",
+    "/figures/vet-histo/histo--integument/p9-1.webp",
+    "/figures/vet-histo/histo--integument/p9-2.webp",
+    "/figures/vet-histo/histo--integument/p10-0.webp"
+  ],
+  "vet-histo--histo--integument--ภาพ-hoof-ที่ต้องอ่านให้ออก": [
+    "/figures/vet-histo/histo--integument/p10-1.webp"
+  ],
+  "vet-histo--histo--integument--buffalo-s-hoof-slide-b196-อ่าน-label-ให้ครบ": [
+    "/figures/vet-histo/histo--integument/p10-2.webp"
+  ],
+  "vet-histo--histo--epithelium--pseudostratified-columnar-epithelium": [
+    "/figures/vet-histo/histo--epithelium/p29-0.webp",
+    "/figures/vet-histo/histo--epithelium/p30-0.webp",
+    "/figures/vet-histo/histo--epithelium/p31-0.webp",
+    "/figures/vet-histo/histo--epithelium/p32-0.webp",
+    "/figures/vet-histo/histo--epithelium/p33-0.webp",
+    "/figures/vet-histo/histo--epithelium/p34-0.webp",
+    "/figures/vet-histo/histo--epithelium/p35-0.webp"
+  ],
+  "vet-histo--histo--circulatory-system--4-capillary": [
+    "/figures/vet-histo/histo--circulatory-system/p44-0.webp",
+    "/figures/vet-histo/histo--circulatory-system/p45-0.webp"
+  ],
+  "vet-histo--histo--urinary-system--renal-corpuscle": [
+    "/figures/vet-histo/histo--urinary-system/p2-1.webp",
+    "/figures/vet-histo/histo--urinary-system/p4-0.webp"
+  ],
+  "vet-histo--histo--urinary-system--อ่าน-renal-corpuscle-จากสไลด์จริง-label-ที่อาจารย์ให้": [
+    "/figures/vet-histo/histo--urinary-system/p4-1.webp"
+  ],
+  "vet-histo--histo--epithelium--simple-epithelium-ภาพรวมและชนิดย่อย": [
+    "/figures/vet-histo/histo--epithelium/p12-0.webp"
+  ],
+  "vet-histo--histo--urinary-system--renal-cortex-pars-convoluta-และ-pars-radiata": [
+    "/figures/vet-histo/histo--urinary-system/p2-0.webp",
+    "/figures/vet-histo/histo--urinary-system/p10-0.webp"
+  ],
+  "vet-histo--histo--urinary-system--proximal-convoluted-tubule-pct": [
+    "/figures/vet-histo/histo--urinary-system/p2-2.webp"
+  ],
+  "vet-histo--histo--urinary-system--renal-medulla": [
+    "/figures/vet-histo/histo--urinary-system/p6-0.webp",
+    "/figures/vet-histo/histo--urinary-system/p6-2.webp",
+    "/figures/vet-histo/histo--urinary-system/p10-1.webp",
+    "/figures/vet-histo/histo--urinary-system/p10-2.webp",
+    "/figures/vet-histo/histo--urinary-system/p7-1.webp",
+    "/figures/vet-histo/histo--urinary-system/p7-2.webp"
+  ],
+  "vet-histo--histo--urinary-system--papillary-duct-renal-pelvis-และ-area-cribrosa": [
+    "/figures/vet-histo/histo--urinary-system/p6-1.webp"
+  ],
+  "vet-histo--histo--urinary-system--เยื่อบุของ-renal-papilla-และ-papillary-duct": [
+    "/figures/vet-histo/histo--urinary-system/p7-0.webp"
+  ],
+  "vet-histo--histo--urinary-system--ureter": [
+    "/figures/vet-histo/histo--urinary-system/p8-0.webp",
+    "/figures/vet-histo/histo--urinary-system/p8-2.webp"
+  ],
+  "vet-histo--histo--urinary-system--urinary-bladder": [
+    "/figures/vet-histo/histo--urinary-system/p8-1.webp"
+  ],
+  "vet-histo--histo--urinary-system--urethra": [
+    "/figures/vet-histo/histo--urinary-system/p9-0.webp"
+  ],
+  "vet-histo--histo--epithelium--transitional-epithelium": [
+    "/figures/vet-histo/histo--epithelium/p50-0.webp",
+    "/figures/vet-histo/histo--epithelium/p51-0.webp"
+  ],
+  "vet-histo--histo--endocrine--pineal-gland": [
+    "/figures/vet-histo/histo--endocrine/p23-0.webp",
+    "/figures/vet-histo/histo--endocrine/p23-1.webp"
+  ],
+  "vet-histo--histo--endocrine--thyroid-gland": [
+    "/figures/vet-histo/histo--endocrine/p27-0.webp"
+  ],
+  "vet-histo--histo--placenta-lab-manual--equine-microplacentome": [
+    "/figures/vet-histo/histo--placenta-lab-manual/p8-0.webp"
+  ],
+  "vet-histo--histo--placenta-lab-manual--ruminant-placentome": [
+    "/figures/vet-histo/histo--placenta-lab-manual/p9-0.webp",
+    "/figures/vet-histo/histo--placenta-lab-manual/p9-2.webp",
+    "/figures/vet-histo/histo--placenta-lab-manual/p8-1.webp",
+    "/figures/vet-histo/histo--placenta-lab-manual/p8-2.webp"
+  ],
+  "vet-histo--histo--special-sense--cornea-5-ชั้น": [
+    "/figures/vet-histo/histo--special-sense/p2-0.webp"
+  ],
+  "vet-histo--histo--epithelium--cornea-จุดที่ชื่อกับชนิดของ-epithelium-ไม่ตรงกัน": [
+    "/figures/vet-histo/histo--epithelium/p8-0.webp",
+    "/figures/vet-histo/histo--epithelium/p10-0.webp"
+  ],
+  "vet-histo--histo--special-sense--corneoscleral-junction-limbus": [
+    "/figures/vet-histo/histo--special-sense/p4-0.webp"
+  ],
+  "vet-histo--histo--special-sense--vascular-layer-uvea-choroid": [
+    "/figures/vet-histo/histo--special-sense/p2-1.webp"
+  ],
+  "vet-histo--histo--special-sense--sclera": [
+    "/figures/vet-histo/histo--special-sense/p9-0.webp"
+  ],
+  "vet-histo--histo--special-sense--iris": [
+    "/figures/vet-histo/histo--special-sense/p2-2.webp"
+  ],
+  "vet-histo--histo--special-sense--conjunctiva-และ-3rd-eyelid": [
+    "/figures/vet-histo/histo--special-sense/p4-1.webp"
+  ],
+  "vet-histo--histo--special-sense--cochlea-และช่องภายใน": [
+    "/figures/vet-histo/histo--special-sense/p7-1.webp"
+  ],
+  "vet-histo--histo--special-sense--vestibular-apparatus-macula-และ-crista-ampullaris": [
+    "/figures/vet-histo/histo--special-sense/p6-0.webp",
+    "/figures/vet-histo/histo--special-sense/p6-1.webp",
+    "/figures/vet-histo/histo--special-sense/p6-2.webp",
+    "/figures/vet-histo/histo--special-sense/p7-2.webp"
+  ],
+  "vet-histo--histo--special-sense--crista-ampullaris": [
+    "/figures/vet-histo/histo--special-sense/p7-0.webp"
+  ],
+  "vet-histo--histo--avian--bursa-of-fabricius-cloacal-bursa": [
+    "/figures/vet-histo/histo--avian/p3-0.webp",
+    "/figures/vet-histo/histo--avian/p3-1.webp",
+    "/figures/vet-histo/histo--avian/p3-2.webp"
+  ],
+  "vet-histo--histo--avian--spleen-โครงสร้างที่ต้องชี้ได้ในภาพ": [
+    "/figures/vet-histo/histo--avian/p4-0.webp",
+    "/figures/vet-histo/histo--avian/p4-1.webp",
+    "/figures/vet-histo/histo--avian/p4-2.webp"
+  ],
+  "vet-histo--histo--avian--lung-epithelium-ของแต่ละระดับ-bronchus": [
+    "/figures/vet-histo/histo--avian/p5-0.webp",
+    "/figures/vet-histo/histo--avian/p5-1.webp",
+    "/figures/vet-histo/histo--avian/p5-2.webp",
+    "/figures/vet-histo/histo--avian/p11-0.webp",
+    "/figures/vet-histo/histo--avian/p11-1.webp"
+  ],
+  "vet-histo--histo--avian--esophagus": [
+    "/figures/vet-histo/histo--avian/p6-0.webp",
+    "/figures/vet-histo/histo--avian/p6-2.webp"
+  ],
+  "vet-histo--histo--avian--esophagus-เทียบ-crop": [
+    "/figures/vet-histo/histo--avian/p6-1.webp",
+    "/figures/vet-histo/histo--avian/p7-1.webp"
+  ],
+  "vet-histo--histo--avian--proventriculus-glandular-stomach": [
+    "/figures/vet-histo/histo--avian/p7-0.webp",
+    "/figures/vet-histo/histo--avian/p7-2.webp"
+  ],
+  "vet-histo--histo--avian--liver": [
+    "/figures/vet-histo/histo--avian/p9-0.webp",
+    "/figures/vet-histo/histo--avian/p9-1.webp",
+    "/figures/vet-histo/histo--avian/p9-2.webp"
+  ],
+  "vet-histo--histo--avian--urinary-system-kidney": [
+    "/figures/vet-histo/histo--avian/p10-1.webp",
+    "/figures/vet-histo/histo--avian/p10-2.webp"
+  ],
+  "vet-histo--histo--avian--medullary-cone-และ-ureter": [
+    "/figures/vet-histo/histo--avian/p10-0.webp"
+  ],
+  "vet-histo--histo--fish--scales-4-ชนิดหลัก-และโครงสร้าง-2-ชั้น": [
+    "/figures/vet-histo/histo--fish/p2-0.webp",
+    "/figures/vet-histo/histo--fish/p2-1.webp",
+    "/figures/vet-histo/histo--fish/p2-2.webp"
+  ],
+  "vet-histo--histo--fish--gills-องค์ประกอบและเซลล์บน-lamella": [
+    "/figures/vet-histo/histo--fish/p3-1.webp",
+    "/figures/vet-histo/histo--fish/p3-0.webp",
+    "/figures/vet-histo/histo--fish/p3-2.webp",
+    "/figures/vet-histo/histo--fish/p4-0.webp",
+    "/figures/vet-histo/histo--fish/p4-1.webp"
+  ],
+  "vet-histo--histo--fish--cardiovascular-system-หัวใจและทางเดินเลือด": [
+    "/figures/vet-histo/histo--fish/p4-2.webp"
+  ],
+  "vet-histo--histo--fish--blood-cells-ของปลา": [
+    "/figures/vet-histo/histo--fish/p5-1.webp",
+    "/figures/vet-histo/histo--fish/p5-0.webp",
+    "/figures/vet-histo/histo--fish/p5-2.webp"
+  ],
+  "vet-histo--histo--fish--digestive-tract-ปาก-3-แบบ-และผนัง-4-ชั้น": [
+    "/figures/vet-histo/histo--fish/p6-1.webp"
+  ],
+  "vet-histo--histo--fish--stomach-intestine-และ-anus": [
+    "/figures/vet-histo/histo--fish/p6-0.webp",
+    "/figures/vet-histo/histo--fish/p6-2.webp"
+  ],
+  "vet-histo--histo--fish--accessory-digestive-organs-gallbladder-liver-pancreas": [
+    "/figures/vet-histo/histo--fish/p7-1.webp"
+  ],
+  "vet-histo--histo--fish--swim-bladder-และกลไกควบคุมการลอยตัว": [
+    "/figures/vet-histo/histo--fish/p7-0.webp"
+  ],
+  "vet-histo--histo--fish--sense-organs-barbels-eye-lateral-line": [
+    "/figures/vet-histo/histo--fish/p7-2.webp"
+  ],
+  "vet-histo--histo--fish--lymphoid-system-spleen-และ-melanomacrophage-center": [
+    "/figures/vet-histo/histo--fish/p8-0.webp",
+    "/figures/vet-histo/histo--fish/p8-2.webp"
+  ],
+  "vet-histo--histo--fish--kidney-อวัยวะภูมิคุ้มกันหลักของปลากระดูกแข็ง": [
+    "/figures/vet-histo/histo--fish/p8-1.webp",
+    "/figures/vet-histo/histo--fish/p9-2.webp"
+  ],
+  "vet-histo--histo--fish--reproductive-system-และ-endocrine-system": [
+    "/figures/vet-histo/histo--fish/p9-0.webp",
+    "/figures/vet-histo/histo--fish/p9-1.webp"
   ]
 };
 

@@ -4,6 +4,7 @@
 // this reader's shelf (restricted, removed) are left out, never guessed.
 import React, { useEffect, useRef, useState } from 'react';
 import { displayDocTitle, getLibraryCatalogFast, markTerms, readerPayload, recordRecentDoc, tidyEvidence } from '../lib/library.js';
+import PagePicture, { usePageLayers } from './PagePicture.jsx';
 
 // Snapshot first, the fresh catalogue after (same order as WrapUpView).
 let _bySlug = null;
@@ -62,6 +63,7 @@ export default function RelatedDocs({ rows, onOpenDoc, target = null, heading = 
   const items = rows?.length && bySlug && onOpenDoc
     ? rows.map((r) => ({ ...r, doc: bySlug.get(r.slug) })).filter((r) => r.doc)
     : [];
+  const pictures = usePageLayers(items.length > 0);
   useLanding(ref, items.length > 0, land);
   if (!items.length) return null;
   const shown = all ? items : items.slice(0, FIRST);
@@ -75,6 +77,7 @@ export default function RelatedDocs({ rows, onOpenDoc, target = null, heading = 
               type="button"
               onClick={() => { recordRecentDoc(doc); onOpenDoc(readerPayload(doc, { page, returnTarget: target })); }}
             >
+              <PagePicture sha16={doc.sha256_16} page={page} ready={pictures} />
               <span className="vmx-related-title">{displayDocTitle(doc.title)}</span>
               <span className="vmx-related-meta">
                 {pages > 1 ? `หน้า ${page}, พบใน ${pages} หน้า` : `หน้า ${page}`}

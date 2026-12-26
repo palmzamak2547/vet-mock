@@ -13,8 +13,31 @@
 // ============================================================
 
 import { Fragment } from 'react';
+import { KEEP_SOURCE } from './thai-keep.js';
+import { langOf } from './content-lang.js';
 
-const TOKEN_RE = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`|\n)/g;
+export const TOKEN_RE = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`|\n|(?:💡|❌|✅|⚠|⭐|📊|📋|📌|📍|⛔|🚫)\uFE0F?)/gu;
+
+// About 3,300 explanations open a line with an emoji. Each phone draws its own, taller than the line and in colours
+// of its own (a red cross beside a right answer), so the app draws a line icon in the ink of the text. The character
+// stays in the page, unseen: what is written is what is copied, searched and read aloud. The data is untouched.
+const NO = 'm6 6 12 12M18 6 6 18';
+const TIP = 'M9 18h6M10 21h4M12 3a6.5 6.5 0 0 0-4.2 11.4c.8.7 1.4 1.6 1.4 2.6h5.6c0-1 .6-1.9 1.4-2.6A6.5 6.5 0 0 0 12 3Z';
+const SIGNS = {
+  '💡': TIP, '📌': TIP, '📍': TIP,
+  '❌': NO, '⛔': NO, '🚫': NO,
+  '✅': 'm4.5 12.5 5 5 10-11',
+  '⚠': 'M12 4 2.8 19.5h18.4L12 4ZM12 10v4.5M12 17v.1',
+  '⭐': 'm12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z',
+  '📊': 'M5 20V11M12 20V4M19 20v-6',
+  '📋': 'M8 6h12M8 12h12M8 18h12M4 6v.1M4 12v.1M4 18v.1',
+};
+const Sign = ({ mark }) => (
+  <span className="vmx-sign" aria-hidden="true">
+    <i>{mark}</i>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={SIGNS[mark.replace('\uFE0F', '')]} /></svg>
+  </span>
+);
 
 // Wrap occurrences of `query` in plain `text` with a <mark> element.
 // Case-insensitive, returns the original string when no match (so
@@ -52,11 +75,14 @@ function highlightMatches(text, query, baseKey) {
 // loanword such as เลกเชอร์) can break before its silent final, so a line
 // starts with "ร์" (seen on VetWiki, 5.146.0). The silent final stays on the
 // line of the letter before it. The span holds whole clusters, a base and its
-// marks, never a mark cut from its base.
-const SILENT_FINAL_RE = /([\u{0E01}-\u{0E30}\u{0E32}\u{0E33}\u{0E40}-\u{0E46}][\u{0E31}\u{0E34}-\u{0E3A}\u{0E47}-\u{0E4E}]*[\u{0E01}-\u{0E2E}]{1,2}[\u{0E34}\u{0E38}]?\u{0E4C})/u;
+// marks, never a mark cut from its base. The words of lib/thai-keep.js stay
+// whole the same way.
+const SILENT_FINAL = '[\\u{0E01}-\\u{0E30}\\u{0E32}\\u{0E33}\\u{0E40}-\\u{0E46}][\\u{0E31}\\u{0E34}-\\u{0E3A}\\u{0E47}-\\u{0E4E}]*[\\u{0E01}-\\u{0E2E}]{1,2}[\\u{0E34}\\u{0E38}]?\\u{0E4C}';
+// A vowel written before its consonant, or a mark after it, belongs to the word too: "เกรด" is not "กรด".
+const WHOLE_RE = new RegExp(`([เ-ไ]?(?:${KEEP_SOURCE})(?!\\p{M})|${SILENT_FINAL})`, 'u');
 const NOBR = { whiteSpace: 'nowrap' };
-export function keepSilentFinals(text, baseKey = 'sf') {
-  const parts = String(text).split(SILENT_FINAL_RE);
+export function keepWords(text, baseKey = 'sf') {
+  const parts = String(text).split(WHOLE_RE);
   if (parts.length === 1) return text;
   return parts.map((p, i) => (i % 2 ? <span key={`${baseKey}-${i}`} style={NOBR}>{p}</span> : p));
 }
@@ -78,14 +104,15 @@ export function RichText({ text, highlight }) {
   const str = plainSeparators(text);
   if (!str) return null;
   // A search highlight cuts the text by its own offsets, so it wins there.
-  const plain = (s, key) => (highlight ? highlightMatches(s, highlight, key) : keepSilentFinals(s, key));
+  const plain = (s, key) => (highlight ? highlightMatches(s, highlight, key) : keepWords(s, key));
   const parts = str.split(TOKEN_RE);
   // Content in its own language: the English interface (lib/ui-translate.js) leaves it as written.
   return (
-    <span lang="th">
+    <span lang={langOf(str)}>
       {parts.map((p, i) => {
         if (!p) return null;
         if (p === '\n') return <br key={i} />;
+        if (SIGNS[p.replace('\uFE0F', '')]) return <Sign key={i} mark={p} />;
         if (p.length >= 4 && p.startsWith('**') && p.endsWith('**')) {
           // Inherit color from parent so the bold stays readable on
           // dark/selected backgrounds (e.g. selected MCQ option)

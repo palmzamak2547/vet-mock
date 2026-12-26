@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures.js';
+import { connectedOnly } from './lib/connected.js';
 
 // A student's public identity, against the connected bundle, modelled as
 // chula-wall.spec.js models a signed-in member: a session is planted in
@@ -10,6 +11,7 @@ import { test, expect } from './fixtures.js';
 //      does not come back.
 //   2. The identity card on the hub edits in place and confirms in place.
 //   3. A student who chose not to appear is told so on the board.
+connectedOnly();
 test.use({ serviceWorkers: 'block' });
 
 const HOST = 'mpovsdzdggvksmeehqfj.supabase.co';
@@ -31,7 +33,7 @@ const session = (user) => ({
 });
 
 /** Answers the database for one modelled student and records every write. */
-async function modeled(page, context, { metadata = {}, profile = {}, board = null, takenName = null } = {}) {
+async function modeled(page, context, { metadata = {}, profile = {}, board = null, takenName = null, lateRead = false } = {}) {
   const state = {
     user: person(metadata),
     profile: { id: '33333333-3333-4333-8333-333333333333', username: 'user_2', avatar_emoji: '🐾', created_at: '2026-01-01T00:00:00Z', ...profile },
@@ -62,6 +64,8 @@ async function modeled(page, context, { metadata = {}, profile = {}, board = nul
         state.writes.push({ to: 'profiles-refused', body });
         return route.fulfill({ status: 409, json: { code: '23505', message: 'duplicate key value violates unique constraint "profiles_username_key"', details: null, hint: null } });
       }
+      // The read that the account's own write set off is on its way before the name is saved.
+      if (lateRead) await expect.poll(() => state.late).toBe('asked');
       state.writes.push({ to: 'profiles', body, filter: url.searchParams.get('id') });
       state.profile = { ...state.profile, ...body };
       return route.fulfill({ json: one ? state.profile : [state.profile] });
@@ -69,6 +73,15 @@ async function modeled(page, context, { metadata = {}, profile = {}, board = nul
     if (url.pathname === '/rest/v1/profiles' && method === 'GET') {
       // The name check asks for another member with that name: there is none.
       if (url.searchParams.get('username')) return route.fulfill({ json: [] });
+      if (lateRead && !state.late && state.writes.some((w) => w.to === 'metadata')) {
+        const row = state.profile; // as it stood when it was asked for
+        state.late = 'asked';
+        await expect.poll(() => state.writes.some((w) => w.to === 'profiles')).toBe(true);
+        await new Promise((done) => { setTimeout(done, 600); });
+        await route.fulfill({ json: one ? row : [row] });
+        state.late = 'answered';
+        return;
+      }
       return route.fulfill({ json: one ? state.profile : [state.profile] });
     }
     if (url.pathname === '/rest/v1/rpc/get_leaderboard_by_source' && board) return route.fulfill({ json: board });
@@ -88,13 +101,10 @@ async function modeled(page, context, { metadata = {}, profile = {}, board = nul
   return state;
 }
 
-let plainBundle = false;
 async function open(page, state, path) {
   await page.goto(path);
   await expect(page.locator('#main, .vmx-gate').first()).toBeVisible();
-  for (let i = 0; i < 30 && state.db === 0 && !plainBundle; i++) await page.waitForTimeout(100);
-  if (state.db === 0) plainBundle = true;
-  test.skip(state.db === 0, 'Built bundle has no Supabase configuration; accounts need it');
+  await expect.poll(() => state.db, { message: 'the bundle asks the database', timeout: 10_000 }).toBeGreaterThan(0);
 }
 
 // The hub has no address of its own (view-route.js): a student reaches it
@@ -106,6 +116,21 @@ async function openHub(page) {
 
 const step = (page) => page.getByRole('dialog', { name: 'เพื่อนจะเห็นคุณแบบไหน' });
 const menu = (page) => page.locator('.vmx-usermenu-trigger');
+
+// Hiding from the board saves the account first, and that word has the page read the row again. On 24 Dec 2026
+// a run of main had that answer land after the save: the header went back to the old name until a reload.
+test('a read that was on its way when a name was saved does not bring the old name back', async ({ page, context }) => {
+  const state = await modeled(page, context, { lateRead: true });
+  await open(page, state, '/');
+  const sheet = step(page);
+  await sheet.getByRole('textbox', { name: 'ชื่อที่เพื่อนเห็น' }).fill('หมอปิง');
+  await sheet.getByRole('switch', { name: /แสดงบนกระดานอันดับ/ }).uncheck();
+  await sheet.getByRole('button', { name: 'บันทึก', exact: true }).click();
+  await expect(menu(page)).toHaveAttribute('aria-label', 'บัญชี หมอปิง');
+  await expect.poll(() => state.late).toBe('answered');
+  await page.waitForTimeout(300);
+  expect(await menu(page).getAttribute('aria-label')).toBe('บัญชี หมอปิง');
+});
 
 test('the first-run step: never the student number, saved to the profile row, then gone', async ({ page, context }) => {
   const state = await modeled(page, context);
@@ -240,7 +265,9 @@ test('the identity card edits in place and confirms in place', async ({ page, co
   await editor.getByRole('button', { name: 'บันทึก', exact: true }).click();
 
   await expect(page.getByTestId('hub-identity')).toContainText('ping_vet');
-  await expect(page.getByTestId('hub-identity')).toContainText('🐴');
+  // The picture is a button of its own beside the name.
+  await expect(page.getByTestId('hub-photo')).toContainText('🐴');
+  await expect(menu(page)).toContainText('🐴');
   await expect(page.locator('.vmx-hub-saved')).toHaveText('บันทึกแล้ว เพื่อนเห็นแบบนี้ตั้งแต่ตอนนี้');
   await expect(page.getByTestId('hub-identity')).toBeFocused();
   expect(state.writes.find((w) => w.to === 'profiles').body).toEqual({ username: 'ping_vet', avatar_emoji: '🐴' });
@@ -258,5 +285,5 @@ test('a student who chose not to appear is told so on the board and on the hub',
   await notice.getByRole('button', { name: 'เปลี่ยนที่โปรไฟล์' }).click();
   await expect(page.locator('.vmx-hero h1')).toHaveText('โปรไฟล์');
   await expect(page.getByTestId('hub-standing')).toContainText('คุณเลือกไม่แสดงบนกระดาน');
-  await expect(page.getByTestId('hub-identity')).toContainText('ไม่แสดงบนกระดานอันดับ');
+  await expect(page.locator('.vmx-hub-id').getByRole('button', { name: 'ไม่แสดงบนกระดานอันดับ' })).toBeVisible();
 });

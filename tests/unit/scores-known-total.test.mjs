@@ -81,7 +81,7 @@ test('the remark appears outside 95-105% and says only what the data supports', 
   assert.ok(!over.includes('ส่วนที่เหลือยังไม่มีข้อมูล'));
 });
 
-const cards = (html) => html.split('class="vmx-dash-card"').slice(1);
+const cards = (html) => html.split('<li class="vmx-share">').slice(1);
 
 test('the page flags exactly the rows whose shares do not add up, each in its own card', () => {
   const html = render({ goHome() {} });
@@ -96,7 +96,9 @@ test('the page flags exactly the rows whose shares do not add up, each in its ow
       const expected = `สัดส่วนที่ทราบรวม ${Number(total.toFixed(1))}% ส่วนที่เหลือยังไม่มีข้อมูล`;
       assert.ok(shown[i].includes(expected), `${row.name}: "${expected}"`);
     }
-    assert.equal(shown[i].includes('รวม ~'), !flagged, `${row.name}: the badge shows only when the shares add up`);
+    // The bar is the whole of the marks: what is not known stays an empty end, and nothing runs past it.
+    const drawn = [...shown[i].matchAll(/data-share="\w+" style="width:([\d.]+)%"/g)].reduce((sum, m) => sum + Number(m[1]), 0);
+    assert.ok(Math.abs(drawn - Math.min(100, total)) < 0.01, `${row.name}: the bar fills ${drawn}% for ${total}%`);
   });
   assert.ok(rows.some((row) => totalOf(row) < 95), 'the data still has a row that does not add up');
 });
@@ -108,18 +110,27 @@ test('rows that carry their percentage in a word are complete, not flagged', () 
   assert.equal(surg.length, 2);
   for (const card of surg) {
     assert.ok(!card.includes('สัดส่วนที่ทราบรวม'));
-    assert.ok(card.includes('รวม ~100%'));
+    assert.ok(card.includes('กลางภาค (OSCE)'), 'the word stands beside its number');
   }
 });
 
-test('notes are labelled as remarks', () => {
-  const html = render({ goHome() {} });
-  assert.ok(html.includes('หมายเหตุ:'));
-  assert.ok(!html.includes('จุดเน้น:'));
+test('a part whose cell is a word with no number is named, and draws nothing in the bar', () => {
+  const [row] = scores.scoreShares({ midterm: 'Paper', final: 50 });
+  assert.deepEqual(row, { id: 'midterm', pct: 0, how: 'Paper' });
+  const lab = cards(render({ goHome() {} })).find((c) => c.includes('Paper'));
+  assert.ok(lab.includes('กลางภาค (Paper)'));
+  assert.doesNotMatch(lab, /data-share="midterm" style/);
 });
 
 test('ScheduleView spells "check" the Royal Institute way', () => {
   const src = readFileSync(new URL('../../src/views/ScheduleView.jsx', import.meta.url), 'utf8');
   assert.ok(src.includes('เช็กกับเพื่อนในห้องอีกครั้งก่อนสอบ'));
   assert.ok(!src.includes('เช็ค'));
+});
+
+test('no two courses carry one name', () => {
+  // The lecture and the lab of companion animal reproduction were both "Repro Lab", with different numbers.
+  const names = cards(render({ goHome() {} })).map((c) => c.match(/<h2[^>]*>([^<]*)</)?.[1]);
+  assert.ok(names.length > 5 && names.every(Boolean));
+  assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
 });

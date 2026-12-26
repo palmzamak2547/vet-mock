@@ -9,7 +9,7 @@
 // to `right: 0` (extends leftward). On mobile the theme button
 // sits at x=16 from the left viewport edge, so the 220px dropdown
 // extended ~160 px off-screen. Same pattern repeated in UserMenu,
-// XpChip, and ToolsFAB.
+// and XpChip.
 //
 // This hook is the single source of truth: whenever we add a new
 // trigger-anchored popover, call this hook instead of hardcoding

@@ -141,24 +141,24 @@ export default function CodebookPane({ p }) {
                       {c.key === draft.clusterKey ? <Chip tone="gold">{t('ws.codebook.isCluster')}</Chip> : null}
                       {issueFor(c.key).map((i, k) => <div key={k} className="rs-issue">{t(i.key, i.params)}</div>)}
                     </th>
-                    <td><input id={id('th')} aria-label={t('ws.codebook.controlFor', { control: t('ws.codebook.col.labelTh'), column: c.name })} className="rs-input" value={c.labelTh || ''} onChange={(e) => setCol(c.key, { labelTh: e.target.value })} /></td>
-                    <td><input id={id('en')} aria-label={t('ws.codebook.controlFor', { control: t('ws.codebook.col.labelEn'), column: c.name })} lang="en" className="rs-input" value={c.labelEn || ''} onChange={(e) => setCol(c.key, { labelEn: e.target.value })} /></td>
-                    <td>
+                    <td data-label={t('ws.codebook.col.labelTh')}><input id={id('th')} aria-label={t('ws.codebook.controlFor', { control: t('ws.codebook.col.labelTh'), column: c.name })} className="rs-input" value={c.labelTh || ''} onChange={(e) => setCol(c.key, { labelTh: e.target.value })} /></td>
+                    <td data-label={t('ws.codebook.col.labelEn')}><input id={id('en')} aria-label={t('ws.codebook.controlFor', { control: t('ws.codebook.col.labelEn'), column: c.name })} lang="en" className="rs-input" value={c.labelEn || ''} onChange={(e) => setCol(c.key, { labelEn: e.target.value })} /></td>
+                    <td data-label={t('ws.codebook.col.type')}>
                       <select aria-label={t('ws.codebook.controlFor', { control: t('ws.codebook.col.type'), column: c.name })} className="rs-select rs-select--type" value={c.type} onChange={(e) => setCol(c.key, { type: e.target.value })}>
                         {TYPES.map((v) => <option key={v} value={v}>{t(`ws.type.${v}`)}</option>)}
                       </select>
                     </td>
-                    <td>
+                    <td data-label={t('ws.codebook.col.role')}>
                       <select aria-label={t('ws.codebook.controlFor', { control: t('ws.codebook.col.role'), column: c.name })} className="rs-select rs-select--role" value={c.role} onChange={(e) => setCol(c.key, { role: e.target.value })}>
                         {ROLES.map((v) => <option key={v} value={v}>{t(`ws.cbrole.${v}`)}</option>)}
                       </select>
                     </td>
-                    <td>
+                    <td data-label={t('ws.codebook.col.level')}>
                       <select aria-label={t('ws.codebook.controlFor', { control: t('ws.codebook.col.level'), column: c.name })} className="rs-select rs-select--level" value={c.level} onChange={(e) => setCol(c.key, { level: e.target.value })}>
                         {LEVELS.map((v) => <option key={v} value={v}>{t(`ws.level.${v}`)}</option>)}
                       </select>
                     </td>
-                    <td>
+                    <td data-label={t('ws.codebook.col.levels')} data-empty={lv.length ? undefined : 'true'}>
                       {lv.length ? (
                         <div className="rs-stack">
                           {['binary', 'nominal', 'ordinal'].includes(c.type) ? (
@@ -199,14 +199,14 @@ export default function CodebookPane({ p }) {
                         </div>
                       ) : <span className="rs-soft">—</span>}
                     </td>
-                    <td>
+                    <td data-label={t('ws.codebook.col.missing')} data-empty={(c.missingCodes || []).length ? undefined : 'true'}>
                       {(c.missingCodes || []).length ? (
                         <ul className="rs-plainlist rs-small">
                           {c.missingCodes.map((m, k) => <li key={k}><span className="rs-mono">{m.code === '' ? t('ws.codebook.blank') : `"${m.code}"`}</span> {t(`ws.missing.${keyPart(m.reason)}`)}</li>)}
                         </ul>
                       ) : <span className="rs-soft">—</span>}
                     </td>
-                    <td>
+                    <td data-label={t('ws.codebook.col.hidden')}>
                       <label className="rs-switch">
                         <input type="checkbox" checked={hidden} onChange={(e) => setCol(c.key, { hidden: e.target.checked, hiddenExplicit: true })} />
                         <span>{hidden ? t('ws.codebook.hiddenYes') : t('ws.codebook.hiddenNo')}</span>
@@ -221,7 +221,7 @@ export default function CodebookPane({ p }) {
         </div>
       </section>
       <p className="rs-soft rs-small">{t('ws.codebook.derivedNote')}</p>
-      <div className="rs-savebar">
+      <div className="rs-savebar" data-dirty={dirty ? 'true' : 'false'}>
         <span className="rs-soft rs-small">{dirty ? t('ws.codebook.unsaved') : t('ws.codebook.allSaved')}</span>
         <button type="button" className="rs-btn" disabled={!dirty || p.busy} onClick={() => { setDraft(clone(p.meta.codebook)); setIssues([]); }}>{t('ws.action.discard')}</button>
         <button type="button" className="rs-btn rs-btn--primary" disabled={!dirty || p.busy} onClick={save}>{t('ws.codebook.save')}</button>

@@ -14,7 +14,7 @@ real journeys must be recorded separately; no new automation follows from resume
 ## One protocol across harnesses
 
 Claude Code, Grok and other harnesses share [AGENTS.md](../AGENTS.md), this
-protocol and [Launch Readiness](LAUNCH_READINESS.md). CLAUDE.md is a pointer,
+protocol and [MEMORY.md](../MEMORY.md). CLAUDE.md is a pointer,
 not a second ruleset. Keep active ownership in one local file,
 `work/loop-20260930/COORDINATION.md`; the coordinating task maintains it from
 actual branch, worktree and process evidence. Local `.claude/` records, when
@@ -49,7 +49,7 @@ currently running. The active local coordination record supersedes this table.
 
 | Lane | Scope / existing record |
 |---|---|
-| Current improvement checkout | Dated checkpoint and acceptance: `docs/LAUNCH_READINESS.md`; active ownership: `work/loop-20260930/COORDINATION.md` |
+| Current improvement checkout | Dated checkpoint and acceptance: `docs/history/LAUNCH_READINESS.md`; active ownership: `work/loop-20260930/COORDINATION.md` |
 | `research/m2` | `research/`; contracts `docs/research/M1-DESIGN.md` and `M2-DESIGN.md`; prior role records `work/loop-2026-09-26/research-m2/` |
 | `sync/reland-0926` | Held sync candidate; prior review/simulator records `work/loop-2026-09-26/sync-reland/`; no release without its durability and rollout checks |
 | `content/notes-0926` and other content lanes | Source notes/content and generated projections; verify the branch diff before assigning overlapping sources |

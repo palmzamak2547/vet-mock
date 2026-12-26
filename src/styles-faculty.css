@@ -73,18 +73,18 @@
 }
 .vmx-fac-filter-group .vmx-chip-row { flex: 1; min-width: 0; gap: 6px; }
 .vmx-fac-filter-group .vmx-chip { padding: 8px 14px; font-size: 14px; }
-/* Phones: the label sits above its chips. Beside them, a 64px label left
-   the 14px chips about 220px, one chip per line. */
-@media (max-width: 480px) {
-  .vmx-fac-filter-group { flex-direction: column; gap: 6px; }
-  .vmx-fac-filter-label { flex: none; padding-top: 0; }
+/* Phones: one line of chips per filter, moved sideways (styles.css, with the chips of the clips). Wrapped, the three
+   filters took a whole screen before the first name. The first chip names its filter, so the label is not drawn. */
+@media (max-width: 640px) {
+  .vmx-fac-toolbar { gap: var(--space-2); overflow: hidden; }
+  .vmx-fac-filter-label { display: none; }
+  .vmx-fac-search { margin-bottom: var(--space-1); }
 }
 .vmx-fac-chip-toggle {
   align-self: center;
   border: none;
   background: transparent;
   color: var(--clr-sage-text);
-  font-family: var(--vmx-mono);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -168,14 +168,13 @@
   font-size: 17px;
   font-weight: 650;
   color: var(--clr-ink);
-  line-height: 1.3;
+  line-height: var(--lh-heading);
 }
 .vmx-fac-card-name-en {
   font-family: var(--vmx-display);
   font-size: 14px;
   color: var(--clr-ink-soft);
-  margin-top: 2px;
-  line-height: 1.2;
+  line-height: 1.5; /* the line clips what leaves it: at 1.2 the tails of g, j and p were cut off */
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -186,7 +185,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 14px;
-  font-family: var(--vmx-mono);
   font-weight: 600;
   color: var(--clr-ink);
   background: var(--clr-surface-2);
@@ -200,13 +198,13 @@
      wraps inside its 46% instead of losing its end to an ellipsis. */
   white-space: normal;
   overflow-wrap: anywhere;
-  line-height: 1.3;
+  line-height: 1.5; /* two lines of Thai need 1.4 of the letters' size: the marks of one stood in the other */
   border-radius: var(--r-md);
 }
 .vmx-fac-card-tag-more {
   flex-shrink: 0;
   font-size: 14px;
-  font-family: var(--vmx-mono);
+  font-family: var(--vmx-sans);
   color: var(--clr-ink-soft);
   align-self: center;
 }
@@ -230,7 +228,7 @@
 }
 .vmx-fac-card-areas-more {
   font-size: 14px;
-  font-family: var(--vmx-mono);
+  font-family: var(--vmx-sans);
   color: var(--clr-ink-soft);
   padding: 2px 4px;
 }
@@ -239,7 +237,6 @@
   padding-top: 8px;
   border-top: 1px dashed var(--clr-border);
   font-size: 14px;
-  font-family: var(--vmx-mono);
   color: var(--clr-ink-soft);
   display: flex;
   align-items: center;

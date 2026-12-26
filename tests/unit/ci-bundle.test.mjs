@@ -37,6 +37,20 @@ test('a runner gets the built files, byte for byte, and only those', onUnix, (t)
   assert.deepEqual(snapshot(at('out')), snapshot(at('dist')));
 });
 
+// audit-contrast.mjs refuses a build older than src/. A checkout made after the bundle job's build, on a
+// runner that had waited, is newer than that build although both are the same commit.
+test('an unpacked bundle is newer than the checkout it is unpacked beside', onUnix, (t) => {
+  const { at, put, publicDir } = fixture(t);
+  const built = new Date(Date.now() - 60_000);
+  for (const rel of filesUnder(at('dist'))) fs.utimesSync(at(`dist/${rel}`), built, built);
+  pack(at('dist'), at('b.tgz'), publicDir);
+  put('src/main.jsx', 'checked out after that build');
+  const checkedOut = new Date(Date.now() - 30_000);
+  fs.utimesSync(at('src/main.jsx'), checkedOut, checkedOut);
+  unpack(at('b.tgz'), at('out'), publicDir);
+  assert.ok(fs.statSync(at('out/index.html')).mtimeMs > fs.statSync(at('src/main.jsx')).mtimeMs);
+});
+
 test('a runner whose public/ is not the one the bundle was built from fails instead of testing a mix', onUnix, (t) => {
   const { at, put, publicDir } = fixture(t);
   pack(at('dist'), at('b.tgz'), publicDir);
@@ -64,7 +78,7 @@ test('the fetch waits for the bundle job, and fails when no bundle comes', onUni
 test('a runner that builds nothing still has every source module the build writes', () => {
   const read = (rel) => fs.readFileSync(fileURLToPath(new URL(`../../${rel}`, import.meta.url)), 'utf8');
   const ignored = read('.gitignore').split(/\r?\n/).filter((l) => /\.generated\.js$/.test(l)).map((l) => path.basename(l));
-  assert.ok(ignored.length >= 2, 'the two changelog modules');
+  assert.ok(ignored.length >= 3, 'the changelog modules');
   for (const name of ignored) assert.match(read('scripts/regen-latest-changelog.mjs'), new RegExp(name.replaceAll('.', '\\.')), `${name} is written by the module the fetch calls`);
-  assert.match(read('scripts/ci-bundle.mjs'), /await fetchBundle\(a, b\);\n\s+await writeChangelogModules\(\);/);
+  assert.match(read('scripts/ci-bundle.mjs'), /await writeChangelogModules\(\);[^\n]*\n\s+const r = await fetchBundle\(a, b\);/);
 });

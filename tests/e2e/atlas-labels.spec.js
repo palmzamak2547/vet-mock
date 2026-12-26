@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures.js';
+import { atlasReady as ready, openGroup, openLook } from './lib/atlas.js';
 
 test.use({ serviceWorkers: 'block' });
 test.beforeEach(async ({ page }) => {
@@ -13,10 +14,12 @@ async function openAtlas(page, suffix = SPECIMEN) {
   await page.goto(`/app/atlas${suffix}`, { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { level: 1, name: /Atlas/ })).toBeVisible();
 }
-async function ready(page) {
-  await expect(page.locator('[data-atlas-state]')).toHaveAttribute('data-atlas-state', 'ready', { timeout: 30000 });
+const labelsKey = (page) => page.getByRole('button', { name: 'แสดงป้ายชื่อบนโมเดล' });
+async function showNames(page, on) {
+  await expect(labelsKey(page)).toHaveAttribute('aria-pressed', String(!on));
+  await labelsKey(page).click();
+  await expect(labelsKey(page)).toHaveAttribute('aria-pressed', String(on));
 }
-const labelsToggle = (page) => page.getByRole('checkbox', { name: 'แสดงป้ายชื่อบนโมเดล' });
 // The text names on screen, each with its box.
 const textBoxes = (page) => page.locator(LABEL).evaluateAll((nodes) => nodes
   .filter((n) => getComputedStyle(n).display !== 'none' && !n.classList.contains('is-dot'))
@@ -41,7 +44,7 @@ const settle = (page) => page.evaluate(async () => {
   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 });
 
-test('labels render on the visible dog and answer the existing controls', async ({ page }) => {
+test('labels render on the visible dog and stay while it turns', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   // Text labels need a stage above the density threshold; pin the viewport so
@@ -49,7 +52,6 @@ test('labels render on the visible dog and answer the existing controls', async 
   await page.setViewportSize({ width: 1280, height: 800 });
   await openAtlas(page);
   await ready(page);
-  await page.locator('details.vmx-atlas-visibility > summary').click();
   const layer = page.locator(LAYER);
   await expect(layer).toBeVisible();
   const labels = page.locator(LABEL);
@@ -66,17 +68,30 @@ test('labels render on the visible dog and answer the existing controls', async 
   expect(boxes.length).toBeGreaterThanOrEqual(10);
   expect(crossings(boxes)).toEqual([]);
   // Orbiting keeps the layer alive (the scene fires a fresh payload per render).
-  await page.locator('.vmx-atlas-interaction').first().hover({ position: { x: 200, y: 200 } });
+  await page.locator('.vmx-atlas-interaction').first().hover({ position: { x: 760, y: 400 } });
   await page.mouse.down();
-  await page.mouse.move(260, 230, { steps: 4 });
+  await page.mouse.move(820, 430, { steps: 4 });
   await page.mouse.up();
   await expect(layer).toBeVisible();
   await expect(labels.first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+// Apart from the test above: on a machine that draws without a graphics card the two together outlast one test's time.
+test('the names on the visible dog go and come back, and a chosen part keeps its own', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openAtlas(page);
+  await ready(page);
+  const count = await page.locator(LABEL).count();
+  expect(count).toBeGreaterThanOrEqual(10);
   // Toggle off: every label collapses to a dot; nothing textual remains.
-  await labelsToggle(page).uncheck();
+  await showNames(page, false);
   await expect(page.locator(`${LABEL}:not(.is-dot)`)).toHaveCount(0);
   // Selecting a structure reveals and emphasizes exactly its label (reveal =
   // selection; no per-label reveal state exists).
+  await openGroup(page, 'หัวใจและหลอดเลือด');
   await page.getByRole('button', { name: 'เลือก Heart', exact: true }).click();
   const selected = page.locator(`${LABEL}.is-selected`);
   await expect(selected).toHaveCount(1);
@@ -84,7 +99,7 @@ test('labels render on the visible dog and answer the existing controls', async 
   await expect(selected).toContainText('Cor');
   await expect(page.locator(`${LABEL}:not(.is-dot):not(.is-selected)`)).toHaveCount(0);
   // Toggle back on: the full text set returns.
-  await labelsToggle(page).check();
+  await showNames(page, true);
   await expect(page.locator(`${LABEL}:not(.is-dot)`)).toHaveCount(count);
   // Owner decision 11 phase 2: the drafted Latin reaches the directory search
   // and the inspector through the runtime merge.
@@ -112,7 +127,6 @@ test('names measured before the web font arrives are placed again when it does',
   await page.setViewportSize({ width: 1280, height: 800 });
   await openAtlas(page);
   await ready(page);
-  await page.locator('details.vmx-atlas-visibility > summary').click();
   await expect(page.locator(`${LABEL}:not(.is-dot)`).first()).toBeVisible();
   expect(fontsHeld).toBeGreaterThan(0);
   release();
@@ -121,8 +135,8 @@ test('names measured before the web font arrives are placed again when it does',
   expect(placed.length).toBeGreaterThanOrEqual(10);
   expect(crossings(placed)).toEqual([]);
   // Off and on again measures every name afresh: each must land where it is.
-  await labelsToggle(page).uncheck();
-  await labelsToggle(page).check();
+  await showNames(page, false);
+  await showNames(page, true);
   await expect(page.locator(`${LABEL}:not(.is-dot)`)).toHaveCount(placed.length);
   expect(movedNames(placed, await textBoxes(page))).toEqual([]);
 });
@@ -137,14 +151,13 @@ test.describe('with reduced motion', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await openAtlas(page);
     await ready(page);
-    await page.locator('details.vmx-atlas-visibility > summary').click();
     await expect(page.locator(`${LABEL}:not(.is-dot)`).first()).toBeVisible();
     await settle(page);
     const placed = await textBoxes(page);
     expect(placed.length).toBeGreaterThanOrEqual(10);
     expect(crossings(placed)).toEqual([]);
-    await labelsToggle(page).uncheck();
-    await labelsToggle(page).check();
+    await showNames(page, false);
+    await showNames(page, true);
     await expect(page.locator(`${LABEL}:not(.is-dot)`)).toHaveCount(placed.length);
     await settle(page);
     const again = await textBoxes(page);
@@ -156,8 +169,8 @@ test.describe('with reduced motion', () => {
 test('labels hide for recall and static mode, and fade while exploded', async ({ page }) => {
   await openAtlas(page);
   await ready(page);
-  // The toggle and the explode slider live inside the visibility panel.
-  await page.locator('details.vmx-atlas-visibility > summary').click();
+  // The explode slider and the still picture are in the look panel.
+  await openLook(page);
   const layer = page.locator(LAYER);
   await expect(layer).toBeVisible();
   // Explode moves individual meshes; v1 fades the layer out (design B-1).

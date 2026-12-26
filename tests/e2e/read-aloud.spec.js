@@ -227,6 +227,26 @@ test('the bar pauses, resumes, changes speed, moves by point and closes', async 
   await page.evaluate(() => window.localStorage.removeItem('vmx-tts-prefs'));
 });
 
+// Seen on a phone 480 px wide: the slider was 28 px high, the line of what is playing 1.3 times its letters (a Thai
+// mark above or below was cut), and the pin's notice, half the screen wide on four lines, stood on the bar.
+test('the bar has room for a finger and for Thai marks, and a notice stands clear of it', async ({ page }) => {
+  await openQuestion(page, {});
+  await page.getByRole('button', { name: 'อ่านคำถามออกเสียง' }).click();
+  const bar = page.getByRole('region', { name: 'เสียงอ่าน' });
+  await expect(bar).toBeVisible();
+  expect(await bar.getByRole('slider').evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+  for (const part of ['.vmx-read-title', '.vmx-read-state']) {
+    expect(await bar.locator(part).evaluate((el) => { const c = getComputedStyle(el); return parseFloat(c.lineHeight) / parseFloat(c.fontSize); }), part).toBeGreaterThanOrEqual(1.4);
+  }
+  await page.getByRole('button', { name: /เพิ่มเข้า Pinboard/ }).first().click();
+  const notice = page.getByRole('status').filter({ hasText: 'ปักหมุดใน Pinboard แล้ว' });
+  await expect(notice).toBeVisible();
+  const [n, b] = [await notice.boundingBox(), await bar.boundingBox()];
+  expect(n.y + n.height, 'the notice ends above the bar').toBeLessThanOrEqual(b.y);
+  const lines = await notice.evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; });
+  expect(lines, 'lines of the notice').toBeLessThanOrEqual(2);
+});
+
 test('a subject with no clips never goes silent: the device voice reads, or a note says why', async ({ page }) => {
   await openQuestion(page, { clipMs: 1500, noClips: true });
   await page.getByRole('button', { name: 'อ่านคำถามออกเสียง' }).click();

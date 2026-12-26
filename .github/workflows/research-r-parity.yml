@@ -61,7 +61,15 @@ jobs:
     outputs:
       relevant: ${{ steps.diff.outputs.relevant }}
     steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
       - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+        with:
+          fetch-depth: 2
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
         with:
           fetch-depth: 2
       - id: diff
@@ -80,7 +88,13 @@ jobs:
       run:
         working-directory: research
     steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
       - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
 
       - uses: actions/setup-node@v7
         with:
@@ -108,6 +122,10 @@ jobs:
           tests/unit/models-firth.test.mjs
           tests/unit/models-negbin.test.mjs
 
+      # The other 1,700 tests ran on no runner until 23 Dec 2026, and one of them had been failing on main.
+      - name: The whole unit suite (20 s)
+        run: npm test
+
   native-r:
     needs: changes
     if: needs.changes.outputs.relevant == 'true'
@@ -116,7 +134,13 @@ jobs:
     # drc, logistf and MASS. An archived version installs from source, so the job gets more time than M1's 30 minutes.
     timeout-minutes: 45
     steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
       - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
 
       - uses: actions/setup-node@v7
         with:

@@ -20,6 +20,7 @@ import { deliverCard, triggerDownload } from '../lib/share-card/share.js';
 import { A4, drawTimetable, timetablePdf } from '../lib/share-card/timetable-card.js';
 import { drawSyllabus, drawTeaching } from '../lib/share-card/course-doc-card.js';
 import { APP_NAMES, externalUrl, inAppBrowser } from '../lib/inapp.js';
+import { OverPage } from './OverPage.jsx';
 
 const DRAW = { syllabus: drawSyllabus, teaching: drawTeaching };
 
@@ -162,6 +163,7 @@ export default function TimetableSheet({ table, onClose }) {
   }
 
   return (
+    <OverPage>
     <div className="vmx-modal-overlay" style={{ zIndex: 1100 }} onClick={(e) => { e.stopPropagation(); onClose?.(); }}>
       <div
         ref={dialogRef}
@@ -222,5 +224,6 @@ export default function TimetableSheet({ table, onClose }) {
         </div>
       </div>
     </div>
+    </OverPage>
   );
 }

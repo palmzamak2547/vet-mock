@@ -134,7 +134,7 @@ export function ViewFallback() {
         role="status"
         style={{
           fontSize: 14,
-          fontFamily: 'var(--vmx-mono)',
+          fontFamily: 'var(--vmx-sans)',
           color: 'var(--clr-ink-soft)',
           marginBottom: 14,
           letterSpacing: '0.04em',

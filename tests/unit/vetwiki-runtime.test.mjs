@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readdirSync } from 'node:fs';
 
 import { listTopics, loadTopic } from '../../src/lib/vetwiki/runtime.js';
 import { loadTopic as loadCanonicalTopic } from '../../src/lib/vetwiki/index.js';
+import { sourceMark } from '../../src/lib/vetwiki/source-mark.js';
 
 test('every metadata-only VetWiki route resolves through the lazy runtime', async () => {
   const topics = listTopics();
@@ -27,12 +29,29 @@ test('lazy per-subject articles preserve canonical evidence and corrections', as
       loadTopic(topic.subject, topic.topic),
       Promise.resolve(loadCanonicalTopic(topic.subject, topic.topic)),
     ]);
-    const withoutDecorativeIcon = ({ icon: _icon, ...article }) => article;
+    // The browser's copy leaves out the topic's icon and, of each point's review, all but its day.
+    const asRead = ({ icon: _icon, ...article }) => ({ ...article, sections: article.sections.map((s) => ({ ...s,
+      claims: s.claims.map((c) => (c.review ? { ...c, review: { reviewedAt: c.review.reviewedAt } } : c)) })) });
     assert.deepEqual(
-      withoutDecorativeIcon(runtimeArticle),
-      withoutDecorativeIcon(canonicalArticle),
+      runtimeArticle && asRead(runtimeArticle),
+      asRead(canonicalArticle),
       `runtime projection drifted for ${topic.id}`,
     );
+  }
+});
+
+test('an article carries what its page draws, not the notes of the check', async () => {
+  // Those notes were a quarter of every article's download: 159,887 B gzip for Aquatic Clinic, 121,301 B without.
+  const dir = new URL('../../src/lib/vetwiki/runtime-data/', import.meta.url);
+  for (const file of readdirSync(dir)) {
+    const { OVERLAYS, SOURCES } = await import(new URL(file, dir));
+    for (const sections of Object.values(OVERLAYS)) for (const entry of Object.values(sections)) for (const c of entry.claims || []) {
+      if (c.review) assert.deepEqual(Object.keys(c.review), ['reviewedAt'], `${file}: ${c.id}`);
+    }
+    for (const s of Object.values(SOURCES)) {
+      assert.deepEqual(Object.keys(s).filter((k) => !['id', 'title', 'organization', 'kind', 'year', 'citation', 'url', 'work', 'mark'].includes(k)), [], `${file}: ${s.id}`);
+      assert.equal(s.mark || '', sourceMark(s), `${file}: ${s.id} carries the mark its table gives`);
+    }
   }
 });
 

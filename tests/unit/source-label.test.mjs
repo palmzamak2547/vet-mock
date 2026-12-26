@@ -111,9 +111,17 @@ const STUBS = {
   // compiles VideoView through Node's loader, which has no JSX transform,
   // so every .jsx child is replaced before it is ever resolved.
   '../components/FeatureTip.jsx': 'export default function FeatureTip() { return null; }',
+  '../hooks/useEntryState.js': 'export const useEntryState = (key, v) => globalThis.__vmxHooks.useState(v);',
   '../hooks/useModalFocus.js': 'export const useModalFocus = () => ({ current: null });',
   // The chip's line icon. A named function, so the tree can say which glyph.
-  './NavIcon.jsx': 'export default function NavIcon() { return null; }',
+  './NavIcon.jsx': 'export default function NavIcon() { return null; } export function Way() { return null; }',
+  '../components/NavIcon.jsx': 'export default function NavIcon() { return null; } export function Way() { return null; }',
+  '../components/Caution.jsx': 'export default function Caution() { return null; }',
+  '../components/CourseMark.jsx': 'export default function CourseMark() { return null; }',
+  '../styles-charts.css': '',
+  // Hangs a dialog on the body; here it stays in place.
+  '../components/OverPage.jsx': 'export const OverPage = ({ children }) => children;',
+  '../components/CloseButton.jsx': 'export default function CloseButton() { return null; }',
   // The source clips' boundary: draws its children.
   './OptionalFeature.jsx': 'export default function OptionalFeature({ children }) { return children; }',
 };

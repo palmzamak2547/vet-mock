@@ -9,8 +9,8 @@ a harness does not have to re-derive them (or learn them by causing a regression
 
 ## 1. Releases are pull requests; a merge to `main` is the deploy
 
-Release pipeline v2 (owner-approved 2026-10-20), simplified on 2026-10-22 (OWNER DECISION at the top
-of AGENTS.md): CI is the gate. Before v2 sessions negotiated push order and version numbers by message
+Release pipeline v2 (owner-approved 2026-10-20), simplified on 2026-10-22 (owner decision, at the top
+of [rules/shipping.md](rules/shipping.md)): CI is the gate. Before v2 sessions negotiated push order and version numbers by message
 and each ran a ~70 min local gate; now:
 
 1. **Worktree from origin/main.** `git worktree add C:/dev/vetmock-<lane> -b <prefix>/<lane> origin/main`,
@@ -30,8 +30,8 @@ and each ran a ~70 min local gate; now:
    releases do not conflict.
 3. **No long local gate before the pull request; the push gate runs by itself** (16 Nov 2026). `npm ci` installs a
    pre-push hook that runs the lints (about a minute; `VMX_GATE=full git push` adds the unit suite, and `npm run gate:push` runs the whole gate: every lint, the unit suite in UTC, the build with its size budgets, the
-   contrast audits, and the spec files the branch changed on Chromium and WebKit). It is the same script as CI's first
-   job, which runs the unit suite before any browser runner; bypass once with `VMX_SKIP_GATE=1 git push`. The rules are
+   contrast audits, and the spec files the branch changed on Chromium and WebKit). It is the same script as CI's
+   `build` and `unit` jobs; bypass once with `VMX_SKIP_GATE=1 git push`. The rules are
    [CONTRIBUTING-CI.md](CONTRIBUTING-CI.md). What follows is why the long gate below stays optional. CI runs everything the local gate runs and more (WebKit,
    Firefox, Postgres), free on GitHub, while a local gate waited behind the machine-wide lock
    (`C:\dev\heavy-gate.lock`, held 35-45 min by other projects' gates) and the RAM floor: on 2026-10-22
@@ -56,19 +56,23 @@ and each ran a ~70 min local gate; now:
    changes no commit. On a draft the job behind `smoke` reports under another name, so the draft's
    commit has no `smoke` result: a skipped `smoke` would pass the required check, and merging right
    after `gh pr ready` could otherwise land before the e2e run had started.
+   **After a push, mark it ready only once that push's runs show on the pull request.** Both send an
+   event, GitHub starts the two in either order, and the ruleset counts a workflow's newest run only: a
+   draft's run that starts last hides the full run's green `smoke`, and the merge waits for a check that
+   never comes (#463 on 23 Dec 2026, #520 on 25 Dec). Re-running the green job does not help; the next
+   push does.
 5. **Merging.** The ruleset on `main` requires those five checks. It no longer requires the branch to be
    up to date with main, and the Queue workflow (deleted; GitHub's merge queue is not offered to a personal repository) used to run: its bot
    updates left runs waiting in `action_required` (#45 waited 215 min). A pull request merges when its
    own checks pass. Rebase, or merge main into the branch, only when GitHub reports a conflict.
-6. **Deploy, then watch main.** The merge is a push to `main`: CI runs again on that SHA and Vercel
-   promotes the production build once `build` and `smoke` pass. Watch that run; if it goes red, fix
-   forward or `git revert` at once. Vercel builds nothing else: every project's Ignored Build Step
+6. **Deploy, then watch main.** The merge is a push to `main`, and Vercel promotes the production build
+   once `build` and `smoke` pass on it. When the pull request's green run tested these very files, `smoke` there is
+   the first look (two phones, about 3 minutes) and the whole suite runs behind the deployment; otherwise
+   everything runs first. If either goes red, fix forward or `git revert` at once. Vercel builds nothing else: every project's Ignored Build Step
    skips non-production builds (`vercel.json`, `research/vercel.json`, `vca/scripts/vercel-ignore.sh`).
 7. **Prove it** (unchanged): exact-SHA CI, the Vercel production deployment, the live flow on
    vetmock.com, recorded in `docs/releases/<version>.md` (in the release's own pull request or the
-   weekly docs pull request, item 2). A merge is not proof. Main's push keeps the full e2e: the reuse
-   shadow (AGENTS.md, E2E and CI) found 2 red runs on main among 24 trees already tested green on
-   their pull requests, so a pull request's result is not reused yet.
+   weekly docs pull request, item 2). A merge is not proof.
 8. **Performance budgets** (2026-10-22). Smoothness must not regress, and the check must never be what flakes, so CI
    fails only on numbers a machine cannot move, and timings are measured by hand.
    - *CI enforces* `perf-budgets.json` (the measured number is written beside every budget): the gzip size of the
@@ -76,7 +80,7 @@ and each ran a ~70 min local gate; now:
      the build's manifest (`npm run perf:budget`: a Build step and phase C of `npm run gate`); Home's request count
      and image bytes on a first visit; and layout shift (CLS) of Home, a practice set, its results and
      `/wiki/com5/rabies`, the median of 3 fresh visits against 0.01 (`tests/e2e/perf-budget.spec.js`, Chromium only,
-     other hosts aborted). A page above 0.01 would be budgeted at its measured value and listed in AGENTS.md as work
+     other hosts aborted). A page above 0.01 would be budgeted at its measured value and listed in docs/rules/performance.md as work
      to do; none is today.
    - *Changing a budget* needs a measured reason in the pull request body. Measure again (`node scripts/perf-budget.mjs
      --write`; for the browser numbers `UPDATE_PERF_BUDGETS=1 npx playwright test tests/e2e/perf-budget.spec.js

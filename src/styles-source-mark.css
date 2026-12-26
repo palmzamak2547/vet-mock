@@ -1,0 +1,10 @@
+/* The mark of a source (components/SourceMark.jsx): our own type on our own plates, never an owner's emblem. */
+.vmx-mark {
+  display: inline-flex; align-items: center; flex: none; min-height: 24px; padding: 0 7px; border-radius: 6px;
+  background: var(--clr-ocean-text); color: var(--clr-surface);
+  font-family: var(--vmx-sans); font-size: 14px; font-weight: 700; line-height: 1.5; letter-spacing: .02em; white-space: nowrap;
+}
+.vmx-mark:lang(th) { background: var(--clr-rose-text); }
+.vmx-mark.is-book { border-left: 4px solid var(--clr-ink); border-radius: 3px 6px 6px 3px; background: var(--clr-sage-text); }
+.vmx-mark.is-page { border-radius: 4px; background: var(--clr-gold-text); clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%); }
+.vmx-mark.is-plain { padding: 0 4px; background: var(--clr-surface-2); color: var(--clr-ink-soft); }

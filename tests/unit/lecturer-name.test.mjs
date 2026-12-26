@@ -85,11 +85,10 @@ test('UI-20: every lecturer-set topic resolves to its own lecturer across all se
 test('UI-20: the topic card shows no year and no TBD, and opens the profile with the stored string', () => {
   const view = read('src/views/TopicSelectView.jsx');
   assert.doesNotMatch(view, /lecturer_year/, 'the card still prints the lecturer year');
-  assert.match(view, /const lecturerLabel = topicLecturerLabel\(subject, t\.lecturer\);/);
+  assert.match(view, /const label = topicLecturerLabel\(subject, t\.lecturer\);\s*return lecturerChip\(label, label \? findInstructor/);
   // The lookup behind the profile modal still gets the curriculum string.
   assert.match(view, /onClick=\{\(\) => openInstructorFor\(t\.lecturer\)\}/);
   // The chip is derived from the label, so a TBD (null label) still renders
   // nothing; a label the directory cannot resolve is plain text (B30).
-  assert.match(view, /const lecturer = lecturerChip\(lecturerLabel, /);
-  assert.match(view, /\{lecturer\?\.kind === 'profile' && \(/);
+  assert.match(view, /if \(!who\) return null;\s*if \(who\.kind === 'text'\) return <span className="vmx-topic-who">/);
 });

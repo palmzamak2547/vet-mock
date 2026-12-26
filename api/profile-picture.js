@@ -23,7 +23,7 @@
 // file's name). A picture is read only through /api/library-blob with a link
 // minted here, and only by the callers above. Nothing here is shared publicly:
 // no share card, link cover or preview reads this function.
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { chulaGate, CHULA_REQUIRED, SIGNIN_REQUIRED } from './_lib/chula-gate.js';
 import { limitCaller, sendRateLimitFailure } from './_lib/rate-limit.js';
 import { backendConfig, signedRpc } from './_lib/app-backend.js';
@@ -47,6 +47,9 @@ const MAX_BODY_CHARS = Math.ceil(PICTURE_LIMITS.maxBytes / 3) * 4 + 16;
 // and the browser keeps a link no longer than that.
 const WINDOW_SEC = 900;
 const GRACE_SEC = 300;
+// Which picture a link leads to, without its storage key: the owner's device keeps a copy of their own picture
+// and fetches it again only when this is another one.
+const pictureId = (key) => createHash('sha256').update(String(key)).digest('base64url').slice(0, 16);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 function send(res, status, body) {
@@ -162,7 +165,7 @@ export function createHandler({
           // already filtered, and the owner is the one who needs to see which.
           const address = link(row.picture_key, who.userId);
           if (!address) return send(res, 503, { error: 'storage_not_configured' });
-          pictures[row.user_id] = { url: address.url, expiresAt: address.expiresAt, expiresIn: address.expiresIn, state: shown ? 'shown' : row.picture_state };
+          pictures[row.user_id] = { url: address.url, expiresAt: address.expiresAt, expiresIn: address.expiresIn, id: pictureId(row.picture_key), state: shown ? 'shown' : row.picture_state };
         }
         return send(res, 200, { pictures, ready: true });
       }
@@ -218,7 +221,7 @@ export function createHandler({
       }
       if (result.previous_key && result.previous_key !== key) await discard(result.previous_key, 'replaced');
       const address = link(key, who.userId);
-      return send(res, 200, { url: address?.url || null, expiresAt: address?.expiresAt || null, expiresIn: address?.expiresIn || null, state: 'shown' });
+      return send(res, 200, { url: address?.url || null, expiresAt: address?.expiresAt || null, expiresIn: address?.expiresIn || null, id: pictureId(key), state: 'shown' });
     } catch {
       return send(res, 502, { error: 'database_unavailable' });
     }

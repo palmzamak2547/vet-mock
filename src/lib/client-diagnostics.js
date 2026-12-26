@@ -1,4 +1,4 @@
-import { LATEST_CHANGELOG } from '../data/latest-changelog.generated.js';
+import { LATEST_RELEASE } from '../data/latest-release.generated.js';
 import { APP_VIEW_ROUTES } from './view-route.js';
 import { reportFailure, FAILURE_EVENT } from './report-failure.js';
 const views = new Set([...Object.keys(APP_VIEW_ROUTES), 'exam', 'results', 'landing', 'auth', 'notes', 'topic-select', 'review']);
@@ -126,7 +126,7 @@ export function safeFrame(stack, origin = globalThis.location?.origin) {
 export function diagnosticRecord(error, view, kind = 'error') {
   // view is a screen's name from the route table, never the address, so a
   // document name or a query cannot reach it.
-  return { release: LATEST_CHANGELOG.version, view: views.has(view) ? view : 'other',
+  return { release: LATEST_RELEASE.version, view: views.has(view) ? view : 'other',
     kind: FAILURE_KINDS.includes(kind) ? kind : 'error',
     category: names.has(error?.name) ? error.name : 'Error',
     message: safeMessage(error?.message),

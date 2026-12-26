@@ -101,6 +101,6 @@ root scope; its live transition must be verified separately at that real scope.
 `optional-feature-failure` aborts actual module downloads and verifies the
 underlying draft stays editable, including repeated failed opening attempts.
 
-Release evidence and any blockers are recorded in AGENTS.md. Local checks are
+Release evidence and any blockers are recorded in `docs/releases/<version>.md`. Local checks are
 not proof of deployment; merge with the current release branch and verify its
 exact CI/deployment and live flows before declaring production updated.

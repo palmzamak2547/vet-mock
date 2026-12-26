@@ -79,7 +79,7 @@ test('the streak-freeze notice says a day was skipped and the run still counts',
 test('the daily-question row calls itself ข้อวันนี้ throughout', () => {
   const home = read('src/views/HomeView.jsx');
   const row = home.slice(home.indexOf('function DailyQRow('));
-  assert.ok(row.includes('ข้อวันนี้{status.completed'), 'the button label is the name');
+  assert.ok(row.includes('ข้อวันนี้, {subj?.name || todaysQ.subject}'), 'the button label is the name');
   assert.ok(!row.includes('daily streak'), 'the counter beside it was English');
   assert.ok(row.includes('ตอบข้อวันนี้ติดกัน {streak} วัน'));
   // Kept apart from the study-streak card, which counts something else.
@@ -104,7 +104,7 @@ test('the spaced-repetition start and finish screens label their numbers in Thai
   // The date beside a card is the day it came due, which is today or earlier
   // for every card in a round; "รอบถัดไป 3 วันที่แล้ว" would contradict itself.
   // It is the due date of the scheduler that served the card (FSRS or SM-2).
-  assert.equal(count(s, 'ถึงรอบ {fmtDate(dueAt(currentCard, scheduler))}'), 3);
+  assert.equal(count(s, 'ถึงรอบ {fmtDate(dueAt(currentCard, scheduler))}'), 1);
   // Pinned by mochi-presence and motion-integration.
   assert.ok(s.includes("'เริ่มทบทวน'"));
   assert.ok(s.includes('แสดงคำตอบ (Space)'));
@@ -131,12 +131,13 @@ test('the exclusion note on the review screen names every kind of question it le
 
 test('screen readers hear Thai names on the glossary close button, charts, dialogs and fields', () => {
   const cases = [
-    ['src/components/TermPopup.jsx', 'aria-label="Close"', 'aria-label="ปิด"'],
-    ['src/views/DashboardView.jsx', 'aria-label="Learning curve per subject"', 'aria-label="กราฟความแม่นยำรายวิชา"'],
-    ['src/views/DashboardView.jsx', 'aria-label="7-day study trend"', 'aria-label="กราฟการฝึก 7 วันล่าสุด"'],
+    ['src/components/TermPopup.jsx', 'aria-label="Close"', '<CloseButton onClick={onClose}'],
+    ['src/components/NavIcon.jsx', 'label = \'Close\'', 'label = \'ปิด\''],
+    ['src/views/DashboardView.jsx', 'aria-label="Learning curve per subject"', 'label={`ความแม่นยำของ ${name}: '],
+    ['src/components/charts/WeekColumns.jsx', 'aria-label="7-day study trend"', 'aria-label="กราฟการฝึก 7 วันล่าสุด"'],
     ['src/components/VoiceSettings.jsx', 'aria-label="Voice settings"', 'aria-label="ตั้งค่าเสียงอ่าน"'],
     ['src/components/OfflineGame.jsx', 'aria-label="Mini-game canvas"', 'aria-label="พื้นที่เล่นเกมลูกไก่หนีเชื้อโรค"'],
-    ['src/components/VetCalculator.jsx', 'aria-label="Search drugs"', 'aria-label="ค้นหายา"'],
+    ['src/components/vetcalc/DrugShelf.jsx', 'aria-label="Search drugs"', 'aria-label="ค้นหายา"'],
   ];
   for (const [file, before, after] of cases) {
     const src = read(file);

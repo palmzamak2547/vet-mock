@@ -15,10 +15,8 @@
 .vmx-srs-status-today { text-align: right; }
 .vmx-srs-status-label {
   font-size: 14px;
-  font-family: var(--vmx-mono);
+  font-family: var(--vmx-sans);
   color: var(--clr-ink-soft);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 .vmx-srs-status-num {
   font-family: var(--vmx-display);
@@ -55,6 +53,14 @@
 .vmx-srs-stats .vmx-stat-card:nth-child(2) .vmx-stat-num { color: var(--clr-sage-text); }
 .vmx-srs-stats .vmx-stat-card:nth-child(3) .vmx-stat-num { color: var(--clr-gold-text); }
 
+/* AnkiButton (components/AnkiButton.jsx): the button, and under it what happened. */
+.vmx-anki { display: grid; justify-items: start; gap: 6px; margin: 0 0 16px; }
+.vmx-anki.is-pending { min-height: 44px; }
+.vmx-anki-go { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.vmx-anki-go img { flex: none; }
+.vmx-anki-said { margin: 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
+.vmx-anki-said:not(:has(span:not(:empty))) { display: none; }
+
 /* Pinboard: the bookmarked questions, counted apart from the pins. */
 .vmx-pin-saved {
   display: flex;
@@ -62,9 +68,91 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin-top: 16px;
   padding: 8px 12px;
   border-radius: 12px;
   background: var(--clr-surface-2);
   font-size: 14px;
 }
+
+/* A matching question on the page of answers (MatchReview in AnswerReveal.jsx): one row a pair, then why. */
+.vmx-match-review-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; font-size: 14px; }
+.vmx-match-review-filter { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--clr-ink-soft); cursor: pointer; }
+.vmx-match-review-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.vmx-match-review-row { display: flex; gap: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--clr-border); background: var(--clr-bg); }
+.vmx-match-review-row.is-wrong { border-color: var(--clr-rose); }
+.vmx-match-review-row.is-ok { opacity: .8; }
+.vmx-match-review-row .n { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-family: var(--vmx-sans); background: var(--clr-surface-2); color: var(--clr-ink-soft); }
+.vmx-match-review-row .body { flex: 1 1 auto; min-width: 0; }
+.vmx-match-review-row .left { appearance: none; border: 0; background: none; padding: 0; margin: 0; font: inherit; font-size: 14px; line-height: 1.45; color: var(--clr-ink); text-align: left; cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vmx-match-review-row .left.is-open { display: block; }
+.vmx-match-review-score { font-weight: 600; }
+.vmx-match-review-row .ans { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 4px; font-size: 14px; }
+.vmx-match-review-row .ans .ok, .vmx-match-review-row .ans .key { color: var(--clr-right-text); }
+.vmx-match-review-row .ans .you { color: var(--clr-rose-text); }
+.vmx-explain-acc { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--clr-border); font-size: 14px; line-height: 1.6; }
+.vmx-explain-acc .k { font-weight: 700; color: var(--clr-gold-text); margin-bottom: 4px; }
+.vmx-explain-acc details { border-top: 1px solid var(--clr-border); }
+.vmx-explain-acc details:first-of-type { border-top: 0; }
+.vmx-explain-acc summary { cursor: pointer; font-weight: 600; color: var(--clr-ink); padding: 11px 0; }
+.vmx-explain-acc details[open] { padding-bottom: 12px; }
+.vmx-explain-acc .missed { display: inline-block; margin-left: 8px; font-weight: 400; }
+.vmx-explain-acc details.is-missed summary { color: var(--clr-rose-text); }
+.vmx-explain-acc details > :not(summary) { color: var(--clr-ink-soft); }
+
+/* What the card is and the language it is in, on one row; a failed download says so on a row of its own. */
+.vmx-sr-card-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; gap: 4px 8px; margin-bottom: 16px; font-size: 14px; text-align: left; }
+.vmx-sr-card-head > .vmx-qtype-badge { margin: 0; }
+.vmx-sr-card-head > :is(.vmx-qtype-badge:only-child, .vmx-lang-failed) { grid-column: 1 / -1; }
+.vmx-sr-card-head > .vmx-qtype-badge:only-child { justify-self: center; }
+.vmx-sr-card-head + .vmx-thai-note { margin: -6px 0 12px; }
+
+/* A written answer on the page of answers: yours beside the key's, then the marking of it (SmartGrader.jsx). */
+.vmx-written {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 1px;
+  margin: 8px 0 16px;
+  overflow: hidden;
+  border: 1px solid var(--clr-border);
+  border-radius: 14px;
+  background: var(--clr-border);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.vmx-written > div { padding: 12px 14px; background: var(--clr-surface); white-space: pre-wrap; overflow-wrap: anywhere; }
+.vmx-written > .is-yours { background: var(--clr-surface-2); }
+.vmx-written b { display: block; margin-bottom: 2px; font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-written-rubric { margin: -4px 0 16px; font-size: 14px; line-height: 1.6; }
+.vmx-written-rubric summary { padding: 11px 0; font-weight: 600; cursor: pointer; }
+.vmx-written-rubric > div { white-space: pre-wrap; color: var(--clr-ink-soft); }
+
+.vmx-mark { display: grid; gap: 18px; font-size: 15px; line-height: 1.6; }
+.vmx-mark p { margin: 0; }
+.vmx-mark-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 8px; }
+.vmx-mark-head > span { color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-mark-facts { display: grid; gap: 6px; }
+.vmx-mark-facts q { display: block; color: var(--clr-ink-soft); }
+.vmx-mark .vmx-kw-list li { display: inline-flex; align-items: center; gap: 4px; }
+.vmx-mark-guess { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.vmx-mark-guess label { display: grid; gap: 6px; }
+.vmx-mark-guess input { width: 100%; min-height: 44px; padding: 0 14px; border: 1px solid var(--clr-border); border-radius: 12px; background: var(--clr-surface); color: var(--clr-ink); font: inherit; font-size: 16px; }
+.vmx-mark-guessed { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.vmx-mark-guessed span { color: var(--clr-ink-soft); }
+.vmx-mark-short { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: center; gap: 6px 16px; padding: 10px 0; border-top: 1px solid var(--clr-border); }
+.vmx-mark-seg { display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 14px; background: var(--clr-surface-2); }
+.vmx-mark-seg button { min-height: 44px; padding: 0 8px; border: 1px solid transparent; border-radius: 11px; background: none; color: var(--clr-ink-soft); font: inherit; font-size: 15px; cursor: pointer; }
+.vmx-mark-seg button[aria-pressed="true"] { border-color: var(--clr-sage-text); background: var(--clr-surface); color: var(--clr-sage-text); font-weight: 700; }
+.vmx-mark-group { min-width: 0; margin: 0 0 6px; padding: 0; border: 0; }
+.vmx-mark-group legend { width: 100%; padding: 10px 0 4px; border-top: 1px solid var(--clr-border); font-weight: 600; }
+.vmx-mark-group legend span { float: right; font-weight: 400; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-mark-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 44px; padding: 6px 0; cursor: pointer; }
+.vmx-mark-row input { width: 22px; height: 22px; margin: 0; accent-color: var(--clr-sage); }
+.vmx-mark-row span { text-wrap-style: balance; }
+.vmx-mark-row small { font-size: 14px; color: var(--clr-ink-soft); white-space: nowrap; }
+.vmx-mark-alert { margin-top: 8px; font-size: 14px; color: var(--clr-rose-text); }
+.vmx-mark .vmx-aigrade { margin-top: 0; }
+
+.vmx-review-tabs { margin-bottom: 20px; }
+.vmx-review-tabs .vmx-chip { min-height: 44px; gap: 6px; padding-inline: 14px; }
+.vmx-review-tabs .vmx-chip.active { font-weight: 700; }

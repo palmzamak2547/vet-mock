@@ -1,25 +1,10 @@
 import { useMemo, useCallback, useRef, useEffect, useState } from 'react';
 import { RichText } from '../lib/richtext.jsx';
 import { uiText, useShownLang } from '../lib/ui-lang.js';
+import { mulberry32, optionSeed } from '../lib/option-shuffle.js';
+import { matchLabel } from '../lib/question-language.js';
+import { langOf } from '../lib/content-lang.js';
 import { useRevealTiming, RevealTimingToggle, REVEAL_ROW, explainParagraphFor } from './AnswerReveal.jsx';
-
-const SESSION_SEED = (() => {
-  try {
-    if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
-      const b = new Uint32Array(1); crypto.getRandomValues(b); return b[0];
-    }
-  } catch {}
-  return ((Date.now() & 0xffffffff) ^ (Math.random() * 0xffffffff)) >>> 0;
-})();
-
-function mulberry32(a) {
-  return function () {
-    a |= 0; a = (a + 0x6D2B79F5) | 0;
-    let t = a; t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 function shuffledRights(q) {
   const pool = [
@@ -30,7 +15,7 @@ function shuffledRights(q) {
   const idNum = Number.isFinite(q.id)
     ? q.id
     : Array.from(String((q.subject || '') + ':' + (q.id || ''))).reduce((h, ch) => ((h * 31) + ch.charCodeAt(0)) >>> 0, 0);
-  const rand = mulberry32((idNum ^ SESSION_SEED) >>> 0);
+  const rand = mulberry32((idNum ^ optionSeed()) >>> 0);
   const a = pool.slice();
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
@@ -69,6 +54,8 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
     [bank, currentQ.id, currentQ.subject, currentQ.pairs, currentQ.distractors, currentQ.shuffle],
   );
   const letterOf = (r) => (bank ? String.fromCharCode(65 + bank.indexOf(r)) : '');
+  // An answer keeps the bank's own words as its value; what is read is in the language on screen.
+  const said = (r) => strip(matchLabel(currentQ, r));
 
   const ans = currentAnswer && typeof currentAnswer === 'object' ? currentAnswer : {};
   const getVal = (i) => (Array.isArray(ans) ? ans[i] : ans[i]) || '';
@@ -211,7 +198,7 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
       <div className="vmx-match-dnd-header">
         <div className="vmx-match-dnd-status">
           <span className="vmx-match-dnd-hint" style={{ fontSize: '15px' }}>
-            💡 <strong>เลือกคำตอบ</strong> {bank ? 'ตามตัวอักษรของรายการด้านล่างในแต่ละข้อ ตัวเลือกใช้ซ้ำได้' : 'จากเมนูตัวเลือกในแต่ละข้อ'} ({filledCount}/{totalSlots} ข้อ)
+            <strong>เลือกคำตอบ</strong> {bank ? 'ตามตัวอักษรของรายการด้านล่างในแต่ละข้อ ตัวเลือกใช้ซ้ำได้' : 'จากเมนูตัวเลือกในแต่ละข้อ'} ({filledCount}/{totalSlots} ข้อ)
           </span>
           {revealAnswer && <RevealTimingToggle mode={timing} onChange={setTiming} />}
         </div>
@@ -227,7 +214,7 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
             }}
             title={locked.size ? 'ล้างคำตอบของข้อที่ยังไม่เฉลย' : 'ล้างคำตอบทั้งหมด'}
           >
-            🗑️ ล้างทั้งหมด
+            ล้างทั้งหมด
           </button>
         )}
       </div>
@@ -235,7 +222,7 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
       {bank && (
         <ol className="vmx-match-bank" aria-label="รายการคำตอบ">
           {bank.map((r, k) => (
-            <li key={k}><span className="vmx-match-bank-letter">{String.fromCharCode(65 + k)}.</span> <RichText text={r} /></li>
+            <li key={k}><span className="vmx-match-bank-letter">{String.fromCharCode(65 + k)}.</span> <RichText text={matchLabel(currentQ, r)} /></li>
           ))}
         </ol>
       )}
@@ -251,7 +238,7 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
           const revealed = isRevealed || (locked.has(i) && isAnswered);
           // The set's explain is written organism by organism; a wrong row
           // gets the paragraph of the card it should have chosen.
-          const why = revealed && isAnswered && !isCorrect ? explainParagraphFor(currentQ.explain, pair.right) : null;
+          const why = revealed && isAnswered && !isCorrect ? explainParagraphFor(currentQ.explain, matchLabel(currentQ, pair.right)) : null;
           
           let stateClass = 'empty';
           if (revealed && isAnswered) stateClass = isCorrect ? 'correct' : 'wrong';
@@ -287,12 +274,12 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
                   translate="no"
                   aria-label={`${uiText(`จับคู่ข้อ ${i + 1}`)}: ${strip(pair.left)}`}
                 >
-                  <option value="">{uiText('— เลือกคำตอบ —')}</option>
+                  <option value="">{uiText('เลือกคำตอบ')}</option>
                   {rightPool.map((r, j) => {
                     const isUsedElsewhere = !bank && usedRights.has(r) && r !== val;
-                    const label = bank ? `${letterOf(r)}. ${strip(r)}` : strip(r);
+                    const label = bank ? `${letterOf(r)}. ${said(r)}` : said(r);
                     return (
-                      <option key={j} value={r} disabled={isUsedElsewhere} lang="th">
+                      <option key={j} value={r} disabled={isUsedElsewhere} lang={langOf(label)}>
                         {isUsedElsewhere ? `${uiText('[ใช้แล้ว]')} ${label}` : label}
                       </option>
                     );
@@ -315,7 +302,7 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
                 {revealed && !isCorrect && (
                   <div className="vmx-match-answer">
                     <span className="vmx-match-answer-label">เฉลย</span>
-                    <span className="vmx-match-answer-text" lang="th">{bank ? `${letterOf(pair.right)}. ` : ''}{strip(pair.right)}</span>
+                    <span className="vmx-match-answer-text" lang={langOf(said(pair.right))}>{bank ? `${letterOf(pair.right)}. ` : ''}{said(pair.right)}</span>
                     {why && (
                       <details className="vmx-match-why">
                         <summary>เหตุผล</summary>
@@ -343,11 +330,11 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
             return (
               <div className={`vmx-match-reveal-banner ${isAllCorrect ? 'pass' : correct > 0 ? 'partial' : 'fail'}`}>
                 <span className="vmx-match-reveal-score">
-                  {isAllCorrect ? '🎉' : correct > 0 ? '⚡' : '❌'} ได้ <strong>{correct}/{total}</strong> คู่ ({pct}%)
+                  ได้ <strong>{correct}/{total}</strong> คู่ ({pct}%)
                 </span>
                 <span className="vmx-match-reveal-msg">
                   {isAllCorrect
-                    ? 'ถูกต้องครบทุกคู่!'
+                    ? 'ถูกครบทุกคู่'
                     : 'เฉลยของคู่ที่ยังไม่ถูก แสดงไว้ใต้ช่องคำตอบของคู่นั้นแล้ว'}
                 </span>
               </div>

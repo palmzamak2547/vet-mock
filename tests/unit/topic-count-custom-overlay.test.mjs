@@ -68,10 +68,16 @@ function readCards(tree) {
     const main = findAll(card, (n) => n.props.className === 'vmx-topic-main')[0];
     const m = /^ฝึกข้อสอบ (.+?) (\d+) ข้อ/.exec(main?.props['aria-label'] || '');
     if (!m) continue;
-    const chip = findAll(card, (n) => n.props.className === 'vmx-topic-past')[0];
-    // The chip says the share; its title keeps the count (5.226).
-    const past = chip ? Number(/ข้อสอบเก่า (\d+) จาก/.exec(chip.props.title)[1]) : 0;
-    out.set(m[1], { count: Number(m[2]), past });
+    // The bar draws the share (5.365); the button's name says the count, for whoever cannot see the bar.
+    const past = Number(/, เป็นข้อสอบเก่า (\d+) ข้อ/.exec(main.props['aria-label'])?.[1] || 0);
+    const bar = findAll(card, (n) => n.props.className === 'vmx-topic-bar')[0].props.style;
+    out.set(m[1], { count: Number(m[2]), past, bar });
+  }
+  // One scale for the page: the longest bar is the topic with the most questions, and both parts agree with the words.
+  const most = Math.max(...[...out.values()].map((c) => c.count));
+  for (const [label, c] of out) {
+    assert.ok(Math.abs(c.bar['--past'] * most - c.past) < 1e-9, `${label}: the past part of the bar`);
+    assert.ok(Math.abs(c.bar['--rest'] * most - (c.count - c.past)) < 1e-9, `${label}: the rest of the bar`);
   }
   return out;
 }

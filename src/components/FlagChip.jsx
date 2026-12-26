@@ -47,7 +47,7 @@ export default function FlagChip({ flag, revealed = false }) {
         }}
         title={open ? 'ซ่อนข้อควรระวัง' : 'เฉลยข้อนี้มีข้อควรระวัง กดอ่าน'}
       >
-        <NavIcon name="flag" size={13} filled /> {CAUTION_CHIP_TEXT} {open ? '▾' : '▸'}
+        <NavIcon name="flag" size={13} filled /> {CAUTION_CHIP_TEXT} <span className="vmx-turn" aria-hidden="true" />
       </button>
 
       {open && (
@@ -55,8 +55,7 @@ export default function FlagChip({ flag, revealed = false }) {
           marginTop: 8,
           padding: '12px 14px',
           background: palette.bg,
-          borderLeft: `3px solid ${palette.border}`,
-          borderRadius: '0 8px 8px 0',
+          borderRadius: 8,
           fontSize: 14,
           lineHeight: 1.6,
           color: 'var(--clr-ink)',

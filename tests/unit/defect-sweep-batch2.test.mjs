@@ -11,7 +11,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const rule = (css, selector) => {
   const at = css.indexOf(`${selector} {`);
-  assert.ok(at >= 0, `${selector} is in styles.css`);
+  assert.ok(at >= 0, `${selector} is in the stylesheet`);
   return css.slice(at, css.indexOf('}', at));
 };
 
@@ -22,14 +22,16 @@ test('what arrives late in the header sits left of search, and the account name 
   for (const late of ['<XpChip', 'vmx-streak', 'vmx-saved-btn']) {
     assert.ok(right.indexOf(late) >= 0 && right.indexOf(late) < search, `${late} comes before the search button`);
   }
-  assert.match(read('src/components/UserMenu.jsx'), /className="vmx-usermenu-name" style=\{\{ width: 100,/);
+  assert.match(rule(read('src/styles.css'), '\n.vmx-usermenu-name'), /width: 100px;/);
   assert.match(read('src/styles.css'), /\.vmx-header-right \{ display: flex; flex: 1 1 0; justify-content: flex-end;/);
 });
 
 test('the day plan holds its place while the account and the year\'s questions arrive', () => {
   assert.match(read('src/components/NextActionCard.jsx'), /waiting \? \(/);
   assert.match(read('src/views/HomeView.jsx'), /waiting=\{planWaiting\}/);
-  assert.match(read('src/styles.css'), /\.vmx-next-actions-wait \{ min-height: \d+px;/);
+  // Held by the steps' own words, drawn and not shown: a fixed height was 21 px out on a phone and 39 px on a computer.
+  assert.match(read('src/components/NextActionCard.jsx'), /vmx-next-actions-wait[\s\S]{0,400}stepInside\([^)]*, true\)/);
+  assert.match(read('src/styles.css'), /\.vmx-next-actions-wait > :is\([^)]*\) \{ visibility: hidden; \}/);
 });
 
 test('a plan step keeps its count and "ข้อ" on one line', () => {
@@ -53,9 +55,9 @@ test('the error card writes its words in full ink', () => {
 
 test('rail rows, the account pill and the PDF tools are a finger tall', () => {
   const css = read('src/styles.css');
-  assert.match(rule(css, '.vmx-pdf-tool'), /height: var\(--touch-min\);/);
+  assert.match(rule(read('src/styles-pdf-ink.css'), '\n.vmx-pdf-tool'), /height: var\(--touch-min\);/);
   assert.match(rule(css, '  .vmx-nav-row.is-secondary'), /min-height: var\(--touch-min\);/);
-  assert.match(read('src/components/UserMenu.jsx'), /minHeight: 'var\(--touch-min\)'/);
+  assert.match(rule(css, '\n.vmx-usermenu-trigger'), /min-height: var\(--touch-min\);/);
 });
 
 test('a month name is dropped when the next follows within four weeks', () => {

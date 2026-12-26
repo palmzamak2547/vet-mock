@@ -245,6 +245,20 @@ Source: https://commons.wikimedia.org/wiki/File:ELLIOT(1875)_p179_-_Plate_XVIII.
 Licence: PD-old-70-1923.
 Cropped, printed in two colours.
 
+## connect-apps.png
+
+Denis Diderot and Jean le Rond d'Alembert (eds.); drawn by Lucotte, engraved by Robert Bénard ('Lucotte del.', 'Bénard fecit'), *Serrurerie: Brasures et clefs (keys and a key-cutting vice), plate from the Recueil de planches de l'Encyclopédie*, 1771. Bibliothèque nationale de France (Gallica scan), via Wikimedia Commons ('Encyclopedie volume 8-071').
+Source: https://commons.wikimedia.org/wiki/File:Encyclopedie_volume_8-071.png
+Licence: Public domain (Commons {{PD-old-100-1923}}).
+Cropped, printed in two colours.
+
+## tissues.png
+
+Robert Hooke (1635-1703), *Microscope and other scientific apparatus: Robert Hooke, Micrographia, Schem. I (same plate, Library of Congress scan with the book margins)*, 1665. Library of Congress, Prints and Photographs Division (LCCN 2006690465, image cph 3c10443).
+Source: https://commons.wikimedia.org/wiki/File:Microscope_and_other_scientific_apparatus_LCCN2006690465.jpg
+Licence: PD-old-100-1923; Library of Congress statement copied on the page: "No known restrictions on publication.".
+Cropped, printed in two colours.
+
 ## mochi.png, about.png
 
 Mochi is VetMock's own mascot (public/motion/poses).

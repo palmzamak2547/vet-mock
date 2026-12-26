@@ -69,7 +69,7 @@ test('the caution shows with the key only, none after it; the source waits, then
   await expect(chip).toHaveCount(0);
   await answerWithKey(page, disputed);
   // With the key: one chip in the verdict panel, below the options, with air above it.
-  await expect(caution).toHaveText(/^\s*ข้อควรระวัง ▸$/);
+  await expect(caution).toHaveText(/^\s*ข้อควรระวัง\s*$/);
   await expect(anyChip).toHaveCount(1);
   await expect(page.locator('.vmx-instant-feedback [data-flag-chip]')).toHaveCount(1);
   const options = await page.getByRole('group', { name: 'ตัวเลือกคำตอบ' }).boundingBox();
@@ -149,7 +149,7 @@ test('mid-exam the card shows no caution, no source and nothing carried over', a
 // moving between questions scrolls nothing by itself and the clock runs on.
 test.describe('in a running timed exam', () => {
   // 440, not 520: with the one-row header the folded table's header stays on
-  // screen at 520, and is then its own way back (no floating button).
+  // screen at 520, and is then its own way back.
   test.use({ viewport: { width: 390, height: 440 } });
 
   test('"ดูตาราง" brings a hidden table back into view, and the clock runs on', async ({ page }) => {
@@ -183,7 +183,7 @@ test.describe('in a running timed exam', () => {
     const startedAt = await seconds();
     const pane = page.locator('.vmx-q-passage-pane');
     const table = pane.locator('table.vmx-qtable');
-    const back = page.locator('.vmx-passage-fab');
+    const back = page.locator('.vmx-exam-actions .vmx-passage-jump');
 
     const hideScrollAndReturn = async (label) => {
       await expect(table, `${label}: the table is shown`).toBeVisible();
@@ -191,11 +191,11 @@ test.describe('in a running timed exam', () => {
       await expect(table).toHaveCount(0);
       await page.getByRole('group', { name: 'ตัวเลือกคำตอบ' }).scrollIntoViewIfNeeded();
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await expect(back, `${label}: the way back shows while the table is hidden`).toBeVisible();
+      await expect(back, `${label}: the way back shows while the table is hidden`).toContainText('ดูตาราง');
       await back.click();
       await expect(table, `${label}: the table is back`).toBeVisible();
       await expect(table, `${label}: and in view`).toBeInViewport();
-      await expect(back, `${label}: the button is gone`).toHaveCount(0);
+      await expect(back, `${label}: the button leads to the question again`).toContainText('ดูคำถาม');
     };
     await hideScrollAndReturn('smooth');
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -248,4 +248,37 @@ test.describe('true/false in forced colours', () => {
     await expect(no).toContainText('✓');
     await expect(no).not.toContainText('✗');
   });
+});
+
+// Type, subject, topic and paper over the stem. On an iPhone อายุรศาสตร์ stood at the end of the first line and สุกร
+// at the start of the second, with room for both (5.348.0): a part goes to the next line whole.
+test('a part of the line over the stem is not broken when it fits on a line of its own', async ({ page }) => {
+  await quietAnalytics(page);
+  await page.setViewportSize({ width: 390, height: 664 });
+  const swine = QB.filter((q) => q.year === 5 && q.subject === 'swine-clinic' && q.type === 'mcq' && q.topic && !q.passage && !q.img && isQuestionDeliverable(q))
+    .filter((q, i, all) => all.findIndex((o) => o.topic === q.topic) === i).slice(0, 8);
+  expect(swine.length).toBeGreaterThan(4);
+  await page.goto(`/?qset=${encodeQuizSet(swine)}`);
+  await expect(page.getByRole('group', { name: 'ตัวเลือกคำตอบ' })).toBeVisible({ timeout: 30_000 });
+  await page.evaluate(() => document.fonts.ready);
+  for (let i = 0; i < swine.length; i += 1) {
+    if (i) {
+      const before = await page.locator('.vmx-qtext').innerText();
+      await page.waitForTimeout(300); // A second move within 120 ms of the first is taken for a double tap (useExamSession.js).
+      await page.getByRole('button', { name: /ข้อถัดไป/ }).first().click();
+      await expect(page.locator('.vmx-qtext')).not.toHaveText(before);
+    }
+    const broken = await page.locator('.vmx-q-meta').evaluate((line) => [...line.children].flatMap((part) => {
+      const words = document.createRange(); words.selectNodeContents(part);
+      const lines = new Set([...words.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.bottom / 8)));
+      const one = document.createElement('span'); one.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap'; one.textContent = part.textContent; line.append(one);
+      const fits = one.getBoundingClientRect().width + 20 < line.clientWidth; one.remove();
+      return fits && lines.size > 1 ? [part.textContent] : [];
+    }));
+    expect(broken, `question ${i + 1}`).toEqual([]);
+    // A line does not open with the hairline that stands between two parts: there it is cut off with what is outside the row.
+    const bars = await page.locator('.vmx-q-meta').evaluate((line) => [...line.children].filter((part) => parseFloat(getComputedStyle(part).borderLeftWidth) > 0)
+      .map((part) => Math.round(part.getBoundingClientRect().left - line.getBoundingClientRect().left)));
+    expect(bars.filter((x) => x > -6 && x < 4), `question ${i + 1}: hairlines at ${bars}`).toEqual([]);
+  }
 });

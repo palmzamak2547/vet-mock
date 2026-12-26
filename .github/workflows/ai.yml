@@ -46,7 +46,15 @@ jobs:
     outputs:
       relevant: ${{ steps.diff.outputs.relevant }}
     steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
       - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+        with:
+          fetch-depth: 2
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
         with:
           fetch-depth: 2
       - id: diff
@@ -66,7 +74,13 @@ jobs:
       run:
         working-directory: ai
     steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
       - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
 
       - uses: actions/setup-node@v7
         with:

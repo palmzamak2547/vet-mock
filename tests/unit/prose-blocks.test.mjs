@@ -202,17 +202,20 @@ test('2200: a numbered run that ends the stem keeps the stem whole', () => {
 
 test('2103: two lists in an explanation, numbered then bulleted', () => {
   const blocks = proseBlocks(byId.get(2103).explain);
-  assert.deepEqual(types(blocks), ['para', 'list', 'para', 'list', 'para']);
+  // The heading "❌ …" over the second list is that list's own label (5.350.0), not a paragraph before it.
+  assert.deepEqual(types(blocks), ['para', 'list', 'list', 'para']);
   assert.deepEqual(blocks[1].lines.map((l) => l.parts.marker), ['1.', '2.', '3.', '4.', '5.', '6.']);
-  assert.ok(blocks[3].lines.every((l) => l.parts.marker === '•'));
+  assert.ok(blocks[2].lead, 'the second list has its label');
+  assert.ok(blocks[2].lines.every((l) => l.parts.marker === '•'));
 });
 
 test('70001: blank lines end paragraphs, and dash items are a list', () => {
   const text = byId.get(70001).explain;
   const blocks = proseBlocks(text);
-  assert.deepEqual(types(blocks), ['para', 'para', 'list', 'para']);
-  assert.equal(blocks[2].lines.length, 4);
-  assert.ok(blocks[2].lines.every((l) => l.parts.marker === '—'));
+  assert.deepEqual(types(blocks), ['para', 'list', 'para']);
+  assert.ok(blocks[1].lead, 'the list has its label');
+  assert.equal(blocks[1].lines.length, 4);
+  assert.ok(blocks[1].lines.every((l) => l.parts.marker === '—'));
   // The blank line belongs to the block before it.
   assert.ok(text.slice(blocks[0].start, blocks[0].end).endsWith('\n\n'));
 });
@@ -287,4 +290,27 @@ test('the heading is the ask only when the stem does not ask first, and words ar
   // The ask still reads as the ask.
   assert.equal(splitStem('ม้าซึม\nไข้ 39\nไม่กินอาหาร\nจงระบุ problem list').askText, 'จงระบุ problem list');
   assert.equal(splitStem('Case\nFever\nAnorexia\nList three differentials').askText, 'List three differentials');
+});
+
+// 5.350.0. About 3,300 explanations open a line with 💡 or ❌, drawn by each phone in its own colours and size.
+test('the mark a writer opened a line with is a line icon, and its character stays in the text', () => {
+  const { RichText, createElement, renderToStaticMarkup } = ui;
+  const html = renderToStaticMarkup(createElement(RichText, { text: '💡 จำไว้ว่า\n⚠️ ระวัง' }));
+  assert.equal([...html.matchAll(/class="vmx-sign"/g)].length, 2);
+  assert.equal([...html.matchAll(/<svg/g)].length, 2);
+  assert.equal(html.replace(/<[^>]+>/g, ''), '💡 จำไว้ว่า⚠️ ระวัง');
+});
+
+test('the heading "❌ ทำไมข้ออื่นไม่ใช่" is the label of what stands under it, a sentence with the same mark is not', () => {
+  const [list] = proseBlocks('❌ ทำไมข้ออื่นไม่ใช่\n- เบาหวานมีน้ำตาลในปัสสาวะ\n- ไตวายมีปัสสาวะเจือจาง');
+  assert.equal(list.type, 'list');
+  assert.equal(list.lead.text, '❌ ทำไมข้ออื่นไม่ใช่');
+  const [first, second] = proseBlocks('เหตุผล\n💡 Prevention:\nแยกลูกสุกรที่ป่วยออกจากคอก');
+  assert.equal(first.lead, undefined);
+  assert.equal(second.lead.text, '💡 Prevention:');
+  assert.ok(proseBlocks('❌ ให้ยาตัวนี้กับแมวไม่ได้ เพราะเอนไซม์ในตับไม่พอ\n- อีกข้อหนึ่ง').every((b) => !b.lead));
+});
+
+test('no explanation prints a fence of code: the card has no such block, so its backticks showed', () => {
+  assert.deepEqual(questions.filter((q) => /```/.test(`${q.q || ''}${q.explain || ''}`)).map((q) => q.id), []);
 });

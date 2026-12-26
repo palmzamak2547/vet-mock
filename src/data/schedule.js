@@ -44,7 +44,6 @@ export const EXAM_SCHEDULE = {
         'Aural hematoma & drain ~10 ข้อ',
       ],
       notes: 'สอบนอกตาราง, หลังมิดเทอมไม่มี OSCE',
-      icon: '👁️',
       color: '#4a6b4a',
       official_note: '3106417 VET SUR LAB II (Lab) (1) — ไม่มีการสอบในตารางหลัก',
     },
@@ -61,10 +60,9 @@ export const EXAM_SCHEDULE = {
       weight_pct: 40,
       content: [
         'Lab 1–15 ทั้งหมด',
-        '❌ ยกเว้น Lab 3, 4, 5 (Surgical approach)',
+        'ยกเว้น Lab 3, 4, 5 (Surgical approach)',
       ],
       notes: 'สอบนอกตาราง, Attendance 30% + OSCE 30% + Final 40%',
-      icon: '🦴',
       color: '#c26d6d',
     },
 
@@ -82,7 +80,6 @@ export const EXAM_SCHEDULE = {
       weight_pct: 35,
       content: ['CPV/CCV', 'Sporotrichosis & Cryptococcosis', 'GI protozoal enteritis', 'Rabies', 'Vaccine guidelines (WSAVA/VPAT)', 'Feline URI'],
       notes: 'Mid 60 + Final 35 + ฟรี 5, 6 อาจารย์, วิชาแรกของ exam week',
-      icon: '🐕',
       color: '#3d6b82',
     },
 
@@ -105,7 +102,6 @@ export const EXAM_SCHEDULE = {
         'Part II (15 pts) — Write 150-word summary (paraphrase required)',
       ],
       notes: 'Mid 30 + Final 30 + งาน 25 + ฟรี 5 + อื่นๆ ~10, Penalty: -1 if summary > 180 words, -2 if > 200',
-      icon: '🗣️',
       color: '#5c6b7d',
     },
 
@@ -125,10 +121,9 @@ export const EXAM_SCHEDULE = {
         'ออกคาบละ 5-7 ข้อ (โดยประมาณ), เป็นช้อย 5 ตัวเลือก',
         'วิชาซัฟเฟอร์+ยากที่สุด (ตามข้อสอบเก่า Kim 85)',
         'ต้องรู้หมดทุกข้อ ตัดช้อยยาก',
-        '⚠️ เรื่อง AI ไม่มีสอบ — ใช้เป็นแนวทางทำโปสเตอร์เฉยๆ',
+        'เรื่อง AI ไม่มีสอบ — ใช้เป็นแนวทางทำโปสเตอร์เฉยๆ',
       ],
       notes: 'Mid 40 + Final 40 + งาน 20, เรียน 14 คาบ, อ่านแบบสมองไหล',
-      icon: '🚨',
       color: '#c26d6d',
     },
 
@@ -151,7 +146,6 @@ export const EXAM_SCHEDULE = {
         'Post-graduate courses (ECZM, residency)',
       ],
       notes: 'อ.ดร.อรวีย์ + นางวัฒนา',
-      icon: '🦜',
       color: '#7d4a7d',
     },
 
@@ -173,7 +167,6 @@ export const EXAM_SCHEDULE = {
         'Pediatrics & Geriatrics — คาบ 27-28',
       ],
       notes: 'Midterm 47.5 + Final 47.5 + Attendance 5, ข้อสอบยากและเยอะมาก น่าจะได้เวลามากกว่า 2.5 ชม.',
-      icon: '🩺',
       color: '#6b5b8e',
     },
 
@@ -199,9 +192,8 @@ export const EXAM_SCHEDULE = {
       ],
       notes: 'Lecture course 3108-409, Final 40%, Lab แยกไปอยู่ Repro Lab เพราะสอบคนละรอบ',
       links: [
-        { label: '📄 ข้อสอบรวบรวมทุกกลุ่ม', url: 'https://docs.google.com/document/d/1Gt5nj7eaTdnm5s0xoQ3ZSS5RbDMTuPNdHPxGIJ0gnFc/edit?usp=drivesdk' },
+        { label: 'ข้อสอบรวบรวมทุกกลุ่ม', url: 'https://docs.google.com/document/d/1Gt5nj7eaTdnm5s0xoQ3ZSS5RbDMTuPNdHPxGIJ0gnFc/edit?usp=drivesdk' },
       ],
-      icon: '🐾',
       color: '#b88940',
     },
 
@@ -218,14 +210,13 @@ export const EXAM_SCHEDULE = {
       type: 'Mixed (3 ภาควิชา, ภาคละ 15-20 pts)',
       weight_pct: null,
       content: [
-        '✴️ ภาคศัลย์ — Rumenotomy (อ.เอกพล EA, slide 2026 ยืนยัน) + Dehorning + Penile deviation + Bovine anesthesia (Paravertebral block, Caudal epidural สาคโคซิเจียล S5-Co1) ',
-        '✴️ ภาคสัตวบาล — ชนิดอาหารหยาบ + ประเมินคุณภาพอาหารหยาบหมัก, 10 ข้อ ปรนัย',
-        '✴️ ภาคสูติฯ — วาดรูปคลอดยาก (12 dystocia presentations A-L), เตรียมดินสอ + ยางลบ ✏️',
-        '⚠️ ไม่ออก: คาบที่เรียนกับ อ.ปิยะณัฐ (ตรวจสุขภาพกีบ + แต่งกีบ + ปฏิบัติการอาหารสัตว์) — ให้คะแนนจาก assignment',
-        '📚 คลังข้อสอบ: 47 ข้อ (36 past-paper + 11 lecture/background), confidence-tagged',
+        'ภาคศัลย์ — Rumenotomy (อ.เอกพล EA, slide 2026 ยืนยัน) + Dehorning + Penile deviation + Bovine anesthesia (Paravertebral block, Caudal epidural สาคโคซิเจียล S5-Co1)',
+        'ภาคสัตวบาล — ชนิดอาหารหยาบ + ประเมินคุณภาพอาหารหยาบหมัก, 10 ข้อ ปรนัย',
+        'ภาคสูติฯ — วาดรูปคลอดยาก (12 dystocia presentations A-L), เตรียมดินสอ + ยางลบ',
+        'ไม่ออก: คาบที่เรียนกับ อ.ปิยะณัฐ (ตรวจสุขภาพกีบ + แต่งกีบ + ปฏิบัติการอาหารสัตว์) — ให้คะแนนจาก assignment',
+        'คลังข้อสอบ: 47 ข้อ (36 past-paper + 11 lecture/background), confidence-tagged',
       ],
       notes: 'ผศ.ศิริวัฒน์ ทรวดทรง (ST) + อ.ดร.รุจิกร จงสุวรรณวัฒนา (RJ, coordinator) + Surgery staff (เอกพล/ธีรวัฒน์/จินดา/เอกพจน์), 3 ภาควิชา ภาคละ 15-20 คะแนน',
-      icon: '🐂',
       color: '#5c7d4a',
     },
 
@@ -247,10 +238,9 @@ export const EXAM_SCHEDULE = {
         'L11 Biosecurity + Disease Surveillance (อ.ณทยา เจริญวิศาล, 3-level: Conceptual/Structural/Procedural, Boot/cloacal swab, Hen Housed/Day Production) — MCQ',
         'L13 Avian Drugs (Prof.นิวัตร จันทร์ศิริพรชัย, AMR 5 Rs, banned drugs Vanco/DES/CAP/Nitrofurans, Plasmodium, Knemidocoptes) — MCQ',
         'L14-15 Quality Assurance (น.สพ.เอกสิงห์ สาเรือง, Betagro, 5 ด้าน control/audit/accreditation/assess/traceability, PDCA, Five Freedoms, BQM 4 มิติ, Haugh Unit, FCR) — ถูก/ผิด ~10 ข้อ',
-        '📚 คลังข้อสอบ: 70 ข้อ Final visible (+57 ซ่อนเป็น uncertain-scope/midterm)',
+        'คลังข้อสอบ: 70 ข้อ Final visible (+57 ซ่อนเป็น uncertain-scope/midterm)',
       ],
       notes: 'Course coord อ.ดร.เกรียงวิชญ์ ลิมปวิทยากุล, Mid 52.5 + Final 45 + Class 2.5, Letter Grade A-F',
-      icon: '🐔',
       color: '#c2924a',
     },
 
@@ -268,16 +258,15 @@ export const EXAM_SCHEDULE = {
       weight_pct: null,
       content: [
         'ปรนัย, คาบละ 15 คะแนน (จำนวนข้อขึ้นกับอาจารย์)',
-        '✴️ อ.ศวิตา สันติวิภารัตน์ (Sawita, 3 คาบ GI Surgery) — คาบละ 15 ข้อ รวม 45 ข้อ ⭐ MAIN',
-        '🔪 GI Surgery (Sawita): Rumenotomy, LDA + RDA correction (R-flank omentopexy / L-flank abomasopexy), Abomasal volvulus (RAV), Cecal dilatation + dislocation (CDD), Hardware disease (TRP)',
-        '💉 Ruminant Anesthesia (อ.ภัทร์มนฉัตร บุนนาค PB, adapted from รศ.สุมิตร): Local + Regional (Auriculopalpebral, Peterson, Paravertebral, Caudal epidural, IV regional Bier block)',
-        '🌾 Metabolism & Nutrition Dashboard: DMI, CP/NDF/ADF/NE, R:C ratio + Milk Fat Depression, Particle size (Penn State 4-layer), Transition period, Subclinical Ketosis (BHBA ≥1.2 mM), NEFA, BCS, Feces Score 1-5, Locomotion Score 1-5',
-        '🐾 Hoof Health Fleet (อ.ปิยะณัฐ ประสมศรี PP, pptx confirmed): TLI framework (Timing/Location/Identification/Interpretation), RT 2x/year, Dutch 5-step trim, Footbath CuSO4 5% / Formalin 3-5%',
-        '🩺 GI Medicine (อ.ธนศักดิ์ บุญเสริม TB, slide cover ยืนยัน): GI atony, Hyper/Hypomotility, Acidosis pH<5.5, Methylene blue 3-6 min, Sediment activity 4-8 min, Gram stain rumen fluid',
-        '📚 คลังข้อสอบ: 39 visible (37 MCQ + 2 writing), 2 ข้อ tendon legacy ซ่อนเป็น uncertain-scope',
+        'อ.ศวิตา สันติวิภารัตน์ (Sawita, 3 คาบ GI Surgery) — คาบละ 15 ข้อ รวม 45 ข้อ MAIN',
+        'GI Surgery (Sawita): Rumenotomy, LDA + RDA correction (R-flank omentopexy / L-flank abomasopexy), Abomasal volvulus (RAV), Cecal dilatation + dislocation (CDD), Hardware disease (TRP)',
+        'Ruminant Anesthesia (อ.ภัทร์มนฉัตร บุนนาค PB, adapted from รศ.สุมิตร): Local + Regional (Auriculopalpebral, Peterson, Paravertebral, Caudal epidural, IV regional Bier block)',
+        'Metabolism & Nutrition Dashboard: DMI, CP/NDF/ADF/NE, R:C ratio + Milk Fat Depression, Particle size (Penn State 4-layer), Transition period, Subclinical Ketosis (BHBA ≥1.2 mM), NEFA, BCS, Feces Score 1-5, Locomotion Score 1-5',
+        'Hoof Health Fleet (อ.ปิยะณัฐ ประสมศรี PP, pptx confirmed): TLI framework (Timing/Location/Identification/Interpretation), RT 2x/year, Dutch 5-step trim, Footbath CuSO4 5% / Formalin 3-5%',
+        'GI Medicine (อ.ธนศักดิ์ บุญเสริม TB, slide cover ยืนยัน): GI atony, Hyper/Hypomotility, Acidosis pH<5.5, Methylene blue 3-6 min, Sediment activity 4-8 min, Gram stain rumen fluid',
+        'คลังข้อสอบ: 39 visible (37 MCQ + 2 writing), 2 ข้อ tendon legacy ซ่อนเป็น uncertain-scope',
       ],
       notes: 'อ.ศวิตา สันติวิภารัตน์ (45 ข้อ main) + อ.ภัทร์มนฉัตร บุนนาค + อ.ธนศักดิ์ บุญเสริม + อ.ปิยะณัฐ ประสมศรี + others',
-      icon: '🐄',
       color: '#7d5a44',
     },
   ],
@@ -458,29 +447,29 @@ export { SEMESTER } from './semester.js';
 // คือ 21 ก.ย. จึงใช้วันนั้น ส่วน 25 ก.ย. ในตารางของรายวิชาเป็นวันที่ผู้ประสานกรอกไว้ก่อน (ปิดข้อสงสัย 2026-09-19)
 EXAM_SCHEDULE.y5 = [
   // ─── สอบกลางภาค ───
-  { id: 'y5-one-health-mid', code: '3109502', subject: 'one-health', title: 'ONE HEALTH VPH — กลางภาค', date: '2026-09-21', time: '08:30-09:30', duration_min: 60, credits: 1, location: 'VET6 202/203', term: 'midterm', icon: '🌐', color: '#4a6b4a' },
-  { id: 'y5-avian-mid', code: '3107510', subject: 'avian-medicine', title: 'AVIAN MEDICINE — กลางภาค', date: '2026-09-21', time: '13:00-15:00', duration_min: 120, credits: 2, location: 'VET6 B01-03', term: 'midterm', icon: '🦅', color: '#c2924a' },
-  { id: 'y5-food-ind-mid', code: '3109501', subject: 'food-industry', title: 'FOOD IND QUAL CONT — กลางภาค', date: '2026-09-22', time: '08:30-09:30', duration_min: 60, credits: 1, location: 'VET6 807', term: 'midterm', icon: '🏭', color: '#b88940' },
-  { id: 'y5-milk-meat-mid', code: '3109503', subject: 'milk-meat-hygiene', title: 'MILK HYG MEAT INSP — กลางภาค', date: '2026-09-22', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 202/203', term: 'midterm', icon: '🥩', color: '#5c7d4a' },
-  { id: 'y5-equine-med-mid', code: '3106510', subject: 'equine-medicine', title: 'EQUINE MED SURG — กลางภาค', date: '2026-09-23', time: '08:30-11:30', duration_min: 180, credits: 3, location: 'VET6 807', term: 'midterm', icon: '🐎', color: '#7d5a44' },
-  { id: 'y5-equine-repro-mid', code: '3108515', subject: 'equine-repro', title: 'EQUINE REPROD — กลางภาค', date: '2026-09-23', time: '13:00-14:00', duration_min: 60, credits: 1, location: 'VET6 807', term: 'midterm', icon: '🐴', color: '#b88940' },
-  { id: 'y5-swine-mid', code: '3107507', subject: 'swine-clinic', title: 'SWINE MEDICINE — กลางภาค', date: '2026-09-24', time: '08:30-10:30', duration_min: 120, credits: 2, location: 'VET6 202/203', term: 'midterm', icon: '🐖', color: '#c26d6d' },
-  { id: 'y5-aqua-mid', code: '3107520', subject: 'aquatic-clinic', title: 'AQUA ANL MED — กลางภาค', date: '2026-09-24', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 202/203', term: 'midterm', icon: '🐟', color: '#3d6b82' },
-  { id: 'y5-zoonoses-mid', code: '3109504', subject: 'zoonoses', title: 'ZOONOSES — กลางภาค', date: '2026-09-25', time: '08:30-11:30', duration_min: 180, credits: 3, location: 'VET6 202/203', term: 'midterm', icon: '🦠', color: '#7d4a7d' },
+  { id: 'y5-one-health-mid', code: '3109502', subject: 'one-health', title: 'ONE HEALTH VPH — กลางภาค', date: '2026-09-21', time: '08:30-09:30', duration_min: 60, credits: 1, location: 'VET6 202/203', term: 'midterm', color: '#4a6b4a' },
+  { id: 'y5-avian-mid', code: '3107510', subject: 'avian-medicine', title: 'AVIAN MEDICINE — กลางภาค', date: '2026-09-21', time: '13:00-15:00', duration_min: 120, credits: 2, location: 'VET6 B01-03', term: 'midterm', color: '#c2924a' },
+  { id: 'y5-food-ind-mid', code: '3109501', subject: 'food-industry', title: 'FOOD IND QUAL CONT — กลางภาค', date: '2026-09-22', time: '08:30-09:30', duration_min: 60, credits: 1, location: 'VET6 807', term: 'midterm', color: '#b88940' },
+  { id: 'y5-milk-meat-mid', code: '3109503', subject: 'milk-meat-hygiene', title: 'MILK HYG MEAT INSP — กลางภาค', date: '2026-09-22', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 202/203', term: 'midterm', color: '#5c7d4a' },
+  { id: 'y5-equine-med-mid', code: '3106510', subject: 'equine-medicine', title: 'EQUINE MED SURG — กลางภาค', date: '2026-09-23', time: '08:30-11:30', duration_min: 180, credits: 3, location: 'VET6 807', term: 'midterm', color: '#7d5a44' },
+  { id: 'y5-equine-repro-mid', code: '3108515', subject: 'equine-repro', title: 'EQUINE REPROD — กลางภาค', date: '2026-09-23', time: '13:00-14:00', duration_min: 60, credits: 1, location: 'VET6 807', term: 'midterm', color: '#b88940' },
+  { id: 'y5-swine-mid', code: '3107507', subject: 'swine-clinic', title: 'SWINE MEDICINE — กลางภาค', date: '2026-09-24', time: '08:30-10:30', duration_min: 120, credits: 2, location: 'VET6 202/203', term: 'midterm', color: '#c26d6d' },
+  { id: 'y5-aqua-mid', code: '3107520', subject: 'aquatic-clinic', title: 'AQUA ANL MED — กลางภาค', date: '2026-09-24', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 202/203', term: 'midterm', color: '#3d6b82' },
+  { id: 'y5-zoonoses-mid', code: '3109504', subject: 'zoonoses', title: 'ZOONOSES — กลางภาค', date: '2026-09-25', time: '08:30-11:30', duration_min: 180, credits: 3, location: 'VET6 202/203', term: 'midterm', color: '#7d4a7d' },
 
   // ─── สอบปลายภาค สัปดาห์ที่ 1 ───
-  { id: 'y5-swine-final', code: '3107507', subject: 'swine-clinic', title: 'SWINE MEDICINE — ปลายภาค', date: '2026-11-23', time: '13:00-15:00', duration_min: 120, credits: 2, location: 'VET6 807', term: 'final', icon: '🐖', color: '#c26d6d' },
-  { id: 'y5-equine-med-final', code: '3106510', subject: 'equine-medicine', title: 'EQUINE MED SURG — ปลายภาค', date: '2026-11-24', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 202/203', term: 'final', icon: '🐎', color: '#7d5a44' },
-  { id: 'y5-one-health-final', code: '3109502', subject: 'one-health', title: 'ONE HEALTH VPH — ปลายภาค', date: '2026-11-25', time: '13:00-14:30', duration_min: 90, credits: 1, location: 'VET6 807', term: 'final', icon: '🌐', color: '#4a6b4a' },
-  { id: 'y5-zoonoses-final', code: '3109504', subject: 'zoonoses', title: 'ZOONOSES — ปลายภาค', date: '2026-11-26', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 807', term: 'final', icon: '🦠', color: '#7d4a7d' },
-  { id: 'y5-aqua-final', code: '3107520', subject: 'aquatic-clinic', title: 'AQUA ANL MED — ปลายภาค', date: '2026-11-27', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 B01-03', term: 'final', icon: '🐟', color: '#3d6b82' },
+  { id: 'y5-swine-final', code: '3107507', subject: 'swine-clinic', title: 'SWINE MEDICINE — ปลายภาค', date: '2026-11-23', time: '13:00-15:00', duration_min: 120, credits: 2, location: 'VET6 807', term: 'final', color: '#c26d6d' },
+  { id: 'y5-equine-med-final', code: '3106510', subject: 'equine-medicine', title: 'EQUINE MED SURG — ปลายภาค', date: '2026-11-24', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 202/203', term: 'final', color: '#7d5a44' },
+  { id: 'y5-one-health-final', code: '3109502', subject: 'one-health', title: 'ONE HEALTH VPH — ปลายภาค', date: '2026-11-25', time: '13:00-14:30', duration_min: 90, credits: 1, location: 'VET6 807', term: 'final', color: '#4a6b4a' },
+  { id: 'y5-zoonoses-final', code: '3109504', subject: 'zoonoses', title: 'ZOONOSES — ปลายภาค', date: '2026-11-26', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 807', term: 'final', color: '#7d4a7d' },
+  { id: 'y5-aqua-final', code: '3107520', subject: 'aquatic-clinic', title: 'AQUA ANL MED — ปลายภาค', date: '2026-11-27', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 B01-03', term: 'final', color: '#3d6b82' },
 
   // ─── สอบปลายภาค สัปดาห์ที่ 2 ───
-  { id: 'y5-milk-meat-final', code: '3109503', subject: 'milk-meat-hygiene', title: 'MILK HYG MEAT INSP — ปลายภาค', date: '2026-11-30', time: '08:30-11:30', duration_min: 180, credits: 3, location: 'VET6 807', term: 'final', icon: '🥩', color: '#5c7d4a' },
-  { id: 'y5-equine-repro-final', code: '3108515', subject: 'equine-repro', title: 'EQUINE REPROD — ปลายภาค', date: '2026-12-01', time: '08:30-10:00', duration_min: 90, credits: 1, location: 'VET6 807', term: 'final', icon: '🐴', color: '#b88940' },
-  { id: 'y5-avian-final', code: '3107510', subject: 'avian-medicine', title: 'AVIAN MEDICINE — ปลายภาค', date: '2026-12-02', time: '08:30-10:30', duration_min: 120, credits: 2, location: 'VET6 807', term: 'final', icon: '🦅', color: '#c2924a' },
-  { id: 'y5-food-ind-final', code: '3109501', subject: 'food-industry', title: 'FOOD IND QUAL CONT — ปลายภาค', date: '2026-12-03', time: '13:00-14:30', duration_min: 90, credits: 1, location: 'VET6 807', term: 'final', icon: '🏭', color: '#b88940' },
-  { id: 'y5-epid-final', code: '3107508', subject: 'epidemiology', title: 'VET EPID PREV MED — ปลายภาค', date: '2026-12-04', time: '08:30-11:30', duration_min: 180, credits: 3, location: 'VET6 807', term: 'final', icon: '📊', color: '#3d6b82' },
+  { id: 'y5-milk-meat-final', code: '3109503', subject: 'milk-meat-hygiene', title: 'MILK HYG MEAT INSP — ปลายภาค', date: '2026-11-30', time: '08:30-11:30', duration_min: 180, credits: 3, location: 'VET6 807', term: 'final', color: '#5c7d4a' },
+  { id: 'y5-equine-repro-final', code: '3108515', subject: 'equine-repro', title: 'EQUINE REPROD — ปลายภาค', date: '2026-12-01', time: '08:30-10:00', duration_min: 90, credits: 1, location: 'VET6 807', term: 'final', color: '#b88940' },
+  { id: 'y5-avian-final', code: '3107510', subject: 'avian-medicine', title: 'AVIAN MEDICINE — ปลายภาค', date: '2026-12-02', time: '08:30-10:30', duration_min: 120, credits: 2, location: 'VET6 807', term: 'final', color: '#c2924a' },
+  { id: 'y5-food-ind-final', code: '3109501', subject: 'food-industry', title: 'FOOD IND QUAL CONT — ปลายภาค', date: '2026-12-03', time: '13:00-14:30', duration_min: 90, credits: 1, location: 'VET6 807', term: 'final', color: '#b88940' },
+  { id: 'y5-epid-final', code: '3107508', subject: 'epidemiology', title: 'VET EPID PREV MED — ปลายภาค', date: '2026-12-04', time: '08:30-11:30', duration_min: 180, credits: 3, location: 'VET6 807', term: 'final', color: '#3d6b82' },
 ];
 
 
@@ -491,27 +480,27 @@ EXAM_SCHEDULE.y5 = [
 // 5500418 ENG VET PROF I มีเฉพาะสอบปลายภาค
 EXAM_SCHEDULE.y4 = [...(EXAM_SCHEDULE.y4 || []),
   // ─── สอบกลางภาค 21-25 ก.ย. 69 ───
-  { id: 'y4-com1-mid', code: '3107415', subject: 'com1', title: 'C ANI CLI SCI I — กลางภาค', date: '2026-09-21', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 702', term: 'midterm', icon: '🐕', color: '#3d6b82' },
-  { id: 'y4-juris-mid', code: '3100403', subject: 'vet-juris', title: 'JURIS ETH WELFARE — กลางภาค', date: '2026-09-22', time: '08:30-09:30', duration_min: 60, credits: 1, location: 'VET6 B01-03', term: 'midterm', icon: '⚖️', color: '#5c6b7d' },
-  { id: 'y4-imaging-mid', code: '3106413', subject: 'vet-imaging', title: 'VET IMAGING (LECT/LAB) — กลางภาค', date: '2026-09-22', time: '13:00-15:00', duration_min: 120, credits: 2, location: 'VET6 807', term: 'midterm', icon: '🩻', color: '#6b5b8e' },
-  { id: 'y4-com2-mid', code: '3106414', subject: 'com2', title: 'C ANI CLI SCI II — กลางภาค', date: '2026-09-23', time: '08:30-10:30', duration_min: 120, credits: 2, location: 'VET6 B01-03', term: 'midterm', icon: '🐩', color: '#6b5b8e' },
-  { id: 'y4-swinerepro-mid', code: '3108404', subject: 'swine-repro', title: 'SWINE REPRODUCTION — กลางภาค', date: '2026-09-24', time: '08:30-10:30', duration_min: 120, credits: 2, location: 'VET6 807', term: 'midterm', icon: '🐷', color: '#c26d6d' },
-  { id: 'y4-swineherd-mid', code: '3107408', subject: 'swine-herd', title: 'SWI HERD HLTH MGT — กลางภาค', date: '2026-09-24', time: '13:00-15:00', duration_min: 120, credits: 2, location: 'VET6 807', term: 'midterm', icon: '🐖', color: '#c2924a' },
-  { id: 'y4-herdrum-mid', code: '3107407', subject: 'herd-health-rum', title: 'HERD HLTH MGT RUM — กลางภาค', date: '2026-09-25', time: '08:30-11:30', duration_min: 180, credits: 3, location: 'VET6 702', term: 'midterm', icon: '🐂', color: '#7d5a44' },
-  { id: 'y4-foodsafety-mid', code: '3109401', subject: 'food-safety-y4', title: 'FOOD SAFETY — กลางภาค', date: '2026-09-25', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 702', term: 'midterm', icon: '🥩', color: '#5c7d4a' },
+  { id: 'y4-com1-mid', code: '3107415', subject: 'com1', title: 'C ANI CLI SCI I — กลางภาค', date: '2026-09-21', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 702', term: 'midterm', color: '#3d6b82' },
+  { id: 'y4-juris-mid', code: '3100403', subject: 'vet-juris', title: 'JURIS ETH WELFARE — กลางภาค', date: '2026-09-22', time: '08:30-09:30', duration_min: 60, credits: 1, location: 'VET6 B01-03', term: 'midterm', color: '#5c6b7d' },
+  { id: 'y4-imaging-mid', code: '3106413', subject: 'vet-imaging', title: 'VET IMAGING (LECT/LAB) — กลางภาค', date: '2026-09-22', time: '13:00-15:00', duration_min: 120, credits: 2, location: 'VET6 807', term: 'midterm', color: '#6b5b8e' },
+  { id: 'y4-com2-mid', code: '3106414', subject: 'com2', title: 'C ANI CLI SCI II — กลางภาค', date: '2026-09-23', time: '08:30-10:30', duration_min: 120, credits: 2, location: 'VET6 B01-03', term: 'midterm', color: '#6b5b8e' },
+  { id: 'y4-swinerepro-mid', code: '3108404', subject: 'swine-repro', title: 'SWINE REPRODUCTION — กลางภาค', date: '2026-09-24', time: '08:30-10:30', duration_min: 120, credits: 2, location: 'VET6 807', term: 'midterm', color: '#c26d6d' },
+  { id: 'y4-swineherd-mid', code: '3107408', subject: 'swine-herd', title: 'SWI HERD HLTH MGT — กลางภาค', date: '2026-09-24', time: '13:00-15:00', duration_min: 120, credits: 2, location: 'VET6 807', term: 'midterm', color: '#c2924a' },
+  { id: 'y4-herdrum-mid', code: '3107407', subject: 'herd-health-rum', title: 'HERD HLTH MGT RUM — กลางภาค', date: '2026-09-25', time: '08:30-11:30', duration_min: 180, credits: 3, location: 'VET6 702', term: 'midterm', color: '#7d5a44' },
+  { id: 'y4-foodsafety-mid', code: '3109401', subject: 'food-safety-y4', title: 'FOOD SAFETY — กลางภาค', date: '2026-09-25', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 702', term: 'midterm', color: '#5c7d4a' },
 
   // ─── สอบปลายภาค สัปดาห์ที่ 1 (23-27 พ.ย. 69) ───
-  { id: 'y4-herdrum-final', code: '3107407', subject: 'herd-health-rum', title: 'HERD HLTH MGT RUM — ปลายภาค', date: '2026-11-23', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 B01-03', term: 'final', icon: '🐂', color: '#7d5a44' },
-  { id: 'y4-engprof-final', code: '5500418', subject: 'engprof1', title: 'ENG VET PROF I — ปลายภาค', date: '2026-11-24', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 807', term: 'final', icon: '🗣️', color: '#5c6b7d' },
-  { id: 'y4-imaging-final', code: '3106413', subject: 'vet-imaging', title: 'VET IMAGING (LECT/LAB) — ปลายภาค', date: '2026-11-25', time: '08:30-10:30', duration_min: 120, credits: 2, location: 'VET6 807', term: 'final', icon: '🩻', color: '#6b5b8e' },
-  { id: 'y4-foodsafety-final', code: '3109401', subject: 'food-safety-y4', title: 'FOOD SAFETY — ปลายภาค', date: '2026-11-26', time: '08:30-11:30', duration_min: 180, credits: 3, location: 'VET6 807', term: 'final', icon: '🥩', color: '#5c7d4a' },
-  { id: 'y4-swineherd-final', code: '3107408', subject: 'swine-herd', title: 'SWI HERD HLTH MGT — ปลายภาค', date: '2026-11-27', time: '08:30-10:30', duration_min: 120, credits: 2, location: 'VET6 807', term: 'final', icon: '🐖', color: '#c2924a' },
+  { id: 'y4-herdrum-final', code: '3107407', subject: 'herd-health-rum', title: 'HERD HLTH MGT RUM — ปลายภาค', date: '2026-11-23', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 B01-03', term: 'final', color: '#7d5a44' },
+  { id: 'y4-engprof-final', code: '5500418', subject: 'engprof1', title: 'ENG VET PROF I — ปลายภาค', date: '2026-11-24', time: '13:00-16:00', duration_min: 180, credits: 3, location: 'VET6 807', term: 'final', color: '#5c6b7d' },
+  { id: 'y4-imaging-final', code: '3106413', subject: 'vet-imaging', title: 'VET IMAGING (LECT/LAB) — ปลายภาค', date: '2026-11-25', time: '08:30-10:30', duration_min: 120, credits: 2, location: 'VET6 807', term: 'final', color: '#6b5b8e' },
+  { id: 'y4-foodsafety-final', code: '3109401', subject: 'food-safety-y4', title: 'FOOD SAFETY — ปลายภาค', date: '2026-11-26', time: '08:30-11:30', duration_min: 180, credits: 3, location: 'VET6 807', term: 'final', color: '#5c7d4a' },
+  { id: 'y4-swineherd-final', code: '3107408', subject: 'swine-herd', title: 'SWI HERD HLTH MGT — ปลายภาค', date: '2026-11-27', time: '08:30-10:30', duration_min: 120, credits: 2, location: 'VET6 807', term: 'final', color: '#c2924a' },
 
   // ─── สอบปลายภาค สัปดาห์ที่ 2 (30 พ.ย. - 4 ธ.ค. 69) ───
-  { id: 'y4-swinerepro-final', code: '3108404', subject: 'swine-repro', title: 'SWINE REPRODUCTION — ปลายภาค', date: '2026-11-30', time: '08:30-11:30', duration_min: 180, credits: 2, location: 'VET6 B01-03', term: 'final', icon: '🐷', color: '#c26d6d' },
-  { id: 'y4-juris-final', code: '3100403', subject: 'vet-juris', title: 'JURIS ETH WELFARE — ปลายภาค', date: '2026-12-01', time: '08:30-10:00', duration_min: 90, credits: 1, location: 'VET6 B01-03', term: 'final', icon: '⚖️', color: '#5c6b7d' },
-  { id: 'y4-com1-final', code: '3107415', subject: 'com1', title: 'C ANI CLI SCI I — ปลายภาค', date: '2026-12-02', time: '08:30-11:30', duration_min: 180, credits: 3, location: 'VET6 B01-03', term: 'final', icon: '🐕', color: '#3d6b82' },
-  { id: 'y4-com2-final', code: '3106414', subject: 'com2', title: 'C ANI CLI SCI II — ปลายภาค', date: '2026-12-03', time: '08:30-10:30', duration_min: 120, credits: 2, location: 'VET6 B01-03', term: 'final', icon: '🐩', color: '#6b5b8e' },
+  { id: 'y4-swinerepro-final', code: '3108404', subject: 'swine-repro', title: 'SWINE REPRODUCTION — ปลายภาค', date: '2026-11-30', time: '08:30-11:30', duration_min: 180, credits: 2, location: 'VET6 B01-03', term: 'final', color: '#c26d6d' },
+  { id: 'y4-juris-final', code: '3100403', subject: 'vet-juris', title: 'JURIS ETH WELFARE — ปลายภาค', date: '2026-12-01', time: '08:30-10:00', duration_min: 90, credits: 1, location: 'VET6 B01-03', term: 'final', color: '#5c6b7d' },
+  { id: 'y4-com1-final', code: '3107415', subject: 'com1', title: 'C ANI CLI SCI I — ปลายภาค', date: '2026-12-02', time: '08:30-11:30', duration_min: 180, credits: 3, location: 'VET6 B01-03', term: 'final', color: '#3d6b82' },
+  { id: 'y4-com2-final', code: '3106414', subject: 'com2', title: 'C ANI CLI SCI II — ปลายภาค', date: '2026-12-03', time: '08:30-10:30', duration_min: 120, credits: 2, location: 'VET6 B01-03', term: 'final', color: '#6b5b8e' },
 ];
 
 /** ทะเบียนกลุ่มรายวิชา — ลงทะเบียนทั้งชุดด้วยรหัสกลุ่มเดียว

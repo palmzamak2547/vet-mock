@@ -11,8 +11,8 @@
 // segment-to-limb-pattern table above the localisation case. Q27's nerve
 // diagram labelled both muscles the radial nerve runs between.
 //
-// Each now shows a figure without its own answer, or (822, whose diagram
-// is the triad itself) carries it as explainImage for after the reveal.
+// Each now shows a figure without its own answer, or carries the figure that
+// explains the key as explainImage, for after the reveal.
 // ============================================================
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -62,8 +62,24 @@ test('the teaching figures are kept, not thrown away', () => {
   }
   const cushing = find('com3', 822);
   assert.equal(cushing.image, undefined, 'the triad is not drawn above the options');
-  assert.match(decodeURIComponent(cushing.explainImage), /Bradycardia/, 'the triad diagram is kept for after the reveal');
+  assert.equal(cushing.explainImage, '/figures/questions/q822.webp', 'the triad is drawn after the reveal');
   assert.ok([...String(cushing.explainImageAlt || '')].length >= 20);
+});
+
+// The first figures of the bank were sketched as SVG text inside the question file: circles for blood cells, a
+// bar for the spinal cord, words of 10 px on a phone. Real pictures and drawn figures took their place.
+test('no question carries a figure sketched inside the bank', () => {
+  const sketched = LIVE.filter((q) => ['image', 'explainImage'].some((field) => /^data:/.test(String(q[field] || ''))));
+  assert.deepEqual(sketched.map((q) => `${q.subject}:${q.id}`), []);
+});
+
+test('a figure under an explanation is described, and the explanation reads whole without it', () => {
+  const told = LIVE.filter((q) => q.explainImage);
+  assert.ok(told.length >= 15);
+  for (const q of told) {
+    assert.ok([...String(q.explainImageAlt || '')].length >= 20, `${q.subject}:${q.id} describes its figure`);
+    assert.ok([...String(q.explain || '')].length >= 40, `${q.subject}:${q.id} explains the key in words too`);
+  }
 });
 
 test('no inline SVG figure prints its question\'s whole key', () => {

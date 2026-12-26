@@ -122,7 +122,7 @@ const COMPOUNDS = new RegExp([
   'ผลข้างเคียง', 'ภาวะแทรกซ้อน', 'ภูมิคุ้มกัน', 'เชื้อโรค', 'ตัวอย่าง', 'ข้อบ่งใช้', 'ข้อห้ามใช้', 'ตั้งท้อง', 'ตั้งครรภ์',
   'รังไข่', 'น้ำเชื้อ', 'สัตว์ปีก', 'สัตว์เลี้ยง', 'สัตว์น้ำ', 'สัตว์ป่า', 'กล้องจุลทรรศน์',
   // App labels that wrap on a phone tile: one word each to a Thai reader.
-  'บทเรียน', 'ย้อนหลัง', 'ตารางเรียน',
+  'บทเรียน', 'ย้อนหลัง', 'ตารางเรียน', 'คืบหน้า',
 ].sort((a, b) => b.length - a.length).join('|'), 'gu');
 function keepCompounds(units) {
   const text = units.join('');

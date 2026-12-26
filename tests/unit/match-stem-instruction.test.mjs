@@ -48,10 +48,10 @@ test('the card shows the 26 without the drag clause, and the voice and the answe
   assert.equal(displayStem({ type: 'mcq', q: 'ข้อใด (ลากการ์ดขวาไปวาง)' }), 'ข้อใด (ลากการ์ดขวาไปวาง)');
   assert.equal(displayStem({ type: 'match', q: 'จับคู่ (ลากเส้น)' }), 'จับคู่ (ลากเส้น)');
   const card = readFileSync(new URL('../../src/components/Question.jsx', import.meta.url), 'utf8');
-  assert.match(card, /const stemShown = english\?\.q \|\| shownStem;/, 'the card draws the displayed stem (or its English version, 5.223.0)');
+  assert.match(card, /const shownStem = displayStem\(currentQ\);/, 'the card draws the displayed stem, in the language of the question it is given');
   // A long stem is cut into its body and its ask from that same text (5.236.0); every other stem draws it whole.
-  assert.match(card, /splitStem\(stemShown\)/);
-  assert.match(card, /<TermLinkedRichText text=\{stemShown\}/);
+  assert.match(card, /splitStem\(shownStem\)/);
+  assert.match(card, /<TermLinkedRichText text=\{shownStem\}/);
   // The spaced-review card numbers a fill-in stem's gaps, on top of the displayed stem.
   for (const [file, call] of [['src/views/ReviewView.jsx', 'displayStem(q)'], ['src/views/SRSessionView.jsx', 'frontStem(currentQ)']]) {
     const src = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');

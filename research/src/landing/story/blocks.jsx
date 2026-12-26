@@ -160,9 +160,10 @@ export function Panel2({ reg }) {
       <table className="rs-l-table">
         <thead>
           <tr>
+            {/* A long name may break after its underscore: five columns stand in a 320 px phone. */}
             {CLEAN_HEADERS.map((h) => (
               <th key={h} scope="col" className="rs-mono">
-                {h}
+                {h.split('_').map((part, i) => (i ? [<wbr key={i} />, part] : `${part}${h.includes('_') ? '_' : ''}`))}
               </th>
             ))}
           </tr>

@@ -49,9 +49,11 @@ test('every runtime dependency is imported by code the app, the API or a script 
   const used = new Set();
   for (const f of files) {
     for (const spec of specsOf(readFileSync(f, 'utf8'))) {
-      if (spec.startsWith('.') || spec.startsWith('/') || spec.startsWith('node:')) continue;
-      const parts = spec.split('/');
-      used.add(spec.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]);
+      // A file its package does not export is reached through node_modules (src/lib/film/film-worker.js).
+      const inside = spec.match(/(?:^|\/)node_modules\/(.+)/)?.[1];
+      if (!inside && (spec.startsWith('.') || spec.startsWith('/') || spec.startsWith('node:'))) continue;
+      const parts = (inside || spec).split('/');
+      used.add(parts[0].startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]);
     }
   }
   const unused = Object.keys(pkg.dependencies || {}).filter((name) => !used.has(name));

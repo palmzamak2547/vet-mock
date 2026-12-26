@@ -25,22 +25,11 @@ test('landing chrome uses the canonical icon component instead of interface emoj
 });
 
 test('quest action controls keep tactile classes and the 44px touch floor', () => {
-  const claimStart = quests.indexOf('{claimable && (');
-  const actionStart = quests.indexOf('{!claimable && action && (');
-  const claimedStart = quests.indexOf('{quest.claimed && (');
-  assert.ok(claimStart >= 0 && actionStart > claimStart && claimedStart > actionStart);
-
-  const claimBlock = quests.slice(claimStart, actionStart);
-  const actionBlock = quests.slice(actionStart, claimedStart);
-  assert.equal((claimBlock.match(/\bclassName=/g) || []).length, 1);
-  assert.match(claimBlock, /className="vmx-press vmx-pop-in"/);
-  assert.doesNotMatch(claimBlock, /all:\s*['"]unset/);
-  assert.match(actionBlock, /className="vmx-press"/);
-  assert.match(actionBlock, /minHeight:\s*44/);
-  assert.doesNotMatch(actionBlock, /all:\s*['"]unset|▶️|🎁/);
-  assert.doesNotMatch(quests, /all:\s*['"]unset|minHeight:\s*40|▶️|🎁|linear-gradient/);
-  // Token-first since the hex-budget ratchet: the label rides the
-  // sage-on token with no stale hex fallback to fire wrong.
-  assert.equal((quests.match(/color:\s*['"]var\(--clr-sage-on\)['"]/g) || []).length, 3);
-  assert.doesNotMatch(quests, /#[0-9a-fA-F]{3,6}/);
+  const buttons = quests.match(/<button\b[^]*?>/g).map((b) => b.replace(/=>/g, ''));
+  assert.equal(buttons.length, 3, 'take a reward, start a task, take the bonus');
+  // vmx-btn is 44 px tall in styles.css; the width is held by tests/e2e/home-glance.spec.js.
+  for (const b of buttons) assert.match(b, /vmx-btn[^]*vmx-press/);
+  assert.doesNotMatch(quests, /style=|all:\s*['"]unset|linear-gradient|#[0-9a-fA-F]{3,6}\b/);
+  // A picture is a line icon, never an emoji (until 5.357.0 each task led with one).
+  assert.doesNotMatch(quests, /\p{Extended_Pictographic}/u);
 });

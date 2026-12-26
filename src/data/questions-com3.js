@@ -23,14 +23,6 @@
 //   flag        — { note, sources, severity } guideline conflict
 // ============================================================
 
-import {
-  IMG_SPINAL_LOCALIZATION,
-  IMG_FRANKEL,
-  IMG_MGCS_PROGNOSIS,
-  IMG_MGCS_CATEGORIES,
-  IMG_CUSHING_REFLEX,
-} from './images-com.js';
-
 export const QB_COM3 = [
   // ═══════════════════════════════════════════════════════════
   // TRIAGE — Aj. Chutirat Torsahakul
@@ -525,6 +517,10 @@ export const QB_COM3 = [
       { left: 'L4-S3 (lumbosacral intumescence)', right: 'ขาหน้าปกติ + LMN ขาหลัง' },
     ],
     explain: 'Localize ตาม intumescence: ขาหน้าใช้ C6-T2, ขาหลังใช้ L4-S3\nUMN ขาหลังจาก lesion เหนือ L4',
+    explainImage: '/figures/questions/q890.webp',
+    explainImageAlt: 'โครงกระดูกสุนัขสี่ตัวแยกตามช่วงไขสันหลัง: C1-C5 เป็น UMN ทั้งขาหน้าและขาหลัง, C6-T2 ขาหน้าเป็น LMN ขาหลังเป็น UMN, T3-L3 ขาหน้าปกติ ขาหลังเป็น UMN, L4-S3 ขาหน้าปกติ ขาหลังเป็น LMN',
+    explainImageCaption: 'สีฟ้าคือขาที่พบ UMN signs สีแดงคือขาที่พบ LMN signs สีกระดูกคือขาที่ปกติ',
+    explainImageCredit: 'โครงกระดูก: Heiko Stark, FSU Jena, DogModel (MIT)',
     verified: 'neuro_localised 1 hr.pdf + master' },
 
   // ═══════════════════════════════════════════════════════════
@@ -672,8 +668,9 @@ export const QB_COM3 = [
     q: 'Modified Glasgow Coma Scale (MGCS) ในสัตว์ คะแนน 3-8 หมายถึง',
     options: ['Grave prognosis', 'Mild head trauma', 'Normal', 'Excellent prognosis'],
     answer: 0, explain: 'MGCS 3-8 = grave\n9-14 = guarded\n15-18 = good\nใช้ประเมิน prognosis ใน head trauma\n\n❌ ทำไมข้ออื่นผิด\n— Mild head trauma / Normal / Excellent = score สูงกว่า (9-18)\n\n💡 severe coma',
-    image: IMG_MGCS_CATEGORIES,
-    imageAlt: 'แผนภาพรายการสามหมวดที่ Modified Glasgow Coma Scale ใช้ประเมิน แต่ละหมวดให้คะแนน 1 ถึง 6 รวมได้ 3 ถึง 18',
+    explainImage: '/figures/questions/q821.webp',
+    explainImageAlt: 'Modified Glasgow Coma Scale ให้คะแนน motor activity, brainstem reflexes และ level of consciousness หมวดละ 1 ถึง 6 รวมได้ 3 ถึง 18 โดย 3-8 คือ Grave, 9-14 คือ Guarded และ 15-18 คือ Good',
+    explainImageCaption: 'ให้คะแนนทีละหมวดแล้วรวมกัน คะแนนยิ่งต่ำ prognosis ยิ่งแย่',
     verified: 'neuroER 1 hr.pdf + master' },
 
   { id: 822, subject: 'com3', topic: 'neuro-er', year: 4, source: 'neuroER 1 hr.pdf',
@@ -681,8 +678,9 @@ export const QB_COM3 = [
     q: 'Cushing reflex (ในกรณี ICP สูง) ประกอบด้วย',
     options: ['Fever + cough + tachypnea', 'Bradycardia + hypertension + irregular RR', 'Vital signs ปกติทุกอย่าง', 'Tachycardia + hypotension + tachypnea'],
     answer: 1, explain: 'Cushing reflex (Cushing\'s triad) = bradycardia + ↑ BP (hypertension) + irregular respiration\nเป็น late sign ของ ↑ ICP → brain herniation imminent\n\n❌ ทำไมข้ออื่นผิด\n— Fever + cough = infection\n— Normal vitals = ผิด ICP สูง\n— Tachy + hypotension = shock (ตรงข้าม)\n\n💡 terminal sign',
-    explainImage: IMG_CUSHING_REFLEX,
-    explainImageAlt: 'แผนภาพวงกลมสามวงแสดงองค์ประกอบของ Cushing\'s reflex เมื่อความดันในกะโหลกสูง พร้อมหมายเหตุการจัดการเบื้องต้นด้านล่าง',
+    explainImage: '/figures/questions/q822.webp',
+    explainImageAlt: 'เส้นสัญญาณชีพสามเส้นของ Cushing reflex: ความดันเลือดสูงขึ้น หัวใจเต้นช้าลง และหายใจไม่สม่ำเสมอ',
+    explainImageCaption: 'เส้นวาดเพื่อบอกทิศทางของสัญญาณชีพ ไม่ใช่ค่าที่วัดจากสัตว์ป่วย',
     verified: 'neuroER 1 hr.pdf' },
 
   { id: 823, subject: 'com3', topic: 'neuro-er', year: 4, source: 'neuroER 1 hr.pdf',
@@ -1068,8 +1066,9 @@ export const QB_COM3 = [
     q: 'Modified Glasgow Coma Scale (MGCS) ประเมินอะไร',
     options: ['Visual function อย่างเดียว (PLR ขนาดรูม่านตา)', '3 หมวด: motor + brainstem reflex + LOC', 'ระดับความเจ็บปวดอย่างเดียว (NRS 0-10)', 'Heart rate และ blood pressure เป็นหลัก'],
     answer: 1, explain: 'MGCS 3 categories: motor activity (tone, gait, posture) + brainstem reflex (PLR, oculocephalic) + level of consciousness\neach 1-6 = total 3-18\n3-8 grave\n9-14 guarded\n15-18 good\n\n❌ ทำไมข้ออื่นผิด\n— Visual only / Pain only / HR+BP = ไม่ใช่ MGCS components\n\n💡 each scored 1-6, total 3-18',
-    image: IMG_MGCS_PROGNOSIS,
-    imageAlt: 'แผนภาพสเกลคะแนน Modified Glasgow Coma Scale ตั้งแต่ 3 ถึง 18 แบ่งเป็นสามช่วงสีพร้อมป้ายระดับ prognosis ของแต่ละช่วง',
+    explainImage: '/figures/questions/q821.webp',
+    explainImageAlt: 'Modified Glasgow Coma Scale ให้คะแนน motor activity, brainstem reflexes และ level of consciousness หมวดละ 1 ถึง 6 รวมได้ 3 ถึง 18 โดย 3-8 คือ Grave, 9-14 คือ Guarded และ 15-18 คือ Good',
+    explainImageCaption: 'ให้คะแนนทีละหมวดแล้วรวมกัน คะแนนยิ่งต่ำ prognosis ยิ่งแย่',
     verified: 'neuroER 1 hr.pdf' },
 
   // ─── AI in Vet Learning (NEW topic — 8 questions) ────────────
@@ -1192,8 +1191,10 @@ export const QB_COM3 = [
     q: 'สุนัข Labrador Retriever 5 ปี มา ER ด้วย acute weakness 4 ขา\nNeuro exam: ขาหน้า biceps + triceps reflex hyperreflexive (withdrawal intact), ขาหลัง patellar reflex hyperreflexive (withdrawal intact), cranial nerves ปกติ, mentation alert\nLesion location อยู่ที่ไหน',
     options: ['C6-T2 (LMN ขาหน้า + UMN ขาหลัง)', 'T3-L3 (ขาหน้าปกติ + UMN ขาหลัง)', 'L4-S3 (LMN ขาหลังเท่านั้น)', 'C1-C5 (UMN ทั้ง 4 ขา)'],
     answer: 3, explain: 'Hyperreflexive ทั้งขาหน้า + ขาหลัง = UMN 4 ขา = lesion above C6 = C1-C5\n(ขาหน้าใช้ biceps/triceps reflex, ขาหลังใช้ patellar reflex — ตรวจคนละกลุ่มกล้ามเนื้อ)\nถ้า LMN ขาหน้า (hyporeflexia biceps/triceps) → C6-T2\nalert mentation = ไม่ใช่ forebrain\n\n❌ ทำไมข้ออื่นผิด\n— C6-T2 = ต้องมี LMN ขาหน้า (hyporeflexia biceps/triceps) ขัดกับ case\n— T3-L3 = ขาหน้าปกติทั้งหมดขัดกับ hyperreflexia\n— L4-S3 = ขาหลัง LMN เท่านั้น (ขาหน้าปกติ)',
-    image: IMG_SPINAL_LOCALIZATION,
-    imageAlt: 'แผนภาพไขสันหลังแบ่งเป็นสี่ช่วง C1-C5, C6-T2, T3-L3 และ L4-S3 เรียงจากหัวไปท้าย',
+    explainImage: '/figures/questions/q890.webp',
+    explainImageAlt: 'โครงกระดูกสุนัขสี่ตัวแยกตามช่วงไขสันหลัง: C1-C5 เป็น UMN ทั้งขาหน้าและขาหลัง, C6-T2 ขาหน้าเป็น LMN ขาหลังเป็น UMN, T3-L3 ขาหน้าปกติ ขาหลังเป็น UMN, L4-S3 ขาหน้าปกติ ขาหลังเป็น LMN',
+    explainImageCaption: 'สีฟ้าคือขาที่พบ UMN signs สีแดงคือขาที่พบ LMN signs สีกระดูกคือขาที่ปกติ',
+    explainImageCredit: 'โครงกระดูก: Heiko Stark, FSU Jena, DogModel (MIT)',
     verified: 'neuro_exam 1 hr.pdf + neuro_localised 1 hr.pdf' },
 
   { id: 891, subject: 'com3', topic: 'spinal', year: 4, source: 'Spinal disorder',
@@ -1630,6 +1631,9 @@ export const QB_COM3 = [
       'Hypotension + tachycardia + increased ICP (hypovolemia mimic)',
     ],
     answer: 3, explain: 'Cushing reflex (triad) = brain stem reflex ตอบ critically high ICP:\n1. Hypertension ↑ — สมอง vasoconstrict ส่ง catecholamine surge เพื่อ maintain cerebral perfusion (CPP = MAP - ICP)\n2. Bradycardia ↓ HR — vagal-mediated reflex จาก HTN baroreceptor\n3. Irregular respiration (apneustic, Cheyne-Stokes)\n\n→ จะนำสู่ herniation ถ้าไม่ลด ICP (mannitol, hyperventilate, head elevation 30°)\n\n💡 จำ "HTN + brady = high ICP, ลดด่วน"',
+    explainImage: '/figures/questions/q822.webp',
+    explainImageAlt: 'เส้นสัญญาณชีพสามเส้นของ Cushing reflex: ความดันเลือดสูงขึ้น หัวใจเต้นช้าลง และหายใจไม่สม่ำเสมอ',
+    explainImageCaption: 'เส้นวาดเพื่อบอกทิศทางของสัญญาณชีพ ไม่ใช่ค่าที่วัดจากสัตว์ป่วย',
     verified: 'neuroER 1 hr.pdf, DC3final 86' },
 
   // ─── Phase 2 from DC3final 86 (Q22-Q85 range, picked for clarity) ───
@@ -2321,6 +2325,9 @@ export const QB_COM3 = [
       'Hypotension + tachycardia + increased ICP (Cushing pattern ตรงข้าม)',
     ],
     answer: 2, explain: 'Cushing\'s triad = late sign of severe ↑ ICP / impending herniation:\n\n1. Hypertension (systolic ↑) — sympathetic surge ตอบสนอง brain ischemia\n2. Bradycardia (HR ↓) — baroreflex จาก hypertension activate vagus\n3. Irregular respiration / Cheyne-Stokes — brainstem compression\n\n✓ Pathophys:\n• ↑ ICP → ↓ cerebral perfusion pressure (CPP = MAP - ICP)\n• Brain ischemia → sympathetic ↑ BP เพื่อ maintain CPP\n• ↑ BP → baroreflex → bradycardia\n• Brainstem compression → irregular respiration\n\n💡 Cushing = ใกล้ herniation → emergency:\n• Hyperventilate (PaCO2 30-35)\n• Mannitol 0.5-1 g/kg IV\n• Head elevation 30°\n• Avoid hypoxia/hypotension',
+    explainImage: '/figures/questions/q822.webp',
+    explainImageAlt: 'เส้นสัญญาณชีพสามเส้นของ Cushing reflex: ความดันเลือดสูงขึ้น หัวใจเต้นช้าลง และหายใจไม่สม่ำเสมอ',
+    explainImageCaption: 'เส้นวาดเพื่อบอกทิศทางของสัญญาณชีพ ไม่ใช่ค่าที่วัดจากสัตว์ป่วย',
     verified: 'TBI 1 hr.pdf, COM III Final 86' },
 
   { id: 1383, subject: 'com3', topic: 'neuro-er', year: 4, source: 'COM III Final 86',
@@ -2463,6 +2470,10 @@ export const QB_COM3 = [
     q: 'สุนัข 4 ขา UMN reflex ทั้งหมด (hyperreflexive), postural reactions ผิดปกติ 4 ขา, cranial nerves ปกติ, mentation alert\nLesion อยู่ที่ spinal segment ใด',
     options: ['C1-C5', 'C6-T2', 'T3-L3', 'L4-S3'],
     answer: 0, explain: 'C1-C5 lesion → UMN ทั้ง 4 ขา (เพราะ tract ลงต่ำกว่ายังไม่ถึง intumescence)\n\n✗ ทำไมข้ออื่นผิด:\n— C6-T2 = LMN ขาหน้า + UMN ขาหลัง (intumescence)\n— T3-L3 = ขาหน้าปกติ + UMN ขาหลัง\n— L4-S3 = ขาหน้าปกติ + LMN ขาหลัง',
+    explainImage: '/figures/questions/q890.webp',
+    explainImageAlt: 'โครงกระดูกสุนัขสี่ตัวแยกตามช่วงไขสันหลัง: C1-C5 เป็น UMN ทั้งขาหน้าและขาหลัง, C6-T2 ขาหน้าเป็น LMN ขาหลังเป็น UMN, T3-L3 ขาหน้าปกติ ขาหลังเป็น UMN, L4-S3 ขาหน้าปกติ ขาหลังเป็น LMN',
+    explainImageCaption: 'สีฟ้าคือขาที่พบ UMN signs สีแดงคือขาที่พบ LMN signs สีกระดูกคือขาที่ปกติ',
+    explainImageCredit: 'โครงกระดูก: Heiko Stark, FSU Jena, DogModel (MIT)',
     verified: 'TJ86 p.2 § Spinal cord segments + neuro_localised 1 hr.pdf' },
 
   { id: 1394, subject: 'com3', topic: 'ataxia-tremor', year: 4, source: 'COM 3 final TJ86.pdf',

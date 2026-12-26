@@ -18,11 +18,23 @@ registerHooks({
     return nextLoad(url, context);
   },
 });
-const { default: YearSelectView } = await import('../../src/views/YearSelectView.jsx');
+const { default: YearSelectView, yearHolds } = await import('../../src/views/YearSelectView.jsx');
+const { YEARS } = await import('../../src/data/curriculum.js');
 
-test('the count of other years is drawn at full strength, not faded below a readable contrast', () => {
+test('every year is on the list with what it holds, and only the current one is marked', () => {
   const html = renderToStaticMarkup(createElement(YearSelectView, { selectedYear: 5, goHome() {}, setSelectedYear() {}, setSelectedPhase() {}, setView() {} }));
-  const count = html.match(/<span style="([^"]*)">\d+ ปี, กำลังเตรียมเนื้อหา<\/span>/);
-  assert.ok(count, 'the count of other years is drawn');
-  assert.doesNotMatch(count[1], /opacity/);
+  const rows = html.split('<li>').slice(1);
+  assert.equal(rows.length, YEARS.length, 'no year hides behind a switch');
+  rows.forEach((row, i) => {
+    const { questions, courses } = yearHolds(YEARS[i].id);
+    assert.ok(row.includes(questions ? `${questions.toLocaleString('en-US')} ข้อ ใน ${courses} วิชา` : 'กำลังเตรียมเนื้อหา'), YEARS[i].label);
+    assert.equal(row.includes('aria-current="true"'), YEARS[i].id === 5, YEARS[i].label);
+    assert.doesNotMatch(row, /opacity/, 'a faded line falls below a readable contrast');
+  });
+  assert.doesNotMatch(html, /\p{Extended_Pictographic}/u, 'no emoji as an icon');
+});
+
+test('a student who has not chosen yet sees no year marked', () => {
+  const html = renderToStaticMarkup(createElement(YearSelectView, { firstTime: true, selectedYear: 5, goHome() {}, setSelectedYear() {}, setSelectedPhase() {}, setView() {} }));
+  assert.doesNotMatch(html, /aria-current/);
 });

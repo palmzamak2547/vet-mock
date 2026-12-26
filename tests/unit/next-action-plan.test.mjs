@@ -43,6 +43,8 @@ test('imminent exam is first and the plan explains its budget and actual pool li
   // The count and "ข้อ" are joined by a no-break space, so they never land on two lines.
   assert.match(html, /เตรียม COM III 3 ข้อ/);
   assert.match(html, /เผื่ออ่านเฉลย 12 นาที/);
+  // Said once, in the bar: at the end of the step's own line the minutes were cut on a small phone, 24 to 2 (5.358.0).
+  assert.doesNotMatch(html, /ประมาณ/);
 });
 
 test('on a paper day the card opens that course\'s own Panic set and names it in Thai', () => {

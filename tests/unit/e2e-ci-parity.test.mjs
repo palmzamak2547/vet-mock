@@ -89,11 +89,15 @@ test('between them the two steps cover every Playwright project', () => {
 test('the connected-bundle step runs every spec that skips without a database, and only on chromium', () => {
   const skipping = readdirSync(new URL('../e2e/', import.meta.url))
     .filter((name) => name.endsWith('.spec.js'))
-    .filter((name) => /no Supabase configuration/.test(read(`tests/e2e/${name}`)))
+    .filter((name) => /no Supabase configuration|^connectedOnly\(\);$/m.test(read(`tests/e2e/${name}`)))
     .map((name) => `tests/e2e/${name}`)
     .sort();
-  assert.ok(skipping.length >= 4, `expected at least the four known specs, found ${skipping.join(', ')}`);
-  const connected = playwrightSteps.filter(namesSpecFiles);
+  assert.ok(skipping.length >= 11, `expected at least the eleven known specs, found ${skipping.join(', ')}`);
+  // Waiting for a call to the database before skipping cost 174 s on one runner: ask the served files instead.
+  for (const name of skipping) assert.doesNotMatch(read(name), /test\.skip\([^)\n]*=== 0,/, `${name}: use connectedOnly() (tests/e2e/lib/connected.js)`);
+  // The first look names one spec as well (26 Dec 2026), and needs no database settings for it.
+  const [firstLook, ...connected] = playwrightSteps.filter(namesSpecFiles).sort((a, b) => a.length - b.length);
+  assert.deepEqual([...firstLook.matchAll(/tests\/e2e\/[\w-]+\.spec\.js/g)].map((m) => m[0]), ['tests/e2e/smoke.spec.js']);
   assert.equal(connected.length, 1, 'one step runs the specs that need a configured bundle');
   const [step] = connected;
   const named = [...step.matchAll(/tests\/e2e\/[\w-]+\.spec\.js/g)].map((m) => m[0]).sort();

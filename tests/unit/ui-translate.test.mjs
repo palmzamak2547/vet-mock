@@ -167,6 +167,8 @@ test('every two-tone heading reads as one sentence, its accent marked in the Eng
 test('an exam phase or a countdown read into a sentence is a word of its own', () => {
   const real = compileDictionary(UI_EN);
   assert.equal(translateString('ไม่มีสอบกลางภาค', real), 'No midterm exam');
+  // A course's card keeps the day beside its month with a no-break space (5.358.0), in either language.
+  assert.equal(translateString('สอบกลางภาคแล้ว 21\u00a0ก.ย.', real), 'Midterm exam ended 21\u00a0Sep');
   assert.equal(translateString('สอบกลางภาคแล้ว 21 ก.ย.', real), 'Midterm exam ended 21 Sep');
   assert.equal(translateString('สอบปลายภาค 3 ธ.ค.', real), 'Final exam 3 Dec');
   assert.equal(translateString('เป้าหมาย: สอบอีก 8 ชม. 19 นาที', real), 'Goal: exam in 8 hr 19 min');
@@ -179,6 +181,9 @@ test('an exam phase or a countdown read into a sentence is a word of its own', (
 // half of it stayed Thai, and a whole line read as one pattern counted its first number ("อีก 1 วัน") for a plural.
 test('a name with spaces is read whole, and a plural counts the number before its word', () => {
   const real = compileDictionary(UI_EN);
+  // The topic page read "Practice Study (designs 40 questions)" until 5.365.
+  assert.equal(translateString('ฝึกข้อสอบ Study designs 40 ข้อ, เป็นข้อสอบเก่า 12 ข้อ', real), 'Practice Study designs (40 questions), 12 from past papers');
+  assert.equal(translateString('Outbreak investigation & control 1 ข้อ', real), 'Outbreak investigation & control, 1 question');
   assert.equal(translateString('สอบไปแล้ว 5 จาก 10 วิชา ต่อไป สุขศาสตร์น้ำนม + เนื้อ จันทร์ 08:30', real), 'Exams completed: 5 of 10. Next: Milk Hygiene & Meat Inspection Mon 08:30');
   assert.equal(translateString('สุขศาสตร์น้ำนม + เนื้อ ห้อง VET6 807 เหลือเวลาสอบอีก', real), 'Milk Hygiene & Meat Inspection, room VET6 807, time left');
   // The countdown's label opens with the window's own name, as ExamCountdown writes it (the 29 Nov walk:
@@ -217,13 +222,14 @@ test("every window's short name fits Home's calendar chip in both languages", ()
   }
 });
 
-// Home's streak row draws its number in an element of its own, so the unit beside it cannot count it, and the row
-// is one line beside the week's dots: it read "1 days in a row" for one day, and "3 days in a row, 12 questions
-// today" was cut at 375 px (the English walk's whole-label check measures the row).
-test("Home's streak row reads for any number and stays short", () => {
+// Home's week (WeekGlance) and the day's tasks (QuestsPanel) draw the number of the run in an element of its own or in
+// one text with its unit: "1 days in a row" stood there for one day.
+test('the run on Home reads for any number, alone or beside its unit', () => {
   const real = compileDictionary(UI_EN);
-  assert.equal(translateString(' วันต่อเนื่อง', real), ' day streak');
-  assert.equal(translateString(', วันนี้ 12 ข้อ', real), ', 12 done today');
+  assert.equal(translateString('วันต่อเนื่อง', real), 'day streak');
+  assert.equal(translateString('1 วันต่อเนื่อง', real), '1 day streak');
+  assert.equal(translateString('12 วันต่อเนื่อง', real), '12-day streak');
+  assert.equal(translateString('เสร็จ 1/3', real), '1/3 done');
 });
 
 // The review queue's line (SRSessionView) holds a bracketed list inside a list. With a card due, read as a list
@@ -235,6 +241,19 @@ test("the review queue's line reads whole with a card due", () => {
     '25 cards (Due 1, New 3,155), Year 5, All subjects, Midterm');
   assert.equal(translateString(line(1, 'ค้างทบทวน 1', ['ทุกปี', 'ทุกวิชา', 'ทุกช่วงสอบ']), real),
     '1 card (Due 1), All years, All subjects, All exam periods');
+});
+
+// "9 of 24 questions correct in 5, วินาที ข้าม 10 questions" stood under the score until 5.354.0: the pieces of the
+// line were read as one text, so its time and what was skipped were cut wherever the pattern liked.
+test('the line under a score reads whole, in minutes or seconds, with and without a skipped question', () => {
+  const real = compileDictionary(UI_EN);
+  for (const [th, en] of [
+    ['ถูก 9 จาก 24 ข้อ', '9 of 24 correct'],
+    ['ถูก 9 จาก 24 ข้อ ใน 5 วินาที ข้าม 10 ข้อ', '9 of 24 correct in 5 sec, 10 skipped'],
+    ['ถูก 1 จาก 1 ข้อ ใน 12 นาที', '1 of 1 correct in 12 min'],
+    ['ถูก 9 จาก 24 ข้อ ข้าม 1 ข้อ', '9 of 24 correct, 1 skipped'],
+    ['เขียนเสร็จ 2 จาก 3 ข้อ ใน 8 นาที', '2 of 3 written in 8 min'],
+  ]) assert.equal(translateString(th, real), en);
 });
 
 test('every interface string the schedule takes from its data reads in English', () => {
@@ -253,7 +272,8 @@ test('every interface string the schedule takes from its data reads in English',
 
 test('the dictionary itself: no Thai outside quotation marks, every placeholder kept, no middle dot', () => {
   const thai = /[\u0E00-\u0E7F]/;
-  const holes = (s) => (s.match(/\{(?:\d+|[a-h])\}/g) || []).sort().join(',');
+  // "{=a}" keeps {a} as it was written; "{b?subject:subjects}" only picks a word by it.
+  const holes = (s) => (s.replace(/\{=/g, '{').match(/\{(?:\d+|[a-h])\}/g) || []).sort().join(',');
   const problems = [];
   for (const [th, en] of Object.entries(UI_EN)) {
     const forms = typeof en === 'string' ? [en] : [en.one, en.other];
@@ -266,4 +286,50 @@ test('the dictionary itself: no Thai outside quotation marks, every placeholder 
   }
   assert.deepEqual(problems, []);
   assert.ok(Object.keys(UI_EN).length > 4000, 'the interface has thousands of strings');
+});
+
+// A group, a notebook or a search is the student's own words. Read like any other part of a line, a group named
+// "สรุป หัวใจ" came back as "Summary หัวใจ", and the box that asks for the exact name showed another one.
+test("a person's own words stay as they were written", () => {
+  const real = compileDictionary(UI_EN);
+  for (const own of ['สรุป หัวใจ', 'ข้อสอบ', 'กลุ่มติว 86', 'วันนี้']) {
+    assert.equal(translateString(`เปิดกลุ่ม ${own} รหัส AB12`, real), `Open group ${own}, code AB12`);
+    assert.equal(translateString(`ลบสมุด “${own}”?`, real), `Delete notebook “${own}”?`);
+    assert.equal(translateString(`พิมพ์ "${own}" ให้ตรงเพื่อยืนยัน`, real), `Type "${own}" exactly to confirm`);
+    assert.equal(translateString(`ไม่พบ "${own}"`, real), `No results for "${own}"`);
+    assert.equal(translateString(`ดูรูปของ ${own}`, real), `View ${own}’s photo`);
+  }
+  // The word the app writes where a name is missing is its own, and is read.
+  assert.equal(translateString('ดูรูปของ นิสิต', real), 'View student’s photo');
+});
+
+test('a second number in a line picks its own word', () => {
+  const real = compileDictionary(UI_EN);
+  const files = Object.keys(UI_EN).find((k) => /^[^{]*\{a\}[^{]*\{b\}[^{]*$/.test(k) && /file.*\{b\?subject:subjects\}/.test(JSON.stringify(UI_EN[k])));
+  assert.ok(files, 'an entry that counts two things');
+  assert.equal(translateString('ยังมีภาษาไทย 1 จาก 1 ข้อ', real), '1 of 1 question still in Thai');
+  assert.equal(translateString('ยังมีภาษาไทย 1 จาก 20 ข้อ', real), '1 of 20 questions still in Thai');
+  const at = (a, b) => translateString(files.replace('{a}', a).replace('{b}', b), real);
+  assert.match(at('3', '1'), /\b1 subject\b/);
+  assert.match(at('3', '2'), /\b2 subjects\b/);
+});
+
+// "1 subjects", "12 questions on 1 days": a line with two counts had one word for both forms of the second.
+test('no entry writes a plural after a count that can be one', () => {
+  const nouns = 'questions|days|points|cases|results|films|topics|essays|words|slides|subjects|sets|files|parts|types|courses|cards|weeks|hours|minutes|sessions|items|boxes';
+  const left = [];
+  for (const [th, en] of Object.entries(UI_EN)) {
+    for (const form of typeof en === 'string' ? [en] : [en.one]) {
+      for (const m of form.matchAll(new RegExp(`\\{([a-h0-9])\\} (?:${nouns})\\b`, 'g'))) {
+        // "Year {a} topics", "term {0} subjects", "No {a} questions yet": the placeholder is a name, not a count.
+        if (!/(?:term|the|year|round|vet|no|are no|^) ?$/i.test(form.slice(0, m.index)) || (m.index === 0 && /^\{\d\}/.test(form))) left.push(`${th}: ${form}`);
+      }
+    }
+  }
+  assert.deepEqual(left, []);
+});
+
+test('a time written the Thai way, with a full stop, reads as a time', () => {
+  const real = compileDictionary(UI_EN);
+  assert.equal(translateString('เปิด 12.00 น. ปิด 9.30 น.', real), 'opens 12:00, closes 9:30');
 });

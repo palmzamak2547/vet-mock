@@ -33,7 +33,7 @@ test('dashboard and schedule card titles are h2 under the page h1', () => {
   assert.equal((dashboard.match(/<h3\b/g) || []).length, 0);
   assert.equal((schedule.match(/<h3\b/g) || []).length, 0);
   assert.equal((nightRank.match(/<h3\b/g) || []).length, 0, 'the composed night-rank card must not fall back to h3');
-  assert.match(nightRank, /<h2>🎖️ ยศโต้รุ้ง<\/h2>/);
+  assert.match(nightRank, /<h2>ยศโต้รุ้ง<\/h2>/);
   assert.ok((dashboard.match(/<h2\b/g) || []).length >= 8);
   assert.match(css, /\.vmx-dash-card h2, \.vmx-dash-card h3 \{ font-family: inherit; font-size: 18px;/);
 });

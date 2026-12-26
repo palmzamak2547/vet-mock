@@ -11,8 +11,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   LADDER_STEPS, STEP_MIN_SET, STEP_UP_RATIO, ladderStepFor, ladderPreset, ladderVerdict,
-  gentleRank, gentleOrder, gentlePick, recallLadderStep, rememberLadderStep,
+  recallLadderStep, rememberLadderStep,
 } from '../../src/lib/practice-ladder.js';
+import { gentleRank, gentleOrder, gentlePick } from '../../src/lib/gentle-order.js';
 import { DIFFICULTY_MIN_ATTEMPTS, DEFAULT_RATING } from '../../src/lib/elo.js';
 
 test('the rung is read off the settings: exam mode, then the clock', () => {

@@ -17,6 +17,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { hashFile } from '../../src/lib/pdf-annotations.js';
+import { rasterDensity } from '../../src/lib/reader/raster-queue.js';
 
 const VIEW = readFileSync(new URL('../../src/views/PdfAnnotateView.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
@@ -65,6 +66,7 @@ function localOpen() {
     sourceRef: { current: null },
     resumeTo: { current: 0 },
     currentStrokesRef: { current: [] },
+    latestRef: { current: { fileHash: '' } },
     loadGenRef: { current: 0 },
     pendingTaskRef: { current: null },
     pendingAbortRef: { current: null },
@@ -90,7 +92,7 @@ function localOpen() {
     showToast() {},
     thaiError: (e) => String(e?.message || e),
   };
-  for (const s of ['Error', 'DownloadProgress', 'Loading', 'LoadingMsg', 'LegacyAvailable', 'Deleted', 'FileHash', 'FileName', 'PageCount', 'StrokesByPage', 'CurrentPage', 'PdfDoc']) {
+  for (const s of ['Error', 'DownloadProgress', 'Loading', 'LoadingMsg', 'LegacyAvailable', 'Deleted', 'FileHash', 'FileName', 'PageCount', 'StrokesByPage', 'CurrentPage', 'PdfDoc', 'Tool']) {
     ctx[`set${s}`] = (v) => { state[s] = v; };
   }
   vm.createContext(ctx);
@@ -203,6 +205,7 @@ function hooksRuntime() {
       queue.push(() => { prev?.cleanup?.(); const c = fn(); slot.cleanup = typeof c === 'function' ? c : null; });
     },
   };
+  rt.api.useLayoutEffect = rt.api.useEffect;
   rt.begin = () => { cursor = 0; };
   rt.flush = () => { const q = queue; queue = []; for (const run of q) run(); };
   return rt;
@@ -212,7 +215,7 @@ function hooksRuntime() {
 // effects; `settle` lets pdf.js answer and re-renders for whatever it set.
 function mountRow(props) {
   const rt = hooksRuntime();
-  const ctx = vm.createContext({ ...rt.api, console, RUNWAY: 1, redrawInk() {}, inkDpr: () => 1 });
+  const ctx = vm.createContext({ ...rt.api, console, RUNWAY: 1, SAY_AFTER_MS: 500, free() {}, rasterDensity, clearTimeout() {} });
   const body = cut(PAGE_SRC, 'export default memo(function PdfPage({', '\n  return (');
   const Row = vm.runInContext(`(function PdfPage({${body}\n  return { w, h };\n})`, ctx);
   let current = props;

@@ -244,13 +244,24 @@ export function useStudyBuddies({ user, profile, subject, view, qKey }) {
     }
     let cancelled = false;
     let channel = null;
+    let againTimer = null;
+    let tries = 0;
     joinedAtRef.current = Date.now();
     lastSentRef.current = '';
+    // The client is a file of its own: lost on the way, it is asked for again
+    // when the connection is back, or a little later, three times at most.
+    const again = () => {
+      if (cancelled || tries >= 3) return;
+      tries += 1;
+      if (navigator.onLine === false) window.addEventListener('online', start, { once: true });
+      else againTimer = setTimeout(start, 8000);
+    };
     const start = async () => {
       // Defer to idle so first paint isn't blocked by another WS connect
       await new Promise((res) => (window.requestIdleCallback || ((cb) => setTimeout(cb, 1200)))(res, { timeout: 2500 }));
       if (cancelled) return;
-      const supabase = await getSupabase();
+      let supabase;
+      try { supabase = await getSupabase(); } catch { again(); return; }
       if (!supabase || cancelled) return;
       const selfKey = presenceKeyFor(user.id);
       // A private channel is authorised with the token the socket holds when
@@ -284,6 +295,8 @@ export function useStudyBuddies({ user, profile, subject, view, qKey }) {
       cancelled = true;
       clearTimeout(retrackTimerRef.current);
       retrackTimerRef.current = null;
+      clearTimeout(againTimer);
+      window.removeEventListener?.('online', start);
       channelRef.current = null;
       lastSentRef.current = '';
       if (channel) {

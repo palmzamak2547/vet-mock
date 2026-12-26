@@ -23,6 +23,7 @@ import { articleForQuestion } from '../lib/vetwiki/registry-lite.js';
 // off the index — Home prefetches these surfaces at idle).
 import { conflictCountFor } from '../lib/vetwiki/conflict-summary.generated.js';
 import { FEATURE_FLAGS } from '../lib/feature-registry.js';
+import NavIcon, { Way } from './NavIcon.jsx';
 
 export default function WikiLinkForQuestion({ q, onOpenWiki, onlyWhenWrong = true, correct = false }) {
   if (!onOpenWiki) return null;
@@ -38,14 +39,15 @@ export default function WikiLinkForQuestion({ q, onOpenWiki, onlyWhenWrong = tru
     <button
       type="button"
       onClick={() => onOpenWiki(article.subject, article.topic, article.sectionId)}
-      style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 10, minHeight: 44, color: conflicts > 0 ? 'var(--clr-rose-text)' : 'var(--clr-sage-text)', fontSize: 14, fontWeight: 600 }}
+      style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 10, textAlign: 'left', minHeight: 44, color: conflicts > 0 ? 'var(--clr-rose-text)' : 'var(--clr-sage-text)', fontSize: 14, fontWeight: 600 }}
       title={conflicts > 0
         ? 'หัวข้อนี้มีจุดที่หลักฐานไม่ตรงกับที่บรรยาย พร้อมคำแนะนำว่าเวลาสอบควรตอบอะไร'
         : 'อ่านสรุปหัวข้อนี้แบบตรวจสอบที่มาได้'}
     >
-      {conflicts > 0
-        ? `🧬 หัวข้อนี้มี ${conflicts} จุดที่หลักฐานไม่ตรงกับที่บรรยาย →`
-        : '🧬 อ่านสรุปเรื่องนี้ใน VetWiki →'}
+      <NavIcon name="book" size={18} />
+      <span>{conflicts > 0
+        ? `หัวข้อนี้มี ${conflicts} จุดที่หลักฐานไม่ตรงกับที่บรรยาย`
+        : 'อ่านสรุปเรื่องนี้ใน VetWiki'} <Way /></span>
     </button>
   );
 }

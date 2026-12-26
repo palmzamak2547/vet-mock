@@ -13,6 +13,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { OverPage } from './OverPage.jsx';
 import PinButton from './PinButton.jsx';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { useMotionPreferences } from '../hooks/useMotionPreferences.js';
@@ -21,6 +22,7 @@ import RecallQuiz from './RecallQuiz.jsx';
 import { SUBJECTS } from '../data/curriculum.js';
 import { summaryFileName, summaryTitle } from '../lib/summary-title.js';
 import '../styles-summary.css';
+import CloseButton from './CloseButton.jsx';
 
 // ─────────────────────────────────────────────────────────────
 // Mini markdown → HTML renderer
@@ -330,6 +332,7 @@ export default function SummaryModal({ summary, onClose, onReload }) {
       </footer>
     </div>
     ), document.body)}
+    <OverPage>
     <div className="vmx-modal-overlay" onClick={onClose} style={{ zIndex: 1100 }}>
       {/* Grid > flex for the header / body / footer split: with
           flex-column we needed `min-height: 0` on the body to bypass
@@ -410,16 +413,7 @@ export default function SummaryModal({ summary, onClose, onReload }) {
           >
             ดาวน์โหลด .md
           </button>
-          <button
-            type="button"
-            className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-            onClick={onClose}
-            title="ปิด (Esc)"
-            aria-label="ปิดสรุปคลิป"
-            style={{ flexShrink: 0, fontSize: 18, padding: '4px 10px', minWidth: 44, minHeight: 44 }}
-          >
-            ✕
-          </button>
+          <CloseButton onClick={onClose} label="ปิดสรุปคลิป" />
         </div>
 
         {/* Body — scrollable. Grid track `minmax(0, 1fr)` gives this
@@ -485,6 +479,7 @@ export default function SummaryModal({ summary, onClose, onReload }) {
         )}
       </div>
     </div>
+    </OverPage>
     </>
   );
 }

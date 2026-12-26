@@ -12,20 +12,16 @@
 // The learning model behind the rungs (retrieval practice with feedback,
 // then the same under time, then the exam's own conditions):
 //   1 ทำความเข้าใจ  untimed, the answer and reasoning after every question,
-//                  the gentler questions first (see gentleRank below)
+//                  the gentler questions first (gentle-order.js)
 //   2 ฝึกจับเวลา    the same with a clock per question: retrieval under a
 //                  little pressure, still with immediate feedback
 //   3 ซ้อมสอบ       exam mode: one clock for the whole set, feedback only
 //                  after submitting, like the paper
 //
-// Everything here is pure except the two small storage helpers at the end.
-// Nothing reads the question bank; the caller hands over the pool.
+// Everything here is pure except the two small storage helpers at the end,
+// and imports nothing (vite.config.js, view-helpers): the first load does not
+// carry it, only the gentle order that the start of a set needs.
 // ============================================================
-
-import { DEFAULT_RATING, DIFFICULTY_MIN_ATTEMPTS, hasMeasuredDifficulty } from './elo.js';
-import { keepPassageOrder } from './adaptive-select.js';
-import { isWritingType } from '../hooks/utils.js';
-import { wholeStem } from './rich-blocks.js';
 
 // Rung names follow the product vision of 2026-10-12 (one "ฝึก" door with a
 // ladder: ทำความเข้าใจ → ใช้ความรู้ → แบบสอบ). The hints say what the engine
@@ -109,70 +105,6 @@ export function ladderVerdict({ stepId, correct, total, passPct = 60 }) {
   const bar = STEP_UP_RATIO[step];
   if (ratio >= bar) return { kind: 'up', step, next: step === 'understand' ? 'timed' : 'exam', ratio };
   return { kind: 'hold', step, next: step, ratio };
-}
-
-// ── The gentle order for rung 1 ─────────────────────────────────────────────
-// Measured difficulty decides when it exists. ONE constant says when a
-// question's recorded attempts are enough for its rating to become the ramp's
-// signal: DIFFICULTY_MIN_ATTEMPTS in src/lib/elo.js (20), read here through
-// hasMeasuredDifficulty and nowhere else. Production had no question with that
-// many attempts on 2026-10-11, so most of the time the order comes from a
-// PROXY, stated here so nobody reads it as a measurement: recognition before
-// recall (true/false and short multiple choice before matching, fill-in, short
-// answer and essay), and a short stem before a long clinical vignette. The
-// proxy is a rating-shaped number on the same 1500-centred scale so a measured
-// rating slots in without a special case.
-export const MEASURED_RAMP_MIN_ATTEMPTS = DIFFICULTY_MIN_ATTEMPTS;
-// tfc sits with fill: a verdict alone is as light as tf, but a false one needs a recalled word.
-const TYPE_OFFSET = { tf: -100, mcq: 0, fill: 60, tfc: 60, match: 60, short: 120, essay: 160 };
-
-export function gentleRank(question, difficultyData = null) {
-  if (hasMeasuredDifficulty(question, difficultyData)) return difficultyData[String(question.id)].rating;
-  const offset = TYPE_OFFSET[question?.type] ?? 0;
-  // The whole sentence: a stem whose numbers moved to a passage table is short on screen and no easier.
-  const stemLength = wholeStem(question).length;
-  // one point per ten characters of stem, capped at an 800-character vignette
-  const lengthBump = Math.min(80, Math.floor(stemLength / 10));
-  const optionCount = Array.isArray(question?.options) ? question.options.length : 0;
-  const optionBump = optionCount > 4 ? (optionCount - 4) * 10 : 0;
-  return DEFAULT_RATING + offset + lengthBump + optionBump;
-}
-
-/** Stable easy-to-hard order; passage questions keep their reading order
- *  inside the slots they land in (the same rule the adaptive ramp uses). */
-export function gentleOrder(questions, difficultyData = null) {
-  const ranked = (questions || [])
-    .map((q, i) => ({ q, i, r: gentleRank(q, difficultyData) }))
-    .sort((a, b) => a.r - b.r || a.i - b.i)
-    .map((e) => e.q);
-  return keepPassageOrder(ranked);
-}
-
-function shuffleWith(list, rng) {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
-
-/**
- * Pick `count` questions for rung 1 from a pool: a random window three times
- * the size wanted (so two sessions in a row are not the same ten questions),
- * then the gentlest of that window, served easy to hard. Written items (short
- * answer, essay) cannot show a verdict the moment the student answers, so
- * they stay out of this rung while the pool has enough auto-marked questions;
- * a pool that is mostly written keeps them (never empty, never short).
- */
-export function gentlePick(pool, count, { difficultyData = null, rng = Math.random } = {}) {
-  const wanted = Math.max(1, Math.floor(count));
-  if (!Array.isArray(pool) || pool.length === 0) return [];
-  const autoMarked = pool.filter((q) => !isWritingType(q));
-  const base = autoMarked.length >= wanted ? autoMarked : pool;
-  const windowSize = Math.min(base.length, wanted * 3);
-  const window = shuffleWith(base, rng).slice(0, windowSize);
-  return gentleOrder(window, difficultyData).slice(0, wanted);
 }
 
 // ── Where the student left the ladder ───────────────────────────────────────

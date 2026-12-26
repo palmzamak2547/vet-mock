@@ -52,3 +52,23 @@ for (const lang of ['th', 'en']) {
     }
   });
 }
+
+// The copy stood in the middle of the row, and the row is as tall as the card: answering made the card 320 px
+// taller and dropped the headline and the start button by 130 to 180 px under the reader's eyes.
+test('answering the question on the card leaves the headline where it stands', async ({ page, isMobile }) => {
+  test.skip(!!isMobile, 'two columns');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/?e2e-fresh=1');
+  const title = page.locator('.lp-hero-title');
+  await expect(title).toBeVisible();
+  const card = page.locator('.lp-qcard');
+  await expect(card.locator('.lp-opt').first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => null));
+  const at = () => title.evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
+  const before = { title: await at(), card: (await card.boundingBox()).height };
+  await card.locator('.lp-opt').first().click();
+  await card.getByRole('button', { name: /ตรวจคำตอบ|Check answer/ }).click();
+  await expect(card).toHaveClass(/is-revealed/);
+  expect((await card.boundingBox()).height, 'the answer makes the card taller').toBeGreaterThan(before.card + 200);
+  expect(await at(), 'the headline').toBe(before.title);
+});

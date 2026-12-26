@@ -1,4 +1,6 @@
-import Mochi from '../components/Mochi.jsx';
+import BackBar from '../components/BackBar.jsx';
+import AnkiButton from '../components/AnkiButton.jsx';
+import { historyKey } from '../lib/wrong-pool.js';
 import '../styles-review.css';
 import NavIcon from '../components/NavIcon.jsx';
 // ============================================================
@@ -19,6 +21,7 @@ import NavIcon from '../components/NavIcon.jsx';
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { subjectText } from '../hooks/utils.js';
 import { loadPins, removePins, subscribePins, PINBOARD_MAX } from '../lib/pinboard.js';
+import { langOf } from '../lib/content-lang.js';
 import { SUBJECTS_BY_YEAR, SUBJECTS } from '../data/curriculum.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
 import { EMPTY_ART } from '../data/art.js';
@@ -70,9 +73,8 @@ function snippetFor(pin) {
   }
 }
 
-// What an empty filter says. A chip with nothing behind it is still pressable
-// (disabling it would hide why the list is empty), so pressing it must answer:
-// which category, that it holds nothing, and where the rest went. A year scope
+// What an empty filter says. The chosen chip stays when its last pin goes, so
+// the list must answer: which category, that it holds nothing, and where the rest went. A year scope
 // that hides pins is named, because "ทั้งหมด 0" while the board has pins reads
 // as data loss.
 export function emptyFilterMessage({ filter, label, yearScope, selectedYear, hiddenByYearScope }) {
@@ -126,15 +128,14 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
 
   // Year filter is applied FIRST so type counts (below) reflect what
   // the user actually sees with their year scope.
-  const yearFilteredPins = useMemo(() => {
-    if (yearScope === 'all') return pins;
-    return pins.filter((p) => {
-      const subj = p?.payload?.subject;
-      if (!subj) return true; // year-agnostic pins (summaries without subject, etc.) stay visible
-      const yr = subjectYear[subj];
-      return yr == null || yr === selectedYear;
-    });
-  }, [pins, yearScope, subjectYear, selectedYear]);
+  const thisYearsPins = useMemo(() => pins.filter((p) => {
+    const subj = p?.payload?.subject;
+    if (!subj) return true; // year-agnostic pins (summaries without subject, etc.) stay visible
+    const yr = subjectYear[subj];
+    return yr == null || yr === selectedYear;
+  }), [pins, subjectYear, selectedYear]);
+  const fromOtherYears = pins.length - thisYearsPins.length;
+  const yearFilteredPins = yearScope === 'all' ? pins : thisYearsPins;
 
   const filtered = useMemo(() => {
     if (filter === 'all') return yearFilteredPins;
@@ -148,6 +149,9 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
   }, [yearFilteredPins]);
 
   const hiddenByYearScope = pins.length - yearFilteredPins.length;
+  // The questions on show, for Anki: the pins of one question each.
+  const questionKeys = useMemo(() => new Set(filtered.filter((p) => p.type === 'question' && p.payload?.id != null)
+    .map((p) => historyKey(p.payload.subject, p.payload.id))), [filtered]);
 
   const onOpen = useCallback(async (pin) => {
     const p = pin.payload || {};
@@ -213,21 +217,13 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
         paddingBottom: 'max(24px, env(safe-area-inset-bottom))',
       }}
     >
+      <BackBar onBack={() => (typeof goHome === 'function' ? goHome() : setView?.('home'))} label="หน้าแรก" />
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
-        <button
-          className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-          onClick={() => (typeof goHome === 'function' ? goHome() : setView?.('home'))}
-          style={{ minHeight: 44 }}
-        >
-          ← หน้าแรก
-        </button>
-        <h1 style={{ margin: 0, fontFamily: 'var(--vmx-display)', fontSize: 22, fontWeight: 600, flex: 1, minWidth: 200 }}>
-          <Mochi state="read" size={32} slot="pinboard" className="vmx-status-mochi" />Pinboard
-          <span style={{ marginLeft: 10, fontSize: 13, color: 'var(--clr-ink-soft)', fontWeight: 400, fontFamily: 'var(--vmx-mono)' }}>
-            {pins.length} / {PINBOARD_MAX}
-          </span>
-        </h1>
+      <div style={{ display: 'flex', alignItems: 'end', gap: 'var(--space-2)', flexWrap: 'wrap', marginBottom: 'var(--space-4)' }}>
+        <div className="vmx-hero" style={{ flex: '1 1 200px', margin: 0 }}>
+          <h1>กระดานทบทวน</h1>
+          {pins.length > 0 && <p>{pins.length} / {PINBOARD_MAX}</p>}
+        </div>
         {pins.length > 0 && (
           <button
             className="vmx-btn vmx-btn-ghost vmx-btn-sm"
@@ -240,105 +236,31 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
         )}
       </div>
 
-      {savedLine && (
-        <div className="vmx-pin-saved">
-          <span>{savedLine}</span>
-          <button
-            type="button"
-            className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-            style={{ minHeight: 44 }}
-            onClick={() => {
-              if (typeof setPracticeMode === 'function') setPracticeMode('bookmarks');
-              if (typeof setMode === 'function') setMode('quick');
-              if (typeof setView === 'function') setView('config');
-            }}
-          >
-            ทำข้อที่บันทึกไว้
-          </button>
+      {/* A choice is offered once there is something to choose between: an empty board had seven chips, five of them "0". */}
+      {pins.length > 0 && (
+        <div className="vmx-chip-row" role="group" aria-label="แสดงเฉพาะ" style={{ marginBottom: 'var(--space-4)' }}>
+          {fromOtherYears > 0 && [['current', `ปี ${selectedYear}`], ['all', 'ทุกปี']].map(([id, label]) => (
+            <button key={id} type="button" className={`vmx-chip${yearScope === id ? ' active' : ''}`} aria-pressed={yearScope === id} onClick={() => setYearScope(id)}>
+              {label}
+            </button>
+          ))}
+          {[
+            { id: 'all', label: 'ทั้งหมด' },
+            { id: 'question', label: 'ข้อสอบ' },
+            { id: 'summary', label: 'สรุปคลิป' },
+            { id: 'flashcard', label: 'Flashcard' },
+            { id: 'note', label: 'โน้ตข้อ' },
+          ].filter((chip) => chip.id === 'all' || chip.id === filter || counts[chip.id] > 0).map((chip) => {
+            const n = counts[chip.id] || 0;
+            return (
+              <button key={chip.id} type="button" className={`vmx-chip${filter === chip.id ? ' active' : ''}`} aria-pressed={filter === chip.id} aria-label={`${chip.label} ${n} รายการ`} onClick={() => setFilter(chip.id)}>
+                {TYPE_META[chip.id] && <NavIcon name={TYPE_META[chip.id].iconName} size={14} />}
+                {chip.label} {n}
+              </button>
+            );
+          })}
         </div>
       )}
-
-      {/* Year-scope chips */}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
-        <span style={{ fontSize: 11, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', letterSpacing: '0.08em', textTransform: 'uppercase', display: 'inline-flex', alignItems: 'center' }}>
-          <NavIcon name="calendar" size={14} />
-        </span>
-        <button
-          type="button"
-          onClick={() => setYearScope('current')}
-          aria-pressed={yearScope === 'current'}
-          style={{
-            minHeight: 44, minWidth: 44, padding: '4px 10px', borderRadius: 999,
-            border: '1px solid ' + (yearScope === 'current' ? 'var(--clr-ink)' : 'var(--clr-border)'),
-            background: yearScope === 'current' ? 'var(--clr-ink)' : 'transparent',
-            color: yearScope === 'current' ? 'var(--clr-surface, #fff)' : 'var(--clr-ink)',
-            fontSize: 14, cursor: 'pointer',
-          }}
-        >
-          ปี {selectedYear}
-        </button>
-        <button
-          type="button"
-          onClick={() => setYearScope('all')}
-          aria-pressed={yearScope === 'all'}
-          style={{
-            minHeight: 44, minWidth: 44, padding: '4px 10px', borderRadius: 999,
-            border: '1px solid ' + (yearScope === 'all' ? 'var(--clr-ink)' : 'var(--clr-border)'),
-            background: yearScope === 'all' ? 'var(--clr-ink)' : 'transparent',
-            color: yearScope === 'all' ? 'var(--clr-surface, #fff)' : 'var(--clr-ink)',
-            fontSize: 14, cursor: 'pointer',
-          }}
-        >
-          🌐 ทุกปี
-        </button>
-        {hiddenByYearScope > 0 && (
-          <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontStyle: 'italic' }}>
-            +{hiddenByYearScope} ปีอื่น
-          </span>
-        )}
-      </div>
-
-      {/* Filter chips */}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>
-        {[
-          { id: 'all',       label: 'ทั้งหมด',    iconName: 'more' },
-          { id: 'question',  label: 'ข้อสอบ',     iconName: TYPE_META.question.iconName },
-          { id: 'summary',   label: 'สรุปคลิป',    iconName: TYPE_META.summary.iconName },
-          { id: 'flashcard', label: 'Flashcard', iconName: TYPE_META.flashcard.iconName },
-          { id: 'note',      label: 'โน้ตข้อ',     iconName: TYPE_META.note.iconName },
-        ].map((chip) => {
-          const active = filter === chip.id;
-          const n = counts[chip.id] || 0;
-          return (
-            <button
-              key={chip.id}
-              type="button"
-              onClick={() => setFilter(chip.id)}
-              aria-pressed={active}
-              aria-label={`${chip.label} ${n} รายการ`}
-              style={{
-                minHeight: 44,
-                padding: '6px 12px',
-                borderRadius: 999,
-                border: '1px solid ' + (active ? 'var(--clr-ink)' : 'var(--clr-border)'),
-                background: active ? 'var(--clr-ink)' : 'transparent',
-                color: active ? 'var(--clr-surface, #fff)' : 'var(--clr-ink)',
-                fontSize: 14,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                touchAction: 'manipulation',
-                WebkitTapHighlightColor: 'transparent',
-              }}
-            >
-              <NavIcon name={chip.iconName} size={13} />
-              <span>{chip.label}</span>
-              <span aria-hidden="true" style={{ opacity: 0.85, fontSize: 14 }}>{n}</span>
-            </button>
-          );
-        })}
-      </div>
 
       {/* Empty state */}
       {filtered.length === 0 && (
@@ -357,6 +279,10 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
             <div style={{ fontSize: 14 }}>{emptyFilterMessage({ filter, label: TYPE_META[filter]?.label || filter, yearScope, selectedYear, hiddenByYearScope })}</div>
           </div>
         )
+      )}
+
+      {questionKeys.size > 0 && (
+        <AnkiButton keys={questionKeys} label={`ส่ง ${questionKeys.size} ข้อเข้า Anki`} file="vetmock-pinned" />
       )}
 
       {/* Grid */}
@@ -384,7 +310,6 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
                     textAlign: 'start',
                     background: 'var(--clr-surface, #fff)',
                     border: '1px solid var(--clr-border)',
-                    borderLeft: `4px solid ${meta.color}`,
                     borderRadius: 12,
                     padding: '12px 14px 14px',
                     cursor: 'pointer',
@@ -402,11 +327,8 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
                     </span>
                     <span
                       style={{
-                        fontSize: 11,
-                        fontFamily: 'var(--vmx-mono)',
+                        fontSize: 14,
                         color: subjectText(meta.color),
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.06em',
                         fontWeight: 600,
                       }}
                     >
@@ -414,6 +336,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
                     </span>
                   </span>
                   <span
+                    lang={pin.label && pin.type !== 'summary' ? langOf(pin.label) : undefined}
                     style={{
                       fontSize: 14,
                       fontWeight: 600,
@@ -429,6 +352,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
                   </span>
                   {snip && (
                     <span
+                      lang={pin.type === 'summary' ? undefined : langOf(snip)}
                       style={{
                         fontSize: 14,
                         color: 'var(--clr-ink-soft)',
@@ -459,6 +383,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
                           บันทึกส่วนตัว
                         </span>
                         <span
+                          lang={langOf(noteContent)}
                           style={{
                             fontSize: 14,
                             color: 'var(--clr-ink)',
@@ -476,7 +401,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
                       </span>
                     );
                   })()}
-                  <span style={{ marginTop: 'auto', fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)', opacity: 0.8 }}>
+                  <span style={{ marginTop: 'auto', fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)', opacity: 0.8 }}>
                     เพิ่มเมื่อ {relTime(pin.addedAt)}
                   </span>
                 </button>
@@ -510,6 +435,25 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Last: it comes with the account, and above the chips it pushed the whole page down 74 px. */}
+      {savedLine && (
+        <div className="vmx-pin-saved">
+          <span>{savedLine}</span>
+          <button
+            type="button"
+            className="vmx-btn vmx-btn-ghost vmx-btn-sm"
+            style={{ minHeight: 44 }}
+            onClick={() => {
+              if (typeof setPracticeMode === 'function') setPracticeMode('bookmarks');
+              if (typeof setMode === 'function') setMode('quick');
+              if (typeof setView === 'function') setView('config');
+            }}
+          >
+            ทำข้อที่บันทึกไว้
+          </button>
         </div>
       )}
     </div>

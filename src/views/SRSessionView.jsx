@@ -38,10 +38,14 @@ import { loadUserFlashcards, srCardFor } from '../lib/user-flashcards.js';
 import { loadOcclusionCards } from '../lib/image-occlusion.js';
 import ImageOcclusionCard from '../components/ImageOcclusionCard.jsx';
 import ClozeCard from '../components/ClozeCard.jsx';
+import { loadEnglish, matchLabel, thaiNoteFor, useQuestionLanguage } from '../lib/question-language.js';
+import LangSwitch from '../components/LangSwitch.jsx';
+import { langOf } from '../lib/content-lang.js';
 import { isQuestionDeliverable } from '../data/question-delivery.generated.js';
 import { stillWrong } from '../lib/wrong-pool.js';
 import { adjustOpen, decide, forget, setAdjustOpen } from '../lib/decide.js';
 import { SR_KEYS, SR_SETUP, SR_SIZES } from '../lib/decisions/sr-setup.js';
+import { Way } from '../components/NavIcon.jsx';
 
 // ============================================================
 // SRSessionView — Spaced Repetition flashcard session
@@ -69,7 +73,7 @@ const SIZE_PRESETS = SR_SIZES.filter((n) => n !== 'all');
 // Written by HomeView's launchSR (the daily plan), read once here.
 const SR_PLAN_SIZE_KEY = 'vmx-sr-plan-size';
 
-export default function SRSessionView({ srCards, setSrCards, goHome, customQuestions = [], selectedYear = 4, selectedPhase, qbReady = true, qbRevision = 0, loadAllYears = null, onOpenWiki = null, ownerId = null, history = [], startExam = null, onSessionActiveChange = null }) {
+export default function SRSessionView({ srCards, setSrCards, goHome, customQuestions = [], selectedYear = 4, selectedPhase, qbReady = true, qbRevision = 0, loadAllYears = null, onOpenWiki = null, ownerId = null, history = [], startExam = null, onSessionActiveChange = null, setUiLang = null }) {
   // Merge in user-authored flashcards (from "Highlight → Flashcard"
   // in SummaryModal). They live in localStorage and don't trigger
   // React updates by themselves — we read on mount and let the
@@ -258,12 +262,20 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   const startIntent = JSON.stringify([ownerId, selectedYear, selectedPhase, subjectFilter, yearScope, phaseScope, sessionSize]);
   const latestStartRef = useRef(null);
   latestStartRef.current = { intent: startIntent, queue: () => reviewPool(readQuestions()).duePool };
-  useEffect(() => {
+  // Before the new row is painted: a tap on เริ่มทบทวน made between the paint and a passive effect was withdrawn by it.
+  useLayoutEffect(() => {
     startRequestRef.current = null;
     setStarting(false);
     setBankError(false);
     return () => { startRequestRef.current = null; };
   }, [startIntent]);
+
+  // Each card starts at its top, as each question of a set does (ExamView). A long answer read to its grades left
+  // the page scrolled, and the next card arrived with its position, or its first lines, under the bar.
+  useLayoutEffect(() => {
+    if (sessionCards) window.scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a relearn copy added to the round is not a new card
+  }, [reviewSessionId, currentIdx, Boolean(sessionCards)]);
 
   const startSession = async (allowPartial = false) => {
     if (startRequestRef.current) return;
@@ -296,14 +308,19 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   // Read-aloud for the card on screen: its front, and its เหตุผล once turned
   // over. A new card (or leaving) stops the reading of the last one.
   const currentCard = sessionCards?.[currentIdx];
-  const currentQ = currentCard?.question || null;
+  // Drawn in the language on screen; what is graded and kept names the bank's own question.
+  const bankQ = currentCard?.question || null;
+  const roundQs = useMemo(() => (sessionCards || []).map((c) => c.question).filter(Boolean), [sessionCards]);
+  const { english, show, settled, lost, hold } = useQuestionLanguage(roundQs, currentIdx);
+  const currentQ = bankQ && show(bankQ);
+  const thaiNote = english && settled ? thaiNoteFor(currentQ, lost).card : null;
   const sessionActive = Boolean(currentQ);
   useLayoutEffect(() => {
     if (!sessionActive) return;
     onSessionActiveChange?.(true);
     return () => onSessionActiveChange?.(false);
   }, [sessionActive, onSessionActiveChange]);
-  const readPrefix = `sr:${currentQ?.subject || ''}:${currentQ?.id ?? ''}:`;
+  const readPrefix = `sr:${currentQ?.subject || ''}:${currentQ?.id ?? ''}:${currentQ?.original ? 'en:' : ''}`;
   const voice = useReadAloud(readPrefix);
   const frontRef = useRef(null);
   const backTextRef = useRef(null);
@@ -387,7 +404,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     ) : null;
     const startRow = (
       <div className="vmx-btn-row">
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← ย้อนกลับ</button>
+        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}><Way to="back" /> กลับ</button>
         <button
           ref={startButtonRef}
           className="vmx-btn vmx-btn-primary"
@@ -402,7 +419,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
       <>
         <div className="vmx-hero">
           <Mochi state="read" size={56} slot="review-intro" className="vmx-hero-mochi" />
-          <h1>ทบทวน <em>ตามรอบ</em></h1>
+          <h1>ทบทวน<em>ตามรอบ</em></h1>
         </div>
 
         <section className="vmx-decide" aria-label="รอบทบทวนวันนี้">
@@ -440,8 +457,9 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
         {/* A first miss is not a card yet (a question joins the queue when it is
             missed twice, App.jsx findAutoPromoteCandidates), so after a first set
             this page said 0 cards while Home offered the missed questions. Point
-            to the same pool Home uses instead of leaving the student at 0. */}
-        {stats.total === 0 && startExam && hasStillWrong && (
+            to the same pool Home uses instead of leaving the student at 0. Not while
+            counting: 0 is then only what has loaded, and the note came and went. */}
+        {!counting && stats.total === 0 && startExam && hasStillWrong && (
           <div className="vmx-config-availability" role="note" style={{ marginBottom: 12 }}>
             ข้อที่ตอบผิดครั้งแรกยังไม่เป็นการ์ด จะเข้ามาเมื่อพลาดข้อเดิมอีกครั้ง ทวนข้อที่ยังตอบผิดตอนนี้ได้เลย
             <button
@@ -484,7 +502,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
                   aria-pressed={yearScope === 'all'}
                   onClick={() => setYearScope('all')}
                 >
-                  🌐 ทุกปี
+                  ทุกปี
                 </button>
               </div>
               {yearScope === 'all' && allYearsLoad === 'loading' && (
@@ -676,7 +694,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
 
   // A re-queued relearn copy is the PRE-Again snapshot; the grade already
   // reads the live record, the interval previews on the buttons did not.
-  const liveRecord = currentCard ? srCardFor(srCards, { ...currentQ, id: currentCard.questionId }) : undefined;
+  const liveRecord = currentCard ? srCardFor(srCards, { ...bankQ, id: currentCard.questionId }) : undefined;
   const liveCard = liveRecord ? { ...liveRecord } : currentCard;
 
   const handleGrade = (quality) => {
@@ -684,11 +702,11 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     if (gradedRef.current === token) return;
     let event;
     const result = setSrCards(current => {
-      const { _relearn: _runtime, ...before } = srCardFor(current, { ...currentQ, id: currentCard.questionId }) || initCard(currentCard.questionId);
+      const { _relearn: _runtime, ...before } = srCardFor(current, { ...bankQ, id: currentCard.questionId }) || initCard(currentCard.questionId);
       // Both schedulers advance on every grade (dual-write), so switching the
       // preference never restarts a schedule from a stale snapshot.
       const updated = gradeCard(before, quality, { scheduler });
-      event = createReviewEvent({ question: currentQ, quality, before, after: updated,
+      event = createReviewEvent({ question: bankQ, quality, before, after: updated,
         sessionId: reviewSessionId, elapsedMs: timingRef.current.snapshot()[currentQ.id] || 0,
         algorithm: algorithmFor(scheduler) });
       return { ...current, [currentCard.questionId]: updated };
@@ -733,7 +751,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
       <>
         {partialNotice}
         <div className="vmx-hero">
-          <h1>ทบทวน <em>เสร็จแล้ว</em></h1>
+          <h1>ทบทวน<em>เสร็จแล้ว</em></h1>
         </div>
         <div className="vmx-results-hero">
           <Mochi state={reviewedCount > 0 ? 'happy' : 'idle'} size={80} animate slot="review-complete" className="vmx-result-mochi" />
@@ -747,7 +765,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
           <div className="vmx-stat-card"><div className="vmx-stat-num" style={{ color: 'var(--clr-gold-text)' }}>{remaining > 0 ? remaining : stats.dueTomorrow}</div><div className="vmx-stat-lbl">{remaining > 0 ? 'ค้างอีก' : 'ถึงรอบพรุ่งนี้'}</div></div>
         </div>
         <div className="vmx-btn-row">
-          <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← กลับหน้าแรก</button>
+          <button className="vmx-btn vmx-btn-ghost" onClick={goHome}><Way to="back" /> กลับหน้าแรก</button>
           {remaining > 0 && (
             <button className="vmx-btn vmx-btn-primary" onClick={() => { setSessionCards(null); }}>
               ทำต่ออีกรอบ
@@ -793,7 +811,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     // The numbered key the printed paper and the Anki card use: "(1) a (2) b", and where the order is free it says so.
     answerText = fillKeyLine(currentQ, stripRichText);
   } else if (currentQ.type === 'match') {
-    answerText = currentQ.pairs.map((p) => `${stripRichText(p.left)} → ${stripRichText(p.right)}`).join('\n');
+    answerText = currentQ.pairs.map((p) => `${stripRichText(p.left)} → ${stripRichText(matchLabel(currentQ, p.right))}`).join('\n');
   } else if (currentQ.type === 'flashcard') {
     // User-authored card from "Highlight → Flashcard" — back side
     // is plain text the user typed; fall back to `answer` for any
@@ -803,14 +821,31 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
 
   // Friendly Thai label for the question type — shows up in the SR badge
   const typeLabel = {
-    mcq: 'MCQ',
-    tf: 'True/False',
+    mcq: 'ปรนัย',
+    tf: 'ถูก-ผิด',
     fill: 'เติมคำ',
     match: 'จับคู่',
     flashcard: 'Flashcard',
     cloze: 'Cloze',
-    'image-occlusion': 'Image Occlusion',
+    'image-occlusion': 'ปิดภาพ',
   }[currentQ.type] || currentQ.type;
+
+  // Where the round stands and when this card came due, over every kind of card.
+  const cardHead = (
+    <>
+      <div className="vmx-sr-top">
+        <div className="vmx-progress">
+          <Mochi state={showAnswer ? 'read' : 'think'} size={32} slot="review-card" className="vmx-status-mochi" />
+          <span className="vmx-progress-case">ใบที่</span>
+          <strong>{currentIdx + 1}</strong> / {sessionCards.length}
+        </div>
+        <div className="vmx-sr-due">ถึงรอบ {fmtDate(dueAt(currentCard, scheduler))}</div>
+      </div>
+      <div className="vmx-progress-bar">
+        <div className="vmx-progress-fill" style={{ '--p': (currentIdx + 1) / sessionCards.length }}></div>
+      </div>
+    </>
+  );
 
   // Wave-4 dispatch: Image Occlusion + Cloze cards have rich
   // front/back renderings that don't fit the linear "stem + answer
@@ -822,15 +857,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     return (
       <>
         {partialNotice}
-        <div className="vmx-exam-top">
-          <div className="vmx-progress"><Mochi state={showAnswer ? 'read' : 'think'} size={32} slot="review-card" className="vmx-status-mochi" /><strong>{currentIdx + 1}</strong> / {sessionCards.length}, SR</div>
-          <div style={{ fontFamily: 'var(--vmx-mono)', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-            ถึงรอบ {fmtDate(dueAt(currentCard, scheduler))}
-          </div>
-        </div>
-        <div className="vmx-progress-bar">
-          <div className="vmx-progress-fill" style={{ '--p': (currentIdx + 1) / sessionCards.length }}></div>
-        </div>
+        {cardHead}
         <ImageOcclusionCard q={currentQ} showAnswer={showAnswer} onReveal={() => setShowAnswer(true)} />
         {showAnswer && (
           <div className="vmx-grade-row">
@@ -848,15 +875,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     return (
       <>
         {partialNotice}
-        <div className="vmx-exam-top">
-          <div className="vmx-progress"><Mochi state={showAnswer ? 'read' : 'think'} size={32} slot="review-card" className="vmx-status-mochi" /><strong>{currentIdx + 1}</strong> / {sessionCards.length}, SR</div>
-          <div style={{ fontFamily: 'var(--vmx-mono)', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-            ถึงรอบ {fmtDate(dueAt(currentCard, scheduler))}
-          </div>
-        </div>
-        <div className="vmx-progress-bar">
-          <div className="vmx-progress-fill" style={{ '--p': (currentIdx + 1) / sessionCards.length }}></div>
-        </div>
+        {cardHead}
         <ClozeCard q={currentQ} showAnswer={showAnswer} onReveal={() => setShowAnswer(true)} />
         {showAnswer && (
           <div className="vmx-grade-row">
@@ -873,22 +892,18 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   return (
     <>
       {partialNotice}
-      <div className="vmx-exam-top">
-        <div className="vmx-progress"><Mochi state={showAnswer ? 'read' : 'think'} size={32} slot="review-card" className="vmx-status-mochi" /><strong>{currentIdx + 1}</strong> / {sessionCards.length}, SR</div>
-        <div style={{ fontFamily: 'var(--vmx-mono)', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-          ถึงรอบ {fmtDate(dueAt(currentCard, scheduler))}
-        </div>
-      </div>
-      <div className="vmx-progress-bar">
-        <div className="vmx-progress-fill" style={{ '--p': (currentIdx + 1) / sessionCards.length }}></div>
-      </div>
+      {cardHead}
 
-      <div key={currentQ.id} className="vmx-flashcard vmx-card-in">
+      <div key={currentQ.id} className={`vmx-flashcard vmx-card-in${hold ? ' vmx-q-hold' : ''}`}>
         <div className="front">
-          <div className="vmx-qtype-badge">
-            {SUBJECTS.find((s) => s.id === currentQ.subject)?.name || currentQ.subject}
-            {', '}{typeLabel}
+          <div className="vmx-sr-card-head">
+            <div className="vmx-qtype-badge">
+              {SUBJECTS.find((s) => s.id === currentQ.subject)?.name || currentQ.subject}
+              {', '}{typeLabel}
+            </div>
+            {setUiLang && <LangSwitch prepare={() => loadEnglish(roundQs)} onChoose={setUiLang} />}
           </div>
+          {thaiNote && <p className="vmx-thai-note">{thaiNote}</p>}
           {currentQ.passage && (
             <div style={{ textAlign: 'left' }}>
               <CaseSlot text={currentQ.passage} title={currentQ.passage_title} subject={currentQ.subject} ownerId={ownerId} ask={currentQ.q || ''} questionKey={`${currentQ.subject}:${currentQ.id}`} />
@@ -922,7 +937,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
         {showAnswer && (
           <MotionEnter effect="flip" className="back">
             <div className="answer">
-              {answerNode || answerText}
+              {answerNode || <span lang={langOf(answerText)}>{answerText}</span>}
             </div>
             {/* A disputed key (major flag) carries its caution here too: all
                 15 can enter spaced repetition, and the card shows the key. */}
@@ -931,7 +946,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
             <FlagChip key={`flag:${currentQ.subject}:${currentQ.id}`} flag={currentQ.flag} revealed />
             {currentQ.explain && (
               <div className="vmx-read-row">
-                <div ref={backTextRef} className={`vmx-read-grow${voice.readingId === `${readPrefix}explain` ? ' is-reading' : ''}`} style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontStyle: 'italic' }}><RichBlocks text={currentQ.explain} /></div>
+                <div ref={backTextRef} className={`vmx-read-grow vmx-sr-explain${voice.readingId === `${readPrefix}explain` ? ' is-reading' : ''}`}><RichBlocks text={currentQ.explain} /></div>
                 <ListenButton what="explain" on={voice.readingId === `${readPrefix}explain`} onClick={() => voice.speak(srJob(currentQ, 'explain'))} onPointerDown={voice.preload} />
               </div>
             )}
@@ -939,7 +954,10 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
               <ZoomableImage
                 src={safeImageUrl(currentQ.explainImage)}
                 alt={currentQ.explainImageAlt || `ภาพประกอบเฉลยข้อ ${currentQ.id}`}
-                maxHeight={320}
+                caption={currentQ.explainImageCaption}
+                credit={currentQ.explainImageCredit}
+                sourceUrl={currentQ.explainImageSourceUrl}
+                maxHeight={420}
               />
             )}
             {/* The moment a card is revealed is the moment to offer the
@@ -953,9 +971,9 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
       </div>
 
       {!showAnswer ? (
-        <div className="vmx-btn-row" style={{ justifyContent: 'center' }}>
-          <MotionButton className="vmx-btn vmx-btn-primary" onClick={() => setShowAnswer(true)} style={{ minWidth: 240 }}>
-            แสดงคำตอบ (Space)
+        <div className="vmx-btn-row is-center">
+          <MotionButton className="vmx-btn vmx-btn-primary" onClick={() => setShowAnswer(true)} style={{ minWidth: 240 }} aria-label="แสดงคำตอบ (Space)">
+            แสดงคำตอบ<span className="vmx-key-hint"> (Space)</span>
           </MotionButton>
         </div>
       ) : (
@@ -985,7 +1003,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
 
       {voice.bar}
       <div className="vmx-btn-row" style={{ marginTop: 16 }}>
-        <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => setSessionCards(null)}>← เปลี่ยนการตั้งค่า</button>
+        <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => setSessionCards(null)}><Way to="back" /> เปลี่ยนการตั้งค่า</button>
         <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goHome}>หยุดและออก</button>
       </div>
     </>

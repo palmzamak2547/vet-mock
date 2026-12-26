@@ -12,7 +12,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fr from '../helpers/fake-react.mjs';
 
-const nothing = 'export default function Stub() { return null; }';
+const nothing = 'export default function Stub() { return null; } export const Way = () => null;';
 const stubs = [
   ...['BackBar', 'ExamSaveNotice', 'ScoreBurst', 'MochiLive', 'StreakMoment', 'WeakSpots', 'NavIcon', 'LadderStrip']
     .map((name) => ({ match: `/${name}\\.jsx$`, contents: nothing })),

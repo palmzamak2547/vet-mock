@@ -7,7 +7,6 @@
 // Optional: tags (for weak-topic analytics), image (URL or data URI)
 // ============================================================
 
-import { IMG_FEMUR, IMG_NERVE, IMG_CYTO } from './images.js';
 
 export const QB = [
   // ═════════════════════════════════════════════════════
@@ -92,8 +91,12 @@ export const QB = [
     q: 'Approach hip ต้องระวังเส้นเลือดใด',
     options: ['Medial circumflex femoral', 'Lateral circumflex femoral', 'External iliac artery', 'Deep femoral artery'],
     answer: 1, explain: 'Lateral circumflex femoral artery\nเส้นที่มักถูกกรีดตอนเปิดเข้า hip joint คือ lateral circumflex ซึ่งเป็นแขนงของ femoral artery ที่ไปด้านนอก ส่วน medial circumflex ไปด้านใน',
-    image: IMG_FEMUR,
-    imageAlt: 'แผนภาพแนวกรีดผ่าตัดด้านข้างของกระดูก femur จาก greater trochanter ถึง lateral condyle พร้อมตำแหน่งกล้ามเนื้อข้างเคียง' },
+    // node scripts/atlas-figure.mjs --specimen=canine-musculoskeletal-stark --parts=pelvis,abdomen,right-femur
+    //   --frame=pelvis,right-femur --from=0.25,0.1,-1 --size=840x640 --ground=#35312b --detail --out=<the file>
+    image: '/figures/questions/q25.webp',
+    imageAlt: 'กระดูกสะโพกขวาของสุนัขมองจากด้านข้าง เห็นกระดูกเชิงกราน หัวกระดูก femur ในเบ้า acetabulum และกระดูก femur ทั้งท่อน',
+    imageCaption: 'ข้อสะโพกขวาของสุนัข มองจากด้านข้าง',
+    imageCredit: 'วาดจากโมเดลกระดูกสุนัขของ Heiko Stark (สัญญาอนุญาต MIT)', imageSourceUrl: 'https://simtk.org/projects/dogmodel' },
   { id: 26, subject: 'surg3', topic: 'approach-hip', year: 4, source: 'surg_lab_3_final_VET_84.pdf / sos_รวมข้อสอบเก่า_Lab_ortho.pdf', tags: ['approach', 'hip'], type: 'mcq',
     q: 'Approach hip อาจตัดกล้ามเนื้อใด',
     options: ['Superficial gluteal', 'Deep gluteal', 'Biceps femoris', 'Semitendinosus'],
@@ -102,8 +105,12 @@ export const QB = [
     q: 'Radial nerve พาดระหว่างกล้ามเนื้อใด',
     options: ['Biceps brachii + Brachialis', 'Lateral head of triceps + Brachialis', 'Long head triceps + Latissimus', 'Brachiocephalicus + Pectoralis'],
     answer: 1, explain: 'lateral head of triceps + brachialis',
-    image: IMG_NERVE,
-    imageAlt: 'แผนภาพหน้าตัดต้นแขนแสดงกระดูก humerus กล้ามเนื้อสองมัดที่อยู่ข้างเคียง และแนวที่ radial nerve พาดผ่าน' },
+    // The bone alone: the two muscles are what is asked. Drawn as #25, with --parts=right-scapula,right-humerus,right-antebrachium
+    //   --frame=right-humerus --from=0.1,0.05,-1.
+    image: '/figures/questions/q27.webp',
+    imageAlt: 'กระดูก humerus ขวาของสุนัขมองจากด้านข้าง เห็นร่องเฉียงด้านข้างของกระดูก ข้อไหล่อยู่ด้านบน ข้อศอกอยู่ด้านล่าง',
+    imageCaption: 'กระดูก humerus ขวาของสุนัข มองจากด้านข้าง',
+    imageCredit: 'วาดจากโมเดลกระดูกสุนัขของ Heiko Stark (สัญญาอนุญาต MIT)', imageSourceUrl: 'https://simtk.org/projects/dogmodel' },
   { id: 28, subject: 'surg3', topic: 'approach-hip', year: 4, source: 'surg_lab_3_final_VET_84.pdf / sos_รวมข้อสอบเก่า_Lab_ortho.pdf', tags: ['approach', 'hip'], type: 'mcq',
     q: 'กล้ามเนื้อไม่พบตอน approach hip',
     options: ['Deep gluteal', 'Superficial gluteal', 'Biceps brachii', 'Tensor fascia latae'],
@@ -212,8 +219,12 @@ export const QB = [
   { id: 60, subject: 'repro', topic: 'vaginal-cytology', year: 4, source: 'ข้อสอบเก่า_Repro_Lab_Vet8385.pdf / animal_repro_ข้อสอบเก่า.pdf', tags: ['cytology'], type: 'mcq',
     q: 'เซลล์ที่พบเด่นในช่วง Estrus',
     options: ['Parabasal cells', 'Small intermediate', 'Cornified / Superficial', 'Metestrum cells'],
-    answer: 2, explain: 'Cornified > 80%, background สะอาด\nCornified cell เกิดเมื่อ estrogen ทำให้เยื่อบุช่องคลอดเพิ่มจำนวนจนเซลล์ชั้นบนถูกดันห่างจากเส้นเลือดแล้วตายและเหี่ยวลง และเกณฑ์ของ estrus คือ cornified cell เกิน 80%', image: IMG_CYTO,
-    imageAlt: 'ภาพวาดเซลล์จากการตรวจ vaginal cytology ในระยะ estrus หลายเซลล์บนพื้นหลังที่สะอาด' },
+    answer: 2, explain: 'Cornified > 80%, background สะอาด\nCornified cell เกิดเมื่อ estrogen ทำให้เยื่อบุช่องคลอดเพิ่มจำนวนจนเซลล์ชั้นบนถูกดันห่างจากเส้นเลือดแล้วตายและเหี่ยวลง และเกณฑ์ของ estrus คือ cornified cell เกิน 80%',
+    // The right half of Fig 1 of the paper (CC BY), whose legend calls it advanced estrus. The circles and the arrow are the paper's.
+    image: '/figures/questions/q60.webp',
+    imageAlt: 'ภาพถ่ายจากกล้องจุลทรรศน์ของ vaginal cytology สุนัข เซลล์ขอบเหลี่ยมติดสีน้ำเงินเกาะกันเป็นกลุ่ม ส่วนใหญ่ไม่เห็นนิวเคลียส พื้นหลังสะอาด',
+    imageCaption: 'Vaginal cytology ของสุนัขเพศเมีย กำลังขยาย 200 เท่า',
+    imageCredit: 'Pereira และคณะ, Front Vet Sci 2026 (CC BY) ตัดมาครึ่งขวาของภาพ', imageSourceUrl: 'https://doi.org/10.3389/fvets.2026.1788539' },
   { id: 61, subject: 'repro', topic: 'vaginal-cytology', year: 4, source: 'ข้อสอบเก่า_Repro_Lab_Vet8385.pdf / animal_repro_ข้อสอบเก่า.pdf', tags: ['cytology'], type: 'mcq',
     q: 'ลักษณะเซลล์ในระยะ Diestrus',
     options: ['Cornified อย่างเดียว', 'Intermediate + clumping', 'Parabasal เท่านั้น', 'RBC ปนนิวโทรฟิล'],

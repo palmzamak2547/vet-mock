@@ -70,9 +70,8 @@ test('names can start covered, a tap uncovers one, and the choice is kept on thi
   expect(before).toBeGreaterThan(0);
   await covers.first().click();
   await expect(covers).toHaveCount(before - 1);
-  // A reload keeps the choice, and what was uncovered belonged to that visit.
+  // A reload stays on the page and keeps the choice, and what was uncovered belonged to that visit.
   await page.reload();
-  await enter(page);
   await expect(page.getByRole('button', { name: 'ปิดชื่อโรคไว้ก่อน' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.vmx-board-cover')).toHaveCount(before);
 });

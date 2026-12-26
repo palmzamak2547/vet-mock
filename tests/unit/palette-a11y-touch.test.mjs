@@ -4,6 +4,7 @@
 // and human labels instead of question ids and tag slugs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { loadModule, mount, settle, findAll, textOf } from '../helpers/fake-react.mjs';
 
 class Storage {
@@ -97,22 +98,47 @@ test('the search box is a combobox that names the listbox and the active row', a
   } finally { view.unmount(); }
 });
 
-test('on touch, rows and controls are 44 px tall and Thai text is 14 px', async () => {
+test('rows and controls are 44 px tall and Thai text is 14 px, by the classes they carry', async () => {
   const view = setup();
+  const sheets = ['src/styles.css', 'src/styles-palette.css'].map(f => readFileSync(f, 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  // Every declaration block whose selector list names the class.
+  const rulesFor = name => [...sheets.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel]) => sel.split(',').some(s => s.trim() === `.${name}`)).map(([, , body]) => body).join(';');
+  const px = (body, prop) => { const all = [...body.matchAll(new RegExp(`(?:^|[;\\s])${prop}:\\s*([^;]+)`, 'g'))]; const v = all.at(-1)?.[1].trim(); return v === 'var(--touch-min)' ? 44 : parseFloat(v); };
   try {
     await settle(view);
     for (const row of rows(view)) {
-      assert.ok(Number(row.props.style.minHeight) >= 44, `row ${row.props['data-flat-idx']} min-height`);
-      for (const div of findAll(row, n => n.type === 'div' && n.props.style?.fontSize != null)) {
-        assert.ok(Number(div.props.style.fontSize) >= 14, `row text ${div.props.style.fontSize}px`);
-      }
+      assert.ok(row.props.className.split(' ').includes('vmx-omni-row'), `row ${row.props['data-flat-idx']} is a row`);
+      assert.equal(row.props.style, undefined, 'nothing inline undoes the sheet');
     }
+    assert.ok(px(rulesFor('vmx-omni-row'), 'min-height') >= 44);
+    for (const text of ['vmx-omni-title', 'vmx-omni-hint', 'vmx-omni-heading', 'vmx-omni-foot']) assert.ok(px(rulesFor(text), 'font-size') >= 14, text);
     const more = findAll(view.tree, n => n.type === 'button' && /แสดงเพิ่ม/.test(textOf(n)))[0];
     assert.ok(more, 'a group is long enough to show "แสดงเพิ่ม"');
-    assert.ok(Number(more.props.style.minHeight) >= 44);
-    assert.ok(Number(more.props.style.fontSize) >= 14);
-    const mic = findAll(view.tree, n => n.type === 'button' && /เสียง/.test(n.props['aria-label'] || ''))[0];
-    assert.ok(mic && Number(mic.props.style.height) >= 44 && Number(mic.props.style.width) >= 44, 'voice button is 44 px');
+    assert.equal(more.props.className, 'vmx-omni-more');
+    assert.ok(px(rulesFor('vmx-omni-more'), 'min-height') >= 44);
+    assert.ok(px(rulesFor('vmx-omni-more'), 'font-size') >= 14);
+    for (const name of [/เสียง/, /^ปิดการค้นหา$/]) {
+      const tool = findAll(view.tree, n => n.type === 'button' && name.test(n.props['aria-label'] || ''))[0];
+      assert.ok(tool?.props.className.split(' ').includes('vmx-omni-tool'), `${name} is a tool of the bar`);
+    }
+    assert.ok(px(rulesFor('vmx-omni-tool'), 'height') >= 44 && px(rulesFor('vmx-omni-tool'), 'width') >= 44, 'the tools are 44 px');
+  } finally { view.unmount(); }
+});
+
+test('every row draws a line icon, and none carries an emoji for one', async () => {
+  const view = setup({ notes: { 91033: 'parvo ต้องแยก coronavirus' } });
+  try {
+    await settle(view);
+    const more = findAll(view.tree, n => n.type === 'button' && /แสดงเพิ่ม/.test(textOf(n)))[0];
+    more.props.onClick(); view.flush();
+    const all = rows(view);
+    assert.ok(all.length > 30, `${all.length} rows`);
+    for (const row of all) {
+      const icon = findAll(row, n => n.props?.className === 'vmx-omni-icon')[0];
+      const drawn = findAll(icon, n => n.type === 'svg')[0];
+      assert.ok(drawn, `"${textOf(row)}" has no line icon`);
+      assert.equal(textOf(icon), '', `"${textOf(row)}" has text where its icon goes`);
+    }
   } finally { view.unmount(); }
 });
 

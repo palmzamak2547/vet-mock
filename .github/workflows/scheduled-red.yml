@@ -8,10 +8,12 @@
 # "could not be merged" inside a green run.
 #
 # When one of the workflows below completes with a failure (a scheduled run,
-# or Build on a main push), this opens one issue titled "red: <workflow>"
+# the check after a deployment, or a main push), this opens one issue titled "red: <workflow>"
 # with the failed jobs and their links; while that issue is open, a later red
 # run comments on it instead of opening another. Repository watchers are
 # notified of both. It reruns nothing (main-rerun-once.yml owns Smoke e2e).
+# The workflow's next green run on its schedule (or after a deployment) closes the issue; a green
+# main push does not, since a push may run fewer jobs than the schedule.
 #
 # Build on a main push used to be listed here. Since 16 Nov 2026 the build job is part of Smoke e2e,
 # so a red build on main is rerun once and then reported by main-rerun-once.yml, like any e2e job.
@@ -19,7 +21,7 @@ name: Scheduled red
 
 on:
   workflow_run:
-    workflows: ['Production watch', 'Dependency updates', 'Android app']
+    workflows: ['Production watch', 'Dependency updates', 'Android app', 'After deploy', 'Nightly screens']
     types: [completed]
 
 permissions:
@@ -34,14 +36,15 @@ jobs:
     timeout-minutes: 5
     if: >-
       (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'timed_out') &&
-      (github.event.workflow_run.event == 'schedule' ||
+      (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'deployment_status' ||
        (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main'))
     steps:
       - name: Open or update the issue
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          NAME: ${{ github.event.workflow_run.name }}
+          # A check after a deployment is of one site: another site's green run is no recovery of this one.
+          NAME: ${{ github.event.workflow_run.event == 'deployment_status' && github.event.workflow_run.display_title || github.event.workflow_run.name }}
           EVENT: ${{ github.event.workflow_run.event }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           RUN_URL: ${{ github.event.workflow_run.html_url }}
@@ -58,7 +61,7 @@ jobs:
           Failed jobs:
           ${jobs:-"- (none listed: open the run)"}
 
-          Close this issue once the next run is green."
+          The next green run of the same check closes this issue."
           number="$(gh issue list --state open --search "\"${title}\" in:title" --json number,title \
             --jq "[.[] | select(.title == \"${title}\")][0].number // empty")"
           if [ -n "$number" ]; then
@@ -66,3 +69,28 @@ jobs:
           else
             gh issue create --title "$title" --body "$body"
           fi
+
+  healed:
+    name: close the report of an automation that is green again
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'deployment_status')
+    steps:
+      - name: Close it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          # A check after a deployment is of one site: another site's green run is no recovery of this one.
+          NAME: ${{ github.event.workflow_run.event == 'deployment_status' && github.event.workflow_run.display_title || github.event.workflow_run.name }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          STARTED: ${{ github.event.workflow_run.run_started_at }}
+        run: |
+          set -euo pipefail
+          # A report opened, or added to, after this run began is about a newer run.
+          reports="$(gh api "repos/${GH_REPO}/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
+            --jq ".[] | select(.title == \"red: ${NAME}\" and .updated_at < \"${STARTED}\") | .number")"
+          for number in $reports; do
+            gh issue close "$number" --comment "${NAME} is green again: ${RUN_URL}"
+          done

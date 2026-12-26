@@ -1,30 +1,35 @@
 # ============================================================
-# Pictures of screens from CI, on demand
+# Before and after pictures of a pull request
 # ============================================================
-# Before and after pictures of a changed screen without building on your own
-# machine. Runs scripts/screen-hunt.mjs (phone 390 x 664, the viewport of the
-# e2e phone, and desktop 1280, light and dark) on a build of the chosen ref and
-# keeps the pictures and the summary as an artifact for 7 days.
+# A pull request that can change a screen gets one comment, rewritten on each
+# push: every screen that looks different, before on the left and after on the
+# right, readable from a phone. Which files touch which site, and what each
+# site's screens are, is scripts/lib/screens.mjs.
 #
-# Start it by hand (Actions, Screens, Run workflow: `only` is an optional part
-# of a screen's name, `ref` a branch or sha) or by putting the label `screens`
-# on a pull request. A pull request without that label never runs it.
+#   pictures  builds main's side and this one, opens every screen of the touched
+#             sites with a modeled student (nothing real is called), a pinned
+#             clock and still motion, and keeps the ones that differ
+#   post      puts them under refs/screens/pr-<n> and writes the comment. It is a
+#             job of its own because it can write: it runs the script main has,
+#             never the pull request's
+#   clean     fails when a detector (tests/e2e/lib/defects.js) finds something on
+#             a screen of a site the list marks clean: VCA, AI and Research had
+#             nothing left on 23 Dec 2026, so whatever it names is new
+#
+# A look that changed gates nothing. It runs on a draft too, because there it competes with no
+# other runner; marking a draft ready starts nothing here, the pictures of that
+# commit exist. By hand: Actions, Screens, Run workflow, with a branch.
 name: Screens
 
 on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
   workflow_dispatch:
     inputs:
-      only:
-        description: 'Only screens whose name contains this text (empty: all)'
-        required: false
-        default: ''
       ref:
-        description: 'Branch or commit to build (empty: the selected branch)'
-        required: false
-        default: ''
-  pull_request:
-    types: [labeled, synchronize, reopened]
-    branches: [main]
+        description: 'Branch or commit to compare with main'
+        required: true
 
 permissions:
   contents: read
@@ -34,52 +39,130 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  screens:
-    name: screen pictures
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' &&
-       contains(github.event.pull_request.labels.*.name, 'screens') &&
-       (github.event.action != 'labeled' || github.event.label.name == 'screens') &&
-       github.event.pull_request.head.repo.full_name == github.repository)
+  pictures:
+    name: before and after
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      sites: ${{ steps.touched.outputs.sites }}
+      unclean: ${{ steps.take.outputs.unclean }}
     steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
       - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
         with:
-          ref: ${{ inputs.ref || github.event.pull_request.head.sha || github.sha }}
-
+          # A pull request's merge commit: its first parent is main as it would be merged into.
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
+        with:
+          # A pull request's merge commit: its first parent is main as it would be merged into.
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: 'npm'
-
-      - name: Install deps
-        run: npm ci --no-audit --no-fund
-
-      - name: Install Chromium
-        run: bash scripts/ci-apt-mirrors.sh 300 npx playwright install --with-deps chromium
-
-      - name: Build production bundle
-        run: npm run build
-
-      - name: Take the pictures
-        env:
-          ONLY: ${{ inputs.only }}
+          cache-dependency-path: '**/package-lock.json'
+      - id: touched
+        name: Which sites can look different
         run: |
-          if [ -n "$ONLY" ]; then
-            npm run hunt:screens -- --out=hunt-out "--only=$ONLY"
-          else
-            npm run hunt:screens -- --out=hunt-out
-          fi
-
-      - name: Upload the pictures
-        if: ${{ !cancelled() }}
+          base=$([ "${{ github.event_name }}" = pull_request ] && echo 'HEAD^1' || git merge-base origin/main HEAD)
+          sites=$(git diff --name-only "$base" HEAD | node --input-type=module -e "
+            import { readFileSync } from 'node:fs';
+            import { sitesTouched } from './scripts/lib/screens.mjs';
+            console.log(sitesTouched(readFileSync(0, 'utf8').split('\n')).join(','));")
+          echo "sites=$sites" | tee -a "$GITHUB_OUTPUT"
+          [ -z "$sites" ] || git worktree add -q ../before "$base"
+      - if: steps.touched.outputs.sites != ''
+        name: Install deps
+        run: |
+          npm ci --no-audit --no-fund
+          if cmp -s package-lock.json ../before/package-lock.json; then ln -s "$PWD/node_modules" ../before/node_modules; fi
+      - if: steps.touched.outputs.sites != ''
+        id: browser
+        run: echo "key=$ImageVersion-$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - if: steps.touched.outputs.sites != ''
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/vmx-debs
+          key: ${{ runner.os }}-browser-chromium-${{ steps.browser.outputs.key }}
+      - if: steps.touched.outputs.sites != ''
+        run: bash scripts/ci-browser.sh chromium
+      - if: steps.touched.outputs.sites != ''
+        name: Take the pictures
+        id: take
+        env:
+          SITES: ${{ steps.touched.outputs.sites }}
+        run: |
+          at=$(date -u +%Y-%m-%dT03:00:00Z)
+          side() { # <checkout> <folder> [--strict]: what is wrong is written down, so the pictures are still kept
+            node scripts/screens.mjs --root="$1" --out="$2" --build --at="$at" --site="$SITES" --size=phone --scheme=light,dark $3 2>&1 | tee -a "$2.log"
+            node scripts/screens.mjs --root="$1" --out="$2-desktop" --at="$at" --site="$SITES" --size=desktop,phone-small $3 2>&1 | tee -a "$2.log"
+          }
+          side ../before "$RUNNER_TEMP/before" & side . "$RUNNER_TEMP/after" --strict & wait
+          { echo 'unclean<<END'; grep '^not clean: ' "$RUNNER_TEMP/after.log" | sort -u | head -60 || true; echo END; } >> "$GITHUB_OUTPUT"
+          node scripts/screens-diff.mjs "$RUNNER_TEMP/before,$RUNNER_TEMP/before-desktop" "$RUNNER_TEMP/after,$RUNNER_TEMP/after-desktop" screens-out
+          grep -v '^!\[' screens-out/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.touched.outputs.sites != ''
         uses: actions/upload-artifact@v7
         with:
           name: screens
-          path: |
-            hunt-out/shots
-            hunt-out/summary.md
-          retention-days: 7
-          if-no-files-found: warn
+          path: screens-out
+          retention-days: 14
+          if-no-files-found: error
+
+  clean:
+    needs: pictures
+    if: needs.pictures.outputs.unclean != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          UNCLEAN: ${{ needs.pictures.outputs.unclean }}
+        run: |
+          printf '%s\n' "$UNCLEAN" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::error::A screen of a clean site has a fault. See it with: npm run screens -- --site=<site> --only=<screen> --build --strict"
+          exit 1
+
+  post:
+    needs: pictures
+    # A fork's token cannot write, so a fork keeps the artifact.
+    if: >-
+      github.event_name == 'pull_request' && needs.pictures.outputs.sites != '' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
+      - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: screens
+          path: ${{ runner.temp }}/screens
+      - name: Put the pictures where a phone can open them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ ! -f scripts/screens-post.mjs ]; then echo "main does not have the script yet"; exit 0; fi
+          node scripts/screens-post.mjs "$RUNNER_TEMP/screens" --ref="refs/screens/pr-$PR" --comment="$PR"

@@ -47,7 +47,7 @@ function session(onFinish = () => {}) {
     performance,
     timeForQuestion, isWritingType, confirmDialog: async () => true,
     inflightExamKey, isOwnedExam, secondsUntilDeadline, examNow, resumedDeadline,
-    createQuestionTiming, newStudySessionId, validSessionId, playUiSound,
+    createQuestionTiming, newStudySessionId, validSessionId, playUiSound, dropInk: () => {}, inkWaiting: () => [],
   });
   const useExamSession = vm.runInContext(`${HOOK}\nuseExamSession`, ctx);
   const props = { view: 'exam', useTimer: false, timePerQ: 60, onFinish, ownerId: null, sessionBudget: false };

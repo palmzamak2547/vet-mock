@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.js';
+import { test, expect, PAGE_CARD } from './fixtures.js';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -71,7 +71,7 @@ test('a failed automatic highlight helper leaves the page usable without a dialo
   await draft.fill('เครื่องมือเสริมขัดข้องแต่หน้านี้ยังใช้ได้');
   await expect(draft).toHaveValue('เครื่องมือเสริมขัดข้องแต่หน้านี้ยังใช้ได้');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'หน้านี้ขัดข้อง', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: PAGE_CARD })).toHaveCount(0);
   expect(await page.evaluate(() => window.__documentIdentity)).toBe(identity);
 });
 
@@ -91,7 +91,7 @@ test('a failed loading animation still lets the requested page finish loading', 
     await page.goto('/app/feedback', { waitUntil: 'domcontentloaded' });
     const identity = await page.evaluate(() => window.__documentIdentity);
     await expect.poll(() => loaderFailed).toBe(true);
-    await expect(page.getByRole('heading', { name: 'หน้านี้ขัดข้อง', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: PAGE_CARD })).toHaveCount(0);
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('status').filter({ hasText: 'กำลังโหลด…' })).toBeVisible();
     finishView();
@@ -116,7 +116,7 @@ test('a level chip that cannot load leaves the header and the page working', asy
   const draft = page.locator('#vmx-feedback-message');
   await draft.fill('ส่วนหัวยังใช้ได้');
   await expect(draft).toHaveValue('ส่วนหัวยังใช้ได้');
-  await expect(page.getByRole('heading', { name: 'หน้านี้ขัดข้อง', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: PAGE_CARD })).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   const search = page.getByRole('button', { name: /^ค้นหา/ }).filter({ visible: true }).first();
   await search.click();
@@ -136,7 +136,7 @@ test('one dropped request for a part of Home is asked for again, and the part ap
   await expect(page.locator('#main')).toBeVisible();
   await expect.poll(() => failures).toBe(1);
   await expect.poll(() => served).toBeGreaterThan(0);
-  await expect(page.getByRole('heading', { name: 'หน้านี้ขัดข้อง', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: PAGE_CARD })).toHaveCount(0);
   await page.locator('.vmx-home-extras > summary').click();
   await expect(page.getByLabel('ภารกิจประจำวัน')).toBeVisible();
 });
@@ -147,7 +147,7 @@ test('a part of Home that never loads leaves the rest of Home in place', async (
   await page.goto('/');
   await expect.poll(() => failed).toBe(true);
   await expect(page.locator('.vmx-home-extras > summary')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'หน้านี้ขัดข้อง', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: PAGE_CARD })).toHaveCount(0);
   await page.locator('.vmx-home-extras > summary').click();
   await expect(page.getByLabel('ภารกิจประจำวัน')).toHaveCount(0);
 });

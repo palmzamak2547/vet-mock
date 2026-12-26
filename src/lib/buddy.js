@@ -12,7 +12,8 @@
 // student who tries another buddy can always come back to Mochi.
 //
 // The pick lives in the existing device-wide key (lib/buddy-stats.js); this
-// module adds the roster, the art per moment and the 3D model per buddy.
+// module adds the roster and the art per moment. The 3D figures are named in
+// data/squad-models.generated.js.
 // ============================================================
 
 import { SQUAD_MASCOTS, SUBJECT_MOCHI } from '../data/art.js';
@@ -69,14 +70,6 @@ export function pickBuddy(id) {
  *  pose for these; a clinic mascot shows its one picture. */
 export function buddyArt(buddy, moment) {
   return buddy?.poses?.[moment] || buddy?.src || MOCHI_BUDDY.src;
-}
-
-/** How a buddy is drawn in 3D: the clinic mascots load their GLB, Mochi is
- *  built from the Motion Kit's own model (no download). */
-export function buddyModel(id) {
-  if (id === MOCHI_ID) return { kind: 'mochi' };
-  if (SQUAD_MASCOTS[id]) return { kind: 'glb', url: `/art/models/${id}.glb` };
-  return null;
 }
 
 // Subject -> clinic mascot id, from art.js SUBJECT_MOCHI where the entry is a

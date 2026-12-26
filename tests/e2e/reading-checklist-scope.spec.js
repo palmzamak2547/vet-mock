@@ -10,8 +10,7 @@ import { test, expect } from './fixtures.js';
 // Nothing is erased. A tick on a final topic stays in storage and comes back
 // under ปลายภาค, which the second test checks.
 //
-// Rows are matched by accessible name rather than exact text: each row renders
-// as an icon, the topic label and the lecturer in one node, and a topic with a
+// Rows are matched by accessible name rather than exact text: a topic with a
 // note has a second button beside it, so presence is .first() and absence is a
 // count of zero.
 
@@ -30,7 +29,10 @@ async function openChecklist(page, context, phase, year = 5) {
   }, { p: phase, y: year });
   await page.goto('/app/reading');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 20000 });
-  // Wait for the list itself, not just the shell.
+  // Wait for the list itself, not just the shell. One course stands open; open the rest, or a folded course would
+  // answer "not listed" for every topic in it.
+  await expect(page.locator('.vmx-rlist details').first()).toBeVisible({ timeout: 20000 });
+  await page.locator('.vmx-rlist details').evaluateAll((courses) => courses.forEach((course) => { course.open = true; }));
   await expect(page.getByRole('button', { name: /อ่านแล้ว/ }).first()).toBeVisible({ timeout: 20000 });
 }
 

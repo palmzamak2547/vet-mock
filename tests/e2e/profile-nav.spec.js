@@ -58,7 +58,7 @@ test('the profile hub carries the stats section, the study lists and VetWiki', a
   // A brand-new browser has no history: the hub names the one next thing to
   // do instead of a row of zeros, and the progress page stays one tap away.
   await expect(hub.getByRole('heading', { name: 'เริ่มจากข้อเดียว' })).toBeVisible();
-  await expect(hub.getByRole('button', { name: /^ความคืบหน้าแบบละเอียด/ })).toBeVisible();
+  await expect(hub.getByRole('button', { name: 'ความคืบหน้า', exact: true })).toBeVisible();
 
   // Personal study lists, settings and the app itself.
   await expect(hub.getByRole('heading', { name: 'การเรียนของฉัน' })).toBeVisible();

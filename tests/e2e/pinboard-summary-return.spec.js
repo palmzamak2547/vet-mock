@@ -71,11 +71,9 @@ test('a failed summary body request offers explicit reload into the same authore
   await expect(page.getByRole('button', { name: 'ปิดเครื่องเล่นวิดีโอ', exact: true })).toHaveCount(0);
   await expect(page.locator('iframe[src*="youtube"]')).toHaveCount(0);
   fail = false;
-  await Promise.all([
-    page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
-    page.getByRole('button', { name: 'โหลดหน้าใหม่แล้วเปิดสรุป', exact: true }).click(),
-  ]);
-  expect(await page.evaluate(() => window.__summaryReturnDocument)).not.toBe(originalDocument);
+  await page.getByRole('button', { name: 'โหลดหน้าใหม่แล้วเปิดสรุป', exact: true }).click();
+  // The reader's own history entry is taken off first, which is a navigation too: the new document is what counts.
+  await expect.poll(() => page.evaluate(() => window.__summaryReturnDocument).catch(() => originalDocument)).not.toBe(originalDocument);
   expect(await page.evaluate(() => localStorage.getItem('vmx-pinboard'))).toBe(savedPin);
   await expect(reader.locator('.vmx-summary-body')).toContainText('ante-mortem');
   await expect(page.locator('#vmx-summary-title')).toHaveText(summary.title);

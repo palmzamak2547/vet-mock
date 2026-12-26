@@ -11,14 +11,16 @@
 //
 // Also here: the review page's per-row table for a matching set, the
 // explain of a set split into its organism paragraphs, and the written
-// answer's keyword checklist (the same matcher SmartGrader uses).
+// answer's keyword checklist, which SmartGrader shows again on that page.
 // ============================================================
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RichText } from '../lib/richtext.jsx';
 import TermLinkedRichText from './TermLinkedRichText.jsx';
 import RichBlocks from './RichBlocks.jsx';
-import { keywordCoverage } from './SmartGrader.jsx';
+import { keywordHit } from '../hooks/utils.js';
+import { matchLabel } from '../lib/question-language.js';
+import { langOf } from '../lib/content-lang.js';
 
 const KEY = 'vmx-reveal-timing';
 export const REVEAL_ROW = 'row';
@@ -130,11 +132,14 @@ export function explainParagraphFor(explain, right) {
     || null;
 }
 
-/** First clause of a paragraph, for an accordion summary. No lookbehind:
+/** First clause of a paragraph, for an accordion summary, cut between two words. No lookbehind:
  *  older Safari rejects the whole module at parse time. */
-function paragraphTitle(p) {
-  const head = p.split(/\s(?=ข้อ\s\d)|\sเป็นคำตอบ|\sคือ\s|\. /)[0] || p;
-  return head.length > 90 ? head.slice(0, 88) + ' ' : head;
+export function paragraphTitle(p) {
+  const text = p.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?\s*/u, '');
+  const head = text.split(/\s(?=ข้อ\s\d)|\sเป็นคำตอบ|\sคือ\s|\. /)[0] || text;
+  if (head.length <= 90) return head;
+  const cut = head.lastIndexOf(' ', 88);
+  return `${head.slice(0, cut > 30 ? cut : 88).replace(/[\s,:;]+$/, '')}…`;
 }
 
 /**
@@ -147,7 +152,7 @@ export function MatchReview({ q, userAns, answered }) {
   const letterOf = (r) => (bank ? String.fromCharCode(65 + bank.indexOf(r)) + '. ' : '');
   const rows = q.pairs.map((p, i) => {
     const ua = answered && userAns ? (Array.isArray(userAns) ? userAns[i] : userAns[i]) : '';
-    return { i, left: p.left, right: p.right, ua: ua || '', ok: Boolean(ua) && ua === p.right };
+    return { i, left: p.left, right: matchLabel(q, p.right), ua: ua ? matchLabel(q, ua) : '', letter: letterOf(p.right), uaLetter: ua ? letterOf(ua) : '', ok: Boolean(ua) && ua === p.right };
   });
   const wrong = rows.filter((r) => !r.ok);
   const [onlyWrong, setOnlyWrong] = useState(wrong.length > 0 && wrong.length < rows.length);
@@ -155,15 +160,16 @@ export function MatchReview({ q, userAns, answered }) {
   const shown = onlyWrong ? wrong : rows;
   const paras = useMemo(() => explainParagraphs(q.explain), [q.explain]);
   const missedNames = [...new Set(wrong.map((r) => strip(r.right).toLowerCase()))];
-  // Several paragraphs read better as sections: the printed sets explain
+  // The long sets read better as sections: the printed ones explain
   // organism by organism (each paragraph opens with the name), a session
   // bank paragraph by source set. A section opens by itself when it names
-  // an organism the student missed.
-  const sectioned = paras.length > 1;
+  // an organism the student missed. A set of a few pairs with no shared bank
+  // has one short explanation, and stood folded into three headings cut from it.
+  const sectioned = Boolean(bank) && paras.length > 1;
   return (
     <div className="vmx-match-review">
       <div className="vmx-match-review-head">
-        <span className="vmx-match-review-score">ได้ <strong>{rows.length - wrong.length}/{rows.length}</strong> ข้อ</span>
+        <span className="vmx-match-review-score">{`ได้ ${rows.length - wrong.length} จาก ${rows.length} ข้อ`}</span>
         {wrong.length > 0 && wrong.length < rows.length && (
           <label className="vmx-match-review-filter">
             <input type="checkbox" checked={onlyWrong} onChange={(e) => setOnlyWrong(e.target.checked)} /> แสดงเฉพาะที่ผิด ({wrong.length})
@@ -183,11 +189,11 @@ export function MatchReview({ q, userAns, answered }) {
                 <div className="ans">
                   {/* The answers are the bank's words, kept as written in English; the words around them translate. */}
                   {r.ok
-                    ? <span className="ok">✓ <span lang="th">{letterOf(r.right)}{strip(r.right)}</span></span>
+                    ? <span className="ok">✓ <span lang={langOf(r.right)}>{r.letter}{strip(r.right)}</span></span>
                     : (
                       <>
-                        <span className="you">{r.ua ? <>คุณตอบ <span lang="th">{letterOf(r.ua)}{strip(r.ua)}</span></> : 'ไม่ได้ตอบ'}</span>
-                        <span className="key">เฉลย <span lang="th">{letterOf(r.right)}{strip(r.right)}</span></span>
+                        <span className="you">{r.ua ? <>คุณตอบ <span lang={langOf(r.ua)}>{r.uaLetter}{strip(r.ua)}</span></> : 'ไม่ได้ตอบ'}</span>
+                        <span className="key">เฉลย <span lang={langOf(r.right)}>{r.letter}{strip(r.right)}</span></span>
                       </>
                     )}
                 </div>
@@ -201,11 +207,12 @@ export function MatchReview({ q, userAns, answered }) {
           <div className="k">เหตุผล</div>
           {paras.map((p, k) => {
             const lower = p.toLowerCase();
-            const name = bank ? bank.find((b) => lower.startsWith(strip(b).toLowerCase())) : null;
-            const missed = name ? missedNames.includes(strip(name).toLowerCase()) : missedNames.some((n) => lower.includes(n));
+            const name = bank ? bank.find((b) => lower.startsWith(strip(matchLabel(q, b)).toLowerCase())) : null;
+            const said = name ? strip(matchLabel(q, name)) : '';
+            const missed = name ? missedNames.includes(said.toLowerCase()) : missedNames.some((n) => lower.includes(n));
             return (
               <details key={k} open={missed || undefined} className={missed ? 'is-missed' : ''}>
-                <summary><span lang="th">{name ? `${letterOf(name)}${strip(name)}` : paragraphTitle(p)}</span>{missed ? ' — มีข้อที่พลาด' : ''}</summary>
+                <summary><span lang={langOf(said || p)}>{name ? `${letterOf(name)}${said}` : paragraphTitle(p)}</span>{missed && <span className="missed">มีข้อที่พลาด</span>}</summary>
                 <RichBlocks text={p} />
               </details>
             );
@@ -219,13 +226,31 @@ export function MatchReview({ q, userAns, answered }) {
 }
 
 /**
+ * Which keywords an answer mentions, by the same rule as the short-answer
+ * grade (keywordHit in hooks/utils.js): a Latin keyword from the start of a
+ * word (the bank writes stems such as 'Strept'), Thai as a substring (Thai
+ * runs words together), and a number never found inside a longer one. A blank
+ * keyword is skipped. A question shown in English (lib/question-language.js)
+ * also hands over the bank's own keywords, in the same order: either counts.
+ */
+export function keywordCoverage(answer, keywords, written = null) {
+  if (!keywords?.length) return null;
+  const found = [], missing = [];
+  keywords.forEach((kw, i) => {
+    if (!/[a-z0-9\u0e00-\u0e7f]/i.test(kw || '')) return;
+    (keywordHit(answer, kw) || (written?.[i] && keywordHit(answer, written[i])) ? found : missing).push(kw);
+  });
+  return { found, missing };
+}
+
+/**
  * A written question's เฉลย inside the session: the keyword checklist
  * against what the student has written so far (live, so a missing point
  * can still be added), the model answer, the explain.
  */
 export function WrittenReveal({ q, answer, subject, evidence = null }) {
   const text = typeof answer === 'string' ? answer : '';
-  const cov = keywordCoverage(text, q.keywords);
+  const cov = keywordCoverage(text, q.keywords, q.original?.keywords);
   // Not a live region as a whole: the checklist is recomputed on every
   // keystroke, and role="status" (atomic) had a screen reader read the model
   // answer again each time a keyword ticked. Only the n/m counter speaks.

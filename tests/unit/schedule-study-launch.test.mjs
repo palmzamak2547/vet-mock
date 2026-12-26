@@ -8,6 +8,7 @@ import { hasNotes } from '../../src/data/notes-registry.generated.js';
 import { buildExamPool } from '../../src/lib/exam-pool.js';
 import { EXAM_SCOPE_LABEL, scopeForPhase, questionInScope } from '../../src/lib/exam-scope.js';
 import { courseDocs, scheduleCourseDocs, syllabusDoc, teachingDoc } from '../../src/lib/course-docs.js';
+import { dayMarks, nearestDay } from '../../src/lib/schedule-month.js';
 
 // Compile the real view and press its actual rendered handlers. Date/count
 // registries stay real; only React hooks and destination setters are stood in.
@@ -36,6 +37,7 @@ function render({ phase = '1-mid', examId, exams, year = 5, countOverrides = {},
     useState: init => [typeof init === 'function' ? init() : init, () => {}],
     useEffect: () => {},
     WeekTimetable: 'WeekTimetable', AcademicCalendar: 'AcademicCalendar', BackBar: 'BackBar', FeatureTip: 'FeatureTip',
+    MonthCalendar: 'MonthCalendar', CourseMark: 'CourseMark', NavIcon: 'NavIcon', dayMarks, nearestDay,
     lazyWithRetry: () => 'TimetableSheet', Suspense: 'Suspense', examTimetable: () => null,
     getUpcomingExams: () => listed,
     // Papers listed by days left stand apart from today's clock: no hour-by-hour countdown.
@@ -163,10 +165,11 @@ test('an exam card names its month in Thai and never fades its text', () => {
 
 // The page used to draw a card and a filled button for every paper (ten in a
 // finals fortnight). It now has one card, for the next paper, with the page's
-// only filled button; every other paper is a row with nothing to press.
+// only filled button. The month under it holds every paper on its day, and the
+// papers left are rows behind one tap, each with a small button of its own.
 const FORTNIGHT = [['y5-swine-final', 8], ['y5-equine-med-final', 9], ['y5-one-health-final', 10]];
 
-test('the next paper is the one card with the one filled button, and the others are rows', () => {
+test('the next paper is the one card with the one filled button, and the others are rows behind one tap', () => {
   const view = render({ exams: FORTNIGHT, phase: '1-final' });
   const cards = all(view.tree, classed('vmx-sched-next'));
   assert.equal(cards.length, 1, 'one card');
@@ -175,10 +178,13 @@ test('the next paper is the one card with the one filled button, and the others 
   assert.equal(filled.length, 1, 'one filled button on the page');
   assert.match(textOf(filled[0]), /^ฝึกข้อสอบวิชานี้$/, 'a label of words only, no arrow');
   assert.match(textOf(cards[0]), /อีก 8 วัน/, 'the card says how far off its paper is');
-  const rows = all(view.tree, classed('vmx-sched-row'));
+  const left = fold(view.tree, 'วิชาที่เหลือ');
+  assert.equal(left.props.note, '2 วิชา');
+  const rows = all(left, classed('vmx-sched-row'));
   assert.deepEqual(rows.map(row => row.props.key), ['y5-equine-med-final', 'y5-one-health-final'], 'the other papers, in order');
   for (const row of rows) {
-    assert.equal(all(row, node => node.type === 'button' || node.type === 'a').length, 0, `${row.props.key}: a row holds nothing to press`);
+    assert.equal(all(row, node => node.type === 'button').length, 1, `${row.props.key}: one small button that starts it`);
+    assert.equal(all(row, classed('vmx-exam-card')).length, 0, 'a row is no card: the card look cut its text at the edge');
     assert.match(textOf(row), /13:00-1\d:\d0, VET6/, 'its time and room on one line of text');
   }
   assert.deepEqual(rows.map(row => textOf(find(row, classed('vmx-sched-row-left')))), ['อีก 9 วัน', 'อีก 10 วัน'], 'and each row how far off its own is');
@@ -187,10 +193,9 @@ test('the next paper is the one card with the one filled button, and the others 
 
 test('every other paper stays one tap away, each under its own paper', () => {
   const view = render({ exams: FORTNIGHT, phase: '1-mid' });
-  const others = fold(view.tree, 'ฝึกวิชาอื่น');
-  assert.ok(others, 'the row that offers them');
-  const buttons = all(others, node => node.type === 'button');
-  assert.deepEqual(buttons.map(textOf), ['เวชปฏิบัติม้า + ศัลย์', 'One Health'], 'named as the rows above name them');
+  const offered = (tree) => all(fold(tree, 'วิชาที่เหลือ'), node => node.type === 'button').map(node => node.props['aria-label']);
+  const buttons = all(fold(view.tree, 'วิชาที่เหลือ'), node => node.type === 'button');
+  assert.deepEqual(offered(view.tree), ['ฝึกข้อสอบ เวชปฏิบัติม้า + ศัลย์', 'ฝึกข้อสอบ One Health'], 'each names its own course');
   buttons[1].props.onClick();
   assert.equal(view.state.subject, 'one-health');
   assert.equal(view.state.selectedPhase, '1-final', 'a final paper opens the final, whatever the header showed');
@@ -200,11 +205,10 @@ test('every other paper stays one tap away, each under its own paper', () => {
   const bare = render({ exams: FORTNIGHT, phase: '1-final', noteSubjects: [], countOverrides: {
     Q_VISIBLE_COUNTS_BY_SUBJECT_BY_SCOPE: { '1-final': { 'swine-clinic': 5, 'one-health': 5 } },
   } });
-  assert.deepEqual(all(fold(bare.tree, 'ฝึกวิชาอื่น'), node => node.type === 'button').map(textOf), ['One Health']);
-  // A term with both papers ahead names the paper, since one course is listed twice.
+  assert.deepEqual(offered(bare.tree), ['ฝึกข้อสอบ One Health']);
+  // A term with both papers ahead says where the next paper begins, since one course is listed twice.
   const term = render({ exams: [['y5-swine-mid', 3], ['y5-equine-med-mid', 4], ['y5-swine-final', 60]], phase: '1-mid' });
-  assert.deepEqual(all(fold(term.tree, 'ฝึกวิชาอื่น'), node => node.type === 'button').map(textOf),
-    ['เวชปฏิบัติม้า + ศัลย์ กลางภาค', 'อายุรศาสตร์สุกร ปลายภาค']);
+  assert.deepEqual(offered(term.tree), ['ฝึกข้อสอบ เวชปฏิบัติม้า + ศัลย์', 'ฝึกข้อสอบ อายุรศาสตร์สุกร']);
   assert.deepEqual(all(term.tree, classed('vmx-sched-subhead')).map(textOf), ['ตารางสอบปลายภาค'], 'and the list says where the next paper begins');
 });
 
@@ -224,6 +228,26 @@ test('a paper already sat waits behind its own row, with what it was and nothing
   assert.equal(all(over.tree, classed('vmx-sched-next')).length, 0);
   assert.match(textOf(over.tree), /สอบครบทุกวิชาในตารางแล้ว/);
   assert.equal(all(over.tree, classed('vmx-btn-primary')).length, 0);
+});
+
+test('a day of the month opens its papers and its windows, and a paper there starts its own practice', () => {
+  const view = render({ exams: FORTNIGHT, phase: '1-mid' });
+  const month = find(view.tree, node => node.type === 'MonthCalendar');
+  assert.equal(month.props.openOn, null, 'the next paper already stands on its card');
+  assert.equal(month.props.startOn, '2026-11-23', 'and the month opens where it is sat');
+  assert.deepEqual(month.props.days.get('2026-11-24').exams.map(e => e.id), ['y5-equine-med-final']);
+  const day = month.props.renderDay('2026-11-24', month.props.days.get('2026-11-24'));
+  assert.match(textOf(day), /^อังคาร 24 พ\.ย\..*เวชปฏิบัติม้า \+ ศัลย์.*13:00-16:00, VET6/);
+  find(day, node => node.type === 'button').props.onClick();
+  assert.equal(view.state.subject, 'equine-medicine');
+  assert.equal(view.state.selectedPhase, '1-final');
+  // The last day of a payment window that stays open for months.
+  const pay = month.props.renderDay('2027-01-17', month.props.days.get('2027-01-17'));
+  assert.match(textOf(pay), /ชำระค่าเล่าเรียน ภาคปลาย/);
+  assert.equal(all(pay, node => node.type === 'button').length, 0);
+  // With every paper sat the month opens on the nearest day ahead that holds something.
+  const over = find(render({ exams: [['y5-swine-final', -20]], phase: '1-final' }).tree, node => node.type === 'MonthCalendar');
+  assert.equal(over.props.openOn, nearestDay(over.props.days, over.props.today));
 });
 
 test('every course still offers its syllabus and its teaching timetable, behind one row', () => {
@@ -293,7 +317,7 @@ test('the registration row says the window that closes first, in one line', () =
 function sheetNote({ error, repeated = false, onLine = true }) {
   const deps = {
     h, Fragment: 'Fragment', useState: (init) => [typeof init === 'function' ? init() : init, () => {}], useEffect: () => {},
-    navigator: { onLine }, isChunkLoadError: (e) => /dynamically imported module|module script/i.test(e.message),
+    navigator: { onLine }, lazyWithRetry: () => 'Lazy', isChunkLoadError: (e) => /dynamically imported module|module script/i.test(e.message),
   };
   const Note = new Function(...Object.keys(deps), `${code}\nreturn SheetFailure;`)(...Object.values(deps));
   const tree = Note({ error, repeated, onRetry() {} });

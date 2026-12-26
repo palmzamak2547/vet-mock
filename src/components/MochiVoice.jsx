@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Mochi from './Mochi.jsx';
 import { MochiVoiceSession, CAP_MESSAGES } from '../lib/mochi-voice.js';
+import { OverPage } from './OverPage.jsx';
 
 const STATE_TEXT = {
   idle: 'แตะเพื่อเริ่มคุย',
@@ -70,6 +71,7 @@ export default function MochiVoice({ onTypeInstead }) {
         <Mochi state={live ? POSE[state] : 'wave'} size={40} slot="voice" fallback="🎙" />
       </button>
       {open && (
+        <OverPage>
         <section role="dialog" aria-label="คุยกับ Mochi"
           style={{ position: 'fixed', right: 16, left: 16, bottom: 'calc(152px + env(safe-area-inset-bottom))', zIndex: 60,
             maxWidth: 420, marginLeft: 'auto', maxHeight: '60vh', display: 'flex', flexDirection: 'column', gap: 10,
@@ -116,6 +118,7 @@ export default function MochiVoice({ onTypeInstead }) {
           )}
           <p style={{ margin: 0, fontSize: 12, color: 'var(--clr-ink-soft)' }}>ไว้ช่วยทบทวนบทเรียน ไม่ใช่คำแนะนำการรักษาสัตว์จริง</p>
         </section>
+        </OverPage>
       )}
     </>
   );

@@ -1,0 +1,96 @@
+/* ความคืบหน้า: the page of the student's own numbers. Loaded with its view. The charts are in styles-charts.css. */
+.vmx-prog-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.vmx-prog-head h1 { margin: 0; }
+.vmx-prog-scope { display: flex; gap: var(--space-2); }
+.vmx-prog-scope .vmx-chip { font-size: 14px; }
+
+.vmx-prog-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.vmx-prog-grid ~ * { margin-top: var(--space-4); }
+.vmx-prog-side { display: contents; }
+/* On a phone the late nights come after the charts; nothing in the card takes the focus, so the order of a keyboard holds. */
+.vmx-prog-side > .vmx-night-rank-card { order: 1; }
+.vmx-prog-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
+.vmx-dash-card .vmx-prog-title h2 { margin: 0; }
+.vmx-prog-title p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-prog-title p b { color: var(--clr-ink); font-weight: 600; }
+.vmx-prog-none.is-wait { min-height: 64px; }
+.vmx-prog-none { margin: 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
+
+/* Where I stand */
+.vmx-prog-now { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-5); }
+.vmx-prog-now .vmx-ring-in { font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
+.vmx-prog-pct { font-size: 32px; line-height: 1.15; font-weight: 700; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
+.vmx-prog-facts { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.vmx-prog-facts li { display: grid; grid-template-columns: 22px auto minmax(0, 1fr); align-items: center; gap: 0 10px; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
+.vmx-prog-facts b { font-size: 24px; line-height: 1.2; font-weight: 700; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
+.vmx-prog-facts .is-run svg { color: var(--clr-gold-text); }
+.vmx-prog-facts .is-weak svg { color: var(--clr-rose-text); }
+.vmx-prog-go { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; }
+/* Equal shares: a count that comes later changes neither button's width. */
+.vmx-prog-go .vmx-btn { flex: 1 1 0; min-width: max-content; }
+
+/* Rows that open something: a picture, a name, a share */
+.vmx-prog-key { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: -8px 0 var(--space-2); font-size: 14px; line-height: 1.7; color: var(--clr-ink-soft); }
+.vmx-prog-key span { display: inline-flex; align-items: center; gap: 6px; }
+.vmx-prog-key span::before { content: ""; flex: none; box-sizing: border-box; }
+.vmx-prog-key .is-ring::before { width: 14px; height: 14px; border: 3px solid var(--chart-right); border-radius: 50%; }
+.vmx-prog-key .is-goal::before { width: 2px; height: 14px; background: var(--clr-ink-soft); }
+.vmx-prog-key .is-meter::before { width: 18px; height: 6px; border-radius: 3px; background: var(--chart-right); }
+.vmx-prog-rows { margin: 0 calc(-1 * var(--space-2)); padding: 0; list-style: none; }
+.vmx-prog-rows li + li { box-shadow: 0 -1px 0 color-mix(in srgb, var(--clr-ink) 8%, transparent); }
+.vmx-prog-rows button { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: 10px var(--space-2); border: 0; border-radius: var(--r-md); background: none; color: var(--clr-ink); font: inherit; text-align: left; cursor: pointer; }
+.vmx-prog-rows button:focus-visible, .vmx-prog-drills button:focus-visible, .vmx-prog-backup summary:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: -3px; }
+.vmx-prog-row { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.vmx-prog-name { font-size: 15px; line-height: 1.5; font-weight: 600; overflow-wrap: anywhere; }
+.vmx-prog-said { font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-prog-said b, .vmx-prog-pair b { color: var(--clr-ink); font-weight: 600; }
+.vmx-prog-pair { display: grid; justify-items: end; flex: 0 0 auto; min-width: 44px; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-prog-pair b { font-size: 16px; }
+.vmx-prog-weak .vmx-prog-pair { min-width: 66px; }
+.vmx-prog-more { display: flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; min-height: var(--touch-min); margin-top: var(--space-2); border: 0; border-radius: var(--r-md); background: none; color: var(--clr-sage-text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+/* A small line per course */
+.vmx-prog-trends { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); margin: 0; padding: 0; list-style: none; }
+.vmx-prog-trends li { display: grid; align-content: end; gap: 4px; min-width: 0; }
+.vmx-prog-trends .vmx-prog-said { display: flex; justify-content: space-between; }
+.vmx-prog-trends .vmx-prog-name { font-size: 14px; align-self: start; }
+
+/* Drills */
+.vmx-prog-drills > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.vmx-prog-drills button { display: grid; justify-items: center; align-content: start; gap: 2px; padding: var(--space-4) var(--space-1); border: 1px solid var(--clr-border); border-radius: var(--r-md); background: none; color: var(--clr-ink-soft); font: inherit; font-size: 14px; line-height: 1.5; text-align: center; cursor: pointer; }
+.vmx-prog-drills strong { margin-top: 6px; font-size: 16px; font-weight: 600; color: var(--clr-ink); }
+
+/* The ladder of late nights */
+.vmx-night-rank-row { display: flex; align-items: center; gap: var(--space-4); }
+.vmx-ring.is-night { --chart-right: var(--clr-gold); }
+.vmx-rank-mark { fill: var(--clr-gold-text); }
+.vmx-rank-mark .is-line { fill: none; stroke: var(--clr-gold-text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.vmx-night-rank-info { min-width: 0; }
+.vmx-night-rank-label { font-size: 16px; font-weight: 700; line-height: 1.5; }
+.vmx-night-rank-blurb, .vmx-night-rank-meta { font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-night-rank-meta { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: var(--space-3) 0 0; }
+.vmx-night-rank-promo { margin: 0 0 var(--space-3); font-size: 14px; line-height: 1.6; }
+.vmx-night-rank-promo strong { color: var(--clr-gold-text); }
+
+/* Copies of the data: closed until it is wanted */
+.vmx-prog-backup summary { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-min); margin: -10px -8px; padding: 0 8px; border-radius: var(--r-md); list-style: none; cursor: pointer; }
+.vmx-prog-backup summary::-webkit-details-marker { display: none; }
+.vmx-prog-backup summary h2 { flex: 1; margin: 0; }
+.vmx-prog-backup p { margin: var(--space-4) 0 var(--space-3); font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
+.vmx-prog-clear { min-height: var(--touch-min); padding: 0; border: 0; background: none; color: var(--clr-rose-text); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+@media (hover: hover) { :is(.vmx-prog-rows, .vmx-prog-drills) button:hover, .vmx-prog-more:hover, .vmx-prog-backup summary:hover { background: color-mix(in srgb, var(--clr-ink) 5%, transparent); } }
+@media (max-width: 374px) {
+  .vmx-prog-now { gap: var(--space-4); }
+  .vmx-prog-now .vmx-ring { --ring: 104px !important; }
+  .vmx-prog-pct { font-size: 26px; }
+  .vmx-prog-drills .vmx-course-mark { width: 56px; height: 56px; }
+}
+@media (min-width: 900px) {
+  .vmx-prog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .vmx-prog-now, .vmx-prog-week { align-self: stretch; align-content: center; }
+  .vmx-prog-wide { grid-column: 1 / -1; }
+  .vmx-prog-now { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-8); }
+  .vmx-prog-trends { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .vmx-prog-side { display: grid; gap: var(--space-4); }
+}

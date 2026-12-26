@@ -1,4 +1,4 @@
-import { test, expect, PINNED_NOW, openAdjust, openHomeModes } from './fixtures.js';
+import { test, expect, PINNED_NOW, openAdjust, openHomeModes, PAGE_CARD } from './fixtures.js';
 import { QB, loadQB } from '../../src/data/questions.js';
 import { isQuestionDeliverable } from '../../src/data/question-delivery.generated.js';
 import { isFlashcardCompatible } from '../../src/hooks/sr-filter.js';
@@ -151,5 +151,5 @@ test('failed preference writes explain the retained filters instead of silently 
   await page.locator('.vmx-next-action[data-kind="sr"]').click();
   await expect(page.getByRole('dialog')).toContainText('โปรดตรวจวิชา ช่วงสอบ และจำนวนการ์ดก่อนเริ่ม');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('vmx-sr-subject-filter')))).toBe('com3');
-  await expect(page.getByRole('heading', { name: 'หน้านี้ขัดข้อง', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: PAGE_CARD })).toHaveCount(0);
 });

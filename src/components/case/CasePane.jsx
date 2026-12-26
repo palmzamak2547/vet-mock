@@ -5,7 +5,7 @@ import { hasTable } from '../../lib/rich-blocks.js';
 import { createHandPolicy } from '../../lib/ink/hand-policy.js';
 import { importFresh } from '../../lib/chunk-error.js';
 import { readCaseMarks, resolveRanges } from '../../lib/case-marks.js';
-import { pushEntry, dropEntry, leaveEntry, ownPop } from '../../lib/case-entry.js';
+import { pushEntry, dropEntry, hearFirst, leaveEntry, ownPop } from '../../lib/case-entry.js';
 
 // Runs `fn` once the browser has rendered once more: an observer reports only after a rendering update, by
 // which time the browser's own scrolling for a popstate is done.
@@ -263,7 +263,8 @@ export default function CasePane({
         <button type="button" className="vmx-case-toggle" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
           {/* The title as its writer typed it, at the size of the text it names. */}
           <span className="vmx-case-title" id={titleId}>{title || 'Reading Passage'}</span>
-          <span className="vmx-case-toggle-word">{open ? '▾ ซ่อน' : isData ? '▸ แสดงตาราง' : '▸ ดู passage'}</span>
+          <span className="vmx-case-toggle-word">{open ? 'ซ่อน' : isData ? 'แสดงตาราง' : 'ดู passage'}</span>
+          <span className="vmx-turn" aria-hidden="true" />
         </button>
         <button type="button" className="vmx-case-full" onClick={openSheet}>
           <NavIcon name="fullscreen" size={20} />
@@ -314,6 +315,7 @@ export default function CasePane({
           hand={handNow()}
           CaseText={CaseText}
           leaveEntry={leaveEntry}
+          hearFirst={hearFirst}
           ownPop={ownPop}
           dropEntry={dropEntry}
           policy={policy}

@@ -20,12 +20,12 @@ test('clinic presets turn the camera and report the chosen view', async ({ page 
   await ready(page);
   const render = page.locator('.vmx-atlas-render');
   const clinic = page.getByRole('group', { name: 'มุมมองคลินิก' });
-  await expect(clinic.getByRole('button')).toHaveCount(4);
-  await clinic.getByRole('button', { name: 'จากปลายหัว', exact: true }).click();
+  await expect(clinic.getByRole('button')).toHaveCount(5);
+  await clinic.getByRole('button', { name: 'จากหัว', exact: true }).click();
   await expect(render).toHaveAttribute('data-camera-view', 'head');
-  await expect(clinic.getByRole('button', { name: 'จากปลายหัว', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await clinic.getByRole('button', { name: 'ด้านข้าง B', exact: true }).click();
-  await expect(render).toHaveAttribute('data-camera-view', 'side-b');
+  await expect(clinic.getByRole('button', { name: 'จากหัว', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await clinic.getByRole('button', { name: 'จากซ้าย', exact: true }).click();
+  await expect(render).toHaveAttribute('data-camera-view', 'left');
   // The camera reset also leaves the preset state behind.
   await page.getByRole('button', { name: 'คืนมุมมองเริ่มต้น', exact: true }).click();
   await expect(render).not.toHaveAttribute('data-camera-view', /.+/);
@@ -43,11 +43,11 @@ test('the three cut axes appear on the pose-verified specimens once the surface 
   const axes = page.getByRole('group', { name: 'แนวหน้าตัด' });
   await expect(axes.getByRole('button', { name: 'ซ้าย–ขวา', exact: true })).toBeVisible();
   await axes.getByRole('button', { name: 'หัว–หาง', exact: true }).click();
-  await expect(render).toHaveAttribute('data-cut-axis', 'y');
+  await expect(render).toHaveAttribute('data-cut-axis', 'x');
   await axes.getByRole('button', { name: 'สลับด้าน', exact: true }).click();
   await expect(render).toHaveAttribute('data-cut-side', 'flipped');
   await axes.getByRole('button', { name: 'ซ้าย–ขวา', exact: true }).click();
-  await expect(render).toHaveAttribute('data-cut-axis', 'x');
+  await expect(render).toHaveAttribute('data-cut-axis', 'z');
 });
 
 test('specimens without a verified pose keep the legacy single-plane cut', async ({ page }) => {

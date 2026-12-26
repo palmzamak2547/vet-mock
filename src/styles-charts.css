@@ -1,0 +1,42 @@
+/* Charts of the student's own numbers (components/charts). Loaded with the views that draw one, never on the first
+   visit. Their colours and the ring stand in styles.css: Home draws both. */
+:root {
+  /* Set on a bar itself by the piece that draws it. */
+  --share: 0; --tall: 0;
+}
+
+/* Seven days */
+.vmx-week-days { display: grid; grid-template-columns: repeat(7, 1fr); }
+.vmx-week-days button { display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 6px; min-width: 0; height: 164px; padding: 4px 0 6px; border: 0; border-radius: var(--r-md); background: none; color: var(--clr-ink); font: inherit; font-size: 14px; cursor: pointer; }
+.vmx-week-days button[aria-pressed="true"] { background: color-mix(in srgb, var(--clr-ink) 7%, transparent); }
+.vmx-week-days button:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: -3px; }
+.vmx-week-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; width: 24px; height: 100%; }
+.vmx-week-col b { min-height: 20px; font-weight: 600; line-height: 20px; font-variant-numeric: tabular-nums; }
+.vmx-week-col i { flex: none; width: 100%; height: max(3px, calc(var(--tall, 0) * 96px)); }
+.vmx-week-col .is-right { background: var(--chart-right); }
+.vmx-week-col .is-wrong { background: var(--chart-wrong); }
+.vmx-week-col b + i { border-radius: 4px 4px 0 0; }
+.vmx-week-col .is-none { height: 2px; background: var(--chart-rule); }
+.vmx-week-letter { line-height: 1.6; color: var(--clr-ink-soft); }
+.vmx-week-letter.is-today { min-width: 30px; border-radius: var(--r-pill); background: var(--clr-ink); color: var(--clr-bg); font-weight: 600; text-align: center; }
+.vmx-week-said { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-height: 26px; margin: var(--space-3) 0 0; font-size: 14px; line-height: 1.6; }
+.vmx-week-said strong { font-weight: 600; }
+.vmx-key { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.vmx-key::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--key); }
+.vmx-key.is-right { --key: var(--chart-right); }
+.vmx-key.is-wrong { --key: var(--chart-wrong); }
+
+/* A share per row, with the mark to reach */
+.vmx-meter { position: relative; display: block; height: 8px; border-radius: 4px; background: var(--chart-track); }
+.vmx-meter i { display: block; width: calc(var(--share) * 1%); min-width: 4px; height: 100%; border-radius: 0 4px 4px 0; background: var(--chart-right); }
+.vmx-meter i:first-child { border-radius: 4px; }
+.vmx-meter.has-goal::after { content: ""; position: absolute; top: -3px; bottom: -3px; left: 70%; width: 2px; background: var(--clr-ink-soft); }
+.vmx-meter.is-low i { background: var(--chart-wrong); }
+
+/* One course over some days */
+.vmx-trend { display: block; width: 100%; height: auto; }
+.vmx-trend polyline { fill: none; stroke: var(--chart-right); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vmx-trend circle { fill: var(--chart-right); stroke: var(--clr-surface); stroke-width: 2; }
+.vmx-trend-goal { stroke: var(--chart-rule); stroke-width: 1; }
+
+@media (forced-colors: active) { .vmx-week-col i, .vmx-meter i, .vmx-key::before { forced-color-adjust: none; } }

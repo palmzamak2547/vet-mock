@@ -1,14 +1,14 @@
 /* The stage is shared with standalone Atlas. The page, reading and floating
    materials below use the same palette and a single hairline. */
 :root[data-design="glass"] :is(
-  .vmx-card, .vmx-mode-card, .vmx-feature-card, .vmx-subject-card, .vmx-topic-card, .vmx-topic-progress,
+  .vmx-card, .vmx-mode-card, .vmx-subject-card, .vmx-topic-card,
   .vmx-quick-tile, .vmx-welcome-banner, .vmx-countdown, .vmx-next-actions, .vmx-next-ladder,
   .vmx-state-panel, .vmx-access-state, .vmx-config-panel, .vmx-decide, .vmx-paper-empty, .vmx-stat-card, .vmx-dash-card,
-  .vmx-changelog-notice, .vmx-streak-card-home, .vmx-companion-card, .vmx-weakspots, .vmx-omni-card,
+  .vmx-changelog-notice, .vmx-companion-card, .vmx-weakspots, .vmx-omni-card,
   .vmx-fac-card, .vmx-fac-toolbar, .vmx-guide-row, .vmx-guide-step, .vmx-feature-tip,
   .vmx-video-card, .vmx-pdf-dropzone,
-  .vmx-clip-box, .vmx-sched-empty, .vmx-exam-card:not(.is-past), .vmx-id-row, .vmx-acct-card, .vmx-set-card,
-  .vmx-res-next, .vmx-nb-paper, .vmx-pin-saved, .vmx-lab-mode-card, .vmx-bench-headline, .vmx-conn-card,
+  .vmx-clip-box, .vmx-sched-empty, .vmx-exam-card, .vmx-id-row, .vmx-acct-card, .vmx-set-card,
+  .vmx-res-next, .vmx-res-find, .vmx-nb-paper, .vmx-pin-saved, .vmx-bench-headline, .vmx-conn-card,
   .vmx-reminder-offer, .vmx-mochi-player, .vmx-buddy-chip, .vmx-study-break, .vmx-pomodoro-panel, .vm-study-card, .vm-memory-tile,
   .vmx-wrap-entry, .vmx-lect, .vmx-lesson-card, .vmx-vitals-panel, .vmx-gate-id, .vmx-gate-note,
   .ad-card, .ad-kpi, .ad-locked, .ad-option, .vw-volume, .vw-glossary, .vw-pager-btn) {
@@ -24,19 +24,14 @@
   background: var(--g-solid, color-mix(in oklab, var(--clr-surface) 30%, transparent));
 }
 :root[data-design="glass"] .vmx-quick-tile-icon {
-  background: color-mix(in oklab, var(--clr-sage) 15%, transparent);
+  background: color-mix(in oklab, var(--tile, var(--clr-sage)) 18%, transparent);
   box-shadow: var(--g-top);
 }
-:root[data-design="glass"] :is(.vmx-home-search, .vmx-context-group, .vmx-theme-btn, .vmx-progress, .vmx-timer, .vmx-lang-btn, .vmx-cmdk-btn, .vw-search) {
+:root[data-design="glass"] :is(.vmx-home-search, .vmx-progress, .vmx-timer, .vw-search) {
   background: var(--g-solid, var(--g-plate-strong));
   border: var(--g-edge) solid var(--g-border-ink);
   box-shadow: var(--g-elev-1);
 }
-:root[data-design="glass"] .vmx-theme-btn { width: var(--touch-min); height: var(--touch-min); }
-:root[data-design="glass"] .vmx-context-pill.is-quiet {
-  background: var(--g-solid, color-mix(in oklab, var(--clr-surface-2) 70%, transparent));
-}
-:root[data-design="glass"] .vmx-lang-btn.is-on { border-color: var(--clr-sage); }
 :root[data-design="glass"] .vmx-btn-ghost { border: var(--g-edge) solid var(--g-hair); }
 :root[data-design="glass"] .vmx-command-bridge {
   background: var(--g-solid, var(--g-plate-strong));
@@ -60,12 +55,9 @@
 }
 :root[data-design="glass"] .vw-article .vw-main { padding-inline: var(--space-4); }
 :root[data-design="glass"] :is(
-  .vmx-explain-acc, .vmx-instant-feedback, .vmx-written-reveal, .vmx-review-explain, .vmx-case-surface, .vmx-pdf-body,
+  .vmx-case-surface, .vmx-pdf-body,
   .vmx-summary-body, .vmx-notes-section-body, .vmx-qtable-wrap, .vmx-clip-slide, .vw-article table) {
   background-color: var(--g-solid, var(--g-paper));
-}
-:root[data-design="glass"] :is(.vmx-instant-feedback, .vmx-explain-acc) {
-  border-width: var(--g-edge); box-shadow: var(--g-top);
 }
 :root[data-design="glass"] :is(.vmx-option, .vmx-tf-btn, .vmx-fill-input, .vmx-match-select-row,
   .vmx-match-native-select, .vmx-next-action.is-primary, .vmx-note-textarea, .vmx-form-group :is(input, textarea, select)) {
@@ -97,16 +89,20 @@
   -webkit-backdrop-filter: var(--g-bars-blur, var(--g-live-blur, var(--g-blur)));
   backdrop-filter: var(--g-bars-blur, var(--g-live-blur, var(--g-blur)));
 }
+/* The floating bar's top edge: its 58 px and the 12 px it stands off the bottom. What rests above the bar reads it. */
+@media (max-width: 1023px) { :root[data-design="glass"] { --vmx-bottom-nav-h: 70px; } }
 :root[data-design="glass"] .vmx-bottom-nav {
   left: var(--space-3); right: var(--space-3);
   bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
   padding-bottom: 0; border: 1px solid var(--g-border-ink); border-radius: 28px;
 }
-:root[data-design="glass"] :is(.vmx-exam-actions, .vmx-config-actions, .vmx-res-thumb) {
+/* 320 px wide: the last name keeps clear of the bar's round end. */
+@media (max-width: 359px) { :root[data-design="glass"] .vmx-bottom-nav { left: var(--space-2); right: var(--space-2); padding-inline: var(--space-2); } }
+:root[data-design="glass"] :is(.vmx-config-actions, .vmx-res-thumb) {
   padding: var(--space-2); border-radius: var(--r-xl);
 }
 :root[data-design="glass"] .vmx-config-actions {
-  bottom: calc(var(--vmx-bottom-nav-h, 0px) + var(--space-5) + env(safe-area-inset-bottom));
+  bottom: calc(var(--vmx-bottom-nav-h, 0px) + var(--space-3) + env(safe-area-inset-bottom));
 }
 :root[data-design="glass"] .vmx-res-thumb {
   inset-inline: max(var(--space-4), env(safe-area-inset-left), env(safe-area-inset-right));
@@ -124,11 +120,10 @@
     padding: 0; max-width: none; margin: 0; background: none; box-shadow: none;
   }
 }
-:root[data-design="glass"] .vmx-pdf-toolbar { border-radius: var(--r-lg) var(--r-lg) 0 0; }
 :root[data-design="glass"] .vmx-case-top > :is(.vmx-case-head, .vmx-case-tools) { background-color: transparent; }
 
 :root[data-design="glass"] :is(
-  [role="dialog"], .vmx-modal, .vmx-theme-panel, .vmx-tools-menu, .vmx-case-flyout, .vmx-vetcalc-modal,
+  [role="dialog"], .vmx-modal, .vmx-theme-panel, .vmx-tools-menu, .vmx-case-flyout,
   .vmx-card-toast, .vmx-case-toast, .vmx-update-notice, .vmx-heatmap-tooltip,
   .vw-share-menu, .vmx-lasso-bar) {
   --g-panel-bg: var(--g-solid, var(--g-sheet));
@@ -151,9 +146,9 @@
   --g-solid: var(--g-flat);
 }
 :root[data-design="glass"]:has(:is([aria-modal="true"]:not([aria-hidden="true"]), .vmx-theme-panel, .vmx-tools-menu)) {
-  --g-bars-blur: none;
+  --g-bars-blur: none; --g-bar: var(--g-flat); /* a clear bar with nothing blurred behind it lets the page's words show through */
 }
-:root[data-design="glass"] :is(.vmx-fs-target.is-fullscreen, .vmx-case-sheet, .vmx-annot, .vmx-image-lightbox, .vmx-tour-halo) {
+:root[data-design="glass"] :is(.vmx-fs-target.is-fullscreen, .vmx-case-sheet, .vmx-annot, .vmx-image-lightbox) {
   --g-live-blur: none; --g-solid: var(--g-flat);
 }
 :root[data-design="glass"] :is(.vmx-theme-panel, .vmx-tools-menu) .vmx-chip:not(.active, [aria-pressed="true"]) {
@@ -161,7 +156,7 @@
   border-color: var(--g-hair);
 }
 :root[data-design="glass"] :is(.vmx-case-toast, .vmx-case-toast-undo, .vmx-xp-chip, .vw-pill-count,
-  .vmx-exam-map-count, .vmx-update-notice > a, .vmx-update-notice__close) { color: var(--clr-ink) !important; }
+  .vmx-update-notice > a, .vmx-update-notice__close) { color: var(--clr-ink) !important; }
 :root[data-design="glass"] .vmx-update-notice > a { text-decoration: underline; }
 :root[data-design="glass"] .vmx-read-bar.is-error .vmx-read-state {
   color: color-mix(in srgb, var(--clr-ink) 80%, var(--clr-rose-text));
@@ -171,27 +166,27 @@
   background: var(--g-primary);
   box-shadow: var(--g-top);
 }
-:root[data-design="glass"] :is(.vmx-progress-bar, .vmx-bar, .vmx-subject-progress-bar, .vmx-hub-bar, .vmx-summary-progress, .vmx-benchmark-track,
+:root[data-design="glass"] :is(.vmx-progress-bar, .vmx-subject-progress-bar, .vmx-hub-bar, .vmx-summary-progress, .vmx-benchmark-track,
   .vmx-lesson__bar, .vmx-deck-segs i, .vw-progress, .vmx-clip-seg) {
   height: 6px; border: 0; border-radius: var(--r-pill); background: var(--g-track);
   box-shadow: inset 0 1px 1px var(--g-shade), 0 1px 0 var(--g-hi-soft);
 }
-:root[data-design="glass"] :is(.vmx-progress-fill, .vmx-bar-fill:not(.mid, .low), .vmx-subject-progress-fill,
+:root[data-design="glass"] :is(.vmx-progress-fill, .vmx-subject-progress-fill,
   .vmx-hub-bar > span, .vmx-summary-progress > span, .vmx-benchmark-fill.is-pass, .vw-progress > span,
    .vmx-lesson__bar > span, .vw-rail-track > span) {
   border-radius: inherit; background: var(--g-fill);
 }
-:root[data-design="glass"] :is(h1, h2, h3, h4, h5, h6, .vmx-sidebar-heading) {
-  line-height: 1.2; letter-spacing: 0; text-wrap: balance;
-}
+:root[data-design="glass"] :is(h1, h2, h3, h4, h5, h6, .vmx-sidebar-heading) { letter-spacing: 0; }
+/* A heading's own line height and wrap win: at 1.2 for every heading, the marks under one Thai line ran into the
+   marks over the next (5.337.0 to 5.349.0). */
+:where(:root[data-design="glass"] :is(h1, h2, h3, h4, h5, h6, .vmx-sidebar-heading)) { line-height: var(--lh-heading); text-wrap: balance; }
 /* A floor only for text that sets no size of its own. In font-size, 1em is the parent's size, so at
    full specificity this replaced every paragraph's own size and line height with its parent's. */
 :where(:root[data-design="glass"] .vmx-app :is(p, li, dd, dt)) {
-  font-size: max(var(--text-sm), 1em); line-height: max(1.5em, 1lh);
+  font-size: max(var(--text-sm), 1em); line-height: max(1.5em, min(1lh, 1.9em));
 }
 :root[data-design="glass"] :is(.vmx-hero, .vmx-access-state, .vmx-state-panel, .vmx-modal) p { text-wrap: pretty; }
 :root[data-design="glass"] .vmx-state-panel--error { border-color: var(--clr-rose); }
-:root[data-design="glass"] [data-view="privacy"] main a[href] { color: var(--clr-sage-text); }
 :root[data-design="glass"] .vmx-access-state { font-style: normal; padding: var(--space-6); }
 :root[data-design="glass"] .vmx-access-state .vmx-btn-row { gap: var(--space-2); }
 @media (min-width: 320px) {
@@ -204,19 +199,19 @@
 :root[data-design="glass"] .vmx-pdf-dropzone[data-dragging] { background: var(--clr-sage-soft); }
 :root[data-design="glass"] .vmx-theme-panel {
   width: 272px !important;
-  max-height: min(620px, calc(100dvh - var(--space-16) - env(safe-area-inset-top) - env(safe-area-inset-bottom))) !important;
+  max-height: min(800px, calc(100dvh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom))) !important;
   overscroll-behavior: contain;
 }
+/* There is more below: the lower edge fades until the last row is reached. */
+:root[data-design="glass"] .vmx-theme-panel::after { content: ""; position: sticky; bottom: -10px; display: block; height: 22px; margin: 0 -10px -10px; background: linear-gradient(transparent, var(--clr-surface)); pointer-events: none; }
 :root[data-design="glass"] .vmx-theme-panel .vmx-chip { white-space: nowrap; }
 :root[data-design="glass"] :is(.vmx-reveal-toggle button, .vmx-match-native-select, .vmx-pdf-swatch) {
   min-height: var(--touch-min);
 }
-:root[data-design="glass"] .vmx-reveal-toggle { border-radius: var(--r-pill); border-color: var(--g-hair); }
+/* Half the height of a choice: a pill on one line, a rounded box when a phone or English puts one under the other. */
+:root[data-design="glass"] .vmx-reveal-toggle { border-radius: calc(var(--touch-min) / 2 + 1px); border-color: var(--g-hair); }
 :root[data-design="glass"] .vmx-reveal-toggle button { border-radius: inherit; }
-:root[data-design="glass"] .vmx-omni-input { --omni-input-height: var(--touch-min); }
 /* A term linked inside a sentence stays inline: a 44 px box would push its line apart (WCAG 2.5.8 exempts inline links). */
-:root[data-design="glass"] .vmx-pdf-swatch { min-width: var(--touch-min); }
-:root[data-design="glass"] .vmx-pomodoro { --g-focus-bg: transparent; }
 
 @media (max-width: 1023px) {
   :root[data-design="glass"] .vmx-app:not(.is-focus) { padding-bottom: calc(58px + env(safe-area-inset-bottom) + 22px); }
@@ -228,7 +223,7 @@
   :root[data-design="glass"] :is([role="dialog"], .vmx-modal, .vmx-theme-panel, .vmx-tools-menu, .vmx-bottom-nav, .vmx-exam-actions) {
     outline: 1px solid CanvasText; outline-offset: -1px;
   }
-  :root[data-design="glass"] :is(.vmx-progress-bar, .vmx-bar, .vmx-subject-progress-bar, .vmx-hub-bar, .vmx-summary-progress, .vmx-benchmark-track,
+  :root[data-design="glass"] :is(.vmx-progress-bar, .vmx-subject-progress-bar, .vmx-hub-bar, .vmx-summary-progress, .vmx-benchmark-track,
     .vmx-lesson__bar, .vmx-deck-segs i, .vw-progress, .vmx-clip-seg) { border: 1px solid CanvasText; }
 }
 
@@ -311,9 +306,9 @@
   transition: transform var(--g-spring-control);
 }
 :root[data-design="glass"] .vmx-sidebar-marker .vmx-tab-capsule { width: 100%; height: 100%; }
-:root[data-design="glass"] :is(.vmx-bottom-nav-item, .vmx-nav-row) {
-  position: relative; transition: none; animation: none;
-}
+:root[data-design="glass"] :is(.vmx-bottom-nav-item, .vmx-nav-row) { transition: none; animation: none; }
+/* Over the capsule that slides behind them. The rail's last row is pinned to its foot (.vmx-sidebar-more). */
+:root[data-design="glass"] :is(.vmx-bottom-nav-item, .vmx-nav-row:not(.vmx-sidebar-more)) { position: relative; }
 :root[data-design="glass"] :is(.vmx-bottom-nav-item:active, .vmx-nav-row.is-active:not(.is-secondary)) { background: transparent; }
 :root[data-design="glass"] :is(.vmx-bottom-nav-icon, .vmx-nav-row .vmx-sidebar-icon) {
   transform: none; transition: transform var(--g-spring-chip);
@@ -323,12 +318,12 @@
 }
 
 :root[data-design="glass"] :is(.vmx-btn, .vmx-chip, .vmx-theme-btn, .vmx-cmdk-btn, .vmx-home-search,
-  .vmx-option, .vmx-tf-btn, .vmx-sr-btn, .vmx-mode-card, .vmx-feature-card, .vmx-subject-card,
+  .vmx-option, .vmx-tf-btn, .vmx-sr-btn, .vmx-mode-card, .vmx-subject-card,
   .vmx-topic-card, .vmx-quick-tile, .vmx-lib-card button, .vmx-motion-action) {
   transform: none; transition: transform var(--g-spring-chip);
 }
 :root[data-design="glass"] :is(.vmx-btn, .vmx-chip, .vmx-theme-btn, .vmx-cmdk-btn, .vmx-home-search,
-  .vmx-sr-btn, .vmx-mode-card, .vmx-feature-card, .vmx-subject-card,
+  .vmx-sr-btn, .vmx-mode-card, .vmx-subject-card,
   .vmx-topic-card, .vmx-quick-tile, .vmx-lib-card button, .vmx-motion-action):not(:disabled, [aria-disabled="true"]):active {
   transform: var(--g-press-scale); transition: transform var(--g-ease-press);
 }
@@ -339,21 +334,21 @@
     transform: var(--g-press-scale); transition: transform var(--g-ease-press);
   }
 }
-:root[data-design="glass"] :is(.vmx-mode-card, .vmx-feature-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile) {
+:root[data-design="glass"] :is(.vmx-mode-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile) {
   border-color: transparent;
 }
 @media (hover: hover) {
-  :root[data-design="glass"] :is(.vmx-mode-card, .vmx-feature-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile) {
+  :root[data-design="glass"] :is(.vmx-mode-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile) {
     position: relative;
   }
-  :root[data-design="glass"] :is(.vmx-mode-card, .vmx-feature-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile)::after {
+  :root[data-design="glass"] :is(.vmx-mode-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile)::after {
     content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
     box-shadow: var(--g-shadow-2); opacity: 0; transition: opacity var(--g-spring-control);
   }
-  :root[data-design="glass"] :is(.vmx-mode-card, .vmx-feature-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile):hover:not(:active) {
+  :root[data-design="glass"] :is(.vmx-mode-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile):hover:not(:active) {
     transform: var(--g-lift); box-shadow: var(--g-elev-1);
   }
-  :root[data-design="glass"] :is(.vmx-mode-card, .vmx-feature-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile):hover::after { opacity: 1; }
+  :root[data-design="glass"] :is(.vmx-mode-card, .vmx-subject-card, .vmx-topic-card, .vmx-quick-tile):hover::after { opacity: 1; }
 }
 
 :root[data-design="glass"] :is(.vmx-modal, .vmx-theme-panel, .vmx-tools-menu, .vmx-case-flyout, .vw-share-menu, .vmx-usermenu-panel) {
@@ -361,10 +356,10 @@
   transition: transform var(--g-spring-panel), opacity var(--g-spring-panel);
   animation: none !important;
 }
-:root[data-design="glass"] .vmx-tools-menu { --g-sheet-origin: calc(100% - 26px) calc(100% + 36px); }
+:root[data-design="glass"] .vmx-tools-menu { --g-sheet-origin: calc(100% - 22px) -28px; }
 @starting-style {
   :root[data-design="glass"] .vmx-tab-capsule { transform: var(--g-stretch); }
-  :root[data-design="glass"]:not(:has([data-vmx-timed])) :is(.vmx-modal, .vmx-theme-panel, .vmx-tools-menu, .vmx-case-flyout, .vw-share-menu, .vmx-usermenu-panel, .lp-mobile-menu.is-open) {
+  :root[data-design="glass"]:not([data-vmx-timed]) :is(.vmx-modal, .vmx-theme-panel, .vmx-tools-menu, .vmx-case-flyout, .vw-share-menu, .vmx-usermenu-panel, .lp-mobile-menu.is-open) {
     opacity: 0; transform: var(--g-sheet-closed);
   }
 }
@@ -375,22 +370,21 @@
   width: 100% !important; transform: scaleX(var(--g-fill-ratio)); transform-origin: left;
 }
 :root[data-design="glass"] :is(.vmx-fill-scaled:not(.vm-progress-fill), .vmx-progress-fill, .vmx-subject-progress-fill, .vmx-hub-bar > span, .vmx-summary-progress > span) { transition: transform var(--g-spring-progress); }
-:root[data-design="glass"] :is(.vmx-timer, .vmx-live-score, .vmx-score-big, .vmx-score-frac, .vmx-countdown-num,
+:root[data-design="glass"] :is(.vmx-timer, .vmx-live-score, .vmx-score-big, .vmx-countdown-num,
   .vmx-countdown-clock b, .vmx-pomo-clock, .vmx-saved-count, .vmx-streak, .vm-progress-value) {
-  font-family: var(--vmx-mono); font-variant-numeric: tabular-nums;
+  font-family: var(--vmx-sans); font-variant-numeric: tabular-nums;
 }
 :root[data-design="glass"] .vmx-digit-strip { transition: transform var(--g-spring-chip); transition-delay: 0s !important; }
 :root[data-design="glass"] .vmx-digit-changed { animation: vmx-glass-fade var(--g-spring-chip); }
-:root[data-design="glass"] :is(.vmx-skeleton, .vmx-omni-shimmer, .vm-skeleton-avatar, .vm-loader-skeleton i) {
+:root[data-design="glass"] :is(.vmx-skeleton, .vm-skeleton-avatar, .vm-loader-skeleton i) {
   background: var(--clr-surface-2); animation: vmx-glass-breathe var(--g-spring-sheet);
 }
 :root[data-design="glass"] .vm-progress-fill { background: var(--g-fill); }
 @keyframes vmx-glass-breathe { 50% { opacity: .5; } }
-:root[data-design="glass"] :is(.vmx-omni-topbar, .vmx-omni-spark, .vmx-omni-row, .vmx-omni-card,
-  .vmx-question-card *:not(.vmx-combo-chip), .vmx-res-step, .vmx-res-thumb, .vmx-streak-moment-flame, .vmx-timer.warn,
+:root[data-design="glass"] :is(.vmx-question-card *:not(.vmx-combo-chip), .vmx-res-step, .vmx-res-thumb, .vmx-streak-moment-flame, .vmx-timer.warn,
   .vmx-countdown-enter .vmx-countdown-day, .vmx-subject-grid > *, .vmx-mode-grid > *, .vmx-stat-grid > *) { animation: none !important; }
-:root[data-design="glass"]:has([data-vmx-timed]) :is(#main, [role="dialog"]) * { animation: none !important; }
-:root[data-design="glass"]:has([data-vmx-timed]) { --g-spring-progress: 0s; --g-spring-panel: 0s; }
+:root[data-design="glass"][data-vmx-timed] :is(#main, [role="dialog"]) * { animation: none !important; }
+:root[data-design="glass"][data-vmx-timed] { --g-spring-progress: 0s; --g-spring-panel: 0s; }
 
 :root[data-design="glass"] :is(button, a[href], input, select, textarea, summary, [tabindex]):not([tabindex="-1"]):focus-visible {
   outline: 2px solid var(--clr-sage-text) !important; outline-offset: 2px !important;
@@ -400,31 +394,131 @@
 
 :root[data-design="glass"] .vmx-header-frame {
   position: sticky; top: env(safe-area-inset-top); z-index: calc(var(--z-nav) + 1);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-2);
 }
 :root[data-design="glass"] .vmx-header {
-  position: relative; margin: 0; padding-block: var(--space-1); border: 0;
+  position: relative; margin: 0; padding-block: var(--space-1); border: 0; gap: var(--space-2); min-height: 52px; box-sizing: border-box;
 }
 :root[data-design="glass"] .vmx-app:has(.vmx-header-frame) { padding-top: env(safe-area-inset-top); }
+/* The material lies over the page only while the page is under it, and runs from the rail to the edge of
+   the screen: tied to the column it stood as a loose slab on a screen wider than the column. */
 :root[data-design="glass"] .vmx-header-frame::before {
-  content: ""; position: absolute; inset: calc(-1 * env(safe-area-inset-top)) calc(-1 * var(--space-4)) 0; pointer-events: none;
+  content: ""; position: fixed; inset: 0 0 auto var(--vmx-rail-w, 0px); height: calc(env(safe-area-inset-top) + 52px); pointer-events: none;
   --g-panel-bg: var(--g-solid, var(--g-bar));
-  background: var(--g-panel-bg); box-shadow: var(--g-elev-bar);
+  background: var(--g-panel-bg); border-bottom: var(--g-edge) solid var(--g-hair);
   -webkit-backdrop-filter: var(--g-bars-blur, var(--g-live-blur, var(--g-blur)));
   backdrop-filter: var(--g-bars-blur, var(--g-live-blur, var(--g-blur)));
+  opacity: 0; transition: opacity var(--vm-dur-fade, 180ms) var(--ease-out);
 }
-@supports (animation-timeline: scroll()) and (animation-range: 0px 24px) {
-  @media (prefers-reduced-motion: no-preference) {
-    :root[data-design="glass"][data-vmx-motion="auto"] .vmx-header-frame::before {
-      opacity: 0;
-      animation: vmx-glass-chrome linear both; animation-timeline: scroll(root);
-      animation-range: 0px 24px;
-    }
+:root[data-design="glass"] .vmx-header-frame[data-over]::before { opacity: 1; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root[data-design="glass"] .vmx-header-frame::before { transition: none; }
+}
+
+/* One kind of control in the bar: a 44 px target with no plate of its own, a quiet one under the pointer.
+   Each had a border and a shadow, at 34, 44 and 50 px, and the bar read as a row of bubbles. */
+:root[data-design="glass"] .vmx-header :is(.vmx-theme-btn, .vmx-cmdk-btn, .vmx-streak, .vmx-xp-chip, .vmx-usermenu-trigger, .vmx-back-chip, .vmx-login-btn, .vmx-header-title) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: var(--touch-min); height: var(--touch-min); min-height: var(--touch-min); padding: 0 var(--space-2); box-sizing: border-box;
+  border: 0; border-radius: var(--r-pill); background: transparent; box-shadow: none; color: var(--clr-ink);
+  font-family: inherit; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+/* It fills the row from the pill on, its controls at the far end: one more of them (the level, the run, a saved
+   question, each a moment after the page) grows into the empty middle and moves neither the box nor the others. */
+:root[data-design="glass"] .vmx-header-right { gap: var(--space-1); flex: 1 0 auto; white-space: nowrap; }
+/* The ring round the picture shows how far the level has come, and the chip's own panel the figures. */
+:root[data-design="glass"] .vmx-header :is(.vmx-xp-chip-total, .vmx-xp-chip-progress, .vmx-usermenu-name) { display: none; }
+@media (hover: hover) {
+  :root[data-design="glass"] .vmx-header :is(button.vmx-theme-btn, .vmx-cmdk-btn, .vmx-xp-chip, .vmx-usermenu-trigger, .vmx-back-chip, .vmx-login-btn, .vmx-header-title):hover {
+    background: var(--g-track); transform: none;
   }
 }
-@keyframes vmx-glass-chrome { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  :root[data-design="glass"] .vmx-header-frame::before { animation: none !important; opacity: 1 !important; }
+:root[data-design="glass"] .vmx-header [aria-expanded="true"]:not(.vmx-context-pill) { background: var(--g-track); }
+:root[data-design="glass"] .vmx-header .vmx-streak { padding-inline: 6px; min-width: 0; color: var(--clr-gold-text); }
+:root[data-design="glass"] .vmx-header .vmx-saved-count { font-family: inherit; font-size: 14px; }
+
+/* The corner: the paw on Home, the way back everywhere else. */
+:root[data-design="glass"] .vmx-back-bar.is-in-bar { margin: 0; flex: 0 0 auto; }
+:root[data-design="glass"] .vmx-back-bar.is-in-bar .vmx-back-chip { max-width: none; gap: 0; padding-inline: 4px var(--space-3); margin-inline-start: -12px; }
+:root[data-design="glass"] .vmx-back-chip svg { transition: transform var(--dur-fast) var(--ease-out); }
+@media (hover: hover) { :root[data-design="glass"] .vmx-back-chip:hover svg { transform: translateX(-2px); } }
+:root[data-design="glass"] .vmx-header:has(.is-in-bar) .vmx-logo-btn { display: none; }
+@media (max-width: 1023px) { :root[data-design="glass"] .vmx-header--home .vmx-logo-btn { display: inline-flex; } }
+:root[data-design="glass"] .vmx-back-mochi.is-aside { float: right; margin: 0 0 var(--space-1) var(--space-3); }
+
+/* What is studied: one quiet pill, the year in it lighter than the paper. It opens the sheet that changes
+   both (components/ScopeSheet.jsx). Drawn 36 px tall inside its 44 px target. */
+:root[data-design="glass"] .vmx-context-group {
+  position: relative; isolation: isolate; gap: 6px; padding-inline: 12px; border: 0; background: transparent; box-shadow: none; overflow: visible;
+}
+:root[data-design="glass"] .vmx-context-group::before {
+  content: ""; position: absolute; inset: 4px 0; z-index: -1; border-radius: var(--r-pill); background: var(--g-track);
+}
+@media (hover: hover) { :root[data-design="glass"] .vmx-context-group:hover::before { background: color-mix(in srgb, var(--clr-ink) 14%, transparent); } }
+.vmx-context-year { flex: 0 0 auto; color: var(--clr-ink-soft); font-weight: 400; }
+
+/* The page's title, once it has scrolled out of sight. */
+:root[data-design="glass"] .vmx-header-context { flex: 0 1 auto; flex-wrap: nowrap; gap: var(--space-1); }
+:root[data-design="glass"] .vmx-header .vmx-header-title {
+  min-width: 0; justify-content: flex-start; font-size: var(--text-base); cursor: pointer; animation: vmx-title-in var(--dur) var(--ease-out) backwards;
+}
+.vmx-header-title > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.7; }
+:root[data-design="glass"] .vmx-header .vmx-header-title.is-name { cursor: default; background: none; animation: none; }
+@keyframes vmx-title-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* The account closes the row on every screen: the picture, the level as a ring round it. */
+:root[data-design="glass"] .vmx-header .vmx-usermenu-trigger { padding: 0 var(--space-2) 0 6px; gap: var(--space-2); }
+:root[data-design="glass"] .vmx-usermenu-face { width: 32px; height: 32px; font-size: 16px; background: var(--g-track); --vmx-level: 0%; }
+:root[data-design="glass"] .vmx-usermenu-face[style]::before {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%;
+  background: conic-gradient(var(--clr-sage) var(--vmx-level), color-mix(in srgb, var(--clr-ink) 18%, transparent) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+}
+
+/* A wide screen has room for the search field itself, drawn like the pill of what is studied. */
+@media (min-width: 1200px) {
+  :root[data-design="glass"] .vmx-header .vmx-cmdk-btn, :root[data-design="glass"] .vmx-header .vmx-cmdk-btn:hover {
+    position: relative; isolation: isolate; width: 300px; justify-content: flex-start; gap: var(--space-2);
+    padding-inline: var(--space-3) 10px; margin-inline: var(--space-2) var(--space-1); background: transparent; color: var(--clr-ink-soft); font-weight: 400;
+  }
+  :root[data-design="glass"] .vmx-header .vmx-cmdk-btn::before { content: ""; position: absolute; inset: 4px 0; z-index: -1; border-radius: var(--r-pill); background: var(--g-track); }
+  :root[data-design="glass"] .vmx-header .vmx-cmdk-btn:hover { color: var(--clr-ink); }
+  :root[data-design="glass"] .vmx-header .vmx-cmdk-text { display: inline; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: start; line-height: 1.7; }
+}
+@media (max-width: 1199px) {
+  :root[data-design="glass"] .vmx-header .vmx-cmdk-kbd { display: none; }
+}
+
+@media (max-width: 1023px) {
+  /* The title takes the place of what is studied; scrolling up, or a tap on it, brings that back. */
+  :root[data-design="glass"] .vmx-header.has-title .vmx-context-group { display: none; }
+  /* Home's own field does the searching until it has scrolled away. The button keeps its place, left of
+     the others, so nothing moves when it comes. */
+  :root[data-design="glass"] .vmx-header--home .vmx-cmdk-btn { order: -1; display: inline-flex; visibility: hidden; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+  :root[data-design="glass"] .vmx-header--home.is-field-gone .vmx-cmdk-btn { visibility: visible; opacity: 1; }
+  /* Before it, so that the signal going moves none of the others. */
+  :root[data-design="glass"] .vmx-header .vmx-net-btn { order: -2; }
+}
+@media (max-width: 600px) {
+  /* On a phone the lone glass opens the row on every page, so that a page more or less moves it nowhere. Wider than
+     that the level and the run stand in the row too, and come late: there it stays right of them, or each pushed it. */
+  :root[data-design="glass"] .vmx-header .vmx-cmdk-btn { order: -1; }
+  :root[data-design="glass"] .vmx-header-right { gap: 0; }
+  :root[data-design="glass"] .vmx-back-bar.is-in-bar .vmx-back-chip, :root[data-design="glass"] .vmx-header--home .vmx-logo-btn { width: var(--touch-min); padding-inline: 0; margin-inline-start: -10px; flex: 0 0 auto; }
+  /* The arrow's tip on the page's own left edge, as the paw stands on Home. */
+  :root[data-design="glass"] .vmx-back-bar.is-in-bar .vmx-back-chip { margin-inline: -16px 6px; }
+  :root[data-design="glass"] .vmx-back-bar.is-in-bar .vmx-back-chip span { display: none; }
+  :root[data-design="glass"] .vmx-header .vmx-usermenu-trigger { padding: 0; margin-inline-end: -6px; }
+  :root[data-design="glass"] .vmx-usermenu-caret { display: none; }
+  /* A sub-page keeps two tools beside its title: search and the account, whose menu holds the theme. */
+  :root[data-design="glass"] .vmx-header:not(.vmx-header--home) .vmx-saved-btn,
+  :root[data-design="glass"] .vmx-header.is-signed-in .vmx-theme-wrap > .vmx-theme-btn { display: none; }
+  :root[data-design="glass"] .vmx-header.is-signed-in .vmx-theme-wrap { position: static; }
+}
+@media (max-width: 340px) {
+  /* The smallest phone has room for the period beside two tools, and on Home for the year alone. */
+  :root[data-design="glass"] .vmx-header.is-signed-in:not(.vmx-header--home) .vmx-context-label:not(.is-long) { display: inline; }
 }
 
 :root[data-vmx-appearance-transition]::view-transition-group(root) { animation: none; }
@@ -444,8 +538,8 @@
     --g-lift: none; --g-sheet-closed: none;
   }
   :root[data-design="glass"] .vmx-digit-changed,
-  :root[data-design="glass"] :is(.vmx-skeleton, .vmx-omni-shimmer, .vm-skeleton-avatar, .vm-loader-skeleton i),
-  :root[data-design="glass"] .vmx-header-frame::before,
+  :root[data-design="glass"] :is(.vmx-skeleton, .vm-skeleton-avatar, .vm-loader-skeleton i),
+  :root[data-design="glass"] .vmx-header .vmx-header-title,
   :root[data-vmx-appearance-transition]::view-transition-old(root),
   :root[data-vmx-appearance-transition]::view-transition-new(root) { animation: none; }
 }

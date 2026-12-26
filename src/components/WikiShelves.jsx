@@ -14,7 +14,9 @@ import Mochi from './Mochi.jsx';
 import { SHELF_SUBJECTS, SHELF_TOPICS } from '../lib/vetwiki/shelf.generated.js';
 import { SUBJECT_COVERS } from '../data/subject-covers.js';
 import { motionIsReduced } from '../lib/motion-preferences.js';
-import { keepSilentFinals } from '../lib/richtext.jsx';
+import { keepWords } from '../lib/richtext.jsx';
+import { thaiDay } from '../lib/vetwiki/thai-day.js';
+import '../styles-wiki-shelves.css';
 
 // The open volume belongs to this history entry, so Back from a chapter finds
 // it open where it was; a fresh visit to the index starts with every volume in.
@@ -51,13 +53,6 @@ export function spineFontSize(label, height) {
   return Math.max(thai ? 14 : 13, Math.min(15, Math.floor((height - 56) / em)));
 }
 
-// "2026-10-06" as "6 ต.ค. 2569".
-const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-export function thaiDay(iso) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
-  return m ? `${Number(m[3])} ${TH_MONTHS[Number(m[2]) - 1]} ${Number(m[1]) + 543}` : '';
-}
-
 const n = (v) => Number(v || 0).toLocaleString('en-US');
 
 function Volume({ id, name, code, year, topics, onOpenTopic, onClose, isRead, isListed }) {
@@ -92,7 +87,7 @@ function Volume({ id, name, code, year, topics, onOpenTopic, onClose, isRead, is
             <li key={t.id}>
               <button type="button" onClick={() => onOpenTopic(t.id)}>
                 <span className="vw-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                <span>{keepSilentFinals(t.title)}</span>
+                <span>{keepWords(t.title)}</span>
                 {isRead(t) && <span className="vw-read-mark">อ่านแล้ว</span>}
               </button>
             </li>
@@ -265,7 +260,7 @@ export function WikiFeatured({ flagship, ranked, heading, subjectInfo, onOpenTop
       </button>
       <div className="vw-featured-text">
         <p className="vw-featured-kicker" id="vw-featured-kicker">เริ่มอ่านที่นี่</p>
-        <h2 className="vw-featured-title" id="vw-featured-title" lang="th">{keepSilentFinals(flagship.title)}</h2>
+        <h2 className="vw-featured-title" id="vw-featured-title" lang="th">{keepWords(flagship.title)}</h2>
         <p className="vw-featured-meta">
           <span>{name}</span>
           {sections > 0 && <span>{n(sections)} หัวข้อย่อย</span>}
@@ -280,7 +275,7 @@ export function WikiFeatured({ flagship, ranked, heading, subjectInfo, onOpenTop
                 <li key={r.id}>
                   <button type="button" onClick={() => onOpenTopic(r.id)}>
                     <span className="vw-ranked-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="vw-ranked-title" lang="th">{keepSilentFinals(r.title)}</span>
+                    <span className="vw-ranked-title" lang="th">{keepWords(r.title)}</span>
                     <span className="vw-ranked-subject">{subjectInfo(r.subject).name}</span>
                   </button>
                 </li>

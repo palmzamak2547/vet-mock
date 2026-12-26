@@ -202,6 +202,7 @@ export function tablesToSpeech(text) {
 //   ask      a stem's last line, when it is the question (splitStem)
 // A short line directly above a pairs or results block ("Flexion test"), or a
 // sentence there that ends in ดังนี้ / ดังต่อไปนี้ / ":", is that block's `lead`.
+// So is a heading written with a sign ("❌ ทำไมข้ออื่นผิด") over any block.
 //
 // Every block has start and end offsets in the text, and they meet: the first
 // starts at 0, each starts where the one before ends, the last ends at the
@@ -246,6 +247,8 @@ const inSequence = (lines) => {
 const CARRIES_ON = /^(?:[→⇒➜➔↳=]|->|=>)/;
 const LEAD_END = /(?:ดังนี้|ดังต่อไปนี้|:)\s*(?:\([^()\n]*\))?\s*$/;
 const LETTER = /[A-Za-zก-ฮ]/;
+// The heading some explanations write as a line of their own: "❌ ทำไมข้ออื่นผิด", "💡 Prevention:".
+const SIGN_HEAD = /^\s*(?:💡|❌|✅|⚠|⭐|📊|📋|📌|📍)\uFE0F?\s*(?:(?:ทำไม)?ข้ออื่น.{0,24}|Why the others are wrong|\S.{0,40}:)\s*$/u;
 const LEAD_SHORT = 32;
 const LEAD_LABEL = 40;
 // A line that asks: it ends in a question mark, or holds a question word.
@@ -330,10 +333,11 @@ export function proseBlocks(text) {
       if (kind === 'lab') block.range = true;
       // The line just above, when it introduces this block, is its lead.
       const prev = blocks[blocks.length - 1];
-      if ((block.type === 'pairs' || block.type === 'results') && prev?.type === 'para' && prev.to === i - 1) {
+      if (prev?.type === 'para' && prev.to === i - 1) {
         const above = prev.lines[prev.lines.length - 1];
         const said = above.text.trim();
-        if (!CARRIES_ON.test(said) && (said.length <= LEAD_SHORT || LEAD_END.test(said))) {
+        const introduces = block.type === 'list' ? SIGN_HEAD.test(said) : !CARRIES_ON.test(said) && (said.length <= LEAD_SHORT || LEAD_END.test(said));
+        if (introduces) {
           // Only a short label ("Flexion test") is set apart in weight; a sentence that
           // leads in stays regular, so nothing the paper did not emphasise reads as a clue.
           block.lead = { ...above, label: said.length <= LEAD_LABEL };
@@ -350,8 +354,11 @@ export function proseBlocks(text) {
     }
     const from = i;
     const para = [];
-    while (i < lines.length && shapes[i].kind !== 'blank' && (i === from || !runAt(i))) para.push(lines[i++]);
-    blocks.push({ type: 'para', lines: para, from, to: i - 1 });
+    while (i < lines.length && shapes[i].kind !== 'blank' && (i === from || (!runAt(i) && !SIGN_HEAD.test(lines[i].text)))) para.push(lines[i++]);
+    const block = { type: 'para', lines: para, from, to: i - 1 };
+    // A heading over its own sentences is their lead.
+    if (para.length > 1 && SIGN_HEAD.test(para[0].text)) { block.lead = { ...para.shift(), label: true }; }
+    blocks.push(block);
   }
   if (!blocks.length) return [{ type: 'para', start: 0, end: str.length, lines: [] }];
   return blocks.map((b, k) => {

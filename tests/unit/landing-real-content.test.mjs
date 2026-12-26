@@ -98,7 +98,10 @@ test('every file the landing names under public/ exists', () => {
   const sources = ['src/views/LandingView.jsx', 'src/views/landing/LandingBody.jsx', 'src/views/landing/XraySkull.jsx', 'src/styles-landing.css']
     .map(read).join('\n');
   const paths = [...new Set([...sources.matchAll(/['"(](\/(?:landing|fonts|images)\/[^'")?#\s]+)/g)].map((m) => m[1]))];
-  assert.ok(paths.length >= 6, `the scan finds the landing's files (${paths.length})`);
+  // The screens of the app are named by a pattern, one light and one dark: written out here as the page asks for them.
+  assert.match(sources, /src=\{`\/landing\/app-\$\{name\}-\$\{look\}\.webp`\}/);
+  for (const { key } of DICT.th.inside) for (const look of ['light', 'dark']) paths.push(`/landing/app-${key}-${look}.webp`);
+  assert.ok(paths.length >= 15, `the scan finds the landing's files (${paths.length})`);
   for (const p of paths) assert.ok(existsSync(join(ROOT, 'public', p)), `public${p} is missing`);
   // Licences travel with the files that need them.
   assert.ok(existsSync(join(ROOT, 'public/landing/ATTRIBUTION.md')));

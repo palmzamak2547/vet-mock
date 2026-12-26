@@ -1,6 +1,6 @@
 # VetMock project knowledge base
 
-This map carries no version number. The source version is the newest file in `src/data/changelog/`, the service worker's is `SW_VERSION` in `public/sw.js`, and what production serves is in docs/LAUNCH_READINESS.md and each release's `docs/releases/<version>.md`. (It said "2026-10-20, study 5.149.0 / SW v227" until 11 Nov 2026, when the source was 5.213.0.)
+This map carries no version number. The source version is the newest file in `src/data/changelog/`, the service worker's is `SW_VERSION` in `public/sw.js`, and what production serves is in its own HTML (`npm run live:check`) and proven in each release's `docs/releases/<version>.md`. (It said "2026-10-20, study 5.149.0 / SW v227" until 11 Nov 2026, when the source was 5.213.0.)
 Subject cards share 85 course bookplates, with names, counts and availability
 remaining live text. Source versions do not establish a production deployment;
 use the dated acceptance receipts below for the deployed SHA and live checks.
@@ -8,7 +8,7 @@ Product entry and study runtime: [vetmock.com](https://vetmock.com).
 The legacy [vetmock.vercel.app](https://vetmock.vercel.app) retains the origin-migration relay. Research is a separate app at
 [research.vetmock.com](https://research.vetmock.com).
 Exact-SHA/backend/alias proof and remaining validation live in
-[LAUNCH_READINESS.md](LAUNCH_READINESS.md). Source version, provider deployment,
+the release's own file in [releases/](releases/); the record up to October 2026 is [LAUNCH_READINESS.md](history/LAUNCH_READINESS.md). Source version, provider deployment,
 live runtime and browser acceptance are separate facts.
 
 VCA sources now have verified copies in owned storage. See
@@ -41,7 +41,7 @@ VCA material is projected from `src/data/vca-materials.js` into the existing
 library. Verified owned-storage copies retain the original Drive provenance;
 source access and adapted scored practice remain distinct. The dated ingest
 scope and unavailable older shortcut are in
-[`vca-import-2026-09-05.md`](./vca-import-2026-09-05.md); recovery is in
+[`vca-import-2026-09-05.md`](history/vca-import-2026-09-05.md); recovery is in
 [`vca-archive.md`](./vca-archive.md). Recount the source/catalog before quoting totals.
 
 ## System map
@@ -103,7 +103,7 @@ the existing authenticated table-write path. The invoker trigger in
 `supabase/migrations/20261001030000_pdf_annotations_atomic_merge.sql` merges each
 write with the locked stored row, preserving ink and tombstones from old clients.
 RLS, immutable row identity and the post-merge 8 MiB limit remain.
-Provider version and verification receipts are in [Launch Readiness](LAUNCH_READINESS.md).
+Provider version and verification receipts up to October 2026 are in [Launch Readiness](history/LAUNCH_READINESS.md).
 Other study-data sync is a separate contract.
 
 ### Backup and custom-question data
@@ -141,7 +141,7 @@ A native-R CI failure remains a finding until its cause is reproduced and checke
   controlled activation, and offline contracts are already explicit and tested.
 
 Evidence and license matrix:
-[`oss-adoption-audit-2026-08-21.md`](./oss-adoption-audit-2026-08-21.md).
+[`oss-adoption-audit-2026-08-21.md`](history/oss-adoption-audit-2026-08-21.md).
 
 ## Release gate
 
@@ -202,19 +202,8 @@ Historical v5.31.0 evidence (2026-08-21):
 
 ## Documentation map
 
-- [`../AGENTS.md`](../AGENTS.md) — mandatory project/agent rules
-- [`../STABILITY.md`](../STABILITY.md) — recurring bug guardrails
-- [`LAUNCH_READINESS.md`](./LAUNCH_READINESS.md) — current release verdict
-- [CONTINUOUS-IMPROVEMENT.md](CONTINUOUS-IMPROVEMENT.md) — shared cross-harness ownership and loop acceptance
-- [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) — visual and accessibility contract
-- [`UX_AUDIT.md`](./UX_AUDIT.md) — historical findings + implementation status
-- [`../ADDING-QUESTIONS.md`](../ADDING-QUESTIONS.md) — question intake crank
-- [`../SECURITY.md`](../SECURITY.md) — threat model and hardening history
-- [`../DECISIONS.md`](../DECISIONS.md) — durable architecture decisions
-- [`../RISKS.md`](../RISKS.md) — product/technical risk register; dated mitigations need reverification
-- [data-durability-and-operations.md](data-durability-and-operations.md) — durability and operations
-- [audit-remediation-2026-09-07.md](audit-remediation-2026-09-07.md) — dated repair register
-- [handoff/history-2026-09-30/](handoff/history-2026-09-30/) — lossless archived handoffs
+Every document is listed in [README.md](README.md), the rules of each area in [rules/](rules/), and what is wanted
+and open in [MEMORY.md](../MEMORY.md).
 
 Durable cross-session context is mirrored in the MycOS VetMock project hub and
 the local `vetmock-project-operations` skill. Update those after a substantial

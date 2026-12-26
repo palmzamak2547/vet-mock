@@ -46,7 +46,13 @@ before(async () => {
         export const fetchMySubmissions = async () => [];
         export const statusMeta = () => ({ label: '', color: '', bg: '' });
         export const ROLE_META = new Proxy({}, { get: () => ({ label: '', color: '', bg: '', icon: '' }) });
-        export const ensureContributorRow = async () => {};` },
+        export const ensureContributorRow = async () => {};
+        export const loadContributionDraft = () => null;
+        export const saveContributionDraft = () => {};
+        export const letterOf = (i) => 'ABCDEF'[i];
+        export const relTime = () => '';
+        export const LEVELS = [];` },
+      { match: '\\.css$', contents: '' },
       { match: '/BackBar\\.jsx$', contents: 'export default function BackBar() { return null; }' },
       { match: '/StatePanel\\.jsx$', contents: 'export default function StatePanel() { return null; }' },
     ],
@@ -57,7 +63,7 @@ before(async () => {
 test('the contribute form offers only the two types it can store: one answer index, MCQ or true/false', () => {
   const inst = mount(ContributeView, { user: { id: 'u1' }, goHome() {}, setView() {}, selectedYear: 4 });
   const typeButtons = findAll(inst.tree, (n) => n?.type === 'button' && 'aria-pressed' in (n.props || {}));
-  assert.deepEqual(typeButtons.map((b) => textOf(b).trim()), ['MCQ (เลือก 1)', 'True / False']);
+  assert.deepEqual(typeButtons.map((b) => textOf(b).trim()), ['ปรนัย', 'ถูก-ผิด']);
   const src = read('src/views/ContributeView.jsx');
   assert.ok(!src.includes("id: 'multi'") && !src.includes('Multi-select'), 'the multi-select type is still offered');
   inst.unmount();
@@ -66,7 +72,7 @@ test('the contribute form offers only the two types it can store: one answer ind
 test('the contribute button says who receives the question, in Thai', () => {
   const inst = mount(ContributeView, { user: { id: 'u1' }, goHome() {}, setView() {}, selectedYear: 4 });
   const text = textOf(inst.tree);
-  assert.match(text, /📨 ส่งคำถามให้ทีมตรวจ/);
+  assert.match(text, /ส่งคำถามให้ทีมตรวจ/);
   assert.doesNotMatch(text, /review queue/);
   inst.unmount();
 });
@@ -79,7 +85,7 @@ test('guest mode is called โหมดผู้เยี่ยมชม whereve
   assert.ok(unavailable.includes(GUEST), 'the sign-in-unavailable panel');
   assert.ok(!unavailable.includes('Guest'), 'the panel still says Guest');
   const auth = read('src/views/AuthView.jsx');
-  assert.ok(auth.includes(`← ใช้งานใน${GUEST}`), 'the sign-in page back button');
+  assert.ok(auth.includes(`<Way to="back" /> ใช้งานใน${GUEST}`), 'the sign-in page back button');
   assert.ok(!auth.includes('single-player') && !auth.includes('ไม่ login'), 'the sign-in page still names guest mode another way');
 });
 
@@ -113,21 +119,14 @@ test('a saved set from an older version of the app says เวอร์ชัน
   assert.doesNotMatch(html, /รุ่นก่อน/);
 });
 
-// ── The exam header names a written question the way its card does ─────────
+// ── The card names a written question in Thai ─────────────────────────────
 
-test('the exam header chip uses the card badge words, not WRITING/SHORT', () => {
-  const exam = read('src/views/ExamView.jsx');
+test('the card says เขียนบรรยาย and ตอบสั้น, not WRITING/SHORT', () => {
   const card = read('src/components/Question.jsx');
   const label = (type) => card.match(new RegExp(`^  ${type}: '([^']+)',$`, 'm'))?.[1];
   assert.equal(label('essay'), 'เขียนบรรยาย');
   assert.equal(label('short'), 'ตอบสั้น');
-  const chip = exam.slice(exam.indexOf('className="vmx-exam-type-chip"'), exam.indexOf('</span>', exam.indexOf('className="vmx-exam-type-chip"')));
-  assert.ok(chip.includes(`currentQ.type === 'essay' ? '${label('essay')}' : '${label('short')}'`), 'the chip text');
-  assert.doesNotMatch(chip, /WRITING|SHORT/);
-  // Thai with letter spacing pulls marks off their base in some engines, and
-  // the mono stack has no Thai glyphs of its own.
-  assert.match(chip, /fontFamily: 'var\(--vmx-sans\)'/);
-  assert.doesNotMatch(chip, /letterSpacing: '0\.06em'/);
+  assert.doesNotMatch(card.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''), />\s*(WRITING|SHORT)\s*</);
 });
 
 // ── Every failure says what to do next ──────────────────────────────────────

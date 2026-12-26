@@ -77,7 +77,8 @@ const props = (user, extra = {}) => ({ user, goHome() {}, onSignedOut() {}, core
 const buttons = (tree) => findAll(tree, (n) => n.type === 'button');
 const byId = (tree, id) => findAll(tree, (n) => n.props?.id === id)[0];
 const click = (inst, node) => { node.props.onClick(); return inst.flush(); };
-const deleteOpener = (tree) => buttons(tree).find((b) => /^ลบ.*→\s*$/.test(textOf(b).trim()));
+const leads = (b) => findAll(b, (n) => n.props?.className === 'vmx-way' || n.type?.name === 'Way').length === 1;
+const deleteOpener = (tree) => buttons(tree).find((b) => /^ลบ/.test(textOf(b).trim()) && leads(b));
 const deleteSubmit = (tree) => buttons(tree).find((b) => b.props.type === 'submit' && b.props.style?.background === 'var(--clr-rose)');
 const openForm = (tree) => findAll(tree, (n) => n.type === 'form')[0];
 const type = (inst, id, value) => { byId(inst.tree, id).props.onChange({ target: { value } }); return inst.flush(); };
@@ -144,7 +145,7 @@ test('a LINE-only account never sees its placeholder address or a password form'
   assert.ok(!acct.calls.includes('requestReauthOtp'), 'no code is mailed to the placeholder');
 
   // Editing the profile does not prefill the username with line_<sub>.
-  const edit = buttons(inst.tree).find((b) => /^แก้ไข/.test(textOf(b).trim()));
+  const edit = buttons(inst.tree).find((b) => /^แก้ชื่อ/.test(textOf(b).trim()));
   click(inst, edit);
   assert.equal(byId(inst.tree, 'vmx-account-username').props.value, '', 'the placeholder local part is not offered as a username');
   assert.ok(!shown().includes(LINE_SUB));
@@ -152,7 +153,7 @@ test('a LINE-only account never sees its placeholder address or a password form'
 
   // The way out, adding a real email, stays open.
   const again = mount(View, props(LINE_USER));
-  const add = buttons(again.tree).find((b) => /อีเมล/.test(textOf(b)) && /→/.test(textOf(b)));
+  const add = buttons(again.tree).find((b) => /อีเมล/.test(textOf(b)) && leads(b));
   click(again, add);
   assert.ok(byId(again.tree, 'vmx-account-email'), 'the add-email form opens');
   await settle(again);
@@ -164,7 +165,7 @@ test('an email account keeps the two-step password change and sees its own addre
   const acct = fresh();
   const inst = mount(View, props(EMAIL_USER));
   assert.match(textOf(inst.tree), /student@example\.com/);
-  click(inst, buttons(inst.tree).find((b) => textOf(b).trim() === 'เปลี่ยนรหัสผ่าน →'));
+  click(inst, buttons(inst.tree).find((b) => textOf(b).trim() === 'เปลี่ยนรหัสผ่าน'));
   type(inst, 'vmx-account-password', 'correct horse 9');
   type(inst, 'vmx-account-password-confirm', 'correct horse 9');
   await openForm(inst.tree).props.onSubmit({ preventDefault() {} });

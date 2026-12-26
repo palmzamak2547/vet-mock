@@ -78,7 +78,7 @@ test('a retired question import stops after browser navigation; a fresh import s
   const file = { name: 'custom.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify([imported])) };
   await page.goto('/app/questions', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: '← กลับหน้าแรก', exact: true }).click();
+  await page.locator('.vmx-header').getByRole('button', { name: 'หน้าแรก', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/app\/questions$/);
@@ -88,10 +88,14 @@ test('a retired question import stops after browser navigation; a fresh import s
   expect(before[0]).toMatchObject(imported);
   await page.locator('input[type=file]').setInputFiles(file);
   await expect(page.getByRole('dialog')).toBeVisible();
-  await page.goForward();
+  // Back takes the question away and nothing is imported, on this page or on the one after it.
+  await page.goBack();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/app\/questions$/);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('vmx-custom-q')))).toEqual(before);
+  await page.locator('.vmx-header').getByRole('button', { name: 'หน้าแรก', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('input[type=file]')).toHaveCount(0);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('vmx-custom-q')))).toEqual(before);
 
   await page.goBack();

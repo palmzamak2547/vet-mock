@@ -1,0 +1,60 @@
+/* The library: its head, its filters, its shelves and the cards on them. */
+@media (hover: hover) {
+  .vmx-lib-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--clr-sage); }
+}
+
+/* Library shelf cards — lift on hover (pointer devices only, see above) */
+.vmx-lib-card { transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out), border-color 140ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .vmx-lib-card { transition: none; }
+}
+
+/* Library. Thai labels were set in the mono face (it has no Thai, so each
+   fell back to another font mid-line) at 10 to 11.5px; they are body face at
+   the scale's caption size now, numbers in tabular figures. */
+.vmx-lib-filter-label { margin-bottom: 6px; font-size: var(--text-sm); color: var(--clr-ink-soft); }
+/* The head is one line on a wide screen and two on a phone: the shelf itself is on the first screen. */
+.vmx-library-intro { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
+.vmx-library-intro h1 { margin: 0; font-size: var(--text-xl); line-height: var(--lh-heading); }
+.vmx-library-intro .vmx-lib-result-count { margin: 0; }
+.vmx-lib-doors { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
+.vmx-lib-doors .vmx-reveal-toggle { margin: 0; }
+.vmx-lib-doors .vmx-reveal-toggle button { min-height: var(--touch-min); padding-inline: var(--space-4); }
+.vmx-lib-find { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-4); }
+.vmx-lib-search { display: flex; align-items: center; gap: var(--space-2); min-height: 48px; padding-inline: var(--space-4) var(--space-2); border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface); color: var(--clr-ink-soft); cursor: text; }
+.vmx-lib-search:focus-within { outline: 2px solid var(--clr-ink); outline-offset: 2px; }
+.vmx-lib-search input { flex: 1; min-width: 0; min-height: var(--touch-min); padding: 0; border: 0; outline: 0; background: none; color: var(--clr-ink); font: inherit; }
+.vmx-lib-result-count { margin-bottom: 10px; font-size: var(--text-sm); color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-lib-card-title { margin: 0; min-width: 0; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.vmx-lib-card-kind { flex-shrink: 0; font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+.vmx-lib-card-desc { margin: 0; font-size: var(--text-sm); line-height: 1.55; color: var(--clr-ink-soft); }
+.vmx-lib-card-of { display: flex; align-items: flex-start; gap: var(--space-2); }
+.vmx-lib-year-count { margin-left: auto; font-size: var(--text-sm); font-weight: 400; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-lib-year-body { padding: var(--space-1) var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+.vmx-lib-subject-heading { margin: 0; font: inherit; }
+.vmx-lib-subject-toggle {
+  width: 100%; min-height: var(--touch-min); display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) 0; border: 0; border-bottom: 1px solid var(--clr-border);
+  background: none; color: var(--clr-ink); font: inherit; text-align: start; cursor: pointer;
+}
+.vmx-lib-subject-text { display: flex; flex-direction: column; min-width: 0; }
+.vmx-lib-subject-name { font-size: var(--text-base); font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.vmx-lib-subject-meta { font-size: var(--text-sm); color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-lib-subject-count { font-size: var(--text-sm); color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vmx-lib-subject > .vmx-stagger { margin-top: var(--space-3); }
+.vmx-lib-capped { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
+.vmx-lib-capped p { margin: 0; flex: 1 1 16em; font-size: var(--text-sm); color: var(--clr-ink-soft); }
+@media (max-width: 640px) {
+  /* Not a flex box here: beside Mochi, which floats, the whole head would be as narrow as its first line. */
+  .vmx-library-intro { display: block; }
+  .vmx-lib-doors { clear: right; justify-content: space-between; margin: var(--space-2) 0 0; }
+  .vmx-lib-filter-chips {
+    flex-wrap: nowrap; overflow-x: auto;
+    scroll-snap-type: x proximity; scroll-padding-inline: var(--space-4); scrollbar-width: none;
+    margin-inline: calc(-1 * var(--space-4)); padding: 3px var(--space-4);
+  }
+  .vmx-lib-filter-chips::-webkit-scrollbar { display: none; }
+  .vmx-lib-filter-chips > .vmx-chip { flex-shrink: 0; scroll-snap-align: start; }
+  .vmx-lib-year-body { padding-inline: var(--space-3); }
+}

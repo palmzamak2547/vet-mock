@@ -162,18 +162,12 @@ const VERDICT_VALUE = /\b(isCorrect|isCorrectAnswer|isPartial|scorePct|liveScore
 // Lines that read the accent next to such a word but paint no verdict,
 // each reviewed (12 Nov 2026) with its reason.
 const NOT_VERDICT_LINES = [
-  [/ContributeView\.jsx$/, /toast\.kind === 'ok'/, 'a save toast, not a judged answer'],
   [/SyncStatusNotice\.jsx$/, /online \?/, 'the connection state'],
-  [/DailyGoalCard\.jsx$/, /hit \? 'var\(--vmx-color-success\)'/, 'goal progress; the goal met is already the fixed success colour'],
-  [/NightRankCard\.jsx$/, /linear-gradient\(90deg, var\(--clr-gold\)/, 'a progress bar'],
-  [/QuestsPanel\.jsx$/, /^\s*: 'var\(--clr-sage\)',\s*$/, 'a quest progress bar'],
   [/XpChip\.jsx$/, /background: 'var\(--clr-sage, #4a6b4a\)'/, 'the level progress bar'],
   [/ReadingChecklistView\.jsx$/, /function ProgressBar/, 'a reading progress bar'],
   [/RaceView\.jsx$/, /isMe \? 'var\(--clr-sage\)'|i === 0 \?/, 'a race: who is ahead, not a judged answer'],
-  [/OSCEDrill\.jsx$/, /must hit/, 'the word is in a tooltip'],
   [/ReportConcern\.jsx$/, /role="status"/, 'a report was sent'],
   [/TermLinkedRichText\.jsx$/, /text-decoration-color/, 'the word is in a comment about tap targets'],
-  [/DashboardView\.jsx$/, /\{streak \|\| 0\}/, 'the streak count'],
   [/ResultsView\.jsx$/, /\{skipCount\}|\{hint && |เร็วกว่า/, 'skipped count, a copy hint, the faster player'],
   [/ReviewView\.jsx$/, /id: 'bookmarked'|\{hint && /, 'the bookmark filter, a share hint'],
   [/WikiLinkForQuestion\.jsx$/, /conflicts/, 'a VetWiki link, toned by its conflicts'],

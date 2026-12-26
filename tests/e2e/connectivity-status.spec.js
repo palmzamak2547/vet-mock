@@ -2,7 +2,7 @@ import { test, expect } from './fixtures.js';
 
 test.use({ serviceWorkers: 'block' });
 const ping = /\/favicon\.ico\?t=/;
-const offline = (page) => page.getByText(/● ออฟไลน์/);
+const offline = (page) => page.getByText(/^ออฟไลน์ /);
 
 async function setup(page, navigatorOnline = true) {
   await page.addInitScript((online) => {

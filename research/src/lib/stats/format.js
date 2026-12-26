@@ -143,11 +143,21 @@ function bound(x, kind, lang, side, sides) {
  */
 export function formatCi(value, lang = 'th') {
   const kind = value?.kind || 'statistic';
-  const sides = { below: value?.below, above: value?.above };
-  const est = formatNumber(value?.value ?? null, { kind, digits: value?.digits, ...sides });
+  const est = formatNumber(value?.value ?? null, { kind, digits: value?.digits, below: value?.below, above: value?.above });
   if (!value || !Array.isArray(value.ci)) return est;
+  return `${est} (${formatCiRange(value, lang)})`;
+}
+
+/**
+ * The interval alone, for a sentence that has already given the estimate: "1.43 ถึง 3.12" / "1.43 to 3.12".
+ * @param {{ ci?: [number|null, number|null], kind?: string, below?: number[], above?: number[] }} value
+ * @param {'th'|'en'} [lang]
+ */
+export function formatCiRange(value, lang = 'th') {
+  if (!value || !Array.isArray(value.ci)) return DASH;
+  const kind = value.kind || 'statistic';
+  const sides = { below: value.below, above: value.above };
   const [lo, hi] = value.ci;
   const loS = lo === -Infinity ? word('stats.format.noLower', lang) : bound(lo, kind, lang, 'lower', sides);
-  const hiS = bound(hi, kind, lang, 'upper', sides);
-  return `${est} (${loS} ${word('stats.format.to', lang)} ${hiS})`;
+  return `${loS} ${word('stats.format.to', lang)} ${bound(hi, kind, lang, 'upper', sides)}`;
 }

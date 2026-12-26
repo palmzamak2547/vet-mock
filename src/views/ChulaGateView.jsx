@@ -24,6 +24,7 @@ import { isGoogleGisAvailable, renderGoogleGisButton } from '../lib/google-gis.j
 import { sendFeedback } from '../lib/feedback-client.js';
 import { dropBootAuthError, peekBootAuthError } from '../hooks/useChulaWall.js';
 import { animateSafely } from '../lib/motion/animate-safely.js';
+import { leaveFor } from '../lib/case-entry.js';
 
 const PROBLEMS = {
   'not-chula': ['บัญชีนี้ไม่ใช่อีเมลจุฬา', 'เลือกบัญชี @student.chula.ac.th หรือ @chula.ac.th แล้วลองใหม่'],
@@ -345,7 +346,7 @@ export default function ChulaGateView({ wall, user, onAbout }) {
     setBusy(null);
     // Linking in place changes what every part of the app may read: start it
     // again clean, and the door opens on the far side.
-    if (reload && (data?.session || data?.user)) window.location.reload();
+    if (reload && (data?.session || data?.user)) leaveFor(() => window.location.reload());
   };
   const stopped = (error) => {
     clearTimeout(safety.current);
@@ -361,7 +362,7 @@ export default function ChulaGateView({ wall, user, onAbout }) {
       const result = await action();
       // Linking in place (no redirect) changes what every part of the app may read:
       // start it again clean, and the door opens on the far side.
-      if (reloadOnSession && (result?.session || result?.user)) window.location.reload();
+      if (reloadOnSession && (result?.session || result?.user)) leaveFor(() => window.location.reload());
     } catch (error) {
       try { sessionStorage.removeItem('vmx-chula-welcome'); } catch { /* private mode */ }
       setProblem(problemOf(error));

@@ -2,8 +2,9 @@
 // ProfileView — "โปรไฟล์": the student's own page
 // ============================================================
 // Read top to bottom, it answers in order:
-//   who am I here         the identity card: the name and picture classmates
-//                         see, edited in place with the row they will see
+//   who am I here         the identity card: the picture classmates see (a tap
+//                         changes it, PhotoSheet.jsx) with the level round it,
+//                         the name, edited in place with the row they will see
 //   what is next          the coming papers from the timetable, the one goal
 //   how far have I come   four weeks of answers as a small figure, the
 //                         badges earned and the next one with how far it is
@@ -23,14 +24,15 @@
 // local study data, and the identity card becomes the invitation to sign in.
 // ============================================================
 
-import { shownName, shownPicture } from '../lib/public-display.js';
+import { shownName, nameWords } from '../lib/public-display.js';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import BackBar from '../components/BackBar.jsx';
 import ThemePicker from '../components/ThemePicker.jsx';
 import PWAInstallChip from '../components/PWAInstallChip.jsx';
 import NavIcon from '../components/NavIcon.jsx';
 import IdentityEditor from '../components/IdentityEditor.jsx';
-import { confirmDialog } from '../lib/dialog.js';
+import OwnPhoto, { OwnPhotoNote } from '../components/OwnPhoto.jsx';
+import { useOwnFace } from '../hooks/useOwnFace.js';
 import ActivityFigure from '../components/ActivityFigure.jsx';
 import { storage } from '../hooks/useStorage.js';
 import { SUBJECTS, SUBJECTS_BY_YEAR, CURRENT_YEAR } from '../data/curriculum.js';
@@ -39,7 +41,8 @@ import { levelFor, xpForNextLevel } from '../lib/xp.js';
 import { shownXp } from '../lib/xp-account.js';
 import { earnedBadges, nextBadge } from '../lib/badges.js';
 import { truncateThai } from '../lib/thai-text.js';
-import { cohortForYear, isAutoName, showsOnBoards, boardStanding, pictureLabel } from '../lib/public-identity.js';
+import { NAME_NOT_KNOWN, askForNameAgain, nameState } from '../lib/identity-gate.js';
+import { cohortForYear, isAutoName, showsOnBoards, boardStanding } from '../lib/public-identity.js';
 import {
   dayKey, rowTime, daysTrack, recentSessions, sessionWhen, subjectsStarted, topicsRead, classRowLabel,
 } from '../lib/study-record.js';
@@ -49,6 +52,9 @@ import { lazyWithRetry } from '../lib/lazy-retry.js';
 // of this screen on Home's first visit (perf-budget.spec.js counts those requests).
 const MyCardTile = lazyWithRetry(() => import('../components/MyCardTile.jsx'));
 import '../styles-profile.css';
+
+// A name with no space in it that a 390 px phone would break at the full size.
+const LONG_WORD = /\S{12}/;
 
 /** Counts the hub shows. Pure, so the numbers can never disagree with the
  *  history the rest of the app renders. */
@@ -73,7 +79,7 @@ function useStats(history, streakData) {
     // about a freeze. HomeView reads it the same way, so the hub cannot show
     // a streak the record does not agree with.
     // Read as of today (streakShown): a run that ended reads 0.
-    streak: streakShown(streakData),
+    streak: streakShown(streakData, Date.now(), rows),
   };
 }
 
@@ -85,6 +91,7 @@ const timeLeft = (days) => (days <= 0 ? 'วันนี้' : days === 1 ? 'พ
 export default function ProfileView({
   goHome,
   setView,
+  openScope = null,
   user = null,
   profile = null,
   history,
@@ -162,8 +169,9 @@ export default function ProfileView({
               profile={profile}
               year={year}
               cohort={cohort}
+              level={{ level, pct: progress.pct, left: progress.needed - progress.current }}
               onSaved={onIdentitySaved}
-              onYear={() => setView('year-select')}
+              onYear={() => (openScope ? openScope('year-select') : setView('year-select'))}
             />
           ) : (
             <section className="vmx-dash-card vmx-profile-card vmx-hub-id is-guest" aria-labelledby="hub-guest">
@@ -228,7 +236,11 @@ export default function ProfileView({
             </section>
           ) : (
             <section className="vmx-dash-card vmx-profile-card" aria-labelledby="hub-progress">
-              <h2 id="hub-progress">ความคืบหน้า</h2>
+              <div className="vmx-hub-head">
+                <h2 id="hub-progress">ความคืบหน้า</h2>
+                {/* The full page also holds the backup import. */}
+                <button type="button" className="vmx-hub-more" onClick={() => setView('dashboard')}>ดูทั้งหมด <span className="vmx-turn" aria-hidden="true" /></button>
+              </div>
               <ActivityFigure days={month} />
               <dl className="vmx-hub-facts">
                 <div><dt>วันต่อเนื่อง</dt><dd className="vmx-hub-num">{stats.streak}</dd></div>
@@ -261,18 +273,32 @@ export default function ProfileView({
                 </div>
               ) : badges.length === 0 ? null : <p className="vmx-hub-meta">ได้ครบทุกเหรียญที่นับจากประวัติแล้ว</p>}
 
-              <div className="vmx-hub-level">
-                <span className="vmx-level-badge">Lv {level}</span>
-                <span className="vmx-hub-meta">
-                  {totalXp.toLocaleString()} XP อีก {(progress.needed - progress.current).toLocaleString()} XP ถึง Lv {progress.nextLevel}
-                </span>
-                <span className="vmx-hub-bar" aria-hidden="true"><span style={{ transform: `scaleX(${progress.pct / 100})` }} /></span>
-                {/* What lib/xp-account.js counts: answers, review cards, quests. */}
-                <span className="vmx-hub-meta vmx-hub-xp-from">XP ได้จากข้อที่ตอบ การ์ดที่ทบทวน และภารกิจรายวัน</span>
-              </div>
-
+              {!user && <LevelLine level={level} pct={progress.pct} left={progress.needed - progress.current} />}
             </section>
           )}
+
+          <section className="vmx-dash-card vmx-profile-card" aria-labelledby="hub-study">
+            <h2 id="hub-study">การเรียนของฉัน</h2>
+            {/* Pictures and names; a line under one only where it tells something of the student's own. */}
+            <div className="vmx-hub-tiles">
+              <Tile icon="progress" label="ความคืบหน้า" onClick={() => setView('dashboard')} />
+              <Tile icon="calendar" label="ตารางเรียน" onClick={() => setView('schedule')} />
+              <Tile icon="book" label="รายการอ่าน" value={readCount > 0 ? `อ่านแล้ว ${readCount} หัวข้อ` : ''} onClick={() => setView('reading-checklist')} />
+              {/* A total, said as a total: srCards holds every card ever stored, due or not, while Home counts
+                  only the ones due in the chosen year and phase. */}
+              <Tile icon="repeat" label="ทบทวนตามรอบ" value={reviewCount > 0 ? `ทั้งหมด ${reviewCount} ใบ` : ''} onClick={() => setView('sr-session')} />
+              <Tile icon="pin" label="กระดานทบทวน" onClick={() => setView('pinboard')} />
+              <Tile icon="wiki" label="VetWiki" onClick={() => setView('knowledge')} testId="profile-vetwiki-row" />
+              <Tile icon="flag" label="สรุปช่วงสอบ" onClick={() => setView('phase-wrapped')} />
+              {year === 4 && <Tile icon="calculator" label="สัดส่วนคะแนน" onClick={() => setView('scores')} />}
+            </div>
+            {classLabel && (
+              <button type="button" className="vmx-hub-class" onClick={() => setView('schedule')}>
+                <NavIcon name="clock" size={18} />
+                <span>{classLabel}</span>
+              </button>
+            )}
+          </section>
         </div>
 
         <div className="vmx-hub-side">
@@ -289,7 +315,7 @@ export default function ProfileView({
                     <>
                       <span className="vmx-activity-when">{sessionWhen(s.startedAt)}</span>
                       <span className="vmx-activity-what">
-                        <strong>{s.subject === 'all' ? 'หลายวิชา' : subjectName(s.subject)}</strong> {s.total} ข้อ ถูก {s.correct}
+                        <strong>{s.subject === 'all' ? 'หลายวิชา' : subjectName(s.subject)}</strong> <span className="vmx-hub-count">{`${s.total} ข้อ ถูก ${s.correct}`}</span>
                       </span>
                     </>
                   );
@@ -316,52 +342,20 @@ export default function ProfileView({
             <MyCardTile {...{ user, profile, history, srCards, streakData, selectedYear: year, theme, onOpen: () => setView('card-studio') }} />
           </Suspense>
 
-          <section className="vmx-dash-card vmx-profile-card" aria-labelledby="hub-study">
-            <h2 id="hub-study">การเรียนของฉัน</h2>
-            {/* The full progress page also holds the backup import, so it stays
-                one tap away even before the first answer. */}
-            <Row label="ความคืบหน้าแบบละเอียด" note="กราฟ ความแม่นยำ หัวข้อที่อ่อน และไฟล์สำรอง" onClick={() => setView('dashboard')} />
-            <Row label="สรุปช่วงสอบ" note="สรุปการเรียนตลอดช่วงสอบที่ผ่านมา" onClick={() => setView('phase-wrapped')} />
-            {year === 4 && (
-              <Row label="สัดส่วนคะแนนรายวิชา" note="โครงสร้างคะแนน ปี 4 เทอม 2" onClick={() => setView('scores')} />
-            )}
-            <Row
-              label="รายการอ่าน"
-              note={readCount > 0
-                ? `อ่านแล้ว ${readCount} หัวข้อ${started.total > 0 ? ` เริ่มแล้ว ${started.started} จาก ${started.total} วิชา` : ''}`
-                : 'เช็กหัวข้อที่อ่านแล้ว'}
-              onClick={() => setView('reading-checklist')}
-            />
-            {/* A total, said as a total: srCards holds every card ever stored, due
-                or not, while Home counts only the ones due in the chosen year and
-                phase, so "in the queue" here would contradict Home. This is the
-                one row for the review queue: the scheduling choice lives on its
-                planner, so the note names where instead of a second row. */}
-            <Row
-              label="ทบทวนตามรอบ"
-              note={`${reviewCount > 0 ? `มีการ์ดทั้งหมด ${reviewCount} ใบ ` : ''}ข้อที่ผิดกลับมาให้ทบทวน แอปเลือกวันให้เอง`}
-              onClick={() => setView('sr-session')}
-            />
-            <Row label="ตารางเรียนและสอบ" note={classLabel || 'วิชาและวันที่เรียน'} onClick={() => setView('schedule')} />
-            <Row label="กระดานทบทวน" note="รวมข้อและบันทึกที่เก็บไว้" onClick={() => setView('pinboard')} />
-            {/* VetWiki left the bottom bar, so the hub names where it went: with
-                the student's reading, not with the settings. */}
-            <Row label="VetWiki" note="คลังความรู้ที่ตรวจสอบได้" onClick={() => setView('knowledge')} testId="profile-vetwiki-row" />
-          </section>
-
           <section className="vmx-dash-card vmx-profile-card" aria-labelledby="hub-settings">
             <h2 id="hub-settings">การตั้งค่า</h2>
-            <Row label="ตั้งค่าเสียงอ่าน" note="ความเร็ว โทนเสียง และเสียงที่อ่าน" onClick={onVoiceSettings} />
+            <Row icon="speaker" label="เสียงอ่าน" onClick={onVoiceSettings} />
             {/* Theme + motion: ThemePicker is the app's one owner of both, and it
                 lives in the header as a popover. Mounting the same component here
                 keeps them from drifting instead of growing a second copy. */}
             <div className="vmx-profile-theme">
+              <NavIcon name="sun" size={20} />
               <span>ธีมและสี</span>
               <ThemePicker theme={theme} themePref={themePref} setTheme={setTheme} palette={palette} setPalette={setPalette} uiLang={uiLang} setUiLang={setUiLang} />
             </div>
-            <Row label="เชื่อมแอป" note="ตารางสอบเข้าปฏิทิน การ์ด Anki และแอปที่เชื่อมได้" onClick={() => setView('connect-apps')} />
+            <Row icon="link" label="เชื่อมแอป" note="ปฏิทิน Anki LINE" apps={['google-calendar', 'anki', 'line']} onClick={() => setView('connect-apps')} />
             {user && (
-              <Row label="บัญชีและข้อมูล" note="วิธีเข้าสู่ระบบ ดาวน์โหลดข้อมูล ออกจากระบบ" onClick={() => setView('account-settings')} />
+              <Row icon="settings" label="บัญชีและข้อมูล" note="เข้าสู่ระบบ ดาวน์โหลดข้อมูล ออกจากระบบ" onClick={() => setView('account-settings')} />
             )}
           </section>
 
@@ -372,8 +366,8 @@ export default function ProfileView({
                   and explains the manual steps when the browser offers nothing. */}
               <PWAInstallChip hub />
             </div>
-            <Row label="เกี่ยวกับ VetMock" note="ที่มาและผู้สร้าง" onClick={() => setView('about')} />
-            <Row label="แจ้งปัญหา" note="บอกปัญหาหรือเสนอฟีเจอร์" onClick={() => setView('feedback')} />
+            <Row icon="info" label="เกี่ยวกับ VetMock" onClick={() => setView('about')} />
+            <Row icon="note" label="แจ้งปัญหาหรือเสนอฟีเจอร์" onClick={() => setView('feedback')} />
           </section>
         </div>
       </div>
@@ -381,45 +375,33 @@ export default function ProfileView({
   );
 }
 
-// ── The identity card: tap to edit in place ──────────────────────────
-function IdentityCard({ user, profile, year, cohort, onSaved, onYear }) {
+// ── The level, as a line that fills ─────────────────────────────────
+function LevelLine({ level, pct, left }) {
+  return (
+    <div className="vmx-hub-level">
+      <span className="vmx-hub-level-now">{`เลเวล ${level}`}</span>
+      <span className="vmx-hub-meta vmx-hub-num">{`อีก ${left.toLocaleString()} XP`}</span>
+      <span className="vmx-hub-bar" aria-hidden="true"><span style={{ transform: `scaleX(${pct / 100})` }} /></span>
+    </div>
+  );
+}
+
+// ── The identity card: the picture opens its sheet, the name is edited in place ──
+function IdentityCard({ user, profile, year, cohort, level, onSaved, onYear }) {
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState(null); // null | 'ok' | 'partial'
-  const cardRef = useRef(null);
   const openRef = useRef(null);
+  const face = useOwnFace(user.id);
+  const named = nameState(profile);
+  // While the row is read, the name this device last showed for the account.
   const name = profile?.username || '';
-  const auto = isAutoName(name, user?.email, user);
+  const auto = named === 'known' && isAutoName(name, user?.email, user);
+  const held = named !== 'known' && face?.name && !isAutoName(face.name, user?.email, user) ? shownName(face.name) : '';
+  const nameLine = named !== 'known' ? held || NAME_NOT_KNOWN[named] : auto ? 'ยังไม่ได้ตั้งชื่อ' : shownName(name);
   // Saved before the display rule: others now see "นิสิต" for it.
   const masked = Boolean(name) && shownName(name) === 'นิสิต' && name !== 'นิสิต';
-  const picture = shownPicture(profile?.avatar_emoji);
   const shown = showsOnBoards(user);
   const headingId = 'hub-identity';
-  const [photoNote, setPhotoNote] = useState(null);
-  // The picture code loads with the card, not with the hub's idle prefetch
-  // from Home, so a first visit to Home asks for nothing more than before.
-  const [photo, setPhoto] = useState(null);
-  const [own, setOwn] = useState(null);
-  useEffect(() => {
-    if (!user?.id) return undefined;
-    let alive = true;
-    let stop = () => {};
-    import('../lib/profile-picture.js').then((lib) => {
-      if (!alive) return;
-      setPhoto(lib);
-      const read = () => lib.picturesFor([user.id]).then((found) => { if (alive) setOwn(found[user.id] || null); }, () => {});
-      read();
-      stop = lib.onPicturesChanged(read);
-    }, () => {});
-    return () => { alive = false; stop(); };
-  }, [user?.id]);
-  // A picture that does not load falls back to the ready-made one, and says so.
-  const [photoBroken, setPhotoBroken] = useState('');
-  const photoUrl = own?.url && own.url !== photoBroken ? own.url : null;
-  const photoFailed = () => {
-    photo?.forgetPictureUrl(own?.url);
-    setPhotoBroken(own?.url || '');
-    setPhotoNote('broken');
-  };
 
   // The confirmation stays where the change was made, then gets out of the way.
   useEffect(() => {
@@ -441,46 +423,57 @@ function IdentityCard({ user, profile, year, cohort, onSaved, onYear }) {
     setEditing(false);
     if (result) setSaved(result);
   };
+  const edit = () => { setSaved(null); if (named === 'known') setEditing(true); else if (named === 'unread') askForNameAgain(); };
 
   return (
-    <section ref={cardRef} className={`vmx-dash-card vmx-profile-card vmx-hub-id${editing ? ' is-editing' : ''}`} aria-labelledby={headingId}>
+    <section className={`vmx-dash-card vmx-profile-card vmx-hub-id${editing ? ' is-editing' : ''}`} aria-labelledby={headingId}>
       <h2 id={headingId} className="vmx-sr-only">ตัวตนที่เพื่อนเห็น</h2>
       {!editing ? (
         <>
-          <button
-            ref={openRef}
-            type="button"
-            className="vmx-hub-id-open"
-            onClick={() => { setSaved(null); setEditing(true); }}
-            aria-label={`แก้ชื่อและรูปที่เพื่อนเห็น ตอนนี้ ${auto ? 'ยังไม่ได้ตั้งชื่อ' : shownName(name)} รูป${pictureLabel(picture)}`}
-            data-testid="hub-identity"
-          >
-            <span key={photoUrl || picture} className={`vmx-hub-pic${saved || photoNote === 'saved' ? ' is-fresh' : ''}${photoUrl ? ' has-photo' : ''}`} aria-hidden="true">
-              {photoUrl ? <img className="vmx-profile-photo" src={photoUrl} alt="" width={56} height={56} decoding="async" referrerPolicy="no-referrer" onError={photoFailed} data-testid="profile-photo" /> : picture}
-            </span>
-            <span className="vmx-hub-who">
-              <span className="vmx-hub-name">{auto ? 'ยังไม่ได้ตั้งชื่อ' : shownName(name)}</span>
-              <span className="vmx-hub-meta">ปี {year}{cohort ? ` รุ่น ${cohort}` : ''}</span>
-              <span className={`vmx-hub-chip${shown ? '' : ' is-off'}`}>{shown ? 'แสดงบนกระดานอันดับ' : 'ไม่แสดงบนกระดานอันดับ'}</span>
-            </span>
-            <span className="vmx-hub-edit" aria-hidden="true">แก้ไข</span>
-          </button>
-          {!auto && masked && (
-            <p className="vmx-hub-auto">เพื่อนเห็นคุณเป็น นิสิต เพราะชื่อนี้อ่านเหมือนรหัสหรืออีเมล แตะการ์ดเพื่อตั้งชื่อใหม่</p>
+          <div className="vmx-hub-me">
+            <OwnPhoto user={user} profile={profile} level={level} onProfile={(next) => { onSaved?.(next); setSaved('ok'); }} />
+            <div className="vmx-hub-who">
+              <button
+                ref={openRef}
+                type="button"
+                className="vmx-hub-id-open"
+                aria-disabled={named === 'loading' || undefined}
+                onClick={edit}
+                aria-label={named === 'unread' ? 'ลองโหลดชื่ออีกครั้ง' : `แก้ชื่อที่เพื่อนเห็น ตอนนี้ ${nameLine}`}
+                data-testid="hub-identity"
+              >
+                <span translate={held || (named === 'known' && !auto) ? nameWords(nameLine === 'นิสิต' ? '' : nameLine) : undefined} className={`vmx-hub-name${LONG_WORD.test(nameLine) ? ' is-long' : ''}`}>{nameLine}</span>
+                <NavIcon name={named === 'unread' ? 'repeat' : 'pen'} size={18} />
+              </button>
+              <div className="vmx-hub-chips">
+                <button type="button" className="vmx-hub-chip" onClick={onYear} aria-label={`ปี ${year}${cohort ? ` รุ่น ${cohort}` : ''} เปลี่ยนชั้นปี`}>
+                  <span>{`ปี ${year}${cohort ? ` รุ่น ${cohort}` : ''}`}</span>
+                  <span className="vmx-context-caret" aria-hidden="true" />
+                </button>
+                <button type="button" className={`vmx-hub-chip${shown ? ' is-on' : ''}`} onClick={edit} aria-disabled={named !== 'known' || undefined}>
+                  <NavIcon name="trophy" size={16} />
+                  <span>{shown ? 'แสดงบนกระดานอันดับ' : 'ไม่แสดงบนกระดานอันดับ'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          {named === 'unread' && <p className="vmx-hub-auto">ชื่อที่ตั้งไว้ยังอยู่ในบัญชี แตะที่ชื่อเพื่อลองโหลดอีกครั้ง</p>}
+          {named === 'known' && !auto && masked && (
+            <p className="vmx-hub-auto">เพื่อนเห็นคุณเป็น นิสิต เพราะชื่อนี้อ่านเหมือนรหัสหรืออีเมล แตะที่ชื่อเพื่อตั้งใหม่</p>
           )}
           {auto && (
             <p className="vmx-hub-auto">
-              {name ? `ตอนนี้เพื่อนเห็นคุณเป็น ${name} ซึ่งระบบตั้งให้` : 'ยังไม่มีชื่อที่คุณตั้งเอง'} แตะการ์ดเพื่อเลือกชื่อของคุณ
+              {name ? `ตอนนี้เพื่อนเห็นคุณเป็น ${name} ซึ่งระบบตั้งให้` : 'ยังไม่มีชื่อที่คุณตั้งเอง'} แตะที่ชื่อเพื่อเลือกชื่อของคุณ
             </p>
           )}
-          {photo && <PhotoControls lib={photo} user={user} own={own} note={photoNote} setNote={setPhotoNote} />}
-          <div className="vmx-hub-id-foot">
-            <span className="vmx-hub-meta">ประวัติ การ์ดทบทวน และรายการอ่านเก็บในบัญชี</span>
-            <button type="button" className="vmx-hub-link" onClick={onYear}>เปลี่ยนชั้นปี</button>
+          {/* What became of a picture just sent stands where the level's words are, so nothing on the page moves. */}
+          <div className="vmx-hub-foot">
+            <LevelLine {...level} />
+            <OwnPhotoNote uid={user.id} />
           </div>
           <p className={`vmx-hub-saved${saved ? ' is-on' : ''}`} role="status" aria-live="polite">
             {saved === 'ok' ? 'บันทึกแล้ว เพื่อนเห็นแบบนี้ตั้งแต่ตอนนี้'
-              : saved === 'partial' ? 'บันทึกชื่อและรูปแล้ว แต่เรื่องกระดานอันดับยังไม่ได้บันทึก แตะการ์ดเพื่อลองอีกครั้ง'
+              : saved === 'partial' ? 'บันทึกชื่อและรูปแล้ว แต่เรื่องกระดานอันดับยังไม่ได้บันทึก แตะที่ชื่อเพื่อลองอีกครั้ง'
                 : ''}
           </p>
         </>
@@ -495,71 +488,6 @@ function IdentityCard({ user, profile, year, cohort, onSaved, onYear }) {
         />
       )}
     </section>
-  );
-}
-
-// ── The student's own picture ────────────────────────────────────────
-// Pick or take a picture (the phone offers its camera for an image input),
-// replace it, or remove it and go back to the ready-made picture. Every
-// outcome is said on this line, beside the buttons the student pressed.
-function PhotoControls({ lib, user, own, note, setNote }) {
-  const { uploadPicture, removePicture, PICTURE_WORDS } = lib;
-  const inputRef = useRef(null);
-  const [busy, setBusy] = useState(false);
-  const has = Boolean(own?.url);
-  const hidden = ['hidden_reports', 'hidden_admin', 'blocked'].includes(own?.state) ? own.state : null;
-
-  const choose = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    setBusy(true);
-    setNote('uploading');
-    const done = await uploadPicture(file, user.id);
-    setBusy(false);
-    setNote(done.ok ? 'saved' : done.problem);
-  };
-  const remove = async () => {
-    const yes = await confirmDialog({
-      title: 'ลบรูปของคุณ',
-      body: 'เพื่อนจะเห็นรูปสำเร็จรูปที่คุณเลือกไว้แทน',
-      confirmLabel: 'ลบรูป',
-      tone: 'danger',
-    });
-    if (!yes) return;
-    setBusy(true);
-    const done = await removePicture(user.id);
-    setBusy(false);
-    setNote(done.ok ? 'removed' : done.problem);
-  };
-
-  const message = note ? PICTURE_WORDS[note] || PICTURE_WORDS.failed : '';
-  const good = note === 'saved' || note === 'removed' || note === 'uploading';
-  return (
-    <div className="vmx-hub-photo" data-testid="profile-photo-controls">
-      {hidden && !note && <p className="vmx-hub-auto" role="status">{PICTURE_WORDS[hidden]}</p>}
-      <div className="vmx-hub-photo-row">
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="vmx-sr-only"
-          tabIndex={-1}
-          aria-hidden="true"
-          onChange={choose}
-          data-testid="profile-photo-input"
-        />
-        <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" disabled={busy} onClick={() => inputRef.current?.click()}>
-          {has ? 'เปลี่ยนรูป' : 'ใส่รูปของคุณ'}
-        </button>
-        {has && (
-          <button type="button" className="vmx-hub-link" disabled={busy} onClick={remove}>
-            ลบรูป กลับไปใช้รูปสำเร็จรูป
-          </button>
-        )}
-      </div>
-      <p className={`vmx-hub-photo-note${good ? '' : ' is-problem'}`} role="status" aria-live="polite">{message}</p>
-    </div>
   );
 }
 
@@ -615,7 +543,7 @@ function StandingStrip({ user, year, setView }) {
 // 14px. Box, alignment, spacing, hover and keyboard focus all belong to the
 // class; nothing here may re-declare them inline, or the two start competing
 // on source order again. Only the copy inside the row keeps its own sizes.
-function Row({ label, note, onClick, testId }) {
+function Row({ icon, label, note, apps, onClick, testId }) {
   return (
     <button
       type="button"
@@ -623,11 +551,24 @@ function Row({ label, note, onClick, testId }) {
       onClick={onClick}
       data-testid={testId}
     >
+      <NavIcon name={icon} size={20} />
       <span className="vmx-profile-row-text">
         <span className="vmx-profile-row-label">{label}</span>
-        {note && <span className="vmx-profile-row-note">{note}</span>}
+        {note && <span className={apps ? 'vmx-sr-only' : 'vmx-profile-row-note'}>{note}</span>}
       </span>
-      <span aria-hidden="true" className="vmx-profile-row-go">→</span>
+      {apps && <span className="vmx-profile-row-apps">{apps.map((a) => <img key={a} src={`/brand/${a}.svg`} alt="" width="22" height="22" decoding="async" />)}</span>}
+      <span aria-hidden="true" className="vmx-turn" />
+    </button>
+  );
+}
+
+// A place of the student's own: its picture, its name, and what is in it when there is something to say.
+function Tile({ icon, label, value = '', onClick, testId }) {
+  return (
+    <button type="button" className="vmx-hub-tile" onClick={onClick} data-testid={testId}>
+      <span className="vmx-hub-tile-icon" aria-hidden="true"><NavIcon name={icon} size={22} /></span>
+      <span>{label}</span>
+      {value && <span className="vmx-hub-tile-value">{value}</span>}
     </button>
   );
 }

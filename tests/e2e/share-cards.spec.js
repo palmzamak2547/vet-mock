@@ -145,7 +145,7 @@ test('the IG studio draws question cards on the kit, light or dark, and saves th
   await seed(page, { theme: 'dark' });
   await page.goto('/app/tools/cards');
   await expect(page.getByText(/สุ่มจากข้อสอบ [\d,]+ ข้อ/)).toBeVisible({ timeout: 30_000 });
-  await page.getByLabel('จำนวน:').fill('2');
+  await page.getByLabel('จำนวนการ์ด').fill('2');
   await expect(page.getByRole('group', { name: 'ธีมของการ์ด' }).getByRole('button', { name: 'มืด' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'สร้างการ์ด 2 ใบ' }).click();
   const cards = page.locator('img[alt^="การ์ดคำถามข้อ"]');

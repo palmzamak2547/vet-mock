@@ -1,0 +1,53 @@
+/* ============================================================
+   styles-photo.css: the sheet where a picture is chosen and framed (PhotoSheet.jsx), and a classmate's picture
+   opened large with the way to report it (FaceLarge.jsx, ReportPicture.jsx). Loaded with them.
+   ============================================================ */
+.vmx-photo-sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); max-width: 440px; padding: var(--space-4); }
+.vmx-photo-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); touch-action: none; }
+.vmx-photo-head h2 { margin: 0; font-size: var(--text-lg); }
+.vmx-photo-now { justify-self: center; }
+.vmx-photo-go { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+.vmx-photo-go .vmx-btn, .vmx-photo-swap { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 48px; }
+.vmx-photo-go .vmx-btn-primary { flex: 1 1 12em; }
+.vmx-photo-ready { border: 0; margin: 0; padding: 0; min-width: 0; }
+.vmx-photo-ready legend { padding: 0; margin-bottom: var(--space-1); font-size: var(--text-sm); font-weight: 600; color: var(--clr-ink); }
+.vmx-photo-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--space-1); }
+.vmx-photo-grid .vmx-id-pic-opt { font-size: 26px; }
+/* Its place is kept from the start, so the sheet does not grow under the finger that picked a picture. */
+.vmx-photo-swap { opacity: 0; visibility: hidden; transition: opacity var(--dur) var(--ease-out); }
+.vmx-photo-swap.is-on { opacity: 1; visibility: visible; }
+.vmx-photo-problem { margin: 0; font-size: var(--text-sm); line-height: 1.55; color: var(--clr-rose-text); }
+.vmx-photo-problem:empty { display: none; }
+
+/* The frame: the picture moves, the circle stays. */
+.vmx-frame {
+  position: relative; justify-self: center; width: min(300px, 100%); aspect-ratio: 1; overflow: hidden;
+  border-radius: var(--r-lg); background: var(--clr-surface-2); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.vmx-frame[data-held] { cursor: grabbing; }
+.vmx-frame:focus-visible { outline: 2px solid var(--clr-sage-text); outline-offset: 3px; }
+.vmx-frame-picture { position: absolute; left: 50%; top: 50%; max-width: none; will-change: transform; transition: transform var(--dur-slow) var(--ease-out); }
+/* What lies outside the circle stays in sight, dimmed: it shows what is being left out. */
+.vmx-frame-ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 200px color-mix(in srgb, black 55%, transparent), inset 0 0 0 2px white; pointer-events: none; }
+.vmx-frame-zoom { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); justify-self: center; width: min(300px, 100%); color: var(--clr-ink-soft); }
+.vmx-frame-zoom input { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
+.vmx-frame-zoom input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--clr-sage) var(--at), color-mix(in srgb, var(--clr-ink) 16%, transparent) 0); }
+.vmx-frame-zoom input::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--clr-sage) var(--at), color-mix(in srgb, var(--clr-ink) 16%, transparent) 0); }
+.vmx-frame-zoom input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; background: var(--clr-surface); border: 2px solid var(--clr-sage); box-shadow: var(--shadow-md); }
+.vmx-frame-zoom input::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--clr-surface); border: 2px solid var(--clr-sage); box-shadow: var(--shadow-md); }
+/* A phone on its side: the picture on the left, what to do with it on the right, all in one look. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .vmx-photo-sheet { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-5); max-width: 640px; align-content: start; }
+  .vmx-photo-sheet > * { grid-column: 2; }
+  .vmx-photo-sheet > .vmx-photo-head { grid-column: 1 / -1; }
+  .vmx-photo-sheet > :is(.vmx-frame, .vmx-photo-now) { grid-column: 1; grid-row: 2 / span 4; align-self: start; }
+  .vmx-frame { width: min(300px, calc(100dvh - 132px)); }
+}
+
+/* A classmate's picture, opened large. */
+.vmx-face-large { display: grid; justify-items: center; gap: var(--space-2); max-width: 320px; text-align: center; }
+.vmx-face-large > .vmx-x { justify-self: end; }
+.vmx-report-picture { font-size: var(--text-sm); color: var(--clr-ink-soft); }
+.vmx-report-picture p { margin: 0; }
+.vmx-report-picture button { min-height: 44px; padding: 0 var(--space-2); border: 0; background: none; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .vmx-photo-swap, .vmx-frame-picture { transition: none; } }

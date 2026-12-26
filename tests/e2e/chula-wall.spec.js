@@ -1,11 +1,13 @@
 import { test, expect, PINNED_NOW } from './fixtures.js';
 import { encodeQuizSet } from '../../src/lib/share-link.js';
+import { connectedOnly } from './lib/connected.js';
 
 // The Chula sign-in wall (docs/CHULA-SIGNIN.md), against the connected bundle.
 // Every request to the database host is answered here and any other *.supabase.co
 // host is refused, so nothing reaches a real project. The app has no test-only
 // code path: these specs plant sessions in storage as data, the way a returning
 // student's device holds one, so there is nothing a production build could carry.
+connectedOnly();
 test.use({ serviceWorkers: 'block' });
 
 const HOST = 'mpovsdzdggvksmeehqfj.supabase.co';
@@ -66,20 +68,13 @@ async function modeled(page, context, { enforce = true, members = [], down = fal
 
 const gateHeading = (page) => page.getByRole('heading', { level: 1, name: 'เข้าสู่ระบบด้วยอีเมลจุฬา' });
 
-// The plain bundle has no database, so it has no accounts and no wall: these
-// specs run against the connected bundle and skip themselves anywhere else.
-// Any request to the database host proves the bundle carries it. The first can
-// follow the first paint (a member opens from the device's memory at once, and
-// an expired token holds the wall's own call until its refresh), so each spec
-// waits a moment before calling the bundle plain; once one has waited in vain,
-// the rest of the worker skips at once.
-let plainBundle = false;
+// The plain bundle has no database, so it has no accounts and no wall. The first request to the database can
+// follow the first paint: a member opens from the device's memory at once, and an expired token holds the
+// wall's own call until its refresh.
 async function open(page, seen, path) {
   await page.goto(path);
   await expect(page.locator('#main, .vmx-gate').first()).toBeVisible();
-  for (let i = 0; i < 30 && seen.db === 0 && !plainBundle; i++) await page.waitForTimeout(100);
-  if (seen.db === 0) plainBundle = true;
-  test.skip(seen.db === 0, 'Built bundle has no Supabase configuration; the wall needs it');
+  await expect.poll(() => seen.db, { message: 'the bundle asks the database', timeout: 10_000 }).toBeGreaterThan(0);
 }
 
 test('a visitor with no session meets the wall, and no app screen paints first', async ({ page, context }) => {

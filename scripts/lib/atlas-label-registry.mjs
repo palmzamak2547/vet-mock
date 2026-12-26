@@ -10,6 +10,9 @@ import { sourceToDisplay } from './atlas-label-transform.mjs';
 const finitePoint = value => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
 const nonEmpty = value => typeof value === 'string' && value.trim().length > 0;
 
+// Four decimals of a model two units long: a tenth of a pixel on a large screen, and a third of the file saved.
+const short = (value) => Math.round(value * 1e4) / 1e4;
+
 export function buildLabelRegistry(proof, authored) {
   if (!authored) return null;
   if (authored.specimen !== proof.id) throw new Error(`Label file targets "${authored.specimen}" but provenance is "${proof.id}".`);
@@ -21,7 +24,7 @@ export function buildLabelRegistry(proof, authored) {
     if (!nonEmpty(label.latin)) throw new Error(`Label "${label.partId}" ships with an empty latin field.`);
     if (!finitePoint(label.source)) throw new Error(`Label "${label.partId}" has no finite source anchor.`);
     if (!nonEmpty(label.pickedAt) || !nonEmpty(label.pickedAgainst)) throw new Error(`Label "${label.partId}" lacks pick provenance (pickedAt/pickedAgainst).`);
-    const row = { partId: label.partId, display: sourceToDisplay(label.source, proof.sourceToDisplay), latin: label.latin.trim() };
+    const row = { partId: label.partId, display: sourceToDisplay(label.source, proof.sourceToDisplay).map(short), latin: label.latin.trim() };
     if (label.th !== undefined) {
       if (!nonEmpty(label.th)) throw new Error(`Label "${label.partId}" has an empty th override.`);
       row.th = label.th;

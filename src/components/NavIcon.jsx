@@ -7,6 +7,13 @@
 import React from 'react';
 
 const PATHS = {
+  // a link that leaves for another site
+  external: (
+    <>
+      <path d="M14 5h5v5M19 5l-8 8" />
+      <path d="M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" />
+    </>
+  ),
   atlas: (
     <>
       <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
@@ -53,6 +60,27 @@ const PATHS = {
     <>
       <path d="M4 9.5 5.5 8 7 9.5 8.5 8l11.5 0V16H8.5L7 14.5 5.5 16 4 14.5Z" transform="rotate(-12 12 12)" />
       <path d="M9 10v4M12 10v4" transform="rotate(-12 12 12)" strokeDasharray="1 2" />
+    </>
+  ),
+  // a cloud, struck through
+  offline: <path d="M9 6.7A6 6 0 0 1 18 11a3.8 3.8 0 0 1 2.4 6.2M16.6 18.6H7.2a4.2 4.2 0 0 1-.7-8.3M4 4l16 16" />,
+  install: (
+    <>
+      <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+      <path d="M12 7v7.5M9 11.5l3 3 3-3" />
+    </>
+  ),
+  camera: (
+    <>
+      <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2.2h5.6L16.3 7h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5Z" />
+      <circle cx="12" cy="12.8" r="3.2" />
+    </>
+  ),
+  image: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <circle cx="8.6" cy="9.4" r="1.5" />
+      <path d="m4 16.5 4.6-4.1 3.4 3 3-2.6 5 4.2" />
     </>
   ),
   copy: (
@@ -104,6 +132,14 @@ const PATHS = {
       <path d="M15 11V6.5a1.5 1.5 0 0 1 3 0V13c0 4.5-2.5 8-6.5 8S6 18.5 6 15v-3.5a1.5 1.5 0 0 1 3 0" />
     </>
   ),
+  // the hand struck out: only the pen counts, a hand may rest on the page
+  'hand-off': (
+    <>
+      <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V8M12 8V4.5a1.5 1.5 0 0 1 3 0V11" />
+      <path d="M15 11V6.5a1.5 1.5 0 0 1 3 0V13c0 .9-.1 1.8-.3 2.6M15.8 19c-.9 1.2-2.2 2-3.8 2-4 0-6-2.5-6-6v-3.5a1.5 1.5 0 0 1 3 0" />
+      <path d="M4 4l16 17" />
+    </>
+  ),
   // house
   home: <path d="M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5M9.5 20v-5.5h5V20" />,
   // clipboard / practice list
@@ -139,8 +175,11 @@ const PATHS = {
   // compact navigation trigger / dismiss
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="m5 5 14 14M19 5 5 19" />,
+  // further down the same page
+  down: <path d="M12 4.5v15M5.5 13l6.5 6.5 6.5-6.5" />,
   // the way back: a chevron pointing left
   back: <path d="M15 5 8 12l7 7" />,
+  forward: <path d="m9 5 7 7-7 7" />,
   check: <path d="m5 12 5 5L20 7" />,
   // account / sign in
   user: (
@@ -205,12 +244,21 @@ const PATHS = {
     </>
   ),
   // star outline / bookmark this question (filled variant via `filled` prop)
+  spark: <path d="M11 4.5c.9 4.8 2.7 6.6 7.5 7.5-4.8.9-6.6 2.7-7.5 7.5-.9-4.8-2.7-6.6-7.5-7.5 4.8-.9 6.6-2.7 7.5-7.5ZM18.5 3v4m2-2h-4" />,
   star: <path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z" />,
   // pencil on a page / personal note
   note: (
     <>
       <path d="M13 4H6.5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-6" />
       <path d="M16.5 3.5a1.7 1.7 0 0 1 2.4 2.4L13.6 11l-2.9.6.6-2.9 5.2-5.2Z" />
+    </>
+  ),
+  // the same page with writing on it: this question has a note. Filled, the
+  // pencil and the page ran into one blot.
+  'note-written': (
+    <>
+      <path d="M6.5 4h11a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" />
+      <path d="M9 9h6M9 12.5h6M9 16h3.5" />
     </>
   ),
   // speaker with waves / read aloud
@@ -282,6 +330,43 @@ const PATHS = {
       <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" />
     </>
   ),
+  pill: (
+    <>
+      <rect x="2.6" y="8" width="18.8" height="8" rx="4" transform="rotate(-45 12 12)" />
+      <path d="m9.2 9.2 5.6 5.6" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.4V12l3 1.9" />
+    </>
+  ),
+  calculator: (
+    <>
+      <rect x="5" y="3" width="14" height="18" rx="2.5" />
+      <path d="M8.5 7.2h7M8.6 11.8h.01M12 11.8h.01M15.4 11.8h.01M8.6 16h.01M12 16h.01M15.4 16h.01" />
+    </>
+  ),
+  heart: <path d="M12 20S4 15.2 4 9.4A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 8 2.2C20 15.2 12 20 12 20Z" />,
+  game: (
+    <>
+      <path d="M7.5 7.5h9a4.5 4.5 0 0 1 4.4 5.4l-.6 3a2.3 2.3 0 0 1-4 1l-1.6-1.9H9.3l-1.6 1.9a2.3 2.3 0 0 1-4-1l-.6-3a4.5 4.5 0 0 1 4.4-5.4Z" />
+      <path d="M8.4 9.9v3M6.9 11.4h3M15.6 10.6h.01M17.2 12.4h.01" />
+    </>
+  ),
+  scan: (
+    <>
+      <path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16" />
+      <circle cx="12" cy="12" r="3.6" />
+    </>
+  ),
+  info: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 11v5M12 8h.01" />
+    </>
+  ),
   lightning: (
     <path d="M13 2 4 14h7l-1 8 10-13h-7l2-7Z" />
   ),
@@ -335,18 +420,19 @@ const PATHS = {
       <path d="m9.5 4.5 2.5 2.5 2.5-2.5M9.5 19.5l2.5-2.5 2.5 2.5M5.3 10.2 7.5 8.5 6.8 5.8M18.7 13.8l-2.2 1.7.7 2.7M17.2 5.8l-.7 2.7 2.2 1.7M6.8 18.2l.7-2.7-2.2-1.7" />
     </>
   ),
+  // speak an answer, and stop
+  mic: (
+    <>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6" />
+    </>
+  ),
+  stop: <rect x="7" y="7" width="10" height="10" rx="2" />,
   // evergreen pine tree / sidebar holiday brand accent
   pine: (
     <>
       <path d="M12 3 7.5 9h3L6.5 14.5h3L5.5 19h13l-4-4.5h3L13.5 9h3L12 3Z" />
       <path d="M12 19v3" />
-    </>
-  ),
-  // holiday bell / sidebar learn heading accent
-  bell: (
-    <>
-      <path d="M6 16.5h12l-1.4-2.1a6.5 6.5 0 0 1-1.1-3.6V9.5a3.5 3.5 0 1 0-7 0v1.3a6.5 6.5 0 0 1-1.1 3.6L6 16.5Z" />
-      <path d="M10 17a2 2 0 0 0 4 0M12 3v3" />
     </>
   ),
 };
@@ -367,8 +453,38 @@ export default function NavIcon({ name, size = 22, filled = false }) {
       strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
+      style={{ flexShrink: 0 }} // beside words of two lines it was squeezed to 12 px
     >
       {PATHS[name] || PATHS.home}
     </svg>
+  );
+}
+
+/** Where a button or a link leads, beside its words: on, back (`to="back"`) or out to another site (`to="external"`).
+ *  A typed arrow took its shape and height from whichever font a phone had for it. */
+export function Way({ to = 'forward', size = 18 }) {
+  return <span className="vmx-way" aria-hidden="true"><NavIcon name={to} size={size} /></span>;
+}
+
+/** A warning in a line of text: the triangle the rest of the app draws, beside
+ *  words that wrap clear of it. An emoji here was a colour picture whose shape
+ *  changed from phone to phone, and a screen reader read its name first.
+ *  Import it from Caution.jsx. */
+export function Caution({ children, className = '' }) {
+  return (
+    <span className={`vmx-caution ${className}`.trim()}>
+      <NavIcon name="caution" size={16} />
+      <span>{children}</span>
+    </span>
+  );
+}
+
+/** The way out of a dialog, a sheet or a card: one look and 44 px everywhere, named for a screen reader.
+ *  Import it from CloseButton.jsx. */
+export function CloseButton({ onClick, label = 'ปิด', className = '', size = 20 }) {
+  return (
+    <button type="button" className={`vmx-x${className ? ` ${className}` : ''}`} onClick={onClick} aria-label={label} title={label}>
+      <NavIcon name="close" size={size} />
+    </button>
   );
 }

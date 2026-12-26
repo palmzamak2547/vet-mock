@@ -10,15 +10,24 @@ import { EFFECTS, GROUPS } from '../lib/motion-kit/catalog.js';
 import { artImgFallback } from '../lib/art-fallback.js';
 import { canShow3D } from '../lib/buddy.js';
 import { useBuddy } from '../hooks/useBuddy.js';
+import { readStoredJson } from '../lib/stored-json.js';
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
 import MascotStill from '../components/MascotStill.jsx';
 import '../styles-buddy.css';
+import '../styles-mochi.css';
 
 const MascotSquad3DViewer = lazyWithRetry(() => import('../components/MascotSquad3DViewer.jsx'));
 
+// The student's own choice of picture or 3D figure, kept on the device.
+const MODE_KEY = 'vmx-buddy-view';
+
 export default function MochiView({ goHome, onOpenFocus, onOpenGame }) {
   const { buddy } = useBuddy();
-  const [squadViewMode, setSquadViewMode] = useState('2d');
+  const [squadViewMode, setSquadViewMode] = useState(() => (readStoredJson(MODE_KEY, '2d') === '3d' ? '3d' : '2d'));
+  const pickMode = (mode) => {
+    setSquadViewMode(mode);
+    try { localStorage.setItem(MODE_KEY, JSON.stringify(mode)); } catch { /* kept for this visit only */ }
+  };
   // A new pick greets the student once (a hop on the picture, a wave in 3D);
   // opening the page or switching 2D and 3D does not.
   const [arriving, setArriving] = useState(false);
@@ -53,9 +62,9 @@ export default function MochiView({ goHome, onOpenFocus, onOpenGame }) {
   const choices = EFFECTS.filter(item => item.group === group);
   function pickGroup(id) { setGroup(id); setSelected(EFFECTS.find(item => item.group === id).id); }
   return <div className="vmx-mochi-page">
-    <BackBar onBack={goHome} label="กลับไปเรียน" />
+    <BackBar onBack={goHome} label="หน้าแรก" />
     <header className="vmx-mochi-heading">
-      <div><img src="/motion/assets/mochi.png" width="64" height="64" className="vmx-mochi-rest-portrait" alt="" onError={artImgFallback} /><p className="vmx-eyebrow">MOCHI / STUDY BREAK</p><h1>พักใจ</h1><p>โฟกัสทีละรอบ พักมือ พักสายตา แล้วกลับไปเรียนในจังหวะของตัวเอง</p></div>
+      <div><img src="/motion/assets/mochi.png" width="64" height="64" className="vmx-mochi-rest-portrait" alt="" onError={artImgFallback} /><h1>พักใจ</h1><p>โฟกัสทีละรอบ พักมือ พักสายตา แล้วกลับไปเรียนในจังหวะของตัวเอง</p></div>
       {(onOpenFocus || onOpenGame) && <div className="vmx-rest-doors">
         {/* The timer is this page's main door; the game is a quieter ghost button (owner: "ไม่ต้องเด่น"). */}
         {onOpenFocus && <MotionButton className="vmx-btn vmx-btn-primary" onClick={onOpenFocus}>จับเวลาโฟกัส</MotionButton>}
@@ -65,7 +74,6 @@ export default function MochiView({ goHome, onOpenFocus, onOpenGame }) {
     <StudyBreak />
     <MotionSettings />
     <section id="buddy" className="vmx-squad-showcase vmx-buddy-section" aria-labelledby="vmx-buddy-title">
-      <p className="vmx-eyebrow vmx-buddy-eyebrow">VETMOCK STUDY SQUAD</p>
       <h2 id="vmx-buddy-title" className="vmx-buddy-title">ผองเพื่อนประจำคลินิก</h2>
       <p className="vmx-buddy-lede">เลือกคู่หูไว้หนึ่งตัว แล้วคู่หูจะอ่านไปด้วยกันตอนจับเวลาโฟกัส และฉลองเมื่อคุณโฟกัสครบเวลา</p>
       <BuddySelector selectedId={buddy.id} label="เลือกคู่หู" />
@@ -78,8 +86,8 @@ export default function MochiView({ goHome, onOpenFocus, onOpenGame }) {
             <span className="vmx-buddy-species">{buddy.species}</span>
           </div>
           {can3D && <div className="vmx-buddy-mode" role="group" aria-label="รูปแบบการแสดงคู่หู">
-            <button type="button" aria-pressed={!show3D} onClick={() => setSquadViewMode('2d')}>ภาพ 2D</button>
-            <button type="button" aria-pressed={show3D} onClick={() => setSquadViewMode('3d')}>โมเดล 3D</button>
+            <button type="button" aria-pressed={!show3D} onClick={() => pickMode('2d')}>ภาพ 2D</button>
+            <button type="button" aria-pressed={show3D} onClick={() => pickMode('3d')}>โมเดล 3D</button>
           </div>}
         </div>
         {show3D ? (
@@ -110,7 +118,7 @@ export default function MochiView({ goHome, onOpenFocus, onOpenGame }) {
           <button type="button" className="vmx-btn vmx-btn-ghost" onClick={() => setRestart(v => v + 1)}>เริ่มกิจกรรมใหม่</button>
           <button type="button" className="vmx-btn vmx-btn-primary" onClick={goHome}>กลับไปเรียน</button>
         </div>
-        {['loading', 'interaction', 'celebration'].includes(group) && <p className="vmx-mochi-example-note">พื้นที่ทดลองเอฟเฟกต์ — ปุ่มและข้อความในกรอบนี้เป็นตัวอย่าง ไม่เปลี่ยนโน้ต คะแนน หรือสตรีกของคุณ</p>}
+        {['loading', 'interaction', 'celebration'].includes(group) && <p className="vmx-mochi-example-note">พื้นที่ทดลองเอฟเฟกต์ ปุ่มและข้อความในกรอบนี้เป็นตัวอย่าง ไม่เปลี่ยนโน้ต คะแนน หรือสตรีกของคุณ</p>}
       </section>
       <section className="vmx-mochi-picker" aria-label="เลือกกิจกรรม">
         <label className="vmx-mochi-select">เลือกกิจกรรม

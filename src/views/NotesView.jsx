@@ -1,5 +1,6 @@
 import Mochi from '../components/Mochi.jsx';
 import { topicLecturerLabel } from '../lib/lecturer-name.js';
+import LecturerNames from '../components/LecturerNames.jsx';
 import ReadingEffects from '../components/ReadingEffects.jsx';
 import { MotionEnter } from '../components/MotionFeedback.jsx';
 import MotionLoader from '../components/MotionLoader.jsx';
@@ -25,13 +26,16 @@ import ImageAnnotator from '../components/ImageAnnotator.jsx';
 import TemplateLibrary from '../components/TemplateLibrary.jsx';
 import { saveNoteRetryTarget } from '../lib/note-retry.js';
 import { recordQuestEvent, todayKey } from '../lib/quests.js';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
+import NoteList from '../components/NoteList.jsx';
+import { withoutSign } from '../lib/note-shape.js';
 import { motionIsReduced } from '../lib/motion-preferences.js';
 // A file name a registered document claims is shown as that document's title
 // (the same line the VetWiki article shows).
 import { noteSourceLine } from '../lib/note-source-line.js';
 import ScrollFrame from '../components/ScrollFrame.jsx';
 import { searchKey, searchTerms, matchesAll } from '../lib/search-key.js';
+import { leaveFor } from '../lib/case-entry.js';
 
 // One topic can only count once a day towards the reading quests, so
 // re-opening the same page cannot tick the counter three times. The day is
@@ -64,6 +68,7 @@ function markTopicReadOnce(subject, topic) {
 // Props:
 //   subject: string (com3 | com5)
 //   initialTopic: string | null    — open this topic by default
+//   initialSection: string | null  — and stand at this section of it, by its id (lib/vetwiki/schema.js)
 //   setSubject: function (optional, for in-view subject switching)
 //   goBack, goHome
 // ============================================================
@@ -103,7 +108,7 @@ function getSectionHaystack(sec) {
   return out;
 }
 
-export default function NotesView({ subject: subjectProp = 'com5', initialTopic = null, setSubject: setSubjectProp, goBack, backLabel = 'เลือกหัวข้ออื่น', goHome, onOpenWiki }) {
+export default function NotesView({ subject: subjectProp = 'com5', initialTopic = null, initialSection = null, onSection, setSubject: setSubjectProp, goBack, backLabel = 'เลือกหัวข้ออื่น', goHome, onOpenWiki }) {
   const [activeSubject, setActiveSubjectLocal] = useState(subjectProp);
   const subject = activeSubject;
   const [notesState, setNotesState] = useState({ subject: null, status: 'loading', notes: EMPTY_NOTES, error: null });
@@ -272,6 +277,16 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
     }
   }, [validTopic, subject]);
 
+  // The section a picture of the tissue library asked for, once its topic is drawn. The app keeps it on screen while
+  // the figures above it arrive, and forgets it, so the next visit to the notes starts at the top again.
+  const wantedSection = useRef(initialSection);
+  useEffect(() => {
+    if (!notesReady || !wantedSection.current) return;
+    const id = wantedSection.current;
+    wantedSection.current = null;
+    onSection?.([...document.querySelectorAll('.vmx-notes-section')].find((el) => el.dataset.section === id));
+  }, [notesReady]);
+
   // Credit the reading quests. The quest templates and their matcher existed,
   // but nothing in the app ever emitted 'notes-read', so "อ่าน 3 หัวข้อ" had a
   // target that could not be reached however much the student read.
@@ -309,7 +324,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
     // exact Notes destination so that reload returns here instead of Home.
     if (navigator.onLine !== false) {
       saveNoteRetryTarget(subject, activeTopic);
-      window.location.reload();
+      leaveFor(() => window.location.reload());
       return;
     }
     setLoadVersion((v) => v + 1);
@@ -319,7 +334,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
     return (
       <>
         <BackBar onBack={goBack || goHome} label={goBack ? backLabel : 'หน้าแรก'} />
-        <div className="vmx-hero"><h1>กำลังเปิด <em>โน้ต</em></h1></div>
+        <div className="vmx-hero"><h1>กำลังเปิด<em>โน้ต</em></h1></div>
         <div className="vmx-config-panel" role="status" aria-live="polite">
           <Mochi state="loading" size={36} animate slot="loading" className="vmx-status-mochi" /><MotionLoader label="กำลังโหลดสรุปบทเรียน" />
           กำลังโหลดเฉพาะวิชา {subjectMeta?.name || subject}…
@@ -349,10 +364,10 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
     return (
       <>
         <BackBar onBack={goBack || goHome} label={goBack ? backLabel : 'หน้าแรก'} />
-        <div className="vmx-hero"><h1>ทวน <em>เนื้อหา</em></h1></div>
+        <div className="vmx-hero"><h1>ทวน<em>เนื้อหา</em></h1></div>
         <div className="vmx-empty"><Mochi state="curious" size={52} slot="empty" className="vmx-empty-mochi" />ยังไม่มีโน้ตสำหรับวิชานี้</div>
         <div className="vmx-btn-row">
-          <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
+          <button className="vmx-btn vmx-btn-ghost" onClick={goHome}><Way to="back" /> หน้าแรก</button>
         </div>
       </>
     );
@@ -360,11 +375,11 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
 
   return (
     <>
-      <BackBar onBack={goBack || goHome} label={goBack ? backLabel : 'หน้าแรก'} subtitle={`${subjectMeta?.icon || ''} ${subjectMeta?.name || ''}`} />
+      <BackBar onBack={goBack || goHome} label={goBack ? backLabel : 'หน้าแรก'} subtitle={subjectMeta?.name || ''} />
       <div className="vmx-hero">
-        <h1>ทวน <em>เนื้อหา</em></h1>
+        <h1>ทวน<em>เนื้อหา</em></h1>
         <p>
-          {subjectMeta?.icon} {subjectMeta?.name} — เนื้อหาจากสไลด์เลกเชอร์ปี 2569 และสรุปรุ่นพี่ โดยระบุแหล่งที่มาในแต่ละส่วน
+          {subjectMeta?.name} — เนื้อหาจากสไลด์เลกเชอร์ปี 2569 และสรุปรุ่นพี่ โดยระบุแหล่งที่มาในแต่ละส่วน
         </p>
       </div>
 
@@ -381,7 +396,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
             <>
               {subjectShelves.map((shelf) => (
               <div key={shelf.year}>
-              <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>
+              <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', marginBottom: 4 }}>
                 {shelf.label}
               </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
@@ -401,7 +416,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
                       onPointerEnter={() => preloadNotesSubject(sid)}
                       onFocus={() => preloadNotesSubject(sid)}
                     >
-                      {meta?.icon} {meta?.name}
+                      {meta?.name}
                     </button>
                   );
                 })}
@@ -410,7 +425,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
               ))}
             </>
           )}
-          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>
+          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', marginBottom: 6 }}>
             หัวข้อ
           </div>
           {topicIds.map((id) => {
@@ -429,29 +444,28 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
                   borderRadius: 10,
                   background: active ? 'var(--clr-rose-soft)' : 'var(--clr-surface)',
                   border: `1px solid ${active ? 'var(--clr-rose)' : 'var(--clr-border)'}`,
-                  borderLeft: active ? '4px solid var(--clr-rose)' : '1px solid var(--clr-border)',
                   transition: 'all 0.12s',
                 }}
               >
                 <div style={{ fontSize: 14, fontWeight: active ? 600 : 500, lineHeight: 1.3 }}>
-                  {t.icon} {t.title}
+                  {t.title}
                 </div>
                 {/* Some decks never name their lecturer, and a bare "by Aj."
                     reads as a rendering failure rather than a missing field. */}
                 {/* "TBD" is a placeholder in the data, not a person: no line at all. */}
                 {topicLecturerLabel(activeSubject, t.lecturer) && (
                   <div style={{ fontSize: 14, color: active ? 'var(--clr-ink)' : 'var(--clr-ink-soft)', fontStyle: 'italic', marginTop: 4 }}>
-                    ผู้สอน: <span lang="th">{topicLecturerLabel(activeSubject, t.lecturer).name}</span>
+                    ผู้สอน: <LecturerNames name={topicLecturerLabel(activeSubject, t.lecturer).name} />
                   </div>
                 )}
-                <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: active ? 'var(--clr-ink)' : 'var(--clr-ink-soft)', marginTop: 4 }}>
+                <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: active ? 'var(--clr-ink)' : 'var(--clr-ink-soft)', marginTop: 4 }}>
                   {t.sections.length} ส่วน
                 </div>
               </button>
             );
           })}
           <div className="vmx-btn-row" style={{ marginTop: 12, flexDirection: 'column' }}>
-            {goBack && <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goBack} style={{ justifyContent: 'center' }}>← ย้อนกลับ</button>}
+            {goBack && <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goBack} style={{ justifyContent: 'center' }}><Way to="back" /> กลับ</button>}
             <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goHome} style={{ justifyContent: 'center' }}>หน้าแรก</button>
           </div>
         </div>
@@ -487,7 +501,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
               {topicLecturerLabel(activeSubject, topic.lecturer) ? `หัวข้อ ${topicIndex + 1} จาก ${topicIds.length}, ผู้สอน ${topicLecturerLabel(activeSubject, topic.lecturer).name}` : `หัวข้อ ${topicIndex + 1} จาก ${topicIds.length}`}
             </div>
             <h2 style={{ margin: '0 0 8px', fontFamily: 'var(--vmx-display)', fontSize: 22, fontWeight: 600 }}>
-              {topic.icon} {topic.title}
+              {topic.title}
             </h2>
             {topic.summary && (
               <div style={{
@@ -499,7 +513,6 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
                 borderRadius: 8,
                 background: 'var(--clr-surface-2)',
                 border: '1px solid var(--clr-border)',
-                borderLeft: '3px solid var(--clr-gold)',
               }}>
                 <span style={{ fontWeight: 700, color: 'var(--clr-gold-text)', marginRight: 6 }}>สรุปสั้น:</span>
                 {topic.summary}
@@ -604,13 +617,13 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
             <nav className="vmx-notes-pager" aria-label="หัวข้อก่อนหน้าและถัดไป">
               {prevTopicId ? (
                 <button type="button" className="vmx-notes-pager-btn" onClick={() => openTopic(prevTopicId)}>
-                  <span className="vmx-notes-pager-kicker">← หัวข้อก่อนหน้า</span>
+                  <span className="vmx-notes-pager-kicker"><Way to="back" /> หัวข้อก่อนหน้า</span>
                   <span className="vmx-notes-pager-title">{notes[prevTopicId].title}</span>
                 </button>
               ) : <span aria-hidden="true" />}
               {nextTopicId && (
                 <button type="button" className="vmx-notes-pager-btn is-next" onClick={() => openTopic(nextTopicId)}>
-                  <span className="vmx-notes-pager-kicker">หัวข้อถัดไป →</span>
+                  <span className="vmx-notes-pager-kicker">หัวข้อถัดไป <Way /></span>
                   <span className="vmx-notes-pager-title">{notes[nextTopicId].title}</span>
                 </button>
               )}
@@ -646,7 +659,7 @@ const SectionBlock = memo(function SectionBlock({ section, number, highlight, co
   const hasConflict = conflicts.length > 0;
 
   return (
-    <div style={{ marginBottom: 16, borderRadius: 12, background: 'var(--clr-surface)', border: '1px solid var(--clr-border)', boxShadow: 'var(--shadow-sm)', overflow: 'hidden' }}>
+    <div className="vmx-notes-section" data-section={figSectionId} style={{ marginBottom: 16, borderRadius: 12, background: 'var(--clr-surface)', border: '1px solid var(--clr-border)', boxShadow: 'var(--shadow-sm)', overflow: 'hidden' }}>
       {/* The ARIA accordion pattern: the heading WRAPS the button. These
           section titles were styled divs inside the button, so they looked like
           headings but a screen reader could not jump between them the way it
@@ -660,7 +673,7 @@ const SectionBlock = memo(function SectionBlock({ section, number, highlight, co
         style={{ all: 'unset', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', width: '100%', boxSizing: 'border-box', borderBottom: open ? '1px solid var(--clr-border)' : 'none' }}
       >
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', fontVariantNumeric: 'tabular-nums', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 2 }}>
+          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', fontVariantNumeric: 'tabular-nums', color: 'var(--clr-ink-soft)', marginBottom: 2 }}>
             §{number}
           </div>
           <div style={{ fontFamily: 'var(--vmx-display)', fontSize: 17, fontWeight: 600, lineHeight: 1.3 }}>
@@ -676,7 +689,7 @@ const SectionBlock = memo(function SectionBlock({ section, number, highlight, co
             </div>
           )}
         </div>
-        <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginLeft: 10 }}>{open ? '▾' : '▸'}</div>
+        <span className="vmx-turn" aria-hidden="true" />
       </button>
       </h3>
 
@@ -688,7 +701,7 @@ const SectionBlock = memo(function SectionBlock({ section, number, highlight, co
               two surfaces, zero drift. */}
           <SlideFigures sectionId={figSectionId} source={section.source || ''} />
           {section.source && (
-            <div style={{ marginTop: 14, paddingTop: 10, borderTop: '1px dashed var(--clr-border)', fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', fontStyle: 'italic' }}>
+            <div style={{ marginTop: 14, paddingTop: 10, borderTop: '1px dashed var(--clr-border)', fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', fontStyle: 'italic' }}>
               แหล่งที่มา: {noteSourceLine(section.source)}
             </div>
           )}
@@ -706,21 +719,11 @@ function BodyItem({ item, highlight }) {
     return <p style={{ margin: '0 0 10px' }}><RichText text={item} highlight={highlight} /></p>;
   }
 
-  if (item.bullets) {
-    return (
-      <ul style={{ margin: '0 0 12px', paddingLeft: 22, lineHeight: 1.7 }}>
-        {item.bullets.map((b, i) => (
-          <li key={i} style={{ marginBottom: 4 }}>
-            <RichText text={typeof b === 'string' ? b : `${b.label}: ${b.value}`} highlight={highlight} />
-          </li>
-        ))}
-      </ul>
-    );
-  }
+  if (item.bullets) return <NoteList lines={item.bullets} highlight={highlight} />;
 
   if (item.sub) {
     return (
-      <div style={{ margin: '12px 0', paddingLeft: 14, borderLeft: '3px solid var(--clr-border)' }}>
+      <div style={{ margin: '16px 0' }}>
         <div style={{ fontFamily: 'var(--vmx-display)', fontWeight: 600, fontSize: 14, marginBottom: 8, color: 'var(--clr-ink)' }}>
           <RichText text={item.sub} highlight={highlight} />
         </div>
@@ -738,7 +741,7 @@ function BodyItem({ item, highlight }) {
           <thead>
             <tr style={{ background: 'var(--clr-surface-2)' }}>
               {headers.map((h, i) => (
-                <th key={i} style={{ padding: '8px 10px', borderBottom: '1px solid var(--clr-border)', textAlign: 'left', fontFamily: 'var(--vmx-mono)', fontSize: 14, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--clr-ink-soft)' }}>
+                <th key={i} style={{ padding: '8px 10px', borderBottom: '1px solid var(--clr-border)', textAlign: 'left', fontFamily: 'var(--vmx-sans)', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
                   <RichText text={h} highlight={highlight} />
                 </th>
               ))}
@@ -762,15 +765,15 @@ function BodyItem({ item, highlight }) {
 
   if (item.callout) {
     const palette = {
-      tip: { bg: 'rgba(74, 107, 74, 0.10)', border: 'var(--clr-sage)', icon: '💡' },
-      warn: { bg: 'rgba(184, 137, 64, 0.12)', border: 'var(--clr-gold)', icon: '⚠️' },
-      flag: { bg: 'var(--clr-rose-soft)', border: 'var(--clr-rose)', icon: '🚩' },
+      tip: { bg: 'rgba(74, 107, 74, 0.10)', border: 'var(--clr-sage)', icon: 'bulb' },
+      warn: { bg: 'rgba(184, 137, 64, 0.12)', border: 'var(--clr-gold)', icon: 'caution' },
+      flag: { bg: 'var(--clr-rose-soft)', border: 'var(--clr-rose)', icon: 'flag' },
     };
     const p = palette[item.kind] || palette.tip;
     return (
-      <div style={{ margin: '12px 0', padding: '10px 14px', borderRadius: 10, background: p.bg, borderLeft: `4px solid ${p.border}`, fontSize: 'max(14px, 0.93em)', lineHeight: 1.65 }} className="vmx-notes-callout">
-        <span style={{ marginRight: 6 }}>{p.icon}</span>
-        <RichText text={item.callout} highlight={highlight} />
+      <div style={{ margin: '12px 0', padding: '10px 14px', borderRadius: 10, background: p.bg, fontSize: 'max(14px, 0.93em)', lineHeight: 1.65 }} className="vmx-notes-callout">
+        <span style={{ marginInlineEnd: 6, display: 'inline-block', verticalAlign: '-0.15em', color: p.border }}><NavIcon name={p.icon} size={16} /></span>
+        <RichText text={withoutSign(item.callout)} highlight={highlight} />
       </div>
     );
   }

@@ -16,7 +16,8 @@
 // The heading alone on its line: "❌ ทำไมข้ออื่นผิด", "✗ ทำไมข้ออื่นผิด:".
 // A heading that carries its own words ("ทำไมข้ออื่นผิด ในความหมายว่า...")
 // says something of its own and stays open.
-const HEADING = /^[ \t]*(?:❌|✗)?[ \t]*ทำไมข้ออื่นผิด[ \t]*:?[ \t]*$/;
+// An English version writes it "❌ Why the others are wrong" (data/question-en/).
+const HEADING = /^[ \t]*(?:❌|✗)?[ \t]*(?:ทำไมข้ออื่นผิด|Why the others are wrong)[ \t]*:?[ \t]*$/;
 const BLANK = /\n[ \t]*\n/g;
 
 /**
@@ -30,7 +31,7 @@ const BLANK = /\n[ \t]*\n/g;
  *   explanation's opening is never folded), or when it has no body.
  */
 export function otherOptionsFold(text) {
-  if (typeof text !== 'string' || !text.includes('ทำไมข้ออื่นผิด')) return null;
+  if (typeof text !== 'string' || !/ทำไมข้ออื่นผิด|Why the others are wrong/.test(text)) return null;
   let start = 0;
   for (;;) {
     const nl = text.indexOf('\n', start);

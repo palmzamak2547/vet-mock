@@ -2,8 +2,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useMotionPreferences } from '../hooks/useMotionPreferences.js';
-import { MOCHI_BUDDY, buddyById, buddyModel } from '../lib/buddy.js';
+import { MOCHI_BUDDY, buddyById } from '../lib/buddy.js';
 import { createPoseClips, fitFrame, ringPoints } from '../lib/buddy-3d.js';
+import { SQUAD_MODELS } from '../data/squad-models.generated.js';
+import { finishRenderer, groundShade, lights, toyMaterial } from '../lib/squad/look.js';
+import { MeshoptDecoder } from '../lib/squad/meshopt.js';
+import { NATURE, movesOf, poseAt } from '../lib/squad/moves.js';
+import { createConfetti } from '../lib/squad/confetti.js';
+import { SHARPEST, createPace } from '../lib/squad/pace.js';
+import { createRig } from '../lib/squad/rig.js';
+import { readStoredJson } from '../lib/stored-json.js';
 import MascotStill from './MascotStill.jsx';
 import '../styles-buddy.css';
 
@@ -19,17 +27,20 @@ import '../styles-buddy.css';
  *     up-down swipe still scrolls the page)
  *   - Zoom with ctrl/cmd + wheel, a trackpad pinch, or the wheel once the
  *     stage has been clicked; double-click or "กลับด้านหน้า" faces it again
- *   - Head tracking toward a mouse, added on top of the playing clip
- *   - Idle, wave and celebrate clips; confetti on celebrate (none under
- *     reduced motion, where idle holds the rest pose)
+ *   - The head looks toward a mouse or a finger, on top of the playing move
+ *   - Every buddy waves, celebrates and has one move of its own (lib/squad/
+ *     moves.js); left alone it does that by itself now and then. A tap plays
+ *     them in turn. Paper poppers on celebrate (none under reduced motion,
+ *     where idle holds the rest pose)
  *
- * Framing: the camera distance is solved per model and per stage size
+ * The figures and their stands are made by scripts/squad/make.mjs. Framing:
+ * the camera distance is solved per figure and per stage size
  * (lib/buddy-3d.js fitFrame), so a narrow phone, a rotated phone and a tall
- * or small mascot all fit with the same margin.
+ * or small buddy all fit with the same margin.
  *
  * Lifecycle: one WebGLRenderer per mount. A late model after a newer pick is
  * thrown away; the shown model is replaced only when the next one is ready,
- * so the pedestal is never empty. Everything is disposed on swap and unmount
+ * so the stage is never empty. Everything is disposed on swap and unmount
  * and the GL context is released. Drawing stops off-screen, in a hidden tab,
  * and once nothing moves (reduced motion settles to a still frame); a 120 Hz
  * screen draws at 60. A lost GPU context (a phone reclaiming memory while the
@@ -38,27 +49,22 @@ import '../styles-buddy.css';
  * picture with a short note.
  */
 
-// The figure is drawn about 330 CSS px tall with MSAA and no textures. Past
-// 1.5 device pixels per CSS pixel the soft vinyl edges look the same, while the
-// fill cost grows with the square: DPR 2 draws 1.78x and DPR 3 draws 4x the
-// pixels of 1.5, on the phones whose battery it drains. A phone that reports
-// 2 GB or less draws at 1 (0.44x the pixels of 1.5) with a smaller shadow map.
-const MAX_PIXEL_RATIO = 1.5;
+// Drawn at two dots to a CSS pixel where the phone keeps up and less where it does not (lib/squad/pace.js); what one
+// mount found out the next one starts from. A phone that reports 2 GB or less draws at 1 with a smaller shadow map.
+let sharpness = SHARPEST;
 const LOW_MEMORY_GB = 2;
-const CONFETTI_MS = 2000;
-const FOV = 30;
-// Pedestal radius (its cylinder is 0.55 top, 0.58 bottom, 0.035 tall).
-const PEDESTAL_R = 0.58;
-// The camera looks 2 degrees down at the figure's middle. With the figure
-// about 0.9 tall at about 2.4 away, the pedestal top then reads as an
-// ellipse of minor/major ~0.22, the view the stage was tuned with
-// (camera 0.55 up, 2.4 back), now kept for every model and stage.
-const ELEVATION = THREE.MathUtils.degToRad(2);
-// Mochi's own model stands about 3.3 units tall; the clinic mascots follow
-// the 0.80-0.90 m blueprint (docs/squad-3d-blueprints.md).
-const MOCHI_HEIGHT = 0.86;
+const FOV = 24;
+// The stand: its radius and how thick it is (scripts/squad/props.mjs `stand`).
+const STAND_R = 0.5;
+const STAND_H = 0.06;
+// The camera looks a little down at the figure, so the stand reads as a round place to be on.
+const ELEVATION = THREE.MathUtils.degToRad(6);
+// Room above the head for a jump.
+const HEADROOM = 0.09;
 // A model slower than this to arrive shows the new buddy's picture meanwhile.
 const SLOW_SWAP_MS = 250;
+// Left alone this long (seconds), a buddy does its own move by itself.
+const FIDGET_S = [9, 15];
 // 60 fps is enough for a figure; a 120 Hz phone skips every other frame.
 const MIN_FRAME_S = 1 / 60 - 0.002;
 // After any change the loop runs at least this long, so a 0.25 s cross-fade
@@ -87,6 +93,9 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 function disposeTree(root) {
   root?.traverse?.((obj) => {
+    // Bones live in a texture of the skeleton's own.
+    obj.skeleton?.dispose?.();
+    if (obj.isInstancedMesh) obj.dispose?.();
     // Lights own their shadow map render target.
     if (obj.isLight) obj.dispose?.();
     obj.geometry?.dispose?.();
@@ -98,15 +107,6 @@ function disposeTree(root) {
   });
 }
 
-function themeColor(el, name) {
-  try {
-    const value = getComputedStyle(el).getPropertyValue(name).trim();
-    return /^(#|rgb|hsl)/i.test(value) ? value : null;
-  } catch {
-    return null;
-  }
-}
-
 function lowMemory() {
   try {
     const gb = navigator?.deviceMemory;
@@ -116,29 +116,32 @@ function lowMemory() {
   }
 }
 
-const newTrack = () => ({ yaw: 0, pitch: 0, applied: false, offset: new THREE.Quaternion(), inverse: new THREE.Quaternion(), euler: new THREE.Euler(0, 0, 0, 'YXZ') });
+// Kept once a student has turned a buddy: from then on nobody needs to be told how.
+const TURNED_KEY = 'vmx-buddy-turned';
+
 const TAU = Math.PI * 2;
 // How far from facing front (radians, either way round) before the
 // "กลับด้านหน้า" control appears.
 const OFF_FRONT = 0.12;
-const angleFromFront = (y) => Math.abs(((y % TAU) + TAU + Math.PI) % TAU - Math.PI);
+const turnedBy = (y) => ((y % TAU) + TAU + Math.PI) % TAU - Math.PI;
+const angleFromFront = (y) => Math.abs(turnedBy(y));
 
-async function buildMochiModel() {
-  const [{ buildMochi }, { poseAt, STATES }] = await Promise.all([
-    import('../lib/motion-kit/mochi/model-3d.js'),
-    import('../lib/motion-kit/mochi/motion.js'),
-  ]);
-  const model = buildMochi({ detail: 20 });
-  const root = model.root;
-  // Measured by the body alone: the sparkle, heart and Z effects float
-  // around it, resting at a thousandth of their size.
-  const body = root.getObjectByName('Body') || root;
-  root.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(body);
-  const height = Math.max(0.001, box.max.y - box.min.y);
-  root.scale.setScalar(MOCHI_HEIGHT / height);
-  const { mixer, actions } = createPoseClips(model, poseAt, STATES);
-  return { root, mixer, actions, frameBy: body };
+/** What the loader hands over, as a figure that can move: one material, the joints, and the buddy's moves. */
+function figureOf(gltf, id) {
+  const root = gltf.scene;
+  root.name = id;
+  const material = toyMaterial();
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material?.dispose?.();
+    o.material = material;
+    o.castShadow = true;
+    o.receiveShadow = true;
+    o.frustumCulled = false; // its box is that of the rest pose
+  });
+  const rig = createRig(root);
+  const { mixer, actions } = createPoseClips(rig, (name, t) => poseAt(id, name, t), movesOf(id), ['idle', 'wave', 'celebrate', 'trick']);
+  return { root, rig, mixer, actions, head: root.getObjectByName('Head') || null, size: root.userData };
 }
 
 export default function MascotSquad3DViewer({ id, initialId, initialAction = 'idle', greet = true }) {
@@ -146,6 +149,8 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
   const wantedId = buddyById(id) ? id : buddyById(initialId) ? initialId : MOCHI_BUDDY.id;
   const character = buddyById(wantedId) || MOCHI_BUDDY;
   const [currentAction, setCurrentAction] = useState('idle');
+  // A move is playing, asked for or not: an ear or a paw may reach the words at the top.
+  const [acting, setActing] = useState(false);
   const [modelState, setModelState] = useState('loading');
   // Which buddy the model on stage is (null before the first arrives).
   const [shownId, setShownId] = useState(null);
@@ -153,6 +158,7 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
   const [glFailed, setGlFailed] = useState(false);
   const [lost, setLost] = useState(false);
   const [offFront, setOffFront] = useState(false);
+  const [hint, setHint] = useState(() => readStoredJson(TURNED_KEY, false) !== true);
   const [host, setHost] = useState(null);
   const [stage, setStage] = useState(null);
   const [finePointer] = useState(() => {
@@ -160,19 +166,16 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
   });
 
   const reducedRef = useRef(reduced);
-  const actionsRef = useRef({});
-  const celebratingRef = useRef(false);
-  const confettiTimerRef = useRef(0);
+  // The figure on stage: { id, root, rig, mixer, actions, head }.
+  const shownRef = useRef(null);
+  const stageRef = useRef(null);
   const wakeRef = useRef(() => {});
   // A preference changed while the viewer is open applies at once.
   useEffect(() => {
     reducedRef.current = reduced;
-    if (actionsRef.current.idle) actionsRef.current.idle.paused = reduced;
-    if (reduced) {
-      clearTimeout(confettiTimerRef.current);
-      confettiTimerRef.current = 0;
-      celebratingRef.current = false;
-    }
+    const idle = shownRef.current?.actions.idle;
+    if (idle) idle.paused = reduced;
+    if (reduced) stageRef.current?.confetti.stop();
     wakeRef.current();
   }, [reduced]);
   // The first model plays the action the screen asked for (Pomodoro and
@@ -183,14 +186,15 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
   const greetRef = useRef(greet);
   initialActionRef.current = initialAction;
   greetRef.current = greet;
-  const headRef = useRef(null);
-  const trackRef = useRef(null);
-  if (!trackRef.current) trackRef.current = newTrack();
-  const mixerRef = useRef(null);
-  const shownRef = useRef(null);
+  const playingRef = useRef('idle');
+  // Seconds of idling left before the buddy does something by itself, and which move the next tap plays.
+  const fidgetRef = useRef(FIDGET_S[0]);
+  const tapsRef = useRef(0);
 
   // Interaction controls
-  const mouseTargetRef = useRef({ x: 0, y: 0 });
+  // Where the head is asked to look (-1 to 1 across the stage) and where it looks now.
+  const lookRef = useRef({ x: 0, y: 0 });
+  const headTurnRef = useRef({ yaw: 0, pitch: 0 });
   const isDraggingRef = useRef(false);
   const dragIsTouchRef = useRef(false);
   const prevPointerRef = useRef({ x: 0, y: 0, t: 0 });
@@ -201,32 +205,16 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
   // Zoom is a factor on the fitted distance: 1 is the framed view.
   const zoomRef = useRef(1);
 
-  const stopConfetti = useCallback(() => {
-    clearTimeout(confettiTimerRef.current);
-    confettiTimerRef.current = 0;
-    celebratingRef.current = false;
-  }, []);
-
-  const startConfetti = useCallback(() => {
-    if (reducedRef.current) return;
-    clearTimeout(confettiTimerRef.current);
-    celebratingRef.current = true;
-    confettiTimerRef.current = setTimeout(() => {
-      celebratingRef.current = false;
-      confettiTimerRef.current = 0;
-    }, CONFETTI_MS);
-  }, []);
-
-  // Wave and celebrate play once and hand back to idle (the mixer's
-  // 'finished' listener is added per model, below).
-  const playClip = useCallback((clipName) => {
-    setCurrentAction(clipName);
-    const actions = actionsRef.current;
-    const target = actions[clipName];
-    if (!target || !mixerRef.current) return;
-    for (const [key, action] of Object.entries(actions)) {
-      if (key !== clipName) action.fadeOut(0.25);
-    }
+  // The moves play once and hand back to idle (the mixer's 'finished' listener is added per figure, below).
+  // `alone`: the buddy does it by itself, so no button lights up.
+  const playClip = useCallback((clipName, alone = false) => {
+    const shown = shownRef.current;
+    const target = shown?.actions[clipName];
+    if (!target) return;
+    setCurrentAction(alone ? 'idle' : clipName);
+    setActing(clipName !== 'idle');
+    playingRef.current = clipName;
+    fidgetRef.current = FIDGET_S[0] + Math.random() * (FIDGET_S[1] - FIDGET_S[0]);
     target.reset();
     if (clipName === 'idle') {
       target.setLoop(THREE.LoopRepeat, Infinity);
@@ -234,12 +222,12 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
       target.paused = reducedRef.current;
     } else {
       target.setLoop(THREE.LoopOnce, 1);
-      target.clampWhenFinished = true;
     }
     target.fadeIn(0.25).play();
-    if (clipName === 'celebrate') startConfetti();
+    // The poppers go off as the first jump leaves the ground.
+    if (clipName === 'celebrate' && !reducedRef.current) stageRef.current?.confetti.start(0.3);
     wakeRef.current();
-  }, [startConfetti]);
+  }, []);
 
   // Whether the view will come to rest away from the front: judged at the
   // flick's landing angle (target + v * tau), not where the finger left it.
@@ -250,7 +238,14 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
   };
   const pointerTime = (e) => (Number.isFinite(e?.timeStamp) && e.timeStamp > 0 ? e.timeStamp : performance.now());
 
-  // Pointer handlers: orbit and head tracking
+  // The head looks at the pointer, or at the finger while it is down.
+  const lookAt = (e, el) => {
+    const rect = el?.getBoundingClientRect?.();
+    if (!rect?.width || !rect.height) return;
+    lookRef.current = { x: clamp(((e.clientX - rect.left) / rect.width) * 2 - 1, -1, 1), y: clamp(1 - ((e.clientY - rect.top) / rect.height) * 2, -1, 1) };
+  };
+
+  // Pointer handlers: orbit and looking
   const handlePointerDown = (e) => {
     const el = e.currentTarget || host;
     isDraggingRef.current = true;
@@ -264,6 +259,7 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
       try { el?.focus?.({ preventScroll: true }); } catch { /* not focusable */ }
     }
     if (el?.style) el.style.cursor = 'grabbing';
+    lookAt(e, el);
     wakeRef.current();
   };
 
@@ -290,13 +286,8 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
         x: clamp(0.6 * (tilt / dt) + 0.4 * v.x, -FLING_MAX, FLING_MAX),
         y: clamp(0.6 * (yaw / dt) + 0.4 * v.y, -FLING_MAX, FLING_MAX),
       };
-    } else {
-      const rect = el.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
-      mouseTargetRef.current = { x: clamp(x, -1, 1), y: clamp(y, -1, 1) };
     }
+    lookAt(e, el);
     wakeRef.current();
   };
 
@@ -308,9 +299,14 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
     if (wasDragging && (reducedRef.current || pointerTime(e) - prevPointerRef.current.t > FLING_REST_MS)) rotVelocityRef.current = { x: 0, y: 0 };
     const el = e?.currentTarget || host;
     if (el?.style) el.style.cursor = 'grab';
-    // A poke says hi: a tap on the buddy (not a turn) makes it wave.
+    if (dragIsTouchRef.current) lookRef.current = { x: 0, y: 0 };
+    // A poke says hi: a tap on the buddy (not a turn) makes it wave, the next one does its own move, and so on.
     const down = downRef.current;
-    if (wasDragging && !down.moved && pointerTime(e) - down.t < TAP_MS && readyRef.current) playClip('wave');
+    if (wasDragging && !down.moved && pointerTime(e) - down.t < TAP_MS && readyRef.current) playClip(['wave', 'trick', 'celebrate'][tapsRef.current++ % 3]);
+    if (wasDragging && down.moved && hint) {
+      setHint(false);
+      try { localStorage.setItem(TURNED_KEY, 'true'); } catch { /* told again next time */ }
+    }
     down.moved = true;
     noteFront();
     wakeRef.current();
@@ -322,13 +318,13 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
     rotTargetRef.current = { x: 0, y: 0 };
     rotVelocityRef.current = { x: 0, y: 0 };
     zoomRef.current = 1;
-    mouseTargetRef.current = { x: 0, y: 0 };
+    lookRef.current = { x: 0, y: 0 };
     snapRef.current = reducedRef.current;
     setOffFront(false);
     wakeRef.current();
   };
 
-  // The stage: renderer, camera, lights, pedestal and confetti. Built once
+  // The stage: renderer, camera, lights and confetti (each figure brings its own stand). Built once
   // per mount, on an element React renders no children into.
   useEffect(() => {
     if (!host) return undefined;
@@ -347,9 +343,13 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
     const height = host.clientHeight || 330;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(FOV, width / height, 0.05, 40);
-    // Framing before any model: the pedestal alone, as if the figure were the
-    // blueprint's 0.85 m. Replaced by the model's own frame when it arrives.
-    const frame = { points: [...ringPoints(PEDESTAL_R, 0), ...ringPoints(PEDESTAL_R, -0.035), ...ringPoints(0.3, 0.85)], distance: 2.4, target: new THREE.Vector3(0, 0.45, 0), shown: 2.4 };
+    const pointsFor = ({ top = 0.95, reach = 0.36 } = {}) => [
+      ...ringPoints(STAND_R, 0), ...ringPoints(STAND_R, -STAND_H),
+      // A circle that holds the figure seen from above, so turning it with a finger never pushes it out of frame.
+      ...ringPoints(reach, top + HEADROOM), ...ringPoints(reach, top * 0.5),
+    ];
+    // Framing before any figure: as if one of middling size stood there.
+    const frame = { points: pointsFor(), distance: 3, target: new THREE.Vector3(0, 0.45, 0), shown: 3 };
     const reframe = () => {
       const fitted = fitFrame({ points: frame.points, fov: FOV, aspect: camera.aspect, elevation: ELEVATION });
       frame.distance = fitted.distance;
@@ -363,113 +363,45 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
     frame.shown = frame.distance;
     placeCamera(frame.shown);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1 : MAX_PIXEL_RATIO));
+    const pace = createPace(small ? 1 : Math.min(window.devicePixelRatio || 1, sharpness), (ratio) => {
+      sharpness = ratio;
+      renderer.setPixelRatio(ratio);
+    });
+    renderer.setPixelRatio(pace.ratio);
     renderer.setSize(width, height);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    finishRenderer(renderer);
     const canvas = renderer.domElement;
     canvas.style.display = 'block';
     host.appendChild(canvas);
 
-    // Studio toy showcase lighting
-    scene.add(new THREE.AmbientLight(0xfff8f0, 0.7));
-    scene.add(new THREE.HemisphereLight(0xfffbf0, 0xdcfce7, 0.5));
-    const keyLight = new THREE.DirectionalLight(0xfff5eb, 2.0);
-    keyLight.position.set(1.6, 2.6, 1.8);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.width = small ? 512 : 1024;
-    keyLight.shadow.mapSize.height = small ? 512 : 1024;
-    keyLight.shadow.bias = -0.0005;
-    keyLight.shadow.radius = 3;
-    scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight(0xdbeafe, 1.0);
-    fillLight.position.set(-1.8, 1.5, 1.0);
-    scene.add(fillLight);
-    // Rim light for the glowing art-toy outline
-    const rimLight = new THREE.DirectionalLight(0xffffff, 2.2);
-    rimLight.position.set(0.6, 2.0, -2.0);
-    scene.add(rimLight);
+    lights(scene, { shadow: small ? 512 : 1024 });
+    scene.add(groundShade(STAND_R, -STAND_H));
 
-    // Display pedestal (ฐานวางฟิกเกอร์) and its accent ring take the theme's
-    // surface and border colours, so the stage is dark in dark mode.
-    const pedMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.05 });
-    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.55, PEDESTAL_R, 0.035, 36), pedMat);
-    pedestal.position.y = -0.018;
-    pedestal.receiveShadow = true;
-    scene.add(pedestal);
-    const ringGeo = new THREE.TorusGeometry(0.555, 0.004, 12, 36);
-    ringGeo.rotateX(Math.PI / 2);
-    const ringMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.3, metalness: 0.2 });
-    scene.add(new THREE.Mesh(ringGeo, ringMat));
-
-    // Ground shadow disk
-    const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.ShadowMaterial({ opacity: 0.22 }));
-    shadowPlane.rotation.x = -Math.PI / 2;
-    shadowPlane.position.y = 0.002;
-    shadowPlane.receiveShadow = true;
-    scene.add(shadowPlane);
-
-    // Confetti for the celebration
-    const pCount = 45;
-    const pGeo = new THREE.BufferGeometry();
-    const pPositions = new Float32Array(pCount * 3);
-    const pVelocities = [];
-    for (let i = 0; i < pCount; i++) {
-      pPositions[i * 3] = (Math.random() - 0.5) * 0.6;
-      pPositions[i * 3 + 1] = 0.4 + Math.random() * 0.4;
-      pPositions[i * 3 + 2] = (Math.random() - 0.5) * 0.6;
-      pVelocities.push({
-        x: (Math.random() - 0.5) * 0.015,
-        y: 0.01 + Math.random() * 0.02,
-        z: (Math.random() - 0.5) * 0.015,
-      });
-    }
-    pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
-    const pMat = new THREE.PointsMaterial({ color: 0xffd166, size: 0.035, transparent: true, opacity: 0 });
-    const particles = new THREE.Points(pGeo, pMat);
-    scene.add(particles);
+    const confetti = createConfetti();
+    scene.add(confetti.mesh);
 
     const modelGroup = new THREE.Group();
     scene.add(modelGroup);
 
-    const stageObj = { modelGroup, loader: new GLTFLoader(), disposed: false, frameModel: null, wake: null };
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    const stageObj = { modelGroup, loader, confetti, disposed: false, frameModel: null, wake: null, draw: () => renderer.render(scene, camera) };
 
-    // A model arrives (not yet in the turned group, so its box is its own):
-    // stand it on the pedestal, centre it, and frame it. The frame jumps with
-    // the model: the newcomer appears at once, the camera with it.
-    stageObj.frameModel = (root, measure = root) => {
-      root.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(measure);
-      if (!Number.isFinite(box.min.y)) return;
-      root.position.y -= box.min.y;
-      root.position.x -= (box.min.x + box.max.x) / 2;
-      root.position.z -= (box.min.z + box.max.z) / 2;
-      root.updateMatrixWorld(true);
-      box.setFromObject(measure);
-      // A circle that holds the figure seen from above, so turning it with a
-      // finger never pushes it out of frame.
-      const r = Math.min(PEDESTAL_R * 1.4, Math.max(Math.abs(box.min.x), Math.abs(box.max.x), Math.abs(box.min.z), Math.abs(box.max.z)) * Math.SQRT2);
-      frame.points = [
-        ...ringPoints(PEDESTAL_R, 0), ...ringPoints(PEDESTAL_R, -0.035),
-        ...ringPoints(r, box.max.y), ...ringPoints(r, box.max.y * 0.5),
-      ];
+    // A figure arrives, standing on the middle of its stand: frame it. The frame jumps with it: the newcomer
+    // appears at once, the camera with it.
+    stageObj.frameModel = (size) => {
+      frame.points = pointsFor(size);
       reframe();
       frame.shown = frame.distance * zoomRef.current;
+      placeCamera(frame.shown);
     };
 
     let dirty = true;
+    const offset = new THREE.Quaternion();
+    const angle = new THREE.Euler(0, 0, 0, 'YXZ');
     const step = (delta) => {
-      const head = headRef.current;
-      const track = trackRef.current;
-      // Take last frame's tracking offset off before the mixer runs. three's
-      // mixer skips writing a value that did not change since its last write,
-      // so an offset left on an unchanged pose would stack up every frame.
-      if (head && track.applied) head.quaternion.multiply(track.inverse);
-      track.applied = false;
-      mixerRef.current?.update(delta);
-
+      const shown = shownRef.current;
+      const still = reducedRef.current;
       let moving = false;
       // 360 orbit damping and rotation
       if (!isDraggingRef.current) {
@@ -498,47 +430,36 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
       if (Math.abs(frame.shown - want) > 1e-4) moving = true; else frame.shown = want;
       placeCamera(frame.shown);
 
-      // Head tracking, applied on top of whatever the clip wrote this frame
-      if (head) {
-        if (!isDraggingRef.current) {
-          const a = perFrame(0.1, delta);
-          const yaw = mouseTargetRef.current.x * 0.45;
-          const pitch = -mouseTargetRef.current.y * 0.25;
-          track.yaw = THREE.MathUtils.lerp(track.yaw, yaw, a);
-          track.pitch = THREE.MathUtils.lerp(track.pitch, pitch, a);
-          if (Math.abs(track.yaw - yaw) + Math.abs(track.pitch - pitch) > 1e-4) moving = true;
+      if (shown) {
+        // Left alone for a while, the buddy does its own move.
+        if (!still && playingRef.current === 'idle' && !isDraggingRef.current) {
+          fidgetRef.current -= delta;
+          if (fidgetRef.current <= 0) playClip('trick', true);
         }
-        track.euler.set(track.pitch, track.yaw, 0);
-        track.offset.setFromEuler(track.euler);
-        head.quaternion.multiply(track.offset);
-        track.inverse.copy(track.offset).invert();
-        track.applied = true;
+        shown.rig.tick(modelGroup.rotation.y, delta, !still);
+        shown.mixer.update(delta);
       }
 
-      // Confetti
-      if (celebratingRef.current) {
-        moving = true;
-        pMat.opacity = THREE.MathUtils.lerp(pMat.opacity, 0.9, perFrame(0.1, delta));
-        const pos = pGeo.attributes.position.array;
-        const s = delta * 60;
-        for (let i = 0; i < pCount; i++) {
-          pos[i * 3] += pVelocities[i].x * s;
-          pos[i * 3 + 1] += pVelocities[i].y * s;
-          pos[i * 3 + 2] += pVelocities[i].z * s;
-          if (pos[i * 3 + 1] > 1.2) pos[i * 3 + 1] = 0.4;
-        }
-        pGeo.attributes.position.needsUpdate = true;
-      } else if (pMat.opacity > 0.001) {
-        moving = true;
-        pMat.opacity = THREE.MathUtils.lerp(pMat.opacity, 0, perFrame(0.1, delta));
-      } else {
-        pMat.opacity = 0;
+      // Looking: added to the pose the figure was just given. Turned by a finger, the buddy keeps an eye on the
+      // student for as long as its neck allows; seen from behind it looks ahead.
+      if (shown?.head) {
+        const look = headTurnRef.current;
+        const turned = turnedBy(modelGroup.rotation.y);
+        const facing = Math.abs(turned) < 1.7;
+        const yaw = facing ? clamp(lookRef.current.x * 0.45 - turned * 0.45, -0.7, 0.7) : 0;
+        const pitch = facing ? -lookRef.current.y * 0.25 : 0;
+        const a = snap ? 1 : perFrame(0.1, delta);
+        look.yaw = THREE.MathUtils.lerp(look.yaw, yaw, a);
+        look.pitch = THREE.MathUtils.lerp(look.pitch, pitch, a);
+        if (Math.abs(look.yaw - yaw) + Math.abs(look.pitch - pitch) > 1e-4) moving = true;
+        shown.head.quaternion.multiply(offset.setFromEuler(angle.set(look.pitch, look.yaw, 0)));
       }
 
-      // A clip still playing keeps the loop alive; a paused idle (reduced
-      // motion) does not.
-      for (const action of Object.values(actionsRef.current)) {
-        if (action.isRunning?.() && !action.paused) { moving = true; break; }
+      if (confetti.flying) { confetti.update(delta); moving = true; }
+
+      // A move still playing keeps the loop alive; a paused idle (reduced motion) does not.
+      for (const action of Object.values(shown?.actions || {})) {
+        if (action.isRunning() && !action.paused) { moving = true; break; }
       }
 
       renderer.render(scene, camera);
@@ -562,6 +483,7 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
     };
     const loop = (time) => {
       raf = requestAnimationFrame(loop);
+      if (last) pace.frame(time - last);
       acc += clamp((time - last) / 1000, 0, 0.1);
       last = time;
       if (acc < MIN_FRAME_S) return;
@@ -656,47 +578,30 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
     canvas.addEventListener('webglcontextlost', onContextLost);
     canvas.addEventListener('webglcontextrestored', onContextRestored);
 
-    const applyTheme = () => {
-      const surface = themeColor(host, '--clr-surface');
-      const border = themeColor(host, '--clr-border');
-      if (surface) pedMat.color.setStyle(surface);
-      if (border) ringMat.color.setStyle(border);
-      wake();
-    };
-    applyTheme();
-    let mo = null;
-    if (typeof MutationObserver === 'function') {
-      mo = new MutationObserver(applyTheme);
-      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-palette', 'style'] });
-    }
-
     try {
       renderer.render(scene, camera);
     } catch {
       setGlFailed(true);
     }
     sync();
+    stageRef.current = stageObj;
     setStage(stageObj);
 
     return () => {
       stageObj.disposed = true;
+      stageRef.current = null;
       stop();
       wakeRef.current = () => {};
       io?.disconnect();
       ro?.disconnect();
-      mo?.disconnect();
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibility);
       host.removeEventListener('wheel', onWheel);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
       // The model on stage goes with the scene.
-      const shown = shownRef.current;
-      try { shown?.mixer?.stopAllAction?.(); } catch { /* already stopped */ }
+      shownRef.current?.mixer.stopAllAction();
       shownRef.current = null;
-      headRef.current = null;
-      mixerRef.current = null;
-      actionsRef.current = {};
       // A throw here would reach the screen's error boundary; a context that
       // is already lost may refuse the calls, which is fine.
       try { disposeTree(scene); } catch { /* already released */ }
@@ -712,44 +617,32 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
   useEffect(() => {
     if (!stage) return undefined;
     let cancelled = false;
-    const model = buddyModel(wantedId);
+    const url = SQUAD_MODELS[wantedId];
     const first = firstRef.current;
     setModelState((s) => (s === 'ready' ? 'ready' : 'loading'));
     setSlow(false);
     const slowTimer = setTimeout(() => { if (!cancelled) setSlow(true); }, SLOW_SWAP_MS);
 
-    const release = (entry) => {
+    const release = (figure) => {
+      if (!figure) return;
       try {
-        entry?.mixer?.stopAllAction?.();
-        if (entry?.root) entry.mixer?.uncacheRoot?.(entry.root);
-        if (entry?.root) {
-          entry.root.parent?.remove(entry.root);
-          disposeTree(entry.root);
-        }
+        figure.mixer.stopAllAction();
+        figure.root.parent?.remove(figure.root);
+        disposeTree(figure.root);
       } catch { /* the stage may already be gone */ }
     };
 
-    const show = ({ root, mixer = null, actions = {}, frameBy = root }) => {
+    const show = (figure) => {
       if (cancelled || stage.disposed) {
-        release({ root, mixer });
+        release(figure);
         return;
       }
       clearTimeout(slowTimer);
-      let head = null;
-      root.traverse((child) => {
-        if (child.isMesh) {
-          child.castShadow = true;
-          child.receiveShadow = true;
-        }
-        // Exactly 'Head': four models also carry an unanimated 'Head_Mesh'
-        // sphere under it, which a substring match used to end on.
-        if (!head && child.name === 'Head') head = child;
-      });
       // The outgoing buddy leaves only now, with the newcomer ready.
       release(shownRef.current);
-      stopConfetti();
-      stage.frameModel?.(root, frameBy);
-      stage.modelGroup.add(root);
+      stage.confetti.stop();
+      stage.frameModel(figure.size);
+      stage.modelGroup.add(figure.root);
       // A new buddy greets the student face on.
       if (!first) {
         rotTargetRef.current = { x: 0, y: 0 };
@@ -758,24 +651,22 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
         zoomRef.current = 1;
         setOffFront(false);
       }
-      trackRef.current = newTrack();
-      headRef.current = head;
-      mixerRef.current = mixer;
-      actionsRef.current = actions;
-      shownRef.current = { root, mixer, id: wantedId };
+      headTurnRef.current = { yaw: 0, pitch: 0 };
+      tapsRef.current = 0;
+      shownRef.current = { id: wantedId, ...figure };
       firstRef.current = false;
-      if (mixer) {
-        mixer.addEventListener('finished', (event) => {
-          if (event.action !== actions.idle) playClip('idle');
-        });
-        const asked = first ? initialActionRef.current : (greetRef.current ? 'wave' : 'idle');
-        const wanted = reducedRef.current ? 'idle' : asked;
-        playClip(actions[wanted] ? wanted : 'idle');
-      }
+      figure.mixer.addEventListener('finished', (event) => {
+        if (event.action !== figure.actions.idle) playClip('idle');
+      });
+      const asked = first ? initialActionRef.current : (greetRef.current ? 'wave' : 'idle');
+      const wanted = reducedRef.current ? 'idle' : asked;
+      playClip(figure.actions[wanted] ? wanted : 'idle');
+      // The first drawing prepares the shaders: done here, behind the picture, not in the middle of the fade.
+      try { stage.draw(); } catch { /* a context lost just now: the loop finds out */ }
       setShownId(wantedId);
       setSlow(false);
       setModelState('ready');
-      stage.wake?.();
+      stage.wake();
     };
 
     const fail = () => {
@@ -784,35 +675,16 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
       // The picked buddy cannot be shown in 3D; the last one must not stand in.
       release(shownRef.current);
       shownRef.current = null;
-      headRef.current = null;
-      mixerRef.current = null;
-      actionsRef.current = {};
       setShownId(null);
       setModelState('failed');
     };
 
-    if (model?.kind === 'mochi') {
-      buildMochiModel().then(show, fail);
-    } else if (model?.kind === 'glb') {
-      stage.loader.load(
-        model.url,
-        (gltf) => {
-          const actions = {};
-          let mixer = null;
-          if (gltf.animations?.length) {
-            mixer = new THREE.AnimationMixer(gltf.scene);
-            for (const clip of gltf.animations) {
-              const name = clip.name.toLowerCase();
-              if (name.includes('idle')) actions.idle = mixer.clipAction(clip);
-              if (name.includes('wave')) actions.wave = mixer.clipAction(clip);
-              if (name.includes('celebrat')) actions.celebrate = mixer.clipAction(clip);
-            }
-          }
-          show({ root: gltf.scene, mixer, actions });
-        },
-        undefined,
-        fail,
-      );
+    if (url) {
+      stage.loader.load(url, (gltf) => {
+        let figure = null;
+        try { figure = figureOf(gltf, wantedId); } catch { fail(); return; }
+        show(figure);
+      }, undefined, fail);
     } else {
       fail();
     }
@@ -821,13 +693,7 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
       cancelled = true;
       clearTimeout(slowTimer);
     };
-  }, [stage, wantedId, playClip, stopConfetti]);
-
-  // Timers that belong to the whole mount.
-  useEffect(() => () => {
-    clearTimeout(confettiTimerRef.current);
-    confettiTimerRef.current = 0;
-  }, []);
+  }, [stage, wantedId, playClip]);
 
   const ready = modelState === 'ready' && shownId === wantedId && !lost;
   readyRef.current = ready;
@@ -893,9 +759,9 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
 
             {/* Only while there is a model to turn: not over the picture
                 that stands in during loading or a lost GPU context. */}
-            {canvasVisible && (
-              <p className="vmx-buddy-hint" aria-hidden="true">
-                {finePointer ? 'ลากเพื่อหมุน คลิกที่ภาพแล้วเลื่อนล้อเพื่อซูม' : 'ลากซ้ายขวาเพื่อหมุน'}
+            {canvasVisible && hint && !offFront && (
+              <p className="vmx-buddy-hint" aria-hidden="true" data-hidden={acting ? '' : undefined}>
+                {finePointer ? 'คลิกเพื่อทักทาย ลากเพื่อหมุน เลื่อนล้อเพื่อซูม' : 'แตะเพื่อทักทาย ลากเพื่อหมุน'}
               </p>
             )}
 
@@ -908,13 +774,12 @@ export default function MascotSquad3DViewer({ id, initialId, initialAction = 'id
         )}
       </div>
 
-      {/* Animation controls. Under reduced motion idle is a still rest pose,
-          so a button for it would do nothing; the two one-shot moves stay. */}
+      {/* Two moves all buddies have, and one of its own. */}
       {!glFailed && modelState !== 'failed' && (
         <div className="vmx-buddy-actions">
-          {!reduced && actionButton('idle', 'หายใจ')}
           {actionButton('wave', 'โบกมือ')}
           {actionButton('celebrate', 'ดีใจ')}
+          {actionButton('trick', NATURE[wantedId].trickTh)}
         </div>
       )}
     </div>

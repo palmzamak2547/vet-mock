@@ -21,15 +21,24 @@ import Mochi from '../components/Mochi.jsx';
 // ============================================================
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { readEntry, useEntryMap, writeEntry } from '../hooks/useEntryState.js';
+import NavIcon from '../components/NavIcon.jsx';
 import BackBar from '../components/BackBar.jsx';
+import DocSaveButton, { savesInPlace } from '../components/DocSaveButton.jsx';
 import ExternalDocsSection from '../components/ExternalDocsSection.jsx';
+import '../styles-library.css';
 import '../styles-external-doc.css';
+import PagePicture, { usePageLayers } from '../components/PagePicture.jsx';
 import FeatureTip from '../components/FeatureTip.jsx';
 import { takeViewIntent, consumeViewIntent } from '../lib/feature-registry.js';
 import { viewForAppPath } from '../lib/view-route.js';
 import { thaiError } from '../lib/errors.js';
+import { warmPdfjs } from '../lib/load-pdfjs.js';
 import { googleDriveSourceUrl, mergeLibrarySources, vcaFileDoc } from '../lib/vca-library.js';
 import { openSourceLine } from '../lib/open-sources.js';
+import { sourceMark } from '../lib/vetwiki/source-mark.js';
+import SourceMark from '../components/SourceMark.jsx';
+import CourseMark from '../components/CourseMark.jsx';
 import { EMPTY_ART } from '../data/art.js';
 import { cardDescription, ownYearFirst, prefersCompactReading } from '../lib/reading-layout.js';
 import {
@@ -94,18 +103,13 @@ const gridStyle = {
   gap: 12,
 };
 
-const mono = { fontFamily: 'var(--vmx-mono)' };
-
 function subjectName(id) {
   return subjectMeta(id)?.name || id || 'ไม่ระบุวิชา';
-}
-function subjectIcon(id) {
-  return subjectMeta(id)?.icon || '📄';
 }
 
 // ── Card ──────────────────────────────────────────────────────────────────
 
-function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject }) {
+function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject, pictures }) {
   const mode = docOpenMode(doc);
 
   // In browse mode the year and the term are already the headings above the
@@ -121,7 +125,7 @@ function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject }) {
   // PowerPoint, video and images, and their card should say so before the
   // button explains what tapping it will do.
   const physical = [
-    mode.action !== 'read' ? (doc.storage_provider === 'external' ? 'ลิงก์ไปเว็บต้นทาง' : docTypeLabel(doc.mime)) : null,
+    mode.action !== 'read' && doc.storage_provider !== 'external' ? docTypeLabel(doc.mime) : null,
     doc.page_count ? `${doc.page_count} หน้า` : null,
     // A link to a publisher's page has no file here, so no size (formatBytes would print "—").
     doc.byte_size ? formatBytes(doc.byte_size) : null,
@@ -130,11 +134,14 @@ function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject }) {
 
   return (
     <article className="vmx-lib-card" style={cardStyle}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, justifyContent: 'space-between' }}>
-        <h3 className="vmx-lib-card-title">{displayDocTitle(doc.title)}</h3>
-        <span className="vmx-lib-card-kind" style={{ color: KIND_TONE[doc.kind] || KIND_TONE.other }}>
-          {kindLabel(doc.kind)}
-        </span>
+      <div className="vmx-lib-card-head">
+        <PagePicture sha16={doc.sha256_16} ready={pictures} />
+        <div className="vmx-lib-card-name">
+          <h3 className="vmx-lib-card-title">{displayDocTitle(doc.title)}</h3>
+          <span className="vmx-lib-card-kind" style={{ color: KIND_TONE[doc.kind] || KIND_TONE.other }}>
+            {kindLabel(doc.kind)}
+          </span>
+        </div>
       </div>
 
       {description && <p className="vmx-lib-card-desc">{description}</p>}
@@ -144,7 +151,7 @@ function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject }) {
       )}
 
       {doc.open ? (
-        <div className="vmx-lib-card-meta">แหล่งภายนอก: {openSourceLine(doc.open)}</div>
+        <div className="vmx-lib-card-meta vmx-lib-card-of"><SourceMark mark={sourceMark({ organization: doc.open.org })} kind={doc.open.kind} /><span><span className="vmx-sr-only">แหล่งภายนอก: </span>{openSourceLine(doc.open)}</span></div>
       ) : (doc.lecturer || doc.attribution || doc.cohort) && (
         <div className="vmx-lib-card-meta">
           {doc.lecturer ? `ผู้สอน: ${doc.lecturer}` : null}
@@ -161,11 +168,13 @@ function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject }) {
           {...intentProps(doc)}
           onClick={() => onOpen(doc)}
         >
-          {busy ? 'กำลังเปิด…' : mode.label}
+          {busy ? 'กำลังเปิด…' : mode.label}{doc.storage_provider === 'external' && <NavIcon name="external" size={16} />}
         </button>
         {/* For a non-PDF the primary button already opens the original,
             so a second button saying the same thing is noise. */}
-        {mode.action === 'read' && (
+        {mode.action === 'read' && (savesInPlace(doc) ? (
+          <DocSaveButton doc={doc} disabled={busy} intent={intentProps(doc)} />
+        ) : (
           <button
             type="button"
             className="vmx-btn vmx-btn-ghost vmx-btn-sm"
@@ -175,7 +184,7 @@ function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject }) {
           >
             เปิดไฟล์ต้นฉบับ
           </button>
-        )}
+        ))}
       </div>
       {doc.source_files?.length > 0 && (
         <details style={{ fontSize: 14, lineHeight: 1.6 }}>
@@ -193,7 +202,7 @@ function DocCard({ doc, busy, onOpen, onOpenOriginal, showSubject }) {
                   </button>;
                 })}
                 {href && <a href={href} target="_blank" rel="noopener noreferrer"
-                  style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>ที่มาใน Google Drive</a>}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44 }}><img src="/brand/google-drive.svg" alt="" width="20" height="20" loading="lazy" decoding="async" />ที่มาใน Google Drive</a>}
               </div>
             </div>;
           })}
@@ -219,8 +228,7 @@ function ChipRow({ label, options, value, onChange, allLabel = 'ทั้งห�
   if (options.length < 2) return null;
   return (
     <div className="vmx-lib-filter">
-      <div className="vmx-lib-filter-label">{label}</div>
-      {/* One scrolling line on a phone (CSS), the wrapping row elsewhere. */}
+      {/* One scrolling line on a phone (CSS), the wrapping row elsewhere. "ทุกชนิด" at its head says what it sorts by. */}
       <div className="vmx-chip-row vmx-lib-filter-chips" role="group" aria-label={label}>
         <button
           type="button"
@@ -287,6 +295,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
     } catch { /* no window in tests or history refused: the tab is already open */ }
   }, []);
   const [docs, setDocs] = useState([]);
+  const pictures = usePageLayers(docs.length > 0);
   const [configured, setConfigured] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -333,12 +342,13 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
       try { if (sessionStorage.getItem(key) === raw) sessionStorage.removeItem(key); } catch { /* retain the handoff */ }
     }
   }, []);
-  const [openYears, setOpenYears] = useState(() => new Set());
+  // Folds stay with the history entry, so Back from the reader finds the same shelf open.
+  const [openYears, setOpenYears] = useState(() => new Set(readEntry('libraryYears') || []));
 
   // Tracks whether the reader has taken control of the accordion. Until then
   // the default (their own year) is allowed to follow the data as filters
   // change; after that, their choice is never overwritten.
-  const touchedRef = useRef(false);
+  const touchedRef = useRef(Boolean(readEntry('libraryYears')));
 
   useEffect(() => {
     const receiveIntent = (event) => {
@@ -363,6 +373,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
         setKind('all'); setSemester('all'); setAcademicYear('all');
         touchedRef.current = false;
         setOpenYears(new Set());
+        if (readEntry('libraryYears')) writeEntry('libraryYears', null);
       } catch { /* storage disabled: keep the current shelf usable */ }
     };
     window.addEventListener('vmx-view-intent', receiveIntent);
@@ -456,12 +467,12 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
 
   // Warm the reader chunk while the shelf sits idle, so the first เปิดอ่าน
   // waits only for document bytes, not for JavaScript. pdf.js has a chunk of
-  // its own that the reader imports only when a document opens, so it is
-  // warmed here too.
+  // its own that the reader imports only when a document opens, and a worker
+  // that is a file of its own, so both are warmed here too.
   useEffect(() => {
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
     const cancel = window.cancelIdleCallback || clearTimeout;
-    const id = idle(() => { import('./PdfAnnotateView.jsx').catch(() => {}); import('pdfjs-dist').catch(() => {}); });
+    const id = idle(() => { import('./PdfAnnotateView.jsx').catch(() => {}); warmPdfjs().catch(() => {}); });
     return () => cancel(id);
   }, []);
 
@@ -523,7 +534,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
   // open, as before. A subject the student picked, or a year with only one,
   // opens anyway; a tap always wins over the default.
   const [subjectsOpenByDefault] = useState(() => !prefersCompactReading());
-  const [subjectToggles, setSubjectToggles] = useState(() => new Map());
+  const [subjectToggles, setSubjectToggle] = useEntryMap('librarySubjects');
   const subjectOpen = (year, sg, count) => {
     const key = `${year}|${sg.subject}`;
     if (subjectToggles.has(key)) return subjectToggles.get(key);
@@ -532,7 +543,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
   const toggleSubject = (year, sg, count) => {
     const key = `${year}|${sg.subject}`;
     const open = subjectOpen(year, sg, count);
-    setSubjectToggles((prev) => new Map(prev).set(key, !open));
+    setSubjectToggle(key, !open);
   };
   const showOnlySubject = (subject) => {
     setSubjectFilter(subject);
@@ -543,10 +554,10 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
   // one-subject filter alone never lifted the cap (the VCA shelf has 294
   // files and still showed 150), so a capped subject opens further a step at
   // a time, and what it adds never takes another subject's share.
-  const [subjectExtra, setSubjectExtra] = useState(() => new Map());
+  const [subjectExtra, setSubjectExtra] = useEntryMap('libraryExtra');
   const showMore = (year, sg) => {
     const key = `${year}|${sg.subject}`;
-    setSubjectExtra((prev) => new Map(prev).set(key, (prev.get(key) || 0) + BROWSE_STEP));
+    setSubjectExtra(key, (subjectExtra.get(key) || 0) + BROWSE_STEP);
   };
 
   // Filter options come from the shelf itself, so a dimension nobody has filled
@@ -572,7 +583,8 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
   // whole shelf looking empty.
   const yearKey = groups.map((g) => g.year).join(',');
   useEffect(() => {
-    if (searching) return;
+    // The catalogue is still on its way: the years kept with the entry wait for it.
+    if (searching || !docs.length) return;
     setOpenYears((prev) => {
       const available = groups.map((g) => g.year);
       const kept = new Set([...prev].filter((y) => available.some((a) => a === y)));
@@ -588,12 +600,11 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
 
   const toggleYear = useCallback((year) => {
     touchedRef.current = true;
-    setOpenYears((prev) => {
-      const next = new Set(prev);
-      if (next.has(year)) next.delete(year); else next.add(year);
-      return next;
-    });
-  }, []);
+    const next = new Set(openYears);
+    if (next.has(year)) next.delete(year); else next.add(year);
+    setOpenYears(next);
+    writeEntry('libraryYears', [...next]);
+  }, [openYears]);
 
   const [recentDocs, setRecentDocs] = useState(() => listRecentDocs());
 
@@ -674,50 +685,33 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
 
   return (
     <div>
-      <BackBar onBack={goHome} label="กลับหน้าแรก" subtitle="คลังเอกสาร" />
+      <BackBar onBack={goHome} label="หน้าแรก" />
 
-      <div className="vmx-library-intro">
-        <div className="vmx-library-intro-copy">
-        <h1 style={{ margin: '0 0 4px', fontSize: 22 }}>คลังเอกสารการเรียน</h1>
-        <p style={{ color: 'var(--clr-ink-soft)', fontSize: 14, margin: 0 }}>
-          ค้นหาเอกสารตามชั้นปี วิชา และหัวข้อ เปิดอ่าน PDF ในแอปพร้อมขีดเขียน
-          หรือเปิดเอกสาร VCA จาก Google Drive ต้นฉบับ
-        </p>
-        {docs.length > 0 && (
-          <div className="vmx-lib-result-count" style={{ marginTop: 6, marginBottom: 0 }}>
-            {hasFilters && !searching
+      <header className="vmx-library-intro">
+        <h1>คลังเอกสารการเรียน</h1>
+        {/* The line is there before the list is: it pushed the whole page down when the count came. */}
+        {(loading || docs.length > 0) && (
+          <span className="vmx-lib-result-count">
+            {loading ? '\u00a0' : hasFilters && !searching
               ? `แสดง ${filtered.length.toLocaleString()} จาก ${docs.length.toLocaleString()} รายการ`
               : `${docs.length.toLocaleString()} รายการ จาก ${subjectTotal} วิชา`}
+          </span>
+        )}
+        <div className="vmx-lib-doors">
+          <div className="vmx-reveal-toggle" role="group" aria-label="แหล่งเอกสาร">
+            {[['internal', 'เอกสารในระบบ', 'ในระบบ'], ['external', 'เอกสารภายนอก', 'ภายนอก']].map(([id, name, word]) => (
+              <button key={id} type="button" className={activeTab === id ? 'is-on' : ''} aria-label={name} aria-pressed={activeTab === id} onClick={() => setActiveTab(id)}>
+                {word}
+              </button>
+            ))}
           </div>
-        )}
+          {onOpenLocalPdf && (
+            <button type="button" className="vmx-btn vmx-btn-ghost vmx-library-local-pdf" onClick={onOpenLocalPdf}>
+              เปิด PDF ของฉัน
+            </button>
+          )}
         </div>
-        {onOpenLocalPdf && (
-          <button type="button" className="vmx-btn vmx-library-local-pdf" onClick={onOpenLocalPdf}>
-            เปิด PDF ของฉัน
-          </button>
-        )}
-      </div>
-
-      <FeatureTip id="library" />
-
-      <div className="vmx-chip-row" role="group" aria-label="แหล่งเอกสาร" style={{ marginBottom: 16 }}>
-        <button
-          type="button"
-          className={`vmx-chip ${activeTab === 'internal' ? 'active' : ''}`}
-          aria-pressed={activeTab === 'internal'}
-          onClick={() => setActiveTab('internal')}
-        >
-          เอกสารในระบบ
-        </button>
-        <button
-          type="button"
-          className={`vmx-chip ${activeTab === 'external' ? 'active' : ''}`}
-          aria-pressed={activeTab === 'external'}
-          onClick={() => setActiveTab('external')}
-        >
-          เอกสารภายนอก
-        </button>
-      </div>
+      </header>
 
       {activeTab === 'external' && <ExternalDocsSection user={user} />}
 
@@ -732,24 +726,18 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
         </p>
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 18 }}>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="ค้นหาชื่อเอกสาร วิชา ผู้สอน หรือคำในเนื้อหา…"
-          aria-label="ค้นหาเอกสารในคลัง"
-          className="vmx-lib-search"
-          enterKeyHint="search"
-          style={{
-            // fontSize omitted deliberately: the inline 14px overrode the
-            // max(16px, 1em) input floor in styles.css, and iOS zooms the whole
-            // page when a focused input is under 16px.
-            width: '100%', padding: '10px 14px',
-            border: '1px solid var(--clr-border)', borderRadius: 8,
-            background: 'var(--clr-bg)', color: 'var(--clr-ink)',
-          }}
-        />
+      <div className="vmx-lib-find">
+        <label className="vmx-lib-search">
+          <NavIcon name="search" size={20} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="ชื่อเอกสาร วิชา ผู้สอน หรือคำในเนื้อหา"
+            aria-label="ค้นหาเอกสารในคลัง"
+            enterKeyHint="search"
+          />
+        </label>
         {subjectFilter && (
           <div className="vmx-chip-row">
             <button
@@ -758,7 +746,8 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
               onClick={() => setSubjectFilter(null)}
               title="ล้างตัวกรองวิชา"
             >
-              วิชา: {subjectName(subjectFilter)} ✕
+              {`วิชา: ${subjectName(subjectFilter)}`}
+              <NavIcon name="close" size={14} />
             </button>
           </div>
         )}
@@ -766,6 +755,9 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
         <ChipRow label="ปีการศึกษา" options={academicYearOptions} value={academicYear} onChange={setAcademicYear} allLabel="ทุกปี" />
         <ChipRow label="ชนิดเอกสาร" options={kindOptions} value={kind} onChange={setKind} allLabel="ทุกชนิด" />
       </div>
+
+      {/* With the list, not before it: the rows of filters above come with the documents and pushed it down 62 px. */}
+      {!loading && <FeatureTip id="library" />}
 
       {error && (
         <div role="alert" style={{
@@ -790,7 +782,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
       {loading && (
         <div role="status" aria-label="กำลังโหลดคลังเอกสาร" style={gridStyle}>
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="vmx-lab-skeleton" aria-hidden="true" style={{ ...cardStyle, height: 150, animationDelay: `${i * 0.12}s` }} />
+            <div key={i} className="vmx-skeleton" aria-hidden="true" style={{ ...cardStyle, height: 150, animationDelay: `${i * 0.12}s` }} />
           ))}
         </div>
       )}
@@ -850,6 +842,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
           <div className="vmx-stagger" style={gridStyle}>
             {visibleFlat.map((doc) => (
               <DocCard
+                pictures={pictures}
                 key={doc.id}
                 doc={doc}
                 busy={busyId === doc.id}
@@ -876,6 +869,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
           <div style={gridStyle}>
             {contentHits.map(({ doc, page, hits, snippet }) => (
               <article key={doc.id} className="vmx-lib-card" style={cardStyle}>
+                <PagePicture sha16={doc.sha256_16} page={page} ready={pictures} sharp />
                 <h3 className="vmx-lib-card-title">{displayDocTitle(doc.title)}</h3>
                 {snippet && (
                   <p className="vmx-lib-card-desc vmx-lib-snippet" lang="th">
@@ -948,9 +942,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
                         font: 'inherit', fontSize: 15, fontWeight: 600, textAlign: 'left',
                       }}
                     >
-                      <span aria-hidden="true" style={{ ...mono, fontSize: 12, color: 'var(--clr-ink-soft)' }}>
-                        {open ? '▾' : '▸'}
-                      </span>
+                      <span className="vmx-turn" aria-hidden="true" />
                       <span>{yearLabel}</span>
                       <span className="vmx-lib-year-count">
                         {group.count} ไฟล์, {group.subjects.length} วิชา
@@ -985,7 +977,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
                                 aria-expanded={subjectIsOpen}
                                 onClick={() => toggleSubject(group.year, sg, group.subjects.length)}
                               >
-                                <span aria-hidden="true" className="vmx-lib-subject-icon">{subjectIcon(sg.subject)}</span>
+                                <CourseMark subjectId={sg.subject} size={40} />
                                 <span className="vmx-lib-subject-text">
                                   <span className="vmx-lib-subject-name">{subjectName(sg.subject)}</span>
                                   {(code || sg.semester != null) && (
@@ -995,13 +987,14 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
                                   )}
                                 </span>
                                 <span className="vmx-lib-subject-count">{sg.count} ไฟล์</span>
-                                <span aria-hidden="true" className="vmx-lib-subject-chevron">{subjectIsOpen ? '▾' : '▸'}</span>
+                                <span className="vmx-turn" aria-hidden="true" />
                               </button>
                             </h3>
                             {shown.length > 0 && (
                               <div className="vmx-stagger" style={gridStyle}>
                                 {shown.map((doc) => (
                                   <DocCard
+                                    pictures={pictures}
                                     key={doc.id}
                                     doc={doc}
                                     busy={busyId === doc.id}

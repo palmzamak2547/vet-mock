@@ -115,5 +115,5 @@ Priority key: **P0** blocks users (a11y barrier) · **P1** degraded experience �
 
 - **Real color contrast** of `.vmx-mode-card .badge` (white-ish text on `--clr-gold`) at 10px — needs photometer measurement; visual inspection suggests it's borderline ~3.4:1.
 - **Keyboard tab order** across modals — would need full session login + interactive walkthrough to verify focus traps in `SummaryModal`, `InstructorModal`, `TodaysQModal`.
-- **Reduced-motion compliance** in lazy-loaded chunks (`PhaseWrappedCard`, `DiagramLabelDrill`) — not exercised this session.
+- **Reduced-motion compliance** in lazy-loaded chunks (`PhaseWrappedCard`, `NamePartDrill`) — not exercised this session.
 - **Screen reader testing** on real VoiceOver iOS — can't simulate; recommend Palm runs a 5-min VO sweep of the 3 surfaces.

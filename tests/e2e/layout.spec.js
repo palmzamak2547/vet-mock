@@ -154,6 +154,16 @@ test.describe('landing chrome is never clipped', () => {
       await page.goto('./?e2e-fresh=1');
       await page.waitForSelector('.lp-nav', { timeout: 15000 });
 
+      // On a phone the bar holds one button beside the burger. It is the way in for someone with an account
+      // while the page's own start button is on the first screen, and the start button once that has gone.
+      if (width <= 640) {
+        const start = page.locator('.lp-hero .lp-cta-main');
+        await expect(start, `the start button is on the first screen at ${width}px (${lang})`).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('.lp-nav-signin')).toBeVisible();
+        await page.locator('#subjects').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+        await expect(page.locator('.lp-nav-start'), `the bar takes over the start button at ${width}px (${lang})`).toBeVisible();
+      }
+
       const r = await page.evaluate(() => {
         const vw = document.documentElement.clientWidth;
         const pad = document.querySelector('.lp-nav .lp-pad');

@@ -3,7 +3,7 @@
 > Status refreshed 2026-09-30: this register preserves dated risks and decisions.
 > Its older "today", rate-limit and "Planned" statements are historical inputs,
 > not current release proof. Recheck the live call sites and
-> [Launch Readiness](docs/LAUNCH_READINESS.md) before using them as present state.
+> [Launch Readiness](docs/history/LAUNCH_READINESS.md) before using them as present state.
 
 Live product with real students. Ranked by what would actually hurt.
 
@@ -91,4 +91,4 @@ including old clients, while retaining ownership and size constraints.
 Native PostgreSQL 17.6 concurrency tests, ordinary-member API checks and signed-in
 draw/reopen/erase/redo all passed. The existing 4 MiB client and 8 MiB database limits
 still apply; work that cannot sync must remain local with an explicit failure.
-Exact rollout proof and separate outstanding risks: [Launch Readiness](docs/LAUNCH_READINESS.md).
+Exact rollout proof and separate outstanding risks: [Launch Readiness](docs/history/LAUNCH_READINESS.md).

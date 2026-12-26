@@ -34,5 +34,5 @@ per subject), counted from the banks at the time of the run.
 | Governed topics | 253 |
 | Governed sections | 2292 |
 | Claims verified against an external source | 3592 |
-| Distinct external sources cited | 2260 |
+| Distinct external sources cited | 2298 |
 | Share of note sections governed | 49.6% |

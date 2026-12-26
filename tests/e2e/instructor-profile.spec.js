@@ -6,7 +6,7 @@
 // now, and the directory arrives with the profile. This spec holds both
 // halves in a real build: the directory is not requested until a profile is
 // opened, and the profile that opens is the full one, papers included.
-import { test, expect } from './fixtures.js';
+import { test, expect, PAGE_CARD } from './fixtures.js';
 
 test.use({ reducedMotion: 'reduce' });
 
@@ -63,7 +63,7 @@ test('a lecturer chip opens the full profile, and the directory loads only then'
 
   await dialog.getByRole('button', { name: 'ปิดข้อมูลผู้สอน' }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'หน้านี้ขัดข้อง' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: PAGE_CARD })).toHaveCount(0);
 });
 
 test('a search finds a lecturer from the name index and opens the same profile', async ({ page }) => {

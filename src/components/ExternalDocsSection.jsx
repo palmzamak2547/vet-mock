@@ -42,6 +42,7 @@ import {
   loadRecentExternalDocs,
   rememberRecentExternalDoc,
 } from '../lib/external-doc-client.js';
+import { leaveFor } from '../lib/case-entry.js';
 
 const CONNECT_ORDER = ['google', 'notion'];
 const CONNECT_DETAIL = {
@@ -283,7 +284,7 @@ export default function ExternalDocsSection({ user }) {
       setConnectionError(result.error);
       return;
     }
-    if (typeof window !== 'undefined') window.location.assign(result.url);
+    if (typeof window !== 'undefined') leaveFor(result.url);
   }, []);
 
   const disconnect = useCallback(async (provider) => {
@@ -330,6 +331,7 @@ export default function ExternalDocsSection({ user }) {
     const google = provider === 'google';
     const pickButton = google && (
       <button type="button" className="vmx-btn vmx-btn-sm" disabled={picking} onClick={pickFromDrive}>
+        <img src="/brand/google-drive.svg" alt="" width="20" height="20" decoding="async" />
         {picking ? 'กำลังเปิด Google Drive…' : 'เลือกไฟล์จาก Google Drive'}
       </button>
     );

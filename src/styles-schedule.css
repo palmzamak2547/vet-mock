@@ -11,8 +11,11 @@
    ============================================================ */
 
 .vmx-hero.vmx-sched-hero { margin-bottom: var(--space-4); }
-.vmx-sched { display: grid; gap: var(--space-5); }
-.vmx-sched > * { min-width: 0; }
+.vmx-sched, .vmx-sched-main, .vmx-sched-side { display: grid; align-content: start; gap: var(--space-5); }
+.vmx-sched > *, .vmx-sched-main > *, .vmx-sched-side > * { min-width: 0; }
+@media (min-width: 1080px) {
+  .vmx-sched { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+}
 .vmx-sched-nowrap { white-space: nowrap; }
 
 /* A section's own line: what it is on the left, its one disclosure on the
@@ -61,9 +64,9 @@ div.vmx-sched-class { min-height: var(--touch-min); align-items: center; padding
 .vmx-sched-next-top { display: flex; align-items: center; gap: 14px; }
 .vmx-sched-date { flex: 0 0 auto; min-width: 44px; display: grid; justify-items: center; gap: 2px; text-align: center; }
 .vmx-sched-next .vmx-exam-date-month { font-size: 15px; line-height: 1.2; }
-.vmx-sched-next-main { min-width: 0; display: grid; gap: 2px; }
+.vmx-sched-next-main { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
 .vmx-sched-next .vmx-sched-next-title { margin-bottom: 2px; }
-.vmx-sched-next .vmx-sched-next-title { margin: 0; font-size: 20px; line-height: 1.2; letter-spacing: 0; font-weight: 700; color: var(--clr-ink); text-wrap: balance; overflow-wrap: anywhere; }
+.vmx-sched-next .vmx-sched-next-title { margin: 0; font-size: 20px; line-height: var(--lh-heading); letter-spacing: 0; font-weight: 700; color: var(--clr-ink); text-wrap: balance; overflow-wrap: anywhere; }
 .vmx-sched-fact { margin: 0; font-size: 15px; line-height: 1.5; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
 .vmx-sched-left { margin: 0; font-size: 15px; line-height: 1.5; font-weight: 700; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .vmx-sched-left.is-near { color: var(--clr-rose-text); }
@@ -73,20 +76,18 @@ div.vmx-sched-class { min-height: var(--touch-min); align-items: center; padding
   .vmx-sched-next > .vmx-sched-go { width: auto; min-width: 240px; justify-self: start; }
 }
 .vmx-sched-none { margin: 0; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
-.vmx-sched-done { margin: 0; font-size: 15px; line-height: 1.5; color: var(--clr-ink); }
+.vmx-sched-done { margin: 0; display: flex; align-items: center; gap: var(--space-2); font-size: 15px; line-height: 1.5; font-weight: 600; color: var(--clr-sage-text); }
 
-/* The other papers: date, course, days left, when and where, one row each on
-   a hairline, and nothing to press: "ฝึกวิชาอื่น" in the last group starts them. */
+/* Any other paper: date or picture, course, days left, when and where, and the
+   small button that starts it, one row each on a hairline. */
 .vmx-sched-rows { list-style: none; margin: 0; padding: 0; }
-.vmx-sched-papers > .vmx-sched-rows { padding: 0 var(--space-4); }
 .vmx-sched-row { display: flex; align-items: flex-start; gap: 14px; padding: 10px 0; border-top: 1px solid var(--clr-border); }
 .vmx-sched-rows > .vmx-sched-row:first-child { border-top: 0; }
-.vmx-sched-rows .vmx-exam-card.is-past { background: none; }
 .vmx-sched-row .vmx-exam-date-month { line-height: 1.2; }
 .vmx-sched-row .vmx-exam-date-day { font-size: 20px; line-height: 1.2; }
 .vmx-sched-row-main { flex: 1 1 auto; min-width: 0; display: grid; justify-items: start; gap: 1px; }
 .vmx-sched-row-top { justify-self: stretch; display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
-.vmx-sched-row-title { min-width: 0; font-size: 16px; line-height: 1.35; font-weight: 600; color: var(--clr-ink); overflow-wrap: anywhere; }
+.vmx-sched-row-title { min-width: 0; font-size: 16px; line-height: var(--lh-heading); font-weight: 600; color: var(--clr-ink); overflow-wrap: anywhere; }
 .vmx-sched-row-left { flex: 0 0 auto; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .vmx-sched-row-left.is-near { color: var(--clr-rose-text); font-weight: 600; }
 .vmx-sched-row-meta { margin: 0; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
@@ -95,9 +96,51 @@ div.vmx-sched-class { min-height: var(--touch-min); align-items: center; padding
 .vmx-sched-outline { margin: 2px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.5; color: var(--clr-ink); }
 .vmx-sched-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .vmx-sched-links .vmx-exam-link { border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface-2); color: var(--clr-ink); text-decoration: none; }
-.vmx-sched-row .vmx-sched-go { margin-top: var(--space-2); }
+.vmx-sched-row .vmx-sched-go { flex: none; align-self: center; min-width: 56px; min-height: var(--touch-min); }
 .vmx-sched-row .vmx-sched-none { margin-top: 2px; }
 
+/* The month (components/MonthCalendar.jsx): the picture of a course on the day of its paper, a bar under the days a
+   window is open, a dot on a last day. A day that holds nothing is a number and no more. */
+.vmx-mcal { display: grid; gap: var(--space-2); padding: var(--space-3); }
+.vmx-mcal > * { min-width: 0; }
+.vmx-mcal-head { display: flex; align-items: center; gap: var(--space-1); padding-left: var(--space-1); }
+.vmx-mcal .vmx-mcal-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 18px; line-height: var(--lh-heading); letter-spacing: 0; font-weight: 700; color: var(--clr-ink); }
+.vmx-mcal-go, .vmx-mcal-now { appearance: none; flex: none; display: grid; place-items: center; min-width: var(--touch-min); min-height: var(--touch-min); padding: 0; border: 0; border-radius: var(--r-pill); background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--clr-sage-text); cursor: pointer; }
+.vmx-mcal-now { padding: 0 var(--space-2); }
+.vmx-mcal-go.is-next svg { transform: scaleX(-1); }
+.vmx-mcal-go:disabled { color: var(--clr-border); cursor: default; }
+.vmx-mcal-go:active:not(:disabled), .vmx-mcal-now:active { background: var(--clr-surface-2); }
+.vmx-mcal-grid { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.vmx-mcal-grid th { padding: 0 0 var(--space-1); font-size: 14px; line-height: 1.4; font-weight: 500; color: var(--clr-ink-soft); text-align: center; }
+.vmx-mcal-grid td { position: relative; padding: 0 0 6px; vertical-align: top; }
+.vmx-mcal-day { box-sizing: border-box; position: relative; width: 100%; min-height: var(--touch-min); display: grid; justify-items: center; align-content: start; gap: 1px; padding: 2px 0; border: 0; border-radius: var(--r-md); background: none; font: inherit; color: var(--clr-ink); }
+button.vmx-mcal-day { appearance: none; cursor: pointer; }
+.vmx-mcal-num { min-width: 24px; height: 24px; display: grid; place-items: center; border-radius: var(--r-pill); font-size: 14px; line-height: 1; font-variant-numeric: tabular-nums; }
+button.vmx-mcal-day .vmx-mcal-num { font-weight: 700; }
+.is-today > .vmx-mcal-num { background: var(--clr-ink); color: var(--clr-bg); font-weight: 700; }
+button.vmx-mcal-day[aria-pressed="true"] { background: var(--clr-surface-2); box-shadow: inset 0 0 0 2px var(--clr-sage-text); }
+.vmx-mcal-marks { display: flex; justify-content: center; }
+.vmx-mcal-marks > * + * { margin-left: -8px; box-shadow: 0 0 0 2px var(--clr-surface); }
+.vmx-mcal-day.is-over .vmx-mcal-marks { filter: grayscale(1); opacity: 0.55; }
+.vmx-mcal-event { color: var(--clr-ocean-text); }
+.vmx-mcal-last, .vmx-mcal-key i { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--clr-rose-text); }
+.vmx-mcal-last { margin-top: 4px; }
+.vmx-mcal-grid td.has-bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 1px; height: 4px; background: var(--clr-gold); }
+.vmx-mcal-grid td.has-bar.is-start::after { left: 4px; border-top-left-radius: 2px; border-bottom-left-radius: 2px; }
+.vmx-mcal-grid td.has-bar.is-end::after { right: 4px; border-top-right-radius: 2px; border-bottom-right-radius: 2px; }
+.vmx-mcal-key { margin: 0; padding: 0 var(--space-1); display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
+.vmx-mcal-key > span { display: inline-flex; align-items: center; gap: 6px; }
+.vmx-mcal-key i.is-bar { width: 18px; height: 4px; border-radius: 2px; background: var(--clr-gold); }
+.vmx-mcal-open { padding: var(--space-3) var(--space-1) 0; border-top: 1px solid var(--clr-border); }
+.vmx-mcal-open .vmx-sched-row:last-child { padding-bottom: 0; }
+.vmx-sched-window-mark { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--clr-surface-2); color: var(--clr-gold-text); }
+.vmx-mcal-grid td.is-gone .vmx-mcal-num { font-weight: 400; color: var(--clr-ink-soft); }
+.vmx-mcal-grid td.is-gone::after { background: var(--clr-border); }
+.vmx-mcal-open .vmx-sched-window .vmx-sched-row-left { font-weight: 600; color: var(--clr-sage-text); }
+.vmx-mcal-open .vmx-sched-window .vmx-sched-row-left.is-near { color: var(--clr-rose-text); }
+/* 320 px: the month takes the page's own margin, so a day is still 44 px wide. */
+@media (max-width: 359px) { .vmx-sched-next .vmx-course-mark { width: 48px; height: 48px; }
+  .vmx-mcal { margin-inline: calc(-1 * var(--space-3)); padding-inline: 4px; } }
 /* What is opened now and then: one group, one tap each. A row is a native
    disclosure (or, for the page to keep, a button), and its body is mounted
    only once it is opened. */
@@ -121,8 +164,6 @@ div.vmx-sched-class { min-height: var(--touch-min); align-items: center; padding
 .vmx-sched-fold-note { flex: 0 0 auto; font-size: 14px; font-weight: 400; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .vmx-sched-fold-body { padding: 0 14px 14px; }
 .vmx-sched-fold-lede { margin: 0 0 var(--space-2); font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
-.vmx-sched-pick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.vmx-sched-pick .vmx-btn { max-width: 100%; }
 
 /* A course's two documents (the printable sheet draws them). */
 .vmx-sched-docs { list-style: none; margin: 0; padding: 0; }
@@ -180,7 +221,12 @@ div.vmx-sched-class { min-height: var(--touch-min); align-items: center; padding
 @media (prefers-reduced-motion: no-preference) {
   .vmx-sched-fold-body, .vmx-sched-week-body.is-toggled { animation: vmx-sched-in var(--dur) var(--ease-out) backwards; }
   .vmx-sched-toggle::after, .vmx-sched-fold-row::after { transition: transform var(--dur-fast) var(--ease-out); }
+  .vmx-mcal-open { animation: vmx-sched-in var(--dur) var(--ease-out) backwards; }
+  .vmx-mcal-grid.is-later { animation: vmx-mcal-later var(--dur) var(--ease-out) backwards; }
+  .vmx-mcal-grid.is-earlier { animation: vmx-mcal-earlier var(--dur) var(--ease-out) backwards; }
 }
+@keyframes vmx-mcal-later { from { opacity: 0; transform: translate3d(16px, 0, 0); } }
+@keyframes vmx-mcal-earlier { from { opacity: 0; transform: translate3d(-16px, 0, 0); } }
 @keyframes vmx-sched-in { from { opacity: 0; transform: translate3d(0, -6px, 0); } }
 /* The sheet's loading line stays unseen for its first 400 ms: a sheet that is
    already on the device opens without a line flashing under the button. */

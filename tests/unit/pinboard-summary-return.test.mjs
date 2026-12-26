@@ -12,7 +12,7 @@ const stubs = [
   { match: '/data/video-summaries\\.js$', contents: 'export const loadVideoSummaryClip = id => globalThis.__summaryReturn.load(id);' },
   { match: '/lib/dialog\\.js$', contents: 'export const alertDialog = text => globalThis.__summaryReturn.alerts.push(text); export const confirmDialog = async () => true;' },
   { match: '/components/Mochi\\.jsx$', contents: 'export default () => null;' },
-  { match: '/hooks/useMotionPreferences\\.js$', contents: 'export const useMotionPreferences = () => ({ reduced: true });' },
+  { match: '/hooks/useMotionPreferences\\.js$', contents: 'export const useMotionPreferences = () => ({ reduced: true, preferences: { mode: "off", companion: false } });' },
   { match: '^react-dom$', contents: 'export const createPortal = node => node;' },
 ];
 const { default: VideoView } = await loadModule('src/views/VideoView.jsx', { stubs });

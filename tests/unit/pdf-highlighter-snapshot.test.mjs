@@ -24,6 +24,7 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import * as ink from '../../src/lib/ink.js';
 import { createInkEngine } from '../../src/lib/ink/engine.js';
+import { createLivePen } from '../../src/lib/ink/live-pen.js';
 
 const SRC = readFileSync(new URL('../../src/views/PdfAnnotateView.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
@@ -66,11 +67,10 @@ function reader(canvas, settled, { scale = 1.5 } = {}) {
     clearTimeout() {},
     Date: { now: () => 1e6 },
     pageScale: scale,
-    zoom: 1,
+    tool: 'highlighter',
     penOnly: false,
     inkDpr: () => 2,
     overlayFor: () => canvas,
-    inkCtxFor: () => canvas.getContext('2d', { desynchronized: true }),
     drawPageRef: { current: 1 },
     drawingRef: { current: { on: false, points: [] } },
     currentStrokesRef: { current: settled },
@@ -82,6 +82,11 @@ function reader(canvas, settled, { scale = 1.5 } = {}) {
     maybePullAfterStroke() {},
     scheduleSave() {},
     setRedoStack() {},
+    setLassoLoop() {},
+    setTapeDraft() {},
+    queue: { hold() {} },
+    stage: { down() {}, move() {}, lift() {} },
+    pen: createLivePen(),
     // Only the stroke's own coordinates matter here; the event carries them.
     pointFromEvent: (e) => [e.x, e.y],
   };
@@ -200,7 +205,7 @@ async function canvasLib() {
 // points, then the live stroke as one path.
 function reference(canvas, settled, stroke, scale) {
   ink.redrawInk(canvas, settled, scale);
-  const g = canvas.getContext('2d', { desynchronized: true });
+  const g = canvas.getContext('2d');
   ink.applyBrush(g, stroke);
   ink.strokeAsOnePath(g, stroke.points, canvas.width, canvas.height, ink.widthAt(stroke, stroke.points[0], scale));
   ink.resetBrush(g);

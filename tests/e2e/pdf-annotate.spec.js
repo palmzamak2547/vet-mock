@@ -34,7 +34,7 @@ const manyPagePdf = (n) => Buffer.from(
   + Array.from({ length: n }, (_, i) => (i + 3) + ' 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 500]>>endobj\n').join('')
   + 'trailer<</Root 1 0 R>>\n', 'latin1');
 
-async function openReaderWithPdf(page, pages = 1) {
+async function openReaderWithPdf(page, pages = 1, { tool = 'ปากกา' } = {}) {
   await page.goto('/app/tools/pdf');
   await page.locator('input[type=file]').setInputFiles({
     name: 'e2e.pdf',
@@ -50,7 +50,11 @@ async function openReaderWithPdf(page, pages = 1) {
   // duplicates are then dropped by the near-duplicate filter.
   await expect(page.locator('[data-page="1"][data-render-state="ready"]')).toBeVisible({ timeout: 30_000 });
   await settledPage(page, 1);
+  if (tool) await pick(page, tool);
 }
+
+// A document opens to be read. A test that writes picks its tool first, as a student does.
+const pick = (page, name) => page.getByRole('button', { name, exact: true }).click();
 
 // ── Waiting on conditions, not on a clock ───────────────────────────────
 // This spec used to sleep 31.8 s per project (37 waitForTimeout calls), which
@@ -119,8 +123,7 @@ const penOnlySwitch = (page) => page.locator('button[aria-label="รับเฉ
 // works perfectly.
 function overlayBox(page) {
   return page.evaluate(() => {
-    const ov = [...document.querySelectorAll('canvas')]
-      .find((c) => getComputedStyle(c).position === 'absolute');
+    const ov = document.querySelector('.vmx-pdf-ink');
     const r = ov.getBoundingClientRect();
     const top = Math.max(r.top, 0);
     const bottom = Math.min(r.bottom, window.innerHeight);
@@ -132,8 +135,7 @@ function overlayBox(page) {
 
 function inkPixels(page) {
   return page.evaluate(() => {
-    const ov = [...document.querySelectorAll('canvas')]
-      .find((c) => getComputedStyle(c).position === 'absolute');
+    const ov = document.querySelector('.vmx-pdf-ink');
     const d = ov.getContext('2d').getImageData(0, 0, ov.width, ov.height).data;
     let n = 0;
     for (let i = 3; i < d.length; i += 4) if (d[i] > 8) n++;
@@ -169,8 +171,7 @@ function storedRecord(page) {
 // in try/catch precisely so synthetic PointerEvents can drive them.
 async function installPointerRig(page) {
   return page.evaluate(() => {
-    const ov = [...document.querySelectorAll('canvas')]
-      .find((c) => getComputedStyle(c).position === 'absolute');
+    const ov = document.querySelector('.vmx-pdf-ink');
     const r = ov.getBoundingClientRect();
     window.__fire = (type, id, pointerType, cx, cy) => ov.dispatchEvent(new PointerEvent(type, {
       pointerId: id, pointerType, clientX: cx, clientY: cy, bubbles: true, cancelable: true,
@@ -263,6 +264,7 @@ test('a personal PDF opened from the shelf retains ink when returning to the sea
   // layout settles; drawing during that second render lands on the loading
   // cover. Draw only once the page has stopped moving.
   await settledPage(page, 1);
+  await pick(page, 'ปากกา');
   const box = await overlayBox(page);
   const y = box.y + box.h * 0.3;
   await page.mouse.move(box.x + 30, y);
@@ -286,12 +288,12 @@ test('a personal PDF opened from the shelf retains ink when returning to the sea
 test('same-millisecond native saves keep the page tracker and new ink together', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-09-08T08:30:00Z'));
   await openReaderWithPdf(page, 4);
-  await page.locator('[data-page="3"]').evaluate(el => { el.parentElement.scrollTop = el.offsetTop - 8; });
+  await page.locator('[data-page="3"]').evaluate(el => { el.closest('.vmx-pdf-frame').scrollTop = el.offsetTop - 8; });
   await expect(page.locator('[data-page="3"][data-render-state="ready"]')).toBeVisible();
   await expect.poll(async () => (await storedRecordRaw(page))?.lastPage).toBe(3);
   const box = await page.locator('[data-page="3"]').evaluate(el => {
-    const canvas = el.querySelectorAll('canvas')[1].getBoundingClientRect();
-    const viewport = el.parentElement.getBoundingClientRect();
+    const canvas = el.querySelector('.vmx-pdf-ink').getBoundingClientRect();
+    const viewport = el.closest('.vmx-pdf-frame').getBoundingClientRect();
     return { x: canvas.left, y: Math.max(canvas.top, viewport.top) + 30, width: canvas.width };
   });
   await page.mouse.move(box.x + 30, box.y);
@@ -313,16 +315,16 @@ test('the reader is a scrolling column and a stroke lands on the page it was dra
 
   await page.evaluate(() => {
     const el = document.querySelector('[data-page="3"]');
-    el.parentElement.scrollTop = el.offsetTop - 8;
+    el.closest('.vmx-pdf-frame').scrollTop = el.offsetTop - 8;
   });
   await expect(page.locator('[data-page="3"][data-render-state="ready"]')).toBeVisible();
   await settledPage(page, 3);
 
   const box = await page.evaluate(() => {
     const el = document.querySelector('[data-page="3"]');
-    const c = el.querySelectorAll('canvas')[1];
+    const c = el.querySelector('.vmx-pdf-ink');
     const r = c.getBoundingClientRect();
-    const w = el.parentElement.getBoundingClientRect();
+    const w = el.closest('.vmx-pdf-frame').getBoundingClientRect();
     return { x: r.left, y: Math.max(r.top, w.top) + 30, w: r.width };
   });
   await page.mouse.move(box.x + 40, box.y);
@@ -358,7 +360,7 @@ test('distant pages let go of their bitmaps', async ({ page }) => {
     'the column never finished rendering',
   );
   expect(await rendered(), 'every page rendered at once').toBeLessThan(8);
-  await page.evaluate(() => { document.querySelector('[data-page]').parentElement.scrollTop = 99999; });
+  await page.evaluate(() => { document.querySelector('.vmx-pdf-frame').scrollTop = 99999; });
   await expect(page.locator('[data-page="8"][data-render-state="ready"]')).toBeVisible();
   // Pages scrolled far away let go as the observer reports them; a column
   // that keeps every bitmap never gets below eight.
@@ -410,8 +412,7 @@ test('the highlighter stays translucent where it crosses itself', async ({ page 
   // preview. Read the canvas after that repaint and once it holds.
   await nextFrames(page);
   const maxAlpha = await steady(() => page.evaluate(() => {
-    const ov = [...document.querySelectorAll('canvas')]
-      .find((c) => getComputedStyle(c).position === 'absolute');
+    const ov = document.querySelector('.vmx-pdf-ink');
     const d = ov.getContext('2d').getImageData(0, 0, ov.width, ov.height).data;
     let max = 0;
     for (let i = 3; i < d.length; i += 4) if (d[i] > max) max = d[i];
@@ -440,8 +441,7 @@ test('a finger that scrolled in pen-only mode does not become half of a pinch', 
   // One stylus contact turns pen-only mode on, the way it does for a student
   // who has just picked up their Pencil.
   const penOnly = await page.evaluate(() => {
-    const ov = [...document.querySelectorAll('canvas')]
-      .find((c) => getComputedStyle(c).position === 'absolute');
+    const ov = document.querySelector('.vmx-pdf-ink');
     const r = ov.getBoundingClientRect();
     const x = r.left + r.width / 2;
     const y = r.top + Math.min(r.height / 2, 120);
@@ -491,9 +491,8 @@ test('a finger that scrolled in pen-only mode does not become half of a pinch', 
 test('zoom keeps the point under the cursor put and never widens the layout', async ({ page }) => {
   await openReaderWithPdf(page);
   const measure = () => page.evaluate(() => {
-    const ov = [...document.querySelectorAll('canvas')]
-      .find((c) => getComputedStyle(c).position === 'absolute');
-    const wrap = ov.parentElement.parentElement;
+    const ov = document.querySelector('.vmx-pdf-ink');
+    const wrap = document.querySelector('.vmx-pdf-frame');
     return {
       pageWidth: ov.parentElement.querySelector('canvas').width,
       scrollW: wrap.scrollWidth,
@@ -540,7 +539,7 @@ test('zoom keeps the point under the cursor put and never widens the layout', as
     // centre-anchored zoom.
     const centred = await page.evaluate(() => {
       const row = document.querySelector('[data-page="1"]');
-      const wrap = row.closest('div[style*="overflow"]') || row.parentElement;
+      const wrap = document.querySelector('.vmx-pdf-frame');
       const w = wrap.getBoundingClientRect();
       const cy = w.top + w.height / 2;
       const b = row.getBoundingClientRect();
@@ -579,14 +578,12 @@ test('zoom keeps the point under the cursor put and never widens the layout', as
   // way to scroll back to it, so an overflowing wrapper must be scrollable.
   if (after.scrollW > after.clientW) {
     await page.evaluate(() => {
-      const ov = [...document.querySelectorAll('canvas')]
-        .find((c) => getComputedStyle(c).position === 'absolute');
-      ov.parentElement.parentElement.scrollLeft = 99999;
+      const ov = document.querySelector('.vmx-pdf-ink');
+      document.querySelector('.vmx-pdf-frame').scrollLeft = 99999;
     });
     const left = await page.evaluate(() => {
-      const ov = [...document.querySelectorAll('canvas')]
-        .find((c) => getComputedStyle(c).position === 'absolute');
-      return ov.parentElement.parentElement.scrollLeft;
+      const ov = document.querySelector('.vmx-pdf-ink');
+      return document.querySelector('.vmx-pdf-frame').scrollLeft;
     });
     expect(left, 'the zoomed page could not be scrolled sideways').toBeGreaterThan(0);
   }
@@ -687,8 +684,7 @@ test('a rough rectangle held still snaps to a clean five-point rectangle', async
 
   await page.evaluate(() => {
     const f = window.__fire;
-    const ov = [...document.querySelectorAll('canvas')]
-      .find((c) => getComputedStyle(c).position === 'absolute');
+    const ov = document.querySelector('.vmx-pdf-ink');
     const r = ov.getBoundingClientRect();
     const x0 = r.left + r.width * 0.25;
     const x1 = r.left + r.width * 0.65;
@@ -892,7 +888,7 @@ test('a pinch that interrupts a stroke on page 2 does not paint page 1 ink there
   // Scroll page 2 into view.
   await page.evaluate(() => {
     const el = document.querySelector('[data-page="2"]');
-    el.parentElement.scrollTop = el.offsetTop - 8;
+    el.closest('.vmx-pdf-frame').scrollTop = el.offsetTop - 8;
   });
   await expect(page.locator('[data-page="2"][data-render-state="ready"]')).toBeVisible();
   await settledPage(page, 2);
@@ -900,9 +896,9 @@ test('a pinch that interrupts a stroke on page 2 does not paint page 1 ink there
   // On page 2: a finger starts a stroke, a second finger interrupts it.
   const r2 = await page.evaluate(() => {
     const el = document.querySelector('[data-page="2"]');
-    const ov = [...el.querySelectorAll('canvas')].find((c) => getComputedStyle(c).position === 'absolute');
+    const ov = el.querySelector('.vmx-pdf-ink');
     const r = ov.getBoundingClientRect();
-    const w = el.parentElement.getBoundingClientRect();
+    const w = el.closest('.vmx-pdf-frame').getBoundingClientRect();
     window.__fire2 = (type, id, cx, cy) => ov.dispatchEvent(new PointerEvent(type, {
       pointerId: id, pointerType: 'touch', clientX: cx, clientY: cy, bubbles: true, cancelable: true,
       isPrimary: id === 1, pressure: type === 'pointerup' ? 0 : 0.5, buttons: type === 'pointerup' ? 0 : 1,
@@ -922,7 +918,7 @@ test('a pinch that interrupts a stroke on page 2 does not paint page 1 ink there
 
   const inkOnPage2 = await page.evaluate(() => {
     const el = document.querySelector('[data-page="2"]');
-    const ov = [...el.querySelectorAll('canvas')].find((c) => getComputedStyle(c).position === 'absolute');
+    const ov = el.querySelector('.vmx-pdf-ink');
     const d = ov.getContext('2d').getImageData(0, 0, ov.width, ov.height).data;
     let n = 0;
     for (let i = 3; i < d.length; i += 4) if (d[i] > 8) n++;
@@ -949,13 +945,13 @@ test('undo after scrolling on still takes back the last stroke', async ({ page }
   // Scroll so page 2 is the page in view.
   await page.evaluate(() => {
     const el = document.querySelector('[data-page="2"]');
-    el.parentElement.scrollTop = el.offsetTop - 8;
+    el.closest('.vmx-pdf-frame').scrollTop = el.offsetTop - 8;
   });
   await expect(page.locator('[data-page="2"][data-render-state="ready"]')).toBeVisible();
   await settledPage(page, 2);
   const inView = await page.evaluate(() => {
     const rows = [...document.querySelectorAll('[data-page]')];
-    const wrap = rows[0].parentElement.getBoundingClientRect();
+    const wrap = document.querySelector('.vmx-pdf-frame').getBoundingClientRect();
     const mid = wrap.top + wrap.height / 2;
     const row = rows.find((r) => { const b = r.getBoundingClientRect(); return b.top <= mid && b.bottom >= mid; });
     return Number(row?.dataset.page);
@@ -972,4 +968,28 @@ test('undo after scrolling on still takes back the last stroke', async ({ page }
     const rec = await storedRecordRaw(page);
     return [(rec?.strokesByPage?.['1'] || []).length, (rec?.deleted || []).length];
   }, { message: 'the last stroke was not taken back as a tombstone' }).toEqual([0, 1]);
+});
+
+// A slide exported from PowerPoint is 960 pt wide. The fit to width stopped at
+// 40%, so at "100%" its right edge stood outside a phone's frame.
+test('a wide slide fits the frame of a phone, and only the page itself lies over it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/app/tools/pdf?season=christmas');
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'slides.pdf', mimeType: 'application/pdf',
+    buffer: Buffer.from(manyPagePdf(3).toString('latin1').replaceAll('[0 0 400 500]', '[0 0 960 540]'), 'latin1'),
+  });
+  await expect(page.locator('[data-page="1"][data-render-state="ready"]')).toBeVisible({ timeout: 30_000 });
+  await settledPage(page, 1);
+  const seen = await page.evaluate(() => {
+    const row = document.querySelector('[data-page="1"]');
+    const frame = row.closest('.vmx-pdf-frame');
+    const [a, b] = [row.getBoundingClientRect(), frame.getBoundingClientRect()];
+    return { left: a.left - b.left, right: b.right - a.right, sideways: frame.scrollWidth - frame.clientWidth,
+      fallsOver: [...document.querySelectorAll('.vmx-night-snow')].filter((e) => getComputedStyle(e).display !== 'none').length };
+  });
+  expect(seen.left).toBeGreaterThanOrEqual(0);
+  expect(seen.right).toBeGreaterThanOrEqual(0);
+  expect(seen.sideways).toBeLessThanOrEqual(0);
+  expect(seen.fallsOver).toBe(0);
 });

@@ -51,6 +51,24 @@ test('browser chrome follows the active palette and theme in glass', async ({ pa
   await expect(page.locator('#vmx-glass-theme-color')).not.toHaveAttribute('name', 'theme-color');
 });
 
+// The dark theme named its action colour by value, for the green: the first card of Home kept a green frame round a
+// plum button (5.348.0). The green itself stays as it was.
+test('in the dark theme the action colour follows the palette', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('vmx-theme', '"dark"'));
+  await page.goto('/');
+  const colours = (palette) => page.locator('html').evaluate((root, name) => {
+    if (name) root.dataset.palette = name; else delete root.dataset.palette;
+    const read = (key) => getComputedStyle(root).getPropertyValue(key).trim();
+    return { action: read('--vmx-color-learning'), accent: read('--clr-sage') };
+  }, palette);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  for (const palette of ['ocean', 'plum', 'cherry', 'mono', 'forest']) {
+    const { action, accent } = await colours(palette);
+    expect(action, palette).toBe(accent);
+  }
+  expect((await colours(null)).action).toBe('#5f8a5f');
+});
+
 test('the classic design persists and restores the original phone chrome', async ({ page }) => {
   await page.goto('/');
   const root = page.locator('html');
@@ -144,7 +162,7 @@ for (const viewport of [{ width: 390, height: 664 }, { width: 664, height: 390 }
     const root = page.locator('html');
     const header = page.locator('.vmx-header');
     const frame = page.locator('.vmx-header-frame');
-    const trigger = header.locator('.vmx-theme-btn[aria-expanded]');
+    const trigger = header.locator('.vmx-theme-wrap > button[aria-expanded]');
     const panel = header.locator('.vmx-theme-panel');
     await expect(trigger).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
@@ -221,7 +239,7 @@ test('phone overlays stay flat inside each other and use opaque fallbacks', asyn
     return { total: blurred.length, nested: blurred.some((el) => blurred.some((parent) => parent !== el && parent.contains(el))) };
   });
   await expect(page.locator('.vmx-bottom-nav')).toHaveCSS('backdrop-filter', /blur\(22px\)/);
-  await page.locator('.vmx-theme-btn').click();
+  await page.locator('.vmx-theme-wrap > button').click();
   await expect(page.locator('.vmx-theme-panel')).toHaveCSS('backdrop-filter', /blur\(22px\)/);
   const { total, nested } = await count();
   expect(total).toBeLessThanOrEqual(3);
@@ -231,7 +249,7 @@ test('phone overlays stay flat inside each other and use opaque fallbacks', asyn
   // drew the fallback after a reload. So the page loads under the setting, as a student's would.
   await page.emulateMedia({ contrast: 'more' });
   await page.reload();
-  await page.locator('.vmx-theme-btn').click();
+  await page.locator('.vmx-theme-wrap > button').click();
   await expect(page.locator('.vmx-theme-panel')).toHaveCSS('backdrop-filter', 'none');
   await expect(page.locator('.vmx-theme-panel')).toHaveCSS('background-color', 'rgb(253, 248, 239)');
   await page.emulateMedia({ forcedColors: 'active' });
