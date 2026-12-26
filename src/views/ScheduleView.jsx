@@ -26,6 +26,7 @@ import MonthCalendar from '../components/MonthCalendar.jsx';
 import CourseMark from '../components/CourseMark.jsx';
 import NavIcon, { Way } from '../components/NavIcon.jsx';
 import '../styles-schedule.css';
+import { leaveFor } from '../lib/case-entry.js';
 
 // The page, top to bottom (styles-schedule.css):
 //   the classes of the day in question, with the week one tap away
@@ -79,7 +80,7 @@ function SheetFailure({ error, repeated, onRetry, what = 'ตารางสอ�
   return (
     <div role="alert" className="vmx-timetable-failed">
       <span>{text}</span>
-      {reload && <button type="button" className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={() => window.location.reload()}>โหลดหน้านี้ใหม่</button>}
+      {reload && <button type="button" className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={() => leaveFor(() => window.location.reload())}>โหลดหน้านี้ใหม่</button>}
       <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={onRetry}>ลองอีกครั้ง</button>
     </div>
   );

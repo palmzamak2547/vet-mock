@@ -169,8 +169,9 @@ let guard = null;
 let clearing = 0;
 
 const onGuard = () => {
+  if (!guard?.on) return false;
   const state = window.history.state;
-  return Boolean(guard?.on) && (Number(state?.vmxCaseSheet) || 0) === guard.depth && (state?.vmxView ?? null) === guard.view;
+  return (Number(state?.vmxCaseSheet) || 0) === guard.depth && (state?.vmxView ?? null) === guard.view;
 };
 
 function raise() {
@@ -235,4 +236,22 @@ export function enterPage(state, url, replace = false) {
   guard = null;
   if (replace) goBack(1, () => h.replaceState(state, '', url));
   else { h.replaceState(state, '', url); settle(); }
+}
+
+/**
+ * Leaves the document: `to` is an address, or what loads this one again. From a sheet, the guard goes first: a step
+ * back still on its way when the new document was asked for called the trip off, and the tap did nothing.
+ */
+export function leaveFor(to) {
+  if (afterLanding(() => leaveFor(to))) return;
+  const go = () => {
+    if (was !== null) window.history.scrollRestoration = was; // the page is gone before settle() comes round
+    was = null;
+    if (typeof to === 'function') to();
+    else window.location.assign(to);
+  };
+  if (!onGuard()) { go(); return; }
+  guard = null;
+  sheets.forEach((sheet) => { sheet.closing = true; });
+  goBack(1, go);
 }

@@ -16,6 +16,8 @@ test.beforeEach(async ({ page }, info) => {
 });
 
 const box = (page) => page.getByRole('dialog');
+// The page is short until its pictures' boxes are laid out.
+const scrolled = (page) => expect.poll(() => page.evaluate(() => { window.scrollTo(0, 700); return Math.round(window.scrollY); }), 'scrolled down').toBe(700);
 const search = async (page) => {
   await page.getByRole('button', { name: 'ค้นหา', exact: true }).first().click();
   await expect(box(page)).toBeVisible();
@@ -44,6 +46,7 @@ test('Back closes the search box, and the next Back is the page\'s own', async (
 test('a page opened from the search box leads back to the page it was opened on, in one Back', async ({ page }) => {
   await page.goto('/app/tissues', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#main')).toBeFocused();
+  await scrolled(page);
   await search(page);
   await box(page).getByRole('combobox').fill('ตารางสอบ');
   await box(page).getByRole('option', { name: /ตาราง/ }).first().click();
@@ -51,6 +54,29 @@ test('a page opened from the search box leads back to the page it was opened on,
   await expect(box(page)).toHaveCount(0);
   await page.goBack();
   await expect(page).toHaveURL(/\/app\/tissues$/);
+  await expect.poll(() => page.evaluate(() => Math.round(window.scrollY)), 'the place on the page').toBe(700);
+});
+
+test('another of our sites picked in the search box opens, and Back leads to the page the box lay on', async ({ page }) => {
+  await page.context().route('https://vca.vetmock.com/**', async (route) => {
+    await new Promise((done) => setTimeout(done, 400)); // as long as a phone waits for another site
+    await route.fulfill({ contentType: 'text/html', body: '<title>VCA</title><h1>VCA</h1>' }).catch(() => {});
+  });
+  await page.goto('/app/tissues', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#main')).toBeFocused();
+  await scrolled(page);
+  for (let i = 0; i < 4; i += 1) {
+    await search(page);
+    await box(page).getByRole('combobox').fill('VCA');
+    await box(page).getByRole('option', { name: /VCA/ }).first().click();
+    await expect(page, `visit ${i + 1}`).toHaveURL(/^https:\/\/vca\.vetmock\.com\//, { timeout: 5000 });
+    await page.goBack();
+    await expect(page).toHaveURL(/\/app\/tissues$/);
+    await expect(page.locator('#main')).toBeVisible();
+    await expect(box(page)).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => history.state?.vmxCaseSheet ?? null)).toBe(null);
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY)), 'the place on the page').toBe(700);
+  }
 });
 
 test('in a set, Back closes the question the X asks, and the set stays', async ({ page }) => {

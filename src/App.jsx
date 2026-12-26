@@ -31,7 +31,7 @@ import { createSingleFlight, parkedStillCurrent, resumeParkedSet } from './lib/p
 import { useAuth } from './hooks/useAuth.js';
 import { useWakeLock } from './hooks/useWakeLock.js';
 import { useBackCloses } from './hooks/useBackCloses.js';
-import { enterPage } from './lib/case-entry.js';
+import { enterPage, leaveFor } from './lib/case-entry.js';
 import { useOnlineCount } from './hooks/useOnlineCount.js';
 import { useOnlineStatus } from './hooks/useOnlineStatus.js';
 import { useUserDataSync } from './hooks/useUserDataSync.js';
@@ -164,7 +164,7 @@ function VetCalculatorHost() {
           confirmLabel: 'ลองใหม่',
           cancelLabel: 'ปิด',
         });
-        if (again && alive) window.location.reload();
+        if (again && alive) leaveFor(() => window.location.reload());
         return;
       }
       loadingRef.current = false;
@@ -3566,7 +3566,7 @@ export default function App() {
 
   if (wall.state !== 'open' && !GATE_PUBLIC_VIEWS.has(view)) {
     return (
-      <ErrorBoundary onReset={() => window.location.reload()}>
+      <ErrorBoundary onReset={() => leaveFor(() => window.location.reload())}>
         <Suspense fallback={<div style={{ minHeight: '100dvh', background: 'var(--clr-bg)' }} aria-busy="true" />}>
           <ChulaGateView wall={wall} user={user} onAbout={() => setView('landing')} />
         </Suspense>

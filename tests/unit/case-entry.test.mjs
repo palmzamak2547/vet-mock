@@ -3,7 +3,8 @@
 // leave-the-set dialog in the middle of a timed paper.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pushEntry, leaveEntry, ownPop, dropEntry, openSheet, enterPage } from '../../src/lib/case-entry.js';
+import { readdirSync, readFileSync } from 'node:fs';
+import { pushEntry, leaveEntry, ownPop, dropEntry, openSheet, enterPage, leaveFor } from '../../src/lib/case-entry.js';
 
 // A window with a history stack whose Back fires popstate a task later, as a browser's does, and an
 // app listener in the bubble phase that counts what it hears (App.jsx reads Back in a paper there).
@@ -260,6 +261,41 @@ test('leaving a paper by its dialog: the next page stands where the paper stood'
   enterPage({ vmxView: 'review' });
   await tick();
   assert.deepEqual(views(entries), ['home', 'results', 'review']);
+});
+
+test('leaving for another site from the search box: the box\'s entry goes first, and the trip is not called off', async () => {
+  const { win, app, backs, here } = fakeWindow({ vmxView: 'tissues' });
+  const trips = [];
+  win.location.assign = (url) => trips.push({ url, at: here() });
+  globalThis.window = win;
+  let gone = null;
+  gone = openSheet(() => gone());
+  gone(); // the box closes in the tap that picks the site
+  leaveFor('https://vca.vetmock.com/');
+  await tick();
+  assert.deepEqual(trips, [{ url: 'https://vca.vetmock.com/', at: 0 }]);
+  assert.equal(backs.length, 1, 'no step back after the trip began');
+  assert.deepEqual(app, []);
+  // With nothing open it leaves at once.
+  leaveFor('https://ai.vetmock.com/');
+  assert.equal(trips.length, 2);
+  // "Load the page again?" answered with yes: the box closes, and the page is loaded once it stands alone.
+  let loaded = 0;
+  gone = openSheet(() => gone());
+  gone();
+  leaveFor(() => { loaded += here() === 0 ? 1 : 10; });
+  await tick();
+  assert.equal(loaded, 1);
+});
+
+test('every page and piece leaves the document through leaveFor', () => {
+  const src = new URL('../../src/', import.meta.url);
+  const files = ['App.jsx', ...['components', 'views'].flatMap((dir) => readdirSync(new URL(`${dir}/`, src), { recursive: true }).map((name) => `${dir}/${name}`))]
+    .filter((name) => /\.jsx?$/.test(name) && !name.endsWith('/ErrorBoundary.jsx')); // it stands in the page's place, over nothing
+  const raw = files.flatMap((name) => readFileSync(new URL(name, src), 'utf8').split('\n')
+    .filter((line) => /location\.(reload|assign)\(/.test(line.replace(/leaveFor\(\(\) => window\.location\.reload\(\)\)/g, '')))
+    .map((line) => `${name}: ${line.trim()}`));
+  assert.deepEqual(raw, []);
 });
 
 test('a dialog over a sheet that has an entry of its own: both go in one step', async () => {
