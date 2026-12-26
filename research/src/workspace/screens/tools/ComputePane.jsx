@@ -123,7 +123,7 @@ export default function Pane({ p }) {
           <Field label={t('tools.newColumnName')} htmlFor="rs-compute-name">
             <input id="rs-compute-name" className="rs-input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
           </Field>
-          <Field label={t('tools.compute.expression')} hint={t('tools.compute.expressionHint')} htmlFor="rs-compute-expr">
+          <Field label={t('tools.compute.expression')} hint={<>{t('tools.compute.expressionHint')} <code className="rs-mono">{'100 * (1 - {OD} / {OD control})'}</code></>} htmlFor="rs-compute-expr">
             <textarea id="rs-compute-expr" ref={area} className="rs-input rs-mono rs-tl-expr" rows={3} spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} aria-invalid={Boolean(parsed && !parsed.ok) || undefined} aria-describedby="rs-compute-status" />
           </Field>
           <div id="rs-compute-status" role="status" aria-live="polite">

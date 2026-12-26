@@ -19,23 +19,21 @@
   position: absolute;
   left: 0;
   top: 0;
-  transition: none;
   height: 2px;
-  margin-top: -1px;
-  background: var(--clr-sage);
+  background: var(--atlas-on);
+  opacity: .6;
   transform-origin: 0 50%;
 }
 
 .vmx-atlas-leader::before {
   content: '';
   position: absolute;
-  left: -3.5px;
-  top: -2.75px;
-  width: 7px;
-  height: 7px;
+  left: -4px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--clr-sage);
-  box-shadow: 0 0 0 1.5px var(--clr-surface);
 }
 
 .vmx-atlas-label {
@@ -43,8 +41,8 @@
   left: 0;
   top: 0;
   /* Names follow the model every frame and are measured as they change shape.
-     Reduced motion turns every change into a 0.01ms transition, and a name
-     read mid-change was placed without its padding: they never transition. */
+     A name read in the middle of a change is placed without its padding:
+     they never transition. */
   transition: none;
   z-index: 1;
   display: inline-flex;

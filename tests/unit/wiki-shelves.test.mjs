@@ -12,9 +12,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadModule, mount, settle, findAll, textOf } from '../helpers/fake-react.mjs';
 import { SHELF_TOTALS, SHELF_SUBJECTS } from '../../src/lib/vetwiki/shelf.generated.js';
+import { thaiDay } from '../../src/lib/vetwiki/thai-day.js';
 import { SUBJECTS } from '../../src/data/curriculum.js';
 
-const { default: WikiShelves, WikiFeatured, spineSize, spineLabel, spineFontSize, thaiDay } = await loadModule('src/components/WikiShelves.jsx', { stubs: [
+const { default: WikiShelves, WikiFeatured, spineSize, spineLabel, spineFontSize } = await loadModule('src/components/WikiShelves.jsx', { stubs: [
   { match: '(^|/)Mochi\\.jsx$', contents: 'export default () => null;' },
 ] });
 
@@ -100,7 +101,7 @@ test('a spine pulls its volume out and the volume opens a chapter', async () => 
 });
 
 test('the index opens on the shelves: every subject a volume, no library counts, a book to start from', async (t) => {
-  const { default: KnowledgeView } = await loadModule('src/views/KnowledgeView.jsx', { stubs: [
+  const { default: KnowledgeView, loadShelves } = await loadModule('src/views/KnowledgeView.jsx', { stubs: [
     { match: '\\.css$', contents: '' },
     { match: 'Mochi\\.jsx$', contents: 'export default () => null;' },
     { match: '/components/(FeatureTip|ReadingEffects|ReportConcern|SlideFigures|ConflictNote|StatePanel|OptionalFeature)\\.jsx$',
@@ -119,6 +120,8 @@ test('the index opens on the shelves: every subject a volume, no library counts,
   };
   t.after(() => { for (const k of ['window', 'localStorage', 'sessionStorage']) delete globalThis[k]; });
 
+  // src/app/lazy-views.js has the shelves here before the index is drawn.
+  await loadShelves();
   const v = mount(KnowledgeView, { goHome() {}, setView() {} });
   await settle(v);
   const spines = () => findAll(v.tree, (n) => n.type === 'button' && /vw-spine/.test(n.props.className || ''));

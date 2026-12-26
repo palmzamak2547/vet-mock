@@ -22,7 +22,7 @@
 .rs-wall-dot--gold { background: var(--rs-gold); opacity: 1; }
 
 /* Thai stacked marks: 1.2 is the floor for a heading that wraps. */
-.rs-wall-title { font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: 0; text-wrap: balance; }
+.rs-wall-title { font-size: 26px; font-weight: 700; line-height: var(--rs-lh-heading); letter-spacing: 0; text-wrap: balance; }
 @media (min-width: 720px) { .rs-wall-title { font-size: 28px; } }
 .rs-wall-lead { color: var(--rs-ink-soft); font-size: 16px; line-height: 1.65; }
 .rs-wall-who {

@@ -16412,6 +16412,10 @@ export const QB_VCA_SUPER = [
     ],
     "answer": 1,
     "explain": "ผลตรวจระบบประสาทแสดงว่า proprioception หายทั้ง 4 ขา ขาหน้ามี flexor reflex และ extensor carpi radialis reflex ลดลง (คะแนน 1) ซึ่งเป็นลักษณะ LMN ส่วนขาหลังมี flexor reflex และ patellar reflex ปกติ (คะแนน 2) ซึ่งเป็นลักษณะ UMN รูปแบบขาหน้า LMN ร่วมกับขาหลัง UMN บ่งชี้รอยโรคที่ cervicothoracic intumescence คือ C6-T2 ส่วน bulbocavernosus reflex ที่ยังมีและไม่มีปัสสาวะเล็ดบอกว่าไขสันหลังส่วน sacral ปกติ\n— \"C1-C5\" = ขาหน้าและขาหลังเป็น UMN ทั้งหมด reflex ขาหน้าต้องปกติหรือเพิ่มขึ้น\n— \"T3-L3\" = ขาหน้าจะปกติทั้ง proprioception และ reflex\n— \"L4-S3\" = ขาหลังจะมี reflex ลดลงแบบ LMN และขาหน้าปกติ",
+    "explainImage": "/figures/questions/q890.webp",
+    "explainImageAlt": "โครงกระดูกสุนัขสี่ตัวแยกตามช่วงไขสันหลัง: C1-C5 เป็น UMN ทั้งขาหน้าและขาหลัง, C6-T2 ขาหน้าเป็น LMN ขาหลังเป็น UMN, T3-L3 ขาหน้าปกติ ขาหลังเป็น UMN, L4-S3 ขาหน้าปกติ ขาหลังเป็น LMN",
+    "explainImageCaption": "สีฟ้าคือขาที่พบ UMN signs สีแดงคือขาที่พบ LMN signs สีกระดูกคือขาที่ปกติ",
+    "explainImageCredit": "โครงกระดูก: Heiko Stark, FSU Jena, DogModel (MIT)",
     "source": "ชุด Super สรุป หมาแมว (@Fukfangfluffy_channel) หน้า 39 ข้อ 33; ชุดรวมข้อสอบเก่า Neurology (VCA58-68) ปี 2561 ข้อ 1; ตัวเลือกที่ต้นฉบับขาดเติมขึ้นให้ครบ",
     "sourcePages": [
       {

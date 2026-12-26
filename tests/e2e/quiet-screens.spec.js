@@ -61,7 +61,7 @@ test('the subject picker carries no grading chip; the subject screen keeps it in
   await expect(fold).toContainText('ตัดเกรดอิงเกณฑ์');
 });
 
-test('topic cards keep one past-paper chip and only the notes that change what to study', async ({ page }) => {
+test('topic cards draw their past papers and keep only the notes that change what to study', async ({ page }) => {
   // Equine, under the final: 17 of its cards carried a schedule or provenance note.
   await page.addInitScript(() => localStorage.setItem('vmx-selected-phase', JSON.stringify('1-final')));
   await page.goto('/');
@@ -69,10 +69,22 @@ test('topic cards keep one past-paper chip and only the notes that change what t
   await page.locator('.vmx-subject-card').filter({ hasText: 'เวชปฏิบัติม้า' }).first().click();
   const cards = page.locator('.vmx-topic-card');
   await expect(cards.first()).toBeVisible();
-  // The chip says one figure as a sentence, never "N/M, P%".
-  const chips = page.locator('.vmx-topic-past');
-  expect(await chips.count()).toBeGreaterThan(0);
-  for (const text of await chips.allTextContents()) expect(text).toMatch(/^เป็นข้อสอบเก่า \d+%$/);
+  // The share is a part of the bar, never a figure "N/M, P%"; the one number on a card is what its tap opens.
+  await expect(page.locator('.vmx-topic-key .is-past')).toBeVisible();
+  const bars = page.locator('.vmx-topic-bar');
+  expect(await bars.count()).toBeGreaterThan(0);
+  const drawn = await bars.evaluateAll((all) => all.map((bar) => {
+    const [past, rest] = [...bar.children].map((part) => part.getBoundingClientRect().width);
+    const card = bar.closest('.vmx-topic-card');
+    const name = card.querySelector('.vmx-topic-main').getAttribute('aria-label');
+    return { all: Number(card.querySelector('.count').textContent.match(/^(\d+) ข้อ$/)[1]), old: Number(name.match(/, เป็นข้อสอบเก่า (\d+) ข้อ/)?.[1] || 0), past, rest, room: bar.clientWidth };
+  }));
+  const most = Math.max(...drawn.map((d) => d.all));
+  for (const d of drawn) {
+    // 3 px is the least a part is drawn, and 2 px stand between the two.
+    expect(Math.abs(d.past - (d.old / most) * (d.room - 2)), JSON.stringify(d)).toBeLessThan(3.5);
+    expect(Math.abs(d.rest - ((d.all - d.old) / most) * (d.room - 2)), JSON.stringify(d)).toBeLessThan(3.5);
+  }
   // A note on a card is a caveat; course codes and slide covers are not on any card.
   for (const text of await page.locator('.vmx-topic-card .vmx-topic-note').allTextContents()) {
     expect(text).not.toMatch(/ตารางสอน Vet 86|ปกสไลด์|3106510/);
@@ -127,4 +139,33 @@ test('a disagreement with the lecture is marked once, at its section, and nowher
   await expect(page.locator('.vw-flag')).toHaveCount(0);
   await expect(page.locator('.vw-legend')).toHaveCount(0);
   await expect(page.locator('.vw-strip-cell.is-conflict')).toHaveCount(0);
+});
+
+// Until 5.365 the lecturer, สรุป, VetWiki and คลิป took one to three rows on a card, by the length of a name.
+test('a topic card has one row of ways in at every width, each a full touch target', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('vmx-selected-phase', JSON.stringify('1-final')));
+  await page.goto('/');
+  await expect(page.locator('.vmx-subject-grid')).toBeVisible();
+  await page.locator('.vmx-subject-card').filter({ hasText: 'ระบาดวิทยา' }).first().click();
+  await expect(page.locator('.vmx-topic-actions').first()).toBeVisible();
+  // The clips' number is the last thing a card is told.
+  await expect(page.locator('.vmx-topic-actions').getByRole('button', { name: /^คลิป \d+$/ }).first()).toBeVisible();
+  for (const width of [320, 390, 480, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const seen = await page.locator('.vmx-topic-card').evaluateAll((cards) => cards.map((card) => {
+      const row = card.querySelector('.vmx-topic-actions');
+      const box = card.getBoundingClientRect();
+      const ways = [...(row?.querySelectorAll('button') || [])].map((b) => b.getBoundingClientRect());
+      return {
+        title: card.querySelector('.title').textContent, row: row?.offsetHeight ?? 44,
+        tops: new Set(ways.map((r) => Math.round(r.top))).size, small: ways.filter((r) => r.width < 44 || r.height < 44).length,
+        out: ways.filter((r) => r.left < box.left || r.right > box.right + 0.5).length,
+      };
+    }));
+    expect(seen.length).toBeGreaterThan(10);
+    expect(seen.filter((c) => c.row > 50 || c.tops > 1 || c.small || c.out), `at ${width}px`).toEqual([]);
+    // Where a card is too narrow for the words, the key above the cards names the pictures.
+    const words = await page.locator('.vmx-topic-action .w').first().isVisible();
+    await expect(page.locator('.vmx-topic-ways'))[words ? 'toBeHidden' : 'toBeVisible']();
+  }
 });

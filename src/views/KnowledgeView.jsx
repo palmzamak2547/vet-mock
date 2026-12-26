@@ -18,12 +18,14 @@
 // review metadata, related topics.
 // ============================================================
 
+import { importFresh } from '../lib/chunk-error.js';
 import { thaiError } from '../lib/errors.js';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEntryMap, useEntryState } from '../hooks/useEntryState.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import FeatureTip from '../components/FeatureTip.jsx';
 import ReadingEffects from '../components/ReadingEffects.jsx';
-import { RichText, keepSilentFinals } from '../lib/richtext.jsx';
+import { RichText, keepWords } from '../lib/richtext.jsx';
 import { SUBJECTS, yearForSubject } from '../data/curriculum.js';
 import { ownYearFirst, prefersCompactReading, storedSelectedYear } from '../lib/reading-layout.js';
 import { motionIsReduced } from '../lib/motion-preferences.js';
@@ -31,15 +33,12 @@ import {
   listTopics, loadTopic, provenanceSummary, resolveSource,
   REVIEW_LABEL,
 } from '../lib/vetwiki/runtime.js';
-import { articleCitations, citationText, reviewHistory } from '../lib/vetwiki/cite.js';
 import { isTopicRead, setTopicRead, topicProgressKey } from '../lib/study-progress.js';
 import { hasTermGlossary, loadTermGlossary } from '../lib/vetwiki/term-glossary.js';
-import { SectionEvidence, SourceList } from '../components/WikiEvidence.jsx';
 import { wikiPracticeTarget } from '../lib/vetwiki/practice-target.js';
 import { copyText } from '../lib/clipboard.js';
 import { wikiPath, wikiUrl, parseWikiPath, wikiEntry, WIKI_BASE } from '../lib/vetwiki/url.js';
 import ReportConcern from '../components/ReportConcern.jsx';
-import SlideFigures from '../components/SlideFigures.jsx';
 import ScrollFrame from '../components/ScrollFrame.jsx';
 // The source-line label (lib/note-source-line.js) carries the recording and
 // lecturer tables, about 22 KB the article does not need before the first
@@ -56,24 +55,42 @@ function useNoteSourceLine() {
   return fn;
 }
 import { notesOnlySubjects } from '../lib/vetwiki/notes-only.js';
-import RelatedDocs from '../components/RelatedDocs.jsx';
-import { fetchRelatedDocs } from '../lib/library.js';
-import { takeRelatedReturn } from '../lib/related-return.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
 import { OverlayPending } from '../components/OverlayPending.jsx';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import StatePanel from '../components/StatePanel.jsx';
 import Mochi from '../components/Mochi.jsx';
-import WikiShelves, { WikiFeatured, thaiDay } from '../components/WikiShelves.jsx';
+import { useBackInBar } from '../hooks/useBackInBar.js';
+import { thaiDay } from '../lib/vetwiki/thai-day.js';
 // Bundled, not lazy: small, and a separate chunk left the tap waiting on a
 // cold first load (7 s in Firefox while the index's other chunks loaded).
-import WikiMap from '../components/WikiMap.jsx';
 import { Q_COUNTS_BY_TOPIC } from '../data/q-counts.js';
 import { SHELF_TOTALS, SHELF_RELATED } from '../lib/vetwiki/shelf.generated.js';
+import { keepPlace } from '../lib/entry-place.js';
+import { enterPage, leaveFor } from '../lib/case-entry.js';
 import '../styles-wiki.css';
+import CloseButton from '../components/CloseButton.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
+import { OverPage } from '../components/OverPage.jsx';
+import NoteList from '../components/NoteList.jsx';
+import { withoutSign } from '../lib/note-shape.js';
+import CourseMark from '../components/CourseMark.jsx';
 
+// The sources of an article, their numbering and their marks come with the first article opened, beside its text
+// (see the open-article effect): the index draws none of them. That file borrows nothing from this one: a page
+// lost on a weak signal comes back under a second address, and a file that asked for the first would stay lost.
+let Evidence = null;
+const loadEvidence = async () => { Evidence ??= await import('../components/WikiEvidence.jsx'); };
+// The index alone draws its shelves. src/app/lazy-views.js fetches them side by side with this file and has them here
+// before the index is drawn; an article asks for them a while after it stands, for the way back to the index.
+let Shelves = null;
+export const loadShelves = async () => { Shelves ??= await importFresh(() => import('../components/WikiShelves.jsx')); return Shelves; };
 const ConflictNote = lazyWithRetry(() => import('../components/ConflictNote.jsx'));
 // The card kit, the bookplate and Mochi load only when a card is asked for.
+// With the library's catalogue behind it: an article asks for it, the index of the wiki does not.
+const WikiRelatedDocs = lazyWithRetry(() => import('../components/WikiRelatedDocs.jsx'));
+const WikiGlossary = lazyWithRetry(() => import('../components/WikiGlossary.jsx'));
+const WikiMap = lazyWithRetry(() => import('../components/WikiMap.jsx'));
 const WikiTopicCard = lazyWithRetry(() => import('../components/WikiTopicCard.jsx'));
 
 const TONE = {
@@ -140,19 +157,11 @@ function StatusBadge({ label }) {
 
 // ---- note-body renderer (bullets | sub | table | callout | string) ----
 // Set by styles-wiki.css (.vw-body): 17 px Sarabun on a 30 px line.
+const CALLOUT_ICON = { tip: 'bulb', warn: 'caution', flag: 'flag' };
+
 function NoteBody({ item }) {
   if (typeof item === 'string') return <p><RichText text={item} /></p>;
-  if (item?.bullets) {
-    return (
-      <ul>
-        {item.bullets.map((b, i) => (
-          <li key={i}>
-            <RichText text={typeof b === 'string' ? b : `${b.label}: ${b.value}`} />
-          </li>
-        ))}
-      </ul>
-    );
-  }
+  if (item?.bullets) return <NoteList lines={item.bullets} />;
   if (item?.sub) {
     return (
       <div className="vw-body-sub">
@@ -178,90 +187,19 @@ function NoteBody({ item }) {
       </ScrollFrame>
     );
   }
-  if (item?.callout) return <p className="vw-callout"><RichText text={item.callout} /></p>;
+  if (item?.callout) {
+    const kind = CALLOUT_ICON[item.kind] ? item.kind : 'tip';
+    return (
+      <p className={`vw-callout is-${kind}`}>
+        <NavIcon name={CALLOUT_ICON[kind]} size={20} />
+        <span><RichText text={withoutSign(item.callout)} /></span>
+      </p>
+    );
+  }
   return null;
 }
 
 const pad2 = (i) => String(i + 1).padStart(2, '0');
-
-function ProvenancePanel({ prov, history, sections, atHistory, onJump, onClose }) {
-  const dialogRef = useModalFocus({ onClose });
-  const historyRef = useRef(null);
-  // Opened from the strip's date, the panel starts at its history.
-  useLayoutEffect(() => {
-    if (atHistory) historyRef.current?.scrollIntoView({ block: 'start' });
-  }, [atHistory]);
-  return (
-    <div className="vmx-modal-overlay" onClick={onClose}>
-      <div ref={dialogRef} className="vmx-modal" role="dialog" aria-modal="true" aria-label="ที่มาของเนื้อหา" tabIndex={-1} data-vmx-modal="true" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <h2 style={{ margin: 0, fontSize: 19 }}>VetMock รู้เรื่องนี้ได้อย่างไร?</h2>
-          <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={onClose} aria-label="ปิด">✕</button>
-        </div>
-        <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--clr-ink)', margin: '0 0 14px' }}>{prov.headline}</p>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
-          <div style={{ flex: 1, minWidth: 130, padding: 12, borderRadius: 12, background: 'var(--clr-surface-2)' }}>
-            <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--clr-sage-text)' }}>{prov.verifiedClaimCount}</div>
-            <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>จุดที่ตรวจทานกับแหล่งอ้างอิงแล้ว</div>
-          </div>
-          {prov.draftSectionCount > 0 && (
-            <div style={{ flex: 1, minWidth: 130, padding: 12, borderRadius: 12, background: 'var(--clr-surface-2)' }}>
-              <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--clr-ink-soft)' }}>{prov.draftSectionCount}</div>
-              <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>หัวข้อย่อยรอตรวจทาน</div>
-            </div>
-          )}
-          {(prov.metadataSectionCount || 0) > 0 && (
-            <div style={{ flex: 1, minWidth: 130, padding: 12, borderRadius: 12, background: 'var(--clr-surface-2)' }}>
-              <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--clr-ink-soft)' }}>{prov.metadataSectionCount}</div>
-              <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>หัวข้อย่อยที่ไม่ได้ตรวจทาน</div>
-            </div>
-          )}
-        </div>
-        {prov.sources.length > 0 && (
-          <>
-            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--clr-ink-soft)', textTransform: 'uppercase', marginBottom: 6 }}>แหล่งอ้างอิงที่ใช้ตรวจทาน</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {prov.sources.map((s) => (
-                <div key={s.id} style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--clr-ink)' }}>
-                  {s.url
-                    ? <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-ocean-text)' }}>{citationText(s)}</a>
-                    : <span>{citationText(s)}</span>}
-                  <span style={{ color: 'var(--clr-ink-soft)' }}>, {s.organization}</span>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-        {history.length > 0 && (
-          <section className="vw-hist" ref={historyRef} aria-labelledby="vw-hist-title">
-            <h3 id="vw-hist-title">ประวัติการตรวจทาน</h3>
-            <p className="vw-hist-how">ทุกจุดตรวจโดยเทียบข้อความกับแหล่งอ้างอิงภายนอกที่ตามไปอ่านได้ ไม่ใช่การรับรองโดยอาจารย์หรือผู้เชี่ยวชาญ</p>
-            <ol>
-              {history.map((day) => (
-                <li key={day.date}>
-                  <b>{thaiDay(day.date)}</b>
-                  <span>ตรวจทาน {day.claims.toLocaleString('en-US')} จุด กับแหล่งอ้างอิง {day.sources.toLocaleString('en-US')} แหล่ง</span>
-                  <span className="vw-hist-secs">
-                    {day.sections.map((si) => (
-                      <button key={si} type="button" onClick={() => onJump(sections[si].id)}>
-                        {pad2(si)} {sections[si].heading}
-                      </button>
-                    ))}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-        <p style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--clr-ink-soft)', marginTop: 14, paddingTop: 12, borderTop: '1px dashed var(--clr-border)' }}>
-          {prov.draftSectionCount > 0
-            ? 'เนื้อหาที่รอตรวจทานมาจากโน้ตใน VetMock ยังไม่ได้เทียบกับแหล่งอ้างอิง ใช้เพื่อการเรียนรู้ ไม่ใช่คำแนะนำทางคลินิก'
-            : 'ใช้เพื่อการเรียนรู้ ไม่ใช่คำแนะนำทางคลินิก จุดที่ตรวจทานแล้วทุกจุดบอกแหล่งอ้างอิงที่ตามไปอ่านได้'}
-        </p>
-      </div>
-    </div>
-  );
-}
 
 // ================= INDEX =================
 // Exported for tests: mounted alone, its own state can be driven.
@@ -305,7 +243,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
   // lands on the browser's offline page. Same rule as NotesView.retryLoad.
   const retrySearch = () => {
     if (navigator.onLine !== false) {
-      window.location.reload();
+      leaveFor(() => window.location.reload());
       return;
     }
     setRetryNonce((n) => n + 1);
@@ -361,7 +299,9 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
   // 210 summaries. A search opens every subject it found something in.
   const [ownYear] = useState(() => storedSelectedYear());
   const [subjectsOpenByDefault] = useState(() => !prefersCompactReading());
-  const [subjectToggles, setSubjectToggles] = useState(() => new Map());
+  // The subjects opened and folded by hand stay with this history entry: Back from an article came to the index
+  // with every subject folded, so the saved place on the page showed another part of the list.
+  const [subjectToggles, toggleSubject] = useEntryMap('vetwikiSubjects');
   // The library (one shelf per year) or the list, remembered on this device.
   // A search always lists; a subject asked for by name opens in the list.
   const [layout, setLayoutState] = useState(() => {
@@ -374,7 +314,11 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
   };
   // No "conflicts only" filter (5.226): a disagreement is marked once, at the
   // section it concerns, where the student meets it while reading.
-  const showShelves = !query && layout === 'shelf';
+  // null until the shelves' file is here, false when it did not come: the list needs none of it.
+  const [shelves, setShelves] = useState(Shelves);
+  const askForShelves = useCallback(() => { loadShelves().then(setShelves, () => setShelves(false)); }, []);
+  useEffect(() => { if (!Shelves) askForShelves(); }, [askForShelves]);
+  const showShelves = !query && layout === 'shelf' && shelves !== false;
   // The count is read out once it has settled and typing has paused, not on
   // every keystroke (the visible line above it updates at once).
   const [announce, setAnnounce] = useState('');
@@ -423,10 +367,11 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
     .slice(0, 5)
     .map((r) => r.t), [topics, flagship, ownYear]);
 
+  const inBar = useBackInBar('หน้าแรก', goHome);
   return (
     <div className="vmx-view vw vw-index">
       <Mochi state="read" size={44} slot="wiki-index" className="vmx-hero-mochi" />
-      <button type="button" className="vw-home" onClick={goHome}>← หน้าแรก</button>
+      {!inBar && <button type="button" className="vw-home" onClick={goHome}><Way to="back" /> หน้าแรก</button>}
 
       <header className="vw-mast">
         <h1 className="vw-wordmark">Vet<em>Wiki</em></h1>
@@ -471,14 +416,14 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
       {!query && (
         <div className="vw-view-bar">
           <div className="vw-view-switch" role="group" aria-label="มุมมอง">
-            <button type="button" aria-pressed={showShelves} onClick={() => setLayout('shelf')}>ชั้นหนังสือ</button>
+            <button type="button" aria-pressed={showShelves} onClick={() => { setLayout('shelf'); if (!shelves) askForShelves(); }}>ชั้นหนังสือ</button>
             <button type="button" aria-pressed={!showShelves} onClick={() => setLayout('list')}>รายการ</button>
           </div>
         </div>
       )}
 
-      {showShelves && flagship && (
-        <WikiFeatured
+      {showShelves && shelves && flagship && (
+        <shelves.WikiFeatured
           flagship={flagship}
           ranked={ranked}
           heading={ownYear ? `หัวข้อที่มีโจทย์ฝึกมากที่สุดในปี ${ownYear}` : 'หัวข้อที่มีโจทย์ฝึกมากที่สุด'}
@@ -487,8 +432,8 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
         />
       )}
 
-      {showShelves && (
-        <WikiShelves
+      {showShelves && shelves && (
+        <shelves.default
           years={shelfYears}
           ownYear={ownYear}
           topicsBySubject={topicsBySubject}
@@ -542,10 +487,10 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
                       type="button"
                       className="vmx-wiki-subject-row vmx-wiki-subject-toggle"
                       aria-expanded={open}
-                      onClick={() => setSubjectToggles((prev) => new Map(prev).set(subjectId, !open))}
+                      onClick={() => toggleSubject(subjectId, !open)}
                     >
                       {label}
-                      <span aria-hidden="true" className="vmx-wiki-subject-chevron">{open ? '▾' : '▸'}</span>
+                      <span className="vmx-turn" aria-hidden="true" />
                     </button>
                   )}
                 </h3>
@@ -560,8 +505,8 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
                             subject-toned rule anchors the row instead. */}
                         <span aria-hidden="true" className="vw-topic-rule" />
                         <span className="vw-topic-text">
-                          <span className="vw-topic-title">{keepSilentFinals(t.title)}</span>
-                          {t.summary && <span className="vw-topic-summary">{keepSilentFinals(summaryTeaser(t.summary))}</span>}
+                          <span className="vw-topic-title">{keepWords(t.title)}</span>
+                          {t.summary && <span className="vw-topic-summary">{keepWords(summaryTeaser(t.summary))}</span>}
                         </span>
                       </button>
                       {/* Which sections matched: a hit is only useful if you can
@@ -578,7 +523,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
                                 onClick={() => onOpenSection?.(t.id, s.id)}
                                 title={`เปิดที่หัวข้อย่อย ${s.heading}`}
                               >
-                                {keepSilentFinals(s.heading)}
+                                {keepWords(s.heading)}
                               </button>
                             </React.Fragment>
                           ))}
@@ -610,7 +555,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
                     {subjectMeta(id)?.code && <span className="vmx-wiki-subject-code">{subjectMeta(id).code}</span>}
                   </span>
                   <span className="vmx-wiki-subject-count">{year ? `ปี ${year}` : ''}</span>
-                  <span aria-hidden="true" className="vmx-wiki-subject-chevron">→</span>
+                  <span aria-hidden="true" className="vmx-wiki-subject-go"><Way /></span>
                 </button>
               </li>
             ))}
@@ -618,7 +563,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
         </section>
       )}
 
-      {!query && (
+      {!query && shelves && (
         <footer className="vw-colophon">
           {SHELF_TOTALS.newestReview && <p className="vw-colophon-date">ตรวจทานครั้งล่าสุด {thaiDay(SHELF_TOTALS.newestReview)}</p>}
           <button type="button" className="vw-tree-door" onClick={() => setMapOpen(true)} aria-haspopup="dialog"
@@ -633,6 +578,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
         </footer>
       )}
       {mapOpen && (
+        <OptionalFeature label="แผนที่ VetWiki" onClose={() => setMapOpen(false)} pending={<OverlayPending label="กำลังเปิดแผนที่ VetWiki" />}>
         <WikiMap
           yearGroups={yearGroups}
           nameOf={subjectName}
@@ -640,6 +586,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
           onOpen={(id) => { setMapOpen(false); onOpen(id); }}
           onClose={() => setMapOpen(false)}
         />
+        </OptionalFeature>
       )}
     </div>
   );
@@ -663,7 +610,7 @@ function TocList({ sections, active, onJump, long = false, activeRef = null }) {
             className="vmx-wiki-toc-link"
             aria-current={i === active ? 'location' : undefined}
             onClick={(e) => { e.preventDefault(); onJump(s.id); }}>
-            {keepSilentFinals(s.heading)}
+            {keepWords(s.heading)}
           </a>
           {s.reviewStatus === 'metadata' && <span className="vw-meta-tag">{REVIEW_LABEL.metadata.th}</span>}
         </li>
@@ -685,7 +632,8 @@ function TocSheet({ sections, active, onJump, onClose }) {
     sheet.scrollTop += a.getBoundingClientRect().top - sheet.getBoundingClientRect().top - sheet.clientHeight / 3;
   }, [dialogRef]);
   return (
-    <div className="vmx-modal-overlay vw-sheet-overlay" onClick={onClose}>
+    <OverPage>
+    <div className="vmx-modal-overlay vw-sheet-overlay vw-over" onClick={onClose}>
       <div ref={dialogRef} className="vw-sheet" role="dialog" aria-modal="true" aria-labelledby="vw-sheet-title" tabIndex={-1}
         data-vmx-modal="true" onClick={(e) => e.stopPropagation()}>
         <div className="vw-sheet-head">
@@ -693,11 +641,12 @@ function TocSheet({ sections, active, onJump, onClose }) {
             สารบัญ <span aria-hidden="true">{active + 1}/{sections.length}</span>
             <span className="vmx-sr-only">อ่านถึงหัวข้อย่อยที่ {active + 1} จาก {sections.length}</span>
           </h2>
-          <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={onClose} aria-label="ปิด">✕</button>
+          <CloseButton onClick={onClose} />
         </div>
         <TocList sections={sections} active={active} onJump={onJump} activeRef={activeRef} />
       </div>
     </div>
+    </OverPage>
   );
 }
 
@@ -748,9 +697,16 @@ function ReadMark({ current, reading }) {
 
 // The end of a chapter: mark it read, the topics either side of it, the ones
 // that check against the same sources, and the rest of its volume.
+const AROUND = 5;
+
 function ChapterEnd({ current, siblings, prev, next, neighbours, reading, checklist, onOpen, related = null }) {
   // Read as รายการอ่าน counts it: only a topic it lists can be read.
   const isRead = (t) => !!checklist && inReadingList(t.subject, t.topic) && isTopicRead(checklist, t.subject, t.topic);
+  // A long volume shows the topics around this one, and the rest on a tap.
+  const [whole, setWhole] = useEntryState('wiki-volume', false);
+  const here = siblings.findIndex((t) => t.id === current.id);
+  const from = whole || siblings.length <= AROUND + 2 ? 0 : Math.max(0, Math.min(here - 2, siblings.length - AROUND));
+  const near = whole || siblings.length <= AROUND + 2 ? siblings : siblings.slice(from, from + AROUND);
   return (
     <section className="vw-end" aria-label="ท้ายหัวข้อ">
       {reading && <ReadMark current={current} reading={reading} />}
@@ -758,14 +714,14 @@ function ChapterEnd({ current, siblings, prev, next, neighbours, reading, checkl
         <nav className="vw-pager" aria-label="หัวข้ออื่นในวิชานี้">
           {prev && (
             <button type="button" className="vw-pager-btn is-prev" onClick={() => onOpen(prev.id)}>
-              <span><span aria-hidden="true">← </span>หัวข้อก่อนหน้า</span>
-              <b>{keepSilentFinals(prev.title)}</b>
+              <span><Way to="back" /> หัวข้อก่อนหน้า</span>
+              <b>{keepWords(prev.title)}</b>
             </button>
           )}
           {next && (
             <button type="button" className="vw-pager-btn is-next" onClick={() => onOpen(next.id)}>
-              <span>หัวข้อถัดไป<span aria-hidden="true"> →</span></span>
-              <b>{keepSilentFinals(next.title)}</b>
+              <span>หัวข้อถัดไป <Way /></span>
+              <b>{keepWords(next.title)}</b>
             </button>
           )}
         </nav>
@@ -777,7 +733,7 @@ function ChapterEnd({ current, siblings, prev, next, neighbours, reading, checkl
             {neighbours.map(({ topic: t, shared }) => (
               <li key={t.id}>
                 <button type="button" onClick={() => onOpen(t.id)}>
-                  <b>{keepSilentFinals(t.title)}</b>
+                  <b>{keepWords(t.title)}</b>
                   <span>
                     {t.subject !== current.subject ? `${subjectName(t.subject)}, ` : ''}ใช้แหล่งอ้างอิงร่วมกัน {shared} แหล่ง
                   </span>
@@ -792,27 +748,45 @@ function ChapterEnd({ current, siblings, prev, next, neighbours, reading, checkl
         <div className="vw-end-block">
           <h2>ในเล่มเดียวกัน</h2>
           <ol className="vw-end-list is-volume">
-            {siblings.map((t, i) => (
+            {near.map((t, k) => { const i = from + k; return (
               <li key={t.id}>
                 {t.id === current.id ? (
                   <span className="is-here" aria-current="page">
                     <span className="vw-num" aria-hidden="true">{pad2(i)}</span>
-                    <b>{keepSilentFinals(t.title)}</b>
+                    <b>{keepWords(t.title)}</b>
                     <span>หัวข้อนี้</span>
                   </span>
                 ) : (
                   <button type="button" onClick={() => onOpen(t.id)}>
                     <span className="vw-num" aria-hidden="true">{pad2(i)}</span>
-                    <b>{keepSilentFinals(t.title)}</b>
+                    <b>{keepWords(t.title)}</b>
                     {isRead(t) && <span className="vw-read-mark">อ่านแล้ว</span>}
                   </button>
                 )}
               </li>
-            ))}
+            ); })}
           </ol>
+          {near.length < siblings.length && (
+            <button type="button" className="vmx-btn vmx-btn-ghost vw-volume-more" onClick={() => setWhole(true)}>
+              ดูครบ {siblings.length} หัวข้อ <span className="vmx-turn" aria-hidden="true" />
+            </button>
+          )}
         </div>
       )}
     </section>
+  );
+}
+
+// What the article is about. Some run to fifteen lines on a phone, a screen of text ahead of the first section: those
+// show four and the rest on a tap. The text itself is whole for a screen reader, a search in the page and paper.
+const DEK_WHOLE = 210;
+function Dek({ text }) {
+  const [open, setOpen] = useState(text.length <= DEK_WHOLE);
+  return (
+    <>
+      <p className={`vw-dek${open ? '' : ' is-short'}`}>{keepWords(text, 'd')}</p>
+      {!open && <button type="button" className="vw-how vw-dek-more" onClick={() => setOpen(true)}>อ่านต่อ</button>}
+    </>
   );
 }
 
@@ -830,13 +804,13 @@ const Section = React.memo(function Section({ s, i, chips, knowledgeId, copiedSt
       <div className="vw-section-text">
         <div className="vw-h2row">
           <span className="vw-num" aria-hidden="true">{pad2(i)}</span>
-          <h2 className="vw-h2" tabIndex={-1}>{keepSilentFinals(s.heading)}</h2>
-          <StatusBadge label={rev} />
+          <h2 className="vw-h2" tabIndex={-1}>{keepWords(s.heading)}</h2>
           <button type="button" onClick={() => onCopyAnchor(s.id)}
             className={`vw-anchor${copiedState === 'done' ? ' is-done' : ''}`}
             title="คัดลอกลิงก์มายังหัวข้อย่อยนี้" aria-label={`คัดลอกลิงก์: ${s.heading}`}>
-            {copiedState === 'done' ? '✓' : copiedState === 'fail' ? '✕' : '#'}
+            {copiedState === 'done' ? <NavIcon name="check" size={16} /> : copiedState === 'fail' ? <NavIcon name="close" size={16} /> : '#'}
           </button>
+          <StatusBadge label={rev} />
         </div>
         <div className="vw-body">
           {s.body.map((item, j) => <NoteBody key={j} item={item} />)}
@@ -844,7 +818,7 @@ const Section = React.memo(function Section({ s, i, chips, knowledgeId, copiedSt
         {/* Real figures from the lecture deck this section cites: the
             neuroanatomy articles were describing structures the
             extracted slides already show. */}
-        <SlideFigures sectionId={s.id} source={noteRef?.locator || ''} />
+        <Evidence.SlideFigures sectionId={s.id} source={noteRef?.locator || ''} />
         {(s.corrections || []).map((c, k) => (
           <OptionalFeature key={k} pending={<div className="vmx-skeleton" style={{ height: 72, borderRadius: 10, marginTop: 12 }} />}>
             <ConflictNote item={c} />
@@ -857,7 +831,7 @@ const Section = React.memo(function Section({ s, i, chips, knowledgeId, copiedSt
         <details className="vw-refs">
           <summary>แหล่งอ้างอิง</summary>
           {noteRef && <div className="vw-source">ที่มา: {sourceLine ? sourceLine(noteRef.locator) : noteRef.locator}</div>}
-          <SectionEvidence chips={chips} onGoToSource={onGoToSource} />
+          <Evidence.SectionEvidence chips={chips} onGoToSource={onGoToSource} />
           <div className="vw-section-report">
             <ReportConcern topicId={knowledgeId} sectionId={s.id} sectionHeading={s.heading} />
           </div>
@@ -866,25 +840,6 @@ const Section = React.memo(function Section({ s, i, chips, knowledgeId, copiedSt
     </section>
   );
 });
-
-// Library pages that name this article's topic (library_doc_links).
-function WikiRelatedDocs({ target, onOpenDoc }) {
-  const [rows, setRows] = useState(null);
-  const [land, setLand] = useState(false);
-  useEffect(() => {
-    if (!onOpenDoc) return undefined;
-    let alive = true;
-    fetchRelatedDocs([target]).then((m) => {
-      if (!alive) return;
-      const list = m.get(target) || [];
-      setRows(list);
-      // Back from the reader: land on this list, not the top of the article.
-      if (list.length && takeRelatedReturn([target])) setLand(true);
-    });
-    return () => { alive = false; };
-  }, [target, !!onOpenDoc]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <RelatedDocs rows={rows} onOpenDoc={onOpenDoc} target={target} land={land} variant="wiki" />;
-}
 
 function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, chapter, siblings, prev, next, neighbours, reading, checklist, goPractice, practiceLabel, goNotes, shareUrl, onOpenDoc }) {
   const [copied, setCopied] = useState('');
@@ -915,18 +870,21 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
 
   // Sources numbered across the article (lib/vetwiki/cite.js): the chips under
   // each section and the list at the end share the numbers.
-  const cites = useMemo(() => articleCitations(sections, resolveSource), [sections]);
+  const cites = useMemo(() => Evidence.articleCitations(sections, resolveSource), [sections]);
 
   // On a phone the contents box sits in the page; once it is above the
   // screen, a pill offers it again. It stands aside from the end of the
   // chapter on (reached 200 px early), where it would cover the mark-read
-  // button and the topics either side. Measured in the frame handler below,
+  // button and the topics either side, and while the reader moves on down the
+  // page, where it lay over the line being read: it comes back with the first
+  // move up, or after a jump. Measured in the frame handler below,
   // not observed: a jump past the box (a shared #section link, the sheet)
   // never makes it intersect, so an observer never said it was away.
   const tocRef = useRef(null);
   const endRef = useRef(null);
   const [tocAway, setTocAway] = useState(false);
   const [endNear, setEndNear] = useState(false);
+  const [readingOn, setReadingOn] = useState(false);
   const [tocOpen, setTocOpen] = useState(() => !prefersCompactReading());
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -946,8 +904,19 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
     if (!main) return undefined;
     const els = sections.map((s) => document.getElementById(s.id));
     let frame = 0;
+    // How far the reader has read is told by the words on screen, not by the page's own offset: the browser moves that by
+    // itself when a figure above arrives late, and the pill went away right after a jump.
+    let mark = els[0];
+    const topOf = (el) => (el ? el.getBoundingClientRect().top : -window.scrollY);
+    let from = topOf(mark);
     const measure = () => {
       frame = 0;
+      const moved = from - topOf(mark);
+      if (moved < -16 || moved > 120) {
+        // It stays for a keyboard that stands on it: gone from under the focus, Tab would start the page again.
+        setReadingOn(moved > 0 && moved < window.innerHeight && !document.activeElement?.matches('.vmx-wiki-toc-return:focus-visible'));
+        from -= moved;
+      }
       const line = window.innerHeight * 0.3;
       let at = 0;
       for (let i = 0; i < els.length; i++) {
@@ -955,6 +924,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
         else break;
       }
       setActive(at);
+      if (els[at] && els[at] !== mark) { from += topOf(els[at]) - topOf(mark); mark = els[at]; }
       // display:none (the rail's widths) measures 0: never away.
       if (tocRef.current) setTocAway(tocRef.current.getBoundingClientRect().bottom < 0);
       if (endRef.current) setEndNear(endRef.current.getBoundingClientRect().top < window.innerHeight + 200);
@@ -1001,7 +971,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
   // 'how' or 'history': which part the provenance panel opens at.
   const [provAt, setProvAt] = useState('');
   const onShowProv = useCallback(() => setProvAt('how'), []);
-  const history = useMemo(() => reviewHistory(sections, resolveSource), [sections]);
+  const history = useMemo(() => Evidence.reviewHistory(sections, resolveSource), [sections]);
   const jumpFromProv = (id) => {
     setProvAt('');
     window.requestAnimationFrame(() => jumpTo(id));
@@ -1104,6 +1074,13 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
     : copied === '__page__' ? 'คัดลอกลิงก์แล้ว' : 'คัดลอกลิงก์หัวข้อย่อยแล้ว';
   const sourceCount = cites.list.length;
   const hasToc = sections.length > 2;
+  // The bar's way back from an article is the book it came from; the crumbs say the same on the page.
+  useBackInBar('VetWiki', onBackToIndex);
+  // By the time a reader goes back to the index, its shelves are here.
+  useEffect(() => {
+    const t = setTimeout(() => { if (!navigator.connection?.saveData) loadShelves().catch(() => {}); }, 2500);
+    return () => clearTimeout(t);
+  }, []);
 
   return (
     <div className="vmx-view vw vw-article">
@@ -1114,18 +1091,19 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
           <div className="vw-progress" aria-hidden="true"><span ref={barRef} /></div>
           {/* Breadcrumb, with the chapter's place in its subject */}
           <nav aria-label="breadcrumb" className="vw-crumbs">
+            <CourseMark subjectId={current.subject} size={44} />
             <button type="button" onClick={onBackToIndex}>VetWiki</button>
-            <span aria-hidden="true">›</span>
+            <Way />
             <span>{subjectName(current.subject)}</span>
             {chapter && <span className="vw-chapter">หัวข้อที่ {chapter.index} จาก {chapter.count}</span>}
           </nav>
 
           {/* Title: plain text, no emoji (citable, screen-reader clean) */}
-          <h1 className="vw-title">{keepSilentFinals(knowledge.title, 't')}</h1>
+          <h1 className="vw-title">{keepWords(knowledge.title, 't')}</h1>
           {/* A person or nothing: "TBD" names nobody (topics built from MSD
               tables have no lecturer at all; tests/unit/wiki-bylines.test.mjs). */}
           {knowledge.lecturer && !/^tbd\b/i.test(knowledge.lecturer) && <p className="vw-byline">บรรยายโดย {knowledge.lecturer}</p>}
-          {knowledge.summary && <p className="vw-dek">{keepSilentFinals(knowledge.summary, 'd')}</p>}
+          {knowledge.summary && <Dek key={knowledge.id} text={knowledge.summary} />}
 
           {/* Provenance: one strip in place of the meta line, the provenance box
               and the sources button. An absent count is left out, not shown as 0,
@@ -1137,7 +1115,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
           {prov && prov.verifiedClaimCount > 0 && (
             <div className="vw-strip">
               {prov.verifiedClaimCount > 0 && (
-                <button type="button" className="vw-strip-cell" onClick={onShowProv}>
+                <button type="button" className="vw-strip-cell" title="VetMock รู้เรื่องนี้ได้อย่างไร?" onClick={onShowProv}>
                   <b>{prov.verifiedClaimCount.toLocaleString('en-US')}</b>
                   <span>จุดที่ตรวจทานแล้ว</span>
                 </button>
@@ -1157,7 +1135,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
               )}
             </div>
           )}
-          {prov && (
+          {prov && prov.verifiedClaimCount === 0 && (
             <button type="button" className="vw-how" onClick={onShowProv}>VetMock รู้เรื่องนี้ได้อย่างไร?</button>
           )}
 
@@ -1195,7 +1173,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
                 <h2>
                   <button type="button" className="vw-toc-toggle" aria-expanded={tocOpen} onClick={() => setTocOpen((v) => !v)}>
                     สารบัญ {sections.length} หัวข้อย่อย
-                    <span aria-hidden="true">{tocOpen ? '▾' : '▸'}</span>
+                    <span className="vmx-turn" aria-hidden="true" />
                   </button>
                 </h2>
               </div>
@@ -1216,30 +1194,12 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
 
           <div ref={endRef} aria-hidden="true" className="vmx-reading-end" />
           {termGlossary && termGlossary.length > 0 && (
-            <aside className="vw-glossary" aria-label="ศัพท์เฉพาะทางในบทนี้">
-              <h2 className="vw-glossary-title">ศัพท์เฉพาะทางในบทนี้</h2>
-              {/* The roles keep this a table to screen readers when a phone lays its rows out as
-                  blocks (styles-wiki.css), which drops the native table semantics in some browsers. */}
-              <table className="vw-glossary-table" role="table">
-                <thead role="rowgroup">
-                  <tr role="row"><th scope="col" role="columnheader">ศัพท์</th><th scope="col" role="columnheader">คำแปลไทย</th><th scope="col" role="columnheader">ความหมายทางเวชศาสตร์</th></tr>
-                </thead>
-                <tbody role="rowgroup">
-                  {termGlossary.map((row) => (
-                    <tr key={row.term} role="row">
-                      <th scope="row" role="rowheader">{row.term}</th>
-                      <td role="cell">{row.th}</td>
-                      <td role="cell">{row.meaning}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </aside>
+            <OptionalFeature><WikiGlossary rows={termGlossary} /></OptionalFeature>
           )}
           <ChapterEnd current={current} siblings={siblings} prev={prev} next={next}
             neighbours={neighbours} reading={reading} checklist={checklist} onOpen={onOpen}
-            related={<WikiRelatedDocs target={`${current.subject}/${current.topic}`} onOpenDoc={onOpenDoc} />} />
-          <SourceList list={cites.list} sections={sections} onJump={jumpTo} />
+            related={<OptionalFeature><WikiRelatedDocs target={`${current.subject}/${current.topic}`} onOpenDoc={onOpenDoc} /></OptionalFeature>} />
+          <Evidence.SourceList list={cites.list} sections={sections} onJump={jumpTo} />
         </div>
         {/* The contents beside the article where there is room, after it in
             the page so Tab reaches the title first (styles-wiki.css places it). */}
@@ -1255,7 +1215,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
       </div>
       {/* Kept while its sheet is open (the sheet covers it): closing the sheet
           hands focus back to it, and it used to be gone, leaving <body>. */}
-      {hasToc && (sheetOpen || (tocAway && !endNear)) && (
+      {hasToc && (sheetOpen || (tocAway && !endNear && !readingOn)) && (
         <button type="button" className="vmx-wiki-toc-return" aria-haspopup="dialog" aria-expanded={sheetOpen}
           aria-label={`สารบัญ อ่านถึงหัวข้อย่อยที่ ${active + 1} จาก ${sections.length}`} onClick={() => setSheetOpen(true)}>
           สารบัญ <span className="vw-pill-count" aria-hidden="true">{active + 1}/{sections.length}</span>
@@ -1276,7 +1236,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
         </OptionalFeature>
       )}
       {provAt && prov && (
-        <ProvenancePanel prov={prov} history={history} sections={sections}
+        <Evidence.ProvenancePanel prov={prov} history={history} sections={sections}
           atHistory={provAt === 'history'} onJump={jumpFromProv} onClose={() => setProvAt('')} />
       )}
     </div>
@@ -1324,8 +1284,8 @@ export default function KnowledgeView({ subject, topic, openNonce = 0, setView, 
     }
     let active = true;
     setArticleLoad({ id: current.id, status: 'loading', data: null, error: '' });
-    loadTopic(current.subject, current.topic)
-      .then((data) => {
+    Promise.all([loadTopic(current.subject, current.topic), loadEvidence()])
+      .then(([data]) => {
         if (!active) return;
         if (!data) throw new Error('ไม่พบบทความนี้ในคลังความรู้');
         setArticleLoad({ id: current.id, status: 'ready', data, error: '' });
@@ -1378,22 +1338,39 @@ export default function KnowledgeView({ subject, topic, openNonce = 0, setView, 
     window.history[replace ? 'replaceState' : 'pushState']({ vetwiki: id || null }, '', path);
   };
 
+  const markFromIndex = () => {
+    try { window.history.replaceState({ ...window.history.state, vetwikiFromIndex: true }, ''); } catch { /* the index opens afresh */ }
+  };
+
   // Opening an article ends a subject request (the search card's VetWiki
   // button): coming back, the index opens in the reader's own view again.
-  const openTopic = (id) => { setMissing(false); setIndexFocus(null); setOpenId(id); syncUrl(id); window.scrollTo({ top: 0, behavior: 'auto' }); };
+  const openTopic = (id) => {
+    const fromIndex = !openId;
+    keepPlace();
+    setMissing(false); setIndexFocus(null); setOpenId(id); syncUrl(id);
+    if (fromIndex) markFromIndex();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
   // A search hit's matched heading: the article, at that section. WikiArticle
   // scrolls to the address's #section once the article has loaded.
   const openSection = (id, sectionId) => {
     const t = topics.find((x) => x.id === id);
     if (!t) return;
+    keepPlace();
     setIndexFocus(null);
     setOpenId(id);
-    if (typeof window !== 'undefined' && window.history?.pushState) {
-      window.history.pushState({ vetwiki: id }, '', wikiPath(t.subject, t.topic, sectionId));
-    }
+    enterPage({ vetwiki: id, vetwikiFromIndex: !openId }, wikiPath(t.subject, t.topic, sectionId));
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
-  const backToIndex = () => { setOpenId(null); syncUrl(null); };
+  // The article's way back to the index it was opened from is Back itself: its subjects open, its place kept.
+  const leavingRef = useRef(false);
+  const backToIndex = () => {
+    if (window.history?.state?.vetwikiFromIndex) {
+      if (!leavingRef.current) { leavingRef.current = true; window.history.back(); }
+      return;
+    }
+    setOpenId(null); syncUrl(null);
+  };
 
   // Follow the props when they change. `openId` is otherwise only ever read in
   // the mount initializer, so choosing a different article from the command
@@ -1466,6 +1443,7 @@ export default function KnowledgeView({ subject, topic, openNonce = 0, setView, 
   useEffect(() => {
     if (indexFocus?.nonce !== 'address') syncUrl(openId, true);
     const onPop = () => {
+      leavingRef.current = false;
       const entry = wikiEntry(window.location.pathname, topics);
       setIndexFocus(entry.kind === 'subject' ? { subject: entry.subject, nonce: 'address' } : null);
       setOpenId(entry.kind === 'article' ? entry.id : null);
@@ -1492,14 +1470,14 @@ export default function KnowledgeView({ subject, topic, openNonce = 0, setView, 
     return (
       <div>
         <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={backToIndex} style={{ marginBottom: 16 }}>
-          ← สารบัญ VetWiki
+          <Way to="back" /> สารบัญ VetWiki
         </button>
         <StatePanel
           kind={failed ? 'error' : 'loading'}
           title={failed ? 'โหลดบทความไม่สำเร็จ' : `กำลังเปิด ${current.title}…`}
           body={failed ? articleLoad.error : 'กำลังโหลดเฉพาะเนื้อหาของวิชานี้'}
           actionLabel={failed ? 'ลองอีกครั้ง' : undefined}
-          onAction={failed ? () => window.location.reload() : undefined}
+          onAction={failed ? () => leaveFor(() => window.location.reload()) : undefined}
         />
       </div>
     );

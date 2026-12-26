@@ -36,9 +36,17 @@ test('a real set previews with its subject, count, minutes and cover, and sends 
   assert.match(res.body, /เพื่อนส่งชุดโจทย์ 10 ข้อมาให้ลองทำ ใช้เวลาราว 10 นาที/);
   assert.match(res.body, /content="https:\/\/vetmock\.com\/og\/set-epidemiology\.png\?v=\d+"/);
   assert.match(res.body, new RegExp(`content="https://vetmock\\.com/s/${code}"`));
-  const target = res.body.match(/location\.replace\("\/\?qset=([A-Za-z0-9_-]+)"\)/);
-  assert.ok(target, 'a person is sent on');
-  assert.deepEqual(decodeQuizSet(target[1]), set);
+  const goes = (userAgent) => {
+    const script = res.body.match(/<script>([^<]+)<\/script>/)[1];
+    let to = null;
+    new Function('location', 'navigator', script)({ replace: (url) => { to = url; } }, { userAgent });
+    return to;
+  };
+  const safari = goes('Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 Version/19.1 Mobile/15E148 Safari/604.1');
+  assert.match(safari, /^\/\?qset=[A-Za-z0-9_-]+$/, 'a person is sent on');
+  assert.deepEqual(decodeQuizSet(safari.slice('/?qset='.length)), set);
+  // LINE's own browser holds no sign-in to VetMock: a set opened from a chat goes to the phone's browser.
+  assert.equal(goes('Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari Line/15.20.0'), `${safari}&openExternalBrowser=1`);
   assert.doesNotMatch(res.body, /evil\.example/, 'the Host header is never used');
   assert.match(res.headers['cache-control'], /s-maxage=86400/);
   assert.equal(res.headers['x-robots-tag'], 'noindex');

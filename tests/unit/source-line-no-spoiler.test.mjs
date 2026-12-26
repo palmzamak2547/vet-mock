@@ -50,7 +50,7 @@ const STUBS = {
     'export const jsx = (type, props, key) => ({ type, props: props || {}, key });',
     'export const jsxs = jsx;',
   ].join('\n'),
-  './NavIcon.jsx': 'export default function NavIcon() { return null; }',
+  './NavIcon.jsx': 'export default function NavIcon() { return null; } export function Way() { return null; }',
   // The source clips' boundary: draws its children.
   './OptionalFeature.jsx': 'export default function OptionalFeature({ children }) { return children; }',
 };
@@ -210,8 +210,8 @@ test('the source line arrives with the key, one row: icon, line, "ดูเต�
   assert.equal(button(after).props['aria-disabled'], undefined);
   assert.equal(button(after).props['aria-expanded'], false);
   assert.equal(button(after).props.className, 'vmx-qsource-toggle');
-  assert.equal(button(after).props.children.filter((n) => n?.type === 'span').length, 2);
-  assert.match(after.text, /^ที่มา: Master 86 p6 \(Cysteine \+ Tyrosine semi-essential\) ▾ ดูเต็ม$/);
+  assert.equal(button(after).props.children.filter((n) => n?.type === 'span').length, 3);
+  assert.match(after.text, /^ที่มา: Master 86 p6 \(Cysteine \+ Tyrosine semi-essential\) ?ดูเต็ม$/);
   // The wait hint (the caution chip still uses it) and every kind's wording: plain Thai, no middle dot.
   for (const words of [SOURCE_LINE_WAIT, ...Object.values(SOURCE_KIND_LABEL)]) assert.ok(!words.includes('·'), words);
 });
@@ -243,13 +243,13 @@ test('the topic screen calls past papers ข้อสอบเก่า, and Rev
   // อิงแนวเดิม on the card is a wider set (marked points and mocks too); the
   // topic screen counts isPastPaperQuestion, which the source line calls ข้อสอบเก่า.
   const topics = readFileSync(new URL('../../src/views/TopicSelectView.jsx', import.meta.url), 'utf8');
-  // The chip says the share as a sentence; its title keeps the count (5.226).
-  assert.match(topics, /เป็นข้อสอบเก่า \{ppPct\}%/);
-  assert.match(topics, /title=\{`ข้อสอบเก่า \$\{ppCount\} จาก \$\{count\} ข้อ`\}/);
+  // The bar draws the share (5.365): its colour is named once above the cards, its count in each button's own name.
+  assert.match(topics, /<span className="vmx-key is-past">ข้อสอบเก่า<\/span>/);
+  assert.match(topics, /`, เป็นข้อสอบเก่า \$\{ppCount\} ข้อ`/);
   assert.doesNotMatch(topics, /อิงแนวเดิม \{ppCount\}/);
-  // After a timed paper Review is the only place the full source shows.
+  // After a timed paper Review is the only place the full source shows: the card's own chip, its key shown.
   const review = readFileSync(new URL('../../src/views/ReviewView.jsx', import.meta.url), 'utf8');
-  assert.match(review, /q\.examOrigin && readableSource\(q\.examOrigin\)/);
+  assert.match(review, /<QSourceChip q=\{q\} revealed \/>/);
 });
 
 test('the question card hands the chip whether the key is on screen, and the data lint runs the same check', () => {
@@ -279,7 +279,7 @@ const nothing = 'export default function Stub() { return null; }';
 const CARD_STUBS = [
   { match: '/data/questions\\.js$', contents: "export { SUBJECTS } from './src/data/curriculum.js';" },
   { match: '/lib/richtext\\.jsx$', contents: 'export function RichText({ text }) { return text ?? null; }' },
-  { match: '/lib/option-shuffle\\.js$', contents: 'export const getShuffledOptions = () => ({ displayOptions: [], displayToOriginal: [], originalToDisplay: [] });' },
+  { match: '/lib/option-shuffle\\.js$', contents: 'export const getShuffledOptions = () => ({ displayOptions: [], displayToOriginal: [], originalToDisplay: [] }); export const mulberry32 = () => () => 0; export const optionSeed = () => 0;' },
   { match: '/lib/safe-url\\.js$', contents: 'export const safeImageUrl = () => null;' },
   { match: '/lib/audio-unlock\\.js$', contents: 'export const unlockAudio = () => {};' },
   { match: '/lib/dialog\\.js$', contents: 'export const promptDialog = async () => null; export const alertDialog = async () => {};' },
@@ -288,7 +288,7 @@ const CARD_STUBS = [
   { match: '/hooks/useMotionPreferences\\.js$', contents: 'export const useMotionPreferences = () => ({ preferences: { mode: "auto", companion: true, haptics: false }, reduced: true });' },
   { match: '/lib/haptics\\.js$', contents: 'export const haptic = () => false;' },
   ...['WikiLinkForQuestion', 'TermLinkedRichText', 'CasePane', 'NavIcon', 'ZoomableImage', 'VoiceInputButton',
-    'HandwritingInput', 'QSourceChip', 'PinButton', 'MissCoach', 'Mochi', 'AiGradePanel', 'MatchDragDrop']
+    'HandwritingInput', 'AnswerDesk', 'QSourceChip', 'PinButton', 'MissCoach', 'Mochi', 'AiGradePanel', 'MatchDragDrop']
     .map((name) => ({ match: `${name}\\.jsx$`, contents: nothing })),
   // The slide under a revealed answer loads its own runtime; these tests read the card's text.
   { match: 'EvidenceSlot\\.jsx$', contents: `${nothing}\nexport const useEvidenceWarmup = () => {};` },
@@ -379,7 +379,7 @@ test('the caution chip shows with the key on every question type that reveals in
     });
     if (reveal) {
       // ดูเฉลยข้อนี้ under a written answer, ตรวจคำตอบ under a fill-in item.
-      const [button] = fr.findAll(inst.tree, (n) => n.props?.className === 'vmx-written-reveal-btn' || n.props?.className === 'vmx-fill-check');
+      const [button] = fr.findAll(inst.tree, (n) => n.props?.className?.startsWith?.('vmx-written-reveal-btn') || n.props?.className === 'vmx-fill-check');
       assert.ok(button, `${q.type}: the written answer offers its เฉลย`);
       button.props.onClick();
       inst.flush();
@@ -410,7 +410,7 @@ test('the caution chip shows with the key on every question type that reveals in
 
 test('the match board shows the caution with its first key, a whole set or one row', async () => {
   const { default: MatchDragDrop } = await fr.loadModule('src/components/MatchDragDrop.jsx', {
-    stubs: [{ match: '/lib/richtext\\.jsx$', contents: 'export function RichText({ text }) { return text ?? null; }' }],
+    stubs: [{ match: '/lib/richtext\\.jsx$', contents: 'export const TOKEN_RE = /\\n/g; export function RichText({ text }) { return text ?? null; }' }],
   });
   const q = QB.find((x) => x.type === 'match' && Array.isArray(x.pairs) && x.pairs.length > 1 && !x.bank);
   const marker = { type: 'span', props: { className: 'caution-marker', children: CAUTION_CHIP_TEXT } };
@@ -565,14 +565,13 @@ test('Review applies the same rule: major as the caution, minor as a note, the c
   // Right under the key, before the reason, the note editor and the topics.
   const keyRow = review.indexOf('<span className="k">เฉลย:</span>');
   assert.ok(keyRow > 0 && keyRow < start && start < explainAt, 'the caution sits between the key and the reason');
-  assert.ok(start < review.indexOf('<ReviewNoteEditor'), 'and before the note editor');
+  assert.ok(start < review.indexOf('<ReviewNote '), 'and before the note');
   // Beside the verdict badge too.
   const badge = review.indexOf("'✗ ผิด'");
   const cautionBadge = review.indexOf('className="vmx-review-caution-badge"');
   assert.ok(cautionBadge > badge && cautionBadge - badge < 400, 'the caution is named beside the verdict');
-  // Topics by their labels, never a slug.
-  assert.doesNotMatch(review, /#\{t\}/);
-  assert.match(review, /tagTopicLabels\(q\)\.map/);
+  // Topics by their labels, never a slug: the chip lists them.
+  assert.doesNotMatch(review, /#\{t\}|q\.tags/);
 });
 
 test('the spaced-repetition card shows the caution with its key', () => {

@@ -13,11 +13,14 @@
 
 import { Suspense, useEffect, useState, useCallback } from 'react';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
+import NavIcon from '../components/NavIcon.jsx';
 import {
   loadDecks, saveDeck, deleteDeck, touchDeck,
   IMAGE_OCCLUSION_EVENT,
 } from '../lib/image-occlusion.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
+import BackBar from '../components/BackBar.jsx';
+import { OverPage } from '../components/OverPage.jsx';
 
 const ImageOcclusionEditor = lazyWithRetry(() => import('../components/ImageOcclusionEditor.jsx'));
 
@@ -59,6 +62,7 @@ function DeckCard({ deck, onOpen, onDelete }) {
           <img
             src={deck.imageDataUrl}
             alt={deck.name}
+            translate="no"
             draggable={false}
             style={{ width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }}
           />
@@ -97,7 +101,7 @@ function DeckCard({ deck, onOpen, onDelete }) {
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
-          }}>
+          }} translate="no">
             {deck.name}
           </span>
           <span style={{ display: 'block', fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 2 }}>
@@ -113,7 +117,7 @@ function DeckCard({ deck, onOpen, onDelete }) {
         aria-label={`ลบ ${deck.name}`}
         title="ลบ deck"
       >
-        🗑
+        <NavIcon name="trash" size={18} />
       </button>
     </article>
   );
@@ -218,25 +222,14 @@ export default function ImageOcclusionView({ goHome /*, setView */ }) {
       <div style={{
         maxWidth: 1100,
         margin: '0 auto',
-        padding: '14px 14px 80px',
+        padding: '0 0 80px',
       }}>
+        <BackBar onBack={goHome} label="หน้าแรก" />
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-          <button
-            type="button"
-            className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-            style={{ minHeight: 44 }}
-            onClick={goHome}
-          >
-            ← หน้าแรก
-          </button>
-          <div style={{ flex: 1 }}>
-            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: 'var(--clr-ink)' }}>
-              Image Occlusion
-            </h1>
-            <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 2 }}>
-              อัปโหลดรูป → วาดกล่องทับ label → กลายเป็น flashcard อัตโนมัติ
-            </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'end', gap: 'var(--space-2)', marginBottom: 'var(--space-4)' }}>
+          <div className="vmx-hero" style={{ flex: '1 1 260px', minWidth: 0, margin: 0 }}>
+            <h1>แฟลชการ์ดปิดภาพ</h1>
+            <p>วางกล่องทับชื่อในรูป แล้วทายว่าใต้กล่องคืออะไร</p>
           </div>
           {decks.length > 0 && (
             <button
@@ -245,7 +238,7 @@ export default function ImageOcclusionView({ goHome /*, setView */ }) {
               style={{ minHeight: 44 }}
               onClick={openNew}
             >
-              + สร้าง deck
+              สร้างชุดใหม่
             </button>
           )}
         </div>
@@ -270,19 +263,16 @@ export default function ImageOcclusionView({ goHome /*, setView */ }) {
               marginTop: 20,
             }}
           >
-            <div style={{ fontSize: 48, marginBottom: 12 }}>🖼</div>
+            <div style={{ marginBottom: 12, color: 'var(--clr-sage-text)' }}><NavIcon name="image" size={40} /></div>
             <div style={{ fontWeight: 600, color: 'var(--clr-ink)', fontSize: 18, marginBottom: 6 }}>
-              📷 สร้าง deck แรก
+              เริ่มจากรูปหนึ่งรูป
             </div>
             <div style={{ fontSize: 14, marginBottom: 12 }}>
-              เลือกรูป หรือ ลากรูปมาวาง, รองรับ PNG / JPG / WebP / SVG
+              เหมาะกับภาพ anatomy ฟิล์มเอกซเรย์ และสไลด์ histology
             </div>
-            <button type="button" className="vmx-btn vmx-btn-primary" onClick={openNew} style={{ marginBottom: 12 }}>
-              เลือกรูปและสร้าง deck
+            <button type="button" className="vmx-btn vmx-btn-primary" onClick={openNew}>
+              เลือกรูป
             </button>
-            <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-              เหมาะกับ anatomy lateral, radiograph, histology, microbe colony plate
-            </div>
           </div>
         ) : (
           // List grid
@@ -298,11 +288,13 @@ export default function ImageOcclusionView({ goHome /*, setView */ }) {
         )}
 
         <div style={{ marginTop: 20, fontSize: 14, color: 'var(--clr-ink-soft)', textAlign: 'center' }}>
-          {decks.length}/30 decks, เก็บไว้ในเครื่องนี้เท่านั้น
+          {decks.length > 0 && <span>{`${decks.length} จาก 30 ชุด `}</span>}
+          <span>เก็บไว้ในเครื่องนี้เท่านั้น</span>
         </div>
       </div>
 
       {toast && (
+        <OverPage>
         <div style={{
           position: 'fixed',
           bottom: 'calc(var(--vmx-bottom-nav-h, 0px) + 24px + env(safe-area-inset-bottom))',
@@ -319,6 +311,7 @@ export default function ImageOcclusionView({ goHome /*, setView */ }) {
         }}>
           {toast}
         </div>
+        </OverPage>
       )}
     </div>
   );

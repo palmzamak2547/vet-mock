@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { searchPages, pageTextFromItems } from '../../src/lib/thai-search.js';
-import { RangedPdfSource, rangeableLength, RANGE_CHUNK } from '../../src/lib/pdf-range-source.js';
+import { RangedPdfSource, RANGE_CHUNK } from '../../src/lib/pdf-range-source.js';
 
 const SRC = readFileSync(new URL('../../src/views/PdfAnnotateView.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
@@ -62,14 +62,21 @@ function reader({ fetch, realRead = false } = {}) {
     sourceRef: { current: null },
     resumeTo: { current: 0 },
     currentStrokesRef: { current: [] },
+    latestRef: { current: { fileHash: 'the one before' } },
     loadGenRef: { current: 0 },
     pendingTaskRef: { current: null },
     pendingAbortRef: { current: null },
     rangedRef: { current: null },
-    // These fakes answer no Accept-Ranges, so every whole-file open here takes
-    // the old whole download (pdf-range-source.test.mjs covers the ranged one).
-    RangedPdfSource, rangeableLength, RANGE_CHUNK,
+    // These fakes answer no 206, so every whole-file open here takes the whole
+    // download (pdf-range-source.test.mjs covers the ranged one).
+    RangedPdfSource: class extends RangedPdfSource { constructor(o) { super({ ...o, fetchImpl: (...a) => ctx.fetch(...a) }); } },
+    RANGE_CHUNK,
     AbortController,
+    setTimeout,
+    ACCOUNT_WAIT_MS: 300,
+    LATE: Symbol('late'),
+    foldInRef: { current: null },
+    bootPdfjs: () => ({ ready: ctx.loadPdfjs(), open: (pdfjs, source) => pdfjs.getDocument(source), drop() { state.dropped = (state.dropped || 0) + 1; } }),
     useCallback: (fn) => fn,
     SIZE_WARN_MB: 30,
     SIZE_HARD_MB: 60,
@@ -92,7 +99,7 @@ function reader({ fetch, realRead = false } = {}) {
     thaiError: (e) => String(e?.message || e),
     mb: (n) => String(n),
   };
-  for (const s of ['FileWhole', 'Error', 'DownloadProgress', 'Loading', 'LoadingMsg', 'LegacyAvailable', 'Deleted', 'FileHash', 'FileName', 'PageCount', 'StrokesByPage', 'CurrentPage']) {
+  for (const s of ['FileWhole', 'FirstUp', 'Error', 'DownloadProgress', 'Loading', 'LoadingMsg', 'OpeningAt', 'LegacyAvailable', 'Deleted', 'FileHash', 'FileName', 'PageCount', 'StrokesByPage', 'CurrentPage', 'Tool']) {
     ctx[`set${s}`] = (v) => { state[s] = v; if (s === 'Loading') state.loading.push(v); if (s === 'LoadingMsg') state.messages.push(v); };
   }
   ctx.setPdfDoc = (doc) => { state.PdfDoc = doc; state.published.push(doc.identity); };
@@ -128,6 +135,20 @@ test('a slower first open finishing after a newer one neither shows nor exports'
   assert.equal(r.state.Loading, false);
 });
 
+test('the page drawn before the file is the one left last time, and never the page of a withdrawn open', async () => {
+  const r = reader();
+  r.ctx.loadAnnotations = async (hash) => ({ lastPage: hash === 'A' ? 9 : 4 });
+  r.ctx.pullAndMerge = async (hash, local) => local;
+  const a = r.ingestRemote(r.remote('A'));
+  assert.equal(r.state.OpeningAt, null, 'a new open starts without the last one\'s page');
+  const b = r.ingestRemote(r.remote('B'));
+  await tick(); await tick();
+  assert.equal(r.state.OpeningAt, 4);
+  r.tasks.get('audit:B').resolve(6);
+  await Promise.all([a, b]);
+  assert.equal(r.state.CurrentPage, 4);
+});
+
 // A reload, browser Forward or a VetMock AI link names a shelf deck only by
 // the reader's address (App passes { slug, page, fromUrl }). The reader used
 // to ignore a payload with no url or resolve, so the student got the empty
@@ -141,6 +162,21 @@ function addressBook(r, rows) {
   r.ctx.resolveDocUrl = async (doc) => { r.state.minted = doc; return `audit:${doc.slug}`; };
 }
 
+test('a document opens to be read, a notebook to be written in, and the same one again keeps the tool in hand', async () => {
+  const open = async (doc, before) => {
+    const r = reader();
+    r.ctx.latestRef.current.fileHash = before;
+    const opening = r.ingestRemote({ ...r.remote('A'), ...doc });
+    await tick();
+    r.tasks.get('audit:A').resolve(3);
+    await opening;
+    return r.state.Tool;
+  };
+  assert.equal(await open({}, 'another'), 'read');
+  assert.equal(await open({ notebook: true }, 'another'), 'pen');
+  assert.equal(await open({}, 'A'), undefined);
+});
+
 test('a deck named only by the reader address opens from its row, at the page the link asked for', async () => {
   const r = reader();
   addressBook(r, { deck: { slug: 'deck', title: 'Deck', mime: 'application/pdf', sha256_16: 'deck' } });
@@ -150,6 +186,7 @@ test('a deck named only by the reader address opens from its row, at the page th
   await open;
   assert.deepEqual(r.state.published, ['deck']);
   assert.equal(r.state.CurrentPage, 3);
+  assert.equal(r.state.OpeningAt, 3, 'the page drawn while the file is on its way is the page it opens at');
   assert.equal(r.state.opened?.title, 'Deck', 'the opening panel and its fallbacks know the deck');
   assert.equal(r.state.Error, null);
 });

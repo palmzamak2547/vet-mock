@@ -20,6 +20,8 @@ import { isWebAuthnDismissal, thaiAuthError } from '../lib/auth-errors.js';
 import { STAY_SIGNED_IN_KEY } from '../lib/auth-storage.js';
 import { inAppBrowser, externalUrl, APP_NAMES, signInPlan } from '../lib/inapp.js';
 import { isLiffAvailable } from '../lib/line-liff.js';
+import Caution from '../components/Caution.jsx';
+import { Way } from '../components/NavIcon.jsx';
 import {
   sanitizeUsername,
   validateUsername,
@@ -449,7 +451,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
   // here we just render a quiet placeholder while the bounce fires.
   if (shouldAutoRedirect) {
     return (
-      <div style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--clr-ink-soft)', fontSize: 14, fontFamily: 'var(--vmx-mono)' }}>
+      <div style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--clr-ink-soft)', fontSize: 14, fontFamily: 'var(--vmx-sans)' }}>
         เข้าสู่ระบบเรียบร้อย — กำลังไปหน้าแรก…
       </div>
     );
@@ -492,7 +494,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
         {/* Email-verification pending banner */}
         {emailVerifyPending && (
           <div style={{ padding: 14, borderRadius: 12, background: 'rgba(184, 137, 64, 0.12)', border: '1px solid var(--clr-gold)', marginBottom: 16, fontSize: 14, lineHeight: 1.6 }}>
-            📧 <strong>ตรวจอีเมลของคุณ</strong><br/>
+            <strong>ตรวจอีเมลของคุณ</strong><br/>
             <span style={{ color: 'var(--clr-ink-soft)' }}>
               เราส่งลิงก์ยืนยันไปที่ <code>{emailVerifyPending.email}</code>, คลิกลิงก์นั้นเพื่อยืนยันก่อนเข้าสู่ระบบ (อาจอยู่ใน junk/spam)
             </span>
@@ -504,7 +506,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
                 className="vmx-btn vmx-btn-ghost vmx-btn-sm"
                 style={{ minHeight: 32, fontSize: 14 }}
               >
-                {resendCooldown > 0 ? `รอ ${resendCooldown}s` : '↻ ส่งใหม่'}
+                {resendCooldown > 0 ? `รอ ${resendCooldown}s` : 'ส่งใหม่'}
               </button>
               <button
                 type="button"
@@ -512,7 +514,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
                 className="vmx-btn vmx-btn-ghost vmx-btn-sm"
                 style={{ minHeight: 32, fontSize: 14 }}
               >
-                ✓ ยืนยันแล้ว — ไปเข้าสู่ระบบ
+                ยืนยันแล้ว ไปเข้าสู่ระบบ
               </button>
             </div>
           </div>
@@ -627,7 +629,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
 
             {mode !== 'signin' && <div style={{ height: 12 }} />}
 
-            <div style={{ textAlign: 'center', margin: '16px 0', fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>
+            <div style={{ textAlign: 'center', margin: '16px 0', fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>
               — หรือใช้อีเมล + รหัสผ่าน —
             </div>
           </>
@@ -654,7 +656,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
               <div style={{ marginTop: 4, fontSize: 14, color: 'var(--clr-ink-soft)', minHeight: 16 }}>
                 {(() => {
                   const v = validateUsername(username, email);
-                  if (username && !v.ok) return `⚠️ ${v.reason}`;
+                  if (username && !v.ok) return <Caution>{v.reason}</Caution>;
                   if (usernameStatus === 'taken') return 'ชื่อนี้ถูกใช้ไปแล้ว — ลองชื่ออื่น';
                   if (usernameStatus === 'available') return '✓ ชื่อนี้ใช้ได้';
                   if (usernameStatus === 'checking') return '… ตรวจอยู่';
@@ -701,7 +703,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === 'signup' ? 'อย่างน้อย 8 ตัว' : ''}
                   autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                  style={{ paddingRight: 44, width: '100%', boxSizing: 'border-box' }}
+                  style={{ paddingRight: 64, width: '100%', boxSizing: 'border-box' }}
                 />
                 <button
                   type="button"
@@ -716,13 +718,13 @@ export default function AuthView({ onBack, onSuccess, user }) {
                     background: 'transparent',
                     border: 'none',
                     cursor: 'pointer',
-                    padding: 6,
-                    fontSize: 16,
+                    minHeight: 44, minWidth: 44, padding: 6,
+                    fontSize: 14,
                     color: 'var(--clr-ink-soft)',
-                    lineHeight: 1,
+                    lineHeight: 1.45,
                   }}
                 >
-                  {showPassword ? '🙈' : '👁'}
+                  {showPassword ? 'ซ่อน' : 'ดู'}
                 </button>
               </div>
               {mode === 'signup' && password && <PasswordStrengthBar password={password} />}
@@ -790,7 +792,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
 
           {error && (
             <div style={{ padding: 10, borderRadius: 8, background: 'var(--clr-rose-soft)', color: 'var(--clr-ink)', fontSize: 14, marginBottom: 12, lineHeight: 1.5 }}>
-              ⚠️ {error}
+              <Caution>{error}</Caution>
             </div>
           )}
           {info && (
@@ -811,7 +813,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
             }
           >
             {loading
-              ? '⏳ …'
+              ? 'กำลังทำงาน…'
               : rateLimitCountdown > 0
                 ? `รอ ${rateLimitCountdown}s แล้วลองใหม่`
                 : heading.cta}
@@ -837,7 +839,7 @@ export default function AuthView({ onBack, onSuccess, user }) {
 
       <div className="vmx-btn-row is-center" style={{ marginTop: 30 }}>
         <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={onBack}>
-          ← ใช้งานในโหมดผู้เยี่ยมชม
+          <Way to="back" /> ใช้งานในโหมดผู้เยี่ยมชม
         </button>
       </div>
 
@@ -859,7 +861,7 @@ function UsernameStatusBadge({ status, username }) {
   const s = styles[status];
   if (!s) return null;
   return (
-    <span style={{ fontSize: 11, fontWeight: 500, color: s.color, fontFamily: 'var(--vmx-mono)' }}>
+    <span style={{ fontSize: 11, fontWeight: 500, color: s.color, fontFamily: 'var(--vmx-sans)' }}>
       {s.text}
     </span>
   );
@@ -882,7 +884,7 @@ function PasswordStrengthBar({ password }) {
       </div>
       <div style={{ marginTop: 4, fontSize: 14, color: 'var(--clr-ink-soft)', display: 'flex', justifyContent: 'space-between' }}>
         <span>ความแข็งแรง: <strong style={{ color: s.color }}>{s.label}</strong></span>
-        <span style={{ fontFamily: 'var(--vmx-mono)' }}>{password.length} ตัว</span>
+        <span style={{ fontFamily: 'var(--vmx-sans)' }}>{password.length} ตัว</span>
       </div>
     </div>
   );

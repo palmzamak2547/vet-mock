@@ -12,10 +12,11 @@ test('modal return focus follows the actual pointer, keyboard or explicit launch
     getClientRects() { return [{}]; }
     focus() { document.activeElement = this; }
     querySelectorAll() { return [acknowledge]; }
+    contains(node) { return node === acknowledge || node === field; }
   }
   const body = new Control('body'), stale = new Control('earlier parent control');
   const pointer = new Control('tapped launcher'), keyboard = new Control('keyboard launcher');
-  const explicit = new Control('explicit launcher'), acknowledge = new Control('acknowledge');
+  const explicit = new Control('explicit launcher'), acknowledge = new Control('acknowledge'), field = new Control('field');
   globalThis.Element = globalThis.HTMLElement = Control;
   globalThis.document = {
     body, activeElement: stale,
@@ -23,8 +24,12 @@ test('modal return focus follows the actual pointer, keyboard or explicit launch
     removeEventListener(type, listener) { events.get(type)?.delete(listener); },
     querySelectorAll() { return []; },
   };
-  globalThis.window = { requestAnimationFrame(callback) { frames.push(callback); return frames.length; }, cancelAnimationFrame() {} };
-  t.after(() => { for (const [key, value] of previous) { if (value === undefined) delete globalThis[key]; else globalThis[key] = value; } });
+  globalThis.window = { requestAnimationFrame(callback) { frames.push(callback); return frames.length; }, cancelAnimationFrame() {},
+    history: { state: null, pushState() {}, replaceState() {}, back() {}, go() {} }, location: { href: '' }, addEventListener() {}, removeEventListener() {} };
+  t.after(async () => {
+    // A closed dialog gives its history entry back in the next turn, with the window still there.
+    await new Promise((r) => setTimeout(r, 0));
+    for (const [key, value] of previous) { if (value === undefined) delete globalThis[key]; else globalThis[key] = value; } });
   const { useModalFocus } = await loadModule('src/hooks/useModalFocus.js');
   const dispatch = (type, event) => { for (const listener of events.get(type) || []) listener(event); };
   function Dialog(props) {
@@ -45,4 +50,11 @@ test('modal return focus follows the actual pointer, keyboard or explicit launch
     panel.unmount();
     assert.equal(document.activeElement, { pointer, keyboard, explicit }[kind], `${kind}: closing restores its real launcher`);
   }
+  // A field that took the keyboard before the dialog's first frame keeps it.
+  document.activeElement = stale;
+  const panel = mount(Dialog, {});
+  field.focus();
+  frames.splice(0).forEach(callback => callback());
+  assert.equal(document.activeElement, field, 'the field being typed into keeps the keyboard');
+  panel.unmount();
 });

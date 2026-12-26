@@ -29,13 +29,14 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useModalFocus } from '../hooks/useModalFocus.js';
-import NavIcon from './NavIcon.jsx';
+import NavIcon, { Way } from './NavIcon.jsx';
 import Mochi from './Mochi.jsx';
 import HowToText from './HowToText.jsx';
 import { GUIDE_REOPEN_HINT, featureInvoke, goLabel, guideContext, guidePathsFor } from '../data/how-to.js';
 import { consumeGuidePath, markGuideSeen, peekGuidePath, readGuideProgress } from '../lib/guide-progress.js';
 import { commandShortcutLabel, runNav } from '../lib/nav.js';
 import { rememberViewIntent } from '../lib/feature-registry.js';
+import { OverPage } from './OverPage.jsx';
 
 // One phone glyph the shared icon set does not have, drawn on the same grid
 // and stroke as NavIcon so the list reads as one family.
@@ -176,7 +177,7 @@ export default function OnboardingTour({ onDismiss, onStart, returnFocusRef, nav
                     <span className="vmx-guide-row-sub">{p.summary}</span>
                     {done && <span className="vmx-sr-only">ดูแล้ว</span>}
                   </span>
-                  <span className="vmx-guide-row-arrow" aria-hidden="true">›</span>
+                  <span className="vmx-guide-row-arrow" aria-hidden="true"><Way /></span>
                 </button>
               </li>
             );
@@ -194,7 +195,7 @@ export default function OnboardingTour({ onDismiss, onStart, returnFocusRef, nav
     <>
       <div className="vmx-guide-head">
         <button type="button" className="vmx-guide-back" onClick={showList}>
-          <span aria-hidden="true">‹</span> ทุกเรื่อง
+          <Way to="back" /> ทุกเรื่อง
         </button>
         {closeButton}
       </div>
@@ -227,7 +228,7 @@ export default function OnboardingTour({ onDismiss, onStart, returnFocusRef, nav
                 )}
                 {canGo(s.go) && (
                   <button type="button" className="vmx-guide-go" onClick={() => runGo(s.go)}>
-                    {goLabel(s.go)} <span aria-hidden="true">→</span>
+                    {goLabel(s.go)} <Way />
                   </button>
                 )}
               </div>
@@ -254,6 +255,7 @@ export default function OnboardingTour({ onDismiss, onStart, returnFocusRef, nav
   );
 
   return (
+    <OverPage>
     <div className="vmx-tour-overlay">
       <div className="vmx-tour-backdrop" aria-hidden="true" onClick={onDismiss} />
       <div
@@ -271,5 +273,6 @@ export default function OnboardingTour({ onDismiss, onStart, returnFocusRef, nav
         </div>
       </div>
     </div>
+    </OverPage>
   );
 }

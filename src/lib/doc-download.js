@@ -15,6 +15,8 @@
 // ============================================================
 import { inAppBrowser } from './inapp.js';
 
+export { saveBlob } from './family/hand-file.js';
+
 /** Above this a file is left to the browser's own download: the page would hold it in memory twice. */
 export const PAGE_READ_MAX_BYTES = 80 * 1024 * 1024;
 // Waits before each try on a line that is up but failing, about 16 s in all: long enough for a lift or a
@@ -85,20 +87,6 @@ export function deviceDelivery(size = 0) {
     streams: typeof Response === 'function' && typeof ReadableStream === 'function',
     size,
   });
-}
-
-/** Save bytes under a name through the browser's own download. */
-export function saveBlob(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.rel = 'noopener';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  // Safari asks before it saves; the link must outlive a slow answer.
-  setTimeout(() => URL.revokeObjectURL(url), 5 * 60_000);
 }
 
 const abortError = () => new DOMException('Aborted', 'AbortError');

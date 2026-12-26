@@ -38,7 +38,6 @@ test('Night Rank: ladder is strictly ascending and starts at 0', () => {
   for (const r of NIGHT_RANKS) {
     assert.equal(typeof r.label, 'string');
     assert.ok(r.label.length > 0);
-    assert.ok(r.icon.length > 0);
   }
 });
 

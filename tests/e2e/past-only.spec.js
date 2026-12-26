@@ -36,8 +36,10 @@ test('ข้อสอบเก่า: the grid counts past papers and the set a 
   const pastAll = Number((await allCard.innerText()).match(/ข้อสอบเก่า (\d+) ข้อ/)[1]);
   expect(pastAll).toBeGreaterThan(0);
   expect(pastAll).toBeLessThanOrEqual(plainAll);
-  // The share chip would only repeat what every card now says.
-  await expect(page.locator('.vmx-topic-past')).toHaveCount(0);
+  // Every bar keeps only its past papers, and the key names one colour.
+  await expect(page.locator('.vmx-topic-key .is-past')).toBeVisible();
+  await expect(page.locator('.vmx-topic-key .is-rest')).toHaveCount(0);
+  await expect(page.locator('.vmx-topic-bar i:last-child:not(.is-none)')).toHaveCount(0);
   // A topic with questions but no past paper stays in place and opens nothing.
   const bare = page.locator('.vmx-topic-card[data-no-past] .vmx-topic-main');
   if (await bare.count()) {
@@ -45,8 +47,8 @@ test('ข้อสอบเก่า: the grid counts past papers and the set a 
     await expect(bare.first()).toContainText('ไม่มีข้อสอบเก่า');
   }
 
-  const card = page.locator('.vmx-topic-card:not([data-no-past]) .vmx-topic-main').filter({ hasText: /ข้อสอบเก่า \d+ ข้อ/ }).first();
-  const onCard = Number((await card.innerText()).match(/ข้อสอบเก่า (\d+) ข้อ/)[1]);
+  const card = page.locator('.vmx-topic-card:not([data-no-past]) .vmx-topic-main').filter({ hasText: /\d+ ข้อ/ }).first();
+  const onCard = Number((await card.locator('.count').innerText()).match(/^(\d+) ข้อ$/)[1]);
   await card.click();
 
   const start = page.getByRole('button', { name: /^เริ่มฝึก/ });
@@ -85,17 +87,17 @@ test('the switch is kept on the device, and the plain grid is untouched until it
   await page.locator('.vmx-subject-card', { hasText: 'คลินิกสัตว์น้ำ' }).first().click();
   const pool = page.getByRole('group', { name: 'ข้อที่ใช้ฝึก' });
   await expect(pool).toBeVisible({ timeout: 20000 });
-  // Untouched: the percentage chip still says what share is past papers.
-  await expect(page.locator('.vmx-topic-past').first()).toBeVisible();
+  // Untouched: the bars show past papers beside the rest.
+  await expect(page.locator('.vmx-topic-key .is-rest')).toBeVisible();
   await pool.getByRole('button', { name: 'ข้อสอบเก่า', exact: true }).click();
 
-  // A new visit: the app opens on Home, and the subject is opened again.
-  await page.reload();
+  // A new visit: the app opens on Home, and the subject is opened again. (A reload stays on the subject.)
+  await page.goto('/');
   await expect(page.locator('.vmx-subject-grid')).toBeVisible({ timeout: 20000 });
   await page.locator('.vmx-subject-card', { hasText: 'คลินิกสัตว์น้ำ' }).first().click();
   const again = page.getByRole('group', { name: 'ข้อที่ใช้ฝึก' });
   await expect(again).toBeVisible({ timeout: 20000 });
   await expect(again.getByRole('button', { name: 'ข้อสอบเก่า', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await again.getByRole('button', { name: 'ทุกข้อ', exact: true }).click();
-  await expect(page.locator('.vmx-topic-past').first()).toBeVisible();
+  await expect(page.locator('.vmx-topic-key .is-rest')).toBeVisible();
 });

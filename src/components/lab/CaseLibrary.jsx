@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { thaiError } from '../../lib/errors.js';
 import { reportFailure } from '../../lib/report-failure.js';
+import { safeSourceUrl } from '../../lib/dicom/case-about.js';
+import NavIcon from '../NavIcon.jsx';
 
 // DICOM Modality (0008,0060) values map into 5 user-facing buckets.
 // X-ray rolls up DX/CR/RG/RF/MG/PX since to a vet student they're
@@ -18,44 +20,31 @@ function modalityToKey(modality) {
 }
 
 const MODALITY_TABS = [
-  { k: 'all',   label: 'All',         icon: '📚' },
-  { k: 'xray',  label: 'X-ray',       icon: '🦴' },
-  { k: 'ct',    label: 'CT',          icon: '🧠' },
-  { k: 'mri',   label: 'MRI',         icon: '🧲' },
-  { k: 'us',    label: 'Ultrasound',  icon: '🌊' },
-  { k: 'other', label: 'Other',       icon: '❓' },
+  { k: 'all', label: 'ทั้งหมด' },
+  { k: 'xray', label: 'X-ray' },
+  { k: 'ct', label: 'CT' },
+  { k: 'mri', label: 'MRI' },
+  { k: 'us', label: 'Ultrasound' },
+  { k: 'other', label: 'อื่นๆ' },
 ];
 
-function modalityBadgeStyle(k) {
-  const bg = {
-    xray: '#5a7ba8', ct: '#a86b5a', mri: '#7a5aa8', us: '#5aa87a', other: '#888',
-  }[k] || '#888';
-  return { ...badgeBase, background: bg };
+function modalityShortLabel(k) {
+  return MODALITY_TABS.find((t) => t.k === k)?.label || 'อื่นๆ';
 }
 
-function modalityShortLabel(k) {
-  return MODALITY_TABS.find((t) => t.k === k)?.label || 'other';
-}
+const LEVEL = { intro: 'เริ่มต้น', medium: 'กลาง', advanced: 'ยาก' };
+const FROM = {
+  'peer-reviewed': 'งานวิจัย',
+  'open-textbook': 'ตำราเปิด',
+  community: 'ชุมชน',
+  'cuvet-internal': 'โรงพยาบาลสัตว์ จุฬาฯ',
+  'sample-demo': 'ไฟล์ตัวอย่าง ไม่ใช่เคสจริง',
+};
 
 // CaseLibrary — list public imaging cases from Supabase and open one
 // for practice. Reads through RLS (status='public'), so the anon
 // session is enough — no sign-in required. Storage URLs are signed
 // per-open via createSignedUrl so the bucket can stay private.
-
-// This field comes from a database row, and RLS lets a signed-in user create
-// cases. React does not neutralise a javascript: href, so an unchecked value
-// here would be a click away from running script in another student's tab.
-// Only ordinary web links become links; anything else renders as no link at
-// all rather than as something clickable that lies about where it goes.
-function safeSourceUrl(raw) {
-  if (typeof raw !== 'string') return null;
-  const v = raw.trim();
-  if (!v || v === 'internal') return null;
-  try {
-    const u = new URL(v, 'https://vetmock.com');
-    return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : null;
-  } catch { return null; }
-}
 
 export default function CaseLibrary({ onOpenCase, onBack }) {
   const [cases, setCases] = useState([]);
@@ -180,42 +169,27 @@ export default function CaseLibrary({ onOpenCase, onBack }) {
     }
   }, [onOpenCase]);
 
+  const shown = modalityFilter === 'all' ? cases : cases.filter((c) => modalityToKey(c.modality) === modalityFilter);
+
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-        <h2 style={{ fontSize: '1.15rem', margin: 0 }}>Case library</h2>
-        <button onClick={onBack} className="vmx-btn vmx-btn-ghost vmx-btn-sm">← back to drag-drop</button>
+    <section className="vmx-shelf" aria-labelledby="vmx-shelf-title">
+      <div className="vmx-shelf-head">
+        <h2 id="vmx-shelf-title">คลังเคสของคณะ</h2>
+        <button type="button" onClick={onBack} className="vmx-btn vmx-btn-ghost vmx-btn-sm">กลับไปห้องฟิล์ม</button>
       </div>
 
       {loading && (
-        <div role="status" aria-label="กำลังโหลด case library" style={gridStyle}>
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="vmx-lab-skeleton" aria-hidden="true" style={{ ...cardStyle, height: 180, animation: `vmx-lab-skeleton-pulse 1.4s ease-in-out infinite`, animationDelay: `${i * 0.12}s` }}>
-              <div style={{ height: 14, width: '60%', background: 'var(--clr-surface-2)', borderRadius: 3, marginBottom: 8 }} />
-              <div style={{ height: 10, width: '85%', background: 'var(--clr-surface-2)', borderRadius: 3, marginBottom: 6 }} />
-              <div style={{ height: 10, width: '70%', background: 'var(--clr-surface-2)', borderRadius: 3, marginBottom: 16 }} />
-              <div style={{ height: 32, width: '100%', background: 'var(--clr-surface-2)', borderRadius: 4 }} />
-            </div>
-          ))}
+        <div role="status" aria-label="กำลังโหลดคลังเคส" className="vmx-shelf-cases" data-loading="">
+          {[0, 1, 2].map((i) => <div key={i} className="vmx-shelf-case" aria-hidden="true"><i /><i /><i /></div>)}
         </div>
       )}
 
-      {error && (
-        <div role="alert" style={errorStyle}>โหลดไม่สำเร็จ: {error}</div>
-      )}
+      {error && <p role="alert" className="vmx-lab-problem">{`โหลดคลังเคสไม่สำเร็จ: ${error}`}</p>}
 
       {openError && (
-        <div ref={openErrorRef} role="alert" style={openErrorStyle}>
-          <span style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' }}>
-            เปิดเคส <strong>{openError.caseData.title}</strong> ไม่สำเร็จ{openError.message ? `: ${openError.message}` : ''}
-          </span>
-          <button
-            type="button"
-            onClick={() => handleOpen(openError.caseData)}
-            className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-          >
-            ลองอีกครั้ง
-          </button>
+        <div ref={openErrorRef} role="alert" className="vmx-shelf-failed">
+          <p>เปิดเคส <strong translate="no">{openError.caseData.title}</strong> ไม่สำเร็จ{openError.message ? `: ${openError.message}` : ''}</p>
+          <button type="button" onClick={() => handleOpen(openError.caseData)} className="vmx-btn vmx-btn-ghost vmx-btn-sm">ลองอีกครั้ง</button>
         </div>
       )}
 
@@ -223,47 +197,19 @@ export default function CaseLibrary({ onOpenCase, onBack }) {
         <ModalityTabs cases={cases} active={modalityFilter} onSelect={onSetModalityFilter} />
       )}
 
-      {!loading && !error && cases.length === 0 && (
-        <div style={emptyStyle}>
-          <div style={{ fontSize: '2rem', marginBottom: 8 }}>📭</div>
-          <div>ยังไม่มี public case ในระบบ</div>
-          <div style={{ fontSize: '14px', marginTop: 12, color: '#888', lineHeight: 1.5 }}>
-            เคสจะทยอยเพิ่มหลังตรวจ anonymization และสิทธิ์การใช้งานเรียบร้อยแล้ว
-          </div>
+      {!loading && !error && shown.length === 0 && (
+        <div className="vmx-shelf-empty">
+          <NavIcon name="scan" size={36} />
+          <p>{cases.length ? `ยังไม่มีเคส ${modalityShortLabel(modalityFilter)} ในคลัง` : 'ยังไม่มีเคสเผยแพร่'}</p>
         </div>
       )}
 
-      {!loading && !error && cases.length > 0 && (() => {
-        const filtered = modalityFilter === 'all'
-          ? cases
-          : cases.filter((c) => modalityToKey(c.modality) === modalityFilter);
-        if (filtered.length === 0) {
-          return (
-            <div style={emptyModalityStyle}>
-              <div style={{ fontSize: '2rem', marginBottom: 6 }}>📭</div>
-              <div>ยังไม่มี <strong>{modalityShortLabel(modalityFilter)}</strong> case ใน library</div>
-              <div style={{ fontSize: '14px', color: '#888', marginTop: 6 }}>
-                {modalityFilter === 'xray'
-                  ? 'ควรมี X-ray cases ใน library, ลอง refresh อีกครั้ง'
-                  : `${modalityShortLabel(modalityFilter)} cases จะเพิ่มในเซสชันถัดไป (ขึ้นกับ CC dataset ที่หาเจอ + CUVET path)`}
-              </div>
-            </div>
-          );
-        }
-        return (
-          <div style={gridStyle}>
-            {filtered.map((c) => (
-              <CaseCard
-                key={c.id}
-                caseData={c}
-                onOpen={() => handleOpen(c)}
-                opening={openingId === c.id}
-              />
-            ))}
-          </div>
-        );
-      })()}
-    </div>
+      {!loading && !error && shown.length > 0 && (
+        <ul className="vmx-shelf-cases">
+          {shown.map((c) => <CaseCard key={c.id} caseData={c} onOpen={() => handleOpen(c)} opening={openingId === c.id} />)}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -273,231 +219,38 @@ function ModalityTabs({ cases, active, onSelect }) {
     for (const cs of cases) c[modalityToKey(cs.modality)]++;
     return c;
   }, [cases]);
+  // A kind with nothing in it is no choice; the one chosen last time stays in sight even when it is empty now.
+  const tabs = MODALITY_TABS.filter((t) => counts[t.k] || t.k === active);
+  if (tabs.length < 3 && active === 'all') return null;
   return (
-    <div role="group" aria-label="กรอง case ตาม modality" style={tabRowStyle}>
-      {MODALITY_TABS.map((t) => {
-        const count = counts[t.k] || 0;
-        const isActive = active === t.k;
-        const isEmpty = count === 0 && t.k !== 'all';
-        return (
-          <button
-            type="button"
-            aria-pressed={isActive}
-            key={t.k}
-            onClick={() => onSelect(t.k)}
-            disabled={isEmpty}
-            style={{
-              ...tabBtnStyle,
-              ...(isActive ? tabBtnActiveStyle : {}),
-              ...(isEmpty ? tabBtnEmptyStyle : {}),
-            }}
-            title={isEmpty ? `ยังไม่มี ${t.label} case` : `${t.label} (${count} case)`}
-          >
-            {t.icon} {t.label} <span style={{ opacity: 0.7, fontSize: '0.85em' }}>({count})</span>
-          </button>
-        );
-      })}
+    <div role="group" aria-label="ชนิดภาพ" className="vmx-shelf-kinds">
+      {tabs.map((t) => (
+        <button type="button" key={t.k} aria-pressed={active === t.k} onClick={() => onSelect(t.k)}>
+          <span>{t.label}</span> <b>{counts[t.k]}</b>
+        </button>
+      ))}
     </div>
   );
 }
 
 function CaseCard({ caseData, onOpen, opening }) {
+  const source = safeSourceUrl(caseData.source_url);
+  const tags = [caseData.modality && modalityShortLabel(modalityToKey(caseData.modality)), LEVEL[caseData.difficulty] || caseData.difficulty, FROM[caseData.credibility] || caseData.credibility].filter(Boolean);
   return (
-    <div style={cardStyle}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6, flexWrap: 'wrap' }}>
-        <h3 style={{ margin: '0 0 4px', fontSize: '0.95rem', flex: '1 1 60%', minWidth: 0 }}>{caseData.title}</h3>
-        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-          {caseData.modality && (
-            <span style={modalityBadgeStyle(modalityToKey(caseData.modality))} title={`Modality: ${caseData.modality}`}>
-              {MODALITY_TABS.find((t) => t.k === modalityToKey(caseData.modality))?.icon}{' '}
-              {modalityShortLabel(modalityToKey(caseData.modality))}
-            </span>
-          )}
-          {caseData.difficulty && (
-            <span style={{ ...badgeBase, background: difficultyColor(caseData.difficulty) }}>{caseData.difficulty}</span>
-          )}
-          {caseData.credibility && (
-            <span
-              style={{ ...badgeBase, background: credibilityColor(caseData.credibility) }}
-              title={credibilityHint(caseData.credibility)}
-            >
-              {credibilityShort(caseData.credibility)}
-            </span>
-          )}
-        </div>
-      </div>
-      <p style={{ margin: '4px 0', fontSize: '0.78rem', color: '#666' }}>
-        {[caseData.species, caseData.signalment, caseData.body_part].filter(Boolean).join(', ')}
-      </p>
-      {caseData.history && (
-        <p style={{ margin: '6px 0', fontSize: '0.78rem', color: '#555' }}>{caseData.history}</p>
-      )}
-      {caseData.learning_objectives?.length > 0 && (
-        <ul style={{ margin: '6px 0 8px', paddingLeft: 18, fontSize: '0.75rem', color: '#666' }}>
-          {caseData.learning_objectives.slice(0, 3).map((obj, i) => <li key={i}>{obj}</li>)}
-        </ul>
-      )}
-      {(caseData.license || caseData.source_url) && (
-        <div style={licenseRowStyle}>
-          {caseData.license && <span title="License">📜 {caseData.license}</span>}
-          {safeSourceUrl(caseData.source_url) && (
-            <>, <a href={safeSourceUrl(caseData.source_url)} target="_blank" rel="noopener noreferrer" style={sourceLinkStyle}>source ↗</a></>
-          )}
-        </div>
-      )}
-      <button
-        onClick={onOpen}
-        disabled={opening}
-        className="vmx-btn vmx-btn-primary vmx-btn-sm"
-        style={{ marginTop: 6, width: '100%' }}
-      >
-        {opening ? 'กำลังโหลด…' : 'เปิด case'}
+    <li className="vmx-shelf-case">
+      <h3 translate="no">{caseData.title}</h3>
+      <p className="vmx-shelf-who" translate="no">{[caseData.species, caseData.signalment, caseData.body_part].filter(Boolean).join(', ')}</p>
+      {tags.length > 0 && <p className="vmx-shelf-tags">{tags.map((t) => <span key={t}>{t}</span>)}</p>}
+      {caseData.history && <p className="vmx-shelf-story" translate="no">{caseData.history}</p>}
+      <button type="button" onClick={onOpen} disabled={opening} className="vmx-btn vmx-btn-primary">
+        {opening ? <span>กำลังโหลด…</span> : <span>เปิดฟิล์ม</span>}
       </button>
-    </div>
+      {(caseData.license || source) && (
+        <p className="vmx-shelf-source">
+          {caseData.license && <span translate="no">{caseData.license}</span>}
+          {source && <a href={source} target="_blank" rel="noopener noreferrer">ที่มา</a>}
+        </p>
+      )}
+    </li>
   );
 }
-
-function difficultyColor(d) {
-  if (d === 'intro') return '#4a6b4a';
-  if (d === 'advanced') return '#c0392b';
-  return '#888';
-}
-
-function credibilityShort(c) {
-  if (c === 'peer-reviewed') return '🏛 peer-reviewed';
-  if (c === 'open-textbook') return 'open-textbook';
-  if (c === 'community') return '👥 community';
-  if (c === 'cuvet-internal') return 'CUVET';
-  if (c === 'sample-demo') return 'demo';
-  return c;
-}
-
-function credibilityColor(c) {
-  if (c === 'peer-reviewed') return '#3a5a8a';
-  if (c === 'open-textbook') return '#5a8a5a';
-  if (c === 'community') return '#8a7a3a';
-  if (c === 'cuvet-internal') return '#8a3a5a';
-  if (c === 'sample-demo') return '#888';
-  return '#999';
-}
-
-function credibilityHint(c) {
-  if (c === 'peer-reviewed') return 'จาก peer-reviewed publication หรือ academic dataset';
-  if (c === 'open-textbook') return 'จาก textbook ที่เปิด open license';
-  if (c === 'community') return 'จาก community contribution (เช่น Radiopaedia)';
-  if (c === 'cuvet-internal') return 'จาก CUVET hospital, anonymized + consent';
-  if (c === 'sample-demo') return 'Sample DICOM สำหรับทดลอง viewer, ไม่ใช่ clinical case';
-  return '';
-}
-
-// Skeleton-pulse keyframes for Case Library loading state — injected once
-if (typeof document !== 'undefined' && !document.getElementById('vmx-lab-skeleton-keyframes')) {
-  const s = document.createElement('style');
-  s.id = 'vmx-lab-skeleton-keyframes';
-  s.textContent = `@keyframes vmx-lab-skeleton-pulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }`;
-  document.head.appendChild(s);
-}
-
-const loadingStyle = { padding: 40, textAlign: 'center', color: '#888' };
-const errorStyle = {
-  padding: '12px 16px',
-  background: '#fff5f5',
-  border: '1px solid #fcc',
-  borderRadius: 6,
-  color: '#a33',
-  fontSize: '0.85rem',
-};
-const openErrorStyle = {
-  ...errorStyle,
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: 8,
-  marginBottom: 12,
-};
-const emptyStyle = {
-  padding: 36,
-  textAlign: 'center',
-  color: '#666',
-  background: 'var(--clr-surface-2)',
-  border: '1px dashed var(--clr-border)',
-  borderRadius: 8,
-};
-const gridStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-  gap: 12,
-};
-const cardStyle = {
-  border: '1px solid #ddd',
-  borderRadius: 8,
-  padding: 14,
-  background: 'var(--clr-surface)',
-};
-
-const badgeBase = {
-  fontSize: '0.65rem',
-  padding: '2px 6px',
-  color: '#fff',
-  borderRadius: 3,
-  whiteSpace: 'nowrap',
-  fontWeight: 600,
-};
-
-const licenseRowStyle = {
-  margin: '6px 0',
-  padding: '6px 8px',
-  background: '#f8f8f8',
-  borderRadius: 4,
-  fontSize: '0.7rem',
-  color: '#666',
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: 4,
-};
-
-const sourceLinkStyle = {
-  color: '#3a5a8a',
-  textDecoration: 'underline',
-};
-
-const tabRowStyle = {
-  display: 'flex',
-  gap: 6,
-  flexWrap: 'wrap',
-  marginBottom: 12,
-  padding: '6px 0',
-  borderBottom: '1px solid var(--clr-border)',
-};
-
-const tabBtnStyle = {
-  padding: '6px 12px',
-  background: 'var(--clr-surface)',
-  border: '1px solid var(--clr-border)',
-  borderRadius: 6,
-  cursor: 'pointer',
-  fontSize: '0.82rem',
-  whiteSpace: 'nowrap',
-  minHeight: 44,
-};
-
-const tabBtnActiveStyle = {
-  background: 'var(--clr-sage)',
-  color: '#fff',
-  borderColor: '#3a5a3a',
-};
-
-const tabBtnEmptyStyle = {
-  opacity: 0.45,
-  cursor: 'not-allowed',
-};
-
-const emptyModalityStyle = {
-  padding: 36,
-  textAlign: 'center',
-  color: '#666',
-  background: 'var(--clr-surface-2)',
-  border: '1px dashed var(--clr-border)',
-  borderRadius: 8,
-};

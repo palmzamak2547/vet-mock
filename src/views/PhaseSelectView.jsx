@@ -1,5 +1,5 @@
 import Mochi from '../components/Mochi.jsx';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import { YEARS, SUBJECTS_BY_YEAR } from '../data/curriculum.js';
 import { Q_VISIBLE_COUNTS_BY_SUBJECT_BY_SCOPE } from '../data/q-counts.js';
 import { detectCurrentPhase, PHASES } from '../lib/current-phase.js';
@@ -9,10 +9,10 @@ import '../styles-phase.css';
 
 // The pool keeps unmapped topics, so describe the known scope it excludes.
 const PHASE_DETAILS = {
-  '1-mid': { sub: 'วิชาเทอม 1 ไม่รวมเนื้อหาปลายภาค', icon: 'practice' },
-  '1-final': { sub: 'วิชาเทอม 1 ไม่รวมเนื้อหากลางภาค', icon: 'exam' },
-  '2-mid': { sub: 'วิชาเทอม 2 ไม่รวมเนื้อหาปลายภาค', icon: 'practice' },
-  '2-final': { sub: 'วิชาเทอม 2 ไม่รวมเนื้อหากลางภาค', icon: 'exam' },
+  '1-mid': { sub: 'ไม่รวมปลายภาค', icon: 'practice' },
+  '1-final': { sub: 'ไม่รวมกลางภาค', icon: 'exam' },
+  '2-mid': { sub: 'ไม่รวมปลายภาค', icon: 'practice' },
+  '2-final': { sub: 'ไม่รวมกลางภาค', icon: 'exam' },
 };
 
 // Where to go after a pick: the topic screen sends a student here when the
@@ -35,7 +35,7 @@ export default function PhaseSelectView({ goHome, selectedYear, selectedPhase, s
     <>
       <div className="vmx-hero">
         <Mochi state="curious" size={56} animate slot="welcome" className="vmx-hero-mochi" />
-        <h1>เลือก <em>ช่วงสอบ</em></h1>
+        <h1>เลือก<em>ช่วงสอบ</em></h1>
         <p>{yearMeta?.label || `ปี ${selectedYear}`}</p>
       </div>
 
@@ -87,10 +87,10 @@ export default function PhaseSelectView({ goHome, selectedYear, selectedPhase, s
         </>
       )}
 
-      <div className="vmx-btn-row">
+      <div className="vmx-btn-row is-bar">
         {returnView
-          ? <button className="vmx-btn vmx-btn-ghost" onClick={() => leaveTo(returnView)}>← กลับหน้าหัวข้อ</button>
-          : <button className="vmx-btn vmx-btn-ghost" onClick={() => leaveTo('year-select')}>← เปลี่ยนปี</button>}
+          ? <button className="vmx-btn vmx-btn-ghost" onClick={() => leaveTo(returnView)}><Way to="back" /> กลับหน้าหัวข้อ</button>
+          : <button className="vmx-btn vmx-btn-ghost" onClick={() => leaveTo('year-select')}><Way to="back" /> เปลี่ยนปี</button>}
         <button className="vmx-btn vmx-btn-ghost" onClick={() => { takePhaseReturn(); takeFrontDoorReturn(); goHome(); }}>หน้าแรก</button>
       </div>
     </>

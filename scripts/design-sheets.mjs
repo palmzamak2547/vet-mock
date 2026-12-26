@@ -107,7 +107,6 @@ function seed({ design, palette, theme, season }) {
     return array;
   };
   localStorage.setItem('vmx-season-pref', JSON.stringify(season));
-  localStorage.setItem('vmx-xmas-welcome-2026', 'true');
   localStorage.setItem('vmx-design', design);
   localStorage.setItem('vmx-palette', JSON.stringify(palette));
   localStorage.setItem('vmx-theme', JSON.stringify(theme));
@@ -191,7 +190,7 @@ async function recordMotion(browser) {
     await page.locator('.vmx-quick-tile:visible:not(.is-more)').first().click({ delay: 125 });
     await ready(page);
     await hold();
-    await page.locator('.vmx-theme-btn:visible').first().tap();
+    await page.locator('.vmx-theme-wrap > button').tap();
     await themePanel(page).waitFor();
     await hold();
     await page.keyboard.press('Escape');
@@ -272,7 +271,7 @@ state('all menu', 'navigation', async (page) => {
   await page.locator('.vmx-feature-menu').getByRole('heading').first().scrollIntoViewIfNeeded();
 });
 state('appearance menu', 'overlays', async (page) => {
-  await click(page, '.vmx-theme-btn');
+  await click(page, '.vmx-theme-wrap > button');
   await themePanel(page).waitFor();
 });
 state('search palette', 'overlays', async (page) => {
@@ -363,7 +362,7 @@ for (const [name, selector] of [['question map', '.vmx-progress.is-opener'], ['s
 state('paper results', 'question', async (page) => {
   await resume(page, question, { paper: true, answered: true });
   await click(page, '.vmx-exam-next');
-  await page.getByRole('button', { name: 'ส่งข้อสอบ', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'ส่งข้อสอบ', exact: true }).click();
   await page.getByRole('region', { name: 'ผลชุดนี้' }).waitFor();
 }, null);
 state('paper review', 'question', async (page) => {

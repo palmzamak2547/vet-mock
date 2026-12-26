@@ -9,20 +9,21 @@
 // The icon cannot simply go: some notes are what a student uses to skip a
 // topic this week — "ไม่ออกสอบ", "สอนแต่ไม่ออกข้อสอบ", a lecture the
 // timetable puts "หลังสอบกลางภาค". Those carry lecturerNoteKind: 'caveat' in
-// curriculum.js and keep exactly one ⚠️; the card draws it, the data never
+// curriculum-notes.js and keep exactly one warning sign; the card draws it, the data never
 // does. This file is the guard that a caveat cannot lose its mark.
 // ============================================================
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SUBJECTS, SUBJECTS_BY_YEAR } from '../../src/data/curriculum.js';
+import { SUBJECTS } from '../../src/data/curriculum.js';
+import { withNotes } from '../../src/data/curriculum-notes.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 // Every topic that carries a note, keyed subject:topic.
 const NOTES = new Map();
-for (const s of [...SUBJECTS, ...Object.values(SUBJECTS_BY_YEAR).flat()]) {
+for (const s of SUBJECTS.map(withNotes)) {
   for (const t of s.topics || []) {
     if (t.lecturerNote || t.lecturerNoteKind) NOTES.set(`${s.id}:${t.id}`, t);
   }
@@ -44,9 +45,9 @@ const NOT_A_CAVEAT = new Map([
   ['equine-medicine:equine-respi', 'Vet 86 sits it before the midterm; the หลังสอบ is Vet 85'],
 ]);
 
-test('the walk reaches every lecturerNote in curriculum.js', () => {
+test('the walk reaches every lecturerNote in curriculum-notes.js', () => {
   // A note on a topic the exports do not reach would escape every check below.
-  const inSource = (read('src/data/curriculum.js').match(/lecturerNote: '/g) || []).length;
+  const inSource = (read('src/data/curriculum-notes.js').match(/lecturerNote: '/g) || []).length;
   assert.equal(NOTES.size, inSource);
 });
 
@@ -93,15 +94,15 @@ test('UI-14: no note renders two warning signs, and the flag is well-formed', ()
   }
 });
 
-test('UI-14: the topic card draws the ⚠️ for a caveat only, and a neutral note plainly', () => {
+test('UI-14: the topic card draws the warning sign for a caveat only, and a neutral note plainly', () => {
   const view = read('src/views/TopicSelectView.jsx');
-  assert.doesNotMatch(view, /<span className="vmx-topic-note">⚠️ \{t\.lecturerNote\}<\/span>/,
+  assert.doesNotMatch(view, /<span className="vmx-topic-note">(?:⚠️ |<Caution>)\{t\.lecturerNote\}<\/span>/,
     'the unconditional icon is back');
   assert.match(view, /const caveat = t\.lecturerNoteKind === 'caveat'/);
   // Exactly one icon, drawn for a caveat only, and hidden from the screen
   // reader, which hears the caveat itself instead.
-  assert.equal((view.match(/⚠️/g) || []).length, 1, 'one warning sign in the topic card markup');
-  assert.match(view, /\{caveat && t\.lecturerNote && !isEmpty && \(\s*<span className="vmx-topic-note is-caveat">\s*<span aria-hidden="true">⚠️ <\/span>\{t\.lecturerNote\}/);
+  assert.equal((view.match(/<Caution>\{t\.lecturerNote\}/g) || []).length, 1, 'one warning sign in the topic card markup');
+  assert.match(view, /\{caveat && t\.lecturerNote && !isEmpty && \(\s*<span className="vmx-topic-note is-caveat">\s*<Caution>\{t\.lecturerNote\}<\/Caution>/);
   // The note sits inside a button whose aria-label replaces its contents, so
   // a caveat has to be in that label or a screen-reader user never hears
   // "ไม่ออกสอบ".
@@ -109,7 +110,7 @@ test('UI-14: the topic card draws the ⚠️ for a caveat only, and a neutral no
 });
 
 test('UI-14: a neutral note reads upright at 14px (the Thai floor); a caveat reads in full ink', () => {
-  const css = read('src/styles.css');
+  const css = read('src/styles-topic.css');
   const rule = css.match(/\n\.vmx-topic-note \{([^}]*)\}/)?.[1];
   assert.ok(rule, '.vmx-topic-note moved');
   assert.match(rule, /font-size: 14px;/);
@@ -132,8 +133,8 @@ test('the folded notes row carries the same open marker as the empty-topics row 
   const css = read('src/styles.css');
   const view = read('src/views/TopicSelectView.jsx');
   assert.match(view, /<details className="vmx-topic-prov">/);
-  assert.match(view, /\{showEmptyTopics \? '▾' : '▸'\}/, 'the empty-topics row draws ▸ closed and ▾ open');
-  assert.match(css, /\.vmx-topic-prov > summary::before \{ content: "\\25B8"; \}/, 'closed: ▸');
-  assert.match(css, /\.vmx-topic-prov\[open\] > summary::before \{ content: "\\25BE"; \}/, 'open: ▾');
+  assert.match(view, /aria-expanded=\{showEmptyTopics\}[\s\S]{0,40}<span className="vmx-turn" aria-hidden="true" \/>/, 'the empty-topics row draws the shared mark');
+  assert.match(css, /\.vmx-turn, \.vmx-topic-prov > summary::before, [^{]*\{ content: "";/, 'closed: one rule draws both');
+  assert.match(css, /details\[open\] > summary > \.vmx-turn, \.vmx-topic-prov\[open\] > summary::before[,\s]/, 'open: one rule turns both');
   assert.match(css, /\.vmx-topic-prov > summary::-webkit-details-marker \{ display: none; \}/, 'no second marker in Safari');
 });

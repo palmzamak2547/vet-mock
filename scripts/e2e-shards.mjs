@@ -28,13 +28,21 @@ export const ENGINES = {
   firefox: ['firefox-desktop'],
 };
 
-/** Test-seconds the first Chromium runner spends on the connected specs (141 s on two workers, 21 Dec 2026). */
-export const CONNECTED_SECONDS = 282;
+/** Test-seconds the first Chromium runner spends on the connected specs: 304 s on two workers, the median of five
+ *  runs of 26 Dec 2026 (274 to 348 s). It was 310, half of that, and the whole gate waited for this runner. */
+export const CONNECTED_SECONDS = 610;
+
+/**
+ * Whether the default e2e run holds this spec file: playwright.config.js leaves the scratch specs and the two
+ * sweeps out. The shards, the push gate and CI's `changed specs` job all ask here (a change to the defect
+ * sweep alone failed that job on 23 Dec 2026 with "No tests found").
+ */
+export const inDefaultRun = (name) => name.endsWith('.spec.js') && !name.startsWith('zz-') && !['route-sweep.spec.js', 'defect-sweep.spec.js'].includes(name);
 
 /** The spec files of the default e2e run: what playwright.config.js finds without a sweep switched on. */
 export function specFiles(dir = path.join(ROOT, 'tests', 'e2e')) {
   return fs.readdirSync(dir)
-    .filter((f) => f.endsWith('.spec.js') && !f.startsWith('zz-') && !['route-sweep.spec.js', 'defect-sweep.spec.js'].includes(f))
+    .filter(inDefaultRun)
     .sort();
 }
 
@@ -42,6 +50,15 @@ const median = (values) => {
   const v = [...values].sort((a, b) => a - b);
   return v.length ? v[Math.floor(v.length / 2)] : 1;
 };
+
+/** What a spec file costs on its slowest engine, as a runner feels it: Chromium's projects run two files at a time. */
+export function specSeconds(weights = JSON.parse(fs.readFileSync(WEIGHTS, 'utf8'))) {
+  const part = (p) => (ENGINES.chromium.includes(p) ? 0.5 : 1);
+  return (file) => ({
+    measured: Object.values(weights).some((w) => file in w),
+    seconds: Math.max(...Object.entries(weights).map(([p, w]) => part(p) * (w[file] ?? median(Object.values(w))))),
+  });
+}
 
 /** Longest file first, each to the runner with the least so far. Same input, same answer, on every runner. */
 export function packShards({ engine, count, files, weights, reserve = engine === 'chromium' ? CONNECTED_SECONDS : 0 }) {

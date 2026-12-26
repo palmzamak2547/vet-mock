@@ -1,0 +1,107 @@
+# ============================================================
+# After a deployment: is it the right version, and does it work?
+# ============================================================
+# Vercel records a production deployment on GitHub the moment a version goes
+# live. This reads the live site once on a phone (scripts/live-check.mjs): the
+# commit it serves, the front page, the way in, the app's files, a wiki page. It writes
+# nothing and signs in to nothing. Red means students have a broken version:
+# scheduled-red.yml opens the issue, and the way back is one command, which the
+# run prints: npm run rollback
+name: After deploy
+# Each site is checked on its own: the run, and the issue a red one opens, name which.
+run-name: ${{ github.event.deployment.environment && format('After deploy, {0}', github.event.deployment.environment) || 'After deploy' }}
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: read
+
+concurrency:
+  group: after-deploy-${{ github.event.deployment.environment || 'by-hand' }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: live check
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' && startsWith(github.event.deployment.environment, 'Production'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
+      - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+        with:
+          ref: main
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci --no-audit --no-fund
+      - id: browser
+        run: echo "key=$ImageVersion-$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/vmx-debs
+          key: ${{ runner.os }}-browser-chromium-${{ steps.browser.outputs.key }}
+      - run: bash scripts/ci-browser.sh chromium
+      - name: Read the live site
+        env:
+          ENVIRONMENT: ${{ github.event.deployment.environment }}
+          SHA: ${{ github.event.deployment.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$ENVIRONMENT" in
+            *vetmock-research) site=research ;; *vetmock-vca) site=vca ;; *vetmock-ai) site=ai ;;
+            *vetmock) site=vetmock ;; *) site= ;;
+          esac
+          # A second release can land while this one is being checked: the newest on record is right as well.
+          if [ "$site" = vetmock ]; then
+            newest=$(gh api -X GET "repos/$GITHUB_REPOSITORY/deployments" -f environment="$ENVIRONMENT" -F per_page=1 --jq '.[0].sha')
+            node scripts/live-check.mjs --site=vetmock "--sha=$SHA,$newest"
+          else
+            node scripts/live-check.mjs ${site:+--site=$site}
+          fi
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: live-check
+          path: live-check-*.png
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # A main commit whose files its pull request had tested went live on `build` and the first look
+  # (smoke-e2e.yml). The whole suite runs behind it, on the newest main; a red one is rerun once and then
+  # opens the issue "main is red" (main-rerun-once.yml).
+  whole-suite:
+    name: start the whole suite behind it
+    if: >-
+      github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' &&
+      startsWith(github.event.deployment.environment, 'Production') && endsWith(github.event.deployment.environment, 'vetmock')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      checks: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.deployment.sha }}
+        run: |
+          set -euo pipefail
+          looked=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?check_name=first%20look%20(webkit-mobile)&filter=latest" \
+            --jq '[.check_runs[] | select(.conclusion == "success")] | length')
+          if [ "$looked" = 0 ]; then echo "$SHA ran the whole suite before it went live"; exit 0; fi
+          gh workflow run smoke-e2e.yml --repo "$GITHUB_REPOSITORY" --ref main

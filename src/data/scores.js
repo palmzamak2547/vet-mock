@@ -11,7 +11,6 @@ export const SCORE_BREAKDOWN = {
     final: 23.53,
     free: 11.76,
     work: null,
-    note: 'ยังไม่ทราบสัดส่วนคะแนน',
   },
   com3: {
     subject_id: 'com3',
@@ -52,7 +51,6 @@ export const SCORE_BREAKDOWN = {
     final: 30,
     free: 5,
     work: 25,
-    note: 'มีงาน 25%',
   },
   exotic: {
     subject_id: 'exotic',
@@ -63,7 +61,8 @@ export const SCORE_BREAKDOWN = {
     work: null,
   },
   repro: {
-    subject_id: 'repro',
+    // 3108-409, the lecture: its final counts 40, as its course card says. The lab is the row below.
+    subject_id: 'repro-lect',
     name: 'Companion Animal Repro',
     midterm: 50,
     final: 40,
@@ -71,13 +70,12 @@ export const SCORE_BREAKDOWN = {
     work: null,
   },
   reprolab: {
-    subject_id: 'repro',  // share with repro
+    subject_id: 'repro',
     name: 'Lab Companion Repro',
     midterm: 'Paper',
     final: 50,
     free: null,
     work: 50,
-    note: 'งาน 50%',
   },
   cliapprum: {
     subject_id: 'cliapprum',
@@ -94,7 +92,6 @@ export const SCORE_BREAKDOWN = {
     final: 20,
     free: 30,
     work: null,
-    note: 'OSCE มิดเทอม 50%',
   },
   surg3: {
     subject_id: 'surg3',
@@ -103,7 +100,6 @@ export const SCORE_BREAKDOWN = {
     final: 40,
     free: 30,
     work: null,
-    note: 'OSCE มิดเทอม 30%',
   },
 };
 
@@ -118,6 +114,15 @@ function cellPercent(cell) {
   if (typeof cell === 'number') return cell;
   const m = typeof cell === 'string' ? /(\d+(?:\.\d+)?)\s*$/.exec(cell) : null;
   return m ? Number(m[1]) : 0;
+}
+
+/** The parts a row has, in the order a term meets them: `pct` is 0 where the cell is a word with no number, `how` is that word. */
+export function scoreShares(row) {
+  return ['midterm', 'final', 'work', 'free'].filter((id) => row?.[id] != null).map((id) => ({
+    id,
+    pct: cellPercent(row[id]),
+    how: typeof row[id] === 'string' ? row[id].replace(/\s*\d+(?:\.\d+)?\s*$/, '') : '',
+  }));
 }
 
 /** The percentage the row's own cells add up to. */

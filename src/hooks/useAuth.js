@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { reportFailure } from '../lib/report-failure.js';
+import { keepOwnFace, setViewer } from '../lib/own-face.js';
 import { hasSupabase, hasSavedSession, hasAuthRedirectInUrl, getSupabase, storedAuthSession, restoreSignInDestination } from '../lib/supabase.js';
 
 // useAuth() — returns { user, profile, setProfile, loading, isSignedIn }.
@@ -41,6 +42,10 @@ function sameAuthUser(a, b) {
 export function useAuth() {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
+  // What a screen has just saved. Hiding from the board saves the account first, and that word sets off a
+  // read of the row; its answer could land after the new name and put the old one back until a reload.
+  const savedRef = useRef(0);
+  const keepProfile = useCallback((next) => { savedRef.current += 1; setProfile(next); }, []);
   // Bumped on USER_UPDATED so the profile is re-read for the same account.
   const [profileRefresh, setProfileRefresh] = useState(0);
   // The account id the app last settled on; undefined until a saved session's
@@ -63,6 +68,8 @@ export function useAuth() {
     const prevId = userIdRef.current;
     const nextId = nextUser?.id ?? null;
     userIdRef.current = nextId;
+    // The name and picture this device holds for the account are drawn with it, and leave with it.
+    setViewer(nextId);
     setUser((prev) => (sameAuthUser(prev, nextUser) ? prev : nextUser));
     if (prevId !== nextId) {
       // Keep the catalogue module lazy. Its access record and live worker
@@ -206,21 +213,26 @@ export function useAuth() {
     const MAX_ATTEMPTS = DELAYS_MS.length;
 
     const readAgainLater = () => {
-      const again = () => {
+      const again = (event) => {
         if (document.visibilityState === 'hidden') return;
         stopWaiting();
+        // Asked by hand on the identity card, which says that it is loading meanwhile.
+        if (event?.type === 'vmx-profile-again') setProfile((prev) => (prev?.unread ? { ...prev, unread: 'asking' } : prev));
         load();
       };
+      window.addEventListener('vmx-profile-again', again);
       window.addEventListener('online', again);
       document.addEventListener('visibilitychange', again);
       stopWaiting = () => {
         stopWaiting = null;
+        window.removeEventListener('vmx-profile-again', again);
         window.removeEventListener('online', again);
         document.removeEventListener('visibilitychange', again);
       };
     };
 
     const load = async () => {
+      const turn = savedRef.current;
       attempt = 0;
       let unreachable = false;
       while (!cancelled && attempt < MAX_ATTEMPTS) {
@@ -244,7 +256,8 @@ export function useAuth() {
         } catch {
           unreachable = true;
         }
-        if (cancelled) return;
+        // A name saved while this read was on its way is newer than its answer.
+        if (cancelled || savedRef.current !== turn) return;
 
         if (data) { setProfile(data); return; }
         attempt++;
@@ -268,12 +281,14 @@ export function useAuth() {
       // never gets stuck on "logged in but no name" forever. A profile
       // already shown for this account stays.
       if (!cancelled) {
-        setProfile((prev) => (prev?.id === userId ? prev : {
+        setProfile((prev) => (prev?.id === userId && (!prev.unread || (unreachable && prev.unread === true)) ? prev : {
           id: userId,
           // Never the email local-part: for @student.chula.ac.th accounts that
           // is the 10-digit student id, and this name is broadcast to peers.
           username: 'นิสิต',
           avatar_emoji: '🐾',
+          // The row is there or not, nobody knows: no screen may say that no name was chosen.
+          ...(unreachable ? { unread: true } : {}),
         }));
         if (unreachable) readAgainLater();
       }
@@ -283,5 +298,10 @@ export function useAuth() {
     return () => { cancelled = true; stopWaiting?.(); };
   }, [userId, profileRefresh]);
 
-  return { user, profile, setProfile, loading, isSignedIn: !!user };
+  // The next visit opens with this name and picture (own-face.js), not with the stand-in while the row is read.
+  useEffect(() => {
+    if (profile && profile.id === userId && !profile.unread && profile.created_at) keepOwnFace(userId, { name: profile.username, emoji: profile.avatar_emoji });
+  }, [profile, userId]);
+
+  return { user, profile, setProfile: keepProfile, loading, isSignedIn: !!user };
 }

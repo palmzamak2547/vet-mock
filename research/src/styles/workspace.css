@@ -27,9 +27,9 @@
 .rs-icon { flex-shrink: 0; }
 
 /* ---------- type ---------- */
-.rs-h1 { font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: 0; outline-offset: 4px; }
-.rs-h2 { font-size: 19px; font-weight: 700; line-height: 1.2; }
-.rs-h3 { font-size: 16px; font-weight: 700; line-height: 1.25; margin: 0; }
+.rs-h1 { font-size: 26px; font-weight: 700; line-height: var(--rs-lh-heading); letter-spacing: 0; outline-offset: 4px; }
+.rs-h2 { font-size: 19px; font-weight: 700; line-height: var(--rs-lh-heading); }
+.rs-h3 { font-size: 16px; font-weight: 700; line-height: var(--rs-lh-heading); margin: 0; }
 .rs-eyebrow { font-size: 13.5px; font-weight: 600; color: var(--rs-ink-soft); margin: 0; }
 .rs-sub { font-size: 15.5px; color: var(--rs-ink-soft); max-width: 60rem; }
 @media (min-width: 720px) {
@@ -56,29 +56,46 @@
   border-bottom: 1px solid var(--rs-line); background: var(--rs-bg);
 }
 @media (min-width: 720px) { .rs-top { gap: 14px; padding: 6px 20px 6px 24px; } }
-.rs-wordmark { display: inline-flex; align-items: baseline; gap: 6px; text-decoration: none; color: var(--rs-ink); min-height: 44px; align-items: center; }
+.rs-wordmark { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; min-height: 44px; min-width: 44px; text-decoration: none; color: var(--rs-ink); }
+/* The front door's mark (landing/shell/SiteHeader.jsx), drawn without a file: nine animals of one farm, the one in the middle positive. */
+.rs-wordmark::before {
+  content: ''; flex: none; width: 24px; height: 24px; margin-right: 2px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--rs-gold) 3px, transparent 3.5px),
+    radial-gradient(circle at 50% 50%, var(--rs-ink-soft) 2.4px, transparent 2.9px) 0 0 / 8px 8px;
+}
 .rs-wordmark-a { font-weight: 700; font-size: 19px; letter-spacing: 0; }
 .rs-wordmark-b { font-weight: 600; font-size: 15px; color: var(--rs-sage-text); }
 .rs-top-sep { width: 1px; height: 22px; background: var(--rs-line); display: none; }
-.rs-top-crumb { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: clip; max-width: 30vw; display: none; }
-@media (min-width: 720px) { .rs-top-sep, .rs-top-crumb { display: block; } }
+/* A long name takes a second line; nothing in the bar is pushed out by it. */
+.rs-top-crumb {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  flex: 0 1 auto; min-width: 0; font-weight: 600; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere;
+}
+@media (min-width: 720px) { .rs-top-sep { display: block; } }
+@media (max-width: 719.98px) {
+  .rs-top--in .rs-wordmark { justify-content: center; }
+  .rs-top--in .rs-wordmark::before { margin: 0; }
+  .rs-top--in .rs-wordmark > span, .rs-top--in .rs-top-local { display: none; }
+}
 .rs-top-local { white-space: nowrap; }
-/* Phones: the bar must fit 320 px with the menu, wordmark, language switch and account. Below 480 px
-   the second half of the wordmark and the lock's words go (the lock icon keeps its title and the rail
-   and the project list say the same); below 360 px the lock goes too. */
+/* Phones: the bar must fit 320 px. Below 480 px the switch is one plain button with the language you are not
+   reading, and the lock goes: without its words it told nobody anything, and the rail and the project list say
+   the same in full. Below 375 px the second half of the wordmark goes. */
 @media (max-width: 479.98px) {
   .rs-top { gap: 4px; padding-left: 8px; padding-right: 6px; }
-  .rs-wordmark-b { display: none; }
-  .rs-top-local .rs-only-narrow { display: none; }
-  .rs-top-local { padding-left: 8px; padding-right: 8px; }
+  .rs-top .rs-top-local, .rs-top .rs-seg-btn[aria-pressed='true'] { display: none; }
+  .rs-top--in .vm-family { display: none; } /* the name needs the room, and the mark leads to the page that has it */
+  .rs-top .rs-seg { border: 0; }
+  .rs-top .rs-seg-btn { padding: 0 8px; color: var(--rs-ink); }
 }
-@media (max-width: 359.98px) {
-  .rs-top-local { display: none; }
+@media (max-width: 374.98px) {
+  .rs-top .rs-wordmark-b { display: none; }
 }
 
 .rs-seg { display: inline-flex; border: 1px solid var(--rs-line); border-radius: 10px; overflow: hidden; flex-shrink: 0; flex-wrap: wrap; }
 .rs-seg-btn {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 12px;
   border: 0; background: transparent; color: var(--rs-ink-soft); font: inherit; font-size: 14px; cursor: pointer;
 }
 .rs-seg-btn[aria-pressed='true'], .rs-seg-btn[aria-checked='true'], .rs-seg-radio:has(input:checked) { background: var(--rs-surface-2); color: var(--rs-ink); font-weight: 600; }
@@ -164,12 +181,16 @@
 .rs-btn--quiet:hover { background: var(--rs-surface-2); }
 .rs-btn--danger { background: var(--rs-surface); border-color: var(--rs-rose); color: var(--rs-rose-text); }
 .rs-btn--sm { font-size: 14px; padding: 0 12px; font-weight: 500; }
+/* The button at the end of a field or a heading keeps its words on one line; the field or heading gives way. */
+.rs-row > :is(.rs-input, h2, h3) + .rs-btn { flex: none; white-space: nowrap; }
+.rs-input:placeholder-shown { text-overflow: ellipsis; }
 .rs-btn--block { width: 100%; }
 .rs-btn--left { justify-content: flex-start; width: 100%; font-weight: 500; }
 .rs-btn--chosen { border-color: var(--rs-sage); color: var(--rs-sage-text); background: var(--rs-sage-tint); font-weight: 600; }
 .rs-btn[disabled], .rs-btn[aria-disabled='true'] { background: var(--rs-surface-2); color: var(--rs-ink-soft); border-color: var(--rs-line); cursor: not-allowed; opacity: 1; }
 .rs-plainlink { color: inherit; text-decoration: none; }
 .rs-plainlink:hover { text-decoration: underline; }
+.rs-projcard-top .rs-plainlink { display: inline-flex; align-items: center; min-height: 44px; }
 
 .rs-notice {
   display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start;
@@ -209,7 +230,7 @@
   background: var(--rs-bg); color: var(--rs-ink); font: inherit; font-size: 16px;
 }
 .rs-select { padding-right: 8px; }
-.rs-select--sm { min-height: 40px; font-size: 15px; }
+.rs-select--sm { font-size: 15px; }
 .rs-input--num { width: 6.5rem; }
 .rs-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .rs-formgrid { display: grid; grid-template-columns: 1fr; gap: 12px; }
@@ -292,7 +313,7 @@
 }
 @media (min-width: 720px) { .rs-dlg { max-width: 34rem; border-radius: 18px; } .rs-dlg--wide { max-width: 52rem; } }
 .rs-dlg-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px 18px; border-bottom: 1px solid var(--rs-line); }
-.rs-dlg-title { flex: 1 1 auto; font-size: 18px; font-weight: 700; line-height: 1.2; }
+.rs-dlg-title { flex: 1 1 auto; font-size: 18px; font-weight: 700; line-height: var(--rs-lh-heading); }
 .rs-dlg-body { padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
 .rs-dlg-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--rs-line); }
 @keyframes rs-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -383,6 +404,23 @@
   padding: 10px 0 max(10px, env(safe-area-inset-bottom)); background: var(--rs-bg); border-top: 1px solid var(--rs-line);
 }
 .rs-savebar > .rs-soft { flex: 1 1 12rem; }
+/* On a phone each variable is a block of labelled fields. As a table its row was as tall as the tallest of
+   nine columns, seven of them off the screen, so a page of variables was mostly blank. */
+@media (max-width: 640px) {
+  .rs-savebar[data-dirty='false'] { position: static; }
+  .rs-savebar > .rs-soft { flex-basis: 100%; }
+  .rs-savebar > .rs-btn { flex: 1 1 auto; }
+  .rs-table--form, .rs-table--form > tbody, .rs-table--form > tbody > tr { display: block; }
+  .rs-table--form > thead { display: none; }
+  .rs-table--form > tbody > tr { padding: 12px 14px; border-bottom: 1px solid var(--rs-line); }
+  .rs-table--form > tbody > tr:last-child { border-bottom: 0; }
+  .rs-table--form > tbody > tr > :is(th, td) { display: block; min-width: 0; padding: 5px 0; border: 0; }
+  .rs-table--form > tbody > tr > td[data-label] { display: grid; grid-template-columns: 6.75rem minmax(0, 1fr); gap: 4px 10px; align-items: center; }
+  .rs-table--form > tbody > tr > td[data-empty] { display: none; }
+  .rs-table--form > tbody > tr > th .rs-chip { margin-top: 4px; }
+  .rs-table--form > tbody > tr > td[data-label]::before { content: attr(data-label); font-size: 14px; color: var(--rs-ink-soft); }
+  .rs-table--form > tbody > tr > td > :is(.rs-input, .rs-select) { width: 100%; min-width: 0; }
+}
 
 /* ---------- data grid ---------- */
 .rs-data { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
@@ -407,7 +445,8 @@
   white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums lining-nums; outline-offset: -3px;
 }
 .rs-gcell--head { height: auto; min-height: 44px; padding: 6px 8px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; font-weight: 600; font-size: 13px; color: var(--rs-ink-soft); white-space: normal; line-height: 1.25; }
-.rs-gcell-name { overflow: hidden; max-width: 100%; }
+/* The room above is for a tone mark over a vowel (วันที่), which the box cut. */
+.rs-gcell-name { overflow: hidden; max-width: 100%; margin-top: -4px; padding-top: 4px; }
 .rs-gcell--num { justify-content: flex-end; text-align: right; }
 .rs-gcell--head.rs-gcell--num { align-items: flex-end; }
 .rs-gcell--rowhead { color: var(--rs-ink-soft); font-size: 12.5px; position: sticky; left: 0; background: var(--rs-surface); z-index: 2; cursor: pointer; }
@@ -501,7 +540,7 @@
 .rs-strobe-item { display: grid; grid-template-columns: 20px 44px minmax(0, 1fr); gap: 8px; padding: 8px 0; border-top: 1px solid var(--rs-line); font-size: 13.5px; }
 .rs-strobe-item > .rs-icon { color: var(--rs-sage-text); }
 .rs-strobe-item--open > .rs-icon { color: var(--rs-gold-text); }
-.rs-flow { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--rs-sage-soft); display: flex; flex-direction: column; gap: 12px; }
+.rs-flow { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 1px solid var(--rs-line); display: flex; flex-direction: column; gap: 12px; }
 .rs-flow li { display: flex; flex-direction: column; }
 .rs-flow-big { font-size: 20px; font-weight: 700; }
 
@@ -523,7 +562,7 @@
    shadow into the top-left corner, review round 3; this one did the same over the top bar). */
 .rs-skip { position: absolute; left: 12px; top: -200px; z-index: 60; padding: 10px 16px; border-radius: 10px; background: var(--rs-surface); color: var(--rs-ink); box-shadow: none; }
 .rs-skip:focus { top: 12px; box-shadow: var(--rs-shadow); }
-.rs-foldtable > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--rs-sage-text); }
+.rs-foldtable > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--rs-sage-text); }
 /* The codebook is wider than the page on every screen: a shadow on each side that still hides columns
    says that the table scrolls sideways (review round 2 on the phone; round 3 at 1440, where the last
    column was clipped with no cue). The right one lies over the cells, since the inputs and selects
@@ -580,7 +619,7 @@
 /* A summary laid out as flex loses its disclosure marker in Chrome and Firefox, so a folded table or the
    options list read as a heading with nothing under it (review round 3). One drawn caret for every such
    summary, turned when open; the native marker is hidden so WebKit does not show two. */
-.rs-options > summary::before, .rs-prov-more > summary::before, .rs-foldtable > summary::before,
+.rs-options > summary::before, .rs-prov-more > summary::before, .rs-foldtable > summary::before, .rs-pub-details > summary::before,
 .rs-chart-table--folded > summary::before, summary.rs-export-sum::before {
   content: '';
   flex: none;
@@ -591,11 +630,16 @@
   border-bottom: 5px solid transparent;
   transition: transform 0.15s ease;
 }
-.rs-options[open] > summary::before, .rs-prov-more[open] > summary::before, .rs-foldtable[open] > summary::before,
+.rs-options[open] > summary::before, .rs-prov-more[open] > summary::before, .rs-foldtable[open] > summary::before, .rs-pub-details[open] > summary::before,
 .rs-chart-table--folded[open] > summary::before, details[open] > summary.rs-export-sum::before { transform: rotate(90deg); }
-.rs-options > summary::-webkit-details-marker, .rs-prov-more > summary::-webkit-details-marker, .rs-foldtable > summary::-webkit-details-marker,
+.rs-options > summary::-webkit-details-marker, .rs-prov-more > summary::-webkit-details-marker, .rs-foldtable > summary::-webkit-details-marker, .rs-pub-details > summary::-webkit-details-marker,
 .rs-chart-table--folded > summary::-webkit-details-marker, summary.rs-export-sum::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .rs-options > summary::before, .rs-prov-more > summary::before, .rs-foldtable > summary::before,
+  .rs-options > summary::before, .rs-prov-more > summary::before, .rs-foldtable > summary::before, .rs-pub-details > summary::before,
   .rs-chart-table--folded > summary::before, summary.rs-export-sum::before { transition: none; }
 }
+
+/* /licenses: a package's name is the link, so its row is what a finger gets. */
+.rs-licenses-table tbody th { padding-block: 0; }
+.rs-licenses-table th a { display: flex; align-items: center; min-height: 44px; min-width: 44px; }
+.rs-licenses > p > a:only-child { display: inline-flex; align-items: center; min-height: 44px; }

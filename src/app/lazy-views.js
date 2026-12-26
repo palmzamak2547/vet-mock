@@ -44,6 +44,10 @@ export const InstructorProfile = lazyWithRetry(() => import('../components/Instr
 import '../lib/read-aloud-store.js';
 export const VoiceSettings = lazyWithRetry(() => import('../components/VoiceSettings.jsx'));
 
+// The sheet that changes the class year and the exam period, asked for as the pill in the header is touched.
+export const loadScopeSheet = () => import('../components/ScopeSheet.jsx');
+export const ScopeSheet = lazyWithRetry(loadScopeSheet);
+
 // Sketchpad — opens a blank canvas for free-form drawing/diagrams.
 // Lazy because it includes canvas + image processing only used when
 // the user opens the pad.
@@ -55,6 +59,8 @@ export const ImageAnnotator = lazyWithRetry(() => import('../components/ImageAnn
 export const LabView = lazyWithRetry(() => import('../views/LabView.jsx'));
 export const WrapUpView = lazyWithRetry(() => import('../views/WrapUpView.jsx'));
 export const AtlasView = lazyWithRetry(() => import('../views/AtlasView.jsx'));
+// The histology pictures of our slides, named (src/data/tissues.js).
+export const TissuesView = lazyWithRetry(() => import('../views/TissuesView.jsx'));
 
 // PinboardView — personal pin grid (Qs / summaries / flashcards /
 // notes). Lazy because most sessions never open it.
@@ -115,7 +121,14 @@ export const TopicSelectView = lazyWithRetry(() => import('../views/TopicSelectV
 export const NotesView = lazyWithRetry(() => import('../views/NotesView.jsx'));
 export const LibraryView = lazyWithRetry(() => import('../views/LibraryView.jsx'));
 // ExternalDocView is removed
-export const KnowledgeView = lazyWithRetry(() => import('../views/KnowledgeView.jsx'));
+// The index of VetWiki comes with its shelves, fetched side by side. An article (/wiki/com5/rabies) does without.
+// Kept out of the loader below: Safari finds a lost page by the one import its loader names (chunk-error.js).
+function withShelves(page) {
+  const shelves = /^\/wiki\/[^/]+\/[^/]/.test(window.location.pathname) ? null
+    : import('../components/WikiShelves.jsx').catch(() => {});
+  return page.then((mod) => (shelves ? mod.loadShelves().then(() => mod, () => mod) : mod));
+}
+export const KnowledgeView = lazyWithRetry(() => withShelves(import('../views/KnowledgeView.jsx')));
 export const ReadingChecklistView = lazyWithRetry(() => import('../views/ReadingChecklistView.jsx'));
 export const FacultyView = lazyWithRetry(() => import('../views/FacultyView.jsx'));
 export const PrivacyView = lazyWithRetry(() => import('../views/PrivacyView.jsx'));

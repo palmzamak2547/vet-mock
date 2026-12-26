@@ -69,7 +69,7 @@ function watchLayoutShifts() {
 async function openFirstVisit(browser, options) {
   const { baseURL, viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, timezoneId } = options;
   const context = await browser.newContext({ baseURL, viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, timezoneId, serviceWorkers: 'block' });
-  await context.addInitScript(installPinnedCalendar, { pinned: Date.parse(PINNED_NOW) });
+  await context.addInitScript(installPinnedCalendar, { pinned: Date.parse(PINNED_NOW), since: Date.now() });
   await context.addInitScript(() => {
     try {
       window.localStorage.setItem('vmx-selected-year', '4');

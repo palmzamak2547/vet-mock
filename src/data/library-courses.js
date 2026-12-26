@@ -12,9 +12,9 @@
 // (section suffix dropped) — not translations, not guesses.
 
 export const EXTERNAL_COURSES = [
-  { code: '0295100', name: 'Exploring Biomedical Engineering World', icon: '⚙️' },
-  { code: '2207363', name: 'Ethics', icon: '📜' },
-  { code: '2305106', name: 'Plants and Humanity', icon: '🌿' },
-  { code: '3200106', name: 'Fundamental Oral Biology for Oral Health', icon: '🦷' },
-  { code: '5100101', name: 'Population and Development', icon: '👥' },
+  { code: '0295100', name: 'Exploring Biomedical Engineering World' },
+  { code: '2207363', name: 'Ethics' },
+  { code: '2305106', name: 'Plants and Humanity' },
+  { code: '3200106', name: 'Fundamental Oral Biology for Oral Health' },
+  { code: '5100101', name: 'Population and Development' },
 ];

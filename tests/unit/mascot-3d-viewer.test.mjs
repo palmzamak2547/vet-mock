@@ -4,15 +4,15 @@
 // The viewer opens after every finished Pomodoro, on demand on Results, and
 // on the Mochi page under the buddy row. These tests mount its real source
 // (tests/helpers/fake-react.mjs) against the real three.js maths, animation
-// mixer and scene graph, and Mochi's real Motion Kit model; only
-// WebGLRenderer (no GPU in Node) and GLTFLoader (no network) are replaced,
-// and both record what the component asked of them. What they pin:
+// mixer and scene graph, the figures' real joints and moves (lib/squad); only
+// WebGLRenderer (no GPU in Node) and GLTFLoader (no network) are replaced, and
+// both record what the component asked of them. What they pin:
 //
 // - The screen chooses the buddy (`id`, or Results' `initialId`); the viewer
 //   has no chooser of its own. A change swaps the model inside one renderer,
 //   only when the next model is ready, and the newcomer waves hello.
-// - Mochi is drawn from the Motion Kit's own model: no download, the same
-//   idle / wave / celebrate as the clinic mascots.
+// - All ten stand on their own stand and wave, celebrate and do one move of
+//   their own; left alone, a buddy does that one by itself.
 // - Framing follows the stage: a narrow phone stage puts the camera farther
 //   back than a wide one, so nothing is cut.
 // - A late model is discarded; swaps and unmount release geometry,
@@ -23,8 +23,8 @@
 //   away, the buddy's picture holds the stage; the context coming back
 //   resumes 3D in the same renderer. No WebGL or a failed model shows the
 //   picture with a note.
-// - Head tracking turns the node named exactly 'Head', on top of the clip.
-// - Reduced motion: no automatic celebration, no confetti, no idle button.
+// - The head looks at the pointer, on top of the move that plays.
+// - Reduced motion: no automatic celebration, no confetti, nothing by itself.
 // - The stage lets the page scroll and only zooms on ctrl/meta or focus.
 
 import test, { beforeEach } from 'node:test';
@@ -32,6 +32,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { mount, findAll, textOf, loadModule, repoRoot } from '../helpers/fake-react.mjs';
+import { SQUAD_MODELS } from '../../src/data/squad-models.generated.js';
+import { NATURE } from '../../src/lib/squad/moves.js';
 
 // ── A minimal browser ──────────────────────────────────────────────────────
 let now = 1000;
@@ -40,7 +42,7 @@ const timers = { next: 1, list: new Map() };
 const docListeners = {};
 const io = [];
 const ro = [];
-const env = { fine: false, cssVars: {} };
+const env = { fine: false };
 
 globalThis.window = globalThis;
 globalThis.devicePixelRatio = 3;
@@ -51,10 +53,10 @@ globalThis.clearTimeout = (id) => { timers.list.delete(id); };
 globalThis.addEventListener = () => {};
 globalThis.removeEventListener = () => {};
 globalThis.matchMedia = (q) => ({ matches: q.includes('pointer: fine') ? env.fine : false, addEventListener() {}, removeEventListener() {} });
-globalThis.getComputedStyle = () => ({ getPropertyValue: (name) => env.cssVars[name] || '' });
 globalThis.IntersectionObserver = class { constructor(cb) { this.cb = cb; this.targets = []; io.push(this); } observe(el) { this.targets.push(el); } unobserve() {} disconnect() { this.dead = true; } };
 globalThis.ResizeObserver = class { constructor(cb) { this.cb = cb; this.targets = []; ro.push(this); } observe(el) { this.targets.push(el); } unobserve() {} disconnect() { this.dead = true; } };
-globalThis.MutationObserver = class { constructor(cb) { this.cb = cb; } observe() {} disconnect() { this.dead = true; } };
+const store = new Map();
+globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => { store.set(k, String(v)); }, removeItem: (k) => { store.delete(k); } };
 const doc = {
   hidden: false,
   visibilityState: 'visible',
@@ -85,10 +87,6 @@ function frames(inst, n, ms = 1000 / 60) {
     for (const cb of cbs) cb(now);
     inst.flush();
   }
-}
-async function microtasks(inst, rounds = 20) {
-  for (let i = 0; i < rounds; i++) await Promise.resolve();
-  inst.flush();
 }
 
 function fakeElement(extra = {}) {
@@ -158,10 +156,15 @@ export class WebGLRenderer {
   dispose() { this.disposed = true; }
   forceContextLoss() { this.lost = true; }
 }
+// A picture of the room for reflections takes a second to make where the processor draws: the light is worked out instead.
+export class PMREMGenerator {
+  constructor() { throw new Error('no picture of the room is made while a student waits'); }
+}
 `;
 const loaderStub = `
 export class GLTFLoader {
-  load(url, onLoad, onProgress, onError) { globalThis.__mascotLoads.push({ url, onLoad, onError }); }
+  setMeshoptDecoder(d) { this.decoder = d; return this; }
+  load(url, onLoad, onProgress, onError) { globalThis.__mascotLoads.push({ url, onLoad, onError, decoder: this.decoder }); }
 }
 `;
 const motionStub = `export function useMotionPreferences() { return globalThis.__motion; }`;
@@ -178,32 +181,30 @@ const T = globalThis.__mascotThree;
 const css = readFileSync(path.join(repoRoot, 'src/styles-buddy.css'), 'utf8');
 
 // ── A GLB as GLTFLoader would hand it over ────────────────────────────────
-function gltfFor(id, { constantIdle = false, height = 0.8 } = {}) {
+// The joints of scripts/squad/build.mjs, one skinned mesh over them, and the figure's own size in the scene.
+function gltfFor(id, { top = 0.95, reach = 0.36 } = {}) {
   const root = new T.Group();
-  root.name = id;
-  const body = new T.Mesh(new T.BoxGeometry(0.4, height, 0.4), new T.MeshStandardMaterial());
-  body.name = `${id}-Body`;
-  body.position.y = height / 2;
-  root.add(body);
-  const head = new T.Object3D();
-  head.name = 'Head';
-  root.add(head);
-  // chicky, hootie, mimi and pawsy carry an unanimated sphere named Head_Mesh
-  // under Head; the old traversal ended on it.
-  const headMesh = new T.Mesh(new T.SphereGeometry(0.26, 8, 6), new T.MeshStandardMaterial());
-  headMesh.name = 'Head_Mesh';
-  head.add(headMesh);
-  const q0 = [0, 0, 0, 1];
-  const qz = new T.Quaternion().setFromEuler(new T.Euler(0, 0, 0.02)).toArray();
-  const idleValues = constantIdle ? [...q0, ...q0, ...q0] : [...q0, ...qz, ...q0];
-  const animations = [
-    new T.AnimationClip('idle', 2, [new T.QuaternionKeyframeTrack('Head.quaternion', [0, 1, 2], idleValues)]),
-    new T.AnimationClip('wave', 1.5, [new T.QuaternionKeyframeTrack('Head.quaternion', [0, 0.75, 1.5], [...q0, ...qz, ...q0])]),
-    new T.AnimationClip('celebrate', 1.6, [new T.QuaternionKeyframeTrack('Head.quaternion', [0, 0.8, 1.6], [...q0, ...qz, ...q0])]),
-  ];
-  return { scene: root, animations, parts: { root, body, head, headMesh } };
+  root.userData = { top, reach };
+  const bone = (name, parent, x, y) => { const b = new T.Bone(); b.name = name; b.position.set(x, y, 0); parent.add(b); return b; };
+  const base = bone('Root', root, 0, 0);
+  const body = bone('Body', base, 0, 0.2);
+  const head = bone('Head', body, 0, 0.3);
+  const bones = [base, body, head, bone('ArmL', body, -0.15, 0.2), bone('ArmR', body, 0.15, 0.2), bone('EyeL', head, -0.1, 0.1), bone('EyeR', head, 0.1, 0.1)];
+  const first = new T.MeshStandardMaterial();
+  const skin = new T.SkinnedMesh(new T.BoxGeometry(0.4, top, 0.4), first);
+  const points = skin.geometry.attributes.position.count;
+  skin.geometry.setAttribute('skinIndex', new T.Uint16BufferAttribute(new Uint16Array(points * 4), 4));
+  skin.geometry.setAttribute('skinWeight', new T.Float32BufferAttribute(Array.from({ length: points * 4 }, (_, i) => (i % 4 ? 0 : 1)), 4));
+  skin.name = `${id}-Skin`;
+  root.add(skin);
+  root.updateMatrixWorld(true);
+  const skeleton = new T.Skeleton(bones);
+  skin.bind(skeleton);
+  const parts = { root, body, head, skin, first, skeleton, freed: 0 };
+  skeleton.dispose = () => { parts.freed++; };
+  return { scene: root, animations: [], parts };
 }
-const idOf = (url) => url.match(/models\/([a-z]+)\.glb/)[1];
+const idOf = (url) => url.match(/squad\/([a-z]+)\.[0-9a-f]{8}\.glb/)[1];
 function resolveNext(inst, opts) {
   const job = loads.shift();
   const gltf = gltfFor(idOf(job.url), opts);
@@ -236,12 +237,10 @@ function click(inst, text) {
   inst.flush();
 }
 const pressed = (inst, text) => buttonByText(inst, text)?.props['aria-pressed'] === true;
+// No button is pressed while the buddy only breathes.
+const idling = (inst) => findAll(inst.tree, (n) => n.type === 'button' && n.props['aria-pressed'] === true).length === 0;
 const sceneOf = () => GL.renderers.at(-1)?.lastScene;
-const confetti = () => {
-  let p = null;
-  sceneOf()?.traverse((o) => { if (o.isPoints) p = o; });
-  return p;
-};
+const confetti = () => sceneOf().getObjectByName('Confetti');
 
 beforeEach(() => {
   GL.renderers.length = 0;
@@ -256,7 +255,7 @@ beforeEach(() => {
   doc.visibilityState = 'visible';
   doc.activeElement = null;
   env.fine = false;
-  env.cssVars = {};
+  store.clear();
   globalThis.__motion = { preferences: { mode: 'auto', companion: true }, systemReduced: false, reduced: false };
 });
 
@@ -267,13 +266,15 @@ test('the screen chooses the buddy: no chooser inside, a change swaps in place a
   assert.equal(chooser.length, 0, 'the viewer offers no buddy buttons of its own');
   assert.equal(idOf(loads[0].url), 'moocha');
   const [moocha] = resolveAll(inst);
-  assert.ok(pressed(inst, 'หายใจ'), 'the first model starts on idle');
+  assert.ok(idling(inst), 'the first model starts on idle');
+  assert.equal(typeof moocha.parts.skin.material.onBeforeCompile, 'function');
+  assert.ok(moocha.parts.first.__disposed, 'the loader\'s own material gives way to the figures\' one');
   inst.update({ id: 'porky' });
   assert.equal(idOf(loads[0].url), 'porky', 'the new buddy is requested');
-  assert.ok(sceneOf().getObjectByName('moocha'), 'the last buddy stays on the pedestal until the next is ready');
+  assert.ok(sceneOf().getObjectByName('moocha'), 'the last buddy stays on stage until the next is ready');
   const [porky] = resolveAll(inst);
   assert.equal(sceneOf().getObjectByName('moocha'), undefined, 'then it leaves');
-  assert.ok(moocha.parts.body.geometry.__disposed, 'and is released');
+  assert.ok(moocha.parts.skin.geometry.__disposed && moocha.parts.freed, 'and is released, its bones as well');
   assert.ok(sceneOf().getObjectByName('porky'));
   assert.ok(pressed(inst, 'โบกมือ'), 'the newcomer waves hello');
   assert.equal(GL.renderers.length, 1, 'one renderer for the whole mount');
@@ -281,10 +282,10 @@ test('the screen chooses the buddy: no chooser inside, a change swaps in place a
   inst.update({ id: 'porky' });
   assert.equal(loads.length, 0, 'the same buddy again loads nothing');
   inst.unmount();
-  assert.ok(porky.parts.body.geometry.__disposed);
+  assert.ok(porky.parts.skin.geometry.__disposed);
 });
 
-test('Results still passes initialId; a celebration plays once, returns to idle and never rebuilds', () => {
+test('a screen may pass initialId; a celebration plays once, returns to idle and never rebuilds', () => {
   const inst = mount(Viewer, { initialId: 'oto', initialAction: 'celebrate' });
   attach(inst);
   assert.equal(idOf(loads[0].url), 'oto');
@@ -293,35 +294,54 @@ test('Results still passes initialId; a celebration plays once, returns to idle 
   for (let i = 0; i < 6; i++) frames(inst, 30);
   assert.equal(GL.renderers.length, 1, 'one WebGLRenderer for the whole mount');
   assert.equal(GL.renderers[0].disposed, false, 'the live renderer was never torn down');
-  assert.ok(pressed(inst, 'หายใจ'), 'after celebrating once the mascot is back on idle');
+  assert.ok(idling(inst), 'after celebrating once the mascot is back on idle');
   inst.unmount();
   assert.equal(timers.list.size, 0, 'no celebration timer outlives the viewer');
   assert.equal(raf.cbs.size, 0, 'no animation frame outlives the viewer');
 });
 
-test('Mochi is built from the Motion Kit model: no download, it moves, waves and celebrates', async () => {
-  const inst = mount(Viewer, { id: 'mochi', initialAction: 'celebrate' });
-  attach(inst);
-  await microtasks(inst);
-  assert.equal(loads.length, 0, 'no GLB is fetched for Mochi');
-  const mochi = sceneOf() && (() => { let m = null; sceneOf().traverse((o) => { if (o.name === 'Mochi') m = o; }); return m; })();
-  assert.ok(mochi, 'Mochi stands on the pedestal');
-  const box = new T.Box3().setFromObject(mochi.getObjectByName('Body'));
-  assert.ok(Math.abs(box.max.y - box.min.y - 0.86) < 0.02, `scaled to the squad's height (${(box.max.y - box.min.y).toFixed(3)})`);
-  assert.ok(Math.abs(box.min.y) < 0.02, 'standing on the pedestal');
-  assert.ok(pressed(inst, 'ดีใจ'), 'the first clip is the one the screen asked for');
-  const bodyNode = mochi.getObjectByName('Body');
-  const heights = new Set();
-  for (let i = 0; i < 40; i++) { frames(inst, 3); heights.add(bodyNode.position.y.toFixed(4)); }
-  assert.ok(heights.size > 3, 'the celebrate pose moves the body');
-  frames(inst, 200);
-  assert.ok(pressed(inst, 'หายใจ'), 'after the 4.4 s celebration Mochi returns to idle');
-  inst.update({ id: 'glidy' });
-  resolveAll(inst);
-  assert.equal((() => { let m = null; sceneOf().traverse((o) => { if (o.name === 'Mochi') m = o; }); return m; })(), null, 'Mochi leaves when another buddy is ready');
-  inst.update({ id: 'mochi' });
-  await microtasks(inst);
-  assert.ok(pressed(inst, 'โบกมือ'), 'Mochi picked again waves hello');
+test('all ten come the same way: one file each, decoded without WebAssembly, with three moves', async () => {
+  const ids = Object.keys(NATURE);
+  assert.equal(ids.length, 10);
+  assert.deepEqual(Object.keys(SQUAD_MODELS).sort(), [...ids].sort());
+  for (const id of ids) {
+    const inst = mount(Viewer, { id, initialAction: 'celebrate' });
+    attach(inst);
+    assert.equal(loads[0].url, SQUAD_MODELS[id]);
+    // The page's CSP lets no WebAssembly in: the decoder has to be the plain JavaScript one.
+    await loads[0].decoder.ready;
+    assert.equal(typeof loads[0].decoder.decodeGltfBuffer, 'function', 'the loader has a decoder');
+    const [g] = resolveAll(inst);
+    assert.ok(pressed(inst, 'ดีใจ'), `${id}: the first move is the one the screen asked for`);
+    const heights = new Set();
+    for (let i = 0; i < 40; i++) { frames(inst, 2); heights.add(g.parts.body.position.y.toFixed(4)); }
+    assert.ok(heights.size > 3, `${id}: celebrating moves the body`);
+    frames(inst, 120);
+    assert.ok(idling(inst), `${id}: then it is back on idle`);
+    click(inst, NATURE[id].trickTh);
+    assert.ok(pressed(inst, NATURE[id].trickTh), `${id} has a move of its own`);
+    frames(inst, 330);
+    assert.ok(idling(inst), `${id}: which ends too`);
+    inst.unmount();
+  }
+});
+
+test('left alone for a while a buddy does its own move, without a button lighting up', () => {
+  const inst = mount(Viewer, { id: 'moocha' });
+  const host = attach(inst);
+  const [g] = resolveAll(inst);
+  const lean = () => new T.Euler().setFromQuaternion(g.parts.head.quaternion, 'YXZ');
+  let most = 0;
+  frames(inst, 60 * 8);
+  for (let i = 0; i < 60 * 12; i++) { frames(inst, 1); most = Math.max(most, Math.abs(lean().x)); assert.ok(idling(inst), 'no button lights up'); }
+  const quiet = mount(Viewer, { id: 'moocha' });
+  attach(quiet);
+  const [q] = resolveAll(quiet);
+  let calm = 0;
+  for (let i = 0; i < 60 * 8; i++) { frames(quiet, 1); calm = Math.max(calm, Math.abs(new T.Euler().setFromQuaternion(q.parts.head.quaternion, 'YXZ').x)); }
+  assert.ok(most > calm * 1.5, `the head goes further than in breathing alone (${most.toFixed(3)} against ${calm.toFixed(3)})`);
+  assert.ok(host);
+  quiet.unmount();
   inst.unmount();
 });
 
@@ -343,12 +363,12 @@ test('framing follows the stage: a narrow phone stage puts the camera farther ba
   assert.ok(narrow > wide, `narrow ${narrow.toFixed(2)} vs wide ${wide.toFixed(2)}: farther back on the narrow stage`);
   assert.ok(Number.isFinite(landscape) && landscape > 0.5 && landscape < 10, 'a short landscape stage frames too');
 
-  // What "not cut" means: the pedestal rim projects inside the stage. The old
+  // What "not cut" means: the stand's rim projects inside the stage. The old
   // fixed camera (0.55 up, 2.4 back, looking at 0.5) cut it on this stage.
   const rim = [];
   for (let i = 0; i < 32; i++) {
     const a = (i / 32) * Math.PI * 2;
-    rim.push(new T.Vector3(Math.cos(a) * 0.58, 0, Math.sin(a) * 0.58), new T.Vector3(Math.cos(a) * 0.58, -0.035, Math.sin(a) * 0.58));
+    rim.push(new T.Vector3(Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5), new T.Vector3(Math.cos(a) * 0.5, -0.06, Math.sin(a) * 0.5));
   }
   const worst = (cam) => {
     cam.updateMatrixWorld(true);
@@ -359,14 +379,14 @@ test('framing follows the stage: a narrow phone stage puts the camera farther ba
   const old = new T.PerspectiveCamera(30, 250 / 330, 0.1, 20);
   old.position.set(0, 0.55, 2.4);
   old.lookAt(0, 0.5, 0);
-  assert.ok(worst(old) > 1, `the old camera cut the pedestal on a 250 px stage (reach ${worst(old).toFixed(3)})`);
+  assert.ok(worst(old) > 1, `the old camera cut the stand on a 250 px stage (reach ${worst(old).toFixed(3)})`);
   GL.renderers.length = 0;
   const fitted = mount(Viewer, { id: 'moocha' });
   attach(fitted, fakeElement({ clientWidth: 250, clientHeight: 330 }));
   resolveAll(fitted);
   frames(fitted, 2);
   const reach = worst(GL.renderers.at(-1).lastCamera);
-  assert.ok(reach <= 0.93, `the fitted camera keeps the pedestal inside with a margin (reach ${reach.toFixed(3)})`);
+  assert.ok(reach <= 0.93, `the fitted camera keeps the stand inside with a margin (reach ${reach.toFixed(3)})`);
   fitted.unmount();
 
   // A resize (turning the phone) refits the same model.
@@ -380,7 +400,7 @@ test('framing follows the stage: a narrow phone stage puts the camera farther ba
   frames(inst, 2);
   assert.deepEqual(GL.renderers.at(-1).size, [250, 330]);
   assert.ok(GL.renderers.at(-1).lastCamera.position.z > before, 'the camera steps back on the narrower stage');
-  assert.ok(worst(GL.renderers.at(-1).lastCamera) <= 0.93, 'and the pedestal stays inside after turning the phone');
+  assert.ok(worst(GL.renderers.at(-1).lastCamera) <= 0.93, 'and the stand stays inside after turning the phone');
   inst.unmount();
 });
 
@@ -400,12 +420,11 @@ test('a model that loads late is discarded and cannot take over the buddy on scr
   const scene = sceneOf();
   for (const g of late) {
     assert.equal(scene.getObjectByName(g.parts.root.name), undefined, `${g.parts.root.name} is not in the scene`);
-    assert.ok(g.parts.body.geometry.__disposed, `${g.parts.root.name}'s late geometry is disposed`);
-    assert.ok(g.parts.body.material.__disposed, `${g.parts.root.name}'s late material is disposed`);
+    assert.ok(g.parts.skin.geometry.__disposed, `${g.parts.root.name}'s late geometry is disposed`);
+    assert.ok(g.parts.skin.material.__disposed, `${g.parts.root.name}'s late material is disposed`);
   }
   assert.ok(scene.getObjectByName('porky'), 'porky is the model on the stage');
-  const z = new T.Euler().setFromQuaternion(porky.parts.head.quaternion, 'YXZ').z;
-  assert.ok(Math.abs(z) > 0.005, `porky's own clip is driving its head (z=${z})`);
+  assert.notEqual(porky.parts.body.position.y, 0.2, 'porky\'s own moves drive its body');
   inst.unmount();
 });
 
@@ -417,7 +436,7 @@ test('unmount releases geometry, materials, the mixer, observers and the GL cont
   const scene = sceneOf();
   const meshes = [];
   scene.traverse((o) => { if (o.isMesh || o.isPoints) meshes.push(o); });
-  assert.ok(meshes.length >= 5, 'pedestal, ring, shadow, confetti and the model are in the scene');
+  assert.ok(meshes.length >= 3, 'the figure, the shade under its stand and the confetti are in the scene');
   inst.unmount();
   const r = GL.renderers[0];
   assert.equal(r.disposed, true, 'renderer.dispose() on unmount');
@@ -427,7 +446,7 @@ test('unmount releases geometry, materials, the mixer, observers and the GL cont
     const mats = Array.isArray(m.material) ? m.material : [m.material];
     for (const mat of mats) assert.ok(mat.__disposed, `${m.name || m.type} material disposed`);
   }
-  assert.ok(moocha.parts.headMesh.material.__disposed, 'the model on stage is disposed with the scene');
+  assert.equal(moocha.parts.freed, 1, 'the bones of the model on stage are released with the scene');
   assert.equal(raf.cbs.size, 0, 'no frame is scheduled after unmount');
   assert.equal(timers.list.size, 0, 'no timer is pending after unmount');
   assert.ok(io.every((o) => o.dead) && ro.every((o) => o.dead), 'observers are disconnected');
@@ -440,7 +459,7 @@ test('the loop stops off-screen and in a hidden tab, and a 120 Hz screen draws a
   resolveAll(inst);
   const r = GL.renderers[0];
   assert.equal(r.opts.powerPreference, 'low-power', 'asks for the low-power GPU');
-  assert.ok(r.pixelRatio <= 1.5, `pixel ratio is capped (got ${r.pixelRatio} on a DPR-3 screen)`);
+  assert.equal(r.pixelRatio, 2, 'two dots to a CSS pixel on a DPR-3 screen');
   const observer = io.find((o) => o.targets.includes(host));
   assert.ok(observer, 'an IntersectionObserver watches the stage');
   frames(inst, 3);
@@ -496,7 +515,7 @@ test('reduced motion settles to a still frame and a touch wakes it', () => {
 test('the buddy\'s picture holds the stage before the model and during a slow swap', () => {
   const inst = mount(Viewer, { id: 'moocha' });
   attach(inst);
-  assert.equal(canvasHost(inst).props['data-ready'], undefined, 'no empty pedestal before the model');
+  assert.equal(canvasHost(inst).props['data-ready'], undefined, 'no empty stage before the model');
   assert.equal(picture(inst).props['data-hidden'], undefined, 'the picture shows meanwhile');
   assert.match(picture(inst).props.src, /characters\/moocha/);
   resolveAll(inst);
@@ -572,43 +591,49 @@ test('no WebGL or a failed model shows the 2D buddy with a short note', () => {
   inst.unmount();
 });
 
-test('head tracking turns the node named Head, on top of the playing clip', () => {
+test('the head looks at the pointer on top of the move that plays, and at the student while the stand turns', () => {
   const inst = mount(Viewer, { id: 'moocha' });
   const host = attach(inst);
   const [g] = resolveAll(inst);
+  const yaw = () => new T.Euler().setFromQuaternion(g.parts.head.quaternion, 'YXZ').y;
   canvasHost(inst).props.onPointerMove({ clientX: 400, clientY: 165, pointerType: 'mouse', currentTarget: host });
   frames(inst, 120);
-  const yaw = new T.Euler().setFromQuaternion(g.parts.head.quaternion, 'YXZ').y;
-  assert.ok(yaw > 0.3, `the head turns toward the pointer (yaw ${yaw.toFixed(3)} rad, target 0.45)`);
-  assert.ok(Math.abs(new T.Euler().setFromQuaternion(g.parts.headMesh.quaternion).y) < 1e-6, 'Head_Mesh is left alone');
+  assert.ok(yaw() > 0.3 && yaw() < 0.62, `the head turns toward the pointer (yaw ${yaw().toFixed(3)} rad, target 0.45)`);
+  const at = yaw();
+  frames(inst, 240);
+  assert.ok(Math.abs(yaw() - at) < 0.2, 'and stays there: the look does not add up from frame to frame');
+  canvasHost(inst).props.onPointerLeave?.({ pointerType: 'mouse', currentTarget: host });
+  // Turned by a finger to the right, the head keeps a little toward the student.
+  canvasHost(inst).props.onPointerDown({ clientX: 200, clientY: 165, pointerType: 'touch', pointerId: 1, currentTarget: host, timeStamp: now });
+  advance(400);
+  canvasHost(inst).props.onPointerMove({ clientX: 290, clientY: 165, pointerType: 'touch', currentTarget: host, timeStamp: now });
+  advance(400);
+  canvasHost(inst).props.onPointerUp({ currentTarget: host, timeStamp: now });
+  frames(inst, 120);
+  const group = sceneOf().getObjectByName('moocha').parent;
+  assert.ok(group.rotation.y > 0.5, 'the stand is turned');
+  assert.ok(yaw() < -0.1, `the head turns back toward the student (yaw ${yaw().toFixed(3)})`);
   inst.unmount();
-
-  // A clip whose value does not change: three's mixer skips the write, so a
-  // per-frame offset must not stack up.
-  const inst2 = mount(Viewer, { id: 'moocha' });
-  const host2 = attach(inst2);
-  const [g2] = resolveAll(inst2, { constantIdle: true });
-  canvasHost(inst2).props.onPointerMove({ clientX: 400, clientY: 165, pointerType: 'mouse', currentTarget: host2 });
-  frames(inst2, 400);
-  const yaw2 = new T.Euler().setFromQuaternion(g2.parts.head.quaternion, 'YXZ').y;
-  assert.ok(yaw2 > 0.4 && yaw2 < 0.47, `the offset settles at its target and does not accumulate (yaw ${yaw2.toFixed(3)})`);
-  inst2.unmount();
 });
 
-test('reduced motion: no automatic celebration, no confetti, no idle button', () => {
+test('reduced motion: no automatic celebration, no confetti, nothing by itself', () => {
   globalThis.__motion = { preferences: { mode: 'quiet', companion: true }, systemReduced: false, reduced: true };
   const inst = mount(Viewer, { id: 'moocha', initialAction: 'celebrate' });
   attach(inst);
   resolveAll(inst);
   frames(inst, 30);
-  assert.equal(buttonByText(inst, 'หายใจ'), undefined, 'idle holds a still rest pose, so it has no button');
-  assert.equal(confetti().material.opacity, 0, 'no confetti appears');
+  assert.ok(idling(inst), 'the rest pose is held');
+  assert.equal(confetti().visible, false, 'no confetti appears');
   click(inst, 'ดีใจ');
   frames(inst, 30);
-  assert.equal(confetti().material.opacity, 0, 'a tap on celebrate plays the clip without confetti');
+  assert.ok(pressed(inst, 'ดีใจ'), 'a tap on celebrate plays the move');
+  assert.equal(confetti().visible, false, 'without confetti');
   inst.update({ id: 'porky' });
   resolveAll(inst);
-  assert.equal(pressed(inst, 'โบกมือ'), false, 'a new buddy does not wave on its own');
+  assert.ok(idling(inst), 'a new buddy does not wave on its own');
+  const before = GL.renderers[0].renders;
+  frames(inst, 60 * 20);
+  assert.ok(GL.renderers[0].renders - before < 60, 'and does nothing by itself later either');
   inst.unmount();
 
   // Turning reduced motion on while a celebration runs stops it at once.
@@ -616,13 +641,12 @@ test('reduced motion: no automatic celebration, no confetti, no idle button', ()
   const live = mount(Viewer, { id: 'moocha', initialAction: 'celebrate' });
   attach(live);
   resolveAll(live);
-  frames(live, 20);
-  assert.ok(confetti().material.opacity > 0.5, 'confetti while motion is allowed');
+  frames(live, 40);
+  assert.equal(confetti().visible, true, 'confetti while motion is allowed');
   globalThis.__motion = { preferences: { mode: 'quiet', companion: true }, systemReduced: false, reduced: true };
   live.render();
-  frames(live, 90);
-  assert.ok(confetti().material.opacity < 0.01, 'the confetti fades out as soon as reduced motion is chosen');
-  assert.equal(timers.list.size, 0, 'and its timer is cleared');
+  frames(live, 1);
+  assert.equal(confetti().visible, false, 'the confetti is gone as soon as reduced motion is chosen');
   live.unmount();
 });
 
@@ -661,8 +685,22 @@ test('the stage lets the page scroll, zooms only on ctrl/meta or focus, and offe
   canvasHost(inst).props.onPointerUp({ currentTarget: host });
   inst.flush();
   assert.ok(buttonByText(inst, 'กลับด้านหน้า'), 'turned away from the front: the control appears');
-  assert.doesNotMatch(textOf(inst.tree), /ซูม/, 'a touch screen is not promised zoom');
+  assert.doesNotMatch(textOf(inst.tree), /ลาก/, 'whoever has turned a buddy is not told how again');
+  assert.equal(store.get('vmx-buddy-turned'), 'true', 'on this device');
   inst.unmount();
+
+  const again = mount(Viewer, { id: 'moocha' });
+  attach(again);
+  resolveAll(again);
+  assert.doesNotMatch(textOf(again.tree), /ลาก/, 'nor at the next visit');
+  again.unmount();
+  store.clear();
+  const touch = mount(Viewer, { id: 'moocha' });
+  attach(touch);
+  resolveAll(touch);
+  assert.match(textOf(touch.tree), /แตะเพื่อทักทาย/, 'a first visit is told what a touch does');
+  assert.doesNotMatch(textOf(touch.tree), /ซูม/, 'a touch screen is not promised zoom');
+  touch.unmount();
 
   env.fine = true;
   const inst2 = mount(Viewer, { id: 'moocha' });
@@ -694,17 +732,10 @@ test('moves are 44 px and stateful, the stage is named, labels are plain Thai wi
   inst.unmount();
 });
 
-test('the stage follows the theme: a flat themed backdrop, and the pedestal takes the surface colour', () => {
-  env.cssVars = { '--clr-surface': ' #2b2419', '--clr-border': '#524332' };
-  const inst = mount(Viewer, { id: 'moocha' });
-  attach(inst);
+test('the stage follows the theme: a flat themed backdrop', () => {
   const stage = css.match(/\.vmx-buddy-stage \{[^}]*\}/)[0];
   assert.match(stage, /background: var\(--clr-surface-2\)/, 'the backdrop is a theme token');
   assert.doesNotMatch(stage, /gradient|#[0-9a-f]{3,6}\b|rgb/i, 'no fixed colour and no gradient');
-  let pedestal = null;
-  sceneOf().traverse((o) => { if (o.isMesh && o.geometry?.type === 'CylinderGeometry') pedestal = o; });
-  assert.equal(pedestal.material.color.getHexString(), '2b2419', 'the pedestal takes the theme surface colour');
-  inst.unmount();
 });
 
 test('reduced motion: a turn stops when the finger lifts, and facing front is instant', () => {
@@ -730,7 +761,7 @@ test('reduced motion: a turn stops when the finger lifts, and facing front is in
   inst.unmount();
 });
 
-test('a tap on the buddy says hi (it waves); a turn does not', () => {
+test('a tap on the buddy says hi, the next one does its own move, the third celebrates; a turn is not a tap', () => {
   const inst = mount(Viewer, { id: 'moocha' });
   const host = attach(inst);
   const tap = () => {
@@ -742,16 +773,18 @@ test('a tap on the buddy says hi (it waves); a turn does not', () => {
   tap();
   assert.equal(pressed(inst, 'โบกมือ'), false, 'nothing to wave before the model is on stage');
   resolveAll(inst);
-  assert.ok(pressed(inst, 'หายใจ'));
-  tap();
-  assert.ok(pressed(inst, 'โบกมือ'), 'a tap makes the buddy wave');
-  frames(inst, 120);
-  assert.ok(pressed(inst, 'หายใจ'), 'and it goes back to idle');
+  assert.ok(idling(inst));
+  for (const move of ['โบกมือ', NATURE.moocha.trickTh, 'ดีใจ', 'โบกมือ']) {
+    tap();
+    assert.ok(pressed(inst, move), `a tap plays ${move}`);
+    frames(inst, 260);
+    assert.ok(idling(inst), 'and it goes back to idle');
+  }
   canvasHost(inst).props.onPointerDown({ clientX: 200, clientY: 160, pointerType: 'touch', pointerId: 1, currentTarget: host, timeStamp: now });
   advance(50);
   canvasHost(inst).props.onPointerMove({ clientX: 240, clientY: 160, pointerType: 'touch', currentTarget: host, timeStamp: now });
   canvasHost(inst).props.onPointerUp({ currentTarget: host, timeStamp: now });
   inst.flush();
-  assert.equal(pressed(inst, 'โบกมือ'), false, 'a turn is not a poke');
+  assert.ok(idling(inst), 'a turn is not a poke');
   inst.unmount();
 });

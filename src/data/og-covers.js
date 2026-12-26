@@ -177,6 +177,15 @@ export const OG_COVERS = [
     title: 'หลังบ้าน',
     description: 'สถิติทั้งหมด และโจทย์ที่คนผิดบ่อย เห็นได้เฉพาะผู้ดูแล',
     cover: 'เห็นก่อนใครจะแจ้ง' },
+  // Last, so every cover drawn before it keeps the number printed on it.
+  { id: 'connect-apps', route: '/app/connect',
+    title: 'เชื่อมแอป',
+    description: 'ตารางสอบเข้าปฏิทิน ข้อสอบเข้า Anki และเอกสารจากแอปที่ใช้อยู่แล้ว',
+    cover: 'ใช้คู่กับแอป ที่มีอยู่แล้ว' },
+  { id: 'tissues', route: '/app/tissues',
+    title: 'คลังภาพเนื้อเยื่อ',
+    description: 'ภาพสไลด์ Histology ที่ใช้เรียนจริง มีชื่อ จุดสังเกต และเกมทายชื่อ',
+    cover: 'เห็นแล้ว บอกได้ว่าอะไร' },
 ];
 
 // Facebook, LINE and X keep a preview image by its URL for days or weeks,

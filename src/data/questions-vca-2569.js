@@ -6614,6 +6614,10 @@ export const QB_VCA_2569 = [
     ],
     "answer": 1,
     "explain": "ขาหน้ามี proprioception ปกติ แสดงว่ารอยโรคอยู่หลัง T2 ขาหลังมี proprioception ลดลงแต่ patellar reflex และ flexor reflex ปกติ คืออาการแบบ upper motor neuron ของขาหลัง เพราะ reflex arc ของขาหลังยังสมบูรณ์ รอยโรคจึงอยู่ระหว่าง T3-L3\n— \"C1-C5\" = ทำให้ทั้งขาหน้าและขาหลังผิดปกติแบบ upper motor neuron ขาหน้าจะไม่ปกติ\n— \"C6-T2\" = ทำให้ขาหน้ามีอาการแบบ lower motor neuron (reflex ลดลง) ร่วมกับขาหลังผิดปกติ\n— \"L4-S1\" = ทำให้ patellar หรือ flexor reflex ของขาหลังลดลงหรือหายไป แต่ในโจทย์ทั้งสอง reflex ปกติ\n— \"S1-S3\" = กระทบ perineal reflex หาง และการควบคุมการขับถ่าย โดยไม่ทำให้ขาหลังเสีย proprioception แบบนี้",
+    "explainImage": "/figures/questions/q890.webp",
+    "explainImageAlt": "โครงกระดูกสุนัขสี่ตัวแยกตามช่วงไขสันหลัง: C1-C5 เป็น UMN ทั้งขาหน้าและขาหลัง, C6-T2 ขาหน้าเป็น LMN ขาหลังเป็น UMN, T3-L3 ขาหน้าปกติ ขาหลังเป็น UMN, L4-S3 ขาหน้าปกติ ขาหลังเป็น LMN",
+    "explainImageCaption": "สีฟ้าคือขาที่พบ UMN signs สีแดงคือขาที่พบ LMN signs สีกระดูกคือขาที่ปกติ",
+    "explainImageCredit": "โครงกระดูก: Heiko Stark, FSU Jena, DogModel (MIT)",
     "source": "ผู้เข้าสอบ VCA รอบ 1/2569 บันทึกหมวด 3 ข้อ 68 หลังสอบ บางส่วนของโจทย์หรือตัวเลือกเติมขึ้นจากที่จำได้ไม่ครบ",
     "verified": "Radaelli S, Neurological examination of spinal patients, part 2 (Vet Times 2020), lesion localisation T3-L3 vs L4-S1",
     "verificationSources": [

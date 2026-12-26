@@ -1,4 +1,5 @@
-import { test, expect } from './fixtures.js';
+import { test, expect, PAGE_CARD } from './fixtures.js';
+import { connectedOnly } from './lib/connected.js';
 
 // When the database answers 500, a signed-in student is told the account could
 // not be read and is offered a retry, on every screen with the app's header;
@@ -6,6 +7,7 @@ import { test, expect } from './fixtures.js';
 // against the connected bundle (the CI step "Run the connected specs" lists it),
 // modelled as in student-profile.spec.js: every request to the placeholder
 // database host is answered here, any other database host is refused.
+connectedOnly();
 test.use({ serviceWorkers: 'block' });
 
 const HOST = 'mpovsdzdggvksmeehqfj.supabase.co';
@@ -48,6 +50,7 @@ async function failingDatabase(page, context) {
       return route.fulfill({ json: { row: { user_id: UID, history: [], sr_cards: {}, bookmarks: [], notes: {}, custom_questions: [], sync_version: 2, sync_revision: 2, sync_clock: Date.now() }, acknowledged: ops.map((o) => o.id), conflicts: [] } });
     }
     const one = /pgrst\.object/.test(request.headers().accept || '');
+    if (p === '/rest/v1/profiles' && state.profile) return route.fulfill({ json: one ? state.profile : [state.profile] });
     if (one) return route.fulfill({ status: 406, json: { code: 'PGRST116', details: 'The result contains 0 rows', hint: null, message: 'JSON object requested, multiple (or no) rows returned' } });
     return route.fulfill({ json: [] });
   });
@@ -67,14 +70,27 @@ async function openFailing(page, context, path) {
   const state = await failingDatabase(page, context);
   await page.goto(path);
   await expect(page.locator('#main')).toBeVisible();
-  for (let i = 0; i < 30 && state.db === 0; i++) await page.waitForTimeout(100);
-  test.skip(state.db === 0, 'Built bundle has no Supabase configuration; accounts need it');
   await expect.poll(() => state.failed).toBeGreaterThan(0);
-  // The line above the header says the account was not reached and offers a retry.
-  const syncRetry = page.getByRole('button', { name: 'ลองซิงก์อีกครั้ง', exact: true });
-  await expect(syncRetry).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole('heading', { name: 'หน้านี้ขัดข้อง', exact: true })).toHaveCount(0);
-  return { state, syncRetry };
+  // A note says the account was not reached and offers a retry. It goes by itself; the mark in the bar stays and
+  // opens it again.
+  const mark = page.getByRole('button', { name: 'ยังซิงก์กับบัญชีไม่ได้ ดูรายละเอียด', exact: true });
+  await expect(mark).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: PAGE_CARD })).toHaveCount(0);
+  return { state, mark };
+}
+
+async function syncReaches(state, mark) {
+  const page = mark.page();
+  const retry = page.getByRole('button', { name: 'ลองซิงก์อีกครั้ง', exact: true });
+  const ask = async () => { if (!(await retry.isVisible())) await mark.click({ timeout: 1000 }); await retry.click({ timeout: 1000 }); };
+  const before = state.failed;
+  await expect(ask).toPass({ timeout: 10_000 });
+  await expect.poll(() => state.failed).toBeGreaterThan(before);
+  state.failing = false;
+  await expect(async () => {
+    if (await mark.count()) await ask().catch(() => {});
+    await expect(mark).toHaveCount(0, { timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
 }
 
 // The retry asks the database again (a new failed answer while it is still down);
@@ -102,13 +118,53 @@ test('progress says the account could not be read, not that there is no progress
 });
 
 test('Home does not greet an unread account as a first visit', async ({ page, context }) => {
-  const { state, syncRetry } = await openFailing(page, context, '/');
+  const { state, mark } = await openFailing(page, context, '/');
   await expect(page.getByText('ใช้ VetMock ครั้งแรก?')).toHaveCount(0);
-  await retryReaches(state, syncRetry);
+  await syncReaches(state, mark);
 });
 
 test('course scores, which come with the app, still say the account was not reached', async ({ page, context }) => {
-  const { state, syncRetry } = await openFailing(page, context, '/app/course-scores');
+  const { state, mark } = await openFailing(page, context, '/app/course-scores');
   await expect(page.locator('#main h1')).toBeVisible();
-  await retryReaches(state, syncRetry);
+  await syncReaches(state, mark);
+});
+
+// Both cards said "you have not set a name" to a student who had, whenever the account could not be read
+// (23 Dec 2026).
+test('a name that could not be read is not called unset, and a tap reads it again', async ({ page, context }) => {
+  const { state } = await openFailing(page, context, '/app/account');
+  state.profile = { id: UID, username: 'ping_vet', avatar_emoji: '🐴', created_at: '2026-01-01T00:00:00Z' };
+  const card = page.locator('.vmx-acct-card').first();
+  await expect(card).toContainText('ยังโหลดชื่อไม่ได้');
+  await expect(page.getByText('ยังไม่ได้ตั้งชื่อ')).toHaveCount(0);
+  await page.getByRole('button', { name: 'โปรไฟล์', exact: true }).filter({ visible: true }).first().click();
+  const hub = page.getByTestId('hub-identity');
+  await expect(hub).toContainText('ยังโหลดชื่อไม่ได้');
+  await expect(page.getByText(/ยังไม่ได้ตั้งชื่อ|ยังไม่มีชื่อที่คุณตั้งเอง/)).toHaveCount(0);
+  state.failing = false;
+  await hub.click();
+  await expect(hub).toContainText('ping_vet');
+  await expect(page.getByTestId('hub-photo')).toContainText('🐴');
+});
+
+test('a list that could not be read has no count beside it', async ({ page, context }) => {
+  await openFailing(page, context, '/app/groups');
+  await expect(page.getByText('โหลดกลุ่มไม่สำเร็จ', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('กลุ่มของฉัน', { exact: true })).toBeVisible();
+  await expect(page.getByText('(0)')).toHaveCount(0);
+});
+
+// The database client is a file of its own. Lost on the way, the list of who is studying now threw where nobody
+// was listening, and never asked again.
+test('a lost database client throws nothing', async ({ page, context }) => {
+  const errors = [];
+  let lost = 0;
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route(/\/vendor-supabase-[^/]*\.js/, (route) => { lost += 1; return route.abort('connectionreset'); });
+  await failingDatabase(page, context);
+  await page.goto('/');
+  await expect(page.locator('#main')).toBeVisible();
+  await page.waitForTimeout(4_000); // the channel starts once the page is idle, 2.5 s at most
+  expect(lost).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
 });

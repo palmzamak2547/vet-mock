@@ -1,7 +1,9 @@
 import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
+import { useEntryState } from '../hooks/useEntryState.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
-import { shownName, shownPicture } from '../lib/public-display.js';
+import { shownName, shownPicture, nameWords } from '../lib/public-display.js';
 import { isAutoName } from '../lib/identity-gate.js';
 import { subjectText, streakShown, bangkokDayNumber } from '../hooks/utils.js';
 import { QB, isQBYearLoaded, onQBMerged } from '../data/questions.js';
@@ -74,20 +76,23 @@ import { contentPhase, movedNotice, paperInTimetable, termYearLabel, unsplitNoti
 // derived from the shared feature registry. Replaces the old scattered
 // "เครื่องมือปีX" + "Multiplayer" grids + bottom text-link strip.
 import FeatureMenu from '../components/FeatureMenu.jsx';
+import WeekGlance from '../components/WeekGlance.jsx';
+import RingMeter from '../components/charts/RingMeter.jsx';
 import Mochi from '../components/Mochi.jsx';
 import { useMotionPreferences } from '../hooks/useMotionPreferences.js';
 import { artImgFallback } from '../lib/art-fallback.js';
 import NavIcon from '../components/NavIcon.jsx';
-import { truncateThai } from '../lib/thai-text.js';
+import { topicChipText, truncateThai } from '../lib/thai-text.js';
 import { practicePreset } from '../lib/app-flow.js';
 import { EXAM_SCOPE_LABELS, examScopeForPhase } from '../lib/question-prediction.js';
 import { adjustOpen, decide, peekWhy, setAdjustOpen, takeWhy } from '../lib/decide.js';
 import { HOME_MODE } from '../lib/decisions/home-mode.js';
+import { winterNightHidden } from '../lib/winter-night.js';
 // QuestsPanel — Duolingo-style daily quests. Lazy because most users
 // won't need it on first paint, and it pulls in quests + xp libs
 // (~15KB combined). Mounted under the streak chip row.
 const QuestsPanel = lazyWithRetry(() => import('../components/QuestsPanel.jsx'));
-const ChristmasHeroBanner = lazyWithRetry(() => import('../components/christmas/ChristmasHeroBanner.jsx'));
+const WinterNight = lazyWithRetry(() => import('../components/christmas/WinterNight.jsx'));
 
 // onlineCount/onlineStatus are now passed as props (hook lives in App
 // so the WebSocket presence survives view changes — see App.jsx).
@@ -112,13 +117,14 @@ const NO_ITEMS = Object.freeze([]);
 // "21 ก.ย." for a subject card; fmtThaiDate's full weekday form is too long
 // for the one line the card can spare. The day is the calendar day the date
 // names (calendarDay), so a phone set west of UTC no longer shows it a day early.
+// The day and its month stay on one line: "สอบกลางภาคแล้ว 22" over "ก.ย." on every card of a 390 px phone.
 const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const shortThaiDate = (dateStr) => {
   const d = calendarDay(dateStr);
-  return Number.isNaN(d.getTime()) ? '' : `${d.getUTCDate()} ${TH_MONTHS[d.getUTCMonth()]}`;
+  return Number.isNaN(d.getTime()) ? '' : `${d.getUTCDate()}\u00a0${TH_MONTHS[d.getUTCMonth()]}`;
 };
 
-export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSubject, setTopic, setPracticeMode, setNumQuestions, setUseTimer, setTimePerQ, startExam, replayQuestions, onStartPanic, onStartSubjectPanic = null, srCards, bookmarks, customQuestions, user, profile, readingChecklist = {}, onlineCount = 0, onlineStatus = 'disabled', selectedYear = CURRENT_YEAR, setSelectedYear, selectedPhase, setSelectedPhase, phaseStatus = null, pendingResume, resumePendingExam, dismissPendingExam, history = [], streakData = null, setFeedbackPrefill, onSketch, onVoiceSettings, onOpenTour, isAdmin = false, accountUnread = false, accountReading = false, season = 'default', setSeasonPref = null }) {
+export default function HomeView({ onOpenWrapUp = null, setView, openScope = null, setMode, setSubject, setTopic, setPracticeMode, setNumQuestions, setUseTimer, setTimePerQ, startExam, replayQuestions, onStartPanic, onStartSubjectPanic = null, srCards, bookmarks, customQuestions, user, profile, readingChecklist = {}, onlineCount = 0, onlineStatus = 'disabled', selectedYear = CURRENT_YEAR, setSelectedYear, selectedPhase, setSelectedPhase, phaseStatus = null, pendingResume, resumePendingExam, dismissPendingExam, history = [], streakData = null, setFeedbackPrefill, onSketch, onVoiceSettings, onOpenTour, isAdmin = false, accountUnread = false, accountReading = false, season = 'default', setSeasonPref = null }) {
   // Compute the Home badge here, in its lazy view, from the same context as
   // the review planner. Returning from a personal-card editor rereads it too.
   // Due counts follow the device's scheduler preference; the subscription
@@ -198,6 +204,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
   // โหมดอื่น: the practice modes the engine did not put first (home.mode).
   const [moreModes, setMoreModes] = useState(() => adjustOpen('home-modes'));
   const toggleMoreModes = () => setMoreModes((open) => { setAdjustOpen('home-modes', !open); return !open; });
+  const [extrasOpen, setExtrasOpen] = useEntryState('homeExtras', false);
   // Filter SUBJECTS_BY_YEAR[selectedYear] to phase scope. If no phase
   // selected (e.g. Y6 block-based), show all subjects.
   // Special case: semester === 0 means cross-semester (e.g. VCA license
@@ -339,6 +346,9 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
   const bankLoaded = useSyncExternalStore(onQBMerged, () => isQBYearLoaded(selectedYear), () => false);
   const planWaiting = planWaitingNow({ capped: !planHold, shown: planShown.current, pendingResume: Boolean(pendingResume), accountReading, historyLength: history.length, bankLoaded });
   if (!planWaiting) planShown.current = true;
+  // While it waits, the shape of the plan to come: the cards due by their own dates, any course taken as
+  // having questions. The place it holds has as many steps, so nothing under it moves (NextActionCard.jsx).
+  const dueGuess = useMemo(() => (planWaiting ? getCardStats(srCards || {}, srScheduler) : null), [planWaiting, srCards, srScheduler]);
   const showWelcome = welcomeShown({ historyLength: history.length, accountUnread, accountReading, capped: !planHold, dismissed: welcomeDismissed, legacySeen: legacyOnboardingSeen });
 
   // Email-verify banner dismiss — session-only state. We don't persist
@@ -424,7 +434,6 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
     // Bangkok days, as the strip below and the streak count them.
     const ymd = (d) => bangkokDayNumber(d);
     const todayKey = ymd(Date.now());
-    const days = new Set();
     let todayCount = 0;
     // Year scoping — Palm directive 2026-05-19 data-layer audit round 3.
     //   • streak  → CROSS-YEAR (habit counter, intentional, all years count)
@@ -448,27 +457,18 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
     };
     for (const h of history) {
       if (!h?.date) continue;
-      const dayKey = ymd(h.date);
-      days.add(dayKey);
-      // Streak counts a day if ANY answer occurred (any year — habit).
       // todayCount is year-scoped per the rule above.
-      if (dayKey === todayKey && inYear(h)) todayCount++;
+      if (ymd(h.date) === todayKey && inYear(h)) todayCount++;
     }
     // The saved streak is the authority, because it is the only one that
     // knows about the freeze. Walking back over days that have answers stops
     // dead at a frozen day, so the toast could say "your 8-day streak was
     // saved" while the card directly beneath it read 1. Both numbers advance
     // on the same event (a graded set), so this is not a staleness trade.
-    // The walk stays as the fallback for a history restored from the cloud
-    // before the streak record catches up.
-    let streak = 0;
-    let cursor = days.has(todayKey) ? todayKey : todayKey - 1;
-    while (days.has(cursor)) {
-      streak++;
-      cursor -= 1;
-    }
-    // ...read as of today: a run that ended reads 0, not its old length.
-    if (streakData?.lastDate) streak = streakShown(streakData);
+    // The walk stays, inside streakShown, for a history restored from the
+    // cloud before the streak record catches up. Read as of today: a run that
+    // ended reads 0, not its old length. Any year's answer counts for a day.
+    const streak = streakShown(streakData, Date.now(), history);
     // The pool's own verdict rule (latest attempt by date, not array order —
     // two synced devices interleave rows), year-scoped like the pool the chip
     // opens, so the number on the button is the number of questions it serves.
@@ -784,10 +784,11 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
   // added here, so a student with no history saw today's class and the
   // tuition deadline only while the changelog chip happened to be showing —
   // dismiss the changelog and all of it vanished at once.
+  // The week with its run stands at the top of Home; in an exam window the countdown has that place, and the run is said here.
+  const runInPanel = quickStats.streak > 0 && Boolean(examWindow);
   const hasQuickChips = Boolean(
     freezeNotice
-    || quickStats.streak > 0
-    || (allQuestionsPool > 0 && history.length > 0)
+    || runInPanel
     || quickStats.wrongCount > 0
     || nextClassToday
     || nextEvent
@@ -926,7 +927,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
       <div className="vmx-hero vmx-home-hero">
         <h1>
           {user
-            ? <>สวัสดีคุณ <em>{isAutoName(profile?.username, user?.email, user) ? 'นิสิต' : shownName(profile.username)}</em></>
+            ? <>สวัสดีคุณ <em translate={isAutoName(profile?.username, user?.email, user) ? undefined : nameWords(profile.username)}>{isAutoName(profile?.username, user?.email, user) ? 'นิสิต' : shownName(profile.username)}</em></>
             : <>พร้อมฝึกสำหรับ <em>{phaseMeta?.short || yearMeta?.label || 'วันนี้'}</em></>}
         </h1>
         {isScaffoldYear ? (
@@ -953,12 +954,8 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
       </div>
 
       {season === 'christmas' && (
-        <Suspense fallback={<div className="vmx-xmas-hero-slot" style={{ minHeight: 220, marginBottom: 'var(--space-4)' }} aria-hidden="true" />}>
-          <ChristmasHeroBanner
-            lang="th"
-            variant="home"
-            onSwitchDefault={setSeasonPref ? () => setSeasonPref('off') : null}
-          />
+        <Suspense fallback={winterNightHidden() ? null : <div className="vmx-night-slot" aria-hidden="true" />}>
+          <WinterNight count={quickStats.todayCount} onStandardTheme={setSeasonPref ? () => setSeasonPref('off') : null} />
         </Suspense>
       )}
 
@@ -1213,12 +1210,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
                   onOpenSchedule={() => setView('schedule')}
                 />
               ) : (
-                <StudyRhythmConsole
-                  quickStats={quickStats}
-                  streakData={streakData}
-                  history={history}
-                  onOpenSchedule={() => setView('schedule')}
-                />
+                <WeekGlance streakData={streakData} history={history} days={weekDots} onOpen={() => setView('dashboard')} />
               )}
             </div>
             <div className="vmx-command-bridge-divider" aria-hidden="true" />
@@ -1228,10 +1220,10 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
                 lastExamDate={lastExamDate}
                 examContext={false}
                 quickStats={quickStats}
-                cardStats={cardStats}
+                cardStats={dueGuess || cardStats}
                 accBySubject={accBySubject}
                 subjects={yearSubjects}
-                practiceCounts={practiceCounts}
+                practiceCounts={planWaiting ? null : practiceCounts}
                 history={history}
                 pendingResume={pendingResume}
                 countdown={countdown}
@@ -1283,7 +1275,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
       {/* PRIMARY: Subject Grid — natural mental model is "I want to study X subject".
           Filtered to current phase (e.g. only sem 2 subjects when phase is '2-final').
           Section label uses the confident binary-frame copy pattern from
-          Airtable/ElevenLabs ref study (see DESIGN-NOTES.md): when a phase
+          Airtable/ElevenLabs ref study (see docs/history/DESIGN-NOTES.md): when a phase
           is active, lead with the action ("ลุยได้เลย —") not the inventory. */}
       <div className="vmx-section-label vmx-subject-section-head">
         <span>เลือกวิชา</span>
@@ -1296,7 +1288,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
           <button
             type="button"
             className="vmx-inline-action vmx-subject-scope-action"
-            onClick={() => setView('phase-select')}
+            onClick={() => (openScope ? openScope('phase-select') : setView('phase-select'))}
             aria-label="เปลี่ยนช่วงสอบ"
           >
             เปลี่ยน
@@ -1385,7 +1377,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
           to skip subject/topic drill-down. */}
       {!isScaffoldYear && (
         <>
-          <div className="vmx-section-label" style={{ marginTop: 28 }}>โหมดซ้อม</div>
+          <div className="vmx-section-label">โหมดซ้อม</div>
           {(() => {
             // One mode first (decide.js, home.mode): near a paper the exam-prep
             // card, else the weakest topic, else this term's checked slides,
@@ -1468,7 +1460,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
             (weakSubj && weakSubjMeta) && { id: 'weak', node: (
               <button
                 key="weak"
-                className="vmx-mode-card"
+                className="vmx-mode-card is-weak"
                 onClick={() => {
                   setMode('quick');
                   setSubject && setSubject(weakSubj);
@@ -1478,23 +1470,14 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
                   setPracticeMode && setPracticeMode('all');
                   setView('config');
                 }}
-                style={{ borderColor: 'var(--clr-gold)' }}
-                title={
-                  weakTopicMeta
-                    ? `จุดอ่อนสุด: ${weakTopicMeta.label} (ตอบถูก ${weakPct}%)`
-                    : `90 วันล่าสุด ตอบถูก ${weakPct}% — ซ้อมเสริม`
-                }
               >
-                <div className="icon"><NavIcon name="progress" size={20} /></div>
-                <div className="title">จุดอ่อน</div>
-                <div className="sub">
-                  {weakTopicMeta ? (() => {
-                    const cleaned = weakTopicMeta.label.replace(/^[\d\s.·\-]+/, '').trim();
-                    const label = truncateThai(cleaned, 24);
-                    return `${weakSubjMeta.name}, ${label}`;
-                  })() : `${weakSubjMeta.name}, ${weakPct}% ถูก`}
-                </div>
-                <div className="badge" style={{ '--badge-accent': 'var(--clr-gold)' }}>แนะนำ</div>
+                <RingMeter value={weakPct} size={64} stroke={7} className="is-low"><b>{weakPct}%</b></RingMeter>
+                <span className="vmx-weak-copy">
+                  <span className="sub">จุดอ่อน</span>
+                  <span className="title">{weakTopicMeta ? topicChipText(weakTopicMeta.label).replace(/^[\d\s.·-]+/, '') : weakSubjMeta.name}</span>
+                  <span className="sub">{weakTopicMeta ? weakSubjMeta.name : 'ใน 90 วันล่าสุด'}</span>
+                </span>
+                <span className="vmx-weak-go" aria-hidden="true"><NavIcon name="play" size={18} /></span>
               </button>
             ) },
 
@@ -1602,7 +1585,8 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
             return (
               <>
                 <div className="vmx-mode-grid vmx-mode-first" data-mode-first={featured.id} data-count={shown.length}>{shown.map((c) => c.node)}</div>
-                {modePick.why && <p className="vmx-decide-why vmx-mode-why">{modePick.why}</p>}
+                {/* The weak topic's card draws its share as a ring; the line would only say it again. */}
+                {modePick.why && featured.id !== 'weak' && <p className="vmx-decide-why vmx-mode-why">{modePick.why}</p>}
                 {others.length > 0 && (
                   <>
                     <button
@@ -1699,56 +1683,9 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
                     เว้นไป 1 วัน แต่ยังนับต่อเนื่องให้ {freezeNotice.streak} วัน
                   </div>
                 )}
-                {/* Phone twin of the streak card below (CSS shows one or the
-                    other): one line, the real last seven days as dots, and a
-                    tap opens the profile hub where the full record lives.
-                    During an exam window the countdown owns the hero and the
-                    header hides its streak chip on a phone, so without this
-                    row a student's streak was invisible on the phone Home
-                    for the whole exam season. */}
-                {quickStats.streak > 0 && (
-                  <button
-                    type="button"
-                    className={`vmx-streak-mini${quickStats.streak >= 7 ? ' is-hot' : quickStats.streak >= 3 ? ' is-warm' : ''}`}
-                    onClick={() => setView('profile')}
-                    aria-label={`ทำข้อสอบติดต่อกัน ${quickStats.streak} วัน เปิดโปรไฟล์`}
-                  >
-                    <span className="vmx-streak-mini-fire" aria-hidden="true"><NavIcon name="flame" size={18} /></span>
-                    <span className="vmx-streak-mini-text">
-                      <strong>{quickStats.streak}</strong> วันต่อเนื่อง{quickStats.todayCount > 0 ? `, วันนี้ ${quickStats.todayCount} ข้อ` : ''}
-                    </span>
-                    <span className="vmx-streak-mini-week" aria-hidden="true">
-                      {weekDots.map((c) => (
-                        <span key={c.date} className={`vmx-streak-mini-dot${c.studied ? ' is-on' : ''}${c.isToday ? ' is-today' : ''}`} />
-                      ))}
-                    </span>
-                  </button>
-                )}
-                {quickStats.streak > 0 && (
-                  <div
-                    className={`vmx-pop-in vmx-streak-card-home ${quickStats.streak >= 7 ? 'vmx-streak-hot' : quickStats.streak >= 3 ? 'vmx-streak-warm' : ''}`}
-                    title={`ทำข้อสอบติดต่อกัน ${quickStats.streak} วัน`}
-                  >
-                    <span className="vmx-streak-fire" aria-hidden="true"><NavIcon name="flame" size={22} /></span>
-                    <div className="vmx-streak-info">
-                      <span className="vmx-streak-num">{quickStats.streak}</span>
-                      <span className="vmx-streak-unit">วันต่อเนื่อง</span>
-                    </div>
-                    <div className="vmx-streak-week">
-                      {[...Array(7)].map((_, i) => (
-                        <span key={i} className={`vmx-streak-dot ${i < Math.min(quickStats.streak, 7) ? 'vmx-streak-dot-active' : ''}`} />
-                      ))}
-                    </div>
-                    {quickStats.streak >= 7 && (
-                      <span className="vmx-streak-milestone">
-                        {quickStats.streak >= 30 ? 'เทพ!' : quickStats.streak >= 14 ? 'แข็งแกร่ง!' : 'สุดยอด!'}
-                      </span>
-                    )}
-                    {quickStats.todayCount > 0 && (
-                      <span className="vmx-streak-today-count">+{quickStats.todayCount} วันนี้</span>
-                    )}
-                  </div>
-                )}
+                {/* During an exam window the countdown owns the top of Home and the header hides its streak chip on a
+                    phone, so the week stands here instead: the same piece, never both at once. */}
+                {runInPanel && <WeekGlance streakData={streakData} history={history} days={weekDots} onOpen={() => setView('dashboard')} />}
                 {history.length === 0 && quickActionPending && (
                   <div
                     className="vmx-vitals-row"
@@ -1852,8 +1789,8 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
 
             {/* Quests + daily goal, behind ONE disclosure */}
             {(!isScaffoldYear || history.length > 0) && (
-              <details className="vmx-home-extras">
-                <summary>เป้าหมายและภารกิจวันนี้</summary>
+              <details className="vmx-home-extras" open={extrasOpen} onToggle={(e) => { if (e.currentTarget.open !== extrasOpen) setExtrasOpen(e.currentTarget.open); }}>
+                <summary>เป้าหมายและภารกิจวันนี้<span className="vmx-turn" aria-hidden="true" /></summary>
                 {!isScaffoldYear && (
                   <OptionalFeature>
                     <div style={{ marginTop: 14 }}>
@@ -1884,18 +1821,8 @@ export default function HomeView({ onOpenWrapUp = null, setView, setMode, setSub
             )}
 
             {/* Daily Q + Race + PWA install */}
-            <DailyQRow user={user} setView={setView} selectedYear={selectedYear} />
+            <DailyQRow user={user} setView={setView} selectedYear={selectedYear} yearHasNone={isScaffoldYear} />
             <div style={{ marginBottom: 18, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-              {user && (
-                <button
-                  type="button"
-                  onClick={() => setView('race')}
-                  className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
-                >
-                  แข่งกับเพื่อน (Race mode)
-                </button>
-              )}
               <OptionalFeature>
                 <PWAInstallChip />
               </OptionalFeature>
@@ -2114,60 +2041,6 @@ function StudyBuddiesSection({ selfUserId, onJumpToSubject }) {
   );
 }
 
-// ── Study Rhythm Console ──────────────────────────────────────
-// Left Zone of the Unified Command Bridge when out of exam season.
-// Displays streak, today's questions, and an interactive 7-day rhythm strip.
-function StudyRhythmConsole({ quickStats, streakData, history = [], onOpenSchedule }) {
-  const streak = streakData?.lastDate ? streakShown(streakData) : (quickStats?.streak || 0);
-  const todayCount = quickStats?.todayCount || 0;
-
-  // One week helper for Home and the profile hub (lib/study-record.js).
-  const daysTrack = useMemo(() => weekTrack(history), [history]);
-
-  return (
-    <section className="vmx-rhythm-console" aria-label={`จังหวะการเรียน ความต่อเนื่อง ${streak} วัน`}>
-      <div className="vmx-countdown-lead">
-        <span className="vmx-countdown-eyebrow">
-          จังหวะการเรียนรู้ <span>{streak > 0 ? `ต่อเนื่อง ${streak} วัน` : 'เริ่มสะสมจังหวะ'}</span>
-        </span>
-        <span className="vmx-countdown-num" aria-hidden="true">
-          {streak > 0 ? streak : (todayCount > 0 ? todayCount : 1)}
-          <span className="vmx-countdown-unit">
-            {streak > 0 ? 'วันต่อเนื่อง' : (todayCount > 0 ? 'ข้อวันนี้' : 'ข้อแรก')}
-          </span>
-        </span>
-        <span className="vmx-countdown-caption" aria-hidden="true">
-          {todayCount > 0
-            ? `วันนี้ฝึกสำเร็จแล้ว ${todayCount} ข้อ รักษาความต่อเนื่องไว้`
-            : streak > 0
-              ? `รักษาจังหวะต่อเนื่อง ${streak} วัน ทำโจทย์วันนี้เพื่อไม่ให้ขาดช่วง`
-              : 'เริ่มทำโจทย์ 1 ข้อวันนี้เพื่อเริ่มบันทึกสถิติความต่อเนื่อง'}
-        </span>
-      </div>
-
-      <div className="vmx-countdown-strip vmx-rhythm-strip" role="group" aria-label="สถิติ 7 วันล่าสุด">
-        {daysTrack.map((c) => (
-          <span
-            key={c.date}
-            className={`vmx-countdown-day${c.studied ? ' is-exam is-done' : ''}${c.isToday ? ' is-today' : ''}`}
-            title={`${c.dowLabel} ที่ ${c.day}: ${c.studied ? 'ฝึกแล้ว' : (c.isToday ? 'วันนี้' : 'ยังไม่ได้ฝึก')}`}
-          >
-            <span className="vmx-countdown-dow">{c.dowLabel}</span>
-            <span className="vmx-countdown-daynum">{c.day}</span>
-            {c.studied ? (
-              <span className="vmx-countdown-pill" style={{ '--exam-color': 'var(--clr-sage)' }}>
-                ✓
-              </span>
-            ) : (
-              <span className="vmx-countdown-dot" />
-            )}
-          </span>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 // ── Subject Grid ──────────────────────────────────────────────
 // Primary content of HomeView (across all years). Each card represents
 // a subject in the current year, with LIVE state (counts, exam format)
@@ -2344,67 +2217,32 @@ function SubjectGrid({ subjects, customQuestions = NO_ITEMS, readingChecklist = 
               return <div className="vmx-subject-exam" title={title}>สอบ{label} {shortThaiDate(exam.date)}</div>;
             })()}
 
-            {/* Per-subject progress chips — clean text badges */}
+            {/* The student's own numbers, on the picture: they come after the card, and under the name they made the
+                whole row taller. How much of the course is done is the bar at the card's foot. */}
             {!isScaffold && !isEmpty && (() => {
               const acc = accBySubject[s.id];
-              const hasAccData = acc && acc.total >= 5;
-              const accPct = hasAccData ? Math.round((acc.correct / acc.total) * 100) : 0;
-              const accColor = hasAccData
-                ? (accPct < 60 ? 'var(--clr-rose-text)' : (accPct < 80 ? 'var(--clr-part-text)' : 'var(--clr-right-text)'))
-                : 'var(--clr-ink-soft)';
-              const cov = progressBySubject[s.id];
-              const hasCoverage = cov && cov.covered > 0 && cov.total > 0;
-              const showAny = readDone > 0 || bookmarkCount > 0 || hasAccData || hasCoverage;
-              if (!showAny) return null;
-              return (
-                <div style={{
-                  marginTop: 6,
-                  display: 'flex',
-                  gap: 6,
-                  flexWrap: 'wrap',
-                  fontSize: 14,
-                  color: 'var(--clr-ink-soft)',
-                }}>
-                  {hasCoverage && (
-                    <span
-                      title={`ทำไปแล้ว ${cov.covered}/${cov.total} ข้อที่พร้อมฝึกในวิชานี้`}
-                      style={{ fontWeight: 600, color: cov.pct >= 80 ? 'var(--clr-sage-text)' : 'var(--clr-gold-text)' }}
-                    >
-                      เรียนไป {cov.pct}%
+              const accPct = acc?.total >= 5 ? Math.round((acc.correct / acc.total) * 100) : null;
+              const marks = [
+                accPct != null && { id: 'right', icon: 'check', text: `${accPct}%`, says: `ตอบถูก ${acc.correct}/${acc.total} ใน 90 วันล่าสุด`,
+                  tone: accPct < 60 ? 'is-low' : accPct < 80 ? 'is-part' : 'is-good' },
+                readDone > 0 && { id: 'read', icon: 'book', text: `${readPct}%`, says: `อ่านแล้ว ${readDone}/${topics.length} หัวข้อ` },
+                bookmarkCount > 0 && { id: 'saved', icon: 'bookmark', text: String(bookmarkCount), says: `มีบันทึก ${bookmarkCount} ข้อในวิชานี้` },
+              ].filter(Boolean);
+              return marks.length > 0 && (
+                <span className="vmx-subject-marks">
+                  {marks.map((m) => (
+                    <span key={m.id} className={m.tone} title={m.says}>
+                      <NavIcon name={m.icon} size={14} /><span aria-hidden="true">{m.text}</span><span className="vmx-sr-only">{m.says}</span>
                     </span>
-                  )}
-                  {hasAccData && (
-                    <span title={`ตอบถูก ${acc.correct}/${acc.total} ใน 90 วันล่าสุด`} style={{ color: accColor, fontWeight: 600 }}>
-                      ถูกต้อง {accPct}%
-                    </span>
-                  )}
-                  {readDone > 0 && (
-                    <span title={`อ่านแล้ว ${readDone}/${topics.length} หัวข้อ`}>
-                      อ่านแล้ว {readPct}%
-                    </span>
-                  )}
-                  {bookmarkCount > 0 && (
-                    <span title={`มีบันทึก ${bookmarkCount} ข้อในวิชานี้`}>
-                      บันทึก {bookmarkCount}
-                    </span>
-                  )}
-                </div>
+                  ))}
+                </span>
               );
             })()}
 
             {s.examFormat?.choiceCount && !isScaffold && (
-              <div style={{
-                marginTop: 6,
-                padding: '3px 8px',
-                borderRadius: 999,
-                background: 'var(--clr-surface-2)',
-                fontSize: 14,
-                color: 'var(--clr-ink-soft)',
-                display: 'inline-block',
-              }}>
-                {s.examFormat.choiceCount} ตัวเลือก
-              </div>
+              <span className="vmx-subject-format">{s.examFormat.choiceCount} ตัวเลือก</span>
             )}
+            {cov?.covered > 0 && cov.total > 0 && <span className="vmx-sr-only">{`ทำไปแล้ว ${cov.covered}/${cov.total} ข้อที่พร้อมฝึกในวิชานี้`}</span>}
             {completionPct > 0 && (
               <div className="vmx-subject-progress-bar" aria-hidden="true">
                 <div
@@ -2427,7 +2265,7 @@ function SubjectGrid({ subjects, customQuestions = NO_ITEMS, readingChecklist = 
 // behind it via backdrop.
 // DailyQRow — chip on the home screen that opens today's deterministic
 // Q in a modal. Shows ✓ once done; streak counter motivates daily return.
-function DailyQRow({ user, setView, selectedYear }) {
+function DailyQRow({ user, setView, selectedYear, yearHasNone }) {
   // The question the modal shows and the day it belongs to, fixed when it
   // opens: an answer given after midnight is filed under the day its question
   // was shown on.
@@ -2484,7 +2322,16 @@ function DailyQRow({ user, setView, selectedYear }) {
     fetchTodaysClassPulse().then((p) => { if (!cancelled) setPulse(p); });
     return () => { cancelled = true; };
   }, [day]);
-  if (!todaysQ) return null;
+  // The row keeps its place while the year's questions are on their way: everything under it moved down 72 px on
+  // each visit when they came. A year without questions keeps none.
+  if (!todaysQ) {
+    if (yearHasNone || isQBYearLoaded(selectedYear)) return null;
+    return (
+      <div aria-hidden="true" style={{ marginBottom: 12, visibility: 'hidden' }}>
+        <button type="button" tabIndex={-1} disabled className="vmx-btn vmx-btn-primary vmx-btn-sm">ข้อวันนี้</button>
+      </div>
+    );
+  }
   const subj = SUBJECTS.find((s) => s.id === todaysQ.subject);
   return (
     <div style={{ marginBottom: 12, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
@@ -2494,7 +2341,7 @@ function DailyQRow({ user, setView, selectedYear }) {
         className="vmx-btn vmx-btn-primary vmx-btn-sm"
         style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
       >
-        ข้อวันนี้{status.completed ? ' ✓' : ''}, {subj?.icon || ''} {subj?.name || todaysQ.subject}
+        {status.completed && <NavIcon name="check" size={18} />}ข้อวันนี้, {subj?.name || todaysQ.subject}
       </button>
       {streak >= 2 && (
         <span style={{ fontSize: 14, color: 'var(--clr-gold-text, #b88940)' }}>
@@ -2519,7 +2366,9 @@ function DailyQRow({ user, setView, selectedYear }) {
           <NavIcon name="users" size={13} /> {pulse.total} คนทำแล้ว, {pulse.pct}% ถูก
         </span>
       )}
-      {opened && (
+      {/* On the page itself: the column this button stands in is sticky, a layer of its own under the side menu,
+          and from in there the question opened behind the menu, which then took the tap that closes it. */}
+      {opened && createPortal(
         <OptionalFeature>
           <TodaysQModal
             q={opened.q}
@@ -2533,7 +2382,8 @@ function DailyQRow({ user, setView, selectedYear }) {
               fetchTodaysClassPulse().then(setPulse).catch(() => {});
             }}
           />
-        </OptionalFeature>
+        </OptionalFeature>,
+        document.body,
       )}
     </div>
   );

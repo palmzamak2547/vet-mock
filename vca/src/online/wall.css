@@ -15,7 +15,7 @@
 .cwall-card { width: min(440px, 100%); padding: 36px 32px 28px; border-radius: var(--r-xl); text-align: center; animation: cwall-in .56s var(--ease) both; }
 .cwall-card .kicker { justify-content: center; }
 /* Thai stacked marks: 1.2 is the floor for a headline that wraps to two lines. */
-.cwall-h { margin-top: 14px; font: 400 clamp(30px, 14px + 4.6vw, 38px)/1.2 var(--serif); letter-spacing: 0; text-wrap: balance; }
+.cwall-h { margin-top: 14px; font: 400 clamp(30px, 14px + 4.6vw, 38px)/var(--lh-heading) var(--serif); letter-spacing: 0; text-wrap: balance; }
 .cwall-p { margin-top: 12px; font-size: 16px; line-height: 1.7; color: var(--ink-2); text-wrap: pretty; }
 .cwall-who {
   display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin-top: 16px; padding: 6px 14px;

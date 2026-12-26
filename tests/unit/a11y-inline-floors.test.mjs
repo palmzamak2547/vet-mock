@@ -11,9 +11,10 @@
 //
 //   - ConfirmDialog's prompt textarea/input — the 'แจ้งปัญหาข้อนี้' report a
 //     student opens mid-exam — at 14px inline.
-//   - SmartGrader's calibration submit: `predicted` starts '', so the
-//     button renders disabled first, and its label was white on
-//     --clr-surface-2 (~1.2:1) — a blank cream pill until a digit was typed.
+//   - SmartGrader's guess of a score: its button started disabled, and its
+//     label was white on --clr-surface-2 (~1.2:1), a blank cream pill until a
+//     digit was typed. Since 5.354.0 it is the site's own button, never
+//     disabled: an empty guess is asked for by the box itself (`required`).
 //   - QuestionManagerView's multi-select hint (the only place Shift+click is
 //     explained): #888 on a 4% white wash over the cream page, ~3.1:1 in the
 //     default light theme.
@@ -29,6 +30,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const CSS = read('../../src/styles.css');
+const REVIEW_CSS = read('../../src/styles-review.css');
 const confirmDialog = read('../../src/components/ConfirmDialog.jsx');
 const smartGrader = read('../../src/components/SmartGrader.jsx');
 const questionManager = read('../../src/views/QuestionManagerView.jsx');
@@ -122,50 +124,20 @@ test("the report-a-question prompt's textarea and input stay at the 16px floor",
   }
 });
 
-test("the calibration score input stays at the 16px floor", () => {
-  const size = inlineFontSize(control(smartGrader, 'input', 'type="number"'));
-  assert.ok(size === null || size >= 16, `SmartGrader number input sets fontSize ${size} inline`);
-});
+// ── The guess of an essay's score ─────────────────────────────────────
 
-// ── Calibration submit ────────────────────────────────────────────────
-
-function calibrationButton() {
-  const at = smartGrader.indexOf('ทาย → เริ่มตรวจ');
-  assert.notEqual(at, -1, 'the calibration submit label moved');
-  const open = smartGrader.lastIndexOf('<button', at);
-  assert.notEqual(open, -1, 'no <button> before the calibration label');
-  return smartGrader.slice(open, at);
-}
-
-/** An inline style value that is either a literal or a `predicted ? a : b`. */
-function byState(jsx, name) {
-  const m = jsx.match(new RegExp(`\\b${name}: (?:predicted \\? '([^']+)' : '([^']+)'|'([^']+)')`));
-  assert.ok(m, `${name} is not set inline on the calibration button`);
-  return m[3] !== undefined ? { enabled: m[3], disabled: m[3] } : { enabled: m[1], disabled: m[2] };
-}
-
-test('the calibration submit is readable before a prediction is typed, in both themes', () => {
-  const jsx = calibrationButton();
-  assert.match(jsx, /disabled=\{!predicted\}/, 'the button should still start disabled');
-  const background = byState(jsx, 'background');
-  const color = byState(jsx, 'color');
-  for (const [theme, tokens] of Object.entries(THEMES)) {
-    for (const state of ['disabled', 'enabled']) {
-      const r = ratio(rgb(color[state], tokens), rgb(background[state], tokens));
-      assert.ok(
-        r >= 4.5,
-        `${theme} theme, ${state}: ${color[state]} on ${background[state]} reads ${r.toFixed(2)}:1`,
-      );
-    }
-  }
-});
-
-test('the calibration submit meets the 44px touch floor without the class that dims disabled labels', () => {
-  const jsx = calibrationButton();
-  assert.match(jsx, /\bminHeight: 44\b/, 'the bare <button> was ~28px tall');
-  // .vmx-btn:disabled is opacity 0.45 — on this button, disabled is the
-  // DEFAULT state, so the class would push the label back under 4.5:1.
-  assert.doesNotMatch(jsx, /className=[^>]*vmx-btn/, 'use an inline floor here, not .vmx-btn');
+test('the guess of a score: a 16px box, and a button that is never a blank or a small one', () => {
+  const input = control(smartGrader, 'input', 'type="number"');
+  assert.equal(inlineFontSize(input), null, 'the size is in styles-review.css');
+  assert.match(input, /\brequired\b/, 'an empty guess is asked for by the box, not by a dead button');
+  const box = REVIEW_CSS.match(/\.vmx-mark-guess input \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(box, /font-size: 16px/);
+  assert.match(box, /min-height: 44px/);
+  const at = smartGrader.indexOf('ทายเลย');
+  assert.notEqual(at, -1, 'the label of the guess moved');
+  const button = smartGrader.slice(smartGrader.lastIndexOf('<button', at), at);
+  assert.match(button, /className="vmx-btn /);
+  assert.doesNotMatch(button, /disabled|style=/);
 });
 
 // ── Multi-select hint ─────────────────────────────────────────────────

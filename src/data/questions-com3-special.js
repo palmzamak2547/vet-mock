@@ -550,6 +550,9 @@ export const QB_COM3_SPECIAL = [
     ],
     answer: 3,
     explain: 'Cushing reflex (response) = HTN + bradycardia + irregular respiration, เกิดเมื่อ ICP สูงเกินไป → ขาดเลือดสมอง → SNS ตอบสนองด้วย HTN → baroreceptor → vagal bradycardia, เป็น **late sign** ของ herniation imminent',
+    explainImage: '/figures/questions/q822.webp',
+    explainImageAlt: 'เส้นสัญญาณชีพสามเส้นของ Cushing reflex: ความดันเลือดสูงขึ้น หัวใจเต้นช้าลง และหายใจไม่สม่ำเสมอ',
+    explainImageCaption: 'เส้นวาดเพื่อบอกทิศทางของสัญญาณชีพ ไม่ใช่ค่าที่วัดจากสัตว์ป่วย',
     verified: 'neuroER 1 hr.pdf 2026 + DC3final 2019' },
 
   { id: 1552, subject: 'com3', topic: 'special-prep', year: 4, source: 'COM III Final 2019',

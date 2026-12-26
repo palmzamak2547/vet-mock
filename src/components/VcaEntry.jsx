@@ -1,5 +1,6 @@
 import { familyMember, stampCrossing } from '../lib/family/family.js';
 import '../styles-vca-entry.css';
+import { Way } from './NavIcon.jsx';
 
 const member = familyMember('vca');
 const wordBreak = member.name.lastIndexOf(' ') + 1;
@@ -13,7 +14,7 @@ export default function VcaEntry() {
       <span>
         <span className="vmx-vca-name">{member.name.slice(0, wordBreak)}<i>{member.name.slice(wordBreak)}</i></span>
         ซ้อมสอบใบประกอบวิชาชีพ
-        <strong>ไปเลือกชุดสอบ <span aria-hidden="true">↗</span></strong>
+        <strong>ไปเลือกชุดสอบ <Way to="external" /></strong>
       </span>
     </a>
   );

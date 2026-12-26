@@ -323,6 +323,20 @@ test('switching back to every question gives the count back', (t) => {
   view.unmount();
 });
 
+// A slow phone paints the counted pool, and takes the tap, before the effect that fits the count to it has run.
+test('ten picked as the pool lands is ten served, not the whole pool', (t) => {
+  browser(t);
+  const { calls, props } = configProps({ numQuestions: 300, availableCount: null, panicPending: true });
+  const view = mount(ConfigView, props);
+  const ten = (tree) => findAll(tree, (n) => n.type === 'button' && textOf(n).trim() === '10')[0];
+  view.update({ availableCount: 63 }, { beforeEffects: (tree) => ten(tree).props.onClick() });
+  assert.equal(calls.setNumQuestions.at(-1), 10);
+  view.update({ numQuestions: 10 });
+  findAll(view.tree, (n) => n.type === 'button' && /^เริ่มฝึก/.test(textOf(n)))[0].props.onClick();
+  assert.equal(calls.startExam.at(-1).numQuestions, 10);
+  view.unmount();
+});
+
 test('on a set the app decided, the app\'s count follows the switch', (t) => {
   browser(t);
   // Arrived from the topic screen under ข้อสอบเก่า: rung 1 capped to the 7
@@ -399,8 +413,10 @@ test('the switch counts past papers, keeps a topic without them in place, and is
   const noPast = Object.keys(allCounts).find((id) => allCounts[id] > 0 && !pastCounts[id] && cardOf(view.tree, id));
   assert.ok(withPast && noPast, 'the fixture lost one of its two kinds of topic');
   const a = cardOf(view.tree, withPast);
-  assert.match(textOf(a), new RegExp(`ข้อสอบเก่า ${pastCounts[withPast]} ข้อ`));
-  assert.equal(findAll(a, (n) => n.props?.className === 'vmx-topic-past').length, 0, 'the share chip would only repeat the count');
+  assert.equal(textOf(findAll(a, (n) => n.props?.className === 'count')[0]), `${pastCounts[withPast]} ข้อ`);
+  assert.match(mainOf(a).props['aria-label'], new RegExp(`^ฝึกข้อสอบเก่า .+ ${pastCounts[withPast]} ข้อ`));
+  const bar = findAll(a, (n) => n.props?.className === 'vmx-topic-bar')[0].props.style;
+  assert.ok(bar['--past'] > 0 && bar['--rest'] === 0, 'the bar keeps only its past papers');
   const b = cardOf(view.tree, noPast);
   assert.equal(b.props['data-no-past'], '', 'the card is marked for its quieter style');
   assert.equal(mainOf(b).props.disabled, true, 'a topic with no past paper opens no empty set');

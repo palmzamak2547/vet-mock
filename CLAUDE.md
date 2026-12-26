@@ -1,25 +1,16 @@
-# CLAUDE.md — VetMock compatibility entrypoint
+# CLAUDE.md: VetMock entry point
 
-`AGENTS.md` is the canonical project guide for every coding agent. Read it
-completely before working in this repository. This file intentionally stays
-short so agent-specific copies cannot drift from project rules, counts,
-architecture, or release gates.
+The project guide is `AGENTS.md`, and what is true and wanted right now is `MEMORY.md`. Both are read in full
+before any work here. This file stays short so the two cannot drift from a copy.
 
-Before the next main push, read `docs/LAUNCH_READINESS.md` and the current
-coordination checkpoint in `AGENTS.md`
-and its linked proof. Preserve pending edits, fetch the current main, and retain
-other lanes' changes rather than replacing files or force-pushing over them.
+@AGENTS.md
 
-See also:
+@MEMORY.md
 
-- `docs/PROJECT_KNOWLEDGE_BASE.md` — current architecture and evidence map
-- `docs/LAUNCH_READINESS.md` — dated production proof and outstanding validation
-- `docs/CONTINUOUS-IMPROVEMENT.md` — shared ownership and one coordination record for every harness
-- `docs/handoff/history-2026-09-30/` — preserved historical handoffs, not current rules
-- `docs/EXAM-SUBJECT-PIPELINE.md` — the subject-to-release workflow, reusable per subject
-- `docs/DATA-INTEGRITY-ROADMAP.md` — read before touching provenance, citations, counts, or the gate
-- `STABILITY.md` — regression guardrails
-- `C:\Users\palmz\.codex\skills\vetmock-project-operations\SKILL.md` — reusable local workflow
+Then `npm run rules -- <paths>` names the rule files (`docs/rules/`) of what you are about to touch.
+Preserve pending edits, fetch the current main, and keep other lanes' changes: never replace their files or
+force-push over them. On Palm's own machine there is also the local workflow
+`C:\Users\palmz\.codex\skills\vetmock-project-operations\SKILL.md`.
 
-Never put agent/tooling disclosure or agent co-author trailers in this public
-repository's user-facing artifacts.
+Never put agent or tooling disclosure, or agent co-author trailers, in this public repository's user-facing
+artifacts.

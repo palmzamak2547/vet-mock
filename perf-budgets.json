@@ -19,12 +19,12 @@
           "index.html"
         ],
         "js": {
-          "measured": 233690,
-          "budget": 240800
+          "measured": 223387,
+          "budget": 230100
         },
         "css": {
-          "measured": 50635,
-          "budget": 52200
+          "measured": 50329,
+          "budget": 51900
         }
       },
       "atlas": {
@@ -33,12 +33,12 @@
           "atlas.html"
         ],
         "js": {
-          "measured": 79008,
-          "budget": 81400
+          "measured": 78775,
+          "budget": 81200
         },
         "css": {
-          "measured": 52746,
-          "budget": 54400
+          "measured": 48497,
+          "budget": 50000
         }
       },
       "atlasLabels": {
@@ -78,8 +78,8 @@
         ],
         "after": "firstLoad",
         "js": {
-          "measured": 158674,
-          "budget": 163500
+          "measured": 148637,
+          "budget": 153100
         },
         "css": {
           "measured": 0,
@@ -108,8 +108,8 @@
         ],
         "after": "firstLoad",
         "js": {
-          "measured": 46293,
-          "budget": 47700
+          "measured": 36456,
+          "budget": 37600
         },
         "css": {
           "measured": 0,
@@ -117,15 +117,16 @@
         }
       },
       "wikiIndex": {
-        "label": "VetWiki index (/wiki), opened after the first load: the view alone",
+        "label": "VetWiki index (/wiki), opened after the first load: the view and its shelves",
         "entries": [
-          "KnowledgeView"
+          "KnowledgeView",
+          "WikiShelves"
         ],
         "after": "firstLoad",
         "note": "5.221.0: js 126,626 B (5.218.0 measurement, 130,500 B budget) to 131,456 B (budget 135,400 B, the rule). The wiki registry data grew with the final-paper notes: Swine 8 topics and 64 sections, One Health 5 topics and 38 sections, Equine Medicine 2 new topics (equine-derm, equine-surgery-wound) with 163 sections written or rewritten; the wiki went from 235 topics and 1,897 sections on origin/main of 15 Nov to 249 and 2,099.",
         "js": {
-          "measured": 132091,
-          "budget": 136100
+          "measured": 123826,
+          "budget": 127600
         },
         "css": {
           "measured": 12076,
@@ -133,17 +134,18 @@
         }
       },
       "wikiArticle": {
-        "label": "VetWiki article (/wiki/com5/rabies), opened after the first load: the view and what an article loads with it (the adapter, the subject's text, the conflict note)",
+        "label": "VetWiki article (/wiki/com5/rabies), opened after the first load: the view and what an article loads with it (the adapter, the subject's text, the conflict note, the sources)",
         "entries": [
           "KnowledgeView",
           "src/lib/vetwiki/runtime-adapter.js",
           "src/lib/vetwiki/runtime-data/subject-com5.generated.js",
-          "src/components/ConflictNote.jsx"
+          "src/components/ConflictNote.jsx",
+          "src/components/WikiEvidence.jsx"
         ],
         "after": "firstLoad",
         "js": {
-          "measured": 176424,
-          "budget": 181800
+          "measured": 165242,
+          "budget": 170200
         },
         "css": {
           "measured": 12076,
@@ -157,22 +159,22 @@
     "projects": {
       "chromium-desktop": {
         "requests": {
-          "measured": 136,
-          "budget": 141
+          "measured": 135,
+          "budget": 140
         },
         "imageBytes": {
-          "measured": 1479720,
-          "budget": 1524200
+          "measured": 217458,
+          "budget": 224000
         }
       },
       "chromium-mobile": {
         "requests": {
-          "measured": 136,
-          "budget": 141
+          "measured": 133,
+          "budget": 137
         },
         "imageBytes": {
-          "measured": 1479720,
-          "budget": 1524200
+          "measured": 155740,
+          "budget": 160500
         }
       }
     }

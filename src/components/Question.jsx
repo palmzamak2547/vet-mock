@@ -1,5 +1,6 @@
 import { examScopeLabel } from '../lib/question-prediction.js';
 import { scopeOfQuestion } from '../lib/exam-scope.js';
+import { createPortal } from 'react-dom';
 import { Fragment, useRef, useState, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { subjectText, isAnswered, isCorrect, fillBlankReport, fillFilledCount, fillUnorderedGroups, fillBlankNumeric, fillBlankDecimal, fillFilled, tfcOutcome, TYPED_MAX_CHARS } from '../hooks/utils.js';
 import TfcControls, { tfcText } from './TfcControls.jsx';
@@ -21,8 +22,8 @@ import CaseSlot from './case/CaseSlot.jsx';
 import NavIcon from './NavIcon.jsx';
 import ZoomableImage from './ZoomableImage.jsx';
 import EvidenceSlot, { useEvidenceWarmup } from './EvidenceSlot.jsx';
+import AnswerDesk from './AnswerDesk.jsx';
 import VoiceInputButton from './VoiceInputButton.jsx';
-import HandwritingInput from './HandwritingInput.jsx';
 import { useRevealTiming, RevealTimingToggle, REVEAL_ROW, REVEAL_LABELS, WrittenReveal } from './AnswerReveal.jsx';
 import { unlockAudio } from '../lib/audio-unlock.js';
 import { canWarmQuestion, readAloud, primePlayer, reserveReadAloud } from '../lib/read-aloud-store.js';
@@ -96,7 +97,7 @@ const checkKeyOf = (sessionId, q) => `${sessionId || ''}|${q?.subject || '?'}:${
 /** Whether a fill-in or tfc item was checked in this attempt: the live tally counts a typed item only then. */
 export const typedChecked = (q, sessionId = null) => FILL_CHECKED.has(checkKeyOf(sessionId, q));
 
-export default function QuestionComponent({ promptRef, currentQ, currentAnswer, answerCurrent, isBookmarked, toggleBookmark, note, onNoteChange, showNote, setShowNote, revealAnswer, onOpenWiki, answerRun = 0, english = null, englishNote = null, ownerId = null, clock = null, timed = false, onTypedCheck = null, sessionId = null }) {
+export default function QuestionComponent({ promptRef, passageSlot = null, currentQ, currentAnswer, answerCurrent, isBookmarked, toggleBookmark, note, onNoteChange, showNote, setShowNote, revealAnswer, onOpenWiki, answerRun = 0, thaiNote = null, ownerId = null, clock = null, langToggle = null, timed = false, onTypedCheck = null, sessionId = null }) {
   // A verdict is fresh when this visit to the question began unanswered: the
   // student answered it just now. Coming back to a question answered earlier
   // shows its verdict again, but Mochi does not react and the phone stays
@@ -122,7 +123,10 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
     <ZoomableImage
       src={explainFigureSrc}
       alt={currentQ.explainImageAlt || `ภาพประกอบเฉลยข้อ ${currentQ?.id || ''}`.trim()}
-      maxHeight={320}
+      caption={currentQ.explainImageCaption}
+      credit={currentQ.explainImageCredit}
+      sourceUrl={currentQ.explainImageSourceUrl}
+      maxHeight={420}
     />
   ) : null;
   // The slide this answer rests on (docs/ANSWER-EVIDENCE.md). Its index and its
@@ -132,8 +136,9 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
   // The read-aloud (lib/read-aloud.js, loaded on the first tap) reads the
   // question, 'q', or its เหตุผล, 'explain'. Its state lives in a store small
   // enough to load with this card, so the buttons, the highlight and the bar
-  // render before the engine arrives. Job ids carry the question's id.
-  const jobPrefix = `${compoundId}:`;
+  // render before the engine arrives. Job ids carry the question's id, and its
+  // language: changing that stops the voice, which was saying the other words.
+  const jobPrefix = `${compoundId}:${currentQ?.original ? 'en:' : ''}`;
   const reading = useSyncExternalStore(readAloud.subscribe, () => {
     const s = readAloud.get();
     return s.job?.id.startsWith(jobPrefix) ? `${s.job.what}|${s.kind || ''}|${s.option}` : '';
@@ -196,11 +201,7 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
   const shownStem = displayStem(currentQ);
   const stemShortened = shownStem !== (currentQ?.q || '');
   // A long stem that ends on its question: the body above, the ask alone as the heading (rich-blocks.js splitStem).
-  const stemShown = english?.q || shownStem;
-  const stemSplit = useMemo(() => splitStem(stemShown), [stemShown]);
-  // Main's English version (5.223.0) shows instead of the Thai text; the voice still reads Thai.
-  const shownEnglishStem = Boolean(english?.q);
-  const shownEnglishOptions = Array.isArray(english?.options);
+  const stemSplit = useMemo(() => splitStem(shownStem), [shownStem]);
   // Likewise an explanation laid out as steps: the voice reads the paragraph it was written as.
   const saysParagraph = wholeExplain(currentQ) !== (currentQ?.explain || '');
   // What a job reads: options in the order the student sees them, so
@@ -218,11 +219,10 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
     // The element a piece is read from, for the phrase highlight. An option's row for its label too.
     // A stem read from `say`, or an explanation read from `explainSay`, is not the text on screen, so no
     // phrase is marked in it.
-    // The voice reads Thai: with the English stem or options on screen it marks no phrase in them.
     container: (kind, option = -1) => (kind === 'stem'
       // A fill-in stem holds its gap chips, so its text is not the text the voice reads.
-      ? (what === 'q' ? (saysTable || stemShortened || shownEnglishStem || fillParts ? null : stemRef.current) : (saysParagraph ? null : explainRef.current))
-      : (shownEnglishOptions ? null : stemRef.current?.closest('.vmx-question-card')?.querySelectorAll('.vmx-option')[option] || null)),
+      ? (what === 'q' ? (saysTable || stemShortened || fillParts ? null : stemRef.current) : (saysParagraph ? null : explainRef.current))
+      : stemRef.current?.closest('.vmx-question-card')?.querySelectorAll('.vmx-option')[option] || null),
     // The element kept above the bar while a piece is read: the table, while the voice says its numbers.
     block: (kind, option = -1) => (kind === 'stem' && what === 'q' && saysTable ? passageRef.current : null)
       || (kind === 'stem' ? (what === 'q' ? stemRef.current : explainRef.current)
@@ -296,17 +296,20 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
   // there from the panel's first paint, so nothing moves.
   const explainOn = readWhat === 'explain';
   const explainListen = currentQ?.explain ? (
-    <button
-      type="button"
-      aria-label={explainOn ? 'หยุดอ่านออกเสียง' : 'อ่านเหตุผลออกเสียง'}
-      aria-pressed={explainOn}
-      className={`vmx-listen-btn${explainOn ? ' is-on' : ''}`}
-      onClick={() => speak('explain')}
-      onPointerDown={preloadTts}
-      title={explainOn ? 'หยุดอ่าน' : 'อ่านออกเสียง'}
-    >
-      <span className="vmx-listen-dot"><NavIcon name={explainOn ? 'speaker-off' : 'speaker'} size={16} /></span>
-    </button>
+    <>
+      {thaiNote?.reason && <span className="vmx-thai-note">{thaiNote.reason}</span>}
+      <button
+        type="button"
+        aria-label={explainOn ? 'หยุดอ่านออกเสียง' : 'อ่านเหตุผลออกเสียง'}
+        aria-pressed={explainOn}
+        className={`vmx-listen-btn${explainOn ? ' is-on' : ''}`}
+        onClick={() => speak('explain')}
+        onPointerDown={preloadTts}
+        title={explainOn ? 'หยุดอ่าน' : 'อ่านออกเสียง'}
+      >
+        <span className="vmx-listen-dot"><NavIcon name={explainOn ? 'speaker-off' : 'speaker'} size={16} /></span>
+      </button>
+    </>
   ) : null;
   const explainNote = ttsNote?.what === 'explain' ? ttsNote.text : null;
 
@@ -348,7 +351,7 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
       const sent = await sendFeedback({
         type: 'content',
         subject: `แจ้งปัญหาข้อสอบ ${compoundId}`,
-        message: `${entry.reason}\n\nข้อ: ${compoundId}\nโจทย์: ${String(currentQ?.q || '').slice(0, 300)}`,
+        message: `${entry.reason}\n\nข้อ: ${compoundId}\nโจทย์: ${String((currentQ?.original || currentQ)?.q || '').slice(0, 300)}`,
       });
       if (!sent.ok) {
         console.warn('[flag] report not delivered:', sent.status, sent.reason);
@@ -375,8 +378,8 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
   // Passage panel (a case, or a reading passage) — handled by CasePane
   // (./case/CasePane.jsx). It owns its open state, the account's marks on the
   // case and the full-screen reading sheet.
-  // We just hold a ref so the mobile FAB can scroll the passage into
-  // view when the user taps "📄 Passage".
+  // We just hold a ref so the button in the action row can scroll the passage into
+  // view.
   const passageRef = useRef(null);
 
   // A written answer's เฉลย inside the session (AnswerReveal): when the
@@ -390,10 +393,10 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
   const writtenReveal = Boolean(revealAnswer) && (currentQ.type === 'short' || currentQ.type === 'essay');
   const writtenRevealBar = writtenReveal ? (
     <div className="vmx-written-reveal-bar">
-      <RevealTimingToggle mode={writtenTiming} onChange={setWrittenTiming} rowLabel={REVEAL_LABELS.writtenRow} endLabel={REVEAL_LABELS.end} />
       {writtenTiming === REVEAL_ROW && !writtenRevealed && (
-        <button type="button" className="vmx-written-reveal-btn" onClick={() => setWrittenRevealed(true)}>ดูเฉลยข้อนี้</button>
+        <button type="button" className="vmx-written-reveal-btn is-quiet" onClick={() => setWrittenRevealed(true)}>ดูเฉลยข้อนี้</button>
       )}
+      <RevealTimingToggle mode={writtenTiming} onChange={setWrittenTiming} rowLabel={REVEAL_LABELS.writtenRow} endLabel={REVEAL_LABELS.end} />
     </div>
   ) : null;
   // The caution chip: a key in dispute (severity major) and nothing else, with
@@ -463,8 +466,8 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
   // was typed for it. A stem whose gaps do not match its blanks keeps its
   // underscores and the fields are named by number alone.
   const fillParts = useMemo(
-    () => (fillCount ? fillStemParts(stemShown, fillCount) : null),
-    [stemShown, fillCount],
+    () => (fillCount ? fillStemParts(shownStem, fillCount) : null),
+    [shownStem, fillCount],
   );
   // Blanks that may swap places, group by group: a swap is marked right only inside its group.
   const fillGroups = useMemo(() => fillUnorderedGroups(currentQ).filter((g) => g.length > 1), [currentQ]);
@@ -548,11 +551,11 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
     essayWords > softMax ? 'var(--clr-gold-text)' :
     'var(--clr-sage-text)';
 
-  // FAB action — smooth scroll passage into view, and open it if the
+  // Smooth scroll passage into view, and open it if the
   // student had hidden it: a button that brings back a closed box brings back nothing.
   const [passageNudge, setPassageNudge] = useState(0);
-  // The way back to the passage shows only while the passage is off screen: floating over the
-  // table it names, it covered the table's last cells. (The bottom 140 px belong to the action row.)
+  // One button between the passage and its question: to the question while the passage is on screen, back to the
+  // passage once it is not. (The bottom 140 px belong to the action row, where the button stands.)
   const [passageInView, setPassageInView] = useState(true);
   const hasPassage = Boolean(currentQ.passage);
   useEffect(() => {
@@ -563,6 +566,7 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
     seen.observe(el);
     return () => seen.disconnect();
   }, [compoundId, hasPassage]);
+  const focusPrompt = () => promptRef?.current?.scrollIntoView({ behavior: motionIsReduced() ? 'auto' : 'smooth', block: 'start' });
   const focusPassage = () => {
     setPassageNudge((n) => n + 1);
     // CasePane opens in this same render (see its openSignal), so by the next frame the table is
@@ -581,8 +585,8 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
   // of layout. Below it, when a passage exists, the passage and the
   // question content split into a 2-column grid on wide screens (CSS
   // class `vmx-q-with-passage` does the responsive switch — see
-  // styles.js). On narrow screens they stack as before, plus a FAB
-  // appears for one-tap "back to passage" access.
+  // styles.js). On narrow screens they stack, and the action row has
+  // a button between the two.
   const passageBlock = currentQ.passage && (
     <div ref={passageRef} className={`vmx-q-passage-pane${saysTable && readWhat === 'q' && readKind === 'stem' ? ' is-reading' : ''}`}>
       <CaseSlot
@@ -593,7 +597,7 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
         questionKey={compoundId}
         defaultOpen={true}
         openSignal={passageNudge}
-        ask={stemSplit ? stemSplit.askText : stemShown}
+        ask={stemSplit ? stemSplit.askText : shownStem}
         stemBody={stemSplit ? stemSplit.bodyText : ''}
         figure={figureSrc ? { src: figureSrc, alt: figureAlt, caption: currentQ.imageCaption } : null}
         clock={clock}
@@ -625,7 +629,7 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
         </h2>
       ) : stemSplit ? (
         <SplitStem
-          text={stemShown}
+          text={shownStem}
           split={stemSplit}
           stemRef={stemRef}
           className={readWhat === 'q' && readKind === 'stem' ? 'is-reading' : ''}
@@ -633,16 +637,16 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
           ask={(content) => <h2 className="vmx-qtext">{content}</h2>}
         />
       ) : (
-        <h2 ref={stemRef} className={`vmx-qtext${readWhat === 'q' && readKind === 'stem' ? ' is-reading' : ''}`}><TermLinkedRichText text={stemShown} subject={currentQ.subject} /></h2>
+        <h2 ref={stemRef} className={`vmx-qtext${readWhat === 'q' && readKind === 'stem' ? ' is-reading' : ''}`}><TermLinkedRichText text={shownStem} subject={currentQ.subject} /></h2>
       )}
-      {englishNote && !english && <p className="vmx-en-missing">{englishNote}</p>}
 
       {showNote && (
         <div className="vmx-note-panel">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-            <div style={{ fontSize: 12, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-mono)' }}>NOTE</div>
+            <div className="vmx-note-name">โน้ตของฉัน</div>
             <VoiceInputButton
-              size={26}
+              key={compoundId}
+              className="vmx-mic"
               onAppend={(text) => {
                 const cur = note || '';
                 const sep = cur && !cur.endsWith(' ') && !cur.endsWith('\n') ? ' ' : '';
@@ -662,7 +666,6 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
             answerCurrent={answerCurrent}
             revealed={mcqRevealed}
             readingOption={readOption}
-            english={english}
           />
           {mcqRevealed && (
             <InstantFeedback
@@ -673,7 +676,7 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
               ok={mcqOk}
               run={answerRun}
               fresh={freshVerdict}
-              correctNode={Array.isArray(currentQ.options) && <RichText text={(english && english.options && english.options[currentQ.answer]) || currentQ.options[currentQ.answer]} />}
+              correctNode={Array.isArray(currentQ.options) && <RichText text={currentQ.options[currentQ.answer]} />}
               explain={currentQ.explain} listen={explainListen} listenNote={explainNote} explainRef={explainRef} reading={explainOn} onShown={warmExplain}
               figure={explainFigure}
               evidence={evidence}
@@ -891,41 +894,16 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
           keyword matching against q.keywords; user can also self-grade
           or self-grade in Review since open-text grading is fuzzy. */}
       {currentQ.type === 'short' && (
-        <div className="vmx-fill-row">
-          <div className="vmx-fill-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <label htmlFor={`vmx-short-${currentQ.subject}-${currentQ.id}`}>คำตอบของคุณ (พิมพ์ตอบสั้นๆ)</label>
-            <VoiceInputButton
-              size={28}
-              onAppend={(text) => {
-                const cur = typeof currentAnswer === 'string' ? currentAnswer : '';
-                const sep = cur && !cur.endsWith(' ') ? ' ' : '';
-                answerCurrent((cur + sep + text).slice(0, 1000));
-              }}
-            />
-          </div>
-          <textarea
-            id={`vmx-short-${currentQ.subject}-${currentQ.id}`}
-            className="vmx-fill-input"
-            value={typeof currentAnswer === 'string' ? currentAnswer : ''}
-            onChange={(e) => answerCurrent(e.target.value.slice(0, 1000))}
-            placeholder="เขียนคำตอบสั้น ๆ 1 ถึง 3 ประโยค หรือกดไมค์เพื่อพูด"
-            rows={3}
-            style={{ minHeight: 70, fontFamily: 'inherit', resize: 'vertical', width: '100%', boxSizing: 'border-box', padding: 10 }}
-            maxLength={1000}
-          />
-          <div style={{ marginTop: 4, fontSize: 14, color: 'var(--clr-ink-soft)', fontVariantNumeric: 'tabular-nums' }}>
-            {(typeof currentAnswer === 'string' ? currentAnswer.length : 0).toLocaleString('th-TH')} / 1,000 ตัวอักษร
-          </div>
-          {/* Optional third way in: handwriting, transcribed into the same
-              box so the student edits it before it is graded. */}
-          <HandwritingInput
+        <div>
+          <AnswerDesk
             key={compoundId}
-            maxChars={1000}
-            onText={(text) => {
-              const cur = typeof currentAnswer === 'string' ? currentAnswer : '';
-              const sep = cur && !cur.endsWith('\n') ? '\n' : '';
-              answerCurrent((cur + sep + text).slice(0, 1000));
-            }}
+            id={`vmx-short-${currentQ.subject}-${currentQ.id}`}
+            draftKey={compoundId}
+            value={typeof currentAnswer === 'string' ? currentAnswer : ''}
+            onChange={answerCurrent}
+            max={1000}
+            placeholder="ตอบสั้นๆ 1 ถึง 3 ประโยค"
+            count={`${(typeof currentAnswer === 'string' ? currentAnswer.length : 0).toLocaleString('th-TH')} / 1,000 ตัวอักษร`}
           />
           {writtenRevealBar}
           {writtenRevealPanel}
@@ -937,66 +915,29 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
           color (sage → gold → rose) so the user self-regulates length
           against the Final's penalty zones. */}
       {currentQ.type === 'essay' && (
-        <div style={{ marginTop: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
-            <div className="vmx-fill-label" style={{ marginBottom: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <label htmlFor={`vmx-essay-${currentQ.subject}-${currentQ.id}`}>Your summary</label>
-              <VoiceInputButton
-                size={28}
-                lang={(currentQ.passage_lang === 'en' || currentQ.lang === 'en') ? 'en-US' : 'th-TH'}
-                onAppend={(text) => {
-                  const cur = essayText || '';
-                  const sep = cur && !cur.endsWith(' ') ? ' ' : '';
-                  answerCurrent((cur + sep + text).slice(0, 5000));
-                }}
-              />
-            </div>
-            <div style={{ fontVariantNumeric: 'tabular-nums', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-              <strong style={{ color: essayTextColor }}>{essayWords}</strong>
-              <span> / target {target} words</span>
-              {essayWords > hardMax && <span style={{ color: 'var(--clr-rose-text)' }}>, −2 pts (เกิน {hardMax})</span>}
-              {essayWords > softMax && essayWords <= hardMax && <span style={{ color: 'var(--clr-gold-text)' }}>, −1 pt (เกิน {softMax})</span>}
-            </div>
-          </div>
-          <textarea
-            id={`vmx-essay-${currentQ.subject}-${currentQ.id}`}
-            value={essayText}
-            onChange={(e) => answerCurrent(e.target.value.slice(0, 5000))}
-            placeholder={`เขียน summary ~${target} คำ — ใช้ paraphrasing techniques (เปลี่ยน synonyms, structure, ฯลฯ), จับ main idea + key supporting details, ห้ามใส่ opinion`}
-            rows={12}
-            maxLength={5000}
-            style={{
-              width: '100%', boxSizing: 'border-box',
-              minHeight: 240, padding: 12, fontFamily: 'inherit', fontSize: 16, lineHeight: 1.6,
-              border: '1px solid var(--clr-border)', borderRadius: 10, background: 'var(--clr-bg)', color: 'var(--clr-ink)',
-              resize: 'vertical',
-            }}
-          />
-          <HandwritingInput
+        <div>
+          <AnswerDesk
             key={compoundId}
-            maxChars={5000}
-            onText={(text) => {
-              const cur = essayText || '';
-              const sep = cur && !cur.endsWith('\n') ? '\n' : '';
-              answerCurrent((cur + sep + text).slice(0, 5000));
-            }}
+            id={`vmx-essay-${currentQ.subject}-${currentQ.id}`}
+            draftKey={compoundId}
+            value={essayText}
+            onChange={answerCurrent}
+            max={5000}
+            tall
+            lang={(currentQ.passage_lang === 'en' || currentQ.lang === 'en') ? 'en-US' : 'th-TH'}
+            placeholder={`เขียนด้วยคำของตัวเอง ประมาณ ${target} คำ`}
+            count={(
+              <>
+                <strong style={{ color: essayTextColor }}>{essayWords}</strong> <span>{`จาก ${target} คำ`}</span>
+                {essayWords > softMax && <span style={{ color: essayTextColor }}>{essayWords > hardMax ? ' หัก 2 คะแนน' : ' หัก 1 คะแนน'}</span>}
+              </>
+            )}
           />
+          {/* Words so far against the paper's own limits, right under them. */}
+          <div className="vmx-essay-bar"><span style={{ transform: `scaleX(${Math.min(1, essayWords / hardMax)})`, background: essayBarColor }} /></div>
+          <p className="vmx-essay-rule">{`เกิน ${softMax} คำหัก 1 คะแนน เกิน ${hardMax} คำหัก 2 คะแนน`}</p>
           {writtenRevealBar}
           {writtenRevealPanel}
-          {/* Word-count bar (visual) */}
-          <div style={{ marginTop: 8, height: 4, background: 'var(--clr-surface-2)', borderRadius: 999, overflow: 'hidden' }}>
-            <div
-              style={{
-                height: '100%',
-                width: `${Math.min(100, (essayWords / hardMax) * 100)}%`,
-                background: essayBarColor,
-                transition: 'width 0.2s, background 0.2s',
-              }}
-            />
-          </div>
-          <div style={{ marginTop: 6, fontSize: 14, color: 'var(--clr-ink-soft)', lineHeight: 1.5 }}>
-            Target: <strong>{target}</strong> words, Soft cap: <strong>{softMax}</strong> (penalty −1), Hard cap: <strong>{hardMax}</strong> (penalty −2)
-          </div>
         </div>
       )}
 
@@ -1024,12 +965,13 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
             two to a 40px pitch, leaving the last three overlapping and out of
             line. Spacing now comes from `gap`, so size and spacing cannot
             disagree again. */}
+        {langToggle}
         <div className="vmx-q-toolbar">
           <button ref={bookmarkMotion} data-motion-feedback="bookmark" type="button" aria-label="บันทึกข้อนี้" aria-pressed={isBookmarked} className={`vmx-bookmark-btn ${isBookmarked ? 'active' : ''}`} onClick={() => { setBookmarkPresses((n) => n + 1); toggleBookmark(currentQ.id); }} title="บันทึกข้อนี้ (B)">
             <NavIcon name="star" size={18} filled={isBookmarked} />
           </button>
           <button type="button" aria-label="เปิดโน้ตของข้อนี้" aria-expanded={showNote} className={`vmx-note-btn ${note ? 'has-note' : ''}`} onClick={() => setShowNote(!showNote)} title="โน้ตของข้อนี้">
-            <NavIcon name="note" size={18} filled={Boolean(note)} />
+            <NavIcon name={note ? 'note-written' : 'note'} size={18} />
           </button>
           {/* Voice TTS — reads Q + options aloud (Web Speech API, no lib).
               Click again while speaking to stop. */}
@@ -1062,8 +1004,8 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
           <PinButton
             className="vmx-note-btn vmx-pin-btn"
             type="question"
-            payload={{ subject: currentQ?.subject, id: currentQ?.id, stem: (currentQ?.q || '').slice(0, 80) }}
-            label={(currentQ?.q || '').slice(0, 60)}
+            payload={{ subject: currentQ?.subject, id: currentQ?.id, stem: ((currentQ?.original || currentQ)?.q || '').slice(0, 80) }}
+            label={((currentQ?.original || currentQ)?.q || '').slice(0, 60)}
           />
         </div>
         {/* The type, subject, topic and paper as separate parts of one quiet
@@ -1109,7 +1051,7 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
             </span>
           )}
         </MetaLine>
-
+        {thaiNote?.card && <p className="vmx-thai-note">{thaiNote.card}</p>}
       </div>
       {ttsNote?.what === 'q' && <p className="vmx-tts-note" role="status">{ttsNote.text}</p>}
       <OptionalFeature label="เสียงอ่าน"><ReadAloudBar jobPrefix={jobPrefix} engine={engine} timed={timed} /></OptionalFeature>
@@ -1135,20 +1077,12 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
         <>{contentBlock}</>
       )}
 
-      {/* Mobile/tablet only — pinned bottom-right. CSS hides it on
-          desktop because the side-by-side grid already keeps the
-          passage in view. Tap → expand+scroll the passage block. */}
-      {currentQ.passage && !passageInView && (
-        <button
-          type="button"
-          className="vmx-passage-fab"
-          onClick={focusPassage}
-          aria-label={hasTable(currentQ.passage) ? 'กลับไปดูตาราง' : 'ดู passage'}
-          title={hasTable(currentQ.passage) ? 'กลับไปดูตาราง' : 'ดู passage'}
-        >
-          <NavIcon name="book" size={16} /> {hasTable(currentQ.passage) ? 'ดูตาราง' : 'Passage'}
+      {currentQ.passage && passageSlot && createPortal((
+        <button type="button" className="vmx-btn vmx-btn-ghost vmx-passage-jump" onClick={passageInView ? focusPrompt : focusPassage}>
+          <NavIcon name={passageInView ? 'down' : 'book'} size={18} />
+          <span>{passageInView ? 'ดูคำถาม' : hasTable(currentQ.passage) ? 'ดูตาราง' : 'ดูเนื้อเรื่อง'}</span>
         </button>
-      )}
+      ), passageSlot)}
     </div>
   );
 }
@@ -1158,7 +1092,7 @@ export default function QuestionComponent({ promptRef, currentQ, currentAnswer, 
 export { FlagChip };
 
 // ─── MCQ option renderer with stable per-Q shuffle ─────────────────
-function MCQOptions({ currentQ, currentAnswer, answerCurrent, revealed, readingOption = -1, english = null }) {
+function MCQOptions({ currentQ, currentAnswer, answerCurrent, revealed, readingOption = -1 }) {
   // Recompute permutation only when the question id changes — `useMemo`
   // keeps option order stable across re-renders triggered by note
   // typing, bookmark toggles, timer ticks, etc.
@@ -1167,7 +1101,7 @@ function MCQOptions({ currentQ, currentAnswer, answerCurrent, revealed, readingO
     [currentQ?.id, currentQ?.subject, currentQ?.options]
   );
   if (!displayOptions.length) {
-    return <div className="vmx-empty">ข้อนี้ไม่มี options — ข้อมูลผิดรูปแบบ</div>;
+    return <div className="vmx-empty">ข้อมูลของข้อนี้ไม่ครบ ไม่มีตัวเลือกให้ตอบ</div>;
   }
   // `currentAnswer` is the ORIGINAL index (the source-of-truth stored
   // in `answers[q.id]`). Map to display index for "selected" styling.
@@ -1184,9 +1118,6 @@ function MCQOptions({ currentQ, currentAnswer, answerCurrent, revealed, readingO
         const originalIdx = displayToOriginal[displayIdx];
         const isSelected = selectedDisplayIdx === displayIdx;
         const isAnswer = originalIdx === currentQ.answer;
-        // ฉบับ EN จับคู่กลับไปยังลำดับเดิมของคลัง (displayToOriginal) —
-        // สลับข้อความได้โดยคง chip และคำตอบที่ถูกเดิมทุกปุ่ม
-        const enText = english && Array.isArray(english.options) ? english.options[originalIdx] : undefined;
         let stateClass = '';
         let chip = String.fromCharCode(65 + displayIdx);
         if (locked) {
@@ -1214,7 +1145,7 @@ function MCQOptions({ currentQ, currentAnswer, answerCurrent, revealed, readingO
             <div className="vmx-option-indicator">
               <div className="vmx-option-letter">{chip}</div>
             </div>
-            <div className="vmx-option-text"><RichText text={enText || opt} /></div>
+            <div className="vmx-option-text"><RichText text={opt} /></div>
           </button>
         );
       })}

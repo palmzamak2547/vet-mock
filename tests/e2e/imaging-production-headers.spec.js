@@ -2,7 +2,7 @@
 // WebAssembly. `vite preview` sends no CSP, so every other spec ran without
 // the production policy, and on production those codecs were refused: a
 // JPEG 2000, JPEG-LS, HTJ2K or greyscale JPEG file opened to a black viewer
-// reading "? × ? pixels" (2026-09-25). This spec serves dist/ with the headers
+// (2026-09-25). This spec serves dist/ with the headers
 // vercel.json gives production and opens one file per codec.
 import { test, expect } from './fixtures.js';
 import { createRequire } from 'node:module';
@@ -74,7 +74,7 @@ async function encode(pkg, cls, pixels, size, setup) {
   return out;
 }
 
-// A distinct size per file, so each "N × N pixels" line names the file it decoded.
+// A distinct size per file, so each "N × N พิกเซล" line names the file it decoded.
 const CASES = [
   { name: 'explicit-le', size: 30, ts: '1.2.840.10008.1.2.1' },
   { name: 'jpeg-2000', size: 32, ts: '1.2.840.10008.1.2.4.90', codec: ['@cornerstonejs/codec-openjpeg/wasmjs', 'J2KEncoder'] },
@@ -86,7 +86,7 @@ const CASES = [
 test.describe('Practical Imaging under production headers', () => {
   let server;
   const files = [];
-  // JPEG XL: Cornerstone 4.22 has no decoder for it, so the pixel bytes never matter.
+  // JPEG XL: the decoder package has none for it, so the pixel bytes never matter.
   const unreadable = { name: 'jpeg-xl.dcm', mimeType: 'application/dicom', buffer: dicom('1.2.840.10008.1.2.4.110', 40, Uint8Array.from([1, 2, 3, 4]), true) };
   test.beforeAll(async () => {
     server = await serveDist();
@@ -118,7 +118,7 @@ test.describe('Practical Imaging under production headers', () => {
       if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
       return route.fulfill({ status: 200, contentType: 'application/json', headers, body: '[]' });
     });
-    const workerResponse = page.waitForResponse(/\/assets\/decodeImageFrameWorker-[^/]+\.js$/);
+    const workerResponse = page.waitForResponse(/\/assets\/film-worker-[^/]+\.js$/);
     await page.goto(`${server.origin}/#lab`, { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { level: 1, name: 'Practical Imaging Lab' })).toBeVisible();
 
@@ -129,23 +129,25 @@ test.describe('Practical Imaging under production headers', () => {
 
     const input = page.locator('input[type="file"][accept*="dcm"]');
     for (const pair of [files.slice(0, 2), files.slice(2, 4), files.slice(4)]) {
-      if (!(await input.count())) await page.getByRole('button', { name: '← Back to drop zone' }).click();
       await input.setInputFiles(pair.map(({ size, ...file }) => file));
-      for (const file of pair) {
-        await expect(page.getByText(`${file.size} × ${file.size} pixels`), `${file.name} should decode`).toBeVisible({ timeout: 30_000 });
+      const desk = page.getByRole('dialog');
+      for (const [i, file] of pair.entries()) {
+        if (i) await desk.getByRole('button', { name: 'ฟิล์ม 2', exact: true }).click();
+        await expect(desk.getByText(`${file.size} × ${file.size} พิกเซล`), `${file.name} should decode`).toBeVisible({ timeout: 30_000 });
       }
+      await expect(desk.locator('canvas[data-ready]')).toHaveCount(pair.length);
+      await desk.getByRole('button', { name: 'ปิดฟิล์ม' }).click();
+      await expect(desk).toHaveCount(0);
     }
     const worker = await workerResponse;
     expect(worker.headers()['content-security-policy'], 'vercel.json must give the decode worker its own policy')
       .toMatch(/script-src 'self' 'wasm-unsafe-eval'/);
     expect(pageErrors).toEqual([]);
 
-    // A load that yields no image must say so, not sit "ready" over a black
-    // canvas. (Cornerstone leaves its own rejection unhandled, hence no page
-    // error check after this point.)
-    await page.getByRole('button', { name: '← Back to drop zone' }).click();
+    // A file that gives no picture must say so, not sit "ready" over a black canvas.
     await input.setInputFiles(unreadable);
     await expect(page.getByText('อ่านภาพในไฟล์นี้ไม่ได้')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText('? × ? pixels')).toHaveCount(0);
+    await expect(page.locator('canvas[data-ready]')).toHaveCount(0);
+    expect(pageErrors).toEqual([]);
   });
 });

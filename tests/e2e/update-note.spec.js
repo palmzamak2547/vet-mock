@@ -56,7 +56,8 @@ test('the update chip names what changed instead of saying the system updated', 
   await expect(label).toHaveText(truncateThai(entry.headline, 30));
   // No count: the chip says there is news, the note says what.
   await expect(chip.locator('.vmx-vitals-row-meta')).toHaveText('ใหม่');
-  await expect(chip).not.toContainText('รายการ');
+  // (A headline may hold the word itself, as "หน้ารายการอ่าน" does: what may not stand there is a number of them.)
+  await expect(chip).not.toContainText(/\d\s*รายการ/);
 });
 
 test('the chip appears on one Home visit a day, and the next day again while the news is unread', async ({ page }) => {

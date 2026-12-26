@@ -308,3 +308,33 @@ test('keyboard focus on the placeholder row moves to the real row when the setti
   await expect(themePanel(page).locator('.vmx-motion-settings-body')).toHaveCount(1);
   await expect(themePanel(page).locator('.vmx-theme-motion-settings summary')).toBeFocused();
 });
+
+// The row of today's question waits for the year's questions, and everything under it moved down 72 px when they
+// came, on every visit. The row holds its place from the first screen on.
+test("the row of today's question holds its place while the year's questions are on their way", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('vmx-selected-year', '5');
+    localStorage.setItem('vmx-selected-phase', JSON.stringify('1-mid'));
+    localStorage.setItem('vmx-seen-landing', '1');
+    localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+  });
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  await page.route(/\/assets\/data-q-[^/]+\.js$/, async (route) => { await held; await route.continue(); });
+  try {
+    // Not the load event: WebKit counts the held files in it.
+    await page.goto('/app', { waitUntil: 'commit' });
+    const main = page.locator('#main');
+    const today = main.getByRole('button', { name: /^ข้อวันนี้/ });
+    // What stands under the goals: the row's place first, then the row itself.
+    const row = main.locator('.vmx-home-extras + div');
+    await expect(row).toBeAttached();
+    const height = async () => Math.round((await row.boundingBox())?.height ?? 0);
+    const kept = await height();
+    await expect(today).toHaveCount(0);
+    release();
+    await expect(today).toBeVisible();
+    expect(await row.textContent()).toMatch(/^ข้อวันนี้/);
+    expect(await height()).toBe(kept);
+  } finally { release(); }
+});

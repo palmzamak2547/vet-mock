@@ -2,7 +2,7 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 96px; }
 body {
   margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--ink);
-  font: 400 16px/1.65 var(--sans);
+  font: 400 16px/1.65 var(--sans); text-wrap-style: pretty;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
   /* Inter's tailed l and single-storey a; no faux bold or slant, which Thai cannot take. */
   font-feature-settings: "cv05", "cv11"; font-variant-numeric: tabular-nums; font-synthesis: none;
@@ -61,13 +61,12 @@ h1:focus, h1:focus-visible { outline: none; }
    ::after: the link's own box, taller or wider to 44 px and never smaller (so a link that is
    already 44 px or more is unchanged), and the neighbours' rows are spaced to keep clear. */
 @media (pointer: coarse) {
-  .text-link, .crumbs a, .map-name, .mrow-name, .drow-name, .dhero-exam-link, .alm-subj sup a { position: relative; }
-  .text-link::after, .crumbs a::after, .map-name::after, .mrow-name::after, .drow-name::after, .dhero-exam-link::after, .alm-subj sup a::after {
+  .text-link, .crumbs a, .map-name, .mrow-name, .drow-name, .dhero-exam-link, .bk-no, .alm-subj sup a { position: relative; }
+  .text-link::after, .crumbs a::after, .map-name::after, .mrow-name::after, .drow-name::after, .dhero-exam-link::after, .bk-no::after, .alm-subj sup a::after {
     content: ""; position: absolute; inset: min(0px, calc((100% - var(--touch)) / 2));
   }
-  /* Signed-in controls: comment and chat actions grow to the touch height; the profile
+  /* Signed-in controls: comment and chat actions grow in community.css; the profile
      swatches (28px) and animals (38px) get gaps that make each one's pitch 44px. */
-  .act { min-height: var(--touch); }
   .pform-tone { margin: 8px; }
   .pform-row { gap: 6px; }
 }

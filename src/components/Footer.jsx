@@ -22,8 +22,11 @@ import { FamilyLinks } from '../lib/family/FamilyMenu.jsx';
 
 export default function Footer({ setView }) {
   const handleNav = (targetView) => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    if (setView) setView(targetView);
+    // Another page opens at its top by itself. Scrolled first, this one jumped to its top while the next loaded,
+    // and Back could no longer find the place the link was tapped at.
+    const here = window.location.pathname;
+    setView?.(targetView);
+    if (window.location.pathname === here) window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   return (

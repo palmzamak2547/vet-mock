@@ -60,6 +60,9 @@ const NOT_HASHED = {
   imageSourceUrl: `where the figure came from; ${SHOWN}`,
   explainImage: `the figure under the explanation; ${SHOWN}`,
   explainImageAlt: `that figure's description; ${SHOWN}`,
+  explainImageCaption: `that figure's caption; ${SHOWN}`,
+  explainImageCredit: `that figure's credit line; ${SHOWN}`,
+  explainImageSourceUrl: `where that figure came from; ${SHOWN}`,
   noShuffle: 'keeps the options in their written order. Display only: the answer is an index into the canonical options, which are hashed. A parked set keeps its own.',
   // Written questions.
   model_answer: WRITTEN, rubric: WRITTEN, target_words: WRITTEN, soft_max_words: WRITTEN, hard_max_words: WRITTEN,

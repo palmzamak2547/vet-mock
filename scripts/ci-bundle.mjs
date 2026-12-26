@@ -74,7 +74,10 @@ export function pack(dist, archive, publicDir = path.join(ROOT, 'public')) {
 export function unpack(archive, dist, publicDir = path.join(ROOT, 'public')) {
   fs.rmSync(dist, { recursive: true, force: true });
   fs.cpSync(publicDir, dist, { recursive: true });
-  tar(['-xzf', path.resolve(archive), '-C', path.resolve(dist)]);
+  // -m: the files are as new as this moment. Kept at the bundle job's clock, a checkout made a few seconds after
+  // that build reads as newer than it, and the contrast audit refuses it as stale: main's `build` failed on that
+  // on 23 Dec 2026, with the runners queued, and the commit was not promoted.
+  tar(['-xzmf', path.resolve(archive), '-C', path.resolve(dist)]);
   const manifestFile = path.join(dist, MANIFEST);
   const { files } = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
   fs.rmSync(manifestFile);
@@ -121,8 +124,8 @@ if (isMain) {
     const r = unpack(a, b);
     console.log(`unpacked ${b}: ${r.total} files, every hash as built, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   } else if (command === 'fetch' && a && b) {
+    await writeChangelogModules(); // first: it writes into src/, and the bundle may not be older than src/
     const r = await fetchBundle(a, b);
-    await writeChangelogModules();
     console.log(`fetched ${a} into ${b}: ${r.total} files, every hash as built, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   } else {
     console.error('usage: ci-bundle.mjs pack <dist> <file.tgz> | unpack <file.tgz> <dist> | fetch <artifact> <dist>');

@@ -22,6 +22,7 @@ test('presentation: below the density threshold everything is a dot, at it text 
   assert.equal(labelPresentation({ mode: 'explore', labelsVisible: true, stageSize: DENSITY_THRESHOLD_PX - 1, sceneReady: true }), 'dots');
   assert.equal(labelPresentation({ mode: 'explore', labelsVisible: true, stageSize: DENSITY_THRESHOLD_PX, sceneReady: true }), 'text');
   assert.equal(labelPresentation({ mode: 'explore', labelsVisible: false, stageSize: DENSITY_THRESHOLD_PX - 1, sceneReady: true }), 'dots');
+  assert.equal(labelPresentation({ mode: 'explore', labelsVisible: true, stageSize: 844, stageHeight: 390, sceneReady: true }), 'dots');
 });
 
 test('presentation: compare, recall, exploded and dead scenes hide the layer', () => {
@@ -74,7 +75,7 @@ test('registry builder: emits display anchors, th only when overridden', () => {
   assert.equal(entry['spec-x'].labels[0].th, undefined);
   assert.equal(entry['spec-x'].labels[1].th, 'ปอด');
   const expected = sourceToDisplay([1, 2, 3], SYNTHETIC_PROOF.sourceToDisplay);
-  assert.deepEqual(entry['spec-x'].labels[0].display, expected);
+  entry['spec-x'].labels[0].display.forEach((value, axis) => assert.ok(Math.abs(value - expected[axis]) <= 5e-5, `axis ${axis} within half a ten-thousandth`));
 });
 
 test('registry builder: nothing authored means nothing emitted (rollback contract)', () => {

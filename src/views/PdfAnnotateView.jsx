@@ -5,28 +5,31 @@
 // Three states:
 //   empty   — drag-drop zone + file input + recent-PDFs list
 //   loading — spinner while pdfjs parses the upload + renders p.1
-//   viewing — page canvas + transparent draw overlay + thumb sidebar
+//   viewing — a column of pages, each a picture with its ink over it, and the list of pages
 //
 // Strokes save per-page into IndexedDB (debounced 500 ms, flushed on the way
 // out) keyed by SHA-256(file bytes) — see lib/pdf-annotations.js. PDF bytes
 // are NEVER stored; an uploaded file must be re-picked to resume, while a
 // library document reopens from the shelf.
 //
-// The page raster and the ink live on two stacked canvases. The page is
-// rendered at 2x DPR and cached as an ImageBitmap so flipping back is free;
-// the ink layer asks for `desynchronized` so a stylus draws with the least
-// latency the browser will give.
+// What a hand does is split by the element it lands on:
+//   lib/reader/stage.js         moves and sizes the column as one layer
+//   lib/reader/hand.js          tells one finger from two, a pen, a wheel, a resting palm
+//   lib/reader/raster-queue.js  draws the pages, nearest first, and stands still while a hand moves
+//   components/PdfPage.jsx      one page: its picture and its ink
+//   lib/ink/engine.js, lib/ink/live-pen.js   a stroke, from the pointer to the page
 //
 // Input is Pointer Events throughout, which is what makes one code path work
 // for finger, mouse, Apple Pencil, S Pen and Surface Pen: pressure comes from
 // `e.pressure`, every sample between frames from `getCoalescedEvents()`, palm
 // rejection from `pointerType`, and the eraser barrel from the button bits.
-// `touch-action: none` keeps the page from scrolling under a stroke, so
-// two-finger pinch is handled here rather than by the browser.
+// A document opens to be read: one finger scrolls it, by the browser's own
+// momentum. With a tool picked, one finger writes and two move the page.
 // ============================================================
 
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
-import { loadPdfjs } from '../lib/load-pdfjs.js';
+import { flushSync } from 'react-dom';
+import { bootPdfjs, loadPdfjs } from '../lib/load-pdfjs.js';
 import BackBar from '../components/BackBar.jsx';
 import MotionLoader from '../components/MotionLoader.jsx';
 import { MotionEnter } from '../components/MotionFeedback.jsx';
@@ -36,10 +39,16 @@ import { APP_NAMES, externalUrl, inAppBrowser } from '../lib/inapp.js';
 import { readerUrl } from '../lib/view-route.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
 import PdfThumbnailSidebar from '../components/PdfThumbnailSidebar.jsx';
-import NavIcon from '../components/NavIcon.jsx';
+import OpeningPage from '../components/OpeningPage.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import PdfPage from '../components/PdfPage.jsx';
-import { drawStroke, applyBrush, resetBrush, widthAt, redrawInk, paintLiveHighlighter, releaseHighlighterCopy, inkDpr } from '../lib/ink.js';
+import { drawStroke, redrawInk, inkScaleOf, markInk, paintLiveHighlighter, releaseHighlighterCopy, swipeIsLaid, inkDpr } from '../lib/ink.js';
+import { createLivePen } from '../lib/ink/live-pen.js';
 import { createInkEngine, coalescedSamples, pushRedo, strokesUnder } from '../lib/ink/engine.js';
+import { createStage, ZOOM_MAX } from '../lib/reader/stage.js';
+import { bindHand } from '../lib/reader/hand.js';
+import { createRasterQueue } from '../lib/reader/raster-queue.js';
+import { motionIsReduced } from '../lib/motion-preferences.js';
 import {
   hashFile,
   loadAnnotations as loadOwnedAnnotations,
@@ -63,11 +72,12 @@ import TapeLayer from '../components/TapeLayer.jsx';
 import { TAPE_COLORS, isTape, makeTape } from '../lib/tape.js';
 import TextNoteEditor from '../components/TextNoteEditor.jsx';
 import { makeTextNote, textNoteAt } from '../lib/textnote.js';
+import '../styles-pdf-ink.css';
 import NotebookShelf, { NOT_SAVED } from '../components/NotebookShelf.jsx';
 import { reportFailure } from '../lib/report-failure.js';
 import { buildNotebookPdf, notebookKey, updateNotebook, NOTEBOOK_MAX_PAGES } from '../lib/notebook.js';
 import { selectStrokes, boundsOf, transformStroke } from '../lib/lasso.js';
-import { RangedPdfSource, rangeableLength, RANGE_CHUNK } from '../lib/pdf-range-source.js';
+import { RangedPdfSource, RANGE_CHUNK } from '../lib/pdf-range-source.js';
 
 const PEN_COLORS = [
   { id: 'red',  rgb: '#c0392b', name: 'แดง' },
@@ -82,28 +92,21 @@ const HL_COLORS = [
   { id: 'green',  rgb: '#8fd694', name: 'เขียว' },
   { id: 'pink',   rgb: '#f5a3c7', name: 'ชมพู' },
 ];
-const ZOOM_STEPS = [1, 1.25, 1.5, 2, 2.5, 3];
-
-// iPadOS Safari has reported a desktop "Macintosh" user agent since iPadOS 13,
-// so sniffing the UA for "iPad" finds nothing. A Mac has no touch points; an
-// iPad reports five.
-const isIOS = () => typeof navigator !== 'undefined'
-  && /iPad|iPhone|iPod/.test(navigator.userAgent)
-  || (typeof navigator !== 'undefined'
-      && navigator.platform === 'MacIntel'
-      && (navigator.maxTouchPoints || 0) > 1);
-
-// WebKit on iOS kills a tab that uses too much memory WITHOUT an error, an
-// unload event, or anything JavaScript can catch — it simply reloads. The
-// rendered-page cache is the largest thing this view holds, so it is budgeted
-// in megapixels rather than in pages: three A4 pages at 2x DPR and 300% zoom
-// would be roughly 130 MB of bitmaps, which is exactly the kind of number that
-// makes an iPad drop the tab mid-annotation.
-const CACHE_BUDGET_MP = () => (isIOS() ? 24 : 64);
+// Where the buttons and the keyboard stop. Fingers and a trackpad go anywhere between the first and the last.
+const ZOOM_STEPS = [1, 1.25, 1.5, 2, 2.5, 3, 4, ZOOM_MAX];
+/** The dark edge beside a page, at 100%. */
+const EDGE = 8;
+/** On a phone the list of pages lies over the page (styles-pdf-ink.css). */
+const pagesAreADrawer = () => Boolean(globalThis.matchMedia?.('(max-width: 640px), (max-height: 500px)').matches);
+const WRITE_HINT_KEY = 'vmx-pdf-two-finger-hint';
 
 const SIZE_WARN_MB = 30;
 const SIZE_HARD_MB = 60;
 const AUTOSAVE_MS = 500;
+/** How long a document that is ready waits for the account's copy of its strokes. */
+const ACCOUNT_WAIT_MS = 300;
+const LATE = Symbol('late');
+const FIRST_PAGE_MS = 20_000;
 
 export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = null, onOpenLibrary = null, ownerId = null, exitLabel = 'กลับคลังเอกสาร' }) {
   // These closures retain the owner across async saves and unmount cleanup.
@@ -130,7 +133,8 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   const [pageCount, setPageCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [strokesByPage, setStrokesByPage] = useState({}); // { [pageNum]: Stroke[] }
-  const [tool, setTool] = useState('pen'); // 'pen' | 'highlighter' | 'eraser'
+  // 'read' is the hand: nothing is drawn, a finger or the mouse moves the page.
+  const [tool, setTool] = useState('read'); // 'read' | 'pen' | 'highlighter' | 'eraser' | 'lasso' | 'text' | 'tape'
   const [color, setColor] = useState('red');
   const [hlColor, setHlColor] = useState('yellow');
   // A colour the palette does not carry, chosen with the system picker. Kept
@@ -149,6 +153,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   const [size, setSize] = useState(3);
   const [loading, setLoading] = useState(false);
   const [loadingMsg, setLoadingMsg] = useState('');
+  const [openingAt, setOpeningAt] = useState(null);   // the page the document will open at, known before its file is here
   const [downloadProgress, setDownloadProgress] = useState(null);
   const [error, setError] = useState(null);
   // A shelf deck named only by the reader's address, once its row is found:
@@ -157,7 +162,8 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   const [toast, setToast] = useState(null);
   const [dragging, setDragging] = useState(false);
   const [recent, setRecent] = useState([]);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  // On a phone the list of pages lies over the page, so it opens when it is asked for (the page counter).
+  const [sidebarOpen, setSidebarOpen] = useState(() => !pagesAreADrawer());
   // Fit-to-width is the wrong size for writing. At 100% a lecture slide's
   // body text is ~11 px tall on a laptop and handwriting on top of it is
   // illegible; every serious annotation app zooms, so this one does too.
@@ -222,7 +228,6 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   // does not repaint it stroke by stroke (lib/ink.js paintLiveHighlighter).
   // Let go of wherever a stroke ends.
   const hlCopyRef = useRef({});
-  const renderTaskRef = useRef(null);
   useEffect(() => {
     try {
       if (customPen) localStorage.setItem('vmx-pdf-custom-pen', customPen);
@@ -237,12 +242,30 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   // A live-sync ping that arrived while the pen was down; honoured on lift.
   const pendingPullRef = useRef(false);
   const currentStrokesRef = useRef([]); // live mirror for autosave
-  // Rendered-page cache. Re-rasterising a page the reader just looked at is
-  // pure waste — flipping back and forth through a deck was paying the full
-  // render every time. Capped at 3 because one 2x-DPR A4 bitmap is ~15 MB of
-  // GPU memory and a phone will not forgive a dozen of them.
-  const pageCacheRef = useRef(new Map()); // `${hash}:${page}@${scale}x${dpr}` -> ImageBitmap
-  const prerenderRef = useRef(null);
+  // The small picture each page leaves behind (components/PdfPage.jsx), by page number.
+  const smallRef = useRef(new Map());
+  // Pages wait in one line to be drawn, and the column is moved and sized by
+  // hand as one layer. Both live as long as the reader.
+  const stageElRef = useRef(null);
+  const zoomRef = useRef(1);
+  zoomRef.current = zoom;
+  const motionRef = useRef(null);
+  if (!motionRef.current) {
+    const queue = createRasterQueue();
+    motionRef.current = {
+      queue,
+      pen: createLivePen(),
+      stage: createStage({
+        frame: () => wrapperRef.current,
+        stage: () => stageElRef.current,
+        zoom: () => zoomRef.current,
+        setZoom: (z) => flushSync(() => setZoom(z)),
+        busy: (on) => queue.hold(on, 'hand'),
+        still: motionIsReduced,
+      }),
+    };
+  }
+  const { queue, stage, pen } = motionRef.current;
   // The page a stroke is being drawn ON, which is NOT necessarily the page
   // the toolbar calls current: `currentPage` follows the reader's eye down
   // the column, and a slow stroke near a page boundary would otherwise be
@@ -250,9 +273,10 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   // still down.
   const drawPageRef = useRef(1);
   const [sawDoubleTap, setSawDoubleTap] = useState(false);
-  // What to come back to when the eraser is toggled off.
+  // What to come back to when the eraser is toggled off, or a pen touches a page that is only being read.
   const lastPenToolRef = useRef('pen');
-  const footRef = useRef(null);
+  // The hand was picked by someone who has a pen: the pen moves the page too, until a tool is picked.
+  const [handForPen, setHandForPen] = useState(false);
   const rootRef = useRef(null);
   const fullscreen = useFullscreen(rootRef);
   // The flush lives inside an effect (it needs the listeners' lifetime) but
@@ -279,8 +303,12 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   const pendingAbortRef = useRef(null);
   // The ranged source of the document on screen (lib/pdf-range-source.js).
   const rangedRef = useRef(null);
+  const foldInRef = useRef(null);
   // False while a ranged document's download still runs behind page one.
   const [fileWhole, setFileWhole] = useState(true);
+  // False until a document that is read piece by piece has shown the page it
+  // opens at: until then no other page may ask for its own part of the file.
+  const [firstUp, setFirstUp] = useState(true);
   const [exporting, setExporting] = useState(null); // null | {done,total}
   // Page text, extracted once per document and reused for every later search.
   // `pending` is the extraction still running, so a second query joins it.
@@ -412,6 +440,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       // The source is published with the document it belongs to, never ahead
       // of it: an export reads sourceRef, and it must be the file on screen.
       sourceRef.current = { kind: 'file', file };
+      if (latestRef.current.fileHash !== hash) setTool('read');
       setPdfDoc(doc);
       setFileHash(hash);
       setFileName(file.name);
@@ -462,19 +491,21 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   // learn which strokes belong to it.
   //
   // Linearized PDFs and the VCA archive copies are handed to pdf.js as a URL
-  // and read by HTTP range. Everything else starts one whole download, and
-  // when the server can answer byte ranges, page one is drawn from the bytes
-  // that have arrived plus a few ranges (lib/pdf-range-source.js) while the
-  // rest comes in behind it. Without ranges it is the old whole download.
+  // and read by HTTP range. Everything else is asked for by range as well: the
+  // two ends of the file, then the few places the page it opens at names, and
+  // the whole file only once that page is drawn (lib/pdf-range-source.js). A
+  // server that answers no ranges sends it whole, as before.
   const ingestRemote = useCallback(async (asked) => {
     if (!asked?.url && !asked?.resolve && !asked?.bytes && !asked?.fromUrl) return;
     const gen = supersedeOpen();
     const current = () => gen === loadGenRef.current;
     let doc = asked;
+    let reader = null;
     setError(null);
     setDownloadProgress(null);
     setLoading(true);
     setLoadingMsg('กำลังเปิดเอกสาร…');
+    setOpeningAt(null);
     try {
       // Named only by the reader's address (a reload, Forward, a link from
       // VetMock AI): the catalog row first, then the shelf's own payload.
@@ -504,31 +535,50 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       // does not allow fetching blob: and should not need to.
       // The document request does not wait for the reader's own code: the
       // download starts the moment the link is in, and pdf.js joins it.
-      const pdfjsReady = loadPdfjs();
-      pdfjsReady.catch(() => {});
+      reader = bootPdfjs();
+      // library_docs.sha256_16 is NOT NULL, so this normally comes straight
+      // from the catalog. The slug fallback exists only so a malformed row
+      // degrades to "annotations scoped to this document" rather than
+      // scattering strokes across a fresh key on every open — deriving it
+      // from bytes here would mean downloading the whole file to name it,
+      // which is exactly what streaming avoids.
+      const hash = doc.sha256 || (doc.slug ? `slug:${doc.slug}` : null);
+      if (!hash) throw new Error('เอกสารนี้ไม่มีรหัสอ้างอิง');
+      // The student's strokes are known by that name too, so they are asked
+      // for beside the file. Asked for after it, page one waited for them.
+      const ink = (async () => {
+        const local = await loadAnnotations(hash);
+        if (current()) setOpeningAt(doc.page || Number(local?.lastPage) || 1);
+        // Bring in whatever this account already holds for the document. Merging
+        // is a union, so a device that has been offline contributes rather than
+        // overwrites; signed out this returns the local record untouched.
+        return { local, account: pullAndMerge(hash, local).catch(() => local), legacy: Boolean(await loadLegacyAnnotations(hash, ownerId)) };
+      })();
+      ink.catch(() => {});
       const url = doc.bytes ? null : doc.url ? doc.url : await doc.resolve();
       if (!current()) return;
       const stream = !doc.bytes && !!(doc.linearized || doc.rangeSupported);
       let task;
       let ranged = null;
       if (stream) {
-        const pdfjs = await pdfjsReady;
+        const pdfjs = await reader.ready;
         if (!current()) return;
-        task = pdfjs.getDocument({ url, rangeChunkSize: doc.rangeSupported ? 262144 : 65536,
+        task = reader.open(pdfjs, { url, rangeChunkSize: doc.rangeSupported ? 262144 : 65536,
           ...(doc.rangeSupported ? { disableAutoFetch: true, disableStream: true } : {}) });
       } else if (doc.bytes) {
-        const pdfjs = await pdfjsReady;
+        const pdfjs = await reader.ready;
         if (!current()) return;
-        task = pdfjs.getDocument({ data: new Uint8Array(doc.bytes) });
+        task = reader.open(pdfjs, { data: new Uint8Array(doc.bytes) });
       } else {
         // Back, or another document, while this downloads: stop it rather than
         // pull the whole file over mobile data and assemble it in memory for
         // nobody. The abort lands in the catch below as a withdrawn open.
         const download = new AbortController();
         pendingAbortRef.current = download;
-        const res = await fetch(url, { signal: download.signal });
+        const source = new RangedPdfSource({ url, size: doc.size, aborter: download });
+        const res = await source.open(); // null: it is read by range
         if (!current()) return;
-        if (!res.ok) {
+        if (res && !res.ok) {
           // The worker answers an offline request for a document that was
           // never opened on this device with a 503 whose body says so. Turning
           // that into "HTTP 503" made the catch below tell an offline student
@@ -537,15 +587,15 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
           if (res.status === 503 && (body.error === 'offline_not_cached' || body.error === 'Offline')) {
             throw new Error('ออฟไลน์อยู่ และยังไม่เคยเปิดไฟล์นี้ในเครื่อง จึงเปิดไม่ได้ตอนนี้');
           }
+          if (res.status === 403) doc.forget?.(); // a link the server no longer takes
           throw new Error(`HTTP ${res.status}`);
         }
-        const length = rangeableLength(res);
-        const pdfjs = await pdfjsReady;
+        const pdfjs = await reader.ready;
         if (!current()) { download.abort(); return; }
-        if (length) {
-          ranged = new RangedPdfSource({ url, response: res, length });
-          task = pdfjs.getDocument({
-            range: ranged.attach(new pdfjs.PDFDataRangeTransport(length, null, false, null)),
+        if (!res) {
+          ranged = source;
+          task = reader.open(pdfjs, {
+            range: ranged.attach(new pdfjs.PDFDataRangeTransport(ranged.length, null, false, null)),
             rangeChunkSize: RANGE_CHUNK,
           });
           // The download broke and ranges cannot finish it: before page one the
@@ -559,13 +609,10 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
             if (current()) setFileWhole(true);
           }, () => {});
         } else {
-          // Read the body as a stream so the wait can be counted out loud.
-          // Exactly one document in the shelf of 1,383 is linearized, so this
-          // branch IS the reader: everyone waits for the whole file before page
-          // one can paint, and half the shelf is over 5 MB. A spinner that says
-          // nothing for fifteen seconds is indistinguishable from a hang — and
-          // a student who cannot tell the difference reloads, which starts the
-          // download again from zero.
+          // Read the body as a stream so the wait can be counted out loud: a
+          // spinner that says nothing for fifteen seconds is indistinguishable
+          // from a hang, and a student who cannot tell the difference reloads,
+          // which starts the download again from zero.
           // Progress from a withdrawn open must not write over the newer one's.
           const buf = await readWithProgress(res,
             (msg) => { if (current()) setLoadingMsg(msg); },
@@ -574,16 +621,18 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
           // worker may still be writing to its cache.
           if (pendingAbortRef.current === download) pendingAbortRef.current = null;
           if (!current()) return;
-          task = pdfjs.getDocument({ data: buf });
+          task = reader.open(pdfjs, { data: buf });
         }
       }
       pendingTaskRef.current = task;
-      setLoadingMsg('กำลังแกะ PDF…');
+      setLoadingMsg(ranged ? 'กำลังเปิดเอกสาร…' : 'กำลังแกะ PDF…');
       setDownloadProgress(null);
       if (stream || ranged) {
         let lastProgressAt = 0;
         task.onProgress = ({ loaded, total }) => {
-          if (!current()) return;
+          // Page one waits for a twentieth of the file, so "3% of 15 MB" would
+          // name a wait that is not there. Counted only once the whole is asked for.
+          if (!current() || (ranged && !ranged.running)) return;
           const now = Date.now();
           if (now - lastProgressAt < 250) return;
           lastProgressAt = now;
@@ -599,20 +648,16 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       const superseded = () => { if (current()) return false; pdf.destroy?.().catch(() => {}); return true; };
       if (superseded()) return;
       setDownloadProgress(null);
-      // library_docs.sha256_16 is NOT NULL, so this normally comes straight
-      // from the catalog. The slug fallback exists only so a malformed row
-      // degrades to "annotations scoped to this document" rather than
-      // scattering strokes across a fresh key on every open — deriving it
-      // from bytes here would mean downloading the whole file to name it,
-      // which is exactly what streaming avoids.
-      const hash = doc.sha256 || (doc.slug ? `slug:${doc.slug}` : null);
-      if (!hash) throw new Error('เอกสารนี้ไม่มีรหัสอ้างอิง');
-      const local = await loadAnnotations(hash);
-      // Bring in whatever this account already holds for the document. Merging
-      // is a union, so a device that has been offline contributes rather than
-      // overwrites; signed out this returns the local record untouched.
-      const existing = await pullAndMerge(hash, local);
-      const legacy = Boolean(await loadLegacyAnnotations(hash, ownerId));
+      const { local, account, legacy } = await ink;
+      // The account's copy had the whole of the opening to arrive. One that is
+      // still out (a weak signal, a session being renewed) is folded in when it
+      // comes, as a stroke from another device is.
+      const existing = await Promise.race([account, new Promise((r) => { setTimeout(r, ACCOUNT_WAIT_MS, LATE); })])
+        .then((got) => {
+          if (got !== LATE) return got;
+          account.then((late) => { if (current()) foldInRef.current?.(hash, late); }).catch(() => {});
+          return local;
+        });
       if (superseded()) return;
       setLegacyAvailable(legacy);
       const restoredStrokes = existing?.strokesByPage || {};
@@ -632,6 +677,9 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       else sourceRef.current = { kind: 'url', url, resolve: typeof doc.resolve === 'function' ? doc.resolve : null, ready: ranged?.done || null };
       rangedRef.current = ranged;
       setFileWhole(!ranged || ranged.complete);
+      setFirstUp(!ranged && !stream);
+      // A document opens to be read, a notebook to be written in. The same one again keeps the tool in hand.
+      if (latestRef.current.fileHash !== hash) setTool(doc.notebook ? 'pen' : 'read');
       setPdfDoc(pdf);
       setFileHash(hash);
       setFileName(doc.fileName || 'document.pdf');
@@ -672,6 +720,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       // 'ลิงก์อาจหมดอายุ' as the cause for every failure, expiry or not.
       setError(thaiError(e, 'เปิดเอกสารจากคลังไม่สำเร็จ ลองกดลองเปิดอีกครั้ง'));
     } finally {
+      reader?.drop(); // its worker, when no document took it
       if (current()) {
         setLoading(false);
         setLoadingMsg('');
@@ -726,6 +775,8 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   // reader's zoom. Measured from the frame rather than the window because the
   // thumbnail rail takes a slice of it.
   const [fitScale, setFitScale] = useState(1);
+  const [firstSize, setFirstSize] = useState(null); // page 1 in points: what a page not measured yet most likely is
+  const fitScaleRef = useRef(1);
   useLayoutEffect(() => {
     if (!pdfDoc) return undefined;
     let cancelled = false;
@@ -736,9 +787,17 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
         const page = await pdfDoc.getPage(1);
         if (cancelled) return;
         const natural = page.getViewport({ scale: 1 });
-        const avail = Math.max(160, wrap.clientWidth - 24);
-        const fit = Math.min(2, Math.max(0.4, avail / natural.width));
-        setFitScale((prev) => (Math.abs(prev - fit) < 0.001 ? prev : fit));
+        setFirstSize((was) => (was?.w === natural.width && was?.h === natural.height ? was : { w: natural.width, h: natural.height }));
+        // No lower bound on the fit itself: a 960 pt slide needs 0.35 on a phone, and the 0.4 that stood
+        // here left its right edge outside the frame at "100%".
+        const avail = Math.max(160, wrap.clientWidth - 2 * EDGE);
+        const fit = Math.min(2, avail / natural.width);
+        if (Math.abs(fitScaleRef.current - fit) < 0.001) return;
+        stage.rest();
+        // A turned phone or the thumbnail rail resizes every page: what is being read stays where it is.
+        if (wrap.scrollTop > 0 && !zoomAnchorRef.current && !resumeTo.current) captureAnchor();
+        fitScaleRef.current = fit;
+        setFitScale(fit);
       } catch { /* the column falls back to its default scale */ }
     };
     measure();
@@ -764,7 +823,9 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
-        if (Date.now() < suppressScrollSync.current) return;
+        // Before the deck stands at the page it opens at, the top of the column is not what is read: the
+        // counter said 1 for a moment, and a turn of the page then went to 2.
+        if (resumeTo.current || Date.now() < suppressScrollSync.current || zoomAnchorRef.current?.landing) return;
         const mid = wrap.scrollTop + wrap.clientHeight * 0.35;
         let best = 1;
         for (const el of wrap.querySelectorAll('[data-page]')) {
@@ -787,10 +848,27 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
     if (!wrap) return;
     const target = wrap.querySelector(`[data-page="${n}"]`);
     if (!target) return;
+    // The page asked for last is the one that counts, over the one the document opens at and a zoom being held.
+    resumeTo.current = 0;
+    stage.rest();
+    holdingRef.current?.();
+    zoomAnchorRef.current = null;
+    const unsized = wrap.querySelector('[data-page]:not([data-sized])');
+    if (unsized && Number(unsized.dataset.page) < n) { landOn(n); return; }
     suppressScrollSync.current = Date.now() + (behavior === 'smooth' ? 700 : 120);
     setCurrentPage(n);
     wrap.scrollTo({ top: Math.max(0, target.offsetTop - 8), behavior });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Every page above still stands at a placeholder's height until pdf.js has measured it, so a place in pixels
+  // is a different page a moment later: a link to page 40 opened page 122 on a phone. The page itself is held at
+  // the top until those above it have their size, or until the reader moves.
+  function landOn(n) {
+    setCurrentPage(n);
+    zoomAnchorRef.current = { landing: true, page: n, ax: wrapperRef.current.clientWidth / 2, ay: 8, fx: 0.5, fy: 0, until: performance.now() + 20_000 };
+    holdAnchor();
+  }
 
   // Opening a document lands on the page that was last read. Waits for that
   // page to exist in the column, because the row cannot be scrolled to before
@@ -798,13 +876,14 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   const resumeTo = useRef(0);
   useEffect(() => {
     if (!pdfDoc || !resumeTo.current) return undefined;
-    const want = resumeTo.current;
     let tries = 0;
     const t = setInterval(() => {
+      const want = resumeTo.current;
+      if (!want) { clearInterval(t); return; } // the reader has turned to a page already
       tries += 1;
       const wrap = wrapperRef.current;
       if (wrap?.querySelector(`[data-page="${want}"]`)) {
-        goToPage(want, 'auto');
+        landOn(want);
         resumeTo.current = 0;
         clearInterval(t);
       } else if (tries > 40) {
@@ -813,41 +892,33 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       }
     }, 50);
     return () => clearInterval(t);
-  }, [pdfDoc, goToPage]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pdfDoc]);
+  // Another document, or the reader closed: nothing is held any more.
+  useLayoutEffect(() => () => {
+    holdingRef.current?.();
+    zoomAnchorRef.current = null;
+    stage.drop();
+  }, [pdfDoc, stage]);
 
-  // ── Page raster cache ──────────────────────────────────────
-  function cachedMegapixels() {
-    let mp = 0;
-    for (const bmp of pageCacheRef.current.values()) {
-      mp += ((bmp?.width || 0) * (bmp?.height || 0)) / 1e6;
-    }
-    return mp;
-  }
+  // A page that never says it is up must not hold the others for good.
+  useEffect(() => {
+    if (firstUp || !pdfDoc) return undefined;
+    const t = setTimeout(setFirstUp, FIRST_PAGE_MS, true);
+    return () => clearTimeout(t);
+  }, [firstUp, pdfDoc]);
 
-  const getCachedPage = useCallback((key) => pageCacheRef.current.get(key) || null, []);
-
-  const cachePage = useCallback((key, canvas) => {
-    // A page has been drawn: a ranged document stops asking for byte ranges
-    // and leaves every later page to the download behind it.
+  // A page has its picture. A ranged document stops asking for byte ranges and
+  // leaves every later page to the download behind it; and ink that was being
+  // drawn while the page changed its size is put back under the pen.
+  const pageDrawn = useCallback((n) => {
     rangedRef.current?.settle();
-    if (typeof createImageBitmap !== 'function') return;
-    const budget = CACHE_BUDGET_MP();
-    // A single page can exceed the whole budget at high zoom on a small
-    // device. Caching it would evict everything and still not fit, so don't.
-    if ((canvas.width * canvas.height) / 1e6 > budget) return;
-    createImageBitmap(canvas).then((bmp) => {
-      const c = pageCacheRef.current;
-      if (c.has(key)) { bmp.close?.(); return; }
-      c.set(key, bmp);
-      // Evict in insertion order — the oldest entry is the page furthest
-      // behind the reader. close() actually frees it; dropping the reference
-      // alone leaves the bitmap alive until the collector gets to it.
-      while (c.size > 1 && (c.size > 3 || cachedMegapixels() > budget)) {
-        const oldest = c.keys().next().value;
-        c.get(oldest)?.close?.();
-        c.delete(oldest);
-      }
-    }).catch(() => { /* cache is an optimisation, never a requirement */ });
+    setFirstUp(true);
+    const live = drawingRef.current;
+    if (!live?.on || !live.stroke || drawPageRef.current !== n) return;
+    const c = overlayFor(n);
+    if (c?.width) showLive(c, live.stroke);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ── Overlay drawing helpers ────────────────────────────────
@@ -865,14 +936,25 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
     return overlaysRef.current.get(pageNum)?.current || null;
   }
 
-  function inkCtxFor(pageNum) {
-    const c = overlayFor(pageNum);
-    return c ? c.getContext('2d', { desynchronized: true }) : null;
+  // A stroke is about to start: its page's canvas gets its pixels if it had
+  // none, and no page is drawn on the main thread until it ends.
+  function openInk(stroke) {
+    queue.hold(true, 'ink');
+    overlaysRef.current.get(drawPageRef.current)?.open?.();
+    // A pen's first dot is there when it lands. A finger may be the first of two.
+    const c = overlayFor(drawPageRef.current);
+    if (stroke?.pressure && c?.width) showLive(c, stroke);
   }
 
   function redrawOverlay(strokes, pageNum = drawPageRef.current) {
     const c = overlayFor(pageNum);
-    if (c && c.width) redrawInk(c, strokes, inkDpr() * pageScale);
+    if (c && c.width) redrawInk(c, strokes, inkScale(c));
+  }
+
+  // Device pixels per point of the page on this canvas. The canvas knows: right after a zoom it still
+  // stands at the size it had.
+  function inkScale(c) {
+    return inkScaleOf(c, inkDpr() * pageScale);
   }
 
   // ── Pointer handlers (annotation overlay) ─────────────────
@@ -900,8 +982,13 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   async function pullLatest() {
     const l = latestRef.current;
     if (!l.fileHash) return;
-    const merged = await pullAndMerge(l.fileHash, peekAnnotations(l.fileHash));
-    if (!merged) return;
+    foldIn(l.fileHash, await pullAndMerge(l.fileHash, peekAnnotations(l.fileHash)));
+  }
+
+  function foldIn(hash, merged) {
+    const l = latestRef.current;
+    if (!merged || l.fileHash !== hash) return;
+    if (drawingRef.current?.on) { pendingPullRef.current = true; return; }
     const live = mergeRecords(merged, {
       hash: l.fileHash,
       fileName: l.fileName,
@@ -919,6 +1006,8 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
     // server they were never there. Re-arm it with the merged record.
     if (saveTimerRef.current) scheduleSave(live.strokesByPage || {}, live.deleted || []);
   }
+
+  foldInRef.current = foldIn;
 
   // Live cross-device sync: the server says this document's row changed (the
   // student's other iPad, their laptop) and this device folds it in as it
@@ -962,7 +1051,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
     const aspect = rect.width / Math.max(1, rect.height);
     // The eraser's visual radius in normalised units, plus a small grace so a
     // hairline stroke is still catchable.
-    const reach = ((size * 4 * inkDpr() * pageScale) / 2) / Math.max(1, c.height) + 0.004;
+    const reach = ((size * 4 * pageScale) / 2) / Math.max(1, rect.height) + 0.004;
     setStrokesByPage((prev) => {
       const list = prev[page] || [];
       // A pixel-eraser stroke is a hole, not ink. Deleting one un-erases:
@@ -999,8 +1088,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       // storage, sync, undo and export need to know nothing about shapes.
       cur.stroke.points = shape.points;
       redrawOverlay(currentStrokesRef.current, page);
-      const ctx = inkCtxFor(page);
-      if (ctx) drawStroke(ctx, cur.stroke, c.width, c.height, inkDpr() * pageScale);
+      showLive(c, cur.stroke);
       // The snap is the one thing this view does that nothing else can see:
       // it happens mid-stroke, so it is not in storage yet, and it leaves no
       // DOM. Announce it the way the rest of the app announces state changes.
@@ -1028,37 +1116,45 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   // so its getters and callbacks see that render's state.
   function inkHost() {
     return {
-      get penOnly() { return penOnly; },
+      // Reading, a finger and the mouse move the page and a pen writes: the same rule as pen only.
+      get penOnly() { return penOnly || tool === 'read'; },
       get sawPen() { return sawPen; },
-      get zoom() { return zoom; },
-      get tool() { return tool; },
+      get tool() { return tool === 'read' ? lastPenToolRef.current : tool; },
       get eraserMode() { return eraserMode; },
       get size() { return size; },
       beforeDown: (e) => inkBeforeDown(e),
       onPenSeen: () => inkPenSeen(),
-      scroller: () => scroller(),
+      // A finger scrolls the frame by itself, with its own momentum.
+      scroller: (e) => (e?.pointerType === 'touch' && e.isTrusted !== false ? null : scroller()),
       toStored: (e, pressure) => pointFromEvent(e, pressure),
       newId: () => newStrokeId(),
       colorFor: (t) => resolveToolColor(t),
       startTool: (t, e) => inkStartTool(t, e),
       moveTool: (ref, e) => inkMoveTool(ref, e),
       endTool: (ref) => inkEndTool(ref),
+      started: (stroke) => openInk(stroke),
       eraseAt: (e) => eraseAt(e),
       hoverRing: (x, y) => hoverRing(x, y),
       surface: () => inkSurface(),
-      grow: (stroke, added, surface) => inkGrow(stroke, added, surface),
+      grow: (stroke, added, surface, ahead) => inkGrow(stroke, surface, ahead),
       commit: (stroke) => inkCommit(stroke),
       discardLive: () => inkDiscardLive(),
-      onUp: () => clearTimeout(holdTimerRef.current),
+      onUp: (e) => inkUp(e),
       onStrokeEnd: () => releaseHighlighterCopy(hlCopyRef.current),
       afterStroke: () => maybePullAfterStroke(),
       onDoubleTap: () => inkDoubleTap(),
-      pinchTo: (want, x, y) => inkPinchTo(want, x, y),
+      pinchDown: (two) => stage.down(two, 'pointer'),
+      pinchMove: (two) => stage.move(two, 'pointer'),
+      pinchUp: () => stage.lift(0, 'pointer'),
     };
   }
 
   function inkBeforeDown(e) {
     if (!pdfDoc) return false;
+    // A hand resting beside the pen, and a pen that was given the hand tool, are for the frame alone.
+    if (handRef.current?.ignores(e) || (e.pointerType === 'pen' && tool === 'read' && handForPen)) return false;
+    if (stage.gliding || !stage.source) stage.rest();
+    if (e.pointerType === 'pen' && tool === 'read') setTool(lastPenToolRef.current);
     const onPage = Number(e.currentTarget?.dataset?.page || e.currentTarget?.parentElement?.dataset?.page || 0);
     if (onPage) {
       // currentStrokesRef means "the committed strokes of the page under the
@@ -1095,7 +1191,8 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   // Text, tape and lasso are this reader's own tools on the shared loop.
   function inkStartTool(usedTool, e) {
     if (usedTool === 'text') {
-      openTextAt(drawPageRef.current, pointFromEvent(e).slice(0, 2), e.currentTarget);
+      // Opened when the tap ends, so a finger that goes on to scroll leaves no box behind.
+      drawingRef.current = { on: true, pointerId: e.pointerId, text: true, page: drawPageRef.current, at: pointFromEvent(e).slice(0, 2), canvas: e.currentTarget };
       return true;
     }
     if (usedTool === 'tape') {
@@ -1116,6 +1213,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   }
 
   function inkMoveTool(ref, e) {
+    if (ref.text) return true;
     if (ref.tape) {
       ref.end = pointFromEvent(e).slice(0, 2);
       if (!lassoFrameRef.current) {
@@ -1145,6 +1243,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   }
 
   function inkEndTool(ref) {
+    if (ref.text) { openTextAt(ref.page, ref.at, ref.canvas); return true; }
     if (ref.tape) {
       cancelAnimationFrame(lassoFrameRef.current);
       lassoFrameRef.current = 0;
@@ -1176,66 +1275,34 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
 
   function inkSurface() {
     const c = overlayFor(drawPageRef.current);
-    if (!c) return null;
-    const ctx = inkCtxFor(drawPageRef.current);
-    if (!ctx) return null;
-    return { c, ctx };
+    return c?.width ? c : null;
   }
 
-  function inkGrow(stroke, added, { c, ctx }) {
-    const dpr = inkDpr();
+  function inkGrow(stroke, c, ahead) {
     scheduleShapeSnap();
+    showLive(c, stroke, ahead.map((p) => pointFromEvent(p)));
+  }
 
-    if (stroke.mode === 'highlighter') {
-      // Cannot extend a translucent stroke in place; lay the live one as a
-      // single path over the page's settled strokes. Those are painted once
-      // per swipe and copied, not re-stroked on every movement: on a page full
-      // of handwriting that repaint is what made the highlighter trail.
-      paintLiveHighlighter(c, currentStrokesRef.current, stroke, dpr * pageScale, hlCopyRef.current);
-      return;
-    }
-
-    // Repaint only the tail the new samples changed, so extending a long
-    // stroke stays as cheap as starting a short one.
-    const n = stroke.points.length;
-    const from = Math.max(1, n - added);
-    applyBrush(ctx, stroke);
-    let px = stroke.points[from - 1][0] * c.width;
-    let py = stroke.points[from - 1][1] * c.height;
-    for (let i = from; i < n; i++) {
-      const x = stroke.points[i][0] * c.width;
-      const y = stroke.points[i][1] * c.height;
-      ctx.lineWidth = widthAt(stroke, stroke.points[i], dpr * pageScale);
-      ctx.beginPath();
-      ctx.moveTo(px, py);
-      ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2);
-      ctx.lineTo(x, y);
-      ctx.stroke();
-      px = x; py = y;
-    }
-    resetBrush(ctx);
+  // The line in the hand. A pen's grows piece by piece. A translucent one cannot: it is laid as a single path over
+  // the page's settled ink, which is painted once per swipe and copied, so a full page does not make it trail.
+  function showLive(c, stroke, ahead) {
+    if (stroke.mode === 'highlighter') paintLiveHighlighter(c, currentStrokesRef.current, stroke, inkScale(c), hlCopyRef.current);
+    else pen.grow(c, stroke, inkScale(c), ahead);
   }
 
   function inkCommit(stroke) {
-    // A tap never reaches onPointerMove, which is the only thing that paints a
-    // stroke as it is made — so a single-point stroke went into the record and
-    // never appeared until something else forced a redraw (a page flip, an
-    // undo, a zoom). Pre-existing; the dot is drawn here instead.
-    if (stroke.points.length < 2) {
-      const c = overlayFor(drawPageRef.current);
-      const ctx = c && inkCtxFor(drawPageRef.current);
-      if (ctx) drawStroke(ctx, stroke, c.width, c.height, inkDpr() * pageScale);
-    }
+    const page = drawPageRef.current;
+    const c = overlayFor(page);
+    // The page takes the line's end. A highlighter is on it whole: every movement lays all of it, as one path.
+    const whole = !!c && (stroke.mode === 'highlighter' ? swipeIsLaid(c, stroke, hlCopyRef.current) : pen.finish(c, stroke, inkScale(c)));
     setStrokesByPage((prev) => {
-      const page = drawPageRef.current;
       lastStrokePageRef.current = page;
       const pageList = [...(prev[page] || []), stroke];
       const next = { ...prev, [page]: pageList };
       currentStrokesRef.current = pageList;
-      // A finished highlighter stroke is repainted from scratch: drawn
-      // incrementally its own overlaps multiply into a dark smear, drawn once
-      // it is the flat wash a highlighter actually makes.
-      if (stroke.mode === 'highlighter') redrawOverlay(pageList, drawPageRef.current);
+      // The line is on the page already, as it was made: nothing is drawn again when the pen lifts.
+      if (whole) markInk(c, pageList);
+      else redrawOverlay(pageList, page);
       scheduleSave(next);
       return next;
     });
@@ -1244,9 +1311,20 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
     maybePullAfterStroke();
   }
 
+  function inkUp(e) {
+    clearTimeout(holdTimerRef.current);
+    queue.hold(false, 'ink');
+    // The finger went on to scroll: its tap was never a place for a text.
+    if (e?.type === 'pointercancel' && drawingRef.current.text) drawingRef.current = { on: false, points: [] };
+  }
+
   // The pinch threw the live stroke away: repaint the page without it.
   function inkDiscardLive() {
     clearTimeout(holdTimerRef.current);
+    queue.hold(false, 'ink');
+    pen.drop();
+    setLassoLoop(null);
+    setTapeDraft(null);
     releaseHighlighterCopy(hlCopyRef.current);
     redrawOverlay(currentStrokesRef.current, drawPageRef.current);
   }
@@ -1256,6 +1334,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   // nib tapping the glass twice toggles the eraser instead, and the two dots
   // the taps left are taken back.
   function inkDoubleTap() {
+    pen.drop();
     releaseHighlighterCopy(hlCopyRef.current);
     setStrokesByPage((prev) => {
       const list = prev[drawPageRef.current] || [];
@@ -1274,15 +1353,6 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       setSawDoubleTap(true);
       showToast('เคาะปลายปากกาสองทีเพื่อสลับยางลบ (Apple Pencil ไม่ส่งการเคาะที่ตัวปากกามาให้เว็บ)', 5000);
     }
-  }
-
-  // Snap to the same fixed steps the buttons use, so a pinch and a tap can
-  // never leave the page at two slightly different scales — and so the
-  // rendered-page cache keeps hitting.
-  function inkPinchTo(want, x, y) {
-    const nearest = ZOOM_STEPS.reduce((best, v) =>
-      (Math.abs(v - want) < Math.abs(best - want) ? v : best), ZOOM_STEPS[0]);
-    setZoomAt(nearest, x, y);
   }
 
   // ── Autosave (debounced) ───────────────────────────────────
@@ -1494,7 +1564,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       } else if (mod && e.key === '-') {
         e.preventDefault(); zoomOut();
       } else if (mod && e.key === '0') {
-        e.preventDefault(); setZoom(1);
+        e.preventDefault(); setZoomAt(1);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -1731,6 +1801,23 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
     setPeeled(peeledCount === tapeCount ? new Set() : new Set(allTapeIds));
   }
 
+  // Said once per device, the first time a tool is picked for a finger: from here one finger writes.
+  function sayTwoFingers() {
+    if (penOnly || !window.matchMedia?.('(pointer: coarse)').matches) return;
+    try {
+      if (localStorage.getItem(WRITE_HINT_KEY)) return;
+      localStorage.setItem(WRITE_HINT_KEY, '1');
+    } catch { return; }
+    showToast('นิ้วเดียวเขียน สองนิ้วเลื่อนและซูม กดรูปมือเพื่อกลับไปอ่าน', 5000);
+  }
+
+  // A touch on the page puts away what lies over it.
+  function closePanes() {
+    if (optionsOpen) setOptionsOpen(false);
+    if (menuOpen) setMenuOpen(false);
+    if (sidebarOpen && pagesAreADrawer()) setSidebarOpen(false);
+  }
+
   function pickTool(next) {
     // Tapping the tool already in hand opens its options — the way every
     // notes app does it, and the eraser's only door (it has no swatch).
@@ -1740,6 +1827,9 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       return;
     }
     setTool(next);
+    if (next === 'read') setHandForPen(sawPen);
+    else if (next !== 'eraser') lastPenToolRef.current = ['pen', 'highlighter'].includes(next) ? next : lastPenToolRef.current;
+    if (next !== 'read' && next !== 'text') sayTwoFingers();
     if (next !== 'lasso') { setSelection(null); setLassoLoop(null); }
     if (next !== 'tape') setTapeDraft(null);
     setOptionsOpen(false);
@@ -1813,28 +1903,27 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
     const el = hoverRingRef.current;
     if (!el) return;
     if (x == null) { el.style.display = 'none'; return; }
-    const d = Math.max(8, size * (tool === 'highlighter' ? 4.5 : tool === 'eraser' ? 4 : 1) * zoom);
-    const col = tool === 'eraser' ? '#ffffff' : resolveToolColor(tool);
+    if (tool === 'read' && handForPen) { el.style.display = 'none'; return; }
+    const nib = tool === 'read' ? lastPenToolRef.current : tool;
+    const d = Math.max(8, size * (nib === 'highlighter' ? 4.5 : nib === 'eraser' ? 4 : 1) * pageScale);
+    const col = nib === 'eraser' ? '#ffffff' : resolveToolColor(nib);
     el.style.display = 'block';
     el.style.left = x + 'px';
     el.style.top = y + 'px';
     el.style.width = d + 'px';
     el.style.height = d + 'px';
-    el.style.borderRadius = tool === 'highlighter' ? '3px' : '50%';
+    el.style.borderRadius = nib === 'highlighter' ? '3px' : '50%';
     el.style.borderColor = col;
   }
 
   // ── Zoom ───────────────────────────────────────────────────
-  // Fixed steps rather than a free slider: every step is a scale the page
-  // cache can hold and reuse, and a student pressing + wants a predictable
-  // jump, not a value they have to hunt for.
-  // Zoom keeps the point under the anchor fixed. Without this, scaling happens
-  // about the canvas origin and whatever the reader was looking at slides off
-  // screen — which at 300% means hunting for the paragraph you were annotating.
-  //
-  // Captured BEFORE the state change as a fraction of the content, then
-  // restored after the canvas has been resized (see the render effect).
+  // Sizing the pages by hand, wheel or button is lib/reader/stage.js: it holds
+  // the point under the fingers through the zoom. What is held here is the
+  // place on the page when the pages change size for another reason: a turned
+  // phone, the thumbnail rail, or the pages above the one a document opens at
+  // getting their own size.
   const zoomAnchorRef = useRef(null);
+  const holdingRef = useRef(null); // ends the hold under way
 
   // The frame is the scroller now, but a layout where it is not (a very short
   // window, an older cached build) must still zoom sensibly rather than
@@ -1873,38 +1962,29 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       page: Number(best.row.dataset.page),
       fx: (px - best.b.left) / Math.max(1, best.b.width),
       fy: (py - best.b.top) / Math.max(1, best.b.height),
-      // A safety bound, NOT the normal exit. The loop below finishes when the
-      // page says it has re-rasterised at the new scale; a stopwatch here made
-      // zoom lose the reader's place on exactly the slow devices the anchor
-      // exists for (measured: the row still grew 250px at t=644ms).
-      until: performance.now() + 5000,
-      start: performance.now(),
+      until: performance.now() + 5000, // a safety bound, not the normal exit
     };
   }
 
+  // A jump to one zoom keeps the point under the pointer, or the middle of the frame, where it is.
   function setZoomAt(next, clientX, clientY) {
-    setZoom((z) => {
-      const v = typeof next === 'function' ? next(z) : next;
-      if (v === z) return z;
-      captureAnchor(clientX, clientY);
-      return v;
-    });
+    if (next !== zoomRef.current) stage.to(next, clientX, clientY);
   }
 
-  // Restores the anchor after a zoom. Measured in client space and applied as
+  // Restores the anchor after the pages changed size. Measured in client space and applied as
   // a DELTA each frame — wherever the row currently is versus wherever the
   // anchor says it should be — which is immune to padding, borders and
   // whatever else sits between the frame's scroll origin and the row. The
-  // loop runs until the row's height has been stable for a few frames (all
-  // rows have adopted the new scale) or 450ms, whichever comes first.
-  useLayoutEffect(() => {
+  // loop runs until the row's height and place have been stable for a few frames.
+  // A landing (landOn, above) also waits for every page before it to have its own size.
+  function holdAnchor() {
     const a = zoomAnchorRef.current;
     const wrap = wrapperRef.current;
+    holdingRef.current?.();
     if (!a || !wrap) return undefined;
     let raf = 0;
     let lastH = -1;
     let stable = 0;
-    let sawRender = false;
     // Holding the reader's place must never fight the reader. Any real input
     // ends the restore immediately — they have taken over.
     let done = false;
@@ -1916,18 +1996,14 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       if (row) {
         const rw = wrap.getBoundingClientRect();
         const rb = row.getBoundingClientRect();
+        const from = wrap.scrollTop;
         wrap.scrollTop += (rb.top + a.fy * rb.height) - (rw.top + a.ay);
         wrap.scrollLeft += (rb.left + a.fx * rb.width) - (rw.left + a.ax);
-        stable = Math.abs(rb.height - lastH) < 0.5 ? stable + 1 : 0;
+        const unsized = a.landing ? wrap.querySelector('[data-page]:not([data-sized])') : null;
+        const above = unsized && Number(unsized.dataset.page) < a.page;
+        stable = !above && Math.abs(rb.height - lastH) < 0.5 && Math.abs(wrap.scrollTop - from) < 1 ? stable + 1 : 0;
         lastH = rb.height;
-        if (row.getAttribute('data-render-state') !== 'ready') sawRender = true;
-        // Done when the page itself says it has finished re-rasterising and
-        // has held its height for a few frames. The elapsed check only covers
-        // a zoom that triggers no re-render at all, where the anchor is
-        // already correct and there is nothing to wait for.
-        settled = row.getAttribute('data-render-state') === 'ready'
-          && stable >= 3
-          && (sawRender || performance.now() - a.start > 600);
+        settled = stable >= 3;
       }
       if (!settled && performance.now() < a.until) {
         raf = requestAnimationFrame(place);
@@ -1935,28 +2011,29 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
         zoomAnchorRef.current = null;
       }
     };
-    // A trackpad pinch is a stream of ctrl/meta wheel events; each one is a
-    // zoom step, not the user scrolling away, so it must not drop the anchor.
-    const stopUnlessZoom = (e) => { if (e.ctrlKey || e.metaKey) return; stop(e); };
     const opts = { passive: true };
-    wrap.addEventListener('wheel', stopUnlessZoom, opts);
+    wrap.addEventListener('wheel', stop, opts);
     wrap.addEventListener('pointerdown', stop, opts);
     window.addEventListener('keydown', stop, opts);
-    place();
-    return () => {
+    const end = () => {
+      if (holdingRef.current === end) holdingRef.current = null;
       cancelAnimationFrame(raf);
-      wrap.removeEventListener('wheel', stopUnlessZoom, opts);
+      wrap.removeEventListener('wheel', stop, opts);
       wrap.removeEventListener('pointerdown', stop, opts);
       window.removeEventListener('keydown', stop, opts);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [zoom]);
-
-  function zoomIn(e) {
-    setZoomAt((z) => ZOOM_STEPS.find((v) => v > z + 0.001) ?? z, e?.clientX, e?.clientY);
+    holdingRef.current = end;
+    place();
+    return end;
   }
-  function zoomOut(e) {
-    setZoomAt((z) => [...ZOOM_STEPS].reverse().find((v) => v < z - 0.001) ?? z, e?.clientX, e?.clientY);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(holdAnchor, [fitScale]);
+
+  function zoomIn() {
+    setZoomAt(ZOOM_STEPS.find((v) => v > zoomRef.current + 0.001) ?? zoomRef.current);
+  }
+  function zoomOut() {
+    setZoomAt([...ZOOM_STEPS].reverse().find((v) => v < zoomRef.current - 0.001) ?? zoomRef.current);
   }
   const canRedo = redoStack.length > 0 && redoStack[redoStack.length - 1].page === currentPage;
   // Stable identities through a ref trampoline: the handler functions close
@@ -1970,7 +2047,11 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
     onPointerMove: inkEngine.onPointerMove,
     onPointerUp: inkEngine.onPointerUp,
     hoverRing, lassoDelete, lassoDuplicate,
+    reading: tool === 'read' || penOnly,
+    penMoves: tool === 'read' && handForPen,
   };
+  // A finger scrolls the frame while nothing is drawn with it. A text goes where it taps, not where it drags.
+  const fingersScroll = tool === 'read' || tool === 'text' || penOnly;
   const pageHandlers = useMemo(() => ({
     onPointerDown: (e) => handlersRef.current.onPointerDown(e),
     onPointerMove: (e) => handlersRef.current.onPointerMove(e),
@@ -1988,21 +2069,15 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
     return PEN_COLORS.find((c) => c.id === color) || PEN_COLORS[0];
   })();
 
-  // Ctrl / ⌘ + wheel over the page, which is what a trackpad pinch sends and
-  // what every document reader does. Bound natively rather than through React
-  // because it must be non-passive to preventDefault the browser's own zoom.
+  // Fingers, a trackpad and the wheel over the page: lib/reader/hand.js.
+  const handRef = useRef(null);
   useEffect(() => {
-    const wrap = wrapperRef.current;
-    if (!wrap || !pdfDoc) return undefined;
-    const onWheel = (e) => {
-      if (!e.ctrlKey && !e.metaKey) return;
-      e.preventDefault();
-      if (e.deltaY < 0) zoomIn(e); else zoomOut(e);
-    };
-    wrap.addEventListener('wheel', onWheel, { passive: false });
-    return () => wrap.removeEventListener('wheel', onWheel);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pdfDoc, zoom]);
+    const frame = wrapperRef.current;
+    if (!frame || !pdfDoc) return undefined;
+    const hand = bindHand(frame, stage, () => handlersRef.current);
+    handRef.current = hand;
+    return () => { handRef.current = null; hand.off(); };
+  }, [pdfDoc, stage]);
 
   // ── Drag & drop ────────────────────────────────────────────
   function onDragOver(e) {
@@ -2187,12 +2262,9 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
     // An open still in flight has no reader left to publish to: withdraw it
     // and cancel its pdf.js load, so the worker and its requests go with it.
     supersedeOpen();
+    motionRef.current.pen.free();
     releaseHighlighterCopy(hlCopyRef.current);
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    if (prerenderRef.current) clearTimeout(prerenderRef.current);
-    if (renderTaskRef.current) { try { renderTaskRef.current.cancel(); } catch {} }
-    for (const bmp of pageCacheRef.current.values()) bmp?.close?.();
-    pageCacheRef.current.clear();
   }, []);
 
   // A notebook opens as the PDF the app makes for it, under its stable key,
@@ -2228,18 +2300,16 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openNotebook, showToast]);
 
-  // Free the previous document's bitmaps. Correctness does not rest on this
-  // — the cache key carries the file hash, so a stale entry can never be
-  // shown against the wrong document even if this effect runs out of order
-  // with the render effect. This is purely about not holding ~45 MB of a deck
-  // nobody is reading any more.
   useEffect(() => {
-    for (const bmp of pageCacheRef.current.values()) bmp?.close?.();
-    pageCacheRef.current.clear();
     // Range readers can still have requests in flight after leaving a large
     // document. Release the PDF worker and its network requests with the view.
     return () => { pdfDoc?.destroy?.().catch(() => {}); };
   }, [pdfDoc]);
+  // The small pictures are this file's: another file starts with none.
+  useEffect(() => {
+    const small = smallRef.current;
+    return () => { for (const c of small.values()) { c.width = 0; c.height = 0; } small.clear(); };
+  }, [fileHash]);
 
   const annotatedPages = new Set(
     Object.entries(strokesByPage)
@@ -2260,10 +2330,11 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       ? externalUrl(app, initialDoc.slug ? new URL(readerUrl(initialDoc.slug, initialDoc.page), window.location.href).href : window.location.href)
       : null;
     const fallback = typeof shown.resolve === 'function';
+    const savesHere = fallback && !app && !shown.rangeSupported;
     const fail = (e) => setError(thaiError(e, 'เปิดไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง'));
     return (
       <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
-        <BackBar onBack={onExit || goHome} label={onExit ? exitLabel : 'กลับหน้าแรก'} subtitle="คลังเอกสาร" />
+        <BackBar onBack={onExit || goHome} label={onExit ? exitLabel : 'หน้าแรก'} />
         <div className="vmx-doc-opening">
           <h1>{shown.title ? displayDocTitle(shown.title) : 'เอกสารจากคลัง'}</h1>
           {error ? (
@@ -2271,7 +2342,9 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
               <p style={{ margin: 0 }}>{error}</p>
               <div className="vmx-doc-opening-actions">
                 <button type="button" className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={() => ingestRemote(initialDoc)}>ลองเปิดอีกครั้ง</button>
-                {fallback && (
+                {/* Chrome on Android shows a PDF's tab wholly grey until its
+                    last byte is in, so there the download stands alone. */}
+                {fallback && !(savesHere && /Android/.test(navigator.userAgent)) && (
                   <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => { openDocInTab(shown.resolve).catch(fail); }}>
                     เปิดไฟล์ต้นฉบับ
                   </button>
@@ -2279,7 +2352,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
                 {/* App browsers do not save files (VetMock AI hides this too). An
                     archive copy is read by range from another origin, which no
                     download link can name: its tab saves it. */}
-                {fallback && !app && !shown.rangeSupported && (
+                {savesHere && (
                   <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm"
                     onClick={() => { downloadDocFile(shown.resolve, shown.mime && shown.mime !== 'application/pdf' ? '' : shown.fileName).catch(fail); }}>
                     ดาวน์โหลดไฟล์
@@ -2291,7 +2364,9 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
                 : <p style={{ margin: 'var(--space-3) 0 0' }}>ตอนนี้เปิดอยู่ในแอป {APP_NAMES[app] || 'อื่น'} กดปุ่มเมนู (⋯ หรือ ⋮) ที่มุมจอ แล้วเลือกเปิดในเบราว์เซอร์</p>)}
             </div>
           ) : (
-            <DocLoading progress={downloadProgress} text={loadingMsg || 'กำลังเปิดเอกสาร…'} />
+            <OpeningPage sha16={openingAt ? shown.sha256 : null} page={openingAt} title={displayDocTitle(shown.title || '')}>
+              <DocLoading progress={downloadProgress} text={loadingMsg || 'กำลังเปิดเอกสาร…'} />
+            </OpeningPage>
           )}
         </div>
         {toast && <Toast text={toast} />}
@@ -2302,18 +2377,13 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
   // ── Empty state ────────────────────────────────────────────
   if (!pdfDoc) {
     return (
-      <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
-        <BackBar onBack={onExit || goHome} label={onExit ? exitLabel : 'กลับหน้าแรก'} subtitle="เขียนทับ PDF" />
-        <div style={{ padding: '8px 16px 24px', maxWidth: 720, margin: '0 auto', width: '100%' }}>
-          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-            สไลด์บรรยาย และตำรา
+      <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', width: '100%', maxWidth: 720, marginInline: 'auto' }}>
+        <BackBar onBack={onExit || goHome} label={onExit ? exitLabel : 'หน้าแรก'} />
+        <div style={{ paddingBottom: 24, width: '100%' }}>
+          <div className="vmx-hero">
+            <h1>เปิด PDF แล้วเขียนทับได้เลย</h1>
+            <p>รอยเขียนบันทึกให้เอง และตามไปทุกเครื่องที่เข้าสู่ระบบ ตัวไฟล์ไม่ถูกเก็บไว้ จะเขียนต่อให้เลือกไฟล์เดิม</p>
           </div>
-          <h1 style={{ margin: '6px 0 4px', fontSize: 22 }}>เปิด PDF แล้วเขียนทับได้เลย</h1>
-          <p style={{ color: 'var(--clr-ink-soft)', fontSize: 14, margin: '0 0 16px' }}>
-            ลากไฟล์มาวางหรือกดเลือกไฟล์ รอยเขียนบันทึกให้เองในเครื่อง
-            และถ้าเข้าสู่ระบบไว้จะตามไปทุกเครื่องด้วย ส่วนตัวไฟล์ PDF ไม่ได้ถูกเก็บไว้
-            จึงต้องเลือกไฟล์เดิมอีกครั้งเมื่อจะเขียนต่อ
-          </p>
 
           <div
             className="vmx-pdf-dropzone"
@@ -2362,7 +2432,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
 
           {recent.length > 0 && (
             <div style={{ marginTop: 24 }}>
-              <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>
+              <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', marginBottom: 8 }}>
                 ไฟล์ล่าสุด และรอยเขียนที่บันทึกไว้
               </div>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -2418,8 +2488,8 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
 
   // ── Viewing state ──────────────────────────────────────────
   return (
-    <div ref={rootRef} className={`vmx-reader vmx-fs-target${fullscreen.on ? ' is-fullscreen' : ''}`} style={{ display: 'flex', flexDirection: 'column', minHeight: 0, flex: 1 }}>
-      <BackBar onBack={backToEmpty} label={onExit ? exitLabel : 'เปลี่ยน PDF'} subtitle={fileName} />
+    <div ref={rootRef} className={`vmx-reader vmx-fs-target${fullscreen.on ? ' is-fullscreen' : ''}`}>
+      <BackBar onBack={backToEmpty} label={onExit ? exitLabel : 'เปลี่ยน PDF'} subtitle={fileName} named />
       {legacyAvailable && (
         <div role="status" style={{ padding: 12, background: 'var(--clr-surface)', color: 'var(--clr-ink)', fontSize: 14 }}>
           <p style={{ margin: '0 0 8px' }}>พบลายเส้นเวอร์ชันเก่าในเครื่องที่ยังไม่ได้ระบุเจ้าของ</p>
@@ -2433,16 +2503,10 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
           names, the two settings that belong to a tool live in a popover
           behind its own swatch, and the actions nobody reaches for mid-stroke
           moved into an overflow menu. */}
-      <div className="vmx-pdf-toolbar" style={{
-        display: 'flex',
-        gap: 4,
-        padding: '6px 10px',
-        borderBottom: '1px solid var(--clr-border, #e1ddd2)',
-        background: 'var(--g-panel-bg, var(--clr-surface, #f7f7f4))',
-        alignItems: 'center',
-        flexWrap: 'nowrap',
-        overflowX: 'auto',
-      }}>
+      <div className="vmx-pdf-toolbar">
+        <div className="vmx-pdf-tools">
+        <ToolButton icon="hand" label="อ่าน เลื่อนและซูมโดยไม่เขียน" active={tool === 'read'}
+          onClick={() => { if (tool !== 'read') pickTool('read'); }} />
         <ToolButton icon="pen" label="ปากกา" active={tool === 'pen'} onClick={() => pickTool('pen')} />
         <ToolButton icon="highlighter" label="ปากกาไฮไลต์" active={tool === 'highlighter'} onClick={() => pickTool('highlighter')} />
         <ToolButton
@@ -2451,6 +2515,9 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
           active={tool === 'eraser'}
           onClick={() => pickTool('eraser')}
         />
+        <ToolButton icon="undo" label="ย้อนกลับ" onClick={undoLast} disabled={(strokesByPage[undoPage()] || []).length === 0 && !lassoOpsRef.current.length} />
+        <ToolButton icon="redo" label="ทำซ้ำ" onClick={redoLast} disabled={!canRedo} />
+        <span aria-hidden="true" className="vmx-pdf-rule" />
         <ToolButton icon="lasso" label="เลือกเส้น วาดวงล้อมแล้วย้าย ย่อขยาย เปลี่ยนสี หรือลบ" active={tool === 'lasso'}
           onClick={() => { if (tool !== 'lasso') pickTool('lasso'); }} />
         <ToolButton icon="text" label="ข้อความ แตะหน้าเพื่อพิมพ์ แตะข้อความเดิมเพื่อแก้" active={tool === 'text'}
@@ -2465,42 +2532,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
           </button>
         )}
 
-        {/* The swatch is both the current colour and the way to change it. */}
-        {/* Tape has four washi colours and no size: one swatch that steps
-            through them. The lasso has no colour of its own to show. */}
-        {tool === 'tape' && (() => {
-          const i = Math.max(0, TAPE_COLORS.findIndex((c) => c.rgb === tapeColor));
-          const next = TAPE_COLORS[(i + 1) % TAPE_COLORS.length];
-          return (
-            <button type="button" className="vmx-pdf-swatch vmx-tape-swatch"
-              aria-label={`สีเทป ${TAPE_COLORS[i].name} แตะเพื่อเปลี่ยนเป็น${next.name}`}
-              onClick={() => setTapeColor(next.rgb)} style={{ '--tape': tapeColor }} />
-          );
-        })()}
-        {tool !== 'eraser' && tool !== 'lasso' && tool !== 'tape' && (
-          <button
-            type="button"
-            className="vmx-pdf-swatch"
-            aria-label={`สีและขนาด, ตอนนี้คือ ${activeColor.name} ขนาด ${size}`}
-            aria-expanded={optionsOpen}
-            aria-haspopup="dialog"
-            onClick={() => setOptionsOpen((v) => !v)}
-            style={{
-              width: 40, height: 40, padding: 9,
-              borderRadius: tool === 'highlighter' ? 9 : '50%',
-              border: '1px solid var(--clr-border, #d8d3c4)',
-              background: activeColor.rgb, backgroundClip: 'content-box',
-              cursor: 'pointer',
-            }}
-          />
-        )}
-
-        <span aria-hidden="true" style={{ width: 1, height: 22, background: 'var(--clr-border)', margin: '0 2px', flexShrink: 0 }} />
-
-        <ToolButton icon="undo" label="ย้อนกลับ" onClick={undoLast} disabled={(strokesByPage[undoPage()] || []).length === 0 && !lassoOpsRef.current.length} />
-        <ToolButton icon="redo" label="ทำซ้ำ" onClick={redoLast} disabled={!canRedo} />
-
-        <span aria-hidden="true" style={{ width: 1, height: 22, background: 'var(--clr-border)', margin: '0 2px', flexShrink: 0 }} />
+        <span aria-hidden="true" className="vmx-pdf-rule" />
 
         {/* Search sits ahead of the zoom cluster so that what scrolls out of a
             narrow viewport is only zoom — which pinch and Ctrl+wheel already
@@ -2513,48 +2545,136 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
         <ToolButton icon="zoom-out" label="ย่อ" onClick={() => zoomOut()} disabled={zoom <= ZOOM_STEPS[0]} />
         <button
           type="button"
-          className="vmx-btn vmx-btn-ghost vmx-btn-sm"
+          className="vmx-btn vmx-btn-ghost vmx-btn-sm vmx-pdf-zoom"
           onClick={() => setZoomAt(1)}
           title="กลับไปพอดีความกว้าง"
-          style={{ minWidth: 52, fontFamily: 'var(--vmx-mono)', flexShrink: 0 }}
         >{Math.round(zoom * 100)}%</button>
         <ToolButton icon="zoom-in" label="ขยาย" onClick={() => zoomIn()} disabled={zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1]} />
 
         {sawPen && (
           <ToolButton
-            icon="hand"
+            icon="hand-off"
             label="รับเฉพาะปากกา วางมือบนจอได้ นิ้วใช้เลื่อนหน้า"
             active={penOnly}
             onClick={() => setPenOnly((v) => !v)}
           />
         )}
 
-        <span style={{ flex: 1, minWidth: 4 }} />
         <SyncBadge state={sync} />
-        {/* Sticky, so the gateway to everything else stays on screen while the
-            row scrolls. At 390px this button sat at x=504 — outside the
-            viewport — so the rest of the tools could only be found by first
-            discovering that the toolbar scrolls sideways. The single row is
-            kept deliberately: wrapping it cost 264px of chrome above the page. */}
-        <span style={{ position: 'sticky', right: 0, display: 'inline-flex', alignItems: 'center', background: 'var(--clr-surface, #f7f7f4)', paddingInlineStart: 4 }}>
+        </div>
+        {/* The colour in hand, the full screen and the way to everything else stay in place while the tools
+            beside them scroll. The row does not wrap: that cost 264 px of chrome above the page. */}
+        <div className="vmx-pdf-tools-end">
+          {/* The swatch is both the current colour and the way to change it. */}
+          {/* Tape has four washi colours and no size: one swatch that steps
+              through them. The lasso has no colour of its own to show. */}
+          {tool === 'tape' && (() => {
+            const i = Math.max(0, TAPE_COLORS.findIndex((c) => c.rgb === tapeColor));
+            const next = TAPE_COLORS[(i + 1) % TAPE_COLORS.length];
+            return (
+              <button type="button" className="vmx-pdf-swatch vmx-tape-swatch"
+                aria-label={`สีเทป ${TAPE_COLORS[i].name} แตะเพื่อเปลี่ยนเป็น${next.name}`}
+                onClick={() => setTapeColor(next.rgb)} style={{ '--tape': tapeColor }} />
+            );
+          })()}
+          {tool !== 'read' && tool !== 'eraser' && tool !== 'lasso' && tool !== 'tape' && (
+            <button
+              type="button"
+              className="vmx-pdf-swatch"
+              aria-label={`สีและขนาด, ตอนนี้คือ ${activeColor.name} ขนาด ${size}`}
+              aria-expanded={optionsOpen}
+              aria-haspopup="dialog"
+              onClick={() => setOptionsOpen((v) => !v)}
+              data-tip={tool}
+              style={{ '--ink': activeColor.rgb }}
+            />
+          )}
           <ToolButton icon={fullscreen.on ? 'fullscreen-exit' : 'fullscreen'}
             label={fullscreen.on ? 'ออกจากเต็มจอ' : 'เต็มจอ'} active={fullscreen.on}
             onClick={fullscreen.toggle} />
           <ToolButton icon="more" label="เครื่องมืออื่น" active={menuOpen}
-            onClick={() => setMenuOpen((v) => !v)} expanded={menuOpen} />
-        </span>
+            onClick={() => { setOptionsOpen(false); setMenuOpen((v) => !v); }} expanded={menuOpen} />
+        </div>
       </div>
 
+      {/* Search, opened from the toolbar rather than always present: on a
+          phone every permanent row costs a twelfth of the screen. */}
+      {searchOpen && (
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px',
+        borderBottom: '1px solid var(--clr-border, #e1ddd2)',
+        background: 'var(--clr-bg, #fff)', flexWrap: 'wrap',
+      }}>
+        <form
+          onSubmit={(e) => { e.preventDefault(); runSearch(query); }}
+          style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, minWidth: 200 }}
+        >
+          <label htmlFor="vmx-pdf-search" className="vmx-sr-only">ค้นหาในเอกสาร</label>
+          <input
+            id="vmx-pdf-search"
+            type="search"
+            value={query}
+            onChange={(e) => { setQuery(e.target.value); dropSearch(); if (!e.target.value.trim()) setHits(null); }}
+            placeholder="ค้นหาในเอกสาร"
+            style={{
+              flex: 1, minWidth: 0, minHeight: 36, padding: '6px 10px',
+              border: '1px solid var(--clr-border, #d8d3c4)', borderRadius: 8,
+              background: 'var(--clr-surface, #fff)', color: 'var(--clr-ink)', fontSize: 16,
+            }}
+          />
+          <button type="submit" className="vmx-btn vmx-btn-sm" disabled={searching || !query.trim()}>
+            {searching ? 'กำลังค้น…' : 'ค้นหา'}
+          </button>
+          {searching && !fileWhole && (
+            <span role="status" style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>ไฟล์ยังโหลดไม่ครบ จะค้นได้เมื่อโหลดครบ</span>
+          )}
+          <button
+            type="button"
+            className={`vmx-chip ${onlyMine ? 'active' : ''}`}
+            aria-pressed={onlyMine}
+            onClick={() => { setOnlyMine((v) => !v); setHitIdx(0); }}
+            title="แสดงเฉพาะหน้าที่คุณเขียนไว้ ตำแหน่งรอยเขียนเก็บไว้แน่นอน ไม่ได้เดาจากลายมือ"
+          >หน้าที่ผมเขียน</button>
+        </form>
+        {shownHits && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: 'var(--clr-ink-soft)' }}>
+            {shownHits.length === 0 ? (
+              <span>{onlyMine ? 'ไม่พบคำนี้ในหน้าที่คุณเขียนไว้' : 'ไม่พบคำนี้ในเอกสาร'}</span>
+            ) : (
+              <>
+                <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => gotoHit(-1)} aria-label="ผลก่อนหน้า">↑</button>
+                <span style={{ fontFamily: 'var(--vmx-sans)', whiteSpace: 'nowrap' }}>
+                  {hitIdx + 1}/{shownHits.length} หน้า {shownHits[hitIdx]?.page}
+                  {shownHits[hitIdx]?.mine ? ' (เขียนไว้)' : ''}
+                </span>
+                {shownHits.some((h) => h.loose) && (
+                  <span title="ไม่พบคำที่ตรงทุกตัว จึงค้นแบบไม่สนวรรณยุกต์และสระบน-ล่างให้">
+                    เทียบแบบไม่สนวรรณยุกต์
+                  </span>
+                )}
+                <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => gotoHit(1)} aria-label="ผลถัดไป">↓</button>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+      )}
+      {searchOpen && shownHits?.length > 0 && shownHits[hitIdx]?.quote && (
+        <div style={{
+          padding: '4px 12px 8px', fontSize: 14, color: 'var(--clr-ink-soft)',
+          borderBottom: '1px solid var(--clr-border, #e1ddd2)',
+          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+        }}>{shownHits[hitIdx].quote}</div>
+      )}
+
+      {/* Body — thumbnail rail + the scrolling column of pages */}
+      <div className="vmx-pdf-body">
       {/* Colour, size and — for the eraser — mode, for the tool in hand. */}
       {optionsOpen && (
         <div
           role="dialog"
           aria-label={tool === 'eraser' ? 'โหมดและขนาดยางลบ' : 'สีและขนาดของเครื่องมือ'}
-          style={{
-            display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
-            padding: '8px 12px', borderBottom: '1px solid var(--clr-border, #e1ddd2)',
-            background: 'var(--clr-bg, #fff)',
-          }}
+          className="vmx-pdf-pane"
         >
           {tool === 'eraser' ? (
             <div role="group" aria-label="โหมดยางลบ" style={{ display: 'flex', gap: 6 }}>
@@ -2640,7 +2760,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
               onChange={(e) => setSize(parseInt(e.target.value, 10))}
               style={{ flex: 1, minWidth: 80 }}
             />
-            <span style={{ fontFamily: 'var(--vmx-mono)', minWidth: 18, textAlign: 'right' }}>{size}</span>
+            <span style={{ fontFamily: 'var(--vmx-sans)', minWidth: 18, textAlign: 'right' }}>{size}</span>
           </label>
         </div>
       )}
@@ -2650,11 +2770,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
         <div
           role="menu"
           aria-label="เครื่องมืออื่น"
-          style={{
-            display: 'flex', gap: 8, flexWrap: 'wrap',
-            padding: '8px 12px', borderBottom: '1px solid var(--clr-border, #e1ddd2)',
-            background: 'var(--clr-bg, #fff)',
-          }}
+          className="vmx-pdf-pane"
         >
           <button type="button" role="menuitem" className="vmx-btn vmx-btn-ghost vmx-btn-sm"
             onClick={() => { setSidebarOpen((o) => !o); setMenuOpen(false); }} aria-pressed={sidebarOpen}>
@@ -2680,86 +2796,13 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
           </button>
         </div>
       )}
-
-      {/* Search, opened from the toolbar rather than always present: on a
-          phone every permanent row costs a twelfth of the screen. */}
-      {searchOpen && (
-      <div style={{
-        display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px',
-        borderBottom: '1px solid var(--clr-border, #e1ddd2)',
-        background: 'var(--clr-bg, #fff)', flexWrap: 'wrap',
-      }}>
-        <form
-          onSubmit={(e) => { e.preventDefault(); runSearch(query); }}
-          style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, minWidth: 200 }}
-        >
-          <label htmlFor="vmx-pdf-search" className="vmx-sr-only">ค้นหาในเอกสาร</label>
-          <input
-            id="vmx-pdf-search"
-            type="search"
-            value={query}
-            onChange={(e) => { setQuery(e.target.value); dropSearch(); if (!e.target.value.trim()) setHits(null); }}
-            placeholder={`ค้นหาในเอกสาร ${pageCount} หน้า`}
-            style={{
-              flex: 1, minWidth: 0, minHeight: 36, padding: '6px 10px',
-              border: '1px solid var(--clr-border, #d8d3c4)', borderRadius: 8,
-              background: 'var(--clr-surface, #fff)', color: 'var(--clr-ink)', fontSize: 16,
-            }}
-          />
-          <button type="submit" className="vmx-btn vmx-btn-sm" disabled={searching || !query.trim()}>
-            {searching ? 'กำลังค้น…' : 'ค้นหา'}
-          </button>
-          {searching && !fileWhole && (
-            <span role="status" style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>ไฟล์ยังโหลดไม่ครบ จะค้นได้เมื่อโหลดครบ</span>
-          )}
-          <button
-            type="button"
-            className={`vmx-chip ${onlyMine ? 'active' : ''}`}
-            aria-pressed={onlyMine}
-            onClick={() => { setOnlyMine((v) => !v); setHitIdx(0); }}
-            title="แสดงเฉพาะหน้าที่คุณเขียนไว้ ตำแหน่งรอยเขียนเก็บไว้แน่นอน ไม่ได้เดาจากลายมือ"
-          >✍ หน้าที่ผมเขียน</button>
-        </form>
-        {shownHits && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-            {shownHits.length === 0 ? (
-              <span>{onlyMine ? 'ไม่พบคำนี้ในหน้าที่คุณเขียนไว้' : 'ไม่พบคำนี้ในเอกสาร'}</span>
-            ) : (
-              <>
-                <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => gotoHit(-1)} aria-label="ผลก่อนหน้า">↑</button>
-                <span style={{ fontFamily: 'var(--vmx-mono)', whiteSpace: 'nowrap' }}>
-                  {hitIdx + 1}/{shownHits.length} หน้า {shownHits[hitIdx]?.page}
-                  {shownHits[hitIdx]?.mine ? ' ✍' : ''}
-                </span>
-                {shownHits.some((h) => h.loose) && (
-                  <span title="ไม่พบคำที่ตรงทุกตัว จึงค้นแบบไม่สนวรรณยุกต์และสระบน-ล่างให้">
-                    เทียบแบบไม่สนวรรณยุกต์
-                  </span>
-                )}
-                <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => gotoHit(1)} aria-label="ผลถัดไป">↓</button>
-              </>
-            )}
-          </div>
-        )}
-      </div>
-      )}
-      {searchOpen && shownHits?.length > 0 && shownHits[hitIdx]?.quote && (
-        <div style={{
-          padding: '4px 12px 8px', fontSize: 14, color: 'var(--clr-ink-soft)',
-          borderBottom: '1px solid var(--clr-border, #e1ddd2)',
-          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-        }}>{shownHits[hitIdx].quote}</div>
-      )}
-
-      {/* Body — thumbnail rail + the scrolling column of pages */}
-      <div className="vmx-pdf-body" style={{ flex: 1, display: 'flex', minHeight: 0 }}>
         {/* overflow:hidden on the rail wrapper is load-bearing: the inner
             list is as tall as every thumbnail stacked (10,000px on a 51-page
             deck) and without the cage it blew the WHOLE PAGE out to that
             height — a window scrollbar on top of the frame's own, which is
             what made the reader feel both cut off and stiff. */}
         {sidebarOpen && (
-          <div className="vmx-pdf-sidebar-wrap" style={{ width: 140, flexShrink: 0, overflow: 'hidden', height: '100%' }}>
+          <div className="vmx-pdf-sidebar-wrap">
             <PdfThumbnailSidebar
               // Keyed by document: each thumbnail renders once and then
               // holds its raster, so opening a second file without leaving
@@ -2767,40 +2810,39 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
               key={fileHash || 'no-doc'}
               pdfDoc={pdfDoc}
               currentPage={currentPage}
-              onPageSelect={(n) => goToPage(n)}
+              onPageSelect={(n) => { goToPage(n); if (pagesAreADrawer()) setSidebarOpen(false); }}
               annotatedPages={annotatedPages}
+              queue={queue}
+              wait={!firstUp}
             />
           </div>
         )}
         <div
           ref={wrapperRef}
-          style={{
-            flex: 1,
-            minHeight: 0,
-            overflow: 'auto',
-            WebkitOverflowScrolling: 'touch',
-            background: '#2a2a2a',
-            padding: 12,
-            minWidth: 0,
-            // The column scrolls inside this frame; `contain` would refuse to
-            // pass the wheel to the page and is deliberately absent — see the
-            // left-rail incident in styles.css.
-            overscrollBehavior: 'auto',
-          }}
+          className="vmx-pdf-frame"
+          data-tool={tool}
+          data-fingers={fingersScroll ? 'scroll' : 'write'}
+          onPointerDownCapture={closePanes}
         >
+          {/* The column keeps the room its pages take while the stage inside it is scaled by a hand. Rows
+              count their place from the stage, whose corner is the corner of what scrolls. */}
+          <div className="vmx-pdf-column">
+          <div ref={stageElRef} className="vmx-pdf-stage" style={{ padding: EDGE * zoom }}>
           {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
             <PdfPage
-              key={n}
+              key={`${fileHash}:${n}`}
               pdfDoc={pdfDoc}
               pageNum={n}
               scale={pageScale}
+              zoom={zoom}
+              guess={firstSize}
+              wait={!firstUp && n !== currentPage}
               strokes={strokesByPage[n]}
-              cacheKeyPrefix={fileHash || 'x'}
-              getCached={getCachedPage}
-              putCached={cachePage}
+              queue={queue}
+              small={smallRef.current}
+              onDrawn={pageDrawn}
               registerOverlay={registerOverlay}
               active={n === currentPage}
-              cursor="crosshair"
               handlers={pageHandlers}
               scrollRoot={wrapperRef}
               layer={tapesOn(n).length || tapeDraft?.page === n || textEdit?.page === n || (lassoLoop && drawPageRef.current === n) || selection?.page === n ? (pw, ph) => (
@@ -2831,34 +2873,18 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
               ) : null}
             />
           ))}
+          </div>
+          </div>
         </div>
-      </div>
-
-      {/* Bottom page nav */}
-      <div ref={footRef} style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 10,
-        padding: '8px 12px',
-        borderTop: '1px solid var(--clr-border, #e1ddd2)',
-        background: 'var(--clr-surface, #f7f7f4)',
-      }}>
-        <button
-          type="button"
-          className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-          onClick={() => goToPage(Math.max(1, currentPage - 1))}
-          disabled={currentPage <= 1}
-        >← ก่อน</button>
-        <span style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)' }}>
-          หน้า <strong>{currentPage}</strong> / {pageCount}
-        </span>
-        <button
-          type="button"
-          className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-          onClick={() => goToPage(Math.min(pageCount, currentPage + 1))}
-          disabled={currentPage >= pageCount}
-        >ถัดไป →</button>
+        {/* Where the reader is: over the pages, so it costs them no room. */}
+        <div className="vmx-pdf-pager" data-tool={tool}>
+          <button type="button" onClick={() => goToPage(Math.max(1, currentPage - 1))} disabled={currentPage <= 1}><Way to="back" /> ก่อน</button>
+          <button type="button" className="vmx-pdf-at" onClick={() => setSidebarOpen((o) => !o)} aria-expanded={sidebarOpen}
+            title={sidebarOpen ? 'ซ่อนหน้าทั้งหมด' : 'แสดงหน้าทั้งหมด'}>
+            หน้า <strong>{currentPage}</strong> / {pageCount}
+          </button>
+          <button type="button" onClick={() => goToPage(Math.min(pageCount, currentPage + 1))} disabled={currentPage >= pageCount}>ถัดไป <Way /></button>
+        </div>
       </div>
 
       {/* Hovering-stylus ring. Purely a readout of where the nib is and how
@@ -2917,14 +2943,6 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
       {toast && <Toast text={toast} />}
 
       {/* Mobile: collapse the sidebar into a bottom sheet trigger */}
-      <style>{`
-        @media (max-width: 700px) {
-          .vmx-pdf-sidebar-wrap { width: 100px !important; }
-        }
-        @media (max-width: 500px) {
-          .vmx-pdf-sidebar-wrap { display: none !important; }
-        }
-      `}</style>
     </div>
   );
 }
@@ -2965,7 +2983,7 @@ function SyncBadge({ state }) {
       role="status"
       aria-live="polite"
       title={state.reason || undefined}
-      style={{ fontSize: 11, color: tone, fontFamily: 'var(--vmx-mono)', whiteSpace: 'nowrap' }}
+      style={{ fontSize: 11, color: tone, fontFamily: 'var(--vmx-sans)', whiteSpace: 'nowrap' }}
     >{label}</span>
   );
 }
@@ -2993,21 +3011,7 @@ function Toast({ text }) {
     <div
       role="status"
       aria-live="polite"
-      style={{
-        position: 'fixed',
-        bottom: 'calc(var(--vmx-bottom-nav-h, 0px) + max(24px, env(safe-area-inset-bottom)))',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        background: 'rgba(33,33,33,0.95)',
-        color: '#fff',
-        padding: '10px 16px',
-        borderRadius: 999,
-        fontSize: 14,
-        boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
-        zIndex: 1100,
-        maxWidth: '90vw',
-        textAlign: 'center',
-      }}
+      className="vmx-pdf-toast"
     ><MotionEnter key={text} effect="toast">{text}</MotionEnter></div>
   );
 }

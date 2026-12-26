@@ -104,7 +104,7 @@ test('lint:atlas runs in lint:data, and CI no longer adds it on its own (STAB-06
 
 test('CI runs the data lints before the build and only lint:dist after it (STAB-13)', () => {
   // Since 16 Nov 2026 the build job is the first job of smoke-e2e.yml and runs scripts/push-gate.mjs,
-  // the script the pre-push hook runs, step by step: data + unit together, then budget, then dist. The
+  // the script the pre-push hook runs, step by step: data, then budget, then dist (the unit suite has runners of its own since 26 Dec). The
   // build itself has a job of its own since 23 Dec 2026 (one bundle a run), and this job fetches it only
   // after the lints, which judge the committed files.
   const wf = read('.github/workflows/smoke-e2e.yml');
@@ -112,8 +112,8 @@ test('CI runs the data lints before the build and only lint:dist after it (STAB-
   const steps = job.split(/\n\s*- name: /).slice(1)
     .map((s) => ({ name: s.split('\n')[0].trim(), run: /run: (.+)/.exec(s)?.[1]?.trim() }));
   const at = (re) => steps.findIndex((s) => re.test(s.run || ''));
-  assert.ok(at(/push-gate\.mjs --steps=data,unit /) >= 0, 'the build job runs every lint:data step and the unit suite');
-  assert.ok(at(/ci-bundle\.mjs fetch bundle-plain dist$/) > at(/push-gate\.mjs --steps=data,unit /), 'the lints and the unit suite run before the bundle arrives');
+  assert.ok(at(/push-gate\.mjs --steps=data /) >= 0, 'the build job runs every lint:data step');
+  assert.ok(at(/ci-bundle\.mjs fetch bundle-plain dist$/) > at(/push-gate\.mjs --steps=data /), 'the lints run before the bundle arrives');
   assert.ok(at(/push-gate\.mjs --steps=budget /) > at(/ci-bundle\.mjs fetch bundle-plain dist$/), 'the budgets read the fetched bundle');
   assert.ok(at(/push-gate\.mjs --steps=dist /) > at(/push-gate\.mjs --steps=budget /), 'lint:dist runs after the build');
   assert.equal(steps.filter((s) => /lint:all/.test(s.run || '')).length, 0, 'lint:all would rerun the data lints after the build');

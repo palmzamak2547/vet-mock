@@ -44,6 +44,7 @@ globalThis.window = {
   dispatchEvent: () => true,
 };
 globalThis.document = {
+  body: {},
   visibilityState: 'visible',
   addEventListener: (type, fn) => { if (!docListeners.has(type)) docListeners.set(type, new Set()); docListeners.get(type).add(fn); },
   removeEventListener: (type, fn) => { docListeners.get(type)?.delete(fn); },
@@ -94,7 +95,7 @@ function makeRow(bank) {
     QB: bank, isQBYearLoaded: () => true, isQuestionDeliverable: () => true,
     pickTodaysQ, readTodaysQStatus, dailyQStreak, todayKey,
     fetchTodaysClassPulse: () => Promise.resolve(null),
-    SUBJECTS, NavIcon: 'NavIcon', TodaysQModal: 'TodaysQModal',
+    SUBJECTS, NavIcon: 'NavIcon', TodaysQModal: 'TodaysQModal', createPortal: (children) => children,
   };
   return new Function(...Object.keys(scope), `${rowCode}\nreturn DailyQRow;`)(...Object.values(scope));
 }
@@ -120,7 +121,7 @@ const days = distinctDays();
 const subjectName = (q) => SUBJECTS.find((s) => s.id === q.subject)?.name || q.subject;
 const chip = (inst) => findAll(inst.tree, (n) => n.type === 'button' && textOf(n).startsWith('ข้อวันนี้'))[0];
 const chipShows = (inst, q) => textOf(chip(inst)).endsWith(` ${subjectName(q)}`);
-const chipDone = (inst) => textOf(chip(inst)).startsWith('ข้อวันนี้ ✓');
+const chipDone = (inst) => findAll(chip(inst), (n) => n.props?.name === 'check' || n.type === 'svg').length > 0;
 const modalProps = (inst) => findAll(inst.tree, (n) => n.type === 'TodaysQModal')[0]?.props;
 const answerFirstOption = (modal) => findAll(modal.tree, (n) => n.type === 'button' && n.props.className === 'vmx-option')[0].props.onClick();
 const sameQ = (a, b) => `${a?.subject}:${a?.id}` === `${b?.subject}:${b?.id}`;
@@ -164,7 +165,7 @@ test('a Home page left open overnight moves to the new day\'s question, and its 
 
   assert.deepEqual(dayKeys(), [`${TODAY_KEY_PREFIX}2026-11-09`]);
   assert.equal(readTodaysQStatus('2026-11-09', q9).completed, true, 'today\'s own question is the one answered');
-  assert.ok(chipDone(row), 'and the chip shows its ✓');
+  assert.ok(chipDone(row), 'and the chip shows its check');
   assert.equal(globalThis.__pulseCalls.length, 1, 'an answer to today\'s question counts in the class pulse');
 });
 

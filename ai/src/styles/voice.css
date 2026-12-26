@@ -375,7 +375,7 @@
 /* follow-ups a tap away once an answer has finished */
 .voice-follow { list-style: none; margin: 0 auto var(--s3); padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 560px; }
 .voice-follow button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: var(--r-pill);
   border: 1px solid var(--glass-edge);

@@ -5857,7 +5857,7 @@ Fermented milk (กลุ่มนมเปรี้ยว), cheese, buttermilk,
     summary: `# Milk-Meat — 3.2 Mastitis and Milk Quality
 
 > 🎯 **Mastitis ↑ → SCC ↑** = quality ตก, economic loss, public health risk จาก antibiotic residue
-> ⚠️ Cross-ref: NEEDS_VERIFICATION: broken knowledge reference (herd-health-rum mastitis lecture) — ลึกเรื่อง pathogen + treatment
+> อ่านต่อเรื่องเชื้อและการรักษา: หัวข้อ mastitis ในวิชา Herd Health
 
 ---
 

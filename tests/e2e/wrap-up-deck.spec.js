@@ -128,8 +128,7 @@ test('the deck is where it was after a reload, and a broken record starts it cle
   await page.getByRole('button', { name: 'จำได้' }).click();
   await expect(where(page)).toHaveText(`ใบที่ 3 จาก ${n}`);
 
-  await page.reload();
-  await enter(page);
+  await page.reload(); // and it stays on the page
   await expect(where(page)).toHaveText(`ใบที่ 3 จาก ${n}`);
   await expect(pileCount(page)).toHaveText('1');
   await expect(page.locator('.vmx-deck-segs i').nth(0)).toHaveClass(/is-again/);
@@ -141,7 +140,6 @@ test('the deck is where it was after a reload, and a broken record starts it cle
   expect(keys.length).toBe(1);
   await page.evaluate((k) => localStorage.setItem(k, '{"v":1,"pos":'), keys[0]);
   await page.reload();
-  await enter(page);
   await expect(where(page)).toHaveText(`ใบที่ 1 จาก ${n}`);
   await pileIsEmpty(page);
 });

@@ -6,10 +6,12 @@
 //                                Chromium desktop and WebKit phone.
 // node scripts/push-gate.mjs --hook   what the pre-push hook runs (hookSteps below): the data step, or
 //                                with VMX_GATE=full the lints, the unit suite and, for a changed spec, the rest
-// node scripts/push-gate.mjs --steps=data,unit      CI's build job runs the same script, step by step
+// node scripts/push-gate.mjs --steps=data --jobs=4   CI's build job runs the same script, step by step
+// node scripts/push-gate.mjs --steps=unit --shard=1/3      CI's unit job: a third of the files on each of three runners
 //                            --steps=build,budget
 //                            --steps=dist
 // node scripts/push-gate.mjs --steps=specs --projects=firefox-desktop --base=HEAD^1
+// node scripts/push-gate.mjs --list-specs --base=HEAD^1      only names the spec files that step would run
 //                                CI's "changed specs" job: the same list of spec files on one engine
 //
 // Steps, in this order (data and unit run at the same time):
@@ -33,7 +35,9 @@
 // Flags: --steps=a,b   only these steps     --projects=a,b   specs on these Playwright projects
 //        --base=<rev>  diff base for specs  --github --summary=<file>   CI annotations and summary
 //        --jobs=N      lint steps at a time (default: half the cores, at most 6; 2 in CI)
+//        --shard=i/n   only this part of the unit files, three at a time (the runner has nothing else to do)
 //        --workers=N   Playwright workers for specs (default 2 here, the config's in CI)
+//        --within=N    only the changed specs that fit in about N seconds, new files first, then the quickest
 // A green run of every step on a clean tree is remembered for that tree (git dir, vetmock-gate/), so
 // the hook does not run it again for the same commit.
 // ============================================================
@@ -42,6 +46,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inDefaultRun, specSeconds } from './e2e-shards.mjs';
 import { runAll } from './lint-all.mjs';
 
 export const ALL_STEPS = ['data', 'unit', 'build', 'budget', 'dist', 'specs'];
@@ -70,10 +75,28 @@ export function changedSpecs(cwd, base) {
   }
   const out = git(cwd, 'diff', '--name-only', '--diff-filter=AMR', from, 'HEAD', '--', 'tests/e2e');
   return out.split('\n').map((f) => f.trim())
-    .filter((f) => /^tests\/e2e\/[^/]+\.spec\.js$/.test(f) && !/\/zz-[^/]*$/.test(f) && !/route-sweep\.spec\.js$/.test(f))
+    .filter((f) => path.posix.dirname(f) === 'tests/e2e' && inDefaultRun(path.posix.basename(f)))
     .filter((f) => fs.existsSync(path.join(cwd, f)))
     .sort();
 }
+
+/**
+ * The changed specs CI runs before the matrix: those that fit in about `seconds` on the slowest engine, a file
+ * nobody has measured first (it is new, and most likely to be wrong), then the quickest. The matrix runs every
+ * spec anyway, so what is left out is only learned later. Thirteen changed files once kept the matrix waiting
+ * more than ten minutes on WebKit (26 Dec 2026), longer than the matrix itself.
+ */
+export function specsWithin(specs, seconds, cost = specSeconds()) {
+  const order = specs.map((file) => ({ file, ...cost(path.posix.basename(file)) }))
+    .sort((a, b) => Number(a.measured) - Number(b.measured) || a.seconds - b.seconds || a.file.localeCompare(b.file));
+  let left = seconds;
+  return order.filter((s, i) => { left -= s.seconds; return i === 0 || left >= 0; }).map((s) => s.file).sort();
+}
+
+const asked = (cwd, opt) => {
+  const specs = changedSpecs(cwd, opt('base'));
+  return Number(opt('within')) > 0 ? specsWithin(specs, Number(opt('within'))) : specs;
+};
 
 /** Tracked files that differ from HEAD: what the gate would test but the push would not send. */
 export function dirtyTracked(cwd) {
@@ -120,11 +143,13 @@ export async function runPushGate({ cwd = process.cwd(), argv = [], log = consol
   const projects = (opt('projects') || LOCAL_PROJECTS.join(',')).split(',').filter(Boolean);
   const github = argv.includes('--github');
   const summary = opt('summary') || '';
+  const shard = opt('shard') || '';
+  if (shard && !/^([1-9]\d*)\/([1-9]\d*)$/.test(shard)) throw new Error(`cannot read --shard=${shard} (want 1/3)`);
   const ci = !!process.env.CI;
   const jobs = Number(opt('jobs')) || (ci ? 2 : Math.max(1, Math.min(6, Math.floor((os.availableParallelism?.() || 4) / 2))));
   // A green full hook run is remembered as well. The default hook (lints only) is not: a later
   // VMX_GATE=full push of the same tree must still run the unit suite.
-  const whole = (hook && steps.includes('unit')) || ALL_STEPS.every((s) => steps.includes(s));
+  const whole = !shard && ((hook && steps.includes('unit')) || ALL_STEPS.every((s) => steps.includes(s)));
   const tree = (() => { try { return treeOf(cwd); } catch { return ''; } })();
   const clean = (() => { try { return dirtyTracked(cwd).length === 0; } catch { return false; } })();
   const verdicts = [];
@@ -159,10 +184,10 @@ export async function runPushGate({ cwd = process.cwd(), argv = [], log = consol
     const lintLines = [];
     const tasks = [];
     if (want('unit')) {
-      tasks.push(run(process.execPath, ['--import', './tests/unit/setup-generated.mjs', '--test', '--test-concurrency=2', '--test-reporter=dot', 'tests/unit/*.test.mjs'],
+      tasks.push(run(process.execPath, ['--import', './tests/unit/setup-generated.mjs', '--test', ...(shard ? ['--test-concurrency=3', `--test-shard=${shard}`] : ['--test-concurrency=2']), '--test-reporter=dot', 'tests/unit/*.test.mjs'],
         { cwd, env: { TZ: 'UTC' }, quiet: true }).then((r) => {
         const failedTests = [...r.output.matchAll(/^✖ (.+?)(?: \(\d[\d.]*ms\))?$/gm)].map((m) => m[1]).filter((n) => !/^failing tests:$/.test(n));
-        say('unit', r.code === 0, r.ms, r.code === 0 ? 'TZ=UTC, as CI' : `${failedTests.length || 'some'} failed`);
+        say('unit', r.code === 0, r.ms, r.code === 0 ? `TZ=UTC, as CI${shard ? `, part ${shard}` : ''}` : `${failedTests.length || 'some'} failed`);
         if (r.code !== 0) {
           log(tail(r.output, 60));
           if (github) for (const n of failedTests.slice(0, 20)) log(`::error title=unit test::${n.replace(/\r?\n/g, ' ')}`);
@@ -198,7 +223,7 @@ export async function runPushGate({ cwd = process.cwd(), argv = [], log = consol
     if (r.code !== 0) { log(tail(r.output, 40)); return finish(); }
   }
   if (want('specs')) {
-    const specs = changedSpecs(cwd, opt('base'));
+    const specs = asked(cwd, opt);
     if (!specs.length) {
       say('specs', true, 0, 'no spec file added or changed');
     } else {
@@ -215,7 +240,9 @@ export async function runPushGate({ cwd = process.cwd(), argv = [], log = consol
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) {
+if (isMain && process.argv.includes('--list-specs')) {
+  console.log(asked(process.cwd(), (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)).join(' '));
+} else if (isMain) {
   runPushGate({ argv: process.argv.slice(2) }).then((code) => { process.exitCode = code; }, (error) => {
     console.error(`✗ push gate: ${error.stack || error.message}`);
     process.exitCode = 1;

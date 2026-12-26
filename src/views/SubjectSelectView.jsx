@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { QB, isQBYearLoaded, isQBFullyLoaded } from '../data/questions.js';
+import { QB } from '../data/questions.js';
 import { SUBJECTS, SUBJECTS_BY_YEAR, YEARS, visibleQuestionCount } from '../data/curriculum.js';
 import { topicOnPaper } from '../lib/exam-scope.js';
-import { Q_VISIBLE_COUNTS_BY_SUBJECT_BY_SCOPE, Q_VISIBLE_COUNTS_BY_YEAR_BY_SCOPE } from '../data/q-counts.js';
+import { Q_VISIBLE_COUNTS_BY_SUBJECT, Q_VISIBLE_COUNTS_BY_SUBJECT_BY_SCOPE, Q_VISIBLE_COUNTS_BY_YEAR_BY_SCOPE } from '../data/q-counts.js';
 import { hasNotes } from '../data/notes-registry.generated.js';
 import BackBar from '../components/BackBar.jsx';
 import Mochi from '../components/Mochi.jsx';
@@ -11,11 +11,11 @@ import { subjectCardCopy, previewYearSubtitle } from '../lib/empty-state-copy.js
 import { computeSubjectProgress } from '../lib/subject-progress.js';
 import { takeViewIntent, rememberViewIntent, consumeViewIntent } from '../lib/feature-registry.js';
 import SubjectCover from '../components/SubjectCover.jsx';
-import NavIcon from '../components/NavIcon.jsx';
-import { searchKey, searchTerms, matchesAll } from '../lib/search-key.js';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
+import { subjectMatches, subjectSearchEntry } from '../lib/subject-words.js';
+import CloseButton from '../components/CloseButton.jsx';
 
-export default function SubjectSelectView({ setSubject, setTopic, setView, setPracticeMode, goHome, mode, customQuestions = [], selectedYear, selectedPhase = null, qbReady = true, history = [] }) {
-  const allQuestions = [...QB, ...customQuestions];
+export default function SubjectSelectView({ setSubject, setTopic, setView, setPracticeMode, goHome, mode, customQuestions = [], selectedYear, selectedPhase = null, history = [] }) {
   // Read once, on mount: someone who chose สรุปบทเรียน is here to read, and
   // this screen used to describe practice to them regardless.
   const initialIntentRef = useRef(null);
@@ -37,19 +37,6 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
   const [docCounts, setDocCounts] = useState(null);
   // The shelf read has finished (with or without an answer).
   const [docsChecked, setDocsChecked] = useState(false);
-  // QB is lazy-loaded and mutated in place, so on a slow connection this
-  // view used to render EVERY subject as "🚧 รอข้อสอบเพิ่ม" and disabled —
-  // telling a first-time user the whole curriculum is empty. Loading and
-  // genuinely-empty are different states and must look different.
-  // ...and also while the SELECTED year's banks are still arriving: after
-  // the first year lands QB is never empty again, so the old guard read every
-  // subject of a newly picked year as "ยังไม่มีเนื้อหา" (card disabled) until
-  // that year's chunks finished downloading. Scaffold years have no banks to
-  // wait for.
-  const yearIsScaffold = !!YEARS.find((y) => y.id === selectedYear)?.scaffold;
-  const qbLoading = (!qbReady && QB.length === 0)
-    || (Number.isFinite(selectedYear) && !yearIsScaffold && !isQBYearLoaded(selectedYear) && !isQBFullyLoaded());
-
   // Per-subject coverage — "เรียนวิชานี้ไปกี่ %". Memoised on the same
   // inputs HomeView uses; the bank lazy-loads in place, so QB.length is
   // the real "pool changed" signal (eslint-disabled like Home's presets).
@@ -59,18 +46,11 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
     [history, customQuestions, QB.length],
   );
 
-  // One count per subject per bank change. The render body used to call
-  // visibleQuestionCount — a full scan of the bank — for every card on
-  // every keystroke in the search box.
-  const countBySubject = useMemo(() => {
-    const m = new Map();
-    for (const s of SUBJECTS) {
-      if (s.id === 'all') continue;
-      m.set(s.id, visibleQuestionCount(s.id, allQuestions));
-    }
-    return m;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [customQuestions, QB.length]);
+  // The site's own questions are counted when it is built (q-counts.js; counts-contract.test.mjs holds the
+  // tables to the bank), so a card says its number on the first frame. It used to scan the bank for it, and
+  // read "กำลังโหลด…" until a megabyte of questions had arrived. The student's own are few and counted here.
+  const countBySubject = useMemo(() => new Map(SUBJECTS.filter((s) => s.id !== 'all')
+    .map((s) => [s.id, (Q_VISIBLE_COUNTS_BY_SUBJECT[s.id] || 0) + (customQuestions.length ? visibleQuestionCount(s.id, customQuestions) : 0)])), [customQuestions]);
 
   // Filter subjects to selectedYear (or show all if no year selected — for
   // legacy "all subjects" flow).
@@ -104,15 +84,19 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
           : yearSubjects)
       : SUBJECTS
   ), [selectedYear, yearHasQuestions, yearSubjects]);
-  const indexedSubjects = useMemo(() => baseSubjects.map((item) => ({
-    item,
-    searchText: searchKey(`${item.name || ''} ${item.name_en || ''} ${item.code || ''}`),
-  })), [baseSubjects]);
-  const searchWords = searchTerms(searchQuery);
+  const indexedSubjects = useMemo(() => baseSubjects.map((item) => ({ item, entry: subjectSearchEntry(item) })), [baseSubjects]);
+  const searching = searchQuery.trim() !== '';
   const visibleSubjects = indexedSubjects
-    .filter(({ item, searchText }) => (!readingIntent || item.id !== 'all')
-      && (!searchWords.length || item.id === 'all' || matchesAll(searchText, searchWords)))
+    .filter(({ item, entry }) => (!readingIntent || item.id !== 'all') && (!searching || subjectMatches(entry, searchQuery)))
     .map(({ item }) => item);
+  // The same word in another year: รังสี is a course of year 4, and a student of
+  // year 5 who looked for it here read that no such course exists.
+  const elsewhere = useMemo(() => (selectedYear
+    ? YEARS.filter((y) => y.id !== selectedYear).flatMap((y) => (SUBJECTS_BY_YEAR[y.id] || [])
+      .filter((s) => (s.has_questions || hasNotes(s.id)) && s.topics?.length)
+      .map((item) => ({ item, year: y.id, entry: subjectSearchEntry(item) })))
+    : []), [selectedYear]);
+  const otherYears = searching ? elsewhere.filter(({ entry }) => subjectMatches(entry, searchQuery)).slice(0, 6) : [];
 
   // Year and term are the layer a student thinks in — "ปี 2 เทอม 1" is one
   // shelf, not thirteen loose subjects. The whole-year card and the handful of
@@ -142,9 +126,9 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
       <div className="vmx-hero">
         {/* The span holds the sentence the English page reads whole; the year label stands apart. */}
         <h1>
-          <span>เลือก <em>วิชา</em></span>
+          <span>เลือก<em>วิชา</em></span>
           {yearMeta && (
-            <span style={{ fontSize: '0.55em', marginLeft: 12, color: 'var(--clr-ink-soft)', verticalAlign: 'middle' }}>
+            <span data-aside style={{ fontSize: '0.55em', marginLeft: 12, color: 'var(--clr-ink-soft)', verticalAlign: 'middle' }}>
               {yearMeta.label}
             </span>
           )}
@@ -152,9 +136,9 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
         <p>
           {isScaffoldYear ? (
             <>
-              <strong>{yearMeta.label}</strong>, {yearMeta.desc}{(() => {
+              <strong>{yearMeta.label}</strong> เรียนตามรอบฝึกงาน{(() => {
                 const line = previewYearSubtitle({ subjectIds: yearSubjects.map((x) => x.id), docCounts, docsChecked });
-                return line ? ` — ${line}` : '';
+                return line ? `, ${line}` : '';
               })()}
             </>
           ) : readingIntent ? (
@@ -182,25 +166,14 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
             style={{ width: '100%', padding: '12px 16px 12px 42px', borderRadius: 12, border: '1px solid var(--clr-border)', background: 'var(--clr-surface)', fontSize: 16 }}
           />
           {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              aria-label="ล้างการค้นหา"
-              style={{
-                position: 'absolute', right: 12, background: 'none', border: 0,
-                color: 'var(--clr-ink-soft)', cursor: 'pointer', padding: 4, display: 'inline-flex',
-                fontSize: 16, lineHeight: 1,
-              }}
-            >
-              ×
-            </button>
+            <CloseButton onClick={() => setSearchQuery('')} label="ล้างการค้นหา" className="vmx-search-x" size={18} />
           )}
         </div>
       </div>
 
       {visibleSubjects.length === 0 && (
         <div className="vmx-subject-grid">
-          <div className="vmx-empty" style={{ gridColumn: '1 / -1' }}><Mochi state="curious" size={48} slot="search-empty" className="vmx-empty-mochi" />ไม่พบวิชาที่ค้นหา</div>
+          <div className="vmx-empty" style={{ gridColumn: '1 / -1' }}><Mochi state="curious" size={48} slot="search-empty" className="vmx-empty-mochi" />{selectedYear && !isScaffoldYear ? `ไม่พบวิชานี้ในปี ${selectedYear}` : 'ไม่พบวิชาที่ค้นหา'}</div>
         </div>
       )}
 
@@ -241,7 +214,7 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
               : yearSubjects.reduce((n, y) => n + countOf(y.id), 0))
             : (scopedCounts
               ? (scopedCounts[s.id] || 0)
-              : (countBySubject.get(s.id) ?? visibleQuestionCount(s.id, allQuestions)));
+              : countOf(s.id));
           // A subject with notes and no questions is still worth opening —
           // this selector is also where the Notes feature lands, and gating
           // it on the question count locked students out of written material
@@ -254,11 +227,11 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
           // paper and no questions for them yet is not out of the period.
           // Same predicate as the topic screen and Home (topicOnPaper).
           const outOfPhase = isEmpty && !!scopedCounts && s.id !== 'all'
-            && (countBySubject.get(s.id) ?? visibleQuestionCount(s.id, allQuestions)) > 0
+            && countOf(s.id) > 0
             && !(s.topics || []).some((t) => !t.hidden && topicOnPaper(s.id, t.id, selectedPhase));
           // null = the shelf is not known (loading, or unreadable): never "empty".
           const shelfDocs = isEmpty ? (docCounts ? (docCounts.get(s.id) || 0) : null) : 0;
-          const card = subjectCardCopy({ qbLoading, count, hasNotes: subjectHasNotes, docs: shelfDocs, docsChecked, outOfPhase });
+          const card = subjectCardCopy({ count, hasNotes: subjectHasNotes, docs: shelfDocs, docsChecked, outOfPhase });
 
           return (
             <button
@@ -267,7 +240,7 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
               data-subject={s.id}
               disabled={card.dead}
               onClick={() => {
-                if (isEmpty && !qbLoading) {
+                if (isEmpty) {
                   if (shelfDocs > 0) {
                     // The shelf hand-off the AI search's course card uses.
                     try { sessionStorage.setItem('vmx-library-subject', s.id || ''); } catch { /* nicety */ }
@@ -302,27 +275,17 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
               <div className="count" style={{ color: card.kind === 'empty' ? 'var(--clr-rose-text)' : (shelfDocs > 0 ? 'var(--clr-sage-text)' : 'var(--clr-ink-soft)') }}>
                 {card.text}
               </div>
-              {/* Coverage mini-bar — how much of this subject's practice
-                  pool the student has answered at least once. Sits with
-                  the count it explains; hidden while the bank loads or
-                  when nothing has been answered yet. */}
+              {/* How much of the course the student has answered at least once, along the foot of the card as on Home.
+                  It comes with the bank and takes no room: it used to push every row below it down. */}
               {(() => {
                 const cov = progressBySubject[s.id];
-                if (qbLoading || !cov || cov.covered === 0 || cov.total === 0 || isEmpty) return null;
-                return (
-                  <div
-                    title={`ทำข้อสอบไปแล้ว ${cov.covered}/${cov.total} ข้อ (${cov.pct}%)`}
-                    style={{ marginTop: 6, height: 4, borderRadius: 999, background: 'var(--clr-surface-2)', overflow: 'hidden', border: '1px solid var(--clr-border)' }}
-                  >
-                    <div style={{
-                      width: `${cov.pct}%`,
-                      height: '100%',
-                      borderRadius: 999,
-                      background: cov.pct >= 80 ? 'var(--clr-sage)' : cov.pct >= 40 ? 'var(--clr-gold)' : 'var(--clr-ink-soft)',
-                      transition: 'width var(--dur) var(--ease-out)',
-                    }} />
+                if (!cov || cov.covered === 0 || cov.total === 0 || isEmpty) return null;
+                return (<>
+                  <span className="vmx-sr-only">{`ทำไปแล้ว ${cov.covered}/${cov.total} ข้อที่พร้อมฝึกในวิชานี้`}</span>
+                  <div className="vmx-subject-progress-bar" aria-hidden="true">
+                    <div className="vmx-subject-progress-fill" style={{ '--p': Math.min(100, cov.pct) / 100, background: s.color }} />
                   </div>
-                );
+                </>);
               })()}
               {/* No grading chip (5.226): weighting, cutoffs and their
                   provenance are on the subject's own screen, in one folded
@@ -335,6 +298,20 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
         </div>
       ))}
 
+      {otherYears.length > 0 && (
+        <section className="vmx-subject-elsewhere" aria-labelledby="vmx-subject-elsewhere-title">
+          <h2 id="vmx-subject-elsewhere-title">ในปีอื่น</h2>
+          <div className="vmx-chip-row">
+            {otherYears.map(({ item, year }) => (
+              <button key={item.id} type="button" className="vmx-chip"
+                onClick={() => { setSubject(item.id); setPracticeMode('all'); setTopic?.(null); rememberViewIntent(readingIntent ? 'notes' : undefined); setView('topic-select'); }}>
+                <span>{item.name}</span><span className="vmx-subject-elsewhere-year">{`ปี ${year}`}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {isScaffoldYear && (
         <div style={{ marginTop: 24, padding: 16, borderRadius: 12, background: 'var(--clr-surface-2)', fontSize: 14, color: 'var(--clr-ink-soft)', lineHeight: 1.7 }}>
           <strong>ปีนี้กำลังวางโครงสร้าง</strong> — ข้อมูลรายวิชาและผู้สอนมาจากทะเบียนที่ตรวจสอบแล้ว<br/>
@@ -344,7 +321,7 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
       )}
 
       <div className="vmx-btn-row">
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← ย้อนกลับ</button>
+        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}><Way to="back" /> กลับ</button>
       </div>
     </>
   );

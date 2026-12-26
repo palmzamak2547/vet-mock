@@ -10,7 +10,8 @@ import Rail from '../../components/Rail.jsx';
 import TopBar from '../../components/TopBar.jsx';
 import Link from '../../components/Link.jsx';
 import { TOOL_RAIL } from './tool-rail.js';
-import { formatNumber, formatP, formatCi } from '../../../lib/stats/format.js';
+import { formatNumber, formatP, formatCi, formatCiRange } from '../../../lib/stats/format.js';
+import { pText } from '../../lib/result-model.js';
 import { copyParagraph } from '../../lib/clipboard.js';
 import { copyTable } from '../../../lib/runtime/export.js';
 import { useWs } from '../../ws-context.js';
@@ -250,12 +251,12 @@ function TwoByTwoPane({ t, lang, notify }) {
   // Clinical interpretation sentence
   const conf = String(Math.round(confLevel * 100));
   const interpretationText = useMemo(() => {
-    const pStr = formatP(tests.uncorrected.p);
+    const pStr = pText({ formatP }, tests.uncorrected.p);
     if (design === 'cohort' && measures.RR) {
       return t('tools.openepi.interp.rr', {
         conf,
         est: formatNumber(measures.RR.value, { kind: 'ratio' }),
-        ci: formatCi(measures.RR, lang),
+        ci: formatCiRange(measures.RR, lang),
         p: pStr,
         rd: formatNumber(measures.RD.value, { kind: 'proportion' }),
       });
@@ -264,7 +265,7 @@ function TwoByTwoPane({ t, lang, notify }) {
       return t('tools.openepi.interp.or', {
         conf,
         est: formatNumber(measures.OR.value, { kind: 'ratio' }),
-        ci: formatCi(measures.OR, lang),
+        ci: formatCiRange(measures.OR, lang),
         p: pStr,
       });
     }
@@ -272,7 +273,7 @@ function TwoByTwoPane({ t, lang, notify }) {
       return t('tools.openepi.interp.pr', {
         conf,
         est: formatNumber(measures.PR.value, { kind: 'ratio' }),
-        ci: formatCi(measures.PR, lang),
+        ci: formatCiRange(measures.PR, lang),
         p: pStr,
         rd: formatNumber(measures.PD.value, { kind: 'proportion' }),
       });
@@ -651,9 +652,9 @@ function DiagnosticPane({ t, lang, notify }) {
     return t('tools.openepi.interp.dx', {
       conf: String(Math.round(confLevel * 100)),
       se: formatNumber(metrics.Se.value, { kind: 'proportion' }),
-      seCi: formatCi(metrics.Se, lang),
+      seCi: formatCiRange(metrics.Se, lang),
       sp: formatNumber(metrics.Sp.value, { kind: 'proportion' }),
-      spCi: formatCi(metrics.Sp, lang),
+      spCi: formatCiRange(metrics.Sp, lang),
       lrp: formatNumber(metrics.LRpos.value, { kind: 'ratio' }),
       lrn: formatNumber(metrics.LRneg.value, { kind: 'ratio' }),
     });
@@ -985,7 +986,7 @@ function ProportionPane({ t, lang, notify }) {
       p: formatNumber(res.p, { kind: 'proportion' }),
       n: String(nn),
       conf: String(Math.round(confLevel * 100)),
-      ci: formatCi(res.wilson, lang),
+      ci: formatCiRange(res.wilson, lang),
     });
   }, [res, nn, confLevel, lang, t]);
 
@@ -1208,8 +1209,8 @@ function PersonTimePane({ t, lang, notify }) {
       r1: formatNumber(res.scaledR1, { kind: 'statistic', digits: 2 }),
       r0: formatNumber(res.scaledR0, { kind: 'statistic', digits: 2 }),
       irr: formatNumber(res.irr, { kind: 'ratio' }),
-      ci: formatCi({ value: res.irr, ci: res.irrExactCi, kind: 'ratio' }, lang),
-      p: formatP(res.test.p),
+      ci: formatCiRange({ value: res.irr, ci: res.irrExactCi, kind: 'ratio' }, lang),
+      p: pText({ formatP }, res.test.p),
     });
   }, [res, confLevel, lang, t]);
 

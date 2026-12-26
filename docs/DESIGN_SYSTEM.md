@@ -2,7 +2,7 @@
 
 > Status 2026-09-30: the source tokens remain canonical. Candidate 5.133.2 adds
 > left-aligned SR passages and clear loading/retry/partial-review states; its
-> current visual and contrast evidence belongs in [LAUNCH_READINESS.md](LAUNCH_READINESS.md).
+> current visual and contrast evidence belongs in the release's own proof, `docs/releases/<version>.md`.
 > The production review date below is historical, not a claim that every surface
 > has been re-audited against the latest release.
 
@@ -66,11 +66,23 @@ Additive. Existing code + magic values still work; new/migrated code uses these.
 ## Typography
 Thai-first. Base stack `'Sarabun','IBM Plex Sans Thai','Fraunces',system-ui`
 (set on `.vmx-app` and `html,body`). Core UI headings and controls use Sarabun;
-the brand wordmark alone keeps `Fraunces`. Mono
-(codes/kbd) = `JetBrains Mono`. Wiki reference titles carry **no emoji** and no
+the brand wordmark alone keeps `Fraunces`. Numbers are Sarabun too, big ones
+included (its digits are all one width). Mono (keys and codes only, never a
+number: its zero has a dot) = `JetBrains Mono`. Wiki reference titles carry **no emoji** and no
 study annotations (see `lib/vetwiki/schema.js wikiTitle`). *Consolidated 2026-09-03: self-hosted woff2 in `public/fonts/`
 (`npm run fonts:convert`), Google Fonts no longer serves Sarabun; only the six
 wired weights exist.*
+
+**Where Thai lines end.** Thai has no spaces, so the browser cuts words with a
+dictionary of its own, and it cuts compounds (`พื้น/ฐาน`, `โปรโต/ซัว`) as two.
+- Content (questions, explanations, VetWiki, glossary) goes through `RichText`
+  or `keepWords` (`lib/richtext.jsx`), which holds the words of
+  `lib/thai-keep.js` in one piece. A word seen cut there is added to that list.
+- Interface text is never split into spans: the English layer looks up whole
+  text nodes. It is ruled by `text-wrap-style` in `styles.css`: `pretty` for
+  running text, `balance` for headings and names, `auto` for buttons and labels.
+  Write `text-wrap-style`, not `text-wrap`: the short form also resets an
+  inherited `white-space: nowrap`.
 
 ## Accessibility invariants (preserve — do not regress)
 44px touch floor · `.vmx-skip-link` · `:focus-visible` (incl. the WebKit
@@ -95,20 +107,40 @@ patterns can still converge further.
 4. New motion → a `--dur/--ease` token + reduced-motion fallback.
 5. Interactive control → ≥ `--touch-min`, visible focus, non-colour state.
 6. No gradients/glass/glow/emoji-as-icon in the app (marketing `.lp-` excepted).
+7. No box is marked by a coloured line down one side, on any of the four sites (Palm, 25 Dec 2026). An icon, a tint or the
+   layout says what a box is; `lint:side-edges` keeps the line out.
 
 ## Feature stylesheets
 
 `src/styles-vca-entry.css` styles the licensing practice link only on VCA topic selection. The CC0 engraving is decorative and the Thai link remains readable without it.
 
-`src/styles-vetcalc.css` loads with the clinical calculator.
+`src/styles-vetcalc.css` loads with the clinical calculator, `src/styles-contribute.css` with the question form and the review queue, `src/styles-panic.css` with the exam-week card of a topic page.
 `src/styles-bench.css` loads with the screening bench controls and charts.
 `src/styles-external-doc.css` loads with the Library's external document reader.
 `src/styles-faculty.css` loads with the Faculty directory.
 `src/styles-portrait.css` loads with InstructorPortrait, wherever a lecturer's portrait is drawn.
 `src/styles-glass-light.css` loads with the glass pointer highlight on fine-pointer desktops.
-`src/styles-heatmap.css` loads with the Progress dashboard.
+`src/styles-heatmap.css` and `src/styles-progress.css` load with the Progress page.
+`src/styles-charts.css` loads with every page that draws columns or a line (`src/components/charts/`). The ring, a course's round picture (`src/components/CourseMark.jsx`) and the chart colours (`--chart-*`) are in `src/styles.css`, since Home draws them too.
+`src/styles-source-mark.css` loads where a source shows its mark (`src/components/SourceMark.jsx`): VetWiki and the library.
+`src/styles-conflict.css` loads with the box that shows two sources that disagree (`src/components/ConflictNote.jsx`), in VetWiki and the summary reader.
+`src/styles-topic.css` loads with a course's page of topics (`TopicSelectView`): its cards, bars and key.
+`src/styles-wrapped.css` loads with the story of a term (`PhaseWrappedView`), `src/styles-annotator.css` with drawing on a picture (`ImageAnnotator`).
+`src/styles-pdf-ink.css` loads with the PDF reader: its shell, tools, pages and page list, and the lasso, notebooks and tape.
 `src/styles-summary.css` loads with the video summary reader and sets its Glass header layout.
 `src/styles-phase.css` loads with the exam period picker.
+`src/styles-scope.css` loads with the sheet that changes the class year and the exam period (`components/ScopeSheet.jsx`).
+
+A new sheet over a page opens through `src/hooks/useBackCloses.js`, so Back closes it, and takes its head's drag from `src/hooks/useSheetDrag.js`.
+
+## Fields and labels (5.339.1)
+- Every text field, select and textarea starts from one zero-specificity rule beside the font rule in
+  `src/styles.css` (border, radius, fill, ink). A screen adds what differs and never restates the base.
+  `tests/e2e/screen-basics.spec.js` fails on a field that still wears the browser's own look.
+- A label that can carry Thai is `--vmx-sans`, untracked, never uppercase; `--vmx-mono` is for digits and
+  codes. `tests/unit/thai-label-typography.test.mjs` reads every file in `src/views` and `src/components`.
+- A row of buttons that is a list, not a Back/Next pair, is `.vmx-btn-row.is-stack`: the main button is
+  first in markup and stays on top on a phone.
 
 ## Action rows (5.235.0)
 An action row is any place a screen pairs a way back with a primary action,
@@ -197,6 +229,10 @@ in landscape; 390 and 1280 alone missed it).
 - Never animate the hero wash or add blur() orbs on first paint — the old
   four-colour animated mesh was removed for measured phone composite cost.
   The wash is STATIC; the grain tile is rasterised once and cached.
+- The landing's pictures of the app and its two skull stills are made, not
+  taken: `npm run landing:pictures` (`scripts/landing-pictures.mjs`) draws them
+  from a local build with a modelled student. Run it again after one of those
+  screens changes, and look at what it made.
 - Never conditional-mount or push the landing menu into document flow. That
   deletes navigation from the closed DOM, shifts the page on open, and makes
   focus/scroll ownership an afterthought. Keep one mounted curtain and change

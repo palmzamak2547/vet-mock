@@ -6,6 +6,8 @@
 
 --------------------------------------------------------------------------------
 
+> Since 5.370.0: names stand in rows above and below the model, joined to their points by a line, and keep their places until the model rests. They are dots below 640 px of stage width or 480 px of height. The toggle is a key beside the camera's, drawn only in Explore on a specimen with names (this replaces decision 12).
+
 ## Overview
 
 VetMock's study atlas (`atlas` view at `/app/atlas`, plus the standalone `atlas.html` shell) shows eight published 3D specimens built from licensed geometry: the visible dog (`canine-visible-ajou`), the abdomen specimen (`canine-abdomen-pixelbeaker`), the stark musculoskeletal dog (`canine-musculoskeletal-stark`), the whole canine skull (`canine-skull-nih282`), the segmented skull base (`canine-skull-base-cuhl9`), the equine skull (`equine-skull-edinburgh`), and the feline skeleton and écorché pair (`feline-skeleton-westerly`, `feline-ecorche-westerly`; écorché — the skinless muscle figure). Students rotate the model, explode it apart with a slider, compare two specimens side by side, toggle system layers, and run a name-recall quiz — but the model itself never says what the student is looking at. Names live in the part directory and the inspector, which answer "what is this pick called" only after the student has already picked.

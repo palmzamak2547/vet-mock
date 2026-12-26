@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { searchDocs } from '../../src/lib/search.js';
-import { exportRows, toAnki, toQuizlet, toCsv } from '../../src/lib/connect.js';
+import { exportRows, toQuizlet, toCsv } from '../../src/lib/connect.js';
 import { PAGES, parseRoute } from '../../src/router.js';
 
 test('library searches match the displayed Buddhist year as well as the title and years inside a span', () => {
@@ -14,7 +14,7 @@ test('library searches match the displayed Buddhist year as well as the title an
   assert.deepEqual(searchDocs(docs, '2568 VCA'), []);
 });
 
-for (const serialize of [toAnki, toQuizlet, toCsv]) {
+for (const serialize of [toQuizlet, toCsv]) {
   test(serialize.name + ' puts the original question address beside a stem that needs a figure', () => {
     const q = { domain: 'pathology', id: 693032, q: 'ภาพนี้', answer: 0, options: ['A', 'B'] };
     const file = (question) => serialize(exportRows([{ q: question, domainName: 'Pathology' }]));

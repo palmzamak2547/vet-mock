@@ -25,8 +25,9 @@
   --g-elev-float: var(--g-top), var(--g-rim), var(--g-shadow-float);
   --g-plate: color-mix(in oklab, var(--clr-surface) 58%, transparent);
   --g-plate-strong: color-mix(in oklab, var(--clr-surface) 76%, transparent);
-  /* Bars: ink-soft labels hold 5.5:1 over the darkest content that can pass under (84% over ink). */
-  --g-bar: color-mix(in oklab, var(--clr-surface) 84%, transparent);
+  /* Bars: at 84% a dark film under the bar turned it mud brown, and where nothing is blurred the page's own words
+     read through behind the labels. */
+  --g-bar: color-mix(in oklab, var(--clr-surface) 95%, transparent);
   --g-sheet: color-mix(in oklab, var(--clr-surface) 88%, transparent);
   --g-paper: color-mix(in oklab, var(--clr-surface) 95%, transparent);
   --g-hair: color-mix(in oklab, var(--clr-border) 58%, transparent);
@@ -44,8 +45,7 @@
 :is(:root[data-design="glass"][data-theme="dark"], [data-theme="dark"] .vmx-design-preview--glass) {
   --g-plate: color-mix(in oklab, var(--clr-surface) 52%, transparent);
   --g-plate-strong: color-mix(in oklab, var(--clr-surface) 70%, transparent);
-  /* 88% keeps ink-soft labels at 4.55:1 even over pure white passing under. */
-  --g-bar: color-mix(in oklab, var(--clr-surface) 88%, transparent);
+  --g-bar: color-mix(in oklab, var(--clr-surface) 95%, transparent);
   --g-sheet: color-mix(in oklab, var(--clr-surface) 90%, transparent);
   --g-hair: color-mix(in oklab, var(--clr-ink) 12%, transparent);
   --g-hi-soft: color-mix(in oklab, var(--clr-ink) 14%, transparent);
@@ -102,7 +102,6 @@
   accent-color: var(--clr-sage-text);
   scrollbar-color: var(--clr-ink-soft) var(--clr-bg);
   font-variant-numeric: tabular-nums;
-  --atlas-home-label: var(--text-sm);
 }
 :root[data-design="glass"] ::selection { color: var(--clr-bg); background: var(--clr-ink); }
 

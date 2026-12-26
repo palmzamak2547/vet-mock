@@ -17,6 +17,8 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { genMaskId } from '../lib/image-occlusion.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
+import NavIcon from './NavIcon.jsx';
+import { OverPage } from './OverPage.jsx';
 
 const ACCEPT_TYPES = 'image/png,image/jpeg,image/jpg,image/webp,image/svg+xml';
 const WARN_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB → warn but allow
@@ -303,6 +305,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
   };
 
   return (
+    <OverPage>
     <div
       className="vmx-modal-overlay vmx-editor-overlay"
       style={{ alignItems: 'flex-start', padding: 'env(safe-area-inset-top) 0 env(safe-area-inset-bottom)', overflow: 'auto' }}
@@ -321,7 +324,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label="แก้ไข Image Occlusion deck"
+        aria-label="แฟลชการ์ดปิดภาพ"
         tabIndex={-1}
         data-vmx-modal="true"
       >
@@ -329,7 +332,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
           <input
             type="text"
-            aria-label="ชื่อ Image Occlusion deck"
+            aria-label="ชื่อชุด"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="ชื่อ deck (เช่น Cardiac anatomy lateral)"
@@ -345,10 +348,10 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
             }}
           />
           <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" style={{ minHeight: 44 }} onClick={onClose}>
-            ✕ ปิด
+            ปิด
           </button>
           <button type="button" className="vmx-btn vmx-btn-sm" style={{ minHeight: 44 }} onClick={handleSave}>
-            ✓ บันทึก
+            บันทึก
           </button>
         </div>
 
@@ -367,7 +370,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
             style={{ minHeight: 44 }}
             onClick={() => fileInputRef.current?.click()}
           >
-            📷 {imageDataUrl ? 'เปลี่ยนรูป' : 'อัปโหลดรูป'}
+            {imageDataUrl ? 'เปลี่ยนรูป' : 'อัปโหลดรูป'}
           </button>
           <button
             type="button"
@@ -376,7 +379,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
             onClick={() => setTool('select')}
             title="เลือก / ย้าย / ปรับขนาด"
           >
-            ↖ เลือก
+            เลือก
           </button>
           <button
             type="button"
@@ -385,7 +388,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
             onClick={() => setTool('rect')}
             title="ลากเพื่อสร้างกล่อง"
           >
-            🟦 วาดกล่อง
+            วาดกล่อง
           </button>
           <button
             type="button"
@@ -419,7 +422,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
               color: 'var(--clr-ink-soft)',
             }}
           >
-            <div style={{ fontSize: 36, marginBottom: 8 }}>📷</div>
+            <div style={{ marginBottom: 8, color: 'var(--clr-sage-text)' }}><NavIcon name="image" size={36} /></div>
             <div style={{ fontWeight: 600, color: 'var(--clr-ink)', marginBottom: 4 }}>
               อัปโหลดรูป
             </div>
@@ -535,7 +538,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
             background: 'var(--clr-surface-2, var(--clr-surface))',
             border: '1px solid var(--clr-border)',
           }}>
-            <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 6, fontFamily: 'var(--vmx-mono)' }}>
+            <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 6, fontFamily: 'var(--vmx-sans)' }}>
               กล่องที่เลือก
             </div>
             <input
@@ -624,5 +627,6 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
         )}
       </div>
     </div>
+    </OverPage>
   );
 }

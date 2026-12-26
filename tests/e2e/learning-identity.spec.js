@@ -52,8 +52,7 @@ for (const mode of ['weak', 'bookmarks']) test(`Dashboard ${mode} practice survi
   await page.goto('/app', { waitUntil: 'domcontentloaded' });
   const named = page.locator('.vmx-subject-card').filter({ hasText: priorSubject.name });
   await named.click();
-  await expect(page.getByRole('heading', { level: 1, name: 'เลือก หัวข้อ', exact: true })).toBeVisible();
-  await expect(page.locator('.vmx-hero')).toContainText(priorSubject.name);
+  await expect(page.getByRole('heading', { level: 1, name: priorSubject.name, exact: true })).toBeVisible();
   // The desktop rail still has a ความคืบหน้า row; the phone bar gave that
   // slot to ทบทวน (2026-10-12) and carries progress inside the profile hub,
   // so a phone reaches the page the way a student does: โปรไฟล์ → ความคืบหน้า.
@@ -66,9 +65,9 @@ for (const mode of ['weak', 'bookmarks']) test(`Dashboard ${mode} practice survi
     await page.locator('main').getByRole('button', { name: /^ความคืบหน้า/ }).click();
   }
   await expect(page.locator('h1')).toContainText('ความคืบหน้า');
-  const launch = page.getByRole('button', { name: mode === 'weak' ? 'ทำข้อที่อ่อน (1)' : 'ทำ Bookmarks (1)', exact: true });
+  const launch = page.getByRole('button', { name: mode === 'weak' ? 'ทำข้อที่อ่อน (1)' : 'ทำข้อที่บันทึกไว้ (1)', exact: true });
   await launch.click();
-  await expect(page.locator('.vmx-hero')).toContainText(mode === 'weak' ? 'Weak Spots — ข้อที่ผิดบ่อย' : 'Bookmark — เฉพาะข้อที่บันทึก');
+  await expect(page.locator('.vmx-hero')).toContainText(mode === 'weak' ? 'ข้อที่ผิดบ่อย' : 'เฉพาะข้อที่บันทึกไว้');
   await page.getByRole('button', { name: /^เริ่มฝึก/ }).click();
   await expect(page.locator('.vmx-question-card')).toContainText(weakQuestion.q);
   await expect(page.locator('.vmx-progress')).toContainText('1 / 1');

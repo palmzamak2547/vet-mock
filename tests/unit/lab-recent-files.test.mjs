@@ -112,11 +112,8 @@ test('a browser that refuses storage never breaks the page', async () => {
 });
 
 test('LabView no longer touches the device storage for the recent list', () => {
-  const calls = [...labCode.matchAll(/localStorage\s*\.\s*(getItem|setItem|removeItem)\s*\(([^)]*)\)/g)];
-  assert.ok(calls.length > 0, 'the onboarding flag still uses the device storage, so the scan is looking at real code');
-  for (const [text, , args] of calls) {
-    assert.ok(!/RECENT_KEY|vmx-lab-recent-files/.test(args), `LabView still stores the recent files in localStorage: ${text}`);
-  }
+  assert.match(labCode, /writeRecentFiles\(/, 'the scan is looking at real code');
+  assert.doesNotMatch(labCode, /localStorage/, 'LabView touches the device storage itself');
   assert.ok(!/RECENT_KEY\s*=\s*['"]vmx-lab-recent-files['"]/.test(labCode), 'the key is defined in recent-files.js only');
 });
 
@@ -133,6 +130,6 @@ test('LabView reads, writes and clears the list through recent-files.js, and dro
 });
 
 test('the note under the list tells the student it lasts until the tab is closed', () => {
-  assert.match(labCode, /รายการนี้อยู่จนกว่าจะปิดแท็บ/);
+  assert.match(labCode, /เหลือแค่ชื่อจนกว่าจะปิดแท็บ/);
   assert.ok(!/persist ข้าม session/.test(labCode), 'the English note about blobs is replaced by plain Thai');
 });

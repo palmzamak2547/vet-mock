@@ -9,7 +9,7 @@
 // the one headings already follow: a label that can carry Thai is Sarabun,
 // letter-spacing 0, never uppercased. Mono stays for digits and codes.
 //
-// This reads the JSX of the screens the w3 visual pass owns and fails on any
+// This reads the JSX of every screen and component and fails on any
 // element whose own literal text is Thai while its inline style asks for the
 // mono face, positive tracking or uppercase. The class rules are checked by
 // tests/unit/style-metrics-floors.test.mjs, which resolves the cascade.
@@ -17,20 +17,14 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { parse } from '@babel/parser';
 
-const FILES = [
-  'src/views/ResultsView.jsx',
-  'src/views/ReviewView.jsx',
-  'src/components/Question.jsx',
-  'src/views/ExamView.jsx',
-  'src/views/TopicSelectView.jsx',
-  'src/views/WrapUpView.jsx',
-  'src/views/HomeView.jsx',
-  'src/components/ToolsFAB.jsx',
-  'src/components/PinButton.jsx',
-];
+// Every screen and component, so a new one is read the day it lands. Nine
+// screens were listed here until 23 Dec 2026, and the others still had it.
+const FILES = ['src/views', 'src/components'].flatMap((dir) => readdirSync(new URL(`../../${dir}/`, import.meta.url), { recursive: true })
+  .filter((f) => f.endsWith('.jsx'))
+  .map((f) => `${dir}/${f.replace(/\\/g, '/')}`));
 
 const THAI = /[฀-๿]/;
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -99,7 +93,7 @@ function offenders(file) {
   return hits;
 }
 
-test('UI-01: no Thai label on the study screens is inline-styled mono, tracked or uppercased', () => {
+test('UI-01: no Thai label is inline-styled mono, tracked or uppercased', () => {
   const hits = FILES.flatMap(offenders);
   assert.deepEqual(hits, [], `Thai set in a Latin eyebrow style:\n${hits.join('\n')}`);
 });
@@ -113,4 +107,21 @@ test('UI-01: the checker sees what it is meant to catch', () => {
   walk(ast.program, (n) => { if (!el && n.type === 'JSXElement') el = n; });
   assert.match(ownText(el), THAI);
   assert.equal(inlineStyle(el, src).letterSpacing, "'0.15em'");
+});
+
+// The stylesheets as well: twelve rules tracked or capitalised a Thai label there after the inline ones
+// were gone. A tracked rule is for Latin only, and the ones that are stand here by name.
+const LATIN_ONLY = new Set([
+  '.vmx-cmdk-kbd', '.vm-card-kicker', '.vm-flip-card small',
+  '.vm-host[data-effect=streak] .vm-stage-mascot::before', '.vm-host[data-effect=chapter] .vm-stage-mascot::before',
+]);
+const tracked = (css) => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .filter(([, , body]) => Number(body.match(/letter-spacing:\s*([\d.]+)em/)?.[1] || 0) >= 0.04)
+  .map(([, selector]) => selector.trim());
+
+test('UI-01: no stylesheet tracks a label that is not Latin', () => {
+  const sheets = readdirSync(new URL('../../src/', import.meta.url)).filter((f) => /^styles.*\.css$/.test(f));
+  assert.ok(sheets.length > 5);
+  assert.deepEqual(sheets.flatMap((f) => tracked(read(`src/${f}`)).filter((s) => !LATIN_ONLY.has(s)).map((s) => `${f}: ${s}`)), []);
+  assert.deepEqual(tracked('.a { letter-spacing: 0.08em; } .b { letter-spacing: -0.01em; } .c { letter-spacing: .02em }'), ['.a']);
 });

@@ -45,7 +45,7 @@ test('a late adaptive chunk cannot reopen an exam after leaving its configuratio
   await adaptiveConfig(page);
   await page.getByRole('button', { name: /^เริ่มฝึก/ }).click();
   await expect.poll(() => intercepted).toBe(true);
-  await page.getByRole('button', { name: '← หน้าแรก', exact: true }).click();
+  await page.locator('.vmx-config-back').click();
   await openHomeModes(page);
   await expect(page.getByRole('button', { name: /ฝึกแบบเลือกจำนวน/ })).toBeVisible();
   release();

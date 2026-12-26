@@ -126,6 +126,19 @@ test('a question figure holds its frame before the image arrives, and the stem b
   await expect(frame).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });
 
+test('a tall figure stands in a frame of its own shape, with no white bar beside it', async ({ page }) => {
+  const tall = QB_Y5_ZOONOSES_2026.find((q) => q.id === 104009);
+  const [w, h] = QUESTION_MEDIA_SIZES[tall.image];
+  await parkSet(page, [tall, NEXT_QUESTION]);
+  await page.goto('/app');
+  await page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ }).click();
+  await expect.poll(async () => (await measureCard(page)).loaded).toBe(true);
+  const card = await measureCard(page);
+  // The frame is never narrower than 260 px, for the words under it.
+  const expected = Math.max(258, card.height * w / h);
+  expect(Math.abs(card.width - expected), `a frame of ${card.width}x${card.height} for a picture of ${w}x${h}`).toBeLessThanOrEqual(3);
+});
+
 // The sizes arrive with the question banks. A set kept on the device can be on screen before
 // they do: the test above waits for them first, so that card was never measured.
 test('a card drawn before the sizes have arrived takes its frame from the picture, and does not move when the sizes land', async ({ page }) => {

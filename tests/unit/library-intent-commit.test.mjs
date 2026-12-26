@@ -20,7 +20,7 @@ const { default: LibraryView } = await loadModule('src/views/LibraryView.jsx', {
       return { stale: Promise.resolve(null), fresh: Promise.resolve({ docs: [], configured: true }) };
     };` },
 ] });
-const queryValue = view => findAll(view.tree, node => node.type === 'input' && node.props.placeholder === 'ค้นหาชื่อเอกสาร วิชา ผู้สอน หรือคำในเนื้อหา…')[0].props.value;
+const queryValue = view => findAll(view.tree, node => node.type === 'input' && node.props.placeholder === 'ชื่อเอกสาร วิชา ผู้สอน หรือคำในเนื้อหา')[0].props.value;
 
 test('Library handoffs survive discarded renders, acknowledge only captured rows and retain URL/same-view behavior', async t => {
   const tickets = new Map(), local = new Map(), listeners = new Map();

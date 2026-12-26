@@ -675,48 +675,6 @@ export function timeForQuestion(q, baseSeconds) {
   return baseSeconds;
 }
 
-/**
- * The least and the most a whole-set clock gives `count` questions drawn from
- * `pool`. The clock adds up timeForQuestion over the draw, and written and
- * matching items get more than the base, so count × base is only the least:
- * "สอบจริง 50" on Swine Clinic read 50 minutes and could run 67. Without a
- * pool (still counting) it is count × base, as before.
- */
-export function wholeSetTime(pool, count, baseSeconds) {
-  const n = Math.max(0, Math.floor(Number(count) || 0));
-  const base = Number(baseSeconds) || 0;
-  if (!Array.isArray(pool) || !pool.length) {
-    const total = Math.max(0, Math.round(n * base));
-    return { min: total, max: total };
-  }
-  const allowances = pool.map((q) => timeForQuestion(q, base)).sort((a, b) => a - b);
-  const take = Math.min(n, allowances.length);
-  let min = 0;
-  let max = 0;
-  for (let i = 0; i < take; i++) {
-    min += allowances[i];
-    max += allowances[allowances.length - 1 - i];
-  }
-  return { min, max };
-}
-
-const formatSetSeconds = (seconds) => {
-  const total = Math.max(0, Math.round(seconds));
-  if (!total) return '0 นาที';
-  const m = Math.floor(total / 60);
-  const sec = total % 60;
-  if (!m) return `${sec} วินาที`;
-  return sec ? `${m} นาที ${sec} วินาที` : `${m} นาที`;
-};
-
-/** '50 นาที' when every draw gets the same time, '50 ถึง 67 นาที' when not. */
-export function wholeSetTimeLabel({ min, max }) {
-  if (min === max) return formatSetSeconds(min);
-  // Whole minutes, rounded outward, so neither end claims more than it can.
-  if (min >= 60) return `${Math.floor(min / 60)} ถึง ${Math.ceil(max / 60)} นาที`;
-  return `${formatSetSeconds(min)} ถึง ${formatSetSeconds(max)}`;
-}
-
 // Categorize a question for the ConfigView type-filter chip.
 //   'mcq'     = pure multiple-choice / true-false (mcq, tf, match)
 //   'writing' = anything that needs typing input (short, essay, fill)
@@ -765,15 +723,44 @@ export function updateStreak(lastStudyDate, currentStreak, freezeUsedAt = null, 
  * alive through yesterday, and through the day before while the freeze could
  * still save it (the next graded set would); after that it is over and reads 0.
  * The Pomodoro streak is expired on read the same way.
+ *
+ * With no saved record at all (a history restored from the account before the
+ * record caught up) the days that hold answers are counted instead. Home did
+ * this alone, so it said "2 วันต่อเนื่อง" beside a header, a progress page and a
+ * profile that said 0: every screen passes its history here now.
  */
-export function streakShown(streakData, now = Date.now()) {
-  const streak = Number(streakData?.streak) || 0;
-  if (!streakData?.lastDate || streak <= 0) return 0;
+export function streakShown(streakData, now = Date.now(), history = null) {
+  if (!streakData?.lastDate) return streakFromDays(history, now);
+  const streak = Number(streakData.streak) || 0;
+  if (streak <= 0) return 0;
   const diff = bangkokDayNumber(now) - bangkokDayNumber(streakData.lastDate);
   if (!Number.isFinite(diff)) return 0;
   if (diff <= 1) return streak;
   if (diff === 2 && streak >= 5 && !streakData.freezeUsedAt) return streak;
   return 0;
+}
+
+/** The run of days with an answer that ends today, or yesterday when today has none yet. */
+function runOfDays(history, now) {
+  if (!Array.isArray(history) || history.length === 0) return { run: 0, last: null };
+  const days = new Set(history.filter((row) => row?.date).map((row) => bangkokDayNumber(row.date)));
+  const today = bangkokDayNumber(now);
+  const last = days.has(today) ? today : today - 1;
+  let run = 0;
+  while (days.has(last - run)) run += 1;
+  return { run, last };
+}
+const streakFromDays = (history, now) => runOfDays(history, now).run;
+
+/**
+ * The record a finished set counts on from. With none saved it is the run the
+ * screens are already showing (streakShown): counted from nothing, a student on
+ * "2 วันต่อเนื่อง" finished a set and read "วันนี้เป็นวันที่ 1", and lost the two.
+ */
+export function streakRecord(streakData, history, now = Date.now()) {
+  if (streakData?.lastDate) return streakData;
+  const { run, last } = runOfDays(history, now);
+  return run ? { streak: run, lastDate: bangkokDayStart(last), freezeUsedAt: null } : (streakData || {});
 }
 
 export function downloadJSON(data, filename) {

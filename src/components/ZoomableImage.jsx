@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { loadMediaSizes, mediaSize, mediaSizesLoaded } from '../lib/media-size.js';
+import NavIcon from './NavIcon.jsx';
+import { OverPage } from './OverPage.jsx';
 
 const OFFICIAL_SOURCE_HOSTS = [
   /(^|\.)who\.int$/i,
@@ -35,6 +37,14 @@ const RetryIcon = () => (
     <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5" />
   </svg>
 );
+
+// On a wide screen a tall picture stood in a frame as wide as the card, between two white bars. The figure is
+// as wide as the picture at its full height (and its border), and never too narrow for its caption. The height
+// is a number of pixels, or a length of its own (the review card's follows the screen).
+const figureWidth = (size, maxHeight) => {
+  const tall = typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight;
+  return `max(260px, calc(${tall} * ${(size.width / size.height).toFixed(4)} + 2px))`;
+};
 
 // Inline image that opens in a full-screen lightbox modal when tapped.
 // Tap anywhere outside the image (or the × button, or press Esc) to close.
@@ -129,7 +139,7 @@ export default function ZoomableImage({
 
   return (
     <>
-      <figure className="vmx-zoom-figure">
+      <figure className="vmx-zoom-figure" style={size ? { maxWidth: figureWidth(size, maxHeight) } : undefined}>
         {failed ? (
           // The frame the picture would have had, to the pixel: the note takes
           // the picture's place and the retry takes the strip's.
@@ -191,6 +201,7 @@ export default function ZoomableImage({
         )}
       </figure>
       {open && !failed && (
+        <OverPage>
         <div
           ref={dialogRef}
           onClick={closeLightbox}
@@ -208,7 +219,7 @@ export default function ZoomableImage({
             aria-label="ปิดภาพขยาย"
             className="vmx-image-lightbox__close"
           >
-            ×
+            <NavIcon name="close" size={22} />
           </button>
           {/* The largest box of the picture's own shape that fits the screen, so
               a small picture is drawn larger here, never smaller than on the
@@ -233,6 +244,7 @@ export default function ZoomableImage({
             แตะนอกภาพ, กด ×, Esc เพื่อปิด
           </div>
         </div>
+        </OverPage>
       )}
     </>
   );

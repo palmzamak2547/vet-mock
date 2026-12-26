@@ -16,6 +16,7 @@ import { lazyWithRetry } from '../lib/lazy-retry.js';
 import { useDropdownAnchor } from '../hooks/useDropdownAnchor.js';
 import NavIcon from './NavIcon.jsx';
 import ErrorBoundary from './ErrorBoundary.jsx';
+import { hideWinterNight } from '../lib/winter-night.js';
 
 // The motion settings (MotionSettings.jsx, with lib/haptics.js) load when the panel first opens, not with
 // every visit. Until they arrive, and if they cannot, the panel shows the same closed row they open from,
@@ -59,7 +60,7 @@ const PALETTES = [
 // Each language is named in its own language and marked with it, so the page's translation leaves
 // both names as they are and a reader of either finds theirs.
 const LANGUAGES = [{ id: 'th', name: 'ไทย' }, { id: 'en', name: 'English' }];
-const HEAD = { fontSize: 14, color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.06em', fontFamily: 'var(--vmx-mono)', marginBottom: 6 };
+const HEAD = { fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)', marginBottom: 6 };
 const GLASS_HEAD = { fontSize: 14, fontWeight: 600, color: 'var(--clr-ink-soft)', lineHeight: 1.2, letterSpacing: 0, marginBottom: 6 };
 const APPEARANCE_LABEL = 'ตั้งค่าหน้าตาแอป';
 const DESIGNS = [{ id: 'glass', label: 'ดีไซน์ใหม่' }, { id: 'classic', label: 'ดีไซน์เดิม' }];
@@ -136,7 +137,7 @@ function DesignChoices({ design }) {
   );
 }
 
-export default function ThemePicker({ theme, themePref = theme, setTheme, palette, setPalette, season = 'default', setSeasonPref, uiLang = 'th', setUiLang }) {
+export default function ThemePicker({ theme, themePref = theme, setTheme, palette, setPalette, season = 'default', setSeasonPref, uiLang = 'th', setUiLang, asked = 0 }) {
   const design = useSyncExternalStore(subscribeDesign, readDesign);
   const heading = design === 'glass' ? GLASS_HEAD : HEAD;
   // The pick, not the colour on screen: under 'system' neither สว่าง nor มืด is
@@ -147,10 +148,15 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
   const choose = (apply) => {
     apply();
     setOpen(false);
-    wrapRef.current?.querySelector('button')?.focus();
+    focusTrigger();
   };
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
+  // On a phone's sub-pages the panel opens from the account's menu and its own button is not drawn.
+  const focusTrigger = () => {
+    const own = wrapRef.current?.querySelector('button');
+    (own?.getClientRects().length ? own : document.querySelector('.vmx-usermenu-trigger'))?.focus();
+  };
   const DROPDOWN_MIN_W = 220;
   const anchorSide = useDropdownAnchor(wrapRef, open, DROPDOWN_MIN_W);
   const panelRef = useRef(null);
@@ -159,6 +165,11 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
   // outside does. Opened by a tap or a click, focus stays on the button: moving
   // it scrolled a phone's page to the panel.
   const openedByKeys = useRef(false);
+  useEffect(() => {
+    if (!asked) return;
+    openedByKeys.current = true;
+    setOpen(true);
+  }, [asked]);
   useEffect(() => {
     if (!open || !openedByKeys.current) return;
     const panel = panelRef.current;
@@ -175,7 +186,7 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
     const onKeyDown = (e) => {
       if (e.key !== 'Escape') return;
       setOpen(false);
-      wrapRef.current?.querySelector('button')?.focus();
+      focusTrigger();
     };
     // Escape works from the moment the panel is open: a key pressed in the
     // same frame as the open is not lost. Only the outside-click listener
@@ -192,7 +203,7 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
     };
   }, [open]);
   return (
-    <div ref={wrapRef} style={{ position: 'relative' }}>
+    <div ref={wrapRef} className="vmx-theme-wrap">
       <button
         className="vmx-theme-btn"
         onClick={(e) => { openedByKeys.current = e.detail === 0; setOpen((o) => !o); }}
@@ -202,7 +213,7 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
         aria-label={APPEARANCE_LABEL}
         aria-expanded={open}
       >
-        <NavIcon name={theme === 'light' ? 'moon' : 'sun'} size={18} />
+        <NavIcon name={theme === 'light' ? 'moon' : 'sun'} size={20} />
       </button>
       {open && (
         <div
@@ -279,7 +290,7 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 12 }}>
                 <button
                   type="button"
-                  onClick={() => choose(() => setSeasonPref('christmas'))}
+                  onClick={() => choose(() => { hideWinterNight(false); setSeasonPref('christmas'); })}
                   className={`vmx-chip ${season === 'christmas' ? 'active' : ''}`}
                   aria-pressed={season === 'christmas'}
                   style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, padding: '5px 10px' }}

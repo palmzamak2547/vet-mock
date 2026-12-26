@@ -52,6 +52,13 @@ test('the Glass tab marker follows the active tab through motion and reduced mot
 async function openPointerPicker(page) {
   const picker = page.locator('.vmx-reading-pointer-picker');
   await picker.waitFor({ state: 'attached', timeout: 25_000 });
+  // "ย่อหน้าถัดไป" glides the page to its paragraph. A press on something that is still moving can begin on the
+  // summary and end beside it, and the picker then stays shut: wait until the page has stood still for 200 ms.
+  await page.waitForFunction(() => {
+    const now = performance.now();
+    if (window.__lastY !== window.scrollY) { window.__lastY = window.scrollY; window.__stillSince = now; }
+    return now - window.__stillSince > 200;
+  });
   if (!(await picker.evaluate((el) => el.open))) {
     await picker.locator('summary').click();
   }
@@ -238,15 +245,15 @@ test('the existing Mochi page leads to real rest and focus, with its examples ke
 test('Home lists one rest place, and its doors open the timer and the game', async ({ page }) => {
   await page.goto('/');
   const group = page.locator('.vmx-feature-group[data-category="focus"]');
-  await expect(group.locator('.vmx-feature-card')).toHaveCount(1, { timeout: 20_000 });
-  await expect(page.locator('.vmx-feature-card-title').filter({ hasText: /^(จับเวลาโฟกัส|มินิเกม)$/ })).toHaveCount(0);
+  await expect(group.locator('[data-feature]')).toHaveCount(1, { timeout: 20_000 });
+  await expect(page.locator('.vmx-feature-menu .vmx-quick-tile-label').filter({ hasText: /^(จับเวลาโฟกัส|มินิเกม)$/ })).toHaveCount(0);
   await group.getByRole('button', { name: /พักใจ/ }).click();
   await expect(page).toHaveURL(/\/app\/mochi$/);
   await expect(page.getByRole('heading', { level: 1, name: 'พักใจ' })).toBeVisible();
   // Each door's own back control returns to พักใจ, not Home.
   await page.getByRole('button', { name: 'เกมลูกไก่หนีเชื้อโรค', exact: true }).click();
   await expect(page).toHaveURL(/\/app\/game$/);
-  await page.getByRole('button', { name: 'กลับไปหน้าพักใจ', exact: true }).click();
+  await page.locator('.vmx-back-bar').getByRole('button', { name: 'พักใจ', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'พักใจ' })).toBeVisible();
   await page.getByRole('button', { name: 'จับเวลาโฟกัส', exact: true }).click();
   await expect(page).toHaveURL(/\/app\/focus$/);

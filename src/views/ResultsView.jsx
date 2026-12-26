@@ -7,7 +7,7 @@ import { reportFailure } from '../lib/report-failure.js';
 export const PRACTICE_PASS_PCT = 60;
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
-import { answerOutcome, isWritingType } from '../hooks/utils.js';
+import { answerOutcome, isWritingType, reviewOutcome } from '../hooks/utils.js';
 import BackBar from '../components/BackBar.jsx';
 import ExamSaveNotice from '../components/ExamSaveNotice.jsx';
 import DigitRoll from '../components/DigitRoll.jsx';
@@ -21,13 +21,16 @@ import { playFinishSound } from '../lib/ui-sound-loader.js';
 import { shareableQuestions } from '../lib/share-link.js';
 import { SUBJECTS } from '../data/curriculum.js';
 import ShareSetSheet from '../components/ShareSetSheet.jsx';
-import { drawScoreCard, SCORE_STRIP } from '../lib/share-card/score-card.js';
 import { picture } from '../lib/share-card/kit.js';
 import { MOCHI_POSE_ASSETS } from '../data/mochi-poses.generated.js';
 import { hasTopic, articleForQuestion } from '../lib/vetwiki/registry-lite.js';
 import { FEATURE_FLAGS } from '../lib/feature-registry.js';
 import WeakSpots from '../components/WeakSpots.jsx';
-import NavIcon from '../components/NavIcon.jsx';
+import { markTipSeen, shouldShowTip } from '../lib/first-tip.js';
+import { SetMap, TopicScores } from '../components/SetSeen.jsx';
+import { setTopics } from '../lib/set-topics.js';
+import { askReviewAt, reviewKey } from '../lib/review-jump.js';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import { useMotionPreferences } from '../hooks/useMotionPreferences.js';
 import LadderStrip from '../components/LadderStrip.jsx';
 import { ladderStep, ladderStepFor, ladderVerdict, rememberLadderStep } from '../lib/practice-ladder.js';
@@ -311,10 +314,10 @@ export default function ResultsView({
       });
     }
   };
-  const handleContinueMore = (n) => {
+  const handleContinueMore = (n, at = { subject: ctxSubj, topic: ctxTopic }) => {
     if (!startExam) return;
     startExam({
-      mode: 'quick', practiceMode: 'all', subject: ctxSubj || 'all', topic: ctxTopic || null,
+      mode: 'quick', practiceMode: 'all', subject: at.subject || 'all', topic: at.topic || null,
       questionCategory: 'all', numQuestions: n, useTimer: false, onlyPastPaper: pastOnly, selectedPhase,
       // "อีก" means more, not again: a topic can hold fewer questions than the
       // row offers, and the set was padded with the ones just answered.
@@ -396,6 +399,11 @@ export default function ResultsView({
   }, [questions, ctxSubj, ctxTopic]);
   const openArticle = () => { setSubject?.(article.subject); setTopic?.(article.topic); setView('knowledge'); };
   const openReview = () => setView('review');
+  const openReviewAt = (i) => { askReviewAt(reviewKey(questions[i])); openReview(); };
+  // Said the first time there is something to say it about, then never again.
+  const [queueHint] = useState(() => wrongCount > 0 && shouldShowTip('results-queue'));
+  useEffect(() => { if (queueHint) markTipSeen('results-queue'); }, [queueHint]);
+  const topicRows = startExam ? setTopics(autoQs, (q) => answerOutcome(q, answers[q.id]), SUBJECTS) : [];
 
   // One filled button, by what the moment needs. Practice showed every key
   // during the set, so fixing the misses leads; an exam showed none, so its
@@ -444,6 +452,8 @@ export default function ResultsView({
   const storyDraw = useCallback(async (theme) => {
     const total = autoQs.length;
     const isWritingOnly = total === 0;
+    // The picture's own code comes with the picture, not with every result.
+    const { drawScoreCard, SCORE_STRIP } = await import('../lib/share-card/score-card.js');
     const [mochi, strip] = await Promise.all([
       picture(MOCHI_POSE_ASSETS[isWritingOnly ? 'read' : mochiResultPose({ correct: score.correct, total }, total)]),
       picture(SCORE_STRIP),
@@ -472,6 +482,7 @@ export default function ResultsView({
     <div className="vmx-results">
       <BackBar onBack={goHome} label="หน้าแรก" mochi={false} />
       <div className="vmx-results-grid">
+        <div className="vmx-res-seen">
         {/* The score, said once: verdict word, number, the fraction with the
             time, and the bar with one tick at the practice mark. */}
         <section className={`vmx-res-card vmx-res-step${paced}`} aria-label="ผลชุดนี้">
@@ -510,6 +521,7 @@ export default function ResultsView({
                   </div>
                 </div>
               </div>
+              <SetMap outcomes={questions.map((q) => reviewOutcome(q, answers[q.id]))} onOpen={openReviewAt} />
               {writingQs.length > 0 ? <p className="vmx-res-note">{`มีข้อเขียน ${writingQs.length} ข้อ ตรวจเองตามเกณฑ์ในหน้าเฉลย`}</p> : null}
             </>
           ) : (
@@ -520,19 +532,18 @@ export default function ResultsView({
           )}
           {season === 'christmas' && (
             <Suspense fallback={null}>
-              <ChristmasResultGreeting
-                matchedCount={score.correct}
-                gradedTotal={autoQs.length}
-                writingOnly={autoQs.length === 0}
-              />
+              <ChristmasResultGreeting total={autoQs.length + writingQs.length} />
             </Suspense>
           )}
         </section>
 
-        <div className="vmx-res-actions">
-          {/* A result that could not be saved says so right under the score. */}
-          <ExamSaveNotice status={saveStatus} />
+        {/* A result that could not be saved says so right under the score. */}
+        <ExamSaveNotice status={saveStatus} />
 
+        {topicRows.length > 0 ? <TopicScores rows={topicRows} onPractise={(row) => handleContinueMore(5, row)} /> : null}
+        </div>
+
+        <div className="vmx-res-actions">
           {/* The one filled button: pinned under the thumb on a phone, at the
               top of this column on a wide screen. */}
           {primary ? (
@@ -542,7 +553,7 @@ export default function ResultsView({
                   <span className="vmx-res-primary-label">{primary.label}</span>
                   {primary.sub ? <span className="vmx-res-primary-sub">{primary.sub}</span> : null}
                 </span>
-                <span className="vmx-res-primary-arrow" aria-hidden="true">→</span>
+                <span className="vmx-res-primary-arrow" aria-hidden="true"><Way /></span>
               </button>
             </div>
           ) : null}
@@ -563,7 +574,7 @@ export default function ResultsView({
                 <span className="vmx-res-next-label">{nextRow.label}</span>
                 {nextRow.sub ? <span className="vmx-res-next-sub">{nextRow.sub}</span> : null}
               </span>
-              <span className="vmx-res-next-go" aria-hidden="true">›</span>
+              <span className="vmx-res-next-go" aria-hidden="true"><Way /></span>
             </button>
           ) : null}
 
@@ -582,7 +593,7 @@ export default function ResultsView({
             wrongQs={autoQs.filter((q) => answerOutcome(q, answers[q.id]) === 'wrong')}
             answers={answers}
           />
-          {wrongCount > 0 ? <p className="vmx-res-note">ข้อที่พลาดซ้ำครั้งที่สองจะกลับมาในคิวทบทวนเอง</p> : null}
+          {queueHint ? <p className="vmx-res-note">ข้อที่พลาดซ้ำครั้งที่สองจะกลับมาในคิวทบทวนเอง</p> : null}
 
           {autoQs.length > 0 && sessionKind !== 'redo' ? (
             <section className="vmx-next-ladder" aria-labelledby="vmx-next-ladder-title">
@@ -633,94 +644,32 @@ function fmtTimeSec(n) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-// ─── ChallengeComparisonBox — Round 2B/3 (2026-05-18) ────────────
-// Visible only when receiver finishes a challenge that included
-// sender score in the URL. Round 3 adds elapsed-time comparison
-// per Palm spec "เทียบคะแนน/เวลา". Layout: verdict header → 2-col
-// score+time table (sender · receiver) → 1-line summary.
+// An old challenge link carries the sender's score, and sometimes their time.
+// The score decides; the time stands beside it (Palm: "เทียบคะแนน/เวลา").
+const DUEL = { win: { icon: 'trophy', label: 'คุณชนะ!' }, lose: { icon: 'repeat', label: 'เกือบแล้ว' }, tie: { icon: 'users', label: 'เสมอ' } };
 function ChallengeComparisonBox({ sender, receiverScore, receiverTimeSec }) {
   if (!sender?.senderScore || !receiverScore) return null;
-  const s = sender.senderScore;
-  const r = receiverScore;
-  // Compare by accuracy %; same total in practice (same Q set), but
-  // we don't strictly assume so. Win/lose/tie at the rounded-pct level.
-  const sPct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
-  const rPct = r.total > 0 ? Math.round((r.correct / r.total) * 100) : 0;
-  const verdict = rPct > sPct ? 'win' : rPct < sPct ? 'lose' : 'tie';
-  const verdictMeta = {
-    win:  { icon: 'trophy', label: 'คุณชนะ!',  copy: `${r.correct}/${r.total} ดีกว่า ${s.correct}/${s.total} ของผู้ส่ง, ขอบราเดอร์`, tint: 'var(--clr-right)', text: 'var(--clr-right-text)' },
-    lose: { icon: 'repeat', label: 'เกือบแล้ว', copy: `ผู้ส่งได้ ${s.correct}/${s.total}, คุณ ${r.correct}/${r.total} — ลองอีกชุดดู`, tint: 'var(--clr-rose)', text: 'var(--clr-rose-text)' },
-    tie:  { icon: 'users', label: 'เสมอ',     copy: `ได้เท่ากัน ${r.correct}/${r.total} ทั้งคู่ — เพื่อนสนิทแล้ว`, tint: 'var(--clr-part)', text: 'var(--clr-part-text)' },
-  }[verdict];
-  // Theme tokens, not fixed hex: the kicker and icon take the -text token
-  // (4.5:1 on the tint in both themes), the border and the tint the base.
-
-  // Time race: only render when BOTH sides have a valid duration. With
-  // the same score, faster wins. Otherwise time is informational only
-  // (we don't override the score-based verdict — score is the canonical
-  // win/lose, time is the bragging-rights tiebreaker shown alongside).
-  const hasTimes = Number.isFinite(sender.senderTimeSec) && sender.senderTimeSec > 0
-    && Number.isFinite(receiverTimeSec) && receiverTimeSec > 0;
-  const fasterReceiver = hasTimes && receiverTimeSec < sender.senderTimeSec;
-  const fasterSender = hasTimes && receiverTimeSec > sender.senderTimeSec;
-
+  const share = ({ correct, total }) => (total > 0 ? Math.round((correct / total) * 100) : 0);
+  const theirs = share(sender.senderScore);
+  const mine = share(receiverScore);
+  const verdict = mine > theirs ? 'win' : mine < theirs ? 'lose' : 'tie';
+  const timed = [receiverTimeSec, sender.senderTimeSec].every((n) => Number.isFinite(n) && n > 0);
+  const rows = [
+    { who: 'คุณ', name: false, score: receiverScore, pct: mine, sec: receiverTimeSec },
+    { who: sender.senderName || 'เพื่อน', name: Boolean(sender.senderName), score: sender.senderScore, pct: theirs, sec: sender.senderTimeSec },
+  ];
   return (
-    <div style={{
-      marginTop: 18,
-      padding: '14px 16px',
-      borderRadius: 14,
-      background: `linear-gradient(135deg, color-mix(in srgb, ${verdictMeta.tint} 12%, transparent), color-mix(in srgb, ${verdictMeta.tint} 5%, transparent))`,
-      border: `2px solid ${verdictMeta.tint}`,
-    }}>
-      <div className="vmx-kicker" style={{ color: verdictMeta.text, marginBottom: 6 }}>
-        ผลการท้า {sender.senderName ? `จาก ${sender.senderName}` : 'จากเพื่อน'}
-      </div>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: hasTimes ? 12 : 0 }}>
-        <div style={{ display: 'inline-flex', flexShrink: 0, color: verdictMeta.text }} aria-hidden><NavIcon name={verdictMeta.icon} size={32} /></div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: 'var(--vmx-display)', fontWeight: 700, fontSize: 18, color: 'var(--clr-ink)' }}>
-            {verdictMeta.label}
+    <section className={`vmx-res-duel is-${verdict}`} aria-labelledby="vmx-res-duel-title">
+      <h3 id="vmx-res-duel-title"><NavIcon name={DUEL[verdict].icon} size={20} />{DUEL[verdict].label}</h3>
+      <dl>
+        {rows.map((row) => (
+          <div key={row.who}>
+            <dt translate={row.name ? 'no' : undefined}>{row.who}</dt>
+            <dd>{`${row.score.correct}/${row.score.total}${timed ? ` ใน ${fmtTimeSec(row.sec)}` : ''}`}</dd>
+            <dd className="vmx-res-duel-bar" aria-hidden="true"><i style={{ '--duel': `${row.pct}%` }} /></dd>
           </div>
-          <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 2, lineHeight: 1.45 }}>
-            {verdictMeta.copy}
-          </div>
-        </div>
-      </div>
-
-      {/* Round 3 "เทียบเวลา" side-by-side row. Only when both sides
-          carry a time payload — keeps legacy links (sc but no t)
-          rendering cleanly. */}
-      {hasTimes && (
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: 10,
-          padding: 10,
-          borderRadius: 10,
-          background: 'rgba(0,0,0,0.04)',
-          fontVariantNumeric: 'tabular-nums',
-          fontSize: 14,
-        }}>
-          <div>
-            <div className="vmx-eyebrow" style={{ marginBottom: 4 }}>
-              ผู้ส่ง{sender.senderName ? `, ${sender.senderName}` : ''}
-            </div>
-            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--clr-ink)' }}>
-              {s.correct}/{s.total}, เวลา {fmtTimeSec(sender.senderTimeSec)}
-              {fasterSender && <span style={{ marginLeft: 6, fontSize: 14, color: 'var(--clr-gold-text)' }}>เร็วกว่า</span>}
-            </div>
-          </div>
-          <div>
-            <div className="vmx-eyebrow" style={{ marginBottom: 4 }}>
-              คุณ
-            </div>
-            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--clr-ink)' }}>
-              {r.correct}/{r.total}, เวลา {fmtTimeSec(receiverTimeSec)}
-              {fasterReceiver && <span style={{ marginLeft: 6, fontSize: 14, color: 'var(--clr-sage-text)' }}>เร็วกว่า</span>}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+        ))}
+      </dl>
+    </section>
   );
 }

@@ -32,6 +32,7 @@ import TopBar from './components/TopBar.jsx';
 import Link from './components/Link.jsx';
 import { Busy, ErrorBox, Notice } from './components/Bits.jsx';
 import Icon from './components/Icon.jsx';
+import { reloadLost } from '../../../src/lib/family/lost-file.js';
 import Projects from './screens/Projects.jsx';
 // The project screen (every analysis pane, the tools, the figures and the report) and the planning tools
 // load on first use, so the project list the workspace opens on is a smaller first chunk (review round 1:
@@ -95,13 +96,18 @@ class Boundary extends Component {
     return { error };
   }
 
+  componentDidCatch(error) {
+    reloadLost(error);
+  }
+
   render() {
-    if (this.state.error) return <BoundaryView error={this.state.error} onReset={() => this.setState({ error: null })} />;
+    const { error } = this.state;
+    if (error) return <BoundaryView error={error} onRetry={() => { if (!reloadLost(error, { asked: true })) this.setState({ error: null }); }} onReset={() => this.setState({ error: null })} />;
     return this.props.children;
   }
 }
 
-function BoundaryView({ error, onReset }) {
+function BoundaryView({ error, onRetry, onReset }) {
   const { t } = useT();
   return (
     <main id="rs-main" className="rs-main rs-main--narrow">
@@ -109,7 +115,7 @@ function BoundaryView({ error, onReset }) {
       <p>{t('ws.crash.body')}</p>
       <ErrorBox error={errorInfo(error)} />
       <div className="rs-row-wrap">
-        <button type="button" className="rs-btn rs-btn--primary" onClick={onReset}>{t('ws.action.retry')}</button>
+        <button type="button" className="rs-btn rs-btn--primary" onClick={onRetry}>{t('ws.action.retry')}</button>
         <Link to="/app" className="rs-btn" onClick={onReset}>{t('ws.rail.allProjects')}</Link>
       </div>
     </main>

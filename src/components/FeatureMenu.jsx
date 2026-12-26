@@ -23,13 +23,11 @@
 // identical whether the user taps a card here or hits it via search.
 // ============================================================
 
-import { useState } from 'react';
-import { MotionButton } from './MotionFeedback.jsx';
+import HomeTile from './HomeTile.jsx';
 import { FEATURES, FEATURE_CATEGORIES, visibleFeatures, rememberViewIntent } from '../lib/feature-registry.js';
 import { commandShortcutLabel, homeMenuGroup, homeMenuVisible } from '../lib/nav.js';
 import { crossingHref, chosenTheme } from '../lib/family/family.js';
-
-const PREVIEW_LIMIT = 4;
+import { leaveFor } from '../lib/case-entry.js';
 
 export default function FeatureMenu({
   setView,
@@ -43,7 +41,6 @@ export default function FeatureMenu({
   selectedYear,
   isAdmin = false,
 }) {
-  const [expanded, setExpanded] = useState({});
   const shortcutLabel = commandShortcutLabel();
   const dispatch = (inv) => {
     if (!inv) return;
@@ -58,7 +55,7 @@ export default function FeatureMenu({
       case 'event': try { window.dispatchEvent(new Event(inv.event)); } catch { /* no-op */ } return;
       case 'sketch': onSketch?.(); return;
       case 'voice': onVoiceSettings?.(); return;
-      case 'external': if (inv.url) window.location.assign(crossingHref(inv.url, { theme: chosenTheme() })); return;
+      case 'external': if (inv.url) leaveFor(crossingHref(inv.url, { theme: chosenTheme() })); return;
       default: return;
     }
   };
@@ -66,10 +63,7 @@ export default function FeatureMenu({
   return (
     <section className="vmx-feature-menu" aria-labelledby="vmx-feature-menu-title">
       <div className="vmx-feature-menu-intro">
-        <div>
-          <h2 id="vmx-feature-menu-title">เมนูเพิ่มเติม</h2>
-          <p>ฟีเจอร์เสริมเรียงตามสิ่งที่อยากทำ เปิดเมื่อจำเป็น</p>
-        </div>
+        <h2 id="vmx-feature-menu-title">เมนูเพิ่มเติม</h2>
         <span className="vmx-feature-menu-hint">ค้นหาเร็วด้วย <kbd>{shortcutLabel}</kbd></span>
       </div>
       {FEATURE_CATEGORIES.map((cat) => {
@@ -90,51 +84,21 @@ export default function FeatureMenu({
           { signedIn, scaffold, hasSupabase, selectedYear, isAdmin }
         ).filter((f) => homeMenuVisible(f, { isAdmin }));
         if (feats.length === 0) return null;
-        const isExpanded = Boolean(expanded[cat.id]);
-        const shown = isExpanded ? feats : feats.slice(0, PREVIEW_LIMIT);
-        const hiddenCount = Math.max(0, feats.length - PREVIEW_LIMIT);
-        const gridId = `vmx-feature-grid-${cat.id}`;
         // `data-category` lets the stylesheet treat one group differently:
         // below 1024px the learn group is drawn as the quick grid at the top
         // of Home (HomeQuickGrid, same registry list), so this copy of it is
-        // hidden there and each destination keeps exactly one tile.
+        // hidden there and each destination keeps exactly one tile. Every
+        // tile of a group is drawn: four to a row, twelve take three rows,
+        // less than the four cards with a sentence each that stood here with
+        // the rest behind "ดูอีก".
+        // One tile still takes the room of two, so its group's name keeps to one line.
+        const room = Math.max(2, feats.length);
         return (
-          <section key={cat.id} className="vmx-feature-group" data-category={cat.id} aria-labelledby={`${gridId}-title`}>
-            <div className="vmx-feature-group-heading">
-              <h3 id={`${gridId}-title`}>{cat.label}</h3>
-              <span>{feats.length} รายการ</span>
+          <section key={cat.id} className="vmx-feature-group" data-category={cat.id} style={{ '--wide': Math.min(8, room), '--narrow': Math.min(4, room), '--small': Math.min(3, room) }} aria-labelledby={`vmx-feature-${cat.id}`}>
+            <h3 id={`vmx-feature-${cat.id}`}>{cat.label}</h3>
+            <div className="vmx-feature-grid">
+              {feats.map((f) => <HomeTile key={f.id} feature={f} onOpen={dispatch} />)}
             </div>
-            <div id={gridId} className="vmx-feature-grid">
-              {shown.map((f) => (
-                <MotionButton
-                  key={f.id}
-                  effect={f.id === 'library' || f.id === 'atlas' ? 'tilt' : 'ripple'}
-                  type="button"
-                  className="vmx-feature-card"
-                  onClick={() => dispatch(f.invoke)}
-                  title={f.hint || ''}
-                >
-                  <span className="vmx-feature-card-icon" aria-hidden>{f.icon}</span>
-                  <span className="vmx-feature-card-copy">
-                    <span className="vmx-feature-card-title">{f.label}</span>
-                    {f.hint && <span className="vmx-feature-card-sub">{f.hint}</span>}
-                  </span>
-                  <span className="vmx-feature-card-arrow" aria-hidden>›</span>
-                </MotionButton>
-              ))}
-            </div>
-            {hiddenCount > 0 && (
-              <button
-                type="button"
-                className="vmx-feature-more"
-                aria-expanded={isExpanded}
-                aria-controls={gridId}
-                onClick={() => setExpanded((current) => ({ ...current, [cat.id]: !isExpanded }))}
-              >
-                {isExpanded ? 'แสดงน้อยลง' : `ดูอีก ${hiddenCount} รายการ`}
-                <span aria-hidden>{isExpanded ? ' ↑' : ' ↓'}</span>
-              </button>
-            )}
           </section>
         );
       })}

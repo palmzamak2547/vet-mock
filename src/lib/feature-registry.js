@@ -7,7 +7,7 @@
 //
 // Why a registry (2026-05-31): features had sprawled to ~30 entry
 // points scattered across 6 surfaces (mode cards, a "เครื่องมือปีX"
-// row, social cards, footer links, a floating ToolsFAB, ⌘K) with no
+// row, social cards, footer links, a floating tools button, ⌘K) with no
 // shared categorization. Palm: "พอวิชาเยอะ เริ่มรก จัดเป็นหมวดหมู่".
 // Adding a feature in two hand-synced places drifted (⌘K was missing
 // 7 navigable features). Now: add ONE entry here → it appears on the
@@ -92,7 +92,7 @@ export const FEATURES = [
     id: 'quick-practice', category: 'practice', primary: true,
     label: 'ฝึกข้อสอบ', labelEn: 'Quick Practice', icon: '📝',
     hint: 'สุ่มข้อทุกวิชา 5-50 ข้อ',
-    kw: 'quick practice ฝึก สุ่ม random ซ้อม ทำข้อ',
+    kw: 'quick practice ฝึก สุ่ม random ซ้อม ทำข้อ ข้อสอบ โจทย์ แบบฝึกหัด',
     hideOnScaffold: true,
     invoke: { kind: 'practice', mode: 'quick', subject: 'all', practiceMode: 'all' },
   },
@@ -112,7 +112,7 @@ export const FEATURES = [
     id: 'sr-session', category: 'practice', primary: true,
     label: 'ทบทวนตามรอบ', labelEn: 'Spaced Repetition', icon: '🧠',
     hint: 'ข้อที่ผิดซ้ำจะกลับมาตามรอบที่เหมาะสม',
-    kw: 'sr spaced repetition anki flashcard ทบทวน review จำ',
+    kw: 'sr spaced repetition anki flashcard ทบทวน review จำ ข้อที่ผิด ข้อผิด ทำผิด',
     invoke: { kind: 'view', view: 'sr-session' },
   },
   {
@@ -147,7 +147,7 @@ export const FEATURES = [
     id: 'library', category: 'learn',
     label: 'คลังเอกสาร', labelEn: 'Study library', icon: '📚',
     hint: 'อ่านเอกสารในคลัง หรือเปิด PDF ของตัวเองแล้วจด',
-    kw: 'library คลัง เอกสาร textbook ตำรา handout สไลด์ slide pdf โหลด download อ่าน',
+    kw: 'library คลัง เอกสาร textbook ตำรา handout สไลด์ slide pdf โหลด download อ่าน ชีท ชีต เลคเชอร์',
     invoke: { kind: 'view', view: 'library' },
   },
 
@@ -155,7 +155,7 @@ export const FEATURES = [
     id: 'notes', category: 'learn',
     label: 'สรุปบทเรียน', labelEn: 'Lecture notes', icon: '📓',
     hint: 'สรุปจากสไลด์พร้อมแหล่งอ้างอิง เลือกวิชาก่อน',
-    kw: 'notes สรุป โน้ต อ่าน slide สไลด์ lecture',
+    kw: 'notes สรุป โน้ต อ่าน slide สไลด์ lecture เลคเชอร์ ชีท ชีต',
     // The intent to READ has to survive the subject picker. Without it the next
     // two screens described practice ("สุ่มข้อสอบตามจำนวนที่เลือก") and opened
     // on the practice-by-topic tab, so someone who chose สรุปบทเรียน was walked
@@ -175,7 +175,7 @@ export const FEATURES = [
     id: 'vetwiki', category: 'learn',
     label: 'VetWiki', labelEn: 'VetWiki', icon: '🧬',
     hint: 'คลังความรู้ที่ตรวจสอบได้, บอกที่มาของทุกหัวข้อ',
-    kw: 'vetwiki wiki ความรู้ knowledge อ้างอิง source ตรวจสอบ verified rabies พิษสุนัขบ้า',
+    kw: 'vetwiki wiki วิกิ บทความ ความรู้ knowledge อ้างอิง source ตรวจสอบ verified rabies พิษสุนัขบ้า',
     flag: 'VETWIKI_ENABLED',
     invoke: { kind: 'view', view: 'knowledge' },
   },
@@ -185,6 +185,13 @@ export const FEATURES = [
     hint: 'สำรวจโครงกระดูกและอวัยวะ 3D พร้อมขอบเขตและที่มา',
     kw: 'atlas anatomy กายวิภาค กระดูก skeleton skull 3d สุนัข canine ม้า equine เปรียบเทียบ',
     invoke: { kind: 'view', view: 'atlas' },
+  },
+  {
+    id: 'tissues', category: 'learn',
+    label: 'คลังภาพเนื้อเยื่อ', labelEn: 'Tissue pictures', icon: '🔬',
+    hint: 'ภาพสไลด์ Histology พร้อมชื่อ จุดสังเกต และเกมทายชื่อ',
+    kw: 'histology histo เนื้อเยื่อ จุลกายวิภาค สไลด์ slide กล้องจุลทรรศน์ microscope ภาพ รูป epithelium ทายชื่อ',
+    invoke: { kind: 'view', view: 'tissues' },
   },
   {
     id: 'faculty', category: 'learn',
@@ -208,7 +215,7 @@ export const FEATURES = [
     id: 'schedule', category: 'learn',
     label: 'ตารางเรียน & สอบ', labelEn: 'Class & exam schedule', icon: '📅',
     hint: 'ตารางเรียน ตารางสอบ และนับถอยหลังวันสอบ',
-    kw: 'schedule class exam ตาราง เรียน สอบ countdown ปฏิทิน calendar',
+    kw: 'schedule class exam ตาราง เรียน สอบ countdown ปฏิทิน calendar ตารางสอบ ตารางเรียน วันสอบ กลางภาค ปลายภาค midterm final',
     hideOnScaffold: true,
     invoke: { kind: 'view', view: 'schedule' },
   },
@@ -262,7 +269,7 @@ export const FEATURES = [
     id: 'scores', category: 'progress',
     label: 'สัดส่วนคะแนนรายวิชา', labelEn: 'Course score weights', icon: '🏆',
     hint: 'โครงสร้างคะแนน ปี 4 เทอม 2',
-    kw: 'score คะแนน weight สัดส่วน โครงสร้าง รายวิชา',
+    kw: 'score คะแนน weight เกรด สัดส่วน โครงสร้าง รายวิชา',
     hideOnScaffold: true,
     years: [4],
     invoke: { kind: 'view', view: 'scores' },
@@ -285,24 +292,24 @@ export const FEATURES = [
 
   // ── 🛠 Tools & More ──────────────────────────────────────
   {
-    id: 'vetcalc', category: 'tools', fab: true, fabHint: 'RER, Fluid, CRI',
+    id: 'vetcalc', category: 'tools', fab: true,
     label: 'เครื่องคิดเลข', labelEn: 'Vet Calculator', icon: '🧮',
-    hint: 'RER, Fluid, CRI, dose',
-    kw: 'calculator เครื่องคิดเลข rer fluid cri dose ขนาดยา คำนวณ',
+    hint: 'ขนาดยา สารน้ำ พลังงาน',
+    kw: 'calculator เครื่องคิดเลข rer fluid cri dose ขนาดยา คำนวณ คำนวณยา ยา',
     invoke: { kind: 'event', event: 'vmx-open-vetcalc' },
   },
   {
-    id: 'sketch', category: 'tools', fab: true, fabHint: 'sketch, diagram',
+    id: 'sketch', category: 'tools', fab: true,
     label: 'กระดานวาด', labelEn: 'Sketchpad', icon: '🎨',
-    hint: 'วาด diagram, sketch',
-    kw: 'sketch กระดาน วาด draw diagram จด',
+    hint: 'วาดภาพหรือแผนผังเอง',
+    kw: 'sketch กระดาน วาด draw diagram จด วาดรูป',
     invoke: { kind: 'sketch' },
   },
   {
-    id: 'lab', category: 'tools', fab: true, fabHint: 'DICOM, Norberg, VHS',
+    id: 'lab', category: 'tools', fab: true,
     label: 'Imaging Practical', labelEn: 'VetMock Imaging Practical', icon: '🔬',
-    hint: 'ฝึกอ่านฟิล์มแบบง่าย, DICOM, Norberg, VHS',
-    kw: 'lab practical imaging dicom norberg vhs xray รังสี ภาพ ฝึกอ่าน ง่าย',
+    hint: 'อ่านฟิล์ม วัดข้อสะโพกและหัวใจ',
+    kw: 'lab practical imaging dicom norberg vhs xray x-ray เอกซเรย์ ฟิล์ม รังสี ภาพ ฝึกอ่าน ง่าย',
     invoke: { kind: 'view', view: 'lab' },
   },
   {
@@ -316,7 +323,7 @@ export const FEATURES = [
     id: 'research-studio', category: 'tools',
     label: RESEARCH.label, labelEn: RESEARCH.labelEn, icon: '📊',
     hint: RESEARCH.hint,
-    kw: 'research studio spss openepi epi info winepiscope epitools สถิติ วิเคราะห์ข้อมูล วิจัย t-test chi-square odds ratio sample size ขนาดตัวอย่าง statistics',
+    kw: 'research studio spss openepi epi info winepiscope epitools สถิติ สถิติวิจัย งานวิจัย วิเคราะห์ข้อมูล วิจัย t-test chi-square odds ratio sample size ขนาดตัวอย่าง statistics',
     invoke: { kind: 'external', url: RESEARCH_STUDIO_URL },
   },
   {
@@ -344,7 +351,7 @@ export const FEATURES = [
     invoke: { kind: 'view', view: 'mochi' },
   },
   {
-    id: 'pomodoro', category: 'focus', fab: true, fabHint: 'focus timer',
+    id: 'pomodoro', category: 'focus', fab: true,
     label: 'จับเวลาโฟกัส', labelEn: 'Pomodoro', icon: '🍅',
     hint: 'โฟกัสครั้งละ 25 นาที',
     kw: 'pomodoro focus timer 25 chick ลูกไก่ จับเวลา โฟกัส',
@@ -383,7 +390,7 @@ export const FEATURES = [
     id: 'voice-settings', category: 'tune',
     label: 'ตั้งค่าเสียงอ่าน', labelEn: 'Voice settings', icon: '🎚',
     hint: 'ปรับเสียงพูดข้อสอบ',
-    kw: 'voice tts เสียง อ่าน พูด ความเร็ว pace speed',
+    kw: 'voice tts เสียง อ่าน พูด ความเร็ว อ่านออกเสียง pace speed',
     invoke: { kind: 'voice' },
   },
   {
@@ -398,7 +405,7 @@ export const FEATURES = [
     id: 'account-settings', category: 'tools',
     label: 'บัญชีและข้อมูล', labelEn: 'Account settings', icon: '⚙️',
     hint: 'วิธีเข้าสู่ระบบ รหัสผ่าน ดาวน์โหลดข้อมูล และการลบบัญชี',
-    kw: 'account settings password email logout delete รหัสผ่าน อีเมล ลบ บัญชี',
+    kw: 'account settings password email logout delete รหัสผ่าน อีเมล ลบ บัญชี ลบบัญชี ตั้งค่า ออกจากระบบ สำรองข้อมูล',
     auth: true,
     invoke: { kind: 'view', view: 'account-settings' },
   },
@@ -411,7 +418,7 @@ export const FEATURES = [
   },
   {
     id: 'feedback', category: 'tools',
-    label: 'แจ้งปัญหาและข้อเสนอแนะ', labelEn: 'Feedback', icon: '🐛',
+    label: 'แจ้งปัญหา', labelEn: 'Feedback', icon: '🐛',
     hint: 'แจ้งข้อผิดพลาด ติชม หรือขอฟีเจอร์',
     kw: 'feedback bug แจ้ง ปัญหา ติชม report ขอ',
     invoke: { kind: 'view', view: 'feedback' },
@@ -485,7 +492,7 @@ export function featuresByCategory(categoryId) {
   return FEATURES.filter((f) => f.category === categoryId);
 }
 
-/** Quick-access tools surfaced in the floating ToolsFAB (🧮/🎨/🔬). */
+/** The quick tools of the header's menu (ToolsMenu.jsx). */
 export function fabFeatures() {
   return FEATURES.filter((f) => f.fab);
 }

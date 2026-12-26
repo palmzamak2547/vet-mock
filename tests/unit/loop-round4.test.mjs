@@ -91,17 +91,18 @@ test('the share sheet shows the link, and says how to copy it when the clipboard
 });
 
 test('group and account error panels speak Thai', () => {
-  assert.ok(src('src/views/GroupsView.jsx').includes("thaiError(e, 'โหลดกลุ่มไม่สำเร็จ')"));
-  assert.ok(src('src/views/GroupDetailView.jsx').includes("thaiError(err, 'โหลดข้อมูลกลุ่มไม่สำเร็จ')"));
+  assert.ok(src('src/views/GroupsView.jsx').includes("thaiError(e, 'ระบบขัดข้องชั่วคราว ลองใหม่อีกครั้ง')"), 'the panel\'s title already says the groups did not load');
+  assert.ok(src('src/views/GroupDetailView.jsx').includes("thaiError(err, 'ระบบขัดข้องชั่วคราว ลองใหม่อีกครั้ง')"));
   const acct = src('src/views/AccountSettingsView.jsx');
   assert.ok(acct.includes("thaiError(err, 'ส่งออกไม่สำเร็จ"), 'export failure must not print the raw exception');
   assert.ok(acct.includes("import { thaiError } from '../lib/errors.js'"));
 });
 
-test('the subject selector waits for the SELECTED year, and counts once per bank change', () => {
+test('the subject selector says its counts from the built table, and never waits for or scans the bank', () => {
   const s = src('src/views/SubjectSelectView.jsx');
-  assert.ok(s.includes('!isQBYearLoaded(selectedYear)'), 'loading must track the selected year, not the first one');
-  assert.ok(s.includes('!yearIsScaffold'), 'a scaffold year has no banks to wait for');
+  // It read "กำลังโหลด…" on every card until the year's bank had come, and the page moved when it did.
+  assert.doesNotMatch(s, /isQBYearLoaded|isQBFullyLoaded|qbLoading|\.\.\.QB/);
+  assert.ok(s.includes('Q_VISIBLE_COUNTS_BY_SUBJECT[s.id]'), 'the number is there on the first frame');
   assert.ok(s.includes('const countBySubject = useMemo('), 'counts must be memoised');
   const render = s.slice(s.indexOf('group.items.map((s) =>'));
   // The all-card sums through countOf, which reads the memo (or the phase-scoped

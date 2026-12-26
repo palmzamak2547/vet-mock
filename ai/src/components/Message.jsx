@@ -30,6 +30,20 @@ function Spinner() {
   return <span className="spin" aria-hidden="true">{SPIN[i]}</span>;
 }
 
+// The slide a source or a file is about, as a picture (docs/PAGE-LAYERS.md). One that does not arrive leaves its
+// place to what stood there before.
+function Slide({ src, page, href, otherwise, children }) {
+  const [lost, setLost] = useState(false);
+  if (!src || lost) return otherwise;
+  const El = href ? 'a' : 'span';
+  return (
+    <El className="slide-pic" {...(href ? { href, target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      <img src={src} alt={page ? `ภาพหน้า ${page}` : ''} loading="lazy" decoding="async" draggable="false" onError={() => setLost(true)} />
+      {children}
+    </El>
+  );
+}
+
 // a shown card is centred on its chip, then slid back inside the window
 function placeCard(e) {
   const b = e.currentTarget;
@@ -99,7 +113,7 @@ function Sources({ items, open, setOpen, highlight }) {
             return (
             <li key={s.n} id={`src-${s.n}`} className={`source k-${s.kind}${highlight === s.n ? ' is-hi' : ''}`} style={{ '--i': i }}>
               <a href={sourceHref(s)} target="_blank" rel="noopener noreferrer">
-                {sp ? (
+                <Slide src={s.picture} otherwise={sp ? (
                   // the animal the source is about, from VetMock's own engravings (scripts/specimens.mjs)
                   <span className="plate">
                     <span className="plate-ink" aria-hidden="true" style={{ '--plate': `url(/art/specimens/${sp}.svg)` }} />
@@ -107,7 +121,9 @@ function Sources({ items, open, setOpen, highlight }) {
                   </span>
                 ) : (
                   <span className="source-n">{s.n}</span>
-                )}
+                )}>
+                  <span className="source-n">{s.n}</span>
+                </Slide>
                 <span className="source-body">
                   <span className="source-kind">{kindLine(s)}</span>
                   <span className="source-title">{s.title}</span>
@@ -224,7 +240,7 @@ function FileRow({ f, i }) {
   const link = openLink(f);
   return (
     <li className={`file kf-${f.kind}`} style={{ '--i': i }}>
-      {sp ? (
+      <Slide src={f.picture} page={f.page || 1} href={link.href} otherwise={sp ? (
         <span className="plate file-thumb" aria-hidden="true">
           <span className="plate-ink" style={{ '--plate': `url(/art/specimens/${sp}.svg)` }} />
         </span>
@@ -234,9 +250,9 @@ function FileRow({ f, i }) {
           <span className="file-sheet-format">{f.format || 'FILE'}</span>
           {f.pages ? <span className="file-sheet-pages">{f.pages}</span> : null}
         </span>
-      )}
+      )} />
       <div className="file-body">
-        <a className="file-title" href={link.href} target="_blank" rel="noopener noreferrer">{f.title}</a>
+        <a className="file-title" href={link.href} target="_blank" rel="noopener noreferrer"><span>{f.title}</span></a>
         {f.description && <span className="file-meta">{f.description}</span>}
         <span className="file-meta">{meta.join(', ')}</span>
         {f.snippet && (

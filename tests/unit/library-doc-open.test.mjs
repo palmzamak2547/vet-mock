@@ -21,7 +21,7 @@ import { finished } from 'node:stream/promises';
 import handler, { contentHeaders, sliceBody } from '../../api/library-blob.js';
 import { mintBlobToken } from '../../api/_lib/blob-token.js';
 import { readerTarget, readerUrl, viewForAppPath } from '../../src/lib/view-route.js';
-import { contentHitRows, downloadDocFile, missingDocReason, openDocInTab, openDocOrOffer, readerPayload, resolveDocUrl } from '../../src/lib/library.js';
+import { contentHitRows, downloadDocFile, missingDocReason, openDocInTab, openDocOrOffer, prefetchDocUrl, readerPayload, resolveDocUrl } from '../../src/lib/library.js';
 import { vcaLibraryDocs } from '../../src/lib/vca-library.js';
 import { VCA_MATERIALS } from '../../src/data/vca-materials.js';
 import { setDirectStorage } from '../../api/library-blob.js';
@@ -88,6 +88,43 @@ test('a deck the reader found mints its link with the ticket a VetMock AI link c
   // A deck the reader could not find asks the server by slug alone.
   await resolveDocUrl({ slug: 'unlisted-deck', storage_provider: 'r2', ticket });
   assert.equal(asked[2], `/api/library-file?slug=unlisted-deck&vt=${ticket.vt}&ve=1900000000`);
+});
+
+test('a link is asked for once in its life, and again when the server refuses it, near its end, or offline', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_790_000_000_000 });
+  const asked = [];
+  let life = 3600;
+  t.mock.method(globalThis, 'fetch', async (url) => { asked.push(url); return Response.json({ url: `/api/library-blob?t=${asked.length}`, expiresIn: life }); });
+  const open = (slug, more = {}) => readerPayload({ slug, title: 'Deck', storage_provider: 'r2', status: 'public' }, more);
+
+  assert.equal(await open('kept').resolve(), '/api/library-blob?t=1');
+  t.mock.timers.tick(54 * 60_000);
+  prefetchDocUrl({ slug: 'kept', storage_provider: 'r2', status: 'public' });
+  assert.equal(await open('kept').resolve(), '/api/library-blob?t=1', 'opened again within the hour');
+  assert.equal(asked.length, 1, 'a finger on the card asks for nothing either');
+
+  // Offline the kept link leads nowhere; the mint's failure leads to the copy on the device.
+  const nav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { value: { onLine: false }, configurable: true });
+  try { await open('kept').resolve(); } finally { Object.defineProperty(globalThis, 'navigator', nav); }
+  assert.equal(asked.length, 2);
+
+  t.mock.timers.tick(56 * 60_000);
+  await open('kept').resolve();
+  assert.equal(asked.length, 3, 'nobody is handed a link in its last five minutes');
+
+  open('kept').forget();
+  await open('kept').resolve();
+  assert.equal(asked.length, 4, 'a refused link is not offered again');
+
+  // A ticket's link belongs to that ticket, and a link that does not say how long it lives is not kept.
+  await open('ticketed', { ticket: { vt: 'v'.repeat(43), ve: 1900000000 } }).resolve();
+  await open('ticketed').resolve();
+  assert.equal(asked.length, 6);
+  life = undefined;
+  await open('silent').resolve();
+  await open('silent').resolve();
+  assert.equal(asked.length, 8);
 });
 
 test('a text match inside any PDF a VCA card groups is shown and opens that file', () => {

@@ -9,10 +9,9 @@ export const NO_CONTENT_TITLE = 'ยังไม่มีเนื้อหา�
 // docs: the number of shelf documents for the subject, or null when the shelf
 // has not been read (still loading, or it could not be read).
 export function subjectCardCopy({
-  qbLoading = false, count = 0, hasNotes = false, docs = null, docsChecked = false, outOfPhase = false,
+  count = 0, hasNotes = false, docs = null, docsChecked = false, outOfPhase = false,
 }) {
   const isEmpty = count === 0 && !hasNotes;
-  if (qbLoading) return { kind: 'loading', text: 'กำลังโหลด…', title: 'กำลังโหลดคลังข้อสอบ', dead: false };
   if (count === 0 && hasNotes) return { kind: 'notes', text: 'มีสรุปให้อ่าน', title: '', dead: false };
   if (isEmpty && docs > 0) {
     return { kind: 'docs', text: `เอกสารจริง ${docs} ไฟล์`, title: `เปิดคลังเอกสารจริงของวิชานี้ (${docs} ไฟล์)`, dead: false };

@@ -17,6 +17,8 @@
 // tests/unit/e2e-clock-pin.test.mjs allows the opt-out only beside page.clock.
 import { test as base, expect } from '@playwright/test';
 import { phaseAnchor } from '../../src/lib/current-phase.js';
+import { guardOutsideHosts } from './outside-hosts.js';
+import { guardStandingStill } from './standing-still.js';
 import { guardWebKitNavigation } from './webkit-navigation.js';
 
 export * from '@playwright/test';
@@ -47,9 +49,13 @@ function anchorSeededPhases(anchor) {
 
 // Exported for the specs that build contexts of their own (perf-budget.spec.js opens several per
 // test, each as empty as a first visit) and for scripts/perf.mjs: both must read the same calendar.
-export function installPinnedCalendar({ pinned }) {
+// `since` is the real time at which the calendar read `pinned`. Given, it is one clock for every document
+// of the context. Without it each document began again at the pin, so what one page had just written lay in
+// the next page's future: origin-move.spec.js lost its notice that way whenever the first page was the
+// slower one to start (firefox, 23 Dec 2026).
+export function installPinnedCalendar({ pinned, since = Date.now() }) {
   const RealDate = Date;
-  const offset = pinned - RealDate.now();
+  const offset = pinned - since;
   function PinnedDate(...args) {
     if (!new.target) return new RealDate(PinnedDate.now()).toString();
     return args.length ? new RealDate(...args) : new RealDate(PinnedDate.now());
@@ -66,7 +72,7 @@ export const test = base.extend({
   pinCalendar: [true, { option: true }],
   phasePickedAtPin: [true, { option: true }],
   context: async ({ context, pinCalendar, phasePickedAtPin }, use) => {
-    if (pinCalendar) await context.addInitScript(installPinnedCalendar, { pinned: Date.parse(PINNED_NOW) });
+    if (pinCalendar) await context.addInitScript(installPinnedCalendar, { pinned: Date.parse(PINNED_NOW), since: Date.now() });
     if (phasePickedAtPin) await context.addInitScript(anchorSeededPhases, PINNED_ANCHOR);
     await use(context);
   },
@@ -88,9 +94,12 @@ export const test = base.extend({
   // release as seen, as on a first visit, so those two tests stay in unsteady.json until main's runs show
   // no sighting.
   page: async ({ page }, use, testInfo) => {
+    // Google Fonts not answering is no failure of ours (outside-hosts.js).
+    guardOutsideHosts(page, (description) => testInfo.annotations.push({ type: 'outside-host-slow', description }));
     if (testInfo.project.name.startsWith('webkit') && process.platform === 'linux') {
       guardWebKitNavigation(page, (description) => testInfo.annotations.push({ type: 'webkit-navigation-retried', description }));
     }
+    guardStandingStill(page);
     await use(page);
   },
 });
@@ -130,6 +139,21 @@ export async function openAdjust(page) {
 }
 
 /** Home's practice modes: the first is shown, the rest wait under โหมดอื่น. */
+/** Go to the next question without answering this one. A written question left blank asks first, so a walk over a random set must answer that. */
+export async function passQuestion(page) {
+  const before = await page.locator('.vmx-qtext').innerText();
+  await page.waitForTimeout(150); // a second move within 120 ms of the first is taken for a double tap (useExamSession.js)
+  await page.locator('.vmx-exam-next').click();
+  const skip = page.getByRole('button', { name: 'ข้ามไปข้อถัดไป', exact: true });
+  await expect(async () => {
+    if (await skip.isVisible()) await skip.click({ timeout: 1_000 });
+    await expect(page.locator('.vmx-qtext')).not.toHaveText(before, { timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
+}
+
 export async function openHomeModes(page) {
   await openDisclosure(page, 'โหมดอื่น');
 }
+
+/** The card in a page's place: it broke, or a part of it did not arrive (tests/unit/error-boundary-chunk.test.mjs holds the two together). */
+export const PAGE_CARD = /หน้านี้(ขัดข้อง|ยังมาไม่ครบ|ยังเปิดแบบออฟไลน์ไม่ได้)|This page crashed|Part of this page hasn't arrived|This page isn't available offline yet/;

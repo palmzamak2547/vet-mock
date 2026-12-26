@@ -1,6 +1,7 @@
 import { SUBJECTS } from '../data/curriculum.js';
 import { QUESTION_SOURCES } from '../data/sources.js';
 import BackBar from '../components/BackBar.jsx';
+import { Way } from '../components/NavIcon.jsx';
 
 export default function AboutView({ goHome, setView, onOpenTour }) {
   return (
@@ -26,7 +27,7 @@ export default function AboutView({ goHome, setView, onOpenTour }) {
             onClick={(e) => onOpenTour(e.currentTarget)}
             aria-label="เปิดคำแนะนำการใช้งาน"
           >
-            คำแนะนำการใช้งาน →
+            คำแนะนำการใช้งาน <Way />
           </button>
         </div>
       )}
@@ -73,7 +74,7 @@ export default function AboutView({ goHome, setView, onOpenTour }) {
               className="vmx-btn vmx-btn-primary"
               style={{ display: 'inline-block', textDecoration: 'none', padding: '8px 16px', fontSize: 14 }}
             >
-              เปิด Instagram →
+              เปิด Instagram <Way to="external" />
             </a>
           </div>
         </div>
@@ -158,7 +159,7 @@ export default function AboutView({ goHome, setView, onOpenTour }) {
             ]}
           />
           <FeatureGroup
-            title="👥 Cloud features (เลือกเปิด: ต้อง Login)"
+            title="เมื่อเข้าสู่ระบบ"
             items={[
               'กลุ่มติว + อันดับคะแนน',
               'Sync bookmark/note/SR ข้ามเครื่อง',
@@ -169,7 +170,7 @@ export default function AboutView({ goHome, setView, onOpenTour }) {
             title="Customize"
             items={[
               'เพิ่มโจทย์ฝึกเอง (custom question manager)',
-              'Theme: ☀️ light / 🌙 dark',
+              'โหมดสว่างและมืด',
               'Mobile-friendly: ใช้บน iPad, มือถือ portrait/landscape ได้',
             ]}
           />
@@ -188,11 +189,10 @@ export default function AboutView({ goHome, setView, onOpenTour }) {
           if (!src) return null;
           return (
             <div key={s.id} style={{
-              marginBottom: 14, paddingLeft: 12,
-              borderLeft: `3px solid ${s.color}`,
+              marginBottom: 14,
             }}>
               <div style={{ fontFamily: 'var(--vmx-display)', fontWeight: 600, fontSize: 15, marginBottom: 4 }}>
-                {s.icon} {s.name}
+                {s.name}
               </div>
               {/* Topics and thanks only: the raw file names and working notes in
                   sources.js are the maintainers' provenance, not student copy. */}
@@ -229,8 +229,7 @@ export default function AboutView({ goHome, setView, onOpenTour }) {
       </div>
 
       <div className="vmx-btn-row" style={{ marginTop: 24 }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
-        <button className="vmx-btn vmx-btn-primary" onClick={() => setView('feedback')}>💌 แจ้งปัญหา/เสนอแนะ</button>
+        <button className="vmx-btn vmx-btn-primary" onClick={() => setView('feedback')}>แจ้งปัญหา/เสนอแนะ</button>
       </div>
     </>
   );

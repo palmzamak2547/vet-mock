@@ -4,9 +4,11 @@
 //               inside the other, whose boxes cross by more than 2 px both ways
 //   overflow-x  the page, or a scroller meant for up and down, is wider than its view
 //   clipped     text cut by its own box or an ancestor's hidden overflow with no ellipsis or line clamp,
-//               and Thai marks at risk in a line box shorter than the text needs
-//   off-screen  a control or text partly past the screen's side, or under a fixed bar at the top or
-//               the bottom with no scroll that frees it
+//               Thai marks at risk in a line box shorter than the text needs, and two lines of Thai so
+//               near that the marks of one stand in the other
+//   off-screen  a control or text partly past the screen's side, a control the page's own hidden overflow
+//               cuts there or keeps out of reach, or either under a fixed bar at the top or the bottom with
+//               no scroll that frees it
 //   target      a control under 44 px either way on a touch size, or two controls closer than 8 px
 //   raw         "undefined", "NaN", "null", "[object Object]", "{placeholder}", a translation key,
 //               "Invalid Date", or a unit word whose number is missing
@@ -22,15 +24,11 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SWEEP_SIZES } from '../../../scripts/lib/screens.mjs';
 
 export const DETECTORS = ['overlap', 'overflow-x', 'clipped', 'off-screen', 'target', 'raw', 'console', 'shift', 'dead', 'stuck', 'contrast', 'focus'];
 
-export const SIZES = [
-  { id: '390x664', width: 390, height: 664, touch: true },
-  { id: '820x1180', width: 820, height: 1180, touch: true },
-  { id: '1180x820', width: 1180, height: 820, touch: true },
-  { id: '1280x800', width: 1280, height: 800, touch: false },
-];
+export const SIZES = SWEEP_SIZES;
 
 export const STATES = ['settled', 'loading', 'empty', 'failed', 'offline'];
 
@@ -87,7 +85,8 @@ export function readLoading() {
   // A progress bar on its own is not loading (a lesson's progress is a progressbar); a download's bar
   // says so in words, which loadingText reads.
   const busy = [...document.querySelectorAll('.vmx-view-fallback, [aria-busy="true"]')].filter(shown);
-  const words = /กำลังโหลด|กำลังเปิด|กำลังเตรียม|กำลังดึง|กำลังค้น|Loading/;
+  // "กำลังเตรียมเนื้อหา" is a year whose courses are still being written, not a page on its way.
+  const words = /กำลังโหลด|กำลังเปิด|กำลังเตรียม(?!เนื้อหา)|กำลังดึง|กำลังค้น|Loading/;
   const loadingText = [...main.querySelectorAll('p, span, div, h1, h2, h3, strong')].filter((el) => el.children.length === 0 && words.test(el.textContent || '') && shown(el));
   const spinnerish = [...document.querySelectorAll('[role="progressbar"], [aria-busy="true"], [class*="spinner"], [class*="spin "], [class*="-spin"], [class*="loader"], [class*="loading"], [class*="skeleton"]')]
     .filter((el) => shown(el));
@@ -187,6 +186,8 @@ export function scanPage({ touch }) {
     if (s.overflowY !== 'visible') { all = { ...all, t: Math.max(all.t, r.t), b: Math.min(all.b, r.b) }; }
     if (s.overflowX === 'hidden' || s.overflowX === 'clip') hard = { ...hard, l: Math.max(hard.l, r.l), r: Math.min(hard.r, r.r) };
     if (s.overflowY === 'hidden' || s.overflowY === 'clip') hard = { ...hard, t: Math.max(hard.t, r.t), b: Math.min(hard.b, r.b) };
+    // A box that scrolls sideways brings what is past its edge into view, whatever clips the box itself.
+    if (/auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth + 1) hard = { ...hard, l: INF.l, r: INF.r };
     c = { all, hard };
     childClip.set(p, c);
     return c;
@@ -200,6 +201,10 @@ export function scanPage({ touch }) {
     fixedMemo.set(el, v);
     return v;
   };
+
+  // What moves with the page, what sticks and what is fixed pass over each other as the page scrolls, so where
+  // one of a kind lies on another at this moment is not a fault; scanUnderBars looks for what stays covered.
+  const layerOf = (el) => { const f = inFixed(el); if (!f) return 'page'; return style(f).position === 'fixed' ? 'fixed' : f; };
 
   // --- what holds text: one entry per element, with the boxes of its own lines
   const texts = new Map();
@@ -236,7 +241,9 @@ export function scanPage({ touch }) {
   // With a modal open, the page behind it is covered: only the modal (and what sits above it) is read.
   const modals = [...document.querySelectorAll('[aria-modal="true"], dialog[open]')].filter((d) => shown(d));
   const modal = modals[modals.length - 1] || null;
-  const inScope = (el) => !modal || modal.contains(el) || !!(inFixed(el) && !inFixed(el).contains(modal) && style(inFixed(el)).zIndex !== 'auto' && Number(style(inFixed(el)).zIndex) > Number(style(modal).zIndex || 0));
+  // How high a modal stands is said by the fixed box that holds it (.vmx-tour-overlay), not by the card in it.
+  const height = modal ? Number(style(inFixed(modal) || modal).zIndex) || 0 : 0;
+  const inScope = (el) => !modal || modal.contains(el) || !!(inFixed(el) && !inFixed(el).contains(modal) && style(inFixed(el)).zIndex !== 'auto' && Number(style(inFixed(el)).zIndex) > height);
   const textItems = [...texts.values()].filter((e) => e && e.lines.length && inScope(e.el));
 
   const CONTROL = 'button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="link"], [role="tab"], [role="checkbox"], [role="radio"], [role="switch"], [role="menuitem"], [role="option"], [contenteditable="true"]';
@@ -254,18 +261,18 @@ export function scanPage({ touch }) {
   // Where a line's letters are drawn: the font box less the space above and below the ink, measured
   // with the same font on a canvas. Two stacked lines with tight line height share font box but not
   // ink (a big number over its unit), and that is not a fault; letters drawn over letters is.
-  function inkLines(t) {
+  function inkOf(t) {
     const s = style(t.el);
     const ctx = (window.__vmxCanvas ||= document.createElement('canvas').getContext('2d'));
     ctx.font = s.font || `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
     const m = ctx.measureText(t.text.trim().slice(0, 200) || 'x');
     const topGap = Math.max(0, m.fontBoundingBoxAscent - m.actualBoundingBoxAscent);
     const bottomGap = Math.max(0, m.fontBoundingBoxDescent - m.actualBoundingBoxDescent);
-    return t.lines.map((l) => {
-      const h = l.raw.b - l.raw.t;
-      if (!(topGap + bottomGap < h)) return l;
-      return { ...l, t: Math.max(l.t, l.raw.t + topGap), b: Math.min(l.b, l.raw.b - bottomGap) };
-    }).filter((l) => l.b - l.t > 1);
+    return (r) => (topGap + bottomGap < r.b - r.t ? { ...r, t: r.t + topGap, b: r.b - bottomGap } : r);
+  }
+  function inkLines(t) {
+    const ink = inkOf(t);
+    return t.lines.map((l) => { const r = ink(l.raw); return { ...l, t: Math.max(l.t, r.t), b: Math.min(l.b, r.b) }; }).filter((l) => l.b - l.t > 1);
   }
 
   // --- overlap: text and controls, then pictures drawn over text
@@ -290,7 +297,7 @@ export function scanPage({ touch }) {
       if (ea.contains(eb) || eb.contains(ea)) { seenPair.add(key); continue; }
       // A control and the text of its own label.
       if ((ea.closest('label') && ea.closest('label') === eb.closest('label'))) { seenPair.add(key); continue; }
-      if (!!inFixed(ea) !== !!inFixed(eb)) { seenPair.add(key); continue; }
+      if (layerOf(ea) !== layerOf(eb)) { seenPair.add(key); continue; }
       seenPair.add(key);
       const m = meet(A.r, B.r);
       out.push({ detector: 'overlap', detail: `${items[A.i].kind} over ${items[B.i].kind} by ${Math.round(m.r - m.l)}x${Math.round(m.b - m.t)} px`,
@@ -300,7 +307,7 @@ export function scanPage({ touch }) {
   for (const m of media) {
     for (const t of textItems) {
       if (m.el.contains(t.el) || t.el.contains(m.el)) continue;
-      if (!!inFixed(m.el) !== !!inFixed(t.el)) continue;
+      if (layerOf(m.el) !== layerOf(t.el)) continue;
       const hit = t.lines.find((r) => crosses(r, m.v));
       if (!hit) continue;
       const c = meet(hit, m.v);
@@ -310,6 +317,21 @@ export function scanPage({ touch }) {
       if (!top || !(m.el === top || m.el.contains(top))) continue; // the text is drawn over the picture: a caption
       out.push({ detector: 'overlap', detail: `picture drawn over text by ${Math.round(c.r - c.l)}x${Math.round(c.b - c.t)} px`, a: describe(m.el, m.v), b: describe(t.el, hit) });
     }
+  }
+
+  // A box fixed to the screen that is caught in a card: a filter, a transform or a container round it
+  // makes it count from that card, so a dialog covers the card and not the page (Home, 25 Dec 2026).
+  const holds = (s) => s.transform !== 'none' || s.filter !== 'none' || s.perspective !== 'none'
+    || (s.backdropFilter || s.webkitBackdropFilter || 'none') !== 'none'
+    || /transform|filter|perspective/.test(s.willChange) || /paint|layout|strict|content/.test(s.contain)
+    || Boolean(s.containerType && s.containerType !== 'normal');
+  for (const el of document.body.querySelectorAll('*')) {
+    if (style(el).position !== 'fixed' || !el.getClientRects().length) continue;
+    let holder = el.parentElement;
+    while (holder && holder !== document.documentElement && !holds(style(holder))) holder = holder.parentElement;
+    if (!holder || holder === document.documentElement) continue;
+    out.push({ detector: 'overlap', detail: 'a box fixed to the screen is caught inside another (hang it on the body: OverPage.jsx)',
+      a: describe(el, box(el.getBoundingClientRect())), b: describe(holder, box(holder.getBoundingClientRect())) });
   }
 
   // --- overflow-x
@@ -357,8 +379,11 @@ export function scanPage({ touch }) {
     }
     // Cut by an ancestor's hidden overflow: a line partly inside, partly outside.
     const hard = clipOf(el).hard;
+    // Below the view and moved out of its place: an entrance the reader has not scrolled to yet.
+    const waits = !/^(none|0px( 0(px|%))?)$/.test(s.translate || 'none');
     const cut = t.lines.find((l) => {
-      const r = l.raw;
+      const r = inkOf(t)(l.raw);
+      if (waits && r.t > vh) return false;
       const inside = meet(r, hard);
       if (empty(inside)) return false;
       const lostY = (r.b - r.t) - (inside.b - inside.t);
@@ -372,6 +397,19 @@ export function scanPage({ touch }) {
         out.push({ detector: 'clipped', detail: 'a line of text cut by a box around it', a: describe(el, cut.raw) });
         continue;
       }
+    }
+    // Two lines of Thai so near that the tone mark of one stands in the vowel under the other. How near is the
+    // font's own: in Sarabun the marks need 1.65 of the size of the letters and are read well from 1.4, in Noto
+    // Serif Thai they need 1.37, in Anuphan 1.28 in plain text and 1.43 in bold.
+    const thai = t.text.match(/[\u0E00-\u0E7F]/g)?.length || 0;
+    if (thai > 11 && thai * 3 > t.text.length) {
+      const size = parseFloat(s.fontSize);
+      const tops = [...new Set(t.lines.map((l) => Math.round(l.raw.t)))].sort((x, y) => x - y).filter((y, i, all) => !i || y - all[i - 1] > size * 0.5);
+      const pen = (window.__vmxCanvas ||= document.createElement('canvas').getContext('2d'));
+      pen.font = s.font || `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+      const need = Math.min(size * 1.4, pen.measureText('ปี้').actualBoundingBoxAscent + pen.measureText('กู').actualBoundingBoxDescent);
+      const near = tops.findIndex((y, i) => i && y - tops[i - 1] < need - 1);
+      if (near > 0) out.push({ detector: 'clipped', detail: `two lines of Thai ${Math.round(((tops[near] - tops[near - 1]) / size) * 100) / 100} of the letters' size apart, ${Math.round((need / size) * 100) / 100} needed`, a: describe(el) });
     }
     // Thai marks above or below the line: where the ink of the text reaches (measured with the same
     // font on a canvas) against the box that clips it, the element's own hidden overflow included.
@@ -399,7 +437,20 @@ export function scanPage({ touch }) {
     }
   }
 
-  // --- off-screen, sideways
+  // --- off-screen, sideways. A page that hides what runs past its side leaves no scroll to it, and what is
+  // left of a control there looks whole: Research's bar at 320 px, with its account button outside the screen.
+  for (const el of document.querySelectorAll(CONTROL)) {
+    if (!shown(el) || el.closest('[inert], [aria-hidden="true"]') || !inScope(el)) continue;
+    const { hard } = clipOf(el); const raw = box(el.getBoundingClientRect());
+    const past = Math.abs(hard.r - vw) <= 1 && raw.r > vw + 1 ? raw.r - vw : Math.abs(hard.l) <= 1 && raw.l < -1 ? -raw.l : 0;
+    if (!past) continue;
+    // Wholly outside, it is a fault only in a row that starts on the screen; a parked drawer or slide is not one.
+    if (raw.l >= vw || raw.r <= 0) {
+      const row = box(el.parentElement.getBoundingClientRect());
+      if (!/static|relative/.test(style(el).position) || row.r <= 0 || row.l >= vw) continue;
+    }
+    out.push({ detector: 'off-screen', detail: `${Math.round(past)} px past the ${raw.r > vw + 1 ? 'right' : 'left'} edge, where the page hides it`, a: describe(el, raw) });
+  }
   for (const it of [...textItems.map((t) => ({ el: t.el, v: t.lines.reduce((a, l) => ({ l: Math.min(a.l, l.l), t: Math.min(a.t, l.t), r: Math.max(a.r, l.r), b: Math.max(a.b, l.b) }), { l: 1e9, t: 1e9, r: -1e9, b: -1e9 }) })), ...controls]) {
     const v = it.v;
     if (v.r <= 0 || v.l >= vw) continue; // moved away on purpose (a skip link until focused)
@@ -420,9 +471,28 @@ export function scanPage({ touch }) {
       if (el.matches('input[type="checkbox"], input[type="radio"]') && el.closest('label')) return false; // the label is the target
       return true;
     });
+    // What a finger can hit: the control, the label it sits in, and an invisible ::before or ::after that
+    // reaches past it (how VCA's links and AI's citation marks keep small ink and a 44 px target).
+    const reachOf = (c) => {
+      let r = c.raw;
+      const grow = (b) => { r = { l: Math.min(r.l, b.l), t: Math.min(r.t, b.t), r: Math.max(r.r, b.r), b: Math.max(r.b, b.b) }; };
+      const label = c.el.matches('input, select') && c.el.closest('label');
+      if (label) grow(box(label.getBoundingClientRect()));
+      if (style(c.el).position !== 'static') {
+        for (const side of ['::before', '::after']) {
+          const p = getComputedStyle(c.el, side);
+          if (p.content === 'none' || p.position !== 'absolute' || p.pointerEvents === 'none') continue;
+          const [l, t, w, h] = [p.left, p.top, p.width, p.height].map(parseFloat);
+          if ([l, t, w, h].every(Number.isFinite)) grow({ l: c.raw.l + l, t: c.raw.t + t, r: c.raw.l + l + w, b: c.raw.t + t + h });
+        }
+      }
+      return r;
+    };
+    const LEAST = 43.5; // 44 px laid out on a fraction of a pixel reads 43.99
     for (const c of targets) {
-      const w = c.raw.r - c.raw.l; const h = c.raw.b - c.raw.t;
-      if (w < 44 || h < 44) out.push({ detector: 'target', detail: `${Math.round(w)}x${Math.round(h)} px, under 44`, a: describe(c.el, c.raw) });
+      const reach = reachOf(c);
+      const w = reach.r - reach.l; const h = reach.b - reach.t;
+      if (w < LEAST || h < LEAST) out.push({ detector: 'target', detail: `${Math.round(w)}x${Math.round(h)} px, under 44`, a: describe(c.el, c.raw) });
     }
     const sorted = [...targets].sort((a, b) => a.raw.t - b.raw.t);
     for (let x = 0; x < sorted.length; x += 1) {
@@ -437,10 +507,17 @@ export function scanPage({ touch }) {
         if (!close) continue;
         // Two targets that are each 44 px or more both ways cannot be mistaken for each other by a
         // finger (a tab bar's items touch on purpose); spacing is judged where one of them is small.
-        const big = (c) => c.raw.r - c.raw.l >= 44 && c.raw.b - c.raw.t >= 44;
-        if (big(A) && big(B)) continue;
+        const big = (c) => c.raw.r - c.raw.l >= LEAST && c.raw.b - c.raw.t >= LEAST;
+        if ((big(A) && big(B)) || layerOf(A.el) !== layerOf(B.el)) continue;
         out.push({ detector: 'target', detail: `two controls ${Math.round(Math.max(dx, dy))} px apart, under 8`, a: describe(A.el, A.raw), b: describe(B.el, B.raw) });
       }
+    }
+  }
+
+  // --- a button no rule has dressed: the browser's own grey box and bevel stand there
+  for (const el of document.querySelectorAll('button')) {
+    if (el.checkVisibility?.({ visibilityProperty: true }) && getComputedStyle(el).borderTopStyle === 'outset') {
+      out.push({ detector: 'raw', detail: "a button in the browser's own clothes", a: describe(el) });
     }
   }
 
@@ -454,6 +531,7 @@ export function scanPage({ touch }) {
     [/(?<![\w/.@-])[a-z][a-zA-Z]+(?:\.[a-z][a-zA-Z0-9]+)*\.(?:[a-z]+[A-Z][A-Za-z0-9]*|[a-z]+_[a-z_]+)(?![\w/.@-])/, 'a translation key'],
   ];
   for (const t of textItems) {
+    if (t.el.closest('code, pre, kbd, samp')) continue; // code is shown as it is written
     const s = t.text.replace(/\s+/g, ' ');
     for (const [re, what] of RAW) {
       const m = re.exec(s);
@@ -546,15 +624,24 @@ export async function scanContrast({ maxScreens = 6 } = {}) {
   const out = []; let measured = 0; let unsure = 0;
   const done = new Set();
   const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  // Any colour a browser can paint, read off a painted dot: a glass bar's colour comes back as oklab(…), and while
+  // only rgb() was read the bar counted as not there and its labels were held against the page under it.
+  const dot = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  const read = new Map();
   const parse = (c) => {
-    const m = /rgba?\(([^)]+)\)/.exec(c || '');
-    if (!m) {
-      const o = /color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/.exec(c || '');
-      if (o) return [o[1] * 255, o[2] * 255, o[3] * 255, o[4] === undefined ? 1 : +o[4]];
-      return null;
+    if (!c) return null;
+    if (!read.has(c)) {
+      const m = /^rgba?\(([^)]+)\)$/.exec(c);
+      const p = m && m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+      if (p && p.every(Number.isFinite)) read.set(c, [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]);
+      else if (!CSS.supports('color', c)) read.set(c, null);
+      else {
+        dot.clearRect(0, 0, 1, 1); dot.fillStyle = c; dot.fillRect(0, 0, 1, 1);
+        const [r, g, b, al] = dot.getImageData(0, 0, 1, 1).data;
+        read.set(c, [r, g, b, al / 255]);
+      }
     }
-    const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
-    return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+    return read.get(c);
   };
   const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const over = (top, under) => { const a = top[3]; return [top[0] * a + under[0] * (1 - a), top[1] * a + under[1] * (1 - a), top[2] * a + under[2] * (1 - a), 1]; };
@@ -602,6 +689,9 @@ export async function scanContrast({ maxScreens = 6 } = {}) {
       const layers = []; let solid = false; let doubt = false;
       for (const e of stack.slice(at)) {
         const es = getComputedStyle(e);
+        // A bar painted by the box's own ::before (the header's, once the page is under it) is in no stack.
+        const own = e.contains(el) ? getComputedStyle(e, '::before') : null;
+        if (own && own.content !== 'none' && /fixed|absolute/.test(own.position) && +own.opacity > 0 && (parse(own.backgroundColor)?.[3] || 0) > 0.5) { doubt = true; break; }
         if (es.backgroundImage && es.backgroundImage !== 'none') { doubt = true; break; }
         if (e !== el && /^(IMG|VIDEO|CANVAS|PICTURE)$/.test(e.tagName)) { doubt = true; break; }
         if (es.filter !== 'none' || es.mixBlendMode !== 'normal') { doubt = true; break; }

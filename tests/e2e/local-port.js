@@ -15,7 +15,10 @@ import { fileURLToPath } from 'node:url';
 
 export function e2ePorts(root) {
   let h = 0x811c9dc5;
-  for (const c of path.resolve(root).toLowerCase().replaceAll('\\', '/')) {
+  // A Windows path is read as one on every system: resolved as a Linux path it gained this folder's own
+  // name, and the unit test's seven checkouts then met or not depending on where it ran.
+  const full = (/^[a-z]:[\\/]/i.test(root) ? path.win32 : path).resolve(root);
+  for (const c of full.toLowerCase().replaceAll('\\', '/')) {
     h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
   }
   const base = 25000 + (h % 1000);

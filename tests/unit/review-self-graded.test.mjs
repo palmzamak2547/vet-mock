@@ -86,7 +86,7 @@ test('a set of written answers does not open Review on the ผิด tab', () =>
   const init = REVIEW.match(/const \[filter, setFilter\] = useState\(\(\) => \{([\s\S]*?)\n {2}\}\);/);
   assert.ok(init, 'the initial filter is no longer derived in one place');
   const writtenOnly = FIXTURE.filter((f) => f.is === 'self').map((f) => f.q);
-  const first = run(init[1], { questions: writtenOnly, answers });
+  const first = run(init[1], { questions: writtenOnly, answers, openAt: -1 });
   assert.notEqual(first, 'wrong');
 });
 

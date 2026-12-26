@@ -1,6 +1,8 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, Suspense } from 'react';
 import { lazyWithRetry } from './lib/lazy-retry.js';
-import { getShuffledOptions } from './lib/option-shuffle.js';
+import { holdAt, keepPlace, keptTop, returnTo, stopReturn, watchPlaces } from './lib/entry-place.js';
+import { keepSet, setIn, pageOnReload } from './lib/set-entry.js';
+import { getShuffledOptions, keepOptionSeed, optionSeed } from './lib/option-shuffle.js';
 import { flushSync } from 'react-dom';
 // Phase 3 perf: QB is now lazy. The static export here is the SAME
 // array reference forever, but it's empty until `loadQB()` resolves.
@@ -13,11 +15,8 @@ import { SUBJECTS, YEARS, CURRENT_YEAR, yearForSubject } from './data/curriculum
 import { stillWrong } from './lib/wrong-pool.js';
 import { GATE_PUBLIC_VIEWS } from './lib/gate-public-views.js';
 
-// A tag only counts as weak below this accuracy — the same line the accuracy
-// chart on the dashboard already draws.
-const WEAK_TAG_MAX_PCT = 70;
 const NOTES_RETURN_LABELS = new Map([
-  ['reading-checklist', 'รายการอ่าน'], ['schedule', 'ตารางเรียนและสอบ'], ['knowledge', 'บทความเดิม'],
+  ['tissues', 'คลังภาพเนื้อเยื่อ'], ['reading-checklist', 'รายการอ่าน'], ['schedule', 'ตารางเรียนและสอบ'], ['knowledge', 'บทความเดิม'],
 ]);
 const notesReturnFrom = (state) => ({
   view: NOTES_RETURN_LABELS.has(state?.vmxNotesReturn) ? state.vmxNotesReturn : 'topic-select',
@@ -27,10 +26,12 @@ const notesReturnFrom = (state) => ({
 import { useLocalStorage } from './hooks/useStorage.js';
 import { useSelectedPhase } from './hooks/useSelectedPhase.js';
 import { contentPhase, phaseOrder } from './lib/current-phase.js';
-import { inflightExamKey, isOwnedExam, readOwnedExam, readUnclaimedExam, claimLegacyExam, markExamDetailsSaved } from './lib/exam-recovery.js';
+import { inflightExamKey, isOwnedExam, parkedSameSet, readOwnedExam, readUnclaimedExam, claimLegacyExam, markExamDetailsSaved } from './lib/exam-recovery.js';
 import { createSingleFlight, parkedStillCurrent, resumeParkedSet } from './lib/parked-resume.js';
 import { useAuth } from './hooks/useAuth.js';
 import { useWakeLock } from './hooks/useWakeLock.js';
+import { useBackCloses } from './hooks/useBackCloses.js';
+import { enterPage, leaveFor } from './lib/case-entry.js';
 import { useOnlineCount } from './hooks/useOnlineCount.js';
 import { useOnlineStatus } from './hooks/useOnlineStatus.js';
 import { useUserDataSync } from './hooks/useUserDataSync.js';
@@ -38,6 +39,7 @@ import { appendCustomQuestions } from './lib/custom-question-ids.js';
 import ThemePicker from './components/ThemePicker.jsx';
 import UserMenu from './components/UserMenu.jsx';
 import HeaderBar from './components/HeaderBar.jsx';
+import NavIcon from './components/NavIcon.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import Footer from './components/Footer.jsx';
 import SyncStatusNotice from './components/SyncStatusNotice.jsx';
@@ -47,7 +49,7 @@ import { useStudyBuddies } from './hooks/useStudyBuddies.js';
 import { useExamSession } from './hooks/useExamSession.js';
 import { stopUiSounds } from './lib/ui-sound-loader.js';
 import { useChulaWall } from './hooks/useChulaWall.js';
-import { shuffle, isCorrect, downloadJSON, updateStreak, timeForQuestion, isWritingType } from './hooks/utils.js';
+import { shuffle, isCorrect, downloadJSON, streakRecord, updateStreak, timeForQuestion, isWritingType } from './hooks/utils.js';
 import { keyAnswerLocked, answeredCount, practicePreset, leavesReader, questionPinPayload, unfinishedWork, unsavedResult, runSubjectFor } from './lib/app-flow.js';
 // Global stylesheet. 2026-05-27: converted from a JS template-literal
 // export (src/styles.js, injected via <style>{STYLES}</style>) to a real
@@ -57,10 +59,10 @@ import { keyAnswerLocked, answeredCount, practicePreset, leavesReader, questionP
 import './styles.css';
 import './styles-glass-shell.css';
 import './styles-glass.css';
-import { followDesignStorage } from './lib/design-preference.js';
+import { followDesignStorage, readDesign } from './lib/design-preference.js';
 import { canStartViewTransition, startTransition } from './lib/view-transition.js';
 import { motionIsReduced } from './lib/motion-preferences.js';
-import { SEASON_STORAGE_KEY, SEASON_PREF_AUTO, SEASON_CHRISTMAS, SEASON_OFF, XMAS_WELCOME_KEY, effectiveSeason, readSeasonQuery } from './lib/seasonal-theme.js';
+import { SEASON_STORAGE_KEY, SEASON_PREF_AUTO, SEASON_CHRISTMAS, SEASON_OFF, effectiveSeason, readSeasonQuery } from './lib/seasonal-theme.js';
 // The landing and back-office sheets are imported by LandingView and
 // AdminView, so their lazy chunks carry them and a student's boot does not
 // (tests/unit/boot-weight.test.mjs). The two app-wide rules the landing sheet
@@ -79,12 +81,12 @@ import { streakMoment, stashStreakMoment } from './lib/streak-moment.js';
 import { weekTrack } from './lib/study-record.js';
 // The streak as of today, for the dashboard (a run that ended reads 0).
 import { streakShown } from './hooks/utils.js';
-import { usualStudyTime } from './lib/study-reminder.js';
+import { usualStudyTime } from './lib/usual-study-time.js';
 import { findAutoPromoteCandidates, makeLowEaseCard } from './lib/wrong-to-sr.js';
 import { migrateUniqueTopicProgress } from './lib/study-progress.js';
 import { viewTitle } from './lib/nav.js';
 import { appPathForView, isAppPath, isUnknownAppPath, viewForAppPath, frontDoorFor, yearGateFor, readerTarget, readerUrl } from './lib/view-route.js';
-import { atFrontDoor, rememberFrontDoorReturn, settleFrontDoorReturn, takeFrontDoorReturn } from './lib/phase-return.js';
+import { atFrontDoor, rememberFrontDoorReturn, rememberPhaseReturn, settleFrontDoorReturn, takeFrontDoorReturn } from './lib/phase-return.js';
 import { recordViewOpen } from './lib/nav-usage.js';
 import { isQuestionDeliverable } from './data/question-delivery.generated.js';
 import {
@@ -94,7 +96,7 @@ import {
 } from './lib/exam-pool.js';
 import { panicPool } from './lib/question-metadata.js';
 import { adaptiveSelect, computeAbility, keepPassageOrder } from './lib/adaptive-select.js';
-import { gentlePick } from './lib/practice-ladder.js';
+import { gentlePick } from './lib/gentle-order.js';
 import { questionDifficulty } from './lib/elo.js';
 import { loadQuestionDifficulty } from './lib/question-difficulty.js';
 
@@ -111,7 +113,7 @@ import { clearPaletteHandoff } from './lib/palette-handoff.js';
 // src/app/lazy-views.js.
 import {
   HomeView, CommandPalette, InstructorProfile, VoiceSettings,
-  ImageAnnotator, LabView, WrapUpView, AtlasView, PinboardView,
+  ImageAnnotator, LabView, WrapUpView, AtlasView, TissuesView, PinboardView,
   ContributeView, ConnectAppsView, ReviewQueueView, BenchView, AdminView, HighlightToCard,
   ShortcutSheet, OnboardingTour, SubjectSelectView, ConfigView, ExamView,
   ResultsView, ReviewView, SRSessionView, DashboardView,
@@ -121,16 +123,16 @@ import {
   PhaseSelectView, TopicSelectView, NotesView, LibraryView, ChulaGateView, ChulaGateExit,
   KnowledgeView, ReadingChecklistView, FacultyView, PrivacyView,
   AccountSettingsView, ProfileView, IdentityStep, OfflineGameView, MochiView, PomodoroView,
-  RaceView, PdfAnnotateView, ImageOcclusionView, PhaseWrappedView,
+  RaceView, PdfAnnotateView, ImageOcclusionView, PhaseWrappedView, ScopeSheet, loadScopeSheet,
   useIdlePrefetch, viewIntentProps,
 } from './app/lazy-views.js';
 
 // VetCalculator — clinical math modal (RER, fluid, drug dose, transfusion,
-// DKA insulin). It used to be imported eagerly "because the FAB needs to
-// render on every page", but the FAB is ToolsFAB; the calculator itself,
+// DKA insulin). It used to be imported eagerly, for its button on every
+// page, but the button is ToolsMenu in the header; the calculator itself,
 // with the drug database it carries, is ~60 KB of source that most sessions
 // never open. VetCalculatorHost below keeps it out of the entry chunk: it
-// listens for the ToolsFAB's open event, loads the module on the first
+// listens for that menu's open event, loads the module on the first
 // request and mounts the modal already open. The load is a plain import()
 // promise rather than React.lazy: a chunk that fails to arrive (offline, a
 // flaky connection) is caught here and answered with a retry, instead of
@@ -162,7 +164,7 @@ function VetCalculatorHost() {
           confirmLabel: 'ลองใหม่',
           cancelLabel: 'ปิด',
         });
-        if (again && alive) window.location.reload();
+        if (again && alive) leaveFor(() => window.location.reload());
         return;
       }
       loadingRef.current = false;
@@ -171,11 +173,8 @@ function VetCalculatorHost() {
     return () => { alive = false; window.removeEventListener('vmx-open-vetcalc', load); };
   }, [Calculator]);
   if (!Calculator) return null;
-  return <Calculator showFab={false} initialOpen />;
+  return <Calculator initialOpen />;
 }
-// Unified bottom-right FAB — single button fans out to 🧮 + 🎨. Tiny
-// component (~3 KB) and used on nearly every view, so import eagerly.
-import ToolsFAB from './components/ToolsFAB.jsx';
 import BottomNav from './components/BottomNav.jsx';
 
 // XpChip + QuestsPanel are NOT imported here anymore (2026-05-27):
@@ -225,9 +224,7 @@ const INFLIGHT_SAVE_FAILED = 'บันทึกคำตอบลงเคร�
 // SyntaxErrors polluting every local verification sweep.
 const Analytics = lazyWithRetry(() => import('@vercel/analytics/react'), (m) => ({ default: m.Analytics }));
 const SpeedInsights = lazyWithRetry(() => import('@vercel/speed-insights/react'), (m) => ({ default: m.SpeedInsights }));
-const ChristmasWelcomePopup = lazyWithRetry(() => import('./components/christmas/ChristmasWelcomePopup.jsx'));
-const loadChristmasSnow = () => import('./components/christmas/ChristmasSnow.jsx');
-const ChristmasSnow = lazyWithRetry(loadChristmasSnow);
+const loadChristmasTheme = () => import('./themes/christmas/index.js');
 // Mochi voice ships dark: only admins ask the server whether it is on, so no
 // one else downloads the panel or calls the route. Flip to true (and set
 // MOCHI_VOICE_OPEN=1 on the server) to open it to every signed-in student.
@@ -243,7 +240,7 @@ const IS_LOCAL_HOST = typeof window !== 'undefined'
 const WIDE_VIEWS = new Set([
   'home', 'subject-select', 'topic-select', 'dashboard', 'videos', 'notes',
   'reading-checklist', 'faculty', 'pinboard', 'lab', 'pdf-annotate', 'library',
-  'image-occlusion', 'knowledge', 'wiki', 'atlas', 'mochi', 'bench', 'admin',
+  'image-occlusion', 'knowledge', 'wiki', 'atlas', 'tissues', 'mochi', 'bench', 'admin',
 ]);
 
 // Focus views intentionally remove navigation chrome. In particular, hiding
@@ -298,13 +295,15 @@ function offerBankRetry() {
 const REST_TOOLS = new Set(['pomodoro', 'offline-game']);
 
 // Where a view opens: at the top, or where the app puts it back (returnScrollRef
-// holds a saved place, or top null for a history step). A shared VetWiki link
-// to a section (/wiki/com5/rabies#...) scrolls itself once the article has loaded.
+// holds a saved place, or top null for a history step without one). A shared VetWiki
+// link to a section (/wiki/com5/rabies#...) scrolls itself once the article has loaded.
+// A place is gone back to by lib/entry-place.js, which waits for a page still loading.
 function placeView(view, entry) {
+  if (entry?.top > 0) { returnTo(entry.top); return; }
+  stopReturn();
   if (entry?.top == null && (view === 'wiki' || view === 'knowledge') && window.location.hash.length > 1) return;
-  const top = entry?.top ?? 0;
-  try { window.scrollTo({ top, behavior: 'instant' }); }
-  catch { window.scrollTo(0, top); }
+  try { window.scrollTo({ top: 0, behavior: 'instant' }); }
+  catch { window.scrollTo(0, 0); }
 }
 
 // Mount inside the view's Suspense boundary: a cold chunk must finish before
@@ -313,9 +312,9 @@ function placeView(view, entry) {
 // first drew at the old page's offset and then jumped, and a scroll made in
 // that frame was undone (a phone spec failed 4 runs in 8 on WebKit, 8 Dec 2026).
 // Suspense runs layout effects again when a boundary shows its content again:
-// once per view. A saved place or a history step is placed again a frame later:
-// the page may not have had its height yet, and the browser puts an entry's own
-// scroll back after popstate's handlers, over what they set.
+// once per view. A history step without a place is put at the top again a frame
+// later: the browser puts an entry's own scroll back after popstate's handlers,
+// over what they set.
 function ViewEntry({ view, returnScrollRef }) {
   const placed = useRef(null);
   useLayoutEffect(() => {
@@ -327,12 +326,15 @@ function ViewEntry({ view, returnScrollRef }) {
     const id = requestAnimationFrame(() => {
       const entry = returnScrollRef.current?.view === view ? returnScrollRef.current : null;
       returnScrollRef.current = null;
-      if (entry) placeView(view, entry);
+      if (entry && !(entry.top > 0)) placeView(view, entry);
     });
     return () => cancelAnimationFrame(id);
   }, [view, returnScrollRef]);
   return null;
 }
+
+// Leaving these, Home has something new to say at its top: the set left open, the score, the account.
+const HOME_AFRESH = new Set(['exam', 'results', 'review', 'sr-session', 'auth', 'year-select', 'phase-select']);
 
 // Views that hand a shelf document to the reader and get it back on exit.
 const READER_ORIGINS = new Set(['topic-select', 'wrapup', 'knowledge', 'wiki']);
@@ -418,6 +420,11 @@ export default function App() {
         .map((k) => map.get(k.subject + ':' + k.id))
         .filter(Boolean);
       sharedResolvedRef.current = true;
+      // The page came back with the link still in its address: a reload, or a phone that let the page go while
+      // the camera was open. The set goes on where it was, with its answers.
+      if (matched.length > 0 && parkedSameSet(readOwnedExam(window.localStorage, user?.id ?? null), matched)
+        && (await resumePendingExam('exam')) === 'resumed') return;
+      if (cancelled) return;
       if (matched.length > 0) {
         setMode('quick');
         session.startNewSession(matched, timeForQuestion(matched[0], timePerQ), {
@@ -474,6 +481,8 @@ export default function App() {
   // the one-shot destination saved by NotesView so that reload resumes the
   // exact subject instead of silently dropping the student on Home.
   const notesRetryTarget = typeof window !== 'undefined' ? readNoteRetryTarget() : null;
+  // A page without an address, reloaded in place (lib/set-entry.js).
+  const [reloaded] = useState(pageOnReload);
   const initialView = (() => {
     if (typeof window === 'undefined') return 'home';
     try {
@@ -556,7 +565,7 @@ export default function App() {
         return 'year-select';
       }
     } catch {}
-    return 'home';
+    return reloaded?.view || 'home';
   })();
 
   // Remove only after the initial render has consumed it. React StrictMode
@@ -583,15 +592,20 @@ export default function App() {
   // before it lands took a second step, out of VetMock (Chromium, 0 ms
   // double click). Cleared when any traversal lands.
   const restLeavingRef = useRef(false);
+  // Puts back what an entry's page showed (lib/set-entry.js); written below, where its states are.
+  const openSetRef = useRef(null);
   const freshFinishRef = useRef(null);
-  const [mode, setMode] = useState('quick');
+  const openedSet = initialView === reloaded?.view ? reloaded.set : null;
+  const [mode, setMode] = useState(openedSet?.mode || 'quick');
   // Seed from /wiki/<subject>/<topic> so a shared article link opens directly
   // on that article instead of the wiki index.
   const _wikiEntry = typeof window !== 'undefined' ? parseWikiPath(window.location.pathname) : { subject: null, topic: null };
-  const [subject, setSubject] = useState(_wikiEntry.subject || notesRetryTarget?.subject || 'all');
-  const [topic, setTopic] = useState(_wikiEntry.topic || notesRetryTarget?.topic || null);
+  const [subject, setSubject] = useState(_wikiEntry.subject || notesRetryTarget?.subject || openedSet?.subject || 'all');
+  const [topic, setTopic] = useState(_wikiEntry.topic || notesRetryTarget?.topic || openedSet?.topic || null);
   const notesReturnRef = useRef(notesReturnFrom(typeof window === 'undefined' ? null : window.history?.state));
-  const returnScrollRef = useRef(null);
+  // A reload (a phone drops a tab it needs the memory of) opens where the entry was left.
+  const [openedAt] = useState(() => { const top = keptTop(initialView); return top ? { view: initialView, top } : null; });
+  const returnScrollRef = useRef(openedAt);
   // Videos may be opened either globally (show every subject) or from a
   // subject page (start scoped to that subject). Keep this navigation
   // context separate from the last exam subject so global Videos never
@@ -599,8 +613,8 @@ export default function App() {
   const [videoSubject, setVideoSubject] = useState(null);
   // The wrap-up page's subject and display name (exam-wrapups.js). Set by
   // the topic screen's card or Home's strip right before the view opens.
-  const [wrapup, setWrapup] = useState({ subject: null, name: '' });
-  const [practiceMode, setPracticeModeRaw] = useState('all');
+  const [wrapup, setWrapup] = useState({ subject: openedSet?.subject || null, name: openedSet?.wrapName || '' });
+  const [practiceMode, setPracticeModeRaw] = useState(openedSet?.practiceMode || 'all');
   // Choosing a curated pool (bookmarks / weak / wrong) is a whole-library
   // intent, and those pools ignore the subject filter entirely. But a subject
   // left over from an earlier session made normalizePracticeMode strip the
@@ -714,7 +728,7 @@ export default function App() {
   // or anywhere else that wants to expose the TTS pace/pause/speed sliders.
   const [voiceSettingsOpen, setVoiceSettingsOpen] = useState(false);
   // Sketchpad open state — opens the ImageAnnotator in 'sketch' mode
-  // (blank canvas) when the user taps the 🎨 FAB.
+  // (blank canvas), from the header's tools or the search box.
   const [sketchOpen, setSketchOpen] = useState(false);
   // Linear-style keyboard shortcut sheet — opened by pressing '?' while
   // in exam or review. Closed by Esc / overlay click. State lives here
@@ -818,6 +832,9 @@ export default function App() {
       return;
     }
     const previous = viewRef.current;
+    keepPlace();
+    const opener = navigationState?.back ? window.history.state?.vmxBack : null;
+    const back = opener?.view === next ? opener : null;
     if (next === 'notes') {
       // Wiki loads its article body separately, so return to the heading;
       // checklist and calendar can restore the exact saved list position.
@@ -849,6 +866,13 @@ export default function App() {
           vmxRestReturn: REST_TOOLS.has(next) && previous === 'mochi' ? true : null,
           // The case sheet's marker belongs to the sheet's own entry (lib/case-entry.js), never to a page after it.
           vmxCaseSheet: null,
+          // So do the place on the page (lib/entry-place.js) and what was opened there (hooks/useEntryState.js).
+          vmxKey: null,
+          vmxOpen: back?.open || null,
+          // And what a page without an address shows, which that page writes itself (lib/set-entry.js).
+          vmxSet: null,
+          // The page this one was opened from, as it was left: its own back control returns there, as Back does.
+          vmxBack: { view: previous, top: Math.round(window.scrollY), open: window.history.state?.vmxOpen || null },
         };
         // Wiki, Practical, and stable app destinations own canonical URLs.
         // Stateful flows return to root so refresh never reconstructs a
@@ -876,16 +900,26 @@ export default function App() {
           && !enteringLab
           && window.location.hash !== '#lab';
         // A redirect (the year gate below) stands in for the entry it leaves.
-        if (previous === 'exam' || labHashAlreadyCreated || labHashAlreadyRemoved || navigationState?.replace) {
-          window.history.replaceState(state, '', url || undefined);
-        } else {
-          window.history.pushState(state, '', url || undefined);
-        }
+        enterPage(state, url || undefined,
+          previous === 'exam' || labHashAlreadyCreated || labHashAlreadyRemoved || Boolean(navigationState?.replace));
       } catch {}
     }
     viewRef.current = next;
+    returnScrollRef.current = back ? { view: next, top: back.top } : null;
     withTransition(() => setViewRaw(next));
   }, []);
+
+  // The class year and the exam period. The new design changes both in one sheet over the page it is opened
+  // from (components/ScopeSheet.jsx); the classic one keeps a page for each, named by the caller, with the
+  // screen its pick comes back to when that is not Home.
+  const scope = useBackCloses();
+  const showScope = scope.show;
+  const openScope = useCallback((page, returnTo) => {
+    if (readDesign() === 'glass') { showScope(); return; }
+    rememberPhaseReturn(returnTo);
+    setView(page);
+  }, [setView, showScope]);
+  const warmScope = useCallback(() => { loadScopeSheet().catch(() => {}); }, []);
 
   const returnFromNotes = () => {
     const origin = notesReturnRef.current;
@@ -935,11 +969,17 @@ export default function App() {
         || (window.location.hash === '#lab' ? 'lab' : 'home');
       if (viewRef.current === 'notes' && next === notesReturnRef.current.view
         && window.location.pathname === notesReturnRef.current.path) {
-        returnScrollRef.current = { view: next, top: notesReturnRef.current.top };
+        returnScrollRef.current = { view: next, top: keptTop(next) ?? notesReturnRef.current.top };
       } else if (next !== viewRef.current) {
-        // ViewEntry places the view again a frame later, over the entry's own
+        // Where the entry was left (lib/entry-place.js). Without a place ViewEntry
+        // puts the view at the top again a frame later, over the entry's own
         // scroll that the browser puts back after this handler.
-        returnScrollRef.current = { view: next, top: null };
+        returnScrollRef.current = { view: next, top: keptTop(next) };
+      } else if (next === 'knowledge') {
+        // VetWiki's index and its articles are steps inside one view, so no ViewEntry places them. The other
+        // step inside a view is the case sheet over a question, which puts its own page where it belongs.
+        const top = keptTop(next);
+        if (top) requestAnimationFrame(() => returnTo(top));
       }
       if (next === 'notes') {
         notesReturnRef.current = notesReturnFrom(event.state);
@@ -972,13 +1012,14 @@ export default function App() {
         withTransition(() => setViewRaw('home'));
         return;
       }
+      const set = setIn(event.state, next);
       if (viewRef.current === 'exam' && next !== 'exam') {
         // The app's own dialog is async, and popstate can't be un-fired, so
         // put the exam entry back straight away and only navigate once they
         // say yes. Staying put then needs no further history work.
         try {
           window.history.pushState(
-            { ...(window.history.state || {}), vmxView: 'exam' },
+            { ...(window.history.state || {}), vmxView: 'exam', vmxKey: null, vmxOpen: null, vmxSet: null },
             '',
           );
         } catch {}
@@ -993,7 +1034,7 @@ export default function App() {
           if (!writeInflightRef.current?.()) return;
           setVideoSubject(nextVideoSubject);
           viewRef.current = next;
-          withTransition(() => setViewRaw(next));
+          withTransition(() => { openSetRef.current?.(set); setViewRaw(next); });
           // Drop the guard entry pushed above. Left in place it carried the
           // exam's state under this screen, so the next Back did nothing.
           try { window.history.back(); } catch {}
@@ -1002,23 +1043,26 @@ export default function App() {
       }
       setVideoSubject(nextVideoSubject);
       viewRef.current = next;
-      withTransition(() => setViewRaw(next));
+      withTransition(() => { openSetRef.current?.(set); setViewRaw(next); });
       setHistoryTick((n) => n + 1);
     };
     window.addEventListener('popstate', onPopState);
+    const stopPlaces = watchPlaces(() => viewRef.current);
     const onPageShow = () => { restLeavingRef.current = false; };
     window.addEventListener('pageshow', onPageShow);
     return () => {
       window.removeEventListener('popstate', onPopState);
+      stopPlaces();
       window.removeEventListener('pageshow', onPageShow);
     };
   }, []);
 
   // Deep components (e.g. the per-question source panel) open the library
   // without prop-drilling setView through the exam tree — same event-bus
-  // pattern the VetCalculator FAB uses.
+  // pattern the VetCalculator uses.
   useEffect(() => {
-    const onOpenLibrary = () => setView('library');
+    // `detail` names another shelf, such as one tissue of the picture library.
+    const onOpenLibrary = ({ detail }) => setView(detail?.view || 'library', detail?.path ? { path: detail.path } : undefined);
     window.addEventListener('vmx-open-library', onOpenLibrary);
     return () => window.removeEventListener('vmx-open-library', onOpenLibrary);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1191,8 +1235,10 @@ export default function App() {
       import('./components/ImageAnnotator.jsx').catch(() => {});
       import('./components/QComments.jsx').catch(() => {});
       import('./components/ReminderPicker.jsx').catch(() => {});
-      // Review's read-aloud (loaded once the answers open, never on Home).
+      import('./lib/share-card/score-card.js').catch(() => {});
+      // Review's read-aloud and its Anki button (loaded once the answers open, never on Home).
       import('./components/ReadAloudListen.jsx').catch(() => {});
+      import('./components/AnkiButton.jsx').catch(() => {});
       // The 3D mascot viewer is the one exception: it carries all of three.js,
       // loads only on a tap and sits behind its own ErrorBoundary in Results.
       // Confetti is cosmetic, but its import is a bare .then() in ResultsView,
@@ -1205,14 +1251,14 @@ export default function App() {
   // Exam config (read by startExam to assemble the pool + timer budget).
   // Moved ABOVE useExamSession hook 2026-05-27 because the hook reads
   // useTimer + timePerQ at construction time.
-  const [numQuestions, setNumQuestions] = useState(10);
-  const [useTimer, setUseTimer] = useState(true);
+  const [numQuestions, setNumQuestions] = useState(openedSet?.numQuestions || 10);
+  const [useTimer, setUseTimer] = useState(openedSet?.useTimer ?? true);
   // For the Back guard's exit dialog, which lives in a listener set up once.
   const useTimerRef = useRef(useTimer);
   useTimerRef.current = useTimer;
-  const [timePerQ, setTimePerQ] = useState(60);
+  const [timePerQ, setTimePerQ] = useState(openedSet?.timePerQ || 60);
   // 'all' (default) | 'mcq' (auto-graded only) | 'writing' (essay+short only)
-  const [questionCategory, setQuestionCategory] = useState('all');
+  const [questionCategory, setQuestionCategory] = useState(openedSet?.questionCategory || 'all');
   // Practice-mode instant feedback: reveal ✓/✗ + q.explain right after
   // answering instead of waiting for submit. Exam mode ignores this.
   // Remembered across sessions since 5.126.2: the lecturer block offers the
@@ -1421,7 +1467,6 @@ export default function App() {
   const [seasonPref, setSeasonPref] = useLocalStorage(SEASON_STORAGE_KEY, SEASON_PREF_AUTO);
   const [seasonQuery] = useState(() => readSeasonQuery());
   const season = effectiveSeason(seasonPref, { queryOverride: seasonQuery });
-  const [xmasWelcomeSeen, setXmasWelcomeSeen] = useLocalStorage(XMAS_WELCOME_KEY, false);
   const [analyticsReady, setAnalyticsReady] = useState(false);
   useEffect(() => {
     if (!analyticsAllowed || analyticsReady || IS_LOCAL_HOST) return;
@@ -1473,6 +1518,9 @@ export default function App() {
     sync: userDataSync,
     change: changeUserData,
   } = useUserDataSync(user?.id ?? null);
+  // The account's own answers are on their way: an empty history is not "nothing yet" while this holds.
+  const accountUnread = isAccountUnread(Boolean(user), userDataSync);
+  const accountReading = Boolean(user) && !accountUnread && !userDataSync.lastSyncedAt && !userDataSync.recovery;
   const examResultSync = useExamResultOutbox(user?.id ?? null, pendingExamResults, setPendingExamResults);
   const [examSaveError, setExamSaveError] = useState(null);
   const [detailSaveError, setDetailSaveError] = useState(null);
@@ -1545,7 +1593,7 @@ export default function App() {
     if (season === SEASON_CHRISTMAS) {
       d.setAttribute('data-season', SEASON_CHRISTMAS);
       d.style.background = 'var(--clr-bg)';
-      loadChristmasSnow().catch(() => {});
+      loadChristmasTheme().catch(() => {});
     } else {
       d.removeAttribute('data-season');
       d.style.background = PALETTES[theme === 'dark' ? 'dark' : 'light'].bg;
@@ -1645,6 +1693,7 @@ export default function App() {
       // rules changed by a deploy.
       clock: session.clockKind(),
       sessionKind,
+      optionSeed: optionSeed(),
       pastOnly: sessionPastOnly,
     };
     // Never inside the tap: React runs this effect before the browser paints
@@ -1738,7 +1787,8 @@ export default function App() {
   const resumeFlightRef = useRef(null);
   if (!resumeFlightRef.current) resumeFlightRef.current = createSingleFlight();
   const [resumeBusy, setResumeBusy] = useState(false);
-  const resumePendingExam = useCallback(() => resumeFlightRef.current(async () => {
+  const resumePendingExam = useCallback((from) => resumeFlightRef.current(async () => {
+    const on = from === 'exam' ? 'exam' : 'home';
     const owner = user?.id ?? null;
     const outcome = await resumeParkedSet({
       read: async () => {
@@ -1757,10 +1807,13 @@ export default function App() {
       },
       loadYear: (year) => loadQBForYear(year),
       bank: () => QB,
-      stillCurrent: (saved) => eventContextRef.current.owner === owner && viewRef.current === 'home'
-        && parkedStillCurrent(window.localStorage, owner, saved),
+      // On the exam screen the record is saved again while the banks load, so there the set itself is compared.
+      stillCurrent: (saved) => eventContextRef.current.owner === owner && viewRef.current === on
+        && (on === 'home' ? parkedStillCurrent(window.localStorage, owner, saved)
+          : readOwnedExam(window.localStorage, owner)?.sessionId === saved.sessionId),
       prime: (saved) => {
         const { year, phase } = eventContextRef.current.studyScope;
+        keepOptionSeed(saved.optionSeed);
         return !authLoading && session.primeFromSaved(saved, {
           year: Number.isFinite(saved.selectedYear) ? saved.selectedYear : year,
           phase: saved.selectedPhase === undefined ? phase : (phaseOrder(saved.selectedPhase) >= 0 ? saved.selectedPhase : null),
@@ -1793,6 +1846,7 @@ export default function App() {
       onBusy: setResumeBusy,
     });
     if (outcome === 'refused') setPendingResume(null);
+    return outcome;
   }), [user?.id, authLoading, session.primeFromSaved]);
 
   const dismissPendingExam = useCallback(() => {
@@ -1975,7 +2029,6 @@ export default function App() {
   const analytics = useMemo(() => {
     if (!history.length) return null;
     const bySubject = {};
-    const byTag = {};
     const questionStats = new Map();
     const scoredHistory = [];
     SUBJECTS.forEach((s) => { if (s.id !== 'all') bySubject[s.id] = { correct: 0, total: 0 }; });
@@ -2011,11 +2064,6 @@ export default function App() {
       if (!bySubject[q.subject]) bySubject[q.subject] = { correct: 0, total: 0 };
       bySubject[q.subject].total++;
       if (h.correct) { bySubject[q.subject].correct++; totalCorrect++; }
-      q.tags?.forEach((tag) => {
-        if (!byTag[tag]) byTag[tag] = { correct: 0, total: 0 };
-        byTag[tag].total++;
-        if (h.correct) byTag[tag].correct++;
-      });
       const key = q.subject + ':' + q.id;
       if (!questionStats.has(key)) questionStats.set(key, { questionId: q.id, correct: 0, total: 0, wrong: 0 });
       const stats = questionStats.get(key);
@@ -2023,14 +2071,6 @@ export default function App() {
       if (h.correct) stats.correct++;
       else stats.wrong++;
     });
-    // "หัวข้อที่อ่อน" has to mean weak. Every tag with 2+ attempts used to
-    // qualify, sorted by accuracy, so a topic answered 100% correctly appeared
-    // under that heading whenever the student had few weak topics. 70% is the
-    // threshold the dashboard's own accuracy chart already draws.
-    const weakTags = Object.entries(byTag).filter(([_, s]) => s.total >= 2)
-      .map(([tag, s]) => ({ tag, pct: Math.round((s.correct / s.total) * 100), total: s.total }))
-      .filter((t) => t.pct < WEAK_TAG_MAX_PCT)
-      .sort((a, b) => a.pct - b.pct).slice(0, 8);
     // Same rule as the 'wrong' pool: a question the student has since got
     // right is not a weak question any more. Keep each question's original ID
     // type: imported custom questions may use strings rather than numbers.
@@ -2040,7 +2080,7 @@ export default function App() {
     const weakQuestions = weakEntries.map(([, stats]) => stats.questionId);
     const weakQuestionKeys = weakEntries.map(([key]) => key);
     const overallPct = totalScored ? Math.round((totalCorrect / totalScored) * 100) : 0;
-    return { bySubject, weakTags, weakQuestions, weakQuestionKeys, totalAttempts: history.length, totalScored, overallPct };
+    return { bySubject, weakQuestions, weakQuestionKeys, totalAttempts: history.length, totalScored, overallPct };
   }, [history, allQuestions]);
 
   // Panic sends the student through the ordinary config screen, so the
@@ -2054,14 +2094,14 @@ export default function App() {
   // the next screen said 302, then served at most 158. It is cleared on
   // leaving the config screen by any route, so an ordinary practice run that
   // follows can never inherit the panic ranking.
-  const [panicPending, setPanicPending] = useState(false);
+  const [panicPending, setPanicPending] = useState(openedSet?.panicPending || false);
   // The config screen's ข้อที่ใช้ row: past papers only, for this visit. The
   // topic screen's ข้อสอบเก่า switch arms it with a topic tap, as a Panic card
   // arms panicPending, and it is cleared the same way: a Home card, an exam or
   // the sidebar's โหมดสอบ opened afterwards starts from every question. Like
   // the type picker, it applies only where its row is on screen
   // (pastOnlyShown), so it can never narrow a curated pool unseen.
-  const [pastOnly, setPastOnly] = useState(false);
+  const [pastOnly, setPastOnly] = useState(openedSet?.pastOnly || false);
   // Cleared on leaving the config screen by ANY route — back, home, a card on
   // the home screen that opens config for something else — rather than only
   // when a set starts. startExam reads it before the view changes, so a panic
@@ -2069,6 +2109,23 @@ export default function App() {
   useEffect(() => {
     if (view !== 'config') { setPanicPending(false); setPastOnly(false); }
   }, [view]);
+  // The subject's page and the set-up page have no address, so their history entry keeps what they show
+  // (lib/set-entry.js). Another page changes the subject for itself, and Back must not open that one's.
+  useEffect(() => {
+    keepSet(view, {
+      subject: view === 'wrapup' ? wrapup.subject : subject, topic, practiceMode, mode, numQuestions, useTimer, timePerQ,
+      questionCategory, instantFeedback, pastOnly, panicPending, ...(view === 'wrapup' ? { wrapName: wrapup.name } : {}),
+    });
+  }, [view, subject, topic, practiceMode, mode, numQuestions, useTimer, timePerQ, questionCategory, instantFeedback, pastOnly, panicPending, wrapup]);
+  openSetRef.current = (set) => {
+    if (!set) return;
+    setSubject(set.subject); setTopic(set.topic);
+    setPracticeModeRaw(set.practiceMode || 'all'); setMode(set.mode || 'quick');
+    setNumQuestions(set.numQuestions || 10); setUseTimer(set.useTimer ?? true); setTimePerQ(set.timePerQ || 60);
+    setQuestionCategory(set.questionCategory || 'all'); setInstantFeedback(set.instantFeedback ?? true);
+    setPastOnly(Boolean(set.pastOnly)); setPanicPending(Boolean(set.panicPending));
+    if (set.wrapName != null) setWrapup({ subject: set.subject, name: set.wrapName });
+  };
 
   const configPracticeMode = normalizePracticeMode(practiceMode, subject, false);
   // The ข้อที่ใช้ row is drawn for the plain pools only, and the choice counts
@@ -2395,7 +2452,7 @@ export default function App() {
     const ordered = USER_CURATED_MODES.has(_practiceMode) || keepOrder;
     // Exam mode never shows the pick-method row, so it is always a draw.
     const isAdaptive = _practiceMode === 'adaptive' && _mode !== 'exam';
-    // Rung 1 of the practice ladder (lib/practice-ladder.js): the config
+    // Rung 1 of the practice ladder (lib/gentle-order.js): the config
     // screen asks for the gentle order only for an untimed practice set from a
     // plain or scope pool. Never over a curated set (most-missed-first is what
     // those screens promise) and never over a Panic set (paper-proximity is
@@ -2576,8 +2633,8 @@ export default function App() {
       const patch = { history: [...current.history, ...newEntries] };
       historyAfter = patch.history;
       if (newEntries.length) {
-        streakBefore = current.streakData;
-        savedStreak = updateStreak(current.streakData.lastDate, current.streakData.streak, current.streakData.freezeUsedAt);
+        streakBefore = streakRecord(current.streakData, current.history);
+        savedStreak = updateStreak(streakBefore.lastDate, streakBefore.streak, streakBefore.freezeUsedAt);
         patch.streakData = savedStreak;
         if (runResult && !current.pendingExamResults.some(entry => entry.id === runResult.id)) {
           patch.pendingExamResults = [...current.pendingExamResults, runResult];
@@ -2683,6 +2740,7 @@ export default function App() {
         questions, answers, currentIdx, questionDeadline: deadlineOnWall(questionDeadline), examStartTime, sessionId: examSessionId,
         ownerId: eventOwner, questionTimes: getQuestionTimes(), mode, practiceMode, useTimer, timePerQ,
         selectedYear: sessionYear, selectedPhase: sessionPhase, submitted: true, submittedAt: completedAt, pastOnly: sessionPastOnly,
+        optionSeed: optionSeed(),
         localSaved: saved.accepted, detailsSaved: false, savedAt: Date.now(),
       }));
       inflightRef.current = null;
@@ -2904,6 +2962,15 @@ export default function App() {
     setView('knowledge', { path: wikiPath(subj, top, sectionId) });
   };
 
+  // The notes, at one section of a topic: a picture of the tissue library leads to the words about it.
+  const [noteSection, setNoteSection] = useState(null);
+  const openNotes = (subj, top, sectionId) => {
+    setSubject(subj);
+    setTopic(top);
+    setNoteSection(sectionId);
+    setView('notes');
+  };
+
   // Set when the reader opens a document from the library, so PdfAnnotateView
   // knows to stream it instead of showing its drag-drop empty state. Cleared
   // on the way out (below) — a stale value would silently reopen the last
@@ -3076,7 +3143,7 @@ export default function App() {
     // savedAt is what a resumed clock counts from: without this the resumed
     // set lost up to three seconds of answers and got back time it had spent.
     if (!writeInflight()) return;
-    setView('home');
+    setView('home', HOME_AFRESH.has(viewRef.current) ? null : { back: true });
     finishingRef.current = false; // clear the finish latch on leaving
     // Reset exam runtime (clears questions/answers/currentIdx + timer)
     session.resetSession();
@@ -3111,7 +3178,7 @@ export default function App() {
 
   const goBackFromConfig = () => {
     if (subject && subject !== 'all' && !USER_CURATED_MODES.has(configPracticeMode)) {
-      setView('topic-select');
+      setView('topic-select', { back: true });
       return;
     }
     goHome();
@@ -3483,21 +3550,6 @@ export default function App() {
             consent={consent}
             onConsent={landingConsent}
           >
-            {/* Inside the landing root, which the new design isolates: the mobile menu stacks above them. */}
-            {season === SEASON_CHRISTMAS && (
-              <Suspense fallback={null}>
-                <ChristmasSnow routeKey="landing" />
-              </Suspense>
-            )}
-            {season === SEASON_CHRISTMAS && !xmasWelcomeSeen && consent !== 'ask' && (
-              <Suspense fallback={null}>
-                <ChristmasWelcomePopup
-                  lang={landingLang}
-                  onDismiss={() => setXmasWelcomeSeen(true)}
-                  onUseMainTheme={() => { setSeasonPref(SEASON_OFF); setXmasWelcomeSeen(true); }}
-                />
-              </Suspense>
-            )}
           </LandingView>
           <ViewEntry view={view} returnScrollRef={returnScrollRef} />
         </Suspense>
@@ -3514,7 +3566,7 @@ export default function App() {
 
   if (wall.state !== 'open' && !GATE_PUBLIC_VIEWS.has(view)) {
     return (
-      <ErrorBoundary onReset={() => window.location.reload()}>
+      <ErrorBoundary onReset={() => leaveFor(() => window.location.reload())}>
         <Suspense fallback={<div style={{ minHeight: '100dvh', background: 'var(--clr-bg)' }} aria-busy="true" />}>
           <ChulaGateView wall={wall} user={user} onAbout={() => setView('landing')} />
         </Suspense>
@@ -3593,6 +3645,7 @@ export default function App() {
               online={networkOnline}
               justChanged={networkJustChanged}
               signedIn={Boolean(user)}
+              bar={!FOCUS_VIEWS.has(view)}
               sync={userDataSync}
               onRetry={userDataSync.retry}
               onOfflineGame={() => setView('offline-game')}
@@ -3615,6 +3668,8 @@ export default function App() {
               selectedYearStored={selectedYearStored}
               selectedPhase={selectedPhase}
               phaseStatus={phaseStatus}
+              openScope={openScope}
+              warmScope={warmScope}
               setPaletteOpen={setPaletteOpen}
               bookmarks={bookmarks}
               setPracticeMode={setPracticeMode}
@@ -3622,8 +3677,11 @@ export default function App() {
               streakData={streakData}
               history={history}
               srCards={srCards}
+              online={networkOnline}
+              accountAway={Boolean(user) && ['offline', 'error'].includes(userDataSync.phase)}
               xpReady={Boolean(user) && ['synced', 'pending'].includes(userDataSync.phase)}
               user={user}
+              accountReading={authLoading}
               profile={profile}
               handleSignOut={handleSignOut}
               theme={theme}
@@ -3635,25 +3693,15 @@ export default function App() {
               setSeasonPref={setSeasonPref}
               uiLang={landingLang}
               setUiLang={setLandingLang}
+              onSketch={() => setSketchOpen(true)}
             />
           )}
 
-          {season === SEASON_CHRISTMAS && !xmasWelcomeSeen && view === 'home' && !pendingResume && !wall.welcome && !tourOpen && !(user && !identityClosed && ((profile?.id === user.id && profile?.created_at && !user.user_metadata?.identity_intro_done) || identityShown === user.id)) && (
-            <Suspense fallback={null}>
-              <ChristmasWelcomePopup
-                inlineOnCompact
-                lang={landingLang}
-                onDismiss={() => setXmasWelcomeSeen(true)}
-                onUseMainTheme={() => { setSeasonPref(SEASON_OFF); setXmasWelcomeSeen(true); }}
-              />
-            </Suspense>
-          )}
-
           {/* Async-challenge sender banner — Round 2B 2026-05-18.
-              Visible during exam + results so the receiver knows what
-              score to beat. Survives view changes within the same
-              shared-link session; cleared by goHome or new session. */}
-          {challengeSender && (view === 'exam' || view === 'results' || view === 'review') && (
+              Visible during the set so the receiver knows what score to
+              beat; the results draw the two scores beside each other.
+              Cleared by goHome or a new session. */}
+          {challengeSender && view === 'exam' && (
             <div
               role="status"
               style={{
@@ -3668,16 +3716,16 @@ export default function App() {
                 flexWrap: 'wrap',
               }}
             >
-              <div style={{ fontSize: 22, lineHeight: 1, flexShrink: 0 }} aria-hidden>📨</div>
+              <span style={{ display: 'inline-flex', flexShrink: 0, color: 'var(--clr-gold-text)' }} aria-hidden="true"><NavIcon name="users" size={20} /></span>
               <div style={{ flex: 1, minWidth: 0, fontSize: 14, lineHeight: 1.5, color: 'var(--clr-ink)' }}>
-                <strong>{challengeSender.senderName ? `${challengeSender.senderName}` : 'เพื่อน'}</strong>{' '}
+                <strong translate={challengeSender.senderName ? 'no' : undefined}>{challengeSender.senderName || 'เพื่อน'}</strong>{' '}
                 ท้าคุณ
                 {challengeSender.senderScore
                   ? <>, ผู้ส่งได้ <strong>{challengeSender.senderScore.correct}/{challengeSender.senderScore.total}</strong>
                     {Number.isFinite(challengeSender.senderTimeSec) && challengeSender.senderTimeSec > 0
                       ? <> ใน <strong>{Math.floor(challengeSender.senderTimeSec / 60)}:{String(Math.floor(challengeSender.senderTimeSec % 60)).padStart(2, '0')}</strong></>
                       : null}
-                    {' '}— ลองว่าคุณได้เท่าไหร่</>
+                    </>
                   : <>, ลองทำชุดเดียวกัน</>}
               </div>
             </div>
@@ -3719,14 +3767,14 @@ export default function App() {
               {AUTH_REQUIRED_VIEWS.has(view) && !user && (
                 <AuthRequiredState page={viewTitle(view)} onSignIn={() => setView('auth')} onHome={goHome} />
               )}
-              {view === 'home' && <HomeView {...{ setView, setMode, setSubject, setTopic, setPracticeMode, setNumQuestions, setUseTimer, setTimePerQ, startExam, replayQuestions, srCards, bookmarks, customQuestions, user, profile, readingChecklist, onlineCount, onlineStatus, selectedYear, setSelectedYear, selectedPhase, setSelectedPhase, phaseStatus, pendingResume: resumeBusy && pendingResume ? { ...pendingResume, busy: true } : pendingResume, resumePendingExam, dismissPendingExam, history, streakData, setFeedbackPrefill, onSketch: () => setSketchOpen(true), onVoiceSettings: () => setVoiceSettingsOpen(true), onOpenTour: openTour, isAdmin, accountUnread: isAccountUnread(Boolean(user), userDataSync), accountReading: Boolean(user) && !userDataSync.lastSyncedAt && !userDataSync.recovery && !isAccountUnread(Boolean(user), userDataSync), season, setSeasonPref }} onStartPanic={startPanicSession} onStartSubjectPanic={startSubjectPanic} onOpenWrapUp={openWrapUp} />}
+              {view === 'home' && <HomeView {...{ setView, openScope, setMode, setSubject, setTopic, setPracticeMode, setNumQuestions, setUseTimer, setTimePerQ, startExam, replayQuestions, srCards, bookmarks, customQuestions, user, profile, readingChecklist, onlineCount, onlineStatus, selectedYear, setSelectedYear, selectedPhase, setSelectedPhase, phaseStatus, pendingResume: resumeBusy && pendingResume ? { ...pendingResume, busy: true } : pendingResume, resumePendingExam, dismissPendingExam, history, streakData, setFeedbackPrefill, onSketch: () => setSketchOpen(true), onVoiceSettings: () => setVoiceSettingsOpen(true), onOpenTour: openTour, isAdmin, accountUnread, accountReading, season, setSeasonPref }} onStartPanic={startPanicSession} onStartSubjectPanic={startSubjectPanic} onOpenWrapUp={openWrapUp} />}
               {view === 'auth' && hasSupabase && <AuthView onBack={goHome} onSuccess={goHome} user={user} />}
               {view === 'auth' && !hasSupabase && <AuthUnavailableState onHome={goHome} />}
               {view === 'groups' && user && <GroupsView {...{ user, profile, goHome, setActiveGroup, setView }} />}
               {view === 'group-detail' && user && activeGroup && <GroupDetailView {...{ group: activeGroup, user, goBack: () => setView('groups'), onEditIdentity: () => setView('profile') }} />}
               {view === 'leaderboard-global' && user && <LeaderboardView {...{ user, goHome, selectedYear, setView }} />}
-              {view === 'subject-select' && <SubjectSelectView {...{ setSubject, setTopic, setView, setPracticeMode, goHome, mode, customQuestions, selectedYear, selectedPhase, qbReady, history }} />}
-              {view === 'topic-select' && <TopicSelectView onOpenInstructor={setOpenInstructor} initialSection={topicSection} onSectionChange={setTopicSection} {...{ subject, setSubject, setTopic, setView, goHome, mode, setMode, setNumQuestions, setUseTimer, timePerQ, setTimePerQ, practiceMode, setPracticeMode, customQuestions, readingChecklist, selectedYear, selectedPhase, paperPhase, onStartPanic: startSubjectPanic, onStartLecturer: startLecturerPractice, onStartPredict: startPredictSet, onOpenDoc: openLibraryReader, instantFeedback, setInstantFeedback, onOpenWrapUp: openWrapUp, onOpenWiki: openWiki, onOpenVideos: (sourceSubject) => setView('videos', { subject: sourceSubject }), setPastOnly }} hasHistory={(history?.length || 0) > 0} />}
+              {view === 'subject-select' && <SubjectSelectView {...{ setSubject, setTopic, setView, setPracticeMode, goHome, mode, customQuestions, selectedYear, selectedPhase, history }} />}
+              {view === 'topic-select' && <TopicSelectView onOpenInstructor={setOpenInstructor} initialSection={topicSection} onSectionChange={setTopicSection} {...{ subject, setSubject, setTopic, setView, openScope, goHome, mode, setMode, setNumQuestions, setUseTimer, timePerQ, setTimePerQ, practiceMode, setPracticeMode, customQuestions, readingChecklist, selectedYear, selectedPhase, paperPhase, onStartPanic: startSubjectPanic, onStartLecturer: startLecturerPractice, onStartPredict: startPredictSet, onOpenDoc: openLibraryReader, instantFeedback, setInstantFeedback, onOpenWrapUp: openWrapUp, onOpenWiki: openWiki, onOpenVideos: (sourceSubject) => setView('videos', { subject: sourceSubject }), setPastOnly, history, questions: allQuestions }} hasHistory={(history?.length || 0) > 0} />}
               {/* setSubject is what makes Back correct: NotesView already calls it when the
     reader switches subject, but without the prop the call was swallowed and
     Back returned to the previous subject's topic list. */}
@@ -3734,7 +3782,7 @@ export default function App() {
                 <WrapUpView
                   subject={wrapup.subject || subject}
                   subjectName={wrapup.name}
-                  goBack={() => setView('topic-select')}
+                  goBack={() => setView('topic-select', { back: true })}
                   onStartTopic={startLecturerPractice}
                   onOpenDoc={openLibraryReader}
                   onOpenQuestion={openQuestionById}
@@ -3742,16 +3790,16 @@ export default function App() {
                   selectedPhase={paperPhase}
                 />
               )}
-{view === 'notes' && <NotesView subject={subject || 'com5'} initialTopic={topic} setSubject={setSubject} goBack={returnFromNotes} backLabel={(notesReturnRef.current.view === 'knowledge' && /^\/wiki\/?$/.test(notesReturnRef.current.path || '') ? 'สารบัญ VetWiki' : NOTES_RETURN_LABELS.get(notesReturnRef.current.view)) || 'เลือกหัวข้ออื่น'} goHome={goHome} onOpenWiki={openWiki} />}
+{view === 'notes' && <NotesView subject={subject || 'com5'} initialTopic={topic} initialSection={noteSection} onSection={(el) => { setNoteSection(null); if (el) holdAt(el); }} setSubject={setSubject} goBack={returnFromNotes} backLabel={(notesReturnRef.current.view === 'knowledge' && /^\/wiki\/?$/.test(notesReturnRef.current.path || '') ? 'สารบัญ VetWiki' : NOTES_RETURN_LABELS.get(notesReturnRef.current.view)) || 'เลือกหัวข้ออื่น'} goHome={goHome} onOpenWiki={openWiki} />}
               {(view === 'knowledge' || view === 'wiki') && <KnowledgeView {...{ subject, topic, openNonce: wikiOpenNonce, setView, setSubject, setTopic, goHome, startExam, readingChecklist, setReadingChecklist, onOpenDoc: openLibraryReader }} />}
               {view === 'config' && <ConfigView {...{ practiceMode, setPracticeMode, subject, setSubject, topic, setTopic, numQuestions, setNumQuestions, useTimer, setUseTimer, timePerQ, setTimePerQ, questionCategory, setQuestionCategory, instantFeedback, setInstantFeedback, startExam, goHome, mode, setMode, selectedYear, selectedPhase, panicPending, setPanicPending }} hasHistory={(history?.length || 0) > 0} showCategoryPicker={categoryPickerShown(subject, practiceMode)} availableCount={configAvailableCount} availablePool={configServedPool} pastOnly={configPastOnly} setPastOnly={configPastShown ? setPastOnly : null} pastCount={configPastCount} onBack={goBackFromConfig} />}
               {view === 'exam' && !currentQ && <ViewFallback />}
-              {view === 'exam' && currentQ && <ExamView {...{ currentQ, currentIdx, questions, questionDeadline, timedOutIdx, useTimer, isBookmarked, toggleBookmark, currentAnswer, answerCurrent, nextQ, prevQ, jumpToQ, notes: notesView, setNote, answers, bookmarks, user, goHome, selectedYear: sessionYear, selectedPhase: sessionPhase, mode, instantFeedback, onOpenWiki: openWiki, sessionId: examSessionId }} />}
+              {view === 'exam' && currentQ && <ExamView {...{ currentQ, currentIdx, questions, questionDeadline, timedOutIdx, useTimer, isBookmarked, toggleBookmark, currentAnswer, answerCurrent, nextQ, prevQ, jumpToQ, notes: notesView, setNote, answers, bookmarks, user, goHome, selectedYear: sessionYear, selectedPhase: sessionPhase, mode, instantFeedback, onOpenWiki: openWiki, sessionId: examSessionId, setUiLang: setLandingLang }} />}
               {view === 'results' && <ResultsView {...{ score, questions, answers, goHome, setView, mode, useTimer, selectedYear: sessionYear, selectedPhase: sessionPhase, startExam, setSubject, setTopic, setPracticeMode, setMode, setNumQuestions, setUseTimer, replayQuestions: replayWrongRound, challengeSender, sessionKind, pastOnly: sessionPastOnly, examStartTime, completedAt: session.completedAt ?? completedAtRef.current, saveStatus: examSaveStatus, sessionId: examSessionId, freshFinishRef, season }} />}
-              {view === 'review' && <ReviewView {...{ questions, answers, bookmarks, toggleBookmark, goHome, setView, notes: notesView, setNote, user, selectedYear: sessionYear, selectedPhase: sessionPhase, onOpenWiki: openWiki }} />}
-              {view === 'sr-session' && <SRSessionView key={user?.id || 'guest'} ownerId={user?.id || null} onSessionActiveChange={setSrSessionActive} {...{ srCards, setSrCards, goHome, customQuestions, selectedYear, selectedPhase, qbReady, qbRevision, loadAllYears, onOpenWiki: openWiki, history, startExam }} />}
-              {view === 'dashboard' && <DashboardView key={user?.id || 'guest'} ownerId={user?.id || null} recoveryArchive={userDataSync.recoveryArchive} accountUnread={isAccountUnread(Boolean(user), userDataSync)} onRetrySync={userDataSync.retry} {...{ analytics, bookmarks, setHistory, setBookmarks, setSrCards, setNotes, setCustomQuestions, setStreakData, setPracticeMode, setView, setMode, setSubject, setTopic, history, notes, srCards, streak: streakShown(streakData), streakData, customQuestions, selectedYear, selectedPhase, readingChecklist, pendingExamResults, restoreUserData: changeUserData }} />}
-              {view === 'question-manager' && <QuestionManagerView key={user?.id || 'guest'} appendQuestions={incoming => changeUserData((data, sync) => ({ customQuestions: appendCustomQuestions(data, incoming, sync?.takenCustomQuestionIds()) }))} {...{ customQuestions, setCustomQuestions, goHome, selectedYear }} />}
+              {view === 'review' && <ReviewView {...{ questions, answers, bookmarks, toggleBookmark, goHome, setView, notes: notesView, setNote, user, selectedYear: sessionYear, selectedPhase: sessionPhase, onOpenWiki: openWiki, setUiLang: setLandingLang }} />}
+              {view === 'sr-session' && <SRSessionView key={user?.id || 'guest'} ownerId={user?.id || null} onSessionActiveChange={setSrSessionActive} {...{ srCards, setSrCards, goHome, customQuestions, selectedYear, selectedPhase, qbReady, qbRevision, loadAllYears, onOpenWiki: openWiki, history, startExam, setUiLang: setLandingLang }} />}
+              {view === 'dashboard' && <DashboardView key={user?.id || 'guest'} ownerId={user?.id || null} recoveryArchive={userDataSync.recoveryArchive} accountUnread={accountUnread} accountReading={accountReading} onRetrySync={userDataSync.retry} {...{ analytics, bookmarks, setHistory, setBookmarks, setSrCards, setNotes, setCustomQuestions, setStreakData, setPracticeMode, setView, setMode, setSubject, setTopic, history, notes, srCards, streak: streakShown(streakData, Date.now(), history), streakData, customQuestions, selectedYear, selectedPhase, readingChecklist, pendingExamResults, restoreUserData: changeUserData }} />}
+              {view === 'question-manager' && <QuestionManagerView key={user?.id || 'guest'} ownerId={user?.id || null} appendQuestions={incoming => changeUserData((data, sync) => ({ customQuestions: appendCustomQuestions(data, incoming, sync?.takenCustomQuestionIds()) }))} {...{ customQuestions, setCustomQuestions, goHome, selectedYear }} />}
               {view === 'schedule' && <ScheduleView {...{ goHome, setSubject, setTopic, setMode, setView, setPracticeMode, selectedYear, selectedPhase, setSelectedPhase, customQuestions }} />}
               {view === 'scores' && <ScoresView {...{ goHome }} />}
               {view === 'videos' && <VideoView goHome={goHome} initialSubject={videoSubject} selectedYear={selectedYear} />}
@@ -3764,6 +3812,7 @@ export default function App() {
                 <ProfileView
                   goHome={goHome}
                   setView={setView}
+                  openScope={openScope}
                   user={user}
                   profile={profile}
                   history={history}
@@ -3791,7 +3840,7 @@ export default function App() {
               )}
               {view === 'year-select' && <YearSelectView {...{ goHome, selectedYear, setSelectedYear, setSelectedPhase, setView, firstTime: selectedYearStored === null }} />}
               {view === 'phase-select' && <PhaseSelectView {...{ goHome, selectedYear, selectedPhase, setSelectedPhase, setView, phaseStatus }} />}
-              {view === 'reading-checklist' && <ReadingChecklistView {...{ selectedYear, selectedPhase, readingChecklist, setReadingChecklist, goHome, goBack: () => setView('home'), setSubject, setTopic, setView }} />}
+              {view === 'reading-checklist' && <ReadingChecklistView {...{ selectedYear, selectedPhase, readingChecklist, setReadingChecklist, setSubject, setTopic, setView }} />}
               {view === 'faculty' && <FacultyView {...{ goHome }} />}
               {view === 'account-settings' && user && <AccountSettingsView key={user.id} coreData={{ bookmarks, history, notes, srCards, streakData, customQuestions, readingChecklist, pendingExamResults }} {...{ user, profile, goHome, setView, onSignedOut: goHome, selectedYear, onIdentitySaved: (next) => setProfile(next) }} />}
               {view === 'offline-game' && <OfflineGameView goBack={leaveRestTool} backToRest={restReturn} online={networkOnline} />}
@@ -3799,8 +3848,9 @@ export default function App() {
               {view === 'pomodoro' && <PomodoroView goHome={leaveRestTool} backToRest={restReturn} />}
               {view === 'bench' && <BenchView goHome={goHome} />}
               {view === 'admin' && <AdminView goHome={goHome} user={user} onOpenQuestion={openQuestionById} onlineCount={onlineCount} onlineStatus={onlineStatus} />}
-              {view === 'race' && user && <RaceView key={user?.id ?? 'guest'} goHome={goHome} setView={setView} user={user} profile={profile} />}
+              {view === 'race' && user && <RaceView key={user?.id ?? 'guest'} selectedYear={selectedYear} goHome={goHome} setView={setView} user={user} profile={profile} />}
               {view === 'lab' && <LabView goHome={() => setView(selectedYearStored == null ? 'landing' : 'home')} />}
+              {view === 'tissues' && <TissuesView goHome={goHome} onOpenNotes={openNotes} />}
               {view === 'atlas' && <AtlasView goHome={() => setView(selectedYearStored == null ? 'landing' : 'home')} theme={theme} onToggleTheme={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} />}
               {view === 'library' && <LibraryView goHome={goHome} selectedYear={selectedYear} user={user} onOpenDoc={openLibraryReader} onOpenLocalPdf={() => openLibraryReader()} />}
               {view === 'pdf-annotate' && (
@@ -3834,37 +3884,18 @@ export default function App() {
               desktop Sidebar (lib/nav.js); hidden mid-exam via the same gate. */}
           {!FOCUS_VIEWS.has(view) && <BottomNav view={view} handlers={navHandlers} intentFor={navIntent} />}
 
-          {/* Floating clinical-math FAB — visible on every view except
-              auth (we want to nudge users to log in, not show them tools
-              first) and during an active exam (don't tempt them with the
-              calculator UI mid-question — exam already shows wake lock).
-              Rendered eagerly so the button is on first paint. */}
-          {/* The calculator's host lives in the tree (listener only) and
-              renders no FAB of its own — ToolsFAB drives opening via a
-              window event; the modal chunk loads on the first request. */}
+          {/* The calculator's host: a listener with no button of its own. The
+              header's tools open it with a window event, and the modal's
+              chunk loads on the first request. Not during an exam or on the
+              way in. */}
           {!FOCUS_VIEWS.has(view) && <VetCalculatorHost />}
 
-          {/* Unified ToolsFAB — one button bottom-right that fans out
-              into the calculator + sketchpad. Replaces what used to be
-              two stacked floats. Hidden during exam/auth like before. */}
-          {!FOCUS_VIEWS.has(view) && view !== 'home' && (
-            <ToolsFAB
-              onSketch={() => setSketchOpen(true)}
-              onView={setView}
-            />
-          )}
           {sketchOpen && (
             <OptionalFeature label="กระดานวาด" onClose={() => setSketchOpen(false)} pending={<OverlayPending label="กำลังเปิดกระดานวาด" />}>
               <ImageAnnotator src={null} mode="sketch" onClose={() => setSketchOpen(false)} />
             </OptionalFeature>
           )}
         </div>
-        {/* Inside the shell: the new design isolates it, and snow drawn outside would cover its sheets. */}
-        {season === SEASON_CHRISTMAS && !FOCUS_VIEWS.has(view) && (
-          <Suspense fallback={null}>
-            <ChristmasSnow routeKey={view} />
-          </Suspense>
-        )}
       </div>
 
       {/* CommandPalette is mounted only on first open — Suspense
@@ -3933,6 +3964,12 @@ export default function App() {
       {voiceSettingsOpen && (
         <OptionalFeature label="การตั้งค่าเสียง" onClose={() => setVoiceSettingsOpen(false)} pending={<OverlayPending label="กำลังเปิดการตั้งค่าเสียง" />}>
           <VoiceSettings onClose={() => setVoiceSettingsOpen(false)} />
+        </OptionalFeature>
+      )}
+
+      {scope.open && (
+        <OptionalFeature label="ชั้นปีและช่วงสอบ" onClose={() => scope.hide()} pending={<OverlayPending label="กำลังเปิดชั้นปีและช่วงสอบ" />}>
+          <ScopeSheet {...{ view, setView, selectedYear, setSelectedYear, selectedPhase, setSelectedPhase, phaseStatus }} onClose={scope.hide} under={scope.under} />
         </OptionalFeature>
       )}
 

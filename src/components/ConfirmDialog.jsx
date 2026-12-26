@@ -14,6 +14,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useModalFocus } from '../hooks/useModalFocus.js';
+import { OverPage } from './OverPage.jsx';
 
 export default function ConfirmDialog({
   open,
@@ -50,6 +51,7 @@ export default function ConfirmDialog({
   const titleId = 'vmx-confirm-title';
   return (
     // Decisions and notices must stay above nested readers on the overlay rung.
+    <OverPage>
     <div className="vmx-modal-overlay" style={{ zIndex: 'var(--z-toast)' }} onClick={onCancel}>
       <div
         ref={dialogRef}
@@ -130,5 +132,6 @@ export default function ConfirmDialog({
         </div>
       </div>
     </div>
+    </OverPage>
   );
 }

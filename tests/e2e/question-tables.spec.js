@@ -245,19 +245,20 @@ test('a stem whose numbers moved to a table is still read aloud with them', asyn
   expect(asked.live, 'the live voice is not asked while the clips exist').toBe(0);
 });
 
-test('the way back to a table shows only while the table is off screen, clear of the next button, and reopens a hidden table', async ({ page }) => {
+test('on a phone the way back to a table is in the row of the next button, over no option, and reopens a hidden table', async ({ page }) => {
   const q = await pick((x) => x.subject === 'epidemiology' && x.type === 'mcq' && tablesIn(x.passage).length === 1 && proseIn(x.passage).length > 0);
   expect(q, 'no Epidemiology passage holds a table under a lead sentence any more').toBeTruthy();
   // Short enough that the options sit below the table and, once it is hidden,
   // its header scrolls off too: at 520 the one-row card header (11 Nov 2026)
-  // left the folded header on screen, where it is its own way back.
-  await page.setViewportSize({ width: 390, height: 440 });
+  // left the folded header on screen, where it is its own way back; at 440 so did
+  // the row of buttons once it stood on the edge of the screen (5.368.2).
+  await page.setViewportSize({ width: 390, height: 380 });
   await openPinned(page, q);
   const pane = page.locator('.vmx-q-passage-pane');
-  const back = page.locator('.vmx-passage-fab');
+  const back = page.locator('.vmx-exam-actions .vmx-passage-jump');
   await expect(pane.locator('table.vmx-qtable')).toBeVisible();
-  // Over the table it names, the button would only hide the table's last cells.
-  await expect(back).toHaveCount(0);
+  // While the table is on screen the same button leads the other way.
+  await expect(back).toContainText('ดูคำถาม');
 
   // The student hides the table, then scrolls down to the options.
   await pane.getByRole('button', { expanded: true }).click();
@@ -266,6 +267,15 @@ test('the way back to a table shows only while the table is off screen, clear of
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(back).toBeVisible();
   await expect(back).toContainText('ดูตาราง');
+  // Up to 5.349.0 it floated 72 px over the bottom of the screen, on the third option of the question.
+  const over = await page.evaluate(() => {
+    const row = document.querySelector('.vmx-exam-actions');
+    return [...document.querySelectorAll('#main *, .vmx-app > *')].filter((e) => {
+      const s = getComputedStyle(e);
+      return (s.position === 'fixed' || s.position === 'sticky') && !row.contains(e) && !e.contains(row) && e.tagName === 'BUTTON' && e.getBoundingClientRect().height > 0;
+    }).map((e) => e.className);
+  });
+  expect(over, 'a button floats over the question').toEqual([]);
   const next = page.locator('.vmx-exam-actions .vmx-btn').last();
   const [b, n] = [await back.boundingBox(), await next.boundingBox()];
   const apart = b.y + b.height <= n.y || b.y >= n.y + n.height || b.x + b.width <= n.x || b.x >= n.x + n.width;
@@ -275,7 +285,7 @@ test('the way back to a table shows only while the table is off screen, clear of
   await back.click();
   await expect(pane.locator('table.vmx-qtable')).toBeVisible();
   await expect(pane.locator('table.vmx-qtable')).toBeInViewport();
-  await expect(back).toHaveCount(0);
+  await expect(back).toContainText('ดูคำถาม');
 });
 
 test('an explanation laid out as steps shows its lines and its table, and is read aloud as the paragraph it was', async ({ page }) => {

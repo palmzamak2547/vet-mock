@@ -1,11 +1,11 @@
-import { humanSource } from '../lib/source-label.js';
+import '../styles-review.css';
 import { displayStem } from '../lib/match-stem.js';
-import { followsExamPattern, readableSource, cautionChipShown, CAUTION_CHIP_TEXT, tagTopicLabels } from '../lib/source-line.js';
+import { followsExamPattern, cautionChipShown, CAUTION_CHIP_TEXT } from '../lib/source-line.js';
 import { useState, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import { SUBJECTS } from '../data/curriculum.js';
 import { isAnswered, reviewOutcome, matchScore, subjectText } from '../hooks/utils.js';
 import WikiLinkForQuestion from '../components/WikiLinkForQuestion.jsx';
-import { parseVerified, VERIFIED_STYLE } from '../data/verified.js';
+import QSourceChip from '../components/QSourceChip.jsx';
 import { RichText, stripRichText } from '../lib/richtext.jsx';
 import RichBlocks, { StemText } from '../components/RichBlocks.jsx';
 import { hasTable, wholeExplain, wholeStem } from '../lib/rich-blocks.js';
@@ -14,15 +14,21 @@ import SmartGrader from '../components/SmartGrader.jsx';
 import { MatchReview } from '../components/AnswerReveal.jsx';
 import { FillReview, fillScore, TfcReview, tfcScore } from '../components/TypedReview.jsx';
 import { tfcKeyLine } from '../lib/fill-stem.js';
+import { loadEnglish, useQuestionLanguage, withThai } from '../lib/question-language.js';
+import LangSwitch from '../components/LangSwitch.jsx';
+import { langOf } from '../lib/content-lang.js';
 import BackBar from '../components/BackBar.jsx';
 import ZoomableImage from '../components/ZoomableImage.jsx';
 import EvidenceSlot from '../components/EvidenceSlot.jsx';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import OptionalFeature from '../components/OptionalFeature.jsx';
+import { askReviewAt, reviewAskedAt, reviewKey } from '../lib/review-jump.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 // Read-aloud loads once this screen is open, never with Home's fetch-ahead of it.
 // A dropped request is asked for once more; if that fails too, the review
 // stays whole without listen buttons.
+// Lazy: this page is fetched ahead from Home, the button only when the page is open.
+const AnkiButton = lazyWithRetry(() => import('../components/AnkiButton.jsx'));
 const ReadAloudHost = lazyWithRetry(() => import('../components/ReadAloudListen.jsx'), (m) => ({ default: m.ReadAloudHost }));
 const NO_VOICE = { readingId: '', note: null, speak: () => {}, preload: () => {}, Button: () => null };
 
@@ -57,92 +63,40 @@ const PHASE_LABEL_REV = {
 // a longer note the moment it was edited in review, and synced the cut.
 const NOTE_MAX = 5000;
 
-function ReviewNoteEditor({ qId, noteText, setNote }) {
+// One note per question, the same one the card inside a set edits.
+function ReviewNote({ qId, noteText, setNote, autoFocus, onOpen }) {
   const [confirmClear, setConfirmClear] = useState(false);
   const currentText = typeof noteText === 'string' ? noteText : '';
   const textareaId = `vmx-note-input-${qId}`;
-
-  const handleChange = (e) => {
-    const val = e.target.value.slice(0, NOTE_MAX);
-    if (typeof setNote === 'function') {
-      setNote(qId, val);
-    }
-  };
-
-  const handleClear = () => {
-    if (typeof setNote === 'function') {
-      setNote(qId, '');
-    }
-    setConfirmClear(false);
-  };
-
   return (
-    <div className="vmx-note-panel" style={{ marginTop: 14, padding: 12, borderRadius: 10, background: 'var(--clr-surface-2)', border: '1px solid var(--clr-border)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4, flexWrap: 'wrap', gap: 6 }}>
-        <label htmlFor={textareaId} style={{ fontWeight: 600, fontSize: 14, color: 'var(--clr-ink)' }}>
-          บันทึกส่วนตัว
-        </label>
-        <span style={{ fontSize: 11, fontFamily: 'var(--vmx-mono)', fontVariantNumeric: 'tabular-nums', color: 'var(--clr-ink-soft)' }} aria-live="polite">
-          {currentText.length}/{NOTE_MAX}
-        </span>
-      </div>
-      <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginBottom: 8 }}>
-        บันทึกนี้เห็นได้เฉพาะคุณ และไม่กระทบคะแนนหรือเฉลย
+    <div className="vmx-note-panel vmx-review-note-box">
+      <div className="vmx-review-note-head">
+        <label className="vmx-note-name" htmlFor={textareaId}>โน้ตของฉัน</label>
+        {currentText.length > NOTE_MAX - 500
+          ? <span className="n" aria-live="polite">{currentText.length}/{NOTE_MAX}</span>
+          : <span className="n">เห็นได้เฉพาะคุณ</span>}
       </div>
       <textarea
         id={textareaId}
         className="vmx-note-textarea"
         value={currentText}
-        onChange={handleChange}
-        placeholder="พิมพ์บันทึกสั้นๆ สำหรับทบทวน..."
+        onChange={(e) => setNote?.(qId, e.target.value.slice(0, NOTE_MAX))}
+        placeholder="จดโน้ตที่นี่..."
+        autoFocus={autoFocus}
+        onFocus={() => onOpen(true)}
         maxLength={NOTE_MAX}
         rows={3}
-        style={{
-          width: '100%',
-          boxSizing: 'border-box',
-          padding: 8,
-          borderRadius: 6,
-          border: '1px solid var(--clr-border)',
-          fontFamily: 'inherit',
-          fontSize: 16,
-          lineHeight: 1.5,
-          resize: 'vertical',
-          background: 'var(--clr-bg)',
-          color: 'var(--clr-ink)',
-        }}
       />
       {currentText.length > 0 && (
-        <div style={{ marginTop: 6, display: 'flex', justifyContent: 'flex-end' }}>
+        <div className="vmx-review-note-clear">
           {confirmClear ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>ยืนยันการลบโน้ต?</span>
-              <button
-                type="button"
-                className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-                onClick={handleClear}
-                style={{ color: 'var(--clr-rose-text)', minHeight: 28, padding: '2px 8px', fontSize: 14 }}
-              >
-                ยืนยันลบ
-              </button>
-              <button
-                type="button"
-                className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-                onClick={() => setConfirmClear(false)}
-                style={{ minHeight: 28, padding: '2px 8px', fontSize: 14 }}
-              >
-                ยกเลิก
-              </button>
-            </div>
+            <>
+              <span>ลบโน้ตนี้?</span>
+              <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm is-delete" onClick={() => { setNote?.(qId, ''); onOpen(false); }}>ลบ</button>
+              <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => setConfirmClear(false)}>ยกเลิก</button>
+            </>
           ) : (
-            <button
-              type="button"
-              className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-              onClick={() => setConfirmClear(true)}
-              aria-label="ลบบันทึกส่วนตัว"
-              style={{ color: 'var(--clr-ink-soft)', minHeight: 28, padding: '2px 8px', fontSize: 14 }}
-            >
-              ลบบันทึก
-            </button>
+            <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => setConfirmClear(true)}>ลบโน้ต</button>
           )}
         </div>
       )}
@@ -150,7 +104,11 @@ function ReviewNoteEditor({ qId, noteText, setNote }) {
   );
 }
 
-export default function ReviewView({ questions, answers, bookmarks, toggleBookmark, goHome, setView, notes, setNote, user, selectedYear = 4, selectedPhase, onOpenWiki }) {
+export default function ReviewView({ questions: bankQuestions, answers, bookmarks, toggleBookmark, goHome, setView, notes, setNote, user, selectedYear = 4, selectedPhase, onOpenWiki, setUiLang = null }) {
+  // Every row in the language on screen; the outcome of each comes from the same keys (lib/question-language.js).
+  const { english, show, settled, hold } = useQuestionLanguage(bankQuestions);
+  const questions = useMemo(() => bankQuestions.map(show), [bankQuestions, show]);
+  const thaiLeft = useMemo(() => (english && settled ? withThai(questions) : 0), [english, settled, questions]);
   const phaseLabel = selectedPhase ? PHASE_LABEL_REV[selectedPhase] : null;
   // Read-aloud for each row (components/ReadAloudListen.jsx): the stem as it
   // shows here, and the เหตุผล where it is open. Reading changes nothing
@@ -158,8 +116,10 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
   const [voiceNow, setVoice] = useState(null);
   const voice = voiceNow || NO_VOICE;
   const ListenButton = voice.Button;
+  // A reading belongs to the language it was started in: changing it stops the voice.
+  const readPrefix = `review:${english ? 'en:' : ''}`;
   const readJob = (q, rowKey, what) => ({
-    id: `review:${rowKey}:${what}`,
+    id: `${readPrefix}${rowKey}:${what}`,
     what,
     title: what === 'q' ? 'อ่านคำถาม' : 'อ่านเหตุผล',
     album: SUBJECT_BY_ID.get(q.subject)?.name || '',
@@ -182,18 +142,32 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
   // reviewing a 200-Q exam, scrolling linearly to find the 30 wrong
   // ones is brutal. Start with wrong/skipped work when present; all-correct
   // sessions fall back to the complete list.
+  // The map on the results page asks for one question: the whole list then, open at that one.
+  const [openAt] = useState(() => {
+    const key = reviewAskedAt();
+    return key ? questions.findIndex((q) => reviewKey(q) === key) : -1;
+  });
   const [filter, setFilter] = useState(() => {
+    if (openAt >= 0) return 'all';
     if (questions.some((q) => reviewOutcome(q, answers[q.id]) === 'wrong')) return 'wrong';
     if (questions.some((q) => reviewOutcome(q, answers[q.id]) === 'skipped')) return 'skipped';
     return 'all';
   });
-  const [expandedCorrect, setExpandedCorrect] = useState(() => new Set());
+  const [expandedCorrect, setExpandedCorrect] = useState(() => new Set(openAt >= 0 ? [reviewKey(questions[openAt])] : []));
   // Image annotator — opens for the URL we set here.
   const [annotateSrc, setAnnotateSrc] = useState(null);
   // Set of `subject:id` keys whose comment thread the user has opened.
   // We only mount QComments lazily on click to avoid 200 simultaneous
   // realtime subscriptions on a 200-Q exam review.
   const [openComments, setOpenComments] = useState(() => new Set());
+  // A row whose note box was opened here keeps it while the note is emptied by typing.
+  const [openNotes, setOpenNotes] = useState(() => new Set());
+  const openNote = (key, open) => setOpenNotes((prev) => {
+    if (prev.has(key) === open) return prev;
+    const next = new Set(prev);
+    if (open) next.add(key); else next.delete(key);
+    return next;
+  });
   const toggleComments = (key) => setOpenComments((prev) => {
     const next = new Set(prev);
     if (next.has(key)) next.delete(key); else next.add(key);
@@ -232,10 +206,21 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
   // use an IntersectionObserver sentinel: render N items, observe the
   // bottom of the list, append +N when it scrolls into view.
   const PAGE = 30;
-  const [visibleCount, setVisibleCount] = useState(PAGE);
+  const [visibleCount, setVisibleCount] = useState(Math.max(PAGE, openAt + 10));
   const sentinelRef = useRef(null);
   // Reset on filter change so the user always sees from the top
-  useEffect(() => { setVisibleCount(PAGE); }, [filter]);
+  const filterShown = useRef(filter);
+  useEffect(() => {
+    if (filterShown.current === filter) return;
+    filterShown.current = filter;
+    setVisibleCount(PAGE);
+  }, [filter]);
+  // After the app has put the page at its top (placeView in App.jsx).
+  useEffect(() => {
+    askReviewAt(null);
+    if (openAt < 0) return;
+    document.querySelector(`[data-read-row="${reviewKey(questions[openAt])}"]`)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, as the page opens
   // Resetting an equal-size filter replaces the sentinel; each page must re-arm it.
   useEffect(() => {
     const node = sentinelRef.current;
@@ -261,21 +246,24 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
   const outcomes = ['wrong', 'correct', 'self', 'skipped'].filter((id) => counts[id] > 0).length;
 
   const tabs = [
-    { id: 'all',        label: 'ทั้งหมด',    iconName: 'practice', color: 'var(--clr-ink)' },
-    { id: 'wrong',      label: 'ผิด',        iconName: 'close',    color: 'var(--clr-rose-text)' },
-    { id: 'correct',    label: 'ถูก',        iconName: 'check',    color: 'var(--clr-right-text)' },
-    { id: 'self',       label: 'ประเมินเอง', iconName: 'pen',      color: 'var(--clr-part-text)' },
-    { id: 'skipped',    label: 'ข้าม',       iconName: 'repeat',   color: 'var(--clr-ink-soft)' },
-    { id: 'bookmarked', label: 'บันทึกไว้',   iconName: 'bookmark', color: 'var(--clr-gold-text)' },
-    { id: 'noted',      label: 'มีโน้ต',     iconName: 'note',     color: 'var(--clr-plum-text)' },
+    { id: 'all',        label: 'ทั้งหมด',    iconName: 'practice' },
+    { id: 'wrong',      label: 'ผิด',        iconName: 'close' },
+    { id: 'correct',    label: 'ถูก',        iconName: 'check' },
+    { id: 'self',       label: 'ประเมินเอง', iconName: 'pen' },
+    { id: 'skipped',    label: 'ข้าม',       iconName: 'repeat' },
+    { id: 'bookmarked', label: 'บันทึกไว้',   iconName: 'star' },
+    { id: 'noted',      label: 'มีโน้ต',     iconName: 'note' },
   ];
 
   return (
     <>
-      <BackBar onBack={goHome} label="หน้าแรก" subtitle={`${questions.length} ข้อ`} />
+      <BackBar onBack={goHome} label="หน้าแรก" subtitle={`${questions.length} ข้อ`}>
+        {setUiLang && <LangSwitch prepare={() => loadEnglish(bankQuestions)} onChoose={setUiLang} />}
+      </BackBar>
       <div className="vmx-hero">
-        <h1>เฉลย <em>ข้อสอบ</em></h1>
+        <h1>เฉลย<em>ข้อสอบ</em></h1>
         <p>เปิดดูข้อที่ผิดก่อน แล้วบันทึกข้อที่อยากกลับมาทำซ้ำ</p>
+        {thaiLeft > 0 && <p className="vmx-thai-note">{`ยังมีภาษาไทย ${thaiLeft} จาก ${questions.length} ข้อ`}</p>}
         {(phaseLabel || selectedYear) && (
           <div style={{
             marginTop: 8, display: 'inline-block',
@@ -291,54 +279,17 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
       {/* Filter tabs — only render if there's variety to filter (>1 unique
           state). For a 5-Q practice run with all correct, tabs add noise. */}
       {(questions.length >= 5 || outcomes > 1) && (
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18, padding: '4px 0' }}>
-          {tabs.map((t) => {
-            const n = counts[t.id];
-            if (t.id !== 'all' && n === 0) return null; // hide empty buckets
-            const active = filter === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setFilter(t.id)}
-                aria-pressed={active}
-                style={{
-                  all: 'unset',
-                  cursor: 'pointer',
-                  padding: '6px 14px',
-                  borderRadius: 999,
-                  fontSize: 14,
-                  fontWeight: active ? 700 : 500,
-                  fontFamily: 'inherit',
-                  background: active ? t.color : 'var(--clr-surface)',
-                  color: active ? 'var(--clr-bg)' : 'var(--clr-ink)',
-                  border: `1px solid ${active ? t.color : 'var(--clr-border)'}`,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  minHeight: 44,
-                  boxSizing: 'border-box',
-                }}
-              >
-                <NavIcon name={t.iconName} size={13} />
-                <span>{t.label}</span>
-                <span style={{
-                  fontSize: 11,
-                  fontFamily: 'var(--vmx-mono)',
-                  fontVariantNumeric: 'tabular-nums',
-                  padding: '1px 6px',
-                  borderRadius: 999,
-                  background: active ? 'rgba(255,255,255,0.25)' : 'var(--clr-surface-2)',
-                  color: active ? 'var(--clr-bg)' : 'var(--clr-ink-soft)',
-                }}>{n}</span>
-              </button>
-            );
-          })}
+        <div className="vmx-chip-row vmx-review-tabs">
+          {tabs.filter((t) => t.id === 'all' || counts[t.id] > 0).map((t) => (
+            <button key={t.id} type="button" className={`vmx-chip${filter === t.id ? ' active' : ''}`} aria-pressed={filter === t.id} onClick={() => setFilter(t.id)}>
+              <NavIcon name={t.iconName} size={15} />{t.label} <span>{counts[t.id]}</span>
+            </button>
+          ))}
         </div>
       )}
 
       {filtered.length === 0 && (
-        <div className="vmx-empty">ไม่มีข้อในหมวด "{tabs.find((t) => t.id === filter)?.label}" — ลองหมวดอื่น</div>
+        <div className="vmx-empty">ไม่มีข้อในหมวดนี้แล้ว</div>
       )}
 
       {visible.map((q, idx) => {
@@ -370,8 +321,8 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
           // is the authoritative pick + answer.
           // A choice, a blank and a written answer are kept as written in English: the bank's words
           // and the student's own. The words for none of them translate.
-          userDisplay = userOpt ? <span lang="th">{stripRichText(userOpt)}</span> : 'ไม่ได้ตอบ';
-          correctDisplay = corrOpt ? <span lang="th">{stripRichText(corrOpt)}</span> : 'คำตอบของข้อนี้ผิดรูปแบบ';
+          userDisplay = userOpt ? <span lang={langOf(userOpt)}>{stripRichText(userOpt)}</span> : 'ไม่ได้ตอบ';
+          correctDisplay = corrOpt ? <span lang={langOf(corrOpt)}>{stripRichText(corrOpt)}</span> : 'คำตอบของข้อนี้ผิดรูปแบบ';
         } else if (q.type === 'tf') {
           userDisplay = answered ? (userAns ? 'True' : 'False') : 'ไม่ได้ตอบ';
           correctDisplay = q.answer ? 'True' : 'False';
@@ -406,64 +357,43 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
         // scans of the 7-element SUBJECTS array per render).
         const subj = SUBJECT_BY_ID.get(q.subject);
         const topicMeta = q.topic && subj?.topics?.find((tp) => tp.id === q.topic);
-        const rowKey = `${q.subject}:${q.id}`;
+        const rowKey = reviewKey(q);
         const figureSrc = safeImageUrl(q.image || q.imagePath);
         const isCorrectCollapsed = correct && !expandedCorrect.has(rowKey);
 
         return (
-          <div key={q.id} className={`vmx-review-item ${cls}`} data-read-row={rowKey}>
+          <div key={q.id} className={`vmx-review-item ${cls}${hold ? ' vmx-q-hold' : ''}`} data-read-row={rowKey}>
             <div className="vmx-review-head">
-              <span>
-                Q{position.get(q.id) ?? idx + 1}, {subj?.name || q.subject}
-                {topicMeta ? <>, <span style={{ color: subjectText(subj?.color), fontWeight: 600 }}>{topicMeta.icon} {topicMeta.label.replace(/^คาบ\s*\d+(-\d+)?\s*,\s*/, '')}</span></> : null}
-                {followsExamPattern(q) && (
-                  <span className="vmx-origin-chip" title="คำถามนี้อิงตามแนวที่เคยพบในการสอบประเภทเดียวกัน">
-                    อิงแนวเดิม
-                  </span>
-                )}
+              <span className="vmx-review-no">{`ข้อ ${position.get(q.id) ?? idx + 1}`}</span>
+              <span className={`vmx-review-result ${correct ? 'ok' : !answered ? '' : (outcome === 'self' || isPartial ? 'part' : 'no')}`}>
+                {!answered ? 'ข้าม' : outcome === 'self' ? 'ประเมินเอง' : (correct ? '✓ ถูก' : (isPartial ? `◐ ${ms.correct}/${ms.total}` : '✗ ผิด'))}
               </span>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                {notes && notes[q.id] && (
-                  <span
-                    title="ข้อนี้มีโน้ตของคุณ — เลื่อนลงไปดู"
-                    style={{
-                      fontSize: 14,
-                      padding: '2px 8px',
-                      borderRadius: 999,
-                      background: 'color-mix(in srgb, var(--clr-plum) 15%, transparent)',
-                      color: 'var(--clr-plum-text)',
-                      border: '1px solid var(--clr-plum)',
-                      fontWeight: 600,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                    }}
-                  >
-                    <NavIcon name="note" size={11} />
-                    <span>มีโน้ต</span>
-                  </span>
-                )}
-                <ListenButton what="q" on={voice.readingId === `review:${rowKey}:q`} onClick={() => voice.speak(readJob(q, rowKey, 'q'))} onPointerDown={voice.preload} />
+              {/* A disputed key is named beside the verdict it may have decided. */}
+              {cautionChipShown(q.flag) && <span className="vmx-review-caution-badge">{CAUTION_CHIP_TEXT}</span>}
+              <span className="vmx-review-tools">
+                <ListenButton what="q" on={voice.readingId === `${readPrefix}${rowKey}:q`} onClick={() => voice.speak(readJob(q, rowKey, 'q'))} onPointerDown={voice.preload} />
                 <button className={`vmx-bookmark-btn ${bookmarks.includes(q.id) ? 'active' : ''}`}
                   type="button"
-                  style={{ position: 'static', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
                   aria-label={bookmarks.includes(q.id) ? 'ยกเลิกบันทึกข้อนี้' : 'บันทึกข้อนี้ไว้ทบทวน'}
                   aria-pressed={bookmarks.includes(q.id)}
                   onClick={() => toggleBookmark(q.id)}>
-                  <NavIcon name="star" size={16} filled={bookmarks.includes(q.id)} />
+                  <NavIcon name="star" size={18} filled={bookmarks.includes(q.id)} />
                 </button>
-                <span className={`vmx-review-result ${correct ? 'ok' : (outcome === 'self' || isPartial ? '' : 'no')}`}
-                  style={outcome === 'self' ? { background: 'var(--clr-part-soft)', color: 'var(--clr-part-text)' } : isPartial ? { background: 'var(--clr-part-soft)', color: 'var(--clr-part-text)' } : undefined}>
-                  {!answered ? 'ข้าม' : outcome === 'self' ? 'ประเมินเอง' : (correct ? '✓ ถูก' : (isPartial ? `◐ ${ms.correct}/${ms.total}` : '✗ ผิด'))}
-                </span>
-                {/* A disputed key is named beside the verdict it may have decided. */}
-                {cautionChipShown(q.flag) && <span className="vmx-review-caution-badge">{CAUTION_CHIP_TEXT}</span>}
-              </div>
+              </span>
             </div>
-            <div className={`vmx-read-stem${voice.readingId === `review:${rowKey}:q` ? ' is-reading' : ''}`}>
+            <div className="vmx-review-where">
+              <span>{subj?.name || q.subject}</span>
+              {topicMeta ? <span style={{ color: subjectText(subj?.color) }}>{topicMeta.label.replace(/^คาบ\s*\d+(-\d+)?\s*,\s*/, '')}</span> : null}
+              {followsExamPattern(q) && (
+                <span className="vmx-origin-chip" title="คำถามนี้อิงตามแนวที่เคยพบในการสอบประเภทเดียวกัน">
+                  อิงแนวเดิม
+                </span>
+              )}
+            </div>
+            <div className={`vmx-read-stem${voice.readingId === `${readPrefix}${rowKey}:q` ? ' is-reading' : ''}`}>
               <StemText text={displayStem(q)} ask={(content) => <h2 className="vmx-review-q">{content}</h2>} />
             </div>
-            {voice.note?.id?.startsWith(`review:${rowKey}:`) && <p className="vmx-tts-note" role="status">{voice.note.text}</p>}
+            {voice.note?.id?.startsWith(`${readPrefix}${rowKey}:`) && <p className="vmx-tts-note" role="status">{voice.note.text}</p>}
 
             {isCorrectCollapsed ? (
               <button
@@ -481,7 +411,7 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
             ) : (
             <>
             {figureSrc && (
-              <div>
+              <div className="vmx-review-figure">
                 <ZoomableImage
                   src={figureSrc}
                   alt={q.imageAlt || `ภาพประกอบข้อ ${q.id}`}
@@ -501,39 +431,24 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
               </div>
             )}
             {q.passage && (
-              <div style={{ margin: '8px 0 12px', padding: '10px 14px', borderRadius: 10, background: 'var(--clr-surface-2)', border: '1px solid var(--clr-border)', fontSize: 14, lineHeight: 1.65, whiteSpace: 'pre-wrap', ...(hasTable(q.passage) ? {} : { maxHeight: 220, overflowY: 'auto' }) }}>
-                <div className="vmx-kicker" style={{ color: 'var(--clr-ink-soft)', marginBottom: 6, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                  <NavIcon name="files" size={12} /> {q.passage_title || 'Passage'}
-                </div>
+              // Text longer than a few lines scrolls in its frame, and a keyboard can reach it there.
+              <div className={`vmx-review-passage${hasTable(q.passage) ? '' : ' is-prose'}`} {...(hasTable(q.passage) ? {} : { tabIndex: 0, role: 'region', 'aria-label': q.passage_title || 'เนื้อเรื่อง' })}>
+                <strong className="t">{q.passage_title || 'เนื้อเรื่อง'}</strong>
                 <RichBlocks text={q.passage} />
               </div>
             )}
             {(q.type === 'short' || q.type === 'essay') ? (
               <>
-                <div style={{ margin: '8px 0 6px', padding: 10, borderRadius: 8, background: 'var(--clr-surface-2)', border: '1px solid var(--clr-border)' }}>
-                  <div className="vmx-kicker" style={{ color: 'var(--clr-ink-soft)', marginBottom: 4 }}>คำตอบของคุณ</div>
-                  <div style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--clr-ink)', whiteSpace: 'pre-wrap' }}>{userDisplay}</div>
-                  {q.type === 'essay' && answered && typeof userAns === 'string' && userAns.trim() && (
-                    <div style={{ marginTop: 6, fontSize: 11, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                      <NavIcon name="pen" size={11} /> {userAns.trim().split(/\s+/).length} words
-                    </div>
-                  )}
+                {/* Side by side where there is room for both, to compare. */}
+                <div className="vmx-written">
+                  <div className="is-yours"><b>คำตอบของคุณ</b>{userDisplay}</div>
+                  {q.model_answer && <div><b>คำตอบตัวอย่างจากเฉลย</b><RichText text={q.model_answer} /></div>}
                 </div>
-                {q.model_answer && (
-                  <div style={{ marginBottom: 6, padding: '10px 14px', borderRadius: 8, background: 'var(--clr-sage-soft)', border: '1px solid color-mix(in srgb, var(--clr-sage) 35%, transparent)' }}>
-                    <div style={{ fontSize: 14, color: 'var(--clr-sage-text)', marginBottom: 4, fontWeight: 700 }}>คำตอบตัวอย่างจากเฉลย</div>
-                    <div style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--clr-ink)', whiteSpace: 'pre-wrap' }}>
-                      <RichText text={q.model_answer} />
-                    </div>
-                  </div>
-                )}
                 {q.rubric && (
-                  <div style={{ marginBottom: 6, padding: '10px 14px', borderRadius: 8, background: 'var(--clr-gold-soft)', border: '1px solid color-mix(in srgb, var(--clr-gold) 35%, transparent)' }}>
-                    <div style={{ fontSize: 14, color: 'var(--clr-gold-text)', marginBottom: 4, fontWeight: 700 }}>เกณฑ์ให้คะแนน</div>
-                    <div style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--clr-ink)', whiteSpace: 'pre-wrap' }}>
-                      <RichText text={q.rubric} />
-                    </div>
-                  </div>
+                  <details className="vmx-written-rubric">
+                    <summary>เกณฑ์ให้คะแนนของข้อนี้</summary>
+                    <div><RichText text={q.rubric} /></div>
+                  </details>
                 )}
                 <SmartGrader q={q} userAnswer={userAns} />
               </>
@@ -558,7 +473,7 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
                 Right under the key: a student marked wrong on a disputed key
                 reads that before the reason, the note editor or the tags. */}
             {cautionChipShown(q.flag) && q.flag.note && (
-              <div className="vmx-review-caution" style={{ marginTop: 8, padding: '8px 10px', borderRadius: 8, background: 'var(--clr-rose-soft)', border: '1px solid var(--clr-rose)', fontSize: 14, lineHeight: 1.6, color: 'var(--clr-ink)' }}>
+              <div className="vmx-review-caution" style={{ background: 'var(--clr-rose-soft)', border: '1px solid var(--clr-rose)' }}>
                 <strong>{CAUTION_CHIP_TEXT}:</strong> {q.flag.note}
                 {q.flag.sources?.length > 0 && (
                   <div style={{ marginTop: 4, color: 'var(--clr-rose-soft-text)', overflowWrap: 'anywhere' }}>แหล่งที่มา: {q.flag.sources.join(', ')}</div>
@@ -566,13 +481,13 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
               </div>
             )}
             {!cautionChipShown(q.flag) && typeof q.flag?.note === 'string' && q.flag.note.trim() && (
-              <div className="vmx-review-note" style={{ marginTop: 8, fontSize: 14, lineHeight: 1.6, color: 'var(--clr-ink-soft)' }}>
+              <div className="vmx-review-note">
                 หมายเหตุ: {q.flag.note}
               </div>
             )}
             {q.explain && q.type !== 'match' && (
-              <div className={`vmx-review-explain${voice.readingId === `review:${rowKey}:explain` ? ' is-reading' : ''}`}>
-                <div className="vmx-read-head"><span className="k">เหตุผล:</span><ListenButton what="explain" on={voice.readingId === `review:${rowKey}:explain`} onClick={() => voice.speak(readJob(q, rowKey, 'explain'))} onPointerDown={voice.preload} /></div>
+              <div className={`vmx-review-explain${voice.readingId === `${readPrefix}${rowKey}:explain` ? ' is-reading' : ''}`}>
+                <div className="vmx-read-head"><span className="k">เหตุผล:</span><ListenButton what="explain" on={voice.readingId === `${readPrefix}${rowKey}:explain`} onClick={() => voice.speak(readJob(q, rowKey, 'explain'))} onPointerDown={voice.preload} /></div>
                 <div className="vmx-read-text"><RichBlocks text={q.explain} /></div>
               </div>
             )}
@@ -580,7 +495,10 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
               <ZoomableImage
                 src={safeImageUrl(q.explainImage)}
                 alt={q.explainImageAlt || `ภาพประกอบเฉลยข้อ ${q.id}`}
-                maxHeight={320}
+                caption={q.explainImageCaption}
+                credit={q.explainImageCredit}
+                sourceUrl={q.explainImageSourceUrl}
+                maxHeight={420}
               />
             )}
             <EvidenceSlot q={q} late />
@@ -588,77 +506,27 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
                 highest-value moment to read the verified version. Correct
                 answers don't need the nudge. */}
             <WikiLinkForQuestion q={q} onOpenWiki={onOpenWiki} correct={correct} />
-            {q && q.id && (
-              <ReviewNoteEditor qId={q.id} noteText={notes?.[q.id]} setNote={setNote} />
-            )}
-            {/* Topics by the labels the card uses; working slugs stay out. */}
-            {tagTopicLabels(q).length > 0 && (
-              <div style={{ marginTop: 10 }}>
-                {tagTopicLabels(q).map((t) => <span key={t} className="vmx-tag-pill">{t}</span>)}
-              </div>
-            )}
-            {q.verified && (() => {
-              const items = parseVerified(q.verified);
-              if (!items.length) return null;
-              return (
-                <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  {items.map((it, i) => {
-                    const st = VERIFIED_STYLE[it.type] || VERIFIED_STYLE.other;
-                    return (
-                      <div key={i} style={{ padding: '6px 10px', borderRadius: 8, background: st.bg, border: `1px solid ${st.border}`, fontSize: 14, color: st.ink }}>
-                        <span style={{ marginRight: 6 }}>{st.icon}</span>
-                        <strong>{it.label}</strong>
-                        {it.year && <span style={{ marginLeft: 6, fontFamily: 'var(--vmx-mono)' }}>{it.year}</span>}
-                        {it.by && <span style={{ marginLeft: 6, fontStyle: 'italic' }}>by {it.by}</span>}
-                        <div style={{ marginTop: 3, fontSize: 11, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)' }}>
-                          {it.raw}
-                        </div>
-                        {it.note && (
-                          <div style={{ marginTop: 3, fontSize: 14, fontStyle: 'italic', color: 'var(--clr-ink-soft)' }}>
-                            ⚠️ {it.note}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })()}
-            {/* The whole source, as the card's chip shows it once the key is
-                on screen: the origin first, then the pointer it rests on. A
-                timed paper reaches its full source only here, and Review never
-                printed the origin: of 3,824 questions that carry one, 894 have
-                no pointer, so they showed no source at all (2 Nov 2026). */}
-            {(q.examOrigin || q.source) && (
-              <div style={{ marginTop: 10, fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-                ที่มา: {[
-                  q.examOrigin && readableSource(q.examOrigin),
-                  q.source && (q.examOrigin ? `(${readableSource(humanSource(q.source))})` : readableSource(humanSource(q.source))),
-                ].filter(Boolean).join(' ')}
-              </div>
-            )}
-            {/* Comments thread — opens lazily so we don't subscribe to
-                200 realtime channels on a 200-Q exam review. */}
+            {/* The whole source as the card shows it once the key is on screen: a timed paper reaches it only here. */}
+            <QSourceChip q={q} revealed />
             {(() => {
-              const key = `${q.subject}:${q.id}`;
-              const isOpen = openComments.has(key);
+              const noteOpen = Boolean(notes?.[q.id]) || openNotes.has(rowKey);
+              // The comments load once opened: 200 rows would hold 200 live channels.
+              const talkOpen = openComments.has(rowKey);
               return (
-                <div style={{ marginTop: 10 }}>
-                  <button
-                    type="button"
-                    onClick={() => toggleComments(key)}
-                    className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-                    style={{ fontSize: 14, padding: '4px 10px', display: 'inline-flex', alignItems: 'center', gap: 6 }}
-                    aria-expanded={isOpen}
-                  >
-                    <NavIcon name="user" size={12} /> {isOpen ? 'ปิดความเห็น' : 'ดูความเห็น'}
-                  </button>
-                  {isOpen && (
-                    <Suspense fallback={<div style={{ marginTop: 8, fontSize: 14, color: 'var(--clr-ink-soft)' }}>กำลังโหลด…</div>}>
+                <>
+                  <div className="vmx-review-actions">
+                    {!noteOpen && <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => openNote(rowKey, true)}><NavIcon name="note" size={16} /> จดโน้ต</button>}
+                    <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => toggleComments(rowKey)} aria-expanded={talkOpen}>
+                      <NavIcon name="users" size={16} /> {talkOpen ? 'ปิดความเห็น' : 'ดูความเห็น'}
+                    </button>
+                  </div>
+                  {noteOpen && <ReviewNote qId={q.id} noteText={notes?.[q.id]} setNote={setNote} autoFocus={openNotes.has(rowKey) && !notes?.[q.id]} onOpen={(open) => openNote(rowKey, open)} />}
+                  {talkOpen && (
+                    <Suspense fallback={<p className="vmx-review-note">กำลังโหลด…</p>}>
                       <QComments qSubject={q.subject} qId={q.id} user={user} setView={setView} />
                     </Suspense>
                   )}
-                </div>
+                </>
               );
             })()}
             {correct && (
@@ -690,9 +558,15 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
         </div>
       )}
 
+      {filtered.length > 0 && (
+        <OptionalFeature pending={<div className="vmx-anki is-pending" />}>
+          <AnkiButton questions={filtered} label={`ส่ง ${filtered.length} ข้อนี้เข้า Anki`} file="vetmock-review" className="vmx-btn vmx-btn-ghost" />
+        </OptionalFeature>
+      )}
+
       <div className="vmx-btn-row" style={{ marginTop: 30, flexWrap: 'wrap' }}>
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}>← หน้าแรก</button>
-        <button className="vmx-btn vmx-btn-primary" onClick={() => setView('config')}>ทำชุดใหม่ →</button>
+        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}><Way to="back" /> หน้าแรก</button>
+        <button className="vmx-btn vmx-btn-primary" onClick={() => setView('config')}>ทำชุดใหม่ <Way /></button>
       </div>
 
       {annotateSrc && (
@@ -700,12 +574,7 @@ export default function ReviewView({ questions, answers, bookmarks, toggleBookma
           <ImageAnnotator src={annotateSrc} onClose={() => setAnnotateSrc(null)} />
         </Suspense>
       )}
-      <OptionalFeature><ReadAloudHost prefix="review:" onVoice={setVoice} /></OptionalFeature>
+      <OptionalFeature><ReadAloudHost prefix={readPrefix} onVoice={setVoice} /></OptionalFeature>
     </>
   );
 }
-
-// SelfGradeHint was replaced by SmartGrader (src/components/SmartGrader.jsx)
-// which adds keyword coverage, paraphrase detection, an interactive
-// rubric checklist with auto-totalled score, and a confidence-calibration
-// panel that tracks how well the user predicts their own grades over time.

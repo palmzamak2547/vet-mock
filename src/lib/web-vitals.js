@@ -22,7 +22,7 @@
 // silently skip — no errors, no UI impact.
 // ============================================================
 
-const STORAGE_KEY = 'vmx-web-vitals';
+export const STORAGE_KEY = 'vmx-web-vitals';
 const MAX_SAMPLES = 50;
 const isDev = import.meta.env?.MODE !== 'production';
 
@@ -56,8 +56,12 @@ function persist() {
   }
 }
 
-function logDev(metric, value, rating) {
+// The rating is worked out in here, so a production build drops it with the line it is for: a call that carried it
+// kept the whole table in the first file of every page.
+function logDev(metric) {
   if (!isDev) return;
+  const value = session[metric];
+  const rating = rate(metric, value);
   const color = rating === 'good' ? 'color:#4a6b4a' : rating === 'needs-improvement' ? 'color:#b88940' : 'color:#c0392b';
   console.log(`%c[vitals] ${metric} = ${typeof value === 'number' ? value.toFixed(0) : value} (${rating})`, color);
 }
@@ -96,7 +100,7 @@ export function startWebVitals() {
     const nav = performance.getEntriesByType?.('navigation')?.[0];
     if (nav && nav.responseStart > 0) {
       session.ttfb = Math.round(nav.responseStart);
-      logDev('ttfb', session.ttfb, rate('ttfb', session.ttfb));
+      logDev('ttfb');
     }
   } catch {}
 
@@ -105,7 +109,7 @@ export function startWebVitals() {
     for (const entry of list.getEntries()) {
       if (entry.name === 'first-contentful-paint') {
         session.fcp = Math.round(entry.startTime);
-        logDev('fcp', session.fcp, rate('fcp', session.fcp));
+        logDev('fcp');
         persist();
       }
     }
@@ -119,7 +123,7 @@ export function startWebVitals() {
     if (last && last.startTime > lcpValue) {
       lcpValue = last.startTime;
       session.lcp = Math.round(lcpValue);
-      logDev('lcp', session.lcp, rate('lcp', session.lcp));
+      logDev('lcp');
       persist();
     }
   });
@@ -150,7 +154,7 @@ export function startWebVitals() {
         clsValue = sessionValue;
         clsEntries = sessionEntries;
         session.cls = Math.round(clsValue * 1000) / 1000;
-        logDev('cls', session.cls, rate('cls', session.cls));
+        logDev('cls');
         persist();
       }
     }
@@ -166,7 +170,7 @@ export function startWebVitals() {
       if (dur > inpMax) {
         inpMax = dur;
         session.inp = Math.round(inpMax);
-        logDev('inp', session.inp, rate('inp', session.inp));
+        logDev('inp');
         persist();
       }
     }
@@ -184,27 +188,4 @@ export function startWebVitals() {
   // Initial persist so we have at least one sample even if the user
   // closes the tab before any metric fires.
   setTimeout(persist, 1000);
-}
-
-// Read for DashboardView / debug — returns array of last samples
-export function getWebVitalsSamples() {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
-
-// Compute simple aggregate stats (median, p75) for a metric
-export function summarize(samples, key) {
-  const values = samples
-    .map((s) => s[key])
-    .filter((v) => typeof v === 'number')
-    .sort((a, b) => a - b);
-  if (!values.length) return null;
-  const median = values[Math.floor(values.length / 2)];
-  const p75 = values[Math.floor(values.length * 0.75)];
-  const mean = values.reduce((a, b) => a + b, 0) / values.length;
-  return { median, p75, mean: Math.round(mean), count: values.length };
 }

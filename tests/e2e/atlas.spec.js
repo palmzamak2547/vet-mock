@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures.js';
+import { atlasReady as ready, openCamera, openGroup, openParts } from './lib/atlas.js';
 
 test.use({ serviceWorkers: 'block' });
 test.beforeEach(async ({ page }) => {
@@ -9,9 +10,6 @@ async function openAtlas(page, suffix = '#specimen=canine-skull-base-cuhl9') {
   await page.goto(`/app/atlas${suffix}`, { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { level: 1, name: /Atlas/ })).toBeVisible();
 }
-async function ready(page) {
-  await expect(page.locator('[data-atlas-state]')).toHaveAttribute('data-atlas-state', 'ready', { timeout: 30000 });
-}
 
 test('direct link, search, selection, visibility and recall work together', async ({ page }) => {
   const errors = [];
@@ -19,6 +17,7 @@ test('direct link, search, selection, visibility and recall work together', asyn
   await openAtlas(page, '#part=vomer');
   await ready(page);
   await expect(page.getByRole('heading', { name: 'Vomer', exact: true })).toBeVisible();
+  await openParts(page);
   await page.getByRole('searchbox', { name: 'ค้นหากระดูก' }).fill('เพดานปากซ้าย');
   await expect(page.getByRole('button', { name: 'เลือก Right palatine', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'เลือก Left palatine', exact: true }).click();
@@ -32,7 +31,7 @@ test('direct link, search, selection, visibility and recall work together', asyn
   await expect(page.getByRole('heading', { name: 'ชิ้นนี้ชื่ออะไร?', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Basisphenoid', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'คืนมุมมองเริ่มต้น', exact: true }).click();
-  await expect(page.getByText('1 / 7 ชิ้นที่แสดง', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-parts-shown]')).toHaveAttribute('data-parts-shown', '1');
   await page.getByRole('button', { name: 'แสดงคำตอบ', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Basisphenoid', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'ชิ้นถัดไป', exact: true }).click();
@@ -44,6 +43,8 @@ test('group visibility, isolation and search work without revealing unrelated pa
   await page.setViewportSize({ width: 320, height: 740 });
   await openAtlas(page);
   await ready(page);
+  await openGroup(page, 'กระดูกคู่');
+  await openGroup(page, 'แนวกลาง');
   await page.getByRole('button', { name: 'ซ่อนหมวด กระดูกคู่', exact: true }).click();
   await expect(page.getByText('3 / 7 ชิ้นที่แสดง', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'แสดงหมวด กระดูกคู่', exact: true }).click();
@@ -75,10 +76,12 @@ test('320px layout keeps model, controls and citations inside the viewport', asy
   const box = await canvas.boundingBox();
   expect(box.width).toBeGreaterThan(250);
   expect(box.height).toBeGreaterThanOrEqual(300);
+  await openCamera(page);
   const buttonSizes = await page.locator('.vmx-atlas-camera button').evaluateAll(buttons => buttons.map(button => {
     const rect = button.getBoundingClientRect(); return [rect.width, rect.height];
   }));
   expect(buttonSizes.every(([width, height]) => width >= 44 && height >= 44)).toBe(true);
+  await openParts(page);
   await page.getByRole('searchbox', { name: 'ค้นหากระดูก' }).fill('Os pterygoideum');
   await page.getByRole('button', { name: 'เลือก Left pterygoid', exact: true }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -88,9 +91,15 @@ test('failed model download remains readable and recovers on retry', async ({ pa
   let fail = true;
   await page.route('**/atlas/*.glb', route => fail ? route.fulfill({ status: 503, body: 'unavailable' }) : route.continue());
   await openAtlas(page);
-  await expect(page.getByRole('heading', { name: 'Basisphenoid', exact: true })).toBeVisible();
   await expect(page.getByRole('alert')).toContainText('โหลดไฟล์โมเดลไม่สำเร็จ');
+  await openParts(page);
+  await page.getByRole('searchbox', { name: 'ค้นหากระดูก' }).fill('Basisphenoid');
+  await page.getByRole('button', { name: 'เลือก Basisphenoid', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Basisphenoid', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'แหล่งที่มา', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Nomina Anatomica Veterinaria', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   fail = false;
   await page.getByRole('button', { name: 'ลองใหม่', exact: true }).click();
   await ready(page);
@@ -110,6 +119,8 @@ test('unsupported WebGL gives an accessible fallback without breaking the page',
   page.on('pageerror', error => errors.push(error.message));
   await openAtlas(page);
   await expect(page.getByRole('alert')).toContainText('อุปกรณ์นี้เปิดภาพ 3D ไม่ได้');
+  await openParts(page);
+  await page.getByRole('searchbox', { name: 'ค้นหากระดูก' }).fill('Vomer');
   await page.getByRole('button', { name: 'เลือก Vomer', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Vomer', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'แชร์ตัวอย่าง Atlas', exact: true }).click();

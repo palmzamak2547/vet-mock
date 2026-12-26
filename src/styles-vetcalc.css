@@ -1,167 +1,131 @@
-/* ============================================================
-   Vet Calculator Redesign (Glassmorphism + Premium UI)
-   ============================================================ */
-.vmx-vetcalc-modal {
-  max-width: 560px;
-  max-height: min(90vh, calc(100dvh - 24px));
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  background: color-mix(in srgb, var(--clr-surface) 85%, transparent);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid color-mix(in srgb, var(--clr-border) 60%, transparent);
-  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.1);
-  border-radius: var(--r-xl);
-  padding: 24px;
+/* The clinical calculator (components/VetCalculator.jsx, components/vetcalc/). */
+.vmx-calc { max-width: 560px; height: min(720px, calc(100dvh - 24px)); }
+.vmx-calc .vmx-modal-head { position: relative; min-height: 60px; }
+.vmx-calc .vmx-modal-head h2 { flex: 1; min-width: 0; margin: 0; font-size: var(--text-xl); line-height: var(--lh-heading); }
+.vmx-calc h2 small { margin-left: var(--space-1); font-family: 'Sarabun', sans-serif; font-size: var(--text-sm); font-weight: 500; color: var(--clr-ink-soft); }
+/* The English name beside the Thai one says the same twice once the page is in English. */
+html[lang="en"] .vmx-calc [data-latin] { display: none; }
+.vmx-calc-back { all: unset; box-sizing: border-box; display: grid; place-items: center; flex: none; width: var(--touch-min); height: var(--touch-min); margin-left: calc(-1 * var(--space-3)); border-radius: var(--r-pill); color: var(--clr-ink); cursor: pointer; }
+.vmx-calc-back:hover { background: var(--clr-surface-2); }
+.vmx-calc .vmx-modal-body { display: flex; flex-direction: column; gap: var(--space-3); }
+.vmx-calc .vmx-modal-body > * { flex: none; margin: 0; }
+@media (max-width: 599px) {
+  .vmx-calc { max-width: none; height: min(720px, calc(100dvh - 40px)); max-height: none; border-radius: var(--r-xl) var(--r-xl) 0 0; }
+  .vmx-calc .vmx-modal-head { touch-action: none; }
+  .vmx-calc .vmx-modal-head::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--clr-border); }
+  .vmx-calc .vmx-modal-body { padding: var(--space-4) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px)); }
 }
-.vmx-vetcalc-tabs {
-  display: flex;
-  gap: 8px;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  padding-bottom: 8px;
-  margin-bottom: 20px;
-  scrollbar-width: none; /* Firefox */
-}
-.vmx-vetcalc-tabs::-webkit-scrollbar {
-  display: none; /* Safari and Chrome */
-}
-.vmx-vetcalc-tab-btn {
-  white-space: nowrap;
-  padding: 10px 18px;
-  border-radius: var(--r-pill);
-  border: 1px solid transparent;
-  background: color-mix(in srgb, var(--clr-surface-2) 60%, transparent);
-  color: var(--clr-ink-soft);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out), transform 0.25s var(--ease-out);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.vmx-vetcalc-tab-btn:hover {
-  background: var(--clr-surface-2);
-  color: var(--clr-ink);
-  transform: translateY(-1px);
-}
-.vmx-vetcalc-tab-btn.active {
-  background: var(--clr-ink);
-  color: var(--clr-bg);
-  box-shadow: var(--shadow-md);
-  transform: translateY(0);
-}
-.vmx-vetcalc-field-group {
-  margin-bottom: 16px;
-}
-.vmx-vetcalc-field-label {
-  display: block;
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  margin-bottom: 8px;
-  font-family: var(--vmx-sans);
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 600;
-}
-.vmx-vetcalc-field-input-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  background: var(--clr-surface);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--r-md);
-  transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
-  overflow: hidden;
-}
-.vmx-vetcalc-field-input-wrap:focus-within {
-  border-color: var(--clr-sage);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--clr-sage) 20%, transparent);
-}
-.vmx-vetcalc-field-input {
-  flex: 1;
-  padding: 14px 16px;
-  font-size: 16px;
-  border: none;
-  background: transparent;
-  color: var(--clr-ink);
-  font-family: inherit;
-  width: 100%;
-  outline: none;
-  box-sizing: border-box;
-}
-.vmx-vetcalc-field-input::placeholder {
-  color: color-mix(in srgb, var(--clr-ink-soft) 50%, transparent);
-}
-.vmx-vetcalc-field-suffix {
-  padding-right: 16px;
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  font-family: var(--vmx-mono);
-  white-space: nowrap;
-  pointer-events: none;
-}
-.vmx-vetcalc-result {
-  padding: 16px 20px;
-  border-radius: var(--r-lg);
-  margin-bottom: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 12px;
-  background: var(--clr-surface-2);
-  border: 1px solid var(--clr-border);
-  transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
-}
-.vmx-vetcalc-result:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-sm);
-}
-.vmx-vetcalc-result.accent {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--clr-rose-soft) 80%, transparent) 0%, color-mix(in srgb, var(--clr-rose-soft) 20%, transparent) 100%);
-  border-color: color-mix(in srgb, var(--clr-rose) 40%, transparent);
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--clr-rose) 10%, transparent);
-}
-.vmx-vetcalc-result-label {
-  font-size: 14px;
-  color: var(--clr-ink-soft);
-  font-weight: 500;
-}
-.vmx-vetcalc-result.accent .vmx-vetcalc-result-label {
-  color: var(--clr-rose-text);
-  font-weight: 600;
-}
-.vmx-vetcalc-result-value {
-  font-family: var(--vmx-display);
-  font-weight: 700;
-  font-size: 20px;
-  color: var(--clr-ink);
-}
-.vmx-vetcalc-result.accent .vmx-vetcalc-result-value {
-  font-size: 26px;
-  color: var(--clr-rose-text);
-}
-.vmx-vetcalc-note {
-  margin-top: 24px;
-  padding: 16px 20px;
-  border-radius: var(--r-md);
-  background: color-mix(in srgb, var(--clr-sage) 8%, transparent);
-  border-left: 4px solid var(--clr-sage);
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--clr-ink-soft);
-  position: relative;
-}
-.vmx-vetcalc-note::before {
-  content: '💡';
-  position: absolute;
-  left: -12px;
-  top: -12px;
-  font-size: 18px;
-  background: var(--clr-surface);
-  border-radius: 50%;
-  padding: 4px;
-  box-shadow: var(--shadow-md);
-}
+
+/* The animal and its weight, on top of every page. */
+.vmx-calc-animal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); align-items: end; }
+.vmx-calc-choice { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 3px; border-radius: var(--r-md); background: color-mix(in srgb, var(--clr-ink) 8%, transparent); }
+.vmx-calc-choice button { min-height: 42px; padding: 0 var(--space-2); border: 0; border-radius: 9px; background: transparent; color: var(--clr-ink-soft); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.vmx-calc-choice button::first-letter { text-transform: uppercase; }
+.vmx-calc-choice button[aria-pressed="true"] { background: var(--clr-ink); color: var(--clr-bg); }
+.vmx-calc-choice:has(> :nth-child(5)) { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.vmx-calc-choice:has(> :nth-child(5)) button { grid-column: span 2; }
+.vmx-calc-choice:has(> :nth-child(5)) button:nth-child(n + 4) { grid-column: span 3; }
+
+.vmx-calc-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); align-items: end; }
+.vmx-calc-fields > :only-child, .vmx-calc-fields > :nth-child(3):last-child { grid-column: 1 / -1; }
+.vmx-calc-field { min-width: 0; }
+.vmx-calc-field label { display: block; margin-bottom: var(--space-1); font-size: var(--text-sm); font-weight: 600; color: var(--clr-ink-soft); }
+/* The unit lies over the right end of the box, which keeps that much clear (--u: its letters): one frame, one ring. */
+.vmx-calc-input { --u: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.vmx-calc .vmx-calc-input input { grid-area: 1 / 1 / 2 / 3; width: 100%; min-width: 0; min-height: 46px; padding: 0 calc(var(--u) * 8px + 18px) 0 var(--space-3); border-radius: var(--r-md); font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; }
+.vmx-calc-input input::-webkit-inner-spin-button { display: none; }
+.vmx-calc-input input::placeholder { font-weight: 400; color: color-mix(in srgb, var(--clr-ink-soft) 55%, transparent); }
+.vmx-calc-input > span { grid-area: 1 / 2; pointer-events: none; padding: 0 var(--space-3) 0 var(--space-2); font-size: var(--text-sm); color: var(--clr-ink-soft); }
+
+/* The sums. */
+.vmx-calc .vmx-calc-tools { flex: 1 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(112px, 1fr); gap: var(--space-2); padding: 0; list-style: none; }
+.vmx-calc-tools button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; height: 100%; padding: var(--space-3) var(--space-1); border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); color: var(--clr-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; line-height: 1.45; text-align: center; cursor: pointer; transition: transform var(--dur-fast) var(--ease-out); }
+.vmx-calc-tools button:active { transform: scale(0.97); }
+.vmx-calc-tools svg { box-sizing: content-box; padding: 8px; margin-bottom: 2px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--clr-sage) 14%, transparent); color: var(--clr-sage-text); }
+.vmx-calc-tools small { font-size: var(--text-sm); font-weight: 400; color: var(--clr-ink-soft); }
+.vmx-calc-tools small b { font-weight: 700; color: var(--clr-sage-text); font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .vmx-calc-tools button:hover { border-color: var(--clr-sage); } }
+.vmx-calc-count { font-size: var(--text-sm); color: var(--clr-ink-soft); }
+
+/* An answer, with its sum written out. */
+.vmx-calc-answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: var(--space-3) var(--space-4); border-radius: var(--r-lg); background: color-mix(in srgb, var(--clr-sage) 13%, var(--clr-surface)); }
+.vmx-calc-answer-label { font-size: var(--text-sm); font-weight: 600; color: var(--clr-ink-soft); }
+.vmx-calc-answer-value { font-size: var(--text-md); color: var(--clr-ink); }
+.vmx-calc-answer-value b { font-family: var(--vmx-display); font-size: 34px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.vmx-calc-sum { font-size: var(--text-sm); line-height: 1.6; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-calc-sum b { font-weight: 700; color: var(--clr-ink); }
+.vmx-calc-sum i { font-style: normal; padding: 0 6px; border-radius: 6px; background: color-mix(in srgb, var(--clr-ink) 7%, transparent); }
+.vmx-calc-sum sup { font-size: 0.75em; line-height: 0; }
+.vmx-calc-answer.is-waiting { background: var(--clr-surface-2); }
+.vmx-calc-answer.is-waiting .vmx-calc-answer-value { min-height: 26px; color: var(--clr-ink-soft); }
+.vmx-calc-answer.is-small { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; padding-block: var(--space-2); background: none; border: 1px solid var(--clr-border); }
+.vmx-calc-answer.is-small .vmx-calc-answer-value b { font-size: var(--text-xl); }
+.vmx-calc-answer.is-small .vmx-calc-sum { grid-column: 1 / -1; }
+.vmx-calc-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-2); }
+
+.vmx-calc-note { padding-top: var(--space-3); border-top: 1px solid var(--clr-border); font-size: var(--text-sm); line-height: 1.65; color: var(--clr-ink-soft); }
+.vmx-calc-note p { margin: 0; }
+.vmx-calc-note p + p { margin-top: var(--space-2); }
+
+/* Pictures of the numbers. */
+.vmx-calc figure { margin: 0; }
+.vmx-calc figcaption { display: flex; flex-wrap: wrap; gap: 2px var(--space-3); font-size: var(--text-sm); color: var(--clr-ink-soft); }
+.vmx-calc figcaption b { color: var(--clr-ink); font-variant-numeric: tabular-nums; }
+.vmx-calc-curve svg { display: block; width: 100%; height: auto; }
+.vmx-calc-curve text { font-size: 11px; fill: var(--clr-ink-soft); }
+.vmx-calc-curve .rule { stroke: var(--clr-border); stroke-width: 1; }
+.vmx-calc-curve .fits { fill: color-mix(in srgb, var(--clr-sage) 12%, transparent); }
+.vmx-calc-curve polyline { fill: none; stroke: var(--chart-right); stroke-width: 2; stroke-linejoin: round; }
+.vmx-calc-curve polyline.curve { stroke-dasharray: 5 4; }
+.vmx-calc-curve circle { fill: var(--chart-right); stroke: var(--clr-surface); stroke-width: 2; }
+.vmx-calc-curve figcaption .linear::before, .vmx-calc-curve figcaption .curve::before { content: ""; display: inline-block; width: 18px; margin-right: 6px; vertical-align: 4px; border-top: 2px solid var(--chart-right); }
+.vmx-calc-curve figcaption .curve::before { border-top-style: dashed; }
+
+.vmx-calc-parts > div { display: flex; gap: 2px; height: 20px; margin-bottom: var(--space-1); border-radius: 4px; overflow: hidden; }
+.vmx-calc-parts i { --part: 0; flex: var(--part) 1 0; min-width: 4px; }
+.vmx-calc-parts figcaption span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
+.vmx-calc-parts i.p0, .vmx-calc-parts span.p0::before { background: var(--chart-right); }
+.vmx-calc-parts i.p1, .vmx-calc-parts span.p1::before { background: color-mix(in srgb, var(--chart-right) 55%, var(--clr-surface)); }
+.vmx-calc-parts i.p2, .vmx-calc-parts span.p2::before { background: color-mix(in srgb, var(--chart-right) 28%, var(--clr-surface)); }
+
+.vmx-calc-pcv { --from: 0%; --to: 0%; }
+.vmx-calc-pcv > div { position: relative; height: 16px; margin-bottom: var(--space-1); border-radius: 4px; background: linear-gradient(to right, var(--clr-rose) var(--from), var(--chart-track) 0); overflow: hidden; }
+.vmx-calc-pcv i { position: absolute; inset-block: 0; left: calc(var(--from) + 2px); right: calc(100% - var(--to)); border-radius: 0 4px 4px 0; background: color-mix(in srgb, var(--clr-rose) 45%, var(--clr-surface)); }
+
+.vmx-calc-syringe { display: grid; justify-items: center; }
+.vmx-calc-syringe svg { display: block; width: min(100%, 360px); height: auto; }
+.vmx-calc-syringe path, .vmx-calc-syringe .barrel { fill: none; stroke: var(--clr-ink-soft); stroke-width: 1.6; stroke-linecap: round; }
+.vmx-calc-syringe .fluid { fill: color-mix(in srgb, var(--chart-right) 45%, var(--clr-surface)); }
+.vmx-calc-syringe .plunger { stroke: var(--clr-ink); stroke-width: 2.4; }
+.vmx-calc-syringe .tick { stroke-width: 1; }
+.vmx-calc-syringe-note { font-size: var(--text-sm); color: var(--clr-ink-soft); }
+
+.vmx-calc-table { width: 100%; border-collapse: collapse; font-size: var(--text-md); font-variant-numeric: tabular-nums; }
+.vmx-calc-table :is(th, td) { padding: 10px var(--space-1); border-bottom: 1px solid var(--clr-border); text-align: left; font-weight: 400; }
+.vmx-calc-table tbody tr:last-child > * { border-bottom: 0; }
+.vmx-calc-table thead th { font-size: var(--text-sm); font-weight: 600; color: var(--clr-ink-soft); }
+.vmx-calc-table td { text-align: right; font-weight: 700; }
+.vmx-calc-table thead th:last-child { text-align: right; }
+.vmx-calc-table small { margin-left: var(--space-2); font-size: var(--text-sm); color: var(--clr-ink-soft); }
+.vmx-calc-table td.is-sample { font-weight: 400; color: color-mix(in srgb, var(--clr-ink-soft) 60%, transparent); }
+
+/* The drugs. */
+.vmx-calc-shelf { display: flex; flex-direction: column; gap: var(--space-2); }
+.vmx-calc-shelf > * { margin: 0; }
+.vmx-calc-search { position: relative; display: block; }
+.vmx-calc-search svg { position: absolute; left: 14px; top: 13px; color: var(--clr-ink-soft); pointer-events: none; }
+.vmx-calc-search input { width: 100%; min-height: 46px; padding: 0 var(--space-3) 0 42px; border-radius: var(--r-md); }
+.vmx-calc-shelf select { min-height: 46px; padding: 0 var(--space-3); border-radius: var(--r-md); }
+.vmx-calc-shelf ul { padding: 0; list-style: none; border-top: 1px solid var(--clr-border); }
+.vmx-calc-shelf li { border-bottom: 1px solid var(--clr-border); }
+.vmx-calc-shelf li > button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto 20px; gap: 0 var(--space-3); align-items: center; width: 100%; min-height: 60px; padding: var(--space-2) 0; cursor: pointer; }
+.vmx-calc-drug-name { font-weight: 700; overflow-wrap: anywhere; }
+.vmx-calc-drug-dose { font-size: var(--text-sm); font-weight: 600; color: var(--clr-sage-text); font-variant-numeric: tabular-nums; }
+.vmx-calc-drug-use { grid-area: 2 / 1 / auto / 3; font-size: var(--text-sm); color: var(--clr-ink-soft); }
+.vmx-calc-shelf li .vmx-turn { grid-area: 1 / 3 / span 2; }
+.vmx-calc-drug-more { display: grid; gap: var(--space-3); padding-bottom: var(--space-4); }
+.vmx-calc-drug-more dl { display: grid; gap: 4px; margin: 0; font-size: var(--text-sm); }
+.vmx-calc-drug-more dl div { display: grid; grid-template-columns: 88px minmax(0, 1fr); }
+.vmx-calc-drug-more dt { color: var(--clr-ink-soft); }
+.vmx-calc-drug-more dd { margin: 0; overflow-wrap: anywhere; }
+.vmx-calc-none { padding: var(--space-6) 0; text-align: center; color: var(--clr-ink-soft); }

@@ -7,6 +7,7 @@ import StudentCard from './StudentCard.jsx';
 import { fetchCardStyles } from '../lib/card-style-remote.js';
 import { cardFace, readCard, readLocalCard, shownPhoto } from '../lib/card-style.js';
 import { shownName, shownPicture } from '../lib/public-display.js';
+import { useOwnPicture } from '../hooks/useMyCard.js';
 
 /** One face per member: their saved style, the default card, or (for the
  *  student) this device's copy. No numbers: a classmate's record is theirs. */
@@ -34,7 +35,9 @@ export default function MemberCards({ members, user, pictures = {}, onPhotoBroke
     fetchCardStyles(ids ? ids.split(',') : []).then((map) => { if (live) setStyles(map); });
     return () => { live = false; };
   }, [ids]);
-  const cards = memberFaces(members, styles, { selfId: user?.id || null, selfToken: readLocalCard(user?.id), theme: appTheme(), pictures });
+  // Their own card wears the picture this device keeps, the one the header shows.
+  const mine = useOwnPicture(user?.id);
+  const cards = memberFaces(members, styles, { selfId: user?.id || null, selfToken: readLocalCard(user?.id), theme: appTheme(), pictures: mine ? { ...pictures, [user.id]: mine } : pictures });
   const byId = new Map((members || []).map((m) => [m.id, m]));
   return (
     <div className="vmx-member-cards">

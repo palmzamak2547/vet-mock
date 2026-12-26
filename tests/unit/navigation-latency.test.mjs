@@ -59,7 +59,7 @@ test('optional analytics waits for paint and idle in both shells', () => {
 });
 
 test('outside touches do not block scrolling while the tools menu is open', () => {
-  assert.match(source('src/components/ToolsFAB.jsx'), /addEventListener\('touchstart', onDocPointer, \{ passive: true \}\)/);
+  assert.match(source('src/components/ToolsMenu.jsx'), /addEventListener\('touchstart', onDocPointer, \{ passive: true \}\)/);
 });
 
 test('scroll frames coalesce measurements and cancel pending work on cleanup', () => {

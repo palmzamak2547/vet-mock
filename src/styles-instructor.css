@@ -1,0 +1,28 @@
+/* A lecturer's profile (InstructorModal.jsx), opened from Faculty, a topic and the search. */
+.vmx-modal.vmx-person { max-width: 680px; }
+.vmx-person-name { flex: 1; min-width: 0; }
+.vmx-modal .vmx-person-name h2 { margin: 0; font-size: 21px; line-height: 1.4; }
+.vmx-person-name div { font-family: var(--vmx-display); font-size: 15px; line-height: 1.4; color: var(--clr-ink-soft); }
+.vmx-person .vmx-modal-body { font-size: 15px; line-height: 1.6; }
+.vmx-person-post div { color: var(--clr-ink-soft); }
+.vmx-person-check { display: flex; gap: var(--space-2); margin: var(--space-3) 0; font-size: 14px; color: var(--clr-sage-text); }
+.vmx-person-check > svg { flex: none; margin-top: 2px; }
+.vmx-person-check > span > span { display: block; }
+.vmx-person-links { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.vmx-person-links a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch-min); max-width: 100%; padding: 0 var(--space-4);
+  border: 1px solid var(--clr-border); border-radius: var(--r-pill); color: var(--clr-ink); font-size: 14px; text-decoration: none; overflow-wrap: anywhere;
+}
+.vmx-person-links a:hover { border-color: var(--clr-ink); }
+.vmx-person-links svg { flex: none; color: var(--clr-ink-soft); }
+.vmx-person section { margin-top: var(--space-6); }
+.vmx-person h3 { margin: 0; font-size: 16px; line-height: 1.5; }
+.vmx-person section > p { margin: 2px 0 var(--space-3); font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-person-areas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.vmx-person-areas li { padding: 4px var(--space-3); border-radius: var(--r-pill); background: var(--clr-surface-2); font-size: 14px; }
+.vmx-person article { padding: var(--space-3) 0; border-top: 1px solid var(--clr-border); font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-person article a { display: block; margin-bottom: 4px; font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--clr-ink); text-underline-offset: 3px; }
+@media (max-width: 480px) {
+  .vmx-person .vmx-modal-head { padding-left: var(--space-4); }
+  .vmx-person .vmx-modal-body { padding-inline: var(--space-4); }
+}

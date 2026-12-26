@@ -189,17 +189,17 @@ test.describe('connected study experience', () => {
     page.on('pageerror', (error) => pageErrors.push(error.message));
 
     await page.goto('/app/year', { waitUntil: 'domcontentloaded' });
-    const liveLabels = YEARS.filter((y) => !y.scaffold).map((y) => y.label);
-    const liveYearCopy = liveLabels.length > 1
-      ? `${liveLabels.slice(0, -1).join(', ')} และ ${liveLabels[liveLabels.length - 1]}`
-      : liveLabels[0];
-    await expect(page.getByText(`${liveYearCopy} เปิดให้ฝึกแล้ว`)).toBeVisible();
+    // Each year says what it holds, and a year with nothing to practise says so instead.
+    for (const y of YEARS) {
+      const row = page.getByRole('button', { name: new RegExp(`^${y.label} `) });
+      await expect(row).toHaveText(y.scaffold ? /กำลังเตรียมเนื้อหา|เรียนตามรอบฝึกงาน/ : /[\d,]+ ข้อ ใน \d+ วิชา/);
+    }
 
     // The timetable names the paper (the final: year 5 sat its last midterm at
     // 11:30 on the pinned day), so the year goes straight to Home with it and
     // Home says so beside เปลี่ยน (decide.js, phase.firstRun). This journey
     // opens ระบาดวิทยา, which sits no midterm at all.
-    await page.getByRole('button', { name: /ปี 5 LIVE/ }).click();
+    await page.getByRole('button', { name: /^ปี 5 / }).click();
     await expect(page.locator('.vmx-subject-scope-why')).toHaveText('ตามตารางสอบ');
     await expect(page.getByRole('button', { name: 'เปลี่ยนช่วงสอบ', exact: true })).toBeVisible();
     const epidemiology = page.locator('.vmx-subject-card').filter({ hasText: /ระบาดวิทยา/ }).first();
@@ -230,7 +230,7 @@ test.describe('connected study experience', () => {
       })
       : 0;
     expect(epidemiologyBox.y - wrapStripHeight).toBeLessThan(900);
-    await expect(page.locator('.vmx-tools-fab')).not.toBeVisible();
+    await expect(page.locator('.vmx-tools')).not.toBeVisible();
     await epidemiology.click();
 
     await expect(page.getByRole('tab', { name: 'ฝึกตามหัวข้อ' })).toHaveAttribute('aria-selected', 'true');
@@ -262,7 +262,7 @@ test.describe('connected study experience', () => {
     const timer = page.getByRole('switch', { name: /จับเวลา/ });
     if (await timer.getAttribute('aria-checked') === 'true') await timer.click();
     await expect(timer).toHaveAttribute('aria-checked', 'false');
-    await page.getByRole("button", { name: `เริ่มฝึก ${introCount} ข้อ →`, exact: true }).click();
+    await page.getByRole("button", { name: `เริ่มฝึก ${introCount} ข้อ`, exact: true }).click();
 
     let visualQuestions = 0;
     const wrongOptionByStem = [
@@ -333,7 +333,7 @@ test.describe('connected study experience', () => {
       await expect(liveScore).toHaveText(`✓ 0/${index + 1}`);
 
       if (index < introCount - 1) {
-        const next = page.getByRole('button', { name: 'ข้อถัดไป →', exact: true });
+        const next = page.getByRole('button', { name: 'ข้อถัดไป', exact: true });
         if (index === 0) await next.click();
         else await activateWithEnter(next);
       }
@@ -341,7 +341,7 @@ test.describe('connected study experience', () => {
 
     expect(visualQuestions).toBe(2);
     // Every answer is in and shown, so the last button shows the result.
-    await page.getByRole('button', { name: 'ดูผลลัพธ์ →', exact: true }).click();
+    await page.getByRole('button', { name: 'ดูผลลัพธ์', exact: true }).click();
     await expect(page.getByRole('region', { name: 'ผลชุดนี้' })).toBeVisible();
     // 5.282.0: the advice box is gone; the card names the topic and the misses are counted on their row.
     await expect(page.getByRole('region', { name: 'ผลชุดนี้' }).locator('.vmx-res-scope')).toContainText('Intro to Vet Epidemiology');
@@ -376,7 +376,7 @@ test.describe('connected study experience', () => {
     await expect(com5).toBeVisible({ timeout: 15_000 });
     await com5.click();
 
-    await expect(page.getByRole('heading', { level: 1, name: /เลือก.*หัวข้อ/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /COM V/ })).toBeVisible();
     const rabies = page.locator('.vmx-topic-card').filter({ hasText: /Rabies/ }).first();
     await expect(rabies).toBeVisible();
     await expect(rabies.getByRole('button', { name: 'สรุป', exact: true })).toBeVisible();
@@ -420,9 +420,9 @@ test.describe('connected study experience', () => {
     await expect(page.locator('.vmx-chip').first()).not.toHaveClass(/active/);
 
     await page.locator('.vmx-back-chip').first().click();
-    // Home's global clips entry: a feature-menu card on desktop, a quick-grid
-    // tile on a phone (2026-10-12), whichever this viewport draws.
-    const globalVideos = page.locator('.vmx-feature-card, .vmx-quick-tile').filter({ hasText: /เพลย์ลิสต์ YouTube|YouTube playlist/ }).filter({ visible: true }).first();
+    // Home's global clips entry: the menu's tile on desktop, the shortcuts'
+    // on a phone (2026-10-12), whichever this viewport draws.
+    const globalVideos = page.locator('.vmx-quick-tile').filter({ hasText: /เพลย์ลิสต์ YouTube|YouTube playlist/ }).filter({ visible: true }).first();
     await expect(globalVideos).toBeVisible();
     await globalVideos.click();
     await expect(page.locator('.vmx-chip').first()).toHaveClass(/active/);
@@ -436,7 +436,7 @@ test.describe('connected study experience', () => {
 
     // The upload smoke is deliberately local-only. Stub the optional public
     // case catalogue so a third-party CORS/network wobble cannot masquerade
-    // as a Cornerstone regression (especially in parallel WebKit runs).
+    // as a fault of the film reader (especially in parallel WebKit runs).
     await page.route(/\/rest\/v1\/imaging_cases(?:\?|$)/, async (route) => {
       const corsHeaders = {
         'access-control-allow-origin': '*',
@@ -456,7 +456,7 @@ test.describe('connected study experience', () => {
     });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
-    const practical = page.locator('.vmx-feature-card').filter({ hasText: /Imaging Practical/ }).first();
+    const practical = page.locator('.vmx-feature-menu .vmx-quick-tile').filter({ hasText: /Imaging Practical/ }).first();
     await expect(practical).toBeVisible({ timeout: 15_000 });
     await practical.click();
 
@@ -483,33 +483,24 @@ test.describe('connected study experience', () => {
         buffer: minimalDicomFixture(),
       },
     ]);
-    await expect(page.getByText(/2 × 2 pixels/).first()).toBeVisible({ timeout: 30_000 });
-    await expect(page.locator('.vmx-lab-shell canvas')).toHaveCount(2, { timeout: 30_000 });
-    await expect(page.locator('.vmx-lab-shell canvas').first()).toBeVisible();
+    const desk = page.getByRole('dialog', { name: /vetmock-e2e-a\.dcm/ });
+    await expect(desk.getByText('2 × 2 พิกเซล')).toBeVisible({ timeout: 30_000 });
+    await expect(desk.locator('canvas[data-ready]')).toHaveCount(2, { timeout: 30_000 });
     expect(
-      await visibleViewportEscapes(page, '.vmx-lab-shell'),
-      'the decoded Practical viewer must fit a 320px phone without silent clipping',
+      await visibleViewportEscapes(page, '.vmx-film-desk'),
+      'the DICOM light box must fit a 320px phone without silent clipping',
     ).toEqual([]);
 
-    await page.getByRole('button', { name: 'Keyboard shortcuts (?)' }).first().click();
-    await expect(page.getByRole('dialog', { name: /Keyboard shortcuts/ })).toBeVisible();
+    await desk.getByRole('button', { name: 'ข้อมูลในไฟล์' }).click();
+    const facts = page.getByRole('dialog', { name: 'ข้อมูลในไฟล์' });
+    await expect(facts.getByText('มีข้อมูลระบุตัวเจ้าของหรือสัตว์ 6 ช่อง')).toBeVisible();
     expect(
-      await visibleViewportEscapes(page, '.vmx-lab-shell'),
-      'the Practical shortcuts dialog must fit a 320px phone',
+      await visibleViewportEscapes(page, '.vmx-facts'),
+      'the list of what the file says must fit a 320px phone',
     ).toEqual([]);
-    await page.getByRole('button', { name: 'Close keyboard shortcuts' }).click();
-
-    await page.getByRole('button', { name: 'Info', exact: true }).first().click();
-    await expect(page.getByRole('dialog', { name: 'DICOM Tag Inspector' })).toBeVisible();
-    await expect(page.getByText('⚠️ 6 PII tag(s) present (un-anonymized)')).toBeVisible();
-    expect(
-      await visibleViewportEscapes(page, '.vmx-lab-shell'),
-      'the DICOM tag inspector must fit a 320px phone',
-    ).toEqual([]);
-    await page.getByRole('button', { name: 'Close DICOM Tag Inspector' }).click();
 
     const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Anonymize', exact: true }).first().click();
+    await facts.getByRole('button', { name: 'บันทึกสำเนาที่ลบแล้ว' }).click();
     const download = await downloadPromise;
     const downloadedPath = await download.path();
     const anonymized = dicomParser.parseDicom(new Uint8Array(await readFile(downloadedPath)));
@@ -523,9 +514,12 @@ test.describe('connected study experience', () => {
     ]) {
       expect((anonymized.string(tag) || '').trim(), `${tag} must be blank in the downloaded copy`).toBe('');
     }
+    await facts.getByRole('button', { name: 'ปิด', exact: true }).click();
+    await desk.getByRole('button', { name: 'ปิดฟิล์ม' }).click();
+    await expect(desk).toHaveCount(0);
     expect(pageErrors).toEqual([]);
 
-    await page.getByRole('button', { name: '← หน้าแรก' }).click();
+    await page.locator('.vmx-header').getByRole('button', { name: 'หน้าแรก', exact: true }).click();
     await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Practical Imaging Lab' })).toBeHidden();
   });

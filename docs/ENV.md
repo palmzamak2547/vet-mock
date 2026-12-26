@@ -9,7 +9,7 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 - **optional**: a feature turns off or a default applies.
 - Runtime: *browser build* is baked in by Vite at build time (a change needs a rebuild); *function* is read by a Vercel function per request; *edge function* by a Supabase function; *script*, *test* and *build* run on a machine or in CI.
 
-136 names, 12 required; 13 more are set by the platform.
+136 names, 12 required; 15 more are set by the platform.
 
 ## Supabase
 
@@ -36,15 +36,15 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 | Name | Need | Runtime | Read in | Without it / what it does |
 |---|---|---|---|---|
 | `VITE_LIBRARY_CDN_BASE` | optional | browser build | `src/lib/library.js` | Public CDN origin of R2 library files (absolute https, no trailing slash). Without it no CDN link is built and files open through signed links. A new host also needs connect-src in vercel.json and CORS on the bucket. |
-| `CLOUDFLARE_API_TOKEN` | required | function, script | `api/_lib/blob-token.js`, `api/_lib/open-ticket.js`, `api/_lib/r2.js` +7 | Cloudflare token (secret) for R2 temporary credentials; also keys library links and open tickets. Without it library files do not open. |
-| `R2_ACCOUNT_ID` | required | function, script | `api/_lib/r2.js`, `api/_lib/system-status.js`, `api/ai-transcribe.js` +5 | Cloudflare account id of the R2 buckets. Without it library files do not open. |
+| `CLOUDFLARE_API_TOKEN` | required | function, script | `api/_lib/blob-token.js`, `api/_lib/open-ticket.js`, `api/_lib/r2.js` +8 | Cloudflare token (secret) for R2 temporary credentials; also keys library links and open tickets. Without it library files do not open. |
+| `R2_ACCOUNT_ID` | required | function, script | `api/_lib/r2.js`, `api/_lib/system-status.js`, `api/ai-transcribe.js` +6 | Cloudflare account id of the R2 buckets. Without it library files do not open. |
 | `CF_ACCOUNT_ID` | optional | function | `api/_lib/r2.js`, `api/_lib/system-status.js`, `api/ai-transcribe.js` +1 | Same account id under an older name; read when R2_ACCOUNT_ID is unset. |
 | `R2_ACCESS_KEY_ID` | optional | function | `api/_lib/r2.js` | Permanent R2 key id; when set with R2_SECRET_ACCESS_KEY it is used instead of temporary credentials. |
 | `R2_SECRET_ACCESS_KEY` | optional | function | `api/_lib/r2.js` | Permanent R2 secret (secret). See R2_ACCESS_KEY_ID. |
 | `R2_BUCKET` | optional | function, script | `api/_lib/r2.js`, `scripts/evidence/pages.py`, `scripts/ingest-local-docs.mjs` +3 | Default bucket when a row names none; default vetmock-library. Scripts read it too. |
 | `LIBRARY_BLOB_SECRET` | optional | function | `api/_lib/blob-token.js`, `api/_lib/open-ticket.js` | Signs library links and open tickets when CLOUDFLARE_API_TOKEN is unset (secret). |
 | `LIBRARY_CDN_BASE` | optional | script | `scripts/upload-library-doc.mjs` | CDN origin scripts/upload-library-doc.mjs prints links under. Scripts only. |
-| `EVIDENCE_BASE` | required | function | `api/_lib/system-status.js`, `api/evidence-pass.js` | The slides.vetmock.com folder of answer-evidence images. Without it the slide under an answer shows its title only. |
+| `EVIDENCE_BASE` | required | function | `api/_lib/page-layers.js`, `api/_lib/system-status.js`, `api/evidence-pass.js` | The slides.vetmock.com folder of answer-evidence images. Without it the slide under an answer shows its title only. |
 
 ## External documents
 
@@ -144,7 +144,7 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 |---|---|---|---|---|
 | `VMX_EVIDENCE_DATA` | optional | script | `scripts/evidence/build.mjs`, `scripts/instructor-portraits.mjs` | Answer-evidence data root outside the checkout. Scripts only. |
 | `VMX_EVIDENCE_FLOOR_CNY` | optional | script | `scripts/evidence/build.mjs`, `scripts/evidence/pages.py` | DeepSeek balance the evidence build keeps; default 40. Scripts only. |
-| `VMX_EVIDENCE_FOLDER` | optional | script | `scripts/evidence/build.mjs`, `scripts/instructor-portraits.mjs` | Evidence image folder (the grant); default read from the data root. Scripts only. |
+| `VMX_EVIDENCE_FOLDER` | optional | script | `scripts/evidence/build.mjs`, `scripts/instructor-portraits.mjs`, `scripts/page-layers.py` | Evidence image folder (the grant); default read from the data root. Scripts only. |
 | `VMX_EVIDENCE_POINTER` | optional | script | `scripts/evidence/build.mjs` | Model that points at slide lines. Scripts only. |
 | `VMX_EVIDENCE_READER` | optional | script | `scripts/evidence/build.mjs` | Model that reads those lines without the key. Scripts only. |
 | `VMX_PROVENANCE_DATA` | optional | script | `scripts/provenance/build.mjs`, `scripts/provenance/crops.py` | Provenance data root outside the checkout. Scripts only. |
@@ -218,9 +218,11 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 |---|---|---|
 | `CI` | `playwright.config.js`, `research/playwright.config.js`, `scripts/check-ci-graphics.mjs` +4 | set by GitHub Actions; Playwright and a few scripts switch to CI mode |
 | `GITHUB_ACTIONS` | `scripts/test-annotation-db.mjs`, `scripts/test-chula-wall-db.mjs`, `scripts/test-failure-record-db.mjs` +6 | set by GitHub Actions; the SQL harnesses refuse native Postgres without it |
-| `GITHUB_REPOSITORY` | `scripts/ci-docs-only.mjs`, `scripts/e2e-shards.mjs` | set by GitHub Actions as owner/name; the CI scripts that ask the GitHub API name the repository with it |
+| `GITHUB_REPOSITORY` | `scripts/ci-docs-only.mjs`, `scripts/e2e-shards.mjs`, `scripts/screens-post.mjs` | set by GitHub Actions as owner/name; the CI scripts that ask the GitHub API name the repository with it |
+| `GH_TOKEN` | `scripts/screens-post.mjs` | the workflow run's own token, for gh; scripts/screens-post.mjs pushes the pictures with it |
 | `GITHUB_RUN_ID` | `scripts/ci-bundle.mjs` | set by GitHub Actions; scripts/ci-bundle.mjs downloads the bundle of the run it is in |
 | `GITHUB_STEP_SUMMARY` | `scripts/e2e-durations.mjs`, `scripts/e2e-unsteady.mjs`, `scripts/perf-budget.mjs` +1 | set by GitHub Actions; perf and e2e duration reports append to it |
+| `HTTPS_PROXY` | `scripts/live-check.mjs` | set on a machine behind a proxy; scripts/live-check.mjs gives it to the browser |
 | `NODE_ENV` | `api/_lib/rate-limit.js` | set by Node tooling and Vercel; production makes the rate limiter require Upstash |
 | `NODE_OPTIONS` | `scripts/unit-clock-windows.mjs` | read by Node itself; test:unit:clock keeps what is set and adds the preload that moves the clock |
 | `PATH` | `scripts/video-asr.py` | the system search path; scripts/video-asr.py adds its CUDA folder |

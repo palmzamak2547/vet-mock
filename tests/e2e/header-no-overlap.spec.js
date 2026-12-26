@@ -1,5 +1,6 @@
 import { test, expect, PINNED_NOW } from './fixtures.js';
 import { studiedQuestions } from './lib/routes.js';
+import { connectedOnly } from './lib/connected.js';
 
 // The header never draws one control over another, at any width from 320 to 1440, for a signed-in
 // student with every chip the header can show (a streak, saved questions, a five-digit XP total and a
@@ -10,6 +11,7 @@ import { studiedQuestions } from './lib/routes.js';
 // every request to the database host answered here, any other *.supabase.co host refused. Nothing real
 // is called. Runs against the connected bundle (it needs the database settings); the plain bundle has
 // no accounts and skips it, as student-profile.spec.js does.
+connectedOnly();
 test.use({ serviceWorkers: 'block' });
 
 const HOST = 'mpovsdzdggvksmeehqfj.supabase.co';
@@ -118,8 +120,7 @@ for (const chips of [true, false]) {
     const state = await modeled(page, context, { chips });
     await page.goto('/');
     await expect(page.locator('.vmx-header')).toBeVisible();
-    for (let i = 0; i < 30 && state.db === 0; i++) await page.waitForTimeout(100);
-    test.skip(state.db === 0, 'Built bundle has no Supabase configuration; accounts need it');
+    await expect.poll(() => state.db, { message: 'the bundle asks the database', timeout: 10_000 }).toBeGreaterThan(0);
     await expect(page.locator('.vmx-usermenu-trigger')).toBeVisible();
     if (chips) {
       await expect(page.locator('.vmx-streak')).toBeVisible();
@@ -136,3 +137,28 @@ for (const chips of [true, false]) {
     }
   });
 }
+
+// After the term's last paper the pill reads "ไม่แยกช่วงสอบ". Beside a saved question it ended in "…" on
+// every screen of a phone, 390 px included (23 Dec 2026).
+test.describe('between two terms', () => {
+  test.use({ pinCalendar: false });
+  test('the exam period pill is read whole from 360 px up, and never shows a lone cut letter', async ({ page, context }) => {
+    await page.clock.setFixedTime('2026-12-23T10:00:00+07:00');
+    await page.setViewportSize({ width: 390, height: 664 });
+    const state = await modeled(page, context, { chips: true });
+    await page.goto('/');
+    await expect(page.locator('.vmx-header')).toBeVisible();
+    await expect.poll(() => state.db, { message: 'the bundle asks the database', timeout: 10_000 }).toBeGreaterThan(0);
+    await expect(page.locator('.vmx-saved-btn')).toBeVisible();
+    await expect(page.locator('.vmx-usermenu-trigger')).toBeVisible();
+    for (const width of [320, 360, 375, 390, 402, 430, 600]) {
+      await page.setViewportSize({ width, height: 664 });
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const labels = await page.locator('.vmx-context-label').evaluateAll((els) => els
+        .filter((el) => el.checkVisibility() && el.clientWidth > 0)
+        .map((el) => ({ text: el.textContent, cut: el.scrollWidth - el.clientWidth })));
+      expect(labels.filter((l) => l.cut > 0), `at ${width} px`).toEqual([]);
+      expect(labels.length, `labels at ${width} px`).toBe(width < 341 ? 0 : 1);
+    }
+  });
+});

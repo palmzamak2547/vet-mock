@@ -98,7 +98,7 @@ test('the way back to the contents follows the reading once a frame, and leaves 
   const sheet = src.slice(src.indexOf('function TocSheet('), src.indexOf('function ReadMark('));
   assert.match(sheet, /const dialogRef = useModalFocus\(\{ onClose, initialFocusRef: activeRef \}\)/, "the pill's sheet holds focus, from the entry being read");
   assert.match(article, /onClick=\{\(\) => setSheetOpen\(true\)\}/, 'the pill opens the sheet');
-  assert.match(article, /\{hasToc && \(sheetOpen \|\| \(tocAway && !endNear\)\) && \(/, 'the pill stays while its sheet is open, to take focus back');
+  assert.match(article, /\{hasToc && \(sheetOpen \|\| \(tocAway && !endNear && !readingOn\)\) && \(/, 'the pill stays while its sheet is open, to take focus back, and steps aside while the reader goes on');
   assert.match(article, /motionIsReduced\(\) \? 'auto' : 'smooth'/, 'no smooth scroll under reduced motion');
   const css = readFileSync(new URL('../../src/styles.css', import.meta.url), 'utf8');
   assert.match(css, /@media print \{\s*\.vmx-wiki-toc-return \{ display: none !important; \}/);

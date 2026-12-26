@@ -280,6 +280,11 @@ export const QB_VCA_REVIEWED = [
     ],
     "answer": 1,
     "explain": "Spherocyte เกิดจากเม็ดเลือดแดงสูญเสียเยื่อหุ้มบางส่วนหลังถูก macrophage กัดกิน จึงกลมแน่นและมี central pallor ลดลง การพบจำนวนมากสนับสนุน IMHA ในสุนัข แต่ต้องแปลผลร่วมกับข้อมูลอื่น",
+    "explainImage": "/figures/questions/q985.webp",
+    "explainImageAlt": "สเมียร์เลือดสุนัขที่เป็น IMHA เม็ดเลือดแดงหลายเม็ดกลม เล็ก ติดสีเข้มทึบทั้งเม็ด ปนกับเม็ดที่ยังเห็นวงซีดตรงกลาง",
+    "explainImageCaption": "สเมียร์เลือดสุนัข IMHA เม็ดเล็กสีเข้มที่ไม่มีวงซีดตรงกลางคือ Spherocyte เทียบกับเม็ดที่ยังมีวงซีด",
+    "explainImageCredit": "Yuki & Naitoh 2019, Veterinary Sciences (CC BY 4.0) ตัดเฉพาะส่วนจากภาพที่ 1",
+    "explainImageSourceUrl": "https://doi.org/10.3390/vetsci6020055",
     "source": "แบบฝึกปรับจาก Hematology (VCA58-68).pdf หน้า 4 ข้อ 4",
     "verified": "Cornell eClinpath: RBC shape changes, Spherocytes; https://eclinpath.com/hematology/morphologic-features/red-blood-cells/poikilocytosis/",
     "sourceDocument": {
@@ -1143,6 +1148,10 @@ export const QB_VCA_REVIEWED = [
     ],
     "answer": 3,
     "explain": "รอยโรค T3-L3 ทำให้ขาหลังมีลักษณะ upper motor neuron โดย reflex อาจปกติหรือเพิ่มขึ้น ขณะที่ขาหน้าปกติ ต่างจาก L4-S3 ที่อาจลด spinal reflex ของขาหลัง",
+    "explainImage": "/figures/questions/q890.webp",
+    "explainImageAlt": "โครงกระดูกสุนัขสี่ตัวแยกตามช่วงไขสันหลัง: C1-C5 เป็น UMN ทั้งขาหน้าและขาหลัง, C6-T2 ขาหน้าเป็น LMN ขาหลังเป็น UMN, T3-L3 ขาหน้าปกติ ขาหลังเป็น UMN, L4-S3 ขาหน้าปกติ ขาหลังเป็น LMN",
+    "explainImageCaption": "สีฟ้าคือขาที่พบ UMN signs สีแดงคือขาที่พบ LMN signs สีกระดูกคือขาที่ปกติ",
+    "explainImageCredit": "โครงกระดูก: Heiko Stark, FSU Jena, DogModel (MIT)",
     "source": "แบบฝึกปรับจาก Neurology (VCA58-68).pdf หน้า 5 ข้อ 1",
     "verified": "Neuro VCA 2569, หน้า 8; https://drive.google.com/file/d/1-S6opkPr9p4_L58G1jUFx-UymU8nZOh8/view",
     "sourceDocument": {
@@ -1916,7 +1925,7 @@ export const QB_VCA_REVIEWED = [
       "vca",
       "poultry"
     ],
-    "q": "ไก่อายุ 2 ปี มีไข้ ซีด ถ่ ายเหลวสีเขียว ตรวจเจอปรสิตในเม็ดเลือดแดง มีลักษณะหลายแบบ ได้แก่ วงแหวนหรือเป็นก้อนกลมขนาดเล็กรวมกลุ่มกันแน่นใน cytoplasm ไก่ติดปรสิตชนิดใด",
+    "q": "ไก่อายุ 2 ปี มีไข้ ซีด ถ่ายเหลวสีเขียว ตรวจเจอปรสิตในเม็ดเลือดแดง มีลักษณะหลายแบบ ได้แก่ วงแหวนหรือเป็นก้อนกลมขนาดเล็กรวมกลุ่มกันแน่นใน cytoplasm ไก่ติดปรสิตชนิดใด",
     "options": [
       "Leucocytozoon caulleryi",
       "Haemoproteus columbae",
@@ -2034,7 +2043,7 @@ export const QB_VCA_REVIEWED = [
       "vca",
       "poultry"
     ],
-    "q": "เป็ดเนื้ออายุ 2 สัปดาห์ ล้มกลิ ง หงายท้อง หัวสั่น ชัก และตายหลังแสดงอาการประมาณ 1-2 วัน อัตราการตาย 40% ผ่าซากพบ air sacculitis, pericarditis, perihepatitis และ meningitis เชื อจุลชีพใดเป็นสาเหตุปัญหาของฟาร์มนี",
+    "q": "เป็ดเนื้ออายุ 2 สัปดาห์ ล้มกลิ้ง หงายท้อง หัวสั่น ชัก และตายหลังแสดงอาการประมาณ 1-2 วัน อัตราการตาย 40% ผ่าซากพบ air sacculitis, pericarditis, perihepatitis และ meningitis เชื้อจุลชีพใดเป็นสาเหตุปัญหาของฟาร์มนี",
     "options": [
       "Escherichia coli",
       "Clostridium perfringens",
@@ -2415,7 +2424,7 @@ export const QB_VCA_REVIEWED = [
       "vca",
       "poultry"
     ],
-    "q": "เป็ด 3 สัปดาห์ หลอดอาหารมีการอักเสบแบบมีจุดเลือดออก มีแผลหลุม มี diphtheritic membrane ลำไส้เล็กมีการอักเสบแบบมีจุดเลือดออก มี button ulcer เกิดจากเชื ออะไร",
+    "q": "เป็ด 3 สัปดาห์ หลอดอาหารมีการอักเสบแบบมีจุดเลือดออก มีแผลหลุม มี diphtheritic membrane ลำไส้เล็กมีการอักเสบแบบมีจุดเลือดออก มี button ulcer เกิดจากเชื้ออะไร",
     "options": [
       "Duck viral enteritis",
       "Fowl pox",
@@ -2482,7 +2491,7 @@ export const QB_VCA_REVIEWED = [
       "vca",
       "poultry"
     ],
-    "q": "ฝูงเป็ดไข่อายุ 12 เดือน เลี้ยงปล่อยทุ่งนา มีอาการผอม ผลผ่าชันสูตรซากพบก้อนนูนหลายขนาด ที่หัวใจ ตับ ม้าม ไต ปอด และไขสันหลัง เมื่อผ่าก้อนพบเป็นหนองปนเศษเนื้อตาย ย้อม Ziehl-Neelsen stain ให้ผล positive ฝูงเป็ดน่าจะติดเชื อใด",
+    "q": "ฝูงเป็ดไข่อายุ 12 เดือน เลี้ยงปล่อยทุ่งนา มีอาการผอม ผลผ่าชันสูตรซากพบก้อนนูนหลายขนาด ที่หัวใจ ตับ ม้าม ไต ปอด และไขสันหลัง เมื่อผ่าก้อนพบเป็นหนองปนเศษเนื้อตาย ย้อม Ziehl-Neelsen stain ให้ผล positive ฝูงเป็ดน่าจะติดเชื้อใด",
     "options": [
       "Pasteurella multocida",
       "Aspergillus fumigatus",
@@ -2788,7 +2797,7 @@ export const QB_VCA_REVIEWED = [
       "vca",
       "poultry"
     ],
-    "q": "ฟาร์มไก่ฟาร์มหนึ่ง พบไก่มีอาการซึม จาม อัตราไข่ต่อวันลดลง 50% ไข่มีเปลือกสีขาว เปลือกนิ่ม ผิวขรุขระ ไข่เบี ยวผิดรูป พบ watery albumin ในไข่ดังกล่าว เชื อดังกล่าวเป็นเชื อใด",
+    "q": "ฟาร์มไก่ฟาร์มหนึ่ง พบไก่มีอาการซึม จาม อัตราไข่ต่อวันลดลง 50% ไข่มีเปลือกสีขาว เปลือกนิ่ม ผิวขรุขระ ไข่เบี้ยวผิดรูป พบ watery albumin ในไข่ดังกล่าว เชื้อดังกล่าวเป็นเชื้อใด",
     "options": [
       "Avian encephalomyelitis",
       "Newcastle disease",

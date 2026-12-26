@@ -27,12 +27,15 @@ import { resolve, join, sep } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const BASELINE_PATH = resolve(ROOT, 'docs/css-token-baseline.json');
-const STYLESHEETS = ['src/styles.css', 'src/styles-landing.css', 'src/styles-wiki.css', 'src/styles-connect.css', 'src/styles-gate.css', 'src/themes/christmas/tokens.css', 'src/themes/christmas/surfaces.css'];
+const STYLESHEETS = ['src/styles.css', 'src/styles-landing.css', 'src/styles-wiki.css', 'src/styles-wiki-article.css', 'src/styles-wiki-shelves.css', 'src/styles-conflict.css', 'src/styles-connect.css', 'src/styles-pages.css', 'src/styles-photo.css', 'src/styles-profile.css', 'src/styles-gate.css', 'src/themes/christmas/tokens.css', 'src/themes/christmas/surfaces.css'];
 
 // The glass overlay supplies tokens and is also checked for bad references.
 const TOKEN_DEFINITIONS = [
   ...STYLESHEETS, 'src/styles-glass-shell.css', 'src/styles-glass.css', 'src/styles-bench.css',
-  'src/styles-heatmap.css', 'src/styles-summary.css', 'src/styles-wrap.css',
+  'src/styles-heatmap.css', 'src/styles-summary.css', 'src/styles-wrap.css', 'src/styles-pdf-ink.css',
+  'src/styles-scope.css', 'src/styles-note-list.css', 'src/styles-wiki-map.css', 'src/styles-charts.css', 'src/styles-vetcalc.css', 'src/styles-contribute.css', 'src/styles-panic.css',
+  'src/styles-film.css', 'src/styles-film-desk.css', 'src/styles-topic.css', 'src/styles-atlas.css',
+  'src/styles-drills.css', 'src/styles-pictures.css',
 ];
 
 function definedTokens() {
@@ -75,6 +78,16 @@ for (const file of sourceFiles(resolve(ROOT, 'src'))) {
   }
 }
 
+// The big sheets themselves: a token that no sheet defines and no component sets inline ('--exam-color') is a
+// declaration the browser drops. `border-radius: var(--r-full)` gave the word "ผิด" four square corners that way.
+const setInline = new Set(sourceFiles(resolve(ROOT, 'src')).filter((f) => !f.endsWith('.css'))
+  .flatMap((f) => [...fs.readFileSync(f, 'utf8').matchAll(/['"`](--[a-z0-9-]+)['"`]/gi)].map((m) => m[1])));
+const dropped = STYLESHEETS.flatMap((f) => {
+  const css = fs.readFileSync(join(ROOT, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+  return [...css.matchAll(/var\(\s*(--[a-z0-9-]+)\s*\)/gi)].filter((m) => !defined.has(m[1]) && !setInline.has(m[1]))
+    .map((m) => `${m[1]} is used WITHOUT a fallback and nothing sets it (${f}:${css.slice(0, m.index).split('\n').length})`);
+});
+
 const baseline = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
 const known = new Set(baseline.undefinedTokens || []);
 
@@ -87,7 +100,7 @@ if (process.argv.includes('--write')) {
   process.exit(0);
 }
 
-const failures = [];
+const failures = [...dropped];
 // A token with no fallback anywhere is a live bug, baselined or not: the
 // declaration is simply dropped.
 for (const [token, rec] of found) {

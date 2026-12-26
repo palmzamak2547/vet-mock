@@ -700,7 +700,7 @@ export const VIDEO_META = {
     "subject": "cliapprum",
     "date": "11 Mar 69",
     "durationMin": 95,
-    "instructor": "Aj. (ไม่ระบุชื่อใน transcript — instructor หญิง สอนปีละครั้ง, กล่าวถึงทีม อ.สมิต อ.พล อ.แนน อ.อร อ.มน พี่มด พี่ลี่)",
+    "instructor": "ไม่ได้บอกชื่ออาจารย์ในคลิป",
     "examFormat": "MCQ — Final scope"
   },
   'KAbtQmSMgQo': {

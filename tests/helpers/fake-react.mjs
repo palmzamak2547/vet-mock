@@ -13,11 +13,16 @@
 // what a component shows and what a handler does with its props.
 // ============================================================
 
-import { build } from 'esbuild';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+// Research's job installs that site's packages only: with none at the root, the bundler is the one of the
+// site whose tests run (npm test runs in its folder).
+const { build } = await import('esbuild')
+  .catch(() => import(pathToFileURL(createRequire(join(process.cwd(), 'package.json')).resolve('esbuild')).href));
 
 export const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -97,6 +102,10 @@ export function mount(Comp, props = {}) {
     current = inst;
     try { inst.tree = Comp(inst.props); } finally { current = null; }
     inst.renders++;
+    // React paints, and takes taps, between a render and its effects (beforeEffects below).
+    const tap = inst.beforeEffects;
+    inst.beforeEffects = null;
+    tap?.(inst.tree);
     for (const { i, fn, deps } of inst.queue) {
       inst.effects[i]?.cleanup?.();
       const cleanup = fn();
@@ -110,7 +119,7 @@ export function mount(Comp, props = {}) {
     return inst.tree;
   };
   inst.flush = () => { if (inst.dirty && !inst.dead) inst.render(); return inst.tree; };
-  inst.update = (next) => { inst.props = { ...inst.props, ...next }; return inst.render(); };
+  inst.update = (next, { beforeEffects = null } = {}) => { inst.props = { ...inst.props, ...next }; inst.beforeEffects = beforeEffects; return inst.render(); };
   inst.unmount = () => {
     for (const e of inst.effects) e?.cleanup?.();
     inst.dead = true;
@@ -190,7 +199,7 @@ export async function loadModule(entry, { stubs: given = [] } = {}) {
       // React's internals, which the fake does not have.
       b.onResolve({ filter: /^react-dom$/ }, () => ({ path: 'react-dom', namespace: 'fake-react-dom' }));
       b.onLoad({ filter: /.*/, namespace: 'fake-react-dom' }, () => ({
-        contents: 'export const createPortal = (children) => children; export default { createPortal };',
+        contents: 'export const createPortal = (children) => children; export const flushSync = (fn) => fn(); export default { createPortal, flushSync };',
         loader: 'js',
       }));
       b.onLoad({ filter: /.*/, namespace: 'fake-react' }, (args) => ({

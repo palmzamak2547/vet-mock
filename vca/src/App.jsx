@@ -11,6 +11,7 @@ import { AccountSheets, ChulaWall, prefetchSignIn, startAccount, startWall, useW
 import { initMotion, pageReady } from './lib/motion.js';
 import { isRestoring } from './lib/scroll.js';
 import { useActiveSession, useStorageRefused } from './lib/hooks.js';
+import { reloadLost } from '@vetmock/lib/family/lost-file.js';
 
 const LOADERS = {
   practice: () => import('./pages/Practice.jsx'),
@@ -39,26 +40,16 @@ function Loading() {
   return <div className="page-loading" role="status"><span className="spinner" aria-hidden="true" />กำลังเปิด…</div>;
 }
 
-const RELOADED = 'vca:chunk-reload';
-
 /**
  * A page that cannot load or throws while drawing. A tab left open across a deploy asks for the
- * old build's chunks, which no longer exist: one reload fetches the new build (once per session,
- * so a real outage cannot loop). Anything else shows a card with a way out, instead of a blank
- * screen with the whole app unmounted.
+ * old build's chunks, which no longer exist: one reload fetches the new build (at most once a minute,
+ * so a real outage cannot loop: src/lib/family/lost-file.js). Anything else shows a card with a way
+ * out, instead of a blank screen with the whole app unmounted.
  */
 class PageBoundary extends Component {
   constructor(props) { super(props); this.state = { failed: false }; }
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(error) {
-    const stale = /dynamically imported module|Importing a module script failed|Failed to fetch|error loading dynamically/i.test(String(error?.message || error));
-    let tried = false;
-    try { tried = sessionStorage.getItem(RELOADED) === '1'; } catch { /* storage off: no reload */ tried = true; }
-    if (stale && !tried && navigator.onLine !== false) {
-      try { sessionStorage.setItem(RELOADED, '1'); } catch { /* ignore */ }
-      window.location.reload();
-    }
-  }
+  componentDidCatch(error) { reloadLost(error); }
   componentDidUpdate(prev) { if (prev.resetKey !== this.props.resetKey && this.state.failed) this.setState({ failed: false }); }
   render() {
     if (!this.state.failed) return this.props.children;
@@ -79,9 +70,6 @@ class PageBoundary extends Component {
 function Mounted({ path, children }) {
   useLayoutEffect(() => {
     pageReady();
-    // A page drew: a later stale chunk may reload once again (cleared only after a success, so a
-    // chunk that is broken in the new build too cannot reload forever).
-    try { sessionStorage.removeItem(RELOADED); } catch { /* ignore */ }
   }, [path]);
   return children;
 }

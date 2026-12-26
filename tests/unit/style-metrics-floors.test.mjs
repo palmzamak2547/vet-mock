@@ -34,7 +34,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const CSS = read('../../src/styles.css') + '\n' + read('../../src/styles-vetcalc.css');
+const CSS = read('../../src/styles.css') + '\n' + read('../../src/styles-vetcalc.css') + '\n' + read('../../src/styles-topic.css');
 const XP_CHIP = read('../../src/components/XpChip.jsx');
 
 // ── Stylesheet parsing ────────────────────────────────────────────────
@@ -157,6 +157,7 @@ function rgb(value, tokens) {
   if ((m = v.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)$/))) {
     return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]];
   }
+  if ((m = v.match(/^color-mix\(in srgb, (#[0-9a-f]{3,6}) ([\d.]+)%, transparent\)$/i))) return [...rgb(m[1], tokens).slice(0, 3), +m[2] / 100];
   return assert.fail(`cannot read the colour ${value}`);
 }
 
@@ -326,22 +327,23 @@ test('the cascade model reads the stylesheet it is testing', () => {
 
 // ── UI-03: Thai heading metrics ───────────────────────────────────────
 
-test('the hero h1 keeps Thai heading metrics (line-height >= 1.2, letter-spacing 0) at every width', () => {
+test('the hero h1 keeps Thai heading metrics (line-height >= 1.4, letter-spacing 0) at every width', () => {
   const h1 = chain('div', 'div.vmx-hero', 'h1');
   for (const env of [PHONE, DESKTOP]) {
-    const lh = computed(h1, 'line-height', env);
+    const lh = resolveVars(computed(h1, 'line-height', env));
     const ls = computed(h1, 'letter-spacing', env);
-    assert.ok(Number(lh) >= 1.2, `.vmx-hero h1 line-height ${lh} at ${env.width}px; the stacked marks of a wrapped Thai line need 1.2`);
+    assert.ok(Number(lh) >= 1.4, `.vmx-hero h1 line-height ${lh} at ${env.width}px; the stacked marks of a wrapped Thai line need 1.4`);
     assert.ok(ls === null || ls === '0' || ls === 'normal', `.vmx-hero h1 letter-spacing ${ls} at ${env.width}px; negative tracking squeezes Thai tone marks together`);
   }
 });
 
 test('a wrapped subject-card title on a phone leaves room between a below-vowel and the next line\'s tone mark', () => {
   // 16px at 1.2 is 3.2px of leading: the sara u under สุข touched the mai
-  // tho over เนื้อ. 1.35 gives 5.6px.
+  // tho over เนื้อ. 1.35 gave 5.6px; since 5.350.0 every
+  // heading has one line height, --lh-heading.
   const title = chain('div', 'div.vmx-subject-grid', 'button.vmx-subject-card', 'div.title');
-  const lh = computed(title, 'line-height', PHONE);
-  assert.ok(Number(lh) >= 1.35, `.vmx-subject-card .title line-height ${lh} at 390px`);
+  const lh = resolveVars(computed(title, 'line-height', PHONE));
+  assert.ok(Number(lh) >= 1.4, `.vmx-subject-card .title line-height ${lh} at 390px`);
   assert.equal(computed(title, 'font-size', PHONE), '16px', 'the phone title size moved; re-check the leading against it');
 });
 
@@ -451,11 +453,11 @@ function inlineStyle(src, marker) {
 }
 
 test('the XP chip total clears 4.5:1 in both themes', () => {
-  const chip = inlineStyle(XP_CHIP, 'className={`vmx-xp-chip${');
+  const chip = chain('header.vmx-header', 'div.vmx-header-right', 'button.vmx-xp-chip');
   const total = inlineStyle(XP_CHIP, 'className="vmx-xp-chip-total"');
   const opacity = Number((total.match(/\bopacity:\s*([\d.]+)/) || [null, 1])[1]);
-  const color = chip.match(/\bcolor:\s*'([^']+)'/)[1];
-  const fill = chip.match(/\bbackground:\s*'([^']+)'/)[1];
+  const color = computed(chip, 'color', DESKTOP);
+  const fill = computed(chip, 'background', DESKTOP);
   // The chip sits in the header, on the page or on a surface card.
   for (const [theme, tokens] of Object.entries(THEMES)) {
     for (const page of ['var(--clr-bg)', 'var(--clr-surface)']) {
@@ -533,13 +535,12 @@ test('UI-02: the wrap-up and countdown labels are Sarabun, untracked and not upp
   for (const [name, node] of Object.entries(EXAM_WEEK_LABELS)) assertThaiLabel(name, node);
 });
 
-test('UI-02: the wrap-up pills keep their dates aligned with tabular digits, and the countdown digits stay mono', () => {
+test('UI-02: the wrap-up pills keep their dates aligned with tabular digits, and the countdown digits are Sarabun', () => {
   const pill = EXAM_WEEK_LABELS['wrap-up pill'];
   for (const env of [PHONE, DESKTOP]) {
     assert.equal(computed(pill, 'font-variant-numeric', env), 'tabular-nums');
-    // The digits of the clock are digits only: they keep the mono face.
     const digits = chain(...COUNTDOWN_LEAD, 'span.vmx-countdown-clock', 'b');
-    assert.match(resolveVars(computed(digits, 'font-family', env)), /JetBrains Mono/);
+    assert.match(resolveVars(computed(digits, 'font-family', env)), /^'?"?Sarabun/);
   }
 });
 
@@ -561,16 +562,14 @@ const THAI_LABELS = {
   'lecturer format chip': chain('div.vmx-lect-list', 'article.vmx-lect', 'header.vmx-lect-head', 'span.vmx-lect-chip'),
   'deck count under a cover': chain('div.vmx-lect-list', 'article.vmx-lect', 'div.vmx-lect-strip', 'div.vmx-lect-cover', 'div.vmx-lect-cover-foot', 'span.c'),
   'chip': chain('div.vmx-chip-row', 'button.vmx-chip'),
-  'Home plan kicker': chain('section', 'span.vmx-next-actions-kicker'),
-  'Home next-action kicker': chain('section', 'span.vmx-next-action-kicker'),
   'Home next-exam label': chain('section', 'span.vmx-next-exam-label'),
   'footer heading': chain('footer.vmx-footer', 'nav.vmx-footer-col', 'h2'),
-  'past-paper share on a topic card': chain('div.vmx-topic-grid', 'article.vmx-topic-card', 'button.vmx-topic-main', 'span.vmx-topic-past'),
+  'key above the topic cards': chain('div.vmx-topic-list', 'div.vmx-topic-key', 'span.vmx-key'),
   'sidebar heading': chain('aside.vmx-sidebar', 'nav.vmx-sidebar-nav', 'p.vmx-sidebar-heading'),
   'coach key': chain('div', 'span.vmx-coach-k'),
   'spaced-repetition interval': chain('div', 'button.vmx-sr-btn', 'div.sub'),
   'fill-in label': chain('div.vmx-question-card', 'label.vmx-fill-label'),
-  'calculator field label': chain('div', 'label.vmx-vetcalc-field-label'),
+  'calculator field label': chain('div.vmx-calc-field', 'label'),
   // The วิธีใช้ guide's text controls and the hint's link (night-b block).
   'guide back': chain('div', 'button.vmx-guide-back'),
   'guide go': chain('div', 'button.vmx-guide-go'),
@@ -581,8 +580,6 @@ const THAI_LABELS = {
   'lesson contents head': chain('div', 'p.vmx-lesson__tochead'),
   'lesson checks head': chain('div', 'p.vmx-lesson__checkshead'),
   'night rank label': chain('div', 'div.vmx-night-rank-label'),
-  'streak milestone': chain('div', 'span.vmx-streak-milestone'),
-  'streak milestone badge': chain('div', 'div.vmx-streak-milestone-badge'),
   // Tags are codes until they are Thai: #อิงแนวข้อสอบ on Review.
   'tag pill': chain('div', 'span.vmx-tag-pill'),
 };

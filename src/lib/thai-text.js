@@ -56,3 +56,6 @@ export function truncateThai(str, max, ellipsis = '…') {
   if (cut === 0) return s.slice(0, max) + ellipsis;
   return s.slice(0, cut) + ellipsis;
 }
+
+/** The topic as the card prints it: a "คาบ 3, " session prefix is dropped, and the topic screen's emoji. */
+export const topicChipText = (label) => String(label ?? '').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '').replace(/^คาบ\s*\d+(-\d+)?\s*,\s*/, '');

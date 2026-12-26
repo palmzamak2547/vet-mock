@@ -74,7 +74,7 @@ async function probe({ k, raw, r }) {
     await page.goto(base + r, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.waitForTimeout(2500);
     const state = await page.evaluate(() => ({
-      boundary: /หน้านี้ขัดข้อง/.test(document.body.innerText),
+      boundary: /หน้านี้(ขัดข้อง|ยังมาไม่ครบ)/.test(document.body.innerText),
       main: (document.querySelector('#main')?.innerText || '').trim().length,
     }));
     return { errors, ...state };

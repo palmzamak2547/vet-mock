@@ -27,10 +27,6 @@ export async function openHome(page) {
     .getByRole('button', { name: 'หน้าแรก', exact: true });
   await expect(start.or(year).or(phase).or(home(page)).or(homeNav).first()).toBeVisible({ timeout });
   if (await start.isVisible()) {
-    const welcome = page.getByRole('region', { name: 'ข้อความต้อนรับเทศกาลคริสต์มาส' });
-    if (await welcome.isVisible()) {
-      await welcome.getByRole('button', { name: 'ปิดข้อความต้อนรับ' }).click({ timeout });
-    }
     await start.click({ timeout });
     await expect(year.or(home(page)).first()).toBeVisible({ timeout });
   }
@@ -89,7 +85,7 @@ export async function completePractice(page) {
   await start.click({ timeout });
   await expect(page.locator('.vmx-question-card')).toBeVisible({ timeout });
   await answer(page);
-  await page.getByRole('button', { name: 'ดูผลลัพธ์ →', exact: true }).click({ timeout });
+  await page.getByRole('button', { name: 'ดูผลลัพธ์', exact: true }).click({ timeout });
   await expect(results(page)).toBeVisible({ timeout });
 }
 

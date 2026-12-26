@@ -350,12 +350,12 @@ async function runCombo(browser, combo, studied) {
         await s.page.waitForTimeout(500);
         await record(s, combo, 'practice answered');
         if (await tryStep('results', async () => {
-          await s.page.getByRole('button', { name: 'ข้อถัดไป →', exact: true }).click({ timeout: 8_000 });
+          await s.page.getByRole('button', { name: 'ข้อถัดไป', exact: true }).click({ timeout: 8_000 });
           await answerCurrent(s.page);
           await s.page.waitForTimeout(300);
-          const done = s.page.getByRole('button', { name: /ดูผลลัพธ์ →|ส่งข้อสอบ ✓/ }).first();
+          const done = s.page.getByRole('button', { name: /ดูผลลัพธ์|ส่งข้อสอบ/ }).first();
           await done.click({ timeout: 8_000 });
-          const confirm = s.page.getByRole('button', { name: 'ส่งข้อสอบ', exact: true });
+          const confirm = s.page.getByRole('dialog').getByRole('button', { name: 'ส่งข้อสอบ', exact: true });
           if (await confirm.isVisible({ timeout: 1_500 }).catch(() => false)) await confirm.click();
           await s.page.getByText(/คะแนนตรวจอัตโนมัติ|ฝึกข้อเขียนเสร็จแล้ว|Auto-graded Score/).first().waitFor({ timeout: 20_000 });
         })) await record(s, combo, 'practice results');

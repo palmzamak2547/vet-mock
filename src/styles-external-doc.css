@@ -90,7 +90,7 @@
 }
 .vmx-extdoc-provider {
   font-size: 14px;
-  font-family: var(--vmx-mono);
+  font-family: var(--vmx-sans);
   color: var(--clr-ocean-text);
   background: var(--clr-surface-2);
   border: 1px solid var(--clr-border);

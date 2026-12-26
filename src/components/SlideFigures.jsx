@@ -18,8 +18,20 @@
 // width and height, so its place is kept before the file arrives and a long
 // note no longer jumps as its figures come in.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { importFresh } from '../lib/chunk-error.js';
+import { lazyWithRetry } from '../lib/lazy-retry.js';
+import { useBackCloses } from '../hooks/useBackCloses.js';
+import { useShownLang } from '../lib/ui-lang.js';
+import OptionalFeature from './OptionalFeature.jsx';
+
+const PictureRoom = lazyWithRetry(() => import('./PictureRoom.jsx'));
+
+// The names of the histology pictures (src/data/tissues.js), asked for once a section shows one of them. Without them
+// a figure is what it was before: a picture that opens, with nothing written under it.
+let _names = null;
+const HISTOLOGY = '/figures/vet-histo/';
+const loadNames = () => importFresh(() => import('../lib/tissues.js')).then((m) => { _names = m; return m; });
 
 // Both modules, once they are in memory: a section opened after that reads
 // them in its first render, so its figures are there from the first paint.
@@ -82,32 +94,57 @@ export default function SlideFigures({ sectionId, source = '' }) {
   }, [sectionId, data]);
 
   const slides = data && sectionId ? data.slidesFor(sectionId) : null;
-  if (!slides || slides.length === 0) return null;
+  const [names, setNames] = useState(_names);
+  const histology = Boolean(slides?.[0]?.startsWith(HISTOLOGY));
+  useEffect(() => {
+    if (!histology || names) return undefined;
+    let alive = true;
+    loadNames().then((m) => { if (alive) setNames(m); }).catch(() => {});
+    return () => { alive = false; };
+  }, [histology, names]);
+  const [at, setAt] = useState(0);
+  const room = useBackCloses(), english = useShownLang() === 'en';
   const from = `ภาพจากสไลด์ ${source || ''}`.trim();
+  const items = useMemo(() => (slides || []).map((src, i) => {
+    const [width, height] = data.sizeOf(src) || [1400, 900], known = names?.tissueOf(src);
+    return { src, width, height, alt: slides.length > 1 ? `${from} ภาพที่ ${i + 1}` : from, tissue: known?.tissue, picture: known?.picture };
+  }), [slides, data, names, from]);
+  if (!slides || slides.length === 0) return null;
+  const toLibrary = (tissue) => window.dispatchEvent(new CustomEvent('vmx-open-library', { detail: { view: 'tissues', path: names.tissuePath(tissue.id) } }));
+  const door = ({ tissue }) => tissue && { label: 'ดูในคลังภาพเนื้อเยื่อ', go: () => room.hide(() => toLibrary(tissue)) };
   return (
     <div style={{ marginTop: 14, display: 'grid', gap: 10 }}>
       {slides.map((src, i) => {
-        const size = data.sizeOf(src);
+        const size = data.sizeOf(src), { tissue } = items[i];
         return (
           <figure key={src} style={{ margin: 0 }}>
-            <img
-              src={src}
-              // Three figures of one slide page each have a name of their own.
-              alt={slides.length > 1 ? `${from} ภาพที่ ${i + 1}` : from}
-              width={size?.[0]}
-              height={size?.[1]}
-              loading="lazy"
-              decoding="async"
-              // The edge is a ring, not a border: with a border Firefox gives the
-              // width and height's ratio to the border box before the file
-              // arrives and the picture's own to the content box after, so a tall
-              // figure lost a pixel on load and the page below it moved.
-              style={{ display: 'block', ...boxOf(size), height: 'auto', borderRadius: 8, boxShadow: '0 0 0 1px var(--clr-border)', background: 'var(--clr-surface)' }}
-            />
+            <button type="button" className="vmx-slide-open" aria-label={`ขยาย${items[i].alt}`} style={boxOf(size)} onClick={() => { setAt(i); room.show(); }}>
+              <img
+                src={src}
+                // Three figures of one slide page each have a name of their own.
+                alt={items[i].alt}
+                width={size?.[0]}
+                height={size?.[1]}
+                loading="lazy"
+                decoding="async"
+                // The edge is a ring, not a border: with a border Firefox gives the
+                // width and height's ratio to the border box before the file
+                // arrives and the picture's own to the content box after, so a tall
+                // figure lost a pixel on load and the page below it moved.
+                style={{ display: 'block', width: '100%', height: 'auto', borderRadius: 8, boxShadow: '0 0 0 1px var(--clr-border)', background: 'var(--clr-surface)' }}
+              />
+            </button>
             {/* The file is already served as a plain image, so saving it costs
                 nothing extra to host — this only spares the reader a
                 right-click. */}
-            <figcaption style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)' }}>
+            <figcaption className="vmx-slide-foot">
+              {tissue && (
+                <a href={names.tissuePath(tissue.id)} onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  toLibrary(tissue);
+                }}>{english ? <span lang="en">{tissue.en}</span> : tissue.th}</a>
+              )}
               <a href={src} download className="vmx-slide-save">
                 <DownloadIcon />
                 บันทึกภาพ
@@ -116,6 +153,11 @@ export default function SlideFigures({ sectionId, source = '' }) {
           </figure>
         );
       })}
+      {room.open && (
+        <OptionalFeature label="ภาพขยาย" onClose={() => room.hide()}>
+          <PictureRoom items={items} start={at} title={source || 'ภาพจากสไลด์'} door={door} onClose={() => room.hide()} />
+        </OptionalFeature>
+      )}
     </div>
   );
 }

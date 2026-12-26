@@ -25,14 +25,19 @@ import { buildShareUrl } from '../lib/share-link.js';
 import { copyText } from '../lib/clipboard.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { wholeExplain, wholeStem } from '../lib/rich-blocks.js';
+import { useQuestionLanguage } from '../lib/question-language.js';
 import { useReadAloud, ListenButton } from './ReadAloudListen.jsx';
+import { OverPage } from './OverPage.jsx';
 
 // Lazy-load the share card — it pulls a 1080×1920 canvas helper and
 // isn't needed until the user actually picks an answer + taps share.
 // Keeps the daily-Q modal opening fast on slow networks.
 const DailyQShareCard = lazyWithRetry(() => import('./DailyQShareCard.jsx'));
 
-export default function TodaysQModal({ q, dateStr, onClose, onDone }) {
+export default function TodaysQModal({ q: bankQ, dateStr, onClose, onDone }) {
+  // The day's question in the language on screen; the pick is checked and kept by the same source index.
+  const { show } = useQuestionLanguage([bankQ]);
+  const q = bankQ && show(bankQ);
   const [picked, setPicked] = useState(null);
   const [revealed, setRevealed] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -86,6 +91,7 @@ export default function TodaysQModal({ q, dateStr, onClose, onDone }) {
   }
 
   return (
+    <OverPage>
     <div className="vmx-modal-overlay" onClick={onClose}>
       <div
         ref={dialogRef}
@@ -99,8 +105,8 @@ export default function TodaysQModal({ q, dateStr, onClose, onDone }) {
         aria-labelledby="vmx-todays-q-title"
       >
         <div style={{ marginBottom: 10 }}>
-          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', color: 'var(--clr-ink-soft)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-            ข้อวันนี้, {subjectMeta?.icon || ''} {subjectMeta?.name || q.subject}
+          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)' }}>
+            ข้อวันนี้, {subjectMeta?.name || q.subject}
           </div>
           <h2 id="vmx-todays-q-title" style={{ margin: '4px 0 0', fontSize: 20 }}>1 ข้อ ใน 1 วัน</h2>
           <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--clr-ink-soft)' }}>
@@ -153,7 +159,7 @@ export default function TodaysQModal({ q, dateStr, onClose, onDone }) {
 
         {revealed && q.explain && (
           <div style={{ marginTop: 12, padding: 12, borderRadius: 10, background: 'rgba(74, 107, 74, 0.06)', border: '1px solid var(--clr-right)', fontSize: 14, lineHeight: 1.6 }}>
-            <div className="vmx-read-head" style={{ fontSize: 14, fontFamily: 'var(--vmx-mono)', textTransform: 'uppercase', color: 'var(--clr-right-text)', marginBottom: 4 }}>
+            <div className="vmx-read-head" style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-right-text)', marginBottom: 4 }}>
               เฉลย
               <ListenButton what="explain" on={voice.readingId === `${readPrefix}explain`} onClick={() => voice.speak(readJob('explain'))} onPointerDown={voice.preload} />
             </div>
@@ -216,7 +222,7 @@ export default function TodaysQModal({ q, dateStr, onClose, onDone }) {
             marginTop: 8,
             fontSize: 12,
             color: 'var(--clr-sage-text, #4a6b4a)',
-            fontFamily: 'var(--vmx-mono)',
+            fontFamily: 'var(--vmx-sans)',
             textAlign: 'center',
             overflowWrap: 'anywhere',
           }}>
@@ -237,5 +243,6 @@ export default function TodaysQModal({ q, dateStr, onClose, onDone }) {
         </OptionalFeature>
       )}
     </div>
+    </OverPage>
   );
 }

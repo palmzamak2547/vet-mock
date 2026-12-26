@@ -20,6 +20,7 @@
 // ============================================================
 
 import { getSupabase } from './supabase.js';
+import { isPlainObject, readStoredJson } from './stored-json.js';
 
 // ─── Client-side pre-submission lint ───────────────────────────
 // Mirrors the DB-side auto-screen so the contributor can fix issues
@@ -32,19 +33,39 @@ const BANNED_PATTERNS = [
   { pattern: /ตรงเป๊ะ/gi, rule: 'academic_safety', label: '"ตรงเป๊ะ": ใช้ "ใกล้เคียง" แทน' },
   { pattern: /ข้อสอบรั่ว|ข้อสอบหลุด/gi, rule: 'academic_safety', label: 'คำส่อนัยรั่วสอบ: ใช้ "เอกสารบันทึกหลังสอบ"' },
   { pattern: /leaked exam/gi, rule: 'academic_safety', label: '"leaked exam": ใช้ "past-paper note"' },
-  { pattern: /ซซดาวที่ออก/gi, rule: 'academic_safety', label: 'sr-attribution: ใช้ "ซซดาวบันทึก"' },
+  { pattern: /ซซดาวที่ออก/gi, rule: 'academic_safety', label: '"ซซดาวที่ออก": ใช้ "ซซดาวบันทึก" แทน' },
 ];
 
 const SOURCE_TYPES = [
-  { id: 'exam-past', label: '📝 ข้อสอบเก่า (past exam)' },
-  { id: 'slide', label: '📊 สไลด์อาจารย์' },
-  { id: 'textbook', label: '📚 ตำรา / textbook' },
-  { id: 'lecture-note', label: '🎤 เลคเชอร์โน้ต' },
-  { id: 'clinical-experience', label: '🩺 ประสบการณ์คลินิก' },
-  { id: 'other', label: '📌 อื่นๆ' },
+  { id: 'exam-past', label: 'ข้อสอบเก่า' },
+  { id: 'slide', label: 'สไลด์อาจารย์' },
+  { id: 'textbook', label: 'ตำรา' },
+  { id: 'lecture-note', label: 'เลคเชอร์โน้ต' },
+  { id: 'clinical-experience', label: 'ประสบการณ์คลินิก' },
+  { id: 'other', label: 'อื่น ๆ' },
 ];
 
 export const CONTRIBUTION_SOURCE_TYPES = SOURCE_TYPES;
+
+export const letterOf = (i) => String.fromCharCode(65 + i);
+
+// What a student has typed and not sent, kept on the device: a stray Back threw a whole question away.
+export const CONTRIBUTION_DRAFT_KEY = 'vmx-contribute-draft';
+const TYPED = ['q_text', 'explain_text', 'source_ref', 'contributor_note'];
+const typed = (p) => TYPED.some((k) => p?.[k]?.trim?.()) || (p?.q_type === 'mcq' && p.options?.some((o) => o?.trim?.()));
+
+export function loadContributionDraft() {
+  const draft = readStoredJson(CONTRIBUTION_DRAFT_KEY, null, { accept: (v) => isPlainObject(v) && Array.isArray(v.options) });
+  if (!draft || !typed(draft)) return null;
+  return { ...draft, options: draft.options.slice(0, 6).map((o) => String(o ?? '')) };
+}
+
+export function saveContributionDraft(payload) {
+  try {
+    if (typed(payload)) globalThis.localStorage.setItem(CONTRIBUTION_DRAFT_KEY, JSON.stringify(payload));
+    else globalThis.localStorage.removeItem(CONTRIBUTION_DRAFT_KEY);
+  } catch { /* storage denied or full: the form still works */ }
+}
 
 // ─── Schema validation (client-mirrored from DB function) ──────
 export function validateSubmission(p) {
@@ -58,14 +79,14 @@ export function validateSubmission(p) {
   if (Array.isArray(p.options) && p.options.length > 6) errors.push({ field: 'options', msg: 'ตัวเลือกไม่เกิน 6 ข้อ' });
   if (Array.isArray(p.options)) {
     p.options.forEach((o, i) => {
-      if (!o || !o.trim()) errors.push({ field: `options[${i}]`, msg: `ตัวเลือก ${i + 1} ว่าง` });
+      if (!o || !o.trim()) errors.push({ field: `options[${i}]`, msg: `ตัวเลือก ${letterOf(i)} ยังว่าง` });
       // Length-bias check (warning, not blocker)
       if (i > 0 && p.options[0] && o && Math.abs(o.length - p.options[0].length) > 50) {
-        warnings.push({ field: `options[${i}]`, msg: `ตัวเลือก ${i + 1} ยาว/สั้นกว่าตัวเลือกอื่นมาก อาจเป็น length-bias` });
+        warnings.push({ field: `options[${i}]`, msg: `ตัวเลือก ${letterOf(i)} ยาวหรือสั้นกว่า A มาก คนทำอาจเดาได้จากความยาว` });
       }
       // ★ + bold strip (info)
       if (o && /★|\*\*[^*]+\*\*|__[^_]+__/.test(o)) {
-        warnings.push({ field: `options[${i}]`, msg: `ตัวเลือก ${i + 1} มี ★ หรือ markdown bold จะถูก strip` });
+        warnings.push({ field: `options[${i}]`, msg: `ตัวเลือก ${letterOf(i)} มี ★ หรือตัวหนา ระบบจะตัดออก` });
       }
     });
   }
@@ -73,16 +94,16 @@ export function validateSubmission(p) {
   if (typeof p.answer_idx !== 'number' || !Number.isInteger(p.answer_idx)) {
     errors.push({ field: 'answer_idx', msg: 'ต้องเลือกคำตอบที่ถูก' });
   } else if (Array.isArray(p.options) && (p.answer_idx < 0 || p.answer_idx >= p.options.length)) {
-    errors.push({ field: 'answer_idx', msg: 'ดัชนีคำตอบไม่ถูกต้อง' });
+    errors.push({ field: 'answer_idx', msg: 'ต้องเลือกคำตอบที่ถูก' });
   }
 
   if (!p.explain_text || p.explain_text.length < 30) {
-    errors.push({ field: 'explain_text', msg: 'เหตุผล/เฉลยต้องอธิบายอย่างน้อย 30 ตัวอักษร' });
+    errors.push({ field: 'explain_text', msg: 'อธิบายเฉลยอย่างน้อย 30 ตัวอักษร' });
   }
 
   if (!p.subject) errors.push({ field: 'subject', msg: 'เลือกวิชา' });
   if (!p.source_type) errors.push({ field: 'source_type', msg: 'ระบุประเภทแหล่งที่มา' });
-  if (!p.source_ref || p.source_ref.length < 3) errors.push({ field: 'source_ref', msg: 'อธิบายแหล่งที่มา (เช่น "Aj. Nan slide สัปดาห์ 3")' });
+  if (!p.source_ref || p.source_ref.length < 3) errors.push({ field: 'source_ref', msg: 'บอกแหล่งที่มา เช่น "สไลด์อาจารย์ สัปดาห์ 3 หน้า 12"' });
 
   // Banned-word scan across stem + options + explain
   const combined = [p.q_text, ...(p.options || []), p.explain_text]
@@ -218,30 +239,32 @@ export async function fetchLeaderboard(limit = 20) {
 }
 
 // ─── Status display helpers ────────────────────────────────────
+// `icon` is a NavIcon name; `step` is how far along the way a question is (contribute's four steps); `ok` says how a
+// question that has stopped ended.
 export const STATUS_META = {
-  draft: { label: 'ร่าง', color: '#888', icon: '📝' },
-  submitted: { label: 'ส่งแล้ว, รอ screen', color: '#5db4d3', icon: '📨' },
-  screen_failed: { label: 'auto-screen ไม่ผ่าน', color: '#a73d4a', icon: '⚠️' },
-  in_peer_review: { label: 'รอ peer review (2 คน)', color: '#b88940', icon: '👁️' },
-  peer_failed: { label: 'peer review ไม่ผ่าน', color: '#a73d4a', icon: '❌' },
-  palm_review: { label: 'รอ Palm final review', color: '#4a6b4a', icon: '🎯' },
-  approved: { label: '✓ อนุมัติแล้ว', color: '#4a6b4a', icon: '✅' },
-  published: { label: '📚 publish เข้า Q bank', color: '#4a6b4a', icon: '🎉' },
-  rejected: { label: '✗ ไม่ผ่าน', color: '#a73d4a', icon: '🛑' },
+  draft: { label: 'ร่าง', color: 'var(--clr-ink-soft)', icon: 'note-written', step: 1 },
+  submitted: { label: 'รอระบบคัดกรอง', color: 'var(--clr-ocean-text)', icon: 'clock', step: 1 },
+  screen_failed: { label: 'ไม่ผ่านการคัดกรอง', color: 'var(--clr-rose-text)', icon: 'close', step: 1, ok: false },
+  in_peer_review: { label: 'รอเพื่อนตรวจ', color: 'var(--clr-gold-text)', icon: 'users', step: 2 },
+  peer_failed: { label: 'เพื่อนตรวจแล้วไม่ผ่าน', color: 'var(--clr-rose-text)', icon: 'close', step: 2, ok: false },
+  palm_review: { label: 'รอทีมงานตรวจ', color: 'var(--clr-gold-text)', icon: 'clock', step: 3 },
+  approved: { label: 'ผ่านแล้ว รอเข้าคลัง', color: 'var(--clr-sage-text)', icon: 'check', step: 4, ok: true },
+  published: { label: 'อยู่ในคลังแล้ว', color: 'var(--clr-sage-text)', icon: 'check', step: 4, ok: true },
+  rejected: { label: 'ไม่ผ่าน', color: 'var(--clr-rose-text)', icon: 'close', step: 3, ok: false },
 };
 
 export function statusMeta(status) {
-  return STATUS_META[status] || { label: status, color: '#888', icon: '?' };
+  return STATUS_META[status] || { label: status, color: 'var(--clr-ink-soft)', icon: 'info', step: 1 };
 }
 
 export const ROLE_META = {
   // Text tokens, which hold 4.5:1 on the page and the card in every theme
   // (the old fixed sky blue was 2.2:1).
-  contributor: { label: 'Contributor', icon: '🐣', color: 'var(--clr-ocean-text)' },
-  verified: { label: 'Verified', icon: '✓', color: 'var(--clr-sage-text)' },
-  senior: { label: 'Senior', icon: '🥇', color: 'var(--clr-gold-text)' },
-  founder: { label: 'Founder', icon: '👑', color: 'var(--clr-rose-text)' },
-  banned: { label: 'Banned', icon: '🚫', color: 'var(--clr-ink-soft)' },
+  contributor: { label: 'ผู้ส่งคำถาม', icon: 'note-written', color: 'var(--clr-ocean-text)' },
+  verified: { label: 'ผู้ตรวจ', icon: 'check', color: 'var(--clr-sage-text)' },
+  senior: { label: 'ผู้ตรวจอาวุโส', icon: 'star', color: 'var(--clr-gold-text)' },
+  founder: { label: 'ทีมงาน', icon: 'trophy', color: 'var(--clr-rose-text)' },
+  banned: { label: 'ถูกระงับ', icon: 'close', color: 'var(--clr-ink-soft)' },
 };
 
 export function isPalmFounder(rep) {
@@ -249,4 +272,22 @@ export function isPalmFounder(rep) {
 }
 export function isReviewer(rep) {
   return ['verified', 'senior', 'founder'].includes(rep?.role || '');
+}
+
+// How hard a question is, 1 to 5, in words.
+export const LEVELS = ['', 'ง่ายมาก', 'ง่าย', 'กลาง', 'ยาก', 'ยากมาก'];
+
+/** When, as a reader would say it. */
+export function relTime(iso) {
+  if (!iso) return '';
+  const then = new Date(iso).getTime();
+  const diff = Math.max(0, Date.now() - then);
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return 'เมื่อสักครู่';
+  if (m < 60) return `${m} นาทีที่แล้ว`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} ชั่วโมงที่แล้ว`;
+  const d = Math.floor(h / 24);
+  if (d < 7) return `${d} วันที่แล้ว`;
+  return new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
 }
