@@ -76,9 +76,10 @@ window.addEventListener('touchstart', _unlockOnce, { capture: true, passive: tru
 // second reading of storage. Neither a timeout nor a reload counts as a try.
 const before = []
 if (IS_APP) before.push(import('./lib/native-app.js').catch(() => {}))
-// English chosen: the dictionary is in and the page is watched before React draws, so the first
-// paint is already English. If it cannot load, the app starts in Thai.
-if (readUiLang() === 'en') before.push(showInterfaceIn('en'))
+// English chosen: the words are in and the page is watched before React draws, so the first paint is
+// already English. Home and the landing page wait for their own words only, a quarter of the dictionary;
+// App asks for the rest once it stands. If they cannot load, the app starts in Thai.
+if (readUiLang() === 'en') before.push(showInterfaceIn('en', { first: /^\/(app\/home\/?)?$/.test(window.location.pathname) }))
 const moveDue = dueMoveJobs(window)
 window.__vmxMoveDue = [...moveDue]
 const move = moveWork(window, Date.now(), moveDue)

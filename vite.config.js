@@ -6,6 +6,7 @@ import { stripUnreadFieldsPlugin } from './scripts/strip-unread-fields.mjs'
 import { FIRST_LOAD_CHUNKS, chunkName } from './scripts/lib/first-load-chunks.mjs'
 import { bootGuard } from './src/lib/family/boot-guard-plugin.mjs'
 import { forgetLostCss } from './scripts/lost-css-plugin.mjs'
+import { englishFirst } from './scripts/english-first-plugin.mjs'
 import { pdfWorkerPlugin } from './scripts/pdf-worker-plugin.mjs'
 
 const atlasEntry = (server) => {
@@ -18,7 +19,7 @@ const atlasEntry = (server) => {
 export default defineConfig({
   // stripUnreadFieldsPlugin: question and wrap-up fields only the repository's scripts read stay
   // in src/ and out of what the browser downloads (scripts/strip-unread-fields.mjs).
-  plugins: [stripUnreadFieldsPlugin(), react(), forgetLostCss(), pdfWorkerPlugin(), bootGuard({ transform: transformWithEsbuild, inline: true }), atlasLocalPlugin(),{ name: 'atlas-entry', configureServer: atlasEntry, configurePreviewServer: atlasEntry },
+  plugins: [stripUnreadFieldsPlugin(), react(), forgetLostCss(), englishFirst(), pdfWorkerPlugin(), bootGuard({ transform: transformWithEsbuild, inline: true }), atlasLocalPlugin(),{ name: 'atlas-entry', configureServer: atlasEntry, configurePreviewServer: atlasEntry },
     // The commit a Vercel build serves, so a live check reads it from the page instead of from a
     // version string that a release without a changelog entry never changes (5.180.0). Not in
     // atlas.html: its bytes are Atlas's offline revision, and a new revision on every deploy would
@@ -121,6 +122,8 @@ export default defineConfig({
           // a request on Home's first visit (perf-budget.spec.js). search-key and
           // fill-stem then sat in vendor-react, which put them on the Atlas's first
           // load too, though it uses neither (perf-budget.mjs, atlas).
+          // The English of the interface in two files (scripts/english-first-plugin.mjs).
+          if (/src\/data\/ui-en\.js\?(first|rest)/.test(id)) return id.endsWith('first') ? 'ui-en-first' : 'ui-en-rest'
           if (/src\/lib\/(public-display|thai-text|search-key|fill-stem)\.js/.test(id)) return 'text-helpers'
           // Every page that keeps what was open on it uses this one, 390 B; alone it was one more request on Home.
           if (id.includes('src/hooks/useEntryState.js')) return 'text-helpers'

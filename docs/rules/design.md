@@ -20,7 +20,7 @@ Palm, 2026-11-14: "การจัดวางlayoutต่างๆ จิตว
 
 Students switch the whole site between ไทย and EN, so every new Thai word on screen needs its English in the same change.
 
-- The dictionary is `src/data/ui-en.js`, read by `src/lib/ui-translate.js` once English is chosen. It replaces whole text nodes: write a sentence as one template string, not as pieces of JSX, and put two sentences or a list of names in spans of their own.
+- The dictionary is `src/data/ui-en.js`, read by `src/lib/ui-translate.js` once English is chosen. The build cuts it in two, the words of Home and the landing page first (`scripts/english-first-plugin.mjs`). It replaces whole text nodes: write a sentence as one template string, not as pieces of JSX, and put two sentences or a list of names in spans of their own.
 - A key holds `{0}` for numbers in order and `{a}` to `{h}` for any text. An element with its own `lang` is left as it is.
 - The words of the questions are in `src/data/question-en/<course>.js`, written with `node scripts/question-en.mjs` (`status` lists the courses that are done, `write` refuses a translation that lost a number).
 - In an entry, `{b?subject:subjects}` picks the word for the number in {b}, and `{=a}` keeps a person's own words as they were written. An element that shows a name, a note or a title someone typed carries `translate="no"` (`nameWords` for a member's name).
