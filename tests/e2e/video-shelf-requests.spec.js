@@ -33,7 +33,8 @@ test.beforeEach(async ({ page }) => {
 
 test('@smoke a cold video shelf asks for no playlist, and a course asks for its own when it is opened', async ({ page }) => {
   const calls = [];
-  page.on('request', (r) => { if (r.url().includes('/api/playlist')) calls.push(r.url()); });
+  let lastAt = 0;
+  page.on('request', (r) => { lastAt = Date.now(); if (r.url().includes('/api/playlist')) calls.push(r.url()); });
 
   await page.goto('/app/videos', { waitUntil: 'domcontentloaded' });
   const cards = page.locator('.vmx-video-card.is-course');
@@ -45,9 +46,11 @@ test('@smoke a cold video shelf asks for no playlist, and a course asks for its 
 
   // In a hidden tab nothing near the screen loads, and the count would be 0 for the wrong reason.
   expect(await page.evaluate(() => document.visibilityState)).toBe('visible');
-  // The prints in view have come, so whatever the cards ask for as they mount has been asked for.
+  // The prints in view have come and the page has asked for nothing for 1.5 s, so whatever the cards ask for as they
+  // mount has been asked for.
   await expect.poll(() => cards.first().locator('img').evaluate((img) => img.naturalWidth), { timeout: 15_000 }).toBeGreaterThan(0);
-  await page.waitForTimeout(1_500);
+  await expect.poll(() => Date.now() - lastAt, { timeout: 15_000, intervals: [250], message: 'the page never went quiet for 1.5 s' })
+    .toBeGreaterThanOrEqual(1_500);
   expect(calls).toEqual([]);
 
   await cards.first().locator('.vmx-video-card-title').click();
