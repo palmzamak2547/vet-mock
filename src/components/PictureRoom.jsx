@@ -5,18 +5,23 @@ import { useShownLang } from '../lib/ui-lang.js';
 import NavIcon from './NavIcon.jsx';
 import DrillShell from './DrillShell.jsx';
 import PictureStage from './PictureStage.jsx';
+import PaperSource from './PaperSource.jsx';
 
-/** What a tissue's row says about one picture: what to look for, and the slide it was taken from. */
+/** What a tissue's row says about one picture: what to look for, what its marks point at, and the slide or the paper it was taken from. */
 export function PictureFacts({ tissue, picture, english }) {
+  const say = (words) => <span lang={english ? 'en' : undefined}>{english ? words.en : words.th}</span>;
   return (
     <>
       <p className="vmx-pic-see" lang={english ? 'en' : undefined}>{english ? tissue.see.en : tissue.see.th}</p>
-      {(picture.slide || picture.stain) && (
+      {(picture.slide || picture.stain || picture.animal || picture.mark) && (
         <dl className="vmx-pic-facts">
           {picture.slide && <div><dt>ชื่อสไลด์</dt><dd lang="en">{picture.slide}</dd></div>}
+          {picture.animal && <div><dt>สัตว์</dt><dd>{say(picture.animal)}</dd></div>}
           {picture.stain && <div><dt>ย้อม</dt><dd lang="en">{picture.stain}</dd></div>}
+          {picture.mark && <div className="vmx-pic-mark"><dt>เครื่องหมายบนภาพ</dt><dd>{say(picture.mark)}</dd></div>}
         </dl>
       )}
+      {picture.source && <PaperSource source={picture.source} className="vmx-pic-source" />}
     </>
   );
 }

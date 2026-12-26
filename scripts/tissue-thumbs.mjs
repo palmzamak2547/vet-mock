@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The small pictures of the picture library, one for every picture of src/data/tissues.js and src/data/microbes.js:
+// The small pictures of the picture library, one for every picture of src/data/tissues.js, microbes.js and lesions.js:
 //   node scripts/tissue-thumbs.mjs            says what is missing or left over (exit 1)
 //   node scripts/tissue-thumbs.mjs --write    makes the missing ones, removes the left over ones
 //   node scripts/tissue-thumbs.mjs --write --all   makes every one again (after a crop or a new size)

@@ -50,9 +50,10 @@ const GOVERNED_ROOTS = ['figures', 'images'];
 // holds them to the same rules: none missing, none left over, none too heavy, no name that names the answer.
 // The pictures of the naming drill are named by src/data/name-plates.generated.js, held the same way by
 // tests/unit/name-part.test.mjs. The small pictures of the tissue library are made by scripts/tissue-thumbs.mjs
-// and held by tests/unit/tissues.test.mjs. None of these folders is a deck: `extract-slide-figures.mjs --clean`
+// and held by tests/unit/tissues.test.mjs, and so are the pictures of the lesion shelf, named by src/data/lesions.js.
+// None of these folders is a deck: `extract-slide-figures.mjs --clean`
 // removes what no note section lists, and would take the films with it.
-export const HELD_ELSEWHERE = ['figures/film', 'figures/plates', 'figures/tissues'];
+export const HELD_ELSEWHERE = ['figures/film', 'figures/lesions', 'figures/plates', 'figures/tissues'];
 
 /** The kind a file's folder gives it, before anything says what shows it. */
 export function kindByFolder(sitePath) {

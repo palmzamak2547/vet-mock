@@ -5,7 +5,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useModalFocus } from '../../hooks/useModalFocus.js';
 import { onSpot } from '../../lib/film/reading.js';
-import { PARTS, filmSrc, licenceUrl, marksOf, said, sourceUrl } from '../../lib/film/cases.js';
+import { PARTS, filmSrc, marksOf, said } from '../../lib/film/cases.js';
+import PaperSource from '../PaperSource.jsx';
 import { useShownLang } from '../../lib/ui-lang.js';
 import CloseButton from '../CloseButton.jsx';
 import NavIcon from '../NavIcon.jsx';
@@ -151,13 +152,7 @@ export default function FilmRoom({ film: c, place, total, next, onRead, onNext, 
               ))}
             </ol>
             <p className="vmx-film-after">{t(c.after)}</p>
-            <p className="vmx-film-source">
-              <a href={sourceUrl(c.source)} target="_blank" rel="noopener noreferrer" translate="no">{c.source.by} {c.source.year}, <i>{c.source.journal}</i>, {c.source.fig}</a>
-              {' '}
-              <a href={licenceUrl(c.source.licence)} target="_blank" rel="noopener noreferrer" translate="no"><img src="/brand/creative-commons.svg" alt="" width="18" height="18" decoding="async" /> {c.source.licence}</a>
-              {' '}
-              <span>ตัดขอบและย่อภาพแล้ว</span>
-            </p>
+            <PaperSource source={c.source} className="vmx-film-source" />
             <div className="vmx-film-foot">
               <button type="button" className="vmx-btn vmx-btn-primary" onClick={onNext}>
                 {next ? <span>ฟิล์มต่อไป</span> : <span>อ่านครบทุกฟิล์มแล้ว</span>}

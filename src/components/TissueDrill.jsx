@@ -1,8 +1,7 @@
 // "ทายชื่อจากภาพ": a real slide without its name, four names beside it. What to look for is said after the answer.
 import { useEffect, useMemo, useState } from 'react';
-import { slideImageSize } from '../data/slide-image-sizes.generated.js';
 import { answer, askedPart, firstRight, nextPart, roundDone, roundScore, startRound } from '../lib/name-part.js';
-import { askable, canAsk, pictureSrc, rivals, ROWS, thumbSrc } from '../lib/tissues.js';
+import { askable, canAsk, itemOf, rivals, ROWS, thumbSrc } from '../lib/tissues.js';
 import { useShownLang } from '../lib/ui-lang.js';
 import NavIcon from './NavIcon.jsx';
 import DrillShell from './DrillShell.jsx';
@@ -31,8 +30,7 @@ export default function TissueDrill({ shelf, group, known, onKnown, onSee, onClo
   const shown = useMemo(() => {
     const fit = tissue?.pictures.filter(canAsk) || [];
     if (!fit.length) return null;
-    const picture = fit[(seed + turn) % fit.length], src = pictureSrc(picture), [width, height] = slideImageSize(src) || [1400, 730];
-    return { picture, src, thumb: thumbSrc(picture), width, height };
+    return itemOf(fit[(seed + turn) % fit.length]);
   }, [tissue, seed, turn]);
   const pick = (id) => {
     if (round.picked) return;

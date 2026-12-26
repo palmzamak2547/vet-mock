@@ -32,19 +32,7 @@ export const GROUPS = {
 export const filmSrc = (c) => `/figures/film/${c.id}.webp`;
 export const thumbSrc = (c) => `/figures/film/${c.id}-s.webp`; // a square around the finding
 
-/** The paper's own page. */
-export const sourceUrl = ({ at }) => (at.startsWith('PMC') ? `https://pmc.ncbi.nlm.nih.gov/articles/${at}/` : `https://doi.org/${at}`);
-
 /** The marks of a case in pixels of its film; the record keeps them in per cent. */
 export const marksOf = ({ film, marks }) => marks.map((m) => ({
   ...m, x: (m.x * film.w) / 100, y: (m.y * film.h) / 100, r: (m.r * film.w) / 100,
 }));
-
-/** Licences that let a picture be shown, cropped and passed on with its makers named. */
-export const LICENCES = {
-  'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
-  'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/',
-  'CC BY 2.0': 'https://creativecommons.org/licenses/by/2.0/',
-  'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
-};
-export const licenceUrl = (name) => LICENCES[name];
