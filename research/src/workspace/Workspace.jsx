@@ -206,7 +206,9 @@ function Root({ route, owner, user, authError }) {
 
   const notify = useCallback((key, params = {}, tone = 'ok') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setMessages((m) => [...m.slice(-2), { id, key, params, tone }]);
+    // Said again, a message takes the place of its first time instead of standing under it.
+    const same = (x) => x.key === key && x.tone === tone && JSON.stringify(x.params) === JSON.stringify(params);
+    setMessages((m) => [...m.filter((x) => !same(x)).slice(-2), { id, key, params, tone }]);
     window.setTimeout(() => setMessages((m) => m.filter((x) => x.id !== id)), tone === 'error' ? 9000 : 5000);
   }, []);
   const bumpProjects = useCallback(() => setVersion((v) => v + 1), []);
@@ -261,7 +263,7 @@ function Root({ route, owner, user, authError }) {
     return () => window.cancelAnimationFrame(id);
   }, [route, t]);
 
-  const value = useMemo(() => ({ owner, user, db, engine, engineError, notify, bumpProjects }), [owner, user, db, engine, engineError, notify, bumpProjects]);
+  const value = useMemo(() => ({ inside: true, owner, user, db, engine, engineError, notify, bumpProjects }), [owner, user, db, engine, engineError, notify, bumpProjects]);
 
   let body;
   if (dbError) {

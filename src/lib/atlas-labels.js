@@ -45,6 +45,15 @@ export function projectToScreen([x, y, z], matrix, width, height) {
   return { x: (cx / cw * 0.5 + 0.5) * width, y: (-cy / cw * 0.5 + 0.5) * height, behind: false };
 }
 
+/** How high and how low the animal reaches on the stage: `span` is its box in the world, [min, max]. */
+export function reachOf(span, matrix, pane, top = 0) {
+  if (!span) return {};
+  const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => projectToScreen([span[n & 1][0], span[(n >> 1) & 1][1], span[n >> 2][2]], matrix, pane.width, pane.height));
+  if (corners.some((corner) => corner.behind)) return {};
+  const ys = corners.map(({ y }) => pane.top + y - top);
+  return { from: Math.min(...ys), to: Math.max(...ys) };
+}
+
 const hit = (a, b, pad) => a.left < b.left + b.w + pad && b.left < a.left + a.w + pad && a.top < b.top + b.h + pad && b.top < a.top + a.h + pad;
 
 // Whether the segment from (x1, y1) to (x2, y2) passes through the box (Liang-Barsky).
@@ -73,14 +82,14 @@ export const lineTo = (box, { x, y }) => ({ x1: x, y1: y, x2: Math.min(Math.max(
  * an item with `first: true` (the selected part) is placed before the rest.
  * Up to three names stand beside their own point: straight above it, else below,
  * right or left of it, clear of the other points. More than that and the names
- * stand as on a printed plate: in rows along the top and the
- * bottom of the stage, off the animal, each joined to its point by a line that
+ * stand as on a printed plate: in rows over and under the animal, which reaches
+ * `from` one height `to` another, or along the edges of a stage it fills, each joined to its point by a line that
  * runs under no other name and, where there is room, crosses no other line.
  * Returns {id, left, top, leader} per item; leader is null for a name straight
  * above its point, otherwise {x1, y1, x2, y2} from the point to the name's
  * nearest edge.
  */
-export function placeLabels(items, { width = 4000, height = 4000, gap = 6, pad = 2, clearance = 10 } = {}) {
+export function placeLabels(items, { width = 4000, height = 4000, gap = 6, pad = 2, clearance = 10, from = 0, to = height } = {}) {
   const fit = (left, top, w, h) => ({
     left: Math.min(Math.max(left, 0), Math.max(width - w, 0)),
     top: Math.min(Math.max(top, 0), Math.max(height - h, 0)),
@@ -119,12 +128,14 @@ export function placeLabels(items, { width = 4000, height = 4000, gap = 6, pad =
     }
   }
 
-  // Then the rows: the upper half of the points names itself along the top, the lower half along the bottom.
+  // Then the rows: the upper half of the points names itself over the animal, the lower half under it.
   // From the middle outwards, so the lines fan out. A name goes to the nearest free place to its own point,
   // and a second row counts as far as seven steps to the side.
   const heights = crowded.map((item) => item.y).sort((a, b) => a - b);
   const middle = heights[Math.floor((heights.length - 1) / 2)];
   const cx = crowded.reduce((sum, item) => sum + item.x, 0) / (crowded.length || 1);
+  const rows = 3 * (Math.max(0, ...crowded.map((item) => item.h)) + 8) + gap;
+  const roof = Math.max(0, from - rows), floor = Math.min(height, to + rows);
   const search = (item, fits) => {
     const { x, y, w, h } = item;
     const seat = (left, top) => {
@@ -137,7 +148,7 @@ export function placeLabels(items, { width = 4000, height = 4000, gap = 6, pad =
           const aside = cost - row * 70 - other * 160;
           if (aside < 0) continue;
           const down = row * (h + 8);
-          const top = (y <= middle) === !other ? down : height - h - down;
+          const top = (y <= middle) === !other ? roof + down : floor - h - down;
           const box = seat(x - w / 2 - aside, top) || seat(x - w / 2 + aside, top);
           if (box) return box;
         }

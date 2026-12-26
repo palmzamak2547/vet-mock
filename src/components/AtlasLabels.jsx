@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ATLAS_LABELS } from '../data/atlas-labels.generated.js';
-import { anchorVisible, labelPresentation, lineTo, placeLabels, projectToScreen } from '../lib/atlas-labels.js';
+import { anchorVisible, labelPresentation, lineTo, placeLabels, projectToScreen, reachOf } from '../lib/atlas-labels.js';
 import '../styles-atlas-labels.css';
 
 // True when the specimen has an authored label set. The generated registry is
@@ -132,7 +132,7 @@ export default function AtlasLabels({
       if (items.length > 3 && kept.key === key && !payload.still) {
         kept.spots = kept.spots.map((spot, i) => ({ ...spot, leader: lineTo({ ...items[i], ...spot }, items[i]) }));
         if (kept.sight !== sight) rest = setTimeout(() => apply({ ...payload, still: true }), 160);
-      } else kept = { key, sight, spots: placeLabels(items, { width, height }) };
+      } else kept = { key, sight, spots: placeLabels(items, { width, height, ...reachOf(payload.span, payload.viewProjection, payload.pane, top) }) };
       for (const spot of kept.spots) {
         const node = nodes.current.get(spot.id);
         node.style.transform = `translate(${spot.left + left}px, ${spot.top + top}px)`;
