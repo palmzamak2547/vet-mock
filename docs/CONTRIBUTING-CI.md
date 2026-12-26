@@ -63,6 +63,10 @@ is named in the workflow's connected step; the unit suite fails when it is not. 
 draft runs `build` only; mark it ready once it is done (GITFLOW.md, section 1). Every required check
 stays required: `build`, `smoke`, `Annotation PostgreSQL`, `VCA`, `Research R parity`.
 
+On main, a commit with the very files its pull request tested runs `build` and `first look` (two phones), goes
+live, and gets the whole suite behind it. So bring main in before you mark a pull request ready: a merge on top
+of a newer main is a tree nobody tested, and students wait the full run for it.
+
 A run marked **cancelled** because you pushed again is not a failure: read the newest run for the newest
 commit.
 

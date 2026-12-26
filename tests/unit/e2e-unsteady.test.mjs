@@ -89,6 +89,9 @@ test('the job log says what the page showed at each failed attempt', (t) => {
 test('every e2e runner runs the check after its tests', () => {
   const wf = fs.readFileSync(path.join(repo, '.github/workflows/smoke-e2e.yml'), 'utf8');
   assert.match(wf, /run: node scripts\/e2e-unsteady\.mjs e2e-results\.json connected-e2e\.json/);
+  // The first look on main is a gate before the deployment, and Playwright gives it the same one retry.
+  const look = wf.slice(wf.indexOf('\n  first-look:'), wf.indexOf('\n  smoke:'));
+  assert.match(look, /if: \$\{\{ !cancelled\(\) \}\}\n {8}run: node scripts\/e2e-unsteady\.mjs e2e-results\.json$/m);
 });
 
 test('a failed attempt leaves its screenshot and page snapshot even when the retry passed', () => {

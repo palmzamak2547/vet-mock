@@ -109,7 +109,7 @@ test('every apt call of a release-gate workflow goes through the script', () => 
   const uses = gate.flatMap((name) => readFileSync(path.join(ROOT, name), 'utf8').match(/ci-apt-mirrors\.sh"? \d+ /g) || []);
   assert.equal(uses.length, 3, 'the browser installer asks apt for the engine, for software GL and to repair a failed cache, each time through the script');
   const smoke = readFileSync(path.join(ROOT, '.github/workflows/smoke-e2e.yml'), 'utf8');
-  assert.equal((smoke.match(/run: bash scripts\/ci-browser\.sh \S+.* --gl$/gm) || []).length, 3, 'build, changed specs and the runners');
+  assert.equal((smoke.match(/run: bash scripts\/ci-browser\.sh \S+.* --gl$/gm) || []).length, 4, 'build, changed specs, the runners and the first look');
 });
 
 // 23 Dec 2026, the second run of #462: the cached packages of the first run did not install (dpkg would not

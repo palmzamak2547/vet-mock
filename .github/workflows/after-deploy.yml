@@ -81,3 +81,27 @@ jobs:
           path: live-check-*.png
           retention-days: 14
           if-no-files-found: ignore
+
+  # A main commit whose files its pull request had tested went live on `build` and the first look
+  # (smoke-e2e.yml). The whole suite runs behind it, on the newest main; a red one is rerun once and then
+  # opens the issue "main is red" (main-rerun-once.yml).
+  whole-suite:
+    name: start the whole suite behind it
+    if: >-
+      github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' &&
+      startsWith(github.event.deployment.environment, 'Production') && endsWith(github.event.deployment.environment, 'vetmock')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      checks: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.deployment.sha }}
+        run: |
+          set -euo pipefail
+          looked=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?check_name=first%20look%20(webkit-mobile)&filter=latest" \
+            --jq '[.check_runs[] | select(.conclusion == "success")] | length')
+          if [ "$looked" = 0 ]; then echo "$SHA ran the whole suite before it went live"; exit 0; fi
+          gh workflow run smoke-e2e.yml --repo "$GITHUB_REPOSITORY" --ref main
