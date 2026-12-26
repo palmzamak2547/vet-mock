@@ -79,7 +79,7 @@ export default {
   "เครื่องหมายบนภาพ": "Marks",
   "6 สถานี": "6 stations",
   "6 ภาพ": "6 pictures",
-  "ภาพเนื้อเยื่อ เชื้อ ปรสิต และผลทดสอบ พร้อมจุดสังเกตและเกมทายชื่อ": "Tissues, microbes, parasites and test results, with what to look for and a naming game",
+  "ภาพเนื้อเยื่อ เชื้อ รอยโรค และอวัยวะจริง พร้อมจุดสังเกตและเกมทายชื่อ": "Tissues, microbes, lesions and real organs, with what to look for and a naming game",
   "Vaginal cytology ของสุนัขเพศเมีย กำลังขยาย 200 เท่า": "Vaginal cytology of a bitch, 200x magnification",
   "Pereira และคณะ, Front Vet Sci 2026 (CC BY) ตัดมาครึ่งขวาของภาพ": "Pereira et al., Front Vet Sci 2026 (CC BY), right half of the figure",
   "แบบฝึกชี้ชื่ออวัยวะ": "Name-the-organ drill",
