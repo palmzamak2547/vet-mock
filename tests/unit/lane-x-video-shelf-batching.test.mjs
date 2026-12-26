@@ -27,8 +27,10 @@ test('cover and loading updates are coalesced into one frame', () => {
 
 test('the cover box holds its own layout and the image reserves its size', () => {
   const thumbs = src.match(/className="vmx-video-thumb( is-bare)?"[^>]*>/g) || [];
-  assert.equal(thumbs.length, 2);
-  for (const t of thumbs) assert.match(t, /contain: 'layout paint'/);
+  assert.equal(thumbs.length, 3);
+  // The third is a course's own print (5.386.0): nothing in it is swapped while it loads, so it needs no box of its own.
+  assert.equal(thumbs.filter((t) => /contain: 'layout paint'/.test(t)).length, 2);
+  assert.match(src, /<div className="vmx-video-thumb is-bare"><CourseMark subjectId=\{id\} size=\{66\} \/><\/div>/);
   assert.match(src, /<img src=\{thumbSrc\} alt="" loading="lazy" decoding="async" width="480" height="270"/);
 });
 

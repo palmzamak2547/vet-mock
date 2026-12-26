@@ -305,7 +305,7 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
                     <span className="vmx-match-answer-text" lang={langOf(said(pair.right))}>{bank ? `${letterOf(pair.right)}. ` : ''}{said(pair.right)}</span>
                     {why && (
                       <details className="vmx-match-why">
-                        <summary>เหตุผล</summary>
+                        <summary>เหตุผล<span className="vmx-turn" aria-hidden="true" /></summary>
                         <RichText text={why} />
                       </details>
                     )}

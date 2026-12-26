@@ -820,7 +820,7 @@ function Footer({ p }) {
           </nav>
         </div>
         <details className="lp-credits">
-          <summary>{t.footCredits}</summary>
+          <summary>{t.footCredits}<span className="vmx-turn" aria-hidden="true" /></summary>
           <ul>
             <li>{t.labCredit}, doi:10.5281/zenodo.19051776</li>
             <li>{t.atlasCredit}</li>

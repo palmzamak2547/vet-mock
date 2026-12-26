@@ -266,7 +266,7 @@ export default {
   },
   {
    "t": 4320,
-   "title": "การติดเชื้อในไก่โตเต็มวัยมีอาการไม่ชัดเจน",
+   "title": "การติดเชื้อในไก่โตเต็มวัยมีอาการไม่ชัดเจน",
    "line": "Campylobacter ไม่ก่ออาการทางคลินิกในไก่พันธุ์และไก่เนื้อ แต่ก่อลำไส้อักเสบในคนและมี Guillain Barre syndrome เป็นอาการแทรกซ้อน",
    "slides": [
     {
@@ -673,7 +673,7 @@ export default {
    }
   },
   {
-   "number": "Microaerophilic condition (5% O2, 10% CO2, 85% N2)",
+   "number": "Microaerophilic condition (5% O2, 10% CO2, 85% N2)",
    "t": 3540,
    "slide": {
     "doc": "campylobacteriosis-3-พ-ย-69-5ea8e1",
@@ -681,7 +681,7 @@ export default {
    }
   },
   {
-   "number": "50 – 70% ของเชื้อที่ก่อโรคในมนุษย์มีแหล่งก ำเนิดจากสัตว์ปีก",
+   "number": "50 – 70% ของเชื้อที่ก่อโรคในมนุษย์มีแหล่งกำเนิดจากสัตว์ปีก",
    "t": 3540,
    "slide": {
     "doc": "campylobacteriosis-3-พ-ย-69-5ea8e1",
@@ -697,7 +697,7 @@ export default {
    }
   },
   {
-   "number": "ในไก่เนื้อ ในประเทศไทย อาจพบอุบัติการณ์ถึง 80 %",
+   "number": "ในไก่เนื้อ ในประเทศไทย อาจพบอุบัติการณ์ถึง 80 %",
    "t": 3540,
    "slide": {
     "doc": "campylobacteriosis-3-พ-ย-69-5ea8e1",
@@ -713,7 +713,7 @@ export default {
    }
   },
   {
-   "number": "ในคน โลหิตติดเชื้อ encephalitis และ meningitis  ตายประมาณ 25%",
+   "number": "ในคน โลหิตติดเชื้อ encephalitis และ meningitis ตายประมาณ 25%",
    "t": 5700,
    "slide": {
     "doc": "listeriosis-3-พ-ย-69-8f1631",

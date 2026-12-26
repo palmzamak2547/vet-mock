@@ -70,7 +70,9 @@ button.vmx-conn-target { width: 100%; font-family: inherit; text-align: left; cu
 .vmx-reminder-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .vmx-reminder-row-actions .vmx-btn { min-height: 44px; }
 .vmx-reminder-picker { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.vmx-reminder-times { display: flex; flex-wrap: wrap; gap: 8px; }
+.vmx-reminder-times { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; max-width: 560px; }
+.vmx-reminder-times > .vmx-chip { justify-content: center; padding-inline: 4px; white-space: nowrap; }
+@media (max-width: 440px) { .vmx-reminder-times { gap: 6px; } .vmx-reminder-times > .vmx-chip { padding-inline: 0; } .vmx-reminder-unit { position: absolute; clip-path: inset(50%); } }
 .vmx-reminder-targets { display: flex; flex-wrap: wrap; gap: 8px; }
 .vmx-reminder-target { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface-2); color: var(--clr-ink); font-size: 14px; text-decoration: none; }
 .vmx-reminder-target:hover { border-color: var(--clr-ink); }

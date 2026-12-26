@@ -1054,22 +1054,6 @@ export default {
    }
   },
   {
-   "number": "C.V. = 4.3 / 10 x 100 = 43%",
-   "t": 3480,
-   "slide": {
-    "doc": "data-analysis-applied-statistic-for-epidemiology-tc-5b5c86",
-    "page": 47
-   }
-  },
-  {
-   "number": "C.V = 4.3 /6 x 100 = 71.6 %",
-   "t": 3480,
-   "slide": {
-    "doc": "data-analysis-applied-statistic-for-epidemiology-tc-5b5c86",
-    "page": 47
-   }
-  },
-  {
    "number": "We are 95% confident",
    "t": 4140,
    "slide": {
@@ -1139,14 +1123,6 @@ export default {
    "slide": {
     "doc": "data-analysis-applied-statistic-for-epidemiology-tc-5b5c86",
     "page": 67
-   }
-  },
-  {
-   "number": "40 kg.",
-   "t": 5100,
-   "slide": {
-    "doc": "data-analysis-applied-statistic-for-epidemiology-tc-5b5c86",
-    "page": 68
    }
   },
   {

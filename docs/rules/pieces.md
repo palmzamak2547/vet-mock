@@ -13,6 +13,7 @@ screen needs, add it to the piece. A new shared piece gets its row here in the s
 | An icon | `src/components/NavIcon.jsx` | Line icons by `name`. No emoji as an icon |
 | Where a button or a link leads | `Way` in `src/components/NavIcon.jsx` | `<Way />` on, `<Way to="back" />` back, `<Way to="external" />` out to another site. Never a typed → ← ↗ › |
 | The mark for "opens here, in place" | `<span className="vmx-turn" aria-hidden="true" />` | It turns when the `details` around it opens |
+| Text taken from slides or a PDF | `readGlyphs(text)` in `scripts/lib/slide-glyphs.mjs` | Old Thai fonts keep raised marks where no font of ours draws them; `readable-glyphs.test.mjs` reads every source |
 | Loading, error or "nothing yet" for a whole panel | `src/components/StatePanel.jsx`, `src/components/EmptyState.jsx` | A failed read is an error, never "nothing yet" |
 | To say that the signal, or the account, is out of reach | `src/components/NetNote.jsx`, from `SyncStatusNotice.jsx` | Over the page for 7 seconds, then a mark in the header bar. Only a device that cannot read or keep the student's work is told in the page itself |
 | A course's picture | `src/components/SubjectCover.jsx`, the pictures in `src/data/subject-covers.js` | A phone takes the 320 px copy |

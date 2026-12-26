@@ -469,51 +469,11 @@ export default {
    }
   },
   {
-   "number": "57%",
-   "t": 1800,
-   "slide": {
-    "doc": "role-of-veterinarians-in-one-health-sj-5-aug-2026-735daf",
-    "page": 17
-   }
-  },
-  {
-   "number": "10%",
-   "t": 2040,
-   "slide": {
-    "doc": "role-of-veterinarians-in-one-health-sj-5-aug-2026-735daf",
-    "page": 20
-   }
-  },
-  {
    "number": "10%/50% 2. Decrease AMU in humans and animals",
    "t": 2040,
    "slide": {
     "doc": "role-of-veterinarians-in-one-health-sj-5-aug-2026-735daf",
     "page": 20
-   }
-  },
-  {
-   "number": "30%",
-   "t": 2040,
-   "slide": {
-    "doc": "role-of-veterinarians-in-one-health-sj-5-aug-2026-735daf",
-    "page": 20
-   }
-  },
-  {
-   "number": "24%",
-   "t": 2520,
-   "slide": {
-    "doc": "role-of-veterinarians-in-one-health-sj-5-aug-2026-735daf",
-    "page": 26
-   }
-  },
-  {
-   "number": "23%",
-   "t": 2520,
-   "slide": {
-    "doc": "role-of-veterinarians-in-one-health-sj-5-aug-2026-735daf",
-    "page": 26
    }
   }
  ]

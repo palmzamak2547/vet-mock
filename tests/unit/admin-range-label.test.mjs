@@ -59,6 +59,7 @@ const STUBS = {
   ].join('\n'),
   '../lib/supabase.js': 'export const hasSupabase = true;',
   '../components/PrivateNotes.jsx': 'export default function PrivateNotes() { return null; }',
+  '../components/NavIcon.jsx': 'export default function NavIcon() { return null; }',
   '../components/AdminFailures.jsx': 'export default function AdminFailures() { return null; }',
   '../components/AdminProfilePictures.jsx': 'export default function AdminProfilePictures() { return null; }',
   '../data/bank-registry.generated.js': 'export const BANK_REGISTRY = [];',

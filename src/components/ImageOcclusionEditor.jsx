@@ -583,7 +583,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
         {masks.length > 0 && (
           <details style={{ marginTop: 10 }}>
             <summary style={{ fontSize: 14, color: 'var(--clr-ink-soft)', cursor: 'pointer' }}>
-              รายการกล่อง ({masks.length})
+              รายการกล่อง ({masks.length})<span className="vmx-turn" aria-hidden="true" />
             </summary>
             <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 0' }}>
               {masks.map((m, i) => (

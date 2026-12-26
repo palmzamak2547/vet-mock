@@ -395,7 +395,7 @@ export default {
   },
   {
    "t": 3420,
-   "title": "ทั่วไปแล้ว ก่อให้เกิด acute upper respiratory disease with 100% morbidity and 0% mortality",
+   "title": "",
    "line": "IB ฟักตัว 36 ชม. แพร่ทั้งฝูงใน 2 วัน หายใน 14 วัน ไวรัสทำ ciliated epithelial cell ตายจึงติด secondary infection ง่าย",
    "slides": [
     {
@@ -1287,22 +1287,6 @@ export default {
    }
   },
   {
-   "number": "25%",
-   "t": 3480,
-   "slide": {
-    "doc": "powerpoint-infectious-bronchitis-1555d5",
-    "page": 11
-   }
-  },
-  {
-   "number": "20-80%",
-   "t": 3540,
-   "slide": {
-    "doc": "powerpoint-infectious-bronchitis-1555d5",
-    "page": 12
-   }
-  },
-  {
    "number": "o ไข่ลด 3-10% หรือบางฝูงอาจมากถึง 50% (แล้วแต่ strain",
    "t": 3660,
    "slide": {
@@ -1319,15 +1303,7 @@ export default {
    }
   },
   {
-   "number": "แค่ 35%",
-   "t": 3780,
-   "slide": {
-    "doc": "powerpoint-infectious-bronchitis-1555d5",
-    "page": 16
-   }
-  },
-  {
-   "number": "✓1 day old at hatchery: low virulent strain by coarse",
+   "number": "1 day old at hatchery: low virulent strain by coarse",
    "t": 3900,
    "slide": {
     "doc": "powerpoint-infectious-bronchitis-1555d5",
@@ -1335,7 +1311,7 @@ export default {
    }
   },
   {
-   "number": "✓Broiler: booster (more than 7-10 day old or at 10-18",
+   "number": "Broiler: booster (more than 7-10 day old or at 10-18",
    "t": 3900,
    "slide": {
     "doc": "powerpoint-infectious-bronchitis-1555d5",

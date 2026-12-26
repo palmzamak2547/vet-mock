@@ -74,6 +74,20 @@ test('the clips: a card per course with a button per set, every one inside its c
 test.describe('an iPad on its side', () => {
   test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1133, height: 687 }); });
 
+  test('the clips: a course is a row with its picture beside the name, not a cover with a strip of empty paper', async ({ page }) => {
+    await page.goto('/app/videos');
+    const cards = main(page).locator('.vmx-video-card.is-course');
+    await expect(cards.first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const seen = await cards.evaluateAll((all) => all.map((card) => ({
+      high: Math.round(card.getBoundingClientRect().height),
+      beside: card.querySelector('.vmx-video-thumb').getBoundingClientRect().right <= card.querySelector('.vmx-video-card-title').getBoundingClientRect().left + 1,
+    })));
+    expect(seen.length).toBeGreaterThan(6);
+    expect(seen.filter((card) => card.high > 130 || !card.beside)).toEqual([]);
+    expect(await height(page), 'screens').toBeLessThan(1.7);
+  });
+
   test('Home: the courses take the whole width once the panels of today end', async ({ page }) => {
     await page.goto('/app');
     const cards = main(page).locator('.vmx-subject-card');

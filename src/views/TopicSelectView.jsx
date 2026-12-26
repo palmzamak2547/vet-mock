@@ -1183,7 +1183,7 @@ function ExamFormatBanner({ format }) {
       marginBottom: 20,
     }}>
       <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontSize: 14, fontWeight: 600, color: 'var(--clr-ink)' }}>
-        สัดส่วนคะแนนและรูปแบบข้อสอบ
+        สัดส่วนคะแนนและรูปแบบข้อสอบ<span className="vmx-turn" aria-hidden="true" />
       </summary>
 
       {items.length > 0 && (

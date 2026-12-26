@@ -22,7 +22,9 @@ A checkout that stands still is given up after a minute and asked for again: eve
 the second runs only when the first did not end well. On 25 Dec 2026 `git fetch` stood still without a word until its
 job ran out of time, on main (#517) and again on a pull request with git's own limit for slow downloads set (#520). A
 normal checkout takes 5 to 20 s. Tried on GitHub against a server that never answers: given up at 60 s, the second
-checkout done 4 s later.
+checkout done 4 s later. The second ask is given up after three minutes and fails its job. Until 26 Dec it
+had no limit: at 289e53eb both asks stood still, the job ran out of its ten minutes, which GitHub calls cancelled, and
+`main-rerun-once.yml` reruns only what failed. The release waited 15 minutes for a rerun by hand.
 
 ## When production is broken
 

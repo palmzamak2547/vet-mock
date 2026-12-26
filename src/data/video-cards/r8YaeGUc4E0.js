@@ -652,14 +652,6 @@ export default {
    "t": 180
   },
   {
-   "number": "%E0%B8%B5%E0%B9%89%E0%B8%A2%E0%B8%87%E0%B8%9B%E0%B8%A5%E0%B8%B",
-   "t": 240,
-   "slide": {
-    "doc": "fish-biology-26e176",
-    "page": 9
-   }
-  },
-  {
    "number": "2%E0%B8%99%E0%B8%B4%E0%B8%A5-4.jpg",
    "t": 240,
    "slide": {

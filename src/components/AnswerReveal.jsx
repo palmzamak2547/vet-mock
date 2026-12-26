@@ -212,7 +212,7 @@ export function MatchReview({ q, userAns, answered }) {
             const missed = name ? missedNames.includes(said.toLowerCase()) : missedNames.some((n) => lower.includes(n));
             return (
               <details key={k} open={missed || undefined} className={missed ? 'is-missed' : ''}>
-                <summary><span lang={langOf(said || p)}>{name ? `${letterOf(name)}${said}` : paragraphTitle(p)}</span>{missed && <span className="missed">มีข้อที่พลาด</span>}</summary>
+                <summary><span lang={langOf(said || p)}>{name ? `${letterOf(name)}${said}` : paragraphTitle(p)}</span>{missed && <span className="missed">มีข้อที่พลาด</span>}<span className="vmx-turn" aria-hidden="true" /></summary>
                 <RichBlocks text={p} />
               </details>
             );

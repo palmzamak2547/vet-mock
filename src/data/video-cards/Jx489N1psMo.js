@@ -144,7 +144,7 @@ export default {
   },
   {
    "t": 600,
-   "title": "1. Endemic (baseline)",
+   "title": "1. Endemic (baseline)",
    "line": "endemic พบปกติ outbreak จำกัดพื้นที่ epidemic วงกว้าง pandemic หลายทวีป sporadic พบไม่สม่ำเสมอ",
    "slides": [
     {
@@ -155,7 +155,7 @@ export default {
   },
   {
    "t": 1200,
-   "title": "1. Endemic (baseline) (ต่อ)",
+   "title": "1. Endemic (baseline) (ต่อ)",
    "line": "สาเหตุได้แก่เชื้อเพิ่มปริมาณหรือความรุนแรง สิ่งแวดล้อมใหม่ host susceptibility สูงขึ้น และ exposure เพิ่ม",
    "slides": [
     {
@@ -177,7 +177,7 @@ export default {
   },
   {
    "t": 1440,
-   "title": "Step 1 Prepare for field work",
+   "title": "Step 1 Prepare for field work",
    "line": "เตรียมทีมสหสาขา แบ่งหน้าที่ชัดเจน สวม PPE และติดต่อผู้นำชุมชนก่อนเข้าพื้นที่",
    "slides": [
     {
@@ -380,7 +380,7 @@ export default {
   },
   {
    "t": 4380,
-   "title": "Use analytical epidemiology",
+   "title": "Use analytical epidemiology",
    "line": "case control เหมาะกับโรคหายากและคำนวณ odds ratio ส่วน cohort คำนวณ relative risk ได้",
    "slides": [
     {
@@ -403,7 +403,7 @@ export default {
   },
   {
    "t": 4800,
-   "title": "The cohort study design",
+   "title": "The cohort study design",
    "line": "cohort เหมาะกับประชากรเล็กชัดเจน frequent disease ส่วน case control เหมาะกับโรคพบน้อย",
    "slides": [
     {
@@ -832,7 +832,7 @@ export default {
    }
   },
   {
-   "number": "Diarrhea within 3 days after having",
+   "number": "Diarrhea within 3 days after having",
    "t": 5280,
    "slide": {
     "doc": "2-outbreak-investigation-sj-2026-1893b7",

@@ -1866,38 +1866,6 @@ export default {
    }
   },
   {
-   "number": "= AFB1 100 μg/kg of feed",
-   "t": 5220,
-   "slide": {
-    "doc": "ae-adeno-salmo-omphalitis-ascites-staph-717e8d",
-    "page": 100
-   }
-  },
-  {
-   "number": "= AFB1 200 μg/kg of feed",
-   "t": 5220,
-   "slide": {
-    "doc": "ae-adeno-salmo-omphalitis-ascites-staph-717e8d",
-    "page": 100
-   }
-  },
-  {
-   "number": "= AFB1 100 μg/kg of feed  + FAdV-4",
-   "t": 5220,
-   "slide": {
-    "doc": "ae-adeno-salmo-omphalitis-ascites-staph-717e8d",
-    "page": 100
-   }
-  },
-  {
-   "number": "= AFB1 200 μg/kg of feed  + FAdV-4",
-   "t": 5220,
-   "slide": {
-    "doc": "ae-adeno-salmo-omphalitis-ascites-staph-717e8d",
-    "page": 100
-   }
-  },
-  {
    "number": "Sudden increase in mortality : 20 - 80%",
    "t": 5520,
    "slide": {
@@ -1959,46 +1927,6 @@ export default {
    "slide": {
     "doc": "ae-adeno-salmo-omphalitis-ascites-staph-717e8d",
     "page": 137
-   }
-  },
-  {
-   "number": "42 (11%)",
-   "t": 7200,
-   "slide": {
-    "doc": "ae-adeno-salmo-omphalitis-ascites-staph-717e8d",
-    "page": 145
-   }
-  },
-  {
-   "number": "338 (89%)",
-   "t": 7200,
-   "slide": {
-    "doc": "ae-adeno-salmo-omphalitis-ascites-staph-717e8d",
-    "page": 145
-   }
-  },
-  {
-   "number": "15.2%",
-   "t": 7200,
-   "slide": {
-    "doc": "ae-adeno-salmo-omphalitis-ascites-staph-717e8d",
-    "page": 145
-   }
-  },
-  {
-   "number": "5%",
-   "t": 7200,
-   "slide": {
-    "doc": "ae-adeno-salmo-omphalitis-ascites-staph-717e8d",
-    "page": 145
-   }
-  },
-  {
-   "number": "12%",
-   "t": 7200,
-   "slide": {
-    "doc": "ae-adeno-salmo-omphalitis-ascites-staph-717e8d",
-    "page": 145
    }
   },
   {

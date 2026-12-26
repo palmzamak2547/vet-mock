@@ -999,7 +999,7 @@ export default {
    "t": 5820
   },
   {
-   "number": "◼most common (95% of anthrax cases)",
+   "number": "most common (95% of anthrax cases)",
    "t": 1080,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1007,7 +1007,7 @@ export default {
    }
   },
   {
-   "number": "◼mortality rate about 20%",
+   "number": "mortality rate about 20%",
    "t": 1080,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1015,7 +1015,7 @@ export default {
    }
   },
   {
-   "number": "◼not common; high mortality rate (25% to 60%)",
+   "number": "not common; high mortality rate (25% to 60%)",
    "t": 1140,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1023,7 +1023,7 @@ export default {
    }
   },
   {
-   "number": "◼germination (1-60 days)",
+   "number": "germination (1-60 days)",
    "t": 1320,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1031,7 +1031,7 @@ export default {
    }
   },
   {
-   "number": "◼extremely high mortality rate (95%)",
+   "number": "extremely high mortality rate (95%)",
    "t": 1320,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1039,7 +1039,7 @@ export default {
    }
   },
   {
-   "number": "◼treat for 60 days because of the risk of delayed",
+   "number": "treat for 60 days because of the risk of delayed",
    "t": 1740,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1063,7 +1063,7 @@ export default {
    }
   },
   {
-   "number": "◼treat surrounding soil with 25% formalin or 5-10% NaOH",
+   "number": "treat surrounding soil with 25% formalin or 5-10% NaOH",
    "t": 2040,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1071,7 +1071,7 @@ export default {
    }
   },
   {
-   "number": "◼incubation period ranges from 2 days to many years",
+   "number": "incubation period ranges from 2 days to many years",
    "t": 2340,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1079,7 +1079,7 @@ export default {
    }
   },
   {
-   "number": "◼doxycycline (100 mg twice a day) plus chloramphenicol",
+   "number": "doxycycline (100 mg twice a day) plus chloramphenicol",
    "t": 2820,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1103,15 +1103,7 @@ export default {
    }
   },
   {
-   "number": "for 2 to 5 months",
-   "t": 2820,
-   "slide": {
-    "doc": "bacterial-zoonoses-115b9f",
-    "page": 31
-   }
-  },
-  {
-   "number": "◼ceftazidime (2 g three times a day i.v.) or imipenem (0.5 to",
+   "number": "ceftazidime (2 g three times a day i.v.) or imipenem (0.5 to",
    "t": 2820,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1159,7 +1151,7 @@ export default {
    }
   },
   {
-   "number": "◼incubation period is variable (1 – 3 weeks to",
+   "number": "incubation period is variable (1 – 3 weeks to",
    "t": 5160,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1167,7 +1159,7 @@ export default {
    }
   },
   {
-   "number": "◼incubation period approximately 1 – 2 weeks",
+   "number": "incubation period approximately 1 – 2 weeks",
    "t": 6360,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1175,7 +1167,7 @@ export default {
    }
   },
   {
-   "number": "◼two distinct clinical syndromes: anicteric type (90%)",
+   "number": "two distinct clinical syndromes: anicteric type (90%)",
    "t": 6360,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",
@@ -1191,7 +1183,7 @@ export default {
    }
   },
   {
-   "number": "◼“acute leptospiremic phase”, lasting 7 to 10 days",
+   "number": "“acute leptospiremic phase”, lasting 7 to 10 days",
    "t": 6360,
    "slide": {
     "doc": "bacterial-zoonoses-115b9f",

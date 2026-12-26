@@ -42,7 +42,7 @@ export default {
   },
   {
    "t": 6469,
-   "text": "ARV ทําให้เอ็นร้อยหวายขาด ต้องคัดทิ้ง ส่วนรายที่เป็นไม่มากหายเองใน 4-6 สัปดาห์"
+   "text": "ARV ทำให้เอ็นร้อยหวายขาด ต้องคัดทิ้ง ส่วนรายที่เป็นไม่มากหายเองใน 4-6 สัปดาห์"
   },
   {
    "t": 7175,
@@ -60,7 +60,7 @@ export default {
   },
   {
    "t": 5887,
-   "text": "biosecurity และ management ที่ดีสําคัญมากในการป้องกัน CIA"
+   "text": "biosecurity และ management ที่ดีสำคัญมากในการป้องกัน CIA"
   }
  ],
  "remember": [
@@ -70,11 +70,11 @@ export default {
   },
   {
    "t": 5603,
-   "text": "ไก่ป่วย CIA มี hematocrit ต่ํากว่า 27% อาจลดเหลือ 6%"
+   "text": "ไก่ป่วย CIA มี hematocrit ต่ำกว่า 27% อาจลดเหลือ 6%"
   },
   {
    "t": 6088,
-   "text": "รีโอไวรัสพบได้ทั่วไปในฟาร์มไก่ทั่วโลก อยู่ในลําไส้หรือระบบหายใจโดยไม่ก่อโรค"
+   "text": "รีโอไวรัสพบได้ทั่วไปในฟาร์มไก่ทั่วโลก อยู่ในลำไส้หรือระบบหายใจโดยไม่ก่อโรค"
   }
  ],
  "chapters": [
@@ -1330,38 +1330,6 @@ export default {
    "slide": {
     "doc": "chicken-infectious-anemia-698e8a",
     "page": 9
-   }
-  },
-  {
-   "number": "6-8 day",
-   "t": 5520,
-   "slide": {
-    "doc": "chicken-infectious-anemia-698e8a",
-    "page": 13
-   }
-  },
-  {
-   "number": "32 – 36 day :",
-   "t": 5520,
-   "slide": {
-    "doc": "chicken-infectious-anemia-698e8a",
-    "page": 13
-   }
-  },
-  {
-   "number": "12 day",
-   "t": 5520,
-   "slide": {
-    "doc": "chicken-infectious-anemia-698e8a",
-    "page": 13
-   }
-  },
-  {
-   "number": "16 day",
-   "t": 5520,
-   "slide": {
-    "doc": "chicken-infectious-anemia-698e8a",
-    "page": 13
    }
   },
   {
