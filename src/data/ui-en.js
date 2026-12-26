@@ -2421,6 +2421,7 @@ export default {
   "ถึงรอบทบทวนแล้ว": "Due for review",
   "ถึงรอบพรุ่งนี้": "Due tomorrow",
   "ถึงรอบ {a}": "Due {a}",
+  "ถึงรอบใน 7 วัน": "Due in 7 days",
   "ถุงน้ำดี": "Gallbladder",
   "ถูก": "Correct",
   "% ถูก": "% correct",
@@ -6135,8 +6136,6 @@ export default {
   "{a} ใบ": {"one":"{a} card","other":"{a} cards"},
   "{a} ใบ{b}": {"one":"{a} card{b}","other":"{a} cards{b}"},
   // The review queue's line holds a bracketed list inside a list: read as a list alone, the bracket was cut at its comma.
-  "{a} ใบ ({b})": {"one":"{a} card ({b})","other":"{a} cards ({b})"},
-  "{a} ใบ ({b}), {c}": {"one":"{a} card ({b}), {c}","other":"{a} cards ({b}), {c}"},
   "\"{a}\" เป็นเอกสารจากคลัง เปิดจากคลังเพื่อเขียนต่อได้เลย ลายเส้นเดิมยังอยู่": "\"{=a}\" is a library document. Open it from the library to keep annotating. Your existing strokes are still there.",
   "{a} เปลี่ยนได้ใน \"ปรับเอง\"": "{a} Change this under \"Customize\".",
   "{a} เปิดหน้าเข้าสู่ระบบของ Google ไม่ได้": "{a} can’t open Google sign-in",

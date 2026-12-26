@@ -213,14 +213,49 @@ test('the review planner says what today is and starts in one tap', async ({ pag
   }, { srCards: dueCard(card.id), card });
   await page.goto('/app/review');
 
-  // B5: the line says what the session holds.
-  // The bank's unseen cards join the queue too, and the line says so.
-  await expect(page.locator('#vmx-srs-summary')).toHaveText(/^จัดให้แล้ว: 25 ใบ \(ค้างทบทวน 1, ใหม่ [\d,]+\), ปี 5, ทุกวิชา/, { timeout: 20_000 });
+  // B5: the page says what this round holds: one card that is due, and unseen cards of the bank after it. Until 5.387.0
+  // the line gave the whole bank instead, "25 ใบ (ค้างทบทวน 1, ใหม่ 4,617)".
+  await expect(page.locator('#vmx-srs-summary')).toHaveText(/^จัดให้แล้ว: 25 ใบ, ปี 5, ทุกวิชา/, { timeout: 20_000 });
+  const pack = page.locator('.vmx-pack:not(.vmx-decide-ghost)');
+  await expect(pack.locator('.vmx-pack-key')).toHaveText('ค้างทบทวน 1ใหม่ 24');
+  await expect(pack.locator('.vmx-pack-row i')).toHaveCount(25);
+  await expect(pack.locator('.vmx-pack-row i.is-due')).toHaveCount(1);
+  // Nothing comes due in the days after today, so no chart of one column is drawn.
+  await expect(page.locator('.vmx-due-week')).toHaveCount(0);
   await expect(page.locator('.vmx-decide-why')).toHaveText('ใบที่ค้างนานสุดมาก่อน');
   await expect(page.getByRole('button', { name: 'ปรับเอง', exact: true })).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByRole('group', { name: 'จำนวนวันนี้', exact: true })).toBeHidden();
   await page.getByRole('button', { name: 'เริ่มทบทวน', exact: true }).click();
   await expect(page.getByText(card.front, { exact: true })).toBeVisible({ timeout: 20_000 });
+});
+
+test('the week to come stands under the round: what waits now in the colour of the due cards, the rest by day', async ({ page }) => {
+  const DAY = 86_400_000;
+  // A minute before the end of the pinned day in Bangkok, so "later today" is today whatever hour the tests are pinned to.
+  const lateToday = (Math.floor((NOW + 7 * 3_600_000) / DAY) + 1) * DAY - 7 * 3_600_000 - 60_000;
+  const cards = [NOW - 2 * DAY, NOW - 3_600_000, lateToday, NOW + DAY, NOW + DAY, NOW + 4 * DAY, NOW + 9 * DAY].map((next, i) => ({
+    id: 9_100_301 + i, type: 'flashcard', subject: 'epidemiology', front: `การ์ดรอบที่ ${i + 1}`, q: `การ์ดรอบที่ ${i + 1}`, back: 'คำตอบ', next }));
+  await page.addInitScript(({ srCards, cards }) => {
+    localStorage.setItem('vmx-selected-year', '5');
+    localStorage.setItem('vmx-seen-landing', '1');
+    localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+    localStorage.setItem('vmx-sr-cards', JSON.stringify(srCards));
+    localStorage.setItem('vmx-user-flashcards', JSON.stringify(cards));
+  }, { srCards: Object.fromEntries(cards.map(({ id, next }) => [id, { ...initCard(id), totalReviews: 2, repetitions: 2, interval: 3, lastReview: next - 3 * DAY, nextReview: next }])), cards });
+  await page.goto('/app/review');
+
+  await expect(page.locator('.vmx-pack:not(.vmx-decide-ghost) .vmx-pack-key')).toHaveText('ค้างทบทวน 2ใหม่ 23', { timeout: 20_000 });
+  const days = page.locator('.vmx-due-week li');
+  await expect(days).toHaveCount(7);
+  await expect(days.locator('b')).toHaveText(['3', '2', '', '', '1', '', '']);
+  // Two of today's three wait already, the third comes due before midnight.
+  const share = await days.first().evaluate((li) => { const [column, now] = li.querySelectorAll('i'); return now.offsetHeight / column.offsetHeight; });
+  expect(share).toBeGreaterThan(0.6);
+  expect(share).toBeLessThan(0.72);
+  // The page stays as wide as the screen, and the way to begin stands above the chart.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  const start = await page.getByRole('button', { name: 'เริ่มทบทวน', exact: true }).boundingBox();
+  expect((await page.locator('.vmx-due-week').boundingBox()).y).toBeGreaterThan(start.y + start.height);
 });
 
 test('the planner line follows a row the moment it is tapped, and a size nobody chose is not theirs', async ({ page }) => {
