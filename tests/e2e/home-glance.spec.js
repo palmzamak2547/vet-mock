@@ -95,6 +95,49 @@ test.describe('outside an exam window', () => {
     }
   });
 
+  test('weeks before the exams their own days fill the half beside the plan', async ({ page, context }) => {
+    // Further off than the strip can hold from today, no strip was drawn: a number stood alone in half a panel.
+    await seed(context, []);
+    await page.clock.setFixedTime(new Date('2026-10-05T13:00:00+07:00'));
+    for (const size of [{ width: 1133, height: 687 }, { width: 1280, height: 800 }]) {
+      await page.setViewportSize(size);
+      await page.goto('/app');
+      const strip = page.locator('.vmx-command-bridge .vmx-countdown-strip');
+      await expect(strip).toBeVisible({ timeout: 20_000 });
+      const days = await strip.evaluate((el) => [...el.children].map((d) => d.innerText.match(/\d+/)?.[0]));
+      expect(days[0], 'the first day of the exams').toBe('23');
+      expect(days.at(-1), 'the last').toBe('4');
+      const { hidden, used } = await strip.evaluate((el) => ({
+        hidden: el.scrollWidth - el.clientWidth,
+        used: (el.lastElementChild.getBoundingClientRect().right - el.firstElementChild.getBoundingClientRect().left) / el.clientWidth,
+      }));
+      expect(hidden, `${size.width} px`).toBeLessThanOrEqual(0);
+      expect(used, `${size.width} px`).toBeGreaterThan(0.9);
+    }
+  });
+
+  test('a week with nothing in it gives its place to the last twelve weeks', async ({ page, context }) => {
+    const now = Date.parse('2026-12-28T10:00:00+07:00');
+    await page.clock.setFixedTime(new Date(now));
+    await seed(context, rows(now, [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, ...Array(20).fill(0)]));
+    for (const size of [{ width: 1133, height: 687 }, { width: 480, height: 960 }, { width: 320, height: 640 }]) {
+      await page.setViewportSize(size);
+      await page.goto('/app');
+      const glance = page.locator('[data-week-glance]');
+      await expect(glance).toHaveAccessibleName('12 สัปดาห์ล่าสุดทำ 18 ข้อ, เปิดความคืบหน้า', { timeout: 20_000 });
+      const weeks = await columns(glance);
+      expect(weeks.map((w) => (w.none ? 0 : 1))).toEqual([0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0]);
+      expect(Math.abs(weeks[9].tall - 2 * weeks[7].tall), 'twice the answers, twice the height').toBeLessThanOrEqual(1);
+      // The names of the months stand clear of each other and inside the panel.
+      const names = await glance.locator('.vmx-glance-days > span > span').evaluateAll((els) => els.filter((el) => el.textContent.trim()).map((el) => {
+        const range = document.createRange(); range.selectNodeContents(el); const r = range.getBoundingClientRect(); return [r.left, r.right];
+      }));
+      expect(names.length).toBeGreaterThanOrEqual(3);
+      for (let i = 1; i < names.length; i += 1) expect(names[i][0] - names[i - 1][1], `${size.width} px`).toBeGreaterThanOrEqual(2);
+      expect(names.at(-1)[1]).toBeLessThanOrEqual(size.width - 8);
+    }
+  });
+
   test('in English the names of the days stand beside each other, and an empty week leaves no hole', async ({ page, context }) => {
     // Mon, Tue and Wed were drawn over each other on a phone 390 px wide.
     await page.clock.setFixedTime(new Date('2026-12-27T10:00:00+07:00'));
@@ -123,6 +166,18 @@ test.describe('outside an exam window', () => {
     const glance = page.locator('[data-week-glance]');
     await expect(glance).toContainText('เริ่มวันแรกวันนี้', { timeout: 20_000 });
     expect((await columns(glance)).every((d) => d.none && d.says === '')).toBe(true);
+    // Beside the plan the empty half holds a starting line; a phone does not fetch it.
+    await expect(glance.locator('img')).toHaveCount((page.viewportSize()?.width ?? 0) >= 1024 ? 1 : 0);
+    await page.setViewportSize({ width: 1133, height: 687 });
+    const art = glance.locator('img');
+    await expect.poll(() => art.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+    // How tall it is depends on the font: what holds is that nothing is left over above, between or below the pieces.
+    const holes = await glance.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const at = [...el.children].map((child) => child.getBoundingClientRect()).sort((x, y) => x.top - y.top);
+      return at.map((rect, i) => rect.top - (i ? at[i - 1].bottom : box.top)).concat(box.bottom - at.at(-1).bottom).map(Math.round);
+    });
+    expect(Math.max(...holes), `${holes} px between the pieces`).toBeLessThanOrEqual(24);
   });
 });
 

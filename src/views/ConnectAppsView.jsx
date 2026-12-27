@@ -203,9 +203,8 @@ export default function ConnectAppsView({ goHome, setView, user, history, select
   useEffect(() => { document.title = 'เชื่อมแอป | VetMock'; }, []);
   return (
     <div className="vmx-conn">
-      <BackBar onBack={() => (goHome ? goHome() : setView('home'))} label="หน้าแรก" mochi={false} />
-      <h1>เชื่อมแอป</h1>
-      <p className="vmx-conn-lead">ใช้ VetMock คู่กับแอปที่คุณใช้อยู่แล้ว</p>
+      <BackBar onBack={() => (goHome ? goHome() : setView('home'))} label="หน้าแรก" />
+      <div className="vmx-hero"><h1>เชื่อม<em>แอป</em></h1><p>ใช้ VetMock คู่กับแอปที่คุณใช้อยู่แล้ว</p></div>
       <LeaveApp />
       <AnkiSection history={history} />
       <CalendarSection selectedYear={Number(selectedYear) || null} history={history} />

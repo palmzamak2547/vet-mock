@@ -356,7 +356,7 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
       <BackBar onBack={goHome} label="หน้าแรก" />
 
       <div className="vmx-hero vmx-acct-hero">
-        <h1>บัญชีและข้อมูล</h1>
+        <h1>บัญชี<em>และข้อมูล</em></h1>
       </div>
 
       <div className="vmx-acct">

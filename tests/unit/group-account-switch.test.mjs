@@ -377,7 +377,7 @@ test('DA-01: a create still out when the account switches is not added to B\'s l
 
 test('DA-01: a group opened from the list remembers which account opened it', async () => {
   const { view, calls } = await groupsView();
-  find(view.tree, (n) => n.type === 'button' && textOf(n) === 'เปิด').props.onClick();
+  find(view.tree, (n) => n.type === 'button' && n.props['aria-label']?.startsWith('เปิดกลุ่ม')).props.onClick();
   assert.equal(calls.opened[0].id, 'g-A');
   assert.equal(calls.opened[0].openedBy, 'A');
 });

@@ -31,8 +31,8 @@ async function loadView(file, deps) {
   const { code } = await transformWithEsbuild(body, file, {
     loader: 'jsx', jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment',
   });
-  const imported = [...src.matchAll(/^import\s+(?:(\w+)|\{([^}]+)\})\s+from\s+'[^']+';$/gm)]
-    .flatMap(([, def, named]) => (def ? [def] : named.split(',').map((n) => n.trim()).filter(Boolean)));
+  const imported = [...src.matchAll(/^import\s+(\w+)?(?:,\s*)?(?:\{([^}]+)\})?\s+from\s+'[^']+';$/gm)]
+    .flatMap(([, def, named = '']) => [def, ...named.split(',').map((n) => n.trim())].filter(Boolean));
   return (hooks) => {
     const scope = { h, Fragment: 'Fragment' };
     for (const n of imported) {
@@ -150,7 +150,7 @@ function openCreate(view, name = 'Vet 86 Final') {
 }
 
 const submit = (form) => form.props.onSubmit({ preventDefault() {} });
-const rowNames = (view) => findAll(view.tree, (n) => n.type === 'h3').map(textOf);
+const rowNames = (view) => findAll(view.tree, (n) => n.type === 'strong' && n.props.translate === 'no').map(textOf);
 
 test('two submits before the first answer send ONE create', async () => {
   const pending = [];

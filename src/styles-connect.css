@@ -3,8 +3,6 @@
    would make Drive's and Calendar's colours muddy. */
 .vmx-conn { max-width: 880px; margin: 0 auto; padding-bottom: max(32px, env(safe-area-inset-bottom)); }
 .vmx-conn-top { margin-bottom: 12px; }
-.vmx-conn h1 { margin: 0; font-family: var(--vmx-display); font-size: 28px; font-weight: 600; color: var(--clr-ink); }
-.vmx-conn-lead { margin: 6px 0 24px; color: var(--clr-ink-soft); font-size: 15px; }
 .vmx-conn-section { margin-bottom: 28px; }
 .vmx-conn-section > h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--clr-ink-soft); }
 .vmx-conn-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }

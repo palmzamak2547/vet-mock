@@ -1075,22 +1075,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .vmx-context-pill:focus-visible .vmx-context-caret { transform: none; }
 }
 
-/* Shared reset for a full-card button. Keeps native keyboard semantics while
-   allowing feature cards to retain their visual layout. */
-.vmx-pressable-card {
-  appearance: none;
-  border: 0;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  width: 100%;
-  box-sizing: border-box;
-  background: transparent;
-}
-.vmx-pressable-card:focus-visible {
-  outline: 3px solid var(--clr-sage);
-  outline-offset: 3px;
-}
 .vmx-icon-close {
   width: var(--touch-min) !important;
   height: var(--touch-min) !important;
@@ -1098,8 +1082,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   min-height: var(--touch-min) !important;
   display: inline-grid !important;
   place-items: center;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  box-sizing: border-box;
+  background: none;
+  color: var(--clr-ink-soft);
+  cursor: pointer;
 }
 .vmx-icon-close:focus-visible {
   outline: 2px solid var(--clr-ink);
@@ -5467,6 +5455,9 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 .vmx-glance-run > span { grid-column: 1 / -1; }
 .vmx-glance-run strong { font-size: 16px; color: var(--clr-ink); }
 .vmx-glance-days { --high: 40px; flex: 1; display: grid; grid-template-columns: repeat(7, minmax(max-content, 1fr)); }
+.vmx-glance.is-weeks .vmx-glance-days { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.vmx-glance.is-weeks .vmx-glance-days span span { white-space: nowrap; }
+.vmx-glance-art { width: 100%; height: 0; min-height: 100%; object-fit: contain; }
 .vmx-glance-days > span { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: calc(var(--high) + 46px); color: var(--clr-ink-soft); }
 .vmx-glance-days b { font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .vmx-glance-days i { width: min(22px, 72%); height: max(4px, calc(var(--tall, 0) * var(--high))); border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--clr-right) 52%, var(--clr-surface)); }
@@ -5482,9 +5473,10 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   .vmx-glance-days { --high: 84px; }
   /* Alone in its half of the plan, it is as tall as the plan beside it. */
   .vmx-command-bridge-left > .vmx-glance { height: 100%; grid-template-rows: auto 1fr; align-items: stretch; }
-  .vmx-command-bridge-left > .vmx-glance > .vmx-glance-days { --high: 132px; align-items: end; min-height: 178px; container-type: size; }
+  .vmx-command-bridge-left > .vmx-glance.is-new { grid-template-rows: auto 1fr auto; }
+  .vmx-command-bridge-left > .vmx-glance:not(.is-new) > .vmx-glance-days { --high: 132px; align-items: end; min-height: 178px; container-type: size; }
   /* The fullest day reaches the top of the panel, however tall the plan beside it is: 46 px are its number and its letter. */
-  @supports (height: 1cqh) { .vmx-command-bridge-left > .vmx-glance > .vmx-glance-days > span { --high: calc(100cqh - 46px); } }
+  @supports (height: 1cqh) { .vmx-command-bridge-left > .vmx-glance:not(.is-new) > .vmx-glance-days > span { --high: calc(100cqh - 46px); } }
 }
 @media (forced-colors: active) { .vmx-glance-days i, .vmx-ring-share { forced-color-adjust: none; } }
 
@@ -5517,7 +5509,6 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 .vmx-quest-words b { flex: 1 0 100%; font-weight: 600; color: var(--clr-ink); overflow-wrap: anywhere; }
 .vmx-quest .vmx-btn { flex: none; }
 .vmx-quest.is-claimed .vmx-quest-words b { color: var(--clr-ink-soft); }
-.vmx-goal-card .vmx-icon-close { border: 0; background: none; color: var(--clr-ink-soft); cursor: pointer; }
 .vmx-goal-card .vmx-icon-close:hover { background: var(--vmx-surface-muted); color: var(--clr-ink); }
 .vmx-goal-card .vmx-icon-close svg { width: 20px; height: 20px; }
 .vmx-day-task { display: flex; align-items: center; gap: 8px; border-radius: var(--r-sm); }
