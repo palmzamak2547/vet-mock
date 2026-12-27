@@ -77,7 +77,7 @@
 }
 .vmx-atlas-now img { width: 40px; height: 40px; object-fit: contain; border-radius: var(--r-sm); background: var(--atlas-ground); }
 .vmx-atlas-now > span { display: grid; min-width: 0; line-height: 1.4; }
-.vmx-atlas-now :is(strong, small) { margin-top: -3px; padding-top: 3px; }
+.vmx-atlas-now :is(strong, small) { margin-block: -3px; padding-block: 3px; }
 .vmx-atlas-now :is(strong, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); }
 .vmx-atlas-now small, .vmx-atlas-view :is(em, small) { color: var(--clr-ink-soft); font-size: var(--text-sm); }
 .vmx-atlas-modes { display: flex; gap: 2px; margin-inline: auto; }

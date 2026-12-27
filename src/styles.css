@@ -1804,15 +1804,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     --subject-cover-height: 116px;
   }
 }
-/* Inside the card's round corners: at its very edge the first percents of a course were cut off by the corner. */
+/* The line between the picture and the name fills up as the course is worked through. Under the words, where it stood
+   until 5.388.0, it touched the count above it. */
 .vmx-subject-progress-bar {
   position: absolute;
-  bottom: 8px;
-  left: var(--space-4);
-  right: var(--space-4);
-  height: 4px;
-  border-radius: var(--r-pill);
-  background: var(--clr-surface-2);
+  top: calc(var(--subject-cover-height) - 4px);
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: color-mix(in srgb, var(--clr-ink) 14%, var(--clr-surface));
   overflow: hidden;
   pointer-events: none;
 }

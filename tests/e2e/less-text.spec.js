@@ -112,3 +112,23 @@ test('a tile on About opens its page, and Back comes back to it', async ({ page,
   await page.goBack();
   await expect(tile).toBeVisible();
 });
+
+test('each way to back up is a row that says what its file holds, and no paragraph stands over them', async ({ page, context }) => {
+  await student(context);
+  for (const width of [390, 480, 1133]) {
+    await page.setViewportSize({ width, height: width > 1000 ? 687 : 844 });
+    await page.goto('/app/progress');
+    const fold = page.locator('.vmx-prog-backup');
+    await expect(fold).toBeAttached({ timeout: 20_000 });
+    if (!(await fold.evaluate((el) => el.open))) await fold.locator('summary').click();
+    const rows = fold.getByRole('button', { name: /ไฟล์สำรอง|สำรองประวัติ|สำรองเครื่องมือ/ });
+    await expect(rows).toHaveCount(4);
+    const seen = await rows.evaluateAll((all) => all.map((el) => ({ width: Math.round(el.getBoundingClientRect().width), height: el.offsetHeight, said: el.innerText.trim().split('\n').length })));
+    expect(new Set(seen.map((row) => row.width)).size, `${width} px: rows of one width`).toBe(1);
+    for (const row of seen) { expect(row.height).toBeGreaterThanOrEqual(44); expect(row.said, 'a name and what is in the file').toBe(2); }
+    const long = await fold.locator('p').evaluateAll((all) => all.map((el) => el.textContent.trim().length).filter((n) => n > 60));
+    expect(long, 'a paragraph to read before the choice').toEqual([]);
+  }
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /^ส่งออกไฟล์สำรอง/ }).click()]);
+  expect(file.suggestedFilename()).toMatch(/^vetmock-backup-.*\.json$/);
+});
