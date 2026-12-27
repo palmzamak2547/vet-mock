@@ -172,7 +172,7 @@ export default function IgCardStudioView({ goHome }) {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))', gap: 16 }}>
         {cards.map((card, i) => (
           <div key={card.q.id} className="vmx-dash-card" style={{ padding: 12 }}>
             <img src={card.url} alt={`การ์ดคำถามข้อ ${i + 1}: ${card.subjectName}`} width={1080} height={1350} style={{ width: '100%', height: 'auto', borderRadius: 8, display: 'block' }} />

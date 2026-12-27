@@ -72,7 +72,7 @@
 .ad-detail { margin-top: 12px; padding: 16px 18px; border: 1px solid var(--clr-border); border-radius: 16px; background: var(--clr-bg); display: grid; gap: 14px; }
 .ad-detail-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: flex-start; }
 .ad-detail-head h3 { margin: 0; font-family: var(--vmx-display); font-weight: 600; font-size: 17px; line-height: var(--lh-heading); letter-spacing: 0; color: var(--clr-ink); }
-.ad-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; align-items: start; }
+.ad-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 14px; align-items: start; }
 .ad-options { display: grid; gap: 6px; }
 .ad-option { display: grid; grid-template-columns: 22px minmax(0, 1fr) 90px 40px; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--clr-border); background: var(--clr-surface); font-size: 13px; }
 .ad-option.is-key { border-color: var(--clr-sage); background: color-mix(in srgb, var(--clr-sage) 10%, var(--clr-surface)); }

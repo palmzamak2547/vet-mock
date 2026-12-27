@@ -22,6 +22,7 @@ import { useEffect, useMemo, useState, useCallback } from 'react';
 import { subjectText } from '../hooks/utils.js';
 import { loadPins, removePins, subscribePins, PINBOARD_MAX } from '../lib/pinboard.js';
 import { langOf } from '../lib/content-lang.js';
+import { timeAgo } from '../lib/time-ago.js';
 import { SUBJECTS_BY_YEAR, SUBJECTS } from '../data/curriculum.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
 import { EMPTY_ART } from '../data/art.js';
@@ -33,27 +34,6 @@ const TYPE_META = {
   flashcard: { label: 'Flashcard',  iconName: 'repeat',   color: '#7d4a7d' },
   note:      { label: 'โน้ตข้อ',     iconName: 'note',     color: '#c8a64b' },
 };
-
-// Thai relative time. Falls back to a manual format if RTF is missing.
-let _rtf = null;
-function relTime(ts) {
-  if (!ts) return '';
-  const now = Date.now();
-  const diffSec = Math.round((ts - now) / 1000);
-  try {
-    if (!_rtf) _rtf = new Intl.RelativeTimeFormat('th', { numeric: 'auto' });
-    const abs = Math.abs(diffSec);
-    if (abs < 60)       return _rtf.format(Math.round(diffSec), 'second');
-    if (abs < 3600)     return _rtf.format(Math.round(diffSec / 60), 'minute');
-    if (abs < 86400)    return _rtf.format(Math.round(diffSec / 3600), 'hour');
-    if (abs < 2592000)  return _rtf.format(Math.round(diffSec / 86400), 'day');
-    if (abs < 31536000) return _rtf.format(Math.round(diffSec / 2592000), 'month');
-    return _rtf.format(Math.round(diffSec / 31536000), 'year');
-  } catch {
-    const d = new Date(ts);
-    return d.toLocaleDateString('th-TH');
-  }
-}
 
 const subjectThaiName = (id) => SUBJECTS.find((x) => x.id === id)?.name || '';
 const thaiDate = (value) => {
@@ -290,7 +270,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))',
             gap: 12,
           }}
         >
@@ -402,7 +382,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
                     );
                   })()}
                   <span style={{ marginTop: 'auto', fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)', opacity: 0.8 }}>
-                    เพิ่มเมื่อ {relTime(pin.addedAt)}
+                    {timeAgo(pin.addedAt)}
                   </span>
                 </button>
                 <button

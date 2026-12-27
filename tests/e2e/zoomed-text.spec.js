@@ -151,6 +151,39 @@ for (const path of ['/app', '/#lab', '/app/about', '/app/progress', '/app/course
   });
 }
 
+test('a pinned question stays on the page', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('vmx-pinboard', JSON.stringify([{ id: 1, type: 'question', label: 'ยีนดื้อยาที่ถ่ายทอดผ่าน plasmid',
+    payload: { id: 105953, subject: 'one-health', stem: 'ยีนดื้อยาที่ถ่ายทอดผ่าน plasmid' }, addedAt: 1 }])));
+  await visit(page, '/app/pinboard');
+  const key = page.getByRole('button', { name: 'ลบพินนี้' });
+  await expect(key).toBeVisible();
+  expect((await key.boundingBox()).width).toBeGreaterThanOrEqual(43.9);
+  expect(await key.evaluate((el) => Math.round(el.getBoundingClientRect().right))).toBeLessThanOrEqual(ZOOMED.width - 8);
+});
+
+test('the steps of practice have room for their English names', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('vmx-lang', '"en"'));
+  await visit(page, '/app');
+  await page.locator('.vmx-bottom-nav-item').nth(2).click();
+  await expect(page.locator('.vmx-ladder-step')).toHaveCount(3);
+  await expect(page.locator('.vmx-ladder-label').first()).toHaveText('Understand');
+  const past = await page.locator('.vmx-ladder-label').evaluateAll((els) => els.filter((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const step = el.closest('.vmx-ladder-step');
+    return range.getBoundingClientRect().right > step.getBoundingClientRect().right - 4 || step.getBoundingClientRect().height < 43.9;
+  }).map((el) => el.textContent));
+  expect(past).toEqual([]);
+});
+
+test('the class years are a finger wide, and a period is not broken inside its name', async ({ page }) => {
+  await visit(page, '/app/study');
+  await page.getByRole('button', { name: /สลับช่วงสอบหรือชั้นปี/ }).click();
+  await expect(page.locator('.vmx-scope-years button')).toHaveCount(6);
+  await expect.poll(async () => Math.min(...(await boxes(page, '.vmx-scope-years button')).map((b) => b.right - b.left))).toBeGreaterThanOrEqual(44);
+  expect(await lines(page.locator('.vmx-scope-paper strong'))).toEqual([1, 1, 1, 1]);
+});
+
 test('every way of the Atlas is in reach, and the specimen shows itself', async ({ page }) => {
   await visit(page, '/app/atlas');
   const ways = page.locator('.vmx-atlas-modes button');

@@ -277,17 +277,4 @@ export function isReviewer(rep) {
 // How hard a question is, 1 to 5, in words.
 export const LEVELS = ['', 'ง่ายมาก', 'ง่าย', 'กลาง', 'ยาก', 'ยากมาก'];
 
-/** When, as a reader would say it. */
-export function relTime(iso) {
-  if (!iso) return '';
-  const then = new Date(iso).getTime();
-  const diff = Math.max(0, Date.now() - then);
-  const m = Math.floor(diff / 60000);
-  if (m < 1) return 'เมื่อสักครู่';
-  if (m < 60) return `${m} นาทีที่แล้ว`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h} ชั่วโมงที่แล้ว`;
-  const d = Math.floor(h / 24);
-  if (d < 7) return `${d} วันที่แล้ว`;
-  return new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
-}
+export { timeAgo as relTime } from './time-ago.js';

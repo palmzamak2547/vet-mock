@@ -37,6 +37,7 @@ import {
 } from '../lib/supabase.js';
 import { isWebAuthnDismissal, thaiAuthError } from '../lib/auth-errors.js';
 import { thaiError } from '../lib/errors.js';
+import { timeAgo } from '../lib/time-ago.js';
 import { passwordStrength } from '../lib/auth-utils.js';
 import BackBar from '../components/BackBar.jsx';
 import IdentityEditor from '../components/IdentityEditor.jsx';
@@ -444,7 +445,7 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
               {user.last_sign_in_at && (
                 <div>
                   <dt>เข้าสู่ระบบล่าสุด</dt>
-                  <dd title={new Date(user.last_sign_in_at).toLocaleString('th-TH')}>{timeAgoTh(user.last_sign_in_at)}</dd>
+                  <dd title={new Date(user.last_sign_in_at).toLocaleString('th-TH')}>{timeAgo(user.last_sign_in_at) || '—'}</dd>
                 </div>
               )}
             </dl>
@@ -644,20 +645,6 @@ export default function AccountSettingsView({ user, profile = null, goHome, setV
       </div>
     </div>
   );
-}
-
-function timeAgoTh(iso) {
-  if (!iso) return '—';
-  const ts = new Date(iso).getTime();
-  if (!Number.isFinite(ts)) return '—';
-  const diffMin = Math.round((Date.now() - ts) / 60000);
-  if (diffMin < 1) return 'เมื่อสักครู่';
-  if (diffMin < 60) return `${diffMin} นาทีที่แล้ว`;
-  const diffHr = Math.round(diffMin / 60);
-  if (diffHr < 24) return `${diffHr} ชม. ที่แล้ว`;
-  const diffDay = Math.round(diffHr / 24);
-  if (diffDay < 30) return `${diffDay} วันที่แล้ว`;
-  return new Date(iso).toLocaleDateString('th-TH');
 }
 
 function PasswordStrengthBar({ password }) {

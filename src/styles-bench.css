@@ -263,7 +263,7 @@
 }
 .vmx-lesson-cycle__loop { margin: var(--space-2) 0 0; font-size: 14px; font-style: italic; color: var(--clr-ink-soft); }
 
-.vmx-lesson-compare__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-4); }
+.vmx-lesson-compare__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: var(--space-4); }
 .vmx-lesson-compare__side { padding: var(--space-4); border: 1px solid var(--clr-border); border-radius: var(--r-md); background: var(--clr-surface); }
 .vmx-lesson-compare__side.is-good { border-color: var(--clr-right); }
 .vmx-lesson-compare__side.is-bad { border-color: var(--clr-rose); }

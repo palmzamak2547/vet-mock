@@ -494,8 +494,8 @@ test('the display token reaches every heading that asked for it', () => {
   const landing = src('src/styles-landing.css');
   assert.ok(!/font-family:\s*Fraunces/.test(landing),
     'no literal Fraunces stack may remain in the landing stylesheet');
-  assert.ok(src('src/styles.css').includes("--vmx-display: 'Fraunces', 'Sarabun', 'IBM Plex Sans Thai', serif;"),
-    'and the token it defers to must still name the Thai faces');
+  assert.match(src('src/styles.css'), /^ {2}--vmx-display: var\(--vmx-sans\);$/m,
+    'the token is the face of every other heading: an English title stood in a serif beside Thai in Sarabun');
 });
 
 test('a summary can never be hidden by its own entrance animation', () => {

@@ -34,6 +34,7 @@ import BackBar from '../components/BackBar.jsx';
 import MotionLoader from '../components/MotionLoader.jsx';
 import { MotionEnter } from '../components/MotionFeedback.jsx';
 import { thaiError } from '../lib/errors.js';
+import { timeAgo } from '../lib/time-ago.js';
 import { displayDocTitle, docOpenMode, downloadDocFile, findLibraryDoc, missingDocReason, openDocInTab, readerPayload, resolveDocUrl } from '../lib/library.js';
 import { APP_NAMES, externalUrl, inAppBrowser } from '../lib/inapp.js';
 import { readerUrl } from '../lib/view-route.js';
@@ -2461,7 +2462,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 14, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.fileName}</div>
                         <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-                          {r.pageCount} หน้า, เขียนไว้ {r.annotatedPageCount} หน้า, {fmtDate(r.lastOpened)}
+                          {r.pageCount} หน้า, เขียนไว้ {r.annotatedPageCount} หน้า, {timeAgo(r.lastOpened)}
                         </div>
                       </div>
                       <button
@@ -3063,17 +3064,3 @@ async function readWithProgress(res, onProgress, onPercent = () => {}) {
 
 const mb = (n) => (n / 1048576).toFixed(1);
 
-function fmtDate(ts) {
-  if (!ts) return '';
-  try {
-    const d = new Date(ts);
-    const now = Date.now();
-    const diffMin = Math.floor((now - ts) / 60000);
-    if (diffMin < 1) return 'เมื่อกี้';
-    if (diffMin < 60) return `${diffMin} นาทีที่แล้ว`;
-    if (diffMin < 24 * 60) return `${Math.floor(diffMin / 60)} ชม.ที่แล้ว`;
-    return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
-  } catch {
-    return '';
-  }
-}

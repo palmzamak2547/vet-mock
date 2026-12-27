@@ -95,6 +95,27 @@ test.describe('outside an exam window', () => {
     }
   });
 
+  test('in English the names of the days stand beside each other, and an empty week leaves no hole', async ({ page, context }) => {
+    // Mon, Tue and Wed were drawn over each other on a phone 390 px wide.
+    await page.clock.setFixedTime(new Date('2026-12-27T10:00:00+07:00'));
+    await seed(context, [], { 'vmx-lang': '"en"' });
+    for (const width of [360, 390, 480]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/app');
+      const names = page.locator('.vmx-glance-days > span > span');
+      await expect(names).toHaveText(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+      const at = await names.evaluateAll((els) => els.map((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const r = range.getBoundingClientRect();
+        return [r.left, r.right];
+      }));
+      for (let i = 1; i < 7; i += 1) expect(at[i][0] - at[i - 1][1], `${width} px, day ${i + 1}`).toBeGreaterThanOrEqual(2);
+      const hole = await page.locator('.vmx-glance-days').evaluate((el) => el.querySelector('i').getBoundingClientRect().top - el.getBoundingClientRect().top);
+      expect(hole, `${width} px`).toBeLessThanOrEqual(24);
+    }
+  });
+
   test('a first visit draws no week it does not have', async ({ page, context }) => {
     await page.clock.setFixedTime(new Date('2026-12-20T10:00:00+07:00'));
     await seed(context, []);

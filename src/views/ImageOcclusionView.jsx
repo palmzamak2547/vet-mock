@@ -278,7 +278,7 @@ export default function ImageOcclusionView({ goHome /*, setView */ }) {
           // List grid
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))',
             gap: 14,
           }}>
             {decks.map((d) => (
