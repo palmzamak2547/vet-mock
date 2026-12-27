@@ -172,7 +172,7 @@ function AnkiSection({ history }) {
         <ul className="vmx-conn-sets">
           {sets.map((s) => (
             <li key={s.id}>
-              <span className="vmx-conn-set-label">{s.label}<b>{s.keys.size} ข้อ</b></span>
+              <span className="vmx-conn-set-label">{s.label}{s.keys.size > 0 && <b>{s.keys.size} ข้อ</b>}</span>
               {s.keys.size > 0
                 ? <AnkiButton keys={s.keys} label="ส่งเข้า Anki" file={s.file} className="vmx-btn vmx-btn-sm" />
                 : <span className="vmx-conn-set-empty">{s.empty}</span>}

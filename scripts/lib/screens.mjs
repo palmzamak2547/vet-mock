@@ -32,6 +32,7 @@ export const ENGINES = ['chromium', 'webkit', 'firefox'];
 export const LOOKS = {
   plain: {},
   classic: { design: 'classic' },
+  english: { lang: 'en' },
   forest: { palette: 'forest' },
   ocean: { palette: 'ocean' },
   plum: { palette: 'plum' },

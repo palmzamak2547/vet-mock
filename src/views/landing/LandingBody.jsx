@@ -432,7 +432,8 @@ function Hero({ p }) {
 // ============================================================
 // Subjects: the real list, filterable, on the app's own plates
 // ============================================================
-const subjectLabel = (t, s) => t.subjNames?.[s.id] || s.name;
+// An English page names a course in English and leaves its Thai name out; the Thai page says both.
+const subjectLabel = (p, s) => p.t.subjNames?.[s.id] || (p.lang === 'en' && s.sub) || s.name;
 
 const FIRST_SHOWN = 12;
 
@@ -445,7 +446,7 @@ function Subjects({ p }) {
   const byCount = useMemo(() => [...p.realSubjects].sort((a, b) => b.count - a.count), [p.realSubjects]);
   const q = query.trim();
   // The same words the app's own search of courses knows (หมู, วัว, "com 5").
-  const entries = useMemo(() => new Map(p.realSubjects.map((s) => [s.id, subjectSearchEntry({ id: s.id, name: s.name, name_en: `${s.sub || ''} ${subjectLabel(t, s)}` })])), [p.realSubjects, t]);
+  const entries = useMemo(() => new Map(p.realSubjects.map((s) => [s.id, subjectSearchEntry({ id: s.id, name: s.name, name_en: `${s.sub || ''} ${t.subjNames?.[s.id] || ''}` })])), [p.realSubjects, t]);
   const filtered = p.realSubjects.filter((s) => (!year || s.year === year) && (!q || subjectMatches(entries.get(s.id), q)));
   // With no filter, open on the biggest subjects and let the rest unfold.
   const windowed = !year && !q && !all;
@@ -463,7 +464,7 @@ function Subjects({ p }) {
     return () => window.clearInterval(id);
   }, [onScreen]);
   const cycle = byCount.slice(0, 8);
-  const hint = cycle.length ? subjectLabel(t, cycle[tick % cycle.length]) : '';
+  const hint = cycle.length ? subjectLabel(p, cycle[tick % cycle.length]) : '';
 
   return (
     <section id="subjects" ref={ref} data-screen-label="Subjects" className="lp-subjects">
@@ -493,8 +494,8 @@ function Subjects({ p }) {
               <button key={s.id} type="button" className="lp-subject" onClick={(e) => p.portal(() => p.onPickSubject(s.year, s.id))(e)}>
                 <SubjectCover subjectId={s.id} />
                 <span className="lp-subject-copy">
-                  <span className="lp-subject-name">{subjectLabel(t, s)}</span>
-                  {s.sub && s.sub !== s.name && <span className="lp-subject-sub">{s.sub}</span>}
+                  <span className="lp-subject-name">{subjectLabel(p, s)}</span>
+                  {p.lang !== 'en' && s.sub && s.sub !== s.name && <span className="lp-subject-sub">{s.sub}</span>}
                 </span>
                 <span className="lp-subject-foot">
                   <span className="lp-subject-count"><b>{s.count.toLocaleString('en-US')}</b> {t.qWord}</span>

@@ -25,11 +25,12 @@ async function cutOff(context, origin, answer = () => false) {
 }
 
 // Runs in the page: the main app's look, as the student's saved choices would set it.
-function seedLook({ design, palette, season, text }) {
+function seedLook({ design, palette, season, text, lang }) {
   try {
     if (window !== window.top) return;
     if (design) localStorage.setItem('vmx-design', design);
     if (palette) localStorage.setItem('vmx-palette', JSON.stringify(palette));
+    if (lang) localStorage.setItem('vmx-lang', JSON.stringify(lang));
     localStorage.setItem('vmx-season-pref', JSON.stringify(season || 'off'));
     // A phone enlarges every line, also one sized in px; a computer's setting is the root's font size.
     const phone = CSS.supports('text-size-adjust', '100%') && matchMedia('(pointer: coarse)').matches;

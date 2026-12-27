@@ -339,6 +339,18 @@ test('no entry writes a plural after a count that can be one', () => {
   assert.deepEqual(left, []);
 });
 
+// Lines put together from two ready parts read as one sentence: "Then Retry 1 wrong question", "Year 5 Compare scores ...".
+test('a line made of two parts reads as one sentence', () => {
+  const real = compileDictionary(UI_EN);
+  for (const [th, en] of [
+    ['แล้วแก้ข้อที่ผิด 1 ข้อ', 'Then retry 1 wrong question'],
+    ['แล้วทำข้อที่ข้ามไป 3 ข้อ', 'Then answer 3 skipped questions'],
+    ['แล้วทำข้อที่ผิดและข้ามไป 4 ข้อ', 'Then retry 4 missed questions'],
+    ['เฉพาะปี 5 เทียบกับเพื่อนรุ่นเดียวกัน', 'Year 5 only, beside your own class'],
+    ['ประมวลรายวิชาและตารางสอน ปี 5 ภาคการศึกษาปลาย 2569', 'Year 5 syllabuses and teaching schedules, Second semester 2026'],
+  ]) assert.equal(translateString(th, real), en);
+});
+
 test('a time written the Thai way, with a full stop, reads as a time', () => {
   const real = compileDictionary(UI_EN);
   assert.equal(translateString('เปิด 12.00 น. ปิด 9.30 น.', real), 'opens 12:00, closes 9:30');
