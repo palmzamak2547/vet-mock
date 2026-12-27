@@ -14,12 +14,12 @@ import '../styles-privacy.css';
 // The table says at a glance what the folds below it say in full: a row here
 // needs its sentence there.
 const KEPT = [
-  { icon: 'progress', what: 'ผลการฝึก โน้ต ข้อสอบส่วนตัว', at: [1, 1, 0] },
-  { icon: 'user', what: 'อีเมลและโปรไฟล์', at: [0, 1, 0] },
+  { icon: 'progress', what: 'คำตอบ โน้ต ข้อสอบส่วนตัว', at: [1, 1, 0] },
+  { icon: 'user', what: 'อีเมลและโปรไฟล์', at: [1, 1, 0] },
   { icon: 'pen', what: 'ลายมือบน PDF', at: [1, 1, 0] },
   { icon: 'files', what: 'ไฟล์ PDF และฟิล์มจากเครื่อง', at: [1, 0, 0] },
   { icon: 'pin', what: 'โน้ตวิดีโอ การ์ดส่วนตัว', at: [1, 0, 0] },
-  { icon: 'users', what: 'ความเห็นในกลุ่ม ชื่อบนอันดับ', at: [0, 1, 1] },
+  { icon: 'users', what: 'อันดับ คะแนน ความเห็นในกลุ่ม', at: [0, 1, 1] },
   { icon: 'spark', what: 'สถานะออนไลน์ วิชาที่เปิดอยู่', at: [0, 0, 1] },
 ];
 const PLACES = [['install', 'เครื่องนี้'], ['save', 'ในบัญชี'], ['users', 'เพื่อน']];
@@ -46,7 +46,7 @@ export default function PrivacyView({ goHome, setView, analyticsAllowed, onConse
   return (
     <main className="vmx-priv">
       <BackBar onBack={goHome} label="หน้าแรก" />
-      <div className="vmx-hero"><h1>ข้อตกลงการใช้งาน<em>และความเป็นส่วนตัว</em></h1><p>ปรับปรุง 22 ตุลาคม 2569</p></div>
+      <div className="vmx-hero"><h1>ข้อตกลงการใช้งาน<em>และความเป็นส่วนตัว</em></h1><p>ปรับปรุง 28 ธันวาคม 2569</p></div>
 
       <h2 id="privacy">ความเป็นส่วนตัว</h2>
       <p>VetMock ไม่มีโฆษณา และไม่ขายข้อมูลของคุณ</p>
@@ -91,6 +91,7 @@ export default function PrivacyView({ goHome, setView, analyticsAllowed, onConse
         <Fold {...fold} icon="files" title="ข้อมูลอยู่ที่ไหน แบบละเอียด">
           <ul>
             <li><strong>ในบัญชี:</strong> อีเมลและโปรไฟล์ใช้เข้าสู่ระบบ เมื่อเข้าสู่ระบบ ความคืบหน้า บุ๊กมาร์ก โน้ตข้อสอบ ข้อสอบส่วนตัว รายการอ่าน การทบทวน และรายละเอียดคำตอบใหม่จะสำรองกับ Supabase ผลสอบและห้องแข่งใช้บัญชียืนยันผู้ส่ง</li>
+            <li><strong>การเข้าสู่ระบบ:</strong> ระหว่างที่เข้าสู่ระบบ เบราว์เซอร์จำอีเมล ชื่อ และรูปของคุณไว้ในเครื่อง ออกจากระบบแล้วจะลบออก</li>
             <li><strong>ในเครื่อง:</strong> โน้ตวิดีโอ Pinboard Flashcard/Cloze ส่วนตัว ชุดปิดภาพ และการตั้งค่าเครื่องมือเก็บในเบราว์เซอร์ ข้อมูลกลุ่มนี้ไม่ย้ายตามบัญชี ผู้ใช้เครื่องหรือ browser profile เดียวกันอาจเปิดเห็นได้</li>
             <li><strong>PDF:</strong> ไฟล์ที่เปิดจากเครื่องไม่อัปโหลดทั้งไฟล์ อนุญาตให้สำรองลายมือ ชื่อไฟล์ และตำแหน่งที่อ่านตามบัญชี ลายมือเก่าที่ไม่ระบุเจ้าของต้องยืนยันการกู้คืนก่อนผูกบัญชี</li>
             <li><strong>ไฟล์ภาพทางการแพทย์:</strong> ไฟล์ที่เลือกใน Imaging Practical ประมวลผลในเบราว์เซอร์ หลีกเลี่ยงนำข้อมูลระบุตัวคนหรือเจ้าของสัตว์ใส่ในเนื้อหาที่แชร์</li>

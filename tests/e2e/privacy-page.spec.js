@@ -16,6 +16,8 @@ test('the table says where data is kept, the choice stands under it, and the wor
   const row = (name) => page.getByRole('row', { name });
   await expect(row(/^โน้ตวิดีโอ/)).toBeVisible();
   await expect(row(/^โน้ตวิดีโอ/).getByRole('cell')).toHaveText(['ใช่', 'ไม่', 'ไม่']);
+  // The session and the student's own name and picture stay in the browser (src/lib/auth-storage.js, own-face.js).
+  await expect(row(/^อีเมลและโปรไฟล์/).getByRole('cell')).toHaveText(['ใช่', 'ใช่', 'ไม่']);
   await expect(row(/^ลายมือบน PDF/).getByRole('cell')).toHaveText(['ใช่', 'ใช่', 'ไม่']);
   const choice = await page.getByRole('button', { name: 'อนุญาต analytics' }).boundingBox();
   expect(choice.y, 'the choice is within two screens').toBeLessThan(664 * 2);

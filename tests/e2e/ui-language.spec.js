@@ -572,6 +572,8 @@ test('a course name in English is never cut inside a word on Home', async ({ pag
     await page.reload();
     const names = page.locator('.vmx-duty-stream .vmx-subject-card .title');
     await expect(names.first()).toBeVisible();
+    // The face the page is read in, not the one that stands in for it while it loads.
+    await page.evaluate(() => Promise.all([document.fonts.load('600 14px Sarabun', 'Aก'), document.fonts.ready]));
     for (const [width, height] of [[390, 664], [480, 960]]) {
       await page.setViewportSize({ width, height });
       const cut = await names.evaluateAll((all) => all.flatMap((name) => {
