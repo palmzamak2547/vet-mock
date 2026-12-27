@@ -371,6 +371,7 @@ function AssistantMessage({ m, last, onRetry, canSpeak, streaming, question = ''
       {m.cards?.map((c, i) => <Card key={i} card={c} />)}
       {m.error && <ErrorNote text={m.error} retryAt={m.retryAt} onRetry={last ? onRetry : null} />}
       {m.stopped && <p className="ground-note">หยุดแล้ว</p>}
+      {m.stopped && !m.content && last && <button type="button" className="btn ask-again" onClick={onRetry}><IconRetry size={16} /> ถามอีกครั้ง</button>}
       {flagged.size > 0 && m.done && <p className="ground-note">ตัวเลขที่ขีดเส้นประ ไม่พบในแหล่งที่อ้าง</p>}
       <Sources items={sources} open={open} setOpen={setOpen} highlight={hi} />
       {m.done && m.content && (

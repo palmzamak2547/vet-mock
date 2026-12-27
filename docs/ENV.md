@@ -9,7 +9,7 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 - **optional**: a feature turns off or a default applies.
 - Runtime: *browser build* is baked in by Vite at build time (a change needs a rebuild); *function* is read by a Vercel function per request; *edge function* by a Supabase function; *script*, *test* and *build* run on a machine or in CI.
 
-136 names, 12 required; 15 more are set by the platform.
+137 names, 12 required; 15 more are set by the platform.
 
 ## Supabase
 
@@ -169,9 +169,9 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 | `VMX_SHOT_TAG` | optional | test | `tests/e2e/library-doc-loading-layout.spec.js` | Prefix of those picture names (before, after); default shot. |
 | `PROFILE_PICTURE_VIEW` | optional | test | `tests/e2e/profile-picture.spec.js` | Viewport and colour scheme (390x664:dark) the profile picture e2e uses for its design pictures. |
 | `PLAYWRIGHT_PORT` | optional | test | `tests/e2e/local-port.js` | Port of the e2e server; scope it to e2e only. |
-| `PLAYWRIGHT_OUTPUT_DIR` | optional | test | `playwright.config.js`, `research/playwright.config.js` | Where Playwright writes results; default test-results. |
+| `PLAYWRIGHT_OUTPUT_DIR` | optional | test | `ai/playwright.config.js`, `playwright.config.js`, `research/playwright.config.js` | Where Playwright writes results; default test-results. |
 | `PLAYWRIGHT_JSON_OUTPUT_FILE` | optional | test | `playwright.config.js` | Where CI writes the JSON e2e report; default e2e-results.json. |
-| `PLAYWRIGHT_CHROMIUM` | optional | test, script | `vca/playwright.config.js`, `vca/scripts/make-icons.mjs`, `vca/scripts/render-og.mjs` | A Chromium binary for the VCA specs and image scripts. |
+| `PLAYWRIGHT_CHROMIUM` | optional | test, script | `ai/playwright.config.js`, `vca/playwright.config.js`, `vca/scripts/make-icons.mjs` +1 | A Chromium binary for the VCA specs and image scripts. |
 | `PERF_BUDGET_CPU` | optional | test | `tests/e2e/perf-budget.spec.js` | CPU slowdown for the perf budget spec. |
 | `UPDATE_PERF_BUDGETS` | optional | test | `tests/e2e/perf-budget.spec.js` | 1 rewrites perf-budgets.json from a fresh measurement. |
 | `PGLITE_MODULE` | optional | script | `scripts/gate.mjs`, `scripts/test-annotation-db.mjs`, `scripts/test-chula-wall-db.mjs` +8 | Path of the pglite module the SQL harnesses load. |
@@ -189,6 +189,7 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 | `VCA_BUILD_QUIET` | optional | script | `vca/scripts/build-bank.mjs` | 1 is --quiet for vca/scripts/build-bank.mjs. |
 | `VCA_E2E_PORT` | optional | test | `vca/playwright.config.js` | Port of the VCA e2e server. |
 | `RESEARCH_BASE_URL` | optional | test | `research/playwright.config.js`, `research/tests/e2e/research-headers.spec.js` | Runs the Research e2e against another origin. |
+| `AI_E2E_PORT` | optional | test | `ai/playwright.config.js` | Port of the VetMock AI e2e server. |
 | `RESEARCH_E2E_PORT` | optional | test | `research/playwright.config.js` | Port of the Research e2e server. |
 | `RS_SHOTS` | optional | test | `research/tests/e2e/research-journey.spec.js` | 1 saves full-page pictures of Research's key screens. |
 | `RSCRIPT` | optional | script | `research/scripts/r-parity/run-native.mjs` | Rscript binary for the native R parity run; default Rscript. |
@@ -216,7 +217,7 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 
 | Name | Read in | Meaning |
 |---|---|---|
-| `CI` | `playwright.config.js`, `research/playwright.config.js`, `scripts/check-ci-graphics.mjs` +4 | set by GitHub Actions; Playwright and a few scripts switch to CI mode |
+| `CI` | `ai/playwright.config.js`, `playwright.config.js`, `research/playwright.config.js` +5 | set by GitHub Actions; Playwright and a few scripts switch to CI mode |
 | `GITHUB_ACTIONS` | `scripts/test-annotation-db.mjs`, `scripts/test-chula-wall-db.mjs`, `scripts/test-failure-record-db.mjs` +6 | set by GitHub Actions; the SQL harnesses refuse native Postgres without it |
 | `GITHUB_REPOSITORY` | `scripts/ci-docs-only.mjs`, `scripts/e2e-shards.mjs`, `scripts/screens-post.mjs` | set by GitHub Actions as owner/name; the CI scripts that ask the GitHub API name the repository with it |
 | `GH_TOKEN` | `scripts/screens-post.mjs` | the workflow run's own token, for gh; scripts/screens-post.mjs pushes the pictures with it |

@@ -11,7 +11,7 @@ import { Toasts, toast } from './components/ShareMenu.jsx';
 import { chat as callChat, health, warm } from './lib/api.js';
 import { useWall, wall } from './lib/account.js';
 import { TRIAL_NOTE } from './lib/wall.js';
-import { listChats, saveChat, deleteChat, clearChats, newId, titleFor, getPref, setPref } from './lib/store.js';
+import { listChats, saveChat, deleteChat, restoreChat, clearChats, newId, titleFor, getPref, setPref } from './lib/store.js';
 import { hasThaiVoice } from './lib/speech.js';
 import { reducedMotion } from './lib/env.js';
 import { voiceSupport, voiceStatus, voiceOffMessage, loadVoiceSdk, preconnectVoice, VOICE_ERRORS } from './lib/voice.js';
@@ -59,6 +59,11 @@ const BEAT_MS = 4400;
 const THEME_COLOR = { dark: '#010c19', light: '#faf7f1' };
 const TOUCH_DEVICE = typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 const blank = () => ({ id: newId(), title: '', messages: [] });
+const opened = (c) => ({ id: c.id, title: c.title, messages: c.messages.map((m) => ({ ...m, done: true, status: null })) });
+// A refresh, or Back from another site, opens the chat that stood here (its id is in the entry of the browser's history).
+const lastHere = () => {
+  try { const c = history.state?.chat && listChats().find((x) => x.id === history.state.chat); return c ? opened(c) : null; } catch { return null; }
+};
 
 export default function App() {
   const canvasRef = useRef(null);
@@ -73,7 +78,10 @@ export default function App() {
   const pinned = useRef(false); // follow the newest line? only after the jump button
 
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'dark');
-  const [chat, setChat] = useState(blank);
+  const [chat, setChat] = useState(() => lastHere() || blank());
+  const chatNow = useRef(chat);
+  chatNow.current = chat;
+  const answering = useRef(null); // the id of the chat an answer is being written for
   const [busy, setBusy] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [chats, setChats] = useState(listChats);
@@ -292,6 +300,7 @@ export default function App() {
     const on = () => setOnline(navigator.onLine !== false);
     window.addEventListener('online', on);
     window.addEventListener('offline', on);
+    on(); // the signal may have gone between the first drawing and this line
     return () => { ctl.abort(); window.removeEventListener('online', on); window.removeEventListener('offline', on); };
   }, []);
 
@@ -439,10 +448,29 @@ export default function App() {
     }
   }, [update]);
 
-  // persist after each finished turn
+  // A turn is kept when it is asked and when it is answered, and while the page is being left: a question whose answer
+  // is still on its way is not lost with the page. Another chat opened in between is not touched.
   useEffect(() => {
-    if (!busy && chat.messages.length) { setKept(saveChat(chat)); setChats(listChats()); }
+    if (chat.messages.length && answering.current === chat.id) { setKept(saveChat(chat)); setChats(listChats()); }
+    if (!busy) answering.current = null;
   }, [busy]); // eslint-disable-line react-hooks/exhaustive-deps
+  const keepUnfinished = () => { if (answering.current && answering.current === chatNow.current.id) saveChat(chatNow.current); };
+  useEffect(() => {
+    const leaving = () => { if (document.visibilityState === 'hidden') keepUnfinished(); };
+    document.addEventListener('visibilitychange', leaving);
+    window.addEventListener('pagehide', keepUnfinished);
+    return () => { document.removeEventListener('visibilitychange', leaving); window.removeEventListener('pagehide', keepUnfinished); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  /** The answer being written stops, and what there is of it is kept with its question. */
+  const setAside = () => { if (busy) { keepUnfinished(); answering.current = null; stop(); } };
+
+  const here = chat.messages.length ? chat.id : null;
+  useEffect(() => {
+    const mark = () => { if ((history.state?.chat ?? null) !== here) history.replaceState({ ...history.state, chat: here }, ''); };
+    mark();
+    window.addEventListener('popstate', mark);
+    return () => window.removeEventListener('popstate', mark);
+  }, [here]);
 
   const send = useCallback((text, image) => {
     if (busy) return;
@@ -458,11 +486,12 @@ export default function App() {
       .map((m) => ({ role: m.role, content: m.content }))
       .slice(-12);
     setChat((c) => ({ ...c, title: c.title || titleFor(text), messages: [...c.messages, userMsg, asst] }));
+    answering.current = chat.id;
     pinned.current = false;
     // two frames: the turn is rendered (and the landing-to-chat glide begun) first
     requestAnimationFrame(() => requestAnimationFrame(() => anchorTurn(userMsg.id)));
     run(history, asst.id, image ? { mediaType: image.mediaType, data: image.data } : null);
-  }, [busy, chat.messages, run]);
+  }, [busy, chat.id, chat.messages, run]);
 
   const stop = () => abortRef.current?.abort();
 
@@ -471,17 +500,21 @@ export default function App() {
     const msgs = chat.messages;
     const lastUser = [...msgs].reverse().find((m) => m.role === 'user');
     if (!lastUser) return;
+    // the picture goes with its question again; a chat opened from the list no longer has it
+    if (lastUser.hadImage && !lastUser.image) { toast('รูปไม่ได้เก็บไว้ในเครื่อง แนบรูปแล้วถามใหม่'); return; }
+    const picture = lastUser.image ? { mediaType: 'image/jpeg', data: lastUser.image.preview.split(',')[1] } : null;
     const keep = msgs.slice(0, msgs.lastIndexOf(lastUser) + 1);
     const asst = { id: newId(), role: 'assistant', content: '', status: { phase: 'plan', label: 'กำลังอ่านคำถาม' }, cards: [] };
     setChat((c) => ({ ...c, messages: [...keep, asst] }));
+    answering.current = chat.id;
     pinned.current = false;
     requestAnimationFrame(() => requestAnimationFrame(() => anchorTurn(lastUser.id)));
     const history = keep.filter((m) => m.content && !m.error).map((m) => ({ role: m.role, content: m.content })).slice(-12);
-    run(history, asst.id, null);
+    run(history, asst.id, picture);
   };
 
   const newChat = () => {
-    if (busy) stop();
+    setAside();
     setChat(blank());
     setSpecimen(null);
     window.scrollTo({ top: 0 });
@@ -491,14 +524,22 @@ export default function App() {
   const openChat = (id) => {
     const c = listChats().find((x) => x.id === id);
     if (!c) return;
-    if (busy) stop();
-    setChat({ id: c.id, title: c.title, messages: c.messages.map((m) => ({ ...m, done: true, status: null })) });
+    if (id !== chat.id) { setAside(); setChat(opened(c)); }
     setHistoryOpen(false);
-    // a past chat opens on its last question, ready to read down
-    const lastUser = [...c.messages].reverse().find((m) => m.role === 'user');
+    toLastQuestion(c.messages);
+  };
+  // a past chat opens on its last question, ready to read down
+  const toLastQuestion = (messages) => {
+    const lastUser = [...messages].reverse().find((m) => m.role === 'user');
     pinned.current = false;
     requestAnimationFrame(() => requestAnimationFrame(() => (lastUser ? anchorTurn(lastUser.id, false) : scrollToEnd())));
   };
+  const cameBack = useRef(chat.messages.length > 0);
+  useEffect(() => {
+    if (open && cameBack.current) { cameBack.current = false; toLastQuestion(chat.messages); }
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** A chat taken off the list. The one on screen goes with it, and with it the answer being written. */
+  const forget = () => { answering.current = null; if (busy) stop(); setChat(blank()); };
 
   // ── the call ─────────────────────────────────────────────
   const voiceBack = useRef(null);
@@ -677,8 +718,9 @@ export default function App() {
         currentId={chat.id}
         onClose={() => setHistoryOpen(false)}
         onOpen={openChat}
-        onDelete={(id) => { setKept(deleteChat(id)); setChats(listChats()); if (id === chat.id) setChat(blank()); }}
-        onClear={() => { clearChats(); setChats([]); setChat(blank()); setHistoryOpen(false); }}
+        onDelete={(id) => { setKept(deleteChat(id)); setChats(listChats()); if (id === chat.id) forget(); }}
+        onRestore={(c) => { setKept(restoreChat(c)); setChats(listChats()); }}
+        onClear={() => { clearChats(); setChats([]); forget(); setHistoryOpen(false); }}
         account={gate.configured && gate.user ? { email: gate.email, onSignOut: () => { setHistoryOpen(false); wall.signOut(); } } : null}
       />
     </div>

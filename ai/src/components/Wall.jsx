@@ -34,6 +34,7 @@ function useOnline() {
     const on = () => setOnline(navigator.onLine !== false);
     window.addEventListener('online', on);
     window.addEventListener('offline', on);
+    on();
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', on); };
   }, []);
   return online;
