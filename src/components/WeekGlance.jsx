@@ -16,7 +16,7 @@ export default function WeekGlance({ streakData, history, days, onOpen }) {
           : total > 0 ? <><b>{total}</b><span>ข้อใน 7 วัน</span></>
             : <strong>เริ่มวันแรกวันนี้</strong>}
       </span>
-      <span className="vmx-glance-days">
+      <span className="vmx-glance-days" style={total > 0 ? undefined : { '--high': '0px' }}>
         {days.map((d) => (
           <span key={d.date} className={d.isToday ? 'is-today' : undefined}>
             {d.count > 0 && (d.isToday || d.count === most) && <b>{d.count}</b>}

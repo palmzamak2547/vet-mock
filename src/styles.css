@@ -38,13 +38,10 @@
      stack reaches Thai only through the loopless IBM Plex fallback, which
      reads as pasted in beside looped Sarabun. */
   --vmx-sans: 'Sarabun', 'IBM Plex Sans Thai', system-ui, sans-serif;
-  /* Display face for headings and numerals. Fraunces carries no Thai glyphs,
-     and the inline 'var(--vmx-display)' stacks scattered through the views fell
-     straight through to the generic serif for Thai text — so a Thai heading
-     rendered in whatever the platform calls serif while its English neighbour
-     rendered in Fraunces. Naming the Thai faces here keeps both in the same
-     family, and having one token means the stack can be changed in one place. */
-  --vmx-display: 'Fraunces', 'Sarabun', 'IBM Plex Sans Thai', serif;
+  /* The face of a dialog's heading, a card's title and a big number: the one of every other heading. It named Fraunces
+     first, which has no Thai, so an English title stood in a serif beside pages in Sarabun, and "Panic Mode" beside its
+     own Thai line. Fraunces is the wordmark's (.vmx-logo); the landing page and VetWiki have a serif for both scripts. */
+  --vmx-display: var(--vmx-sans);
   /* The case reader's marks (CasePane, CaseSheet): no green, red or pink, which are the verdicts' colours. */
   --clr-case-ink: #2b2419; --clr-case-ocean: #2f5d7c; --clr-case-plum: #7d4a7d;
   --clr-case-lemon: rgba(255, 214, 10, 0.40); --clr-case-sky: rgba(90, 170, 230, 0.32); --clr-case-lilac: rgba(176, 128, 220, 0.32);
@@ -893,7 +890,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   gap: 16px; flex-wrap: nowrap;
 }
 .vmx-header-context { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; }
-.vmx-logo { font-family: var(--vmx-display); font-weight: 800; font-size: 22px; letter-spacing: -0.02em; cursor: pointer; }
+.vmx-logo { font-family: 'Fraunces', serif; font-weight: 800; font-size: 22px; letter-spacing: -0.02em; cursor: pointer; }
 .vmx-wordmark-text { color: var(--clr-ink); font-style: normal; font-weight: 800; }
 .vmx-wordmark-tail { color: var(--clr-rose-text); font-style: italic; font-weight: 500; }
 /* ── The mark ────────────────────────────────────────────────────────────
@@ -1731,7 +1728,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    sized in SubjectSelectView (52px) to stay inside this chip. Tinting
    comes from the subject's own colour via inline color-mix. */
 .vmx-subject-card .icon { width: 64px; height: 64px; font-size: 34px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--subject-accent, var(--clr-sage)) 14%, var(--clr-surface-2)); }
-.vmx-mode-card .title, .vmx-subject-card .title { font-family: 'Sarabun', 'IBM Plex Sans Thai', sans-serif; font-weight: 600; font-size: 16px; color: var(--clr-ink); }
+.vmx-mode-card .title, .vmx-subject-card .title { font-family: var(--vmx-sans); font-weight: 600; font-size: 16px; line-height: 1.4; color: var(--clr-ink); }
 .vmx-mode-card .sub, .vmx-subject-card .sub { font-size: 14px; color: var(--clr-ink-soft); line-height: 1.55; }
 /* The card accent arrives as --badge-accent, not as a background fill.
    Filled, the 11px label sat at 1.09:1 in dark mode and never cleared
@@ -4218,6 +4215,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
 }
 /* Narrower still, the names broke inside a word: the icons stay, and the name of the page that is open. */
 @media (max-width: 299px) {
+  .vmx-next-action-sub { -webkit-line-clamp: none; }
   .vmx-bottom-nav-item { flex: 1 1 0; min-width: var(--touch-min); }
   .vmx-bottom-nav-label { white-space: nowrap; }
   .vmx-bottom-nav-item:not(.active) .vmx-bottom-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -4986,10 +4984,7 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
     font-size: 10.5pt;
     line-height: 1.62;
     /* Sarabun for everything, named explicitly rather than through
-       --vmx-display. That token starts with Fraunces, which this app does
-       not ship and which has no Thai, so the PDF would set Latin in one
-       face and Thai in whatever the reader's machine happened to fall back
-       to — and would differ from machine to machine. Sarabun is the one
+       a token, so the PDF does not differ from machine to machine. Sarabun is the one
        face bundled here (400/500/600/700 plus italics), it draws Thai and
        Latin from a single design, and it was made for running body text. */
     font-family: 'Sarabun', 'IBM Plex Sans Thai', 'Noto Sans Thai', sans-serif;
@@ -5465,25 +5460,26 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   padding: 0;
 }
 
-/* The week on Home (WeekGlance): the run, and a column per day. The whole of it is one button. */
-.vmx-glance { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-2) var(--space-5); width: 100%; padding: 0; border: 0; border-radius: var(--r-md); background: none; color: var(--clr-ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+/* The week on Home (WeekGlance): the run, and a column per day, under it where the names of the days (Mon, Tue) have
+   no room beside it. The whole of it is one button. */
+.vmx-glance { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); width: 100%; padding: 0; border: 0; border-radius: var(--r-md); background: none; color: var(--clr-ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .vmx-glance:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 6px; }
 .vmx-glance-run { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 0 6px; line-height: 1.5; color: var(--clr-ink-soft); }
 .vmx-glance-run svg { color: var(--clr-gold-text); }
 .vmx-glance-run b { font-size: 34px; line-height: 1.15; font-weight: 700; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
 .vmx-glance-run > span { grid-column: 1 / -1; }
 .vmx-glance-run strong { font-size: 16px; color: var(--clr-ink); }
-.vmx-glance-days { --high: 40px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.vmx-glance-days { --high: 40px; flex: 1; display: grid; grid-template-columns: repeat(7, minmax(max-content, 1fr)); }
 .vmx-glance-days > span { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: calc(var(--high) + 46px); color: var(--clr-ink-soft); }
 .vmx-glance-days b { font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .vmx-glance-days i { width: min(22px, 72%); height: max(4px, calc(var(--tall, 0) * var(--high))); border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--clr-right) 52%, var(--clr-surface)); }
 .vmx-glance-days i.is-none { height: 2px; border-radius: 0; background: var(--chart-rule); }
 .vmx-glance-days .is-today b { color: var(--clr-ink); }
 .vmx-glance-days .is-today i:not(.is-none) { background: var(--chart-right); }
-.vmx-glance-days span span { margin-top: 4px; line-height: 1.6; }
-.vmx-glance-days .is-today span { min-width: 30px; border-radius: var(--r-pill); background: var(--clr-ink); color: var(--clr-bg); font-weight: 600; text-align: center; }
+.vmx-glance-days span span { margin-top: 4px; padding: 0 2px; line-height: 1.6; }
+.vmx-glance-days .is-today span { min-width: 30px; margin-inline: -6px; border-radius: var(--r-pill); background: var(--clr-ink); color: var(--clr-bg); font-weight: 600; text-align: center; }
 @media (min-width: 1024px) {
-  .vmx-glance { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .vmx-glance { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   .vmx-glance-run { grid-template-columns: auto auto 1fr; }
   .vmx-glance-run > span { grid-column: auto; font-size: 16px; }
   .vmx-glance-days { --high: 84px; }
@@ -5803,9 +5799,13 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-ladder-step.is-done .vmx-ladder-tag { color: var(--clr-ink); }
 .vmx-ladder-step.is-next { border-color: var(--clr-ink); border-style: dashed; color: var(--clr-ink); }
 .vmx-ladder-tag.is-next { color: var(--clr-sage-text); font-weight: 700; }
-/* Under 420px the label sits under the number so three rungs fit untruncated. */
-@media (max-width: 419px) {
-  .vmx-ladder-step { flex-direction: column; align-items: flex-start; gap: 6px; padding: var(--space-2); font-size: 14px; }
+/* Under 420px the label sits under the number so three rungs fit untruncated; at 150% text (260px) each rung is a row. */
+@media (min-width: 300px) and (max-width: 419px) {
+  .vmx-ladder-step { flex-direction: column; align-items: flex-start; gap: 6px; padding: var(--space-2); }
+}
+@media (max-width: 299px) {
+  .vmx-ladder { grid-template-columns: minmax(0, 1fr); }
+  .vmx-ladder-step { min-height: var(--touch-min); }
 }
 
 /* The config screen */
@@ -6097,7 +6097,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   .vmx-feature-group[data-category="learn"] { display: none; }
 }
 @media (max-width: 299px) {
-  .vmx-glance { grid-template-columns: minmax(0, 1fr); }
   .vmx-welcome-copy { grid-column: 1 / 3; }
   .vmx-welcome-tour { grid-area: 2 / 1 / 3 / -1; }
   .vmx-quick-grid-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }

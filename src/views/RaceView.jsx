@@ -287,7 +287,7 @@ export default function RaceView({ goHome, setView, user, profile, selectedYear 
       <>
         <BackBar onBack={goHome} label="หน้าแรก" />
         <div className="vmx-hero"><h1>แข่งกับ<em>เพื่อน</em></h1><p>ทำข้อสอบชุดเดียวกันพร้อมกัน ใครถูกมากกว่าชนะ</p></div>
-        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', marginBottom: 18 }}>
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', marginBottom: 18 }}>
           <button className="vmx-btn vmx-btn-primary" onClick={createRace} disabled={busy} style={{ padding: '14px 20px' }}>
             สร้างห้องแข่งใหม่
           </button>

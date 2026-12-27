@@ -57,3 +57,10 @@
   .vmx-scope-overlay { --g-sheet-origin: 40px -12px; align-items: flex-start; justify-content: flex-start; padding: var(--scope-y) 12px 12px var(--scope-x); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .vmx-scope-overlay > .vmx-scope { max-height: calc(100dvh - var(--scope-y) - 12px); }
 }
+/* A phone at 150% text (260px): years in two rows of three, and the number of courses under the period it counts. */
+@media (max-width: 299px) {
+  .vmx-scope-years { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vmx-scope-papers button { grid-template-columns: 20px minmax(0, 1fr) 18px; row-gap: 0; }
+  .vmx-scope-papers :is(.vmx-scope-dot, .vmx-scope-check) { grid-row: 1 / 3; }
+  .vmx-scope-count { grid-area: 2 / 2; }
+}

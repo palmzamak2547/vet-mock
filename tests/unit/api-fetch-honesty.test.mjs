@@ -1,7 +1,7 @@
 // ============================================================
 // api-fetch-honesty.test.mjs — a failed fetch must not look like "nothing here"
 // ============================================================
-// Two reads in src/lib/api.js used to swallow their own failure:
+// Two reads of the account's data (src/lib/api.js, src/lib/question-comments.js) used to swallow their own failure:
 //
 //   listQComments  — a PostgREST error became `[]`, so a phone that dropped
 //                    its connection while scrolling the review screen was told
@@ -27,9 +27,6 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const API_PATH = resolve(process.cwd(), 'src/lib/api.js');
-const SRC = readFileSync(API_PATH, 'utf8');
-
 const supabaseStub = 'data:text/javascript,' + encodeURIComponent(
   'export const hasSupabase = true;\n'
   + 'export function getSupabase() { return Promise.resolve(globalThis.__vmxTestSupabase); }\n',
@@ -37,11 +34,13 @@ const supabaseStub = 'data:text/javascript,' + encodeURIComponent(
 
 // A data: module cannot resolve relative specifiers, so every sibling import
 // is rewritten to its absolute file URL and supabase.js to the stub above.
-const rewritten = SRC.replace(/from '(\.[^']+)'/g, (_m, spec) => {
-  if (spec === './supabase.js') return `from '${supabaseStub}'`;
-  return `from '${pathToFileURL(resolve(dirname(API_PATH), spec)).href}'`;
-});
-const api = await import('data:text/javascript;base64,' + Buffer.from(rewritten + '\n//# sourceURL=api-under-test.mjs').toString('base64'));
+const load = (file) => {
+  const path = resolve(process.cwd(), file);
+  const rewritten = readFileSync(path, 'utf8').replace(/from '(\.[^']+)'/g, (_m, spec) => (spec === './supabase.js'
+    ? `from '${supabaseStub}'` : `from '${pathToFileURL(resolve(dirname(path), spec)).href}'`));
+  return import('data:text/javascript;base64,' + Buffer.from(`${rewritten}\n//# sourceURL=${file}`).toString('base64'));
+};
+const api = { ...await load('src/lib/api.js'), ...await load('src/lib/question-comments.js') };
 
 test('group RPCs reject PostgreSQL NULL composites and retain real rows', async () => {
   for (const data of [null, [], { id: null, name: null }, [{ id: null, name: null }]]) {
