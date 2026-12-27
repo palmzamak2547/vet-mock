@@ -52,7 +52,14 @@ const cleanForm = (f) => normalizeQuery(f).replace(/\s*\([^)]*\)\s*/g, ' ').trim
 const CHAT_ALIAS_GROUPS = [
   ['ไข้สามวัน', 'bovine ephemeral fever', 'ephemeral fever', 'bef'],
   ['hypertrophic cardiomyopathy', 'hcm'],
+  ['ตับอ่อน', 'pancreas', 'pancreatic'],
+  ['ต่อมหมวกไต', 'adrenal', 'adrenal gland'],
+  ['กระดูกอ่อน', 'cartilage'],
 ];
+// Abbreviations two different things share: feline panleukopenia and fowlpox are both FPV, a bowel
+// disease and Gumboro both IBD, the packed cell volume and a pig's circovirus both PCV. A glossary
+// entry never joins a group on one of these alone, or a question about the cat finds the hen.
+export const SHARED_ABBREVIATIONS = new Set(['fpv', 'ibd', 'pcv']);
 
 let groupsCache = null;
 /** Alias groups prepared once: what a question may say, what the corpus is searched for. */
@@ -78,7 +85,7 @@ export function aliasGroups() {
       }
     }
     if (forms.size < 2) continue;
-    let gi = [...forms].map((f) => owner.get(f)).find((x) => x !== undefined);
+    let gi = [...forms].filter((f) => !SHARED_ABBREVIATIONS.has(f)).map((f) => owner.get(f)).find((x) => x !== undefined);
     if (gi === undefined) gi = groups.push({ head: cleanForm(entry.term || ''), forms: [] }) - 1;
     for (const f of forms) {
       if (!groups[gi].forms.includes(f)) groups[gi].forms.push(f);

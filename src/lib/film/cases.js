@@ -29,6 +29,14 @@ export const GROUPS = {
   wild: ['สัตว์ป่า', 'Wild animals'],
 };
 
+/** The address that opens the lab with one film on the light box (LabView reads it back with filmAsked). */
+export const filmPath = (id) => `/?film=${encodeURIComponent(id)}#lab`;
+/** The film an address asks for, when it is one of `cases`. */
+export function filmAsked(search, cases) {
+  const id = new URLSearchParams(search || '').get('film');
+  return cases.some((c) => c.id === id) ? id : null;
+}
+
 export const filmSrc = (c) => `/figures/film/${c.id}.webp`;
 export const thumbSrc = (c) => `/figures/film/${c.id}-s.webp`; // a square around the finding
 

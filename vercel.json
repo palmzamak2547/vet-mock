@@ -175,6 +175,15 @@
       ]
     },
     {
+      "source": "/pictures/(.*)",
+      "headers": [
+        {
+          "key": "Cross-Origin-Resource-Policy",
+          "value": "cross-origin"
+        }
+      ]
+    },
+    {
       "source": "/images/(.*)",
       "headers": [
         {
@@ -514,6 +523,10 @@
     {
       "source": "/s/:code",
       "destination": "/api/s?code=:code"
+    },
+    {
+      "source": "/pictures/:w(480|960|1280)/:at(.*).jpg",
+      "destination": "/api/picture?w=:w&at=:at"
     }
   ]
 }
