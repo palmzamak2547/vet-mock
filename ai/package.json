@@ -11,7 +11,8 @@
     "dev": "vite --port 43130 --strictPort",
     "build": "vite build",
     "preview": "vite preview --port 43131 --strictPort",
-    "test": "node --test \"tests/unit/*.test.mjs\""
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "e2e": "playwright test -c playwright.config.js"
   },
   "browserslist": [
     "defaults",
@@ -28,6 +29,7 @@
     "react-dom": "18.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@vitejs/plugin-react": "4.7.0",
     "vite": "6.4.6"
   }

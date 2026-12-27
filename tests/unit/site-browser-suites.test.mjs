@@ -1,5 +1,5 @@
 // A browser suite that no runner starts goes stale without anyone seeing it. VCA's 88 and Research's 56 tests were like
-// that until 27 Dec 2026, and Research's had two that failed on main. Every site that has a Playwright suite is run by a
+// that until 27 Dec 2026, and Research's had two that failed on main; ai.vetmock.com had no suite at all. Every site that has a Playwright suite is run by a
 // workflow, and the check that a pull request must pass waits for it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,7 +19,7 @@ function jobs(text) {
 }
 
 test('there are sites with a browser suite to look at', () => {
-  assert.deepEqual(sites.filter((s) => ['vca', 'research'].includes(s)).sort(), ['research', 'vca']);
+  assert.deepEqual(sites.sort(), ['ai', 'research', 'vca']);
 });
 
 for (const site of sites) {

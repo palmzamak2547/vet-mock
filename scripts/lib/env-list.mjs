@@ -170,6 +170,7 @@ export const ENV = [
   { name: 'VCA_BUILD_QUIET', group: 'Tests', need: 'optional', does: '1 is --quiet for vca/scripts/build-bank.mjs.' },
   { name: 'VCA_E2E_PORT', group: 'Tests', need: 'optional', does: 'Port of the VCA e2e server.' },
   { name: 'RESEARCH_BASE_URL', group: 'Tests', need: 'optional', does: 'Runs the Research e2e against another origin.' },
+  { name: 'AI_E2E_PORT', group: 'Tests', need: 'optional', does: 'Port of the VetMock AI e2e server.' },
   { name: 'RESEARCH_E2E_PORT', group: 'Tests', need: 'optional', does: 'Port of the Research e2e server.' },
   { name: 'RS_SHOTS', group: 'Tests', need: 'optional', does: '1 saves full-page pictures of Research\'s key screens.' },
   { name: 'RSCRIPT', group: 'Tests', need: 'optional', does: 'Rscript binary for the native R parity run; default Rscript.' },

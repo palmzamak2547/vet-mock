@@ -7,7 +7,7 @@ One page. Rules for branches and merging are in `docs/GITFLOW.md`, the CI detail
 
 | Step | What happens | Where |
 |---|---|---|
-| Draft pull request | Lints, unit suite, bundle budgets. When VCA or Research is touched, that site's own unit and browser suites. Before and after pictures in one comment; a fault on a screen of VCA, AI or Research fails the check `clean` | `smoke-e2e.yml` (`build`, `unit`), `screens.yml`, `vca.yml`, `research-r-parity.yml` |
+| Draft pull request | Lints, unit suite, bundle budgets. When VCA, AI or Research is touched, that site's own unit and browser suites. Before and after pictures in one comment; a fault on a screen of VCA, AI or Research fails the check `clean` | `smoke-e2e.yml` (`build`, `unit`), `screens.yml`, `vca.yml`, `ai.yml`, `research-r-parity.yml` |
 | Ready | One build, every runner tests those bytes: Chromium, WebKit, Firefox, the database tests, the clock windows | `smoke-e2e.yml` |
 | Merge | `build` and a first look on two phones when the pull request tested these very files, else the same checks again; docs-only since the live commit runs no browser | `smoke-e2e.yml`, `ci-docs-only.mjs` |
 | Live | Vercel promotes main once `build` and `smoke` pass | Vercel |
