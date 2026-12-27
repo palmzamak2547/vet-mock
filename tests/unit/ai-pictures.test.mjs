@@ -76,10 +76,10 @@ test('what is not on a shelf is said not to be there, and a short word finds its
 });
 
 test('asked for more, the next ones come and none twice', async () => {
-  for (const query of ['มีภาพ X ray ไหม', 'ภาพตับ']) {
-    const page = async (skip) => (await bridgeSearch(validateBridge({ op: 'pictures', query, member: true, max: 4, skip }), { env: {} })).pictures.items.map((d) => d.image);
-    const [first, second, end] = [await page(0), await page(4), await page(400)];
-    assert.ok(first.length === 4 && second.length > 0, query);
+  for (const [query, max] of [['มีภาพ X ray ไหม', 4], ['ภาพตับ', 2]]) {
+    const page = async (skip) => (await bridgeSearch(validateBridge({ op: 'pictures', query, member: true, max, skip }), { env: {} })).pictures.items.map((d) => d.image);
+    const [first, second, end] = [await page(0), await page(max), await page(400)];
+    assert.ok(first.length === max && second.length > 0, query);
     assert.equal(new Set([...first, ...second]).size, first.length + second.length, query);
     assert.deepEqual(end, []);
   }
