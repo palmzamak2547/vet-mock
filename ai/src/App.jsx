@@ -538,6 +538,15 @@ export default function App() {
   useEffect(() => {
     if (open && cameBack.current) { cameBack.current = false; toLastQuestion(chat.messages); }
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Takes a chat off the list and gives back what "เอาคืน" puts there again: with the answer as far as it is written now. */
+  const takeOff = (id) => {
+    if (id === chat.id) keepUnfinished();
+    const was = listChats().find((c) => c.id === id);
+    setKept(deleteChat(id));
+    setChats(listChats());
+    if (id === chat.id) forget();
+    return was;
+  };
   /** A chat taken off the list. The one on screen goes with it, and with it the answer being written. */
   const forget = () => { answering.current = null; if (busy) stop(); setChat(blank()); };
 
@@ -718,7 +727,7 @@ export default function App() {
         currentId={chat.id}
         onClose={() => setHistoryOpen(false)}
         onOpen={openChat}
-        onDelete={(id) => { setKept(deleteChat(id)); setChats(listChats()); if (id === chat.id) forget(); }}
+        onDelete={takeOff}
         onRestore={(c) => { setKept(restoreChat(c)); setChats(listChats()); }}
         onClear={() => { clearChats(); setChats([]); forget(); setHistoryOpen(false); }}
         account={gate.configured && gate.user ? { email: gate.email, onSignOut: () => { setHistoryOpen(false); wall.signOut(); } } : null}

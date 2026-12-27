@@ -129,6 +129,18 @@ test.describe('while the answer is being written', () => {
     await openPastChats(page);
     await expect(pastChats(page)).toContainText('ยังไม่มีบทสนทนา');
   });
+
+  test('taken back, it holds the words that had arrived', async ({ site: { page } }) => {
+    await ask(page, QUESTION);
+    await say(page, 'ตั้งแต่ 2 สัปดาห์');
+    await expect(page.locator('.msg-ai')).toContainText('ตั้งแต่ 2 สัปดาห์');
+    await openPastChats(page);
+    await pastChats(page).getByRole('button', { name: /^ลบ ระยะ/ }).click();
+    await pastChats(page).getByRole('button', { name: 'เอาคืน' }).click();
+    await pastChats(page).locator('.hist-open').click();
+    await expect(page.locator('.msg-user')).toHaveText(QUESTION);
+    await expect(page.locator('.msg-ai')).toContainText('ตั้งแต่ 2 สัปดาห์');
+  });
 });
 
 test('Back closes the voice call and leaves the chat as it was', async ({ site: { page } }) => {
@@ -140,4 +152,22 @@ test('Back closes the voice call and leaves the chat as it was', async ({ site: 
   await expect(page.locator('.voice')).toHaveCount(0);
   await expect(page.getByRole('table')).toBeVisible();
   await expect(page.locator('.msg-user')).toHaveCount(1);
+});
+
+test('Back in the very moment the call opens closes the call, not the site', async ({ site: { page } }) => {
+  await ask(page, QUESTION);
+  await expect(page.getByRole('table')).toBeVisible();
+  await page.evaluate(() => {
+    const seen = new MutationObserver(() => {
+      if (!document.querySelector('.voice')) return;
+      seen.disconnect();
+      history.back();
+    });
+    seen.observe(document.body, { subtree: true, childList: true });
+    addEventListener('popstate', () => { window.__wentBack = true; }, { once: true });
+  });
+  await page.getByRole('button', { name: 'คุยด้วยเสียง' }).click();
+  await page.waitForFunction(() => window.__wentBack);
+  await expect(page.locator('.voice')).toHaveCount(0);
+  await expect(page.getByRole('table')).toBeVisible();
 });

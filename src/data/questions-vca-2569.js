@@ -7315,8 +7315,15 @@ export const QB_VCA_2569 = [
         "locator": "Reproductive failure in sows (abortion, stillborn and weak-born pigs, anorexia and agalactia increasing preweaning mortality); histology shows severe necrotizing interstitial pneumonia"
       }
     ],
-    "imagePath": "/images/vca-2569/p3-097-lung.jpg",
-    "imageAlt": "ปอดสุกรทั้งพวงวางบนพื้นสีดำ เนื้อปอดไม่ยุบตัว สีชมพูสลับแดงคล้ำเป็นลายด่างกระจายทั่วทุกกลีบ"
+    "imagePath": "/figures/questions/q693097.webp",
+    "imageAlt": "ปอดสุกรทั้งพวงบนพื้นดำ เนื้อปอดไม่ยุบตัว สีชมพูอมแดงเป็นลายด่างทั่วทุกกลีบ ภาพเล็กมุมล่างเป็นหน้าตัดของปอด",
+    "imageCredit": "Ruedas-Torres และคณะ, Front Vet Sci 2024 (CC BY) ตัดเฉพาะภาพ 1B",
+    "imageSourceUrl": "https://doi.org/10.3389/fvets.2024.1330990",
+    "explainImage": "/figures/questions/q693097-why.webp",
+    "explainImageAlt": "ภาพจุลทรรศน์เนื้อปอดสุกร ผนังถุงลมหนาตัวทั่วทั้งภาพ ช่องอากาศเหลือน้อย ขีดบอกขนาด 200 ไมโครเมตร",
+    "explainImageCaption": "เนื้อปอดของลูกสุกรที่ติด PRRSV: ผนังถุงลมหนาตัวทั่วปอด",
+    "explainImageCredit": "Ruedas-Torres และคณะ, Front Vet Sci 2024 (CC BY) ตัดเฉพาะภาพ 3D",
+    "explainImageSourceUrl": "https://doi.org/10.3389/fvets.2024.1330990"
   },
   {
     "id": 693098,

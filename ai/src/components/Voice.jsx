@@ -429,8 +429,9 @@ export default function Voice({ oceanRef, still, onDone, onClose, chat = [] }) {
     });
   }, []);
   const hangUp = useCallback(() => {
-    if (doneRef.current || phaseRef.current === 'ended') { onClose(); return; }
-    voiceRef.current?.end();
+    // nothing to hang up: the call is over, or not begun (Back in the moment this screen opens)
+    if (doneRef.current || phaseRef.current === 'ended' || !voiceRef.current) { onClose(); return; }
+    voiceRef.current.end();
   }, [onClose]);
   useBackCloses(true, hangUp);
   useBackCloses(Boolean(sheet), () => setSheet(null));

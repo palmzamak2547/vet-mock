@@ -80,6 +80,13 @@ test('every question picture 5.203.0 moved is redirected to where it went', () =
   assert.equal(bySource.get('/figures/questions/equine-medicine-209598.webp').destination, '/figures/questions/equine-medicine-209595.webp');
 });
 
+test('a picture taken off for its owner\'s mark, or drawn again, leaves its address to the new one', () => {
+  const bySource = new Map(pictureRedirects.map((r) => [r.source, r.destination]));
+  for (const [old, id] of [['vca-2569/p3-097-lung', 693097], ['vca-super/dogcat-p17-134', 694269], ['vca-super/dogcat-p39-33', 694460], ['vca-super/swine-p02-107', 694587], ['vca-super/swine-p11-51', 694645]]) {
+    assert.equal(bySource.get(`/images/${old}.jpg`), `/figures/questions/q${id}.webp`);
+  }
+});
+
 test('a picture redirect is temporary, one hop long, and ends at a picture a question shows', () => {
   assert.ok(pictureRedirects.length >= 28);
   const sources = new Set(pictureRedirects.map((r) => r.source));

@@ -1,7 +1,7 @@
 // Back closes what stands over the page (the past chats, a call and its settings) before it leaves the page: on a phone
 // Back is how a sheet is closed. Each open one holds an entry of the browser's history; closed by its own button, it
 // gives the entry back. One list, one listener: only the top one hears a Back.
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 const over = [];
 let givingBack = 0; // entries to give back, asked for in one go: two calls of history.back() in a row may count as one
@@ -20,7 +20,8 @@ function giveBack() {
 export function useBackCloses(open, close) {
   const latest = useRef(close);
   latest.current = close;
-  useEffect(() => {
+  // the entry is there before the sheet is drawn: a Back in that very moment closes the sheet, not the site
+  useLayoutEffect(() => {
     if (!open) return undefined;
     const me = { close: () => latest.current() };
     if (!over.length) window.addEventListener('popstate', onPop);

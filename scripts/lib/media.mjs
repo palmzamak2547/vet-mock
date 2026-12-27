@@ -329,7 +329,14 @@ const kb = (n) => `${Math.round(n / 1024)} KB`;
  * @param {{ paths: string[], reason: string }[]} [input.allowedSame]
  * @param {number} [input.maxQuestionBytes]
  */
-export function lintMedia({ entries, questions = [], allowedSame = SAME_BYTES_ALLOWED, maxQuestionBytes = QUESTION_IMAGE_MAX_BYTES }) {
+/** Pictures taken off the site because they carry another owner's mark, by the start of their SHA-256: they do not come back under a new name. */
+export const TAKEN_DOWN = {
+  f9d6c1843d598559: 'a stock agency\'s preview with its watermark',
+  '2b0586ec2398565f': 'a photograph marked "© 1998 MCP"',
+  f5d5c720175f627a: 'a photograph with a university\'s mark',
+};
+
+export function lintMedia({ entries, questions = [], takenDown = TAKEN_DOWN, allowedSame = SAME_BYTES_ALLOWED, maxQuestionBytes = QUESTION_IMAGE_MAX_BYTES }) {
   const errors = [];
   const users = (e) => e.usedBy.slice(0, 3).join(', ') + (e.usedBy.length > 3 ? ` and ${e.usedBy.length - 3} more` : '');
 
@@ -337,6 +344,8 @@ export function lintMedia({ entries, questions = [], allowedSame = SAME_BYTES_AL
     if (!e.exists) { errors.push(`missing: ${e.path} is shown by ${users(e)} and is not under public/`); continue; }
     if (!e.isImage) { errors.push(`not an image: ${e.path} sits in a folder of pictures`); continue; }
     if (e.unreadable) { errors.push(`unreadable: ${e.path} (${e.unreadable})`); continue; }
+    const mark = takenDown[String(e.sha256).slice(0, HASH_CHARS)];
+    if (mark) { errors.push(`taken down: ${e.path} is ${mark}; find a picture that may be used, with its credit (docs/MEDIA.md)`); continue; }
     if (!e.usedBy.length) { errors.push(`unreferenced: ${e.path} is in a folder of ${e.folderKind ? `${e.folderKind} figures` : 'pictures'} and nothing shows it; show it or delete it`); continue; }
     if (e.kind === 'mixed') errors.push(`two kinds: ${e.path} is shown by a question and by a note section; give each its own file in its own folder`);
     else if (e.kind !== 'page' && e.folderKind !== e.kind) {

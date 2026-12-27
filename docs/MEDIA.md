@@ -66,6 +66,12 @@ number of the key, on the whole of the key where no other option is named, and o
 of the key that the stem does not carry and not every option shares. `imageAlt` is not held to that: it
 is the picture in words, and what it says is what the picture shows.
 
+**A picture that is not ours to show.** One with a stock agency's or another owner's mark comes off, and the
+start of its SHA-256 goes into `TAKEN_DOWN` in `scripts/lib/media.mjs`: `lint:media` then refuses it under
+any name. Its place goes to a picture that may be used (a paper or a Commons file under CC BY, CC BY-SA or
+the public domain), with who made it in `imageCredit` and its page in `imageSourceUrl`. A table or a chart
+photographed off a screen is drawn again with the same numbers.
+
 **A picture that moves.** A set parked on a device keeps its questions whole, each with the address of
 its figure, and is resumed whenever the student returns. So a question picture that is renamed,
 re-encoded under another extension or merged into another file keeps its old address: add

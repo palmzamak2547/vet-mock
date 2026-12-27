@@ -41,7 +41,7 @@ export function History({ open, chats, currentId, onClose, onOpen, onDelete, onR
   const [gone, setGone] = useState([]);
   const [asking, setAsking] = useState(false);
   const rows = [...chats, ...gone.filter((g) => !chats.some((c) => c.id === g.id))].sort((a, b) => b.updated - a.updated);
-  const takeOut = (c) => { setGone((g) => [...g, c]); onDelete(c.id); };
+  const takeOut = (c) => { const was = onDelete(c.id) || c; setGone((g) => [...g, was]); };
   const putBack = (c) => { setGone((g) => g.filter((x) => x.id !== c.id)); onRestore(c); };
   useBackCloses(open, onClose);
   const opener = useRef(null);

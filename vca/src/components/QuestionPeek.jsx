@@ -7,6 +7,7 @@ import { RichText } from '@vetmock/lib/richtext.jsx';
 import { Link } from './Link.jsx';
 import { Icon } from './Icon.jsx';
 import { Explain } from './Question.jsx';
+import { StemFigure, WhyFigure } from './QuestionFigure.jsx';
 import { CARD_BY_ID, loadQuestionByNumber } from '../lib/bank.js';
 import { LETTERS, plateNo } from '../lib/format.js';
 import { withQuery } from '../router.js';
@@ -53,7 +54,7 @@ export function QuestionPeek({ no, domain, twin = false, missing = null }) {
         <span className="peek-no">No. {q.id}</span>
       </div>
       <p className="peek-stem"><RichText text={q.q} /></p>
-      {q.image && <figure className="q-fig"><img src={q.image} alt={q.imageAlt || 'ภาพประกอบโจทย์'} loading="lazy" decoding="async" /></figure>}
+      <StemFigure q={q} />
       <ol className="peek-opts">
         {q.options.map((o, i) => (
           <li key={i} className={open && i === q.answer ? 'right' : ''}>
@@ -64,6 +65,7 @@ export function QuestionPeek({ no, domain, twin = false, missing = null }) {
         ))}
       </ol>
       {open && q.explain && <p className="peek-why"><Explain text={q.explain} /></p>}
+      {open && <WhyFigure q={q} />}
       <div className="peek-go">
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen((v) => !v)} aria-expanded={open}>{open ? 'ซ่อนเฉลย' : 'ดูเฉลย'}</button>
         <Link to={withQuery('/bank', { q: q.id, d: domain })} className="text-link">เปิดในคลัง <Icon name="arrowRight" size={16} /></Link>
