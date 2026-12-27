@@ -1,18 +1,23 @@
 // A sheet over the page stands on a history entry of its own (lib/case-entry.js): Back, or the swipe from the edge
 // of an iPhone, closes the sheet and leaves the student on the page they were reading.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { dropEntry, hearFirst, ownPop, pushEntry } from '../lib/case-entry.js';
+import { dropEntry, firstTouch, hearFirst, ownPop, pushEntry } from '../lib/case-entry.js';
 
 /**
  * { open, show, hide, under }. `show` belongs in the tap that opens the sheet. `hide(then)` closes it; `then` runs
  * once the page stands where it stood before the sheet. `under(go)` is for a page change that keeps the sheet
  * open: `go(replace)` moves the page, and with `replace` the new page takes the sheet's entry for its own, so Back
  * from it leads to the page before.
+ *
+ * A sheet that a link opens has no tap of its own. A browser's Back passes over a page nobody has touched, so an entry
+ * pushed then would never be gone back to: the sheet gets its entry with the first touch, and until then Back leads to
+ * where the link was.
  */
 export function useBackCloses() {
   const [open, setOpen] = useState(false);
   const entry = useRef(null);
   const deaf = useRef(null);
+  const wait = useRef(null);
   const listen = useCallback(() => {
     deaf.current ??= hearFirst((event) => {
       if (!ownPop(entry.current, event.state)) return false;
@@ -22,14 +27,21 @@ export function useBackCloses() {
     });
   }, []);
   const show = useCallback(() => {
-    if (!entry.current) entry.current = pushEntry();
-    listen(); // with the entry, not once the sheet is drawn: a Back in between left the sheet open with no entry to close it
+    wait.current?.();
+    wait.current = firstTouch(() => {
+      wait.current = null;
+      if (!entry.current) entry.current = pushEntry();
+      listen(); // with the entry, not once the sheet is drawn: a Back in between left the sheet open with no entry to close it
+    });
     setOpen(true);
   }, [listen]);
   const hide = useCallback((then) => {
-    const mine = entry.current;
+    const mine = entry.current, untouched = wait.current;
     entry.current = null;
+    untouched?.();
+    wait.current = null;
     setOpen(false);
+    if (untouched && typeof then === 'function') then();
     if (!mine) return;
     if (typeof then === 'function') mine.then = then;
     dropEntry(mine);
@@ -44,5 +56,6 @@ export function useBackCloses() {
     if (open) listen();
     return () => { deaf.current?.(); deaf.current = null; };
   }, [open, listen]);
+  useEffect(() => () => { wait.current?.(); wait.current = null; }, []); // not with `open`: drawing the sheet would call the wait off
   return { open, show, hide, under };
 }

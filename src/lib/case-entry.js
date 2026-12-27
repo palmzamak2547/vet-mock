@@ -76,6 +76,21 @@ export function pushEntry() {
   return e;
 }
 
+const TOUCHES = ['pointerup', 'keydown'];
+
+/** Runs `go` now, or with the first touch of a page nobody has touched yet. Returns what calls it off. */
+export function firstTouch(go) {
+  if (window.navigator?.userActivation?.hasBeenActive !== false) { go(); return null; }
+  const off = () => TOUCHES.forEach((type) => window.removeEventListener(type, touched, true));
+  const touched = () => {
+    if (window.navigator.userActivation.hasBeenActive === false) return; // a key that counts for nothing, such as Escape
+    off();
+    go();
+  };
+  TOUCHES.forEach((type) => window.addEventListener(type, touched, true));
+  return off;
+}
+
 /** The sheet's own close (its button, Escape): back through the entry. False when there is none. */
 export function leaveEntry(entry) {
   if (!entry?.on) return false;
