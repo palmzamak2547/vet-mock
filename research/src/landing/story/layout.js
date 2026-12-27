@@ -65,6 +65,12 @@ export const HANDOFF = Object.freeze({
  */
 export const PANEL_FADE = Object.freeze({ start: 0.85, length: 0.15 });
 
+/** A phone with the browser's text at 150% lays the page out about 260 px wide: the stage's layers ran into each other
+ * there, so the page tells the story still, in the flow. */
+export function storyFits(width) {
+  return width >= 300;
+}
+
 /** Pick the artboard for a viewport: the phone board below 820 CSS px wide or on a portrait screen. */
 export function pickVariant(width, height) {
   return width < 820 || height > width * 1.15 ? VARIANTS.phone : VARIANTS.desktop;

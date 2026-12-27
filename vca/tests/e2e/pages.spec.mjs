@@ -144,6 +144,18 @@ test.describe('with motion on', () => {
     expect(await sweep(page, 3600), 'a link').toBe(0);
   });
 
+  // A phone's browser makes text larger by laying the page out narrower: 150% on an iPhone is 260 px. The bank's
+  // filters kept their longest name's width there, and the whole page slid sideways under the bar at the foot.
+  test('no page slides sideways on a phone whose text is set to 150%', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'a phone');
+    await page.setViewportSize({ width: 260, height: 442 });
+    for (const path of ['/bank', '/practice', '/mock', '/library']) {
+      await page.goto(path);
+      await expect(page.locator('main h1').first()).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), path).toBe(260);
+    }
+  });
+
   // Arriving from a shelf chip scrolls that shelf into view; opening the library tab then drops the
   // shelf from the address. The shelf's class changed with it, and React wrote over the class the
   // reveal observer had added: the shelf stayed at opacity 0, a blank gap in the page.

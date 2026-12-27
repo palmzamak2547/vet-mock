@@ -92,6 +92,10 @@
 @media (max-width: 374.98px) {
   .rs-top .rs-wordmark-b { display: none; }
 }
+/* A phone with the browser's text at 150% is 260 px wide: the mark stands alone, and says its name to a screen reader. */
+@media (max-width: 299.98px) {
+  .rs-top .rs-wordmark > span { display: none; }
+}
 
 .rs-seg { display: inline-flex; border: 1px solid var(--rs-line); border-radius: 10px; overflow: hidden; flex-shrink: 0; flex-wrap: wrap; }
 .rs-seg-btn {
