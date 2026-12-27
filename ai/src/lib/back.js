@@ -20,7 +20,7 @@ function giveBack() {
 export function useBackCloses(open, close) {
   const latest = useRef(close);
   latest.current = close;
-  // the entry is there before the sheet is drawn: a Back in that very moment closes the sheet, not the site
+  // With the drawing, not after it: a Back that came between the two would leave the page instead of closing the sheet.
   useLayoutEffect(() => {
     if (!open) return undefined;
     const me = { close: () => latest.current() };

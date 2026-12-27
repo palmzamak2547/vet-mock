@@ -429,8 +429,8 @@ export default function Voice({ oceanRef, still, onDone, onClose, chat = [] }) {
     });
   }, []);
   const hangUp = useCallback(() => {
-    // nothing to hang up: the call is over, or not begun (Back in the moment this screen opens)
-    if (doneRef.current || phaseRef.current === 'ended' || !voiceRef.current) { onClose(); return; }
+    // Nothing to end yet when Back comes as the call is drawn: it closes all the same, and no call is made.
+    if (!voiceRef.current || doneRef.current || phaseRef.current === 'ended') { onClose(); return; }
     voiceRef.current.end();
   }, [onClose]);
   useBackCloses(true, hangUp);

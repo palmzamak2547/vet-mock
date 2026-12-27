@@ -196,8 +196,8 @@ async function bridge(req, res, t0) {
     return res.status(500).json({ ok: false, error: 'unexpected' });
   }
   const ms = Date.now() - t0;
-  console.log('[ai-bridge]', JSON.stringify({ ms, ...timings, member: input.member, n: out.items.length, locked: out.locked, covered: out.covered }));
-  return res.status(200).json({ ok: true, covered: out.covered, ms, ...out });
+  console.log('[ai-bridge]', JSON.stringify({ ms, op: input.op, ...timings, member: input.member, n: out.items?.length, pictures: out.pictures?.items.length, quiz: out.quiz?.questions.length, files: out.files?.length, locked: out.locked, covered: out.covered }));
+  return res.status(200).json({ ok: true, ms, ...out });
 }
 
 // A spoken turn waits on this answer, so it never queues behind the chat's

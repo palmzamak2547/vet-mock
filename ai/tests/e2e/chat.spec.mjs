@@ -154,20 +154,22 @@ test('Back closes the voice call and leaves the chat as it was', async ({ site: 
   await expect(page.locator('.msg-user')).toHaveCount(1);
 });
 
-test('Back in the very moment the call opens closes the call, not the site', async ({ site: { page } }) => {
+test('Back at the very moment the voice call is drawn closes it too', async ({ site: { page } }) => {
   await ask(page, QUESTION);
   await expect(page.getByRole('table')).toBeVisible();
+  // As early as a Back can come: with the call on the page and nothing behind it started yet.
   await page.evaluate(() => {
     const seen = new MutationObserver(() => {
       if (!document.querySelector('.voice')) return;
       seen.disconnect();
+      window.backAt = performance.now();
       history.back();
     });
-    seen.observe(document.body, { subtree: true, childList: true });
-    addEventListener('popstate', () => { window.__wentBack = true; }, { once: true });
+    seen.observe(document.body, { childList: true, subtree: true });
   });
   await page.getByRole('button', { name: 'คุยด้วยเสียง' }).click();
-  await page.waitForFunction(() => window.__wentBack);
+  await expect.poll(() => page.evaluate(() => window.backAt > 0)).toBe(true);
   await expect(page.locator('.voice')).toHaveCount(0);
   await expect(page.getByRole('table')).toBeVisible();
+  await expect(page.locator('.msg-user')).toHaveCount(1);
 });
