@@ -211,7 +211,7 @@ import { confirmDialog, alertDialog } from './lib/dialog.js';
 import { exitSetDialog } from './lib/exit-set.js';
 import { deadlineOnWall } from './lib/exam-clock.js';
 
-import { clearNoteRetryTarget, readNoteRetryTarget } from './lib/note-retry.js';
+import { clearNoteRetryTarget, dropNoteAsked, noteAsked, readNoteRetryTarget } from './lib/note-retry.js';
 import { UI_LANG_KEY, showInterfaceIn } from './lib/ui-lang.js';
 
 // What the exam says when its own record cannot be written (storage full or blocked).
@@ -480,7 +480,7 @@ export default function App() {
   // A failed Notes chunk must reload before native ESM will retry it. Consume
   // the one-shot destination saved by NotesView so that reload resumes the
   // exact subject instead of silently dropping the student on Home.
-  const notesRetryTarget = typeof window !== 'undefined' ? readNoteRetryTarget() : null;
+  const notesRetryTarget = typeof window !== 'undefined' ? readNoteRetryTarget() || noteAsked(window.location.search) : null;
   // A page without an address, reloaded in place (lib/set-entry.js).
   const [reloaded] = useState(pageOnReload);
   const initialView = (() => {
@@ -573,6 +573,7 @@ export default function App() {
   // make the second pass lose the destination and fall back to Home.
   useEffect(() => {
     if (notesRetryTarget) clearNoteRetryTarget();
+    dropNoteAsked();
     // Initial navigation seed only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -2965,7 +2966,7 @@ export default function App() {
   };
 
   // The notes, at one section of a topic: a picture of the tissue library leads to the words about it.
-  const [noteSection, setNoteSection] = useState(null);
+  const [noteSection, setNoteSection] = useState(notesRetryTarget?.section || null);
   const openNotes = (subj, top, sectionId) => {
     setSubject(subj);
     setTopic(top);

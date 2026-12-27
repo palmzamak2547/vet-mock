@@ -74,6 +74,11 @@ before the rule for the old host (`media-to-webp.mjs` prints the row). `tests/un
 fails when a rule leads to a file that is not under `public/`. The VCA site needs none: it serves
 figures under content-hashed names and reads questions from its bank, never from a stored row.
 
+**A picture shown outside VetMock.** Every file here is sent for this site only, as WebP. A LINE card, another site or a PDF
+uses `/pictures/480/<place>.jpg` or `/pictures/1280/<place>.jpg`, where `<place>` is the path under `public/figures` without
+`.webp` (`atlas/<name>` for a model's still). `api/picture.js` makes it and the edge keeps it. Only a picture that
+`api/_lib/ai/picture-files.js` lists is served, so a new kind of picture is added there.
+
 **Deck figures.** `node scripts/extract-slide-figures.mjs --subject <id> --folder "<folder>" --write`
 needs the decks and poppler. It skips a deck's template (an image drawn four or more times in one deck)
 and a drawn shape (below), keeps one file per picture, removes files no section lists, and re-applies
