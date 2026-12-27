@@ -1,0 +1,86 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "scores",
+  "path": "/app/course-scores",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 109337,
+  "state": "changed",
+  "picture": "01-vetmock-scores-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "scores",
+  "path": "/app/course-scores",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 37190,
+  "state": "changed",
+  "picture": "02-vetmock-scores-phone-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "scores",
+  "path": "/app/course-scores",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 36757,
+  "state": "changed",
+  "picture": "03-vetmock-scores-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "scores",
+  "path": "/app/course-scores",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 15789,
+  "state": "changed",
+  "picture": "04-vetmock-scores-phone-small-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "subject-select",
+  "path": "/app/study",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 298,
+  "state": "changed",
+  "picture": "05-vetmock-subject-select-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "home",
+  "path": "/",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 202,
+  "state": "changed",
+  "picture": "06-vetmock-home-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "subject-select",
+  "path": "/app/study",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 196,
+  "state": "changed",
+  "picture": "07-vetmock-subject-select-phone-light.jpg"
+ }
+]
