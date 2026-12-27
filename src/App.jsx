@@ -2308,9 +2308,10 @@ export default function App() {
     // they were still loading, a VCA set from year 4 served 316 of 455.
     const subjectYear = _subject && _subject !== 'all' ? yearForSubject(_subject) : null;
     const courseYear = subjectYear != null && Number(subjectYear) !== Number(selectedYear) ? subjectYear : null;
-    const scopeReady = needsFullRegistry
+    // A student's own questions are on the device already, whatever the banks do.
+    const scopeReady = (onlyIds && [...onlyIds].every((id) => customQuestions.some((q) => q.id === id))) || (needsFullRegistry
       ? isQBFullyLoaded()
-      : isQBYearLoaded(selectedYear) && (courseYear == null || isQBYearLoaded(courseYear));
+      : isQBYearLoaded(selectedYear) && (courseYear == null || isQBYearLoaded(courseYear)));
     if (!scopeReady) {
       try {
         if (needsFullRegistry) await loadQB();

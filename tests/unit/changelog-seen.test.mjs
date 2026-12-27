@@ -164,6 +164,9 @@ test('only a feature or content change raises the chip; fixes never do', () => {
   assert.equal(chipDue([rel('5.1.0', 'fix')], null, '2026-11-11'), false, 'twelve fixes raise nothing');
   assert.equal(chipDue([rel('5.1.0', 'fix'), rel('5.1.2', 'feature')], null, '2026-11-11'), true);
   assert.equal(chipDue([], null, '2026-11-11'), false);
+  // The rows Home carries hold no changes, only whether there is news.
+  assert.equal(isNews({ version: '5.1.0' }), false);
+  assert.equal(isNews({ version: '5.1.1', news: true }), true);
 });
 
 test('the chip appears on one visit a calendar day, and again the next day while news is unread', () => {
@@ -190,7 +193,7 @@ test('Home shows no count on the chip and no version on the foot link', () => {
 test('opening the note marks what it shows as seen, so leaving without the ✕ ends the chip too', () => {
   const home = readFileSync(new URL('../../src/views/HomeView.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const reveal = home.slice(home.indexOf('const revealChangelogNote = () => {'), home.indexOf('const openChangelogNote'));
-  assert.match(reveal, /setSeenChangelog\(\(seen\) => markSeen\(seen, shown\.map\(\(r\) => r\.version\)\)\)/, 'opening no longer marks the releases seen');
+  assert.match(reveal, /setSeenChangelog\(\(seen\) => markSeen\(seen, shown\)\)/, 'opening no longer marks the releases seen');
   assert.match(reveal, /setOpenedReleases\(shown\)/, 'the note must keep the list it opened with');
   assert.ok(!/markUnseen/.test(home), 'reopening an old note makes it news again');
   // What a later visit then decides: nothing unseen, so no chip on any day.

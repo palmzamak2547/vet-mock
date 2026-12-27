@@ -3,6 +3,7 @@ node_modules
 # (build, dev and the unit suite write them); one file per release keeps releases conflict-free.
 src/data/latest-changelog.generated.js
 src/data/latest-release.generated.js
+src/data/recent-releases.generated.js
 src/data/changelog-releases.generated.js
 dist
 /dist-*

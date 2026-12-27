@@ -1010,7 +1010,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    pill keeps its size when the profile replaces the stand-in name. */
 .vmx-usermenu, .vmx-theme-wrap { position: relative; }
 .vmx-xp-chip, .vmx-usermenu-trigger { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-pill); font-size: 14px; }
-.vmx-xp-chip { min-height: 36px; padding: 6px 12px; border: 1px solid var(--clr-sage); background: color-mix(in srgb, var(--clr-sage) 10%, transparent); color: var(--clr-sage-text); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.vmx-xp-chip { min-height: var(--touch-min); padding: 6px 12px; border: 1px solid var(--clr-sage); background: color-mix(in srgb, var(--clr-sage) 10%, transparent); color: var(--clr-sage-text); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .vmx-usermenu-trigger { min-height: var(--touch-min); min-width: var(--touch-min); padding: 6px 12px 6px 6px; border: 1px solid var(--clr-border); background: var(--clr-surface); color: var(--clr-ink); font-weight: 600; transition: background var(--dur-fast) var(--ease-out); }
 .vmx-usermenu-trigger[aria-expanded="true"] { background: var(--clr-surface-2); }
 .vmx-usermenu-face { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; background: var(--clr-surface-2); font-size: 14px; }
@@ -1619,15 +1619,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 .vmx-welcome-banner { position: relative; }
 .vmx-welcome-tour-mobile { display: none; }
-.vmx-changelog-notice {
-  margin-bottom: 12px;
-  padding: 10px 12px;
-  border: 1px solid var(--clr-border);
-  border-radius: var(--r-md);
-  background: var(--clr-surface);
-}
-.vmx-changelog-kicker { color: var(--clr-ink-soft); font-size: var(--text-sm); }
-.vmx-changelog-title { margin-top: 2px; font-size: var(--text-base); font-weight: 600; line-height: 1.45; }
 .vmx-subject-section-head { align-items: center; flex-wrap: wrap; }
 .vmx-subject-scope { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--clr-ink-soft); font-size: var(--text-sm); font-weight: 400; }
 .vmx-subject-scope-action { min-height: var(--touch-min); padding-inline: 8px; display: inline-flex; align-items: center; color: var(--clr-sage-text); font-size: inherit; font-weight: 600; }
@@ -1639,7 +1630,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-group-preview-icon { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border-radius: 50%; background: var(--clr-surface-2); color: var(--clr-sage-text); }
 @media (max-width: 600px) {
   .vmx-hero { margin-bottom: 16px; }
-  .vmx-changelog-notice:not(.is-forced) { display: none !important; }
   .vmx-subject-scope { width: 100%; justify-content: space-between; }
 }
 
@@ -3437,7 +3427,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* Card titles are h2 — they sit directly under the page's h1 — and keep
    the h3 look they always had. */
 .vmx-dash-card h2, .vmx-dash-card h3 { font-family: inherit; font-size: 18px; margin: 0 0 14px; font-weight: 700; color: var(--clr-ink); }
-.vmx-tag-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--clr-surface-2); border: 1px solid var(--clr-border); font-size: 14px; font-family: var(--vmx-sans); color: var(--clr-ink-soft); margin: 3px; }
 .vmx-empty { text-align: center; padding: 40px 20px; color: var(--clr-ink-soft); font-style: italic; }
 
 .vmx-sr-grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
@@ -3486,8 +3475,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--clr-ink); }
 .vmx-form-group small { margin-left: 4px; font-size: 14px; font-weight: 400; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 .vmx-form-group input, .vmx-form-group textarea, .vmx-form-group select { width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--clr-border); background: var(--clr-bg); font-family: inherit; font-size: 16px; color: var(--clr-ink); min-height: var(--touch-min, 44px); }
-.vmx-form-group .vmx-own-key { display: inline-flex; flex: none; align-items: center; gap: 8px; min-width: 52px; min-height: var(--touch-min, 44px); margin: 0; font-weight: 600; cursor: pointer; }
-.vmx-form-group .vmx-own-key input { width: 20px; min-height: 0; height: 20px; padding: 0; margin: 0; flex: none; accent-color: var(--clr-sage); }
 /* iOS auto-zooms inputs with font-size < 16px on focus — keep ≥ 16px everywhere.
    The bare element selectors (0,0,1) below lost to the class rules earlier in
    this file (.vmx-match-select 14px, .vmx-note-textarea 14px, .vmx-fill-input),

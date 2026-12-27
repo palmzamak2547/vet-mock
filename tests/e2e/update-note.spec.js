@@ -137,14 +137,16 @@ test('on a phone the bottom strip opens the release note by itself, unread or re
   const { stripLink, entry } = await announce(page);
   const notice = page.locator('.vmx-changelog-notice');
   // The note opens from the link and nothing else: no chip tap in between.
-  // It is the .is-forced one, which the ≤600px rule does NOT hide, and the
-  // link sits at the bottom of Home while the note sits at the top, so the
+  // The link sits at the bottom of Home while the note sits at the top, so the
   // note has to be brought into view and handed focus as well.
   const expectOpenedByLink = async () => {
     await expect(notice).toBeVisible();
     await expect(notice.locator('li').first()).toBeVisible();
     await expect(notice).toBeInViewport();
     await expect(notice).toBeFocused();
+    // Its headline stands below the header bar, not under it.
+    const [headline, bar] = [await notice.locator('.vmx-changelog-title').first().boundingBox(), await page.locator('.vmx-header').boundingBox()];
+    expect(Math.round(headline.y)).toBeGreaterThanOrEqual(Math.round(bar.y + bar.height));
   };
 
   // Unread: the release has not been opened yet.

@@ -1,0 +1,15 @@
+/* What is new, at the top of Home (src/components/UpdateNote.jsx). */
+.vmx-changelog-notice { position: relative; scroll-margin-top: 88px; margin-bottom: var(--space-3); padding: 10px 12px; border: 1px solid var(--clr-border); border-radius: var(--r-md); background: var(--clr-surface); }
+.vmx-changelog-notice section + section { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--clr-border); }
+.vmx-changelog-notice p { margin: 0; }
+.vmx-changelog-notice section:first-of-type p { padding-right: 48px; }
+.vmx-changelog-close { position: absolute; top: 4px; right: 4px; }
+.vmx-changelog-kicker { color: var(--clr-ink-soft); font-size: var(--text-sm); }
+.vmx-changelog-notice .vmx-changelog-title { margin-top: 2px; font-size: var(--text-base); font-weight: 600; line-height: 1.45; }
+.vmx-changelog-notice ul { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.vmx-changelog-notice li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 10px; border: 1px solid var(--clr-border); border-radius: 8px; background: var(--clr-bg); font-size: 14px; line-height: 1.5; }
+.vmx-changelog-notice li strong { flex: 1 1 180px; min-width: 0; color: var(--clr-ink); }
+.vmx-changelog-notice li span { flex: none; padding: 4px 8px 2px; border-radius: 999px; background: var(--clr-surface-2); color: var(--clr-ink-soft); font-weight: 600; }
+.vmx-changelog-notice li[data-kind="feature"] .is-kind { background: rgb(74 107 74 / 0.15); color: var(--clr-sage-text); }
+.vmx-changelog-notice li[data-kind="fix"] .is-kind { background: rgb(184 137 64 / 0.15); color: var(--clr-gold-text); }
+.vmx-changelog-more { min-height: var(--touch-min); margin-top: 4px; padding: 0; border: 0; background: none; color: var(--clr-ink-soft); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
