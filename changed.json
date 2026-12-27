@@ -1,0 +1,50 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "question-manager",
+  "path": "/app/questions",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 34740,
+  "state": "changed",
+  "picture": "01-vetmock-question-manager-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "question-manager",
+  "path": "/app/questions",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 26409,
+  "state": "changed",
+  "picture": "02-vetmock-question-manager-phone-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "question-manager",
+  "path": "/app/questions",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 19559,
+  "state": "changed",
+  "picture": "03-vetmock-question-manager-phone-small-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "question-manager",
+  "path": "/app/questions",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 12784,
+  "state": "changed",
+  "picture": "04-vetmock-question-manager-desktop-light.jpg"
+ }
+]
