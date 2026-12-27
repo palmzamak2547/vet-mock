@@ -2165,16 +2165,16 @@ function SubjectGrid({ subjects, customQuestions = NO_ITEMS, readingChecklist = 
               // set), not courses that sit a paper.
               const exam = examByPhase?.get(s.id);
               const label = EXAM_SCOPE_LABELS[phaseScope];
-              if (!exam) return <div className="vmx-subject-exam is-none">ไม่มีสอบ{label}</div>;
+              if (!exam) return <div className="vmx-subject-exam is-none">ไม่มีสอบช่วงนี้</div>;
               // A paper already sat must not read like one still ahead, and
               // today's must stand out from the rest of the week. Read on
               // Bangkok's clock; the Home tick re-renders this every few
               // minutes, so a card turns to done soon after its paper ends.
               const title = `${exam.title}${exam.time ? ` ${exam.time}` : ''}${exam.location ? ` ${exam.location}` : ''}`;
               const state = subjectExamState(exam, new Date());
-              if (state === 'done') return <div className="vmx-subject-exam is-done" title={title}>สอบ{label}แล้ว {shortThaiDate(exam.date)}</div>;
+              if (state === 'done') return <div className="vmx-subject-exam is-done" title={title}>สอบแล้ว {shortThaiDate(exam.date)}</div>;
               if (state === 'today') return <div className="vmx-subject-exam is-today" title={title}>สอบวันนี้{examStartTime(exam) ? ` ${examStartTime(exam)}` : ''}</div>;
-              return <div className="vmx-subject-exam" title={title}>สอบ{label} {shortThaiDate(exam.date)}</div>;
+              return <div className="vmx-subject-exam" title={title}>สอบ {shortThaiDate(exam.date)}</div>;
             })()}
 
             {/* The student's own numbers, on the picture: they come after the card, and under the name they made the

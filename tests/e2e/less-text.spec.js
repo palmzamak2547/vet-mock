@@ -132,3 +132,35 @@ test('each way to back up is a row that says what its file holds, and no paragra
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /^ส่งออกไฟล์สำรอง/ }).click()]);
   expect(file.suggestedFilename()).toMatch(/^vetmock-backup-.*\.json$/);
 });
+
+test("a year's courses pass in few rows on Home, each picture to the edge of its card and every word inside it", async ({ page, context }) => {
+  await student(context, { 'vmx-selected-phase': JSON.stringify('1-mid') });
+  await page.goto('/app');
+  const cards = page.locator('.vmx-duty-stream .vmx-subject-card--illustrated');
+  await expect.poll(() => cards.count(), { timeout: 20_000 }).toBeGreaterThan(8);
+  for (const [width, least] of [[360, 3], [390, 3], [480, 4], [700, 5], [820, 5], [1133, 3]]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
+    const seen = await cards.evaluateAll((all) => {
+      const tops = all.map((el) => Math.round(el.getBoundingClientRect().top));
+      const loose = [], out = [];
+      for (const card of all) {
+        const box = card.getBoundingClientRect(), cover = card.querySelector('.vmx-subject-cover').getBoundingClientRect();
+        if (Math.max(cover.left - box.left, cover.top - box.top, box.right - cover.right) > 2) loose.push(card.dataset.subject);
+        for (const el of card.querySelectorAll('.title, .count, .vmx-subject-exam, .vmx-subject-marks > span')) {
+          if (!el.getClientRects().length) continue;
+          const words = document.createRange(); words.selectNodeContents(el);
+          const r = words.getBoundingClientRect();
+          if (r.right > box.right - 2 || r.left < box.left + 2) out.push(el.textContent);
+        }
+      }
+      return { first: tops.filter((top) => top === tops[0]).length, loose, out, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    });
+    expect(seen.first, `courses in the first row at ${width} px`).toBeGreaterThanOrEqual(least);
+    expect(seen.loose, `a frame around the picture at ${width} px`).toEqual([]);
+    expect(seen.out, `words past the card at ${width} px`).toEqual([]);
+    expect(seen.wide, `${width} px`).toBeLessThanOrEqual(0);
+  }
+  // The period is named once, in the bar over the page, and not again on every card.
+  expect((await cards.allInnerTexts()).join(' ')).not.toMatch(/กลางภาค|ปลายภาค/);
+});
