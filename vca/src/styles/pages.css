@@ -29,7 +29,7 @@
 .sample .opt-key { width: 27px; height: 27px; }
 .sample .why { margin-top: 12px; gap: 10px; }
 .sample .why-body { padding: 12px 14px; }
-.sample .why-body p { font-size: 15px; line-height: 1.65; }
+.sample .why-text { font-size: 15px; line-height: 1.65; }
 .sample-foot { display: flex; justify-content: flex-end; align-items: center; min-height: 44px; margin-top: 10px; }
 .sample-foot .hint { margin-right: auto; }
 
@@ -430,7 +430,7 @@
 .bk-key { flex: none; font: 600 13px/1.6 var(--mono); color: var(--ink-3); }
 .bk-opts li.right .bk-key { color: var(--verd); }
 .bk-why { display: grid; gap: 12px; }
-.bk-why > p { padding: 14px 16px; border-radius: var(--r-md); background: var(--verd-soft); font-size: 15.5px; line-height: 1.75; overflow-wrap: anywhere; }
+.bk-why > .why-text { padding: 14px 16px; border-radius: var(--r-md); background: var(--verd-soft); font-size: 15.5px; line-height: 1.75; overflow-wrap: anywhere; }
 .bk mark { background: var(--brass-soft) !important; color: inherit; border-radius: 3px; }
 .more { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 22px; }
 

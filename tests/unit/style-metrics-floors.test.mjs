@@ -558,11 +558,10 @@ test('UI-02: the wrap-up pills keep their dates aligned with tabular digits, and
 // beyond the exam-week screens: Results' "ถูก ผิด ข้าม" and kickers, the
 // review's "คำตอบของคุณ:", the lecturer format chip, the deck counts that
 // rendered "ทุกประเภท  101  ข้อ" with mono-width spaces, the footer's
-// "เกี่ยวกับ" at 0.88px. `.vmx-eyebrow` is the one tokenised label style;
+// "เกี่ยวกับ" at 0.88px. `.vmx-kicker` is the tokenised label style;
 // the class rules below keep their size and colour and take its face,
 // tracking and case.
 const THAI_LABELS = {
-  'shared eyebrow': chain('div', 'div.vmx-eyebrow'),
   'kicker': chain('div', 'div.vmx-kicker'),
   'Results stat label (ถูก ผิด ข้าม)': chain('div.vmx-stat-grid', 'div.vmx-stat-card', 'div.vmx-stat-lbl'),
   'Review answer key (คำตอบของคุณ:)': chain('div.vmx-review-item', 'div.vmx-review-ans', 'span.k'),
@@ -595,15 +594,6 @@ const THAI_LABELS = {
 
 test('UI-01: the Thai-bearing label classes are Sarabun, untracked and not uppercased', () => {
   for (const [name, node] of Object.entries(THAI_LABELS)) assertThaiLabel(name, node);
-});
-
-test('UI-01: the shared eyebrow is a Thai-safe label: 14px (the Thai floor), line-height at least 1.2, ink-soft', () => {
-  const node = THAI_LABELS['shared eyebrow'];
-  for (const env of [PHONE, DESKTOP]) {
-    assert.equal(computed(node, 'font-size', env), '14px');
-    assert.ok(Number(computed(node, 'line-height', env)) >= 1.2);
-    assert.equal(computed(node, 'color', env), 'var(--clr-ink-soft)');
-  }
 });
 
 test('UI-01: the header context pill carries no tracking', () => {

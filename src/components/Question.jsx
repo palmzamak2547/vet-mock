@@ -688,6 +688,7 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
               foldOtherOptions
               caution={cautionChip}
               coach={!mcqOk && <MissCoach key={currentQ.id} q={currentQ} chosen={currentAnswer} />}
+              picked={mcqOk ? undefined : currentQ.options?.[currentAnswer]}
               wikiLink={onOpenWiki && <WikiLinkForQuestion q={currentQ} onOpenWiki={onOpenWiki} correct={mcqOk} />}
             />
           )}
@@ -1162,7 +1163,7 @@ function MCQOptions({ currentQ, currentAnswer, answerCurrent, revealed, readingO
 // Mirrors ReviewView's answer rows so the visual language carries over
 // when the student later opens full review.
 // Exported for the fold tests.
-export function InstantFeedback({ ok, partial = false, headline = null, focusOnShow = false, run = 0, fresh = false, correctNode, explain, listen = null, listenNote = null, explainRef = null, reading = false, onShown, figure = null, evidence = null, coach, wikiLink, subject, alwaysShowCorrect = false, foldOtherOptions = false, caution = null }) {
+export function InstantFeedback({ ok, picked, partial = false, headline = null, focusOnShow = false, run = 0, fresh = false, correctNode, explain, listen = null, listenNote = null, explainRef = null, reading = false, onShown, figure = null, evidence = null, coach, wikiLink, subject, alwaysShowCorrect = false, foldOtherOptions = false, caution = null }) {
   // The panel mounts once per revealed answer; whether that answer was given
   // just now is fixed at mount, so a later re-render cannot replay anything.
   const [isFresh] = useState(fresh);
@@ -1187,6 +1188,7 @@ export function InstantFeedback({ ok, partial = false, headline = null, focusOnS
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once per revealed answer
   const combo = ok && run >= COMBO_MIN;
   const linked = (t) => <TermLinkedRichText text={t} subject={subject} />;
+  const reasons = (text) => <RichBlocks text={text} renderText={linked} why picked={picked} />;
   // Only a correct answer folds the other options' reasons; a miss, or a
   // reveal without an answer, reads them open as before (lib/explain-fold.js).
   const fold = ok && foldOtherOptions ? otherOptionsFold(explain) : null;
@@ -1225,22 +1227,20 @@ export function InstantFeedback({ ok, partial = false, headline = null, focusOnS
           <div className="vmx-feedback-explain-body" ref={explainRef}>
             {fold ? (
               <>
-                <RichBlocks text={fold.before.trimEnd()} renderText={linked} />
+                {reasons(fold.before.trimEnd())}
                 {/* Answered correctly: the other options' reasons wait behind
                     one row. Native details, so the text stays in the page
                     (read-aloud marks it, find-in-page reaches it). */}
                 <details className="vmx-other-options" ref={foldRef}>
                   {/* Its own words, no cross: after a correct answer the heading's ❌ read as a verdict. */}
                   <summary>ดูว่าทำไมข้ออื่นผิด</summary>
-                  <RichBlocks text={fold.body} renderText={linked} />
+                  {reasons(fold.body)}
                 </details>
                 {/* Trimmed both sides: the blank lines that set the section apart in
                     the text stood as an empty paragraph above and below the row. */}
-                {fold.after.trim() && <RichBlocks text={fold.after.trimStart()} renderText={linked} />}
+                {fold.after.trim() && reasons(fold.after.trimStart())}
               </>
-            ) : (
-              <RichBlocks text={explain} renderText={linked} />
-            )}
+            ) : reasons(explain)}
           </div>
           {listenNote && <p className="vmx-tts-note" role="status">{listenNote}</p>}
         </div>

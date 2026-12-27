@@ -58,6 +58,38 @@ test('the reasons after an answer: line icons in the ink of the text, one box, t
   expect(read.width, 'the reasons use the width of the phone').toBeGreaterThan(300);
 });
 
+// "— "ไตวาย" = ปัสสาวะเจือจาง" ran on as a line of text in 2,213 explanations: the names and the reasons were one grey block.
+const WHY = (names) => `ไทรอยด์ทำงานเกินทำให้กินเก่งแต่ผอม\n\n❌ **ทำไมข้ออื่นไม่ใช่**\n${names.map((n) => `— "${n}" = เบาหวานมีน้ำตาลในปัสสาวะ ส่วนไตวายมีปัสสาวะเจือจาง`).join('\n')}`;
+const SHORT = ['เบาหวาน', 'ไตวายเรื้อรัง'];
+const LATIN = ['Swine influenza', 'Actinobacillus pleuropneumoniae'];
+const LONG = ['ตับอ่อนอักเสบเรื้อรังร่วมกับลำไส้อักเสบและท่อน้ำดีอักเสบ', 'มะเร็งต่อมน้ำเหลืองในลำไส้'];
+
+for (const [size, width, height] of [['phone', 390, 664], ['iPad on its side', 1133, 687]]) {
+  test(`the reasons stand as rows, and the option picked says so (${size})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openSet(page, { questions: [SHORT, LATIN, LONG].map((names, i) => ({ id: 60911 + i, subject: 'vca', year: 4, type: 'mcq', q: `แมวตัวนี้เป็นโรคใด ${i + 1}`, options: ['ไทรอยด์ทำงานเกิน', ...names], answer: 0, explain: WHY(names) })) });
+    await page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ }).click();
+    for (const names of [SHORT, LATIN, LONG]) {
+      await page.locator('.vmx-option', { hasText: names[1] }).click();
+      const rows = page.locator('.vmx-instant-feedback .vmx-rb-why > div');
+      await expect(rows).toHaveCount(2);
+      await expect(rows.nth(0)).not.toContainText('คุณเลือก');
+      await expect(rows.nth(1)).toContainText('คุณเลือก');
+      const read = await rows.evaluateAll((els) => els.map((row) => {
+        const [name, why] = [row.querySelector('dt'), row.querySelector('dd')].map((el) => { const r = el.getBoundingClientRect(); return { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom) }; });
+        return { name, why, over: row.scrollWidth - row.clientWidth };
+      }));
+      for (const { name, why, over } of read) {
+        expect(over, 'nothing runs out of its row').toBeLessThanOrEqual(0);
+        if (names === SHORT || (names === LATIN && width > 600)) { expect(why.top).toBe(name.top); expect(why.left).toBeGreaterThan(name.right); }
+        else { expect(why.top, 'a name that is a sentence, or a long word on a phone, stands over its reason').toBeGreaterThanOrEqual(name.bottom); expect(why.left).toBe(name.left); }
+      }
+      expect(new Set(read.map((r) => r.why.left)).size, 'the reasons start on one line').toBe(1);
+      if (names !== LONG) await page.getByRole('button', { name: 'ข้อถัดไป' }).last().click();
+    }
+  });
+}
+
 test('the page of answers: a round verdict, the passage under its own title, a note box only when it is asked for', async ({ page }) => {
   await openSet(page, { answers: { 60901: 0, 60902: 1 }, currentIdx: 1, submitted: true, localSaved: false, detailsSaved: false, submittedAt: Date.now() });
   await page.getByRole('button', { name: /กู้ผลชุดที่ยังบันทึกไม่สำเร็จ/ }).click();

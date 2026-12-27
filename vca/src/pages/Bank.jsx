@@ -58,7 +58,7 @@ function BankItem({ q, query, showAnswers }) {
       </ol>
       {reveal ? (
         <div className="bk-why">
-          {q.explain && <p><Explain text={q.explain} highlight={query} /></p>}
+          {q.explain && <div className="why-text"><Explain text={q.explain} highlight={query} /></div>}
           <WhyFigure q={q} />
           <Provenance q={q} />
         </div>

@@ -912,7 +912,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
             <FlagChip key={`flag:${currentQ.subject}:${currentQ.id}`} flag={currentQ.flag} revealed />
             {currentQ.explain && (
               <div className="vmx-read-row">
-                <div ref={backTextRef} className={`vmx-read-grow vmx-sr-explain${voice.readingId === `${readPrefix}explain` ? ' is-reading' : ''}`}><RichBlocks text={currentQ.explain} /></div>
+                <div ref={backTextRef} className={`vmx-read-grow vmx-sr-explain${voice.readingId === `${readPrefix}explain` ? ' is-reading' : ''}`}><RichBlocks text={currentQ.explain} why /></div>
                 <ListenButton what="explain" on={voice.readingId === `${readPrefix}explain`} onClick={() => voice.speak(srJob(currentQ, 'explain'))} onPointerDown={voice.preload} />
               </div>
             )}

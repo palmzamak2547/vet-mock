@@ -45,6 +45,12 @@ async function open(page, tool) {
   return { cdp, frame, touch, step, drag };
 }
 
+test('a phone is not told to drag a file onto the page', async ({ page }) => {
+  await page.goto('/app/tools/pdf');
+  await expect(page.getByRole('button', { name: 'เลือกไฟล์ PDF', exact: true })).toBeVisible();
+  await expect(page.locator('.vmx-pdf-dropzone')).not.toContainText('ลาก');
+});
+
 test('one finger moves a document that is being read, and leaves no mark on it', async ({ page }) => {
   const hand = await open(page);
   const at = await hand.frame();

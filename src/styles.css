@@ -14,11 +14,8 @@
 :root, [data-theme="light"] {
   /* Motion Kit aliases follow the selected VetMock palette. */
   --vm-green: var(--clr-sage);
-  --vm-sage: var(--clr-sage-soft);
   --vm-ink: var(--clr-ink);
-  --vm-cream: var(--clr-surface);
   --vm-gold: var(--clr-gold);
-  --vm-line: var(--clr-border);
   /* Monospace stack. JetBrains Mono has NO Thai glyphs, and it was named
      directly in 359 places — including on chips and badges whose text is
      Thai ("ปรนัย, แนวข้อสอบเก่า VCA"). Those characters fell through to
@@ -117,11 +114,8 @@
        --clr-sage-text          the accent used AS text, on the surface  */
   --vmx-color-learning: var(--clr-sage);
   --vmx-color-learning-on: #ffffff;
-  --vmx-color-success: #43793f;
-  --vmx-color-success-on: #ffffff;
   --vmx-color-danger: var(--clr-rose);
   --vmx-color-danger-on: #ffffff;
-  --vmx-color-ghost: var(--clr-surface-2);
   --vmx-surface: var(--clr-surface);
   --vmx-surface-muted: var(--clr-surface-2);
   --vmx-border-new: var(--clr-border);
@@ -254,13 +248,10 @@
      --clr-bg on it is 4.53. Light-on-dark is not automatically the
      readable choice once the fill itself is mid-toned. */
   --vmx-color-learning-on: var(--clr-bg);
-  --vmx-color-success: #5a9a5a;
-  --vmx-color-success-on: var(--clr-bg);
   /* #a85a5a is dark enough that white still clears here (4.91) — the one
      fill in dark mode that keeps its light label. */
   --vmx-color-danger: #a85a5a;
   --vmx-color-danger-on: #ffffff;
-  --vmx-color-ghost: var(--clr-surface-2);
   --vmx-surface: var(--clr-surface);
   --vmx-surface-muted: var(--clr-surface-2);
   --vmx-border-new: var(--clr-border);
@@ -1669,11 +1660,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    review rows. One class replaces ~dozens of identical inline literals
    (font 11 · mono · uppercase · 0.08em). Color / margins / flex layout
    stay per-use since they legitimately vary; see docs/DESIGN_SYSTEM.md. */
-/* The one small-label style. Thai-first: the page's face, no tracking, never
+/* The small-label style. Thai-first: the page's face, no tracking, never
    uppercased — the old Latin eyebrow (mono, 0.08em, uppercase) put Thai into
    the loopless IBM Plex fallback with gaps between the letters. Every class
    rule that labels Thai below takes these three declarations. */
-.vmx-eyebrow { font-family: var(--vmx-sans); font-size: 14px; font-weight: 600; line-height: 1.35; letter-spacing: 0; text-transform: none; color: var(--clr-ink-soft); }
 .vmx-kicker { font-family: var(--vmx-sans); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--clr-ink-soft); }
 .vmx-section-tabs {
   display: grid;
@@ -2487,6 +2477,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-pow > i { position: absolute; opacity: 0; font-style: normal; }
 .vmx-md-code { padding: 1px 5px; border-radius: 4px; background: var(--clr-surface-2); font-family: var(--vmx-mono); font-size: 0.92em; }
 .vmx-rb-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 0.45em; }
+/* The names take the width of the longest word among them, up to a third; a browser without subgrid keeps 9em. */
+.vmx-rb-why { display: grid; grid-template-columns: fit-content(34%) minmax(0, 1fr); margin: 8px 0 0; max-width: 46em; }
+.vmx-rb-why > div { grid-column: 1 / -1; display: grid; grid-template-columns: 9em minmax(0, 1fr); grid-template-columns: subgrid; gap: 0 0.9em; padding: 0.5em 0; border-top: 1px solid var(--clr-border); }
+.vmx-rb-why.is-long > div { display: block; }
+@container (max-width: 25em) { .vmx-rb-why.is-wide > div { display: block; } }
+.vmx-rb-why dt { font-weight: 600; overflow-wrap: break-word; }
+.vmx-rb-why dd { margin: 0; }
+.vmx-rb-why .is-mine { margin: 0 -10px; padding-inline: 10px; border-radius: var(--r-sm); background: var(--clr-surface-2); }
+.vmx-rb-mine { display: block; font-size: 14px; font-weight: 500; color: var(--clr-ink-soft); }
 .vmx-rb-mark.is-num { justify-self: end; font-variant-numeric: tabular-nums; }
 .vmx-rb-pairs, .vmx-rb-results {
   display: grid; column-gap: 1.25em; width: max-content; max-width: 100%;
@@ -3977,10 +3976,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
    Micro-interactions, skeleton loaders, motion polish. Respects
    prefers-reduced-motion. */
 
-@keyframes vmx-pulse-soft {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.03); }
-}
 @keyframes vmx-fade-in-up {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
@@ -5517,7 +5512,7 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 .vmx-quests-run svg { width: 16px; height: 16px; }
 .vmx-quests ul { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .vmx-quest { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; }
-.vmx-quest .vmx-ring svg.vmx-nav-icon, .vmx-quest .vmx-ring-in svg { position: static; width: 20px; height: 20px; transform: none; color: var(--clr-sage-text); }
+.vmx-quest .vmx-ring-in svg { position: static; width: 20px; height: 20px; transform: none; color: var(--clr-sage-text); }
 .vmx-quest-words { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; column-gap: var(--space-3); font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 .vmx-quest-words b { flex: 1 0 100%; font-weight: 600; color: var(--clr-ink); overflow-wrap: anywhere; }
 .vmx-quest .vmx-btn { flex: none; }
@@ -7084,7 +7079,6 @@ body.vmx-fullscreen { overflow: hidden; overscroll-behavior: none; }
 .vmx-res-topics ul { margin: 0; padding: 0; list-style: none; }
 .vmx-res-topics li + li { border-top: 1px solid var(--clr-border); }
 .vmx-res-topics li button { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 12px; width: 100%; min-height: 56px; padding: 8px 0; border: 0; background: none; color: var(--clr-ink); font: inherit; text-align: left; cursor: pointer; }
-.vmx-res-topics li svg.vmx-nav-icon { color: var(--clr-ink-soft); }
 .vmx-res-topic-name { font-size: 16px; line-height: 1.4; }
 .vmx-res-topic-bar { grid-column: 1 / -1; display: flex; gap: 2px; width: var(--of, 100%); height: 8px; }
 .vmx-res-topic-bar i { flex: var(--n, 1) 1 0; border-radius: 2px; background: var(--chart-wrong); }

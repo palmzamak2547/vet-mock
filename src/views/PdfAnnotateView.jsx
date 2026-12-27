@@ -2383,7 +2383,7 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
         <div style={{ paddingBottom: 24, width: '100%' }}>
           <div className="vmx-hero">
             <h1>เปิด PDF แล้วเขียนทับได้เลย</h1>
-            <p>รอยเขียนบันทึกให้เอง และตามไปทุกเครื่องที่เข้าสู่ระบบ ตัวไฟล์ไม่ถูกเก็บไว้ จะเขียนต่อให้เลือกไฟล์เดิม</p>
+            <p>รอยเขียนบันทึกให้เอง ครั้งหน้าเลือกไฟล์เดิมแล้วเขียนต่อได้</p>
           </div>
 
           <div
@@ -2396,8 +2396,9 @@ export default function PdfAnnotateView({ goHome, initialDoc = null, onExit = nu
             <span aria-hidden="true" style={{ color: 'var(--clr-ink-soft)' }}>
               <NavIcon name="files" size={30} />
             </span>
-            <strong style={{ fontSize: 15 }}>ลาก PDF มาวางที่นี่</strong>
-            <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>ไฟล์ขนาดไม่เกิน {SIZE_HARD_MB} MB</span>
+            {/* Nothing can be dragged with a finger. */}
+            {window.matchMedia?.('(hover: hover) and (pointer: fine)').matches && <strong style={{ fontSize: 15 }}>ลาก PDF มาวางที่นี่</strong>}
+            <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>{`ไม่เกิน ${SIZE_HARD_MB} MB ตัวไฟล์ไม่ถูกเก็บไว้`}</span>
             <button type="button" className="vmx-btn vmx-btn-primary" onClick={() => fileInputRef.current?.click()}>
               เลือกไฟล์ PDF
             </button>
