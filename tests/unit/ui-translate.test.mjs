@@ -16,6 +16,7 @@ import { FEATURES } from '../../src/lib/feature-registry.js';
 import * as SCHEDULE from '../../src/data/schedule.js';
 import { TERM_LABEL } from '../../src/lib/exam-countdown.js';
 import { EXAM_SCOPE_LABEL } from '../../src/lib/exam-scope.js';
+import { PAPERS } from '../../src/lib/notebook.js';
 
 const dict = compileDictionary({
   'ฝึกข้อสอบ': 'Practice',
@@ -344,6 +345,8 @@ test('a line made of two parts reads as one sentence', () => {
   const real = compileDictionary(UI_EN);
   for (const [th, en] of [
     ['แล้วแก้ข้อที่ผิด 1 ข้อ', 'Then retry 1 wrong question'],
+    // The papers of a notebook: "points" and "Table" were the marks of a test and a sheet of figures.
+    ...PAPERS.filter((p) => /[ก-๙]/.test(p.label)).map((p) => [p.label, { blank: 'Blank', lined: 'Lined', grid: 'Grid', dot: 'Dots' }[p.id]]),
     ['แล้วทำข้อที่ข้ามไป 3 ข้อ', 'Then answer 3 skipped questions'],
     ['แล้วทำข้อที่ผิดและข้ามไป 4 ข้อ', 'Then retry 4 missed questions'],
     ['เฉพาะปี 5 เทียบกับเพื่อนรุ่นเดียวกัน', 'Year 5 only, beside your own class'],

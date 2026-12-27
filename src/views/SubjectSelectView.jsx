@@ -271,7 +271,7 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
             >
               <SubjectCover subjectId={s.id} />
               <div className="title">{s.name}</div>
-              <div className="sub">{s.name_en}</div>
+              {s.name_en && s.name_en.toLowerCase() !== s.name.toLowerCase() && <div className={/[ก-๙]/.test(s.name) ? 'sub is-twin' : 'sub'}>{s.name_en}</div>}
               <div className="count" style={{ color: card.kind === 'empty' ? 'var(--clr-rose-text)' : (shelfDocs > 0 ? 'var(--clr-sage-text)' : 'var(--clr-ink-soft)') }}>
                 {card.text}
               </div>

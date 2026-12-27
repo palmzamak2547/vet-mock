@@ -1729,6 +1729,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    comes from the subject's own colour via inline color-mix. */
 .vmx-subject-card .icon { width: 64px; height: 64px; font-size: 34px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--subject-accent, var(--clr-sage)) 14%, var(--clr-surface-2)); }
 .vmx-mode-card .title, .vmx-subject-card .title { font-family: var(--vmx-sans); font-weight: 600; font-size: 16px; line-height: 1.4; color: var(--clr-ink); }
+/* The English under a Thai name; in English the name itself reads so. */
+.is-twin:lang(en) { display: none; }
 .vmx-mode-card .sub, .vmx-subject-card .sub { font-size: 14px; color: var(--clr-ink-soft); line-height: 1.55; }
 /* The card accent arrives as --badge-accent, not as a background fill.
    Filled, the 11px label sat at 1.09:1 in dark mode and never cleared

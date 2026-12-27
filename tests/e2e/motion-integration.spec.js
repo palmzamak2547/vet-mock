@@ -392,6 +392,33 @@ test('leaving a set opened from the timer: one tap on the back control leaves th
   await expect(page).not.toHaveURL(/\/app\/focus$/);
 });
 
+// The words that start the game were written straight on the drawn farm, half on the sky and half on the hills.
+test('the words that start the game stand on a plate of one colour', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const farm = page.waitForResponse((r) => r.url().includes('farmyard'));
+  await page.goto('/app/game');
+  const canvas = page.locator('#main canvas').first();
+  await expect(canvas).toBeVisible();
+  // Down the plate just before the first letter, as the page drew it: the farm must not show through.
+  const spread = () => canvas.evaluate((el) => {
+    const [ctx, scale, css] = [el.getContext('2d'), el.width / 600, Math.max(1, 600 / el.clientWidth)];
+    ctx.save();
+    ctx.font = `bold ${Math.round(18 * css)}px sans-serif`;
+    const x = 300 - ctx.measureText('แตะเพื่อเริ่ม').width / 2 - 8 * css;
+    ctx.restore();
+    const down = ctx.getImageData(Math.round(x * scale), Math.round((100 - 18 * css) * scale), 1, Math.round(24 * css * scale)).data;
+    if (!ctx.getImageData(Math.round(300 * scale), Math.round(190 * scale), 1, 1).data[3]) return 'nothing drawn yet';
+    let most = 0;
+    for (let i = 4; i < down.length; i += 4) most = Math.max(most, ...[0, 1, 2].map((c) => Math.abs(down[i + c] - down[c])));
+    return most;
+  });
+  await farm;
+  await page.waitForTimeout(300);
+  await expect.poll(spread, { message: 'the farm is drawn' }).toEqual(expect.any(Number));
+  // The farm drifts by, so one reading may fall between two trees: every one of six must be plain.
+  for (let i = 0; i < 6; i++, await page.waitForTimeout(150)) expect(await spread(), 'the farm shows through beside the words').toBeLessThan(24);
+});
+
 test('on the game page, search keeps its spaces and Escape closes only the search', async ({ page }) => {
   await page.goto('/app/game');
   await expect(page.getByRole('heading', { level: 1, name: /เกมลูกไก่หนีเชื้อโรค/ })).toBeVisible({ timeout: 20_000 });
