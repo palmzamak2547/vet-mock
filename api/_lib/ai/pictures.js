@@ -56,7 +56,7 @@ const PART_WORDS = {
 };
 // The same, as a question says it.
 const PART_ASKED = [
-  ['chest', /ช่องอก|ทรวงอก|หน้าอก|\bchest\b|thora\w*/gi], ['belly', /ช่องท้อง|ท้อง|abdom\w*|\bbelly\b/gi],
+  ['chest', /ช่องอก|ทรวงอก|หน้าอก|(?<![ก-๙])อก(?!หัก|ุ)|\bchest\b|thora\w*/gi], ['belly', /ช่องท้อง|ท้อง|abdom\w*|\bbelly\b/gi],
   ['hip', /ข้อสะโพก|สะโพก|เชิงกราน|\bhips?\b|pelvi\w*/gi], ['head', /กะโหลก|หัว(?!ใจ)|ขากรรไกร|\bskull\b|\bhead\b/gi],
   ['neck', /(?:ช่วง|ลำ|ส่วน)คอ|(?<![ก-๙])คอ(?![ก-๙])|\bneck\b|cervical/gi], ['limb', /ขา(?:หน้า|หลัง)?|แขน|\blimbs?\b|\blegs?\b/gi],
 ];
@@ -277,7 +277,7 @@ function browse(docs, max, day, groupOf) {
  *   skip: how many of these the reader has seen already, so "more" goes on from there.
  *   beside: the pictures stand next to an answer about something else, so only a row that carries the
  *   question's own subject in its name counts, and nothing is said about what is not there.
- * @returns {{ kinds: string[], exact: boolean, items: object[], have: { kind: string, label: string, labelEn: string, count: number }[], locked: number }}
+ * @returns {{ kinds: string[], exact: boolean, instead?: boolean, items: object[], have: { kind: string, label: string, labelEn: string, count: number }[], locked: number }}
  */
 export function findPictures(corpus, { query, terms = [], member = false, max = 6, skip = 0, beside = false, day = Math.floor(Date.now() / 86_400_000) }) {
   const { docs, index, count } = pictureIndex(corpus);
@@ -347,6 +347,12 @@ export function findPictures(corpus, { query, terms = [], member = false, max = 
   const right = same.length ? same : fits;
   const pool = right.length ? right : beside ? [] : near;
   const shown = pool.filter((r) => mine(r.doc)).slice(skip, skip + max);
+  // No model or specimen of it: a photograph or a slide of the same thing, called that. (Healthy tissue is not
+  // swapped for a lesion, nor a film for anything: those are different answers.)
+  if (!shown.length && kinds.length === 1 && (asked.has('models') || asked.has('specimens'))) {
+    const same = findPictures(corpus, { query: rest, terms, member, max, skip, day });
+    if (same.exact) return { ...same, kinds, exact: false, instead: true, have, locked: pool.length - pool.filter((r) => mine(r.doc)).length };
+  }
   return {
     ...out, exact: right.length > 0 && shown.length > 0 && whole(right[0].i) && madeSo(right[0].doc),
     items: shown.map((r) => shape(r.doc, relevance(r.score), shown.length < 3 ? 3 : 0)),

@@ -25,7 +25,9 @@
 //              key and the reason the bank holds, never a generated one -> quiz { subject, pool, questions }
 //            { op: 'files', query, terms?, member?, max?: 1-8 (6) }: a member's files of the library, by the
 //              page that answers -> files [{ title, kind, subject, lecturer, format, pages, page, url }]
-//            Both tell anyone else only how many there are: { locked, reason: 'members_only' }.
+//            { op: 'videos', query, terms?, member?, max?: 1-8 (6) }: a member's lecture clips (ai/clips.js), each once,
+//              at the minute that says it -> videos [{ title, part, subject, instructor, at, url, score }]
+//            These three tell anyone else only how many there are: { locked, reason: 'members_only' }.
 //   401      a missing or wrong key, or no key set here; 400 a body that is not that shape
 //
 // Who sees what. member: true means Athene checked that the asker signed in
@@ -53,6 +55,7 @@ import { findFiles, pageSource, latinTerms } from './library.js';
 import { parseTerms, guideSources } from './voice-tools.js';
 import { snippetAround } from './text.js';
 import { findPictures } from './pictures.js';
+import { findClips } from './clips.js';
 import { pickQuiz, quizTopic } from './quiz.js';
 import { readSubjects, subjectsInText } from './subjects.js';
 import { fileKindIn } from './planner.js';
@@ -77,9 +80,9 @@ const scored = (source, score) => ({ ...source, score });
 const str = (v, n) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '');
 const num = (v, lo, hi, d) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : d);
 
-const OPS = new Set(['search', 'pictures', 'quiz', 'files']);
+const OPS = new Set(['search', 'pictures', 'quiz', 'files', 'videos']);
 const QUIZ_CAP = 20;
-/** @returns {{ ok: true, op: 'search' | 'pictures' | 'quiz' | 'files', query: string, terms: string[], member: boolean, max: number, skip?: number, chars?: number, pictures?: number } | { ok: false }} */
+/** @returns {{ ok: true, op: 'search' | 'pictures' | 'quiz' | 'files' | 'videos', query: string, terms: string[], member: boolean, max: number, skip?: number, chars?: number, pictures?: number } | { ok: false }} */
 export function validateBridge(b) {
   const op = b && typeof b === 'object' && OPS.has(b.op) ? b.op : '';
   const query = op ? str(b.query, 400) : '';
@@ -87,7 +90,7 @@ export function validateBridge(b) {
   const asked = { ok: true, op, query, terms: parseTerms(b.terms), member: b.member === true };
   if (op === 'pictures') return { ...asked, max: num(b.max, 1, 10, 6), skip: num(b.skip, 0, 400, 0) };
   if (op === 'quiz') return { ...asked, max: num(b.max, 1, QUIZ_CAP, 10) };
-  if (op === 'files') return { ...asked, max: num(b.max, 1, 8, 6) };
+  if (op === 'files' || op === 'videos') return { ...asked, max: num(b.max, 1, 8, 6) };
   return { ...asked, max: num(b.max, 1, 8, 6), chars: num(b.chars, 1000, 8000, 6000), pictures: num(b.pictures, 0, 4, 0) };
 }
 
@@ -144,6 +147,12 @@ function askQuiz(corpus, { query, terms, member, max }, deps) {
   return { note: NOTE, quiz: { ...about, questions: card?.questions || [] }, locked: 0 };
 }
 
+/** The lecture clips on what was asked, each at the minute that says it. */
+function askVideos(corpus, { query, terms, member, max }) {
+  const videos = findClips(corpus, { query, terms, max });
+  return member ? { note: NOTE, videos, locked: 0 } : { note: NOTE, videos: [], ...membersOnly(videos.length) };
+}
+
 /** The library's files on what was asked, linked at the page that answers. */
 async function askFiles({ query, terms, member, max }, { env, deps }) {
   const lib = await findFiles({
@@ -174,6 +183,7 @@ export async function bridgeSearch({ op = 'search', query, terms, member, max, s
     return { note: NOTE, pictures: found };
   }
   if (op === 'quiz') return askQuiz(corpus, { query, terms, member, max }, deps);
+  if (op === 'videos') return askVideos(corpus, { query, terms, member, max });
   if (op === 'files') return askFiles({ query, terms, member, max }, { env, deps });
   // Beside an answer: only a picture named for what was asked.
   const shown = pictures ? { pictures: findPictures(corpus, { query, terms, member, max: pictures, beside: true }) } : {};

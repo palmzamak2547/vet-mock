@@ -48,8 +48,21 @@ test('a film by its part, its animal, both, or its finding', () => {
   assert.ok(find('x-ray นก').items.every((i) => /owl/i.test(i.aboutEn)), 'an owl is a bird, not a cat (นกเค้าแมว)');
   assert.ok(find('ภาพช่องท้องหมาใน x-ray').items.every((i) => /Labrador|Terrier/.test(i.aboutEn)), 'หมาใน is a dog in something');
   assert.match(names(find('ฟิล์มเข็มในหัวใจ'))[0], /needle/);
+  const dogs = find('ขอภาพเอกซเรย์อกสุนัข');
+  assert.ok(dogs.exact && dogs.items.length >= 2);
+  assert.ok(dogs.items.every((i) => /chest/i.test(i.aboutEn)), `อก alone is the chest too: ${dogs.items.map((i) => i.aboutEn).join(' | ')}`);
   const cow = find('x-ray วัว');
   assert.ok(!cow.exact && cow.items.length, 'no cow: others, and called others');
+});
+
+test('no 3D model of it: pictures of the same thing, said to be another kind', () => {
+  assert.ok(find('อยากดูโมเดลหัวใจหมา', { member: true }).exact, 'a member turns the dog whose heart it is');
+  const heart = find('อยากดูโมเดลหัวใจหมา', { member: false });
+  assert.ok(!heart.exact && heart.instead && heart.items.length && heart.locked === 1);
+  assert.ok(heart.items.every((i) => i.kind !== 'models'), names(heart).join(' | '));
+  assert.equal(names(heart)[0], 'Heart');
+  assert.ok(!find('ภาพเนื้อเยื่อตับ', { member: false }).instead, 'healthy tissue is not swapped for a lesion');
+  assert.ok(!find('โมเดลเครื่องบิน').items.length);
 });
 
 test('a subject by name, in Thai or English; nothing is made up for what is not here', () => {
