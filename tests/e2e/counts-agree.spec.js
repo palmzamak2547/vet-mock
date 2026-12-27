@@ -179,6 +179,9 @@ async function warmViews(page) {
   // until the next search click timed out at 120 s (CI, 5.146.0, WebKit).
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'ค้นหาอัจฉริยะ' })).toHaveCount(0);
+  // The search box goes back over its own history entry a moment after it is off the screen. The app waits for that before
+  // it changes the page; an entry this file writes itself was gone back over, and the page stayed Home (CI, 5.392.0).
+  await expect.poll(() => page.evaluate(() => Boolean(history.state?.vmxCaseSheet)), { message: 'the search box has left the history' }).toBe(false);
 }
 
 // The search card that never came: every retry in this file over the 16 runs

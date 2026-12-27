@@ -28,9 +28,11 @@ export const ENGINES = {
   firefox: ['firefox-desktop'],
 };
 
-/** Test-seconds the first Chromium runner spends on the connected specs: 304 s on two workers, the median of five
- *  runs of 26 Dec 2026 (274 to 348 s). It was 310, half of that, and the whole gate waited for this runner. */
-export const CONNECTED_SECONDS = 610;
+/** Test-seconds of the connected specs, and how many of the first Chromium runners share them. One runner had them all
+ *  until 27 Dec 2026: 304 s on two workers in the median of 26 Dec, 333 s a day later, and with 194 tests past the step's
+ *  six minutes (168 were done in 370 s, which makes about 850 test-seconds for all). */
+export const CONNECTED_SECONDS = 850;
+export const CONNECTED_RUNNERS = 2;
 
 /**
  * Whether the default e2e run holds this spec file: playwright.config.js leaves the scratch specs and the two
@@ -61,14 +63,14 @@ export function specSeconds(weights = JSON.parse(fs.readFileSync(WEIGHTS, 'utf8'
 }
 
 /** Longest file first, each to the runner with the least so far. Same input, same answer, on every runner. */
-export function packShards({ engine, count, files, weights, reserve = engine === 'chromium' ? CONNECTED_SECONDS : 0 }) {
+export function packShards({ engine, count, files, weights, reserve = engine === 'chromium' ? CONNECTED_SECONDS / CONNECTED_RUNNERS : 0 }) {
   const projects = ENGINES[engine];
   if (!projects) throw new Error(`unknown engine ${engine} (${Object.keys(ENGINES).join(', ')})`);
   const weigh = (file) => projects.reduce((sum, p) => {
     const known = weights[p] || {};
     return sum + (known[file] ?? median(Object.values(known)));
   }, 0);
-  const shards = Array.from({ length: count }, (_, i) => ({ files: [], seconds: i === 0 ? reserve : 0 }));
+  const shards = Array.from({ length: count }, (_, i) => ({ files: [], seconds: i < CONNECTED_RUNNERS ? reserve : 0 }));
   const order = files.map((file) => ({ file, seconds: weigh(file) }))
     .sort((a, b) => b.seconds - a.seconds || a.file.localeCompare(b.file));
   for (const { file, seconds } of order) {

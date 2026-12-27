@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { CONNECTED_SECONDS, ENGINES, matrixCounts, packShards, secondsFromLog, specFiles } from '../../scripts/e2e-shards.mjs';
+import { CONNECTED_RUNNERS, CONNECTED_SECONDS, ENGINES, matrixCounts, packShards, secondsFromLog, specFiles } from '../../scripts/e2e-shards.mjs';
 
 const weights = JSON.parse(readFileSync(new URL('../e2e/shard-seconds.json', import.meta.url), 'utf8'));
 process.env.CI = '1';
@@ -63,10 +63,13 @@ test('the packing is the same on every runner, and one name never selects anothe
   }
 });
 
-test('the first Chromium runner keeps room for the connected specs', () => {
-  const [first, ...others] = packShards({ engine: 'chromium', count: 5, files: specFiles(), weights: { ...weights } });
-  const own = first.seconds - CONNECTED_SECONDS; // a spec nobody has measured counts at the median, here too
-  assert.ok(own < Math.min(...others.map((s) => s.seconds)) - 200, `${Math.round(own)} s of its own`);
+test('the first Chromium runners keep room for the connected specs', () => {
+  const shards = packShards({ engine: 'chromium', count: 5, files: specFiles(), weights: { ...weights } });
+  const others = Math.min(...shards.slice(CONNECTED_RUNNERS).map((s) => s.seconds));
+  for (const s of shards.slice(0, CONNECTED_RUNNERS)) {
+    const own = s.seconds - CONNECTED_SECONDS / CONNECTED_RUNNERS; // a spec nobody has measured counts at the median, here too
+    assert.ok(own < others - 200, `${Math.round(own)} s of its own`);
+  }
 });
 
 test('the seconds are read from the list reporter of a job log', () => {

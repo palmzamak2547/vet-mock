@@ -562,12 +562,13 @@ jobs:
             group: chromium
             engine: chromium
             shard: 1/5
-            connected: true
+            connected: 1/2
             report: chromium-1
           - label: chromium 2
             group: chromium
             engine: chromium
             shard: 2/5
+            connected: 2/2
             report: chromium-2
           - label: chromium 3
             group: chromium
@@ -658,8 +659,8 @@ jobs:
             report: firefox-5
     # Setup (up to 2 min when the browser cache is empty) + the longest browser step cap (16) + 3 min
     # + 1 spare, so a step that hits its own cap still leaves time to upload the report. The first
-    # chromium runner also runs the connected specs (cap 6) after a 14-minute step, which is
-    # 2 + 14 + 6 + 3 + 3.
+    # two chromium runners also run half of the connected specs each (cap 6) after a 14-minute step, which is
+    # 2 + 14 + 6 + 3 + 3. One runner had them all until 27 Dec 2026, when 194 tests took the whole six minutes.
     timeout-minutes: 28
     steps:
       # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
@@ -769,7 +770,7 @@ jobs:
           done
           curl -sf http://127.0.0.1:24732/ >/dev/null
           xvfb-run --auto-servernum npx playwright test \
-            --project=chromium-desktop --project=chromium-mobile \
+            --project=chromium-desktop --project=chromium-mobile --shard=${{ matrix.connected }} \
             --reporter=github,json,html \
             tests/e2e/admin-recovery.spec.js \
             tests/e2e/chula-wall.spec.js \
