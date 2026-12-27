@@ -1,0 +1,122 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "pdf-annotate",
+  "path": "/app/tools/pdf",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 32523,
+  "state": "changed",
+  "picture": "01-vetmock-pdf-annotate-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "pdf-annotate",
+  "path": "/app/tools/pdf",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 32503,
+  "state": "changed",
+  "picture": "02-vetmock-pdf-annotate-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "pdf-annotate",
+  "path": "/app/tools/pdf",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 23879,
+  "state": "changed",
+  "picture": "03-vetmock-pdf-annotate-phone-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "connect-apps",
+  "path": "/app/connect",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 17595,
+  "state": "changed",
+  "picture": "04-vetmock-connect-apps-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "pdf-annotate",
+  "path": "/app/tools/pdf",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 16972,
+  "state": "changed",
+  "picture": "05-vetmock-pdf-annotate-phone-small-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "connect-apps",
+  "path": "/app/connect",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 14496,
+  "state": "changed",
+  "picture": "06-vetmock-connect-apps-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "connect-apps",
+  "path": "/app/connect",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 13237,
+  "state": "changed",
+  "picture": "07-vetmock-connect-apps-phone-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "connect-apps",
+  "path": "/app/connect",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 9513,
+  "state": "changed",
+  "picture": "08-vetmock-connect-apps-phone-small-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "home",
+  "path": "/",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 579,
+  "state": "changed",
+  "picture": "09-vetmock-home-phone-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "home",
+  "path": "/",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 576,
+  "state": "changed",
+  "picture": "10-vetmock-home-phone-dark.jpg"
+ }
+]
