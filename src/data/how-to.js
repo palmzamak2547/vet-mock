@@ -142,12 +142,12 @@ export const GUIDE_PATHS = [
     steps: [
       {
         text: 'เปิด {feature:notes} เลือกวิชา แล้วเลือกหัวข้อที่จะอ่าน',
-        note: 'อ่านยาว กด {ui:โฟกัสทีละย่อหน้า} แล้วใช้ {ui:ถัดไป} ไปทีละย่อหน้า',
+        note: 'อ่านยาว กด {ui:โฟกัส} แล้วใช้ {ui:ถัดไป} ไปทีละย่อหน้า',
         go: { feature: 'notes' },
         src: ['src/components/ReadingEffects.jsx'],
       },
       {
-        text: 'อยากได้เป็นไฟล์ กด {ui:พิมพ์} ข้างชื่อหัวข้อ แล้วเลือกบันทึกเป็น PDF',
+        text: 'อยากได้เป็นไฟล์ กด {ui:พิมพ์} ใต้ชื่อหัวข้อ แล้วเลือกบันทึกเป็น PDF',
         src: ['src/views/NotesView.jsx'],
       },
       {
@@ -265,7 +265,7 @@ export const FEATURE_TIPS = {
     tips: [
       {
         title: 'พิมพ์เป็น PDF ได้',
-        text: 'กด {ui:พิมพ์} ข้างชื่อหัวข้อ แล้วเลือกบันทึกเป็น PDF เก็บไว้อ่านต่อ',
+        text: 'กด {ui:พิมพ์} ใต้ชื่อหัวข้อ แล้วเลือกบันทึกเป็น PDF เก็บไว้อ่านต่อ',
         src: ['src/views/NotesView.jsx'],
       },
     ],

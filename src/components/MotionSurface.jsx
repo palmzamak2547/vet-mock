@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { mountEffect } from '../lib/motion-kit/index.js';
 import { useMotionPreferences } from '../hooks/useMotionPreferences.js';
 import '../styles-motion-kit.css';
+import '../styles-motion-play.css';
 
 /** The imperative kit owns only this empty child, never React's UI or data. */
 export default function MotionSurface({ effect, restart = 0, paused = false }) {

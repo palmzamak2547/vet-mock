@@ -1,0 +1,47 @@
+/* The row of tools over a text to read (components/ReadingEffects.jsx): the notes and a VetWiki article. */
+.vmx-reading-effects { container: reading / inline-size; }
+.vmx-reading-tools {
+  display: flex; gap: 4px; margin-bottom: var(--space-4); padding: 4px;
+  border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface);
+}
+.vmx-read-tool {
+  position: relative; display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-width: 44px; min-height: 56px; padding: 4px 3px; border: 0; border-radius: calc(var(--r-lg) - 5px);
+  background: none; color: var(--clr-ink); font: 500 14px/1.45 var(--vmx-sans); white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.vmx-read-tool > svg { flex: 0 0 auto; color: var(--clr-sage-text); }
+.vmx-read-tool:is([aria-pressed="true"], [aria-expanded="true"]) { background: rgb(74 107 74 / .16); font-weight: 600; }
+@media (hover: hover) { .vmx-read-tool:hover { background: rgb(74 107 74 / .1); } }
+.vmx-read-tool:is(:focus-visible, :has(select:focus-visible)) { outline: 2px solid var(--clr-sage); outline-offset: 1px; }
+/* The platform's own list lies over the tool, unseen: 16 px, or an iPhone zooms the page in. */
+.vmx-read-tool > select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; color: var(--clr-ink); background: var(--clr-surface); cursor: pointer; }
+/* Seven tools need 354 px in Thai, 415 px in English: under that, four to a row. */
+@container reading (max-width: 353px) { .vmx-reading-tools:has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container reading (max-width: 414px) { .vmx-reading-tools:lang(en):has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.vmx-reading-effect-hint { margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--clr-ink-soft); }
+
+/* One paragraph at a time: the rest steps back, and the way on stands at the thumb. */
+.vm-reading-selected { border-radius: 4px; background: rgb(74 107 74 / .14); box-shadow: 0 0 0 6px rgb(74 107 74 / .14); }
+.vm-reading-rest { opacity: .5; }
+:is(.vm-reading-selected, .vm-reading-rest) { transition: opacity var(--dur) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+.vmx-reading-focus-controls {
+  position: fixed; left: 50%; z-index: var(--z-fab); bottom: calc(var(--vmx-bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px) + var(--space-3));
+  display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--clr-border); border-radius: var(--r-pill);
+  background: var(--clr-surface); box-shadow: var(--shadow-md); transform: translateX(-50%);
+}
+.vmx-reading-focus-controls > button:not(.vmx-x) { min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: rgb(74 107 74 / .14); color: var(--clr-ink); font: 600 15px/1.4 var(--vmx-sans); white-space: nowrap; cursor: pointer; }
+.vmx-reading-focus-controls > button:disabled { opacity: .45; cursor: default; }
+.vmx-reading-focus-controls > [role="status"] { min-width: 4.2em; text-align: center; font-size: 15px; font-variant-numeric: tabular-nums; }
+/* Both stand at the thumb: the way back up waits until the focus is over. */
+.vmx-reading-effects.is-focused ~ .vmx-wiki-toc-return, .vw:has(.vmx-reading-effects.is-focused) .vmx-wiki-toc-return { display: none; }
+
+.vmx-reading-effect-anchor { position: sticky; top: calc(var(--space-16) + var(--space-2)); height: 0; z-index: var(--z-raised); pointer-events: none; }
+.vmx-reading-effect-stage { position: absolute; width: 100%; height: min(60vh, 480px); overflow: hidden; pointer-events: none; }
+.vmx-reading-effect-stage canvas { position: absolute; inset: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { :is(.vm-reading-selected, .vm-reading-rest) { transition: none; } }
+@media print {
+  :is(.vmx-reading-tools, .vmx-reading-effect-anchor, .vmx-reading-focus-controls) { display: none !important; }
+  .vm-reading-selected { background: none; box-shadow: none; }
+  .vm-reading-rest { opacity: 1; }
+}

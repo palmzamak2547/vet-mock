@@ -45,17 +45,10 @@ test('Home prints a subject\'s accuracy in the text shades, which read 4.5:1, no
   }
 });
 
-test('the open topic in the notes list reads its lecturer and size in ink, legible on the rose tint', () => {
-  const notes = read('src/views/NotesView.jsx');
-  for (const line of ['ผู้สอน:', '{t.sections.length} ส่วน']) {
-    const at = notes.indexOf(line);
-    const style = notes.slice(notes.lastIndexOf('<div style={{', at), at);
-    assert.match(style, /color: active \? 'var\(--clr-ink\)' : 'var\(--clr-ink-soft\)'/, line);
-  }
-  // Why: ink-soft on the dark theme's rose tint is under 3:1, ink is not.
-  const dark = '[data-theme="dark"] {';
-  assert.ok(ratio(token(dark, '--clr-ink-soft'), token(dark, '--clr-rose-soft')) < 3);
-  assert.ok(ratio(token(dark, '--clr-ink'), token(dark, '--clr-rose-soft')) >= 4.5);
+test('the open topic in the notes list keeps the ink of the page over its tint', () => {
+  const css = read('src/styles-notes.css');
+  assert.match(css, /\.vmx-notes-topics > li > button \{[^}]*color: var\(--clr-ink\)/);
+  assert.match(css, /\.vmx-notes-topics > li > button\[aria-current\] \{ background: rgb\(74 107 74 \/ \.16\); font-weight: 600; \}/, 'a tint of the page, no other ink');
 });
 
 test('the row that shows a course\'s empty topics is a 44 px target', () => {

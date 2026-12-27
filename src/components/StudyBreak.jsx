@@ -5,6 +5,7 @@ import { fireConfetti } from '../lib/confetti.js';
 import { useMotionPreferences } from '../hooks/useMotionPreferences.js';
 import { MotionButton, MotionEnter } from './MotionFeedback.jsx';
 import '../styles-motion-kit.css';
+import '../styles-motion-play.css';
 
 export default function StudyBreak({ paused = false }) {
   const root = useRef(null), owner = useRef(null);
