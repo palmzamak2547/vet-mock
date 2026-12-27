@@ -295,6 +295,12 @@
 :root[data-design="glass"] .vmx-tab-marker .vmx-tab-capsule { margin-block-end: calc(var(--text-sm) + 3px); }
 :root[data-design="glass"] :is(.vmx-bottom-nav-pill, .vmx-sidebar-marker) { background: transparent; }
 :root[data-design="glass"] .vmx-bottom-nav-pill { display: none; }
+/* The capsule counts on five equal shares from the bar's edge. On the narrowest screens each name has its own width,
+   so the mark stands in the item instead of sliding behind it. */
+@media (max-width: 359px) {
+  :root[data-design="glass"] .vmx-bottom-nav > .vmx-tab-marker { display: none; }
+  :root[data-design="glass"] .vmx-bottom-nav-pill { display: block; background: color-mix(in oklab, var(--clr-sage) 18%, transparent); }
+}
 :root[data-design="glass"] .vmx-sidebar-marker {
   width: 100%; transition: transform var(--g-spring-control); animation: none;
   --g-stretch: scaleY(1.12);
@@ -516,7 +522,7 @@
   :root[data-design="glass"] .vmx-header.is-signed-in .vmx-theme-wrap > .vmx-theme-btn { display: none; }
   :root[data-design="glass"] .vmx-header.is-signed-in .vmx-theme-wrap { position: static; }
 }
-@media (max-width: 340px) {
+@media (min-width: 300px) and (max-width: 340px) {
   /* The smallest phone has room for the period beside two tools, and on Home for the year alone. */
   :root[data-design="glass"] .vmx-header.is-signed-in:not(.vmx-header--home) .vmx-context-label:not(.is-long) { display: inline; }
 }

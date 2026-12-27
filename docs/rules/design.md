@@ -14,7 +14,7 @@ Palm, 2026-11-14: "การจัดวางlayoutต่างๆ จิตว
 
 ## Sizes to look at
 
-390 x 664 first (the real first screen of a phone's browser), then 480 (a large phone), 320, 1133 x 687 (an iPad mini on its side) and 1280. Light and dark. `npm run screens` takes the pictures, `--look=classic` takes the other design.
+390 x 664 first (the real first screen of a phone's browser), then 480 (a large phone), 320, 1133 x 687 (an iPad mini on its side) and 1280. Light and dark. A phone's text at 150% is a page 260 px wide (`--size=phone-zoom`, `tests/e2e/zoomed-text.spec.js`). `npm run screens` takes the pictures, `--look=classic` takes the other design.
 
 ## Two languages
 

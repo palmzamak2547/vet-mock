@@ -139,7 +139,7 @@ html.lp-active { background: var(--clr-bg); }
   font-family: var(--lp-display);
   font-weight: 700;
   font-size: clamp(30px, 3.2vw + 12px, 58px);
-  line-height: 1.32;
+  line-height: 1.38;
   letter-spacing: 0;
   margin: 0 0 clamp(14px, 1.6vw, 22px);
   text-wrap: balance;

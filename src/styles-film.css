@@ -14,17 +14,17 @@
 
 /* ─── The wall ─── */
 .vmx-film-wall {
-  display: grid; gap: var(--space-4); margin-top: var(--space-4); padding: var(--space-3);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-top: var(--space-4); padding: var(--space-3);
   border-radius: var(--r-xl); background: var(--film-dark); color: var(--film-ink);
 }
 .vmx-film-wall button { font: inherit; color: inherit; cursor: pointer; }
 .vmx-film-today {
-  position: relative; display: block; width: 100%; padding: 0; border: 0; overflow: hidden; text-align: left;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; width: 100%; padding: 0; border: 0; overflow: hidden; overflow: clip; text-align: left;
   border-radius: var(--r-lg); background: black; aspect-ratio: 1; max-height: 420px;
 }
 .vmx-film-today > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transition: transform var(--dur-slow) var(--ease-out); }
 .vmx-film-words {
-  position: absolute; inset: auto 0 0; display: grid; justify-items: start; gap: 2px; padding: 56px var(--space-4) var(--space-4);
+  position: relative; display: grid; justify-items: start; gap: 2px; padding: 56px var(--space-4) var(--space-4);
   background: linear-gradient(to top, rgb(0 0 0 / .94) 0, rgb(0 0 0 / .82) 62%, transparent);
 }
 .vmx-film-words > :first-child { font-size: var(--text-sm); color: var(--film-ink-soft); }

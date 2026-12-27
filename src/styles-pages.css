@@ -32,6 +32,11 @@
 .vmx-share-parts [data-share="free"] { grid-column: 4; }
 .vmx-share-parts small { grid-column: 2; font-size: 14px; line-height: 1.4; }
 .vmx-share-key { display: flex; flex-wrap: wrap; gap: 0 12px; padding-bottom: var(--space-2); font-weight: 600; }
+/* Two figures to a row: four ran over each other. */
+@media (max-width: 299px) {
+  .vmx-shares .vmx-share-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vmx-shares .vmx-share-parts li { grid-area: auto; }
+}
 @media (max-width: 359px) {
   .vmx-share { padding-inline: var(--space-3); }
   .vmx-shares .vmx-share-parts li { grid-template-columns: 8px minmax(0, 1fr); column-gap: 4px; }

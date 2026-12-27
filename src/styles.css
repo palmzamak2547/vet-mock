@@ -1743,7 +1743,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 .vmx-subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 32px; }
 .vmx-subject-format { align-self: flex-start; margin-top: 6px; padding: 3px 8px; border-radius: var(--r-pill); background: var(--clr-surface-2); font-size: 14px; color: var(--clr-ink-soft); }
-.vmx-subject-card .count { font-size: 14px; color: var(--clr-ink-soft); margin-top: 2px; }
+.vmx-subject-card .count { font-size: 14px; line-height: 1.45; color: var(--clr-ink-soft); margin-top: 2px; }
 /* The subject's colour, once, as a bold strip across the top edge of the
    card — reads as identity at a glance. The old 4px left rail stayed banned:
    every card wore it, so it said nothing; adjacent subject cards carry
@@ -4216,6 +4216,12 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   .vmx-bottom-nav-item { flex: 1 1 auto; padding-inline: 0; }
   .vmx-bottom-nav-label { letter-spacing: -0.02em; }
 }
+/* Narrower still, the names broke inside a word: the icons stay, and the name of the page that is open. */
+@media (max-width: 299px) {
+  .vmx-bottom-nav-item { flex: 1 1 0; min-width: var(--touch-min); }
+  .vmx-bottom-nav-label { white-space: nowrap; }
+  .vmx-bottom-nav-item:not(.active) .vmx-bottom-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 @media (max-width: 1023px) {
   :root { --vmx-bottom-nav-h: 58px; }
   .vmx-app { padding-bottom: calc(var(--vmx-bottom-nav-h) + env(safe-area-inset-bottom) + 8px); }
@@ -5831,6 +5837,8 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
    that never wraps. */
 .vmx-config-back { flex: 0 1 auto; white-space: nowrap; }
 .vmx-config-start { flex: 1 1 auto; }
+/* The page's first line has the same way back: here the start gets the row. */
+@media (max-width: 299px) { .vmx-config-back { display: none; } }
 @media (min-width: 641px) {
   .vmx-config-start { flex: 0 1 auto; min-width: 240px; }
 }
@@ -5909,21 +5917,29 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
      at 15px with the stacked-marks line height. */
   .vmx-question-card { margin-bottom: 12px; }
 }
-/* Below 280 CSS px (a 375 px phone at 200% zoom is 188): the card's five
-   tools ran off its left edge, the position pill sat over ออก and ข้อถัดไป
-   was cut at the right. The tools wrap in the card's flow, the position
-   takes the header's first row with ออก and the clock on the row below
-   (side by side, ออก and the pill need more than 188 px), and previous and
-   next take a row each. */
-@media (max-width: 279px) {
+/* A phone with the browser's text at 150% lays the page out 260 px wide and 440 high. The bar at the top and the one
+   at the foot keep one row each and the card's line one line, so the question stands in the first screen. */
+@media (max-width: 299px) {
   .vmx-question-card { padding: 12px 12px 20px; }
-  .vmx-q-toolbar { position: static; flex-wrap: wrap; justify-content: flex-end; margin-bottom: 10px; }
+  .vmx-exam-top { column-gap: 6px; }
+  .vmx-exam-top :is(.vmx-progress, .vmx-timer) { padding-inline: 8px; }
+  .vmx-exam-top .vmx-live-score { display: none; }
+  .vmx-q-head { gap: 4px 2px; margin-bottom: 8px; }
+  .vmx-q-head .vmx-lang-switch { margin-right: auto; }
+  .vmx-q-toolbar { display: contents; }
+  .vmx-q-head > .vmx-q-meta.vmx-qtype-badge:not([data-open]) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vmx-q-head > .vmx-q-meta:not([data-open]) > span { display: inline; }
+  .vmx-exam-actions .vmx-exam-prev { flex: 0 0 var(--touch-min); padding-inline: 0; }
+  .vmx-exam-actions .vmx-exam-prev .w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* At 200% (188 px) the way out, the position and the clock need more than one row. */
+@media (max-width: 239px) {
   .vmx-exam-top { grid-template-columns: auto 1fr; grid-template-areas: "pill pill" "exit right"; row-gap: 6px; }
   .vmx-exam-top > .vmx-progress { grid-area: pill; justify-self: center; }
   .vmx-exam-top-left { grid-area: exit; }
   .vmx-exam-top-right { grid-area: right; }
-  .vmx-exam-actions { flex-wrap: wrap; }
-  .vmx-exam-actions .vmx-exam-prev, .vmx-exam-actions .vmx-exam-next { flex: 1 1 100%; }
+  .vmx-exam-actions.has-passage { flex-wrap: wrap; }
+  .vmx-exam-actions.has-passage .vmx-exam-next { flex: 1 1 100%; }
 }
 
 /* The results screen */
@@ -6079,6 +6095,13 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   /* The feature menu's learn group is this grid, drawn at the top instead;
      one tile per destination on a phone. */
   .vmx-feature-group[data-category="learn"] { display: none; }
+}
+@media (max-width: 299px) {
+  .vmx-glance { grid-template-columns: minmax(0, 1fr); }
+  .vmx-welcome-copy { grid-column: 1 / 3; }
+  .vmx-welcome-tour { grid-area: 2 / 1 / 3 / -1; }
+  .vmx-quick-grid-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vmx-quick-grid-list > :last-child:nth-child(3n + 2) { grid-column: span 2; }
 }
 @media (min-width: 640px) and (max-width: 1023px) {
   /* Seven destinations plus เมนูทั้งหมด: eight across, one row on a tablet. */
