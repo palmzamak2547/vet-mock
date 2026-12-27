@@ -21,8 +21,13 @@ test('a link to a film opens it over the wall, and Back leads to the other films
   await expect(room).toBeVisible();
   await expect(room.locator('.vmx-film-layer > img')).toHaveAttribute('src', new RegExp(`/${film.id}\\.webp$`));
   expect(new URL(page.url()).search).toBe('');
-  await page.goBack();
-  await expect(room).toHaveCount(0);
+  // Firefox's own Back learns of an entry the page has pushed some milliseconds later: asked 35 ms after the push it
+  // stayed where it was (CI, 27 Dec: Back took 1 ms, 10 ms when it went). So it is asked again, and only while the page
+  // still stands on the film's entry: a Back that went and left the film open fails here.
+  await expect(async () => {
+    if (await page.evaluate(() => Boolean(window.history.state?.vmxCaseSheet))) await page.goBack();
+    await expect(room).toHaveCount(0, { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await expect(page.locator('.vmx-film-hung li').first()).toBeVisible();
   await page.reload();
   await expect(page.locator('.vmx-film-hung li').first()).toBeVisible();
