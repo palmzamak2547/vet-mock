@@ -1,0 +1,26 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "dashboard",
+  "path": "/app/progress",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 6582,
+  "state": "changed",
+  "picture": "01-vetmock-dashboard-phone-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "home",
+  "path": "/",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 579,
+  "state": "changed",
+  "picture": "02-vetmock-home-phone-light.jpg"
+ }
+]
