@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { SUBJECTS } from '../../src/data/curriculum.js';
-import { topicLecturerLabel } from '../../src/lib/lecturer-name.js';
+import { lecturerLabel } from '../../src/lib/lecturer-name.js';
 // The matcher the view itself loads: the name index, not the full directory
 // (tests/unit/instructor-index.test.mjs checks the two agree on every string).
 import { findInstructorByLecturerString as getInstructorByLecturerString } from '../../src/data/instructor-index.js';
@@ -37,7 +37,7 @@ function chips() {
   const out = [];
   for (const s of SUBJECTS) {
     for (const t of s.topics || []) {
-      const label = topicLecturerLabel(s.id, t.lecturer);
+      const label = lecturerLabel(t.lecturer);
       const profile = label ? getInstructorByLecturerString(t.lecturer) : null;
       const chip = ctx.lecturerChip(label, profile);
       if (chip) out.push({ subject: s.id, topic: t.id, lecturer: t.lecturer, chip, profile });
@@ -60,8 +60,7 @@ test('an unresolved lecturer string is plain text and never called อาจา�
     assert.equal(t.profile, null);
     assert.doesNotMatch(t.chip.text, /^(?:อาจารย์|อ\.) /, `${t.subject}/${t.topic}: ${t.chip.text}`);
   }
-  const pastExam = texts.find((t) => /past exam/i.test(t.lecturer));
-  if (pastExam) assert.equal(pastExam.chip.text, pastExam.lecturer.trim());
+  assert.ok(!chips().some((c) => /past exam|staff|tbd/i.test(c.lecturer)), 'what names nobody has no chip');
 });
 
 test('the card renders the button only for a resolved profile', () => {

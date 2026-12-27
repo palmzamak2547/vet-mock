@@ -48,7 +48,7 @@ One row per part of the app, then the generated files, then the constants.
 
 ## Generated files
 
-Generated files — never hand-edit; the matching `lint:*` or `regen:*` script owns them: `bank-registry.generated.js`, `docs/content-inventory.md`, notes/wiki/citation registries (`regen:notes-registry`, `regen:wiki-registry`, `regen:citation-index`, `regen:wiki-runtime`), question delivery + q-counts, `instructor-index.generated.js` (`regen:instructor-index`, after the faculty directory changes: the topic screen and the palette read this name index through `src/data/instructor-index.js`, and only FacultyView and an opened profile import `src/data/instructors.js`).
+Generated files — never hand-edit; the matching `lint:*` or `regen:*` script owns them: `bank-registry.generated.js`, `docs/content-inventory.md`, notes/wiki/citation registries (`regen:notes-registry`, `regen:wiki-registry`, `regen:citation-index`, `regen:wiki-runtime`), question delivery + q-counts, `instructor-index.generated.js` and `lecturer-names.generated.js` (`regen:instructor-index`, after the faculty directory or a `lecturer:` line changes; the second is the one name a page shows for each typed form: the topic screen and the palette read this name index through `src/data/instructor-index.js`, and only FacultyView and an opened profile import `src/data/instructors.js`).
 
 ## Constants
 

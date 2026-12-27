@@ -3,7 +3,7 @@
 import { topicId, sectionId, wikiTitle, wikiSummary } from './schema.js';
 import { NON_VERIFIABLE } from './non-verifiable.js';
 
-export function noteToKnowledge(subject, topic, noteTopic, overlay = {}, corrections = {}) {
+export function noteToKnowledge(subject, topic, noteTopic, overlay = {}, corrections = {}, byline = '') {
   if (!noteTopic || !Array.isArray(noteTopic.sections)) {
     throw new Error(`noteToKnowledge: bad note topic ${subject}/${topic}`);
   }
@@ -43,7 +43,7 @@ export function noteToKnowledge(subject, topic, noteTopic, overlay = {}, correct
     topic,
     title: wikiTitle(noteTopic.title || topic),
     summary: wikiSummary(noteTopic.summary || ''),
-    lecturer: noteTopic.lecturer || '',
+    byline,
     icon: noteTopic.icon || '',
     version: 1,
     sourceRefs: pageSourceRefs,

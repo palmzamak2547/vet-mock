@@ -87,7 +87,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
 }
 .vmx-topic-action.is-wide { flex: 1 1 0; min-width: 0; padding: 0 4px; justify-content: flex-start; gap: 6px; color: var(--clr-ink-soft); font-weight: 400; }
-.vmx-topic-action.is-wide > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vmx-topic-action.is-wide > span { min-width: 0; line-height: 1.4; }
 .vmx-topic-action.is-wide > svg { flex: none; }
 .vmx-topic-action:hover { background: var(--clr-surface-2); color: var(--clr-ink); }
 .vmx-topic-who { padding: 11px 4px; font-size: 14px; color: var(--clr-ink-soft); overflow-wrap: anywhere; }

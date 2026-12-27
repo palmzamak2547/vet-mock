@@ -27,7 +27,7 @@ import { takeViewIntent, consumeViewIntent } from '../lib/feature-registry.js';
 import { lessonsForSubject } from '../data/lessons.js';
 import { hasLecturerSet, lecturerSetFor } from '../data/lecturer-sets.js';
 import { predictSetFor } from '../data/predict-sets.js';
-import { topicLecturerLabel } from '../lib/lecturer-name.js';
+import { lecturerLabel } from '../lib/lecturer-name.js';
 import LecturerNames from '../components/LecturerNames.jsx';
 import { wrapUpFor, wrapUpStillAhead } from '../data/exam-wrapups.js';
 import { getUpcomingExams, EXAM_SCHEDULE } from '../data/schedule.js';
@@ -100,10 +100,7 @@ function loadInstructorLookup() {
 // person ("COM III Final 2019 past exam", "Surgery staff").
 function lecturerChip(label, profile) {
   if (!label) return null;
-  // The stored initials ("(CN)") are the roster's own; a card has no room for them and no student needs them.
-  const name = label.name.replace(/\s*\([A-Z]{2,3}\)$/, '');
-  if (profile) return { kind: 'profile', text: label.titled ? name : `อ. ${name}` };
-  return { kind: 'text', text: name };
+  return { kind: profile ? 'profile' : 'text', text: profile && !label.titled ? `อ. ${label.name}` : label.name };
 }
 
 export default function TopicSelectView({ subject, setSubject, setTopic, setView, openScope, goHome, mode, setMode, setNumQuestions, setUseTimer, timePerQ = 60, setTimePerQ, practiceMode = 'all', setPracticeMode = null, hasHistory = false, history = [], questions = [], customQuestions = [], readingChecklist = {}, onOpenWiki, onOpenVideos, onOpenInstructor = null, initialSection = 'topics', onSectionChange, selectedYear = null, selectedPhase: chosenPhase = null, paperPhase: chosenPaper = chosenPhase, onStartPanic = null, onStartLecturer = null, onStartPredict = null, onOpenDoc = null, instantFeedback = true, setInstantFeedback = null, onOpenWrapUp = null, setPastOnly = null }) {
@@ -340,7 +337,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
     return pastMode ? Math.min(pastPaperCountFor(topicId), all) : all;
   };
   // "ข้อสอบเก่า 12 ข้อ" under the switch, "12 ข้อ" without it.
-  const countLabel = (n) => (pastMode ? `ข้อสอบเก่า ${n} ข้อ` : `${n} ข้อ`);
+  const countLabel = (n) => (pastMode ? `ข้อสอบเก่า ${n.toLocaleString('en-US')} ข้อ` : `${n.toLocaleString('en-US')} ข้อ`);
   // The rings: right by the latest answer, among the very questions the number beside the ring counts. A student
   // who has not met this course gets no empty rings, only the bars.
   const { met, right } = useMemo(
@@ -365,7 +362,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
   // Who teaches: the name the lecturer section uses for the same person, null for TBD. One person teaching every
   // topic is named once, under the course, and not again on each card.
   const whoTeaches = (t) => {
-    const label = topicLecturerLabel(subject, t.lecturer);
+    const label = lecturerLabel(t.lecturer);
     return lecturerChip(label, label ? findInstructor?.(t.lecturer) : null);
   };
   const lecturerButton = (t, className) => {
@@ -374,7 +371,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
     if (who.kind === 'text') return <span className="vmx-topic-who"><LecturerNames name={who.text} /></span>;
     return (
       <button type="button" className={className} onPointerDown={warmInstructorProfile} onFocus={warmInstructorProfile} onClick={() => openInstructorFor(t.lecturer)} title="ดูโปรไฟล์อาจารย์ + งานวิจัย">
-        <NavIcon name="user" size={16} /> {className.includes('is-wide') ? <span lang="th">{who.text}</span> : <LecturerNames name={who.text} />}
+        <NavIcon name="user" size={16} /> <span><LecturerNames name={who.text} /></span>
       </button>
     );
   };
@@ -577,7 +574,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
           <div className="icon"><NavIcon name="practice" size={20} /></div>
           <div className="title">ฝึกซ้อม</div>
           <div className="sub">{setAvailable
-            ? `ขั้นฝึกของวิชานี้ ${scopedAll} ข้อ, ปรับจำนวน/เวลาได้`
+            ? `ขั้นฝึกของวิชานี้ ${scopedAll.toLocaleString('en-US')} ข้อ, ปรับจำนวน/เวลาได้`
             : resources.questions?.available ? `ไม่มีข้อในช่วง${paperLabel}` : 'ยังไม่มีข้อสอบในวิชานี้'}</div>
         </button>
 
@@ -683,78 +680,34 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
         <ExamFormatBanner format={subjectMeta.examFormat} />
       )}
 
-      {/* VCA-only: extra mock exam preset row (Quick 25 / Mock 100 / Marathon 200).
-          The standard "สอบจริง 50" above already handles the 50-question case. */}
+      {/* VCA only: one paper over every species, a minute a question, or all of them with no clock. "สอบจริง 50" above is the fifth. */}
       {subject === 'vca' && (
         <>
-          <div className="vmx-section-label" style={{ marginTop: 24 }}>VCA Mock Exam Presets (cross-species)</div>
+          <div className="vmx-section-label" style={{ marginTop: 24 }}>สอบรวมทุกชนิดสัตว์</div>
           <div className="vmx-mode-grid" style={{ marginBottom: 20 }}>
-            <button
-              className="vmx-mode-card"
-              onClick={() => {
-                if (setMode) setMode('exam');
-                if (setNumQuestions) setNumQuestions(25);
-                if (setUseTimer) setUseTimer(true);
-                if (setTimePerQ) setTimePerQ(60);
-                setTopic(null);
-                setView('config');
-              }}
-              style={{ borderColor: '#5db4d3' }}
-            >
-              <div className="icon"><NavIcon name="lightning" size={20} /></div>
-              <div className="title">Quick 25</div>
-              <div className="sub">25 ข้อ × 60 วิ, ทำ 25 นาที</div>
-            </button>
-
-            <button
-              className="vmx-mode-card"
-              onClick={() => {
-                if (setMode) setMode('exam');
-                if (setNumQuestions) setNumQuestions(100);
-                if (setUseTimer) setUseTimer(true);
-                if (setTimePerQ) setTimePerQ(60);
-                setTopic(null);
-                setView('config');
-              }}
-              style={{ borderColor: '#5db4d3' }}
-            >
-              <div className="icon"><NavIcon name="target" size={20} /></div>
-              <div className="title">Mock 100</div>
-              <div className="sub">100 ข้อ × 60 วิ, ~100 นาที</div>
-            </button>
-
-            <button
-              className="vmx-mode-card"
-              onClick={() => {
-                if (setMode) setMode('exam');
-                if (setNumQuestions) setNumQuestions(200);
-                if (setUseTimer) setUseTimer(true);
-                if (setTimePerQ) setTimePerQ(60);
-                setTopic(null);
-                setView('config');
-              }}
-              style={{ borderColor: '#5db4d3' }}
-            >
-              <div className="icon"><NavIcon name="finish" size={20} /></div>
-              <div className="title">Marathon 200</div>
-              <div className="sub">200 ข้อ × 60 วิ, stamina training</div>
-            </button>
-
-            <button
-              className="vmx-mode-card"
-              onClick={() => {
-                if (setMode) setMode('quick');
-                if (setNumQuestions) setNumQuestions(countFor('all'));
-                if (setUseTimer) setUseTimer(false);
-                setTopic(null);
-                setView('config');
-              }}
-              style={{ borderColor: '#5db4d3' }}
-            >
-              <div className="icon"><NavIcon name="book" size={20} /></div>
-              <div className="title">All {countFor('all')}</div>
-              <div className="sub">ทุกข้อ, ไม่จับเวลา, ฝึกล้วน</div>
-            </button>
+            {[
+              [25, 'lightning', '25 ข้อ', 'จับเวลา 25 นาที'],
+              [100, 'target', '100 ข้อ', 'จับเวลา 1 ชั่วโมง 40 นาที'],
+              [200, 'finish', '200 ข้อ', 'จับเวลา 3 ชั่วโมง 20 นาที'],
+              [0, 'book', 'ทุกข้อ', `${countFor('all').toLocaleString('en-US')} ข้อ ไม่จับเวลา`],
+            ].map(([n, icon, title, sub]) => (
+              <button
+                key={n}
+                className="vmx-mode-card"
+                onClick={() => {
+                  setMode?.(n ? 'exam' : 'quick');
+                  setNumQuestions?.(n || countFor('all'));
+                  setUseTimer?.(n > 0);
+                  if (n) setTimePerQ?.(60);
+                  setTopic(null);
+                  setView('config');
+                }}
+              >
+                <div className="icon"><NavIcon name={icon} size={20} /></div>
+                <div className="title">{title}</div>
+                <div className="sub">{sub}</div>
+              </button>
+            ))}
           </div>
         </>
       )}
@@ -1182,7 +1135,7 @@ function ExamFormatBanner({ format }) {
       border: '1px solid var(--clr-border)',
       marginBottom: 20,
     }}>
-      <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontSize: 14, fontWeight: 600, color: 'var(--clr-ink)' }}>
+      <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, cursor: 'pointer', fontSize: 14, fontWeight: 600, color: 'var(--clr-ink)' }}>
         สัดส่วนคะแนนและรูปแบบข้อสอบ<span className="vmx-turn" aria-hidden="true" />
       </summary>
 

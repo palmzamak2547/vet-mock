@@ -32,9 +32,8 @@ const SESSIONS = (() => {
     for (const lec of set.lecturers) {
       for (const s of lec.sessions) {
         if (!s.videoId) continue;
-        const row = map.get(s.videoId) || { ns: [], dates: [] };
+        const row = map.get(s.videoId) || { ns: [], date: s.date };
         row.ns.push(s.n);
-        row.dates.push(s.date);
         map.set(s.videoId, row);
       }
     }
@@ -42,14 +41,15 @@ const SESSIONS = (() => {
   return map;
 })();
 
+const dated = (name, date) => (date ? `${name} (${date})` : name);
+
 /** "คลิป COM V (1 เม.ย.)" for a clip the app has a summary for, or null.
  *  hasOwnProperty, not Object.hasOwn: this module loads on iOS 14. */
 function clipLabel(videoId) {
   for (const subject of Object.keys(CLIPS_BY_SUBJECT)) {
     const clips = CLIPS_BY_SUBJECT[subject];
     if (!Object.prototype.hasOwnProperty.call(clips, videoId)) continue;
-    const date = clips[videoId];
-    return `คลิป ${subject}${date ? ` (${date})` : ''}`;
+    return dated(`คลิป ${subject}`, clips[videoId]);
   }
   return null;
 }
@@ -61,9 +61,7 @@ function clipLabel(videoId) {
 export function sessionLabel(videoId) {
   const row = SESSIONS.get(videoId);
   if (!row) return clipLabel(videoId);
-  const ns = [...new Set(row.ns)];
-  const date = thaiDate(row.dates[0]);
-  return `คาบ ${ns.join(' และ ')}${date ? ` (${date})` : ''}`;
+  return dated(`คาบ ${[...new Set(row.ns)].join(' และ ')}`, thaiDate(row.date));
 }
 
 // A YouTube id is 11 characters of [A-Za-z0-9_-]. Matching it anywhere would
@@ -118,9 +116,7 @@ export function humanSource(raw) {
 
   // Slides. The file name is the deck the cover already shows, so only the
   // page numbers carry information here.
-  pageRule('\\bdeck\\s+[\\w.-]*\\.pdf', 'สไลด์');
-  pageRule('\\bdeck', 'สไลด์');
-  pageRule('\\bslide', 'สไลด์');
+  pageRule('\\b(?:deck(?:\\s+[\\w.-]*\\.pdf)?|slide)', 'สไลด์');
 
   // The compilations.
   pageRule('\\b(?:MID\\s*86\\s+)?audit', 'บันทึกรุ่นพี่');

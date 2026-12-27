@@ -1,5 +1,5 @@
 import Mochi from '../components/Mochi.jsx';
-import { topicLecturerLabel } from '../lib/lecturer-name.js';
+import { lecturerLabel } from '../lib/lecturer-name.js';
 import LecturerNames from '../components/LecturerNames.jsx';
 import ReadingEffects from '../components/ReadingEffects.jsx';
 import { MotionEnter } from '../components/MotionFeedback.jsx';
@@ -453,9 +453,9 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
                 {/* Some decks never name their lecturer, and a bare "by Aj."
                     reads as a rendering failure rather than a missing field. */}
                 {/* "TBD" is a placeholder in the data, not a person: no line at all. */}
-                {topicLecturerLabel(activeSubject, t.lecturer) && (
+                {lecturerLabel(t.lecturer) && (
                   <div style={{ fontSize: 14, color: active ? 'var(--clr-ink)' : 'var(--clr-ink-soft)', fontStyle: 'italic', marginTop: 4 }}>
-                    ผู้สอน: <LecturerNames name={topicLecturerLabel(activeSubject, t.lecturer).name} />
+                    ผู้สอน: <LecturerNames name={lecturerLabel(t.lecturer).name} />
                   </div>
                 )}
                 <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: active ? 'var(--clr-ink)' : 'var(--clr-ink-soft)', marginTop: 4 }}>
@@ -498,7 +498,8 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
           </div>
           <div ref={topicHeadRef} tabIndex={-1} className="vmx-notes-topic-head" style={{ marginBottom: 16, padding: 16, borderRadius: 12, background: 'var(--clr-surface)', border: '1px solid var(--clr-border)', boxShadow: 'var(--shadow-sm)' }}>
             <div className="vmx-notes-topic-kicker">
-              {topicLecturerLabel(activeSubject, topic.lecturer) ? `หัวข้อ ${topicIndex + 1} จาก ${topicIds.length}, ผู้สอน ${topicLecturerLabel(activeSubject, topic.lecturer).name}` : `หัวข้อ ${topicIndex + 1} จาก ${topicIds.length}`}
+              {`หัวข้อ ${topicIndex + 1} จาก ${topicIds.length}`}
+              {lecturerLabel(topic.lecturer) && <span>ผู้สอน: <LecturerNames name={lecturerLabel(topic.lecturer).name} /></span>}
             </div>
             <h2 style={{ margin: '0 0 8px', fontFamily: 'var(--vmx-display)', fontSize: 22, fontWeight: 600 }}>
               {topic.title}

@@ -27,6 +27,7 @@ export async function loadTopic(subject, topic) {
     note,
     runtimeData.OVERLAYS?.[`${subject}--${topic}`] || {},
     runtimeData.CORRECTIONS || {},
+    runtimeData.BYLINES?.[topic],
   );
 }
 

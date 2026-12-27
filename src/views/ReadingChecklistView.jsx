@@ -1,5 +1,5 @@
 import Mochi from '../components/Mochi.jsx';
-import { topicLecturerLabel } from '../lib/lecturer-name.js';
+import { lecturerLabel } from '../lib/lecturer-name.js';
 import LecturerNames from '../components/LecturerNames.jsx';
 import { useEffect, useRef } from 'react';
 import '../styles-pages.css';
@@ -146,7 +146,7 @@ export default function ReadingChecklistView({
                     {subj.topics.map((t) => {
                       const checked = isTopicRead(readingChecklist, subj.id, t.id);
                       // "TBD" is a placeholder in the data, not a person: no line at all.
-                      const lecturer = topicLecturerLabel(subj.id, t.lecturer);
+                      const lecturer = lecturerLabel(t.lecturer);
                       return (
                         <li key={t.id}>
                           <button type="button" className="vmx-rlist-tick" aria-pressed={checked} onClick={() => toggle(subj.id, t.id)} aria-label={`อ่านแล้ว ${t.label}`}>

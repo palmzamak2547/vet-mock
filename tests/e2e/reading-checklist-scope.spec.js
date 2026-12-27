@@ -79,3 +79,18 @@ test('a saved checkmark remains stored while its paper is hidden and returns wit
   await openChecklist(page, context, '1-final');
   await expect(page.getByRole('button', { name: /^อ่านแล้ว Slaughter hygiene design$/ })).toHaveAttribute('aria-pressed', 'true');
 });
+
+// curriculum.js names a lecturer as somebody typed it. Until 5.391.1 the list printed that: "Niwat Chansiripornchai
+// (Prof., DTBVM, CU Vet)" on one line and a Thai name on the next.
+test('a lecturer has one Thai name in the list, and the English one on a page in English', async ({ page, context }) => {
+  await openChecklist(page, context, null);
+  const typed = page.locator('.vmx-rlist-topic > span');
+  await expect(typed.filter({ hasText: 'ศ.น.สพ.ดร.นิวัตร จันทร์ศิริพรชัย' }).first()).toBeVisible();
+  expect((await typed.allInnerTexts()).filter((name) => /[A-Za-z(]/.test(name))).toEqual([]);
+
+  await context.addInitScript(() => localStorage.setItem('vmx-lang', '"en"'));
+  await page.reload();
+  await page.locator('.vmx-rlist details').evaluateAll((courses) => courses.forEach((course) => { course.open = true; }));
+  await expect(typed.filter({ hasText: 'Niwat Chansiripornchai' }).first()).toBeVisible();
+  await expect(typed.filter({ hasText: 'นิวัตร' })).toHaveCount(0);
+});

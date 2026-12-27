@@ -73,7 +73,7 @@ test('a native topic picker lists every topic in order and opens the chosen one'
   topicPicker.props.onChange({ target: { value: 'second' } });
   await settle(v);
   assert.equal(heading(v), 'Second topic');
-  assert.match(textOf(v.tree), /หัวข้อ 2 จาก 3, ผู้สอน Aj\. Example/, 'the header says where in the subject this is');
+  assert.match(textOf(v.tree), /หัวข้อ 2 จาก 3\s*ผู้สอน: Aj\. Example/, 'the header says where in the subject this is');
 });
 
 test('the end of a topic offers the next and the previous one', async t => {

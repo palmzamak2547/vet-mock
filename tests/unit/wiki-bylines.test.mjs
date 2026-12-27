@@ -13,6 +13,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { listTopics, loadTopic } from '../../src/lib/vetwiki/index.js';
+import { lecturerLabel } from '../../src/lib/lecturer-name.js';
 
 const topics = listTopics().map((t) => ({ t, k: loadTopic(t.subject, t.topic) }));
 
@@ -29,7 +30,15 @@ test('a topic built only from MSD tables names no lecturer', () => {
   for (const { t, k } of msd) assert.equal(k.lecturer, '', `${t.id}: "${k.lecturer}"`);
 });
 
+test('the byline is one Thai name, with no department, English twin or bracket behind it', () => {
+  for (const { t, k } of topics) {
+    const label = lecturerLabel(k.lecturer);
+    if (label) assert.doesNotMatch(label.name, /[()[\]+]|ภาควิชา|คณะ/, `${t.id}: "${k.lecturer}"`);
+  }
+});
+
 test('the article names nobody for TBD', () => {
   const view = readFileSync(new URL('../../src/views/KnowledgeView.jsx', import.meta.url), 'utf8');
-  assert.match(view, /knowledge\.lecturer && !\/\^tbd\\b\/i\.test\(knowledge\.lecturer\) && <p className="vw-byline">/);
+  assert.match(view, /\{knowledge\.byline && <p className="vw-byline">/);
+  for (const { t, k } of topics) if (/^tbd\b/i.test(k.lecturer)) assert.equal(lecturerLabel(k.lecturer), null, t.id);
 });

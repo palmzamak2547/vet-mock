@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readdirSync } from 'node:fs';
+import { lecturerLabel } from '../../src/lib/lecturer-name.js';
 
 import { listTopics, loadTopic } from '../../src/lib/vetwiki/runtime.js';
 import { loadTopic as loadCanonicalTopic } from '../../src/lib/vetwiki/index.js';
@@ -30,11 +31,13 @@ test('lazy per-subject articles preserve canonical evidence and corrections', as
       Promise.resolve(loadCanonicalTopic(topic.subject, topic.topic)),
     ]);
     // The browser's copy leaves out the topic's icon and, of each point's review, all but its day.
+    // It also carries the lecturer's name as an article prints it, not as the note has it.
+    const withByline = ({ lecturer, ...article }) => ({ ...article, byline: lecturerLabel(lecturer)?.name || '' });
     const asRead = ({ icon: _icon, ...article }) => ({ ...article, sections: article.sections.map((s) => ({ ...s,
       claims: s.claims.map((c) => (c.review ? { ...c, review: { reviewedAt: c.review.reviewedAt } } : c)) })) });
     assert.deepEqual(
       runtimeArticle && asRead(runtimeArticle),
-      asRead(canonicalArticle),
+      asRead(withByline(canonicalArticle)),
       `runtime projection drifted for ${topic.id}`,
     );
   }

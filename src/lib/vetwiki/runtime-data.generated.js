@@ -24,5 +24,5 @@ const LOADERS = {
 };
 
 export function loadRuntimeData(subject) {
-  return LOADERS[subject]?.() || Promise.resolve({ OVERLAYS: {}, SOURCES: {}, CORRECTIONS: {} });
+  return LOADERS[subject]?.() || Promise.resolve({ BYLINES: {}, OVERLAYS: {}, SOURCES: {}, CORRECTIONS: {} });
 }

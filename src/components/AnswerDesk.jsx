@@ -72,7 +72,7 @@ export default function AnswerDesk({ id, draftKey, value, onChange, max, placeho
     <div className={`vmx-desk${tall ? ' is-tall' : ''}`}>
       <label className="vmx-desk-name" htmlFor={id}>คำตอบของคุณ</label>
       <div className="vmx-desk-ways" role="group" aria-label="วิธีตอบ">
-        <button type="button" className="vmx-desk-way" aria-pressed={!writing} onClick={type}><NavIcon name="text" size={20} />พิมพ์</button>
+        <button type="button" className="vmx-desk-way" aria-pressed={!writing} onClick={type}><NavIcon name="text" size={20} />พิมพ์ตอบ</button>
         <button type="button" className="vmx-desk-way" aria-pressed={writing} onPointerDown={prefetchInk} onFocus={prefetchInk} onClick={write}><NavIcon name="pen" size={20} />เขียนมือ</button>
         <VoiceInputButton lang={lang} onAppend={(more) => add(more, ' ')} onHearing={(now) => setSay(now && { text: now.failed || 'กำลังฟัง', words: now.hearing })} />
         <button type="button" className="vmx-desk-way" disabled={busy} onClick={() => fileRef.current?.click()}><NavIcon name="camera" size={20} />ถ่ายรูป</button>
