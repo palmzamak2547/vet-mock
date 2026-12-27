@@ -3,6 +3,7 @@
 // ambient frame cap.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { loadModule, mount, findAll, textOf, settle } from '../helpers/fake-react.mjs';
 import { createScope } from '../../src/lib/motion-kit/core.js';
 
@@ -55,6 +56,7 @@ test('notes: the subject picker comes before the topic picker', async t => {
 
 test('privacy: the current consent choice is marked, by aria-pressed and a visible tick', async () => {
   const { default: PrivacyView } = await loadModule('src/views/PrivacyView.jsx', { stubs: [{ match: '/components/BackBar\\.jsx$', contents: 'export default () => null;' }] });
+  const css = readFileSync(new URL('../../src/styles-privacy.css', import.meta.url), 'utf8');
   const buttonsFor = (allowed) => {
     const v = mount(PrivacyView, { goHome() {}, setView() {}, consent: allowed ? 'custom' : 'essential', analyticsAllowed: allowed, onConsent() {} });
     return findAll(v.tree, n => n.type === 'button' && n.props['aria-pressed'] !== undefined).map(b => [textOf(b).trim(), b.props['aria-pressed']]);
@@ -63,9 +65,9 @@ test('privacy: the current consent choice is marked, by aria-pressed and a visib
   assert.equal(off.length, 2);
   assert.deepEqual(off.map(x => x[1]), [true, false]);
   assert.deepEqual(on.map(x => x[1]), [false, true]);
-  assert.match(off[0][0], /✓/);
-  assert.match(on[1][0], /✓/);
-  assert.doesNotMatch(off[1][0], /✓/);
+  // The tick is the site's line icon: its ring is filled for the choice in force and empty for the other.
+  assert.match(css, /\.vmx-priv-choice button > svg \{[^}]*color: transparent/);
+  assert.match(css, /\.vmx-priv-choice button\[aria-pressed="true"\] > svg \{[^}]*background: var\(--clr-sage\); color: var\(--clr-sage-on\)/);
 });
 
 test('catalog: the drag-to-play group is offered everywhere, its effects follow a finger as well as a mouse', async () => {

@@ -1,0 +1,46 @@
+/* Terms and privacy (src/views/PrivacyView.jsx): what is kept where as a table, the full words folded below it. */
+.vmx-priv { max-width: 880px; margin: 0 auto; line-height: 1.75; }
+.vmx-priv h2 { margin: var(--space-6) 0 var(--space-2); scroll-margin-top: 88px; }
+.vmx-hero + h2 { margin-top: 0; }
+/* The two halves of the title part at "และ", never inside a word. */
+.vmx-priv .vmx-hero em { white-space: normal; }
+.vmx-priv p { margin: 0 0 var(--space-3); }
+.vmx-priv-map { width: 100%; margin: var(--space-3) 0; border: 1px solid var(--clr-border); border-spacing: 0; border-radius: var(--r-lg); background: var(--clr-surface); line-height: 1.5; table-layout: fixed; }
+.vmx-priv-map thead :is(td, th) { width: 68px; padding: 12px 2px 8px; color: var(--clr-ink-soft); font-size: 14px; font-weight: 600; text-align: center; }
+.vmx-priv-map thead td { width: auto; }
+.vmx-priv-map thead svg { display: block; margin: 0 auto 2px; }
+.vmx-priv-map tbody :is(th, td) { border-top: 1px solid var(--clr-border); }
+.vmx-priv-map tbody th { padding: 10px 4px 10px 14px; font-size: 15px; font-weight: 500; text-align: left; }
+.vmx-priv-map tbody th svg { float: left; margin: 2px 10px 0 0; color: var(--clr-sage-text); }
+.vmx-priv-map tbody th span { display: block; overflow: hidden; }
+.vmx-priv-map tbody td { text-align: center; }
+.vmx-priv-map tbody td svg { display: block; box-sizing: content-box; margin: 0 auto; padding: 5px; border-radius: 50%; background: var(--clr-sage); color: var(--clr-sage-on); }
+.vmx-priv-map tbody td i { display: block; width: 10px; height: 2px; margin: 0 auto; border-radius: 1px; background: var(--clr-border); }
+.vmx-priv-note { color: var(--clr-ink-soft); font-size: 14px; }
+.vmx-priv-note a { display: inline-block; min-height: var(--touch-min); align-content: center; }
+.vmx-priv-do { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--space-4) var(--space-5); margin: var(--space-5) 0; }
+.vmx-priv-do h3 { margin: 0 0 var(--space-2); font-size: 16px; }
+.vmx-priv-choice, .vmx-priv-ways { display: grid; gap: var(--space-2); }
+.vmx-priv :is(.vmx-priv-choice, .vmx-priv-ways) button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; border: 1px solid var(--clr-border); border-radius: var(--r-md); background: var(--clr-surface); color: var(--clr-ink); font: inherit; font-weight: 500; line-height: 1.5; text-align: left; cursor: pointer; }
+.vmx-priv-ways button > :last-child { margin-left: auto; }
+.vmx-priv-ways button > svg:first-child { color: var(--clr-sage-text); }
+.vmx-priv-choice button > svg { box-sizing: border-box; padding: 2px; border: 1.5px solid var(--clr-ink-soft); border-radius: 50%; color: transparent; }
+.vmx-priv-choice button[aria-pressed="true"] { border-color: var(--clr-sage); }
+.vmx-priv-choice button[aria-pressed="true"] > svg { border-color: var(--clr-sage); background: var(--clr-sage); color: var(--clr-sage-on); }
+.vmx-priv-folds { border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); }
+.vmx-priv-fold + .vmx-priv-fold { border-top: 1px solid var(--clr-border); }
+.vmx-priv-fold > summary { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 18px 8px 14px; cursor: pointer; list-style: none; }
+.vmx-priv-fold > summary::-webkit-details-marker { display: none; }
+.vmx-priv-fold > summary > svg { flex: none; color: var(--clr-sage-text); }
+.vmx-priv-fold h3 { flex: 1; min-width: 0; margin: 0; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.vmx-priv-fold > :is(p, ul) { margin: 0 18px 14px 46px; }
+.vmx-priv-fold > ul { padding-left: 18px; }
+.vmx-priv-fold li + li { margin-top: 6px; }
+@media (max-width: 480px) {
+  .vmx-priv-map thead th { width: 56px; }
+  .vmx-priv-fold > :is(p, ul) { margin-left: 18px; }
+}
+@media (max-width: 359px) {
+  .vmx-priv-map tbody th svg { display: none; }
+  .vmx-priv-map tbody th { padding-left: 12px; }
+}

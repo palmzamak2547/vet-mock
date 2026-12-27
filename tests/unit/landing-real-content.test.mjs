@@ -83,7 +83,8 @@ test('the landing never calls the bank old exams or past papers', () => {
 
 test('the terms say the questions are practice questions, and the links reach them', () => {
   const terms = read('src/views/PrivacyView.jsx');
-  assert.match(terms, /<h3>โจทย์ใน VetMock ไม่ใช่ข้อสอบ<\/h3>/);
+  assert.match(terms, /<Fold [^>]*title="โจทย์ใน VetMock ไม่ใช่ข้อสอบ">/, 'a heading of its own');
+  assert.match(terms, /<h2 id="terms">[^<]*<\/h2>\s*<p>โจทย์ฝึก ไม่ใช่ข้อสอบ/, 'and said before anything is opened');
   assert.match(terms, /ไม่ใช่ข้อสอบฉบับทางการ/);
   assert.match(terms, /id="terms"/);
   assert.match(terms, /id="privacy"/);
