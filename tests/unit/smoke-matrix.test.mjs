@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
-import { ENGINES, matrixCounts } from '../../scripts/e2e-shards.mjs';
+import { CONNECTED_RUNNERS, ENGINES, matrixCounts } from '../../scripts/e2e-shards.mjs';
 
 const workflow = readFileSync(new URL('../../.github/workflows/smoke-e2e.yml', import.meta.url), 'utf8')
   .replace(/\r\n/g, '\n');
@@ -139,7 +139,7 @@ test('every engine runs on runners of its own, the software-GL ones on one worke
     engine: /^\s+engine: (\S+)$/m.exec(entry)?.[1],
     project: /^\s+project: (\S+)$/m.exec(entry)?.[1],
     shard: /^\s+shard: (\S+)$/m.exec(entry)?.[1],
-    connected: /^\s+connected: true$/m.test(entry),
+    connected: /^\s+connected: (\S+)$/m.exec(entry)?.[1],
   }));
   // Every engine's parts are all there: 1/n to n/n, once each. A part that no runner takes is a list of
   // spec files that nothing runs, and the run would still be green.
@@ -159,8 +159,9 @@ test('every engine runs on runners of its own, the software-GL ones on one worke
     if (e.group === 'gl') assert.deepEqual([e.project], ENGINES[e.engine]);
   }
   const connected = entries.filter((e) => e.connected);
-  assert.deepEqual(connected.map((e) => `${e.engine} ${e.shard}`), ['chromium 1/5'],
-    'the connected specs run on the one Chromium runner the packer leaves room on');
+  assert.deepEqual(connected.map((e) => [e.engine, e.shard, e.connected]),
+    Array.from({ length: CONNECTED_RUNNERS }, (_, i) => ['chromium', `${i + 1}/5`, `${i + 1}/${CONNECTED_RUNNERS}`]),
+    'the connected specs run in equal parts, once each, on the Chromium runners the packer leaves room on');
   const steps = e2e.split(/\n\s*- name: /);
   const packed = /set -eu\n\s+specs=\$\(node scripts\/e2e-shards\.mjs --engine=\$\{\{ matrix\.engine \}\} --shard=\$\{\{ matrix\.shard \}\}\)\n\s+xvfb-run --auto-servernum npx playwright test .* \$specs$/m;
   const glStep = steps.find((s) => /^Run smoke e2e \(software-GL/.test(s));
@@ -175,6 +176,7 @@ test('every engine runs on runners of its own, the software-GL ones on one worke
   for (const name of [/^Fetch the connected bundle/, /^Keep the placeholder database host/, /^Run the connected specs/, /^The connected specs ran/]) {
     assert.match(steps.find((s) => name.test(s)), /if: matrix\.connected$/m, String(name));
   }
+  assert.match(steps.find((s) => /^Run the connected specs/.test(s)), /--shard=\$\{\{ matrix\.connected \}\} /);
 });
 
 // 23 Dec 2026: 18 runners built the app 19 times a run. One job builds it now, and everything that judges a
