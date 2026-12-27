@@ -1098,7 +1098,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
           <h1 className="vw-title">{keepWords(knowledge.title, 't')}</h1>
           {/* A person or nothing: "TBD" names nobody (topics built from MSD
               tables have no lecturer at all; tests/unit/wiki-bylines.test.mjs). */}
-          {knowledge.lecturer && !/^tbd\b/i.test(knowledge.lecturer) && <p className="vw-byline">บรรยายโดย {knowledge.lecturer}</p>}
+          {knowledge.byline && <p className="vw-byline">บรรยายโดย {knowledge.byline}</p>}
           {knowledge.summary && <Dek key={knowledge.id} text={knowledge.summary} />}
 
           {/* Provenance: one strip in place of the meta line, the provenance box

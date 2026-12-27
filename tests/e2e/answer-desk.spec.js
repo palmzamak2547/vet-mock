@@ -142,7 +142,7 @@ test('ink becomes text for the student to correct; refused, it stays and the rea
   await turn.click();
   await expect(page.getByText('ตรวจคำที่อ่านผิดก่อนส่ง')).toBeVisible();
   await expect.poll(async () => (await inkOf(page)).lines).toBe(0);
-  await page.getByRole('button', { name: 'พิมพ์', exact: true }).click();
+  await page.getByRole('button', { name: 'พิมพ์ตอบ', exact: true }).click();
   await expect(page.getByLabel('คำตอบของคุณ')).toHaveValue('The middle ear');
 });
 

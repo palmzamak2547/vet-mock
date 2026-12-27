@@ -14,22 +14,30 @@
 //   is matched against, and the few words a search row prints and matches.
 //   The directory itself now arrives with the profile (InstructorProfile.jsx).
 //
+//   The second file, src/data/lecturer-names.generated.js, answers another question: what is this lecturer
+//   called on a page? The course list and the notes name people as they were typed ("Niwat
+//   Chansiripornchai (Prof., DTBVM, CU Vet)"), and a page shows one Thai name with its title, or the
+//   English one while the site is in English (src/lib/lecturer-name.js).
+//
 // Usage:
 //   node scripts/regen-instructor-index.mjs           # rewrite the module
 //   node scripts/regen-instructor-index.mjs --check   # exit 1 when stale
 //
 // Run it after scripts/generate-instructor-directory.mjs changes the
-// directory; `npm run lint:data` fails when the checked-in copy is stale.
+// directory, or after a lecturer is added to curriculum.js or to a note; `npm run lint:data` fails when the checked-in copy is stale.
 // ============================================================
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sameGenerated } from './lib/same-generated.mjs';
+import { createInstructorLookup } from '../src/lib/instructor-lookup.js';
+import { cleanLecturer, peopleIn } from '../src/lib/lecturer-people.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
 export const OUT = path.join(root, 'src/data/instructor-index.generated.js');
+export const NAMES_OUT = path.join(root, 'src/data/lecturer-names.generated.js');
 
 // In this order in every row. `slug` finds the full record; the names and
 // aliases are what a lecturer string is matched against (instructor-lookup.js);
@@ -76,17 +84,93 @@ export async function generateInstructorIndex() {
   return renderInstructorIndex(buildInstructorIndex(INSTRUCTOR_DIRECTORY));
 }
 
+/** "รองศาสตราจารย์ น.สพ. ดร." as it is written before a name: "รศ.น.สพ.ดร.". '' for a post that is not a title. */
+export function shortTitle(position = '') {
+  const short = position
+    .replace('ผู้ช่วยศาสตราจารย์', 'ผศ.').replace('รองศาสตราจารย์', 'รศ.').replace('ศาสตราจารย์กิตติคุณ', 'ศ.กิตติคุณ ')
+    .replace('ศาสตราจารย์', 'ศ.').replace('อาจารย์', 'อ.').replace(/^นายสัตวแพทย์.*/, 'น.สพ.')
+    .replace(/\. +/g, '.');
+  return /^(?:(?:ศ|รศ|ผศ|อ)\.|ศ\.กิตติคุณ )?(?:น\.สพ\.|สพ\.ญ\.)?(?:ดร\.)?$/.test(short) ? short : '';
+}
+
+// The lecturer sets spell a surname their own way at times (Jarutumnasaki / Jarutummasiri), so a given name plus
+// the first four letters of the surname decides. The given name alone does not: equine reproduction has two Theerawats.
+function samePerson(a, b) {
+  const [x, y] = [a, b].map((name) => cleanLecturer(name).toLowerCase().split(/\s+/));
+  if (x.join(' ') === y.join(' ')) return true;
+  if (x.length < 2 || y.length < 2 || x[0] !== y[0]) return false;
+  const [sx, sy] = [x.at(-1), y.at(-1)];
+  return sx.length >= 4 && sy.length >= 4 && sx.slice(0, 4) === sy.slice(0, 4);
+}
+
+/** { names: { [name as typed]: the name on the page }, english: { [that name]: its English }, thai: names with no English on record } for everybody the courses and notes name. */
+export function buildLecturerNames(typed, directory, sets) {
+  const find = createInstructorLookup(directory);
+  const inSets = sets.flatMap((set) => set.lecturers).flatMap((lec) => {
+    const people = lec.lecturers?.length ? lec.lecturers : [lec.lecturer];
+    const names = people.length > 1 ? lec.name.split(' และ ') : [lec.name];
+    return people.map((person, i) => [person, names[i] || lec.name]).filter(([person]) => person);
+  });
+  const names = [...new Set(typed.flatMap(peopleIn))].sort();
+  const out = { names: {}, english: {}, thai: [] };
+  for (const name of names) {
+    const person = find(name);
+    // The lecturers' own section of a course page comes first, so that nobody has two names on one screen.
+    const set = inSets.find(([p]) => samePerson(p, name) || (person && samePerson(p, person.nameEn)));
+    // A vet from outside the faculty has no academic post in the directory; the title may have been typed.
+    const title = person && (shortTitle(person.position) || (names.find((n) => /^(?:น\.สพ|สพ\.ญ)\./.test(n) && find(n) === person)?.match(/^(?:[ก-๙]+\.)+/)?.[0] ?? ''));
+    const th = set?.[1] || (person?.nameTh && title + person.nameTh);
+    const en = cleanLecturer(person?.nameEn ?? '') || (/^[A-Za-z][A-Za-z .-]+$/.test(name) ? name : '');
+    if (th && th !== name) out.names[name] = th;
+    if (th && en) out.english[th] = en;
+    else if (/[ก-๙]/.test(th || name)) out.thai.push(th || name);
+  }
+  return out;
+}
+
+export function renderLecturerNames({ names, english, thai }) {
+  const rows = (map) => Object.entries(map).map(([from, to]) => `  ${JSON.stringify(from)}: ${JSON.stringify(to)},`).join('\n');
+  return `// AUTO-GENERATED by scripts/regen-instructor-index.mjs. Do NOT hand-edit; run \`npm run regen:instructor-index\`.
+// The name as curriculum.js or a note has it, and the one a page shows. Read it through src/lib/lecturer-name.js.
+export const LECTURER_NAMES = {
+${rows(names)}
+};
+
+// Those names on a page in English: part of the dictionary (ui-en.js).
+export const LECTURERS_IN_ENGLISH = {
+${rows(english)}
+};
+
+// The rest have no English spelling on record. They stay as they are, marked as Thai.
+export const LECTURERS_IN_THAI = ${JSON.stringify(thai)};
+`;
+}
+
+/** The module text a fresh generation writes. */
+export async function generateLecturerNames() {
+  const load = (file) => import(pathToFileURL(path.join(root, 'src/data', file)).href);
+  const [{ INSTRUCTOR_DIRECTORY }, { allLecturerSets }, { SUBJECTS }] = await Promise.all(['instructors-directory.js', 'lecturer-sets.js', 'curriculum.js'].map(load));
+  const typed = SUBJECTS.flatMap((s) => (s.topics || []).map((t) => t.lecturer)).filter((l) => typeof l === 'string');
+  for (const file of fs.readdirSync(path.join(root, 'src/data')).filter((f) => /\.js$/.test(f) && !/generated|^instructor/.test(f)).sort()) {
+    const text = fs.readFileSync(path.join(root, 'src/data', file), 'utf8');
+    for (const [, , name] of text.matchAll(/\blecturer"?: *(['"])(.*?)\1/g)) typed.push(name);
+  }
+  return renderLecturerNames(buildLecturerNames(typed, INSTRUCTOR_DIRECTORY, allLecturerSets()));
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const fresh = await generateInstructorIndex();
-  if (process.argv.includes('--check')) {
-    const current = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
-    if (!sameGenerated(current, fresh)) {
-      console.error('instructor-index.generated.js is stale. Run: npm run regen:instructor-index');
-      process.exit(1);
+  for (const [out, fresh] of [[OUT, await generateInstructorIndex()], [NAMES_OUT, await generateLecturerNames()]]) {
+    const file = path.basename(out);
+    if (process.argv.includes('--check')) {
+      const current = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : '';
+      if (sameGenerated(current, fresh)) console.log(`${file} is current`);
+      else {
+        console.error(`${file} is stale. Run: npm run regen:instructor-index`);
+        process.exitCode = 1;
+      }
+    } else {
+      fs.writeFileSync(out, fresh);
+      console.log(`wrote ${path.relative(root, out)} (${(Buffer.byteLength(fresh) / 1024).toFixed(0)} KB)`);
     }
-    console.log('instructor-index.generated.js is current');
-  } else {
-    fs.writeFileSync(OUT, fresh);
-    console.log(`wrote ${path.relative(root, OUT)} (${(Buffer.byteLength(fresh) / 1024).toFixed(0)} KB)`);
   }
 }

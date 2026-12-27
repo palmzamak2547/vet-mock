@@ -11051,8 +11051,10 @@ export const INSTRUCTOR_DIRECTORY = [
   {
     "slug": "nantapong-kamprasert",
     "nameEn": "Nantapong Kamprasert (Bank)",
-    "nameTh": "ณัฐพงศ์ คำประเสริฐ",
-    "aliases": [],
+    "nameTh": "นันทพงษ์ คำประเสริฐ",
+    "aliases": [
+      "ณัฐพงศ์ คำประเสริฐ"
+    ],
     "position": "อาจารย์",
     "department": "Livestock Genomics",
     "institution": "University of New England (UNE), Australia",

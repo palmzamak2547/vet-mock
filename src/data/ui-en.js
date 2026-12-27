@@ -2,7 +2,10 @@
 // Read by src/lib/ui-translate.js (which explains the {0} and {a} placeholders) and fetched only when
 // English is chosen. A string that is not here stays Thai and is counted by
 // tests/e2e/ui-language.spec.js; add it here, in the words of the rest of this file.
+import { LECTURERS_IN_ENGLISH } from './lecturer-names.generated.js';
+
 export default {
+  ...LECTURERS_IN_ENGLISH,
   "ข้อสะโพกขวาของสุนัข มองจากด้านข้าง": "Right hip of a dog, seen from the side",
   "กระดูก humerus ขวาของสุนัข มองจากด้านข้าง": "Right humerus of a dog, seen from the side",
   "วาดจากโมเดลกระดูกสุนัขของ Heiko Stark (สัญญาอนุญาต MIT)": "Drawn from Heiko Stark's dog skeleton model (MIT license)",
@@ -312,7 +315,6 @@ export default {
   "0 นาที": "0 minutes",
   "1 = gist, 2 = ขีดเส้น main idea + 4-5 details": "1 = gist, 2 = underline the main idea + 4–5 details",
   "/ 1,000 ตัวอักษร": "/ 1,000 characters",
-  "100 ข้อ × 60 วิ, ~100 นาที": "100 questions × 60 sec, ~100 min",
   "เช่น 10:30": "Such as 10:30",
   "10 ข้อเกี่ยวกับ ICSI IVF SCNT embryo transfer cryopreservation — 8 ข้อจาก Blackboard และ 2 ข้อสังเคราะห์ (IVM duration, vitrification)": "10 questions on ICSI, IVF, SCNT, embryo transfer, and cryopreservation — 8 from Blackboard and 2 newly written questions (IVM duration, vitrification).",
   "10 ข้อจาก Blackboard \"diencephalon-telencephalic\" quiz — Q4 Q5 Q6 Q7 Q10 มีภาพ U/S ประกอบ (CEH, Doppler, fluid uterus, estrus ovary, hydrocephalus)": "10 questions from the Blackboard \"diencephalon-telencephalic\" quiz. Q4, Q5, Q6, Q7, and Q10 include U/S images (CEH, Doppler, fluid uterus, estrus ovary, hydrocephalus).",
@@ -345,7 +347,8 @@ export default {
   "19 มี.ค., คาบ 20": "19 Mar, session 20",
   "1 ข้อ ใน 1 วัน": "One question a day",
   "1 เม.ย., สัปดาห์ 12": "1 Apr, week 12",
-  "200 ข้อ × 60 วิ, stamina training": "200 questions × 60 sec, stamina training",
+  "สอบรวมทุกชนิดสัตว์": "One paper over every species",
+  "{0} ข้อ ไม่จับเวลา": {"one":"{0} question, no timer","other":"{0} questions, no timer"},
   "20 มี.ค., Lect 19": "20 Mar, Lect 19",
   "20 มี.ค., Lect 20": "20 Mar, Lect 20",
   "20 เม.ย., 09.00-12.00, ห้อง 144": "20 Apr, 09:00-12:00, room 144",
@@ -354,7 +357,6 @@ export default {
   "22 เม.ย., สัปดาห์ 14": "22 Apr, week 14",
   "23 เม.ย., คาบ 29": "23 Apr, session 29",
   "23 เม.ย., คาบ 30": "23 Apr, session 30",
-  "25 ข้อ × 60 วิ, ทำ 25 นาที": "25 questions × 60 sec, 25 min",
   "26 มี.ค., คาบ 21": "26 Mar, session 21",
   "26 มี.ค., คาบ 22": "26 Mar, session 22",
   "27 มี.ค., Lect 21": "27 Mar, Lect 21",
@@ -2612,7 +2614,6 @@ export default {
   "ที่อยู่รูปยาวผิดปกติ": "The image address is too long.",
   "ทุกข้อ": "All questions",
   "ทุกข้อที่ทำ คือทางที่เดินมาแล้ว": "Each question you’ve done marks your progress.",
-  "ทุกข้อ, ไม่จับเวลา, ฝึกล้วน": "All questions, untimed practice",
   "ทุกคนกลับมาใช้ได้โดยไม่ต้องเข้าสู่ระบบ ใช้เมื่อการเข้าสู่ระบบมีปัญหาเท่านั้น": "Anyone can use the app again without signing in. Use this only when sign-in is having problems.",
   "ทุกคนต้องเข้าสู่ระบบด้วยอีเมลจุฬาก่อนใช้แอป AI และการซิงก์": "Everyone must sign in with a Chula email to use the app, AI, and sync.",
   "ทุกคนรวมกัน เอาเมาส์วางเพื่อดูวันนั้น": "Totals across all users. Hover to see a day's figures.",
@@ -3716,7 +3717,8 @@ export default {
   "พาวซี่": "Pawsy",
   "พาวซี่ ลูกสุนัข มาสคอตประจำหมวดสัตว์เล็ก": "Pawsy the golden puppy",
   "พา Mochi เดินเล่นด้วยเมาส์ หรือแตะจุดที่อยากให้น้องไป": "Guide Mochi with your mouse or tap where you want Mochi to go",
-  "พิมพ์": "Type",
+  "พิมพ์": "Print",
+  "พิมพ์ตอบ": "Type",
   "พิมพ์ข้อความบนหน้า กด Ctrl+Enter เพื่อบันทึก Esc เพื่อยกเลิก": "Type on the page. Press Ctrl+Enter to save or Esc to cancel.",
   "พิมพ์ข้อความ แล้วเลือกคำที่อยากซ่อน → กด ทำ cloze": "Enter text and select what to hide → select Make cloze",
   "ถาม เสริม หรือบอกจุดที่ควรแก้": "Ask, add something, or suggest a correction",
@@ -5595,7 +5597,6 @@ export default {
   "หัวข้ออื่นในวิชานี้": "Other topics in this subject",
   "หัวข้อ {a}": "Topic {a}",
   "หัวข้อ {a} จาก {b}": "Topic {a} of {b}",
-  "หัวข้อ {a} จาก {b}, ผู้สอน {c}": "Topic {a} of {b}, lecturer: {c}",
   "หัวข้อ {a} มีบทความ VetWiki": "A VetWiki article is available for {a}.",
   "หัวข้อ {a} ไม่มีข้อสอบเก่า": "No past papers for {a}",
   "หัวข้อ {a} {b}พร้อมใช้": "Topic {a}: {b} ready to use",

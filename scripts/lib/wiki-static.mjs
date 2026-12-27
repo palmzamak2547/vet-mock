@@ -5,6 +5,8 @@
 // body, then the sources its checked points cite. Every piece of content is
 // escaped; the markup comes only from here.
 
+import { lecturerLabel } from '../../src/lib/lecturer-name.js';
+
 const esc = (s) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // RichText's light markup (**bold**, `code`, ==mark==) read as plain text.
@@ -35,7 +37,8 @@ export function articleNoscript(k, { subjectName, sources = [], citation }) {
     `<p><a href="/wiki">VetWiki</a> &rsaquo; ${esc(subjectName)}</p>`,
     `<h1>${plain(k.title)}</h1>`,
   ];
-  if (k.lecturer && !/^tbd\b/i.test(k.lecturer)) parts.push(`<p>บรรยายโดย ${plain(k.lecturer)}</p>`);
+  const lecturer = lecturerLabel(k.lecturer);
+  if (lecturer) parts.push(`<p>บรรยายโดย ${plain(lecturer.name)}</p>`);
   if (k.summary) parts.push(`<p>${plain(k.summary)}</p>`);
   parts.push('<p>เปิด JavaScript เพื่อดูแหล่งอ้างอิงของแต่ละจุดและฝึกโจทย์ เนื้อหาด้านล่างเป็นฉบับอ่านอย่างเดียว ใช้เพื่อการเรียนรู้ ไม่ใช่คำแนะนำทางคลินิก</p>');
   for (const s of k.sections || []) {
