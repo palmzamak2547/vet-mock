@@ -2,7 +2,7 @@
 // ============================================================
 // question-en: write the English version of a course's questions
 // ============================================================
-//   node scripts/question-en.mjs status                      how much of each course has English
+//   node scripts/question-en.mjs status                      how much of what students can open has English
 //   node scripts/question-en.mjs print <course> [from-to]    the questions still without it, as a sheet to write from
 //   node scripts/question-en.mjs write <course> <file>...    checks the written sheets and puts them in
 //                                                            src/data/question-en/<course>.js
@@ -50,7 +50,7 @@ async function save(course, entries, byId) {
 async function auto(course, flags) {
   const flag = (name, otherwise) => flags.find((f) => f.startsWith(`--${name}=`))?.split('=')[1] ?? otherwise;
   const old = await englishOf(course); const own = bank.filter((q) => q.subject === course); const byId = new Map(own.map((q) => [String(q.id), q]));
-  const todo = own.filter((q) => thaiFields(q).length && faults(q, old[q.id]).length).slice(0, Number(flag('limit', 0)) || undefined);
+  const todo = own.filter((q) => isQuestionDeliverable(q) && thaiFields(q).length && faults(q, old[q.id]).length).slice(0, Number(flag('limit', 0)) || undefined);
   const groups = batches(todo);
   console.log(`${course}: ${todo.length} questions without their whole English, ${todo.reduce((n, q) => n + sheet(q).length, 0).toLocaleString('en')} characters, ${groups.length} groups`);
   if (!todo.length) return;
@@ -100,14 +100,18 @@ async function auto(course, flags) {
 
 const [cmd, course, ...rest] = process.argv.slice(2);
 const bank = await bankOf();
+// A question held back from students (its key is being checked again) waits for its English too: nobody can open it.
+const { isQuestionDeliverable } = await import('../src/data/question-delivery.generated.js');
 if (cmd === 'status') {
-  const by = Map.groupBy(bank.filter((q) => thaiFields(q).length), (q) => q.subject);
+  const by = Map.groupBy(bank.filter((q) => isQuestionDeliverable(q) && thaiFields(q).length), (q) => q.subject); let done = 0; let all = 0;
   for (const [id, qs] of [...by].sort((a, b) => b[1].length - a[1].length)) {
-    const en = await englishOf(id); const whole = qs.filter((q) => !faults(q, en[q.id]).length).length;
-    console.log(`${id.padEnd(24)} ${String(whole).padStart(5)} / ${qs.length}${Object.keys(en).length > whole ? `  (${Object.keys(en).length - whole} in part)` : ''}`);
+    const en = await englishOf(id); const whole = qs.filter((q) => !faults(q, en[q.id]).length).length; const held = bank.filter((q) => q.subject === id && !isQuestionDeliverable(q)).length;
+    done += whole; all += qs.length; const written = qs.filter((q) => en[q.id]).length;
+    console.log(`${id.padEnd(24)} ${String(whole).padStart(5)} / ${qs.length}${written > whole ? `  (${written - whole} in part)` : ''}${held ? `  ${held} held back` : ''}`);
   }
+  console.log(`${'every course'.padEnd(24)} ${String(done).padStart(5)} / ${all}`);
 } else if (cmd === 'print') {
-  const en = await englishOf(course); const todo = bank.filter((q) => q.subject === course && thaiFields(q).length && faults(q, en[q.id]).length);
+  const en = await englishOf(course); const todo = bank.filter((q) => q.subject === course && isQuestionDeliverable(q) && thaiFields(q).length && faults(q, en[q.id]).length);
   const [from, to] = (rest[0] || `1-${todo.length}`).split('-').map(Number);
   console.log(todo.slice(from - 1, to).map(sheet).join('\n'));
 } else if (cmd === 'write') {

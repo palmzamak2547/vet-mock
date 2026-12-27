@@ -76,6 +76,10 @@ function writeFlags(map) {
   try { window.localStorage.setItem(FLAGS_KEY, JSON.stringify(map)); } catch {}
 }
 
+// The paper a question belongs to. A course without a paper names none: the same words on each of its questions helped
+// nobody choose.
+const paperOf = (q) => { const scope = scopeOfQuestion(q); return scope === 'continuous' ? null : examScopeLabel(scope); };
+
 // The question type as the exam card's meta row names it.
 const TYPE_LABEL = {
   mcq: 'ปรนัย',
@@ -536,7 +540,7 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
     return [
       TYPE_LABEL[currentQ.type], subj?.name || currentQ.subject,
       topic && (keyShown || !holdsTopicChip(currentQ)) ? topicChipText(topic.label) : null,
-      examScopeLabel(scopeOfQuestion(currentQ)), followsExamPattern(currentQ) ? 'อิงแนวเดิม' : null,
+      paperOf(currentQ), followsExamPattern(currentQ) ? 'อิงแนวเดิม' : null,
     ].filter(Boolean).join(', ');
   })();
   const essayBarColor =
@@ -1023,7 +1027,7 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
             const topic = currentQ.topic && subj?.topics?.find((t) => t.id === currentQ.topic);
             // Only questions that carry exam-scope metadata say which paper
             // they belong to; a legacy question says nothing rather than guessing.
-            const paper = examScopeLabel(scopeOfQuestion(currentQ));
+            const paper = paperOf(currentQ);
             return (
               <>
                 {typeLabel && <span>{typeLabel}</span>}

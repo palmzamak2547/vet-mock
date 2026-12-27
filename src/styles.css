@@ -2483,6 +2483,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-sign { position: relative; display: inline-block; width: 1.15em; height: 1.15em; margin-right: 0.3em; vertical-align: -0.2em; color: var(--clr-ink-soft); }
 .vmx-sign > svg { display: block; width: 100%; height: 100%; }
 .vmx-sign > i { position: absolute; inset: 0; overflow: hidden; opacity: 0; font-style: normal; }
+/* A power stands on its number and does not push the line apart. */
+.vmx-pow { position: relative; font-size: 0.72em; line-height: 0; vertical-align: 0.5em; margin-left: 0.06em; }
+.vmx-pow > i { position: absolute; opacity: 0; font-style: normal; }
+.vmx-md-code { padding: 1px 5px; border-radius: 4px; background: var(--clr-surface-2); font-family: var(--vmx-mono); font-size: 0.92em; }
 .vmx-rb-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 0.45em; }
 .vmx-rb-mark.is-num { justify-self: end; font-variant-numeric: tabular-nums; }
 .vmx-rb-pairs, .vmx-rb-results {
@@ -3936,14 +3940,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   font-weight: 600;
 }
 .vmx-summary-body .vmx-md-table tbody tr:nth-child(2n) { background: rgba(0,0,0,0.02); }
-.vmx-summary-body .vmx-md-code {
-  font-family: var(--vmx-mono);
-  background: var(--clr-surface-2);
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 0.92em;
-  border: 1px solid var(--clr-border);
-}
+.vmx-summary-body .vmx-md-code { padding: 2px 6px; border: 1px solid var(--clr-border); }
 .vmx-summary-body .vmx-md-pre {
   /* Used for ASCII diagrams in Y5 video summaries (nitrogen cycle,
      biosynthesis pathways). Keep whitespace, monospace font, and let
@@ -4058,6 +4055,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
 }
 .vmx-skeleton-line { height: 14px; margin: 8px 0; border-radius: 4px; }
 .vmx-skeleton-card { height: 120px; border-radius: 16px; }
+.vmx-skeleton-row { height: 72px; margin-top: 12px; border-radius: 10px; }
 
 /* Section content fade-in — applied via inline style on first render
    of each major view (HomeView wraps its <main> with this). */
@@ -6701,7 +6699,7 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 
 /* VetWiki index: each subject is a row that folds (on a phone it starts
    folded); the topics under it are unchanged. */
-.vmx-wiki-subject { margin-bottom: var(--space-3); }
+.vmx-wiki-subject { margin-bottom: var(--space-3); scroll-margin-top: var(--space-4); }
 .vmx-wiki-subject-heading { margin: 0 0 var(--space-2); font: inherit; }
 .vmx-wiki-subject-go { display: inline-flex; color: var(--clr-ink-soft); }
 .vmx-wiki-subject-row {

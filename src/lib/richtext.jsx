@@ -99,12 +99,22 @@ export function plainSeparators(text) {
     .replace(/[ \t]+·[ \t]+/g, ', ');
 }
 
+// Notes and questions write a power with a caret, "3 x 10^9 cells/L", "BW^0.75", "PrP^Sc". It is raised on screen, and
+// the caret stays in the page, unseen, as a sign's character does: copied, "10^9" is not "109".
+const POWER_RE = /\^(-?\d+(?:\.\d+)?|S[cC]\b|C\b|β\d?)/;
+export function raisePowers(text, render, key) {
+  const parts = String(text).split(POWER_RE);
+  return parts.length === 1 ? render(text, key) : parts.map((p, i) => (i % 2 === 0
+    ? <Fragment key={i}>{render(p, `${key}-${i}`)}</Fragment>
+    : /[\p{L}\p{N})]$/u.test(parts[i - 1]) ? <sup key={i} className="vmx-pow"><i>^</i>{p.replace('-', '−')}</sup> : `^${p}`));
+}
+
 export function RichText({ text, highlight }) {
   if (text === null || text === undefined) return null;
   const str = plainSeparators(text);
   if (!str) return null;
   // A search highlight cuts the text by its own offsets, so it wins there.
-  const plain = (s, key) => (highlight ? highlightMatches(s, highlight, key) : keepWords(s, key));
+  const plain = (s, key) => (highlight ? highlightMatches(s, highlight, key) : raisePowers(s, keepWords, key));
   const parts = str.split(TOKEN_RE);
   // Content in its own language: the English interface (lib/ui-translate.js) leaves it as written.
   return (
@@ -122,7 +132,7 @@ export function RichText({ text, highlight }) {
           return <em key={i}>{plain(p.slice(1, -1), i)}</em>;
         }
         if (p.length >= 3 && p.startsWith('`') && p.endsWith('`')) {
-          return <code key={i} style={{ fontFamily: 'var(--vmx-mono)', fontSize: '0.92em', background: 'var(--clr-surface-2)', padding: '1px 5px', borderRadius: 4 }}>{highlightMatches(p.slice(1, -1), highlight, i)}</code>;
+          return <code key={i} className="vmx-md-code">{highlightMatches(p.slice(1, -1), highlight, i)}</code>;
         }
         return <Fragment key={i}>{plain(p, i)}</Fragment>;
       })}

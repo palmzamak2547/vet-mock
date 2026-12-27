@@ -78,6 +78,9 @@
 .vw-search:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
 .vw-search-count { margin: 10px 0 0; font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 .vw-notice { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--clr-gold-soft); font-size: 14px; line-height: 1.6; }
+.vmx-qtype-badge.vw-tone { border-color: currentColor; background: transparent; color: var(--clr-ink-soft); }
+.vw-notice > .vmx-btn { margin-inline-start: 8px; }
+.vmx-btn + .vmx-state-panel { margin-top: 16px; }
 
 /* ── Index: years, subjects, topics ──────────────────────────── */
 .vw-year {
@@ -236,7 +239,7 @@
 .vw-body-sub > div:first-child { margin-bottom: 4px; font-weight: 600; }
 .vw-table { overflow-x: auto; margin: 0 0 14px; }
 .vw-table table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.55; }
-.vw-table th { padding: 9px 12px; text-align: left; border-bottom: 2px solid var(--clr-border); color: var(--clr-ink-soft); font-weight: 600; }
+.vw-table th { white-space: nowrap; padding: 9px 12px; text-align: left; border-bottom: 2px solid var(--clr-border); color: var(--clr-ink-soft); font-weight: 600; }
 .vw-table td { padding: 9px 12px; vertical-align: top; border-bottom: 1px solid var(--clr-border); }
 .vw-callout { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; margin: 0 0 14px; padding: 12px 16px; border-radius: 10px; background: var(--clr-surface-2); }
 .vw-callout > svg { margin-top: 5px; color: var(--clr-sage-text); }
@@ -337,3 +340,4 @@
 }
 
 .vw-empty-mochi { display: block; margin: 0 auto 8px; }
+.vw-empty-mochi ~ div { margin-top: 10px; }

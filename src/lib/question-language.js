@@ -38,6 +38,7 @@ export const FILES = {
   'vet-dev-anat': () => import('../data/question-en/vet-dev-anat.js'),
   'vet-imaging': () => import('../data/question-en/vet-imaging.js'),
   zoonoses: () => import('../data/question-en/zoonoses.js'),
+  'poa-clinical': () => import('../data/question-en/poa-clinical.js'),
 };
 
 /** @type {Map<string, Record<string, any>>} the files that have arrived */
