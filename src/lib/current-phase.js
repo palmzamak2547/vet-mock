@@ -268,7 +268,7 @@ export function phaseState({ saved = null, anchor = null } = {}, year = null, no
 
 const UNSPLIT = {
   'no-timetable': 'ยังไม่มีตารางสอบของชั้นปีนี้',
-  'term-over': 'สอบของเทอมนี้ครบแล้ว และยังไม่มีตารางสอบเทอมหน้า',
+  'term-over': 'ตารางสอบเทอมหน้ายังไม่ออก',
   'stale-year': 'ยังไม่มีตารางสอบของปีการศึกษานี้',
 };
 
@@ -277,5 +277,5 @@ const UNSPLIT = {
  *  rest is complete (AGENTS.md Rule 10). */
 export function unsplitNotice(state) {
   const head = state && !state.filtered ? UNSPLIT[state.reason] : null;
-  return head ? `${head} จึงแสดงข้อสอบโดยไม่แยกช่วงสอบ` : null;
+  return head ? `${head} แสดงข้อสอบรวมทุกช่วง` : null;
 }

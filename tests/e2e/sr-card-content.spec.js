@@ -208,7 +208,7 @@ test('a changed SR year scope withdraws a pending start before its bank finishes
     await openAdjust(page);
     await page.getByRole('button', { name: 'ทุกปี', exact: true }).click();
     bank.release();
-    await expect(page.getByText('Due ทบทวน', { exact: true }).locator('..').locator('div').last()).toHaveText('2ใบ');
+    await expect(page.locator('.vmx-srs-pool [data-kind="due"] dd')).toHaveText('2ใบ');
     await expect(page.locator('.vmx-flashcard')).toHaveCount(0);
     await page.getByRole('button', { name: 'เริ่มทบทวน', exact: true }).click();
     await expect(page.locator('.vmx-flashcard .front')).toContainText(figure.q);
@@ -232,7 +232,7 @@ test('a foreground bank recovery refreshes planning counts and native subject re
   await seed(page, [figure, unsafe, nativeEnglish], { start: false });
   await page.waitForFunction(() => globalThis.__srBackgroundRejected);
   await openAdjust(page);
-  const dueCount = page.getByText('Due ทบทวน', { exact: true }).locator('..').locator('div').last();
+  const dueCount = page.locator('.vmx-srs-pool [data-kind="due"] dd');
   await expect(dueCount).toHaveText('1ใบ');
   await page.getByRole('button', { name: 'เริ่มทบทวน', exact: true }).click();
   await expect(page.locator('.vmx-flashcard .front')).toContainText(figure.q);

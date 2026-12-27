@@ -192,9 +192,9 @@ test('each reason a set is not split has its own line, and every line says what 
     'term-over': unsplitNotice(phaseState({ saved: '1-final' }, 5, at(TIMES['after the final']))),
     'stale-year': unsplitNotice(phaseState({ saved: '1-final' }, 5, at(TIMES['next August, nothing updated']))),
   };
-  assert.equal(lines['no-timetable'], 'ยังไม่มีตารางสอบของชั้นปีนี้ จึงแสดงข้อสอบโดยไม่แยกช่วงสอบ');
-  assert.equal(lines['term-over'], 'สอบของเทอมนี้ครบแล้ว และยังไม่มีตารางสอบเทอมหน้า จึงแสดงข้อสอบโดยไม่แยกช่วงสอบ');
-  assert.equal(lines['stale-year'], 'ยังไม่มีตารางสอบของปีการศึกษานี้ จึงแสดงข้อสอบโดยไม่แยกช่วงสอบ');
+  assert.equal(lines['no-timetable'], 'ยังไม่มีตารางสอบของชั้นปีนี้ แสดงข้อสอบรวมทุกช่วง');
+  assert.equal(lines['term-over'], 'ตารางสอบเทอมหน้ายังไม่ออก แสดงข้อสอบรวมทุกช่วง');
+  assert.equal(lines['stale-year'], 'ยังไม่มีตารางสอบของปีการศึกษานี้ แสดงข้อสอบรวมทุกช่วง');
   for (const line of Object.values(lines)) assert.doesNotMatch(line, /·|เฉพาะ|ครบทุก/, 'promises nothing beyond what is done');
   for (const reason of ['timetable', 'student-choice', 'not-chosen', 'not-applicable']) {
     assert.equal(unsplitNotice({ filtered: reason === 'timetable' || reason === 'student-choice', reason }), null, `${reason}: nothing to explain`);

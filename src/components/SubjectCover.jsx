@@ -8,10 +8,9 @@ import { COVER_SIZES, coverSrcSet } from '../lib/subject-cover-src.js';
 // plate keeps its height and paper colour, so the art is asked for only once
 // its card comes within about a screen of view.
 const NEAR = '600px 0px';
-// A wide page has four or more covers in a row, and a screen ahead is two or three rows of them: it starts with
-// the rows it shows, and looks as far ahead as a phone from the first scroll on.
+// With three or more covers in a row a screen ahead is two or three rows of them: a page starts with the rows it
+// shows, and looks that far ahead from the first scroll on.
 const AT_FIRST = '120px 0px';
-const looksAhead = () => window.innerWidth < 1024 || window.scrollY > 0;
 
 /** Decorative bookplate. The card retains its name and action if art fails. */
 export default function SubjectCover({ subjectId }) {
@@ -29,7 +28,7 @@ export default function SubjectCover({ subjectId }) {
       io.observe(plate.current);
     };
     const further = () => watch(NEAR);
-    if (looksAhead()) further();
+    if (window.scrollY > 0) further();
     else {
       watch(AT_FIRST);
       window.addEventListener('scroll', further, { once: true, passive: true });

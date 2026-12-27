@@ -610,35 +610,14 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
             </div>
           </div>
 
-          {/* Status — separate "Due" (reviewed before, time to revisit)
-              from "New" (unseen). Fresh user sees Due 0 + New 1842
-              instead of misleading "Due 1842". Both feed the session. */}
-          <div className="vmx-srs-status">
-            <div className="vmx-srs-status-group">
-              <div>
-                <div className="vmx-srs-status-label">Due ทบทวน</div>
-                <div className={`vmx-srs-status-num${dueReviewedCount > 100 ? ' is-over' : ''}`}>
-                  {dueReviewedCount}
-                  <span className="vmx-srs-status-unit">ใบ</span>
-                </div>
-              </div>
-              {newCount > 0 && (
-                <div>
-                  <div className="vmx-srs-status-label">ใหม่</div>
-                  <div className="vmx-srs-status-num is-new">
-                    {newCount}
-                    <span className="vmx-srs-status-unit">ใบ</span>
-                  </div>
-                </div>
-              )}
-            </div>
-            <div className="vmx-srs-status-today">
-              <div className="vmx-srs-status-label">จะทำวันนี้</div>
-              <div className="vmx-srs-status-num is-today">
-                {sessionSize === 'all' ? dueCount : Math.min(sessionSize, dueCount)}
-              </div>
-            </div>
-          </div>
+          {/* What the choices above leave to draw from. The round itself and the days to come are drawn on the page. */}
+          <dl className="vmx-srs-pool">
+            {[
+              ['due', 'ค้างทบทวน', dueReviewedCount], ['new', 'ใหม่', newCount], ['known', 'จำได้แล้ว', stats.mastered],
+            ].map(([kind, name, n]) => (
+              <div key={kind} data-kind={kind}><dt>{name}</dt><dd>{n.toLocaleString()}<small>ใบ</small></dd></div>
+            ))}
+          </dl>
 
           {dueReviewedCount > 100 && sessionSize !== 'all' && (
             <div className="vmx-srs-note is-gold">
@@ -662,23 +641,6 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
               ในรอบทบทวนมี <strong>{eligibleCount}</strong> ข้อ ไม่รวม <strong>{excludedCount}</strong> ข้อที่ทบทวนแบบการ์ดไม่ได้ คือข้อที่ต้องเห็นตัวเลือกก่อนถึงจะตอบได้ (ข้อ "ข้อใดถูก" และข้อจับคู่) และข้อเขียน
             </div>
           )}
-
-
-          {/* Mini stats */}
-          <div className="vmx-stat-grid vmx-srs-stats">
-            <div className="vmx-stat-card">
-              <div className="vmx-stat-num">{stats.total}</div>
-              <div className="vmx-stat-lbl">การ์ดทั้งหมด</div>
-            </div>
-            <div className="vmx-stat-card">
-              <div className="vmx-stat-num">{stats.mastered}</div>
-              <div className="vmx-stat-lbl">จำได้แล้ว</div>
-            </div>
-            <div className="vmx-stat-card">
-              <div className="vmx-stat-num">{stats.dueTomorrow}</div>
-              <div className="vmx-stat-lbl">ถึงรอบพรุ่งนี้</div>
-            </div>
-          </div>
         </div>
 
         </div>

@@ -95,9 +95,10 @@ test('the spaced-repetition start and finish screens label their numbers in Thai
   for (const en of ['>Total cards<', '>Total Cards<', '>Mastered<', "'Due tomorrow'", '>Due tomorrow<', '>Cards Reviewed<', 'next: {', 'SR pool', 'choice/lefts']) {
     assert.ok(!s.includes(en), `${en} is still on the review screen`);
   }
-  assert.equal(count(s, '<div className="vmx-stat-lbl">การ์ดทั้งหมด</div>'), 2);
-  assert.equal(count(s, '<div className="vmx-stat-lbl">จำได้แล้ว</div>'), 2);
-  assert.ok(s.includes('<div className="vmx-stat-lbl">ถึงรอบพรุ่งนี้</div>'));
+  assert.equal(count(s, '<div className="vmx-stat-lbl">การ์ดทั้งหมด</div>'), 1);
+  assert.equal(count(s, '<div className="vmx-stat-lbl">จำได้แล้ว</div>'), 1);
+  assert.ok(s.includes("['due', 'ค้างทบทวน', dueReviewedCount], ['new', 'ใหม่', newCount], ['known', 'จำได้แล้ว', stats.mastered]"));
+  assert.ok(!s.includes('Due ทบทวน'), 'half an English label');
   assert.ok(s.includes("{remaining > 0 ? 'ค้างอีก' : 'ถึงรอบพรุ่งนี้'}"));
   assert.ok(s.includes('<div className="vmx-score-label">ทบทวนไปแล้ว</div>'));
   assert.ok(s.includes('ในรอบทบทวนมี <strong>{eligibleCount}</strong> ข้อ ไม่รวม <strong>{excludedCount}</strong> ข้อ'));

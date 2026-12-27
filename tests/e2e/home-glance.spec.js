@@ -187,6 +187,7 @@ test('in English a student\'s own to-do keeps the words it was written with', as
   await expect(card.locator('.vmx-day-task span')).toHaveText(mine);
   for (const name of ['Edit goal', 'Delete item']) {
     const box = await card.getByRole('button', { name }).boundingBox();
-    expect.soft(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    // Firefox counts in sixtieths of a pixel: a 44 px key further down the page measures 43.99997.
+    expect.soft(Math.round(Math.min(box.width, box.height) * 100) / 100).toBeGreaterThanOrEqual(44);
   }
 });
