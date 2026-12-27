@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useEntryState } from '../hooks/useEntryState.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
+import { OverlayPending } from '../components/OverlayPending.jsx';
 import { shownName, shownPicture, nameWords } from '../lib/public-display.js';
 import { isAutoName } from '../lib/identity-gate.js';
 import { streakShown, bangkokDayNumber } from '../hooks/utils.js';
@@ -752,10 +753,12 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
     // A second tap while the note is open keeps the list it opened with.
     const shown = forceChangelogOpen ? openedReleases : noteReleases.map((r) => r.version);
     setOpenedReleases(shown);
-    setSeenChangelog((seen) => markSeen(seen, shown));
     setForceChangelogOpen(true);
     setNoteOpened((n) => n + 1);
   };
+  // Seen once the note stands on the page: one that could not download leaves its releases unread and the chip up.
+  const noteShown = () => setSeenChangelog((seen) => markSeen(seen, openedReleases));
+  const closeUpdateNote = () => setForceChangelogOpen(false);
   // The foot link opens the unread releases, else the newest one; either way
   // what it shows is seen from then on.
   const openChangelogNote = () => revealChangelogNote();
@@ -1060,8 +1063,8 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
       {/* bannerWinner can never be 'announcement' (see its ternary) — the
           banner opens only from the chip. */}
       {forceChangelogOpen && (
-        <OptionalFeature>
-          <UpdateNote versions={openedReleases} opened={noteOpened} onClose={() => setForceChangelogOpen(false)} />
+        <OptionalFeature label="อัปเดตล่าสุด" onClose={closeUpdateNote} pending={<OverlayPending label="กำลังเปิดอัปเดตล่าสุด" />}>
+          <UpdateNote versions={openedReleases} opened={noteOpened} onShown={noteShown} onClose={closeUpdateNote} />
         </OptionalFeature>
       )}
       {/* Search (in the header) → this grid → the day's plan: the order a

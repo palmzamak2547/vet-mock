@@ -667,6 +667,7 @@ export default {
   "กำลังเปิดการ์ดหัวข้อ": "Opening topic cards",
   "กำลังเปิดการตั้งค่าเสียง": "Opening voice settings",
   "กำลังเปิดข้อมูลอาจารย์": "Opening lecturer details",
+  "กำลังเปิดอัปเดตล่าสุด": "Opening the latest update",
   "กำลังเปิดบัญชี Google": "Opening Google sign-in",
   "กำลังเปิดรายการปุ่มลัด": "Opening keyboard shortcuts",
   "กำลังเปิดรูป…": "Opening image…",

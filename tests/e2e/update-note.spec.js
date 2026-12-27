@@ -209,3 +209,24 @@ test.describe('own clock', () => {
     }
   });
 });
+
+test.describe('when the note cannot download', () => {
+  // The worker would fetch the note itself, past the test's own route.
+  test.use({ serviceWorkers: 'block' });
+
+  test('the tap says so, the news stays unread, and the next tap opens it', async ({ page }) => {
+    const { stripLink, entry } = await announce(page);
+    const note = /\/assets\/UpdateNote-/;
+    await page.route(note, (route) => route.abort());
+    await page.getByTitle(entry.headline).click();
+    const told = page.getByRole('dialog', { name: 'เปิดอัปเดตล่าสุดไม่สำเร็จ' });
+    await expect(told).toBeVisible();
+    await told.getByRole('button', { name: 'ปิด', exact: true }).first().click();
+    await expect(told).toBeHidden();
+    await expect(stripLink, 'nobody read it, so it is still new').toHaveText('มีอะไรใหม่');
+    await page.unroute(note);
+    await stripLink.click();
+    await expect(page.locator('.vmx-changelog-notice .vmx-changelog-title')).toHaveText(entry.headline);
+    await expect(stripLink).toHaveText('อัปเดตล่าสุด');
+  });
+});

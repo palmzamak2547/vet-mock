@@ -8,14 +8,16 @@ import '../styles-update-note.css';
 
 const KIND = { feature: 'ใหม่', fix: 'แก้บั๊ก', content: 'เพิ่มเนื้อหา' };
 
-/** `versions`: what was unread when it opened. `opened` counts the taps: each one brings the note into view. */
-export default function UpdateNote({ versions, opened, onClose }) {
+/** `versions`: what was unread when it opened. `opened` counts the taps: each one brings the note into view and tells Home it is on the page. */
+export default function UpdateNote({ versions, opened, onShown, onClose }) {
   const note = useRef(null);
   // The list stands open: a headline with nothing behind it reads as nothing new.
   const [expanded, setExpanded] = useState(true);
   useEffect(() => {
     note.current?.scrollIntoView({ block: 'start' });
     note.current?.focus({ preventScroll: true });
+    onShown?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opened]);
   const releases = RECENT_CHANGELOG.filter((r) => versions.includes(r.version));
   const count = releases.reduce((n, r) => n + r.changes.length, 0);

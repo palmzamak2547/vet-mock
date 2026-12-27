@@ -192,8 +192,11 @@ test('Home shows no count on the chip and no version on the foot link', () => {
 
 test('opening the note marks what it shows as seen, so leaving without the ✕ ends the chip too', () => {
   const home = readFileSync(new URL('../../src/views/HomeView.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  const reveal = home.slice(home.indexOf('const revealChangelogNote = () => {'), home.indexOf('const openChangelogNote'));
-  assert.match(reveal, /setSeenChangelog\(\(seen\) => markSeen\(seen, shown\)\)/, 'opening no longer marks the releases seen');
+  const reveal = home.slice(home.indexOf('const revealChangelogNote = () => {'), home.indexOf('const noteShown'));
+  // Marked by the note itself once it stands on the page: a note that could not download was read by nobody.
+  assert.ok(!/setSeenChangelog/.test(reveal), 'the tap marks the releases seen before the note is there');
+  assert.match(home, /const noteShown = \(\) => setSeenChangelog\(\(seen\) => markSeen\(seen, openedReleases\)\);/);
+  assert.match(home, /<UpdateNote versions=\{openedReleases\} opened=\{noteOpened\} onShown=\{noteShown\}/, 'opening no longer marks the releases seen');
   assert.match(reveal, /setOpenedReleases\(shown\)/, 'the note must keep the list it opened with');
   assert.ok(!/markUnseen/.test(home), 'reopening an old note makes it news again');
   // What a later visit then decides: nothing unseen, so no chip on any day.
