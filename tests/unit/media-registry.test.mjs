@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 import {
-  QUESTION_IMAGE_MAX_BYTES, SAME_BYTES_ALLOWED, buildRegistry, collectReferences, kindByFolder, lintMedia, nameLeak,
+  QUESTION_IMAGE_MAX_BYTES, SAME_BYTES_ALLOWED, TAKEN_DOWN, buildRegistry, collectReferences, kindByFolder, lintMedia, nameLeak,
   questionSizesText, registryText, slideSizesText, sourceFiles, sourcePictures, toWebp,
 } from '../../scripts/lib/media.mjs';
 import { QUESTION_MEDIA_SIZES } from '../../src/data/media-sizes.generated.js';
@@ -105,6 +105,15 @@ test('a picture a page names in its own source is recorded as that page\'s, not 
   const shot = (await build()).entries.find((e) => e.path === '/images/landing/shot.webp');
   assert.equal(shot.kind, 'page');
   assert.deepEqual(shot.usedBy, ['source:src/views/Landing.jsx']);
+});
+
+test('taken down: a picture removed for its owner\'s mark fails under any name', async () => {
+  const { sha256 } = (await build()).entries.find((e) => e.path === '/figures/questions/q1.webp');
+  assert.deepEqual(await lint({}, { takenDown: { [sha256.slice(0, 16)]: 'a preview with its watermark' } }), [
+    'taken down: /figures/questions/q1.webp is a preview with its watermark; find a picture that may be used, with its credit (docs/MEDIA.md)',
+  ]);
+  assert.deepEqual(await lint(), []);
+  for (const hash of Object.keys(TAKEN_DOWN)) assert.match(hash, /^[0-9a-f]{16}$/);
 });
 
 test('missing: a picture something shows that is not on disk fails, the explanation figure too', async () => {

@@ -10,6 +10,7 @@ import { RichText } from '@vetmock/lib/richtext.jsx';
 import { Icon } from './Icon.jsx';
 import { Link } from './Link.jsx';
 import { KindBadge } from './bits.jsx';
+import { StemFigure, WhyFigure } from './QuestionFigure.jsx';
 import { discussHref } from '../online/index.js';
 import { CARD_BY_ID, subjectName } from '../lib/bank.js';
 import { cleanExplain } from '../lib/explain.js';
@@ -114,11 +115,7 @@ export const Question = memo(function Question({ q, order, choice, revealed, onC
 
       <h2 id={stemId} className="q-stem" tabIndex={-1}><RichText text={q.q} /></h2>
 
-      {q.image && (
-        <figure className="q-fig">
-          <img src={q.image} alt={q.imageAlt || 'ภาพประกอบโจทย์'} loading="lazy" decoding="async" />
-        </figure>
-      )}
+      <StemFigure q={q} />
 
       <div className="opts" role="radiogroup" aria-labelledby={stemId} ref={groupRef} onKeyDown={onKeyDown}>
         {order.map((orig, row) => {
@@ -167,14 +164,7 @@ export const Question = memo(function Question({ q, order, choice, revealed, onC
             <div className="why-body">
               <span className="why-label">ทำไม</span>
               <p><Explain text={q.explain} /></p>
-              {q.explainImage && (
-                <figure className="q-fig">
-                  <img src={q.explainImage} alt={q.explainImageAlt || 'ภาพประกอบคำอธิบาย'} loading="lazy" decoding="async" />
-                  {(q.explainImageCaption || q.explainImageCredit) && (
-                    <figcaption>{q.explainImageCaption}{q.explainImageCredit && <span>{q.explainImageCredit}</span>}</figcaption>
-                  )}
-                </figure>
-              )}
+              <WhyFigure q={q} />
             </div>
           ) : (
             <p className="why-none">ข้อนี้ยังไม่มีคำอธิบาย</p>

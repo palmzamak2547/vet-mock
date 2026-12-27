@@ -367,7 +367,8 @@
 .q-of { color: var(--ink-3); }
 .q-stem { font: 500 clamp(17.5px, 1.4vw + 12px, 20px)/1.65 var(--sans); letter-spacing: -.003em; margin: 0 0 18px; overflow-wrap: anywhere; }
 .q-fig { margin: 0 0 18px; padding: 12px; border-radius: var(--r-md); background: #fbfaf7; box-shadow: inset 0 0 0 1px var(--line-2); }
-.q-fig img { margin: 0 auto; max-height: 360px; width: auto; object-fit: contain; }
+/* as wide as the picture is, the card allows and its height allows; known before the picture arrives */
+.q-fig img { margin: 0 auto; width: min(100%, calc(var(--w) * 1px), calc(var(--tall, 360px) * var(--w) / var(--h))); height: auto; overflow: hidden; }
 
 .opts { display: grid; gap: 10px; }
 .opt {
@@ -410,10 +411,10 @@
 .vmx-pow > i { position: absolute; opacity: 0; font-style: normal; }
 .why-label { display: block; margin-bottom: 6px; font: 600 13px/1.3 var(--sans); color: var(--verd-text); }
 .why-body p { font-size: 16px; line-height: 1.75; overflow-wrap: anywhere; }
-.why-body .q-fig { margin: 14px 0 0; }
-.why-body .q-fig img { max-height: 440px; }
+.why-body .q-fig { --tall: 440px; margin: 14px 0 0; }
 .q-fig figcaption { margin-top: 10px; font-size: 14px; line-height: 1.6; color: #4a4338; }
 .q-fig figcaption span { display: block; }
+.q-fig figcaption a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
 .why-none { color: var(--ink-3); font-size: 15px; }
 
 .prov { display: grid; gap: 10px; padding: 14px 4px 2px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.6; color: var(--ink-2); }

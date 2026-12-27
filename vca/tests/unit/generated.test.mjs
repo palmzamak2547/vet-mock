@@ -53,8 +53,10 @@ test('every served question can be asked and graded', () => {
       const key = `${q.subject}:${q.id}`;
       assert.ok(!keys.has(key), `${where}: twice in one domain`);
       keys.add(key);
-      for (const fig of [q.image, q.explainImage]) {
-        if (typeof fig === 'string' && fig.startsWith('/q/')) assert.ok(fs.existsSync(path.join(PUBLIC, fig)), `${where}: missing figure ${fig}`);
+      for (const [fig, size] of [[q.image, q.imageSize], [q.explainImage, q.explainImageSize]]) {
+        if (typeof fig !== 'string' || !fig.startsWith('/q/')) continue;
+        assert.ok(fs.existsSync(path.join(PUBLIC, fig)), `${where}: missing figure ${fig}`);
+        assert.ok(size?.length === 2 && size.every((n) => n > 0), `${where}: ${fig} has no size, so the options jump when it arrives`);
       }
     }
   }

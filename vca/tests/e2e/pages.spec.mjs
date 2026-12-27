@@ -224,3 +224,40 @@ test('with no date chosen, the plan uses the announced round and offers a smalle
   await page.getByText('ทุกที่มา', { exact: true }).click();
   expect(await pool()).toBeGreaterThan(reduced);
 });
+
+test('a picture from a paper names who made it, with its page a finger tall', async ({ page }) => {
+  await page.goto('/d/small-animal/694269');
+  const credit = page.locator('.q-fig figcaption a');
+  await expect(credit).toContainText('CC BY');
+  await expect(credit).toHaveAttribute('href', /^https:\/\/doi\.org\//);
+  expect((await credit.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect(await overflow(page)).toBe(0);
+});
+
+test('the picture of an explanation shows with the answer, on the page of a question and in the bank', async ({ page }) => {
+  await page.goto('/d/swine/693097');
+  await expect(page.locator('.q-fig')).toHaveCount(1);
+  await page.getByRole('button', { name: 'ดูเฉลย' }).click();
+  await expect(page.locator('.q-fig')).toHaveCount(2);
+  await expect(page.locator('.q-fig figcaption').last()).toContainText('ผนังถุงลมหนาตัว');
+  await page.goto('/bank?q=693097');
+  await expect(page.locator('.bk')).toHaveCount(1);
+  await page.getByRole('button', { name: 'ดูเฉลยและคำอธิบาย' }).click();
+  await expect(page.locator('.bk .q-fig')).toHaveCount(2);
+});
+
+for (const at of ['swine/694645', 'small-animal/694460']) {
+  test(`${at}: the options stand still when the picture of the question arrives`, async ({ page }) => {
+    let arrive;
+    const held = new Promise((done) => { arrive = done; });
+    await page.route('**/q/*', async (route) => { await held; await route.continue(); });
+    await page.goto(`/d/${at}`);
+    const options = page.locator('.peek-opts');
+    await expect(options).toBeVisible();
+    const under = () => page.evaluate(() => Math.round(document.querySelector('.peek-opts').getBoundingClientRect().top - document.querySelector('.q-fig').getBoundingClientRect().top));
+    const before = await under();
+    arrive();
+    await expect.poll(() => page.locator('.q-fig img').first().evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+    expect(await under()).toBe(before);
+  });
+}

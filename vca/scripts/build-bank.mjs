@@ -91,6 +91,13 @@ function writeIfChanged(file, bytes) {
   if (fs.existsSync(file) && Buffer.compare(fs.readFileSync(file), Buffer.from(bytes)) === 0) return;
   fs.writeFileSync(file, bytes);
 }
+const SIZES = new Map(JSON.parse(fs.readFileSync(path.join(REPO, 'src/data/media-registry.generated.json'), 'utf8')).media.map((m) => [m.path, [m.width, m.height]]));
+/** A picture's pixels, so the page keeps its place while the picture loads. */
+function sizeOf(src) {
+  if (typeof src !== 'string' || !src.startsWith('/')) return undefined;
+  if (!SIZES.has(src)) throw new Error(`figure ${src} is not in the media registry: npm run regen:media`);
+  return SIZES.get(src);
+}
 const figures = new Map();
 function figure(src) {
   if (typeof src !== 'string' || !src) return undefined;
@@ -178,8 +185,11 @@ function record(q) {
     origin: q.examOrigin && !String(q.examOrigin).includes('อิงแนวข้อสอบ') ? String(q.examOrigin) : undefined,
     verified: typeof q.verified === 'string' && q.verified.trim() && q.verified.trim() !== 'อิงแนวข้อสอบ' ? scrub(q.verified) || undefined : undefined,
     refs: undefined, image: figure(q.image || q.imagePath), imageAlt: q.imageAlt || undefined,
-    explainImage: figure(q.explainImage), explainImageAlt: q.explainImageAlt || undefined,
+    imageSize: sizeOf(q.image || q.imagePath), imageCaption: q.imageCaption || undefined,
+    imageCredit: q.imageCredit || undefined, imageCreditUrl: (q.imageCredit && q.imageSourceUrl) || undefined,
+    explainImage: figure(q.explainImage), explainImageSize: sizeOf(q.explainImage), explainImageAlt: q.explainImageAlt || undefined,
     explainImageCaption: q.explainImageCaption || undefined, explainImageCredit: q.explainImageCredit || undefined,
+    explainImageCreditUrl: (q.explainImageCredit && q.explainImageSourceUrl) || undefined,
     noShuffle: q.noShuffle === true ? true : undefined,
   };
   const refs = refsOf(q);

@@ -479,6 +479,31 @@
       "permanent": false
     },
     {
+      "source": "/images/vca-2569/p3-097-lung.jpg",
+      "destination": "/figures/questions/q693097.webp",
+      "permanent": false
+    },
+    {
+      "source": "/images/vca-super/dogcat-p17-134.jpg",
+      "destination": "/figures/questions/q694269.webp",
+      "permanent": false
+    },
+    {
+      "source": "/images/vca-super/dogcat-p39-33.jpg",
+      "destination": "/figures/questions/q694460.webp",
+      "permanent": false
+    },
+    {
+      "source": "/images/vca-super/swine-p02-107.jpg",
+      "destination": "/figures/questions/q694587.webp",
+      "permanent": false
+    },
+    {
+      "source": "/images/vca-super/swine-p11-51.jpg",
+      "destination": "/figures/questions/q694645.webp",
+      "permanent": false
+    },
+    {
       "source": "/:path(.*)",
       "has": [
         {

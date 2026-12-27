@@ -11,6 +11,8 @@ const OFFICIAL_SOURCE_HOSTS = [
   /(^|\.)doi\.org$/i,
   /(^|\.)woah\.org$/i,
   /(^|\.)fao\.org$/i,
+  /^commons\.wikimedia\.org$/i,
+  /^simtk\.org$/i,
 ];
 
 function safeOfficialSourceUrl(value) {
