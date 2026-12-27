@@ -557,7 +557,7 @@ export default function OfflineGame({ onClose }) {
           width: '100%',
           maxWidth: CANVAS_W,
           display: 'flex',
-          justifyContent: 'space-between',
+          justifyContent: 'space-between', flexWrap: 'wrap', gap: '0 12px',
           alignItems: 'center',
           fontSize: 14,
           color: 'var(--clr-ink-soft, #7a6f5e)',

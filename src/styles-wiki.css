@@ -91,7 +91,7 @@
 .vw-year small { font-family: var(--vw-label); font-size: 14px; font-weight: 500; color: var(--clr-ink-soft); }
 /* Subjects with notes and no checked articles yet: rows that open the notes reader. */
 .vw-notes-only { margin-top: 8px; }
-.vw-notes-only .vw-year { line-height: 1.2; letter-spacing: 0; }
+.vw-notes-only .vw-year { line-height: 1.4; letter-spacing: 0; }
 .vw-notes-only-lede { margin: 0 0 8px; font-family: var(--vw-label); font-size: 15px; line-height: 1.6; color: var(--clr-ink-soft); }
 .vw-notes-only-list { list-style: none; margin: 0; padding: 0; }
 .vw-notes-only-row { cursor: pointer; }

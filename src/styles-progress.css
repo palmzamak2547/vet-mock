@@ -88,6 +88,14 @@
   .vmx-prog-pct { font-size: 26px; }
   .vmx-prog-drills .vmx-course-mark { width: 56px; height: 56px; }
 }
+/* The browser's text at 150% on a phone: the facts stood one letter to a line beside the ring. */
+@media (max-width: 299px) {
+  .vmx-prog-now { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .vmx-prog-facts { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+  .vmx-prog-facts li { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; text-align: center; }
+  .vmx-prog-go { width: 100%; }
+  .vmx-prog-drills button { padding-inline: 0; }
+}
 @media (min-width: 900px) {
   .vmx-prog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .vmx-prog-now, .vmx-prog-week { align-self: stretch; align-content: center; }

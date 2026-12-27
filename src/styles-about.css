@@ -34,7 +34,7 @@
 /* A phone cannot scan its own screen. */
 @media (pointer: coarse) { .vmx-about-qr { display: none; } }
 
-.vmx-about-thanks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-3) var(--space-5); }
+.vmx-about-thanks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: var(--space-3) var(--space-5); }
 .vmx-about-thanks li { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .vmx-about-thanks li > span:last-child { min-width: 0; display: grid; font-size: var(--text-sm); line-height: 1.55; color: var(--clr-ink-soft); overflow-wrap: anywhere; }
 .vmx-about-thanks strong { color: var(--clr-ink); font-weight: 600; }
@@ -46,6 +46,10 @@
   .vmx-about-screens { margin-inline: 0; padding-inline: 0; justify-content: space-between; }
   .vmx-about-screens > li { flex: 1 1 0; max-width: 220px; }
   .vmx-about-places { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 299px) {
+  .vmx-about-counts { grid-template-columns: minmax(0, 1fr); }
+  .vmx-about-counts > div { flex-direction: row-reverse; align-items: baseline; gap: var(--space-3); }
 }
 @media (max-width: 339px) {
   .vmx-about-places { grid-template-columns: repeat(3, minmax(0, 1fr)); }
