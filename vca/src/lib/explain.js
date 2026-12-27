@@ -11,6 +11,7 @@
 //
 // Nothing here uses a look-behind: this file ships to phones (see emoji.js).
 
+import { reasonParts } from '@vetmock/lib/reason-lines.js';
 import { EMOJI_SOURCE } from './emoji.js';
 
 const PICTURE = `(?:${EMOJI_SOURCE})`;
@@ -83,4 +84,43 @@ export function cleanExplain(text) {
   }
   flush(false);
   return blocks;
+}
+
+const LIST_LINE = /^\s*[—–•*-]\s+(\S.*)$/;
+
+/**
+ * The reasons in a text block, option by option: `— "Swine influenza" = ไข้และไอเฉียบพลัน`. Two or more
+ * such lines in a row become rows of a name and a why; a list with one line that is not so stays text.
+ *
+ * @param {string} text a text block of cleanExplain
+ * @returns {({ kind: 'text', text: string } | { kind: 'rows', rows: { name: string, reason: string }[] })[]}
+ */
+export function explainRows(text) {
+  const out = [];
+  let run = [];
+  let list = [];
+  const flushText = () => {
+    const body = run.join('\n');
+    run = [];
+    if (body.trim()) out.push({ kind: 'text', text: body });
+  };
+  const flushList = () => {
+    const rows = list.map((line) => reasonParts(LIST_LINE.exec(line)[1]));
+    if (rows.length > 1 && rows.every(Boolean)) {
+      flushText();
+      out.push({ kind: 'rows', rows: rows.map(({ name, reason }) => ({ name, reason })) });
+    } else run.push(...list);
+    list = [];
+  };
+  for (const line of text.split('\n')) {
+    if (LIST_LINE.test(line)) { list.push(line); continue; }
+    flushList();
+    run.push(line);
+  }
+  flushList();
+  flushText();
+  // The rows have room of their own above and below: a line break beside them would be an empty line.
+  return out.map((part, i) => (part.kind === 'text' && out.length > 1
+    ? { ...part, text: (i + 1 < out.length ? part.text.replace(/\s+$/, '') : part.text).replace(i ? /^\s+/ : /^$/, '') }
+    : part));
 }

@@ -64,7 +64,7 @@ export function QuestionPeek({ no, domain, twin = false, missing = null }) {
           </li>
         ))}
       </ol>
-      {open && q.explain && <p className="peek-why"><Explain text={q.explain} /></p>}
+      {open && q.explain && <div className="peek-why"><Explain text={q.explain} /></div>}
       {open && <WhyFigure q={q} />}
       <div className="peek-go">
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen((v) => !v)} aria-expanded={open}>{open ? 'ซ่อนเฉลย' : 'ดูเฉลย'}</button>

@@ -7,13 +7,14 @@
 
 import { memo, useRef } from 'react';
 import { RichText } from '@vetmock/lib/richtext.jsx';
+import { namesOption, rowsClass } from '@vetmock/lib/reason-lines.js';
 import { Icon } from './Icon.jsx';
 import { Link } from './Link.jsx';
 import { KindBadge } from './bits.jsx';
 import { StemFigure, WhyFigure } from './QuestionFigure.jsx';
 import { discussHref } from '../online/index.js';
 import { CARD_BY_ID, subjectName } from '../lib/bank.js';
-import { cleanExplain } from '../lib/explain.js';
+import { cleanExplain, explainRows } from '../lib/explain.js';
 import { LETTERS, plateNo } from '../lib/format.js';
 
 const DRIVE = /(?:drive|docs)\.google\.com/;
@@ -21,12 +22,30 @@ const DRIVE = /(?:drive|docs)\.google\.com/;
 /**
  * An explanation as every page draws it: the bank's emoji bullets dropped, and its heading over
  * the other options ("ทำไมข้ออื่นผิด") drawn as a small label, like the one that heads the box.
- * Goes inside the <p> that holds the explanation.
+ * The reasons option by option stand as rows, a name and a why; `picked` is the option the student chose.
  */
-export function Explain({ text, highlight }) {
-  return cleanExplain(text).map((block, i) => (block.kind === 'label'
+export function Explain({ text, highlight, picked }) {
+  return cleanExplain(text).flatMap((block, i) => (block.kind === 'label'
     ? <span key={i} className="why-label"><RichText text={block.text} highlight={highlight} /></span>
-    : <RichText key={i} text={block.text} highlight={highlight} />));
+    : explainRows(block.text).map((part, j) => (part.kind === 'rows'
+      ? <Reasons key={`${i}-${j}`} rows={part.rows} highlight={highlight} picked={picked} />
+      : <RichText key={`${i}-${j}`} text={part.text} highlight={highlight} />))));
+}
+
+function Reasons({ rows, highlight, picked }) {
+  return (
+    <dl className={`why-rows${rowsClass(rows)}`}>
+      {rows.map(({ name, reason }, i) => {
+        const mine = namesOption(name, picked);
+        return (
+          <div key={i} className={mine ? 'is-mine' : undefined}>
+            <dt><RichText text={name} highlight={highlight} />{mine && <span className="why-mine">คุณเลือก</span>}</dt>
+            <dd><RichText text={reason} highlight={highlight} /></dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
 }
 
 /** Provenance text with its links: public pages stay links, the collection's Drive copies do not. */
@@ -163,7 +182,7 @@ export const Question = memo(function Question({ q, order, choice, revealed, onC
           {q.explain ? (
             <div className="why-body">
               <span className="why-label">ทำไม</span>
-              <p><Explain text={q.explain} /></p>
+              <div className="why-text"><Explain text={q.explain} picked={right ? undefined : q.options[choice]} /></div>
               <WhyFigure q={q} />
             </div>
           ) : (

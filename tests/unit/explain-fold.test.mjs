@@ -106,7 +106,8 @@ test('a correct answer folds only that section; a miss reads it open', () => {
     folded += 1;
     const wrong = panel(q, (q.answer + 1) % q.options.length);
     assert.equal(fr.findAll(wrong, (n) => n.type === 'details').length, 0, `${id} a miss keeps it open`);
-    assert.ok(squash(fr.textOf(wrong)).includes(squash(f.body).slice(0, 30)), `${id} a miss shows the section`);
+    // The row of the option picked says so; the words of the explanation around it are whole.
+    assert.ok(squash(fr.textOf(wrong)).replace('คุณเลือก', '').includes(squash(f.body).slice(0, 30)), `${id} a miss shows the section`);
     assert.ok(squash(fr.textOf(wrong)).includes('เฉลย'), `${id} a miss shows the key`);
   }
   assert.ok(folded > 2000, `checked ${folded}`);

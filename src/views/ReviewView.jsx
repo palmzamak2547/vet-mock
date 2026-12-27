@@ -488,7 +488,7 @@ export default function ReviewView({ questions: bankQuestions, answers, bookmark
             {q.explain && q.type !== 'match' && (
               <div className={`vmx-review-explain${voice.readingId === `${readPrefix}${rowKey}:explain` ? ' is-reading' : ''}`}>
                 <div className="vmx-read-head"><span className="k">เหตุผล:</span><ListenButton what="explain" on={voice.readingId === `${readPrefix}${rowKey}:explain`} onClick={() => voice.speak(readJob(q, rowKey, 'explain'))} onPointerDown={voice.preload} /></div>
-                <div className="vmx-read-text"><RichBlocks text={q.explain} /></div>
+                <div className="vmx-read-text"><RichBlocks text={q.explain} why picked={q.type === 'mcq' && !correct ? q.options?.[userAns] : undefined} /></div>
               </div>
             )}
             {safeImageUrl(q.explainImage) && (
