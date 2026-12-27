@@ -28,3 +28,15 @@
 .vmx-group-key { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface); color: var(--clr-ink-soft); font: inherit; font-size: 14px; cursor: pointer; }
 .vmx-group-key b { color: var(--clr-gold-text); font-size: 17px; }
 .vmx-group-key.is-done { border-color: var(--clr-sage-text); color: var(--clr-sage-text); }
+
+/* The student's groups, a row each: the whole row opens the group. */
+.vmx-group-list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); box-shadow: var(--shadow-sm); overflow: hidden; }
+.vmx-group-list > li + li { border-top: 1px solid var(--clr-border); }
+.vmx-group-line { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 68px; padding: var(--space-2) var(--space-4); border: 0; background: none; color: var(--clr-ink); font: inherit; text-align: start; cursor: pointer; }
+.vmx-group-line:hover { background: color-mix(in srgb, var(--clr-sage) 8%, transparent); }
+.vmx-group-line:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: -3px; }
+.vmx-group-line-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--clr-sage-text); background: color-mix(in srgb, var(--clr-sage) 13%, transparent); }
+.vmx-group-line-copy { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
+.vmx-group-line-copy strong { font-size: var(--text-md); font-weight: 600; line-height: 1.5; }
+.vmx-group-line-copy small { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); font-size: var(--text-sm); line-height: 1.6; color: var(--clr-ink-soft); }
+.vmx-group-line-copy b { color: var(--clr-gold-text); }

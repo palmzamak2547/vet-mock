@@ -7,6 +7,8 @@ import { alertDialog } from '../lib/dialog.js';
 import StatePanel from '../components/StatePanel.jsx';
 import { EMPTY_ART } from '../data/art.js';
 import Caution from '../components/Caution.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
+import '../styles-board.css';
 
 export default function GroupsView({ user, profile, goHome, setActiveGroup, setView }) {
   const [groups, setGroups] = useState([]);
@@ -170,27 +172,20 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
       ) : shownGroups.length === 0 ? (
         <StatePanel art={EMPTY_ART.groups} title="ยังไม่มีกลุ่ม" body="สร้างกลุ่มใหม่ หรือเข้าร่วมด้วยรหัสกลุ่มเพื่อเริ่มติวกับเพื่อน" />
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <ul className="vmx-group-list">
           {shownGroups.map((g) => (
-            <div key={g.id} className="vmx-dash-card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  className="vmx-pressable-card"
-                  onClick={() => openGroup(g)}
-                  style={{ flex: '1 1 220px', padding: 0 }}
-                  aria-label={`เปิดกลุ่ม ${g.name} รหัส ${g.code}`}
-                >
-                  <h3 translate="no" style={{ margin: 0 }}>{g.name}</h3>
-                  <div style={{ fontFamily: 'var(--vmx-sans)', fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 4 }}>
-                    รหัส: <strong style={{ color: 'var(--clr-gold-text)' }}>{g.code}</strong>, {g.role === 'admin' ? 'ผู้ดูแล' : 'สมาชิก'}
-                  </div>
-                </button>
-                <button className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={() => openGroup(g)}>เปิด</button>
-              </div>
-            </div>
+            <li key={g.id}>
+              <button type="button" className="vmx-group-line" onClick={() => openGroup(g)} aria-label={`เปิดกลุ่ม ${g.name} รหัส ${g.code}`}>
+                <span className="vmx-group-line-icon" aria-hidden="true"><NavIcon name="users" size={20} /></span>
+                <span className="vmx-group-line-copy">
+                  <strong translate="no">{g.name}</strong>
+                  <small><b translate="no" style={{ fontFamily: 'var(--vmx-mono)' }}>{g.code}</b> <span>{g.role === 'admin' ? 'ผู้ดูแล' : 'สมาชิก'}</span></small>
+                </span>
+                <Way />
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </>
   );

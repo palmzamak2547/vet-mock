@@ -97,7 +97,7 @@ Strong: flat buttons (`.vmx-btn*`), `BackBar`, `ViewFallback` skeleton,
 remote loading/empty/error views reuse `StatePanel`. **Debt** (Phase 1-3): legacy
 views still contain thousands of inline `style={{}}` declarations; shared shell
 and core study views migrate to named classes first. Eight duplicate card families → one `.vmx-card`
-base; remaining press interactions → `.vmx-pressable-card`; long-list skeleton
+base; a row that opens something is one button (`.vmx-acct-line`, `.vmx-group-line`), never a card with a button in it; long-list skeleton
 patterns can still converge further.
 
 ## Rules

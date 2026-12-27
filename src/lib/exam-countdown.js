@@ -69,7 +69,8 @@ export function examWindow(exams, now = new Date()) {
   // Inside the window the strip starts at the first paper, so the days
   // already sat show as done; before it, it starts today.
   const inWindow = calendarDaysBetween(first, today) >= 0;
-  const start = inWindow ? first : today;
+  // While the exams are further off than a strip can hold it shows their own days, so a student sees which day has what.
+  const start = !inWindow && calendarDaysBetween(today, last) <= STRIP_MAX_DAYS ? today : first;
   const span = calendarDaysBetween(start, last);
 
   const cells = [];

@@ -23,7 +23,7 @@ import { LATEST_CHANGELOG, RECENT_CHANGELOG, SCOPE_LABELS } from '../data/latest
 import { loadSeen, markSeen, saveSeen, unseenReleases, isNews, chipDue, loadChipDay, saveChipDay, localDay } from '../lib/changelog-seen.js';
 import { useLocalStorage } from '../hooks/useStorage.js';
 import { seasonalMochiKey } from '../lib/seasonal-mochi.js';
-import { SEASONAL_MOCHI } from '../data/art.js';
+import { EMPTY_ART, SEASONAL_MOCHI } from '../data/art.js';
 import { useBuddy } from '../hooks/useBuddy.js';
 import { homeCompanion } from '../lib/buddy.js';
 import { pickTodaysQ, readTodaysQStatus, dailyQStreak, fetchTodaysClassPulse, todayKey } from '../lib/daily-q.js';
@@ -1039,15 +1039,6 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
             className="vmx-icon-close"
             aria-label="ปิดข้อความต้อนรับ"
             onClick={() => setWelcomeDismissed(true)}
-            style={{
-              appearance: 'none',
-              border: 'none',
-              margin: 0,
-              padding: 0,
-              background: 'transparent',
-              cursor: 'pointer',
-              color: 'var(--clr-ink-soft)',
-            }}
             title="ข้าม"
           >
             <NavIcon name="close" size={16} />
@@ -1091,7 +1082,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
           tabIndex={-1}
           role="region"
           aria-label="อัปเดตล่าสุด"
-          className={`vmx-changelog-notice${forceChangelogOpen ? ' is-forced' : ''}`}
+          className="vmx-changelog-notice is-forced"
           style={{ position: 'relative' }}
         >
           {/* One block per unseen release, newest first; the first carries
@@ -1122,15 +1113,6 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
                     }}
                     aria-label="ปิดประกาศ"
                     title="ปิดประกาศ"
-                    style={{
-                      appearance: 'none',
-                      padding: 0,
-                      cursor: 'pointer',
-                      color: 'var(--clr-ink-soft)',
-                      background: 'var(--clr-bg)',
-                      border: '1px solid var(--clr-border)',
-                      flexShrink: 0,
-                    }}
                   >
                     <NavIcon name="close" size={16} />
                   </button>
@@ -1210,7 +1192,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
                   onOpenSchedule={() => setView('schedule')}
                 />
               ) : (
-                <WeekGlance streakData={streakData} history={history} days={weekDots} onOpen={() => setView('dashboard')} />
+                <WeekGlance streakData={streakData} history={history} days={weekDots} art={EMPTY_ART.race} onOpen={() => setView('dashboard')} />
               )}
             </div>
             <div className="vmx-command-bridge-divider" aria-hidden="true" />

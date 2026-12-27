@@ -75,12 +75,15 @@ test('mid-week, mid-paper: four sat, the running paper is next, sat days read as
   assert.equal(w.cells[2].today, true);
 });
 
-test('the morning after: rolls to the final on its own, and the gap is too long for a strip', () => {
+test('the morning after: rolls to the final on its own, and the strip shows the days of the exams, not the two months before', () => {
   const w = examWindow(y5(), bangkok('2026-09-26T09:00'));
   assert.equal(w.term, 'final');
   assert.equal(w.first, '2026-11-23');
   assert.ok(w.daysToNext > STRIP_MAX_DAYS);
-  assert.deepEqual(w.cells, []);
+  assert.equal(w.cells[0].date, w.first);
+  assert.equal(w.cells.at(-1).date, w.last);
+  assert.equal(w.cells.reduce((n, c) => n + c.exams.length, 0), w.papers.length);
+  assert.ok(w.cells.every((c) => !c.today && !c.done));
 });
 
 test('nothing ahead: null, so the component renders nothing', () => {
