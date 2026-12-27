@@ -75,7 +75,7 @@ export default function MochiView({ goHome, onOpenFocus, onOpenGame }) {
     <MotionSettings />
     <section id="buddy" className="vmx-squad-showcase vmx-buddy-section" aria-labelledby="vmx-buddy-title">
       <h2 id="vmx-buddy-title" className="vmx-buddy-title">ผองเพื่อนประจำคลินิก</h2>
-      <p className="vmx-buddy-lede">เลือกคู่หูไว้หนึ่งตัว แล้วคู่หูจะอ่านไปด้วยกันตอนจับเวลาโฟกัส และฉลองเมื่อคุณโฟกัสครบเวลา</p>
+      <p className="vmx-buddy-lede">เลือกหนึ่งตัวไว้อ่านด้วยกันตอนจับเวลาโฟกัส</p>
       <BuddySelector selectedId={buddy.id} label="เลือกคู่หู" />
       <div className="vmx-buddy-spotlight">
         <div className="vmx-buddy-spotlight-head">

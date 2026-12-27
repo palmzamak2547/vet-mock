@@ -66,7 +66,6 @@ export default function MotionSettings() {
           <input ref={volume} type="range" min="0" max="100" step="5" defaultValue={sound.volume * 100} />
         </label>}
       </div>
-      <p>เอฟเฟกต์ฉลองใช้เมื่อทำชุดฝึกสำเร็จ ส่วนโหมดสอบจะเก็บเฉลยไว้จนส่งคำตอบ แถบเปอร์เซ็นต์ใช้กับงานที่วัดความคืบหน้าได้เท่านั้น</p>
       {systemReduced && <p>อุปกรณ์เปิดการลดการเคลื่อนไหวอยู่ ทุกกิจกรรมจึงแสดงเป็นภาพนิ่ง</p>}
       <p className="vmx-motion-notice" role="status">{notice}</p>
     </div>

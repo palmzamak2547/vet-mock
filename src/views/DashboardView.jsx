@@ -580,31 +580,35 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
 
       <details className="vmx-dash-card vmx-prog-backup" open={backupOpen} onToggle={(ev) => { if (ev.currentTarget.open !== backupOpen) setBackupOpen(ev.currentTarget.open); }}>
         <summary><NavIcon name="save" size={22} /><h2>สำรองและย้ายข้อมูล</h2><span className="vmx-turn" aria-hidden="true" /></summary>
-        <p>
-          ข้อมูลหลักรวมข้อที่บันทึก ประวัติ โน้ต การ์ดทบทวน และ checklist ส่วนประวัติรายละเอียดและเครื่องมือในเครื่องมีไฟล์สำรองแยก ก่อนนำเข้าระบบจะตรวจและสรุปรายการให้ยืนยัน
-        </p>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={exportData}>ส่งออกไฟล์สำรอง</button>
-          <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" disabled={archiveBusy} onClick={exportDetails}>{archiveBusy ? 'กำลังอ่านประวัติ…' : 'สำรองประวัติแบบละเอียด'}</button>
-          <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={exportExtras}>สำรองเครื่องมือในเครื่อง</button>
-          {ownerId && recoveryArchive && <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => {
-            try { downloadJSON({ ...recoveryArchive.local, syncRecovery: recoveryArchive }, `vetmock-sync-recovery-${fileStamp()}.json`); }
-            catch (error) { alertDialog(thaiError(error, 'ดาวน์โหลดสำเนากู้คืนไม่สำเร็จ กรุณาลองอีกครั้ง')); }
-          }}>ดาวน์โหลดสำเนาก่อนเลือกข้อมูลซิงก์</button>}
-          {/* A real button: a label around a display:none input is not in the
-              tab order, so the keyboard could never restore a backup. */}
-          <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => importInputRef.current?.click()}>
-            นำเข้าไฟล์สำรอง
-          </button>
-          <input ref={importInputRef} type="file" accept=".json" onChange={importData} style={{ display: 'none' }} />
-        </div>
+        <ul className="vmx-prog-rows">
+          {[
+            ['save', 'ส่งออกไฟล์สำรอง', 'ประวัติ ข้อที่บันทึก โน้ต การ์ดทบทวน รายการอ่าน', exportData],
+            ['progress', archiveBusy ? 'กำลังอ่านประวัติ…' : 'สำรองประวัติแบบละเอียด', 'ทุกคำตอบในเครื่องนี้ ทีละครั้ง', exportDetails, archiveBusy],
+            ['tools', 'สำรองเครื่องมือในเครื่อง', 'โน้ตวิดีโอ คลิปที่เพิ่มเอง กระดานทบทวน การ์ดที่ทำเอง ชุดปิดภาพ', exportExtras],
+            // A real button: a label around a display:none input is not in the tab order, so the keyboard could never
+            // restore a backup.
+            ['files', 'นำเข้าไฟล์สำรอง', 'เห็นรายการก่อนยืนยัน', () => importInputRef.current?.click()],
+          ].map(([icon, name, holds, onClick, busy = false]) => (
+            <li key={icon}>
+              <button type="button" disabled={busy} onClick={onClick}>
+                <NavIcon name={icon} size={22} />
+                <span className="vmx-prog-row"><span className="vmx-prog-name">{name}</span><span className="vmx-prog-said">{holds}</span></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <input ref={importInputRef} type="file" accept=".json" onChange={importData} style={{ display: 'none' }} />
+        {ownerId && recoveryArchive && <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => {
+          try { downloadJSON({ ...recoveryArchive.local, syncRecovery: recoveryArchive }, `vetmock-sync-recovery-${fileStamp()}.json`); }
+          catch (error) { alertDialog(thaiError(error, 'ดาวน์โหลดสำเนากู้คืนไม่สำเร็จ กรุณาลองอีกครั้ง')); }
+        }}>ดาวน์โหลดสำเนาก่อนเลือกข้อมูลซิงก์</button>}
         {eventArchiveParts.length > 0 && <div style={{ marginTop: 12 }}>
           <p>ข้อมูลมีหลายรายการ แยกไฟล์เพื่อให้นำเข้ากลับได้ กรุณาเก็บทุกส่วน</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{eventArchiveParts.map((part, index) => (
             <button key={index} type="button" className="vmx-btn vmx-btn-ghost" onClick={() => downloadJSON(part, `vetmock-study-events-part-${index + 1}.json`)}>ส่วน {index + 1}, {part.events.length} รายการ</button>
           ))}</div>
         </div>}
-        <p>เครื่องมือในเครื่องรวมโน้ตวิดีโอ Pinboard Flashcard/Cloze และชุดปิดภาพ รอยเขียน PDF ส่งออกพร้อมไฟล์ได้จากหน้าอ่าน PDF</p>
+        <p>รอยเขียนบน PDF ส่งออกได้จากหน้าอ่าน PDF</p>
         <button type="button" className="vmx-prog-clear" onClick={async () => {
           if (await confirmDialog({
             title: 'ล้างความคืบหน้าหลัก?',
