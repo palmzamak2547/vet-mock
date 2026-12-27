@@ -9,7 +9,7 @@
 // OWNER: integrator.
 import { test, expect } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
-import { seenEntrance, recordRequests, storedDesign } from './research-runtime-helpers.mjs';
+import { arrived, seenEntrance, recordRequests, storedDesign } from './research-runtime-helpers.mjs';
 import ws from '../../src/i18n/workspace.js';
 import landing from '../../src/i18n/landing.js';
 import entrance from '../../src/i18n/entrance.js';
@@ -252,6 +252,7 @@ test('the student journey: import, clean, analyse with the farm guardrail, repor
   await page.getByRole('dialog').getByRole('button', { name: W['ws.projects.importConfirm'] }).click();
   await expect(page).toHaveURL(/\/app\/p\/[0-9a-f-]{36}/);
   expect(new URL(page.url()).pathname.startsWith(projectPath)).toBe(false);
+  await arrived(page);
   await page.goto('/app');
   await expect(page.locator('.rs-projcard')).toHaveCount(2);
 

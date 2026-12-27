@@ -421,11 +421,15 @@
   .rs-table--form > tbody > tr { padding: 12px 14px; border-bottom: 1px solid var(--rs-line); }
   .rs-table--form > tbody > tr:last-child { border-bottom: 0; }
   .rs-table--form > tbody > tr > :is(th, td) { display: block; min-width: 0; padding: 5px 0; border: 0; }
-  .rs-table--form > tbody > tr > td[data-label] { display: grid; grid-template-columns: 6.75rem minmax(0, 1fr); gap: 4px 10px; align-items: center; }
+  .rs-table--form > tbody > tr > td[data-label] { display: grid; grid-template-columns: 5.75rem minmax(0, 1fr); gap: 4px 10px; align-items: center; }
   .rs-table--form > tbody > tr > td[data-empty] { display: none; }
   .rs-table--form > tbody > tr > th .rs-chip { margin-top: 4px; }
   .rs-table--form > tbody > tr > td[data-label]::before { content: attr(data-label); font-size: 14px; color: var(--rs-ink-soft); }
   .rs-table--form > tbody > tr > td > :is(.rs-input, .rs-select) { width: 100%; min-width: 0; }
+}
+/* Under 360 px a select beside its label cut the longer names ("เวลาที่สัตว์อยู่ในการศึกษา"): the label stands over it. */
+@media (max-width: 359.98px) {
+  .rs-table--form > tbody > tr > td[data-label] { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---------- data grid ---------- */

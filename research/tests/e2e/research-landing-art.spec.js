@@ -18,11 +18,10 @@ for (const lang of ['th', 'en']) {
     const panels = await page.$$eval('.rs-story-stack > .rs-l-panel', (ps) => ps.map((p) => ({ k: p.dataset.rs, over: p.scrollHeight - p.clientHeight })));
     for (const p of panels) expect(p.over, `${p.k} cuts ${p.over} px of its content`).toBeLessThanOrEqual(1);
     const ask = await page.$eval('[data-rs="p1"]', (p) => {
-      const a = p.querySelector('.rs-l-ask');
-      return { bottom: a.offsetTop + a.offsetHeight, box: p.clientHeight, yes: Boolean(a.querySelector('.rs-l-ask-yes')) };
+      const yes = p.querySelector('.rs-l-ask .rs-l-ask-yes');
+      return yes ? p.clientHeight - (yes.offsetTop + yes.offsetHeight) : null;
     });
-    expect(ask.yes).toBe(true);
-    expect(ask.bottom, 'the farm question and its answers sit inside the codebook panel').toBeLessThanOrEqual(ask.box);
+    expect(ask, 'the answer to the farm question stands clear of the foot of the codebook panel').toBeGreaterThanOrEqual(8);
   });
 }
 
@@ -95,7 +94,9 @@ test('codebook: whole type, role and level labels, a sideways-scroll cue, and th
     });
     expect(clash, 'the import message covers').toEqual([]);
   }
-  await expect(page.locator('.rs-tablescroll')).toHaveAttribute('data-more-right', 'true');
+  // A phone gets each variable as a block of labelled fields instead: nothing is off the side, so nothing cues it.
+  const wide = vw > 640;
+  await expect(page.locator('.rs-tablescroll')).toHaveAttribute('data-more-right', String(wide));
 
   // Every type, role and level select is wide enough for the longest name it can show, in Thai and in
   // English (the English type names are the long ones).
@@ -119,6 +120,15 @@ test('codebook: whole type, role and level labels, a sideways-scroll cue, and th
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   expect(await tooNarrow(), 'selects too narrow for their English labels').toEqual([]);
 
+  if (!wide) {
+    await page.setViewportSize({ width: 320, height: 640 });
+    expect(await tooNarrow(), 'selects too narrow at 320 px, in English').toEqual([]);
+    await page.getByRole('button', { name: 'ไทย', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'th');
+    expect(await tooNarrow(), 'selects too narrow at 320 px, in Thai').toEqual([]);
+    expect(await page.locator('.rs-tablewrap').evaluate((el) => el.scrollWidth - el.clientWidth), 'the fields fit the phone').toBeLessThanOrEqual(1);
+    return;
+  }
   // Scrolled to the end, the right-hand cue goes and the left one comes.
   await page.locator('.rs-tablewrap').evaluate((el) => { el.scrollLeft = el.scrollWidth; });
   await expect(page.locator('.rs-tablescroll')).toHaveAttribute('data-more-right', 'false');

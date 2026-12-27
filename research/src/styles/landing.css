@@ -641,7 +641,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 20px 0;
+  padding: 14px 20px 16px;
   font-size: 14px;
 }
 .rs-l-ask-yes {

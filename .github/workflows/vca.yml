@@ -19,7 +19,8 @@
 #                  and sitemap (scripts/prerender.mjs)
 # The covers in public/og and the icons in public/icons are drawn
 # locally with Playwright (npm run og, npm run icons) and committed,
-# so this job needs no browser.
+# so the bundle job needs no browser. The jobs beside it run the
+# site's own Playwright suite (vca/tests/e2e, npm run e2e).
 # ============================================================
 name: VCA
 
@@ -133,9 +134,56 @@ jobs:
 
   # The required check. Passes when the jobs above passed, or were skipped
   # because this pull request does not touch the VCA app or what it reads.
+  # The site's own browser suite. Until 27 Dec 2026 it ran only where a person started it.
+  browsers:
+    name: VCA in a browser (${{ matrix.project }})
+    needs: changes
+    if: needs.changes.outputs.relevant == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop, mobile]
+    defaults:
+      run:
+        working-directory: vca
+    steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
+      - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: vca/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - id: browser
+        run: echo "key=$ImageVersion-$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/vmx-debs
+          key: ${{ runner.os }}-browser-chromium-${{ steps.browser.outputs.key }}
+      - name: Install the browser
+        run: bash ../scripts/ci-browser.sh chromium
+
+      - name: The site on a desk and on a phone
+        run: npx playwright test --project=${{ matrix.project }} --fail-on-flaky-tests
+
   vca:
     name: VCA
-    needs: [changes, build]
+    needs: [changes, build, browsers]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 3
