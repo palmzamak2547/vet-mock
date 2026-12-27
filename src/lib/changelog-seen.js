@@ -8,7 +8,7 @@
 // seen, newest first by version.
 //
 // - The set is a JSON array of versions under SEEN_KEY, newest first, at most SEEN_CAP of them.
-//   Home can only announce RECENT_CHANGELOG (latest-changelog.generated.js), far fewer than the
+//   Home can only announce RECENT_CHANGELOG (recent-releases.generated.js), far fewer than the
 //   cap, so the cap drops versions no build can announce any more, never one it still can.
 // - Migration: with no set yet, a device that kept the old key (LEGACY_KEY, the last version it
 //   dismissed) has seen every release at or below that version, and nothing above it. The old
@@ -108,7 +108,7 @@ export const CHIP_DAY_KEY = 'vmx-update-chip-day';
 const NEWS_KINDS = new Set(['feature', 'content']);
 
 /** True when a release holds a change a student would want to hear about. */
-export const isNews = (release) => Array.isArray(release?.changes) && release.changes.some((c) => NEWS_KINDS.has(c?.kind));
+export const isNews = (release) => release?.news === true || (Array.isArray(release?.changes) && release.changes.some((c) => NEWS_KINDS.has(c?.kind)));
 
 /** The local calendar day as YYYY-MM-DD (the student's day, never UTC). */
 export function localDay(now = new Date()) {

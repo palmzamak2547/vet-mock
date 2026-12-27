@@ -33,7 +33,7 @@ test('custom create, duplicate import and edit survive reload with their own IDs
     buffer: Buffer.from(JSON.stringify([imported, imported])) });
   await page.getByRole('dialog').getByRole('button', { name: 'นำเข้า', exact: true }).click();
   await expect(page.getByText('คำถามส่วนตัวจากไฟล์', { exact: true })).toHaveCount(3);
-  await page.getByRole('button', { name: 'แก้', exact: true }).first().click();
+  await page.locator('.vmx-own-q').first().click();
   await expect(page.getByLabel('ชนิด', { exact: true })).toHaveValue('short');
   await page.getByLabel('คำถาม', { exact: true }).fill('แก้เฉพาะคำถามเดิม');
   await page.getByRole('button', { name: 'บันทึก', exact: true }).click();

@@ -3,9 +3,10 @@ import { createPortal } from 'react-dom';
 import { useEntryState } from '../hooks/useEntryState.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
+import { OverlayPending } from '../components/OverlayPending.jsx';
 import { shownName, shownPicture, nameWords } from '../lib/public-display.js';
 import { isAutoName } from '../lib/identity-gate.js';
-import { subjectText, streakShown, bangkokDayNumber } from '../hooks/utils.js';
+import { streakShown, bangkokDayNumber } from '../hooks/utils.js';
 import { QB, isQBYearLoaded, onQBMerged } from '../data/questions.js';
 import { planWaiting as planWaitingNow, welcomeShown } from '../lib/home-plan-wait.js';
 // Phase 2 perf: lightweight precomputed Q counts for header/total
@@ -19,7 +20,7 @@ import { getUpcomingExams, SEMESTER, EXAM_SCHEDULE, getNextExam, fmtThaiDate, ca
 import { SUBJECTS, SUBJECTS_BY_YEAR, YEARS, CURRENT_YEAR, visibleQuestionCount, yearForSubject, hiddenTopicIdsFor } from '../data/curriculum.js';
 import { hasNotes } from '../data/notes-registry.generated.js';
 import { librarySubjectCounts } from '../lib/library.js';
-import { LATEST_CHANGELOG, RECENT_CHANGELOG, SCOPE_LABELS } from '../data/latest-changelog.generated.js';
+import { RECENT_CHANGELOG } from '../data/recent-releases.generated.js';
 import { loadSeen, markSeen, saveSeen, unseenReleases, isNews, chipDue, loadChipDay, saveChipDay, localDay } from '../lib/changelog-seen.js';
 import { useLocalStorage } from '../hooks/useStorage.js';
 import { seasonalMochiKey } from '../lib/seasonal-mochi.js';
@@ -59,6 +60,7 @@ const DailyGoalCard = lazyWithRetry(() => import('../components/DailyGoalCard.js
 const StudyBuddiesPanel = lazyWithRetry(() => import('../components/StudyBuddiesPanel.jsx'));
 // A2HS prompt chip — lazy because most users will dismiss or already
 // have it installed; no need to ship the iOS-tip modal HTML eagerly.
+const UpdateNote = lazyWithRetry(() => import('../components/UpdateNote.jsx'));
 const PWAInstallChip = lazyWithRetry(() => import('../components/PWAInstallChip.jsx'));
 // Daily Q modal — single MCQ habit loop, deterministic per-date pick.
 const TodaysQModal = lazyWithRetry(() => import('../components/TodaysQModal.jsx'));
@@ -291,22 +293,16 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
   const [seenChangelog, setSeenChangelog] = useState(() => loadSeen(RECENT_CHANGELOG));
   useEffect(() => { saveSeen(seenChangelog); }, [seenChangelog]);
   const unseenChangelog = useMemo(() => unseenReleases(RECENT_CHANGELOG, seenChangelog), [seenChangelog]);
-  // Release details start OPEN, not collapsed. The old false default hid
-  // what was new behind a second tap, so the banner read as a headline
-  // with nothing behind it — "ไม่บอกว่ามีอะไรใหม่ กดเข้าไปเช็คไม่ได้".
-  // One tap (the chip that opens the banner) now yields the whole list.
-  const [expanded, setExpanded] = useState(true);
   const showAnnouncement = unseenChangelog.length > 0;
   // What the note lists: the unseen releases, else (reopened from the bottom
   // strip with nothing unread) the newest one.
-  const noteReleases = showAnnouncement ? unseenChangelog : (LATEST_CHANGELOG ? [LATEST_CHANGELOG] : []);
+  const noteReleases = showAnnouncement ? unseenChangelog : RECENT_CHANGELOG.slice(0, 1);
   // Opening the note marks what it shows as seen at that moment (5.226), so
   // the chip does not come back for those releases however the student
   // leaves (back gesture, a tap elsewhere, no ✕). The list is kept as it was
   // opened, so marking it seen does not change the note under the reader.
-  const [openedReleases, setOpenedReleases] = useState(null);
-  const shownReleases = openedReleases || noteReleases;
-  const noteChangeCount = shownReleases.reduce((n, release) => n + release.changes.length, 0);
+  const [openedReleases, setOpenedReleases] = useState([]);
+  const [noteOpened, setNoteOpened] = useState(0);
   // The chip: news only, no count, one Home visit a day (lib/changelog-seen.js).
   // Decided once per visit, so it does not vanish under the reader when the
   // day is recorded.
@@ -749,30 +745,20 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
   // Once the full banner is open, the chip that opened it must go — two
   // changelog affordances on screen at once read as a glitch.
   const showChangelogChip = chipToday && Boolean(newestNews) && !forceChangelogOpen;
-  // The bottom-strip link opens the note itself. The note renders at the top
-  // of Home and the link sits at the very bottom, so the note has to be
-  // scrolled to and handed focus, or on a phone the tap looks like nothing
-  // happened. It runs after the frame so the note exists when it is asked to
-  // move, and a second tap while it is already open still brings it back.
-  const changelogNoticeRef = useRef(null);
   // Opening the note means SHOWING it: the chip in the วันนี้ panel sits two
   // screens below the note on a phone, so a tap that only mounted the note
-  // looked like nothing happened ("กดเข้าไปเช็คไม่ได้"). Every opener now
-  // scrolls to the note and hands it focus; the bottom strip additionally
-  // clears the read mark so a closed note can be opened again.
+  // looked like nothing happened ("กดเข้าไปเช็คไม่ได้"). Every tap counts one
+  // up, and the note (UpdateNote.jsx) then comes into view and takes the focus.
   const revealChangelogNote = () => {
     // A second tap while the note is open keeps the list it opened with.
-    const shown = forceChangelogOpen && openedReleases ? openedReleases : noteReleases;
+    const shown = forceChangelogOpen ? openedReleases : noteReleases.map((r) => r.version);
     setOpenedReleases(shown);
-    setSeenChangelog((seen) => markSeen(seen, shown.map((r) => r.version)));
     setForceChangelogOpen(true);
-    requestAnimationFrame(() => {
-      const note = changelogNoticeRef.current;
-      if (!note) return;
-      note.scrollIntoView({ block: 'start' });
-      note.focus({ preventScroll: true });
-    });
+    setNoteOpened((n) => n + 1);
   };
+  // Seen once the note stands on the page: one that could not download leaves its releases unread and the chip up.
+  const noteShown = () => setSeenChangelog((seen) => markSeen(seen, openedReleases));
+  const closeUpdateNote = () => setForceChangelogOpen(false);
   // The foot link opens the unread releases, else the newest one; either way
   // what it shows is seen from then on.
   const openChangelogNote = () => revealChangelogNote();
@@ -1076,99 +1062,10 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
       )}
       {/* bannerWinner can never be 'announcement' (see its ternary) — the
           banner opens only from the chip. */}
-      {forceChangelogOpen && shownReleases.length > 0 && (
-        <div
-          ref={changelogNoticeRef}
-          tabIndex={-1}
-          role="region"
-          aria-label="อัปเดตล่าสุด"
-          className="vmx-changelog-notice is-forced"
-          style={{ position: 'relative' }}
-        >
-          {/* One block per unseen release, newest first; the first carries
-              the ✕, which marks every listed release seen. */}
-          {shownReleases.map((release, index) => (
-            <div
-              key={release.version}
-              style={index ? { marginTop: 14, paddingTop: 12, borderTop: '1px dashed var(--clr-border)' } : undefined}
-            >
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap' }}>
-                <div style={{ flex: 1, minWidth: 200 }}>
-                  <div className="vmx-changelog-kicker">
-                    อัปเดตใหม่, {fmtThaiDate(release.date)}
-                  </div>
-                  {/* A release note is written per release, in Thai, and keeps its language in English. */}
-                  <div className="vmx-changelog-title" lang="th">
-                    {release.headline}
-                  </div>
-                </div>
-                {index === 0 && (
-                  <button
-                    type="button"
-                    className="vmx-icon-close vmx-tap"
-                    onClick={() => {
-                      setSeenChangelog((seen) => markSeen(seen, shownReleases.map((r) => r.version)));
-                      setForceChangelogOpen(false);
-                      setOpenedReleases(null);
-                    }}
-                    aria-label="ปิดประกาศ"
-                    title="ปิดประกาศ"
-                  >
-                    <NavIcon name="close" size={16} />
-                  </button>
-                )}
-              </div>
-
-              {expanded && (
-                <ul style={{ margin: '12px 0 0', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  {release.changes.map((c, i) => (
-                    <li
-                      key={i}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 8,
-                        padding: '6px 10px',
-                        borderRadius: 8,
-                        background: 'var(--clr-bg)',
-                        border: '1px solid var(--clr-border)',
-                        fontSize: 14,
-                        lineHeight: 1.4,
-                      }}
-                    >
-                      <span style={{ flex: 1, minWidth: 0 }}>
-                        {c.fromFeedback && <FeedbackChip />}
-                        <strong style={{ color: 'var(--clr-ink)' }} lang="th">{c.title}</strong>
-                      </span>
-                      <KindPill kind={c.kind} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ))}
-
-          {noteChangeCount > 0 && (
-            <button
-              type="button"
-              className="vmx-tap"
-              aria-expanded={expanded}
-              onClick={() => setExpanded((v) => !v)}
-              style={{
-                all: 'unset',
-                cursor: 'pointer',
-                marginTop: 8,
-                fontSize: 14,
-                color: 'var(--clr-ink-soft)',
-                textDecoration: 'underline',
-              }}
-            >
-              {expanded
-                ? 'ซ่อนรายละเอียด'
-                : `ดูรายละเอียด (${noteChangeCount} รายการ)`}
-            </button>
-          )}
-        </div>
+      {forceChangelogOpen && (
+        <OptionalFeature label="อัปเดตล่าสุด" onClose={closeUpdateNote} pending={<OverlayPending label="กำลังเปิดอัปเดตล่าสุด" />}>
+          <UpdateNote versions={openedReleases} opened={noteOpened} onShown={noteShown} onClose={closeUpdateNote} />
+        </OptionalFeature>
       )}
       {/* Search (in the header) → this grid → the day's plan: the order a
           phone home is read in. Hidden where the rail already lists these. */}
@@ -1896,7 +1793,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
         onPractice={launchPracticePreset}
         onPanic={onStartPanic}
         newsLabel={showAnnouncement ? 'มีอะไรใหม่' : 'อัปเดตล่าสุด'}
-        onNews={LATEST_CHANGELOG ? openChangelogNote : null}
+        onNews={openChangelogNote}
       />
       </div>{/* /vmx-command-center */}
 
@@ -1911,60 +1808,6 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
         </div>
       )}
     </>
-  );
-}
-
-// ── Scope chip (วิชา / ระบบ) — inline, before the title ─────────
-function ScopeChip({ scope }) {
-  const meta = SCOPE_LABELS[scope];
-  if (!meta) return null;
-  return (
-    <span
-      title={`อัปเดตในส่วน: ${meta.label}`}
-      style={{
-        display: 'inline-block',
-        padding: '1px 7px',
-        marginRight: 6,
-        marginBottom: 2,
-        borderRadius: 999,
-        background: meta.bg,
-        color: subjectText(meta.color),
-        fontSize: 14,
-        fontWeight: 600,
-        verticalAlign: 'middle',
-        whiteSpace: 'nowrap',
-      }}
-    >
-      {meta.icon} {meta.label}
-    </span>
-  );
-}
-
-// ── "จาก feedback" chip ─────────────────────────────────────────
-// Marks changelog entries that came from a user's feedback form or
-// email so the rest of the cohort sees their submissions actually
-// shipped. Keep this entry-level (not version-level) — sometimes a
-// release contains both feedback fixes and unrelated changes.
-function FeedbackChip() {
-  return (
-    <span
-      title="แก้จาก feedback ที่ส่งมา"
-      style={{
-        display: 'inline-block',
-        padding: '1px 7px',
-        marginRight: 6,
-        marginBottom: 2,
-        borderRadius: 999,
-        background: 'rgba(184, 137, 64, 0.15)',
-        color: 'var(--clr-gold-text)',
-        fontSize: 14,
-        fontWeight: 600,
-        verticalAlign: 'middle',
-        whiteSpace: 'nowrap',
-      }}
-    >
-      จาก feedback
-    </span>
   );
 }
 
@@ -2310,22 +2153,5 @@ function DailyQRow({ user, setView, selectedYear, yearHasNone }) {
         document.body,
       )}
     </div>
-  );
-}
-
-// ── Small kind pill (เขียว/ทอง/กลาง) ────────────────────────────
-function KindPill({ kind }) {
-  const styles = {
-    feature: { bg: 'rgba(74, 107, 74, 0.15)', color: 'var(--clr-sage-text)', label: 'ใหม่' },
-    fix: { bg: 'rgba(184, 137, 64, 0.15)', color: 'var(--clr-gold-text)', label: 'แก้บั๊ก' },
-    content: { bg: 'var(--clr-surface-2)', color: 'var(--clr-ink-soft)', label: 'เพิ่มเนื้อหา' },
-  };
-  const s = styles[kind] || styles.content;
-  return (
-    <span
-      className="vmx-kicker" style={{ marginLeft: 'auto', padding: '2px 8px', borderRadius: 999, background: s.bg, color: s.color, flexShrink: 0, alignSelf: 'flex-start' }}
-    >
-      {s.label}
-    </span>
   );
 }

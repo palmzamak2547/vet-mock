@@ -588,8 +588,6 @@ const THAI_LABELS = {
   'lesson contents head': chain('div', 'p.vmx-lesson__tochead'),
   'lesson checks head': chain('div', 'p.vmx-lesson__checkshead'),
   'night rank label': chain('div', 'div.vmx-night-rank-label'),
-  // Tags are codes until they are Thai: #อิงแนวข้อสอบ on Review.
-  'tag pill': chain('div', 'span.vmx-tag-pill'),
 };
 
 test('UI-01: the Thai-bearing label classes are Sarabun, untracked and not uppercased', () => {

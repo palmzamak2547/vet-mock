@@ -730,7 +730,7 @@ html.lp-active { overflow-anchor: none; }
 .lp-countdown.is-night .lp-countdown-range, .lp-countdown.is-night .lp-countdown-cell i, .lp-countdown.is-night .lp-countdown-line { color: var(--lp-night-soft); }
 .lp-countdown.is-night .lp-countdown-cell { background: rgba(243, 234, 217, 0.05); border-color: var(--lp-night-line); }
 .lp-countdown.is-night .lp-countdown-cell b { color: var(--lp-lamp); }
-:root[data-design="glass"] .lp-root :is(
+.lp-root :is(
   .lp-navlink, .lp-brand, .lp-lang button, .lp-chip, .lp-seg button, .lp-search input, .lp-foot-links a, .lp-foot-family a
 ) { min-height: var(--touch-min); min-width: var(--touch-min); }
 :root[data-design="glass"] .lp-root :is(

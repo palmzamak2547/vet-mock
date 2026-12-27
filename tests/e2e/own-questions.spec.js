@@ -58,11 +58,13 @@ test('the form opens at its top from far down the list, and the list comes back 
       id: 60100 + i, subject: 'epidemiology', year: 5, type: 'tf', q: `ข้อที่ ${i + 1}`, answer: true }))));
   });
   await page.goto('/app/questions', { waitUntil: 'domcontentloaded' });
-  const item = page.locator('.vmx-review-item').filter({ hasText: /ข้อที่ 25$/ });
+  const item = page.getByRole('button', { name: /^ข้อที่ 25 / });
+  await expect(page.locator('.vmx-own-q')).toHaveCount(12);
+  await button(page, 'ดูอีก 18 ข้อ').click();
   await item.scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => window.scrollY);
   expect(before).toBeGreaterThan(1000);
-  await item.getByRole('button', { name: 'แก้', exact: true }).click();
+  await item.click();
   await expect(page.getByLabel('คำถาม', { exact: true })).toHaveValue('ข้อที่ 25');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await button(page, 'ยกเลิก').click();
@@ -84,8 +86,51 @@ test('a question kept with two empty rows shows two options in a set, and loses 
   await expect(page.getByText('ข้อเก่าที่มีแถวว่าง')).toBeVisible();
   await expect(page.getByRole('group', { name: 'ตัวเลือกคำตอบ' }).getByRole('button')).toHaveCount(2);
   await page.goto('/app/questions', { waitUntil: 'domcontentloaded' });
-  await button(page, 'แก้').click();
+  await page.locator('.vmx-own-q').click();
   await expect(page.getByLabel(/^ข้อความตัวเลือก/)).toHaveCount(4);
   await button(page, 'บันทึก').click();
   await expect.poll(async () => (await kept(page))[0].options).toEqual(['ก', 'ข']);
+});
+
+const three = (page) => page.addInitScript(() => {
+  if (localStorage.getItem('vmx-custom-q')) return;
+  const own = (id, subject, q) => ({ id, subject, year: 5, type: 'tf', q, answer: true, tags: [] });
+  localStorage.setItem('vmx-custom-q', JSON.stringify([
+    own(60300, 'epidemiology', 'ความชุกนับรายเก่าด้วย'), own(60301, 'aquatic-clinic', 'ปลาหายใจด้วยเหงือก'), own(60302, 'epidemiology', 'อุบัติการณ์นับรายใหม่')]));
+});
+
+test('own questions stand by course, and a course opens as a set in one tap while no bank can be read', async ({ page }) => {
+  await three(page);
+  await page.route(/\/assets\/(questions|data)-/, (route) => route.abort());
+  await page.goto('/app/questions', { waitUntil: 'domcontentloaded' });
+  const course = page.getByRole('region', { name: 'ระบาดวิทยา' });
+  await expect(course.locator('.vmx-own-q')).toHaveCount(2);
+  await course.getByRole('button', { name: 'ฝึก', exact: true }).click();
+  await expect(page.locator('.vmx-qtext')).toHaveText(/ความชุกนับรายเก่าด้วย|อุบัติการณ์นับรายใหม่/);
+  await expect(page.getByText(/\/ 2 ข้อ|จาก 2/).first()).toBeVisible();
+});
+
+test('picking questions leaves the page and the bottom bar in sight, and Back ends it', async ({ page }) => {
+  await three(page);
+  await page.goto('/app/questions', { waitUntil: 'domcontentloaded' });
+  await button(page, 'เลือกหลายข้อ').click();
+  const bar = page.getByRole('group', { name: 'ข้อที่เลือก' });
+  await expect(bar.getByRole('button', { name: 'ลบข้อที่เลือก' })).toBeDisabled();
+  await page.getByRole('region', { name: 'ระบาดวิทยา' }).getByRole('button', { name: 'เลือกทั้งวิชา' }).click();
+  await expect(bar).toContainText('เลือกแล้ว 2 ข้อ');
+  const own = await bar.boundingBox(), nav = await page.locator('.vmx-bottom-nav').boundingBox();
+  expect(own.height, 'the bar takes less than a quarter of the screen').toBeLessThan(664 / 4);
+  expect(Math.round(own.y + own.height)).toBeLessThanOrEqual(Math.round(nav.y));
+  await bar.getByRole('button', { name: 'เพิ่มแท็ก' }).click();
+  await page.getByRole('dialog').getByRole('textbox').fill('ออกบ่อย');
+  await page.getByRole('dialog').getByRole('button', { name: 'เพิ่ม', exact: true }).click();
+  await expect(bar).toBeHidden();
+  expect((await kept(page)).map((q) => q.tags)).toEqual([['ออกบ่อย'], [], ['ออกบ่อย']]);
+  // Picked once more and left by Back: the page stays, nothing is picked.
+  await button(page, 'เลือกหลายข้อ').click();
+  await page.getByRole('checkbox').first().check();
+  await page.goBack();
+  await expect(bar).toBeHidden();
+  await expect(page).toHaveURL(/\/app\/questions$/);
+  await expect(page.getByRole('checkbox')).toHaveCount(0);
 });
