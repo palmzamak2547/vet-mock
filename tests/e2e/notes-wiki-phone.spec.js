@@ -176,10 +176,10 @@ test('a source is known by its mark, and its card says the title once', async ({
   await expect(section).toBeAttached({ timeout: 60_000 });
   await section.locator('.vw-refs > summary').click();
   const chip = section.locator('.vw-chip').first();
-  await expect(chip.locator('.vmx-mark')).toHaveText('WOAH');
+  await expect(chip.locator('.vmx-srcmark')).toHaveText('WOAH');
   await chip.click();
   const card = section.getByRole('region', { name: 'แหล่งอ้างอิงที่ 1' });
-  await expect(card.locator('.vmx-mark')).toHaveText('WOAH');
+  await expect(card.locator('.vmx-srcmark')).toHaveText('WOAH');
   await expect(card.getByRole('button', { name: 'ปิด', exact: true })).toHaveCount(1);
   // The title stands apart from the citation, so the citation under it leaves it out.
   const words = await card.innerText();

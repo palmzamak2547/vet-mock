@@ -5541,11 +5541,13 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
    beside the first two rows of courses, and every row after them has the whole width. As a column of its own, the panels
    left a third of the page empty all the way down the courses. */
 @media (min-width: 1024px) {
-  .vmx-command-center-layout { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-4) 12px; }
+  /* 1fr on the last row beside the panels: what they grow by goes there, or the heading and the first courses move as they fill. */
+  .vmx-command-center-layout { grid-template: auto auto 1fr / repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-4) 12px; }
   .vmx-command-center-layout > .vmx-duty-stream, .vmx-duty-stream > .vmx-subject-grid { display: contents; }
   .vmx-duty-stream > * { grid-column: 1 / -1; min-width: 0; }
   .vmx-duty-stream > :is(.vmx-subject-section-head, .vmx-phase-moved) { grid-column: 1 / -3; }
   .vmx-vitals-rail { grid-column: -3 / -1; grid-row: 1 / span 3; align-self: start; }
+  .vmx-command-center-layout:has(> .vmx-duty-stream > .vmx-phase-moved) { grid-template-rows: auto auto auto 1fr; }
   .vmx-command-center-layout:has(> .vmx-duty-stream > .vmx-phase-moved) > .vmx-vitals-rail { grid-row-end: span 4; }
   .vmx-command-center .vmx-subject-card--illustrated { --subject-card-inset: 14px; --subject-cover-height: 128px; }
   .vmx-command-center .vmx-subject-card .sub { display: none; }

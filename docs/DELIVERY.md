@@ -50,6 +50,8 @@ data or a permission.
 4. If the page shows something of the student's (an account, a history, the year's questions), add its path to
    `STILL` in `tests/e2e/signed-in-screens.spec.js`: nothing on it may move when that arrives. Hold the place from
    the first frame, with the words that will be there drawn unseen, not with a height guessed in pixels.
+5. A stylesheet stays when the student goes on to the next page, so a class name belongs to one stylesheet.
+   `tests/e2e/page-keeps-its-look.spec.js` puts every stylesheet beside every page of the registry and names the class.
 
 The pictures on pull requests, the nightly look and the sweeps read that row; there is no second list.
 A site marked `clean` there has nothing left for the detectors (`tests/e2e/lib/defects.js`), and the pull

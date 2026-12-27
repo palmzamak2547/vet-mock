@@ -27,7 +27,7 @@ async function openAnswers(page, lang = 'th') {
   await page.goto('/app');
   await page.getByRole('button', { name: lang === 'en' ? /Recover|Restore/ : /กู้ผลชุดที่ยังบันทึกไม่สำเร็จ/ }).click();
   await page.getByRole('button', { name: lang === 'en' ? /written|yourself/i : /ดูเฉลยและให้คะแนนข้อเขียน/ }).click();
-  await expect(page.locator('.vmx-mark')).toHaveCount(2);
+  await expect(page.locator('.vmx-mark-own')).toHaveCount(2);
 }
 
 // What a student reads in the marking: every piece of text not marked as content by a language of its own.
@@ -47,7 +47,7 @@ test.use({ viewport: { width: 390, height: 664 }, reducedMotion: 'reduce' });
 
 test('the marking of a written answer: in Thai, no box in a box, every mark a finger wide', async ({ page }) => {
   await openAnswers(page);
-  const [short, essay] = [page.locator('.vmx-mark').nth(0), page.locator('.vmx-mark').nth(1)];
+  const [short, essay] = [page.locator('.vmx-mark-own').nth(0), page.locator('.vmx-mark-own').nth(1)];
   for (const mark of [short, essay]) {
     const words = await reads(mark);
     expect(words.length).toBeGreaterThan(5);
@@ -63,10 +63,10 @@ test('the marking of a written answer: in Thai, no box in a box, every mark a fi
 
 test('marks given stay after a refresh, and a mark never moves the ones under the finger', async ({ page }) => {
   await openAnswers(page);
-  const [short, essay] = [page.locator('.vmx-mark').nth(0), page.locator('.vmx-mark').nth(1)];
+  const [short, essay] = [page.locator('.vmx-mark-own').nth(0), page.locator('.vmx-mark-own').nth(1)];
   const second = short.getByRole('group', { name: 'ศัพท์เฉพาะและรายละเอียด' }).getByRole('button', { name: 'บางส่วน' });
   await second.scrollIntoViewIfNeeded();
-  const top = () => second.evaluate((el) => el.getBoundingClientRect().top - el.closest('.vmx-mark').getBoundingClientRect().top);
+  const top = () => second.evaluate((el) => el.getBoundingClientRect().top - el.closest('.vmx-mark-own').getBoundingClientRect().top);
   const before = await top();
   await short.getByRole('group', { name: 'ใจความหลัก' }).getByRole('button', { name: 'ครบถ้วน' }).click();
   await second.click();
@@ -84,9 +84,9 @@ test('marks given stay after a refresh, and a mark never moves the ones under th
 
 test('the same marking in the English interface leaves no Thai', async ({ page }) => {
   await openAnswers(page, 'en');
-  await expect(page.locator('.vmx-mark').first()).toContainText('Mark it yourself');
+  await expect(page.locator('.vmx-mark-own').first()).toContainText('Mark it yourself');
   for (const i of [0, 1]) {
-    const mark = page.locator('.vmx-mark').nth(i);
+    const mark = page.locator('.vmx-mark-own').nth(i);
     await expect.poll(async () => (await reads(mark)).filter((w) => /[ก-๙]/.test(w))).toEqual([]);
   }
 });

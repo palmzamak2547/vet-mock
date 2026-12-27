@@ -42,8 +42,8 @@ async function loadView(file, deps) {
   const { code } = await transformWithEsbuild(body, file, {
     loader: 'jsx', jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment',
   });
-  const imported = [...src.matchAll(/^import\s+(?:(\w+)|\{([^}]+)\})\s+from\s+'[^']+';$/gm)]
-    .flatMap(([, def, named]) => (def ? [def] : named.split(',').map((n) => n.trim()).filter(Boolean)));
+  const imported = [...src.matchAll(/^import\s+(\w+)?(?:,\s*)?(?:\{([^}]+)\})?\s+from\s+'[^']+';$/gm)]
+    .flatMap(([, def, named = '']) => [def, ...named.split(',').map((n) => n.trim())].filter(Boolean));
   return (hooks) => {
     const scope = { h, Fragment: 'Fragment' };
     for (const n of imported) {
@@ -144,7 +144,7 @@ function deferred() {
 const GROUP = { id: 'g-A', name: 'A study group', code: 'AAAAAA', openedBy: 'A' };
 const BOARD = [{ id: 'r1', user_id: 'A', profiles: { username: 'palm' }, mode: 'exam', subject: null, pct: 90, correct: 45, total: 50 }];
 const SUBJECTS = [{ id: 'com5', name: 'Companion V' }];
-const BoardRow = (await loadView('src/components/BoardRow.jsx', { nameWords, shownName, shownPicture, SUBJECTS }))({});
+const Board = (await loadView('src/components/Board.jsx', { nameWords, shownName, shownPicture, SUBJECTS }))({});
 const MEMBERS = [{ id: 'A', username: 'palm', role: 'admin' }, { id: 'M2', username: 'friend', role: 'member' }];
 
 async function detailView({ members, board, props = {}, deps = {} } = {}) {
@@ -159,7 +159,9 @@ async function detailView({ members, board, props = {}, deps = {} } = {}) {
     leaveRule,
     qualifiesForLeaderboard: () => true,
     copyText: async () => ({ ok: true }),
-    BoardRow,
+    Board,
+    EMPTY_ART: { leaderboard: '' },
+    LEADERBOARD_MIN_QUESTIONS: 5,
     confirmDialog: async (opts) => { calls.confirms.push(opts); return true; },
     alertDialog: () => {},
     thaiError: (e, fallback) => e?.message || fallback,

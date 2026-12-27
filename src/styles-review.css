@@ -93,13 +93,13 @@
 .vmx-written-rubric summary { padding: 11px 0; font-weight: 600; cursor: pointer; }
 .vmx-written-rubric > div { white-space: pre-wrap; color: var(--clr-ink-soft); }
 
-.vmx-mark { display: grid; gap: 18px; font-size: 15px; line-height: 1.6; }
-.vmx-mark p { margin: 0; }
+.vmx-mark-own { display: grid; gap: 18px; font-size: 15px; line-height: 1.6; }
+.vmx-mark-own p { margin: 0; }
 .vmx-mark-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 8px; }
 .vmx-mark-head > span { color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 .vmx-mark-facts { display: grid; gap: 6px; }
 .vmx-mark-facts q { display: block; color: var(--clr-ink-soft); }
-.vmx-mark .vmx-kw-list li { display: inline-flex; align-items: center; gap: 4px; }
+.vmx-mark-own .vmx-kw-list li { display: inline-flex; align-items: center; gap: 4px; }
 .vmx-mark-guess { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
 .vmx-mark-guess label { display: grid; gap: 6px; }
 .vmx-mark-guess input { width: 100%; min-height: 44px; padding: 0 14px; border: 1px solid var(--clr-border); border-radius: 12px; background: var(--clr-surface); color: var(--clr-ink); font: inherit; font-size: 16px; }
@@ -117,7 +117,7 @@
 .vmx-mark-row span { text-wrap-style: balance; }
 .vmx-mark-row small { font-size: 14px; color: var(--clr-ink-soft); white-space: nowrap; }
 .vmx-mark-alert { margin-top: 8px; font-size: 14px; color: var(--clr-rose-text); }
-.vmx-mark .vmx-aigrade { margin-top: 0; }
+.vmx-mark-own .vmx-aigrade { margin-top: 0; }
 
 .vmx-review-tabs { margin-bottom: 20px; }
 .vmx-review-tabs .vmx-chip { min-height: 44px; gap: 6px; padding-inline: 14px; }

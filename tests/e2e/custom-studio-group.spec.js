@@ -98,7 +98,7 @@ test('the longest name leaves the score in its place on a group board', async ({
   const name = 'W'.repeat(24);
   const row = { id: 'r1', user_id: pat, mode: 'exam', subject: 'a-subject-that-left', total: 40, correct: 36, pct: 90, year: 5, created_at: GROUP.created_at, username: name, avatar_emoji: '🐱', profiles: { username: name, avatar_emoji: '🐱' } };
   await signedInGroup(page, context, { column: true, theirName: name, board: [row] });
-  const card = page.locator('.vmx-board-row');
+  const card = page.locator('.vmx-rank-row');
   await expect(card).toBeVisible({ timeout: 30_000 });
   await expect(card.getByText('สอบ', { exact: true })).toBeVisible(); // no comma waiting for a subject that is not there
   const box = await card.boundingBox();
