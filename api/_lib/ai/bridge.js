@@ -7,7 +7,7 @@
 // which fails closed when it cannot count.
 //   request  { bridge: { op: 'search', query (cut to 400 chars), terms?: [English, up to 8],
 //              member?: true|false, max?: 1-8 (6), chars?: 1000-8000 (6000), pictures?: 0-4 (0) } }
-//            { bridge: { op: 'pictures', query, terms?, member?, max?: 1-10 (6) } }: the reader asks to
+//            { bridge: { op: 'pictures', query, terms?, member?, max?: 1-10 (6), skip?: seen already } }: the reader asks to
 //              see something; no text search and no library, so it answers in a few ms
 //   200      { ok: true, covered, ms, note, locked, lockedKinds, lockedScore?, reason?,
 //              items: [{ n, kind, title, subtitle, subject, url, page, score?, snippet, text }] }
@@ -79,13 +79,13 @@ const num = (v, lo, hi, d) => (typeof v === 'number' && Number.isFinite(v) ? Mat
 
 const OPS = new Set(['search', 'pictures', 'quiz', 'files']);
 const QUIZ_CAP = 20;
-/** @returns {{ ok: true, op: 'search' | 'pictures' | 'quiz' | 'files', query: string, terms: string[], member: boolean, max: number, chars?: number, pictures?: number } | { ok: false }} */
+/** @returns {{ ok: true, op: 'search' | 'pictures' | 'quiz' | 'files', query: string, terms: string[], member: boolean, max: number, skip?: number, chars?: number, pictures?: number } | { ok: false }} */
 export function validateBridge(b) {
   const op = b && typeof b === 'object' && OPS.has(b.op) ? b.op : '';
   const query = op ? str(b.query, 400) : '';
   if (!query) return { ok: false };
   const asked = { ok: true, op, query, terms: parseTerms(b.terms), member: b.member === true };
-  if (op === 'pictures') return { ...asked, max: num(b.max, 1, 10, 6) };
+  if (op === 'pictures') return { ...asked, max: num(b.max, 1, 10, 6), skip: num(b.skip, 0, 400, 0) };
   if (op === 'quiz') return { ...asked, max: num(b.max, 1, QUIZ_CAP, 10) };
   if (op === 'files') return { ...asked, max: num(b.max, 1, 8, 6) };
   return { ...asked, max: num(b.max, 1, 8, 6), chars: num(b.chars, 1000, 8000, 6000), pictures: num(b.pictures, 0, 4, 0) };
@@ -164,12 +164,12 @@ async function askFiles({ query, terms, member, max }, { env, deps }) {
  * receives each stage in ms: corpus (waiting for it to load), scan (the corpus search), lib (the
  * library, from the start), cut (a non-member's count stopped waiting for it).
  */
-export async function bridgeSearch({ op = 'search', query, terms, member, max, chars, pictures = 0 }, { env = process.env, deps = {}, timings = {} } = {}) {
+export async function bridgeSearch({ op = 'search', query, terms, member, max, skip = 0, chars, pictures = 0 }, { env = process.env, deps = {}, timings = {} } = {}) {
   const t0 = Date.now();
   const corpus = await (deps.loadCorpus || loadCorpus)();
   timings.corpus = Date.now() - t0;
   if (op === 'pictures') {
-    const found = findPictures(corpus, { query, terms, member, max });
+    const found = findPictures(corpus, { query, terms, member, max, skip });
     timings.pictures = Date.now() - t0 - timings.corpus;
     return { note: NOTE, pictures: found };
   }

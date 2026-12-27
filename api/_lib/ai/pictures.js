@@ -273,12 +273,13 @@ function browse(docs, max, day, groupOf) {
 
 /**
  * @param {object} corpus  loadCorpus()
- * @param {{ query: string, terms?: string[], member?: boolean, max?: number, beside?: boolean, day?: number }} ask
+ * @param {{ query: string, terms?: string[], member?: boolean, max?: number, skip?: number, beside?: boolean, day?: number }} ask
+ *   skip: how many of these the reader has seen already, so "more" goes on from there.
  *   beside: the pictures stand next to an answer about something else, so only a row that carries the
  *   question's own subject in its name counts, and nothing is said about what is not there.
  * @returns {{ kinds: string[], exact: boolean, items: object[], have: { kind: string, label: string, labelEn: string, count: number }[], locked: number }}
  */
-export function findPictures(corpus, { query, terms = [], member = false, max = 6, beside = false, day = Math.floor(Date.now() / 86_400_000) }) {
+export function findPictures(corpus, { query, terms = [], member = false, max = 6, skip = 0, beside = false, day = Math.floor(Date.now() / 86_400_000) }) {
   const { docs, index, count } = pictureIndex(corpus);
   const { kinds, rest, only = () => true, animals: of } = beside ? { kinds: [], rest: query.replace(ASPECT, ' ') } : readAsk(query);
   const have = (kinds.length ? kinds : Object.keys(LABEL)).filter((k) => count[k] && (member || OPEN.has(k)))
@@ -299,7 +300,7 @@ export function findPictures(corpus, { query, terms = [], member = false, max = 
     const theirs = wanted.size ? named.filter((d) => [...animalsOf(d)].some((a) => wanted.has(a))) : named;
     const pool = theirs.length || !of ? theirs : named;
     const open = pool.filter(mine);
-    return { ...out, exact: theirs.length > 0, items: browse(open, max, day, (d) => (asked ? d.of : d.kind)).map((d) => shape(d)), locked: pool.length - open.length };
+    return { ...out, exact: theirs.length > 0, items: browse(open, skip + max, day, (d) => (asked ? d.of : d.kind)).slice(skip).map((d) => shape(d)), locked: pool.length - open.length };
   }
 
   const titled = new Set(byShort.map((r) => r.i)); // rows that carry the subject in their name, and not only its animal
@@ -345,7 +346,7 @@ export function findPictures(corpus, { query, terms = [], member = false, max = 
   const same = ill ? fits.filter((r) => typed(r.doc)) : [];
   const right = same.length ? same : fits;
   const pool = right.length ? right : beside ? [] : near;
-  const shown = pool.filter((r) => mine(r.doc)).slice(0, max);
+  const shown = pool.filter((r) => mine(r.doc)).slice(skip, skip + max);
   return {
     ...out, exact: right.length > 0 && shown.length > 0 && whole(right[0].i) && madeSo(right[0].doc),
     items: shown.map((r) => shape(r.doc, relevance(r.score), shown.length < 3 ? 3 : 0)),
