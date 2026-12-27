@@ -1,0 +1,98 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "connect-apps",
+  "path": "/app/connect",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 45051,
+  "state": "changed",
+  "picture": "01-vetmock-connect-apps-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "connect-apps",
+  "path": "/app/connect",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 21368,
+  "state": "changed",
+  "picture": "02-vetmock-connect-apps-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "connect-apps",
+  "path": "/app/connect",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 19587,
+  "state": "changed",
+  "picture": "03-vetmock-connect-apps-phone-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "connect-apps",
+  "path": "/app/connect",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 14916,
+  "state": "changed",
+  "picture": "04-vetmock-connect-apps-phone-small-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "account-settings",
+  "path": "/app/account",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 1704,
+  "state": "changed",
+  "picture": "05-vetmock-account-settings-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "account-settings",
+  "path": "/app/account",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 981,
+  "state": "changed",
+  "picture": "06-vetmock-account-settings-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "account-settings",
+  "path": "/app/account",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 873,
+  "state": "changed",
+  "picture": "07-vetmock-account-settings-phone-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "account-settings",
+  "path": "/app/account",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 873,
+  "state": "changed",
+  "picture": "08-vetmock-account-settings-phone-small-light.jpg"
+ }
+]
