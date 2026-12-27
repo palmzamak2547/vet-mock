@@ -171,8 +171,13 @@ test.describe('outside an exam window', () => {
     await page.setViewportSize({ width: 1133, height: 687 });
     const art = glance.locator('img');
     await expect.poll(() => art.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
-    const box = await art.boundingBox();
-    expect(box.height, 'the picture takes the room there is').toBeGreaterThan(100);
+    // How tall it is depends on the font: what holds is that nothing is left over above, between or below the pieces.
+    const holes = await glance.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const at = [...el.children].map((child) => child.getBoundingClientRect()).sort((x, y) => x.top - y.top);
+      return at.map((rect, i) => rect.top - (i ? at[i - 1].bottom : box.top)).concat(box.bottom - at.at(-1).bottom).map(Math.round);
+    });
+    expect(Math.max(...holes), `${holes} px between the pieces`).toBeLessThanOrEqual(24);
   });
 });
 
