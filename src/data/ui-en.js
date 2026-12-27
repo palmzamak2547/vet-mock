@@ -7152,6 +7152,7 @@ export default {
   "{0}. ข้อสอบพยาธิ ปี {1}.pdf p.{2}": "Year {1} pathology exam, file {0} (PDF), p. {2}",
   "{0}. ข้อสอบพยาธิ ปี {1}.pdf p.{2}-{3}": "Year {1} pathology exam, file {0} (PDF), pp. {2}-{3}",
   "{0}. ข้อสอบพยาธิชีววิทยาปฏิบัติ ปี {1}.pdf หน้า {2} ข้อ {3} (ปรับจากต้นฉบับ)": "Year {1} practical pathobiology exam, file {0} (PDF), p. {2}, question {3} (adapted)",
+  "{0}. ข้อสอบฝึกงานคลินิกสูติกรรม ปี {1}.pdf p.{2}": "Year {1} clinical obstetrics exam, file {0} (PDF), p. {2}",
   "{0}. ข้อสอบฝึกงานคลินิกสูติกรรม ปี {1}.pdf p.{2} (ปรับจากต้นฉบับ)": "Year {1} clinical obstetrics exam, file {0} (PDF), p. {2} (adapted)",
   "{0}. ข้อสอบฝึกงานคลินิกสูติกรรม ปี {1}.pdf p.{2}-{3} (ปรับจากต้นฉบับ)": "Year {1} clinical obstetrics exam, file {0} (PDF), pp. {2}-{3} (adapted)",
   "OSCE {0} May {1}, course {2} ฐานสูติกรรม I": "OSCE {0} May {1}, course {2}, Obstetrics I station",

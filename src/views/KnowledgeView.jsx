@@ -150,8 +150,7 @@ let actedOnOpenNonce = 0;
 function StatusBadge({ label }) {
   if (!label) return null;
   return (
-    <span className="vmx-qtype-badge"
-      style={{ color: TONE[label.tone] || 'var(--clr-ink-soft)', borderColor: 'currentColor', background: 'transparent' }}>
+    <span className="vmx-qtype-badge vw-tone" style={{ color: TONE[label.tone] }}>
       {label.th}
     </span>
   );
@@ -178,7 +177,7 @@ function NoteBody({ item }) {
       <ScrollFrame className="vw-table">
         <table>
           <thead><tr>{headers.map((h, i) => (
-            <th key={i} style={{ whiteSpace: 'nowrap' }}><RichText text={h} /></th>
+            <th key={i}><RichText text={h} /></th>
           ))}</tr></thead>
           <tbody>{rows.map((r, i) => (
             <tr key={i}>{r.map((c, j) => (
@@ -386,7 +385,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
 
       <FeatureTip id="knowledge" surface="index" />
 
-      <label htmlFor="vw-search" className="vmx-sr-only" style={{ position: 'absolute', left: -9999 }}>ค้นหาในวิกิ</label>
+      <label htmlFor="vw-search" className="vmx-sr-only">ค้นหาในวิกิ</label>
       <input
         id="vw-search" type="search" value={q} onChange={(e) => changeQuery(e.target.value)}
         placeholder="ค้นชื่อโรค อาการ หรือคำในเนื้อหา"
@@ -408,7 +407,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
           {searchState.incomplete === -1
             ? 'ค้นได้เฉพาะชื่อหัวข้อและคำโปรย เพราะโหลดเนื้อหาไม่สำเร็จ ผลจึงยังไม่ครบ'
             : `ค้นไม่ครบ ${searchState.incomplete} วิชา เพราะโหลดเนื้อหาไม่สำเร็จ`}
-          <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={retrySearch} style={{ marginInlineStart: 8 }}>
+          <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={retrySearch}>
             ค้นอีกครั้ง
           </button>
         </div>
@@ -450,7 +449,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
           <Mochi state="think" size={56} slot="wiki-empty" className="vw-empty-mochi" />
           ไม่พบหัวข้อที่ตรงกับ “{q}”
           {/* One way on from an empty result: back to every subject. */}
-          <div style={{ marginTop: 10 }}>
+          <div>
             <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => changeQuery('')}>ล้างคำค้น</button>
           </div>
         </div>
@@ -480,7 +479,7 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
               </>
             );
             return (
-              <section key={subjectId} id={subjectAnchor(subjectId)} className={`vmx-wiki-subject${open ? ' is-open' : ''}`} style={{ scrollMarginTop: 'var(--space-4)' }}>
+              <section key={subjectId} id={subjectAnchor(subjectId)} className={`vmx-wiki-subject${open ? ' is-open' : ''}`}>
                 <h3 className="vmx-wiki-subject-heading">
                   {/* Searching, every subject shows its rows, so a
                       toggle here would do nothing now and fold the subject later. */}
@@ -817,7 +816,7 @@ const Section = React.memo(function Section({ s, i, chips, knowledgeId, copiedSt
             extracted slides already show. */}
         <Evidence.SlideFigures sectionId={s.id} source={noteRef?.locator || ''} />
         {(s.corrections || []).map((c, k) => (
-          <OptionalFeature key={k} pending={<div className="vmx-skeleton" style={{ height: 72, borderRadius: 10, marginTop: 12 }} />}>
+          <OptionalFeature key={k} pending={<div className="vmx-skeleton vmx-skeleton-row" />}>
             <ConflictNote item={c} />
           </OptionalFeature>
         ))}
@@ -1466,7 +1465,7 @@ export default function KnowledgeView({ subject, topic, openNonce = 0, setView, 
     const failed = articleLoad.id === current.id && articleLoad.status === 'error';
     return (
       <div>
-        <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={backToIndex} style={{ marginBottom: 16 }}>
+        <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={backToIndex}>
           <Way to="back" /> สารบัญ VetWiki
         </button>
         <StatePanel

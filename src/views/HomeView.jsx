@@ -2164,7 +2164,6 @@ function SubjectGrid({ subjects, customQuestions = NO_ITEMS, readingChecklist = 
               // semester 0 = cross-semester collections (the VCA past-paper
               // set), not courses that sit a paper.
               const exam = examByPhase?.get(s.id);
-              const label = EXAM_SCOPE_LABELS[phaseScope];
               if (!exam) return <div className="vmx-subject-exam is-none">ไม่มีสอบช่วงนี้</div>;
               // A paper already sat must not read like one still ahead, and
               // today's must stand out from the rest of the week. Read on
