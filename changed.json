@@ -1,0 +1,26 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "knowledge",
+  "path": "/wiki",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 866,
+  "state": "changed",
+  "picture": "01-vetmock-knowledge-phone-small-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "landing",
+  "path": "/",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 68,
+  "state": "changed",
+  "picture": "02-vetmock-landing-desktop-light.jpg"
+ }
+]
