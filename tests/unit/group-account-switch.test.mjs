@@ -224,6 +224,13 @@ test('PF-20: a failed board is an error, not "nobody has scored yet"', async () 
   assert.doesNotMatch(textOf(view.tree), /ยังไม่มีใครทำข้อสอบในกลุ่มนี้/);
 });
 
+test('a member who hides from the rankings is told so on an empty board as well', async () => {
+  const { view } = await detailView({ board: () => Promise.resolve([]) });
+  const notice = find(view.tree, (n) => n.type === 'BoardPresenceNotice');
+  assert.ok(notice, 'the notice stands over the empty board');
+  assert.equal(notice.props.rows, null, 'the empty board says itself how a name gets on it');
+});
+
 test('PF-20: tab switching still works, and the shared-questions tab is gone', async () => {
   const { view } = await detailView();
   assert.equal(tabButton(view.tree, 'ข้อที่แชร์'), null, 'no tab for a share action the app never had');

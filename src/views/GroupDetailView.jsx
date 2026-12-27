@@ -162,11 +162,13 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
       {status === 'error' && <StatePanel kind="error" title="โหลดข้อมูลกลุ่มไม่สำเร็จ" body={failed[tab]} actionLabel="ลองอีกครั้ง" onAction={retryFailed} />}
 
       {status === 'ready' && tab === 'leaderboard' && (
+        <BoardPresenceNotice user={user} rows={leaderboard.length ? leaderboard : null} scope="group" onEdit={onEditIdentity} />
+      )}
+      {status === 'ready' && tab === 'leaderboard' && (
         leaderboard.length === 0 ? (
           <StatePanel art={EMPTY_ART.leaderboard} title="ยังไม่มีใครในกลุ่มทำข้อสอบ ลองเป็นคนแรก" />
         ) : (
           <>
-            <BoardPresenceNotice user={user} rows={leaderboard} scope="group" onEdit={onEditIdentity} />
             <Board rows={leaderboard} me={user.id} />
             <p className="vmx-rank-note">นับชุดที่ดีที่สุดของแต่ละคน ที่ระบบตรวจคำตอบและมีอย่างน้อย {LEADERBOARD_MIN_QUESTIONS} ข้อ คนที่ปิดการแสดงบนอันดับจะไม่อยู่ในนี้</p>
           </>
