@@ -46,7 +46,7 @@ export default function AboutView({ goHome, setView, onOpenTour }) {
       <dl className="vmx-about-counts">
         <div><dt>โจทย์ฝึก</dt><dd>{QUESTIONS.toLocaleString('en-US')}</dd></div>
         <div><dt>วิชาที่มีโจทย์</dt><dd>{COURSES}</dd></div>
-        <div><dt>รุ่นที่ช่วยกันทำ</dt><dd>83 ถึง 86</dd></div>
+        <div><dt>รุ่นที่ช่วยกันทำ (83 ถึง 86)</dt><dd>4</dd></div>
       </dl>
 
       <ul className="vmx-about-screens" aria-label="หน้าจอในแอป" tabIndex={0}>

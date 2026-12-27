@@ -32,7 +32,8 @@ function thaiLeftovers() {
   const root = document.documentElement;
   const keeps = (el) => {
     const marked = el.closest('[lang]');
-    return (marked && marked !== root) || el.closest('[translate="no"],[contenteditable=""],[contenteditable="true"],script,style,noscript,template');
+    // The landing page marks its English "en": that excuses nothing.
+    return (marked && marked !== root && marked.getAttribute('lang') !== 'en') || el.closest('[translate="no"],[contenteditable=""],[contenteditable="true"],script,style,noscript,template');
   };
   const found = new Set();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -41,7 +42,8 @@ function thaiLeftovers() {
     if (!text || !THAI.test(text)) continue;
     const el = node.parentElement;
     if (!el || keeps(el)) continue;
-    const box = el.getBoundingClientRect();
+    // A choice in a closed list has no box of its own: the list's box says whether it can be opened.
+    const box = (el.closest('select') || el).getBoundingClientRect();
     const style = getComputedStyle(el);
     if ((!box.width && !box.height) || style.visibility === 'hidden') continue;
     found.add(text.replace(/\s+/g, ' ').slice(0, 140));
@@ -131,6 +133,7 @@ function wordsOutOfPlace() {
   const ODD = [
     ['number stuck to its unit', new RegExp(`\\d(?:${UNITS})\\b`)],
     ['comma with nothing before it', /,\s*,|\(\s*,|^,\s/],
+    ['space before a comma', /\S ,/],
     ['Buddhist year', /\b25[67]\d\b/],
     ['one in the plural', /(?:^|[^\d.,/-])1 (?:days|weeks|hours|minutes|questions|cards|topics|subjects|courses|files|documents|clips|sets|notes|sessions|points|people|exams|items|boxes)\b/],
   ];
@@ -219,6 +222,21 @@ test('a word drawn apart from its number is read with it, and again when the num
     document.querySelectorAll('#counts b')[1].firstChild.nodeValue = '2';
   });
   await expect(rows).toHaveText(['1 question', '1 day', '2 cards', /^05\s?min$/, '1,204 topics', /^Overall\s?Question$/]);
+});
+
+// "Year [Year 5]  Subject [...]": the year chosen in one field was read as a count of the next field's name ("subjects").
+test('the name of a field is not a count of the field before it', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('vmx-lang', JSON.stringify('en')); } catch { /* the switch says so */ } });
+  await page.goto('/app/tools/cards');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await settle(page);
+  await page.evaluate(() => {
+    const box = document.createElement('form');
+    box.id = 'fields';
+    box.innerHTML = '<div><label>ชั้นปี</label><select><option>ปี 6</option></select></div><div><label>วิชา</label><select><option>เลือกวิชา</option></select></div>';
+    document.querySelector('#main').append(box);
+  });
+  await expect(page.locator('#fields label')).toHaveText(['Year', 'Subject']);
 });
 
 // The card around a question turns English; the question, its choices and its key stay as written.
@@ -366,6 +384,41 @@ test('the bottom bar, the exam-period pill, Home\'s tiles and streak row show th
     cut.push(...(await page.evaluate(clipped)).map((label) => `${path}: ${label}`));
   }
   expect(cut, 'labels cut short').toEqual([]);
+});
+
+// English words are longer than the Thai they stand for: four counts of the focus timer were written over each other.
+test('the focus timer\'s counts, the Anki sets and the film groups have room for their English', async ({ page, context }, info) => {
+  test.skip(info.project.name === 'chromium-desktop' || info.project.name === 'firefox-desktop', 'the narrow page is the one that runs short');
+  await page.setViewportSize({ width: 375, height: 812 });
+  await context.addInitScript(seedStudent, { now: Date.parse(PINNED_NOW), studied: await studiedQuestions() });
+  await context.addInitScript(() => { try { localStorage.setItem('vmx-lang', JSON.stringify('en')); } catch { /* the visit says so */ } });
+  await visit(page, '/app/focus');
+  await settle(page);
+  const counts = page.locator('.vmx-pomodoro-stats > div');
+  await expect(counts).toHaveCount(4);
+  const drawn = await counts.evaluateAll((cells) => cells.map((cell) => {
+    const range = document.createRange();
+    range.selectNodeContents(cell);
+    const [words, box] = [range.getBoundingClientRect(), cell.getBoundingClientRect()];
+    return { text: cell.innerText.replace(/\n/g, ' '), out: Math.max(0, Math.round(box.left - words.left), Math.round(words.right - box.right)), value: Math.round(cell.querySelector('b')?.getBoundingClientRect().top ?? 0) };
+  }));
+  for (const { text, out } of drawn) expect(out, `${text}: words outside their own column`).toBe(0);
+  expect(new Set(drawn.map((d) => d.value)).size, 'the four numbers stand in one row').toBe(1);
+
+  await visit(page, '/app/connect');
+  await settle(page);
+  const empty = page.locator('.vmx-conn-set-empty').filter({ hasText: 'Pin some while you practice' });
+  await expect(empty).toBeVisible();
+  const lines = await empty.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+  expect(lines, 'the hint of an empty set is squeezed into a column').toBe(1);
+
+  await visit(page, '/#lab');
+  await settle(page);
+  const groups = page.locator('.vmx-film-groups button');
+  await expect(groups.first()).toBeVisible();
+  for (const { text, width } of await groups.evaluateAll((all) => all.map((b) => ({ text: b.innerText, width: b.getBoundingClientRect().width })))) {
+    expect(width, `${text}: too narrow for a finger`).toBeGreaterThan(43.9);
+  }
 });
 
 // The recap card is a canvas the page's translator cannot reach: a switch draws it again, in English.

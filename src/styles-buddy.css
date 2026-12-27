@@ -274,6 +274,9 @@
 .vmx-focus-timer .vmx-btn { min-width: 120px; }
 .vmx-focus-hint { margin: 0; padding: 4px 8px; font-size: 14px; color: var(--clr-ink-soft); text-align: center; }
 .vmx-pomodoro-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* The number over its words: the words may take a second line ("Sessions in 7 days") and the numbers stay in one row. */
+.vmx-pomodoro-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 4px 2px; font-size: 14px; line-height: 1.5; text-align: center; color: var(--clr-ink-soft); }
+.vmx-pomodoro-stats b { font-size: 18px; color: var(--clr-gold-text); font-variant-numeric: tabular-nums; }
 @media (max-width: 359px) { .vmx-pomodoro-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) {
   .vmx-pomodoro { min-height: 0; }

@@ -448,6 +448,8 @@ function numberBefore(node) {
       const text = before.nodeType === 3 ? originalOf(/** @type {Text} */ (before)) : before.nodeType === 1 ? edgeText(/** @type {Element} */ (before), true) : '';
       return /(\d[\d,]*(?:\.\d+)?)\s*$/.exec(text)?.[1] ?? null;
     }
+    // The name of a field is not a count of the field before it ("ปี 6" chosen, then the label "วิชา").
+    if (at.nodeName === 'LABEL') return null;
     at = at.parentElement;
   }
   return null;

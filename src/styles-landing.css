@@ -510,7 +510,7 @@ html.lp-active { overflow-anchor: none; }
 .lp-subject-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 14px 0; }
 .lp-subject-name { font-weight: 700; font-size: 16px; line-height: 1.45; text-wrap: balance; }
 .lp-subject-sub { font-size: 14px; line-height: 1.45; color: var(--clr-ink-soft); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.lp-subject-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: auto; padding: 8px 14px 12px; }
+.lp-subject-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; margin-top: auto; padding: 8px 14px 12px; }
 .lp-subject-year, .lp-subject-count { font-size: 14px; color: var(--clr-ink-soft); }
 .lp-subject-count b { font-family: 'Fraunces', serif; font-size: 18px; color: var(--clr-ink); font-variant-numeric: lining-nums tabular-nums; }
 .lp-subjects-empty { padding: 40px 0; text-align: center; color: var(--clr-ink-soft); }
