@@ -1,0 +1,38 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "pdf-annotate",
+  "path": "/app/tools/pdf",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 492,
+  "state": "changed",
+  "picture": "01-vetmock-pdf-annotate-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "pdf-annotate",
+  "path": "/app/tools/pdf",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 208,
+  "state": "changed",
+  "picture": "02-vetmock-pdf-annotate-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "pdf-annotate",
+  "path": "/app/tools/pdf",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 204,
+  "state": "changed",
+  "picture": "03-vetmock-pdf-annotate-phone-light.jpg"
+ }
+]
