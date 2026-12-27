@@ -3,7 +3,7 @@
 // preferences key is written to localStorage. OWNER: runtime role.
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { seenEntrance, storedDesign, PREFS_KEY, DB_NAME } from './research-runtime-helpers.mjs';
+import { arrived, seenEntrance, storedDesign, PREFS_KEY, DB_NAME } from './research-runtime-helpers.mjs';
 import ws from '../../src/i18n/workspace.js';
 
 const readProjects = (page) => page.evaluate((name) => new Promise((resolve, reject) => {
@@ -32,6 +32,7 @@ test('a guest project survives a reload and a new tab, keyed by owner', async ({
   await expect(page).toHaveURL(/\/app\/p\/[0-9a-f-]{36}\/import/);
   const id = new URL(page.url()).pathname.split('/')[3];
 
+  await arrived(page);
   await page.goto('/app');
   await expect(page.getByText(name, { exact: true })).toBeVisible();
   await page.reload();
