@@ -126,6 +126,10 @@ test('the figures of the About page are whole', async ({ page }) => {
   await visit(page, '/app/about');
   await expect(page.locator('.vmx-about-counts > div').first()).toBeVisible();
   for (const n of await lines(page.locator('.vmx-about-counts dd'))) expect(n).toBe(1);
+  for (const b of await boxes(page, '.vmx-about-counts :is(dd, dt)')) {
+    expect(b.left).toBeGreaterThanOrEqual(16);
+    expect(b.right).toBeLessThanOrEqual(ZOOMED.width - 16);
+  }
 });
 
 test('the marks of a course stand beside each other, not over each other', async ({ page }) => {

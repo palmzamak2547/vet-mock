@@ -50,6 +50,7 @@
 @media (max-width: 299px) {
   .vmx-about-counts { grid-template-columns: minmax(0, 1fr); }
   .vmx-about-counts > div { flex-direction: row-reverse; align-items: baseline; gap: var(--space-3); }
+  .vmx-about-counts dd { white-space: nowrap; }
 }
 @media (max-width: 339px) {
   .vmx-about-places { grid-template-columns: repeat(3, minmax(0, 1fr)); }
