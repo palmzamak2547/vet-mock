@@ -2135,12 +2135,8 @@ function SubjectGrid({ subjects, customQuestions = NO_ITEMS, readingChecklist = 
           >
             <SubjectCover subjectId={s.id} />
             <div className="title">{s.name}</div>
-            {/* Only show English subtitle when it adds info beyond the
-                Thai title. Avoids "COM III / C ANI CLI SCI III, Companion
-                Animal" double-line on small cards. */}
-            {s.name_en && s.name_en.toLowerCase() !== s.name.toLowerCase() && (
-              <div className="sub">{s.name_en}</div>
-            )}
+            {/* Only when it adds to the name: not "COM III" twice, nor (.is-twin) a Thai name whose English is on screen. */}
+            {s.name_en && s.name_en.toLowerCase() !== s.name.toLowerCase() && <div className={/[ก-๙]/.test(s.name) ? 'sub is-twin' : 'sub'}>{s.name_en}</div>}
             {/* Registry, not the hand-set curriculum flag: the flag existed on
                 only 4 of 86 subjects, so the six biggest ปี 2 note files
                 rendered as rose "ยังไม่มีชุดข้อสอบ" while SubjectSelect said

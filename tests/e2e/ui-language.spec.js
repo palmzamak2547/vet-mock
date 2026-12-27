@@ -421,6 +421,25 @@ test('the focus timer\'s counts, the Anki sets and the film groups have room for
   }
 });
 
+// A course's card has its Thai name and its English one under it: in English the two lines read the same words.
+test('in English a course is named once on its card', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'chromium-desktop', 'the second name shows on a wide page');
+  await page.setViewportSize({ width: 1133, height: 687 });
+  await context.addInitScript(seedStudent, { now: Date.parse(PINNED_NOW), studied: await studiedQuestions() });
+  await context.addInitScript(() => { try { localStorage.setItem('vmx-lang', JSON.stringify('en')); } catch { /* the visit says so */ } });
+  await visit(page, '/app/study');
+  await settle(page);
+  const cards = page.locator('.vmx-subject-card').filter({ visible: true });
+  await expect(cards.first()).toBeVisible();
+  const named = await cards.evaluateAll((all) => all.map((card) => ['.title', '.sub'].map((part) => {
+    const el = card.querySelector(part);
+    return el?.checkVisibility() ? el.innerText.trim() : '';
+  })));
+  expect(named.length).toBeGreaterThan(5);
+  expect(named.filter(([name, second]) => name === second), 'the same name twice').toEqual([]);
+  expect(named.every(([name]) => name)).toBe(true);
+});
+
 // The recap card is a canvas the page's translator cannot reach: a switch draws it again, in English.
 test('the recap card is drawn again in English when the language switches', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'chromium-mobile', 'one engine draws the card');

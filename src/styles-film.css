@@ -169,9 +169,9 @@
 .vmx-film-marks [aria-pressed="true"] { background: var(--clr-surface-2); }
 .vmx-film-marks [aria-pressed="true"] b { background: rgb(255 214 102); color: black; }
 .vmx-film-after { margin: var(--space-3) 0 0; line-height: 1.65; text-wrap: pretty; }
-.vmx-film-source { margin: var(--space-3) 0 0; font-size: var(--text-sm); line-height: 1.6; color: var(--clr-ink-soft); }
-.vmx-film-source a { color: inherit; }
-.vmx-film-source > * { display: inline-block; }
+/* Two links in a line of small print: each is a finger tall, and the room between the lines is theirs. */
+.vmx-film-source { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); margin: var(--space-1) 0 0; font-size: var(--text-sm); line-height: 1.6; color: var(--clr-ink-soft); }
+.vmx-film-source a { padding-block: 11px; color: inherit; }
 .vmx-film-source img { vertical-align: -4px; }
 /* The way on stays at the foot of the panel while its words scroll. */
 .vmx-film-foot { position: sticky; bottom: calc(-1 * var(--space-4) - env(safe-area-inset-bottom)); margin: var(--space-3) 0 calc(-1 * var(--space-4) - env(safe-area-inset-bottom)); padding: var(--space-2) 0 calc(var(--space-4) + env(safe-area-inset-bottom)); background: var(--clr-surface); }

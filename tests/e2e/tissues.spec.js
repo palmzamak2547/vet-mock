@@ -61,6 +61,14 @@ test('the second shelf: its own groups, its own round, and an address that opens
   await expect(shelves.nth(1)).toHaveAttribute('aria-pressed', 'true');
 });
 
+// The paper and its licence are two links in one line of small print: each a finger tall, neither on the other.
+async function linksForAFinger(links) {
+  await expect(links).toHaveCount(2);
+  const [a, b] = await links.evaluateAll((all) => all.map((el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: Math.round(r.height) }; }));
+  for (const { height } of [a, b]) expect(height).toBeGreaterThanOrEqual(44);
+  expect(b.left - a.right >= 8 || b.top - a.bottom >= -1, 'the two links stand apart').toBe(true);
+}
+
 test('the third shelf: a lesion says whose tissue it is, what its marks mean and which paper it comes from', async ({ page }) => {
   await page.goto('/app/tissues');
   const shelves = page.getByRole('group', { name: 'เลือกชั้นภาพ' }).getByRole('button');
@@ -87,6 +95,7 @@ test('the third shelf: a lesion says whose tissue it is, what its marks mean and
   const paper = room(page).locator('.vmx-pic-source a').first();
   await expect(paper).toHaveAttribute('href', 'https://doi.org/10.3390/vetsci12090869');
   await expect(paper).toContainText('Nägler et al. 2025');
+  await linksForAFinger(room(page).locator('.vmx-pic-source a'));
   await expect(room(page).locator('.vmx-pic-source')).toContainText('CC BY 4.0');
   await expect(page.getByRole('button', { name: 'อ่านในสรุป' })).toBeVisible();
   // A lesion the notes do not tell of has no door to them.

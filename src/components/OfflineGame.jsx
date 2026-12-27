@@ -878,13 +878,22 @@ function render(ctx, s, textScale = 1) {
   // prompts follow <html lang> here.
   const en = document.documentElement.lang === 'en';
   if (s.state === 'ready') {
-    ctx.fillStyle = ink;
+    const prompt = en ? 'Tap to start' : 'แตะเพื่อเริ่ม';
     ctx.font = `bold ${px(18)}px sans-serif`;
     ctx.textAlign = 'center';
+    // On a plate of the theme's surface: bare words stood half on the sky, half on the hills.
+    const [plateW, plateH] = [ctx.measureText(prompt).width + px(32), px(40)];
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = surface;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(CANVAS_W / 2 - plateW / 2, CANVAS_H / 2 - px(6) - plateH / 2, plateW, plateH, plateH / 2);
+    else ctx.rect(CANVAS_W / 2 - plateW / 2, CANVAS_H / 2 - px(6) - plateH / 2, plateW, plateH);
+    ctx.fill();
+    ctx.fillStyle = ink;
     // Pulse the prompt (the how-to-play line sits under the canvas, in page text)
     const pulse = 0.85 + 0.15 * Math.sin(s.frame * 0.08);
     ctx.globalAlpha = pulse;
-    ctx.fillText(en ? 'Tap to start' : 'แตะเพื่อเริ่ม', CANVAS_W / 2, CANVAS_H / 2);
+    ctx.fillText(prompt, CANVAS_W / 2, CANVAS_H / 2);
     ctx.globalAlpha = 1;
     ctx.textAlign = 'left';
   } else if (s.state === 'gameover') {
