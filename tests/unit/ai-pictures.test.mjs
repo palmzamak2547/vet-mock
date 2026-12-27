@@ -63,10 +63,23 @@ test('a subject by name, in Thai or English; nothing is made up for what is not 
   assert.ok(find('มีภาพปรสิตไหม').have[0].count < find('มีภาพเชื้อไหม').have[0].count);
 });
 
+test('what is not on a shelf is said not to be there, and a short word finds its organ', () => {
+  for (const q of ['อยากดูภาพพยาธิหัวใจ', 'ภาพพยาธิตัวกลม', 'ภาพดอกไม้', 'รูปหมาพันธุ์คอร์กี้', 'x-ray นิ่ว']) {
+    assert.deepEqual([find(q).exact, names(find(q))], [false, []], q);
+  }
+  for (const q of ['ภาพ CT สมอง', 'ultrasound ท้องหมา', 'รูปปอดหมูติดเชื้อ', 'x-ray งู']) assert.equal(find(q).exact, false, `${q}: what is shown is of something else`);
+  for (const [q, first] of [
+    ['ภาพรก', /^Placent/], ['ภาพขน', /[Hh]air/], ['ภาพหู', /\b[Ee]ar\b/], ['รูปตาแมว', /eye|Iris|Conjunctiva/], ['ภาพรังไข่', /follicle/],
+    ['ภาพ lymphoma', /lymphoma/], ['ภาพเนื้องอกเต้านม', /Mammary carcinoma/], ['ภาพกระเพาะ', /^Stomach$/], ['ภาพกระเพาะปัสสาวะ', /Urinary bladder/],
+    ['ภาพ pancreas', /pancreas/], ['ภาพปอด', /[Ll]ung/],
+  ]) assert.match(names(find(q))[0], first, q);
+});
+
 test('beside an answer: only a picture named for what was asked', () => {
   assert.deepEqual(names(beside('mast cell tumor ในหมารักษายังไง')), ['Mast cell tumour']);
   assert.deepEqual(names(beside('โรคพิษสุนัขบ้ามีอาการอะไรบ้าง')), ['Rabies encephalitis (Negri body)'], 'pseudorabies is another disease');
-  for (const q of ['สวัสดีครับ', 'วิธีคิดเกรด', 'ขนาดยา meloxicam ในแมว', 'หัวใจหมามีกี่ห้อง', 'หมากินช็อกโกแลต', 'feline panleukopenia']) assert.deepEqual(beside(q).items, [], q);
+  assert.ok(names(beside('หมาเป็น lymphoma รักษายังไง')).every((n) => /lymphoma/.test(n)));
+  for (const q of ['สวัสดีครับ', 'หมาขาหัก', 'วิธีคิดเกรด', 'ขนาดยา meloxicam ในแมว', 'หัวใจหมามีกี่ห้อง', 'หมากินช็อกโกแลต', 'feline panleukopenia']) assert.deepEqual(beside(q).items, [], q);
 });
 
 test('an abbreviation two diseases share joins neither to the other', () => {

@@ -53,6 +53,8 @@ const CHAT_ALIAS_GROUPS = [
   ['ไข้สามวัน', 'bovine ephemeral fever', 'ephemeral fever', 'bef'],
   ['hypertrophic cardiomyopathy', 'hcm'],
   ['ตับอ่อน', 'pancreas', 'pancreatic'],
+  ['ต่อมหมวกไต', 'adrenal', 'adrenal gland'],
+  ['กระดูกอ่อน', 'cartilage'],
 ];
 // Abbreviations two different things share: feline panleukopenia and fowlpox are both FPV, a bowel
 // disease and Gumboro both IBD, the packed cell volume and a pig's circovirus both PCV. A glossary

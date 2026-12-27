@@ -89,7 +89,7 @@ function shelfDocs() {
       const group = groups.get(row.group);
       return {
         kind: shelf.id, id: row.id, group: null, of: row.group, open: OPEN.has(shelf.id),
-        title: `${row.th} ${row.en}`,
+        title: `${row.th} ${row.en} ${PART_OF[row.id] || ''}`,
         text: [row.see.th, row.see.en, ...animals.flatMap((a) => [a.th, a.en]), group?.th, group?.en, ...(row.read || row.note || []).slice(-1), ...row.pictures.flatMap((p) => [p.slide, p.stain])].filter(Boolean).join(' '),
         name: [row.th, row.en],
         about: animals.length ? [animals.map((a) => a.th).join(', '), animals.map((a) => a.en).join(', ')] : [group?.th || '', group?.en || ''],
@@ -165,9 +165,32 @@ const animalsOf = (d) => {
 };
 // "พิษสุนัขบ้าเทียม" and "pseudorabies" hold the name of another disease.
 const FALSE_NAME = /เทียม|pseudo/i;
+// The shelf's parasites are single cells and a fungus carries the worms' name: a worm is shown only by a row that says it is one.
+const WORM = /พยาธิ(?:ตัว|ใบไม้|หัวใจ|ไส้เดือน|เส้นด้าย|ปากขอ|แส้ม้า|เม็ดตืด|หลอดเลือด)|หนอนพยาธิ|ตัวตืด|(?:heart|hook|tape|round|whip|lung|kidney)?worms?\b|\bflukes?\b|nematod\w*|cestod\w*|trematod\w*|helminth(?!osporium)\w*/i;
+const FUNGUS_NAMED_WORM = 'helminthosporium';
+// "กระเพาะ" alone is the stomach, not the bladder of the urine or of a fish's air.
+const OTHER_BLADDER = /กระเพาะ(?:ปัสสาวะ|ลม)|bladder/i;
+// What these rows are part of, as a reader asks for it.
+const PART_OF = {
+  'primordial-follicle': 'รังไข่ ovary', 'secondary-follicle': 'รังไข่ ovary', 'mature-follicle': 'รังไข่ ovary',
+  alveoli: 'ปอด lung', bronchiole: 'ปอด lung',
+};
+// Pictures nobody has here: a row counts as one only when its own words say it was made so.
+const MADE_SO = [
+  /อั[ลน]ตร้?า\s?ซาวน?ด์?|ultraso\w*|sonogra\w*|echocardio\w*|เอคโค่?/i, /\bct\b|ซีที(?:สแกน)?|tomogra\w*/i, /\bmri\b|เอ็มอาร์ไอ/i,
+  /\be[ck]g\b|คลื่นไฟฟ้าหัวใจ/i, /endoscop\w*|ส่องกล้อง/i,
+];
+// A question about a disease wants the diseased tissue before the healthy one.
+const DISEASE = /มะเร็ง|เนื้องอก|อักเสบ|ติดเชื้อ|โรค|tumou?r|cancer|(?:om|it)(?:a|is)\b|patholog|lesion|infect/i;
 // What a question asks of a thing, which no picture is named for.
 const ASPECT = /โครงสร้าง|ส่วนประกอบ|ลักษณะ|อธิบาย|สรุป|เล่า|เรื่อง|เกี่ยวกับ|\b(?:structure|explain|summari[sz]e|about)\b/gi;
+// How sure a picture beside an answer has to be: "หมาขาหัก" is not a film of a broken bone plate.
+const BESIDE_AT = 0.36;
 const plain = (t) => t.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
+const WORDS = new Intl.Segmenter('th', { granularity: 'word' });
+const wordsOf = (t) => [...WORDS.segment(t.toLowerCase())].filter((s) => s.isWordLike).map((s) => s.segment);
+// The word list drops what is this short (รก, ขน, หู, ตา); in a name it stands alone or ends a word (รูขุมขน).
+const namedShort = (d, w) => (d.words ||= wordsOf(d.name.join(' '))).some((x) => x === w || x.endsWith(w));
 
 // ── what is asked ───────────────────────────────────────────────────
 
@@ -265,42 +288,66 @@ export function findPictures(corpus, { query, terms = [], member = false, max = 
   const out = { kinds, exact: false, items: [], have: beside ? [] : have, locked: 0 };
 
   const { concepts } = rest ? buildConcepts(rest, { extraTerms: terms }) : { concepts: [] };
-  if (!concepts.some((c) => c.core)) {
+  const subjects = concepts.filter((c) => c.core && !c.species);
+  const short = subjects.length || beside ? [] : [...new Set(concepts.filter((c) => !c.core).flatMap((c) => c.forms.map((f) => f.thai).filter(Boolean)))];
+  const byShort = docs.flatMap((d, i) => (short.some((w) => namedShort(d, w)) ? [{ i, score: d.kind === 'slides' ? 12 : 24, coverage: 1 }] : []));
+  if (short.length && !byShort.length) return out; // a word nothing here is called by
+  if (!subjects.length && !byShort.length) {
     if (beside) return out;
+    const wanted = new Set([...(of || []), ...concepts.map((c) => c.species).filter(Boolean)]);
     const named = docs.filter((d) => (asked ? asked.has(d.kind) && only(d) : d.kind !== 'slides'));
-    const theirs = of?.size ? named.filter((d) => [...animalsOf(d)].some((a) => of.has(a))) : named;
-    const pool = theirs.length ? theirs : named;
+    const theirs = wanted.size ? named.filter((d) => [...animalsOf(d)].some((a) => wanted.has(a))) : named;
+    const pool = theirs.length || !of ? theirs : named;
     const open = pool.filter(mine);
     return { ...out, exact: theirs.length > 0, items: browse(open, max, day, (d) => (asked ? d.of : d.kind)).map((d) => shape(d)), locked: pool.length - open.length };
   }
 
-  const titled = new Set(); // rows that carry the subject in their name, and not only its animal
-  for (const c of concepts) if (c.core && !c.species) for (const f of c.forms) for (const [d, h] of index.hits(f)) if (h.title) titled.add(d);
+  const titled = new Set(byShort.map((r) => r.i)); // rows that carry the subject in their name, and not only its animal
+  const holds = subjects.map((c) => { // and the rows that hold each part of it at all
+    const rows = new Set();
+    for (const f of c.forms) for (const [d, h] of index.hits(f)) { rows.add(d); if (h.title) titled.add(d); }
+    return rows;
+  });
+  const whole = (i) => !holds.length || holds.filter((rows) => rows.has(i)).length / holds.length > 0.7;
+  const how = MADE_SO.filter((re) => re.test(query));
+  const madeSo = (d) => how.every((re) => re.test(d.title));
+  const worm = WORM.test(rest);
+  const stomach = /กระเพาะ(?!ปัสสาวะ|ลม)/.test(rest);
+  const other = (d) => (worm && !WORM.test(`${d.title} ${d.text}`)) || (stomach && OTHER_BLADDER.test(d.title))
+    || (d.id === FUNGUS_NAMED_WORM && !/sporium|รา/i.test(rest));
   const animals = new Set(concepts.map((c) => c.species).filter(Boolean));
   const elsewhere = (d) => animals.size > 0 && animalsOf(d).size > 0 && ![...animalsOf(d)].some((a) => animals.has(a));
   const phrase = plain(rest);
   const stray = (d) => !animals.size && speciesIn(d.name[0]).size > 0 && !speciesIn(rest).size;
+  const latin = (rest.toLowerCase().match(/[a-z][a-z-]{4,}/g) || []).filter((w) => !speciesIn(w).size);
   const called = (d) => phrase.length > 1 && d.name.some((n) => plain(n) === phrase || (plain(n).startsWith(phrase) && !stray(d)));
+  const typed = (d) => (!stray(d) && latin.length > 0 && latin.every((w) => d.name.some((n) => n.toLowerCase().split(/[^a-z-]+/).includes(w))));
+  const ill = DISEASE.test(rest);
   // Asked for no kind, a picture of the thing itself comes before a film or a slide that shows it among others.
   // A fish's kidney waits behind the kidney when no animal was named.
   const weight = (d) => (asked || (d.kind !== 'slides' && d.kind !== 'film') ? 1 : 0.6)
-    * (stray(d) ? 0.7 : 1)
+    * (stray(d) ? 0.5 : 1)
+    * (ill && d.kind === 'tissues' ? 0.6 : 1)
     * (FALSE_NAME.test(d.name.join(' ')) && !FALSE_NAME.test(rest) ? 0.4 : 1);
-  const { results } = index.rank(concepts, { limit: 80 });
+  const results = byShort.length ? byShort : index.rank(concepts, { limit: 80 }).results;
   // A name typed as it stands ("ไตปลา", which the word list reads as a dish) is found without the index.
   if (!results.length && !beside) docs.forEach((d, i) => { if (called(d)) results.push({ i, score: 0.8, coverage: 1 }); });
   const ranked = results
-    .map((r) => ({ ...r, doc: docs[r.i], score: r.score * weight(docs[r.i]) * (titled.has(r.i) ? 1.5 : 1) * (called(docs[r.i]) ? 1.5 : 1) }))
+    .map((r) => ({ ...r, doc: docs[r.i], score: r.score * weight(docs[r.i]) * (titled.has(r.i) ? 1.5 : 1) * (typed(docs[r.i]) ? 2 : called(docs[r.i]) ? 1.5 : 1) }))
+    .filter((r) => !other(r.doc))
     .filter((r) => (!asked || asked.has(r.doc.kind) || (r.doc.kind === 'slides' && !asked.has('film') && !asked.has('models')))
       && r.coverage >= (beside ? 0.6 : 0.5) && (!beside || (titled.has(r.i) && (!FALSE_NAME.test(r.doc.name.join(' ')) || FALSE_NAME.test(rest)))))
     .sort((a, b) => b.score - a.score || a.i - b.i);
   const top = ranked[0]?.score || 0;
   const near = ranked.filter((r) => r.score >= top * 0.45 && r.coverage >= ranked[0].coverage * 0.8);
-  const right = near.filter((r) => !elsewhere(r.doc));
+  const fits = near.filter((r) => !elsewhere(r.doc) && (!beside || relevance(r.score) >= BESIDE_AT));
+  // A disease typed by its name is only that disease.
+  const same = ill ? fits.filter((r) => typed(r.doc)) : [];
+  const right = same.length ? same : fits;
   const pool = right.length ? right : beside ? [] : near;
   const shown = pool.filter((r) => mine(r.doc)).slice(0, max);
   return {
-    ...out, exact: right.length > 0 && shown.length > 0,
+    ...out, exact: right.length > 0 && shown.length > 0 && whole(right[0].i) && madeSo(right[0].doc),
     items: shown.map((r) => shape(r.doc, relevance(r.score), shown.length < 3 ? 3 : 0)),
     locked: pool.length - pool.filter((r) => mine(r.doc)).length,
   };
