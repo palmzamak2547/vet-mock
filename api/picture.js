@@ -7,7 +7,7 @@
 // /pictures/1280/film/dog-chest.jpg here and the edge keeps the answer.
 //
 // The input is an address anyone can type, so it is looked up, never followed:
-// two widths, and only a figure ai/picture-files.js lists. Anything else is a 404
+// three widths, and only a figure ai/picture-files.js lists. Anything else is a 404
 // before a byte is fetched. The figure is read from our own site by the path
 // on that list, and drawn new, without its metadata.
 import sharp from 'sharp';
@@ -46,7 +46,7 @@ export default async function handler(req, res, { fetchImpl = fetch } = {}) {
     // A drawing with a clear ground is drawn for a white page; without this a JPEG turns it black.
     const jpeg = await sharp(bytes, { limitInputPixels: 40_000_000 })
       .rotate().flatten({ background: '#ffffff' })
-      .resize({ width: asked.width, height: asked.width * 2, fit: 'inside', withoutEnlargement: true })
+      .resize({ width: asked.width, height: asked.width === 960 ? 960 : asked.width * 2, fit: 'inside', withoutEnlargement: true })
       .jpeg({ quality: asked.width <= 480 ? 76 : 84, mozjpeg: true, progressive: true })
       .toBuffer();
     res.setHeader('Content-Type', 'image/jpeg');

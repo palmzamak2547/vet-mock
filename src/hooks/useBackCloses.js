@@ -12,10 +12,20 @@ import { dropEntry, hearFirst, ownPop, pushEntry } from '../lib/case-entry.js';
 export function useBackCloses() {
   const [open, setOpen] = useState(false);
   const entry = useRef(null);
+  const deaf = useRef(null);
+  const listen = useCallback(() => {
+    deaf.current ??= hearFirst((event) => {
+      if (!ownPop(entry.current, event.state)) return false;
+      entry.current = null;
+      setOpen(false);
+      return true;
+    });
+  }, []);
   const show = useCallback(() => {
     if (!entry.current) entry.current = pushEntry();
+    listen(); // with the entry, not once the sheet is drawn: a Back in between left the sheet open with no entry to close it
     setOpen(true);
-  }, []);
+  }, [listen]);
   const hide = useCallback((then) => {
     const mine = entry.current;
     entry.current = null;
@@ -31,13 +41,8 @@ export function useBackCloses() {
     entry.current = pushEntry();
   }, []);
   useEffect(() => {
-    if (!open) return undefined;
-    return hearFirst((event) => {
-      if (!ownPop(entry.current, event.state)) return false;
-      entry.current = null;
-      setOpen(false);
-      return true;
-    });
-  }, [open]);
+    if (open) listen();
+    return () => { deaf.current?.(); deaf.current = null; };
+  }, [open, listen]);
   return { open, show, hide, under };
 }

@@ -134,6 +134,19 @@ test('the endpoint makes a JPEG no wider than asked, for any site', async () => 
   assert.match(res.headers['cache-control'], /s-maxage=31536000/);
 });
 
+test('a LINE card gets a picture of at most 1,024 pixels on either side, a tall one too', async () => {
+  const { docs } = pictureIndex(corpus);
+  const tall = docs.flatMap((d) => d.pictures).reduce((a, b) => (b.height / b.width > a.height / a.width ? b : a));
+  assert.ok(tall.height > tall.width);
+  const res = fakeRes();
+  await picture({ method: 'GET', query: { w: '960', at: /\/pictures\/960\/(.+)\.jpg$/.exec(pictureUrl(tall.src, 960))[1] } }, res, { fetchImpl: async () => new Response(readFileSync(`public${tall.src}`)) });
+  const meta = await sharp(res.body).metadata();
+  assert.deepEqual([res.code, meta.width <= 1024, meta.height <= 1024], [200, true, true]);
+  // vercel.json sends each of these widths here
+  const rule = JSON.parse(readFileSync('vercel.json', 'utf8')).rewrites.find((r) => r.destination.startsWith('/api/picture')).source;
+  assert.deepEqual(/:w\(([\d|]+)\)/.exec(rule)[1].split('|').map(Number).sort((a, b) => a - b), [...PICTURE_WIDTHS].sort((a, b) => a - b));
+});
+
 test('it fetches nothing that is not on the list, and keeps no failure', async () => {
   let calls = 0;
   const fetchImpl = async () => { calls += 1; return new Response('', { status: 500 }); };
