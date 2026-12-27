@@ -6114,11 +6114,16 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 }
 /* Home on a phone: three courses to a row, so all of a year's courses pass in two screens. The course list under
    "ฝึกข้อสอบ" keeps the large cards. */
+@media (min-width: 360px) and (max-width: 1023px) { .vmx-duty-stream .vmx-subject-card .sub { display: none; } }
 @media (min-width: 360px) and (max-width: 760px) {
   .vmx-duty-stream > .vmx-subject-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-2); }
   .vmx-duty-stream .vmx-subject-card--illustrated { --subject-card-inset: 10px; --subject-cover-height: 80px; }
-  .vmx-duty-stream .vmx-subject-card .title { font-size: 14px; }
-  .vmx-duty-stream .vmx-subject-card .sub { display: none; }
+  .vmx-duty-stream .vmx-subject-card .title { margin-inline-end: -8px; font-size: 14px; }
+  /* "Theriogenology" is 98 px wide: wider cards and less room around the words in English. A word that is wider still
+     (a machine with another font renderer) runs into the room on its right in one piece. */
+  .vmx-duty-stream:lang(en) > .vmx-subject-grid { grid-template-columns: repeat(auto-fill, minmax(113px, 1fr)); }
+  .vmx-duty-stream:lang(en) .vmx-subject-card--illustrated { --subject-card-inset: 7px; }
+  .vmx-duty-stream:lang(en) .vmx-subject-card .title { margin: 0; overflow-wrap: normal; }
   .vmx-duty-stream .vmx-subject-marks { inset-inline: 4px; gap: 4px; }
   .vmx-duty-stream .vmx-subject-marks > span { gap: 2px; padding: 0 6px 0 4px; }
   .vmx-duty-stream .vmx-subject-marks > :nth-child(3) { display: none; }
@@ -6126,7 +6131,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 @media (min-width: 761px) and (max-width: 1023px) {
   .vmx-duty-stream > .vmx-subject-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
   .vmx-duty-stream .vmx-subject-card--illustrated { --subject-card-inset: 14px; --subject-cover-height: 112px; }
-  .vmx-duty-stream .vmx-subject-card .sub { display: none; }
 }
 @media (max-width: 360px) {
   .vmx-subject-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }

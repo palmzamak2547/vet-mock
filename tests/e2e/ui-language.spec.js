@@ -555,3 +555,41 @@ test('in English, what a student wrote stays as it was written', async ({ page, 
   await theirs('/app/pinboard', ['สรุป', 'หัวใจ', 'วันนี้']);
   await theirs('/app/tools/pdf', ['ทบทวน']);
 });
+
+// Four cards to a row at 480 px cut "Epidemiolog/y", "Reproductio/n" and "Neuroanatom/y" inside the word.
+test('a course name in English is never cut inside a word on Home', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => {
+    localStorage.setItem('vmx-lang', JSON.stringify('en'));
+    localStorage.setItem('vmx-seen-landing', '1');
+    localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+    localStorage.setItem('vmx-selected-phase', JSON.stringify('all'));
+    if (!localStorage.getItem('vmx-selected-year')) localStorage.setItem('vmx-selected-year', '5');
+  });
+  await page.goto('/app');
+  for (const year of ['5', '4', '3', '2']) {
+    await page.evaluate((y) => localStorage.setItem('vmx-selected-year', y), year);
+    await page.reload();
+    const names = page.locator('.vmx-duty-stream .vmx-subject-card .title');
+    await expect(names.first()).toBeVisible();
+    // The face the page is read in, not the one that stands in for it while it loads.
+    await page.evaluate(() => Promise.all([document.fonts.load('600 14px Sarabun', 'Aก'), document.fonts.ready]));
+    for (const [width, height] of [[390, 664], [480, 960]]) {
+      await page.setViewportSize({ width, height });
+      const cut = await names.evaluateAll((all) => all.flatMap((name) => {
+        const words = document.createTreeWalker(name, NodeFilter.SHOW_TEXT);
+        const broken = [];
+        while (words.nextNode()) {
+          for (const word of words.currentNode.data.matchAll(/[A-Za-z]+/g)) {
+            const range = document.createRange();
+            range.setStart(words.currentNode, word.index);
+            range.setEnd(words.currentNode, word.index + word[0].length);
+            if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1) broken.push(word[0]);
+          }
+        }
+        return broken;
+      }));
+      expect(cut, `year ${year} at ${width} px`).toEqual([]);
+    }
+  }
+});
