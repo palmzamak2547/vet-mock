@@ -1,0 +1,62 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "privacy",
+  "path": "/app/privacy",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 82395,
+  "state": "changed",
+  "picture": "01-vetmock-privacy-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "privacy",
+  "path": "/app/privacy",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 34402,
+  "state": "changed",
+  "picture": "02-vetmock-privacy-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "privacy",
+  "path": "/app/privacy",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 33781,
+  "state": "changed",
+  "picture": "03-vetmock-privacy-phone-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "privacy",
+  "path": "/app/privacy",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 20344,
+  "state": "changed",
+  "picture": "04-vetmock-privacy-phone-small-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "about",
+  "path": "/app/about",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 648,
+  "state": "changed",
+  "picture": "05-vetmock-about-phone-small-light.jpg"
+ }
+]
