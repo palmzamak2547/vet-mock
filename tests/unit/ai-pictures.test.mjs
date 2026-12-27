@@ -178,6 +178,22 @@ test('the bridge: questions from the bank with the key the bank holds, for a mem
   assert.equal((await over({ op: 'quiz', query: 'ขอโจทย์', member: true })).quiz.pool, 0, 'no topic, no guess');
 });
 
+test('the bridge: a file is a link a reader can open, for a member', async () => {
+  const doc = { id: 'd1', slug: 'parvo-deck-1', title: 'Canine parvovirus lecture', kind: 'lecture', subject: 'infect', mime: 'application/pdf', page_count: 40, storage_provider: 'r2', status: 'published', visibility: 'all' };
+  const fetchImpl = async (url) => {
+    const u = String(url);
+    if (u.includes('/rpc/library_search')) return Response.json([{ slug: doc.slug, page: 7, hits: 9, snippet: 'Canine parvovirus enteritis' }]);
+    return Response.json(u.includes('/library_docs') ? [doc] : []);
+  };
+  const env = { SUPABASE_URL: 'https://db.test', SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'service-key' };
+  const get = (member) => bridgeSearch(validateBridge({ op: 'files', query: 'ขอไฟล์ canine parvovirus', member }), { env, deps: { fetchImpl } });
+  const { files } = await get(true);
+  assert.equal(files[0].title, 'Canine parvovirus lecture');
+  for (const f of files) assert.match(f.url, /^https:\/\/vetmock\.com\/\S*parvo-deck-1/, 'each file has its address');
+  const guest = await get(false);
+  assert.deepEqual([guest.files, guest.locked, guest.reason], [[], files.length, 'members_only']);
+});
+
 test('what a request for questions is about, without the request', () => {
   assert.equal(quizTopic('ขอโจทย์เรื่อง rabies 10 ข้อ เป็นไฟล์ PDF พร้อมเฉลย'), 'rabies');
   assert.deepEqual(readSubjects('swine medicine').ids, ['swine-clinic']);

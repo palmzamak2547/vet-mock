@@ -155,7 +155,7 @@ async function askFiles({ query, terms, member, max }, { env, deps }) {
   if (!member) return { note: NOTE, files: [], ...membersOnly(items.length), failed: !!lib.failed };
   return {
     note: NOTE, locked: 0, failed: !!lib.failed,
-    files: items.map((f) => ({ title: f.title, kind: f.kindLabel, subject: f.subjectName, lecturer: f.lecturer, format: f.format, pages: f.pages, page: f.page, url: f.url })),
+    files: items.map((f) => ({ title: f.title, kind: f.kindLabel, subject: f.subjectName, lecturer: f.lecturer, format: f.format, pages: f.pages, page: f.page, url: f.open })),
   };
 }
 
