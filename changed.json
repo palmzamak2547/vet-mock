@@ -1,0 +1,50 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "dashboard",
+  "path": "/app/progress",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 19042,
+  "state": "changed",
+  "picture": "01-vetmock-dashboard-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "dashboard",
+  "path": "/app/progress",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 6582,
+  "state": "changed",
+  "picture": "02-vetmock-dashboard-phone-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "home",
+  "path": "/",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 579,
+  "state": "changed",
+  "picture": "03-vetmock-home-phone-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "subject-select",
+  "path": "/app/study",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 269,
+  "state": "changed",
+  "picture": "04-vetmock-subject-select-desktop-light.jpg"
+ }
+]
