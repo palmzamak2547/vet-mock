@@ -44,6 +44,8 @@ async function expectFullProfile(page) {
   // The papers are what the name index leaves out.
   await expect(dialog.getByRole('heading', { name: /ผลงานวิจัยคัดเลือก \([1-9]\d*\)/ })).toBeVisible();
   await expect(dialog.locator('article').first()).toBeVisible();
+  const papers = await dialog.locator('article a').evaluateAll((all) => all.map((a) => a.offsetHeight));
+  expect(Math.min(...papers), `heights: ${papers.join(', ')}`).toBeGreaterThanOrEqual(44);
   return dialog;
 }
 

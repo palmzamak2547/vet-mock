@@ -223,6 +223,7 @@
 .vmx-atlas-source-body section { display: grid; gap: 4px; }
 .vmx-atlas-source-body h3 { font-size: var(--text-md); line-height: var(--lh-heading); }
 .vmx-atlas-source-body ul { margin: 0; padding-left: 20px; }
+.vmx-atlas-source-body a { display: block; padding: 11px 0; }
 
 /* A laptop or an iPad on its side: the bar gives up the signs before the words */
 @media (max-width: 1239px) {

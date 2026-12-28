@@ -72,6 +72,7 @@ export function readScreen() {
     || [...main.querySelectorAll('[aria-busy="true"]')].some((el) => /กำลังโหลด|Loading/.test(el.textContent || '')));
   return {
     landing: !!document.querySelector('.lp-root main#lp-main'),
+    article: !!document.querySelector('main#text'), // the plain pages of public/blog
     view: document.querySelector('#main')?.getAttribute('data-view') || null,
     authCard: !!document.getElementById('vmx-auth-required-title'),
     errorCard: /หน้านี้(ขัดข้อง|ยังมาไม่ครบ|ยังเปิดแบบออฟไลน์ไม่ได้)|This page crashed|Part of this page hasn't arrived/.test(main?.innerText || ''),
