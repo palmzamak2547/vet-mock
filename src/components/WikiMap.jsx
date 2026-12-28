@@ -28,6 +28,7 @@ export default function WikiMap({ yearGroups, nameOf, isRead, onOpen, onClose })
       <div ref={dialogRef} className="vw-map" role="dialog" aria-modal="true" aria-labelledby="vw-map-title"
         tabIndex={-1} data-vmx-modal="true" onClick={(e) => e.stopPropagation()}>
         <header className="vw-map-head">
+          <span className="vw-map-print" aria-hidden="true" />
           <div>
             <h2 id="vw-map-title">แผนที่ VetWiki</h2>
             <p>{totals.topics.toLocaleString('en-US')} หัวข้อ ใน {totals.subjects} วิชา แตกกิ่งแบบแผนผังความรู้ของ Encyclopédie (1751)</p>

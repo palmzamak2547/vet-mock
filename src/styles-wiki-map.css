@@ -6,6 +6,12 @@
 }
 .vw-map:focus { outline: none; }
 .vw-map-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+/* The tree of knowledge of the Encyclopédie (Diderot and d'Alembert, 1751, public domain). */
+.vw-map-print {
+  flex: none; width: 58px; height: 74px; background: var(--clr-ink);
+  -webkit-mask: url('/art/wiki-tree.webp') center / contain no-repeat; mask: url('/art/wiki-tree.webp') center / contain no-repeat;
+}
+.vw-map-head > div { flex: 1; min-width: 0; }
 .vw-map-head h2 { margin: 0; font-family: var(--vw-display); font-size: var(--vw-step-2); font-weight: 600; }
 .vw-map-head p { margin: 4px 0 0; font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); }
 .vw-map-close { min-height: 44px; min-width: 44px; flex: none; }

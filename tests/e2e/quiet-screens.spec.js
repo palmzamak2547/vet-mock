@@ -123,8 +123,8 @@ test('a disagreement with the lecture is marked once, at its section, and nowher
   // The list view, where every topic row used to carry a tag and the bar a filter.
   await page.addInitScript(() => localStorage.setItem('vmx-wiki-layout', 'list'));
   await page.goto('/wiki');
-  // The list opens with its subjects folded: the bar, then one subject opened.
-  await expect(page.locator('.vw-view-bar')).toBeVisible();
+  // The list opens with its subjects folded: the way back to the shelves, then one subject opened.
+  await expect(page.getByRole('button', { name: 'ชั้นหนังสือ', exact: true })).toBeVisible();
   await expect(page.locator('.vw-filter')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'ดูหัวข้อที่มีจุดเหล่านี้' })).toHaveCount(0);
   // A search lists rows in every subject; Rabies is one with recorded points.

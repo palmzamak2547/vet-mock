@@ -184,8 +184,8 @@ for (const [view, path] of ROUTES) {
     await context.addInitScript(recordCanvasThai);
     await visit(page, path);
     await settle(page);
-    // VetWiki's index draws its featured topic once the topics are in; the walk reads it drawn.
-    if (path === '/wiki') await page.locator('.vw-featured').waitFor({ timeout: LOADING_BUDGET_MS });
+    // VetWiki's index draws its shelves once their file is in; the walk reads them drawn.
+    if (path === '/wiki') await page.locator('.vw-plates').waitFor({ timeout: LOADING_BUDGET_MS });
     // The studio opens on a card, drawn a moment after the page.
     if (path === '/app/tools/cards') await page.locator('img[src^="blob:"]').first().waitFor({ timeout: LOADING_BUDGET_MS });
     expect((await page.evaluate(readScreen)).errorCard, `${path}: the English page crashed`).toBe(false);

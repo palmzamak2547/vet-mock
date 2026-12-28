@@ -5,9 +5,9 @@
 // source (scripts/lint-wiki-coverage.mjs). Seven Year 2 subjects (97 topics)
 // have notes that have not been through that check, so they have no articles,
 // and the index left them out: a student looking in the wiki could not find
-// those notes at all. The index lists them under the shelves and opens them in
-// the notes reader, marked as not yet checked, instead of passing them off as
-// articles. The list is written with the shelves (npm run regen:wiki-registry),
+// those notes at all. The list has them as rows under their own heading that
+// says they are not yet checked, and opens them in the notes reader. A shelf
+// holds finished books only (Palm, 28 Dec 2026). The list is written with the shelves (npm run regen:wiki-registry),
 // so the index loads neither a note nor the notes registry, and a new notes
 // subject appears here until its articles exist.
 // ============================================================

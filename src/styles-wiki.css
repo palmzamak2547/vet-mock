@@ -54,7 +54,7 @@
 }
 .vw-home:hover { color: var(--clr-ink); }
 .vw-home:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; border-radius: 6px; }
-.vw-mast { padding: 4px 0 22px; margin-bottom: 22px; border-bottom: 1px solid var(--clr-border); }
+.vw-mast { padding: 4px 0 0; margin-bottom: 20px; }
 /* The VetMock logo's own setting: "Vet" roman, "Wiki" italic. 34 to 56 px. */
 .vw-wordmark {
   margin: 0; font-family: 'Fraunces', serif; font-weight: 600;
@@ -267,7 +267,7 @@
    carry content: the strip's counts and date, the contents heading, the
    VetWiki crumb. The shelves are controls, not content, and print as blank pages. */
 @media print {
-  .vw-home, .vw-actions, .vw-anchor, .vw-share-menu, .vw-library, .vw-view-bar, .vw-search { display: none !important; }
+  .vw-home, .vw-actions, .vw-anchor, .vw-share-menu, .vw-library, .vw-search { display: none !important; }
   .vw-strip { break-inside: avoid; }
   .vw-dek.is-short { display: block; overflow: visible; }
   .vw-strip-cell, .vw-crumbs button { display: flex !important; }
@@ -279,17 +279,11 @@
   .vw-sources > h2 { break-after: avoid; }
 }
 
-/* ── Index: the view switch ───────────────────────────────────────── */
-.vw-view-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 22px 0 0; }
-.vw-view-switch { display: inline-flex; padding: 2px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface); }
-.vw-view-switch button {
-  all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
-  border-radius: var(--r-pill); font-family: var(--vw-label); font-size: 14px; font-weight: 600; color: var(--clr-ink-soft);
-}
-/* The primary button's sage: an ink block was the darkest thing on the light
-   page and, inverted, the brightest on the dark one. */
-.vw-view-switch button[aria-pressed='true'] { background: var(--clr-sage); color: var(--clr-sage-on); }
-.vw-view-switch button:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
+/* ── Index: the other ways to look at it, at the foot ────────────── */
+.vw-ways { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; }
+.vw-ways.is-top { margin-top: 18px; }
+@media print { .vw-ways { display: none !important; } }
+
 .vw-read-mark { margin-left: auto; padding-left: 8px; font-family: var(--vw-label); font-size: 14px; color: var(--clr-sage-text); white-space: nowrap; }
 /* Reduced motion: no spine moves; the open one is marked by its underline. */
 

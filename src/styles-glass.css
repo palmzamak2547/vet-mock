@@ -69,7 +69,7 @@
   box-shadow: inset 0 0 0 var(--g-edge) var(--clr-sage-text) !important;
 }
 :root[data-design="glass"] :is(.vmx-chip, .vmx-section-tabs, .vmx-section-tabs button, .vmx-share-seg, .vmx-share-seg button,
-  .vmx-buddy-mode, .vmx-buddy-mode button, .vw-view-switch) { border-radius: var(--r-pill); }
+  .vmx-buddy-mode, .vmx-buddy-mode button) { border-radius: var(--r-pill); }
 
 /* Unfiltered scrims let the panel sample the page and keep fixed controls
    anchored to the viewport. Sticky children of a sheet use a flat surface. */
