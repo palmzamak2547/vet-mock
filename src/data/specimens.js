@@ -30,6 +30,7 @@ const GOAT = { th: 'แพะ', en: 'Goat' };
 const PIG = { th: 'สุกร', en: 'Pig' };
 const SHEEP = { th: 'แกะ', en: 'Sheep' };
 const FOUR = { th: 'ซ้ายไปขวา แกะ สุกร โค ม้า', en: 'Left to right: sheep, pig, cattle, horse' };
+const CATS = { th: 'ซ้ายไปขวา เสือลายเมฆ สิงโต แมวพัลลัส', en: "Left to right: clouded leopard, lion, Pallas's cat" };
 
 const CLEARED = { th: 'ฉีดสีเข้าหลอดเลือด แล้วทำเนื้อให้ใส', en: 'Vessels injected, tissue cleared' };
 const LATEX = { th: 'ฉีดยางลาเท็กซ์เข้าหลอดเลือด แล้วดองฟอร์มาลิน', en: 'Latex injection, then formalin' };
@@ -37,6 +38,7 @@ const FORMALIN = { th: 'ดองฟอร์มาลิน', en: 'Formalin fix
 const CAST = { th: 'ฉีดเรซินเข้าหลอดเลือด แล้วกัดเนื้อออก', en: 'Resin injected into the vessels, tissue dissolved' };
 const GLYCERIN = { th: 'แช่กลีเซอรีน', en: 'Glycerination' };
 const SCANNED = { th: 'หัวใจสด สแกนเป็นสามมิติด้วยโทรศัพท์', en: 'Fresh heart, scanned in 3D with a phone' };
+const AFTER_DEATH = { th: 'ลูกตาของสัตว์ในสวนสัตว์ เก็บหลังตาย', en: 'Eyes of zoo animals, taken after death' };
 const NOT_TO_SCALE = { th: 'ขนาดในภาพไม่ใช่สัดส่วนจริงระหว่างชนิดสัตว์', en: 'Not to scale between the animals' };
 const NECROPSY = { th: 'หัวใจสด จากการผ่าซากแกะที่แข็งแรงดี', en: 'Fresh heart of a healthy sheep, taken out at necropsy' };
 
@@ -46,6 +48,7 @@ const MUSEUM = { by: 'Wagner Souza e Silva', place: 'Museum of Veterinary Anatom
 /** The papers that opened an organ and let its picture be shown. */
 export const PAPERS = {
   12096356: { by: 'Rusakova et al.', year: 2025, journal: 'Modern Technologies in Medicine', at: '10.17691/stm2025.17.2.02' },
+  13238145: { by: 'Klećkowska-Nawrot et al.', year: 2026, journal: 'BMC Veterinary Research', at: '10.1186/s12917-026-05480-1' },
   13796186: { by: 'de Brito et al.', year: 2026, journal: 'Frontiers in Veterinary Science', at: '10.3389/fvets.2026.1947831' },
 };
 export const sourceOf = ({ at, file }) => (file ? { ...MUSEUM, file } : paperOf(PAPERS, at));
@@ -53,6 +56,7 @@ export const sourceOf = ({ at, file }) => (file ? { ...MUSEUM, file } : paperOf(
 export const SPECIMEN_GROUPS = [
   { id: 'heart', th: 'หัวใจ', en: 'Heart' },
   { id: 'nerve', th: 'สมองและไขสันหลัง', en: 'Brain and spinal cord' },
+  { id: 'eye', th: 'ลูกตา', en: 'Eye' },
   { id: 'viscera', th: 'ปอด ตับ ลำไส้ ไต', en: 'Lungs, liver, gut, kidney' },
   { id: 'repro', th: 'ระบบสืบพันธุ์', en: 'Reproduction' },
   { id: 'limb', th: 'หัวและขา', en: 'Head and limbs' },
@@ -206,6 +210,57 @@ export const SPECIMENS = [
       en: 'A short piece with its cut face. A vessel filled with green winds along the surface.',
     },
     pictures: [{ at: 'specimens/horse-spinal-cord', file: 'Equine spinal cord.jpg', size: [576, 554], made: LATEX }],
+  },
+  {
+    id: 'real-eye', group: 'eye', en: 'Eyeball', th: 'ลูกตา', animal: CATS,
+    read: ['vet-histo', 'histo--special-sense', 'Corneoscleral junction (limbus)'],
+    see: {
+      th: 'กระจกตาต่อกับตาขาวที่ limbus ในเสือลายเมฆและสิงโตขอบนี้มีเม็ดสีเข้ม',
+      en: 'The cornea meets the sclera at the limbus, which is dark with pigment in the clouded leopard and the lion.',
+    },
+    pictures: [{
+      at: 'specimens/pmc13238145-4-cornea', size: [740, 227], focus: '100% 50%', made: AFTER_DEATH,
+      mark: {
+        th: 'c: กระจกตา (cornea)\ncl: ขอบกระจกตา (limbus)\nbc: เยื่อบุตาส่วนคลุมลูกตา (bulbar conjunctiva)\ns: ตาขาว (sclera)',
+        en: 'c: cornea\ncl: corneal limbus\nbc: bulbar conjunctiva\ns: sclera',
+      },
+    }],
+  },
+  {
+    id: 'real-eye-iris', group: 'eye', en: 'Iris and pupil', th: 'ม่านตาและรูม่านตา', animal: CATS,
+    read: ['vet-histo', 'histo--special-sense', 'Iris'],
+    see: { th: 'ม่านตาเป็นวงมีเม็ดสี ล้อมรูม่านตาไว้ตรงกลาง', en: 'The iris is a pigmented ring with the pupil in its middle.' },
+    pictures: [{
+      at: 'specimens/pmc13238145-4-iris', size: [740, 201], focus: '100% 50%', made: AFTER_DEATH,
+      mark: { th: 'i: ม่านตา (iris)\np: รูม่านตา (pupil)', en: 'i: iris\np: pupil' },
+    }],
+  },
+  {
+    id: 'real-eye-ciliary', group: 'eye', en: 'Lens and ciliary processes', th: 'เลนส์กับ ciliary processes', animal: CATS,
+    read: ['vet-histo', 'histo--special-sense', 'Ciliary body'],
+    see: { th: 'ciliary processes เป็นสันสีดำ เรียงเป็นรัศมีรอบเลนส์', en: 'The ciliary processes are black ridges, set like spokes round the lens.' },
+    pictures: [{
+      at: 'specimens/pmc13238145-4-ciliary', size: [740, 201], focus: '100% 50%', made: AFTER_DEATH,
+      mark: { th: 'l: เลนส์ (lens)\ncp: ciliary processes', en: 'l: lens\ncp: ciliary processes' },
+    }],
+  },
+  {
+    id: 'real-eye-tapetum', group: 'eye', en: 'Tapetum lucidum', th: 'ก้นตากับ tapetum lucidum', animal: CATS,
+    read: ['vet-histo', 'histo--special-sense', 'Tapetum lucidum'],
+    see: {
+      th: 'แผ่นวาวสีฟ้าอมเขียวคือ tapetum lucidum รอบนอกเป็น choroid สีน้ำตาลเข้ม',
+      en: 'The shining blue-green sheet is the tapetum lucidum. Round it lies the dark brown choroid.',
+    },
+    pictures: [
+      {
+        at: 'specimens/pmc13238145-4-fundus', size: [740, 201], focus: '100% 50%', made: AFTER_DEATH,
+        mark: { th: 'tl: tapetum lucidum\non: เส้นประสาทตา (optic nerve)', en: 'tl: tapetum lucidum\non: optic nerve' },
+      },
+      {
+        at: 'specimens/pmc13238145-4-tapetum', size: [740, 203], focus: '100% 50%', made: AFTER_DEATH,
+        mark: { th: 'tl: tapetum lucidum\nch: choroid\nr: จอตา (retina)', en: 'tl: tapetum lucidum\nch: choroid\nr: retina' },
+      },
+    ],
   },
   {
     id: 'real-lungs', group: 'viscera', en: 'Lungs and trachea', th: 'ปอดและหลอดลม', animal: DOG,

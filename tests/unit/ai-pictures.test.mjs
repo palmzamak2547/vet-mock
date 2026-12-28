@@ -87,6 +87,7 @@ test('what is not on a shelf is said not to be there, and a short word finds its
     ['ภาพรก', /^Placent/], ['ภาพขน', /[Hh]air/], ['ภาพหู', /\b[Ee]ar\b/], ['รูปตาแมว', /eye|Iris|Conjunctiva/], ['ภาพรังไข่', /follicle/],
     ['ภาพ lymphoma', /lymphoma/], ['ภาพเนื้องอกเต้านม', /Mammary carcinoma/], ['ภาพกระเพาะ', /^Stomach$/], ['ภาพกระเพาะปัสสาวะ', /Urinary bladder/],
     ['ภาพ pancreas', /pancreas/], ['ภาพปอด', /[Ll]ung/], ['ภาพพยาธิปอดแมว', /^Lungworm/], ['mitral valve', /^Heart, opened/], ['ภาพห้องหัวใจ', /^Heart, opened/], ['lungworm', /^Lungworm/],
+    ['ภาพม่านตา', /^Iris/], ['ภาพเลนส์ตา', /^Lens/], ['tapetum lucidum', /^Tapetum/], ['ciliary body', /^Lens and ciliary/],
   ]) assert.match(names(find(q))[0], first, q);
 });
 
