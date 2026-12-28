@@ -1,0 +1,74 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "image-occlusion",
+  "path": "/app/tools/image-occlusion",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 427917,
+  "state": "changed",
+  "picture": "01-vetmock-image-occlusion-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "image-occlusion",
+  "path": "/app/tools/image-occlusion",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 103249,
+  "state": "changed",
+  "picture": "02-vetmock-image-occlusion-phone-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "image-occlusion",
+  "path": "/app/tools/image-occlusion",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 73342,
+  "state": "changed",
+  "picture": "03-vetmock-image-occlusion-phone-small-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "image-occlusion",
+  "path": "/app/tools/image-occlusion",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 26289,
+  "state": "changed",
+  "picture": "04-vetmock-image-occlusion-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "ig-cards",
+  "path": "/app/tools/cards",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 1928,
+  "state": "changed",
+  "picture": "05-vetmock-ig-cards-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "feedback",
+  "path": "/app/feedback",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 741,
+  "state": "changed",
+  "picture": "06-vetmock-feedback-phone-small-light.jpg"
+ }
+]
