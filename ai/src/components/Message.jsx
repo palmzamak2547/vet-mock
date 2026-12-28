@@ -6,6 +6,7 @@ import ShareMenu, { toast } from './ShareMenu.jsx';
 import { GENERAL_NOTE, shareText } from '../lib/share.js';
 import { speak } from '../lib/speech.js';
 import { speciesOf } from '../lib/species.js';
+import '../../../src/lib/family/launcher.js';
 
 export const KIND = {
   wiki: 'VetWiki',

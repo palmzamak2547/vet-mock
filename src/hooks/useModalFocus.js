@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { openSheet } from '../lib/case-entry.js';
+import { pointerLauncher, takeLauncher } from '../lib/family/launcher.js';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -11,31 +12,8 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(',');
 
-// iOS/WebKit does not consistently focus a button after a tap. Remember the
-// actual pointer launcher so closing a lazily-mounted modal can still return
-// focus to the control the user used, rather than dropping it on <body>.
-let lastPointerLauncher = null;
-if (typeof document !== 'undefined') {
-  const rememberLauncher = (event) => {
-    const target = event.target instanceof Element
-      ? event.target.closest('button, a[href], input, select, textarea, [role="button"]')
-      : null;
-    if (target instanceof HTMLElement) lastPointerLauncher = target;
-  };
-  document.addEventListener('pointerdown', rememberLauncher, true);
-  // WebKit touch emulation and older iOS paths can dispatch touchstart without
-  // the pointerdown the desktop path relies on. Capture both at the same phase;
-  // duplicate delivery is harmless because both events name the same launcher.
-  document.addEventListener('touchstart', rememberLauncher, { capture: true, passive: true });
-  // Keyboard openings must not inherit a launcher from an earlier tap.
-  document.addEventListener('keydown', () => { lastPointerLauncher = null; }, true);
-}
-
-/** The control the last tap landed on, without forgetting it. The search
- *  frame (PaletteFrame) reads it to hand the palette its return target. */
-export function pointerLauncher() {
-  return lastPointerLauncher;
-}
+/** The search frame (PaletteFrame) reads it to hand the palette its return target. */
+export { pointerLauncher };
 
 export function setSheetOrigin(sheet, trigger) {
   if (document.documentElement?.dataset?.design !== 'glass' || !sheet || !trigger?.isConnected || sheet.contains(trigger)) return;
@@ -81,9 +59,8 @@ export function useModalFocus({ active = true, onClose, initialFocusRef, returnF
   const opener = () => {
     if (openedBy.current) return openedBy.current;
     const { activeElement } = document;
-    openedBy.current = [returnFocusRef?.current, lastPointerLauncher?.isConnected ? lastPointerLauncher : null, activeElement === document.body ? null : activeElement]
+    openedBy.current = [returnFocusRef?.current, takeLauncher(), activeElement === document.body ? null : activeElement]
       .find((el) => el instanceof HTMLElement) || null;
-    lastPointerLauncher = null;
     return openedBy.current;
   };
   useLayoutEffect(() => { if (active) opener(); }, [active]);

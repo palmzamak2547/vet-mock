@@ -47,7 +47,9 @@ test('asked again, a question goes with its picture', async ({ site: { page, ser
   expect(server.asked).toHaveLength(2);
   expect(server.asked[0].image?.data).toBeTruthy();
   expect(server.asked[1].image).toEqual(server.asked[0].image);
-  // The picture that was sent opens over the whole screen, and Back closes it without leaving the talk.
+  // The picture that was sent opens over the whole screen, and Back closes it without leaving the talk. Safari on the
+  // iPhone does not focus a button that is tapped: the focus still goes back to it, not to the top of the page.
+  await page.evaluate(() => document.addEventListener('mousedown', (event) => event.preventDefault(), { capture: true, once: true }));
   await page.getByRole('button', { name: 'เปิดรูปที่ส่งเต็มจอ' }).click();
   const sheet = page.getByRole('dialog', { name: 'ภาพขยาย' });
   await expect(sheet.getByRole('button', { name: 'ปิด' })).toBeFocused();
@@ -56,6 +58,7 @@ test('asked again, a question goes with its picture', async ({ site: { page, ser
   await page.goBack();
   await expect(sheet).toHaveCount(0);
   await expect(page.locator('.msg-user')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'เปิดรูปที่ส่งเต็มจอ' })).toBeFocused();
 });
 
 test('a practice question says which answer was right', async ({ site: { page, server } }) => {

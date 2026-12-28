@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { useZoom } from '../../hooks/useZoom.js';
 import { wholePage } from '../zoom/page.js';
 import { useBackCloses } from './back.js';
+import { takeLauncher } from './launcher.js';
 import './picture-sheet.css';
 
 const SIGNS = {
@@ -28,9 +29,9 @@ function Stage({ picture, pad, came, turns, onTurn, onClose, act }) {
     <>
       <div ref={stage} className="pic-sheet-stage" role="application" aria-label={picture.alt || 'ภาพขยาย'} tabIndex={0} data-came={came || undefined}>
         <div ref={layer} className="pic-sheet-layer" style={film ? { width: film.width, height: film.height } : undefined}>
-          {picture.thumb && state !== 'ready' && <img src={picture.thumb} alt="" draggable="false" />}
+          {picture.thumb && state !== 'ready' && <img src={picture.thumb} alt="" draggable="false" data-ready="" />}
           {picture.src && (
-            <img src={picture.src} alt={picture.alt || ''} draggable="false"
+            <img src={picture.src} alt={picture.alt || ''} draggable="false" data-ready={state === 'ready' ? '' : undefined}
               onLoad={({ target }) => { setOwn({ width: target.naturalWidth || 1000, height: target.naturalHeight || 750 }); setState('ready'); }}
               onError={() => setState('lost')} />
           )}
@@ -79,7 +80,7 @@ export default function PictureSheet({ picture, foot, index = 0, count = 1, onTu
     return () => window.removeEventListener('keydown', onKey, true);
   }, []);
   useEffect(() => {
-    const was = document.activeElement, page = document.documentElement.style, { overflow } = page;
+    const was = takeLauncher() || document.activeElement, page = document.documentElement.style, { overflow } = page;
     close.current?.focus({ preventScroll: true });
     page.overflow = 'hidden';
     const back = wholePage();

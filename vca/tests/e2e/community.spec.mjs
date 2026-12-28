@@ -145,6 +145,22 @@ test('a profile picture, and pictures on a thread and a reply', async ({ page })
   await page.keyboard.press('Escape');
   await expect(page.locator('.pic-sheet')).toHaveCount(0);
 
+  // While the large file is on its way the small picture stands in its place, with nothing painted over it.
+  await page.evaluate(() => {
+    document.addEventListener('load', window.__hold = (event) => { if (event.target.matches?.('.pic-sheet-layer > img:last-child')) event.stopPropagation(); }, true);
+  });
+  await page.locator('.thread .mg-item').first().click();
+  const held = page.locator('.pic-sheet-layer > img');
+  await expect(held).toHaveCount(2);
+  await expect(held.first()).toBeVisible();
+  await expect(held.last()).toBeHidden();
+  await page.evaluate(() => document.removeEventListener('load', window.__hold, true));
+  await page.getByRole('button', { name: 'รูปถัดไป' }).click();
+  await expect(held).toHaveCount(1);
+  await expect(held).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.pic-sheet')).toHaveCount(0);
+
   // A reply can be a picture alone.
   await page.locator('.composer input[type="file"]').setInputFiles(PHOTO);
   await expect(page.locator('.composer .tray-item.is-ready')).toHaveCount(1);

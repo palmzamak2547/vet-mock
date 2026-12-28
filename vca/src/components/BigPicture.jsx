@@ -2,6 +2,7 @@
 // itself arrived, so a tap opens it at once, also when the signal has gone since.
 import { useEffect, useState } from 'react';
 import { lazyModule } from '../lib/lazy-module.js';
+import '@vetmock/lib/family/launcher.js';
 
 const load = lazyModule(() => import('@vetmock/lib/family/PictureSheet.jsx'), (module) => module.default);
 export const readyBigPicture = () => { load().catch(() => {}); };

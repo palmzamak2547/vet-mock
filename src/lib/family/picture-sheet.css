@@ -9,7 +9,10 @@
 .pic-sheet-stage:focus-visible { outline: 3px solid white; outline-offset: -5px; }
 .pic-sheet-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; opacity: calc(1 - 0.5 * var(--away)); }
 .pic-sheet-stage[data-moving] > .pic-sheet-layer { will-change: transform; }
-.pic-sheet-layer > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; background: white; pointer-events: none; }
+.pic-sheet-layer > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+/* One on its way, or lost, leaves the small picture under it to be seen. */
+.pic-sheet-layer > img[data-ready] { background: white; }
+.pic-sheet-layer > img:not([data-ready]) { visibility: hidden; }
 @keyframes pic-sheet-in { from { opacity: 0.2; transform: translateX(var(--from)); } }
 .pic-sheet-stage[data-came] > .pic-sheet-layer > img { --from: 40px; animation: pic-sheet-in 180ms var(--ease-out); }
 .pic-sheet-stage[data-came="-1"] > .pic-sheet-layer > img { --from: -40px; }
