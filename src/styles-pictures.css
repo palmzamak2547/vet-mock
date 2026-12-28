@@ -33,7 +33,18 @@
 .vmx-pic-facts div { display: flex; gap: var(--space-2); }
 .vmx-pic-facts dt { color: var(--clr-ink-soft); }
 .vmx-pic-facts dd { margin: 0; font-weight: 600; }
-.vmx-pic-facts .vmx-pic-mark { flex-basis: 100%; flex-wrap: wrap; }
+.vmx-pic-facts .vmx-pic-mark { flex-basis: 100%; }
+/* The marks on the picture, each drawn as it stands there. A colour that the authors did not name takes the ink. */
+.vmx-pic-legend { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-weight: 400; }
+.vmx-pic-legend li { display: flex; align-items: baseline; gap: var(--space-2); }
+.vmx-pic-legend svg { flex: none; align-self: flex-start; width: 28px; height: 1.6em; fill: currentColor; stroke: currentColor; stroke-width: 0.8; }
+.vmx-pic-legend b { flex: none; min-width: 28px; text-align: center; font-weight: 600; }
+.vmx-pic-legend .is-line { fill: none; stroke-width: 2.2; }
+.vmx-pic-legend [data-colour="yellow"] { fill: gold; }
+.vmx-pic-legend [data-colour="red"] { fill: red; }
+.vmx-pic-legend [data-colour="black"] { fill: black; }
+.vmx-pic-legend [data-colour="orange"] { stroke: darkorange; }
+.vmx-pic-legend [data-colour="blue"] { fill: dodgerblue; stroke: dodgerblue; }
 /* Two links in a line of small print: each is a finger tall, and the room between the lines is theirs. */
 .vmx-pic-source { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); margin: 0; font-size: var(--text-sm); line-height: 1.6; color: var(--clr-ink-soft); }
 .vmx-pic-source a { padding-block: 11px; color: inherit; }

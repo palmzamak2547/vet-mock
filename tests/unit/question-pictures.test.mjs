@@ -20,10 +20,15 @@ test('a question gets the picture of what it names', () => {
   assert.equal(of(106643), 'purkinje-fiber');
   assert.equal(of(692043), 'plasma-cell');
   assert.equal(of(693035), 'rabies-brain', 'the right answer is read before the stem');
+  assert.equal(of(693097), 'interstitial-pneumonia', 'PRRS');
+  assert.equal(of(105627), 'fibrinous-pleuritis');
+  assert.equal(of(6843), 'lumpy-skin');
 });
 
 test('no picture where it would say nothing or something else', () => {
   assert.equal(of(531), null, 'a vaccine');
+  assert.equal(of(694659), null, 'interstitial pneumonia of another virus than PRRS');
+  assert.equal(of(8224), null, 'a match that is asked for because it is wrong');
   assert.equal(of(510), null, 'the drug of choice');
   assert.equal(of(94515), null, "Johne's disease is not tuberculosis");
   assert.equal(of(6220), null, 'tuberculosis of birds looks different');

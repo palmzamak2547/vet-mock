@@ -25,6 +25,9 @@ const ANYWHERE = [
   ['sertoli-cell-tumour', /sertoli cell tumou?r/i],
   ['distemper-brain', /distemper|\bcdv\b/i], ['pseudorabies-brain', /pseudorabies|aujeszky/i], ['pox-skin', /fowl ?pox|avipox|avian pox|ฝีดาษไก่|ฝีดาษนก/i],
   ['fip-vasculitis', /\bfip\b|feline infectious peritonitis/i], ['proliferative-ileitis', /lawsonia|proliferative (ileitis|enteropathy)|porcine intestinal adenomatosis/i],
+  ['interstitial-pneumonia', /interstitial pneumonia/i, /prrs/i], ['fibrinous-pleuritis', /fibrinous pleuritis/i, /สุกร|หมู|\bpigs?\b|swine|pleuropneumoniae/i],
+  // Shown in the yak, a close relative of cattle; the picture's own line names the animal.
+  ['lumpy-skin', /lumpy skin disease/i],
   ['pemphigus-foliaceus', /pemphigus foliaceus/i, /^(?!.*vulgaris)/is], ['prostatic-hyperplasia', /prostatic hyperplasia|\bbph\b/i], ['prostatitis', /prostatitis/i],
   ['rabies-brain', /\brabies|พิษสุนัขบ้า/i, /สมอง|brain|fluorescent|\bfat\b|\bdfa\b|neuron|histopath/i],
   ['tuberculosis', /\btubercul(?!in)|วัณโรค/i, /^(?!.*(avium|avian|นก|ไก่|สัตว์ปีก|coli)).*(รอยโรค|granulom|ผ่าซาก|acid.?fast|ต่อมน้ำเหลือง|necrop|caseous)/is],

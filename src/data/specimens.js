@@ -154,7 +154,7 @@ export const SPECIMENS = [
       th: 'หลอดเลือดสองชุดแตกแขนงสลับกันทั่วตับ ชุดหนึ่งพาเลือดเข้า อีกชุดพาเลือดออก',
       en: 'Two sets of vessels branch between each other all through the liver: one brings the blood in, the other takes it out.',
     },
-    pictures: [{ at: 'specimens/dog-liver-cast', file: 'Dog liver.jpg', size: [723, 446], made: CAST, named: true, mark: { th: 'สีเหลืองคือ portal vein สีน้ำเงินคือ hepatic veins ตามป้ายของพิพิธภัณฑ์', en: "Yellow: portal vein. Blue: hepatic veins (the museum's label)" } }],
+    pictures: [{ at: 'specimens/dog-liver-cast', file: 'Dog liver.jpg', size: [723, 446], made: CAST, named: true, mark: { th: 'สีเหลือง: portal vein\nสีน้ำเงิน: hepatic veins\nตามป้ายของพิพิธภัณฑ์', en: "Yellow cast: portal vein\nBlue cast: hepatic veins\nAs the museum's label says" } }],
   },
   {
     id: 'real-gallbladder', group: 'viscera', en: 'Double gallbladder', th: 'ถุงน้ำดีคู่', animal: CAT,
