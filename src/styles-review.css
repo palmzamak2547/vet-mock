@@ -125,7 +125,7 @@
 
 /* The round about to start, a small card for each of its cards, and the seven days after it (ReviewPack). */
 .vmx-pack { display: grid; gap: var(--space-2); margin-top: var(--space-1); }
-.vmx-pack-row { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); gap: 5px 3px; max-width: 560px; }
+.vmx-pack-row { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); gap: 5px 3px; }
 .vmx-pack-row i { height: 28px; border-radius: 3px; }
 .vmx-pack-row.is-long { display: flex; gap: 2px; }
 .vmx-pack-row.is-long i { flex: 1 1 0; min-width: 8px; }
@@ -134,9 +134,17 @@
 .vmx-pack-key { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-size: 14px; line-height: 1.6; color: var(--clr-ink); }
 .vmx-pack-key span { display: inline-flex; align-items: center; gap: 6px; }
 .vmx-pack-key i { width: 9px; height: 13px; border-radius: 2px; }
+/* The round and the week it leads to stand side by side where there is room, the rest of the page under both. */
+@media (min-width: 700px) {
+  .vmx-srs-start.has-week { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: var(--space-3); }
+  .vmx-srs-start.has-week > * { grid-column: 1 / -1; }
+  .vmx-srs-start.has-week > .vmx-decide-toggle { justify-self: start; }
+  .vmx-srs-start.has-week > .vmx-decide { grid-column: 1; grid-row: 1; }
+  .vmx-srs-start.has-week > .vmx-due-week { grid-column: 2; grid-row: 1; margin: 0 0 var(--space-3); }
+}
 .vmx-due-week { margin-top: var(--space-3); padding: var(--space-4); border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); }
 .vmx-due-week h2 { margin: 0; font-size: 16px; line-height: 1.5; }
-.vmx-due-week ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 560px; margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.vmx-due-week ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .vmx-due-week li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 118px; font-size: 14px; color: var(--clr-ink-soft); }
 .vmx-due-week b { font-weight: 600; line-height: 1.5; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
 .vmx-due-week li > i { display: flex; align-items: flex-end; overflow: hidden; width: min(28px, 72%); height: max(4px, calc(var(--tall, 0) * 64px)); border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--chart-right) 52%, var(--clr-surface)); }

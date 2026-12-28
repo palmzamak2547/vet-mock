@@ -2,7 +2,7 @@ import Mochi from '../components/Mochi.jsx';
 import { displayStem } from '../lib/match-stem.js';
 import '../styles-review.css';
 import DecideLines from '../components/DecideLines.jsx';
-import { DueWeek, PackToday } from '../components/ReviewPack.jsx';
+import { DueWeek, hasWeek, PackToday } from '../components/ReviewPack.jsx';
 import { MotionEnter, MotionButton } from '../components/MotionFeedback.jsx';
 import { useState, useMemo, useRef, useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import { createQuestionTiming, createReviewEvent, newStudySessionId } from '../lib/study-events.js';
@@ -374,6 +374,8 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
       set() {}, remove() {},
     };
     const counting = !scopeReady || (!outline && yearScope === 'all' && allYearsLoad === 'loading');
+    // Every card of the student stands in for the scope until it is counted: only whether a week is drawn is taken from it.
+    const week = counting ? dueWeek(Object.values(srCards || {}), scheduler) : stats.week;
     // While counting, the line is drawn hidden with the words the count most
     // likely brings, so the block already has their height (DecideLines): a
     // card due, and the bank's unseen cards, which are new and number in the
@@ -436,6 +438,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
           <h1>ทบทวน<em>ตามรอบ</em></h1>
         </div>
 
+        <div className={`vmx-srs-start${hasWeek(week) ? ' has-week' : ''}`}>
         <section className="vmx-decide" aria-label="รอบทบทวนวันนี้">
           {/* Nothing is claimed before the bank that holds the cards is in: a
               cold visit counted 0 and said nothing was due. */}
@@ -656,7 +659,8 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
         </div>
 
         </div>
-        {!counting && <DueWeek days={stats.week} />}
+        <DueWeek days={week} waiting={counting} />
+        </div>
       </>
     );
   }

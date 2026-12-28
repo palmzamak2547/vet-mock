@@ -19,20 +19,23 @@ export function PackToday({ due, fresh, hidden = false }) {
   );
 }
 
+/** A week is worth drawing when a card comes due after today: a single column says no more than the row above it. */
+export const hasWeek = (days) => days.slice(1).some((d) => d.count > 0);
+
 /** The colour of the row above means the same here: the part of today's column in it can be reviewed now, the rest comes
-    due later. Drawn only when a card comes due after today: a single column says no more than the row. */
-export function DueWeek({ days }) {
-  if (!days.slice(1).some((d) => d.count)) return null;
+    due later. While the bank is being counted the card stands with bare columns, so the round beside it keeps its width. */
+export function DueWeek({ days, waiting = false }) {
+  if (!hasWeek(days)) return null;
   const most = Math.max(...days.map((d) => d.count));
   return (
-    <section className="vmx-due-week" aria-labelledby="vmx-due-week-h">
+    <section className={`vmx-due-week${waiting ? ' is-wait' : ''}`} aria-labelledby="vmx-due-week-h" aria-busy={waiting || undefined}>
       <h2 id="vmx-due-week-h">ถึงรอบใน 7 วัน</h2>
       <ol role="list">
         {days.map((d, i) => (
           <li key={d.day} className={i === 0 ? 'is-today' : undefined}>
-            <b>{d.count || ''}</b>
-            <i aria-hidden="true" className={d.count ? undefined : 'is-none'} style={d.count ? { '--tall': d.count / most } : undefined}>
-              {d.now > 0 && <i style={{ height: `${(d.now / d.count) * 100}%` }} />}
+            <b>{waiting ? '' : d.count || ''}</b>
+            <i aria-hidden="true" className={d.count && !waiting ? undefined : 'is-none'} style={d.count && !waiting ? { '--tall': d.count / most } : undefined}>
+              {d.now > 0 && !waiting && <i style={{ height: `${(d.now / d.count) * 100}%` }} />}
             </i>
             <span>{d.label}</span>
           </li>

@@ -10,6 +10,8 @@
 .vmx-wrapped-badges { min-width: 0; }
 .vmx-wrapped-badges h2 { font-size: 18px; margin: 0 0 12px; color: var(--clr-ink); }
 .vmx-wrapped-badges ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+/* Four go two and two: three to a row left the last one alone. */
+.vmx-wrapped-badges ul.is-four { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(230px, 34%)), 1fr)); }
 .vmx-wrapped-badges li {
   display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; min-width: 0;
   padding: 12px 14px; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface);

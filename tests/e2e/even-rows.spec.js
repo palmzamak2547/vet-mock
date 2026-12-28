@@ -9,15 +9,21 @@ const history = Array.from({ length: 60 }, (_, i) => ({
   questionId: 7000 + i, correct: i % 3 !== 0, subject: i % 2 ? 'zoonoses' : 'com5', year: 5, phase: '1-mid',
 }));
 
+// Ten more mornings, from seven o'clock, that put the twenty wrong ones right: with them the badges are four.
+const put = Array.from({ length: 50 }, (_, i) => ({
+  ...history[(i * 3) % 60], date: Date.parse('2026-09-13T07:00:00+07:00') + Math.floor(i / 5) * DAY + (i % 5) * 60_000, correct: true,
+}));
+
 const SETS = [
   { path: '/app/focus', row: '.vmx-buddy-row', of: 10 },
   { path: '/app/mochi', row: '.vmx-buddy-row', of: 10 },
   { path: '/app/connect', row: '.vmx-reminder-times', of: 5 },
   { path: '/app/wrapped', row: '.vmx-share-actions' },
+  { path: '/app/wrapped', row: '.vmx-wrapped-badges ul', of: 4, then: put },
 ];
 const SIZES = [[320, 568], [390, 664], [480, 960], [820, 1180], [1133, 687], [1280, 800]];
 
-for (const { path, row, of } of SETS) {
+for (const { path, row, of, then = [] } of SETS) {
   test(`${path} ${row}: no choice is left alone on its last row, and none is cut`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.addInitScript((h) => {
@@ -26,7 +32,7 @@ for (const { path, row, of } of SETS) {
       localStorage.setItem('vmx-seen-landing', '1');
       localStorage.setItem('vmx-consent', JSON.stringify('essential'));
       localStorage.setItem('vmx-history', JSON.stringify(h));
-    }, history);
+    }, [...history, ...then]);
     for (const [width, height] of SIZES) {
       await page.setViewportSize({ width, height });
       if (page.url() === 'about:blank') await page.goto(path);
