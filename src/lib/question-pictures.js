@@ -31,6 +31,8 @@ const ANYWHERE = [
   ['pemphigus-foliaceus', /pemphigus foliaceus/i, /^(?!.*vulgaris)/is], ['prostatic-hyperplasia', /prostatic hyperplasia|\bbph\b/i], ['prostatitis', /prostatitis/i],
   ['rabies-brain', /\brabies|พิษสุนัขบ้า/i, /สมอง|brain|fluorescent|\bfat\b|\bdfa\b|neuron|histopath/i],
   ['tuberculosis', /\btubercul(?!in)|วัณโรค/i, /^(?!.*(avium|avian|นก|ไก่|สัตว์ปีก|coli)).*(รอยโรค|granulom|ผ่าซาก|acid.?fast|ต่อมน้ำเหลือง|necrop|caseous)/is],
+  // A healthy heart: for the question which valve it is or what the valve parts, not for its diseases or where to listen.
+  ['real-heart-open', /mitral valve/i, /ลิ้นหัวใจใด|กั้นอยู่ระหว่าง/],
   // After the diseases with a picture of their own. This one is of a herpesvirus; an adenovirus fills the nucleus another way.
   ['cowdry-a', /cowdry|intranuclear inclusion/i, /cowdry|herpes|laryngotracheitis|\bkhv\b|\behv\b/i],
 ];

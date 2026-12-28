@@ -7,7 +7,7 @@ import path from 'node:path';
 import { NOT_TOGETHER, TISSUES } from '../../src/data/tissues.js';
 import { MICROBES, MICROBES_APART } from '../../src/data/microbes.js';
 import { LESIONS, LESIONS_APART, PAPERS } from '../../src/data/lesions.js';
-import { SPECIMENS, SPECIMENS_APART } from '../../src/data/specimens.js';
+import { PAPERS as ORGAN_PAPERS, SPECIMENS, SPECIMENS_APART } from '../../src/data/specimens.js';
 import { loadNotesSubject } from '../../src/data/note-corpus.js';
 import { LICENCES, sourceUrl } from '../../src/lib/paper-source.js';
 import { PHOTOS } from '../../src/data/atlas-tints.js';
@@ -65,6 +65,14 @@ test('every tissue leads to a heading the notes have', () => {
   }
 });
 
+// One mark to a line, "the mark: what it points at", the same marks in both languages (letters are the same letters).
+function marksAgree({ at, mark }) {
+  const [thai, english] = ['th', 'en'].map((tongue) => (mark?.[tongue] ?? '').split('\n').map((line) => /^(.+?): \S/.exec(line)?.[1] ?? null));
+  assert.deepEqual(thai.map(Boolean), english.map(Boolean), at);
+  for (const [i, key] of thai.entries()) if ([key, english[i]].some((one) => /^(?:[A-Z]{1,4}|[a-z]{1,2})$/.test(one ?? ''))) assert.equal(key, english[i], at);
+  for (const line of (mark?.th ?? '').split('\n')) assert.ok((line.match(/: /g) ?? []).length < 2, `two marks on one line: ${at}`);
+}
+
 test('a lesion comes out of a paper that says so, and its file is named after it', async () => {
   const cut = LESIONS.flatMap((lesion) => lesion.pictures.map(({ at }) => at));
   assert.deepEqual(fs.readdirSync('public/figures/lesions').sort(), cut.map((at) => `${path.basename(at)}.webp`).sort(), 'every file of the folder is a picture of the shelf');
@@ -79,23 +87,26 @@ test('a lesion comes out of a paper that says so, and its file is named after it
     assert.deepEqual([width, height], size, at);
     assert.deepEqual([itemOf(picture).width, itemOf(picture).height], size, at);
     for (const words of [picture.animal, picture.mark]) if (words) assert.ok(words.th && words.en && !/[\u0e00-\u0e7f]/.test(words.en), `${tissue.id} ${at}`);
-    // One mark to a line, "the mark: what it points at", the same marks in both languages (letters are the same letters).
-    const [thai, english] = ['th', 'en'].map((tongue) => (picture.mark?.[tongue] ?? '').split('\n').map((line) => /^(.+?): \S/.exec(line)?.[1] ?? null));
-    assert.deepEqual(thai.map(Boolean), english.map(Boolean), at);
-    for (const [i, mark] of thai.entries()) if (/^[A-Z]{1,2}$/i.test(mark ?? '') || /^[A-Z]{1,2}$/i.test(english[i] ?? '')) assert.equal(mark, english[i], at);
-    for (const line of (picture.mark?.th ?? '').split('\n')) assert.ok((line.match(/: /g) ?? []).length < 2, `two marks on one line: ${at}`);
+    marksAgree(picture);
   }
   assert.deepEqual([...used].sort(), Object.keys(PAPERS).sort(), 'a paper nothing came out of');
 });
 
-test('a specimen names its file at the museum, and its picture is the size the row says', async () => {
+test('a specimen names its file at the museum or the paper that opened it, and its picture is the size the row says', async () => {
   const cut = SPECIMENS.flatMap((specimen) => specimen.pictures);
   assert.deepEqual(fs.readdirSync('public/figures/specimens').sort(), cut.map(({ at }) => `${path.basename(at)}.webp`).sort(), 'every file of the folder is a picture of the shelf');
-  assert.equal(new Set(cut.map(({ file }) => file)).size, cut.length, 'one photograph, one picture');
+  const ours = cut.filter(({ file }) => file), printed = cut.filter(({ file }) => !file);
+  assert.equal(new Set(ours.map(({ file }) => file)).size, ours.length, 'one photograph, one picture');
+  assert.deepEqual([...new Set(printed.map(({ at }) => /pmc(\d+)-/.exec(at)[1]))].sort(), Object.keys(ORGAN_PAPERS).sort(), 'a paper nothing came out of');
   for (const { tissue, picture } of rowOf(shelfOf('real-heart').rows)) {
     const { source, at, size } = picture;
-    assert.ok(source.by && source.place && LICENCES[source.licence], at);
-    assert.match(sourceUrl(source), /^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^ ]+\.jpe?g$/, at);
+    assert.ok(source.by && LICENCES[source.licence], at);
+    marksAgree(picture);
+    if (!picture.file) {
+      assert.ok(source.year && source.journal, at);
+      assert.match(source.fig, /^Fig\. \d+[A-Z]?$/, at);
+      assert.match(sourceUrl(source), /^https:\/\/doi\.org\/10\./, at);
+    } else assert.match(sourceUrl(source), /^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^ ]+\.jpe?g$/, at);
     const { width, height } = await sharp(onDisk(pictureSrc(picture))).metadata();
     assert.deepEqual([width, height], size, at);
     for (const words of [picture.animal, picture.made, picture.mark]) if (words || words === picture.made) assert.ok(words.th && words.en && !/[\u0e00-\u0e7f]/.test(words.en), `${tissue.id} ${at}`);

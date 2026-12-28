@@ -102,7 +102,7 @@ export default function PictureRoom({ items, start = 0, title, door, onClose }) 
               {near.map(({ other, index }, i) => (
                 <li key={other.src}>
                   <button type="button" aria-label={`ภาพที่ ${i + 1}`} aria-current={index === at || undefined} onClick={() => setAt(index)}>
-                    <img src={other.thumb || other.src} alt="" width="80" height="80" loading="lazy" decoding="async" />
+                    <img src={other.thumb || other.src} style={{ objectPosition: other.picture?.focus }} alt="" width="80" height="80" loading="lazy" decoding="async" />
                   </button>
                 </li>
               ))}

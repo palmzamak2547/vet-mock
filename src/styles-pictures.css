@@ -19,7 +19,8 @@
 }
 .vmx-pic-whole { right: var(--space-2); bottom: var(--space-2); visibility: hidden; }
 .vmx-pic-stage[data-near] ~ .vmx-pic-whole { visibility: visible; }
-.vmx-pic-turn { top: calc(50% - var(--touch-min) / 2); }
+/* In the lower corners: a wide picture leaves room above and below it, none at its sides. */
+.vmx-pic-turn { bottom: var(--space-2); }
 .vmx-pic-turn.is-back { left: var(--space-2); }
 .vmx-pic-turn.is-on { right: var(--space-2); }
 .vmx-pic-turn.is-on svg { transform: scaleX(-1); }

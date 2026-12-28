@@ -1,21 +1,26 @@
 // The fourth shelf of the picture library ("อวัยวะจริง"): real organs, photographed in their jars at the Museum of
-// Veterinary Anatomy FMVZ USP (São Paulo) and given to Wikimedia Commons under a licence that lets them be shown.
-// Read with the other shelves by src/lib/tissues.js.
+// Veterinary Anatomy FMVZ USP (São Paulo) and given to Wikimedia Commons under a licence that lets them be shown, and
+// organs opened for a published paper under such a licence. Read with the other shelves by src/lib/tissues.js.
 //
 // The name, the animal and the way it was prepared come from the museum's own label and file, read on 26 Dec 2026, not
-// by faculty. `see` says only what the photograph itself shows. A specimen whose photograph does not show what its label
+// by faculty; of an organ out of a paper they come from its caption and text, read on 28 Dec 2026. `see` says only what the photograph itself shows. A specimen whose photograph does not show what its label
 // names is left out.
 //
 //   read     [subject, topic, heading]: the note section about the same organ, where the notes have one
 //   pictures at      specimens/<name>: the file under public/figures/specimens/, cut out of the photograph and made
 //                    smaller by scripts/film-picture.mjs --to=specimens, nothing else
-//            file    its name on Wikimedia Commons: the address of its page and of its licence
+//            file    its name on Wikimedia Commons: the address of its page and of its licence. A picture without one is
+//                    out of a paper, found by the number in its name as on the shelf of lesions (PAPERS); a word after
+//                    the figure's number tells two cuts of one figure apart. Left out of Fig. 4 of paper 13796186: its
+//                    top row, where the auricle beside the left ventricle is lettered RA in the pig and the cow
 //            size    its width and height
 //            made    how the specimen was prepared
-//            focus   where the tile looks when the middle of an upright photograph is not the organ
-//            mark    what a colour means, only where the museum's label says it
+//            focus   where the tile looks when the middle of the photograph is not the organ
+//            mark    what a colour or a letter means, only where the label or the caption says it
 //            named   the label can be read on the picture: left out of the round
 //            hard    too little to tell the organ from this picture alone: left out of the round
+
+import { paperOf } from '../lib/paper-source.js';
 
 const DOG = { th: 'สุนัข', en: 'Dog' };
 const CAT = { th: 'แมว', en: 'Cat' };
@@ -23,15 +28,27 @@ const HORSE = { th: 'ม้า', en: 'Horse' };
 const COW = { th: 'โค', en: 'Cattle' };
 const GOAT = { th: 'แพะ', en: 'Goat' };
 const PIG = { th: 'สุกร', en: 'Pig' };
+const SHEEP = { th: 'แกะ', en: 'Sheep' };
+const FOUR = { th: 'ซ้ายไปขวา แกะ สุกร โค ม้า', en: 'Left to right: sheep, pig, cattle, horse' };
 
 const CLEARED = { th: 'ฉีดสีเข้าหลอดเลือด แล้วทำเนื้อให้ใส', en: 'Vessels injected, tissue cleared' };
 const LATEX = { th: 'ฉีดยางลาเท็กซ์เข้าหลอดเลือด แล้วดองฟอร์มาลิน', en: 'Latex injection, then formalin' };
 const FORMALIN = { th: 'ดองฟอร์มาลิน', en: 'Formalin fixation' };
 const CAST = { th: 'ฉีดเรซินเข้าหลอดเลือด แล้วกัดเนื้อออก', en: 'Resin injected into the vessels, tissue dissolved' };
 const GLYCERIN = { th: 'แช่กลีเซอรีน', en: 'Glycerination' };
+const SCANNED = { th: 'หัวใจสด สแกนเป็นสามมิติด้วยโทรศัพท์', en: 'Fresh heart, scanned in 3D with a phone' };
+const NOT_TO_SCALE = { th: 'ขนาดในภาพไม่ใช่สัดส่วนจริงระหว่างชนิดสัตว์', en: 'Not to scale between the animals' };
+const NECROPSY = { th: 'หัวใจสด จากการผ่าซากแกะที่แข็งแรงดี', en: 'Fresh heart of a healthy sheep, taken out at necropsy' };
 
 /** Who made the photographs, and the licence of every one of them. */
-export const MUSEUM = { by: 'Wagner Souza e Silva', place: 'Museum of Veterinary Anatomy FMVZ USP', licence: 'CC BY-SA 4.0' };
+const MUSEUM = { by: 'Wagner Souza e Silva', place: 'Museum of Veterinary Anatomy FMVZ USP', licence: 'CC BY-SA 4.0' };
+
+/** The papers that opened an organ and let its picture be shown. */
+export const PAPERS = {
+  12096356: { by: 'Rusakova et al.', year: 2025, journal: 'Modern Technologies in Medicine', at: '10.17691/stm2025.17.2.02' },
+  13796186: { by: 'de Brito et al.', year: 2026, journal: 'Frontiers in Veterinary Science', at: '10.3389/fvets.2026.1947831' },
+};
+export const sourceOf = ({ at, file }) => (file ? { ...MUSEUM, file } : paperOf(PAPERS, at));
 
 export const SPECIMEN_GROUPS = [
   { id: 'heart', th: 'หัวใจ', en: 'Heart' },
@@ -43,7 +60,8 @@ export const SPECIMEN_GROUPS = [
 
 /** Two names that would both be right of one picture. */
 export const SPECIMENS_APART = [
-  ['real-heart', 'real-heart-cast'], ['real-heart', 'real-myocardium'],
+  ['real-heart', 'real-heart-cast'], ['real-heart', 'real-myocardium'], ['real-heart', 'real-heart-open'], ['real-heart', 'real-heart-base'],
+  ['real-heart-open', 'real-heart-base'], ['real-heart-open', 'real-myocardium'],
   ['real-brain', 'real-brain-eyes'], ['real-brain', 'real-brain-slices'],
   ['real-kidney-dog', 'real-kidney-cast'], ['real-kidney-cow', 'real-kidney-cast'],
   ['real-lungs', 'real-lungs-cast'],
@@ -59,12 +77,70 @@ export const SPECIMENS = [
     },
     pictures: [
       { at: 'specimens/dog-heart-great-dane', file: 'Dog heart (Great Dane).jpg', size: [819, 746], made: CLEARED },
+      {
+        at: 'specimens/pmc13796186-4-right', size: [1248, 416], focus: '66% 50%', animal: FOUR, made: SCANNED,
+        mark: {
+          th: `LV: หัวใจห้องล่างซ้าย\nSG: ร่อง subsinuosal ด้านขวาของหัวใจ\nRV: หัวใจห้องล่างขวา\n${NOT_TO_SCALE.th}`,
+          en: `LV: left ventricle\nSG: subsinuosal groove, on the right side of the heart\nRV: right ventricle\n${NOT_TO_SCALE.en}`,
+        },
+      },
       { at: 'specimens/dog-heart-1', file: 'Dog heart 01.jpg', size: [768, 899], made: CLEARED },
       { at: 'specimens/dog-heart-2', file: 'Dog heart 02.jpg', size: [653, 631], made: CLEARED },
       { at: 'specimens/dog-heart-poodle', file: 'Dog heart (Poodle).jpg', size: [512, 440], made: CLEARED },
       { at: 'specimens/bovine-heart-zebu', file: 'Bovine heart (zebu cattle).jpg', size: [883, 943], animal: COW, made: LATEX },
       { at: 'specimens/bovine-heart', file: 'Bovine heart.jpg', size: [717, 841], animal: COW, made: LATEX },
       { at: 'specimens/caprine-heart', file: 'Caprine heart.jpg', size: [499, 572], animal: GOAT, made: LATEX },
+      {
+        at: 'specimens/pmc12096356-5a', size: [333, 371], animal: SHEEP, made: NECROPSY,
+        mark: {
+          th: 'AIVS: ร่อง anterior interventricular ในสัตว์เรียก paraconal\nLV: หัวใจห้องล่างซ้าย\nRV: หัวใจห้องล่างขวา',
+          en: 'AIVS: anterior interventricular sulcus, in animals called paraconal\nLV: left ventricle\nRV: right ventricle',
+        },
+      },
+    ],
+  },
+  {
+    id: 'real-heart-open', group: 'heart', en: 'Heart, opened', th: 'หัวใจผ่าเปิด', animal: PIG,
+    read: ['vet-histo', 'histo--circulatory-system', 'Heart ภาพรวม'],
+    see: {
+      th: 'เอ็นเส้นเล็ก (chordae tendineae) โยงขอบลิ้นหัวใจลงไปที่กล้ามเนื้อ papillary ในหัวใจห้องล่าง',
+      en: 'Thin cords (chordae tendineae) tie the edge of the valve to the papillary muscles in the ventricle.',
+    },
+    pictures: [
+      {
+        at: 'specimens/pmc13796186-5', size: [579, 931], focus: '50% 45%', made: SCANNED,
+        mark: {
+          th: 'PM: กล้ามเนื้อ pectinate\nMV: ลิ้น mitral\nTCH: chordae tendineae\nPAM: กล้ามเนื้อ papillary\nRV: หัวใจห้องล่างขวา',
+          en: 'PM: pectinate muscles\nMV: mitral valve\nTCH: chordae tendineae\nPAM: papillary muscles\nRV: right ventricle',
+        },
+      },
+      {
+        at: 'specimens/pmc12096356-7a', size: [416, 476], animal: SHEEP, made: NECROPSY, named: true,
+        mark: { th: 'หัวใจห้องล่างซ้ายผ่าเปิดขึ้นไปถึงโคน aorta', en: 'The left ventricle, opened up to the root of the aorta' },
+      },
+    ],
+  },
+  {
+    id: 'real-heart-base', group: 'heart', en: 'Base of the heart from above', th: 'ฐานหัวใจ มองจากด้านบน', animal: SHEEP,
+    see: {
+      th: 'aorta อยู่ตรงกลาง ระหว่างหลอดเลือดแดงปอดกับหัวใจห้องบนทั้งสอง',
+      en: 'The aorta stands in the middle, between the pulmonary artery and both atria.',
+    },
+    pictures: [
+      {
+        at: 'specimens/pmc12096356-5b', size: [385, 371], made: NECROPSY,
+        mark: {
+          th: 'A: aorta\nPA: หลอดเลือดแดงปอด (pulmonary artery)\nLA: หัวใจห้องบนซ้าย\nRA: หัวใจห้องบนขวา\nตัด auricle ออกแล้ว',
+          en: 'A: aorta\nPA: pulmonary artery\nLA: left atrium\nRA: right atrium\nThe auricles are cut off',
+        },
+      },
+      {
+        at: 'specimens/pmc13796186-4-top', size: [1225, 252], focus: '34% 50%', animal: FOUR, made: SCANNED,
+        mark: {
+          th: `AO: aorta\nPA: หลอดเลือดแดงปอด (pulmonary artery)\nLA: หัวใจห้องบนซ้าย\nRA: หัวใจห้องบนขวา\n${NOT_TO_SCALE.th}`,
+          en: `AO: aorta\nPA: pulmonary artery\nLA: left atrium\nRA: right atrium\n${NOT_TO_SCALE.en}`,
+        },
+      },
     ],
   },
   {

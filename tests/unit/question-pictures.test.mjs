@@ -23,10 +23,14 @@ test('a question gets the picture of what it names', () => {
   assert.equal(of(693097), 'interstitial-pneumonia', 'PRRS');
   assert.equal(of(105627), 'fibrinous-pleuritis');
   assert.equal(of(6843), 'lumpy-skin');
+  assert.equal(of(106293), 'real-heart-open');
+  assert.equal(of(106294), 'real-heart-open');
 });
 
 test('no picture where it would say nothing or something else', () => {
   assert.equal(of(531), null, 'a vaccine');
+  assert.equal(of(1565), null, 'a disease of the valve, and the heart shown is healthy');
+  assert.equal(of(694476), null, 'where to listen, not what is inside');
   assert.equal(of(694659), null, 'interstitial pneumonia of another virus than PRRS');
   assert.equal(of(8224), null, 'a match that is asked for because it is wrong');
   assert.equal(of(510), null, 'the drug of choice');

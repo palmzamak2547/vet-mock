@@ -50,7 +50,7 @@ export default {
   "ภาพจริงของเรื่องนี้": "What it really looks like",
   "โหลดภาพไม่ได้ แตะเพื่อลองใหม่": "The picture did not load. Tap to try again",
   "ภาพจริงจากงานวิจัยทางสัตวแพทย์": "Real pictures from published veterinary papers",
-  "ชิ้นส่วนจริงจากพิพิธภัณฑ์กายวิภาคสัตว์ FMVZ USP": "Real specimens from the Museum of Veterinary Anatomy, FMVZ USP",
+  "ชิ้นส่วนจริงจากพิพิธภัณฑ์กายวิภาคสัตว์ FMVZ USP และงานวิจัย": "Real specimens from the Museum of Veterinary Anatomy, FMVZ USP, and from published papers",
   "ทายชื่อจากภาพ": "Name the picture",
   "ทายถูกแล้ว {0} จาก {1}": "{0} of {1} named",
   "ทายถูกแล้ว": "Named",
