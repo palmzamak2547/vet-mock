@@ -39,11 +39,13 @@ async function seed(page, cards, { start = true, planned = true } = {}) {
 
 const bankChunk = /(?:\/assets\/data-q-com3-(?!special-)[^/]+\.js|\/src\/data\/questions-com3\.js)(?:\?.*)?$/;
 
-async function holdBank(page) {
+// outline: hold what the count reads as well (lib/bank-outline.js), so the planner is still counting.
+async function holdBank(page, { outline = false } = {}) {
   let release, requested;
   const held = new Promise(resolve => { release = resolve; });
   const bankRequested = new Promise(resolve => { requested = resolve; });
   await page.route(bankChunk, async route => { requested(); await held; await route.continue(); });
+  if (outline) await page.route(/\/assets\/bank-outline-/, async route => { await held; await route.continue(); });
   return { release, requested: bankRequested };
 }
 
@@ -154,7 +156,7 @@ test('SR waits for a held native bank before freezing its complete ordered queue
 // Firefox, the first test in this file).
 for (const planned of [true, false]) {
   test(`the start button holds still when the cards have been counted (${planned ? 'ตั้งไว้แล้ว with the reset button' : 'จัดให้แล้ว with the app reason'})`, async ({ page }) => {
-    const bank = await holdBank(page);
+    const bank = await holdBank(page, { outline: true });
     try {
       await seed(page, [figure, unsafe], { start: false, planned });
       await bank.requested;
@@ -229,6 +231,8 @@ test('a foreground bank recovery refreshes planning counts and native subject re
     const failOnce = "if(!globalThis.__srBackgroundRejected){globalThis.__srBackgroundRejected=true;return Promise.reject(new Error('synthetic background registry rejection'));}";
     await route.fulfill({ response, body: body.slice(0, opening + 1) + failOnce + body.slice(opening + 1) });
   });
+  // The outline of the bank would count all three from the start: here it cannot come, and the banks answer.
+  await page.route(/\/assets\/bank-outline-/, route => route.abort());
   await seed(page, [figure, unsafe, nativeEnglish], { start: false });
   await page.waitForFunction(() => globalThis.__srBackgroundRejected);
   await openAdjust(page);

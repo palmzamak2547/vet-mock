@@ -36,7 +36,8 @@ export function reviewQuestionsInContext(questions, {
 }
 
 export function isFlashcardCompatible(q) {
-  if (!q || !q.type) return false;
+  // A row of the bank's outline carries the answer: it has no stem to read (lib/bank-outline.js).
+  if (!q || !q.type || q.recall === false) return false;
   // User-authored flashcards (Highlight → Flashcard) always pass —
   // they were created by the user specifically for SR review.
   if (q.type === 'flashcard') return true;

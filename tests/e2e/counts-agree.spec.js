@@ -200,7 +200,7 @@ test('the warmed palette is the palette itself, even when its chunk is slow', as
   expect(await openFromSearch(page, 'ข้อสอบ com5'), 'the search card prints a count').toBeGreaterThan(0);
 });
 
-// Every bank already in memory (SR's ทุกปี loads them all): offline, another
+// Every bank already in memory (a round of SR's ทุกปี loads them all): offline, another
 // year's course is counted from memory. The first offline fix waited for the
 // network here although nothing needed fetching (review of the 5.144.4 fixes).
 // Trying the load is what makes this pass (a loaded chunk resolves without the
@@ -214,8 +214,10 @@ test('with every bank in memory, a course of another year counts offline', async
     history.pushState({ vmxView: 'sr-session' }, '', '/app/review');
     dispatchEvent(new PopStateEvent('popstate', { state: { vmxView: 'sr-session' } }));
   });
+  await page.getByRole('button', { name: 'เริ่มทบทวน', exact: true }).click();
   await com5;
-  await expect(page.getByText('กำลังโหลดทุกปี…')).toHaveCount(0, { timeout: 30000 });
+  await expect(page.locator('.vmx-flashcard')).toBeVisible({ timeout: 30000 });
+  await page.getByRole('button', { name: 'เปลี่ยนการตั้งค่า', exact: true }).click();
   await page.goBack();
   await expect(page.locator('.vmx-subject-grid')).toBeVisible({ timeout: 20000 });
   await context.setOffline(true);

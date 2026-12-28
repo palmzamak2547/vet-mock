@@ -8,6 +8,7 @@ export default {
   ...LECTURERS_IN_ENGLISH,
   "ข้อสะโพกขวาของสุนัข มองจากด้านข้าง": "Right hip of a dog, seen from the side",
   "กระดูก humerus ขวาของสุนัข มองจากด้านข้าง": "Right humerus of a dog, seen from the side",
+  "ข้อที่ผิดบ่อย": "Questions you often miss",
   "เชื้อและปรสิต": "Microbes and parasites",
   "เนื้อเยื่อ": "Tissues",
   "ฟิล์มจริง": "Radiographs",

@@ -560,7 +560,7 @@ test('the two buttons of the progress page stand still when the questions and th
     let come;
     const wait = new Promise((done) => { come = done; });
     await VISITS.vetmock.open(context, { origin: new URL(baseURL).origin, as: 'student', look: 'plain', now: Date.parse(PINNED_NOW) });
-    await context.route(/\/assets\/(?:questions-|data-q-)[^/]+\.js$|\.woff2$/, async (route) => { await wait; await route.fallback(); });
+    await context.route(/\/assets\/(?:questions-|data-q-|bank-outline-)[^/]+\.js$|\.woff2$/, async (route) => { await wait; await route.fallback(); });
     const page = await context.newPage();
     await page.goto(new URL('/app/progress', baseURL).href, { waitUntil: 'domcontentloaded' });
     const buttons = page.locator('.vmx-prog-go .vmx-btn');

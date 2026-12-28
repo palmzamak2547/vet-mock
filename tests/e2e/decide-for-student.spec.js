@@ -285,7 +285,8 @@ test('the planner line follows a row the moment it is tapped, and a size nobody 
 test('a cold planner counts before it claims anything', async ({ page }) => {
   let release;
   const held = new Promise((resolve) => { release = resolve; });
-  await page.route(/\/assets\/data-q-/, async (route) => { await held; await route.continue(); });
+  // The bank's outline, which the count reads, and the banks, which answer when it cannot come.
+  await page.route(/\/assets\/(?:data-q-|bank-outline-)/, async (route) => { await held; await route.continue(); });
   await page.addInitScript(() => {
     localStorage.setItem('vmx-selected-year', '5');
     localStorage.setItem('vmx-seen-landing', '1');
@@ -293,7 +294,7 @@ test('a cold planner counts before it claims anything', async ({ page }) => {
   });
   // Not the load event: Firefox holds it until the bank chunks this test is keeping back have arrived.
   await page.goto('/app/review', { waitUntil: 'domcontentloaded' });
-  // B6: no "0 ใบ" and no "nothing due" while the bank is still on its way.
+  // B6: no "0 ใบ" and no "nothing due" while nothing to count from is here.
   await expect(page.locator('#vmx-srs-summary')).toHaveText('กำลังนับใบที่ถึงรอบ…', { timeout: 20_000 });
   release();
   await expect(page.locator('#vmx-srs-summary')).not.toHaveText('กำลังนับใบที่ถึงรอบ…', { timeout: 30_000 });

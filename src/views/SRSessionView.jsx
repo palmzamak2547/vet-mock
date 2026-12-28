@@ -4,10 +4,11 @@ import '../styles-review.css';
 import DecideLines from '../components/DecideLines.jsx';
 import { DueWeek, PackToday } from '../components/ReviewPack.jsx';
 import { MotionEnter, MotionButton } from '../components/MotionFeedback.jsx';
-import { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react';
+import { useState, useMemo, useRef, useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import { createQuestionTiming, createReviewEvent, newStudySessionId } from '../lib/study-events.js';
 import { alertDialog } from '../lib/dialog.js';
 import { QB, SUBJECTS, loadQB, loadQBForYear, isQBYearLoaded, isQBFullyLoaded } from '../data/questions.js';
+import { loadOutline, onOutline, outlineOf } from '../lib/bank-outline.js';
 import { yearForSubject } from '../data/curriculum.js';
 import { initCard } from '../hooks/sm2.js';
 import {
@@ -81,21 +82,12 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   // in SummaryModal). They live in localStorage and don't trigger
   // React updates by themselves — we read on mount and let the
   // session refresh on the next planning step.
-  const readQuestions = () => [
-      ...QB.filter(isQuestionDeliverable),
+  const readQuestions = (bank = QB) => [
+      ...bank.filter(isQuestionDeliverable),
       ...customQuestions,
       ...loadUserFlashcards(),       // 'flashcard' + 'cloze' (mixed)
       ...loadOcclusionCards(),       // 'image-occlusion' (one per mask)
     ];
-  const allQuestions = useMemo(
-    readQuestions,
-    // qbReady matters: QB is lazy-loaded and mutated IN PLACE, so without it
-    // this memo keeps the empty snapshot for the whole mount and the view
-    // reports "ไม่มีใบที่ต้องทบทวน" for a user who does have cards due.
-    // qbRevision too: App bumps it each time more banks merge in (a year
-    // switched on Home, every year for 'ทุกปี'), which qbReady never does.
-    [customQuestions, qbReady, qbRevision, QB.length],
-  );
 
   // Persist last-used preferences
   const [savedSize, setSavedSize] = useLocalStorage('vmx-sr-session-size', 25);
@@ -185,7 +177,26 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   // into a Y4 review session. User can toggle OFF when they want
   // cross-year ("ทุกปี").
   const [yearScope, setYearScope] = useLocalStorage('vmx-sr-year-scope', 'current');
-  // 'ทุกปี' needs every year's banks, and a cold visit has loaded only the
+  // What this step counts is the bank's outline (lib/bank-outline.js), so it never waits for the questions; the round
+  // itself is dealt from the banks (startSession). Every year's for ทุกปี and for a course of another year.
+  const planYear = yearScope === 'all' || reviewYear !== selectedYear ? 'all' : selectedYear;
+  const outline = useSyncExternalStore(onOutline, () => outlineOf(planYear), () => null);
+  const [outlineLost, setOutlineLost] = useState(false);
+  useEffect(() => {
+    let here = true;
+    loadOutline(planYear).then(() => here && setOutlineLost(false), () => here && setOutlineLost(true));
+    return () => { here = false; };
+  }, [planYear]);
+  const allQuestions = useMemo(
+    () => readQuestions(outline || QB),
+    // When the banks stand in for the outline: QB is mutated IN PLACE, so
+    // without qbReady this memo keeps the empty snapshot and the view reports
+    // "ไม่มีใบที่ต้องทบทวน" for a user who does have cards due. qbRevision too:
+    // App bumps it each time more banks merge in, which qbReady never does.
+    [customQuestions, outline, outline ? '' : `${qbReady} ${qbRevision} ${QB.length}`],
+  );
+
+  // Without the outline, 'ทุกปี' needs every year's banks, and a cold visit has loaded only the
   // selected year's: the chip used to lift the year filter over what happened
   // to be loaded and say nothing. Load the rest here, whether the chip was
   // just tapped or remembered from last time. A running session is never
@@ -193,13 +204,13 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   const [allYearsLoad, setAllYearsLoad] = useState('idle'); // 'idle' | 'loading' | 'failed'
   const [allYearsTry, setAllYearsTry] = useState(0);
   useEffect(() => {
-    if (yearScope !== 'all' || !loadAllYears || isQBFullyLoaded()) return;
+    if (yearScope !== 'all' || outline || !outlineLost || !loadAllYears || isQBFullyLoaded()) return;
     setAllYearsLoad('loading');
     loadAllYears().then(
       () => setAllYearsLoad('idle'),
       () => setAllYearsLoad('failed'),
     );
-  }, [yearScope, loadAllYears, allYearsTry]);
+  }, [yearScope, outline, outlineLost, loadAllYears, allYearsTry]);
 
   const reviewPool = (questions) => {
     const inSubject = reviewQuestionsInContext(questions, {
@@ -351,7 +362,9 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   // ─── Planning step (before session starts) ──────────────────────
   if (!sessionCards) {
     const dueCount = duePool.length;
-    const scopeReady = yearScope === 'all' ? isQBFullyLoaded() : isQBYearLoaded(reviewYear);
+    const scopeReady = Boolean(outline) || (yearScope === 'all' ? isQBFullyLoaded() : isQBYearLoaded(reviewYear));
+    // After a bank failed to come: the cards a round can be dealt from now.
+    const dealable = bankError ? reviewPool(readQuestions()).duePool.length : 0;
     // What today's session is, in one line, and why (decide.js, sr.setup).
     // The rows as they are on screen now, not as storage has them: useLocalStorage
     // writes in an effect, a render after the tap, and the line must not lag.
@@ -360,7 +373,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
         : k === SR_KEYS.yearScope ? yearScope : k === SR_KEYS.phaseScope ? phaseScope : null),
       set() {}, remove() {},
     };
-    const counting = !scopeReady || (yearScope === 'all' && allYearsLoad === 'loading');
+    const counting = !scopeReady || (!outline && yearScope === 'all' && allYearsLoad === 'loading');
     // While counting, the line is drawn hidden with the words the count most
     // likely brings, so the block already has their height (DecideLines): a
     // card due, and the bank's unseen cards, which are new and number in the
@@ -430,7 +443,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
             : dueCount === 0 ? <DecideLines id="vmx-srs-summary" what="วันนี้ไม่มีใบถึงรอบ" />
               : <DecideLines id="vmx-srs-summary" what={decidedLine} why={whyLine} />}
           <PackToday key={counting ? 'counting' : todayCount} due={packDue} fresh={todayCount - packDue} hidden={counting} />
-          {yearScope === 'all' && allYearsLoad === 'failed' && (
+          {!outline && yearScope === 'all' && allYearsLoad === 'failed' && (
             <div className="vmx-config-availability" role="status">
               ยังโหลดทุกปีไม่ครบ ตอนนี้มีเฉพาะปีที่โหลดแล้ว{' '}
               <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => setAllYearsTry((n) => n + 1)}>
@@ -441,9 +454,9 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
           {bankError && (
             <div className="vmx-config-availability" role="alert">
               ยังโหลดคลังข้อสอบไม่ครบ ตรวจการเชื่อมต่อแล้วลองโหลดอีกครั้ง
-              {dueCount > 0 && (
+              {dealable > 0 && (
                 <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => startSession(true)} disabled={starting}>
-                  ทบทวนเฉพาะการ์ดที่โหลดแล้ว ({dueCount} ใบ)
+                  ทบทวนเฉพาะการ์ดที่โหลดแล้ว ({dealable} ใบ)
                 </button>
               )}
             </div>

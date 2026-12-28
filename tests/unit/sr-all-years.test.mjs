@@ -28,6 +28,7 @@ import { SUBJECTS } from '../../src/data/curriculum.js';
 import { questionInScope, scopeForPhase } from '../../src/lib/exam-scope.js';
 import { srCardFor } from '../../src/lib/user-flashcards.js';
 import { dueWeek, isMetCard } from '../../src/lib/review-week.js';
+import { loadOutline } from '../../src/lib/bank-outline.js';
 
 const read = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const SR = read('src/views/SRSessionView.jsx');
@@ -70,7 +71,7 @@ const same = (a, b) => a.length === b.length && a.every((x, i) => Object.is(x, b
 
 // SRSessionView over one bank, with App behind it.
 async function openSR({ yearScope, network = 'up', selectedPhase = null, subjectFilter = 'all',
-  phaseScope = 'current', customQuestions = [], userCards = [], srCards = {} }) {
+  phaseScope = 'current', customQuestions = [], userCards = [], srCards = {}, outline = null }) {
   const bank = await coldBank();
   await bank.loadQBForYear(5);
   const app = { qbRevision: 1, network };
@@ -102,6 +103,8 @@ async function openSR({ yearScope, network = 'up', selectedPhase = null, subject
       scheduler: 'sm2',
       loadUserFlashcards: () => userCards, loadOcclusionCards: () => [],
       customQuestions, qbReady: true, qbRevision: app.qbRevision, selectedYear: 5,
+      // The bank's outline could not come, unless a test hands one: then the banks answer, as before it existed.
+      outline, outlineLost: !outline,
       loadAllYears,
       ...state,
       setAllYearsLoad: (v) => { state.allYearsLoad = typeof v === 'function' ? v(state.allYearsLoad) : v; },
@@ -163,6 +166,17 @@ test('a ทุกปี remembered from last time loads on the way in', async ()
   const after = await sr.settle();
   assert.equal(after.eligibleCount, FULL);
   assert.ok(after.eligibleCount > cold, `still ${cold} cards after opening with ทุกปี`);
+});
+
+test('with the outline of the bank, ทุกปี is counted without fetching a single other year', async () => {
+  const outline = await loadOutline('all');
+  const sr = await openSR({ yearScope: 'all', outline });
+  const first = sr.render();
+  assert.equal(first.eligibleCount, FULL, 'the outline does not count what the banks hold');
+  const after = await sr.settle();
+  assert.equal(after.eligibleCount, FULL);
+  assert.ok(!sr.bank.isQBFullyLoaded(), 'every year\'s questions were downloaded only to be counted');
+  assert.equal(sr.state.allYearsLoad, 'idle');
 });
 
 test('offline, the planner says so, keeps this year usable, and retry loads once it is back', async () => {

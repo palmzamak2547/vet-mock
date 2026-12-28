@@ -35,6 +35,8 @@ const STAND_INS = [
     'export const isQBYearLoaded = () => true;',
     'export const isQBFullyLoaded = () => true;',
   ].join('\n')],
+  // Nor is the outline the planner counts from.
+  [/[\\/]bank-outline\.js$/, 'export const onOutline = () => () => {}; const none = []; export const outlineOf = () => none; export const loadOutline = async () => none;'],
   [/\.css$/, ''],
   [/[\\/]Mochi\.jsx$/, 'export default function Mochi() { return null; }'],
   [/[\\/]MotionFeedback\.jsx$/, [

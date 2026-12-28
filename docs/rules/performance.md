@@ -22,4 +22,5 @@ Budgets, targets and what each cost was measured to be.
 - The first stylesheet is nearly full. Styles of a lazy page go in a stylesheet that page imports, and its name goes in the Styles row of [code-map.md](code-map.md).
 - What the search box lists is fetched by a row of `OMNI_SOURCES` (`src/lib/omni-sources.js`), never imported by the box: it shows its first row when its own files are in, and `perf-budgets.json` (`search`) holds their size.
 - Every question bank is a chunk of its own, and so is the English of each course. A bank never imports another.
+- A page that only counts, filters or names questions reads the outline of the bank (`src/lib/bank-outline.js`, one small file a year, written at build by `scripts/regen-bank-outline.mjs`), not `QB`: the banks are megabytes and come later. A filter that reads a new field of a question needs that field in the outline, and `tests/unit/bank-outline.test.mjs` compares the two.
 - A dynamic import of a generated table can pull the whole table into the first load. Read the chunk after the change, not only the total.

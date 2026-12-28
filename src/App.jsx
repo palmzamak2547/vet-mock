@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, Suspense } from 'react';
+import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, useSyncExternalStore, Suspense } from 'react';
 import { lazyWithRetry } from './lib/lazy-retry.js';
 import { holdAt, keepPlace, keptTop, returnTo, stopReturn, watchPlaces } from './lib/entry-place.js';
 import { keepSet, setIn, pageOnReload } from './lib/set-entry.js';
@@ -9,6 +9,7 @@ import { flushSync } from 'react-dom';
 // App.jsx kicks off loadQB() in a top-level effect (background load
 // after first paint) and gates exam-start paths on the populated QB.
 import { QB, loadQB, loadQBForYear, isQBLoaded, isQBYearLoaded, isQBFullyLoaded, onQBMerged } from './data/questions.js';
+import { loadOutline, onOutline, outlineOf } from './lib/bank-outline.js';
 import { THEME_SYSTEM, effectiveTheme, systemPrefersDark, useSystemDark } from './lib/theme-pref.js';
 import { CHOSEN_ATTR, dropVisit, visitPrefs } from './lib/family/family.js';
 import { SUBJECTS, YEARS, CURRENT_YEAR, yearForSubject } from './data/curriculum.js';
@@ -681,6 +682,12 @@ export default function App() {
   if (courseYearMissing) banksToEnsure.push(openCourseYear);
   const ensureKey = banksToEnsure.join(',');
   const [bankAttempt, setBankAttempt] = useState(0);
+  // Every count on a first page comes from the bank's outline (lib/bank-outline.js), so the banks wait for a quiet
+  // moment instead of taking the network and the processor from the page that is being drawn. The two screens
+  // that open a set ask at once; a round started sooner loads its own.
+  const bankNow = view === 'topic-select' || view === 'config';
+  // Asked for here, beside the page's own code: Home, the review page and the progress page read it when they come.
+  useEffect(() => { if (selectedYearStored != null) loadOutline(selectedYear).catch(() => {}); }, [selectedYearStored, selectedYear]);
   const bankRetryRef = useRef({ key: '', count: 0 });
   useEffect(() => {
     // Nothing to load: the next need starts with a fresh set of retries (the
@@ -691,7 +698,7 @@ export default function App() {
     let alive = true;
     let timer = null;
     const retry = () => { if (alive) setBankAttempt((attempt) => attempt + 1); };
-    Promise.all(ensureKey.split(',').map((year) => loadQBForYear(Number(year)))).catch(() => {
+    const load = () => Promise.all(ensureKey.split(',').map((year) => loadQBForYear(Number(year)))).catch(() => {
       if (!alive) return;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
         window.addEventListener('online', retry, { once: true });
@@ -700,8 +707,10 @@ export default function App() {
       const wait = [5000, 15000, 45000][bankRetryRef.current.count++];
       if (wait) timer = setTimeout(retry, wait);
     });
+    if (bankNow || bankAttempt) load();
+    else timer = setTimeout(() => { if (alive) (window.requestIdleCallback || ((fn) => fn()))(() => { if (alive) load(); }, { timeout: 1500 }); }, 900);
     return () => { alive = false; clearTimeout(timer); window.removeEventListener('online', retry); };
-  }, [ensureKey, bankAttempt]);
+  }, [ensureKey, bankAttempt, bankNow]);
 
   // Every year's banks, for a screen that offers them all (SR's 'ทุกปี').
   // A cold visit loads only the selected year, so without this that chip
@@ -2138,13 +2147,21 @@ export default function App() {
   // The set the config screen describes. Its size is the count on screen, and
   // ConfigView reads the questions themselves for the whole-set clock, which
   // gives written and matching items more than the base time.
+  // The student's own sets (saved, weak, still wrong) may name a question of any year, and nothing on this screen
+  // loads every year: until 5.410.0 it counted for ever after ทำข้อที่อ่อน on the progress page. The outline of the
+  // bank holds them all.
+  const configCurated = USER_CURATED_MODES.has(configPracticeMode);
+  const everyYear = useSyncExternalStore(onOutline, () => outlineOf('all'));
+  useEffect(() => {
+    if (view === 'config' && configCurated && !isQBFullyLoaded()) loadOutline('all').catch(() => loadAllYears().catch(() => {}));
+  }, [view, configCurated, loadAllYears]);
   const configServedPool = useMemo(() => {
-    const scopeReady = USER_CURATED_MODES.has(configPracticeMode)
-      ? isQBFullyLoaded()
+    const scopeReady = configCurated
+      ? isQBFullyLoaded() || everyYear
       : isQBYearLoaded(selectedYear) && !courseYearMissing;
     if (!scopeReady) return null;
     const pool = buildExamPool({
-      questions: allQuestions,
+      questions: configCurated && !isQBFullyLoaded() ? [...everyYear, ...customQuestions] : allQuestions,
       practiceMode: configPracticeMode,
       subject,
       topic,
@@ -2160,7 +2177,7 @@ export default function App() {
     // Panic keeps only the questions closest to a paper, so counting the whole
     // subject here printed a number the session would never serve.
     return panicPending ? panicPool(pool) : pool;
-  }, [allQuestions, analytics?.weakQuestions, bookmarks, configPastOnly, configPracticeMode, courseYearMissing, history, panicPending, practiceMode, questionCategory, selectedPhase, selectedYear, subject, topic]);
+  }, [allQuestions, everyYear, configCurated, analytics?.weakQuestions, bookmarks, configPastOnly, configPracticeMode, courseYearMissing, history, panicPending, practiceMode, questionCategory, selectedPhase, selectedYear, subject, topic]);
   const configAvailableCount = configServedPool ? configServedPool.length : null;
   // What the ข้อที่ใช้ row needs: how many past papers this set holds on its
   // paper (null while counting), which is the set its ข้อสอบเก่า chip serves.
@@ -2303,7 +2320,9 @@ export default function App() {
     // and its subject's year is all it waits for: offline the night before,
     // the other years' banks may never have been fetched.
     const keepOrder = Boolean(onlyIds) && overrides.keepOrder === true;
-    const needsFullRegistry = isUserCuratedPool || (Boolean(onlyIds) && !keepOrder);
+    // What went wrong this year needs this year's banks alone; only an answer kept without its course may lie anywhere.
+    const yearHoldsIt = (_practiceMode === 'weak' || _practiceMode === 'wrong') && Boolean(selectedYear) && history.every((row) => row?.subject);
+    const needsFullRegistry = (isUserCuratedPool && !yearHoldsIt) || (Boolean(onlyIds) && !keepOrder);
     // Another year's course needs its own year's banks too: started while
     // they were still loading, a VCA set from year 4 served 316 of 455.
     const subjectYear = _subject && _subject !== 'all' ? yearForSubject(_subject) : null;
@@ -2313,6 +2332,7 @@ export default function App() {
       ? isQBFullyLoaded()
       : isQBYearLoaded(selectedYear) && (courseYear == null || isQBYearLoaded(courseYear)));
     if (!scopeReady) {
+      window.dispatchEvent(new Event('vmx-loading-start'));
       try {
         if (needsFullRegistry) await loadQB();
         else {
@@ -2329,7 +2349,7 @@ export default function App() {
           return startExam({ ...overrides, __guarded: true });
         }
         return;
-      }
+      } finally { window.dispatchEvent(new Event('vmx-loading-end')); }
     }
 
     // QB is a shared array mutated by the async loaders. Read it only after

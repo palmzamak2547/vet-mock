@@ -8,6 +8,7 @@ import { bootGuard } from './src/lib/family/boot-guard-plugin.mjs'
 import { forgetLostCss } from './scripts/lost-css-plugin.mjs'
 import { englishFirst } from './scripts/english-first-plugin.mjs'
 import { pdfWorkerPlugin } from './scripts/pdf-worker-plugin.mjs'
+import { bankOutlinePlugin } from './scripts/bank-outline-plugin.mjs'
 
 const atlasEntry = (server) => {
   server.middlewares.use((request, _response, next) => {
@@ -19,7 +20,7 @@ const atlasEntry = (server) => {
 export default defineConfig({
   // stripUnreadFieldsPlugin: question and wrap-up fields only the repository's scripts read stay
   // in src/ and out of what the browser downloads (scripts/strip-unread-fields.mjs).
-  plugins: [stripUnreadFieldsPlugin(), react(), forgetLostCss(), englishFirst(), pdfWorkerPlugin(), bootGuard({ transform: transformWithEsbuild, inline: true }), atlasLocalPlugin(),{ name: 'atlas-entry', configureServer: atlasEntry, configurePreviewServer: atlasEntry },
+  plugins: [bankOutlinePlugin(), stripUnreadFieldsPlugin(), react(), forgetLostCss(), englishFirst(), pdfWorkerPlugin(), bootGuard({ transform: transformWithEsbuild, inline: true }), atlasLocalPlugin(),{ name: 'atlas-entry', configureServer: atlasEntry, configurePreviewServer: atlasEntry },
     // The commit a Vercel build serves, so a live check reads it from the page instead of from a
     // version string that a release without a changelog entry never changes (5.180.0). Not in
     // atlas.html: its bytes are Atlas's offline revision, and a new revision on every deploy would
@@ -143,6 +144,8 @@ export default defineConfig({
           // named too, else it would come along and every page that keeps something on the device would fetch the cards.
           if (/src\/lib\/(user-flashcards|image-occlusion|cloze)\.js/.test(id)) return 'own-cards'
           if (id.includes('src/lib/local-extras.js')) return 'local-extras'
+          // How many questions a course has, and the sums over it: never asked for apart.
+          if (/src\/(data\/q-counts|lib\/q-count-tables)\.js/.test(id)) return 'q-counts'
           // A course's picture: the list, the small copies and the plate that draws them are asked for together. The ring
           // stands with them: Home and the progress page draw both, and alone it was one more request on Home.
           if (/src\/(components\/(SubjectCover|charts\/RingMeter)\.jsx|lib\/subject-cover-src\.js|data\/subject-covers\.js)/.test(id)) return 'subject-cover'
