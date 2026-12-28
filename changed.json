@@ -1,0 +1,14 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "wiki-article",
+  "path": "/wiki/com5/rabies",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 7167,
+  "state": "changed",
+  "picture": "01-vetmock-wiki-article-desktop-light.jpg"
+ }
+]
