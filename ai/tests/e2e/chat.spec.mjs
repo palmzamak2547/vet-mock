@@ -47,6 +47,15 @@ test('asked again, a question goes with its picture', async ({ site: { page, ser
   expect(server.asked).toHaveLength(2);
   expect(server.asked[0].image?.data).toBeTruthy();
   expect(server.asked[1].image).toEqual(server.asked[0].image);
+  // The picture that was sent opens over the whole screen, and Back closes it without leaving the talk.
+  await page.getByRole('button', { name: 'เปิดรูปที่ส่งเต็มจอ' }).click();
+  const sheet = page.getByRole('dialog', { name: 'ภาพขยาย' });
+  await expect(sheet.getByRole('button', { name: 'ปิด' })).toBeFocused();
+  await sheet.getByRole('application').press('+');
+  await expect(sheet.locator('.pic-sheet-stage[data-near]')).toBeVisible();
+  await page.goBack();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.locator('.msg-user')).toHaveCount(1);
 });
 
 test('a practice question says which answer was right', async ({ site: { page, server } }) => {

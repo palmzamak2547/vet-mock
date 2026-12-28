@@ -193,11 +193,12 @@ test('15 cycle focus inside expanded picture', async ({ page }) => {
   await page.getByText('Picture', { exact: true }).click();
   await page.getByRole('button', { name: 'ดูรูปเต็มจอ' }).focus();
   await page.keyboard.press('Enter');
-  await page.locator('.lb-img').waitFor();
+  const sheet = page.getByRole('dialog', { name: 'ภาพขยาย' });
+  await sheet.locator('.pic-sheet-layer > img').last().waitFor();
 
   for (const key of ['Tab', 'Tab', 'Shift+Tab']) {
     await page.keyboard.press(key);
-    await expect(page.locator('.lb-x')).toBeFocused();
+    expect(await sheet.evaluate((el) => el.contains(document.activeElement))).toBe(true);
   }
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'ดูรูปเต็มจอ' })).toBeFocused();

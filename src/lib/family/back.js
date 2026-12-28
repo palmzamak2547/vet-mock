@@ -1,4 +1,4 @@
-// Back closes what stands over the page (the past chats, a call and its settings) before it leaves the page: on a phone
+// Back closes what stands over the page (a picture, the past chats, a call) before it leaves the page: on a phone
 // Back is how a sheet is closed. Each open one holds an entry of the browser's history; closed by its own button, it
 // gives the entry back. One list, one listener: only the top one hears a Back.
 import { useLayoutEffect, useRef } from 'react';

@@ -96,7 +96,7 @@ export default function Table1Pane({ p }) {
                       <span className="rs-soft rs-xsmall">{t(`ws.level.${c.level}`)}</span>
                     </label>
                     {on && numeric ? (
-                      <select className="rs-select rs-select--sm" aria-label={t('ws.table1.summaryFor', { column: colName(c) })} value={chosen[c.key]} onChange={(e) => setChosen((ch) => ({ ...ch, [c.key]: e.target.value }))}>
+                      <select className="rs-select" aria-label={t('ws.table1.summaryFor', { column: colName(c) })} value={chosen[c.key]} onChange={(e) => setChosen((ch) => ({ ...ch, [c.key]: e.target.value }))}>
                         <option value="median-iqr">{t('ws.table1.medianIqr')}</option>
                         <option value="mean-sd">{t('ws.table1.meanSd')}</option>
                       </select>

@@ -1,0 +1,32 @@
+/* One picture over the whole screen of a sister site (PictureSheet.jsx). Dark in both themes, in the site's own font. */
+.pic-sheet { position: fixed; inset: 0; z-index: 90; color: rgba(255, 255, 255, 0.86); touch-action: none; overscroll-behavior: contain; }
+.pic-sheet-stage {
+  --away: 0;
+  position: absolute; inset: 0; overflow: hidden; contain: strict; cursor: grab; background: rgba(14, 13, 11, calc(1 - 0.5 * var(--away)));
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.pic-sheet-stage[data-held] { cursor: grabbing; }
+.pic-sheet-stage:focus-visible { outline: 3px solid white; outline-offset: -5px; }
+.pic-sheet-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; opacity: calc(1 - 0.5 * var(--away)); }
+.pic-sheet-stage[data-moving] > .pic-sheet-layer { will-change: transform; }
+.pic-sheet-layer > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; background: white; pointer-events: none; }
+@keyframes pic-sheet-in { from { opacity: 0.2; transform: translateX(var(--from)); } }
+.pic-sheet-stage[data-came] > .pic-sheet-layer > img { --from: 40px; animation: pic-sheet-in 180ms var(--ease-out); }
+.pic-sheet-stage[data-came="-1"] > .pic-sheet-layer > img { --from: -40px; }
+@media (prefers-reduced-motion: reduce) { .pic-sheet-stage[data-came] > .pic-sheet-layer > img { animation: none; } }
+.pic-sheet-key {
+  position: absolute; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.52); border-radius: 50%; color: white; background: rgba(14, 13, 11, 0.72);
+}
+.pic-sheet-key:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.pic-sheet-key.is-close { top: 16px; top: max(16px, env(safe-area-inset-top)); right: 16px; right: max(16px, env(safe-area-inset-right)); }
+.pic-sheet-key.is-back, .pic-sheet-key.is-on, .pic-sheet-key.is-whole { bottom: 16px; bottom: max(16px, env(safe-area-inset-bottom)); }
+.pic-sheet-key.is-back { left: 16px; left: max(16px, env(safe-area-inset-left)); }
+.pic-sheet-key.is-on, .pic-sheet-key.is-whole { right: 16px; right: max(16px, env(safe-area-inset-right)); }
+.pic-sheet-key.is-whole, .pic-sheet-stage[data-near] ~ .pic-sheet-key.is-on, .pic-sheet-stage[data-near] ~ .pic-sheet-key.is-back { visibility: hidden; }
+.pic-sheet-stage[data-near] ~ .pic-sheet-key.is-whole { visibility: visible; }
+.pic-sheet-foot, .pic-sheet-count, .pic-sheet-lost { position: absolute; left: 16px; right: 16px; margin: 0; font-size: 14px; line-height: 1.6; text-align: center; pointer-events: none; }
+.pic-sheet-foot { bottom: 0; padding: 8px 0 max(16px, env(safe-area-inset-bottom)); }
+.pic-sheet-count { bottom: 26px; bottom: max(26px, calc(env(safe-area-inset-bottom) + 10px)); }
+.pic-sheet-stage[data-near] ~ .pic-sheet-foot, .pic-sheet-stage[data-near] ~ .pic-sheet-count { visibility: hidden; }
+.pic-sheet-lost { top: 50%; }

@@ -4,7 +4,9 @@
 // takes back what was never posted).
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { BigPicture, readyBigPicture } from '../../components/BigPicture.jsx';
 import { Icon } from '../../components/Icon.jsx';
+import { leavePage } from '../../lib/scroll.js';
 import { getBackend } from '../account.js';
 import { ACCEPT_IMAGES, ACCEPT_MEDIA, MediaProblem, prepareFile } from '../media.js';
 import { problemText } from '../shapes.js';
@@ -33,7 +35,7 @@ function Picture({ item, width, onOpen, cover = false }) {
   return (
     <button type="button" className={`mg-item${loaded ? ' is-loaded' : ''}`} onClick={onOpen} aria-label={item.alt || 'ดูรูปเต็มจอ'}
       style={cover ? undefined : { aspectRatio: `${item.w} / ${item.h}` }}>
-      {src && <img src={src} alt={item.alt || ''} loading="lazy" decoding="async" width={item.w} height={item.h} onLoad={() => setLoaded(true)} />}
+      {src && <img src={src} alt={item.alt || ''} loading="lazy" decoding="async" width={item.w} height={item.h} onLoad={() => { setLoaded(true); readyBigPicture(); }} />}
     </button>
   );
 }
@@ -97,62 +99,22 @@ export function MediaGrid({ media, compact = false }) {
   return (
     <>
       <div className={`mg mg-${n === 1 ? 'one' : n}${compact ? ' mg-compact' : ''}`}>
-        {media.map((m, i) => <Picture key={m.path} item={m} width={n === 1 ? 1200 : 720} cover={n > 1} onOpen={() => setOpen(i)} />)}
+        {media.map((m, i) => <Picture key={m.path} item={m} width={n === 1 ? 1200 : 720} cover={n > 1} onOpen={() => { leavePage(); setOpen(i); }} />)}
       </div>
       {open !== null && <Lightbox media={media} index={open} onClose={close} />}
     </>
   );
 }
 
-/** Full screen, one picture at a time: arrows and swipes move, Escape or a tap outside closes. */
+/** Full screen, one picture at a time. The grid's own copy stands there until the whole file has come. */
 export function Lightbox({ media, index, onClose }) {
   const [i, setI] = useState(index);
-  const ref = useRef(null);
-  const back = useRef(document.activeElement);
-  const n = media.length;
-  const go = useCallback((d) => setI((x) => (x + d + n) % n), [n]);
-  useEffect(() => {
-    ref.current?.focus();
-    const was = back.current;
-    const onKey = (e) => {
-      if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
-      else if (e.key === 'Tab' && ref.current) {
-        const buttons = [...ref.current.querySelectorAll('button')];
-        const current = buttons.indexOf(document.activeElement);
-        const next = current < 0 ? (e.shiftKey ? buttons.length - 1 : 0)
-          : (current + (e.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
-        e.preventDefault();
-        buttons[next]?.focus();
-      } else if (e.key === 'ArrowRight') go(1);
-      else if (e.key === 'ArrowLeft') go(-1);
-    };
-    document.addEventListener('keydown', onKey, true);
-    const overflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey, true);
-      document.documentElement.style.overflow = overflow;
-      was?.focus?.({ preventScroll: true });
-    };
-  }, [go, onClose]);
-  const touch = useRef(null);
   const item = media[i];
   const src = useMediaUrl(item.path);
+  const thumb = useMediaUrl(item.path, media.length === 1 ? 1200 : 720);
   return (
-    <div className="lb" role="dialog" aria-modal="true" aria-label={`รูป ${i + 1} จาก ${n}`} tabIndex={-1} ref={ref}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
-      onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - (touch.current ?? 0); if (Math.abs(dx) > 50 && n > 1) go(dx < 0 ? 1 : -1); }}>
-      {src && <img className="lb-img" src={src} alt={item.alt || ''} />}
-      <button type="button" className="lb-x icon-btn" onClick={onClose} aria-label="ปิด"><Icon name="x" /></button>
-      {n > 1 && (
-        <>
-          <button type="button" className="lb-nav lb-prev icon-btn" onClick={() => go(-1)} aria-label="รูปก่อนหน้า"><Icon name="chevronLeft" /></button>
-          <button type="button" className="lb-nav lb-next icon-btn" onClick={() => go(1)} aria-label="รูปถัดไป"><Icon name="chevronRight" /></button>
-          <span className="lb-count" aria-hidden="true">{i + 1} / {n}</span>
-        </>
-      )}
-    </div>
+    <BigPicture picture={{ src, thumb, alt: item.alt || '', width: item.w, height: item.h }}
+      index={i} count={media.length} onTurn={(by) => setI(i + by)} onClose={onClose} />
   );
 }
 

@@ -139,11 +139,11 @@ test('a profile picture, and pictures on a thread and a reply', async ({ page })
   await expect(page.locator('.thread .mg-2 .mg-item')).toHaveCount(2);
 
   await page.locator('.thread .mg-item').first().click();
-  await expect(page.locator('.lb')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'รูป 1 จาก 2' })).toBeVisible();
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('.lb')).toHaveAttribute('aria-label', 'รูป 2 จาก 2');
+  await expect(page.getByRole('dialog', { name: 'รูป 2 จาก 2' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.locator('.lb')).toHaveCount(0);
+  await expect(page.locator('.pic-sheet')).toHaveCount(0);
 
   // A reply can be a picture alone.
   await page.locator('.composer input[type="file"]').setInputFiles(PHOTO);

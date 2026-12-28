@@ -7,9 +7,6 @@
     "src/components/PomodoroTimer.jsx": {
       "easing-literal": 1
     },
-    "src/components/TemplateLibrary.jsx": {
-      "easing-literal": 2
-    },
     "src/components/TopLoadingBar.jsx": {
       "layout-transition": 1,
       "easing-literal": 2
