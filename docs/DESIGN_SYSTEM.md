@@ -73,6 +73,12 @@ study annotations (see `lib/vetwiki/schema.js wikiTitle`). *Consolidated 2026-09
 (`npm run fonts:convert`), Google Fonts no longer serves Sarabun; only the six
 wired weights exist.*
 
+**Signs.** `✓ ✗ ◐ ≥ ≤ ≠ ≈ − μ CO₂ 10⁶ ↔ ⇒ ♀ ♂ ★` are part of the site's type
+on all four sites: `public/fonts/sarabun-signs-{400,600}.woff2`, under 4 KB each, asked
+for only by a page that shows one (`unicode-range`). Type them as plain characters.
+A sign that is missing is added in `scripts/sign-font.py` (`npm run fonts:signs`);
+`tests/unit/sign-font.test.mjs` fails when a question types one the files lack.
+
 **Where Thai lines end.** Thai has no spaces, so the browser cuts words with a
 dictionary of its own, and it cuts compounds (`พื้น/ฐาน`, `โปรโต/ซัว`) as two.
 - Content (questions, explanations, VetWiki, glossary) goes through `RichText`

@@ -43,6 +43,7 @@
     "regen:atlas": "node scripts/regen-atlas-registry.mjs",
     "lint:atlas": "node scripts/regen-atlas-registry.mjs --check",
     "fonts:convert": "node scripts/convert-fonts.mjs",
+    "fonts:signs": "python3 scripts/sign-font.py",
     "lint:changelog-latest": "node scripts/regen-latest-changelog.mjs --check",
     "lint:release-number": "node scripts/lint-release-number.mjs",
     "regen:q-counts": "node scripts/regen-q-counts.mjs",
