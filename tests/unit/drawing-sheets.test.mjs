@@ -33,9 +33,15 @@ test('the table the page reads is the one the list makes, picture for picture', 
   assert.deepEqual(readdirSync(onDisk('/templates')).filter((file) => !kept.has(file)), [], 'a picture no sheet shows');
 });
 
-test('every picture says who made it, may be shown and changed, and leads to the names of its parts', () => {
-  for (const { id, group, by, licence, names } of SHEETS) {
-    if (group === 'form') continue;
+test('every picture says who made it, may be shown and changed, and leads to the names of its parts', async () => {
+  for (const { id, form } of DRAWING_SHEETS) {
+    // A paper with drawings of a scan on it says whose scan it is.
+    const shown = new Set();
+    if (form) await FORMS[form]({ ink: async ({ scan }) => { shown.add(scan); return ''; }, say: (th) => th });
+    if (form) assert.deepEqual([...shown], [DRAWING_SHEETS.find((sheet) => sheet.id === id).scan].filter(Boolean), id);
+  }
+  for (const { id, by, licence, names } of SHEETS) {
+    if (['ecg', 'lab'].includes(id)) continue; // empty paper of our own
     assert.ok(by, `${id} has no maker`);
     assert.match(licence, /^(?:CC0|CC BY(?:-SA)? 4\.0|MIT)/, `${id}: ${licence}`);
     assert.match(names, /^\/app\/(?:atlas#specimen=|tissues#)/, id);

@@ -220,10 +220,13 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', s
     return 0.4 + clamped * 1.2; // 0.05→0.46, 0.5→1.0, 1.0→1.6
   }
 
+  // A stroke keeps its width in pixels of the picture, as it does its points: painted again on a screen of another
+  // size it is as wide as it was drawn.
+  const pen = () => ({ tool, color, size: size * scaleRef.current });
+
   // Configure the draw context for a stroke's own tool. Called once per
   // segment so highlighter alpha + eraser composite mode are correct.
-  function applyToolStyle(ctx, { tool, color, size: nib }, widthMul) {
-    const size = nib * scaleRef.current;
+  function applyToolStyle(ctx, { tool, color, size }, widthMul) {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     if (tool === 'eraser') {
@@ -347,10 +350,10 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', s
     surface: () => drawRef.current,
     grow: (stroke, added) => {
       const n = stroke.points.length;
-      for (let i = Math.max(2, n - added + 1); i <= n; i++) paintTo({ tool, color, size, points: stroke.points }, i);
+      for (let i = Math.max(2, n - added + 1); i <= n; i++) paintTo({ ...pen(), points: stroke.points }, i);
     },
     commit: ({ points }) => {
-      const stroke = { tool, color, size, points };
+      const stroke = { ...pen(), points };
       paintTail(stroke);
       add(stroke);
     },

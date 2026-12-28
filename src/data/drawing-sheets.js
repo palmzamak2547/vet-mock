@@ -13,7 +13,8 @@
 //   sides   several places to stand instead of one: the views stand next to each other on the sheet
 //   photo   the row of the shelf of real organs it comes from (data/specimens.js), and which of its pictures; `focus`
 //           where its tile looks when the middle of the photograph is not the organ
-//   form    a sheet to fill in, drawn by scripts/lib/drawing-forms.mjs, once in Thai and once in English
+//   form    a sheet to fill in, drawn by scripts/lib/drawing-forms.mjs, once in Thai and once in English;
+//           `scan` names the specimen it shows, for its makers
 const BONES = ['thorax', 'cervix', 'caput', 'abdomen', 'cauda', 'pelvis',
   ...['left', 'right'].flatMap((side) => ['scapula', 'humerus', 'antebrachium', 'carpus', 'forepaw', 'femur', 'crus', 'calx', 'hindpaw'].map((bone) => `${side}-${bone}`))];
 const SIDE = { from: [0, 0, -1] };
@@ -57,6 +58,6 @@ export const DRAWING_SHEETS = [
   { id: 'dog-hip', group: 'organ', photo: ['real-hip-dog', 'dog-hip'], focus: '50% 10%' },
   { id: 'ecg', group: 'form', th: 'กระดาษ ECG', form: 'ecg' },
   { id: 'lab', group: 'form', th: 'ผลเลือด', form: 'lab' },
-  { id: 'teeth-dog', group: 'form', th: 'ฟันสุนัข', form: 'teethDog' },
-  { id: 'teeth-cat', group: 'form', th: 'ฟันแมว', form: 'teethCat' },
+  { id: 'teeth-dog', group: 'form', th: 'ฟันสุนัข', form: 'teethDog', scan: DOG_SKULL },
+  { id: 'teeth-cat', group: 'form', th: 'ฟันแมว', form: 'teethCat', scan: 'feline-skeleton-westerly' },
 ];

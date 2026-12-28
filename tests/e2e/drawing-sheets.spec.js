@@ -88,6 +88,14 @@ test('a picked sheet stands whole on the board; what is drawn on it is there aga
   await expect(picker.getByText('วาดไว้')).toHaveCount(1);
   await picker.getByRole('button', { name: /ขาหน้าสุนัข 3 ด้าน/ }).click();
   await expect.poll(async () => (await stands(page)).inked).toBe(inked);
+
+  // On a screen of another size its lines are as wide as they were drawn.
+  await sheet.getByRole('button', { name: 'ปิด', exact: true }).click();
+  await expect(sheet).toHaveCount(0);
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.getByRole('button', { name: 'วาดบนแบบฝึก' }).click();
+  await page.getByRole('dialog', { name: 'เลือกภาพเพื่อวาดทับ' }).getByRole('button', { name: /ขาหน้าสุนัข 3 ด้าน/ }).click();
+  await expect.poll(async () => (await stands(page)).inked).toBe(inked);
 });
 
 test('two fingers bring a part of the sheet closer without leaving a mark, and one tap shows the whole again', async ({ page }) => {
