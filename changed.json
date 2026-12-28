@@ -1,0 +1,38 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "knowledge",
+  "path": "/wiki",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 866,
+  "state": "changed",
+  "picture": "01-vetmock-knowledge-phone-small-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "feedback",
+  "path": "/app/feedback",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 741,
+  "state": "changed",
+  "picture": "02-vetmock-feedback-phone-small-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "tissues",
+  "path": "/app/tissues",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 67,
+  "state": "changed",
+  "picture": "03-vetmock-tissues-desktop-light.jpg"
+ }
+]
