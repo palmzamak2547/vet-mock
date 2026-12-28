@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function openSearch(page) {
-  await page.goto('/app/about');
+  await page.goto('/app/about', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#main')).toBeFocused();
   await page.getByRole('button', { name: /^ค้นหา/ }).filter({ visible: true }).first().click();
   const dialog = page.getByRole('dialog', { name: 'ค้นหาอัจฉริยะ' });
@@ -79,22 +79,32 @@ test('"โหมดมืด" opens the panel that has it', async ({ page }) => 
 
 // The rows were drawn anew at each change above them: a result held down while the list changed was gone when the
 // finger left it, and the tap did nothing. A phone's keyboard finishes its word at that very moment.
-test('a result that is being pressed stays under the finger while the list changes', async ({ page }) => {
-  await page.context().route('https://vca.vetmock.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>VCA</title>' }));
-  const { dialog, box } = await openSearch(page);
-  await box.fill('VC');
-  await expect(dialog.getByRole('option', { name: /VCA2026/ }).first()).toBeVisible();
-  const row = dialog.getByRole('option', { name: /^VetMock VCA/ });
-  await expect(row).toBeVisible();
-  await page.evaluate(() => window.addEventListener('pointerdown', (e) => { window.__row = e.target.closest('[role=option]'); }, true));
-  await row.hover();
-  await page.mouse.down();
-  await box.evaluate((el) => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, 'VCA');
-    el.dispatchEvent(new Event('input', { bubbles: true }));
+test.describe('a first visit', () => {
+  test.use({ serviceWorkers: 'block' }); // it would fetch the held files past the test
+  test('a result that is being pressed stays under the finger while the list changes', async ({ page }) => {
+    // The questions of the courses come in while the finger is down as well, as in the first second of a first visit.
+    let come;
+    const down = new Promise((done) => { come = done; });
+    await page.route(/\/assets\/(?:questions-|data-q-)[^/]+\.js$/, async (route) => { await down; await route.continue(); });
+    await page.context().route('https://vca.vetmock.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>VCA</title>' }));
+    const { dialog, box } = await openSearch(page);
+    await box.fill('VC');
+    await expect(dialog.getByRole('option', { name: /VCA2026/ }).first()).toBeVisible();
+    const row = dialog.getByRole('option', { name: /^VetMock VCA/ });
+    await expect(row).toBeVisible();
+    await page.evaluate(() => window.addEventListener('pointerdown', (e) => { window.__row = e.target.closest('[role=option]'); }, true));
+    await row.hover();
+    await page.mouse.down();
+    let last = Date.now();
+    page.on('requestfinished', () => { last = Date.now(); });
+    come();
+    await box.evaluate((el) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, 'VCA');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect.poll(() => Date.now() - last, { timeout: 2500 }).toBeGreaterThan(400).catch(() => {}); // all in, or enough of them
+    expect(await page.evaluate(() => window.__row.isConnected), 'the row under the finger').toBe(true);
+    await page.mouse.up();
+    await expect(page).toHaveURL(/^https:\/\/vca\.vetmock\.com\//);
   });
-  await page.waitForFunction(() => new Promise((done) => { setTimeout(() => done(true), 300); }));
-  expect(await page.evaluate(() => window.__row.isConnected), 'the row under the finger').toBe(true);
-  await page.mouse.up();
-  await expect(page).toHaveURL(/^https:\/\/vca\.vetmock\.com\//);
 });

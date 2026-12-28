@@ -978,23 +978,7 @@ export default function CommandPalette({
   const [expandedGroups, setExpandedGroups] = useState(() => new Map());
   const [placeholderIdx, setPlaceholderIdx] = useState(0);
   // sourceState: { [id]: { status: 'loading'|'ready'|'error', entries } }
-  const [arrived, setSourceState] = useState({});
-  // While a row is held down the results stand still: a document that came in above it, or a word the keyboard had
-  // just finished, moved the row from under the finger, and the tap did nothing.
-  const [pressed, setPressed] = useState(false);
-  const shown = useRef(null);
-  if (!pressed || !shown.current) shown.current = { debouncedQuery: settledQuery, sourceState: arrived };
-  const { debouncedQuery, sourceState } = shown.current;
-  const hold = () => {
-    const letGo = () => {
-      clearTimeout(longest);
-      for (const type of ['pointerup', 'pointercancel']) window.removeEventListener(type, letGo);
-      setTimeout(() => setPressed(false), 60); // the click comes just after the finger
-    };
-    const longest = setTimeout(letGo, 1500);
-    for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, letGo);
-    setPressed(true);
-  };
+  const [arrivedSources, setSourceState] = useState({});
   const [sourceTry, setSourceTry] = useState(0);
   const [askResult, setAsk] = useState(null); // null | loading | done | error
   const [agentResult, setAgent] = useState(null); // null | loading | confirm | refused | error
@@ -1139,7 +1123,7 @@ export default function CommandPalette({
     return () => { alive = false; };
   }, [open, signedIn, ownerId, sourceTry]);
 
-  const items = useMemo(() => {
+  const arrivedItems = useMemo(() => {
     const base = staticItems.filter((item) => {
       if (item.featureId && !visibleFeatureIds.has(item.featureId)) return false;
       if (item.payload?.event === OPEN_APPEARANCE && !headerOnScreen()) return false;
@@ -1148,10 +1132,27 @@ export default function CommandPalette({
       }
       return true;
     });
-    const async_ = Object.values(sourceState).filter(s => s.ownerId === ownerId).flatMap((s) => s.entries || [])
+    const async_ = Object.values(arrivedSources).filter(s => s.ownerId === ownerId).flatMap((s) => s.entries || [])
       .filter(item => item.type !== 'library-doc' || signedIn || item.payload?.status === 'public');
     return base.concat(async_);
-  }, [staticItems, visibleFeatureIds, selectedYear, sourceState, signedIn, ownerId]);
+  }, [staticItems, visibleFeatureIds, selectedYear, arrivedSources, signedIn, ownerId]);
+
+  // While a row is held down the results stand still: a document or a course's questions that came in above it, or a word
+  // the keyboard had just finished, moved the row from under the finger, and the tap did nothing.
+  const [pressed, setPressed] = useState(false);
+  const shown = useRef(null);
+  if (!pressed || !shown.current) shown.current = { debouncedQuery: settledQuery, sourceState: arrivedSources, items: arrivedItems };
+  const { debouncedQuery, sourceState, items } = shown.current;
+  const hold = () => {
+    const letGo = () => {
+      clearTimeout(longest);
+      for (const type of ['pointerup', 'pointercancel']) window.removeEventListener(type, letGo);
+      setTimeout(() => setPressed(false), 60); // the click comes just after the finger
+    };
+    const longest = setTimeout(letGo, 4000);
+    for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, letGo);
+    setPressed(true);
+  };
 
   const handlersRef = useRef(handlers);
   handlersRef.current = handlers;
