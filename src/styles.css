@@ -1874,6 +1874,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-study-break-heading label { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; font-size: var(--text-sm); }
 .vmx-study-break .vmx-break-stage { min-height: 300px; height: 340px; margin-block: var(--space-3); }
 .vmx-break-complete { padding: var(--space-3); margin-bottom: var(--space-2); background: var(--clr-sage-soft); color: var(--clr-sage-text); border-radius: var(--r-sm); }
+/* The panel opens at its full height while its inside is on the way. */
+.vmx-theme-wait { height: 660px; }
 .vmx-theme-motion-settings { margin-top: var(--space-3); max-width: 280px; }
 .vmx-theme-motion-settings .vmx-motion-settings-body { display: flex; flex-direction: column; }
 .vmx-theme-motion-settings select { width: 100%; max-width: 100%; min-width: 0; }

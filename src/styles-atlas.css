@@ -198,6 +198,8 @@
 }
 .vmx-atlas-says > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; padding: 8px 14px; font-size: var(--text-sm); }
 .vmx-atlas-progress progress { width: 120px; }
+.vmx-atlas-notice > p { flex: 1; }
+.vmx-atlas-notice > button { width: 44px; min-width: 44px; margin-right: -8px; padding: 0; border-color: transparent; background: none; }
 .vmx-atlas-share-url { flex: 1 0 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--clr-border); border-radius: var(--r-md); background: var(--clr-surface); color: inherit; font-size: 16px; }
 
 /* The sheets: which animal, and where it all comes from */

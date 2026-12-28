@@ -134,7 +134,7 @@ test('the real theme menu stops effects without disabling reading or overflowing
   await expect(page.locator('.vmx-reading-effect-stage canvas')).toHaveCount(1);
   await page.getByRole('button', { name: 'ตั้งค่าหน้าตาแอป', exact: true }).click();
   const settings = page.getByRole('dialog', { name: 'ตั้งค่าหน้าตาแอป', exact: true });
-  await settings.getByText('ตั้งค่า Mochi และการเคลื่อนไหว', { exact: true }).click();
+  await settings.getByText('Mochi และการเคลื่อนไหว', { exact: true }).click();
   await settings.getByRole('combobox', { name: 'การเคลื่อนไหว', exact: true }).selectOption('off');
   await expect(page.locator('html')).toHaveAttribute('data-vmx-motion', 'off');
   await expect(page.locator('.vmx-reading-effect-stage canvas')).toHaveCount(0);
