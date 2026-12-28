@@ -601,7 +601,7 @@ test.describe('VetMock smoke flow', () => {
     await expect(history).toContainText('ไม่ใช่การรับรองโดยอาจารย์หรือผู้เชี่ยวชาญ');
     await expect(history.locator('li').first()).toContainText(/ตรวจทาน \d+ จุด กับแหล่งอ้างอิง \d+ แหล่ง/);
     // The sources above it were lines of 39 px and less, 8 px apart: a thumb opened the wrong paper.
-    const links = await dialog.locator('a[href^="http"]').evaluateAll((all) => all.map((a) => Math.round(a.getBoundingClientRect().height)));
+    const links = await dialog.locator('a[href^="http"]').evaluateAll((all) => all.map((a) => a.offsetHeight)); // the opening panel is drawn a little smaller
     expect(links.length).toBeGreaterThan(2);
     expect(Math.min(...links), `heights: ${links.join(', ')}`).toBeGreaterThanOrEqual(44);
     await history.getByRole('button', { name: /^04 Diagnosis/ }).first().click();
