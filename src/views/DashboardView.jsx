@@ -423,7 +423,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
               <div className="vmx-prog-go">
                 {bookmarks.length > 0 && (
                   <button className="vmx-btn vmx-btn-ghost" onClick={() => { setSubject('all'); setTopic(null); setPracticeMode('bookmarks'); setMode('quick'); setView('config'); }}>
-                    ทำข้อที่บันทึกไว้ ({bookmarks.length})
+                    {`ทำข้อที่บันทึก (${bookmarks.length})`}
                   </button>
                 )}
                 {/* Its place is held until the questions are in. How many there are stands in the line above: said again

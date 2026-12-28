@@ -19,8 +19,10 @@ import { readStoredJson } from './stored-json.js';
 
 const STORE = 'vmx-entry-places';
 const MOST = 60;
-/** How long a page that is still loading may take to grow to the kept place. */
+/** How long the place is held while what stands above it is still arriving. */
 const WAIT_MS = 4000;
+/** How long a page may take to grow to the place: its files over a slow line, on a slow phone. */
+const LOAD_MS = 20000;
 /** A page that stopped growing short of the place is put at its end, as a browser would. */
 const SHORT_MS = 600;
 
@@ -94,6 +96,8 @@ export function returnTo(top) {
   stopReturn();
   let set = null;
   let short = 0;
+  let end = 0;
+  let there = false;
   let sizes = null;
   const doc = document.documentElement;
   const room = () => Math.max(0, doc.scrollHeight - window.innerHeight);
@@ -106,22 +110,28 @@ export function returnTo(top) {
     clearTimeout(short);
     clearTimeout(end);
     sizes?.disconnect();
+    doc.style.overflowAnchor = '';
     OWN_HAND.forEach((name) => window.removeEventListener(name, stop, true));
   };
   const put = () => {
     // The view moved the page to a place of its own (a card it opens at, a section of an article).
     if (set !== null && Math.abs(window.scrollY - set) > 2 && room() >= set) { stop(); return; }
     clearTimeout(short);
-    if (room() >= top - 1) go(top);
-    else short = setTimeout(() => go(Math.min(top, room())), SHORT_MS);
+    if (room() >= top - 1) {
+      go(top);
+      if (!there) { there = true; clearTimeout(end); end = setTimeout(stop, WAIT_MS); }
+    } else short = setTimeout(() => go(Math.min(top, room())), SHORT_MS);
   };
-  const end = setTimeout(stop, WAIT_MS);
+  end = setTimeout(stop, LOAD_MS);
   OWN_HAND.forEach((name) => window.addEventListener(name, stop, { capture: true, passive: true }));
   if (typeof ResizeObserver !== 'undefined') {
     sizes = new ResizeObserver(put);
     sizes.observe(document.body);
   }
   under = stop;
+  // The browser keeps what is on the screen in place as the words above it take their font and their height. Here that
+  // is a page not yet as it was left: its step of a line was taken for the view's own, and the return ended there.
+  doc.style.overflowAnchor = 'none';
   go(0);
   put();
 }

@@ -485,16 +485,16 @@ test("a course's review card keeps its drawing free of the button", async ({ pag
 
 // Two measures of 820 and 845 px moved the heading 13 px sideways from page to page on an iPad on its side, and the
 // library and the pictures had headings of a size of their own.
-test('every page begins at the same edge with a heading of the same size', async ({ page, context, baseURL }) => {
-  for (const size of [{ width: 480, height: 900 }, { width: 1133, height: 687 }]) {
+for (const size of [{ width: 480, height: 900 }, { width: 1133, height: 687 }]) {
+  test(`every page begins at the same edge with a heading of the same size, ${size.width} px`, async ({ page, context, baseURL }) => {
     const seen = {};
     for (const path of ['/app/progress', '/app/groups', '/app/review', '/app/schedule', '/app/library', '/app/tissues', '/app/faculty']) {
       await open(page, context, path, { size, origin: new URL(baseURL).origin });
       seen[path] = await page.locator('h1').first().evaluate((el) => `${Math.round(el.getBoundingClientRect().left)} px, ${getComputedStyle(el).fontSize}`);
     }
     expect(seen, `${size.width} px`).toEqual(Object.fromEntries(Object.keys(seen).map((path) => [path, seen['/app/progress']])));
-  }
-});
+  });
+}
 
 // Sixteen courses and seventeen groups of tissue were words only, in three or four rows over the faces and the pictures.
 test('the rows of courses and of tissues carry pictures, in one row under a finger', async ({ page, context, baseURL }) => {
