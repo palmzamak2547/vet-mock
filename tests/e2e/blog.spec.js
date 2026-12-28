@@ -46,3 +46,25 @@ test('ไทย and EN change the whole article at once, and the choice is the a
   await page.getByRole('button', { name: 'ภาษาไทย' }).click();
   await expect(page).toHaveTitle(/^อ่านสรุปก่อน แล้วค่อยดูคลิป/);
 });
+
+test('a student who came from a sister site keeps its language and theme, until one is picked here', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('vmx-lang')) return;
+    localStorage.setItem('vmx-lang', JSON.stringify('th'));
+    localStorage.setItem('vmx-theme', JSON.stringify('light'));
+    localStorage.setItem('vmx-seen-landing', '1');
+    localStorage.setItem('vmx-selected-year', '5');
+    localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+    sessionStorage.setItem('vmx-family-visit', JSON.stringify({ theme: 'dark', lang: 'en' }));
+  });
+  await page.goto(at('spaced-repetition'));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Review before you forget');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'ภาษาไทย' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ทบทวน ก่อนลืม');
+  // The app reads the visit first as well: the choice made in the article is the one it opens in.
+  await page.goto('/app/about');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'th');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
