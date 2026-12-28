@@ -76,6 +76,9 @@ test('no page changes when the stylesheets of the other pages are beside its own
       await page.goto(path);
       await expect.poll(() => visit.ready(page), { message: `${view} opens`, timeout: 20_000 }).toBe(true);
       if (view === 'leaderboard-global') await expect(page.getByText('student_4')).toBeVisible();
+      // A font that comes in the middle moves the words, and a page that moves by itself is left out of the comparison:
+      // that hid a rule for the Atlas in the site's own sheet from 5.392.0 to 5.401.0, run after run but one.
+      await page.evaluate(() => document.fonts.ready);
       const { read, found } = await page.evaluate(changed, sheets);
       expect(read, `${view} has something on it`).toBeGreaterThan(20);
       if (found.length) wrong[view] = found;
