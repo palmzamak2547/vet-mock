@@ -178,6 +178,14 @@ test('the IG studio opens on a card already made, and every choice shows on it',
   await page.getByLabel('วิชา', { exact: true }).selectOption('one-health');
   await expect(cards.first()).toHaveAttribute('alt', /One Health/);
   await expect(cards).toHaveCount(1);
+  // A theme chosen while the cards of another course are still being drawn redraws that course, not the one on show.
+  await page.evaluate(() => {
+    const course = document.querySelector('#vmx-ig-subject');
+    course.value = 'epidemiology'; course.dispatchEvent(new Event('change', { bubbles: true }));
+    [...document.querySelectorAll('[aria-label="ธีมของการ์ด"] button')].find((el) => el.textContent === 'สว่าง').click();
+  });
+  await expect.poll(corner).toBeGreaterThan(200);
+  await expect(cards.first()).toHaveAttribute('alt', /ระบาดวิทยา/);
 });
 
 // A VetWiki topic as a card: drawn on the device in the app's theme, clean

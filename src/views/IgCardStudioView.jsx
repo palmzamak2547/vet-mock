@@ -81,9 +81,10 @@ export default function IgCardStudioView({ goHome, selectedYear }) {
   }, [subject, qbTick]);
 
   // The newest request wins: a course changed while cards are being drawn drops the drawing under way.
-  const turn = useRef(0);
+  const turn = useRef(0), asked = useRef(null);
   const make = async (questions, want) => {
     const mine = turn.current += 1;
+    asked.current = [questions, want];
     setBusy(true);
     setFailed(false);
     const made = [], drop = (list) => list.forEach((u) => URL.revokeObjectURL(u));
@@ -114,11 +115,11 @@ export default function IgCardStudioView({ goHome, selectedYear }) {
   };
 
   // The page opens on a card already made, and shows every choice on the cards at once: another course draws as many
-  // cards from it, another theme or paper draws the same questions again.
+  // cards from it, another theme or paper draws what was asked for last again, on show or still being drawn.
   useEffect(() => {
     if (pool.length && !(cards.length && cards.every((c) => pool.includes(c.q)))) make(shuffle([...pool]), cards.length || 1);
   }, [pool]);
-  useEffect(() => { if (cards.length) make(cards.map((c) => c.q), cards.length); }, [theme, bgId]);
+  useEffect(() => { if (asked.current) make(...asked.current); }, [theme, bgId]);
   useEffect(() => () => { turn.current += 1; }, []);
 
   const fileName = (card, i) => `vetmock-q${card.q.id}-${i + 1}-${card.theme}.png`;
