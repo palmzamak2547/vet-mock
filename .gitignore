@@ -9,6 +9,7 @@ src/data/changelog-releases.generated.js
 src/data/bank-outline/
 dist
 /dist-*
+/.check/
 /*/dist-*
 .DS_Store
 .env

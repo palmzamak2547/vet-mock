@@ -19,6 +19,8 @@ import { promisify } from 'node:util';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WEIGHTS = path.join(ROOT, 'tests', 'e2e', 'shard-seconds.json');
+/** Seconds each spec took on CI, per engine. */
+export const readWeights = () => JSON.parse(fs.readFileSync(WEIGHTS, 'utf8'));
 const WORKFLOW = path.join(ROOT, '.github', 'workflows', 'smoke-e2e.yml');
 
 /** The Playwright projects each engine's runners run, side by side on one runner. */
@@ -54,7 +56,7 @@ const median = (values) => {
 };
 
 /** What a spec file costs on its slowest engine, as a runner feels it: Chromium's projects run two files at a time. */
-export function specSeconds(weights = JSON.parse(fs.readFileSync(WEIGHTS, 'utf8'))) {
+export function specSeconds(weights = readWeights()) {
   const part = (p) => (ENGINES.chromium.includes(p) ? 0.5 : 1);
   return (file) => ({
     measured: Object.values(weights).some((w) => file in w),
@@ -147,7 +149,7 @@ if (isMain) {
   if (process.argv.includes('--record')) {
     await record(Number(opt('runs')) || 5);
   } else {
-    const weights = JSON.parse(fs.readFileSync(WEIGHTS, 'utf8'));
+    const weights = readWeights();
     const files = specFiles();
     if (process.argv.includes('--plan')) {
       for (const [engine, count] of Object.entries(matrixCounts())) {

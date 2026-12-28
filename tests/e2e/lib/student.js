@@ -174,8 +174,13 @@ export function busyRow(studied, now, courses) {
   const row = accountRow(studied, now), day = 86_400_000;
   const answers = courses.flatMap(({ id, questions }, c) => questions.map((questionId, i) => (
     { date: now - (c + 2) * day - i * 60_000, questionId, subject: id, year: 5, phase: '1-mid', correct: i % (c % 5 + 2) !== 0 })));
+  // Every answer left a review card: some have waited up to three days, some come back over the next week.
+  const cards = answers.map(({ questionId, correct }, i) => {
+    const due = i % 11 - 3, interval = Math.max(due, 0) + 1 + i % 4;
+    return [questionId, { questionId, easeFactor: 2.5, interval, repetitions: correct ? 2 : 0, lapses: correct ? 0 : 1, totalReviews: 2, lastReview: now + (due - interval) * day, nextReview: now + due * day }];
+  });
   return {
-    ...row, history: [...row.history, ...answers], bookmarks: [...new Set([...row.bookmarks, ...courses.flatMap((x) => x.questions.slice(0, 1))])],
+    ...row, history: [...row.history, ...answers], sr_cards: { ...Object.fromEntries(cards), ...row.sr_cards }, bookmarks: [...new Set([...row.bookmarks, ...courses.flatMap((x) => x.questions.slice(0, 1))])],
     reading_checklist: Object.fromEntries(courses.flatMap(({ id, topics }) => topics.slice(0, Math.ceil(topics.length / 3)).map((t) => [`topic:${id}/${t}`, now - day]))),
   };
 }

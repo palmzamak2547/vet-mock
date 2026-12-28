@@ -106,6 +106,8 @@
     "test:e2e:sweep": "node scripts/route-sweep.mjs",
     "sweep:defects": "node scripts/defect-sweep.mjs",
     "rules": "node scripts/rules-for.mjs",
+    "check": "node scripts/check.mjs",
+    "look": "node scripts/look.mjs",
     "screens": "node scripts/screens.mjs",
     "live:check": "node scripts/live-check.mjs",
     "rollback": "node scripts/rollback.mjs",
