@@ -4281,7 +4281,7 @@ export default {
   "ยังไม่มีรายการที่ปักหมุด": "Nothing pinned yet",
   "ยังไม่มีรายการประจำวัน": "No to-dos for today",
   "ยังไม่มีรายการหัวข้อให้ติ๊ก": "No topics to check off yet",
-  "ยังไม่มีวิชาในปีนี้ — กลับไปเลือกปีอื่นได้": "No subjects for this year — go back to choose another year.",
+  "ยังไม่มีวิชาในปีนี้ กลับไปเลือกปีอื่นได้": "No courses for this year yet. Go back to choose another one.",
   "ยังไม่มีสรุปบทเรียนในวิชานี้": "No lecture summaries for this subject yet.",
   "ยังไม่มีสัญญาณ": "No signals yet",
   "ยังไม่มีสิ่งที่ตรงกับคำสั่งนี้ในแอป": "The app has no matching action for this request.",

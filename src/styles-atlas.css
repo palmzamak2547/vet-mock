@@ -196,6 +196,8 @@
   position: absolute; top: calc(var(--at) + 8px); z-index: 4; display: grid; justify-items: center; gap: 8px;
   left: calc((var(--al) + 100% - var(--ar)) / 2); transform: translateX(-50%); width: min(420px, calc(100% - var(--al) - var(--ar)));
 }
+/* What a press has done stands at the foot of the clearing: the tools and their open panel are at its head. */
+.vmx-atlas-says.is-said { top: auto; bottom: calc(var(--ab) + 8px); }
 .vmx-atlas-says > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; padding: 8px 14px; font-size: var(--text-sm); }
 .vmx-atlas-progress progress { width: 120px; }
 .vmx-atlas-notice > p { flex: 1; }
@@ -304,7 +306,7 @@
   .vmx-atlas-detail-title :is(h2, p, em) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vmx-atlas-detail-title em { display: none; }
   .vmx-atlas-says { width: calc(100% - 16px); }
-  .is-compare .vmx-atlas-says { top: 176px; }
+  .is-compare .vmx-atlas-says:not(.is-said) { top: 176px; }
   .vmx-atlas-says [role="alert"] { flex-wrap: nowrap; }
 }
 @media (max-width: 559px) and (max-height: 700px) { .vmx-atlas-view.is-listed { --foot: 66vh; --ab: calc(66vh + 8px); } .vmx-atlas-panel { height: 66vh; } }

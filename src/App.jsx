@@ -3825,12 +3825,6 @@ export default function App() {
                   srCards={srCards}
                   onVoiceSettings={() => setVoiceSettingsOpen(true)}
                   theme={theme}
-                  themePref={themePref}
-                  setTheme={setTheme}
-                  palette={palette}
-                  setPalette={setPalette}
-                  uiLang={landingLang}
-                  setUiLang={setLandingLang}
                   hasSupabase={hasSupabase}
                   selectedYear={selectedYear}
                   onIdentitySaved={(next) => setProfile(next)}

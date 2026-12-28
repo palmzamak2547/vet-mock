@@ -51,7 +51,6 @@
 .vmx-activity-when { font-size: var(--text-sm); color: var(--clr-ink-soft); white-space: nowrap; }
 .vmx-activity-what { min-width: 0; color: var(--clr-ink); }
 .vmx-activity-what strong { font-weight: 600; }
-.vmx-profile-theme { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; font-size: var(--text-base); color: var(--clr-ink); }
 .vmx-profile-install { margin-bottom: var(--space-3); }
 @media (max-width: 640px) {
   .vmx-profile-hero { margin-bottom: var(--space-3); }
@@ -79,9 +78,6 @@
 .vmx-hub .vmx-profile-row > .vmx-profile-row-text { flex: 1 1 0; }
 .vmx-hub .vmx-profile-row > .vmx-turn, .vmx-hub-more > .vmx-turn { position: static; transform: rotate(-45deg); color: var(--clr-ink-soft); }
 .vmx-hub .vmx-profile-row + .vmx-profile-row { border-top: 1px solid var(--clr-border); border-radius: 0; }
-.vmx-hub .vmx-profile-theme { gap: var(--space-3); padding-inline: var(--space-1); border-block: 1px solid var(--clr-border); font-size: var(--text-sm); font-weight: 600; }
-.vmx-hub .vmx-profile-theme > :first-child { flex: 0 0 auto; color: var(--clr-sage-text); }
-.vmx-hub .vmx-profile-theme > :nth-child(2) { flex: 1 1 0; }
 .vmx-hub-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin: calc(-1 * var(--space-2)) 0 var(--space-2); }
 .vmx-hub-head h2 { margin: 0; }
 .vmx-hub-more { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; font-size: var(--text-sm); font-weight: 600; color: var(--clr-sage-text); }

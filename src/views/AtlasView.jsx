@@ -285,6 +285,12 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
     window.addEventListener('keydown', keyboard);
     return () => window.removeEventListener('keydown', keyboard);
   }, [ready, segmented, mode, sheet, run, reset]);
+  // What was done says so and goes; what did not work stays until it is put away.
+  useEffect(() => {
+    if (!notice.endsWith('แล้ว')) return undefined;
+    const gone = setTimeout(() => setNotice(''), 5000);
+    return () => clearTimeout(gone);
+  }, [notice]);
   const clearView = () => {
     plainView();
     setHidden([]);
@@ -400,6 +406,12 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
     setStaticMode(false);
     setStatus({ kind: 'loading', views: [] });
     setAttempt((value) => value + 1);
+  };
+  // The panel of sliders covers most of a phone's model: it closes for Escape, and for the picture it saves.
+  const closeSight = (event) => {
+    const box = event.currentTarget.closest('details');
+    box.open = false;
+    box.firstElementChild.focus();
   };
   const share = async () => {
     const url = new URL(atlasSharePath(picked ? location : { ...location, selected: null }), window.location.origin).href;
@@ -604,7 +616,9 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
             </button>
           </div>
         )}
-        {notice && (
+      </div>
+      {notice && (
+        <div className="vmx-atlas-says is-said">
           <div className="vmx-atlas-notice" role="status">
             <p>{notice}</p>
             <button type="button" onClick={() => { setNotice(''); setShareFallback(''); }} aria-label="ปิดข้อความ">
@@ -620,8 +634,8 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
               />
             )}
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className={`vmx-atlas-tools${cameraOpen ? ' is-open' : ''}`}>
         <button type="button" className="vmx-atlas-camera-key" aria-expanded={cameraOpen} aria-label="ปุ่มมุมกล้อง"
@@ -643,9 +657,7 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
         )}
         <details className="vmx-atlas-visibility"
           onKeyDown={(event) => {
-            if (event.key !== 'Escape') return;
-            event.currentTarget.open = false;
-            event.currentTarget.firstElementChild.focus();
+            if (event.key === 'Escape') closeSight(event);
           }}>
           <summary aria-label="การมองเห็น" title="การมองเห็น" data-cut={cut > 0 || undefined}>
             <Sliders size={20} aria-hidden="true" />
@@ -745,7 +757,10 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
                 <Image size={18} aria-hidden="true" />
                 ภาพนิ่ง
               </button>
-              <button type="button" disabled={!ready || recall} onClick={() => run('export')} aria-label="บันทึกภาพพร้อมอ้างอิง">
+              <button type="button" disabled={!ready || recall} onClick={(event) => {
+                closeSight(event);
+                run('export');
+              }} aria-label="บันทึกภาพพร้อมอ้างอิง">
                 <Download size={18} aria-hidden="true" />
                 บันทึกภาพ
               </button>

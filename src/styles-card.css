@@ -36,6 +36,19 @@
   object-fit: cover; object-position: 50% 100%;
   opacity: var(--sc-plate, 0.35); filter: var(--sc-plate-filter, none); z-index: -1; pointer-events: none;
 }
+/* The figures stand on the left of the card and the year at its top, so its drawing comes in low on the right (PLATE_FADE in
+   lib/card-style.js). */
+.vmx-scard:not(.is-compact) .vmx-scard__bd {
+  -webkit-mask-image: linear-gradient(90deg, transparent 50%, #000 74%), linear-gradient(transparent 8%, #000 24%);
+  mask-image: linear-gradient(90deg, transparent 50%, #000 74%), linear-gradient(transparent 8%, #000 24%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.vmx-scard:not(.is-compact) .vmx-scard__bd.is-turned {
+  transform: scaleX(-1);
+  -webkit-mask-image: linear-gradient(270deg, transparent 50%, #000 74%), linear-gradient(transparent 8%, #000 24%);
+  mask-image: linear-gradient(270deg, transparent 50%, #000 74%), linear-gradient(transparent 8%, #000 24%);
+}
 .vmx-scard__sheen {
   position: absolute; inset: -20% -40%; z-index: 2; pointer-events: none;
   background: linear-gradient(112deg, transparent 38%, rgb(255 255 255 / 0.7) 50%, transparent 62%);

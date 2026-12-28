@@ -42,10 +42,12 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
   });
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
+  // The row of a page that asked for the panel (the profile page's), and the page's own way back.
+  const askedBy = useRef(null);
   // On a phone's sub-pages the panel opens from the account's menu and its own button is not drawn.
   const focusTrigger = () => {
     const own = wrapRef.current?.querySelector('button');
-    (own?.getClientRects().length ? own : document.querySelector('.vmx-usermenu-trigger'))?.focus();
+    (askedBy.current?.isConnected ? askedBy.current : own?.getClientRects().length ? own : document.querySelector('.vmx-usermenu-trigger'))?.focus();
   };
   const DROPDOWN_MIN_W = 220;
   const anchorSide = useDropdownAnchor(wrapRef, open, DROPDOWN_MIN_W);
@@ -57,6 +59,8 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
   const openedByKeys = useRef(false);
   useEffect(() => {
     if (!asked) return;
+    const from = document.activeElement;
+    askedBy.current = from?.matches('main button') ? from : null;
     openedByKeys.current = true;
     setOpen(true);
   }, [asked]);
@@ -96,7 +100,7 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
     <div ref={wrapRef} className="vmx-theme-wrap">
       <button
         className="vmx-theme-btn"
-        onClick={(e) => { openedByKeys.current = e.detail === 0; setOpen((o) => !o); }}
+        onClick={(e) => { askedBy.current = null; openedByKeys.current = e.detail === 0; setOpen((o) => !o); }}
         onPointerEnter={ThemePanel.prefetch}
         onFocus={ThemePanel.prefetch}
         title={APPEARANCE_LABEL}
@@ -128,6 +132,8 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
             maxWidth: 'calc(100vw - 24px)',
             maxHeight: 'min(75dvh, 620px)',
             overflowY: 'auto',
+            // The header's row keeps to one line; a sentence in here does not.
+            whiteSpace: 'normal',
           }}
         >
           <OptionalFeature label={APPEARANCE_LABEL} onClose={() => setOpen(false)} pending={<div className="vmx-theme-wait" aria-busy="true" />}>
