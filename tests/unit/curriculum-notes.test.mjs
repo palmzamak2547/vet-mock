@@ -21,6 +21,12 @@ test('curriculum.js keeps the names and ids, not the long words', () => {
   }
 });
 
+// Eleven courses carried a guess of the maintainers' as their code: the library showed a student
+// "TBD-comp-med-clinic" under the name of the course, and the assistant's guide said it as the code.
+test('a course has the code the faculty gave it, or none', () => {
+  for (const s of SUBJECTS) if ('code' in s) assert.match(s.code, /^(\d{7}|\d{4}-\d{3}|VCA-Y5)$/, s.id);
+});
+
 test('every note names a subject and a topic that exist', () => {
   for (const [id, own] of Object.entries(CURRICULUM_NOTES)) {
     assert.ok(byId.has(id), `no subject ${id}`);

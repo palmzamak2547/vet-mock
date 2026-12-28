@@ -188,7 +188,7 @@ button.vmx-mcal-day[aria-pressed="true"] { background: var(--clr-surface-2); box
 .vmx-sched-empty strong { font-size: 16px; line-height: 1.35; font-weight: 700; color: var(--clr-ink); }
 .vmx-sched-empty span { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
 
-.vmx-sched-foot { margin: 0; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
+.vmx-sched-foot { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); margin: 0; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
 
 /* Registration and payment windows (components/AcademicCalendar.jsx), inside their disclosure. */
 .vmx-cal { display: grid; gap: var(--space-3); }

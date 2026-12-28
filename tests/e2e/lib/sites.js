@@ -29,8 +29,8 @@ export const VISITS = {
     // `account`: the row to answer with, for a student with more behind them (scripts/landing-pictures.mjs).
     // `state: 'loading'` holds the account, the questions and the pictures until `(await open(…)).arrive()`.
     async open(context, { origin, as, look, now, state = 'settled', account = null }) {
-      const studied = await studiedQuestions();
-      const net = { state, holding: state === 'loading', entry: new Set(), account: as === 'visitor' ? null : account || busyRow(studied, now, await coursesOf(5)), papers: true };
+      const studied = await studiedQuestions(), courses = await coursesOf(5);
+      const net = { state, holding: state === 'loading', entry: new Set(), account: as === 'visitor' ? null : account || busyRow(studied, now, courses), papers: true, courses };
       await context.addInitScript(stubSideEffects);
       await context.addInitScript(seedPersona, { persona: as === 'visitor' ? 'visitor' : 'student', key: TOKEN_KEY, session: SESSION, now });
       await context.addInitScript(seedLook, LOOKS[look] || {});

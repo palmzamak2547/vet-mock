@@ -104,7 +104,7 @@ test('the spaced-repetition start and finish screens label their numbers in Thai
   assert.ok(!s.includes('Due ทบทวน'), 'half an English label');
   assert.ok(s.includes("{remaining > 0 ? 'ค้างอีก' : 'ถึงรอบพรุ่งนี้'}"));
   assert.ok(s.includes('<div className="vmx-score-label">ทบทวนไปแล้ว</div>'));
-  assert.ok(s.includes('ในรอบทบทวนมี <strong>{eligibleCount}</strong> ข้อ ไม่รวม <strong>{excludedCount}</strong> ข้อ'));
+  assert.ok(s.includes('ในรอบทบทวนมี <strong>{eligibleCount.toLocaleString()}</strong> ข้อ ไม่รวม <strong>{excludedCount.toLocaleString()}</strong> ข้อ'));
   // The date beside a card is the day it came due, which is today or earlier
   // for every card in a round; "รอบถัดไป 3 วันที่แล้ว" would contradict itself.
   // It is the due date of the scheduler that served the card (FSRS or SM-2).
@@ -124,8 +124,8 @@ test('the exclusion note on the review screen names every kind of question it le
   assert.equal(isFlashcardCompatible({ type: 'mcq', q: 'ข้อใดถูกต้อง' }), false);
   const s = read('src/views/SRSessionView.jsx');
   const start = s.indexOf('{excludedCount > 0 && (');
-  const note = s.slice(start, s.indexOf(')}', start));
-  assert.ok(note.includes('ไม่รวม <strong>{excludedCount}</strong> ข้อที่ทบทวนแบบการ์ดไม่ได้'),
+  const note = s.slice(start, s.indexOf(')}\n', start));
+  assert.ok(note.includes('ไม่รวม <strong>{excludedCount.toLocaleString()}</strong> ข้อที่ทบทวนแบบการ์ดไม่ได้'),
     'the count is introduced by what all of its questions share');
   assert.ok(note.includes('ข้อเขียน'), 'written questions are part of the count and must be named');
   assert.ok(note.includes('ข้อจับคู่'));

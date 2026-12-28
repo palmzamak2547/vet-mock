@@ -815,9 +815,11 @@ export const SUBJECTS_BY_YEAR = {
   //         `_meta` curriculum research 2026-05-08 + agent scaffold pass.
   //
   // Course codes:
-  //   - Confirmed (no TBD-) when matching existing Y4 codes (3107417 etc.)
-  //   - `TBD-31xxxxx` = pattern-derived guess; verify with Chula registrar
-  //     before locking IDs. Pattern: 31 D Y X X X (D=dept, Y=year tier).
+  //   - A row has a `code` only when it is confirmed (it matches a Y4 code, 3107417 etc.): students read it.
+  //   - Guesses from the pattern 31 D Y X X X (D=dept, Y=year tier), to verify with the Chula registrar:
+  //     preclinic-orientation 3100522, rotation-small-animal 3107601, rotation-surgery-anesth 3106601,
+  //     rotation-livestock-farm 3108601, rotation-aquatic-wildlife 3107602, rotation-vph-extern 3104601,
+  //     rotation-imaging-pathlab 3102601, senior-project 3100601
   //
   // Lecturer info attached as `vault_lecturers: ['slug-1', 'slug-2']` —
   //   these are vault profile slugs. App ignores this field for now;
@@ -1838,7 +1840,7 @@ export const SUBJECTS_BY_YEAR = {
         { id: 'rum-reproduction', label: 'Reproduction (lactation curve, calving interval, peak yield)', lecturer: 'TBD', lecturer_year: 2026 },
       ] },
 
-    { id: 'comp-med-clinic', code: 'TBD-comp-med-clinic', name: 'อายุรศาสตร์สัตว์เล็ก\u00a01',
+    { id: 'comp-med-clinic', name: 'อายุรศาสตร์สัตว์เล็ก\u00a01',
       name_en: 'Companion Animal Medicine Clinic I',
       color: '#705888', semester: 2, has_questions: true, scaffold: false, has_notes: false,
       vault_lecturers: [],
@@ -1846,7 +1848,7 @@ export const SUBJECTS_BY_YEAR = {
         { id: 'comp-med-osce', examScope: 'final', label: 'OSCE อายุรศาสตร์สัตว์เล็ก' },
       ],
     },
-    { id: 'comp-repro-clinic', code: 'TBD-comp-repro-clinic', name: 'คลินิกสูติกรรมสัตว์เล็ก',
+    { id: 'comp-repro-clinic', name: 'คลินิกสูติกรรมสัตว์เล็ก',
       name_en: 'Companion Animal Reproductive Clinic',
       color: '#c26d8e', semester: 2, has_questions: true, scaffold: false, has_notes: false,
       vault_lecturers: [],
@@ -1862,7 +1864,7 @@ export const SUBJECTS_BY_YEAR = {
         { id: 'comp-repro-surgery',       label: 'Repro surgery — OVH, mastectomy, C-section',       lecturer: 'TBD', lecturer_year: 2026 },
       ] },
 
-    { id: 'livestock-pathology', code: 'TBD-livestock-path', name: 'พยาธิวิทยาปศุสัตว์',
+    { id: 'livestock-pathology', name: 'พยาธิวิทยาปศุสัตว์',
       name_en: 'Livestock Pathology / Slaughter-house Pathology',
       color: '#8b3d3d', semester: 2, has_questions: true, scaffold: false,
       vault_lecturers: ['roongroje-thanawongnuwech', 'sawang-kesdangsakonwut'],
@@ -1873,7 +1875,7 @@ export const SUBJECTS_BY_YEAR = {
         { id: 'lpath-avian', label: 'Avian pathology', lecturer: 'TBD', lecturer_year: 2026 },
       ] },
 
-    { id: 'preclinic-orientation', code: 'TBD-3100522', name: 'ปฐมนิเทศคลินิก',
+    { id: 'preclinic-orientation', name: 'ปฐมนิเทศคลินิก',
       name_en: 'Pre-clinic Orientation',
       color: '#a78b3d', semester: 2, has_questions: false, scaffold: true,
       vault_lecturers: [], topics: [] },
@@ -1883,37 +1885,37 @@ export const SUBJECTS_BY_YEAR = {
   // Block-based, not semester-based at Chula. Marked semester: 0
   // (placeholder) — UI should show "Block" label instead of สอบกลาง/ปลาย.
   6: [
-    { id: 'rotation-small-animal', code: 'TBD-3107601', name: 'หมุนเวียน, สัตว์เล็ก (รพ.)',
+    { id: 'rotation-small-animal', name: 'หมุนเวียน, สัตว์เล็ก (รพ.)',
       name_en: 'Small Animal Hospital Rotation',
       color: '#3d6b82', semester: 0, has_questions: false, scaffold: true,
       vault_lecturers: ['chaiyot-tanrattana', 'chutirat-torsahakul', 'krissda-boonaramrueng', 'rosama-pusoonthornthum', 'siwaporn-pengpis', 'sitilak-surachetpong'],
       topics: [] },
-    { id: 'rotation-surgery-anesth', code: 'TBD-3106601', name: 'หมุนเวียน, ศัลย์ + วิสัญญี',
+    { id: 'rotation-surgery-anesth', name: 'หมุนเวียน, ศัลย์ + วิสัญญี',
       name_en: 'Surgery & Anesthesia Rotation',
       color: '#c26d6d', semester: 0, has_questions: false, scaffold: true,
       vault_lecturers: ['kumpanart-soontornvipart', 'sumit-durongphongtorn', 'nan-choisunirachon', 'chalika-wangdee', 'chutimon-thanaboonnipat', 'pattaramonchat-bunnak', 'ekkapol-akkraputtiporn'],
       topics: [] },
-    { id: 'rotation-livestock-farm', code: 'TBD-3108601', name: 'หมุนเวียน, ปศุสัตว์ + ฟาร์ม',
+    { id: 'rotation-livestock-farm', name: 'หมุนเวียน, ปศุสัตว์ + ฟาร์ม',
       name_en: 'Livestock & Farm Animal Rotation',
       color: '#5c7d4a', semester: 0, has_questions: false, scaffold: true,
       vault_lecturers: ['kittisak-ajariyakhajorn', 'chaidate-inchaisri', 'padet-tummaruk', 'siriwat-suadsong', 'piyanat-prasomsri', 'roongtham-kedkovid', 'pornchalit-assavacheep'],
       topics: [] },
-    { id: 'rotation-aquatic-wildlife', code: 'TBD-3107602', name: 'หมุนเวียน, สัตว์น้ำ + สัตว์ป่า',
+    { id: 'rotation-aquatic-wildlife', name: 'หมุนเวียน, สัตว์น้ำ + สัตว์ป่า',
       name_en: 'Aquatic & Wildlife Rotation',
       color: '#7d4a7d', semester: 0, has_questions: false, scaffold: true,
       vault_lecturers: ['aranya-ponpornpisit', 'patharapol-piamsomboon', 'thanida-haetrakul', 'thavajchai-lekdamrongsak', 'pannawat-supapannachart', 'saowaphang-sanannu'],
       topics: [] },
-    { id: 'rotation-vph-extern', code: 'TBD-3104601', name: 'หมุนเวียน, VPH + ฝึกงานนอก',
+    { id: 'rotation-vph-extern', name: 'หมุนเวียน, VPH + ฝึกงานนอก',
       name_en: 'VPH & Food Safety Externship',
       color: '#3d6b82', semester: 0, has_questions: false, scaffold: true,
       vault_lecturers: ['alongkorn-amonsin', 'rungtip-chuanchuen', 'suphachai-nuanualsuwan', 'taradon-luangtongkum'],
       topics: [] },
-    { id: 'rotation-imaging-pathlab', code: 'TBD-3102601', name: 'หมุนเวียน, Imaging + Path Lab',
+    { id: 'rotation-imaging-pathlab', name: 'หมุนเวียน, Imaging + Path Lab',
       name_en: 'Diagnostic Imaging & Path Lab Rotation',
       color: '#6b5d8e', semester: 0, has_questions: false, scaffold: true,
       vault_lecturers: ['nan-choisunirachon', 'chutimon-thanaboonnipat', 'somporn-techangamsuwan', 'sawang-kesdangsakonwut', 'kasem-rattanapinyopituk'],
       topics: [] },
-    { id: 'senior-project', code: 'TBD-3100601', name: 'โครงการพิเศษปีสุดท้าย',
+    { id: 'senior-project', name: 'โครงการพิเศษปีสุดท้าย',
       name_en: 'Senior Project (research thesis)',
       color: '#a78b3d', semester: 0, has_questions: false, scaffold: true,
       vault_lecturers: ['nan-choisunirachon'],

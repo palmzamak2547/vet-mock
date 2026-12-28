@@ -406,7 +406,6 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     ) : null;
     const startRow = (
       <div className="vmx-btn-row">
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}><Way to="back" /> กลับ</button>
         <button
           ref={startButtonRef}
           className="vmx-btn vmx-btn-primary"
@@ -638,7 +637,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
 
           {excludedCount > 0 && (
             <div style={{ marginTop: 10, fontSize: 14, color: 'var(--clr-ink-soft)', fontStyle: 'italic', lineHeight: 1.5 }}>
-              ในรอบทบทวนมี <strong>{eligibleCount}</strong> ข้อ ไม่รวม <strong>{excludedCount}</strong> ข้อที่ทบทวนแบบการ์ดไม่ได้ คือข้อที่ต้องเห็นตัวเลือกก่อนถึงจะตอบได้ (ข้อ "ข้อใดถูก" และข้อจับคู่) และข้อเขียน
+              ในรอบทบทวนมี <strong>{eligibleCount.toLocaleString()}</strong> ข้อ ไม่รวม <strong>{excludedCount.toLocaleString()}</strong> ข้อที่ทบทวนแบบการ์ดไม่ได้ คือข้อที่ต้องเห็นตัวเลือกก่อนถึงจะตอบได้ (ข้อ "ข้อใดถูก" และข้อจับคู่) และข้อเขียน
             </div>
           )}
         </div>

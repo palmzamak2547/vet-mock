@@ -92,7 +92,7 @@ export default function InstructorModal({ instructor, onClose }) {
             ].filter(Boolean).map((line) => <span key={line}>{line}</span>)}</span>
           </p>
           <div className="vmx-person-links">
-            {email && <a href={`mailto:${email}`} translate="no">{email}</a>}
+            {email && <a href={`mailto:${email}`} translate="no">{email.toLowerCase()}</a>}
             {Object.entries(profiles).map(([key, url]) => url && (
               <a key={key} href={url} target="_blank" rel="noopener noreferrer">
                 {key === 'orcid' && <img src="/brand/orcid.svg" alt="" width="20" height="20" decoding="async" />}

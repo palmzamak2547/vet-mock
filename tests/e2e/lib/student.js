@@ -79,6 +79,16 @@ export async function network(context, origin, net) {
   });
 }
 
+// The files of a topic, one to six by its name, and the shelf they stand on: the same slugs in both answers.
+const filesOf = (target) => Array.from({ length: [...target].reduce((n, c) => n + c.charCodeAt(0), 0) % 6 + 1 }, (_, i) => `${target.replace('/', '-')}-${i + 1}`);
+const KINDS = ['slide', 'handout', 'summary', 'pastpaper'];
+function shelfOf({ id, topics }, c) {
+  return topics.flatMap((t, n) => filesOf(`${id}/${t}`).map((slug, i) => ({
+    id: slug, slug, subject: id, year: 5, semester: 1 + c % 2, sequence: n * 10 + i, title: `${String(n + 1).padStart(2, '0')} ${t.replace(/-/g, ' ')} ${i ? `part ${i + 1}` : '2569 Faculty of Veterinary Science'}`,
+    description: '', kind: KINDS[(c + i) % KINDS.length], academic_year: 2023 + i % 4, topics: [t], status: 'public', storage_provider: 'r2', mime: 'application/pdf',
+    byte_size: 900_000 * (i + 1), page_count: 12 * (i + 1), sha256_16: 'a'.repeat(16) })));
+}
+
 async function database(route, req, url, net, hold) {
   const p = url.pathname; const m = req.method();
   const json = (body, status = 200, headers = {}) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body), headers });
@@ -107,6 +117,10 @@ async function database(route, req, url, net, hold) {
     if (!row) return one ? json({ code: 'PGRST116', details: 'The result contains 0 rows', hint: null, message: 'JSON object requested, multiple (or no) rows returned' }, 406) : json([]);
     return json(one ? row : [row]);
   }
+  if (p === '/rest/v1/library_docs' && m === 'GET' && net.papers && net.account) {
+    const rows = (net.courses || []).flatMap(shelfOf), from = Number(url.searchParams.get('offset') || 0), to = Number(url.searchParams.get('limit') || 1000);
+    return json(rows.slice(from, from + to), 200, { 'content-range': `${from}-${Math.max(from, Math.min(rows.length, from + to) - 1)}/${rows.length}` });
+  }
   if (p.startsWith('/storage/v1/') || p.startsWith('/functions/v1/')) return json({ error: 'unavailable_in_test' }, 503);
   if (m === 'GET' || m === 'HEAD') {
     if (one) return json({ code: 'PGRST116', details: 'The result contains 0 rows', hint: null, message: 'JSON object requested, multiple (or no) rows returned' }, 406);
@@ -116,8 +130,8 @@ async function database(route, req, url, net, hold) {
   if (p === '/rest/v1/rpc/library_related' && net.papers) {
     let targets = [];
     try { targets = req.postDataJSON()?.targets || []; } catch { /* no body */ }
-    return json(targets.flatMap((target_id, t) => Array.from({ length: (t * 5) % 6 + 1 }, (_, i) => (
-      { target_id, slug: `${target_id.replace('/', '-')}-${i + 1}`, page: i * 7 + 1, pages: i + 1, term: target_id.split('/')[1], evidence: 'title', reviewed: false }))));
+    return json(targets.flatMap((target_id) => filesOf(target_id).map((slug, i) => (
+      { target_id, slug, page: i * 7 + 1, pages: i + 1, term: target_id.split('/')[1], evidence: `Lecture notes on ${target_id.split('/')[1].replace(/-/g, ' ')}`, reviewed: false }))));
   }
   if (p.startsWith('/rest/v1/rpc/')) return json([]);
   return json([], 201);

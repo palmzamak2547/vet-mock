@@ -234,35 +234,22 @@ function intentProps(doc) {
   return { onPointerEnter: go, onPointerDown: go };
 }
 
-// ── Filter chip row ───────────────────────────────────────────────────────
+// ── The three filters ───────────────────────────────────────────────────────
 
-function ChipRow({ label, options, value, onChange, allLabel = 'ทั้งหมด' }) {
-  if (options.length < 2) return null;
+// One of the three filters. All three stand in one row from the first paint: as rows of chips, each drawn only once
+// the documents had told what it holds, they pushed the shelf down a row at a time while it was being read.
+function Pick({ label, options, value, onChange, allLabel, name }) {
   return (
-    <div className="vmx-lib-filter">
-      {/* One scrolling line on a phone (CSS), the wrapping row elsewhere. "ทุกชนิด" at its head says what it sorts by. */}
-      <div className="vmx-chip-row vmx-lib-filter-chips" role="group" aria-label={label}>
-        <button
-          type="button"
-          className={`vmx-chip ${value === 'all' ? 'active' : ''}`}
-          aria-pressed={value === 'all'}
-          onClick={() => onChange('all')}
-        >
-          {allLabel}
-        </button>
-        {options.map((o) => (
-          <button
-            key={o.id}
-            type="button"
-            className={`vmx-chip ${String(value) === String(o.id) ? 'active' : ''}`}
-            aria-pressed={String(value) === String(o.id)}
-            onClick={() => onChange(o.id)}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
-    </div>
+    <span className={`vmx-lib-pick${value === 'all' ? '' : ' is-on'}`}>
+      <select aria-label={label} value={String(value)} disabled={value === 'all' && options.length < 2}
+        onChange={(e) => onChange(options.find((o) => String(o.id) === e.target.value)?.id ?? 'all')}>
+        <option value="all">{allLabel}</option>
+        {/* A choice that came with the address says its name before the shelf is read. */}
+        {value !== 'all' && !options.some((o) => String(o.id) === String(value)) && <option value={String(value)}>{name(value)}</option>}
+        {options.map((o) => <option key={o.id} value={String(o.id)}>{o.label}</option>)}
+      </select>
+      <span className="vmx-turn" aria-hidden="true" />
+    </span>
   );
 }
 
@@ -571,8 +558,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
     setSubjectExtra(key, (subjectExtra.get(key) || 0) + BROWSE_STEP);
   };
 
-  // Filter options come from the shelf itself, so a dimension nobody has filled
-  // in never renders a row.
+  // Filter options come from the shelf itself, so nobody picks a value that holds nothing.
   const semesterOptions = useMemo(() => {
     const present = new Set(docs.map((d) => d.semester).filter((v) => v != null));
     return SEMESTERS.filter((s) => present.has(s.id)).map((s) => ({ id: s.id, label: s.label }));
@@ -762,9 +748,11 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
             </button>
           </div>
         )}
-        <ChipRow label="เทอม" options={semesterOptions} value={semester} onChange={setSemester} allLabel="ทุกเทอม" />
-        <ChipRow label="ปีการศึกษา" options={academicYearOptions} value={academicYear} onChange={setAcademicYear} allLabel="ทุกปี" />
-        <ChipRow label="ชนิดเอกสาร" options={kindOptions} value={kind} onChange={setKind} allLabel="ทุกชนิด" />
+        <div className="vmx-lib-picks">
+          <Pick label="เทอม" options={semesterOptions} value={semester} onChange={setSemester} allLabel="ทุกเทอม" name={semesterLabel} />
+          <Pick label="ปีการศึกษา" options={academicYearOptions} value={academicYear} onChange={setAcademicYear} allLabel="ทุกปี" name={(y) => `${buddhistYear(y)}`} />
+          <Pick label="ชนิดเอกสาร" options={kindOptions} value={kind} onChange={setKind} allLabel="ทุกชนิด" name={kindLabel} />
+        </div>
       </div>
 
       {/* With the list, not before it: the rows of filters above come with the documents and pushed it down 62 px. */}
@@ -865,7 +853,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
           </div>
           {filtered.length > visibleFlat.length && (
             <p style={{ fontSize: 14, color: 'var(--clr-ink-soft)', textAlign: 'center', marginTop: 14 }}>
-              แสดง {visibleFlat.length} จาก {filtered.length} รายการ — พิมพ์คำค้นเพิ่มเพื่อแคบผลลัพธ์
+              {`แสดง ${visibleFlat.length} จาก ${filtered.length.toLocaleString()} รายการ พิมพ์คำค้นเพิ่มเพื่อให้แคบลง`}
             </p>
           )}
         </>
@@ -956,7 +944,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
                       <span className="vmx-turn" aria-hidden="true" />
                       <span>{yearLabel}</span>
                       <span className="vmx-lib-year-count">
-                        {group.count} ไฟล์, {group.subjects.length} วิชา
+                        {group.count.toLocaleString()} ไฟล์, {group.subjects.length} วิชา
                       </span>
                     </button>
                   </h2>
@@ -999,7 +987,7 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
                                     </span>
                                   )}
                                 </span>
-                                <span className="vmx-lib-subject-count">{sg.count} ไฟล์</span>
+                                <span className="vmx-lib-subject-count">{sg.count.toLocaleString()} ไฟล์</span>
                                 <span className="vmx-turn" aria-hidden="true" />
                               </button>
                             </h3>

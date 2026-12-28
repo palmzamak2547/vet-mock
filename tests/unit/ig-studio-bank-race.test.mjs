@@ -43,7 +43,7 @@ before(async () => {
       { match: '/question-delivery\\.generated\\.js$', contents: 'export const isQuestionDeliverable = () => true;' },
       { match: '/data/art\\.js$', contents: "export const IG_BACKGROUNDS = [{ id: 'none', label: 'ไม่มีลาย', src: null }];" },
       { match: '/BackBar\\.jsx$', contents: 'export default function BackBar() { return null; }' },
-      { match: '/share-card/', contents: 'export const drawIgCard = () => ({ card: {}, problems: [] }); export const ensureCardFonts = async () => {}; export const toBlob = async () => null; export const triggerDownload = () => {};' },
+      { match: '/share-card/', contents: 'export const drawIgCard = () => ({ card: {}, problems: [] }); export const ensureCardFonts = async () => {}; export const toBlob = async () => new Blob(["card"]); export const triggerDownload = () => {};' },
     ],
   }));
 });
