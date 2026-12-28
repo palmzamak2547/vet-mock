@@ -20,6 +20,7 @@
 // either way, as it would be on CI.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -224,7 +225,7 @@ export function failedUnits(text) {
 }
 
 async function checkSite(site, say) {
-  const cwd = path.join(ROOT, site); const port = String(await freePort()); const test = 'node_modules/@playwright/test/cli.js';
+  const cwd = path.join(ROOT, site); const port = String(await freePort()); const test = createRequire(path.join(cwd, 'package.json')).resolve('@playwright/test/cli'); // the site's own, else the root's
   const units = await run('npm', ['test'], { cwd, log: `${site}-units.log` });
   say(units.code === 0, site, units.ms, units.code ? `units: .check/${site}-units.log` : 'units');
   if (site === 'research') { const b = await run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--logLevel', 'error'], { cwd, log: 'research-build.log' }); if (b.code) { say(false, site, b.ms, 'build: .check/research-build.log'); return; } }

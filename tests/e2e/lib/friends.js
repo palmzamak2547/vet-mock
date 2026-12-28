@@ -1,9 +1,10 @@
 // The people round the modelled student: twelve on the rankings, two study groups, their names and faces. Laid over
 // student.js's answers for a look at a page with life in it (scripts/look.mjs); a spec asks for them when it needs them.
+import { PICTURES } from '../../../src/lib/public-display.js';
 import { UID } from './student.js';
 
 const NAMES = ['sweep_student', 'มะลิ', 'ภูมิ', 'Nong Fern', 'ต้นน้ำ', 'ออมสิน', 'พลอยใส รักสัตว์', 'Beam', 'ข้าวหอม', 'จิรา', 'Mook', 'ปลายฟ้า'];
-const FACES = ['🐾', '🐶', '🐱', '🐰', '🐻', '🦊', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷'];
+const FACES = PICTURES.map((p) => p.emoji);
 const ANSWERED = [50, 30, 20, 50, 100, 10, 25, 50, 20, 30, 15, 5];
 const RIGHT = [72, 94, 90, 88, 86, 80, 76, 74, 70, 63, 60, 40];
 const SUBJECTS = ['epidemiology', 'zoonoses', 'one-health', 'aquatic-clinic'];

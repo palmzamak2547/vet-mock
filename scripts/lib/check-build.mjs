@@ -64,6 +64,18 @@ export async function build(kind, key) {
   return r;
 }
 
+/** 226 MB of pictures are shared with the working tree, name by name; what the branch changed there is as it was. */
+export function oldPublic(from, old, root = ROOT) {
+  execFileSync('cp', ['-al', path.join(root, 'public'), path.join(old, 'public')]);
+  const g = (...a) => execFileSync('git', a, { cwd: root, encoding: 'buffer', maxBuffer: 1 << 28 });
+  const names = (...a) => g(...a).toString('utf8').split('\0').filter(Boolean);
+  const then = new Set(names('ls-tree', '-rz', '--name-only', from, '--', 'public'));
+  for (const p of new Set([...names('diff', '--no-renames', '--name-only', '-z', from, '--', 'public'), ...names('ls-files', '--others', '--exclude-standard', '-z', '--', 'public')])) {
+    const file = path.join(old, p); fs.rmSync(file, { force: true }); // the name first: the bytes are the working tree's too
+    if (then.has(p)) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, g('cat-file', 'blob', `${from}:${p}`)); }
+  }
+}
+
 /** The code this branch left, in a folder of its own, built as `kind` when one is named. One is kept at a time. */
 export async function oldTree(base, kind) {
   fs.mkdirSync(WORK, { recursive: true });
@@ -73,7 +85,7 @@ export async function oldTree(base, kind) {
     fs.mkdirSync(old, { recursive: true });
     execFileSync('bash', ['-c', 'git archive "$1" -- . ":(exclude)public" ":(exclude)docs/history" | tar -x -C "$2"', '-', from, old], { cwd: ROOT, maxBuffer: 1 << 30 });
     for (const d of ['', 'vca/', 'ai/', 'research/']) if (fs.existsSync(path.join(ROOT, `${d}node_modules`))) fs.symlinkSync(fs.realpathSync(path.join(ROOT, `${d}node_modules`)), path.join(old, `${d}node_modules`));
-    fs.symlinkSync(path.join(ROOT, 'public'), path.join(old, 'public'));
+    oldPublic(from, old);
     await run(process.execPath, ['scripts/regen-latest-changelog.mjs'], { cwd: old });
   }
   if (kind && !fs.existsSync(path.join(old, `dist-${kind}`, 'index.html'))) {

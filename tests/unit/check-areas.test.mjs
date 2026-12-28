@@ -3,13 +3,15 @@
 // itself is asked about changes whose answer is known.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { inDefaultRun } from '../../scripts/e2e-shards.mjs';
 import { failedUnits, fitWithin, newTests, planFor, splitRuns, testsIn, titlePattern } from '../../scripts/check.mjs';
 import { globToRegExp } from '../../scripts/rules-for.mjs';
 import { AREAS, ENGINES, EVERYWHERE, areasFor, connectedSpecs, expandBraces, importersOf, specsNamed } from '../../scripts/lib/check-areas.mjs';
+import { oldPublic } from '../../scripts/lib/check-build.mjs';
 import { errorLines } from '../../scripts/lib/check-reporter.mjs';
 import { goneWords } from '../../scripts/lib/gone-words.mjs';
 
@@ -95,4 +97,23 @@ test('a short time leaves the longest specs to CI, and never a changed one', () 
   const plan = { changed: ['slow.spec.js'], runs: { plain: { 'chromium-mobile': ['slow.spec.js', 'long.spec.js', 'quick.spec.js'] }, connected: {} } };
   const left = fitWithin(plan, 100, (_, file) => ({ 'slow.spec.js': 90, 'long.spec.js': 60, 'quick.spec.js': 5 })[file]);
   assert.deepEqual([left, plan.runs.plain['chromium-mobile']], [['long (chromium-mobile)'], ['slow.spec.js', 'quick.spec.js']]);
+});
+
+test('the old tree has the pictures of its day, and the working tree keeps its own', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'vmx-old-public-'));
+  try {
+    const old = path.join(root, 'old'); const at = (...p) => path.join(root, 'public', ...p);
+    const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'core.hooksPath=/dev/null', ...a], { cwd: root, encoding: 'utf8' }).trim();
+    mkdirSync(at('ภาพ'), { recursive: true }); mkdirSync(old);
+    git('init', '-q');
+    for (const [name, bytes] of [['same.webp', 'same'], ['drawn.webp', 'before'], ['ภาพ/gone.webp', 'was here']]) writeFileSync(at(name), bytes);
+    git('add', 'public'); git('commit', '-qm', 'before');
+    const from = git('rev-parse', 'HEAD');
+    writeFileSync(at('drawn.webp'), 'after'); rmSync(at('ภาพ/gone.webp')); writeFileSync(at('new.webp'), 'new');
+    oldPublic(from, old, root);
+    const then = (name) => readFileSync(path.join(old, 'public', name), 'utf8');
+    assert.deepEqual(['same.webp', 'drawn.webp', 'ภาพ/gone.webp'].map(then), ['same', 'before', 'was here']);
+    assert.throws(() => then('new.webp'), /ENOENT/);
+    assert.equal(readFileSync(at('drawn.webp'), 'utf8'), 'after');
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });

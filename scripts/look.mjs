@@ -4,6 +4,7 @@
 //   npm run look -- /app /app/review "/app/progress>ทำข้อที่อ่อน" --at=390x664,480x960:dark,1133x687:en
 //        a page, or a page and the buttons to press on it, in order: "/app/library>ตัวกรอง>เทอม"; "<" goes Back. Thai names do for the English look too
 //   --hold     the questions never arrive: the page as it is while it waits
+//   --on=2026-09-25   that day: before the exams, a holiday. Without it, today
 //   --full     whole pages, not only the first screen
 //   --engine=webkit|firefox
 //   --audit    also what can be measured on a page: words on the first screen, longest line, letter sizes, corners,
@@ -22,6 +23,7 @@ import playwright from '@playwright/test';
 import sharp from 'sharp';
 import ENGLISH from '../src/data/ui-en.js';
 import { VISITS } from '../tests/e2e/lib/sites.js';
+import { installPinnedCalendar } from '../tests/e2e/fixtures.js';
 import { friends } from '../tests/e2e/lib/friends.js';
 import { ROOT, WORK, build, oldTree, sourceKey, stopAll } from './lib/check-build.mjs';
 import { audit, measure } from './lib/screen-audit.mjs';
@@ -30,12 +32,12 @@ import { serve } from './lib/serve-dist.mjs';
 const args = process.argv.slice(2);
 const opt = (name, fallback) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const has = (name) => args.includes(`--${name}`);
-const unknown = args.filter((a) => a.startsWith('--') && !/^--(at=|hold$|full$|engine=|audit$|time$|mb=|old$|base=)/.test(a));
+const unknown = args.filter((a) => a.startsWith('--') && !/^--(at=|hold$|full$|engine=|audit$|time$|mb=|old$|base=|on=20\d\d-\d\d-\d\d)/.test(a));
 const pages = args.filter((a) => !a.startsWith('--'));
 if (unknown.length || !pages.length) { console.error(`${unknown.length ? `not known: ${unknown.join(' ')}. ` : ''}Usage: npm run look -- /app "/app/progress>ทำข้อที่อ่อน" [--at=480x960:dark:en] [--hold] [--full] [--audit] [--time] [--old] [--engine=webkit]`); process.exit(2); }
 const looks = opt('at', has('time') ? '480x960' : '390x664,480x960,1133x687').split(',').map((text) => { const [size, ...more] = text.split(':'); const [width, height] = size.split('x').map(Number); return { text, width, height, dark: more.includes('dark'), en: more.includes('en') }; });
 const OUT = path.join(WORK, 'look');
-const NOW = Date.parse('2026-09-25T18:15:00+07:00'); // inside a term, with exams ahead: tests/e2e/fixtures.js pins the same moment
+const ON = opt('on') && Date.parse(/T/.test(opt('on')) ? opt('on') : `${opt('on')}T18:15:00+07:00`), NOW = ON || Date.now();
 
 async function open(browser, origin, look) {
   const phone = look.width < 1200 && opt('engine') !== 'firefox';
@@ -43,6 +45,7 @@ async function open(browser, origin, look) {
     viewport: { width: look.width, height: look.height }, deviceScaleFactor: look.width < 700 ? 2 : 1, colorScheme: look.dark ? 'dark' : 'light', locale: 'th-TH', timezoneId: 'Asia/Bangkok',
     reducedMotion: 'reduce', serviceWorkers: 'block', ignoreHTTPSErrors: true, ...(phone ? { hasTouch: true, isMobile: true } : {}),
   });
+  if (ON) await context.addInitScript(installPinnedCalendar, { pinned: ON });
   await VISITS.vetmock.open(context, { origin, as: 'student', look: 'plain', now: NOW });
   await friends(context, NOW);
   await context.addInitScript(([dark, en]) => { if (dark) localStorage.setItem('vmx-theme', '"dark"'); if (en) localStorage.setItem('vmx-lang', '"en"'); }, [look.dark, look.en]);
