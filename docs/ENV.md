@@ -9,7 +9,7 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 - **optional**: a feature turns off or a default applies.
 - Runtime: *browser build* is baked in by Vite at build time (a change needs a rebuild); *function* is read by a Vercel function per request; *edge function* by a Supabase function; *script*, *test* and *build* run on a machine or in CI.
 
-137 names, 12 required; 15 more are set by the platform.
+140 names, 12 required; 15 more are set by the platform.
 
 ## Supabase
 
@@ -169,7 +169,7 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 | `VMX_SHOT_TAG` | optional | test | `tests/e2e/library-doc-loading-layout.spec.js` | Prefix of those picture names (before, after); default shot. |
 | `PROFILE_PICTURE_VIEW` | optional | test | `tests/e2e/profile-picture.spec.js` | Viewport and colour scheme (390x664:dark) the profile picture e2e uses for its design pictures. |
 | `PLAYWRIGHT_PORT` | optional | test | `tests/e2e/local-port.js` | Port of the e2e server; scope it to e2e only. |
-| `PLAYWRIGHT_OUTPUT_DIR` | optional | test | `ai/playwright.config.js`, `playwright.config.js`, `research/playwright.config.js` | Where Playwright writes results; default test-results. |
+| `PLAYWRIGHT_OUTPUT_DIR` | optional | test, script | `ai/playwright.config.js`, `playwright.config.js`, `research/playwright.config.js` +1 | Where Playwright writes results; default test-results. |
 | `PLAYWRIGHT_JSON_OUTPUT_FILE` | optional | test | `playwright.config.js` | Where CI writes the JSON e2e report; default e2e-results.json. |
 | `PLAYWRIGHT_CHROMIUM` | optional | test, script | `ai/playwright.config.js`, `vca/playwright.config.js`, `vca/scripts/make-icons.mjs` +1 | A Chromium binary for the VCA specs and image scripts. |
 | `PERF_BUDGET_CPU` | optional | test | `tests/e2e/perf-budget.spec.js` | CPU slowdown for the perf budget spec. |
@@ -179,6 +179,9 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 | `PG_MODULE` | optional | script | `vca/scripts/test-community-db.mjs` | Path of the pg module the VCA community harness loads. |
 | `PGHOST` | optional | script | `vca/scripts/test-community-db.mjs` | Postgres socket folder for the VCA community harness. |
 | `PGUSER` | optional | script | `vca/scripts/test-community-db.mjs` | Postgres user for the VCA community harness; default postgres. |
+| `VMX_CHECK_PLAN` | optional | script | `scripts/lib/check-playwright.config.mjs` | Set by npm run check: the file that lists the specs of each engine. |
+| `VMX_CHECK_REPORT` | optional | script | `scripts/lib/check-reporter.mjs` | Set by npm run check: where its Playwright reporter writes what each test did. |
+| `VMX_NO_FONT` | optional | test | `tests/e2e/fixtures.js` | Set by npm run check -- --no-font: the e2e suite without the web fonts, so words are as wide as on another machine. |
 | `VMX_GATE_LOCK` | optional | script | `scripts/gate.mjs` | Moves the local gate's e2e lock file. |
 | `VMX_GATE` | optional | script | `scripts/push-gate.mjs` | full makes the pre-push hook run the unit suite too (and, for a changed spec file, the build, budgets, contrast and those specs); by default the hook runs the data lints only (VMX_GATE=full git push). |
 | `VMX_SKIP_GATE` | optional | script | `scripts/pre-push.mjs` | 1 skips the pre-push gate for one push (VMX_SKIP_GATE=1 git push); the skip is printed and logged in the git dir. |

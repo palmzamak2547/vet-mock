@@ -66,6 +66,9 @@ Full rules: [docs/GITFLOW.md](../GITFLOW.md). The short form:
 npm run dev               # Vite dev server (predev regenerates latest-changelog)
 npm run build             # Production build + wiki prerender (CI builds every pull request: run it here only to debug)
 npm run preview           # Preview built dist
+npm run check             # Before a push: lints, units, budgets and the browser specs of what changed, side by side
+                         # (docs/rules/testing.md, One command)
+npm run look              # Pages as a signed-in student, several sizes on one sheet; --audit measures, --time clocks
 npm run test:unit         # Node contract suite (tests/unit/*.test.mjs)
 npm run typecheck         # JSDoc type check of scripts/typecheck-files.json (in lint:data)
 npm run gate:push        # Before a push (the pre-push hook runs it; CI's build job runs the same script):

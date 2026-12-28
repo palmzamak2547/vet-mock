@@ -68,12 +68,20 @@ export function installPinnedCalendar({ pinned, since = Date.now() }) {
   globalThis.Date = PinnedDate;
 }
 
+// `npm run check -- --no-font`: the letters of another machine. CI's runners draw words a little wider than most
+// computers, so a spec that counts lines or fits words into a narrow row can pass here and fail there.
+async function withoutWebFonts(context) {
+  await context.route('**/*.woff2', (route) => route.abort());
+  await context.addInitScript(() => { FontFaceSet.prototype.load = () => Promise.resolve([]); });
+}
+
 export const test = base.extend({
   pinCalendar: [true, { option: true }],
   phasePickedAtPin: [true, { option: true }],
   context: async ({ context, pinCalendar, phasePickedAtPin }, use) => {
     if (pinCalendar) await context.addInitScript(installPinnedCalendar, { pinned: Date.parse(PINNED_NOW), since: Date.now() });
     if (phasePickedAtPin) await context.addInitScript(anchorSeededPhases, PINNED_ANCHOR);
+    if (process.env.VMX_NO_FONT) await withoutWebFonts(context);
     await use(context);
   },
   // WebKit on Linux, the image CI runs, now and then fails a navigation with "WebKit encountered an
