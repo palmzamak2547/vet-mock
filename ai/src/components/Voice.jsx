@@ -5,7 +5,7 @@ import { cleanSpoken, hasWords, revealed, nextRate, keyTerms, toChatMessages, ch
 import { newId, getPref, setPref } from '../lib/store.js';
 import { reducedMotion, sourceHref } from '../lib/env.js';
 import { speciesOf } from '../lib/species.js';
-import { useBackCloses } from '../lib/back.js';
+import { useBackCloses } from '../../../src/lib/family/back.js';
 import { IconMic, IconMicOff, IconHangUp, IconKeyboard, IconSend, IconArrowOut, IconRetry, IconClose, IconImage, IconSliders } from './icons.jsx';
 import { KIND } from './Message.jsx';
 import { externalUrl, inAppBrowser } from '../lib/inapp.js';

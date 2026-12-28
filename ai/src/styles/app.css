@@ -355,7 +355,8 @@ html[data-lock] { overflow: hidden; scrollbar-gutter: stable; }
   animation: settle 320ms var(--ease-out) both;
 }
 .msg-user p { margin: 0; white-space: pre-wrap; }
-.msg-img { max-width: 220px; max-height: 220px; border-radius: 12px; margin-bottom: 8px; object-fit: cover; }
+.msg-img { display: block; margin: 0 0 8px; padding: 0; border: 0; border-radius: 12px; background: none; cursor: zoom-in; }
+.msg-img img { display: block; max-width: 220px; max-height: 220px; border-radius: 12px; object-fit: cover; }
 @keyframes settle { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .msg-user { animation: none; } }
 

@@ -40,7 +40,7 @@
 
   --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px; --r-pill: 999px;
   --blur: 22px;
-  --ease: cubic-bezier(.2, .7, .2, 1);
+  --ease: cubic-bezier(.2, .7, .2, 1); --ease-out: var(--ease); /* its name in the pieces all sites share */
   --ease-spring: cubic-bezier(.34, 1.4, .64, 1);
   --t-fast: 140ms; --t: 220ms; --t-slow: 420ms;
   --touch: 44px;

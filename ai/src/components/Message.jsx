@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Markdown, inline } from '../lib/markdown.jsx';
 import { IconArrowOut, IconCheck, IconCopy, IconRetry, IconSpeaker, IconStop, IconBook, IconShare, IconDownload } from './icons.jsx';
 import { IN_APP, openLink, sourceHref } from '../lib/env.js';
@@ -6,6 +6,7 @@ import ShareMenu, { toast } from './ShareMenu.jsx';
 import { GENERAL_NOTE, shareText } from '../lib/share.js';
 import { speak } from '../lib/speech.js';
 import { speciesOf } from '../lib/species.js';
+import '../../../src/lib/family/launcher.js';
 
 export const KIND = {
   wiki: 'VetWiki',
@@ -404,10 +405,20 @@ function AssistantMessage({ m, last, onRetry, canSpeak, streaming, question = ''
   );
 }
 
+// The picture a student sent, over the whole screen and under two fingers.
+const readyPictureSheet = () => import('../../../src/lib/family/PictureSheet.jsx');
+const PictureSheet = lazy(() => readyPictureSheet().catch(() => ({ default: () => <p className="ground-note" role="status">เปิดรูปเต็มจอไม่ได้ตอนนี้</p> })));
+
 function UserMessage({ m }) {
+  const [open, setOpen] = useState(false);
   return (
     <article className="msg msg-user">
-      {m.image?.preview && <img className="msg-img" src={m.image.preview} alt="รูปที่ส่ง" />}
+      {m.image?.preview && (
+        <button type="button" className="msg-img" onClick={() => setOpen(true)} onPointerDown={() => { readyPictureSheet().catch(() => {}); }} aria-label="เปิดรูปที่ส่งเต็มจอ">
+          <img src={m.image.preview} alt="รูปที่ส่ง" />
+        </button>
+      )}
+      {open && <Suspense fallback={null}><PictureSheet picture={{ src: m.image.preview, alt: 'รูปที่ส่ง' }} onClose={() => setOpen(false)} /></Suspense>}
       {m.hadImage && !m.image && <span className="ground-note">มีรูปแนบ</span>}
       <p>{m.content}</p>
     </article>

@@ -368,7 +368,9 @@
 .q-stem { font: 500 clamp(17.5px, 1.4vw + 12px, 20px)/1.65 var(--sans); letter-spacing: -.003em; margin: 0 0 18px; overflow-wrap: anywhere; }
 .q-fig { margin: 0 0 18px; padding: 12px; border-radius: var(--r-md); background: #fbfaf7; box-shadow: inset 0 0 0 1px var(--line-2); }
 /* as wide as the picture is, the card allows and its height allows; known before the picture arrives */
-.q-fig img { margin: 0 auto; width: min(100%, calc(var(--w) * 1px), calc(var(--tall, 360px) * var(--w) / var(--h))); height: auto; overflow: hidden; }
+.q-fig-open { position: relative; display: block; width: fit-content; max-width: 100%; margin: 0 auto; padding: 0; border: 0; border-radius: 6px; background: none; cursor: zoom-in; }
+.q-fig-open[style] { width: min(100%, calc(var(--w) * 1px), calc(var(--tall, 360px) * var(--w) / var(--h))); }
+.q-fig img { width: 100%; height: auto; overflow: hidden; }
 
 .opts { display: grid; gap: 10px; }
 .opt {
@@ -423,6 +425,10 @@
 .why-rows .is-mine { margin: 0 -10px; padding-inline: 10px; border-radius: var(--r-sm); background: var(--paper); }
 .why-mine { display: block; font-size: 14px; font-weight: 500; color: var(--ink-2); }
 .why-body .q-fig { --tall: 440px; margin: 14px 0 0; }
+.q-fig-open:focus-visible { outline: 2px solid var(--verd); outline-offset: 4px; }
+/* the mark stands under the picture: over it, it covered a cell of a table */
+.q-fig-open svg { display: block; margin: 6px 0 0 auto; color: #4a4338; }
+.q-fig-lost { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: #4a4338; }
 .q-fig figcaption { margin-top: 10px; font-size: 14px; line-height: 1.6; color: #4a4338; }
 .q-fig figcaption span { display: block; }
 .q-fig figcaption a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }

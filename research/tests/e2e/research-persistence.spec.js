@@ -51,6 +51,26 @@ test('a guest project survives a reload and a new tab, keyed by owner', async ({
   expect(keys.filter((k) => k !== PREFS_KEY && k !== 'vmx-research-auth'), 'only the preferences key (and the sign-in session when signed in)').toEqual([]);
 });
 
+// Safari and Firefox drop the downloads of a page that is being left. Taken for a lost file, that loaded the page again and
+// the reader who had asked for another page was back on the first one.
+test('a page left while a piece of it is still on its way stays left', async ({ page }) => {
+  await seenEntrance(page);
+  const slowly = (ms) => async (route) => { await new Promise((done) => { setTimeout(done, ms); }); await route.continue().catch(() => {}); };
+  await page.route(/\/assets\/Project-[^/]+\.js$/, slowly(1500));
+  await page.goto('/app');
+  await expect(page.locator('#rs-newname')).toBeVisible();
+  await page.route(/\/methods$/, slowly(700));
+  await page.evaluate(() => {
+    window.history.pushState({}, '', '/app/p/00000000-0000-4000-8000-000000000000/import');
+    window.dispatchEvent(new Event('rs:navigate'));
+  });
+  await page.waitForTimeout(200);
+  await page.evaluate(() => { window.location.assign('/methods'); });
+  await expect(page).toHaveURL(/\/methods$/);
+  await page.waitForTimeout(1200);
+  await expect(page).toHaveURL(/\/methods$/);
+});
+
 test('a deep link to a project that is not in this browser is a sentence, never an error', async ({ page }) => {
   await seenEntrance(page);
   const errors = [];
