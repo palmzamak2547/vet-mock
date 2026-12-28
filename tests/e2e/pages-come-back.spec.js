@@ -45,6 +45,22 @@ for (const [what, pattern] of [['script', SCRIPT], ['stylesheet', STYLES]]) {
   });
 }
 
+// Safari keeps a file that the page borrows from another failed for the life of the document: nothing asked for again
+// brought the page back there, and an iPhone showed the card until "ลองอีกครั้ง" (28 Dec 2026).
+test('a page whose borrowed file was lost opens by itself once the connection is back', async ({ page }) => {
+  let gone = true;
+  const lose = (route) => (gone ? route.abort('connectionreset') : route.continue());
+  await page.route(/\/assets\/HomeTile-[^/]+\.js/, lose);
+  // The page's own file came just before the signal went; since then its address does not answer either.
+  await page.route(/\/assets\/HomeView-[^/]+\.js/, (route) => (route.request().method() === 'HEAD' ? lose(route) : route.continue()));
+  await open(page, '/app', /nothing-else-is-lost/);
+  await expect(card(page)).toBeVisible();
+  gone = false;
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(page.locator('.vmx-subject-card').first()).toBeVisible();
+  await expect(card(page)).toHaveCount(0);
+});
+
 test('a stylesheet lost once is asked for again before anything is said', async ({ page }) => {
   await page.addInitScript(() => {
     new MutationObserver(() => { if (document.querySelector('#main .vmx-state-panel')) window.__card = true; }).observe(document, { childList: true, subtree: true });

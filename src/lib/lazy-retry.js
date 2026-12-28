@@ -18,12 +18,12 @@
 // bare lazy() anywhere else in src/.
 
 import { createElement, lazy } from 'react';
-import { importFresh } from './chunk-error.js';
+import { importFresh, lostUrl } from './chunk-error.js';
 
 // The error React hands the boundary is the one the download rejected with.
 const lost = new WeakMap();
 
-/** The part whose download failed with this error: `again()` fetches it, `forget()` lets it be asked for anew. */
+/** The part whose download failed with this error: `again()` fetches it, `forget()` lets it be asked for anew, `answers()` rejects while its address is out of reach. */
 export const lostPart = (error) => lost.get(error);
 
 /**
@@ -50,6 +50,8 @@ export function lazyWithRetry(importView, pick = (mod) => mod) {
       lost.set(error, {
         again: () => get().then((mod) => put(() => mod.default)),
         forget: () => { lost.delete(error); put(make); },
+        // Whether the file's own address answers now, with the file or with word that it is gone.
+        answers: () => fetch(lostUrl(error, importView).href, { method: 'HEAD', cache: 'no-store' }),
       });
       throw error;
     }));

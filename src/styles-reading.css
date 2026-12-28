@@ -1,7 +1,7 @@
 /* The row of tools over a text to read (components/ReadingEffects.jsx): the notes and a VetWiki article. */
 .vmx-reading-effects { container: reading / inline-size; }
 .vmx-reading-tools {
-  display: flex; gap: 4px; margin-bottom: var(--space-4); padding: 4px;
+  display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: var(--space-4); padding: 4px;
   border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface);
 }
 .vmx-read-tool {
@@ -16,7 +16,7 @@
 .vmx-read-tool:is(:focus-visible, :has(select:focus-visible)) { outline: 2px solid var(--clr-sage); outline-offset: 1px; }
 /* The platform's own list lies over the tool, unseen: 16 px, or an iPhone zooms the page in. */
 .vmx-read-tool > select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; color: var(--clr-ink); background: var(--clr-surface); cursor: pointer; }
-/* Seven tools need 354 px in Thai, 415 px in English: under that, four to a row. */
+/* Seven tools need 354 px in Thai, 415 px in English: under that, four to a row. Before Safari 16 they wrap as they fall. */
 @container reading (max-width: 353px) { .vmx-reading-tools:has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @container reading (max-width: 414px) { .vmx-reading-tools:lang(en):has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .vmx-reading-effect-hint { margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--clr-ink-soft); }

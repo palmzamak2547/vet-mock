@@ -89,7 +89,12 @@ test('a long summary opens in one tap', async ({ page }) => {
 });
 
 for (const lang of ['th', 'en']) {
-  test(`every tool over the notes is a whole word and a finger wide (${lang})`, async ({ page }) => {
+  for (const old of [false, true]) test(`every tool over the notes is a whole word and a finger wide (${lang}${old ? ', before Safari 16' : ''})`, async ({ page }) => {
+    // Container queries came with Safari 16; the build speaks to 14, which reads past such a rule.
+    if (old) await page.route(/\/assets\/[^/]+\.css$/, async (route) => {
+      const sheet = await route.fetch();
+      await route.fulfill({ response: sheet, body: (await sheet.text()).replaceAll('@container', '@not-known') });
+    });
     await openNote(page, { width: 320, height: 640 }, lang);
     for (const width of [320, 360, 390, 412, 480, 1133]) {
       await page.setViewportSize({ width, height: 700 });
