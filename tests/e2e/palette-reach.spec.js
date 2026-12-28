@@ -76,3 +76,25 @@ test('"โหมดมืด" opens the panel that has it', async ({ page }) => 
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'มืด', exact: true })).toBeVisible();
 });
+
+// The rows were drawn anew at each change above them: a result held down while the list changed was gone when the
+// finger left it, and the tap did nothing. A phone's keyboard finishes its word at that very moment.
+test('a result that is being pressed stays under the finger while the list changes', async ({ page }) => {
+  await page.context().route('https://vca.vetmock.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>VCA</title>' }));
+  const { dialog, box } = await openSearch(page);
+  await box.fill('VC');
+  await expect(dialog.getByRole('option', { name: /VCA2026/ }).first()).toBeVisible();
+  const row = dialog.getByRole('option', { name: /^VetMock VCA/ });
+  await expect(row).toBeVisible();
+  await page.evaluate(() => window.addEventListener('pointerdown', (e) => { window.__row = e.target.closest('[role=option]'); }, true));
+  await row.hover();
+  await page.mouse.down();
+  await box.evaluate((el) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, 'VCA');
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.waitForFunction(() => new Promise((done) => { setTimeout(() => done(true), 300); }));
+  expect(await page.evaluate(() => window.__row.isConnected), 'the row under the finger').toBe(true);
+  await page.mouse.up();
+  await expect(page).toHaveURL(/^https:\/\/vca\.vetmock\.com\//);
+});

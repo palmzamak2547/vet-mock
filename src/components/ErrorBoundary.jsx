@@ -66,14 +66,17 @@ export default class ErrorBoundary extends Component {
   }
 
   /** Fetches what this card stands for; true once the page is drawn in its place. */
-  async fetchLost(next) {
+  async fetchLost(next, answered = false) {
     const { error } = this.state;
     try { await lostPart(error).again(); } catch {
       this.wait(next);
       // Safari keeps a file that the page borrows from another failed for the life of the document, whatever is asked
-      // for again, and a release takes the old files away. Once the page's own address answers, only a new document
-      // helps: reloadLost makes one, at most once in a minute.
-      if (!('fallback' in this.props)) lostPart(error)?.answers().then(() => this.state.error === error && reloadLost(error), () => {});
+      // for again, and a release takes the old files away: the page's own address answers, and the page still does not
+      // come. Only a new document helps then, and reloadLost makes one, at most once in a minute. An answer alone may
+      // only mean that the signal came back a moment after the try: the file is asked for again first.
+      if ('fallback' in this.props || this.state.error !== error) return false;
+      if (answered) reloadLost(error);
+      else lostPart(error)?.answers().then(() => this.state.error === error && this.fetchLost(next, true), () => {});
       return false;
     }
     this.setState((now) => now.error === error && { error: null });

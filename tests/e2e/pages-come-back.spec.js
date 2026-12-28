@@ -52,6 +52,19 @@ for (const [what, pattern] of [['script', SCRIPT], ['stylesheet', STYLES]]) {
   });
 }
 
+// The signal came back between a try and the question whether the address answers: the whole site was loaded again,
+// where the page would have come in place (5 of 14 runs on a slow machine, 28 Dec 2026).
+test('a signal that comes back just after a try brings the page in place, not a new document', async ({ page }) => {
+  const lost = await open(page, '/app/mochi', SCRIPT);
+  await page.route(SCRIPT, (route) => {
+    if (route.request().method() === 'HEAD') lost.on = false; // the question itself is the first thing that gets through
+    return route.fallback();
+  });
+  await expect(card(page)).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expectMochi(page);
+});
+
 // Safari keeps a file that the page borrows from another failed for the life of the document: nothing asked for again
 // brought the page back there, and an iPhone showed the card until "ลองอีกครั้ง" (28 Dec 2026).
 test('a page whose borrowed file was lost opens by itself once the connection is back', async ({ page }) => {

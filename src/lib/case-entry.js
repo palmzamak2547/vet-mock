@@ -140,7 +140,7 @@ function goBack(steps, then, { send = true, keep = false } = {}) {
     }
     const waiting = going || [];
     going = null;
-    then?.();
+    then?.(event);
     waiting.forEach((go) => go());
     raise();
     return true;
@@ -271,5 +271,13 @@ export function leaveFor(to) {
   if (!onGuard()) { go(); return; }
   guard = null;
   sheets.forEach((sheet) => { sheet.closing = true; });
-  goBack(1, () => setTimeout(go, 0)); // left from within the popstate itself, Firefox's next Back did nothing
+  goBack(1, (event) => setTimeout(() => { // left from within the popstate itself, Firefox's next Back did nothing
+    go();
+    if (event) return;
+    // Nobody waits longer than a second for the step back. On a busy phone it may still land, and calls the trip off:
+    // then the trip is asked for again.
+    const off = hearFirst(() => { gone(); setTimeout(go, 0); return true; });
+    const gone = () => { off(); window.removeEventListener('pagehide', gone); };
+    window.addEventListener('pagehide', gone);
+  }, 0));
 }

@@ -79,6 +79,26 @@ test('another of our sites picked in the search box opens, and Back leads to the
   }
 });
 
+// A step back that lands late (a busy phone) called the trip off, and the tap did nothing. Seen in Chromium; Firefox
+// goes on with the trip by itself.
+test('another of our sites opens also when the step back out of the search box lands late', async ({ page }) => {
+  await page.addInitScript(() => {
+    const back = history.back.bind(history);
+    history.back = () => { setTimeout(back, 1300); };
+  });
+  await page.context().route('https://vca.vetmock.com/**', async (route) => {
+    await new Promise((done) => setTimeout(done, 1000));
+    await route.fulfill({ contentType: 'text/html', body: '<title>VCA</title><h1>VCA</h1>' }).catch(() => {});
+  });
+  await page.goto('/app/tissues', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#main')).toBeFocused();
+  await scrolled(page);
+  await search(page);
+  await box(page).getByRole('combobox').fill('VCA');
+  await box(page).getByRole('option', { name: /VCA/ }).first().click();
+  await expect(page).toHaveURL(/^https:\/\/vca\.vetmock\.com\//, { timeout: 8000 });
+});
+
 test('in a set, Back closes the question the X asks, and the set stays', async ({ page }) => {
   await page.goto(`/?qset=${encodeQuizSet([{ subject: 'exotic', id: 163 }, { subject: 'exotic', id: 164 }])}`, { waitUntil: 'domcontentloaded' });
   const card = page.locator('.vmx-question-card');

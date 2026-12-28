@@ -972,13 +972,29 @@ export default function CommandPalette({
   // text is the first query, and focus goes back where the frame found it.
   const [handoff] = useState(() => peekPaletteHandoff());
   const [query, setQuery] = useState(() => handoff?.text || '');
-  const [debouncedQuery, setDebouncedQuery] = useState(() => handoff?.text || '');
+  const [settledQuery, setDebouncedQuery] = useState(() => handoff?.text || '');
   const handoffReturnRef = useRef(handoff?.returnTarget || null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [expandedGroups, setExpandedGroups] = useState(() => new Map());
   const [placeholderIdx, setPlaceholderIdx] = useState(0);
   // sourceState: { [id]: { status: 'loading'|'ready'|'error', entries } }
-  const [sourceState, setSourceState] = useState({});
+  const [arrived, setSourceState] = useState({});
+  // While a row is held down the results stand still: a document that came in above it, or a word the keyboard had
+  // just finished, moved the row from under the finger, and the tap did nothing.
+  const [pressed, setPressed] = useState(false);
+  const shown = useRef(null);
+  if (!pressed || !shown.current) shown.current = { debouncedQuery: settledQuery, sourceState: arrived };
+  const { debouncedQuery, sourceState } = shown.current;
+  const hold = () => {
+    const letGo = () => {
+      clearTimeout(longest);
+      for (const type of ['pointerup', 'pointercancel']) window.removeEventListener(type, letGo);
+      setTimeout(() => setPressed(false), 60); // the click comes just after the finger
+    };
+    const longest = setTimeout(letGo, 1500);
+    for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, letGo);
+    setPressed(true);
+  };
   const [sourceTry, setSourceTry] = useState(0);
   const [askResult, setAsk] = useState(null); // null | loading | done | error
   const [agentResult, setAgent] = useState(null); // null | loading | confirm | refused | error
@@ -1141,10 +1157,10 @@ export default function CommandPalette({
   handlersRef.current = handlers;
 
   useEffect(() => {
-    if (query === debouncedQuery) return undefined;
+    if (query === settledQuery) return undefined;
     const t = setTimeout(() => setDebouncedQuery(query), 60);
     return () => clearTimeout(t);
-  }, [query, debouncedQuery]);
+  }, [query, settledQuery]);
   // The rows and cards are drawn for the query the list last applied. For the
   // 60 ms the box's text waits, a tap landed on the previous query's row: paste
   // a deck's name and tap at once, and the deck that opened was another one.
@@ -1669,7 +1685,7 @@ export default function CommandPalette({
 
         {/* Everything between the box and the foot scrolls as one. A list with a height of its own, under a
             card that had one too, ran past the end of the dialog, and its last rows could not be reached. */}
-        <div ref={listRef} className="vmx-omni-body" onTouchMove={putKeyboardAway}>
+        <div ref={listRef} className="vmx-omni-body" onPointerDown={hold} onTouchMove={putKeyboardAway}>
         {/* "ข้อสอบ com5" in year 5: nothing on the card to open here, so it
             says where the questions are instead of leaving the search silent. */}
         {!go && study && (() => {
