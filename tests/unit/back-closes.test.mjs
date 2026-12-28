@@ -61,6 +61,24 @@ test('a sheet a link opened gets its entry with the first touch, once', () => {
   assert.ok(listeners.length <= quiet + 1, 'nothing goes on waiting for a touch');
 });
 
+test('a sheet that a link of the site opened has no entry: Back is the page\'s, and leads to where the link is', () => {
+  const { entries, sheet, send, back } = page({ navigator: { userActivation: { hasBeenActive: true } } });
+  entries.push({ vmxView: 'tissues' });
+  sheet.show({ entry: false });
+  send('pointerup');
+  assert.equal(entries.length, 2);
+  let after = 0;
+  sheet.hide(() => { after += 1; });
+  sheet.hide(() => { after += 1; });
+  assert.equal(after, 1, 'what waits for its close runs once');
+  sheet.show({ entry: false });
+  assert.equal(back(), false, 'the sheet kept a Back that belongs to the page');
+  assert.equal(entries.at(-1).vmxView, 'lab');
+  sheet.show(); // the next one, tapped on this page, has its own again
+  assert.equal(entries.length, 2);
+  assert.equal(back(), true);
+});
+
 test('a sheet closed before any touch leaves nothing behind, and what waited for its close still runs', () => {
   const userActivation = { hasBeenActive: false };
   const { entries, sheet, send } = page({ navigator: { userActivation } });

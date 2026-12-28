@@ -60,6 +60,19 @@ test('a volume pulled out shows its own pictures, each a way into the library', 
   await expect.poll(() => plates.locator('img').evaluateAll((all) => all.every((img) => img.naturalWidth > 0))).toBe(true);
   await plates.first().click();
   await expect(page).toHaveURL(/\/app\/tissues/);
+  // The picture opens over its shelf. One Back leads to the volume again: it used to close the picture only and leave
+  // the student on a wall of pictures nobody had asked for, unless it came before the picture did.
+  const room = page.getByRole('dialog');
+  await expect(room).toBeVisible({ timeout: 20_000 });
+  await page.goBack();
+  await expect(plates.first()).toBeVisible();
+  await expect(room).toHaveCount(0);
+  // Closed with a key, the picture leaves its shelf, and Back leads to the volume from there too.
+  await plates.first().click();
+  await expect(room).toBeVisible({ timeout: 20_000 });
+  await page.keyboard.press('Escape');
+  await expect(room).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'คลังภาพแล็บ' })).toBeVisible();
   await page.goBack();
   await expect(plates.first()).toBeVisible();
 });

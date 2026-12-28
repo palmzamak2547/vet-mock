@@ -52,7 +52,7 @@ export default function TissuesView({ goHome, onOpenNotes }) {
   const asked = askable(played, shelf), learned = asked.filter((tissue) => known[tissue.id]).length;
 
   const toShelf = (id) => { setShelf(id); setGroup('all'); setTyped(''); };
-  const open = (id) => { setAt(id); room.show(); };
+  const open = (id, how) => { setAt(id); room.show(how); };
   useEffect(() => {
     // /app/tissues#spleen, from a note or a shared link: that tissue opens over its shelf, once. #microbes opens the shelf.
     const id = decodeURIComponent(window.location.hash.slice(1));
@@ -60,7 +60,10 @@ export default function TissuesView({ goHome, onOpenNotes }) {
     if (!own) return;
     window.history.replaceState(window.history.state, '', window.location.pathname);
     if (own !== shelf) toShelf(own.id);
-    if (own.id !== id) open(id);
+    // Tapped on another page (a volume of VetWiki, a note, a part of the Atlas, which can be a document of its own),
+    // one Back leads to that page again.
+    const linked = window.history.state?.vmxBack || (window.history.length > 1 && document.referrer.startsWith(`${window.location.origin}/`));
+    if (own.id !== id) open(id, { entry: !linked });
   }, []);
   useEffect(() => {
     const chosen = rail.current?.querySelector('[aria-pressed="true"]');

@@ -58,11 +58,10 @@ for (const way of ['by its link', 'inside the app']) {
     await expect(page.getByRole('dialog')).toHaveAccessibleName('หัวใจ');
     await expect(page.locator('.vmx-pic-layer img[data-ready]')).toBeVisible();
     await page.getByRole('dialog').getByRole('button', { name: 'ภาพถัดไป' }).click();
-    await page.goBack();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-    await page.locator('#main h1').click();
+    // One Back, whatever was looked at in between. The first used to leave the student on the library's wall.
     await page.goBack();
     await expect(page).toHaveURL(/part=heart/);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Heart', exact: true })).toBeVisible();
     // A part the library has no photograph of offers none.
     await openParts(page);
