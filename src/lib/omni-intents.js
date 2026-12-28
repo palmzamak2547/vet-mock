@@ -13,7 +13,6 @@
 // or a new course shows up in the answers without touching this file.
 // That is the contract of the whole search: the index follows the data.
 
-import { VET_DRUGS } from '../data/vet-drug-database.js';
 import { drugDose } from '../hooks/utils.js';
 import { subjectMeta } from './library.js';
 import { SUBJECTS, yearForSubject } from '../data/curriculum.js';
@@ -25,10 +24,14 @@ import { phaseForCourse } from './exam-scope.js';
 
 // generic + Thai brand names, lowered once. Brands are comma-separated in
 // the DB ("Anesket, Ketamil") — each one should hit on its own.
+// The list is handed in: the search box fetches it after it has opened.
+const NO_DRUGS = [];
+let _drugsOf = null;
 let _drugIndex = null;
-function drugIndex() {
-  if (_drugIndex) return _drugIndex;
-  _drugIndex = VET_DRUGS.map((d) => ({
+function drugIndex(drugs) {
+  if (_drugsOf === drugs) return _drugIndex;
+  _drugsOf = drugs;
+  _drugIndex = drugs.map((d) => ({
     drug: d,
     names: [d.generic, ...(d.brand ? String(d.brand).split(/\s*,\s*/) : [])]
       .filter(Boolean)
@@ -62,7 +65,7 @@ function namesDrug(qlc, n, names) {
 // (\b only knows Latin letters, so after a Thai letter it never matched).
 const WEIGHT_RE = /(\d+(?:\.\d+)?)\s*(?:kg\b|kgs\b|กก\.?|กิโล(?:กรัม)?|โล(?![ัิ-ฺ็-๎]))/i;
 
-export function detectDoseIntent(query) {
+export function detectDoseIntent(query, drugs = NO_DRUGS) {
   const q = String(query || '').trim();
   if (q.length < 3) return null;
   const qlc = q.toLowerCase();
@@ -70,7 +73,7 @@ export function detectDoseIntent(query) {
   // Longest matching drug name wins — "dexmedetomidine" must not lose to
   // a shorter name that happens to be a substring of the query.
   let best = null;
-  for (const { drug, names } of drugIndex()) {
+  for (const { drug, names } of drugIndex(drugs)) {
     for (const n of names) {
       if (n.length >= 4 && (!best || n.length > best.n.length) && namesDrug(qlc, n, names)) {
         best = { drug, n };
@@ -324,9 +327,9 @@ export function studyActions(subject, want, libraryCount = 0) {
 
 /** All intents for a query, strongest first. Cheap enough per keystroke —
  *  one pass over 57 drug names, one regex and the subject index. */
-export function detectIntents(query, { selectedYear, selectedPhase = null } = {}) {
+export function detectIntents(query, { selectedYear, selectedPhase = null, drugs } = {}) {
   const out = [];
-  const dose = detectDoseIntent(query);
+  const dose = detectDoseIntent(query, drugs);
   if (dose) out.push(dose);
   const study = detectStudyIntent(query, { selectedYear, selectedPhase });
   if (study) out.push(study);

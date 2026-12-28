@@ -107,4 +107,23 @@ test.describe('a first visit', () => {
     await page.mouse.up();
     await expect(page).toHaveURL(/^https:\/\/vca\.vetmock\.com\//);
   });
+
+  // The names, the clips and VetWiki's titles were part of the box: 140 KB more to wait for before its first row.
+  test('the box answers before the names, the clips and VetWiki have come, and lists them when they do', async ({ page }) => {
+    let come;
+    const held = new Promise((done) => { come = done; });
+    let asked = 0;
+    await page.route(/\/assets\/(?:instructor-index|data-video-summaries-meta|registry(?!-lite))-[^/]+\.js$/, async (route) => { asked += 1; await held; await route.continue(); });
+    const { dialog, box } = await openSearch(page);
+    await box.fill('ตารางสอบ');
+    await expect(dialog.getByRole('option', { name: /ตาราง/ }).first()).toBeVisible();
+    await box.fill('นริศ');
+    await expect(dialog.getByRole('status', { name: 'กำลังโหลดแหล่งข้อมูล' })).toBeVisible();
+    await expect(dialog.getByRole('option', { name: /^อ\. / })).toHaveCount(0);
+    expect(asked, 'asked for by the box itself, not by the page').toBe(3);
+    come();
+    await expect(dialog.getByRole('option', { name: /นริศ/ }).first()).toBeVisible();
+    await box.fill('vetwiki rabies');
+    await expect(dialog.getByRole('option', { name: /VetWiki/ }).first()).toBeVisible();
+  });
 });

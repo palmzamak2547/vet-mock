@@ -152,6 +152,21 @@
           "measured": 12076,
           "budget": 12500
         }
+      },
+      "search": {
+        "label": "Search box, opened after the first load: what it waits for before its first row",
+        "entries": [
+          "CommandPalette"
+        ],
+        "after": "firstLoad",
+        "js": {
+          "measured": 78579,
+          "budget": 81000
+        },
+        "css": {
+          "measured": 1451,
+          "budget": 1500
+        }
       }
     }
   },

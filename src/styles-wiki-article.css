@@ -180,6 +180,12 @@
 }
 
 /* ---- Phase 4: the checking history, the map, Mochi's last places ---- */
+/* What the whole article was checked against: a row for each source, the whole row opens it. */
+.vw-prov-src { margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.5; color: var(--clr-ink); }
+.vw-prov-src li { border-top: 1px solid var(--clr-border); overflow-wrap: anywhere; }
+.vw-prov-src :is(a, span) { display: block; padding-block: 12px; }
+.vw-prov-src a { color: var(--clr-ocean-text); }
+.vw-prov-src small { display: block; margin-top: -10px; padding-bottom: 12px; font-size: 14px; color: var(--clr-ink-soft); }
 .vw-hist { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--clr-border); scroll-margin-top: 12px; }
 .vw-hist h3 { margin: 0 0 4px; font-family: var(--vw-label); font-size: 15px; font-weight: 600; color: var(--clr-ink); }
 .vw-hist-how { margin: 0 0 10px; font-family: var(--vw-label); font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }

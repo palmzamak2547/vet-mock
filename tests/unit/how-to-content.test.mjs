@@ -253,7 +253,8 @@ test('the dose example the search goal gives really returns a dose card', async 
   assert.ok(step, 'the search goal no longer teaches the dose card');
   const example = step.text.match(/[a-z]+ \d+ kg \S+/)?.[0];
   const { detectDoseIntent } = await import('../../src/lib/omni-intents.js');
-  assert.equal(detectDoseIntent(example)?.kind, 'dose', `"${example}" does not open a dose card`);
+  const { VET_DRUGS } = await import('../../src/data/vet-drug-database.js');
+  assert.equal(detectDoseIntent(example, VET_DRUGS)?.kind, 'dose', `"${example}" does not open a dose card`);
 });
 
 test('the guide tells a closing student where to find it again, and that button exists', () => {

@@ -9,9 +9,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { detectDoseIntent, detectCourseIntent, detectIntents } from '../../src/lib/omni-intents.js';
+import * as intents from '../../src/lib/omni-intents.js';
 import { libraryDocEntry, drugEntry } from '../../src/lib/omni-sources.js';
 import { VET_DRUGS } from '../../src/data/vet-drug-database.js';
+
+const { detectCourseIntent } = intents;
+const detectDoseIntent = (q) => intents.detectDoseIntent(q, VET_DRUGS);
+const detectIntents = (q, about) => intents.detectIntents(q, { ...about, drugs: VET_DRUGS });
 
 test('drug + weight + species parses into a computed dose', () => {
   const it = detectDoseIntent('ketamine 12 kg แมว');
