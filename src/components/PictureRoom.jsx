@@ -7,6 +7,42 @@ import DrillShell from './DrillShell.jsx';
 import PictureStage from './PictureStage.jsx';
 import PaperSource from './PaperSource.jsx';
 
+// The marks that authors draw on a picture, by their English names in the data. "Yellow arrows" is this arrow in yellow.
+const MARKS = {
+  arrow: <path d="M2 6h13V2l11 6-11 6v-4H2z" />,
+  arrowhead: <path d="m5 2 19 6-19 6 5-6z" />,
+  asterisk: <path className="is-line" d="M14 2v12M8.8 5l10.4 6m0-6L8.8 11" />,
+  oval: <ellipse className="is-line" cx="14" cy="8" rx="11" ry="6" />,
+  ring: <circle className="is-line" cx="14" cy="8" r="6.5" />,
+  'dashed ring': <circle className="is-line" cx="14" cy="8" r="6.5" strokeDasharray="3.4 2" />,
+  box: <path className="is-line" d="M5 2h18v12H5z" />,
+  star: <path d="m14 .8 2.2 4.9 5.3.6-4 3.5 1.2 5.2-4.7-2.7L9.3 15l1.2-5.2-4-3.5 5.3-.6z" />,
+  cast: <circle cx="14" cy="8" r="6" />,
+  inset: <path className="is-line" d="M4 2h20v12H4zM15 2v6h9" />,
+};
+const MARK = new RegExp(`^(?:(yellow|red|orange|blue|black) )?(${Object.keys(MARKS).join('|')})s?$`, 'i');
+
+/** What the marks on a picture point at, one to a row, each beside a drawing of itself. */
+function Legend({ mark, say }) {
+  const english = mark.en.split('\n');
+  return (
+    <ul className="vmx-pic-legend">
+      {mark.th.split('\n').map((line, i) => {
+        const [[key, means], [keyEn, meansEn]] = [line, english[i]].map((text) => { const at = text.indexOf(': '); return at < 0 ? [null, text] : [text.slice(0, at), text.slice(at + 2)]; });
+        const [, colour, shape] = MARK.exec(keyEn) || [];
+        const name = key && say({ th: key, en: keyEn });
+        return (
+          <li key={line}>
+            {shape && <svg viewBox="0 0 28 16" aria-hidden="true" data-colour={colour?.toLowerCase()}>{MARKS[shape.toLowerCase()]}</svg>}
+            {name && (shape ? <span className="vmx-sr-only">{name}</span> : <b>{name}</b>)}
+            {say({ th: means, en: meansEn })}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** What a tissue's row says about one picture: what to look for, what its marks point at, and the slide or the paper it was taken from. */
 export function PictureFacts({ tissue, picture, english }) {
   const say = (words) => <span lang={english ? 'en' : undefined}>{english ? words.en : words.th}</span>;
@@ -19,7 +55,7 @@ export function PictureFacts({ tissue, picture, english }) {
           {picture.animal && <div><dt>สัตว์</dt><dd>{say(picture.animal)}</dd></div>}
           {picture.stain && <div><dt>ย้อม</dt><dd lang="en">{picture.stain}</dd></div>}
           {picture.made && <div><dt>วิธีเตรียม</dt><dd>{say(picture.made)}</dd></div>}
-          {picture.mark && <div className="vmx-pic-mark"><dt>เครื่องหมายบนภาพ</dt><dd>{say(picture.mark)}</dd></div>}
+          {picture.mark && <div className="vmx-pic-mark"><dt className="vmx-sr-only">เครื่องหมายบนภาพ</dt><dd><Legend mark={picture.mark} say={say} /></dd></div>}
         </dl>
       )}
       {picture.source && <PaperSource source={picture.source} className="vmx-pic-source" />}

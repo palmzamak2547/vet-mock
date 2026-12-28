@@ -79,6 +79,11 @@ test('a lesion comes out of a paper that says so, and its file is named after it
     assert.deepEqual([width, height], size, at);
     assert.deepEqual([itemOf(picture).width, itemOf(picture).height], size, at);
     for (const words of [picture.animal, picture.mark]) if (words) assert.ok(words.th && words.en && !/[\u0e00-\u0e7f]/.test(words.en), `${tissue.id} ${at}`);
+    // One mark to a line, "the mark: what it points at", the same marks in both languages (letters are the same letters).
+    const [thai, english] = ['th', 'en'].map((tongue) => (picture.mark?.[tongue] ?? '').split('\n').map((line) => /^(.+?): \S/.exec(line)?.[1] ?? null));
+    assert.deepEqual(thai.map(Boolean), english.map(Boolean), at);
+    for (const [i, mark] of thai.entries()) if (/^[A-Z]{1,2}$/i.test(mark ?? '') || /^[A-Z]{1,2}$/i.test(english[i] ?? '')) assert.equal(mark, english[i], at);
+    for (const line of (picture.mark?.th ?? '').split('\n')) assert.ok((line.match(/: /g) ?? []).length < 2, `two marks on one line: ${at}`);
   }
   assert.deepEqual([...used].sort(), Object.keys(PAPERS).sort(), 'a paper nothing came out of');
 });

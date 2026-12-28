@@ -166,7 +166,12 @@ const animalsOf = (d) => {
 // "พิษสุนัขบ้าเทียม" and "pseudorabies" hold the name of another disease.
 const FALSE_NAME = /เทียม|pseudo/i;
 // The shelf's parasites are single cells and a fungus carries the worms' name: a worm is shown only by a row that says it is one.
-const WORM = /พยาธิ(?:ตัว|ใบไม้|หัวใจ|ไส้เดือน|เส้นด้าย|ปากขอ|แส้ม้า|เม็ดตืด|หลอดเลือด)|หนอนพยาธิ|ตัวตืด|(?:heart|hook|tape|round|whip|lung|kidney)?worms?\b|\bflukes?\b|nematod\w*|cestod\w*|trematod\w*|helminth(?!osporium)\w*/i;
+const WORM = /พยาธิ(?:ตัว|ใบไม้|หัวใจ|ปอด|ไส้เดือน|เส้นด้าย|ปากขอ|แส้ม้า|เม็ดตืด|หลอดเลือด)|หนอนพยาธิ|ตัวตืด|(?:heart|hook|tape|round|whip|lung|kidney)?worms?\b|\bflukes?\b|nematod\w*|cestod\w*|trematod\w*|helminth(?!osporium)\w*/i;
+// A worm asked for by its own name is that worm: the heart's is not shown for the lung's.
+const WORMS = [
+  /พยาธิหัวใจ|heartworm|dirofilari\w*/i, /พยาธิปอด|lungworm|aelurostrongyl\w*/i, /ปากขอ|hookworm|ancylostom\w*/i, /แส้ม้า|whipworm|trichuri\w*/i,
+  /ตัวตืด|เม็ดตืด|tapeworm|cestod\w*/i, /ใบไม้|\bflukes?\b|trematod\w*/i, /ตัวกลม|ไส้เดือน|roundworm|ascari\w*/i,
+];
 const FUNGUS_NAMED_WORM = 'helminthosporium';
 // "กระเพาะ" alone is the stomach, not the bladder of the urine or of a fish's air.
 const OTHER_BLADDER = /กระเพาะ(?:ปัสสาวะ|ลม)|bladder/i;
@@ -314,7 +319,8 @@ export function findPictures(corpus, { query, terms = [], member = false, max = 
   const madeSo = (d) => how.every((re) => re.test(d.title));
   const worm = WORM.test(rest);
   const stomach = /กระเพาะ(?!ปัสสาวะ|ลม)/.test(rest);
-  const other = (d) => (worm && !WORM.test(`${d.title} ${d.text}`)) || (stomach && OTHER_BLADDER.test(d.title))
+  const named = WORMS.filter((re) => re.test(rest));
+  const other = (d) => (worm && !(named.length ? named : [WORM]).some((re) => re.test(`${d.title} ${d.text}`))) || (stomach && OTHER_BLADDER.test(d.title))
     || (d.id === FUNGUS_NAMED_WORM && !/sporium|รา/i.test(rest));
   const animals = new Set(concepts.map((c) => c.species).filter(Boolean));
   const elsewhere = (d) => animals.size > 0 && animalsOf(d).size > 0 && ![...animalsOf(d)].some((a) => animals.has(a));

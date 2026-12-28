@@ -2,7 +2,7 @@
 // whose licence lets the picture be shown. Read with src/data/tissues.js and src/data/microbes.js by src/lib/tissues.js.
 //
 // The name of every picture, its stain, its animal and what its arrows mean come from the authors' own caption, read
-// against the picture on 26 Dec 2026, not by faculty. `see` says what that caption names and the picture shows. A
+// against the picture on 26 and 28 Dec 2026, not by faculty. `see` says what that caption names and the picture shows. A
 // figure that a paper took from somebody else is left out.
 //
 //   read     [subject, topic, heading]: the note section that tells of the disease, where the notes have one
@@ -11,7 +11,8 @@
 //            size    its width and height
 //            animal  whose tissue it is, when it is not the row's `animal`
 //            stain   when it is not H&E
-//            mark    what the authors' arrows and letters point at
+//            mark    what the authors' arrows and letters point at, one to a line, "the mark: what it points at"
+//                    (src/components/PictureRoom.jsx draws the ones it knows); a line without a colon is a remark
 //            hard    too little to tell the lesion from this picture alone: left out of the round
 // The source of a picture is found by the number in its name (PAPERS), so the two cannot part.
 
@@ -21,6 +22,8 @@ const HORSE = { th: 'ม้า', en: 'Horse' };
 const COW = { th: 'โค', en: 'Cattle' };
 const GOAT = { th: 'แพะ', en: 'Goat' };
 const PIG = { th: 'สุกร', en: 'Pig' };
+const SHEEP = { th: 'แกะ', en: 'Sheep' };
+const YAK = { th: 'จามรี', en: 'Yak' };
 const MOUSE = { th: 'หนูทดลอง', en: 'Mouse' };
 const PANGOLIN = { th: 'ลิ่นแอฟริกา', en: 'African white-bellied pangolin' };
 const CURLEW = { th: 'นกกระแตผี', en: 'Stone curlew' };
@@ -28,8 +31,11 @@ const CURLEW = { th: 'นกกระแตผี', en: 'Stone curlew' };
 export const PAPERS = {
   4234530: { by: 'Porcellato et al.', year: 2014, journal: 'PLOS ONE', at: '10.1371/journal.pone.0112833' },
   9201985: { by: 'Palmieri et al.', year: 2022, journal: 'Frontiers in Veterinary Science', at: '10.3389/fvets.2022.881232' },
+  10807167: { by: 'Schwarz et al.', year: 2024, journal: 'Parasites & Vectors', at: '10.1186/s13071-023-06101-8' },
+  10985324: { by: 'Ruedas-Torres et al.', year: 2024, journal: 'Frontiers in Veterinary Science', at: '10.3389/fvets.2024.1330990' },
   11680214: { by: 'Rinaldi et al.', year: 2024, journal: 'Veterinary Sciences', at: '10.3390/vetsci11120628' },
   11758335: { by: 'Leandri et al.', year: 2025, journal: 'Animals', at: '10.3390/ani15020264' },
+  12135076: { by: 'Hu et al.', year: 2025, journal: 'Frontiers in Veterinary Science', at: '10.3389/fvets.2025.1584975' },
   12170562: { by: 'Horgan et al.', year: 2025, journal: 'Frontiers in Veterinary Science', at: '10.3389/fvets.2025.1562904' },
   12474141: { by: 'Colom-Rivero et al.', year: 2025, journal: 'Veterinary Sciences', at: '10.3390/vetsci12090849' },
   12474455: { by: 'Nägler et al.', year: 2025, journal: 'Veterinary Sciences', at: '10.3390/vetsci12090869' },
@@ -39,14 +45,18 @@ export const PAPERS = {
   13211511: { by: 'Appenzeller et al.', year: 2026, journal: 'Veterinary Sciences', at: '10.3390/vetsci13050459' },
   13244415: { by: 'Thomas et al.', year: 2026, journal: 'Journal of Small Animal Practice', at: '10.1111/jsap.70083' },
   13263259: { by: 'Alberti et al.', year: 2026, journal: 'Veterinary Research Communications', at: '10.1007/s11259-026-11347-5' },
+  13283813: { by: 'Horrell et al.', year: 2026, journal: 'Frontiers in Veterinary Science', at: '10.3389/fvets.2026.1765994' },
+  13347189: { by: 'Sampaio et al.', year: 2026, journal: 'Frontiers in Veterinary Science', at: '10.3389/fvets.2026.1855974' },
   13437343: { by: 'El-Shafaey et al.', year: 2026, journal: 'Frontiers in Veterinary Science', at: '10.3389/fvets.2026.1872270' },
   13517384: { by: 'Leandri et al.', year: 2026, journal: 'Veterinary Sciences', at: '10.3390/vetsci13080810' },
   13527958: { by: 'Horváth et al.', year: 2026, journal: 'Porcine Health Management', at: '10.1186/s40813-026-00528-y' },
   13548803: { by: 'Ezquerra-Durán et al.', year: 2026, journal: 'Frontiers in Veterinary Science', at: '10.3389/fvets.2026.1897478' },
   13585706: { by: 'Oliveira et al.', year: 2026, journal: 'Frontiers in Veterinary Science', at: '10.3389/fvets.2026.1952747' },
+  13603732: { by: 'Yerlikaya et al.', year: 2026, journal: 'Animals', at: '10.3390/ani16182871' },
   13656399: { by: 'Akiyoshi & Hisasue', year: 2026, journal: 'Frontiers in Veterinary Science', at: '10.3389/fvets.2026.1942467' },
   13661326: { by: 'Kim et al.', year: 2026, journal: 'Frontiers in Veterinary Science', at: '10.3389/fvets.2026.1949754' },
   13665385: { by: 'Dincel et al.', year: 2026, journal: 'International Journal of Molecular Sciences', at: '10.3390/ijms27198577' },
+  13803073: { by: 'Espíndula et al.', year: 2026, journal: 'International Journal of Molecular Sciences', at: '10.3390/ijms272210214' },
   13808607: { by: 'Martano et al.', year: 2026, journal: 'Veterinary Sciences', at: '10.3390/vetsci13111243' },
   13823908: { by: 'Soares et al.', year: 2026, journal: 'Veterinary Research Communications', at: '10.1007/s11259-026-11656-9' },
   13877924: { by: 'Köhler et al.', year: 2026, journal: 'NPJ Vaccines', at: '10.1038/s41541-026-01624-4' },
@@ -72,6 +82,8 @@ export const LESIONS_APART = [
   ['mast-cell-tumour', 'fibrosarcoma'], ['melanoma', 'fibrosarcoma'], ['osteosarcoma', 'fibrosarcoma'], ['melanoma', 'b-cell-lymphoma'],
   ['mammary-carcinoma', 'prostatic-carcinoma'], ['mammary-carcinoma', 'urothelial-carcinoma'], ['prostatic-carcinoma', 'urothelial-carcinoma'], ['mammary-carcinoma', 'squamous-cell-carcinoma'],
   ['prostatic-carcinoma', 'prostatic-hyperplasia'], ['squamous-metaplasia', 'squamous-cell-carcinoma'],
+  ['interstitial-pneumonia', 'bronchopneumonia'], ['interstitial-pneumonia', 'fibrinous-pneumonia'], ['bronchopneumonia', 'fibrinous-pneumonia'],
+  ['nocardial-pneumonia', 'tuberculosis'], ['fibrinous-pleuritis', 'fibrinous-pneumonia'],
   ['rabies-brain', 'pseudorabies-brain'], ['rabies-brain', 'distemper-brain'], ['pseudorabies-brain', 'distemper-brain'], ['distemper-brain', 'toxoplasma-brain'],
   ['papilloma', 'pox-skin'], ['papilloma', 'squamous-cell-carcinoma'], ['tuberculosis', 'pythiosis'], ['fip-vasculitis', 'pythiosis'],
 ];
@@ -98,6 +110,8 @@ export const LESIONS = [
     read: ['equine-medicine', 'equine-tumors', 'Squamous cell carcinoma (SCC)'],
     pictures: [
       { at: 'lesions/pmc13585706-3a', size: [1269, 716], mark: { th: 'ลูกศร: เซลล์มะเร็งแทรกลงใน dermis', en: 'Arrow: tumour cells growing into the dermis' } },
+      { at: 'lesions/pmc13803073-1a', size: [763, 560], animal: DOG, mark: { th: 'จากในช่องปาก\nดอกจัน: เนื้อเกี่ยวพันที่มีเซลล์อักเสบเล็กน้อย', en: 'From the mouth\nAsterisk: stroma with a few inflammatory cells' } },
+      { at: 'lesions/pmc13803073-1e', size: [769, 553], animal: DOG, mark: { th: 'จากในช่องปาก\nวงสีส้ม: lymphocyte ที่แทรกในกลุ่มเซลล์มะเร็ง', en: 'From the mouth\nOrange ring: lymphocytes among the tumour cells' } },
     ],
   },
   {
@@ -144,9 +158,9 @@ export const LESIONS = [
       en: 'Neoplastic epithelial cells in nests and tubules, some with a dead centre. The last picture shows the tumour spread to a lymph node.',
     },
     pictures: [
-      { at: 'lesions/pmc13517384-1b', size: [773, 580], mark: { th: 'หัวลูกศร: เซลล์มะเร็ง ดอกจัน: เนื้อตาย', en: 'Arrowheads: tumour cells. Asterisks: necrosis' } },
+      { at: 'lesions/pmc13517384-1b', size: [773, 580], mark: { th: 'หัวลูกศร: เซลล์มะเร็ง\nดอกจัน: เนื้อตาย', en: 'Arrowheads: tumour cells\nAsterisks: necrosis' } },
       { at: 'lesions/pmc13517384-1c', size: [772, 578], mark: { th: 'หัวลูกศร: เซลล์มะเร็ง', en: 'Arrowheads: tumour cells' } },
-      { at: 'lesions/pmc13517384-1d', size: [773, 580], hard: true, mark: { th: 'หัวลูกศร: เซลล์มะเร็งที่ลามมา ดอกจัน: lymphocyte', en: 'Arrowheads: metastatic tumour cells. Asterisk: lymphocytes' } },
+      { at: 'lesions/pmc13517384-1d', size: [773, 580], hard: true, mark: { th: 'หัวลูกศร: เซลล์มะเร็งที่ลามมา\nดอกจัน: lymphocyte', en: 'Arrowheads: metastatic tumour cells\nAsterisk: lymphocytes' } },
     ],
   },
   {
@@ -156,8 +170,8 @@ export const LESIONS = [
       en: 'Urothelium many layers thick, in fronds or in gland-like nests with dead cells in the middle.',
     },
     pictures: [
-      { at: 'lesions/pmc13211511-2a', size: [342, 454], mark: { th: 'T: เนื้องอก I: เซลล์อักเสบ', en: 'T: tumour. I: inflammation' } },
-      { at: 'lesions/pmc13211511-2b', size: [330, 454], mark: { th: 'T: เนื้องอก N: เนื้อตายกลางกลุ่มเซลล์', en: 'T: tumour. N: necrosis in the middle of a nest' } },
+      { at: 'lesions/pmc13211511-2a', size: [342, 454], mark: { th: 'T: เนื้องอก\nI: เซลล์อักเสบ', en: 'T: tumour\nI: inflammation' } },
+      { at: 'lesions/pmc13211511-2b', size: [330, 454], mark: { th: 'T: เนื้องอก\nN: เนื้อตายกลางกลุ่มเซลล์', en: 'T: tumour\nN: necrosis in the middle of a nest' } },
     ],
   },
   {
@@ -179,7 +193,7 @@ export const LESIONS = [
       en: 'Large round cells with round nuclei and clear nucleoli. They begin inside the seminiferous tubules, then spread as solid sheets.',
     },
     pictures: [
-      { at: 'lesions/pmc11758335-2a', size: [358, 269], mark: { th: 'ดอกจัน: เซลล์เนื้องอก หัวลูกศร: Sertoli cell', en: 'Asterisks: tumour cells. Arrowheads: Sertoli cells' } },
+      { at: 'lesions/pmc11758335-2a', size: [358, 269], mark: { th: 'ดอกจัน: เซลล์เนื้องอก\nหัวลูกศร: Sertoli cell', en: 'Asterisks: tumour cells\nArrowheads: Sertoli cells' } },
       { at: 'lesions/pmc11758335-2c', size: [356, 268], mark: { th: 'ดอกจัน: เซลล์เนื้องอก', en: 'Asterisks: tumour cells' } },
     ],
   },
@@ -268,6 +282,40 @@ export const LESIONS = [
     pictures: [{ at: 'lesions/pmc12523493-3b', size: [343, 256], mark: { th: 'หัวลูกศร: ผนังหลอดเลือดที่อักเสบ', en: 'Arrowhead: the inflamed vessel wall' } }],
   },
   {
+    id: 'lumpy-skin', group: 'viral', en: 'Lumpy skin disease', th: 'ลัมปี สกิน', animal: YAK,
+    see: {
+      th: 'หลอดเลือดในชั้น dermis อักเสบ มีเซลล์อักเสบล้อมเป็นวง ผิวหนังบวมน้ำจนชั้น epidermis แยกเป็นช่อง',
+      en: 'Inflamed vessels in the dermis, ringed by inflammatory cells. Oedema opens gaps under the epidermis.',
+    },
+    pictures: [
+      { at: 'lesions/pmc12135076-3d', size: [344, 300], mark: { th: 'วงรีสีฟ้า: arteriole ที่ผนังอักเสบ', en: 'Blue oval: an arteriole with an inflamed wall' } },
+      { at: 'lesions/pmc12135076-3b', size: [344, 300], mark: { th: 'วงรีสีฟ้า: หลอดเลือดที่อักเสบ\nลูกศรในช่องขยาย: inclusion body ใน cytoplasm', en: 'Blue oval: an inflamed vessel\nArrow in the inset: an inclusion body in the cytoplasm' } },
+      { at: 'lesions/pmc12135076-3a', size: [353, 307], mark: { th: 'ลูกศรสีฟ้า: บริเวณบวมน้ำ', en: 'Blue arrows: oedema' }, hard: true },
+    ],
+  },
+  {
+    id: 'interstitial-pneumonia', group: 'viral', en: 'Interstitial pneumonia (PRRS)', th: 'ปอดอักเสบแบบ interstitial จาก PRRS', animal: PIG,
+    see: {
+      th: 'ผนังถุงลมหนาเพราะ macrophage และ lymphocyte แทรกเข้ามา ยิ่งรุนแรง ช่องอากาศยิ่งเหลือน้อย',
+      en: 'The alveolar walls are thick with macrophages and lymphocytes. The worse it is, the less air space is left.',
+    },
+    read: ['swine-clinic', 'swine-repro', 'PRRS (porcine reproductive and respiratory syndrome)'],
+    pictures: [
+      { at: 'lesions/pmc10985324-2b', size: [352, 266], mark: { th: 'ช่องขยาย: syncytium', en: 'Inset: a syncytium' } },
+      { at: 'lesions/pmc10985324-3d', size: [349, 263], mark: { th: 'คะแนน 4: รุนแรงทั่วทั้งปอด', en: 'Score 4: severe and diffuse' } },
+      { at: 'lesions/pmc10985324-3a', size: [347, 265], mark: { th: 'คะแนน 1: ผนังถุงลมหนาขึ้นเล็กน้อย', en: 'Score 1: the walls are only a little thicker' }, hard: true },
+    ],
+  },
+  {
+    id: 'fibrinous-pleuritis', group: 'viral', en: 'Fibrinous pleuritis', th: 'เยื่อหุ้มปอดอักเสบแบบมี fibrin', animal: PIG,
+    see: {
+      th: 'เยื่อหุ้มปอดหนาเพราะมี fibrin สีชมพูเข้มเกาะเป็นก้อนที่ผิว สุกรตัวนี้ติด PRRSV สายพันธุ์รุนแรง',
+      en: 'The pleura is thickened by deep pink clumps of fibrin on its surface. This pig had a virulent PRRSV strain.',
+    },
+    read: ['swine-clinic', 'swine-pornchalit-set', 'โรคเยื่อหุ้มปอดและปอดอักเสบในสุกร (APP) ทั้งชุด'],
+    pictures: [{ at: 'lesions/pmc10985324-5a', size: [347, 263] }],
+  },
+  {
     id: 'tuberculosis', group: 'germ', en: 'Tuberculous granuloma', th: 'แกรนูโลมาจากวัณโรค', animal: COW,
     see: {
       th: 'ตรงกลางเป็นเนื้อตายแบบเนยแข็งและมีหินปูนสีม่วงเข้ม รอบ ๆ มีเซลล์อักเสบกับ Langhans giant cell วงนอกเป็นพังผืด',
@@ -276,12 +324,54 @@ export const LESIONS = [
     read: ['zoonoses', 'zoo-bacterial', 'Zoonotic tuberculosis (Mycobacterium bovis)'],
     pictures: [
       { at: 'lesions/pmc13263259-2a', size: [796, 613], mark: { th: 'ดอกจัน: เนื้อตายแบบเนยแข็ง', en: 'Asterisk: caseous necrosis' } },
-      { at: 'lesions/pmc13877924-4c', size: [502, 756], animal: GOAT, mark: { th: 'N: เนื้อตาย M: หินปูน กรอบ: บริเวณของภาพถัดไป', en: 'N: necrosis. M: mineral. Box: the area of the next picture' } },
-      { at: 'lesions/pmc13877924-4d', size: [526, 755], animal: GOAT, mark: { th: 'N: เนื้อตาย M: หินปูน I: เซลล์อักเสบ F: พังผืด', en: 'N: necrosis. M: mineral. I: inflammatory cells. F: fibrous tissue' } },
+      { at: 'lesions/pmc13877924-4c', size: [502, 756], animal: GOAT, mark: { th: 'N: เนื้อตาย\nM: หินปูน\nกรอบ: บริเวณของภาพถัดไป', en: 'N: necrosis\nM: mineral\nBox: the area of the next picture' } },
+      { at: 'lesions/pmc13877924-4d', size: [526, 755], animal: GOAT, mark: { th: 'N: เนื้อตาย\nM: หินปูน\nI: เซลล์อักเสบ\nF: พังผืด', en: 'N: necrosis\nM: mineral\nI: inflammatory cells\nF: fibrous tissue' } },
       { at: 'lesions/pmc13263259-2d', size: [797, 638], hard: true, mark: { th: 'ลูกศร: Langhans giant cell', en: 'Arrow: Langhans giant cell' } },
-      { at: 'lesions/pmc13263259-2e', size: [798, 632], mark: { th: 'ดอกจัน: หินปูน ลูกศร: neutrophil', en: 'Asterisk: mineral. Arrow: neutrophils' } },
+      { at: 'lesions/pmc13263259-2e', size: [798, 632], mark: { th: 'ดอกจัน: หินปูน\nลูกศร: neutrophil', en: 'Asterisk: mineral\nArrow: neutrophils' } },
       { at: 'lesions/pmc13263259-2f', size: [797, 636], stain: 'Ziehl-Neelsen', hard: true, mark: { th: 'ลูกศร: เชื้อติดสี acid-fast ใน giant cell', en: 'Arrows: acid-fast bacilli in a giant cell' } },
     ],
+  },
+  {
+    id: 'bronchopneumonia', group: 'germ', en: 'Suppurative bronchopneumonia', th: 'หลอดลมและปอดอักเสบเป็นหนอง', animal: SHEEP,
+    see: {
+      th: 'neutrophil อัดเต็มถุงลมและ bronchiole แทบไม่เหลือช่องอากาศ ถ้ารุนแรงขึ้นมีเนื้อตายสีชมพูปน',
+      en: 'Neutrophils pack the alveoli and bronchioles, with almost no air space left. When it is worse, pink dead tissue appears among them.',
+    },
+    pictures: [
+      { at: 'lesions/pmc13603732-2d', size: [570, 426], mark: { th: 'ลูกศรเหลือง: neutrophil ในถุงลม', en: 'Yellow arrows: neutrophils in the alveoli' } },
+      { at: 'lesions/pmc13603732-2c', size: [570, 426], mark: { th: 'ระยะต้น\nลูกศรเหลือง: neutrophil\nลูกศรดำ: หลอดเลือดฝอยคั่งเลือด\nดอกจัน: บวมน้ำในถุงลม', en: 'Earlier\nYellow arrows: neutrophils\nBlack arrow: congested capillaries\nAsterisk: oedema in the alveoli' } },
+      { at: 'lesions/pmc13603732-3a', size: [561, 419], mark: { th: 'มีเนื้อตาย\nลูกศรดำ: เศษเนื้อตาย\nลูกศรเหลือง: neutrophil', en: 'With necrosis\nBlack arrows: dead debris\nYellow arrow: neutrophils' } },
+      { at: 'lesions/pmc10985324-4c', size: [347, 262], animal: PIG, mark: { th: 'สุกรที่ติด PRRSV สายพันธุ์รุนแรง\nลูกศร: bronchiole ที่มีหนองเต็ม\nหัวลูกศร: granulocyte', en: 'A pig with a virulent PRRSV strain\nArrow: a bronchiole full of pus\nArrowheads: granulocytes' } },
+      { at: 'lesions/pmc13603732-2a', size: [570, 426], mark: { th: 'ปอดปกติไว้เทียบ\nbr: หลอดลม\nbl: bronchiole\na: ถุงลม', en: 'A healthy lung, to compare\nbr: bronchus\nbl: bronchiole\na: alveoli' }, hard: true },
+    ],
+  },
+  {
+    id: 'fibrinous-pneumonia', group: 'germ', en: 'Fibrinous pneumonia', th: 'ปอดอักเสบแบบมี fibrin', animal: SHEEP,
+    see: {
+      th: 'fibrin สีชมพูจางอยู่ในถุงลม ปนกับ neutrophil บางแห่งมี oat cell รูปรีเรียงเป็นกลุ่ม บางแห่งเลือดออก',
+      en: 'Pale pink fibrin lies in the alveoli among neutrophils. Some areas hold swirls of spindle-shaped oat cells, others bleed.',
+    },
+    pictures: [
+      { at: 'lesions/pmc13603732-3c', size: [561, 419], mark: { th: 'ระหว่างลูกศรแดง: กลุ่ม oat cell', en: 'Between the red arrows: a cluster of oat cells' } },
+      { at: 'lesions/pmc13603732-3b', size: [560, 419], mark: { th: 'ดอกจัน: fibrin ในถุงลม\nลูกศรเหลือง: neutrophil', en: 'Asterisks: fibrin in the alveoli\nYellow arrows: neutrophils' } },
+      { at: 'lesions/pmc13603732-3d', size: [561, 419], mark: { th: 'ดาว: เลือดออก', en: 'Star: bleeding' } },
+    ],
+  },
+  {
+    id: 'nocardial-pneumonia', group: 'germ', en: 'Nocardial pneumonia', th: 'ปอดอักเสบจาก Nocardia', animal: CAT,
+    see: {
+      th: 'กลุ่มแบคทีเรียเส้นสายสีชมพูเข้มมีขอบ Splendore-Hoeppli อยู่กลางเนื้อตาย ล้อมด้วยเซลล์อักเสบแน่น',
+      en: 'A deep pink mass of thread-like bacteria with a Splendore-Hoeppli rim sits in dead tissue, packed around by inflammatory cells.',
+    },
+    pictures: [{ at: 'lesions/pmc13347189-2a', size: [378, 283] }],
+  },
+  {
+    id: 'lungworm-pneumonia', group: 'germ', en: 'Lungworm pneumonia (Aelurostrongylus)', th: 'ปอดอักเสบจากพยาธิปอดแมว (Aelurostrongylus)', animal: CAT,
+    see: {
+      th: 'ในถุงลมมีไข่พยาธิกลม ๆ ที่มีตัวอ่อนข้างใน ถุงลมพองและผนังบางแห่งขาด',
+      en: 'Round eggs with embryos inside lie in the alveoli. The air spaces are stretched and some walls are torn.',
+    },
+    pictures: [{ at: 'lesions/pmc13347189-2c', size: [378, 283], mark: { th: 'ลูกศร: ไข่ที่มีตัวอ่อน', en: 'Arrow: an egg with an embryo' } }],
   },
   {
     id: 'pythiosis', group: 'germ', en: 'Pythiosis', th: 'พิธิโอซิส (Pythiosis)', animal: HORSE,
@@ -292,7 +382,7 @@ export const LESIONS = [
     read: ['vet-microbio-1', 'microbio-1--aquatic-fungi', 'Cutaneous pythiosis และ kunkers'],
     pictures: [
       { at: 'lesions/pmc13437343-4a', size: [555, 289] },
-      { at: 'lesions/pmc13437343-4b', size: [555, 290], mark: { th: 'ลูกศร: รอยแตกที่ขอบเนื้อตาย หัวลูกศร: เซลล์ที่เรียงล้อม', en: 'Arrow: cracks at the edge of the dead core. Arrowhead: palisading cells' } },
+      { at: 'lesions/pmc13437343-4b', size: [555, 290], mark: { th: 'ลูกศร: รอยแตกที่ขอบเนื้อตาย\nหัวลูกศร: เซลล์ที่เรียงล้อม', en: 'Arrow: cracks at the edge of the dead core\nArrowhead: palisading cells' } },
       { at: 'lesions/pmc13823908-1d', size: [797, 599], animal: CAT, stain: 'GMS' },
       { at: 'lesions/pmc13823908-1c', size: [794, 599], animal: CAT, hard: true, mark: { th: 'หัวลูกศร: hyphae ที่ไม่ติดสี', en: 'Arrowhead: unstained hyphae' } },
     ],
@@ -318,8 +408,34 @@ export const LESIONS = [
     read: ['com5', 'gi-protozoa', 'Toxoplasma gondii'],
     pictures: [
       { at: 'lesions/pmc13665385-2b', size: [786, 592], mark: { th: 'ลูกศร: ซีสต์', en: 'Arrow: tissue cyst' } },
-      { at: 'lesions/pmc13665385-2a', size: [744, 592], mark: { th: 'ลูกศร: ซีสต์ กรอบ: บริเวณของภาพก่อนหน้า', en: 'Arrow: tissue cyst. Box: the area of the picture before' } },
+      { at: 'lesions/pmc13665385-2a', size: [744, 592], mark: { th: 'ลูกศร: ซีสต์\nกรอบ: บริเวณของภาพก่อนหน้า', en: 'Arrow: tissue cyst\nBox: the area of the picture before' } },
       { at: 'lesions/pmc13665385-2c', size: [786, 592], hard: true, mark: { th: 'ลูกศร: ก้อนของ glial cell', en: 'Arrow: glial nodule' } },
+    ],
+  },
+  {
+    id: 'demodicosis', group: 'germ', en: 'Demodicosis', th: 'ขี้เรื้อนรูขุมขน (Demodex)', animal: PIG,
+    see: {
+      th: 'รูขุมขนพองเป็นถุงใหญ่ ผนังหนาตัว ข้างในอัดแน่นด้วยไร Demodex ทุกระยะ',
+      en: 'Hair follicles swell into large sacs with thick walls, packed with Demodex mites of every stage.',
+    },
+    read: ['com4', 'derm-parasitic', 'Mites — comparison'],
+    pictures: [
+      { at: 'lesions/pmc10807167-3', size: [1400, 1122], mark: { th: 'ช่องขยาย: ไรจำนวนมากในรูขุมขน', en: 'Inset: masses of mites in a follicle' } },
+      { at: 'lesions/pmc10807167-2', size: [896, 747], mark: { th: 'ดอกจัน: รูขุมขนที่มีไร\nลูกศร: รูขุมขนปกติ\nหัวลูกศร: ต่อมไขมัน', en: 'Asterisks: follicles with mites\nArrow: a normal follicle\nArrowhead: a sebaceous gland' } },
+    ],
+  },
+  {
+    id: 'babesia-liver', group: 'germ', en: 'Liver in babesiosis (Babesia rossi)', th: 'ตับในโรค babesiosis (Babesia rossi)', animal: DOG,
+    see: {
+      th: 'Kupffer cell โตและมี hemosiderin ใน portal vein มีเม็ดเลือดขาวกลุ่ม monocyte จับเป็นก้อน รอบ central vein เซลล์ตับตายและมีน้ำดีค้าง',
+      en: 'Kupffer cells are swollen and hold haemosiderin. Monocyte-like cells clump in the portal vein. Around the central vein, liver cells die and bile is trapped.',
+    },
+    read: ['vet-parasit-1', 'parasit-1--lect-9-2-blood-apicomplexa', 'Canine babesiosis'],
+    pictures: [
+      { at: 'lesions/pmc13283813-1c', size: [378, 288], mark: { th: 'วงประ: เม็ดเลือดขาวจับเป็นก้อนใน portal vein (PV)\nBD: ท่อน้ำดี\nHA: hepatic arteriole\nL: หลอดน้ำเหลือง', en: 'Dashed ring: white cells clumped in the portal vein (PV)\nBD: bile duct\nHA: hepatic arteriole\nL: lymph capillary' } },
+      { at: 'lesions/pmc13283813-1e', size: [378, 286], mark: { th: 'หัวลูกศร: เซลล์ตับที่ตาย\nลูกศร: น้ำดีค้างในเซลล์\nCV: central vein', en: 'Arrowheads: dead liver cells\nArrows: bile inside cells\nCV: central vein' } },
+      { at: 'lesions/pmc13283813-1b', size: [380, 285], mark: { th: 'หัวลูกศร: Kupffer cell ที่มี hemosiderin\nลูกศร: space of Disse ที่กว้างขึ้น', en: 'Arrowheads: Kupffer cells with haemosiderin\nArrows: widened spaces of Disse' }, hard: true },
+      { at: 'lesions/pmc13283813-1a', size: [378, 285], mark: { th: 'ตับปกติไว้เทียบ\nลูกศร: sinusoid\nCV: central vein', en: 'A healthy liver, to compare\nArrows: sinusoids\nCV: central vein' }, hard: true },
     ],
   },
   {
@@ -365,7 +481,7 @@ export const LESIONS = [
       en: 'In the acute form neutrophils fill the glands. In the pyogranulomatous form neutrophils and macrophages wipe the glands out.',
     },
     pictures: [
-      { at: 'lesions/pmc9201985-7a', size: [350, 217], mark: { th: 'ดอกจัน: neutrophil ลูกศร: เยื่อบุต่อมที่ตอบสนอง', en: 'Asterisks: neutrophils. Arrows: reactive gland cells' } },
+      { at: 'lesions/pmc9201985-7a', size: [350, 217], mark: { th: 'ดอกจัน: neutrophil\nลูกศร: เยื่อบุต่อมที่ตอบสนอง', en: 'Asterisks: neutrophils\nArrows: reactive gland cells' } },
       { at: 'lesions/pmc9201985-7b', size: [345, 217], hard: true },
     ],
   },

@@ -91,13 +91,25 @@ test('the third shelf: a lesion says whose tissue it is, what its marks mean and
   await page.setViewportSize({ width: 820, height: 1180 });
   await expect.poll(async () => (await large(page).boundingBox()).width).toBeGreaterThan(700);
   await page.setViewportSize({ width, height });
-  await expect(room(page).locator('.vmx-pic-mark')).toContainText('ลูกศร: Negri body');
+  // The authors' arrow is drawn beside what it points at; its name is there for those who listen.
+  const marks = room(page).locator('.vmx-pic-legend li');
+  await expect(marks).toHaveCount(1);
+  await expect(marks).toContainText('Negri body');
+  await expect(marks.locator('svg')).toBeVisible();
+  await expect(marks.locator('.vmx-sr-only')).toHaveText('ลูกศร');
   const paper = room(page).locator('.vmx-pic-source a').first();
   await expect(paper).toHaveAttribute('href', 'https://doi.org/10.3390/vetsci12090869');
   await expect(paper).toContainText('Nägler et al. 2025');
   await linksForAFinger(room(page).locator('.vmx-pic-source a'));
   await expect(room(page).locator('.vmx-pic-source')).toContainText('CC BY 4.0');
   await expect(page.getByRole('button', { name: 'อ่านในสรุป' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  // Letters stand as letters, each on a row of its own, and the words beside them start on one line.
+  await page.locator('.vmx-tis-wall').getByRole('button', { name: /babesiosis/ }).click();
+  await expect(marks).toHaveCount(4);
+  await expect(marks.locator('b')).toHaveText(['BD', 'HA', 'L']);
+  const starts = await marks.evaluateAll((rows) => rows.map((row) => Math.round(row.lastElementChild.getBoundingClientRect().left)));
+  expect(Math.max(...starts) - Math.min(...starts)).toBeLessThanOrEqual(1);
   // A lesion the notes do not tell of has no door to them.
   await page.keyboard.press('Escape');
   await page.locator('.vmx-tis-wall').getByRole('button', { name: /Mast cell tumour/ }).click();

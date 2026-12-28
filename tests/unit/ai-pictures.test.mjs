@@ -72,7 +72,9 @@ test('a subject by name, in Thai or English; nothing is made up for what is not 
   assert.equal(names(find('รูปไตปลา'))[0], 'Kidney, fish');
   assert.ok(names(find('ขอดูภาพเซลล์ตับอ่อน')).every((n) => /pancrea|islet/i.test(n)), 'ตับอ่อน is not a soft liver');
   assert.match(names(find('ภาพ rabies'))[0], /^Rabies/);
-  assert.deepEqual(find('ภาพ demodex').items, []);
+  assert.deepEqual(names(find('ภาพ demodex')), ['Demodicosis']);
+  assert.deepEqual(find('ภาพ trichinella').items, []);
+  assert.equal(find('ภาพ sarcoptes').exact, false, 'another mite is said to be another');
   assert.ok(find('มีภาพปรสิตไหม').have[0].count < find('มีภาพเชื้อไหม').have[0].count);
 });
 
@@ -84,7 +86,7 @@ test('what is not on a shelf is said not to be there, and a short word finds its
   for (const [q, first] of [
     ['ภาพรก', /^Placent/], ['ภาพขน', /[Hh]air/], ['ภาพหู', /\b[Ee]ar\b/], ['รูปตาแมว', /eye|Iris|Conjunctiva/], ['ภาพรังไข่', /follicle/],
     ['ภาพ lymphoma', /lymphoma/], ['ภาพเนื้องอกเต้านม', /Mammary carcinoma/], ['ภาพกระเพาะ', /^Stomach$/], ['ภาพกระเพาะปัสสาวะ', /Urinary bladder/],
-    ['ภาพ pancreas', /pancreas/], ['ภาพปอด', /[Ll]ung/],
+    ['ภาพ pancreas', /pancreas/], ['ภาพปอด', /[Ll]ung/], ['ภาพพยาธิปอดแมว', /^Lungworm/], ['lungworm', /^Lungworm/],
   ]) assert.match(names(find(q))[0], first, q);
 });
 

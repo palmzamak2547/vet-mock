@@ -106,7 +106,8 @@ and the heading of the notes it belongs to. The lab photographs are filed under 
 (`LAB_PHOTOS` in the placements file). Their small pictures are in `public/figures/tissues`, made by
 `npm run regen:tissues` and held by `tests/unit/tissues.test.mjs`. Three more shelves stand beside them:
 `src/data/microbes.js`, also out of our slides, `src/data/lesions.js`, out of published papers, and `src/data/specimens.js`. A lesion's
-file is named by the paper's PMC number and the figure, and the table of papers there gives its makers, DOI and
+file is named by the paper's PMC number and the figure (what the authors' arrows and letters point at stands one to a
+line in `mark`, and the page draws each one beside its words), and the table of papers there gives its makers, DOI and
 licence. Its name, stain, animal and marks are the authors' own caption: a figure without one, or one a paper took
 from somebody else, is not used. `specimens.js` holds real organs photographed at the Museum of Veterinary Anatomy
 FMVZ USP and given to Wikimedia Commons (CC BY-SA 4.0): name, animal and preparation are the museum's label, and a
