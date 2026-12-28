@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The outline of the question bank: what a page needs to count questions (id, course, topic, type, paper,
-// whether it can be a review card) and nothing of the text. Year 5 is about 10 KB where its banks are 2 MB,
+// whether it can be a review card, how much longer than the base it is given) and nothing of the text. Year 5 is about 10 KB where its banks are 2 MB,
 // so Home's plan, the review page and the progress page count at once and the banks follow (docs/rules/performance.md).
 //
 //   node scripts/regen-bank-outline.mjs
@@ -13,15 +13,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { QB, loadQB } from '../src/data/questions.js';
 import { isFlashcardCompatible } from '../src/hooks/sr-filter.js';
+import { timeSteps } from '../src/hooks/utils.js';
 import { OUTLINE_YEARS } from '../src/lib/bank-outline.js';
 
 const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data/bank-outline');
 
-/** Questions alike in all but their id share one row: [subject, topic, type, recall, paper, topics, ids]. */
+/** Questions alike in all but their id share one row: [subject, topic, type, recall, paper, topics, time steps, ids]. */
 export function outlineRows(questions) {
   const groups = new Map();
   for (const q of questions) {
-    const alike = [q.subject, q.topic ?? 0, q.type, isFlashcardCompatible(q) ? 1 : 0, q.examScope ?? 0, q.topics ?? 0];
+    const alike = [q.subject, q.topic ?? 0, q.type, isFlashcardCompatible(q) ? 1 : 0, q.examScope ?? 0, q.topics ?? 0, timeSteps(q)];
     const key = JSON.stringify(alike);
     if (!groups.has(key)) groups.set(key, { alike, ids: [] });
     groups.get(key).ids.push(q.id);

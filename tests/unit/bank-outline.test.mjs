@@ -10,6 +10,7 @@ import { QB, loadQB } from '../../src/data/questions.js';
 import { SUBJECTS } from '../../src/data/curriculum.js';
 import { isQuestionDeliverable } from '../../src/data/question-delivery.generated.js';
 import { isFlashcardCompatible, reviewQuestionsInContext } from '../../src/hooks/sr-filter.js';
+import { timeForQuestion } from '../../src/hooks/utils.js';
 import { buildExamPool } from '../../src/lib/exam-pool.js';
 import { computeSubjectProgress } from '../../src/lib/subject-progress.js';
 import { weakTopics } from '../../src/lib/progress-charts.js';
@@ -43,6 +44,14 @@ test('the practice sets offered are the same, for the year and for each of its c
       }
     }
   }
+});
+
+test('a set is given the same time, whichever of the two the set-up page counts from', () => {
+  const bank = new Map(QB.map((q) => [`${q.subject}:${q.id}`, q]));
+  const all = [...outline.values()].flat();
+  assert.ok(all.some((row) => row.type === 'match' && row.steps) && all.some((row) => row.type === 'fill' && row.steps));
+  const other = all.filter((row) => timeForQuestion(row, 60) !== timeForQuestion(bank.get(`${row.subject}:${row.id}`), 60));
+  assert.deepEqual(keys(other), []);
 });
 
 test('a student\'s progress reads the same: still weak, covered, and the topics to go back to', () => {

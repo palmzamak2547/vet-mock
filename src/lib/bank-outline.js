@@ -12,7 +12,7 @@ export const OUTLINE_YEARS = Object.keys(PARTS).map(Number);
 
 export function readOutline(groups, year) {
   const rows = [];
-  for (const [subject, topic, type, recall, examScope, topics, ids] of groups) {
+  for (const [subject, topic, type, recall, examScope, topics, steps, ids] of groups) {
     let id = 0;
     for (const step of ids.split(' ')) {
       id += parseInt(step, 36);
@@ -20,6 +20,7 @@ export function readOutline(groups, year) {
       if (topic) row.topic = topic;
       if (examScope) row.examScope = examScope;
       if (topics) row.topics = topics;
+      if (steps) row.steps = steps;
       rows.push(row);
     }
   }
