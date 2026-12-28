@@ -34,7 +34,7 @@ test('SubjectGrid memoises the per-subject bookmark counts ahead of its early re
   const earlyReturn = body.indexOf('if (!subjects?.length)');
   assert.ok(memo >= 0, 'bookmark counts are no longer memoised');
   assert.ok(earlyReturn > memo, 'the hook must run before the empty-year early return');
-  assert.match(body, /\}, \[bookmarks, customQuestions, QB\.length\]\);/);
+  assert.match(body, /\}, \[bookmarks, customQuestions, rows, rows\.length\]\);/);
   // Stable empty defaults: a fresh [] per render would defeat the memo.
   assert.match(body, /customQuestions = NO_ITEMS, readingChecklist = \{\}, bookmarks = NO_ITEMS/);
   assert.match(home, /customQuestions=\{customQuestions \|\| NO_ITEMS\}/);

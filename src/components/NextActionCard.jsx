@@ -57,6 +57,7 @@ export default function NextActionCard({
   onOpenSchedule,
   onPickPlannedPractice,
 }) {
+  const [opening, setOpening] = useState(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [minutes, setMinutes] = useLocalStorage('vmx-daily-minutes', 30);
   const { preferences } = useMotionPreferences();
@@ -201,15 +202,26 @@ export default function NextActionCard({
         ? 'เลือกจากกำหนดสอบและประวัติการฝึกของคุณ'
         : 'เริ่มจาก 1 ข้อ แล้วค่อยปรับตามประวัติการฝึก';
 
-  const renderAction = (action, { primary = false } = {}) => {
+  // A set tapped before its questions are here says so on the step itself until it opens.
+  const open = (action) => {
+    if (opening) return;
+    const started = action.onClick();
+    if (!started?.then) return;
+    const late = setTimeout(() => setOpening(action.kind), 150);
+    started.finally(() => { clearTimeout(late); setOpening(null); });
+  };
+
+  const renderAction = (step, { primary = false } = {}) => {
+    const here = opening === step.kind;
+    const action = here ? { ...step, sub: 'กำลังเปิด…', cta: 'กำลังเปิด…' } : step;
     const main = (
       <MotionButton
         key={action.kind}
         effect={primary ? 'magnet' : 'ripple'}
         type="button"
-        onClick={action.onClick}
+        onClick={() => open(action)}
         disabled={action.busy || undefined}
-        aria-busy={action.busy || undefined}
+        aria-busy={action.busy || here || undefined}
         className={`vmx-next-action${primary ? ' is-primary' : ''}`}
         data-kind={action.kind}
       >

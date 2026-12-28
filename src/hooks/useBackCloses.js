@@ -11,13 +11,15 @@ import { dropEntry, firstTouch, hearFirst, ownPop, pushEntry } from '../lib/case
  *
  * A sheet that a link opens has no tap of its own. A browser's Back passes over a page nobody has touched, so an entry
  * pushed then would never be gone back to: the sheet gets its entry with the first touch, and until then Back leads to
- * where the link was.
+ * where the link was. `show({ entry: false })`, for a link on another page of the site, never gives it one: nobody
+ * asked for the page under the sheet, so one Back leads to the page the link stands on.
  */
 export function useBackCloses() {
   const [open, setOpen] = useState(false);
   const entry = useRef(null);
   const deaf = useRef(null);
   const wait = useRef(null);
+  const bare = useRef(false);
   const listen = useCallback(() => {
     deaf.current ??= hearFirst((event) => {
       if (!ownPop(entry.current, event.state)) return false;
@@ -26,8 +28,11 @@ export function useBackCloses() {
       return true;
     });
   }, []);
-  const show = useCallback(() => {
+  const show = useCallback((how) => {
     wait.current?.();
+    wait.current = null;
+    bare.current = how?.entry === false;
+    if (bare.current) { setOpen(true); return; }
     wait.current = firstTouch(() => {
       wait.current = null;
       if (!entry.current) entry.current = pushEntry();
@@ -36,12 +41,13 @@ export function useBackCloses() {
     setOpen(true);
   }, [listen]);
   const hide = useCallback((then) => {
-    const mine = entry.current, untouched = wait.current;
+    const mine = entry.current, untouched = wait.current, alone = bare.current;
     entry.current = null;
+    bare.current = false;
     untouched?.();
     wait.current = null;
     setOpen(false);
-    if (untouched && typeof then === 'function') then();
+    if ((untouched || alone) && typeof then === 'function') then();
     if (!mine) return;
     if (typeof then === 'function') mine.then = then;
     dropEntry(mine);

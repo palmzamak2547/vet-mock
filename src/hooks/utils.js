@@ -643,6 +643,17 @@ export const reviewOutcome = (q, ua) => {
   return isCorrect(q, ua) ? 'correct' : 'wrong';
 };
 
+/**
+ * The 15-second steps a question adds to its base time. Matching: one a pair (and up to two of the distractors)
+ * after the first two, so a timed set of five pairs has 60 s + 45 s or more. Fill: one a blank after the first,
+ * where five blanks once had the 60 s of one.
+ */
+export function timeSteps(q) {
+  const many = (list) => (Array.isArray(list) ? list.length : 0);
+  if (q.type === 'match') return Math.max(0, many(q.pairs) + Math.min(many(q.distractors), 2) - 2);
+  return q.type === 'fill' ? Math.max(0, many(q.blanks) - 1) : 0;
+}
+
 // Per-question time allocation. The Final exam is 2 hours for ~20
 // short answers + 1 essay (~5 min/short + ~25 min/essay), so when
 // the user sets a base time-per-question we scale it for writing
@@ -656,20 +667,8 @@ export function timeForQuestion(q, baseSeconds) {
   if (!q) return baseSeconds;
   if (q.type === 'essay') return Math.max(baseSeconds * 25, 25 * 60);
   if (q.type === 'short') return Math.max(baseSeconds * 3, 3 * 60);
-  if (q.type === 'match') {
-    // จับคู่ใช้เวลามากกว่า MCQ ตามจำนวนคู่ + ตัวลวง (timed mode)
-    // base 60s + 15s ต่อคู่ (ceil 5 คู่ ~ 135s) เพื่อไม่ให้ timed mock กดดันเกิน
-    const n = Array.isArray(q.pairs) ? q.pairs.length : 0;
-    const extra = Array.isArray(q.distractors) ? q.distractors.length : 0;
-    const perPair = 15;
-    return Math.max(baseSeconds, baseSeconds + Math.max(0, (n + Math.min(extra, 2) - 2)) * perPair);
-  }
-  if (q.type === 'fill') {
-    // 15 s for each blank after the first, the step matching uses per pair:
-    // five blanks had the 60 s of one.
-    const n = Array.isArray(q.blanks) ? q.blanks.length : 0;
-    return baseSeconds + Math.max(0, n - 1) * 15;
-  }
+  // A row of the bank's outline (lib/bank-outline.js) has no pairs or blanks and carries their steps.
+  if (q.type === 'match' || q.type === 'fill') return baseSeconds + (q.steps ?? timeSteps(q)) * 15;
   // One typed field on top of the tap, whatever the key: the time must not hint at it.
   if (q.type === 'tfc') return baseSeconds + 15;
   return baseSeconds;

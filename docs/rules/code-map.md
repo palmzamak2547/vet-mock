@@ -45,6 +45,7 @@ One row per part of the app, then the generated files, then the constants.
 | SEO config | `public/{robots.txt,sitemap.xml}` + `index.html` meta |
 | Scripts (transcript, lint, ping) | `scripts/*.{mjs,cjs}` |
 | Tests | `tests/unit/*.test.mjs` (node --test) · `tests/e2e/` (Playwright) |
+| Counting and filtering questions without loading them (Home, review, progress) | `src/lib/bank-outline.js` (rows made at build by `scripts/regen-bank-outline.mjs`, `scripts/bank-outline-plugin.mjs`) |
 
 ## Generated files
 

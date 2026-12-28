@@ -252,4 +252,7 @@ test('a slide picture under the notes opens on the whole screen and names its ti
   await page.getByRole('button', { name: 'ดูในคลังภาพแล็บ' }).click();
   await expect(page).toHaveURL(/\/app\/tissues$/);
   await expect(room(page)).toHaveAccessibleName(name);
+  await page.goBack(); // once, to the notes it was tapped in
+  await expect(figure).toBeVisible();
+  await expect(room(page)).toHaveCount(0);
 });

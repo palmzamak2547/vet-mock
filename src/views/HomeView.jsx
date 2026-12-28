@@ -8,6 +8,7 @@ import { shownName, shownPicture, nameWords } from '../lib/public-display.js';
 import { isAutoName } from '../lib/identity-gate.js';
 import { streakShown, bangkokDayNumber } from '../hooks/utils.js';
 import { QB, isQBYearLoaded, onQBMerged } from '../data/questions.js';
+import { loadOutline, onOutline, outlineOf } from '../lib/bank-outline.js';
 import { planWaiting as planWaitingNow, welcomeShown } from '../lib/home-plan-wait.js';
 // Phase 2 perf: lightweight precomputed Q counts for header/total
 // displays — keeps "1,612 ข้อ" labels cheap and doesn't require the
@@ -133,23 +134,28 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
   // recomputes when it is switched (here or in the SR planner, any tab).
   const [srScheduler, setSrSchedulerState] = useState(readSchedulerPreference());
   useEffect(() => subscribeSchedulerPreference(() => setSrSchedulerState(readSchedulerPreference())), []);
+  // The year's questions without their text: every count on this page reads them, so none waits for the banks
+  // (lib/bank-outline.js). The banks answer if the outline could not come.
+  const outline = useSyncExternalStore(onOutline, () => outlineOf(selectedYear), () => null);
+  useEffect(() => { loadOutline(selectedYear).catch(() => {}); }, [selectedYear]);
+  const rows = outline || QB;
   const cardStats = useMemo(() => {
-    const questions = [...QB.filter(isQuestionDeliverable), ...(customQuestions || []), ...loadUserFlashcards(), ...loadOcclusionCards()];
+    const questions = [...rows.filter(isQuestionDeliverable), ...(customQuestions || []), ...loadUserFlashcards(), ...loadOcclusionCards()];
     const pool = {};
     for (const q of reviewQuestionsInContext(questions, { selectedYear, selectedPhase }).filter(isFlashcardCompatible)) {
       // A renumbered card of the student's keeps its history under its old id.
       pool[q.id] = srCardFor(srCards, q) || initCard(q.id);
     }
     return getCardStats(pool, srScheduler);
-  }, [srCards, customQuestions, selectedYear, selectedPhase, QB.length, srScheduler]);
+  }, [srCards, customQuestions, selectedYear, selectedPhase, rows, rows.length, srScheduler]);
 
   const practiceCounts = useMemo(() => {
-    const pool = buildExamPool({ questions: [...QB, ...(customQuestions || [])], practiceMode: 'all',
+    const pool = buildExamPool({ questions: [...rows, ...(customQuestions || [])], practiceMode: 'all',
       subject: 'all', questionCategory: 'all', selectedYear, selectedPhase });
     const counts = { all: pool.length };
     for (const q of pool) counts[q.subject] = (counts[q.subject] || 0) + 1;
     return counts;
-  }, [customQuestions, selectedYear, selectedPhase, QB.length]);
+  }, [customQuestions, selectedYear, selectedPhase, rows, rows.length]);
 
   const launchSR = (count) => {
     // A scoped recommendation must not inherit a filter from an old session.
@@ -339,7 +345,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
   const planShown = useRef(false);
   // Read as a store: Home draws the plan the moment the year's bank lands,
   // whether or not anything above it renders again.
-  const bankLoaded = useSyncExternalStore(onQBMerged, () => isQBYearLoaded(selectedYear), () => false);
+  const bankLoaded = useSyncExternalStore(onQBMerged, () => isQBYearLoaded(selectedYear), () => false) || Boolean(outline);
   const planWaiting = planWaitingNow({ capped: !planHold, shown: planShown.current, pendingResume: Boolean(pendingResume), accountReading, historyLength: history.length, bankLoaded });
   if (!planWaiting) planShown.current = true;
   // While it waits, the shape of the plan to come: the cards due by their own dates, any course taken as
@@ -604,7 +610,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
     // Compound key (subject + ':' + id) because Q IDs collide across
     // subjects historically (e.g. com4 ↔ engprof both use 1100-1160).
     const qIndex = new Map();
-    for (const q of QB) if (isQuestionDeliverable(q)) qIndex.set(q.subject + ':' + q.id, q);
+    for (const q of rows) if (isQuestionDeliverable(q)) qIndex.set(q.subject + ':' + q.id, q);
     const topicAcc = {};
     for (const h of (history || [])) {
       if (!h?.subject || !yearSubjectIds.has(h.subject)) continue;
@@ -650,7 +656,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
     // QB is populated in place by the lazy loader; its length is the signal
     // that the index must be rebuilt (same pattern as DailyQRow below).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [history, yearSubjects, QB.length]);
+  }, [history, yearSubjects, rows, rows.length]);
   const { weakSubj, weakTopic, weakPct, weakSubjMeta, weakTopicMeta, lastSession, lastSubj, lastSubjMeta } = practicePresets;
 
   // Quick action: review questions answered wrong (cross-subject).
@@ -666,7 +672,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
     const { serve } = wrongChip(quickStats.wrongCount);
     const n = Number.isInteger(requestedCount) ? Math.min(serve, requestedCount) : serve;
     if (startExam) {
-      startExam({
+      return startExam({
         mode: 'quick',
         practiceMode: 'wrong',
         subject: 'all',
@@ -1184,6 +1190,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
         <p className="vmx-phase-moved" role="status">{moved || unsplit}</p>
       )}
       <SubjectGrid
+        rows={rows}
         subjects={yearSubjects}
         // Phase 2/3 perf: SubjectGrid uses precomputed visible counts
         // (Q_VISIBLE_COUNTS_BY_SUBJECT) for the per-card badge instead of
@@ -1832,14 +1839,14 @@ function StudyBuddiesSection({ selfUserId, onJumpToSubject }) {
 // or PREVIEW state (faculty count from vault_lecturers, course code).
 // LIVE cards link to TopicSelectView (= subject detail). PREVIEW cards
 // are visually distinct + non-interactive (subjects without Qs yet).
-function SubjectGrid({ subjects, customQuestions = NO_ITEMS, readingChecklist = {}, bookmarks = NO_ITEMS, history = [], accBySubject = {}, shelfCounts = null, examByPhase = null, phaseScope = null, selectedPhase = null, onPick }) {
+function SubjectGrid({ rows, subjects, customQuestions = NO_ITEMS, readingChecklist = {}, bookmarks = NO_ITEMS, history = [], accBySubject = {}, shelfCounts = null, examByPhase = null, phaseScope = null, selectedPhase = null, onPick }) {
   // Per-subject coverage — "เรียนวิชานี้ไปกี่ %". One memoised pass over
   // history + bank, shared by every card below. Same memo reasoning as
   // bookmarksBySubject: Home re-renders constantly (countdowns, sync,
   // chip toggles) and this must not recompute per render.
   const progressBySubject = useMemo(
-    () => computeSubjectProgress({ history, allQuestions: QB, customQuestions }),
-    [history, customQuestions, QB.length],
+    () => computeSubjectProgress({ history, allQuestions: rows, customQuestions }),
+    [history, customQuestions, rows, rows.length],
   );
 
   // Bookmarks-per-subject index. Bookmark ids are a flat array with no
@@ -1852,14 +1859,14 @@ function SubjectGrid({ subjects, customQuestions = NO_ITEMS, readingChecklist = 
     const counts = {};
     if (!Array.isArray(bookmarks) || bookmarks.length === 0) return counts;
     const qById = new Map();
-    for (const q of QB) if (isQuestionDeliverable(q)) qById.set(q.id, q);
+    for (const q of rows) if (isQuestionDeliverable(q)) qById.set(q.id, q);
     for (const q of customQuestions) qById.set(q.id, q);
     for (const qId of bookmarks) {
       const q = qById.get(qId);
       if (q?.subject) counts[q.subject] = (counts[q.subject] || 0) + 1;
     }
     return counts;
-  }, [bookmarks, customQuestions, QB.length]);
+  }, [bookmarks, customQuestions, rows, rows.length]);
 
   if (!subjects?.length) {
     return (

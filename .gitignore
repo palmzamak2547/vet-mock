@@ -5,6 +5,8 @@ src/data/latest-changelog.generated.js
 src/data/latest-release.generated.js
 src/data/recent-releases.generated.js
 src/data/changelog-releases.generated.js
+# The question bank without its text (scripts/regen-bank-outline.mjs), written by the build, the dev server and the unit suite.
+src/data/bank-outline/
 dist
 /dist-*
 /*/dist-*

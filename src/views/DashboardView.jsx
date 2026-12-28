@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect, useRef, useSyncExternalStore } from 'reac
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
 import { SUBJECTS, QB, isQBYearLoaded, onQBMerged } from '../data/questions.js';
+import { loadOutline, onOutline, outlineOf } from '../lib/bank-outline.js';
 import { buildExamPool } from '../lib/exam-pool.js';
 import { yearForSubject } from '../data/curriculum.js';
 import { downloadJSON } from '../hooks/utils.js';
@@ -127,8 +128,6 @@ function WebVitalsPanel() {
 }
 
 export default function DashboardView({ analytics, bookmarks, setHistory, setBookmarks, setSrCards, setNotes, setCustomQuestions, setStreakData, setPracticeMode, setView, setMode, setSubject, setTopic, history, notes, srCards, streak, streakData, customQuestions, selectedYear = 4, selectedPhase, readingChecklist = {}, pendingExamResults = [], restoreUserData, ownerId = null, recoveryArchive = null, accountUnread = false, accountReading = false, onRetrySync = null }) {
-  // Numbers read off the question bank (still weak, covered) are unknown until this year's bank is in, not 0.
-  const bankLoaded = useSyncExternalStore(onQBMerged, () => isQBYearLoaded(selectedYear), () => false);
   const [archiveBusy, setArchiveBusy] = useState(false);
   const [eventArchiveParts, setEventArchiveParts] = useState([]);
   const mountedRef = useRef(true);
@@ -144,6 +143,13 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
   useEffect(() => {
     try { localStorage.setItem('vmx-dash-year-scope', yearScope); } catch { /* noop */ }
   }, [yearScope]);
+  // Numbers read off the question bank (still weak, covered) are unknown until its outline is in, not 0: the year's,
+  // or every year's. The banks themselves answer if the outline could not come.
+  const scope = yearScope === 'all' ? 'all' : selectedYear;
+  const outline = useSyncExternalStore(onOutline, () => outlineOf(scope), () => null);
+  useEffect(() => { loadOutline(scope).catch(() => {}); }, [scope]);
+  const bankLoaded = useSyncExternalStore(onQBMerged, () => isQBYearLoaded(selectedYear), () => false) || Boolean(outline);
+  const rows = outline || QB;
 
   const scopedHistory = useMemo(() => {
     if (yearScope === 'all') return history;
@@ -167,12 +173,12 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
   const hasTrends = useMemo(() => courseTrends(scopedHistory, 30).length > 0, [scopedHistory]);
   // "เรียนวิชานี้ไปกี่ %" — coverage of each subject's practice pool from
   // the same year-scoped history every card here reads, so the toggle
-  // governs it too. QB lazy-loads in place; QB.length is the pool-change
-  // signal (same memo contract HomeView's presets use).
+  // governs it too. The bank lazy-loads in place, so its length is the
+  // pool-change signal when it stands in for the outline (as in HomeView).
   const coverageBySubject = useMemo(
-    () => computeSubjectProgress({ history: scopedHistory, allQuestions: QB, customQuestions }),
+    () => computeSubjectProgress({ history: scopedHistory, allQuestions: rows, customQuestions }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scopedHistory, customQuestions, QB.length],
+    [scopedHistory, customQuestions, rows, rows.length],
   );
   // Year-scoped analytics override — data-layer audit 2026-05-19 round 3.
   // The `analytics` prop is computed cross-year in App.jsx (used by other
@@ -183,7 +189,6 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
   // App.jsx's analytics useMemo.
   const scopedAnalytics = useMemo(() => {
     if (!analytics) return null;
-    if (yearScope === 'all') return analytics;
     let correct = 0;
     // Per-subject scoped accuracy — rebuild from scopedHistory so the
     // "ความแม่นยำตามวิชา" card respects the year toggle.
@@ -197,8 +202,8 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
       if (h.correct) bySubject[sid].correct++;
     }
     const total = scopedHistory.length;
-    const weakPool = buildExamPool({ questions: [...QB, ...customQuestions], practiceMode: 'weak',
-      selectedYear, history: scopedHistory, weakQuestions: analytics.weakQuestions,
+    const weakPool = buildExamPool({ questions: [...rows, ...customQuestions], practiceMode: 'weak',
+      selectedYear: yearScope === 'all' ? null : selectedYear, history: scopedHistory, weakQuestions: analytics.weakQuestions,
       weakQuestionKeys: analytics.weakQuestionKeys });
     return {
       ...analytics,
@@ -210,7 +215,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
       weakQuestions: weakPool.map(q => q.id),
       weakQuestionKeys: weakPool.map(q => `${q.subject}:${q.id}`),
     };
-  }, [analytics, scopedHistory, yearScope, selectedYear, customQuestions, QB.length]);
+  }, [analytics, scopedHistory, yearScope, selectedYear, customQuestions, rows, rows.length]);
   // One row per course: its share right and how much of its bank has been met, the most practised first.
   const courseRows = useMemo(() => Object.entries(scopedAnalytics?.bySubject || {})
     .filter(([id, stat]) => stat?.total > 0 && SUBJECTS.some((s) => s.id === id))
@@ -220,9 +225,9 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
     }))
     .sort((a, b) => b.total - a.total), [scopedAnalytics, coverageBySubject]);
   const [allCourses, setAllCourses] = useEntryState('progressCourses', false);
-  const weak = useMemo(() => weakTopics(scopedHistory, QB, SUBJECTS),
+  const weak = useMemo(() => weakTopics(scopedHistory, rows, SUBJECTS),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scopedHistory, QB.length]);
+    [scopedHistory, rows, rows.length]);
   const [backupOpen, setBackupOpen] = useEntryState('progressBackup', false);
   const openCourse = (id) => { setSubject(id); setTopic(null); setPracticeMode('all'); setView('topic-select'); };
   const practiseTopic = (t) => { setSubject(t.subject); setTopic(t.topic); setPracticeMode('all'); setMode('quick'); setView('config'); };

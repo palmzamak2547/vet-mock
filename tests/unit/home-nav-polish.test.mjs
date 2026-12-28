@@ -20,15 +20,15 @@ const css = read('../../src/styles.css');
 test('the practice presets are computed inside useMemo, not in the render body', () => {
   const memoStart = home.indexOf('const practicePresets = useMemo(');
   assert.ok(memoStart >= 0, 'practicePresets memo is gone');
-  const memoEnd = home.indexOf('}, [history, yearSubjects, QB.length]);', memoStart);
+  const memoEnd = home.indexOf('}, [history, yearSubjects, rows, rows.length]);', memoStart);
   assert.ok(memoEnd > memoStart, 'the memo lost its dependency list');
   const memoBody = home.slice(memoStart, memoEnd);
-  assert.match(memoBody, /for \(const q of QB\)/, 'the bank index no longer lives in the memo');
+  assert.match(memoBody, /for \(const q of rows\)/, 'the bank index no longer lives in the memo');
   assert.match(memoBody, /vmx-last-session-config/, 'the last-session read no longer lives in the memo');
   // The JSX must consume the memo — a second, inline scan would undo the fix.
   const jsxStart = home.indexOf('return (\n    <>');
   const jsx = home.slice(jsxStart);
-  assert.doesNotMatch(jsx, /for \(const q of QB\) if \(isQuestionDeliverable\(q\)\) qIndex/, 'the render body scans the bank again');
+  assert.doesNotMatch(jsx, /for \(const q of rows\) if \(isQuestionDeliverable\(q\)\) qIndex/, 'the render body scans the bank again');
   assert.doesNotMatch(jsx, /\{!isScaffoldYear && \(\(\) => \{/, 'the practice-mode IIFE is back');
 });
 
