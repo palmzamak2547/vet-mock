@@ -69,7 +69,7 @@
 .vmx-topic-unscoped { justify-self: start; padding: 3px 8px; border: 1px dashed var(--clr-ink-soft); border-radius: 999px; color: var(--clr-ink-soft); font-size: 14px; }
 /* Grown by width from the left edge, on one scale for the page: the eye finds the big topics before it reads a number */
 .vmx-topic-bar { display: flex; height: 8px; }
-.vmx-topic-bar i { width: calc(var(--rest) * (100% - 2px)); min-width: 3px; border-radius: 0 4px 4px 0; background: var(--chart-rule) }
+.vmx-topic-bar i { width: calc(var(--rest) * (100% - 2px)); min-width: 8px; border-radius: 4px; background: var(--chart-rule); }
 .vmx-topic-bar i:first-child { width: calc(var(--past) * (100% - 2px)); background: var(--topic-past); }
 .vmx-topic-bar i.is-none { min-width: 0; }
 .vmx-topic-bar i:not(.is-none) + i:not(.is-none) { margin-left: 2px; }
@@ -86,19 +86,29 @@
   color: var(--clr-sage-text); font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums; text-align: left; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
 }
-.vmx-topic-action.is-wide { flex: 1 1 0; min-width: 0; padding: 0 4px; justify-content: flex-start; gap: 6px; color: var(--clr-ink-soft); font-weight: 400; }
+.vmx-topic-action.is-wide { flex: 1 1 0; min-width: 0; padding: 2px 4px; justify-content: flex-start; gap: 6px; color: var(--clr-ink-soft); font-weight: 400; }
 .vmx-topic-action.is-wide > span { min-width: 0; line-height: 1.4; }
 .vmx-topic-action.is-wide > svg { flex: none; }
 .vmx-topic-action:hover { background: var(--clr-surface-2); color: var(--clr-ink); }
-.vmx-topic-who { padding: 11px 4px; font-size: 14px; color: var(--clr-ink-soft); overflow-wrap: anywhere; }
-.vmx-topic-actions > .vmx-topic-who { flex: 1 1 0; min-width: 0; }
+.vmx-topic-who { display: inline-flex; align-items: center; gap: 6px; padding: 11px 4px; font-size: 14px; line-height: 1.4; color: var(--clr-ink-soft); overflow-wrap: anywhere; }
+.vmx-topic-who > svg { flex: none; }
+.vmx-topic-actions > .vmx-topic-who { flex: 1 1 0; min-width: 0; padding-block: 2px; }
 .vmx-topic-related { padding: 0 8px 10px; }
-/* Where the words do not fit, a lecturer goes by the name without its titles, so the row stays one row. The English
-   of a name stands whole in its first piece and carries no title. */
+/* One row of a card holds a name and up to four ways in (a signed-in student has the documents too). The words of all
+   four take 345 px, so they stand only on a card that has 230 px left for the name; the key above names the pictures on
+   any other. A lecturer goes by the name without its titles where those do not fit either. The English of a name stands
+   whole in its first piece and carries no title. */
 .vmx-topic-action .w, .vmx-topic-actions .t:lang(th) { display: none; }
-@container vmx-topics (min-width: 440px) { .vmx-topic-action .w, .vmx-topic-actions .t:lang(th) { display: inline; } .vmx-topic-ways { display: none; } }
+/* On the narrowest cards the name stands without its mark and the four pictures at a finger's width each. */
+@container vmx-topics (max-width: 379px) {
+  .vmx-topic-actions :is(.is-wide, .vmx-topic-who) > svg { display: none; }
+  .vmx-topic-action:not(.is-wide) { padding-inline: 2px; }
+}
+@container vmx-topics (min-width: 440px) { .vmx-topic-actions .t:lang(th) { display: inline; } }
+@container vmx-topics (min-width: 600px) { .vmx-topic-action .w { display: inline; } .vmx-topic-ways { display: none; } }
 @container vmx-topics (min-width: 680px) {
   .vmx-topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vmx-topic-action .w, .vmx-topic-actions .t:lang(th) { display: none; } .vmx-topic-ways { display: flex; }
 }
-@container vmx-topics (min-width: 900px) { .vmx-topic-action .w, .vmx-topic-actions .t:lang(th) { display: inline; } .vmx-topic-ways { display: none; } }
+@container vmx-topics (min-width: 900px) { .vmx-topic-actions .t:lang(th) { display: inline; } }
+@container vmx-topics (min-width: 1212px) { .vmx-topic-action .w { display: inline; } .vmx-topic-ways { display: none; } }

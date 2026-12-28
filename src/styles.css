@@ -1244,7 +1244,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 
 /* Saved-questions chip — icon + live count, rendered only when > 0. */
-.vmx-saved-btn { position: relative; gap: 4px; width: auto; min-width: var(--touch-min); padding: 0 10px; border-radius: var(--r-pill); }
+.vmx-saved-btn { position: relative; gap: 4px; width: auto; min-width: var(--touch-min); padding: 0 10px; margin-inline-end: 4px; border-radius: var(--r-pill); }
 .vmx-saved-count { font-family: var(--vmx-sans); font-size: 12px; font-weight: 600; }
 .vmx-theme-btn { width: 44px; height: 44px; min-width: 44px; border-radius: 50%; border: 1px solid var(--clr-border); background: var(--clr-surface); cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; color: var(--clr-ink); }
 .vmx-theme-btn:hover { border-color: var(--clr-ink); }
@@ -1561,7 +1561,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-next-actions-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .vmx-next-actions-secondary > :only-child { grid-column: 1 / -1; }
 /* Side by side a course's name takes a second line, so both hold the room for it. */
-@media (min-width: 641px) { .vmx-next-actions-secondary > :not(:only-child) { min-height: 93px; } }
+@media (min-width: 641px) { .vmx-next-actions-secondary > * { min-height: 93px; } }
 .vmx-next-action-cta-arrow { display: none; }
 .vmx-next-actions-secondary .vmx-next-action-cta { padding-inline: 4px; }
 .vmx-next-actions-secondary .vmx-next-action-cta-arrow { display: inline-flex; }
@@ -1772,7 +1772,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-mode-card .badge { position: absolute; top: 12px; right: 12px; font-size: 14px; padding: 2px 8px; border-radius: var(--r-sm); font-weight: 600; color: var(--clr-ink); background: color-mix(in srgb, var(--badge-accent, var(--clr-surface-2)) 20%, var(--clr-surface)); border: 1px solid color-mix(in srgb, var(--badge-accent, var(--clr-border)) 45%, transparent); }
 
 .vmx-subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 32px; }
-.vmx-subject-format { align-self: flex-start; margin-top: 6px; padding: 3px 8px; border-radius: var(--r-pill); background: var(--clr-surface-2); font-size: 14px; color: var(--clr-ink-soft); }
 .vmx-subject-card .count { font-size: 14px; line-height: 1.45; color: var(--clr-ink-soft); margin-top: 2px; }
 /* The subject's colour, once, as a bold strip across the top edge of the
    card — reads as identity at a glance. The old 4px left rail stayed banned:
@@ -1823,7 +1822,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 .vmx-subject-card--illustrated.is-quiet .vmx-subject-cover img { opacity: .65; }
 /* The student's own numbers over the foot of the picture, where they take no room of the card. */
-.vmx-subject-marks { position: absolute; inset: calc(var(--subject-cover-height) - 34px) 8px auto; display: flex; gap: 6px; }
+/* One line of them: a mark that finds no room in it goes to a second line, which is out of sight. */
+.vmx-subject-marks { position: absolute; inset: calc(var(--subject-cover-height) - 34px) 8px auto; display: flex; flex-wrap: wrap; gap: 6px; height: 26px; overflow: hidden; }
 .vmx-subject-marks > span { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 9px 0 7px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface); color: var(--clr-ink-soft); font-size: 14px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .vmx-subject-marks > span:last-child:not(:first-child) { margin-inline-start: auto; }
 .vmx-subject-marks > .is-low { color: var(--clr-rose-text); }
@@ -1851,6 +1851,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-subject-progress-fill {
   height: 100%;
   width: 100%;
+  background: var(--clr-sage);
   /* Scale, not width: two dozen cards growing by width laid the page out on
      every frame of a page change. --p is the 0-1 fill. */
   transform: scaleX(max(0.03, var(--p, 0)));
@@ -6127,8 +6128,8 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 @media (min-width: 360px) and (max-width: 1023px) { .vmx-duty-stream .vmx-subject-card .sub { display: none; } }
 @media (min-width: 360px) and (max-width: 760px) {
   .vmx-duty-stream > .vmx-subject-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-2); }
-  .vmx-duty-stream .vmx-subject-card--illustrated { --subject-card-inset: 10px; --subject-cover-height: 80px; }
-  .vmx-duty-stream .vmx-subject-card .title { margin-inline-end: -8px; font-size: 14px; }
+  .vmx-duty-stream .vmx-subject-card--illustrated { --subject-card-inset: 8px; --subject-cover-height: 80px; }
+  .vmx-duty-stream .vmx-subject-card .title { margin-inline-end: -5px; font-size: 14px; }
   /* "Theriogenology" is 98 px wide: wider cards and less room around the words in English. A word that is wider still
      (a machine with another font renderer) runs into the room on its right in one piece. */
   .vmx-duty-stream:lang(en) > .vmx-subject-grid { grid-template-columns: repeat(auto-fill, minmax(113px, 1fr)); }
@@ -6136,7 +6137,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   .vmx-duty-stream:lang(en) .vmx-subject-card .title { margin: 0; overflow-wrap: normal; }
   .vmx-duty-stream .vmx-subject-marks { inset-inline: 4px; gap: 4px; }
   .vmx-duty-stream .vmx-subject-marks > span { gap: 2px; padding: 0 6px 0 4px; }
-  .vmx-duty-stream .vmx-subject-marks > :nth-child(3) { display: none; }
 }
 @media (min-width: 761px) and (max-width: 1023px) {
   .vmx-duty-stream > .vmx-subject-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }

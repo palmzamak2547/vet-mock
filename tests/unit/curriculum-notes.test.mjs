@@ -14,7 +14,7 @@ const byId = new Map(SUBJECTS.map((s) => [s.id, s]));
 
 test('curriculum.js keeps the names and ids, not the long words', () => {
   for (const s of SUBJECTS) {
-    assert.deepEqual(Object.keys(s.examFormat || {}).filter((k) => k !== 'choiceCount'), [], `${s.id}: its exam format goes in curriculum-notes.js`);
+    assert.ok(!('examFormat' in s), `${s.id}: its exam format goes in curriculum-notes.js`);
     for (const t of s.topics || []) {
       assert.ok(!('lecturerNote' in t) && !('lecturerNoteTag' in t), `${s.id}:${t.id}: its note goes in curriculum-notes.js`);
     }
@@ -26,12 +26,6 @@ test('every note names a subject and a topic that exist', () => {
     assert.ok(byId.has(id), `no subject ${id}`);
     const topics = new Set((byId.get(id).topics || []).map((t) => t.id));
     for (const t of Object.keys(own.topics || {})) assert.ok(topics.has(t), `${id} has no topic ${t}`);
-  }
-});
-
-test('the number of choices on the home card is the one the subject screen prints', () => {
-  for (const s of SUBJECTS) {
-    assert.equal(s.examFormat?.choiceCount, CURRICULUM_NOTES[s.id]?.examFormat?.choiceCount, s.id);
   }
 });
 

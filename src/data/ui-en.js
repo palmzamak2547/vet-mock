@@ -881,6 +881,7 @@ export default {
   "ข้อที่ไม่มีเสียงอัดไว้ เครื่องนี้อ่านด้วยเสียงออนไลน์ ซึ่งปรับได้เฉพาะความเร็ว เลือกเสียงของเครื่องหรือปรับโทนเพื่อใช้เสียงของเครื่องแทน": "Questions without recordings use an online voice. You can adjust its speed. To switch to a device voice, select one or adjust the pitch.",
   "ข้อที่ยังตอบผิด": "Questions you still get wrong",
   "ที่ยังตอบผิดอยู่": "Still getting these wrong",
+  "จากที่ยังตอบผิดอยู่ {a} ข้อ": "Out of {a} you still get wrong",
   "ข้อที่ยังผิดจากทุกชุด รวมอยู่ที่ปุ่ม {ui:ทำข้อที่อ่อน} ในหน้า {nav:dashboard}": "On {nav:dashboard}, tap {ui:Practice weak spots} to find questions you still get wrong across all sets",
   "ข้อที่ยังอ่อน": "Questions to work on",
   "ข้อที่เลือก": "Your choice",

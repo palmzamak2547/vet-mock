@@ -368,7 +368,7 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
   const lecturerButton = (t, className) => {
     const who = whoTeaches(t);
     if (!who) return null;
-    if (who.kind === 'text') return <span className="vmx-topic-who"><LecturerNames name={who.text} /></span>;
+    if (who.kind === 'text') return <span className="vmx-topic-who"><NavIcon name="user" size={16} /> <span><LecturerNames name={who.text} /></span></span>;
     return (
       <button type="button" className={className} onPointerDown={warmInstructorProfile} onFocus={warmInstructorProfile} onClick={() => openInstructorFor(t.lecturer)} title="ดูโปรไฟล์อาจารย์ + งานวิจัย">
         <NavIcon name="user" size={16} /> <span><LecturerNames name={who.text} /></span>

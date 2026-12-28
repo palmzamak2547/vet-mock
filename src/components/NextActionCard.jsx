@@ -166,7 +166,8 @@ export default function NextActionCard({
       // Its minutes are in the bar under the plan. At the end of this line they were cut: "ประมาณ 24 นาที" read "ประมาณ 2…".
       sub: step.kind === 'exam' ? `กำหนดสอบ ${fmtThaiDate(nextExam.date)}`
         : step.kind === 'sr' ? 'ถึงรอบทบทวนแล้ว'
-        : step.kind === 'wrong' ? 'ที่ยังตอบผิดอยู่'
+        // The count beside "ทบทวนข้อที่ตอบผิด" further down is of all of them: said here too, or the page held two numbers for one thing.
+        : step.kind === 'wrong' ? (quickStats?.wrongCount > step.count ? `จากที่ยังตอบผิดอยู่ ${quickStats.wrongCount} ข้อ` : 'ที่ยังตอบผิดอยู่')
         : step.kind === 'weak' ? `ตอบถูก ${Math.round(weak[1].correct / weak[1].total * 100)}% ใน 90 วัน`
         : 'ในช่วงสอบที่เลือก',
       onClick: () => step.kind === 'sr' ? onPickSR?.(step.count)

@@ -3838,7 +3838,7 @@ export default function App() {
                 />
               )}
               {view === 'feedback' && <FeedbackView {...{ goHome, user, profile, prefill: feedbackPrefill, clearPrefill: () => setFeedbackPrefill(null) }} />}
-              {view === 'ig-cards' && <IgCardStudioView {...{ goHome }} />}
+              {view === 'ig-cards' && <IgCardStudioView {...{ goHome, selectedYear }} />}
               {view === 'card-studio' && (
                 <StudioView {...{ goBack: () => setView('profile'), user, profile, history, srCards, streakData, selectedYear, theme }} />
               )}

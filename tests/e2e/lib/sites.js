@@ -4,8 +4,8 @@
 // has one, does in the site's own pages what a student does once (a set answered, a project opened) and
 // returns the addresses that did not exist before it.
 import { fileURLToPath } from 'node:url';
-import { accountRow, network, seedPersona, stubSideEffects, SESSION, TOKEN_KEY } from './student.js';
-import { readScreen, studiedQuestions } from './routes.js';
+import { busyRow, network, seedPersona, stubSideEffects, SESSION, TOKEN_KEY } from './student.js';
+import { coursesOf, readScreen, studiedQuestions } from './routes.js';
 import { AI } from './ai-site.js';
 import { cutOff, FONT_HOSTS, json } from './cut-off.js';
 import { LOOKS } from '../../../scripts/lib/screens.mjs';
@@ -30,7 +30,7 @@ export const VISITS = {
     // `state: 'loading'` holds the account, the questions and the pictures until `(await open(…)).arrive()`.
     async open(context, { origin, as, look, now, state = 'settled', account = null }) {
       const studied = await studiedQuestions();
-      const net = { state, holding: state === 'loading', entry: new Set(), account: as === 'visitor' ? null : account || accountRow(studied, now) };
+      const net = { state, holding: state === 'loading', entry: new Set(), account: as === 'visitor' ? null : account || busyRow(studied, now, await coursesOf(5)), papers: true };
       await context.addInitScript(stubSideEffects);
       await context.addInitScript(seedPersona, { persona: as === 'visitor' ? 'visitor' : 'student', key: TOKEN_KEY, session: SESSION, now });
       await context.addInitScript(seedLook, LOOKS[look] || {});
