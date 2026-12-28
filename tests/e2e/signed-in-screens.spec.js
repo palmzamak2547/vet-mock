@@ -482,3 +482,98 @@ test("a course's review card keeps its drawing free of the button", async ({ pag
     expect(right / card, `${width} px`).toBeLessThan(0.6);
   }
 });
+
+// Two measures of 820 and 845 px moved the heading 13 px sideways from page to page on an iPad on its side, and the
+// library and the pictures had headings of a size of their own.
+test('every page begins at the same edge with a heading of the same size', async ({ page, context, baseURL }) => {
+  for (const size of [{ width: 480, height: 900 }, { width: 1133, height: 687 }]) {
+    const seen = {};
+    for (const path of ['/app/progress', '/app/groups', '/app/review', '/app/schedule', '/app/library', '/app/tissues', '/app/faculty']) {
+      await open(page, context, path, { size, origin: new URL(baseURL).origin });
+      seen[path] = await page.locator('h1').first().evaluate((el) => `${Math.round(el.getBoundingClientRect().left)} px, ${getComputedStyle(el).fontSize}`);
+    }
+    expect(seen, `${size.width} px`).toEqual(Object.fromEntries(Object.keys(seen).map((path) => [path, seen['/app/progress']])));
+  }
+});
+
+// Sixteen courses and seventeen groups of tissue were words only, in three or four rows over the faces and the pictures.
+test('the rows of courses and of tissues carry pictures, in one row under a finger', async ({ page, context, baseURL }) => {
+  for (const [path, row] of [['/app/faculty', '.vmx-fac-chips'], ['/app/tissues', '.vmx-tis-groups']]) {
+    await open(page, context, path, { size: { width: 1133, height: 687 }, origin: new URL(baseURL).origin });
+    const buttons = page.locator(row).first().getByRole('button');
+    await expect.poll(() => buttons.count()).toBeGreaterThan(10);
+    const { rows, plain, low, touch } = await buttons.evaluateAll((all) => ({
+      rows: new Set(all.map((el) => el.offsetTop)).size, plain: all.filter((el) => !el.querySelector('img, .vmx-course-mark')).length,
+      low: Math.min(...all.map((el) => el.offsetHeight)), touch: matchMedia('(pointer: coarse)').matches,
+    }));
+    expect({ path, plain, low: low >= 44, oneRow: rows === 1 }).toEqual({ path, plain: 1, low: true, oneRow: touch });
+  }
+});
+
+// The panel that says the account could not be read was 105 px taller than the one that said it was being read, and
+// what stood under it jumped as a thumb was on its way there.
+test('a page that cannot be read keeps what stands under its panel where it was', async ({ page, context, baseURL }) => {
+  await page.setViewportSize({ width: 480, height: 900 });
+  await VISITS.vetmock.open(context, { origin: new URL(baseURL).origin, as: 'student', look: 'plain', now: Date.parse(PINNED_NOW), state: 'failed' });
+  await context.addInitScript(() => {
+    window.__tops = {};
+    const look = () => {
+      const under = document.querySelector('.vmx-prog-drills');
+      const panel = document.querySelector('.vmx-state-panel');
+      if (under && panel) window.__tops[/--(\w+)/.exec(panel.className)?.[1]] = under.offsetTop; // the panel itself is still coming in
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await page.goto('/app/progress');
+  await expect(page.locator('.vmx-state-panel--error')).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => page.evaluate(() => Object.keys(window.__tops).sort().join())).toBe('error,loading');
+  const { error, loading } = await page.evaluate(() => window.__tops);
+  const gap = await page.evaluate(() => document.querySelector('.vmx-prog-drills').getBoundingClientRect().top - document.querySelector('.vmx-state-panel').getBoundingClientRect().bottom);
+  expect(gap, 'the card stands clear of the panel').toBeGreaterThanOrEqual(12);
+  expect(Math.abs(error - loading), `${loading} px while reading, ${error} px once it failed`).toBeLessThanOrEqual(1);
+});
+
+// The line that counts the documents went when none came, and the two doors under it moved up with the whole page.
+test('the library keeps its doors where they are when the documents cannot be read', async ({ page, context, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await VISITS.vetmock.open(context, { origin: new URL(baseURL).origin, as: 'student', look: 'plain', now: Date.parse(PINNED_NOW), state: 'failed' });
+  await context.addInitScript(() => {
+    window.__tops = [];
+    const look = () => {
+      const doors = document.querySelector('.vmx-lib-doors');
+      if (doors && window.__tops.at(-1) !== doors.offsetTop) window.__tops.push(doors.offsetTop);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await page.goto('/app/library');
+  await expect(page.locator('main').getByRole('button', { name: 'ลองใหม่' }).first()).toBeVisible({ timeout: 30_000 });
+  expect(await page.evaluate(() => window.__tops)).toHaveLength(1);
+});
+
+// The questions and the web font come in after the page. With a number on the button that waited for them, the row of
+// two broke in two and closed again, and everything under it moved by 54 px as a thumb was on its way there.
+test('the two buttons of the progress page stand still when the questions and the font come in', async ({ browser, baseURL }) => {
+  for (const width of [390, 480, 1133]) {
+    const context = await browser.newContext({ viewport: { width, height: 800 }, serviceWorkers: 'block' });
+    let come;
+    const wait = new Promise((done) => { come = done; });
+    await VISITS.vetmock.open(context, { origin: new URL(baseURL).origin, as: 'student', look: 'plain', now: Date.parse(PINNED_NOW) });
+    await context.route(/\/assets\/(?:questions-|data-q-)[^/]+\.js$|\.woff2$/, async (route) => { await wait; await route.fallback(); });
+    const page = await context.newPage();
+    await page.goto(new URL('/app/progress', baseURL).href, { waitUntil: 'domcontentloaded' });
+    const buttons = page.locator('.vmx-prog-go .vmx-btn');
+    await expect(buttons).toHaveCount(2);
+    const weak = page.getByRole('button', { name: /^ทำข้อที่อ่อน/ });
+    await expect(weak).toBeDisabled();
+    const where = () => page.locator('.vmx-prog-go').evaluate((row) => [row.offsetHeight, ...[...row.children].map((b) => [b.offsetLeft - row.offsetLeft, b.offsetTop - row.offsetTop, b.offsetWidth, b.offsetHeight].join())]);
+    const before = await where();
+    come();
+    await expect(weak).toBeEnabled({ timeout: 30_000 });
+    await page.evaluate(() => Promise.all([document.fonts.load('600 14px Sarabun', 'Aก'), document.fonts.ready]));
+    expect(await where(), `${width} px`).toEqual(before);
+    expect(await buttons.evaluateAll((all) => all.every((b) => b.scrollWidth <= b.clientWidth)), `whole words at ${width} px`).toBe(true);
+    await context.close();
+  }
+});

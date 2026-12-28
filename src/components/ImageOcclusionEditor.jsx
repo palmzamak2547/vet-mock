@@ -17,6 +17,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { genMaskId } from '../lib/image-occlusion.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
+import { confirmDialog } from '../lib/dialog.js';
 import NavIcon from './NavIcon.jsx';
 import { OverPage } from './OverPage.jsx';
 
@@ -59,7 +60,15 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
   const imgRef = useRef(null);
   const fileInputRef = useRef(null);
   const drag = useRef(null); // { kind: 'create' | 'move' | 'resize', maskId?, handle?, startX, startY, startMask }
-  const dialogRef = useModalFocus({ onClose });
+  // Closed by the button, Escape or Back, a drawing that is not saved yet is asked about first.
+  const opened = useRef(null);
+  opened.current ??= JSON.stringify([name, imageDataUrl.length, masks]);
+  const leave = async () => {
+    if (JSON.stringify([name, imageDataUrl.length, masks]) !== opened.current
+      && !(await confirmDialog({ title: 'ปิดโดยไม่บันทึก?', body: 'กล่องที่วาดไว้ในรูปนี้จะหายไป', confirmLabel: 'ปิด ไม่บันทึก', cancelLabel: 'วาดต่อ', tone: 'danger' }))) return;
+    onClose();
+  };
+  const dialogRef = useModalFocus({ onClose: leave });
 
   // Toast auto-dismiss
   useEffect(() => {
@@ -72,7 +81,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') {
-        setSelectedId(null);
+        if (selectedId) setSelectedId(null); else leave();
         return;
       }
       if ((e.key === 'Backspace' || e.key === 'Delete') && selectedId) {
@@ -86,7 +95,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selectedId]);
+  });
 
   // The image on screen right now, readable from inside the async file
   // handler, and a ticket so the last picked file wins when two reads are in
@@ -347,7 +356,7 @@ export default function ImageOcclusionEditor({ initialDeck, onSave, onClose }) {
               fontSize: 16,
             }}
           />
-          <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" style={{ minHeight: 44 }} onClick={onClose}>
+          <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" style={{ minHeight: 44 }} onClick={leave}>
             ปิด
           </button>
           <button type="button" className="vmx-btn vmx-btn-sm" style={{ minHeight: 44 }} onClick={handleSave}>

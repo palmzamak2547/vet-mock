@@ -686,14 +686,12 @@ export default function LibraryView({ goHome, onOpenDoc, onOpenLocalPdf, selecte
 
       <header className="vmx-library-intro">
         <h1>คลังเอกสารการเรียน</h1>
-        {/* The line is there before the list is: it pushed the whole page down when the count came. */}
-        {(loading || docs.length > 0) && (
-          <span className="vmx-lib-result-count">
-            {loading ? '\u00a0' : hasFilters && !searching
-              ? `แสดง ${filtered.length.toLocaleString()} จาก ${docs.length.toLocaleString()} รายการ`
-              : `${docs.length.toLocaleString()} รายการ จาก ${subjectTotal} วิชา`}
-          </span>
-        )}
+        {/* The line is there before the list is, and stays when no list comes: either way the page moved under it. */}
+        <span className="vmx-lib-result-count">
+          {loading || !docs.length ? '\u00a0' : hasFilters && !searching
+            ? `แสดง ${filtered.length.toLocaleString()} จาก ${docs.length.toLocaleString()} รายการ`
+            : `${docs.length.toLocaleString()} รายการ จาก ${subjectTotal} วิชา`}
+        </span>
         <div className="vmx-lib-doors">
           <div className="vmx-reveal-toggle" role="group" aria-label="แหล่งเอกสาร">
             {[['internal', 'เอกสารในระบบ', 'ในระบบ'], ['external', 'เอกสารภายนอก', 'ภายนอก']].map(([id, name, word]) => (

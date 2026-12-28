@@ -94,8 +94,10 @@ export function readLoading() {
   for (const el of spinnerish) {
     const own = `${el.innerText || ''} ${el.getAttribute('aria-label') || ''} ${el.getAttribute('aria-valuetext') || ''} ${el.getAttribute('title') || ''}`.replace(/\s+/g, '');
     if (own.length > 1) continue;
-    let p = el.parentElement; let explained = false;
-    for (let i = 0; i < 3 && p; i += 1, p = p.parentElement) {
+    // The panel it stands in may say it further out: a status panel's title is not beside its picture.
+    const panel = el.closest('[role="status"], [role="alert"]');
+    let p = el.parentElement; let explained = !!panel && (panel.innerText || '').replace(/\s+/g, '').length > 1;
+    for (let i = 0; i < 3 && p && !explained; i += 1, p = p.parentElement) {
       if ((p.innerText || '').replace(/\s+/g, '').length > 1) { explained = true; break; }
     }
     if (!explained) {
@@ -799,7 +801,8 @@ export function readDialog() {
   const cls = (typeof d.className === 'string' ? d.className : '').trim().split(/\s+/).filter(Boolean).slice(0, 3).join('.');
   const r = d.getBoundingClientRect();
   return { sig: `${d.tagName.toLowerCase()}${cls ? `.${cls}` : ''}`, label: (d.getAttribute('aria-label') || d.querySelector('h1,h2,h3')?.textContent || '').trim().slice(0, 50),
-    focusInside: !!a && d.contains(a), rect: { x: Math.round(r.left + scrollX), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height) } };
+    // A menu that opened under its button (not a modal) may leave the focus there: the next Tab is its first row.
+    focusInside: !!a && (d.contains(a) || (d.getAttribute('aria-modal') !== 'true' && !d.matches(':modal') && a.getAttribute('aria-expanded') === 'true')), rect: { x: Math.round(r.left + scrollX), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height) } };
 }
 
 // ---------------------------------------------------------------------------------------------

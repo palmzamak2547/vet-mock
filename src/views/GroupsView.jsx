@@ -168,7 +168,7 @@ export default function GroupsView({ user, profile, goHome, setActiveGroup, setV
       {listLoading ? (
         <StatePanel kind="loading" art={EMPTY_ART.groups} title="กำลังโหลดกลุ่มของคุณ…" />
       ) : loadError ? (
-        <StatePanel kind="error" title="โหลดกลุ่มไม่สำเร็จ" body={loadError} actionLabel="ลองอีกครั้ง" onAction={load} />
+        <StatePanel kind="error" art={EMPTY_ART.groups} title="โหลดกลุ่มไม่สำเร็จ" body={loadError} actionLabel="ลองอีกครั้ง" onAction={load} />
       ) : shownGroups.length === 0 ? (
         <StatePanel art={EMPTY_ART.groups} title="ยังไม่มีกลุ่ม" body="สร้างกลุ่มใหม่ หรือเข้าร่วมด้วยรหัสกลุ่มเพื่อเริ่มติวกับเพื่อน" />
       ) : (

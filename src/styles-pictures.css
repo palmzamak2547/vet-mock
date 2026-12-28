@@ -60,6 +60,7 @@
 .vmx-tis { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .vmx-tis-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); }
 .vmx-tis-head :is(h1, p) { margin: 0; }
+.vmx-tis-head h1 { font-size: clamp(26px, 4vw, 36px); }
 .vmx-tis-head p { color: var(--clr-ink-soft); }
 .vmx-tis-play {
   display: flex; flex: 1 1 300px; align-items: center; gap: var(--space-3); min-height: 76px; padding: var(--space-2) var(--space-4);
@@ -93,7 +94,8 @@
 .vmx-tis-find input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 var(--space-4) 0 44px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); color: var(--clr-ink); background: var(--clr-surface); font: inherit; font-size: var(--text-md); }
 .vmx-tis-groups { position: relative; display: flex; gap: var(--space-2); margin-inline: calc(-1 * var(--space-4)); padding: 2px var(--space-4); overflow-x: auto; scrollbar-width: none; }
 .vmx-tis-groups::-webkit-scrollbar { display: none; }
-.vmx-tis-groups button { flex: none; min-height: var(--touch-min); padding: 0 var(--space-4); border: 1px solid var(--clr-border); border-radius: var(--r-pill); color: inherit; background: var(--clr-surface); font: inherit; white-space: nowrap; cursor: pointer; }
+.vmx-tis-groups button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch-min); padding: 0 var(--space-4); border: 1px solid var(--clr-border); border-radius: var(--r-pill); color: inherit; background: var(--clr-surface); font: inherit; white-space: nowrap; cursor: pointer; }
+.vmx-tis-groups img { width: 28px; height: 28px; margin-left: -8px; border-radius: 50%; object-fit: cover; }
 .vmx-tis-groups [aria-pressed="true"] { border-color: var(--clr-ink); color: var(--clr-bg); background: var(--clr-ink); }
 .vmx-tis section { display: grid; gap: var(--space-3); }
 .vmx-tis h2 { margin: var(--space-2) 0 0; font-size: var(--text-lg); }
@@ -129,7 +131,6 @@
   .vmx-tis-fan img { flex-basis: 64px; width: 64px; margin-inline: -9px; border: 3px solid var(--clr-surface); }
   .vmx-tis-wall { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
   .vmx-tis-played { grid-template-columns: repeat(5, 1fr); }
-  .vmx-tis-groups { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; overflow: visible; }
   .vmx-pic-room > .vmx-pic { height: calc(100dvh - 60px - 2 * var(--space-4) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 }
 /* An iPad held upright: the picture takes the whole width, the words stand under it. */
@@ -140,4 +141,6 @@
 /* The three pictures of a shelf open a little under the hand. */
 @media (min-width: 760px) and (prefers-reduced-motion: no-preference) { :is(.vmx-tis-shelves [aria-pressed="true"], .vmx-tis-shelves button:hover) .vmx-tis-fan :is(img:first-child) { transform: translateX(-5px); } :is(.vmx-tis-shelves [aria-pressed="true"], .vmx-tis-shelves button:hover) .vmx-tis-fan :is(img:last-child) { transform: translateX(5px); } }
 @media (max-height: 460px) and (orientation: landscape) and (max-width: 759px) { .vmx-pic-room > .vmx-pic { height: calc(100dvh - 92px); } }
+/* Under a finger the groups are one row that moves, as on a phone: three rows of them left an iPad on its side one row of pictures. */
+@media (min-width: 760px) and (pointer: fine) { .vmx-tis-groups { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; overflow: visible; } }
 @media (hover: hover) { .vmx-tis-play:hover, .vmx-tis-groups button:hover, .vmx-tis-shelves [aria-pressed="false"]:hover { border-color: var(--clr-ink-soft); } :is(.vmx-tis-wall, .vmx-tis-played) button:hover strong { text-decoration: underline; text-underline-offset: 3px; } }

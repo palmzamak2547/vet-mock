@@ -5,7 +5,7 @@
 .vmx-prog-scope .vmx-chip { font-size: 14px; }
 
 .vmx-prog-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.vmx-prog-grid ~ * { margin-top: var(--space-4); }
+.vmx-prog-head ~ .vmx-dash-card { margin-top: var(--space-4); }
 .vmx-prog-side { display: contents; }
 /* On a phone the late nights come after the charts; nothing in the card takes the focus, so the order of a keyboard holds. */
 .vmx-prog-side > .vmx-night-rank-card { order: 1; }
@@ -26,9 +26,10 @@
 .vmx-prog-facts b { min-width: 3ch; font-size: 24px; line-height: 1.2; font-weight: 700; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
 .vmx-prog-facts .is-run svg { color: var(--clr-gold-text); }
 .vmx-prog-facts .is-weak svg { color: var(--clr-rose-text); }
-.vmx-prog-go { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; }
-/* Equal shares: a count that comes later changes neither button's width. */
-.vmx-prog-go .vmx-btn { flex: 1 1 0; min-width: max-content; }
+.vmx-prog-go { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+/* Two halves whatever stands in them: a button that comes or goes with the questions moves neither the other nor the page. */
+.vmx-prog-go .vmx-btn { padding-inline: var(--space-2); }
+@media (max-width: 379px) { .vmx-prog-go { grid-template-columns: minmax(0, 1fr); } }
 
 /* Rows that open something: a picture, a name, a share */
 .vmx-prog-key { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: -8px 0 var(--space-2); font-size: 14px; line-height: 1.7; color: var(--clr-ink-soft); }

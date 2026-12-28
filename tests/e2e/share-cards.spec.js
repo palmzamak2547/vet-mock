@@ -167,11 +167,13 @@ test('the IG studio opens on a card already made, and every choice shows on it',
   // Every year's questions come a moment after this year's: the card on show stays the one it was.
   await expect(page.getByText(/สุ่มจากข้อสอบ \d,[\d,]+ ข้อ/)).toBeVisible({ timeout: 30_000 });
   const said = await cards.first().locator('xpath=..').innerText();
+  // A card that is replaced while it is read is no answer yet: decode() then says "cannot be decoded".
   const corner = () => cards.first().evaluate(async (el) => {
-    await el.decode(); const c = document.createElement('canvas'); c.width = c.height = 1;
+    try { await el.decode(); } catch { return NaN; }
+    const c = document.createElement('canvas'); c.width = c.height = 1;
     const g = c.getContext('2d'); g.drawImage(el, 20, 20, 1, 1, 0, 0, 1, 1); return g.getImageData(0, 0, 1, 1).data[0];
   });
-  expect(await corner()).toBeGreaterThan(200);
+  await expect.poll(corner).toBeGreaterThan(200);
   await page.getByRole('group', { name: 'ธีมของการ์ด' }).getByRole('button', { name: 'มืด' }).click();
   await expect.poll(corner).toBeLessThan(80);
   expect(await cards.first().locator('xpath=..').innerText()).toBe(said);

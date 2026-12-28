@@ -28,7 +28,7 @@ const require = createRequire(import.meta.url);
 
 // ─────────────────────────────────────────────────────────────
 // A minimal DOM: just what react-dom 18 touches to mount and update
-// divs, spans, buttons and a text input.
+// divs, spans, buttons and a text input, and what the page itself asks of it.
 // ─────────────────────────────────────────────────────────────
 const ELEMENT_NODE = 1;
 const TEXT_NODE = 3;
@@ -108,6 +108,11 @@ class FakeElement extends FakeNode {
   getAttribute(name) { return this.attributes.has(name) ? this.attributes.get(name) : null; }
   hasAttribute(name) { return this.attributes.has(name); }
   removeAttribute(name) { this.attributes.delete(name); }
+  /** Only `[name="value"]`, the one shape the page asks for. */
+  querySelector(selector) {
+    const [, name, value] = /^\[([\w-]+)="([^"]*)"\]$/.exec(selector);
+    return findAll(this, (n) => n !== this && n.getAttribute(name) === value)[0] ?? null;
+  }
 }
 
 class FakeDocument extends FakeNode {
