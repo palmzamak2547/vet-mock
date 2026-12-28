@@ -200,6 +200,7 @@ test('a lecturer beside every way into a topic takes two lines at most', async (
   const rows = page.locator('.vmx-topic-actions:has(.is-wide)');
   await expect.poll(() => rows.count(), { timeout: 20_000 }).toBeGreaterThan(5);
   await expect(rows.locator('.vmx-topic-action:has(.w)').first()).toBeVisible();
+  await page.evaluate(() => Promise.all([document.fonts.load('400 14px Sarabun', 'Aก'), document.fonts.ready]));
   for (const width of [360, 390, 480, 640, 820, 1133, 1280, 1600]) {
     await page.setViewportSize({ width, height: 900 });
     const seen = await rows.evaluateAll((all) => all.map((row) => {

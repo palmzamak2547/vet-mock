@@ -99,6 +99,11 @@
    any other. A lecturer goes by the name without its titles where those do not fit either. The English of a name stands
    whole in its first piece and carries no title. */
 .vmx-topic-action .w, .vmx-topic-actions .t:lang(th) { display: none; }
+/* On the narrowest cards the name stands without its mark and the four pictures at a finger's width each. */
+@container vmx-topics (max-width: 379px) {
+  .vmx-topic-actions :is(.is-wide, .vmx-topic-who) > svg { display: none; }
+  .vmx-topic-action:not(.is-wide) { padding-inline: 2px; }
+}
 @container vmx-topics (min-width: 440px) { .vmx-topic-actions .t:lang(th) { display: inline; } }
 @container vmx-topics (min-width: 600px) { .vmx-topic-action .w { display: inline; } .vmx-topic-ways { display: none; } }
 @container vmx-topics (min-width: 680px) {
