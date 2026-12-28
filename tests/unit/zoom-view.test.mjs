@@ -1,7 +1,7 @@
-// The sums behind a film under the hand (src/lib/film/view.js).
+// The sums behind a film under the hand (src/lib/zoom/view.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fitView, lookAt, lookOf, pinchView, settleView, toFilm, toStage, viewOf, zoomAt } from '../../src/lib/film/view.js';
+import { fitView, lookAt, lookOf, pinchView, settleView, toFilm, toStage, viewOf, zoomAt } from '../../src/lib/zoom/view.js';
 
 const stage = { width: 390, height: 300 };
 const film = { width: 1000, height: 500 };

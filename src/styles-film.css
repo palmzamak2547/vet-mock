@@ -86,7 +86,7 @@
 .vmx-film-stage[data-held] { cursor: grabbing; }
 .vmx-film-stage:focus-visible { outline: 2px solid var(--film-ink); outline-offset: -4px; }
 .vmx-film-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.vmx-film-stage[data-held] > .vmx-film-layer { will-change: transform; }
+.vmx-film-stage[data-moving] > .vmx-film-layer { will-change: transform; }
 .vmx-film-layer > :is(img, canvas) { display: block; width: 100%; height: 100%; pointer-events: none; }
 .vmx-film-layer > img { opacity: 0; transition: opacity var(--dur) var(--ease-out); }
 .vmx-film-layer > img[data-ready] { opacity: 1; }

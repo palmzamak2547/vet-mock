@@ -149,8 +149,6 @@
   .vmx-wrap-slide[data-state="wait"] .vmx-wrap-slide-frame { animation: vmx-shimmer 1.4s ease-in-out infinite; }
 }
 /* The full view opens on the whole page; on a phone a landscape page can be magnified on request. */
-.vmx-image-lightbox__hint .vmx-wrap-slide-zoom { pointer-events: auto; display: block; margin: 8px auto 0; min-height: var(--touch-min); padding: 0 18px; border: 1px solid color-mix(in srgb, var(--clr-surface) 55%, transparent); border-radius: var(--r-pill); background: color-mix(in srgb, var(--clr-ink) 80%, transparent); color: var(--clr-surface); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.vmx-image-lightbox__hint .vmx-wrap-slide-zoom:focus-visible { outline: 3px solid var(--clr-surface); outline-offset: 2px; }
 
 /* While the page loads: its shape, in the skeleton tone. */
 .vmx-wrap-skel { display: grid; gap: 10px; padding-top: 8px; }

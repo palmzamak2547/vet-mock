@@ -4,13 +4,19 @@
 .vmx-pic-stage {
   --film-k: 1;
   position: relative; width: 100%; height: 100%; overflow: hidden; contain: strict; cursor: grab;
-  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
 }
 .vmx-pic-stage[data-held] { cursor: grabbing; }
 .vmx-pic-stage:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: -5px; }
 .vmx-pic-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.vmx-pic-stage[data-held] > .vmx-pic-layer { will-change: transform; }
+.vmx-pic-stage[data-moving] > .vmx-pic-layer { will-change: transform; }
 .vmx-pic-layer > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.vmx-pic-wait { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: var(--text-sm); color: var(--clr-ink-soft); pointer-events: none; }
+/* The next picture comes in from the side the stroke came from. */
+@keyframes vmx-pic-in { from { opacity: 0.2; transform: translateX(var(--from)); } }
+.vmx-pic-stage[data-came] { --from: 40px; animation: vmx-pic-in var(--dur) var(--ease-out); }
+.vmx-pic-stage[data-came="-1"] { --from: -40px; }
+@media (prefers-reduced-motion: reduce) { .vmx-pic-stage[data-came] { animation: none; } }
 .vmx-pic-lost { position: absolute; inset: auto 0 var(--space-4); display: grid; justify-items: center; gap: var(--space-2); }
 .vmx-pic-lost span { padding: 2px var(--space-3); border-radius: var(--r-pill); background: var(--clr-surface); }
 .vmx-pic-whole, .vmx-pic-turn {
@@ -26,8 +32,36 @@
 .vmx-pic-turn.is-on svg { transform: scaleX(-1); }
 .vmx-pic-turn:disabled, .vmx-pic-stage[data-near] ~ .vmx-pic-turn { visibility: hidden; }
 
+/* ─── One picture over the whole screen (BigPicture.jsx) ─── */
+.vmx-big { position: fixed; inset: 0; z-index: var(--z-overlay); touch-action: none; overscroll-behavior: contain; }
+.vmx-big[role][aria-modal][data-vmx-modal] { border: 0; border-radius: 0; color: rgba(255, 255, 255, 0.86); background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.vmx-big > .vmx-pic { position: absolute; inset: 0; border-radius: 0; background: none; }
+/* Drawn away downward, the picture lets the page behind it through. */
+.vmx-big .vmx-pic-stage { --away: 0; background: rgba(16, 14, 11, calc(1 - 0.5 * var(--away))); }
+.vmx-big .vmx-pic-layer { opacity: calc(1 - 0.5 * var(--away)); }
+.vmx-big .vmx-pic-layer > img { background: white; }
+.vmx-big .vmx-pic-wait { color: inherit; }
+.vmx-big-close {
+  position: absolute; top: max(var(--space-4), env(safe-area-inset-top)); right: max(var(--space-4), env(safe-area-inset-right));
+  display: grid; place-items: center; width: var(--touch-min); height: var(--touch-min); padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.52); border-radius: 50%; color: white; background: rgba(16, 14, 11, 0.72); cursor: pointer;
+}
+.vmx-big-close:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.vmx-big-foot {
+  position: absolute; left: max(var(--space-4), env(safe-area-inset-left)); right: max(var(--space-4), env(safe-area-inset-right)); bottom: 0;
+  padding: var(--space-2) 0 max(var(--space-4), env(safe-area-inset-bottom)); font-size: var(--text-sm); line-height: 1.6; text-align: center; pointer-events: none;
+}
+.vmx-big-foot > span { display: block; }
+/* Brought closer the picture has the whole screen: the words step aside for it. */
+.vmx-big [data-near] ~ .vmx-big-foot { visibility: hidden; }
+.vmx-big .vmx-pic-whole { right: max(var(--space-4), env(safe-area-inset-right)); bottom: max(var(--space-4), env(safe-area-inset-bottom)); }
+
 /* One height for every picture of a room, so the words under it stay where they are from picture to picture. */
 .vmx-pic-room > .vmx-pic { height: clamp(200px, min(62vw, 46dvh), 460px); }
+/* A tap on the picture: the whole room is its own. */
+.vmx-pic-room[data-bare] > .vmx-pic { height: calc(100vh - 100px); height: calc(100dvh - 100px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+.vmx-pic-room[data-bare] > .vmx-drill-ask { display: none; }
+.vmx-pic-room.vmx-pic-room[data-bare] { grid-template-columns: minmax(0, 1fr); }
 .vmx-pic-room .vmx-drill-ask h3[lang] { font-weight: 600; }
 .vmx-pic-see { line-height: 1.7; }
 .vmx-pic-facts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-sm); }
