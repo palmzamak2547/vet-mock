@@ -23,6 +23,10 @@ const search = async (page) => {
   await expect(box(page)).toBeVisible();
 };
 
+// Named whole: the box's first list, before anything is typed, holds old VCA papers, and one of those rows, which the
+// typed word finds too, opened its document when the tap came before the new list.
+const vcaRow = (page) => box(page).getByRole('option', { name: /^VetMock VCA/ });
+
 test('Back closes the search box, and the next Back is the page\'s own', async ({ page }) => {
   await page.goto('/app/schedule', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#main')).toBeFocused();
@@ -68,7 +72,7 @@ test('another of our sites picked in the search box opens, and Back leads to the
   for (let i = 0; i < 4; i += 1) {
     await search(page);
     await box(page).getByRole('combobox').fill('VCA');
-    await box(page).getByRole('option', { name: /VCA/ }).first().click();
+    await vcaRow(page).click();
     await expect(page, `visit ${i + 1}`).toHaveURL(/^https:\/\/vca\.vetmock\.com\//, { timeout: 5000 });
     await page.goBack();
     await expect(page).toHaveURL(/\/app\/tissues$/);
@@ -95,7 +99,7 @@ test('another of our sites opens also when the step back out of the search box l
   await scrolled(page);
   await search(page);
   await box(page).getByRole('combobox').fill('VCA');
-  await box(page).getByRole('option', { name: /VCA/ }).first().click();
+  await vcaRow(page).click();
   await expect(page).toHaveURL(/^https:\/\/vca\.vetmock\.com\//, { timeout: 8000 });
 });
 
