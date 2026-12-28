@@ -64,7 +64,6 @@ import { useBackInBar } from '../hooks/useBackInBar.js';
 import { thaiDay } from '../lib/vetwiki/thai-day.js';
 // Bundled, not lazy: small, and a separate chunk left the tap waiting on a
 // cold first load (7 s in Firefox while the index's other chunks loaded).
-import { Q_COUNTS_BY_TOPIC } from '../data/q-counts.js';
 import { SHELF_TOTALS, SHELF_RELATED } from '../lib/vetwiki/shelf.generated.js';
 import { keepPlace } from '../lib/entry-place.js';
 import { enterPage, leaveFor } from '../lib/case-entry.js';
@@ -355,17 +354,8 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
   const [mapOpen, setMapOpen] = useState(false);
   const shelfYears = useMemo(() => yearGroups.map(([y, subjects]) => [y, subjects.map(([id]) => id)]), [yearGroups]);
   const topicsBySubject = useMemo(() => new Map(groups), [groups]);
-  // The flagship to start from, and the five topics with the most practice
-  // questions in the reader's year (every year without one). Ranked, not
-  // counted: a practice set serves only as many as it is asked for.
-  const flagship = useMemo(() => topics.find((t) => t.flagship) || null, [topics]);
-  const ranked = useMemo(() => topics
-    .filter((t) => t.id !== flagship?.id && (!ownYear || yearForSubject(t.subject) === ownYear))
-    .map((t, i) => ({ t, i, count: Q_COUNTS_BY_TOPIC[t.subject]?.[t.topic] || 0 }))
-    .filter((r) => r.count > 0)
-    .sort((a, b) => b.count - a.count || a.i - b.i)
-    .slice(0, 5)
-    .map((r) => r.t), [topics, flagship, ownYear]);
+  // The other view is a page of its own to the eye: it begins at its top.
+  const show = (next) => { setLayout(next); if (next === 'shelf' && !shelves) askForShelves(); window.scrollTo(0, 0); };
 
   const inBar = useBackInBar('หน้าแรก', goHome);
   return (
@@ -382,8 +372,6 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
             lede said, and the search box is what a student came for. */}
         {missing && <p className="vw-missing" role="status">ไม่พบบทความตามลิงก์นี้ ลิงก์อาจเก่าหรือพิมพ์ผิด ค้นหาจากสารบัญด้านล่างได้</p>}
       </header>
-
-      <FeatureTip id="knowledge" surface="index" />
 
       <label htmlFor="vw-search" className="vmx-sr-only">ค้นหาในวิกิ</label>
       <input
@@ -413,23 +401,8 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
         </div>
       ) : null}
 
-      {!query && (
-        <div className="vw-view-bar">
-          <div className="vw-view-switch" role="group" aria-label="มุมมอง">
-            <button type="button" aria-pressed={showShelves} onClick={() => { setLayout('shelf'); if (!shelves) askForShelves(); }}>ชั้นหนังสือ</button>
-            <button type="button" aria-pressed={!showShelves} onClick={() => setLayout('list')}>รายการ</button>
-          </div>
-        </div>
-      )}
-
-      {showShelves && shelves && flagship && (
-        <shelves.WikiFeatured
-          flagship={flagship}
-          ranked={ranked}
-          heading={ownYear ? `หัวข้อที่มีโจทย์ฝึกมากที่สุดในปี ${ownYear}` : 'หัวข้อที่มีโจทย์ฝึกมากที่สุด'}
-          subjectInfo={(id) => ({ name: subjectName(id), code: subjectMeta(id)?.code || '' })}
-          onOpenTopic={onOpen}
-        />
+      {!query && !showShelves && (
+        <p className="vw-ways is-top"><button type="button" className="vmx-btn vmx-btn-ghost" onClick={() => show('shelf')}>ชั้นหนังสือ</button></p>
       )}
 
       {showShelves && shelves && (
@@ -536,9 +509,9 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
         </React.Fragment>
       ))}</div>}
 
-      {/* Subjects whose notes have no checked articles yet: listed, so the
-          wiki finds every subject with notes, and opened in the notes reader. */}
-      {!query && onOpenNotes && notesOnly.length > 0 && (
+      {/* Subjects whose notes have no checked articles yet: no book on the
+          shelves until the whole of it is checked, a row here in the list. */}
+      {!query && !showShelves && onOpenNotes && notesOnly.length > 0 && (
         <section className="vw-notes-only" aria-labelledby="vw-notes-only-head">
           <h2 id="vw-notes-only-head" className="vw-year">โน้ตที่ยังไม่ได้ตรวจทาน</h2>
           <p className="vw-notes-only-lede">เนื้อหาวิชาเหล่านี้ยังไม่ได้ตรวจกับแหล่งอ้างอิงทีละหัวข้อ เปิดอ่านได้ในหน้าโน้ต</p>
@@ -559,18 +532,10 @@ export function WikiIndex({ topics, onOpen, onOpenSection, onOpenNotes = null, g
         </section>
       )}
 
-      {!query && shelves && (
-        <footer className="vw-colophon">
-          {SHELF_TOTALS.newestReview && <p className="vw-colophon-date">ตรวจทานครั้งล่าสุด {thaiDay(SHELF_TOTALS.newestReview)}</p>}
-          <button type="button" className="vw-tree-door" onClick={() => setMapOpen(true)} aria-haspopup="dialog"
-            aria-label="แผนที่ VetWiki ทุกหัวข้อในหน้าเดียว">
-            <span className="vw-tree-print" aria-hidden="true" />
-            <span>
-              <b>แผนที่ VetWiki</b>
-              <span>ทุกหัวข้อในหน้าเดียว แตกกิ่งจากปี ไปวิชา ไปหัวข้อ</span>
-              <small>ภาพ: Diderot and d'Alembert, Encyclopédie, 1751, สาธารณสมบัติ</small>
-            </span>
-          </button>
+      {!query && (shelves || !showShelves) && (
+        <footer className="vw-ways">
+          {showShelves && <button type="button" className="vmx-btn vmx-btn-ghost" onClick={() => show('list')}>รายการ</button>}
+          <button type="button" className="vmx-btn vmx-btn-ghost" onClick={() => setMapOpen(true)} aria-haspopup="dialog">แผนที่ VetWiki</button>
         </footer>
       )}
       {mapOpen && (

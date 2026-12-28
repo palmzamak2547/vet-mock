@@ -14,8 +14,9 @@ import { loadModule, mount, settle, findAll, textOf } from '../helpers/fake-reac
 import { SHELF_TOTALS, SHELF_SUBJECTS } from '../../src/lib/vetwiki/shelf.generated.js';
 import { thaiDay } from '../../src/lib/vetwiki/thai-day.js';
 import { SUBJECTS } from '../../src/data/curriculum.js';
+import UI_EN from '../../src/data/ui-en.js';
 
-const { default: WikiShelves, WikiFeatured, spineSize, spineLabel, spineFontSize } = await loadModule('src/components/WikiShelves.jsx', { stubs: [
+const { default: WikiShelves, spineSize, spineLabel, spineType } = await loadModule('src/components/WikiShelves.jsx', { stubs: [
   { match: '(^|/)Mochi\\.jsx$', contents: 'export default () => null;' },
 ] });
 
@@ -38,10 +39,20 @@ test('the spine carries the name before a comma or a bracket, and it fits the sp
   // to go under 14 px; a made-up long one stops at the floor.
   for (const [id, s] of Object.entries(SHELF_SUBJECTS)) {
     const label = spineLabel(SUBJECTS.find((x) => x.id === id)?.name || id);
-    assert.ok(spineFontSize(label, spineSize(s).height) >= 14, `${id}: "${label}" on a ${spineSize(s).height} px spine`);
+    const type = spineType(label, spineSize(s).height);
+    assert.ok(type.size >= 14 && !type.long, `${id}: "${label}" on a ${spineSize(s).height} px spine`);
   }
-  assert.equal(spineFontSize('ก'.repeat(60), 180), 14, 'Thai never under 14 px');
-  assert.equal(spineFontSize('x'.repeat(60), 180), 13);
+  assert.deepEqual(spineType('ก'.repeat(60), 180), { size: 14, long: true }, 'Thai never under 14 px');
+  assert.deepEqual(spineType('x'.repeat(60), 180), { size: 13, long: true });
+  // In English a name is up to twice as long: it takes two lines of its spine, and never more than two.
+  assert.equal(spineLabel('Veterinary Histology'), 'Histology');
+  for (const [id, s] of Object.entries(SHELF_SUBJECTS)) {
+    const th = SUBJECTS.find((x) => x.id === id).name, label = spineLabel(UI_EN[th] || th), room = spineSize(s).height - 60;
+    const words = label.split(' ').map((word) => word.length * 0.55 * 13);
+    let lines = 1, at = 0;
+    for (const word of words) { if (at && at + 7 + word > room) { lines += 1; at = word; } else at += (at ? 7 : 0) + word; }
+    assert.ok(lines <= 2 && Math.max(...words) <= room, `${id}: "${label}" on ${room} px`);
+  }
 });
 
 test('the masthead counts are the content inventory\'s', () => {
@@ -100,7 +111,7 @@ test('a spine pulls its volume out and the volume opens a chapter', async () => 
   v.unmount();
 });
 
-test('the index opens on the shelves: every subject a volume, no library counts, a book to start from', async (t) => {
+test('the index opens on the shelves: every subject a volume, no library counts, and nothing between the shelves', async (t) => {
   const { default: KnowledgeView, loadShelves } = await loadModule('src/views/KnowledgeView.jsx', { stubs: [
     { match: '\\.css$', contents: '' },
     { match: 'Mochi\\.jsx$', contents: 'export default () => null;' },
@@ -125,14 +136,12 @@ test('the index opens on the shelves: every subject a volume, no library counts,
   const v = mount(KnowledgeView, { goHome() {}, setView() {} });
   await settle(v);
   const spines = () => findAll(v.tree, (n) => n.type === 'button' && /vw-spine/.test(n.props.className || ''));
-  assert.equal(spines().length, SHELF_TOTALS.subjects, 'one volume per subject');
+  assert.equal(spines().length, SHELF_TOTALS.subjects, 'one volume per checked subject, and none for notes no one has checked');
   const text = textOf(v.tree);
   // The masthead's four library counts went in 5.226: bookkeeping, not study.
   for (const figure of [SHELF_TOTALS.sections, SHELF_TOTALS.claims, SHELF_TOTALS.sources]) {
     assert.ok(!text.includes(figure.toLocaleString('en-US')), `the masthead still shows ${figure}`);
   }
-  assert.match(text, /เริ่มอ่านที่นี่/);
-  assert.match(text, /หัวข้อที่มีโจทย์ฝึกมากที่สุดในปี 5/, 'the ranking says its basis');
   // The list is one tap away, and the choice is remembered.
   findAll(v.tree, (n) => n.type === 'button' && textOf(n) === 'รายการ')[0].props.onClick();
   v.flush();
@@ -151,17 +160,6 @@ test('a shelf is a bookcase: its rows share its tallest spine, so one board pitc
   const ul = findAll(v.tree, (n) => n.type === 'ul' && n.props.className === 'vw-spines')[0];
   const tallest = Math.max(...ids.map((id) => spineSize(SHELF_SUBJECTS[id]).height));
   assert.equal(ul.props.style['--vw-row-h'], `${tallest}px`);
-  v.unmount();
-});
-
-test('the featured cover sets each language of its title on its own line', async () => {
-  const v = mount(WikiFeatured, {
-    flagship: { id: 'com5--rabies', subject: 'com5', title: 'Rabies — โรคพิษสุนัขบ้า' }, ranked: [], heading: '',
-    subjectInfo: () => ({ name: 'COM V', code: '' }), onOpenTopic() {},
-  });
-  await settle(v);
-  const title = findAll(v.tree, (n) => n.props?.className === 'vw-book-title')[0];
-  assert.deepEqual(findAll(title, (n) => n.type === 'span' && n !== title).map(textOf), ['Rabies', 'โรคพิษสุนัขบ้า']);
   v.unmount();
 });
 
@@ -240,11 +238,11 @@ test('a volume with a topic read in the reading list carries a ribbon, and its c
   await settle(v);
   assert.equal(ribbons(v), 1);
   assert.equal(spineOf(v).props['aria-label'], `COM V, ${SHELF_SUBJECTS.com5.topics} หัวข้อ, อ่านแล้ว 1 หัวข้อ`);
-  assert.match(textOf(v.tree), /ริบบิ้นคือเล่มที่มีหัวข้ออ่านแล้ว/, 'the legend says what a ribbon means');
+  assert.match(textOf(v.tree), /มีหัวข้อที่อ่านแล้ว/, 'the legend says what a ribbon means');
   spineOf(v).props.onClick();
   v.flush();
   const text = textOf(v.tree);
-  assert.match(text, /อ่านแล้ว\s*1\s*จาก 2 หัวข้อ/);
+  assert.match(text, /อ่านแล้ว\s*1\s*จาก 2/);
   const marks = findAll(v.tree, (n) => n.props?.className === 'vw-read-mark');
   assert.equal(marks.length, 1);
   v.unmount();
@@ -257,6 +255,6 @@ test('a volume with a topic read in the reading list carries a ribbon, and its c
   await settle(listedOnly);
   spineOf(listedOnly).props.onClick();
   listedOnly.flush();
-  assert.match(textOf(listedOnly.tree), /อ่านแล้ว\s*1\s*จาก 1 หัวข้อ/);
+  assert.match(textOf(listedOnly.tree), /อ่านแล้ว\s*1\s*จาก 1/);
   listedOnly.unmount();
 });

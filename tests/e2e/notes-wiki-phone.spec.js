@@ -49,6 +49,8 @@ test('source titles are 44 px to tap and the source line reads as a label', asyn
 test('every subject with notes is in the wiki index; a notes-only one opens the notes', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.goto('/wiki');
+  // The shelves hold finished books only (wiki-shelves.spec.js); the list has these as rows.
+  await page.getByRole('button', { name: 'รายการ', exact: true }).click();
   const list = page.locator('.vw-notes-only');
   await expect(list).toBeVisible({ timeout: 60_000 });
   await expect(list.getByRole('button', { name: /3101206/ })).toBeVisible();
