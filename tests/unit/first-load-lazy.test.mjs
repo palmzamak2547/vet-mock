@@ -91,7 +91,7 @@ test('a lazyOnly helper is imported only by the module it leaves with', () => {
 });
 
 test('the theme panel holds the motion settings\' closed row while they load, word for word', () => {
-  const picker = readFileSync(join(ROOT, 'src/components/ThemePicker.jsx'), 'utf8');
+  const picker = readFileSync(join(ROOT, 'src/components/ThemePanel.jsx'), 'utf8');
   const settings = readFileSync(join(ROOT, 'src/components/MotionSettings.jsx'), 'utf8');
   const shown = settings.match(/<details className="([^"]+)">\s*<summary>([^<]+)(<span className="vmx-turn" aria-hidden="true" \/>)<\/summary>/);
   assert.ok(shown, 'MotionSettings opens from a <details> row');
@@ -106,7 +106,7 @@ test('the theme panel holds the motion settings\' closed row while they load, wo
 const ASKED_FROM = {
   'src/lib/origin-move.js': { from: 'src/main.jsx', behind: /^\s*(?:\}\s*else\s+)?if \(move === '(now|later)'\)/ },
   'src/lib/native-app.js': { from: 'src/main.jsx', behind: /^\s*if \(IS_APP\)/ },
-  'src/components/MotionSettings.jsx': { from: 'src/components/ThemePicker.jsx', behind: /^const loadMotionSettings = \(\) => import/ },
+  'src/components/ThemePanel.jsx': { from: 'src/components/ThemePicker.jsx', behind: /^const ThemePanel = lazyWithRetry\(\(\) => import/ },
 };
 
 test('a lazyOnly module is asked for only from its gate, and the gate only behind its condition', () => {
@@ -124,12 +124,14 @@ test('a lazyOnly module is asked for only from its gate, and the gate only behin
       assert.ok(guarded, `${from}:${i + 1} imports ${name} outside its condition: ${lines[i].trim()}`);
     }
   }
-  // The settings' loader runs on the panel's own events or through lazy(), never at start-up.
+  // The panel's inside is asked for on the button's own events or as it opens, never at start-up; the motion
+  // settings are asked for by the panel's inside alone.
   const picker = readFileSync(join(ROOT, 'src/components/ThemePicker.jsx'), 'utf8');
-  const calls = [...picker.matchAll(/.*\bloadMotionSettings\b.*/g)].map((m) => m[0].trim());
+  const calls = [...picker.matchAll(/.*\bThemePanel\b.*/g)].map((m) => m[0].trim()).filter((l) => !l.startsWith('//'));
   for (const line of calls) {
-    assert.match(line, /^(const loadMotionSettings = |const MotionSettings = lazyWithRetry\(loadMotionSettings\)|on(PointerEnter|Focus)=\{\(\) => \{ loadMotionSettings\(\))/, `ThemePicker calls the loader at: ${line}`);
+    assert.match(line, /^(const ThemePanel = lazyWithRetry\(|on(PointerEnter|Focus)=\{ThemePanel\.prefetch\}|<ThemePanel )/, `ThemePicker asks for the panel at: ${line}`);
   }
+  assert.doesNotMatch(picker, /MotionSettings/);
 });
 
 test('lazyOnlyProblems: a dynamic chunk outside the route passes, a static or merged one fails', () => {

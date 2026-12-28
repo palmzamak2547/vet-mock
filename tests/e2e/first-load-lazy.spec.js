@@ -6,7 +6,8 @@ const chunk = (name) => new RegExp(`/assets/${name}-[A-Za-z0-9_-]+\\.js$`);
 const ORIGIN_MOVE = chunk('origin-move');
 const NATIVE_APP = chunk('native-app');
 const MOTION_SETTINGS = chunk('MotionSettings');
-const ANY_LAZY = (url) => [ORIGIN_MOVE, NATIVE_APP, MOTION_SETTINGS].some((re) => re.test(url.pathname));
+const THEME_PANEL = chunk('ThemePanel');
+const ANY_LAZY = (url) => [ORIGIN_MOVE, NATIVE_APP, MOTION_SETTINGS, THEME_PANEL].some((re) => re.test(url.pathname));
 
 async function watch(page, pattern) {
   const seen = [];
@@ -259,6 +260,41 @@ const THEME_PAGE = '/wiki/zoonoses/zoo-rabies';
 const themeButton = (page) => page.getByRole('button', { name: 'ตั้งค่าหน้าตาแอป', exact: true });
 const themePanel = (page) => page.getByRole('dialog', { name: 'ตั้งค่าหน้าตาแอป', exact: true });
 
+test('the theme panel opens at once in its place while its inside is on the way', async ({ page }) => {
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  const fetched = await watch(page, THEME_PANEL);
+  await page.route(THEME_PANEL, async (route) => { await held; await route.continue(); });
+  await page.goto(THEME_PAGE);
+  await themeButton(page).waitFor();
+  expect(fetched).toEqual([]);
+  await themeButton(page).press('Enter');
+  await expect(themePanel(page)).toBeVisible();
+  await themePanel(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished.catch(() => {}))));
+  const place = async () => { const { x, y, width } = await themePanel(page).boundingBox(); return [x, y, width].map(Math.round); };
+  const before = await place();
+  release();
+  // Opened from the keyboard, the focus goes to the mode in use as soon as there is one.
+  await expect(themePanel(page).locator('[aria-pressed="true"]').first()).toBeFocused();
+  expect(await place()).toEqual(before);
+});
+
+test('a theme panel that cannot arrive says so, and opens at the next press', async ({ page }) => {
+  let gone = true;
+  // The second try carries ?retry=, so the whole address is matched.
+  await page.route(/\/assets\/ThemePanel-/, (route) => (gone ? route.abort('connectionreset') : route.continue()));
+  await page.goto(THEME_PAGE);
+  await themeButton(page).click();
+  const said = page.getByRole('dialog', { name: 'เปิดตั้งค่าหน้าตาแอปไม่สำเร็จ' });
+  await expect(said).toBeVisible();
+  await expect(themePanel(page)).toHaveCount(0);
+  gone = false;
+  await said.getByRole('button', { name: 'ปิด', exact: true }).last().click();
+  await expect(said).toHaveCount(0);
+  await themeButton(page).click();
+  await expect(themePanel(page).getByRole('button', { name: /Ocean/ })).toBeVisible();
+});
+
 test('the motion settings arrive with the theme panel, in the row that held their place', async ({ page }) => {
   let release;
   const held = new Promise((resolve) => { release = resolve; });
@@ -270,12 +306,12 @@ test('the motion settings arrive with the theme panel, in the row that held thei
 
   await themeButton(page).click();
   const row = themePanel(page).locator('.vmx-theme-motion-settings');
-  await expect(row.getByText('ตั้งค่า Mochi และการเคลื่อนไหว', { exact: true })).toBeVisible();
+  await expect(row.getByText('Mochi และการเคลื่อนไหว', { exact: true })).toBeVisible();
   // The new design opens the panel with a scale; measure it where it settles.
   await themePanel(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished.catch(() => {}))));
   const before = await themePanel(page).boundingBox();
   // A tap on the row while the code is on its way.
-  await row.getByText('ตั้งค่า Mochi และการเคลื่อนไหว', { exact: true }).click();
+  await row.getByText('Mochi และการเคลื่อนไหว', { exact: true }).click();
   release();
   const motion = themePanel(page).getByRole('combobox', { name: 'การเคลื่อนไหว', exact: true });
   await expect(motion).toBeVisible();
@@ -290,7 +326,7 @@ test('the motion settings unreachable: the panel keeps its row and every other c
   await page.route(MOTION_SETTINGS, (route) => route.abort());
   await page.goto(THEME_PAGE);
   await themeButton(page).click();
-  await expect(themePanel(page).getByText('ตั้งค่า Mochi และการเคลื่อนไหว', { exact: true })).toBeVisible();
+  await expect(themePanel(page).getByText('Mochi และการเคลื่อนไหว', { exact: true })).toBeVisible();
   await expect(themePanel(page).getByRole('combobox', { name: 'การเคลื่อนไหว', exact: true })).toHaveCount(0);
   await expect(themePanel(page).getByRole('button', { name: /Ocean/ })).toBeVisible();
 });

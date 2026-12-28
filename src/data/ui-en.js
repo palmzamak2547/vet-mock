@@ -2233,7 +2233,7 @@ export default {
   "ตั้งค่าเสียงอ่าน": "Read-aloud settings",
   "ตั้งค่าหน้าตาแอป": "App appearance settings",
   "ตั้งค่าห้อง": "Room settings",
-  "ตั้งค่า Mochi และการเคลื่อนไหว": "Mochi and motion settings",
+  "Mochi และการเคลื่อนไหว": "Mochi and motion",
   "เสียงตอบสนอง": "Feedback sounds",
   "เสียงสั้น ๆ ตอนเลือกคำตอบและตอนรู้ผล เงียบในโหมดสอบ": "Short sounds when you choose an answer and see how you did. Silent in exam mode.",
   "เบราว์เซอร์นี้เล่นเสียงนี้ไม่ได้": "This browser cannot play feedback sounds.",

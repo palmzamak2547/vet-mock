@@ -125,6 +125,9 @@ test('unsupported WebGL gives an accessible fallback without breaking the page',
   await expect(page.getByRole('heading', { name: 'Vomer', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'แชร์ตัวอย่าง Atlas', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'ลิงก์ชิ้นส่วนสำหรับคัดลอก', exact: true })).toHaveValue(/\/app\/atlas#specimen=canine-skull-base-cuhl9&part=vomer$/);
+  // The key that puts the note away: a finger wide, at the note's own right edge.
+  const [note, key] = await Promise.all(['.vmx-atlas-notice', '.vmx-atlas-notice > button'].map((q) => page.locator(q).evaluate((el) => ({ w: el.offsetWidth, h: el.offsetHeight, right: Math.round(el.getBoundingClientRect().right) }))));
+  expect([key.w, key.h].every((n) => n >= 44) && note.right - key.right <= 12, JSON.stringify({ note, key })).toBe(true);
   expect(errors).toEqual([]);
 });
 

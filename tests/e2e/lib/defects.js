@@ -475,18 +475,20 @@ export function scanPage({ touch }) {
       return true;
     });
     // What a finger can hit: the control, the label it sits in, and an invisible ::before or ::after that
-    // reaches past it (how VCA's links and AI's citation marks keep small ink and a 44 px target).
+    // reaches past it (how VCA's links and AI's citation marks keep small ink and a 44 px target). A control that
+    // is not positioned itself lays it over the card around it: the title of a card that opens as a whole.
     const reachOf = (c) => {
       let r = c.raw;
       const grow = (b) => { r = { l: Math.min(r.l, b.l), t: Math.min(r.t, b.t), r: Math.max(r.r, b.r), b: Math.max(r.b, b.b) }; };
       const label = c.el.matches('input, select') && c.el.closest('label');
       if (label) grow(box(label.getBoundingClientRect()));
-      if (style(c.el).position !== 'static') {
+      const from = style(c.el).position !== 'static' ? c.raw : c.el.offsetParent && box(c.el.offsetParent.getBoundingClientRect());
+      if (from) {
         for (const side of ['::before', '::after']) {
           const p = getComputedStyle(c.el, side);
           if (p.content === 'none' || p.position !== 'absolute' || p.pointerEvents === 'none') continue;
           const [l, t, w, h] = [p.left, p.top, p.width, p.height].map(parseFloat);
-          if ([l, t, w, h].every(Number.isFinite)) grow({ l: c.raw.l + l, t: c.raw.t + t, r: c.raw.l + l + w, b: c.raw.t + t + h });
+          if ([l, t, w, h].every(Number.isFinite)) grow({ l: from.l + l, t: from.t + t, r: from.l + l + w, b: from.t + t + h });
         }
       }
       return r;
@@ -510,7 +512,7 @@ export function scanPage({ touch }) {
         if (!close) continue;
         // Two targets that are each 44 px or more both ways cannot be mistaken for each other by a
         // finger (a tab bar's items touch on purpose); spacing is judged where one of them is small.
-        const big = (c) => c.raw.r - c.raw.l >= LEAST && c.raw.b - c.raw.t >= LEAST;
+        const big = (c) => { const r = reachOf(c); return r.r - r.l >= LEAST && r.b - r.t >= LEAST; };
         if ((big(A) && big(B)) || layerOf(A.el) !== layerOf(B.el)) continue;
         out.push({ detector: 'target', detail: `two controls ${Math.round(Math.max(dx, dy))} px apart, under 8`, a: describe(A.el, A.raw), b: describe(B.el, B.raw) });
       }

@@ -13,7 +13,7 @@ const sheet = postcss.parse(read('src/styles-glass.css'));
 const landing = postcss.parse(read('src/styles-landing.css'));
 const library = postcss.parse(read('src/styles-external-doc.css'));
 const scope = ':root[data-design="glass"]';
-const picker = read('src/components/ThemePicker.jsx');
+const picker = read('src/components/ThemePicker.jsx') + read('src/components/ThemePanel.jsx');
 const exam = read('src/views/ExamView.jsx');
 const app = read('src/App.jsx');
 
@@ -280,7 +280,6 @@ for (const [file, entry] of [['index.html', 'src/App.jsx'], ['atlas.html', 'src/
 }
 
 test('the design choices and settings button have English labels', () => {
-  const picker = read('src/components/ThemePicker.jsx');
   for (const label of ['หน้าตาแอป', 'ดีไซน์ใหม่', 'ดีไซน์เดิม', 'ตั้งค่าหน้าตาแอป']) {
     assert.ok(picker.includes(label), label);
     assert.match(UI_EN[label] || '', /^[A-Za-z ]+$/, label);
