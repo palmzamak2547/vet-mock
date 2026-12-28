@@ -21,7 +21,7 @@
 .vmx-person-areas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .vmx-person-areas li { padding: 4px var(--space-3); border-radius: var(--r-pill); background: var(--clr-surface-2); font-size: 14px; }
 .vmx-person article { padding: var(--space-3) 0; border-top: 1px solid var(--clr-border); font-size: 14px; color: var(--clr-ink-soft); }
-.vmx-person article a { display: block; margin-bottom: 4px; font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--clr-ink); text-underline-offset: 3px; }
+.vmx-person article a { display: block; margin-top: -8px; padding: 11px 0 10px; font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--clr-ink); text-underline-offset: 3px; }
 @media (max-width: 480px) {
   .vmx-person .vmx-modal-head { padding-left: var(--space-4); }
   .vmx-person .vmx-modal-body { padding-inline: var(--space-4); }

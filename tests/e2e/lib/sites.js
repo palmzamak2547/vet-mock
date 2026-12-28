@@ -40,7 +40,7 @@ export const VISITS = {
     },
     async ready(page) {
       const s = await page.evaluate(readScreen).catch(() => ({ loading: true }));
-      return !s.loading && Boolean(s.view || s.landing || s.errorCard);
+      return !s.loading && Boolean(s.view || s.landing || s.errorCard || s.article);
     },
   },
 

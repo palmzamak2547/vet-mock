@@ -162,7 +162,8 @@ test("Back to a subject's page after an article of another subject: still that s
   await openSubject(page);
   await page.keyboard.press('Control+k');
   await page.getByRole('dialog').getByRole('combobox').fill('newcastle disease');
-  await page.getByRole('option').filter({ hasText: 'VetWiki' }).first().click();
+  // The article, not the page "VetWiki" that the list offers while the box is still empty: a tap on that one is dropped.
+  await page.getByRole('option').filter({ hasText: 'VetWiki' }).filter({ hasText: /newcastle/i }).first().click();
   await expect(page).toHaveURL(/\/wiki\/avian-medicine\//);
   await expect(main(page).getByRole('heading', { level: 1 })).toBeVisible();
   await page.goBack();

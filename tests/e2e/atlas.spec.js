@@ -98,6 +98,9 @@ test('failed model download remains readable and recovers on retry', async ({ pa
   await expect(page.getByRole('heading', { name: 'Basisphenoid', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'แหล่งที่มา', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Nomina Anatomica Veterinaria', exact: true })).toBeVisible();
+  const sources = await page.locator('.vmx-atlas-source-body a').evaluateAll((all) => all.map((a) => a.offsetHeight));
+  expect(sources.length).toBeGreaterThan(4);
+  expect(Math.min(...sources), `heights: ${sources.join(', ')}`).toBeGreaterThanOrEqual(44);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   fail = false;

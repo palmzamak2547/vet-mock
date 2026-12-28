@@ -41,7 +41,7 @@ One row per part of the app, then the generated files, then the constants.
 | Answer evidence (the slide under a revealed answer) | `src/data/evidence/<subject>.generated.js` + `src/lib/evidence.js` + `components/EvidenceSlot.jsx` (in the card) and `AnswerEvidence.jsx` (lazy); images in R2 behind `api/evidence-pass.js`; pipeline `scripts/evidence/`; `docs/ANSWER-EVIDENCE.md` |
 | Page layers (every page of every document: picture, lines, figures) | `src/lib/page-layers.js` + `components/PagePicture.jsx`, `OpeningPage.jsx`; `api/_lib/page-layers.js` for functions; made by `scripts/page-layers.py`. Read `docs/PAGE-LAYERS.md` |
 | Media registry (every picture a question or a note shows, measured) | `src/data/media-registry.generated.json` + `media-sizes.generated.js` (the card, through `src/lib/media-size.js`) + `slide-image-sizes.generated.js` (`SlideFigures.jsx`); `scripts/media-registry.mjs` (`regen:media`, `lint:media`), `scripts/lib/media.mjs`; `docs/MEDIA.md` |
-| Static blog (SEO) | `public/blog/*.html` |
+| Articles at `/blog/`, plain HTML in both languages, with their own `blog.css` and `look.js` (`tests/unit/blog.test.mjs`, `tests/e2e/blog.spec.js`) | `public/blog/*.html` |
 | SEO config | `public/{robots.txt,sitemap.xml}` + `index.html` meta |
 | Scripts (transcript, lint, ping) | `scripts/*.{mjs,cjs}` |
 | Tests | `tests/unit/*.test.mjs` (node --test) · `tests/e2e/` (Playwright) |

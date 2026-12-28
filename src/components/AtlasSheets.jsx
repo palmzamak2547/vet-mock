@@ -31,18 +31,13 @@ function Sources({ specimen, comparison, part }) {
         <section key={item.id}>
           <h3>{item.title}</h3>
           <p>{item.scope}</p>
-          <p>
-            <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{item.institution}</a>,{' '}
-            <a href={item.sourceOverview} target="_blank" rel="noopener noreferrer">
-              {item.authors}
-            </a>
-            ,{' '}
-            <a href={item.licenseUrl} target="_blank" rel="noopener noreferrer">
-              {item.license}
-            </a>
-            {item.licenseNoticeUrl && <>, <a href={item.licenseNoticeUrl} target="_blank" rel="noopener noreferrer">ประกาศลิขสิทธิ์ต้นฉบับ</a></>}
-            {item.sourceManifest && <>, <a href={item.sourceManifest} target="_blank" rel="noopener noreferrer">ข้อมูลพิกัดและที่มาของชิ้นส่วน</a></>}
-          </p>
+          {[
+            [item.sourceUrl, item.institution],
+            [item.sourceOverview, item.authors],
+            [item.licenseUrl, item.license],
+            [item.licenseNoticeUrl, 'ประกาศลิขสิทธิ์ต้นฉบับ'],
+            [item.sourceManifest, 'ข้อมูลพิกัดและที่มาของชิ้นส่วน'],
+          ].map(([href, name]) => href && <a key={name} href={href} target="_blank" rel="noopener noreferrer">{name}</a>)}
           <p>
             {item.kind !== 'segmented'
               ? 'ตัวอย่างจากแหล่งต้นทาง ไม่ได้แทนความแปรผันทั้งหมดของสัตว์ชนิดนี้'
@@ -55,12 +50,10 @@ function Sources({ specimen, comparison, part }) {
       {part?.navPage && (
         <section>
           <h3>{part.en}</h3>
-          <p>
-            <a href="https://wava-amav.org/wava-documents.html" target="_blank" rel="noopener noreferrer">
-              Nomina Anatomica Veterinaria
-            </a>{' '}
-            6th ed. (2017), Osteologia หน้า {part.navPage} (หน้า {part.pdfPage} ในไฟล์ PDF)
-          </p>
+          <a href="https://wava-amav.org/wava-documents.html" target="_blank" rel="noopener noreferrer">
+            Nomina Anatomica Veterinaria
+          </a>
+          <p>6th ed. (2017), Osteologia หน้า {part.navPage} (หน้า {part.pdfPage} ในไฟล์ PDF)</p>
         </section>
       )}
       <section>
@@ -68,11 +61,9 @@ function Sources({ specimen, comparison, part }) {
         <p>
           คงรูปร่างจากไฟล์ต้นทาง ปรับพิกัดเพื่อแสดงผล ลดรายละเอียดผิว และสร้างภาพตัวอย่างจากโมเดลจริง
           สีและระยะแยกชิ้นใช้ช่วยมอง ไม่ใช่สีเนื้อเยื่อหรือตำแหน่งจริง
-          การตรวจชื่อและที่มาไม่ใช่การรับรองความถูกต้องทางคลินิก{' '}
-          <a href="/atlas/ATTRIBUTION.md" target="_blank" rel="noopener noreferrer">
-            เครดิตและรายละเอียดการดัดแปลง
-          </a>
+          การตรวจชื่อและที่มาไม่ใช่การรับรองความถูกต้องทางคลินิก
         </p>
+        <a href="/atlas/ATTRIBUTION.md" target="_blank" rel="noopener noreferrer">เครดิตและรายละเอียดการดัดแปลง</a>
       </section>
       <section>
         <h3>ตำราอ่านต่อ</h3>
@@ -83,7 +74,7 @@ function Sources({ specimen, comparison, part }) {
               <a href={book.url} target="_blank" rel="noopener noreferrer">
                 {book.title}
               </a>
-              , {book.edition}, {book.locator}
+              {book.edition}, {book.locator}
             </li>
           ))}
         </ul>

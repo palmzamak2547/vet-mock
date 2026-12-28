@@ -89,6 +89,11 @@ export const SITES = {
       { id: 'landing', path: '/', as: 'visitor' },
       ...ROUTES.map(([view, path]) => ({ id: view, path })),
       { id: 'wiki-article', name: 'knowledge', path: '/wiki/com5/rabies' },
+      // public/blog: plain HTML that never loads the app.
+      { id: 'blog', path: '/blog/index.html', still: true },
+      { id: 'blog-review', path: '/blog/spaced-repetition.html', still: true },
+      { id: 'blog-clip', path: '/blog/clip-summary.html', still: true },
+      { id: 'blog-about', path: '/blog/about-vetmock.html', still: true },
     ],
     off: NOT_ROUTED,
   },
