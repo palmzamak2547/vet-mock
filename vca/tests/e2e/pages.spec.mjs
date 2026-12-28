@@ -261,3 +261,14 @@ for (const at of ['swine/694645', 'small-animal/694460']) {
     expect(await under()).toBe(before);
   });
 }
+
+test('the bank read in the dark prints its questions in dark ink, those below the first screen too', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/bank');
+  await expect(page.locator('.bk').nth(5)).toBeAttached();
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; window.dispatchEvent(new Event('beforeprint')); });
+  await page.emulateMedia({ media: 'print', reducedMotion: 'no-preference' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('.topbar')).toBeHidden();
+  await expect.poll(() => page.locator('.bk').evaluateAll((all) => all.filter((el) => getComputedStyle(el).opacity !== '1').length)).toBe(0);
+});

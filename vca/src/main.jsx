@@ -11,9 +11,11 @@ import { App } from './App.jsx';
 import { watchTheme } from './lib/prefs.js';
 import { watchInstall } from './lib/install.js';
 import { initScroll } from './lib/scroll.js';
+import { lightOnPaper } from '@vetmock/lib/family/paper.js';
 
 watchTheme();
 watchInstall();
+lightOnPaper();
 // Back, Forward and a reload put a page back where the reader was (lib/scroll.js). Before the first
 // render, so its listener for history moves comes ahead of the router's own.
 initScroll();

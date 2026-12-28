@@ -131,3 +131,9 @@ a {
 .vm-family-pop .vm-family-line, .rs-l-menu-family .vm-family-line { font-size: 13px; line-height: 1.5; color: var(--rs-ink-soft); }
 .rs-l-menu-family { margin-top: 16px; }
 .rs-l-footer-family, .rs-l-footer-family li { display: contents; }
+
+/* White paper and the light inks (src/lib/family/paper.js). */
+@media print {
+  *, *::before, *::after { transition-property: none !important; }
+  html, body { background: #fff !important; }
+}

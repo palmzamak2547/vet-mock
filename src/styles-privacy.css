@@ -44,3 +44,6 @@
   .vmx-priv-map tbody th svg { display: none; }
   .vmx-priv-map tbody th { padding-left: 12px; }
 }
+
+/* Two headings over buttons, which paper does not have. */
+@media print { .vmx-priv-do { display: none; } }

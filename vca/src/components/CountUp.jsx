@@ -1,5 +1,5 @@
 // A number that counts up the first time it comes into view. Screen readers get the final
-// value at once; "reduce motion" shows it at once too.
+// value at once; "reduce motion" and paper show it at once too.
 
 import { useEffect, useRef, useState } from 'react';
 import { reducedMotion } from '../lib/motion.js';
@@ -26,7 +26,9 @@ export function CountUp({ value, format = num, duration = 1200, className }) {
       if (entry.isIntersecting && !started) { started = true; io.disconnect(); run(); }
     }, { threshold: 0.3 });
     if (ref.current) io.observe(ref.current);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+    const onPaper = () => { started = true; io.disconnect(); cancelAnimationFrame(raf); setShown(value); };
+    window.addEventListener('beforeprint', onPaper);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('beforeprint', onPaper); };
   }, [value, duration]);
   const whole = Number.isInteger(value);
   return (

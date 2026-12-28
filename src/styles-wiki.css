@@ -265,9 +265,7 @@
 
 /* Print. The app hides every button on paper (styles.css), but here buttons
    carry content: the strip's counts and date, the contents heading, the
-   VetWiki crumb. The shelves are controls, not content, and print as blank
-   pages; a dark theme would print grey on white (2.97:1), so the wiki prints
-   in the light inks. */
+   VetWiki crumb. The shelves are controls, not content, and print as blank pages. */
 @media print {
   .vw-home, .vw-actions, .vw-anchor, .vw-share-menu, .vw-library, .vw-view-bar, .vw-search { display: none !important; }
   .vw-strip { break-inside: avoid; }
@@ -276,12 +274,9 @@
   .vw-toc-toggle { display: inline-flex !important; }
   .vw-toc-toggle > span { display: none !important; }
   .vmx-skip-link, .vmx-bottom-nav { display: none !important; }
-  [data-theme='dark'] .vw {
-    --clr-ink: #2b2419; --clr-ink-soft: #5c4f3d; --clr-border: #d8c9a8;
-    --clr-rose: #b05555; --clr-rose-text: #6a2c34; --clr-sage-text: #355a39; --clr-ocean-text: #386278; --clr-gold-text: #76511e;
-    --clr-right-text: #355a39; --clr-part-text: #76511e;
-    --clr-bg: #fff; --clr-surface: #fff; --clr-surface-2: #f6efe4; color: var(--clr-ink);
-  }
+  /* A closed fold says nothing on paper: the numbered list at the end holds every source. */
+  .vw-refs { display: none; }
+  .vw-sources > h2 { break-after: avoid; }
 }
 
 /* ── Index: the view switch ───────────────────────────────────────── */

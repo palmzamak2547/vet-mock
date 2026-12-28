@@ -187,5 +187,6 @@ img, svg, canvas { display: block; }
 
 @media print {
   .ocean, .ocean-still, .no-print { display: none !important; }
-  body { background: #fff; color: #000; }
+  *, *::before, *::after { transition-property: none !important; }
+  html, body { background: #fff !important; color: #000; }
 }
