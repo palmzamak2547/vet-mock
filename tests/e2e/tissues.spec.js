@@ -117,6 +117,28 @@ test('the third shelf: a lesion says whose tissue it is, what its marks mean and
   await expect(page.getByRole('button', { name: 'อ่านในสรุป' })).toHaveCount(0);
 });
 
+test('a heart opened for a paper: its letters are explained one by one, and the paper is one tap away', async ({ page }) => {
+  await page.goto('/app/tissues#real-heart-open');
+  await expect(large(page)).toBeVisible();
+  await expect(room(page).locator('.vmx-pic-facts')).toContainText('สุกร');
+  await expect(room(page).locator('.vmx-pic-legend li b')).toHaveText(['PM', 'MV', 'TCH', 'PAM', 'RV']);
+  const source = room(page).locator('.vmx-pic-source');
+  await expect(source.locator('a').first()).toHaveAttribute('href', 'https://doi.org/10.3389/fvets.2026.1947831');
+  await expect(source).toContainText('CC BY 4.0');
+});
+
+test('the arrows of the room leave a wide picture free, the first and the last animal of a row too', async ({ page }) => {
+  await page.goto('/app/tissues#real-heart');
+  await room(page).locator('.vmx-pic-strip button').nth(1).click();
+  await expect(room(page).locator('.vmx-pic-legend li b')).toHaveText(['LV', 'SG', 'RV']);
+  const picture = await room(page).locator('.vmx-pic-layer').boundingBox();
+  expect(picture.width / picture.height).toBeGreaterThan(2.5);
+  for (const arrow of ['ภาพก่อนหน้า', 'ภาพถัดไป']) {
+    const { y } = await page.getByRole('button', { name: arrow }).boundingBox();
+    expect(Math.round(y), arrow).toBeGreaterThanOrEqual(Math.round(picture.y + picture.height));
+  }
+});
+
 test('the fourth shelf: a real organ says whose it is, how it was prepared and which museum keeps it', async ({ page }) => {
   await page.goto('/app/tissues');
   const shelves = page.getByRole('group', { name: 'เลือกชั้นภาพ' }).getByRole('button');
@@ -136,7 +158,7 @@ test('the fourth shelf: a real organ says whose it is, how it was prepared and w
   await page.getByRole('button', { name: 'หัวใจ', exact: true }).click();
   await page.locator('.vmx-tis-wall button').first().click();
   const small = room(page).locator('.vmx-pic-strip button');
-  await expect(small).toHaveCount(7);
+  await expect(small).toHaveCount(9);
   const rows = await small.evaluateAll((all) => Object.values(all.reduce((by, one) => { const y = Math.round(one.getBoundingClientRect().top); by[y] = (by[y] || 0) + 1; return by; }, {})));
   expect(Math.max(...rows) - Math.min(...rows)).toBeLessThan(2);
 });

@@ -3,7 +3,7 @@
 import { GROUPS, NOT_TOGETHER, TISSUES } from '../data/tissues.js';
 import { MICROBE_GROUPS, MICROBES, MICROBES_APART } from '../data/microbes.js';
 import { LESION_GROUPS, LESIONS, LESIONS_APART, sourceOf as paperOf } from '../data/lesions.js';
-import { MUSEUM, SPECIMEN_GROUPS, SPECIMENS, SPECIMENS_APART } from '../data/specimens.js';
+import { SPECIMEN_GROUPS, SPECIMENS, SPECIMENS_APART, sourceOf as keptBy } from '../data/specimens.js';
 import { slideImageSize } from '../data/slide-image-sizes.generated.js';
 
 // A picture from outside as the room shows it: with its animal and where it comes from.
@@ -15,7 +15,7 @@ export const SHELVES = [
   { id: 'tissues', th: 'เนื้อเยื่อ', en: 'Tissues', groups: GROUPS, rows: TISSUES, cover: ['liver', 'cerebellum', 'thick-skin'], from: SLIDES },
   { id: 'microbes', th: 'เชื้อและปรสิต', en: 'Microbes and parasites', groups: MICROBE_GROUPS, rows: MICROBES, cover: ['trypanosoma', 'aspergillus', 'citrate'], from: SLIDES },
   { id: 'lesions', th: 'พยาธิวิทยา', en: 'Pathology', groups: LESION_GROUPS, rows: sourced(LESIONS, paperOf), cover: ['papilloma', 'tuberculosis', 'toxoplasma-brain'], from: 'ภาพจริงจากงานวิจัยทางสัตวแพทย์', outside: true },
-  { id: 'specimens', th: 'อวัยวะจริง', en: 'Specimens', groups: SPECIMEN_GROUPS, rows: sourced(SPECIMENS, ({ file }) => ({ ...MUSEUM, file })), cover: ['real-heart', 'real-brain-slices', 'real-lungs-cast'], from: 'ชิ้นส่วนจริงจากพิพิธภัณฑ์กายวิภาคสัตว์ FMVZ USP', outside: true },
+  { id: 'specimens', th: 'อวัยวะจริง', en: 'Specimens', groups: SPECIMEN_GROUPS, rows: sourced(SPECIMENS, keptBy), cover: ['real-heart-open', 'real-brain-slices', 'real-lungs-cast'], from: 'ชิ้นส่วนจริงจากพิพิธภัณฑ์กายวิภาคสัตว์ FMVZ USP และงานวิจัย', outside: true },
 ];
 export const ROWS = SHELVES.flatMap((shelf) => shelf.rows);
 const SHELF_OF = new Map(SHELVES.flatMap((shelf) => shelf.rows.map((row) => [row.id, shelf])));

@@ -16,6 +16,8 @@
 //            hard    too little to tell the lesion from this picture alone: left out of the round
 // The source of a picture is found by the number in its name (PAPERS), so the two cannot part.
 
+import { paperOf } from '../lib/paper-source.js';
+
 const DOG = { th: 'สุนัข', en: 'Dog' };
 const CAT = { th: 'แมว', en: 'Cat' };
 const HORSE = { th: 'ม้า', en: 'Horse' };
@@ -62,11 +64,8 @@ export const PAPERS = {
   13877924: { by: 'Köhler et al.', year: 2026, journal: 'NPJ Vaccines', at: '10.1038/s41541-026-01624-4' },
 };
 
-/** The paper a picture comes from, with its figure: "lesions/pmc13263259-2a" is Fig. 2A of paper 13263259. All of them are CC BY 4.0. */
-export function sourceOf({ at }) {
-  const [, paper, fig, panel] = /^lesions\/pmc(\d+)-(\d+)([a-z]?)$/.exec(at);
-  return { ...PAPERS[paper], fig: `Fig. ${fig}${panel.toUpperCase()}`, licence: 'CC BY 4.0' };
-}
+/** The paper a picture comes from, with its figure. */
+export const sourceOf = ({ at }) => paperOf(PAPERS, at);
 
 export const LESION_GROUPS = [
   { id: 'tumour', th: 'เนื้องอก', en: 'Tumours' },
