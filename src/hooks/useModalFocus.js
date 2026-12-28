@@ -74,6 +74,20 @@ export function useModalFocus({ active = true, onClose, initialFocusRef, returnF
 
   useLayoutEffect(() => (active && !ownBack ? openSheet(() => closeRef.current?.()) : undefined), [active, ownBack]);
 
+  // What opened the dialog is read in the commit that shows it. The first key in the dialog clears what the last tap
+  // landed on, and read any later an Escape pressed at once left the focus nowhere. Nothing found then is asked again
+  // once the dialog it took the place of has given its own focus back.
+  const openedBy = useRef(null);
+  const opener = () => {
+    if (openedBy.current) return openedBy.current;
+    const { activeElement } = document;
+    openedBy.current = [returnFocusRef?.current, lastPointerLauncher?.isConnected ? lastPointerLauncher : null, activeElement === document.body ? null : activeElement]
+      .find((el) => el instanceof HTMLElement) || null;
+    lastPointerLauncher = null;
+    return openedBy.current;
+  };
+  useLayoutEffect(() => { if (active) opener(); }, [active]);
+
   // Keys are listened for from the commit that shows the dialog. A passive
   // effect runs after the browser paints, and WebKit delivered an Escape
   // pressed in that gap to a dialog on screen that was not listening yet:
@@ -158,16 +172,7 @@ export function useModalFocus({ active = true, onClose, initialFocusRef, returnF
   useEffect(() => {
     if (!active) return undefined;
 
-    const explicitReturnTarget = returnFocusRef?.current instanceof HTMLElement
-      ? returnFocusRef.current
-      : null;
-    const activeElement = document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
-    const returnTarget = explicitReturnTarget || (lastPointerLauncher?.isConnected
-      ? lastPointerLauncher
-      : activeElement && activeElement !== document.body ? activeElement : null);
-    lastPointerLauncher = null;
+    const returnTarget = opener();
     setSheetOrigin(dialogRef.current, returnTarget);
 
     const focusDialog = () => {
@@ -184,6 +189,7 @@ export function useModalFocus({ active = true, onClose, initialFocusRef, returnF
 
     return () => {
       window.cancelAnimationFrame(frame);
+      openedBy.current = null;
       if (returnTarget?.isConnected) returnTarget.focus({ preventScroll: true });
     };
   }, [active, initialFocusRef, returnFocusRef]);

@@ -812,6 +812,39 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     </>
   );
 
+  // Under every kind of card alike: a covered picture and a gapped sentence had four bare buttons in a row, without
+  // the days each grade means, and no way out of the round.
+  // Every sublabel is computed by the scheduler itself. They used to be
+  // written by hand and had drifted: Again promised "< 1 min" while
+  // hiding the card for a full day, Easy multiplied by a hardcoded 2.5
+  // instead of the card's own ease, and Good showed a range.
+  const grades = (
+    <div className="vmx-sr-grade">
+      <button className="vmx-sr-btn again" onClick={() => handleGrade(0)}>
+        <div className="label">Again</div>
+        <div className="sub">{relearnLeft > 0 ? 'ท้ายรอบนี้' : `${intervalPreviews[0]} วัน`}</div>
+      </button>
+      <button className="vmx-sr-btn hard" onClick={() => handleGrade(1)}>
+        <div className="label">Hard</div>
+        <div className="sub">{intervalPreviews[1]} วัน</div>
+      </button>
+      <button className="vmx-sr-btn good" onClick={() => handleGrade(2)}>
+        <div className="label">Good</div>
+        <div className="sub">{intervalPreviews[2]} วัน</div>
+      </button>
+      <button className="vmx-sr-btn easy" onClick={() => handleGrade(3)}>
+        <div className="label">Easy</div>
+        <div className="sub">{intervalPreviews[3]} วัน</div>
+      </button>
+    </div>
+  );
+  const wayOut = (
+    <div className="vmx-btn-row" style={{ marginTop: 16 }}>
+      <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => setSessionCards(null)}><Way to="back" /> เปลี่ยนการตั้งค่า</button>
+      <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goHome}>หยุดและออก</button>
+    </div>
+  );
+
   // Wave-4 dispatch: Image Occlusion + Cloze cards have rich
   // front/back renderings that don't fit the linear "stem + answer
   // text" layout below. Hand them off to their own components which
@@ -824,14 +857,8 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
         {partialNotice}
         {cardHead}
         <ImageOcclusionCard q={currentQ} showAnswer={showAnswer} onReveal={() => setShowAnswer(true)} />
-        {showAnswer && (
-          <div className="vmx-grade-row">
-            <button className="vmx-btn vmx-btn-rose" onClick={() => handleGrade(0)}>0, Again</button>
-            <button className="vmx-btn vmx-btn-gold" onClick={() => handleGrade(1)}>1, Hard</button>
-            <button className="vmx-btn vmx-btn-sage" onClick={() => handleGrade(2)}>2, Good</button>
-            <button className="vmx-btn vmx-btn-primary" onClick={() => handleGrade(3)}>3, Easy</button>
-          </div>
-        )}
+        {showAnswer && grades}
+        {wayOut}
       </>
     );
   }
@@ -842,14 +869,8 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
         {partialNotice}
         {cardHead}
         <ClozeCard q={currentQ} showAnswer={showAnswer} onReveal={() => setShowAnswer(true)} />
-        {showAnswer && (
-          <div className="vmx-grade-row">
-            <button className="vmx-btn vmx-btn-rose" onClick={() => handleGrade(0)}>0, Again</button>
-            <button className="vmx-btn vmx-btn-gold" onClick={() => handleGrade(1)}>1, Hard</button>
-            <button className="vmx-btn vmx-btn-sage" onClick={() => handleGrade(2)}>2, Good</button>
-            <button className="vmx-btn vmx-btn-primary" onClick={() => handleGrade(3)}>3, Easy</button>
-          </div>
-        )}
+        {showAnswer && grades}
+        {wayOut}
       </>
     );
   }
@@ -944,35 +965,11 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
           </MotionButton>
         </div>
       ) : (
-        // Every sublabel is computed by the scheduler itself. They used to be
-        // written by hand and had drifted: Again promised "< 1 min" while
-        // hiding the card for a full day, Easy multiplied by a hardcoded 2.5
-        // instead of the card's own ease, and Good showed a range.
-        <div className="vmx-sr-grade">
-          <button className="vmx-sr-btn again" onClick={() => handleGrade(0)}>
-            <div className="label">Again</div>
-            <div className="sub">{relearnLeft > 0 ? 'ท้ายรอบนี้' : `${intervalPreviews[0]} วัน`}</div>
-          </button>
-          <button className="vmx-sr-btn hard" onClick={() => handleGrade(1)}>
-            <div className="label">Hard</div>
-            <div className="sub">{intervalPreviews[1]} วัน</div>
-          </button>
-          <button className="vmx-sr-btn good" onClick={() => handleGrade(2)}>
-            <div className="label">Good</div>
-            <div className="sub">{intervalPreviews[2]} วัน</div>
-          </button>
-          <button className="vmx-sr-btn easy" onClick={() => handleGrade(3)}>
-            <div className="label">Easy</div>
-            <div className="sub">{intervalPreviews[3]} วัน</div>
-          </button>
-        </div>
+        grades
       )}
 
       {voice.bar}
-      <div className="vmx-btn-row" style={{ marginTop: 16 }}>
-        <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => setSessionCards(null)}><Way to="back" /> เปลี่ยนการตั้งค่า</button>
-        <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goHome}>หยุดและออก</button>
-      </div>
+      {wayOut}
     </>
   );
 }

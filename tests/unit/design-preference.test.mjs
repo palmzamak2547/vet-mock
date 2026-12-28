@@ -102,9 +102,9 @@ test('the appearance selection follows its rounded card without a pill ring', ()
 });
 
 test('editors and fixed toast ancestors cannot match a blur rule', () => {
-  // Both editors are children of .vmx-modal-overlay. The occlusion toast is
-  // fixed inside its .vmx-modal rather than portaled to the app root.
-  assert.match(read('src/components/ImageOcclusionEditor.jsx'), /className="vmx-modal-overlay vmx-editor-overlay"[\s\S]*?className="vmx-modal"[\s\S]*?\{toast && \([\s\S]*?position: 'fixed'/);
+  // The picture-covering editor is a screen of its own (DrillShell), and its page's toast is laid over the app root.
+  assert.match(read('src/components/ImageOcclusionEditor.jsx'), /<DrillShell/);
+  assert.match(read('src/views/ImageOcclusionView.jsx'), /<OverPage><div className="vmx-occ-toast"/);
   assert.match(read('src/components/ImageAnnotator.jsx'), /className="vmx-modal-overlay vmx-editor-overlay"[\s\S]*?vmx-modal vmx-annot/);
   const editorOverlay = vars(baseSheet, '.vmx-editor-overlay');
   assert.equal(editorOverlay['backdrop-filter'], 'none');

@@ -1,0 +1,125 @@
+/* Pictures whose names are covered (/app/tools/image-occlusion), the same card in the daily review, and the sentence
+   with a gap beside it. */
+
+/* The picture with its boxes, standing still. The picture's own shape decides its width, so a box lies where it was laid. */
+.vmx-occ-pic { --ratio: 1.333; position: relative; display: block; width: min(100%, calc(var(--tall, 60vh) * var(--ratio))); margin-inline: auto; visibility: hidden; }
+.vmx-occ-pic[data-ready] { visibility: visible; }
+.vmx-occ-pic img { display: block; width: 100%; height: auto; border-radius: var(--r-sm); }
+.vmx-occ-box {
+  position: absolute; display: grid; place-items: center; min-width: 0; padding: 0; overflow: hidden; border: 1.5px solid var(--clr-surface); border-radius: 5px;
+  color: var(--clr-sage-on); background: var(--clr-sage); font: 700 var(--text-md)/1 var(--vmx-sans);
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+.vmx-occ-box.is-asked { color: var(--clr-gold-on); background: var(--clr-gold); }
+.vmx-occ-box.is-open { border-color: var(--clr-gold); background: none; }
+.vmx-occ-box.is-open b { opacity: 0; }
+button.vmx-occ-box { cursor: pointer; }
+/* A low box still gives a finger its room. */
+button.vmx-occ-box::after { content: ""; position: absolute; inset: 50% 0 0; height: 44px; margin-top: -22px; }
+button.vmx-occ-box { overflow: visible; }
+
+/* The page */
+.vmx-occ-page { display: flow-root; padding-bottom: var(--space-12); }
+.vmx-occ-page[data-drop] { outline: 2px dashed var(--clr-sage-text); outline-offset: 8px; border-radius: var(--r-md); }
+.vmx-occ-try { --tall: 46vh; margin: 0; padding: var(--space-3) var(--space-3) var(--space-2); border-radius: var(--r-lg); color: var(--clr-surface); background: var(--clr-ink); }
+:root[data-theme="dark"] .vmx-occ-try { color: var(--clr-ink); background: var(--clr-surface); }
+.vmx-occ-try figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-3); min-height: 32px; margin-top: var(--space-2); }
+.vmx-occ-try strong { font-size: var(--text-lg); font-weight: 600; line-height: 1.6; }
+.vmx-occ-try small { font-size: var(--text-sm); opacity: 0.75; }
+.vmx-occ-new { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin: var(--space-4) 0; }
+.vmx-occ-new .vmx-btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 48px; }
+.vmx-occ-new :is(p, small) { margin: 0; color: var(--clr-ink-soft); font-size: var(--text-sm); }
+.vmx-occ-new small { display: none; }
+@media (hover: hover) and (pointer: fine) { .vmx-occ-new small { display: inline; } }
+.vmx-occ-decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(9.4em, 50% - 6px)), 1fr)); gap: var(--space-3); }
+@media (min-width: 760px) { .vmx-occ-decks { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
+.vmx-occ-deck { position: relative; display: grid; min-width: 0; }
+.vmx-occ-play { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0; overflow: hidden; border: 1px solid var(--clr-border); border-radius: var(--r-md); color: var(--clr-ink); background: var(--clr-surface); font: inherit; text-align: start; cursor: pointer; }
+.vmx-occ-play > :not(.vmx-occ-frame) { padding-inline: var(--space-3); font-size: var(--text-sm); line-height: 1.6; }
+.vmx-occ-play > strong { margin-top: var(--space-2); overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.vmx-occ-play > span:last-child { display: flex; align-items: center; min-height: 40px; color: var(--clr-ink-soft); }
+.vmx-occ-frame { --frame: 1.4; display: grid; align-items: center; aspect-ratio: 1.4; padding: 0; overflow: hidden; background: var(--clr-surface-2); }
+.vmx-occ-frame .vmx-occ-pic { width: min(100%, calc(100% * var(--ratio) / var(--frame))); }
+.vmx-occ-frame img { border-radius: 0; }
+.vmx-occ-frame .vmx-occ-box { border-width: 1px; border-radius: 3px; }
+.vmx-occ-frame b { display: none; }
+.vmx-occ-pen { position: absolute; right: 2px; bottom: 0; display: grid; place-items: center; width: var(--touch-min); height: var(--touch-min); padding: 0; border: 0; border-radius: var(--r-pill); color: var(--clr-ink-soft); background: none; cursor: pointer; }
+.vmx-occ-toast {
+  position: fixed; left: 50%; bottom: calc(var(--vmx-bottom-nav-h, 0px) + 24px + env(safe-area-inset-bottom)); z-index: 1500; max-width: min(90%, 420px);
+  padding: 10px var(--space-4); border-radius: var(--r-xl); color: var(--clr-bg); background: var(--clr-ink); font-size: var(--text-sm); line-height: 1.5; transform: translateX(-50%);
+}
+
+/* The whole screen: the picture, and one line per box */
+.vmx-drill-body > .vmx-occ { display: grid; gap: var(--space-3); max-width: 1400px; }
+.vmx-occ-stage-box { --ratio: 1.333; position: sticky; top: 0; z-index: 1; width: 100%; height: 46vh; }
+@supports (aspect-ratio: 1) { .vmx-occ-stage-box { height: auto; max-height: 50vh; max-height: 50dvh; min-height: 160px; aspect-ratio: var(--ratio); } }
+.vmx-occ-stage { position: absolute; inset: 0; overflow: hidden; overflow: clip; border-radius: var(--r-md); outline: 0; background: var(--clr-surface-2); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.vmx-occ-stage[data-draws] { cursor: crosshair; }
+.vmx-occ-stage:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: -4px; }
+.vmx-occ-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.vmx-occ-layer img { display: block; width: 100%; height: 100%; pointer-events: none; }
+.vmx-occ-marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.vmx-occ-marks rect { fill: var(--clr-sage); stroke: var(--clr-surface); stroke-width: 1.5px; transition: fill-opacity var(--dur-slow) var(--ease-out); }
+.vmx-occ-stage[data-draws] .vmx-occ-marks rect { fill-opacity: 0.72; }
+.vmx-occ-marks .is-chosen rect { fill: var(--clr-gold); stroke: var(--clr-ink); }
+.vmx-occ-stage[data-draws] .vmx-occ-marks .is-chosen rect { fill-opacity: 0.45; }
+.vmx-occ-marks .is-open rect { fill-opacity: 0; stroke: var(--clr-gold); }
+.vmx-occ-marks { --room: 16px; --up: 0px; --down: 0px; }
+.vmx-occ-marks text { fill: var(--clr-sage-on); font: 700 16px/1 var(--vmx-sans); font-size: min(calc(16px / var(--film-k, 1)), var(--room, 16px)); text-anchor: middle; dominant-baseline: central; }
+.vmx-occ-marks .is-chosen text { fill: var(--clr-gold-on); }
+.vmx-occ-marks .is-open text { fill-opacity: 0; }
+/* A number stands inside the picture, also beside a box at its very edge. */
+.vmx-occ-tag { --aside: 0px; --edge: calc(13px / var(--film-k, 1)); transform: translateY(calc(max(0px, var(--edge) - var(--up)) - max(0px, var(--edge) - var(--down)))) scale(calc(1 / var(--film-k, 1))) translateX(var(--aside)); }
+.vmx-occ-tag.is-right { --aside: 30px; }
+.vmx-occ-marks .is-chosen .vmx-occ-tag { --aside: -6px; }
+.vmx-occ-marks .is-chosen .vmx-occ-tag.is-right { --aside: 36px; }
+.vmx-occ-stage[data-draws] .vmx-occ-marks .vmx-occ-tag rect { fill-opacity: 1; stroke: none; }
+.vmx-occ-marks .vmx-occ-tag text { font-size: 15px; }
+.vmx-occ-marks circle { r: calc(7px / var(--film-k, 1)); fill: var(--clr-surface); stroke: var(--clr-ink); stroke-width: 2px; }
+.vmx-occ-whole { position: absolute; right: var(--space-2); bottom: var(--space-2); display: grid; place-items: center; width: var(--touch-min); height: var(--touch-min); padding: 0; border: 1px solid var(--clr-border); border-radius: 50%; color: var(--clr-ink); background: var(--clr-surface); cursor: pointer; visibility: hidden; }
+.vmx-occ-stage[data-near] ~ .vmx-occ-whole { visibility: visible; }
+
+.vmx-occ-side { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-3); min-width: 0; }
+.vmx-occ-says { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--touch-min); font-size: var(--text-md); }
+.vmx-occ-says[data-warns] { color: var(--clr-rose-text); font-weight: 600; }
+.vmx-occ-says .vmx-btn, .vmx-occ-tools .vmx-btn, .vmx-occ-edit { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: var(--touch-min); white-space: nowrap; }
+.vmx-occ-save { min-height: var(--touch-min); }
+.vmx-drill-body .vmx-occ-rows { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.vmx-occ-rows > li { display: flex; align-items: center; gap: var(--space-2); }
+.vmx-occ-rows b { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm); color: var(--clr-sage-on); background: var(--clr-sage); font-weight: 700; font-variant-numeric: tabular-nums; }
+.vmx-occ-rows .is-chosen b { color: var(--clr-gold-on); background: var(--clr-gold); }
+.vmx-occ-rows li > span { flex: 1; min-width: 0; }
+.vmx-occ-rows small { display: block; padding: 2px var(--space-3) 0; color: var(--clr-ink-soft); font-size: var(--text-sm); }
+.vmx-occ-rows input, .vmx-occ-name input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 8px var(--space-3); border: 1px solid var(--clr-border); border-radius: var(--r-md); color: var(--clr-ink); background: var(--clr-surface); font: inherit; font-size: 16px; }
+.vmx-occ-rows .is-chosen input { border-color: var(--clr-gold-text); }
+.vmx-occ-rows li > button:last-child:not(:first-child) { display: grid; flex: none; place-items: center; width: var(--touch-min); height: var(--touch-min); padding: 0; border: 0; border-radius: var(--r-pill); color: var(--clr-ink-soft); background: none; cursor: pointer; }
+.vmx-occ-rows.is-play > li > button { display: flex; flex: 1; align-items: center; gap: var(--space-3); min-width: 0; min-height: 48px; padding: 7px var(--space-3) 7px 7px; border: 1px solid var(--clr-border); border-radius: var(--r-md); color: var(--clr-ink); background: var(--clr-surface); font: inherit; font-weight: 600; line-height: 1.5; text-align: start; cursor: pointer; }
+.vmx-occ-rows.is-play span { min-width: 0; overflow-wrap: anywhere; }
+.vmx-occ-rows.is-play i { width: 46%; height: 12px; border-radius: 6px; background: var(--clr-surface-2); }
+.vmx-occ-name { display: grid; gap: var(--space-1); }
+.vmx-occ-name > span { color: var(--clr-ink-soft); font-size: var(--text-sm); }
+.vmx-occ-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); }
+.vmx-occ-drop { color: var(--clr-rose-text); }
+
+/* A wide screen, or a phone on its side: the picture at the left at its full height, the lines beside it. */
+@media (min-width: 760px), (orientation: landscape) and (max-height: 500px) {
+  .vmx-drill-body > .vmx-occ { grid-template-columns: minmax(0, 1fr) minmax(240px, 340px); align-items: start; }
+  .vmx-occ-stage-box { height: calc(100vh - 60px - 2 * var(--space-4) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); height: calc(100dvh - 60px - 2 * var(--space-4) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); max-height: none; aspect-ratio: auto; }
+}
+
+/* A card of the review */
+.vmx-occ-card { --tall: max(150px, min(52vh, 100vh - 240px)); max-width: 760px; margin: 0 auto; text-align: center; }
+.vmx-occ-card p { margin: 0 0 var(--space-2); color: var(--clr-ink-soft); font-size: var(--text-sm); }
+.vmx-occ-card > button { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.vmx-occ-card > :is(button, div) + p { margin-top: var(--space-3); }
+.vmx-occ-card .vmx-occ-answer { display: grid; justify-items: center; padding: 10px var(--space-4); border-radius: var(--r-md); color: var(--clr-ink); background: var(--clr-surface-2); font-size: var(--text-lg); line-height: 1.5; }
+.vmx-occ-answer span { color: var(--clr-ink-soft); font-size: var(--text-sm); }
+.vmx-occ-card.is-lost { color: var(--clr-rose-text); }
+
+/* A sentence with a gap */
+.vmx-flashcard.vmx-cloze { display: grid; align-items: center; min-height: 220px; }
+.vmx-cloze .front { min-width: 0; margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; line-height: 1.9; }
+.vmx-cloze-gap { display: inline-block; width: 4.5em; height: 1.3em; margin: 0 4px; border-radius: 6px; background: var(--clr-gold); vertical-align: -0.25em; }
+.vmx-cloze-said { padding: 2px 8px; border-radius: 6px; color: var(--clr-gold-on); background: var(--clr-gold); font-weight: 700; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+@media (prefers-reduced-motion: reduce) { .vmx-occ-box, .vmx-occ-marks rect { transition-property: none !important; } }
