@@ -412,7 +412,7 @@ export const INSTRUCTOR_DIRECTORY = [
     "nameEn": "Alongkot Boonsoongnern",
     "nameTh": "อลงกต บุญสูงเนิน",
     "aliases": [],
-    "position": "ผู้ช่วยศาสตราจารย​์",
+    "position": "ผู้ช่วยศาสตราจารย์",
     "department": "ภาควิชาเวชศาสตร์และทรัพยากรการผลิตสัตว์",
     "institution": "คณะสัตวแพทยศาสตร์ มหาวิทยาลัยเกษตรศาสตร์",
     "email": "fvetakb@ku.ac.th",

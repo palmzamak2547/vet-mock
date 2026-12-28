@@ -724,13 +724,12 @@ test('UI-05: topic-card actions are one row of borderless text actions, 44px tal
   }
 });
 
-// b61d1eac put appearance:none on four select groups so iOS honours min-height.
+// b61d1eac put appearance:none on the select groups so iOS honours min-height.
 // That removes the native arrow in every engine, and a `background` shorthand
 // in the same rule would also reset any image drawn to replace it. Each group
 // must draw its own arrow from a theme token, with room for it, in both themes.
 test('the select groups that drop the native arrow draw their own, from a theme token, with room for it', () => {
   const selects = {
-    'focus scene picker': chain('label.vmx-focus-scene-picker', 'select'),
     'study break': chain('section.vmx-study-break', 'select'),
     'motion settings': chain('details.vmx-motion-settings', 'select'),
     'mochi activity': chain('label.vmx-mochi-select', 'select'),

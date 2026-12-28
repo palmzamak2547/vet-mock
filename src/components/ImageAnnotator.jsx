@@ -5,15 +5,11 @@
 // Lets users mark up Q images while reviewing — point at a lesion,
 // highlight a structure, scribble a thought. Pure canvas, no library.
 //
-// Tools: pen (3 colors), highlighter, eraser, undo, clear, save PNG.
-// Pointer events so pen + finger + mouse all work; pinch-zoom is
-// disabled inside the canvas only (touch-action: none) so a stroke
-// doesn't accidentally pan the page.
+// Tools: pen, highlighter, eraser, undo, clear, save PNG. Pointer events, so pen, finger and mouse all work. A picture
+// stands whole on its stage; two fingers or the wheel bring a part of it closer, and with pen only on, one finger moves it.
 //
-// Data is intentionally NOT persisted — these are study aids, not
-// notes. Wiping on close keeps localStorage clean and avoids stale
-// drawings across exam reattempts. User can save PNG locally if
-// they want a permanent copy.
+// What is drawn on a sheet or on the blank board stays until the page is left (lib/kept-drawings.js), what is drawn on
+// a question's picture only until the board is closed. Neither is saved: the student can keep a PNG.
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react';
@@ -23,6 +19,8 @@ import { useModalFocus } from '../hooks/useModalFocus.js';
 import { useFullscreen } from '../hooks/useFullscreen.js';
 import NavIcon from './NavIcon.jsx';
 import { createInkEngine } from '../lib/ink/engine.js';
+import { fitView, settleView, zoomAt } from '../lib/film/view.js';
+import { drawingOn, keepDrawing } from '../lib/kept-drawings.js';
 import '../styles-annotator.css';
 import { OverPage } from './OverPage.jsx';
 
@@ -34,13 +32,15 @@ const PEN_COLORS = [
 ];
 const HIGHLIGHTER = '#f1c40f';
 
-export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', templateUrl = null }) {
-  // mode='annotate' → image background (from src prop, e.g. Q image).
-  // mode='sketch'   → blank white pad.
-  // mode='template' → SVG template (from templateUrl) drawn as canvas
-  //                   background; same code path as 'annotate' but the
-  //                   source is a same-origin /templates/*.svg file.
-  const effectiveSrc = mode === 'template' ? templateUrl : src;
+const LONGEST = 1600; // canvas pixels of a picture's longer side
+
+export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', sheet = null }) {
+  // mode='annotate' → a picture (src), such as a question's.
+  // mode='sketch'   → a blank white pad.
+  // mode='template' → a sheet of data/drawing-sheets.generated.js: the same as a picture, with its name, who made it
+  //                   and the page that names its parts.
+  const effectiveSrc = mode === 'template' ? sheet.src : src;
+  const keepAs = { template: sheet?.id, sketch: 'blank' }[mode] || null;
   const wrapRef = useRef(null);
   const baseRef = useRef(null);
   const drawRef = useRef(null);
@@ -60,9 +60,11 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
   const [size, setSize] = useState(3);
   // What was drawn, kept as strokes: undo and redo lay them again, with no picture of the whole board to encode
   // each time the pen lifts. `{ clear: true }` is a step of its own.
-  const [done, setDone] = useState([]);
+  const [done, setDone] = useState(() => (keepAs ? drawingOn(keepAs) : []));
   const [undone, setUndone] = useState([]);
   const [imgReady, setImgReady] = useState(false);
+  const [lost, setLost] = useState(false);
+  const [asked, setAsked] = useState(0);
   // Palm rejection — when ON, only pointerType==='pen' (Apple Pencil /
   // Surface Pen / Android stylus) draws. Touch + mouse are ignored,
   // letting the user rest their palm on the iPad while writing.
@@ -89,6 +91,25 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
   const scaleRef = useRef(1);                      // canvas pixels per CSS pixel of the blank paper
   const strokesRef = useRef([]);
   strokesRef.current = done;
+  useEffect(() => { if (keepAs) keepDrawing(keepAs, done); }, [keepAs, done]);
+  // Where a picture stands on its stage: `k` canvas-to-screen scale, `x` and `y` its top left corner.
+  const layerRef = useRef(null), viewRef = useRef(null), pinchRef = useRef(null);
+  const [near, setNear] = useState(false);
+  const roomOf = () => ({ width: wrapRef.current.clientWidth, height: wrapRef.current.clientHeight });
+  const stand = (view) => {
+    viewRef.current = view;
+    layerRef.current.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.k})`;
+    setNear(view.k > fitView(roomOf(), baseRef.current).k * 1.01);
+  };
+  const closer = (factor, at) => stand(zoomAt(viewRef.current, factor, at, roomOf(), baseRef.current));
+  const onStage = ({ clientX, clientY }) => { const box = wrapRef.current.getBoundingClientRect(); return { x: clientX - box.left - wrapRef.current.clientLeft, y: clientY - box.top - wrapRef.current.clientTop }; };
+  const middle = ([a, b]) => ({ ...onStage({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 }), apart: Math.hypot(a.x - b.x, a.y - b.y) || 1 });
+  // The engine moves a picture under one finger as it would scroll a page (pen only).
+  const movable = useRef(null);
+  if (!movable.current) {
+    const move = (to) => stand(settleView({ ...viewRef.current, ...to }, roomOf(), baseRef.current));
+    movable.current = { get scrollLeft() { return -viewRef.current.x; }, set scrollLeft(x) { move({ x: -x }); }, get scrollTop() { return -viewRef.current.y; }, set scrollTop(y) { move({ y: -y }); } };
+  }
 
   // Load image + size canvas to image's natural dimensions (clamped to
   // a reasonable max so giant radiographs don't blow up the modal).
@@ -125,38 +146,40 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
       watch.observe(stage);
       return () => watch.disconnect();
     }
+    let watch = null;
     const img = new Image();
     img.crossOrigin = 'anonymous'; // best effort — works for same-origin/Supabase
     img.onload = () => {
-      // SVG templates declare 800×1000 in their viewBox; rasterise at
-      // that size (or scale down if needed). For uploaded images we
-      // clamp to 900 px on the long edge so the modal doesn't blow up.
-      const max = mode === 'template' ? 1000 : 900;
-      const naturalW = img.naturalWidth || 800;
-      const naturalH = img.naturalHeight || 1000;
-      const scale = Math.min(1, max / Math.max(naturalW, naturalH));
-      const cw = Math.round(naturalW * scale);
-      const ch = Math.round(naturalH * scale);
+      const naturalW = img.naturalWidth || 800, naturalH = img.naturalHeight || 1000;
+      const scale = Math.min(1, LONGEST / Math.max(naturalW, naturalH));
       const base = baseRef.current, draw = drawRef.current;
       if (!base || !draw) return;
-      base.width = cw; base.height = ch;
-      draw.width = cw; draw.height = ch;
+      for (const canvas of [base, draw]) { canvas.width = Math.round(naturalW * scale); canvas.height = Math.round(naturalH * scale); }
       const bctx = base.getContext('2d');
-      // Template SVGs already declare a white background, but paint
-      // white first as a safety net (the SVG could be partially
-      // transparent if a future template forgets the bg rect).
-      if (mode === 'template') {
-        bctx.fillStyle = '#ffffff';
-        bctx.fillRect(0, 0, cw, ch);
-      }
-      bctx.drawImage(img, 0, 0, cw, ch);
+      // White first: a picture may be partly transparent.
+      bctx.fillStyle = '#ffffff';
+      bctx.fillRect(0, 0, base.width, base.height);
+      bctx.drawImage(img, 0, 0, base.width, base.height);
+      const whole = fitView(roomOf(), base);
+      // A pen of size 3 is 3 px on the screen, however many pixels the picture has.
+      scaleRef.current = 1 / whole.k;
+      stand(whole);
+      repaint(strokesRef.current);
       setImgReady(true);
+      let room = roomOf();
+      watch = new ResizeObserver(() => {
+        const before = fitView(room, base).k, now = roomOf();
+        if (now.width === room.width && now.height === room.height) return;
+        room = now;
+        stand(settleView({ ...viewRef.current, k: viewRef.current.k / before * fitView(now, base).k }, now, base));
+      });
+      watch.observe(wrapRef.current);
     };
-    img.onerror = () => setImgReady(true); // still allow drawing on blank canvas
+    img.onerror = () => setLost(true);
     img.src = effectiveSrc;
-    return undefined;
+    return () => { img.onload = null; watch?.disconnect(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [effectiveSrc, mode]);
+  }, [effectiveSrc, mode, asked]);
 
   function repaint(strokes) {
     const c = drawRef.current;
@@ -238,7 +261,7 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
   function flashPalm(e) {
     const c = drawRef.current;
     if (!c) return;
-    const rect = c.getBoundingClientRect();
+    const rect = (wrapRef.current || c).getBoundingClientRect();
     setPalmFlash({ x: e.clientX - rect.left, y: e.clientY - rect.top, t: Date.now() });
     setTimeout(() => setPalmFlash((f) => (f && Date.now() - f.t >= 1400 ? null : f)), 1500);
   }
@@ -298,14 +321,23 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
   }
 
   // What this surface asks of the engine: every pointer draws (with pen only
-  // on, only the stylus), no pinch, no double tap, one sample per event and
+  // on, only the stylus), two fingers move a picture and bring it closer (the
+  // blank pad has nothing to move), no double tap, one sample per event and
   // no duplicate drop, as this markup always drew.
   engine.setHost({
     penOnly: palmReject,
-    pinch: false,
+    pinch: !blank && imgReady,
+    pinchDown: (two) => { pinchRef.current = middle(two); },
+    pinchMove: (two) => {
+      const from = pinchRef.current, to = middle(two);
+      stand(zoomAt({ ...viewRef.current, x: viewRef.current.x + to.x - from.x, y: viewRef.current.y + to.y - from.y }, to.apart / from.apart, to, roomOf(), baseRef.current));
+      pinchRef.current = to;
+    },
+    discardLive: () => repaint(strokesRef.current),
+    scroller: () => (blank || !imgReady ? null : movable.current),
     tool,
     size,
-    beforeDown: () => !!drawRef.current,
+    beforeDown: () => !!drawRef.current && (blank || imgReady),
     onTouchIgnored: flashPalm,
     toStored: (e) => canvasPoint(e),
     samples: (e) => [e],
@@ -324,12 +356,31 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
     },
   });
 
+  // The wheel brings the picture closer. The listener is not passive: the page must not scroll with it.
+  useEffect(() => {
+    const stage = wrapRef.current;
+    if (blank || !imgReady || !stage) return undefined;
+    const turn = (event) => { event.preventDefault(); closer(Math.exp(-event.deltaY / 400), onStage(event)); };
+    stage.addEventListener('wheel', turn, { passive: false });
+    return () => stage.removeEventListener('wheel', turn);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blank, imgReady]);
+
   function downloadPNG() {
     const base = baseRef.current, draw = drawRef.current;
     if (!base || !draw) return;
     const out = document.createElement('canvas');
-    out.width = base.width; out.height = base.height;
+    // Who made the picture goes with it, under it.
+    const line = sheet?.by ? Math.round(base.width / 36) : 0;
+    out.width = base.width; out.height = base.height + line * 2;
     const ctx = out.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, out.width, out.height);
+    if (line) {
+      ctx.fillStyle = '#5c4f3d';
+      ctx.font = `${line}px Sarabun, sans-serif`;
+      ctx.fillText(`${sheet.by}, ${sheet.licence}`, line, base.height + line * 1.3, out.width - line * 2);
+    }
     try {
       ctx.drawImage(base, 0, 0);
       ctx.drawImage(draw, 0, 0);
@@ -376,15 +427,14 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
         ref={dialogRef}
         className={`vmx-modal vmx-annot vmx-fs-target${fullscreen.on ? ' is-fullscreen' : ''}`}
         onClick={(e) => e.stopPropagation()}
-        style={fullscreen.on ? undefined : { maxWidth: 960, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
         role="dialog"
         aria-modal="true"
-        aria-label={alt || 'Image annotator'}
+        aria-label={sheet?.th || alt || 'วาดทับภาพ'}
         tabIndex={-1}
         data-vmx-modal="true"
       >
         <div className="vmx-annot-head">
-          <h2>{mode === 'sketch' ? 'วาดสรุปหรือแผนภาพ' : mode === 'template' ? 'วาดบนแม่แบบ' : 'วาดทับภาพ'}</h2>
+          <h2>{mode === 'sketch' ? 'วาดสรุปหรือแผนภาพ' : sheet?.th || 'วาดทับภาพ'}</h2>
           <button type="button" className="vmx-annot-tool" onClick={fullscreen.toggle} aria-pressed={fullscreen.on}
             aria-label={fullscreen.on ? 'ออกจากเต็มจอ' : 'เต็มจอ'} title={fullscreen.on ? 'ออกจากเต็มจอ' : 'เต็มจอ'}>
             <NavIcon name={fullscreen.on ? 'fullscreen-exit' : 'fullscreen'} size={20} />
@@ -403,87 +453,82 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', t
             </button>
           ))}
           <span className="vmx-annot-sep" aria-hidden="true" />
-          {tool === 'pen' && PEN_COLORS.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setColor(c.id)}
-              title={c.name}
-              aria-label={`สี ${c.name}`}
-              aria-pressed={color === c.id}
-              style={{
-                width: 44, height: 44, padding: 10, boxSizing: 'border-box', borderRadius: '50%', backgroundClip: 'content-box',
-                border: color === c.id ? '2px solid var(--clr-ink)' : '2px solid transparent',
-                background: c.rgb, cursor: 'pointer',
-              }}
-            />
-          ))}
-          <span className="vmx-annot-sep" aria-hidden="true" />
-          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, minHeight: 44 }}>
-            ขนาด
-            <input type="range" min="1" max="10" value={size} onChange={(e) => setSize(parseInt(e.target.value, 10))} aria-label="ขนาดปากกา" style={{ width: 80 }} />
-          </label>
-          <span className="vmx-annot-sep" aria-hidden="true" />
           <button type="button" className="vmx-annot-tool" onClick={undo} disabled={!done.length} aria-label="ย้อนเส้นล่าสุด" title="ย้อนเส้นล่าสุด">
             <NavIcon name="undo" size={20} />
           </button>
           <button type="button" className="vmx-annot-tool" onClick={redo} disabled={!undone.length} aria-label="วาดเส้นที่ย้อนกลับมา" title="วาดเส้นที่ย้อนกลับมา">
             <NavIcon name="redo" size={20} />
           </button>
-          <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={clearAll}>ล้าง</button>
-          <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={downloadPNG}>บันทึกเป็นรูป</button>
-          <span className="vmx-annot-sep" aria-hidden="true" />
-          <button
-            type="button"
-            className={`vmx-chip ${palmReject ? 'active' : ''}`}
-            onClick={() => setPalmReject((v) => !v)}
-            aria-pressed={palmReject}
-            title={palmReject ? 'รับเฉพาะปากกา นิ้วใช้เลื่อนหน้า' : 'รับทั้งนิ้วและปากกา'}
-          >
-            รับเฉพาะปากกา
+          <button type="button" className="vmx-annot-tool has-word" onClick={clearAll} title="ล้าง"><NavIcon name="trash" size={20} /><span>ล้าง</span></button>
+          <button type="button" className="vmx-annot-tool has-word" onClick={downloadPNG} title="บันทึกเป็นรูป"><NavIcon name="save" size={20} /><span>บันทึกเป็นรูป</span></button>
+          <span className="vmx-annot-row" aria-hidden="true" />
+          {PEN_COLORS.map((c) => (
+            <button key={c.id} type="button" className="vmx-annot-ink" onClick={() => { setColor(c.id); setTool('pen'); }}
+              title={c.name} aria-label={`สี ${c.name}`} aria-pressed={tool === 'pen' && color === c.id} style={{ '--ink': c.rgb }} />
+          ))}
+          <label className="vmx-annot-size">
+            <input type="range" min="1" max="10" value={size} onChange={(e) => setSize(parseInt(e.target.value, 10))} aria-label="ขนาดปากกา" />
+          </label>
+          <button type="button" className="vmx-annot-tool has-word" onClick={() => setPalmReject((v) => !v)} aria-pressed={palmReject}
+            title={palmReject ? 'รับเฉพาะปากกา นิ้วใช้เลื่อนภาพ' : 'รับทั้งนิ้วและปากกา'}>
+            <NavIcon name="hand-off" size={20} /><span>รับเฉพาะปากกา</span>
           </button>
         </div>
 
-        {/* Canvas stack — base image + draw overlay */}
-        <div ref={wrapRef} className={`vmx-annot-stage${blank ? ' is-paper' : ''}`} style={{ flex: blank ? '1 1 560px' : 1, minHeight: 0, overflow: 'auto', background: blank ? 'white' : '#000', borderRadius: fullscreen.on ? 0 : 8, border: fullscreen.on ? 0 : '1px solid var(--clr-border)' }}>
-          {!imgReady && <div className="vmx-empty" style={{ color: '#ccc' }}>กำลังโหลดภาพ…</div>}
-          <div style={{ position: 'relative', display: blank ? 'block' : 'inline-block', maxWidth: '100%', lineHeight: 0 }}>
-            <canvas ref={baseRef} style={{ display: 'block', ...(paper || { maxWidth: '100%', height: 'auto' }), touchAction: palmReject ? 'pan-y' : 'none' }} />
+        {/* The picture and, over it, what is drawn: a picture stands where `stand` puts it, the blank pad fills its stage. */}
+        <div ref={wrapRef} className={`vmx-annot-stage${blank ? ' is-paper' : ''}${sheet ? ' is-sheet' : ''}`}>
+          {!blank && !imgReady && (lost ? (
+            <p className="vmx-annot-wait" role="status">
+              <span>ภาพนี้ยังไม่มา</span>
+              <button type="button" className="vmx-btn vmx-btn-ghost" onClick={() => { setLost(false); setAsked((n) => n + 1); }}>ลองใหม่</button>
+            </p>
+          ) : <p className="vmx-annot-wait" role="status">กำลังโหลดภาพ…</p>)}
+          <div ref={layerRef} className="vmx-annot-layer" hidden={!blank && !imgReady}>
+            <canvas ref={baseRef} style={paper || undefined} />
+            {/* The picture as a picture: made small, a canvas loses its fine lines. The canvas under it is what is saved. */}
+            {imgReady && !blank && <img src={effectiveSrc} crossOrigin="anonymous" alt="" draggable="false" />}
             <canvas
               ref={drawRef}
+              style={paper || undefined}
               onPointerDown={engine.onPointerDown}
               onPointerMove={engine.onPointerMove}
               onPointerUp={engine.onPointerUp}
               onPointerCancel={engine.onPointerUp}
               onPointerLeave={engine.onPointerUp}
-              // When palm rejection is on we want finger scrolls to
-              // pan the viewport (so users can still scroll a tall
-              // image), but the pen still draws because
-              // pointer-cancel-on-scroll never fires for stylus.
-              style={{ position: 'absolute', top: 0, left: 0, ...(paper || { maxWidth: '100%', height: 'auto' }), touchAction: palmReject ? 'pan-y' : 'none', cursor: tool === 'eraser' ? 'crosshair' : 'crosshair' }}
             />
-            {palmFlash && (
-              <div
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  left: Math.max(8, palmFlash.x - 110),
-                  top: Math.max(8, palmFlash.y - 36),
-                  background: 'rgba(20, 20, 20, 0.92)',
-                  color: '#fff',
-                  fontSize: 14,
-                  padding: '6px 10px',
-                  borderRadius: 6,
-                  pointerEvents: 'none',
-                  whiteSpace: 'nowrap',
-                  boxShadow: '0 2px 6px rgba(0,0,0,0.4)',
-                }}
-              >
-                ไม่นับนิ้วและฝ่ามือ เขียนด้วยปากกา
-              </div>
-            )}
           </div>
+          {palmFlash && (
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                left: Math.max(8, palmFlash.x - 110),
+                top: Math.max(8, palmFlash.y - 36),
+                background: 'rgba(20, 20, 20, 0.92)',
+                color: '#fff',
+                fontSize: 14,
+                padding: '6px 10px',
+                borderRadius: 6,
+                pointerEvents: 'none',
+                whiteSpace: 'nowrap',
+                boxShadow: '0 2px 6px rgba(0,0,0,0.4)',
+              }}
+            >
+              ไม่นับนิ้วและฝ่ามือ เขียนด้วยปากกา
+            </div>
+          )}
+          {near && (
+            <button type="button" className="vmx-annot-whole" onClick={() => stand(fitView(roomOf(), baseRef.current))} aria-label="ดูทั้งภาพ" title="ดูทั้งภาพ">
+              <NavIcon name="fullscreen-exit" size={22} />
+            </button>
+          )}
         </div>
+        {sheet?.by && (
+          <p className="vmx-annot-from">
+            <a href={sheet.names} target="_blank" rel="noopener">{sheet.names.startsWith('/app/atlas') ? 'ดูชื่อใน Atlas' : 'ดูชื่อในคลังภาพ'} <NavIcon name="external" size={16} /></a>
+            <span lang="en">{sheet.by}, {sheet.licence}</span>
+          </p>
+        )}
 
       </div>
     </div>

@@ -4,6 +4,8 @@ import CloseButton from './CloseButton.jsx';
 import NavIcon from './NavIcon.jsx';
 import '../styles-instructor.css';
 import { OverPage } from './OverPage.jsx';
+import { useShownLang } from '../lib/ui-lang.js';
+import { rankInEnglish } from '../lib/academic-rank.js';
 
 const STATUS_LABELS = {
   faculty: 'บุคลากรในรายชื่อหน่วยงานปัจจุบัน',
@@ -44,6 +46,7 @@ function formatVerifiedDate(value) {
 
 export default function InstructorModal({ instructor, onClose }) {
   const dialogRef = useModalFocus({ active: Boolean(instructor), onClose });
+  const lang = useShownLang();
 
   if (!instructor) return null;
 
@@ -78,8 +81,8 @@ export default function InstructorModal({ instructor, onClose }) {
         </div>
 
         <div className="vmx-modal-body">
-          <div className="vmx-person-post" translate="no">
-            <strong>{position}</strong>
+          <div className="vmx-person-post">
+            <strong translate="no">{(lang === 'en' && rankInEnglish(position)) || position}</strong>
             <div>{department}</div>
             <div>{institution}</div>
           </div>
