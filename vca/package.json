@@ -38,7 +38,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@vitejs/plugin-react": "4.7.0",
     "esbuild": "^0.28.2",
     "sharp": "^0.35.6",
