@@ -65,6 +65,21 @@ test('the index keeps its list when the file of its shelves does not come', asyn
   await expect(page.locator('.vw-shelf').first()).toBeVisible();
 });
 
+test('the numbers under a source are a finger wide and lie over nothing else', async ({ page }) => {
+  await page.goto('/wiki/aquatic-clinic/aqua-intro-thailand');
+  await page.locator('.vw-src-meta a').first().waitFor({ state: 'attached' });
+  const wrong = await page.evaluate(() => [...document.querySelectorAll('.vw-sources li')].flatMap((row) => {
+    const numbers = [...row.querySelectorAll('.vw-src-meta a')].map((a) => [a.textContent, a.getBoundingClientRect()]);
+    const words = [...row.querySelectorAll('.vw-src-cite, .vw-work-rest')].flatMap((p) => { const r = document.createRange(); r.selectNodeContents(p); return [...r.getClientRects()]; });
+    const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+    return numbers.flatMap(([n, box], i) => [
+      box.width < 44 || box.height < 44 ? `${row.id} ${n}: small` : [], words.some((w) => over(w, box)) ? `${row.id} ${n}: over the words` : [],
+      numbers.slice(i + 1).some(([, other]) => over(other, box)) ? `${row.id} ${n}: over another number` : [],
+    ].flat());
+  }));
+  expect(wrong).toEqual([]);
+});
+
 test('a source that disagrees with the lecture stands beside it, with no edge on one side', async ({ page }) => {
   await page.goto('/wiki/com5/rabies');
   const box = page.locator('.vmx-conflict').first();

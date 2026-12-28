@@ -71,7 +71,7 @@
   scroll-margin: 70px 0 calc(var(--vmx-bottom-nav-h, 0px) + 68px);
 }
 .vw-ev-drawer > .vmx-x { float: right; margin: -8px -10px 0 8px; }
-.vw-work-of { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-family: var(--vw-label); font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
+.vw-work-of { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-family: var(--vw-label); font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
 .vw-work-rest { margin: 4px 0 0; font-family: var(--vw-label); font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; color: var(--clr-ink-soft); }
 .vw-ev-steps { margin-right: 6px; vertical-align: -1px; }
 .vw-ev-sub { margin: 12px 0 4px; font-family: var(--vw-label); font-size: 14px; font-weight: 600; color: var(--clr-ink-soft); }
@@ -145,13 +145,14 @@
 .vw-src-n { font-family: 'Fraunces', serif; font-size: 17px; font-weight: 500; line-height: 24px; color: var(--clr-ink-soft); font-variant-numeric: lining-nums tabular-nums; }
 .vw-src-cite { margin: 0; font-family: var(--vw-body); font-size: 16px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
 /* The title is the link to the source: a whole 44 px row to tap, not a 19 px line of text. */
-.vw-src-cite a { display: block; min-height: 44px; padding-block: 10px; margin-block: -10px; color: var(--clr-ocean-text); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.vw-src-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0 0; font-family: var(--vw-label); font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
+.vw-src-cite a { display: block; min-height: 44px; padding-block: 8px 6px; margin-block: -8px -2px; color: var(--clr-ocean-text); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.vw-src-meta { display: flex; flex-wrap: wrap; gap: 22px 14px; margin: 4px 0 0; font-family: var(--vw-label); font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
+/* A finger's 44 px reach down from each number: above it stand the words of the source. */
 .vw-src-meta a {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: -11px -6px;
+  display: inline-flex; align-items: flex-start; justify-content: center; min-width: 44px; min-height: 44px; margin: 0 -6px -22px;
   color: var(--clr-ocean-text); font-variant-numeric: lining-nums tabular-nums;
 }
-.vw-src-meta a:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: -6px; border-radius: 8px; }
+.vw-src-meta a:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: -2px; border-radius: 8px; }
 
 /* Entrances: the drawer and the sheet on the springs of Appendix B (the card
    spring, response 0.35 s, zeta 0.82: 480 ms; the pull-out, 0.45 s, zeta 1.0:

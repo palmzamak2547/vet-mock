@@ -171,9 +171,7 @@
 .vw .vmx-btn-sm { font-size: 14px !important; }
 /* The reading tools as one quiet row, not a box above the article. */
 .vw .vmx-reading-tools { padding: 0; margin-bottom: 22px; border: 0; background: none; }
-.vw .vmx-reading-tools label, .vw .vmx-reading-pointer-picker summary, .vw .vmx-reading-effect-hint { font-size: 14px; }
-/* In focus mode the row sticks over the text, so it takes the page back. */
-.vw .vmx-reading-effects.is-focused .vmx-reading-tools { padding: 8px 0; background: var(--clr-bg); border-bottom: 1px solid var(--clr-border); }
+.vw .vmx-read-tool { flex: 0 0 auto; flex-direction: row; gap: 8px; min-height: 44px; padding: 0 12px; }
 .vw-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 28px; }
 .vw-share { position: relative; }
 /* Hung from the right edge of แชร์ (the last of the three actions): from the
@@ -215,8 +213,6 @@
 /* ── Article: sections ───────────────────────────────────────── */
 .vw-sections { display: flex; flex-direction: column; gap: 44px; }
 .vw-section { scroll-margin-top: 70px; }
-/* In focus mode the reading tools stick over the text (to 123 px on a phone). */
-.vw .vmx-reading-effects.is-focused .vw-section { scroll-margin-top: 140px; }
 /* The heading keeps 60% of the row; a badge wraps under it rather than
    squeezing it to 85 px and five lines on a 320 px phone. */
 .vw-h2row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--clr-border); }
@@ -248,8 +244,8 @@
 .vw-source { margin-top: 6px; font-family: var(--vw-label); font-size: 14px; line-height: 1.55; color: var(--clr-ink-soft); }
 /* A section's sources, checks and report control, one folded row (5.226). */
 .vw-refs { margin-top: 8px; }
-.vw-refs > summary, .vw .vmx-reading-pointer-picker > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); list-style: none; }
-.vw-refs > summary::-webkit-details-marker, .vw .vmx-reading-pointer-picker > summary::-webkit-details-marker { display: none; }
+.vw-refs > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); list-style: none; }
+.vw-refs > summary::-webkit-details-marker { display: none; }
 .vw-refs > summary:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; border-radius: 4px; }
 .vw-refs .vw-source { margin-top: 0; }
 

@@ -37,13 +37,36 @@ async function expectMochi(page) {
 
 for (const [what, pattern] of [['script', SCRIPT], ['stylesheet', STYLES]]) {
   test(`a page whose ${what} was lost opens by itself once the connection is back`, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
     const lost = await open(page, '/app/mochi', pattern);
     await expect(card(page)).toBeVisible();
+    const before = lost.asked;
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    // A lost script is asked for, and then whether its address answers; a stylesheet has no such second question.
+    await expect.poll(() => lost.asked, 'a try while it is still lost').toBeGreaterThanOrEqual(before + (what === 'script' ? 2 : 1));
     lost.on = false;
     await page.evaluate(() => window.dispatchEvent(new Event('online')));
     await expectMochi(page);
+    expect(errors, 'no error of its own on the way').toEqual([]);
   });
 }
+
+// Safari keeps a file that the page borrows from another failed for the life of the document: nothing asked for again
+// brought the page back there, and an iPhone showed the card until "ลองอีกครั้ง" (28 Dec 2026).
+test('a page whose borrowed file was lost opens by itself once the connection is back', async ({ page }) => {
+  let gone = true;
+  const lose = (route) => (gone ? route.abort('connectionreset') : route.continue());
+  await page.route(/\/assets\/HomeTile-[^/]+\.js/, lose);
+  // The page's own file came just before the signal went; since then its address does not answer either.
+  await page.route(/\/assets\/HomeView-[^/]+\.js/, (route) => (route.request().method() === 'HEAD' ? lose(route) : route.continue()));
+  await open(page, '/app', /nothing-else-is-lost/);
+  await expect(card(page)).toBeVisible();
+  gone = false;
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(page.locator('.vmx-subject-card').first()).toBeVisible();
+  await expect(card(page)).toHaveCount(0);
+});
 
 test('a stylesheet lost once is asked for again before anything is said', async ({ page }) => {
   await page.addInitScript(() => {

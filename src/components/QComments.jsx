@@ -208,7 +208,7 @@ export default function QComments({ qSubject, qId, user, setView }) {
                       title="ลบ"
                       aria-label="ลบความคิดเห็น"
                       className="vmx-icon-close"
-                      style={{ marginLeft: 'auto', background: 'transparent', border: 'none', color: 'var(--clr-ink-soft)', cursor: 'pointer', fontSize: 12 }}
+                      style={{ marginLeft: 'auto' }}
                     ><NavIcon name="trash" size={16} /></button>
                   )}
                 </div>

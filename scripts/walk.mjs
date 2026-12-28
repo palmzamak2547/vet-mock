@@ -156,13 +156,17 @@ export async function walk({ site = 'vetmock', size = 'phone-wide', engine = 'ch
     };
 
     const read = async () => {
+      // Some rows lead to a sister site, which this machine does not serve: what stands there is nobody's page.
+      if (!page.url().startsWith(base)) { await open(); return; }
       let s = await page.evaluate(state).catch(() => null);
       if (!s) return;
       const odd = (x) => x.text.trim().length < 15 || x.locked || x.over > 1 || brokenWords(x.text);
       // Between two screens a page is all of these for a moment, so it is asked again.
       if (odd(s)) { await page.waitForTimeout(s.text.trim().length < 15 ? 6000 : 1500); s = await page.evaluate(state).catch(() => null) || s; }
       const blank = s.text.trim().length < 15;
-      const crash = CRASH.exec(s.text);
+      let crash = CRASH.exec(s.text);
+      // A page whose scripts were lost asks for them again when the signal is back; it has a moment for that.
+      if (crash && LOST.test(crash[0]) && !offline && !loss) { await page.waitForTimeout(6000); s = await page.evaluate(state).catch(() => null) || s; crash = CRASH.exec(s.text); }
       if (blank) await broke('blank');
       if (crash && !(LOST.test(crash[0]) && (offline || loss))) await broke(`an error card: ${s.text.slice(crash.index, crash.index + 120).replace(/\s+/g, ' ')}`);
       if (brokenWords(s.text)) await broke(`says "${brokenWords(s.text)}"`);

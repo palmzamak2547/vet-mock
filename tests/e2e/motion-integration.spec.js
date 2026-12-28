@@ -42,27 +42,9 @@ test('the Glass tab marker follows the active tab through motion and reduced mot
   await expect.poll(async () => Math.abs(await center(marker) - await center(active))).toBeLessThan(1);
 });
 
-// The pointer picker moved behind a disclosure in 5.87.0: ten decorative
-// options used to sit between the reader and the article, which the
-// 2026-09-12 audit called out. A collapsed <details> takes its contents out of
-// the accessibility tree, so the control has to be opened before it can be
-// queried by role or driven - the assertions below are unchanged, they just
-// reach the control where it now lives. It closes again on navigation, so this
-// is called after each goto/reload.
+// The pointer picker is a tool of the row over the text: an icon and its word, with the platform's own list over them.
 async function openPointerPicker(page) {
-  const picker = page.locator('.vmx-reading-pointer-picker');
-  await picker.waitFor({ state: 'attached', timeout: 25_000 });
-  // "ย่อหน้าถัดไป" glides the page to its paragraph. A press on something that is still moving can begin on the
-  // summary and end beside it, and the picker then stays shut: wait until the page has stood still for 200 ms.
-  await page.waitForFunction(() => {
-    const now = performance.now();
-    if (window.__lastY !== window.scrollY) { window.__lastY = window.scrollY; window.__stillSince = now; }
-    return now - window.__stillSince > 200;
-  });
-  if (!(await picker.evaluate((el) => el.open))) {
-    await picker.locator('summary').click();
-  }
-  await expect(page.getByRole('combobox', { name: 'ตัวชี้ขณะอ่าน', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'ตัวชี้ขณะอ่าน', exact: true })).toBeVisible({ timeout: 25_000 });
 }
 
 test('reading light starts automatically for a mouse and remembers an explicit opt-out', async ({ page }) => {

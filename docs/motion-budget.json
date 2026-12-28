@@ -46,9 +46,9 @@
     "src/styles-motion-kit.css": {
       "layout-transition": 1,
       "paint-keyframes": 1,
-      "no-reduced-rule": 9,
-      "infinite-loop": 11,
-      "easing-literal": 20
+      "no-reduced-rule": 8,
+      "infinite-loop": 10,
+      "easing-literal": 11
     },
     "src/styles-wrap.css": {
       "infinite-loop": 1,
@@ -60,7 +60,7 @@
       "no-reduced-rule": 8,
       "blanket-reduced": 2,
       "infinite-loop": 8,
-      "easing-literal": 104
+      "easing-literal": 102
     },
     "src/views/AccountSettingsView.jsx": {
       "layout-transition": 1,
@@ -78,10 +78,6 @@
     },
     "src/views/ImageOcclusionView.jsx": {
       "easing-literal": 2
-    },
-    "src/views/NotesView.jsx": {
-      "layout-transition": 1,
-      "easing-literal": 1
     },
     "src/views/PdfAnnotateView.jsx": {
       "layout-transition": 1,

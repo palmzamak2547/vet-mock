@@ -2,16 +2,8 @@ import { test, expect } from './fixtures.js';
 
 test.use({ reducedMotion: 'reduce' });
 
-// Up to 880px the notes page switches subjects with a native picker (the
-// sidebar and its subject chips are hidden there since 2026-10-12); wider,
-// with the sidebar chip. Either way it is the same switchSubject call.
-async function switchNotesSubject(page, chipName, optionLabel) {
-  if ((page.viewportSize()?.width ?? 1280) <= 880) {
-    await page.getByRole('combobox', { name: 'วิชา', exact: true }).selectOption({ label: optionLabel });
-  } else {
-    await page.getByRole('button', { name: chipName, exact: true }).click();
-  }
-}
+/** The course on the notes page: the same picker above the text and, from 881 px, beside it. */
+const notesSubject = (page) => page.getByRole('combobox', { name: 'วิชา', exact: true }).filter({ visible: true });
 
 // The list keeps one course open; the milk course is opened by hand, as a student does.
 async function openMilk(page) {
@@ -75,7 +67,7 @@ test('Notes retry after a failed subject download keeps the checklist return des
     await route.continue();
   });
   await context.setOffline(true);
-  await page.getByRole('button', { name: 'COM IV', exact: true }).click();
+  await notesSubject(page).selectOption('com4');
   await expect(page.getByRole('heading', { name: /เปิดโน้ต.*ไม่สำเร็จ/ })).toBeVisible();
   await context.setOffline(false);
   await page.getByRole('button', { name: 'ลองอีกครั้ง', exact: true }).click();
@@ -143,7 +135,7 @@ test('a failed Notes download retains the intended subject on browser Forward', 
   await page.getByRole('button', { name: 'เปิดสรุป Storage of raw milk', exact: true }).click();
   await expect(page.locator('[data-reading-content]')).toContainText('Storage of raw milk');
   await context.setOffline(true);
-  await switchNotesSubject(page, 'COM IV', 'COM IV');
+  await notesSubject(page).selectOption('com4');
   await expect(page.getByRole('heading', { name: /เปิดโน้ต.*ไม่สำเร็จ/ })).toBeVisible();
   await context.setOffline(false);
   await page.locator('.vmx-back-chip').click();
@@ -151,7 +143,8 @@ test('a failed Notes download retains the intended subject on browser Forward', 
   await page.goForward();
   // A browser may retry the module or keep its failed-import cache. Either
   // result must name the intended subject, never reopen the previous milk note.
-  await expect(page.locator('.vmx-hero p, [role="alert"]').filter({ hasText: /COM IV/ }).first()).toBeVisible();
+  await expect.poll(async () => await page.getByRole('alert').filter({ hasText: /COM IV/ }).count() > 0
+    || await notesSubject(page).inputValue({ timeout: 500 }).catch(() => '') === 'com4').toBe(true);
 });
 
 test('Wiki to full Notes returns to the original article', async ({ page }) => {

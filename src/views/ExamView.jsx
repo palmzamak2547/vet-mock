@@ -443,14 +443,14 @@ function NavGrid({ questions, answers, bookmarks, currentIdx, onJump, onClose })
             })}
           </div>
 
-          <div style={{ marginTop: 12, display: 'flex', gap: 12, fontSize: 14, color: 'var(--clr-ink-soft)', flexWrap: 'wrap' }}>
-            <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-ink)', borderRadius: 3, verticalAlign: 'middle', marginRight: 4 }} /> ข้อปัจจุบัน</span>
-            <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-sage-soft)', borderRadius: 3, verticalAlign: 'middle', marginRight: 4 }} /> ตอบแล้ว</span>
-            <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-surface-2)', borderRadius: 3, border: '1px solid var(--clr-border)', verticalAlign: 'middle', marginRight: 4 }} /> ยังไม่ตอบ</span>
+          <div className="vmx-nav-key">
+            <span><i className="is-now" /> ข้อปัจจุบัน</span>
+            <span><i className="is-done" /> ตอบแล้ว</span>
+            <span><i /> ยังไม่ตอบ</span>
             {questions.some((q) => isAnswered(answers[q.id]) && !fillFilled(q, answers[q.id])) && (
-              <span><span style={{ display: 'inline-block', width: 12, height: 12, borderRadius: 3, border: '2px dashed var(--clr-part)', verticalAlign: 'middle', marginRight: 4, boxSizing: 'border-box' }} /> เติมไม่ครบ</span>
+              <span><i className="is-part" /> เติมไม่ครบ</span>
             )}
-            <span><span style={{ display: 'inline-flex', verticalAlign: 'middle', marginRight: 4, color: 'var(--clr-gold-text)' }}><NavIcon name="star" size={14} filled /></span> บันทึกไว้</span>
+            <span><NavIcon name="star" size={14} filled /> บันทึกไว้</span>
           </div>
         </div>
       </div>
