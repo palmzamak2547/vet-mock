@@ -57,6 +57,7 @@ button.vmx-occ-box { overflow: visible; }
 .vmx-occ-stage[data-draws] { cursor: crosshair; }
 .vmx-occ-stage:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: -4px; }
 .vmx-occ-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.vmx-occ-stage[data-moving] > .vmx-occ-layer { will-change: transform; }
 .vmx-occ-layer img { display: block; width: 100%; height: 100%; pointer-events: none; }
 .vmx-occ-marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .vmx-occ-marks rect { fill: var(--clr-sage); stroke: var(--clr-surface); stroke-width: 1.5px; transition: fill-opacity var(--dur-slow) var(--ease-out); }

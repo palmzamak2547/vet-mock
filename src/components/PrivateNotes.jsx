@@ -17,6 +17,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { adminRpc } from '../lib/admin-api.js';
 import { confirmDialog } from '../lib/dialog.js';
 import { splitKey, slugify } from '../lib/private-notes.js';
+import { lazyWithRetry } from '../lib/lazy-retry.js';
+import OptionalFeature from './OptionalFeature.jsx';
+
+const BigPicture = lazyWithRetry(() => import('./BigPicture.jsx'));
 
 const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const fmtWhen = (iso) => {
@@ -27,6 +31,7 @@ const fmtWhen = (iso) => {
 const TYPE_LABEL = { MULTIPLE_CHOICE: 'ปรนัย', ESSAY: 'อัตนัย', FIB: 'เติมคำ' };
 
 function Question({ q }) {
+  const [near, setNear] = useState(false), alt = `รูปประกอบข้อ ${q.n}`;
   const keyLetter = String(q.answer ?? '').trim().toUpperCase();
   const disputed = /DISPUTED/i.test(q.note || '');
   return (
@@ -40,7 +45,8 @@ function Question({ q }) {
       <p className="ad-pn-stem" lang="th">{q.stem}</p>
       {q.fig ? (
         <figure className="ad-pn-fig">
-          <img src={q.fig} alt={`รูปประกอบข้อ ${q.n}`} loading="lazy" />
+          <button type="button" className="vmx-zoom-trigger" aria-label={`เปิดภาพขยาย: ${alt}`} onClick={() => setNear(true)}><img src={q.fig} alt={alt} loading="lazy" /></button>
+          {near && <OptionalFeature label="ภาพขยาย" onClose={() => setNear(false)}><BigPicture picture={{ src: q.fig, alt }} onClose={() => setNear(false)} /></OptionalFeature>}
         </figure>
       ) : q.image ? <p className="ad-muted">มีรูปประกอบในข้อนี้ แต่ยังไม่ได้ฝังไฟล์</p> : null}
       {Array.isArray(q.opts) && q.opts.length ? (

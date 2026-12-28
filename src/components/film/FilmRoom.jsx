@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useModalFocus } from '../../hooks/useModalFocus.js';
 import { onSpot } from '../../lib/film/reading.js';
+import { wholePage } from '../../lib/zoom/page.js';
 import { PARTS, filmSrc, marksOf, said } from '../../lib/film/cases.js';
 import PaperSource from '../PaperSource.jsx';
 import { useShownLang } from '../../lib/ui-lang.js';
@@ -30,6 +31,7 @@ export default function FilmRoom({ film: c, place, total, next, onRead, onNext, 
   const lang = useShownLang();
   const t = (pair) => said(pair, lang);
   const box = useModalFocus({ onClose, ownBack: true });
+  useEffect(() => wholePage(), []);
   const stage = useRef(null);
   const verdict = useRef(null);
   const [pin, setPin] = useState(null);

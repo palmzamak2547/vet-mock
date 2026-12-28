@@ -1,40 +1,59 @@
-// One picture under the hand: two fingers, the wheel or a double tap bring it closer, one finger moves it
-// (hooks/useFilmView.js). While it stands whole, a sideways stroke turns to the next picture. The small picture stands
-// in its place until the large one has come.
-import { useRef, useState } from 'react';
-import { useFilmView } from '../hooks/useFilmView.js';
+// One picture under the hand (hooks/useZoom.js): two fingers, a double tap, the wheel or a trackpad bring it closer, one
+// finger moves it. While it stands whole, a sideways stroke turns to the next picture. The small picture stands in its
+// place until the large one has come.
+import { useEffect, useRef, useState } from 'react';
+import { useZoom } from '../hooks/useZoom.js';
 import NavIcon from './NavIcon.jsx';
 import '../styles-pictures.css';
 
-const STROKE = 48; // px sideways that turn the page
-
-/** `picture`: { src, thumb, width, height }. `onTurn(1 | -1)` hears a stroke. Give it a `key` per picture. */
-export default function PictureStage({ picture, label, onTurn, children }) {
-  const stage = useRef(null), layer = useRef(null), marks = useRef(null), from = useRef(null);
+/**
+ * `picture`: { src, thumb, width, height, alt, finer }. Without a size it waits for the file's own. `finer(signal)` answers
+ * the address of a sharper copy, asked for once, when the picture is brought closer than its own pixels.
+ * `over` is drawn on the picture, placed by shares of it. `start`: { x, y, r } in the picture's pixels, where it opens.
+ * `came`: 1 or -1 when a stroke brought it. The other hands are told in lib/zoom/hand.js. Give it a `key` per picture.
+ */
+export default function PictureStage({ picture, label, over, start, pad, came, onTurn, turns, onLeave, onBeside, onTap, onReady, children }) {
+  const stage = useRef(null), layer = useRef(null);
   const [state, setState] = useState('');
   const [again, setAgain] = useState(0);
-  const { act, hand } = useFilmView({ stage, layer, marks, film: picture });
-  const down = (event) => {
-    // A second finger is a pinch, never a stroke.
-    from.current = from.current || !onTurn || stage.current.hasAttribute('data-near') ? null : { x: event.clientX, y: event.clientY, id: event.pointerId };
-    hand.onPointerDown(event);
-  };
-  const up = (event) => {
-    hand.onPointerUp(event);
-    const start = from.current;
-    from.current = null;
-    if (!start || start.id !== event.pointerId) return;
-    const x = event.clientX - start.x, y = event.clientY - start.y;
-    if (Math.abs(x) > STROKE && Math.abs(x) > Math.abs(y) * 1.5) onTurn(x < 0 ? 1 : -1);
-  };
-  const cancel = (event) => { from.current = null; hand.onPointerCancel(event); };
+  const [own, setOwn] = useState(null);
+  const [near, setNear] = useState(false);
+  const [finer, setFiner] = useState('');
+  const film = picture.width && picture.height ? picture : own;
+  const act = useZoom({
+    stage, layer, film, pad, onTurn, turns, onLeave, onBeside, onTap, patient: Boolean(onTap),
+    // Once the screen asks for more pixels than the file has.
+    onLook: picture.finer && own && !near ? () => { if (act.now.k * film.width * (window.devicePixelRatio || 1) > own.width * 1.2) setNear(true); } : undefined,
+  });
+  const { finer: ask } = picture;
+  useEffect(() => {
+    if (!near || !ask) return undefined;
+    const stop = new AbortController();
+    let made;
+    ask(stop.signal).then((src) => { if (stop.signal.aborted) URL.revokeObjectURL(src); else { made = src; setFiner(src); } }, () => {});
+    return () => { stop.abort(); if (made) URL.revokeObjectURL(made); };
+  }, [near]); // eslint-disable-line react-hooks/exhaustive-deps
+  // It is seen whole for a moment, so one knows which part of it this is.
+  useEffect(() => {
+    if (!start || !film) return undefined;
+    const then = setTimeout(() => act.show(start, 0.94, 420), 260);
+    return () => clearTimeout(then);
+  }, [film?.width, film?.height]); // eslint-disable-line react-hooks/exhaustive-deps
+  const src = again ? `${picture.src}${picture.src.includes('?') ? '&' : '?'}again=${again}` : picture.src;
   return (
     <div className="vmx-pic">
-      <div ref={stage} className="vmx-pic-stage" role="application" aria-label={label} tabIndex={0} {...hand} onPointerDown={down} onPointerUp={up} onPointerCancel={cancel}>
-        <div ref={layer} className="vmx-pic-layer" style={{ width: picture.width, height: picture.height }}>
+      <div ref={stage} className="vmx-pic-stage" role="application" aria-label={label} tabIndex={0} data-came={came}>
+        <div ref={layer} className="vmx-pic-layer" style={film ? { width: film.width, height: film.height } : undefined}>
           {picture.thumb && state !== 'ready' && <img src={picture.thumb} alt="" draggable="false" />}
-          <img key={again} src={again ? `${picture.src}?again=${again}` : picture.src} alt="" draggable="false" data-ready={state === 'ready' || undefined} onLoad={() => setState('ready')} onError={() => setState('lost')} />
+          <img
+            key={again} src={src} alt={picture.alt || ''} draggable="false" data-ready={state === 'ready' || undefined}
+            onLoad={({ target }) => { setOwn({ width: target.naturalWidth || 1000, height: target.naturalHeight || 750 }); setState('ready'); onReady?.(); }}
+            onError={() => setState('lost')}
+          />
+          {finer && <img src={finer} alt="" draggable="false" />}
+          {over}
         </div>
+        {!state && !picture.thumb && <p className="vmx-pic-wait">กำลังโหลดภาพ</p>}
       </div>
       {children}
       {state === 'lost' && (

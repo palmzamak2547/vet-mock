@@ -1,6 +1,6 @@
 // A picture on the whole screen, with what it shows beside it and its neighbours a stroke away. Opened from the tissue
 // library, and from the slide pictures under a note or a VetWiki section.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useShownLang } from '../lib/ui-lang.js';
 import NavIcon from './NavIcon.jsx';
 import DrillShell from './DrillShell.jsx';
@@ -77,7 +77,15 @@ export default function PictureRoom({ items, start = 0, title, door, onClose }) 
   const item = items[at], { tissue } = item;
   const near = items.map((other, index) => ({ other, index })).filter(({ other }) => other.tissue === tissue);
   const place = near.findIndex(({ index }) => index === at);
-  const turn = (by) => setAt((now) => Math.min(items.length - 1, Math.max(0, now + by)));
+  const [came, setCame] = useState(0);
+  const [bare, setBare] = useState(false); // a tap on the picture gives it the whole screen, and another the words again
+  const [ready, setReady] = useState('');
+  const turn = (by) => { setCame(by); setAt((now) => Math.min(items.length - 1, Math.max(0, now + by))); };
+  // Its neighbours are fetched once this one stands, so a stroke turns to a picture and not to a wait.
+  useEffect(() => {
+    if (ready !== item.src || navigator.connection?.saveData) return;
+    for (const other of [items[at + 1], items[at - 1]]) if (other) new Image().src = other.src;
+  }, [ready, item, items, at]);
   const name = tissue ? (english ? <span lang="en">{tissue.en}</span> : tissue.th) : title;
   const way = door?.(item);
   const onKeyDown = (event) => {
@@ -89,8 +97,8 @@ export default function PictureRoom({ items, start = 0, title, door, onClose }) 
   };
   return (
     <DrillShell title={name} at={tissue?.id} onClose={onClose} onKeyDown={onKeyDown} aside={near.length > 1 && <output className="vmx-drill-count">{place + 1} / {near.length}</output>}>
-      <div className="vmx-drill-run vmx-pic-room">
-        <PictureStage key={item.src} picture={item} label={`ภาพขยาย ${tissue ? (english ? tissue.en : tissue.th) : item.alt || ''}`.trim()} onTurn={turn}>
+      <div className="vmx-drill-run vmx-pic-room" data-bare={bare || undefined}>
+        <PictureStage key={item.src} picture={item} label={`ภาพขยาย ${tissue ? (english ? tissue.en : tissue.th) : item.alt || ''}`.trim()} onTurn={turn} turns={{ on: at < items.length - 1, back: at > 0 }} came={came || undefined} onLeave={onClose} onTap={() => setBare((now) => !now)} onReady={() => setReady(item.src)}>
           <button type="button" className="vmx-pic-turn is-back" aria-label="ภาพก่อนหน้า" disabled={at === 0} onClick={() => turn(-1)}><NavIcon name="back" size={22} /></button>
           <button type="button" className="vmx-pic-turn is-on" aria-label="ภาพถัดไป" disabled={at === items.length - 1} onClick={() => turn(1)}><NavIcon name="back" size={22} /></button>
         </PictureStage>
@@ -101,7 +109,7 @@ export default function PictureRoom({ items, start = 0, title, door, onClose }) 
             <ul className="vmx-pic-strip" style={{ gridTemplateColumns: `repeat(${across(near.length)}, minmax(0, 80px))` }}>
               {near.map(({ other, index }, i) => (
                 <li key={other.src}>
-                  <button type="button" aria-label={`ภาพที่ ${i + 1}`} aria-current={index === at || undefined} onClick={() => setAt(index)}>
+                  <button type="button" aria-label={`ภาพที่ ${i + 1}`} aria-current={index === at || undefined} onClick={() => { setCame(0); setAt(index); }}>
                     <img src={other.thumb || other.src} style={{ objectPosition: other.picture?.focus }} alt="" width="80" height="80" loading="lazy" decoding="async" />
                   </button>
                 </li>

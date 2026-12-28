@@ -1,14 +1,17 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { readerUrl } from '../lib/view-route.js';
 import { cropOf, evidenceBase, evidenceFor, forgetEvidenceBase, hasEvidence, knownBase, prefetchEvidence, slideUrl } from '../lib/evidence.js';
 import { forgetExcerptLinks, loadExcerpt } from '../lib/evidence-excerpt.js';
-import { useModalFocus } from '../hooks/useModalFocus.js';
+import { lazyWithRetry } from '../lib/lazy-retry.js';
 import { EVIDENCE_LOADERS } from '../data/evidence/loaders.generated.js';
 import { pictureFor } from '../lib/question-pictures.js';
 import AnswerPicture from './AnswerPicture.jsx';
-import NavIcon, { Way } from './NavIcon.jsx';
+import { Way } from './NavIcon.jsx';
+import OptionalFeature from './OptionalFeature.jsx';
+import { OverlayPending } from './OverlayPending.jsx';
 import '../styles-evidence.css';
+
+const BigPicture = lazyWithRetry(() => import('./BigPicture.jsx'));
 
 // The slide a revealed answer rests on: the lines that state it, highlighted
 // on the real page (docs/ANSWER-EVIDENCE.md). Inline it shows the part of the
@@ -38,11 +41,20 @@ function Page({ src, rec, alt, lazy = false, onLoad, onError, style }) {
   return (
     <div className="vmx-evi-page" style={{ aspectRatio: `${rec.w} / ${rec.h}`, ...style }}>
       <img src={src} alt={alt} decoding="async" loading={lazy ? 'lazy' : undefined} onLoad={onLoad} onError={onError} draggable={false} />
-      {rec.boxes.map(([x, y, w, h], i) => (
-        <span key={i} className="vmx-evi-mark" aria-hidden="true" style={{ left: pct(x / 1000), top: pct(y / 1000), width: pct(w / 1000), height: pct(h / 1000) }} />
-      ))}
+      <Marks rec={rec} />
     </div>
   );
+}
+
+const Marks = ({ rec }) => rec.boxes.map(([x, y, w, h], i) => (
+  <span key={i} className="vmx-evi-mark" aria-hidden="true" style={{ left: pct(x / 1000), top: pct(y / 1000), width: pct(w / 1000), height: pct(h / 1000) }} />
+));
+
+/** The first highlighted lines, as a round spot in the page's own pixels: where a phone looks when the page opens. */
+function spotOf({ boxes: [box], w, h }) {
+  if (!box) return null;
+  const [left, top, wide, high] = [box[0] * w, box[1] * h, box[2] * w, box[3] * h].map((v) => v / 1000);
+  return { x: left + wide / 2, y: top + high / 2, r: Math.max(wide, high, w * 0.3) / 2 };
 }
 
 export default function AnswerEvidence(props) {
@@ -115,13 +127,10 @@ function SlideEvidence({ rec, late = false }) {
   const [excerptUrl, setExcerptUrl] = useState(null);
   const citeId = useId();   // two pages under one answer: each button says which page it opens
   const triggerRef = useRef(null);
-  const closeRef = useRef(null);
-  const scrollRef = useRef(null);
-  const close = () => {
-    setOpen(false);
-    window.requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
-  };
-  const dialogRef = useModalFocus({ active: open, onClose: close, initialFocusRef: closeRef });
+  const close = () => setOpen(false);
+  useEffect(() => { if (state === 'ready') BigPicture.prefetch(); }, [state]);
+  // Drawn from the book itself, a page has as many pixels as one asks for.
+  const sharper = async (signal) => URL.createObjectURL(await (await import('../lib/evidence-pdf.js')).renderEvidencePage(rec, signal, 2560));
 
   // An address that was still on its way when this block appeared may join a review row, or follow the tap of
   // a data-saving device. The practice card keeps what it painted first.
@@ -139,24 +148,9 @@ function SlideEvidence({ rec, late = false }) {
     return () => { live = false; };
   }, [base, wanted, mayJoin]);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const before = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = before; };
-  }, [open]);
-
   // Read once: the frame keeps its shape if the phone is turned, so nothing under it moves.
   const [narrow] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 640px)').matches === true);
   const crop = cropOf(rec, { narrow });
-  const zoom = narrow ? (rec.w > rec.h * 1.2 ? 2.2 : 1.6) : 1;
-  useEffect(() => {
-    const box = scrollRef.current;
-    if (!open || !box || zoom === 1 || !rec.boxes.length) return;
-    const [x, y, w, h] = rec.boxes[0];
-    box.scrollLeft = ((x + w / 2) / 1000) * box.scrollWidth - box.clientWidth / 2;
-    box.scrollTop = ((y + h / 2) / 1000) * box.scrollHeight - box.clientHeight / 2;
-  }, [open, zoom, rec]);
 
   const canShow = wanted && typeof base === 'string';
   useEffect(() => {
@@ -193,7 +187,6 @@ function SlideEvidence({ rec, late = false }) {
   const alt = `${kind} ${cite} ไฮไลต์คือข้อความที่ใช้เฉลยข้อนี้`;
   const src = rec.clip || rec.native ? excerptUrl : canShow ? slideUrl(base, rec) : null;
   const openLabel = rec.clip ? 'ขยายภาพจากสไลด์' : 'เปิดเต็มหน้า';
-  const ratio = rec.w / rec.h;
 
   return (
     <div className="vmx-evi">
@@ -241,34 +234,19 @@ function SlideEvidence({ rec, late = false }) {
           )}
         </button>
       )}
-      {/* In <body>, not inside the verdict panel: that panel is a live region, and it animates with a transform. */}
-      {open && src && createPortal((
-        <div
-          ref={dialogRef}
-          onClick={close}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${kind} ${cite}`}
-          data-vmx-modal="true"
-          tabIndex={-1}
-          className="vmx-image-lightbox"
-        >
-          <button ref={closeRef} type="button" onClick={(e) => { e.stopPropagation(); close(); }} aria-label="ปิด" className="vmx-image-lightbox__close"><NavIcon name="close" size={22} /></button>
-          {/* On a phone a landscape slide at screen width is too small to read: it opens magnified,
-              scrolled to the highlighted lines, and is panned by dragging. */}
-          <div
-            className="vmx-evi-scroll"
-            ref={scrollRef}
-            style={narrow ? undefined : { width: `min(100%, calc((100vh - 120px) * ${ratio}))` }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="vmx-evi-full" style={{ aspectRatio: `${rec.w} / ${rec.h}`, width: pct(zoom) }}>
-              <Page src={src} rec={rec} alt={alt} style={{ width: '100%' }} />
-            </div>
-          </div>
-          <div className="vmx-image-lightbox__hint">{cite}{rec.clip && `, ${rec.clip.book.title} หน้า ${rec.clip.bookPage}`}</div>
-        </div>
-      ), document.body)}
+      {open && src && (
+        <OptionalFeature label="สไลด์" onClose={close} pending={<OverlayPending label="สไลด์" />}>
+          <BigPicture
+            picture={{ src, alt, width: rec.w, height: rec.h, finer: rec.native ? sharper : undefined }}
+            label={`${kind} ${cite}`}
+            over={<Marks rec={rec} />}
+            start={narrow ? spotOf(rec) : null}
+            foot={`${cite}${rec.clip ? `, ${rec.clip.book.title} หน้า ${rec.clip.bookPage}` : ''}`}
+            onClose={close}
+            returnFocusRef={triggerRef}
+          />
+        </OptionalFeature>
+      )}
     </div>
   );
 }

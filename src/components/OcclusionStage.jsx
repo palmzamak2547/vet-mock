@@ -1,8 +1,8 @@
-// The picture of a deck under the hand: two fingers or the wheel bring it closer (hooks/useFilmView.js). While
+// The picture of a deck under the hand: two fingers or the wheel bring it closer (hooks/useZoom.js). While
 // drawing, one finger on the bare picture lays a box, on a box it moves it, at a corner of the chosen one it
 // stretches it. While guessing, a tap uncovers a box. The sums are in lib/occlusion-boxes.js.
 import { useRef, useState } from 'react';
-import { useFilmView } from '../hooks/useFilmView.js';
+import { useZoom } from '../hooks/useZoom.js';
 import { genMaskId } from '../lib/image-occlusion.js';
 import { boxAt, boxBetween, grabAt, isBox, movedBox, stretchedBox } from '../lib/occlusion-boxes.js';
 import NavIcon from './NavIcon.jsx';
@@ -22,7 +22,7 @@ export default function OcclusionStage({ src, label, boxes, chosen = null, opene
   const share = (spot) => ({ x: spot.x / film.width, y: spot.y / film.height });
   const onScreen = (k) => ({ w: film.width * k, h: film.height * k });
 
-  const { act, hand } = useFilmView({
+  const act = useZoom({
     stage, layer, marks, film, twice: false,
     onTap(spot) {
       onChoose(boxAt(now.current.boxes, share(spot), onScreen(act.now.k), FINGER)?.id ?? null, {});
@@ -62,7 +62,7 @@ export default function OcclusionStage({ src, label, boxes, chosen = null, opene
 
   return (
     <div className="vmx-occ-stage-box" style={film ? { '--ratio': film.width / film.height } : undefined}>
-      <div ref={stage} className="vmx-occ-stage" data-draws={onBoxes ? '' : undefined} role="application" aria-label={label} tabIndex={0} {...hand}>
+      <div ref={stage} className="vmx-occ-stage" data-draws={onBoxes ? '' : undefined} role="application" aria-label={label} tabIndex={0}>
         <div ref={layer} className="vmx-occ-layer" style={film ? { width: film.width, height: film.height } : undefined}>
           <img src={src} alt="" draggable="false" onLoad={(event) => setFilm({ width: event.target.naturalWidth || 1000, height: event.target.naturalHeight || 750 })} />
         </div>

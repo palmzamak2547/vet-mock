@@ -132,22 +132,6 @@
   outline-offset: 3px;
 }
 
-/* The whole page in the lightbox, as wide as the screen or as tall as it allows
-   (the width is set inline from the page's shape; vh first for browsers without dvh). */
-.vmx-evi-scroll {
-  flex: 0 1 auto;
-  min-width: 0;
-  width: 100%;
-  max-height: calc(100vh - 120px);
-  max-height: calc(100dvh - 120px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  overflow: auto;
-  overscroll-behavior: contain;
-  border-radius: var(--r-sm);
-  cursor: default;
-}
-.vmx-evi-full { position: relative; }
-.vmx-evi-full .vmx-evi-page { position: relative; }
-
 /* In the review list the block sits under the reason, outside the verdict card. */
 .vmx-review-item .vmx-evi { margin-top: var(--space-3); }
 

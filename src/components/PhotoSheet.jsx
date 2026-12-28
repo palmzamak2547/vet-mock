@@ -14,6 +14,7 @@ import { createPortal } from 'react-dom';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { useSheetDrag } from '../hooks/useSheetDrag.js';
 import { MAX_ZOOM, WHOLE, fillScale, framed, pinched, settle, underFinger, zoomAt } from '../lib/crop-frame.js';
+import { bindWheel } from '../lib/zoom/wheel.js';
 import { openPicture } from '../lib/open-picture.js';
 import { PICTURE_WORDS, SHRINK_TO } from '../lib/profile-picture.js';
 import { sendPhoto, dropPhoto } from '../lib/photo-send.js';
@@ -75,15 +76,12 @@ function Frame({ canvas, view }) {
       was = now;
     });
     sized.observe(el);
-    // React's own wheel listener is passive: the page behind would scroll with the picture.
-    const wheel = (event) => {
-      event.preventDefault();
-      const box = el.getBoundingClientRect();
-      const at = { x: event.clientX - box.left - box.width / 2, y: event.clientY - box.top - box.height / 2 };
-      place(settle(canvas, side(), zoomAt(view.current, Math.min(MAX_ZOOM, Math.max(1, view.current.zoom * Math.exp(-event.deltaY * 0.002))), at)), true);
-    };
-    el.addEventListener('wheel', wheel, { passive: false });
-    return () => { sized.disconnect(); el.removeEventListener('wheel', wheel); canvas.remove(); };
+    const off = bindWheel(el, {
+      near: () => view.current.zoom > 1.01,
+      size: (factor, event) => { if (!fingers.current.size) place(settle(canvas, side(), zoomAt(view.current, Math.min(MAX_ZOOM, Math.max(1, view.current.zoom * factor)), at(event))), true); },
+      move: (dx, dy) => place(settle(canvas, side(), { ...view.current, x: view.current.x - dx, y: view.current.y - dy }), true),
+    });
+    return () => { sized.disconnect(); off(); canvas.remove(); };
   }, [canvas]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const at = (event) => {

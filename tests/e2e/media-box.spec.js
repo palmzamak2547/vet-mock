@@ -228,13 +228,13 @@ test('the zoom view draws a small picture as large as the screen allows, never s
   await trigger.click();
   const zoom = page.getByRole('dialog', { name: 'ภาพขยาย', exact: true });
   await expect(zoom).toBeVisible();
-  const frame = zoom.locator('.vmx-image-lightbox__frame');
+  const frame = zoom.locator('.vmx-pic-layer');
   await expect(zoom.getByText('กำลังโหลดภาพ', { exact: true })).toBeVisible();
   const waiting = await frame.boundingBox();
   const view = page.viewportSize();
   expect(Math.abs(waiting.width / waiting.height - w / h), 'the frame has the picture\'s shape before the file is in').toBeLessThan(0.02);
   // As large as the screen allows: it touches the sides or the height left under and over it.
-  const room = { width: view.width - 32, height: view.height - 96 };
+  const room = { width: view.width - 32, height: view.height - 84 }; // 16 px around it, and the close button's 68 above
   expect(Math.min(room.width - waiting.width, room.height - waiting.height), `frame ${waiting.width}x${waiting.height} in ${room.width}x${room.height}`).toBeLessThanOrEqual(2);
   expect(waiting.width).toBeLessThanOrEqual(room.width + 1);
   expect(waiting.height).toBeLessThanOrEqual(room.height + 1);
@@ -248,7 +248,7 @@ test('the zoom view draws a small picture as large as the screen allows, never s
   const shown = await picture.boundingBox();
   expect({ width: Math.round(shown.width), height: Math.round(shown.height) }, 'the picture fills the frame it waited in').toEqual({ width: Math.round(waiting.width), height: Math.round(waiting.height) });
   // A tap on the picture does not close the view, and the view no longer says it does.
-  await picture.click();
+  await zoom.getByRole('application').click();
   await expect(zoom).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(zoom).toHaveCount(0);
@@ -270,7 +270,7 @@ test('under the zoomed figure the exam\'s keys do nothing', async ({ page }) => 
   await card.getByRole('button', { name: /เปิดภาพขยาย/ }).click();
   const zoom = page.getByRole('dialog', { name: 'ภาพขยาย', exact: true });
   await expect(zoom.getByRole('button', { name: 'ปิดภาพขยาย', exact: true })).toBeFocused();
-  await zoom.getByRole('img', { name: figureQuestion.imageAlt, exact: true }).click();
+  await zoom.getByRole('application').click();
   for (const key of ['1', '2', 'Space', 'Enter', 'ArrowRight', 'j', 'b']) await page.keyboard.press(key);
   await expect(zoom).toBeVisible();
   await expect(chosen(), 'no answer was chosen behind the picture').toHaveCount(0);
@@ -465,7 +465,7 @@ for (const screen of [{ width: 375, height: 812 }, { width: 1280, height: 800 }]
     // Space turns the card over, as the button says. Not under the zoomed picture: a dialog takes the keys.
     await front.getByRole('button', { name: /เปิดภาพขยาย/ }).click();
     const zoom = page.getByRole('dialog', { name: 'ภาพขยาย', exact: true });
-    await zoom.getByRole('img', { name: pictureCard.imageAlt, exact: true }).click();
+    await zoom.getByRole('application').click();
     await page.keyboard.press('Space');
     await expect(zoom).toBeVisible();
     await expect(page.locator('.vmx-flashcard .back')).toHaveCount(0);

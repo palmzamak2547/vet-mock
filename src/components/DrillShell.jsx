@@ -1,6 +1,7 @@
 // A screen of its own with one bar on top, over the whole app: the drills, a picture to look into, the covered pictures.
 import { useEffect } from 'react';
 import { useModalFocus } from '../hooks/useModalFocus.js';
+import { wholePage } from '../lib/zoom/page.js';
 import NavIcon, { CloseButton } from './NavIcon.jsx';
 import { OverPage } from './OverPage.jsx';
 import '../styles-drills.css';
@@ -11,6 +12,7 @@ import '../styles-drills.css';
  */
 export default function DrillShell({ title, at, way, onBack, backLabel, onClose, onKeyDown, aside, ownBack = true, children }) {
   const frame = useModalFocus({ onClose, ownBack });
+  useEffect(() => wholePage(), []); // laid out for a page that two fingers have not made larger
   useEffect(() => {
     const box = frame.current;
     if (box) box.querySelector?.('.vmx-drill-body')?.scrollTo?.(0, 0);

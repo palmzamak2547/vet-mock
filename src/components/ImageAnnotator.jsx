@@ -19,7 +19,8 @@ import { useModalFocus } from '../hooks/useModalFocus.js';
 import { useFullscreen } from '../hooks/useFullscreen.js';
 import NavIcon from './NavIcon.jsx';
 import { createInkEngine } from '../lib/ink/engine.js';
-import { fitView, settleView, zoomAt } from '../lib/film/view.js';
+import { fitView, settleView, zoomAt } from '../lib/zoom/view.js';
+import { bindWheel } from '../lib/zoom/wheel.js';
 import { drawingOn, keepDrawing } from '../lib/kept-drawings.js';
 import '../styles-annotator.css';
 import { OverPage } from './OverPage.jsx';
@@ -359,13 +360,15 @@ export default function ImageAnnotator({ src, alt, onClose, mode = 'annotate', s
     },
   });
 
-  // The wheel brings the picture closer. The listener is not passive: the page must not scroll with it.
+  // A wheel and a trackpad bring the picture closer, and two fingers on a trackpad move it.
   useEffect(() => {
     const stage = wrapRef.current;
     if (blank || !imgReady || !stage) return undefined;
-    const turn = (event) => { event.preventDefault(); closer(Math.exp(-event.deltaY / 400), onStage(event)); };
-    stage.addEventListener('wheel', turn, { passive: false });
-    return () => stage.removeEventListener('wheel', turn);
+    return bindWheel(stage, {
+      near: () => viewRef.current.k > fitView(roomOf(), baseRef.current).k * 1.01,
+      size: (factor, event) => closer(factor, onStage(event)),
+      move: (dx, dy) => { movable.current.scrollLeft += dx; movable.current.scrollTop += dy; },
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blank, imgReady]);
 
