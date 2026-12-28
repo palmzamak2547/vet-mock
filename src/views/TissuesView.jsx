@@ -77,7 +77,14 @@ export default function TissuesView({ goHome, onOpenNotes }) {
     const { subject, topic, heading } = note;
     return { label: 'อ่านในสรุป', go: () => room.hide(() => onOpenNotes(subject, topic, sectionId(subject, topic, heading))) };
   };
-  const chip = (id, name) => <button key={id} type="button" aria-pressed={group === id} onClick={() => setGroup(id)}>{name}</button>;
+  const chip = (id, name) => {
+    const first = TISSUES.find((tissue) => tissue.group === id);
+    return (
+      <button key={id} type="button" aria-pressed={group === id} onClick={() => setGroup(id)}>
+        {first && <img src={thumbSrc(first.pictures[0])} alt="" width="28" height="28" loading="lazy" decoding="async" />}{name}
+      </button>
+    );
+  };
   const wall = (tissues) => (
     <ul className="vmx-tis-wall" data-shelf={shelf.id}>
       {tissues.map((tissue) => <Tile key={tissue.id} {...{ tissue, english }} known={known[tissue.id]} onOpen={open} />)}

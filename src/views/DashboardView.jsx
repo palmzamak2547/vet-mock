@@ -388,6 +388,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
         // Nothing on this device and the account could not be read: not "no progress yet".
         <StatePanel
           kind="error"
+          art={EMPTY_ART.dashboard}
           title="ยังอ่านข้อมูลจากบัญชีไม่ได้"
           body="ข้อมูลในเครื่องยังอยู่ครบ ความคืบหน้าที่ทำจากเครื่องอื่นจะขึ้นเมื่ออ่านบัญชีได้"
           actionLabel={typeof onRetrySync === 'function' ? 'ลองอีกครั้ง' : undefined}
@@ -395,7 +396,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
         />
       ) : !scopedAnalytics && accountReading ? (
         // Not "no progress yet" either while the account is still being read.
-        <StatePanel kind="loading" title="กำลังอ่านความคืบหน้าจากบัญชีของคุณ" />
+        <StatePanel kind="loading" art={EMPTY_ART.dashboard} title="กำลังอ่านความคืบหน้าจากบัญชีของคุณ" />
       ) : !scopedAnalytics ? (
         <EmptyState
           art={EMPTY_ART.dashboard}
@@ -420,20 +421,18 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
             {/* Only when there is something to go back to. */}
             {(!bankLoaded || scopedAnalytics.weakQuestions.length > 0 || bookmarks.length > 0) && (
               <div className="vmx-prog-go">
-                {/* Its place is held until the questions are in, with room for the count: coming late, it halved the button
-                    beside it and moved it, and the count alone sent that button to a row of its own on a phone. */}
-                {!bankLoaded && <button className="vmx-btn vmx-btn-primary" disabled>ทำข้อที่อ่อน <span aria-hidden="true" style={{ visibility: 'hidden' }}>(00)</span></button>}
-                {bankLoaded && scopedAnalytics.weakQuestions.length > 0 && (
-                  <button className="vmx-btn vmx-btn-primary" onClick={() => { setSubject('all'); setTopic(null); setPracticeMode('weak'); setMode('quick'); setView('config'); }}
-                    title={yearScope === 'all' ? 'การฝึกจะใช้เฉพาะข้อของปีที่เลือกอยู่' : undefined}>
-                    {/* Practice stays within the year, so the number the button promises must too: with every year
-                        counted it would promise more than it starts, and steps aside. */}
-                    {yearScope === 'all' ? 'ทำข้อที่อ่อนของปีนี้' : `ทำข้อที่อ่อน (${scopedAnalytics.weakQuestions.length})`}
-                  </button>
-                )}
                 {bookmarks.length > 0 && (
                   <button className="vmx-btn vmx-btn-ghost" onClick={() => { setSubject('all'); setTopic(null); setPracticeMode('bookmarks'); setMode('quick'); setView('config'); }}>
-                    ทำข้อที่บันทึกไว้ ({bookmarks.length})
+                    {`ทำข้อที่บันทึก (${bookmarks.length})`}
+                  </button>
+                )}
+                {/* Its place is held until the questions are in. How many there are stands in the line above: said again
+                    here, the number came late and sent a button to a row of its own. */}
+                {(!bankLoaded || scopedAnalytics.weakQuestions.length > 0) && (
+                  <button className="vmx-btn vmx-btn-primary" disabled={!bankLoaded} onClick={() => { setSubject('all'); setTopic(null); setPracticeMode('weak'); setMode('quick'); setView('config'); }}
+                    title={yearScope === 'all' ? 'การฝึกจะใช้เฉพาะข้อของปีที่เลือกอยู่' : undefined}>
+                    {/* Practice stays within the year; with every year counted the button says so. */}
+                    {yearScope === 'all' ? 'ทำข้อที่อ่อนของปีนี้' : 'ทำข้อที่อ่อน'}
                   </button>
                 )}
               </div>

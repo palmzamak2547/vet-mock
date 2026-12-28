@@ -140,6 +140,7 @@ export default function ReviewQueueView({ goHome, setView, user }) {
           {queueHead}
           <StatePanel
             kind="error"
+            art={EMPTY_ART['review-queue']}
             title="ยังตรวจสอบสิทธิ์ไม่ได้"
             body={queueError}
             actionLabel="ลองอีกครั้ง"

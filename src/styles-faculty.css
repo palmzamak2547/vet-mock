@@ -16,7 +16,17 @@
 }
 .vmx-fac-search-clear:hover { color: var(--clr-ink); }
 .vmx-fac-count { margin: 0; font-size: var(--text-sm); color: var(--clr-ink-soft); }
-.vmx-fac-chips { gap: var(--space-2); }
+.vmx-fac-chips { position: relative; gap: var(--space-2); }
+.vmx-fac-chips .vmx-course-mark { margin: -3px 0 -3px -8px; }
+/* One row that moves under a finger; a mouse sees them all. */
+@media (max-width: 640px), (pointer: coarse) {
+  .vmx-fac-chips {
+    flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-4); scrollbar-width: none;
+    margin-inline: calc(-1 * var(--space-4)); padding: 3px var(--space-4);
+  }
+  .vmx-fac-chips::-webkit-scrollbar { display: none; }
+  .vmx-fac-chips > * { flex-shrink: 0; scroll-snap-align: start; }
+}
 .vmx-fac-more { justify-self: center; }
 
 /* A row per person; `is-faces` stands the same card on end. */

@@ -55,6 +55,9 @@ function getFocusableElements(container) {
   return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(isAvailable);
 }
 
+// One stop for the Tab key: a set of radio buttons is left from whichever of them is chosen, not from its last one.
+const sameStop = (a, b) => a === b || (a?.type === 'radio' && b?.type === 'radio' && a.name !== '' && a.name === b.name && a.form === b.form);
+
 /**
  * Consistent keyboard behavior for the app's modal dialogs.
  *
@@ -136,10 +139,10 @@ export function useModalFocus({ active = true, onClose, initialFocusRef, returnF
       const last = focusable[focusable.length - 1];
       const current = document.activeElement;
 
-      if (event.shiftKey && (current === first || !dialog.contains(current))) {
+      if (event.shiftKey && (sameStop(current, first) || !dialog.contains(current))) {
         event.preventDefault();
         last.focus({ preventScroll: true });
-      } else if (!event.shiftKey && (current === last || !dialog.contains(current))) {
+      } else if (!event.shiftKey && (sameStop(current, last) || !dialog.contains(current))) {
         event.preventDefault();
         first.focus({ preventScroll: true });
       }

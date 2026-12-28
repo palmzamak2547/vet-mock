@@ -67,3 +67,39 @@ test('a backup restored in another tab refreshes the open deck before editing an
   expect(await page.evaluate(() => window.__occlusionDocumentId)).toBe(documentId);
   expect(errors).toEqual([]);
 });
+
+// Escape did nothing in this window, and its close button threw a drawing away without a word.
+test('the card editor closes with Escape, and asks first when something drawn is not saved', async ({ page, context }) => {
+  await context.route('**://*.supabase.co/**', (route) => route.abort());
+  await context.addInitScript(() => {
+    localStorage.setItem('vmx-seen-landing', '1');
+    localStorage.setItem('vmx-selected-year', '5');
+    localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+  });
+  await page.goto('/app/tools/image-occlusion');
+  const editor = page.getByRole('dialog', { name: 'แฟลชการ์ดปิดภาพ' });
+  const name = editor.getByRole('textbox', { name: 'ชื่อชุด' });
+  const start = page.getByRole('button', { name: 'เลือกรูป', exact: true });
+  await start.click();
+  await expect(name).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(editor).toHaveCount(0);
+  await start.click();
+  await name.fill('Forelimb');
+  const ask = page.getByRole('dialog', { name: 'ปิดโดยไม่บันทึก?' });
+  await page.keyboard.press('Escape');
+  await ask.getByRole('button', { name: 'วาดต่อ', exact: true }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(name).toHaveValue('Forelimb');
+  // Back asks as well, and asks again the next time.
+  for (let i = 0; i < 2; i += 1) {
+    await page.evaluate(() => window.history.back());
+    await ask.getByRole('button', { name: 'วาดต่อ', exact: true }).click();
+    await expect(ask).toHaveCount(0);
+    await expect(name).toHaveValue('Forelimb');
+  }
+  await expect(page).toHaveURL(/image-occlusion/);
+  await editor.getByRole('button', { name: 'ปิด', exact: true }).click();
+  await ask.getByRole('button', { name: 'ปิด ไม่บันทึก', exact: true }).click();
+  await expect(editor).toHaveCount(0);
+});

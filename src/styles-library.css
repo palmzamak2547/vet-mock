@@ -15,8 +15,9 @@
 .vmx-lib-filter-label { margin-bottom: 6px; font-size: var(--text-sm); color: var(--clr-ink-soft); }
 /* The head is one line on a wide screen and two on a phone: the shelf itself is on the first screen. */
 .vmx-library-intro { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
-.vmx-library-intro h1 { margin: 0; font-size: var(--text-xl); line-height: var(--lh-heading); }
+.vmx-library-intro h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); line-height: var(--lh-heading); }
 .vmx-library-intro .vmx-lib-result-count { margin: 0; }
+@media (min-width: 641px) and (max-width: 1023px) { .vmx-library-intro .vmx-lib-result-count { order: 1; flex: 1 0 100%; } }
 .vmx-lib-doors { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
 .vmx-lib-doors .vmx-reveal-toggle { margin: 0; }
 .vmx-lib-doors .vmx-reveal-toggle button { min-height: var(--touch-min); padding-inline: var(--space-4); }

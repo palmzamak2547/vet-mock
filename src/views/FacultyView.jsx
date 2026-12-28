@@ -7,7 +7,7 @@
 //   a department             a bar per department with its people folded inside, one faculty at a time
 //   the search box           name, department, course, research area; the answer takes the place of the two above
 // What stands open is kept with the history entry (hooks/useEntryState.js), so Back finds the page as it was left.
-import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
 import { ALL_INSTRUCTORS } from '../data/instructors.js';
@@ -16,6 +16,7 @@ import { useEntryState } from '../hooks/useEntryState.js';
 import { foldThaiName, twoPassSearch } from '../lib/thai-name-fold.js';
 import { searchKey } from '../lib/search-key.js';
 import BackBar from '../components/BackBar.jsx';
+import CourseMark from '../components/CourseMark.jsx';
 import NavIcon from '../components/NavIcon.jsx';
 import InstructorPortrait from '../components/InstructorPortrait.jsx';
 import LecturerNames from '../components/LecturerNames.jsx';
@@ -148,7 +149,7 @@ export default function FacultyView({ goHome, selectedYear = CURRENT_YEAR }) {
               <section aria-labelledby="vmx-fac-year">
                 <h2 id="vmx-fac-year">{`ผู้สอนวิชาปี ${selectedYear}`}</h2>
                 <Chips label="กรองตามวิชา" value={chosen ? course : 'all'} onPick={(id) => { setCourse(id); setEveryone(false); }}
-                  items={[{ id: 'all', name: 'ทุกวิชา' }, ...courses.map(({ id, name, people }) => ({ id, name, count: people.length }))]} />
+                  items={[{ id: 'all', name: 'ทุกวิชา' }, ...courses.map(({ id, name, people }) => ({ id, name, course: id, count: people.length }))]} />
                 <People faces people={shown} onOpen={setOpenInstructor} noteOf={(ins) => (chosen ? ins.position : teaches(ins)[0])} moreOf={chosen ? undefined : (ins) => teaches(ins).length - 1} />
                 {shown.length < team.length && (
                   <button type="button" className="vmx-btn vmx-btn-ghost vmx-fac-more" onClick={() => setEveryone(true)}>{`ดูอีก ${team.length - shown.length} คน`}</button>
@@ -198,11 +199,17 @@ function whyFound(ins, query) {
 }
 
 function Chips({ label, value, items, onPick }) {
+  const row = useRef(null);
+  // The choice stands in the middle of a row that moves under the finger, also after Back.
+  useEffect(() => {
+    const chosen = row.current?.querySelector('[aria-pressed="true"]');
+    if (chosen) row.current.scrollLeft = chosen.offsetLeft - (row.current.clientWidth - chosen.offsetWidth) / 2;
+  }, [value]);
   return (
-    <div className="vmx-chip-row vmx-fac-chips" role="group" aria-label={label}>
-      {items.map(({ id, name, count }) => (
+    <div className="vmx-chip-row vmx-fac-chips" role="group" aria-label={label} ref={row}>
+      {items.map(({ id, name, course, count }) => (
         <button key={id} type="button" className={`vmx-chip${value === id ? ' active' : ''}`} aria-pressed={value === id} onClick={() => onPick(id)}>
-          {name}{count > 0 && <span>{count}</span>}
+          {course && <CourseMark subjectId={course} size={28} />}{name}{count > 0 && <span>{count}</span>}
         </button>
       ))}
     </div>

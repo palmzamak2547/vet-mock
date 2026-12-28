@@ -220,3 +220,29 @@ test('a reload keeps the notes on their topic, and the profile', async ({ page }
   await expect(heading).toHaveText(name);
   expect(await page.evaluate(() => window.history.state.vmxView)).toBe('profile');
 });
+
+// The browser holds on to what is on the screen when the words above it change their height. On the way back that is the
+// page as it stands before its font has come, and the place was then a line off, and taken for the student's own.
+test.describe('the font comes after the page', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('Back from another document puts the page where it was left', async ({ page }) => {
+    await page.goto('/app/tissues', { waitUntil: 'domcontentloaded' });
+    await expect(main(page)).toBeFocused();
+    await page.evaluate(() => Promise.all([document.fonts.load('600 14px Sarabun', 'Aก'), document.fonts.ready]));
+    await expect.poll(() => page.evaluate(() => { window.scrollTo(0, 900); return Math.round(window.scrollY); })).toBe(900);
+    const left = await reading(page);
+    await page.waitForTimeout(400); // the place is kept 150 ms after the last scroll
+    await page.goto('/app/schedule', { waitUntil: 'domcontentloaded' });
+    await expect(main(page)).toBeFocused();
+    let come;
+    const wait = new Promise((done) => { come = done; });
+    await page.route('**/*.woff2', async (route) => { await wait; await route.continue(); });
+    await page.goBack({ waitUntil: 'commit' });
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY)), 'gone back to').toBeGreaterThan(800);
+    come();
+    await page.evaluate(() => Promise.all([document.fonts.load('600 14px Sarabun', 'Aก'), document.fonts.ready]));
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(900);
+    expect(await reading(page)).toEqual(left);
+  });
+});

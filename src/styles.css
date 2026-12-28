@@ -924,6 +924,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    moves. 60vh left the footer on screen and cost 0.16 CLS at boot. */
 .vmx-view-fallback { min-height: 100vh; min-height: 100dvh; }
 .vmx-main--wide { max-width: 1100px; }
+/* On a tablet the two measures differ by a few pixels only, and the heading stepped sideways from page to page. */
+@media (max-width: 1180px) { .vmx-main { max-width: none; } }
 
 .vmx-header {
   display: flex; justify-content: space-between; align-items: center;
@@ -4889,7 +4891,8 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   margin: 0 auto var(--space-3);
 }
 .vmx-state-panel.is-roomy { box-sizing: border-box; min-height: 307px; }
-.vmx-state-panel.is-roomy .vmx-state-panel__icon { width: auto; height: 180px; align-content: center; margin-bottom: var(--space-3); }
+.vmx-state-panel--error.is-roomy { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.vmx-state-panel--loading.is-roomy .vmx-state-panel__icon { width: auto; height: 180px; align-content: center; margin-bottom: var(--space-3); }
 .vmx-state-panel__loader-art {
   display: block;
   width: 56px;
@@ -4900,7 +4903,7 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   .vmx-empty-art,
   .vmx-state-panel__art { width: min(200px, 72%); }
   .vmx-state-panel.is-roomy { min-height: 299px; }
-  .vmx-state-panel.is-roomy .vmx-state-panel__icon { height: 150px; }
+  .vmx-state-panel--loading.is-roomy .vmx-state-panel__icon { height: 150px; }
 }
 
 /* The rail's overflow row — everything the cap left out, handed to the
@@ -6773,12 +6776,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   .vmx-video-card:hover, .vmx-video-card:hover .vmx-video-thumb-img { transform: none; }
 }
 @media (max-width: 640px) {
-  .vmx-fac-chips {
-    flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-4); scrollbar-width: none;
-    margin-inline: calc(-1 * var(--space-4)); padding: 3px var(--space-4);
-  }
-  .vmx-fac-chips::-webkit-scrollbar { display: none; }
-  .vmx-fac-chips > * { flex-shrink: 0; scroll-snap-align: start; }
   /* A shelf, not a feed: one row per clip with the cover on the left (the
      MasterClass and Apple Podcasts library pattern), about a third of the
      height of a full-width card. */
