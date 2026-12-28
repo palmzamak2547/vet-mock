@@ -64,6 +64,17 @@ test('a volume pulled out shows its own pictures, each a way into the library', 
   await expect(plates.first()).toBeVisible();
 });
 
+test('the next volume pulled out shows its own pictures, not those of the one before', async ({ page }) => {
+  await open(page, { width: 1133, height: 687 });
+  const plates = page.getByRole('list', { name: 'ภาพจริงของวิชานี้ในคลังภาพ' }).getByRole('link');
+  await page.locator('#vw-spine-equine-medicine').click();
+  await expect(plates).toHaveCount(4);
+  // Equine reproduction has none.
+  await page.locator('#vw-spine-equine-repro').click();
+  await expect(page.locator('#vw-volume-equine-repro')).toBeVisible();
+  await expect(plates).toHaveCount(0);
+});
+
 test('a picture book opens its own shelf of the library, and Back stands before the books again', async ({ page }) => {
   await open(page, { width: 390, height: 664 });
   const books = page.locator('.vw-plates');

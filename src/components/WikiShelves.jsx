@@ -64,14 +64,14 @@ const n = (v) => Number(v || 0).toLocaleString('en-US');
 /** The library's pictures of a pulled-out volume (shelf-plates.generated.js), in places kept for them until they are here. */
 function usePlates(id) {
   const count = PLATE_COUNTS[id] || 0;
-  const [plates, setPlates] = useState(null);
+  const [got, setGot] = useState(null); // with the volume they are of: the next one pulled out takes the same place on the page
   useEffect(() => {
     if (!count) return undefined;
     let live = true;
-    import('../lib/vetwiki/shelf-plates.generated.js').then(({ PLATES }) => PLATES[id] || [], () => []).then((all) => { if (live) setPlates(all); });
+    import('../lib/vetwiki/shelf-plates.generated.js').then(({ PLATES }) => PLATES[id] || [], () => []).then((all) => { if (live) setGot({ id, all }); });
     return () => { live = false; };
   }, [id, count]);
-  return plates || Array.from({ length: count }, () => null);
+  return got?.id === id ? got.all : Array.from({ length: count }, () => null);
 }
 
 /** A link into another page of the site that Back leads out of, and that opens in a tab of its own when asked. */
