@@ -1,0 +1,14 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "mochi",
+  "path": "/app/mochi",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 1571,
+  "state": "changed",
+  "picture": "01-vetmock-mochi-desktop-light.jpg"
+ }
+]
