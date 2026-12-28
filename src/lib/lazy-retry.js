@@ -50,8 +50,8 @@ export function lazyWithRetry(importView, pick = (mod) => mod) {
       lost.set(error, {
         again: () => get().then((mod) => put(() => mod.default)),
         forget: () => { lost.delete(error); put(make); },
-        // Whether the file's own address answers now, with the file or with word that it is gone.
-        answers: () => fetch(lostUrl(error, importView).href, { method: 'HEAD', cache: 'no-store' }),
+        // Whether the file's own address answers now, with the file or with word that it is gone. An error that names no script has none.
+        answers: async () => fetch(lostUrl(error, importView).href, { method: 'HEAD', cache: 'no-store' }),
       });
       throw error;
     }));

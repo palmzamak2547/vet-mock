@@ -73,7 +73,7 @@ export default class ErrorBoundary extends Component {
       // Safari keeps a file that the page borrows from another failed for the life of the document, whatever is asked
       // for again, and a release takes the old files away. Once the page's own address answers, only a new document
       // helps: reloadLost makes one, at most once in a minute.
-      if (!('fallback' in this.props) && this.state.error === error) lostPart(error)?.answers().then(() => this.state.error === error && reloadLost(error), () => {});
+      if (!('fallback' in this.props)) lostPart(error)?.answers().then(() => this.state.error === error && reloadLost(error), () => {});
       return false;
     }
     this.setState((now) => now.error === error && { error: null });

@@ -37,11 +37,18 @@ async function expectMochi(page) {
 
 for (const [what, pattern] of [['script', SCRIPT], ['stylesheet', STYLES]]) {
   test(`a page whose ${what} was lost opens by itself once the connection is back`, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
     const lost = await open(page, '/app/mochi', pattern);
     await expect(card(page)).toBeVisible();
+    const before = lost.asked;
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    // A lost script is asked for, and then whether its address answers; a stylesheet has no such second question.
+    await expect.poll(() => lost.asked, 'a try while it is still lost').toBeGreaterThanOrEqual(before + (what === 'script' ? 2 : 1));
     lost.on = false;
     await page.evaluate(() => window.dispatchEvent(new Event('online')));
     await expectMochi(page);
+    expect(errors, 'no error of its own on the way').toEqual([]);
   });
 }
 
