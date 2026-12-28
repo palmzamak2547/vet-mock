@@ -420,8 +420,9 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
             {/* Only when there is something to go back to. */}
             {(!bankLoaded || scopedAnalytics.weakQuestions.length > 0 || bookmarks.length > 0) && (
               <div className="vmx-prog-go">
-                {/* Its place is held until the questions are in: coming late, it halved the button beside it and moved it. */}
-                {!bankLoaded && <button className="vmx-btn vmx-btn-primary" disabled>ทำข้อที่อ่อน</button>}
+                {/* Its place is held until the questions are in, with room for the count: coming late, it halved the button
+                    beside it and moved it, and the count alone sent that button to a row of its own on a phone. */}
+                {!bankLoaded && <button className="vmx-btn vmx-btn-primary" disabled>ทำข้อที่อ่อน <span aria-hidden="true" style={{ visibility: 'hidden' }}>(00)</span></button>}
                 {bankLoaded && scopedAnalytics.weakQuestions.length > 0 && (
                   <button className="vmx-btn vmx-btn-primary" onClick={() => { setSubject('all'); setTopic(null); setPracticeMode('weak'); setMode('quick'); setView('config'); }}
                     title={yearScope === 'all' ? 'การฝึกจะใช้เฉพาะข้อของปีที่เลือกอยู่' : undefined}>

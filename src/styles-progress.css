@@ -22,7 +22,8 @@
 .vmx-prog-pct { font-size: 32px; line-height: 1.15; font-weight: 700; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
 .vmx-prog-facts { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .vmx-prog-facts li { display: grid; grid-template-columns: 22px auto minmax(0, 1fr); align-items: center; gap: 0 10px; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
-.vmx-prog-facts b { font-size: 24px; line-height: 1.2; font-weight: 700; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
+/* Room for three digits: the words stand in one line under each other, and stay where they are when a count comes in. */
+.vmx-prog-facts b { min-width: 3ch; font-size: 24px; line-height: 1.2; font-weight: 700; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
 .vmx-prog-facts .is-run svg { color: var(--clr-gold-text); }
 .vmx-prog-facts .is-weak svg { color: var(--clr-rose-text); }
 .vmx-prog-go { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; }
@@ -93,6 +94,7 @@
   .vmx-prog-now { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .vmx-prog-facts { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
   .vmx-prog-facts li { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; text-align: center; }
+  .vmx-prog-facts b { min-width: 0; }
   .vmx-prog-go { width: 100%; }
   .vmx-prog-drills button { padding-inline: 0; }
 }
