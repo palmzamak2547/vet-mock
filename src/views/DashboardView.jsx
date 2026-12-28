@@ -471,7 +471,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
                         <span className="vmx-prog-name">{c.name}</span>
                         <span className="vmx-meter has-goal"><i style={{ '--share': c.pct }} /></span>
                         {/* The line is there before the bank is, so nothing moves when the count comes. */}
-                        <span className="vmx-prog-said">{c.coverage?.total > 0 ? `ทำแล้ว ${c.coverage.covered}/${c.coverage.total} ข้อ` : '\u00a0'}</span>
+                        <span className="vmx-prog-said">{c.coverage?.total > 0 ? `ทำแล้ว ${c.coverage.covered.toLocaleString()}/${c.coverage.total.toLocaleString()} ข้อ` : '\u00a0'}</span>
                       </span>
                       <span className="vmx-prog-pair"><b>{`${c.pct}%`}</b></span>
                     </button>

@@ -26,10 +26,10 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { test, PINNED_NOW } from './fixtures.js';
-import { ROUTES, studiedQuestions, isNoise, visit, readScreen } from './lib/routes.js';
+import { ROUTES, coursesOf, studiedQuestions, isNoise, visit, readScreen } from './lib/routes.js';
 import * as D from './lib/defects.js';
 import { ALLOW } from './lib/defect-allow.js';
-import { TOKEN_KEY, SESSION, UID, accountRow, network, pdf, seedPersona, stubSideEffects } from './lib/student.js';
+import { TOKEN_KEY, SESSION, UID, busyRow, network, pdf, seedPersona, stubSideEffects } from './lib/student.js';
 import { SCHEMES, sweepSizes } from '../../scripts/lib/screens.mjs';
 import { isUnknownAppPath } from '../../src/lib/view-route.js';
 import { QB, loadQB } from '../../src/data/questions.js';
@@ -52,8 +52,8 @@ const ROUTE_LIST = [...ROUTES, ['landing', '/']].filter(([, p]) => !ONLY || (ONL
 async function prepare(page, context, baseURL, { persona = 'student', state = 'settled' } = {}) {
   const origin = new URL(baseURL).origin;
   const studied = await studiedQuestions();
-  const now = Date.parse(PINNED_NOW);
-  const net = { state, holding: state === 'loading', entry: new Set(), account: persona === 'student' ? accountRow(studied, now) : null };
+  const now = Date.parse(PINNED_NOW), courses = await coursesOf(5);
+  const net = { state, holding: state === 'loading', entry: new Set(), account: persona === 'student' ? busyRow(studied, now, courses) : null, papers: true, courses };
   if (state === 'failed') {
     const html = await (await context.request.get(`${origin}/`)).text().catch(() => '');
     for (const m of html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.js)"/g)) net.entry.add(m[1]);

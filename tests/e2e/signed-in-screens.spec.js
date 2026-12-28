@@ -419,3 +419,66 @@ test.describe('the shelf shows the pages it names (docs/PAGE-LAYERS.md)', () => 
   });
 });
 
+// The modelled student has answers and files in every course. With twelve answers and an empty shelf nobody saw these.
+test('counts, course codes and ways on a page are written for a student', async ({ page, context, baseURL }) => {
+  const origin = new URL(baseURL).origin, size = { width: 480, height: 960 };
+  const words = () => page.locator('main').innerText();
+  for (const [path, seen] of [['/app/library', /\d,\d{3} ไฟล์/], ['/app/progress', /\/\d,\d{3} ข้อ/]]) {
+    await open(page, context, path, { size, origin });
+    await expect.poll(words, { message: path, timeout: 20_000 }).toMatch(seen);
+    expect((await words()).match(/(?<![\d,.])\d{4,}(?= (?:ข้อ|ไฟล์|ใบ|รายการ))|TBD\S*/g), path).toBeNull();
+  }
+  // The start of a review: one way on. The way back is in the bar.
+  await open(page, context, '/app/review', { size, origin });
+  await expect(page.getByRole('button', { name: 'เริ่มทบทวน', exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('main').getByRole('button', { name: 'กลับ', exact: true })).toHaveCount(0);
+  // The second tab of a course: six cards of one kind, one edge. Two of them wore the course's own colour, a blue.
+  await page.goto('/app/study');
+  await page.locator('.vmx-subject-card[data-subject="aquatic-clinic"]').click();
+  await page.getByRole('tab', { name: 'สื่อเรียนและโหมดสอบ' }).click();
+  const cards = page.locator('.vmx-mode-card');
+  await expect(cards.filter({ hasText: /เอกสารจริง \d+ ไฟล์/ })).toBeVisible();
+  expect(new Set(await cards.evaluateAll((all) => all.map((el) => getComputedStyle(el).borderTopColor))).size).toBe(1);
+});
+
+// Term, year and kind were three rows of chips, each drawn only once the documents had said what it holds.
+test("the library's filters stand in one row from the first paint, and a choice in the address says its name", async ({ page, context, baseURL }) => {
+  const origin = new URL(baseURL).origin, row = page.locator('.vmx-lib-picks');
+  for (const width of [320, 480, 1133]) {
+    await open(page, context, '/app/library?kind=slide', { size: { width, height: 800 }, origin });
+    await expect(row.getByRole('combobox', { name: 'ชนิดเอกสาร' })).toHaveValue('slide');
+    await expect(row.getByRole('combobox', { name: 'ปีการศึกษา' })).toBeEnabled({ timeout: 20_000 });
+    const boxes = await row.getByRole('combobox').evaluateAll((all) => all.map((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.top), r.height >= 44, r.right <= innerWidth]; }));
+    expect(boxes, `${width} px`).toEqual(Array(3).fill([boxes[0][0], true, true]));
+  }
+  await row.getByRole('combobox', { name: 'เทอม' }).selectOption({ label: 'ภาคปลาย' });
+  await expect(page).toHaveURL(/semester=2/);
+  await expect(page.locator('.vmx-lib-subject-meta').first()).toContainText('ภาคปลาย');
+});
+
+// On an iPad on its side the goals open beside the courses: the row of cards next to them grew with them, by up to 449 px.
+test('opening the goals on Home leaves the course cards as tall as they were', async ({ page, context, baseURL }) => {
+  const cards = page.locator('.vmx-subject-grid > .vmx-subject-card');
+  const heights = () => cards.evaluateAll((all) => all.map((el) => el.offsetHeight));
+  for (const size of [{ width: 1133, height: 687 }, { width: 1600, height: 900 }]) {
+    await open(page, context, '/app', { size, origin: new URL(baseURL).origin });
+    await expect.poll(() => cards.count()).toBeGreaterThan(8);
+    const before = Math.max(...await heights());
+    await page.locator('.vmx-home-extras > summary').click();
+    await expect(page.locator('.vmx-home-extras')).toHaveAttribute('open', '');
+    await expect(page.getByText('ภารกิจประจำวัน')).toBeVisible();
+    expect(Math.max(...await heights()) - before, `${size.width} px`).toBeLessThan(90);
+  }
+});
+
+// The way in ran the whole width of the card, over the drawing: the fish lost its lower half.
+test("a course's review card keeps its drawing free of the button", async ({ page, context, baseURL }) => {
+  for (const width of [390, 480]) {
+    await open(page, context, '/app/study', { size: { width, height: 900 }, origin: new URL(baseURL).origin });
+    await page.locator('.vmx-subject-card[data-subject="aquatic-clinic"]').click();
+    const button = page.locator('.vmx-panic-cta');
+    await expect(button).toBeVisible();
+    const [right, card] = await button.evaluate((el) => { const box = el.closest('button').getBoundingClientRect(); return [el.getBoundingClientRect().right - box.left, box.width]; });
+    expect(right / card, `${width} px`).toBeLessThan(0.6);
+  }
+});

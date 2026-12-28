@@ -14,11 +14,12 @@ import { QB_EXOTIC } from '../../src/data/questions-exotic.js';
 import { QUESTIONS_MID86_EQUINE_MEDICINE } from '../../src/data/questions-mid86-equine-medicine.js';
 
 // Runs in the page before it loads: Thai a canvas draws (a game's prompt), which no text walk sees.
+// A card that carries a question keeps the question's language, and its canvas says so, as an element of the page does.
 function recordCanvasThai() {
   const draw = CanvasRenderingContext2D.prototype.fillText;
   window.__vmxCanvasThai = new Set();
   CanvasRenderingContext2D.prototype.fillText = function fillText(text, ...rest) {
-    if (/[\u0E00-\u0E7F]/.test(String(text))) window.__vmxCanvasThai.add(String(text));
+    if (/[\u0E00-\u0E7F]/.test(String(text)) && this.canvas.lang !== 'th') window.__vmxCanvasThai.add(String(text));
     return draw.call(this, text, ...rest);
   };
 }
@@ -185,6 +186,8 @@ for (const [view, path] of ROUTES) {
     await settle(page);
     // VetWiki's index draws its featured topic once the topics are in; the walk reads it drawn.
     if (path === '/wiki') await page.locator('.vw-featured').waitFor({ timeout: LOADING_BUDGET_MS });
+    // The studio opens on a card, drawn a moment after the page.
+    if (path === '/app/tools/cards') await page.locator('img[src^="blob:"]').first().waitFor({ timeout: LOADING_BUDGET_MS });
     expect((await page.evaluate(readScreen)).errorCard, `${path}: the English page crashed`).toBe(false);
     const lang = await page.evaluate(() => document.documentElement.lang);
     const left = [

@@ -157,6 +157,37 @@ test('the IG studio draws question cards on the kit, light or dark, and saves th
   expect((await download).suggestedFilename()).toMatch(/^vetmock-q\d+-1-dark\.png$/);
 });
 
+// Until 5.401 the page opened on a form and half a page of nothing: a theme or a paper was chosen without seeing it.
+test('the IG studio opens on a card already made, and every choice shows on it', async ({ page }) => {
+  await seed(page, { theme: 'light' });
+  await page.goto('/app/tools/cards');
+  const cards = page.locator('img[alt^="การ์ดคำถามข้อ"]');
+  await expect(cards).toHaveCount(1, { timeout: 30_000 });
+  await expect(page.getByRole('button', { name: 'บันทึกรูป', exact: true })).toBeVisible();
+  // Every year's questions come a moment after this year's: the card on show stays the one it was.
+  await expect(page.getByText(/สุ่มจากข้อสอบ \d,[\d,]+ ข้อ/)).toBeVisible({ timeout: 30_000 });
+  const said = await cards.first().locator('xpath=..').innerText();
+  const corner = () => cards.first().evaluate(async (el) => {
+    await el.decode(); const c = document.createElement('canvas'); c.width = c.height = 1;
+    const g = c.getContext('2d'); g.drawImage(el, 20, 20, 1, 1, 0, 0, 1, 1); return g.getImageData(0, 0, 1, 1).data[0];
+  });
+  expect(await corner()).toBeGreaterThan(200);
+  await page.getByRole('group', { name: 'ธีมของการ์ด' }).getByRole('button', { name: 'มืด' }).click();
+  await expect.poll(corner).toBeLessThan(80);
+  expect(await cards.first().locator('xpath=..').innerText()).toBe(said);
+  await page.getByLabel('วิชา', { exact: true }).selectOption('one-health');
+  await expect(cards.first()).toHaveAttribute('alt', /One Health/);
+  await expect(cards).toHaveCount(1);
+  // A theme chosen while the cards of another course are still being drawn redraws that course, not the one on show.
+  await page.evaluate(() => {
+    const course = document.querySelector('#vmx-ig-subject');
+    course.value = 'epidemiology'; course.dispatchEvent(new Event('change', { bubbles: true }));
+    [...document.querySelectorAll('[aria-label="ธีมของการ์ด"] button')].find((el) => el.textContent === 'สว่าง').click();
+  });
+  await expect.poll(corner).toBeGreaterThan(200);
+  await expect(cards.first()).toHaveAttribute('alt', /ระบาดวิทยา/);
+});
+
 // A VetWiki topic as a card: drawn on the device in the app's theme, clean
 // for the longest title and the shortest, with the counts of the article.
 test('a VetWiki topic draws a clean card in the app theme, for the longest and the shortest title', async ({ page }) => {

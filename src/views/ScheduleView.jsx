@@ -507,7 +507,7 @@ export default function ScheduleView({ goHome, setSubject, setTopic, setMode, se
 
         {hasTimetable && (
           <p className="vmx-sched-foot">
-            ตารางอาจเปลี่ยน เช็กกับเพื่อนในห้องอีกครั้งก่อนสอบ{' '}
+            <span>ตารางอาจเปลี่ยน เช็กกับเพื่อนในห้องอีกครั้งก่อนสอบ</span>
             <button type="button" className="vmx-inline-action vmx-schedule-report" onClick={() => setView('feedback')}>แจ้งข้อมูลผิด</button>
           </p>
         )}

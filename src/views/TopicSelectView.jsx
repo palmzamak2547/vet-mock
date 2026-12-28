@@ -569,12 +569,12 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
           className="vmx-mode-card"
           disabled={!setAvailable}
           onClick={() => choose('all')}
-          style={{ borderColor: subjectMeta?.color, opacity: setAvailable ? 1 : 0.55 }}
+          style={{ opacity: setAvailable ? 1 : 0.55 }}
         >
           <div className="icon"><NavIcon name="practice" size={20} /></div>
           <div className="title">ฝึกซ้อม</div>
           <div className="sub">{setAvailable
-            ? `ขั้นฝึกของวิชานี้ ${scopedAll.toLocaleString('en-US')} ข้อ, ปรับจำนวน/เวลาได้`
+            ? `${scopedAll.toLocaleString('en-US')} ข้อ เลือกจำนวนเองได้`
             : resources.questions?.available ? `ไม่มีข้อในช่วง${paperLabel}` : 'ยังไม่มีข้อสอบในวิชานี้'}</div>
         </button>
 
@@ -589,12 +589,12 @@ export default function TopicSelectView({ subject, setSubject, setTopic, setView
             setTopic(null);
             setView('config');
           }}
-          style={{ borderColor: subjectMeta?.color, opacity: setAvailable ? 1 : 0.55 }}
+          style={{ opacity: setAvailable ? 1 : 0.55 }}
         >
           <div className="icon"><NavIcon name="exam" size={20} /></div>
           <div className="title">สอบจริง</div>
           <div className="sub">{setAvailable
-            ? 'ขั้นแบบสอบ 50 ข้อ × 60 วิ เฉลยหลังส่ง'
+            ? '50 ข้อ ข้อละ 60 วิ เฉลยหลังส่ง'
             : resources.questions?.available ? `ไม่มีข้อในช่วง${paperLabel}` : 'ยังไม่มีข้อสอบในวิชานี้'}</div>
         </button>
 

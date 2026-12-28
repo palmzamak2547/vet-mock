@@ -5538,6 +5538,11 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   .vmx-vitals-rail { grid-column: -3 / -1; grid-row: 1 / span 3; align-self: start; }
   .vmx-command-center-layout:has(> .vmx-duty-stream > .vmx-phase-moved) { grid-template-rows: auto auto auto 1fr; }
   .vmx-command-center-layout:has(> .vmx-duty-stream > .vmx-phase-moved) > .vmx-vitals-rail { grid-row-end: span 4; }
+  /* Opened, the goals make the panels two rows of cards taller: that many more stand beside them, or one row grew by 330 to 450 px of nothing. */
+  .vmx-command-center-layout:has(.vmx-home-extras[open]) { grid-template-rows: repeat(4, auto) 1fr; }
+  .vmx-command-center-layout:has(.vmx-home-extras[open]) > .vmx-duty-stream ~ .vmx-vitals-rail { grid-row-end: span 5; }
+  .vmx-command-center-layout:has(.vmx-home-extras[open]):has(> .vmx-duty-stream > .vmx-phase-moved) { grid-template-rows: repeat(5, auto) 1fr; }
+  .vmx-command-center-layout:has(.vmx-home-extras[open]):has(> .vmx-duty-stream > .vmx-phase-moved) > .vmx-duty-stream ~ .vmx-vitals-rail { grid-row-end: span 6; }
   .vmx-command-center .vmx-subject-card--illustrated { --subject-card-inset: 14px; --subject-cover-height: 128px; }
   .vmx-command-center .vmx-subject-card .sub { display: none; }
 }

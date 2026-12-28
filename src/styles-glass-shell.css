@@ -28,7 +28,7 @@
   /* Bars: at 84% a dark film under the bar turned it mud brown, and where nothing is blurred the page's own words
      read through behind the labels. */
   --g-bar: color-mix(in oklab, var(--clr-surface) 95%, transparent);
-  --g-sheet: color-mix(in oklab, var(--clr-surface) 88%, transparent);
+  --g-sheet: color-mix(in oklab, var(--clr-surface) 97%, transparent);
   --g-paper: color-mix(in oklab, var(--clr-surface) 95%, transparent);
   --g-hair: color-mix(in oklab, var(--clr-border) 58%, transparent);
   --g-hi-soft: rgb(255 255 255 / 0.65);
@@ -46,7 +46,7 @@
   --g-plate: color-mix(in oklab, var(--clr-surface) 52%, transparent);
   --g-plate-strong: color-mix(in oklab, var(--clr-surface) 70%, transparent);
   --g-bar: color-mix(in oklab, var(--clr-surface) 95%, transparent);
-  --g-sheet: color-mix(in oklab, var(--clr-surface) 90%, transparent);
+  --g-sheet: color-mix(in oklab, var(--clr-surface) 97%, transparent);
   --g-hair: color-mix(in oklab, var(--clr-ink) 12%, transparent);
   --g-hi-soft: color-mix(in oklab, var(--clr-ink) 14%, transparent);
   --g-shade: rgb(0 0 0 / 0.25);

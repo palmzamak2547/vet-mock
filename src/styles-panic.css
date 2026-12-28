@@ -47,9 +47,10 @@ html.dark .vmx-panic-card {
   position: relative;
   z-index: 1;
   margin-top: auto;
+  align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  gap: 22px;
+  gap: 14px;
   padding: 8px 11px;
   border-radius: 6px;
   background: var(--clr-surface);
