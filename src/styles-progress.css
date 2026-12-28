@@ -104,3 +104,11 @@
   .vmx-prog-trends { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   .vmx-prog-side { display: grid; gap: var(--space-4); }
 }
+
+/* The app hides its buttons on paper, and here the rows are buttons. The drills and the backup have nothing to say there. */
+@media print {
+  .vmx-prog-rows button { display: flex !important; }
+  .vmx-prog-drills, .vmx-prog-backup, .vmx-prog-more { display: none; }
+  .vmx-prog-grid, .vmx-prog-side { display: block; }
+  .vmx-prog-grid > *, .vmx-prog-side > * { margin-bottom: var(--space-4); }
+}

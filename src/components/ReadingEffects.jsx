@@ -35,7 +35,7 @@ export function ReadPicker({ icon, label, children, ...select }) {
 
 // `lead` and `trail`: a page's own tools, before and after the two of this piece.
 export default function ReadingEffects({ children, contentKey, lead = null, trail = null }) {
-  const content = useRef(null), stage = useRef(null), scope = useRef(null);
+  const content = useRef(null), stage = useRef(null), scope = useRef(null), tools = useRef(null), bar = useRef(null);
   const marked = useRef([]), position = useRef(0);
   const [notice, setNotice] = useState('');
   const [focus, setFocus] = useState(false);
@@ -65,6 +65,7 @@ export default function ReadingEffects({ children, contentKey, lead = null, trai
     // A new topic/search must never keep highlighting a removed paragraph.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus, contentKey]);
+  useEffect(() => { if (focus) bar.current?.focus({ preventScroll: true }); }, [focus]);
   useEffect(() => {
     if (effectivePointer === 'none') return undefined;
     let left = false, owner = null, fx = null;
@@ -80,7 +81,7 @@ export default function ReadingEffects({ children, contentKey, lead = null, trai
   }, [effectivePointer]);
   useEffect(() => { scope.current?.setQuiet(reduced); }, [reduced]);
   return <div className={`vmx-reading-effects${focus ? ' is-focused' : ''}`}>
-    <div className="vmx-reading-tools" role="group" aria-label="ช่วยโฟกัสการอ่าน">
+    <div ref={tools} className="vmx-reading-bar"><div className="vmx-reading-tools" role="group" aria-label="ช่วยโฟกัสการอ่าน">
       {lead}
       <ReadTool icon="target" label="โฟกัส" aria-label="โฟกัสทีละย่อหน้า" aria-pressed={focus} onClick={() => setFocus(value => !value)} />
       {/* The marks a pointer draws are gone in a moment and never saved. "ปิดตัวชี้" is one of the choices. */}
@@ -88,20 +89,21 @@ export default function ReadingEffects({ children, contentKey, lead = null, trai
         {POINTERS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
       </ReadPicker>
       {trail}
-    </div>
+    </div></div>
     {/* A chosen pointer that resolves to none is not broken — reduced motion
         turns it off on purpose. Saying nothing made the picker look dead. */}
     {pointer !== 'auto' && pointer !== 'none' && effectivePointer === 'none'
       && <p className="vmx-reading-effect-hint">ปิดตัวชี้ไว้ตามการตั้งค่าลดการเคลื่อนไหว เปลี่ยนได้ที่เมนูธีม</p>}
     {notice && <p className="vmx-reading-effect-hint" role="status">{notice}</p>}
-    {/* At the thumb, over the tab bar: the row of tools has scrolled away by the second paragraph. */}
-    {focus && <div className="vmx-reading-focus-controls">
+    <div className="vmx-reading-effect-anchor" aria-hidden="true"><div ref={stage} className="vmx-reading-effect-stage" data-reading-pointer={effectivePointer} /></div>
+    <div ref={content} data-reading-content="true">{children}</div>
+    {/* At the thumb, in the middle of the text it moves through: the row of tools has scrolled away by the second
+        paragraph. It stands after the text, so the keyboard is brought to it and, at the end, back to its tool. */}
+    {focus && <div ref={bar} className="vmx-reading-focus-controls" role="group" aria-label="โฟกัสทีละย่อหน้า" tabIndex={-1}>
       <button type="button" aria-label="ย่อหน้าก่อนหน้า" disabled={place.index <= 1} onClick={() => select(position.current - 1, true)}>ก่อนหน้า</button>
       <span role="status">{place.total ? `${place.index} / ${place.total}` : 'เปิดเนื้อหาเพื่อเริ่มโฟกัส'}</span>
       <button type="button" aria-label="ย่อหน้าถัดไป" disabled={!place.total || place.index >= place.total} onClick={() => select(position.current + 1, true)}>ถัดไป</button>
-      <CloseButton onClick={() => setFocus(false)} label="เลิกโฟกัส" />
+      <CloseButton onClick={() => { setFocus(false); tools.current?.querySelector('[aria-pressed]')?.focus({ preventScroll: true }); }} label="เลิกโฟกัส" />
     </div>}
-    <div className="vmx-reading-effect-anchor" aria-hidden="true"><div ref={stage} className="vmx-reading-effect-stage" data-reading-pointer={effectivePointer} /></div>
-    <div ref={content} data-reading-content="true">{children}</div>
   </div>;
 }

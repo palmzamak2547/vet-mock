@@ -286,3 +286,10 @@ html[data-vt="theme"] .topbar-in, html[data-vt="theme"] .tabbar { view-transitio
 @keyframes print-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .foot-print.is-in .foot-ink { animation: print-wipe 2000ms var(--ease-out) both; }
 @media (prefers-reduced-motion: reduce) { .foot-print.is-in .foot-ink { animation: none; } }
+
+/* On paper nothing waits to be scrolled to: every card below the first screen was an empty page. */
+@media print {
+  .reveal-ready [data-reveal]:not(.is-in) { opacity: 1; transform: none; }
+  .reveal-ready [data-reveal]:not(.is-in) .dcard-art { opacity: var(--art-opacity); }
+  .reveal-ready [data-reveal]:not(.is-in) .dcard-index i { opacity: 1; }
+}

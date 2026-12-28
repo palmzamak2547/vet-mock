@@ -43,3 +43,6 @@
 .vmx-trend-key::before { content: ""; width: 20px; height: 1px; background: var(--chart-rule); }
 
 @media (forced-colors: active) { .vmx-week-col i, .vmx-meter i, .vmx-key::before { forced-color-adjust: none; } }
+
+/* The days are buttons, and the app hides its buttons on paper. */
+@media print { .vmx-week-days button { display: grid !important; } }

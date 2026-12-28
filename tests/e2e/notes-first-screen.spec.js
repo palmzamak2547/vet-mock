@@ -49,9 +49,11 @@ for (const size of [{ width: 390, height: 664 }, { width: 1133, height: 687 }]) 
     await page.getByRole('button', { name: 'โฟกัสทีละย่อหน้า', exact: true }).click();
     const next = page.getByRole('button', { name: 'ย่อหน้าถัดไป', exact: true });
     for (let i = 0; i < 4; i += 1) await next.click();
-    // Once the page has stood still, no part of the bar lies under the header or the tab bar, and the paragraph shows.
+    // Once the page has stood still, the bar is in the middle of its text and no part of it lies under the header or the tab bar, and the paragraph shows.
     await expect.poll(() => page.evaluate(() => {
       const bar = document.querySelector('.vmx-reading-focus-controls');
+      const box = bar.getBoundingClientRect(), text = bar.closest('.vmx-reading-effects').getBoundingClientRect();
+      const inText = box.left >= text.left && box.right <= text.right && Math.abs(box.left + box.right - text.left - text.right) <= 2;
       const free = [...bar.querySelectorAll('button')].every((b) => {
         const r = b.getBoundingClientRect();
         return [[r.left + r.width / 2, r.top + 3], [r.left + r.width / 2, r.bottom - 3]]
@@ -59,8 +61,10 @@ for (const size of [{ width: 390, height: 664 }, { width: 1133, height: 687 }]) 
       });
       const p = document.querySelector('.vm-reading-selected').getBoundingClientRect();
       const head = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
-      return free && p.top >= head && p.top < bar.getBoundingClientRect().top;
+      return free && inText && p.top >= head && p.top < bar.getBoundingClientRect().top;
     }), { timeout: 8_000 }).toBe(true);
+    await page.getByRole('button', { name: 'เลิกโฟกัส', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'โฟกัสทีละย่อหน้า', exact: true })).toBeFocused();
   });
 }
 

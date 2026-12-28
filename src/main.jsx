@@ -21,6 +21,7 @@ import './lib/install-prompt.js'
 import { applyMotionPreference, subscribeMotionPreferences } from './lib/motion-preferences.js'
 import { readUiLang, showInterfaceIn } from './lib/ui-lang.js'
 import { opensOnFirstPage } from './lib/view-route.js'
+import { lightOnPaper } from './lib/family/paper.js'
 
 // Everything that reads the student's stored data, in the order it always ran.
 function startApp() {
@@ -46,6 +47,7 @@ function startApp() {
 // just observes performance entries and persists samples to
 // localStorage. DashboardView reads + plots these.
 startWebVitals()
+lightOnPaper()
 
 // iOS audio gesture unlock — install a one-time listener on the first
 // pointer/keyboard interaction with the page. Once fired, the audio
