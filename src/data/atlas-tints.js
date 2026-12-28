@@ -23,7 +23,7 @@ const SYSTEMS = {
 /** The photographs of the same organ in the picture library (src/data/specimens.js), by part. */
 export const PHOTOS = {
   heart: 'heart', 'right-lung': 'lungs', 'left-lung': 'lungs', trachea: 'lungs', liver: 'liver-cast', gallbladder: 'gallbladder', 'small-intestine': 'small-intestine',
-  'right-kidney': 'kidney-dog', 'left-kidney': 'kidney-dog', cerebrum: 'brain', cerebellum: 'brain', brainstem: 'brain', eyeball: 'brain-eyes',
+  'right-kidney': 'kidney-dog', 'left-kidney': 'kidney-dog', cerebrum: 'brain', cerebellum: 'brain', brainstem: 'brain', eyeball: 'eye', lens: 'eye-ciliary',
 };
 
 const PARTS = {

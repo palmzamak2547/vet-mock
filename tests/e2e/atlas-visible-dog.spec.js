@@ -35,6 +35,14 @@ test('whole-body default opens and keeps source organs through layer and quality
   expect(errors).toEqual([]);
 });
 
+test('the lens inside the eyeball has a photograph of its own, with the ciliary processes round it', async ({ page }) => {
+  await page.goto('/app/atlas#specimen=canine-visible-ajou&part=lens');
+  await expect(page.locator('[data-atlas-state]')).toHaveAttribute('data-atlas-state', 'ready', { timeout: 45000 });
+  await page.getByRole('button', { name: 'ดูภาพจริง', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('เลนส์กับ ciliary processes');
+  await expect(page.locator('.vmx-pic-legend li b')).toHaveText(['l', 'cp']);
+});
+
 // A link opens the Atlas as a page of its own (src/atlas-main.jsx), the app opens it as a view: two ways to the library.
 for (const way of ['by its link', 'inside the app']) {
   test(`an organ of the model opened ${way} leads to its photograph, and Back to the same organ again`, async ({ page }) => {

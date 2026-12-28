@@ -25,10 +25,12 @@ test('a question gets the picture of what it names', () => {
   assert.equal(of(6843), 'lumpy-skin');
   assert.equal(of(106293), 'real-heart-open');
   assert.equal(of(106294), 'real-heart-open');
+  assert.equal(of(692059), 'real-eye-ciliary');
 });
 
 test('no picture where it would say nothing or something else', () => {
   assert.equal(of(531), null, 'a vaccine');
+  assert.equal(of(53038), null, 'what a drug does to the ciliary body');
   assert.equal(of(1565), null, 'a disease of the valve, and the heart shown is healthy');
   assert.equal(of(694476), null, 'where to listen, not what is inside');
   assert.equal(of(694659), null, 'interstitial pneumonia of another virus than PRRS');

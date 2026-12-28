@@ -180,6 +180,7 @@ const PART_OF = {
   'primordial-follicle': 'รังไข่ ovary', 'secondary-follicle': 'รังไข่ ovary', 'mature-follicle': 'รังไข่ ovary',
   alveoli: 'ปอด lung', bronchiole: 'ปอด lung',
   'real-heart-open': 'ห้อง ลิ้นไมทรัล chambers ventricle mitral valve chordae tendineae papillary muscle',
+  'real-eye-tapetum': 'ลูกตา จอตา fundus retina choroid optic nerve', 'real-eye-iris': 'ลูกตา eye', 'real-eye-ciliary': 'ลูกตา eye ciliary body', 'real-eye': 'eye cornea กระจกตา limbus sclera',
 };
 // Pictures nobody has here: a row counts as one only when its own words say it was made so.
 const MADE_SO = [

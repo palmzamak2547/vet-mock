@@ -161,6 +161,8 @@ test('the naming round: no printed name, three rivals that are wrong, the own sy
     assert.ok(names.length >= 3);
     assert.ok(tissue.pictures.some(canAsk));
   }
+  // The whole is in every picture of its parts: "Eyeball" would be a right answer marked wrong.
+  for (const part of ['iris', 'ciliary', 'tapetum']) assert.ok(!rivals(`real-eye-${part}`).includes('real-eye'), part);
 });
 const tissueIds = new Set(ROWS.map(({ id }) => id));
 

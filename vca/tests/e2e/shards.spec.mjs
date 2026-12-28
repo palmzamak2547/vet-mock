@@ -47,13 +47,15 @@ test('the one-tap start asks for four small indexes and a few shards, never a wh
   expect(new Set(shards)).toEqual(shardsHolding(session.items.map((it) => it.key)));
 });
 
+// The set is drawn at random, and some stems hold a table: innerText puts a line break between its rows, toHaveText
+// compares textContent, which has none. So a stem is read as toHaveText reads it.
 test('a set reopened after a reload fetches its own shards and no others', async ({ page }) => {
   await page.goto('/practice?d=swine,avian&n=10');
   await page.locator('.builder-sum button.btn-ink').click();
   await expect(page).toHaveURL(/\/session$/, { timeout: 30_000 });
   await expect(page.locator('.run-card [role="radio"]').first()).toBeVisible({ timeout: 30_000 });
   const session = await page.evaluate(() => JSON.parse(localStorage.getItem('vca:session:v1')));
-  const stem = await page.locator('.q-stem').first().innerText();
+  const stem = await page.locator('.q-stem').first().textContent();
 
   const asked = watchBank(page);
   await page.reload();
@@ -69,7 +71,7 @@ test('a reopened set whose shards cannot be had says so, and the button gets the
   await page.goto(`/practice?d=${small.id}&n=10`);
   await page.locator('.builder-sum button.btn-ink').click();
   await expect(page.locator('.run-card [role="radio"]').first()).toBeVisible({ timeout: 30_000 });
-  const stem = await page.locator('.q-stem').first().innerText();
+  const stem = await page.locator('.q-stem').first().textContent();
 
   await page.route(SHARD, (route) => route.abort('connectionfailed'));
   await page.reload();
