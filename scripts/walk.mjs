@@ -79,7 +79,7 @@ function pick(f) {
 // In the page: what a finished page never is.
 function state() {
   const seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 20 && r.height > 20 && getComputedStyle(e).visibility !== 'hidden'; };
-  const open = [...document.querySelectorAll('[role="dialog"],[role="alertdialog"],[aria-modal="true"],dialog[open]')].some(seen);
+  const open = [...document.querySelectorAll('[role="dialog"],[role="alertdialog"],[aria-modal="true"],dialog[open],.vmx-fs-target.is-fullscreen')].some(seen);
   const body = getComputedStyle(document.body);
   const held = (/hidden|clip/.test(body.overflowY) && document.documentElement.scrollHeight > innerHeight + 40) || body.position === 'fixed';
   return { text: document.body.innerText || '', over: document.documentElement.scrollWidth - innerWidth, locked: held && !open };

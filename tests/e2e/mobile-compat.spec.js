@@ -467,7 +467,7 @@ test.describe('whole-app mobile compatibility', () => {
 
     await gotoSurface(page, '/app/tools/image-occlusion');
     await waitForSurface(page);
-    await page.getByRole('button', { name: 'เลือกรูป', exact: true }).click();
+    await page.locator('.vmx-occ-page input[type=file]').setInputFiles('public/figures/plates/dog-skeleton-fce7a1c006.webp');
     await page.getByRole('dialog', { name: 'แฟลชการ์ดปิดภาพ' }).waitFor({ state: 'visible', timeout: 20_000 });
     await recordStage(page, testInfo, failures, 'image-occlusion-editor');
 

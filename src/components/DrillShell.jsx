@@ -1,13 +1,16 @@
-// The frame of the two drills of the progress page: a screen of its own with one bar on top, over the whole app.
+// A screen of its own with one bar on top, over the whole app: the drills, a picture to look into, the covered pictures.
 import { useEffect } from 'react';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import NavIcon, { CloseButton } from './NavIcon.jsx';
 import { OverPage } from './OverPage.jsx';
 import '../styles-drills.css';
 
-/** `at`: what is on screen; a new one starts at its top. `way`: how far the round is, 0 to 1. */
-export default function DrillShell({ title, at, way, onBack, backLabel, onClose, onKeyDown, aside, children }) {
-  const frame = useModalFocus({ onClose, ownBack: true });
+/**
+ * `at`: what is on screen; a new one starts at its top. `way`: how far the round is, 0 to 1. `ownBack`: the page opened
+ * it with useBackCloses(); false lets this dialog close on Back by itself, through `onClose`.
+ */
+export default function DrillShell({ title, at, way, onBack, backLabel, onClose, onKeyDown, aside, ownBack = true, children }) {
+  const frame = useModalFocus({ onClose, ownBack });
   useEffect(() => {
     const box = frame.current;
     if (box) box.querySelector?.('.vmx-drill-body')?.scrollTo?.(0, 0);

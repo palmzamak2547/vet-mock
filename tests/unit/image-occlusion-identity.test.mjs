@@ -213,20 +213,20 @@ test('MT-02: the same holds when the decks live in a restored local-extras bundl
 });
 
 /** The editor's file handler, as it ships, over mocked React state. */
-function editorOnFile(readFileAsDataUrl, image) {
-  const anchor = 'const onFile = useCallback(';
+function editorOnFile(pictureToKeep, image) {
+  const anchor = 'const onFile = ';
   const start = EDITOR.indexOf(anchor);
   assert.notEqual(start, -1, 'the editor must still have onFile');
-  const end = EDITOR.indexOf('\n  }, [', start) + 4;
-  const editor = { image, masks: [mask('old', 'old anatomy')], selectedId: 'old', toasts: [], maskWrites: 0 };
+  const end = EDITOR.indexOf('\n  };', start) + 4;
+  const editor = { image, masks: [mask('old', 'old anatomy')], selectedId: 'old', toasts: [], maskWrites: 0, gone: null };
   const onFile = vm.runInNewContext('(' + EDITOR.slice(start + anchor.length, end) + ')', {
-    WARN_SIZE_BYTES: 2 * 1024 * 1024,
-    readFileAsDataUrl,
-    imageRef: { current: image },
+    pictureToKeep,
+    now: { get current() { return { imageDataUrl: editor.image, masks: editor.masks }; } },
     pickSeq: { current: 0 },
     setImageDataUrl: (v) => { editor.image = v; },
     setMasks: (v) => { editor.masks = v; editor.maskWrites += 1; },
     setSelectedId: (v) => { editor.selectedId = v; },
+    setGone: (v) => { editor.gone = v; },
     setToast: (v) => { editor.toasts.push(v); },
   });
   return { onFile, editor };
@@ -240,6 +240,8 @@ test('MT-03: replacing the image of a new deck drops the boxes drawn on the old 
   assert.equal(editor.image, 'data:image/png;base64,B');
   assert.deepEqual(plain(editor.masks), [], 'boxes and answers drawn over picture A are still attached to picture B');
   assert.equal(editor.selectedId, null, 'the selection must not point at a box that no longer exists');
+  // One tap puts the first picture and its boxes back together.
+  assert.deepEqual(plain(editor.gone), { said: 'เปลี่ยนรูปแล้ว', imageDataUrl: 'data:image/png;base64,A', masks: [mask('old', 'old anatomy')] });
 });
 
 test('MT-03: an existing deck resets on every swap, but picking the same picture again keeps the boxes', async () => {

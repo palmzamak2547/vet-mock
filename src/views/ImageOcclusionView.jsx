@@ -1,17 +1,15 @@
 // ============================================================
-// ImageOcclusionView — manage Image Occlusion decks
+// ImageOcclusionView: pictures whose names are covered
 // ============================================================
-// 3 sub-states:
-//   • empty  — no decks yet → CTA + drop zone
-//   • list   — grid of existing decks
-//   • editor — ImageOcclusionEditor mounted full-screen
+// No deck yet: a deck to try, on the page itself, and one button for the student's own picture. After that the
+// decks as pictures; a tap plays one (OcclusionPlay), the pen edits it (ImageOcclusionEditor). Both lie over the
+// page, so closing them gives the focus back to what opened them.
 //
-// Decks live in localStorage (`vmx-image-occlusion-decks` via
-// lib/image-occlusion.js). Each mask becomes one SR card with
-// type === 'image-occlusion' once the orchestrator wires it.
+// Decks live in localStorage (`vmx-image-occlusion-decks` through lib/image-occlusion.js). Each box is one card of
+// the daily review, type 'image-occlusion'.
 // ============================================================
 
-import { Suspense, useEffect, useState, useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import NavIcon from '../components/NavIcon.jsx';
 import {
@@ -19,115 +17,63 @@ import {
   IMAGE_OCCLUSION_EVENT,
 } from '../lib/image-occlusion.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
+import { pictureToKeep } from '../lib/open-picture.js';
+import { useShownLang } from '../lib/ui-lang.js';
+import { OCCLUSION_SAMPLE } from '../data/occlusion-sample.js';
 import BackBar from '../components/BackBar.jsx';
+import OcclusionPicture from '../components/OcclusionPicture.jsx';
+import OptionalFeature from '../components/OptionalFeature.jsx';
+import { OverlayPending } from '../components/OverlayPending.jsx';
 import { OverPage } from '../components/OverPage.jsx';
 
 const ImageOcclusionEditor = lazyWithRetry(() => import('../components/ImageOcclusionEditor.jsx'));
+const OcclusionPlay = lazyWithRetry(() => import('../components/OcclusionPlay.jsx'));
+const ACCEPT_TYPES = 'image/png,image/jpeg,image/jpg,image/webp,image/svg+xml';
 
-function formatThaiDate(ts) {
-  if (!ts) return '';
-  try {
-    return new Date(ts).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
-  } catch {
-    return '';
-  }
+/** The skeleton with five bones covered: what this page is for, seen by touching it. */
+function TryDeck() {
+  const [open, setOpen] = useState(() => new Set());
+  const [last, setLast] = useState(null);
+  const english = useShownLang() === 'en';
+  const { boxes, src, width, height, credit } = OCCLUSION_SAMPLE;
+  const named = boxes.find((b) => b.id === last && open.has(b.id));
+  return (
+    <figure className="vmx-occ-try">
+      <OcclusionPicture
+        src={src} size={{ width, height }} boxes={boxes} opened={open} nameOf={(box, i) => `กล่อง ${i + 1}`}
+        onOpen={(id) => { setLast(id); setOpen((was) => { const next = new Set(was); if (!next.delete(id)) next.add(id); return next; }); }}
+      />
+      <figcaption>
+        <strong role="status">{named ? <span key={named.id} translate="no" lang={english ? 'en' : 'th'}>{english ? named.en : named.th}</span> : 'แตะกล่อง แล้วดูว่าทายถูกไหม'}</strong>
+        <small translate="no">{credit}</small>
+      </figcaption>
+    </figure>
+  );
 }
 
-function DeckCard({ deck, onOpen, onDelete }) {
+function DeckCard({ deck, onPlay, onEdit }) {
+  const count = deck.masks?.length || 0;
   return (
-    <article
-      style={{
-        border: '1px solid var(--clr-border)',
-        borderRadius: 12,
-        background: 'var(--clr-surface)',
-        overflow: 'hidden',
-        position: 'relative',
-        transition: 'transform 120ms ease, box-shadow 120ms ease',
-      }}
-    >
-      <button
-        type="button"
-        onClick={() => onOpen(deck)}
-        aria-label={`เปิด deck ${deck.name}, ${deck.masks?.length || 0} กล่อง`}
-        style={{ all: 'unset', cursor: 'pointer', display: 'flex', flexDirection: 'column', width: '100%', color: 'inherit', fontFamily: 'inherit' }}
-      >
-        <span style={{
-        position: 'relative',
-        display: 'block',
-        aspectRatio: '16 / 10',
-        background: '#0a0a0a',
-        overflow: 'hidden',
-        }}>
-        {deck.imageDataUrl ? (
-          <img
-            src={deck.imageDataUrl}
-            alt={deck.name}
-            translate="no"
-            draggable={false}
-            style={{ width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }}
-          />
-        ) : (
-          <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--clr-ink-soft)' }}>
-            (ไม่มีรูป)
-          </span>
-        )}
-        <svg
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
-        >
-          {(deck.masks || []).map((m) => (
-            <rect
-              key={m.id}
-              x={m.x * 100}
-              y={m.y * 100}
-              width={m.w * 100}
-              height={m.h * 100}
-              fill="#4A90E2"
-              fillOpacity={0.65}
-              stroke="#1f63a8"
-              strokeWidth={0.2}
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
-        </svg>
-        </span>
-        <span style={{ padding: '10px 56px 10px 12px', display: 'block', minWidth: 0 }}>
-          <span style={{
-            display: 'block',
-            fontWeight: 600,
-            fontSize: 14,
-            color: 'var(--clr-ink)',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }} translate="no">
-            {deck.name}
-          </span>
-          <span style={{ display: 'block', fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 2 }}>
-            {(deck.masks?.length || 0)} กล่อง, {formatThaiDate(deck.createdAt)}
-          </span>
-        </span>
+    <article className="vmx-occ-deck">
+      <button type="button" className="vmx-occ-play" onClick={() => onPlay(deck)} aria-label={`เปิด deck ${deck.name}, ${count} กล่อง`}>
+        <span className="vmx-occ-frame">{deck.imageDataUrl && <OcclusionPicture src={deck.imageDataUrl} alt={deck.name} boxes={deck.masks || []} />}</span>
+        <strong translate="no">{deck.name}</strong>
+        <span>{`${count} กล่อง`}</span>
       </button>
-      <button
-        type="button"
-        className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-        style={{ position: 'absolute', right: 8, bottom: 8, minHeight: 44, minWidth: 44, padding: '0 8px' }}
-        onClick={() => onDelete(deck)}
-        aria-label={`ลบ ${deck.name}`}
-        title="ลบ deck"
-      >
-        <NavIcon name="trash" size={18} />
-      </button>
+      <button type="button" className="vmx-occ-pen" onClick={() => onEdit(deck)} aria-label={`แก้ไข ${deck.name}`}><NavIcon name="pen" size={20} /></button>
     </article>
   );
 }
 
 export default function ImageOcclusionView({ goHome /*, setView */ }) {
   const [decks, setDecks] = useState(() => loadDecks());
-  const [editing, setEditing] = useState(null); // null | {} (new) | deck (existing)
+  // null | { play: deck } | { edit: deck }: `edit` of a new picture is { imageDataUrl, masks: [] }, without an id.
+  const [open, setOpen] = useState(null);
+  const [reading, setReading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [toast, setToast] = useState('');
+  const files = useRef(null);
+  const pickSeq = useRef(0);
 
   // Re-load when another tab / component mutates the store
   useEffect(() => {
@@ -142,18 +88,48 @@ export default function ImageOcclusionView({ goHome /*, setView */ }) {
       window.removeEventListener('storage', onStorage);
     };
   }, []);
-
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(''), 2400);
+    const t = setTimeout(() => setToast(''), 3200);
     return () => clearTimeout(t);
   }, [toast]);
 
-  const openNew = useCallback(() => setEditing({}), []);
-  const openExisting = useCallback((deck) => {
-    touchDeck(deck.id);
-    setEditing(deck);
+  const choose = useCallback(() => files.current?.click(), []);
+  const show = useCallback((deck, how) => { touchDeck(deck.id); setToast(''); setOpen({ [how]: deck }); }, []);
+  const play = useCallback((deck) => show(deck, 'play'), [show]);
+  const edit = useCallback((deck) => show(deck, 'edit'), [show]);
+  const close = useCallback(() => setOpen(null), []);
+
+  // A picture from the button or dropped on the page: shrunk to fit this browser's store, then opened to draw on.
+  const onFile = useCallback(async (file) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setToast('ไฟล์ไม่ใช่รูป');
+      return;
+    }
+    const pick = ++pickSeq.current;
+    setReading(true);
+    ImageOcclusionEditor.prefetch?.();
+    try {
+      const imageDataUrl = await pictureToKeep(file);
+      if (pick === pickSeq.current) setOpen({ edit: { imageDataUrl, masks: [], name: '' } });
+    } catch {
+      if (pick === pickSeq.current) setToast('อ่านไฟล์ไม่ได้ ลองเลือกไฟล์ภาพอื่น');
+    } finally {
+      if (pick === pickSeq.current) setReading(false);
+    }
   }, []);
+
+  // A slide copied from another program is pasted as a picture.
+  useEffect(() => {
+    if (open) return undefined;
+    const onPaste = (event) => {
+      const file = [...(event.clipboardData?.files || [])].find((f) => f.type.startsWith('image/'));
+      if (file) { event.preventDefault(); onFile(file); }
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [open, onFile]);
 
   const handleSave = useCallback((deckPayload) => {
     const saved = saveDeck(deckPayload);
@@ -162,7 +138,7 @@ export default function ImageOcclusionView({ goHome /*, setView */ }) {
       return false;
     }
     setDecks(loadDecks());
-    setEditing(null);
+    setOpen(null);
     // Storage can only fit so many image decks. When the save had to drop
     // others to make room it used to say "saved ✓" and nothing else, so a
     // student found decks missing with no idea what had removed them.
@@ -180,187 +156,57 @@ export default function ImageOcclusionView({ goHome /*, setView */ }) {
   const handleDelete = useCallback(async (deck) => {
     if (!(await confirmDialog({ title: `ลบ deck "${deck.name}"?`, note: 'ย้อนกลับไม่ได้', confirmLabel: 'ลบ deck', tone: 'danger' }))) return;
     if (!deleteDeck(deck.id)) { setToast('ยังลบไม่สำเร็จ ข้อมูลเดิมยังอยู่ กรุณาลองใหม่'); return; }
+    setOpen(null);
     setDecks(loadDecks());
     setToast(`ลบ "${deck.name}" แล้ว`);
   }, []);
 
-  // Drag-drop on the empty zone — auto-open new editor with file
-  const onDropFile = useCallback((file) => {
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setToast('ไฟล์ไม่ใช่รูป');
-      return;
-    }
-    // Open a fresh editor with the file staged in editing._bootstrapFile;
-    // EditorBootstrap reads it before the editor mounts.
-    setEditing({ _bootstrapFile: file });
-  }, []);
-
-  if (editing !== null) {
-    // A file dropped on the empty zone arrives as editing._bootstrapFile.
-    // The editor itself accepts initialDeck = { imageDataUrl, masks }, so
-    // EditorBootstrap reads the file to a data URL before mounting it.
-    return (
-      <Suspense fallback={<div style={{ padding: 40, textAlign: 'center' }}>กำลังโหลด editor…</div>}>
-        <EditorBootstrap
-          initial={editing}
-          onSave={handleSave}
-          onClose={() => setEditing(null)}
-        />
-      </Suspense>
-    );
-  }
-
   return (
     <div
-      style={{
-        minHeight: '100dvh',
-        paddingTop: 'env(safe-area-inset-top)',
-        paddingBottom: 'env(safe-area-inset-bottom)',
+      className="vmx-occ-page" data-drop={dragOver ? '' : undefined}
+      // What is dragged over an open deck belongs to it, although it reaches this page as well.
+      onDragOver={(e) => { e.preventDefault(); if (!open) setDragOver(true); }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDragOver(false); }}
+      onDrop={(e) => {
+        e.preventDefault();
+        setDragOver(false);
+        if (!open) onFile(e.dataTransfer?.files?.[0]);
       }}
     >
-      <div style={{
-        maxWidth: 1100,
-        margin: '0 auto',
-        padding: '0 0 80px',
-      }}>
-        <BackBar onBack={goHome} label="หน้าแรก" />
-        {/* Header */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'end', gap: 'var(--space-2)', marginBottom: 'var(--space-4)' }}>
-          <div className="vmx-hero" style={{ flex: '1 1 260px', minWidth: 0, margin: 0 }}>
-            <h1>แฟลชการ์ดปิดภาพ</h1>
-            <p>วางกล่องทับชื่อในรูป แล้วทายว่าใต้กล่องคืออะไร</p>
-          </div>
-          {decks.length > 0 && (
-            <button
-              type="button"
-              className="vmx-btn vmx-btn-sm"
-              style={{ minHeight: 44 }}
-              onClick={openNew}
-            >
-              สร้างชุดใหม่
-            </button>
-          )}
-        </div>
+      <BackBar onBack={goHome} label="หน้าแรก" />
+      <div className="vmx-hero">
+        <h1>แฟลชการ์ดปิดภาพ</h1>
+        <p>วางกล่องทับชื่อในรูป แล้วทายว่าใต้กล่องคืออะไร</p>
+      </div>
+      <input ref={files} type="file" accept={ACCEPT_TYPES} hidden onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
 
-        {decks.length === 0 ? (
-          // Empty state — drop zone + CTA
-          <div
-            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-            onDragLeave={() => setDragOver(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDragOver(false);
-              onDropFile(e.dataTransfer?.files?.[0]);
-            }}
-            style={{
-              border: `2px dashed ${dragOver ? 'var(--clr-sage)' : 'var(--clr-border)'}`,
-              borderRadius: 14,
-              padding: '60px 20px',
-              textAlign: 'center',
-              background: dragOver ? 'var(--clr-sage-soft)' : 'var(--clr-surface)',
-              color: 'var(--clr-ink-soft)',
-              marginTop: 20,
-            }}
-          >
-            <div style={{ marginBottom: 12, color: 'var(--clr-sage-text)' }}><NavIcon name="image" size={40} /></div>
-            <div style={{ fontWeight: 600, color: 'var(--clr-ink)', fontSize: 18, marginBottom: 6 }}>
-              เริ่มจากรูปหนึ่งรูป
-            </div>
-            <div style={{ fontSize: 14, marginBottom: 12 }}>
-              เหมาะกับภาพ anatomy ฟิล์มเอกซเรย์ และสไลด์ histology
-            </div>
-            <button type="button" className="vmx-btn vmx-btn-primary" onClick={openNew}>
-              เลือกรูป
-            </button>
-          </div>
-        ) : (
-          // List grid
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))',
-            gap: 14,
-          }}>
-            {decks.map((d) => (
-              <DeckCard key={d.id} deck={d} onOpen={openExisting} onDelete={handleDelete} />
-            ))}
-          </div>
-        )}
-
-        <div style={{ marginTop: 20, fontSize: 14, color: 'var(--clr-ink-soft)', textAlign: 'center' }}>
-          {decks.length > 0 && <span>{`${decks.length} จาก 30 ชุด `}</span>}
-          <span>เก็บไว้ในเครื่องนี้เท่านั้น</span>
-        </div>
+      {decks.length === 0 && <TryDeck />}
+      <div className="vmx-occ-new">
+        <button type="button" className="vmx-btn vmx-btn-primary" disabled={reading} onClick={choose}>
+          <NavIcon name="image" size={20} /><span>{reading ? 'กำลังเปิดรูป…' : decks.length ? 'สร้างชุดใหม่' : 'เลือกรูป'}</span>
+        </button>
+        <p>{decks.length < 25 ? 'เก็บไว้ในเครื่องนี้เท่านั้น' : `${decks.length} จาก 30 ชุดที่เครื่องนี้เก็บได้`}</p>
+        <small>หรือลากรูปมาวาง หรือกด Ctrl+V</small>
       </div>
 
-      {toast && (
-        <OverPage>
-        <div style={{
-          position: 'fixed',
-          bottom: 'calc(var(--vmx-bottom-nav-h, 0px) + 24px + env(safe-area-inset-bottom))',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          background: 'rgba(0,0,0,0.85)',
-          color: '#fff',
-          padding: '10px 16px',
-          borderRadius: 999,
-          fontSize: 14,
-          // Toast rung — 9999 is reserved for the skip link and loading bar.
-          zIndex: 1500,
-          maxWidth: '90%',
-        }}>
-          {toast}
+      {decks.length > 0 && (
+        <div className="vmx-occ-decks">
+          {decks.map((d) => <DeckCard key={d.id} deck={d} onPlay={play} onEdit={edit} />)}
         </div>
-        </OverPage>
       )}
+
+      {open?.play && (
+        <OptionalFeature label="ชุดปิดภาพ" onClose={close} pending={<OverlayPending label="กำลังเปิดรูป…" />}>
+          <OcclusionPlay deck={open.play} onClose={close} onEdit={() => edit(open.play)} />
+        </OptionalFeature>
+      )}
+      {open?.edit && (
+        <OptionalFeature label="ชุดปิดภาพ" onClose={close} pending={<OverlayPending label="กำลังเปิดรูป…" />}>
+          <ImageOcclusionEditor initialDeck={open.edit} onSave={handleSave} onClose={close} onDelete={open.edit.id ? () => handleDelete(open.edit) : undefined} />
+        </OptionalFeature>
+      )}
+
+      {toast && <OverPage><div className="vmx-occ-toast" role="status">{toast}</div></OverPage>}
     </div>
-  );
-}
-
-// ── Tiny wrapper: if the user dropped a raw File in the empty state,
-//    we need to convert it to a dataUrl before mounting the editor.
-//    Otherwise we pass initialDeck (existing) or undefined (new) along.
-function EditorBootstrap({ initial, onSave, onClose }) {
-  const [resolved, setResolved] = useState(() => {
-    if (initial && initial._bootstrapFile) return null; // wait for FileReader
-    return initial && initial.id ? initial : null;     // existing deck or new (null)
-  });
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (!initial || !initial._bootstrapFile) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      setResolved({ imageDataUrl: reader.result, masks: [], name: '' });
-    };
-    reader.onerror = () => setError('อ่านไฟล์ไม่ได้ ลองเลือกไฟล์ภาพอื่น');
-    reader.readAsDataURL(initial._bootstrapFile);
-  }, [initial]);
-
-  if (error) {
-    return (
-      <div style={{ padding: 40, textAlign: 'center', color: 'var(--clr-rose-text)' }}>
-        {error}
-        <div style={{ marginTop: 12 }}>
-          <button type="button" className="vmx-btn vmx-btn-ghost" onClick={onClose}>ปิด</button>
-        </div>
-      </div>
-    );
-  }
-
-  // The editor takes initialDeck only when it mounts, so a dropped file has
-  // to be read first; mounting it straight away opened an empty editor.
-  if (initial?._bootstrapFile && !resolved) {
-    return <div style={{ padding: 40, textAlign: 'center' }}>กำลังเปิดรูป…</div>;
-  }
-
-  // For a "new deck" (initial === {}), resolved stays null and we still
-  // mount the editor — it just starts with no image.
-  return (
-    <ImageOcclusionEditor
-      initialDeck={resolved}
-      onSave={onSave}
-      onClose={onClose}
-    />
   );
 }
