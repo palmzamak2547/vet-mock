@@ -27,7 +27,7 @@ registerHooks({
 });
 
 const {
-  parseCardToken, encodeCard, readCard, cardFace, cardAllowance, wearable, BADGE_IDS, CARD_BACKDROPS, DEFAULT_CARD, isDefaultCard, darkPlatePixel, shownPhoto,
+  parseCardToken, encodeCard, readCard, cardFace, cardAllowance, wearable, BADGE_IDS, CARD_BACKDROPS, DEFAULT_CARD, isDefaultCard, darkPlatePixel, shownPhoto, PLATE_FADE,
 } = await import('../../src/lib/card-style.js');
 const { BADGE_ART } = await import('../../src/data/art.js');
 const { fetchCardStyles, saveCardStyle, resetCardStyleRemote, cardStylesAbsent } = await import('../../src/lib/card-style-remote.js');
@@ -69,7 +69,7 @@ test('a student wears only what they earned; the rest falls back to the free cho
 // A recording 2D context: every text with its colour, every picture with its
 // source rectangle and alpha, every fill colour.
 function recorder() {
-  const log = { texts: [], images: [], fills: [], puts: [] };
+  const log = { texts: [], images: [], fills: [], puts: [], stops: [], turns: [] };
   const state = { font: '10px x', fillStyle: '#000', globalAlpha: 1 };
   const stack = [];
   const sizeOf = () => Number(/(\d+(?:\.\d+)?)px/.exec(state.font)?.[1] || 10);
@@ -85,7 +85,8 @@ function recorder() {
       // Every pixel the paper of a plate: the negative must turn it dark.
       if (key === 'getImageData') return (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4).fill(245) });
       if (key === 'putImageData') return (d) => log.puts.push([...d.data.slice(0, 3)]);
-      if (key === 'createLinearGradient' || key === 'createConicGradient') return () => ({ addColorStop() {} });
+      if (key === 'createLinearGradient' || key === 'createConicGradient') return () => ({ addColorStop: (at, colour) => log.stops.push([at, colour]) });
+      if (key === 'scale') return (x, y) => log.turns.push([x, y]);
       return () => {};
     },
     set(_, key, value) { state[key] = value; return true; },
@@ -137,17 +138,16 @@ for (const theme of ['light', 'dark']) {
     // The plate is cut from the source as the preview cuts it.
     const cut = log.images.find((i) => i.src === plate.src);
     assert.deepEqual(cut.args.slice(0, 4).map(Math.round), [crop.sx, crop.sy, crop.sw, crop.sh].map(Math.round));
+    const shown = log.images.find((i) => i.src === undefined && i.args.length === 4);
+    assert.deepEqual(shown.args.map(Math.round), [box.x, box.y, box.w, box.h].map(Math.round));
+    assert.equal(shown.alpha, face.colours.plateOpacity);
     if (theme === 'dark') {
       // In dark the preview prints the plate in negative (CSS filter); so does the image.
       assert.equal(face.colours.plateFilter, 'invert(1) hue-rotate(180deg)');
       assert.deepEqual(log.puts[0], darkPlatePixel(245, 245, 245));
-      const shown = log.images.find((i) => i.src === undefined && i.args.length === 4);
-      assert.deepEqual(shown.args.map(Math.round), [box.x, box.y, box.w, box.h].map(Math.round));
-      assert.equal(shown.alpha, face.colours.plateOpacity);
     } else {
       assert.equal(face.colours.plateFilter, 'none');
       assert.equal(log.puts.length, 0);
-      assert.equal(cut.alpha, face.colours.plateOpacity);
     }
     // The same trophies.
     for (const t of face.trophies) {
@@ -156,6 +156,27 @@ for (const theme of ['light', 'dark']) {
     }
   });
 }
+
+test("a backdrop is drawn clear of the card's figures, in the preview and in the share image", () => {
+  const css = readFileSync(new URL('../../src/styles-card.css', import.meta.url), 'utf8');
+  const { across: [from, to], down: [top, full] } = PLATE_FADE;
+  const fades = (angle) => `linear-gradient(${angle}deg, transparent ${from * 100}%, #000 ${to * 100}%), linear-gradient(transparent ${top * 100}%, #000 ${full * 100}%)`;
+  assert.ok(from >= 0.5, 'the left half of the card is free of drawing');
+  for (const [turned, angle] of [[false, 90], [true, 270]]) {
+    const rule = css.split(`.vmx-scard:not(.is-compact) .vmx-scard__bd${turned ? '.is-turned' : ''} {`)[1]?.split('}')[0] || '';
+    for (const name of ['mask-image', '-webkit-mask-image']) assert.ok(rule.includes(`  ${name}: ${fades(angle)};`), `styles-card.css, ${angle}deg: ${rule}`);
+    assert.equal(/scaleX\(-1\)/.test(rule), turned);
+  }
+  for (const id of ['field', 'paw-trail']) {
+    const face = cardFace({ card: { ...DEFAULT_CARD, backdrop: id }, name: 'หมอปาล์ม', stats: { answered: 1, streak: 1, trophies: 0 } });
+    // The paw trail runs up the left side of its picture, where the figures are: it is turned round.
+    assert.equal(face.backdrop.turned, id === 'paw-trail');
+    assert.equal(renderToStaticMarkup(createElement(StudentCard, { face, still: true })).includes('is-turned'), face.backdrop.turned);
+    const log = withCanvas(() => drawStudentCard(face, { art: { plate, trophies: [] } }));
+    assert.deepEqual(log.stops.slice(0, 4), [[from, 'rgba(0,0,0,0)'], [to, 'rgba(0,0,0,1)'], [top, 'rgba(0,0,0,0)'], [full, 'rgba(0,0,0,1)']]);
+    assert.equal(log.turns.some(([x, y]) => x === -1 && y === 1), face.backdrop.turned);
+  }
+});
 
 // ── A classmate's view, with the column present and absent ────────────────
 const ME = '11111111-1111-4111-8111-111111111111';

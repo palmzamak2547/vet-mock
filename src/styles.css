@@ -1015,21 +1015,21 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    rises a beat after the lead — two voices, not one block — which is the
    hover gesture at a different tempo. `backwards`, not `both`, for the same
    reason as the settle: a filling animation would pin the tail and kill
-   the hover nudge. The exit holds its last frame because the element is
-   invisible either way once the next swap demotes it. */
+   the hover nudge. One word leaves before the next comes: laid over each
+   other they read as neither. */
 .vmx-wordmark-cycle { display: inline-grid; align-items: center; }
 .vmx-wordmark-phrase { grid-area: 1 / 1; white-space: nowrap; visibility: hidden; }
 .vmx-wordmark-phrase.is-in,
 .vmx-wordmark-phrase.is-out { visibility: visible; }
-.vmx-wordmark-phrase.is-in { animation: vmx-word-in 460ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-.vmx-wordmark-phrase.is-in .vmx-wordmark-tail { animation: vmx-word-in 460ms cubic-bezier(0.22, 1, 0.36, 1) 70ms backwards; }
-.vmx-wordmark-phrase.is-out { animation: vmx-word-out 300ms cubic-bezier(0.4, 0, 0.6, 1) forwards; }
+.vmx-wordmark-phrase.is-in { animation: vmx-word-in 460ms cubic-bezier(0.22, 1, 0.36, 1) 200ms backwards; }
+.vmx-wordmark-phrase.is-in .vmx-wordmark-tail { animation: vmx-word-in 460ms cubic-bezier(0.22, 1, 0.36, 1) 270ms backwards; }
+.vmx-wordmark-phrase.is-out { animation: vmx-word-out 200ms cubic-bezier(0.4, 0, 0.6, 1) forwards; }
 @keyframes vmx-word-in {
   from { opacity: 0; transform: translateY(0.42em) scaleY(0.92); }
   to   { opacity: 1; transform: translateY(0) scaleY(1); }
 }
 @keyframes vmx-word-out {
-  to   { opacity: 0; transform: translateY(-0.34em) scaleY(0.96); }
+  to   { opacity: 0; visibility: hidden; transform: translateY(-0.34em) scaleY(0.96); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2285,7 +2285,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   background: rgba(74, 107, 74, 0.10);
   border-color: var(--clr-sage);
   color: var(--clr-sage-text);
-  transform: translateX(-2px);
 }
 /* The icon beside a button's or a link's words (NavIcon.jsx, Way). */
 .vmx-way { display: inline-flex; flex: none; vertical-align: -0.24em; }

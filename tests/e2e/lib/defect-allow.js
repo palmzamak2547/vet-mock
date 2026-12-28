@@ -14,10 +14,6 @@ export const ALLOW = [
     reason: 'the same rolling digits: neighbouring numbers of one digit column touch by a pixel or two inside the box that shows one',
   },
   {
-    detector: 'overlap', a: /vmx-wordmark-(phrase|tail)/, b: /vmx-wordmark-(phrase|tail)/,
-    reason: 'the header wordmark turns between its phrases in one slot: the phrase going out is clipped away while the next comes in, so only one is ever seen (checked by eye, 15 Nov)',
-  },
-  {
     detector: 'overflow-x', a: /lp-marquee-viewport/,
     reason: 'the landing page marquee of subjects runs sideways on purpose, inside a viewport that hides its scrollbar',
   },

@@ -12,7 +12,7 @@
 
 import { createCard, paper, masthead, footer, picture, fitCard, thaiDate, STORY, LIVE, CORE, FAMILY } from './kit.js';
 
-import { darkPlatePixel } from '../card-style.js';
+import { darkPlatePixel, PLATE_FADE } from '../card-style.js';
 
 const EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
 export const CARD_RATIO = 1.586;
@@ -39,28 +39,44 @@ export function coverCrop(iw, ih, w, h) {
 }
 
 /**
- * The plate in negative, as the preview's CSS filter prints it in dark mode
- * (darkPlatePixel). null when the pixels cannot be read; the plate is then
- * drawn as it is.
+ * The plate as the preview shows it: turned round where the backdrop is, in
+ * negative in dark mode (darkPlatePixel, the preview's CSS filter), and only on
+ * the right of the card, clear of its figures and year (PLATE_FADE). null when the
+ * pixels cannot be read; the plate is then drawn as it is.
  */
-function negative(img, crop, w, h) {
+function printed(img, face, crop, w, h) {
   try {
     const off = document.createElement('canvas');
     off.width = Math.round(w);
     off.height = Math.round(h);
     const o = off.getContext('2d', { willReadFrequently: true });
+    o.save();
+    if (face.backdrop.turned) { o.translate(off.width, 0); o.scale(-1, 1); }
     o.drawImage(img, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, off.width, off.height);
-    const data = o.getImageData(0, 0, off.width, off.height);
-    const px = data.data;
-    for (let i = 0; i < px.length; i += 4) {
-      const [r, g, b] = darkPlatePixel(px[i], px[i + 1], px[i + 2]);
-      px[i] = r; px[i + 1] = g; px[i + 2] = b;
+    o.restore();
+    if (face.theme === 'dark') negative(o, off);
+    o.globalCompositeOperation = 'destination-in';
+    for (const [fade, x, y] of [[PLATE_FADE.across, off.width, 0], [PLATE_FADE.down, 0, off.height]]) {
+      const sheer = o.createLinearGradient(0, 0, x, y);
+      sheer.addColorStop(fade[0], 'rgba(0,0,0,0)');
+      sheer.addColorStop(fade[1], 'rgba(0,0,0,1)');
+      o.fillStyle = sheer;
+      o.fillRect(0, 0, off.width, off.height);
     }
-    o.putImageData(data, 0, 0);
     return off;
   } catch {
     return null;
   }
+}
+
+function negative(o, off) {
+  const data = o.getImageData(0, 0, off.width, off.height);
+  const px = data.data;
+  for (let i = 0; i < px.length; i += 4) {
+    const [r, g, b] = darkPlatePixel(px[i], px[i + 1], px[i + 2]);
+    px[i] = r; px[i + 1] = g; px[i + 2] = b;
+  }
+  o.putImageData(data, 0, 0);
 }
 
 function frame(card, face, box, u) {
@@ -148,7 +164,7 @@ function layout(card, face, art, gap) {
       const iw = art.plate.naturalWidth || art.plate.width || 1;
       const ih = art.plate.naturalHeight || art.plate.height || 1;
       const { sx, sy, sw, sh } = coverCrop(iw, ih, box.w, box.h);
-      const plate = face.theme === 'dark' ? negative(art.plate, { sx, sy, sw, sh }, box.w, box.h) : null;
+      const plate = printed(art.plate, face, { sx, sy, sw, sh }, box.w, box.h);
       if (plate) ctx.drawImage(plate, box.x, box.y, box.w, box.h);
       else ctx.drawImage(art.plate, sx, sy, sw, sh, box.x, box.y, box.w, box.h);
       ctx.restore();

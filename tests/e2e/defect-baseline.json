@@ -1,16 +1,16 @@
 {
-  "about": "Findings per detector that no allow-list row explains, over one sweep of the built app (npm run sweep:defects). It only falls: --write lowers it after a full run. Lowered 16 Nov 2026 to the full run on 5.274.0 less what 5.273.0 removes on the routes it fixes (atlas, progress, year, contribute, landing), measured by a rerun of those routes.",
+  "about": "Findings per detector that no allow-list row explains, over one sweep of the built app (npm run sweep:defects). It only falls: --write lowers it after a full run. Lowered 28 Dec 2026 to the full run on 5.400.1 (448 tests) less the camera over the account picture's letters, gone in a rerun of /app/account; its 9 focus findings stay over the baseline until a full run shows them gone.",
   "counts": {
-    "overlap": 18,
+    "overlap": 2,
     "overflow-x": 0,
-    "clipped": 174,
+    "clipped": 0,
     "off-screen": 0,
-    "target": 175,
+    "target": 7,
     "raw": 0,
-    "console": 416,
-    "shift": 3202,
+    "console": 174,
+    "shift": 277,
     "dead": 0,
-    "stuck": 119,
+    "stuck": 64,
     "contrast": 0,
     "focus": 0
   }

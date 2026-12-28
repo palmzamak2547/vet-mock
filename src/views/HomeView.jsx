@@ -1871,7 +1871,7 @@ function SubjectGrid({ subjects, customQuestions = NO_ITEMS, readingChecklist = 
         color: 'var(--clr-ink-soft)',
         textAlign: 'center',
       }}>
-        ยังไม่มีวิชาในปีนี้ — กลับไปเลือกปีอื่นได้
+        ยังไม่มีวิชาในปีนี้ กลับไปเลือกปีอื่นได้
       </div>
     );
   }

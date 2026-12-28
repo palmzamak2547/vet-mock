@@ -203,7 +203,7 @@
   overscroll-behavior: contain;
 }
 /* There is more below: the lower edge fades until the last row is reached. */
-:root[data-design="glass"] .vmx-theme-panel::after { content: ""; position: sticky; bottom: -10px; display: block; height: 22px; margin: 0 -10px -10px; background: linear-gradient(transparent, var(--clr-surface)); pointer-events: none; }
+:root[data-design="glass"] .vmx-theme-panel::after { content: ""; position: sticky; bottom: -10px; display: block; height: 22px; margin: 0 0 -10px; background: linear-gradient(transparent, var(--clr-surface)); pointer-events: none; }
 :root[data-design="glass"] .vmx-theme-panel .vmx-chip { white-space: nowrap; }
 :root[data-design="glass"] :is(.vmx-reveal-toggle button, .vmx-match-native-select, .vmx-pdf-swatch) {
   min-height: var(--touch-min);
