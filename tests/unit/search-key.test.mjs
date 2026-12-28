@@ -139,3 +139,9 @@ test('two questions that open alike are two rows, and a word late in a stem find
     assert.ok(rows(view).some((r) => r.includes('seven-year-old')), 'a word past the 100 characters the row shows');
   });
 });
+
+test('the small figures of a formula are found by the ones a keyboard has, and the other way round', () => {
+  for (const [stored, typed] of [['PaCO₂ สูง', 'co2'], ['HCO₃⁻', 'hco3-'], ['Na⁺', 'na+'], ['10⁶ CFU/mL', '106 cfu'], ['−20 °C', '-20'], ['CO2', 'CO₂'], ['ม²', 'ม2']]) {
+    assert.ok(matchesAll(searchKey(stored), searchTerms(typed)), `${typed} does not find ${stored}`);
+  }
+});

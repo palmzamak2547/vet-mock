@@ -43,6 +43,8 @@ export default defineConfig(async () => ({
   build: {
     target: 'es2020',
     outDir: 'dist',
+    // A font under 4 KB would be written into the stylesheet as data:, which font-src 'self' refuses.
+    assetsInlineLimit: (file) => (/\.woff2$/.test(file) ? false : undefined),
     emptyOutDir: true,
     sourcemap: false,
     rollupOptions: {

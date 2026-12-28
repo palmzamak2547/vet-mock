@@ -272,3 +272,12 @@ test('the bank read in the dark prints its questions in dark ink, those below th
   await expect(page.locator('.topbar')).toBeHidden();
   await expect.poll(() => page.locator('.bk').evaluateAll((all) => all.filter((el) => getComputedStyle(el).opacity !== '1').length)).toBe(0);
 });
+
+test('a sign that Inter and Anuphan lack, such as ≥, comes from a file of the site', async ({ page }) => {
+  const files = [];
+  page.on('response', (r) => { if (/sarabun-signs/.test(r.url()) && r.ok()) files.push(new URL(r.url()).pathname); });
+  await page.goto(`/bank?q=${encodeURIComponent('≥')}`);
+  await expect(page.locator('.bk').first()).toBeVisible();
+  await expect.poll(() => files.length).toBeGreaterThan(0);
+  expect(files[0]).toMatch(/\/sarabun-signs-(400|600)[\w-]*\.woff2$/);
+});

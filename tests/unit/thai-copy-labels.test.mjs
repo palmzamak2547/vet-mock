@@ -27,7 +27,7 @@ test('the wrong-answer banner never says the answer is marked with a tick', () =
   // banner promising a ✓ mark sat directly above an ✗. It also read "ถูกถูก".
   assert.ok(!body.includes('ทำเครื่องหมาย ✓'), 'the banner still points at a ✓ that a False answer does not have');
   assert.ok(!body.includes('ถูกถูก'));
-  assert.ok(body.includes("'✗ ยังไม่ใช่ ดูเฉลยด้านล่าง'"), 'the wrong branch points at the เฉลย row instead');
+  assert.ok(body.includes("keyMarked ? '✗ ยังไม่ใช่' : '✗ ยังไม่ใช่ ดูเฉลยด้านล่าง'"), 'the wrong branch points at the เฉลย row, unless the key stands marked among the options above');
   assert.ok(body.includes("'✓ คุณตอบถูก'"), 'the right branch is pinned by e2e and stays');
 
   // "ด้านล่าง" is only true while every caller hands over a correct answer and
@@ -36,6 +36,9 @@ test('the wrong-answer banner never says the answer is marked with a tick', () =
   const callers = src.split('<InstantFeedback').slice(1).map((s) => s.slice(0, s.indexOf('/>')));
   assert.equal(callers.length, 4, 'MCQ, true/false, fill-in and true/false with a correction are the four callers');
   for (const caller of callers) assert.match(caller, /correctNode=\{/);
+  // Only the options of a multiple-choice question show the key whole; there the row is read aloud and not seen.
+  assert.deepEqual(callers.map((caller) => /\bkeyMarked\b/.test(caller)), [true, false, false, false]);
+  assert.match(body, /<div className=\{keyMarked \? 'vmx-sr-only' : 'a'\}><span className="k">เฉลย<\/span>/);
   // The words carry the choice (11 Nov 2026): no tick or cross in the true/false key.
   assert.ok(callers[1].includes("correctIsTrue ? 'True' : 'False'"));
 });

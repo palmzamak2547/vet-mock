@@ -37,7 +37,7 @@ includeEntry('src/components/AtlasScene.jsx');
 // label registry), so offline shells fetch it too; an empty registry makes it
 // a no-op render.
 includeEntry('src/components/AtlasLabels.jsx');
-for (const weight of ['400', '500', '600', '700', 'i400', 'i700']) files.add(`fonts/sarabun-${weight}.woff2`);
+for (const weight of ['400', '500', '600', '700', 'i400', 'i700', 'signs-400', 'signs-600']) files.add(`fonts/sarabun-${weight}.woff2`);
 for (const specimen of ATLAS_CATALOG) files.add(specimen.poster.slice(1));
 const shellAssets = [];
 for (const file of [...files].sort()) {

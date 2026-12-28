@@ -680,7 +680,7 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
               ok={mcqOk}
               run={answerRun}
               fresh={freshVerdict}
-              correctNode={Array.isArray(currentQ.options) && <RichText text={currentQ.options[currentQ.answer]} />}
+              keyMarked correctNode={Array.isArray(currentQ.options) && <RichText text={currentQ.options[currentQ.answer]} />}
               explain={currentQ.explain} listen={explainListen} listenNote={explainNote} explainRef={explainRef} reading={explainOn} onShown={warmExplain}
               figure={explainFigure}
               evidence={evidence}
@@ -1023,7 +1023,6 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
             after a tap, which unfolds it. */}
         <MetaLine ref={metaRef} className="vmx-qtype-badge vmx-q-meta" data-open={metaOpen || undefined} title={metaTitle} {...metaProps}>
           {(() => {
-            const typeLabel = TYPE_LABEL[currentQ.type];
             const subj = SUBJECTS.find((s) => s.id === currentQ.subject);
             const topic = currentQ.topic && subj?.topics?.find((t) => t.id === currentQ.topic);
             // Only questions that carry exam-scope metadata say which paper
@@ -1031,7 +1030,6 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
             const paper = paperOf(currentQ);
             return (
               <>
-                {typeLabel && <span>{typeLabel}</span>}
                 <span>{subj?.name || currentQ.subject}</span>
                 {topic && !holdsTopicChip(currentQ) && <span style={{ color: subjectText(subj?.color) }}>{topicChipText(topic.label)}</span>}
                 {/* A label that would name the key waits for it (lib/source-line.js).
@@ -1163,7 +1161,7 @@ function MCQOptions({ currentQ, currentAnswer, answerCurrent, revealed, readingO
 // Mirrors ReviewView's answer rows so the visual language carries over
 // when the student later opens full review.
 // Exported for the fold tests.
-export function InstantFeedback({ ok, picked, partial = false, headline = null, focusOnShow = false, run = 0, fresh = false, correctNode, explain, listen = null, listenNote = null, explainRef = null, reading = false, onShown, figure = null, evidence = null, coach, wikiLink, subject, alwaysShowCorrect = false, foldOtherOptions = false, caution = null }) {
+export function InstantFeedback({ ok, picked, partial = false, headline = null, focusOnShow = false, run = 0, fresh = false, keyMarked = false, correctNode, explain, listen = null, listenNote = null, explainRef = null, reading = false, onShown, figure = null, evidence = null, coach, wikiLink, subject, alwaysShowCorrect = false, foldOtherOptions = false, caution = null }) {
   // The panel mounts once per revealed answer; whether that answer was given
   // just now is fixed at mount, so a later re-render cannot replay anything.
   const [isFresh] = useState(fresh);
@@ -1203,7 +1201,7 @@ export function InstantFeedback({ ok, picked, partial = false, headline = null, 
           {/* The verdict is the headline itself; the mono English kicker that
               sat above it said the same thing a second time in a language the
               card does not otherwise speak. */}
-          <div className="v" ref={headRef} tabIndex={focusOnShow ? -1 : undefined} style={focusOnShow ? { outline: 'none' } : undefined}>{headline || (ok ? '✓ คุณตอบถูก' : '✗ ยังไม่ใช่ ดูเฉลยด้านล่าง')}</div>
+          <div className="v" ref={headRef} tabIndex={focusOnShow ? -1 : undefined} style={focusOnShow ? { outline: 'none' } : undefined}>{headline || (ok ? '✓ คุณตอบถูก' : keyMarked ? '✗ ยังไม่ใช่' : '✗ ยังไม่ใช่ ดูเฉลยด้านล่าง')}</div>
           {/* How many correct in a row ends here, counted from the set's own
               verdicts (lib/mochi-reactions.js correctRun). */}
           {combo && <span className={`vmx-combo-chip${isFresh ? ' is-fresh' : ''}`}>ถูกติดกัน {run} ข้อ</span>}
@@ -1216,9 +1214,10 @@ export function InstantFeedback({ ok, picked, partial = false, headline = null, 
           an explanation opening with "ไม่ถูกต้อง" — which is about the statement.
           Two lines, opposite words, neither saying whose.
           A miss points at the เฉลย row below rather than at a ✓: a false
-          true/false statement's answer is "✗ False". */}
+          true/false statement's answer is "✗ False". Where the key stands marked among
+          the options (`keyMarked`) the row is only read aloud, and the reason comes sooner. */}
       {(alwaysShowCorrect || !ok) && correctNode != null && (
-        <div className="a"><span className="k">เฉลย</span><div className="vmx-feedback-correct-val">{correctNode}</div></div>
+        <div className={keyMarked ? 'vmx-sr-only' : 'a'}><span className="k">เฉลย</span><div className="vmx-feedback-correct-val">{correctNode}</div></div>
       )}
       {caution}
       {rest && explain && (
