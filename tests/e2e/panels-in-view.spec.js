@@ -15,10 +15,10 @@ const box = (locator) => locator.evaluate((el) => {
 });
 const still = (locator) => locator.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
 
-for (const [width, height] of [[390, 664], [480, 960], [1133, 687]]) {
-  test(`the profile page's row for theme and colour opens a panel that is whole on the screen, at ${width}`, async ({ page, context }) => {
+for (const [width, height, design] of [[390, 664], [480, 960], [1133, 687], [480, 960, 'classic']]) {
+  test(`the profile page's row for theme and colour opens a panel that is whole on the screen, at ${width}${design ? ` in the ${design} look` : ''}`, async ({ page, context }) => {
     await page.setViewportSize({ width, height });
-    await student(context);
+    await student(context, design && { 'vmx-design': design });
     await page.goto('/app', { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'โปรไฟล์', exact: true }).filter({ visible: true }).first().click();
     const row = page.getByRole('main').getByRole('button', { name: 'ธีมและสี', exact: true });

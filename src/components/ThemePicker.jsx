@@ -62,6 +62,8 @@ export default function ThemePicker({ theme, themePref = theme, setTheme, palett
     const from = document.activeElement;
     askedBy.current = from?.matches('main button') ? from : null;
     openedByKeys.current = true;
+    // The panel hangs from the bar. In the classic look the bar scrolls away with the page: bring it back first.
+    wrapRef.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     setOpen(true);
   }, [asked]);
   const focusIn = () => {
