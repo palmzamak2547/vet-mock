@@ -1,19 +1,19 @@
 // ============================================================
 // omni-sources.js — async sources for the AI Search overlay
 // ============================================================
-// CommandPalette's static index (features, subjects, exams, videos,
-// faculty, questions, wiki, flashcards, notes) is built synchronously from
-// bundled data. These sources are the ones that live OUTSIDE the bundle
-// and arrive while the palette is already open — the UI streams them in
-// group by group, which is most of what makes it feel like an AI search
-// instead of a filter box.
+// CommandPalette's static index (features, subjects, exams, questions,
+// flashcards, notes) is built synchronously from data the app already
+// holds. These sources arrive while the palette is already open, and the
+// UI streams them in group by group. Imported by the palette itself they
+// were 140 KB (gzip) the box waited for before it showed a single row.
 //
 //   library — the 1,496-doc course shelf, straight from Supabase. The
 //             entries carry the full row so a hit can open the PDF
 //             reader directly, not just navigate to the shelf.
 //   drugs   — the 57-drug dose database. Small, but it lives in the
 //             calculator's chunk, not the palette's, so it loads the
-//             same lazy way.
+//             same lazy way. The dose card reads the drugs from here too.
+//   wiki, clips, lecturers — VetWiki's titles, the clips and the names.
 //
 // Each source caches per session and drops its cache on the same
 // 'vmx-palette-invalidate' event the static index listens to, so the
@@ -21,6 +21,8 @@
 
 import { getLibraryCatalog, subjectMeta, formatBytes, indexDocs } from './library.js';
 import { searchKey } from './search-key.js';
+import { FEATURE_FLAGS } from './feature-registry.js';
+import { importFresh } from './chunk-error.js';
 
 const cache = new Map(); // sourceId → entries[]
 let cacheEpoch = 0;
@@ -64,42 +66,71 @@ export function libraryDocEntry(doc) {
 }
 
 export function drugEntry(drug) {
-  return lowered({
-    type: 'drug',
-    payload: { id: drug.id },
-    label: drug.generic,
-    hint: [drug.category, drug.indication].filter(Boolean).join(', '),
-    kw: [drug.generic, drug.brand, drug.category, drug.indication, 'drug dose ยา ขนาดยา']
-      .filter(Boolean).join(' '),
-  });
+  return {
+    ...lowered({
+      type: 'drug',
+      payload: { id: drug.id },
+      label: drug.generic,
+      hint: [drug.category, drug.indication].filter(Boolean).join(', '),
+      kw: [drug.generic, drug.brand, drug.category, drug.indication, 'drug dose ยา ขนาดยา']
+        .filter(Boolean).join(' '),
+    }),
+    about: drug,
+  };
 }
 
+/** A clip of the course's shelf. The row opens that clip. */
+const clipEntry = (s) => lowered({
+  type: 'summary',
+  payload: s.videoId ? { videoId: s.videoId, subject: s.subject || null } : null,
+  label: s.title,
+  hint: `สรุปคลิป, ${(s.subject || '').toUpperCase()}`,
+  kw: `${s.title} ${s.subject || ''} ${s.instructor || ''} summary สรุป คลิป`,
+});
+
+const lecturerEntry = (ins) => lowered({
+  type: 'instructor',
+  payload: ins,
+  label: `อ. ${ins.nameTh || ins.nameEn}`,
+  hint: `${ins.nameEn}, ${(ins.subjects || []).join('/').toUpperCase()}`,
+  kw: `${ins.nameEn} ${ins.nameTh || ''} ${(ins.aliases || []).join(' ')} ${ins.position || ''} ${(ins.areas || []).join(' ')} instructor faculty อาจารย์`,
+});
+
+/** An article of VetWiki. The summary is searched too, so Thai words reach a title in English. */
+const wikiEntry = (t) => ({
+  ...lowered({
+    type: 'wiki',
+    payload: { subject: t.subject, topic: t.topic },
+    label: t.title,
+    hint: 'VetWiki, บอกที่มาได้ทุกส่วน',
+    kw: `vetwiki wiki ${t.title} ${t.summary || ''} ${t.subject} ${t.topic}`,
+  }),
+  about: t,
+});
+
+const source = (id, label, rows) => ({
+  id,
+  label,
+  /** The rows, if they are here already: a box opened again shows them from its first frame. */
+  now: () => cache.get(id),
+  async load() {
+    if (cache.has(id)) return cache.get(id);
+    const epoch = cacheEpoch;
+    const entries = await rows();
+    if (epoch !== cacheEpoch) return this.load();
+    cache.set(id, entries);
+    return entries;
+  },
+});
+
 export const OMNI_SOURCES = [
-  {
-    id: 'library',
-    label: 'คลังเอกสาร',
-    async load() {
-      if (cache.has('library')) return cache.get('library');
-      const epoch = cacheEpoch;
-      // fetchLibraryDocs resolves { docs, configured } — the same contract
-      // LibraryView consumes (and the .map-on-an-object TypeError that
-      // shipped as "ออฟไลน์" the first time this assumed a bare array).
-      const { docs } = await getLibraryCatalog();
-      if (epoch !== cacheEpoch) return this.load();
-      const entries = (docs || []).map(libraryDocEntry);
-      cache.set('library', entries);
-      return entries;
-    },
-  },
-  {
-    id: 'drugs',
-    label: 'ขนาดยา',
-    async load() {
-      if (cache.has('drugs')) return cache.get('drugs');
-      const { VET_DRUGS } = await import('../data/vet-drug-database.js');
-      const entries = VET_DRUGS.map(drugEntry);
-      cache.set('drugs', entries);
-      return entries;
-    },
-  },
+  // getLibraryCatalog resolves { docs, configured }, the same contract LibraryView consumes.
+  source('library', 'คลังเอกสาร', async () => ((await getLibraryCatalog()).docs || []).map(libraryDocEntry)),
+  source('drugs', 'ขนาดยา', async () => (await importFresh(() => import('../data/vet-drug-database.js'))).VET_DRUGS.map(drugEntry)),
+  source('wiki', 'VetWiki', async () => (FEATURE_FLAGS.VETWIKI_ENABLED === false ? []
+    : (await importFresh(() => import('./vetwiki/registry.js'))).listTopics().map(wikiEntry))),
+  source('clips', 'สรุปคลิป', async () => Object.values((await importFresh(() => import('../data/video-summaries-meta.js'))).VIDEO_META)
+    .filter((s) => s?.title).map(clipEntry)),
+  // The name index, not the directory: instructors.js carries every profile's papers and loads when a profile opens.
+  source('lecturers', 'อาจารย์', async () => (await importFresh(() => import('../data/instructor-index.js'))).INSTRUCTOR_INDEX.map(lecturerEntry)),
 ];

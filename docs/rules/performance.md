@@ -20,5 +20,6 @@ Budgets, targets and what each cost was measured to be.
 - Leave `onlyExplicitManualChunks` off. With it on, the packages of the DICOM viewer came apart and no X-ray was decoded (`tests/e2e/imaging-production-headers.spec.js`).
 - A component loaded lazily by a page on the exam's path is fetched ahead in the `view === 'exam'` effect of `src/App.jsx`, so the first tap does not wait.
 - The first stylesheet is nearly full. Styles of a lazy page go in a stylesheet that page imports, and its name goes in the Styles row of [code-map.md](code-map.md).
+- What the search box lists is fetched by a row of `OMNI_SOURCES` (`src/lib/omni-sources.js`), never imported by the box: it shows its first row when its own files are in, and `perf-budgets.json` (`search`) holds their size.
 - Every question bank is a chunk of its own, and so is the English of each course. A bank never imports another.
 - A dynamic import of a generated table can pull the whole table into the first load. Read the chunk after the change, not only the total.

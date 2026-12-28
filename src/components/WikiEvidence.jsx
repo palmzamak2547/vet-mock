@@ -238,16 +238,16 @@ export function ProvenancePanel({ prov, history, sections, atHistory, onJump, on
         {prov.sources.length > 0 && (
           <>
             <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--clr-ink-soft)', marginBottom: 6 }}>แหล่งอ้างอิงที่ใช้ตรวจทาน</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <ul className="vw-prov-src">
               {prov.sources.map((s) => (
-                <div key={s.id} style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--clr-ink)' }}>
+                <li key={s.id}>
                   {s.url
-                    ? <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-ocean-text)' }}>{citationText(s)}</a>
+                    ? <a href={s.url} target="_blank" rel="noopener noreferrer">{citationText(s)}</a>
                     : <span>{citationText(s)}</span>}
-                  {citationRest(s).length > 0 && <span style={{ color: 'var(--clr-ink-soft)' }}>{`, ${citationRest(s).join(', ')}`}</span>}
-                </div>
+                  {citationRest(s).length > 0 && <small>{citationRest(s).join(', ')}</small>}
+                </li>
               ))}
-            </div>
+            </ul>
           </>
         )}
         {history.length > 0 && (
