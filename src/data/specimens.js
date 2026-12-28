@@ -69,6 +69,7 @@ export const SPECIMENS_APART = [
   ['real-brain', 'real-brain-eyes'], ['real-brain', 'real-brain-slices'],
   ['real-kidney-dog', 'real-kidney-cast'], ['real-kidney-cow', 'real-kidney-cast'],
   ['real-lungs', 'real-lungs-cast'],
+  ['real-eye', 'real-eye-iris'], ['real-eye', 'real-eye-ciliary'], ['real-eye', 'real-eye-tapetum'], ['real-eye', 'real-brain-eyes'],
 ];
 
 export const SPECIMENS = [
