@@ -105,7 +105,6 @@ export const SUBJECTS_BY_YEAR = {
       ] },
     { id: 'com3', code: '3106416', name: 'COM III', name_en: 'C ANI CLI SCI III, Companion Animal',
       color: '#c26d6d', semester: 2, has_questions: true,
-      examFormat: { choiceCount: 5 },
       topics: [
         // เรียงตามตารางเรียน Sem 2/2568 คาบ 15-30 (Final exam scope)
         { id: 'neuro-exam',    label: 'คาบ 15-16, Neuro Exam + Localization',
@@ -222,7 +221,6 @@ export const SUBJECTS_BY_YEAR = {
         { id: '_mahahon-all', label: 'รวมหมาหอน', sub: 'Master 86 — Blackboard caps + synthesized', topicPrefix: 'mahahon-', accent: '#8b3d2f' },
         { id: '_termpaper-all', label: 'รวม Term Paper', sub: 'Master 86 — 12 groups', topicPrefix: 'group', accent: '#5d4037' },
       ],
-      examFormat: { choiceCount: 4 },
       topics: [
         { id: 'hormonal-applications', label: 'Lect 15, Hormonal applications',
           lecturer: 'Suppawiwat Ponglowhapan (SP)', lecturer_year: 2026, schedule: '6 มี.ค., Lect 15' },
@@ -293,7 +291,6 @@ export const SUBJECTS_BY_YEAR = {
       collections: [
         { id: '_mahahon-poultry-all', label: 'รวมหมาหอน Poultry', sub: 'TJ + Master 86 + Master 86', topicPrefix: 'mahahon-poultry-', accent: '#d97744' },
       ],
-      examFormat: { choiceCount: 5 },
       topics: [
         // ── Final scope (Lectures 8-14 per syllabus 2026) ──
         { id: 'nutrition',            label: 'L8, Animal Nutrition (อ.หทัยรัตน์) ★ Final scope!',
@@ -441,7 +438,6 @@ export const SUBJECTS_BY_YEAR = {
       collections: [
         { id: '_mahahon-cliapprum-all', label: 'รวมหมาหอน Clin App Rum', sub: 'TJ Vet 86 + Tomato + Vet 85 markers', topicPrefix: 'mahahon-cliapprum-', accent: '#7d5a44' },
       ],
-      examFormat: { choiceCount: 4 },
       topics: [
         { id: 'metabolism-nutrition', label: 'Metabolism & Nutrition in Dairy Cows',
           lecturer: 'ผศ.น.สพ. ปิยะณัฐ ประสมศรี (Piyanat Prasomsri, PP)', lecturer_year: 2026 },
@@ -1774,7 +1770,6 @@ export const SUBJECTS_BY_YEAR = {
     { id: 'vca', code: 'VCA-Y5', name: 'แนวข้อสอบเก่า VCA',
         name_en: 'VCA Practice — Clinical and Basic Veterinary Sciences',
       color: '#5db4d3', semester: 0, has_questions: true,
-      examFormat: { choiceCount: 5 },
       topics: [
         { id: 'aquatic', label: 'สัตว์น้ำ — Fish & Shrimp' },
         { id: 'exotic',  label: 'Exotic & Wildlife' },

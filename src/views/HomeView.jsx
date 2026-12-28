@@ -2019,15 +2019,12 @@ function SubjectGrid({ subjects, customQuestions = NO_ITEMS, readingChecklist = 
               );
             })()}
 
-            {s.examFormat?.choiceCount && !isScaffold && (
-              <span className="vmx-subject-format">{s.examFormat.choiceCount} ตัวเลือก</span>
-            )}
             {cov?.covered > 0 && cov.total > 0 && <span className="vmx-sr-only">{`ทำไปแล้ว ${cov.covered}/${cov.total} ข้อที่พร้อมฝึกในวิชานี้`}</span>}
             {completionPct > 0 && (
               <div className="vmx-subject-progress-bar" aria-hidden="true">
                 <div
                   className="vmx-subject-progress-fill"
-                  style={{ '--p': Math.min(100, completionPct) / 100, background: s.color }}
+                  style={{ '--p': Math.min(100, completionPct) / 100 }}
                 />
               </div>
             )}

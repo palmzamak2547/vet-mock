@@ -5,6 +5,7 @@ import { QB, loadQB } from '../../src/data/questions.js';
 import { isQuestionDeliverable } from '../../src/data/question-delivery.generated.js';
 import { QUESTION_SOURCES } from '../../src/data/sources.js';
 import { Q_VISIBLE_COUNTS_BY_SUBJECT } from '../../src/data/q-counts.js';
+import { SUBJECTS_BY_YEAR } from '../../src/data/curriculum.js';
 
 // Home below the first screen, and About, said with rows, tiles and pictures (5.381.0).
 
@@ -163,4 +164,61 @@ test("a year's courses pass in few rows on Home, each picture to the edge of its
   }
   // The period is named once, in the bar over the page, and not again on every card.
   expect((await cards.allInnerTexts()).join(' ')).not.toMatch(/กลางภาค|ปลายภาค/);
+});
+
+// Palm's phone, 28 Dec: "24%" ran out of the card and was cut in its middle. The spec above had seen cards without marks.
+test("a course's marks on Home stand whole on its picture, or not at all", async ({ page, context }) => {
+  const now = Date.parse(PINNED_NOW), history = [], read = {}, saved = [];
+  for (const s of SUBJECTS_BY_YEAR[5]) {
+    const ids = QB.filter((q) => q.subject === s.id && isQuestionDeliverable(q)).slice(0, 6).map((q) => q.id);
+    ids.forEach((id, i) => history.push({ date: now - 3_600_000, questionId: id, subject: s.id, year: 5, phase: 'all', correct: i > 0 }));
+    for (const t of (s.topics || []).filter((x) => !x.hidden).slice(0, 2)) read[`topic:${s.id}/${t.id}`] = now;
+    if (ids[0]) saved.push(ids[0]);
+  }
+  await student(context, { 'vmx-history': JSON.stringify(history), 'vmx-reading-checklist': JSON.stringify(read), 'vmx-bookmarks': JSON.stringify(saved) });
+  await page.goto('/app');
+  const marks = page.locator('.vmx-duty-stream .vmx-subject-marks');
+  await expect.poll(() => marks.count(), { timeout: 20_000 }).toBeGreaterThan(8);
+  await expect.poll(() => marks.locator('> span').count()).toBeGreaterThan(20);
+  for (const width of [360, 390, 480, 700, 820, 1133]) {
+    await page.setViewportSize({ width, height: 844 });
+    const seen = await marks.evaluateAll((all) => all.map((row) => {
+      const card = row.closest('.vmx-subject-card').getBoundingClientRect(), line = row.getBoundingClientRect();
+      const shown = [...row.children].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.top < line.bottom - 1);
+      return { shown: shown.length, cut: shown.filter((r) => r.right > card.right - 3 || r.left < card.left + 3 || r.bottom > line.bottom + 1).length };
+    }));
+    expect(seen.filter((row) => row.cut > 0 || row.shown === 0), `${width} px`).toEqual([]);
+  }
+});
+
+// The same day: with clips, documents, notes and VetWiki on one card, the name beside them broke into five lines. A guest
+// is shown no documents, so the page is given a card with every way in.
+test('a lecturer beside every way into a topic takes two lines at most', async ({ page, context }) => {
+  await student(context, { 'vmx-selected-phase': JSON.stringify('all') });
+  await page.goto('/app/study');
+  await page.locator('.vmx-subject-card[data-subject="epidemiology"]').click();
+  const rows = page.locator('.vmx-topic-actions:has(.is-wide)');
+  await expect.poll(() => rows.count(), { timeout: 20_000 }).toBeGreaterThan(5);
+  await expect(rows.locator('.vmx-topic-action:has(.w)').first()).toBeVisible();
+  for (const width of [360, 390, 480, 640, 820, 1133, 1280, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    const seen = await rows.evaluateAll((all) => all.map((row) => {
+      const way = row.querySelector('.vmx-topic-action:not(.is-wide)');
+      const word = way?.querySelector('.w');
+      if (!word) return null;
+      const more = [['คลิป', ' 1'], ['เอกสาร', ' 6'], ['สรุป', ''], ['VetWiki', '']].map(([text, count]) => {
+        const el = way.cloneNode(true); el.querySelector('.w').textContent = text;
+        [...el.childNodes].filter((n) => n.nodeType === 3).forEach((n) => n.remove()); el.append(count); return el;
+      });
+      const own = [...row.querySelectorAll('.vmx-topic-action:not(.is-wide)')];
+      own.forEach((el) => { el.style.display = 'none'; }); row.append(...more);
+      const name = row.querySelector('.is-wide > span');
+      const lines = Math.round(name.getBoundingClientRect().height / parseFloat(getComputedStyle(name).lineHeight));
+      const out = row.scrollWidth - row.clientWidth;
+      more.forEach((el) => el.remove()); own.forEach((el) => { el.style.display = ''; });
+      return { name: name.textContent, lines, out };
+    }).filter(Boolean));
+    expect(seen.length, `${width} px`).toBeGreaterThan(5);
+    expect(seen.filter((row) => row.lines > 2 || row.out > 0), `${width} px`).toEqual([]);
+  }
 });

@@ -41,7 +41,6 @@ before(async () => {
           return Promise.resolve(QB);
         };` },
       { match: '/question-delivery\\.generated\\.js$', contents: 'export const isQuestionDeliverable = () => true;' },
-      { match: '/data/curriculum\\.js$', contents: "export const SUBJECTS = [{ id: 'zoonoses', name: 'Zoonoses', year: 5 }];" },
       { match: '/data/art\\.js$', contents: "export const IG_BACKGROUNDS = [{ id: 'none', label: 'ไม่มีลาย', src: null }];" },
       { match: '/BackBar\\.jsx$', contents: 'export default function BackBar() { return null; }' },
       { match: '/share-card/', contents: 'export const drawIgCard = () => ({ card: {}, problems: [] }); export const ensureCardFonts = async () => {}; export const toBlob = async () => null; export const triggerDownload = () => {};' },
@@ -70,4 +69,24 @@ test('a studio that opens on one year\'s banks still asks for every year', async
   await settle(studio);
   assert.equal(globalThis.__igBank.loads, 1, 'the subject picker lists every year, so the pool loads every year');
   assert.match(textOf(studio.tree), /สุ่มจากข้อสอบ 2 ข้อ/);
+});
+
+test('the course list stands by year, the student\'s own first, and says "every course" once', async () => {
+  // Until 5.400.1 the list looked for a year no course carries: one flat list in Thai order, and the bank's own
+  // "every course" row stood in it a second time.
+  globalThis.__igBank = { questions: QUESTIONS, merged: true, mergeAfterRender: false, loads: 0 };
+  const studio = mount(Studio, { goHome() {}, selectedYear: 4 });
+  await settle(studio);
+  const shelves = [], options = [];
+  (function walk(node) {
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'optgroup') shelves.push(node.props.label);
+    if (node.type === 'option') options.push(node.props.value);
+    walk(node.props?.children);
+  })(studio.tree);
+  assert.match(shelves[0] || '', /4/);
+  assert.ok(shelves.length > 2, shelves.join(', '));
+  assert.equal(options.filter((value) => value === 'all').length, 1);
+  assert.equal(new Set(options).size, options.length, 'a course is in the list once');
 });

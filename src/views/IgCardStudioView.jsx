@@ -15,6 +15,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { QB, loadQB } from '../data/questions.js';
 import { isQuestionDeliverable } from '../data/question-delivery.generated.js';
 import { SUBJECTS } from '../data/curriculum.js';
+import { subjectShelves } from '../lib/subject-shelves.js';
 import BackBar from '../components/BackBar.jsx';
 import { shuffle } from '../hooks/utils.js';
 import { IG_BACKGROUNDS } from '../data/art.js';
@@ -37,13 +38,9 @@ function loadBackdrop(src) {
   });
 }
 
-// Subjects by year, then by Thai name: the bank's own order is the order
-// they were added in.
-const SUBJECT_OPTIONS = [...SUBJECTS].sort((a, b) => (a.year ?? 99) - (b.year ?? 99) || String(a.name).localeCompare(String(b.name), 'th'));
-
 const appTheme = () => (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 
-export default function IgCardStudioView({ goHome }) {
+export default function IgCardStudioView({ goHome, selectedYear }) {
   const [subject, setSubject] = useState('all');
   const [count, setCount] = useState(7);
   const [bgId, setBgId] = useState('none');
@@ -132,7 +129,7 @@ export default function IgCardStudioView({ goHome }) {
             <label htmlFor="vmx-ig-subject">วิชา</label>
             <select id="vmx-ig-subject" value={subject} onChange={(e) => setSubject(e.target.value)}>
               <option value="all">ทุกวิชา</option>
-              {SUBJECT_OPTIONS.map((s) => <option key={s.id} value={s.id}>{s.year ? `ปี ${s.year} ` : ''}{s.name}</option>)}
+              {subjectShelves(selectedYear, { withQuestions: true }).map((shelf) => <optgroup key={shelf.year} label={shelf.label}>{shelf.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</optgroup>)}
             </select>
           </div>
           <div className="vmx-form-group">

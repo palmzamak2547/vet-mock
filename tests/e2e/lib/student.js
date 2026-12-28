@@ -112,6 +112,13 @@ async function database(route, req, url, net, hold) {
     if (one) return json({ code: 'PGRST116', details: 'The result contains 0 rows', hint: null, message: 'JSON object requested, multiple (or no) rows returned' }, 406);
     return json([], 200, { 'content-range': '*/0' });
   }
+  // Every topic has files on the shelf, one to six of them: only a member is told, so a guest's page has no such button.
+  if (p === '/rest/v1/rpc/library_related' && net.papers) {
+    let targets = [];
+    try { targets = req.postDataJSON()?.targets || []; } catch { /* no body */ }
+    return json(targets.flatMap((target_id, t) => Array.from({ length: (t * 5) % 6 + 1 }, (_, i) => (
+      { target_id, slug: `${target_id.replace('/', '-')}-${i + 1}`, page: i * 7 + 1, pages: i + 1, term: target_id.split('/')[1], evidence: 'title', reviewed: false }))));
+  }
   if (p.startsWith('/rest/v1/rpc/')) return json([]);
   return json([], 201);
 }
@@ -144,6 +151,18 @@ export function accountRow(studied, now) {
     sr_cards: Object.fromEntries(studied.slice(0, 3).map(({ id }) => [id, { questionId: id, easeFactor: 2.5, interval: 1, repetitions: 1, lapses: 0, totalReviews: 1, lastReview: now - 3 * day, nextReview: now - day }])),
     bookmarks: [studied[0].id], notes: {}, custom_questions: [],
     updated_at: new Date(now - day).toISOString(), sync_version: 2, sync_revision: 1, sync_clock: now - day,
+  };
+}
+
+// The same row for a student months into the year: answers, reading and a saved question in every course, so a card
+// shows every mark it can carry. With twelve answers in one course a mark that ran out of its card was never drawn.
+export function busyRow(studied, now, courses) {
+  const row = accountRow(studied, now), day = 86_400_000;
+  const answers = courses.flatMap(({ id, questions }, c) => questions.map((questionId, i) => (
+    { date: now - (c + 2) * day - i * 60_000, questionId, subject: id, year: 5, phase: '1-mid', correct: i % (c % 5 + 2) !== 0 })));
+  return {
+    ...row, history: [...row.history, ...answers], bookmarks: [...new Set([...row.bookmarks, ...courses.flatMap((x) => x.questions.slice(0, 1))])],
+    reading_checklist: Object.fromEntries(courses.flatMap(({ id, topics }) => topics.slice(0, Math.ceil(topics.length / 3)).map((t) => [`topic:${id}/${t}`, now - day]))),
   };
 }
 

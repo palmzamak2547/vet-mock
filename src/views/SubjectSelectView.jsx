@@ -283,7 +283,7 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
                 return (<>
                   <span className="vmx-sr-only">{`ทำไปแล้ว ${cov.covered}/${cov.total} ข้อที่พร้อมฝึกในวิชานี้`}</span>
                   <div className="vmx-subject-progress-bar" aria-hidden="true">
-                    <div className="vmx-subject-progress-fill" style={{ '--p': Math.min(100, cov.pct) / 100, background: s.color }} />
+                    <div className="vmx-subject-progress-fill" style={{ '--p': Math.min(100, cov.pct) / 100 }} />
                   </div>
                 </>);
               })()}

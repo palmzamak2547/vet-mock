@@ -5,8 +5,7 @@
 // file every visitor downloads: 19 KB of its 52 KB (gzip) were these notes. A new note goes here, under its
 // subject and topic id; tests/unit/curriculum-notes.test.mjs fails on one that names neither.
 //
-//   examFormat         what the lecturer announced about the paper. The home card prints its choiceCount, so a
-//                      format with one keeps it in curriculum.js too (the same test holds the two together).
+//   examFormat         what the lecturer announced about the paper, in one folded row of the course's page.
 //   lecturerNote       one line about a topic, read in the folded row at the foot of the page.
 //   lecturerNoteTag    what in that line changes what to study, in a few words. It stands on the topic's card.
 // ============================================================
