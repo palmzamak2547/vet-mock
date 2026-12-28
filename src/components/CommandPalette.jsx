@@ -18,11 +18,12 @@ import Mochi from './Mochi.jsx';
 // ============================================================
 
 import '../styles-palette.css';
-import { useState, useEffect, useLayoutEffect, useMemo, useRef, useId, useContext } from 'react';
+import { useState, useEffect, useLayoutEffect, useMemo, useRef, useId, useContext, lazy, Suspense } from 'react';
 // The one search dialog (PaletteShell.jsx): the frame drew into it while this chunk downloaded.
 import { PaletteShellContext } from './PaletteShell.jsx';
 // What the student typed into the frame shown while this chunk downloaded.
 import NavIcon, { Way } from './NavIcon.jsx';
+import { uiText } from '../lib/ui-lang.js';
 import { OPEN_APPEARANCE } from '../lib/header-events.js';
 import { featureLineIcon } from '../lib/nav.js';
 import { peekPaletteHandoff, clearPaletteHandoff } from '../lib/palette-handoff.js';
@@ -62,6 +63,11 @@ import { crossingHref, chosenTheme } from '../lib/family/family.js';
 import { leaveFor } from '../lib/case-entry.js';
 import { searchKey, searchTerms } from '../lib/search-key.js';
 import { OverPage } from './OverPage.jsx';
+
+// A course's picture comes after its row: the list of pictures is 3 KB that no search waits for. Until then, and where
+// it cannot be fetched, the row shows a book on the same plate.
+const BookMark = () => <span className="vmx-course-mark" aria-hidden="true" style={{ '--mark': '36px' }}><NavIcon name="book" size={18} /></span>;
+const CourseMark = lazy(() => import('./CourseMark.jsx').catch(() => ({ default: BookMark })));
 
 // localStorage keys for user-authored content surfaced in the palette.
 // Keeping the literals here mirrors the convention used by NotesView
@@ -1820,10 +1826,13 @@ export default function CommandPalette({
                     onClick={onSettled(() => fire(item), item)}
                     onMouseEnter={() => setActiveIdx(flatIdx)}
                   >
-                    <span className="vmx-omni-icon" aria-hidden="true"><NavIcon name={rowIcon(item)} size={20} /></span>
+                    {/* A course is known by its picture before its name is read. */}
+                    {item.type === 'subject' ? <Suspense fallback={<BookMark />}><CourseMark subjectId={item.payload} size={36} /></Suspense>
+                      : <span className="vmx-omni-icon" aria-hidden="true"><NavIcon name={rowIcon(item)} size={20} /></span>}
                     <span className="vmx-omni-text">
                       <span className="vmx-omni-title"><HighlightedLabel label={item.label} query={debouncedQuery} /></span>
-                      {item.hint && <span className="vmx-omni-hint">{item.hint}</span>}
+                      {/* A course's English name under its Thai one, not under itself. */}
+                      {item.hint && item.hint !== uiText(item.label) && <span className="vmx-omni-hint">{item.hint}</span>}
                     </span>
                     {active && !coarsePointer && <kbd className="vmx-omni-kbd" aria-hidden="true">↵</kbd>}
                   </button>

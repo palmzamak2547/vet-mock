@@ -378,6 +378,8 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* Under a finger: what is pressed dims while it is pressed. Every :hover rule is for a mouse only (hover-gate-plugin.mjs). */
+@media (hover: none) { :where(a, button, summary, [role="button"]):active:where(:not(:disabled, [aria-disabled="true"])) { opacity: .72; } }
 
 /* A form control keeps the browser's own typeface (Arial on Windows, the system face on a phone)
    unless told otherwise: Home's daily-minutes picker, the subject and library searches, the countdown
@@ -5767,6 +5769,11 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-decide-what { margin: 0; font-size: 16px; line-height: 1.5; color: var(--clr-ink); }
 .vmx-decide-why { margin: 0; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
 .vmx-decide .vmx-btn-row { margin-top: var(--space-2); }
+/* What the set is, a picture for each part of it: how many, the clock, when the answers come. */
+.vmx-facts { display: flex; gap: var(--space-2); padding: var(--space-3) 0 var(--space-1); }
+.vmx-facts > span { flex: 1 1 0; display: grid; justify-items: center; align-content: start; gap: 6px; font-size: 14px; line-height: 1.4; text-align: center; }
+@media (min-width: 700px) { .vmx-facts > span { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: var(--space-3); text-align: start; } }
+.vmx-facts svg { box-sizing: content-box; padding: 11px; border-radius: 50%; background: var(--clr-sage-soft); color: var(--clr-sage-text); }
 .vmx-decide-toggle { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-4); border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: transparent; color: var(--clr-ink); font: inherit; font-size: 14px; cursor: pointer; }
 .vmx-decide-toggle::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform var(--dur-fast) var(--ease-out); }
 .vmx-decide-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(-135deg); }
@@ -6042,6 +6049,14 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 @media (max-width: 640px) {
   .vmx-subject-card--illustrated { --subject-cover-height: 96px; }
 }
+/* What is no course of a term (the whole year, VCA) lies flat above the terms, so that the courses are on the first screen. */
+.vmx-subject-grid.is-lead { margin-bottom: 0; }
+.is-lead > .vmx-subject-card--illustrated { display: grid; grid-template: 1fr auto auto 1fr / clamp(56px, 15vw, 84px) minmax(0, 1fr); column-gap: 12px; min-height: 84px; padding: 0 12px 0 0; }
+.is-lead .vmx-subject-cover { grid-row: 1 / -1; height: 100%; min-height: 0; margin: 0; border: 0; }
+.is-lead .title { grid-row: 2; }
+.is-lead .count { grid-row: 3; }
+.is-lead .sub { display: none; }
+.is-lead .vmx-subject-progress-bar { top: auto; bottom: 0; }
 /* Home on a phone: three courses to a row, so all of a year's courses pass in two screens. The course list under
    "ฝึกข้อสอบ" keeps the large cards. */
 @media (min-width: 360px) and (max-width: 1023px) { .vmx-duty-stream .vmx-subject-card .sub { display: none; } }
@@ -6910,7 +6925,8 @@ body.vmx-fullscreen { overflow: hidden; overscroll-behavior: none; }
    One cell per question in the order of the set (SetSeen.jsx). A mark and a
    colour each, so the misses are found at a glance; a tap opens that answer. */
 .vmx-res-seen { --save-notice-gap: 0px; display: grid; gap: 12px; align-content: start; min-width: 0; }
-.vmx-res-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; margin: 20px 0 0; padding: 0; list-style: none; }
+/* Five to a row, as on an answer sheet: sets come in tens. */
+.vmx-res-map { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 20px 0 0; padding: 0; list-style: none; }
 .vmx-res-cell { display: grid; place-content: center; justify-items: center; gap: 2px; width: 100%; height: 44px; padding: 0; border: 1px solid transparent; border-radius: var(--r-md); font: 700 14px/1 var(--vmx-sans); font-variant-numeric: tabular-nums; cursor: pointer; }
 .vmx-res-cell.is-correct { background: var(--clr-right-soft); color: var(--clr-right-text); }
 .vmx-res-cell.is-wrong { background: var(--clr-rose-soft); color: var(--clr-rose-soft-text); }

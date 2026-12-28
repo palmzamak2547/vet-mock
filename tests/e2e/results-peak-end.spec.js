@@ -264,6 +264,9 @@ test('the map says how each question went, and a cell opens the answers at that 
   for (const box of await cells.evaluateAll((all) => all.map((b) => { const r = b.getBoundingClientRect(); return [r.width, r.height]; }))) {
     expect(Math.min(...box)).toBeGreaterThanOrEqual(44);
   }
+  // Ten questions are two rows of five, none left over on a row of its own.
+  const rows = await cells.evaluateAll((all) => { const tops = all.map((b) => Math.round(b.getBoundingClientRect().top)); return [...new Set(tops)].map((top) => tops.filter((t) => t === top).length); });
+  expect(rows).toEqual([5, 5]);
 
   // The ninth was right: the answers open on every question, at that one, with its answer unfolded.
   await cells.nth(8).click();

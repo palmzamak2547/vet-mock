@@ -2,7 +2,8 @@
 // Pages as a signed-in student with a full account sees them, at several sizes at once, on one sheet.
 //
 //   npm run look -- /app /app/review "/app/progress>ทำข้อที่อ่อน" --at=390x664,480x960:dark,1133x687:en
-//        a page, or a page and the buttons to press on it, in order: "/app/library>ตัวกรอง>เทอม"; "<" goes Back. Thai names do for the English look too
+//        a page, or a page and the buttons to press on it, in order: "/app/library>ตัวกรอง>เทอม"; "<" goes Back, ".vmx-option" (a CSS
+//        selector) presses the first of its kind. Thai names do for the English look too
 //   --hold     the questions never arrive: the page as it is while it waits
 //   --on=2026-09-25   that day: before the exams, a holiday. Without it, today
 //   --full     whole pages, not only the first screen
@@ -63,7 +64,7 @@ async function picture(context, origin, spec, file, english) {
     for (const thai of taps) {
       const name = english && typeof ENGLISH[thai] === 'string' ? ENGLISH[thai] : thai;
       if (name === '<') { await page.goBack().catch((e) => said.push(e.message.split('\n')[0])); await page.waitForTimeout(800); continue; }
-      const key = page.getByRole('button', { name }).or(page.getByRole('tab', { name })).or(page.getByRole('link', { name })).first();
+      const key = /^[.#[]/.test(thai) ? page.locator(thai).first() : page.getByRole('button', { name }).or(page.getByRole('tab', { name })).or(page.getByRole('link', { name })).first();
       await key.click({ timeout: 5000 }).catch(() => said.push(`no button "${name}"`));
       await page.waitForTimeout(800);
     }

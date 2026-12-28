@@ -307,14 +307,15 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
   // ── The start bar ─────────────────────────────────────────────────────
   const servedCount = knownAvailableCount ? Math.min(numQuestions, knownAvailableCount) : numQuestions;
   const practiceMinutes = Math.ceil((servedCount * timePerQ) / 60);
-  const summary = [
+  const facts = [
     // Past papers only is a property of the set, said with its size, once.
     `${pastOnly ? 'ข้อสอบเก่า ' : ''}${servedCount.toLocaleString()} ข้อ`,
     // The exam clock's rule is said once, at its switch; here only its length.
     !useTimer ? 'ไม่จับเวลา' : isExamMode ? examBudgetLabel : `${timePerQ} วินาทีต่อข้อ (ประมาณ ${practiceMinutes} นาที)`,
     isExamMode ? 'เฉลยหลังส่ง' : instantFeedback ? 'เฉลยทันทีรายข้อ' : 'เฉลยหลังส่ง',
     ...(panicPending ? ['เรียงตามแนวข้อสอบก่อน'] : []),
-  ].join(', ');
+  ];
+  const summary = facts.join(', ');
 
   // ── What the app chose, and why (practice only) ───────────────────────
   // The same signals the topic tap applied (decide-signals.js). When the
@@ -482,7 +483,18 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
           <DecideLines
             id="vmx-config-summary"
             pending={knownAvailableCount == null ? 'กำลังตรวจจำนวนข้อ…' : null}
-            what={knownAvailableCount === 0 ? `${emptyLine} เปลี่ยนได้ใน "ปรับเอง"` : <><strong>{lead}:</strong> {summary}</>}
+            what={knownAvailableCount === 0 ? `${emptyLine} เปลี่ยนได้ใน "ปรับเอง"` : <>
+              <strong>{lead}:</strong>{' '}
+              {/* Read as one line, seen as one picture each. */}
+              <span className="vmx-facts">
+                {facts.map((fact, i) => (
+                  <span key={i}>
+                    {i > 0 && <span className="vmx-sr-only">, </span>}
+                    <NavIcon name={['practice', 'clock', 'check', 'lightning'][i]} size={22} />{fact}
+                  </span>
+                ))}
+              </span>
+            </>}
             why={knownAvailableCount !== 0 && why ? (
               <>
                 {why}

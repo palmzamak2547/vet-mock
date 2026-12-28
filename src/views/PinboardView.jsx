@@ -252,7 +252,7 @@ export default function PinboardView({ goHome, setView, setSubject, setTopic, se
             <EmptyState
               art={EMPTY_ART.pinboard}
               title="ยังไม่มีรายการที่ปักหมุด"
-              body="กดปุ่มพินในข้อสอบหรือสรุปเพื่อบันทึกเนื้อหาเก็บไว้ทบทวน"
+              body="กดหมุดที่ข้อสอบหรือสรุป แล้วกลับมาอ่านซ้ำที่นี่"
             />
         ) : (
           <div className="vmx-empty" role="status" aria-live="polite">

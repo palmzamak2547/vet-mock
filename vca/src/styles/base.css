@@ -8,6 +8,8 @@ body {
   font-feature-settings: "cv05", "cv11"; font-variant-numeric: tabular-nums; font-synthesis: none;
   -webkit-tap-highlight-color: transparent;
 }
+/* Under a finger: what is pressed dims while it is pressed. Every :hover rule is for a mouse only (hover-gate-plugin.mjs). */
+@media (hover: none) { :where(a, button, summary, [role="button"]):active:where(:not(:disabled, [aria-disabled="true"])) { opacity: .72; } }
 img, svg { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }

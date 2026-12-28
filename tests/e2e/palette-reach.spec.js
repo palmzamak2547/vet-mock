@@ -54,6 +54,20 @@ for (const [name, height] of [['a phone', null], ['a phone with its keyboard up'
   });
 }
 
+test('a course has its own picture, and in English its name once', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('vmx-lang', '"en"'));
+  await page.goto('/app/about', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.getByRole('button', { name: /^Search/ }).filter({ visible: true }).first().click();
+  const courses = page.locator('.vmx-omni-row[data-type="subject"]');
+  await expect(courses.first()).toBeAttached({ timeout: 30_000 });
+  await courses.last().scrollIntoViewIfNeeded();
+  await expect.poll(() => courses.locator('.vmx-course-mark img').count()).toBe(await courses.count());
+  await expect(courses.first()).not.toContainText(/[\u0E00-\u0E7F]/);
+  const names = await courses.evaluateAll((all) => all.map((row) => [...row.querySelectorAll('.vmx-omni-title, .vmx-omni-hint')].map((line) => line.textContent.trim())));
+  expect(names.filter(([title, hint]) => title === hint)).toEqual([]);
+});
+
 test('new words start the results from the top, and a button closes the search', async ({ page }) => {
   const { dialog, box } = await openSearch(page);
   await box.fill('com5');

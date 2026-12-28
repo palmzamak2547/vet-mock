@@ -113,7 +113,7 @@ ol.steps li::before { content: counter(n); display: grid; place-items: center; w
 /* A door to an article: its drawing, its name, one line. */
 .doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .doors a { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 0 16px; align-items: center; height: 100%; padding: 12px; border: 1px solid var(--clr-border); border-radius: 18px; background: var(--clr-surface); color: var(--clr-ink); text-decoration: none; }
-.doors a:hover { border-color: var(--clr-ink-soft); }
+@media (hover: hover) { .doors a:hover { border-color: var(--clr-ink-soft); } }
 .doors h2, .doors h3 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.5; }
 .doors p { margin: 2px 0 0; font-size: 15px; line-height: 1.55; color: var(--clr-ink-soft); }
 .doors .art { height: 100px; }

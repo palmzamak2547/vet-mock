@@ -8,7 +8,7 @@ const CELL = {
   skipped: { icon: 'skip-forward', word: 'ข้าม' },
   self: { icon: 'pen', word: 'ข้อเขียน' },
 };
-const FIRST_CELLS = 20;
+const FIRST_CELLS = 19; // and the one that shows the rest: four rows of five
 const FIRST_TOPICS = 4;
 
 export function SetMap({ outcomes, onOpen }) {
