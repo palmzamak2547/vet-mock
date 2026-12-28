@@ -5920,18 +5920,15 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
    The greeting and the tour button share one line (22px, the --text-xl
    step, instead of 26px over two blocks): the header pill already says the
    term, so the hero should cost one line, not three. */
-.vmx-home-tour { margin-top: 10px; }
-@media (min-width: 1024px) {
+@media (min-width: 641px) {
   .vmx-home-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); }
   .vmx-home-hero h1 { flex: 1 1 0; min-width: 0; }
   .vmx-home-hero p { flex: 1 1 100%; order: 3; }
-  .vmx-home-tour { margin-top: 0; }
 }
 @media (max-width: 640px) {
   .vmx-home-hero { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
   .vmx-home-hero h1 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: var(--text-xl); line-height: var(--lh-heading); }
   .vmx-home-hero p { flex: 1 1 100%; order: 3; margin: 0; font-size: var(--text-sm); }
-  .vmx-home-tour { margin-top: 0; }
 }
 
 /* ── Quick grid: the rail's learn group, for screens without the rail ──

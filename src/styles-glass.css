@@ -3,7 +3,7 @@
 :root[data-design="glass"] :is(
   .vmx-card, .vmx-mode-card, .vmx-subject-card, .vmx-topic-card,
   .vmx-quick-tile, .vmx-welcome-banner, .vmx-countdown, .vmx-next-actions, .vmx-next-ladder,
-  .vmx-state-panel, .vmx-access-state, .vmx-config-panel, .vmx-decide, .vmx-paper-empty, .vmx-stat-card, .vmx-dash-card,
+  .vmx-state-panel, .vmx-access-state, .vmx-config-panel, .vmx-decide, .vmx-due-week, .vmx-paper-empty, .vmx-stat-card, .vmx-dash-card,
   .vmx-changelog-notice, .vmx-companion-card, .vmx-weakspots, .vmx-omni-card,
   .vmx-guide-row, .vmx-guide-step, .vmx-feature-tip,
   .vmx-video-card, .vmx-pdf-dropzone,

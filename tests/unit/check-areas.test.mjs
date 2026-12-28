@@ -82,6 +82,7 @@ test('words and classes that left the screen are found in the tests that still a
 
 test('what is told of a failure is the message, what was wanted and what was there', () => {
   assert.deepEqual(errorLines('Error: \u001b[2mexpect(\u001b[22mlocator).toHaveText(expected) failed\n\nLocator: locator(\'#x\')\nExpected: "3"\nReceived: "4"\n\nCall log:\n  waiting for'), ['Error: expect(locator).toHaveText(expected) failed', "Locator: locator('#x')", 'Expected: "3"', 'Received: "4"']);
+  assert.equal(errorLines('Error: no', '  255 |   await page.goBack();\n> 256 |   await expect(figure).toBeVisible();\n      |').at(-1), '> 256 | await expect(figure).toBeVisible();');
   const log = 'ℹ fail 1\n\n✖ failing tests:\n\ntest at tests/unit/a.test.mjs:4:1\n✖ a rule (1.2ms)\n  AssertionError [ERR_ASSERTION]: not so\n      at x\n';
   assert.deepEqual(failedUnits(log), ['tests/unit/a.test.mjs:4  a rule', '    AssertionError [ERR_ASSERTION]: not so']);
 });
@@ -90,6 +91,9 @@ test('an edited test is asked about the old code as a new one is, and a title fi
   const was = "test('one', () => { a(); });\ntest.skip(\"it's two\", fn);\nconst test1 = 'no';\ntest(`three`, fn);\n";
   assert.deepEqual(testsIn(was).map((t) => t.title), ['one', "it's two", 'three']);
   assert.deepEqual(newTests(was.replace('a();', 'b();') + "for (const w of [1, 2]) {\n  test(`at ${w} px (wide)`, fn);\n}", was), ['one', 'at ${w} px (wide)']);
+  const loop = "const ROWS = [1];\nfor (const w of ROWS) {\n  test(`row ${w}`, fn);\n}\ntest('alone', fn);\n";
+  assert.deepEqual(newTests(loop.replace('[1]', '[1, 2]'), loop), ['row ${w}'], 'a new row of the table is a new test');
+  assert.deepEqual(newTests(`// said better\n${loop}`, loop), []);
   assert.match('at 480 px (wide)', new RegExp(`^${titlePattern('at ${w} px (wide)')}$`));
 });
 

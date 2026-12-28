@@ -412,7 +412,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
           onCta={() => { setPracticeMode?.('all'); setMode?.('quick'); setView?.('config'); }}
         />
       ) : (
-        <div className="vmx-prog-grid">
+        <div className={`vmx-prog-grid${week || !courseRows.length ? '' : ' is-quiet-week'}`}>
           <section className="vmx-dash-card vmx-prog-now" aria-label="สรุปการฝึก">
             <RingMeter value={scopedAnalytics.overallPct} size={132} stroke={13}>
               <b className="vmx-prog-pct"><DigitRoll value={scopedAnalytics.overallPct} />%</b>

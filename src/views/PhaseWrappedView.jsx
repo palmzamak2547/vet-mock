@@ -141,7 +141,7 @@ export default function PhaseWrappedView({ goHome, history = [], srCards = {}, b
         {badges.length > 0 && (
           <section className="vmx-wrapped-badges" aria-label="เหรียญที่ได้">
             <h2>เหรียญที่ได้ {badges.length} อัน</h2>
-            <ul>
+            <ul className={badges.length === 4 ? 'is-four' : undefined}>
               {badges.map((b) => (
                 <li key={b.id}>
                   <img src={b.src} alt="" aria-hidden="true" width={512} height={512} loading="lazy" decoding="async" />

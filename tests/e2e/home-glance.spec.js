@@ -58,6 +58,30 @@ test.describe('outside an exam window', () => {
     await expect(page).toHaveURL(/\/app\/progress$/);
   });
 
+  test('the greeting and the way to the guide share one row, from a phone to a computer', async ({ page, context }) => {
+    // Between 641 and 1023 px, an iPad held upright, the button stood alone on a line of its own.
+    await seed(context, rows(Date.now(), [0, 10, 0, 0, 5, 20, 10]));
+    await page.goto('/app');
+    const guide = page.locator('.vmx-home-tour');
+    for (const width of [390, 480, 700, 820, 1000, 1133, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(guide).toBeVisible({ timeout: 20_000 });
+      const [title, button] = [await page.locator('.vmx-home-hero h1').boundingBox(), await guide.boundingBox()];
+      expect(Math.abs(title.y + title.height / 2 - (button.y + button.height / 2)), `at ${width}`).toBeLessThanOrEqual(6);
+    }
+  });
+
+  test('days that tie do not all say their number: today does, and one of the highest', async ({ page, context }) => {
+    // A figure over six of seven columns made the seventh look broken.
+    const now = Date.parse('2026-12-20T10:00:00+07:00');
+    await page.clock.setFixedTime(new Date(now));
+    await seed(context, rows(now, [8, 8, 8, 8, 8, 6, 6]));
+    await page.goto('/app');
+    const glance = page.locator('[data-week-glance]');
+    await expect(glance).toBeVisible({ timeout: 20_000 });
+    expect((await columns(glance)).map((d) => d.says)).toEqual(['', '', '', '', '8', '', '6']);
+  });
+
   test('beside the plan the fullest day reaches the top of its half', async ({ page, context }) => {
     // Until 5.380.0 the columns stopped at 132 px, and on Palm's iPad a third of the panel over them was empty.
     const now = Date.parse('2026-12-20T10:00:00+07:00');

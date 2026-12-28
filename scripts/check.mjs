@@ -84,10 +84,12 @@ export function testsIn(text) {
     return { title: m[3].replace(/\\(.)/g, '$1'), body: /\);\s*$/.test(line) ? line : rest.slice(0, rest.search(new RegExp(`\\n${m[1]}\\}.*\\);`)) + 1 || undefined) };
   });
 }
-/** The tests of `now` that `was` did not hold in these words. */
+/** The tests of `now` that `was` did not hold in these words. A test in a loop is new as well when what it goes through is. */
 export function newTests(now, was) {
-  const old = new Set(testsIn(was).map((t) => t.body));
-  return testsIn(now).filter((t) => !old.has(t.body)).map((t) => t.title);
+  const before = testsIn(was); const tests = testsIn(now); const old = new Set(before.map((t) => t.body));
+  const around = (text, inside) => inside.reduce((left, t) => (t.body ? left.replace(t.body, '') : left), text).split('\n').filter((l) => l.trim() && !/^\s*(\/\/|import )/.test(l)).join('\n');
+  const same = around(now, tests) === around(was, before);
+  return tests.filter((t) => !old.has(t.body) || (!same && t.title.includes('${'))).map((t) => t.title);
 }
 /** A title as a pattern: what a loop fills in may be anything. */
 export const titlePattern = (title) => title.split(/\$\{[^}]*\}/).map(literal).join('.*');
@@ -265,7 +267,7 @@ async function proveOld({ paths, base, plan, workers }) {
     const r = await browse({ engines: { 'chromium-mobile': files.map((f) => path.basename(f.p)) }, dist: `dist-${kind}`, cwd: old, label: `old-${kind}`, workers, grep: files.flatMap((f) => f.titles.map(titlePattern)).join('|') });
     for (const f of files) for (const title of f.titles) { const own = r.tests.filter((x) => x.file === path.basename(f.p) && new RegExp(`${titlePattern(title)}$`).test(x.title)); const t = own.find((x) => !x.ok) || own[0]; rows.push({ where: f.p, title, failed: Boolean(t && !t.ok), skipped: !t || t.status === 'skipped', why: t?.error || [] }); }
   }
-  for (const r of rows) { console.log(`${r.failed ? '✓ fails' : r.skipped ? '? did not run' : '✗ passes'} on the old code: ${r.where} ${r.title}`); for (const l of r.why.slice(0, 5)) console.log(`      ${l}`); }
+  for (const r of rows) { console.log(`${r.failed ? '✓ fails' : r.skipped ? '? did not run' : '✗ passes'} on the old code: ${r.where} ${r.title}`); for (const l of new Set([...r.why.slice(0, 4), ...r.why.slice(-1)])) console.log(`      ${l}`); }
   const idle = rows.filter((r) => !r.failed).length;
   console.log(idle ? `\n${idle} of ${rows.length} new or edited tests say nothing about the old code. A rule kept for later may; a guard of a fix may not.` : `\nall ${rows.length} new or edited tests fail on the old code. Read why: it must be the bug, not a missing helper.`);
   return 0;

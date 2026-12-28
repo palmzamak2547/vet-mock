@@ -38,6 +38,18 @@ test('what is typed survives a reload and a trip Home, and only the written opti
   await expect(button(page, 'เพิ่มข้อสอบ')).toBeVisible();
 });
 
+test('with nothing kept yet, adding and bringing in stand in one row', async ({ page }) => {
+  await page.goto('/app/questions', { waitUntil: 'domcontentloaded' });
+  for (const width of [390, 480, 320]) {
+    await page.setViewportSize({ width, height: 664 });
+    const add = await button(page, 'เพิ่มข้อสอบ').boundingBox();
+    const bring = await page.locator('.vmx-own-tool').boundingBox();
+    expect(bring.x, `${width}: beside it, not alone on a line`).toBeGreaterThanOrEqual(add.x + add.width);
+    expect(Math.abs(bring.y + bring.height / 2 - (add.y + add.height / 2))).toBeLessThanOrEqual(2);
+    expect(bring.width).toBeGreaterThanOrEqual(44);
+  }
+});
+
 test('an empty key is refused, and the form keeps what was typed', async ({ page }) => {
   await page.goto('/app/questions', { waitUntil: 'domcontentloaded' });
   await button(page, 'เพิ่มข้อสอบ').click();

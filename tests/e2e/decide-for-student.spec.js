@@ -106,6 +106,23 @@ test('a changed row is remembered as the student\'s own, and กลับไป�
   await expect(page.locator('.vmx-progress')).toContainText(`1 / ${expected}`, { timeout: 30_000 });
 });
 
+test('a row changed before the questions are counted is remembered too', async ({ page, context }) => {
+  // On a slow line the student was quicker than the count, and the next topic opened with the app's number again.
+  await seed(context);
+  let bring; const held = new Promise((done) => { bring = done; });
+  await context.route((url) => /\/assets\/data-q-/.test(url.pathname), async (route) => { await held; await route.continue(); });
+  const available = await openTopic(page);
+  const own = Math.max(1, Math.min(available, ladderPreset('understand', { available }).numQuestions) - 1);
+  await openAdjust(page);
+  await expect(page.locator('.vmx-config-actions'), 'not counted yet').not.toContainText(/\d/);
+  await page.getByRole('spinbutton', { name: /จำนวนข้อ.*กำหนดเอง/ }).fill(String(own));
+  bring();
+  await expect(page.getByRole('button', { name: `เริ่มฝึก ${own} ข้อ`, exact: true })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'เลือกหัวข้อ', exact: true }).first().click();
+  await page.locator('.vmx-topic-main', { hasText: TOPIC_HAS_TEXT }).click();
+  await expect(page.locator('#vmx-config-summary')).toHaveText(`ตั้งไว้แล้ว: ${own} ข้อ, ไม่จับเวลา, เฉลยทันทีรายข้อ`);
+});
+
 test('Home\'s free-practice card opens with its rows, and what is set there is not remembered for topics', async ({ page, context }) => {
   await seed(context);
   await page.goto('/app');
@@ -229,7 +246,7 @@ test('the review planner says what today is and starts in one tap', async ({ pag
   await expect(page.getByText(card.front, { exact: true })).toBeVisible({ timeout: 20_000 });
 });
 
-test('the week to come stands under the round: what waits now in the colour of the due cards, the rest by day', async ({ page }) => {
+test('the week to come stands with the round: what waits now in the colour of the due cards, the rest by day', async ({ page }) => {
   const DAY = 86_400_000;
   // A minute before the end of the pinned day in Bangkok, so "later today" is today whatever hour the tests are pinned to.
   const lateToday = (Math.floor((NOW + 7 * 3_600_000) / DAY) + 1) * DAY - 7 * 3_600_000 - 60_000;
@@ -252,10 +269,23 @@ test('the week to come stands under the round: what waits now in the colour of t
   const share = await days.first().evaluate((li) => { const [column, now] = li.querySelectorAll('i'); return now.offsetHeight / column.offsetHeight; });
   expect(share).toBeGreaterThan(0.6);
   expect(share).toBeLessThan(0.72);
-  // The page stays as wide as the screen, and the way to begin stands above the chart.
+  // The page stays as wide as the screen, and on a phone the way to begin stands above the chart.
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  const box = (selector) => page.locator(selector).boundingBox();
+  await page.setViewportSize({ width: 390, height: 664 });
   const start = await page.getByRole('button', { name: 'เริ่มทบทวน', exact: true }).boundingBox();
-  expect((await page.locator('.vmx-due-week').boundingBox()).y).toBeGreaterThan(start.y + start.height);
+  expect((await box('.vmx-due-week')).y).toBeGreaterThan(start.y + start.height);
+  // On an iPad they share one row, as tall as each other, and the cards of the round reach the end of their half. Until
+  // 5.411.0 each took a row and stopped at 560 px: a third of both was empty.
+  for (const size of [{ width: 1133, height: 687 }, { width: 820, height: 1180 }]) {
+    await page.setViewportSize(size);
+    const [round, week, row, chart] = [await box('.vmx-decide'), await box('.vmx-due-week'), await box('.vmx-pack:not(.vmx-decide-ghost) .vmx-pack-row'), await box('.vmx-due-week ol')];
+    expect(week.x, `${size.width}: the week beside the round`).toBeGreaterThan(round.x + round.width);
+    expect(Math.abs(week.y - round.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(week.height - round.height)).toBeLessThanOrEqual(1);
+    expect(round.x + round.width - (row.x + row.width), `${size.width}: empty after the last card`).toBeLessThanOrEqual(24);
+    expect(week.x + week.width - (chart.x + chart.width), `${size.width}: empty after the last day`).toBeLessThanOrEqual(24);
+  }
 });
 
 test('the planner line follows a row the moment it is tapped, and a size nobody chose is not theirs', async ({ page }) => {
