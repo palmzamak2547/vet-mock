@@ -383,13 +383,13 @@ test('the words that start the game stand on a plate of one colour', async ({ pa
   await expect(canvas).toBeVisible();
   // Down the plate just before the first letter, as the page drew it: the farm must not show through.
   const spread = () => canvas.evaluate((el) => {
-    const [ctx, scale, css] = [el.getContext('2d'), el.width / 600, Math.max(1, 600 / el.clientWidth)];
+    const [ctx, scale, w, h] = [el.getContext('2d'), el.width / el.clientWidth, el.clientWidth, el.clientHeight];
     ctx.save();
-    ctx.font = `bold ${Math.round(18 * css)}px sans-serif`;
-    const x = 300 - ctx.measureText('แตะเพื่อเริ่ม').width / 2 - 8 * css;
+    ctx.font = 'bold 18px Sarabun, sans-serif';
+    const x = w / 2 - ctx.measureText('แตะเพื่อเริ่ม').width / 2 - 8;
     ctx.restore();
-    const down = ctx.getImageData(Math.round(x * scale), Math.round((100 - 18 * css) * scale), 1, Math.round(24 * css * scale)).data;
-    if (!ctx.getImageData(Math.round(300 * scale), Math.round(190 * scale), 1, 1).data[3]) return 'nothing drawn yet';
+    const down = ctx.getImageData(Math.round(x * scale), Math.round((h / 2 - 18) * scale), 1, Math.round(24 * scale)).data;
+    if (!ctx.getImageData(Math.round((w / 2) * scale), Math.round((h - 10) * scale), 1, 1).data[3]) return 'nothing drawn yet';
     let most = 0;
     for (let i = 4; i < down.length; i += 4) most = Math.max(most, ...[0, 1, 2].map((c) => Math.abs(down[i + c] - down[c])));
     return most;

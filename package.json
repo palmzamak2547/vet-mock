@@ -170,6 +170,7 @@
     "lint:evidence": "node scripts/lint-evidence.mjs",
     "regen:media": "node scripts/media-registry.mjs",
     "regen:tissues": "node scripts/tissue-thumbs.mjs --write",
+    "draw:sheets": "node scripts/drawing-sheets.mjs",
     "lint:media": "node scripts/media-registry.mjs --check",
     "lint:question-tables": "node scripts/lint-question-tables.mjs",
     "regen:source-line": "node scripts/lint-source-line.mjs --write",

@@ -268,10 +268,24 @@
 .vmx-pomodoro, .vmx-focus-body { display: flex; flex-direction: column; gap: var(--space-4); }
 .vmx-pomodoro { min-height: 100dvh; box-sizing: border-box; padding-block: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-bottom) + 24px); }
 .vmx-focus-body { flex: 1 0 auto; }
-.vmx-focus-title { margin: 4px 0 0; font-size: 20px; font-weight: 800; text-align: center; }
+.vmx-pomodoro .vmx-hero { margin-bottom: 0; }
 .vmx-focus-buddies { width: 100%; max-width: 440px; margin: 0 auto; }
 .vmx-focus-timer { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; }
 .vmx-focus-timer .vmx-btn { min-width: 120px; }
+/* The ring is a window on the weather picked under it: larger where the screen has room, never past the first screen. */
+.vmx-focus-scene { --ring: clamp(200px, min(62vw, 44vh), 320px); position: relative; width: var(--ring); height: var(--ring); }
+.vmx-focus-scene::before { content: ''; position: absolute; inset: 5%; border-radius: 50%; }
+.vmx-focus-scene > svg { position: relative; display: block; }
+.vmx-focus-scene[data-mood='rain']::before { background: color-mix(in srgb, var(--clr-ocean) 16%, var(--clr-surface)); }
+.vmx-focus-scene[data-mood='glow']::before { background: color-mix(in srgb, var(--clr-sage) 20%, var(--clr-surface)); }
+.vmx-focus-scene[data-mood='garden']::before { background: color-mix(in srgb, var(--clr-gold) 18%, var(--clr-surface)); }
+.vmx-focus-scene .vmx-pomo-clock { font-size: clamp(30px, 9vw, 44px); line-height: 1.2; }
+.vmx-focus-moods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); width: 100%; max-width: 380px; margin: 0; padding: 0; border: 0; }
+.vmx-focus-moods label { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 64px; padding: 6px 2px; border-radius: var(--r-md); color: var(--clr-ink-soft); font-size: var(--text-sm); line-height: 1.5; text-align: center; cursor: pointer; }
+.vmx-focus-moods input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.vmx-focus-moods svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vmx-focus-moods .is-on { background: var(--clr-surface); color: var(--clr-sage-text); box-shadow: inset 0 0 0 1.5px var(--clr-sage); font-weight: 600; }
+.vmx-focus-moods label:has(:focus-visible) { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
 .vmx-focus-hint { margin: 0; padding: 4px 8px; font-size: 14px; color: var(--clr-ink-soft); text-align: center; }
 .vmx-pomodoro-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* The number over its words: the words may take a second line ("Sessions in 7 days") and the numbers stay in one row. */
@@ -280,7 +294,6 @@
 @media (max-width: 359px) { .vmx-pomodoro-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) {
   .vmx-pomodoro { min-height: 0; }
-  .vmx-focus-title { font-size: 26px; text-align: start; }
   .vmx-focus-body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-4) var(--space-6); align-content: start; }
   .vmx-focus-body > * { grid-column: 2; }
   .vmx-focus-body > .vmx-focus-timer { grid-column: 1; grid-row: 1 / span 4; align-items: start; }

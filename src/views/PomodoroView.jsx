@@ -160,7 +160,7 @@ export default function PomodoroView({ goHome, backToRest = false }) {
     <div className="vmx-pomodoro">
       <BackBar onBack={goHome} label={backToRest ? 'พักใจ' : 'หน้าแรก'} />
 
-      <h1 className="vmx-focus-title">จับเวลาโฟกัส</h1>
+      <div className="vmx-hero"><h1>จับเวลา<em>โฟกัส</em></h1></div>
 
       {/* Escape banner — appears for 6 s after a failed session */}
       {escapeNotice && (

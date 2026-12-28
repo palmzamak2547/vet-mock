@@ -1847,7 +1847,7 @@ export const QB_COM5 = [
     q: "Protective titer สำหรับ canine core vaccines",
     options: ["CDV ≥ 8 (1:8), CAV ≥ 4 (1:4), CPV ≥ 16","ทั้งสามตัวเท่ากันที่ ≥ 100 (1:100)","CDV ≥ 256, CAV ≥ 256, CPV ≥ 256","CDV ≥ 32 (1:32), CAV ≥ 16 (1:16), CPV ≥ 80"],
     answer: 3,
-    explain: "Gonzalez 2023: CDV ≥ 32, CAV2 ≥ 16, CPV ≥ 80\n62-92% ของสุนัขยังมี protective titer ที่ >5 ปีหลังวัคซีน\nWSAVA สนับสนุนการตรวจ titer ตั้งแต่ 20 wks\n\n❌ ทำไมข้ออื่นผิด\n— CDV ≥ 8/CAV ≥ 4/CPV ≥ 16 = สูงเกินจำเป็น\n— 100 ทั้งสาม = ผิด\n— 256 ทั้งสาม = สูงเกิน — Gonzalez 2023 = 32/16/80\n\n💡 1:80",
+    explain: "Gonzalez 2023: CDV ≥ 32, CAV2 ≥ 16, CPV ≥ 80\n62-92% ของสุนัขยังมี protective titer ที่ >5 ปีหลังวัคซีน\nWSAVA สนับสนุนการตรวจ titer ตั้งแต่ 20 wks\n\n❌ ทำไมข้ออื่นผิด\n— CDV ≥ 8/CAV ≥ 4/CPV ≥ 16 = ต่ำกว่าระดับที่ป้องกันได้\n— 100 ทั้งสาม = ผิด\n— 256 ทั้งสาม = สูงเกิน — Gonzalez 2023 = 32/16/80\n\n💡 1:80",
     verified: "Vaccination_guideline.pdf p.10 (Gonzalez 2023)",
     wikiRefs: [
           {

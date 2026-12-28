@@ -53,3 +53,14 @@ test("a profile's name and its close button stay, and nothing passes above them"
   await close.click();
   await expect(dialog).toHaveCount(0);
 });
+
+test("in English a lecturer's rank, department and faculty are English too, the name stays as it is", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('vmx-lang', '"en"'));
+  await page.goto('/app/faculty');
+  await page.locator('.vmx-fac-card').first().click();
+  const post = page.locator('.vmx-person-post');
+  await expect(post).toBeVisible();
+  await expect(post).toContainText('Chulalongkorn University');
+  await expect(post).not.toContainText(/[\u0E00-\u0E7F]/);
+  await expect(page.locator('.vmx-person-name h2')).toContainText(/[\u0E00-\u0E7F]/);
+});

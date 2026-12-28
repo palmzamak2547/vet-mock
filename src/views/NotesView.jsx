@@ -262,11 +262,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
   const prevTopicId = topicIndex > 0 ? topicIds[topicIndex - 1] : null;
   const nextTopicId = topicIndex >= 0 && topicIndex < topicIds.length - 1 ? topicIds[topicIndex + 1] : null;
 
-  // Template picker → ImageAnnotator (in 'template' mode) bridge.
-  // showTemplateLibrary controls the picker modal; activeTemplate (set
-  // from the picker's onPick) opens the annotator with that SVG as the
-  // canvas background. Closing either resets that piece of state only,
-  // so the user can open the picker again without re-entering Notes.
+  // The sheets to draw on, and the one that is open on the drawing board.
   const [showTemplateLibrary, setShowTemplateLibrary] = useState(false);
   const [activeTemplate, setActiveTemplate] = useState(null);
 
@@ -541,15 +537,14 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
 
       {showTemplateLibrary && (
         <TemplateLibrary
-          onPick={(url) => setActiveTemplate(url)}
+          onPick={setActiveTemplate}
           onClose={() => setShowTemplateLibrary(false)}
         />
       )}
       {activeTemplate && (
         <ImageAnnotator
           mode="template"
-          templateUrl={activeTemplate}
-          alt="แบบฝึกวาดกายวิภาค"
+          sheet={activeTemplate}
           onClose={() => setActiveTemplate(null)}
         />
       )}
