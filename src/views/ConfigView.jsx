@@ -486,7 +486,7 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
             what={knownAvailableCount === 0 ? `${emptyLine} เปลี่ยนได้ใน "ปรับเอง"` : <>
               <strong>{lead}:</strong>{' '}
               {/* Read as one line, seen as one picture each. */}
-              <span className="vmx-facts">
+              <span className="vmx-set-facts">
                 {facts.map((fact, i) => (
                   <span key={i}>
                     {i > 0 && <span className="vmx-sr-only">, </span>}

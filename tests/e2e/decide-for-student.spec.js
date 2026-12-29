@@ -73,7 +73,7 @@ test('a topic tap shows what was set up and starts in one tap, the same set as b
 test('what was set up is one row, a picture for each part of it, at every width', async ({ page, context }) => {
   await seed(context);
   await openTopic(page);
-  const parts = page.locator('#vmx-config-summary .vmx-facts > span');
+  const parts = page.locator('#vmx-config-summary .vmx-set-facts > span');
   for (const [width, height] of [[320, 568], [390, 664], [480, 960], [820, 1180], [1133, 687]]) {
     await page.setViewportSize({ width, height });
     await expect(parts, `${width}`).toHaveCount(3);

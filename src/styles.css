@@ -5770,10 +5770,10 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-decide-why { margin: 0; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
 .vmx-decide .vmx-btn-row { margin-top: var(--space-2); }
 /* What the set is, a picture for each part of it: how many, the clock, when the answers come. */
-.vmx-facts { display: flex; gap: var(--space-2); padding: var(--space-3) 0 var(--space-1); }
-.vmx-facts > span { flex: 1 1 0; display: grid; justify-items: center; align-content: start; gap: 6px; font-size: 14px; line-height: 1.4; text-align: center; }
-@media (min-width: 700px) { .vmx-facts > span { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: var(--space-3); text-align: start; } }
-.vmx-facts svg { box-sizing: content-box; padding: 11px; border-radius: 50%; background: var(--clr-sage-soft); color: var(--clr-sage-text); }
+.vmx-set-facts { display: flex; gap: var(--space-2); padding: var(--space-3) 0 var(--space-1); }
+.vmx-set-facts > span { flex: 1 1 0; display: grid; justify-items: center; align-content: start; gap: 6px; font-size: 14px; line-height: 1.4; text-align: center; }
+@media (min-width: 700px) { .vmx-set-facts > span { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: var(--space-3); text-align: start; } }
+.vmx-set-facts svg { box-sizing: content-box; padding: 11px; border-radius: 50%; background: var(--clr-sage-soft); color: var(--clr-sage-text); }
 .vmx-decide-toggle { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-4); border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: transparent; color: var(--clr-ink); font: inherit; font-size: 14px; cursor: pointer; }
 .vmx-decide-toggle::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform var(--dur-fast) var(--ease-out); }
 .vmx-decide-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(-135deg); }
