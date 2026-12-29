@@ -241,7 +241,7 @@ const IS_LOCAL_HOST = typeof window !== 'undefined'
 const WIDE_VIEWS = new Set([
   'home', 'subject-select', 'topic-select', 'dashboard', 'videos', 'notes',
   'reading-checklist', 'faculty', 'pinboard', 'lab', 'pdf-annotate', 'library',
-  'image-occlusion', 'knowledge', 'wiki', 'atlas', 'tissues', 'mochi', 'bench', 'admin',
+  'image-occlusion', 'knowledge', 'wiki', 'atlas', 'tissues', 'mochi', 'bench', 'admin', 'exam',
 ]);
 
 // Focus views intentionally remove navigation chrome. In particular, hiding

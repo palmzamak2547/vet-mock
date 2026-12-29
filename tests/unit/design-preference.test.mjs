@@ -232,7 +232,8 @@ test('wiki progress count meets 4.5:1 using its actual foreground', (t) => {
 });
 
 test("the exam map says how many are answered in the ink of small print, on the sheet's head", (t) => {
-  assert.match(exam, /<p style=\{\{[^}]*color: 'var\(--clr-ink-soft\)'[^}]*\}\}>\s*\{`ตอบแล้ว \$\{answered\} จาก/);
+  assert.match(read('src/components/ExamMap.jsx'), /<div className="vmx-modal-head">[\s\S]{0,260}<p className="vmx-set-count">\{answeredOf\(marks\)\}/);
+  assert.match(read('src/styles-exam-map.css'), /\.vmx-set-count \{[^}]*color: var\(--clr-ink-soft\)/);
   assertContrast(t, [['--clr-surface', ['--clr-ink-soft']]]);
 });
 

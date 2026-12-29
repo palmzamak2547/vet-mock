@@ -73,7 +73,7 @@ test('the language of the question stands on its card, not in the header beside 
 
 test('the live score holds its place before the first answer', () => {
   const exam = read('src/views/ExamView.jsx');
-  assert.match(exam, /if \(!graded\.length\) return <div className="vmx-live-score is-empty" aria-hidden="true">/);
+  assert.match(exam, /revealAnswer && \(told\.length \? \([\s\S]{0,420}\) : <div className="vmx-live-score is-empty" aria-hidden="true">/);
   const css = read('src/styles.css');
   assert.match(css, /\.vmx-live-score\.is-empty \{ visibility: hidden; \}/);
   assert.match(css, /\.vmx-live-score \{[^}]*min-width: 7ch;/);

@@ -135,6 +135,7 @@ patterns can still converge further.
 `src/styles-pdf-ink.css` loads with the PDF reader: its shell, tools, pages and page list, and the lasso, notebooks and tape.
 `src/styles-summary.css` loads with the video summary reader and sets its Glass header layout.
 `src/styles-phase.css` loads with the exam period picker.
+`src/styles-exam-map.css` loads with the map of a set (`src/components/ExamMap.jsx`): beside the question from 1024 px, in a dialog below that.
 `src/styles-scope.css` loads with the sheet that changes the class year and the exam period (`components/ScopeSheet.jsx`).
 
 A new sheet over a page opens through `src/hooks/useBackCloses.js`, so Back closes it, and takes its head's drag from `src/hooks/useSheetDrag.js`.

@@ -111,8 +111,7 @@
 }
 @media (min-width: 641px) {
   :root[data-design="glass"] .vmx-exam-actions {
-    --g-live-blur: none; --g-panel-bg: var(--g-solid, var(--g-plate));
-    box-shadow: none;
+    --g-live-blur: none; --g-panel-bg: var(--clr-surface);
   }
   :root[data-design="glass"] .vmx-res-thumb {
     --g-live-blur: none;

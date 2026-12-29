@@ -451,6 +451,11 @@ export function fillFilled(q, ua) {
     const said = tfcSaid(ua);
     return said === 'T' || (said === 'F' && typeof ua[1] === 'string' && ua[1].trim().length > 0);
   }
+  // A matching set is answered once every pair is in: with one of four it stood in the map as done, and in the
+  // running score as wrong.
+  if (q?.type === 'match' && Array.isArray(q.pairs) && q.pairs.length > 0) {
+    return isAnswered(ua) && typeof ua === 'object' && Object.values(ua).filter(Boolean).length === q.pairs.length;
+  }
   return isAnswered(ua);
 }
 
