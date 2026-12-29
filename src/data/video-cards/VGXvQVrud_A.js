@@ -115,7 +115,7 @@ export default {
   },
   {
    "t": 660,
-   "title": "Aspergillosis",
+   "title": "Aspergillosis",
    "line": "วัตถุดิบอาหารสัตว์ที่ขึ้นราเป็นแหล่งปนเปื้อนเชื้อราและสารพิษจากเชื้อราก่อนนำไปผลิตเป็นอาหารสัตว์",
    "slides": [
     {
@@ -145,7 +145,7 @@ export default {
   },
   {
    "t": 1320,
-   "title": "โรคติดเชื้อที่มีสาเหตุจากเชื้อราในจีนัส Aspergillus (600 spp.)",
+   "title": "โรคติดเชื้อที่มีสาเหตุจากเชื้อราในจีนัส Aspergillus (600 spp.)",
    "line": "brooder pneumonia เกิดจากการติดเชื้อในโรงฟักและช่วงกก ปัจจัยเสี่ยงคือความเครียด ความหนาแน่น และการจัดการไม่ดี",
    "slides": [
     {
@@ -164,7 +164,7 @@ export default {
   },
   {
    "t": 1560,
-   "title": "brooder pneumonia",
+   "title": "brooder pneumonia",
    "line": "Brooder pneumonia เกิดจากการติดเชื้อ Aspergillus ตั้งแต่ในตู้ฟัก โดยเฉพาะไข่ที่สกปรกและระเบิดในตู้ฟัก",
    "slides": [
     {
@@ -194,7 +194,7 @@ export default {
   },
   {
    "t": 2040,
-   "title": "acute aspergillosis",
+   "title": "acute aspergillosis",
    "line": "แบบเฉียบพลันตายมากในลูกไก่จากตู้ฟัก ส่วนแบบเรื้อรังทำให้แคระแกร็นและผลผลิตลดลง",
    "slides": [
     {
@@ -205,7 +205,7 @@ export default {
   },
   {
    "t": 2220,
-   "title": "not a transmissible disease",
+   "title": "not a transmissible disease",
    "line": "การติดเชื้อแบบเฉียบพลันมักพบในไก่อายุน้อยกว่า 1 สัปดาห์ อัตราตายสูงสุดที่อายุ 2-3 วัน และพบอัตราตาย 5% ในรายเรื้อรัง",
    "slides": [
     {
@@ -220,7 +220,7 @@ export default {
   },
   {
    "t": 2340,
-   "title": "ถุงลมอักเสบอย่างรุนแรง",
+   "title": "ถุงลมอักเสบอย่างรุนแรง",
    "line": "ถุงลมอักเสบรุนแรงทำให้หายใจลำบาก อ้าปากหายใจ ซึม ไม่กินอาหาร ผอม กระหายน้ำ และพบ torticollis",
    "slides": [
     {
@@ -239,7 +239,7 @@ export default {
   },
   {
    "t": 2460,
-   "title": "pulmonary aspergillosis",
+   "title": "pulmonary aspergillosis",
    "line": "การติดเชื้อ Aspergillus เริ่มจากระบบหายใจแล้วลุกลามทั่วร่างกายเมื่อเป็น Systemic",
    "slides": [
     {
@@ -314,7 +314,7 @@ export default {
   },
   {
    "t": 2640,
-   "title": "แยกเชื้อและพิสูจน์เชื้อ",
+   "title": "แยกเชื้อและพิสูจน์เชื้อ",
    "line": "แยกเชื้อบน Sabouraud dextrose agar และตรวจ nodule ใน 20% KOH ด้วยกล้องจุลทรรศน์หรือ PCR",
    "slides": [
     {
@@ -325,7 +325,7 @@ export default {
   },
   {
    "t": 3180,
-   "title": "hatchery sanitation",
+   "title": "hatchery sanitation",
    "line": "ควบคุมด้วย hatchery sanitation ห้อง preheat ลด egg sweating คัดลูกไก่ติดเชื้อ และใช้ enilconazole ในวัสดุรองพื้น",
    "slides": [
     {
@@ -336,7 +336,7 @@ export default {
   },
   {
    "t": 3300,
-   "title": "อาการของโรคไม่จำเพาะขึ้นกับระบบอวัยวะที่ติดเชื้อ",
+   "title": "อาการของโรคไม่จำเพาะขึ้นกับระบบอวัยวะที่ติดเชื้อ",
    "line": "ไม่มีวัคซีนเชิงการค้า Candida albicans ก่อ crop mycosis จาก pseudomembrane และ Favus เกิดจาก Microsporum gallinae",
    "slides": [
     {
@@ -572,38 +572,6 @@ export default {
    "t": 2040
   },
   {
-   "number": "85%+",
-   "t": 1200,
-   "slide": {
-    "doc": "mycotic-infections-in-poultry-27-ต-ค-69-26dcc0",
-    "page": 7
-   }
-  },
-  {
-   "number": "62%-99%",
-   "t": 1200,
-   "slide": {
-    "doc": "mycotic-infections-in-poultry-27-ต-ค-69-26dcc0",
-    "page": 7
-   }
-  },
-  {
-   "number": "18%",
-   "t": 1200,
-   "slide": {
-    "doc": "mycotic-infections-in-poultry-27-ต-ค-69-26dcc0",
-    "page": 7
-   }
-  },
-  {
-   "number": "13%-20%",
-   "t": 1200,
-   "slide": {
-    "doc": "mycotic-infections-in-poultry-27-ต-ค-69-26dcc0",
-    "page": 7
-   }
-  },
-  {
    "number": "สปอร์มีขนาดประมาณ 2-3 μm เมื่อผ่านทางเดินหายใจส่วนบน มักพบตามเยื่อตา",
    "t": 1920,
    "slide": {
@@ -612,7 +580,7 @@ export default {
    }
   },
   {
-   "number": "อัตราตายจะสูงสุดที่อายุ 2-3 วัน ไก่ไม่ตายมักพบติดเชื้อเรื้อรัง พบอัตราตาย 5%",
+   "number": "อัตราตายจะสูงสุดที่อายุ 2-3 วัน ไก่ไม่ตายมักพบติดเชื้อเรื้อรัง พบอัตราตาย 5%",
    "t": 2220,
    "slide": {
     "doc": "mycotic-infections-in-poultry-27-ต-ค-69-26dcc0",
@@ -628,7 +596,7 @@ export default {
    }
   },
   {
-   "number": "ลูกไก่อาจตายถึง 75% โดยเริ่มวันที่ 5 หลังจากติดเชื้อ",
+   "number": "ลูกไก่อาจตายถึง 75% โดยเริ่มวันที่ 5 หลังจากติดเชื้อ",
    "t": 2340,
    "slide": {
     "doc": "mycotic-infections-in-poultry-27-ต-ค-69-26dcc0",
@@ -636,7 +604,7 @@ export default {
    }
   },
   {
-   "number": "วาง nodule ใน 20% KOH (อาจผสมด้วย Indian ink) บนสไลด์  เขี่ย nodule ให้แตกออก",
+   "number": "วาง nodule ใน 20% KOH (อาจผสมด้วย Indian ink) บนสไลด์ เขี่ย nodule ให้แตกออก",
    "t": 2640,
    "slide": {
     "doc": "mycotic-infections-in-poultry-27-ต-ค-69-26dcc0",

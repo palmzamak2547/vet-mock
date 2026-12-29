@@ -3237,7 +3237,7 @@ export const QB_VCA_SUPER = [
         "page": 7
       }
     ],
-    "imagePath": "/images/vca-super/equine-p07-139.jpg",
+    "imagePath": "/figures/questions/q694081.webp",
     "imageAlt": "ภาพลายเส้นขาหน้าทั้งสองข้างของลูกม้ามองจากด้านหน้า มีเส้นแนวตั้งสองเส้นสำหรับเทียบแนวแกนของขา"
   },
   {
@@ -5348,7 +5348,7 @@ export const QB_VCA_SUPER = [
         "page": 15
       }
     ],
-    "imagePath": "/images/vca-super/equine-p15-3.webp",
+    "imagePath": "/figures/questions/q694136.webp",
     "imageAlt": "ภาพวาดลายเส้นแสดงแถวฟันหน้าของม้า เห็นฟันตัดและเขี้ยว",
     "flag": {
       "severity": "unclear",
@@ -10017,8 +10017,10 @@ export const QB_VCA_SUPER = [
         "page": 17
       }
     ],
-    "imagePath": "/images/vca-super/dogcat-p17-134.jpg",
-    "imageAlt": "ภาพถ่ายจุลทรรศน์จากการขูดผิวหนังสุนัข เห็นสัตว์ขาปล้องขนาดเล็กลำตัวยาว"
+    "imagePath": "/figures/questions/q694269.webp",
+    "imageAlt": "ภาพจุลทรรศน์จากการขูดผิวหนังสุนัข เห็นสัตว์ขาปล้องลำตัวยาวเรียว มีขาสั้นสี่คู่อยู่ครึ่งหน้า ขีดบอกขนาด 100 ไมโครเมตร",
+    "imageCredit": "Landeros Gálvez และคณะ, Rev Bras Parasitol Vet 2026 (CC BY) ตัดเฉพาะภาพ B",
+    "imageSourceUrl": "https://doi.org/10.1590/s1984-29612026018"
   },
   {
     "id": 694270,
@@ -11468,7 +11470,7 @@ export const QB_VCA_SUPER = [
         "page": 20
       }
     ],
-    "imagePath": "/images/vca-super/dogcat-p20-112.jpg",
+    "imagePath": "/figures/questions/q694314.webp",
     "imageAlt": "ภาพลายเส้นบริเวณสะโพกและขาหลังของสุนัข มีตัวอักษร A B C กำกับจุดอ้างอิงบนกระดูก"
   },
   {
@@ -16424,7 +16426,7 @@ export const QB_VCA_SUPER = [
         "page": 39
       }
     ],
-    "imagePath": "/images/vca-super/dogcat-p39-33.jpg",
+    "imagePath": "/figures/questions/q694460.webp",
     "imageAlt": "ตารางผลการตรวจระบบประสาทของสุนัขแยกตามขาทั้ง 4 ขา แสดงคะแนน proprioception, flexor reflex, extensor carpi radialis reflex, patellar reflex และ deep pain perception"
   },
   {
@@ -20650,8 +20652,10 @@ export const QB_VCA_SUPER = [
         "page": 2
       }
     ],
-    "imagePath": "/images/vca-super/swine-p02-107.jpg",
-    "imageAlt": "ภาพจุลทรรศน์เนื้อเยื่อกล้ามเนื้อย้อมสี เห็นพยาธิตัวกลมขดเป็นวงอยู่ในถุงหุ้มสองถุง"
+    "imagePath": "/figures/questions/q694587.webp",
+    "imageAlt": "ภาพจุลทรรศน์ใยกล้ามเนื้อลายที่มีถุงรูปรีฝังอยู่ ข้างในมีตัวอ่อนขดเป็นวง",
+    "imageCredit": "Stefan Walkowski, Wikimedia Commons (CC BY-SA 3.0) ตัดเฉพาะส่วน",
+    "imageSourceUrl": "https://commons.wikimedia.org/?curid=23218349"
   },
   {
     "id": 694588,
@@ -22820,7 +22824,7 @@ export const QB_VCA_SUPER = [
         "page": 11
       }
     ],
-    "imagePath": "/images/vca-super/swine-p11-51.jpg",
+    "imagePath": "/figures/questions/q694645.webp",
     "imageAlt": "กราฟแท่งแสดงร้อยละของสุกรที่ให้ผลซีรัมบวกต่อเชื้อก่อโรคทางเดินหายใจ แยกตามอายุสุกรตั้งแต่ 4 ถึง 20 สัปดาห์"
   },
   {

@@ -27,6 +27,14 @@ const spotOnScreen = (page, m) => page.locator('.vmx-film-layer').evaluate((el, 
   return { x: b.left + (b.width * at.x) / 100, y: b.top + (b.height * at.y) / 100 };
 }, m);
 
+// The paper and its licence are two links in one line of small print: each a finger tall, neither on the other.
+async function linksForAFinger(links) {
+  await expect(links).toHaveCount(2);
+  const [a, b] = await links.evaluateAll((all) => all.map((el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: Math.round(r.height) }; }));
+  for (const { height } of [a, b]) expect(height).toBeGreaterThanOrEqual(44);
+  expect(b.left - a.right >= 8 || b.top - a.bottom >= -1, 'the two links stand apart').toBe(true);
+}
+
 test('a film is read: the place tapped, the finding shown in sight, the next film, and the wall keeps it', async ({ page }) => {
   await openLab(page);
   await openFilm(page, 0);
@@ -42,6 +50,7 @@ test('a film is read: the place tapped, the finding shown in sight, the next fil
   await here.click();
   await expect(room(page).getByText('อ่านถูก', { exact: true })).toBeVisible();
   await expect(room(page).getByRole('link', { name: /Abibe/ })).toHaveAttribute('href', `https://doi.org/${first.source.at}`);
+  await linksForAFinger(room(page).locator('.vmx-film-source a'));
 
   // The film comes to its finding: the ring ends whole inside the window, larger than before.
   const ring = page.locator('.vmx-film-ring[data-now] > circle');

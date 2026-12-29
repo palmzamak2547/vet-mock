@@ -163,7 +163,7 @@ export default function TodaysQModal({ q: bankQ, dateStr, onClose, onDone }) {
               เฉลย
               <ListenButton what="explain" on={voice.readingId === `${readPrefix}explain`} onClick={() => voice.speak(readJob('explain'))} onPointerDown={voice.preload} />
             </div>
-            <div ref={explainRef} className={voice.readingId === `${readPrefix}explain` ? 'is-reading' : undefined}><RichBlocks text={q.explain} /></div>
+            <div ref={explainRef} className={voice.readingId === `${readPrefix}explain` ? 'is-reading' : undefined}><RichBlocks text={q.explain} why /></div>
           </div>
         )}
 

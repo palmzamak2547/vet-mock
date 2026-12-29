@@ -1029,7 +1029,7 @@ export const QB_PRACTRUM = [
 
   // ── ภาคศัลย์ extension — Penile deviation + Caudal epididymectomy ──
   { id: 3035, subject: 'practrum', topic: 'mahahon-practrum-penile', year: 4,
-    source: 'Lecture 2026 + Palm friend tip 2026-05-05', sourceType: 'lecture-verified-draft',
+    source: 'Lecture 2026 + student tip 2026-05-05', sourceType: 'lecture-verified-draft',
     tags: ['penile-deviation', 'bull', 'classification'], type: 'mcq',
     q: 'Penile deviation ในโคพ่อพันธุ์ มีกี่แบบหลักที่พบบ่อย',
     options: [
@@ -1071,7 +1071,7 @@ export const QB_PRACTRUM = [
     verified: 'Lecture 2026 (หลักการ)' },
 
   { id: 3038, subject: 'practrum', topic: 'mahahon-practrum-penile', year: 4,
-    source: 'Lecture 2026 + Palm friend tip', sourceType: 'lecture-verified-draft',
+    source: 'Lecture 2026 + student tip', sourceType: 'lecture-verified-draft',
     tags: ['caudal-epididymectomy', 'teaser-bull', 'sterilization'], type: 'mcq',
     q: 'Caudal epididymectomy ในโคพ่อพันธุ์ทำเพื่อจุดประสงค์ใด',
     options: [

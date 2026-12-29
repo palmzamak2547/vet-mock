@@ -24,7 +24,6 @@ const storage = new Storage();
 globalThis.window = new EventTarget(); window.localStorage = storage;
 globalThis.localStorage = storage; globalThis.sessionStorage = storage;
 globalThis.matchMedia = () => ({ matches: true });
-globalThis.__paletteEntries = [];
 
 const { default: CommandPalette } = await loadModule('src/components/CommandPalette.jsx', { stubs: [
   // One question whose stem hides the English alternate of "เกม" inside another word (ligA-MEnt: "game").
@@ -34,14 +33,14 @@ const { default: CommandPalette } = await loadModule('src/components/CommandPale
   { match: '/data/instructors\\.js$', contents: 'export const ALL_INSTRUCTORS = [];' },
   { match: '/data/question-delivery\\.generated\\.js$', contents: 'export const isQuestionDeliverable = () => true;' },
   { match: '/lib/user-flashcards\\.js$', contents: 'export const loadUserFlashcards = () => [];' },
-  { match: '/lib/vetwiki/registry\\.js$', contents: 'export const listTopics = () => [];' },
+  { match: '(^|/)vetwiki/registry\\.js$', contents: 'export const listTopics = () => [];' },
   { match: '/hooks/useModalFocus\\.js$', contents: 'export const useModalFocus = () => ({ current: null });' },
   { match: '(^|/)Mochi\\.jsx$', contents: 'export default () => null;' },
   { match: '(^|/)ErrorBoundary\\.jsx$', contents: 'export default ({ children }) => children;' },
   { match: '/lib/dialog\\.js$', contents: 'export const alertDialog = () => {}; export const confirmDialog = async () => false;' },
   { match: '/lib/omni-intents\\.js$', contents: 'export const detectIntents = () => []; export const detectStudyIntent = () => null; export const studyActions = () => ({ actions: [], missing: null });' },
-  { match: '/lib/omni-sources\\.js$', contents: 'export const OMNI_SOURCES = [{ id: "library", label: "คลังเอกสาร", icon: "", load: async () => globalThis.__paletteEntries }];' },
-  { match: '/lib/library\\.js$', contents: 'export const openDocInTab = async () => {}; export const displayDocTitle = t => t; export const openDocOrOffer = async () => "opened"; export const docOpenMode = () => ({ action: "read" }); export const readerPayload = doc => doc; export const recordRecentDoc = () => {}; export const resolveDocUrl = async () => "";' },
+  { match: '(^|/)instructor-index\.js$', contents: 'export const INSTRUCTOR_INDEX = [];' },
+  { match: '(^|/)library\\.js$', contents: 'export const getLibraryCatalog = async () => ({ docs: [] }); export const subjectMeta = () => null; export const formatBytes = () => ""; export const indexDocs = () => []; export const openDocInTab = async () => {}; export const displayDocTitle = t => t; export const openDocOrOffer = async () => "opened"; export const docOpenMode = () => ({ action: "read" }); export const readerPayload = doc => doc; export const recordRecentDoc = () => {}; export const resolveDocUrl = async () => "";' },
 ] });
 
 const resultRows = view => findAll(view.tree, node => node.type === 'button' && node.props['data-flat-idx'] != null);

@@ -50,7 +50,7 @@ async function seed(page, storageFailure = false) {
   await page.route(/\/_vercel\/(?:insights|speed-insights)\/script\.js/, r => r.fulfill({ body: '' }));
 }
 
-const dueCount = page => page.getByText('Due ทบทวน', { exact: true }).locator('..').locator('div').last();
+const dueCount = page => page.locator('.vmx-srs-pool [data-kind="due"] dd');
 
 test('Home plan and SR agree on paper, due count, private cards, and a bounded session', async ({ page }, info) => {
   await seed(page);

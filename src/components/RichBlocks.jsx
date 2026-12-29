@@ -1,4 +1,5 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { namesOption, reasonParts, rowsClass } from '../lib/reason-lines.js';
 import { blockText, proseBlocks, splitBlocks, splitStem } from '../lib/rich-blocks.js';
 import { RichText } from '../lib/richtext.jsx';
 
@@ -64,6 +65,40 @@ export function RichTable({ table, labelledBy }) {
   );
 }
 
+/**
+ * The reasons of an explanation, one row for each option: its name, then why. Only an explanation is
+ * set so (`why` below): in a stem the weight of a name would read as a clue. The bullet, the quotes and
+ * the "=" stay in the page for whatever reads its text. `picked` is the option the student chose.
+ */
+function ReasonRows({ rows, renderText, picked }) {
+  return (
+    <dl className={`vmx-rb-why${rowsClass(rows)}`}>
+      {rows.map(({ start, lead, open, name, mid, reason }) => {
+        const mine = namesOption(name, picked);
+        return (
+          <div key={start} className={mine ? 'is-mine' : ''}>
+            <dt>
+              <span className="vmx-sr-only">{lead}{open}</span>
+              {renderText(name)}
+              <span className="vmx-sr-only">{mid}</span>
+              {mine && <span className="vmx-rb-mine">คุณเลือก</span>}
+            </dt>
+            <dd>{renderText(reason)}</dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
+const reasonRows = (lines) => {
+  const rows = lines.map(({ start, parts }) => {
+    const cut = /\d|[ก-ฮA-Za-z]/.test(parts.marker) ? null : reasonParts(parts.body);
+    return cut && { start, lead: parts.indent + parts.marker + parts.gap, ...cut };
+  });
+  return rows.every(Boolean) ? rows : null;
+};
+
 // A pairs run this long sits in two columns side by side where the frame is
 // wide enough for both without smaller type (the container query in styles.css).
 const SPLIT_PAIRS = 8;
@@ -77,12 +112,15 @@ const SPLIT_PAIRS = 8;
  * that marks words by offset (the case reader) can find them; a renderer that
  * takes one argument draws exactly as before.
  */
-function ProseBlock({ text, block, renderText }) {
+function ProseBlock({ text, block, renderText, why, picked }) {
   const { lines } = block;
+  const reasons = why && block.type === 'list' ? reasonRows(lines) : null;
   if (block.type === 'para' && !block.lead) return <div className="vmx-rb-p">{renderText(blockText(text, block), lines[0]?.start ?? block.start)}</div>;
   let grid;
   if (block.type === 'para') {
     grid = <div className="vmx-rb-p">{renderText(text.slice(lines[0].start, lines[lines.length - 1].end), lines[0].start)}</div>;
+  } else if (reasons) {
+    grid = <ReasonRows rows={reasons} renderText={renderText} picked={picked} />;
   } else if (block.type === 'list') {
     grid = (
       <div className="vmx-rb-list">
@@ -138,20 +176,20 @@ function ProseBlock({ text, block, renderText }) {
 }
 
 /** A run of prose as its typed blocks, a gap between them instead of an empty line. */
-export function ProseBlocks({ text, blocks, renderText = (t) => <RichText text={t} /> }) {
+export function ProseBlocks({ text, blocks, renderText = (t) => <RichText text={t} />, why = false, picked }) {
   const str = String(text ?? '');
   return (
     <div className="vmx-rb">
-      {blocks.map((block) => <ProseBlock key={block.start} text={str} block={block} renderText={renderText} />)}
+      {blocks.map((block) => <ProseBlock key={block.start} text={str} block={block} renderText={renderText} why={why} picked={picked} />)}
     </div>
   );
 }
 
 // A run of prose: as it always was when it is one paragraph, typeset otherwise.
-function ProseRun({ text, renderText }) {
+function ProseRun({ text, renderText, why, picked }) {
   const blocks = proseBlocks(text);
   if (blocks.length === 1 && blocks[0].type === 'para') return renderText(text);
-  return <ProseBlocks text={text} blocks={blocks} renderText={renderText} />;
+  return <ProseBlocks text={text} blocks={blocks} renderText={renderText} why={why} picked={picked} />;
 }
 
 /**
@@ -185,12 +223,13 @@ export function StemText({ text, ask, whole = ask, renderText = (t) => <RichText
 /**
  * A passage or an explanation: its tables as tables, its prose typeset
  * (paragraphs, lists, label and value runs). A text that is one paragraph
- * with no table goes to `renderText` whole, as it always did.
+ * with no table goes to `renderText` whole, as it always did. `why` sets the
+ * reasons of an explanation as rows (ReasonRows).
  */
-export default function RichBlocks({ text, renderText = (t) => <RichText text={t} /> }) {
+export default function RichBlocks({ text, renderText = (t) => <RichText text={t} />, why = false, picked }) {
   const blocks = useMemo(() => splitBlocks(text), [text]);
-  if (blocks.length === 1 && blocks[0].type === 'text') return <ProseRun text={text} renderText={renderText} />;
+  if (blocks.length === 1 && blocks[0].type === 'text') return <ProseRun text={text} renderText={renderText} why={why} picked={picked} />;
   return blocks.map((b, i) => (b.type === 'table'
     ? <RichTable key={i} table={b} />
-    : <ProseRun key={i} text={b.text} renderText={renderText} />));
+    : <ProseRun key={i} text={b.text} renderText={renderText} why={why} picked={picked} />));
 }

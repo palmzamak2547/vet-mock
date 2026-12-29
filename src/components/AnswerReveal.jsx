@@ -212,14 +212,14 @@ export function MatchReview({ q, userAns, answered }) {
             const missed = name ? missedNames.includes(said.toLowerCase()) : missedNames.some((n) => lower.includes(n));
             return (
               <details key={k} open={missed || undefined} className={missed ? 'is-missed' : ''}>
-                <summary><span lang={langOf(said || p)}>{name ? `${letterOf(name)}${said}` : paragraphTitle(p)}</span>{missed && <span className="missed">มีข้อที่พลาด</span>}</summary>
-                <RichBlocks text={p} />
+                <summary><span lang={langOf(said || p)}>{name ? `${letterOf(name)}${said}` : paragraphTitle(p)}</span>{missed && <span className="missed">มีข้อที่พลาด</span>}<span className="vmx-turn" aria-hidden="true" /></summary>
+                <RichBlocks text={p} why />
               </details>
             );
           })}
         </div>
       ) : (
-        <div className="vmx-review-explain"><span className="k">เหตุผล:</span><RichBlocks text={q.explain} /></div>
+        <div className="vmx-review-explain"><span className="k">เหตุผล:</span><RichBlocks text={q.explain} why /></div>
       ))}
     </div>
   );
@@ -281,7 +281,7 @@ export function WrittenReveal({ q, answer, subject, evidence = null }) {
       {q.explain && (
         <div className="vmx-written-reveal-why">
           <div className="k">เหตุผล</div>
-          <RichBlocks text={q.explain} renderText={(t) => <TermLinkedRichText text={t} subject={subject} />} />
+          <RichBlocks text={q.explain} renderText={(t) => <TermLinkedRichText text={t} subject={subject} />} why />
         </div>
       )}
       {evidence}

@@ -15,11 +15,13 @@
 // no frame; a page with no picture shows nothing at all, never an empty box.
 // ============================================================
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { evidenceBase, forgetEvidenceBase, knownBase, slideUrl } from '../lib/evidence.js';
-import { useModalFocus } from '../hooks/useModalFocus.js';
-import NavIcon from './NavIcon.jsx';
+import { lazyWithRetry } from '../lib/lazy-retry.js';
+import OptionalFeature from './OptionalFeature.jsx';
+import { OverlayPending } from './OverlayPending.jsx';
 import '../styles-evidence.css';
+
+const BigPicture = lazyWithRetry(() => import('./BigPicture.jsx'));
 
 const KIND = { slide: 'สไลด์', handout: 'เอกสารประกอบ' };
 const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
@@ -60,16 +62,9 @@ export default function WrapSlide({ rec, base }) {
   const [state, setState] = useState(() => (isOffline() ? 'offline' : 'wait'));
   const [attempt, setAttempt] = useState(0);
   const [open, setOpen] = useState(false);
-  // The full view opens on the whole page; zoom is the student's to ask for.
-  const [zoomed, setZoomed] = useState(false);
   const triggerRef = useRef(null);
-  const closeRef = useRef(null);
-  const close = () => {
-    setOpen(false);
-    setZoomed(false);
-    window.requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
-  };
-  const dialogRef = useModalFocus({ active: open, onClose: close, initialFocusRef: closeRef });
+  const close = () => setOpen(false);
+  useEffect(() => { if (state === 'ready') BigPicture.prefetch(); }, [state]);
 
   // Offline, an image that has not arrived waits for the connection, then tries once more.
   useEffect(() => {
@@ -82,23 +77,11 @@ export default function WrapSlide({ rec, base }) {
     return () => window.removeEventListener('online', back);
   }, [state]);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const before = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = before; };
-  }, [open]);
-
-  // Read once: on a phone a landscape page can be magnified, then panned by dragging.
-  const [narrow] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 640px)').matches === true);
   if (typeof base !== 'string' || !rec) return null;
   const kind = KIND[rec.kind] || 'เอกสาร';
   const cite = `${rec.title} หน้า ${rec.page}`;
   const alt = `${kind} ${cite}`;
   const src = `${slideUrl(base, rec)}${attempt ? `?r=${attempt}` : ''}`;
-  const ratio = rec.w / rec.h;
-  const canZoom = narrow && ratio > 1.2;
-  const zoom = canZoom && zoomed ? 2 : 1;
 
   const retry = () => {
     if (isOffline()) { setState('offline'); return; }
@@ -146,44 +129,11 @@ export default function WrapSlide({ rec, base }) {
           </span>
         )}
       </button>
-      {open && createPortal((
-        <div
-          ref={dialogRef}
-          onClick={close}
-          role="dialog"
-          aria-modal="true"
-          aria-label={alt}
-          data-vmx-modal="true"
-          tabIndex={-1}
-          className="vmx-image-lightbox"
-        >
-          <button ref={closeRef} type="button" onClick={(e) => { e.stopPropagation(); close(); }} aria-label="ปิด" className="vmx-image-lightbox__close"><NavIcon name="close" size={22} /></button>
-          <div
-            className={`vmx-evi-scroll${zoom > 1 ? ' is-zoomed' : ''}`}
-            style={narrow ? undefined : { width: `min(100%, calc((100vh - 120px) * ${ratio}))` }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="vmx-evi-full" style={{ aspectRatio: `${rec.w} / ${rec.h}`, width: `${zoom * 100}%` }}>
-              <span className="vmx-evi-page" style={{ position: 'absolute', inset: 0 }}>
-                <img src={src} alt={alt} decoding="async" draggable={false} />
-              </span>
-            </div>
-          </div>
-          <div className="vmx-image-lightbox__hint">
-            {cite}
-            {canZoom && (
-              <button
-                type="button"
-                className="vmx-wrap-slide-zoom"
-                aria-pressed={zoomed}
-                onClick={(e) => { e.stopPropagation(); setZoomed((z) => !z); }}
-              >
-                {zoomed ? 'ดูทั้งหน้า' : 'ขยาย 2 เท่า'}
-              </button>
-            )}
-          </div>
-        </div>
-      ), document.body)}
+      {open && (
+        <OptionalFeature label="สไลด์" onClose={close} pending={<OverlayPending label="สไลด์" />}>
+          <BigPicture picture={{ src, alt, width: rec.w, height: rec.h }} label={alt} foot={cite} onClose={close} returnFocusRef={triggerRef} />
+        </OptionalFeature>
+      )}
     </div>
   );
 }

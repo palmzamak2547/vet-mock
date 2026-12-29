@@ -10,6 +10,7 @@ import FilmWall from '../components/film/FilmWall.jsx';
 import FilmRoom from '../components/film/FilmRoom.jsx';
 import { useBackCloses } from '../hooks/useBackCloses.js';
 import { filmOfDay, nextFilm, noteReading, readReadings } from '../lib/film/reading.js';
+import { filmAsked } from '../lib/film/cases.js';
 import { FILM_CASES } from '../data/film-cases.js';
 import '../styles-film.css';
 
@@ -227,6 +228,13 @@ export default function LabView({ goHome }) {
   }, [catalogState, library.show]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openFilm = useCallback((id) => { setFilmId(id); room.show(); }, [room.show]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A link to one film (filmPath) opens it over the wall, so Back leads to the other films.
+  useEffect(() => {
+    const id = filmAsked(window.location.search, FILM_CASES);
+    if (!id) return;
+    window.history.replaceState(window.history.state, '', '/#lab');
+    openFilm(id);
+  }, [openFilm]);
   const film = room.open ? FILM_CASES.find((c) => c.id === filmId) : null;
   const next = film ? nextFilm(FILM_CASES, readings, film.id) : null;
 

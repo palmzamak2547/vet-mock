@@ -28,9 +28,10 @@ export function MotionEnter({ effect = 'reveal', children, className = '', ...pr
   const ref = useRef(null), owner = useRef(null);
   const { reduced } = useMotionPreferences();
   useEffect(() => {
-    const scope = createScope(ref.current, { quiet: reduced });
-    owner.current = scope;
-    if (!ref.current?.closest('[data-design=glass] .vmx-question-card')) playFeedback(ref.current, effect, { scope });
+    const el = ref.current, { top, bottom } = el.getBoundingClientRect();
+    const scope = owner.current = createScope(el, { quiet: reduced });
+    // Off the screen it simply stands there: an entrance waits, unseen, until it is scrolled to, and paper never scrolls.
+    if (bottom > 0 && top < innerHeight && !el.closest('[data-design=glass] .vmx-question-card')) playFeedback(el, effect, { scope });
     return () => { scope.destroy(); owner.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [effect]);

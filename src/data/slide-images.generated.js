@@ -932,18 +932,12 @@ export const SLIDE_IMAGES = {
     "/figures/vet-microbio-1/microbio-1--antimicrobial-resistance/p4-1.webp"
   ],
   "vet-microbio-1--microbio-1--antimicrobial-resistance--จาก-mdr-ไป-xdr-ไป-pdr-ใน-p-aeruginosa": [
-    "/figures/vet-microbio-1/microbio-1--antimicrobial-resistance/p5-0.webp",
-    "/figures/vet-microbio-1/microbio-1--antimicrobial-resistance/p5-1.webp",
     "/figures/vet-microbio-1/microbio-1--antimicrobial-resistance/p5-2.webp"
   ],
   "vet-microbio-1--microbio-1--antimicrobial-resistance--การเลือกยาและ-ast-panel-สำหรับ-p-aeruginosa": [
-    "/figures/vet-microbio-1/microbio-1--antimicrobial-resistance/p5-0.webp",
-    "/figures/vet-microbio-1/microbio-1--antimicrobial-resistance/p5-1.webp",
     "/figures/vet-microbio-1/microbio-1--antimicrobial-resistance/p5-2.webp"
   ],
   "vet-microbio-1--microbio-1--antimicrobial-resistance--antimicrobial-classes-แบ่งตามกลไกออกฤทธิ์": [
-    "/figures/vet-microbio-1/microbio-1--antimicrobial-resistance/p5-0.webp",
-    "/figures/vet-microbio-1/microbio-1--antimicrobial-resistance/p5-1.webp",
     "/figures/vet-microbio-1/microbio-1--antimicrobial-resistance/p5-2.webp",
     "/figures/vet-microbio-1/microbio-1--antimicrobial-resistance/p6-0.webp",
     "/figures/vet-microbio-1/microbio-1--antimicrobial-resistance/p6-1.webp",
@@ -1064,7 +1058,6 @@ export const SLIDE_IMAGES = {
     "/figures/vet-microbio-1/microbio-1--aquatic-fungi/p6-0.webp"
   ],
   "vet-microbio-1--microbio-1--aquatic-fungi--pathogenesis-ของ-chytridiomycosis-berger-et-al-1998": [
-    "/figures/vet-microbio-1/microbio-1--aquatic-fungi/p7-1.webp",
     "/figures/vet-microbio-1/microbio-1--aquatic-fungi/p7-2.webp"
   ],
   "vet-microbio-1--microbio-1--aquatic-fungi--fungal-like-infections-oomycetes-คือ-parafungus": [
@@ -1093,8 +1086,7 @@ export const SLIDE_IMAGES = {
     "/figures/vet-microbio-1/microbio-1--aquatic-fungi/p18-2.webp"
   ],
   "vet-microbio-1--microbio-1--aquatic-fungi--pythiosis-ระบาดวิทยาและการติดเชื้อ": [
-    "/figures/vet-microbio-1/microbio-1--aquatic-fungi/p19-1.webp",
-    "/figures/vet-microbio-1/microbio-1--aquatic-fungi/p19-2.webp"
+    "/figures/vet-microbio-1/microbio-1--aquatic-fungi/p19-1.webp"
   ],
   "vet-microbio-1--microbio-1--aquatic-fungi--รูปแบบของ-pythiosis-ในสัตว์": [
     "/figures/vet-microbio-1/microbio-1--aquatic-fungi/p20-1.webp",
@@ -1117,7 +1109,6 @@ export const SLIDE_IMAGES = {
     "/figures/vet-microbio-1/microbio-1--aquatic-fungi/p27-2.webp"
   ],
   "vet-microbio-1--microbio-1--aquatic-fungi--pythiosis-ในคน": [
-    "/figures/vet-microbio-1/microbio-1--aquatic-fungi/p28-0.webp",
     "/figures/vet-microbio-1/microbio-1--aquatic-fungi/p29-0.webp",
     "/figures/vet-microbio-1/microbio-1--aquatic-fungi/p29-1.webp"
   ],
@@ -1126,8 +1117,7 @@ export const SLIDE_IMAGES = {
     "/figures/vet-microbio-1/microbio-1--aquatic-fungi/p31-2.webp"
   ],
   "vet-microbio-1--microbio-1--aquatic-fungi--protothecosis-โรคจาก-green-alga": [
-    "/figures/vet-microbio-1/microbio-1--aquatic-fungi/p32-0.webp",
-    "/figures/vet-microbio-1/microbio-1--aquatic-fungi/p32-2.webp"
+    "/figures/vet-microbio-1/microbio-1--aquatic-fungi/p32-0.webp"
   ],
   "vet-microbio-1--microbio-1--aquatic-fungi--canine-protothecosis-อาการและรอยโรค": [
     "/figures/vet-microbio-1/microbio-1--aquatic-fungi/p33-2.webp"
@@ -1168,9 +1158,6 @@ export const SLIDE_IMAGES = {
   "vet-microbio-1--microbio-1--bacterial-genetics--ตัวอย่างทางคลินิก-fluoroquinolone-resistance": [
     "/figures/vet-microbio-1/microbio-1--bacterial-genetics/p22-0.webp"
   ],
-  "vet-microbio-1--microbio-1--bacterial-genetics--transformation": [
-    "/figures/vet-microbio-1/microbio-1--bacterial-genetics/p27-0.webp"
-  ],
   "vet-microbio-1--microbio-1--bacterial-genetics--ตัวอย่างทางคลินิกของ-transduction": [
     "/figures/vet-microbio-1/microbio-1--bacterial-genetics/p37-0.webp",
     "/figures/vet-microbio-1/microbio-1--bacterial-genetics/p37-1.webp"
@@ -1182,26 +1169,19 @@ export const SLIDE_IMAGES = {
   "vet-microbio-1--microbio-1--bacterial-genetics--transposable-genetic-elements": [
     "/figures/vet-microbio-1/microbio-1--bacterial-genetics/p43-0.webp"
   ],
-  "vet-microbio-1--microbio-1--bacterial-genetics--phenotyping-และตัวอย่าง-e-coli": [
-    "/figures/vet-microbio-1/microbio-1--bacterial-genetics/p47-0.webp"
-  ],
   "vet-microbio-1--microbio-1--bacterial-genetics--genotyping": [
     "/figures/vet-microbio-1/microbio-1--bacterial-genetics/p48-0.webp"
   ],
   "vet-microbio-1--microbio-1--bacterial-genetics--applications-ของ-genotyping": [
-    "/figures/vet-microbio-1/microbio-1--bacterial-genetics/p52-0.webp",
-    "/figures/vet-microbio-1/microbio-1--bacterial-genetics/p52-1.webp"
+    "/figures/vet-microbio-1/microbio-1--bacterial-genetics/p52-0.webp"
   ],
   "vet-microbio-1--microbio-1--bacterial-metabolism--การจำแนกสิ่งมีชีวิตตาม-carbon-energy-และ-electron-source": [
-    "/figures/vet-microbio-1/microbio-1--bacterial-metabolism/p4-0.webp",
     "/figures/vet-microbio-1/microbio-1--bacterial-metabolism/p4-1.webp"
   ],
   "vet-microbio-1--microbio-1--bacterial-metabolism--glycolysis-emden-meyerhof-panas-pathway": [
     "/figures/vet-microbio-1/microbio-1--bacterial-metabolism/p12-0.webp"
   ],
   "vet-microbio-1--microbio-1--bacterial-metabolism--fermentation": [
-    "/figures/vet-microbio-1/microbio-1--bacterial-metabolism/p13-0.webp",
-    "/figures/vet-microbio-1/microbio-1--bacterial-metabolism/p13-1.webp",
     "/figures/vet-microbio-1/microbio-1--bacterial-metabolism/p13-2.webp"
   ],
   "vet-microbio-1--microbio-1--bacterial-metabolism--acetyl-coa-จุดเชื่อมระหว่าง-glycolysis-กับ-krebs-cycle": [
@@ -1313,7 +1293,6 @@ export const SLIDE_IMAGES = {
     "/figures/vet-microbio-1/microbio-1--bacterial-physiology-and-taxonomy/p14-1.webp"
   ],
   "vet-microbio-1--microbio-1--bacterial-physiology-and-taxonomy--peptidoglycan-คือ-achilles-heel-ของแบคทีเรีย": [
-    "/figures/vet-microbio-1/microbio-1--bacterial-physiology-and-taxonomy/p16-0.webp",
     "/figures/vet-microbio-1/microbio-1--bacterial-physiology-and-taxonomy/p16-1.webp"
   ],
   "vet-microbio-1--microbio-1--bacterial-physiology-and-taxonomy--เป้าของยาบน-peptidoglycan": [
@@ -1375,12 +1354,7 @@ export const SLIDE_IMAGES = {
     "/figures/vet-microbio-1/microbio-1--bacterial-physiology-and-taxonomy/p42-2.webp"
   ],
   "vet-microbio-1--microbio-1--bacterial-physiology-and-taxonomy--quorum-sensing": [
-    "/figures/vet-microbio-1/microbio-1--bacterial-physiology-and-taxonomy/p43-0.webp",
-    "/figures/vet-microbio-1/microbio-1--bacterial-physiology-and-taxonomy/p43-1.webp"
-  ],
-  "vet-microbio-1--microbio-1--bacterial-physiology-and-taxonomy--concepts-of-classification": [
-    "/figures/vet-microbio-1/microbio-1--bacterial-physiology-and-taxonomy/p45-0.webp",
-    "/figures/vet-microbio-1/microbio-1--bacterial-physiology-and-taxonomy/p45-1.webp"
+    "/figures/vet-microbio-1/microbio-1--bacterial-physiology-and-taxonomy/p43-0.webp"
   ],
   "vet-microbio-1--microbio-1--bacterial-physiology-and-taxonomy--genotypic-approach-และตัวเลข-cut-off": [
     "/figures/vet-microbio-1/microbio-1--bacterial-physiology-and-taxonomy/p47-0.webp"
@@ -1415,11 +1389,6 @@ export const SLIDE_IMAGES = {
     "/figures/vet-microbio-1/microbio-1--biosafety/p12-0.webp",
     "/figures/vet-microbio-1/microbio-1--biosafety/p13-0.webp"
   ],
-  "vet-microbio-1--microbio-1--epidemiology-of-viral-infection--viral-infection-disease-สเปกตรัมระดับเซลล์ถึงระดับตัวสัตว์": [
-    "/figures/vet-microbio-1/microbio-1--epidemiology-of-viral-infection/p5-0.webp",
-    "/figures/vet-microbio-1/microbio-1--epidemiology-of-viral-infection/p5-1.webp",
-    "/figures/vet-microbio-1/microbio-1--epidemiology-of-viral-infection/p5-2.webp"
-  ],
   "vet-microbio-1--microbio-1--epidemiology-of-viral-infection--environmental-factors": [
     "/figures/vet-microbio-1/microbio-1--epidemiology-of-viral-infection/p8-0.webp"
   ],
@@ -1432,11 +1401,6 @@ export const SLIDE_IMAGES = {
   "vet-microbio-1--microbio-1--epidemiology-of-viral-infection--host-factors": [
     "/figures/vet-microbio-1/microbio-1--epidemiology-of-viral-infection/p16-0.webp"
   ],
-  "vet-microbio-1--microbio-1--epidemiology-of-viral-infection--interactions-between-factors": [
-    "/figures/vet-microbio-1/microbio-1--epidemiology-of-viral-infection/p17-0.webp",
-    "/figures/vet-microbio-1/microbio-1--epidemiology-of-viral-infection/p17-1.webp",
-    "/figures/vet-microbio-1/microbio-1--epidemiology-of-viral-infection/p17-2.webp"
-  ],
   "vet-microbio-1--microbio-1--epidemiology-of-viral-infection--type-of-study-prospective-vs-retrospective": [
     "/figures/vet-microbio-1/microbio-1--epidemiology-of-viral-infection/p20-0.webp"
   ],
@@ -1444,8 +1408,7 @@ export const SLIDE_IMAGES = {
     "/figures/vet-microbio-1/microbio-1--epidemiology-of-viral-infection/p28-0.webp"
   ],
   "vet-microbio-1--microbio-1--exercise-2-sample-collection-bacterial-isolation-primary-ide--วัตถุประสงค์ของปฏิบัติการ": [
-    "/figures/vet-microbio-1/microbio-1--exercise-2-sample-collection-bacterial-isolation-primary-ide/p1-0.webp",
-    "/figures/vet-microbio-1/microbio-1--exercise-2-sample-collection-bacterial-isolation-primary-ide/p1-1.webp"
+    "/figures/vet-microbio-1/microbio-1--exercise-2-sample-collection-bacterial-isolation-primary-ide/p1-0.webp"
   ],
   "vet-microbio-1--microbio-1--exercise-2-sample-collection-bacterial-isolation-primary-ide--microbiological-diagnosis-ใช้กับตัวอย่างแบบไหน": [
     "/figures/vet-microbio-1/microbio-1--exercise-2-sample-collection-bacterial-isolation-primary-ide/p3-0.webp",
@@ -1590,9 +1553,6 @@ export const SLIDE_IMAGES = {
     "/figures/vet-microbio-1/microbio-1--fungal-culture-and-identification-lab/p8-1.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-culture-and-identification-lab/p8-2.webp"
   ],
-  "vet-microbio-1--microbio-1--fungal-culture-and-identification-lab--หน้าปิดท้าย": [
-    "/figures/vet-microbio-1/microbio-1--fungal-culture-and-identification-lab/p9-1.webp"
-  ],
   "vet-microbio-1--microbio-1--fungal-disease-and-classification-lect1--ขอบเขตของเลกเชอร์-key-features-vet-mycology": [
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p2-0.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p2-1.webp",
@@ -1605,13 +1565,10 @@ export const SLIDE_IMAGES = {
   "vet-microbio-1--microbio-1--fungal-disease-and-classification-lect1--fungi-เป็น-heterotroph": [
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p3-0.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p3-1.webp",
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p4-0.webp",
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p4-1.webp"
+    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p4-0.webp"
   ],
   "vet-microbio-1--microbio-1--fungal-disease-and-classification-lect1--growth-condition-และ-nutrition-ของเชื้อรา": [
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p5-0.webp",
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p5-1.webp",
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p5-2.webp"
+    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p5-0.webp"
   ],
   "vet-microbio-1--microbio-1--fungal-disease-and-classification-lect1--โครงสร้างเซลล์และเป้าของยา": [
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p6-0.webp",
@@ -1630,16 +1587,13 @@ export const SLIDE_IMAGES = {
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p8-2.webp"
   ],
   "vet-microbio-1--microbio-1--fungal-disease-and-classification-lect1--fungal-biology-and-physiology-ที่เกี่ยวกับการเกิดโรค": [
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p9-0.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p9-1.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p9-2.webp"
   ],
   "vet-microbio-1--microbio-1--fungal-disease-and-classification-lect1--clinical-signs-ที่สไลด์ยกเป็นตัวอย่าง": [
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p10-0.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p10-1.webp"
   ],
   "vet-microbio-1--microbio-1--fungal-disease-and-classification-lect1--ปัญหาการจำแนก-teleomorph-กับ-anamorph-และ-fungi-imperfecti": [
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p10-0.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p10-1.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p11-1.webp"
   ],
@@ -1672,17 +1626,14 @@ export const SLIDE_IMAGES = {
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p17-2.webp"
   ],
   "vet-microbio-1--microbio-1--fungal-disease-and-classification-lect1--phylum-chytridiomycota": [
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p19-0.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p19-1.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p19-2.webp"
   ],
   "vet-microbio-1--microbio-1--fungal-disease-and-classification-lect1--ตารางเปรียบเทียบ-phylum-ที่เกี่ยวกับ-mycotic-disease": [
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p19-0.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p19-1.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p19-2.webp"
   ],
   "vet-microbio-1--microbio-1--fungal-disease-and-classification-lect1--phylum-zygomycota-common-molds": [
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p19-0.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p19-1.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p19-2.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p20-0.webp",
@@ -1693,8 +1644,7 @@ export const SLIDE_IMAGES = {
     "/figures/vet-microbio-1/microbio-1--fungal-culture-and-identification-lab/p5-0.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p21-2.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p22-0.webp",
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p22-1.webp",
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p22-2.webp"
+    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p22-1.webp"
   ],
   "vet-microbio-1--microbio-1--fungal-disease-and-classification-lect1--ascomycota-harmful-interactions-และ-mycotoxin": [
     "/figures/vet-microbio-1/microbio-1--fungal-culture-and-identification-lab/p6-0.webp",
@@ -1709,14 +1659,10 @@ export const SLIDE_IMAGES = {
   "vet-microbio-1--microbio-1--fungal-disease-and-classification-lect1--phylum-basidiomycota": [
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p25-1.webp",
     "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p17-1.webp",
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p26-0.webp",
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p26-1.webp",
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p26-2.webp"
+    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p26-1.webp"
   ],
   "vet-microbio-1--microbio-1--fungal-disease-and-classification-lect1--ตารางสรุปสี่-division-ท้ายเลกเชอร์": [
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p26-0.webp",
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p26-1.webp",
-    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p26-2.webp"
+    "/figures/vet-microbio-1/microbio-1--fungal-disease-and-classification-lect1/p26-1.webp"
   ],
   "vet-microbio-1--microbio-1--higher-bacteria--mycetoma-family-แบ่งเป็น-3-กลุ่ม": [
     "/figures/vet-microbio-1/microbio-1--higher-bacteria/p6-0.webp",
@@ -2192,25 +2138,17 @@ export const SLIDE_IMAGES = {
   "vet-microbio-1--microbio-1--virus-structure-classification--unconventional-agents-viroids": [
     "/figures/vet-microbio-1/microbio-1--virus-structure-classification/p34-0.webp"
   ],
-  "vet-parasit-1--parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma--หน้าปกและขอบเขตของเด็ค": [
-    "/figures/vet-parasit-1/parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma/p1-0.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma/p1-1.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma/p1-2.webp"
-  ],
   "vet-parasit-1--parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma--anaplasma-species-ที่สำคัญทางสัตวแพทย์": [
     "/figures/vet-parasit-1/parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma/p2-0.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma/p2-1.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma/p2-2.webp"
+    "/figures/vet-parasit-1/parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma/p2-1.webp"
   ],
   "vet-parasit-1--parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma--bovine-anaplasmosis-เชื้อ-เห็บ-และการส่งผ่าน": [
     "/figures/vet-parasit-1/parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma/p3-0.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma/p3-1.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma/p3-2.webp"
+    "/figures/vet-parasit-1/parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma/p3-1.webp"
   ],
   "vet-parasit-1--parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma--bovine-anaplasmosis-อาการและกลไกการเกิดโรค": [
     "/figures/vet-parasit-1/parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma/p3-0.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma/p3-1.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma/p3-2.webp"
+    "/figures/vet-parasit-1/parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma/p3-1.webp"
   ],
   "vet-parasit-1--parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma--small-ruminant-anaplasmosis-และการรักษา": [
     "/figures/vet-parasit-1/parasit-1--lect-10-1-rickettsia-and-hemotrophic-mycoplasma/p4-0.webp",
@@ -2269,10 +2207,6 @@ export const SLIDE_IMAGES = {
   ],
   "vet-parasit-1--parasit-1--lect-12-2-diagnostic-techniques--เทคนิคตรวจอุจจาระที่เดคระบุชื่อไว้": [
     "/figures/vet-parasit-1/parasit-1--lect-12-2-diagnostic-techniques/p17-0.webp"
-  ],
-  "vet-parasit-1--parasit-1--lect-6-general-overview-of-protozoa--key-concepts-ที่เลกเชอร์นี้จะเดิน": [
-    "/figures/vet-parasit-1/parasit-1--lect-6-general-overview-of-protozoa/p1-0.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-6-general-overview-of-protozoa/p1-1.webp"
   ],
   "vet-parasit-1--parasit-1--lect-6-general-overview-of-protozoa--locomotion-flagellates-และ-apicomplexa": [
     "/figures/vet-parasit-1/parasit-1--lect-6-general-overview-of-protozoa/p3-0.webp",
@@ -2388,13 +2322,11 @@ export const SLIDE_IMAGES = {
   ],
   "vet-parasit-1--parasit-1--lect-7-part-1-mucosoflagellates--new-species-of-tritrichomonas-in-cats": [
     "/figures/vet-parasit-1/parasit-1--lect-7-part-1-mucosoflagellates/p18-0.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-7-part-1-mucosoflagellates/p18-1.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-7-part-1-mucosoflagellates/p18-2.webp"
+    "/figures/vet-parasit-1/parasit-1--lect-7-part-1-mucosoflagellates/p18-1.webp"
   ],
   "vet-parasit-1--parasit-1--lect-7-part-1-mucosoflagellates--t-foetus-ในแมว-tx-และ-control": [
     "/figures/vet-parasit-1/parasit-1--lect-7-part-1-mucosoflagellates/p18-0.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-7-part-1-mucosoflagellates/p18-1.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-7-part-1-mucosoflagellates/p18-2.webp"
+    "/figures/vet-parasit-1/parasit-1--lect-7-part-1-mucosoflagellates/p18-1.webp"
   ],
   "vet-parasit-1--parasit-1--lect-7-part-1-mucosoflagellates--avian-trichomoniasis-canker": [
     "/figures/vet-parasit-1/parasit-1--lect-7-part-1-mucosoflagellates/p19-0.webp",
@@ -2454,14 +2386,10 @@ export const SLIDE_IMAGES = {
     "/figures/vet-parasit-1/parasit-1--lect-7-part-2-hemoflagellates/p7-0.webp"
   ],
   "vet-parasit-1--parasit-1--lect-7-part-2-hemoflagellates--serological-test-สำหรับ-trypanosoma": [
-    "/figures/vet-parasit-1/parasit-1--lect-7-part-2-hemoflagellates/p8-0.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-7-part-2-hemoflagellates/p8-1.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-7-part-2-hemoflagellates/p8-2.webp"
+    "/figures/vet-parasit-1/parasit-1--lect-7-part-2-hemoflagellates/p8-0.webp"
   ],
   "vet-parasit-1--parasit-1--lect-7-part-2-hemoflagellates--case-report-canine-trypanosomosis-ในประเทศไทย-2015-สัตว์ป่วยและอ": [
-    "/figures/vet-parasit-1/parasit-1--lect-7-part-2-hemoflagellates/p8-0.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-7-part-2-hemoflagellates/p8-1.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-7-part-2-hemoflagellates/p8-2.webp"
+    "/figures/vet-parasit-1/parasit-1--lect-7-part-2-hemoflagellates/p8-0.webp"
   ],
   "vet-parasit-1--parasit-1--lect-7-part-2-hemoflagellates--case-report-physical-examination-และแผนการวินิจฉัย": [
     "/figures/vet-parasit-1/parasit-1--lect-7-part-2-hemoflagellates/p9-0.webp",
@@ -2539,8 +2467,7 @@ export const SLIDE_IMAGES = {
   ],
   "vet-parasit-1--parasit-1--lect-7-part-2-hemoflagellates--autochthonous-infection-ในผู้ป่วย-hiv-ประเทศไทย": [
     "/figures/vet-parasit-1/parasit-1--lect-7-part-2-hemoflagellates/p23-0.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-7-part-2-hemoflagellates/p23-1.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-7-part-2-hemoflagellates/p23-2.webp"
+    "/figures/vet-parasit-1/parasit-1--lect-7-part-2-hemoflagellates/p23-1.webp"
   ],
   "vet-parasit-1--parasit-1--lect-7-part-2-hemoflagellates--อีกสองเคสจากตรัง-และวิธี-identify-สปีชีส์": [
     "/figures/vet-parasit-1/parasit-1--lect-7-part-2-hemoflagellates/p24-0.webp",
@@ -2567,8 +2494,6 @@ export const SLIDE_IMAGES = {
     "/figures/vet-parasit-1/parasit-1--lect-7-part-2-hemoflagellates/p29-0.webp"
   ],
   "vet-parasit-1--parasit-1--lect-8-amoeba-histomonas-balantidium-final--ขอบเขตของ-lecture-และตำแหน่งทาง-taxonomy": [
-    "/figures/vet-parasit-1/parasit-1--lect-8-amoeba-histomonas-balantidium-final/p1-0.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-8-amoeba-histomonas-balantidium-final/p1-1.webp",
     "/figures/vet-parasit-1/parasit-1--lect-8-amoeba-histomonas-balantidium-final/p1-2.webp"
   ],
   "vet-parasit-1--parasit-1--lect-8-amoeba-histomonas-balantidium-final--ciliates-สไลด์นำเข้าเรื่อง": [
@@ -2612,8 +2537,6 @@ export const SLIDE_IMAGES = {
     "/figures/vet-parasit-1/parasit-1--lect-8-amoeba-histomonas-balantidium-final/p22-2.webp"
   ],
   "vet-parasit-1--parasit-1--lect-9-1-enteric-and-tissue-apicomplexa--ที่ยืนของ-apicomplexa-ในผังจัดจำแนก-protozoa": [
-    "/figures/vet-parasit-1/parasit-1--lect-9-1-enteric-and-tissue-apicomplexa/p1-0.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-9-1-enteric-and-tissue-apicomplexa/p1-1.webp",
     "/figures/vet-parasit-1/parasit-1--lect-9-1-enteric-and-tissue-apicomplexa/p1-2.webp"
   ],
   "vet-parasit-1--parasit-1--lect-9-1-enteric-and-tissue-apicomplexa--สไลด์ที่เป็นภาพ-วิดีโอ-หรือลิงก์ล้วน": [
@@ -2650,10 +2573,6 @@ export const SLIDE_IMAGES = {
   ],
   "vet-parasit-1--parasit-1--lect-9-1-enteric-and-tissue-apicomplexa--treatment-and-control-ของ-c-suis": [
     "/figures/vet-parasit-1/parasit-1--lect-9-1-enteric-and-tissue-apicomplexa/p18-0.webp"
-  ],
-  "vet-parasit-1--parasit-1--lect-9-1-enteric-and-tissue-apicomplexa--cryptosporidium-ลักษณะเฉพาะและประวัติ": [
-    "/figures/vet-parasit-1/parasit-1--lect-9-1-enteric-and-tissue-apicomplexa/p19-0.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-9-1-enteric-and-tissue-apicomplexa/p19-1.webp"
   ],
   "vet-parasit-1--parasit-1--lect-9-1-enteric-and-tissue-apicomplexa--cryptosporidium-parvum": [
     "/figures/vet-parasit-1/parasit-1--lect-9-1-enteric-and-tissue-apicomplexa/p22-0.webp"
@@ -2692,23 +2611,11 @@ export const SLIDE_IMAGES = {
     "/figures/vet-parasit-1/parasit-1--lect-9-2-blood-apicomplexa/p6-0.webp",
     "/figures/vet-parasit-1/parasit-1--lect-9-2-blood-apicomplexa/p6-1.webp"
   ],
-  "vet-parasit-1--parasit-1--lect-9-2-blood-apicomplexa--pre-erythrocytic-schizont-และ-malaria-ในลิง": [
-    "/figures/vet-parasit-1/parasit-1--lect-9-2-blood-apicomplexa/p7-0.webp"
-  ],
-  "vet-parasit-1--parasit-1--lect-9-2-blood-apicomplexa--ungulate-malaria-parasites": [
-    "/figures/vet-parasit-1/parasit-1--lect-9-2-blood-apicomplexa/p8-0.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-9-2-blood-apicomplexa/p8-1.webp"
-  ],
   "vet-parasit-1--parasit-1--lect-9-2-blood-apicomplexa--p-caprae-ในแพะ": [
     "/figures/vet-parasit-1/parasit-1--lect-9-2-blood-apicomplexa/p9-0.webp"
   ],
-  "vet-parasit-1--parasit-1--lect-9-2-blood-apicomplexa--p-bubalis-ในควาย-และ-p-traguli-ในกระจงหนู": [
-    "/figures/vet-parasit-1/parasit-1--lect-9-2-blood-apicomplexa/p10-0.webp"
-  ],
   "vet-parasit-1--parasit-1--lect-9-2-blood-apicomplexa--avian-malaria-p-gallinaceum": [
-    "/figures/vet-parasit-1/parasit-1--lect-9-2-blood-apicomplexa/p11-0.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-9-2-blood-apicomplexa/p11-1.webp",
-    "/figures/vet-parasit-1/parasit-1--lect-9-2-blood-apicomplexa/p11-2.webp"
+    "/figures/vet-parasit-1/parasit-1--lect-9-2-blood-apicomplexa/p11-0.webp"
   ],
   "vet-parasit-1--parasit-1--lect-9-2-blood-apicomplexa--summary-ปิดท้ายส่วน-plasmodium": [
     "/figures/vet-parasit-1/parasit-1--lect-9-2-blood-apicomplexa/p12-0.webp"

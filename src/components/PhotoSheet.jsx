@@ -14,7 +14,9 @@ import { createPortal } from 'react-dom';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { useSheetDrag } from '../hooks/useSheetDrag.js';
 import { MAX_ZOOM, WHOLE, fillScale, framed, pinched, settle, underFinger, zoomAt } from '../lib/crop-frame.js';
-import { PICTURE_WORDS, MAX_UPLOAD_BYTES, SHRINK_TO } from '../lib/profile-picture.js';
+import { bindWheel } from '../lib/zoom/wheel.js';
+import { openPicture } from '../lib/open-picture.js';
+import { PICTURE_WORDS, SHRINK_TO } from '../lib/profile-picture.js';
 import { sendPhoto, dropPhoto } from '../lib/photo-send.js';
 import { identityWriteError, PICTURES, DEFAULT_PICTURE } from '../lib/public-identity.js';
 import { shownPicture } from '../lib/public-display.js';
@@ -24,42 +26,10 @@ import Face from './Face.jsx';
 import NavIcon from './NavIcon.jsx';
 import '../styles-photo.css';
 
-// The copy that is framed: enough for the closest zoom, small enough to move with the finger on any phone.
-const WORK_SIDE = 1600;
 const SMALL = 256; // what the server keeps and the app draws
 
 const fail = (code) => Object.assign(new Error(code), { code });
 const canvasOf = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
-
-function viaImage(file) {
-  const url = URL.createObjectURL(file);
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(Object.assign(img, { close: () => URL.revokeObjectURL(url) }));
-    img.onerror = () => { URL.revokeObjectURL(url); reject(fail('not_picture')); };
-    img.src = url;
-  });
-}
-
-/** The chosen file as a canvas, upright, its long side at most WORK_SIDE. */
-export async function openPicture(file) {
-  if (!file || !/^image\//.test(file.type || '')) throw fail('not_picture');
-  if (file.size > 20 * MAX_UPLOAD_BYTES) throw fail('too_large');
-  const bitmap = await (typeof createImageBitmap === 'function'
-    ? createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => viaImage(file))
-    : viaImage(file));
-  const width = bitmap.width;
-  const height = bitmap.height;
-  if (!width || !height) throw fail('not_picture');
-  const by = Math.min(1, WORK_SIDE / Math.max(width, height));
-  const canvas = canvasOf(Math.max(1, Math.round(width * by)), Math.max(1, Math.round(height * by)));
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw fail('failed');
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close?.();
-  return canvas;
-}
 
 async function cut(canvas, square, side) {
   const out = canvasOf(side, side);
@@ -106,15 +76,12 @@ function Frame({ canvas, view }) {
       was = now;
     });
     sized.observe(el);
-    // React's own wheel listener is passive: the page behind would scroll with the picture.
-    const wheel = (event) => {
-      event.preventDefault();
-      const box = el.getBoundingClientRect();
-      const at = { x: event.clientX - box.left - box.width / 2, y: event.clientY - box.top - box.height / 2 };
-      place(settle(canvas, side(), zoomAt(view.current, Math.min(MAX_ZOOM, Math.max(1, view.current.zoom * Math.exp(-event.deltaY * 0.002))), at)), true);
-    };
-    el.addEventListener('wheel', wheel, { passive: false });
-    return () => { sized.disconnect(); el.removeEventListener('wheel', wheel); canvas.remove(); };
+    const off = bindWheel(el, {
+      near: () => view.current.zoom > 1.01,
+      size: (factor, event) => { if (!fingers.current.size) place(settle(canvas, side(), zoomAt(view.current, Math.min(MAX_ZOOM, Math.max(1, view.current.zoom * factor)), at(event))), true); },
+      move: (dx, dy) => place(settle(canvas, side(), { ...view.current, x: view.current.x - dx, y: view.current.y - dy }), true),
+    });
+    return () => { sized.disconnect(); off(); canvas.remove(); };
   }, [canvas]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const at = (event) => {

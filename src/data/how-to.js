@@ -142,12 +142,12 @@ export const GUIDE_PATHS = [
     steps: [
       {
         text: 'เปิด {feature:notes} เลือกวิชา แล้วเลือกหัวข้อที่จะอ่าน',
-        note: 'อ่านยาว กด {ui:โฟกัสทีละย่อหน้า} แล้วใช้ {ui:ถัดไป} ไปทีละย่อหน้า',
+        note: 'อ่านยาว กด {ui:โฟกัส} แล้วใช้ {ui:ถัดไป} ไปทีละย่อหน้า',
         go: { feature: 'notes' },
         src: ['src/components/ReadingEffects.jsx'],
       },
       {
-        text: 'อยากได้เป็นไฟล์ กด {ui:พิมพ์} ข้างชื่อหัวข้อ แล้วเลือกบันทึกเป็น PDF',
+        text: 'อยากได้เป็นไฟล์ กด {ui:พิมพ์} ใต้ชื่อหัวข้อ แล้วเลือกบันทึกเป็น PDF',
         src: ['src/views/NotesView.jsx'],
       },
       {
@@ -229,8 +229,7 @@ export const GUIDE_PATHS = [
 // One hint per feature, shown once ever per device (lib/first-tip.js); the
 // how-to guide holds the rest. Where the owner asked for one it is that one
 // (notes: print to PDF). `surface` picks the hint for one of the screens that
-// share an id (VetWiki's index and article share 'knowledge', so VetWiki
-// speaks once, on whichever screen the student meets first).
+// share an id. VetWiki's index has none: it is a search box and its books.
 // `guide` is the goal "ดูวิธีใช้เรื่องนี้ทั้งหมด" opens.
 export const FEATURE_TIPS = {
   library: {
@@ -247,12 +246,6 @@ export const FEATURE_TIPS = {
     guide: 'search',
     tips: [
       {
-        surface: 'index',
-        title: 'ค้นได้ทั้งเนื้อหา ไม่ใช่แค่ชื่อหัวข้อ',
-        text: 'พิมพ์คำสำคัญ เช่น ชื่อโรคหรือยา ใต้ผลค้นหามี {ui:พบใน:} บอกส่วนที่เจอ แตะไปอ่านได้เลย',
-        src: ['src/views/KnowledgeView.jsx'],
-      },
-      {
         surface: 'article',
         title: 'ส่งส่วนที่อ่านให้เพื่อนได้',
         text: 'กดเครื่องหมาย # ข้างชื่อส่วน ลิงก์ที่พาไปถึงส่วนนั้นจะถูกคัดลอกไว้',
@@ -265,7 +258,7 @@ export const FEATURE_TIPS = {
     tips: [
       {
         title: 'พิมพ์เป็น PDF ได้',
-        text: 'กด {ui:พิมพ์} ข้างชื่อหัวข้อ แล้วเลือกบันทึกเป็น PDF เก็บไว้อ่านต่อ',
+        text: 'กด {ui:พิมพ์} ใต้ชื่อหัวข้อ แล้วเลือกบันทึกเป็น PDF เก็บไว้อ่านต่อ',
         src: ['src/views/NotesView.jsx'],
       },
     ],

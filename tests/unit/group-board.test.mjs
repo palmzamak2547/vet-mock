@@ -100,6 +100,6 @@ test('the group page loads that board, and says which runs it ranks', () => {
   const src = readFileSync(new URL('../../src/views/GroupDetailView.jsx', import.meta.url), 'utf8');
   assert.match(src, /leaderboard: getGroupLeaderboard/);
   assert.doesNotMatch(src, /leaderboard: getLeaderboard\b/, 'the tab still queries exam_results.group_id');
-  assert.match(src, /ระบบตรวจคะแนนแล้ว/);
+  assert.match(src, /ชุดที่ดีที่สุดของแต่ละคน ที่ระบบตรวจคำตอบ/);
   assert.doesNotMatch(src, /·/, 'no middle dot in student copy');
 });

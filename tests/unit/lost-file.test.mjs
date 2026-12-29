@@ -31,6 +31,25 @@ test('the page loads again by itself once in a minute, and every time the studen
   assert.equal(reloadLost(new TypeError('x is not a function'), { win, now: now + 200_000, asked: true }), false);
 });
 
+test('a page that is being left is not loaded again by itself: that would call off the leaving', async () => {
+  const heard = {}; const was = { window: globalThis.window, document: globalThis.document };
+  const here = { href: 'https://vca.vetmock.com/bank?q=1' };
+  globalThis.window = { addEventListener: (name, fn) => { heard[name] = fn; }, location: here }; globalThis.document = {};
+  try {
+    const fresh = await import('../../src/lib/family/lost-file.js?left');
+    const error = new Error(LOST[2]); const later = Date.now() + 20_000;
+    const asked = []; const link = (href = 'https://ai.vetmock.com/') => ({ href });
+    const tap = (a, over = {}) => heard.click({ defaultPrevented: false, target: { closest: (which) => { asked.push(which); return a; } }, ...over });
+    const loadsAfter = (deed, now = Date.now()) => { const { win, loads } = page(); deed(); fresh.reloadLost(error, { win, now }); return loads(); };
+    assert.equal(loadsAfter(() => { tap(null); tap(link(`${here.href}#why`)); tap(link(), { defaultPrevented: true }); }), 1, 'none of these leaves the page');
+    assert.equal(loadsAfter(() => tap(link())), 0, 'a tap on a link out of the page');
+    assert.equal(asked[0], 'a[href]:not([target], [download])', 'a link to a new tab or a file leaves the page where it is');
+    assert.equal(loadsAfter(() => {}, later), 1, 'still here long after');
+    assert.equal(loadsAfter(() => heard.beforeunload()), 0, 'left in any other way');
+    const { win, loads } = page(); fresh.reloadLost(error, { win, asked: true }); assert.equal(loads(), 1, 'asked for by hand it always loads');
+  } finally { Object.assign(globalThis, was); }
+});
+
 test('offline or with no storage it never reloads by itself', () => {
   const off = page({ navigator: { onLine: false } }); const none = page({ sessionStorage: undefined }); const error = new Error(LOST[2]);
   assert.equal(reloadLost(error, { win: off.win }), false); assert.equal(reloadLost(error, { win: none.win }), false);

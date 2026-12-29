@@ -219,6 +219,11 @@ test('fillFilled is true only when every blank holds text; isAnswered keeps its 
   assert.equal(fillFilled({ type: 'tf', answer: false }, false), true);
   assert.equal(fillFilled({ type: 'short' }, ' '), false);
   assert.equal(fillFilled({ type: 'match', pairs: [] }, {}), false);
+  // One pair of two is a set in progress: the map showed it as done and the running score as wrong.
+  const match = { type: 'match', pairs: [{ left: 'L1', right: 'R1' }, { left: 'L2', right: 'R2' }] };
+  assert.equal(fillFilled(match, { 0: 'R1' }), false, 'one pair of two');
+  assert.equal(fillFilled(match, { 0: 'R1', 1: '' }), false, 'a pair taken back');
+  assert.equal(fillFilled(match, { 0: 'R1', 1: 'R1' }), true, 'every pair in, right or wrong');
 });
 
 test('the per-blank report names the key under a wrong blank and marks an accepted alternative', () => {

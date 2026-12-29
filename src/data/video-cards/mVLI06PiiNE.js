@@ -867,7 +867,7 @@ export default {
   },
   {
    "t": 4440,
-   "title": "A statistical method used to estimate the probability of a specific event, such as",
+   "title": "",
    "line": "survival time analysis ประเมินโอกาสเกิด event และ epidemic curve แยก trend กับ seasonal",
    "slides": [
     {
@@ -1070,27 +1070,11 @@ export default {
    }
   },
   {
-   "number": "(2.43 -1)*100 = 143%",
-   "t": 3600,
-   "slide": {
-    "doc": "data-analysis-applied-statistic-for-epidemiology-tc-5b5c86",
-    "page": 148
-   }
-  },
-  {
    "number": "Odds 143% higher in exposed group",
    "t": 3600,
    "slide": {
     "doc": "data-analysis-applied-statistic-for-epidemiology-tc-5b5c86",
     "page": 148
-   }
-  },
-  {
-   "number": "<5%)",
-   "t": 3840,
-   "slide": {
-    "doc": "data-analysis-applied-statistic-for-epidemiology-tc-5b5c86",
-    "page": 149
    }
   },
   {

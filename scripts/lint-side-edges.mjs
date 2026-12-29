@@ -20,10 +20,10 @@ const SITES = ['src', 'vca/src', 'ai/src', 'research/src'];
 
 // Drawings, not marks on a box: the file, words of the rule or line, and what it draws.
 export const DRAWN = [
-  ['src/styles-source-mark.css', 'vmx-mark.is-book', 'the spine of a small drawn book'],
+  ['src/styles-source-mark.css', 'vmx-srcmark.is-book', 'the spine of a small drawn book'],
   ['src/styles-wiki-shelves.css', '4px 0 0 var(--clr-border)', 'sheets of paper lying under the open one'],
   ['src/styles-motion-kit.css', '.vm-book::after', 'the fold in the middle of an open book'],
-  ['src/components/ThemePicker.jsx', '-21px 0 var(--clr-border)', 'one dot drawn three times'],
+  ['src/components/ThemePanel.jsx', '-21px 0 var(--clr-border)', 'one dot drawn three times'],
 ];
 
 const SIDE = /border-(left|right|inline-start|inline-end)(?:-width)?\s*:\s*(?:max\()?\s*([\d.]+)(px|pt|em|rem)([^;}]*)/gi;

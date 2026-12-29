@@ -14,6 +14,8 @@
 //                  opens exactly those bank questions in the exam screen
 //   library shelf  /app/library?subject=<id>
 //   app screen     /app/... from view-route.js (VetWiki index is /wiki)
+//   note           /?note=<subject>&topic=<topic>&at=<section id> (note-retry.js)
+//   a picture      /app/tissues#<row>, or /?film=<case>#lab for a film
 //   paper          PubMed by PMID, else the DOI resolver
 // ============================================================
 
@@ -22,6 +24,10 @@ import { wikiPath } from '../../../src/lib/vetwiki/url.js';
 import { appPathForView } from '../../../src/lib/view-route.js';
 import { encodeQuizSet } from '../../../src/lib/share-link.js';
 import { momentHref } from '../../../src/lib/source-label.js';
+import { noteHref } from '../../../src/lib/note-retry.js';
+import { tissuePath } from '../../../src/lib/tissues.js';
+import { filmPath } from '../../../src/lib/film/cases.js';
+import { sectionId } from '../../../src/lib/vetwiki/schema.js';
 
 const abs = (path) => `${SITE}${path.startsWith('/') ? path : `/${path}`}`;
 
@@ -67,6 +73,12 @@ export function featureLink(feature) {
   if (inv.kind === 'practice' || inv.kind === 'panic') return viewLink('subject-select');
   return null;
 }
+
+/** A section of the lecture notes, opened at that section. */
+export const noteLink = (subject, topic, heading) => abs(noteHref(subject, topic, heading ? sectionId(subject, topic, heading) : null));
+/** A row of the picture library, and a film of the imaging lab. */
+export const tissueLink = (id) => abs(tissuePath(id));
+export const filmLink = (id) => abs(filmPath(id));
 
 export function paperLink({ pmid, doi } = {}) {
   if (pmid && /^\d{1,9}$/.test(String(pmid))) return `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`;

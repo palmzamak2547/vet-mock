@@ -54,7 +54,6 @@ test('auto-promote never replaces a card that is already in the SR system', () =
 
 test('Escape inside an element that owns it no longer closes the dialog', () => {
   assert.ok(src('src/hooks/useModalFocus.js').includes("closest?.('[data-vmx-owns-escape]')"));
-  assert.ok(src('src/components/ImageOcclusionEditor.jsx').includes('data-vmx-owns-escape="true"'));
   assert.equal((src('src/components/VideoNotePanel.jsx').match(/data-vmx-owns-escape="true"/g) || []).length, 2);
 });
 

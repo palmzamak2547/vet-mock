@@ -73,24 +73,28 @@
   flex: 0 1 auto; min-width: 0; font-weight: 600; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere;
 }
 @media (min-width: 720px) { .rs-top-sep { display: block; } }
+.rs-top-local { white-space: nowrap; }
 @media (max-width: 719.98px) {
   .rs-top--in .rs-wordmark { justify-content: center; }
   .rs-top--in .rs-wordmark::before { margin: 0; }
-  .rs-top--in .rs-wordmark > span, .rs-top--in .rs-top-local { display: none; }
+  .rs-top--in .rs-wordmark > span, .rs-top .rs-top-local { display: none; }
 }
-.rs-top-local { white-space: nowrap; }
-/* Phones: the bar must fit 320 px. Below 480 px the switch is one plain button with the language you are not
-   reading, and the lock goes: without its words it told nobody anything, and the rail and the project list say
-   the same in full. Below 375 px the second half of the wordmark goes. */
+/* Phones: the bar must fit 320 px. Below 720 px the lock goes (above): the rail and the project list say the same in
+   full, and at 480 px it pushed the account button off the screen. Below 480 px the switch is one plain button with the
+   language you are not reading. Below 375 px the second half of the wordmark goes. */
 @media (max-width: 479.98px) {
   .rs-top { gap: 4px; padding-left: 8px; padding-right: 6px; }
-  .rs-top .rs-top-local, .rs-top .rs-seg-btn[aria-pressed='true'] { display: none; }
+  .rs-top .rs-seg-btn[aria-pressed='true'] { display: none; }
   .rs-top--in .vm-family { display: none; } /* the name needs the room, and the mark leads to the page that has it */
   .rs-top .rs-seg { border: 0; }
   .rs-top .rs-seg-btn { padding: 0 8px; color: var(--rs-ink); }
 }
 @media (max-width: 374.98px) {
   .rs-top .rs-wordmark-b { display: none; }
+}
+/* A phone with the browser's text at 150% is 260 px wide: the mark stands alone, and says its name to a screen reader. */
+@media (max-width: 299.98px) {
+  .rs-top .rs-wordmark > span { display: none; }
 }
 
 .rs-seg { display: inline-flex; border: 1px solid var(--rs-line); border-radius: 10px; overflow: hidden; flex-shrink: 0; flex-wrap: wrap; }
@@ -107,6 +111,7 @@
 }
 .rs-iconbtn { border-color: transparent; background: transparent; color: var(--rs-ink); border-radius: 10px; }
 .rs-iconbtn--sm { width: 36px; height: 36px; }
+@media (pointer: coarse) { .rs-iconbtn--sm { width: 44px; height: 44px; } }
 
 /* ---------- rail ---------- */
 .rs-rail {
@@ -230,7 +235,6 @@
   background: var(--rs-bg); color: var(--rs-ink); font: inherit; font-size: 16px;
 }
 .rs-select { padding-right: 8px; }
-.rs-select--sm { font-size: 15px; }
 .rs-input--num { width: 6.5rem; }
 .rs-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .rs-formgrid { display: grid; grid-template-columns: 1fr; gap: 12px; }
@@ -320,7 +324,8 @@
 @keyframes rs-rise { from { transform: translateY(16px); opacity: 0.002; } to { transform: translateY(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .rs-dlg-scrim, .rs-dlg { animation: none; } }
 .rs-acc-block { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--rs-line); }
-.rs-acc-links { display: flex; flex-wrap: wrap; gap: 16px; min-height: 44px; align-items: center; }
+.rs-acc-links { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+.rs-acc-links a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ---------- status line ---------- */
 .rs-status {
@@ -415,11 +420,15 @@
   .rs-table--form > tbody > tr { padding: 12px 14px; border-bottom: 1px solid var(--rs-line); }
   .rs-table--form > tbody > tr:last-child { border-bottom: 0; }
   .rs-table--form > tbody > tr > :is(th, td) { display: block; min-width: 0; padding: 5px 0; border: 0; }
-  .rs-table--form > tbody > tr > td[data-label] { display: grid; grid-template-columns: 6.75rem minmax(0, 1fr); gap: 4px 10px; align-items: center; }
+  .rs-table--form > tbody > tr > td[data-label] { display: grid; grid-template-columns: 5.75rem minmax(0, 1fr); gap: 4px 10px; align-items: center; }
   .rs-table--form > tbody > tr > td[data-empty] { display: none; }
   .rs-table--form > tbody > tr > th .rs-chip { margin-top: 4px; }
   .rs-table--form > tbody > tr > td[data-label]::before { content: attr(data-label); font-size: 14px; color: var(--rs-ink-soft); }
   .rs-table--form > tbody > tr > td > :is(.rs-input, .rs-select) { width: 100%; min-width: 0; }
+}
+/* Under 360 px a select beside its label cut the longer names ("เวลาที่สัตว์อยู่ในการศึกษา"): the label stands over it. */
+@media (max-width: 359.98px) {
+  .rs-table--form > tbody > tr > td[data-label] { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---------- data grid ---------- */

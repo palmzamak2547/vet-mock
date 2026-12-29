@@ -99,7 +99,10 @@ test('an explanation figure is drawn only after the answer is revealed', async (
   const question = read('src/components/Question.jsx');
   const review = read('src/views/ReviewView.jsx');
   assert.match(question, /const explainFigureSrc = safeImageUrl\(currentQ\?\.explainImage\);/);
-  assert.equal((question.match(/figure=\{explainFigure\}/g) || []).length, 4, 'every instant-feedback panel (choice, true/false, fill-in, true/false with a correction) carries the figure');
+  assert.match(question, /const proof = \{\s*figure: explainFigure,/);
+  assert.equal((question.match(/\{\.\.\.\(toTap \? null : proof\)\}/g) || []).length, 4, 'every instant-feedback panel (choice, true/false, fill-in, true/false with a correction) carries the figure');
+  assert.equal((question.match(/proof\.figure/g) || []).length, 1);
+  assert.match(question, /\{toTap && keyShown && <div className="vmx-q-proof">\{proof\.figure\}/, 'on a wide screen it stands under the options, and only once the key is shown');
   // The figure, like the reason before it, renders one frame after the verdict.
   // The slide the answer rests on (docs/ANSWER-EVIDENCE.md) follows it, held back by the same frame.
   assert.match(question, /\{rest && figure\}\r?\n\s*\{rest && evidence\}\r?\n\s*\{rest && coach\}/, 'the figure sits inside the verdict panel, after the reason');

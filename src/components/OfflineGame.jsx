@@ -74,9 +74,14 @@ function drawSprite(ctx, key, x, y, w, h) {
   return true;
 }
 
-const CANVAS_W = 600;
-const CANVAS_H = 200;
-const GROUND_Y = 160;
+// One unit of the field is one CSS pixel. The field used to be 600 x 200 units on every screen, so a phone showed a
+// strip 120 px high with a chick of 20 px. Now a phone shows less of the way ahead and everything on it full size.
+// `pace` is how much of the 600 units a field shows: the run takes the same share, so an obstacle needs as long to
+// arrive on every screen and a score means the same.
+const FOOT = 40;              // the ground under the feet
+function fieldOf(w, h) {
+  return { w: w || 600, h: h || 200, ground: (h || 200) - FOOT, pace: (w || 600) / 600 };
+}
 const PLAYER_SIZE = 30;
 const GRAVITY = 0.6;
 const JUMP_V = -11;
@@ -101,11 +106,17 @@ const GROUND_OBSTACLES = ['🦠', '💩', '🟡'];
 const AIR_OBSTACLES    = ['🪰'];
 
 // Vet facts — shown on game-over to turn defeat into a teachable moment
+const VET_NAMES = {
+  '🦠': 'Salmonella Pullorum',
+  '💩': 'Vent pasting',
+  '🟡': 'Aflatoxin',
+  '🪰': 'แมลงวัน',
+};
 const VET_FACTS = {
-  '🦠': 'Salmonella Pullorum: pullorum disease ในลูกไก่, vertical transmission ผ่านไข่, white diarrhea + ตายเฉียบพลัน',
-  '💩': 'Vent pasting: พบลูกไก่ <2 wk, ป้องกันโดยจัดการ brooder ให้อุ่น+แห้ง, ปล่อยไว้นาน → dehydration',
-  '🟡': 'Aflatoxin จากอาหารขึ้นรา → liver necrosis + ลด egg production, EU MRL = 20 ppb ใน feed',
-  '🪰': 'แมลงวัน = พาหะ Fowl cholera (Pasteurella) + Salmonella, จัดการขยะ + รักษาสะอาด = key control',
+  '🦠': 'โรค pullorum ในลูกไก่ ติดจากแม่ผ่านไข่ ลูกไก่ถ่ายขาวและตายเฉียบพลัน',
+  '💩': 'พบในลูกไก่อายุน้อยกว่า 2 สัปดาห์ กันได้ด้วยกล่องกกที่อุ่นและแห้ง ปล่อยไว้นานลูกไก่จะขาดน้ำ',
+  '🟡': 'มาจากอาหารขึ้นรา ทำให้ตับตายและไข่ลด EU ให้มีในอาหารสัตว์ได้ไม่เกิน 20 ppb',
+  '🪰': 'พา Pasteurella ของ fowl cholera และ Salmonella เข้าโรงเรือน คุมด้วยการจัดการขยะและความสะอาด',
 };
 
 // ── Helper: read CSS var with fallback (for dark-mode-aware colors) ─
@@ -124,12 +135,14 @@ export default function OfflineGame({ onClose }) {
 
   const canvasRef = useRef(null);
   const containerRef = useRef(null);
-  const stateRef = useRef(makeFreshState());
+  const fieldRef = useRef(fieldOf());
+  const stateRef = useRef(null);
+  stateRef.current ||= makeFreshState(fieldRef.current);
   const [scoreDisplay, setScoreDisplay] = useState(0);
   const [gameState, setGameState] = useState('ready');
   const [comboDisplay, setComboDisplay] = useState(0);
   const [stageDisplay, setStageDisplay] = useState(1);
-  const [factText, setFactText] = useState(null); // { fact, obstacle } or null
+  const [factText, setFactText] = useState(null); // { name, fact } or null
   const [highScore, setHighScore] = useState(() => {
     try { return Number(localStorage.getItem(HIGH_SCORE_KEY) || 0); } catch { return 0; }
   });
@@ -138,23 +151,24 @@ export default function OfflineGame({ onClose }) {
   });
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    const [canvas, ground] = [canvasRef.current, containerRef.current];
+    if (!canvas || !ground) return;
     const ctx = canvas.getContext('2d');
 
     // ── Hi-DPI + responsive scaling ────────────────────────────────
-    // Canvas keeps internal CANVAS_W × CANVAS_H coordinates so all
-    // game logic is resolution-independent. CSS scales the visible
-    // size to fit container (max 600px). Mobile portrait → ~340px,
-    // desktop → 600px. Internal hit-tests stay accurate.
-    // Canvas text is drawn in canvas units; on a phone the 600-unit canvas
-    // shows at about 300 CSS px, so text is scaled up to stay readable.
-    let textScale = 1;
+    // The game runs in the field's own units (fieldOf), so its rules do not
+    // hang on the pixels of a screen. A phone that turns gets the field of
+    // its new width, and what is on it keeps its height over the ground.
     const applyScale = () => {
       const dpr = window.devicePixelRatio || 1;
-      textScale = Math.max(1, CANVAS_W / (canvas.clientWidth || CANVAS_W));
-      canvas.width = CANVAS_W * dpr;
-      canvas.height = CANVAS_H * dpr;
+      const before = fieldRef.current;
+      const field = fieldOf(canvas.clientWidth, canvas.clientHeight);
+      const lift = field.ground - before.ground;
+      fieldRef.current = field;
+      const s = stateRef.current;
+      for (const thing of [s.player, ...s.obstacles, ...s.pickups]) thing.y += lift;
+      canvas.width = field.w * dpr;
+      canvas.height = field.h * dpr;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.scale(dpr, dpr);
     };
@@ -165,7 +179,10 @@ export default function OfflineGame({ onClose }) {
 
     // ── Lifecycle ──────────────────────────────────────────────────
     const reset = () => {
-      stateRef.current = makeFreshState();
+      // On a phone lying on its side the field starts below the fold, under the bar at the foot.
+      const box = canvas.getBoundingClientRect();
+      if (box.top < 60 || box.bottom > window.innerHeight - 70) ground.scrollIntoView({ block: 'start' });
+      stateRef.current = makeFreshState(fieldRef.current);
       stateRef.current.state = 'playing';
       setGameState('playing');
       setScoreDisplay(0);
@@ -194,6 +211,7 @@ export default function OfflineGame({ onClose }) {
     const gameOver = (hitObstacle) => {
       const s = stateRef.current;
       s.state = 'gameover';
+      s.overSince = s.frame;
       setGameState('gameover');
       const final = Math.floor(s.score);
       try {
@@ -210,7 +228,7 @@ export default function OfflineGame({ onClose }) {
       } catch {}
       // Educational fact based on what you hit
       if (hitObstacle && VET_FACTS[hitObstacle]) {
-        setFactText({ fact: VET_FACTS[hitObstacle], obstacle: hitObstacle });
+        setFactText({ name: VET_NAMES[hitObstacle], fact: VET_FACTS[hitObstacle] });
       }
       // Burst red particles on player
       spawnHitParticles(s.player.x + PLAYER_SIZE / 2, s.player.y + PLAYER_SIZE / 2);
@@ -219,6 +237,8 @@ export default function OfflineGame({ onClose }) {
 
     const trigger = () => {
       const s = stateRef.current;
+      // The jump that came a moment too late is not the wish to start again.
+      if (s.state === 'gameover' && s.frame - s.overSince < 36) return;
       if (s.state === 'ready' || s.state === 'gameover') reset();
       else jump();
     };
@@ -291,19 +311,20 @@ export default function OfflineGame({ onClose }) {
     const onKeyUp = (e) => {
       if (e.code === 'ArrowDown') setDuck(false);
     };
+    // The field starts a round. While it runs, the empty page under the field jumps too: a thumb rests there, and on
+    // the field it would lie over the chick.
     const onPointer = (e) => {
+      if (stateRef.current.state !== 'playing' && !canvas.contains(e.target)) return;
       e.preventDefault();
-      // Tap upper half = jump (default), lower half on mobile = duck-tap
-      // Keep simple for now: any tap triggers jump
       trigger();
     };
 
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('keyup', onKeyUp);
     if (supportsPointer) {
-      canvas.addEventListener('pointerdown', onPointer);
+      ground.addEventListener('pointerdown', onPointer);
     } else {
-      canvas.addEventListener('touchstart', onPointer, { passive: false });
+      ground.addEventListener('touchstart', onPointer, { passive: false });
     }
 
     // ── True RAF pause on hidden tab (no spin loop) ────────────────
@@ -350,6 +371,8 @@ export default function OfflineGame({ onClose }) {
       lastTs = now;
       try {
         const s = stateRef.current;
+        const field = fieldRef.current;
+        const run = s.speed * field.pace;
 
         // ── update ──
         if (s.state === 'playing') {
@@ -357,9 +380,9 @@ export default function OfflineGame({ onClose }) {
           const p = s.player;
           p.vy += GRAVITY * f;
           p.y += p.vy * f;
-          if (p.y >= GROUND_Y) {
+          if (p.y >= field.ground) {
             const wasJumping = p.jumping;
-            p.y = GROUND_Y;
+            p.y = field.ground;
             p.vy = 0;
             p.jumping = false;
             if (wasJumping) p.squash = 4; // squash on land
@@ -381,12 +404,12 @@ export default function OfflineGame({ onClose }) {
           if (s.spawnTimer >= s.nextSpawn) {
             s.spawnTimer = 0;
             s.nextSpawn = Math.max(40, 70 + Math.floor(Math.random() * 80) - s.stage * 3);
-            spawnEntity(s);
+            spawnEntity(s, field);
           }
 
           // Move + cull
           s.obstacles = s.obstacles.filter((o) => {
-            o.x -= s.speed * f;
+            o.x -= run * f;
             if (!o.passed && o.x < p.x - 20) {
               // Player passed without hit — combo++
               o.passed = true;
@@ -400,7 +423,7 @@ export default function OfflineGame({ onClose }) {
             return o.x > -40;
           });
           s.pickups = s.pickups.filter((pk) => {
-            pk.x -= s.speed * f;
+            pk.x -= run * f;
             return pk.x > -40;
           });
           s.particles = s.particles.filter((pt) => {
@@ -411,8 +434,8 @@ export default function OfflineGame({ onClose }) {
             return pt.life > 0;
           });
           s.clouds = s.clouds.map((c) => {
-            c.x -= s.speed * 0.15; // slow parallax
-            if (c.x < -60) { c.x = CANVAS_W + 60; c.y = 30 + Math.random() * 60; c.scale = 0.7 + Math.random() * 0.5; }
+            c.x -= run * 0.15; // slow parallax
+            if (c.x < -60) { c.x = field.w + 60; c.y = 30 + Math.random() * 60; c.scale = 0.7 + Math.random() * 0.5; }
             return c;
           });
 
@@ -475,7 +498,7 @@ export default function OfflineGame({ onClose }) {
             s.stage = newStage;
             setStageDisplay(newStage);
             // Stage celebration: brief sparkle burst
-            for (let i = 0; i < 3; i++) spawnSparkle(CANVAS_W / 2, CANVAS_H / 2);
+            for (let i = 0; i < 3; i++) spawnSparkle(field.w / 2, field.h / 2);
             // Speed bump per stage
             s.speed = Math.min(5 + (newStage - 1) * 0.8, 12);
           }
@@ -496,7 +519,7 @@ export default function OfflineGame({ onClose }) {
           // Animate clouds + particles even when not playing (subtle life)
           s.clouds = s.clouds.map((c) => {
             c.x -= 0.4;
-            if (c.x < -60) { c.x = CANVAS_W + 60; c.y = 30 + Math.random() * 60; c.scale = 0.7 + Math.random() * 0.5; }
+            if (c.x < -60) { c.x = field.w + 60; c.y = 30 + Math.random() * 60; c.scale = 0.7 + Math.random() * 0.5; }
             return c;
           });
           s.particles = s.particles.filter((pt) => {
@@ -510,7 +533,7 @@ export default function OfflineGame({ onClose }) {
         }
 
         // ── render ──
-        render(ctx, s, textScale);
+        render(ctx, s, field);
       } catch (err) {
         // Don't kill the loop on a single bad frame — log + continue
         // (e.g. CSS var read failure during theme switch)
@@ -530,9 +553,9 @@ export default function OfflineGame({ onClose }) {
       document.removeEventListener('keyup', onKeyUp);
       document.removeEventListener('visibilitychange', onVisibility);
       if (supportsPointer) {
-        canvas.removeEventListener('pointerdown', onPointer);
+        ground.removeEventListener('pointerdown', onPointer);
       } else {
-        canvas.removeEventListener('touchstart', onPointer);
+        ground.removeEventListener('touchstart', onPointer);
       }
       ro.disconnect();
       if (resizeTimer) clearTimeout(resizeTimer);
@@ -548,16 +571,20 @@ export default function OfflineGame({ onClose }) {
         flexDirection: 'column',
         alignItems: 'center',
         gap: 12,
-        padding: 16,
+        padding: '12px 0',
+        minHeight: '50vh',
+        scrollMarginTop: 60,
+        touchAction: gameState === 'playing' ? 'none' : undefined,
+        WebkitTapHighlightColor: 'transparent',
       }}
     >
       {/* HUD bar — score + stage + combo + best */}
       <div
         style={{
           width: '100%',
-          maxWidth: CANVAS_W,
+          maxWidth: 820,
           display: 'flex',
-          justifyContent: 'space-between',
+          justifyContent: 'space-between', flexWrap: 'wrap', gap: '0 12px',
           alignItems: 'center',
           fontSize: 14,
           color: 'var(--clr-ink-soft, #7a6f5e)',
@@ -577,8 +604,8 @@ export default function OfflineGame({ onClose }) {
         ref={canvasRef}
         style={{
           width: '100%',
-          maxWidth: CANVAS_W,
-          aspectRatio: `${CANVAS_W} / ${CANVAS_H}`,
+          maxWidth: 820,
+          height: 'clamp(200px, min(30vw + 130px, 50vh), 300px)',
           background: 'linear-gradient(180deg, var(--clr-bg, #f6efe4) 0%, var(--clr-surface-2, #f0e6d2) 100%)',
           borderRadius: 12,
           boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
@@ -610,7 +637,7 @@ export default function OfflineGame({ onClose }) {
           className="vmx-fade-in-up"
           style={{
             width: '100%',
-            maxWidth: CANVAS_W,
+            maxWidth: 820,
             padding: '12px 14px',
             borderRadius: 12,
             background: 'var(--clr-surface, #fdf8ef)',
@@ -621,7 +648,7 @@ export default function OfflineGame({ onClose }) {
           }}
         >
           <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--clr-gold-text, #b88940)', marginBottom: 6 }}>
-            รู้จัก {factText.obstacle} ไหม?
+            {factText.name}
           </div>
           {factText.fact}
         </div>
@@ -650,11 +677,11 @@ export default function OfflineGame({ onClose }) {
 
 // ── Helpers (defined outside component to avoid recreation per render) ──
 
-function makeFreshState() {
+function makeFreshState(field) {
   return {
     player: {
       x: 60,
-      y: GROUND_Y,
+      y: field.ground,
       vy: 0,
       jumping: false,
       ducking: false,
@@ -685,7 +712,7 @@ function makeFreshState() {
   };
 }
 
-function spawnEntity(s) {
+function spawnEntity(s, { w, ground }) {
   const r = Math.random();
   // Decide ground/air/pickup
   const airAvailable = s.stage >= 2;
@@ -701,15 +728,15 @@ function spawnEntity(s) {
     // The sprite is chosen ONCE here. Deriving it from o.x at draw time made
     // every obstacle strobe between the two blobs about sixteen times as it
     // crossed the screen.
-    s.obstacles.push({ x: CANVAS_W + 20, y: GROUND_Y + 4, type, air: false, passed: false, sprite: Math.random() < 0.5 ? 'germRound' : 'germTall' });
+    s.obstacles.push({ x: w + 20, y: ground + 4, type, air: false, passed: false, sprite: Math.random() < 0.5 ? 'germRound' : 'germTall' });
   } else if (pick < cumAir) {
     const type = AIR_OBSTACLES[Math.floor(Math.random() * AIR_OBSTACLES.length)];
-    s.obstacles.push({ x: CANVAS_W + 20, y: GROUND_Y - 32, type, air: true, passed: false, sprite: 'germTall' });
+    s.obstacles.push({ x: w + 20, y: ground - 32, type, air: true, passed: false, sprite: 'germTall' });
   } else if (pick < cumCorn) {
-    s.pickups.push({ x: CANVAS_W + 20, y: GROUND_Y - 4, type: '🌽' });
+    s.pickups.push({ x: w + 20, y: ground - 4, type: '🌽' });
   } else {
     // Shield — spawn at jump-height so player has to commit to grab it
-    s.pickups.push({ x: CANVAS_W + 20, y: GROUND_Y - 24, type: '💉' });
+    s.pickups.push({ x: w + 20, y: ground - 24, type: '💉' });
   }
 }
 
@@ -732,54 +759,70 @@ function readThemeColors() {
   return themeColors;
 }
 
-function render(ctx, s, textScale = 1) {
+function render(ctx, s, { w: W, h: H, ground, pace }) {
   const { ink, gold, groundLine, dashLine, surface, rose } = readThemeColors();
-  const px = (cssPx) => Math.round(cssPx * textScale);
 
-  ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+  ctx.clearRect(0, 0, W, H);
 
-  // ── Sun (top-right, soft) ────────────────────────────────────────
-  ctx.save();
-  ctx.globalAlpha = 0.18;
-  ctx.fillStyle = gold;
-  ctx.beginPath();
-  ctx.arc(CANVAS_W - 60, 36, 22, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  // ── Clouds (parallax background) ─────────────────────────────────
-  ctx.save();
-  ctx.globalAlpha = 0.6;
-  ctx.fillStyle = '#ffffff';
-  for (const c of s.clouds) {
-    const cx = c.x;
-    const cy = c.y;
-    const r = 12 * c.scale;
+  // ── Backdrop ─────────────────────────────────────────────────────
+  // A 1600x400 strip whose left and right edges match, so two copies offset by
+  // its width scroll seamlessly. It parallaxes at a third of the run speed —
+  // at full speed the ground and the background fight each other.
+  const yard = SPRITES.farmyard;
+  if (yard) {
+    const scale = H / yard.height;
+    const w = yard.width * scale;
+    const shift = ((s.frame || 0) * 0.6) % w;
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.drawImage(yard, -shift, 0, w, H);
+    ctx.drawImage(yard, w - shift, 0, w, H);
+    ctx.restore();
+  } else {
+    // The farm has its own sun and clouds; these stand in until it arrives.
+    // ── Sun (top-right, soft) ────────────────────────────────────────
+    ctx.save();
+    ctx.globalAlpha = 0.18;
+    ctx.fillStyle = gold;
     ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.arc(cx + r * 0.9, cy + 2, r * 0.85, 0, Math.PI * 2);
-    ctx.arc(cx + r * 1.7, cy, r * 0.95, 0, Math.PI * 2);
-    ctx.arc(cx + r * 0.5, cy - 4, r * 0.7, 0, Math.PI * 2);
+    ctx.arc(W - 60, 36, 22, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
+
+    // ── Clouds (parallax background) ─────────────────────────────────
+    ctx.save();
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = '#ffffff';
+    for (const c of s.clouds) {
+      const cx = c.x;
+      const cy = c.y;
+      const r = 12 * c.scale;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.arc(cx + r * 0.9, cy + 2, r * 0.85, 0, Math.PI * 2);
+      ctx.arc(cx + r * 1.7, cy, r * 0.95, 0, Math.PI * 2);
+      ctx.arc(cx + r * 0.5, cy - 4, r * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
-  ctx.restore();
 
   // ── Ground line ──────────────────────────────────────────────────
   ctx.strokeStyle = groundLine;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(0, GROUND_Y + PLAYER_SIZE);
-  ctx.lineTo(CANVAS_W, GROUND_Y + PLAYER_SIZE);
+  ctx.moveTo(0, ground + PLAYER_SIZE);
+  ctx.lineTo(W, ground + PLAYER_SIZE);
   ctx.stroke();
 
   // ── Animated ground dashes (parallax foreground) ─────────────────
   ctx.strokeStyle = dashLine;
   ctx.lineWidth = 1;
   ctx.setLineDash([10, 14]);
-  ctx.lineDashOffset = -((s.frame * s.speed) % 24);
+  ctx.lineDashOffset = -((s.frame * s.speed * pace) % 24);
   ctx.beginPath();
-  ctx.moveTo(0, GROUND_Y + PLAYER_SIZE + 8);
-  ctx.lineTo(CANVAS_W, GROUND_Y + PLAYER_SIZE + 8);
+  ctx.moveTo(0, ground + PLAYER_SIZE + 8);
+  ctx.lineTo(W, ground + PLAYER_SIZE + 8);
   ctx.stroke();
   ctx.setLineDash([]);
 
@@ -793,22 +836,6 @@ function render(ctx, s, textScale = 1) {
     ctx.fill();
   }
   ctx.globalAlpha = 1;
-
-  // ── Backdrop ─────────────────────────────────────────────────────
-  // A 1600x400 strip whose left and right edges match, so two copies offset by
-  // its width scroll seamlessly. It parallaxes at a third of the run speed —
-  // at full speed the ground and the background fight each other.
-  const yard = SPRITES.farmyard;
-  if (yard) {
-    const scale = CANVAS_H / yard.height;
-    const w = yard.width * scale;
-    const shift = ((s.frame || 0) * 0.6) % w;
-    ctx.save();
-    ctx.globalAlpha = 0.55;
-    ctx.drawImage(yard, -shift, CANVAS_H - CANVAS_H, w, CANVAS_H);
-    ctx.drawImage(yard, w - shift, CANVAS_H - CANVAS_H, w, CANVAS_H);
-    ctx.restore();
-  }
 
   // ── Pickups ──────────────────────────────────────────────────────
   ctx.font = '22px "Apple Color Emoji","Segoe UI Emoji",sans-serif';
@@ -830,6 +857,14 @@ function render(ctx, s, textScale = 1) {
   // ── Obstacles ────────────────────────────────────────────────────
   ctx.font = '24px "Apple Color Emoji","Segoe UI Emoji",sans-serif';
   for (const o of s.obstacles) {
+    // Green germs were lost in the green grass: each stands on a light disc.
+    ctx.save();
+    ctx.globalAlpha = 0.8;
+    ctx.fillStyle = surface;
+    ctx.beginPath();
+    ctx.arc(o.x + 14, o.y + 16, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
     if (!drawSprite(ctx, o.sprite || 'germRound', o.x, o.y + 2, 28, 28)) {
       ctx.fillText(o.type, o.x, o.y + PLAYER_SIZE);
     }
@@ -878,29 +913,41 @@ function render(ctx, s, textScale = 1) {
   // prompts follow <html lang> here.
   const en = document.documentElement.lang === 'en';
   if (s.state === 'ready') {
-    ctx.fillStyle = ink;
-    ctx.font = `bold ${px(18)}px sans-serif`;
+    const prompt = en ? 'Tap to start' : 'แตะเพื่อเริ่ม';
+    ctx.font = 'bold 18px Sarabun, sans-serif';
     ctx.textAlign = 'center';
+    // On a plate of the theme's surface: bare words stood half on the sky, half on the hills.
+    const [plateW, plateH] = [ctx.measureText(prompt).width + 32, 40];
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = surface;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(W / 2 - plateW / 2, H / 2 - 6 - plateH / 2, plateW, plateH, plateH / 2);
+    else ctx.rect(W / 2 - plateW / 2, H / 2 - 6 - plateH / 2, plateW, plateH);
+    ctx.fill();
+    ctx.fillStyle = ink;
     // Pulse the prompt (the how-to-play line sits under the canvas, in page text)
     const pulse = 0.85 + 0.15 * Math.sin(s.frame * 0.08);
     ctx.globalAlpha = pulse;
-    ctx.fillText(en ? 'Tap to start' : 'แตะเพื่อเริ่ม', CANVAS_W / 2, CANVAS_H / 2);
+    ctx.fillText(prompt, W / 2, H / 2);
     ctx.globalAlpha = 1;
     ctx.textAlign = 'left';
   } else if (s.state === 'gameover') {
     // The theme's own surface, so the box is dark in dark mode and its text readable.
-    const boxH = px(20) + px(14) + 28;
+    const [boxW, boxH] = [Math.min(280, W - 32), 76];
     ctx.globalAlpha = 0.9;
     ctx.fillStyle = surface;
-    ctx.fillRect(CANVAS_W / 2 - 170, CANVAS_H / 2 - boxH / 2, 340, boxH);
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(W / 2 - boxW / 2, H / 2 - boxH / 2, boxW, boxH, 16);
+    else ctx.rect(W / 2 - boxW / 2, H / 2 - boxH / 2, boxW, boxH);
+    ctx.fill();
     ctx.globalAlpha = 1;
     ctx.fillStyle = rose;
-    ctx.font = `bold ${px(20)}px sans-serif`;
+    ctx.font = 'bold 20px Sarabun, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(en ? 'Game over' : 'จบเกม', CANVAS_W / 2, CANVAS_H / 2 - boxH / 2 + 10 + px(20));
+    ctx.fillText(en ? 'Game over' : 'จบเกม', W / 2, H / 2 - boxH / 2 + 32);
     ctx.fillStyle = ink;
-    ctx.font = `${px(14)}px sans-serif`;
-    ctx.fillText(en ? 'Tap to play again' : 'แตะเพื่อเล่นอีกครั้ง', CANVAS_W / 2, CANVAS_H / 2 + boxH / 2 - 10);
+    ctx.font = '14px Sarabun, sans-serif';
+    ctx.fillText(en ? 'Tap to play again' : 'แตะเพื่อเล่นอีกครั้ง', W / 2, H / 2 + boxH / 2 - 16);
     ctx.textAlign = 'left';
   }
 }

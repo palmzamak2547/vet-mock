@@ -701,43 +701,11 @@ export default {
    "t": 9060
   },
   {
-   "number": "(0-40 Days)",
-   "t": 3420,
-   "slide": {
-    "doc": "equine-pregnancy-and-neonatal-care-8f6a63",
-    "page": 2
-   }
-  },
-  {
-   "number": "(35-60 Days)",
-   "t": 4860,
-   "slide": {
-    "doc": "equine-pregnancy-and-neonatal-care-8f6a63",
-    "page": 5
-   }
-  },
-  {
    "number": "eCG à secondary CL à high P4 levels (only till mid-gestation~ 100 day)",
    "t": 5340,
    "slide": {
     "doc": "equine-pregnancy-and-neonatal-care-8f6a63",
     "page": 6
-   }
-  },
-  {
-   "number": "(40-180 Days)",
-   "t": 5580,
-   "slide": {
-    "doc": "equine-pregnancy-and-neonatal-care-8f6a63",
-    "page": 7
-   }
-  },
-  {
-   "number": "(180-340 Days)",
-   "t": 5580,
-   "slide": {
-    "doc": "equine-pregnancy-and-neonatal-care-8f6a63",
-    "page": 8
    }
   },
   {
@@ -778,14 +746,6 @@ export default {
    "slide": {
     "doc": "equine-pregnancy-and-neonatal-care-8f6a63",
     "page": 12
-   }
-  },
-  {
-   "number": "335-342 days",
-   "t": 6420,
-   "slide": {
-    "doc": "equine-pregnancy-and-neonatal-care-8f6a63",
-    "page": 14
    }
   },
   {
@@ -1106,14 +1066,6 @@ export default {
    "slide": {
     "doc": "equine-pregnancy-and-neonatal-care-8f6a63",
     "page": 37
-   }
-  },
-  {
-   "number": "~20–30 days).",
-   "t": 9120,
-   "slide": {
-    "doc": "equine-pregnancy-and-neonatal-care-8f6a63",
-    "page": 38
    }
   }
  ]

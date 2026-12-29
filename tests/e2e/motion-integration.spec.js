@@ -42,27 +42,9 @@ test('the Glass tab marker follows the active tab through motion and reduced mot
   await expect.poll(async () => Math.abs(await center(marker) - await center(active))).toBeLessThan(1);
 });
 
-// The pointer picker moved behind a disclosure in 5.87.0: ten decorative
-// options used to sit between the reader and the article, which the
-// 2026-09-12 audit called out. A collapsed <details> takes its contents out of
-// the accessibility tree, so the control has to be opened before it can be
-// queried by role or driven - the assertions below are unchanged, they just
-// reach the control where it now lives. It closes again on navigation, so this
-// is called after each goto/reload.
+// The pointer picker is a tool of the row over the text: an icon and its word, with the platform's own list over them.
 async function openPointerPicker(page) {
-  const picker = page.locator('.vmx-reading-pointer-picker');
-  await picker.waitFor({ state: 'attached', timeout: 25_000 });
-  // "ย่อหน้าถัดไป" glides the page to its paragraph. A press on something that is still moving can begin on the
-  // summary and end beside it, and the picker then stays shut: wait until the page has stood still for 200 ms.
-  await page.waitForFunction(() => {
-    const now = performance.now();
-    if (window.__lastY !== window.scrollY) { window.__lastY = window.scrollY; window.__stillSince = now; }
-    return now - window.__stillSince > 200;
-  });
-  if (!(await picker.evaluate((el) => el.open))) {
-    await picker.locator('summary').click();
-  }
-  await expect(page.getByRole('combobox', { name: 'ตัวชี้ขณะอ่าน', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'ตัวชี้ขณะอ่าน', exact: true })).toBeVisible({ timeout: 25_000 });
 }
 
 test('reading light starts automatically for a mouse and remembers an explicit opt-out', async ({ page }) => {
@@ -152,7 +134,7 @@ test('the real theme menu stops effects without disabling reading or overflowing
   await expect(page.locator('.vmx-reading-effect-stage canvas')).toHaveCount(1);
   await page.getByRole('button', { name: 'ตั้งค่าหน้าตาแอป', exact: true }).click();
   const settings = page.getByRole('dialog', { name: 'ตั้งค่าหน้าตาแอป', exact: true });
-  await settings.getByText('ตั้งค่า Mochi และการเคลื่อนไหว', { exact: true }).click();
+  await settings.getByText('Mochi และการเคลื่อนไหว', { exact: true }).click();
   await settings.getByRole('combobox', { name: 'การเคลื่อนไหว', exact: true }).selectOption('off');
   await expect(page.locator('html')).toHaveAttribute('data-vmx-motion', 'off');
   await expect(page.locator('.vmx-reading-effect-stage canvas')).toHaveCount(0);
@@ -390,6 +372,33 @@ test('leaving a set opened from the timer: one tap on the back control leaves th
   await expect(page).toHaveURL(/\/app\/focus$/);
   await page.locator('.vmx-back-bar').getByRole('button').first().click();
   await expect(page).not.toHaveURL(/\/app\/focus$/);
+});
+
+// The words that start the game were written straight on the drawn farm, half on the sky and half on the hills.
+test('the words that start the game stand on a plate of one colour', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const farm = page.waitForResponse((r) => r.url().includes('farmyard'));
+  await page.goto('/app/game');
+  const canvas = page.locator('#main canvas').first();
+  await expect(canvas).toBeVisible();
+  // Down the plate just before the first letter, as the page drew it: the farm must not show through.
+  const spread = () => canvas.evaluate((el) => {
+    const [ctx, scale, w, h] = [el.getContext('2d'), el.width / el.clientWidth, el.clientWidth, el.clientHeight];
+    ctx.save();
+    ctx.font = 'bold 18px Sarabun, sans-serif';
+    const x = w / 2 - ctx.measureText('แตะเพื่อเริ่ม').width / 2 - 8;
+    ctx.restore();
+    const down = ctx.getImageData(Math.round(x * scale), Math.round((h / 2 - 18) * scale), 1, Math.round(24 * scale)).data;
+    if (!ctx.getImageData(Math.round((w / 2) * scale), Math.round((h - 10) * scale), 1, 1).data[3]) return 'nothing drawn yet';
+    let most = 0;
+    for (let i = 4; i < down.length; i += 4) most = Math.max(most, ...[0, 1, 2].map((c) => Math.abs(down[i + c] - down[c])));
+    return most;
+  });
+  await farm;
+  await page.waitForTimeout(300);
+  await expect.poll(spread, { message: 'the farm is drawn' }).toEqual(expect.any(Number));
+  // The farm drifts by, so one reading may fall between two trees: every one of six must be plain.
+  for (let i = 0; i < 6; i++, await page.waitForTimeout(150)) expect(await spread(), 'the farm shows through beside the words').toBeLessThan(24);
 });
 
 test('on the game page, search keeps its spaces and Escape closes only the search', async ({ page }) => {

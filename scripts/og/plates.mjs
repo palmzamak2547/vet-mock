@@ -48,7 +48,8 @@ export const PLATES = {
   faculty: { kicker: 'อาจารย์ผู้สอน', palette: 'clay' },
   'account-settings': { kicker: 'บัญชี', palette: 'night' },
   'connect-apps': { kicker: 'เชื่อมแอป', palette: 'ochre' },
-  tissues: { kicker: 'คลังภาพเนื้อเยื่อ', palette: 'rose' },
+  tissues: { kicker: 'คลังภาพแล็บ', palette: 'rose' },
+  words: { kicker: 'คลังศัพท์', palette: 'ochre' },
   'offline-game': { kicker: 'พักใจ', palette: 'rose' },
   mochi: { kicker: 'พักใจ', palette: 'rose' },
   pomodoro: { kicker: 'จับเวลาโฟกัส', palette: 'rose' },
@@ -488,3 +489,5 @@ export const ART = {
 ART['connect-apps'] = ART['account-settings'];
 // Hooke's microscope, for the pictures seen through one.
 ART.tissues = ART['review-queue'];
+// The printer at a case of letters, each in its own box.
+ART.words = ART['ig-cards'];

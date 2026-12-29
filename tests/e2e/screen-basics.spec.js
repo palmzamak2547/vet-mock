@@ -13,9 +13,9 @@ const NOW = Date.parse(PINNED_NOW);
 const phone = { width: 390, height: 664 };
 
 // A student whose answers came back from the account before the saved streak did.
-async function open(page, context, path, { theme = 'light' } = {}) {
+async function open(page, context, path, { theme = 'light', ago = 0, courses = null } = {}) {
   const studied = await studiedQuestions();
-  await context.addInitScript(({ now, rows, look }) => {
+  await context.addInitScript(({ now, rows, look, ago }) => {
     try {
       localStorage.setItem('vmx-selected-year', '5');
       localStorage.setItem('vmx-seen-landing', '1');
@@ -23,10 +23,10 @@ async function open(page, context, path, { theme = 'light' } = {}) {
       localStorage.setItem('vmx-pwa-install-dismissed', '1');
       localStorage.setItem('vmx-theme', look);
       localStorage.setItem('vmx-history', JSON.stringify(rows.map((q, i) => ({
-        date: now - (i % 2) * 86_400_000, questionId: q.id, subject: q.subject, year: 5, correct: i % 3 !== 0,
+        date: now - (ago + i % 2) * 86_400_000, questionId: q.id, subject: q.subject, year: 5, correct: i % 3 !== 0,
       }))));
     } catch { /* storage refused: the visit itself will say so */ }
-  }, { now: NOW, rows: studied.map(({ id, subject }) => ({ id, subject })), look: theme });
+  }, { now: NOW, rows: studied.map(({ id, subject }, i) => ({ id, subject: courses ? courses[i % courses.length] : subject })), look: theme, ago });
   await visit(page, path);
 }
 
@@ -102,12 +102,25 @@ test('the progress page: cards keep their distance, the year map opens on this w
   await expect(page.locator('main')).toContainText(/2\s*วันต่อเนื่อง/, { timeout: 20_000 });
 });
 
+test('the progress page on an iPad on its side: the whole year is in its card, and one course is a thin line', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1133, height: 687 });
+  await open(page, context, '/app/progress');
+  const map = page.locator('.vmx-heatmap-scroll');
+  await expect(map).toBeVisible({ timeout: 20_000 });
+  expect(await map.evaluate((el) => el.scrollWidth - el.clientWidth), 'px of the year outside its card').toBe(0);
+  const line = page.locator('.vmx-trend').first();
+  await expect(line).toBeVisible();
+  // Drawn as a picture it grew with its card: 281 px tall, its line 10 px thick.
+  expect(await line.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThanOrEqual(132);
+  await expect(line.locator('polyline')).toHaveCSS('vector-effect', 'non-scaling-stroke');
+});
+
 test("a phone's video cover is as tall as its card", async ({ page, context }) => {
   await open(page, context, '/app/videos');
-  await expect(page.locator('.vmx-video-card-open').first()).toBeVisible({ timeout: 20_000 });
-  const short = await page.locator('.vmx-video-card-open').evaluateAll((els) => els.slice(0, 12).map((el) => {
+  await expect(page.locator('.vmx-video-card').first()).toBeVisible({ timeout: 20_000 });
+  const short = await page.locator('.vmx-video-card').evaluateAll((els) => els.slice(0, 12).map((el) => {
     const cover = el.querySelector('.vmx-video-thumb').getBoundingClientRect();
-    return Math.round(el.getBoundingClientRect().height - cover.height);
+    return Math.round(el.clientHeight - cover.height);
   }).filter((d) => d > 1));
   expect(short).toEqual([]);
 });
@@ -201,6 +214,21 @@ test.describe('with reduced motion', () => {
     expect(settled).toBeLessThan(wide);
     expect(narrow).toBe(settled);
   });
+});
+
+// Back after three weeks there is no chart of the week, and until 5.411.0 the sum was pulled as tall as the list of courses.
+test('after a break the sum keeps its own height, with what to do next right under it', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1133, height: 687 });
+  await open(page, context, '/app/progress', { ago: 21, courses: ['epidemiology', 'aquatic-clinic', 'avian-medicine', 'zoonoses', 'one-health', 'equine-medicine'] });
+  const box = (name) => page.locator(`.vmx-prog-${name}`).boundingBox();
+  await expect(page.locator('.vmx-prog-courses .vmx-prog-rows button')).toHaveCount(6, { timeout: 20_000 });
+  await expect(page.locator('.vmx-prog-week')).toHaveCount(0);
+  const [sum, courses, side] = [await box('now'), await box('courses'), await box('side')];
+  const inside = await page.locator('.vmx-prog-now').evaluate((el) => Math.max(...[...el.children].map((c) => c.getBoundingClientRect().bottom)));
+  expect(sum.y + sum.height - inside, 'empty under the last row of the sum').toBeLessThanOrEqual(32);
+  expect(Math.abs(courses.y - sum.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(side.x - sum.x)).toBeLessThanOrEqual(1);
+  expect(side.y - (sum.y + sum.height)).toBeLessThanOrEqual(24);
 });
 
 test('the seven days are a chart to touch: a day says its right and wrong, and a course opens from its own row', async ({ page, context }) => {

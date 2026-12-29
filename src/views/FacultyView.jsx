@@ -1,194 +1,107 @@
 // ============================================================
-// FacultyView — browse all instructors at a glance
+// FacultyView: the people who teach, found by course, by department or by name
 // ============================================================
-// Shows a sortable / searchable grid of every instructor whose
-// research profile is in the knowledge base. Click a card → opens
-// InstructorModal (lazy-loaded, same as TopicSelectView path).
-//
-// Filters:
-//   • Search box (name / position / dept / research areas)
-//   • Subject chip row (com3 / com4 / com5 / exotic / poultry)
-//   • Department chip row (Medicine / Surgery / Pathology / ...)
-//
-// Reachable from:
-//   • ⌘K palette → "👨‍🏫 Faculty" entry
-//   • About page link
-//   • setView('faculty') from anywhere
-// ============================================================
-
-import { memo, useEffect, useMemo, useState } from 'react';
+// Three ways to a person, one component for all of them (FacultyCard). Until 5.383.0 the page was one list of all 310,
+// 81,000 px long on a phone, with three rows of filters over it.
+//   the student's own year   faces, one chip per course
+//   a department             a bar per department with its people folded inside, one faculty at a time
+//   the search box           name, department, course, research area; the answer takes the place of the two above
+// What stands open is kept with the history entry (hooks/useEntryState.js), so Back finds the page as it was left.
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
 import { ALL_INSTRUCTORS } from '../data/instructors.js';
-import { SUBJECTS } from '../data/curriculum.js';
+import { CURRENT_YEAR, SUBJECTS, SUBJECTS_BY_YEAR } from '../data/curriculum.js';
+import { useEntryState } from '../hooks/useEntryState.js';
 import { foldThaiName, twoPassSearch } from '../lib/thai-name-fold.js';
 import { searchKey } from '../lib/search-key.js';
 import BackBar from '../components/BackBar.jsx';
+import CourseMark from '../components/CourseMark.jsx';
 import NavIcon from '../components/NavIcon.jsx';
 import InstructorPortrait from '../components/InstructorPortrait.jsx';
+import LecturerNames from '../components/LecturerNames.jsx';
 import '../styles-faculty.css';
 
 const InstructorModal = lazyWithRetry(() => import('../components/InstructorModal.jsx'));
 
-const SUBJECT_META = SUBJECTS.reduce((acc, s) => { acc[s.id] = s; return acc; }, {});
+const COURSE = Object.fromEntries(SUBJECTS.map((s) => [s.id, s.name]));
+const coursesOf = (ins) => (ins.subjects || []).map((id) => COURSE[id]).filter(Boolean);
 
-// ─────────────────────────────────────────────────────────────
-// Department grouping — simplifies long dept names to chip labels
-// ─────────────────────────────────────────────────────────────
-const DEPT_RULES = [
-  { id: 'medicine',     label: 'Medicine', match: (d) => /medicine|อายุรศาสตร์/i.test(d) && !/aquatic|public health|สาธารณสุข/i.test(d) },
-  { id: 'surgery',      label: 'Surgery', match: (d) => /surgery|ศัลยศาสตร์/i.test(d) },
-  { id: 'pathology',    label: 'Pathology', match: (d) => /pathology|พยาธิวิทยา/i.test(d) },
-  { id: 'microbiology', label: 'Microbiology', match: (d) => /microbiology|จุลชีววิทยา/i.test(d) },
-  { id: 'parasitology', label: 'Parasitology', match: (d) => /parasitology|ปรสิตวิทยา/i.test(d) },
-  { id: 'pharmacology', label: 'Pharmacology', match: (d) => /pharmacology|เภสัชวิทยา/i.test(d) },
-  { id: 'physiology',   label: 'Physiology', match: (d) => /physiology|สรีรวิทยา/i.test(d) },
-  { id: 'biochem',      label: 'Biochemistry', match: (d) => /biochem|ชีวเคมี/i.test(d) },
-  { id: 'anatomy',      label: 'Anatomy', match: (d) => /anatomy|กายวิภาคศาสตร์/i.test(d) },
-  { id: 'vph',          label: 'VPH', match: (d) => /public health|vph|สัตวแพทยสาธารณสุข/i.test(d) },
-  { id: 'reproduction', label: 'Reproduction', match: (d) => /obstetrics|reproduction|theriogenology|สูติศาสตร์|สืบพันธุ์/i.test(d) },
-  { id: 'husbandry',    label: 'Husbandry', match: (d) => /husbandry|สัตวบาล/i.test(d) },
-  { id: 'external',     label: 'External', match: (d) => /zpot|betagro|industry|animal space|kasetsart|mahidol/i.test(d) },
+// A department of one faculty is not the department of another, whatever the two are called.
+const PLACES = [
+  { id: 'cu', label: 'จุฬาฯ', match: /จุฬา|chulalongkorn/i },
+  { id: 'ku', label: 'เกษตรศาสตร์', match: /เกษตรศาสตร์|kasetsart/i },
+  { id: 'mu', label: 'มหิดล', match: /มหิดล|mahidol/i },
+  { id: 'other', label: 'หน่วยงานอื่น', match: /(?:)/ },
 ];
+const placeOf = (ins) => PLACES.find((place) => place.match.test(ins.institution || '')).id;
+/** "ภาควิชาอายุรศาสตร์, หน่วย…" is อายุรศาสตร์, "เวชศาสตร์คลินิกฯ, กลุ่มวิชาสุกร" is สุกร. */
+export const departmentOf = (ins) => (ins.department || '').replace(/^.*กลุ่มวิชา/, '').split(',')[0].replace(/^(ภาควิชา|หน่วย)/, '').trim();
 
-function classifyDept(deptString) {
-  if (!deptString) return 'other';
-  for (const rule of DEPT_RULES) {
-    if (rule.match(deptString)) return rule.id;
-  }
-  return 'other';
-}
-
-const DEPT_META = DEPT_RULES.reduce((acc, r) => { acc[r.id] = r; return acc; }, {
-  other: { id: 'other', label: 'อื่นๆ' },
-});
-
-const STATUS_META = {
-  faculty: { label: 'บุคลากรปัจจุบัน' },
-  emeritus: { label: 'ศาสตราจารย์กิตติคุณ' },
-  researcher: { label: 'โปรไฟล์นักวิจัย' },
-  external: { label: 'วิทยากรภายนอก' },
-  historical: { label: 'ข้อมูลผู้สอนย้อนหลัง' },
+// Said of the few who are not on a faculty's staff today.
+const STATUS = {
+  emeritus: 'ศาสตราจารย์กิตติคุณ',
+  researcher: 'โปรไฟล์นักวิจัย',
+  external: 'วิทยากรภายนอก',
+  historical: 'ข้อมูลผู้สอนย้อนหลัง',
 };
 
-export default function FacultyView({ goHome }) {
+const byName = (a, b) => (a._sortKey < b._sortKey ? -1 : a._sortKey > b._sortKey ? 1 : 0);
+const INDEX = ALL_INSTRUCTORS.map((ins) => ({
+  ins,
+  _hayLc: searchKey([
+    ins.nameEn, ins.nameTh, ins.position, ins.department, ins.institution, ins.nickname,
+    ...(ins.aliases || []), ...(ins.areas || []), ...coursesOf(ins), STATUS[ins.status],
+  ].filter(Boolean).join(' ')),
+  // The Thai names, folded for the second pass (lib/thai-name-fold.js).
+  _looseHay: foldThaiName([ins.nameTh, ins.nickname, ...(ins.aliases || [])].filter(Boolean).join(' ')),
+  // ASCII names: a plain compare gives localeCompare's order at a twentieth of its cost.
+  _sortKey: (ins.nameEn || '').toLowerCase(),
+})).sort(byName);
+
+const DEPARTMENTS = Object.fromEntries(PLACES.map(({ id }) => {
+  const groups = new Map();
+  for (const { ins } of INDEX) if (placeOf(ins) === id) { const name = departmentOf(ins); groups.set(name, [...(groups.get(name) || []), ins]); }
+  return [id, [...groups].map(([name, people]) => ({ name, people })).sort((a, b) => b.people.length - a.people.length)];
+}));
+const headcount = (id) => DEPARTMENTS[id].reduce((sum, { people }) => sum + people.length, 0);
+
+export default function FacultyView({ goHome, selectedYear = CURRENT_YEAR }) {
   const [openInstructor, setOpenInstructor] = useState(null);
-  const [filter, setFilter] = useState('');
-  // Debounced version drives the actual filter — typing fast no longer
-  // recomputes the haystack 135× per keystroke.
-  const [debouncedFilter, setDebouncedFilter] = useState('');
-  const [subjectFilter, setSubjectFilter] = useState('all');
-  const [deptFilter, setDeptFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all');
-  // 13+ dept chips wrap into a label-less third row; collapsed by default
-  // the row stays one line and the rest live behind this toggle.
-  const [showAllDepts, setShowAllDepts] = useState(false);
+  const [kept, keep] = useEntryState('facultySearch', '');
+  const [typed, setTyped] = useState(kept);
+  const [course, setCourse] = useEntryState('facultyCourse', 'all');
+  const [everyone, setEveryone] = useEntryState('facultyEveryone', false);
+  const [place, setPlace] = useEntryState('facultyPlace', 'cu');
+  const [open, setOpen] = useEntryState('facultyOpen', []);
+  // Two whole rows of faces (the columns are in styles-faculty.css).
+  const [few] = useState(() => 2 * ([[760, 6], [440, 4]].find(([width]) => { try { return window.matchMedia(`(min-width: ${width}px)`).matches; } catch { return false; } })?.[1] || 3));
 
   useEffect(() => {
-    if (filter === debouncedFilter) return;
-    const t = setTimeout(() => setDebouncedFilter(filter), 80);
-    return () => clearTimeout(t);
-  }, [filter, debouncedFilter]);
-
-  // Pre-lower-cased searchable haystack per instructor — computed ONCE
-  // per mount (or when ALL_INSTRUCTORS changes, which never happens in
-  // practice). Without this, every keystroke re-built and lowered 135
-  // haystack strings from scratch.
-  const instructorIndex = useMemo(() => {
-    return (ALL_INSTRUCTORS || []).map((ins) => ({
-      ins,
-      _deptId: classifyDept(ins.department),
-      _hayLc: searchKey([
-        ins.nameEn, ins.nameTh, ins.position, ins.department,
-        ins.institution, ins.nickname, ...(ins.aliases || []),
-        ...(ins.areas || []),
-      ].filter(Boolean).join(' ')),
-      // The Thai names, folded for the second pass (lib/thai-name-fold.js).
-      _looseHay: foldThaiName([ins.nameTh, ins.nickname, ...(ins.aliases || [])].filter(Boolean).join(' ')),
-      // Pre-lowered English name used as sort key. localeCompare is
-      // ~20× slower than numeric < / > comparison, and since faculty
-      // names are ASCII-Latin (no diacritics that need collation),
-      // a plain lowercase string compare gives identical order.
-      _sortKey: (ins.nameEn || '').toLowerCase(),
-    }));
-  }, []);
-
-  // Compute department counts (for chip labels)
-  const departmentCounts = useMemo(() => {
-    const counts = {};
-    for (const entry of instructorIndex) {
-      counts[entry._deptId] = (counts[entry._deptId] || 0) + 1;
-    }
-    return counts;
-  }, [instructorIndex]);
-
-  // Department chips: the largest first, and the people of no listed department last, however many they are
-  const departmentChips = useMemo(() => {
-    const ids = Object.keys(departmentCounts).filter((id) => departmentCounts[id] > 0);
-    return ids
-      .map((id) => ({ ...DEPT_META[id], count: departmentCounts[id] }))
-      .sort((a, b) => (a.id === 'other') - (b.id === 'other') || b.count - a.count);
-  }, [departmentCounts]);
-
-  const statusChips = useMemo(() => {
-    const counts = {};
-    for (const { ins } of instructorIndex) counts[ins.status] = (counts[ins.status] || 0) + 1;
-    return Object.entries(counts)
-      .filter(([id]) => STATUS_META[id])
-      .map(([id, count]) => ({ id, count, ...STATUS_META[id] }));
-  }, [instructorIndex]);
+    if (typed === kept) return undefined;
+    const wait = setTimeout(() => keep(typed), 80);
+    return () => clearTimeout(wait);
+  }, [typed, kept, keep]);
 
   // Two passes: the exact text, and only when that finds nobody, the Thai
   // names folded for look-alike finals, tone marks and silent letters
   // (อนุวัฒน์ finds อนุวัตน์). Exact matches therefore always come first.
-  const { filtered, looseMatch } = useMemo(() => {
-    const q = debouncedFilter.trim().toLowerCase();
-    const pool = [];
-    for (const entry of instructorIndex) {
-      const { ins } = entry;
-      if (subjectFilter !== 'all' && !(ins.subjects || []).includes(subjectFilter)) continue;
-      if (deptFilter !== 'all' && entry._deptId !== deptFilter) continue;
-      if (statusFilter !== 'all' && ins.status !== statusFilter) continue;
-      pool.push(entry);
-    }
-    const { hits: out, loose } = twoPassSearch(pool, q);
-    // Sort by pre-lowered key with native compare — ASCII-only names
-    // give the same order as localeCompare at ~20× the speed.
-    out.sort((a, b) => (a._sortKey < b._sortKey ? -1 : a._sortKey > b._sortKey ? 1 : 0));
-    return { filtered: out.map((e) => e.ins), looseMatch: loose };
-  }, [instructorIndex, debouncedFilter, subjectFilter, deptFilter, statusFilter]);
+  const query = useDeferredValue(kept).trim();
+  const { found, loose } = useMemo(() => {
+    if (!query) return { found: [], loose: false };
+    const { hits, loose: near } = twoPassSearch(INDEX, query.toLowerCase());
+    return { found: hits.sort(byName).map((hit) => hit.ins), loose: near };
+  }, [query]);
 
-  const subjectFilters = [
-    { id: 'all', label: 'ทุกวิชา' },
-    { id: 'com3', label: 'COM III' },
-    { id: 'com4', label: 'COM IV' },
-    { id: 'com5', label: 'COM V' },
-    { id: 'exotic', label: 'Exotic' },
-    { id: 'poultry', label: 'Poultry' },
-  ];
-
-  // Collapsed = the six busiest depts; the active one is always kept
-  // visible even when it falls outside the top six.
-  const visibleDeptChips = useMemo(() => {
-    if (showAllDepts) return departmentChips;
-    const top = departmentChips.slice(0, 6);
-    if (deptFilter !== 'all' && !top.some((dc) => dc.id === deptFilter)) {
-      const active = departmentChips.find((dc) => dc.id === deptFilter);
-      if (active) top.push(active);
-    }
-    return top;
-  }, [departmentChips, showAllDepts, deptFilter]);
-  const hiddenDeptCount = departmentChips.length - visibleDeptChips.length;
-  const hasActiveFilters =
-    subjectFilter !== 'all' || deptFilter !== 'all' || statusFilter !== 'all' || filter.trim() !== '';
-
-  const clearAllFilters = () => {
-    setFilter('');
-    setDebouncedFilter('');
-    setSubjectFilter('all');
-    setDeptFilter('all');
-    setStatusFilter('all');
-  };
+  // The year's courses that name their lecturers, in the order of the year.
+  const courses = useMemo(() => (SUBJECTS_BY_YEAR[selectedYear] || [])
+    .map(({ id, name }) => ({ id, name, people: INDEX.map(({ ins }) => ins).filter((ins) => ins.subjects?.includes(id)) }))
+    .filter(({ people }) => people.length), [selectedYear]);
+  const chosen = courses.find(({ id }) => id === course);
+  const team = useMemo(() => (chosen ? chosen.people : [...new Set(courses.flatMap(({ people }) => people))]), [courses, chosen]);
+  const teaches = (ins) => courses.filter(({ id }) => ins.subjects.includes(id)).map(({ name }) => name);
+  const shown = everyone || team.length <= few + 2 ? team : team.slice(0, few);
+  const largest = DEPARTMENTS[place][0].people.length;
 
   return (
     <>
@@ -198,146 +111,76 @@ export default function FacultyView({ goHome }) {
         <h1>คณาจารย์และ<em>ผู้สอน</em></h1>
       </div>
 
-      <div className="vmx-fac-toolbar">
-        {/* Search */}
+      <div className="vmx-fac">
         <div className="vmx-fac-search">
-          <span className="vmx-fac-search-icon" aria-hidden="true"><NavIcon name="search" size={16} /></span>
+          <span className="vmx-fac-search-icon" aria-hidden="true"><NavIcon name="search" size={18} /></span>
           <input
             type="text"
             aria-label="ค้นหาอาจารย์"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            placeholder="ค้นชื่อ ภาควิชา สาขาวิจัย"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            placeholder="ชื่อ วิชา ภาควิชา หรือสาขาวิจัย"
             autoComplete="off"
           />
-          {filter && (
+          {typed && (
             <button
               type="button"
               className="vmx-fac-search-clear"
-              onClick={(e) => { setFilter(''); e.currentTarget.parentElement?.querySelector('input')?.focus(); }}
+              onClick={(e) => { setTyped(''); keep(''); e.currentTarget.parentElement?.querySelector('input')?.focus(); }}
               aria-label="ล้างคำค้นหา"
               title="ล้างคำค้นหา"
             >
-              <NavIcon name="close" size={13} />
+              <NavIcon name="close" size={16} />
             </button>
           )}
         </div>
 
-        {/* Subject filter */}
-        <div className="vmx-fac-filter-group">
-          <span className="vmx-fac-filter-label">วิชา</span>
-          <div className="vmx-chip-row" role="group" aria-label="กรองตามวิชา">
-            {subjectFilters.map((sf) => (
-              <button
-                key={sf.id}
-                type="button"
-                className={`vmx-chip${subjectFilter === sf.id ? ' active' : ''}`}
-                aria-pressed={subjectFilter === sf.id}
-                onClick={() => setSubjectFilter(sf.id)}
-              >
-                {sf.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Department filter */}
-        <div className="vmx-fac-filter-group">
-          <span className="vmx-fac-filter-label">ภาควิชา</span>
-          <div className="vmx-chip-row" role="group" aria-label="กรองตามภาควิชา">
-            <button
-              type="button"
-              className={`vmx-chip${deptFilter === 'all' ? ' active' : ''}`}
-              aria-pressed={deptFilter === 'all'}
-              onClick={() => setDeptFilter('all')}
-            >
-              ทุกภาควิชา
-            </button>
-            {visibleDeptChips.map((dc) => (
-              <button
-                key={dc.id}
-                type="button"
-                className={`vmx-chip${deptFilter === dc.id ? ' active' : ''}`}
-                aria-pressed={deptFilter === dc.id}
-                onClick={() => setDeptFilter(dc.id)}
-              >
-                {dc.label} <span>{dc.count}</span>
-              </button>
-            ))}
-            {hiddenDeptCount > 0 && (
-              <button
-                type="button"
-                className="vmx-fac-chip-toggle"
-                onClick={() => setShowAllDepts(true)}
-                aria-label={`แสดงภาควิชาที่ซ่อนอีก ${hiddenDeptCount} ภาค`}
-              >
-                แสดงอีก {hiddenDeptCount} ภาค…
-              </button>
+        {query ? (
+          <section>
+            <p className="vmx-fac-count" role="status">
+              {found.length ? `พบ ${found.length} คน` : `ไม่พบอาจารย์ที่ตรงกับ "${query}"`}
+              {loose && ' ไม่มีชื่อที่สะกดตรงกัน จึงแสดงชื่อที่สะกดใกล้เคียง'}
+            </p>
+            {found.length > 0 && <People people={found} onOpen={setOpenInstructor} noteOf={(ins) => whyFound(ins, query)} />}
+          </section>
+        ) : (
+          <>
+            {courses.length > 0 && (
+              <section aria-labelledby="vmx-fac-year">
+                <h2 id="vmx-fac-year">{`ผู้สอนวิชาปี ${selectedYear}`}</h2>
+                <Chips label="กรองตามวิชา" value={chosen ? course : 'all'} onPick={(id) => { setCourse(id); setEveryone(false); }}
+                  items={[{ id: 'all', name: 'ทุกวิชา' }, ...courses.map(({ id, name, people }) => ({ id, name, course: id, count: people.length }))]} />
+                <People faces people={shown} onOpen={setOpenInstructor} noteOf={(ins) => (chosen ? ins.position : teaches(ins)[0])} moreOf={chosen ? undefined : (ins) => teaches(ins).length - 1} />
+                {shown.length < team.length && (
+                  <button type="button" className="vmx-btn vmx-btn-ghost vmx-fac-more" onClick={() => setEveryone(true)}>{`ดูอีก ${team.length - shown.length} คน`}</button>
+                )}
+              </section>
             )}
-          </div>
-        </div>
-
-        {/* Status filter */}
-        <div className="vmx-fac-filter-group">
-          <span className="vmx-fac-filter-label">สถานะ</span>
-          <div className="vmx-chip-row" role="group" aria-label="กรองตามสถานะ">
-            <button
-              type="button"
-              className={`vmx-chip${statusFilter === 'all' ? ' active' : ''}`}
-              aria-pressed={statusFilter === 'all'}
-              onClick={() => setStatusFilter('all')}
-            >
-              ทุกสถานะ
-            </button>
-            {statusChips.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`vmx-chip${statusFilter === item.id ? ' active' : ''}`}
-                aria-pressed={statusFilter === item.id}
-                onClick={() => setStatusFilter(item.id)}
-              >
-                {item.label} <span>{item.count}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Result count + reset */}
-        <div className="vmx-fac-toolbar-foot">
-          <span className="vmx-fac-count" role="status">
-            แสดง {filtered.length} / {ALL_INSTRUCTORS.length} โปรไฟล์
-            {looseMatch && <> ไม่มีชื่อที่สะกดตรงกัน จึงแสดงชื่อที่สะกดใกล้เคียง</>}
-          </span>
-          {hasActiveFilters && (
-            <button type="button" className="vmx-fac-clear" onClick={clearAllFilters}>
-              ล้างตัวกรองทั้งหมด
-            </button>
-          )}
-        </div>
+            <section aria-labelledby="vmx-fac-departments">
+              <h2 id="vmx-fac-departments">แยกตามภาควิชา</h2>
+              <Chips label="เลือกคณะ" value={place} onPick={setPlace} items={PLACES.map(({ id, label }) => ({ id, name: label, count: headcount(id) }))} />
+              {place === 'other' ? <People people={DEPARTMENTS.other.flatMap(({ people }) => people)} onOpen={setOpenInstructor} noteOf={(ins) => ins.institution} /> : (
+                <ul className="vmx-fac-departments">
+                  {DEPARTMENTS[place].map(({ name, people }) => {
+                    const key = `${place}:${name}`, isOpen = open.includes(key);
+                    return (
+                      <li key={key}>
+                        <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? open.filter((one) => one !== key) : [...open, key])}>
+                          <span>{name}</span>
+                          <i aria-hidden="true"><i style={{ width: `${(people.length / largest) * 100}%` }} /></i>
+                          <b>{people.length}</b>
+                          <span className="vmx-turn" aria-hidden="true" />
+                        </button>
+                        {isOpen && <People people={people} onOpen={setOpenInstructor} noteOf={(ins) => STATUS[ins.status]} />}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          </>
+        )}
       </div>
-
-      {/* Faculty grid */}
-      {filtered.length === 0 ? (
-        <div className="vmx-empty">
-          {filter.trim() ? `ไม่พบอาจารย์ที่ตรงกับ "${filter.trim()}"` : 'ไม่พบอาจารย์ที่ตรงกับตัวกรองที่เลือก'}
-          {hasActiveFilters && (
-            <div style={{ marginTop: 10 }}>
-              <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={clearAllFilters}>ล้างตัวกรองทั้งหมด</button>
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="vmx-fac-grid" style={{ display: 'grid' }}>
-          {filtered.map((ins) => (
-            <FacultyCard
-              key={ins.slug}
-              instructor={ins}
-              onOpen={setOpenInstructor}
-            />
-          ))}
-        </div>
-      )}
 
       {openInstructor && (
         <OptionalFeature label="ข้อมูลอาจารย์" onClose={() => setOpenInstructor(null)}>
@@ -348,76 +191,52 @@ export default function FacultyView({ goHome }) {
   );
 }
 
+/** Why a person is among the answers, when their name does not say it: the research area, course or department typed. */
+function whyFound(ins, query) {
+  const key = searchKey(query), has = (words) => words && searchKey(words).includes(key);
+  if ([ins.nameTh, ins.nameEn, ins.nickname].some(has)) return STATUS[ins.status];
+  return [...(ins.areas || []), ...coursesOf(ins), departmentOf(ins)].find(has) || STATUS[ins.status];
+}
+
+function Chips({ label, value, items, onPick }) {
+  const row = useRef(null);
+  // The choice stands in the middle of a row that moves under the finger, also after Back.
+  useEffect(() => {
+    const chosen = row.current?.querySelector('[aria-pressed="true"]');
+    if (chosen) row.current.scrollLeft = chosen.offsetLeft - (row.current.clientWidth - chosen.offsetWidth) / 2;
+  }, [value]);
+  return (
+    <div className="vmx-chip-row vmx-fac-chips" role="group" aria-label={label} ref={row}>
+      {items.map(({ id, name, course, count }) => (
+        <button key={id} type="button" className={`vmx-chip${value === id ? ' active' : ''}`} aria-pressed={value === id} onClick={() => onPick(id)}>
+          {course && <CourseMark subjectId={course} size={28} />}{name}{count > 0 && <span>{count}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function People({ people, noteOf, moreOf, onOpen, faces = false }) {
+  return (
+    <div className={`vmx-fac-people${faces ? ' is-faces' : ''}`}>
+      {people.map((ins) => <FacultyCard key={ins.slug} instructor={ins} note={noteOf(ins) || ''} more={moreOf?.(ins) || 0} faces={faces} onOpen={onOpen} />)}
+    </div>
+  );
+}
+
 // Memoised with a stable onOpen (the state setter): every keystroke in the
 // search box re-renders FacultyView, and without this every card on screen
 // rendered again with it. A card now renders only when it first appears.
-const FacultyCard = memo(function FacultyCard({ instructor, onOpen }) {
-  const { nameEn, nameTh, position, department, areas, papers, subjects, status, verification } = instructor;
-  const deptId = classifyDept(department);
-  const deptMeta = DEPT_META[deptId];
-
-  // One compact tag top-right: the first subject carries the identity,
-  // the rest collapse into "+N" (the modal lists them all). Departments
-  // without subject mapping keep the dept tag instead.
-  const firstSubject = subjects?.length ? SUBJECT_META[subjects[0]] : null;
-  const extraSubjects = Math.max((subjects?.length || 1) - 1, 0);
-  const tag = firstSubject
-    ? { label: firstSubject.name || subjects[0], title: firstSubject.name || subjects[0], isSubject: true }
-    : (deptMeta ? { label: deptMeta.label, title: deptMeta.label, isSubject: false } : null);
-
+const FacultyCard = memo(function FacultyCard({ instructor, note, more, faces, onOpen }) {
+  const { nameEn, nameTh } = instructor;
   return (
-    <button
-      type="button"
-      className="vmx-fac-card"
-      onClick={() => onOpen(instructor)}
-    >
-      <div className="vmx-fac-card-head">
-        <InstructorPortrait instructor={instructor} size={40} className="vmx-fac-card-portrait" />
-        <div className="vmx-fac-card-names" translate="no">
-          {nameTh && <div className="vmx-fac-card-name-th">{nameTh}</div>}
-          <div className="vmx-fac-card-name-en">{nameEn}</div>
-        </div>
-        {tag && (
-          <span
-            className={`vmx-fac-card-tag${tag.isSubject ? ' is-subject' : ''}`}
-            title={tag.title}
-          >
-            {tag.label}
-          </span>
-        )}
-        {extraSubjects > 0 && (
-          <span className="vmx-fac-card-tag-more" title={(subjects || []).slice(1).map((sid) => SUBJECT_META[sid]?.name || sid).join(', ')}>
-            +{extraSubjects}
-          </span>
-        )}
-      </div>
-
-      {/* Position */}
-      {position && (
-        <div className="vmx-fac-card-position" translate="no">{position}</div>
-      )}
-
-      {/* Research areas (max 3 visible) */}
-      {areas && areas.length > 0 && (
-        <div className="vmx-fac-card-areas">
-          {areas.slice(0, 3).map((a) => (
-            <span key={a} className="vmx-fac-card-area" translate="no">{a}</span>
-          ))}
-          {areas.length > 3 && (
-            <span className="vmx-fac-card-areas-more">+{areas.length - 3}</span>
-          )}
-        </div>
-      )}
-
-      {/* Paper count + verification */}
-      <div className="vmx-fac-card-foot">
-        <span>{`ผลงานคัดเลือก ${papers?.length || 0}`}</span>
-        <span
-          className={`vmx-fac-card-foot-status${verification?.status === 'verified' ? ' is-verified' : ''}`}
-        >
-          {verification?.status === 'verified' ? 'ยืนยันแล้ว' : STATUS_META[status]?.label || 'ตรวจสอบบางส่วน'}
-        </span>
-      </div>
+    <button type="button" className="vmx-fac-card" onClick={() => onOpen(instructor)}>
+      <InstructorPortrait instructor={instructor} size={faces ? 72 : 44} />
+      <span className="vmx-fac-card-words">
+        <strong className="vmx-fac-card-name-th" translate="no">{nameTh ? <LecturerNames name={nameTh} /> : nameEn}</strong>
+        {!faces && nameTh && <span translate="no">{nameEn}</span>}
+        {note && <em><span>{note}</span>{more > 0 && ` +${more}`}</em>}
+      </span>
     </button>
   );
 });

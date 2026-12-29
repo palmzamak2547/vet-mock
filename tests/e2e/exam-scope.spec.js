@@ -68,14 +68,14 @@ test('midterm phase: the card, the set and the subject grid all speak midterm', 
   // The faculty timetable: Avian sat its midterm on 21 Sep, the equine
   // papers are today's, Zoonoses sits on the 25th; Epidemiology and POA
   // have no midterm paper.
-  await expect(subjectCard(page, 'อายุรศาสตร์สัตว์ปีก').locator('.vmx-subject-exam')).toHaveText('สอบกลางภาคแล้ว 21 ก.ย.');
+  await expect(subjectCard(page, 'อายุรศาสตร์สัตว์ปีก').locator('.vmx-subject-exam')).toHaveText('สอบแล้ว 21 ก.ย.');
   await expect(subjectCard(page, 'อายุรศาสตร์สัตว์ปีก').locator('.vmx-subject-exam')).toHaveClass(/\bis-done\b/);
   await expect(subjectCard(page, 'เวชปฏิบัติม้า').locator('.vmx-subject-exam')).toHaveText('สอบวันนี้ 08:30');
   await expect(subjectCard(page, 'เวชปฏิบัติม้า').locator('.vmx-subject-exam')).toHaveClass(/\bis-today\b/);
   await expect(subjectCard(page, 'การสืบพันธุ์ในม้า').locator('.vmx-subject-exam')).toHaveText('สอบวันนี้ 13:00');
-  await expect(subjectCard(page, 'โรคติดต่อระหว่างสัตว์-คน').locator('.vmx-subject-exam')).toHaveText('สอบกลางภาค 25 ก.ย.');
-  await expect(subjectCard(page, 'ระบาดวิทยา').locator('.vmx-subject-exam')).toHaveText('ไม่มีสอบกลางภาค');
-  await expect(subjectCard(page, 'POA').locator('.vmx-subject-exam')).toHaveText('ไม่มีสอบกลางภาค');
+  await expect(subjectCard(page, 'โรคติดต่อระหว่างสัตว์-คน').locator('.vmx-subject-exam')).toHaveText('สอบ 25 ก.ย.');
+  await expect(subjectCard(page, 'ระบาดวิทยา').locator('.vmx-subject-exam')).toHaveText('ไม่มีสอบช่วงนี้');
+  await expect(subjectCard(page, 'POA').locator('.vmx-subject-exam')).toHaveText('ไม่มีสอบช่วงนี้');
 
   // No second control anywhere on the page.
   await expect(page.locator('.vmx-scope-pill')).toHaveCount(0);
@@ -103,9 +103,9 @@ test('final phase: the same page flips to the final paper', async ({ page, conte
   expect(sub).toContain('ปลายภาค');
   expect(count).toBeGreaterThan(0);
 
-  await expect(subjectCard(page, 'ระบาดวิทยา').locator('.vmx-subject-exam')).toHaveText('สอบปลายภาค 4 ธ.ค.');
-  await expect(subjectCard(page, 'อายุรศาสตร์สัตว์ปีก').locator('.vmx-subject-exam')).toHaveText('สอบปลายภาค 2 ธ.ค.');
-  await expect(subjectCard(page, 'POA').locator('.vmx-subject-exam')).toHaveText('ไม่มีสอบปลายภาค');
+  await expect(subjectCard(page, 'ระบาดวิทยา').locator('.vmx-subject-exam')).toHaveText('สอบ 4 ธ.ค.');
+  await expect(subjectCard(page, 'อายุรศาสตร์สัตว์ปีก').locator('.vmx-subject-exam')).toHaveText('สอบ 2 ธ.ค.');
+  await expect(subjectCard(page, 'POA').locator('.vmx-subject-exam')).toHaveText('ไม่มีสอบช่วงนี้');
 
   await card.click();
   await expect(page.locator(SCOPE_CHIP).first()).toBeVisible({ timeout: 20000 });

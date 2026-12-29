@@ -137,7 +137,7 @@ export default {
   },
   {
    "t": 1740,
-   "title": "Cardiovascular and respiratory status, hydration, pain, neurologic function & body condition.",
+   "title": "",
    "line": "ตรวจร่างกาย ประเมิน ASA score และเลือกวางยืนหรือวางนอนตามความเสี่ยงและชนิดหัตถการ",
    "slides": [
     {
@@ -925,22 +925,6 @@ export default {
    }
   },
   {
-   "number": "5 ug/kg + 3.5 ug/kg/hr",
-   "t": 5760,
-   "slide": {
-    "doc": "equine-surgery-anesthesia-5th-year-13d35f",
-    "page": 58
-   }
-  },
-  {
-   "number": "0.18 ug/kg/min",
-   "t": 5760,
-   "slide": {
-    "doc": "equine-surgery-anesthesia-5th-year-13d35f",
-    "page": 58
-   }
-  },
-  {
    "number": "MBP: 70-90 mmHg",
    "t": 5760,
    "slide": {
@@ -997,14 +981,6 @@ export default {
    }
   },
   {
-   "number": "0.4 mg/kg/min",
-   "t": 7140,
-   "slide": {
-    "doc": "equine-surgery-anesthesia-5th-year-13d35f",
-    "page": 70
-   }
-  },
-  {
    "number": "3 or 5 ug/kg/min in halothane-anesthetized",
    "t": 7140,
    "slide": {
@@ -1022,14 +998,6 @@ export default {
   },
   {
    "number": "Dopamine infusion at 2.5 or 5 ug/kg/min",
-   "t": 7140,
-   "slide": {
-    "doc": "equine-surgery-anesthesia-5th-year-13d35f",
-    "page": 72
-   }
-  },
-  {
-   "number": "At 10 ug/kg/min",
    "t": 7140,
    "slide": {
     "doc": "equine-surgery-anesthesia-5th-year-13d35f",
@@ -1082,30 +1050,6 @@ export default {
    "slide": {
     "doc": "equine-surgery-anesthesia-5th-year-13d35f",
     "page": 77
-   }
-  },
-  {
-   "number": "0.5 - 1.1 mg/kg",
-   "t": 7200,
-   "slide": {
-    "doc": "equine-surgery-anesthesia-5th-year-13d35f",
-    "page": 79
-   }
-  },
-  {
-   "number": "2.2 - 4.4 mg/kg",
-   "t": 7200,
-   "slide": {
-    "doc": "equine-surgery-anesthesia-5th-year-13d35f",
-    "page": 79
-   }
-  },
-  {
-   "number": "0.1 - 0.2 mg/kg",
-   "t": 7200,
-   "slide": {
-    "doc": "equine-surgery-anesthesia-5th-year-13d35f",
-    "page": 79
    }
   },
   {

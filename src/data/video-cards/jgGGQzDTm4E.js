@@ -816,22 +816,6 @@ export default {
    "t": 11880
   },
   {
-   "number": "(20 cm)",
-   "t": 5760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 4
-   }
-  },
-  {
-   "number": "(9 cm)",
-   "t": 5760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 4
-   }
-  },
-  {
    "number": "The microbial population hindgut requires 2 to 3 weeks",
    "t": 5760,
    "slide": {
@@ -896,14 +880,6 @@ export default {
    }
   },
   {
-   "number": "(41-67 ml/kg BW)",
-   "t": 6360,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 7
-   }
-  },
-  {
    "number": "20-34 Liters/day",
    "t": 6360,
    "slide": {
@@ -920,14 +896,6 @@ export default {
    }
   },
   {
-   "number": "200 L",
-   "t": 6360,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 7
-   }
-  },
-  {
    "number": "ECF 33%",
    "t": 6360,
    "slide": {
@@ -936,23 +904,7 @@ export default {
    }
   },
   {
-   "number": "100 L",
-   "t": 6360,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 7
-   }
-  },
-  {
    "number": "500 KG BW HORSES",
-   "t": 6360,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 7
-   }
-  },
-  {
-   "number": "60% BW = 300 L",
    "t": 6360,
    "slide": {
     "doc": "eq-nutrition-dr-thapana-432ede",
@@ -1088,54 +1040,6 @@ export default {
    }
   },
   {
-   "number": "75 - 100 ml/kg BW",
-   "t": 6960,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 11
-   }
-  },
-  {
-   "number": "95%",
-   "t": 7260,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 13
-   }
-  },
-  {
-   "number": "93%",
-   "t": 7260,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 13
-   }
-  },
-  {
-   "number": "90%",
-   "t": 7260,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 13
-   }
-  },
-  {
-   "number": "73%",
-   "t": 7260,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 13
-   }
-  },
-  {
-   "number": "30%",
-   "t": 7260,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 13
-   }
-  },
-  {
    "number": "Corn 100 g Crude Protein 9.1 g",
    "t": 7260,
    "slide": {
@@ -1200,23 +1104,7 @@ export default {
    }
   },
   {
-   "number": "= 800g protein",
-   "t": 7740,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 15
-   }
-  },
-  {
    "number": "8 kg Alfalfa hay (15% protein)",
-   "t": 7740,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 15
-   }
-  },
-  {
-   "number": "= 1200g protein",
    "t": 7740,
    "slide": {
     "doc": "eq-nutrition-dr-thapana-432ede",
@@ -1264,14 +1152,6 @@ export default {
    }
   },
   {
-   "number": "= 240g",
-   "t": 7740,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 15
-   }
-  },
-  {
    "number": "+1 kg Alfalfa hay (20% protein)",
    "t": 7740,
    "slide": {
@@ -1280,31 +1160,7 @@ export default {
    }
   },
   {
-   "number": "= 200g",
-   "t": 7740,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 15
-   }
-  },
-  {
-   "number": "= 440g protein",
-   "t": 7740,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 15
-   }
-  },
-  {
    "number": "+1 kg (25% protein) Balancer Feed = 250g",
-   "t": 7740,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 15
-   }
-  },
-  {
-   "number": "= 690g protein",
    "t": 7740,
    "slide": {
     "doc": "eq-nutrition-dr-thapana-432ede",
@@ -1397,110 +1253,6 @@ export default {
    "slide": {
     "doc": "eq-nutrition-dr-thapana-432ede",
     "page": 21
-   }
-  },
-  {
-   "number": "5%",
-   "t": 8640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 22
-   }
-  },
-  {
-   "number": "55%",
-   "t": 8640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 22
-   }
-  },
-  {
-   "number": "40%",
-   "t": 8640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 22
-   }
-  },
-  {
-   "number": "54%",
-   "t": 8640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 22
-   }
-  },
-  {
-   "number": "6%",
-   "t": 8640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 22
-   }
-  },
-  {
-   "number": "35%",
-   "t": 8640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 22
-   }
-  },
-  {
-   "number": "50%",
-   "t": 8640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 22
-   }
-  },
-  {
-   "number": "20%",
-   "t": 8640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 22
-   }
-  },
-  {
-   "number": "53%",
-   "t": 8640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 22
-   }
-  },
-  {
-   "number": "12%",
-   "t": 8640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 22
-   }
-  },
-  {
-   "number": "42%",
-   "t": 8640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 22
-   }
-  },
-  {
-   "number": "8%",
-   "t": 8640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 22
-   }
-  },
-  {
-   "number": "60%",
-   "t": 8640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 22
    }
   },
   {
@@ -1744,22 +1496,6 @@ export default {
    }
   },
   {
-   "number": "= 60 g +",
-   "t": 9600,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 31
-   }
-  },
-  {
-   "number": "= 90 g+",
-   "t": 9600,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 31
-   }
-  },
-  {
    "number": "Idle/Traveling = 30 g",
    "t": 9600,
    "slide": {
@@ -1776,22 +1512,6 @@ export default {
    }
   },
   {
-   "number": "= 120 g+",
-   "t": 9600,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 31
-   }
-  },
-  {
-   "number": "= 180 g+",
-   "t": 9600,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 31
-   }
-  },
-  {
    "number": "Idle/Traveling = 45 g",
    "t": 9600,
    "slide": {
@@ -1801,14 +1521,6 @@ export default {
   },
   {
    "number": "Training Level = 90 g",
-   "t": 9600,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 31
-   }
-  },
-  {
-   "number": "= 270 g+",
    "t": 9600,
    "slide": {
     "doc": "eq-nutrition-dr-thapana-432ede",
@@ -1873,14 +1585,6 @@ export default {
   },
   {
    "number": "will graze for about 16-18 hours,",
-   "t": 10260,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 40
-   }
-  },
-  {
-   "number": "7-15 kg/day",
    "t": 10260,
    "slide": {
     "doc": "eq-nutrition-dr-thapana-432ede",
@@ -1984,54 +1688,6 @@ export default {
    }
   },
   {
-   "number": "> 3.0 %",
-   "t": 10860,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 46
-   }
-  },
-  {
-   "number": "3.0 – 2.6 %",
-   "t": 10860,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 46
-   }
-  },
-  {
-   "number": "2.5 – 2.3 %",
-   "t": 10860,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 46
-   }
-  },
-  {
-   "number": "2.2 – 2.0 %",
-   "t": 10860,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 46
-   }
-  },
-  {
-   "number": "1.9 – 1.8 %",
-   "t": 10860,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 46
-   }
-  },
-  {
-   "number": "<1.8 %",
-   "t": 10860,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 46
-   }
-  },
-  {
    "number": "Low Ca <1g/kg High P 18g/kg",
    "t": 11160,
    "slide": {
@@ -2064,451 +1720,11 @@ export default {
    }
   },
   {
-   "number": "1g/kg BW/day",
-   "t": 11160,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 51
-   }
-  },
-  {
    "number": "1-1.5 IU of vitamin E per ml of oil offered to",
    "t": 11160,
    "slide": {
     "doc": "eq-nutrition-dr-thapana-432ede",
     "page": 51
-   }
-  },
-  {
-   "number": "83.5%",
-   "t": 11400,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 53
-   }
-  },
-  {
-   "number": "85%",
-   "t": 11400,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 53
-   }
-  },
-  {
-   "number": "21.5%",
-   "t": 11400,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 53
-   }
-  },
-  {
-   "number": "29%",
-   "t": 11400,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 53
-   }
-  },
-  {
-   "number": "45%",
-   "t": 11400,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 53
-   }
-  },
-  {
-   "number": "32%",
-   "t": 11640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 56
-   }
-  },
-  {
-   "number": "13%",
-   "t": 11640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 56
-   }
-  },
-  {
-   "number": "2%",
-   "t": 11640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 56
-   }
-  },
-  {
-   "number": "0.55%",
-   "t": 11640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 56
-   }
-  },
-  {
-   "number": "0.7%",
-   "t": 11640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 56
-   }
-  },
-  {
-   "number": "10%",
-   "t": 11640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 56
-   }
-  },
-  {
-   "number": "22%",
-   "t": 11640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 56
-   }
-  },
-  {
-   "number": "31.8%",
-   "t": 11640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 56
-   }
-  },
-  {
-   "number": "12.5%",
-   "t": 11640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 56
-   }
-  },
-  {
-   "number": "2.5%",
-   "t": 11640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 56
-   }
-  },
-  {
-   "number": "1.2%",
-   "t": 11640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 56
-   }
-  },
-  {
-   "number": "0.5%",
-   "t": 11640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 56
-   }
-  },
-  {
-   "number": "1.45%",
-   "t": 11640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 56
-   }
-  },
-  {
-   "number": "0.25%",
-   "t": 11640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 56
-   }
-  },
-  {
-   "number": "0.5 – 1 kg",
-   "t": 11640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 56
-   }
-  },
-  {
-   "number": "2.5 – 5 kg",
-   "t": 11640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 56
-   }
-  },
-  {
-   "number": "10 kg+",
-   "t": 11640,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 56
-   }
-  },
-  {
-   "number": "14 g",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "13 g",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "7 g",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "6 g",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "10 g",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "21 g",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "96 mg",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "250 mg",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "200 mg",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "180 mg",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "1.6 mg",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "1 mg",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "15,500 IU",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "1,900 IU",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "1,500 mg",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "763 IU",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "3.9 mg",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "3,850 ug",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "14 mg",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "8 mg",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "39 mg",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "15 mg",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "5.5 mg",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "5 mg",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "27 ug",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "750 ug",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "2,000 mg",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "(PER 1KG )",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "25%",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "15%",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "3%",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "1 kg",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
    }
   },
   {
@@ -2537,54 +1753,6 @@ export default {
   },
   {
    "number": "Protein 140 g",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "14%",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "9%",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "1.5 kg/100 kg BW",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "BW 400 kg = 6 kg = 150 /day",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "1.5 kg per day",
-   "t": 11760,
-   "slide": {
-    "doc": "eq-nutrition-dr-thapana-432ede",
-    "page": 57
-   }
-  },
-  {
-   "number": "BW 400 kg = 120 /day",
    "t": 11760,
    "slide": {
     "doc": "eq-nutrition-dr-thapana-432ede",

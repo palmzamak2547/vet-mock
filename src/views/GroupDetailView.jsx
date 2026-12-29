@@ -2,11 +2,11 @@ import BackBar from '../components/BackBar.jsx';
 import Mochi from '../components/Mochi.jsx';
 import { shownName } from '../lib/public-display.js';
 import BoardPresenceNotice from '../components/BoardPresenceNotice.jsx';
-import BoardRow from '../components/BoardRow.jsx';
+import Board from '../components/Board.jsx';
 import { useState, useEffect, useRef } from 'react';
 import { getGroupMembers, getGroupLeaderboard, leaveGroup, deleteGroup } from '../lib/api.js';
 import { leaveRule } from '../lib/group-membership.js';
-import { qualifiesForLeaderboard } from '../lib/leaderboard-gate.js';
+import { qualifiesForLeaderboard, LEADERBOARD_MIN_QUESTIONS } from '../lib/leaderboard-gate.js';
 import { copyText } from '../lib/clipboard.js';
 import { confirmDialog, alertDialog } from '../lib/dialog.js';
 import { thaiError } from '../lib/errors.js';
@@ -16,7 +16,8 @@ import { usePictures } from '../components/ProfilePicture.jsx';
 import ReportPicture from '../components/ReportPicture.jsx';
 import { forgetPictureUrl, PICTURE_WORDS } from '../lib/profile-picture.js';
 import Caution from '../components/Caution.jsx';
-import { Way } from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
+import { EMPTY_ART } from '../data/art.js';
 
 // A group page is two independent requests, one per tab. (A third tab for
 // shared questions was removed: the app never had a way to share one.)
@@ -40,6 +41,7 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
   // load failure, which replaces its own section with a panel.
   const [actionError, setActionError] = useState('');
   const [leaving, setLeaving] = useState(false);
+  const [copied, setCopied] = useState(false);
   // The newest request per section. An answer to an older one (a reload
   // overtook it, or the page left this group) is dropped rather than drawn
   // over the newer answer.
@@ -98,7 +100,7 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
   const copyCode = async () => {
     const r = await copyText(group.code);
     if (r.ok) {
-      alertDialog(`คัดลอกรหัส ${group.code} แล้ว ส่งให้เพื่อนได้เลย!`);
+      setCopied(true);
     } else {
       // Surface the code so the user can long-press to copy manually
       alertDialog(`คัดลอกอัตโนมัติไม่ได้บนเบราว์เซอร์นี้ กดค้างที่รหัสนี้แล้วเลือกคัดลอก:\n\n${group.code}`);
@@ -137,11 +139,9 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
       <div className="vmx-hero">
         <Mochi state="hearts" size={44} slot="page-intro" className="vmx-hero-mochi" />
         <h1><em translate="no" style={{ whiteSpace: 'normal' }}>{group.name}</em></h1>
-        <p>
-          รหัสกลุ่ม <strong style={{ color: 'var(--clr-gold-text)', fontFamily: 'var(--vmx-mono)' }}>{group.code}</strong>
-          {', '}<button type="button" className="vmx-footer-link" onClick={copyCode} style={{ border: 0, background: 'transparent', padding: 0, color: 'inherit', font: 'inherit', textDecoration: 'underline' }}>คัดลอก</button>
-          {membersKnown && `, สมาชิก ${members.length} คน`}
-        </p>
+        <button type="button" className={`vmx-group-key${copied ? ' is-done' : ''}`} onClick={copyCode} aria-live="polite">
+          รหัสกลุ่ม <b translate="no" style={{ fontFamily: 'var(--vmx-mono)' }}>{group.code}</b> <NavIcon name={copied ? 'check' : 'copy'} size={18} /> {copied ? 'คัดลอกแล้ว' : 'คัดลอก'}
+        </button>
       </div>
 
       <div className="vmx-nav" style={{ marginBottom: 24 }}>
@@ -162,17 +162,17 @@ export default function GroupDetailView({ group, user, goBack, onEditIdentity = 
       {status === 'error' && <StatePanel kind="error" title="โหลดข้อมูลกลุ่มไม่สำเร็จ" body={failed[tab]} actionLabel="ลองอีกครั้ง" onAction={retryFailed} />}
 
       {status === 'ready' && tab === 'leaderboard' && (
-        <div>
-          <div style={{ marginBottom: 12, fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-            อันดับจากผลดีที่สุดของสมาชิกแต่ละคนที่ระบบตรวจคะแนนแล้ว (อย่างน้อย 5 ข้อ) สมาชิกที่ปิดการแสดงบนอันดับจะไม่ปรากฏ
-          </div>
-          <BoardPresenceNotice user={user} rows={leaderboard} scope="group" onEdit={onEditIdentity} />
-          {leaderboard.length === 0 ? (
-            <div className="vmx-empty">ยังไม่มีใครในกลุ่มทำข้อสอบ ลองเป็นคนแรก</div>
-          ) : (
-            leaderboard.map((r, idx) => <BoardRow key={r.id} row={r} index={idx} mine={r.user_id === user.id} />)
-          )}
-        </div>
+        <BoardPresenceNotice user={user} rows={leaderboard.length ? leaderboard : null} scope="group" onEdit={onEditIdentity} />
+      )}
+      {status === 'ready' && tab === 'leaderboard' && (
+        leaderboard.length === 0 ? (
+          <StatePanel art={EMPTY_ART.leaderboard} title="ยังไม่มีใครในกลุ่มทำข้อสอบ ลองเป็นคนแรก" />
+        ) : (
+          <>
+            <Board rows={leaderboard} me={user.id} />
+            <p className="vmx-rank-note">นับชุดที่ดีที่สุดของแต่ละคน ที่ระบบตรวจคำตอบและมีอย่างน้อย {LEADERBOARD_MIN_QUESTIONS} ข้อ คนที่ปิดการแสดงบนอันดับจะไม่อยู่ในนี้</p>
+          </>
+        )
       )}
 
       {status === 'ready' && tab === 'members' && picturesBroken && (

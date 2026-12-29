@@ -54,9 +54,9 @@ test('the slider peels the dog from the skin to the organs, and the list follows
   await page.goto('/app/atlas');
   await atlasReady(page, 45_000);
   const shown = page.locator('[data-parts-shown]');
-  await expect(shown).toHaveAttribute('data-parts-shown', '30');
+  await expect(shown).toHaveAttribute('data-parts-shown', '118');
   const stops = page.getByRole('group', { name: 'ชั้นที่อยู่บนสุด' });
-  for (const [stop, count] of [['ผิวหนัง', 32], ['กล้ามเนื้อ', 31], ['กระดูก', 30], ['อวัยวะ', 29]]) {
+  for (const [stop, count] of [['ผิวหนัง', 120], ['กล้ามเนื้อ', 119], ['กระดูก', 118], ['อวัยวะ', 29]]) {
     await stops.getByRole('button', { name: stop, exact: true }).click();
     await expect(shown).toHaveAttribute('data-parts-shown', String(count));
     await expect(stops.getByRole('button', { name: stop, exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -82,10 +82,40 @@ test('"หาให้เจอ" says what was tapped, shows the part when asked
   await expect(card.getByRole('button', { name: 'ดูเฉลย', exact: true })).toBeDisabled();
 });
 
+test('both games ask for the bones or for the organs, and show what they ask for', async ({ page }) => {
+  await page.goto('/app/atlas');
+  await atlasReady(page, 45_000);
+  const shown = page.locator('[data-parts-shown]');
+  const sets = page.getByRole('group', { name: 'ชุดที่ถาม' });
+  const set = (name) => sets.getByRole('button', { name, exact: true });
+  await page.getByRole('button', { name: 'หาให้เจอ', exact: true }).click();
+  await expect(set('กระดูก')).toHaveAttribute('aria-pressed', 'true');
+  for (const [name, count] of [['อวัยวะ', '29'], ['กระดูก', '118']]) {
+    await set(name).click();
+    await expect(set(name)).toHaveAttribute('aria-pressed', 'true');
+    await expect(shown).toHaveAttribute('data-parts-shown', count);
+    await expect(page.locator('.vmx-atlas-card').getByRole('img', { name: 'เจอแล้ว 0 จาก 10 ชิ้น' })).toBeVisible();
+    // The first view again brings back the camera, not the bones over an organ that is asked for.
+    await page.getByRole('button', { name: 'คืนมุมมองเริ่มต้น', exact: true }).click();
+    await expect(shown).toHaveAttribute('data-parts-shown', count);
+  }
+  // Going through the names shows one part alone, its name kept back until it is asked for: a bone, and then an organ.
+  await page.getByRole('button', { name: 'ทบทวนชื่อ', exact: true }).click();
+  for (const [name, answer] of [['กระดูก', 'Skull'], ['อวัยวะ', 'Esophagus']]) {
+    await set(name).click();
+    await expect(shown).toHaveAttribute('data-parts-shown', '1');
+    await expect(page.getByRole('heading', { name: 'ชิ้นนี้ชื่ออะไร?' })).toBeVisible();
+    await page.getByRole('button', { name: 'แสดงคำตอบ', exact: true }).click();
+    await expect(page.getByRole('heading', { name: answer, exact: true })).toBeVisible();
+  }
+});
+
 test('a section takes the near side away and leaves the far side to look at', async ({ page }) => {
   await page.setViewportSize({ width: 1133, height: 687 });
   await page.goto('/app/atlas');
   await atlasReady(page);
+  // The bones have their own names; the organs' come once the bones are peeled away.
+  await page.getByRole('group', { name: 'ชั้นที่อยู่บนสุด' }).getByRole('button', { name: 'อวัยวะ', exact: true }).click();
   const name = (text) => page.locator('.vmx-atlas-label').filter({ hasText: text });
   await expect(name('ไตขวา')).toBeVisible();
   await expect(name('ไตซ้าย')).toBeVisible();

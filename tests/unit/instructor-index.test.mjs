@@ -62,14 +62,14 @@ test('an opened profile is the full record, whichever row opened it', () => {
 });
 
 test('the topic screen and the palette do not import the directory', () => {
-  for (const path of ['src/views/TopicSelectView.jsx', 'src/components/CommandPalette.jsx', 'src/App.jsx', 'src/app/lazy-views.js', 'src/data/instructor-index.js', 'src/lib/instructor-lookup.js']) {
+  for (const path of ['src/views/TopicSelectView.jsx', 'src/components/CommandPalette.jsx', 'src/lib/omni-sources.js', 'src/App.jsx', 'src/app/lazy-views.js', 'src/data/instructor-index.js', 'src/lib/instructor-lookup.js']) {
     const src = read(path);
     // An import, static or dynamic; a comment may name the file.
     assert.doesNotMatch(src, /(?:from\s*|import\s*\(\s*)['"][^'"]*\/instructors(?:-directory)?\.js['"]/, `${path} imports the directory`);
     assert.doesNotMatch(src, /(?:from\s*|import\s*\(\s*)['"][^'"]*\/InstructorModal\.jsx['"]/, `${path} opens the modal without its loader`);
   }
   assert.match(read('src/views/TopicSelectView.jsx'), /import\('\.\.\/data\/instructor-index\.js'\)/);
-  assert.match(read('src/components/CommandPalette.jsx'), /from '\.\.\/data\/instructor-index\.js'/);
+  assert.match(read('src/lib/omni-sources.js'), /import\('\.\.\/data\/instructor-index\.js'\)/);
   // Vite files the directory by this substring; the index must not match it.
   assert.match(read('vite.config.js'), /id\.includes\('data\/instructors'\)\) return 'data-instructors'/);
 });

@@ -84,7 +84,7 @@ Before a larger piece of work:
 ## From a change to students
 
 1. Open the pull request as a draft. A draft runs the lints, the unit suite, the build and the before and after pictures.
-2. Run `npm run lint:data:all`, the unit suite, and the specs you changed on a phone, on WebKit and on a desktop.
+2. Run `npm run check`: lints, units, budgets and the browser specs of what you touched. For a fix also `npm run check -- --old`: its tests must fail on the old code. Look at the pages with `npm run look`.
 3. Mark it ready once. Merge by squash when `build`, `smoke`, `Annotation PostgreSQL`, `VCA` and `Research R parity` are green.
 4. A merge to `main` is the deploy. Watch that run, then read the live site once: `npm run live:check`.
 5. Red on main: fix forward or revert. Production broken: `npm run rollback`.
@@ -97,6 +97,8 @@ Never push to `main`, never `vercel --prod`, never force-push another person's b
 npm run dev             # the app on this machine
 npm run build           # production build
 npm run rules           # which rule files this change needs
+npm run check           # everything this change calls for, side by side: --list --old --specs= --within=
+npm run look            # pages as a signed-in student, several sizes on one sheet: --at= --audit --time --old
 npm run test:unit       # the unit suite
 npm run test:e2e        # Playwright, four engines
 npm run lint:all        # every lint and integrity check

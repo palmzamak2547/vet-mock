@@ -160,7 +160,7 @@ export default function PomodoroView({ goHome, backToRest = false }) {
     <div className="vmx-pomodoro">
       <BackBar onBack={goHome} label={backToRest ? 'พักใจ' : 'หน้าแรก'} />
 
-      <h1 className="vmx-focus-title">จับเวลาโฟกัส</h1>
+      <div className="vmx-hero"><h1>จับเวลา<em>โฟกัส</em></h1></div>
 
       {/* Escape banner — appears for 6 s after a failed session */}
       {escapeNotice && (
@@ -205,9 +205,9 @@ export default function PomodoroView({ goHome, backToRest = false }) {
         }}
       >
         {statsRow.map((s) => (
-          <div key={s.label} style={{ textAlign: 'center', padding: '4px 2px' }}>
-            <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', whiteSpace: 'nowrap' }}>{s.label}</div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--clr-gold-text)' }}>{s.value}</div>
+          <div key={s.label}>
+            <span>{s.label}</span>
+            <b>{s.value}</b>
           </div>
         ))}
       </div>

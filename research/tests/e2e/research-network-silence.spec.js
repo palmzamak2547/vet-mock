@@ -4,7 +4,7 @@
 // OWNER: runtime role.
 import { test, expect } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
-import { seenEntrance, recordRequests, engineWorkerUrl, packTable, runInWorker } from './research-runtime-helpers.mjs';
+import { arrived, seenEntrance, recordRequests, engineWorkerUrl, packTable, runInWorker } from './research-runtime-helpers.mjs';
 import { noFarm, SEROSURVEY_PATH } from '../unit/runtime-m1-specs.mjs';
 import { allSpecs } from '../unit/runtime-area-specs.mjs';
 
@@ -36,7 +36,9 @@ test('a whole session stays on this origin', async ({ page, context, baseURL }) 
 
   // Before the import is confirmed, a pane that reads the data sends the student back to Import
   // instead of failing (review round 1). The preview lived only in that page, so the file is dropped again.
-  await page.goto(`${projectPath}/codebook`);
+  // The page moves on by itself before it has finished loading, so the visit waits for that move alone.
+  await arrived(page);
+  await page.goto(`${projectPath}/codebook`, { waitUntil: 'commit' });
   await expect(page).toHaveURL(/\/import$/);
   await expect(page.locator('#rs-main')).not.toContainText(W_BROKEN);
   await page.locator('input[type="file"]').first().setInputFiles(fileURLToPath(SEROSURVEY_PATH));

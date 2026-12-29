@@ -24,7 +24,7 @@ const me = { id: '11111111-1111-4111-8111-111111111111', email: 'card-me@example
 const pat = '22222222-2222-4222-8222-222222222222';
 const GROUP = { id: '33333333-3333-4333-8333-333333333333', name: 'กลุ่มติวการ์ด', code: 'CARD01', created_at: '2026-11-01T00:00:00Z' };
 
-async function signedInGroup(page, context, { column, theirName = 'patcard', board = [], group = GROUP }) {
+async function signedInGroup(page, context, { column, theirName = 'patcard', board = [], group = GROUP, open = true }) {
   const asked = [];
   await context.routeWebSocket('**/*', (socket) => socket.close());
   await page.route('**://*.supabase.co/**', async (route) => {
@@ -66,10 +66,25 @@ async function signedInGroup(page, context, { column, theirName = 'patcard', boa
   await page.goto('/app/groups');
   await expect(page.locator('#main, .vmx-gate').first()).toBeVisible();
   await expect.poll(() => asked.length, { message: 'the bundle asks the database', timeout: 10_000 }).toBeGreaterThan(0);
+  if (!open) return asked;
   await page.getByText(group.name).first().click();
   if (!board.length) await page.getByRole('button', { name: /สมาชิก|members?/i }).click();
   return asked;
 }
+
+test('a group in the list is one row, and the whole row opens it', async ({ page, context }) => {
+  // Each row was a card that opened the group with a button in it that did the same: two stops for one thing.
+  await signedInGroup(page, context, { column: true, open: false });
+  const row = page.locator('#main li, #main .vmx-dash-card').filter({ hasText: GROUP.name });
+  await expect(row).toHaveCount(1);
+  const door = row.getByRole('button');
+  await expect(door).toHaveCount(1);
+  const [a, b] = [await row.boundingBox(), await door.boundingBox()];
+  expect(b.width, 'as wide as its row').toBeGreaterThanOrEqual(a.width - 2);
+  expect(b.height).toBeGreaterThanOrEqual(44);
+  await door.click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(GROUP.name);
+});
 
 for (const column of [false, true]) {
   test(`a classmate's card in a group, ${column ? 'after' : 'before'} the card column exists`, async ({ page, context }) => {
@@ -98,7 +113,7 @@ test('the longest name leaves the score in its place on a group board', async ({
   const name = 'W'.repeat(24);
   const row = { id: 'r1', user_id: pat, mode: 'exam', subject: 'a-subject-that-left', total: 40, correct: 36, pct: 90, year: 5, created_at: GROUP.created_at, username: name, avatar_emoji: '🐱', profiles: { username: name, avatar_emoji: '🐱' } };
   await signedInGroup(page, context, { column: true, theirName: name, board: [row] });
-  const card = page.locator('.vmx-board-row');
+  const card = page.locator('.vmx-rank-row');
   await expect(card).toBeVisible({ timeout: 30_000 });
   await expect(card.getByText('สอบ', { exact: true })).toBeVisible(); // no comma waiting for a subject that is not there
   const box = await card.boundingBox();

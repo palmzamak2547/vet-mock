@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { sharedFonts } from './build/shared-fonts.mjs';
 import { researchServiceWorker } from './build/sw-plugin.mjs';
 import { bootGuard } from '../src/lib/family/boot-guard-plugin.mjs';
+import { hoverGate } from '../src/lib/family/hover-gate-plugin.mjs';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const repoSrc = here('../src');
@@ -32,6 +33,7 @@ export default defineConfig({
     },
   },
   worker: { format: 'es' },
+  css: { postcss: { plugins: [hoverGate()] } },
   build: {
     target: 'es2020',
     outDir: 'dist',

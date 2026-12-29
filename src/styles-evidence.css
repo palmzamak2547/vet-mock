@@ -132,24 +132,40 @@
   outline-offset: 3px;
 }
 
-/* The whole page in the lightbox, as wide as the screen or as tall as it allows
-   (the width is set inline from the page's shape; vh first for browsers without dvh). */
-.vmx-evi-scroll {
-  flex: 0 1 auto;
-  min-width: 0;
-  width: 100%;
-  max-height: calc(100vh - 120px);
-  max-height: calc(100dvh - 120px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  overflow: auto;
-  overscroll-behavior: contain;
-  border-radius: var(--r-sm);
-  cursor: default;
-}
-.vmx-evi-full { position: relative; }
-.vmx-evi-full .vmx-evi-page { position: relative; }
-
 /* In the review list the block sits under the reason, outside the verdict card. */
 .vmx-review-item .vmx-evi { margin-top: var(--space-3); }
+
+/* The real picture that belongs to the answer (AnswerPicture.jsx): the height is there before the picture is. */
+.vmx-ansp {
+  display: grid;
+  grid-template-columns: clamp(88px, 30%, 128px) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  /* Two lines of the name and one of the English: a longer name is whole on the picture's own screen. */
+  height: calc(3 * var(--text-md) + 1.5 * var(--text-sm) + 2 * var(--space-2) + 2px);
+  min-height: 88px;
+  margin-top: var(--space-3);
+  padding: 0 var(--space-3) 0 0;
+  overflow: hidden;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--r-md);
+  background: var(--clr-surface);
+  color: var(--clr-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.vmx-ansp.is-small { flex: none; grid-template-columns: 72px; width: 74px; height: 58px; min-height: 0; margin: 0; padding: 0; }
+.is-small .vmx-ansp-n { left: 3px; bottom: 3px; padding: 1px 5px; }
+.vmx-ansp-img { position: relative; align-self: stretch; background: var(--clr-surface-2); }
+.vmx-ansp-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vmx-ansp-words { display: grid; min-width: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--clr-ink-soft); overflow-wrap: anywhere; }
+.vmx-ansp-words > * { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
+.vmx-ansp-words > :first-child { -webkit-line-clamp: 2; }
+.vmx-ansp-words b { color: var(--clr-ink); font-size: var(--text-md); font-weight: 650; }
+.vmx-ansp-n { position: absolute; left: 6px; bottom: 6px; display: inline-flex; gap: 5px; align-items: center; padding: 2px 7px; border-radius: var(--r-pill); background: var(--clr-surface); color: var(--clr-ink); font-size: var(--text-sm); line-height: 1.4; }
 
 /* A browser that cannot shape a box by a ratio (iOS 14 and older) would draw
    the frame with no height: it keeps the citation line and shows no image. */

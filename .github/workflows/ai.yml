@@ -11,6 +11,7 @@
 #                  spine, no lost animal, no mesh overflow), and the SSE
 #                  stream reader against split chunks and cut streams
 #   npm run build  the production bundle
+#   npm run e2e    the built site in a browser (ai/tests/e2e), no model behind it
 # ============================================================
 name: AI
 
@@ -55,12 +56,13 @@ jobs:
           fetch-depth: 2
       - uses: actions/checkout@v7
         if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
         with:
           fetch-depth: 2
       - id: diff
         run: |
           if [ "${{ github.event_name }}" != pull_request ]; then relevant=true
-          elif git diff --quiet HEAD^1 HEAD -- ai src/lib/family src/lib/stored-json.js public/vetmock-logo.svg 'public/favicon*' public/icon-512.png public/art/mochi-subjects/aquatic.webp .github/workflows/ai.yml; then relevant=false
+          elif git diff --quiet HEAD^1 HEAD -- ai src/lib/family src/lib/stored-json.js public/vetmock-logo.svg 'public/favicon*' public/icon-512.png public/art/mochi-subjects/aquatic.webp tests/e2e/lib/ai-site.js tests/e2e/lib/cut-off.js tests/e2e/lib/student.js scripts/ci-browser.sh .github/workflows/ai.yml; then relevant=false
           else relevant=true; fi
           echo "relevant=$relevant" | tee -a "$GITHUB_OUTPUT"
 
@@ -81,6 +83,7 @@ jobs:
         continue-on-error: true
       - uses: actions/checkout@v7
         if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
 
       - uses: actions/setup-node@v7
         with:
@@ -105,11 +108,61 @@ jobs:
           ls -lh dist/assets/ | awk 'NR>1 {print $5, $9}' | sort -rh | head -12 >> $GITHUB_STEP_SUMMARY || true
           echo '```' >> $GITHUB_STEP_SUMMARY
 
-  # Passes when the job above passed, or was skipped because this pull request
+  # The site's own browser suite: the built site, with every request answered by the test.
+  browsers:
+    name: AI in a browser (${{ matrix.project }})
+    needs: changes
+    if: needs.changes.outputs.relevant == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: desktop, browser: chromium }
+          - { project: mobile, browser: chromium }
+          - { project: iphone, browser: webkit }
+    defaults:
+      run:
+        working-directory: ai
+    steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
+      - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: ai/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - id: browser
+        run: echo "key=$ImageVersion-$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/vmx-debs
+          key: ${{ runner.os }}-browser-${{ matrix.browser }}-${{ steps.browser.outputs.key }}
+      - name: Install the browser
+        run: bash ../scripts/ci-browser.sh ${{ matrix.browser }}
+
+      - name: The site on a desk, on a phone and on an iPhone's engine
+        run: npx playwright test --project=${{ matrix.project }} --fail-on-flaky-tests
+
+  # Passes when the jobs above passed, or were skipped because this pull request
   # does not touch the AI app.
   ai:
     name: AI
-    needs: [changes, build]
+    needs: [changes, build, browsers]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 3

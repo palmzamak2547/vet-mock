@@ -2,11 +2,13 @@ import Mochi from '../components/Mochi.jsx';
 import { displayStem } from '../lib/match-stem.js';
 import '../styles-review.css';
 import DecideLines from '../components/DecideLines.jsx';
+import { DueWeek, hasWeek, PackToday } from '../components/ReviewPack.jsx';
 import { MotionEnter, MotionButton } from '../components/MotionFeedback.jsx';
-import { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react';
+import { useState, useMemo, useRef, useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import { createQuestionTiming, createReviewEvent, newStudySessionId } from '../lib/study-events.js';
 import { alertDialog } from '../lib/dialog.js';
 import { QB, SUBJECTS, loadQB, loadQBForYear, isQBYearLoaded, isQBFullyLoaded } from '../data/questions.js';
+import { loadOutline, onOutline, outlineOf } from '../lib/bank-outline.js';
 import { yearForSubject } from '../data/curriculum.js';
 import { initCard } from '../hooks/sm2.js';
 import {
@@ -15,6 +17,7 @@ import {
   SCHEDULER_CHOICES, SCHEDULER_LABELS,
 } from '../lib/sr-scheduler.js';
 import { isFlashcardCompatible, reviewQuestionsInContext } from '../hooks/sr-filter.js';
+import { dueWeek, isMetCard } from '../lib/review-week.js';
 import { EXAM_SCOPE_LABEL, scopeForPhase } from '../lib/exam-scope.js';
 import { fmtDate } from '../hooks/utils.js';
 import { safeImageUrl } from '../lib/safe-url.js';
@@ -22,6 +25,7 @@ import { useLocalStorage } from '../hooks/useStorage.js';
 import { RichText, stripRichText } from '../lib/richtext.jsx';
 import RichBlocks, { StemText } from '../components/RichBlocks.jsx';
 import WikiLinkForQuestion from '../components/WikiLinkForQuestion.jsx';
+import EvidenceSlot, { useEvidenceWarmup } from '../components/EvidenceSlot.jsx';
 import ZoomableImage from '../components/ZoomableImage.jsx';
 import CaseSlot from '../components/case/CaseSlot.jsx';
 import FlagChip from '../components/FlagChip.jsx';
@@ -78,21 +82,12 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   // in SummaryModal). They live in localStorage and don't trigger
   // React updates by themselves — we read on mount and let the
   // session refresh on the next planning step.
-  const readQuestions = () => [
-      ...QB.filter(isQuestionDeliverable),
+  const readQuestions = (bank = QB) => [
+      ...bank.filter(isQuestionDeliverable),
       ...customQuestions,
       ...loadUserFlashcards(),       // 'flashcard' + 'cloze' (mixed)
       ...loadOcclusionCards(),       // 'image-occlusion' (one per mask)
     ];
-  const allQuestions = useMemo(
-    readQuestions,
-    // qbReady matters: QB is lazy-loaded and mutated IN PLACE, so without it
-    // this memo keeps the empty snapshot for the whole mount and the view
-    // reports "ไม่มีใบที่ต้องทบทวน" for a user who does have cards due.
-    // qbRevision too: App bumps it each time more banks merge in (a year
-    // switched on Home, every year for 'ทุกปี'), which qbReady never does.
-    [customQuestions, qbReady, qbRevision, QB.length],
-  );
 
   // Persist last-used preferences
   const [savedSize, setSavedSize] = useLocalStorage('vmx-sr-session-size', 25);
@@ -182,7 +177,26 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   // into a Y4 review session. User can toggle OFF when they want
   // cross-year ("ทุกปี").
   const [yearScope, setYearScope] = useLocalStorage('vmx-sr-year-scope', 'current');
-  // 'ทุกปี' needs every year's banks, and a cold visit has loaded only the
+  // What this step counts is the bank's outline (lib/bank-outline.js), so it never waits for the questions; the round
+  // itself is dealt from the banks (startSession). Every year's for ทุกปี and for a course of another year.
+  const planYear = yearScope === 'all' || reviewYear !== selectedYear ? 'all' : selectedYear;
+  const outline = useSyncExternalStore(onOutline, () => outlineOf(planYear), () => null);
+  const [outlineLost, setOutlineLost] = useState(false);
+  useEffect(() => {
+    let here = true;
+    loadOutline(planYear).then(() => here && setOutlineLost(false), () => here && setOutlineLost(true));
+    return () => { here = false; };
+  }, [planYear]);
+  const allQuestions = useMemo(
+    () => readQuestions(outline || QB),
+    // When the banks stand in for the outline: QB is mutated IN PLACE, so
+    // without qbReady this memo keeps the empty snapshot and the view reports
+    // "ไม่มีใบที่ต้องทบทวน" for a user who does have cards due. qbRevision too:
+    // App bumps it each time more banks merge in, which qbReady never does.
+    [customQuestions, outline, outline ? '' : `${qbReady} ${qbRevision} ${QB.length}`],
+  );
+
+  // Without the outline, 'ทุกปี' needs every year's banks, and a cold visit has loaded only the
   // selected year's: the chip used to lift the year filter over what happened
   // to be loaded and say nothing. Load the rest here, whether the chip was
   // just tapped or remembered from last time. A running session is never
@@ -190,13 +204,13 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   const [allYearsLoad, setAllYearsLoad] = useState('idle'); // 'idle' | 'loading' | 'failed'
   const [allYearsTry, setAllYearsTry] = useState(0);
   useEffect(() => {
-    if (yearScope !== 'all' || !loadAllYears || isQBFullyLoaded()) return;
+    if (yearScope !== 'all' || outline || !outlineLost || !loadAllYears || isQBFullyLoaded()) return;
     setAllYearsLoad('loading');
     loadAllYears().then(
       () => setAllYearsLoad('idle'),
       () => setAllYearsLoad('failed'),
     );
-  }, [yearScope, loadAllYears, allYearsTry]);
+  }, [yearScope, outline, outlineLost, loadAllYears, allYearsTry]);
 
   const reviewPool = (questions) => {
     const inSubject = reviewQuestionsInContext(questions, {
@@ -222,8 +236,8 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
       // it as due for exactly that reason, so counting it as new here made
       // Home say "ทบทวน 1" while this screen said 0 due and 1 new — the same
       // card, described two ways, one screen apart.
-      dueReviewedCount: due.filter((c) => c.totalReviews > 0 || c.autoPromoted).length,
-      newCount: due.filter((c) => c.totalReviews === 0 && !c.autoPromoted).length,
+      dueReviewedCount: due.filter(isMetCard).length,
+      newCount: due.filter((c) => !isMetCard(c)).length,
       excludedCount: inSubject.length - eligible.length,
       eligibleCount: eligible.length,
     };
@@ -245,7 +259,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     inSubject.filter(isFlashcardCompatible).forEach((q) => { if (!eligible.has(q.id)) eligible.set(q.id, q); });
     const filtered = {};
     for (const [id, q] of eligible) { const card = srCardFor(srCards, q); if (card) filtered[id] = card; }
-    return getCardStats(filtered, scheduler);
+    return { ...getCardStats(filtered, scheduler), week: dueWeek(Object.values(filtered), scheduler) };
   }, [srCards, allQuestions, subjectFilter, yearScope, selectedYear, selectedPhase, phaseScope, scheduler]);
 
   // Subjects that actually have at least one card in the bank
@@ -313,6 +327,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   const roundQs = useMemo(() => (sessionCards || []).map((c) => c.question).filter(Boolean), [sessionCards]);
   const { english, show, settled, lost, hold } = useQuestionLanguage(roundQs, currentIdx);
   const currentQ = bankQ && show(bankQ);
+  useEvidenceWarmup(bankQ?.subject);
   const thaiNote = english && settled ? thaiNoteFor(currentQ, lost).card : null;
   const sessionActive = Boolean(currentQ);
   useLayoutEffect(() => {
@@ -347,7 +362,9 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
   // ─── Planning step (before session starts) ──────────────────────
   if (!sessionCards) {
     const dueCount = duePool.length;
-    const scopeReady = yearScope === 'all' ? isQBFullyLoaded() : isQBYearLoaded(reviewYear);
+    const scopeReady = Boolean(outline) || (yearScope === 'all' ? isQBFullyLoaded() : isQBYearLoaded(reviewYear));
+    // After a bank failed to come: the cards a round can be dealt from now.
+    const dealable = bankError ? reviewPool(readQuestions()).duePool.length : 0;
     // What today's session is, in one line, and why (decide.js, sr.setup).
     // The rows as they are on screen now, not as storage has them: useLocalStorage
     // writes in an effect, a render after the tap, and the line must not lag.
@@ -356,7 +373,9 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
         : k === SR_KEYS.yearScope ? yearScope : k === SR_KEYS.phaseScope ? phaseScope : null),
       set() {}, remove() {},
     };
-    const counting = !scopeReady || (yearScope === 'all' && allYearsLoad === 'loading');
+    const counting = !scopeReady || (!outline && yearScope === 'all' && allYearsLoad === 'loading');
+    // Every card of the student stands in for the scope until it is counted: only whether a week is drawn is taken from it.
+    const week = counting ? dueWeek(Object.values(srCards || {}), scheduler) : stats.week;
     // While counting, the line is drawn hidden with the words the count most
     // likely brings, so the block already has their height (DecideLines): a
     // card due, and the bank's unseen cards, which are new and number in the
@@ -367,14 +386,12 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     const decision = decide(SR_SETUP, signals, rowsIO);
     const lineDue = counting ? lineReviewed + lineNew : dueCount;
     const todayCount = sessionSize === 'all' ? lineDue : Math.min(sessionSize, lineDue);
-    // What the session holds, so 25 unseen cards are never announced as 25 due.
-    const split = [
-      lineReviewed > 0 ? `ค้างทบทวน ${lineReviewed.toLocaleString()}` : null,
-      lineNew > 0 ? `ใหม่ ${lineNew.toLocaleString()}` : null,
-    ].filter(Boolean).join(', ');
+    // What this round holds, so 25 unseen cards are never announced as 25 due. The queue is in the order the cards
+    // came due. Until 5.387.0 the line gave the whole bank in the round's brackets: "25 ใบ (ค้างทบทวน 1, ใหม่ 4,617)".
+    const packDue = counting ? Math.min(lineReviewed, todayCount) : duePool.slice(0, todayCount).filter(isMetCard).length;
     const subjectName = subjectFilter === 'all' ? 'ทุกวิชา' : (SUBJECTS.find((x) => x.id === subjectFilter)?.name || 'วิชาที่เลือกไว้');
     const sessionLine = [
-      `${todayCount.toLocaleString()} ใบ${split ? ` (${split})` : ''}`,
+      `${todayCount.toLocaleString()} ใบ`,
       subjectFilter === 'all' ? (yearScope === 'all' ? 'ทุกปี' : `ปี ${selectedYear}`) : null,
       subjectName,
       selectedPaper ? (phaseScope === 'all' ? 'ทุกช่วงสอบ' : EXAM_SCOPE_LABEL[selectedPaper]) : null,
@@ -404,7 +421,6 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     ) : null;
     const startRow = (
       <div className="vmx-btn-row">
-        <button className="vmx-btn vmx-btn-ghost" onClick={goHome}><Way to="back" /> กลับ</button>
         <button
           ref={startButtonRef}
           className="vmx-btn vmx-btn-primary"
@@ -422,13 +438,15 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
           <h1>ทบทวน<em>ตามรอบ</em></h1>
         </div>
 
+        <div className={`vmx-srs-start${hasWeek(week) ? ' has-week' : ''}`}>
         <section className="vmx-decide" aria-label="รอบทบทวนวันนี้">
           {/* Nothing is claimed before the bank that holds the cards is in: a
               cold visit counted 0 and said nothing was due. */}
           {counting ? <DecideLines id="vmx-srs-summary" pending="กำลังนับใบที่ถึงรอบ…" what={decidedLine} why={whyLine} />
             : dueCount === 0 ? <DecideLines id="vmx-srs-summary" what="วันนี้ไม่มีใบถึงรอบ" />
               : <DecideLines id="vmx-srs-summary" what={decidedLine} why={whyLine} />}
-          {yearScope === 'all' && allYearsLoad === 'failed' && (
+          <PackToday key={counting ? 'counting' : todayCount} due={packDue} fresh={todayCount - packDue} hidden={counting} />
+          {!outline && yearScope === 'all' && allYearsLoad === 'failed' && (
             <div className="vmx-config-availability" role="status">
               ยังโหลดทุกปีไม่ครบ ตอนนี้มีเฉพาะปีที่โหลดแล้ว{' '}
               <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => setAllYearsTry((n) => n + 1)}>
@@ -439,9 +457,9 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
           {bankError && (
             <div className="vmx-config-availability" role="alert">
               ยังโหลดคลังข้อสอบไม่ครบ ตรวจการเชื่อมต่อแล้วลองโหลดอีกครั้ง
-              {dueCount > 0 && (
+              {dealable > 0 && (
                 <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => startSession(true)} disabled={starting}>
-                  ทบทวนเฉพาะการ์ดที่โหลดแล้ว ({dueCount} ใบ)
+                  ทบทวนเฉพาะการ์ดที่โหลดแล้ว ({dealable} ใบ)
                 </button>
               )}
             </div>
@@ -607,35 +625,14 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
             </div>
           </div>
 
-          {/* Status — separate "Due" (reviewed before, time to revisit)
-              from "New" (unseen). Fresh user sees Due 0 + New 1842
-              instead of misleading "Due 1842". Both feed the session. */}
-          <div className="vmx-srs-status">
-            <div className="vmx-srs-status-group">
-              <div>
-                <div className="vmx-srs-status-label">Due ทบทวน</div>
-                <div className={`vmx-srs-status-num${dueReviewedCount > 100 ? ' is-over' : ''}`}>
-                  {dueReviewedCount}
-                  <span className="vmx-srs-status-unit">ใบ</span>
-                </div>
-              </div>
-              {newCount > 0 && (
-                <div>
-                  <div className="vmx-srs-status-label">ใหม่</div>
-                  <div className="vmx-srs-status-num is-new">
-                    {newCount}
-                    <span className="vmx-srs-status-unit">ใบ</span>
-                  </div>
-                </div>
-              )}
-            </div>
-            <div className="vmx-srs-status-today">
-              <div className="vmx-srs-status-label">จะทำวันนี้</div>
-              <div className="vmx-srs-status-num is-today">
-                {sessionSize === 'all' ? dueCount : Math.min(sessionSize, dueCount)}
-              </div>
-            </div>
-          </div>
+          {/* What the choices above leave to draw from. The round itself and the days to come are drawn on the page. */}
+          <dl className="vmx-srs-pool">
+            {[
+              ['due', 'ค้างทบทวน', dueReviewedCount], ['new', 'ใหม่', newCount], ['known', 'จำได้แล้ว', stats.mastered],
+            ].map(([kind, name, n]) => (
+              <div key={kind} data-kind={kind}><dt>{name}</dt><dd>{n.toLocaleString()}<small>ใบ</small></dd></div>
+            ))}
+          </dl>
 
           {dueReviewedCount > 100 && sessionSize !== 'all' && (
             <div className="vmx-srs-note is-gold">
@@ -656,28 +653,13 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
 
           {excludedCount > 0 && (
             <div style={{ marginTop: 10, fontSize: 14, color: 'var(--clr-ink-soft)', fontStyle: 'italic', lineHeight: 1.5 }}>
-              ในรอบทบทวนมี <strong>{eligibleCount}</strong> ข้อ ไม่รวม <strong>{excludedCount}</strong> ข้อที่ทบทวนแบบการ์ดไม่ได้ คือข้อที่ต้องเห็นตัวเลือกก่อนถึงจะตอบได้ (ข้อ "ข้อใดถูก" และข้อจับคู่) และข้อเขียน
+              ในรอบทบทวนมี <strong>{eligibleCount.toLocaleString()}</strong> ข้อ ไม่รวม <strong>{excludedCount.toLocaleString()}</strong> ข้อที่ทบทวนแบบการ์ดไม่ได้ คือข้อที่ต้องเห็นตัวเลือกก่อนถึงจะตอบได้ (ข้อ "ข้อใดถูก" และข้อจับคู่) และข้อเขียน
             </div>
           )}
-
-
-          {/* Mini stats */}
-          <div className="vmx-stat-grid vmx-srs-stats">
-            <div className="vmx-stat-card">
-              <div className="vmx-stat-num">{stats.total}</div>
-              <div className="vmx-stat-lbl">การ์ดทั้งหมด</div>
-            </div>
-            <div className="vmx-stat-card">
-              <div className="vmx-stat-num">{stats.mastered}</div>
-              <div className="vmx-stat-lbl">จำได้แล้ว</div>
-            </div>
-            <div className="vmx-stat-card">
-              <div className="vmx-stat-num">{stats.dueTomorrow}</div>
-              <div className="vmx-stat-lbl">ถึงรอบพรุ่งนี้</div>
-            </div>
-          </div>
         </div>
 
+        </div>
+        <DueWeek days={week} waiting={counting} />
         </div>
       </>
     );
@@ -847,6 +829,39 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
     </>
   );
 
+  // Under every kind of card alike: a covered picture and a gapped sentence had four bare buttons in a row, without
+  // the days each grade means, and no way out of the round.
+  // Every sublabel is computed by the scheduler itself. They used to be
+  // written by hand and had drifted: Again promised "< 1 min" while
+  // hiding the card for a full day, Easy multiplied by a hardcoded 2.5
+  // instead of the card's own ease, and Good showed a range.
+  const grades = (
+    <div className="vmx-sr-grade">
+      <button className="vmx-sr-btn again" onClick={() => handleGrade(0)}>
+        <div className="label">Again</div>
+        <div className="sub">{relearnLeft > 0 ? 'ท้ายรอบนี้' : `${intervalPreviews[0]} วัน`}</div>
+      </button>
+      <button className="vmx-sr-btn hard" onClick={() => handleGrade(1)}>
+        <div className="label">Hard</div>
+        <div className="sub">{intervalPreviews[1]} วัน</div>
+      </button>
+      <button className="vmx-sr-btn good" onClick={() => handleGrade(2)}>
+        <div className="label">Good</div>
+        <div className="sub">{intervalPreviews[2]} วัน</div>
+      </button>
+      <button className="vmx-sr-btn easy" onClick={() => handleGrade(3)}>
+        <div className="label">Easy</div>
+        <div className="sub">{intervalPreviews[3]} วัน</div>
+      </button>
+    </div>
+  );
+  const wayOut = (
+    <div className="vmx-btn-row" style={{ marginTop: 16 }}>
+      <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => setSessionCards(null)}><Way to="back" /> เปลี่ยนการตั้งค่า</button>
+      <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goHome}>หยุดและออก</button>
+    </div>
+  );
+
   // Wave-4 dispatch: Image Occlusion + Cloze cards have rich
   // front/back renderings that don't fit the linear "stem + answer
   // text" layout below. Hand them off to their own components which
@@ -859,14 +874,8 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
         {partialNotice}
         {cardHead}
         <ImageOcclusionCard q={currentQ} showAnswer={showAnswer} onReveal={() => setShowAnswer(true)} />
-        {showAnswer && (
-          <div className="vmx-grade-row">
-            <button className="vmx-btn vmx-btn-rose" onClick={() => handleGrade(0)}>0, Again</button>
-            <button className="vmx-btn vmx-btn-gold" onClick={() => handleGrade(1)}>1, Hard</button>
-            <button className="vmx-btn vmx-btn-sage" onClick={() => handleGrade(2)}>2, Good</button>
-            <button className="vmx-btn vmx-btn-primary" onClick={() => handleGrade(3)}>3, Easy</button>
-          </div>
-        )}
+        {showAnswer && grades}
+        {wayOut}
       </>
     );
   }
@@ -877,14 +886,8 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
         {partialNotice}
         {cardHead}
         <ClozeCard q={currentQ} showAnswer={showAnswer} onReveal={() => setShowAnswer(true)} />
-        {showAnswer && (
-          <div className="vmx-grade-row">
-            <button className="vmx-btn vmx-btn-rose" onClick={() => handleGrade(0)}>0, Again</button>
-            <button className="vmx-btn vmx-btn-gold" onClick={() => handleGrade(1)}>1, Hard</button>
-            <button className="vmx-btn vmx-btn-sage" onClick={() => handleGrade(2)}>2, Good</button>
-            <button className="vmx-btn vmx-btn-primary" onClick={() => handleGrade(3)}>3, Easy</button>
-          </div>
-        )}
+        {showAnswer && grades}
+        {wayOut}
       </>
     );
   }
@@ -909,8 +912,14 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
               <CaseSlot text={currentQ.passage} title={currentQ.passage_title} subject={currentQ.subject} ownerId={ownerId} ask={currentQ.q || ''} questionKey={`${currentQ.subject}:${currentQ.id}`} />
             </div>
           )}
+          <div className="vmx-read-row">
+            <div ref={frontRef} className={`vmx-read-grow${voice.readingId === `${readPrefix}q` ? ' is-reading' : ''}`}>
+              <StemText text={frontStem(currentQ)} ask={(content) => <div style={{ fontSize: 18 }}>{content}</div>} />
+            </div>
+            <ListenButton what="q" on={voice.readingId === `${readPrefix}q`} onClick={() => voice.speak(srJob(currentQ, 'q'))} onPointerDown={voice.preload} />
+          </div>
           {/* The figure as the practice card shows it (Question.jsx): one figure
-              from image or imagePath, above the stem, with the question's own
+              from image or imagePath, under the stem, with the question's own
               alt, its caption and its credit. The card used to announce
               "Question 822 image, com3/…" for one field and a stock phrase for
               the other, and showed neither caption nor credit. */}
@@ -926,12 +935,6 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
               maxHeight="var(--vmx-sr-figure-max, 320px)"
             />
           )}
-          <div className="vmx-read-row">
-            <div ref={frontRef} className={`vmx-read-grow${voice.readingId === `${readPrefix}q` ? ' is-reading' : ''}`}>
-              <StemText text={frontStem(currentQ)} ask={(content) => <div style={{ fontSize: 18 }}>{content}</div>} />
-            </div>
-            <ListenButton what="q" on={voice.readingId === `${readPrefix}q`} onClick={() => voice.speak(srJob(currentQ, 'q'))} onPointerDown={voice.preload} />
-          </div>
           {voice.note && <p className="vmx-tts-note" role="status">{voice.note.text}</p>}
         </div>
         {showAnswer && (
@@ -946,7 +949,7 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
             <FlagChip key={`flag:${currentQ.subject}:${currentQ.id}`} flag={currentQ.flag} revealed />
             {currentQ.explain && (
               <div className="vmx-read-row">
-                <div ref={backTextRef} className={`vmx-read-grow vmx-sr-explain${voice.readingId === `${readPrefix}explain` ? ' is-reading' : ''}`}><RichBlocks text={currentQ.explain} /></div>
+                <div ref={backTextRef} className={`vmx-read-grow vmx-sr-explain${voice.readingId === `${readPrefix}explain` ? ' is-reading' : ''}`}><RichBlocks text={currentQ.explain} why /></div>
                 <ListenButton what="explain" on={voice.readingId === `${readPrefix}explain`} onClick={() => voice.speak(srJob(currentQ, 'explain'))} onPointerDown={voice.preload} />
               </div>
             )}
@@ -960,6 +963,8 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
                 maxHeight={420}
               />
             )}
+            {/* The slide the answer rests on and the real picture of what it names, as in practice. */}
+            <EvidenceSlot key={bankQ.id} q={currentQ} />
             {/* The moment a card is revealed is the moment to offer the
                 checked summary — same judged mapping ReviewView uses, so
                 past-paper cards resolve to a real article too. Shown for
@@ -977,35 +982,11 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
           </MotionButton>
         </div>
       ) : (
-        // Every sublabel is computed by the scheduler itself. They used to be
-        // written by hand and had drifted: Again promised "< 1 min" while
-        // hiding the card for a full day, Easy multiplied by a hardcoded 2.5
-        // instead of the card's own ease, and Good showed a range.
-        <div className="vmx-sr-grade">
-          <button className="vmx-sr-btn again" onClick={() => handleGrade(0)}>
-            <div className="label">Again</div>
-            <div className="sub">{relearnLeft > 0 ? 'ท้ายรอบนี้' : `${intervalPreviews[0]} วัน`}</div>
-          </button>
-          <button className="vmx-sr-btn hard" onClick={() => handleGrade(1)}>
-            <div className="label">Hard</div>
-            <div className="sub">{intervalPreviews[1]} วัน</div>
-          </button>
-          <button className="vmx-sr-btn good" onClick={() => handleGrade(2)}>
-            <div className="label">Good</div>
-            <div className="sub">{intervalPreviews[2]} วัน</div>
-          </button>
-          <button className="vmx-sr-btn easy" onClick={() => handleGrade(3)}>
-            <div className="label">Easy</div>
-            <div className="sub">{intervalPreviews[3]} วัน</div>
-          </button>
-        </div>
+        grades
       )}
 
       {voice.bar}
-      <div className="vmx-btn-row" style={{ marginTop: 16 }}>
-        <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => setSessionCards(null)}><Way to="back" /> เปลี่ยนการตั้งค่า</button>
-        <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goHome}>หยุดและออก</button>
-      </div>
+      {wayOut}
     </>
   );
 }

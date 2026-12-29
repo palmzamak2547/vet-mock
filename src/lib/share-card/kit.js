@@ -54,6 +54,7 @@ const THAI = /[฀-๿]/u;
  */
 export function paintsSerifWeight() {
   const c = document.createElement('canvas');
+  c.lang = 'th';
   c.width = 320;
   c.height = 64;
   const x = c.getContext('2d', { willReadFrequently: true });

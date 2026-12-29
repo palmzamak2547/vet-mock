@@ -131,13 +131,15 @@ test('the wordmark never wraps, and steps aside for VCA where it cannot fit', as
   expect(shown[460], 'room at 460 px: the name stays').toBe(true);
 });
 
+const pausedSet = () => {
+  const items = Array.from({ length: 200 }, (_, i) => ({ key: `x:${i}`, domain: 'swine', order: [0, 1, 2, 3], answer: 0 }));
+  localStorage.setItem('vca:session:v1', JSON.stringify({ v: 1, id: 'zz-test', mode: 'mock', createdAt: Date.now(), items, answers: {}, flags: [], cursor: 99, limitSec: 10800, deadline: Date.now() + 10_800_000, status: 'active', meta: {} }));
+};
+
 // The counter stacks below ทำต่อ on phones. The mark gives up the name, then VCA, as needed.
 test('a paused set\'s wider pill never meets the mark: first the name goes, then VCA', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone widths');
-  await page.addInitScript(() => {
-    const items = Array.from({ length: 200 }, (_, i) => ({ key: `x:${i}`, domain: 'swine', order: [0, 1, 2, 3], answer: 0 }));
-    localStorage.setItem('vca:session:v1', JSON.stringify({ v: 1, id: 'zz-test', mode: 'mock', createdAt: Date.now(), items, answers: {}, flags: [], cursor: 99, limitSec: 10800, deadline: Date.now() + 10_800_000, status: 'active', meta: {} }));
-  });
+  await page.addInitScript(pausedSet);
   await page.goto('/about');
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator('.topbar-act .btn-ink')).toContainText('ทำต่อ 100/200');
@@ -158,4 +160,21 @@ test('a paused set\'s wider pill never meets the mark: first the name goes, then
   expect(seen[320], 'at 320 px only the mark fits').toMatchObject({ named: false, sub: false });
   expect(seen[360], 'at 360 px the mark keeps VCA').toMatchObject({ named: false, sub: true });
   expect(seen[480], 'at 480 px the whole lockup fits').toMatchObject({ named: true, sub: true });
+});
+
+// Between a phone and a desk the sections stand in the bar as well. Centred whatever stood beside them, they lay
+// over the menu button on an iPad held upright once a paused set had widened the actions.
+test('the sections never lie on the mark or on the actions, with a paused set', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a phone has the sections in its tab bar');
+  await page.addInitScript(pausedSet);
+  await page.goto('/about');
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('.topbar-act .btn-ink')).toContainText('ทำต่อ 100/200');
+  for (const width of [761, 768, 820, 834, 961, 1024, 1081, 1133, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect.poll(() => page.evaluate(() => {
+      const [mark, sections, act] = ['.brand', '.topnav', '.topbar-act'].map((name) => document.querySelector(name).getBoundingClientRect());
+      return Math.min(sections.left - mark.right, act.left - sections.right, innerWidth - act.right);
+    }), `${width} px`).toBeGreaterThanOrEqual(8);
+  }
 });

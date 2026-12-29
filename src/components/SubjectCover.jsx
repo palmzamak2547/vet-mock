@@ -8,6 +8,9 @@ import { COVER_SIZES, coverSrcSet } from '../lib/subject-cover-src.js';
 // plate keeps its height and paper colour, so the art is asked for only once
 // its card comes within about a screen of view.
 const NEAR = '600px 0px';
+// With three or more covers in a row a screen ahead is two or three rows of them: a page starts with the rows it
+// shows, and looks that far ahead from the first scroll on.
+const AT_FIRST = '120px 0px';
 
 /** Decorative bookplate. The card retains its name and action if art fails. */
 export default function SubjectCover({ subjectId }) {
@@ -16,11 +19,21 @@ export default function SubjectCover({ subjectId }) {
   const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined');
   useEffect(() => {
     if (near || !plate.current) return undefined;
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { setNear(true); io.disconnect(); }
-    }, { rootMargin: NEAR });
-    io.observe(plate.current);
-    return () => io.disconnect();
+    let io;
+    const watch = (rootMargin) => {
+      io?.disconnect();
+      io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { setNear(true); io.disconnect(); }
+      }, { rootMargin });
+      io.observe(plate.current);
+    };
+    const further = () => watch(NEAR);
+    if (window.scrollY > 0) further();
+    else {
+      watch(AT_FIRST);
+      window.addEventListener('scroll', further, { once: true, passive: true });
+    }
+    return () => { io.disconnect(); window.removeEventListener('scroll', further); };
   }, [near]);
   // The aggregate is a study action, so it reuses the collection's open book.
   const cover = SUBJECT_COVERS[subjectId === 'all' ? 'senior-project' : subjectId];

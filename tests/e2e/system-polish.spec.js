@@ -178,15 +178,14 @@ test('an offline Notes chunk retries without losing the selected subject', async
   await expect(page.locator('.vmx-notes-grid')).toBeVisible({ timeout: COLD_CHUNK_TIMEOUT });
 
   await context.setOffline(true);
-  await page.getByRole('button', { name: 'COM IV', exact: true }).click();
+  const course = page.locator('.vmx-notes-sidebar select');
+  await course.selectOption('com4');
   await expect(page.getByText(/การเชื่อมต่อสะดุด.*COM IV.*ข้อมูลเดิมยังอยู่ครบ/)).toBeVisible({ timeout: COLD_CHUNK_TIMEOUT });
 
   await context.setOffline(false);
   await page.getByRole('button', { name: 'ลองอีกครั้ง', exact: true }).click();
   await expect(page.locator('.vmx-notes-grid')).toBeVisible({ timeout: COLD_CHUNK_TIMEOUT });
-  // Separator-agnostic on purpose: this test is about the SUBJECT
-  // surviving the retry, and pinning the literal "·" made it fail the
-  // day that separator was replaced with an em-dash everywhere.
-  await expect(page.getByText(/COM IV\s*[·—-]\s*เนื้อหาจากสไลด์เลกเชอร์/)).toBeVisible();
+  await expect(course).toHaveValue('com4');
+  await expect(page.locator('.vmx-notes-topics button').first()).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem('vmx-notes-retry-target'))).toBeNull();
 });

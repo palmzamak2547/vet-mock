@@ -228,6 +228,9 @@ test('skipped once, the step does not come back, and never opens outside Home', 
   await expect(page.locator('#main')).toBeVisible();
   await page.waitForTimeout(500);
   await expect(step(page)).toHaveCount(0);
+  // The choice of years starts where the heading starts; it stood in the middle of the page.
+  const years = page.locator('#main').getByRole('button', { name: 'ทุกชั้นปี', exact: true }).locator('..');
+  expect(Math.abs((await years.boundingBox()).x - (await page.locator('#main h1').boundingBox()).x)).toBeLessThan(6);
   // The header never shows the student number while the profile loads.
   await expect(menu(page)).not.toHaveAttribute('aria-label', new RegExp(STUDENT_NO));
 

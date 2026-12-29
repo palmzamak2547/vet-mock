@@ -164,7 +164,7 @@ export default function CodebookPane({ p }) {
                           {['binary', 'nominal', 'ordinal'].includes(c.type) ? (
                             <label className="rs-field--mini">
                               <span className="rs-soft rs-xsmall">{t('ws.codebook.reference')}</span>
-                              <select className="rs-select rs-select--sm" value={c.reference || ''} onChange={(e) => setCol(c.key, { reference: e.target.value || null })}>
+                              <select className="rs-select" value={c.reference || ''} onChange={(e) => setCol(c.key, { reference: e.target.value || null })}>
                                 <option value="">{t('ws.codebook.none')}</option>
                                 {lv.map((v) => <option key={v} value={v}>{v}</option>)}
                               </select>
@@ -173,7 +173,7 @@ export default function CodebookPane({ p }) {
                           {c.type === 'binary' ? (
                             <label className="rs-field--mini">
                               <span className="rs-soft rs-xsmall">{t('ws.codebook.positive')}</span>
-                              <select className="rs-select rs-select--sm" value={c.positive || ''} onChange={(e) => setCol(c.key, { positive: e.target.value || null })}>
+                              <select className="rs-select" value={c.positive || ''} onChange={(e) => setCol(c.key, { positive: e.target.value || null })}>
                                 <option value="">{t('ws.codebook.none')}</option>
                                 {lv.map((v) => <option key={v} value={v}>{v}</option>)}
                               </select>

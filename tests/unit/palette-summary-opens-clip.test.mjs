@@ -15,6 +15,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
+import { OMNI_SOURCES } from '../../src/lib/omni-sources.js';
+import { VIDEO_META } from '../../src/data/video-summaries-meta.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const PALETTE = read('../../src/components/CommandPalette.jsx');
@@ -69,9 +71,10 @@ function env(now = 1_000_000) {
   return ctx;
 }
 
-test('each summary hit carries the clip it names', () => {
-  const block = cut(PALETTE, '// Video summaries', '// Instructors');
-  assert.match(block, /payload: s\.videoId \? \{ videoId: s\.videoId, subject: s\.subject \|\| null \} : null/);
+test('each summary hit carries the clip it names', async () => {
+  const rows = await OMNI_SOURCES.find((src) => src.id === 'clips').load();
+  assert.ok(rows.length > 300);
+  for (const row of rows) assert.ok(VIDEO_META[row.payload?.videoId]?.title === row.label, row.label);
 });
 
 test('choosing a summary hit opens that clip, not the whole shelf', () => {

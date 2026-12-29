@@ -624,22 +624,6 @@ export default {
    }
   },
   {
-   "number": "5-10%  per  BW / Day",
-   "t": 5100,
-   "slide": {
-    "doc": "equine-general-practice-5th-year-1-2026-e4e1ae",
-    "page": 26
-   }
-  },
-  {
-   "number": "3 x 3 -4 x 4 m",
-   "t": 5580,
-   "slide": {
-    "doc": "equine-general-practice-5th-year-1-2026-e4e1ae",
-    "page": 28
-   }
-  },
-  {
    "number": "Every 30-45 days",
    "t": 6540,
    "slide": {
@@ -704,23 +688,7 @@ export default {
    }
   },
   {
-   "number": "4-6 weeks",
-   "t": 7020,
-   "slide": {
-    "doc": "equine-general-practice-5th-year-1-2026-e4e1ae",
-    "page": 41
-   }
-  },
-  {
    "number": "At least 7 days",
-   "t": 7020,
-   "slide": {
-    "doc": "equine-general-practice-5th-year-1-2026-e4e1ae",
-    "page": 41
-   }
-  },
-  {
-   "number": "4-6 months of",
    "t": 7020,
    "slide": {
     "doc": "equine-general-practice-5th-year-1-2026-e4e1ae",
@@ -752,23 +720,7 @@ export default {
    }
   },
   {
-   "number": "30-45 days",
-   "t": 7020,
-   "slide": {
-    "doc": "equine-general-practice-5th-year-1-2026-e4e1ae",
-    "page": 43
-   }
-  },
-  {
    "number": "Every 6 month",
-   "t": 7020,
-   "slide": {
-    "doc": "equine-general-practice-5th-year-1-2026-e4e1ae",
-    "page": 43
-   }
-  },
-  {
-   "number": "3 months",
    "t": 7020,
    "slide": {
     "doc": "equine-general-practice-5th-year-1-2026-e4e1ae",

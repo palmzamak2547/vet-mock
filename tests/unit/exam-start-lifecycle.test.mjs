@@ -19,7 +19,7 @@ const q = id => ({ id, subject: 'vca', year: 4, topic: 'fixture', type: 'mcq', q
 
 // Execute the real handler and request-context hooks; only external effects are fakes.
 function harness(initial = {}) {
-  const starts = [], alerts = [], writes = [], refs = [], cleanups = [];
+  const starts = [], alerts = [], writes = [], refs = [], cleanups = [], bar = [];
   const viewRef = { current: 'config' };
   const eventContextRef = { current: { owner: null, sessionId: 'existing-session' } };
   const defaults = {
@@ -30,6 +30,7 @@ function harness(initial = {}) {
     viewRef, eventContextRef, finishingRef: { current: true }, sessionRef: { current: null },
     confirmReplaceUnfinished: async () => true, isQBFullyLoaded: () => true, isQBYearLoaded: () => true,
     loadQBForYear: async () => {}, loadQB: async () => {}, offerBankRetry: async () => false,
+    window: { dispatchEvent: ({ type }) => bar.push(type) },
     yearForSubject: () => null,
     prepareUiSound,
     confirmDialog: async () => false, alertDialog: message => alerts.push(message),
@@ -56,7 +57,7 @@ function harness(initial = {}) {
     const start = new Function('scope', `with (scope) { ${contextCode}\n${handler}\nreturn startExam; }`)(scope);
     return start;
   };
-  return { starts, alerts, writes, viewRef, eventContextRef, render, unmount: () => cleanups.forEach(cleanup => cleanup()), start: render({}) };
+  return { starts, alerts, writes, bar, viewRef, eventContextRef, render, unmount: () => cleanups.forEach(cleanup => cleanup()), start: render({}) };
 }
 
 // Another year's course (COM V from year 5): Start waits for that year's banks
@@ -78,6 +79,22 @@ test('another year\'s course waits for its own year\'s banks before starting', a
   await pending;
   assert.deepEqual(loaded, [4]);
   assert.equal(h.starts.length, 1);
+});
+
+test('a set of what went wrong this year loads this year alone, and the bar at the top runs while it loads', async () => {
+  for (const [history, want] of [
+    [[{ subject: 'vca', questionId: 60100, correct: false, year: 4 }], ['year 4']],
+    // An answer kept without its course may lie in any year.
+    [[{ subject: 'vca', questionId: 60100, correct: false, year: 4 }, { questionId: 7, correct: false }], ['every year']],
+  ]) {
+    const calls = [];
+    const h = harness({ history, isQBYearLoaded: () => false, isQBFullyLoaded: () => false,
+      loadQBForYear: async (year) => { calls.push(`year ${year}`); }, loadQB: async () => { calls.push('every year'); } });
+    await h.start({ mode: 'quick', subject: 'all', practiceMode: 'wrong', numQuestions: 5 });
+    assert.deepEqual(calls, want);
+    assert.equal(h.starts.length, 1);
+    assert.deepEqual(h.bar, ['vmx-loading-start', 'vmx-loading-end']);
+  }
 });
 
 test('a course of the selected year loads that year once', async () => {

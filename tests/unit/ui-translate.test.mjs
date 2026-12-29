@@ -12,9 +12,11 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileDictionary, translateString } from '../../src/lib/ui-translate.js';
 import UI_EN from '../../src/data/ui-en.js';
+import { FEATURES } from '../../src/lib/feature-registry.js';
 import * as SCHEDULE from '../../src/data/schedule.js';
 import { TERM_LABEL } from '../../src/lib/exam-countdown.js';
 import { EXAM_SCOPE_LABEL } from '../../src/lib/exam-scope.js';
+import { PAPERS } from '../../src/lib/notebook.js';
 
 const dict = compileDictionary({
   'ฝึกข้อสอบ': 'Practice',
@@ -232,15 +234,15 @@ test('the run on Home reads for any number, alone or beside its unit', () => {
   assert.equal(translateString('เสร็จ 1/3', real), '1/3 done');
 });
 
-// The review queue's line (SRSessionView) holds a bracketed list inside a list. With a card due, read as a list
-// alone, the bracket was cut at its comma and "ค้างทบทวน 1" stayed Thai: the walk on CI, which runs in UTC, had one.
-test("the review queue's line reads whole with a card due", () => {
+// The review queue's line (SRSessionView). Until 5.387.0 it held a bracketed list inside a list, which was once cut at
+// its comma; what the round holds now stands under the row of cards, one count to a mark (ReviewPack.jsx).
+test("the review queue's line and the counts under its cards read whole", () => {
   const real = compileDictionary(UI_EN);
-  const line = (n, split, rest) => `${n} ใบ (${split}), ${rest.join(', ')}`;
-  assert.equal(translateString(line(25, 'ค้างทบทวน 1, ใหม่ 3,155', ['ปี 5', 'ทุกวิชา', EXAM_SCOPE_LABEL.midterm]), real),
-    '25 cards (Due 1, New 3,155), Year 5, All subjects, Midterm');
-  assert.equal(translateString(line(1, 'ค้างทบทวน 1', ['ทุกปี', 'ทุกวิชา', 'ทุกช่วงสอบ']), real),
-    '1 card (Due 1), All years, All subjects, All exam periods');
+  assert.equal(translateString(['25 ใบ', 'ปี 5', 'ทุกวิชา', EXAM_SCOPE_LABEL.midterm].join(', '), real), '25 cards, Year 5, All subjects, Midterm');
+  assert.equal(translateString(['1 ใบ', 'ทุกปี', 'ทุกวิชา', 'ทุกช่วงสอบ'].join(', '), real), '1 card, All years, All subjects, All exam periods');
+  assert.equal(translateString('ค้างทบทวน 14', real), 'Due 14');
+  assert.equal(translateString('ใหม่ 1,155', real), 'New 1,155');
+  assert.equal(translateString('ถึงรอบใน 7 วัน', real), 'Due in 7 days');
 });
 
 // "9 of 24 questions correct in 5, วินาที ข้าม 10 questions" stood under the score until 5.354.0: the pieces of the
@@ -290,6 +292,15 @@ test('the dictionary itself: no Thai outside quotation marks, every placeholder 
 
 // A group, a notebook or a search is the student's own words. Read like any other part of a line, a group named
 // "สรุป หัวใจ" came back as "Summary หัวใจ", and the box that asks for the exact name showed another one.
+// Shown on the tools of Home, in the menu and in the search box. 5.382.0 was first written with a new hint for the
+// picture library and the old one in the dictionary: English went back to Thai there.
+test('every feature has its name and its hint in English', () => {
+  const thai = /[\u0E00-\u0E7F]/, english = compileDictionary(UI_EN);
+  for (const feature of FEATURES) for (const words of [feature.label, feature.hint]) {
+    if (thai.test(words || '')) assert.doesNotMatch(translateString(words, english) || words, thai, feature.id);
+  }
+});
+
 test("a person's own words stay as they were written", () => {
   const real = compileDictionary(UI_EN);
   for (const own of ['สรุป หัวใจ', 'ข้อสอบ', 'กลุ่มติว 86', 'วันนี้']) {
@@ -327,6 +338,20 @@ test('no entry writes a plural after a count that can be one', () => {
     }
   }
   assert.deepEqual(left, []);
+});
+
+// Lines put together from two ready parts read as one sentence: "Then Retry 1 wrong question", "Year 5 Compare scores ...".
+test('a line made of two parts reads as one sentence', () => {
+  const real = compileDictionary(UI_EN);
+  for (const [th, en] of [
+    ['แล้วแก้ข้อที่ผิด 1 ข้อ', 'Then retry 1 wrong question'],
+    // The papers of a notebook: "points" and "Table" were the marks of a test and a sheet of figures.
+    ...PAPERS.filter((p) => /[ก-๙]/.test(p.label)).map((p) => [p.label, { blank: 'Blank', lined: 'Lined', grid: 'Grid', dot: 'Dots' }[p.id]]),
+    ['แล้วทำข้อที่ข้ามไป 3 ข้อ', 'Then answer 3 skipped questions'],
+    ['แล้วทำข้อที่ผิดและข้ามไป 4 ข้อ', 'Then retry 4 missed questions'],
+    ['เฉพาะปี 5 เทียบกับเพื่อนรุ่นเดียวกัน', 'Year 5 only, beside your own class'],
+    ['ประมวลรายวิชาและตารางสอน ปี 5 ภาคการศึกษาปลาย 2569', 'Year 5 syllabuses and teaching schedules, Second semester 2026'],
+  ]) assert.equal(translateString(th, real), en);
 });
 
 test('a time written the Thai way, with a full stop, reads as a time', () => {

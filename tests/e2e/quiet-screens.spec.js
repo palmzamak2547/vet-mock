@@ -85,11 +85,11 @@ test('topic cards draw their past papers and keep only the notes that change wha
     expect(Math.abs(d.past - (d.old / most) * (d.room - 2)), JSON.stringify(d)).toBeLessThan(3.5);
     expect(Math.abs(d.rest - ((d.all - d.old) / most) * (d.room - 2)), JSON.stringify(d)).toBeLessThan(3.5);
   }
-  // A note on a card is a caveat; course codes and slide covers are not on any card.
-  for (const text of await page.locator('.vmx-topic-card .vmx-topic-note').allTextContents()) {
-    expect(text).not.toMatch(/ตารางสอน Vet 86|ปกสไลด์|3106510/);
-  }
-  await expect(page.locator('.vmx-topic-card .vmx-topic-note.is-caveat').filter({ hasText: 'ไม่มีคาบหัวข้อนี้' }).first()).toBeVisible();
+  // A caveat stands on its card in a few words, on one line; course codes, slide covers and whole notes are on none.
+  const tags = page.locator('.vmx-topic-card .vmx-topic-tag');
+  await expect(tags.filter({ hasText: 'ยังนับเป็นเนื้อหาปลายภาค' }).first()).toBeVisible();
+  for (const height of await tags.evaluateAll((els) => els.map((el) => el.offsetHeight))) expect(height).toBeLessThan(30);
+  await expect(page.locator('.vmx-topic-card').filter({ hasText: /ตารางสอน Vet 86|ปกสไลด์|3106510|ไม่มีคาบหัวข้อนี้/ })).toHaveCount(0);
   // The rest are in one closed row for the page.
   const fold = page.locator('details.vmx-topic-prov');
   await expect(fold).toHaveCount(1);
@@ -123,8 +123,8 @@ test('a disagreement with the lecture is marked once, at its section, and nowher
   // The list view, where every topic row used to carry a tag and the bar a filter.
   await page.addInitScript(() => localStorage.setItem('vmx-wiki-layout', 'list'));
   await page.goto('/wiki');
-  // The list opens with its subjects folded: the bar, then one subject opened.
-  await expect(page.locator('.vw-view-bar')).toBeVisible();
+  // The list opens with its subjects folded: the way back to the shelves, then one subject opened.
+  await expect(page.getByRole('button', { name: 'ชั้นหนังสือ', exact: true })).toBeVisible();
   await expect(page.locator('.vw-filter')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'ดูหัวข้อที่มีจุดเหล่านี้' })).toHaveCount(0);
   // A search lists rows in every subject; Rabies is one with recorded points.

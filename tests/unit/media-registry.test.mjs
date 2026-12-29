@@ -22,9 +22,10 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 import {
-  QUESTION_IMAGE_MAX_BYTES, SAME_BYTES_ALLOWED, buildRegistry, collectReferences, kindByFolder, lintMedia, nameLeak,
+  QUESTION_IMAGE_MAX_BYTES, SAME_BYTES_ALLOWED, TAKEN_DOWN, buildRegistry, collectReferences, kindByFolder, lintMedia, nameLeak,
   questionSizesText, registryText, slideSizesText, sourceFiles, sourcePictures, toWebp,
 } from '../../scripts/lib/media.mjs';
+import { DRAWINGS } from '../../scripts/lib/question-drawings.mjs';
 import { QUESTION_MEDIA_SIZES } from '../../src/data/media-sizes.generated.js';
 import { SLIDE_IMAGE_SIZES, slideImageSize } from '../../src/data/slide-image-sizes.generated.js';
 import { SLIDE_IMAGES } from '../../src/data/slide-images.generated.js';
@@ -105,6 +106,15 @@ test('a picture a page names in its own source is recorded as that page\'s, not 
   const shot = (await build()).entries.find((e) => e.path === '/images/landing/shot.webp');
   assert.equal(shot.kind, 'page');
   assert.deepEqual(shot.usedBy, ['source:src/views/Landing.jsx']);
+});
+
+test('taken down: a picture removed for its owner\'s mark fails under any name', async () => {
+  const { sha256 } = (await build()).entries.find((e) => e.path === '/figures/questions/q1.webp');
+  assert.deepEqual(await lint({}, { takenDown: { [sha256.slice(0, 16)]: 'a preview with its watermark' } }), [
+    'taken down: /figures/questions/q1.webp is a preview with its watermark; find a picture that may be used, with its credit (docs/MEDIA.md)',
+  ]);
+  assert.deepEqual(await lint(), []);
+  for (const hash of Object.keys(TAKEN_DOWN)) assert.match(hash, /^[0-9a-f]{16}$/);
 });
 
 test('missing: a picture something shows that is not on disk fails, the explanation figure too', async () => {
@@ -207,6 +217,26 @@ test('same picture: byte-identical files of one kind fail, unless named with a r
   const stale = await lint({}, { allowedSame: [{ paths: ['/figures/questions/q1.webp', '/figures/questions/q2.webp'], reason: 'once the same' }] });
   assert.match(stale.join('\n'), /SAME_BYTES_ALLOWED: .* are no longer the same bytes; remove the entry/);
   assert.deepEqual(SAME_BYTES_ALLOWED, [], 'the repository needs no exception today; adding one takes a reason');
+});
+
+test('too small: the number of question images that are soft on a phone only falls', async () => {
+  const { entries } = await build();
+  const count = entries.filter((e) => e.kind === 'question' && e.width < 700).length;
+  assert.ok(count > 0, 'the made-up pictures are small');
+  assert.match((await lint({}, { mostSmall: count - 1 })).join('\n'), new RegExp(`too small: ${count} question images`));
+  assert.match((await lint({}, { mostSmall: count + 1 })).join('\n'), new RegExp(`SMALL_QUESTION_IMAGES in scripts/lib/media.mjs to ${count}`));
+  assert.deepEqual(await lint({}, { mostSmall: count }), []);
+});
+
+test('a drawing written for a question is the picture that question shows, sharp enough to come near', () => {
+  const shown = new Map(SHIPPED.media.map((m) => [m.path, m]));
+  assert.ok(Object.keys(DRAWINGS).length >= 10);
+  for (const [name, draw] of Object.entries(DRAWINGS)) {
+    const file = shown.get(`/figures/questions/${name}.webp`);
+    assert.ok(file?.usedBy.length, `${name} is drawn and no question shows it`);
+    assert.ok(file.width >= 1000, `${name} is ${file.width} px wide`);
+    assert.doesNotMatch(draw(), /NaN|undefined/, name);
+  }
 });
 
 test('too heavy: a question image over the limit fails, a deck figure of the same weight does not', async () => {

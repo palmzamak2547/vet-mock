@@ -151,7 +151,7 @@ test('the year-scoped dashboard cannot count a wrong other-year namesake', () =>
   const scopedHistory = [attempt(current, false, 1), attempt(current, true, 2)];
   const result = analytics([...scopedHistory, attempt(other, false, 3)], [current, other]);
   const scope = vm.createContext({ analytics: result, scopedHistory, yearScope: 'current', stillWrong,
-    QB: [current, other], customQuestions: [], selectedYear: 4, buildExamPool,
+    rows: [current, other], customQuestions: [], selectedYear: 4, buildExamPool,
     useMemo: callback => callback() });
   const scoped = vm.runInContext(dashboard.initializer('scopedAnalytics'), scope);
   assert.equal(scoped.weakQuestions.length, 0);
@@ -163,7 +163,7 @@ test('the dashboard scopes before the weak cap so other years cannot hide action
   const history = [...other.flatMap(q => [attempt(q, false, 1), attempt(q, false, 2)]), ...scopedHistory];
   const result = analytics(history, [...other, current]);
   const scope = vm.createContext({ analytics: result, scopedHistory, yearScope: 'current', stillWrong,
-    QB: [...other, current], customQuestions: [], selectedYear: 4, buildExamPool,
+    rows: [...other, current], customQuestions: [], selectedYear: 4, buildExamPool,
     useMemo: callback => callback() });
   const scoped = vm.runInContext(dashboard.initializer('scopedAnalytics'), scope);
   assert.deepEqual(Array.from(scoped.weakQuestions), [current.id]);
@@ -184,7 +184,7 @@ test('a remembered SR subject loads its own year, including refusal and retry', 
     timingRef: { current: { reset() {} } }, setReviewSessionId() {}, newStudySessionId: () => 'session',
     gradedRef: { current: null }, setSessionCards: value => { state.session = value; }, setPartialReview() {},
     setCurrentIdx() {}, setShowAnswer() {}, setReviewedCount() {}, setCorrectCount() {},
-    isQBYearLoaded: year => year === 5, isQBFullyLoaded: () => false,
+    isQBYearLoaded: year => year === 5, isQBFullyLoaded: () => false, outline: null,
   });
   if (sr.has('reviewYear')) scope.reviewYear = vm.runInContext(sr.initializer('reviewYear'), scope);
   const ready = vm.runInContext(sr.initializer('scopeReady'), scope);

@@ -3,9 +3,12 @@
 // its stem, an option, the explanation or the source.
 
 const MARKS = /[*`_]+/g;
+// CO₂ is found by CO2, and HCO₃⁻ by HCO3-.
+const SMALL_FIGURE = /[\u00B2\u00B3\u00B9\u2070-\u207B\u2080-\u208B\u2212]/g;
+const plain = (c) => c.normalize('NFKC').replace('\u2212', '-');
 
 export function normalize(text) {
-  return String(text || '').normalize('NFC').toLowerCase().replace(MARKS, '').replace(/\s+/g, ' ').trim();
+  return String(text || '').normalize('NFC').replace(SMALL_FIGURE, plain).toLowerCase().replace(MARKS, '').replace(/\s+/g, ' ').trim();
 }
 
 export function terms(query) {

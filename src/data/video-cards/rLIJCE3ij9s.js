@@ -171,7 +171,7 @@ export default {
   },
   {
    "t": 2820,
-   "title": "Appreciation of what is a normal horse…",
+   "title": "Appreciation of what is a normal horse…",
    "line": "Club foot, underrun heel และ contracted heel เป็น conformation ผิดปกติที่ทำให้เกิด lameness",
    "slides": [
     {

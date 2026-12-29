@@ -679,83 +679,11 @@ export default {
    "t": 240
   },
   {
-   "number": "<30 °C",
-   "t": 360,
-   "slide": {
-    "doc": "sporotrichosis-and-cryptococcosis-bb81cd",
-    "page": 9
-   }
-  },
-  {
-   "number": "35-40 °C",
-   "t": 360,
-   "slide": {
-    "doc": "sporotrichosis-and-cryptococcosis-bb81cd",
-    "page": 9
-   }
-  },
-  {
    "number": "dextrose agar (SDA) at 25 °C.",
    "t": 1500,
    "slide": {
     "doc": "sporotrichosis-and-cryptococcosis-bb81cd",
     "page": 30
-   }
-  },
-  {
-   "number": "50 mg/cat q24h PO",
-   "t": 1500,
-   "slide": {
-    "doc": "sporotrichosis-and-cryptococcosis-bb81cd",
-    "page": 33
-   }
-  },
-  {
-   "number": "0.25–0.5 mg/kg q48h IV",
-   "t": 1500,
-   "slide": {
-    "doc": "sporotrichosis-and-cryptococcosis-bb81cd",
-    "page": 33
-   }
-  },
-  {
-   "number": "1 mg/kg q1wk IL",
-   "t": 1500,
-   "slide": {
-    "doc": "sporotrichosis-and-cryptococcosis-bb81cd",
-    "page": 33
-   }
-  },
-  {
-   "number": "5-10 mg/kg q24h PO",
-   "t": 1500,
-   "slide": {
-    "doc": "sporotrichosis-and-cryptococcosis-bb81cd",
-    "page": 33
-   }
-  },
-  {
-   "number": "10 mg/kg q24hr PO",
-   "t": 1500,
-   "slide": {
-    "doc": "sporotrichosis-and-cryptococcosis-bb81cd",
-    "page": 33
-   }
-  },
-  {
-   "number": "30 mg/cat q24h PO",
-   "t": 1500,
-   "slide": {
-    "doc": "sporotrichosis-and-cryptococcosis-bb81cd",
-    "page": 33
-   }
-  },
-  {
-   "number": "2.5-20 mg/kg q24h PO",
-   "t": 1500,
-   "slide": {
-    "doc": "sporotrichosis-and-cryptococcosis-bb81cd",
-    "page": 33
    }
   },
   {
@@ -804,38 +732,6 @@ export default {
    "slide": {
     "doc": "sporotrichosis-and-cryptococcosis-bb81cd",
     "page": 74
-   }
-  },
-  {
-   "number": "50 mg/cat q12h PO",
-   "t": 3240,
-   "slide": {
-    "doc": "sporotrichosis-and-cryptococcosis-bb81cd",
-    "page": 81
-   }
-  },
-  {
-   "number": "0.25 mg/kg q48h IV",
-   "t": 3240,
-   "slide": {
-    "doc": "sporotrichosis-and-cryptococcosis-bb81cd",
-    "page": 81
-   }
-  },
-  {
-   "number": "10 mg/kg q24h PO",
-   "t": 3240,
-   "slide": {
-    "doc": "sporotrichosis-and-cryptococcosis-bb81cd",
-    "page": 81
-   }
-  },
-  {
-   "number": "25-50 mg/kg q6h PO",
-   "t": 3240,
-   "slide": {
-    "doc": "sporotrichosis-and-cryptococcosis-bb81cd",
-    "page": 81
    }
   }
  ]

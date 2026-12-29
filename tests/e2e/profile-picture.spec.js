@@ -264,6 +264,19 @@ test('a ready-made picture takes the place of the student\'s own only when they 
   await shot(page, '5-removed');
 });
 
+// The ready-made pictures are one stop for the Tab key: leaving from the one in use, the keys went to the page under the sheet.
+test('the Tab key goes round inside the sheet', async ({ page, context }) => {
+  const state = await modeled(page, context);
+  await openHub(page, state);
+  await openSheet(page);
+  for (const key of ['Tab', 'Shift+Tab']) {
+    for (let i = 0; i < 8; i += 1) {
+      await page.keyboard.press(key);
+      expect(await sheet(page).evaluate((el) => el.contains(document.activeElement)), `${key} ${i + 1}`).toBe(true);
+    }
+  }
+});
+
 test('Back closes the sheet and stays on the profile', async ({ page, context }) => {
   const state = await modeled(page, context);
   await openHub(page, state);

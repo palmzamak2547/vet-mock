@@ -76,8 +76,9 @@ entry/dependency graph. HTML is committed after its dependencies, security
 headers are retained, and irrelevant CORS/compression variants are removed from
 verified offline copies. The last complete Atlas shell survives worker updates.
 The shared catalog includes the Visible dog whole-body specimen (32 source
-surfaces in 12 systems), the Stark skeletal/path model, CT organ surfaces and
-skull specimens. Muscle and Bones in Visible dog remain composites. Source
+surfaces in 12 systems, its one bone surface divided into 89 named parts), the
+Stark skeletal/path model, CT organ surfaces and skull specimens. Muscle in
+Visible dog remains a composite. Source
 review status is retained independently of software checks.
 See [`veterinary-atlas-full-body.md`](./veterinary-atlas-full-body.md) for current
 coverage and conversion evidence; [`veterinary-atlas-pilot.md`](./veterinary-atlas-pilot.md)

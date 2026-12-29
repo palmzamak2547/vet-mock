@@ -695,14 +695,6 @@ export default {
    }
   },
   {
-   "number": "~280 ml per sec",
-   "t": 1740,
-   "slide": {
-    "doc": "introduction-to-milk-hygiene-1018fa",
-    "page": 11
-   }
-  },
-  {
    "number": "400-500 units of blood passes",
    "t": 1740,
    "slide": {
@@ -724,38 +716,6 @@ export default {
    "slide": {
     "doc": "cow-mastitis-and-milk-quality-cb486e",
     "page": 8
-   }
-  },
-  {
-   "number": "5%",
-   "t": 5400,
-   "slide": {
-    "doc": "cow-mastitis-and-milk-quality-cb486e",
-    "page": 15
-   }
-  },
-  {
-   "number": "8 %",
-   "t": 5400,
-   "slide": {
-    "doc": "cow-mastitis-and-milk-quality-cb486e",
-    "page": 15
-   }
-  },
-  {
-   "number": "9-18 %",
-   "t": 5400,
-   "slide": {
-    "doc": "cow-mastitis-and-milk-quality-cb486e",
-    "page": 15
-   }
-  },
-  {
-   "number": "19-25 %",
-   "t": 5400,
-   "slide": {
-    "doc": "cow-mastitis-and-milk-quality-cb486e",
-    "page": 15
    }
   },
   {

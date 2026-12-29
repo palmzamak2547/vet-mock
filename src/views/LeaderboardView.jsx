@@ -7,7 +7,7 @@ import StatePanel from '../components/StatePanel.jsx';
 import { thaiError } from '../lib/errors.js';
 import { EMPTY_ART } from '../data/art.js';
 import BoardPresenceNotice from '../components/BoardPresenceNotice.jsx';
-import BoardRow from '../components/BoardRow.jsx';
+import Board from '../components/Board.jsx';
 
 export default function LeaderboardView({ user, goHome, selectedYear, setView }) {
   // Raw rows from the API — 1 row per exam attempt. The display below
@@ -78,13 +78,12 @@ export default function LeaderboardView({ user, goHome, selectedYear, setView })
         <div style={{
           display: 'flex',
           gap: 8,
-          marginBottom: 18,
           padding: 4,
           borderRadius: 999,
           background: 'var(--clr-surface)',
           border: '1px solid var(--clr-border)',
           width: 'fit-content',
-          margin: '0 auto 18px',
+          margin: '0 0 18px',
         }}>
           {[
             { id: 'current', label: `ปี ${selectedYear}` },
@@ -121,16 +120,14 @@ export default function LeaderboardView({ user, goHome, selectedYear, setView })
       {loading ? (
         <StatePanel kind="loading" art={EMPTY_ART.leaderboard} title="กำลังโหลดอันดับคะแนน…" />
       ) : error ? (
-        <StatePanel kind="error" title="โหลดอันดับคะแนนไม่สำเร็จ" body={error} actionLabel="ลองอีกครั้ง" onAction={load} />
+        <StatePanel kind="error" art={EMPTY_ART.leaderboard} title="โหลดอันดับคะแนนไม่สำเร็จ" body={error} actionLabel="ลองอีกครั้ง" onAction={load} />
       ) : scores.length === 0 ? (
         <StatePanel art={EMPTY_ART.leaderboard} title="ยังไม่มีคะแนน" body="ทำชุดข้อสอบอย่างน้อย 5 ข้อแล้วส่งผลสำเร็จ คะแนนจะขึ้นที่นี่" />
       ) : (
-        <div>
-          {scores.map((r, idx) => <BoardRow key={r.id} row={r} index={idx} mine={r.user_id === user?.id} />)}
-        </div>
+        <Board rows={scores} me={user?.id} />
       )}
       {!loading && !error && scores.length > 0 && (
-        <p style={{ marginTop: 14, fontSize: 14, color: 'var(--clr-ink-soft)', textAlign: 'center' }}>
+        <p className="vmx-rank-note">
           นับเฉพาะชุดที่ระบบตรวจคำตอบ และมีอย่างน้อย {LEADERBOARD_MIN_QUESTIONS} ข้อ ไม่มีการคุมสอบ
         </p>
       )}

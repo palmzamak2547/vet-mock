@@ -55,7 +55,7 @@ if (typeof window !== 'undefined') window.addEventListener('vmx-auth-changed', (
   books.clear();
 });
 
-export async function renderEvidencePage(rec, signal) {
+export async function renderEvidencePage(rec, signal, width = 1280) {
   if (signal.aborted) throw new Error('aborted');
   const account = identity;
   const entry = acquire(rec.native, signal);
@@ -78,7 +78,7 @@ export async function renderEvidencePage(rec, signal) {
     if (signal.aborted || account !== identity) throw new Error('aborted');
     const size = page.getViewport({ scale: 1 });
     if (Math.abs(size.width / size.height - rec.w / rec.h) > 0.01) throw new Error('edition');
-    const viewport = page.getViewport({ scale: 1280 / size.width });
+    const viewport = page.getViewport({ scale: width / size.width });
     canvas = document.createElement('canvas');
     canvas.width = Math.ceil(viewport.width);
     canvas.height = Math.ceil(viewport.height);

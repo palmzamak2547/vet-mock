@@ -15,10 +15,10 @@ function TileLabel({ text }) {
 }
 
 export default function HomeTile({ feature, onOpen }) {
-  const icon = featureLineIcon(feature.id);
+  const icon = feature.lineIcon || featureLineIcon(feature.id);
   return (
     <button type="button" className="vmx-quick-tile" data-feature={feature.id} onClick={() => onOpen(feature.invoke)} title={feature.hint || undefined}>
-      <span className="vmx-quick-tile-icon" aria-hidden="true">{icon ? <NavIcon name={icon} size={22} /> : feature.icon}</span>
+      <span className="vmx-quick-tile-icon" aria-hidden="true">{icon && <NavIcon name={icon} size={22} />}</span>
       <span className="vmx-quick-tile-label" data-phrase=""><TileLabel text={feature.label} /></span>
       {feature.hint && <span className="vmx-sr-only"> {feature.hint}</span>}
     </button>

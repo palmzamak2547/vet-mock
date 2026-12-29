@@ -21,6 +21,7 @@ lint:brackets
 lint:changelog-latest
 lint:citation-index
 lint:citation-moments
+lint:class-owners
 lint:coherence
 lint:conflict-summary
 lint:css-tokens

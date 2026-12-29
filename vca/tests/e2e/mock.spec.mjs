@@ -73,6 +73,8 @@ test('a long mock keeps its counter on one line, clear of the clock, at every ph
   }, n);
   await page.goto('/session');
   await expect(page.locator('.run-count')).toContainText('100');
+  // The number slides up into its line as the page opens: measured on its way, it looked like a second line.
+  await page.locator('.run-count').evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((x) => x.finished)));
   for (const width of [320, 340, 360, 375, 390, 393, 412]) {
     await page.setViewportSize({ width, height: 800 });
     await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));

@@ -41,13 +41,13 @@ const EXPORT_MARGIN = 24;
 // A second finger this soon after the first means two fingers, to scroll: later it is the side of the hand.
 const TOGETHER = 220;
 
-function paint(ctx, strokes) {
+function paint(ctx, strokes, least) {
   ctx.strokeStyle = INK;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   for (const pts of strokes) {
-    for (let n = 2; n <= pts.length; n += 1) drawPiece(ctx, pts, n);
-    drawEnd(ctx, pts);
+    for (let n = 2; n <= pts.length; n += 1) drawPiece(ctx, pts, n, least);
+    drawEnd(ctx, pts, least);
   }
 }
 
@@ -101,7 +101,8 @@ export default function HandwritingInput({ draftKey, busy = false, say = null, o
       ctx.lineTo(p.w - 12, y + 0.5);
       ctx.stroke();
     }
-    paint(ctx, p.strokes);
+    // Written across a whole computer screen and shown on a phone's width, a line fell under half a pixel.
+    paint(ctx, p.strokes, 1.5 / scale);
   };
   const redrawRef = useRef(redraw);
   redrawRef.current = redraw;

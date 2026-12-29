@@ -77,7 +77,7 @@ test('quiet preference persists, reduced motion remains functional, games keep r
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
   await expect(page.locator('.vmx-motion-stage')).toHaveClass(/vm-quiet/);
-  await page.getByText('ตั้งค่า Mochi และการเคลื่อนไหว', { exact: true }).click();
+  await page.getByText('Mochi และการเคลื่อนไหว', { exact: true }).click();
   await page.getByRole('combobox', { name: 'การเคลื่อนไหว', exact: true }).selectOption('off');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-vmx-motion', 'off');
@@ -175,7 +175,7 @@ test('failed preference storage reports the failure while keeping the current ch
     };
   });
   await open(page);
-  await page.getByText('ตั้งค่า Mochi และการเคลื่อนไหว', { exact: true }).click();
+  await page.getByText('Mochi และการเคลื่อนไหว', { exact: true }).click();
   await page.getByRole('combobox', { name: 'การเคลื่อนไหว', exact: true }).selectOption('quiet');
   await expect(page.locator('.vmx-motion-notice')).toContainText('เก็บไว้ถาวรไม่ได้');
   await expect(page.locator('.vmx-motion-stage')).toHaveClass(/vm-quiet/);
@@ -187,7 +187,7 @@ test('320px dark mode keeps every control reachable', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('vmx-theme', JSON.stringify('dark')));
   await open(page);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.getByText('ตั้งค่า Mochi และการเคลื่อนไหว', { exact: true }).click();
+  await page.getByText('Mochi และการเคลื่อนไหว', { exact: true }).click();
   for (const g of GROUPS) {
     await group(page, g.id);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);

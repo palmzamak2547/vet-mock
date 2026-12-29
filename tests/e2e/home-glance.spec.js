@@ -49,13 +49,138 @@ test.describe('outside an exam window', () => {
     await expect(glance.locator('.vmx-glance-run b')).toHaveText('3');
     const days = await columns(glance);
     expect(days.map((d) => d.none)).toEqual([true, false, true, true, false, false, false]);
-    expect(days.map((d) => d.says), 'today says its number').toEqual(['', '', '', '', '', '', '10']);
+    expect(days.map((d) => d.says), 'today and the fullest day say their number').toEqual(['', '', '', '', '', '20', '10']);
     // One scale for all seven: twice the answers, twice the height.
     expect(Math.abs(days[5].tall - 2 * days[6].tall)).toBeLessThanOrEqual(1);
     expect(Math.abs(days[1].tall - days[6].tall)).toBeLessThanOrEqual(1);
     expect(Math.abs(days[5].tall - 4 * days[4].tall)).toBeLessThanOrEqual(2);
     await glance.click();
     await expect(page).toHaveURL(/\/app\/progress$/);
+  });
+
+  test('the greeting and the way to the guide share one row, from a phone to a computer', async ({ page, context }) => {
+    // Between 641 and 1023 px, an iPad held upright, the button stood alone on a line of its own.
+    await seed(context, rows(Date.now(), [0, 10, 0, 0, 5, 20, 10]));
+    await page.goto('/app');
+    const guide = page.locator('.vmx-home-tour');
+    for (const width of [390, 480, 700, 820, 1000, 1133, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(guide).toBeVisible({ timeout: 20_000 });
+      const [title, button] = [await page.locator('.vmx-home-hero h1').boundingBox(), await guide.boundingBox()];
+      expect(Math.abs(title.y + title.height / 2 - (button.y + button.height / 2)), `at ${width}`).toBeLessThanOrEqual(6);
+    }
+  });
+
+  test('days that tie do not all say their number: today does, and one of the highest', async ({ page, context }) => {
+    // A figure over six of seven columns made the seventh look broken.
+    const now = Date.parse('2026-12-20T10:00:00+07:00');
+    await page.clock.setFixedTime(new Date(now));
+    await seed(context, rows(now, [8, 8, 8, 8, 8, 6, 6]));
+    await page.goto('/app');
+    const glance = page.locator('[data-week-glance]');
+    await expect(glance).toBeVisible({ timeout: 20_000 });
+    expect((await columns(glance)).map((d) => d.says)).toEqual(['', '', '', '', '8', '', '6']);
+  });
+
+  test('beside the plan the fullest day reaches the top of its half', async ({ page, context }) => {
+    // Until 5.380.0 the columns stopped at 132 px, and on Palm's iPad a third of the panel over them was empty.
+    const now = Date.parse('2026-12-20T10:00:00+07:00');
+    await page.clock.setFixedTime(new Date(now));
+    await page.setViewportSize({ width: 1133, height: 687 });
+    await seed(context, rows(now, [0, 10, 0, 0, 5, 20, 10]));
+    await page.goto('/app');
+    const glance = page.locator('[data-week-glance]');
+    await expect(glance).toBeVisible({ timeout: 20_000 });
+    await expect.poll(() => glance.evaluate((el) => {
+      const run = el.querySelector('.vmx-glance-run').getBoundingClientRect();
+      const top = Math.min(...[...el.querySelectorAll('.vmx-glance-days b')].map((b) => b.getBoundingClientRect().top));
+      return Math.round(top - run.bottom);
+    }), { message: 'air between the run and the number of the fullest day' }).toBeLessThanOrEqual(24);
+    const days = await columns(glance);
+    expect(Math.abs(days[5].tall - 2 * days[6].tall)).toBeLessThanOrEqual(1);
+  });
+
+  test('nine days before the exams every day of them is in sight on an iPad, across the whole half', async ({ page, context }) => {
+    // Until 5.380.0 a day was 34 px wide whatever the room: two weeks scrolled, and the last days of the exams were out
+    // of sight; in the exam week five days stood in a third of the panel.
+    await seed(context, []);
+    for (const [day, size] of [['2026-09-12', { width: 1133, height: 687 }], ['2026-09-12', { width: 820, height: 1180 }], ['2026-09-22', { width: 1280, height: 800 }]]) {
+      await page.clock.setFixedTime(new Date(`${day}T13:00:00+07:00`));
+      await page.setViewportSize(size);
+      await page.goto('/app');
+      const strip = page.locator('.vmx-countdown-strip');
+      await expect(strip).toBeVisible({ timeout: 20_000 });
+      const { hidden, used } = await strip.evaluate((el) => {
+        const first = el.firstElementChild.getBoundingClientRect(); const last = el.lastElementChild.getBoundingClientRect();
+        return { hidden: el.scrollWidth - el.clientWidth, used: (last.right - first.left) / el.clientWidth };
+      });
+      expect(hidden, `${day} at ${size.width}`).toBeLessThanOrEqual(0);
+      expect(used, `${day} at ${size.width}`).toBeGreaterThan(0.9);
+    }
+  });
+
+  test('weeks before the exams their own days fill the half beside the plan', async ({ page, context }) => {
+    // Further off than the strip can hold from today, no strip was drawn: a number stood alone in half a panel.
+    await seed(context, []);
+    await page.clock.setFixedTime(new Date('2026-10-05T13:00:00+07:00'));
+    for (const size of [{ width: 1133, height: 687 }, { width: 1280, height: 800 }]) {
+      await page.setViewportSize(size);
+      await page.goto('/app');
+      const strip = page.locator('.vmx-command-bridge .vmx-countdown-strip');
+      await expect(strip).toBeVisible({ timeout: 20_000 });
+      const days = await strip.evaluate((el) => [...el.children].map((d) => d.innerText.match(/\d+/)?.[0]));
+      expect(days[0], 'the first day of the exams').toBe('23');
+      expect(days.at(-1), 'the last').toBe('4');
+      const { hidden, used } = await strip.evaluate((el) => ({
+        hidden: el.scrollWidth - el.clientWidth,
+        used: (el.lastElementChild.getBoundingClientRect().right - el.firstElementChild.getBoundingClientRect().left) / el.clientWidth,
+      }));
+      expect(hidden, `${size.width} px`).toBeLessThanOrEqual(0);
+      expect(used, `${size.width} px`).toBeGreaterThan(0.9);
+    }
+  });
+
+  test('a week with nothing in it gives its place to the last twelve weeks', async ({ page, context }) => {
+    const now = Date.parse('2026-12-28T10:00:00+07:00');
+    await page.clock.setFixedTime(new Date(now));
+    await seed(context, rows(now, [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, ...Array(20).fill(0)]));
+    for (const size of [{ width: 1133, height: 687 }, { width: 480, height: 960 }, { width: 320, height: 640 }]) {
+      await page.setViewportSize(size);
+      await page.goto('/app');
+      const glance = page.locator('[data-week-glance]');
+      await expect(glance).toHaveAccessibleName('12 สัปดาห์ล่าสุดทำ 18 ข้อ, เปิดความคืบหน้า', { timeout: 20_000 });
+      const weeks = await columns(glance);
+      expect(weeks.map((w) => (w.none ? 0 : 1))).toEqual([0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0]);
+      expect(Math.abs(weeks[9].tall - 2 * weeks[7].tall), 'twice the answers, twice the height').toBeLessThanOrEqual(1);
+      // The names of the months stand clear of each other and inside the panel.
+      const names = await glance.locator('.vmx-glance-days > span > span').evaluateAll((els) => els.filter((el) => el.textContent.trim()).map((el) => {
+        const range = document.createRange(); range.selectNodeContents(el); const r = range.getBoundingClientRect(); return [r.left, r.right];
+      }));
+      expect(names.length).toBeGreaterThanOrEqual(3);
+      for (let i = 1; i < names.length; i += 1) expect(names[i][0] - names[i - 1][1], `${size.width} px`).toBeGreaterThanOrEqual(2);
+      expect(names.at(-1)[1]).toBeLessThanOrEqual(size.width - 8);
+    }
+  });
+
+  test('in English the names of the days stand beside each other, and an empty week leaves no hole', async ({ page, context }) => {
+    // Mon, Tue and Wed were drawn over each other on a phone 390 px wide.
+    await page.clock.setFixedTime(new Date('2026-12-27T10:00:00+07:00'));
+    await seed(context, [], { 'vmx-lang': '"en"' });
+    for (const width of [360, 390, 480]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/app');
+      const names = page.locator('.vmx-glance-days > span > span');
+      await expect(names).toHaveText(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+      const at = await names.evaluateAll((els) => els.map((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const r = range.getBoundingClientRect();
+        return [r.left, r.right];
+      }));
+      for (let i = 1; i < 7; i += 1) expect(at[i][0] - at[i - 1][1], `${width} px, day ${i + 1}`).toBeGreaterThanOrEqual(2);
+      const hole = await page.locator('.vmx-glance-days').evaluate((el) => el.querySelector('i').getBoundingClientRect().top - el.getBoundingClientRect().top);
+      expect(hole, `${width} px`).toBeLessThanOrEqual(24);
+    }
   });
 
   test('a first visit draws no week it does not have', async ({ page, context }) => {
@@ -65,6 +190,18 @@ test.describe('outside an exam window', () => {
     const glance = page.locator('[data-week-glance]');
     await expect(glance).toContainText('เริ่มวันแรกวันนี้', { timeout: 20_000 });
     expect((await columns(glance)).every((d) => d.none && d.says === '')).toBe(true);
+    // Beside the plan the empty half holds a starting line; a phone does not fetch it.
+    await expect(glance.locator('img')).toHaveCount((page.viewportSize()?.width ?? 0) >= 1024 ? 1 : 0);
+    await page.setViewportSize({ width: 1133, height: 687 });
+    const art = glance.locator('img');
+    await expect.poll(() => art.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+    // How tall it is depends on the font: what holds is that nothing is left over above, between or below the pieces.
+    const holes = await glance.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const at = [...el.children].map((child) => child.getBoundingClientRect()).sort((x, y) => x.top - y.top);
+      return at.map((rect, i) => rect.top - (i ? at[i - 1].bottom : box.top)).concat(box.bottom - at.at(-1).bottom).map(Math.round);
+    });
+    expect(Math.max(...holes), `${holes} px between the pieces`).toBeLessThanOrEqual(24);
   });
 });
 
@@ -150,6 +287,7 @@ test('in English a student\'s own to-do keeps the words it was written with', as
   await expect(card.locator('.vmx-day-task span')).toHaveText(mine);
   for (const name of ['Edit goal', 'Delete item']) {
     const box = await card.getByRole('button', { name }).boundingBox();
-    expect.soft(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    // Firefox counts in sixtieths of a pixel: a 44 px key further down the page measures 43.99997.
+    expect.soft(Math.round(Math.min(box.width, box.height) * 100) / 100).toBeGreaterThanOrEqual(44);
   }
 });

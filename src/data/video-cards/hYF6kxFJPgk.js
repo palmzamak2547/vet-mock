@@ -855,7 +855,7 @@ export default {
    }
   },
   {
-   "number": "■GI - transit time > 24 hrs. in most species",
+   "number": "GI - transit time > 24 hrs. in most species",
    "t": 1440,
    "slide": {
     "doc": "turtle-and-tortoise-medicine-reptile-med-b3f075",
@@ -895,31 +895,7 @@ export default {
    }
   },
   {
-   "number": "0.4 × 10⁶",
-   "t": 5160,
-   "slide": {
-    "doc": "turtle-and-tortoise-medicine-reptile-med-b3f075",
-    "page": 107
-   }
-  },
-  {
    "number": "WBC (2.9-18 × 10³)",
-   "t": 5160,
-   "slide": {
-    "doc": "turtle-and-tortoise-medicine-reptile-med-b3f075",
-    "page": 107
-   }
-  },
-  {
-   "number": "7.50 × 10³",
-   "t": 5160,
-   "slide": {
-    "doc": "turtle-and-tortoise-medicine-reptile-med-b3f075",
-    "page": 107
-   }
-  },
-  {
-   "number": "0.6 mg/L =645.5 ng/g",
    "t": 5160,
    "slide": {
     "doc": "turtle-and-tortoise-medicine-reptile-med-b3f075",
@@ -935,23 +911,7 @@ export default {
    }
   },
   {
-   "number": "0.106 mg/L = 114 ng/g",
-   "t": 5160,
-   "slide": {
-    "doc": "turtle-and-tortoise-medicine-reptile-med-b3f075",
-    "page": 107
-   }
-  },
-  {
    "number": "Nickel (< 0.1 µg/L)",
-   "t": 5160,
-   "slide": {
-    "doc": "turtle-and-tortoise-medicine-reptile-med-b3f075",
-    "page": 107
-   }
-  },
-  {
-   "number": "20 µg/L",
    "t": 5160,
    "slide": {
     "doc": "turtle-and-tortoise-medicine-reptile-med-b3f075",

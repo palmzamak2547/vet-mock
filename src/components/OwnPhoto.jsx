@@ -37,7 +37,7 @@ export default function OwnPhoto({ user, profile, size = 96, level = null, onPro
         data-testid="hub-photo"
       >
         <Face size={size} emoji={shownPicture(profile?.avatar_emoji || face?.emoji)} photo={face?.src || ''} />
-        <span className="vmx-own-photo-camera" aria-hidden="true"><NavIcon name="camera" size={18} /></span>
+        <span className="vmx-own-photo-camera" aria-hidden="true"><NavIcon name="camera" size={16} /></span>
       </button>
       {open && (
         <Suspense fallback={null}>

@@ -1,0 +1,42 @@
+/* The board of scores (components/Board.jsx), everyone's and a group's. */
+.vmx-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--space-2); max-width: 520px; margin: var(--space-5) auto 0; padding: 0 var(--space-3); list-style: none; text-align: center; }
+.vmx-podium > li { display: grid; justify-items: center; gap: var(--space-1); min-width: 0; }
+.vmx-podium > li:first-child { order: 1; }
+.vmx-podium > li:last-child { order: 2; }
+/* Steps of 72, 52 and 36 px, standing on the list under them. */
+.vmx-podium-step { width: 100%; height: 52px; display: grid; place-items: center; margin-top: var(--space-1); border-radius: var(--r-md) var(--r-md) 0 0; background: color-mix(in srgb, var(--clr-gold) 30%, var(--clr-surface)); font-size: 22px; font-weight: 700; line-height: 1; }
+.vmx-podium > li:first-child .vmx-podium-step { height: 72px; background: color-mix(in srgb, var(--clr-gold) 55%, var(--clr-surface)); }
+.vmx-podium > li:last-child .vmx-podium-step { height: 36px; background: color-mix(in srgb, var(--clr-gold) 18%, var(--clr-surface)); }
+.vmx-podium .vmx-rank-score { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 var(--space-2); }
+
+.vmx-rank { margin: 0; padding: 0; list-style: none; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); overflow: hidden; overflow: clip; }
+.vmx-rank-row { --p: 0%; position: relative; isolation: isolate; display: grid; grid-template-columns: 24px 32px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: 60px; padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3); }
+.vmx-rank-row + .vmx-rank-row { border-top: 1px solid var(--clr-border); }
+.vmx-rank-row::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p); z-index: -1; background: color-mix(in srgb, var(--clr-gold) 14%, transparent); }
+.vmx-rank-row.is-mine::before { background: color-mix(in srgb, var(--clr-sage) 26%, transparent); }
+.vmx-rank-no { text-align: center; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-rank-who { min-width: 0; display: grid; }
+.vmx-rank-name { min-width: 0; max-width: 100%; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.vmx-rank-me { font-size: 14px; color: var(--clr-sage-text); white-space: nowrap; }
+.vmx-rank-kind { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); font-size: 14px; line-height: 1.45; color: var(--clr-ink-soft); }
+.vmx-rank-score { display: grid; text-align: right; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.vmx-rank-score b { font-size: 20px; }
+.vmx-rank-score small { font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-rank-note { margin: var(--space-3) 0 0; font-size: 14px; color: var(--clr-ink-soft); text-align: center; text-wrap: balance; }
+
+/* The code of a group: one press copies it. */
+.vmx-group-key { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface); color: var(--clr-ink-soft); font: inherit; font-size: 14px; cursor: pointer; }
+.vmx-group-key b { color: var(--clr-gold-text); font-size: 17px; }
+.vmx-group-key.is-done { border-color: var(--clr-sage-text); color: var(--clr-sage-text); }
+
+/* The student's groups, a row each: the whole row opens the group. */
+.vmx-group-list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); box-shadow: var(--shadow-sm); overflow: hidden; }
+.vmx-group-list > li + li { border-top: 1px solid var(--clr-border); }
+.vmx-group-line { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 68px; padding: var(--space-2) var(--space-4); border: 0; background: none; color: var(--clr-ink); font: inherit; text-align: start; cursor: pointer; }
+.vmx-group-line:hover { background: color-mix(in srgb, var(--clr-sage) 8%, transparent); }
+.vmx-group-line:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: -3px; }
+.vmx-group-line-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--clr-sage-text); background: color-mix(in srgb, var(--clr-sage) 13%, transparent); }
+.vmx-group-line-copy { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
+.vmx-group-line-copy strong { font-size: var(--text-md); font-weight: 600; line-height: 1.5; }
+.vmx-group-line-copy small { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); font-size: var(--text-sm); line-height: 1.6; color: var(--clr-ink-soft); }
+.vmx-group-line-copy b { color: var(--clr-gold-text); }

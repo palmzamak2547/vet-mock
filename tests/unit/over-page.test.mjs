@@ -9,7 +9,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 const root = new URL('../../src/', import.meta.url);
 const files = ['components/', 'components/film/', 'components/case/', 'components/bench/', 'views/']
   .flatMap((dir) => { try { return readdirSync(new URL(dir, root)).filter((n) => n.endsWith('.jsx')).map((n) => dir + n); } catch { return []; } });
-const COVERS = /className=(?:"|\{`)[^"`]*\b(?:vmx-modal-overlay|vmx-image-lightbox|vmx-id-step-scrim|vmx-tour-overlay|vmx-card-toast)(?=["\s`$])/g;
+const COVERS = /className=(?:"|\{`)[^"`]*\b(?:vmx-modal-overlay|vmx-big|vmx-id-step-scrim|vmx-tour-overlay|vmx-card-toast)(?=["\s`$])/g;
 
 /** Whether the place `at` stands between the opening of a portal and its end. */
 function inPortal(source, at) {

@@ -59,3 +59,18 @@ test('no row of a paper runs its text to the edge of a card', async ({ page }) =
   }).length);
   expect(tight, 'rows drawn as cards with no room at their right edge').toBe(0);
 });
+
+test('the last sentence of the timetable keeps its lines together beside its button', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/app/schedule');
+  const foot = page.locator('.vmx-sched-foot');
+  await expect(foot.getByRole('button', { name: 'แจ้งข้อมูลผิด' })).toBeVisible();
+  await page.evaluate(() => Promise.all([document.fonts.load('400 14px Sarabun', 'Aก'), document.fonts.ready]));
+  const tops = await foot.evaluate((el) => {
+    const range = document.createRange(), node = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode();
+    range.selectNodeContents(node); return [...new Set([...range.getClientRects()].map((r) => Math.round(r.top)))];
+  });
+  tops.slice(1).forEach((top, i) => expect(top - tops[i], 'from one line of the sentence to the next').toBeLessThan(26));
+  const box = await foot.getByRole('button').boundingBox();
+  expect(Math.round(box.height)).toBeGreaterThanOrEqual(44);
+});

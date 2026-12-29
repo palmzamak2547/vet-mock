@@ -1,5 +1,5 @@
 // One small change to a page is styled where it happens. Until 24 Dec 2026 a rule on the root (:has() over the whole
-// document) made the browser style every element again for each node that came or went: 16,141 on the faculty page.
+// document) made the browser style every element again for each node that came or went: 16,141 on the faculty page of the time.
 import { test, expect } from './fixtures.js';
 
 test.use({ serviceWorkers: 'block' });
@@ -22,7 +22,15 @@ test('a node that comes into a long page is styled alone, not with the page', as
   test.skip(browserName !== 'chromium', 'only Chromium says how much it styled');
   await page.goto('/app/faculty');
   await expect(page.locator('#main')).toBeFocused();
+  // Every name with an "a" in it: the list as long as it can be (the page folds it since 5.383.0).
+  await page.getByRole('textbox', { name: 'ค้นหาอาจารย์' }).fill('a');
   await expect.poll(() => page.evaluate(() => document.querySelectorAll('#main *').length)).toBeGreaterThan(1500);
+  // The list's own first style is not what is measured: let it be drawn, with its fonts, before the trace starts.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    for (let i = 0; i < 3; i += 1) await new Promise(requestAnimationFrame);
+    await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime < 5000).map((a) => a.finished.catch(() => {})));
+  });
   const all = await page.evaluate(() => document.querySelectorAll('*').length);
   const came = await restyled(page, () => {
     document.querySelector('#main').append(Object.assign(document.createElement('span'), { id: 'came' }));

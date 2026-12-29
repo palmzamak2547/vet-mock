@@ -12,13 +12,15 @@ Budgets, targets and what each cost was measured to be.
 
 ## Which file a module lands in
 
-`vite.config.js` (`manualChunks`) decides, and Home's first visit is held to 137 requests (`tests/e2e/perf-budget.spec.js`).
+`vite.config.js` (`manualChunks`) decides, and Home's first visit is held to 137 requests (`tests/e2e/perf-budget.spec.js`). A change of Home's layout moves which covers stand near the screen: run that spec on `chromium-desktop` before the first push (5.384.0 asked for 151).
 
 - A small module that several lazy pages use becomes a request of its own on Home. Put it in the shared chunk that fits: `text-helpers` for modules that import nothing (and that the Atlas does not use), `view-helpers` for the rest.
 - A named chunk also takes every file its own files import that has no name of its own. Name a small file only when what it imports is named too (or is a package that is): the round face pulled 8 KB of the first load into a chunk the Atlas then had to fetch.
 - After a change here run `node scripts/perf-budget.mjs` and read its exit code, not only the table: a file the Atlas also uses, put in a chunk that reaches the first load, is said below the table.
 - Leave `onlyExplicitManualChunks` off. With it on, the packages of the DICOM viewer came apart and no X-ray was decoded (`tests/e2e/imaging-production-headers.spec.js`).
 - A component loaded lazily by a page on the exam's path is fetched ahead in the `view === 'exam'` effect of `src/App.jsx`, so the first tap does not wait.
-- The first stylesheet is nearly full. Styles of a lazy page go in a stylesheet that page imports, and its name goes in the Styles row of [code-map.md](code-map.md).
+- A class is drawn in one stylesheet (`lint:class-owners`): a page's stylesheet stays after the page is left, so a name used twice looks different depending on what was open before. The first stylesheet is nearly full. Styles of a lazy page go in a stylesheet that page imports, and its name goes in the Styles row of [code-map.md](code-map.md).
+- What the search box lists is fetched by a row of `OMNI_SOURCES` (`src/lib/omni-sources.js`), never imported by the box: it shows its first row when its own files are in, and `perf-budgets.json` (`search`) holds their size.
 - Every question bank is a chunk of its own, and so is the English of each course. A bank never imports another.
+- A page that only counts, filters or names questions reads the outline of the bank (`src/lib/bank-outline.js`, one small file a year, written at build by `scripts/regen-bank-outline.mjs`), not `QB`: the banks are megabytes and come later. A filter that reads a new field of a question needs that field in the outline, and `tests/unit/bank-outline.test.mjs` compares the two.
 - A dynamic import of a generated table can pull the whole table into the first load. Read the chunk after the change, not only the total.

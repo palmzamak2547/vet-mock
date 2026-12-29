@@ -109,3 +109,14 @@ test('with no paper picked the card still shows the whole subject', async ({ pag
   expect(await cardCount(page, 'สุขศาสตร์น้ำนม')).toBeGreaterThan(0);
   expect(await cardCount(page, 'ระบาดวิทยา')).toBeGreaterThan(0);
 });
+
+// Until 5.391.1 the name of the lecturer ended in dots on a phone: with the titles before it, 50 of 182 cards.
+test('a topic card shows the whole name of its lecturer, in Thai', async ({ page, context }) => {
+  await seed(context, null);
+  await openSubject(page, 'ระบาดวิทยา');
+  const names = page.locator('.vmx-topic-action.is-wide');
+  await expect(names.filter({ hasText: 'ศ.น.สพ.ดร.นิวัตร จันทร์ศิริพรชัย' }).first()).toBeVisible();
+  const cut = await names.evaluateAll((all) => all.filter((el) => [el, ...el.querySelectorAll('span')]
+    .some((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') || /[A-Za-z(]/.test(el.textContent)).map((el) => el.textContent));
+  expect(cut).toEqual([]);
+});

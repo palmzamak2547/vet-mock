@@ -91,7 +91,7 @@ test('choosing notes from the palette while already choosing a subject changes t
   await expect(page.getByText('เลือกวิชาเพื่ออ่านสรุปจากสไลด์ พร้อมแหล่งอ้างอิงในแต่ละส่วน', { exact: true })).toBeVisible();
   // A subsequent practice request has no reading intent and must clear it.
   await page.evaluate(() => dispatchEvent(new CustomEvent('vmx-view-intent', { detail: { view: 'subject-select' } })));
-  await expect(page.getByText('ฝึกแบบเลือกจำนวน — สุ่มข้อสอบตามจำนวนที่เลือก', { exact: true })).toBeVisible();
+  await expect(page.getByText('สุ่มข้อสอบตามจำนวนที่เลือก', { exact: true })).toBeVisible();
   // In place: no copy of the page, and nothing of the search box, is left for Back to go through.
   await expect.poll(() => page.evaluate(() => history.state?.vmxCaseSheet ?? null)).toBe(null);
   await page.goBack();

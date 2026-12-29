@@ -58,6 +58,7 @@ export function researchServiceWorker() {
       const extra = [
         'index.html',
         'fonts/sarabun-400.woff2', 'fonts/sarabun-500.woff2', 'fonts/sarabun-600.woff2', 'fonts/sarabun-700.woff2',
+        'fonts/sarabun-signs-400.woff2', 'fonts/sarabun-signs-600.woff2',
         'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
       ];
       const names = [...Object.keys(bundle), ...extra.filter((f) => !(f in bundle))];

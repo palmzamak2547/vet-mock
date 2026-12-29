@@ -8,6 +8,8 @@ body {
   font-feature-settings: "cv05", "cv11"; font-variant-numeric: tabular-nums; font-synthesis: none;
   -webkit-tap-highlight-color: transparent;
 }
+/* Under a finger: what is pressed dims while it is pressed. Every :hover rule is for a mouse only (hover-gate-plugin.mjs). */
+@media (hover: none) { :where(a, button, summary, [role="button"]):active:where(:not(:disabled, [aria-disabled="true"])) { opacity: .72; } }
 img, svg { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -61,8 +63,8 @@ h1:focus, h1:focus-visible { outline: none; }
    ::after: the link's own box, taller or wider to 44 px and never smaller (so a link that is
    already 44 px or more is unchanged), and the neighbours' rows are spaced to keep clear. */
 @media (pointer: coarse) {
-  .text-link, .crumbs a, .map-name, .mrow-name, .drow-name, .dhero-exam-link, .bk-no, .alm-subj sup a { position: relative; }
-  .text-link::after, .crumbs a::after, .map-name::after, .mrow-name::after, .drow-name::after, .dhero-exam-link::after, .bk-no::after, .alm-subj sup a::after {
+  .text-link, .crumbs a, .map-name, .mrow-name, .drow-name, .dhero-exam-link, .bk-no, .prov-talk, .alm-subj sup a { position: relative; }
+  .text-link::after, .crumbs a::after, .map-name::after, .mrow-name::after, .drow-name::after, .dhero-exam-link::after, .bk-no::after, .prov-talk::after, .alm-subj sup a::after {
     content: ""; position: absolute; inset: min(0px, calc((100% - var(--touch)) / 2));
   }
   /* Signed-in controls: comment and chat actions grow in community.css; the profile
@@ -89,3 +91,11 @@ h1:focus, h1:focus-visible { outline: none; }
 }
 /* A browser that will not keep practice (lib/storage.js) says so above every page. */
 .storage-off { margin: 12px auto 0; padding: 10px 14px; border-radius: var(--r-md); background: var(--cinn-soft); box-shadow: inset 0 0 0 1px var(--cinn-line); color: var(--ink); font-size: 14px; line-height: 1.5; }
+
+/* On paper: the page and not its bars, in the light inks (@vetmock/lib/family/paper.js). */
+@media print {
+  *, *::before, *::after { transition-property: none !important; }
+  html, body { background: #fff !important; }
+  .skip, .topbar, .tabbar, .footer, .atmos, .btn { display: none !important; }
+  details::details-content { content-visibility: visible !important; block-size: auto !important; }
+}

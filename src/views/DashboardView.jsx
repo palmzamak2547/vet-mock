@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect, useRef, useSyncExternalStore } from 'reac
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
 import { SUBJECTS, QB, isQBYearLoaded, onQBMerged } from '../data/questions.js';
+import { loadOutline, onOutline, outlineOf } from '../lib/bank-outline.js';
 import { buildExamPool } from '../lib/exam-pool.js';
 import { yearForSubject } from '../data/curriculum.js';
 import { downloadJSON } from '../hooks/utils.js';
@@ -127,8 +128,6 @@ function WebVitalsPanel() {
 }
 
 export default function DashboardView({ analytics, bookmarks, setHistory, setBookmarks, setSrCards, setNotes, setCustomQuestions, setStreakData, setPracticeMode, setView, setMode, setSubject, setTopic, history, notes, srCards, streak, streakData, customQuestions, selectedYear = 4, selectedPhase, readingChecklist = {}, pendingExamResults = [], restoreUserData, ownerId = null, recoveryArchive = null, accountUnread = false, accountReading = false, onRetrySync = null }) {
-  // Numbers read off the question bank (still weak, covered) are unknown until this year's bank is in, not 0.
-  const bankLoaded = useSyncExternalStore(onQBMerged, () => isQBYearLoaded(selectedYear), () => false);
   const [archiveBusy, setArchiveBusy] = useState(false);
   const [eventArchiveParts, setEventArchiveParts] = useState([]);
   const mountedRef = useRef(true);
@@ -144,6 +143,13 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
   useEffect(() => {
     try { localStorage.setItem('vmx-dash-year-scope', yearScope); } catch { /* noop */ }
   }, [yearScope]);
+  // Numbers read off the question bank (still weak, covered) are unknown until its outline is in, not 0: the year's,
+  // or every year's. The banks themselves answer if the outline could not come.
+  const scope = yearScope === 'all' ? 'all' : selectedYear;
+  const outline = useSyncExternalStore(onOutline, () => outlineOf(scope), () => null);
+  useEffect(() => { loadOutline(scope).catch(() => {}); }, [scope]);
+  const bankLoaded = useSyncExternalStore(onQBMerged, () => isQBYearLoaded(selectedYear), () => false) || Boolean(outline);
+  const rows = outline || QB;
 
   const scopedHistory = useMemo(() => {
     if (yearScope === 'all') return history;
@@ -167,12 +173,12 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
   const hasTrends = useMemo(() => courseTrends(scopedHistory, 30).length > 0, [scopedHistory]);
   // "เรียนวิชานี้ไปกี่ %" — coverage of each subject's practice pool from
   // the same year-scoped history every card here reads, so the toggle
-  // governs it too. QB lazy-loads in place; QB.length is the pool-change
-  // signal (same memo contract HomeView's presets use).
+  // governs it too. The bank lazy-loads in place, so its length is the
+  // pool-change signal when it stands in for the outline (as in HomeView).
   const coverageBySubject = useMemo(
-    () => computeSubjectProgress({ history: scopedHistory, allQuestions: QB, customQuestions }),
+    () => computeSubjectProgress({ history: scopedHistory, allQuestions: rows, customQuestions }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scopedHistory, customQuestions, QB.length],
+    [scopedHistory, customQuestions, rows, rows.length],
   );
   // Year-scoped analytics override — data-layer audit 2026-05-19 round 3.
   // The `analytics` prop is computed cross-year in App.jsx (used by other
@@ -183,7 +189,6 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
   // App.jsx's analytics useMemo.
   const scopedAnalytics = useMemo(() => {
     if (!analytics) return null;
-    if (yearScope === 'all') return analytics;
     let correct = 0;
     // Per-subject scoped accuracy — rebuild from scopedHistory so the
     // "ความแม่นยำตามวิชา" card respects the year toggle.
@@ -197,8 +202,8 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
       if (h.correct) bySubject[sid].correct++;
     }
     const total = scopedHistory.length;
-    const weakPool = buildExamPool({ questions: [...QB, ...customQuestions], practiceMode: 'weak',
-      selectedYear, history: scopedHistory, weakQuestions: analytics.weakQuestions,
+    const weakPool = buildExamPool({ questions: [...rows, ...customQuestions], practiceMode: 'weak',
+      selectedYear: yearScope === 'all' ? null : selectedYear, history: scopedHistory, weakQuestions: analytics.weakQuestions,
       weakQuestionKeys: analytics.weakQuestionKeys });
     return {
       ...analytics,
@@ -210,7 +215,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
       weakQuestions: weakPool.map(q => q.id),
       weakQuestionKeys: weakPool.map(q => `${q.subject}:${q.id}`),
     };
-  }, [analytics, scopedHistory, yearScope, selectedYear, customQuestions, QB.length]);
+  }, [analytics, scopedHistory, yearScope, selectedYear, customQuestions, rows, rows.length]);
   // One row per course: its share right and how much of its bank has been met, the most practised first.
   const courseRows = useMemo(() => Object.entries(scopedAnalytics?.bySubject || {})
     .filter(([id, stat]) => stat?.total > 0 && SUBJECTS.some((s) => s.id === id))
@@ -220,9 +225,9 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
     }))
     .sort((a, b) => b.total - a.total), [scopedAnalytics, coverageBySubject]);
   const [allCourses, setAllCourses] = useEntryState('progressCourses', false);
-  const weak = useMemo(() => weakTopics(scopedHistory, QB, SUBJECTS),
+  const weak = useMemo(() => weakTopics(scopedHistory, rows, SUBJECTS),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scopedHistory, QB.length]);
+    [scopedHistory, rows, rows.length]);
   const [backupOpen, setBackupOpen] = useEntryState('progressBackup', false);
   const openCourse = (id) => { setSubject(id); setTopic(null); setPracticeMode('all'); setView('topic-select'); };
   const practiseTopic = (t) => { setSubject(t.subject); setTopic(t.topic); setPracticeMode('all'); setMode('quick'); setView('config'); };
@@ -388,6 +393,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
         // Nothing on this device and the account could not be read: not "no progress yet".
         <StatePanel
           kind="error"
+          art={EMPTY_ART.dashboard}
           title="ยังอ่านข้อมูลจากบัญชีไม่ได้"
           body="ข้อมูลในเครื่องยังอยู่ครบ ความคืบหน้าที่ทำจากเครื่องอื่นจะขึ้นเมื่ออ่านบัญชีได้"
           actionLabel={typeof onRetrySync === 'function' ? 'ลองอีกครั้ง' : undefined}
@@ -395,7 +401,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
         />
       ) : !scopedAnalytics && accountReading ? (
         // Not "no progress yet" either while the account is still being read.
-        <StatePanel kind="loading" title="กำลังอ่านความคืบหน้าจากบัญชีของคุณ" />
+        <StatePanel kind="loading" art={EMPTY_ART.dashboard} title="กำลังอ่านความคืบหน้าจากบัญชีของคุณ" />
       ) : !scopedAnalytics ? (
         <EmptyState
           art={EMPTY_ART.dashboard}
@@ -406,7 +412,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
           onCta={() => { setPracticeMode?.('all'); setMode?.('quick'); setView?.('config'); }}
         />
       ) : (
-        <div className="vmx-prog-grid">
+        <div className={`vmx-prog-grid${week || !courseRows.length ? '' : ' is-quiet-week'}`}>
           <section className="vmx-dash-card vmx-prog-now" aria-label="สรุปการฝึก">
             <RingMeter value={scopedAnalytics.overallPct} size={132} stroke={13}>
               <b className="vmx-prog-pct"><DigitRoll value={scopedAnalytics.overallPct} />%</b>
@@ -420,19 +426,18 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
             {/* Only when there is something to go back to. */}
             {(!bankLoaded || scopedAnalytics.weakQuestions.length > 0 || bookmarks.length > 0) && (
               <div className="vmx-prog-go">
-                {/* Its place is held until the questions are in: coming late, it halved the button beside it and moved it. */}
-                {!bankLoaded && <button className="vmx-btn vmx-btn-primary" disabled>ทำข้อที่อ่อน</button>}
-                {bankLoaded && scopedAnalytics.weakQuestions.length > 0 && (
-                  <button className="vmx-btn vmx-btn-primary" onClick={() => { setSubject('all'); setTopic(null); setPracticeMode('weak'); setMode('quick'); setView('config'); }}
-                    title={yearScope === 'all' ? 'การฝึกจะใช้เฉพาะข้อของปีที่เลือกอยู่' : undefined}>
-                    {/* Practice stays within the year, so the number the button promises must too: with every year
-                        counted it would promise more than it starts, and steps aside. */}
-                    {yearScope === 'all' ? 'ทำข้อที่อ่อนของปีนี้' : `ทำข้อที่อ่อน (${scopedAnalytics.weakQuestions.length})`}
-                  </button>
-                )}
                 {bookmarks.length > 0 && (
                   <button className="vmx-btn vmx-btn-ghost" onClick={() => { setSubject('all'); setTopic(null); setPracticeMode('bookmarks'); setMode('quick'); setView('config'); }}>
-                    ทำข้อที่บันทึกไว้ ({bookmarks.length})
+                    {`ทำข้อที่บันทึก (${bookmarks.length})`}
+                  </button>
+                )}
+                {/* Its place is held until the questions are in. How many there are stands in the line above: said again
+                    here, the number came late and sent a button to a row of its own. */}
+                {(!bankLoaded || scopedAnalytics.weakQuestions.length > 0) && (
+                  <button className="vmx-btn vmx-btn-primary" disabled={!bankLoaded} onClick={() => { setSubject('all'); setTopic(null); setPracticeMode('weak'); setMode('quick'); setView('config'); }}
+                    title={yearScope === 'all' ? 'การฝึกจะใช้เฉพาะข้อของปีที่เลือกอยู่' : undefined}>
+                    {/* Practice stays within the year; with every year counted the button says so. */}
+                    {yearScope === 'all' ? 'ทำข้อที่อ่อนของปีนี้' : 'ทำข้อที่อ่อน'}
                   </button>
                 )}
               </div>
@@ -470,7 +475,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
                         <span className="vmx-prog-name">{c.name}</span>
                         <span className="vmx-meter has-goal"><i style={{ '--share': c.pct }} /></span>
                         {/* The line is there before the bank is, so nothing moves when the count comes. */}
-                        <span className="vmx-prog-said">{c.coverage?.total > 0 ? `ทำแล้ว ${c.coverage.covered}/${c.coverage.total} ข้อ` : '\u00a0'}</span>
+                        <span className="vmx-prog-said">{c.coverage?.total > 0 ? `ทำแล้ว ${c.coverage.covered.toLocaleString()}/${c.coverage.total.toLocaleString()} ข้อ` : '\u00a0'}</span>
                       </span>
                       <span className="vmx-prog-pair"><b>{`${c.pct}%`}</b></span>
                     </button>
@@ -514,6 +519,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
             <section className="vmx-dash-card vmx-prog-wide">
               <div className="vmx-prog-title">
                 <h2>ความแม่นยำขึ้นหรือลง</h2>
+                {trends.length > 0 && <span className="vmx-trend-key">{`เส้น ${WEAK_TOPIC_MAX_PCT}%`}</span>}
                 <div className="vmx-prog-scope" role="group" aria-label="ช่วงเวลาของกราฟ">
                   {[7, 14, 30].map((d) => (
                     <button key={d} type="button" onClick={() => setCurveDays(d)} className={`vmx-chip ${curveDays === d ? 'active' : ''}`} aria-pressed={curveDays === d}>{d} วัน</button>
@@ -558,7 +564,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
           </button>
           <button type="button" onClick={() => setView('tissues')}>
             <CourseMark subjectId="vet-histo" size={72} />
-            <strong>ภาพเนื้อเยื่อ</strong><span>356 ภาพ</span>
+            <strong>ภาพแล็บ</strong><span>635 ภาพ</span>
           </button>
         </div>
       </section>
@@ -579,31 +585,35 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
 
       <details className="vmx-dash-card vmx-prog-backup" open={backupOpen} onToggle={(ev) => { if (ev.currentTarget.open !== backupOpen) setBackupOpen(ev.currentTarget.open); }}>
         <summary><NavIcon name="save" size={22} /><h2>สำรองและย้ายข้อมูล</h2><span className="vmx-turn" aria-hidden="true" /></summary>
-        <p>
-          ข้อมูลหลักรวมข้อที่บันทึก ประวัติ โน้ต การ์ดทบทวน และ checklist ส่วนประวัติรายละเอียดและเครื่องมือในเครื่องมีไฟล์สำรองแยก ก่อนนำเข้าระบบจะตรวจและสรุปรายการให้ยืนยัน
-        </p>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={exportData}>ส่งออกไฟล์สำรอง</button>
-          <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" disabled={archiveBusy} onClick={exportDetails}>{archiveBusy ? 'กำลังอ่านประวัติ…' : 'สำรองประวัติแบบละเอียด'}</button>
-          <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={exportExtras}>สำรองเครื่องมือในเครื่อง</button>
-          {ownerId && recoveryArchive && <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => {
-            try { downloadJSON({ ...recoveryArchive.local, syncRecovery: recoveryArchive }, `vetmock-sync-recovery-${fileStamp()}.json`); }
-            catch (error) { alertDialog(thaiError(error, 'ดาวน์โหลดสำเนากู้คืนไม่สำเร็จ กรุณาลองอีกครั้ง')); }
-          }}>ดาวน์โหลดสำเนาก่อนเลือกข้อมูลซิงก์</button>}
-          {/* A real button: a label around a display:none input is not in the
-              tab order, so the keyboard could never restore a backup. */}
-          <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => importInputRef.current?.click()}>
-            นำเข้าไฟล์สำรอง
-          </button>
-          <input ref={importInputRef} type="file" accept=".json" onChange={importData} style={{ display: 'none' }} />
-        </div>
+        <ul className="vmx-prog-rows">
+          {[
+            ['save', 'ส่งออกไฟล์สำรอง', 'ประวัติ ข้อที่บันทึก โน้ต การ์ดทบทวน รายการอ่าน', exportData],
+            ['progress', archiveBusy ? 'กำลังอ่านประวัติ…' : 'สำรองประวัติแบบละเอียด', 'ทุกคำตอบในเครื่องนี้ ทีละครั้ง', exportDetails, archiveBusy],
+            ['tools', 'สำรองเครื่องมือในเครื่อง', 'โน้ตวิดีโอ คลิปที่เพิ่มเอง กระดานทบทวน การ์ดที่ทำเอง ชุดปิดภาพ', exportExtras],
+            // A real button: a label around a display:none input is not in the tab order, so the keyboard could never
+            // restore a backup.
+            ['files', 'นำเข้าไฟล์สำรอง', 'เห็นรายการก่อนยืนยัน', () => importInputRef.current?.click()],
+          ].map(([icon, name, holds, onClick, busy = false]) => (
+            <li key={icon}>
+              <button type="button" disabled={busy} onClick={onClick}>
+                <NavIcon name={icon} size={22} />
+                <span className="vmx-prog-row"><span className="vmx-prog-name">{name}</span><span className="vmx-prog-said">{holds}</span></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <input ref={importInputRef} type="file" accept=".json" onChange={importData} style={{ display: 'none' }} />
+        {ownerId && recoveryArchive && <button type="button" className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={() => {
+          try { downloadJSON({ ...recoveryArchive.local, syncRecovery: recoveryArchive }, `vetmock-sync-recovery-${fileStamp()}.json`); }
+          catch (error) { alertDialog(thaiError(error, 'ดาวน์โหลดสำเนากู้คืนไม่สำเร็จ กรุณาลองอีกครั้ง')); }
+        }}>ดาวน์โหลดสำเนาก่อนเลือกข้อมูลซิงก์</button>}
         {eventArchiveParts.length > 0 && <div style={{ marginTop: 12 }}>
           <p>ข้อมูลมีหลายรายการ แยกไฟล์เพื่อให้นำเข้ากลับได้ กรุณาเก็บทุกส่วน</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{eventArchiveParts.map((part, index) => (
             <button key={index} type="button" className="vmx-btn vmx-btn-ghost" onClick={() => downloadJSON(part, `vetmock-study-events-part-${index + 1}.json`)}>ส่วน {index + 1}, {part.events.length} รายการ</button>
           ))}</div>
         </div>}
-        <p>เครื่องมือในเครื่องรวมโน้ตวิดีโอ Pinboard Flashcard/Cloze และชุดปิดภาพ รอยเขียน PDF ส่งออกพร้อมไฟล์ได้จากหน้าอ่าน PDF</p>
+        <p>รอยเขียนบน PDF ส่งออกได้จากหน้าอ่าน PDF</p>
         <button type="button" className="vmx-prog-clear" onClick={async () => {
           if (await confirmDialog({
             title: 'ล้างความคืบหน้าหลัก?',

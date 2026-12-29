@@ -164,8 +164,8 @@ test('every read of a member name or picture in src is drawn through public-disp
   // sits directly inside shownName( or shownPicture(. Every other read is
   // listed with its reason, so a new surface that skips the helper fails.
   const EXEMPT = {
-    'src/components/BoardRow.jsx: row.profiles?.username': 'given to MemberFace, which draws it through shownName',
-    'src/components/BoardRow.jsx: row.profiles?.avatar_emoji': 'given to MemberFace, whose Face draws it through shownPicture',
+    'src/components/Board.jsx: row.profiles?.username': 'given to MemberFace, which draws it through shownName',
+    'src/components/Board.jsx: row.profiles?.avatar_emoji': 'given to MemberFace, whose Face draws it through shownPicture',
     'src/components/QComments.jsx: c.profiles?.username': 'given to MemberFace, which draws it through shownName',
     'src/components/QComments.jsx: c.profiles?.avatar_emoji': 'given to MemberFace, whose Face draws it through shownPicture',
     'src/views/RaceView.jsx: p.username': 'given to MemberFace, which draws it through shownName',

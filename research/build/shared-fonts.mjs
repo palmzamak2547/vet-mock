@@ -12,6 +12,8 @@ export const RESEARCH_FONT_FILES = [
   'sarabun-500.woff2',
   'sarabun-600.woff2',
   'sarabun-700.woff2',
+  'sarabun-signs-400.woff2',
+  'sarabun-signs-600.woff2',
 ];
 
 const FONT_URL = /^\/fonts\/([a-z0-9-]+\.woff2)(?:\?.*)?$/;

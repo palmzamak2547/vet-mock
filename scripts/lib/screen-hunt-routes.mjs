@@ -6,4 +6,4 @@ import { EXTRA_ROUTES, SITES } from './screens.mjs';
 const extra = new Set(EXTRA_ROUTES.map(([view]) => view));
 export const screenHuntRoutes = SITES.vetmock.screens
   .filter((s) => s.as !== 'visitor')
-  .map(({ id, path }) => (id === 'wiki-article' ? ['wiki article', path] : extra.has(id) ? [`route ${path}`, path] : [`route ${path}`, path, id]));
+  .map(({ id, path, still }) => (id === 'wiki-article' ? ['wiki article', path] : still || extra.has(id) ? [`route ${path}`, path] : [`route ${path}`, path, id]));

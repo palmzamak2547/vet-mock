@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { openSheet } from '../lib/case-entry.js';
+import { pointerLauncher, takeLauncher } from '../lib/family/launcher.js';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -11,31 +12,8 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(',');
 
-// iOS/WebKit does not consistently focus a button after a tap. Remember the
-// actual pointer launcher so closing a lazily-mounted modal can still return
-// focus to the control the user used, rather than dropping it on <body>.
-let lastPointerLauncher = null;
-if (typeof document !== 'undefined') {
-  const rememberLauncher = (event) => {
-    const target = event.target instanceof Element
-      ? event.target.closest('button, a[href], input, select, textarea, [role="button"]')
-      : null;
-    if (target instanceof HTMLElement) lastPointerLauncher = target;
-  };
-  document.addEventListener('pointerdown', rememberLauncher, true);
-  // WebKit touch emulation and older iOS paths can dispatch touchstart without
-  // the pointerdown the desktop path relies on. Capture both at the same phase;
-  // duplicate delivery is harmless because both events name the same launcher.
-  document.addEventListener('touchstart', rememberLauncher, { capture: true, passive: true });
-  // Keyboard openings must not inherit a launcher from an earlier tap.
-  document.addEventListener('keydown', () => { lastPointerLauncher = null; }, true);
-}
-
-/** The control the last tap landed on, without forgetting it. The search
- *  frame (PaletteFrame) reads it to hand the palette its return target. */
-export function pointerLauncher() {
-  return lastPointerLauncher;
-}
+/** The search frame (PaletteFrame) reads it to hand the palette its return target. */
+export { pointerLauncher };
 
 export function setSheetOrigin(sheet, trigger) {
   if (document.documentElement?.dataset?.design !== 'glass' || !sheet || !trigger?.isConnected || sheet.contains(trigger)) return;
@@ -55,6 +33,9 @@ function getFocusableElements(container) {
   return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(isAvailable);
 }
 
+// One stop for the Tab key: a set of radio buttons is left from whichever of them is chosen, not from its last one.
+const sameStop = (a, b) => a === b || (a?.type === 'radio' && b?.type === 'radio' && a.name !== '' && a.name === b.name && a.form === b.form);
+
 /**
  * Consistent keyboard behavior for the app's modal dialogs.
  *
@@ -70,6 +51,19 @@ export function useModalFocus({ active = true, onClose, initialFocusRef, returnF
   closeRef.current = onClose;
 
   useLayoutEffect(() => (active && !ownBack ? openSheet(() => closeRef.current?.()) : undefined), [active, ownBack]);
+
+  // What opened the dialog is read in the commit that shows it. The first key in the dialog clears what the last tap
+  // landed on, and read any later an Escape pressed at once left the focus nowhere. Nothing found then is asked again
+  // once the dialog it took the place of has given its own focus back.
+  const openedBy = useRef(null);
+  const opener = () => {
+    if (openedBy.current) return openedBy.current;
+    const { activeElement } = document;
+    openedBy.current = [returnFocusRef?.current, takeLauncher(), activeElement === document.body ? null : activeElement]
+      .find((el) => el instanceof HTMLElement) || null;
+    return openedBy.current;
+  };
+  useLayoutEffect(() => { if (active) opener(); }, [active]);
 
   // Keys are listened for from the commit that shows the dialog. A passive
   // effect runs after the browser paints, and WebKit delivered an Escape
@@ -136,10 +130,10 @@ export function useModalFocus({ active = true, onClose, initialFocusRef, returnF
       const last = focusable[focusable.length - 1];
       const current = document.activeElement;
 
-      if (event.shiftKey && (current === first || !dialog.contains(current))) {
+      if (event.shiftKey && (sameStop(current, first) || !dialog.contains(current))) {
         event.preventDefault();
         last.focus({ preventScroll: true });
-      } else if (!event.shiftKey && (current === last || !dialog.contains(current))) {
+      } else if (!event.shiftKey && (sameStop(current, last) || !dialog.contains(current))) {
         event.preventDefault();
         first.focus({ preventScroll: true });
       }
@@ -155,16 +149,7 @@ export function useModalFocus({ active = true, onClose, initialFocusRef, returnF
   useEffect(() => {
     if (!active) return undefined;
 
-    const explicitReturnTarget = returnFocusRef?.current instanceof HTMLElement
-      ? returnFocusRef.current
-      : null;
-    const activeElement = document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
-    const returnTarget = explicitReturnTarget || (lastPointerLauncher?.isConnected
-      ? lastPointerLauncher
-      : activeElement && activeElement !== document.body ? activeElement : null);
-    lastPointerLauncher = null;
+    const returnTarget = opener();
     setSheetOrigin(dialogRef.current, returnTarget);
 
     const focusDialog = () => {
@@ -181,6 +166,7 @@ export function useModalFocus({ active = true, onClose, initialFocusRef, returnF
 
     return () => {
       window.cancelAnimationFrame(frame);
+      openedBy.current = null;
       if (returnTarget?.isConnected) returnTarget.focus({ preventScroll: true });
     };
   }, [active, initialFocusRef, returnFocusRef]);

@@ -5,8 +5,11 @@ import { atlasLocalPlugin } from './scripts/atlas-local-plugin.mjs'
 import { stripUnreadFieldsPlugin } from './scripts/strip-unread-fields.mjs'
 import { FIRST_LOAD_CHUNKS, chunkName } from './scripts/lib/first-load-chunks.mjs'
 import { bootGuard } from './src/lib/family/boot-guard-plugin.mjs'
+import { hoverGate } from './src/lib/family/hover-gate-plugin.mjs'
 import { forgetLostCss } from './scripts/lost-css-plugin.mjs'
+import { englishFirst } from './scripts/english-first-plugin.mjs'
 import { pdfWorkerPlugin } from './scripts/pdf-worker-plugin.mjs'
+import { bankOutlinePlugin } from './scripts/bank-outline-plugin.mjs'
 
 const atlasEntry = (server) => {
   server.middlewares.use((request, _response, next) => {
@@ -18,7 +21,7 @@ const atlasEntry = (server) => {
 export default defineConfig({
   // stripUnreadFieldsPlugin: question and wrap-up fields only the repository's scripts read stay
   // in src/ and out of what the browser downloads (scripts/strip-unread-fields.mjs).
-  plugins: [stripUnreadFieldsPlugin(), react(), forgetLostCss(), pdfWorkerPlugin(), bootGuard({ transform: transformWithEsbuild, inline: true }), atlasLocalPlugin(),{ name: 'atlas-entry', configureServer: atlasEntry, configurePreviewServer: atlasEntry },
+  plugins: [bankOutlinePlugin(), stripUnreadFieldsPlugin(), react(), forgetLostCss(), englishFirst(), pdfWorkerPlugin(), bootGuard({ transform: transformWithEsbuild, inline: true }), atlasLocalPlugin(),{ name: 'atlas-entry', configureServer: atlasEntry, configurePreviewServer: atlasEntry },
     // The commit a Vercel build serves, so a live check reads it from the page instead of from a
     // version string that a release without a changelog entry never changes (5.180.0). Not in
     // atlas.html: its bytes are Atlas's offline revision, and a new revision on every deploy would
@@ -45,6 +48,7 @@ export default defineConfig({
     ],
   },
   worker: { format: 'es', plugins: () => [pdfWorkerPlugin()] },
+  css: { postcss: { plugins: [hoverGate()] } },
   build: {
     manifest: true,
     // Palm compat audit 2026-05-24: was 'esnext' which emits whatever
@@ -121,6 +125,8 @@ export default defineConfig({
           // a request on Home's first visit (perf-budget.spec.js). search-key and
           // fill-stem then sat in vendor-react, which put them on the Atlas's first
           // load too, though it uses neither (perf-budget.mjs, atlas).
+          // The English of the interface in two files (scripts/english-first-plugin.mjs).
+          if (/src\/data\/ui-en\.js\?(first|rest)/.test(id)) return id.endsWith('first') ? 'ui-en-first' : 'ui-en-rest'
           if (/src\/lib\/(public-display|thai-text|search-key|fill-stem)\.js/.test(id)) return 'text-helpers'
           // Every page that keeps what was open on it uses this one, 390 B; alone it was one more request on Home.
           if (id.includes('src/hooks/useEntryState.js')) return 'text-helpers'
@@ -135,11 +141,13 @@ export default defineConfig({
           if (/src\/lib\/share-card\/(kit|fonts|share)\.js/.test(id)) return 'share-kit'
           if (id.includes('src/lib/canvas-wrap.js')) return 'canvas-wrap'
           if (id.includes('src/lib/share-card/palettes.js')) return 'text-helpers'
-          if (/src\/(lib\/(api-auth|install-guide|line-liff|practice-ladder|review-jump|first-tip|family\/hand-file)\.js|components\/DecideLines\.jsx)/.test(id)) return 'view-helpers'
+          if (/src\/(lib\/(api-auth|empty-state-copy|install-guide|line-liff|practice-ladder|caution|review-jump|first-tip|family\/hand-file)\.js|components\/DecideLines\.jsx)/.test(id)) return 'view-helpers'
           // The student's own cards, two kinds of them: Home counts both and the review draws both. What they store with is
           // named too, else it would come along and every page that keeps something on the device would fetch the cards.
           if (/src\/lib\/(user-flashcards|image-occlusion|cloze)\.js/.test(id)) return 'own-cards'
           if (id.includes('src/lib/local-extras.js')) return 'local-extras'
+          // How many questions a course has, and the sums over it: never asked for apart.
+          if (/src\/(data\/q-counts|lib\/q-count-tables)\.js/.test(id)) return 'q-counts'
           // A course's picture: the list, the small copies and the plate that draws them are asked for together. The ring
           // stands with them: Home and the progress page draw both, and alone it was one more request on Home.
           if (/src\/(components\/(SubjectCover|charts\/RingMeter)\.jsx|lib\/subject-cover-src\.js|data\/subject-covers\.js)/.test(id)) return 'subject-cover'
