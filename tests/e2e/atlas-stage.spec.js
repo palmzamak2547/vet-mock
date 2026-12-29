@@ -95,6 +95,9 @@ test('both games ask for the bones or for the organs, and show what they ask for
     await expect(set(name)).toHaveAttribute('aria-pressed', 'true');
     await expect(shown).toHaveAttribute('data-parts-shown', count);
     await expect(page.locator('.vmx-atlas-card').getByRole('img', { name: 'เจอแล้ว 0 จาก 10 ชิ้น' })).toBeVisible();
+    // The first view again brings back the camera, not the bones over an organ that is asked for.
+    await page.getByRole('button', { name: 'คืนมุมมองเริ่มต้น', exact: true }).click();
+    await expect(shown).toHaveAttribute('data-parts-shown', count);
   }
   // Going through the names shows one part alone, its name kept back until it is asked for: a bone, and then an organ.
   await page.getByRole('button', { name: 'ทบทวนชื่อ', exact: true }).click();

@@ -204,13 +204,17 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
     setClinicView('');
     setGhost(false);
   }, []);
+  // What a mode starts without, and what "คืนมุมมองเริ่มต้น" goes back to: while things are looked for, whatever lies over
+  // them, and the muscle paths, which would catch the finger meant for the bone under them.
+  const hiddenIn = useCallback((next, over) => (next !== 'find' ? openedHidden.current(specimen.id)
+    : [...(over.length ? over : openedHidden.current(specimen.id)), ...specimen.parts.filter((item) => item.representation === 'muscle-path').map((item) => item.id)]), [specimen]);
   const reset = useCallback(() => {
     plainView();
-    setHidden(openedHidden.current(specimen.id));
+    setHidden(hiddenIn(mode, asked.over));
     setIsolated(recall);
     if (!recall) setPicked(false);
     run('reset');
-  }, [plainView, recall, run, specimen.id]);
+  }, [plainView, recall, run, hiddenIn, mode, asked]);
   useEffect(() => {
     const previous = document.title;
     document.title = recall
@@ -356,10 +360,7 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
         selected: next === 'recall' ? name[0].id : current.selected,
       }));
       setIsolated(next === 'recall');
-      if (next === 'explore') setHidden(openedHidden.current(specimen.id));
-      // A muscle path would catch the finger meant for the bone under it.
-      if (next === 'find')
-        setHidden([...(over.length ? over : openedHidden.current(specimen.id)), ...specimen.parts.filter((item) => item.representation === 'muscle-path').map((item) => item.id)]);
+      if (next !== 'recall') setHidden(hiddenIn(next, over));
     }
     run('reset');
   };
