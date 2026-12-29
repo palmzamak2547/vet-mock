@@ -124,13 +124,15 @@ test('selecting the current question in the map preserves its practice timer', a
   expect(before).toBeLessThanOrEqual(25);
 
   const openMap = page.getByRole('button', { name: 'ข้อ 1 จาก 2, เปิดแผนผังข้อสอบ' });
+  // On a wide screen the same map also stands beside the question.
+  const map = page.getByRole('dialog');
   await openMap.click();
-  await page.getByRole('button', { name: /^ข้อ 1, ข้อปัจจุบัน/ }).click();
+  await map.getByRole('button', { name: /^ข้อ 1, ข้อปัจจุบัน/ }).click();
   await expect(openMap).toBeVisible();
   expect(await readSeconds()).toBeLessThanOrEqual(before);
 
   await openMap.click();
-  await page.getByRole('button', { name: /^ข้อ 2, ยังไม่ตอบ/ }).click();
+  await map.getByRole('button', { name: /^ข้อ 2, ยังไม่ตอบ/ }).click();
   await expect(page.getByRole('button', { name: 'ข้อ 2 จาก 2, เปิดแผนผังข้อสอบ' })).toBeVisible();
   expect(await readSeconds()).toBeGreaterThan(25);
 });

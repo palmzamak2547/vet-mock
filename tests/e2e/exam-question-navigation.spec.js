@@ -45,6 +45,9 @@ async function finishMove(page) {
 }
 
 test('next and previous show the question after reading a long verdict', async ({ page }) => {
+  // On a wide screen the question and its verdict stand in one screen: a low window still has to be scrolled.
+  const { width } = page.viewportSize();
+  if (width >= 1024) await page.setViewportSize({ width, height: 400 });
   await resume(page, paper);
   await page.locator('.vmx-option').filter({ hasText: foodDefense.options[0] }).click();
   const verdict = page.locator('.vmx-instant-feedback');
