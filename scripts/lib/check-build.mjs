@@ -28,6 +28,10 @@ export function run(command, args, { cwd = ROOT, env = {}, log, limit = 20 * 60_
 export const stop = (child) => { try { process.kill(-child.pid); } catch { /* it has ended */ } };
 export const stopAll = () => { for (const child of running) stop(child); };
 
+// Firefox draws WebGL through a screen only. Where there is none, a drawn one, as CI's runners have (ci-browser.sh --gl).
+export const drawnScreen = (env = process.env, here = fs.existsSync('/usr/bin/xvfb-run')) => (process.platform === 'linux' && !env.DISPLAY && here
+  ? { before: ['/usr/bin/xvfb-run', '--auto-servernum'], env: { LIBGL_ALWAYS_SOFTWARE: '1' } } : { before: [], env: {} });
+
 export const freePort = () => new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
 export async function serve(dist, cwd = ROOT) {
   const port = await freePort();
@@ -41,14 +45,21 @@ export async function serve(dist, cwd = ROOT) {
   throw new Error(`${dist} is not being served`);
 }
 
-/** One name for everything a build reads: the tree as it stands, with edits that are not committed. */
-export function sourceKey() {
+/** The working tree as git names it (the tree a commit of everything here would have), and a way to ask that index. */
+function workingTree() {
   fs.mkdirSync(WORK, { recursive: true });
   const index = path.join(WORK, 'index');
   fs.copyFileSync(path.resolve(ROOT, git('rev-parse', '--git-path', 'index')), index);
   const env = { ...process.env, GIT_INDEX_FILE: index };
   const g = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', env, maxBuffer: 1 << 28 });
   g('add', '-A');
+  return g;
+}
+export const treeKey = () => workingTree()('write-tree').trim();
+
+/** One name for everything a build reads: the tree as it stands, with edits that are not committed. */
+export function sourceKey() {
+  const g = workingTree();
   return createHash('sha1').update(g('ls-files', '-s', '--', 'src', 'public', 'api', 'scripts', '*.html', 'vite.config.js', 'package.json', 'package-lock.json', ':(exclude)scripts/lib/check-*', ':(exclude)scripts/check.mjs', ':(exclude)scripts/look.mjs')).digest('hex').slice(0, 16);
 }
 /** `kind`: plain, prerendered (with the pages written after Vite) or connected (with a database address in it). */

@@ -7,6 +7,8 @@
 # nothing and signs in to nothing. Red means students have a broken version:
 # scheduled-red.yml opens the issue, and the way back is one command, which the
 # run prints: npm run rollback
+# Vercel records deployments of vetmock.com and Research only. VCA and AI are up a few seconds after the merge,
+# minutes before vetmock.com, so the run for vetmock.com reads them as well.
 name: After deploy
 # Each site is checked on its own: the run, and the issue a red one opens, name which.
 run-name: ${{ github.event.deployment.environment && format('After deploy, {0}', github.event.deployment.environment) || 'After deploy' }}
@@ -71,7 +73,7 @@ jobs:
           # A second release can land while this one is being checked: the newest on record is right as well.
           if [ "$site" = vetmock ]; then
             newest=$(gh api -X GET "repos/$GITHUB_REPOSITORY/deployments" -f environment="$ENVIRONMENT" -F per_page=1 --jq '.[0].sha')
-            node scripts/live-check.mjs --site=vetmock "--sha=$SHA,$newest"
+            node scripts/live-check.mjs --site=vetmock,vca,ai "--sha=$SHA,$newest"
           else
             node scripts/live-check.mjs ${site:+--site=$site}
           fi

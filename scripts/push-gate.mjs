@@ -59,9 +59,10 @@ export const LOCAL_PROJECTS = ['chromium-desktop', 'webkit-mobile'];
 // unit suite before any browser runner starts, so a unit failure still shows within minutes.
 // VMX_GATE=full makes the hook run what it ran before: the lints and the unit suite and, when the branch
 // adds or changes a spec file, the build, budgets, contrast and those specs. `npm run gate:push` runs all.
+// What `npm run check` has already seen green on this very tree is not run again (rememberStep).
 export const hookIsFull = (env = process.env) => env.VMX_GATE === 'full';
 export function hookSteps(cwd, base, env = process.env) {
-  if (!hookIsFull(env)) return ['data'];
+  if (!hookIsFull(env)) return stepPassed(cwd, 'data') ? [] : ['data'];
   return changedSpecs(cwd, base).length ? [...ALL_STEPS] : ['data', 'unit'];
 }
 
@@ -115,6 +116,19 @@ function remember(cwd, tree, line) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, `green-${tree}`), `${line}\n`);
 }
+
+/** A step that `npm run check` saw green, for the tree it ran on; a commit of that tree has the same name. */
+export function rememberStep(cwd, step, tree) {
+  const dir = gateRecordPath(cwd);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, `${step}-${tree}`), `${new Date().toISOString()}\n`);
+}
+export function stepPassed(cwd, step, tree = treeOf(cwd)) {
+  return fs.existsSync(path.join(gateRecordPath(cwd), `${step}-${tree}`));
+}
+/** What the push should know about the units, which the hook leaves to CI: whether this tree ever passed them here. */
+export const unitsLine = (cwd) => (stepPassed(cwd, 'unit') ? 'the units are green on this tree (npm run check)'
+  : 'the units have NOT run on this tree here; CI will be the first. Before a push that matters: npm run check -- --only=units');
 
 function run(command, args, { cwd, env = {}, quiet = false, shell = false } = {}) {
   return new Promise((resolve) => {

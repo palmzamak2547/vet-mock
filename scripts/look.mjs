@@ -140,6 +140,7 @@ async function time(browser, origin, look, address) {
 }
 
 fs.mkdirSync(OUT, { recursive: true });
+for (const f of fs.readdirSync(OUT)) if (/\.png$/.test(f)) fs.unlinkSync(path.join(OUT, f)); // a sheet of the look before is easily taken for this one
 const sides = [];
 if (has('old')) { const old = await oldTree(opt('base', 'origin/main'), 'connected'); sides.push({ name: 'old', dist: path.join(old, 'dist-connected') }); }
 const made = await build('connected', sourceKey());
