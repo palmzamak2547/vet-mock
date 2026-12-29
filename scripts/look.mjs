@@ -57,6 +57,8 @@ async function open(browser, origin, look) {
 async function picture(context, origin, spec, file, english) {
   const [address, ...taps] = spec.split('>'); const page = await context.newPage(); const said = [];
   page.on('pageerror', (e) => said.push(`error: ${e.message.slice(0, 160)}`));
+  // A set left half done by the page before would put its question in front of this one.
+  await page.addInitScript(() => { if (!sessionStorage.getItem('look')) { sessionStorage.setItem('look', '1'); for (const k of Object.keys(localStorage)) if (k.startsWith('vmx-inflight')) localStorage.removeItem(k); } });
   try {
     await page.goto(origin + address, { waitUntil: has('hold') ? 'domcontentloaded' : 'load' });
     for (let t = 0; t < 48 && !(await VISITS.vetmock.ready(page)); t += 1) await page.waitForTimeout(250);

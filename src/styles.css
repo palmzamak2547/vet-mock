@@ -1353,13 +1353,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 
 .vmx-nav { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-/* What the exam map's squares mean. */
-.vmx-nav-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px; font-size: 14px; color: var(--clr-ink-soft); }
-.vmx-nav-key i { display: inline-block; box-sizing: border-box; width: 12px; height: 12px; margin-right: 4px; border: 1px solid var(--clr-border); border-radius: 3px; background: var(--clr-surface-2); vertical-align: middle; }
-.vmx-nav-key .is-now { border: 0; background: var(--clr-ink); }
-.vmx-nav-key .is-done { border: 0; background: var(--clr-sage-soft); }
-.vmx-nav-key .is-part { border: 2px dashed var(--clr-part); background: none; }
-.vmx-nav-key svg { margin-right: 4px; color: var(--clr-gold-text); vertical-align: middle; }
 .vmx-nav-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--clr-border); background: transparent; font-size: 14px; font-family: var(--vmx-sans); color: var(--clr-ink-soft); cursor: pointer; transition: all 0.15s; }
 .vmx-nav-btn:hover { border-color: var(--clr-ink); color: var(--clr-ink); }
 .vmx-nav-btn.active { background: var(--clr-ink); color: var(--clr-bg); border-color: var(--clr-ink); }
@@ -2691,7 +2684,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    to the question content, so students can see the passage and
    write at the same time without scrolling up & down.
    On smaller screens fall back to the default stacked flow. */
-.vmx-q-with-passage { display: block; }
 .vmx-q-passage-pane { margin-bottom: 16px; }
 @media (min-width: 1024px) {
   .vmx-q-with-passage {
@@ -2712,20 +2704,35 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     overflow-y: auto;
     margin-bottom: 0;
   }
+  /* One side to read, one to tap: the question with its reason or the set's map under it, and the options. The options
+     reach over every row and the last row takes what is over, so a long reason moves none of them, and they come along
+     down it. Under a picture the reason stands with the options: both stay in sight of the picture. */
+  .vmx-q-content-pane.is-sided { display: grid; grid-template: auto auto 1fr / minmax(0, 6fr) minmax(0, 5fr); gap: 0 32px; align-items: start; }
+  .is-sided > .vmx-q-tap, .has-picture > .vmx-q-read { grid-area: 1 / 2 / -1; position: sticky; top: 8px; }
+  .has-picture > .vmx-q-read { grid-column: 1; margin-top: -10px; }
+  .has-picture > :not(.vmx-q-read) { position: static; grid-area: auto / 2; }
+  .vmx-q-proof { margin-top: 16px; }
+  /* The other hand: the same page in a mirror, its words as they were. */
+  .is-tap-left :is(.is-sided, .vmx-q-with-passage) { direction: rtl; }
+  .is-tap-left :is(.is-sided, .vmx-q-with-passage) > * { direction: ltr; }
   /* A passage that is the question's data (it holds a table) sits above the
      question at every width: in 42% of the card a table's Thai cells wrap
      syllable by syllable. */
   .vmx-q-with-passage.is-data { display: block; }
   .vmx-q-with-passage.is-data .vmx-q-passage-pane { position: static; max-height: none; overflow-y: visible; margin-bottom: 16px; }
+  .vmx-exam-actions:not(.is-data) .vmx-passage-jump { display: none; }
+  /* The row under the options is as wide as they are, so what is read runs to the foot of the screen. */
+  .vmx-exam-actions:is(.is-sided, .has-passage:not(.is-data)) { width: calc(45.5% + 4px); }
+  .vmx-exam-actions:not(.is-tap-left) { margin-left: auto; }
+  .vmx-exam-actions .vmx-exam-next { flex: 1; }
 }
 
 /* Between a passage and its question, in the action row (ExamView). Both of its words take the same room, so the row
    stands still when the passage leaves the screen. Beside a passage in its own column there is nowhere to go. */
 .vmx-exam-jump { display: contents; }
+/* At every width the next question is in reach, however long the reason. Nothing of the page shows through the bar. */
+.vmx-exam-actions { position: sticky; bottom: 0; z-index: var(--z-raised); padding: var(--space-2) var(--space-2) max(var(--space-2), env(safe-area-inset-bottom)); border: 1px solid var(--clr-border); border-radius: var(--r-xl); background: var(--clr-surface); }
 .vmx-passage-jump { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
-@media (min-width: 1024px) {
-  .vmx-exam-actions:not(.is-data) .vmx-passage-jump { display: none; }
-}
 
 .vmx-options { display: flex; flex-direction: column; gap: 10px; }
 .vmx-option {
@@ -5811,13 +5818,11 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   .vmx-exam-actions {
     /* It stands on the edge of the screen, from side to side: as a floating card it let half a line of the page show
        through under and beside it. */
-    position: sticky; bottom: 0;
-    z-index: var(--z-raised);
     flex-direction: row; flex-wrap: nowrap; gap: var(--space-2);
     margin: var(--space-3) calc(-1 * max(16px, env(safe-area-inset-right))) 0 calc(-1 * max(16px, env(safe-area-inset-left)));
     padding: var(--space-2) max(16px, env(safe-area-inset-right)) max(var(--space-2), env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-    border: 1px solid var(--clr-border); border-width: 1px 0 0;
-    background: var(--clr-surface); box-shadow: var(--shadow-md);
+    border-width: 1px 0 0; border-radius: 0;
+    box-shadow: var(--shadow-md);
   }
   .vmx-app:has(.vmx-exam-actions) { padding-bottom: 0; }
   .vmx-exam-actions .vmx-btn { width: auto; }

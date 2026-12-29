@@ -28,22 +28,26 @@ test('the position pill is the exam map opener and says ข้อ, not CASE', ()
   assert.match(night, /\.vmx-progress-case \{ font-family: var\(--vmx-sans\); letter-spacing: 0; \}/);
 });
 
-test('previous and next are one sticky row on a phone, the next one wider', () => {
-  assert.match(exam, /<div className=\{`vmx-btn-row vmx-exam-actions\$\{passage \? ' has-passage' : ''\}/);
+test('previous and next are one row in reach at every width, on a phone from edge to edge with the next one wider', () => {
+  assert.match(exam, /<div className=\{`vmx-btn-row vmx-exam-actions\$\{twoSided\(currentQ\) \? ' is-sided' : ''\}\$\{passage \? ' has-passage' : ''\}/);
   assert.match(exam, /className="vmx-btn vmx-btn-ghost vmx-exam-prev"/);
   assert.match(exam, /className="vmx-btn vmx-btn-primary vmx-exam-next"/);
-  const phone = night.slice(night.indexOf('.vmx-exam-actions {'), night.indexOf('.vmx-exam-actions .vmx-exam-next'));
-  assert.match(phone, /position: sticky;/);
+  // Sticky at every width (5.414.0): under a long reason the next question was below the screen of an iPad.
+  const every = css.match(/\n\.vmx-exam-actions \{([^}]*)\}/)?.[1] || '';
+  assert.match(every, /position: sticky; bottom: 0;/);
+  assert.match(every, /background: var\(--clr-surface\);/);
+  assert.match(every, /env\(safe-area-inset-bottom\)/);
+  const at = night.indexOf('\n  .vmx-exam-actions {');
+  const phone = night.slice(at, night.indexOf('.vmx-exam-actions .vmx-exam-next', at));
   // On the edge of the screen, clear of the home indicator (5.368.2: as a floating card it let half a line show under it).
-  assert.match(phone, /position: sticky; bottom: 0;/);
+  assert.match(phone, /border-width: 1px 0 0; border-radius: 0;/);
   assert.match(phone, /padding: [^;]*env\(safe-area-inset-bottom\)/);
   assert.match(phone, /flex-direction: row; flex-wrap: nowrap;/);
   assert.match(night, /\.vmx-exam-actions \.vmx-exam-prev \{ flex: 0 1 38%/);
   assert.match(night, /\.vmx-exam-actions \.vmx-exam-next \{ flex: 1 1 62%; \}/);
   // Inside the 640px block, which is where the phone rules of this file live.
-  const at = night.indexOf('.vmx-exam-actions {');
   const mediaOpen = night.lastIndexOf('@media (max-width: 640px)', at);
-  assert.ok(mediaOpen > 0 && night.indexOf('}\n}', mediaOpen) > at, 'the sticky bar is a phone rule');
+  assert.ok(mediaOpen > 0 && night.indexOf('}\n}', mediaOpen) > at, 'from edge to edge is a phone rule');
 });
 
 // 5.235.0: sticky at every size, not only on a phone (the iPad in landscape

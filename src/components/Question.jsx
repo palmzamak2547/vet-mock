@@ -101,7 +101,11 @@ const checkKeyOf = (sessionId, q) => `${sessionId || ''}|${q?.subject || '?'}:${
 /** Whether a fill-in or tfc item was checked in this attempt: the live tally counts a typed item only then. */
 export const typedChecked = (q, sessionId = null) => FILL_CHECKED.has(checkKeyOf(sessionId, q));
 
-export default function QuestionComponent({ promptRef, passageSlot = null, currentQ, currentAnswer, answerCurrent, isBookmarked, toggleBookmark, note, onNoteChange, showNote, setShowNote, revealAnswer, onOpenWiki, answerRun = 0, thaiNote = null, ownerId = null, clock = null, langToggle = null, timed = false, onTypedCheck = null, sessionId = null }) {
+// On a wide screen the reason stands beside the options, and the set's map holds its place until then. A passage has two
+// columns of its own, and matching and writing need the whole width.
+export const twoSided = (q) => !q.passage && ['mcq', 'tf', 'fill', 'tfc'].includes(q.type);
+
+export default function QuestionComponent({ promptRef, passageSlot = null, currentQ, currentAnswer, answerCurrent, isBookmarked, toggleBookmark, note, onNoteChange, showNote, setShowNote, revealAnswer, onOpenWiki, answerRun = 0, thaiNote = null, ownerId = null, clock = null, langToggle = null, timed = false, onTypedCheck = null, sessionId = null, beside = null, wide = false, tapLeft = false }) {
   // A verdict is fresh when this visit to the question began unanswered: the
   // student answered it just now. Coming back to a question answered earlier
   // shows its verdict again, but Mochi does not react and the phone stays
@@ -609,8 +613,102 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
     </div>
   );
 
+  const picture = figureSrc && (
+    <ZoomableImage
+      src={figureSrc}
+      alt={figureAlt}
+      caption={currentQ.imageCaption}
+      credit={currentQ.imageCredit}
+      sourceUrl={currentQ.imageSourceUrl}
+      maxHeight={420}
+    />
+  );
+  const sided = twoSided(currentQ);
+
+  // What a reason leads on to: its picture, its papers and its chapter. On a wide screen they stand under the options,
+  // in sight at once, where a long reason left that side empty. Under a picture the reason itself stands there.
+  const proof = {
+    figure: explainFigure,
+    evidence,
+    wikiLink: onOpenWiki && <WikiLinkForQuestion q={currentQ} onOpenWiki={onOpenWiki} correct={mcqOk || tfOk || fillOk || Boolean(tfcOut?.correct)} />,
+  };
+  const toTap = wide && sided && !picture;
+  const source = <QSourceChip key={`source:${compoundId}`} q={currentQ} revealed={keyShown} />;
+  // The one panel that says why, for the kinds of question it stands beside (twoSided above).
+  const reason = mcqRevealed ? (
+    <InstantFeedback
+      // One panel per question: moving between two answered
+      // questions used to keep the first one's panel, and with it
+      // "answered just now".
+      key={compoundId}
+      ok={mcqOk}
+      run={answerRun}
+      fresh={freshVerdict}
+      keyMarked correctNode={Array.isArray(currentQ.options) && <RichText text={currentQ.options[currentQ.answer]} />}
+      explain={currentQ.explain} listen={explainListen} listenNote={explainNote} explainRef={explainRef} reading={explainOn} onShown={warmExplain}
+      {...(toTap ? null : proof)}
+      subject={currentQ.subject}
+      foldOtherOptions
+      caution={cautionChip}
+      coach={!mcqOk && <MissCoach key={currentQ.id} q={currentQ} chosen={currentAnswer} />}
+      picked={mcqOk ? undefined : currentQ.options?.[currentAnswer]}
+    />
+  ) : tfRevealed ? (
+    <InstantFeedback
+      key={compoundId}
+      ok={tfOk}
+      run={answerRun}
+      fresh={freshVerdict}
+      correctNode={<>{currentQ.answer === true ? 'True' : 'False'}</>}
+      caution={cautionChip}
+      // Say what the statement was even when the student got it
+      // right: on a true/false question "คุณตอบถูก" and "ข้อความนี้ผิด"
+      // are both true at once, and only one of them was on screen.
+      alwaysShowCorrect
+      explain={currentQ.explain} listen={explainListen} listenNote={explainNote} explainRef={explainRef} reading={explainOn} onShown={warmExplain}
+      {...(toTap ? null : proof)}
+      subject={currentQ.subject}
+    />
+  ) : fillRevealed ? (
+    <InstantFeedback
+      key={compoundId}
+      ok={fillOk}
+      // Partly right has its own mark and colour, as Review draws it (◐ 2/3): a cross read as all wrong.
+      // Each wrong blank has its key right under it, so the panel does not print the key again.
+      headline={fillOk ? null : fillRight > 0 ? `◐ ถูก ${fillRight} จาก ${fillCount} ช่อง` : '✗ ยังไม่ถูก'}
+      partial={!fillOk && fillRight > 0}
+      focusOnShow
+      caution={cautionChip}
+      run={answerRun}
+      fresh={fillCheckedNow === compoundId}
+      correctNode={null}
+      explain={currentQ.explain} listen={explainListen} listenNote={explainNote} explainRef={explainRef} reading={explainOn} onShown={warmExplain}
+      {...(toTap ? null : proof)}
+      subject={currentQ.subject}
+    />
+  ) : tfcRevealed ? (
+    <InstantFeedback
+      key={compoundId}
+      ok={tfcOut.correct}
+      headline={tfcHeadline}
+      partial={!tfcOut.correct && tfcOut.verdict}
+      focusOnShow
+      caution={cautionChip}
+      run={answerRun}
+      fresh={fillCheckedNow === compoundId}
+      // A false statement always shows its corrected sentence, a right answer included.
+      alwaysShowCorrect={currentQ.answer === false}
+      correctNode={<TfcKey q={currentQ} />}
+      explain={currentQ.explain} listen={explainListen} listenNote={explainNote} explainRef={explainRef} reading={explainOn} onShown={warmExplain}
+      {...(toTap ? null : proof)}
+      subject={currentQ.subject}
+    />
+  ) : null;
+
   const contentBlock = (
-    <div className="vmx-q-content-pane" ref={promptRef} tabIndex={-1}>
+    <div className={`vmx-q-content-pane${sided ? ` is-sided${picture ? ' has-picture' : ''}` : ''}`} ref={promptRef} tabIndex={-1}>
+      <div className="vmx-q-read">
+      {!currentQ.passage && picture}
       {fillParts ? (
         // A fill-in stem: each gap is a numbered place, and shows the words typed for it.
         <h2 ref={stemRef} className={`vmx-qtext vmx-fill-stem${readWhat === 'q' && readKind === 'stem' ? ' is-reading' : ''}`}>
@@ -662,37 +760,17 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
         </div>
       )}
 
+      </div>
+
+      <div className="vmx-q-tap">
       {currentQ.type === 'mcq' && (
-        <>
-          <MCQOptions
-            currentQ={currentQ}
-            currentAnswer={currentAnswer}
-            answerCurrent={answerCurrent}
-            revealed={mcqRevealed}
-            readingOption={readOption}
-          />
-          {mcqRevealed && (
-            <InstantFeedback
-              // One panel per question: moving between two answered
-              // questions used to keep the first one's panel, and with it
-              // "answered just now".
-              key={compoundId}
-              ok={mcqOk}
-              run={answerRun}
-              fresh={freshVerdict}
-              keyMarked correctNode={Array.isArray(currentQ.options) && <RichText text={currentQ.options[currentQ.answer]} />}
-              explain={currentQ.explain} listen={explainListen} listenNote={explainNote} explainRef={explainRef} reading={explainOn} onShown={warmExplain}
-              figure={explainFigure}
-              evidence={evidence}
-              subject={currentQ.subject}
-              foldOtherOptions
-              caution={cautionChip}
-              coach={!mcqOk && <MissCoach key={currentQ.id} q={currentQ} chosen={currentAnswer} />}
-              picked={mcqOk ? undefined : currentQ.options?.[currentAnswer]}
-              wikiLink={onOpenWiki && <WikiLinkForQuestion q={currentQ} onOpenWiki={onOpenWiki} correct={mcqOk} />}
-            />
-          )}
-        </>
+        <MCQOptions
+          currentQ={currentQ}
+          currentAnswer={currentAnswer}
+          answerCurrent={answerCurrent}
+          revealed={mcqRevealed}
+          readingOption={readOption}
+        />
       )}
 
       {currentQ.type === 'tf' && (() => {
@@ -717,9 +795,7 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
           if (isKey) return picked ? { mark: '✓ เฉลย, คุณตอบ', said: 'เฉลย และคุณตอบข้อนี้' } : { mark: '✓ เฉลย', said: 'เฉลย' };
           return picked ? { mark: '✗ คุณตอบ', said: 'คุณตอบข้อนี้ ไม่ใช่เฉลย' } : null;
         };
-        const correctIsTrue = currentQ.answer === true;
         return (
-          <>
             <div className="vmx-tf-row" role="group" aria-label="เลือกคำตอบ True หรือ False">
               {[true, false].map((value) => {
                 const mark = tfMark(value);
@@ -740,26 +816,6 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
                 );
               })}
             </div>
-            {tfRevealed && (
-              <InstantFeedback
-                key={compoundId}
-                ok={tfOk}
-                run={answerRun}
-                fresh={freshVerdict}
-                correctNode={<>{correctIsTrue ? 'True' : 'False'}</>}
-                caution={cautionChip}
-                // Say what the statement was even when the student got it
-                // right: on a true/false question "คุณตอบถูก" and "ข้อความนี้ผิด"
-                // are both true at once, and only one of them was on screen.
-                alwaysShowCorrect
-                explain={currentQ.explain} listen={explainListen} listenNote={explainNote} explainRef={explainRef} reading={explainOn} onShown={warmExplain}
-                figure={explainFigure}
-                evidence={evidence}
-                subject={currentQ.subject}
-                wikiLink={onOpenWiki && <WikiLinkForQuestion q={currentQ} onOpenWiki={onOpenWiki} correct={tfOk} />}
-              />
-            )}
-          </>
         );
       })()}
 
@@ -823,26 +879,6 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
               <RevealTimingToggle mode={writtenTiming} onChange={setWrittenTiming} rowLabel={REVEAL_LABELS.writtenRow} endLabel={REVEAL_LABELS.end} />
             </div>
           )}
-          {fillRevealed && (
-            <InstantFeedback
-              key={compoundId}
-              ok={fillOk}
-              // Partly right has its own mark and colour, as Review draws it (◐ 2/3): a cross read as all wrong.
-              // Each wrong blank has its key right under it, so the panel does not print the key again.
-              headline={fillOk ? null : fillRight > 0 ? `◐ ถูก ${fillRight} จาก ${fillCount} ช่อง` : '✗ ยังไม่ถูก'}
-              partial={!fillOk && fillRight > 0}
-              focusOnShow
-              caution={cautionChip}
-              run={answerRun}
-              fresh={fillCheckedNow === compoundId}
-              correctNode={null}
-              explain={currentQ.explain} listen={explainListen} listenNote={explainNote} explainRef={explainRef} reading={explainOn} onShown={warmExplain}
-              figure={explainFigure}
-              evidence={evidence}
-              subject={currentQ.subject}
-              wikiLink={onOpenWiki && <WikiLinkForQuestion q={currentQ} onOpenWiki={onOpenWiki} correct={fillOk} />}
-            />
-          )}
         </div>
       )}
 
@@ -860,28 +896,13 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
               <RevealTimingToggle mode={writtenTiming} onChange={setWrittenTiming} rowLabel={REVEAL_LABELS.writtenRow} endLabel={REVEAL_LABELS.end} />
             </div>
           )}
-          {tfcRevealed && (
-            <InstantFeedback
-              key={compoundId}
-              ok={tfcOut.correct}
-              headline={tfcHeadline}
-              partial={!tfcOut.correct && tfcOut.verdict}
-              focusOnShow
-              caution={cautionChip}
-              run={answerRun}
-              fresh={fillCheckedNow === compoundId}
-              // A false statement always shows its corrected sentence, a right answer included.
-              alwaysShowCorrect={currentQ.answer === false}
-              correctNode={<TfcKey q={currentQ} />}
-              explain={currentQ.explain} listen={explainListen} listenNote={explainNote} explainRef={explainRef} reading={explainOn} onShown={warmExplain}
-              figure={explainFigure}
-              evidence={evidence}
-              subject={currentQ.subject}
-              wikiLink={onOpenWiki && <WikiLinkForQuestion q={currentQ} onOpenWiki={onOpenWiki} correct={tfcOut.correct} />}
-            />
-          )}
         </div>
       )}
+      {toTap && keyShown && <div className="vmx-q-proof">{proof.figure}{proof.evidence}{proof.wikiLink}</div>}
+      {toTap && source}
+      </div>
+
+      {reason}
 
       {currentQ.type === 'match' && (
         <MatchDragDrop
@@ -950,12 +971,13 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
           Collapsed by default to keep the card clean; tap to expand once the
           key is on screen. Keyed per question: an open panel on one question
           used to stay open on the next. */}
-      <QSourceChip key={`source:${compoundId}`} q={currentQ} revealed={keyShown} />
+      {!toTap && source}
+      {(sided || (currentQ.passage && !hasTable(currentQ.passage))) && beside && !keyShown && <div className="vmx-q-beside">{beside}</div>}
     </div>
   );
 
   return (
-    <div className="vmx-question-card">
+    <div className={`vmx-question-card${tapLeft ? ' is-tap-left' : ''}`}>
       {/* The header is one row (audit item 7, 11 Nov 2026): the type,
           subject, topic and paper on one truncating line at the left, the
           five 44px controls at the right where the thumb finds them. A
@@ -1059,16 +1081,7 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
       {ttsNote?.what === 'q' && <p className="vmx-tts-note" role="status">{ttsNote.text}</p>}
       <OptionalFeature label="เสียงอ่าน"><ReadAloudBar jobPrefix={jobPrefix} engine={engine} timed={timed} /></OptionalFeature>
 
-      {figureSrc && (
-        <ZoomableImage
-          src={figureSrc}
-          alt={figureAlt}
-          caption={currentQ.imageCaption}
-          credit={currentQ.imageCredit}
-          sourceUrl={currentQ.imageSourceUrl}
-          maxHeight={420}
-        />
-      )}
+      {currentQ.passage && picture}
 
       {/* Layout switch: with-passage = grid on wide / stacked on narrow */}
       {currentQ.passage ? (

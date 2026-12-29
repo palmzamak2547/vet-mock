@@ -40,7 +40,7 @@ test('the wrong-answer banner never says the answer is marked with a tick', () =
   assert.deepEqual(callers.map((caller) => /\bkeyMarked\b/.test(caller)), [true, false, false, false]);
   assert.match(body, /<div className=\{keyMarked \? 'vmx-sr-only' : 'a'\}><span className="k">เฉลย<\/span>/);
   // The words carry the choice (11 Nov 2026): no tick or cross in the true/false key.
-  assert.ok(callers[1].includes("correctIsTrue ? 'True' : 'False'"));
+  assert.ok(callers[1].includes("currentQ.answer === true ? 'True' : 'False'"));
 });
 
 // ── Home ────────────────────────────────────────────────────────────────────

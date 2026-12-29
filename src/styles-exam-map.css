@@ -1,0 +1,25 @@
+/* The set as an answer sheet: beside the question on a wide screen, in a dialog on a phone (ExamMap.jsx).
+   The cells, right and wrong are the result's own (.vmx-res-cell in styles.css). */
+.vmx-set-map { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.vmx-q-content-pane:not(.has-picture) .vmx-set-map { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.vmx-set-map.is-beside { max-height: min(56vh, 480px); overflow-y: auto; overscroll-behavior: contain; }
+.vmx-set-map .vmx-res-cell { position: relative; }
+.vmx-set-map .vmx-res-cell.is-open { border-color: var(--clr-border); background: var(--clr-surface-2); color: var(--clr-ink); font-weight: 500; }
+.vmx-set-map .vmx-res-cell.is-answered { background: var(--clr-sage-soft); color: var(--clr-ink); }
+.vmx-set-map .vmx-res-cell.is-part { border: 2px dashed var(--clr-part); background: none; color: var(--clr-ink); }
+.vmx-set-map .vmx-res-cell.is-now { background: var(--clr-ink); color: var(--clr-surface); }
+.vmx-set-map .star { position: absolute; top: 4px; right: 4px; display: flex; color: var(--clr-gold-text); }
+.vmx-set-map .is-now .star { color: inherit; }
+.vmx-set-count { margin: 0; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
+.vmx-set-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -10px 0 2px; }
+/* Under a picture's or an article's question the map stands below the options. */
+:is(.has-picture, .vmx-q-with-passage) .vmx-set-head { margin-top: 6px; }
+.vmx-set-swap { display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch-min); padding: 0 8px; border: 0; border-radius: var(--r-md); background: none; color: var(--clr-ink-soft); font: 500 14px/1.5 var(--vmx-sans); white-space: nowrap; cursor: pointer; }
+.vmx-set-swap:hover { background: var(--clr-surface-2); color: var(--clr-ink); }
+/* What the squares mean. */
+.vmx-nav-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px; font-size: 14px; color: var(--clr-ink-soft); }
+.vmx-nav-key i { display: inline-block; box-sizing: border-box; width: 12px; height: 12px; margin-right: 4px; border: 1px solid var(--clr-border); border-radius: 3px; background: var(--clr-surface-2); vertical-align: middle; }
+.vmx-nav-key .is-now { border: 0; background: var(--clr-ink); }
+.vmx-nav-key .is-answered { border: 0; background: var(--clr-sage-soft); }
+.vmx-nav-key .is-part { border: 2px dashed var(--clr-part); background: none; }
+.vmx-nav-key svg { margin-right: 4px; color: var(--clr-gold-text); vertical-align: middle; }

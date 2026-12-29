@@ -400,6 +400,8 @@ test.describe('VetMock smoke flow', () => {
     // exact string, and click whichever instance this viewport actually
     // shows — DOM order differs between desktop and mobile layouts.
     const wikiEntries = page.getByRole('button', { name: /VetWiki/ });
+    // Home is a download of its own: on a slow machine the network is quiet for a moment before it is drawn.
+    await expect(wikiEntries.filter({ visible: true }).first()).toBeVisible();
     const wikiEntryCount = await wikiEntries.count();
     let openedWiki = false;
     for (let i = 0; i < wikiEntryCount; i++) {
