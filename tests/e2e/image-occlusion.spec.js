@@ -121,7 +121,9 @@ test('a deck shows its boxes where they were laid, whatever the shape of its pic
   await expect(play).not.toContainText('Aorta');
   await page.mouse.click(...await play.locator('.vmx-occ-layer img').evaluate((img) => { const r = img.getBoundingClientRect(); return [r.left + r.width * 0.3, r.top + r.height * 0.15]; }));
   await expect(play).toContainText('Aorta');
-  expect(await page.evaluate(() => window.__places), 'the picture jumped while it came').toHaveLength(1);
+  // On a busy machine all of this fits between two frames, and nothing has been looked at yet.
+  const places = await page.evaluate(() => new Promise((seen) => requestAnimationFrame(() => requestAnimationFrame(() => seen(window.__places)))));
+  expect(places, 'the picture jumped while it came').toHaveLength(1);
   await expect(play).toContainText('เปิดไป 1 จาก 2 กล่อง');
   await play.getByRole('button', { name: 'เปิดกล่อง 2', exact: true }).click();
   await expect(play).toContainText('Left ventricle');

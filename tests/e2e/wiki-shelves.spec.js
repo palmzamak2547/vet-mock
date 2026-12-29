@@ -73,6 +73,7 @@ test('a volume pulled out shows its own pictures, each a way into the library', 
   await page.keyboard.press('Escape');
   await expect(room).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'คลังภาพแล็บ' })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => history.state?.vmxCaseSheet ?? null)).toBe(null); // its own step back has landed
   await page.goBack();
   await expect(plates.first()).toBeVisible();
 });

@@ -382,6 +382,9 @@ test('the X and the browser Back ask the same question, and it keeps the set', a
   const fromX = (await dialog.innerText()).replace(/\s+/g, ' ').trim();
   await dialog.getByRole('button', { name: 'ทำต่อ', exact: true }).click();
   await expect(dialog).toHaveCount(0);
+  // The dialog's own step back has landed: goBack() aims at the entry before the last one that stood, and sent while
+  // that step was on its way it asked for the same one, so no Back was heard.
+  await expect.poll(() => page.evaluate(() => history.state?.vmxCaseSheet ?? null)).toBe(null);
   // Back asks as well, and Back again takes the question away and keeps the set.
   await page.goBack();
   await expect(dialog).toBeVisible();
