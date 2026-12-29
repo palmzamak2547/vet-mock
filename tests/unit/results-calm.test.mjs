@@ -18,6 +18,8 @@ const stubs = [
     .map((name) => ({ match: `/${name}\\.jsx$`, contents: nothing })),
   { match: '/DigitRoll\\.jsx$', contents: 'export default function DigitRoll({ value }) { return String(value); }' },
   { match: '/ShareSetSheet\\.jsx$', contents: 'export default function ShareSetSheet(props) { globalThis.__sheet = props; return null; }' },
+  // The sheet comes when it is asked for; here it is there at once.
+  { match: '/lib/lazy-retry\\.js$', contents: 'export const lazyWithRetry = (load) => { let View = () => null; load().then((m) => { View = m.default; }); return Object.assign((props) => View(props), { prefetch() {} }); };' },
   { match: '/hooks/useMotionPreferences\\.js$', contents: 'export const useMotionPreferences = () => ({ preferences: { mode: "auto", companion: true, haptics: false }, reduced: true });' },
   { match: '/lib/haptics\\.js$', contents: 'export const haptic = () => false;' },
   { match: '/lib/confetti\\.js$', contents: 'export const fireConfetti = () => {}; export const clearConfetti = () => {};' },

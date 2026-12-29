@@ -283,3 +283,49 @@ test('the map says how each question went, and a cell opens the answers at that 
   await expect(page.getByRole('button', { name: /ผิด/ }).first()).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.vmx-review-item')).toHaveCount(3);
 });
+
+test('on a wide screen what was missed stands beside the score, with what is right, and opens its answer', async ({ page, context }) => {
+  await setup(context);
+  await page.setViewportSize({ width: 1133, height: 687 });
+  await openPractice(page, 10);
+  await play(page, 'rwrrwrrrrr');
+  await page.getByRole('button', { name: 'ดูผลลัพธ์' }).click();
+  await results(page);
+
+  const missed = page.getByRole('region', { name: 'ข้อที่พลาด' });
+  const rows = missed.getByRole('listitem');
+  await expect(rows).toHaveCount(2);
+  expect(await missed.locator('.vmx-miss-n').allInnerTexts()).toEqual(['2', '5']);
+  for (const row of await rows.all()) {
+    // A stem or an answer too long for its line ends in "…"; what stands before it is the bank's own.
+    const [asked, right, yours] = await Promise.all(['.vmx-miss-asked', '.vmx-miss-right > :last-child', '.vmx-miss-yours > :last-child'].map(async (part) => norm(await row.locator(part).innerText()).replace(/…$/, '')));
+    const key = [...KEY].filter(([stem]) => stem.replace(/\*/g, '').startsWith(asked)).map(([, answer]) => answer.replace(/\*/g, ''));
+    expect(key.some((answer) => answer.startsWith(right)), `${asked}: ${right}`).toBe(true);
+    expect(yours).not.toBe(right);
+  }
+
+  // Both columns reach the edges of the page, and the first miss is read without a scroll.
+  const box = (what) => what.evaluate((el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; });
+  const [score, list, first] = [await box(page.getByRole('region', { name: 'ผลชุดนี้' })), await box(missed), await box(rows.first())];
+  expect(score.left).toBeLessThan(48);
+  expect(list.right).toBeGreaterThan(1133 - 48);
+  expect(list.left).toBeGreaterThan(score.right);
+  expect(first.bottom).toBeLessThan(687);
+
+  await rows.nth(1).getByRole('button').click();
+  const fifth = page.locator('.vmx-review-item').nth(4);
+  await expect(fifth).toContainText('ข้อ 5');
+  await expect.poll(() => fifth.evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBeLessThan(140);
+  await page.goBack();
+  await expect(missed).toBeVisible();
+
+  // Upright, the rungs of the ladder stand one under the other: beside each other their words broke in the middle.
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await expect(missed).toBeVisible();
+  const rungs = await page.locator('.vmx-ladder-step').evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().left)));
+  expect(new Set(rungs).size).toBe(1);
+  // A phone keeps its short page: the answers are one tap away.
+  await page.setViewportSize({ width: 480, height: 960 });
+  await expect(missed).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'ดูเฉลย', exact: true })).toBeVisible();
+});

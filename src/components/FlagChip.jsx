@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import NavIcon from './NavIcon.jsx';
-import { cautionChipShown, CAUTION_CHIP_TEXT } from '../lib/source-line.js';
+import { cautionChipShown, CAUTION_CHIP_TEXT } from '../lib/caution.js';
 
 // ────────────────────────────────────────────────────────────────
 // FlagChip — "ข้อควรระวัง": the key of this question is in dispute (a

@@ -1837,9 +1837,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    until 5.388.0, it touched the count above it. */
 .vmx-subject-progress-bar {
   position: absolute;
-  top: calc(var(--subject-cover-height) - 4px);
-  left: 0;
-  right: 0;
+  inset: calc(var(--subject-cover-height) - 4px) 0 auto;
   height: 5px;
   background: color-mix(in srgb, var(--clr-ink) 14%, var(--clr-surface));
   overflow: hidden;
@@ -1847,7 +1845,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 .vmx-subject-progress-fill {
   height: 100%;
-  width: 100%;
   background: var(--clr-sage);
   /* Scale, not width: two dozen cards growing by width laid the page out on
      every frame of a page change. --p is the 0-1 fill. */
@@ -6056,12 +6053,12 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 }
 /* What is no course of a term (the whole year, VCA) lies flat above the terms, so that the courses are on the first screen. */
 .vmx-subject-grid.is-lead { margin-bottom: 0; }
-.is-lead > .vmx-subject-card--illustrated { display: grid; grid-template: 1fr auto auto 1fr / clamp(56px, 15vw, 84px) minmax(0, 1fr); column-gap: 12px; min-height: 84px; padding: 0 12px 0 0; }
+.is-lead > .vmx-subject-card--illustrated { display: grid; grid-template: minmax(8px, 1fr) auto auto minmax(8px, 1fr) / clamp(56px, 15vw, 84px) minmax(0, 1fr); column-gap: 12px; min-height: 84px; padding: 0 12px 0 0; }
 .is-lead .vmx-subject-cover { grid-row: 1 / -1; height: 100%; min-height: 0; margin: 0; border: 0; }
 .is-lead .title { grid-row: 2; }
 .is-lead .count { grid-row: 3; }
 .is-lead .sub { display: none; }
-.is-lead .vmx-subject-progress-bar { top: auto; bottom: 0; }
+.is-lead .vmx-subject-progress-bar { inset: auto 0 0; }
 /* Home on a phone: three courses to a row, so all of a year's courses pass in two screens. The course list under
    "ฝึกข้อสอบ" keeps the large cards. */
 @media (min-width: 360px) and (max-width: 1023px) { .vmx-duty-stream .vmx-subject-card .sub { display: none; } }
@@ -6904,27 +6901,25 @@ body.vmx-fullscreen { overflow: hidden; overscroll-behavior: none; }
 .vmx-res-thumb { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; padding: 8px max(16px, env(safe-area-inset-left, 0px)) calc(8px + var(--vmx-bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--clr-bg) 70%, transparent); pointer-events: none; }
 .vmx-res-primary { pointer-events: auto; display: flex; align-items: center; gap: 12px; width: 100%; max-width: 520px; min-height: 56px; margin: 0 auto; padding: 8px 16px; border: 0; border-radius: var(--r-lg); background: var(--vmx-color-learning); color: var(--vmx-color-learning-on); font: inherit; text-align: left; cursor: pointer; box-shadow: var(--shadow-md); }
 .vmx-res-primary:hover { filter: brightness(0.95); }
-.vmx-res-primary:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 2px; }
-.vmx-res-primary-words { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.vmx-res-primary-label { text-wrap: balance; font-size: 16px; font-weight: 700; line-height: 1.3; }
+.vmx-res-primary:focus-visible, .vmx-res-find:focus-visible, .vmx-res-next:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 2px; }
+.vmx-res-primary-words, .vmx-res-next-words { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.vmx-res-primary-label, .vmx-res-next-label { text-wrap: balance; font-size: 16px; font-weight: 700; line-height: 1.3; }
 .vmx-res-primary-sub { font-size: 14px; line-height: 1.4; }
 .vmx-res-primary-arrow { display: inline-flex; flex-shrink: 0; }
 .vmx-res-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
 .vmx-res-pair > .vmx-btn { text-wrap: balance; min-height: 48px; width: 100%; justify-content: center; }
 .vmx-res-find, .vmx-res-next { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 16px; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); color: var(--clr-ink); font: inherit; text-align: left; cursor: pointer; }
 .vmx-res-find:hover, .vmx-res-next:hover { border-color: var(--clr-ink-soft); }
-.vmx-res-find:focus-visible, .vmx-res-next:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 2px; }
-.vmx-res-next-icon { display: inline-flex; color: var(--clr-ink-soft); flex-shrink: 0; }
-.vmx-res-next-words { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.vmx-res-next-label { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.vmx-res-next-icon, .vmx-res-next-go { display: inline-flex; color: var(--clr-ink-soft); flex-shrink: 0; }
 .vmx-res-next-sub { font-size: 14px; line-height: 1.4; color: var(--clr-ink-soft); }
-.vmx-res-next-go { display: inline-flex; color: var(--clr-ink-soft); }
-@media (min-width: 900px) {
+@media (min-width: 760px) {
   .vmx-results { padding-bottom: 24px; }
-  .vmx-results-grid { grid-template-columns: minmax(0, 360px) minmax(0, 420px); max-width: 804px; gap: 24px; align-items: start; }
+  .vmx-results-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); max-width: none; gap: 24px; align-items: start; }
   .vmx-res-thumb { position: static; padding: 0; background: none; order: -1; }
   .vmx-res-primary { max-width: none; box-shadow: none; }
 }
+/* Beside the actions on an upright tablet a rung is too narrow for its word: one to a row. */
+@media (min-width: 760px) and (max-width: 1023px) { .vmx-res-seen .vmx-ladder { grid-template-columns: none; } }
 
 /* ── How the set went, seen ────────────────────────────────────────────
    One cell per question in the order of the set (SetSeen.jsx). A mark and a

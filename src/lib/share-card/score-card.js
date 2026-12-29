@@ -11,6 +11,7 @@ import {
   createCard, paper, cropMarks, masthead, footer, ghostNumeral, thaiDate, rule, sticker, fitCard, plateBand,
   LIVE, SIZE, FAMILY, W, CORE, STORY,
 } from './kit.js';
+export { picture } from './kit.js';
 import { CARD_PLATES } from '../../data/art.js';
 
 /** The frieze over the score: Muybridge's horse clearing a post, as a set clears its bar. */

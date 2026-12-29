@@ -35,7 +35,8 @@ import OptionalFeature from './OptionalFeature.jsx';
 // it became one more request on Home (perf-budget.spec.js).
 const ReadAloudBar = lazyWithRetry(() => import('./ReadAloudBar.jsx'));
 import QSourceChip from './QSourceChip.jsx';
-import { followsExamPattern, holdsTopicChip, topicChipText, TOPIC_CHIP_WAIT, cautionChipShown } from '../lib/source-line.js';
+import { followsExamPattern, holdsTopicChip, topicChipText, TOPIC_CHIP_WAIT } from '../lib/source-line.js';
+import { cautionChipShown } from '../lib/caution.js';
 import PinButton from './PinButton.jsx';
 import { promptDialog, alertDialog } from '../lib/dialog.js';
 import { sendFeedback } from '../lib/feedback-client.js';

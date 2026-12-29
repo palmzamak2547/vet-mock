@@ -1,0 +1,20 @@
+/* The questions a set was lost on, beside its score (components/MissedAnswers.jsx). The number wears the colour of its
+   cell in the map of the set. */
+.vmx-miss { padding: 12px 16px 4px; border: 1px solid var(--clr-border); border-radius: var(--r-xl); background: var(--clr-surface); }
+.vmx-miss h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; line-height: var(--lh-heading); color: var(--clr-ink-soft); }
+.vmx-miss ol { margin: 0; padding: 0; list-style: none; }
+.vmx-miss li + li { border-top: 1px solid var(--clr-border); }
+.vmx-miss li button { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: start; gap: 2px 12px; width: 100%; padding: 12px 0; border: 0; background: none; color: var(--clr-ink); font: inherit; font-size: 14px; line-height: 1.55; text-align: left; cursor: pointer; }
+.vmx-miss li button > * { grid-column: 2; }
+.vmx-miss li button:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 2px; border-radius: var(--r-sm); }
+.vmx-miss li button > .vmx-miss-n { grid-column: 1; display: grid; place-content: center; height: 28px; border-radius: var(--r-sm); font-weight: 700; line-height: 1; }
+.vmx-miss-n.is-wrong { background: var(--clr-rose-soft); color: var(--clr-rose-soft-text); }
+.vmx-miss-n.is-skipped { border: 1px dashed var(--clr-ink-soft); color: var(--clr-ink-soft); }
+.vmx-miss-asked { grid-row: 1; font-weight: 600; }
+.vmx-miss-yours, .vmx-miss-right, .vmx-miss-flag { display: flex; align-items: flex-start; gap: 6px; }
+.vmx-miss li button svg { flex-shrink: 0; }
+.vmx-miss-yours svg, .vmx-miss-right svg, .vmx-miss-flag svg { margin-top: 4px; }
+.vmx-miss-yours, .vmx-miss-flag { color: var(--clr-ink-soft); }
+.vmx-miss-right { color: var(--clr-right-text); font-weight: 600; }
+.vmx-miss li button > .vmx-miss-go { grid-column: 3; grid-row: 1; display: inline-flex; padding-top: 4px; color: var(--clr-ink-soft); }
+.vmx-miss li button:hover .vmx-miss-asked { text-decoration: underline; text-underline-offset: 3px; }

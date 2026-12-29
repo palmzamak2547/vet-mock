@@ -20,8 +20,8 @@ import { haptic } from '../lib/haptics.js';
 import { playFinishSound } from '../lib/ui-sound-loader.js';
 import { shareableQuestions } from '../lib/share-link.js';
 import { SUBJECTS } from '../data/curriculum.js';
-import ShareSetSheet from '../components/ShareSetSheet.jsx';
-import { picture } from '../lib/share-card/kit.js';
+import OptionalFeature from '../components/OptionalFeature.jsx';
+import { OverlayPending } from '../components/OverlayPending.jsx';
 import { MOCHI_POSE_ASSETS } from '../data/mochi-poses.generated.js';
 import { hasTopic, articleForQuestion } from '../lib/vetwiki/registry-lite.js';
 import { FEATURE_FLAGS } from '../lib/feature-registry.js';
@@ -31,6 +31,7 @@ import { SetMap, TopicScores } from '../components/SetSeen.jsx';
 import { setTopics } from '../lib/set-topics.js';
 import { askReviewAt, reviewKey } from '../lib/review-jump.js';
 import NavIcon, { Way } from '../components/NavIcon.jsx';
+import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { useMotionPreferences } from '../hooks/useMotionPreferences.js';
 import LadderStrip from '../components/LadderStrip.jsx';
 import { ladderStep, ladderStepFor, ladderVerdict, rememberLadderStep } from '../lib/practice-ladder.js';
@@ -38,6 +39,9 @@ import { ladderStep, ladderStepFor, ladderVerdict, rememberLadderStep } from '..
 // Offered once ever, after the first set of a day: its own chunk, not every result's (1.7 KB gzip).
 const ReminderOffer = lazy(() => import('../components/ReminderPicker.jsx').then((m) => ({ default: m.ReminderOffer })));
 const ChristmasResultGreeting = lazyWithRetry(() => import('../components/christmas/ChristmasResultGreeting.jsx'));
+// What draws and hands over a card is a third of this page's code, and most look at the result first.
+const ShareSetSheet = lazyWithRetry(() => import('../components/ShareSetSheet.jsx'));
+const MissedAnswers = lazyWithRetry(() => import('../components/MissedAnswers.jsx'));
 
 // Results already shown once in this page's life, by completion time: Back
 // from the answers shows the page as it is, without its entrance again.
@@ -403,6 +407,7 @@ export default function ResultsView({
   // Said the first time there is something to say it about, then never again.
   const [queueHint] = useState(() => wrongCount > 0 && shouldShowTip('results-queue'));
   useEffect(() => { if (queueHint) markTipSeen('results-queue'); }, [queueHint]);
+  const wide = useMediaQuery('(min-width: 760px)');
   const topicRows = startExam ? setTopics(autoQs, (q) => answerOutcome(q, answers[q.id]), SUBJECTS) : [];
 
   // One filled button, by what the moment needs. Practice showed every key
@@ -445,6 +450,10 @@ export default function ResultsView({
       ? `ลิงก์มีเฉพาะข้อจากคลัง ${shareable.length} ข้อ ข้อที่สร้างเองแชร์ผ่านลิงก์ไม่ได้`
       : '';
   const [sharing, setSharing] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => ShareSetSheet.prefetch(), 1200);
+    return () => clearTimeout(t);
+  }, []);
   // The score picture, an option of the share sheet where it was offered
   // before (a writing set, or 70% and up). The picture is drawn when opened.
   const storySubject = new Set(questions.map((q) => q.subject)).size === 1 ? questions[0].subject : 'all';
@@ -453,7 +462,7 @@ export default function ResultsView({
     const total = autoQs.length;
     const isWritingOnly = total === 0;
     // The picture's own code comes with the picture, not with every result.
-    const { drawScoreCard, SCORE_STRIP } = await import('../lib/share-card/score-card.js');
+    const { drawScoreCard, SCORE_STRIP, picture } = await import('../lib/share-card/score-card.js');
     const [mochi, strip] = await Promise.all([
       picture(MOCHI_POSE_ASSETS[isWritingOnly ? 'read' : mochiResultPose({ correct: score.correct, total }, total)]),
       picture(SCORE_STRIP),
@@ -477,6 +486,31 @@ export default function ResultsView({
   const paced = firstLook ? ' is-paced' : '';
   const timeWords = receiverDurationSec != null && receiverDurationSec > 0 ? ` ใน ${fmtDuration(receiverDurationSec)}` : '';
   const verdictWord = autoQs.length === 0 ? 'ชุดข้อเขียน' : reached ? 'ถึงเกณฑ์ซ้อมแล้ว' : 'ยังไม่ถึงเกณฑ์ซ้อม';
+
+  // Under the score on a wide screen, where the other column holds what was missed; last of all on a phone.
+  const after = (
+    <>
+      {autoQs.length > 0 && sessionKind !== 'redo' ? (
+        <section className="vmx-next-ladder" aria-labelledby="vmx-next-ladder-title">
+          <h3 id="vmx-next-ladder-title" className="vmx-next-ladder-title">บันไดฝึก</h3>
+          <LadderStrip
+            done={verdict.step}
+            next={verdict.next !== verdict.step ? verdict.next : null}
+            labelledBy="vmx-next-ladder-title"
+          />
+        </section>
+      ) : null}
+
+      {/* Not about this result, so after it: the first set of a day's
+          day count, and once ever a daily reminder. */}
+      <StreakMoment moment={moment} />
+      {moment && (
+        <Suspense fallback={null}>
+          <ReminderOffer usual={moment.usual} />
+        </Suspense>
+      )}
+    </>
+  );
 
   return (
     <div className="vmx-results">
@@ -541,6 +575,7 @@ export default function ResultsView({
         <ExamSaveNotice status={saveStatus} />
 
         {topicRows.length > 0 ? <TopicScores rows={topicRows} onPractise={(row) => handleContinueMore(5, row)} /> : null}
+        {wide ? after : null}
         </div>
 
         <div className="vmx-res-actions">
@@ -595,35 +630,23 @@ export default function ResultsView({
           />
           {queueHint ? <p className="vmx-res-note">ข้อที่พลาดซ้ำครั้งที่สองจะกลับมาในคิวทบทวนเอง</p> : null}
 
-          {autoQs.length > 0 && sessionKind !== 'redo' ? (
-            <section className="vmx-next-ladder" aria-labelledby="vmx-next-ladder-title">
-              <h3 id="vmx-next-ladder-title" className="vmx-next-ladder-title">บันไดฝึก</h3>
-              <LadderStrip
-                done={verdict.step}
-                next={verdict.next !== verdict.step ? verdict.next : null}
-                labelledBy="vmx-next-ladder-title"
-              />
-            </section>
-          ) : null}
-
-          {/* Not about this result, so after it: the first set of a day's
-              day count, and once ever a daily reminder. */}
-          <StreakMoment moment={moment} />
-          {moment && (
-            <Suspense fallback={null}>
-              <ReminderOffer usual={moment.usual} />
-            </Suspense>
-          )}
+          {wide ? (
+            <OptionalFeature>
+              <MissedAnswers questions={questions} answers={answers} onOpen={openReviewAt} />
+            </OptionalFeature>
+          ) : after}
         </div>
       </div>
       {sharing && (
-        <ShareSetSheet
-          questions={shareable}
-          note={unshareableNote}
-          story={story}
-          onRace={() => { setSharing(false); setView('race'); }}
-          onClose={() => setSharing(false)}
-        />
+        <OptionalFeature label="แผงส่งต่อ" onClose={() => setSharing(false)} pending={<OverlayPending label="แผงส่งต่อ" />}>
+          <ShareSetSheet
+            questions={shareable}
+            note={unshareableNote}
+            story={story}
+            onRace={() => { setSharing(false); setView('race'); }}
+            onClose={() => setSharing(false)}
+          />
+        </OptionalFeature>
       )}
     </div>
   );
