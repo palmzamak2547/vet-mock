@@ -329,3 +329,42 @@ test('on a wide screen what was missed stands beside the score, with what is rig
   await expect(missed).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'ดูเฉลย', exact: true })).toBeVisible();
 });
+
+test('Back from an answer finds the page of the result as it was left: what was unfolded is still open', async ({ page, context }) => {
+  await setup(context);
+  await page.setViewportSize({ width: 1133, height: 687 });
+  // Four questions from each of six topics, every one answered wrong but the last, which is on the screen.
+  const byTopic = new Map();
+  for (const q of QB_EXOTIC.filter((one) => (one.year ?? 4) === 4 && (one.type || 'mcq') === 'mcq')) byTopic.set(q.topic, [...(byTopic.get(q.topic) || []), q]);
+  const questions = [...byTopic.values()].filter((all) => all.length >= 4).slice(0, 6).flatMap((all) => all.slice(0, 4));
+  expect(questions).toHaveLength(24);
+  const answers = Object.fromEntries(questions.slice(0, 23).map((q) => [q.id, (q.answer + 1) % q.options.length]));
+  await context.addInitScript((exam) => {
+    if (sessionStorage.getItem('__exam')) return;
+    sessionStorage.setItem('__exam', '1');
+    const now = Date.now();
+    localStorage.setItem('vmx-inflight-exam:guest', JSON.stringify({ ownerId: null, ...exam, currentIdx: 23, useTimer: false, timePerQ: 60, mode: 'practice', submitted: false, selectedYear: 4, savedAt: now, examStartTime: now - 58_000 }));
+  }, { questions, answers });
+  await page.goto('/app');
+  await page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ }).click();
+  await page.locator('.vmx-option').first().click();
+  await page.getByRole('button', { name: 'ดูผลลัพธ์' }).click();
+  await results(page);
+
+  const parts = [['.vmx-res-map li', '.vmx-res-map .is-more', 24], ['.vmx-res-topics li', '.vmx-res-topics .vmx-res-more', 6], ['.vmx-miss li', '.vmx-miss .vmx-res-more', null]];
+  for (const [rows, more, size] of parts) {
+    const few = await page.locator(rows).count();
+    await page.locator(more).click();
+    await expect(page.locator(more)).toHaveCount(0);
+    const all = await page.locator(rows).count();
+    expect(all).toBeGreaterThan(few);
+    if (size) expect(all).toBe(size);
+  }
+  const missed = await page.locator('.vmx-miss li').count();
+  await page.locator('.vmx-miss li').last().getByRole('button').click();
+  await expect(page.locator('.vmx-review-item').first()).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('.vmx-miss li')).toHaveCount(missed);
+  await expect(page.locator('.vmx-res-map li')).toHaveCount(24);
+  await expect(page.locator('.vmx-res-topics li')).toHaveCount(6);
+});

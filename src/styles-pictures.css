@@ -79,6 +79,7 @@
 .vmx-pic-legend [data-colour="yellow"] { fill: gold; }
 .vmx-pic-legend [data-colour="red"] { fill: red; }
 .vmx-pic-legend [data-colour="black"] { fill: black; }
+.vmx-pic-legend [data-colour="white"] { fill: white; stroke: black; stroke-width: 1.4; }
 .vmx-pic-legend [data-colour="orange"] { stroke: darkorange; }
 .vmx-pic-legend [data-colour="blue"] { fill: dodgerblue; stroke: dodgerblue; }
 /* Two links in a line of small print: each is a finger tall, and the room between the lines is theirs. */

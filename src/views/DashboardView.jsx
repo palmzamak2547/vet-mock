@@ -564,7 +564,7 @@ export default function DashboardView({ analytics, bookmarks, setHistory, setBoo
           </button>
           <button type="button" onClick={() => setView('tissues')}>
             <CourseMark subjectId="vet-histo" size={72} />
-            <strong>ภาพแล็บ</strong><span>625 ภาพ</span>
+            <strong>ภาพแล็บ</strong><span>635 ภาพ</span>
           </button>
         </div>
       </section>

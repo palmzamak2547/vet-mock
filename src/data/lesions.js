@@ -28,6 +28,7 @@ const SHEEP = { th: 'แกะ', en: 'Sheep' };
 const YAK = { th: 'จามรี', en: 'Yak' };
 const MOUSE = { th: 'หนูทดลอง', en: 'Mouse' };
 const PANGOLIN = { th: 'ลิ่นแอฟริกา', en: 'African white-bellied pangolin' };
+const CHICKEN = { th: 'ไก่', en: 'Chicken' };
 const CURLEW = { th: 'นกกระแตผี', en: 'Stone curlew' };
 
 export const PAPERS = {
@@ -56,8 +57,11 @@ export const PAPERS = {
   13585706: { by: 'Oliveira et al.', year: 2026, journal: 'Frontiers in Veterinary Science', at: '10.3389/fvets.2026.1952747' },
   13603732: { by: 'Yerlikaya et al.', year: 2026, journal: 'Animals', at: '10.3390/ani16182871' },
   13656399: { by: 'Akiyoshi & Hisasue', year: 2026, journal: 'Frontiers in Veterinary Science', at: '10.3389/fvets.2026.1942467' },
+  13603834: { by: 'Piazza et al.', year: 2026, journal: 'Animals', at: '10.3390/ani16182950' },
   13661326: { by: 'Kim et al.', year: 2026, journal: 'Frontiers in Veterinary Science', at: '10.3389/fvets.2026.1949754' },
   13665385: { by: 'Dincel et al.', year: 2026, journal: 'International Journal of Molecular Sciences', at: '10.3390/ijms27198577' },
+  13773940: { by: 'Tres et al.', year: 2026, journal: 'Veterinary Research Communications', at: '10.1007/s11259-026-11636-z' },
+  13776746: { by: 'Sousa et al.', year: 2026, journal: 'The Veterinary Quarterly', at: '10.1080/01652176.2026.2763284' },
   13803073: { by: 'Espíndula et al.', year: 2026, journal: 'International Journal of Molecular Sciences', at: '10.3390/ijms272210214' },
   13808607: { by: 'Martano et al.', year: 2026, journal: 'Veterinary Sciences', at: '10.3390/vetsci13111243' },
   13823908: { by: 'Soares et al.', year: 2026, journal: 'Veterinary Research Communications', at: '10.1007/s11259-026-11656-9' },
@@ -169,6 +173,7 @@ export const LESIONS = [
       en: 'Urothelium many layers thick, in fronds or in gland-like nests with dead cells in the middle.',
     },
     pictures: [
+      { at: 'lesions/pmc13603834-5', size: [1396, 885], animal: CAT, mark: { th: 'ท่อปัสสาวะ\nลูกศรดำ: เนื้องอกแทนที่เยื่อบุ\nลูกศรสีน้ำเงิน: เนื้องอกลุกลามชั้นใต้เยื่อบุ', en: 'Urethra\nBlack arrow: tumour in place of the mucosa\nBlue arrow: tumour in the submucosa' } },
       { at: 'lesions/pmc13211511-2a', size: [342, 454], mark: { th: 'T: เนื้องอก\nI: เซลล์อักเสบ', en: 'T: tumour\nI: inflammation' } },
       { at: 'lesions/pmc13211511-2b', size: [330, 454], mark: { th: 'T: เนื้องอก\nN: เนื้อตายกลางกลุ่มเซลล์', en: 'T: tumour\nN: necrosis in the middle of a nest' } },
     ],
@@ -266,19 +271,26 @@ export const LESIONS = [
   {
     id: 'pox-skin', group: 'viral', en: 'Avian pox (Bollinger bodies)', th: 'ฝีดาษนก (Bollinger body)', animal: CURLEW,
     see: {
-      th: 'หนังกำพร้าหนามาก เซลล์มี Bollinger body เป็นวงสีชมพูใน cytoplasm ดูใกล้ ๆ ได้ในภาพเล็กมุมขวา',
-      en: 'A very thick epidermis whose cells hold Bollinger bodies, pink rings in the cytoplasm. The inset shows them closer.',
+      th: 'หนังกำพร้าหนามาก เซลล์บวมและมี Bollinger body สีชมพูใน cytoplasm',
+      en: 'A very thick epidermis. Its swollen cells hold Bollinger bodies, pink in the cytoplasm.',
     },
     read: ['avian-medicine', 'avian-pox', 'การวินิจฉัย (Diagnosis)'],
-    pictures: [{ at: 'lesions/pmc12474141-3a', size: [364, 273] }],
+    pictures: [
+      { at: 'lesions/pmc13776746-3b', size: [745, 559], animal: CHICKEN },
+      { at: 'lesions/pmc12474141-3a', size: [364, 273], mark: { th: 'ภาพเล็ก: Bollinger body ใกล้ ๆ', en: 'Inset: Bollinger bodies closer' } },
+    ],
   },
   {
     id: 'fip-vasculitis', group: 'viral', en: 'Vasculitis in FIP', th: 'หลอดเลือดอักเสบใน FIP', animal: CAT,
     see: {
-      th: 'เซลล์อักเสบแบบ pyogranuloma แน่นรอบหลอดเลือด ผนังชั้นกลางเป็นช่องว่าง ผู้เขียนระบุว่าเข้าได้กับ FIP',
-      en: 'Pyogranulomatous inflammation packs around a vessel whose middle wall is vacuolated. The authors call it compatible with FIP.',
+      th: 'หลอดเลือดอักเสบ มี macrophage ปน neutrophil (pyogranuloma) แน่นอยู่รอบ ๆ',
+      en: 'An inflamed vessel, with macrophages and some neutrophils (pyogranulomatous inflammation) packed around it.',
     },
-    pictures: [{ at: 'lesions/pmc12523493-3b', size: [343, 256], mark: { th: 'หัวลูกศร: ผนังหลอดเลือดที่อักเสบ', en: 'Arrowhead: the inflamed vessel wall' } }],
+    pictures: [
+      { at: 'lesions/pmc13773940-2b', size: [799, 599], mark: { th: 'กระเพาะอาหาร ชั้นใต้เยื่อบุ\nลูกศรดำ: หลอดเลือดที่อักเสบ\nหัวลูกศรเหลือง: pyogranuloma', en: 'Stomach, submucosa\nBlack arrow: the inflamed vessel\nYellow arrowheads: pyogranulomatous inflammation' } },
+      { at: 'lesions/pmc13773940-2d', size: [799, 596], mark: { th: 'รอบหลอดเลือดของกระเพาะอาหาร\nลูกศรขาว: macrophage\nหัวลูกศรขาว: neutrophil', en: 'Around a vessel of the stomach\nWhite arrows: macrophages\nWhite arrowheads: neutrophils' } },
+      { at: 'lesions/pmc12523493-3b', size: [343, 256], mark: { th: 'ผนังชั้นกลางเป็นช่องว่าง ผู้เขียนระบุว่าเข้าได้กับ FIP\nหัวลูกศร: ผนังหลอดเลือดที่อักเสบ', en: 'The middle of the wall is vacuolated. The authors call it compatible with FIP.\nArrowhead: the inflamed vessel wall' } },
+    ],
   },
   {
     id: 'lumpy-skin', group: 'viral', en: 'Lumpy skin disease', th: 'ลัมปี สกิน', animal: YAK,

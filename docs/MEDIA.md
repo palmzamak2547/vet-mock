@@ -39,6 +39,7 @@ is. A deck figure is never drawn wider than its own pixels or taller than 80% of
 | The slide under a revealed answer | R2 bucket `vetmock-evidence`, never in this repository | `src/data/evidence/<subject>.generated.js` (`docs/ANSWER-EVIDENCE.md`) | no |
 | A film of the Practical Imaging Lab, and its square for the wall | `public/figures/film/<id>.webp`, `<id>-s.webp` | `src/data/film-cases.js`, cut by `scripts/film-picture.mjs` from a paper whose licence allows it (`tests/unit/film-cases.test.mjs`) | no |
 | A picture of the pathology shelf | `public/figures/lesions/pmc<paper>-<figure><panel>.webp` | `src/data/lesions.js`, cut by `scripts/film-picture.mjs --to=lesions` from a paper whose licence allows it (`tests/unit/tissues.test.mjs`) | no |
+| A larger picture for the shelf of microbes, where the slide's own is small | `public/figures/microbes/pmc<paper>-<figure><panel>.webp` | `src/data/microbes.js`, cut by `scripts/film-picture.mjs --to=microbes` from a paper whose licence allows it (`tests/unit/tissues.test.mjs`) | no |
 | A picture of the shelf of real organs | `public/figures/specimens/<animal>-<organ>.webp`, out of a paper `pmc<number>-<figure><panel>.webp` (`-<word>` after it for a second cut) | `src/data/specimens.js`, cut by `scripts/film-picture.mjs --to=specimens` from a museum photograph on Wikimedia Commons or from a CC BY 4.0 paper (`tests/unit/tissues.test.mjs`) | no |
 | Course covers, plates, share-card art | `public/subject-art/`, `public/art/`, `public/panic-art/`, `public/og/` | `src/data/subject-covers.js`, `src/data/art.js`, `src/data/panic-cards.js`; `lint:art`, `lint:og` | no |
 | 3D specimens | `public/atlas/` | `src/data/atlas-assets.generated.js` (`lint:atlas`) | no |
@@ -118,7 +119,7 @@ What a person decided about a figure is four tables in `scripts/lib/slide-figure
 and the heading of the notes it belongs to. The lab photographs are filed under the notes from there
 (`LAB_PHOTOS` in the placements file). Their small pictures are in `public/figures/tissues`, made by
 `npm run regen:tissues` and held by `tests/unit/tissues.test.mjs`. Three more shelves stand beside them:
-`src/data/microbes.js`, also out of our slides, `src/data/lesions.js`, out of published papers, and `src/data/specimens.js`. A lesion's
+`src/data/microbes.js`, also out of our slides (a larger picture out of a paper stands before a small one), `src/data/lesions.js`, out of published papers, and `src/data/specimens.js`. A lesion's
 file is named by the paper's PMC number and the figure (what the authors' arrows and letters point at stands one to a
 line in `mark`, and the page draws each one beside its words), and the table of papers there gives its makers, DOI and
 licence. Its name, stain, animal and marks are the authors' own caption: a figure without one, or one a paper took

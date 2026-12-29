@@ -3,10 +3,23 @@
 // `note` name the deck in full. Read with it by src/lib/tissues.js. To add a picture, add a row to its `pictures` and
 // run `npm run regen:tissues`.
 //
+// Where a slide's picture is small, a larger one out of a published paper stands before it: `at` is then
+// microbes/pmc<number of the paper>-<figure><panel> (-pos and -neg where one panel holds both), with `size`, and `mark`
+// for what the caption says, as in src/data/lesions.js. The paper is found by the number in the name (PAPERS).
+//
 // The names come from the heading the slide stands under, and were checked by eye against the pictures on 26 Dec 2026,
 // not by faculty. A picture whose slide does not say which of several things it shows is left out, and so is one that
 // carries another owner's notice. The Hepatocystis film is told from the other three on its slide by its red cells: only
 // that genus of the four lives in mammals, whose red cells have no nucleus.
+
+import { paperOf } from '../lib/paper-source.js';
+
+export const PAPERS = {
+  13746968: { by: 'Hazarika et al.', year: 2026, journal: 'Cureus', at: '10.7759/cureus.117702' },
+  13807121: { by: 'Machado', year: 2026, journal: 'Pathogens', at: '10.3390/pathogens15111113' },
+};
+/** The paper a picture comes from, with its figure. */
+export const sourceOf = ({ at }) => paperOf(PAPERS, at);
 
 export const MICROBE_GROUPS = [
   { id: 'test', th: 'ทดสอบทางชีวเคมี', en: 'Biochemical tests' },
@@ -219,7 +232,21 @@ export const MICROBES = [
     },
     note: ['microbio-1--principle-of-bacterial-diagnosis-in-clinical', 'CATALASE TEST'],
     pictures: [
+      { at: 'microbes/pmc13807121-2-pos', size: [783, 549], mark: { th: 'ผลบวก', en: 'Positive' } },
+      { at: 'microbes/pmc13807121-2-neg', size: [760, 549], mark: { th: 'ผลลบ', en: 'Negative' } },
       { at: 'microbio-1--bacterial-metabolism/p45-0' },
+    ],
+  },
+  {
+    id: 'coagulase', group: 'test', en: 'Coagulase test', th: 'Coagulase test',
+    see: {
+      th: 'บนสไลด์เชื้อเกาะกันเป็นเม็ด ในหลอดพลาสมาจับเป็นลิ่ม คือบวก',
+      en: 'Clumps on the slide, or a clot of plasma in the tube, are positive.',
+    },
+    note: ['microbio-1--bacterial-metabolism', 'ตัวอย่างที่ 2: coagulase-positive staphylococci'],
+    pictures: [
+      { at: 'microbes/pmc13807121-3a', size: [990, 717], mark: { th: 'slide test\nบน: บวก\nล่าง: ลบ', en: 'Slide test\nTop: positive\nBottom: negative' } },
+      { at: 'microbes/pmc13807121-3b', size: [539, 718], mark: { th: 'tube test\nซ้าย: บวก\nขวา: ลบ', en: 'Tube test\nLeft: positive\nRight: negative' } },
     ],
   },
   {
@@ -284,14 +311,15 @@ export const MICROBES = [
     ],
   },
   {
-    id: 'salmonella-colony', group: 'plate', en: 'Salmonella Enteritidis colonies', th: 'โคโลนี Salmonella Enteritidis',
+    id: 'salmonella-colony', group: 'plate', en: 'Salmonella colonies', th: 'โคโลนี Salmonella',
     see: {
-      th: 'โคโลนีมีจุดดำอยู่ตรงกลาง เพราะเชื้อสร้าง H2S',
-      en: 'Colonies with a black centre: the bacteria make H2S.',
+      th: 'โคโลนีมีจุดดำอยู่ตรงกลาง ขึ้นแน่นแล้วดำทั้งแถบ เพราะเชื้อสร้าง H2S',
+      en: 'Colonies with a black centre, all black where they crowd: the bacteria make H2S.',
     },
     note: ['microbio-1--principle-of-bacterial-diagnosis-in-clinical', 'Macroscopic (colony) morphology'],
     pictures: [
-      { at: 'microbio-1--principle-of-bacterial-diagnosis-in-clinical/p19-0' },
+      { at: 'microbes/pmc13746968-3', size: [1400, 1124], mark: { th: 'Salmonella Typhimurium บน XLD agar', en: 'Salmonella Typhimurium on XLD agar' } },
+      { at: 'microbio-1--principle-of-bacterial-diagnosis-in-clinical/p19-0', mark: { th: 'Salmonella Enteritidis', en: 'Salmonella Enteritidis' } },
     ],
   },
   {
@@ -359,6 +387,7 @@ export const MICROBES = [
     },
     note: ['microbio-1--bacterial-physiology-and-taxonomy', 'ย้อมสีเพื่อ identification เป็น simple diagnostic technique'],
     pictures: [
+      { at: 'microbes/pmc13807121-1', size: [1272, 1255], stain: 'Gram', mark: { th: 'Staphylococcus กำลังขยาย 1,000 เท่า', en: 'Staphylococcus at 1,000 times' } },
       { at: 'microbio-1--exercise-2-sample-collection-bacterial-isolation-primary-ide/p36-1', stain: 'Gram' },
     ],
   },

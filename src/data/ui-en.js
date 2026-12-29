@@ -72,6 +72,7 @@ export default {
   "ภาพจริงจากสไลด์ที่ใช้เรียน": "Real pictures from the slides used in class",
   "ภาพจริงของเรื่องนี้": "What it really looks like",
   "โหลดภาพไม่ได้ แตะเพื่อลองใหม่": "The picture did not load. Tap to try again",
+  "ภาพจริงจากสไลด์ที่ใช้เรียนและงานวิจัย": "Real pictures from the slides used in class and from published papers",
   "ภาพจริงจากงานวิจัยทางสัตวแพทย์": "Real pictures from published veterinary papers",
   "ชิ้นส่วนจริงจากพิพิธภัณฑ์กายวิภาคสัตว์ FMVZ USP และงานวิจัย": "Real specimens from the Museum of Veterinary Anatomy, FMVZ USP, and from published papers",
   "ทายชื่อจากภาพ": "Name the picture",

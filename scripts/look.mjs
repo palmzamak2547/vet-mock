@@ -63,6 +63,12 @@ async function picture(context, origin, spec, file, english) {
     await page.goto(origin + address, { waitUntil: has('hold') ? 'domcontentloaded' : 'load' });
     for (let t = 0; t < 48 && !(await VISITS.vetmock.ready(page)); t += 1) await page.waitForTimeout(250);
     await page.waitForTimeout(has('hold') ? 1500 : 700);
+    // On a busy machine the pictures come later than the page: a sheet of empty frames shows nothing. Asked of each one
+    // whose middle is on the screen and not cut away by the box it scrolls in.
+    const drawn = () => page.waitForFunction(() => [...document.images].every((img) => {
+      const at = img.getBoundingClientRect();
+      return img.complete || !document.elementsFromPoint(at.left + at.width / 2, at.top + at.height / 2).includes(img);
+    }), null, { timeout: 6000 }).catch(() => said.push('a picture has not come'));
     for (const thai of taps) {
       const name = english && typeof ENGLISH[thai] === 'string' ? ENGLISH[thai] : thai;
       if (name === '<') { await page.goBack().catch((e) => said.push(e.message.split('\n')[0])); await page.waitForTimeout(800); continue; }
@@ -70,6 +76,7 @@ async function picture(context, origin, spec, file, english) {
       await key.click({ timeout: 5000 }).catch(() => said.push(`no button "${name}"`));
       await page.waitForTimeout(800);
     }
+    if (!has('hold')) await drawn();
     const wider = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (wider > 1) said.push(`${wider}px wider than the screen`);
     await page.screenshot({ path: file, fullPage: has('full') });
