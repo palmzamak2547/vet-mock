@@ -1,0 +1,26 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "ig-cards",
+  "path": "/app/tools/cards",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 27718,
+  "state": "changed",
+  "picture": "01-vetmock-ig-cards-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "ig-cards",
+  "path": "/app/tools/cards",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 1851,
+  "state": "changed",
+  "picture": "02-vetmock-ig-cards-phone-dark.jpg"
+ }
+]
