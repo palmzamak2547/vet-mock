@@ -17,7 +17,7 @@ import { stillWrong } from './lib/wrong-pool.js';
 import { GATE_PUBLIC_VIEWS } from './lib/gate-public-views.js';
 
 const NOTES_RETURN_LABELS = new Map([
-  ['tissues', 'คลังภาพแล็บ'], ['reading-checklist', 'รายการอ่าน'], ['schedule', 'ตารางเรียนและสอบ'], ['knowledge', 'บทความเดิม'],
+  ['tissues', 'คลังภาพแล็บ'], ['words', 'คลังศัพท์'], ['reading-checklist', 'รายการอ่าน'], ['schedule', 'ตารางเรียนและสอบ'], ['knowledge', 'บทความเดิม'],
 ]);
 const notesReturnFrom = (state) => ({
   view: NOTES_RETURN_LABELS.has(state?.vmxNotesReturn) ? state.vmxNotesReturn : 'topic-select',
@@ -114,7 +114,7 @@ import { clearPaletteHandoff } from './lib/palette-handoff.js';
 // src/app/lazy-views.js.
 import {
   HomeView, CommandPalette, InstructorProfile, VoiceSettings,
-  ImageAnnotator, LabView, WrapUpView, AtlasView, TissuesView, PinboardView,
+  ImageAnnotator, LabView, WrapUpView, AtlasView, TissuesView, WordsView, PinboardView,
   ContributeView, ConnectAppsView, ReviewQueueView, BenchView, AdminView, HighlightToCard,
   ShortcutSheet, OnboardingTour, SubjectSelectView, ConfigView, ExamView,
   ResultsView, ReviewView, SRSessionView, DashboardView,
@@ -241,7 +241,7 @@ const IS_LOCAL_HOST = typeof window !== 'undefined'
 const WIDE_VIEWS = new Set([
   'home', 'subject-select', 'topic-select', 'dashboard', 'videos', 'notes',
   'reading-checklist', 'faculty', 'pinboard', 'lab', 'pdf-annotate', 'library',
-  'image-occlusion', 'knowledge', 'wiki', 'atlas', 'tissues', 'mochi', 'bench', 'admin', 'exam', 'results',
+  'image-occlusion', 'knowledge', 'wiki', 'atlas', 'tissues', 'words', 'mochi', 'bench', 'admin', 'exam', 'results',
 ]);
 
 // Focus views intentionally remove navigation chrome. In particular, hiding
@@ -3871,6 +3871,7 @@ export default function App() {
               {view === 'race' && user && <RaceView key={user?.id ?? 'guest'} selectedYear={selectedYear} goHome={goHome} setView={setView} user={user} profile={profile} />}
               {view === 'lab' && <LabView goHome={() => setView(selectedYearStored == null ? 'landing' : 'home')} />}
               {view === 'tissues' && <TissuesView goHome={goHome} onOpenNotes={openNotes} />}
+              {view === 'words' && <WordsView goHome={goHome} onOpenNotes={openNotes} />}
               {view === 'atlas' && <AtlasView goHome={() => setView(selectedYearStored == null ? 'landing' : 'home')} theme={theme} onToggleTheme={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} />}
               {view === 'library' && <LibraryView goHome={goHome} selectedYear={selectedYear} user={user} onOpenDoc={openLibraryReader} onOpenLocalPdf={() => openLibraryReader()} />}
               {view === 'pdf-annotate' && (

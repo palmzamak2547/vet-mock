@@ -28,6 +28,7 @@ const VIEW_TO_PATH = Object.freeze({
 
   atlas: '/app/atlas',
   tissues: '/app/tissues',
+  words: '/app/words',
   faculty: '/app/faculty',
   'account-settings': '/app/account',
   'connect-apps': '/app/connect',

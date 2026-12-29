@@ -259,6 +259,13 @@ Source: https://commons.wikimedia.org/wiki/File:Microscope_and_other_scientific_
 Licence: PD-old-100-1923; Library of Congress statement copied on the page: "No known restrictions on publication.".
 Cropped, printed in two colours.
 
+## words.png
+
+Louis-Jacques Goussier (draughtsman) and Robert Bénard (engraver; 1734-1777), *Imprimerie en Lettres, l'Opération de la casse (Pl. I), from the Encyclopédie of Diderot and d'Alembert*, 18th century (Encyclopédie, Recueil de planches, 1762-1772). Musée Carnavalet, Histoire de Paris (G.33153), via Paris Musées Collections and Wikimedia Commons.
+Source: https://commons.wikimedia.org/wiki/File:Planche_de_l%E2%80%99Encyclop%C3%A9die_de_Diderot_et_d%E2%80%99Alembert._Pl._1._Imprimerie_en_Lettres,_L%E2%80%99Op%C3%A9ration_de_la_casse,_G.33153.jpg
+Licence: CC0 1.0 (Paris Musées Open Content; Commons {{CC-0}}).
+Cropped, printed in two colours.
+
 ## mochi.png, about.png
 
 Mochi is VetMock's own mascot (public/motion/poses).

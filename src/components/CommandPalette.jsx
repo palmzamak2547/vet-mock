@@ -295,6 +295,7 @@ function runItem(item, handlers) {
   const { goView, setSubject, setTopic, setPracticeMode, openInstructor, openVoiceSettings, onPractice, onPanic, onSketch, onOpenWiki, onOpenQuestion } = handlers;
   switch (item.type) {
     case 'wiki': onOpenWiki?.(item.payload.subject, item.payload.topic); return;
+    case 'word': window.dispatchEvent(new CustomEvent('vmx-open-library', { detail: { view: 'words', path: `/app/words#${item.payload.id}` } })); return;
     case 'exam': goView?.(item.payload); return; // payload = 'schedule'
     case 'action': {
       // payload is now an invoke descriptor (from the registry) or one of
@@ -384,7 +385,7 @@ function runItem(item, handlers) {
 // list, and a group's count is its real count. A cut of 80 here once left
 // "a" with no questions at all and every busy query counting 80 in total.
 // Two rows as good as each other stand in this order of kinds, whichever of them was here first.
-const EVEN = ['action', 'wiki', 'subject', 'exam', 'summary', 'instructor', 'question', 'flashcard', 'q-note', 'library-doc', 'drug'];
+const EVEN = ['action', 'wiki', 'subject', 'exam', 'summary', 'instructor', 'question', 'flashcard', 'q-note', 'library-doc', 'word', 'drug'];
 function rankItems(items, query) {
   const tokens = splitGluedCodes(searchTerms(query));
   const scored = [];
@@ -434,6 +435,7 @@ const GROUP_META = {
   exam:         { label: 'ตารางสอบ',        icon: 'calendar' },
   wiki:         { label: 'VetWiki',         icon: 'wiki' },
   'library-doc':{ label: 'คลังเอกสาร',      icon: 'files' },
+  word:         { label: 'คลังศัพท์',        icon: 'text' },
   drug:         { label: 'ขนาดยา',          icon: 'pill' },
   summary:      { label: 'สรุปคลิป',        icon: 'video' },
   instructor:   { label: 'อาจารย์',         icon: 'user' },

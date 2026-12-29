@@ -108,6 +108,15 @@ const wikiEntry = (t) => ({
   about: t,
 });
 
+/** A word of the glossary page (src/lib/words.js): its Thai name under it, its other names and its meaning searched too. */
+const wordEntry = (word, thai) => lowered({
+  type: 'word',
+  payload: { id: word.id },
+  label: word.term,
+  hint: thai || 'คลังศัพท์',
+  kw: `${word.also.join(' ')} ${thai} ${word.meanings.map((m) => m.short || '').join(' ')}`,
+});
+
 const source = (id, label, rows) => ({
   id,
   label,
@@ -131,6 +140,10 @@ export const OMNI_SOURCES = [
     : (await importFresh(() => import('./vetwiki/registry.js'))).listTopics().map(wikiEntry))),
   source('clips', 'สรุปคลิป', async () => Object.values((await importFresh(() => import('../data/video-summaries-meta.js'))).VIDEO_META)
     .filter((s) => s?.title).map(clipEntry)),
+  source('words', 'คลังศัพท์', async () => {
+    const { WORDS, thaiOf } = await importFresh(() => import('./words.js'));
+    return WORDS.map((word) => wordEntry(word, thaiOf(word)));
+  }),
   // The name index, not the directory: instructors.js carries every profile's papers and loads when a profile opens.
   source('lecturers', 'อาจารย์', async () => (await importFresh(() => import('../data/instructor-index.js'))).INSTRUCTOR_INDEX.map(lecturerEntry)),
 ];
