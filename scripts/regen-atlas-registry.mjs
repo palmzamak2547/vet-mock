@@ -15,7 +15,6 @@ for (const file of readdirSync(dir).filter(name => name.endsWith('-provenance.js
       model: profile.model, bytes: profile.bytes, sha256: profile.sha256,
       triangles: profile.parts.reduce((sum, part) => sum + part.triangles, 0),
     }])),
-    parts: proof.profiles.quick.parts.map(part => ({ id: part.id, originalName: part.originalName })),
   };
   const authoredPath = resolve('scripts/atlas-labels', `${proof.id}.json`);
   if (existsSync(authoredPath)) {

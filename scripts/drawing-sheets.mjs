@@ -24,6 +24,7 @@ const TABLE = 'src/data/drawing-sheets.generated.js';
 const PAGE = `
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from './src/lib/squad/meshopt.js';
 // One corner for each place, so that the light runs over the bone and not over its triangles.
 const smooth = (geometry) => {
   const at = geometry.attributes.position, v = new T.Vector3(), seen = new Map(), to = [], kept = [];
@@ -40,7 +41,7 @@ const smooth = (geometry) => {
   return out;
 };
 window.drawInInk = async ({ bytes, parts, turn, from, up, tilt, crop, long }) => {
-  const model = (await new GLTFLoader().parseAsync(Uint8Array.from(atob(bytes), (c) => c.charCodeAt(0)).buffer, '')).scene;
+  const model = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(Uint8Array.from(atob(bytes), (c) => c.charCodeAt(0)).buffer, '')).scene;
   const meshes = []; model.traverse((mesh) => { if (mesh.isMesh) meshes.push(mesh); });
   for (const mesh of meshes) { mesh.visible = !parts || parts.includes(mesh.name); if (mesh.visible) mesh.geometry = smooth(mesh.geometry); }
   const shown = meshes.filter((mesh) => mesh.visible), scene = new T.Scene();

@@ -34,6 +34,8 @@ function crossings(boxes) {
   }
   return found;
 }
+// The names of the organs stand once the bones are peeled away.
+const toOrgans = (page) => page.getByRole('group', { name: 'ชั้นที่อยู่บนสุด' }).getByRole('button', { name: 'อวัยวะ', exact: true }).click();
 // The names that are not where they were, by more than a pixel.
 const movedNames = (placed, again) => again.filter((box) => {
   const before = placed.find((p) => p.text === box.text);
@@ -47,26 +49,24 @@ const settle = (page) => page.evaluate(async () => {
 test('labels render on the visible dog and stay while it turns', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  // Text labels need a stage above the density threshold; pin the viewport so
-  // the narrow mobile project sees the same presentation.
   await page.setViewportSize({ width: 1280, height: 800 });
   await openAtlas(page);
   await ready(page);
   const layer = page.locator(LAYER);
   await expect(layer).toBeVisible();
   const labels = page.locator(LABEL);
-  const count = await labels.count();
-  expect(count).toBeGreaterThanOrEqual(10);
-  expect(count).toBeLessThanOrEqual(20);
-  // Thai primary + Latin secondary on one label.
+  // The page opens on the bones, and the bones have the names: a plate of the skeleton, not the organs inside it.
+  await expect(page.locator(`${LABEL} b`, { hasText: /^กะโหลก$/ })).toHaveCount(1);
+  await expect(page.locator(`${LABEL} b`, { hasText: 'หัวใจ' })).toHaveCount(0);
+  // No two names cross (a crowded name moves to another side of its point or out along a leader line).
+  await expect.poll(async () => (await textBoxes(page)).length).toBeGreaterThanOrEqual(18);
+  expect(crossings(await textBoxes(page))).toEqual([]);
+  // Without the bones the organs are named, Thai with the Latin under it.
+  await toOrgans(page);
   await expect(page.locator(`${LABEL} b`, { hasText: 'หัวใจ' })).toHaveCount(1);
   await expect(page.locator(`${LABEL} i`, { hasText: 'Cor' })).toHaveCount(1);
-  // Every name on screen is text, and no two names cross (a crowded name moves
-  // to another side of its point or out along a leader line).
-  await expect(page.locator(`${LABEL}.is-dot`)).toHaveCount(0);
-  const boxes = await textBoxes(page);
-  expect(boxes.length).toBeGreaterThanOrEqual(10);
-  expect(crossings(boxes)).toEqual([]);
+  await expect.poll(async () => (await textBoxes(page)).length).toBeGreaterThanOrEqual(10);
+  expect(crossings(await textBoxes(page))).toEqual([]);
   // Orbiting keeps the layer alive (the scene fires a fresh payload per render).
   await page.locator('.vmx-atlas-interaction').first().hover({ position: { x: 760, y: 400 } });
   await page.mouse.down();
@@ -84,8 +84,8 @@ test('the names on the visible dog go and come back, and a chosen part keeps its
   await page.setViewportSize({ width: 1280, height: 800 });
   await openAtlas(page);
   await ready(page);
-  const count = await page.locator(LABEL).count();
-  expect(count).toBeGreaterThanOrEqual(10);
+  await toOrgans(page);
+  await expect(page.locator(`${LABEL} b`, { hasText: 'หัวใจ' })).toHaveCount(1);
   // Toggle off: every label collapses to a dot; nothing textual remains.
   await showNames(page, false);
   await expect(page.locator(`${LABEL}:not(.is-dot)`)).toHaveCount(0);
@@ -100,7 +100,7 @@ test('the names on the visible dog go and come back, and a chosen part keeps its
   await expect(page.locator(`${LABEL}:not(.is-dot):not(.is-selected)`)).toHaveCount(0);
   // Toggle back on: the full text set returns.
   await showNames(page, true);
-  await expect(page.locator(`${LABEL}:not(.is-dot)`)).toHaveCount(count);
+  await expect.poll(async () => (await textBoxes(page)).length).toBeGreaterThanOrEqual(10);
   // Owner decision 11 phase 2: the drafted Latin reaches the directory search
   // and the inspector through the runtime merge.
   const search = page.getByRole('searchbox', { name: 'ค้นหาโครงสร้าง', exact: true });
@@ -192,14 +192,25 @@ test('labels hide for recall and static mode, and fade while exploded', async ({
   await expect(layer).toBeVisible();
 });
 
-test('at 320 px every label is a dot and no text labels remain', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 700 });
-  await openAtlas(page);
-  await ready(page);
-  await expect(page.locator(LAYER)).toBeVisible();
-  await expect(page.locator(`${LABEL}:not(.is-dot)`)).toHaveCount(0);
-  await expect(page.locator(`${LABEL}.is-dot`)).toHaveCount(await page.locator(LABEL).count());
-});
+// Until 5.412.0 a phone had white dots and no words: a student had to touch each to learn what it was.
+for (const [width, height, least] of [[320, 700, 7], [390, 664, 11], [480, 960, 14]]) {
+  test(`a phone of ${width} px reads the names beside the bones, clear of each other and of every panel`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openAtlas(page);
+    await ready(page);
+    await expect(page.locator(LAYER)).toBeVisible();
+    await settle(page);
+    await expect.poll(async () => (await textBoxes(page)).length).toBeGreaterThanOrEqual(least);
+    const names = await textBoxes(page);
+    expect(crossings(names)).toEqual([]);
+    const panels = await page.locator('.vmx-atlas-bar, .vmx-atlas-modes, .vmx-atlas-tools, .vmx-atlas-dock, .vmx-atlas-panel').evaluateAll((nodes) => nodes
+      .filter((n) => n.checkVisibility()).map((n) => { const r = n.getBoundingClientRect(); return { text: n.className, l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
+    for (const name of names) {
+      expect(name.l >= 0 && name.r <= width, name.text).toBe(true);
+      expect(panels.filter((panel) => crossings([name, panel]).length).map((panel) => `${name.text} under ${panel.text}`)).toEqual([]);
+    }
+  });
+}
 
 test('ordinary study destinations never fetch the label chunk', async ({ page }) => {
   const labelRequests = [];

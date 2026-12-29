@@ -193,6 +193,36 @@ selected content-hashed display profiles, poster and provenance in `public/atlas
 Original PDF/PRC/NPZ/sectioned images remain outside public/ and dist/. The model opens at
 `/app/atlas#specimen=canine-visible-ajou&part=skin` on that dev server.
 
+### The bones, one by one (5.413.0)
+
+The source draws the whole skeleton as one surface, its joints closed. Two
+scripts divide it, and nothing else in the pipeline changes:
+
+    git show 14595f28:public/atlas/canine-visible-ajou-detail-f6d63d2d1614.glb > $T/detail.glb
+    git show 14595f28:public/atlas/canine-visible-ajou-quick-bbcf8dd18470.glb > $T/quick.glb
+    python3 -I scripts/atlas-bones/divide.py $T/detail.glb $T/bones.json
+    node scripts/atlas-bones/pack.mjs $T
+    npm run regen:atlas
+
+- `seeds.py` says where each bone surely lies. The coordinates were read from
+  cross sections of this model and hold for it alone.
+- `divide.py` gives every other face to the nearest bone along the surface, a
+  groove counting as far, then draws each border as a smooth line across the
+  faces it passes. `tests/unit/atlas-bones.test.mjs` measures the result: a bone
+  against its fellow of the other side, where each rib stops beside its vertebra,
+  and the order of the spine and the ribs. Look at a change of the seeds by eye too.
+- `pack.mjs` writes both files with every bone as a part, packed with meshopt
+  (`EXT_meshopt_compression`). Anything that reads a model of the Atlas gives its
+  `GLTFLoader` the decoder of `src/lib/squad/meshopt.js`; a unit test reads one
+  through `tests/unit/helpers/read-glb.mjs`.
+- What cannot be told from the source is not told: the patella is no part, and
+  carpal, tarsal, metacarpal, metatarsal and digital bones are one part each for
+  a leg. Where the source has a joint closed (the end of the fibula on the tibia,
+  the head of a rib on its vertebra, a rib on its cartilage) the border is a
+  judgement. The source has a gap in the right fourth rib, and it stays.
+- Names (English, Thai, Latin) stand in `src/data/atlas-visible-dog.js`. They
+  and the lines at the joints still await a look by the faculty.
+
 For models with more than four source systems, the layer controls can be
 expanded from one compact button. Existing specimens retain their direct
 controls. This keeps the canvas reachable on narrow screens.

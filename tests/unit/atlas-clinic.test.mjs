@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import * as T from 'three';
 import { ATLAS_CATALOG } from '../../src/data/atlas-catalog.js';
 import { ATLAS_LABELS } from '../../src/data/atlas-labels.generated.js';
+import { readGlb } from './helpers/read-glb.mjs';
 import { atlasCut } from '../../src/lib/atlas-workspace.js';
 
 // Named directions stand only on the two feline sculpts, whose foot of the screen has no slider of layers.
@@ -31,25 +32,15 @@ for (const specimen of withClinic) {
 }
 
 /** The points of each part of a specimen as the page stands it, read from the published file. */
-function standingPoints(specimen) {
-  const bytes = readFileSync(new URL(`../../public${specimen.profiles.quick.model}`, import.meta.url));
-  const length = bytes.readUInt32LE(12);
-  const gltf = JSON.parse(bytes.subarray(20, 20 + length).toString());
-  const data = bytes.subarray(20 + length + 8);
+async function standingPoints(specimen) {
+  const { document, read } = await readGlb(specimen.profiles.quick.model);
   const turn = new T.Euler(...(specimen.turn || [0, 0, 0]).map(T.MathUtils.degToRad));
   const parts = new Map();
-  for (const node of gltf.nodes) {
+  for (const node of document.nodes) {
     if (node.mesh === undefined) continue;
-    const accessor = gltf.accessors[gltf.meshes[node.mesh].primitives[0].attributes.POSITION];
-    assert.equal(accessor.componentType, 5122, '16-bit positions');
-    const view = gltf.bufferViews[accessor.bufferView];
-    const step = view.byteStride || 6, start = (view.byteOffset || 0) + (accessor.byteOffset || 0);
-    const points = [];
-    for (let i = 0; i < accessor.count; i += 1) {
-      const at = start + i * step;
-      points.push(new T.Vector3(data.readInt16LE(at), data.readInt16LE(at + 2), data.readInt16LE(at + 4)).divideScalar(32767).applyEuler(turn));
-    }
-    parts.set(node.name, points);
+    const index = document.meshes[node.mesh].primitives[0].attributes.POSITION;
+    assert.equal(document.accessors[index].componentType, 5122, '16-bit positions');
+    parts.set(node.name, read(index).map(([x, y, z]) => new T.Vector3(x, y, z).divideScalar(32767).applyEuler(turn)));
   }
   return parts;
 }
@@ -66,8 +57,8 @@ test('the whole animals stand, and every specimen with named directions is one o
   for (const specimen of withClinic) assert.ok(specimen.standing, specimen.id);
 });
 
-for (const specimen of withClinic) test(`${specimen.id}: each named direction shows that end of the cat`, () => {
-  const [points] = standingPoints(specimen).values();
+for (const specimen of withClinic) test(`${specimen.id}: each named direction shows that end of the cat`, async () => {
+  const [points] = (await standingPoints(specimen)).values();
   assert.ok(size(points, 'x') > size(points, 'y') && size(points, 'y') > size(points, 'z') * 2, 'long from head to tail, tall, and narrow');
   const [low, high] = range(points, 'x');
   const slice = (from, to) => points.filter((point) => point.x >= from && point.x <= to);
@@ -87,11 +78,11 @@ for (const specimen of withClinic) test(`${specimen.id}: each named direction sh
   faces('head', 'x', -1); faces('tail', 'x', 1); faces('top', 'y', 1); faces('right', 'z', -1); faces('left', 'z', 1);
 });
 
-test('the dogs stand the same way: head at -x, back up, the right side at -z', () => {
+test('the dogs stand the same way: head at -x, back up, the right side at -z', async () => {
   const at = Object.fromEntries(ATLAS_LABELS['canine-visible-ajou'].labels.map((label) => [label.partId, label.display]));
   assert.ok(at.eyeball[0] < at.cerebellum[0] && at.cerebellum[0] < at.rectum[0], 'eye, brain, rectum from the head to the tail');
   assert.ok(at['right-kidney'][2] < at['left-kidney'][2] && at['right-lung'][2] < at['left-lung'][2]);
-  const abdomen = standingPoints(ATLAS_CATALOG.find((item) => item.id === 'canine-abdomen-pixelbeaker'));
+  const abdomen = await standingPoints(ATLAS_CATALOG.find((item) => item.id === 'canine-abdomen-pixelbeaker'));
   assert.ok(middle(abdomen.get('lungs'), 'x') < middle(abdomen.get('intestines'), 'x'), 'lungs before the gut');
   const vessels = middle(abdomen.get('vascular'), 'y');
   assert.ok(vessels > middle(abdomen.get('intestines'), 'y'), 'the great vessels run under the spine, above the gut');
