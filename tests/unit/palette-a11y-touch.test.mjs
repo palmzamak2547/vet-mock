@@ -125,6 +125,7 @@ test('rows and controls are 44 px tall and Thai text is 14 px, by the classes th
   } finally { view.unmount(); }
 });
 
+// A course's row draws the course's own picture, which comes after the row: palette-reach.spec.js holds it.
 test('every row draws a line icon, and none carries an emoji for one', async () => {
   const view = setup({ notes: { 91033: 'parvo ต้องแยก coronavirus' } });
   try {
@@ -133,7 +134,7 @@ test('every row draws a line icon, and none carries an emoji for one', async () 
     more.props.onClick(); view.flush();
     const all = rows(view);
     assert.ok(all.length > 30, `${all.length} rows`);
-    for (const row of all) {
+    for (const row of all.filter(one => one.props['data-type'] !== 'subject')) {
       const icon = findAll(row, n => n.props?.className === 'vmx-omni-icon')[0];
       const drawn = findAll(icon, n => n.type === 'svg')[0];
       assert.ok(drawn, `"${textOf(row)}" has no line icon`);

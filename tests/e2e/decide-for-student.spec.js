@@ -70,6 +70,24 @@ test('a topic tap shows what was set up and starts in one tap, the same set as b
   await expect(page.locator('.vmx-progress')).toContainText(`1 / ${expected}`);
 });
 
+test('what was set up is one row, a picture for each part of it, at every width', async ({ page, context }) => {
+  await seed(context);
+  await openTopic(page);
+  const parts = page.locator('#vmx-config-summary .vmx-set-facts > span');
+  for (const [width, height] of [[320, 568], [390, 664], [480, 960], [820, 1180], [1133, 687]]) {
+    await page.setViewportSize({ width, height });
+    await expect(parts, `${width}`).toHaveCount(3);
+    const seen = await parts.evaluateAll((all) => all.map((part) => {
+      const box = part.getBoundingClientRect(), art = part.querySelector('svg').getBoundingClientRect();
+      const words = document.createRange(); words.selectNodeContents(part.lastChild);
+      const text = words.getBoundingClientRect();
+      return { top: Math.round(art.top), art: art.width, beside: text.left >= art.right, under: text.top >= art.bottom, inside: text.left >= box.left - 1 && text.right <= box.right + 1 };
+    }));
+    expect(new Set(seen.map((part) => part.top)).size, `one row at ${width}`).toBe(1);
+    expect(seen.every((part) => part.art >= 40 && part.inside && (width >= 700 ? part.beside : part.under)), JSON.stringify([width, seen])).toBe(true);
+  }
+});
+
 test('a changed row is remembered as the student\'s own, and กลับไปใช้ค่าที่จัดให้ restores', async ({ page, context }) => {
   await seed(context);
   const available = await openTopic(page);

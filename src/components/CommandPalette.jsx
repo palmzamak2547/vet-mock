@@ -23,6 +23,7 @@ import { useState, useEffect, useLayoutEffect, useMemo, useRef, useId, useContex
 import { PaletteShellContext } from './PaletteShell.jsx';
 // What the student typed into the frame shown while this chunk downloaded.
 import NavIcon, { Way } from './NavIcon.jsx';
+import { uiText } from '../lib/ui-lang.js';
 import { OPEN_APPEARANCE } from '../lib/header-events.js';
 import { featureLineIcon } from '../lib/nav.js';
 import { peekPaletteHandoff, clearPaletteHandoff } from '../lib/palette-handoff.js';
@@ -45,6 +46,8 @@ import { FEATURES, visibleFeatures, rememberViewIntent } from '../lib/feature-re
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { alertDialog, confirmDialog } from '../lib/dialog.js';
 import ErrorBoundary from './ErrorBoundary.jsx';
+import OptionalFeature from './OptionalFeature.jsx';
+import { lazyWithRetry } from '../lib/lazy-retry.js';
 // Async sources (library shelf, drugs, VetWiki, clips, lecturers) + deterministic intent cards —
 // the pieces that turn the palette into the app's AI search surface.
 import { OMNI_SOURCES } from '../lib/omni-sources.js';
@@ -62,6 +65,11 @@ import { crossingHref, chosenTheme } from '../lib/family/family.js';
 import { leaveFor } from '../lib/case-entry.js';
 import { searchKey, searchTerms } from '../lib/search-key.js';
 import { OverPage } from './OverPage.jsx';
+
+// A course's picture comes after its row: the list of pictures is 3 KB that no search waits for. Until then, and where
+// it cannot be fetched, the row shows a book on the same plate.
+const BookMark = () => <span className="vmx-course-mark" aria-hidden="true" style={{ '--mark': '36px' }}><NavIcon name="book" size={18} /></span>;
+const CourseMark = lazyWithRetry(() => import('./CourseMark.jsx'));
 
 // localStorage keys for user-authored content surfaced in the palette.
 // Keeping the literals here mirrors the convention used by NotesView
@@ -1820,10 +1828,13 @@ export default function CommandPalette({
                     onClick={onSettled(() => fire(item), item)}
                     onMouseEnter={() => setActiveIdx(flatIdx)}
                   >
-                    <span className="vmx-omni-icon" aria-hidden="true"><NavIcon name={rowIcon(item)} size={20} /></span>
+                    {/* A course is known by its picture before its name is read. */}
+                    {item.type === 'subject' ? <OptionalFeature label="รูปประจำวิชา" pending={<BookMark />} failed={() => <BookMark />}><CourseMark subjectId={item.payload} size={36} /></OptionalFeature>
+                      : <span className="vmx-omni-icon" aria-hidden="true"><NavIcon name={rowIcon(item)} size={20} /></span>}
                     <span className="vmx-omni-text">
                       <span className="vmx-omni-title"><HighlightedLabel label={item.label} query={debouncedQuery} /></span>
-                      {item.hint && <span className="vmx-omni-hint">{item.hint}</span>}
+                      {/* A course's English name under its Thai one, not under itself. */}
+                      {item.hint && item.hint !== uiText(item.label) && <span className="vmx-omni-hint">{item.hint}</span>}
                     </span>
                     {active && !coarsePointer && <kbd className="vmx-omni-kbd" aria-hidden="true">↵</kbd>}
                   </button>

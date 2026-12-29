@@ -72,6 +72,9 @@
   box-sizing: border-box;
 }
 
+/* Under a finger: what is pressed dims while it is pressed. Every :hover rule is for a mouse only (hover-gate-plugin.mjs). */
+@media (hover: none) { :where(a, button, summary, [role="button"]):active:where(:not(:disabled, [aria-disabled="true"])) { opacity: .72; } }
+
 html,
 body {
   margin: 0;

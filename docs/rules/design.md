@@ -43,6 +43,7 @@ Palm, 24 Dec 2026: "ตอนนี้แอบ text เยอะ ลองห�
 
 ## UI and study flow
 
+- **A finger has no hover.** A phone keeps `:hover` on what was tapped until the next tap. The build writes every `:hover` rule for a mouse only (`src/lib/family/hover-gate-plugin.mjs`, all four sites), so write it as usual and let nothing exist only under it; what a finger presses dims while pressed (`styles.css`, each site's `base.css`). `public/blog/blog.css` passes no build: write `@media (hover: hover)` there by hand (`tests/e2e/finger-leaves-no-mark.spec.js`).
 - Nothing of the shell is fixed over a page: a page too short to scroll cannot be moved out from under it. A tool of every page goes in the header (`tests/e2e/tools-in-the-bar.spec.js`).
 - A choice a student makes before studying is decided for them in `src/lib/decide.js` (Palm, 11 Nov 2026: "ใช้จิตวิทยาตัดสินใจสิ่งที่ดีที่สุด...ให้แทน จะได้ไม่รก"): one line `จัดให้แล้ว:` with the value and a short why, the action under it, and every option inside one disclosure (`ปรับเอง`, `โหมดอื่น`: a real `<button aria-expanded aria-controls>`, closed by default, its open state kept per device). Add a registry entry, never a one-off default in a view (`docs/DECIDE-FOR-STUDENT.md`).
 - Yours wins: a row the student changes is remembered through the engine (`vmx-decide:*`, or the planner's own `vmx-sr-*` keys) and the line then reads `ตั้งไว้แล้ว: ... ตามที่คุณตั้งไว้`; `กลับไปใช้ค่าที่จัดให้` forgets it. A rule is pure (time and storage passed in) and `tests/unit/decide.test.mjs` holds a table per decision.

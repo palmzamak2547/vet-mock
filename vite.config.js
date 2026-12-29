@@ -5,6 +5,7 @@ import { atlasLocalPlugin } from './scripts/atlas-local-plugin.mjs'
 import { stripUnreadFieldsPlugin } from './scripts/strip-unread-fields.mjs'
 import { FIRST_LOAD_CHUNKS, chunkName } from './scripts/lib/first-load-chunks.mjs'
 import { bootGuard } from './src/lib/family/boot-guard-plugin.mjs'
+import { hoverGate } from './src/lib/family/hover-gate-plugin.mjs'
 import { forgetLostCss } from './scripts/lost-css-plugin.mjs'
 import { englishFirst } from './scripts/english-first-plugin.mjs'
 import { pdfWorkerPlugin } from './scripts/pdf-worker-plugin.mjs'
@@ -47,6 +48,7 @@ export default defineConfig({
     ],
   },
   worker: { format: 'es', plugins: () => [pdfWorkerPlugin()] },
+  css: { postcss: { plugins: [hoverGate()] } },
   build: {
     manifest: true,
     // Palm compat audit 2026-05-24: was 'esnext' which emits whatever

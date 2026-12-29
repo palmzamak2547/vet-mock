@@ -189,7 +189,7 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
               <span style={{ fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>{group.items.length} วิชา</span>
             </div>
           )}
-          <div className="vmx-subject-grid">
+          <div className={group.key === 'any' && subjectGroups.length > 1 ? 'vmx-subject-grid is-lead' : 'vmx-subject-grid'}>
             {group.items.map((s) => {
           // Count only Qs in non-hidden topics — matches what user
           // actually sees in TopicSelectView (avoids "127 promised, 70

@@ -3,6 +3,7 @@ import { defineConfig, transformWithEsbuild } from 'vite';
 import react from '@vitejs/plugin-react';
 import { sharedAssets } from './build/shared-assets.mjs';
 import { bootGuard } from '../src/lib/family/boot-guard-plugin.mjs';
+import { hoverGate } from '../src/lib/family/hover-gate-plugin.mjs';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -15,6 +16,7 @@ export default defineConfig({
   // ../src/lib/family (the list of VetMock sites, its menu, the sign-in return path) is shared
   // with the other three sites, read-only. Its JSX imports react: resolve it from this app.
   resolve: { dedupe: ['react', 'react-dom'] },
+  css: { postcss: { plugins: [hoverGate()] } },
   build: {
     target: ['es2019', 'safari14'],
     cssTarget: ['safari14'],

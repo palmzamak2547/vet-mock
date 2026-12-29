@@ -3,6 +3,7 @@ import { defineConfig, transformWithEsbuild } from 'vite';
 import react from '@vitejs/plugin-react';
 import { sharedAssets } from './build/shared-assets.mjs';
 import { bootGuard } from '../src/lib/family/boot-guard-plugin.mjs';
+import { hoverGate } from '../src/lib/family/hover-gate-plugin.mjs';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const repoSrc = here('../src');
@@ -40,6 +41,7 @@ export default defineConfig(async () => ({
   server: {
     fs: { allow: [here('.'), repoSrc, repoPublic] },
   },
+  css: { postcss: { plugins: [hoverGate()] } },
   build: {
     target: 'es2020',
     outDir: 'dist',

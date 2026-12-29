@@ -17,6 +17,19 @@ test.beforeEach(async ({ page }) => {
   await page.route(/https:\/\/(?:[^/]+\.)?(?:youtube\.com|youtube-nocookie\.com|ytimg\.com)\//, (route) => route.abort());
 });
 
+test('the course list: what is no course lies flat, so the courses begin on the first screen', async ({ page }) => {
+  if (page.viewportSize().width < 700) await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/app/study');
+  const cards = main(page).locator('.vmx-subject-card[data-subject]');
+  await expect(cards.nth(3)).toBeVisible({ timeout: 20_000 });
+  await page.evaluate(() => document.fonts.ready);
+  const [all, vca, first] = await Promise.all(['all', 'vca'].map((id) => main(page).locator(`[data-subject="${id}"]`).boundingBox()).concat(cards.nth(2).locator('.title').boundingBox()));
+  expect(Math.abs(all.y - vca.y), 'the two side by side').toBeLessThan(1);
+  expect(all.height, 'a row, no poster').toBeLessThan(130);
+  const bar = await page.locator('.vmx-bottom-nav').boundingBox().catch(() => null);
+  expect(first.y + first.height, "the first course's name is on the first screen").toBeLessThan(bar?.y || page.viewportSize().height);
+});
+
 test('the lecturers: the own year, then a bar per department that opens on its people', async ({ page }) => {
   await page.goto('/app/faculty');
   await expect(main(page).locator('.vmx-fac-card').first()).toBeVisible();

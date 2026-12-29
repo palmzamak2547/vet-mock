@@ -159,6 +159,8 @@ body {
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
 }
+/* Under a finger: what is pressed dims while it is pressed. Every :hover rule is for a mouse only (hover-gate-plugin.mjs). */
+@media (hover: none) { :where(a, button, summary, [role="button"]):active:where(:not(:disabled, [aria-disabled="true"])) { opacity: .72; } }
 
 @media (min-width: 768px) {
   :root { --t-l: 1.25rem; --t-xl: 1.5625rem; }
