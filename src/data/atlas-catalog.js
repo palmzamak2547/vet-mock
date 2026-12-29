@@ -1,6 +1,6 @@
 import { ATLAS_ASSETS } from './atlas-assets.generated.js';
 import { ATLAS_PARTS, ATLAS_READING } from './atlas.js';
-import { ATLAS_DOGMODEL_PARTS } from './atlas-dogmodel.generated.js';
+import { ATLAS_DOGMODEL_PARTS } from './atlas-dogmodel.js';
 import { VISIBLE_DOG } from './atlas-visible-dog.js';
 
 const EDINBURGH = {
@@ -52,7 +52,7 @@ const definitions = [
       ['intestines', 'Intestines', 'ลำไส้', 'อวัยวะ'],
     ].map(([id, en, th, systemLabel]) => ({
       id, en, th, latin: '', group: systemLabel, systemLabel,
-      pair: null, sourceFile: `Z01A.obj: ${id.replaceAll('-', '_')}`, representation: 'source-segment',
+      pair: null, representation: 'source-segment',
     })),
     reading: ATLAS_READING.map(book => ({ ...book, locator: 'อ่านประกอบอวัยวะทรวงอกและช่องท้องสุนัข, ตำราไม่ได้รับรองโมเดลนี้' })),
   },
@@ -228,17 +228,7 @@ export const ATLAS_CATALOG = Object.freeze(
         ...ATLAS_ASSETS[specimen.id],
         parts:
           specimen.parts ||
-          ATLAS_ASSETS[specimen.id].parts.map((part) =>
-            Object.freeze({
-              id: part.id,
-              en: specimen.titleEn,
-              th: specimen.title,
-              latin: '',
-              group: 'ตัวอย่าง',
-              sourceFile: part.originalName,
-              pair: null,
-            }),
-          ),
+          [Object.freeze({ id: 'specimen', en: specimen.titleEn, th: specimen.title, latin: '', group: 'ตัวอย่าง', pair: null })],
       }),
     )
     .concat((typeof __ATLAS_LOCAL_SPECIMENS__ === 'undefined' ? [] : __ATLAS_LOCAL_SPECIMENS__)

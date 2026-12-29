@@ -38,10 +38,10 @@ const PARTS = {
   'palatine-left': '#8fb0d6', 'palatine-right': '#6f94c0', 'pterygoid-left': '#c79ac6', 'pterygoid-right': '#ab7dab',
 };
 
-// What a hand could lift off, from the outside in: the slider fades one after the other. `stops` names what
-// lies on top at each step, the last one with every layer gone.
+// What a hand could lift off, from the outside in: the slider fades one after the other. A layer is a part, or
+// a system with every part of it. `stops` names what lies on top at each step, the last one with every layer gone.
 const PEEL = {
-  'canine-visible-ajou': { layers: ['skin', 'muscle', 'bones'], stops: ['ผิวหนัง', 'กล้ามเนื้อ', 'กระดูก', 'อวัยวะ'] },
+  'canine-visible-ajou': { layers: ['skin', 'muscle', 'โครงกระดูก'], stops: ['ผิวหนัง', 'กล้ามเนื้อ', 'กระดูก', 'อวัยวะ'] },
   'canine-abdomen-pixelbeaker': { layers: ['bones', 'lungs', 'intestines'], stops: ['กระดูก', 'ปอด', 'ลำไส้', 'ตับ'] },
 };
 const WHOLE = { layers: [], stops: [] };
@@ -50,12 +50,17 @@ const BONE = '#e0d7c4';
 
 export const systemTint = (label) => SYSTEMS[label] || BONE;
 export const partTint = (part) => PARTS[part.id] || SYSTEMS[part.systemLabel] || BONE;
-export const peelOf = (specimen) => PEEL[specimen.id] || WHOLE;
+
+/** The layers of a specimen as lists of part ids, and the names of the stops between them. */
+export function peelOf(specimen) {
+  const { layers, stops } = PEEL[specimen.id] || WHOLE;
+  return { stops, layers: layers.map((name) => specimen.parts.filter((part) => part.id === name || part.systemLabel === name).map((part) => part.id)) };
+}
 
 /** Where the slider stands: the layers already off, counted from the outside. */
 export function peeledLayers(layers, hidden) {
   let off = 0;
-  while (off < layers.length && hidden.includes(layers[off])) off += 1;
+  while (off < layers.length && layers[off].every((id) => hidden.includes(id))) off += 1;
   return off;
 }
 
@@ -63,5 +68,5 @@ export function peeledLayers(layers, hidden) {
 export function peelAt(layers, at) {
   const gone = Math.min(layers.length, Math.floor(at + 1e-6));
   const left = 1 - (at - gone);
-  return { gone: layers.slice(0, gone), going: left < 0.999 && gone < layers.length ? layers[gone] : null, left };
+  return { gone: layers.slice(0, gone).flat(), going: left < 0.999 && gone < layers.length ? layers[gone] : null, left };
 }

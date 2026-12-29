@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { ATLAS_CATALOG } from '../../src/data/atlas-catalog.js';
+import { readGlb } from './helpers/read-glb.mjs';
 import { atlasFitDistance, atlasSharePath, readAtlasLocation } from '../../src/lib/atlas-workspace.js';
 
-test('every selectable specimen has matching quantized geometry, identity and provenance', () => {
+test('every selectable specimen has matching quantized geometry, identity and provenance', async () => {
   assert.ok(ATLAS_CATALOG.length >= 3);
   assert.equal(new Set(ATLAS_CATALOG.map(specimen => specimen.id)).size, ATLAS_CATALOG.length);
   for (const specimen of ATLAS_CATALOG) {
@@ -17,15 +18,12 @@ test('every selectable specimen has matching quantized geometry, identity and pr
         && specimen.licenseUrl === specimen.sourceUrl && specimen.sourceManifest));
     assert.ok(readFileSync(new URL(`../../public${specimen.poster}`, import.meta.url)).length > 100);
     for (const [level, asset] of Object.entries(specimen.profiles)) {
-      const bytes = readFileSync(new URL(`../../public${asset.model}`, import.meta.url));
+      const { bytes, document, read } = await readGlb(asset.model);
       assert.equal(bytes.length, asset.bytes);
       assert.equal(createHash('sha256').update(bytes).digest('hex'), asset.sha256);
       assert.equal(bytes.readUInt32LE(0), 0x46546c67);
       assert.equal(bytes.readUInt32LE(8), bytes.length);
-      const jsonLength = bytes.readUInt32LE(12);
-      const document = JSON.parse(bytes.subarray(20, 20 + jsonLength).toString());
-      const binary = bytes.subarray(28 + jsonLength);
-      assert.deepEqual(document.extensionsRequired, ['KHR_mesh_quantization']);
+      assert.deepEqual(document.extensionsRequired.filter((name) => name !== 'EXT_meshopt_compression'), ['KHR_mesh_quantization']);
       assert.ok(document.buffers.every(buffer => !buffer.uri));
       assert.equal(document.images, undefined);
       const nodes = document.nodes.filter(node => Number.isInteger(node.mesh));
@@ -33,19 +31,17 @@ test('every selectable specimen has matching quantized geometry, identity and pr
       let triangles = 0;
       for (const node of nodes) {
         const metadata = proof.profiles[level].parts.find(part => part.id === node.name);
-        assert.ok(metadata.error <= proof.profiles[level].relativeErrorLimit);
+        // A bone cut from a surface already simplified carries the name of that surface, and no error of its own.
+        assert.ok(metadata.error <= proof.profiles[level].relativeErrorLimit || (metadata.originalName === 'bones' && metadata.dividedBy));
         const primitive = document.meshes[node.mesh].primitives[0];
         const positions = document.accessors[primitive.attributes.POSITION], indices = document.accessors[primitive.indices];
         assert.equal(positions.componentType, 5122); assert.equal(positions.normalized, true);
         assert.ok(positions.min.every(value => value >= -32767)); assert.ok(positions.max.every(value => value <= 32767));
         assert.equal(positions.count, metadata.vertices);
         triangles += indices.count / 3;
-        const view = document.bufferViews[indices.bufferView];
-        const step = indices.componentType === 5123 ? 2 : 4;
-        for (let i = 0; i < indices.count; i++) {
-          const offset = (view.byteOffset || 0) + (indices.byteOffset || 0) + i * step;
-          assert.ok((step === 2 ? binary.readUInt16LE(offset) : binary.readUInt32LE(offset)) < positions.count);
-        }
+        const corners = read(primitive.indices).flat();
+        assert.equal(corners.length, indices.count);
+        assert.ok(corners.every((corner) => corner < positions.count));
       }
       assert.equal(triangles, asset.triangles);
     }

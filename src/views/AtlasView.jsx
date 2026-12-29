@@ -38,7 +38,7 @@ import {
   visibleAtlasParts,
   atlasGroupVisibility,
 } from '../lib/atlas-workspace.js';
-import { findDone, findable, showsAnswer, startFind, tapFind, wantedPart } from '../lib/atlas-find.js';
+import { askable, findDone, showsAnswer, startFind, tapFind, wantedPart } from '../lib/atlas-find.js';
 import '../styles-atlas.css';
 import AtlasPartDirectory from '../components/AtlasPartDirectory.jsx';
 import { useAtlasOffline } from '../lib/atlas-offline.js';
@@ -52,6 +52,7 @@ const namesPart = (hash, { selected }) => new URLSearchParams(hash.replace(/^#/,
 // The list stands open beside the model where the screen is wider than it is high. An iPad held upright gives the
 // width to the animal, and the list is one tap away.
 const wideScreen = () => window.matchMedia?.('(min-width: 760px) and (orientation: landscape)').matches ?? true;
+const NO_NAMES = Object.freeze([]);
 const lessMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const MODES = [['explore', 'สำรวจ', Box], ['compare', 'เปรียบเทียบ', Columns2], ['recall', 'ทบทวนชื่อ', GraduationCap], ['find', 'หาให้เจอ', Target]];
 // Every standing animal has its head at -x, its back at +y and its right side at -z (atlas-catalog.js).
@@ -89,6 +90,8 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
   const [revealed, setRevealed] = useState(false),
     [round, setRound] = useState(0);
   const [game, setGame] = useState(null);
+  // Which set of parts the two games ask about, where a specimen has more than one: its bones, its organs.
+  const [topic, setTopic] = useState(0);
   const [notice, setNotice] = useState(''),
     [shareFallback, setShareFallback] = useState('');
   const [command, setCommand] = useState({ kind: 'reset', seq: 0 });
@@ -138,11 +141,18 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
   const labelsAvailable = labelsModule ? labelsModule.hasLabels(specimen.id) : false;
   const AtlasLabelsDynamic = labelsModule?.default;
   const labelsActive = labelsAvailable && AtlasLabelsDynamic && mode === 'explore' && !staticMode;
-  const { layers, stops } = peelOf(specimen);
+  const { layers, stops, covers, sets } = useMemo(() => {
+    const peeling = peelOf(specimen);
+    return { ...peeling, covers: peeling.layers.flat(), sets: askable(specimen, peeling) };
+  }, [specimen]);
+  const asked = sets[topic] || sets[0];
+  const topics = sets.length > 1 && (recall || finding);
   const off = peeledLayers(layers, hidden);
+  // The names follow the slider: those of the layer on top, and of the organs once every layer is off.
+  const plate = specimen.plate && off < layers.length ? (layers[off].length > 1 ? specimen.plate : NO_NAMES) : null;
   const peel = Math.min(layers.length, off + (off < layers.length ? rub : 0));
-  const canPeel = layers.length > 0 && !isolated && (mode === 'explore' || finding);
-  const canFind = segmented && findable(specimen, layers).length >= 5;
+  const canPeel = layers.length > 0 && !isolated && (mode === 'explore' || (finding && !topics));
+  const canFind = segmented && sets[0].find.length >= 5;
   const wanted = finding ? partOf(wantedPart(game)) : null;
   const inEnglish = useShownLang() === 'en';
   const named = (item) => (inEnglish ? item.en : item.th);
@@ -194,13 +204,17 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
     setClinicView('');
     setGhost(false);
   }, []);
+  // What a mode starts without, and what "คืนมุมมองเริ่มต้น" goes back to: while things are looked for, whatever lies over
+  // them, and the muscle paths, which would catch the finger meant for the bone under them.
+  const hiddenIn = useCallback((next, over) => (next !== 'find' ? openedHidden.current(specimen.id)
+    : [...(over.length ? over : openedHidden.current(specimen.id)), ...specimen.parts.filter((item) => item.representation === 'muscle-path').map((item) => item.id)]), [specimen]);
   const reset = useCallback(() => {
     plainView();
-    setHidden(openedHidden.current(specimen.id));
+    setHidden(hiddenIn(mode, asked.over));
     setIsolated(recall);
     if (!recall) setPicked(false);
     run('reset');
-  }, [plainView, recall, run, specimen.id]);
+  }, [plainView, recall, run, hiddenIn, mode, asked]);
   useEffect(() => {
     const previous = document.title;
     document.title = recall
@@ -312,6 +326,7 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
     setGame(null);
     setRevealed(false);
     setRound(0);
+    setTopic(0);
     setStatus({ kind: 'loading', views: [] });
     const nextCompare =
       mode === 'compare'
@@ -323,14 +338,16 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
     if (mode !== 'compare') setMode('explore');
     run('reset');
   };
-  const enterMode = (next) => {
+  const enterMode = (next, set = recall || finding ? topic : off < layers.length ? 0 : sets.length - 1) => {
+    const { find, name, over } = sets[set];
+    setTopic(set);
     visibilityTouched.current = false;
     clearView();
     setMode(next);
     setPicked(false);
     setRevealed(false);
     setRound(0);
-    setGame(next === 'find' ? startFind(findable(specimen, layers)) : null);
+    setGame(next === 'find' ? startFind(find) : null);
     if (next === 'compare') {
       const other =
         ATLAS_CATALOG.find((item) => item.speciesId !== specimen.speciesId) ||
@@ -340,13 +357,10 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
       setLocation((current) => ({
         ...current,
         compareId: null,
-        selected: next === 'recall' ? specimen.parts[0].id : current.selected,
+        selected: next === 'recall' ? name[0].id : current.selected,
       }));
       setIsolated(next === 'recall');
-      if (next === 'explore') setHidden(openedHidden.current(specimen.id));
-      // A muscle path would catch the finger meant for the bone under it.
-      if (next === 'find')
-        setHidden([...openedHidden.current(specimen.id), ...specimen.parts.filter((item) => item.representation === 'muscle-path').map((item) => item.id)]);
+      if (next !== 'recall') setHidden(hiddenIn(next, over));
     }
     run('reset');
   };
@@ -361,12 +375,16 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
     setNotice('');
     setShareFallback('');
   }, []);
+  const uncover = () => {
+    setRub(0);
+    setHidden((current) => [...new Set([...current, ...(topics ? asked.over : covers)])]);
+  };
   const tap = (id) => {
     if (finding) {
       const next = tapFind(game, id);
       setGame(next);
       // The answer is shown where it lies: nothing may cover it.
-      if (showsAnswer(next)) { setRub(0); setHidden((current) => [...new Set([...current, ...layers])]); }
+      if (showsAnswer(next)) uncover();
     } else if (!recall) selectPart(id);
   };
   const letGo = () => {
@@ -385,9 +403,9 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
     visibilityTouched.current = true;
     const { gone, going, left } = peelAt(layers, at);
     setRub(going ? 1 - left : 0);
-    setHidden((current) => (layers.every((id) => current.includes(id) === gone.includes(id))
+    setHidden((current) => (covers.every((id) => current.includes(id) === gone.includes(id))
       ? current
-      : [...current.filter((id) => !layers.includes(id)), ...gone]));
+      : [...current.filter((id) => !covers.includes(id)), ...gone]));
     setPicked((now) => now && !gone.includes(location.selected));
   };
   // A stop on the scale is walked to, one layer fading after the other.
@@ -467,7 +485,7 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
     `is-${mode}`,
     hasList && listOpen && 'is-listed',
     hasList ? 'has-list' : hasPanel && 'has-card',
-    (canPeel || comparison || (specimen.clinicViews && mode === 'explore')) && 'has-dock',
+    (canPeel || topics || comparison || (specimen.clinicViews && mode === 'explore')) && 'has-dock',
   ].filter(Boolean).join(' ');
 
   return (
@@ -507,7 +525,7 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
                 key={attempt}
                 {...{ specimen, comparison, quality, exploded, coloured, ghost, cut, cutAxis, cutSide, command, visibleIds }}
                 selected={lit}
-                fading={canPeel && rub > 0 && off < layers.length ? { id: layers[off], left: 1 - rub } : null}
+                fading={canPeel && rub > 0 && off < layers.length ? { ids: layers[off], left: 1 - rub } : null}
                 dimOthers={Boolean(lit) && !recall && !isolated}
                 onSelect={tap}
                 onMiss={letGo}
@@ -524,6 +542,7 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
                 parts={specimen.parts}
                 mode={mode}
                 labelsVisible={labelsVisible}
+                plate={plate}
                 exploded={exploded}
                 sceneReady={status.kind === 'ready'}
                 selected={lit}
@@ -792,6 +811,15 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
           </div>
         </div>
       )}
+      {topics && (
+        <div className="vmx-atlas-dock vmx-atlas-clinic" role="group" aria-label="ชุดที่ถาม">
+          {sets.map((set, index) => (
+            <button type="button" key={set.label} disabled={!ready} aria-pressed={set === asked} onClick={() => enterMode(mode, index)}>
+              {set.label}
+            </button>
+          ))}
+        </div>
+      )}
       {specimen.clinicViews && mode === 'explore' && (
         <div className="vmx-atlas-dock vmx-atlas-clinic" role="group" aria-label="มุมมองคลินิก">
           {specimen.clinicViews.map((preset) => (
@@ -833,7 +861,7 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
           <div className="vmx-atlas-card" {...gripMoves}>
             {recall && (
               <div className="vmx-atlas-ask">
-                <span className="vmx-atlas-eyebrow">ทบทวนชื่อ ({round + 1}/{specimen.parts.length})</span>
+                <span className="vmx-atlas-eyebrow">ทบทวนชื่อ ({round + 1}/{asked.name.length})</span>
                 {hideAnswer && <h2>ชิ้นนี้ชื่ออะไร?</h2>}
               </div>
             )}
@@ -884,21 +912,21 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
                   type="button"
                   className="is-main"
                   onClick={() => {
-                    const next = (round + 1) % specimen.parts.length;
+                    const next = (round + 1) % asked.name.length;
                     setRound(next);
-                    selectPart(specimen.parts[next].id);
+                    selectPart(asked.name[next].id);
                     setRevealed(false);
                     run('focus');
                   }}
                 >
-                  {round === specimenParts.length - 1 ? 'เริ่มรอบใหม่' : 'ชิ้นถัดไป'}
+                  {round === asked.name.length - 1 ? 'เริ่มรอบใหม่' : 'ชิ้นถัดไป'}
                 </button>
               ))}
               {finding && (findDone(game) ? (
                 <button type="button" className="is-main" onClick={() => enterMode('find')}>เล่นอีกรอบ</button>
               ) : (
                 <button type="button" disabled={showsAnswer(game)}
-                  onClick={() => { setGame({ ...game, tries: 3, last: null }); setRub(0); setHidden((current) => [...new Set([...current, ...layers])]); }}>
+                  onClick={() => { setGame({ ...game, tries: 3, last: null }); uncover(); run('show'); }}>
                   <Eye size={18} aria-hidden="true" />
                   ดูเฉลย
                 </button>
@@ -936,7 +964,7 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
                       onClick={() => {
                         selectPart(part.pair);
                         setIsolated(false);
-                        run('fit');
+                        run('face');
                       }}
                     >
                       <ArrowLeftRight size={18} aria-hidden="true" />
@@ -968,7 +996,7 @@ export default function AtlasView({ goHome, theme, onToggleTheme }) {
                 onQuery={setQuery}
                 searchRef={search}
                 searchLabel={specimen.partSearchLabel}
-                onSelect={selectPart}
+                onSelect={(id) => { selectPart(id); run('show'); }}
                 onReset={reset}
                 onToggle={(id) => {
                   changeVisibility([id], visibleIds.includes(id) ? 'hide' : 'show');

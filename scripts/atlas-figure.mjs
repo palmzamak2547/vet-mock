@@ -24,8 +24,9 @@ const PAGE = `
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { atlasBoxDistance, atlasCut } from './src/lib/atlas-workspace.js';
+import { MeshoptDecoder } from './src/lib/squad/meshopt.js';
 window.drawSpecimen = async ({ bytes, parts, lit, tints, turn, from, width, height, cut, frame, where }) => {
-  const gltf = await new GLTFLoader().parseAsync(Uint8Array.from(atob(bytes), (c) => c.charCodeAt(0)).buffer, '');
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(Uint8Array.from(atob(bytes), (c) => c.charCodeAt(0)).buffer, '');
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setSize(width, height); renderer.setClearColor(0, 0); renderer.outputColorSpace = T.SRGBColorSpace;
   const scene = new T.Scene(), model = gltf.scene, meshes = [];

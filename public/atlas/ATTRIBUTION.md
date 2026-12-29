@@ -136,6 +136,12 @@ quick/detail display simplification and position quantization are recorded in
 `canine-visible-ajou-provenance.json`. Exact input hashes, original names and
 hierarchy are retained in `canine-visible-ajou-source.json`.
 
+The source holds the skeleton as one surface with closed joints. VetMock divided
+that surface into 89 named bones and groups of bones (`scripts/atlas-bones/`):
+the shape is unchanged, the names and the lines between bones are ours, and at a
+closed joint the line is an estimate. The end of the fibula is joined to the
+tibia, and the patella is no piece of its own.
+
 The source package does not specify a redistribution license. No Creative
 Commons license is asserted for this dataset. Creator attribution and the
 original source link are retained. Physical units and independent anatomical

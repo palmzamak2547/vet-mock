@@ -30,7 +30,7 @@ export function filterAtlasParts(specimen, query) {
     .filter(Boolean);
   return specimen.parts.filter((part) =>
     words.every((word) =>
-      `${part.th} ${part.en} ${part.latin || ''} ${part.group || ''} ${part.systemLabel || ''}`
+      `${part.th} ${part.en} ${part.latin || ''} ${part.group || ''} ${part.systemLabel || ''} ${part.region || ''}`
         .normalize('NFKC')
         .toLowerCase()
         .includes(word),
@@ -85,6 +85,15 @@ export function atlasBoxDistance(box, centre, direction, verticalFov, aspect, pa
     distance = Math.max(distance, along(d) + Math.abs(along(right)) / wide, along(d) + Math.abs(along(up)) / tall);
   }
   return distance;
+}
+
+// 1, or -1 when the camera must go round to the other side of a standing animal to have a part in front: a left bone is
+// seen from the left, and so is the spleen, which lies there. A part near the middle is seen from either side.
+export function atlasFacing(direction, id, part, whole) {
+  const off = (part.min.z + part.max.z - whole.min.z - whole.max.z) / 2 / (whole.max.z - whole.min.z || 1);
+  const named = /(?:^|-)(left|right)-/.exec(id)?.[1];
+  const side = named ? (named === 'left' ? 1 : -1) : Math.abs(off) > 0.13 ? off : 0;
+  return side * direction.z < 0 ? -1 : 1;
 }
 
 // The side of the animal that goes first on each axis of a section: the head, the back, the side the page opens on.
