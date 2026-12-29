@@ -101,12 +101,29 @@ test('a deck shows its boxes where they were laid, whatever the shape of its pic
   expect(at.shape, 'the picture is pulled out of shape').toBeCloseTo(0.5, 1);
   for (const [key, want] of [['x', 0.3], ['y', 0.7], ['w', 0.6]]) expect(Math.abs(at[key] - want), key).toBeLessThan(0.02);
 
+  // Every place the picture is seen at, frame by frame, from the tap on: it comes where it stays.
+  await page.evaluate(() => {
+    const places = window.__places = [];
+    const look = () => {
+      const img = document.querySelector('[role="dialog"] .vmx-occ-layer img');
+      if (img?.checkVisibility({ visibilityProperty: true })) {
+        const { left, top, width, height } = img.getBoundingClientRect();
+        const place = [left, top, width, height].map(Math.round).join(' ');
+        if (width && places.at(-1) !== place) places.push(place);
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  });
   await deck.click();
   const play = page.getByRole('dialog', { name: 'Heart' });
   await expect(play.locator('.vmx-occ-layer img')).toBeVisible();
   await expect(play).not.toContainText('Aorta');
   await page.mouse.click(...await play.locator('.vmx-occ-layer img').evaluate((img) => { const r = img.getBoundingClientRect(); return [r.left + r.width * 0.3, r.top + r.height * 0.15]; }));
   await expect(play).toContainText('Aorta');
+  // On a busy machine all of this fits between two frames, and nothing has been looked at yet.
+  const places = await page.evaluate(() => new Promise((seen) => requestAnimationFrame(() => requestAnimationFrame(() => seen(window.__places)))));
+  expect(places, 'the picture jumped while it came').toHaveLength(1);
   await expect(play).toContainText('เปิดไป 1 จาก 2 กล่อง');
   await play.getByRole('button', { name: 'เปิดกล่อง 2', exact: true }).click();
   await expect(play).toContainText('Left ventricle');

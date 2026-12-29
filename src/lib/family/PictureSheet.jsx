@@ -4,6 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useZoom } from '../../hooks/useZoom.js';
+import CrispCopy from '../crisp/CrispCopy.jsx';
 import { holdsOf } from '../zoom/view.js';
 import { wholePage } from '../zoom/page.js';
 import { useBackCloses } from './back.js';
@@ -21,22 +22,30 @@ const Sign = ({ name }) => (
 );
 
 function Stage({ picture, pad, came, turns, onTurn, onClose, act }) {
-  const stage = useRef(null), layer = useRef(null);
+  const stage = useRef(null), layer = useRef(null), shown = useRef(null);
   const [state, setState] = useState('');
   const [own, setOwn] = useState(null);
+  const [near, setNear] = useState(false);
   const size = picture.width && picture.height ? picture : own;
   const film = size && { width: size.width, height: size.height, holds: holdsOf(picture.src, own?.width) };
-  act.current = useZoom({ stage, layer, film, pad, turns, onTurn, onLeave: onClose, onBeside: onClose });
+  act.current = useZoom({
+    stage, layer, film, pad, turns, onTurn, onLeave: onClose, onBeside: onClose,
+    // Once the screen asks for more points than the file has, it is made crisp (lib/crisp).
+    onLook: own && !near ? () => { if (asksMore()) setNear(true); } : undefined,
+  });
+  const asksMore = () => act.current.now && act.current.now.k * film.width * (window.devicePixelRatio || 1) > own.width * 1.2;
+  useEffect(() => { if (own && asksMore()) setNear(true); }, [own]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <div ref={stage} className="pic-sheet-stage" role="application" aria-label={picture.alt || 'ภาพขยาย'} tabIndex={0} data-came={came || undefined}>
         <div ref={layer} className="pic-sheet-layer" style={film ? { width: film.width, height: film.height } : undefined}>
           {picture.thumb && state !== 'ready' && <img src={picture.thumb} alt="" draggable="false" data-ready="" />}
           {picture.src && (
-            <img src={picture.src} alt={picture.alt || ''} draggable="false" data-ready={state === 'ready' ? '' : undefined}
+            <img ref={shown} src={picture.src} alt={picture.alt || ''} draggable="false" data-ready={state === 'ready' ? '' : undefined}
               onLoad={({ target }) => { setOwn({ width: target.naturalWidth || 1000, height: target.naturalHeight || 750 }); setState('ready'); }}
               onError={() => setState('lost')} />
           )}
+          {near && <CrispCopy of={shown} />}
         </div>
       </div>
       {state === 'lost' && <p className="pic-sheet-lost" role="status">ภาพนี้ยังไม่มา ลองเปิดใหม่อีกครั้ง</p>}

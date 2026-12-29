@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, posix } from 'node:path';
+import { dirname, join, posix, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 const {ignoreCommand: ignore}=JSON.parse(readFileSync(new URL('../../vercel.json',import.meta.url),'utf8'));
 test('Vercel builds production only, and a production push still skips documentation', () => {
   // Every preview is skipped by one environment check, not by a list of branch
@@ -117,24 +118,31 @@ test('a VetMock release that changes nothing the VCA site reads does not build i
   }
 });
 
-test('the VCA skip rule watches every main-app file the site imports, and leaves none out', () => {
+// VetMock AI took its picture sheet from src/lib/family, and that took the zoom of src/lib/zoom along: until 5.416.0 a
+// repaired zoom alone did not build the AI site.
+test('the skip rule of each sister site watches every main-app file the site imports, and leaves none out', () => {
   const root = new URL('../../', import.meta.url);
-  const files = readdirSync(new URL('vca/', root), { recursive: true, withFileTypes: true })
-    .filter((f) => f.isFile() && /\.(m?js|jsx)$/.test(f.name) && !/[\\/](node_modules|tests|public|dist|generated)([\\/]|$)/.test(f.parentPath))
-    .map((f) => join(f.parentPath, f.name));
-  const seen = new Set();
-  const queue = files.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/@vetmock\/([\w./-]+)|load\('(src\/data\/[\w./-]+)'\)/g)].map((m) => m[2] || `src/${m[1]}`));
-  while (queue.length) {
-    const file = queue.pop();
-    if (seen.has(file)) continue;
-    seen.add(file);
-    if (file.startsWith('src/data/')) continue;
-    for (const [, next] of readFileSync(new URL(file, root), 'utf8').matchAll(/(?:from|import\()\s*'(\.[\w./-]+)'/g)) queue.push(posix.join(posix.dirname(file), next));
+  const read = (file) => readFileSync(new URL(file, root), 'utf8');
+  const rules = { vca: vcaIgnore, ai: read('ai/scripts/vercel-ignore.sh'), research: JSON.parse(read('research/vercel.json')).ignoreCommand };
+  for (const [site, rule] of Object.entries(rules)) {
+    const files = readdirSync(new URL(`${site}/`, root), { recursive: true, withFileTypes: true })
+      .filter((f) => f.isFile() && /\.(m?js|jsx)$/.test(f.name) && !/[\\/](node_modules|tests|public|dist[\w-]*|generated)([\\/]|$)/.test(f.parentPath))
+      .map((f) => posix.join(site, relative(fileURLToPath(new URL(`${site}/`, root)), join(f.parentPath, f.name)).replaceAll('\\', '/')));
+    const seen = new Set();
+    const steps = (file) => [...read(file).matchAll(/(?:from|import\(|import|new URL\()\s*'(\.[\w./-]+)'/g)].map(([, next]) => posix.join(posix.dirname(file), next));
+    const named = (file) => [...read(file).matchAll(/@vetmock\/([\w./-]+)|load\('(src\/data\/[\w./-]+)'\)/g)].map((m) => m[2] || `src/${m[1]}`);
+    const queue = files.flatMap((file) => [...named(file), ...steps(file).filter((to) => to.startsWith('src/'))]);
+    while (queue.length) {
+      const file = queue.pop();
+      if (seen.has(file)) continue;
+      seen.add(file);
+      if (!file.startsWith('src/data/') && /\.(m?js|jsx)$/.test(file)) queue.push(...steps(file));
+    }
+    assert.ok(seen.size >= 5, `${site}: the walk found the imports`);
+    const paths = [...rule.matchAll(/(':!)?\.\.\/((?:src|public)[\w./-]*)/g)];
+    const under = (file, out) => paths.some(([, no, path]) => Boolean(no) === out && (file === path || file.startsWith(`${path}/`)));
+    assert.deepEqual([...seen].filter((file) => !under(file, false) || under(file, true)), [], site);
   }
-  assert.ok(seen.size > 10, 'the walk found the imports');
-  const paths = [...vcaIgnore.matchAll(/(':!)?\.\.\/((?:src|public)[\w./-]*)/g)];
-  const under = (file, out) => paths.some(([, no, path]) => Boolean(no) === out && (file === path || file.startsWith(`${path}/`)));
-  assert.deepEqual([...seen].filter((file) => !under(file, false) || under(file, true)), []);
 });
 
 // With cleanUrls on, Vercel serves index.html as "/", so a rewrite to "/index.html" found

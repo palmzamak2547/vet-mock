@@ -11,6 +11,7 @@
 .vmx-pic-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .vmx-pic-stage[data-moving] > .vmx-pic-layer { will-change: transform; }
 .vmx-pic-layer > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.vmx-pic-layer > canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 .vmx-pic-wait { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: var(--text-sm); color: var(--clr-ink-soft); pointer-events: none; }
 /* The next picture comes in from the side the stroke came from. */
 @keyframes vmx-pic-in { from { opacity: 0.2; transform: translateX(var(--from)); } }

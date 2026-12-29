@@ -65,6 +65,12 @@ original, never pixels made up in between. A diagram or a line drawing is drawn:
 `node scripts/explain-figures.mjs <name>` saves it at 1,080 px. The zoom itself stops at two screen units to one pixel of the
 file (`limits` in `src/lib/zoom/view.js`), so no picture is shown as blocks.
 
+**A small photograph is made crisp where it is looked at.** Once an enlarged picture asks for more points than its file has,
+`src/lib/crisp/` takes the blur back out on the student's own device, in a helper thread: arithmetic on the points of the
+file, with no download and no invented detail. Its strength is measured against real larger originals
+(`tests/unit/crisp.test.mjs`), not chosen by eye: stronger looks sharper and is further from the truth. A picture without
+colour (a radiograph, an ultrasound) and one over 1.1 million points stay as they are. It does not replace a larger original.
+
 **Its caption and credit.** `imageCaption` and `imageCredit` are printed under the picture while the
 question is open, on the question card and on the review card. A caption says what kind of picture it
 is or where its data comes from, never what the question asks. `lint:source-line` reads both fields of
