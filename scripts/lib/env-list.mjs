@@ -14,6 +14,7 @@
 /** Set by the platform or the tools, never by us: documented, not in .env.example. */
 export const PLATFORM = [
   ['CI', 'set by GitHub Actions; Playwright and a few scripts switch to CI mode'],
+  ['DISPLAY', 'set by a Linux desktop; where it is missing npm run check draws Firefox\'s WebGL on a screen of its own (xvfb-run)'],
   ['GITHUB_ACTIONS', 'set by GitHub Actions; the SQL harnesses refuse native Postgres without it'],
   ['GITHUB_REPOSITORY', 'set by GitHub Actions as owner/name; the CI scripts that ask the GitHub API name the repository with it'],
   ['GH_TOKEN', 'the workflow run\'s own token, for gh; scripts/screens-post.mjs pushes the pictures with it'],

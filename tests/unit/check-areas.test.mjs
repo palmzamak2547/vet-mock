@@ -11,7 +11,7 @@ import { inDefaultRun } from '../../scripts/e2e-shards.mjs';
 import { failedUnits, fitWithin, newTests, planFor, splitRuns, testsIn, titlePattern } from '../../scripts/check.mjs';
 import { globToRegExp } from '../../scripts/rules-for.mjs';
 import { AREAS, ENGINES, EVERYWHERE, areasFor, connectedSpecs, expandBraces, importersOf, specsNamed } from '../../scripts/lib/check-areas.mjs';
-import { oldPublic } from '../../scripts/lib/check-build.mjs';
+import { drawnScreen, oldPublic } from '../../scripts/lib/check-build.mjs';
 import { errorLines } from '../../scripts/lib/check-reporter.mjs';
 import { goneWords } from '../../scripts/lib/gone-words.mjs';
 
@@ -120,4 +120,9 @@ test('the old tree has the pictures of its day, and the working tree keeps its o
     assert.throws(() => then('new.webp'), /ENOENT/);
     assert.equal(readFileSync(at('drawn.webp'), 'utf8'), 'after');
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('Firefox gets a drawn screen where there is none, and the one that is there where there is', { skip: process.platform !== 'linux' }, () => {
+  assert.deepEqual(drawnScreen({}, true), { before: ['/usr/bin/xvfb-run', '--auto-servernum'], env: { LIBGL_ALWAYS_SOFTWARE: '1' } });
+  for (const [env, here] of [[{ DISPLAY: ':0' }, true], [{}, false]]) assert.deepEqual(drawnScreen(env, here), { before: [], env: {} });
 });

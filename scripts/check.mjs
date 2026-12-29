@@ -17,7 +17,8 @@
 // The parts and their specs: scripts/lib/check-areas.mjs. A file that stands in no row counts for the parts that import
 // it. The builds are kept (dist, dist-connected) and made again only when a source changed. Logs, and the picture of a
 // failed test: .check/. A test that fails is run again alone, so that "only under load" is told apart; it is red
-// either way, as it would be on CI.
+// either way, as it would be on CI. Lints and units that are green are remembered for the tree they ran on: the push hook
+// does not run those lints again, and says so when the units never saw the tree that is being pushed.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -27,8 +28,9 @@ import { pathToFileURL } from 'node:url';
 import { inDefaultRun, readWeights } from './e2e-shards.mjs';
 import { changedPaths, globToRegExp } from './rules-for.mjs';
 import { AREAS, BOTH, ENGINES, EVERYWHERE, areasFor, connectedSpecs, importersOf, specsNamed } from './lib/check-areas.mjs';
-import { ROOT, WORK, build, freePort, git, oldTree, run, running, serve, sourceKey, stop, stopAll } from './lib/check-build.mjs';
+import { ROOT, WORK, build, freePort, drawnScreen, git, oldTree, run, running, serve, sourceKey, stop, stopAll, treeKey } from './lib/check-build.mjs';
 import { goneWords } from './lib/gone-words.mjs';
+import { rememberStep } from './push-gate.mjs';
 
 export const STEPS = ['words', 'lints', 'units', 'budgets', 'specs', 'sites'];
 const CORES = os.availableParallelism();
@@ -98,9 +100,10 @@ async function browse({ engines, dist, cwd, label, grep, repeat, workers, specsR
   const server = await serve(dist, cwd);
   const plan = path.join(WORK, `plan-${label}.json`); const report = path.join(WORK, `report-${label}.jsonl`);
   fs.writeFileSync(plan, JSON.stringify({ engines, workers })); fs.writeFileSync(report, '');
-  const r = await run(process.execPath, ['node_modules/@playwright/test/cli.js', 'test', '-c', 'scripts/lib/check-playwright.config.mjs', ...(grep ? ['-g', grep] : []), ...(repeat ? [`--repeat-each=${repeat}`] : [])], {
+  const screen = engines['firefox-desktop'] ? drawnScreen() : drawnScreen({}, false); const [command, ...args] = [...screen.before, process.execPath];
+  const r = await run(command, [...args, 'node_modules/@playwright/test/cli.js', 'test', '-c', 'scripts/lib/check-playwright.config.mjs', ...(grep ? ['-g', grep] : []), ...(repeat ? [`--repeat-each=${repeat}`] : [])], {
     cwd: specsRoot, log: `specs-${label}.log`,
-    env: { ...(process.argv.includes('--no-font') ? { VMX_NO_FONT: '1' } : {}), PLAYWRIGHT_BASE_URL: server.url, VMX_CHECK_PLAN: plan, VMX_CHECK_REPORT: report, PLAYWRIGHT_OUTPUT_DIR: path.join(WORK, `pictures-${label}`) },
+    env: { ...screen.env, ...(process.argv.includes('--no-font') ? { VMX_NO_FONT: '1' } : {}), PLAYWRIGHT_BASE_URL: server.url, VMX_CHECK_PLAN: plan, VMX_CHECK_REPORT: report, PLAYWRIGHT_OUTPUT_DIR: path.join(WORK, `pictures-${label}`) },
   });
   server.close();
   return { ...r, tests: fs.readFileSync(report, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) };
@@ -152,9 +155,14 @@ async function main(argv) {
 
   if (has('old')) return proveOld({ paths, base, plan, workers });
 
+  for (const f of fs.readdirSync(WORK).filter((f) => /^report-.*\.jsonl$/.test(f))) fs.unlinkSync(path.join(WORK, f)); // of the check before
+
   let red = 0;
   const say = (ok, what, ms, note = '') => { if (!ok) red += 1; console.log(`${ok ? '✓' : '✗'} ${what.padEnd(9)} ${(ms ? seconds(ms) : '').padStart(6)}  ${note}`.trimEnd()); };
   await run(process.execPath, ['scripts/regen-latest-changelog.mjs']);
+  // What is green here is written down for this tree, so that the push hook need not run it again and can say what never ran.
+  const tree = steps.has('lints') || steps.has('units') ? treeKey() : '';
+  const passed = (step) => { if (treeKey() === tree) rememberStep(ROOT, step, tree); else console.log(`    a file changed meanwhile: these ${step === 'data' ? 'lints' : 'units'} say nothing about the tree as it is now`); };
 
   if (steps.has('words')) {
     const removed = paths.some((p) => /^src\/.*\.jsx?$/.test(p)) ? git('diff', '-U0', git('merge-base', 'HEAD', base), '--', 'src', ':!src/data/changelog', ':!src/data/ui-en.js').split('\n').filter((l) => /^-(?!--)/.test(l)).map((l) => l.slice(1)) : [];
@@ -174,6 +182,7 @@ async function main(argv) {
   const first = kinds.map((k) => build(k, key).then((r) => { if (!r.kept || r.code) say(r.code === 0, `build`, r.ms, r.code ? `${k}: ${r.text.trim().split('\n').slice(0, 6).join('\n    ')}` : k); return r.code; }));
   if (steps.has('lints')) first.push(run(process.execPath, ['scripts/lint-all.mjs'], { log: 'lints.log' }).then((r) => {
     const lines = r.text.split('\n'); say(r.code === 0, 'lints', r.ms, r.code ? `.check/lints.log\n${lines.filter((l, i) => /✘/.test(l) || (i > 0 && /✘/.test(lines[i - 1]))).slice(0, 16).map((l) => `    ${l.slice(0, 200)}`).join('\n')}` : lines.filter((l) => /all \d+ steps/.test(l))[0]?.match(/all \d+ steps/)?.[0] || '');
+    if (r.code === 0) passed('data');
     return 0;
   }));
   const built = !(await Promise.all(first)).some(Boolean);
@@ -184,7 +193,7 @@ async function main(argv) {
     const got = await Promise.all(Array.from({ length: parts }, (_, i) => run(process.execPath, ['--import', './tests/unit/setup-generated.mjs', '--test', '--test-concurrency=2', `--test-shard=${i + 1}/${parts}`, '--test-reporter=spec', ...fs.readdirSync(path.join(ROOT, 'tests/unit')).filter((f) => f.endsWith('.test.mjs')).map((f) => `tests/unit/${f}`)], { env: { TZ: 'UTC' }, log: `units-${i + 1}.log` })));
     const all = got.map((r) => r.text).join('\n'); const count = (w) => [...all.matchAll(new RegExp(`^ℹ ${w} (\\d+)$`, 'gm'))].reduce((n, m) => n + Number(m[1]), 0);
     say(got.every((r) => r.code === 0), 'units', Math.max(...got.map((r) => r.ms)), `${count('pass')} passed${count('fail') ? `, ${count('fail')} failed` : ''}`);
-    if (got.some((r) => r.code)) for (const l of failedUnits(all)) console.log(`    ${l}`);
+    if (got.some((r) => r.code)) for (const l of failedUnits(all)) console.log(`    ${l}`); else passed('unit');
   }
 
   if (steps.has('specs') && built) {

@@ -9,7 +9,7 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 - **optional**: a feature turns off or a default applies.
 - Runtime: *browser build* is baked in by Vite at build time (a change needs a rebuild); *function* is read by a Vercel function per request; *edge function* by a Supabase function; *script*, *test* and *build* run on a machine or in CI.
 
-140 names, 12 required; 15 more are set by the platform.
+140 names, 12 required; 16 more are set by the platform.
 
 ## Supabase
 
@@ -221,6 +221,7 @@ Where values live: the Vercel project `vetmock` (browser build and functions), S
 | Name | Read in | Meaning |
 |---|---|---|
 | `CI` | `ai/playwright.config.js`, `playwright.config.js`, `research/playwright.config.js` +5 | set by GitHub Actions; Playwright and a few scripts switch to CI mode |
+| `DISPLAY` | `scripts/lib/check-build.mjs` | set by a Linux desktop; where it is missing npm run check draws Firefox's WebGL on a screen of its own (xvfb-run) |
 | `GITHUB_ACTIONS` | `scripts/test-annotation-db.mjs`, `scripts/test-chula-wall-db.mjs`, `scripts/test-failure-record-db.mjs` +6 | set by GitHub Actions; the SQL harnesses refuse native Postgres without it |
 | `GITHUB_REPOSITORY` | `scripts/ci-docs-only.mjs`, `scripts/e2e-shards.mjs`, `scripts/screens-post.mjs` | set by GitHub Actions as owner/name; the CI scripts that ask the GitHub API name the repository with it |
 | `GH_TOKEN` | `scripts/screens-post.mjs` | the workflow run's own token, for gh; scripts/screens-post.mjs pushes the pictures with it |

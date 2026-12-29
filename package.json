@@ -156,6 +156,7 @@
     "audit:contrast": "node scripts/audit-contrast.mjs",
     "lint:hex-budget": "node scripts/lint-hex-budget.mjs",
     "lint:css-tokens": "node scripts/lint-css-tokens.mjs",
+    "lint:class-owners": "node scripts/lint-class-owners.mjs",
     "lint:motion": "node scripts/lint-motion.mjs",
     "lint:accent-tokens": "node scripts/lint-accent-tokens.mjs",
     "lint:bindings": "node scripts/lint-runtime-bindings.mjs",

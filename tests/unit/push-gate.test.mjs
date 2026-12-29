@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ALL_STEPS, changedSpecs, hookSteps, runPushGate, specsWithin } from '../../scripts/push-gate.mjs';
+import { ALL_STEPS, changedSpecs, hookSteps, rememberStep, runPushGate, specsWithin, treeOf, unitsLine } from '../../scripts/push-gate.mjs';
 import { clockWindows, failuresFromJunit } from '../../scripts/unit-clock-windows.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -82,6 +82,24 @@ test('the changed specs are the spec files added, changed or renamed since the b
     // VMX_GATE=full: what the hook ran before. Build, budgets, contrast and specs only when a spec changed.
     assert.deepEqual(hookSteps(r.dir, base, { VMX_GATE: 'full' }), ALL_STEPS);
     assert.deepEqual(hookSteps(r.dir, 'HEAD', { VMX_GATE: 'full' }), ['data', 'unit']);
+  } finally { r.done(); }
+});
+
+test('what npm run check saw green on this very tree is not run again, and a later edit is told', () => {
+  const r = gitRepo();
+  try {
+    fs.mkdirSync(path.join(r.dir, 'node_modules/.bin'), { recursive: true }); r.put('.gitignore', 'node_modules\n');
+    r.put('src/a.js', '1\n'); r.git('add', '-A'); r.git('commit', '-qm', 'one');
+    assert.match(unitsLine(r.dir), /NOT run on this tree/);
+    for (const step of ['data', 'unit']) rememberStep(r.dir, step, treeOf(r.dir));
+    assert.deepEqual(hookSteps(r.dir, 'HEAD', {}), []);
+    const push = prePush(r, `refs/heads/x ${r.git('rev-parse', 'HEAD').trim()} refs/heads/x ${'0'.repeat(40)}\n`);
+    assert.equal(push.status, 0, push.stderr);
+    assert.match(push.stderr, /lints are green on this tree .*not run again; the units are green on this tree/);
+    // The slip this is for (5.412.0): one line written after the units had run.
+    r.put('src/a.js', '2\n'); r.git('commit', '-qam', 'two');
+    assert.deepEqual(hookSteps(r.dir, 'HEAD', {}), ['data']);
+    assert.match(unitsLine(r.dir), /NOT run on this tree/);
   } finally { r.done(); }
 });
 

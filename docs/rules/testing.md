@@ -24,7 +24,7 @@ Every fix lands with the smallest guard that fails if the bug returns: a unit te
 
 ## One command
 
-`npm run check` runs what a change calls for, side by side: the lints, every unit test, the size budgets, and the browser specs of the parts it touches (`scripts/lib/check-areas.mjs`; a new page or stylesheet gets its row there, and `tests/unit/check-areas.test.mjs` fails until it has one). The options stand at the top of `scripts/check.mjs`. The four that answer a question no other command does:
+`npm run check` runs what a change calls for, side by side: the lints, every unit test, the size budgets, and the browser specs of the parts it touches (`scripts/lib/check-areas.mjs`; a new page or stylesheet gets its row there, and `tests/unit/check-areas.test.mjs` fails until it has one). Green lints and units are remembered for the tree they ran on: the push hook then runs nothing twice, and says when the units never saw the tree being pushed. The options stand at the top of `scripts/check.mjs`. The four that answer a question no other command does:
 
 | Question | Command |
 |---|---|
@@ -67,7 +67,7 @@ Each of these cost a red run or a wrong conclusion in December 2026.
 - Firefox can fire a timer up to 1 ms before `Date.now()` says so: a stub flips a flag of its own, it never compares clocks.
 - Safari and Firefox drop a `page.goto` that starts while the app itself is moving. For a page that redirects use `waitUntil: 'commit'`.
 - Safari asks for a `loading="lazy"` picture inside `display: none`. The `load` event of a file reaches `document` in capture, never `window`.
-- Firefox here has no WebGL, and mobile WebKit no mouse wheel. Two fingers: `tests/e2e/lib/fingers.js`; lifting one of the two needs `told: true`.
+- Firefox draws WebGL through a screen only: `npm run check` gives it a drawn one where `xvfb-run` is installed, as CI does. Mobile WebKit has no mouse wheel. Two fingers: `tests/e2e/lib/fingers.js`; lifting one of the two needs `told: true`.
 - Every engine anchors the scroll: a box that grows above the first visible line moves the page, not the line.
 
 ## From earlier handoffs

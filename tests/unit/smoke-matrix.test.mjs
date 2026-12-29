@@ -292,6 +292,8 @@ test('main goes live on the first look only when a green pull request run tested
 
 test('the whole suite runs behind such a deployment, and a red one is reported', () => {
   const after = readFileSync(new URL('../../.github/workflows/after-deploy.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  // Vercel records no deployment of VCA and AI: the run for vetmock.com reads them too, or nobody does.
+  assert.match(after, /live-check\.mjs --site=vetmock,vca,ai "--sha=\$SHA,\$newest"/);
   const job = after.slice(after.indexOf('\n  whole-suite:'));
   assert.match(job, /deployment_status\.state == 'success'/);
   assert.match(job, /endsWith\(github\.event\.deployment\.environment, 'vetmock'\)/, 'not for a sister site');
