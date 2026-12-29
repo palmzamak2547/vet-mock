@@ -1,7 +1,7 @@
 // ============================================================
 // Questions in questions-y5-final-mixed.js held for answer-key review
 // ============================================================
-// An answer-key review on 12 Dec 2026 found 18 questions in this bank with a
+// An answer-key review on 12 Dec 2026 found 18 questions in this bank (11 still held after the Dec 2026 key fixes) with a
 // wrong key, two correct options, or a stem too thin to answer. The delivery
 // gate holds those questions only; the rest of the bank stays live, including
 // questions whose key was right but whose explanation needs a fix. To release
@@ -22,11 +22,9 @@ import {
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'data');
 const FILE = 'questions-y5-final-mixed.js';
 const HELD = [
-  'avian-medicine:8030', 'avian-medicine:8048', 'livestock-pathology:8003',
-  'rec-adv-bioscience:8044', 'rec-adv-bioscience:8049', 'rec-adv-bioscience:8051',
-  'swine-clinic:8021', 'swine-clinic:8023', 'swine-clinic:8042',
-  'vca:8000', 'vca:8005', 'vca:8006', 'vca:8008', 'vca:8010',
-  'vca:8012', 'vca:8013', 'vca:8035', 'vca:8047',
+  'livestock-pathology:8003', 'rec-adv-bioscience:8044', 'rec-adv-bioscience:8049', 'swine-clinic:8021',
+  'swine-clinic:8023', 'swine-clinic:8042', 'vca:8000', 'vca:8005',
+  'vca:8006', 'vca:8008', 'vca:8047',
 ];
 
 test('the questions held for key review are kept out of learner pools', async () => {
@@ -44,7 +42,8 @@ test('the questions held for key review are kept out of learner pools', async ()
 test('the rest of the bank is not held back by the review', async () => {
   const { questions } = await readBank(path.join(DATA, FILE));
   const live = questions.filter((q) => isQuestionDeliverable(q));
-  assert.ok(live.length >= questions.length - HELD.length - 5, `${live.length} of ${questions.length} live`);
+  // Up to 12 more stay held by the later review rounds while faculty decide them.
+  assert.ok(live.length >= questions.length - HELD.length - 12, `${live.length} of ${questions.length} live`);
   for (const subject of ['rec-adv-bioscience', 'aquatic-clinic', 'swine-clinic', 'vca']) {
     assert.ok(live.some((q) => q.subject === subject), `${subject} keeps live questions`);
   }
