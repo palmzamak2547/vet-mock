@@ -98,6 +98,7 @@ export function drawIgCard(q, { theme = 'light', subjectName = '', backdrop = nu
   const plate = theme === 'light' ? backdrop : null;
   const attempt = (stemSize, optSize, shift, dry = true, veil = null) => {
     const card = createCard(theme, 20261016, POST, { dry });
+    card.canvas.lang = 'th'; // the question's own words, whatever language the site is in
     const cuts = layout(card, q, { subjectName, stemSize, optSize, shift, backdrop: plate, veil });
     return { card, problems: [...layoutProblems(card.boxes, { frame: POST }), ...cuts] };
   };

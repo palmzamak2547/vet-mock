@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import NavIcon from './NavIcon.jsx';
-import { cautionChipShown, CAUTION_CHIP_TEXT } from '../lib/source-line.js';
+import { cautionChipShown, CAUTION_CHIP_TEXT } from '../lib/caution.js';
 
 // ────────────────────────────────────────────────────────────────
 // FlagChip — "ข้อควรระวัง": the key of this question is in dispute (a
@@ -23,7 +23,7 @@ export default function FlagChip({ flag, revealed = false }) {
   const palette = { bg: 'rgba(194, 109, 109, 0.12)', border: 'var(--clr-rose)', text: 'var(--clr-rose-text)' };
 
   return (
-    <div className="vmx-caution">
+    <div className="vmx-flag-line">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

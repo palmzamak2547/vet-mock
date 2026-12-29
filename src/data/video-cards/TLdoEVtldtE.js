@@ -672,22 +672,6 @@ export default {
    "t": 3780
   },
   {
-   "number": "~50%",
-   "t": 720,
-   "slide": {
-    "doc": "fiqc-aquatic-animals-products-2026-sj-d76b31",
-    "page": 4
-   }
-  },
-  {
-   "number": "~35%",
-   "t": 960,
-   "slide": {
-    "doc": "fiqc-aquatic-animals-products-2026-sj-d76b31",
-    "page": 8
-   }
-  },
-  {
    "number": "Cycle length — approximately 90–120 days from postlarvae to",
    "t": 1560,
    "slide": {

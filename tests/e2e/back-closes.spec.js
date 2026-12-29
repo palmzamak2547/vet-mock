@@ -23,6 +23,10 @@ const search = async (page) => {
   await expect(box(page)).toBeVisible();
 };
 
+// Named whole: the box's first list, before anything is typed, holds old VCA papers, and one of those rows, which the
+// typed word finds too, opened its document when the tap came before the new list.
+const vcaRow = (page) => box(page).getByRole('option', { name: /^VetMock VCA/ });
+
 test('Back closes the search box, and the next Back is the page\'s own', async ({ page }) => {
   await page.goto('/app/schedule', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#main')).toBeFocused();
@@ -68,7 +72,7 @@ test('another of our sites picked in the search box opens, and Back leads to the
   for (let i = 0; i < 4; i += 1) {
     await search(page);
     await box(page).getByRole('combobox').fill('VCA');
-    await box(page).getByRole('option', { name: /VCA/ }).first().click();
+    await vcaRow(page).click();
     await expect(page, `visit ${i + 1}`).toHaveURL(/^https:\/\/vca\.vetmock\.com\//, { timeout: 5000 });
     await page.goBack();
     await expect(page).toHaveURL(/\/app\/tissues$/);
@@ -77,6 +81,26 @@ test('another of our sites picked in the search box opens, and Back leads to the
     await expect.poll(() => page.evaluate(() => history.state?.vmxCaseSheet ?? null)).toBe(null);
     await expect.poll(() => page.evaluate(() => Math.round(window.scrollY)), 'the place on the page').toBe(700);
   }
+});
+
+// A step back that lands late (a busy phone) called the trip off, and the tap did nothing. Seen in Chromium; Firefox
+// goes on with the trip by itself.
+test('another of our sites opens also when the step back out of the search box lands late', async ({ page }) => {
+  await page.addInitScript(() => {
+    const back = history.back.bind(history);
+    history.back = () => { setTimeout(back, 1300); };
+  });
+  await page.context().route('https://vca.vetmock.com/**', async (route) => {
+    await new Promise((done) => setTimeout(done, 1000));
+    await route.fulfill({ contentType: 'text/html', body: '<title>VCA</title><h1>VCA</h1>' }).catch(() => {});
+  });
+  await page.goto('/app/tissues', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#main')).toBeFocused();
+  await scrolled(page);
+  await search(page);
+  await box(page).getByRole('combobox').fill('VCA');
+  await vcaRow(page).click();
+  await expect(page).toHaveURL(/^https:\/\/vca\.vetmock\.com\//, { timeout: 8000 });
 });
 
 test('in a set, Back closes the question the X asks, and the set stays', async ({ page }) => {

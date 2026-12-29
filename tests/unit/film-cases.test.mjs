@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, statSync } from 'node:fs';
 import sharp from 'sharp';
 import { FILM_CASES } from '../../src/data/film-cases.js';
-import { GROUPS, LICENCES, PARTS, filmSrc, licenceUrl, marksOf, said, sourceUrl, thumbSrc } from '../../src/lib/film/cases.js';
+import { GROUPS, PARTS, filmSrc, marksOf, said, thumbSrc } from '../../src/lib/film/cases.js';
+import { LICENCES, licenceUrl, sourceUrl } from '../../src/lib/paper-source.js';
 
 const THAI = /[\u0E00-\u0E7F]/;
 const pub = (src) => new URL(`../../public${src}`, import.meta.url).pathname;

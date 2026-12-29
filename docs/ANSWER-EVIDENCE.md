@@ -6,8 +6,8 @@ can see the key is what was taught and not a guess.
 
 After a student answers (or opens the review), the card shows the part of the
 slide around the highlighted lines; a tap opens the whole page. The same
-block appears in practice, in the written-answer reveal and in the review
-list. A timed paper reveals nothing in session, as before.
+block appears in practice, in the written-answer reveal, in the review list
+and on a card turned over in spaced repetition. A timed paper reveals nothing in session, as before.
 
 ## The pieces
 
@@ -18,6 +18,7 @@ list. A timed paper reveals nothing in session, as before.
 | Loading, the crop, the image address | `src/lib/evidence.js` |
 | The block on the card | `src/components/EvidenceSlot.jsx` (in the card), `AnswerEvidence.jsx` and `src/styles-evidence.css` (their own chunk) |
 | The page images | R2 bucket `vetmock-evidence`, served at `slides.vetmock.com` under a folder whose name is a secret |
+| The real picture under the slide: the organism, lesion or tissue the question names | `src/lib/question-pictures.js` (which row of the picture library, read off the question's words), `src/components/AnswerPicture.jsx` |
 | Who is told that folder | `api/evidence-pass.js`: Chula members, through the wall |
 | The pipeline | `scripts/evidence/pages.py` (PDFs, lines, pictures, images) and `scripts/evidence/build.mjs` (matching, index, upload) |
 | The pipeline's data | `VMX_EVIDENCE_DATA`, default `C:\dev\vetmock-evidence-data`: outside every checkout, both scripts refuse a root inside a git work tree |

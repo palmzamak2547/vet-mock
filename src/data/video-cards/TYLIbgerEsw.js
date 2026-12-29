@@ -839,14 +839,6 @@ export default {
    }
   },
   {
-   "number": "6 – 12 months",
-   "t": 5940,
-   "slide": {
-    "doc": "rk-slide-6-november-e93e46",
-    "page": 70
-   }
-  },
-  {
    "number": "50 – 70 days of gestation",
    "t": 5940,
    "slide": {

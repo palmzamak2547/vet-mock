@@ -21,22 +21,12 @@ import { useEffect, useRef, useState } from 'react';
 import { hasSupabase } from '../lib/supabase.js';
 import {
   listQComments, postQComment, deleteQComment, subscribeQComments,
-} from '../lib/api.js';
+} from '../lib/question-comments.js';
 import { confirmDialog } from '../lib/dialog.js';
 import { thaiError } from '../lib/errors.js';
 import { checkIsAdmin } from '../lib/admin-api.js';
+import { timeAgo } from '../lib/time-ago.js';
 import NavIcon from './NavIcon.jsx';
-
-function fmtTime(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  const now = Date.now();
-  const ago = (now - d.getTime()) / 1000;
-  if (ago < 60) return 'เมื่อกี้';
-  if (ago < 3600) return `${Math.floor(ago / 60)} นาทีที่แล้ว`;
-  if (ago < 86400) return `${Math.floor(ago / 3600)} ชั่วโมงที่แล้ว`;
-  return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
-}
 
 export default function QComments({ qSubject, qId, user, setView }) {
   const [comments, setComments] = useState([]);
@@ -210,7 +200,7 @@ export default function QComments({ qSubject, qId, user, setView }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                   <MemberFace id={c.user_id} name={c.profiles?.username} emoji={c.profiles?.avatar_emoji} size={28} />
                   <span translate={nameWords(c.profiles?.username)} style={{ fontSize: 14, fontWeight: 600 }}>{author}</span>
-                  <span style={{ fontSize: 11, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)' }}>{fmtTime(c.created_at)}</span>
+                  <span style={{ fontSize: 14, color: 'var(--clr-ink-soft)' }}>{timeAgo(c.created_at)}</span>
                   {(mine || isAdmin) && (
                     <button
                       type="button"
@@ -218,7 +208,7 @@ export default function QComments({ qSubject, qId, user, setView }) {
                       title="ลบ"
                       aria-label="ลบความคิดเห็น"
                       className="vmx-icon-close"
-                      style={{ marginLeft: 'auto', background: 'transparent', border: 'none', color: 'var(--clr-ink-soft)', cursor: 'pointer', fontSize: 12 }}
+                      style={{ marginLeft: 'auto' }}
                     ><NavIcon name="trash" size={16} /></button>
                   )}
                 </div>

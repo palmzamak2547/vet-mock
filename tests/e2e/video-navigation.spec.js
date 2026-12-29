@@ -5,11 +5,18 @@ import { VIDEO_LIBRARY } from '../../src/data/videos.js';
 const courses = [...new Set(VIDEO_LIBRARY.map((video) => video.subject))]
   .map((id) => SUBJECTS.find((subject) => subject.id === id)).filter(Boolean);
 const [firstCourse, secondCourse] = courses;
-const chip = (page, subject) => page.getByRole('button', {
-  name: `${subject.name} ${VIDEO_LIBRARY.filter((video) => video.subject === subject.id).length}`,
-  exact: true,
-});
-const allChip = (page) => page.getByRole('button', { name: /^ทั้งหมด \d+ ชุด$/ });
+// The first set of the library is a channel's own; the other sets of its course are named after a class.
+const firstSet = VIDEO_LIBRARY[0].author;
+// One course: its name over its own sets, with the way to every course. The whole shelf: a card per course.
+const everyCourse = (page) => page.getByRole('button', { name: 'ดูทุกวิชา', exact: true });
+const onCourse = async (page, subject) => {
+  await expect(page.getByRole('heading', { level: 2, name: subject.name, exact: true })).toBeVisible();
+  await expect(everyCourse(page)).toBeVisible();
+};
+const onWholeShelf = async (page) => {
+  await expect(page.locator('.vmx-video-card.is-course').first()).toBeVisible();
+  await expect(everyCourse(page)).toHaveCount(0);
+};
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -24,30 +31,28 @@ test.beforeEach(async ({ page }) => {
   await page.route(/\/_vercel\/(?:insights|speed-insights)\/script\.js/, (route) => route.fulfill({ contentType: 'application/javascript', body: '' }));
 });
 
-test('video course survives reload and Back; filter chips do not add history steps', async ({ page }) => {
+test('a course of the clips survives a reload and Back; leaving it for every course adds no step', async ({ page }) => {
   await page.goto(`/app/videos?subject=${firstCourse.id}`);
-  await expect(chip(page, firstCourse)).toHaveAttribute('aria-pressed', 'true');
-  const historyLength = await page.evaluate(() => history.length);
-  await chip(page, secondCourse).click();
-  await expect(page).toHaveURL(new RegExp(`subject=${secondCourse.id}`));
-  expect(await page.evaluate(() => history.length)).toBe(historyLength);
+  await onCourse(page, firstCourse);
   await page.reload();
-  await expect(chip(page, secondCourse)).toHaveAttribute('aria-pressed', 'true');
+  await onCourse(page, firstCourse);
   await page.locator('.vmx-back-bar').getByRole('button', { name: /หน้าแรก/ }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.goBack();
-  await expect(chip(page, secondCourse)).toHaveAttribute('aria-pressed', 'true');
-  await allChip(page).click();
+  await onCourse(page, firstCourse);
+  const steps = await page.evaluate(() => history.length);
+  await everyCourse(page).click();
   await expect(page).toHaveURL(/\/app\/videos$/);
+  expect(await page.evaluate(() => history.length)).toBe(steps);
   await page.locator('.vmx-back-bar').getByRole('button', { name: /หน้าแรก/ }).click();
   await page.goBack();
-  await expect(allChip(page)).toHaveAttribute('aria-pressed', 'true');
+  await onWholeShelf(page);
 });
 
 test('video shelf follows Back/Forward within the mounted view and rejects unknown courses', async ({ page }) => {
   await page.goto(`/app/videos?subject=${firstCourse.id}`);
-  await expect(chip(page, firstCourse)).toHaveAttribute('aria-pressed', 'true');
-  // The chip's initial render precedes the passive history/listener effects.
+  await onCourse(page, firstCourse);
+  // The first render precedes the passive history/listener effects.
   // Wait for the shelf's own history mirror before injecting another entry.
   await expect.poll(() => page.evaluate(() => history.state?.vmxVideoSubject)).toBe(firstCourse.id);
   // Same-view history can arrive from another app entry point. Keep the
@@ -56,18 +61,18 @@ test('video shelf follows Back/Forward within the mounted view and rejects unkno
     history.pushState({ vmxView: 'videos', vmxVideoSubject: subject }, '', `/app/videos?subject=${subject}`);
     dispatchEvent(new PopStateEvent('popstate', { state: history.state }));
   }, secondCourse.id);
-  await expect(chip(page, secondCourse)).toHaveAttribute('aria-pressed', 'true');
+  await onCourse(page, secondCourse);
   await page.goBack();
-  await expect(chip(page, firstCourse)).toHaveAttribute('aria-pressed', 'true');
+  await onCourse(page, firstCourse);
   await page.goForward();
-  await expect(chip(page, secondCourse)).toHaveAttribute('aria-pressed', 'true');
+  await onCourse(page, secondCourse);
   await page.evaluate((subject) => {
     dispatchEvent(new CustomEvent('vmx-view-intent', { detail: { view: 'videos', navigationState: { subject } } }));
   }, firstCourse.id);
-  await expect(chip(page, firstCourse)).toHaveAttribute('aria-pressed', 'true');
+  await onCourse(page, firstCourse);
   await expect(page).toHaveURL(new RegExp(`subject=${firstCourse.id}`));
   await page.goto('/app/videos?subject=missing-course');
-  await expect(allChip(page)).toHaveAttribute('aria-pressed', 'true');
+  await onWholeShelf(page);
   await expect(page).toHaveURL(/\/app\/videos$/);
 });
 
@@ -101,9 +106,9 @@ test('playlist switching retires stale note decisions and a new clip intent sele
     { id: 'clipTwo0002', title: 'Second clip' },
   ] } }));
   await page.goto(`/app/videos?subject=${firstCourse.id}`);
-  await page.locator('.vmx-video-card').filter({ hasText: VIDEO_LIBRARY[0].topic.split(' — ').pop() }).first().getByRole('button').first().click();
+  await page.locator('.vmx-video-card').filter({ hasText: firstSet }).first().getByRole('button').first().click();
   await expect(page.locator('iframe[data-test-video="clipOne0001"]')).toBeVisible();
-  const player = page.getByRole('dialog', { name: VIDEO_LIBRARY[0].topic.split(' — ').pop() });
+  const player = page.getByRole('dialog', { name: `${firstCourse.name}, Dai` });
   await player.getByRole('button', { name: 'ถัดไป', exact: true }).click();
   await expect(page.locator('iframe[data-test-video="clipTwo0002"]')).toBeVisible();
   await player.getByRole('button', { name: 'ก่อนหน้า', exact: true }).click();
@@ -162,16 +167,15 @@ test('deleting the last clip of the chosen course clears it from the address too
   const address = () => page.evaluate(() => ({ url: location.pathname + location.search, course: history.state?.vmxVideoSubject ?? null }));
   await page.goto('/app/videos');
   await addClip('คลิปของฉัน');
-  const courseChip = page.getByRole('button', { name: `${course.name} 1`, exact: true });
-  await courseChip.click();
-  await expect(courseChip).toHaveAttribute('aria-pressed', 'true');
+  await page.goto(`/app/videos?subject=${course.id}`);
+  await onCourse(page, course);
   expect(await address()).toEqual({ url: `/app/videos?subject=${course.id}`, course: course.id });
   await page.locator('.vmx-video-card').first().getByRole('button', { name: /ลบ/ }).first().click();
   await page.getByRole('dialog', { name: 'ลบคลิปนี้?' }).getByRole('button', { name: 'ลบ', exact: true }).click();
-  await expect(allChip(page)).toHaveAttribute('aria-pressed', 'true');
+  await onWholeShelf(page);
   await expect.poll(address).toEqual({ url: '/app/videos', course: null });
   await addClip('คลิปของฉันอีกครั้ง');
-  await expect(page.getByRole('button', { name: `${course.name} 1`, exact: true })).toHaveAttribute('aria-pressed', 'false');
-  await expect(allChip(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('heading', { level: 2, name: 'คลิปที่เพิ่มเอง', exact: true })).toBeVisible();
+  await onWholeShelf(page);
   expect(await address()).toEqual({ url: '/app/videos', course: null });
 });

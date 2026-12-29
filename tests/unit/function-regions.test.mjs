@@ -24,7 +24,9 @@ const DEFAULT_SIN1 = ['calendar', 'client-diagnostic', 'evidence-pass', 'externa
   'external-connect-start', 'library-blob', 'library-file', 'list-external-files', 'mochi-voice', 'move-in', 'profile-picture',
   'system-status', 'tts', 'tts-iapp', 'video-file',
   // A /s/ link's preview: no call to any service, so the region of the readers.
-  's'];
+  's',
+  // A figure of ours as a JPEG: read from the site itself, for readers in Asia.
+  'picture'];
 
 test('functions default to sin1', () => {
   assert.deepEqual(config.regions, ['sin1']);

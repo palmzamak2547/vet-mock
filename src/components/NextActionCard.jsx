@@ -57,6 +57,7 @@ export default function NextActionCard({
   onOpenSchedule,
   onPickPlannedPractice,
 }) {
+  const [opening, setOpening] = useState(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [minutes, setMinutes] = useLocalStorage('vmx-daily-minutes', 30);
   const { preferences } = useMotionPreferences();
@@ -166,7 +167,8 @@ export default function NextActionCard({
       // Its minutes are in the bar under the plan. At the end of this line they were cut: "ประมาณ 24 นาที" read "ประมาณ 2…".
       sub: step.kind === 'exam' ? `กำหนดสอบ ${fmtThaiDate(nextExam.date)}`
         : step.kind === 'sr' ? 'ถึงรอบทบทวนแล้ว'
-        : step.kind === 'wrong' ? 'ที่ยังตอบผิดอยู่'
+        // The count beside "ทบทวนข้อที่ตอบผิด" further down is of all of them: said here too, or the page held two numbers for one thing.
+        : step.kind === 'wrong' ? (quickStats?.wrongCount > step.count ? `จากที่ยังตอบผิดอยู่ ${quickStats.wrongCount} ข้อ` : 'ที่ยังตอบผิดอยู่')
         : step.kind === 'weak' ? `ตอบถูก ${Math.round(weak[1].correct / weak[1].total * 100)}% ใน 90 วัน`
         : 'ในช่วงสอบที่เลือก',
       onClick: () => step.kind === 'sr' ? onPickSR?.(step.count)
@@ -200,15 +202,26 @@ export default function NextActionCard({
         ? 'เลือกจากกำหนดสอบและประวัติการฝึกของคุณ'
         : 'เริ่มจาก 1 ข้อ แล้วค่อยปรับตามประวัติการฝึก';
 
-  const renderAction = (action, { primary = false } = {}) => {
+  // A set tapped before its questions are here says so on the step itself until it opens.
+  const open = (action) => {
+    if (opening) return;
+    const started = action.onClick();
+    if (!started?.then) return;
+    const late = setTimeout(() => setOpening(action.kind), 150);
+    started.finally(() => { clearTimeout(late); setOpening(null); });
+  };
+
+  const renderAction = (step, { primary = false } = {}) => {
+    const here = opening === step.kind;
+    const action = here ? { ...step, sub: 'กำลังเปิด…', cta: 'กำลังเปิด…' } : step;
     const main = (
       <MotionButton
         key={action.kind}
         effect={primary ? 'magnet' : 'ripple'}
         type="button"
-        onClick={action.onClick}
+        onClick={() => open(action)}
         disabled={action.busy || undefined}
-        aria-busy={action.busy || undefined}
+        aria-busy={action.busy || here || undefined}
         className={`vmx-next-action${primary ? ' is-primary' : ''}`}
         data-kind={action.kind}
       >

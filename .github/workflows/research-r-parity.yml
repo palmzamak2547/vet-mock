@@ -29,6 +29,9 @@
 #   is installed without editing this file: M3a adds drc 3.0.1
 #   (nonlinear), logistf 1.26.1 (firth) and MASS 7.3.65 (negbin) beside
 #   car (anovarm2).
+#
+# Job "browsers": the site's own Playwright suite (research/tests/e2e) on
+#   its production build, one runner for each engine and size.
 # ============================================================
 name: Research R parity
 
@@ -70,6 +73,7 @@ jobs:
           fetch-depth: 2
       - uses: actions/checkout@v7
         if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
         with:
           fetch-depth: 2
       - id: diff
@@ -95,6 +99,7 @@ jobs:
         continue-on-error: true
       - uses: actions/checkout@v7
         if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
 
       - uses: actions/setup-node@v7
         with:
@@ -141,6 +146,7 @@ jobs:
         continue-on-error: true
       - uses: actions/checkout@v7
         if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
 
       - uses: actions/setup-node@v7
         with:
@@ -197,9 +203,64 @@ jobs:
 
   # The required check. Passes when the jobs above passed, or were skipped
   # because this pull request does not touch research/.
+  # The site's own browser suite. Until 27 Dec 2026 it ran only where a person started it, and a test that
+  # had gone stale would have shown a select on the codebook page that cut its names on a phone.
+  browsers:
+    name: Research in a browser (${{ matrix.project }})
+    needs: changes
+    if: needs.changes.outputs.relevant == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: chromium-desktop, engine: chromium }
+          - { project: chromium-mobile, engine: chromium }
+          - { project: webkit-mobile, engine: webkit }
+          - { project: firefox-desktop, engine: firefox }
+    defaults:
+      run:
+        working-directory: research
+    steps:
+      # A checkout that stands still is given up after a minute and asked for again (docs/DELIVERY.md).
+      - uses: actions/checkout@v7
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+      - uses: actions/checkout@v7
+        if: steps.checkout.outcome != 'success'
+        timeout-minutes: 3
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: research/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - id: browser
+        run: echo "key=$ImageVersion-$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/vmx-debs
+          key: ${{ runner.os }}-browser-${{ matrix.engine }}-${{ steps.browser.outputs.key }}
+      - name: Install the browser
+        run: bash ../scripts/ci-browser.sh ${{ matrix.engine }}
+
+      - name: Build the site
+        run: npm run build
+
+      - name: The site in this engine
+        run: npx playwright test --project=${{ matrix.project }} --fail-on-flaky-tests
+
   r-parity:
     name: Research R parity
-    needs: [changes, engine, native-r]
+    needs: [changes, engine, native-r, browsers]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 3

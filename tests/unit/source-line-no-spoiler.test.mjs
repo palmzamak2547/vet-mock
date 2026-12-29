@@ -22,7 +22,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { transformSync } from 'esbuild';
 import { QB, loadQB } from '../../src/data/questions.js';
 import { panicRank } from '../../src/lib/question-metadata.js';
-import { sourceKind, sourceLineBeforeAnswer, sourceLineAfterAnswer, followsExamPattern, SOURCE_KIND_LABEL, SOURCE_LINE_WAIT, cautionChipShown, CAUTION_CHIP_TEXT } from '../../src/lib/source-line.js';
+import { sourceKind, sourceLineBeforeAnswer, sourceLineAfterAnswer, followsExamPattern, SOURCE_KIND_LABEL, SOURCE_LINE_WAIT } from '../../src/lib/source-line.js';
+import { cautionChipShown, CAUTION_CHIP_TEXT } from '../../src/lib/caution.js';
 import { originPaperNote, originPaperTag, paperNamedIn, scopeOfQuestion } from '../../src/lib/exam-scope.js';
 import { questionNeedsAnswerReview } from '../../src/lib/question-prediction.js';
 import { leakOf, answerParts, figureTextLeak } from '../../scripts/lib/answer-leak.mjs';
@@ -287,7 +288,7 @@ const CARD_STUBS = [
   { match: 'MotionFeedback\\.jsx$', contents: 'export const MotionEnter = ({ children }) => children ?? null; export const useMotionFeedback = () => null;' },
   { match: '/hooks/useMotionPreferences\\.js$', contents: 'export const useMotionPreferences = () => ({ preferences: { mode: "auto", companion: true, haptics: false }, reduced: true });' },
   { match: '/lib/haptics\\.js$', contents: 'export const haptic = () => false;' },
-  ...['WikiLinkForQuestion', 'TermLinkedRichText', 'CasePane', 'NavIcon', 'ZoomableImage', 'VoiceInputButton',
+  ...['WikiLinkForQuestion', 'AnswerPicture', 'TermLinkedRichText', 'CasePane', 'NavIcon', 'ZoomableImage', 'VoiceInputButton',
     'HandwritingInput', 'AnswerDesk', 'QSourceChip', 'PinButton', 'MissCoach', 'Mochi', 'AiGradePanel', 'MatchDragDrop']
     .map((name) => ({ match: `${name}\\.jsx$`, contents: nothing })),
   // The slide under a revealed answer loads its own runtime; these tests read the card's text.

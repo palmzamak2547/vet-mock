@@ -2,7 +2,7 @@
 // the control's box plus any invisible ::after that reaches out of it (styles/base.css), so the
 // test finds it the way a finger would, with elementFromPoint along the control's centre lines.
 // Only the phone project runs it: the rules sit behind (pointer: coarse).
-import { test, expect } from './fixtures.mjs';
+import { answer, test, expect } from './fixtures.mjs';
 
 const SCAN = (menuOnly = false) => {
   const SEL = 'a[href], button, summary, select, textarea, input:not([type=hidden]), [role=button], [role=radio], [role=checkbox], [role=switch], label';
@@ -60,6 +60,21 @@ test.describe('touch targets', () => {
     await page.locator('.vm-family summary').tap();
     await expect(page.locator('.vm-family-pop a').first()).toBeVisible();
     expect(await page.evaluate(SCAN, true)).toEqual([]);
+  });
+
+  test('the way from an answer to its talk is 44 px high', async ({ page, isMobile }) => {
+    await page.goto('/practice?d=swine&n=10');
+    await page.locator('.builder-sum button.btn-ink').click();
+    await expect(page.locator('.run-card [role="radio"]').first()).toBeVisible({ timeout: 30_000 });
+    await answer(page, 0, { isMobile });
+    const talk = page.locator('.prov-talk');
+    await talk.scrollIntoViewIfNeeded();
+    await page.evaluate(() => new Promise((done) => setTimeout(done, 400)));
+    expect(await talk.evaluate((el) => {
+      el.scrollIntoView({ block: 'center' });
+      const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      return [-21, 0, 21].map((off) => el.contains(document.elementFromPoint(x, y + off)));
+    })).toEqual([true, true, true]);
   });
 
   for (const path of ['/', '/practice', '/practice?mode=mock', '/exam', '/about', '/progress']) {

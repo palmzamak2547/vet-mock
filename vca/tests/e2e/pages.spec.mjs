@@ -144,6 +144,18 @@ test.describe('with motion on', () => {
     expect(await sweep(page, 3600), 'a link').toBe(0);
   });
 
+  // A phone's browser makes text larger by laying the page out narrower: 150% on an iPhone is 260 px. The bank's
+  // filters kept their longest name's width there, and the whole page slid sideways under the bar at the foot.
+  test('no page slides sideways on a phone whose text is set to 150%', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'a phone');
+    await page.setViewportSize({ width: 260, height: 442 });
+    for (const path of ['/bank', '/practice', '/mock', '/library']) {
+      await page.goto(path);
+      await expect(page.locator('main h1').first()).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), path).toBe(260);
+    }
+  });
+
   // Arriving from a shelf chip scrolls that shelf into view; opening the library tab then drops the
   // shelf from the address. The shelf's class changed with it, and React wrote over the class the
   // reveal observer had added: the shelf stayed at opacity 0, a blank gap in the page.
@@ -211,4 +223,61 @@ test('with no date chosen, the plan uses the announced round and offers a smalle
   expect(reduced).toBeGreaterThan(0);
   await page.getByText('ทุกที่มา', { exact: true }).click();
   expect(await pool()).toBeGreaterThan(reduced);
+});
+
+test('a picture from a paper names who made it, with its page a finger tall', async ({ page }) => {
+  await page.goto('/d/small-animal/694269');
+  const credit = page.locator('.q-fig figcaption a');
+  await expect(credit).toContainText('CC BY');
+  await expect(credit).toHaveAttribute('href', /^https:\/\/doi\.org\//);
+  expect((await credit.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect(await overflow(page)).toBe(0);
+});
+
+test('the picture of an explanation shows with the answer, on the page of a question and in the bank', async ({ page }) => {
+  await page.goto('/d/swine/693097');
+  await expect(page.locator('.q-fig')).toHaveCount(1);
+  await page.getByRole('button', { name: 'ดูเฉลย' }).click();
+  await expect(page.locator('.q-fig')).toHaveCount(2);
+  await expect(page.locator('.q-fig figcaption').last()).toContainText('ผนังถุงลมหนาตัว');
+  await page.goto('/bank?q=693097');
+  await expect(page.locator('.bk')).toHaveCount(1);
+  await page.getByRole('button', { name: 'ดูเฉลยและคำอธิบาย' }).click();
+  await expect(page.locator('.bk .q-fig')).toHaveCount(2);
+});
+
+for (const at of ['swine/694645', 'small-animal/694460']) {
+  test(`${at}: the options stand still when the picture of the question arrives`, async ({ page }) => {
+    let arrive;
+    const held = new Promise((done) => { arrive = done; });
+    await page.route('**/q/*', async (route) => { await held; await route.continue(); });
+    await page.goto(`/d/${at}`);
+    const options = page.locator('.peek-opts');
+    await expect(options).toBeVisible();
+    const under = () => page.evaluate(() => Math.round(document.querySelector('.peek-opts').getBoundingClientRect().top - document.querySelector('.q-fig').getBoundingClientRect().top));
+    const before = await under();
+    arrive();
+    await expect.poll(() => page.locator('.q-fig img').first().evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+    expect(await under()).toBe(before);
+  });
+}
+
+test('the bank read in the dark prints its questions in dark ink, those below the first screen too', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/bank');
+  await expect(page.locator('.bk').nth(5)).toBeAttached();
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; window.dispatchEvent(new Event('beforeprint')); });
+  await page.emulateMedia({ media: 'print', reducedMotion: 'no-preference' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('.topbar')).toBeHidden();
+  await expect.poll(() => page.locator('.bk').evaluateAll((all) => all.filter((el) => getComputedStyle(el).opacity !== '1').length)).toBe(0);
+});
+
+test('a sign that Inter and Anuphan lack, such as ≥, comes from a file of the site', async ({ page }) => {
+  const files = [];
+  page.on('response', (r) => { if (/sarabun-signs/.test(r.url()) && r.ok()) files.push(new URL(r.url()).pathname); });
+  await page.goto(`/bank?q=${encodeURIComponent('≥')}`);
+  await expect(page.locator('.bk').first()).toBeVisible();
+  await expect.poll(() => files.length).toBeGreaterThan(0);
+  expect(files[0]).toMatch(/\/sarabun-signs-(400|600)[\w-]*\.woff2$/);
 });

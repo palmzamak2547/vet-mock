@@ -14,8 +14,8 @@ async function openLibrary(page) {
   await expect(page.locator('.vmx-library-intro')).toBeVisible();
 }
 async function openWiki(page) {
-  await page.goto('/wiki');
-  await expect(page.locator('#vw-search')).toBeVisible();
+  await page.goto('/wiki/com5/rabies');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Rabies');
 }
 async function openVideos(page) {
   await page.goto('/app/videos');
@@ -35,7 +35,7 @@ async function openNotes(page) {
 const firstTitle = (id, surface) => FEATURE_TIPS[id].tips.find((t) => !surface || t.surface === surface).title;
 const WIRED_VIEWS = [
   { id: 'library', title: firstTitle('library'), open: openLibrary },
-  { id: 'knowledge', title: firstTitle('knowledge', 'index'), open: openWiki },
+  { id: 'knowledge', title: firstTitle('knowledge', 'article'), open: openWiki },
   { id: 'notes', title: firstTitle('notes'), open: openNotes },
   { id: 'videos', title: firstTitle('videos'), open: openVideos },
 ];

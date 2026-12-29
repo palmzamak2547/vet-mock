@@ -422,7 +422,7 @@ export default {
   },
   {
    "t": 7200,
-   "title": "Example: Estimation of prevalence of blood parasite in dairy cows in Pimai district. Previous studies reported prevalence of 15%",
+   "title": "",
    "line": "ประมาณ prevalence ใช้ p(1-p)/d² ตัวอย่าง blood parasite อำเภอพิมาย prevalence 15% margin of error 3% ได้ 544",
    "slides": [
     {

@@ -13,7 +13,7 @@ const sheet = postcss.parse(read('src/styles-glass.css'));
 const landing = postcss.parse(read('src/styles-landing.css'));
 const library = postcss.parse(read('src/styles-external-doc.css'));
 const scope = ':root[data-design="glass"]';
-const picker = read('src/components/ThemePicker.jsx');
+const picker = read('src/components/ThemePicker.jsx') + read('src/components/ThemePanel.jsx');
 const exam = read('src/views/ExamView.jsx');
 const app = read('src/App.jsx');
 
@@ -102,9 +102,9 @@ test('the appearance selection follows its rounded card without a pill ring', ()
 });
 
 test('editors and fixed toast ancestors cannot match a blur rule', () => {
-  // Both editors are children of .vmx-modal-overlay. The occlusion toast is
-  // fixed inside its .vmx-modal rather than portaled to the app root.
-  assert.match(read('src/components/ImageOcclusionEditor.jsx'), /className="vmx-modal-overlay vmx-editor-overlay"[\s\S]*?className="vmx-modal"[\s\S]*?\{toast && \([\s\S]*?position: 'fixed'/);
+  // The picture-covering editor is a screen of its own (DrillShell), and its page's toast is laid over the app root.
+  assert.match(read('src/components/ImageOcclusionEditor.jsx'), /<DrillShell/);
+  assert.match(read('src/views/ImageOcclusionView.jsx'), /<OverPage><div className="vmx-occ-toast"/);
   assert.match(read('src/components/ImageAnnotator.jsx'), /className="vmx-modal-overlay vmx-editor-overlay"[\s\S]*?vmx-modal vmx-annot/);
   const editorOverlay = vars(baseSheet, '.vmx-editor-overlay');
   assert.equal(editorOverlay['backdrop-filter'], 'none');
@@ -232,7 +232,8 @@ test('wiki progress count meets 4.5:1 using its actual foreground', (t) => {
 });
 
 test("the exam map says how many are answered in the ink of small print, on the sheet's head", (t) => {
-  assert.match(exam, /<p style=\{\{[^}]*color: 'var\(--clr-ink-soft\)'[^}]*\}\}>\s*\{`ตอบแล้ว \$\{answered\} จาก/);
+  assert.match(read('src/components/ExamMap.jsx'), /<div className="vmx-modal-head">[\s\S]{0,260}<p className="vmx-set-count">\{answeredOf\(marks\)\}/);
+  assert.match(read('src/styles-exam-map.css'), /\.vmx-set-count \{[^}]*color: var\(--clr-ink-soft\)/);
   assertContrast(t, [['--clr-surface', ['--clr-ink-soft']]]);
 });
 
@@ -280,7 +281,6 @@ for (const [file, entry] of [['index.html', 'src/App.jsx'], ['atlas.html', 'src/
 }
 
 test('the design choices and settings button have English labels', () => {
-  const picker = read('src/components/ThemePicker.jsx');
   for (const label of ['หน้าตาแอป', 'ดีไซน์ใหม่', 'ดีไซน์เดิม', 'ตั้งค่าหน้าตาแอป']) {
     assert.ok(picker.includes(label), label);
     assert.match(UI_EN[label] || '', /^[A-Za-z ]+$/, label);

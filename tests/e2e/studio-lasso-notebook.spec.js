@@ -168,7 +168,7 @@ test('a notebook opens with its pages, keeps its ink when a page is added, and s
   const blocked = [];
   page.on('console', (m) => { if (/Content Security Policy/.test(m.text())) blocked.push(m.text().slice(0, 160)); });
   await page.goto('/app/tools/pdf');
-  await page.getByRole('radio', { name: 'ตาราง' }).click();
+  await page.getByRole('radio', { name: 'กราฟ' }).click();
   await page.getByLabel('ชื่อสมุด').fill('สมุดทดสอบ e2e');
   await page.getByRole('button', { name: 'สร้างสมุด' }).click();
   await expect(page.locator('[data-page="1"][data-render-state="ready"]')).toBeVisible({ timeout: 30_000 });

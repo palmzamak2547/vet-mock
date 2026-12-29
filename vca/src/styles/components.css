@@ -74,7 +74,7 @@
 
 /* ── Top bar: three pieces floating apart, the page scrolling under them ────────────────── */
 .topbar { position: sticky; top: 0; z-index: 40; padding: 14px 20px 0; pointer-events: none; }
-.topbar-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; max-width: 1276px; height: 62px; margin: 0 auto; }
+.topbar-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 16px; max-width: 1276px; height: 62px; margin: 0 auto; }
 .topbar-in > * { pointer-events: auto; }
 /* A piece that stands on the wall at the top of a page and turns to glass once it moves. The glass
    is a layer of its own that fades in and out by opacity, which the compositor runs alone. It used
@@ -367,7 +367,10 @@
 .q-of { color: var(--ink-3); }
 .q-stem { font: 500 clamp(17.5px, 1.4vw + 12px, 20px)/1.65 var(--sans); letter-spacing: -.003em; margin: 0 0 18px; overflow-wrap: anywhere; }
 .q-fig { margin: 0 0 18px; padding: 12px; border-radius: var(--r-md); background: #fbfaf7; box-shadow: inset 0 0 0 1px var(--line-2); }
-.q-fig img { margin: 0 auto; max-height: 360px; width: auto; object-fit: contain; }
+/* as wide as the picture is, the card allows and its height allows; known before the picture arrives */
+.q-fig-open { position: relative; display: block; width: fit-content; max-width: 100%; margin: 0 auto; padding: 0; border: 0; border-radius: 6px; background: none; cursor: zoom-in; }
+.q-fig-open[style] { width: min(100%, calc(var(--w) * 1px), calc(var(--tall, 360px) * var(--w) / var(--h))); }
+.q-fig img { width: 100%; height: auto; overflow: hidden; }
 
 .opts { display: grid; gap: 10px; }
 .opt {
@@ -405,12 +408,30 @@
 .verdict.skip { color: var(--ink-2); }
 .verdict b { font-family: var(--mono); }
 .why-body { padding: 16px 18px; border-radius: var(--r-md); background: var(--verd-soft); }
+/* A power (RichText's raisePowers) stands on its number and does not push the line apart. */
+.vmx-pow { position: relative; font-size: 0.72em; line-height: 0; vertical-align: 0.5em; margin-left: 0.06em; }
+.vmx-pow > i { position: absolute; opacity: 0; font-style: normal; }
 .why-label { display: block; margin-bottom: 6px; font: 600 13px/1.3 var(--sans); color: var(--verd-text); }
-.why-body p { font-size: 16px; line-height: 1.75; overflow-wrap: anywhere; }
-.why-body .q-fig { margin: 14px 0 0; }
-.why-body .q-fig img { max-height: 440px; }
+.why-text { container-type: inline-size; font-size: 16px; line-height: 1.75; overflow-wrap: anywhere; }
+/* The reasons option by option: a name, then why. */
+/* The names take the width of the longest word among them, up to a third; a browser without subgrid keeps 9em. */
+.why-rows { display: grid; grid-template-columns: fit-content(34%) minmax(0, 1fr); margin: 10px 0 0; max-width: 46em; }
+.why-rows > div { grid-column: 1 / -1; display: grid; grid-template-columns: 9em minmax(0, 1fr); grid-template-columns: subgrid; gap: 0 .9em; padding: .45em 0; border-top: 1px solid var(--line-2); }
+.why-rows.is-long > div { display: block; }
+@container (max-width: 25em) { .why-rows.is-wide > div { display: block; } }
+.why-label + .why-rows { margin-top: 0; }
+.why-rows dt { font-weight: 600; overflow-wrap: break-word; }
+.why-rows dd { margin: 0; }
+.why-rows .is-mine { margin: 0 -10px; padding-inline: 10px; border-radius: var(--r-sm); background: var(--paper); }
+.why-mine { display: block; font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.why-body .q-fig { --tall: 440px; margin: 14px 0 0; }
+.q-fig-open:focus-visible { outline: 2px solid var(--verd); outline-offset: 4px; }
+/* the mark stands under the picture: over it, it covered a cell of a table */
+.q-fig-open svg { display: block; margin: 6px 0 0 auto; color: #4a4338; }
+.q-fig-lost { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: #4a4338; }
 .q-fig figcaption { margin-top: 10px; font-size: 14px; line-height: 1.6; color: #4a4338; }
 .q-fig figcaption span { display: block; }
+.q-fig figcaption a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
 .why-none { color: var(--ink-3); font-size: 15px; }
 
 .prov { display: grid; gap: 10px; padding: 14px 4px 2px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.6; color: var(--ink-2); }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, Suspense } from 'react';
+import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, useSyncExternalStore, Suspense } from 'react';
 import { lazyWithRetry } from './lib/lazy-retry.js';
 import { holdAt, keepPlace, keptTop, returnTo, stopReturn, watchPlaces } from './lib/entry-place.js';
 import { keepSet, setIn, pageOnReload } from './lib/set-entry.js';
@@ -9,6 +9,7 @@ import { flushSync } from 'react-dom';
 // App.jsx kicks off loadQB() in a top-level effect (background load
 // after first paint) and gates exam-start paths on the populated QB.
 import { QB, loadQB, loadQBForYear, isQBLoaded, isQBYearLoaded, isQBFullyLoaded, onQBMerged } from './data/questions.js';
+import { loadOutline, onOutline, outlineOf } from './lib/bank-outline.js';
 import { THEME_SYSTEM, effectiveTheme, systemPrefersDark, useSystemDark } from './lib/theme-pref.js';
 import { CHOSEN_ATTR, dropVisit, visitPrefs } from './lib/family/family.js';
 import { SUBJECTS, YEARS, CURRENT_YEAR, yearForSubject } from './data/curriculum.js';
@@ -16,7 +17,7 @@ import { stillWrong } from './lib/wrong-pool.js';
 import { GATE_PUBLIC_VIEWS } from './lib/gate-public-views.js';
 
 const NOTES_RETURN_LABELS = new Map([
-  ['tissues', 'คลังภาพเนื้อเยื่อ'], ['reading-checklist', 'รายการอ่าน'], ['schedule', 'ตารางเรียนและสอบ'], ['knowledge', 'บทความเดิม'],
+  ['tissues', 'คลังภาพแล็บ'], ['words', 'คลังศัพท์'], ['reading-checklist', 'รายการอ่าน'], ['schedule', 'ตารางเรียนและสอบ'], ['knowledge', 'บทความเดิม'],
 ]);
 const notesReturnFrom = (state) => ({
   view: NOTES_RETURN_LABELS.has(state?.vmxNotesReturn) ? state.vmxNotesReturn : 'topic-select',
@@ -113,7 +114,7 @@ import { clearPaletteHandoff } from './lib/palette-handoff.js';
 // src/app/lazy-views.js.
 import {
   HomeView, CommandPalette, InstructorProfile, VoiceSettings,
-  ImageAnnotator, LabView, WrapUpView, AtlasView, TissuesView, PinboardView,
+  ImageAnnotator, LabView, WrapUpView, AtlasView, TissuesView, WordsView, PinboardView,
   ContributeView, ConnectAppsView, ReviewQueueView, BenchView, AdminView, HighlightToCard,
   ShortcutSheet, OnboardingTour, SubjectSelectView, ConfigView, ExamView,
   ResultsView, ReviewView, SRSessionView, DashboardView,
@@ -211,7 +212,7 @@ import { confirmDialog, alertDialog } from './lib/dialog.js';
 import { exitSetDialog } from './lib/exit-set.js';
 import { deadlineOnWall } from './lib/exam-clock.js';
 
-import { clearNoteRetryTarget, readNoteRetryTarget } from './lib/note-retry.js';
+import { clearNoteRetryTarget, dropNoteAsked, noteAsked, readNoteRetryTarget } from './lib/note-retry.js';
 import { UI_LANG_KEY, showInterfaceIn } from './lib/ui-lang.js';
 
 // What the exam says when its own record cannot be written (storage full or blocked).
@@ -240,7 +241,7 @@ const IS_LOCAL_HOST = typeof window !== 'undefined'
 const WIDE_VIEWS = new Set([
   'home', 'subject-select', 'topic-select', 'dashboard', 'videos', 'notes',
   'reading-checklist', 'faculty', 'pinboard', 'lab', 'pdf-annotate', 'library',
-  'image-occlusion', 'knowledge', 'wiki', 'atlas', 'tissues', 'mochi', 'bench', 'admin',
+  'image-occlusion', 'knowledge', 'wiki', 'atlas', 'tissues', 'words', 'mochi', 'bench', 'admin', 'exam', 'results',
 ]);
 
 // Focus views intentionally remove navigation chrome. In particular, hiding
@@ -480,7 +481,7 @@ export default function App() {
   // A failed Notes chunk must reload before native ESM will retry it. Consume
   // the one-shot destination saved by NotesView so that reload resumes the
   // exact subject instead of silently dropping the student on Home.
-  const notesRetryTarget = typeof window !== 'undefined' ? readNoteRetryTarget() : null;
+  const notesRetryTarget = typeof window !== 'undefined' ? readNoteRetryTarget() || noteAsked(window.location.search) : null;
   // A page without an address, reloaded in place (lib/set-entry.js).
   const [reloaded] = useState(pageOnReload);
   const initialView = (() => {
@@ -573,6 +574,7 @@ export default function App() {
   // make the second pass lose the destination and fall back to Home.
   useEffect(() => {
     if (notesRetryTarget) clearNoteRetryTarget();
+    dropNoteAsked();
     // Initial navigation seed only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -680,6 +682,12 @@ export default function App() {
   if (courseYearMissing) banksToEnsure.push(openCourseYear);
   const ensureKey = banksToEnsure.join(',');
   const [bankAttempt, setBankAttempt] = useState(0);
+  // Every count on a first page comes from the bank's outline (lib/bank-outline.js), so the banks wait for a quiet
+  // moment instead of taking the network and the processor from the page that is being drawn. The two screens
+  // that open a set ask at once; a round started sooner loads its own.
+  const bankNow = view === 'topic-select' || view === 'config';
+  // Asked for here, beside the page's own code: Home, the review page and the progress page read it when they come.
+  useEffect(() => { if (selectedYearStored != null) loadOutline(selectedYear).catch(() => {}); }, [selectedYearStored, selectedYear]);
   const bankRetryRef = useRef({ key: '', count: 0 });
   useEffect(() => {
     // Nothing to load: the next need starts with a fresh set of retries (the
@@ -690,7 +698,7 @@ export default function App() {
     let alive = true;
     let timer = null;
     const retry = () => { if (alive) setBankAttempt((attempt) => attempt + 1); };
-    Promise.all(ensureKey.split(',').map((year) => loadQBForYear(Number(year)))).catch(() => {
+    const load = () => Promise.all(ensureKey.split(',').map((year) => loadQBForYear(Number(year)))).catch(() => {
       if (!alive) return;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
         window.addEventListener('online', retry, { once: true });
@@ -699,8 +707,10 @@ export default function App() {
       const wait = [5000, 15000, 45000][bankRetryRef.current.count++];
       if (wait) timer = setTimeout(retry, wait);
     });
+    if (bankNow || bankAttempt) load();
+    else timer = setTimeout(() => { if (alive) (window.requestIdleCallback || ((fn) => fn()))(() => { if (alive) load(); }, { timeout: 1500 }); }, 900);
     return () => { alive = false; clearTimeout(timer); window.removeEventListener('online', retry); };
-  }, [ensureKey, bankAttempt]);
+  }, [ensureKey, bankAttempt, bankNow]);
 
   // Every year's banks, for a screen that offers them all (SR's 'ทุกปี').
   // A cold visit loads only the selected year, so without this that chip
@@ -1016,10 +1026,12 @@ export default function App() {
       if (viewRef.current === 'exam' && next !== 'exam') {
         // The app's own dialog is async, and popstate can't be un-fired, so
         // put the exam entry back straight away and only navigate once they
-        // say yes. Staying put then needs no further history work.
+        // say yes. Staying put then needs no further history work. What was
+        // opened on the page behind (vmxOpen) stays in it: that page is drawn
+        // while this entry is still the current one, and reads it here.
         try {
           window.history.pushState(
-            { ...(window.history.state || {}), vmxView: 'exam', vmxKey: null, vmxOpen: null, vmxSet: null },
+            { ...(window.history.state || {}), vmxView: 'exam', vmxKey: null, vmxSet: null },
             '',
           );
         } catch {}
@@ -1236,6 +1248,8 @@ export default function App() {
       import('./components/QComments.jsx').catch(() => {});
       import('./components/ReminderPicker.jsx').catch(() => {});
       import('./lib/share-card/score-card.js').catch(() => {});
+      import('./components/ShareSetSheet.jsx').catch(() => {});
+      import('./components/MissedAnswers.jsx').catch(() => {});
       // Review's read-aloud and its Anki button (loaded once the answers open, never on Home).
       import('./components/ReadAloudListen.jsx').catch(() => {});
       import('./components/AnkiButton.jsx').catch(() => {});
@@ -2135,13 +2149,21 @@ export default function App() {
   // The set the config screen describes. Its size is the count on screen, and
   // ConfigView reads the questions themselves for the whole-set clock, which
   // gives written and matching items more than the base time.
+  // The student's own sets (saved, weak, still wrong) may name a question of any year, and nothing on this screen
+  // loads every year: until 5.410.0 it counted for ever after ทำข้อที่อ่อน on the progress page. The outline of the
+  // bank holds them all.
+  const configCurated = USER_CURATED_MODES.has(configPracticeMode);
+  const everyYear = useSyncExternalStore(onOutline, () => outlineOf('all'));
+  useEffect(() => {
+    if (view === 'config' && configCurated && !isQBFullyLoaded()) loadOutline('all').catch(() => loadAllYears().catch(() => {}));
+  }, [view, configCurated, loadAllYears]);
   const configServedPool = useMemo(() => {
-    const scopeReady = USER_CURATED_MODES.has(configPracticeMode)
-      ? isQBFullyLoaded()
+    const scopeReady = configCurated
+      ? isQBFullyLoaded() || everyYear
       : isQBYearLoaded(selectedYear) && !courseYearMissing;
     if (!scopeReady) return null;
     const pool = buildExamPool({
-      questions: allQuestions,
+      questions: configCurated && !isQBFullyLoaded() ? [...everyYear, ...customQuestions] : allQuestions,
       practiceMode: configPracticeMode,
       subject,
       topic,
@@ -2157,7 +2179,7 @@ export default function App() {
     // Panic keeps only the questions closest to a paper, so counting the whole
     // subject here printed a number the session would never serve.
     return panicPending ? panicPool(pool) : pool;
-  }, [allQuestions, analytics?.weakQuestions, bookmarks, configPastOnly, configPracticeMode, courseYearMissing, history, panicPending, practiceMode, questionCategory, selectedPhase, selectedYear, subject, topic]);
+  }, [allQuestions, everyYear, configCurated, analytics?.weakQuestions, bookmarks, configPastOnly, configPracticeMode, courseYearMissing, history, panicPending, practiceMode, questionCategory, selectedPhase, selectedYear, subject, topic]);
   const configAvailableCount = configServedPool ? configServedPool.length : null;
   // What the ข้อที่ใช้ row needs: how many past papers this set holds on its
   // paper (null while counting), which is the set its ข้อสอบเก่า chip serves.
@@ -2300,15 +2322,19 @@ export default function App() {
     // and its subject's year is all it waits for: offline the night before,
     // the other years' banks may never have been fetched.
     const keepOrder = Boolean(onlyIds) && overrides.keepOrder === true;
-    const needsFullRegistry = isUserCuratedPool || (Boolean(onlyIds) && !keepOrder);
+    // What went wrong this year needs this year's banks alone; only an answer kept without its course may lie anywhere.
+    const yearHoldsIt = (_practiceMode === 'weak' || _practiceMode === 'wrong') && Boolean(selectedYear) && history.every((row) => row?.subject);
+    const needsFullRegistry = (isUserCuratedPool && !yearHoldsIt) || (Boolean(onlyIds) && !keepOrder);
     // Another year's course needs its own year's banks too: started while
     // they were still loading, a VCA set from year 4 served 316 of 455.
     const subjectYear = _subject && _subject !== 'all' ? yearForSubject(_subject) : null;
     const courseYear = subjectYear != null && Number(subjectYear) !== Number(selectedYear) ? subjectYear : null;
-    const scopeReady = needsFullRegistry
+    // A student's own questions are on the device already, whatever the banks do.
+    const scopeReady = (onlyIds && [...onlyIds].every((id) => customQuestions.some((q) => q.id === id))) || (needsFullRegistry
       ? isQBFullyLoaded()
-      : isQBYearLoaded(selectedYear) && (courseYear == null || isQBYearLoaded(courseYear));
+      : isQBYearLoaded(selectedYear) && (courseYear == null || isQBYearLoaded(courseYear)));
     if (!scopeReady) {
+      window.dispatchEvent(new Event('vmx-loading-start'));
       try {
         if (needsFullRegistry) await loadQB();
         else {
@@ -2325,7 +2351,7 @@ export default function App() {
           return startExam({ ...overrides, __guarded: true });
         }
         return;
-      }
+      } finally { window.dispatchEvent(new Event('vmx-loading-end')); }
     }
 
     // QB is a shared array mutated by the async loaders. Read it only after
@@ -2963,7 +2989,7 @@ export default function App() {
   };
 
   // The notes, at one section of a topic: a picture of the tissue library leads to the words about it.
-  const [noteSection, setNoteSection] = useState(null);
+  const [noteSection, setNoteSection] = useState(notesRetryTarget?.section || null);
   const openNotes = (subj, top, sectionId) => {
     setSubject(subj);
     setTopic(top);
@@ -3821,12 +3847,6 @@ export default function App() {
                   srCards={srCards}
                   onVoiceSettings={() => setVoiceSettingsOpen(true)}
                   theme={theme}
-                  themePref={themePref}
-                  setTheme={setTheme}
-                  palette={palette}
-                  setPalette={setPalette}
-                  uiLang={landingLang}
-                  setUiLang={setLandingLang}
                   hasSupabase={hasSupabase}
                   selectedYear={selectedYear}
                   onIdentitySaved={(next) => setProfile(next)}
@@ -3834,14 +3854,14 @@ export default function App() {
                 />
               )}
               {view === 'feedback' && <FeedbackView {...{ goHome, user, profile, prefill: feedbackPrefill, clearPrefill: () => setFeedbackPrefill(null) }} />}
-              {view === 'ig-cards' && <IgCardStudioView {...{ goHome }} />}
+              {view === 'ig-cards' && <IgCardStudioView {...{ goHome, selectedYear }} />}
               {view === 'card-studio' && (
                 <StudioView {...{ goBack: () => setView('profile'), user, profile, history, srCards, streakData, selectedYear, theme }} />
               )}
               {view === 'year-select' && <YearSelectView {...{ goHome, selectedYear, setSelectedYear, setSelectedPhase, setView, firstTime: selectedYearStored === null }} />}
               {view === 'phase-select' && <PhaseSelectView {...{ goHome, selectedYear, selectedPhase, setSelectedPhase, setView, phaseStatus }} />}
               {view === 'reading-checklist' && <ReadingChecklistView {...{ selectedYear, selectedPhase, readingChecklist, setReadingChecklist, setSubject, setTopic, setView }} />}
-              {view === 'faculty' && <FacultyView {...{ goHome }} />}
+              {view === 'faculty' && <FacultyView {...{ goHome, selectedYear }} />}
               {view === 'account-settings' && user && <AccountSettingsView key={user.id} coreData={{ bookmarks, history, notes, srCards, streakData, customQuestions, readingChecklist, pendingExamResults }} {...{ user, profile, goHome, setView, onSignedOut: goHome, selectedYear, onIdentitySaved: (next) => setProfile(next) }} />}
               {view === 'offline-game' && <OfflineGameView goBack={leaveRestTool} backToRest={restReturn} online={networkOnline} />}
               {view === 'mochi' && <MochiView goHome={goHome} onOpenFocus={() => setView('pomodoro')} onOpenGame={() => setView('offline-game')} />}
@@ -3851,6 +3871,7 @@ export default function App() {
               {view === 'race' && user && <RaceView key={user?.id ?? 'guest'} selectedYear={selectedYear} goHome={goHome} setView={setView} user={user} profile={profile} />}
               {view === 'lab' && <LabView goHome={() => setView(selectedYearStored == null ? 'landing' : 'home')} />}
               {view === 'tissues' && <TissuesView goHome={goHome} onOpenNotes={openNotes} />}
+              {view === 'words' && <WordsView goHome={goHome} onOpenNotes={openNotes} />}
               {view === 'atlas' && <AtlasView goHome={() => setView(selectedYearStored == null ? 'landing' : 'home')} theme={theme} onToggleTheme={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} />}
               {view === 'library' && <LibraryView goHome={goHome} selectedYear={selectedYear} user={user} onOpenDoc={openLibraryReader} onOpenLocalPdf={() => openLibraryReader()} />}
               {view === 'pdf-annotate' && (
@@ -3866,7 +3887,7 @@ export default function App() {
               )}
               {view === 'pinboard' && <PinboardView {...{ goHome, setView, setSubject, setTopic, setPracticeMode, setMode, bookmarks, onOpenQuestion: openQuestionById, notes, selectedYear, selectedPhase }} />}
               {view === 'image-occlusion' && <ImageOcclusionView {...{ goHome, setView }} />}
-              {view === 'phase-wrapped' && <PhaseWrappedView {...{ goHome, history, srCards, bookmarks, customQuestions, selectedYear }} />}
+              {view === 'phase-wrapped' && <PhaseWrappedView {...{ goHome, setView, history, srCards, bookmarks, customQuestions, selectedYear }} />}
               {view === 'connect-apps' && <ConnectAppsView {...{ goHome, setView, user, history, selectedYear }} />}
               {view === 'contribute' && <ContributeView {...{ goHome, setView, user, selectedYear }} />}
               {view === 'review-queue' && user && <ReviewQueueView {...{ goHome, setView, user }} />}

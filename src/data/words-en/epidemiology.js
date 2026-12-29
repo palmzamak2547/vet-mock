@@ -1,0 +1,8 @@
+export default {
+  'kappa|epidemiology': ['how far two readers or two tests agree, once agreement by chance is taken out',
+    'Kappa is po minus pe divided by 1 minus pe, where po is the share of results that really agree and pe the share expected to agree by chance from the row and column totals. 1 is full agreement, 0 no better than chance, and below 0 less than chance. The common scale of Landis and Koch: 0.41 to 0.60 moderate, 0.61 to 0.80 substantial, above 0.80 almost perfect. Kappa depends on prevalence, so it can be low although most results agree. For ordered results use weighted kappa.'],
+  'icc|epidemiology': ['how alike animals of one farm are; 0 means no more alike than animals of different farms',
+    'ICC is the share of all the variation that comes from differences between groups, for example between farms. The higher it is, the more alike the animals of one farm, so such data hold less new information than the number of animals suggests. ICC goes into the design effect, which adjusts sample size and confidence intervals when samples are taken in groups. Without it the CI is too narrow and p too small.'],
+  'design effect|epidemiology': ['sampling by farm: how many times less the data are worth than picking animals one by one',
+    'When several animals are sampled on each farm, the design effect is about 1 plus (m minus 1) times ICC, where m is the mean number of animals per farm. Multiply the sample size of a simple random sample by it. Divide the sample you already have by it to get the effective n, the number of independent animals your data are worth. For example, ICC 0.05 with 15 animals per farm gives a design effect of 1.7.'],
+};

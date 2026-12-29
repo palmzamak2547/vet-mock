@@ -1,13 +1,26 @@
 // "Tap where it is": the name is given, the student finds the part on the model.
 
 // Inside another part, where no finger reaches them.
-const ENCLOSED = ['lens', 'right-bronchus', 'left-bronchus', 'cystic-duct'];
+const ENCLOSED = ['lens', 'right-bronchus', 'left-bronchus', 'cystic-duct', 'hyoid'];
 
-/** What can be asked for. The layers that lie over the rest are left out while enough parts remain. */
-export function findable(specimen, layers = []) {
-  const parts = specimen.parts.filter((part) => part.representation !== 'muscle-path' && !ENCLOSED.includes(part.id));
-  const inner = parts.filter((part) => !layers.includes(part.id));
-  return inner.length >= 5 ? inner : parts;
+/**
+ * The sets a student can be asked about: every layer of many parts is one, what lies under the layers another.
+ * `find` holds the parts a finger can reach, `name` those to be named by sight, one side of a pair, and `over` the
+ * parts that cover them. A numbered part (the fifth rib) is a matter of counting and never asked.
+ */
+export function askable(specimen, { layers, stops }) {
+  const covers = layers.flat();
+  const all = specimen.parts.filter((part) => !part.numbered);
+  const reach = all.filter((part) => part.representation !== 'muscle-path' && !ENCLOSED.includes(part.id));
+  const sets = layers.map((ids, index) => ({
+    label: stops[index], over: layers.slice(0, index).flat(),
+    find: reach.filter((part) => ids.includes(part.id)), name: all.filter((part) => ids.includes(part.id) && !part.id.startsWith('right-')),
+  })).filter((set) => set.find.length >= 5);
+  const inner = reach.filter((part) => !covers.includes(part.id));
+  return [...sets, {
+    label: stops[layers.length], over: sets.length ? covers : [],
+    find: inner.length >= 5 ? inner : reach, name: sets.length ? all.filter((part) => !covers.includes(part.id)) : all,
+  }];
 }
 
 export function startFind(parts, { size = 10, random = Math.random } = {}) {

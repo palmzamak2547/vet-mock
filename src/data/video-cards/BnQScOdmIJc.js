@@ -829,7 +829,7 @@ export default {
    "t": 5073
   },
   {
-   "number": "◼water ……............ 64 – 80 %",
+   "number": "water ……............ 64 – 80 %",
    "t": 300,
    "slide": {
     "doc": "microbiology-of-meat-51d9de",
@@ -837,7 +837,7 @@ export default {
    }
   },
   {
-   "number": "◼protein ………….. 16 – 20 %",
+   "number": "protein ………….. 16 – 20 %",
    "t": 300,
    "slide": {
     "doc": "microbiology-of-meat-51d9de",
@@ -845,7 +845,7 @@ export default {
    }
   },
   {
-   "number": "◼fat ……………….. 6 – 20 %",
+   "number": "fat ……………….. 6 – 20 %",
    "t": 300,
    "slide": {
     "doc": "microbiology-of-meat-51d9de",
@@ -853,7 +853,7 @@ export default {
    }
   },
   {
-   "number": "◼ash …………….... 1 – 1.5 %",
+   "number": "ash …………….... 1 – 1.5 %",
    "t": 300,
    "slide": {
     "doc": "microbiology-of-meat-51d9de",
@@ -861,99 +861,11 @@ export default {
    }
   },
   {
-   "number": "◼soluble non-protein substances …………. 3.5 – 5 %",
+   "number": "soluble non-protein substances …………. 3.5 – 5 %",
    "t": 300,
    "slide": {
     "doc": "microbiology-of-meat-51d9de",
     "page": 6
-   }
-  },
-  {
-   "number": "69 %",
-   "t": 300,
-   "slide": {
-    "doc": "microbiology-of-meat-51d9de",
-    "page": 7
-   }
-  },
-  {
-   "number": "42 %",
-   "t": 300,
-   "slide": {
-    "doc": "microbiology-of-meat-51d9de",
-    "page": 7
-   }
-  },
-  {
-   "number": "71 %",
-   "t": 300,
-   "slide": {
-    "doc": "microbiology-of-meat-51d9de",
-    "page": 7
-   }
-  },
-  {
-   "number": "20 %",
-   "t": 300,
-   "slide": {
-    "doc": "microbiology-of-meat-51d9de",
-    "page": 7
-   }
-  },
-  {
-   "number": "12 %",
-   "t": 300,
-   "slide": {
-    "doc": "microbiology-of-meat-51d9de",
-    "page": 7
-   }
-  },
-  {
-   "number": "10 %",
-   "t": 300,
-   "slide": {
-    "doc": "microbiology-of-meat-51d9de",
-    "page": 7
-   }
-  },
-  {
-   "number": "45 %",
-   "t": 300,
-   "slide": {
-    "doc": "microbiology-of-meat-51d9de",
-    "page": 7
-   }
-  },
-  {
-   "number": "7 %",
-   "t": 300,
-   "slide": {
-    "doc": "microbiology-of-meat-51d9de",
-    "page": 7
-   }
-  },
-  {
-   "number": "1 %",
-   "t": 300,
-   "slide": {
-    "doc": "microbiology-of-meat-51d9de",
-    "page": 7
-   }
-  },
-  {
-   "number": "0.5 %",
-   "t": 300,
-   "slide": {
-    "doc": "microbiology-of-meat-51d9de",
-    "page": 7
-   }
-  },
-  {
-   "number": "for 1 to 3 weeks",
-   "t": 3720,
-   "slide": {
-    "doc": "microbiology-of-meat-51d9de",
-    "page": 32
    }
   },
   {
@@ -997,7 +909,7 @@ export default {
    }
   },
   {
-   "number": "◼incubation (1 – 2 days at 35 – 37 C)",
+   "number": "incubation (1 – 2 days at 35 – 37 °C)",
    "t": 6900,
    "slide": {
     "doc": "microbiology-of-meat-51d9de",
@@ -1005,7 +917,7 @@ export default {
    }
   },
   {
-   "number": "◼Salmonella spp. (not found in 25 g of sample)",
+   "number": "Salmonella spp. (not found in 25 g of sample)",
    "t": 7140,
    "slide": {
     "doc": "microbiology-of-meat-51d9de",
@@ -1037,7 +949,7 @@ export default {
    }
   },
   {
-   "number": "◼Listeria monocytogenes (not found in 25 g)",
+   "number": "Listeria monocytogenes (not found in 25 g)",
    "t": 7140,
    "slide": {
     "doc": "microbiology-of-meat-51d9de",
@@ -1050,30 +962,6 @@ export default {
    "slide": {
     "doc": "microbiology-of-meat-51d9de",
     "page": 64
-   }
-  },
-  {
-   "number": "≤ 5.0 × 10⁵",
-   "t": 7200,
-   "slide": {
-    "doc": "microbiology-of-meat-51d9de",
-    "page": 65
-   }
-  },
-  {
-   "number": "≤ 1.0 × 10⁵",
-   "t": 7200,
-   "slide": {
-    "doc": "microbiology-of-meat-51d9de",
-    "page": 65
-   }
-  },
-  {
-   "number": "in 25 g",
-   "t": 7200,
-   "slide": {
-    "doc": "microbiology-of-meat-51d9de",
-    "page": 65
    }
   }
  ]

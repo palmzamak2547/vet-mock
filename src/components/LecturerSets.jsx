@@ -1,8 +1,10 @@
 // ============================================================
 // LecturerSets — the paper as its lecturers write it
 // ============================================================
-// One card per lecturer: who they are, the format their part takes, and a
-// swipeable row of the title slides they taught from. A tap on a slide opens
+// One row of lecturers, each with a slide of theirs, so the topics under it
+// start on the first screen. A tap opens that lecturer's card in place: the
+// format their part takes and a swipeable row of the title slides they taught
+// from. Back from a set finds the same card open. A tap on a slide opens
 // practice on that deck's topics in the lecturer's format; the button under
 // the row opens the whole part.
 //
@@ -23,6 +25,7 @@ import { Q_COUNTS_BY_TOPIC_BY_KIND_BY_SCOPE, Q_PAST_PAPER_COUNTS_BY_TOPIC_BY_KIN
 import { lecturerCount } from '../lib/lecturer-count.js';
 import { saveBlob } from '../lib/doc-download.js';
 import { useDocDownload, thaiMessage } from '../hooks/useDocDownload.js';
+import { useEntryState } from '../hooks/useEntryState.js';
 import { DownloadGlyph, DoneGlyph, ProgressRing } from './DownloadGlyph.jsx';
 
 const TH_MONTH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -33,6 +36,16 @@ function thaiDate(iso, withYear = false) {
 
 export default function LecturerSets({ subject, topics = [], onStart, onOpenInstructor, onOpenDoc = null, selectedYear = null, selectedPhase = null, instantFeedback = true, setInstantFeedback = null }) {
   const set = lecturerSetFor(subject, selectedYear, selectedPhase);
+  const [openId, setOpenId] = useEntryState(`lecturer:${subject}`, null);
+  const row = useRef(null);
+  const tapped = useRef(false);
+  // On a short screen the card opens under the fold: bring the row up so the card's first lines show.
+  useEffect(() => {
+    if (!tapped.current || !openId) return;
+    tapped.current = false;
+    const card = row.current?.nextElementSibling;
+    if (card && card.getBoundingClientRect().top > window.innerHeight * 0.6) row.current.scrollIntoView({ block: 'start' });
+  }, [openId]);
 
   // The deck's own slides: a deck names its library_docs slug
   // (lecturer-sets.js) and the catalog row supplies the reader payload.
@@ -152,36 +165,37 @@ export default function LecturerSets({ subject, topics = [], onStart, onOpenInst
   const pastTable = Q_PAST_PAPER_COUNTS_BY_TOPIC_BY_KIND_BY_SCOPE[selectedPhase]?.[subject] || {};
   const pastCountOf = (topicIds, kind) => topicIds.reduce((sum, id) => sum + ((pastTable[id] || {})[kind] || 0), 0);
 
+  const open = set.lecturers.find((lec) => lec.id === openId) || null;
+
   return (
     <div className="vmx-lect-list">
       <p className="vmx-lect-intro">
         {/* Another year's set: its date, the counts lecturers announced and their
             formats are that year's, so the year leads the line (lib/current-phase.js). */}
         {set.source?.own === false ? `${termYearLabel(set.source.term)}: ` : ''}
-        {EXAM_SCOPE_LABEL[scopeForPhase(selectedPhase)]} {thaiDate(set.examDate, set.source?.own === false)} {set.coverage} แยกตามอาจารย์ผู้สอนและรูปแบบข้อสอบที่แต่ละท่านใช้{set.source?.own === false ? 'ในปีนั้น' : ''}
+        <span>{EXAM_SCOPE_LABEL[scopeForPhase(selectedPhase)]} {thaiDate(set.examDate, set.source?.own === false)}</span>{' '}
+        <span>{set.coverage}</span>
       </p>
-      {/* One switch for every format: instantFeedback is what choice and
-          true/false read (ExamView revealAnswer), the stored reveal timing is
-          what matching rows and written answers read. Set together so
-          "เฉลยทีละข้อ" means the same thing on every button below. The second
-          choice turns instant feedback off, so nothing shows until the set is
-          submitted: the written answer's word for it, not the matching set's. */}
-      {setInstantFeedback && (
-        <div className="vmx-lect-reveal" role="group" aria-label="เวลาที่แสดงเฉลยเมื่อฝึกตามอาจารย์">
-          <RevealTimingToggle
-            mode={instantFeedback ? REVEAL_ROW : REVEAL_END}
-            onChange={(m) => { setInstantFeedback(m === REVEAL_ROW); writeRevealTiming(m); }}
-            rowLabel={REVEAL_LABELS.row}
-            endLabel={REVEAL_LABELS.end}
-          />
-          <span className="vmx-lect-reveal-hint">
-            {instantFeedback
-              ? 'ตอบแล้วเห็นเฉลยทีละข้อ ทั้งกากบาท ถูกผิด และจับคู่ ส่วนข้อเขียนกดดูเฉลยได้ทันที'
-              : 'เห็นเฉลยทั้งชุดหลังส่งคำตอบ เหมือนทำข้อสอบจริง'}
-          </span>
-        </div>
-      )}
-      {set.lecturers.map((lec) => {
+      <ul className="vmx-lect-row" ref={row}>
+        {set.lecturers.map((lec) => {
+          const all = lecturerTopics(lec);
+          const inFormat = countOf(all, lec.format);
+          const art = lec.sessions.flatMap((s) => s.decks).map((deck) => covers[deck.cover]).find(Boolean);
+          return (
+            <li key={lec.id}>
+              <button type="button" className="vmx-lect-pick" aria-expanded={open?.id === lec.id} onClick={() => { tapped.current = true; setOpenId(open?.id === lec.id ? null : lec.id); }}>
+                {art ? <img src={art.src} alt="" width="148" height="83" loading="lazy" decoding="async" /> : <span className="vmx-lect-cover-blank" aria-hidden="true" />}
+                <span className="t">{lec.name.split(' ').map((word) => <span key={word}>{word} </span>)}</span>
+                <span className="c">
+                  {inFormat > 0 && <><span>{FORMAT_LABEL[lec.format] || lec.format}</span>{' '}</>}
+                  <span>{inFormat > 0 ? `${inFormat} ${lec.format === 'match' ? 'ชุด' : 'ข้อ'}` : `${countOf(all, 'all')} ข้อ`}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {open && [open].map((lec) => {
         const all = lecturerTopics(lec);
         const inFormat = countOf(all, lec.format);
         const inAny = countOf(all, 'all');
@@ -264,6 +278,27 @@ export default function LecturerSets({ subject, topics = [], onStart, onOpenInst
               }))}
             </div>
 
+            {/* One switch for every format: instantFeedback is what choice and
+                true/false read (ExamView revealAnswer), the stored reveal timing is
+                what matching rows and written answers read. Set together so
+                "เฉลยทีละข้อ" means the same thing on every button below. The second
+                choice turns instant feedback off, so nothing shows until the set is
+                submitted: the written answer's word for it, not the matching set's. */}
+            {setInstantFeedback && (
+              <div className="vmx-lect-reveal" role="group" aria-label="เวลาที่แสดงเฉลยเมื่อฝึกตามอาจารย์">
+                <RevealTimingToggle
+                  mode={instantFeedback ? REVEAL_ROW : REVEAL_END}
+                  onChange={(m) => { setInstantFeedback(m === REVEAL_ROW); writeRevealTiming(m); }}
+                  rowLabel={REVEAL_LABELS.row}
+                  endLabel={REVEAL_LABELS.end}
+                />
+                <span className="vmx-lect-reveal-hint">
+                  {instantFeedback
+                    ? 'ตอบแล้วเห็นเฉลยทีละข้อ ทั้งกากบาท ถูกผิด และจับคู่ ส่วนข้อเขียนกดดูเฉลยได้ทันที'
+                    : 'เห็นเฉลยทั้งชุดหลังส่งคำตอบ เหมือนทำข้อสอบจริง'}
+                </span>
+              </div>
+            )}
             <div className="vmx-lect-actions">
               <button
                 type="button"

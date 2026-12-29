@@ -142,6 +142,7 @@ async function lookAt(page, screen, round, base, made, said) {
   const row = await within(SCREEN_MS, look(page, screen, round, base, made, said))
     .catch((error) => ({ site: round.site, screen: screen.id, path: screen.path, ...round, errors: [], findings: [], failed: error.message }));
   rows.push(row);
+  return row;
 }
 const shut = (what) => within(15_000, what.close()).catch(() => {});
 
@@ -202,9 +203,11 @@ async function runRound(round) {
         await shut(context);
       }
     };
-    // What a student makes once (a result, a project) lives in one tab, so the rest are read in it.
-    const together = async () => {
-      const rest = screens.filter((s) => !alone.includes(s));
+    // What a student makes once (a result, a project) lives in the tab that made it, so the rest are read in such tabs.
+    // Each makes its own and always reads the same screens in the same order: two runs leave the same traces behind.
+    const TABS = 3;
+    const together = async (tab) => {
+      const rest = screens.filter((s) => !alone.includes(s)).filter((_, i) => i % TABS === tab);
       if (!rest.length) return;
       const { context, page } = await newPage(browser, round, base);
       let made = {};
@@ -212,11 +215,11 @@ async function runRound(round) {
       let deaf = false; // the tab they share stopped answering, so the rest would each wait the whole limit
       for (const screen of rest) {
         if (deaf) rows.push({ site: round.site, screen: screen.id, path: screen.path, ...round, errors: [], findings: [], failed: 'not opened: the tab stopped answering on an earlier screen' });
-        else { await lookAt(page, screen, round, base, made); deaf = /^no answer within/.test(rows.at(-1).failed || ''); }
+        else deaf = /^no answer within/.test((await lookAt(page, screen, round, base, made)).failed || '');
       }
       await shut(context);
     };
-    await Promise.all([together(), ...Array.from({ length: make ? 1 : Number(opt('workers', 3)) }, one)]);
+    await Promise.all([...Array.from({ length: make ? TABS : 0 }, (_, tab) => together(tab)), ...Array.from({ length: make ? 1 : Number(opt('workers', 3)) }, one)]);
   } finally {
     await shut(browser);
     close();
@@ -224,10 +227,19 @@ async function runRound(round) {
 }
 
 mkdirSync(OUT, { recursive: true });
-for (const round of rounds) {
-  const started = Date.now(); const before = rows.length;
+// A lane per site: a site's rounds go one after the other, the sites beside each other. VCA and Research read their
+// screens in one tab and mostly wait, so in turn after vetmock.com they left the machine idle (26 Dec 2026: 14 of the
+// 18 minutes of a pull request that touched all four).
+const lanes = Object.values(Object.groupBy(rounds, (round) => round.site));
+const key = (r) => ['site', 'size', 'scheme', 'look', 'engine'].map((name) => r[name]).join(' ');
+await Promise.all(lanes.map(async (lane) => { for (const round of lane) await oneRound(round); }));
+const order = new Map(rounds.map((round, i) => [key(round), i]));
+rows.sort((a, b) => order.get(key(a)) - order.get(key(b)));
+
+async function oneRound(round) {
+  const started = Date.now();
   await runRound(round);
-  const mine = rows.slice(before);
+  const mine = rows.filter((r) => key(r) === key(round));
   const count = (list) => list.reduce((n, r) => n + r.findings.length, 0);
   console.log(`${round.site} ${round.size} ${round.scheme} ${round.look} ${round.engine}: ${mine.length} screens, ${count(mine)} findings, ${Math.round((Date.now() - started) / 1000)} s`);
 }

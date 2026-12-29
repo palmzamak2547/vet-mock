@@ -144,7 +144,7 @@ function CalendarSection({ selectedYear, history }) {
       <h2 id="conn-cal">ปฏิทิน</h2>
       <div className="vmx-conn-grid">
         <Card logo={<span className="vmx-conn-logo is-glyph"><NavIcon name="calendar" size={24} /></span>} title="ตารางสอบในปฏิทินของคุณ">
-          <p className="vmx-conn-does">ทุกวิชาพร้อมเวลาและห้อง เชื่อมไว้ทั้งตาราง ถ้าตารางเปลี่ยน ปฏิทินจะเปลี่ยนตาม</p>
+          <p className="vmx-conn-does">ทุกวิชาพร้อมเวลาและห้อง เปลี่ยนตามตารางให้เอง</p>
           <CalendarFollow year={selectedYear} />
         </Card>
         <Card logo={<span className="vmx-conn-logo is-glyph"><NavIcon name="exam" size={24} /></span>} title="เตือนทำโจทย์ทุกวัน">
@@ -168,11 +168,11 @@ function AnkiSection({ history }) {
     <section className="vmx-conn-section" aria-labelledby="conn-review">
       <h2 id="conn-review">ทบทวน</h2>
       <Card logo={<Logo src="/brand/anki.svg" name="Anki" />} title="Anki">
-        <p className="vmx-conn-does">ส่งข้อสอบเป็นการ์ด มีรูปประกอบ เฉลย และคำอธิบาย แยกเด็คตามวิชา ส่งซ้ำได้ การ์ดเดิมจะอัปเดตโดยไม่เสียรอบทบทวน</p>
+        <p className="vmx-conn-does">การ์ดมีรูป เฉลย และคำอธิบาย แยกเด็คตามวิชา ส่งซ้ำแล้วรอบทบทวนไม่หาย</p>
         <ul className="vmx-conn-sets">
           {sets.map((s) => (
             <li key={s.id}>
-              <span className="vmx-conn-set-label">{s.label}<b>{s.keys.size} ข้อ</b></span>
+              <span className="vmx-conn-set-label">{s.label}{s.keys.size > 0 && <b>{s.keys.size} ข้อ</b>}</span>
               {s.keys.size > 0
                 ? <AnkiButton keys={s.keys} label="ส่งเข้า Anki" file={s.file} className="vmx-btn vmx-btn-sm" />
                 : <span className="vmx-conn-set-empty">{s.empty}</span>}
@@ -203,9 +203,8 @@ export default function ConnectAppsView({ goHome, setView, user, history, select
   useEffect(() => { document.title = 'เชื่อมแอป | VetMock'; }, []);
   return (
     <div className="vmx-conn">
-      <BackBar onBack={() => (goHome ? goHome() : setView('home'))} label="หน้าแรก" mochi={false} />
-      <h1>เชื่อมแอป</h1>
-      <p className="vmx-conn-lead">ใช้ VetMock คู่กับแอปที่คุณใช้อยู่แล้ว</p>
+      <BackBar onBack={() => (goHome ? goHome() : setView('home'))} label="หน้าแรก" />
+      <div className="vmx-hero"><h1>เชื่อม<em>แอป</em></h1><p>ใช้ VetMock คู่กับแอปที่คุณใช้อยู่แล้ว</p></div>
       <LeaveApp />
       <AnkiSection history={history} />
       <CalendarSection selectedYear={Number(selectedYear) || null} history={history} />

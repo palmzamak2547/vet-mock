@@ -4,6 +4,8 @@ import CloseButton from './CloseButton.jsx';
 import NavIcon from './NavIcon.jsx';
 import '../styles-instructor.css';
 import { OverPage } from './OverPage.jsx';
+import { useShownLang } from '../lib/ui-lang.js';
+import { rankInEnglish } from '../lib/academic-rank.js';
 
 const STATUS_LABELS = {
   faculty: 'บุคลากรในรายชื่อหน่วยงานปัจจุบัน',
@@ -44,6 +46,7 @@ function formatVerifiedDate(value) {
 
 export default function InstructorModal({ instructor, onClose }) {
   const dialogRef = useModalFocus({ active: Boolean(instructor), onClose });
+  const lang = useShownLang();
 
   if (!instructor) return null;
 
@@ -78,8 +81,8 @@ export default function InstructorModal({ instructor, onClose }) {
         </div>
 
         <div className="vmx-modal-body">
-          <div className="vmx-person-post" translate="no">
-            <strong>{position}</strong>
+          <div className="vmx-person-post">
+            <strong translate="no">{(lang === 'en' && rankInEnglish(position)) || position}</strong>
             <div>{department}</div>
             <div>{institution}</div>
           </div>
@@ -92,7 +95,7 @@ export default function InstructorModal({ instructor, onClose }) {
             ].filter(Boolean).map((line) => <span key={line}>{line}</span>)}</span>
           </p>
           <div className="vmx-person-links">
-            {email && <a href={`mailto:${email}`} translate="no">{email}</a>}
+            {email && <a href={`mailto:${email}`} translate="no">{email.toLowerCase()}</a>}
             {Object.entries(profiles).map(([key, url]) => url && (
               <a key={key} href={url} target="_blank" rel="noopener noreferrer">
                 {key === 'orcid' && <img src="/brand/orcid.svg" alt="" width="20" height="20" decoding="async" />}

@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import GlyphText from './GlyphText.jsx';
+import { useBackCloses } from '../../../src/lib/family/back.js';
 import { IconHistory, IconMoon, IconNew, IconSun, IconClose, IconTrash } from './icons.jsx';
 // The other VetMock sites, from the one family list the four sites share.
 import { FamilyLinks, FamilyMenu } from '../../../src/lib/family/FamilyMenu.jsx';
@@ -34,12 +35,21 @@ export function Header({ theme, onTheme, onNew, onHistory, hasChat, walled = fal
 
 const fmtDay = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short' });
 
-export function History({ open, chats, currentId, onClose, onOpen, onDelete, onClear, account = null }) {
+export function History({ open, chats, currentId, onClose, onOpen, onDelete, onRestore, onClear, account = null }) {
   const panel = useRef(null);
+  // A chat taken out keeps its row, with the way back, until the sheet closes.
+  const [gone, setGone] = useState([]);
+  const [asking, setAsking] = useState(false);
+  const rows = [...chats, ...gone.filter((g) => !chats.some((c) => c.id === g.id))].sort((a, b) => b.updated - a.updated);
+  const takeOut = (c) => { const was = onDelete(c.id) || c; setGone((g) => [...g, was]); };
+  const putBack = (c) => { setGone((g) => g.filter((x) => x.id !== c.id)); onRestore(c); };
+  useBackCloses(open, onClose);
   const opener = useRef(null);
   useEffect(() => {
     if (!open) return undefined;
     opener.current = document.activeElement;
+    setGone([]);
+    setAsking(false);
     const el = panel.current;
     requestAnimationFrame(() => el?.querySelector('button, a')?.focus());
     const onKey = (e) => {
@@ -58,7 +68,7 @@ export function History({ open, chats, currentId, onClose, onOpen, onDelete, onC
       delete document.documentElement.dataset.lock;
       opener.current?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!open) return null;
   return (
     <div className="sheet-wrap" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -67,20 +77,33 @@ export function History({ open, chats, currentId, onClose, onOpen, onDelete, onC
           <h2>ประวัติ</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="ปิด"><IconClose /></button>
         </div>
-        {chats.length ? (
+        {rows.length ? (
           <>
             <ul className="hist">
-              {chats.map((c) => (
+              {rows.map((c) => (gone.some((g) => g.id === c.id) ? (
+                <li key={c.id} className="is-gone">
+                  <span className="hist-title">ลบแล้ว {c.title || 'บทสนทนา'}</span>
+                  <button type="button" className="link" onClick={() => putBack(c)} autoFocus>เอาคืน</button>
+                </li>
+              ) : (
                 <li key={c.id} className={c.id === currentId ? 'is-current' : ''}>
                   <button type="button" className="hist-open" onClick={() => onOpen(c.id)}>
                     <span className="hist-title">{c.title || 'บทสนทนา'}</span>
                     <span className="hist-day">{fmtDay.format(c.updated)}</span>
                   </button>
-                  <button type="button" className="icon-btn hist-del" onClick={() => onDelete(c.id)} aria-label={`ลบ ${c.title || 'บทสนทนา'}`}><IconTrash size={18} /></button>
+                  <button type="button" className="icon-btn hist-del" onClick={() => takeOut(c)} aria-label={`ลบ ${c.title || 'บทสนทนา'}`}><IconTrash size={18} /></button>
                 </li>
-              ))}
+              )))}
             </ul>
-            <button type="button" className="link danger" onClick={onClear}>ลบทั้งหมด</button>
+            {asking ? (
+              <div className="hist-ask" role="group" aria-label="ลบทั้งหมด">
+                <p>ลบบทสนทนาทั้งหมด {chats.length} รายการ <span className="nb">เอาคืนไม่ได้</span></p>
+                <button type="button" className="btn" onClick={() => setAsking(false)} autoFocus>ไม่ลบ</button>
+                <button type="button" className="btn btn-ghost danger" onClick={onClear}>ลบทั้งหมด</button>
+              </div>
+            ) : chats.length > 0 && (
+              <button type="button" className="link danger" onClick={() => setAsking(true)}>ลบทั้งหมด</button>
+            )}
           </>
         ) : (
           <p className="hist-empty">ยังไม่มีบทสนทนา เก็บไว้ในเครื่องนี้เท่านั้น</p>

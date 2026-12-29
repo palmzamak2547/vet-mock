@@ -1,13 +1,6 @@
 // Pure label-layer helpers. No three.js import anywhere in this module, so the
 // node --test suite can exercise every rule without a browser.
 
-// Collapse labels to anchor dots below this stage size (owner decision 3). The
-// number is measured on the real 320 px layout and pinned by test; the tests
-// assert behavior relative to the constant so the measured value can move.
-export const DENSITY_THRESHOLD_PX = 640;
-// A phone on its side is wide enough and yet the names would cover the animal.
-export const SHORT_STAGE_PX = 480;
-
 /**
  * Presentation state machine for the label layer.
  * Returns 'hidden' | 'dots' | 'text'.
@@ -15,21 +8,13 @@ export const SHORT_STAGE_PX = 480;
  *  - Static/error/loading scenes hide the layer (the scene unmounts in static mode).
  *  - Exploded models hide labels for v1: anchors ride the group matrix and would
  *    detach from their per-mesh explode offsets (design B-1).
- *  - Below the density threshold every label is a dot; the hidden toggle state
- *    also keeps dots, so self-testing still has anchors to select (reveal =
- *    selection; no revealedIds state exists).
+ *  - The hidden toggle state keeps dots, so self-testing still has anchors to
+ *    select (reveal = selection; no revealedIds state exists).
+ * How many of the names are text is a matter of room, on a phone as on a desk: placeLabels decides.
  */
-export function labelPresentation({ mode, labelsVisible = true, stageSize = Infinity, stageHeight = Infinity, exploded = 0, sceneReady = true }) {
-  if (mode !== 'explore') return 'hidden';
-  if (!sceneReady) return 'hidden';
-  if (Number.isFinite(exploded) && exploded > 0) return 'hidden';
-  if (stageSize < DENSITY_THRESHOLD_PX || stageHeight < SHORT_STAGE_PX) return 'dots';
+export function labelPresentation({ mode, labelsVisible = true, exploded = 0, sceneReady = true }) {
+  if (mode !== 'explore' || !sceneReady || exploded > 0) return 'hidden';
   return labelsVisible ? 'text' : 'dots';
-}
-
-/** Per-anchor visibility: the caller resolves clipping/frustum; this is the rule. */
-export function anchorVisible({ visible = true, clipped = false, behindCamera = false, offFrustum = false }) {
-  return Boolean(visible) && !clipped && !behindCamera && !offFrustum;
 }
 
 /**
@@ -44,6 +29,11 @@ export function projectToScreen([x, y, z], matrix, width, height) {
   if (!(cw > 0)) return { behind: true };
   return { x: (cx / cw * 0.5 + 0.5) * width, y: (-cy / cw * 0.5 + 0.5) * height, behind: false };
 }
+
+// Room a name keeps to its own point, to other names and lines, and to the body.
+const GAP = 6;
+const PAD = 2;
+const CLEARANCE = 4;
 
 const hit = (a, b, pad) => a.left < b.left + b.w + pad && b.left < a.left + a.w + pad && a.top < b.top + b.h + pad && b.top < a.top + a.h + pad;
 
@@ -68,89 +58,92 @@ const linesCross = (a, b) => sideOf(a, b.x1, b.y1) * sideOf(a, b.x2, b.y2) < 0 &
 export const lineTo = (box, { x, y }) => ({ x1: x, y1: y, x2: Math.min(Math.max(x, box.left), box.left + box.w), y2: Math.min(Math.max(y, box.top), box.top + box.h) });
 
 /**
- * Places every name so no two cross, and every name stays text. Each item is
- * {id, x, y, w, h}: the anchor point and the label's size, in stage pixels;
- * an item with `first: true` (the selected part) is placed before the rest.
- * Up to three names stand beside their own point: straight above it, else below,
- * right or left of it, clear of the other points. More than that and the names
- * stand as on a printed plate: in rows along the top and the
- * bottom of the stage, off the animal, each joined to its point by a line that
- * runs under no other name and, where there is room, crosses no other line.
- * Returns {id, left, top, leader} per item; leader is null for a name straight
- * above its point, otherwise {x1, y1, x2, y2} from the point to the name's
- * nearest edge.
+ * Places the names so that no two cross, as many as there is room for. Each item is {id, x, y, w, h}: the anchor
+ * point and the name's size, in stage pixels. An item with `first: true` (the part picked) is placed before the
+ * rest and is always text; one with `minor: true` waits until the others stand.
+ *
+ * A name stands beside its own point where it covers none of `points` (spread over the parts in sight, so they
+ * draw the body), or else, as on a printed plate, in a row in the free space over or under the body. A line joins it
+ * to its point, runs under no other name and crosses no other line. The nearer the eye comes, the more names find
+ * room.
+ *
+ * Returns {id, left, top, w, h, leader} per item; leader is null for a name straight above its point, otherwise
+ * {x1, y1, x2, y2} from the point to the name's nearest edge. A name without room is {id, dot: true}.
  */
-export function placeLabels(items, { width = 4000, height = 4000, gap = 6, pad = 2, clearance = 10 } = {}) {
+export function placeLabels(items, { width, height, points = items }) {
+  const from = Math.min(...points.map((point) => point.y));
+  const to = Math.max(...points.map((point) => point.y));
+  const tall = Math.max(0, ...items.map((item) => (item.first ? 0 : item.h))) + GAP;
+  const cx = items.reduce((sum, item) => sum + item.x, 0) / (items.length || 1);
   const fit = (left, top, w, h) => ({
-    left: Math.min(Math.max(left, 0), Math.max(width - w, 0)),
-    top: Math.min(Math.max(top, 0), Math.max(height - h, 0)),
+    left: Math.max(Math.min(left, width - w), 0),
+    top: Math.max(Math.min(top, height - h), 0),
     w,
     h,
   });
-  const placed = [];
-  const leaders = [];
-  const spot = new Map();
-  const free = (box) => !placed.some((other) => hit(box, other, pad));
-  const clear = (box, item) => items.every((o) => o === item || !hit(box, { left: o.x, top: o.y, w: 0, h: 0 }, clearance));
-  const clean = (box, item) => free(box)
-    && !leaders.some((line) => segmentHits(box, line, pad))
-    && !placed.some((other) => segmentHits(other, lineTo(box, item), 0));
-  const put = (item, box, above) => {
-    placed.push(box);
-    const leader = above ? null : lineTo(box, item);
-    if (leader) leaders.push(leader);
-    spot.set(item.id, { id: item.id, left: box.left, top: box.top, leader });
-  };
+  const clear = (box, item) => points.every((o) => (o.x === item.x && o.y === item.y) || !hit(box, { left: o.x, top: o.y, w: 0, h: 0 }, CLEARANCE));
 
-  // First the names that stand beside their own point.
-  const chosen = (a, b) => (b.first ? 1 : 0) - (a.first ? 1 : 0);
-  const crowded = items.length > 3 ? [...items] : [];
-  for (const item of crowded.length ? [] : [...items].sort((a, b) => chosen(a, b) || a.y - b.y || a.x - b.x)) {
-    const { x, y, w, h } = item;
-    const near = [[x - w / 2, y - gap - h], [x - w / 2, y + gap], [x + gap, y - h / 2], [x - gap - w, y - h / 2]];
-    const index = near.findIndex(([left, top]) => {
-      const box = fit(left, top, w, h);
-      return (item.first || clear(box, item)) && clean(box, item);
-    });
-    if (index < 0) crowded.push(item);
-    else {
-      const box = fit(near[index][0], near[index][1], w, h);
-      put(item, box, !index && box.left === near[0][0] && box.top === near[0][1]);
-    }
-  }
-
-  // Then the rows: the upper half of the points names itself along the top, the lower half along the bottom.
-  // From the middle outwards, so the lines fan out. A name goes to the nearest free place to its own point,
-  // and a second row counts as far as seven steps to the side.
-  const heights = crowded.map((item) => item.y).sort((a, b) => a - b);
-  const middle = heights[Math.floor((heights.length - 1) / 2)];
-  const cx = crowded.reduce((sum, item) => sum + item.x, 0) / (crowded.length || 1);
-  const search = (item, fits) => {
-    const { x, y, w, h } = item;
-    const seat = (left, top) => {
-      const box = fit(left, top, w, h);
-      return fits(box) && box;
+  // One seating, its rows `away` from the body: first the part picked, then the great names, then the small ones, and
+  // of each the ends of the animal, which have one free side. In a crowd a name close by would stand in the way of
+  // every other line, so there they go to the rows, further off, and their lines fan out from the middle.
+  const seat = (away, crowd) => {
+    const order = [...items].sort((a, b) => Boolean(b.first) - Boolean(a.first) || Boolean(a.minor) - Boolean(b.minor)
+      || (Math.abs(b.x - cx) - Math.abs(a.x - cx)) * (crowd ? -1 : 1));
+    const placed = [];
+    const leaders = [];
+    const spot = new Map();
+    const clean = (box, item) => {
+      const line = lineTo(box, item);
+      return !placed.some((other) => hit(box, other, PAD) || segmentHits(other, line, 0))
+        && !leaders.some((other) => segmentHits(box, other, PAD) || linesCross(other, line));
     };
-    for (let cost = 0; cost <= width + 400; cost += 10) {
-      for (let row = 0; row < 3; row += 1) {
-        for (const other of [0, 1]) {
-          const aside = cost - row * 70 - other * 160;
-          if (aside < 0) continue;
-          const down = row * (h + 8);
-          const top = (y <= middle) === !other ? down : height - h - down;
-          const box = seat(x - w / 2 - aside, top) || seat(x - w / 2 + aside, top);
-          if (box) return box;
+    const put = (item, box, above) => {
+      placed.push(box);
+      const leader = above ? null : lineTo(box, item);
+      if (leader) leaders.push(leader);
+      spot.set(item.id, { id: item.id, ...box, leader });
+      return true;
+    };
+    const beside = (item) => {
+      const { x, y, w, h } = item;
+      for (const far of [GAP, 24, 44, 64, ...(item.first ? [90, 120] : [])]) {
+        const near = [[x - w / 2, y - far - h], [x - w / 2, y + far], [x + far, y - h / 2], [x - far - w, y - h / 2]];
+        for (const [index, [left, top]] of near.entries()) {
+          const box = fit(left, top, w, h);
+          if (clean(box, item) && clear(box, item)) return put(item, box, !index && far === GAP && box.left === left && box.top === top);
         }
       }
+      return false;
+    };
+    // The upper half of the animal is named over it and the lower half under it, so no line runs through the whole
+    // body. A name goes to the free place nearest to its own point; a row further out counts as 70 px to the side.
+    const inRows = (item) => {
+      const { x, y, w, h } = item;
+      const over = y < (from + to) / 2;
+      const rows = Math.min(4, Math.floor(((over ? from : height - to) - away) / tall));
+      for (let cost = 0; cost <= width / 2; cost += 10) {
+        for (let row = 0; row < rows; row += 1) {
+          const aside = cost - row * 70;
+          for (const side of aside > 0 ? [-aside, aside] : aside ? [] : [0]) {
+            const box = fit(x - w / 2 + side, over ? from - away - row * tall - h : to + away + row * tall, w, h);
+            if (clean(box, item)) return put(item, box);
+          }
+        }
+      }
+      return false;
+    };
+    for (const item of order) {
+      if (!((item.first || !crowd) && beside(item)) && !inRows(item) && item.first) put(item, fit(item.x - item.w / 2, item.y - GAP - item.h, item.w, item.h));
     }
-    return false;
+    return spot;
   };
-  for (const item of crowded.sort((a, b) => chosen(a, b) || Math.abs(a.x - cx) - Math.abs(b.x - cx))) {
-    // A stage too full for every name keeps the name above its point.
-    put(item, search(item, (box) => clear(box, item) && clean(box, item) && !leaders.some((line) => linesCross(line, lineTo(box, item))))
-      || search(item, (box) => clean(box, item))
-      || search(item, free)
-      || fit(item.x - item.w / 2, item.y - gap - item.h, item.w, item.h));
+
+  const worth = (spot) => items.reduce((sum, item) => sum + (spot.has(item.id) ? (item.minor ? 1 : 3) : 0), 0);
+  let best = seat(GAP);
+  for (const [away, crowd] of [[40], [40, true], [120, true]]) {
+    if (best.size === items.length) break;
+    const next = seat(away, crowd);
+    if (worth(next) > worth(best)) best = next;
   }
-  return items.map((item) => spot.get(item.id));
+  return items.map((item) => best.get(item.id) || { id: item.id, dot: true });
 }

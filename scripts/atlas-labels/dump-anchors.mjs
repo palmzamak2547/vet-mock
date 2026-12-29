@@ -15,6 +15,7 @@ import { resolve } from 'node:path';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { displayToSource } from '../lib/atlas-label-transform.mjs';
+import { MeshoptDecoder } from '../../src/lib/squad/meshopt.js';
 
 const [id, ...partArgs] = process.argv.slice(2);
 if (!/^[a-z][a-z0-9-]{2,80}$/.test(id || '') || !partArgs.length) {
@@ -29,7 +30,7 @@ if (unknown.length) throw new Error(`Unknown partId(s) for ${id}: ${unknown.join
 
 globalThis.FileReader = class { async readAsArrayBuffer(blob) { this.result = await blob.arrayBuffer(); this.onloadend?.(); } };
 const bytes = readFileSync(resolve('public', profile.model.slice(1)));
-const gltf = await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
+const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
 const meshes = new Map();
 gltf.scene.traverse(object => { if (object.isMesh) meshes.set(object.name, object); });
 

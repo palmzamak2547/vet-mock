@@ -26,6 +26,7 @@ import { SUBJECTS_BY_YEAR } from '../data/curriculum.js';
 import { QB_TOTAL, QB_BLOCKED_TOTAL, Q_VISIBLE_COUNTS_BY_SUBJECT, Q_VISIBLE_COUNTS_BY_YEAR, Q_PANIC_COUNTS_BY_SUBJECT } from '../data/q-counts.js';
 import { CHANGELOG, SCOPE_LABELS } from '../data/changelog-all.js';
 import { hasSupabase } from '../lib/supabase.js';
+import NavIcon from '../components/NavIcon.jsx';
 import PrivateNotes from '../components/PrivateNotes.jsx';
 import AdminFailures from '../components/AdminFailures.jsx';
 import AdminProfilePictures from '../components/AdminProfilePictures.jsx';
@@ -568,7 +569,7 @@ export default function AdminView({ goHome, user, onOpenQuestion, onlineCount = 
   if (gate !== 'ok') {
     return (
       <div className="ad-locked" aria-live="polite">
-        <span aria-hidden="true" style={{ fontSize: 34 }}>🐾</span>
+        <NavIcon name={gate === 'checking' ? 'clock' : gate === 'error' ? 'caution' : 'users'} size={34} />
         <h1>{gate === 'checking' ? 'กำลังตรวจสิทธิ์' : gate === 'error' ? 'ตรวจสิทธิ์ไม่สำเร็จ' : 'หน้านี้เปิดให้เฉพาะผู้ดูแล'}</h1>
         <p style={{ textWrap: 'balance' }}>{gate === 'nobackend'
           ? 'เครื่องนี้ไม่ได้ต่อกับฐานข้อมูล จึงไม่มีอะไรให้ดู'

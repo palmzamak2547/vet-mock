@@ -5,7 +5,7 @@
 .vmx-prog-scope .vmx-chip { font-size: 14px; }
 
 .vmx-prog-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.vmx-prog-grid ~ * { margin-top: var(--space-4); }
+.vmx-prog-head ~ .vmx-dash-card { margin-top: var(--space-4); }
 .vmx-prog-side { display: contents; }
 /* On a phone the late nights come after the charts; nothing in the card takes the focus, so the order of a keyboard holds. */
 .vmx-prog-side > .vmx-night-rank-card { order: 1; }
@@ -22,12 +22,14 @@
 .vmx-prog-pct { font-size: 32px; line-height: 1.15; font-weight: 700; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
 .vmx-prog-facts { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .vmx-prog-facts li { display: grid; grid-template-columns: 22px auto minmax(0, 1fr); align-items: center; gap: 0 10px; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
-.vmx-prog-facts b { font-size: 24px; line-height: 1.2; font-weight: 700; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
+/* Room for three digits: the words stand in one line under each other, and stay where they are when a count comes in. */
+.vmx-prog-facts b { min-width: 3ch; font-size: 24px; line-height: 1.2; font-weight: 700; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
 .vmx-prog-facts .is-run svg { color: var(--clr-gold-text); }
 .vmx-prog-facts .is-weak svg { color: var(--clr-rose-text); }
-.vmx-prog-go { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; }
-/* Equal shares: a count that comes later changes neither button's width. */
-.vmx-prog-go .vmx-btn { flex: 1 1 0; min-width: max-content; }
+.vmx-prog-go { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(9.4em, 50% - 5px)), 1fr)); gap: 10px; }
+/* Two halves whatever stands in them, one under the other where the words have no room: a button that comes or goes
+   with the questions moves neither the other nor the page, and nor does the web font, which is narrower than the phone's own. */
+.vmx-prog-go .vmx-btn { padding-inline: var(--space-2); white-space: nowrap; }
 
 /* Rows that open something: a picture, a name, a share */
 .vmx-prog-key { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: -8px 0 var(--space-2); font-size: 14px; line-height: 1.7; color: var(--clr-ink-soft); }
@@ -52,6 +54,7 @@
 /* A small line per course */
 .vmx-prog-trends { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); margin: 0; padding: 0; list-style: none; }
 .vmx-prog-trends li { display: grid; align-content: end; gap: 4px; min-width: 0; }
+.vmx-prog-trends li:only-child { grid-column: 1 / -1; }
 .vmx-prog-trends .vmx-prog-said { display: flex; justify-content: space-between; }
 .vmx-prog-trends .vmx-prog-name { font-size: 14px; align-self: start; }
 
@@ -76,6 +79,7 @@
 .vmx-prog-backup summary { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-min); margin: -10px -8px; padding: 0 8px; border-radius: var(--r-md); list-style: none; cursor: pointer; }
 .vmx-prog-backup summary::-webkit-details-marker { display: none; }
 .vmx-prog-backup summary h2 { flex: 1; margin: 0; }
+.vmx-prog-backup .vmx-prog-rows { margin-top: var(--space-4); }
 .vmx-prog-backup p { margin: var(--space-4) 0 var(--space-3); font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
 .vmx-prog-clear { min-height: var(--touch-min); padding: 0; border: 0; background: none; color: var(--clr-rose-text); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
@@ -86,6 +90,15 @@
   .vmx-prog-pct { font-size: 26px; }
   .vmx-prog-drills .vmx-course-mark { width: 56px; height: 56px; }
 }
+/* The browser's text at 150% on a phone: the facts stood one letter to a line beside the ring. */
+@media (max-width: 299px) {
+  .vmx-prog-now { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .vmx-prog-facts { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+  .vmx-prog-facts li { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; text-align: center; }
+  .vmx-prog-facts b { min-width: 0; }
+  .vmx-prog-go { width: 100%; }
+  .vmx-prog-drills button { padding-inline: 0; }
+}
 @media (min-width: 900px) {
   .vmx-prog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .vmx-prog-now, .vmx-prog-week { align-self: stretch; align-content: center; }
@@ -93,4 +106,17 @@
   .vmx-prog-now { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-8); }
   .vmx-prog-trends { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   .vmx-prog-side { display: grid; gap: var(--space-4); }
+  /* Nothing answered for a week: the courses take the whole second column, and what to do next stands under the sum. */
+  .vmx-prog-grid.is-quiet-week { grid-template-rows: auto 1fr; }
+  .is-quiet-week > .vmx-prog-now { align-self: start; }
+  .is-quiet-week > .vmx-prog-courses { grid-column: 2; grid-row: 1 / span 2; }
+  .is-quiet-week > .vmx-prog-side { grid-column: 1; grid-row: 2; align-content: start; }
+}
+
+/* The app hides its buttons on paper, and here the rows are buttons. The drills and the backup have nothing to say there. */
+@media print {
+  .vmx-prog-rows button { display: flex !important; }
+  .vmx-prog-drills, .vmx-prog-backup, .vmx-prog-more { display: none; }
+  .vmx-prog-grid, .vmx-prog-side { display: block; }
+  .vmx-prog-grid > *, .vmx-prog-side > * { margin-bottom: var(--space-4); }
 }

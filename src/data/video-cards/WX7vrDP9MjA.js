@@ -103,7 +103,7 @@ export default {
   },
   {
    "t": 8100,
-   "title": "Study the relationship between the trait and unknown genes that may be associated with the physiological pathway of the trait.",
+   "title": "",
    "line": "Candidate gene approach หาความสัมพันธ์ระหว่าง trait กับยีนที่อาจเกี่ยวข้องกับ physiological pathway ของ trait โดยทดสอบว่า mutation สัมพันธ์กับความแปรปรวนของ phenotype หรือไม่",
    "slides": [
     {
@@ -134,7 +134,7 @@ export default {
   },
   {
    "t": 8460,
-   "title": "a trait-associated region from a genome-wide association study (GWAS) is analysed to identify the particular genetic variants that are likely to causally influence the examined trait.",
+   "title": "",
    "line": "Genome scan ศึกษายีนหลายยีนพร้อมกันทั่ว genome ด้วย microarray แล้ววิเคราะห์ทางสถิติเพื่อหา QTL ที่สัมพันธ์กับ trait",
    "slides": [
     {
@@ -153,7 +153,7 @@ export default {
   },
   {
    "t": 8760,
-   "title": "a trait-associated region from a genome-wide (ต่อ)",
+   "title": "",
    "line": "ในไก่ EX-FABP และ L-FABP ทำให้ปริมาณและ % ไขมันสูงขึ้น จึงต้องลดการทำงานของยีนทั้งสองเพื่อให้ไขมันลดลง",
    "slides": [
     {
@@ -209,7 +209,7 @@ export default {
   },
   {
    "t": 9600,
-   "title": "Immunochromatographic assays",
+   "title": "Immunochromatographic assays",
    "line": "Immunochromatographic assay ใช้ colloidal gold particle ตรวจได้เร็ว ราคาถูก ไม่ต้องใช้เครื่องมือพิเศษ เหมาะคัดกรองตัวอย่างจำนวนมากก่อนยืนยันด้วย PCR",
    "slides": [
     {
@@ -224,7 +224,7 @@ export default {
   },
   {
    "t": 9720,
-   "title": "“Tanaka Precious Metals”",
+   "title": "“Tanaka Precious Metals”",
    "line": "FTIR spectroscopy ตรวจและวัดปริมาณไขมันหมูได้ ใช้ในลูกชิ้นเนื้อที่อินโดนีเซีย ร่วมกับ partial least square calibration",
    "slides": [
     {
@@ -255,7 +255,7 @@ export default {
   },
   {
    "t": 9840,
-   "title": "Summary of Analytical techniques applicable in the halal authentication of meat and meat products",
+   "title": "",
    "line": "PCR-RFLP และ realtime PCR ใช้ระบุ species และตรวจการปนเปื้อนหมู ส่วน ELISA และ chromatography ตรวจโปรตีน และ FTIR ตรวจไขมันหมู",
    "slides": [
     {
@@ -503,7 +503,7 @@ export default {
    "t": 9780
   },
   {
-   "number": "Detect 0.1% pork, horse and donkey meat in",
+   "number": "Detect 0.1% pork, horse and donkey meat in",
    "t": 9360,
    "slide": {
     "doc": "use-of-molecular-techniques-for-meat-quality-and-authentication-5ef5ca",
@@ -524,14 +524,6 @@ export default {
    "slide": {
     "doc": "use-of-molecular-techniques-for-meat-quality-and-authentication-5ef5ca",
     "page": 26
-   }
-  },
-  {
-   "number": "(4000–650 cm−1).",
-   "t": 9780,
-   "slide": {
-    "doc": "use-of-molecular-techniques-for-meat-quality-and-authentication-5ef5ca",
-    "page": 30
    }
   },
   {

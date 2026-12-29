@@ -11,13 +11,14 @@ test('artImgFallback swaps a failed image to the static portrait once', () => {
   artImgFallback({ currentTarget: img });
   assert.equal(img.src, '/motion/assets/mochi.png');
   assert.equal(img.dataset.artFallback, '1');
-  assert.notEqual(img.style.display, 'none');
+  assert.notEqual(img.style.visibility, 'hidden');
 });
 
 test('artImgFallback hides the element when the fallback also fails', () => {
   const img = { dataset: { artFallback: '1' }, style: {}, src: '/motion/assets/mochi.png' };
   artImgFallback({ currentTarget: img });
-  assert.equal(img.style.display, 'none');
+  assert.equal(img.style.visibility, 'hidden', 'hidden, and its room kept: the words under it stay where they are');
+  assert.notEqual(img.style.display, 'none');
   assert.equal(img.src, '/motion/assets/mochi.png');
 });
 
@@ -35,7 +36,7 @@ test('artImgFallback keeps rescuing an image that failed after a swap', () => {
   img.dataset.artFallback = '';
   artImgFallback({ currentTarget: img });
   assert.equal(img.src, '/motion/assets/mochi.png');
-  assert.notEqual(img.style.display, 'none');
+  assert.notEqual(img.style.visibility, 'hidden');
 });
 
 // Device preference: with Mochi off, a failed illustration must not turn into
@@ -60,7 +61,7 @@ for (const [label, patch] of [['the companion is off', { companion: false }], ['
     withPreference(patch, () => {
       const img = { dataset: {}, style: {}, alt: 'ชั้นหนังสือ', src: '/art/empty-states/shelf.webp' };
       artImgFallback({ currentTarget: img });
-      assert.equal(img.style.display, 'none');
+      assert.equal(img.style.visibility, 'hidden');
       assert.equal(img.src, '/art/empty-states/shelf.webp', 'the portrait is never swapped in');
       assert.equal(img.dataset.artFallback, undefined);
     });

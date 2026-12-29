@@ -14,6 +14,7 @@ import { APP_VIEW_ROUTES } from '../../src/lib/view-route.js';
 export const SIZES = {
   phone: { width: 390, height: 664, touch: true },
   'phone-small': { width: 320, height: 568, touch: true },
+  'phone-zoom': { width: 260, height: 442, touch: true }, // a phone at 150% text: the browser lays the page out narrower
   'phone-wide': { width: 480, height: 960, touch: true }, // a large phone, or display zoom turned down
   'phone-side': { width: 844, height: 390, touch: true },
   tablet: { width: 820, height: 1180, touch: true },
@@ -31,6 +32,7 @@ export const ENGINES = ['chromium', 'webkit', 'firefox'];
 export const LOOKS = {
   plain: {},
   classic: { design: 'classic' },
+  english: { lang: 'en' },
   forest: { palette: 'forest' },
   ocean: { palette: 'ocean' },
   plum: { palette: 'plum' },
@@ -87,6 +89,11 @@ export const SITES = {
       { id: 'landing', path: '/', as: 'visitor' },
       ...ROUTES.map(([view, path]) => ({ id: view, path })),
       { id: 'wiki-article', name: 'knowledge', path: '/wiki/com5/rabies' },
+      // public/blog: plain HTML that never loads the app.
+      { id: 'blog', path: '/blog/index.html', still: true },
+      { id: 'blog-review', path: '/blog/spaced-repetition.html', still: true },
+      { id: 'blog-clip', path: '/blog/clip-summary.html', still: true },
+      { id: 'blog-about', path: '/blog/about-vetmock.html', still: true },
     ],
     off: NOT_ROUTED,
   },
@@ -181,7 +188,7 @@ export function sweepSizes(asked) {
 }
 
 // Every other night a phone in WebKit, which is what most students hold; the nights between go round the rest.
-const NIGHT_SIZES = ['phone', 'desktop', 'phone', 'phone-small', 'phone-wide', 'tablet', 'phone', 'wide', 'phone', 'phone-side', 'phone-wide', 'tablet-side', 'phone', 'tablet-mini'];
+const NIGHT_SIZES = ['phone', 'desktop', 'phone', 'phone-small', 'phone-wide', 'tablet', 'phone', 'wide', 'phone', 'phone-side', 'phone-zoom', 'phone-wide', 'tablet-side', 'phone', 'tablet-mini'];
 const NIGHT_ENGINES = ['webkit', 'chromium', 'webkit', 'firefox'];
 
 /**

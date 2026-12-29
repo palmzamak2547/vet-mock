@@ -5,7 +5,7 @@
 // (the main app's source file is named beside each); the last test runs all of them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanExplain } from '../../src/lib/explain.js';
+import { cleanExplain, explainRows } from '../../src/lib/explain.js';
 import { hasEmoji, stripEmoji } from '../../src/lib/emoji.js';
 import { BANK } from '../../src/generated/bank.js';
 import { readDomain } from '../support/bank-files.mjs';
@@ -166,4 +166,35 @@ test('every explanation in the bank: no emoji left, every word kept, a label onl
   const served = BANK.domains.reduce((n, card) => n + readDomain(card).questions.filter((q) => q.explain).length, 0);
   assert.ok(checked > 0 && checked === served, `read ${checked} of ${served} explanations`);
   assert.ok(withEmoji >= 0 && labels >= 0);
+});
+
+test('the reasons become rows of a name and a why, and the text around them stays text', () => {
+  const [before, , list] = cleanExplain('PRRSV แท้งท้าย\n\n❌ ทำไมข้ออื่นผิด\n— "Swine influenza" = ไข้และไอ\n— Porcine parvovirus = มัมมี่\n\n💡 จำว่า pH = 7.4');
+  assert.deepEqual(explainRows(before.text), [{ kind: 'text', text: before.text }]);
+  assert.deepEqual(explainRows(list.text), [
+    { kind: 'rows', rows: [{ name: 'Swine influenza', reason: 'ไข้และไอ' }, { name: 'Porcine parvovirus', reason: 'มัมมี่' }] },
+    { kind: 'text', text: 'จำว่า pH = 7.4' },
+  ]);
+  // One line that is not so, or one line alone, and the list stays as it was written.
+  for (const text of ['— "ก" = ข\n— ค ไม่มีเครื่องหมาย', '— "ก" = ข', 'ก = ข\nค = ง']) assert.deepEqual(explainRows(text), [{ kind: 'text', text }]);
+});
+
+test('rows over the whole bank: no word lost, no sign left in a name', () => {
+  const skeleton = (s) => s.replace(/[^\p{L}\p{N}]/gu, '');
+  let set = 0;
+  for (const card of BANK.domains) {
+    for (const q of readDomain(card).questions) {
+      let rows = 0;
+      for (const block of cleanExplain(q.explain)) {
+        if (block.kind === 'label') continue;
+        const parts = explainRows(block.text);
+        const out = parts.map((p) => (p.kind === 'rows' ? p.rows.map((r) => `${r.name}\n${r.reason}`).join('\n') : p.text)).join('\n');
+        assert.equal(skeleton(out), skeleton(block.text), `${q.subject}:${q.id}`);
+        for (const r of parts.flatMap((p) => p.rows ?? [])) { rows += 1; assert.doesNotMatch(r.name, /^[—–"“=]|["”=]$/, `${q.subject}:${q.id}`); }
+      }
+      if (rows) set += 1;
+    }
+  }
+  console.log(`reasons as rows: ${set} questions`);
+  assert.ok(set > 700, `${set} questions`);
 });

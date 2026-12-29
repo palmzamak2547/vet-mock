@@ -23,8 +23,8 @@ const MM = 72 / 25.4;
 export const PAPERS = [
   { id: 'blank', label: 'ว่าง' },
   { id: 'lined', label: 'เส้นบรรทัด' },
-  { id: 'grid', label: 'ตาราง' },
-  { id: 'dot', label: 'จุด' },
+  { id: 'grid', label: 'กราฟ' },
+  { id: 'dot', label: 'จุดไข่ปลา' },
   { id: 'cornell', label: 'Cornell' },
 ];
 

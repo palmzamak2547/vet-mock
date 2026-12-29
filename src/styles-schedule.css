@@ -188,7 +188,7 @@ button.vmx-mcal-day[aria-pressed="true"] { background: var(--clr-surface-2); box
 .vmx-sched-empty strong { font-size: 16px; line-height: 1.35; font-weight: 700; color: var(--clr-ink); }
 .vmx-sched-empty span { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
 
-.vmx-sched-foot { margin: 0; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
+.vmx-sched-foot { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); margin: 0; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
 
 /* Registration and payment windows (components/AcademicCalendar.jsx), inside their disclosure. */
 .vmx-cal { display: grid; gap: var(--space-3); }
@@ -231,3 +231,12 @@ button.vmx-mcal-day[aria-pressed="true"] { background: var(--clr-surface-2); box
 /* The sheet's loading line stays unseen for its first 400 ms: a sheet that is
    already on the device opens without a line flashing under the button. */
 @keyframes vmx-sched-late { from { opacity: 0; } }
+
+/* A day that holds something is a button, and the app hides its buttons on paper. */
+@media print {
+  .vmx-mcal-day { display: grid !important; }
+  .vmx-sched { display: block; }
+  .vmx-sched-side { margin-top: var(--space-4); }
+  /* Its rows are drawn when it is opened, so a closed one has nothing to print. */
+  .vmx-sched-fold:not([open]) { display: none; }
+}

@@ -5,6 +5,7 @@ import { createContext, useContext } from 'react';
 
 /**
  * @typedef {Object} WsValue
+ * @property {boolean} inside   false on a page that stands outside the workspace: no records, no status line
  * @property {import('../lib/runtime/types.js').OwnerScope} owner
  * @property {{ id: string, email: string|null } | null} user
  * @property {import('../lib/store/db.js').ResearchDb | null} db
@@ -15,7 +16,7 @@ import { createContext, useContext } from 'react';
  */
 
 export const WsContext = createContext(/** @type {WsValue} */ ({
-  owner: 'guest', user: null, db: null, engine: null, engineError: null, notify: () => {}, bumpProjects: () => {},
+  inside: false, owner: 'guest', user: null, db: null, engine: null, engineError: null, notify: () => {}, bumpProjects: () => {},
 }));
 
 /** @returns {WsValue} */

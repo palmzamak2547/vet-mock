@@ -22,12 +22,23 @@ Every fix lands with the smallest guard that fails if the bug returns: a unit te
 - Prove serving with one request, never a loop: polling `vetmock.com` with curl every 20 s for 10 minutes (8 Nov, 00:50) got Vercel's system DDoS mitigation (`sys_dos_mitigation`) to answer that machine 403 `X-Vercel-Mitigated: challenge` on every path, WebFetch too, while ai and research stayed 200 and Attack Mode and Bot Protection were off (`vercel firewall overview`, read only, from the primary checkout). Wait on GitHub's "Vercel – vetmock" commit status, then read `vmx-build` once (release 5.192.1).
 - Research and Imaging: Research keeps derived saves atomic, privacy through transformations and exports, the codebook reference in OLS and a separate frozen-interpretation hash (legacy snapshots keep their data-hash check), with inherited hiding as the default; native R parity tolerates 5e-8 for the iterative nls fixture only. The existing moderate advisories sit in the Imaging chain (Cornerstone/vtk; the upstream sprintf advisory has no patched version): never claim dependency zero or replace the Imaging major version without its own verification (archive: Research staged release preparation; Active connected engineering candidate; Night release 5.144.0, the CI note; System stability candidate).
 
+## One command
+
+`npm run check` runs what a change calls for, side by side: the lints, every unit test, the size budgets, and the browser specs of the parts it touches (`scripts/lib/check-areas.mjs`; a new page or stylesheet gets its row there, and `tests/unit/check-areas.test.mjs` fails until it has one). Green lints and units are remembered for the tree they ran on: the push hook then runs nothing twice, and says when the units never saw the tree being pushed. The options stand at the top of `scripts/check.mjs`. The four that answer a question no other command does:
+
+| Question | Command |
+|---|---|
+| Do the new and edited tests fail on the code this branch left, and for the right reason? | `npm run check -- --old` |
+| Does this test hold on a busy machine? Anything that calls Back is asked | `npm run check -- --specs=<name> --repeat=30 --load=3` |
+| Does it hold where letters are wider, as on CI? Anything that counts lines or fits words | `npm run check -- --specs=<name> --no-font` |
+| What does the page look like to a student who has used it for a year, and how long do they wait? | `npm run look -- <pages> [--hold] [--audit] [--time] [--old]` |
+
 ## Habits that save a round
 
 Each of these cost a red run or a wrong conclusion in December 2026.
 
 - **Run a changed spec on `chromium-mobile`, `webkit-mobile` and `chromium-desktop` before the pull request is ready.** Desktop is the one that gets forgotten.
-- **Changed a word on screen? Search the tests for the old one**, in `tests/e2e` and `tests/unit`, in Thai and in English.
+- **Changed a word on screen? The tests may still ask for the old one**, in `tests/e2e` and `tests/unit`, in Thai and in English: `npm run check -- --only=words` names the places.
 - **A new release file is read by tests of its own.** Run `tests/e2e/update-note.spec.js`: the headline of the newest release stands on Home.
 - **Run `node scripts/perf-budget.mjs` after a build, and `tests/e2e/perf-budget.spec.js`,** before the pull request is ready. A number in `perf-budgets.json` is never edited by hand: a budget is the measured value plus 3%, `tests/unit/perf-budget.test.mjs` checks it, and `node scripts/perf-budget.mjs --write` lowers it.
 - `toHaveCount(0)` passes at once on a page that is still empty and on a folded `details`. Wait for something that must be there first, or open it.
@@ -40,6 +51,24 @@ Each of these cost a red run or a wrong conclusion in December 2026.
 - Linux WebKit draws no backdrop blur and breaks lines inside Thai words. Neither is a bug of ours, and neither is proof about an iPhone.
 - When a round is red, let the other jobs finish before the next push: one push then answers all of them.
 - `tests/e2e/fixtures.js` pins the calendar to 25 Sep 2026. A season, an exam week or "days left" is looked at with a pinned clock of its own: `node scripts/screens.mjs --at=<ISO time>`.
+
+- **A test must not hang on whether a page has come in time.** After a tap that opens something, wait for what it opens, then act. `wiki-shelves.spec.js` pressed Back before the picture was there; the day pages came sooner it failed, and the wait showed a real bug (5.410.0).
+- **Read why a test is red before changing either side.** Failing only beside other tests is still a bug: find what it waits for.
+- Assert gaps, never a height that hangs on the font. Before words are measured: `Promise.all([document.fonts.load('600 14px Sarabun', 'Aก'), document.fonts.ready])`. A box inside an opening dialog is read with `offsetHeight`; `getBoundingClientRect()` gives the scaled one.
+- Look at pages as the signed-in student with a full account (`tests/e2e/lib/student.js`, `friends.js`), with touch at phone and tablet sizes. A guest, or a student with too little data, hid two faults the owner found on a phone.
+- Times are measured over HTTP/2 with brotli on a slowed processor (`npm run look -- --time`). Over plain HTTP the files come in another order.
+
+## What each browser does
+
+- Safari and Firefox stop every download of a page the moment another page is asked for. A `lazy()` piece then fails, and a reload that answers the failure calls the trip off: leave through `leaveFor` (`src/lib/case-entry.js`).
+- Safari keeps a chunk that failed failed for the life of the document. Only a new document helps (`src/lib/family/lost-file.js`).
+- Safari on an iPhone sends no `beforeunload` and does not focus a tapped button. Modelled in a test by a `mousedown` listener, once and in capture, that calls `preventDefault()`.
+- Back passes over a history entry on a page nobody has touched. Tap something first, and push an entry only from a tap.
+- Firefox can fire a timer up to 1 ms before `Date.now()` says so: a stub flips a flag of its own, it never compares clocks.
+- Safari and Firefox drop a `page.goto` that starts while the app itself is moving. For a page that redirects use `waitUntil: 'commit'`.
+- Safari asks for a `loading="lazy"` picture inside `display: none`. The `load` event of a file reaches `document` in capture, never `window`.
+- Firefox draws WebGL through a screen only: `npm run check` gives it a drawn one where `xvfb-run` is installed, as CI does. Mobile WebKit has no mouse wheel. Two fingers: `tests/e2e/lib/fingers.js`; lifting one of the two needs `told: true`.
+- Every engine anchors the scroll: a box that grows above the first visible line moves the page, not the line.
 
 ## From earlier handoffs
 

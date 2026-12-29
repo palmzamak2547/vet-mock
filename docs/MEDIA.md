@@ -38,6 +38,9 @@ is. A deck figure is never drawn wider than its own pixels or taller than 80% of
 | A page's own picture inside those folders | `public/images/landing/` | a path written out whole in `src/`, `vca/src/`, a page at the root or a static page under `public/` (the blog) | `page` |
 | The slide under a revealed answer | R2 bucket `vetmock-evidence`, never in this repository | `src/data/evidence/<subject>.generated.js` (`docs/ANSWER-EVIDENCE.md`) | no |
 | A film of the Practical Imaging Lab, and its square for the wall | `public/figures/film/<id>.webp`, `<id>-s.webp` | `src/data/film-cases.js`, cut by `scripts/film-picture.mjs` from a paper whose licence allows it (`tests/unit/film-cases.test.mjs`) | no |
+| A picture of the pathology shelf | `public/figures/lesions/pmc<paper>-<figure><panel>.webp` | `src/data/lesions.js`, cut by `scripts/film-picture.mjs --to=lesions` from a paper whose licence allows it (`tests/unit/tissues.test.mjs`) | no |
+| A larger picture for the shelf of microbes, where the slide's own is small | `public/figures/microbes/pmc<paper>-<figure><panel>.webp` | `src/data/microbes.js`, cut by `scripts/film-picture.mjs --to=microbes` from a paper whose licence allows it (`tests/unit/tissues.test.mjs`) | no |
+| A picture of the shelf of real organs | `public/figures/specimens/<animal>-<organ>.webp`, out of a paper `pmc<number>-<figure><panel>.webp` (`-<word>` after it for a second cut) | `src/data/specimens.js`, cut by `scripts/film-picture.mjs --to=specimens` from a museum photograph on Wikimedia Commons or from a CC BY 4.0 paper (`tests/unit/tissues.test.mjs`) | no |
 | Course covers, plates, share-card art | `public/subject-art/`, `public/art/`, `public/panic-art/`, `public/og/` | `src/data/subject-covers.js`, `src/data/art.js`, `src/data/panic-cards.js`; `lint:art`, `lint:og` | no |
 | 3D specimens | `public/atlas/` | `src/data/atlas-assets.generated.js` (`lint:atlas`) | no |
 | Mochi | `public/motion/poses/` (`lint:mochi`), `public/motion/assets/mochi.png` | `src/data/mochi-poses.generated.js` | no |
@@ -56,6 +59,19 @@ Two questions on one picture name the same file. A file over 200 KB is in the wr
 size, the way up a browser shows it (a photograph stored on its side is turned first), and changes the
 path in the banks.
 
+**A question figure stays sharp when it is brought near.** Under 700 px across it is soft on a phone, so `lint:media`
+counts those (`SMALL_QUESTION_IMAGES` in `scripts/lib/media.mjs`) and the number only falls. A photograph needs its larger
+original, never pixels made up in between. A diagram or a line drawing is drawn: write it in
+`scripts/lib/question-drawings.mjs` with the same lines, words and numbers as the original, then
+`node scripts/explain-figures.mjs <name>` saves it at 1,080 px. The zoom itself stops at two screen units to one pixel of the
+file (`limits` in `src/lib/zoom/view.js`), so no picture is shown as blocks.
+
+**A small photograph is made crisp where it is looked at.** Once an enlarged picture asks for more points than its file has,
+`src/lib/crisp/` takes the blur back out on the student's own device, in a helper thread: arithmetic on the points of the
+file, with no download and no invented detail. Its strength is measured against real larger originals
+(`tests/unit/crisp.test.mjs`), not chosen by eye: stronger looks sharper and is further from the truth. A picture without
+colour (a radiograph, an ultrasound) and one over 1.1 million points stay as they are. It does not replace a larger original.
+
 **Its caption and credit.** `imageCaption` and `imageCredit` are printed under the picture while the
 question is open, on the question card and on the review card. A caption says what kind of picture it
 is or where its data comes from, never what the question asks. `lint:source-line` reads both fields of
@@ -64,6 +80,12 @@ number of the key, on the whole of the key where no other option is named, and o
 of the key that the stem does not carry and not every option shares. `imageAlt` is not held to that: it
 is the picture in words, and what it says is what the picture shows.
 
+**A picture that is not ours to show.** One with a stock agency's or another owner's mark comes off, and the
+start of its SHA-256 goes into `TAKEN_DOWN` in `scripts/lib/media.mjs`: `lint:media` then refuses it under
+any name. Its place goes to a picture that may be used (a paper or a Commons file under CC BY, CC BY-SA or
+the public domain), with who made it in `imageCredit` and its page in `imageSourceUrl`. A table or a chart
+photographed off a screen is drawn again with the same numbers.
+
 **A picture that moves.** A set parked on a device keeps its questions whole, each with the address of
 its figure, and is resumed whenever the student returns. So a question picture that is renamed,
 re-encoded under another extension or merged into another file keeps its old address: add
@@ -71,6 +93,11 @@ re-encoded under another extension or merged into another file keeps its old add
 before the rule for the old host (`media-to-webp.mjs` prints the row). `tests/unit/media-redirects.test.mjs`
 fails when a rule leads to a file that is not under `public/`. The VCA site needs none: it serves
 figures under content-hashed names and reads questions from its bank, never from a stored row.
+
+**A picture shown outside VetMock.** Every file here is sent for this site only, as WebP. A LINE card, another site or a PDF
+uses `/pictures/480/<place>.jpg` or `/pictures/1280/<place>.jpg`, where `<place>` is the path under `public/figures` without
+`.webp` (`atlas/<name>` for a model's still). `api/picture.js` makes it and the edge keeps it. Only a picture that
+`api/_lib/ai/picture-files.js` lists is served, so a new kind of picture is added there.
 
 **Deck figures.** `node scripts/extract-slide-figures.mjs --subject <id> --folder "<folder>" --write`
 needs the decks and poppler. It skips a deck's template (an image drawn four or more times in one deck)
@@ -91,7 +118,14 @@ What a person decided about a figure is four tables in `scripts/lib/slide-figure
 **Histology pictures** have names: `src/data/tissues.js` says what each shows, what to look for, the slide,
 and the heading of the notes it belongs to. The lab photographs are filed under the notes from there
 (`LAB_PHOTOS` in the placements file). Their small pictures are in `public/figures/tissues`, made by
-`npm run regen:tissues` and held by `tests/unit/tissues.test.mjs`.
+`npm run regen:tissues` and held by `tests/unit/tissues.test.mjs`. Three more shelves stand beside them:
+`src/data/microbes.js`, also out of our slides (a larger picture out of a paper stands before a small one), `src/data/lesions.js`, out of published papers, and `src/data/specimens.js`. A lesion's
+file is named by the paper's PMC number and the figure (what the authors' arrows and letters point at stands one to a
+line in `mark`, and the page draws each one beside its words), and the table of papers there gives its makers, DOI and
+licence. Its name, stain, animal and marks are the authors' own caption: a figure without one, or one a paper took
+from somebody else, is not used. `specimens.js` holds real organs photographed at the Museum of Veterinary Anatomy
+FMVZ USP and given to Wikimedia Commons (CC BY-SA 4.0): name, animal and preparation are the museum's label, and a
+photograph whose label and file name disagree is not used. `PHOTOS` in `src/data/atlas-tints.js` joins them to the Atlas.
 
 The tables name files. A fresh extraction numbers a page's figures in the order it keeps them, so a
 page that loses template art or a shape before a figure gives that figure a lower number than it has

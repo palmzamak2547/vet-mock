@@ -29,7 +29,7 @@ import { buildConcepts, snippetNeedles, speciesIn } from './concepts.js';
 import { termForm } from './textindex.js';
 import { subjectName, topicLabel, questionText } from './corpus.js';
 import { guideSubtitle } from './guide.js';
-import { wikiLink, videoLink, questionSetLink, viewLink } from './links.js';
+import { wikiLink, videoLink, questionSetLink, noteLink } from './links.js';
 import { clip, contextText, plainText, snippetAround } from './text.js';
 import { wholeStem } from '../../../src/lib/rich-blocks.js';
 
@@ -287,9 +287,7 @@ export function toSource(item, { needles = [] } = {}) {
     return { ...base, title: d.title, subtitle: d.heading ? plainText(d.heading) : 'สรุปคลิปเลกเชอร์', subject: subjectName(d.subject), url: videoLink(d.videoId, headingSeconds(d.heading)) };
   }
   if (d.kind === 'note') {
-    // Year-2 notes have no address of their own yet; the subject picker is
-    // where NotesView is opened from.
-    return { ...base, title: d.title, subtitle: d.heading, subject: subjectName(d.subject), url: viewLink('subject-select') };
+    return { ...base, title: d.title, subtitle: d.heading, subject: subjectName(d.subject), url: noteLink(d.subject, d.topic, d.heading) };
   }
   if (d.kind === 'question') {
     const tl = topicLabel(d.q.subject, d.q.topic);

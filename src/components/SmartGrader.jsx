@@ -181,7 +181,7 @@ export default function SmartGrader({ q, userAnswer }) {
 
   if (!ans) return null;
   return (
-    <section className="vmx-mark" aria-label="ตรวจคำตอบของคุณ">
+    <section className="vmx-mark-own" aria-label="ตรวจคำตอบของคุณ">
       {coverage && (
         <div>
           <Head title="คำสำคัญในเฉลย" note={`พบ ${coverage.found.length} จาก ${coverage.found.length + coverage.missing.length}`} />

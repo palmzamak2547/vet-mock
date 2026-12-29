@@ -8,6 +8,7 @@ import { Icon } from '../components/Icon.jsx';
 import { TypingHint } from '../components/TypingHint.jsx';
 import { KindBadge } from '../components/bits.jsx';
 import { Explain, Provenance } from '../components/Question.jsx';
+import { StemFigure, WhyFigure } from '../components/QuestionFigure.jsx';
 import { BANK, CARD_BY_ID, DOMAIN_CARDS, openBank, peekBank } from '../lib/bank.js';
 import { searchQuestions } from '../lib/search.js';
 import { navigate, withQuery } from '../router.js';
@@ -45,7 +46,7 @@ function BankItem({ q, query, showAnswers }) {
         {questionPath(q.domain, q.id) ? <Link to={questionPath(q.domain, q.id)} className="bk-no" aria-label={`ข้อ No. ${q.id} หน้าของข้อนี้`}>No. {q.id}</Link> : <span className="bk-no">No. {q.id}</span>}
       </div>
       <p className="bk-stem"><RichText text={q.q} highlight={query} /></p>
-      {q.image && <figure className="q-fig"><img src={q.image} alt={q.imageAlt || 'ภาพประกอบโจทย์'} loading="lazy" decoding="async" /></figure>}
+      <StemFigure q={q} />
       <ol className="bk-opts">
         {q.options.map((o, i) => (
           <li key={i} className={reveal && i === q.answer ? 'right' : ''}>
@@ -57,7 +58,8 @@ function BankItem({ q, query, showAnswers }) {
       </ol>
       {reveal ? (
         <div className="bk-why">
-          {q.explain && <p><Explain text={q.explain} highlight={query} /></p>}
+          {q.explain && <div className="why-text"><Explain text={q.explain} highlight={query} /></div>}
+          <WhyFigure q={q} />
           <Provenance q={q} />
         </div>
       ) : (

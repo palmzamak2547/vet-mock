@@ -52,14 +52,17 @@ test('every workflow is one GitHub can read', () => {
 });
 
 // On 25 Dec 2026 `git fetch` of one checkout stood still without a word until its job ran out of time, twice in one
-// morning, the second time with git's own limit for slow downloads set. Only a limit on the step ends it.
+// morning, the second time with git's own limit for slow downloads set. Only a limit on the step ends it. On 26 Dec both asks
+// of one job stood still: the job ran out of its ten minutes, which GitHub calls cancelled, and main-rerun-once.yml only
+// reruns what failed, so a tested release waited for a person. The second ask has a limit too now, and ends as a failure.
 const checkouts = (yaml) => yaml.split(/^(?= *- )/m).filter((step) => /actions\/checkout@/.test(step.replace(/^ *#.*$/gm, '')))
   .map((step) => step.replace(/^ *#.*\n/gm, '').trimEnd());
 const twice = ([first, again]) => {
   const asks = (step = '') => step.replace(/^ *(id|timeout-minutes|continue-on-error|if): .*\n?/gm, '').trimEnd();
   const minutes = Number(first.match(/^ +timeout-minutes: (\d+)$/m)?.[1]);
   return minutes >= 1 && minutes <= 2 && /^ +id: checkout$/m.test(first) && /^ +continue-on-error: true$/m.test(first)
-    && /^ +if: steps\.checkout\.outcome != 'success'$/m.test(again ?? '') && !/continue-on-error/.test(again) && asks(first) === asks(again);
+    && /^ +if: steps\.checkout\.outcome != 'success'$/m.test(again ?? '') && !/continue-on-error/.test(again) && asks(first) === asks(again)
+    && /^ +timeout-minutes: 3$/m.test(again);
 };
 test('a checkout that stands still is given up and asked for again, in every job that has one', () => {
   const dir = new URL('../../.github/workflows/', import.meta.url);

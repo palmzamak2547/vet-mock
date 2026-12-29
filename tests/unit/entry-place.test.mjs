@@ -15,13 +15,13 @@ function fakePage() {
     removeEventListener(name, fn) { heard.set(name, (heard.get(name) || []).filter((f) => f !== fn)); },
     scrollTo({ top }) { w.scrollY = Math.max(0, Math.min(top, doc.scrollHeight - w.innerHeight)); },
   };
-  const doc = { scrollHeight: 600 };
+  const doc = { scrollHeight: 600, style: {} };
   let sized = null;
   globalThis.window = w;
   globalThis.document = { documentElement: doc, body: {}, addEventListener: w.addEventListener, removeEventListener: w.removeEventListener };
   globalThis.ResizeObserver = class { constructor(fn) { this.fn = fn; } observe() { sized = this.fn; } disconnect() { if (sized === this.fn) sized = null; } };
   return {
-    w, store,
+    w, store, doc,
     grow(height) { doc.scrollHeight = height; sized?.(); },
     fire(name) { for (const fn of heard.get(name) || []) fn(); },
     waiting: () => sized !== null,
@@ -97,6 +97,20 @@ test('a page still short waits for its height, then goes to the place', async (t
   assert.equal(w.scrollY, 1500);
   t.mock.timers.tick(4000);
   assert.equal(waiting(), false, 'later growth is not its business');
+});
+
+test('a page whose files take nine seconds still opens at the place, and the browser holds nothing meanwhile', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { w, doc, grow, waiting } = fakePage();
+  const { returnTo } = await fresh(9);
+  returnTo(1500);
+  assert.equal(doc.style.overflowAnchor, 'none');
+  t.mock.timers.tick(9000);
+  grow(5000);
+  assert.equal(w.scrollY, 1500);
+  t.mock.timers.tick(4000);
+  assert.equal(waiting(), false);
+  assert.equal(doc.style.overflowAnchor, '', "the browser's own holding is back");
 });
 
 test('a page that stays shorter than the place shows its end', async (t) => {

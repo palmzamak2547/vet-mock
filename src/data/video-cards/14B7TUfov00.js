@@ -1158,14 +1158,6 @@ export default {
    }
   },
   {
-   "number": "[41°C])",
-   "t": 5760,
-   "slide": {
-    "doc": "eq-infectious-dz-and-biosecurity-735306",
-    "page": 54
-   }
-  },
-  {
    "number": "Treatment: Quinapyramine dimethylsulfate 5 mg/kg,S.C.",
    "t": 6600,
    "slide": {

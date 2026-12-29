@@ -2,7 +2,9 @@
 // component (squad mascots, seasonal stamps, empty-state art). A missing
 // file must degrade to the static portrait — never a broken-image icon and
 // never the app's stale-module recovery/reload. Mirrors the two-step
-// contract in Mochi.jsx: first failure swaps the source, a second hides.
+// contract in Mochi.jsx: first failure swaps the source, a second hides. A hidden
+// picture keeps its room: taken away, it pulled the words under it up by its height
+// as the student began to read them.
 //
 // The portrait is the companion, so the swap follows the same device
 // preference as every other Mochi surface: with the companion off, or motion
@@ -17,7 +19,7 @@ export function artImgFallback(event) {
   if (!img) return;
   const { companion, mode } = readMotionPreferences();
   if (img.dataset.artFallback || !companion || mode === 'off') {
-    img.style.display = 'none';
+    img.style.visibility = 'hidden';
     return;
   }
   img.dataset.artFallback = '1';

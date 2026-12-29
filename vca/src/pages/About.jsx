@@ -79,7 +79,8 @@ export default function About() {
         <section>
           <h2>ขอบคุณ</h2>
           <p>แนวข้อสอบ VCA ชุดแรกมาจาก “VCA ผ่านชัวร์” และชุด Super สรุป ของ @Fukfangfluffy_channel ที่แจกให้ทุกคนอ่านฟรี เอกสารและข้อสอบเก่าในชั้นเอกสารรวบรวมโดยรุ่นพี่หลายรุ่น (คลัง CUVET85 และรุ่นก่อนหน้า) ข้อสอบแต่ละรอบมาจากผู้เข้าสอบที่ช่วยกันจดหลังสอบ และภาพพิมพ์ประจำหมวดเป็นภาพประจำวิชาของ VetMock</p>
-          <p>เห็นเฉลยที่น่าสงสัยหรือข้อความผิด บอกเราได้ที่ <a href="https://vetmock.com/app/feedback" className="text-link">ส่งความเห็นถึง VetMock <Icon name="arrowUpRight" size={14} /></a> ระบุเลขข้อ (No.) ที่อยู่ใต้คำอธิบายมาด้วย จะตรวจได้เร็วขึ้น อยากช่วยเพิ่มข้อสอบ ดูที่ <a href="https://vetmock.com/app/contribute" className="text-link">ร่วมเพิ่มข้อสอบ <Icon name="arrowUpRight" size={14} /></a></p>
+          <p>เห็นเฉลยที่น่าสงสัยหรือข้อความผิด บอกเราได้ที่ <a href="https://vetmock.com/app/feedback" className="text-link">ส่งความเห็นถึง VetMock <Icon name="arrowUpRight" size={14} /></a> ระบุเลขข้อ (No.) ที่อยู่ใต้คำอธิบายมาด้วย จะตรวจได้เร็วขึ้น</p>
+          <p>อยากช่วยเพิ่มข้อสอบ ดูที่ <a href="https://vetmock.com/app/contribute" className="text-link">ร่วมเพิ่มข้อสอบ <Icon name="arrowUpRight" size={14} /></a></p>
         </section>
 
         <section>

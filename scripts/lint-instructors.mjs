@@ -83,7 +83,7 @@ function collectCurriculum(value, context = {}, result = { lecturers: [], slugs:
 
   const nextContext = {
     year: value.year ?? context.year,
-    subjectId: value.code && value.id ? value.id : context.subjectId,
+    subjectId: (value.code || value.topics) && value.id ? value.id : context.subjectId,
     topicId: value.lecturer && value.id ? value.id : context.topicId,
   };
 

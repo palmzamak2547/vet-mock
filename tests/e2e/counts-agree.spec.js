@@ -179,6 +179,9 @@ async function warmViews(page) {
   // until the next search click timed out at 120 s (CI, 5.146.0, WebKit).
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'ค้นหาอัจฉริยะ' })).toHaveCount(0);
+  // The search box goes back over its own history entry a moment after it is off the screen. The app waits for that before
+  // it changes the page; an entry this file writes itself was gone back over, and the page stayed Home (CI, 5.392.0).
+  await expect.poll(() => page.evaluate(() => Boolean(history.state?.vmxCaseSheet)), { message: 'the search box has left the history' }).toBe(false);
 }
 
 // The search card that never came: every retry in this file over the 16 runs
@@ -197,7 +200,7 @@ test('the warmed palette is the palette itself, even when its chunk is slow', as
   expect(await openFromSearch(page, 'ข้อสอบ com5'), 'the search card prints a count').toBeGreaterThan(0);
 });
 
-// Every bank already in memory (SR's ทุกปี loads them all): offline, another
+// Every bank already in memory (a round of SR's ทุกปี loads them all): offline, another
 // year's course is counted from memory. The first offline fix waited for the
 // network here although nothing needed fetching (review of the 5.144.4 fixes).
 // Trying the load is what makes this pass (a loaded chunk resolves without the
@@ -211,8 +214,10 @@ test('with every bank in memory, a course of another year counts offline', async
     history.pushState({ vmxView: 'sr-session' }, '', '/app/review');
     dispatchEvent(new PopStateEvent('popstate', { state: { vmxView: 'sr-session' } }));
   });
+  await page.getByRole('button', { name: 'เริ่มทบทวน', exact: true }).click();
   await com5;
-  await expect(page.getByText('กำลังโหลดทุกปี…')).toHaveCount(0, { timeout: 30000 });
+  await expect(page.locator('.vmx-flashcard')).toBeVisible({ timeout: 30000 });
+  await page.getByRole('button', { name: 'เปลี่ยนการตั้งค่า', exact: true }).click();
   await page.goBack();
   await expect(page.locator('.vmx-subject-grid')).toBeVisible({ timeout: 20000 });
   await context.setOffline(true);

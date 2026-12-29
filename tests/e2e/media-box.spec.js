@@ -27,8 +27,8 @@ test.use({ reducedMotion: 'reduce' });
 const figureQuestion = QB_Y5_ZOONOSES_2026.find((q) => q.id === 104006);
 const [FIGURE_W, FIGURE_H] = QUESTION_MEDIA_SIZES[figureQuestion.image];
 const SIZES_FILE = /\/media-sizes\.generated[^/]*\.js(\?|$)/;
-// The card caps a question figure at 420 px (Question.jsx).
-const CARD_CAP = 420;
+// The card caps a question figure at 420 px, and lower on a low screen (Question.jsx).
+const cardCap = (page) => page.evaluate(() => Math.min(420, Math.max(300, window.innerHeight - 320)));
 
 /** Holds every request matching `pattern` until release() is called. */
 async function holdBack(page, pattern) {
@@ -77,11 +77,11 @@ const measureCard = (page) => page.evaluate(() => {
   return {
     width: box.offsetWidth, height: box.offsetHeight, frameHeight: frame.offsetHeight,
     loaded: Boolean(el && el.complete && el.naturalWidth > 0),
-    stemTop: top(card.querySelector('h2.vmx-qtext')), optionsTop: top(card.querySelector('.vmx-options')),
+    top: top(frame), stemTop: top(card.querySelector('h2.vmx-qtext')), optionsTop: top(card.querySelector('.vmx-options')),
   };
 });
 
-test('a question figure holds its frame before the image arrives, and the stem below it does not move', async ({ page }) => {
+test('a question figure stands under its question, holds its frame before the image arrives, and the options below it do not move', async ({ page }) => {
   expect(figureQuestion?.imageAlt, 'the seeded question carries a figure and its alt').toBeTruthy();
   await parkSet(page, [figureQuestion, NEXT_QUESTION]);
 
@@ -103,10 +103,13 @@ test('a question figure holds its frame before the image arrives, and the stem b
 
   const before = await measure();
   expect(before.loaded, 'the file is still held back').toBe(false);
-  // Full width, height by the picture's own ratio, never past the card's cap of 420 px.
-  const expected = Math.min(CARD_CAP, before.width * FIGURE_H / FIGURE_W);
+  // Full width, height by the picture's own ratio, never past the card's cap.
+  const expected = Math.min(await cardCap(page), before.width * FIGURE_H / FIGURE_W);
   expect(Math.abs(before.height - expected), `frame ${before.width}x${before.height}, expected height ${expected.toFixed(1)}`).toBeLessThanOrEqual(1);
-  expect(before.stemTop).toBeGreaterThan(before.height);
+  expect(before.stemTop, 'what is asked comes first, then the picture').toBeLessThan(before.top);
+  // From 1024 px on the options stand beside the picture (exam-wide.spec.js).
+  const beside = page.viewportSize().width >= 1024;
+  if (!beside) expect(before.optionsTop).toBeGreaterThan(before.top + before.height);
   // The frame it waits in is the card's own surface, not a white page: in the dark theme a white
   // box stood there, with nothing to say a picture was coming.
   const frame = page.locator('.vmx-question-card .vmx-zoom-frame');
@@ -156,7 +159,7 @@ test('a card drawn before the sizes have arrived takes its frame from the pictur
   await expect.poll(async () => (await measureCard(page)).loaded).toBe(true);
   await fontsSettled(page);
   const before = await measureCard(page);
-  const expected = Math.min(CARD_CAP, before.width * FIGURE_H / FIGURE_W);
+  const expected = Math.min(await cardCap(page), before.width * FIGURE_H / FIGURE_W);
   expect(Math.abs(before.height - expected)).toBeLessThanOrEqual(1);
 
   sizes.release();
@@ -186,9 +189,9 @@ test('a picture that fails to load keeps its frame, says so with its description
   await fontsSettled(page);
   const failed = await measureCard(page);
   // The same box the picture has: full width, the picture's shape, under the card's cap.
-  const expected = Math.min(CARD_CAP, failed.width * FIGURE_H / FIGURE_W);
+  const expected = Math.min(await cardCap(page), failed.width * FIGURE_H / FIGURE_W);
   expect(Math.abs(failed.height - expected), `the note's frame is ${failed.width}x${failed.height}, the picture's is ${expected.toFixed(1)} high`).toBeLessThanOrEqual(1);
-  expect(failed.stemTop).toBeGreaterThan(failed.height);
+  expect(failed.stemTop).toBeLessThan(failed.top);
   await expect(card.getByRole('button', { name: /เปิดภาพขยาย/ })).toHaveCount(0);
   // The retry is a full touch target, and stands where the strip does.
   const retry = card.getByRole('button', { name: 'ลองโหลดอีกครั้ง', exact: true });
@@ -228,13 +231,13 @@ test('the zoom view draws a small picture as large as the screen allows, never s
   await trigger.click();
   const zoom = page.getByRole('dialog', { name: 'ภาพขยาย', exact: true });
   await expect(zoom).toBeVisible();
-  const frame = zoom.locator('.vmx-image-lightbox__frame');
+  const frame = zoom.locator('.vmx-pic-layer');
   await expect(zoom.getByText('กำลังโหลดภาพ', { exact: true })).toBeVisible();
   const waiting = await frame.boundingBox();
   const view = page.viewportSize();
   expect(Math.abs(waiting.width / waiting.height - w / h), 'the frame has the picture\'s shape before the file is in').toBeLessThan(0.02);
   // As large as the screen allows: it touches the sides or the height left under and over it.
-  const room = { width: view.width - 32, height: view.height - 96 };
+  const room = { width: view.width - 32, height: view.height - 84 }; // 16 px around it, and the close button's 68 above
   expect(Math.min(room.width - waiting.width, room.height - waiting.height), `frame ${waiting.width}x${waiting.height} in ${room.width}x${room.height}`).toBeLessThanOrEqual(2);
   expect(waiting.width).toBeLessThanOrEqual(room.width + 1);
   expect(waiting.height).toBeLessThanOrEqual(room.height + 1);
@@ -248,7 +251,7 @@ test('the zoom view draws a small picture as large as the screen allows, never s
   const shown = await picture.boundingBox();
   expect({ width: Math.round(shown.width), height: Math.round(shown.height) }, 'the picture fills the frame it waited in').toEqual({ width: Math.round(waiting.width), height: Math.round(waiting.height) });
   // A tap on the picture does not close the view, and the view no longer says it does.
-  await picture.click();
+  await zoom.getByRole('application').click();
   await expect(zoom).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(zoom).toHaveCount(0);
@@ -270,7 +273,7 @@ test('under the zoomed figure the exam\'s keys do nothing', async ({ page }) => 
   await card.getByRole('button', { name: /เปิดภาพขยาย/ }).click();
   const zoom = page.getByRole('dialog', { name: 'ภาพขยาย', exact: true });
   await expect(zoom.getByRole('button', { name: 'ปิดภาพขยาย', exact: true })).toBeFocused();
-  await zoom.getByRole('img', { name: figureQuestion.imageAlt, exact: true }).click();
+  await zoom.getByRole('application').click();
   for (const key of ['1', '2', 'Space', 'Enter', 'ArrowRight', 'j', 'b']) await page.keyboard.press(key);
   await expect(zoom).toBeVisible();
   await expect(chosen(), 'no answer was chosen behind the picture').toHaveCount(0);
@@ -297,7 +300,7 @@ test('under the tallest figure every option can still be brought clear of the ba
   await page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ }).click();
   const card = page.locator('.vmx-question-card');
   await expect.poll(async () => (await measureCard(page)).loaded).toBe(true);
-  expect((await measureCard(page)).height).toBeLessThanOrEqual(CARD_CAP);
+  expect((await measureCard(page)).height).toBeLessThanOrEqual(await cardCap(page));
   const options = card.locator('.vmx-option');
   expect(await options.count()).toBeGreaterThanOrEqual(4);
   for (const option of await options.all()) {
@@ -465,7 +468,7 @@ for (const screen of [{ width: 375, height: 812 }, { width: 1280, height: 800 }]
     // Space turns the card over, as the button says. Not under the zoomed picture: a dialog takes the keys.
     await front.getByRole('button', { name: /เปิดภาพขยาย/ }).click();
     const zoom = page.getByRole('dialog', { name: 'ภาพขยาย', exact: true });
-    await zoom.getByRole('img', { name: pictureCard.imageAlt, exact: true }).click();
+    await zoom.getByRole('application').click();
     await page.keyboard.press('Space');
     await expect(zoom).toBeVisible();
     await expect(page.locator('.vmx-flashcard .back')).toHaveCount(0);

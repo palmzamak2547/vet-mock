@@ -114,7 +114,7 @@ test('a real exam remains free of mascot feedback even after answering', async (
 
 test('one preference hides companions everywhere while the learning UI remains available', async ({ page }) => {
   await open(page, '/app/mochi');
-  await page.getByText('ตั้งค่า Mochi และการเคลื่อนไหว', { exact: true }).click();
+  await page.getByText('Mochi และการเคลื่อนไหว', { exact: true }).click();
   await page.getByRole('checkbox', { name: 'แสดง Mochi ในหน้าต่าง ๆ ของ VetMock' }).uncheck();
   for (const path of ['/', '/app/study', '/app/progress', '/app/reading']) {
     await open(page, path);

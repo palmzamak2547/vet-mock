@@ -16,14 +16,14 @@
 //   • 'flashcard-created' { source?: string }
 
 import { awardXp, XP_AWARDS } from './xp.js';
-import { SUBJECTS } from '../data/curriculum.js';
+import { SUBJECTS_BY_YEAR } from '../data/curriculum.js';
 import { dayKey, dayKeyBefore } from './study-day.js';
 import { reportFailure } from './report-failure.js';
 
 // Subject-locked quests only make sense for the year that owns the subject —
 // a ปี 3 student handed "ทำ 10 ข้อ COM III" (a year-4/5 subject) gets a daily
 // mission they cannot complete without leaving their own year.
-const SUBJECT_YEAR = new Map(SUBJECTS.map((s) => [s.id, s.year]));
+const SUBJECT_YEAR = new Map(Object.entries(SUBJECTS_BY_YEAR).flatMap(([year, list]) => list.map((s) => [s.id, Number(year)])));
 function templateFitsYear(t, year) {
   if (!t.subject || !Number.isFinite(year)) return true;
   return SUBJECT_YEAR.get(t.subject) === year;

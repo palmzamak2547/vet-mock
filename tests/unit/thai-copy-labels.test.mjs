@@ -27,7 +27,7 @@ test('the wrong-answer banner never says the answer is marked with a tick', () =
   // banner promising a ✓ mark sat directly above an ✗. It also read "ถูกถูก".
   assert.ok(!body.includes('ทำเครื่องหมาย ✓'), 'the banner still points at a ✓ that a False answer does not have');
   assert.ok(!body.includes('ถูกถูก'));
-  assert.ok(body.includes("'✗ ยังไม่ใช่ ดูเฉลยด้านล่าง'"), 'the wrong branch points at the เฉลย row instead');
+  assert.ok(body.includes("keyMarked ? '✗ ยังไม่ใช่' : '✗ ยังไม่ใช่ ดูเฉลยด้านล่าง'"), 'the wrong branch points at the เฉลย row, unless the key stands marked among the options above');
   assert.ok(body.includes("'✓ คุณตอบถูก'"), 'the right branch is pinned by e2e and stays');
 
   // "ด้านล่าง" is only true while every caller hands over a correct answer and
@@ -36,8 +36,11 @@ test('the wrong-answer banner never says the answer is marked with a tick', () =
   const callers = src.split('<InstantFeedback').slice(1).map((s) => s.slice(0, s.indexOf('/>')));
   assert.equal(callers.length, 4, 'MCQ, true/false, fill-in and true/false with a correction are the four callers');
   for (const caller of callers) assert.match(caller, /correctNode=\{/);
+  // Only the options of a multiple-choice question show the key whole; there the row is read aloud and not seen.
+  assert.deepEqual(callers.map((caller) => /\bkeyMarked\b/.test(caller)), [true, false, false, false]);
+  assert.match(body, /<div className=\{keyMarked \? 'vmx-sr-only' : 'a'\}><span className="k">เฉลย<\/span>/);
   // The words carry the choice (11 Nov 2026): no tick or cross in the true/false key.
-  assert.ok(callers[1].includes("correctIsTrue ? 'True' : 'False'"));
+  assert.ok(callers[1].includes("currentQ.answer === true ? 'True' : 'False'"));
 });
 
 // ── Home ────────────────────────────────────────────────────────────────────
@@ -79,7 +82,7 @@ test('the streak-freeze notice says a day was skipped and the run still counts',
 test('the daily-question row calls itself ข้อวันนี้ throughout', () => {
   const home = read('src/views/HomeView.jsx');
   const row = home.slice(home.indexOf('function DailyQRow('));
-  assert.ok(row.includes('ข้อวันนี้, {subj?.name || todaysQ.subject}'), 'the button label is the name');
+  assert.match(row, /<strong>[^<]*(?:\{[^}]*\})?[^<]*ข้อวันนี้<\/strong>/, 'the button label is the name');
   assert.ok(!row.includes('daily streak'), 'the counter beside it was English');
   assert.ok(row.includes('ตอบข้อวันนี้ติดกัน {streak} วัน'));
   // Kept apart from the study-streak card, which counts something else.
@@ -95,12 +98,13 @@ test('the spaced-repetition start and finish screens label their numbers in Thai
   for (const en of ['>Total cards<', '>Total Cards<', '>Mastered<', "'Due tomorrow'", '>Due tomorrow<', '>Cards Reviewed<', 'next: {', 'SR pool', 'choice/lefts']) {
     assert.ok(!s.includes(en), `${en} is still on the review screen`);
   }
-  assert.equal(count(s, '<div className="vmx-stat-lbl">การ์ดทั้งหมด</div>'), 2);
-  assert.equal(count(s, '<div className="vmx-stat-lbl">จำได้แล้ว</div>'), 2);
-  assert.ok(s.includes('<div className="vmx-stat-lbl">ถึงรอบพรุ่งนี้</div>'));
+  assert.equal(count(s, '<div className="vmx-stat-lbl">การ์ดทั้งหมด</div>'), 1);
+  assert.equal(count(s, '<div className="vmx-stat-lbl">จำได้แล้ว</div>'), 1);
+  assert.ok(s.includes("['due', 'ค้างทบทวน', dueReviewedCount], ['new', 'ใหม่', newCount], ['known', 'จำได้แล้ว', stats.mastered]"));
+  assert.ok(!s.includes('Due ทบทวน'), 'half an English label');
   assert.ok(s.includes("{remaining > 0 ? 'ค้างอีก' : 'ถึงรอบพรุ่งนี้'}"));
   assert.ok(s.includes('<div className="vmx-score-label">ทบทวนไปแล้ว</div>'));
-  assert.ok(s.includes('ในรอบทบทวนมี <strong>{eligibleCount}</strong> ข้อ ไม่รวม <strong>{excludedCount}</strong> ข้อ'));
+  assert.ok(s.includes('ในรอบทบทวนมี <strong>{eligibleCount.toLocaleString()}</strong> ข้อ ไม่รวม <strong>{excludedCount.toLocaleString()}</strong> ข้อ'));
   // The date beside a card is the day it came due, which is today or earlier
   // for every card in a round; "รอบถัดไป 3 วันที่แล้ว" would contradict itself.
   // It is the due date of the scheduler that served the card (FSRS or SM-2).
@@ -120,8 +124,8 @@ test('the exclusion note on the review screen names every kind of question it le
   assert.equal(isFlashcardCompatible({ type: 'mcq', q: 'ข้อใดถูกต้อง' }), false);
   const s = read('src/views/SRSessionView.jsx');
   const start = s.indexOf('{excludedCount > 0 && (');
-  const note = s.slice(start, s.indexOf(')}', start));
-  assert.ok(note.includes('ไม่รวม <strong>{excludedCount}</strong> ข้อที่ทบทวนแบบการ์ดไม่ได้'),
+  const note = s.slice(start, s.indexOf(')}\n', start));
+  assert.ok(note.includes('ไม่รวม <strong>{excludedCount.toLocaleString()}</strong> ข้อที่ทบทวนแบบการ์ดไม่ได้'),
     'the count is introduced by what all of its questions share');
   assert.ok(note.includes('ข้อเขียน'), 'written questions are part of the count and must be named');
   assert.ok(note.includes('ข้อจับคู่'));

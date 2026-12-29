@@ -28,6 +28,7 @@ const VIEW_TO_PATH = Object.freeze({
 
   atlas: '/app/atlas',
   tissues: '/app/tissues',
+  words: '/app/words',
   faculty: '/app/faculty',
   'account-settings': '/app/account',
   'connect-apps': '/app/connect',
@@ -178,6 +179,18 @@ export function frontDoorFor(view, { storedYearRaw, seenLanding } = {}) {
   if (hasPickedYear(storedYearRaw)) return null;
   if (!YEAR_SCOPED_VIEWS.has(view)) return null;
   return seenLanding ? 'year-select' : 'landing';
+}
+
+/**
+ * Whether this visit opens on Home or the landing page, whose words are a file of their own. App decides what opens
+ * (`initialView`); this says yes only where nothing can send the visit elsewhere: a plain first look at the bare
+ * address, with a year chosen (Home) or nothing chosen yet (the landing page). Anything else waits for all words.
+ */
+export function opensOnFirstPage(win = window) {
+  try {
+    return win.location.href === `${win.location.origin}/` && /** @type {PerformanceNavigationTiming} */ (win.performance.getEntriesByType('navigation')[0]).type === 'navigate'
+      && (hasPickedYear(win.localStorage.getItem('vmx-selected-year')) || !win.localStorage.getItem('vmx-seen-landing'));
+  } catch { return false; }
 }
 
 /**

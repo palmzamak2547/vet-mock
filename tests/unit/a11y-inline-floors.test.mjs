@@ -17,7 +17,8 @@
 //     disabled: an empty guess is asked for by the box itself (`required`).
 //   - QuestionManagerView's multi-select hint (the only place Shift+click is
 //     explained): #888 on a 4% white wash over the cream page, ~3.1:1 in the
-//     default light theme.
+//     default light theme. Since 5.394.0 it stands in the bar of the picked
+//     questions (OwnQuestionList.jsx, styles-own-questions.css).
 //
 // A browser cannot be driven from here, so these read the JSX and resolve
 // the colour tokens straight out of styles.css, the way lint-accent-tokens
@@ -33,7 +34,7 @@ const CSS = read('../../src/styles.css');
 const REVIEW_CSS = read('../../src/styles-review.css');
 const confirmDialog = read('../../src/components/ConfirmDialog.jsx');
 const smartGrader = read('../../src/components/SmartGrader.jsx');
-const questionManager = read('../../src/views/QuestionManagerView.jsx');
+const OWN_CSS = read('../../src/styles-own-questions.css');
 
 // ── Token resolution ──────────────────────────────────────────────────
 
@@ -142,13 +143,11 @@ test('the guess of a score: a 16px box, and a button that is never a blank or a 
 
 // ── Multi-select hint ─────────────────────────────────────────────────
 
-test('the multi-select hint clears 4.5:1 on the page ground in both themes', () => {
-  const at = questionManager.indexOf('คลิกที่ข้อเพื่อเลือก');
-  assert.notEqual(at, -1, 'the multi-select hint text moved');
-  const jsx = questionManager.slice(questionManager.lastIndexOf('<div', at), at);
-  const color = jsx.match(/\bcolor: '([^']+)'/)?.[1];
-  const background = jsx.match(/\bbackground: '([^']+)'/)?.[1];
-  assert.ok(color && background, 'the hint must set both its colour and its background inline');
+test('the multi-select hint clears 4.5:1 on its bar in both themes', () => {
+  assert.match(read('../../src/components/OwnQuestionList.jsx'), /<small>กด Shift/);
+  const color = OWN_CSS.match(/\.vmx-own-bar-top small \{[^}]*\bcolor: ([^;]+);/)?.[1];
+  const background = OWN_CSS.match(/\.vmx-own-bar \{[^}]*\bbackground: ([^;]+);/)?.[1];
+  assert.ok(color && background, 'the bar and its hint must set their colours');
   for (const [theme, tokens] of Object.entries(THEMES)) {
     const ground = rgb('var(--clr-bg)', tokens);
     const fill = over(rgb(background, tokens), ground);

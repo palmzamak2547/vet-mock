@@ -1,7 +1,7 @@
 // ============================================================
 // StreakHeatmap — GitHub-style year activity grid
 // ============================================================
-// Visualizes daily practice volume over the last 53 weeks. Each cell
+// Visualizes daily practice volume over the last 12 months. Each cell
 // = one day; color intensity = Qs answered. SVG-based, no library.
 // A finger moved over the map (or a mouse) names the day under it: a cell is
 // 12 px, too small to aim at, so the whole map listens and finds the cell.
@@ -17,9 +17,9 @@
 import { useMemo, useState } from 'react';
 
 const CELL = 12;            // px per day cell
-const GAP = 3;              // gap between cells
+const GAP = 2;              // gap between cells: with 3 the year was 37 px wider than its card on an iPad on its side
 const ROWS = 7;             // days per week (Sun=0..Sat=6)
-const WEEKS = 53;
+const WEEKS = 52;
 const PAD_TOP = 18;         // space for month labels
 const PAD_LEFT = 30;        // space for day labels: "Mon" in English needs 28 px
 

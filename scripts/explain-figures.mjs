@@ -1,5 +1,6 @@
 // Draws the figures that stand under an explanation: a table of findings on a dog, a score as a scale, a reflex as
-// three traces. The dogs are drawn from the Atlas skeleton (scripts/atlas-figure.mjs); nothing here shows a patient.
+// three traces; and the drawings of questions (scripts/lib/question-drawings.mjs). The dogs are drawn from the Atlas
+// skeleton (scripts/atlas-figure.mjs); nothing here shows a patient.
 //
 //   node scripts/explain-figures.mjs           every figure
 //   node scripts/explain-figures.mjs q890      one figure
@@ -12,6 +13,7 @@ import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import { ATLAS_CATALOG } from '../src/data/atlas-catalog.js';
 import { openStudio } from './atlas-figure.mjs';
+import { DRAWINGS } from './lib/question-drawings.mjs';
 
 const UMN = '#2f6690', LMN = '#b04a34', BONE = '#d9cfba';
 const font = (weight) => `@font-face{font-family:Sarabun;font-weight:${weight};src:url(data:font/woff2;base64,${readFileSync(`public/fonts/sarabun-${weight}.woff2`).toString('base64')})}`;
@@ -70,7 +72,7 @@ function cushing() {
 ${row('Hypertension', 'BP up', pressure, LMN)}${row('Bradycardia', 'HR down', heart, UMN)}${row('Irregular breathing', 'RR uneven', breath, '#4a6b4a')}`;
 }
 
-const FIGURES = { q821: comaScale, q822: cushing, q890: localization };
+const FIGURES = { q821: comaScale, q822: cushing, q890: localization, ...DRAWINGS };
 
 const asked = process.argv.slice(2);
 for (const name of asked) if (!FIGURES[name]) throw new Error(`No figure "${name}". Figures: ${Object.keys(FIGURES).join(', ')}`);

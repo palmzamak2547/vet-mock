@@ -122,7 +122,7 @@ export default {
   },
   {
    "t": 3840,
-   "title": "ในการศึกษาความชุกของโรคหัวใจในสุนัขที่ออกกำลังกายมีสุนัขทั้งหมด 179 ตัว แบ่งเป็นสุนัขที่อ",
+   "title": "",
    "line": "ความชุกคือจำนวนสัตว์ที่เป็นโรคหารด้วยจำนวนประชากรทั้งหมด เช่น 17/179 เท่ากับ 9.5%",
    "slides": [
     {
@@ -141,7 +141,7 @@ export default {
   },
   {
    "t": 4020,
-   "title": "ฟาร์มแห่งหนึ่งมีการตรวจโรคเต้านมอักเสบในวัวจำนวน 100 ตัวมีการตรวจเป็นระยะ ๆ ได้ผลดังตาราง",
+   "title": "",
    "line": "period prevalence นับเคสป่วยตลอดช่วง ส่วน point prevalence นับเฉพาะ ณ วันนั้น หารด้วยประชากรที่ยังมีชีวิต",
    "slides": [
     {
@@ -160,7 +160,7 @@ export default {
   },
   {
    "t": 4320,
-   "title": "สุนัขทั้งหมด 200 ตัวพบว่าเป็นโรคหัวใจอยู่ก่อนแล้ว 5 ตัว ต่อมาทำการติดตามสุนัขกลุ่มนี้ไปพบ",
+   "title": "",
    "line": "Incidence คือเคสใหม่หารด้วย population at risk โดยตัดสัตว์ที่เป็นโรคอยู่ก่อนออกจากตัวหาร",
    "slides": [
     {
@@ -191,7 +191,7 @@ export default {
   },
   {
    "t": 4740,
-   "title": "มีสุนัขทั้งหมด 50 ตัวตรวจพบว่าเป็นโรคหัวใจในวันที่ 31 ธ.ค. 60 จำนวน 2 ตัว ทางฟาร์มต้องการ",
+   "title": "",
    "line": "Incidence rate คือจำนวนเคสใหม่หารด้วยผลรวม animal-time at risk ตัวอย่างในบรรยายได้ 6.4 ต่อ 1,000 animal-month",
    "slides": [
     {
@@ -286,7 +286,7 @@ export default {
   },
   {
    "t": 7080,
-   "title": "ฟาร์มไก่ 10 โรงเรือน โรงเรือนละ 10,000 ตัว มีโรคระบาดในโรงเรือนหนึ่ง ป่วย 5,000 ตัว ตาย 3",
+   "title": "",
    "line": "คำนวณ case fatality mortality และ morbidity rate โดยเลือกตัวหารเป็นโรงเรือนหรือทั้งฟาร์ม",
    "slides": [
     {
@@ -808,7 +808,7 @@ export default {
    "t": 3435
   },
   {
-   "number": "> = 17/179 = 9.5%",
+   "number": "ความชุกของโรคหัวใจในสุนัขออกกำลังกาย = 3/90 = 3.33%",
    "t": 3840,
    "slide": {
     "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
@@ -816,35 +816,11 @@ export default {
    }
   },
   {
-   "number": "ความชุกของโรคหัวใจในสุนัขออกกําลังกาย   = 3/90 = 3.33%",
+   "number": "ความชุกของโรคหัวในในสุนัขที่ไม่ออกกำลังกาย = 14/89 = 15.7%",
    "t": 3840,
    "slide": {
     "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
     "page": 6
-   }
-  },
-  {
-   "number": "ความชุกของโรคหัวในในสุนัขที่ไม่ออกกําลังกาย = 14/89 = 15.7%",
-   "t": 3840,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 6
-   }
-  },
-  {
-   "number": "= 10/20 = 50%",
-   "t": 3840,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 8
-   }
-  },
-  {
-   "number": "= 7/18 = 38.89%",
-   "t": 3840,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 8
    }
   },
   {
@@ -912,107 +888,11 @@ export default {
    }
   },
   {
-   "number": "= 70%",
-   "t": 8040,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 42
-   }
-  },
-  {
-   "number": "= 30%",
-   "t": 8040,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 42
-   }
-  },
-  {
-   "number": "= 65%",
-   "t": 8220,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 43
-   }
-  },
-  {
-   "number": "= 35%",
-   "t": 8220,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 43
-   }
-  },
-  {
-   "number": "= 90%",
-   "t": 8220,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 44
-   }
-  },
-  {
-   "number": "= 10%",
-   "t": 8220,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 44
-   }
-  },
-  {
-   "number": "= 60%",
-   "t": 8220,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 44
-   }
-  },
-  {
-   "number": "= 40%",
-   "t": 8220,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 44
-   }
-  },
-  {
    "number": "Percentage of female differ = 30%",
    "t": 8220,
    "slide": {
     "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
     "page": 45
-   }
-  },
-  {
-   "number": "= 20%",
-   "t": 8520,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 48
-   }
-  },
-  {
-   "number": "= 80%",
-   "t": 8520,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 48
-   }
-  },
-  {
-   "number": "= 5%",
-   "t": 8520,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 48
-   }
-  },
-  {
-   "number": "= 95%",
-   "t": 8520,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 48
    }
   }
  ]

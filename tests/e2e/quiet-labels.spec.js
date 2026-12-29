@@ -68,12 +68,14 @@ test('the caution shows with the key only, none after it; the source waits, then
   await expect(anyChip).toHaveCount(0);
   await expect(chip).toHaveCount(0);
   await answerWithKey(page, disputed);
-  // With the key: one chip in the verdict panel, below the options, with air above it.
+  // With the key: one chip in the verdict panel, below the options, or beside them on a wide screen.
   await expect(caution).toHaveText(/^\s*ข้อควรระวัง\s*$/);
   await expect(anyChip).toHaveCount(1);
   await expect(page.locator('.vmx-instant-feedback [data-flag-chip]')).toHaveCount(1);
   const options = await page.getByRole('group', { name: 'ตัวเลือกคำตอบ' }).boundingBox();
-  expect((await caution.boundingBox()).y).toBeGreaterThan(options.y + options.height);
+  const said = await caution.boundingBox();
+  if (page.viewportSize().width < 1024) expect(said.y).toBeGreaterThan(options.y + options.height);
+  else expect(said.x + said.width).toBeLessThanOrEqual(options.x);
   await caution.click();
   await expect(page.getByText(disputed.flag.note.slice(0, 30))).toBeVisible();
 

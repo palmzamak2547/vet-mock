@@ -1360,31 +1360,7 @@ export default {
    }
   },
   {
-   "number": "<1 mg/L",
-   "t": 2460,
-   "slide": {
-    "doc": "disease-in-fish-culture-ac13c3",
-    "page": 40
-   }
-  },
-  {
    "number": "< 0.02 mgN/l",
-   "t": 2460,
-   "slide": {
-    "doc": "disease-in-fish-culture-ac13c3",
-    "page": 40
-   }
-  },
-  {
-   "number": "< 2 mg/L",
-   "t": 2460,
-   "slide": {
-    "doc": "disease-in-fish-culture-ac13c3",
-    "page": 40
-   }
-  },
-  {
-   "number": "50-150 mg/L",
    "t": 2460,
    "slide": {
     "doc": "disease-in-fish-culture-ac13c3",
@@ -1405,22 +1381,6 @@ export default {
    "slide": {
     "doc": "disease-in-fish-culture-ac13c3",
     "page": 72
-   }
-  },
-  {
-   "number": "≥ 1 week",
-   "t": 5100,
-   "slide": {
-    "doc": "disease-in-fish-culture-ac13c3",
-    "page": 72
-   }
-  },
-  {
-   "number": "60-70 g/L",
-   "t": 5280,
-   "slide": {
-    "doc": "disease-in-fish-culture-ac13c3",
-    "page": 74
    }
   },
   {
@@ -1493,14 +1453,6 @@ export default {
    "slide": {
     "doc": "disease-in-fish-culture-ac13c3",
     "page": 166
-   }
-  },
-  {
-   "number": "“21 days”",
-   "t": 10080,
-   "slide": {
-    "doc": "disease-in-fish-culture-ac13c3",
-    "page": 167
    }
   },
   {

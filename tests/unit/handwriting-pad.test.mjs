@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPointerPolicy, strokeWidth, padHeight, inkBounds, fitScale } from '../../src/lib/handwriting-pad.js';
+import { createPointerPolicy, strokeWidth, padHeight, inkBounds, fitScale, drawPiece, drawEnd } from '../../src/lib/handwriting-pad.js';
 
 test('a finger draws until a pen has touched the pad; clearing lets fingers back', () => {
   const policy = createPointerPolicy();
@@ -23,6 +23,20 @@ test('stroke width follows pen pressure and stays steady for fingers and mice', 
   assert.ok(Math.abs(strokeWidth('pen', 0.1) - 1.86) < 1e-9);
   assert.ok(Math.abs(strokeWidth('pen', 1) - 4.2) < 1e-9);
   assert.ok(Math.abs(strokeWidth('pen', 1.7) - 4.2) < 1e-9, 'pressure above 1 is clamped');
+});
+
+test('ink from a large screen keeps a width one can read on small paper, and bold ink stays as it was', () => {
+  const widths = (least, w) => {
+    const seen = [];
+    const ctx = new Proxy({}, { get: () => () => {}, set: (_, key, value) => { if (key === 'lineWidth') seen.push(value); return true; } });
+    const pts = [[0, 0, w], [10, 4, w], [20, 0, w]];
+    for (let n = 2; n <= pts.length; n += 1) drawPiece(ctx, pts, n, least);
+    drawEnd(ctx, pts, least);
+    return seen;
+  };
+  assert.deepEqual(widths(1.5, 0.9), [1.5, 1.5, 1.5]);
+  assert.deepEqual(widths(1.5, 3), [3, 3, 3]);
+  assert.deepEqual(widths(undefined, 0.9), [0.9, 0.9, 0.9]);
 });
 
 test('the pad is taller on a tablet than on a phone', () => {

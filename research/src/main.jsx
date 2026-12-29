@@ -7,6 +7,7 @@ import './styles/base.css';
 import { App } from './App.jsx';
 import { readPrefs } from './lib/store/prefs.js';
 import { CHOSEN_ATTR, keepVisit, takeCrossing, visitPrefs } from '../../src/lib/family/family.js';
+import { lightOnPaper } from '../../src/lib/family/paper.js';
 import { registerWhenInStudio } from './lib/runtime/sw-register.js';
 
 function applyTheme() {
@@ -29,6 +30,7 @@ keepVisit(takeCrossing());
 
 applyTheme();
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
+lightOnPaper();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

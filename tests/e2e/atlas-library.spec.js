@@ -118,6 +118,14 @@ test('export produces an actual PNG with a source-caption area', async ({ page }
   expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
   expect(bytes.readUInt32BE(16)).toBeGreaterThanOrEqual(960);
   expect(bytes.length).toBeGreaterThan(20000);
+  // What it did is said where the panel it was asked from does not lie, and the tools stay in reach.
+  const said = page.locator('.vmx-atlas-notice');
+  await expect(said).toContainText('แล้ว');
+  const boxes = await page.evaluate(() => ['.vmx-atlas-notice', '.vmx-atlas-tools', '.vmx-atlas-tools details[open] > div']
+    .map((s) => document.querySelector(s)?.getBoundingClientRect()).filter(Boolean).map((r) => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom })));
+  const [note, ...others] = boxes;
+  for (const o of others) expect(note.left < o.right && note.right > o.left && note.top < o.bottom && note.bottom > o.top, JSON.stringify(boxes)).toBe(false);
+  await expect(page.locator('.vmx-atlas-tools summary[aria-label="การมองเห็น"]')).toBeFocused();
 });
 
 test('an idle atlas stops WebGL drawing and static view releases its canvas', async ({ page }) => {

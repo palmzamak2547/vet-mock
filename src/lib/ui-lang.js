@@ -1,4 +1,5 @@
 // @ts-check
+/// <reference path="../data/ui-en.halves.d.ts" />
 // The site's language, read before anything is drawn. The translator (ui-translate.js) and its
 // dictionary are fetched only when English is on screen or chosen, so a Thai visit downloads neither.
 import { useSyncExternalStore } from 'react';
@@ -47,9 +48,10 @@ function watchShownLang(/** @type {() => void} */ onChange) {
   return () => watch.disconnect();
 }
 
-/** The translator, and beside it, not after it, the dictionary, which is the larger file. */
-function fetchTranslator(/** @type {boolean} */ withDictionary) {
-  if (withDictionary) import('../data/ui-en.js').catch(() => {});
+/** The translator, and beside it, not after it, the words it reads with: those of the first pages, or all of them. */
+function fetchTranslator(/** @type {'none' | 'first' | 'all'} */ words) {
+  if (words !== 'none') import('../data/ui-en.js?first').catch(() => {});
+  if (words === 'all') import('../data/ui-en.js?rest').catch(() => {});
   // A chunk that failed (offline on a first visit) stays failed for the page's life in Chromium:
   // the next try fetches it under a fresh query (chunk-error.js), so English loads once online.
   translator ??= /** @type {Promise<typeof import('./ui-translate.js')>} */ (importFresh(() => import('./ui-translate.js')));
@@ -61,14 +63,16 @@ function fetchTranslator(/** @type {boolean} */ withDictionary) {
  * @returns {Promise<boolean>} false when it could not be fetched
  */
 export function prepareEnglish() {
-  return fetchTranslator(true).then((m) => m.prepareEnglish(), () => { translator = null; return false; });
+  return fetchTranslator('all').then((m) => m.prepareEnglish(), () => { translator = null; return false; });
 }
 
 /**
  * Shows the interface in this language and resolves to the one on screen: 'en' unless the translator
  * or its dictionary could not be fetched (offline on a first visit), when the page stays Thai. Every
  * call after the first English one goes through the translator, which settles the order of calls.
- * @param {string} lang @param {{ animate?: boolean }} [options]
+ * With `first`, for a visit that opens on Home or the landing page, it waits only for the words of those two;
+ * the next call, which App makes once it stands, brings the rest.
+ * @param {string} lang @param {{ animate?: boolean, first?: boolean }} [options]
  * @returns {Promise<'th' | 'en'>}
  */
 export function showInterfaceIn(lang, options) {
@@ -76,7 +80,7 @@ export function showInterfaceIn(lang, options) {
     document.documentElement.lang = 'th';
     return Promise.resolve('th');
   }
-  return fetchTranslator(lang === 'en').then((m) => { loaded = m; return m.showInterfaceIn(lang, options); }, () => {
+  return fetchTranslator(lang !== 'en' ? 'none' : options?.first ? 'first' : 'all').then((m) => { loaded = m; return m.showInterfaceIn(lang, options); }, () => {
     translator = null;
     document.documentElement.lang = 'th';
     return /** @type {'th'} */ ('th');

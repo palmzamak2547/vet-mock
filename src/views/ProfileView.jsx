@@ -27,7 +27,7 @@
 import { shownName, nameWords } from '../lib/public-display.js';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import BackBar from '../components/BackBar.jsx';
-import ThemePicker from '../components/ThemePicker.jsx';
+import { OPEN_APPEARANCE } from '../lib/header-events.js';
 import PWAInstallChip from '../components/PWAInstallChip.jsx';
 import NavIcon from '../components/NavIcon.jsx';
 import IdentityEditor from '../components/IdentityEditor.jsx';
@@ -100,12 +100,6 @@ export default function ProfileView({
   srCards,
   onVoiceSettings,
   theme = 'light',
-  themePref,
-  setTheme = () => {},
-  palette = 'default',
-  setPalette = () => {},
-  uiLang = 'th',
-  setUiLang,
   hasSupabase = true,
   selectedYear = null,
   onIdentitySaved = null,
@@ -345,14 +339,8 @@ export default function ProfileView({
           <section className="vmx-dash-card vmx-profile-card" aria-labelledby="hub-settings">
             <h2 id="hub-settings">การตั้งค่า</h2>
             <Row icon="speaker" label="เสียงอ่าน" onClick={onVoiceSettings} />
-            {/* Theme + motion: ThemePicker is the app's one owner of both, and it
-                lives in the header as a popover. Mounting the same component here
-                keeps them from drifting instead of growing a second copy. */}
-            <div className="vmx-profile-theme">
-              <NavIcon name="sun" size={20} />
-              <span>ธีมและสี</span>
-              <ThemePicker theme={theme} themePref={themePref} setTheme={setTheme} palette={palette} setPalette={setPalette} uiLang={uiLang} setUiLang={setUiLang} />
-            </div>
+            {/* The header's own panel, asked for from here: under a row it opened below the edge of the screen. */}
+            <Row icon="sun" label="ธีมและสี" onClick={() => window.dispatchEvent(new Event(OPEN_APPEARANCE))} />
             <Row icon="link" label="เชื่อมแอป" note="ปฏิทิน Anki LINE" apps={['google-calendar', 'anki', 'line']} onClick={() => setView('connect-apps')} />
             {user && (
               <Row icon="settings" label="บัญชีและข้อมูล" note="เข้าสู่ระบบ ดาวน์โหลดข้อมูล ออกจากระบบ" onClick={() => setView('account-settings')} />

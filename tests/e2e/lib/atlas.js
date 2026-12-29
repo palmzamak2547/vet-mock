@@ -20,7 +20,7 @@ export async function openParts(page) {
 /** One system of the list. */
 export async function openGroup(page, label) {
   await openParts(page);
-  await unfold(page.getByRole('region', { name: `หมวด ${label}`, exact: true }).locator('[aria-controls]'));
+  await unfold(page.getByRole('region', { name: `หมวด ${label}`, exact: true }).locator('[aria-controls]').first()); // the regions inside it have keys of their own
 }
 
 /** Colours, the opened surface, the file's quality, the still picture and the export. */

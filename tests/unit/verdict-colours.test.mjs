@@ -202,8 +202,8 @@ test('the JSX check catches a verdict colour that forgets (mutations)', () => {
   ]) assert.ok(jsxLeaks(bad, 'Mutant.jsx').length > 0, bad);
 });
 
-test('only the two theme blocks and the wiki print block declare verdict tokens', () => {
-  const allowed = [':root, [data-theme="light"]', '[data-theme="dark"]', "[data-theme='dark'] .vw"];
+test('only the two theme blocks declare verdict tokens', () => {
+  const allowed = [':root, [data-theme="light"]', '[data-theme="dark"]'];
   const found = [];
   for (const f of STYLES) {
     for (const { sel, body } of rulesOf(readFileSync(f, 'utf8'))) {
@@ -254,13 +254,6 @@ test('no rule reads a verdict token and an accent token together', () => {
   assert.deepEqual(mixed, []);
 });
 
-test('VetWiki printed from the dark theme prints verdict text in its light values', () => {
-  const wiki = readFileSync(join(SRC, 'styles-wiki.css'), 'utf8');
-  const at = wiki.indexOf("[data-theme='dark'] .vw {");
-  assert.ok(at > 0);
-  const body = wiki.slice(at, wiki.indexOf('}', at));
-  for (const [k, v] of [['--clr-right-text', LIGHT['--clr-right-text']], ['--clr-part-text', LIGHT['--clr-part-text']], ['--clr-sage-text', LIGHT['--clr-sage-text']]]) {
-    assert.match(body, new RegExp(`${k}:\\s*${v}`), k);
-    assert.ok(contrast(v, '#ffffff') >= 4.5, `${k} on paper`);
-  }
+test('verdict text is readable on white paper in the light values, the ones every page is printed in (lib/family/paper.js)', () => {
+  for (const k of ['--clr-right-text', '--clr-part-text', '--clr-sage-text']) assert.ok(contrast(LIGHT[k], '#ffffff') >= 4.5, `${k} on paper`);
 });

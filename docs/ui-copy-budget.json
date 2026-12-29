@@ -3,10 +3,8 @@
   "allow": [],
   "englishLeaks": {
     "src/components/QComments.jsx": 1,
-    "src/views/AboutView.jsx": 5,
     "src/views/AccountSettingsView.jsx": 2,
     "src/views/GroupsView.jsx": 1,
-    "src/views/RaceView.jsx": 3,
     "src/views/TopicSelectView.jsx": 6
   },
   "spellingDrift": {
@@ -14,7 +12,6 @@
     "src/components/ExternalDocsSection.jsx": 1,
     "src/components/Question.jsx": 1,
     "src/components/SmartGrader.jsx": 1,
-    "src/views/AboutView.jsx": 2,
     "src/views/ConfigView.jsx": 1,
     "src/views/QuestionManagerView.jsx": 2,
     "src/views/ReviewView.jsx": 1,

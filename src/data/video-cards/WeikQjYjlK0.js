@@ -579,14 +579,6 @@ export default {
    "t": 2880
   },
   {
-   "number": "67L/min",
-   "t": 1980,
-   "slide": {
-    "doc": "eq-respi-57f2ab",
-    "page": 10
-   }
-  },
-  {
    "number": "(5L/time)",
    "t": 1980,
    "slide": {
@@ -600,30 +592,6 @@ export default {
    "slide": {
     "doc": "eq-respi-57f2ab",
     "page": 11
-   }
-  },
-  {
-   "number": "21.6 km/hr (15-18L/0.25 sec in 1.5m)",
-   "t": 2520,
-   "slide": {
-    "doc": "eq-respi-57f2ab",
-    "page": 11
-   }
-  },
-  {
-   "number": "1,800 L/ min",
-   "t": 2520,
-   "slide": {
-    "doc": "eq-respi-57f2ab",
-    "page": 11
-   }
-  },
-  {
-   "number": "6,300 ml/min",
-   "t": 2520,
-   "slide": {
-    "doc": "eq-respi-57f2ab",
-    "page": 12
    }
   },
   {
@@ -643,7 +611,7 @@ export default {
    }
   },
   {
-   "number": "Most commonly seen in horse older than 6 years.",
+   "number": "Most commonly seen in horse older than 6 years.",
    "t": 3060,
    "slide": {
     "doc": "eq-respi-57f2ab",
@@ -651,7 +619,7 @@ export default {
    }
   },
   {
-   "number": "Transendoscopic injection of 4% formaldehyde solution 2-4 time q 2-4 weeks",
+   "number": "Transendoscopic injection of 4% formaldehyde solution 2-4 time q 2-4 weeks",
    "t": 3060,
    "slide": {
     "doc": "eq-respi-57f2ab",
@@ -659,7 +627,7 @@ export default {
    }
   },
   {
-   "number": "Follow up endoscope 6-12 months",
+   "number": "Follow up endoscope 6-12 months",
    "t": 3060,
    "slide": {
     "doc": "eq-respi-57f2ab",

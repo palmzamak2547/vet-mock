@@ -10,7 +10,7 @@ const KIND = { guideline: 'sheet', textbook: 'book' };
 export default function SourceMark({ mark, kind }) {
   const icon = KIND[kind];
   return (
-    <span className={`vmx-mark is-${icon || 'page'}${mark ? '' : ' is-plain'}`} lang={/[ก-๙]/.test(mark || '') ? 'th' : 'en'} aria-hidden="true">
+    <span className={`vmx-srcmark is-${icon || 'page'}${mark ? '' : ' is-plain'}`} lang={/[ก-๙]/.test(mark || '') ? 'th' : 'en'} aria-hidden="true">
       {mark || <NavIcon name={icon || 'files'} size={16} />}
     </span>
   );

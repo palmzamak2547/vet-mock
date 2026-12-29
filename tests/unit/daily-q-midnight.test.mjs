@@ -95,7 +95,7 @@ function makeRow(bank) {
     QB: bank, isQBYearLoaded: () => true, isQuestionDeliverable: () => true,
     pickTodaysQ, readTodaysQStatus, dailyQStreak, todayKey,
     fetchTodaysClassPulse: () => Promise.resolve(null),
-    SUBJECTS, NavIcon: 'NavIcon', TodaysQModal: 'TodaysQModal', createPortal: (children) => children,
+    SUBJECTS, NavIcon: 'NavIcon', Way: 'Way', TodaysQModal: 'TodaysQModal', createPortal: (children) => children,
   };
   return new Function(...Object.keys(scope), `${rowCode}\nreturn DailyQRow;`)(...Object.values(scope));
 }
@@ -120,7 +120,7 @@ const days = distinctDays();
 // ── Reading the screen ──────────────────────────────────────────────────────
 const subjectName = (q) => SUBJECTS.find((s) => s.id === q.subject)?.name || q.subject;
 const chip = (inst) => findAll(inst.tree, (n) => n.type === 'button' && textOf(n).startsWith('ข้อวันนี้'))[0];
-const chipShows = (inst, q) => textOf(chip(inst)).endsWith(` ${subjectName(q)}`);
+const chipShows = (inst, q) => textOf(chip(inst)).endsWith(subjectName(q));
 const chipDone = (inst) => findAll(chip(inst), (n) => n.props?.name === 'check' || n.type === 'svg').length > 0;
 const modalProps = (inst) => findAll(inst.tree, (n) => n.type === 'TodaysQModal')[0]?.props;
 const answerFirstOption = (modal) => findAll(modal.tree, (n) => n.type === 'button' && n.props.className === 'vmx-option')[0].props.onClick();

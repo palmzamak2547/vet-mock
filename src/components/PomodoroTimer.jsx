@@ -36,6 +36,14 @@ import {
 const FOCUS_PER_CYCLE = 4; // every 4th focus → long break
 const RECENT_EXPIRY_MS = 60_000;
 
+// What moves inside the ring while a round runs, each chosen by its picture.
+const MOODS = [
+  { id: 'rain', label: 'ฝนเบา ๆ', art: <><path d="M7 14.5a3.8 3.8 0 0 1 .4-7.6 5 5 0 0 1 9.4 1.3 3.2 3.2 0 0 1 .2 6.3Z" /><path d="m8.5 17.5-.8 2.5m4.7-2.5-.8 2.5m4.7-2.5-.8 2.5" /></> },
+  { id: 'glow', label: 'สวนหิ่งห้อย', art: <><path d="M4 20c1-5 3-8 6-10m-3.4 4.6c-2-.4-3-1.7-3.1-3.6 2 0 3.4 1 3.9 2.7M20 20c-.5-3-1.5-5-3.2-6.6" /><circle cx="13.5" cy="6" r="1.7" /><circle cx="18.5" cy="9" r="1.2" /><circle cx="13" cy="15.5" r="1.2" /></> },
+  { id: 'garden', label: 'สวนดาว', art: <path d="m9.5 4.5 1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Zm8 8 .9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9Z" /> },
+  { id: 'none', label: 'ไม่ใช้', art: <><circle cx="12" cy="12" r="7.5" /><path d="m6.8 6.8 10.4 10.4" /></> },
+];
+
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
@@ -412,7 +420,7 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
       `}</style>
 
       {/* Ring + chick */}
-      <div className="vmx-focus-scene" style={{ position: 'relative', width: RING_SIZE, height: RING_SIZE, maxWidth: '90vw', maxHeight: '90vw' }}>
+      <div className="vmx-focus-scene" data-mood={ambience}>
         <FocusBackdrop preset={ambience} paused={!isTimerActive || paused} />
         <svg
           viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
@@ -467,8 +475,8 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
               only applies to the failed/idle fallback path. */}
           <div
             style={{
-              width: 'clamp(84px, 24vw, 118px)',
-              height: 'clamp(84px, 24vw, 118px)',
+              width: '46%',
+              height: '46%',
               filter: state === 'failed' ? 'grayscale(60%)' : 'none',
               display: 'flex',
               alignItems: 'center',
@@ -509,7 +517,6 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
           </div>
           <div className="vmx-pomo-clock"
             style={{
-              fontSize: 'clamp(28px, 8vw, 36px)',
               fontWeight: 800,
               color: state === 'failed' ? 'var(--clr-rose-text)' : 'var(--clr-ink)',
               fontVariantNumeric: 'tabular-nums',
@@ -527,6 +534,28 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
         </div>
       </div>
 
+      <div ref={controlsRef} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+        {state === 'idle' && (
+          <MotionButton type="button" className="vmx-btn vmx-btn-primary" onClick={() => keepFocus(startFocus)} aria-label="เริ่มโฟกัส">
+            เริ่ม
+          </MotionButton>
+        )}
+        {isTimerActive && !paused && (
+          <button type="button" className="vmx-btn vmx-btn-ghost" onClick={() => keepFocus(pause)} aria-label="หยุดชั่วคราว">
+            หยุดชั่วคราว
+          </button>
+        )}
+        {paused && (
+          <button type="button" className="vmx-btn vmx-btn-primary" onClick={() => keepFocus(resume)} aria-label="ทำต่อ">
+            ทำต่อ
+          </button>
+        )}
+        {(isTimerActive || state === 'failed') && (
+          <button type="button" className="vmx-btn vmx-btn-ghost" onClick={confirmReset} aria-label="เริ่มใหม่">
+            เริ่มใหม่
+          </button>
+        )}
+      </div>
       {/* Status text */}
       <div
         style={{
@@ -564,32 +593,15 @@ export default function PomodoroTimer({ config, avatar, buddyName, onSessionComp
         </div>
       )}
 
-      {/* Actions */}
-      <label className="vmx-focus-scene-picker">บรรยากาศ <select aria-label="บรรยากาศโฟกัส" value={ambience} onChange={event => setAmbience(event.target.value)}>
-        <option value="rain">ฝนเบา ๆ</option><option value="glow">สวนหิ่งห้อย</option><option value="garden">สวนดาว</option><option value="none">ปิดบรรยากาศ</option>
-      </select></label>
-      <div ref={controlsRef} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-        {state === 'idle' && (
-          <MotionButton type="button" className="vmx-btn vmx-btn-primary" onClick={() => keepFocus(startFocus)} aria-label="เริ่มโฟกัส">
-            เริ่ม
-          </MotionButton>
-        )}
-        {isTimerActive && !paused && (
-          <button type="button" className="vmx-btn vmx-btn-ghost" onClick={() => keepFocus(pause)} aria-label="หยุดชั่วคราว">
-            หยุดชั่วคราว
-          </button>
-        )}
-        {paused && (
-          <button type="button" className="vmx-btn vmx-btn-primary" onClick={() => keepFocus(resume)} aria-label="ทำต่อ">
-            ทำต่อ
-          </button>
-        )}
-        {(isTimerActive || state === 'failed') && (
-          <button type="button" className="vmx-btn vmx-btn-ghost" onClick={confirmReset} aria-label="เริ่มใหม่">
-            เริ่มใหม่
-          </button>
-        )}
-      </div>
+      <fieldset className="vmx-focus-moods" aria-label="บรรยากาศโฟกัส">
+        {MOODS.map(({ id, label, art }) => (
+          <label key={id} className={ambience === id ? 'is-on' : undefined}>
+            <input type="radio" name="vmx-focus-mood" value={id} checked={ambience === id} onChange={() => setAmbience(id)} />
+            <svg viewBox="0 0 24 24" aria-hidden="true">{art}</svg>
+            <span>{label}</span>
+          </label>
+        ))}
+      </fieldset>
       {(state === 'shortBreak' || state === 'longBreak') && <StudyBreak paused={paused} />}
     </div>
   );

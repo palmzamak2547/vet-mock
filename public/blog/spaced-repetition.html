@@ -3,15 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Spaced Repetition (SM-2) สำหรับนิสิตแพทย์/สัตวแพทย์ — จำน้อยลง แต่นาน | VetMock</title>
-<meta name="description" content="SM-2 algorithm คืออะไร, ทำไม Anki + Quizlet ถึงดัง, วิธีใช้ spaced repetition กับข้อสอบสัตวแพทย์ + summary คลิปอาจารย์" />
+<title data-en="Review before you forget: spaced repetition for vet students | VetMock">ทบทวนก่อนลืม: spaced repetition กับข้อสอบสัตวแพทย์ | VetMock</title>
+<script src="/blog/look.js"></script>
+<meta name="description" content="เว้นวันทบทวนให้ห่างขึ้นทีละรอบ เห็นตารางจริง 60 วันของข้อเดียว และวิธีเรียน 10 แบบเรียงตามหลักฐาน" />
 <link rel="canonical" href="https://vetmock.com/blog/spaced-repetition.html" />
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
-<meta name="keywords" content="spaced repetition, SM-2, Anki, Quizlet, ทบทวน, ติวสอบ, นักเรียนแพทย์, นิสิตสัตวแพทย์, active recall, flashcard" />
-<meta name="author" content="Palm (Vet 86)" />
 <meta property="og:type" content="article" />
-<meta property="og:title" content="Spaced Repetition (SM-2) สำหรับนิสิตแพทย์/สัตวแพทย์ — จำน้อยลง แต่นาน" />
-<meta property="og:description" content="SM-2 algorithm คืออะไร, วิธีใช้กับข้อสอบสัตวแพทย์ + summary คลิปอาจารย์" />
+<meta property="og:title" content="ทบทวนก่อนลืม: spaced repetition กับข้อสอบสัตวแพทย์" />
+<meta property="og:description" content="เว้นวันทบทวนให้ห่างขึ้นทีละรอบ เห็นตารางจริง 60 วันของข้อเดียว และวิธีเรียน 10 แบบเรียงตามหลักฐาน" />
 <meta property="og:image" content="https://vetmock.com/og/blog.png?v=20261013" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -23,250 +22,135 @@
 <meta property="og:url" content="https://vetmock.com/blog/spaced-repetition.html" />
 <meta property="og:locale" content="th_TH" />
 <meta property="article:published_time" content="2026-04-28" />
+<meta property="article:modified_time" content="2026-12-28" />
 <meta property="article:author" content="Palm (Vet 86)" />
+<meta name="author" content="Palm (Vet 86)" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" />
+<link rel="preload" href="/fonts/sarabun-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/sarabun-700.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/blog/blog.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,800;1,500&text=VetMock&display=swap" media="print" onload="this.media='all'" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "Spaced Repetition (SM-2) สำหรับนิสิตแพทย์/สัตวแพทย์ — จำน้อยลง แต่นาน",
-  "description": "SM-2 algorithm คืออะไร, ทำไม Anki ถึงดัง, วิธีใช้กับข้อสอบสัตวแพทย์",
-  "image": "https://vetmock.com/icon-512.png",
+  "headline": "ทบทวนก่อนลืม: spaced repetition กับข้อสอบสัตวแพทย์",
+  "description": "เว้นวันทบทวนให้ห่างขึ้นทีละรอบ เห็นตารางจริง 60 วันของข้อเดียว และวิธีเรียน 10 แบบเรียงตามหลักฐาน",
+  "image": "https://vetmock.com/og/blog.png?v=20261013",
   "datePublished": "2026-04-28",
-  "author": { "@type": "Person", "name": "Palm (Vet 86)" },
-  "publisher": { "@type": "Organization", "name": "VetMock", "logo": { "@type": "ImageObject", "url": "https://vetmock.com/icon-512.png" } },
-  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://vetmock.com/blog/spaced-repetition.html" },
-  "inLanguage": "th"
+  "dateModified": "2026-12-28",
+  "author": {
+    "@type": "Person",
+    "name": "Palm (Vet 86)"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "VetMock",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://vetmock.com/icon-512.png"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://vetmock.com/blog/spaced-repetition.html"
+  },
+  "inLanguage": [
+    "th",
+    "en"
+  ]
 }
 </script>
-<style>
-  :root {
-    --bg: #f6efe4; --surface: #fdf8ef; --surface-2: #f0e6d2;
-    --ink: #2b2419; --ink-soft: #5c4f3d;
-    --sage: #4a6b4a; --rose: #c26d6d; --gold: #b88940;
-    --border: #d8c9a8;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #1a1612; --surface: #2b2419; --surface-2: #3a3126;
-            --ink: #f0e6d2; --ink-soft: #b8a890;
-            --sage: #7ba87b; --rose: #d89090; --gold: #d4a556;
-            --border: #4a3f30; }
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans Thai', system-ui, sans-serif; font-size: 16px; line-height: 1.7; }
-  .wrap { max-width: 680px; margin: 0 auto; padding: 32px 20px 64px; }
-  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 48px; }
-  .logo { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 800; color: var(--ink); text-decoration: none; }
-  .logo span { color: var(--rose); }
-  .back-blog { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-soft); text-decoration: none; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; transition: all 0.15s; }
-  .back-blog:hover { border-color: var(--ink); color: var(--ink); }
-  .post-meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
-  h1 { font-family: 'Fraunces', serif; font-size: 38px; font-weight: 800; line-height: 1.15; margin: 0 0 16px; color: var(--ink); }
-  .lede { font-size: 18px; color: var(--ink-soft); margin: 0 0 40px; line-height: 1.6; }
-  h2 { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 600; margin: 40px 0 16px; color: var(--ink); }
-  h3 { font-size: 18px; font-weight: 600; margin: 24px 0 8px; color: var(--ink); }
-  p { margin: 0 0 16px; }
-  ul, ol { padding-left: 22px; margin: 0 0 16px; }
-  li { margin-bottom: 6px; }
-  strong { color: var(--ink); font-weight: 600; }
-  a { color: var(--rose); }
-  blockquote { border-left: 3px solid var(--gold); margin: 24px 0; padding: 8px 16px; color: var(--ink-soft); background: var(--surface); border-radius: 0 8px 8px 0; }
-  code { background: var(--surface-2); padding: 2px 6px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
-  pre { background: var(--surface); padding: 16px; border-radius: 8px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.5; border: 1px solid var(--border); }
-  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
-  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
-  th { background: var(--surface); font-weight: 600; }
-  .cta { display: inline-block; padding: 12px 24px; background: var(--ink); color: var(--bg); text-decoration: none; border-radius: 999px; font-weight: 600; font-size: 14px; margin-top: 16px; transition: opacity 0.15s; }
-  .cta:hover { opacity: 0.9; }
-  .callout { background: var(--surface); border-left: 3px solid var(--sage); padding: 16px 20px; border-radius: 0 12px 12px 0; margin: 24px 0; }
-  .callout strong { color: var(--sage); }
-  footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 13px; color: var(--ink-soft); text-align: center; }
-  footer a { color: var(--rose); text-decoration: none; }
-  .read-next { background: var(--surface); border: 1px solid var(--border); padding: 20px; border-radius: 12px; margin-top: 48px; }
-  .read-next h3 { margin: 0 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); font-weight: 500; }
-  .read-next a { display: block; margin-bottom: 10px; text-decoration: none; color: var(--ink); font-weight: 500; }
-  .read-next a:hover { color: var(--rose); }
-  @media (max-width: 600px) { h1 { font-size: 28px; } .wrap { padding: 24px 16px 48px; } table { font-size: 13px; } }
-</style>
-  <style>.post-art{display:block;width:100%;max-width:720px;height:auto;margin:0 auto 22px;border-radius:10px}</style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <a href="/" class="logo">Vet<span>Mock</span></a>
-    <a href="/blog/" class="back-blog">← บทความทั้งหมด</a>
+<a class="skip" href="#text"><span lang="th">ข้ามไปเนื้อหา</span><span lang="en">Skip to the text</span></a>
+<header class="bar">
+  <a class="brand" href="/" aria-label="VetMock"><img src="/favicon.svg" alt="" width="28" height="28" /><span>Vet<i>Mock</i></span></a>
+  <span class="langs"><button type="button" data-lang="th" aria-pressed="true" aria-label="ภาษาไทย" translate="no">ไทย</button><button type="button" data-lang="en" aria-pressed="false" aria-label="English" translate="no">EN</button></span>
+  <a class="go" href="/app"><span lang="th">เปิดแอป</span><span lang="en">Open app</span></a>
+</header>
+<main id="text">
+  <a class="up" href="/blog/"><span lang="th">บทความทั้งหมด</span><span lang="en">All articles</span></a>
+  <header class="top">
+    <h1 lang="th">ทบทวน <em>ก่อนลืม</em></h1><h1 lang="en">Review <em>before you forget</em></h1>
+    <img class="art" src="/art/blog-headers/spaced-repetition.webp" alt="" width="1200" height="630" decoding="async">
   </header>
-
-  <article>
-    <div class="post-meta">วิธีติว, 2026-04-28, 7 นาที</div>
-    <img class="post-art" src="/art/blog-headers/spaced-repetition.webp" alt="กล่องบัตรคำที่การ์ดสูงขึ้นเรื่อย ๆ พร้อมลูกศรวนกลับไปใบแรก" width="1200" height="630" loading="lazy" decoding="async">
-    <h1>Spaced Repetition (SM-2) สำหรับนิสิตแพทย์ / สัตวแพทย์ — จำน้อยลง แต่นาน</h1>
-    <p class="lede">
-      ทำไมเด็กแพทย์ทั่วโลกใช้ <strong>Anki</strong>, ทำไม USMLE prep ทุก resource มี SR built-in,
-      ทำไม "อ่านวันละนิด" ดีกว่า "ติวคืนเดียว 8 ชั่วโมง" — บทความนี้คือคำอธิบายแบบไม่ต้องโม้
-    </p>
-
-    <h2>ความจำเปลี่ยนไปตามเวลาและวิธีฝึก</h2>
-    <p>
-      ผลการจำขึ้นกับเนื้อหา พื้นฐานผู้เรียน ระยะเวลาที่เว้น และวิธีทบทวน จึงใช้เปอร์เซ็นต์เดียวทำนายการจำทุกคนไม่ได้
-      งานทบทวนของ <a href="https://doi.org/10.1177/1529100612453266" rel="noopener noreferrer" target="_blank">Dunlosky และคณะ (2013)</a>
-      สนับสนุนการทดสอบตัวเองและการกระจายการฝึกในหลายบริบท
-    </p>
-    <p>
-      หลังเรียน ลองอธิบายประเด็นสำคัญด้วยภาษาของตัวเอง แล้วตรวจเทียบกับแหล่งเรียน
-      ส่วนที่ยังนึกไม่ได้หรืออธิบายผิดคือจุดที่ควรนำกลับมาทบทวน และควรลองตอบอีกครั้งหลังเว้นระยะ
-    </p>
-
-    <div class="callout">
-      <strong>หลักการ Spaced Repetition:</strong> ทบทวน "ตอนกำลังจะลืม" — ไม่ใช่ตอนยังจำได้ดี
-      หรือลืมไปแล้ว, timing สำคัญ
+  <p class="lead" lang="th">ทำข้อเดิมซ้ำโดยเว้นวันให้ห่างขึ้นทีละรอบ แทนการอ่านใหม่ทั้งหมดคืนก่อนสอบ</p><p class="lead" lang="en">Meet the same question again, further apart each time, in place of reading everything again the night before.</p>
+  <figure>
+    <figcaption><span lang="th">60 วันของข้อเดียว</span><span lang="en">60 days of one question</span><small><span lang="th">ช่องสีคือวันที่ข้อนั้นกลับมา นับจากวันที่ทำครั้งแรก</span><span lang="en">A filled cell is a day it comes back, counted from the first try</span></small></figcaption>
+    <div class="pair">
+      <div>
+        <p lang="th"><b>จำได้ทุกครั้ง</b> กลับมา 4 ครั้ง</p><p lang="en"><b>Remembered every time</b>: back 4 times</p>
+        <ol class="days" aria-hidden="true">
+          <li class="on">1</li><li></li><li></li><li></li><li></li><li></li><li class="on">7</li><li></li><li></li><li></li>
+          <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+          <li></li><li class="on">22</li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+          <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+          <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+          <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li class="on">60</li>
+        </ol>
+      </div>
+      <div>
+        <p lang="th"><b>ลืมในวันที่ 7</b> กลับมา 7 ครั้ง</p><p lang="en"><b>Forgotten on day 7</b>: back 7 times</p>
+        <ol class="days" aria-hidden="true">
+          <li class="on">1</li><li></li><li></li><li></li><li></li><li></li><li class="miss">7</li><li class="on">8</li><li class="on">9</li><li></li>
+          <li></li><li></li><li></li><li></li><li class="on">15</li><li></li><li></li><li></li><li></li><li></li>
+          <li></li><li></li><li></li><li></li><li class="on">25</li><li></li><li></li><li></li><li></li><li></li>
+          <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+          <li></li><li class="on">42</li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+          <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+        </ol>
+      </div>
     </div>
+  </figure>
+  <p lang="th">ข้อที่จำได้จะห่างออกไปเอง เวลาที่เหลือจึงเป็นของข้อที่ยังลืม นี่คือตารางจริงของหน้าทบทวน เมื่อกด Good ทุกครั้งและกด Again ครั้งที่ลืม</p><p lang="en">What you know moves away by itself and leaves the time for what you still forget. These are the real days of the review page, with Good each time and Again when it was forgotten.</p>
 
-    <h2>SM-2 Algorithm — หลักคิดของ Anki</h2>
-    <p>
-      Piotr Wozniak พัฒนา <strong>SuperMemo-2 (SM-2)</strong> algorithm ปี 1987
-      ซึ่งเป็น base ของ Anki, RemNote, Quizlet, และอีกหลายแอป ซึ่ง concept ง่ายมาก:
-    </p>
+  <h2 lang="th">อ่านวิธีไหนคุ้ม</h2><h2 lang="en">Which way of studying pays</h2>
+  <figure>
+    <figcaption><span lang="th">10 วิธีเรียน เรียงตามหลักฐาน</span><span lang="en">Ten ways to study, by their evidence</span><small><span lang="th">ใช้ได้ผลกว้างแค่ไหน ในผู้เรียน เนื้อหา และข้อสอบหลายแบบ</span><span lang="en">How widely each one helps, across learners, material and tests</span></small></figcaption>
+    <dl class="tiers">
+      <div><dt><span lang="th">สูง</span><span lang="en">High</span></dt><dd><span lang="th">ทำข้อสอบฝึก</span><span lang="en">Practice tests</span><span lang="th">แบ่งทบทวนหลายวัน</span><span lang="en">Spreading it over days</span></dd></div>
+      <div><dt><span lang="th">กลาง</span><span lang="en">Middle</span></dt><dd><span lang="th">ถามตัวเองว่าทำไม</span><span lang="en">Asking why</span><span lang="th">อธิบายให้ตัวเองฟัง</span><span lang="en">Explaining to yourself</span><span lang="th">สลับหัวข้อ</span><span lang="en">Mixing topics</span></dd></div>
+      <div><dt><span lang="th">ต่ำ</span><span lang="en">Low</span></dt><dd><span lang="th">อ่านซ้ำ</span><span lang="en">Reading again</span><span lang="th">ขีดไฮไลต์</span><span lang="en">Highlighting</span><span lang="th">เขียนสรุปย่อ</span><span lang="en">Writing summaries</span><span lang="th">คำช่วยจำ</span><span lang="en">Keyword mnemonics</span><span lang="th">นึกภาพตาม</span><span lang="en">Imagining the text</span></dd></div>
+    </dl>
+  </figure>
+  <p class="src"><span lang="th">ที่มา</span><span lang="en">Source</span> <a href="https://doi.org/10.1177/1529100612453266" rel="noopener">Dunlosky et al., Psychol Sci Public Interest 2013</a></p>
 
-    <pre>1. แสดง flashcard / question
-2. คุณตอบ → rate ความยาก: Again / Hard / Good / Easy
-3. SM-2 คำนวณ "อีกกี่วันค่อยเจอข้อนี้อีก"
-   - Again  → เจออีก 1 นาที (ลืมแล้ว)
-   - Hard   → เจออีก ~6 วัน (ขอเตือน)
-   - Good   → เจออีก ~10 วัน (ปกติ)
-   - Easy   → เจออีก ~16 วัน (ห่างได้)
-4. ถ้าตอบถูก น่ารัก ครั้งหน้าห่างขึ้นเรื่อยๆ
-   - Round 1: 1 วัน
-   - Round 2: 3 วัน
-   - Round 3: 1 สัปดาห์
-   - Round 4: 2 สัปดาห์
-   - Round 5: 1 เดือน
-   - ... จนข้อนี้ "stable" ใน long-term memory</pre>
+  <h2 lang="th">กดปุ่มไหน กลับมาเมื่อไร</h2><h2 lang="en">Which button, and when it returns</h2>
+  <figure>
+    <figcaption><span lang="th">การ์ดที่เว้นมาแล้ว 6 วัน</span><span lang="en">A card last seen 6 days ago</span></figcaption>
+    <ul class="bars">
+        <li style="--n:1;--of:15"><span>Again</span><i></i><b>1 <span lang="th">วัน</span><span lang="en">day</span></b></li>
+        <li style="--n:7;--of:15"><span>Hard</span><i></i><b>7 <span lang="th">วัน</span><span lang="en">days</span></b></li>
+        <li class="me" style="--n:15;--of:15"><span>Good</span><i></i><b>15 <span lang="th">วัน</span><span lang="en">days</span></b></li>
+        <li style="--n:15;--of:15"><span>Easy</span><i></i><b>15 <span lang="th">วัน</span><span lang="en">days</span></b></li>
+      </ul>
+  </figure>
+  <p lang="th">Easy กลับมาวันเดียวกับ Good ในรอบนี้ แล้วห่างกว่าในรอบถัดไป กดตามจริง ตารางจึงจะพอดีกับคุณ</p><p lang="en">Easy returns on the same day as Good this time, and later than it from the next. Press what is true, and the days will fit you.</p>
 
-    <p>
-      ผลลัพธ์: ข้อที่ <strong>ง่าย/เคยจำได้แล้ว</strong> = เจอน้อย, ข้อที่ <strong>ยาก/ลืมง่าย</strong> = เจอบ่อย
-      ทำให้เวลาที่คุณใช้ทบทวน <strong>กระจายไปยังจุดอ่อน</strong> โดยอัตโนมัติ
-    </p>
+  <h2 lang="th">เริ่มวันนี้</h2><h2 lang="en">Start today</h2>
+  <ol class="steps">
+    <li><span lang="th">ทำข้อสอบหนึ่งชุด ข้อที่ผิดซ้ำตั้งแต่ 2 ครั้งเข้าคิวทบทวนเอง</span><span lang="en">Do one set. A question missed twice joins the review by itself.</span></li>
+    <li><span lang="th">เปิดหน้าทบทวนวันละครั้ง ทำเฉพาะใบที่ถึงกำหนด</span><span lang="en">Open the review once a day and do only the cards that are due.</span></li>
+    <li><span lang="th">นึกคำตอบก่อนพลิก แล้วกดปุ่มตามจริง</span><span lang="en">Think of the answer before you turn the card, then press what is true.</span></li>
+  </ol>
+  <a class="go" href="/app/review"><span lang="th">เปิดหน้าทบทวน</span><span lang="en">Open the review</span></a>
+  <p class="when"><span lang="th">Palm, Vet 86 ปรับปรุง 28 ธ.ค. 2569</span><span lang="en">Palm, Vet 86, updated 28 Dec 2026</span></p>
 
-    <h2>ทำไม Cramming คืนสอบไม่ work</h2>
-    <p>
-      Massed practice (cramming คืนเดียว 8 ชั่วโมง) สร้าง <strong>short-term memory</strong>
-      ที่ใช้ได้แค่วันสอบ, พอจบสอบ 1 สัปดาห์ ลืมหมด, เจอข้อสอบใหม่ที่ใช้เนื้อหาเดิม = blank
-    </p>
-
-    <p>
-      Distributed practice (15-30 นาที / วัน × 14 วัน) ใช้เวลารวมเท่ากัน
-      แต่ <strong>encode เข้า long-term memory</strong> ได้ลึกกว่ามาก จึงกลับไปสอบ comprehensive
-      หรือ Comprehensive ในปีอื่น ก็ยังตอบได้
-    </p>
-
-    <table>
-      <thead>
-        <tr><th></th><th>Cramming</th><th>Spaced Repetition</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>ตัวอย่างการจัดเวลา</strong></td><td>8 ชม. ติด</td><td>15 นาที × 14 วัน = 3.5 ชม.</td></tr>
-        <tr><td><strong>จังหวะทบทวน</strong></td><td>กระจุกในช่วงสั้น</td><td>เว้นระยะและกลับมาฝึกหลายครั้ง</td></tr>
-        <tr><td><strong>ตรวจว่าจำได้</strong></td><td>ควรทดสอบซ้ำหลังเว้นระยะ</td><td>ตรวจในแต่ละรอบและหลังเว้นระยะ</td></tr>
-        <tr><td><strong>การจัดงาน</strong></td><td>รวมงานไว้ใกล้สอบ</td><td>แบ่งงานไว้หลายวัน</td></tr>
-      </tbody>
-    </table>
-
-    <h2>วิธีใช้กับข้อสอบสัตวแพทย์</h2>
-
-    <h3>1. ใช้กับ MCQ ที่ตอบผิด</h3>
-    <p>
-      ทุกครั้งที่ทำ mock exam → ข้อที่ผิด → mark เข้า SR system
-      แล้วพรุ่งนี้ระบบจะดันข้อนั้นกลับมาให้ลองอีก, ตอบถูก = เลื่อนต่อ,
-      ตอบผิดอีก = ลดเวลาลง (เจอเร็วขึ้น)
-    </p>
-
-    <h3>2. ใช้กับคอนเซปต์ใน summary คลิป</h3>
-    <p>
-      สรุปคลิป Cushing → มี Exam Hot Spots 10 ข้อ, เปลี่ยนเป็น flashcard ลงใน SR
-      แล้วภายใน 2-3 สัปดาห์ จะ "stick" โดยไม่ต้องตั้งใจท่อง
-    </p>
-
-    <h3>3. เริ่มเร็ว — ไม่ใช่ก่อนสอบ 3 วัน</h3>
-    <p>
-      <strong>Critical:</strong> SR ใช้ time-decay algorithm, ถ้าเริ่มก่อนสอบ 3 วัน =
-      ไม่ได้รอบ "round 3 / round 4" ที่จำเป็นสำหรับ long-term encoding, ผลคือเสมอ cramming
-    </p>
-
-    <p>
-      เริ่มเลย — <strong>วันแรกที่อาจารย์สอน</strong> แล้วเพิ่ม flashcard 5-10 ข้อ
-      ทุกครั้งหลังเรียน, ใช้ 10-15 นาที / วันทบทวน, ก่อนสอบจะรู้สึก "ตื่นเช้ามาก็ครบแล้ว"
-    </p>
-
-    <h2>VetMock มี SR built-in</h2>
-    <p>
-      ใน VetMock ทุกข้อ MCQ ที่ทำผิดจะถูกเพิ่มเข้า <strong>SR queue</strong> อัตโนมัติ
-      และใน home dashboard จะเห็น <em>"X cards due"</em>, กดเปิด → ทำ session ทบทวน 5-10 นาที
-    </p>
-
-    <p>
-      Algorithm ใช้ <strong>SM-2 ดัดแปลง</strong> (ดู
-      <code>src/hooks/sm2.js</code> ใน open-source repo)
-      นอกจากนี้ Bookmark + custom questions ก็เข้า SR ได้เช่นกัน
-    </p>
-
-    <a class="cta" href="/">→ เปิด VetMock เริ่ม SR session</a>
-
-    <h2>เปรียบเทียบกับ Anki</h2>
-
-    <table>
-      <thead>
-        <tr><th></th><th>Anki</th><th>VetMock SR</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>Algorithm</strong></td><td>SM-2 + FSRS</td><td>SM-2</td></tr>
-        <tr><td><strong>Content</strong></td><td>ต้องสร้างเอง / โหลด deck</td><td>auto จากข้อสอบที่ทำผิด</td></tr>
-        <tr><td><strong>Set up</strong></td><td>~2-3 ชม. learning curve</td><td>0 นาที — เปิดทำ MCQ ก็เริ่มเลย</td></tr>
-        <tr><td><strong>Sync</strong></td><td>AnkiWeb (free) / iOS $$</td><td>web + Supabase (ฟรี)</td></tr>
-        <tr><td><strong>เนื้อหาตรง syllabus จุฬา</strong></td><td>ไม่มี</td><td>✅ ทุกวิชา</td></tr>
-      </tbody>
-    </table>
-
-    <p>
-      Anki ดีถ้าคุณยอมลงแรงสร้าง deck เอง, VetMock ดีถ้าอยาก start ทันทีโดยไม่ต้อง prep
-      ใช้ <strong>2 ตัวคู่กัน</strong> ก็ได้ — Anki สำหรับ deck ของคุณเอง, VetMock สำหรับ MCQ ตรง syllabus
-    </p>
-
-    <blockquote>
-      "Spaced repetition ไม่ใช่ magic — มันคือ <em>compounding interest</em> ของการเรียน
-      เริ่มเร็ว, เล็กๆ, สม่ำเสมอ แล้วจะได้ผลมากกว่าที่คาด"
-    </blockquote>
-
-    <h2>เริ่มยังไง</h2>
-
-    <ol>
-      <li><strong>วันนี้</strong> — ลงทะเบียน VetMock (ฟรี) แล้วเลือกวิชาที่กำลังเรียนอยู่</li>
-      <li><strong>ทำ quiz 10 ข้อ</strong> — ข้อที่ผิด จะเข้า SR queue อัตโนมัติ</li>
-      <li><strong>ทุกวัน 5-10 นาที</strong> — เปิดดู "cards due" แล้วทำ session ทบทวน</li>
-      <li><strong>1 สัปดาห์หลัง</strong> — สังเกต: ข้อที่เคย stuck เริ่ม "เห็นแว่บเดียวก็ตอบได้"</li>
-      <li><strong>ก่อนสอบ</strong> — Mock exam full simulation, จะเห็น improvement ชัดเจน</li>
-    </ol>
-
-    <p>
-      ใช้เทคนิคนี้กับ <strong>summary คลิป</strong> + <strong>ข้อสอบเก่า</strong> ของ VetMock
-      เป็น compound system ที่ตอบ <em>ทุกประเภทข้อสอบ</em> — MCQ, T/F, short answer, essay
-    </p>
-
-    <div class="read-next">
-      <h3>อ่านต่อ</h3>
-      <a href="/blog/clip-summary.html">→ อ่านสรุปคลิป 120 นาที ในเวลา 10 นาที — Skim Guide + Active Recall</a>
-      <a href="/blog/about-vetmock.html">→ VetMock — คลังข้อสอบสัตวแพทย์ ที่นิสิต Vet 86 จุฬา ทำเอง</a>
-    </div>
-  </article>
-
-  <footer>
-    VetMock, made with ♡ by <strong>Vet 86</strong><br />
-    <a href="/">เปิดแอป</a>&emsp;<a href="/blog/">บทความทั้งหมด</a>
-  </footer>
-</div>
+    <h2><span lang="th">อ่านต่อ</span><span lang="en">Read next</span></h2>
+    <ul class="doors">
+      <li><a href="/blog/clip-summary.html">
+        <img class="art" src="/art/blog-headers/clip-summary.webp" alt="" width="1200" height="630" loading="lazy" decoding="async">
+        <div><h3 lang="th">อ่านก่อน แล้วค่อยดูคลิป</h3><h3 lang="en">Read first, then watch</h3><p lang="th">ใช้สรุปหาว่าช่วงไหนควรดูเต็ม</p><p lang="en">Let the summary show which part to watch</p></div>
+      </a></li>
+      <li><a href="/blog/about-vetmock.html">
+        <img class="art" src="/art/blog-headers/about-vetmock.webp" alt="" width="1200" height="630" loading="lazy" decoding="async">
+        <div><h3 lang="th">VetMock ทำโดยนิสิต</h3><h3 lang="en">VetMock is made by students</h3><p lang="th">ใครทำ ใครใช้ได้ และมีอะไรข้างใน</p><p lang="en">Who makes it, who can use it, what is inside</p></div>
+      </a></li>
+    </ul>
+</main>
+<footer>
+  <span lang="th">VetMock ทำโดยนิสิตสัตวแพทย์ จุฬาฯ รุ่น Vet 86</span><span lang="en">VetMock is made by Chulalongkorn veterinary students, Vet 86</span>
+</footer>
 </body>
 </html>

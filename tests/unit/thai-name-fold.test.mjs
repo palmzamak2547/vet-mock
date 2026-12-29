@@ -25,7 +25,7 @@ const MISSPELLINGS = [
   ['อนุศักด์', 'อนุศักดิ์ กิจถาวรรัตน์'],
   ['บุญฤทธ์', 'บุญฤทธิ์ ทองทรง'],
   ['เดชฤทธ์', 'เดชฤทธิ์ นิลอุบล'],
-  ['ณัฐพงษ์ คำ', 'ณัฐพงศ์ คำประเสริฐ'],
+  ['นันทพงศ์ คำ', 'นันทพงษ์ คำประเสริฐ'],
   ['กิตติพงศ์ ทา', 'กิตติพงษ์ ทาจำปา'],
   ['กัญจณ์', 'กัญจน์ แก้วมงคล'],
   ['อาภรน์', 'อาภรณ์ ลี้สมบุญ'],
@@ -104,6 +104,6 @@ test('Latin queries never take the near pass', () => {
 test('FacultyView builds the folded names and searches through the two passes', () => {
   const src = readFileSync(new URL('../../src/views/FacultyView.jsx', import.meta.url), 'utf8');
   assert.match(src, /_looseHay: foldThaiName\(\[ins\.nameTh, ins\.nickname, \.\.\.\(ins\.aliases \|\| \[\]\)\]\.filter\(Boolean\)\.join\(' '\)\)/);
-  assert.match(src, /twoPassSearch\(pool, q\)/);
+  assert.match(src, /twoPassSearch\(INDEX, query\.toLowerCase\(\)\)/);
   assert.match(src, /ไม่มีชื่อที่สะกดตรงกัน จึงแสดงชื่อที่สะกดใกล้เคียง/);
 });

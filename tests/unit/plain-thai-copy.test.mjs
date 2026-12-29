@@ -135,7 +135,7 @@ test('an image-occlusion save or read failure says what to try', () => {
   const view = read('src/views/ImageOcclusionView.jsx');
   assert.ok(!view.includes("setToast('บันทึกไม่สำเร็จ')"), 'the save failure is still bare');
   assert.ok(view.includes("setToast('บันทึกไม่สำเร็จ ลองลบชุดที่ไม่ใช้แล้ว หรือใช้รูปที่ไฟล์เล็กลง')"));
-  assert.ok(view.includes("setError('อ่านไฟล์ไม่ได้ ลองเลือกไฟล์ภาพอื่น')"));
+  assert.ok(view.includes("setToast('อ่านไฟล์ไม่ได้ ลองเลือกไฟล์ภาพอื่น')"));
 });
 
 test('the daily question challenge link offers a way out when it cannot be made or copied', () => {

@@ -125,6 +125,7 @@ test('every function is behind the gate or open on purpose, and a new one must s
     'external-connect-callback': 'the OAuth return, which arrives from the provider without our header',
     'move-in': 'the old-origin move, run on vetmock.vercel.app before any session exists there',
     'system-status': "the admin's own probe, which checks the admin itself",
+    picture: 'a figure that is already served openly under /figures, as a JPEG another site may show; looked up on the list of pictures, two widths, kept at the edge',
     playlist: 'public YouTube playlist titles: edge-cached for half an hour, its Data API spend capped daily, and the video page asks ~40 at once',
     s: 'the preview of a /s/ link, read by chat apps with no session: a subject name, a count and minutes from our own tables, never question text; it opens nothing itself and sends a person on to the app, which keeps its wall',
   };

@@ -18,7 +18,7 @@ export function offlineHeaders(source) {
   return headers;
 }
 const ALLOWED =
-  /^\/(?:assets\/[a-zA-Z0-9_./-]+\.(?:js|css)|fonts\/sarabun-[a-z0-9]+\.woff2|atlas\/[a-z0-9-]+-[a-f0-9]{12}\.webp)$/;
+  /^\/(?:assets\/[a-zA-Z0-9_./-]+\.(?:js|css)|fonts\/sarabun-[a-z0-9-]+\.woff2|atlas\/[a-z0-9-]+-[a-f0-9]{12}\.webp)$/;
 let preparation;
 const deadline = (promise, ms) => {
   let timer;

@@ -872,107 +872,11 @@ export default {
    "t": 1139
   },
   {
-   "number": "= 70%",
-   "t": 1139,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 42
-   }
-  },
-  {
-   "number": "= 30%",
-   "t": 1139,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 42
-   }
-  },
-  {
-   "number": "= 65%",
-   "t": 1139,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 43
-   }
-  },
-  {
-   "number": "= 35%",
-   "t": 1139,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 43
-   }
-  },
-  {
-   "number": "= 90%",
-   "t": 1139,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 44
-   }
-  },
-  {
-   "number": "= 10%",
-   "t": 1139,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 44
-   }
-  },
-  {
-   "number": "= 60%",
-   "t": 1139,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 44
-   }
-  },
-  {
-   "number": "= 40%",
-   "t": 1139,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 44
-   }
-  },
-  {
    "number": "Percentage of female differ = 30%",
    "t": 1139,
    "slide": {
     "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
     "page": 45
-   }
-  },
-  {
-   "number": "= 20%",
-   "t": 1139,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 48
-   }
-  },
-  {
-   "number": "= 80%",
-   "t": 1139,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 48
-   }
-  },
-  {
-   "number": "= 5%",
-   "t": 1139,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 48
-   }
-  },
-  {
-   "number": "= 95%",
-   "t": 1139,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 48
    }
   },
   {
@@ -1064,14 +968,6 @@ export default {
    }
   },
   {
-   "number": "= [(113-8)/113]*100 = 93%",
-   "t": 3600,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 75
-   }
-  },
-  {
    "number": "93% ของมะเร็งปอดในกลุ่มคนสูบบุหรี่ (exposed) นั้นเกิดจากการสูบบุหรี่",
    "t": 3600,
    "slide": {
@@ -1085,14 +981,6 @@ export default {
    "slide": {
     "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
     "page": 75
-   }
-  },
-  {
-   "number": "= [(50-8)/50]*100 = 84%",
-   "t": 4140,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 77
    }
   },
   {
@@ -1181,38 +1069,6 @@ export default {
    "slide": {
     "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
     "page": 99
-   }
-  },
-  {
-   "number": "(80.5%)",
-   "t": 8100,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 102
-   }
-  },
-  {
-   "number": "(19.5%)",
-   "t": 8100,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 102
-   }
-  },
-  {
-   "number": "777 (78.8%)",
-   "t": 8100,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 102
-   }
-  },
-  {
-   "number": "209 (21.2%)",
-   "t": 8100,
-   "slide": {
-    "doc": "measurement-of-disease-frequency-measurement-of-association-diagnostic-test-491357",
-    "page": 102
    }
   }
  ]

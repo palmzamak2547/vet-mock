@@ -37,7 +37,7 @@
     "react-dom": "18.3.1"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.6.3",
+    "@electric-sql/pglite": "0.6.4",
     "@playwright/test": "^1.66.0",
     "@vitejs/plugin-react": "4.7.0",
     "esbuild": "^0.28.2",

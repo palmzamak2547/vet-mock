@@ -14,7 +14,7 @@ import { storedOwner } from '../../lib/auth/stored.js';
 import { HERD_LAYOUTS, herdData, herdFacts, stillHalf } from '../herd/data.js';
 import { createHerdEngine, readGlColours, webglAvailable, DPR_CAP } from '../herd/engine.js';
 import HerdStill from '../herd/HerdStill.jsx';
-import { applyValues, chapterAt, layoutValues, pickVariant, scene, stageScale } from './layout.js';
+import { applyValues, chapterAt, layoutValues, pickVariant, storyFits, scene, stageScale } from './layout.js';
 import { cssTimelinesSupported, keyframesCss } from './keyframes.js';
 import { Caption, Device, FoldCard, Glosses, Lines, PANELS, PrivacyCaption, ResultCaption, ResultCard } from './blocks.jsx';
 import { useReducedMotion, useTheme } from '../shell/theme.js';
@@ -162,7 +162,8 @@ function StillStory({ chrome }) {
  */
 export default function Story({ chrome }) {
   const reduce = useReducedMotion();
-  if (reduce) return <StillStory chrome={chrome} />;
+  const { w } = useViewport();
+  if (reduce || !storyFits(w)) return <StillStory chrome={chrome} />;
   return <PinnedStory chrome={chrome} />;
 }
 

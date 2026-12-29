@@ -16,8 +16,7 @@ const news = (v) => isNews(CHANGELOG.find((item) => item.version === v));
 // green release-note flow red), and looks each one up in the source changelog.
 async function announce(page, pick = (versions) => versions.find(news)) {
   await page.goto('/');
-  const stripLink = page.locator('.vmx-link-btn')
-    .filter({ hasText: /อัปเดตล่าสุด|มีอะไรใหม่/ });
+  const stripLink = page.locator('#main [data-feature="changelog"]');
   await expect(stripLink).toBeVisible();
   // A first visit is met by no announcement: the newest release reads as seen.
   await expect(stripLink).toHaveText('อัปเดตล่าสุด');
@@ -76,7 +75,7 @@ test('a release of fixes only raises no chip, and the foot link still opens its 
   const fixOnly = CHANGELOG.find((r) => Array.isArray(r.changes) && r.changes.length && !isNews(r));
   test.skip(!fixOnly, 'no fix-only release in this build');
   await page.goto('/');
-  const stripLink = page.locator('.vmx-link-btn').filter({ hasText: /อัปเดตล่าสุด|มีอะไรใหม่/ });
+  const stripLink = page.locator('#main [data-feature="changelog"]');
   await expect(stripLink).toBeVisible();
   await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), SEEN_KEY)).not.toBeNull();
   const versions = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SEEN_KEY);
@@ -138,14 +137,16 @@ test('on a phone the bottom strip opens the release note by itself, unread or re
   const { stripLink, entry } = await announce(page);
   const notice = page.locator('.vmx-changelog-notice');
   // The note opens from the link and nothing else: no chip tap in between.
-  // It is the .is-forced one, which the ≤600px rule does NOT hide, and the
-  // link sits at the bottom of Home while the note sits at the top, so the
+  // The link sits at the bottom of Home while the note sits at the top, so the
   // note has to be brought into view and handed focus as well.
   const expectOpenedByLink = async () => {
     await expect(notice).toBeVisible();
     await expect(notice.locator('li').first()).toBeVisible();
     await expect(notice).toBeInViewport();
     await expect(notice).toBeFocused();
+    // Its headline stands below the header bar, not under it.
+    const [headline, bar] = [await notice.locator('.vmx-changelog-title').first().boundingBox(), await page.locator('.vmx-header').boundingBox()];
+    expect(Math.round(headline.y)).toBeGreaterThanOrEqual(Math.round(bar.y + bar.height));
   };
 
   // Unread: the release has not been opened yet.
@@ -206,5 +207,26 @@ test.describe('own clock', () => {
       await expect(page.getByTitle(entry.headline), `the chip came back ${days} day(s) later`).toHaveCount(0);
       await expect(page.locator('.vmx-changelog-notice')).toHaveCount(0);
     }
+  });
+});
+
+test.describe('when the note cannot download', () => {
+  // The worker would fetch the note itself, past the test's own route.
+  test.use({ serviceWorkers: 'block' });
+
+  test('the tap says so, the news stays unread, and the next tap opens it', async ({ page }) => {
+    const { stripLink, entry } = await announce(page);
+    const note = /\/assets\/UpdateNote-/;
+    await page.route(note, (route) => route.abort());
+    await page.getByTitle(entry.headline).click();
+    const told = page.getByRole('dialog', { name: 'เปิดอัปเดตล่าสุดไม่สำเร็จ' });
+    await expect(told).toBeVisible();
+    await told.getByRole('button', { name: 'ปิด', exact: true }).first().click();
+    await expect(told).toBeHidden();
+    await expect(stripLink, 'nobody read it, so it is still new').toHaveText('มีอะไรใหม่');
+    await page.unroute(note);
+    await stripLink.click();
+    await expect(page.locator('.vmx-changelog-notice .vmx-changelog-title')).toHaveText(entry.headline);
+    await expect(stripLink).toHaveText('อัปเดตล่าสุด');
   });
 });

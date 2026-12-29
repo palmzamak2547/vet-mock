@@ -84,7 +84,7 @@ export default function ReminderPicker({ usual = null, onChosen }) {
       <div className="vmx-reminder-times" role="group" aria-label="เวลาที่ให้เตือน">
         {choices.map((t, i) => (
           <button key={i} type="button" className={`vmx-chip${t === time ? ' active' : ''}`} aria-pressed={t === time} onClick={() => setTime(t)}>
-            {t} น.
+            {t}<span className="vmx-reminder-unit"> น.</span>
           </button>
         ))}
       </div>

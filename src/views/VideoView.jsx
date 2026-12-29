@@ -12,8 +12,7 @@ import { VIDEO_LIBRARY, getVideoId, getPlaylistId, getThumbnail, handleThumbnail
 //     one clip at a time, cached at module scope so reopening is instant.
 import { VIDEO_META } from '../data/video-summaries-meta.js';
 import { VIDEO_INDEX } from '../data/video-cards.generated.js';
-import { SUBJECTS, SUBJECTS_BY_YEAR, YEARS, yearForSubject } from '../data/curriculum.js';
-import { ownYearFirst, prefersCompactReading } from '../lib/reading-layout.js';
+import { SUBJECTS, SUBJECTS_BY_YEAR, YEARS } from '../data/curriculum.js';
 import { readLocalExtra, writeLocalExtra } from '../lib/local-extras.js';
 import { videoSubjectForNavigation, videoSubjectNavigation } from '../lib/video-navigation.js';
 import { momentFromSearch, sessionLabel, MOMENT_SECOND_PARAM } from '../lib/source-label.js';
@@ -578,24 +577,40 @@ export default function VideoView({ goHome, initialSubject = null, selectedYear 
 
   const [form, setForm] = useState({ subject: 'surg2', topic: '', url: '', author: '', duration: '' });
 
-  // The reader's year first on the full shelf too, matching the chips above.
-  const filtered = filter === 'all'
-    ? ownYearFirst(allVideos, (v) => yearForSubject(v.subject), selectedYear)
-    : allVideos.filter((v) => v.subject === filter);
-  // Other years' chips fold on a phone: 35 chips across five headed groups
-  // filled two and a half screens before the first clip. Wider screens and a
-  // shelf that is already filtered to one of those years keep them open.
-  const [otherYearsOpenByDefault] = useState(() => !prefersCompactReading());
-  const [otherYearsOpen, setOtherYearsOpen] = useEntryState('videoOtherYears', null);
+  // The whole shelf is a card per course, the student's own year first and the other years behind one control.
+  // A link to one course (a course's page, a summary) opens on its sets alone.
+  const [years] = useState(yearsOfClips);
+  const own = years.find(({ id }) => id === selectedYear);
+  const others = years.filter((year) => year !== own);
+  const [otherYearsOpen, setOtherYearsOpen] = useEntryState('videoOtherYears', false);
   // Cards keyed by the clip, not the slot: after a subject switch a card at
   // the same index kept the previous playlist's cover, count, and error state.
-  const filteredKeys = videoCardKeys(filtered);
+  const grid = (list) => {
+    const names = setNames(list.filter((v) => !v.custom));
+    return (
+      <div className="vmx-video-grid">
+        {videoCardKeys(list).map(({ v, key }) => (
+          <VideoCard
+            key={key}
+            video={v}
+            title={names.get(v)}
+            onPlay={() => setPlaying(v)}
+            onEdit={v.custom ? () => startEdit(customIdx(v)) : null}
+            onDelete={v.custom ? () => deleteCustom(customIdx(v)) : null}
+            watched={watched}
+          />
+        ))}
+      </div>
+    );
+  };
 
   const startAdd = () => {
     setForm({ subject: filter !== 'all' ? filter : 'surg2', topic: '', url: '', author: '', duration: '' });
     setEditingIdx(null);
     setShowAdd(true);
   };
+
+  const add = <button type="button" className="vmx-btn vmx-btn-ghost" onClick={startAdd}>เพิ่มคลิป</button>;
 
   const startEdit = (idx) => {
     const v = customVideos[idx];
@@ -653,168 +668,113 @@ export default function VideoView({ goHome, initialSubject = null, selectedYear 
       <BackBar onBack={goHome} label="หน้าแรก" />
       <div className="vmx-hero">
         <h1>คลิป<em>ย้อนหลัง</em></h1>
-        <p>
-          คลิปจากช่อง <a href="https://www.youtube.com/@dai.1387" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clr-sage-text)' }}>Dai (@dai.1387)</a> และช่องอื่นๆ แตะการ์ดเพื่อเลือกคลิปในเพลย์ลิสต์
-          {watchedCount > 0 && <>, ดูแล้ว <strong>{watchedCount}</strong> คลิป</>}
-        </p>
+        {watchedCount > 0 && <p>{`ดูแล้ว ${watchedCount} คลิป`}</p>}
       </div>
 
       <FeatureTip id="videos" />
-
-      {/* Subject filter — grouped by year + semester. Only subjects that
-          actually have videos appear (74 total subjects flat would be
-          overwhelming). 'All' chip stays separate at top. */}
-      {(() => {
-        // Build set of subject IDs that have videos in the library
-        const subjectsWithVideos = new Set(allVideos.map((v) => v.subject));
-
-        // Group those subjects by year+semester for section rendering
-        const groups = []; // [{year, semester, label, subjects:[]}]
-        for (const year of YEARS) {
-          const yearSubjects = (SUBJECTS_BY_YEAR[year.id] || [])
-            .filter((s) => subjectsWithVideos.has(s.id));
-          if (yearSubjects.length === 0) continue;
-
-          // Y6 has semester:0 (block-based) → put in single group
-          const sem1 = yearSubjects.filter((s) => s.semester === 1);
-          const sem2 = yearSubjects.filter((s) => s.semester === 2);
-          const sem0 = yearSubjects.filter((s) => !s.semester);
-
-          if (sem1.length) groups.push({ key: `${year.id}-1`, year: year.id, label: `${year.label}, เทอม 1`, subjects: sem1 });
-          if (sem2.length) groups.push({ key: `${year.id}-2`, year: year.id, label: `${year.label}, เทอม 2`, subjects: sem2 });
-          if (sem0.length) groups.push({ key: `${year.id}-block`, year: year.id, label: `${year.label}, บล็อก`, subjects: sem0 });
-        }
-
-        // The student's own year first. Every year stays listed — a Y5 student
-        // still wants the Y4 clips — but the page used to open on year 4 term 1
-        // even when the header said year 5, so the section they came for was
-        // several screens down on a phone.
-        if (selectedYear) {
-          groups.sort((a, b) => (a.year === selectedYear ? 0 : 1) - (b.year === selectedYear ? 0 : 1));
-        }
-
-        const ownGroups = selectedYear ? groups.filter((g) => g.year === selectedYear) : groups;
-        const otherGroups = selectedYear ? groups.filter((g) => g.year !== selectedYear) : [];
-        const otherCount = otherGroups.reduce((n, g) => n + g.subjects.length, 0);
-        const filterInOther = otherGroups.some((g) => g.subjects.some((s) => s.id === filter));
-        const showOther = otherYearsOpen ?? (otherYearsOpenByDefault || filterInOther);
-        const renderGroup = (g) => (
-          <div key={g.key} className="vmx-video-group">
-            <div className="vmx-kicker" style={{ color: 'var(--clr-ink-soft)', marginBottom: 6, paddingLeft: 4 }}>
-              {g.label}
-            </div>
-            <div className="vmx-chip-row vmx-video-chips">
-              {g.subjects.map((s) => {
-                const count = allVideos.filter((v) => v.subject === s.id).length;
-                return (
-                  <button
-                    key={s.id}
-                    className={`vmx-chip ${filter === s.id ? 'active' : ''}`}
-                    aria-pressed={filter === s.id}
-                    onClick={() => chooseFilter(s.id)}
-                    title={`${count} ชุดวิดีโอ`}
-                  >
-                    {/* No opacity: a dimmed count falls below AA contrast. */}
-                    {s.name} <span>{count}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        );
-
-        return (
-          <div style={{ marginBottom: 20 }}>
-            {/* Top row — All chip + Add button */}
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 12, flexWrap: 'wrap' }}>
-              <button
-                className={`vmx-chip ${filter === 'all' ? 'active' : ''}`}
-                aria-pressed={filter === 'all'}
-                onClick={() => chooseFilter('all')}
-                style={{ fontWeight: 600 }}
-              >
-                ทั้งหมด {allVideos.length} ชุด
-              </button>
-              <div style={{ flex: 1 }} />
-              <button className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={startAdd}>เพิ่มคลิป</button>
-            </div>
-
-            {/* The reader's year, then every other year behind one control. */}
-            {ownGroups.map(renderGroup)}
-            {otherGroups.length > 0 && (
-              <>
-                <button
-                  type="button"
-                  className="vmx-video-other-toggle"
-                  aria-expanded={showOther}
-                  aria-controls="vmx-video-other-years"
-                  onClick={() => setOtherYearsOpen(!showOther)}
-                >
-                  <span>{showOther ? 'ซ่อนวิชาปีอื่น' : `วิชาปีอื่น ${otherCount} วิชา`}</span>
-                  <span className="vmx-turn" aria-hidden="true" />
-                </button>
-                <div id="vmx-video-other-years" hidden={!showOther}>
-                  {showOther && otherGroups.map(renderGroup)}
-                </div>
-              </>
-            )}
-          </div>
-        );
-      })()}
 
       {showAdd && <AddEditModal {...{ form, setForm, save, onClose: () => setShowAdd(false), editing: editingIdx !== null }} />}
       {summaryClip && !pinnedSummary && <div className="vmx-loading" role="status">กำลังโหลดสรุปคลิป…</div>}
       {pinnedSummary && <SummaryModal summary={pinnedSummary} onReload={summaryLoadFailed ? reloadSummary : undefined} onClose={() => { setSummaryClip(null); setPinnedSummary(null); }} />}
       {playing && <PlayerModal key={playing.url} video={playing} onClose={closePlayer} watched={watched} markWatched={markWatched} />}
 
-      {filtered.length === 0 ? (
-        <div className="vmx-empty">ยังไม่มีคลิปในวิชานี้ เพิ่มเองได้ด้วยปุ่มเพิ่มคลิป</div>
+      {filter === 'all' ? (
+        <>
+          {customVideos.length > 0 && <Shelf title="คลิปที่เพิ่มเอง" action={add}>{grid(customVideos)}</Shelf>}
+          {(own ? [own] : years).map((year, i) => <Shelf key={year.id} title={year.label} action={i || customVideos.length ? null : add}><Courses {...{ year }} onPlay={setPlaying} /></Shelf>)}
+          {own && (
+            <>
+              <button type="button" className="vmx-video-other-toggle" aria-expanded={otherYearsOpen} aria-controls="vmx-video-other-years" onClick={() => setOtherYearsOpen(!otherYearsOpen)}>
+                <span>{otherYearsOpen ? 'ซ่อนวิชาปีอื่น' : `วิชาปีอื่น ${others.reduce((sum, { courses }) => sum + courses.length, 0)} วิชา`}</span>
+                <span className="vmx-turn" aria-hidden="true" />
+              </button>
+              <div id="vmx-video-other-years" hidden={!otherYearsOpen}>
+                {otherYearsOpen && others.map((year) => <Shelf key={year.id} title={year.label}><Courses {...{ year }} onPlay={setPlaying} /></Shelf>)}
+              </div>
+            </>
+          )}
+        </>
       ) : (
-        <div className="vmx-video-grid">
-          {filteredKeys.map(({ v, key }) => (
-            <VideoCard
-              key={key}
-              video={v}
-              onPlay={() => setPlaying(v)}
-              onEdit={v.custom ? () => startEdit(customIdx(v)) : null}
-              onDelete={v.custom ? () => deleteCustom(customIdx(v)) : null}
-              watched={watched}
-            />
-          ))}
-        </div>
+        <Shelf title={SUBJECTS.find((subject) => subject.id === filter)?.name}
+          action={<>{add}<button type="button" className="vmx-btn vmx-btn-ghost" onClick={() => chooseFilter('all')}>ดูทุกวิชา</button></>}>
+          {grid(allVideos.filter((v) => v.subject === filter))}
+        </Shelf>
       )}
 
-      <div style={{ marginTop: 24, padding: 16, borderRadius: 12, background: 'var(--clr-surface-2)', fontSize: 14, color: 'var(--clr-ink-soft)', lineHeight: 1.6 }}>
-        <strong>หมายเหตุ:</strong> คลิปเหล่านี้เป็นของเจ้าของช่องบน YouTube ต้นฉบับ ไม่ใช่ผลงานของ VetMock<br/>
-        คลิปที่เพิ่มเองและประวัติการดูเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น
-      </div>
+      <p className="vmx-video-note">คลิปเป็นของเจ้าของช่องบน YouTube</p>
     </>
   );
 }
 
-/** What a card calls its clip. The library names a set "course — author" or "course — what it is": the course and the
- *  author have lines of their own on the card, so each is said once. A clip a student added keeps the words they typed. */
-export function clipWords(video) {
-  const course = SUBJECTS.find((s) => s.id === video.subject)?.name || '';
-  const [, name, tail] = (!video.custom && video.author && video.topic?.match(/^(.*?) — ([^—]*)$/)) || [];
-  if (!name) return { course, title: video.topic };
-  const said = name.replaceAll(' — ', ', ');
-  if (!video.author.startsWith(tail)) return { course, title: said === course ? tail : `${said}, ${tail}` };
-  // The author's one set for the course is the course.
-  const sets = VIDEO_LIBRARY.filter((v) => v.subject === video.subject && v.author === video.author).length;
-  return sets === 1 ? { course: '', title: course || said } : { course, title: said };
+/** The sets of one course told apart in a word: the class that recorded them ("Vet 86"), else whose channel it is.
+ *  Two of one name (an orientation for each year) keep the words of their own topic. */
+export function setNames(sets) {
+  const short = (v) => { const vet = `${v.author} ${v.topic}`.match(/vet ?(\d\d)\b/i); return vet ? `Vet ${vet[1]}` : v.author.replace(/ \(.*$/, ''); };
+  const names = sets.map(short);
+  const own = (v) => { const [head] = v.topic.split(' — '), year = head.match(/year (\d)/i); return year ? `ปี ${year[1]}` : head; };
+  return new Map(sets.map((v, i) => [v, names.filter((name) => name === names[i]).length > 1 ? own(v) : names[i]]));
+}
+
+/** The player's heading: "course, set" for a set of the library, else the clip's own words. */
+export function titleOf(video) {
+  const name = !video.custom && setNames(VIDEO_LIBRARY.filter((v) => v.subject === video.subject)).get(VIDEO_LIBRARY.find((v) => v.url === video.url));
+  return name ? `${SUBJECTS.find((subject) => subject.id === video.subject)?.name}, ${name}` : video.topic;
+}
+
+/** The library by year and course, the newest class first: [{ id, label, courses: [{ id, name, sets }] }]. */
+export function yearsOfClips() {
+  const age = (name) => Number(name.match(/^Vet (\d\d)$/)?.[1] || 0);
+  return YEARS.map(({ id, label }) => ({
+    id, label, courses: (SUBJECTS_BY_YEAR[id] || []).map((subject) => {
+      const names = setNames(VIDEO_LIBRARY.filter((v) => v.subject === subject.id));
+      return { id: subject.id, name: subject.name, sets: [...names].map(([video, name]) => ({ video, name })).sort((a, b) => age(b.name) - age(a.name)) };
+    }).filter(({ sets }) => sets.length),
+  })).filter(({ courses }) => courses.length);
+}
+
+function Shelf({ title, action, children }) {
+  return (
+    <section className="vmx-video-shelf">
+      <div className="vmx-video-shelf-head"><h2>{title}</h2>{action}</div>
+      {children}
+    </section>
+  );
+}
+
+/** A card per course: the picture and the name open the newest set, and each set has its own button when there are more.
+    The picture is the course's own print. The first clip's cover from YouTube, a title slide cut down to a corner of the
+    card, cost one request for each course on the screen. */
+function Courses({ year, onPlay }) {
+  return (
+    <div className="vmx-video-grid">
+      {year.courses.map(({ id, name, sets }) => (
+        <div key={id} className="vmx-video-card is-course">
+          <div className="vmx-video-thumb is-bare"><CourseMark subjectId={id} size={66} /></div>
+          <div className="vmx-video-card-body">
+            <button type="button" className="vmx-video-card-title" onClick={() => onPlay(sets[0].video)}>{name}</button>
+            {sets.length === 1 ? <div className="vmx-video-card-author">{sets[0].name}</div> : (
+              <div className="vmx-video-sets" role="group" aria-label={name}>
+                {sets.map((set) => <button key={set.video.url} type="button" className="vmx-chip" onClick={() => onPlay(set.video)}>{set.name}</button>)}
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 // ============================================================
 // VideoCard — single tile in the main grid
 // ============================================================
-function VideoCard({ video, onPlay, onEdit, onDelete, watched }) {
+function VideoCard({ video, title, onPlay, onEdit, onDelete, watched }) {
   const subject = SUBJECTS.find((s) => s.id === video.subject);
   const playlist = isPlaylistUrl(video.url);
   const isChannel = isChannelUrl(video.url) && !getVideoId(video.url) && !getPlaylistId(video.url);
   const videoId = getVideoId(video.url);
   const isWatched = videoId && watched[videoId];
-  const { course, title } = clipWords(video);
+  // A library set stands under its course's name already; a clip of the student's own says its course itself.
+  const course = title ? '' : subject?.name;
 
   return (
     <div className="vmx-video-card">
@@ -827,7 +787,7 @@ function VideoCard({ video, onPlay, onEdit, onDelete, watched }) {
             {course && <span>{course}</span>}
             {isWatched && <span className="vmx-video-seen"><NavIcon name="check" size={14} />ดูแล้ว</span>}
           </div>}
-          <div className="vmx-video-card-title">{title}</div>
+          <div className="vmx-video-card-title">{title || video.topic}</div>
           {video.author && <div className="vmx-video-card-author">โดย {video.author.replace(/ (?=[^()]*\))/g, '\u00a0')}</div>}
         </div>
       </button>
@@ -886,21 +846,18 @@ function ThumbnailWithPlayOverlay({ video, playlist, isChannel }) {
         {/* Playlist count badge (top-left ribbon) */}
         {playlist && playlistPreview && (
           <div style={{ position: 'absolute', top: 8, left: 8, padding: '3px 9px', background: 'rgba(0,0,0,0.78)', color: 'white', borderRadius: 6, fontSize: 14, fontFamily: 'var(--vmx-sans)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 5 }}>
-            เพลย์ลิสต์ {playlistPreview.count} คลิป
+            {`${playlistPreview.count} คลิป`}
           </div>
         )}
       </div>
     );
   }
 
-  // No cover (a channel, a list still loading, or YouTube out of reach): the course's own picture, so fifty
-  // rows are told apart at a glance, and one line that says what the card holds.
+  // No cover (a channel, a list still loading, or YouTube out of reach): the course's own picture.
   return (
-    <div ref={previewRef} className="vmx-video-thumb is-bare" style={{ aspectRatio: '16/9', pointerEvents: 'none', contain: 'layout paint' }}>
+    <div ref={previewRef} className="vmx-video-thumb is-bare" data-cover={playlist && previewLoading ? 'coming' : undefined} style={{ aspectRatio: '16/9', pointerEvents: 'none', contain: 'layout paint' }}>
       <CourseMark subjectId={video.subject} size={44} />
-      {playlist && previewLoading
-        ? <span className="vmx-video-thumb-loading">กำลังโหลดหน้าปก…</span>
-        : <span>{playlist ? 'เพลย์ลิสต์' : isChannel ? 'ช่อง' : 'คลิป'}</span>}
+      {!playlist && <span>{isChannel ? 'ช่อง' : 'คลิป'}</span>}
     </div>
   );
 }
@@ -1333,7 +1290,7 @@ function PlayerModal({ video, onClose, watched, markWatched }) {
         {/* Header bar */}
         <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--clr-border)', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 200 }}>
-            <h2 id="vmx-player-title" style={{ margin: 0, fontSize: 17, fontFamily: 'var(--vmx-display)', fontWeight: 600 }}>{clipWords(video).title}</h2>
+            <h2 id="vmx-player-title" style={{ margin: 0, fontSize: 17, fontFamily: 'var(--vmx-display)', fontWeight: 600 }}>{titleOf(video)}</h2>
             {playlistItems.length > 0 && (
               <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', fontFamily: 'var(--vmx-sans)', marginTop: 2 }}>
                 {playlistItems.length} คลิป
@@ -1700,6 +1657,7 @@ function AddEditModal({ form, setForm, save, onClose, editing }) {
           </div>
         </div>
 
+        <p className="vmx-video-note">คลิปที่เพิ่มเองเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น</p>
         <div className="vmx-btn-row">
           <button type="button" className="vmx-btn vmx-btn-ghost" onClick={onClose}>ยกเลิก</button>
           <button type="button" className="vmx-btn vmx-btn-primary" onClick={save}>บันทึก</button>

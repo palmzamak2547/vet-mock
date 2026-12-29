@@ -1,7 +1,7 @@
 import Mochi from '../components/Mochi.jsx';
-import { topicLecturerLabel } from '../lib/lecturer-name.js';
+import { lecturerLabel } from '../lib/lecturer-name.js';
 import LecturerNames from '../components/LecturerNames.jsx';
-import ReadingEffects from '../components/ReadingEffects.jsx';
+import ReadingEffects, { ReadPicker, ReadTool } from '../components/ReadingEffects.jsx';
 import { MotionEnter } from '../components/MotionFeedback.jsx';
 import MotionLoader from '../components/MotionLoader.jsx';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
@@ -13,7 +13,9 @@ import {
   preloadNotesSubject,
 } from '../data/note-corpus.js';
 import { SUBJECTS, YEARS, yearForSubject } from '../data/curriculum.js';
-import { RichText } from '../lib/richtext.jsx';
+import { RichText, stripRichText } from '../lib/richtext.jsx';
+import { truncateThai } from '../lib/thai-text.js';
+import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { hasTopic } from '../lib/vetwiki/registry.js';
 import { correctionsFor } from '../lib/vetwiki/corrections.js';
 import { sectionId } from '../lib/vetwiki/schema.js';
@@ -36,6 +38,7 @@ import { noteSourceLine } from '../lib/note-source-line.js';
 import ScrollFrame from '../components/ScrollFrame.jsx';
 import { searchKey, searchTerms, matchesAll } from '../lib/search-key.js';
 import { leaveFor } from '../lib/case-entry.js';
+import '../styles-notes.css';
 
 // One topic can only count once a day towards the reading quests, so
 // re-opening the same page cannot tick the counter three times. The day is
@@ -221,6 +224,11 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
     scrollToTopicRef.current = true;
     setActiveTopic(id);
   };
+  const wide = useMediaQuery('(min-width: 881px)');
+  // The search field opens from its tool, and takes the keyboard at once.
+  const [finding, setFinding] = useState(false);
+  const findRef = useRef(null);
+  useEffect(() => { if (finding) findRef.current?.focus(); }, [finding]);
   // A long topic gets a way back up to its header (the pickers, the search
   // and the tools live there): a small pill once the header has scrolled
   // away above. An observer decides, never a scroll listener.
@@ -254,11 +262,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
   const prevTopicId = topicIndex > 0 ? topicIds[topicIndex - 1] : null;
   const nextTopicId = topicIndex >= 0 && topicIndex < topicIds.length - 1 ? topicIds[topicIndex + 1] : null;
 
-  // Template picker → ImageAnnotator (in 'template' mode) bridge.
-  // showTemplateLibrary controls the picker modal; activeTemplate (set
-  // from the picker's onPick) opens the annotator with that SVG as the
-  // canvas background. Closing either resets that piece of state only,
-  // so the user can open the picker again without re-entering Notes.
+  // The sheets to draw on, and the one that is open on the drawing board.
   const [showTemplateLibrary, setShowTemplateLibrary] = useState(false);
   const [activeTemplate, setActiveTemplate] = useState(null);
 
@@ -266,6 +270,7 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
   useEffect(() => {
     if (mainRef.current) mainRef.current.scrollTop = 0;
     setSearch('');
+    setFinding(false);
     // The end observer reports only when its marker starts or stops touching the
     // screen. A jump from below the marker to above it never does, so the
     // "near the end" reading is cleared here and the observer sets it again.
@@ -373,191 +378,94 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
     );
   }
 
+  const goToSection = (card) => {
+    if (!card) return;
+    card.scrollIntoView({ block: 'start', behavior: motionIsReduced() ? 'auto' : 'smooth' });
+    card.querySelector('h3 > button')?.focus({ preventScroll: true });
+  };
+  const sectionAt = (i) => document.querySelectorAll('.vmx-notes-section')[i];
+  const course = subjectMeta?.name || subject;
+  const lecturer = lecturerLabel(topic.lecturer);
+  const coursePick = availableSubjects.length > 1 && (
+    <Pick name="วิชา" shown={course} value={subject} onChange={(e) => switchSubject(e.target.value)}>
+      {subjectShelves.map((shelf) => (
+        <optgroup key={shelf.year} label={shelf.label}>
+          {shelf.items.map((sid) => (
+            <option key={sid} value={sid}>{SUBJECTS.find((s) => s.id === sid)?.name || sid}</option>
+          ))}
+        </optgroup>
+      ))}
+    </Pick>
+  );
+
   return (
     <>
-      <BackBar onBack={goBack || goHome} label={goBack ? backLabel : 'หน้าแรก'} subtitle={subjectMeta?.name || ''} />
-      <div className="vmx-hero">
-        <h1>ทวน<em>เนื้อหา</em></h1>
-        <p>
-          {subjectMeta?.name} — เนื้อหาจากสไลด์เลกเชอร์ปี 2569 และสรุปรุ่นพี่ โดยระบุแหล่งที่มาในแต่ละส่วน
-        </p>
-      </div>
-
-      <FeatureTip id="notes" />
-
-      <div className="vmx-notes-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(220px, 280px) minmax(0, 1fr)', gap: 16, alignItems: 'flex-start' }}>
-        {/* Topic sidebar. Up to 880px wide the picker at the top of the
-            content column takes its place (CSS hides this one): stacked whole,
-            it put a nested scroll box of subject pills between the student and
-            the topic they had just chosen. */}
-        <div className="vmx-notes-sidebar">
-          {/* Subject switcher */}
-          {availableSubjects.length > 1 && (
-            <>
-              {subjectShelves.map((shelf) => (
-              <div key={shelf.year}>
-              <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', marginBottom: 4 }}>
-                {shelf.label}
-              </div>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
-                {shelf.items.map((sid) => {
-                  const meta = SUBJECTS.find((s) => s.id === sid);
-                  const active = sid === subject;
-                  return (
-                    <button
-                      key={sid}
-                      type="button"
-                      // The app's chip, the same control as every other filter
-                      // row: the old all:unset pill plus the 44px rescue class
-                      // grew into a tall oval around 12px text.
-                      className={`vmx-chip ${active ? 'active' : ''}`}
-                      aria-pressed={active}
-                      onClick={() => switchSubject(sid)}
-                      onPointerEnter={() => preloadNotesSubject(sid)}
-                      onFocus={() => preloadNotesSubject(sid)}
-                    >
-                      {meta?.name}
-                    </button>
-                  );
-                })}
-              </div>
-              </div>
-              ))}
-            </>
-          )}
-          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', marginBottom: 6 }}>
-            หัวข้อ
-          </div>
-          {topicIds.map((id) => {
-            const t = notes[id];
-            const active = id === validTopic;
-            return (
-              <button
-                key={id}
-                onClick={() => openTopic(id)}
-                aria-current={active ? 'true' : undefined}
-                style={{
-                  all: 'unset',
-                  display: 'block',
-                  cursor: 'pointer',
-                  padding: '10px 12px',
-                  borderRadius: 10,
-                  background: active ? 'var(--clr-rose-soft)' : 'var(--clr-surface)',
-                  border: `1px solid ${active ? 'var(--clr-rose)' : 'var(--clr-border)'}`,
-                  transition: 'all 0.12s',
-                }}
-              >
-                <div style={{ fontSize: 14, fontWeight: active ? 600 : 500, lineHeight: 1.3 }}>
-                  {t.title}
-                </div>
-                {/* Some decks never name their lecturer, and a bare "by Aj."
-                    reads as a rendering failure rather than a missing field. */}
-                {/* "TBD" is a placeholder in the data, not a person: no line at all. */}
-                {topicLecturerLabel(activeSubject, t.lecturer) && (
-                  <div style={{ fontSize: 14, color: active ? 'var(--clr-ink)' : 'var(--clr-ink-soft)', fontStyle: 'italic', marginTop: 4 }}>
-                    ผู้สอน: <LecturerNames name={topicLecturerLabel(activeSubject, t.lecturer).name} />
-                  </div>
-                )}
-                <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', color: active ? 'var(--clr-ink)' : 'var(--clr-ink-soft)', marginTop: 4 }}>
-                  {t.sections.length} ส่วน
-                </div>
-              </button>
-            );
-          })}
-          <div className="vmx-btn-row" style={{ marginTop: 12, flexDirection: 'column' }}>
-            {goBack && <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goBack} style={{ justifyContent: 'center' }}><Way to="back" /> กลับ</button>}
-            <button className="vmx-btn vmx-btn-ghost vmx-btn-sm" onClick={goHome} style={{ justifyContent: 'center' }}>หน้าแรก</button>
-          </div>
+      <BackBar onBack={goBack || goHome} label={goBack ? backLabel : 'หน้าแรก'} about={course} mochi={!wide} />
+      {/* Phone and upright tablet: the platform's own pickers, one row, so the topic starts on the first screen. */}
+      {!wide && (
+        <div className="vmx-notes-picker">
+          {coursePick}
+          <Pick name="หัวข้อ" shown={`หัวข้อ ${topicIndex + 1} จาก ${topicIds.length}`} value={validTopic} onChange={(e) => openTopic(e.target.value)} className="is-topic">
+            {topicIds.map((id, i) => <option key={id} value={id}>{`${i + 1}. ${notes[id].title}`}</option>)}
+          </Pick>
         </div>
-
-        {/* Main content */}
-        <div ref={mainRef}>
-          {/* Phone and narrow tablet: the platform's own pickers instead of the
-              sidebar, one row each, so the topic starts on the first screen. */}
-          <div className="vmx-notes-picker">
-            {availableSubjects.length > 1 && (
-              <label className="vmx-notes-picker-field">
-                <span>วิชา</span>
-                <select value={subject} onChange={(e) => switchSubject(e.target.value)}>
-                  {subjectShelves.map((shelf) => (
-                    <optgroup key={shelf.year} label={shelf.label}>
-                      {shelf.items.map((sid) => (
-                        <option key={sid} value={sid}>{SUBJECTS.find((s) => s.id === sid)?.name || sid}</option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-              </label>
-            )}
-            <label className="vmx-notes-picker-field">
-              <span>หัวข้อ</span>
-              <select value={validTopic} onChange={(e) => openTopic(e.target.value)}>
-                {topicIds.map((id, i) => <option key={id} value={id}>{`${i + 1}. ${notes[id].title}`}</option>)}
-              </select>
-            </label>
+      )}
+      <div className={`vmx-notes-grid${wide ? ' is-wide' : ''}`}>
+        {/* From 881 px: the course's topics beside the text, the sections of the open one under it. */}
+        {wide && (
+          <div className="vmx-notes-sidebar">
+            {coursePick}
+            <ol className="vmx-notes-topics">
+              {topicIds.map((id, i) => (
+                <li key={id}>
+                  <button type="button" onClick={() => openTopic(id)} aria-current={id === validTopic ? 'true' : undefined}>
+                    <span className="vmx-notes-n">{i + 1}</span>
+                    <span>{notes[id].title}</span>
+                  </button>
+                  {id === validTopic && <SectionLinks sections={filteredSections} onGo={(at) => goToSection(sectionAt(at))} />}
+                </li>
+              ))}
+            </ol>
           </div>
-          <div ref={topicHeadRef} tabIndex={-1} className="vmx-notes-topic-head" style={{ marginBottom: 16, padding: 16, borderRadius: 12, background: 'var(--clr-surface)', border: '1px solid var(--clr-border)', boxShadow: 'var(--shadow-sm)' }}>
-            <div className="vmx-notes-topic-kicker">
-              {topicLecturerLabel(activeSubject, topic.lecturer) ? `หัวข้อ ${topicIndex + 1} จาก ${topicIds.length}, ผู้สอน ${topicLecturerLabel(activeSubject, topic.lecturer).name}` : `หัวข้อ ${topicIndex + 1} จาก ${topicIds.length}`}
-            </div>
-            <h2 style={{ margin: '0 0 8px', fontFamily: 'var(--vmx-display)', fontSize: 22, fontWeight: 600 }}>
-              {topic.title}
-            </h2>
-            {topic.summary && (
-              <div style={{
-                fontSize: 14,
-                color: 'var(--clr-ink)',
-                lineHeight: 1.6,
-                marginBottom: 12,
-                padding: '10px 14px',
-                borderRadius: 8,
-                background: 'var(--clr-surface-2)',
-                border: '1px solid var(--clr-border)',
-              }}>
-                <span style={{ fontWeight: 700, color: 'var(--clr-gold-text)', marginRight: 6 }}>สรุปสั้น:</span>
-                {topic.summary}
-              </div>
+        )}
+
+        <div ref={mainRef}>
+          <div ref={topicHeadRef} tabIndex={-1} className="vmx-hero vmx-notes-topic-head">
+            <h1>{topic.title}</h1>
+            {lecturer && <p><span className="vmx-sr-only">ผู้สอน: </span><LecturerNames name={lecturer.name} /></p>}
+          </div>
+
+          {/* highlight prop uses the debounced value so RichText doesn't
+              re-walk every text node on every keystroke. The visible
+              <input> still reads `search` for instant feedback. */}
+          <ReadingEffects
+            contentKey={`${subject}:${validTopic}:${debouncedSearch}`}
+            lead={(
+              <>
+                {!wide && filteredSections.length > 1 && (
+                  <ReadPicker icon="menu" label="สารบัญ" value="" onChange={(e) => goToSection(sectionAt(e.target.value))}>
+                    <option value="" disabled hidden>สารบัญ</option>
+                    {filteredSections.map((sec, i) => <option key={sectionNumber.get(sec)} value={i}>{`${sectionNumber.get(sec)}. ${stripRichText(sec.heading)}`}</option>)}
+                  </ReadPicker>
+                )}
+                <ReadTool icon="search" label="ค้นหา" aria-expanded={finding} onClick={() => { setFinding(!finding); setSearch(''); }} />
+              </>
             )}
-            {/* Cross-link to the governed VetWiki version — only for topics
-                that actually have one, and only while the feature is on. */}
-            {FEATURE_FLAGS.VETWIKI_ENABLED !== false && onOpenWiki && hasTopic(subject, validTopic) && (
-              <button
-                type="button"
-                className="vmx-chip"
-                onClick={() => onOpenWiki(subject, validTopic)}
-                title="ดูหัวข้อนี้แบบบอกที่มาได้ทุกส่วน"
-                style={{ marginBottom: 10, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }}
-              >
-                <NavIcon name="wiki" size={14} />
-                <span>ดูฉบับตรวจสอบได้ใน VetWiki</span>
-              </button>
+            trail={(
+              <>
+                <ReadTool icon="pen" label="วาด" aria-label="วาดบนแบบฝึก" onClick={() => setShowTemplateLibrary(true)} />
+                {/* The browser's print sheet is also where "save as PDF" lives. */}
+                <ReadTool icon="sheet" label="พิมพ์" onClick={() => window.print()} />
+                {/* The governed VetWiki version, only for topics that have one, and only while the feature is on. */}
+                {FEATURE_FLAGS.VETWIKI_ENABLED !== false && onOpenWiki && hasTopic(subject, validTopic) && (
+                  <ReadTool icon="wiki" label="VetWiki" aria-label="ดูฉบับตรวจสอบได้ใน VetWiki" onClick={() => onOpenWiki(subject, validTopic)} />
+                )}
+              </>
             )}
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
-              <button
-                type="button"
-                onClick={() => setShowTemplateLibrary(true)}
-                className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-                style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 6 }}
-                title="เปิดแบบฝึกวาดโครงกระดูก ECG ทันตกรรม และผลตรวจ"
-              >
-                <NavIcon name="pen" size={14} />
-                <span>วาดบนแบบฝึก</span>
-              </button>
-              {/* With the topic, on every screen: it used to live only at the
-                  foot of the sidebar, which a phone never shows. The browser's
-                  print sheet is also where "save as PDF" lives. */}
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="vmx-btn vmx-btn-ghost vmx-btn-sm"
-                style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 6 }}
-                title="พิมพ์ หรือเลือกบันทึกเป็น PDF จากหน้าพิมพ์ของเบราว์เซอร์"
-              >
-                <NavIcon name="files" size={14} />
-                <span>พิมพ์</span>
-              </button>
-            </div>
+          >
+          {finding && (
             <input
+              ref={findRef}
               type="search"
               className="vmx-notes-search"
               placeholder="ค้นหาในหัวข้อนี้"
@@ -565,12 +473,9 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
               enterKeyHint="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              // No fontSize here: the inline 13px beat styles.css's max(16px, 1em)
-        // floor, and iOS zooms the page whenever a focused input is under 16px.
-        style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--clr-border)', background: 'var(--clr-bg)', color: 'var(--clr-ink)', fontFamily: 'inherit' }}
             />
-          </div>
-
+          )}
+          {topic.summary && <Summary key={`${subject}:${validTopic}`} text={topic.summary} />}
           {filteredSections.length === 0 && (
             <div className="vmx-empty">
               <Mochi state="curious" size={48} slot="search-empty" className="vmx-empty-mochi" />ไม่พบเนื้อหาที่ตรงกับ “{search}”
@@ -580,10 +485,6 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
             </div>
           )}
 
-          {/* highlight prop uses the debounced value so RichText doesn't
-              re-walk every text node on every keystroke. The visible
-              <input> still reads `search` for instant feedback. */}
-          <ReadingEffects contentKey={`${subject}:${validTopic}:${debouncedSearch}`}>
           {filteredSections.map((section) => {
             const id = sectionId(subject, validTopic, section.heading);
             const conflicts = correctionsFor(id);
@@ -607,9 +508,11 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
 
           {headAway && !endNear && (
             <button type="button" className="vmx-wiki-toc-return vmx-reading-return" onClick={backToTopicHead}>
-              <span aria-hidden="true">↑</span> กลับไปต้นหัวข้อ
+              <NavIcon name="undo" size={18} /> กลับไปต้นหัวข้อ
             </button>
           )}
+
+          <FeatureTip id="notes" />
 
           {/* The end of a topic is where the next one is wanted: before this,
               the only way on was back up to the topic list. */}
@@ -634,19 +537,82 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
 
       {showTemplateLibrary && (
         <TemplateLibrary
-          onPick={(url) => setActiveTemplate(url)}
+          onPick={setActiveTemplate}
           onClose={() => setShowTemplateLibrary(false)}
         />
       )}
       {activeTemplate && (
         <ImageAnnotator
           mode="template"
-          templateUrl={activeTemplate}
-          alt="แบบฝึกวาดกายวิภาค"
+          sheet={activeTemplate}
           onClose={() => setActiveTemplate(null)}
         />
       )}
     </>
+  );
+}
+
+// A picker of the platform under words of our own: "หัวข้อ 3 จาก 17" on the page, the whole list on a tap.
+function Pick({ name, shown, className = '', children, ...select }) {
+  return (
+    <label className={`vmx-notes-picker-field ${className}`.trim()}>
+      <span className="vmx-sr-only">{name}</span>
+      <b aria-hidden="true">{shown}</b>
+      <span className="vmx-turn" aria-hidden="true" />
+      <select {...select}>{children}</select>
+    </label>
+  );
+}
+
+// What the topic is about, in three or four lines; the rest on a tap, and whole on paper.
+function Summary({ text }) {
+  const [open, setOpen] = useState(false);
+  if (open || text.length <= 220) return <p className="vmx-notes-sum">{text}</p>;
+  // At a space where there is one: Thai writes its phrases apart.
+  const space = text.lastIndexOf(' ', 180);
+  const short = truncateThai(text, space > 120 ? space : 180);
+  return (
+    <div className="vmx-notes-sum is-cut">
+      <p>{short} <button type="button" onClick={() => setOpen(true)}>อ่านต่อ</button></p>
+      <p>{text}</p>
+    </div>
+  );
+}
+
+// The sections of the open topic, in the side column, with the one being read marked.
+function SectionLinks({ sections, onGo }) {
+  const [here, setHere] = useState(0);
+  const list = useRef(null);
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+    const cards = [...document.querySelectorAll('.vmx-notes-section')];
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }
+      const first = cards.findIndex((card) => seen.has(card));
+      if (first >= 0) setHere(first);
+    }, { rootMargin: '-80px 0px -60% 0px' });
+    cards.forEach((card) => io.observe(card));
+    return () => io.disconnect();
+  }, [sections]);
+  // The column scrolls by itself, so the mark never leaves it. The page stays where it is.
+  useEffect(() => {
+    const row = list.current?.children[here];
+    const box = row?.closest('.vmx-notes-sidebar');
+    if (!box) return;
+    const r = row.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    if (r.top < b.top) box.scrollTop -= b.top - r.top + 48;
+    else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + 48;
+  }, [here]);
+  return (
+    <ul ref={list} className="vmx-notes-toc" aria-label="สารบัญ">
+      {sections.map((sec, i) => (
+        <li key={i}>
+          <button type="button" aria-current={i === here ? 'location' : undefined} onClick={() => onGo(i)}>{stripRichText(sec.heading)}</button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -656,56 +622,50 @@ export default function NotesView({ subject: subjectProp = 'com5', initialTopic 
 // Without it a long topic re-split the text of every section on each letter.
 const SectionBlock = memo(function SectionBlock({ section, number, highlight, conflicts, figSectionId = null }) {
   const [open, setOpen] = useState(true);
+  // A section that a tap opens unfolds; one that came with the page stands there from the start.
+  const opened = useRef(false);
+  const Body = opened.current ? MotionEnter : 'div';
   const hasConflict = conflicts.length > 0;
 
   return (
-    <div className="vmx-notes-section" data-section={figSectionId} style={{ marginBottom: 16, borderRadius: 12, background: 'var(--clr-surface)', border: '1px solid var(--clr-border)', boxShadow: 'var(--shadow-sm)', overflow: 'hidden' }}>
+    <div className="vmx-notes-section" data-section={figSectionId}>
       {/* The ARIA accordion pattern: the heading WRAPS the button. These
           section titles were styled divs inside the button, so they looked like
           headings but a screen reader could not jump between them the way it
           can in the wiki — and heading-inside-button is invalid content model,
           which most assistive tech flattens anyway. */}
-      <h3 style={{ margin: 0, font: 'inherit' }}>
-      <button
-        onClick={() => setOpen(!open)}
-        type="button"
-        aria-expanded={open}
-        style={{ all: 'unset', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', width: '100%', boxSizing: 'border-box', borderBottom: open ? '1px solid var(--clr-border)' : 'none' }}
-      >
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 14, fontFamily: 'var(--vmx-sans)', fontVariantNumeric: 'tabular-nums', color: 'var(--clr-ink-soft)', marginBottom: 2 }}>
-            §{number}
-          </div>
-          <div style={{ fontFamily: 'var(--vmx-display)', fontSize: 17, fontWeight: 600, lineHeight: 1.3 }}>
-            <RichText text={section.heading} highlight={highlight} />
-          </div>
+      <h3>
+      <button onClick={() => { opened.current = true; setOpen(!open); }} type="button" aria-expanded={open}>
+        <span className="vmx-notes-n">{number}</span>
+        <span>
+          <RichText text={section.heading} highlight={highlight} />
           {/* The note body below has already been corrected to match the
               evidence. Without this marker a student revising here would read
               the corrected version and never learn the lecturer marks it
               differently — which is the opposite of useful before an exam. */}
           {hasConflict && (
-            <div style={{ marginTop: 5, fontSize: 14, fontWeight: 700, color: 'var(--clr-rose-text)' }}>
+            <span className="vmx-notes-conflicts">
               {conflicts.length === 1 ? 'มี 1 จุดที่หลักฐานไม่ตรงกับที่บรรยาย' : `มี ${conflicts.length} จุดที่หลักฐานไม่ตรงกับที่บรรยาย`}
-            </div>
+            </span>
           )}
-        </div>
+        </span>
         <span className="vmx-turn" aria-hidden="true" />
       </button>
       </h3>
 
       {open && (
-        <MotionEnter effect="accordion" className="vmx-notes-section-body">
+        <Body className="vmx-notes-section-body" {...(opened.current ? { effect: 'accordion' } : null)}>
           {section.body.map((item, i) => <BodyItem key={i} item={item} highlight={highlight} />)}
           {conflicts.map((c, i) => <ConflictNote key={i} item={c} />)}
           {/* Shared with the VetWiki article page — one figure renderer,
               two surfaces, zero drift. */}
           <SlideFigures sectionId={figSectionId} source={section.source || ''} />
           {section.source && (
-            <div style={{ marginTop: 14, paddingTop: 10, borderTop: '1px dashed var(--clr-border)', fontSize: 14, fontFamily: 'var(--vmx-sans)', color: 'var(--clr-ink-soft)', fontStyle: 'italic' }}>
+            <div className="vmx-notes-source">
               แหล่งที่มา: {noteSourceLine(section.source)}
             </div>
           )}
-        </MotionEnter>
+        </Body>
       )}
     </div>
   );
@@ -723,8 +683,8 @@ function BodyItem({ item, highlight }) {
 
   if (item.sub) {
     return (
-      <div style={{ margin: '16px 0' }}>
-        <div style={{ fontFamily: 'var(--vmx-display)', fontWeight: 600, fontSize: 14, marginBottom: 8, color: 'var(--clr-ink)' }}>
+      <div className="vmx-notes-sub">
+        <div className="vmx-notes-sub-name">
           <RichText text={item.sub} highlight={highlight} />
         </div>
         {item.body?.map((b, i) => <BodyItem key={i} item={b} highlight={highlight} />)}
@@ -764,16 +724,11 @@ function BodyItem({ item, highlight }) {
   }
 
   if (item.callout) {
-    const palette = {
-      tip: { bg: 'rgba(74, 107, 74, 0.10)', border: 'var(--clr-sage)', icon: 'bulb' },
-      warn: { bg: 'rgba(184, 137, 64, 0.12)', border: 'var(--clr-gold)', icon: 'caution' },
-      flag: { bg: 'var(--clr-rose-soft)', border: 'var(--clr-rose)', icon: 'flag' },
-    };
-    const p = palette[item.kind] || palette.tip;
+    const icon = { warn: 'caution', flag: 'flag' }[item.kind] || 'bulb';
     return (
-      <div style={{ margin: '12px 0', padding: '10px 14px', borderRadius: 10, background: p.bg, fontSize: 'max(14px, 0.93em)', lineHeight: 1.65 }} className="vmx-notes-callout">
-        <span style={{ marginInlineEnd: 6, display: 'inline-block', verticalAlign: '-0.15em', color: p.border }}><NavIcon name={p.icon} size={16} /></span>
-        <RichText text={withoutSign(item.callout)} highlight={highlight} />
+      <div className={`vmx-notes-callout is-${icon}`}>
+        <NavIcon name={icon} size={18} />
+        <div><RichText text={withoutSign(item.callout)} highlight={highlight} /></div>
       </div>
     );
   }

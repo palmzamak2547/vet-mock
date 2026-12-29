@@ -33,13 +33,22 @@ function write(list) {
 
 export const listChats = () => read().sort((a, b) => b.updated - a.updated);
 
+// Pictures are not kept: a base64 photo would fill the quota in a few chats. An answer that was still being written is
+// kept as far as it got, as one that was stopped.
+const asKept = ({ image, ...m }) => ({
+  ...m, hadImage: m.hadImage || !!image, ...(m.status && !m.done ? { stopped: true, done: true, status: null } : {}),
+});
+
 export function saveChat(chat) {
   if (!chat.messages.length) return 'ok';
   const list = read().filter((c) => c.id !== chat.id);
-  // images are not kept: a base64 photo would fill the quota in a few chats
-  const messages = chat.messages.map(({ image, ...m }) => ({ ...m, hadImage: m.hadImage || !!image }));
-  list.unshift({ ...chat, messages, updated: Date.now() });
+  list.unshift({ ...chat, messages: chat.messages.map(asKept), updated: Date.now() });
   return write(list);
+}
+
+/** A chat taken out of the list by mistake, back in its place. */
+export function restoreChat(chat) {
+  return write([...read().filter((c) => c.id !== chat.id), chat].sort((a, b) => b.updated - a.updated));
 }
 
 export function deleteChat(id) {

@@ -456,7 +456,7 @@ export default {
    }
   },
   {
-   "number": "Small embryo/IVP embryos are good for freezing 70%",
+   "number": "Small embryo/IVP embryos are good for freezing → 70%",
    "t": 286,
    "slide": {
     "doc": "title-0cff1d",

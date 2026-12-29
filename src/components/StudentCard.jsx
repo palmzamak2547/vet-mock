@@ -34,7 +34,7 @@ export default function StudentCard({ face, compact = false, still = false, clas
       data-frame={face.frame}
       data-backdrop={face.backdrop.id}
     >
-      {face.backdrop.src && <img className="vmx-scard__bd" src={face.backdrop.src} alt="" aria-hidden="true" decoding="async" />}
+      {face.backdrop.src && <img className={`vmx-scard__bd${face.backdrop.turned ? ' is-turned' : ''}`} src={face.backdrop.src} alt="" aria-hidden="true" decoding="async" />}
       {!still && <span className="vmx-scard__sheen" aria-hidden="true" />}
       <div className="vmx-scard__top">
         <span className="vmx-scard__brand">{face.brand}</span>

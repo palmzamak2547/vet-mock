@@ -73,7 +73,7 @@ test('a curated set is picked in order; ordinary practice still shuffles', () =>
 test('a predicted paper waits for its own year, draws bank questions only, and a written part is untimed', () => {
   const fn = between('const startExam = async (overrides = {}) => {', 'const finishExam = async () => {');
   // Offline the night before, the other years' banks may never have been fetched.
-  assert.match(fn, /const needsFullRegistry = isUserCuratedPool \|\| \(Boolean\(onlyIds\) && !keepOrder\);/);
+  assert.match(fn, /const needsFullRegistry = \(isUserCuratedPool && !yearHoldsIt\) \|\| \(Boolean\(onlyIds\) && !keepOrder\);/);
   assert.ok(fn.indexOf('const keepOrder =') < fn.indexOf('const needsFullRegistry ='), 'keepOrder must be known before the banks to wait for are chosen');
   // A personal question restored from a backup under a bank id is not part of the paper.
   assert.match(fn, /\(keepOrder \? QB : examQuestions\)\.filter\(/);

@@ -48,6 +48,11 @@ export const DEFAULT_CARD = Object.freeze({ backdrop: 'paw-trail', frame: 'plain
 const BACKDROP_ART = Object.fromEntries(IG_BACKGROUNDS.map((b) => [b.id, b]));
 export const backdropLabel = (id) => (id === 'paper' ? 'กระดาษเรียบ' : BACKDROP_ART[id]?.label || '');
 export const backdropSrc = (id) => BACKDROP_ART[id]?.src || null;
+/** The figures of a card stand on its left and the year at its top, so a backdrop is drawn low on the right: it comes in between
+    these shares of the width and of the height (styles-card.css, share-card/student-card.js). The paw trail runs up the left
+    side of its picture, so that one is turned round. */
+export const PLATE_FADE = Object.freeze({ across: [0.5, 0.74], down: [0.08, 0.24] });
+const TURNED = Object.freeze(['paw-trail']);
 
 const has = (list, v) => typeof v === 'string' && list.includes(v);
 const fresh = () => ({ backdrop: DEFAULT_CARD.backdrop, frame: DEFAULT_CARD.frame, title: null, trophies: [] });
@@ -175,7 +180,7 @@ export function cardFace({ card = DEFAULT_CARD, name = '', picture = '', photo =
     photo: String(photo || ''),
     yearLine: String(yearLine || ''),
     brand: 'VetMock',
-    backdrop: { id: c.backdrop, src: backdropSrc(c.backdrop), label: backdropLabel(c.backdrop) },
+    backdrop: { id: c.backdrop, src: backdropSrc(c.backdrop), label: backdropLabel(c.backdrop), turned: TURNED.includes(c.backdrop) },
     frame: has(CARD_FRAMES, c.frame) ? c.frame : 'plain',
     title: c.title ? BADGE_ART[c.title]?.label || null : null,
     trophies: (c.trophies || []).filter((id) => BADGE_ART[id]).map((id) => ({ id, src: BADGE_ART[id].src, label: BADGE_ART[id].label })),

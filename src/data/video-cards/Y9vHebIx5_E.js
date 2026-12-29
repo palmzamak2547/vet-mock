@@ -634,7 +634,7 @@ export default {
    }
   },
   {
-   "number": "Temp (45-50 °C) and",
+   "number": "Temp (45-50 °C) and",
    "t": 900,
    "slide": {
     "doc": "artificial-insemination-b7ec95",
@@ -642,23 +642,7 @@ export default {
    }
   },
   {
-   "number": "60%",
-   "t": 1140,
-   "slide": {
-    "doc": "artificial-insemination-b7ec95",
-    "page": 11
-   }
-  },
-  {
-   "number": "30%",
-   "t": 1140,
-   "slide": {
-    "doc": "artificial-insemination-b7ec95",
-    "page": 11
-   }
-  },
-  {
-   "number": "70-80% of total sperm: caudal epididymis",
+   "number": "70-80% of total sperm: caudal epididymis",
    "t": 1380,
    "slide": {
     "doc": "artificial-insemination-b7ec95",
@@ -666,7 +650,7 @@ export default {
    }
   },
   {
-   "number": "48-72 h storage",
+   "number": "48-72 h storage",
    "t": 1800,
    "slide": {
     "doc": "artificial-insemination-b7ec95",
@@ -674,23 +658,7 @@ export default {
    }
   },
   {
-   "number": "60-70%",
-   "t": 1800,
-   "slide": {
-    "doc": "artificial-insemination-b7ec95",
-    "page": 19
-   }
-  },
-  {
-   "number": "30-65%",
-   "t": 1800,
-   "slide": {
-    "doc": "artificial-insemination-b7ec95",
-    "page": 19
-   }
-  },
-  {
-   "number": "Not for all stallions: good (>50% motility)",
+   "number": "Not for all stallions: good (>50% motility)",
    "t": 1800,
    "slide": {
     "doc": "artificial-insemination-b7ec95",
@@ -698,7 +666,7 @@ export default {
    }
   },
   {
-   "number": "Maintain the semen at 5-8 °C",
+   "number": "Maintain the semen at 5-8 °C",
    "t": 1800,
    "slide": {
     "doc": "artificial-insemination-b7ec95",
@@ -706,7 +674,7 @@ export default {
    }
   },
   {
-   "number": "Transport and use within 2-3 days",
+   "number": "Transport and use within 2-3 days",
    "t": 1800,
    "slide": {
     "doc": "artificial-insemination-b7ec95",
@@ -746,7 +714,7 @@ export default {
    }
   },
   {
-   "number": "Every 2 days",
+   "number": "Every 2 days",
    "t": 3300,
    "slide": {
     "doc": "artificial-insemination-b7ec95",
@@ -754,7 +722,7 @@ export default {
    }
   },
   {
-   "number": "Every 4-6 h",
+   "number": "Every 4-6 h",
    "t": 3300,
    "slide": {
     "doc": "artificial-insemination-b7ec95",
@@ -783,14 +751,6 @@ export default {
    "slide": {
     "doc": "infertility-infectious-disease-stallion-ff38ed",
     "page": 7
-   }
-  },
-  {
-   "number": "25 % (0.66 mg/kg)",
-   "t": 3900,
-   "slide": {
-    "doc": "infertility-infectious-disease-stallion-ff38ed",
-    "page": 10
    }
   },
   {

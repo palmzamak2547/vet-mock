@@ -73,6 +73,12 @@ study annotations (see `lib/vetwiki/schema.js wikiTitle`). *Consolidated 2026-09
 (`npm run fonts:convert`), Google Fonts no longer serves Sarabun; only the six
 wired weights exist.*
 
+**Signs.** `✓ ✗ ◐ ≥ ≤ ≠ ≈ − μ CO₂ 10⁶ ↔ ⇒ ♀ ♂ ★` are part of the site's type
+on all four sites: `public/fonts/sarabun-signs-{400,600}.woff2`, under 4 KB each, asked
+for only by a page that shows one (`unicode-range`). Type them as plain characters.
+A sign that is missing is added in `scripts/sign-font.py` (`npm run fonts:signs`);
+`tests/unit/sign-font.test.mjs` fails when a question types one the files lack.
+
 **Where Thai lines end.** Thai has no spaces, so the browser cuts words with a
 dictionary of its own, and it cuts compounds (`พื้น/ฐาน`, `โปรโต/ซัว`) as two.
 - Content (questions, explanations, VetWiki, glossary) goes through `RichText`
@@ -97,7 +103,7 @@ Strong: flat buttons (`.vmx-btn*`), `BackBar`, `ViewFallback` skeleton,
 remote loading/empty/error views reuse `StatePanel`. **Debt** (Phase 1-3): legacy
 views still contain thousands of inline `style={{}}` declarations; shared shell
 and core study views migrate to named classes first. Eight duplicate card families → one `.vmx-card`
-base; remaining press interactions → `.vmx-pressable-card`; long-list skeleton
+base; a row that opens something is one button (`.vmx-acct-line`, `.vmx-group-line`), never a card with a button in it; long-list skeleton
 patterns can still converge further.
 
 ## Rules
@@ -124,11 +130,14 @@ patterns can still converge further.
 `src/styles-charts.css` loads with every page that draws columns or a line (`src/components/charts/`). The ring, a course's round picture (`src/components/CourseMark.jsx`) and the chart colours (`--chart-*`) are in `src/styles.css`, since Home draws them too.
 `src/styles-source-mark.css` loads where a source shows its mark (`src/components/SourceMark.jsx`): VetWiki and the library.
 `src/styles-conflict.css` loads with the box that shows two sources that disagree (`src/components/ConflictNote.jsx`), in VetWiki and the summary reader.
+`src/styles-words.css` loads with the glossary (`WordsView`): its skyline of letters, its list and a word's own card.
+`src/styles-missed.css` loads with the list of missed questions beside a score (`src/components/MissedAnswers.jsx`).
 `src/styles-topic.css` loads with a course's page of topics (`TopicSelectView`): its cards, bars and key.
 `src/styles-wrapped.css` loads with the story of a term (`PhaseWrappedView`), `src/styles-annotator.css` with drawing on a picture (`ImageAnnotator`).
 `src/styles-pdf-ink.css` loads with the PDF reader: its shell, tools, pages and page list, and the lasso, notebooks and tape.
 `src/styles-summary.css` loads with the video summary reader and sets its Glass header layout.
 `src/styles-phase.css` loads with the exam period picker.
+`src/styles-exam-map.css` loads with the map of a set (`src/components/ExamMap.jsx`): beside the question from 1024 px, in a dialog below that.
 `src/styles-scope.css` loads with the sheet that changes the class year and the exam period (`components/ScopeSheet.jsx`).
 
 A new sheet over a page opens through `src/hooks/useBackCloses.js`, so Back closes it, and takes its head's drag from `src/hooks/useSheetDrag.js`.

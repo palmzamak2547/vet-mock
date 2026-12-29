@@ -8,8 +8,8 @@
 //
 // The icon cannot simply go: some notes are what a student uses to skip a
 // topic this week — "ไม่ออกสอบ", "สอนแต่ไม่ออกข้อสอบ", a lecture the
-// timetable puts "หลังสอบกลางภาค". Those carry lecturerNoteKind: 'caveat' in
-// curriculum-notes.js and keep exactly one warning sign; the card draws it, the data never
+// timetable puts "หลังสอบกลางภาค". Those carry a lecturerNoteTag in
+// curriculum-notes.js, a few words that stand on the card with one warning sign; the card draws it, the data never
 // does. This file is the guard that a caveat cannot lose its mark.
 // ============================================================
 
@@ -25,7 +25,7 @@ const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8')
 const NOTES = new Map();
 for (const s of SUBJECTS.map(withNotes)) {
   for (const t of s.topics || []) {
-    if (t.lecturerNote || t.lecturerNoteKind) NOTES.set(`${s.id}:${t.id}`, t);
+    if (t.lecturerNote || t.lecturerNoteTag) NOTES.set(`${s.id}:${t.id}`, t);
   }
 }
 
@@ -52,19 +52,19 @@ test('the walk reaches every lecturerNote in curriculum-notes.js', () => {
 });
 
 test('UI-14: every note that says a topic is off the paper carries the caveat flag', () => {
-  const missing = [...NOTES].filter(([, t]) => OFF_THE_PAPER.test(t.lecturerNote || '') && t.lecturerNoteKind !== 'caveat')
+  const missing = [...NOTES].filter(([, t]) => OFF_THE_PAPER.test(t.lecturerNote || '') && !t.lecturerNoteTag)
     .map(([k, t]) => `${k}: ${t.lecturerNote}`);
   assert.deepEqual(missing, []);
 });
 
 test('UI-14: every note that mentions ไม่ออกสอบ or หลังสอบ is flagged, or is a recorded exception', () => {
   const undecided = [...NOTES]
-    .filter(([k, t]) => /ไม่ออก(?:ข้อ)?สอบ|หลังสอบ/.test(t.lecturerNote || '') && t.lecturerNoteKind !== 'caveat' && !NOT_A_CAVEAT.has(k))
+    .filter(([k, t]) => /ไม่ออก(?:ข้อ)?สอบ|หลังสอบ/.test(t.lecturerNote || '') && !t.lecturerNoteTag && !NOT_A_CAVEAT.has(k))
     .map(([k, t]) => `${k}: ${t.lecturerNote}`);
   assert.deepEqual(undecided, []);
   for (const k of NOT_A_CAVEAT.keys()) {
     assert.ok(NOTES.has(k), `${k} is listed as an exception but has no note any more`);
-    assert.notEqual(NOTES.get(k).lecturerNoteKind, 'caveat', `${k} is flagged after all; drop it from NOT_A_CAVEAT`);
+    assert.ok(!NOTES.get(k).lecturerNoteTag, `${k} is flagged after all; drop it from NOT_A_CAVEAT`);
   }
 });
 
@@ -79,7 +79,7 @@ test('UI-14: the off-the-paper notes named in the audit keep their mark', () => 
     'zoonoses:zoo-mycoses',
   ]) {
     assert.ok(NOTES.has(k), `${k} lost its note`);
-    assert.equal(NOTES.get(k).lecturerNoteKind, 'caveat', `${k} is not flagged`);
+    assert.ok(NOTES.get(k).lecturerNoteTag, `${k} is not flagged`);
   }
 });
 
@@ -87,9 +87,9 @@ test('UI-14: no note renders two warning signs, and the flag is well-formed', ()
   for (const [k, t] of NOTES) {
     // The card draws the leading icon from the flag; the data never does.
     assert.ok(!/^\s*⚠/.test(t.lecturerNote || ''), `${k} starts with its own ⚠️`);
-    if (t.lecturerNoteKind !== undefined) {
-      assert.equal(t.lecturerNoteKind, 'caveat', `${k}: unknown lecturerNoteKind ${t.lecturerNoteKind}`);
-      assert.ok(t.lecturerNote, `${k}: a caveat flag with no note`);
+    if (t.lecturerNoteTag !== undefined) {
+      assert.ok(t.lecturerNoteTag.length <= 26, `${k}: the tag is a sentence: ${t.lecturerNoteTag}`);
+      assert.ok(t.lecturerNote, `${k}: a tag with no note behind it`);
     }
   }
 });
@@ -98,33 +98,32 @@ test('UI-14: the topic card draws the warning sign for a caveat only, and a neut
   const view = read('src/views/TopicSelectView.jsx');
   assert.doesNotMatch(view, /<span className="vmx-topic-note">(?:⚠️ |<Caution>)\{t\.lecturerNote\}<\/span>/,
     'the unconditional icon is back');
-  assert.match(view, /const caveat = t\.lecturerNoteKind === 'caveat'/);
+  assert.match(view, /const caveat = t\.lecturerNoteTag;/);
   // Exactly one icon, drawn for a caveat only, and hidden from the screen
   // reader, which hears the caveat itself instead.
-  assert.equal((view.match(/<Caution>\{t\.lecturerNote\}/g) || []).length, 1, 'one warning sign in the topic card markup');
-  assert.match(view, /\{caveat && t\.lecturerNote && !isEmpty && \(\s*<span className="vmx-topic-note is-caveat">\s*<Caution>\{t\.lecturerNote\}<\/Caution>/);
+  assert.equal((view.match(/<Caution>\{caveat\}/g) || []).length, 1, 'one warning sign in the topic card markup');
+  assert.match(view, /\{caveat && !isEmpty && <span className="vmx-topic-tag"><Caution>\{caveat\}<\/Caution><\/span>\}/);
   // The note sits inside a button whose aria-label replaces its contents, so
   // a caveat has to be in that label or a screen-reader user never hears
   // "ไม่ออกสอบ".
-  assert.match(view, /const primaryLabel = `\$\{primaryLabelBase\}\$\{unscoped \? ', ยังไม่ระบุช่วงสอบ' : ''\}\$\{isRead \? ', อ่านแล้ว' : ''\}\$\{caveat && !isEmpty \? `, \$\{t\.lecturerNote\}` : ''\}`;/);
+  assert.match(view, /const primaryLabel = `\$\{primaryLabelBase\}\$\{unscoped \? ', ยังไม่ระบุช่วงสอบ' : ''\}\$\{isRead \? ', อ่านแล้ว' : ''\}\$\{caveat && !isEmpty \? `, \$\{caveat\}` : ''\}`;/);
 });
 
-test('UI-14: a neutral note reads upright at 14px (the Thai floor); a caveat reads in full ink', () => {
-  const css = read('src/styles-topic.css');
-  const rule = css.match(/\n\.vmx-topic-note \{([^}]*)\}/)?.[1];
-  assert.ok(rule, '.vmx-topic-note moved');
+test('UI-14: the few words on the card read upright at 14px (the Thai floor), in full ink', () => {
+  const rule = read('src/styles-topic.css').match(/\n\.vmx-topic-tag \{([^}]*)\}/)?.[1];
+  assert.ok(rule, '.vmx-topic-tag moved');
   assert.match(rule, /font-size: 14px;/);
+  assert.match(rule, /color: var\(--clr-ink\);/);
   assert.doesNotMatch(rule, /font-style: italic/, 'slanted Thai at this size is harder to read');
-  assert.match(css, /\.vmx-topic-note\.is-caveat \{[^}]*color: var\(--clr-ink\);/);
 });
 
 test('5.226: a schedule or provenance note leaves the card for the page\'s one folded row', () => {
   const view = read('src/views/TopicSelectView.jsx');
-  // The card draws a note only for a caveat.
-  assert.doesNotMatch(view, /\{t\.lecturerNote && !isEmpty && \(/, 'a neutral note is back on the card');
-  // Every other note is in one closed row for the page.
+  // The card draws no note, only a caveat's few words.
+  assert.equal((view.match(/\{t\.lecturerNote\}/g) || []).length, 1, 'a whole note is back on the card');
+  // Every whole note, a caveat's too, is in one closed row for the page.
   assert.match(view, /<details className="vmx-topic-prov">\s*<summary>ที่มาและตารางสอนของแต่ละหัวข้อ<\/summary>/);
-  assert.match(view, /t\.lecturerNote && t\.lecturerNoteKind !== 'caveat'/);
+  assert.match(view, /hasTopicContent\(t\) && t\.lecturerNote\);/);
 });
 
 test('the folded notes row carries the same open marker as the empty-topics row under it', () => {

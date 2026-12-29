@@ -4,7 +4,7 @@
 // ends; and the entrance's dots settle on the border they aim at. OWNER: landing role.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HEAVY, LAYER_KEYS, MIN_OPACITY, VARIANTS, chapterAt, layoutValues, pickVariant, scene, smooth, stageScale } from '../../src/landing/story/layout.js';
+import { HEAVY, LAYER_KEYS, MIN_OPACITY, VARIANTS, chapterAt, layoutValues, pickVariant, scene, smooth, stageScale, storyFits } from '../../src/landing/story/layout.js';
 import { KEYFRAME_STEPS, keyframesCss } from '../../src/landing/story/keyframes.js';
 import { herdFacts } from '../../src/landing/herd/data.js';
 import { gatherToBorders, perimeterLength, perimeterPoint } from '../../src/entrance/gather.js';
@@ -186,3 +186,8 @@ for (const v of Object.values(VARIANTS)) {
     }
   });
 }
+
+test('a page as narrow as a phone at 150% text tells the story still', () => {
+  assert.equal(storyFits(260), false);
+  for (const width of [320, 390, 820, 1280]) assert.equal(storyFits(width), true, `${width} px`);
+});

@@ -561,14 +561,6 @@ export default {
    }
   },
   {
-   "number": "→10-21 days",
-   "t": 1860,
-   "slide": {
-    "doc": "feline-upper-respiratory-infection-7-apr-2026-bd86e9",
-    "page": 21
-   }
-  },
-  {
    "number": "Uncomplicated cases: resolve within 10 days",
    "t": 2160,
    "slide": {

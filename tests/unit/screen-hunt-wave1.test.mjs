@@ -45,17 +45,10 @@ test('Home prints a subject\'s accuracy in the text shades, which read 4.5:1, no
   }
 });
 
-test('the open topic in the notes list reads its lecturer and size in ink, legible on the rose tint', () => {
-  const notes = read('src/views/NotesView.jsx');
-  for (const line of ['ผู้สอน:', '{t.sections.length} ส่วน']) {
-    const at = notes.indexOf(line);
-    const style = notes.slice(notes.lastIndexOf('<div style={{', at), at);
-    assert.match(style, /color: active \? 'var\(--clr-ink\)' : 'var\(--clr-ink-soft\)'/, line);
-  }
-  // Why: ink-soft on the dark theme's rose tint is under 3:1, ink is not.
-  const dark = '[data-theme="dark"] {';
-  assert.ok(ratio(token(dark, '--clr-ink-soft'), token(dark, '--clr-rose-soft')) < 3);
-  assert.ok(ratio(token(dark, '--clr-ink'), token(dark, '--clr-rose-soft')) >= 4.5);
+test('the open topic in the notes list keeps the ink of the page over its tint', () => {
+  const css = read('src/styles-notes.css');
+  assert.match(css, /\.vmx-notes-topics > li > button \{[^}]*color: var\(--clr-ink\)/);
+  assert.match(css, /\.vmx-notes-topics > li > button\[aria-current\] \{ background: rgb\(74 107 74 \/ \.16\); font-weight: 600; \}/, 'a tint of the page, no other ink');
 });
 
 test('the row that shows a course\'s empty topics is a 44 px target', () => {
@@ -80,7 +73,7 @@ test('a wiki source lists the sections that cite it without a comma floating bet
   const at = evidence.indexOf("{'อ้างในหัวข้อย่อย '}");
   const list = evidence.slice(at, evidence.indexOf('</span>', at));
   assert.doesNotMatch(list, /', '/);
-  assert.match(read('src/styles-wiki-article.css'), /\.vw-src-meta a \{\n\s+display: inline-flex; align-items: center; justify-content: center; min-width: 44px;/);
+  assert.match(read('src/styles-wiki-article.css'), /\.vw-src-meta a \{\n\s+display: inline-flex; align-items: flex-start; justify-content: center; min-width: 44px; min-height: 44px;/);
 });
 
 test('the result bar names its mark once, with room above for the flag', () => {

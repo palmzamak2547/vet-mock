@@ -264,6 +264,9 @@ test('the map says how each question went, and a cell opens the answers at that 
   for (const box of await cells.evaluateAll((all) => all.map((b) => { const r = b.getBoundingClientRect(); return [r.width, r.height]; }))) {
     expect(Math.min(...box)).toBeGreaterThanOrEqual(44);
   }
+  // Ten questions are two rows of five, none left over on a row of its own.
+  const rows = await cells.evaluateAll((all) => { const tops = all.map((b) => Math.round(b.getBoundingClientRect().top)); return [...new Set(tops)].map((top) => tops.filter((t) => t === top).length); });
+  expect(rows).toEqual([5, 5]);
 
   // The ninth was right: the answers open on every question, at that one, with its answer unfolded.
   await cells.nth(8).click();
@@ -279,4 +282,89 @@ test('the map says how each question went, and a cell opens the answers at that 
   await page.getByRole('button', { name: 'ดูเฉลย', exact: true }).click();
   await expect(page.getByRole('button', { name: /ผิด/ }).first()).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.vmx-review-item')).toHaveCount(3);
+});
+
+test('on a wide screen what was missed stands beside the score, with what is right, and opens its answer', async ({ page, context }) => {
+  await setup(context);
+  await page.setViewportSize({ width: 1133, height: 687 });
+  await openPractice(page, 10);
+  await play(page, 'rwrrwrrrrr');
+  await page.getByRole('button', { name: 'ดูผลลัพธ์' }).click();
+  await results(page);
+
+  const missed = page.getByRole('region', { name: 'ข้อที่พลาด' });
+  const rows = missed.getByRole('listitem');
+  await expect(rows).toHaveCount(2);
+  expect(await missed.locator('.vmx-miss-n').allInnerTexts()).toEqual(['2', '5']);
+  for (const row of await rows.all()) {
+    // A stem or an answer too long for its line ends in "…"; what stands before it is the bank's own.
+    const [asked, right, yours] = await Promise.all(['.vmx-miss-asked', '.vmx-miss-right > :last-child', '.vmx-miss-yours > :last-child'].map(async (part) => norm(await row.locator(part).innerText()).replace(/…$/, '')));
+    const key = [...KEY].filter(([stem]) => stem.replace(/\*/g, '').startsWith(asked)).map(([, answer]) => answer.replace(/\*/g, ''));
+    expect(key.some((answer) => answer.startsWith(right)), `${asked}: ${right}`).toBe(true);
+    expect(yours).not.toBe(right);
+  }
+
+  // Both columns reach the edges of the page, and the first miss is read without a scroll.
+  const box = (what) => what.evaluate((el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; });
+  const [score, list, first] = [await box(page.getByRole('region', { name: 'ผลชุดนี้' })), await box(missed), await box(rows.first())];
+  expect(score.left).toBeLessThan(48);
+  expect(list.right).toBeGreaterThan(1133 - 48);
+  expect(list.left).toBeGreaterThan(score.right);
+  expect(first.bottom).toBeLessThan(687);
+
+  await rows.nth(1).getByRole('button').click();
+  const fifth = page.locator('.vmx-review-item').nth(4);
+  await expect(fifth).toContainText('ข้อ 5');
+  await expect.poll(() => fifth.evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBeLessThan(140);
+  await page.goBack();
+  await expect(missed).toBeVisible();
+
+  // Upright, the rungs of the ladder stand one under the other: beside each other their words broke in the middle.
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await expect(missed).toBeVisible();
+  const rungs = await page.locator('.vmx-ladder-step').evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().left)));
+  expect(new Set(rungs).size).toBe(1);
+  // A phone keeps its short page: the answers are one tap away.
+  await page.setViewportSize({ width: 480, height: 960 });
+  await expect(missed).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'ดูเฉลย', exact: true })).toBeVisible();
+});
+
+test('Back from an answer finds the page of the result as it was left: what was unfolded is still open', async ({ page, context }) => {
+  await setup(context);
+  await page.setViewportSize({ width: 1133, height: 687 });
+  // Four questions from each of six topics, every one answered wrong but the last, which is on the screen.
+  const byTopic = new Map();
+  for (const q of QB_EXOTIC.filter((one) => (one.year ?? 4) === 4 && (one.type || 'mcq') === 'mcq')) byTopic.set(q.topic, [...(byTopic.get(q.topic) || []), q]);
+  const questions = [...byTopic.values()].filter((all) => all.length >= 4).slice(0, 6).flatMap((all) => all.slice(0, 4));
+  expect(questions).toHaveLength(24);
+  const answers = Object.fromEntries(questions.slice(0, 23).map((q) => [q.id, (q.answer + 1) % q.options.length]));
+  await context.addInitScript((exam) => {
+    if (sessionStorage.getItem('__exam')) return;
+    sessionStorage.setItem('__exam', '1');
+    const now = Date.now();
+    localStorage.setItem('vmx-inflight-exam:guest', JSON.stringify({ ownerId: null, ...exam, currentIdx: 23, useTimer: false, timePerQ: 60, mode: 'practice', submitted: false, selectedYear: 4, savedAt: now, examStartTime: now - 58_000 }));
+  }, { questions, answers });
+  await page.goto('/app');
+  await page.getByRole('button', { name: /ทำต่อจากครั้งล่าสุด/ }).click();
+  await page.locator('.vmx-option').first().click();
+  await page.getByRole('button', { name: 'ดูผลลัพธ์' }).click();
+  await results(page);
+
+  const parts = [['.vmx-res-map li', '.vmx-res-map .is-more', 24], ['.vmx-res-topics li', '.vmx-res-topics .vmx-res-more', 6], ['.vmx-miss li', '.vmx-miss .vmx-res-more', null]];
+  for (const [rows, more, size] of parts) {
+    const few = await page.locator(rows).count();
+    await page.locator(more).click();
+    await expect(page.locator(more)).toHaveCount(0);
+    const all = await page.locator(rows).count();
+    expect(all).toBeGreaterThan(few);
+    if (size) expect(all).toBe(size);
+  }
+  const missed = await page.locator('.vmx-miss li').count();
+  await page.locator('.vmx-miss li').last().getByRole('button').click();
+  await expect(page.locator('.vmx-review-item').first()).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('.vmx-miss li')).toHaveCount(missed);
+  await expect(page.locator('.vmx-res-map li')).toHaveCount(24);
+  await expect(page.locator('.vmx-res-topics li')).toHaveCount(6);
 });

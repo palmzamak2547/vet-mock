@@ -14,15 +14,15 @@ Palm, 2026-11-14: "การจัดวางlayoutต่างๆ จิตว
 
 ## Sizes to look at
 
-390 x 664 first (the real first screen of a phone's browser), then 480 (a large phone), 320, 1133 x 687 (an iPad mini on its side) and 1280. Light and dark. `npm run screens` takes the pictures, `--look=classic` takes the other design.
+390 x 664 first (the real first screen of a phone's browser), then 480 (a large phone), 320, 1133 x 687 (an iPad mini on its side) and 1280. Light and dark. A phone's text at 150% is a page 260 px wide (`--size=phone-zoom`, `tests/e2e/zoomed-text.spec.js`). `npm run screens` takes the pictures, `--look=classic` takes the other design.
 
 ## Two languages
 
 Students switch the whole site between ไทย and EN, so every new Thai word on screen needs its English in the same change.
 
-- The dictionary is `src/data/ui-en.js`, read by `src/lib/ui-translate.js` once English is chosen. It replaces whole text nodes: write a sentence as one template string, not as pieces of JSX, and put two sentences or a list of names in spans of their own.
+- The dictionary is `src/data/ui-en.js`, read by `src/lib/ui-translate.js` once English is chosen. The build cuts it in two, the words of Home and the landing page first (`scripts/english-first-plugin.mjs`). It replaces whole text nodes: write a sentence as one template string, not as pieces of JSX, and put two sentences or a list of names in spans of their own.
 - A key holds `{0}` for numbers in order and `{a}` to `{h}` for any text. An element with its own `lang` is left as it is.
-- The words of the questions are in `src/data/question-en/<course>.js`, written with `node scripts/question-en.mjs` (`status` lists the courses that are done, `write` refuses a translation that lost a number).
+- The words of the questions are in `src/data/question-en/<course>.js`, written with `node scripts/question-en.mjs` (`status` lists the courses that are done, `write` refuses a translation that lost a number). `auto <course>` (or the workflow "Question English", from a phone) does the same through a model: it only counts until `--go` is given, because it costs money, and it holds back every question that fails the checks or that a second reading finds changed in meaning (`scripts/lib/question-en-auto.mjs`). A course may go in by pieces: the questions still in Thai alone stand in `src/data/question-en/waiting.json`, which the script writes and the unit tests hold to the truth.
 - In an entry, `{b?subject:subjects}` picks the word for the number in {b}, and `{=a}` keeps a person's own words as they were written. An element that shows a name, a note or a title someone typed carries `translate="no"` (`nameWords` for a member's name).
 - `tests/e2e/ui-language.spec.js` counts the Thai left on each English page. The landing page has its own words in `src/views/landing/dict.js`.
 
@@ -43,6 +43,7 @@ Palm, 24 Dec 2026: "ตอนนี้แอบ text เยอะ ลองห�
 
 ## UI and study flow
 
+- **A finger has no hover.** A phone keeps `:hover` on what was tapped until the next tap. The build writes every `:hover` rule for a mouse only (`src/lib/family/hover-gate-plugin.mjs`, all four sites), so write it as usual and let nothing exist only under it; what a finger presses dims while pressed (`styles.css`, each site's `base.css`). `public/blog/blog.css` passes no build: write `@media (hover: hover)` there by hand (`tests/e2e/finger-leaves-no-mark.spec.js`).
 - Nothing of the shell is fixed over a page: a page too short to scroll cannot be moved out from under it. A tool of every page goes in the header (`tests/e2e/tools-in-the-bar.spec.js`).
 - A choice a student makes before studying is decided for them in `src/lib/decide.js` (Palm, 11 Nov 2026: "ใช้จิตวิทยาตัดสินใจสิ่งที่ดีที่สุด...ให้แทน จะได้ไม่รก"): one line `จัดให้แล้ว:` with the value and a short why, the action under it, and every option inside one disclosure (`ปรับเอง`, `โหมดอื่น`: a real `<button aria-expanded aria-controls>`, closed by default, its open state kept per device). Add a registry entry, never a one-off default in a view (`docs/DECIDE-FOR-STUDENT.md`).
 - Yours wins: a row the student changes is remembered through the engine (`vmx-decide:*`, or the planner's own `vmx-sr-*` keys) and the line then reads `ตั้งไว้แล้ว: ... ตามที่คุณตั้งไว้`; `กลับไปใช้ค่าที่จัดให้` forgets it. A rule is pure (time and storage passed in) and `tests/unit/decide.test.mjs` holds a table per decision.
@@ -57,12 +58,14 @@ Palm, 24 Dec 2026: "ตอนนี้แอบ text เยอะ ลองห�
 
 ## Quiet screens (Palm, 11 Nov 2026: "เรื่องพวกป้ายย้อนแย้ง อย่าให้มันเยอะไปจนน่ารำคาญนะครับ จุดอื่นๆด้วย ดูดีๆ")
 
-Five rules for anything on screen that is not the content a student came for; the audit and the before/after counts are in `docs/releases/5.226.0/quiet-screens.md`.
+Seven rules for anything on screen that is not the content a student came for; the audit and the before/after counts are in `docs/releases/5.226.0/quiet-screens.md`.
 1. A fact appears once per screen (the exam clock rule is said at its switch only; "ลองทำ 1 ข้อแรก" on the plan card only).
 2. A hint shows once ever, then lives behind a "?" or the how-to; nothing is "once a day". `lib/first-tip.js`: any `vmx-first-tip` entry means seen; one hint per feature and surface (`how-to-content.test.mjs`).
 3. Provenance and bookkeeping (source, dates, course codes, counts, version) live in one folded row per page or per section: VetWiki's "แหล่งอ้างอิง" per section, the topic screen's "ที่มาและตารางสอนของแต่ละหัวข้อ", the subject screen's "สัดส่วนคะแนนและรูปแบบข้อสอบ". Never on a picker card, never a library count on an index.
 4. A warning stays only if it changes what the student does next: a lecture-evidence disagreement is marked once, at its section (`ConflictNote`), not on rows, shelves, contents or headers (`wiki-index-conflict-chip.test.mjs`); a topic note stays on its card only as `lecturerNoteKind: 'caveat'` (`topic-note-caveats.test.mjs` holds the scope wordings to the flag); tuition shows on Home only in its last 14 days (`getHomeMilestone`).
 5. A chip is a decision or a verdict ("เป็นข้อสอบเก่า 36%", not "ข้อสอบเก่า 31/87, 36%"). A new notice ships with its storage key, its cap and its end condition: Home's update chip is `vmx-update-chip-day`, news only (a `feature` or `content` change), one Home visit a day, no count, ended by closing the note (`changelog-seen.js`).
+6. A long list opens on the student's own year or course, and the rest stands folded behind its count: a page under three and a half screens, never everything at once (`tests/e2e/long-lists.spec.js`).
+7. What is read together stands together, and a blank is filled only with what the task needs: on a wide screen a question, its picture and its reason share one side, the options and the way on the other, swappable for either hand (`tests/e2e/exam-wide.spec.js`).
 Never cut under these rules: a disputed-answer marker, the exam timer, "หมดเวลาข้อ N" and the submit confirmation, sync, offline and storage-failure notices, delete and overwrite confirmations, the verdict and the answer row, scope caveats, the exam countdown, the clinical disclaimer once per article, the consent card.
 
 ## Share cards and canvas

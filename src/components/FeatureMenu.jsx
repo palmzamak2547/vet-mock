@@ -40,6 +40,8 @@ export default function FeatureMenu({
   hasSupabase = true,
   selectedYear,
   isAdmin = false,
+  newsLabel = '',
+  onNews = null, // opens the release note again; its tile closes the last group
 }) {
   const shortcutLabel = commandShortcutLabel();
   const dispatch = (inv) => {
@@ -55,6 +57,7 @@ export default function FeatureMenu({
       case 'event': try { window.dispatchEvent(new Event(inv.event)); } catch { /* no-op */ } return;
       case 'sketch': onSketch?.(); return;
       case 'voice': onVoiceSettings?.(); return;
+      case 'news': onNews?.(); return;
       case 'external': if (inv.url) leaveFor(crossingHref(inv.url, { theme: chosenTheme() })); return;
       default: return;
     }
@@ -83,6 +86,8 @@ export default function FeatureMenu({
           FEATURES.filter((f) => homeMenuGroup(f) === cat.id && !f.primary && !(cat.id === 'learn' && f.rail === false)),
           { signedIn, scaffold, hasSupabase, selectedYear, isAdmin }
         ).filter((f) => homeMenuVisible(f, { isAdmin }));
+        // The release note is Home's own and no page, so the registry does not hold it.
+        if (cat.id === 'tools' && onNews) feats.push({ id: 'changelog', label: newsLabel, lineIcon: 'star', invoke: { kind: 'news' } });
         if (feats.length === 0) return null;
         // `data-category` lets the stylesheet treat one group differently:
         // below 1024px the learn group is drawn as the quick grid at the top

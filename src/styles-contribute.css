@@ -14,7 +14,7 @@
 
 .vmx-contrib-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-3); }
 .vmx-contrib-row.is-source { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 0 var(--space-3); }
-.vmx-form-page .vmx-form-group textarea { field-sizing: content; max-height: 60vh; line-height: 1.6; }
+.vmx-contrib .vmx-form-group textarea { field-sizing: content; max-height: 60vh; line-height: 1.6; }
 .vmx-contrib-miss { margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--clr-rose-text); }
 
 .vmx-contrib-options-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-2); font-size: 14px; font-weight: 600; }

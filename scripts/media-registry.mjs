@@ -32,7 +32,7 @@ import { fileURLToPath } from 'node:url';
 import { BANK_REGISTRY } from '../src/data/bank-registry.generated.js';
 import { SLIDE_IMAGES } from '../src/data/slide-images.generated.js';
 import { sameGenerated } from './lib/same-generated.mjs';
-import { buildRegistry, lintMedia, questionSizesText, registryText, slideSizesText } from './lib/media.mjs';
+import { SMALL_QUESTION_IMAGES, buildRegistry, lintMedia, questionSizesText, registryText, slideSizesText } from './lib/media.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = process.argv.includes('--check');
@@ -47,7 +47,7 @@ const questions = [];
 for (const bank of BANK_REGISTRY) for (const q of await bank.load()) questions.push(q);
 
 const built = await buildRegistry({ publicDir: path.join(ROOT, 'public'), root: ROOT, questions, slideMap: SLIDE_IMAGES });
-const errors = [...built.problems, ...lintMedia({ entries: built.entries, questions })];
+const errors = [...built.problems, ...lintMedia({ entries: built.entries, questions, mostSmall: SMALL_QUESTION_IMAGES })];
 
 const fresh = {
   registry: registryText(built),

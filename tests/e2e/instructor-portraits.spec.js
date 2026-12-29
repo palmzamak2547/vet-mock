@@ -62,7 +62,7 @@ test('a member sees the official portrait, and the box does not move when it arr
   const after = { box: await portrait.boundingBox(), card: await card(page, WITH).boundingBox() };
   expect(after.box).toEqual(before.box);
   expect(after.card.height).toBe(before.card.height);
-  expect(before.box.width).toBe(40);
+  expect(before.box.width).toBe(44);
 
   // The profile draws it too.
   await card(page, WITH).click();
@@ -81,7 +81,7 @@ test('a profile without a portrait shows its initials, in the same box', async (
   await expect(portrait.locator('img')).toHaveCount(0);
   await expect(portrait).not.toHaveText('');
   const box = await portrait.boundingBox();
-  expect([box.width, box.height]).toEqual([40, 40]);
+  expect([box.width, box.height]).toEqual([44, 44]);
 });
 
 test('a visitor the wall does not serve sees initials and no image is asked for', async ({ page }) => {

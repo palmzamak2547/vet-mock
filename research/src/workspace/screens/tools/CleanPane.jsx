@@ -116,7 +116,7 @@ export default function Pane({ p }) {
                   <option value="">{t('ws.steps.chooseColumn')}</option>
                   {cols.map((x) => <option key={x.key} value={x.key}>{colLabel(x, lang)}</option>)}
                 </select>
-                <select aria-label={t('tools.clean.op')} className="rs-select rs-select--sm" value={c.op} onChange={(e) => setCond(i, { op: e.target.value })}>
+                <select aria-label={t('tools.clean.op')} className="rs-select" value={c.op} onChange={(e) => setCond(i, { op: e.target.value })}>
                   {CONDITION_OPS.map((o) => <option key={o} value={o}>{t(`ws.steps.op.${o}`)}</option>)}
                 </select>
                 {NEEDS_VALUE.has(c.op) ? (levels.length && (c.op === 'eq' || c.op === 'ne') ? (
@@ -136,7 +136,7 @@ export default function Pane({ p }) {
             {conds.length > 1 ? (
               <label className="rs-field--inline">
                 <span className="rs-soft rs-small">{t('tools.clean.combine')}</span>
-                <select className="rs-select rs-select--sm" value={combine} onChange={(e) => setCombine(e.target.value)}>
+                <select className="rs-select" value={combine} onChange={(e) => setCombine(e.target.value)}>
                   <option value="and">{t('tools.clean.and')}</option>
                   <option value="or">{t('tools.clean.or')}</option>
                 </select>

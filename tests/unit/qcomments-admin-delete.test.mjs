@@ -25,11 +25,10 @@ globalThis.document ??= Object.assign(new EventTarget(), { visibilityState: 'vis
 
 const stubs = [
   { match: 'lib/supabase\\.js$', contents: 'export const hasSupabase = true; export const getSupabase = async () => null;' },
-  { match: 'lib/api\\.js$', contents: `
+  { match: 'lib/question-comments\\.js$', contents: `
     export const listQComments = (...a) => globalThis.__qc.list(...a);
     export const postQComment = async () => { throw new Error('not in this test'); };
     export const deleteQComment = (...a) => globalThis.__qc.del(...a);
-    export const updateQComment = async () => {};
     export const subscribeQComments = async (s, q, onEvent) => { globalThis.__qc.onEvent = onEvent; return { unsubscribe() {} }; };` },
   { match: 'lib/dialog\\.js$', contents: 'export const confirmDialog = async () => true;' },
   { match: 'lib/admin-api\\.js$', contents: 'export const checkIsAdmin = async () => globalThis.__qc.admin;' },

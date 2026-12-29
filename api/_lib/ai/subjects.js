@@ -75,7 +75,10 @@ function aliasTable() {
 const KNOWN = new Set(SUBJECTS.filter((s) => s.id !== 'all').map((s) => s.id));
 
 /** Subject ids named in a text, in order of first appearance, longest names first. */
-export function subjectsInText(text) {
+export const subjectsInText = (text) => readSubjects(text).ids;
+
+/** The same, with what the text says beside those names ("PRRS วิชาอายุรศาสตร์สุกร" leaves "prrs วิชา"). */
+export function readSubjects(text) {
   let t = norm(text);
   const found = [];
   for (const row of aliasTable()) {
@@ -92,7 +95,7 @@ export function subjectsInText(text) {
     // name) cannot fire a second, wrong course.
     t = t.slice(0, at) + ' '.repeat(row.alias.length) + t.slice(at + row.alias.length);
   }
-  return found.sort((a, b) => a.at - b.at).map((f) => f.id);
+  return { ids: found.sort((a, b) => a.at - b.at).map((f) => f.id), rest: t.replace(/\s+/g, ' ').trim() };
 }
 
 /** A model-supplied subject reference → a real id, or null. */

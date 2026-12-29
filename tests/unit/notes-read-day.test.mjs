@@ -180,7 +180,8 @@ function balanced(text, from, open, close) {
  */
 function sectionElementFactory() {
   const anchor = '{filteredSections.map';
-  const at = SRC.indexOf(anchor);
+  // The last one: the contents list the same sections before it.
+  const at = SRC.lastIndexOf(anchor);
   assert.notEqual(at, -1, 'NotesView must still render filteredSections');
   const call = balanced(SRC, at + anchor.length, '(', ')');
   let callback = call.slice(1, -1).trim();

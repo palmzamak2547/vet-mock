@@ -8,14 +8,19 @@ const row = (id, html) => `<section id="${id}" style="position:relative;height:1
 const PAGE = `<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>
   *{box-sizing:border-box} body{margin:0;font:16px/1.6 sans-serif} button{font:inherit;border:1px solid;padding:0}
   .reach{position:relative} .reach::after{content:"";position:absolute;inset:-12px}
+  .card{position:relative;width:200px;height:100px} .card>button{border:0}.card>button::after{content:"";position:absolute;inset:0}
   .bar{position:sticky;top:0;height:50px;background:#fff;z-index:2}
 </style></head><body>
 <div class="bar"><button style="width:200px;height:44px">แถบที่ลอยอยู่</button></div>
 ${row('small', '<button style="width:26px;height:26px">ก</button>')}
 ${row('reach', '<button class="reach" style="width:26px;height:26px;margin:20px">ข</button>')}
+${row('card', '<div class="card"><button style="width:60px;height:21px">ชื่อการ์ด</button></div>')}
 ${row('piled', '<p style="position:absolute;top:0;left:20px;margin:0">ข้อความชั้นล่าง</p><p style="position:absolute;top:4px;left:24px;margin:0">ข้อความชั้นบน</p>')}
 ${row('cut', '<div style="width:120px;overflow:hidden;white-space:nowrap"><span>ข้อความยาวที่ถูกกล่องตัดกลางคำ</span></div>')}
 ${row('row', '<div style="width:120px;overflow:hidden"><div style="overflow-x:auto;white-space:nowrap"><span>ข้อความยาวที่เลื่อนไปอ่านต่อได้เอง</span></div></div>')}
+${row('sliced', `<div style="height:76px;overflow:hidden"><div>${'<p style="margin:0;line-height:30px">แถวในตาราง</p>'.repeat(6)}</div></div>`)}
+${row('rolls', `<div style="height:76px;overflow:hidden"><div style="height:76px;overflow-y:auto">${'<p style="margin:0;line-height:30px">แถวในตาราง</p>'.repeat(6)}</div></div>`)}
+${row('deep', `<div style="height:76px;overflow:hidden"><div style="height:100px;overflow-y:auto">${'<p style="margin:0;line-height:30px">แถวในตาราง</p>'.repeat(6)}</div></div>`)}
 ${row('tight', '<h2 style="width:150px;margin:0;font-size:20px;line-height:1.2">ผู้ป่วยที่ปู่เลี้ยงไว้ดื้อที่สุดในบ้าน</h2>')}
 ${row('roomy', '<h2 style="width:150px;margin:0;font-size:20px;line-height:1.45">ผู้ป่วยที่ปู่เลี้ยงไว้ดื้อที่สุดในบ้าน</h2>')}
 ${row('unfilled', '<p>เหลืออีก {count} ข้อ</p>')}
@@ -35,7 +40,7 @@ test('each fault is reported and its innocent twin is not', async ({ page }) => 
     return found.map((f) => { const y = f.a.rect.y; const home = at.find(([, top, end]) => y >= top - 1 && y < end); return `${f.detector} ${home?.[0] ?? 'elsewhere'}`; });
   };
   const found = [...new Set(await read())].sort();
-  expect(found).toEqual(['clipped cut', 'clipped tight', 'off-screen edge', 'overlap piled', 'raw unfilled', 'target small']);
+  expect(found).toEqual(['clipped cut', 'clipped deep', 'clipped sliced', 'clipped tight', 'off-screen edge', 'overlap piled', 'raw unfilled', 'target small']);
   // The bar lies on whatever the page has scrolled under it, and that is what a bar does.
   await page.evaluate(() => scrollTo(0, document.getElementById('small').offsetTop - 10));
   expect((await read()).filter((f) => f.startsWith('overlap') && !f.endsWith('piled'))).toEqual([]);

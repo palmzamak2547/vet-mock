@@ -96,7 +96,7 @@ export default {
   },
   {
    "t": 900,
-   "title": "HISTOLOGY OF SKIN epidermis, dermis, hair follicles, sebaceous glands, sweat glands & digital appendages (ergot, chestnut, hooves)",
+   "title": "",
    "line": "Skin ประกอบด้วย epidermis, dermis, hair follicles, sebaceous glands, sweat glands และ digital appendages ซึ่งได้แก่ ergot, chestnut และ hooves",
    "slides": [
     {
@@ -650,7 +650,7 @@ export default {
   },
   {
    "t": 8640,
-   "title": "Early assessment is critical – evaluate location, depth, contamination, and tissue viability.",
+   "title": "",
    "line": "ประเมินแผลแต่เนิ่นๆ ควบคุม infection และ motion เลือกวิธีปิดแผลให้เหมาะและติดตามการหาย",
    "slides": [
     {

@@ -21,6 +21,8 @@ globalThis.window = { scrollY: 0, scrollTo() {}, sessionStorage: {
 const { default: QuestionManager } = await loadModule('src/views/QuestionManagerView.jsx', { stubs: [
   { match: '/data/questions\\.js$', contents: 'export const QB = []; export const SUBJECTS = [{ id: "surg2", name: "Surgery" }];' },
   { match: '/components/(Mochi|EmptyState)\\.jsx$', contents: 'export default () => null;' },
+  { match: '/hooks/useModalFocus\\.js$', contents: 'export const useModalFocus = () => null;' },
+  { match: '/hooks/useBackCloses\\.js$', contents: 'import { useState } from "react"; export function useBackCloses() { const [open, set] = useState(false); return { open, show: () => set(true), hide: (then) => { set(false); then?.(); } }; }' },
   { match: '/lib/dialog\\.js$', contents: 'export const { alertDialog, confirmDialog, promptDialog } = globalThis.__questionManagerDialogs;' },
 ] });
 const fixture = (extra = {}) => ({ id: 'imported-id', type: 'tf', q: 'Existing question', subject: 'surg2', answer: false, ...extra });
@@ -30,6 +32,7 @@ function click(view, label) {
   view.flush();
   return result;
 }
+const openRow = (view) => { findAll(view.tree, n => n.type === 'button' && /^vmx-own-q/.test(n.props.className || ''))[0].props.onClick(); view.flush(); };
 function input(view, id, value) {
   findAll(view.tree, n => n.props.id === id)[0].props.onChange({ target: { value } });
   view.flush();
@@ -71,7 +74,7 @@ test('editing imported short/essay questions preserves answers, source and scope
     const original = fixture({ id: 0, type, model_answer: 'Reference answer', keywords: ['key'],
       topic: 'surg-topic', examScope: 'final', source: 'My notes', review: { verified: true }, image: 'https://example.test/old.png' });
     const state = setup([original]);
-    click(state.view, 'แก้');
+    openRow(state.view);
     input(state.view, 'vmx-custom-question', 'Edited wording');
     input(state.view, 'vmx-custom-image', '');
     click(state.view, 'บันทึก');
@@ -146,7 +149,7 @@ test('a retired question import cannot append or show a late read error', async 
 test('editing can clear matching distractors while keeping unedited shuffle metadata', () => {
   const original = fixture({ type: 'match', pairs: [{ left: 'A', right: 'B' }], distractors: ['C'], shuffle: false });
   const state = setup([original]);
-  click(state.view, 'แก้');
+  openRow(state.view);
   findAll(state.view.tree, n => n.props['aria-label'] === 'ตัวลวงที่ 1')[0].props.onChange({ target: { value: '' } });
   state.view.flush();
   click(state.view, 'บันทึก');
@@ -158,8 +161,8 @@ test('a delayed delete preserves questions added after its confirmation opened',
   const state = setup([fixture()]);
   let approve;
   confirmation = () => new Promise(resolve => { approve = resolve; });
-  findAll(state.view.tree, n => n.props['aria-label'] === 'ลบข้อนี้')[0].props.onClick({ stopPropagation() {} });
-  state.view.flush();
+  openRow(state.view);
+  click(state.view, 'ลบข้อนี้');
   const other = fixture({ id: 'another-tab' });
   state.replace([fixture(), other]);
   approve(true);
@@ -233,7 +236,8 @@ test('the Question Manager import hands the allocator the IDs the account has us
 
 test('moving questions to another subject moves their year too, and drops the old subject\'s topic', () => {
   const state = setup([fixture({ year: 4, topic: 'surg-topic' }), fixture({ id: 'stays', year: 4, topic: 'surg-topic' })]);
-  click(state.view, 'เลือกหลายข้อ');
+  findAll(state.view.tree, n => n.type === 'button' && n.props['aria-label'] === 'เลือกหลายข้อ')[0].props.onClick();
+  state.view.flush();
   findAll(state.view.tree, n => n.props.type === 'checkbox')[0].props.onChange({ nativeEvent: { shiftKey: false } });
   state.view.flush();
   click(state.view, 'ย้ายวิชา');
