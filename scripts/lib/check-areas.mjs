@@ -34,6 +34,8 @@ export const AREAS = [
     engines: [PHONE, SAFARI], sites: ['vca', 'ai'], specs: ['zoom', 'media-box', 'answer-picture', 'answer-evidence', 'tissues', 'wrap-up-slide', 'film-*', 'image-occlusion*', 'drawing-*', 'sr-card-content', 'connected-study', 'back-closes', 'profile-picture', 'private-notes-reader'] },
   { name: 'picture library', files: ['src/views/TissuesView.jsx', 'src/components/{TissueDrill,NamePartDrill,DrillShell,OSCEDrill}.jsx', 'src/lib/{tissues,name-part}.js', 'src/data/{tissues,microbes,lesions,specimens}*.js', 'src/styles-drills.css'],
     specs: ['tissues', 'answer-picture', 'atlas-visible-dog', 'zoom', 'update-note', 'ui-language'] },
+  { name: 'word list', files: ['src/views/WordsView.jsx', 'src/components/{WordCard,LetterSkyline,TermPopup,TermLinkedRichText}.jsx', 'src/lib/words.js', 'src/data/{glossary,glossary-related.generated,vetwiki-glossary-zoonoses}.js', 'src/styles-words.css'],
+    engines: [PHONE, SAFARI], specs: ['words', 'term-*', 'update-note', 'ui-language'] },
   { name: 'review by rounds', files: ['src/views/SRSessionView.jsx', 'src/hooks/{sm2,sr-filter}.js', 'src/lib/{fsrs,sr-scheduler,own-card,cloze}.js', 'src/components/{ClozeEditor,TypedReview}.jsx', 'src/lib/bank-outline.js', 'scripts/regen-bank-outline.mjs', 'src/lib/q-count-tables.js'],
     specs: ['sr-card-content', 'counts-first', 'counts-agree', 'decide-for-student', 'progress-drills', 'schedule-study-loop', 'signed-in-screens'] },
   { name: 'progress', files: ['src/views/DashboardView.jsx', 'src/components/WeakSpots.jsx', 'src/components/charts/**', 'src/lib/{progress-charts,study-progress,subject-progress,topic-progress}.js', 'src/styles-progress.css', 'src/styles-charts.css'],

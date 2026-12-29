@@ -1,0 +1,72 @@
+/* คลังศัพท์ (WordsView): the letters as a skyline, the list of words, and one word (WordCard) beside it or over it.
+   The search box and the row of kinds are those of the picture library (styles-pictures.css). */
+.vmx-words { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.vmx-words-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); }
+.vmx-words-head :is(h1, p) { margin: 0; }
+.vmx-words-head h1 { font-size: clamp(26px, 4vw, 36px); }
+.vmx-words-head p { color: var(--clr-ink-soft); }
+.vmx-words-head > label { flex: 1 1 280px; max-width: 480px; }
+
+.vmx-word-sky {
+  display: grid; grid-template-columns: repeat(26, minmax(0, 1fr)); height: 76px; border-bottom: 1px solid var(--clr-border); cursor: pointer;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.vmx-word-sky:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 3px; border-radius: var(--r-sm); }
+.vmx-word-sky span { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 2px; padding-bottom: 4px; font-size: clamp(11px, 3.4vw, var(--text-md)); line-height: 1.4; color: var(--clr-ink-soft); }
+.vmx-word-sky i { align-self: end; width: 62%; height: calc(4px + var(--tall) * 36px); border-radius: 3px 3px 0 0; background: var(--clr-border); }
+.vmx-word-sky .is-none { opacity: 0.45; }
+.vmx-word-sky .is-none i { visibility: hidden; }
+.vmx-word-sky .is-now { font-weight: 700; color: var(--clr-ink); }
+.vmx-word-sky .is-now i { background: var(--clr-sage-text); }
+
+.vmx-words-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.vmx-words-two > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.vmx-words-two > section > h2 { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: 28px; }
+.vmx-words-two > section > h2 span { font-size: var(--text-md); font-weight: 400; color: var(--clr-ink-soft); }
+.vmx-word-list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--clr-border); border-radius: var(--r-lg); overflow: hidden; background: var(--clr-surface); }
+.vmx-word-list:empty { display: none; }
+.vmx-word-list li + li { border-top: 1px solid var(--clr-border); }
+.vmx-word-list button {
+  position: relative; display: grid; align-content: center; box-sizing: border-box; width: 100%; min-height: 60px; padding: 7px 68px 7px var(--space-4); border: 0;
+  color: inherit; background: none; font: inherit; line-height: 1.45; text-align: start; cursor: pointer;
+}
+.vmx-word-list strong { font-weight: 600; overflow-wrap: anywhere; }
+.vmx-word-list span { font-size: var(--text-sm); color: var(--clr-ink-soft); overflow-wrap: anywhere; }
+.vmx-word-list img { position: absolute; top: calc(50% - 22px); right: 12px; width: 44px; height: 44px; border-radius: var(--r-sm); object-fit: cover; }
+.vmx-word-list [aria-current] { background: var(--clr-surface-2); }
+.vmx-word-list button:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: -4px; border-radius: var(--r-md); }
+
+.vmx-word-thai { margin: 0; color: var(--clr-ink-soft); }
+.vmx-word-pics { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.vmx-word-pics[data-many] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vmx-word-pics button { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 0; border-radius: var(--r-md); background: var(--clr-surface-2); cursor: pointer; }
+.vmx-word-pics img { display: block; width: 100%; height: clamp(150px, 30vh, 260px); object-fit: cover; }
+.vmx-word-pics[data-many] img { height: clamp(96px, 18vh, 150px); }
+.vmx-word-pics button > span { position: absolute; right: 6px; bottom: 6px; padding: 2px 8px; border-radius: var(--r-pill); color: var(--clr-ink); background: var(--clr-surface); font-size: var(--text-sm); font-weight: 600; }
+.vmx-word-pics button:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 2px; }
+.vmx-word-means { display: grid; gap: var(--space-4); margin: 0; }
+.vmx-word-means dt { font-size: var(--text-sm); color: var(--clr-ink-soft); }
+.vmx-word-means dd { margin: 0; line-height: 1.65; }
+.vmx-word-means strong { font-weight: 600; }
+.vmx-word-means p { margin: var(--space-2) 0 0; }
+.vmx-word-doors { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.vmx-word-doors:empty { display: none; }
+.vmx-word-doors button { display: inline-flex; align-items: center; gap: 6px; }
+.vmx-word-sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+
+/* The words beside this one in the list, at the foot of the sheet: from one to the next without closing it. */
+.vmx-word-turn { position: sticky; bottom: calc(-1 * env(safe-area-inset-bottom) - var(--space-4)); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-5); padding: var(--space-2) 0 calc(env(safe-area-inset-bottom) + var(--space-2)); border-top: 1px solid var(--clr-border); background: var(--clr-bg); }
+.vmx-word-turn button { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: var(--touch-min); padding: 4px 0; border: 0; color: var(--clr-ink-soft); background: none; font: inherit; line-height: 1.35; text-align: start; cursor: pointer; }
+.vmx-word-turn [data-step="1"] { flex-direction: row-reverse; text-align: end; }
+.vmx-word-turn button > [lang] { min-width: 0; overflow-wrap: anywhere; }
+.vmx-word-turn button:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: -2px; border-radius: var(--r-sm); }
+
+/* The word stays where it is while the list beside it is read on. */
+@media (min-width: 760px) {
+  .vmx-words-two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .vmx-word-side {
+    position: sticky; top: 68px; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); box-sizing: border-box; max-height: calc(100vh - 84px - var(--vmx-bottom-nav-h, 0px)); padding: var(--space-5); overflow-y: auto;
+    border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface);
+  }
+  .vmx-word-side h2 { margin: 0; font-size: 26px; overflow-wrap: anywhere; }
+}

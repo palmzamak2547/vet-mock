@@ -108,7 +108,7 @@ export default function Sidebar({
         onClick={() => setView(f.invoke.view)}
       >
         <span className="vmx-sidebar-icon" aria-hidden="true">
-          {icon ? <NavIcon name={icon} size={17} /> : f.icon}
+          {icon && <NavIcon name={icon} size={17} />}
         </span>
         <span className="vmx-sidebar-label">{f.label}</span>
       </button>

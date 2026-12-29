@@ -57,3 +57,48 @@ test('a word in the question opens its card, and the index of its questions come
   await go.click();
   await expect(card).toHaveCount(0);
 });
+
+// Demodex: a word with a picture of the library, in the stem of a question of Com 4.
+const openMite = async (page, size) => {
+  const mite = (await readBank(bankFiles('src/data').find((file) => file.endsWith('questions-com4.js')))).questions.find(({ id }) => id === 909);
+  const pin = { id: 1, type: 'question', label: 'ข้อที่มีภาพ', payload: { id: 909, subject: 'com4', stem: mite.q }, addedAt: 1 };
+  await page.setViewportSize(size);
+  await page.addInitScript(([seed, year]) => {
+    localStorage.setItem('vmx-selected-year', String(year));
+    localStorage.setItem('vmx-seen-landing', '1');
+    localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+    localStorage.setItem('vmx-pinboard', JSON.stringify([seed]));
+  }, [pin, mite.year]);
+  await page.goto('/app/pinboard');
+  await page.getByRole('button').filter({ has: page.getByText(pin.label, { exact: true }) }).click();
+  const word = page.locator('.vmx-question-card .vmx-term').first();
+  await expect(word).toBeVisible({ timeout: 30_000 });
+  await word.click();
+  return { word, card: page.getByRole('dialog', { name: 'Definition: Demodex' }) };
+};
+
+test('the picture of a word opens large over its card, and Back leaves the card as it was', async ({ page }) => {
+  const { card } = await openMite(page, { width: 480, height: 960 });
+  const picture = card.getByRole('button', { name: /^เปิดภาพ / });
+  await expect(picture.locator('img')).toBeVisible();
+  await picture.click();
+  const room = page.locator('.vmx-drill');
+  await expect(room.getByRole('application')).toBeVisible();
+  await room.getByRole('application').click({ position: { x: 40, y: 40 } });
+  await page.goBack();
+  await expect(room).toHaveCount(0);
+  await expect(card).toContainText('cigar-shaped mite');
+  await page.keyboard.press('Escape');
+  await expect(card).toHaveCount(0);
+});
+
+test('beside options in a column of their own the card stands whole under the word, and covers none of them', async ({ page }) => {
+  const { word, card } = await openMite(page, { width: 1133, height: 687 });
+  await expect(card.getByRole('button', { name: /^เปิดภาพ / }).locator('img')).toBeVisible();
+  await expect.poll(async () => {
+    const [box, at] = [await card.boundingBox(), await word.boundingBox()];
+    const options = await page.locator('.vmx-option').evaluateAll((all) => all.map((el) => el.getBoundingClientRect().left));
+    const cut = await card.locator('.vmx-term-meaning').evaluate((el) => el.scrollHeight - el.clientHeight);
+    return options.length === 4 && box.y > at.y + at.height && box.x + box.width < Math.min(...options) && cut <= 1;
+  }).toBe(true);
+});

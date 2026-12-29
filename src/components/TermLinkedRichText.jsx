@@ -27,7 +27,11 @@ import { langOf } from '../lib/content-lang.js';
 import { detectTerms } from '../lib/term-detect.js';
 import { entryKey } from '../data/glossary.js';
 import { importFresh } from '../lib/chunk-error.js';
-import TermPopup from './TermPopup.jsx';
+import { lazyWithRetry } from '../lib/lazy-retry.js';
+import OptionalFeature from './OptionalFeature.jsx';
+
+// The card comes with the view of the sources (EvidenceSlot), which every question asks for while it is read.
+const TermPopup = lazyWithRetry(() => import('./AnswerEvidence.jsx'), (m) => ({ default: m.TermPopup }));
 
 // Which questions a term's card can open is asked for only on a tap, so the index (32 KB on the wire) is
 // not part of the question screen. It comes once the first text with a term in it has been read for a
@@ -302,13 +306,15 @@ export default function TermLinkedRichText({ text, highlight, onOpenRelated, sub
       </span>
 
       {openEntry && anchorRect && (
-        <TermPopup
-          entry={openEntry}
-          anchorRect={anchorRect}
-          relatedCount={openRelatedCount}
-          onClose={closePopup}
-          onOpenRelated={openRelated}
-        />
+        <OptionalFeature label="ความหมายของคำ" onClose={closePopup}>
+          <TermPopup
+            entry={openEntry}
+            anchorRect={anchorRect}
+            relatedCount={openRelatedCount}
+            onClose={closePopup}
+            onOpenRelated={openRelated}
+          />
+        </OptionalFeature>
       )}
     </>
   );

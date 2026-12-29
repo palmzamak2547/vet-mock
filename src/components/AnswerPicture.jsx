@@ -14,7 +14,8 @@ const PictureRoom = lazyWithRetry(() => import('./PictureRoom.jsx'));
 let library = null;
 const loadLibrary = () => importFresh(() => import('../lib/tissues.js')).then((m) => { library = m; return m; });
 
-export default function AnswerPicture({ row }) {
+/** `small`: only the picture, for a place that has its own words (the card of a word, TermPopup). */
+export default function AnswerPicture({ row, small = false }) {
   const [names, setNames] = useState(library);
   const [asked, setAsked] = useState(0), [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -30,15 +31,17 @@ export default function AnswerPicture({ row }) {
   const name = tissue && (english ? <span lang="en">{tissue.en}</span> : tissue.th);
   return (
     <>
-      <button type="button" className="vmx-ansp" disabled={!tissue && !failed} onClick={() => (tissue ? room.show() : setAsked((n) => n + 1))}>
+      <button type="button" className={small ? 'vmx-ansp is-small' : 'vmx-ansp'} aria-label={small && tissue ? `เปิดภาพ ${english ? tissue.en : tissue.th}` : undefined} disabled={!tissue && !failed} onClick={() => (tissue ? room.show() : setAsked((n) => n + 1))}>
         <span className="vmx-ansp-img">
           {tissue && <img src={items[0].thumb} alt="" width="112" height="88" decoding="async" loading="lazy" />}
           {tissue && <span className="vmx-ansp-n" aria-hidden="true"><NavIcon name="image" size={15} />{items.length > 1 && items.length}</span>}
         </span>
-        <span className="vmx-ansp-words">
-          {tissue ? <b>{name}</b> : <span>{failed ? 'โหลดภาพไม่ได้ แตะเพื่อลองใหม่' : 'ภาพจริงของเรื่องนี้'}</span>}
-          {tissue && !english && <span lang="en">{tissue.en}</span>}
-        </span>
+        {!small && (
+          <span className="vmx-ansp-words">
+            {tissue ? <b>{name}</b> : <span>{failed ? 'โหลดภาพไม่ได้ แตะเพื่อลองใหม่' : 'ภาพจริงของเรื่องนี้'}</span>}
+            {tissue && !english && <span lang="en">{tissue.en}</span>}
+          </span>
+        )}
       </button>
       {room.open && tissue && <Suspense fallback={null}><PictureRoom items={items} onClose={() => room.hide()} /></Suspense>}
     </>

@@ -6,6 +6,7 @@ import { lazyWithRetry } from '../lib/lazy-retry.js';
 import { EVIDENCE_LOADERS } from '../data/evidence/loaders.generated.js';
 import { pictureFor } from '../lib/question-pictures.js';
 import AnswerPicture from './AnswerPicture.jsx';
+export { default as TermPopup } from './TermPopup.jsx'; // the card behind a word of the question: here before the first word is tapped
 import { Way } from './NavIcon.jsx';
 import OptionalFeature from './OptionalFeature.jsx';
 import { OverlayPending } from './OverlayPending.jsx';

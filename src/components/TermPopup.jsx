@@ -21,7 +21,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RichText } from '../lib/richtext.jsx';
 import CloseButton from './CloseButton.jsx';
+import AnswerPicture from './AnswerPicture.jsx';
 import { OverPage } from './OverPage.jsx';
+
+// The picture of the word, opened on the whole screen, stands over the card: what is done there leaves the card open.
+const overIt = (target) => Boolean(target?.closest?.('.vmx-drill'));
 
 const POPUP_MAX_WIDTH = 360;
 // Below this a card is a sliver, not something you can read — at that point
@@ -38,7 +42,7 @@ export default function TermPopup({ entry, anchorRect, onClose, onOpenRelated, r
   // ───── Esc close ─────
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !overIt(e.target)) {
         e.stopPropagation();
         onClose?.();
       }
@@ -55,6 +59,7 @@ export default function TermPopup({ entry, anchorRect, onClose, onOpenRelated, r
     const onDocDown = (e) => {
       if (!popupRef.current) return;
       if (popupRef.current.contains(e.target)) return;
+      if (overIt(e.target)) return;
       // Tapping another term must re-anchor the card to it. This handler used
       // to fire first and close, so the wrapper's click saw no open popup and
       // the "different term" path never ran — you had to tap twice.
@@ -68,6 +73,7 @@ export default function TermPopup({ entry, anchorRect, onClose, onOpenRelated, r
     // Scrolling the card's OWN body must not — that is how a long entry is
     // read at all now that it has a height cap.
     const onScroll = (e) => {
+      if (overIt(e.target)) return;
       if (popupRef.current && e.target instanceof Node && popupRef.current.contains(e.target)) return;
       onClose?.();
     };
@@ -108,7 +114,15 @@ export default function TermPopup({ entry, anchorRect, onClose, onOpenRelated, r
     // at y=263 on a 1080-tall tablet gives 247px above and ~700px below —
     // the old "pick the bigger side" rule chose below and landed on
     // options A to D.
-    const placement = aboveGap >= MIN_READABLE_HEIGHT ? 'above' : 'below';
+    // On a wide screen the options stand in a column of their own: when the card does not fit whole above and would
+    // cover none of them below, it goes below. `needs` is its whole height, whatever cap it has now.
+    const needs = popupRef.current.scrollHeight + [...popupRef.current.children].reduce((sum, part) => sum + part.scrollHeight - part.clientHeight, 0);
+    const left0 = Math.max(VIEWPORT_PAD, Math.min(anchorRect.left + anchorRect.width / 2 - rect.width / 2, vw - rect.width - VIEWPORT_PAD));
+    const clear = needs > aboveGap && belowGap > aboveGap && ![...document.querySelectorAll('.vmx-option')].some((option) => {
+      const box = option.getBoundingClientRect();
+      return box.right > left0 && box.left < left0 + rect.width && box.bottom > anchorRect.bottom && box.top < anchorRect.bottom + POPUP_MARGIN + needs;
+    });
+    const placement = aboveGap >= MIN_READABLE_HEIGHT && !clear ? 'above' : 'below';
     const gap = placement === 'above' ? aboveGap : belowGap;
     // Above, the card hangs from the word by its lower edge and grows upward,
     // so nothing that arrives late (the button with the questions) can push it
@@ -120,9 +134,7 @@ export default function TermPopup({ entry, anchorRect, onClose, onOpenRelated, r
     setMaxHeight(Math.max(MIN_READABLE_HEIGHT, Math.floor(gap)));
 
     // Horizontal: center on anchor, clamp to viewport.
-    let left = anchorRect.left + anchorRect.width / 2 - rect.width / 2;
-    left = Math.max(VIEWPORT_PAD, Math.min(left, vw - rect.width - VIEWPORT_PAD));
-    setPos({ ...edge, left, ready: true });
+    setPos({ ...edge, left: left0, ready: true });
   }, [anchorRect, entry]);
 
   if (!entry) return null;
@@ -154,7 +166,7 @@ export default function TermPopup({ entry, anchorRect, onClose, onOpenRelated, r
         borderRadius: 12,
         boxShadow: '0 10px 30px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.08)',
         padding: '12px 14px',
-        zIndex: 9000,
+        zIndex: 'var(--z-modal)', // the picture of the word, opened later on the same level, stands over it
         fontSize: 14,
         lineHeight: 1.5,
         // A long entry used to run off the bottom of the screen with no way
@@ -169,6 +181,7 @@ export default function TermPopup({ entry, anchorRect, onClose, onOpenRelated, r
     >
       {/* Header: term + thai + close */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 6, flex: 'none' }}>
+        {entry.pictures && <AnswerPicture row={entry.pictures[0]} small />}
         <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
           <div style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.25, wordBreak: 'break-word' }}>{entry.term}</div>
           {entry.thai && entry.thai.toLowerCase() !== entry.term.toLowerCase() && (

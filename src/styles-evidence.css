@@ -157,6 +157,8 @@
   text-align: left;
   cursor: pointer;
 }
+.vmx-ansp.is-small { flex: none; grid-template-columns: 72px; width: 74px; height: 58px; min-height: 0; margin: 0; padding: 0; }
+.is-small .vmx-ansp-n { left: 3px; bottom: 3px; padding: 1px 5px; }
 .vmx-ansp-img { position: relative; align-self: stretch; background: var(--clr-surface-2); }
 .vmx-ansp-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .vmx-ansp-words { display: grid; min-width: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--clr-ink-soft); overflow-wrap: anywhere; }
