@@ -130,6 +130,7 @@ patterns can still converge further.
 `src/styles-charts.css` loads with every page that draws columns or a line (`src/components/charts/`). The ring, a course's round picture (`src/components/CourseMark.jsx`) and the chart colours (`--chart-*`) are in `src/styles.css`, since Home draws them too.
 `src/styles-source-mark.css` loads where a source shows its mark (`src/components/SourceMark.jsx`): VetWiki and the library.
 `src/styles-conflict.css` loads with the box that shows two sources that disagree (`src/components/ConflictNote.jsx`), in VetWiki and the summary reader.
+`src/styles-missed.css` loads with the list of missed questions beside a score (`src/components/MissedAnswers.jsx`).
 `src/styles-topic.css` loads with a course's page of topics (`TopicSelectView`): its cards, bars and key.
 `src/styles-wrapped.css` loads with the story of a term (`PhaseWrappedView`), `src/styles-annotator.css` with drawing on a picture (`ImageAnnotator`).
 `src/styles-pdf-ink.css` loads with the PDF reader: its shell, tools, pages and page list, and the lasso, notebooks and tape.

@@ -1,6 +1,7 @@
 import '../styles-review.css';
 import { displayStem } from '../lib/match-stem.js';
-import { followsExamPattern, cautionChipShown, CAUTION_CHIP_TEXT } from '../lib/source-line.js';
+import { followsExamPattern } from '../lib/source-line.js';
+import { cautionChipShown, CAUTION_CHIP_TEXT } from '../lib/caution.js';
 import { useState, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import { SUBJECTS } from '../data/curriculum.js';
 import { isAnswered, reviewOutcome, matchScore, subjectText } from '../hooks/utils.js';

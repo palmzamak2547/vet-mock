@@ -39,16 +39,17 @@ test('the names of the parts stand once and their numbers line up under each oth
 
 test("a course's progress runs along the foot of its picture, clear of every word on the card", async ({ page }) => {
   await loadQB();
-  const history = QB.filter((q) => q.subject === 'aquatic-clinic').slice(0, 60).map((q, i) => ({ date: Date.now() - i * 60_000, questionId: q.id, subject: q.subject, year: 5, phase: '1-mid', correct: i % 3 !== 0 }));
-  expect(history.length).toBe(60);
+  // One course of the term, and the VCA card, which lies flat above the terms with its bar along its own foot.
+  const history = ['aquatic-clinic', 'vca'].flatMap((id) => QB.filter((q) => q.subject === id).slice(0, 60)).map((q, i) => ({ date: Date.now() - i * 60_000, questionId: q.id, subject: q.subject, year: 5, phase: '1-mid', correct: i % 3 !== 0 }));
+  expect(history.length).toBe(120);
   await page.addInitScript((rows) => localStorage.setItem('vmx-history', JSON.stringify(rows)), history);
   for (const path of ['/app/study', '/']) {
     await page.goto(path);
-    const bar = page.locator('.vmx-subject-card--illustrated .vmx-subject-progress-bar').first();
-    await expect(bar).toBeAttached({ timeout: 20_000 });
+    const bars = page.locator('.vmx-subject-card--illustrated .vmx-subject-progress-bar');
+    await expect(bars).toHaveCount(2, { timeout: 20_000 });
     for (const width of [320, 390, 480, 820, 1133]) {
       await page.setViewportSize({ width, height: 687 });
-      const gap = await bar.evaluate((el) => {
+      const gap = await bars.evaluateAll((all) => Math.min(...all.map((el) => {
         const card = el.closest('.vmx-subject-card--illustrated');
         const { top, bottom } = el.getBoundingClientRect();
         const walk = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
@@ -60,7 +61,7 @@ test("a course's progress runs along the foot of its picture, clear of every wor
           for (const r of range.getClientRects()) least = Math.min(least, Math.max(top - r.bottom, r.top - bottom));
         }
         return least;
-      });
+      })));
       expect(gap, `${path} at ${width} px`).toBeGreaterThanOrEqual(3);
     }
   }

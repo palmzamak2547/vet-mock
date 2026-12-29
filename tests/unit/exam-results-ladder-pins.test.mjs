@@ -91,12 +91,15 @@ test('the results screen reads the rung off the set and judges it with the app\'
   assert.match(results, /ladderVerdict\(\{ stepId, correct: score\.correct, total: score\.total, passPct: PRACTICE_PASS_PCT \}\)/);
   assert.match(results, /sessionKind === 'redo'\n\s+\? \{ kind: 'redo'/, 'a redo round never climbs');
   assert.match(results, /<LadderStrip\n\s+done=\{verdict\.step\}/);
-  // The score card comes first, then the one filled button, and the ladder
-  // strip only after the actions (5.282.0, results-design direction 1).
+  // The score card comes first, then the one filled button, and the ladder strip only after the
+  // actions (5.282.0); on a wide screen it stands under the score, beside them (5.417.0).
   const card = results.indexOf('<section className={`vmx-res-card');
   const thumb = results.indexOf('<div className={`vmx-res-thumb');
-  const ladder = results.indexOf('<section className="vmx-next-ladder"');
-  assert.ok(card > 0 && thumb > card && ladder > thumb);
+  const page = results.slice(results.indexOf('<div className="vmx-results-grid"'));
+  assert.match(results, /const after = \(\s*<>[^]*?<section className="vmx-next-ladder"/);
+  assert.ok(card > 0 && thumb > card);
+  assert.ok(page.indexOf('{wide ? after : null}') > 0 && page.indexOf('{wide ? after : null}') < page.indexOf('vmx-res-thumb'));
+  assert.ok(page.lastIndexOf(') : after}') > page.indexOf('vmx-res-next'));
   // Climbing a rung starts the next rung on the same subject; the exam rung is the whole subject.
   const launch = results.slice(results.indexOf('const launchStep = (id) => {'), results.indexOf('const openExamConfig'));
   assert.match(launch, /if \(id === 'exam'\) \{[\s\S]*topic: null/);

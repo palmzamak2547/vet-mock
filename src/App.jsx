@@ -241,7 +241,7 @@ const IS_LOCAL_HOST = typeof window !== 'undefined'
 const WIDE_VIEWS = new Set([
   'home', 'subject-select', 'topic-select', 'dashboard', 'videos', 'notes',
   'reading-checklist', 'faculty', 'pinboard', 'lab', 'pdf-annotate', 'library',
-  'image-occlusion', 'knowledge', 'wiki', 'atlas', 'tissues', 'mochi', 'bench', 'admin', 'exam',
+  'image-occlusion', 'knowledge', 'wiki', 'atlas', 'tissues', 'mochi', 'bench', 'admin', 'exam', 'results',
 ]);
 
 // Focus views intentionally remove navigation chrome. In particular, hiding
@@ -1248,6 +1248,8 @@ export default function App() {
       import('./components/QComments.jsx').catch(() => {});
       import('./components/ReminderPicker.jsx').catch(() => {});
       import('./lib/share-card/score-card.js').catch(() => {});
+      import('./components/ShareSetSheet.jsx').catch(() => {});
+      import('./components/MissedAnswers.jsx').catch(() => {});
       // Review's read-aloud and its Anki button (loaded once the answers open, never on Home).
       import('./components/ReadAloudListen.jsx').catch(() => {});
       import('./components/AnkiButton.jsx').catch(() => {});
