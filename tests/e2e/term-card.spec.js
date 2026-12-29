@@ -102,3 +102,29 @@ test('beside options in a column of their own the card stands whole under the wo
     return options.length === 4 && box.y > at.y + at.height && box.x + box.width < Math.min(...options) && cut <= 1;
   }).toBe(true);
 });
+
+test('in English the card tells its meaning in English and stands clear of its word', async ({ page }) => {
+  const crypto = (await readBank(bankFiles('src/data').find((file) => file.endsWith('questions-com5.js')))).questions.find(({ id }) => id === 564);
+  const pin = { id: 1, type: 'question', label: 'card in English', payload: { id: 564, subject: 'com5', stem: crypto.q }, addedAt: 1 };
+  await page.setViewportSize({ width: 480, height: 960 });
+  await page.addInitScript(([seed, year]) => {
+    localStorage.setItem('vmx-selected-year', String(year));
+    localStorage.setItem('vmx-seen-landing', '1');
+    localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+    localStorage.setItem('vmx-lang', JSON.stringify('en'));
+    localStorage.setItem('vmx-pinboard', JSON.stringify([seed]));
+  }, [pin, crypto.year]);
+  await page.goto('/app/pinboard');
+  await page.getByRole('button').filter({ has: page.getByText(pin.label, { exact: true }) }).click();
+  const word = page.locator('.vmx-question-card .vmx-term', { hasText: 'Cryptosporidium' }).first();
+  await expect(word).toBeVisible({ timeout: 30_000 });
+  await word.click();
+  const meaning = page.getByRole('dialog', { name: 'Definition: Cryptosporidium' }).locator('.vmx-term-meaning');
+  await expect(meaning).toContainText('smaller than Giardia cyst');
+  expect(await meaning.innerText()).not.toMatch(/[\u0E00-\u0E7F]/);
+  // The words came after the card: it is placed again for their length, whole and off the word.
+  await expect.poll(async () => {
+    const card = await meaning.locator('xpath=..').boundingBox(), at = await word.boundingBox();
+    return card.y >= 0 && card.y + card.height <= 960 && (card.y + card.height <= at.y || card.y >= at.y + at.height);
+  }).toBe(true);
+});

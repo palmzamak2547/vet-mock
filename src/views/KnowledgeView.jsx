@@ -1155,7 +1155,7 @@ function WikiArticle({ topic: current, knowledge, prov, onBackToIndex, onOpen, c
 
           <div ref={endRef} aria-hidden="true" className="vmx-reading-end" />
           {termGlossary && termGlossary.length > 0 && (
-            <OptionalFeature><WikiGlossary rows={termGlossary} /></OptionalFeature>
+            <OptionalFeature><WikiGlossary topic={current.topic} rows={termGlossary} /></OptionalFeature>
           )}
           <ChapterEnd current={current} siblings={siblings} prev={prev} next={next}
             neighbours={neighbours} reading={reading} checklist={checklist} onOpen={onOpen}

@@ -47,8 +47,6 @@
 .vmx-word-means { display: grid; gap: var(--space-4); margin: 0; }
 .vmx-word-means dt { font-size: var(--text-sm); color: var(--clr-ink-soft); }
 .vmx-word-means dd { margin: 0; line-height: 1.65; }
-.vmx-word-means strong { font-weight: 600; }
-.vmx-word-means p { margin: var(--space-2) 0 0; }
 .vmx-word-doors { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .vmx-word-doors:empty { display: none; }
 .vmx-word-doors button { display: inline-flex; align-items: center; gap: 6px; }

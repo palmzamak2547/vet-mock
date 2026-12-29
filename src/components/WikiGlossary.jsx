@@ -1,7 +1,10 @@
+import { useWords } from '../lib/words-english.js';
+import WordMeaning from './WordMeaning.jsx';
 import '../styles-wiki-glossary.css';
 
 /** The special words of a chapter, at its end: the term, its Thai, what it means. */
-export default function WikiGlossary({ rows }) {
+export default function WikiGlossary({ topic, rows }) {
+  const words = useWords([`${topic}|`]);
   return (
     <aside className="vw-glossary" aria-label="ศัพท์เฉพาะทางในบทนี้">
       <h2 className="vw-glossary-title">ศัพท์เฉพาะทางในบทนี้</h2>
@@ -16,7 +19,7 @@ export default function WikiGlossary({ rows }) {
             <tr key={row.term} role="row">
               <th scope="row" role="rowheader">{row.term}</th>
               <td role="cell">{row.th}</td>
-              <td role="cell">{row.meaning}</td>
+              <td role="cell"><WordMeaning words={words} id={`${topic}|${row.term}`} short={row.meaning} plain /></td>
             </tr>
           ))}
         </tbody>

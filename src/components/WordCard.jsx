@@ -3,12 +3,13 @@
 import { Suspense, useEffect, useState } from 'react';
 import { importFresh } from '../lib/chunk-error.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
-import { RichText } from '../lib/richtext.jsx';
 import { itemsOf, noteOf } from '../lib/tissues.js';
 import { useShownLang } from '../lib/ui-lang.js';
 import { sectionId } from '../lib/vetwiki/schema.js';
+import { useWords } from '../lib/words-english.js';
 import { useBackCloses } from '../hooks/useBackCloses.js';
 import NavIcon from './NavIcon.jsx';
+import WordMeaning from './WordMeaning.jsx';
 
 const PictureRoom = lazyWithRetry(() => import('./PictureRoom.jsx'));
 
@@ -21,6 +22,7 @@ const loadRelated = () => importFresh(() => import('../data/glossary-related.gen
 /** `leave(then)`: what closes the sheet that holds the card before the page changes; beside the list there is none. */
 export default function WordCard({ word, leave, onOpenNotes }) {
   const english = useShownLang() === 'en';
+  const words = useWords(word.meanings.filter(({ see }) => !see).map(({ key }) => key));
   const [index, setIndex] = useState(related);
   const asks = word.meanings.some(({ from }) => from === 'card');
   useEffect(() => {
@@ -56,7 +58,7 @@ export default function WordCard({ word, leave, onOpenNotes }) {
             {(meaning.field || meaning.see || word.meanings.length > 1) && <dt lang={english ? 'en' : undefined}>{headOf(meaning)[english ? 'en' : 'th']}</dt>}
             {meaning.see
               ? <dd lang={english ? 'en' : 'th'}>{english ? meaning.see.en : meaning.see.th}</dd>
-              : <dd lang="th"><strong><RichText text={meaning.short} /></strong>{meaning.long && <p><RichText text={meaning.long} /></p>}</dd>}
+              : <dd><WordMeaning words={words} id={meaning.key} short={meaning.short} long={meaning.long} /></dd>}
           </div>
         ))}
       </dl>

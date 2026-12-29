@@ -113,3 +113,28 @@ test('in English the page speaks English, and a long name keeps to its row', asy
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(await list(page).evaluate((el) => [...el.querySelectorAll('button')].every((one) => one.scrollWidth <= one.clientWidth))).toBe(true);
 });
+
+test('in English a word tells its meaning in English; the card waits for the words, and the Thai stands where they cannot come', async ({ page }) => {
+  await student(page, 'en');
+  await page.setViewportSize(PHONE);
+  let let_go, broken = false;
+  const held = new Promise((done) => { let_go = done; });
+  await page.route(/\/assets\/(avian|equine)-[^/]+\.js/, async (route) => {
+    if (broken) return route.abort();
+    await held;
+    return route.continue();
+  });
+  await page.goto('/app/words#coccidiosis');
+  const means = sheet(page).locator('.vmx-word-means');
+  await expect(means.getByRole('status', { name: 'Opening the meaning' })).toBeVisible();
+  let_go();
+  await expect(means).toContainText('caused by Eimeria');
+  await expect(means).toContainText('shuttle program: drug groups are changed');
+  expect(await means.innerText()).not.toMatch(/[\u0E00-\u0E7F]/);
+  // A field whose file does not come: what is written in Thai is shown, and nothing keeps waiting.
+  broken = true;
+  await page.goto('about:blank');
+  await page.goto('/app/words#strangles');
+  await expect(means).toContainText('ต่อมน้ำเหลืองใต้คาง');
+  await expect(means.getByRole('status')).toHaveCount(0);
+});

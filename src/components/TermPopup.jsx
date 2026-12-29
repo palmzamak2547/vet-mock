@@ -19,10 +19,12 @@
 // ============================================================
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { RichText } from '../lib/richtext.jsx';
+import { entryKey } from '../data/glossary.js';
+import { useWords } from '../lib/words-english.js';
 import CloseButton from './CloseButton.jsx';
 import AnswerPicture from './AnswerPicture.jsx';
 import { OverPage } from './OverPage.jsx';
+import WordMeaning from './WordMeaning.jsx';
 
 // The picture of the word, opened on the whole screen, stands over the card: what is done there leaves the card open.
 const overIt = (target) => Boolean(target?.closest?.('.vmx-drill'));
@@ -38,6 +40,7 @@ export default function TermPopup({ entry, anchorRect, onClose, onOpenRelated, r
   const popupRef = useRef(null);
   const [pos, setPos] = useState({ top: 0, left: 0, ready: false });
   const [maxHeight, setMaxHeight] = useState(null);
+  const words = useWords(entry ? [entryKey(entry)] : []);
 
   // ───── Esc close ─────
   useEffect(() => {
@@ -135,7 +138,7 @@ export default function TermPopup({ entry, anchorRect, onClose, onOpenRelated, r
 
     // Horizontal: center on anchor, clamp to viewport.
     setPos({ ...edge, left: left0, ready: true });
-  }, [anchorRect, entry]);
+  }, [anchorRect, entry, words.waiting]); // its English, when it comes, is longer than the lines that stood in for it
 
   if (!entry) return null;
 
@@ -194,7 +197,6 @@ export default function TermPopup({ entry, anchorRect, onClose, onOpenRelated, r
       {/* The meaning. Its last lines fade while there is more to scroll to;
           the padding under them is what fades once there is not. */}
       <div
-        lang="th"
         className="vmx-term-meaning"
         style={{
           flex: '0 1 auto',
@@ -207,16 +209,7 @@ export default function TermPopup({ entry, anchorRect, onClose, onOpenRelated, r
           maskImage: 'linear-gradient(to top, transparent, black 20px)',
         }}
       >
-        {entry.defShort && (
-          <div style={{ marginBottom: entry.defLong ? 8 : 0, fontWeight: 600, lineHeight: 1.45 }}>
-            <RichText text={entry.defShort} />
-          </div>
-        )}
-        {entry.defLong && (
-          <div style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--clr-ink-soft)' }}>
-            <RichText text={entry.defLong} />
-          </div>
-        )}
+        <WordMeaning words={words} id={entryKey(entry)} short={entry.defShort} long={entry.defLong} color="var(--clr-ink-soft)" />
       </div>
 
       {/* Related Qs CTA */}

@@ -28,6 +28,7 @@ import { detectTerms } from '../lib/term-detect.js';
 import { entryKey } from '../data/glossary.js';
 import { importFresh } from '../lib/chunk-error.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
+import { useShownLang } from '../lib/ui-lang.js';
 import OptionalFeature from './OptionalFeature.jsx';
 
 // The card comes with the view of the sources (EvidenceSlot), which every question asks for while it is read.
@@ -189,12 +190,15 @@ export default function TermLinkedRichText({ text, highlight, onOpenRelated, sub
   }, [text, subject]);
 
   const [related, setRelated] = useState(relatedIndex);
-  const hasTerms = terms.length > 0;
+  const english = useShownLang() === 'en';
   useEffect(() => {
-    if (!hasTerms || relatedIndex) return undefined;
-    const wait = setTimeout(loadRelated, 2500);
+    if (!terms.length) return undefined;
+    const wait = setTimeout(() => {
+      if (!relatedIndex) loadRelated();
+      if (english) importFresh(() => import('./AnswerEvidence.jsx')).then((m) => m.loadWords(terms.map(({ entry }) => entryKey(entry))), () => {});
+    }, 2500);
     return () => clearTimeout(wait);
-  }, [hasTerms]);
+  }, [terms, english]);
 
   // Delegated click handler — fires for any descendant.
   // Walks up to the nearest .vmx-term button (closest()) and toggles
@@ -273,7 +277,7 @@ export default function TermLinkedRichText({ text, highlight, onOpenRelated, sub
         aria-haspopup="dialog"
         aria-expanded={isActive ? 'true' : 'false'}
         aria-label={`Definition: ${node.entry.term}`}
-        title={node.entry.defShort || node.entry.term}
+        title={english ? undefined : node.entry.defShort || node.entry.term}
       >
         {/* Highlight search query inside the term text too, so Cmd-K results
             still glow when the result is the term itself. */}
