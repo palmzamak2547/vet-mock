@@ -309,7 +309,7 @@ export const GLOSSARY = [
     defShort: 'tick-borne rickettsia — thrombocytopenia, pancytopenia — doxycycline',
     defLong: 'Obligate intracellular Gram-neg, Rickettsiales. Transmitted by Rhipicephalus sanguineus (brown dog tick) — common in tropics incl Thailand. Phases: acute → subclinical → chronic (pancytopenia, hypergammaglobulinemia, bleeding). Diagnosis: 4DX SNAP (Ab), PCR (DNA). Treatment: doxycycline 5 mg/kg q12h × 28 days.',
     scope: ['small-animal'] },
-  { term: 'Anaplasma', pictures: ['anaplasma-marginale'], aliases: ['Anaplasma phagocytophilum', 'Anaplasma platys'], category: 'organism', thai: 'อะนาพลาสมา',
+  { term: 'Anaplasma', aliases: ['Anaplasma phagocytophilum', 'Anaplasma platys'], category: 'organism', thai: 'อะนาพลาสมา',
     defShort: 'tick-borne rickettsia — granulocytic or platelet inclusion',
     defLong: 'Rickettsiales. A. phagocytophilum (granulocytic anaplasmosis, Ixodes tick) — fever, lethargy, lameness, thrombocytopenia. A. platys (canine cyclic thrombocytopenia, R. sanguineus). 4DX SNAP screens; PCR confirms species. Doxycycline 28 days.',
     scope: ['small-animal'] },
