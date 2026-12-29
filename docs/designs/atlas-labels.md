@@ -7,6 +7,8 @@
 --------------------------------------------------------------------------------
 
 > Since 5.370.0: names stand in rows above and below the model, joined to their points by a line, and keep their places until the model rests. They are dots below 640 px of stage width or 480 px of height. The toggle is a key beside the camera's, drawn only in Explore on a specimen with names (this replaces decision 12).
+>
+> Since 5.413.0: a phone reads the names too (this replaces decision 3). A name stands beside its own point where it covers nothing of the animal, or else in a row over or under it; no line runs through the whole body. Great structures are seated first, and a name without room waits as a dot. The Latin shows only while every name has its seat, and always with the part picked. While the bones are on top the plate names bones (`plate` in `src/data/atlas-visible-dog.js`); once they are peeled away it names the organs of the registry.
 
 ## Overview
 
