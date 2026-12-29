@@ -19,7 +19,7 @@ import * as histo from '../../src/data/notes-y2-histo.js';
 import * as microbio from '../../src/data/notes-y2-microbio-1.js';
 import * as parasit from '../../src/data/notes-y2-parasit-1.js';
 import { sectionId } from '../../src/lib/vetwiki/schema.js';
-import { askable, canAsk, countOf, findTissues, itemOf, noteOf, pictureSrc, rivals, ROWS, rowOf, shelfOf, SHELVES, thumbSrc, tissueOf } from '../../src/lib/tissues.js';
+import { askable, canAsk, countOf, findTissues, itemOf, kinOf, noteOf, pictureSrc, rivals, ROWS, rowOf, shelfOf, SHELVES, thumbSrc, tissueOf } from '../../src/lib/tissues.js';
 import { answer, askedPart, nextPart, roundDone, roundScore, startRound } from '../../src/lib/name-part.js';
 import { CROPS } from '../../scripts/lib/slide-figure-placements.mjs';
 import { cropsToDo } from '../../scripts/lib/slide-figure-crop.mjs';
@@ -165,6 +165,18 @@ test('the naming round: no printed name, three rivals that are wrong, the own sy
   for (const part of ['iris', 'ciliary', 'tapetum']) assert.ok(!rivals(`real-eye-${part}`).includes('real-eye'), part);
 });
 const tissueIds = new Set(ROWS.map(({ id }) => id));
+
+test('what a picture is compared with: the look-alikes first, then the nearest of its own group, never itself', () => {
+  let asked = 0;
+  for (const shelf of SHELVES) for (const row of shelf.rows) {
+    const kin = kinOf(row.id);
+    assert.ok(!kin.includes(row) && new Set(kin).size === kin.length && kin.every((one) => shelf.rows.includes(one)), row.id);
+    assert.equal(kin.length, Math.min(6, new Set([...shelf.rows.filter((one) => one.group === row.group), ...kin]).size - 1), `${row.id}: as many as there are, six at most`);
+    asked += kin.length > 0;
+  }
+  assert.ok(asked > 240, `${asked} rows have something to stand beside`);
+  assert.deepEqual(kinOf('nocardia', 2).map(({ id }) => id).sort(), ['actinomyces-bovis', 'streptomyces']);
+});
 
 test('a plate that names its own rivals is asked with them', () => {
   const plate = { parts: [{ id: 'a' }, { id: 'b' }], rivals: () => ['x', 'y', 'z', 'w'] };

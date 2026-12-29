@@ -139,6 +139,28 @@ test('the arrows of the room leave a wide picture free, the first and the last a
   }
 });
 
+test('under an opened picture stand those to compare it with, a tap away, and one Back leads out', async ({ page }) => {
+  await page.goto('/app/tissues');
+  await page.getByRole('group', { name: 'เลือกชั้นภาพ' }).getByRole('button').nth(1).click();
+  await page.locator('.vmx-tis > section .vmx-tis-wall, .vmx-tis > .vmx-tis-wall').getByRole('button', { name: /แบคทีเรียรูปแท่งต่อกันเป็นสาย/ }).click();
+  const others = room(page).getByRole('region', { name: 'เทียบกับ' }).getByRole('button');
+  await expect(others).toHaveCount(6);
+  await expect(room(page).locator('.vmx-pic-kin')).not.toContainText('แบคทีเรียรูปแท่งต่อกันเป็นสาย');
+  // Beside its words the picture stays in sight while they are read on; under it the words begin again at the picture.
+  const { width, height } = page.viewportSize(), top = () => page.locator('.vmx-pic-stage').evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  const start = await top();
+  await others.last().scrollIntoViewIfNeeded();
+  if (width >= 760 && width > height) expect(await top(), 'the picture stands still beside the words').toBe(start);
+  await others.filter({ hasText: 'ย้อมสปอร์' }).click();
+  await expect(room(page)).toHaveAccessibleName('ย้อมสปอร์');
+  await expect(large(page)).toBeVisible();
+  await expect.poll(top).toBe(start);
+  await expect(others.filter({ hasText: 'แบคทีเรียรูปแท่งต่อกันเป็นสาย' })).toHaveCount(1);
+  await page.goBack();
+  await expect(room(page)).toHaveCount(0);
+  await expect(page).toHaveURL(/\/app\/tissues/);
+});
+
 test('the fourth shelf: a real organ says whose it is, how it was prepared and which museum keeps it', async ({ page }) => {
   await page.goto('/app/tissues');
   const shelves = page.getByRole('group', { name: 'เลือกชั้นภาพ' }).getByRole('button');

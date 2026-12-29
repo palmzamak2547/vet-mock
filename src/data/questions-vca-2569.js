@@ -729,7 +729,7 @@ export const QB_VCA_2569 = [
         "locator": "HCS Pictograms and Hazards: Corrosion"
       }
     ],
-    "imagePath": "/images/vca-2569/p2-021-ghs-pictogram.png",
+    "imagePath": "/images/vca-2569/p2-021-ghs-pictogram.webp",
     "imageAlt": "สัญลักษณ์ GHS กรอบสี่เหลี่ยมข้าวหลามตัดขอบแดง ของเหลวหยดจากหลอดทดลองลงบนแผ่นวัสดุและบนมือ ทั้งสองจุดมีควันลอยขึ้น"
   },
   {

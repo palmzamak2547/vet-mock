@@ -1,7 +1,7 @@
 // The sums behind a film under the hand (src/lib/zoom/view.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fitView, lookAt, lookOf, pinchView, settleView, toFilm, toStage, viewOf, zoomAt } from '../../src/lib/zoom/view.js';
+import { fitView, holdsOf, lookAt, lookOf, pinchView, settleView, toFilm, toStage, viewOf, zoomAt } from '../../src/lib/zoom/view.js';
 
 const stage = { width: 390, height: 300 };
 const film = { width: 1000, height: 500 };
@@ -46,6 +46,18 @@ test('a mark is brought into the window whole, and a small picture is not blown 
   }
   const small = { width: 380, height: 366 };
   assert.ok(viewOf({ x: 190, y: 180, r: 5 }, { width: 1200, height: 900 }, small).k <= 2.46);
+});
+
+test('a picture comes only as near as its sharpest file has something to show', () => {
+  const phone = { width: 480, height: 900 }, whole = fitView(phone, film);
+  const nearest = (holds) => zoomAt(whole, 1e6, { x: 240, y: 300 }, phone, { ...film, holds }).k;
+  // Two of the screen's units to one point of the file, whether the layer is as wide as the file or not.
+  assert.equal(nearest(film.width), 2);
+  assert.ok(nearest(film.width * 2) > 2 && nearest(film.width * 2) <= Math.max(whole.k * 12, 1));
+  // A small one still comes three times nearer; one whose sharpness is not known goes as far as before.
+  assert.ok(Math.abs(nearest(100) - whole.k * 3) < 1e-9);
+  assert.equal(nearest(undefined), zoomAt(whole, 1e6, { x: 240, y: 300 }, phone, film).k);
+  assert.deepEqual([holdsOf('/a.webp', 700), holdsOf('/a.svg?v=2', 700), holdsOf('data:image/svg+xml;utf8,<svg/>', 700), holdsOf('/a.png', 0)], [700, undefined, undefined, undefined]);
 });
 
 test('two fingers bring closer and move in one step', () => {

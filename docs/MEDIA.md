@@ -58,6 +58,13 @@ Two questions on one picture name the same file. A file over 200 KB is in the wr
 size, the way up a browser shows it (a photograph stored on its side is turned first), and changes the
 path in the banks.
 
+**A question figure stays sharp when it is brought near.** Under 700 px across it is soft on a phone, so `lint:media`
+counts those (`SMALL_QUESTION_IMAGES` in `scripts/lib/media.mjs`) and the number only falls. A photograph needs its larger
+original, never pixels made up in between. A diagram or a line drawing is drawn: write it in
+`scripts/lib/question-drawings.mjs` with the same lines, words and numbers as the original, then
+`node scripts/explain-figures.mjs <name>` saves it at 1,080 px. The zoom itself stops at two screen units to one pixel of the
+file (`limits` in `src/lib/zoom/view.js`), so no picture is shown as blocks.
+
 **Its caption and credit.** `imageCaption` and `imageCredit` are printed under the picture while the
 question is open, on the question card and on the review card. A caption says what kind of picture it
 is or where its data comes from, never what the question asks. `lint:source-line` reads both fields of

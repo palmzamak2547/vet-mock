@@ -38,6 +38,12 @@ export const IMAGE_EXT = new Set(['.webp', '.png', '.jpg', '.jpeg', '.gif', '.av
 // bytes: `node scripts/media-to-webp.mjs <file> --write` brings it back.
 export const QUESTION_IMAGE_MAX_BYTES = 200 * 1024;
 
+// Under this many pixels across a question's picture is soft on a phone and falls to blocks when brought nearer. The
+// ones still so small are photographs that came small; their number only falls, by a larger original or, for a drawing,
+// by drawing it (scripts/lib/question-drawings.mjs).
+export const QUESTION_IMAGE_SHARP = 700;
+export const SMALL_QUESTION_IMAGES = 64;
+
 // Byte-identical files of one kind that must stay two files. Each entry names
 // its paths and says why. Empty on 11 Nov 2026: every repeat found was either
 // a deck's template or one picture stored under several names, and all of
@@ -336,7 +342,7 @@ export const TAKEN_DOWN = {
   f5d5c720175f627a: 'a photograph with a university\'s mark',
 };
 
-export function lintMedia({ entries, questions = [], takenDown = TAKEN_DOWN, allowedSame = SAME_BYTES_ALLOWED, maxQuestionBytes = QUESTION_IMAGE_MAX_BYTES }) {
+export function lintMedia({ entries, questions = [], takenDown = TAKEN_DOWN, allowedSame = SAME_BYTES_ALLOWED, maxQuestionBytes = QUESTION_IMAGE_MAX_BYTES, mostSmall = null }) {
   const errors = [];
   const users = (e) => e.usedBy.slice(0, 3).join(', ') + (e.usedBy.length > 3 ? ` and ${e.usedBy.length - 3} more` : '');
 
@@ -358,6 +364,11 @@ export function lintMedia({ entries, questions = [], takenDown = TAKEN_DOWN, all
       errors.push(`not a figure: ${e.path} is ${e.shapeSays}, a shape a slide draws; node scripts/extract-slide-figures.mjs --clean --write removes it, and a real figure that measures so goes in KEEP_FLAT (scripts/lib/slide-figure-placements.mjs)`);
     }
   }
+
+  const small = entries.filter((e) => e.kind === 'question' && e.width < QUESTION_IMAGE_SHARP && !e.path.endsWith('.svg'));
+  if (mostSmall !== null && small.length > mostSmall) {
+    errors.push(`too small: ${small.length} question images are under ${QUESTION_IMAGE_SHARP} px wide, ${mostSmall} may be; a new one needs a larger original, or is a drawing for scripts/lib/question-drawings.mjs: ${small.map((e) => `${e.path} (${e.width})`).join(', ')}`);
+  } else if (mostSmall !== null && small.length < mostSmall) errors.push(`fewer small question images than allowed: set SMALL_QUESTION_IMAGES in scripts/lib/media.mjs to ${small.length}, so the number only falls`);
 
   // Byte-identical files within one kind.
   const allowed = allowedSame.map((a) => new Set(a.paths));

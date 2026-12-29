@@ -620,7 +620,8 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
       caption={currentQ.imageCaption}
       credit={currentQ.imageCredit}
       sourceUrl={currentQ.imageSourceUrl}
-      maxHeight={420}
+      // Whole on the screen under its question: on an iPad on its side 420 px ran off the foot.
+      maxHeight="min(420px, max(300px, 100vh - 320px))"
     />
   );
   const sided = twoSided(currentQ);
@@ -708,7 +709,6 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
   const contentBlock = (
     <div className={`vmx-q-content-pane${sided ? ` is-sided${picture ? ' has-picture' : ''}` : ''}`} ref={promptRef} tabIndex={-1}>
       <div className="vmx-q-read">
-      {!currentQ.passage && picture}
       {fillParts ? (
         // A fill-in stem: each gap is a numbered place, and shows the words typed for it.
         <h2 ref={stemRef} className={`vmx-qtext vmx-fill-stem${readWhat === 'q' && readKind === 'stem' ? ' is-reading' : ''}`}>
@@ -741,6 +741,9 @@ export default function QuestionComponent({ promptRef, passageSlot = null, curre
       ) : (
         <h2 ref={stemRef} className={`vmx-qtext${readWhat === 'q' && readKind === 'stem' ? ' is-reading' : ''}`}><TermLinkedRichText text={shownStem} subject={currentQ.subject} /></h2>
       )}
+
+      {/* After what is asked, so the eye knows what to look for, and beside the choices it decides. */}
+      {!currentQ.passage && picture}
 
       {showNote && (
         <div className="vmx-note-panel">

@@ -3237,7 +3237,7 @@ export const QB_VCA_SUPER = [
         "page": 7
       }
     ],
-    "imagePath": "/images/vca-super/equine-p07-139.jpg",
+    "imagePath": "/figures/questions/q694081.webp",
     "imageAlt": "ภาพลายเส้นขาหน้าทั้งสองข้างของลูกม้ามองจากด้านหน้า มีเส้นแนวตั้งสองเส้นสำหรับเทียบแนวแกนของขา"
   },
   {
@@ -5348,7 +5348,7 @@ export const QB_VCA_SUPER = [
         "page": 15
       }
     ],
-    "imagePath": "/images/vca-super/equine-p15-3.webp",
+    "imagePath": "/figures/questions/q694136.webp",
     "imageAlt": "ภาพวาดลายเส้นแสดงแถวฟันหน้าของม้า เห็นฟันตัดและเขี้ยว",
     "flag": {
       "severity": "unclear",
@@ -11470,7 +11470,7 @@ export const QB_VCA_SUPER = [
         "page": 20
       }
     ],
-    "imagePath": "/images/vca-super/dogcat-p20-112.jpg",
+    "imagePath": "/figures/questions/q694314.webp",
     "imageAlt": "ภาพลายเส้นบริเวณสะโพกและขาหลังของสุนัข มีตัวอักษร A B C กำกับจุดอ้างอิงบนกระดูก"
   },
   {

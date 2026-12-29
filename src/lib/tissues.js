@@ -48,6 +48,8 @@ export const tissueOf = (src) => PLACES.get(src) || null;
 
 /** Every picture of these tissues in one row, so a swipe leads from one tissue into the next. */
 export const rowOf = (tissues) => tissues.flatMap((tissue) => tissue.pictures.map((picture, index) => ({ tissue, picture, index })));
+/** The same as the room takes them. */
+export const itemsOf = (tissues) => rowOf(tissues).map(({ tissue, picture }) => ({ ...itemOf(picture), tissue }));
 
 /** A row that can be asked: no name printed on it, and enough on it to tell. */
 export const canAsk = (picture) => !picture.named && !picture.hard;
@@ -61,6 +63,16 @@ export function rivals(id, random = Math.random) {
   const shuffled = (list) => list.map((item) => [random(), item]).sort((a, b) => a[0] - b[0]).map(([, item]) => item);
   const land = ({ group }) => group === 'bird' || group === 'fish';
   return [...shuffled(fits.filter((tissue) => tissue.group === own.group)), ...shuffled(fits.filter((tissue) => tissue.group !== own.group && !land(tissue)))].map((tissue) => tissue.id);
+}
+
+/** What to set beside `id`, to see where they differ: what is easily taken for it, then its own group, the nearest on the shelf first. */
+export function kinOf(id, most = 6) {
+  const { rows } = shelfOf(id), place = rows.findIndex((tissue) => tissue.id === id);
+  return rows
+    .map((tissue, index) => ({ tissue, alike: APART.has(`${id} ${tissue.id}`), far: Math.abs(index - place) }))
+    .filter(({ tissue, alike, far }) => far && (alike || tissue.group === rows[place].group))
+    .sort((a, b) => b.alike - a.alike || a.far - b.far)
+    .slice(0, most).map(({ tissue }) => tissue);
 }
 
 const plain = (text) => text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');

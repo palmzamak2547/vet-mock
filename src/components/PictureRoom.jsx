@@ -1,11 +1,13 @@
 // A picture on the whole screen, with what it shows beside it and its neighbours a stroke away. Opened from the tissue
 // library, and from the slide pictures under a note or a VetWiki section.
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useShownLang } from '../lib/ui-lang.js';
+import { itemsOf, kinOf, shelfOf } from '../lib/tissues.js';
 import NavIcon from './NavIcon.jsx';
 import DrillShell from './DrillShell.jsx';
 import PictureStage from './PictureStage.jsx';
 import PaperSource from './PaperSource.jsx';
+import TissueTile from './TissueTile.jsx';
 
 // The marks that authors draw on a picture, by their English names in the data. "Yellow arrows" is this arrow in yellow.
 const MARKS = {
@@ -69,18 +71,28 @@ const across = (count) => Math.ceil(count / Math.ceil(count / 6));
 /**
  * `items`: { src, thumb, width, height, tissue?, picture? }, in the order a stroke turns them. Those that show one
  * tissue stand together on the strip; pictures without one stand on it all together. `door(item)`: the button under
- * the words, { label, go }, or null.
+ * the words, { label, go }, or null. Below them stand the tissues to compare with: a tap turns the room to that one.
  */
-export default function PictureRoom({ items, start = 0, title, door, onClose }) {
+export default function PictureRoom({ items: given, start = 0, title, door, onClose }) {
+  const [group, setGroup] = useState(null); // the group that a tap on one of its tissues led to
+  const items = group || given;
   const [at, setAt] = useState(start);
   const english = useShownLang() === 'en';
   const item = items[at], { tissue } = item;
   const near = items.map((other, index) => ({ other, index })).filter(({ other }) => other.tissue === tissue);
+  const kin = useMemo(() => (tissue ? kinOf(tissue.id) : []), [tissue]);
   const place = near.findIndex(({ index }) => index === at);
   const [came, setCame] = useState(0);
   const [bare, setBare] = useState(false); // a tap on the picture gives it the whole screen, and another the words again
   const [ready, setReady] = useState('');
   const turn = (by) => { setCame(by); setAt((now) => Math.min(items.length - 1, Math.max(0, now + by))); };
+  const toKin = (id) => {
+    const at = (list) => list.findIndex((one) => one.tissue?.id === id);
+    const next = at(items) < 0 ? itemsOf(shelfOf(id).rows.filter((row) => row.group === kin.find((one) => one.id === id).group)) : items;
+    if (next !== items) setGroup(next);
+    setCame(0);
+    setAt(at(next));
+  };
   // Its neighbours are fetched once this one stands, so a stroke turns to a picture and not to a wait.
   useEffect(() => {
     if (ready !== item.src || navigator.connection?.saveData) return;
@@ -117,6 +129,12 @@ export default function PictureRoom({ items, start = 0, title, door, onClose }) 
             </ul>
           )}
           {way && <button type="button" className="vmx-btn vmx-btn-ghost vmx-pic-door" onClick={way.go}>{way.label}</button>}
+          {kin.length > 0 && (
+            <section className="vmx-pic-kin" aria-labelledby="vmx-pic-kin">
+              <h4 id="vmx-pic-kin">เทียบกับ</h4>
+              <ul className="vmx-tis-wall" data-shelf={shelfOf(tissue.id).id}>{kin.map((one) => <TissueTile key={one.id} {...{ tissue: one, english }} onOpen={toKin} />)}</ul>
+            </section>
+          )}
         </section>
       </div>
     </DrillShell>

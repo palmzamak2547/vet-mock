@@ -5,6 +5,7 @@
 // (the bars of the full screen stand over the rest). Fingers and pictures are both counted from the window's corner.
 
 const MOST = 12;
+const FULL = 2; // of the screen's own units to one point of the sharpest file: nearer than that a picture only falls to blocks
 
 /** The whole picture, as large as the stage lets it be, in the middle. */
 export function fitView(stage, film) {
@@ -12,11 +13,16 @@ export function fitView(stage, film) {
   return { k, x: (stage.left || 0) + (stage.width - film.width * k) / 2, y: (stage.top || 0) + (stage.height - film.height * k) / 2 };
 }
 
-/** The scales a picture may rest at. */
+/** The scales a picture may rest at. `film.holds`: how many points wide its sharpest file is, where that is known. A
+    small one still comes three times nearer, so what one finger covers can be looked at. */
 export function limits(stage, film) {
   const least = fitView(stage, film).k;
-  return { least, most: Math.max(least * MOST, 1) };
+  const far = Math.max(least * MOST, 1);
+  return { least, most: film.holds ? Math.min(far, Math.max(least * 3, (FULL * film.holds) / film.width)) : far };
 }
+
+/** `holds` of a picture whose file is `width` points wide. A drawing (SVG) is as sharp from any distance. */
+export const holdsOf = (src, width) => (width && !/\.svg\b|^data:image\/svg/i.test(src || '') ? width : undefined);
 
 /** How far the corner may stand along one side: `from` and `to` are the same while the picture is smaller than its place. */
 function along(size, k, room, off = 0) {

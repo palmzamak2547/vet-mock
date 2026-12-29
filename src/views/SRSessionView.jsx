@@ -912,8 +912,14 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
               <CaseSlot text={currentQ.passage} title={currentQ.passage_title} subject={currentQ.subject} ownerId={ownerId} ask={currentQ.q || ''} questionKey={`${currentQ.subject}:${currentQ.id}`} />
             </div>
           )}
+          <div className="vmx-read-row">
+            <div ref={frontRef} className={`vmx-read-grow${voice.readingId === `${readPrefix}q` ? ' is-reading' : ''}`}>
+              <StemText text={frontStem(currentQ)} ask={(content) => <div style={{ fontSize: 18 }}>{content}</div>} />
+            </div>
+            <ListenButton what="q" on={voice.readingId === `${readPrefix}q`} onClick={() => voice.speak(srJob(currentQ, 'q'))} onPointerDown={voice.preload} />
+          </div>
           {/* The figure as the practice card shows it (Question.jsx): one figure
-              from image or imagePath, above the stem, with the question's own
+              from image or imagePath, under the stem, with the question's own
               alt, its caption and its credit. The card used to announce
               "Question 822 image, com3/…" for one field and a stock phrase for
               the other, and showed neither caption nor credit. */}
@@ -929,12 +935,6 @@ export default function SRSessionView({ srCards, setSrCards, goHome, customQuest
               maxHeight="var(--vmx-sr-figure-max, 320px)"
             />
           )}
-          <div className="vmx-read-row">
-            <div ref={frontRef} className={`vmx-read-grow${voice.readingId === `${readPrefix}q` ? ' is-reading' : ''}`}>
-              <StemText text={frontStem(currentQ)} ask={(content) => <div style={{ fontSize: 18 }}>{content}</div>} />
-            </div>
-            <ListenButton what="q" on={voice.readingId === `${readPrefix}q`} onClick={() => voice.speak(srJob(currentQ, 'q'))} onPointerDown={voice.preload} />
-          </div>
           {voice.note && <p className="vmx-tts-note" role="status">{voice.note.text}</p>}
         </div>
         {showAnswer && (

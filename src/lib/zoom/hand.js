@@ -150,7 +150,8 @@ export function bindZoom(stage, { draw, pad, get }, env = globalThis) {
     put(settleView({ k: was.k, x: middle.x - was.middle.x * was.k, y: middle.y - was.middle.y * was.k }, size, film), true);
   }
   function setFilm(next) {
-    if (film && next && film.width === next.width && film.height === next.height) return;
+    // The same picture, now known to hold more or less detail: only how near it may come changes.
+    if (film && next && film.width === next.width && film.height === next.height) { film = next; return; }
     film = next;
     view = null;
     letGo();
