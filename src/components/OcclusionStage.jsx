@@ -64,7 +64,8 @@ export default function OcclusionStage({ src, label, boxes, chosen = null, opene
     <div className="vmx-occ-stage-box" style={film ? { '--ratio': film.width / film.height } : undefined}>
       <div ref={stage} className="vmx-occ-stage" data-draws={onBoxes ? '' : undefined} role="application" aria-label={label} tabIndex={0}>
         <div ref={layer} className="vmx-occ-layer" style={film ? { width: film.width, height: film.height } : undefined}>
-          <img src={src} alt="" draggable="false" onLoad={(event) => setFilm({ width: event.target.naturalWidth || 1000, height: event.target.naturalHeight || 750 })} />
+          {/* Not seen before its place is known: it stood across the whole stage for a frame, and a quick tap missed its box. */}
+          <img src={src} alt="" draggable="false" style={film ? undefined : { visibility: 'hidden' }} onLoad={(event) => setFilm({ width: event.target.naturalWidth || 1000, height: event.target.naturalHeight || 750 })} />
         </div>
         <svg className="vmx-occ-marks" aria-hidden="true">
           <g ref={marks}>

@@ -251,6 +251,35 @@ test('a round: a miss comes back until it is named, and what was named stays mar
   await expect(page.locator('.vmx-tis-play')).toContainText(`ทายถูกแล้ว ${right} จาก`);
 });
 
+test('a small photograph shown larger than its file is made crisp on the device, and costs no second download', async ({ page }) => {
+  const asked = [];
+  page.on('request', (request) => { if (/\/figures\//.test(request.url())) asked.push(new URL(request.url()).pathname); });
+  await page.goto('/app/tissues#rods-in-chains');
+  await expect(large(page)).toBeVisible();
+  const [w, h] = await large(page).evaluate(async (img) => { await img.decode(); return [img.naturalWidth, img.naturalHeight]; });
+  const crisp = page.locator('.vmx-pic-layer canvas');
+  // A fine screen asks for more than 700 points while the picture stands whole, a plain one once it is brought near.
+  await page.getByRole('application').focus();
+  await expect(async () => {
+    await page.keyboard.press('+');
+    await expect(crisp).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 20_000 });
+  expect(await crisp.evaluate((el) => [el.width, el.height])).toEqual([w * 2, h * 2]);
+  // It lies exactly on the picture, and it is that picture: point by point nearly the same.
+  const drawn = await crisp.evaluate((el) => {
+    const img = el.parentElement.querySelector('img[data-ready]');
+    const pen = Object.assign(document.createElement('canvas'), { width: 60, height: 40 }).getContext('2d', { willReadFrequently: true });
+    pen.imageSmoothingQuality = 'high'; // otherwise Chromium reads single points, and other ones from each
+    const read = (from) => { pen.drawImage(from, 0, 0, 60, 40); return pen.getImageData(0, 0, 60, 40).data; };
+    const a = read(img), b = read(el), box = (one) => { const r = one.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); };
+    return { off: a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length, same: String(box(img)) === String(box(el)) };
+  });
+  expect(drawn.same).toBe(true);
+  expect(drawn.off).toBeLessThan(6);
+  const file = await large(page).evaluate((img) => new URL(img.src).pathname);
+  expect(asked.filter((path) => path === file).length).toBe(1);
+});
+
 test('a picture that did not come can be asked for again', async ({ page }) => {
   let lost = true;
   await page.route('**/figures/vet-histo/**', (route) => (lost ? route.abort() : route.fallback()));

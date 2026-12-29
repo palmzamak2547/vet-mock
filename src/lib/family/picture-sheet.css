@@ -11,6 +11,7 @@
 .pic-sheet-stage[data-moving] > .pic-sheet-layer { will-change: transform; }
 .pic-sheet-layer > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; }
 /* One on its way, or lost, leaves the small picture under it to be seen. */
+.pic-sheet-layer > canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 .pic-sheet-layer > img[data-ready] { background: white; }
 .pic-sheet-layer > img:not([data-ready]) { visibility: hidden; }
 @keyframes pic-sheet-in { from { opacity: 0.2; transform: translateX(var(--from)); } }

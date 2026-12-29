@@ -194,8 +194,11 @@ for (const size of [{ width: 480, height: 960 }, { width: 820, height: 1180 }]) 
     expect(reason.top).toBeGreaterThan(last.bottom);
     expect(Math.abs(reason.left - last.left)).toBeLessThan(2);
     expect(await inScreen(page)).toBe(true);
-    // At the end of the page the bar stands under the card and covers none of it.
-    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-    await expect.poll(async () => (await box(page, '.vmx-exam-actions')).top - (await box(page, '.vmx-question-card')).bottom).toBeGreaterThan(-1);
+    // At the end of the page the bar stands under the card and covers none of it. The frame of the reason can stand
+    // before its words do, and the page is longer once they have come: go to the end until it is the end.
+    await expect.poll(async () => {
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      return (await box(page, '.vmx-exam-actions')).top - (await box(page, '.vmx-question-card')).bottom;
+    }).toBeGreaterThan(-1);
   });
 }
