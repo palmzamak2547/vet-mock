@@ -774,15 +774,9 @@ export const QB_BIOCHEM_LAB = [
       "vector"
     ],
     "q": "ข้อใดถูกต้องเกี่ยวกับหน้าที่ของ vector ในงาน cloning",
-    "options": [
-      "หน้าที่ของ vector คือเป็นพาหะให้กับชิ้น DNA/โปรตีนที่ต้องการ",
-      "ความสามารถในการตรวจรับขึ้นกับชนิดของ vector แต่ละชนิดไม่เท่ากัน",
-      "ORI ทำหน้าที่กำหนดตัวเลือกสีที่ขึ้นใหม่",
-      "Drug-resistant gene ทำให้ host cell ใดก็ได้เจริญได้ในอาหารที่มียาปฏิชีวนะ",
-      "Multicloning site คือ restriction site หลาย ๆ ชนิดนั่นเอง"
-    ],
-    "answer": 0,
-    "explain": "หน้าที่หลักของ vector คือเป็น \"พาหะ\" นำชิ้น DNA ที่ต้องการเข้าสู่ host เพื่อเพิ่มจำนวน — ส่วน ORI (จุดเริ่ม replication), selectable marker (drug-resistant gene), และ MCS (กลุ่ม restriction site) เป็นองค์ประกอบ แต่คำอธิบายในตัวเลือกอื่นกล่าวผิดหน้าที่",
+    "options": ["หน้าที่ของ vector คือเป็นพาหะให้กับชิ้น DNA/โปรตีนที่ต้องการ", "ขนาดของ DNA แทรกที่รับได้ขึ้นกับชนิดของ vector", "ORI ทำหน้าที่กำหนดตัวเลือกสีที่ขึ้นใหม่", "Drug-resistant gene ทำให้ host cell ใดก็ได้เจริญได้ในอาหารที่มียาปฏิชีวนะ", "Multicloning site คือยีนที่ใช้คัดเลือก host cell"],
+    "answer": 1,
+    "explain": "vector แต่ละชนิดรับ DNA แทรกได้ขนาดต่างกัน เช่น plasmid ราว 15 kb, cosmid 40 ถึง 45 kb, BAC 150 ถึง 350 kb และ YAC ได้ถึงราว 3,000 kb ส่วน vector เป็นพาหะของ DNA ไม่ใช่โปรตีน, ORI เป็นจุดเริ่ม replication, drug-resistant gene ช่วยเฉพาะ host cell ที่ได้รับ vector เท่านั้น และ multicloning site คือบริเวณที่รวม restriction site หลายชนิดไว้ ไม่ใช่ยีนคัดเลือก",
     "source": "Biochem Lab Final (Blackboard) 12 พ.ค. 2022",
     "examOrigin": "Biochemistry I 3102113 · Final Examination (Lab) 2022",
     "verified": "Blackboard final Q33 (เฉลยในไฟล์)"

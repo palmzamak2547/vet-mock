@@ -569,9 +569,9 @@ export const QB_EXOTIC = [
   // ── Bird non-infectious — handling / nursing / nutrition (อ.ธวัช) ─
   { id: 50035, subject: 'exotic', topic: 'bird-noninfect', year: 4,
     source: 'EXOTIC Master 86 supplemental.pdf (Vet83)', tags: ['nail', 'handling'], type: 'mcq',
-    q: 'การตัดเล็บนกควรอยู่ห่างจากเส้นเลือด (quick) อย่างน้อยกี่ มม.',
-    options: ['0.5 มม.', '1 มม.', '2-3 มม.', '5 มม.'],
-    answer: 2, explain: 'ตัดเล็บนกทีละน้อยและเว้นระยะจาก quick ประมาณ 2-3 มม. เพื่อป้องกันเลือดออก; ในเล็บสีเข้มที่มองไม่เห็น quick ให้ตัดทีละน้อย',
+    q: "การตัดเล็บนกแบบใดช่วยลดโอกาสเลือดออกจาก quick ได้ดีที่สุด",
+    options: ["ตัดครั้งเดียวให้สั้นจนเห็น quick ชัด", "ตัดให้ชิดนิ้วเพื่อจะได้ไม่ต้องตัดบ่อย", "ตัดปลายเล็บทีละน้อย หยุดก่อนถึง quick", "ตัดเล็บสีเข้มให้สั้นเท่าเล็บสีอ่อนเสมอ"],
+    answer: 2, explain: "ควรตัดเล็บนกทีละน้อยจากปลายเล็บและหยุดก่อนถึง quick เพราะ quick มีหลอดเลือดและเส้นประสาท ในเล็บสีเข้มมองไม่เห็น quick จึงต้องตัดทีละน้อยยิ่งกว่าเดิม การตัดสั้นชิดนิ้วหรือตัดครั้งเดียวจนถึง quick ทำให้เลือดออกและเจ็บ",
     wikiRefs: [{
       pageId: 'exotic-avian-and-reptile-medicine',
       anchorId: 'avian-anatomy-and-common-diseases',

@@ -271,16 +271,10 @@ export const QB_VET_IMAGING = [
     ],
     "type": "mcq",
     "examOrigin": "Vet Imaging Final 86",
-    "q": "Lymph node ที่พบบ่อยที่สุดใน ultrasound ช่องท้องสุนัขปกติ คือข้อใด",
-    "options": [
-      "Mesenteric lymph node",
-      "Hepatic lymph node",
-      "Jejunal lymph node",
-      "Medial iliac lymph node",
-      "Sublumbar lymph node"
-    ],
+    "q": "Lymph node ใดในช่องท้องที่มักเห็นได้ใน ultrasound ของสุนัขปกติ",
+    "options": ["Hepatic lymph node", "Splenic lymph node", "Gastric lymph node", "Medial iliac lymph node", "Pancreaticoduodenal lymph node"],
     "answer": 3,
-    "explain": "✓ Medial iliac LN = พบบ่อยที่สุดใน U/S ปกติ · ใหญ่ + ตำแหน่งคงที่ (ข้าง aortic bifurcation) สแกนเจอง่าย\n✗ Mesenteric / hepatic / jejunal LN = visceral LN — ปกติยกเว้นผิดปกติจะมองไม่ค่อยเห็น (size เล็ก ปกติ isoechoic กับ mesentery)\n💡 ปกติ visceral LN ไม่เห็น (\"ไม่โต = ไม่ visual\") — เมื่อโต / shape เปลี่ยน / hypoechoic → lymphadenopathy เช่น lymphoma หรือ metastasis",
+    "explain": "Lymph node ในช่องท้องที่เห็นได้บ่อยที่สุดในสุนัขปกติคือ medial iliac ซึ่งอยู่ข้าง aortic bifurcation และ jejunal ซึ่งอยู่ใน mesentery ส่วน hepatic, splenic, gastric และ pancreaticoduodenal lymph node มีขนาดเล็กและมักมองไม่เห็นจนกว่าจะโตขึ้น เมื่อเห็น lymph node กลุ่มนี้จึงควรนึกถึง lymphadenopathy",
     "verified": "Imaging final TJ.pdf, Pin สรุป vet 83"
   },
   {
