@@ -1,0 +1,62 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "ig-cards",
+  "path": "/app/tools/cards",
+  "size": "desktop",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 19995,
+  "state": "changed",
+  "picture": "01-vetmock-ig-cards-desktop-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "ig-cards",
+  "path": "/app/tools/cards",
+  "size": "phone",
+  "scheme": "dark",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 1851,
+  "state": "changed",
+  "picture": "02-vetmock-ig-cards-phone-dark.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "knowledge",
+  "path": "/wiki",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 867,
+  "state": "changed",
+  "picture": "03-vetmock-knowledge-phone-small-light.jpg"
+ },
+ {
+  "site": "research",
+  "screen": "pane-sampling",
+  "path": "/app/p/ebeb0984-dc9b-46cb-bf2a-7d59fdf92ab2/sampling",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 600,
+  "state": "changed",
+  "picture": "04-research-pane-sampling-phone-light.jpg"
+ },
+ {
+  "site": "vetmock",
+  "screen": "subject-select",
+  "path": "/app/study",
+  "size": "phone-small",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 312,
+  "state": "changed",
+  "picture": "05-vetmock-subject-select-phone-small-light.jpg"
+ }
+]
