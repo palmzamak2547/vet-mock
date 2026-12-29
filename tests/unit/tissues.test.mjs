@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { NOT_TOGETHER, TISSUES } from '../../src/data/tissues.js';
-import { MICROBES, MICROBES_APART } from '../../src/data/microbes.js';
+import { MICROBES, MICROBES_APART, PAPERS as MICROBE_PAPERS } from '../../src/data/microbes.js';
 import { LESIONS, LESIONS_APART, PAPERS } from '../../src/data/lesions.js';
 import { PAPERS as ORGAN_PAPERS, SPECIMENS, SPECIMENS_APART } from '../../src/data/specimens.js';
 import { loadNotesSubject } from '../../src/data/note-corpus.js';
@@ -61,7 +61,7 @@ test('every tissue leads to a heading the notes have', () => {
     if (shelfOf(tissue.id).outside) continue;
     const { subject, topic, heading } = noteOf(tissue, picture);
     assert.ok(NOTES[topic]?.sections.some((section) => section.heading === heading), `${tissue.id}: ${topic}, ${heading}`);
-    assert.ok(pictureSrc(picture).startsWith(`/figures/${subject}/`), `${tissue.id}: a picture of another course`);
+    assert.ok(picture.source || pictureSrc(picture).startsWith(`/figures/${subject}/`), `${tissue.id}: a picture of another course`);
   }
 });
 
@@ -73,12 +73,14 @@ function marksAgree({ at, mark }) {
   for (const line of (mark?.th ?? '').split('\n')) assert.ok((line.match(/: /g) ?? []).length < 2, `two marks on one line: ${at}`);
 }
 
-test('a lesion comes out of a paper that says so, and its file is named after it', async () => {
-  const cut = LESIONS.flatMap((lesion) => lesion.pictures.map(({ at }) => at));
-  assert.deepEqual(fs.readdirSync('public/figures/lesions').sort(), cut.map((at) => `${path.basename(at)}.webp`).sort(), 'every file of the folder is a picture of the shelf');
+for (const [shelf, rows, papers] of [['lesions', LESIONS, PAPERS], ['microbes', MICROBES, MICROBE_PAPERS]]) test(`a picture of the ${shelf} out of a paper says so, and its file is named after it`, async () => {
+  const cut = rows.flatMap(({ pictures: own }) => own.map(({ at }) => at)).filter((at) => at.startsWith(`${shelf}/`));
+  assert.deepEqual(fs.readdirSync(`public/figures/${shelf}`).sort(), cut.map((at) => `${path.basename(at)}.webp`).sort(), 'every file of the folder is a picture of the shelf');
   const used = new Set();
-  for (const { tissue, picture } of rowOf(shelfOf('papilloma').rows)) {
+  for (const { tissue, picture } of rowOf(shelfOf(rows[0].id).rows)) {
     const { source, at, size } = picture;
+    assert.equal(Boolean(source), at.startsWith(`${shelf}/`), at);
+    if (!source) { if (picture.mark) marksAgree(picture); continue; }
     used.add(/pmc(\d+)-/.exec(at)[1]);
     assert.ok(source.by && source.year && source.journal && LICENCES[source.licence], at);
     assert.match(sourceUrl(source), /^https:\/\/doi\.org\/10\./, at);
@@ -89,7 +91,7 @@ test('a lesion comes out of a paper that says so, and its file is named after it
     for (const words of [picture.animal, picture.mark]) if (words) assert.ok(words.th && words.en && !/[\u0e00-\u0e7f]/.test(words.en), `${tissue.id} ${at}`);
     marksAgree(picture);
   }
-  assert.deepEqual([...used].sort(), Object.keys(PAPERS).sort(), 'a paper nothing came out of');
+  assert.deepEqual([...used].sort(), Object.keys(papers).sort(), 'a paper nothing came out of');
 });
 
 test('a specimen names its file at the museum or the paper that opened it, and its picture is the size the row says', async () => {

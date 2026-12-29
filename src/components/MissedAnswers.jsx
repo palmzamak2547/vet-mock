@@ -1,6 +1,7 @@
 // The questions a set was lost on, beside its score on a wide screen: what was asked, what was answered, what is right.
 // A tap opens the whole answer (ResultsView's openReviewAt).
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { useEntryState } from '../hooks/useEntryState.js';
 import NavIcon, { Way } from './NavIcon.jsx';
 import { missedOf } from '../lib/missed.js';
 import { useQuestionLanguage } from '../lib/question-language.js';
@@ -12,7 +13,7 @@ import '../styles-missed.css';
 const FIRST = 5;
 
 export default function MissedAnswers({ questions, answers, onOpen }) {
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useEntryState('result-missed', false);
   const { show } = useQuestionLanguage(questions);
   const missed = useMemo(() => missedOf(questions, answers, stripRichText, show), [questions, answers, show]);
   if (!missed.length) return null;

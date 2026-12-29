@@ -22,7 +22,7 @@ const MARKS = {
   cast: <circle cx="14" cy="8" r="6" />,
   inset: <path className="is-line" d="M4 2h20v12H4zM15 2v6h9" />,
 };
-const MARK = new RegExp(`^(?:(yellow|red|orange|blue|black) )?(${Object.keys(MARKS).join('|')})s?$`, 'i');
+const MARK = new RegExp(`^(?:(yellow|red|orange|blue|black|white) )?(${Object.keys(MARKS).join('|')})s?$`, 'i');
 
 /** What the marks on a picture point at, one to a row, each beside a drawing of itself. */
 function Legend({ mark, say }) {

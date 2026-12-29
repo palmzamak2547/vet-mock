@@ -26,6 +26,7 @@ test('a question gets the picture of what it names', () => {
   assert.equal(of(106293), 'real-heart-open');
   assert.equal(of(106294), 'real-heart-open');
   assert.equal(of(692059), 'real-eye-ciliary');
+  assert.equal(of(207403), 'coagulase');
 });
 
 test('no picture where it would say nothing or something else', () => {
@@ -42,6 +43,7 @@ test('no picture where it would say nothing or something else', () => {
   assert.equal(of(105221), null, "a horse's melanoma beside a picture of a dog's");
   assert.equal(of(106074), null, 'rickettsialpox is not a pox virus');
   assert.equal(of(105648), null, 'nerves named in passing');
+  assert.equal(of(694068), null, 'a test named among the finds of a case');
   assert.equal(pictureFor(null), null);
   assert.equal(pictureFor({ q: '', options: [] }), null);
 });

@@ -1,19 +1,21 @@
 // What the picture library, its naming round and the pictures under the notes ask of src/data/tissues.js,
 // src/data/microbes.js, src/data/lesions.js and src/data/specimens.js. Plain sums over the data, so scripts and tests read the same answers.
 import { GROUPS, NOT_TOGETHER, TISSUES } from '../data/tissues.js';
-import { MICROBE_GROUPS, MICROBES, MICROBES_APART } from '../data/microbes.js';
+import { MICROBE_GROUPS, MICROBES, MICROBES_APART, sourceOf as printedIn } from '../data/microbes.js';
 import { LESION_GROUPS, LESIONS, LESIONS_APART, sourceOf as paperOf } from '../data/lesions.js';
 import { SPECIMEN_GROUPS, SPECIMENS, SPECIMENS_APART, sourceOf as keptBy } from '../data/specimens.js';
 import { slideImageSize } from '../data/slide-image-sizes.generated.js';
 
-// A picture from outside as the room shows it: with its animal and where it comes from.
-const sourced = (rows, sourceOf) => rows.map((row) => ({ ...row, pictures: row.pictures.map((picture) => ({ animal: row.animal, ...picture, source: sourceOf(picture) })) }));
+// A picture from outside has a folder of its own, and the room shows it with its animal and where it comes from. The
+// microbes mix both: a larger picture out of a paper before the slide's own.
+const OUTSIDE = /^(?:lesions|microbes|specimens)\//;
+const sourced = (rows, sourceOf) => rows.map((row) => ({ ...row, pictures: row.pictures.map((picture) => (OUTSIDE.test(picture.at) ? { animal: row.animal, ...picture, source: sourceOf(picture) } : picture)) }));
 
 const SLIDES = 'ภาพจริงจากสไลด์ที่ใช้เรียน';
 /** The shelves of the library. A new one needs its rows, its groups and a line here; `cover`: three rows for its door; `from`: where its pictures come from; `outside`: not out of our own slides, so a row may have no note. */
 export const SHELVES = [
   { id: 'tissues', th: 'เนื้อเยื่อ', en: 'Tissues', groups: GROUPS, rows: TISSUES, cover: ['liver', 'cerebellum', 'thick-skin'], from: SLIDES },
-  { id: 'microbes', th: 'เชื้อและปรสิต', en: 'Microbes and parasites', groups: MICROBE_GROUPS, rows: MICROBES, cover: ['trypanosoma', 'aspergillus', 'citrate'], from: SLIDES },
+  { id: 'microbes', th: 'เชื้อและปรสิต', en: 'Microbes and parasites', groups: MICROBE_GROUPS, rows: sourced(MICROBES, printedIn), cover: ['trypanosoma', 'aspergillus', 'citrate'], from: 'ภาพจริงจากสไลด์ที่ใช้เรียนและงานวิจัย' },
   { id: 'lesions', th: 'พยาธิวิทยา', en: 'Pathology', groups: LESION_GROUPS, rows: sourced(LESIONS, paperOf), cover: ['papilloma', 'tuberculosis', 'toxoplasma-brain'], from: 'ภาพจริงจากงานวิจัยทางสัตวแพทย์', outside: true },
   { id: 'specimens', th: 'อวัยวะจริง', en: 'Specimens', groups: SPECIMEN_GROUPS, rows: sourced(SPECIMENS, keptBy), cover: ['real-heart-open', 'real-brain-slices', 'real-lungs-cast'], from: 'ชิ้นส่วนจริงจากพิพิธภัณฑ์กายวิภาคสัตว์ FMVZ USP และงานวิจัย', outside: true },
 ];
@@ -25,7 +27,7 @@ export const countOf = ({ rows }) => rows.reduce((sum, row) => sum + row.picture
 // The histology rows name a deck without its course ("epithelium"), the others in full ("parasit-1--lect-8").
 const courseOf = (deck) => (deck.includes('--') ? `vet-${deck.split('--')[0]}` : 'vet-histo');
 const topicOf = (deck) => (deck.includes('--') ? deck : `histo--${deck}`);
-export const pictureSrc = ({ at }) => (/^(?:lesions|specimens)\//.test(at) ? `/figures/${at}.webp` : `/figures/${courseOf(at)}/${topicOf(at)}.webp`);
+export const pictureSrc = ({ at }) => (OUTSIDE.test(at) ? `/figures/${at}.webp` : `/figures/${courseOf(at)}/${topicOf(at)}.webp`);
 export const thumbSrc = ({ at }) => `/figures/tissues/${at.replace('/', '-')}.webp`;
 /** A picture as the room and the round draw it. */
 export function itemOf(picture) {

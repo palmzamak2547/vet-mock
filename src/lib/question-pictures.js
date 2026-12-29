@@ -16,7 +16,7 @@ const ANYWHERE = [
   ['toxoplasma-tachyzoites', /toxoplasm/i, /^(?!.*oocyst)/is], ['trypanosoma', /trypanosom(?!a cruzi)|\bsurra\b/i], ['leishmania', /leishman/i], ['haemoproteus', /haemoproteus/i],
   ['leucocytozoon', /leucocytozo/i], ['ehrlichia-canis', /ehrlichia canis|\be\. canis\b/i], ['anaplasma-marginale', /anaplasma marginale|\ba\. marginale\b/i],
   ['haemotropic-mycoplasma', /ha?emotropic mycoplasma|haemobartonella|mycoplasma ha?emo/i, /แมว|\bcats?\b|feli[ns]/i],
-  ['tsi', /triple sugar|\btsi\b/i], ['disk-diffusion', /disk diffusion|kirby/i], ['etest', /\be-?test\b/i], ['macconkey', /macconkey/i],
+  ['tsi', /triple sugar|\btsi\b/i], ['disk-diffusion', /disk diffusion|kirby/i], ['etest', /\be-?test\b/i], ['coagulase', /^coagulase test/i], ['macconkey', /macconkey/i],
   // A tumour looks different from one animal to the next, so these ask for the animal the picture is of.
   ['mast-cell-tumour', /mast cell tumou?r|mastocytoma/i, /สุนัข|หมา|\bdogs?\b|canine|boxer/i], ['squamous-cell-carcinoma', /squamous cell carcinoma/i, /แมว|\bcats?\b|feline/i],
   ['melanoma', /melanoma/i, /สุนัข|\bdogs?\b|canine/i], ['sarcoid', /sarcoid(?!osis)/i], ['t-cell-lymphoma', /t-cell lymphoma/i, /สุนัข|\bdogs?\b|canine/i],

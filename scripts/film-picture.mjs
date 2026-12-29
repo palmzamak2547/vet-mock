@@ -2,7 +2,7 @@
 // Cuts one film of the Practical Imaging Lab, or one picture for a shelf of the picture library, out of a paper's figure or a museum's photograph.
 //
 //   node scripts/film-picture.mjs <picture> <case id> [left,top,right,bottom] [x,y]
-//   node scripts/film-picture.mjs <picture> <name> [left,top,right,bottom] --to=lesions|specimens
+//   node scripts/film-picture.mjs <picture> <name> [left,top,right,bottom] --to=lesions|specimens|microbes
 //
 // The first four numbers are the panel to keep, in per cent of the picture; the last two are what the square
 // on the wall must show, in per cent of the panel. Writes public/figures/film/<id>.webp and <id>-s.webp and
@@ -12,7 +12,7 @@
 import { mkdir } from 'node:fs/promises';
 import sharp from 'sharp';
 
-const SHELF = /^--to=(lesions|specimens)$/.exec(process.argv.find((word) => word.startsWith('--to=')))?.[1];
+const SHELF = /^--to=(lesions|specimens|microbes)$/.exec(process.argv.find((word) => word.startsWith('--to=')))?.[1];
 const [picture, id, box = '0,0,100,100', focus = '50,50'] = process.argv.slice(2).filter((word) => !word.startsWith('--'));
 if (!picture || !/^[a-z0-9-]+$/.test(id || '')) {
   console.error('node scripts/film-picture.mjs <picture> <case id> [left,top,right,bottom] [x,y]');
@@ -34,9 +34,10 @@ const whole = await sharp(picture).metadata();
 const panel = {
   left: Math.round((whole.width * left) / 100),
   top: Math.round((whole.height * top) / 100),
-  width: Math.round((whole.width * (right - left)) / 100),
-  height: Math.round((whole.height * (bottom - top)) / 100),
 };
+// The far edges are rounded by themselves: a rounded width on a rounded start could reach a point past the picture.
+panel.width = Math.round((whole.width * right) / 100) - panel.left;
+panel.height = Math.round((whole.height * bottom) / 100) - panel.top;
 const cut = await sharp(picture).extract(panel).removeAlpha().toColourspace('srgb').png().toBuffer();
 const film = await sharp(cut).resize({ width: MOST, height: MOST, fit: 'inside', withoutEnlargement: true }).webp({ quality: 84 }).toFile(`${out}/${id}.webp`);
 if (SHELF) {
