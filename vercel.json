@@ -339,6 +339,26 @@
       "permanent": false
     },
     {
+      "source": "/images/vca-super/equine-p07-139.jpg",
+      "destination": "/figures/questions/q694081.webp",
+      "permanent": false
+    },
+    {
+      "source": "/images/vca-super/equine-p15-3.webp",
+      "destination": "/figures/questions/q694136.webp",
+      "permanent": false
+    },
+    {
+      "source": "/images/vca-super/dogcat-p20-112.jpg",
+      "destination": "/figures/questions/q694314.webp",
+      "permanent": false
+    },
+    {
+      "source": "/images/vca-2569/p2-021-ghs-pictogram.png",
+      "destination": "/images/vca-2569/p2-021-ghs-pictogram.webp",
+      "permanent": false
+    },
+    {
       "source": "/figures/questions/eqmed-dent-buccal-ulcer.webp",
       "destination": "/figures/questions/q207544.webp",
       "permanent": false
@@ -460,7 +480,7 @@
     },
     {
       "source": "/images/vca-super/equine-p15-3.png",
-      "destination": "/images/vca-super/equine-p15-3.webp",
+      "destination": "/figures/questions/q694136.webp",
       "permanent": false
     },
     {

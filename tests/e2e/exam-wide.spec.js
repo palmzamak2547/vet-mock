@@ -4,12 +4,15 @@
 import { test, expect } from './fixtures.js';
 import { QUESTIONS_MID86_AQUATIC_CLINIC as AQ } from '../../src/data/questions-mid86-aquatic-clinic.js';
 import { QB_Y5_ZOONOSES_2026 as ZOO } from '../../src/data/questions-y5-zoonoses-2026.js';
+import { QUESTIONS_Y5_AQUATIC_2026 as FISH } from '../../src/data/questions-y5-aquatic-2026.js';
+import { QUESTION_MEDIA_SIZES } from '../../src/data/media-sizes.generated.js';
 
 // Reasons longer than the screen of a tablet on its side: under the options they pushed the next question off it.
 const LONG = AQ.filter((q) => (q.type ?? 'mcq') === 'mcq' && Array.isArray(q.options) && !q.passage && !q.imagePath)
   .sort((a, b) => b.explain.length - a.explain.length).slice(0, 7);
 const MATCH = AQ.find((q) => q.id === 202471);
 const PICTURE = ZOO.find((q) => q.id === 104006);
+const TALL = FISH.find((q) => q.id === 105129);
 
 async function open(page, { questions = LONG, mode = 'quick', answers = {}, currentIdx = 0, size }) {
   await page.setViewportSize(size);
@@ -103,6 +106,17 @@ test('a picture, its question, the options and the verdict stand in one screen',
   const bar = (await box(page, '.vmx-exam-actions')).top;
   for (const part of ['.vmx-q-read img', '.vmx-qtext', '.vmx-option', '.vmx-instant-feedback .v']) expect((await box(page, part)).bottom, part).toBeLessThan(bar);
   expect(await page.evaluate(() => scrollY), 'without a scroll').toBe(0);
+});
+
+test('what is asked is read first, and a tall picture stands whole under it', async ({ page }) => {
+  const [w, h] = QUESTION_MEDIA_SIZES[TALL.image];
+  expect(h, 'taller than it is wide').toBeGreaterThan(w);
+  await open(page, { questions: [TALL, ...LONG], size: { width: 1133, height: 687 } });
+  await expect.poll(() => page.locator('.vmx-q-read img').first().evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+  const [asked, picture] = [await box(page, '.vmx-qtext'), await box(page, '.vmx-q-read .vmx-zoom-trigger')];
+  expect(asked.top).toBeGreaterThan(0);
+  expect(asked.bottom).toBeLessThanOrEqual(picture.top);
+  expect(picture.bottom, 'the foot of the picture').toBeLessThanOrEqual(687);
 });
 
 test('the options come along down a long reason', async ({ page }) => {

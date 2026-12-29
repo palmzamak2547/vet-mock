@@ -4,6 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useZoom } from '../../hooks/useZoom.js';
+import { holdsOf } from '../zoom/view.js';
 import { wholePage } from '../zoom/page.js';
 import { useBackCloses } from './back.js';
 import { takeLauncher } from './launcher.js';
@@ -23,7 +24,8 @@ function Stage({ picture, pad, came, turns, onTurn, onClose, act }) {
   const stage = useRef(null), layer = useRef(null);
   const [state, setState] = useState('');
   const [own, setOwn] = useState(null);
-  const film = picture.width && picture.height ? picture : own;
+  const size = picture.width && picture.height ? picture : own;
+  const film = size && { width: size.width, height: size.height, holds: holdsOf(picture.src, own?.width) };
   act.current = useZoom({ stage, layer, film, pad, turns, onTurn, onLeave: onClose, onBeside: onClose });
   return (
     <>

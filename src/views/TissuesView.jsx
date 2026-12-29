@@ -2,7 +2,7 @@
 // out of our own slides, the lesions out of openly licensed papers, and whole organs out of a museum of anatomy. The
 // names, what to look for and the source of every picture are in the file of each shelf (SHELVES in src/lib/tissues.js).
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { askable, countOf, findTissues, itemOf, noteOf, rowOf, shelfOf, SHELVES, thumbSrc } from '../lib/tissues.js';
+import { askable, countOf, findTissues, itemsOf, noteOf, shelfOf, SHELVES, thumbSrc } from '../lib/tissues.js';
 import { sectionId } from '../lib/vetwiki/schema.js';
 import { isPlainObject, readStoredJson } from '../lib/stored-json.js';
 import { useBackCloses } from '../hooks/useBackCloses.js';
@@ -12,26 +12,11 @@ import BackBar from '../components/BackBar.jsx';
 import NavIcon from '../components/NavIcon.jsx';
 import PictureRoom from '../components/PictureRoom.jsx';
 import TissueDrill from '../components/TissueDrill.jsx';
+import TissueTile from '../components/TissueTile.jsx';
 import RingMeter from '../components/charts/RingMeter.jsx';
 
 const KEY = 'vmx-tissues-known';
 const readKnown = () => readStoredJson(KEY, {}, { accept: isPlainObject });
-
-const itemsOf = (tissues) => rowOf(tissues).map(({ tissue, picture }) => ({ ...itemOf(picture), tissue }));
-
-function Tile({ tissue, english, known, onOpen }) {
-  return (
-    <li>
-      <button type="button" onClick={() => onOpen(tissue.id)}>
-        <span className="vmx-tis-frame"><img src={thumbSrc(tissue.pictures[0])} style={{ objectPosition: tissue.pictures[0].focus }} alt="" width="300" height="225" loading="lazy" decoding="async" /></span>
-        {tissue.pictures.length > 1 && <span className="vmx-tis-many" role="img" aria-label={`${tissue.pictures.length} ภาพ`}>{tissue.pictures.length}</span>}
-        {known && <span className="vmx-tis-known" role="img" aria-label="ทายถูกแล้ว"><NavIcon name="check" size={16} /></span>}
-        {english ? <strong lang="en">{tissue.en}</strong> : <strong>{tissue.th}</strong>}
-        {!english && tissue.en !== tissue.th && <em lang="en">{tissue.en}</em>}
-      </button>
-    </li>
-  );
-}
 
 export default function TissuesView({ goHome, onOpenNotes }) {
   const english = useShownLang() === 'en';
@@ -90,7 +75,7 @@ export default function TissuesView({ goHome, onOpenNotes }) {
   };
   const wall = (tissues) => (
     <ul className="vmx-tis-wall" data-shelf={shelf.id}>
-      {tissues.map((tissue) => <Tile key={tissue.id} {...{ tissue, english }} known={known[tissue.id]} onOpen={open} />)}
+      {tissues.map((tissue) => <TissueTile key={tissue.id} {...{ tissue, english }} known={known[tissue.id]} onOpen={open} />)}
     </ul>
   );
   return (

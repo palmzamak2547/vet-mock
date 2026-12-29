@@ -76,6 +76,9 @@ export function fitWithin(plan, seconds, cost) {
   return left;
 }
 
+/** What --within left out, as the command that runs it: a wide page was red on CI on the two computers, after a look on the phones only. */
+export const commandFor = (left) => `to run those as well, on every engine: npm run check -- --only=specs --specs=${[...new Set(left.map((l) => l.replace(/ \(.*/, '')))].join(',')}`;
+
 const literal = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Each test with its text, down to the line that closes it: an edited test is told from one that stood there before. */
@@ -129,7 +132,7 @@ async function main(argv) {
   const paceFile = path.join(WORK, 'pace'); let pace = 1.5;
   try { pace = Number(fs.readFileSync(paceFile, 'utf8')) || pace; } catch { /* the first run here */ }
   const cost = costOf(readWeights(), pace);
-  if (opt('within')) { const left = fitWithin(plan, Number(opt('within')) * 60 * (Number(opt('workers')) || CORES), cost); if (left.length) console.log(`left to CI: ${left.join(', ')}`); }
+  if (opt('within')) { const left = fitWithin(plan, Number(opt('within')) * 60 * (Number(opt('workers')) || CORES), cost); if (left.length) console.log(`left to CI: ${left.join(', ')}\n${commandFor(left)}`); }
   const minutes = Math.ceil(Object.values(plan.runs).flatMap(Object.entries).reduce((sum, [e, files]) => sum + files.reduce((n, f) => n + cost(e, f), 0), 0) / 60 / (Number(opt('workers')) || CORES));
   const steps = new Set(opt('only')?.split(',') || (asked ? ['specs'] : STEPS));
   for (const s of steps) if (!STEPS.includes(s)) throw new Error(`${s}: not one of ${STEPS.join(', ')}`);

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { inDefaultRun } from '../../scripts/e2e-shards.mjs';
-import { failedUnits, fitWithin, newTests, planFor, splitRuns, testsIn, titlePattern } from '../../scripts/check.mjs';
+import { commandFor, failedUnits, fitWithin, newTests, planFor, splitRuns, testsIn, titlePattern } from '../../scripts/check.mjs';
 import { globToRegExp } from '../../scripts/rules-for.mjs';
 import { AREAS, ENGINES, EVERYWHERE, areasFor, connectedSpecs, expandBraces, importersOf, specsNamed } from '../../scripts/lib/check-areas.mjs';
 import { drawnScreen, oldPublic } from '../../scripts/lib/check-build.mjs';
@@ -101,6 +101,7 @@ test('a short time leaves the longest specs to CI, and never a changed one', () 
   const plan = { changed: ['slow.spec.js'], runs: { plain: { 'chromium-mobile': ['slow.spec.js', 'long.spec.js', 'quick.spec.js'] }, connected: {} } };
   const left = fitWithin(plan, 100, (_, file) => ({ 'slow.spec.js': 90, 'long.spec.js': 60, 'quick.spec.js': 5 })[file]);
   assert.deepEqual([left, plan.runs.plain['chromium-mobile']], [['long (chromium-mobile)'], ['slow.spec.js', 'quick.spec.js']]);
+  assert.equal(commandFor(['long (chromium-mobile)', 'long (webkit-mobile)', 'far (firefox-desktop)']), 'to run those as well, on every engine: npm run check -- --only=specs --specs=long,far');
 });
 
 test('the old tree has the pictures of its day, and the working tree keeps its own', () => {

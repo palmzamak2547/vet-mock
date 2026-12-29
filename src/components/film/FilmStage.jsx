@@ -12,7 +12,7 @@ const FilmStage = forwardRef(function FilmStage({ film, label, onTap, onGrab, on
   const stage = useRef(null);
   const layer = useRef(null);
   const marks = useRef(null);
-  const act = useZoom({ stage, layer, marks, film, onTap, onGrab, onLook, twice });
+  const act = useZoom({ stage, layer, marks, film: film && { width: film.width, height: film.height, holds: film.width }, onTap, onGrab, onLook, twice });
   useImperativeHandle(ref, () => act, [act]);
   return (
     <div className={`vmx-film-box ${className}`}>

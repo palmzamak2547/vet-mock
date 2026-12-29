@@ -3,12 +3,14 @@
 // place until the large one has come.
 import { useEffect, useRef, useState } from 'react';
 import { useZoom } from '../hooks/useZoom.js';
+import { holdsOf } from '../lib/zoom/view.js';
 import NavIcon from './NavIcon.jsx';
 import '../styles-pictures.css';
 
 /**
- * `picture`: { src, thumb, width, height, alt, finer }. Without a size it waits for the file's own. `finer(signal)` answers
- * the address of a sharper copy, asked for once, when the picture is brought closer than its own pixels.
+ * `picture`: { src, thumb, width, height, alt, finer, holds }. Without a size it waits for the file's own. `finer(signal)`
+ * answers the address of a sharper copy, asked for once, when the picture is brought closer than its own pixels; `holds`:
+ * how many points wide that copy is. A picture comes only as near as its sharpest file has something to show.
  * `over` is drawn on the picture, placed by shares of it. `start`: { x, y, r } in the picture's pixels, where it opens.
  * `came`: 1 or -1 when a stroke brought it. The other hands are told in lib/zoom/hand.js. Give it a `key` per picture.
  */
@@ -19,7 +21,9 @@ export default function PictureStage({ picture, label, over, start, pad, came, o
   const [own, setOwn] = useState(null);
   const [near, setNear] = useState(false);
   const [finer, setFiner] = useState('');
-  const film = picture.width && picture.height ? picture : own;
+  const size = picture.width && picture.height ? picture : own;
+  const holds = picture.holds || (picture.finer ? undefined : holdsOf(picture.src, own?.width));
+  const film = size && { width: size.width, height: size.height, holds };
   const act = useZoom({
     stage, layer, film, pad, onTurn, turns, onLeave, onBeside, onTap, patient: Boolean(onTap),
     // Once the screen asks for more pixels than the file has.
