@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import NavIcon from './NavIcon.jsx';
+import { useEntryState } from '../hooks/useEntryState.js';
 
 // How the set went, seen and not read (ResultsView): one cell per question, then a bar per topic, right and not, on one scale.
 const CELL = {
@@ -8,11 +8,11 @@ const CELL = {
   skipped: { icon: 'skip-forward', word: 'ข้าม' },
   self: { icon: 'pen', word: 'ข้อเขียน' },
 };
-const FIRST_CELLS = 20;
+const FIRST_CELLS = 19; // and the one that shows the rest: four rows of five
 const FIRST_TOPICS = 4;
 
 export function SetMap({ outcomes, onOpen }) {
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useEntryState('result-map', false); // Back from an answer finds the page as it was left
   // One hidden question is a cell of its own, not a button that says "+1".
   const cut = !all && outcomes.length > FIRST_CELLS + 1;
   const shown = cut ? outcomes.slice(0, FIRST_CELLS) : outcomes;
@@ -40,7 +40,7 @@ export function SetMap({ outcomes, onOpen }) {
 }
 
 export function TopicScores({ rows, onPractise }) {
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useEntryState('result-topics', false);
   const cut = !all && rows.length > FIRST_TOPICS + 1;
   const shown = cut ? rows.slice(0, FIRST_TOPICS) : rows;
   const most = Math.max(...rows.map((r) => r.total));

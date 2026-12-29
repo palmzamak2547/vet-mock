@@ -14,7 +14,6 @@ const read = (f) => readFileSync(path.join(SRC, f), 'utf8').replace(/\/\*[\s\S]*
 const CODES_CSS = /kbd|-md-code|-md-pre|omni-go-enter|\.ad-(id|stamp|pn-src)$/;
 const CODES_JSX = new Set([
   'components/ShortcutSheet.jsx', // keys
-  'lib/richtext.jsx', // `code`
   'views/VideoView.jsx', // a key
   'views/RaceView.jsx', 'views/GroupsView.jsx', 'views/GroupDetailView.jsx', // the code of a room or a group
 ]);

@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
+import { lightOnPaper } from '../../src/lib/family/paper.js';
 import './styles/base.css';
 
 // Google Translate rewrites text nodes React owns, and React then throws
@@ -14,4 +15,5 @@ Node.prototype.insertBefore = function (node, ref) {
   return insertBefore.call(this, node, ref);
 };
 
+lightOnPaper();
 createRoot(document.getElementById('root')).render(<App />);

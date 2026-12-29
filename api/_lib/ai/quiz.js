@@ -24,10 +24,15 @@ import { subjectName, topicLabel } from './corpus.js';
 import { subjectsInText } from './subjects.js';
 import { wholeExplain, wholeStem } from '../../../src/lib/rich-blocks.js';
 
-const clampN = (n) => {
+const clampN = (n, cap) => {
   const v = Math.round(Number(n));
-  return Number.isFinite(v) && v > 0 ? Math.min(QUIZ_MAX, v) : QUIZ_DEFAULT;
+  return Number.isFinite(v) && v > 0 ? Math.min(cap, v) : QUIZ_DEFAULT;
 };
+
+// What a request for questions says around its subject.
+const QUIZ_REQUEST = /ขอ|ช่วย|ทำ|สร้าง|จัด|ข้อสอบ|โจทย์|คำถาม|ควิซ|แนวข้อสอบ|พร้อม|เฉลย|คำตอบ|คำอธิบาย|ช้อยส์|ช้อยซ์|ชอยส์|ข้อยส์|ตัวเลือก|ปรนัย|วิชา|เรื่อง|หัวข้อ|เกี่ยวกับ|จาก|เป็น|ไฟล์|ให้|หน่อย|ครับ|ค่ะ|คะ|นะ|สัก|ประมาณ|vet\s?mock|\d+\s*(?:ข้อ|questions?)|ข้อ|\b(?:pdf|docx?|word|excel|xlsx?|csv|powerpoint|pptx?|mcqs?|quiz(?:zes)?|questions?|exam|test|with|answers?|key|and|please|me|give|make|on|about|of|the|a|for)\b/gi;
+/** The subject of a request for questions, without the request. */
+export const quizTopic = (text) => String(text || '').replace(QUIZ_REQUEST, ' ').replace(/\s+/g, ' ').trim();
 
 /** k items from a list, uniformly, without replacement (rng injectable for tests). */
 export function sample(list, k, rng = Math.random) {
@@ -66,10 +71,11 @@ export function toQuizQuestion(q) {
  * @param {string[]} o.subjects   resolved subject ids (may be empty)
  * @param {Array} o.concepts      topic concepts of the request (may be empty)
  * @param {number} [o.n]
+ * @param {number} [o.cap]        the most a caller may ask for (a card holds QUIZ_MAX)
  * @returns {{ card: object|null, picked: Array, pool: number, subject: string|null }}
  */
-export function pickQuiz(corpus, { subjects = [], concepts = [], n, rng = Math.random } = {}) {
-  const want = clampN(n);
+export function pickQuiz(corpus, { subjects = [], concepts = [], n, cap = QUIZ_MAX, rng = Math.random } = {}) {
+  const want = clampN(n, cap);
   const subjectSet = new Set(subjects);
   const isQuestion = (d) => d.kind === 'question' && (!subjectSet.size || subjectSet.has(d.subject));
   // Topic words that are not just the course's own name ("COM5" names the
@@ -78,7 +84,19 @@ export function pickQuiz(corpus, { subjects = [], concepts = [], n, rng = Math.r
   let pool = [];
   if (topical.length) {
     const { results } = corpus.index.rank(topical, { filter: isQuestion, limit: want * 6 });
-    pool = results.filter((r) => r.coverage >= 0.5).map((r) => corpus.docs[r.i]);
+    // "PRRS ในสุกร" is the questions on PRRS; one on another disease of pigs covers half the request.
+    const best = Math.max(0, ...results.map((r) => r.coverage));
+    pool = results.filter((r) => r.coverage >= Math.max(0.5, best * 0.85)).map((r) => corpus.docs[r.i]);
+    // With no course named, a question is on the topic when it says it itself: "บัญชี" stands in the
+    // explanations of 36 questions and none of them is about accounts.
+    if (!subjectSet.size) {
+      const about = topical.filter((c) => !c.species);
+      const forms = (about.length ? about : topical).flatMap((c) => c.forms);
+      pool = pool.filter((d) => {
+        const said = [d.title, d.heading, wholeStem(d.q), ...(d.q.options || [])].join(' ').toLowerCase();
+        return forms.some((f) => (f.thai ? said.replace(/\s+/g, '').includes(f.thai) : new RegExp(f.re.source).test(said)));
+      });
+    }
   }
   let narrowed = pool.length >= Math.min(want, 2);
   if (!narrowed) {

@@ -8,7 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  weekTrack, recentSessions, sessionWhen, subjectsStarted, topicsRead, classRowLabel, shortThaiDay, rowTime,
+  weekTrack, weeksTrack, recentSessions, sessionWhen, subjectsStarted, topicsRead, classRowLabel, shortThaiDay, rowTime,
 } from '../../src/lib/study-record.js';
 import { topicProgressKey } from '../../src/lib/study-progress.js';
 import { bangkokMs } from '../../src/data/schedule.js';
@@ -47,6 +47,17 @@ test('weekTrack: no history gives seven empty days, never a throw', () => {
     assert.equal(track.length, 7);
     assert.ok(track.every((d) => d.count === 0 && d.studied === false));
   }
+});
+
+test('weeksTrack: twelve weeks ending today, each named once by its month', () => {
+  const at = (daysAgo) => ({ date: NOW - daysAgo * 24 * H, questionId: 1, correct: true });
+  const weeks = weeksTrack([at(0), at(6), at(7), at(83), at(84), { correct: true }], NOW);
+  assert.deepEqual(weeks.map((w) => w.count), [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2], 'the 84th day back is outside');
+  assert.equal(weeks[11].date, '2026-10-06', 'the last week ends today');
+  assert.equal(weeks[0].date, '2026-07-21');
+  // 21 and 28 July: two weeks, so July is named; after it a month is named on its first week.
+  assert.deepEqual(weeks.map((w) => w.dowLabel.trim()), ['ก.ค.', '', 'ส.ค.', '', '', '', 'ก.ย.', '', '', '', '', 'ต.ค.']);
+  assert.ok(weeksTrack(null, NOW).every((w) => w.count === 0));
 });
 
 test('recentSessions: answers in one subject with short gaps are one session; a subject change or a pause starts another', () => {

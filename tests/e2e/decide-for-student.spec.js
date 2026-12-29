@@ -70,6 +70,24 @@ test('a topic tap shows what was set up and starts in one tap, the same set as b
   await expect(page.locator('.vmx-progress')).toContainText(`1 / ${expected}`);
 });
 
+test('what was set up is one row, a picture for each part of it, at every width', async ({ page, context }) => {
+  await seed(context);
+  await openTopic(page);
+  const parts = page.locator('#vmx-config-summary .vmx-set-facts > span');
+  for (const [width, height] of [[320, 568], [390, 664], [480, 960], [820, 1180], [1133, 687]]) {
+    await page.setViewportSize({ width, height });
+    await expect(parts, `${width}`).toHaveCount(3);
+    const seen = await parts.evaluateAll((all) => all.map((part) => {
+      const box = part.getBoundingClientRect(), art = part.querySelector('svg').getBoundingClientRect();
+      const words = document.createRange(); words.selectNodeContents(part.lastChild);
+      const text = words.getBoundingClientRect();
+      return { top: Math.round(art.top), art: art.width, beside: text.left >= art.right, under: text.top >= art.bottom, inside: text.left >= box.left - 1 && text.right <= box.right + 1 };
+    }));
+    expect(new Set(seen.map((part) => part.top)).size, `one row at ${width}`).toBe(1);
+    expect(seen.every((part) => part.art >= 40 && part.inside && (width >= 700 ? part.beside : part.under)), JSON.stringify([width, seen])).toBe(true);
+  }
+});
+
 test('a changed row is remembered as the student\'s own, and กลับไปใช้ค่าที่จัดให้ restores', async ({ page, context }) => {
   await seed(context);
   const available = await openTopic(page);
@@ -104,6 +122,23 @@ test('a changed row is remembered as the student\'s own, and กลับไป�
   expect(await page.evaluate(() => localStorage.getItem('vmx-decide:practice.setup'))).toBeNull();
   await page.getByRole('button', { name: `เริ่มฝึก ${expected} ข้อ`, exact: true }).click();
   await expect(page.locator('.vmx-progress')).toContainText(`1 / ${expected}`, { timeout: 30_000 });
+});
+
+test('a row changed before the questions are counted is remembered too', async ({ page, context }) => {
+  // On a slow line the student was quicker than the count, and the next topic opened with the app's number again.
+  await seed(context);
+  let bring; const held = new Promise((done) => { bring = done; });
+  await context.route((url) => /\/assets\/data-q-/.test(url.pathname), async (route) => { await held; await route.continue(); });
+  const available = await openTopic(page);
+  const own = Math.max(1, Math.min(available, ladderPreset('understand', { available }).numQuestions) - 1);
+  await openAdjust(page);
+  await expect(page.locator('.vmx-config-actions'), 'not counted yet').not.toContainText(/\d/);
+  await page.getByRole('spinbutton', { name: /จำนวนข้อ.*กำหนดเอง/ }).fill(String(own));
+  bring();
+  await expect(page.getByRole('button', { name: `เริ่มฝึก ${own} ข้อ`, exact: true })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'เลือกหัวข้อ', exact: true }).first().click();
+  await page.locator('.vmx-topic-main', { hasText: TOPIC_HAS_TEXT }).click();
+  await expect(page.locator('#vmx-config-summary')).toHaveText(`ตั้งไว้แล้ว: ${own} ข้อ, ไม่จับเวลา, เฉลยทันทีรายข้อ`);
 });
 
 test('Home\'s free-practice card opens with its rows, and what is set there is not remembered for topics', async ({ page, context }) => {
@@ -213,14 +248,62 @@ test('the review planner says what today is and starts in one tap', async ({ pag
   }, { srCards: dueCard(card.id), card });
   await page.goto('/app/review');
 
-  // B5: the line says what the session holds.
-  // The bank's unseen cards join the queue too, and the line says so.
-  await expect(page.locator('#vmx-srs-summary')).toHaveText(/^จัดให้แล้ว: 25 ใบ \(ค้างทบทวน 1, ใหม่ [\d,]+\), ปี 5, ทุกวิชา/, { timeout: 20_000 });
+  // B5: the page says what this round holds: one card that is due, and unseen cards of the bank after it. Until 5.387.0
+  // the line gave the whole bank instead, "25 ใบ (ค้างทบทวน 1, ใหม่ 4,617)".
+  await expect(page.locator('#vmx-srs-summary')).toHaveText(/^จัดให้แล้ว: 25 ใบ, ปี 5, ทุกวิชา/, { timeout: 20_000 });
+  const pack = page.locator('.vmx-pack:not(.vmx-decide-ghost)');
+  await expect(pack.locator('.vmx-pack-key')).toHaveText('ค้างทบทวน 1ใหม่ 24');
+  await expect(pack.locator('.vmx-pack-row i')).toHaveCount(25);
+  await expect(pack.locator('.vmx-pack-row i.is-due')).toHaveCount(1);
+  // Nothing comes due in the days after today, so no chart of one column is drawn.
+  await expect(page.locator('.vmx-due-week')).toHaveCount(0);
   await expect(page.locator('.vmx-decide-why')).toHaveText('ใบที่ค้างนานสุดมาก่อน');
   await expect(page.getByRole('button', { name: 'ปรับเอง', exact: true })).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByRole('group', { name: 'จำนวนวันนี้', exact: true })).toBeHidden();
   await page.getByRole('button', { name: 'เริ่มทบทวน', exact: true }).click();
   await expect(page.getByText(card.front, { exact: true })).toBeVisible({ timeout: 20_000 });
+});
+
+test('the week to come stands with the round: what waits now in the colour of the due cards, the rest by day', async ({ page }) => {
+  const DAY = 86_400_000;
+  // A minute before the end of the pinned day in Bangkok, so "later today" is today whatever hour the tests are pinned to.
+  const lateToday = (Math.floor((NOW + 7 * 3_600_000) / DAY) + 1) * DAY - 7 * 3_600_000 - 60_000;
+  const cards = [NOW - 2 * DAY, NOW - 3_600_000, lateToday, NOW + DAY, NOW + DAY, NOW + 4 * DAY, NOW + 9 * DAY].map((next, i) => ({
+    id: 9_100_301 + i, type: 'flashcard', subject: 'epidemiology', front: `การ์ดรอบที่ ${i + 1}`, q: `การ์ดรอบที่ ${i + 1}`, back: 'คำตอบ', next }));
+  await page.addInitScript(({ srCards, cards }) => {
+    localStorage.setItem('vmx-selected-year', '5');
+    localStorage.setItem('vmx-seen-landing', '1');
+    localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+    localStorage.setItem('vmx-sr-cards', JSON.stringify(srCards));
+    localStorage.setItem('vmx-user-flashcards', JSON.stringify(cards));
+  }, { srCards: Object.fromEntries(cards.map(({ id, next }) => [id, { ...initCard(id), totalReviews: 2, repetitions: 2, interval: 3, lastReview: next - 3 * DAY, nextReview: next }])), cards });
+  await page.goto('/app/review');
+
+  await expect(page.locator('.vmx-pack:not(.vmx-decide-ghost) .vmx-pack-key')).toHaveText('ค้างทบทวน 2ใหม่ 23', { timeout: 20_000 });
+  const days = page.locator('.vmx-due-week li');
+  await expect(days).toHaveCount(7);
+  await expect(days.locator('b')).toHaveText(['3', '2', '', '', '1', '', '']);
+  // Two of today's three wait already, the third comes due before midnight.
+  const share = await days.first().evaluate((li) => { const [column, now] = li.querySelectorAll('i'); return now.offsetHeight / column.offsetHeight; });
+  expect(share).toBeGreaterThan(0.6);
+  expect(share).toBeLessThan(0.72);
+  // The page stays as wide as the screen, and on a phone the way to begin stands above the chart.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  const box = (selector) => page.locator(selector).boundingBox();
+  await page.setViewportSize({ width: 390, height: 664 });
+  const start = await page.getByRole('button', { name: 'เริ่มทบทวน', exact: true }).boundingBox();
+  expect((await box('.vmx-due-week')).y).toBeGreaterThan(start.y + start.height);
+  // On an iPad they share one row, as tall as each other, and the cards of the round reach the end of their half. Until
+  // 5.411.0 each took a row and stopped at 560 px: a third of both was empty.
+  for (const size of [{ width: 1133, height: 687 }, { width: 820, height: 1180 }]) {
+    await page.setViewportSize(size);
+    const [round, week, row, chart] = [await box('.vmx-decide'), await box('.vmx-due-week'), await box('.vmx-pack:not(.vmx-decide-ghost) .vmx-pack-row'), await box('.vmx-due-week ol')];
+    expect(week.x, `${size.width}: the week beside the round`).toBeGreaterThan(round.x + round.width);
+    expect(Math.abs(week.y - round.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(week.height - round.height)).toBeLessThanOrEqual(1);
+    expect(round.x + round.width - (row.x + row.width), `${size.width}: empty after the last card`).toBeLessThanOrEqual(24);
+    expect(week.x + week.width - (chart.x + chart.width), `${size.width}: empty after the last day`).toBeLessThanOrEqual(24);
+  }
 });
 
 test('the planner line follows a row the moment it is tapped, and a size nobody chose is not theirs', async ({ page }) => {
@@ -250,7 +333,8 @@ test('the planner line follows a row the moment it is tapped, and a size nobody 
 test('a cold planner counts before it claims anything', async ({ page }) => {
   let release;
   const held = new Promise((resolve) => { release = resolve; });
-  await page.route(/\/assets\/data-q-/, async (route) => { await held; await route.continue(); });
+  // The bank's outline, which the count reads, and the banks, which answer when it cannot come.
+  await page.route(/\/assets\/(?:data-q-|bank-outline-)/, async (route) => { await held; await route.continue(); });
   await page.addInitScript(() => {
     localStorage.setItem('vmx-selected-year', '5');
     localStorage.setItem('vmx-seen-landing', '1');
@@ -258,7 +342,7 @@ test('a cold planner counts before it claims anything', async ({ page }) => {
   });
   // Not the load event: Firefox holds it until the bank chunks this test is keeping back have arrived.
   await page.goto('/app/review', { waitUntil: 'domcontentloaded' });
-  // B6: no "0 ใบ" and no "nothing due" while the bank is still on its way.
+  // B6: no "0 ใบ" and no "nothing due" while nothing to count from is here.
   await expect(page.locator('#vmx-srs-summary')).toHaveText('กำลังนับใบที่ถึงรอบ…', { timeout: 20_000 });
   release();
   await expect(page.locator('#vmx-srs-summary')).not.toHaveText('กำลังนับใบที่ถึงรอบ…', { timeout: 30_000 });

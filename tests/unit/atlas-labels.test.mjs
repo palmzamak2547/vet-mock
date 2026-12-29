@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { anchorVisible, DENSITY_THRESHOLD_PX, labelPresentation, placeLabels, projectToScreen } from '../../src/lib/atlas-labels.js';
+import { labelPresentation, placeLabels, projectToScreen } from '../../src/lib/atlas-labels.js';
 import { buildLabelRegistry } from '../../scripts/lib/atlas-label-registry.mjs';
 import { displayToSource, sourceToDisplay } from '../../scripts/lib/atlas-label-transform.mjs';
 
@@ -14,31 +14,17 @@ const repo = resolve(resolve(dirname()), '../..');
 function dirname() { return fileURLToPath(new URL('.', import.meta.url)); }
 
 test('presentation: explore shows text by default and dots when the toggle is off', () => {
-  assert.equal(labelPresentation({ mode: 'explore', labelsVisible: true, stageSize: 900, sceneReady: true }), 'text');
-  assert.equal(labelPresentation({ mode: 'explore', labelsVisible: false, stageSize: 900, sceneReady: true }), 'dots');
-});
-
-test('presentation: below the density threshold everything is a dot, at it text returns', () => {
-  assert.equal(labelPresentation({ mode: 'explore', labelsVisible: true, stageSize: DENSITY_THRESHOLD_PX - 1, sceneReady: true }), 'dots');
-  assert.equal(labelPresentation({ mode: 'explore', labelsVisible: true, stageSize: DENSITY_THRESHOLD_PX, sceneReady: true }), 'text');
-  assert.equal(labelPresentation({ mode: 'explore', labelsVisible: false, stageSize: DENSITY_THRESHOLD_PX - 1, sceneReady: true }), 'dots');
-  assert.equal(labelPresentation({ mode: 'explore', labelsVisible: true, stageSize: 844, stageHeight: 390, sceneReady: true }), 'dots');
+  assert.equal(labelPresentation({ mode: 'explore', labelsVisible: true, sceneReady: true }), 'text');
+  assert.equal(labelPresentation({ mode: 'explore', labelsVisible: false, sceneReady: true }), 'dots');
 });
 
 test('presentation: compare, recall, exploded and dead scenes hide the layer', () => {
   for (const mode of ['compare', 'recall']) {
-    assert.equal(labelPresentation({ mode, labelsVisible: true, stageSize: 900, sceneReady: true }), 'hidden');
+    assert.equal(labelPresentation({ mode, labelsVisible: true, sceneReady: true }), 'hidden');
   }
-  assert.equal(labelPresentation({ mode: 'explore', labelsVisible: true, stageSize: 900, sceneReady: true, exploded: 1 }), 'hidden');
-  assert.equal(labelPresentation({ mode: 'explore', labelsVisible: true, stageSize: 900, sceneReady: true, exploded: 0 }), 'text');
-  assert.equal(labelPresentation({ mode: 'explore', labelsVisible: true, stageSize: 900, sceneReady: false }), 'hidden');
-});
-
-test('anchor visibility: the cut plane, the camera and the frustum each hide an anchor', () => {
-  assert.equal(anchorVisible({ visible: true, clipped: false, behindCamera: false, offFrustum: false }), true);
-  assert.equal(anchorVisible({ visible: true, clipped: true, behindCamera: false, offFrustum: false }), false);
-  assert.equal(anchorVisible({ visible: true, clipped: false, behindCamera: true, offFrustum: false }), false);
-  assert.equal(anchorVisible({ visible: false, clipped: false, behindCamera: false, offFrustum: false }), false);
+  assert.equal(labelPresentation({ mode: 'explore', labelsVisible: true, sceneReady: true, exploded: 1 }), 'hidden');
+  assert.equal(labelPresentation({ mode: 'explore', labelsVisible: true, sceneReady: true, exploded: 0 }), 'text');
+  assert.equal(labelPresentation({ mode: 'explore', labelsVisible: true, sceneReady: false }), 'hidden');
 });
 
 test('projection maps NDC centre to the pane centre and rejects the far hemisphere', () => {
@@ -117,7 +103,7 @@ test('the real pilot label set is inside the owner-agreed bounds and inside its 
   const labels = entry['canine-visible-ajou'].labels;
   assert.ok(labels.length >= 10 && labels.length <= 20, `label count ${labels.length} outside 10-20`);
   const partIds = new Set(proof.profiles.quick.parts.map((part) => part.id));
-  const composites = new Set(['skin', 'muscle', 'bones']);
+  const composites = new Set(['skin', 'muscle']);
   for (const label of labels) {
     assert.ok(!composites.has(label.partId), `composite ${label.partId} must not be labeled`);
     assert.ok(partIds.has(label.partId));
@@ -159,12 +145,12 @@ test('the built atlas first-load graph carries no label chunk (run after npm run
 
 const overlapping = (a, b) => a.left < b.left + b.w && b.left < a.left + a.w && a.top < b.top + b.h && b.top < a.top + a.h;
 
-test('placement: crowded names never cross, and every one keeps a box of its own', () => {
+test('placement: crowded names never cross, and nearly every one finds a box of its own', () => {
   // Fourteen names whose points sit almost on each other, as the dog's organs do.
   const items = Array.from({ length: 14 }, (_, i) => ({ id: 'p' + i, x: 600 + (i % 4) * 9, y: 380 + Math.floor(i / 4) * 7, w: 96, h: 38 }));
   const spots = placeLabels(items, { width: 1180, height: 760 });
   assert.equal(spots.length, items.length);
-  const boxes = spots.map((spot, i) => ({ ...spot, w: items[i].w, h: items[i].h }));
+  const boxes = spots.filter((spot) => !spot.dot);
   for (let i = 0; i < boxes.length; i += 1) {
     assert.ok(boxes[i].left >= 0 && boxes[i].top >= 0 && boxes[i].left + boxes[i].w <= 1180 && boxes[i].top + boxes[i].h <= 760, 'inside the stage');
     for (let j = i + 1; j < boxes.length; j += 1) assert.equal(overlapping(boxes[i], boxes[j]), false, boxes[i].id + ' crosses ' + boxes[j].id);
@@ -175,7 +161,7 @@ test('placement: crowded names never cross, and every one keeps a box of its own
     const item = items.find((it) => it.id === spot.id);
     assert.deepEqual([spot.leader.x1, spot.leader.y1], [item.x, item.y]);
   }
-  assert.ok(spots.filter((spot) => spot.leader).length >= 10, 'the crowded names are moved out with a line');
+  assert.ok(spots.filter((spot) => spot.leader).length >= 12, 'the crowded names are moved out with a line');
   // No line runs under another name: sampled along each line.
   for (const spot of spots) {
     if (!spot.leader) continue;
@@ -188,9 +174,36 @@ test('placement: crowded names never cross, and every one keeps a box of its own
   }
 });
 
+// An animal in the middle of a stage: a body of 300 x 120 px, with points of its surface all over it.
+const body = Array.from({ length: 31 * 13 }, (_, i) => ({ x: 50 + (i % 31) * 10, y: 440 + Math.floor(i / 31) * 10 }));
+
+test('placement: the names stand close round the animal and never on it, not at the far edges of the stage', () => {
+  const items = Array.from({ length: 12 }, (_, i) => ({ id: 'p' + i, x: 62 + i * 25, y: 444 + (i % 5) * 26, w: 60, h: 22 }));
+  const spots = placeLabels(items, { width: 400, height: 1000, points: body });
+  const seated = spots.filter((spot) => !spot.dot);
+  assert.ok(seated.length >= 10, `${seated.length} of 12 names have a seat`);
+  for (const spot of seated) {
+    assert.ok(body.every((point) => point.x <= spot.left || point.x >= spot.left + 60 || point.y <= spot.top || point.y >= spot.top + 22), `${spot.id} stands on the animal`);
+    assert.ok(spot.top >= 440 - 130 && spot.top + 22 <= 560 + 130, `${spot.id} stands ${Math.round(spot.top)} px down`);
+    // The upper half is named over the animal and the lower half under it: no line runs through the whole body.
+    const { y } = items.find((item) => item.id === spot.id);
+    if (spot.leader) assert.ok(Math.abs(spot.leader.y2 - y) <= 130, `${spot.id}'s line is ${Math.round(Math.abs(spot.leader.y2 - y))} px high`);
+  }
+});
+
+test('placement: where there is no room a name waits as a dot, a small one before a great one', () => {
+  const names = (minor) => Array.from({ length: 24 }, (_, i) => ({ id: 'p' + i, x: 60 + i * 12, y: 450 + (i % 9) * 12, w: 90, h: 22, minor: minor(i) }));
+  const seats = placeLabels(names((i) => i % 2 === 1), { width: 390, height: 1000, points: body });
+  assert.ok(seats.some((seat) => seat.dot), 'not every name fits a phone');
+  const waiting = (odd) => seats.filter((seat, i) => seat.dot && i % 2 === odd).length;
+  assert.ok(waiting(1) > waiting(0), `${waiting(1)} small and ${waiting(0)} great names wait`);
+  const picked = names((i) => i % 2 === 1).map((item, i) => ({ ...item, first: i === 11 }));
+  assert.ok(!placeLabels(picked, { width: 390, height: 1000, points: body })[11].dot, 'the part picked always has its name');
+});
+
 test('placement: a lone name sits straight above its point with no line, the selected name is placed first', () => {
   const [alone] = placeLabels([{ id: 'a', x: 300, y: 300, w: 80, h: 30 }], { width: 900, height: 600 });
-  assert.deepEqual(alone, { id: 'a', left: 260, top: 264, leader: null });
+  assert.deepEqual(alone, { id: 'a', left: 260, top: 264, w: 80, h: 30, leader: null });
   const pair = placeLabels([
     { id: 'other', x: 300, y: 300, w: 80, h: 30 },
     { id: 'chosen', x: 302, y: 302, w: 80, h: 30, first: true },

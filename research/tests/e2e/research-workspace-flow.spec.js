@@ -17,6 +17,44 @@ async function noSideScroll(page, where) {
   expect(over, `${where}: the page is ${over} px wider than the screen`).toBeLessThanOrEqual(0);
 }
 
+test('every control of the bar stays on the screen at every width', async ({ page }) => {
+  await seenEntrance(page);
+  await page.goto('/app');
+  await expect(page.locator('.rs-top .rs-avatar')).toBeVisible();
+  for (const width of [320, 375, 430, 480, 500, 600, 719, 720, 900, 1133]) {
+    await page.setViewportSize({ width, height: 700 });
+    const lost = await page.evaluate(() => [...document.querySelectorAll('.rs-top :is(a, button)')]
+      .filter((el) => !el.closest('.vm-family-pop')).map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width > 0 && (r.left < 0 || r.right > innerWidth)).length);
+    expect(lost, `${width} px: controls past the edge`).toBe(0);
+  }
+});
+
+test('a message said twice stands once, and its button and the links of the sheet take a thumb', async ({ page, isMobile }) => {
+  await seenEntrance(page);
+  await page.addInitScript(() => { navigator.storage.persist = async () => false; });
+  await page.goto('/app');
+  await page.locator('.rs-top .rs-avatar').click();
+  const ask = page.getByRole('button', { name: ws.th['ws.account.persist'] });
+  await ask.click();
+  const said = page.locator('.rs-status-item');
+  await expect(said).toHaveCount(1);
+  await ask.click();
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await expect(said).toHaveCount(1);
+  if (!isMobile) return;
+  const low = await page.evaluate(() => [...document.querySelectorAll('.rs-status-item button, .rs-acc-links a')].map((el) => Math.round(el.getBoundingClientRect().height)).filter((h) => h < 44));
+  expect(low).toEqual([]);
+});
+
+test('a page outside the workspace offers no account sheet, whose "delete all" could delete nothing there', async ({ page }) => {
+  await seenEntrance(page);
+  await page.goto('/licenses');
+  await expect(page.locator('#rs-main h1')).toBeVisible();
+  await expect(page.locator('.rs-top .rs-wordmark')).toBeVisible();
+  await expect(page.locator('.rs-top .rs-avatar')).toHaveCount(0);
+});
+
 test('import the serosurvey, answer the two questions, reach the codebook, switch to English', async ({ page }) => {
   test.setTimeout(90_000);
   await seenEntrance(page);

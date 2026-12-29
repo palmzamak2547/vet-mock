@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { lineShape, proseBlocks, splitBlocks, splitStem } from '../../src/lib/rich-blocks.js';
+import { namesOption, reasonParts } from '../../src/lib/reason-lines.js';
 import { bankFiles, readBank } from '../../scripts/lib/bank-file.mjs';
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
@@ -151,6 +152,49 @@ test('a typeset stem, explanation or passage shows the same characters, in order
   // The counts the release names; a rule that suddenly typesets far more or far less than this is a change to look at.
   console.log(`typeset: ${counts.stems} stems, ${counts.explanations} explanations, ${counts.passages} passages (review list only)`);
   assert.equal(counts.stems, CUT_STEMS.length, JSON.stringify(counts));
+});
+
+// "— "Swine influenza" = ไข้และไอเฉียบพลัน" ran on as a list: the name and the reason in one line of text. An explanation sets
+// them as rows, and loses no character of what was written.
+test('the reasons of an explanation stand as rows, a name and a why, with every character still there', () => {
+  const { createElement: h, RichBlocks, RichText } = ui;
+  let drawn = 0;
+  let marked = 0;
+  for (const q of questions) {
+    if (typeof q.explain !== 'string') continue;
+    for (const run of splitBlocks(q.explain).filter((b) => b.type === 'text')) {
+      const now = markup(h(RichBlocks, { text: run.text, why: true }));
+      if (!now.includes('<dl class="vmx-rb-why')) continue;
+      const where = `${q.subject}:${q.id}`;
+      assert.equal(shown(now), shown(markup(h(RichText, { text: run.text }))), where);
+      assert.equal(now.split('<dt>').length, now.split('<dd>').length, where);
+      assert.doesNotMatch(now, /คุณเลือก/, `${where}: nothing was picked`);
+      // Where nobody asks for reasons (a stem, a passage) the same words stay a list.
+      assert.doesNotMatch(markup(h(RichBlocks, { text: run.text })), /vmx-rb-why/, where);
+      drawn++;
+      for (const picked of q.options ?? []) {
+        const mine = markup(h(RichBlocks, { text: run.text, why: true, picked }));
+        const rows = mine.split('class="is-mine"').length - 1;
+        assert.ok(rows <= 1, `${where}: "${picked}" is one row`);
+        assert.equal(mine.split('คุณเลือก').length - 1, rows, where);
+        marked += rows;
+      }
+    }
+  }
+  console.log(`reasons as rows: ${drawn} explanations, ${marked} options marked when picked`);
+  assert.ok(drawn > 2000 && marked > 5000, `${drawn} drawn, ${marked} marked`);
+});
+
+test('a line is cut at its first sign, and a bold run is never cut in two', () => {
+  const cut = (text) => { const r = reasonParts(text); return r && [r.name, r.reason]; };
+  assert.deepEqual(cut('"Swine influenza" = ไข้และไอเฉียบพลัน'), ['Swine influenza', 'ไข้และไอเฉียบพลัน']);
+  assert.deepEqual(cut('“BCS 3/5”: พอดี = ไม่ผอม'), ['BCS 3/5', 'พอดี = ไม่ผอม']);
+  assert.deepEqual(cut('Confirmative = ผิด (ต้อง follow-up test)'), ['Confirmative', 'ผิด (ต้อง follow-up test)']);
+  assert.equal(cut('**ค่า A = 3** จึงผิด'), null);
+  assert.equal(cut('ไม่มีเครื่องหมายใดในบรรทัดนี้'), null);
+  assert.equal(cut('pH=7.4 คือค่าปกติ'), null);
+  assert.equal(namesOption('**E. coli**', ' e.  coli'), true);
+  assert.equal(namesOption('', undefined), false);
 });
 
 const types = (blocks) => blocks.map((b) => b.type);

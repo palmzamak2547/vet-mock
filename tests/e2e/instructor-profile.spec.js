@@ -44,6 +44,8 @@ async function expectFullProfile(page) {
   // The papers are what the name index leaves out.
   await expect(dialog.getByRole('heading', { name: /ผลงานวิจัยคัดเลือก \([1-9]\d*\)/ })).toBeVisible();
   await expect(dialog.locator('article').first()).toBeVisible();
+  const papers = await dialog.locator('article a').evaluateAll((all) => all.map((a) => a.offsetHeight));
+  expect(Math.min(...papers), `heights: ${papers.join(', ')}`).toBeGreaterThanOrEqual(44);
   return dialog;
 }
 
@@ -60,6 +62,9 @@ test('a lecturer chip opens the full profile, and the directory loads only then'
   await chip.click();
   const dialog = await expectFullProfile(page);
   expect(scripts.directory().length).toBeGreaterThan(0);
+  // Over the dark behind it a sheet of 88% glass was grey, with the page's shapes showing through the words.
+  const paper = await dialog.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(Number(/\/ ([\d.]+)\)$/.exec(paper)?.[1] ?? 1), paper).toBeGreaterThanOrEqual(0.95);
 
   await dialog.getByRole('button', { name: 'ปิดข้อมูลผู้สอน' }).click();
   await expect(dialog).toHaveCount(0);

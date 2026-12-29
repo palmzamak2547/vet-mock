@@ -207,17 +207,18 @@ test.describe('instant answer feedback', () => {
     // instant feedback too.
     await answer(page, { right: true });
     await expect(verdict).toBeVisible();
-    await expect(verdict.getByRole('button', { name: wikiLink })).toHaveCount(0);
+    // In the panel on a phone, under the options on a wide screen.
+    const offered = page.locator('.vmx-question-card').getByRole('button', { name: wikiLink });
+    await expect(offered).toHaveCount(0);
     await page.getByRole('button', { name: /ข้อถัดไป/ }).first().click();
     await expect(page.locator('.vmx-instant-feedback')).toHaveCount(0);
 
     // The miss this test exists for: on this topic there is no question for
     // which the button is not there.
     await answer(page, { right: false });
-    const wikiButton = verdict.getByRole('button', { name: wikiLink });
-    await expect(wikiButton).toBeVisible();
+    await expect(offered).toBeVisible();
 
-    await wikiButton.click();
+    await offered.click();
     // openWiki() routes the knowledge view and writes the article's
     // path into the URL — the same deep-link the wiki share button
     // produces, so this is the navigation contract, not a cosmetic hop.

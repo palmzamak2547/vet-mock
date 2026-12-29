@@ -40,9 +40,10 @@ export function rulesFor(paths, rows = ruleRows()) {
 
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
 
-function changedPaths() {
+/** What this branch changed since it left `base`, with the working tree. */
+export function changedPaths(base = 'origin/main') {
   let committed = [];
-  try { committed = git('diff', '--name-only', 'origin/main...HEAD'); } catch { /* no origin/main here: the working tree is enough */ }
+  try { committed = git('diff', '--name-only', `${base}...HEAD`); } catch { /* no origin/main here: the working tree is enough */ }
   return [...new Set([...committed, ...git('diff', '--name-only', 'HEAD'), ...git('ls-files', '--others', '--exclude-standard')])];
 }
 

@@ -5,19 +5,20 @@ import { test, expect } from './fixtures.js';
 
 test.skip(({ viewport }) => (viewport?.width ?? 1280) > 640, 'a phone');
 
-test('the first lecturer is on the first screen, and every filter can be brought into view', async ({ page }) => {
+test("the first lecturer is on the first screen, and a course at the row's end can be chosen", async ({ page }) => {
   await page.goto('/app/faculty');
   const first = page.locator('.vmx-fac-card').first();
   await expect(first).toBeVisible();
   const { top, height } = await first.evaluate((el) => ({ top: el.getBoundingClientRect().top, height: window.innerHeight }));
   expect(top).toBeLessThan(height * 0.75);
 
-  // A row is moved with a finger; a filter at its end still filters.
-  const external = page.getByRole('button', { name: /^วิทยากรภายนอก/ });
-  await external.scrollIntoViewIfNeeded();
-  await external.click();
-  await expect(external).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('status').filter({ hasText: 'โปรไฟล์' })).not.toContainText('แสดง 310 /');
+  // The row is moved with a finger; the course at its end still chooses.
+  const courses = page.getByRole('group', { name: 'กรองตามวิชา' }).getByRole('button');
+  const last = courses.last();
+  await last.scrollIntoViewIfNeeded();
+  await last.click();
+  await expect(last).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.is-faces > .vmx-fac-card')).toHaveCount(Number((await last.textContent()).match(/\d+$/)[0]));
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
@@ -51,4 +52,15 @@ test("a profile's name and its close button stay, and nothing passes above them"
   expect(seen.side).toBeGreaterThanOrEqual(44);
   await close.click();
   await expect(dialog).toHaveCount(0);
+});
+
+test("in English a lecturer's rank, department and faculty are English too, the name stays as it is", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('vmx-lang', '"en"'));
+  await page.goto('/app/faculty');
+  await page.locator('.vmx-fac-card').first().click();
+  const post = page.locator('.vmx-person-post');
+  await expect(post).toBeVisible();
+  await expect(post).toContainText('Chulalongkorn University');
+  await expect(post).not.toContainText(/[\u0E00-\u0E7F]/);
+  await expect(page.locator('.vmx-person-name h2')).toContainText(/[\u0E00-\u0E7F]/);
 });

@@ -54,7 +54,7 @@
 }
 .vw-home:hover { color: var(--clr-ink); }
 .vw-home:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; border-radius: 6px; }
-.vw-mast { padding: 4px 0 22px; margin-bottom: 22px; border-bottom: 1px solid var(--clr-border); }
+.vw-mast { padding: 4px 0 0; margin-bottom: 20px; }
 /* The VetMock logo's own setting: "Vet" roman, "Wiki" italic. 34 to 56 px. */
 .vw-wordmark {
   margin: 0; font-family: 'Fraunces', serif; font-weight: 600;
@@ -78,6 +78,9 @@
 .vw-search:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
 .vw-search-count { margin: 10px 0 0; font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 .vw-notice { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--clr-gold-soft); font-size: 14px; line-height: 1.6; }
+.vmx-qtype-badge.vw-tone { border-color: currentColor; background: transparent; color: var(--clr-ink-soft); }
+.vw-notice > .vmx-btn { margin-inline-start: 8px; }
+.vmx-btn + .vmx-state-panel { margin-top: 16px; }
 
 /* ── Index: years, subjects, topics ──────────────────────────── */
 .vw-year {
@@ -88,21 +91,27 @@
 .vw-year small { font-family: var(--vw-label); font-size: 14px; font-weight: 500; color: var(--clr-ink-soft); }
 /* Subjects with notes and no checked articles yet: rows that open the notes reader. */
 .vw-notes-only { margin-top: 8px; }
-.vw-notes-only .vw-year { line-height: 1.2; letter-spacing: 0; }
+.vw-notes-only .vw-year { line-height: 1.4; letter-spacing: 0; }
 .vw-notes-only-lede { margin: 0 0 8px; font-family: var(--vw-label); font-size: 15px; line-height: 1.6; color: var(--clr-ink-soft); }
 .vw-notes-only-list { list-style: none; margin: 0; padding: 0; }
 .vw-notes-only-row { cursor: pointer; }
 .vw .vmx-wiki-subject-name { font-family: var(--vw-display); font-size: 19px; font-weight: 600; line-height: 1.45; }
 .vw .vmx-wiki-subject-code { font-size: 13px; }
 .vw .vmx-wiki-subject-count { font-size: 14px; }
-.vw-topics { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+/* Closed courses and the topics of an open one stand in as many columns as the page has room for. */
+.vw-list, .vw-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 2px var(--space-5); }
+/* The course beside an open one moves up into its place, so no hole is left. */
+.vw-list { grid-auto-flow: row dense; }
+.vw-list > :is(.vw-year, .is-open) { grid-column: 1 / -1; min-width: 0; }
+.vw-list .vmx-wiki-subject { margin-bottom: 0; }
+.vw-list .vmx-wiki-subject-row { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.vw-topics { list-style: none; margin: 0 0 8px; padding: 0; }
 .vw-topic {
   all: unset; box-sizing: border-box; cursor: pointer;
   display: flex; gap: 12px; align-items: flex-start; width: 100%; min-height: 44px; padding: 12px 10px; border-radius: 10px;
 }
 .vw-topic:hover { background: var(--clr-surface-2); }
 .vw-topic:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
-.vw-topic-rule { align-self: stretch; width: 3px; flex-shrink: 0; border-radius: 2px; background: var(--clr-sage-soft); }
 .vw-topic-text { flex: 1; min-width: 0; }
 .vw-topic-title { display: block; font-family: var(--vw-display); font-size: 18px; font-weight: 600; line-height: 1.5; color: var(--clr-ocean-text); }
 .vw-topic-summary { display: block; margin-top: 3px; font-family: var(--vw-body); font-size: 14px; line-height: 1.65; color: var(--clr-ink-soft); overflow-wrap: anywhere; }
@@ -127,7 +136,7 @@
 .vw-dek { overflow-wrap: anywhere; margin: 18px 0 0; font-family: var(--vw-body); font-size: 17px; line-height: 1.76; color: var(--clr-ink); }
 /* An article with no checked point says so where the strip would be. */
 .vw-dek.is-short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-.vw-dek-more { margin-top: 0; min-width: 44px; text-align: left; }
+.vw-how.vw-dek-more { margin-top: 0; min-width: 44px; text-align: left; }
 .vw-strip-note { margin: 24px 0 0; padding: 12px 0; border-top: 1px solid var(--clr-border); border-bottom: 1px solid var(--clr-border); font-family: var(--vw-label); font-size: 15px; line-height: 1.6; color: var(--clr-ink-soft); }
 
 /* Provenance: four hairline cells, each a door. The overflow hides the
@@ -162,9 +171,7 @@
 .vw .vmx-btn-sm { font-size: 14px !important; }
 /* The reading tools as one quiet row, not a box above the article. */
 .vw .vmx-reading-tools { padding: 0; margin-bottom: 22px; border: 0; background: none; }
-.vw .vmx-reading-tools label, .vw .vmx-reading-pointer-picker summary, .vw .vmx-reading-effect-hint { font-size: 14px; }
-/* In focus mode the row sticks over the text, so it takes the page back. */
-.vw .vmx-reading-effects.is-focused .vmx-reading-tools { padding: 8px 0; background: var(--clr-bg); border-bottom: 1px solid var(--clr-border); }
+.vw .vmx-read-tool { flex: 0 0 auto; flex-direction: row; gap: 8px; min-height: 44px; padding: 0 12px; }
 .vw-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 28px; }
 .vw-share { position: relative; }
 /* Hung from the right edge of แชร์ (the last of the three actions): from the
@@ -206,8 +213,6 @@
 /* ── Article: sections ───────────────────────────────────────── */
 .vw-sections { display: flex; flex-direction: column; gap: 44px; }
 .vw-section { scroll-margin-top: 70px; }
-/* In focus mode the reading tools stick over the text (to 123 px on a phone). */
-.vw .vmx-reading-effects.is-focused .vw-section { scroll-margin-top: 140px; }
 /* The heading keeps 60% of the row; a badge wraps under it rather than
    squeezing it to 85 px and five lines on a 320 px phone. */
 .vw-h2row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--clr-border); }
@@ -230,7 +235,7 @@
 .vw-body-sub > div:first-child { margin-bottom: 4px; font-weight: 600; }
 .vw-table { overflow-x: auto; margin: 0 0 14px; }
 .vw-table table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.55; }
-.vw-table th { padding: 9px 12px; text-align: left; border-bottom: 2px solid var(--clr-border); color: var(--clr-ink-soft); font-weight: 600; }
+.vw-table th { white-space: nowrap; padding: 9px 12px; text-align: left; border-bottom: 2px solid var(--clr-border); color: var(--clr-ink-soft); font-weight: 600; }
 .vw-table td { padding: 9px 12px; vertical-align: top; border-bottom: 1px solid var(--clr-border); }
 .vw-callout { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; margin: 0 0 14px; padding: 12px 16px; border-radius: 10px; background: var(--clr-surface-2); }
 .vw-callout > svg { margin-top: 5px; color: var(--clr-sage-text); }
@@ -239,8 +244,8 @@
 .vw-source { margin-top: 6px; font-family: var(--vw-label); font-size: 14px; line-height: 1.55; color: var(--clr-ink-soft); }
 /* A section's sources, checks and report control, one folded row (5.226). */
 .vw-refs { margin-top: 8px; }
-.vw-refs > summary, .vw .vmx-reading-pointer-picker > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); list-style: none; }
-.vw-refs > summary::-webkit-details-marker, .vw .vmx-reading-pointer-picker > summary::-webkit-details-marker { display: none; }
+.vw-refs > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-family: var(--vw-label); font-size: 14px; color: var(--clr-ink-soft); list-style: none; }
+.vw-refs > summary::-webkit-details-marker { display: none; }
 .vw-refs > summary:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; border-radius: 4px; }
 .vw-refs .vw-source { margin-top: 0; }
 
@@ -260,36 +265,25 @@
 
 /* Print. The app hides every button on paper (styles.css), but here buttons
    carry content: the strip's counts and date, the contents heading, the
-   VetWiki crumb. The shelves are controls, not content, and print as blank
-   pages; a dark theme would print grey on white (2.97:1), so the wiki prints
-   in the light inks. */
+   VetWiki crumb. The shelves are controls, not content, and print as blank pages. */
 @media print {
-  .vw-home, .vw-actions, .vw-anchor, .vw-share-menu, .vw-library, .vw-view-bar, .vw-search { display: none !important; }
+  .vw-home, .vw-actions, .vw-anchor, .vw-share-menu, .vw-library, .vw-search { display: none !important; }
   .vw-strip { break-inside: avoid; }
   .vw-dek.is-short { display: block; overflow: visible; }
   .vw-strip-cell, .vw-crumbs button { display: flex !important; }
   .vw-toc-toggle { display: inline-flex !important; }
   .vw-toc-toggle > span { display: none !important; }
   .vmx-skip-link, .vmx-bottom-nav { display: none !important; }
-  [data-theme='dark'] .vw {
-    --clr-ink: #2b2419; --clr-ink-soft: #5c4f3d; --clr-border: #d8c9a8;
-    --clr-rose: #b05555; --clr-rose-text: #6a2c34; --clr-sage-text: #355a39; --clr-ocean-text: #386278; --clr-gold-text: #76511e;
-    --clr-right-text: #355a39; --clr-part-text: #76511e;
-    --clr-bg: #fff; --clr-surface: #fff; --clr-surface-2: #f6efe4; color: var(--clr-ink);
-  }
+  /* A closed fold says nothing on paper: the numbered list at the end holds every source. */
+  .vw-refs { display: none; }
+  .vw-sources > h2 { break-after: avoid; }
 }
 
-/* ── Index: the view switch ───────────────────────────────────────── */
-.vw-view-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 22px 0 0; }
-.vw-view-switch { display: inline-flex; padding: 2px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface); }
-.vw-view-switch button {
-  all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
-  border-radius: var(--r-pill); font-family: var(--vw-label); font-size: 14px; font-weight: 600; color: var(--clr-ink-soft);
-}
-/* The primary button's sage: an ink block was the darkest thing on the light
-   page and, inverted, the brightest on the dark one. */
-.vw-view-switch button[aria-pressed='true'] { background: var(--clr-sage); color: var(--clr-sage-on); }
-.vw-view-switch button:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
+/* ── Index: the other ways to look at it, at the foot ────────────── */
+.vw-ways { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; }
+.vw-ways.is-top { margin-top: 18px; }
+@media print { .vw-ways { display: none !important; } }
+
 .vw-read-mark { margin-left: auto; padding-left: 8px; font-family: var(--vw-label); font-size: 14px; color: var(--clr-sage-text); white-space: nowrap; }
 /* Reduced motion: no spine moves; the open one is marked by its underline. */
 
@@ -331,3 +325,4 @@
 }
 
 .vw-empty-mochi { display: block; margin: 0 auto 8px; }
+.vw-empty-mochi ~ div { margin-top: 10px; }

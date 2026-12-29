@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { useModalFocus } from '../hooks/useModalFocus.js';
+import { lazyWithRetry } from '../lib/lazy-retry.js';
 import { loadMediaSizes, mediaSize, mediaSizesLoaded } from '../lib/media-size.js';
-import NavIcon from './NavIcon.jsx';
-import { OverPage } from './OverPage.jsx';
+import OptionalFeature from './OptionalFeature.jsx';
+import { OverlayPending } from './OverlayPending.jsx';
+
+const BigPicture = lazyWithRetry(() => import('./BigPicture.jsx'));
 
 const OFFICIAL_SOURCE_HOSTS = [
   /(^|\.)who\.int$/i,
@@ -11,6 +13,8 @@ const OFFICIAL_SOURCE_HOSTS = [
   /(^|\.)doi\.org$/i,
   /(^|\.)woah\.org$/i,
   /(^|\.)fao\.org$/i,
+  /^commons\.wikimedia\.org$/i,
+  /^simtk\.org$/i,
 ];
 
 function safeOfficialSourceUrl(value) {
@@ -46,8 +50,7 @@ const figureWidth = (size, maxHeight) => {
   return `max(260px, calc(${tall} * ${(size.width / size.height).toFixed(4)} + 2px))`;
 };
 
-// Inline image that opens in a full-screen lightbox modal when tapped.
-// Tap anywhere outside the image (or the × button, or press Esc) to close.
+// Inline image that opens over the whole screen when tapped (BigPicture.jsx).
 //
 // Why a modal instead of `target="_blank"`:
 //   On PWA standalone mode (iOS Safari especially) opening a new tab can
@@ -69,20 +72,12 @@ export default function ZoomableImage({
   // What became of the file, kept with the address it is true of: a card that
   // moves to the next question reads 'loading' for the new picture at once,
   // with no effect to race the picture's own load event.
-  const [seen, setSeen] = useState({ src, state: 'loading', attempt: 0, zoomed: false });
-  const now = seen.src === src ? seen : { src, state: 'loading', attempt: 0, zoomed: false };
-  const mark = (change) => setSeen((prev) => ({ ...(prev.src === src ? prev : { src, state: 'loading', attempt: 0, zoomed: false }), ...change }));
+  const [seen, setSeen] = useState({ src, state: 'loading', attempt: 0 });
+  const now = seen.src === src ? seen : { src, state: 'loading', attempt: 0 };
+  const mark = (change) => setSeen((prev) => ({ ...(prev.src === src ? prev : { src, state: 'loading', attempt: 0 }), ...change }));
   const failed = now.state === 'failed';
   const triggerRef = useRef(null);
-  const closeRef = useRef(null);
   const focusTrigger = useRef(false);
-  const closeLightbox = () => setOpen(false);
-  const dialogRef = useModalFocus({
-    active: open && !failed,
-    onClose: closeLightbox,
-    initialFocusRef: closeRef,
-    returnFocusRef: triggerRef,
-  });
   const officialSourceUrl = safeOfficialSourceUrl(sourceUrl);
   // The figure's pixel size, known before its file arrives (lib/media-size.js).
   // With it the browser gives the image its final box at once (full width,
@@ -111,12 +106,12 @@ export default function ZoomableImage({
 
   const retry = () => {
     focusTrigger.current = true;
-    mark({ state: 'loading', attempt: now.attempt + 1, zoomed: false });
+    mark({ state: 'loading', attempt: now.attempt + 1 });
   };
   // The picture is asked for again by itself when the connection comes back.
   useEffect(() => {
     if (!failed) return undefined;
-    const again = () => mark({ state: 'loading', attempt: now.attempt + 1, zoomed: false });
+    const again = () => mark({ state: 'loading', attempt: now.attempt + 1 });
     window.addEventListener('online', again);
     return () => window.removeEventListener('online', again);
   }, [failed, src, now.attempt]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -127,15 +122,8 @@ export default function ZoomableImage({
     triggerRef.current?.focus?.({ preventScroll: true });
   }, [failed, now.attempt]);
 
-  useEffect(() => {
-    if (!open) return;
-    // Lock background scroll while modal open
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [open]);
+  // Whoever sees the picture may bring it closer: the page that does it is here before the tap.
+  useEffect(() => { if (now.state === 'ready') BigPicture.prefetch(); }, [now.state]);
 
   return (
     <>
@@ -201,50 +189,14 @@ export default function ZoomableImage({
         )}
       </figure>
       {open && !failed && (
-        <OverPage>
-        <div
-          ref={dialogRef}
-          onClick={closeLightbox}
-          role="dialog"
-          aria-modal="true"
-          aria-label="ภาพขยาย"
-          data-vmx-modal="true"
-          tabIndex={-1}
-          className="vmx-image-lightbox"
-        >
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={(e) => { e.stopPropagation(); closeLightbox(); }}
-            aria-label="ปิดภาพขยาย"
-            className="vmx-image-lightbox__close"
-          >
-            <NavIcon name="close" size={22} />
-          </button>
-          {/* The largest box of the picture's own shape that fits the screen, so
-              a small picture is drawn larger here, never smaller than on the
-              card, and the box is there before the file is. */}
-          <div
-            className={`vmx-image-lightbox__frame${size ? ' is-sized' : ''}${now.zoomed ? ' is-loaded' : ''}`}
-            style={size ? { '--zoom-ratio': String(size.width / size.height) } : undefined}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {!now.zoomed && <span className="vmx-image-lightbox__wait" aria-hidden="true">กำลังโหลดภาพ</span>}
-            <img
-              src={src}
-              alt={alt}
-              width={size?.width}
-              height={size?.height}
-              onLoad={() => mark({ zoomed: true })}
-              onError={() => { mark({ state: 'failed' }); setOpen(false); }}
-              className="vmx-image-lightbox__image"
-            />
-          </div>
-          <div className="vmx-image-lightbox__hint">
-            แตะนอกภาพ, กด ×, Esc เพื่อปิด
-          </div>
-        </div>
-        </OverPage>
+        <OptionalFeature label="ภาพขยาย" onClose={() => setOpen(false)} pending={<OverlayPending label="ภาพขยาย" />}>
+          <BigPicture
+            picture={{ src, alt, width: size?.width, height: size?.height }}
+            foot={caption || credit ? <>{caption && <span>{caption}</span>}{credit && <span>{credit}</span>}</> : null}
+            onClose={() => setOpen(false)}
+            returnFocusRef={triggerRef}
+          />
+        </OptionalFeature>
       )}
     </>
   );

@@ -183,9 +183,13 @@ export const OG_COVERS = [
     description: 'ตารางสอบเข้าปฏิทิน ข้อสอบเข้า Anki และเอกสารจากแอปที่ใช้อยู่แล้ว',
     cover: 'ใช้คู่กับแอป ที่มีอยู่แล้ว' },
   { id: 'tissues', route: '/app/tissues',
-    title: 'คลังภาพเนื้อเยื่อ',
-    description: 'ภาพสไลด์ Histology ที่ใช้เรียนจริง มีชื่อ จุดสังเกต และเกมทายชื่อ',
+    title: 'คลังภาพแล็บ',
+    description: 'ภาพจริงของเนื้อเยื่อ เชื้อ รอยโรค และอวัยวะ มีชื่อ จุดสังเกต และเกมทายชื่อ',
     cover: 'เห็นแล้ว บอกได้ว่าอะไร' },
+  { id: 'words', route: '/app/words',
+    title: 'คลังศัพท์',
+    description: 'คำศัพท์และตัวย่อที่ใช้ในข้อสอบ ค้นได้ทั้งไทยและอังกฤษ พร้อมภาพจริงและข้อที่ใช้คำนั้น',
+    cover: 'เจอคำไหน เปิดได้เลย' },
 ];
 
 // Facebook, LINE and X keep a preview image by its URL for days or weeks,

@@ -58,7 +58,7 @@ export default function CalendarFollow({ year: given }) {
       <p className="vmx-conn-does">
         {ahead.length > 0
           ? <><span>{`สอบอีก ${ahead.length} วิชา`}</span> <span>{`วิชาถัดไป ${examTitle(ahead[0])}, ${day(ahead[0].date)}`}</span></>
-          : 'ยังไม่มีสอบรอบถัดไปในตาราง เชื่อมไว้ก่อนได้ วิชาใหม่จะขึ้นในปฏิทินเอง'}
+          : 'ยังไม่มีสอบรอบถัดไป เชื่อมไว้ก่อนได้'}
       </p>
       {CALENDAR_YEARS.length > 1 && (
         <div className="vmx-conn-years" role="group" aria-label="ปีของตารางสอบ">

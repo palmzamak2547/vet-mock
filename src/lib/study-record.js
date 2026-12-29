@@ -108,6 +108,20 @@ export function daysTrack(history, days = 28, now = Date.now()) {
 }
 
 /**
+ * The last twelve weeks ending today, oldest first: { date, count, dowLabel }. The label is a month's name, on the first
+ * week of each month; the month the chart opens in is named only when it has two weeks or more, or two names meet.
+ */
+export function weeksTrack(history, now = Date.now()) {
+  const days = daysTrack(history, 84, now);
+  const month = (w) => Number(days[w * 7].date.slice(5, 7)) - 1;
+  return Array.from({ length: 12 }, (_, w) => ({
+    date: days[w * 7].date,
+    count: days.slice(w * 7, w * 7 + 7).reduce((n, d) => n + d.count, 0),
+    dowLabel: (w ? month(w) !== month(w - 1) : month(0) === month(1)) ? TH_MONTHS[month(w)] : '\u00a0',
+  }));
+}
+
+/**
  * Recent practice as sessions, newest first, at most `limit`.
  * Consecutive answers in one subject with less than `gapMs` between them
  * are one session; a change of subject or a longer pause starts another.

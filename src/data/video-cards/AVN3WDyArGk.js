@@ -399,7 +399,7 @@ export default {
   },
   {
    "t": 3180,
-   "title": "neoplasms of the external ear canal ceruminous gland carcinoma, squamous cell carcinoma and carcinoma of undetermined origin inflammatory polyps, papillomas, ceruminous gland adenomas and basal cell tumors total ear canal ablation bulla resection radiation therapy",
+   "title": "",
    "line": "เนื้องอกช่องหูส่วนนอกส่วนใหญ่เป็น ceruminous gland carcinoma รักษาด้วย TECA และ radiation",
    "slides": [
     {
@@ -527,7 +527,7 @@ export default {
    }
   },
   {
-   "number": "Antibiotic 3-4 weekscultures and sensitivity test",
+   "number": "Antibiotic 3-4 weeks, cultures and sensitivity test",
    "t": 2940,
    "slide": {
     "doc": "surgery-of-the-ear-aa8665",

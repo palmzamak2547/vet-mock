@@ -65,8 +65,8 @@ const STUBS = [
   { match: 'MotionFeedback\\.jsx$', contents: 'export const MotionEnter = ({ children, className, role }) => ({ type: "div", props: { className, role, children } }); export const useMotionFeedback = () => null;' },
   { match: '/hooks/useMotionPreferences\\.js$', contents: 'export const useMotionPreferences = () => ({ preferences: { mode: "auto", companion: true, haptics: false }, reduced: true });' },
   { match: '/lib/haptics\\.js$', contents: 'export const haptic = () => false;' },
-  ...['WikiLinkForQuestion', 'CasePane', 'NavIcon', 'ZoomableImage', 'VoiceInputButton',
-    'HandwritingInput', 'AnswerDesk', 'QSourceChip', 'PinButton', 'MissCoach', 'Mochi', 'AiGradePanel', 'MatchDragDrop']
+  ...['WikiLinkForQuestion', 'AnswerPicture', 'CasePane', 'NavIcon', 'ZoomableImage', 'VoiceInputButton',
+    'HandwritingInput', 'AnswerDesk', 'QSourceChip', 'PinButton', 'MissCoach', 'Mochi', 'AiGradePanel', 'MatchDragDrop', 'TermPopup']
     .map((name) => ({ match: `${name}\\.jsx$`, contents: nothing })),
 ];
 const { default: QuestionCard, InstantFeedback } = await fr.loadModule('src/components/Question.jsx', { stubs: STUBS });
@@ -106,7 +106,8 @@ test('a correct answer folds only that section; a miss reads it open', () => {
     folded += 1;
     const wrong = panel(q, (q.answer + 1) % q.options.length);
     assert.equal(fr.findAll(wrong, (n) => n.type === 'details').length, 0, `${id} a miss keeps it open`);
-    assert.ok(squash(fr.textOf(wrong)).includes(squash(f.body).slice(0, 30)), `${id} a miss shows the section`);
+    // The row of the option picked says so; the words of the explanation around it are whole.
+    assert.ok(squash(fr.textOf(wrong)).replace('คุณเลือก', '').includes(squash(f.body).slice(0, 30)), `${id} a miss shows the section`);
     assert.ok(squash(fr.textOf(wrong)).includes('เฉลย'), `${id} a miss shows the key`);
   }
   assert.ok(folded > 2000, `checked ${folded}`);

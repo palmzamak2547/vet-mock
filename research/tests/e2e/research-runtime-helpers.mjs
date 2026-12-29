@@ -14,6 +14,15 @@ export async function seenEntrance(page, lang = 'th') {
 }
 
 /**
+ * Wait until the pane an in-app move leads to stands on the screen. A project's address moves on to its first pane by
+ * itself; an address opened while that is still going on is dropped by WebKit and Firefox.
+ */
+export async function arrived(page) {
+  await page.waitForURL(/\/app\/p\/[^/]+\/[a-z]+$/);
+  await page.locator('#rs-main h1').first().waitFor({ state: 'visible' });
+}
+
+/**
  * Record every request the page, its workers and the service worker make. `offOrigin()` lists the
  * ones that left the app's origin (data: and blob: URLs never leave the device).
  */

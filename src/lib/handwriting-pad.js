@@ -43,14 +43,15 @@ export function paperRatio(width, height, screen = 1, most = 12_000_000) {
 }
 
 /** Draws the piece of a line that its n-th point adds: a curve to the middle of the last two points, bent by the
- *  one between. Straight pieces left a corner at every sample, and a finger gives only 60 a second. */
-export function drawPiece(ctx, pts, n) {
+ *  one between. Straight pieces left a corner at every sample, and a finger gives only 60 a second. `least` keeps ink
+ *  from a large screen readable on small paper. */
+export function drawPiece(ctx, pts, n, least = 0) {
   const b = pts[n - 1];
   const a = pts[n - 2];
   if (!a) return;
   const from = n > 2 ? pts[n - 3] : null;
   ctx.beginPath();
-  ctx.lineWidth = (a[2] + b[2]) / 2;
+  ctx.lineWidth = Math.max(least, (a[2] + b[2]) / 2);
   if (from) ctx.moveTo((from[0] + a[0]) / 2, (from[1] + a[1]) / 2); else ctx.moveTo(a[0], a[1]);
   if (from) ctx.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
   else ctx.lineTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
@@ -58,11 +59,11 @@ export function drawPiece(ctx, pts, n) {
 }
 
 /** The end of a line, from the middle of its last two points to the last. A tap is a dot. */
-export function drawEnd(ctx, pts) {
+export function drawEnd(ctx, pts, least = 0) {
   const b = pts[pts.length - 1];
   const a = pts[pts.length - 2] || b;
   ctx.beginPath();
-  ctx.lineWidth = b[2];
+  ctx.lineWidth = Math.max(least, b[2]);
   ctx.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
   ctx.lineTo(b[0] + 0.1, b[1] + 0.1);
   ctx.stroke();

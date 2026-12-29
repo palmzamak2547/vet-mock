@@ -16,6 +16,10 @@ export default function ScoresView({ goHome }) {
         <p>ปี 4 เทอม 2/2568 (เทอมที่ผ่านมา) จากประกาศสัดส่วนคะแนนของคณะ</p>
       </div>
 
+      {/* The names of the parts stand once, over the columns their numbers are read down. */}
+      <ul className="vmx-share-parts vmx-share-key" aria-hidden="true">
+        {Object.entries(PARTS).map(([id, name]) => <li key={id} data-share={id}><span>{name}</span></li>)}
+      </ul>
       {/* One bar is the whole of a course's marks; what is not in the announcement stays empty. */}
       <ul className="vmx-rows vmx-shares">
         {scores.map((s) => {
@@ -34,8 +38,9 @@ export default function ScoresView({ goHome }) {
               <ul className="vmx-share-parts">
                 {shares.map((part) => (
                   <li key={part.id} data-share={part.id} className={part.pct > 0 ? undefined : 'is-unsaid'}>
-                    <span>{PARTS[part.id]}{part.how ? ` (${part.how})` : ''}</span>
+                    <span className="vmx-sr-only">{PARTS[part.id]}{part.how ? ` (${part.how})` : ''}</span>
                     {part.pct > 0 ? <b>{part.pct}%</b> : null}
+                    {part.how && <small aria-hidden="true">{part.how}</small>}
                   </li>
                 ))}
               </ul>

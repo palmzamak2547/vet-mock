@@ -412,7 +412,7 @@ export const INSTRUCTOR_DIRECTORY = [
     "nameEn": "Alongkot Boonsoongnern",
     "nameTh": "อลงกต บุญสูงเนิน",
     "aliases": [],
-    "position": "ผู้ช่วยศาสตราจารย​์",
+    "position": "ผู้ช่วยศาสตราจารย์",
     "department": "ภาควิชาเวชศาสตร์และทรัพยากรการผลิตสัตว์",
     "institution": "คณะสัตวแพทยศาสตร์ มหาวิทยาลัยเกษตรศาสตร์",
     "email": "fvetakb@ku.ac.th",
@@ -11051,8 +11051,10 @@ export const INSTRUCTOR_DIRECTORY = [
   {
     "slug": "nantapong-kamprasert",
     "nameEn": "Nantapong Kamprasert (Bank)",
-    "nameTh": "ณัฐพงศ์ คำประเสริฐ",
-    "aliases": [],
+    "nameTh": "นันทพงษ์ คำประเสริฐ",
+    "aliases": [
+      "ณัฐพงศ์ คำประเสริฐ"
+    ],
     "position": "อาจารย์",
     "department": "Livestock Genomics",
     "institution": "University of New England (UNE), Australia",
@@ -24819,7 +24821,7 @@ export const INSTRUCTOR_DIRECTORY = [
     "nameTh": "ศิริรัตน์ รัตนภุชพงศ์",
     "aliases": [],
     "position": "ผศ. สพ.ญ. ดร.",
-    "department": "ไม่สังกัดภาควิชา — academic-administration role only (confirmed by Palm 2026-05-30)",
+    "department": "ไม่สังกัดภาควิชา (งานบริหารวิชาการ)",
     "institution": "คณะสัตวแพทยศาสตร์ จุฬาลงกรณ์มหาวิทยาลัย",
     "email": "sirirat.ra@chula.ac.th",
     "status": "researcher",
@@ -30174,7 +30176,7 @@ export const INSTRUCTOR_DIRECTORY = [
       {
         "title": "Suppression of cardiomyocyte functions by β-CTX isolated from the Thai king cobra (Ophiophagus hannah) venom via an alternative method",
         "year": 2020,
-        "journal": "The Journal of venomous animals and toxins including tropical diseases",
+        "journal": "The Journal of venomous animals and toxins including tropical diseases",
         "authors": "Tuchakorn Lertwanakarn, Montamas Suntravat, Elda Eliza Sanchez, Worakan Boonhoh, Ross John Solaro, Beata Maria Wolska, Joel W. Martin, Pieter P. de Tombe, Kittipong Tachampa",
         "url": "https://doi.org/10.1590/1678-9199-jvatitd-2020-0005",
         "doi": "10.1590/1678-9199-jvatitd-2020-0005",

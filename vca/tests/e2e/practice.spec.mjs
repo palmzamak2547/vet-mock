@@ -21,6 +21,36 @@ test('1 picks an option and shows the verdict; Enter goes on', async ({ page }) 
   await expect(page.locator('.run-card .why')).toHaveCount(0);
 });
 
+test('the reasons stand as rows, and the option picked says so', async ({ page, isMobile }) => {
+  await start(page, 'd=swine&n=10');
+  // The first question of the set becomes one whose reasons name every other option.
+  await page.evaluate(() => {
+    const set = JSON.parse(localStorage.getItem('vca:session:v1'));
+    set.items[0] = { ...set.items[0], key: 'vca:693097', order: [0, 1, 2, 3, 4], answer: 1 };
+    localStorage.setItem('vca:session:v1', JSON.stringify(set));
+  });
+  await page.reload();
+  await expect(page.locator('.run-card [role="radio"]').first()).toContainText('Mycoplasma hyopneumoniae');
+  await page.keyboard.press('Digit1');
+  const rows = page.locator('.run-card .why-rows > div');
+  await expect(rows).toHaveCount(4);
+  await expect(rows.filter({ hasText: 'คุณเลือก' })).toHaveCount(1);
+  await expect(rows.first()).toContainText('คุณเลือก');
+  const read = await rows.evaluateAll((els) => els.map((row) => {
+    const [name, why] = ['dt', 'dd'].map((k) => row.querySelector(k).getBoundingClientRect());
+    const word = document.createRange(); word.selectNodeContents(row.querySelector('dt'));
+    return { beside: Math.abs(name.top - why.top) < 1 && why.left > name.right, over: why.top >= name.bottom - 1, left: Math.round(why.left), out: Math.round(word.getBoundingClientRect().right - name.right), share: why.width / row.getBoundingClientRect().width };
+  }));
+  expect(new Set(read.map((r) => r.left)).size, 'the reasons start on one line').toBe(1);
+  for (const r of read) {
+    // "pleuropneumoniae" beside its reason would leave the reason half a phone.
+    expect(isMobile ? r.over : r.beside, isMobile ? 'a name over its reason' : 'a name beside its reason').toBe(true);
+    expect(r.out, 'the longest word of a name is whole').toBeLessThanOrEqual(1);
+    expect(r.share, 'the reason has at least half of the row').toBeGreaterThan(0.5);
+  }
+  expect(await overflow(page)).toBe(0);
+});
+
 test('a ten-question swine set runs to its result', async ({ page, isMobile }) => {
   await start(page, 'd=swine&n=10');
   expect(await overflow(page)).toBe(0);

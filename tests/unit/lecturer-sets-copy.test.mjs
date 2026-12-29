@@ -73,10 +73,19 @@ function fakeBrowser(status) {
 
 const props = (extra = {}) => ({ subject: 'one-health', topics: [], onStart: () => {}, onOpenDoc: () => {}, selectedYear: 5, selectedPhase: '1-mid', ...extra });
 
+// The cards are closed until their lecturer is tapped in the row.
+async function openCards(inst) {
+  const pick = findAll(inst.tree, (n) => n.type === 'button' && n.props.className === 'vmx-lect-pick')[0];
+  assert.ok(pick, 'no row of lecturers');
+  pick.props.onClick();
+  await settle(inst);
+}
+
 async function downloadNote(status) {
   fakeBrowser(status);
   const inst = mount(LecturerSets, props());
   await settle(inst);
+  await openCards(inst);
   const btn = findAll(inst.tree, (n) => n.type === 'button' && n.props['aria-label'] === 'ดาวน์โหลดสไลด์ Role of Veterinarians in One Health')[0];
   assert.ok(btn, 'the deck download button did not render');
   await btn.props.onClick();
@@ -109,6 +118,7 @@ test("the block's reveal switch names the moment it means", async () => {
   fakeBrowser(200);
   const inst = mount(LecturerSets, props({ instantFeedback: false, setInstantFeedback: () => {} }));
   await settle(inst);
+  await openCards(inst);
   const group = findAll(inst.tree, (n) => n.props?.className === 'vmx-reveal-toggle')[0];
   assert.ok(group, 'the reveal switch did not render');
   const labels = findAll(group, (n) => n.type === 'button').map(textOf);

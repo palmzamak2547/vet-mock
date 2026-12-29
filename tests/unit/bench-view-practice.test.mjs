@@ -55,13 +55,28 @@ test('each contents group prints the minutes its sections add up to', async (t) 
     `บทเรียนหลัก (${minutesOf('core')} นาที)`,
     `ช่วงขยาย (${minutesOf('extended')} นาที)`,
   ]);
-  // The labels must be the sums of what the page lists, not a second copy.
-  const listed = byClass(container, 'vmx-lesson__sectionmin').map(textOf);
-  assert.equal(listed.length, MODULE5.sections.length);
-  const listedCore = MODULE5.sections
-    .map((s, i) => (s.group === 'core' ? Number.parseInt(listed[i], 10) : 0))
-    .reduce((a, b) => a + b, 0);
-  assert.equal(listedCore, minutesOf('core'));
+  // The labels must be the sums of what the parts say, not a second copy.
+  let core = 0;
+  for (const [i, s] of MODULE5.sections.entries()) {
+    await click(mod, byClass(container, 'vmx-lesson__tocitem')[i]);
+    const said = byClass(container, 'vmx-lesson__sectionmin').map(textOf);
+    assert.equal(said.length, 1, 'one part at a time');
+    if (s.group === 'core') core += Number.parseInt(said[0], 10);
+  }
+  assert.equal(core, minutesOf('core'));
+});
+
+test('a part opened again still shows what was answered in it', async (t) => {
+  const { container } = await mountBench(t);
+  const [one, two] = MODULE5.sections;
+  await pick(firstCheckNode(container), wrongIndex(firstCheck));
+  const open = (i) => click(mod, byClass(container, 'vmx-lesson__tocitem')[i]);
+  await open(1);
+  assert.equal(textOf(byClass(container, 'vmx-lesson__sectiontitle')[0]), two.title);
+  assert.doesNotMatch(textOf(firstCheckNode(container)), /ยังไม่ใช่/);
+  await open(0);
+  assert.equal(textOf(byClass(container, 'vmx-lesson__sectiontitle')[0]), one.title);
+  assert.match(textOf(firstCheckNode(container)), /ยังไม่ใช่/);
 });
 
 const firstCheck = MODULE5.sections[0].checks[0];

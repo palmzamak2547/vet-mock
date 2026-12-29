@@ -146,7 +146,7 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
           ) : mode === 'exam' ? (
             'โหมดสอบ จับเวลาเหมือนสอบจริง ตั้งจำนวนข้อและเวลาได้ในขั้นถัดไป'
           ) : (
-            'ฝึกแบบเลือกจำนวน — สุ่มข้อสอบตามจำนวนที่เลือก'
+            'สุ่มข้อสอบตามจำนวนที่เลือก'
           )}
         </p>
       </div>
@@ -189,7 +189,7 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
               <span style={{ fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>{group.items.length} วิชา</span>
             </div>
           )}
-          <div className="vmx-subject-grid">
+          <div className={group.key === 'any' && subjectGroups.length > 1 ? 'vmx-subject-grid is-lead' : 'vmx-subject-grid'}>
             {group.items.map((s) => {
           // Count only Qs in non-hidden topics — matches what user
           // actually sees in TopicSelectView (avoids "127 promised, 70
@@ -271,7 +271,7 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
             >
               <SubjectCover subjectId={s.id} />
               <div className="title">{s.name}</div>
-              <div className="sub">{s.name_en}</div>
+              {s.name_en && s.name_en.toLowerCase() !== s.name.toLowerCase() && <div className={/[ก-๙]/.test(s.name) ? 'sub is-twin' : 'sub'}>{s.name_en}</div>}
               <div className="count" style={{ color: card.kind === 'empty' ? 'var(--clr-rose-text)' : (shelfDocs > 0 ? 'var(--clr-sage-text)' : 'var(--clr-ink-soft)') }}>
                 {card.text}
               </div>
@@ -283,7 +283,7 @@ export default function SubjectSelectView({ setSubject, setTopic, setView, setPr
                 return (<>
                   <span className="vmx-sr-only">{`ทำไปแล้ว ${cov.covered}/${cov.total} ข้อที่พร้อมฝึกในวิชานี้`}</span>
                   <div className="vmx-subject-progress-bar" aria-hidden="true">
-                    <div className="vmx-subject-progress-fill" style={{ '--p': Math.min(100, cov.pct) / 100, background: s.color }} />
+                    <div className="vmx-subject-progress-fill" style={{ '--p': Math.min(100, cov.pct) / 100 }} />
                   </div>
                 </>);
               })()}

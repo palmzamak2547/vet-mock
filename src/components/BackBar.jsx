@@ -18,8 +18,8 @@ import { Way } from './NavIcon.jsx';
 
 // `children` stand at the end of the row (the language of the answers in review).
 // `named`: the page has no heading of its own, so the bar shows the subtitle from the start and the row is the page's.
-export default function BackBar({ onBack, label = 'กลับ', subtitle, mochi = true, named = false, children = null }) {
-  const lifted = useBackInBar(label, onBack, subtitle, named);
+export default function BackBar({ onBack, label = 'กลับ', subtitle, about = subtitle, mochi = true, named = false, children = null }) {
+  const lifted = useBackInBar(label, onBack, about, named);
   if (!onBack || (lifted && named)) return null;
   if (lifted && !subtitle) return mochi ? <Mochi slot="wayfinding" className="vmx-back-mochi is-aside" /> : null;
   return (

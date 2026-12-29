@@ -105,7 +105,7 @@ test('a chosen chip cut by the edge of a phone row comes to the middle; a visibl
 });
 
 test('chips are full touch targets, the chosen ring does not shift the row, the hop respects reduced motion', () => {
-  const chip = css.match(/\.vmx-buddy-chip \{[^}]*\}/)[0];
+  const chip = css.match(/^\.vmx-buddy-chip \{[^}]*\}/m)[0];
   assert.match(chip, /min-height: var\(--touch-min\)/, '44 px through the token');
   const pressed = css.match(/\.vmx-buddy-chip\[aria-pressed="true"\] \{[^}]*\}/)[0];
   assert.doesNotMatch(pressed, /font-weight|border-width|padding/, 'the chosen state changes no size');

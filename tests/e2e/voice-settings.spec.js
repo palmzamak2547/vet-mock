@@ -21,7 +21,9 @@ const TOPIC_HAS_TEXT = 'โรคติดเชื้อในนก';
 async function stubSpeech(page, opts = {}) {
   await page.addInitScript(({ lateMs = 0, mute = '', only = ['Kanya', 'Narisa', 'Samantha'] }) => {
     window.__said = [];
-    const born = Date.now();
+    // One switch for the list and its event: a timer may fire a millisecond before Date.now() has passed it
+    // (Firefox, 28 of 400), and a list read by the clock was then still empty, with no second event to come.
+    let here = !lateMs;
     const listeners = new Set();
     const all = [
       { name: 'Kanya', lang: 'th-TH', voiceURI: 'Kanya', localService: true, default: true },
@@ -30,8 +32,8 @@ async function stubSpeech(page, opts = {}) {
     ];
     all.push({ name: 'Microsoft Pattara - Thai (Thailand)', lang: 'th-TH', voiceURI: 'Pattara', localService: true, default: false });
     const mine = all.filter((v) => only.some((n) => v.name.startsWith(n)));
-    const voices = () => (Date.now() - born < lateMs ? [] : mine);
-    if (lateMs) setTimeout(() => { for (const f of listeners) f(); }, lateMs);
+    const voices = () => (here ? mine : []);
+    if (lateMs) setTimeout(() => { here = true; for (const f of listeners) f(); }, lateMs);
     let current = null;
     const synth = {
       speak(u) {

@@ -29,6 +29,23 @@
   font-display: swap;
   unicode-range: U+0E00-0E7F, U+200C-200D, U+25CC;
 }
+/* The signs those files lack: ≥, CO₂, μ, ✓, ↔ (../scripts/sign-font.py), from the main site's folder. */
+@font-face {
+  font-family: 'Signs';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../../public/fonts/sarabun-signs-400.woff2') format('woff2');
+  unicode-range: U+0394, U+03A9, U+03BC, U+03C0, U+2070, U+2074-207B, U+207D-208B, U+208D-208E, U+2122, U+2153-2154, U+215B-215E, U+2194-2195, U+2197-2198, U+21C4, U+21CC, U+21D2, U+2202, U+2205-2206, U+2211-2212, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25A0, U+25B2-25B3, U+25B6-25B7, U+25BC-25BD, U+25C0-25C1, U+25C6, U+25CA-25CB, U+25CF-25D0, U+2605-2606, U+2640, U+2642, U+2713-2715, U+2717-2718;
+}
+@font-face {
+  font-family: 'Signs';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../../../public/fonts/sarabun-signs-600.woff2') format('woff2');
+  unicode-range: U+0394, U+03A9, U+03BC, U+03C0, U+2070, U+2074-207B, U+207D-208B, U+208D-208E, U+2122, U+2153-2154, U+215B-215E, U+2194-2195, U+2197-2198, U+21C4, U+21CC, U+21D2, U+2202, U+2205-2206, U+2211-2212, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25A0, U+25B2-25B3, U+25B6-25B7, U+25BC-25BD, U+25C0-25C1, U+25C6, U+25CA-25CB, U+25CF-25D0, U+2605-2606, U+2640, U+2642, U+2713-2715, U+2717-2718;
+}
 @font-face {
   font-family: 'Geist Mono';
   src: url('/fonts/geist-mono-latin-var.woff2') format('woff2');
@@ -37,7 +54,7 @@
 }
 
 :root {
-  --font-ui: 'Anuphan', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-ui: 'Anuphan', 'Inter', 'Signs', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Noto Serif Thai', 'Anuphan', Georgia, serif;
   --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
@@ -142,6 +159,8 @@ body {
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
 }
+/* Under a finger: what is pressed dims while it is pressed. Every :hover rule is for a mouse only (hover-gate-plugin.mjs). */
+@media (hover: none) { :where(a, button, summary, [role="button"]):active:where(:not(:disabled, [aria-disabled="true"])) { opacity: .72; } }
 
 @media (min-width: 768px) {
   :root { --t-l: 1.25rem; --t-xl: 1.5625rem; }
@@ -187,5 +206,6 @@ img, svg, canvas { display: block; }
 
 @media print {
   .ocean, .ocean-still, .no-print { display: none !important; }
-  body { background: #fff; color: #000; }
+  *, *::before, *::after { transition-property: none !important; }
+  html, body { background: #fff !important; color: #000; }
 }

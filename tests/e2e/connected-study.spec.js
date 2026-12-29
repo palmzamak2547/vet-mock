@@ -416,8 +416,8 @@ test.describe('connected study experience', () => {
     const subjectVideos = page.locator('.vmx-mode-card').filter({ hasText: /คลิปย้อนหลัง/ }).first();
     await expect(subjectVideos).toBeEnabled();
     await subjectVideos.click();
-    await expect(page.locator('.vmx-chip.active')).toContainText('COM V');
-    await expect(page.locator('.vmx-chip').first()).not.toHaveClass(/active/);
+    await expect(page.getByRole('heading', { level: 2, name: 'COM V', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'ดูทุกวิชา', exact: true })).toBeVisible();
 
     await page.locator('.vmx-back-chip').first().click();
     // Home's global clips entry: the menu's tile on desktop, the shortcuts'
@@ -425,7 +425,8 @@ test.describe('connected study experience', () => {
     const globalVideos = page.locator('.vmx-quick-tile').filter({ hasText: /เพลย์ลิสต์ YouTube|YouTube playlist/ }).filter({ visible: true }).first();
     await expect(globalVideos).toBeVisible();
     await globalVideos.click();
-    await expect(page.locator('.vmx-chip').first()).toHaveClass(/active/);
+    await expect(page.locator('.vmx-video-card.is-course').first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'ดูทุกวิชา', exact: true })).toHaveCount(0);
   });
 
   test('Practical Imaging stays local while Pro remains a separate handoff', async ({ page }) => {

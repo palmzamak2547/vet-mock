@@ -133,7 +133,7 @@ const stamp = (t) => {
  * it, each with its minute. The heading carries the chapter's start, so a
  * citation opens the clip there.
  */
-function cardDocs(videoId, card, [title = videoId, subject = ''] = []) {
+function cardDocs(videoId, card, [title = videoId, subject = '', date = ''] = []) {
   const docs = [];
   const chapters = card?.chapters || [];
   chapters.forEach((c, i) => {
@@ -143,7 +143,7 @@ function cardDocs(videoId, card, [title = videoId, subject = ''] = []) {
     const numbers = (card.index || []).filter((x) => x.number && inside(x));
     const text = [c.line, ...points.map((p) => `- [${stamp(p.t)}] ${p.text}`), ...numbers.map((n) => `- [${stamp(n.t)}] ${n.number}`)].filter(Boolean).join('\n');
     if (text.length < 40) return;
-    docs.push({ kind: 'video', videoId, group: `v:${videoId}`, subject, title, heading: `${c.title} [${stamp(c.t)}]`, instructor: '', text });
+    docs.push({ kind: 'video', videoId, group: `v:${videoId}`, subject, title, heading: `${c.title} [${stamp(c.t)}]`, instructor: '', date, text });
   });
   return docs;
 }
@@ -161,6 +161,7 @@ async function videoDocs() {
         title: e.title || videoId,
         heading: s.heading,
         instructor: e.instructor || '',
+        date: e.date || '',
         text: s.text,
       });
     }

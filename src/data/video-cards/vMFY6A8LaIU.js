@@ -354,7 +354,7 @@ export default {
   },
   {
    "t": 6720,
-   "title": "“Accurate sampling is the first pre-requisite for fair and just quality control system.”",
+   "title": "",
    "line": "ตัวอย่างน้ำนมต้องเก็บด้วย aseptic technique เก็บที่อุณหภูมิต่ำกว่า 10 °C และห้ามแช่แข็งเพราะจุลชีพจะตายทำให้ผลทดสอบคลาดเคลื่อน",
    "slides": [
     {
@@ -977,30 +977,6 @@ export default {
    "t": 2040
   },
   {
-   "number": "1 ml.",
-   "t": 5820,
-   "slide": {
-    "doc": "determination-of-milk-quality-ba986c",
-    "page": 8
-   }
-  },
-  {
-   "number": "9 ml.",
-   "t": 5820,
-   "slide": {
-    "doc": "determination-of-milk-quality-ba986c",
-    "page": 8
-   }
-  },
-  {
-   "number": "5 ml",
-   "t": 5820,
-   "slide": {
-    "doc": "determination-of-milk-quality-ba986c",
-    "page": 8
-   }
-  },
-  {
    "number": "1 ml diluted sample",
    "t": 6540,
    "slide": {
@@ -1026,38 +1002,6 @@ export default {
   },
   {
    "number": "40% formamide",
-   "t": 7260,
-   "slide": {
-    "doc": "determination-of-milk-quality-ba986c",
-    "page": 24
-   }
-  },
-  {
-   "number": "0.1 %",
-   "t": 7260,
-   "slide": {
-    "doc": "determination-of-milk-quality-ba986c",
-    "page": 24
-   }
-  },
-  {
-   "number": "1.0 %",
-   "t": 7260,
-   "slide": {
-    "doc": "determination-of-milk-quality-ba986c",
-    "page": 24
-   }
-  },
-  {
-   "number": "0.05 %",
-   "t": 7260,
-   "slide": {
-    "doc": "determination-of-milk-quality-ba986c",
-    "page": 24
-   }
-  },
-  {
-   "number": "6 to 2 4  h.",
    "t": 7260,
    "slide": {
     "doc": "determination-of-milk-quality-ba986c",
@@ -1121,7 +1065,7 @@ export default {
    }
   },
   {
-   "number": "◼Milk contains 0.16-0.18% w/v lactic acid.",
+   "number": "Milk contains 0.16-0.18% w/v lactic acid.",
    "t": 8520,
    "slide": {
     "doc": "determination-of-milk-quality-ba986c",
@@ -1186,22 +1130,6 @@ export default {
   },
   {
    "number": "Original no of bacteria  = Number of bacteria in 1 ml x Dilution factor",
-   "t": 9480,
-   "slide": {
-    "doc": "determination-of-milk-quality-ba986c",
-    "page": 48
-   }
-  },
-  {
-   "number": "=   64 × 10⁴ CFU/ml",
-   "t": 9480,
-   "slide": {
-    "doc": "determination-of-milk-quality-ba986c",
-    "page": 48
-   }
-  },
-  {
-   "number": "=   6.4 × 10⁵ CFU/ml",
    "t": 9480,
    "slide": {
     "doc": "determination-of-milk-quality-ba986c",

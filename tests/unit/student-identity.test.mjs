@@ -276,7 +276,7 @@ test('every surface says whether the board choice hides the student there, comme
   assert.ok(SURFACES.find((s) => s.id === 'leaderboard').followsChoice);
   assert.ok(SURFACES.find((s) => s.id === 'online').followsChoice, 'presence honours it (useStudyBuddies)');
   assert.match(read('src/hooks/useStudyBuddies.js'), /show_on_leaderboard/);
-  assert.doesNotMatch(read('src/lib/api.js').slice(read('src/lib/api.js').indexOf('export async function listQComments')), /^\s*\.eq\('show_on_leaderboard/m);
+  assert.doesNotMatch(read('src/lib/question-comments.js'), /^\s*\.eq\('show_on_leaderboard/m);
 });
 
 test('the board line: hidden, ranked or absent', () => {

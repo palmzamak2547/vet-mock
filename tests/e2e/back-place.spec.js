@@ -36,7 +36,7 @@ async function settled(page) {
   await expect.poll(async () => {
     const [now, loading] = await page.evaluate(() => [
       `${document.documentElement.scrollHeight} ${window.scrollY}`,
-      document.querySelectorAll('.vmx-video-thumb-loading').length,
+      document.querySelectorAll('.vmx-video-thumb[data-cover="coming"]').length,
     ]);
     const same = now === last && loading === 0; last = now;
     return same;
@@ -72,10 +72,11 @@ const PAGES = [
   { path: '/app/videos', open: (m) => m.getByRole('button', { name: /วิชาปีอื่น/ }), share: 0.3 },
   { path: '/app/faculty' },
   { path: '/app/reading' },
+  { path: '/app/bench', step: (m) => m.locator('.vmx-lesson__go.is-next') },
   { path: '/app', open: (m) => m.getByText('เป้าหมายและภารกิจวันนี้', { exact: true }), done: homeDone },
 ];
 
-for (const { path, open, done, share = 0.6 } of PAGES) {
+for (const { path, open, step, done, share = 0.6 } of PAGES) {
   test(`Back to ${path}: the same place, what was open still open`, async ({ page }) => {
     await page.goto(path);
     if (open) {
@@ -83,6 +84,7 @@ for (const { path, open, done, share = 0.6 } of PAGES) {
       const folded = await fold.evaluate((el) => (el.closest('details') ? !el.closest('details').open : el.getAttribute('aria-expanded') === 'false'));
       if (folded) await fold.click();
     }
+    if (step) await step(main(page)).click();
     if (done) await done(page);
     const was = await scrollTo(page, share);
     await leave(page);
@@ -160,7 +162,8 @@ test("Back to a subject's page after an article of another subject: still that s
   await openSubject(page);
   await page.keyboard.press('Control+k');
   await page.getByRole('dialog').getByRole('combobox').fill('newcastle disease');
-  await page.getByRole('option').filter({ hasText: 'VetWiki' }).first().click();
+  // The article, not the page "VetWiki" that the list offers while the box is still empty: a tap on that one is dropped.
+  await page.getByRole('option').filter({ hasText: 'VetWiki' }).filter({ hasText: /newcastle/i }).first().click();
   await expect(page).toHaveURL(/\/wiki\/avian-medicine\//);
   await expect(main(page).getByRole('heading', { level: 1 })).toBeVisible();
   await page.goBack();
@@ -217,4 +220,30 @@ test('a reload keeps the notes on their topic, and the profile', async ({ page }
   await page.reload();
   await expect(heading).toHaveText(name);
   expect(await page.evaluate(() => window.history.state.vmxView)).toBe('profile');
+});
+
+// The browser holds on to what is on the screen when the words above it change their height. On the way back that is the
+// page as it stands before its font has come, and the place was then a line off, and taken for the student's own.
+test.describe('the font comes after the page', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('Back from another document puts the page where it was left', async ({ page }) => {
+    await page.goto('/app/tissues', { waitUntil: 'domcontentloaded' });
+    await expect(main(page)).toBeFocused();
+    await page.evaluate(() => Promise.all([document.fonts.load('600 14px Sarabun', 'Aก'), document.fonts.ready]));
+    await expect.poll(() => page.evaluate(() => { window.scrollTo(0, 900); return Math.round(window.scrollY); })).toBe(900);
+    const left = await reading(page);
+    await page.waitForTimeout(400); // the place is kept 150 ms after the last scroll
+    await page.goto('/app/schedule', { waitUntil: 'domcontentloaded' });
+    await expect(main(page)).toBeFocused();
+    let come;
+    const wait = new Promise((done) => { come = done; });
+    await page.route('**/*.woff2', async (route) => { await wait; await route.continue(); });
+    await page.goBack({ waitUntil: 'commit' });
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY)), 'gone back to').toBeGreaterThan(800);
+    come();
+    await page.evaluate(() => Promise.all([document.fonts.load('600 14px Sarabun', 'Aก'), document.fonts.ready]));
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(900);
+    expect(await reading(page)).toEqual(left);
+  });
 });

@@ -56,7 +56,7 @@ export const QB_VET_PHARM2 = [
       { left: 'Robenacoxib', right: 'COX-2 selective — ปลอดภัย GI มากกว่า' },
     ],
     distractors: ['Ototoxic — ห้ามในแมว', 'ยับยั้ง COX-1 อย่างเดียว'],
-    explain: 'Meloxicam แมว single dose (US label), carprofen hepatotoxicity, robenacoxib COX-2 selective — ขยับ timed +15s/คู่.',
+    explain: 'Meloxicam แมว single dose (US label), carprofen hepatotoxicity, robenacoxib COX-2 selective.',
     verified: 'Papichaya V. Clinical Pharm 2026',
     tags: ['matching', 'partial-credit'],
   },

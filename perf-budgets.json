@@ -7,6 +7,7 @@
     "modules": [
       "src/lib/origin-move.js",
       "src/lib/native-app.js",
+      "src/components/ThemePanel.jsx",
       "src/components/MotionSettings.jsx"
     ]
   },
@@ -108,8 +109,8 @@
         ],
         "after": "firstLoad",
         "js": {
-          "measured": 36456,
-          "budget": 37600
+          "measured": 26165,
+          "budget": 27000
         },
         "css": {
           "measured": 0,
@@ -150,6 +151,21 @@
         "css": {
           "measured": 12076,
           "budget": 12500
+        }
+      },
+      "search": {
+        "label": "Search box, opened after the first load: what it waits for before its first row",
+        "entries": [
+          "CommandPalette"
+        ],
+        "after": "firstLoad",
+        "js": {
+          "measured": 78579,
+          "budget": 81000
+        },
+        "css": {
+          "measured": 1451,
+          "budget": 1500
         }
       }
     }

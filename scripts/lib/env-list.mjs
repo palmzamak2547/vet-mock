@@ -14,6 +14,7 @@
 /** Set by the platform or the tools, never by us: documented, not in .env.example. */
 export const PLATFORM = [
   ['CI', 'set by GitHub Actions; Playwright and a few scripts switch to CI mode'],
+  ['DISPLAY', 'set by a Linux desktop; where it is missing npm run check draws Firefox\'s WebGL on a screen of its own (xvfb-run)'],
   ['GITHUB_ACTIONS', 'set by GitHub Actions; the SQL harnesses refuse native Postgres without it'],
   ['GITHUB_REPOSITORY', 'set by GitHub Actions as owner/name; the CI scripts that ask the GitHub API name the repository with it'],
   ['GH_TOKEN', 'the workflow run\'s own token, for gh; scripts/screens-post.mjs pushes the pictures with it'],
@@ -160,6 +161,9 @@ export const ENV = [
   { name: 'PG_MODULE', group: 'Tests', need: 'optional', does: 'Path of the pg module the VCA community harness loads.' },
   { name: 'PGHOST', group: 'Tests', need: 'optional', does: 'Postgres socket folder for the VCA community harness.' },
   { name: 'PGUSER', group: 'Tests', need: 'optional', does: 'Postgres user for the VCA community harness; default postgres.' },
+  { name: 'VMX_CHECK_PLAN', group: 'Tests', need: 'optional', does: 'Set by npm run check: the file that lists the specs of each engine.' },
+  { name: 'VMX_CHECK_REPORT', group: 'Tests', need: 'optional', does: 'Set by npm run check: where its Playwright reporter writes what each test did.' },
+  { name: 'VMX_NO_FONT', group: 'Tests', need: 'optional', does: 'Set by npm run check -- --no-font: the e2e suite without the web fonts, so words are as wide as on another machine.' },
   { name: 'VMX_GATE_LOCK', group: 'Tests', need: 'optional', does: 'Moves the local gate\'s e2e lock file.' },
   { name: 'VMX_GATE', group: 'Tests', need: 'optional', does: 'full makes the pre-push hook run the unit suite too (and, for a changed spec file, the build, budgets, contrast and those specs); by default the hook runs the data lints only (VMX_GATE=full git push).' },
   { name: 'VMX_SKIP_GATE', group: 'Tests', need: 'optional', does: '1 skips the pre-push gate for one push (VMX_SKIP_GATE=1 git push); the skip is printed and logged in the git dir.' },
@@ -170,6 +174,7 @@ export const ENV = [
   { name: 'VCA_BUILD_QUIET', group: 'Tests', need: 'optional', does: '1 is --quiet for vca/scripts/build-bank.mjs.' },
   { name: 'VCA_E2E_PORT', group: 'Tests', need: 'optional', does: 'Port of the VCA e2e server.' },
   { name: 'RESEARCH_BASE_URL', group: 'Tests', need: 'optional', does: 'Runs the Research e2e against another origin.' },
+  { name: 'AI_E2E_PORT', group: 'Tests', need: 'optional', does: 'Port of the VetMock AI e2e server.' },
   { name: 'RESEARCH_E2E_PORT', group: 'Tests', need: 'optional', does: 'Port of the Research e2e server.' },
   { name: 'RS_SHOTS', group: 'Tests', need: 'optional', does: '1 saves full-page pictures of Research\'s key screens.' },
   { name: 'RSCRIPT', group: 'Tests', need: 'optional', does: 'Rscript binary for the native R parity run; default Rscript.' },

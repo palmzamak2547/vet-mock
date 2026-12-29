@@ -59,6 +59,8 @@ Public on purpose (checked by the pre-request allow-list or untouched):
   document for a day and only a member's answer carries one);
 - `rpc/ai_guest_pass_use` (is this trial link's code good; see "Trial links"
   below. It tells nothing about any account and opens no row);
+- `/pictures/<w>/<place>.jpg` (`api/picture.js`), the JPEG of a figure that is already served openly under `/figures`; the bridge
+  gives a signed-out reader of Athene the address of openly licensed ones only;
 - the landing page, OG images, robots and sitemap, the blog, wiki link previews
   (head tags plus the noscript article for crawlers), the atlas catalogue page;
 - `/api/send-feedback`, so a student who cannot get in can still say so.

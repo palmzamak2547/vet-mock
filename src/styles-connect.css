@@ -3,8 +3,6 @@
    would make Drive's and Calendar's colours muddy. */
 .vmx-conn { max-width: 880px; margin: 0 auto; padding-bottom: max(32px, env(safe-area-inset-bottom)); }
 .vmx-conn-top { margin-bottom: 12px; }
-.vmx-conn h1 { margin: 0; font-family: var(--vmx-display); font-size: 28px; font-weight: 600; color: var(--clr-ink); }
-.vmx-conn-lead { margin: 6px 0 24px; color: var(--clr-ink-soft); font-size: 15px; }
 .vmx-conn-section { margin-bottom: 28px; }
 .vmx-conn-section > h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--clr-ink-soft); }
 .vmx-conn-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
@@ -53,7 +51,7 @@ button.vmx-conn-target { width: 100%; font-family: inherit; text-align: left; cu
 .vmx-conn-sets .vmx-btn { min-height: 44px; }
 .vmx-conn-set-label { display: flex; align-items: baseline; gap: 8px; font-weight: 600; color: var(--clr-ink); }
 .vmx-conn-set-label b { font-weight: 500; font-size: 14px; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
-.vmx-conn-set-empty { flex: 1 1 0; font-size: 14px; line-height: 1.5; text-align: end; color: var(--clr-ink-soft); }
+.vmx-conn-set-empty { flex: 0 1 auto; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
 .vmx-conn-note { margin: 4px 0 0; font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
 @media (prefers-reduced-motion: reduce) { .vmx-conn-target { transition: none; } }
 /* A glyph on the fixed white tile, so its ink is fixed too. */
@@ -70,7 +68,9 @@ button.vmx-conn-target { width: 100%; font-family: inherit; text-align: left; cu
 .vmx-reminder-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .vmx-reminder-row-actions .vmx-btn { min-height: 44px; }
 .vmx-reminder-picker { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.vmx-reminder-times { display: flex; flex-wrap: wrap; gap: 8px; }
+.vmx-reminder-times { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; max-width: 560px; }
+.vmx-reminder-times > .vmx-chip { justify-content: center; padding-inline: 4px; white-space: nowrap; }
+@media (max-width: 440px) { .vmx-reminder-times { gap: 6px; } .vmx-reminder-times > .vmx-chip { padding-inline: 0; } .vmx-reminder-unit { position: absolute; clip-path: inset(50%); } }
 .vmx-reminder-targets { display: flex; flex-wrap: wrap; gap: 8px; }
 .vmx-reminder-target { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface-2); color: var(--clr-ink); font-size: 14px; text-decoration: none; }
 .vmx-reminder-target:hover { border-color: var(--clr-ink); }

@@ -279,7 +279,7 @@ export default {
    }
   },
   {
-   "number": "Human: Dry cough, tachypnea, hypoxia, and severe respiratory distress (6 - 48 h) ",
+   "number": "Human: Dry cough, tachypnea, hypoxia, and severe respiratory distress (6 - 48 h)",
    "t": 1320,
    "slide": {
     "doc": "one-health-approach-to-address-environmental-health-risks-ii-28-oct-26-wt-c028b3",

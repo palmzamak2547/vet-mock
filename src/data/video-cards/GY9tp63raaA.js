@@ -516,14 +516,6 @@ export default {
    }
   },
   {
-   "number": "15 months",
-   "t": 2340,
-   "slide": {
-    "doc": "canine-viral-enteritis-9ecf3b",
-    "page": 21
-   }
-  },
-  {
    "number": "Incubation period is approximately 1-4 days",
    "t": 2640,
    "slide": {

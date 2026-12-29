@@ -38,6 +38,12 @@ export const IMAGE_EXT = new Set(['.webp', '.png', '.jpg', '.jpeg', '.gif', '.av
 // bytes: `node scripts/media-to-webp.mjs <file> --write` brings it back.
 export const QUESTION_IMAGE_MAX_BYTES = 200 * 1024;
 
+// Under this many pixels across a question's picture is soft on a phone and falls to blocks when brought nearer. The
+// ones still so small are photographs that came small; their number only falls, by a larger original or, for a drawing,
+// by drawing it (scripts/lib/question-drawings.mjs).
+export const QUESTION_IMAGE_SHARP = 700;
+export const SMALL_QUESTION_IMAGES = 64;
+
 // Byte-identical files of one kind that must stay two files. Each entry names
 // its paths and says why. Empty on 11 Nov 2026: every repeat found was either
 // a deck's template or one picture stored under several names, and all of
@@ -50,9 +56,10 @@ const GOVERNED_ROOTS = ['figures', 'images'];
 // holds them to the same rules: none missing, none left over, none too heavy, no name that names the answer.
 // The pictures of the naming drill are named by src/data/name-plates.generated.js, held the same way by
 // tests/unit/name-part.test.mjs. The small pictures of the tissue library are made by scripts/tissue-thumbs.mjs
-// and held by tests/unit/tissues.test.mjs. None of these folders is a deck: `extract-slide-figures.mjs --clean`
+// and held by tests/unit/tissues.test.mjs, and so are those of its shelves from outside, named by src/data/lesions.js, src/data/microbes.js and src/data/specimens.js.
+// None of these folders is a deck: `extract-slide-figures.mjs --clean`
 // removes what no note section lists, and would take the films with it.
-export const HELD_ELSEWHERE = ['figures/film', 'figures/plates', 'figures/tissues'];
+export const HELD_ELSEWHERE = ['figures/film', 'figures/lesions', 'figures/microbes', 'figures/plates', 'figures/specimens', 'figures/tissues'];
 
 /** The kind a file's folder gives it, before anything says what shows it. */
 export function kindByFolder(sitePath) {
@@ -328,7 +335,14 @@ const kb = (n) => `${Math.round(n / 1024)} KB`;
  * @param {{ paths: string[], reason: string }[]} [input.allowedSame]
  * @param {number} [input.maxQuestionBytes]
  */
-export function lintMedia({ entries, questions = [], allowedSame = SAME_BYTES_ALLOWED, maxQuestionBytes = QUESTION_IMAGE_MAX_BYTES }) {
+/** Pictures taken off the site because they carry another owner's mark, by the start of their SHA-256: they do not come back under a new name. */
+export const TAKEN_DOWN = {
+  f9d6c1843d598559: 'a stock agency\'s preview with its watermark',
+  '2b0586ec2398565f': 'a photograph marked "© 1998 MCP"',
+  f5d5c720175f627a: 'a photograph with a university\'s mark',
+};
+
+export function lintMedia({ entries, questions = [], takenDown = TAKEN_DOWN, allowedSame = SAME_BYTES_ALLOWED, maxQuestionBytes = QUESTION_IMAGE_MAX_BYTES, mostSmall = null }) {
   const errors = [];
   const users = (e) => e.usedBy.slice(0, 3).join(', ') + (e.usedBy.length > 3 ? ` and ${e.usedBy.length - 3} more` : '');
 
@@ -336,6 +350,8 @@ export function lintMedia({ entries, questions = [], allowedSame = SAME_BYTES_AL
     if (!e.exists) { errors.push(`missing: ${e.path} is shown by ${users(e)} and is not under public/`); continue; }
     if (!e.isImage) { errors.push(`not an image: ${e.path} sits in a folder of pictures`); continue; }
     if (e.unreadable) { errors.push(`unreadable: ${e.path} (${e.unreadable})`); continue; }
+    const mark = takenDown[String(e.sha256).slice(0, HASH_CHARS)];
+    if (mark) { errors.push(`taken down: ${e.path} is ${mark}; find a picture that may be used, with its credit (docs/MEDIA.md)`); continue; }
     if (!e.usedBy.length) { errors.push(`unreferenced: ${e.path} is in a folder of ${e.folderKind ? `${e.folderKind} figures` : 'pictures'} and nothing shows it; show it or delete it`); continue; }
     if (e.kind === 'mixed') errors.push(`two kinds: ${e.path} is shown by a question and by a note section; give each its own file in its own folder`);
     else if (e.kind !== 'page' && e.folderKind !== e.kind) {
@@ -348,6 +364,11 @@ export function lintMedia({ entries, questions = [], allowedSame = SAME_BYTES_AL
       errors.push(`not a figure: ${e.path} is ${e.shapeSays}, a shape a slide draws; node scripts/extract-slide-figures.mjs --clean --write removes it, and a real figure that measures so goes in KEEP_FLAT (scripts/lib/slide-figure-placements.mjs)`);
     }
   }
+
+  const small = entries.filter((e) => e.kind === 'question' && e.width < QUESTION_IMAGE_SHARP && !e.path.endsWith('.svg'));
+  if (mostSmall !== null && small.length > mostSmall) {
+    errors.push(`too small: ${small.length} question images are under ${QUESTION_IMAGE_SHARP} px wide, ${mostSmall} may be; a new one needs a larger original, or is a drawing for scripts/lib/question-drawings.mjs: ${small.map((e) => `${e.path} (${e.width})`).join(', ')}`);
+  } else if (mostSmall !== null && small.length < mostSmall) errors.push(`fewer small question images than allowed: set SMALL_QUESTION_IMAGES in scripts/lib/media.mjs to ${small.length}, so the number only falls`);
 
   // Byte-identical files within one kind.
   const allowed = allowedSame.map((a) => new Set(a.paths));

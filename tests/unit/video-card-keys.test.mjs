@@ -43,7 +43,7 @@ test('keys are unique across the whole shelf, repeats included', () => {
 });
 
 test('the shelf keys cards by clip and the preview hook resets on a new playlist', () => {
-  const grid = cut('{filteredKeys.map(({ v, key }) => (', '/>');
+  const grid = cut('{videoCardKeys(list).map(({ v, key }) => (', '/>');
   assert.match(grid, /key=\{key\}/);
   assert.doesNotMatch(SRC, /<VideoCard\s+key=\{idx\}/);
   const hook = cut('function usePlaylistPreview(', '\n}\n');

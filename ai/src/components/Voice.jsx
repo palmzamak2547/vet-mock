@@ -5,6 +5,7 @@ import { cleanSpoken, hasWords, revealed, nextRate, keyTerms, toChatMessages, ch
 import { newId, getPref, setPref } from '../lib/store.js';
 import { reducedMotion, sourceHref } from '../lib/env.js';
 import { speciesOf } from '../lib/species.js';
+import { useBackCloses } from '../../../src/lib/family/back.js';
 import { IconMic, IconMicOff, IconHangUp, IconKeyboard, IconSend, IconArrowOut, IconRetry, IconClose, IconImage, IconSliders } from './icons.jsx';
 import { KIND } from './Message.jsx';
 import { externalUrl, inAppBrowser } from '../lib/inapp.js';
@@ -428,9 +429,12 @@ export default function Voice({ oceanRef, still, onDone, onClose, chat = [] }) {
     });
   }, []);
   const hangUp = useCallback(() => {
-    if (doneRef.current || phaseRef.current === 'ended') { onClose(); return; }
-    voiceRef.current?.end();
+    // Nothing to end yet when Back comes as the call is drawn: it closes all the same, and no call is made.
+    if (!voiceRef.current || doneRef.current || phaseRef.current === 'ended') { onClose(); return; }
+    voiceRef.current.end();
   }, [onClose]);
+  useBackCloses(true, hangUp);
+  useBackCloses(Boolean(sheet), () => setSheet(null));
   useEffect(() => {
     const onKey = (e) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;

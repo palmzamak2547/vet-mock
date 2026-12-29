@@ -138,7 +138,10 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
   const [pickedRung, setPickedRung] = useState(false);
   // A row the student changes is theirs from now on, but only on a set the app
   // decided (a plain pool it set up): never from Panic or a curated pool.
-  const rememberRow = (rows) => { if (rememberable) rememberRows(PRACTICE_SETUP, rows); };
+  // A row changed before the pool is counted is changed on the set as it was drawn: what the app had decided is latched
+  // then, or the count would find the student's own row and take the set for someone else's.
+  const isDecided = () => { arrivalRef.current ??= { decided: compact && follows }; return compact && arrivalRef.current.decided && plainPool; };
+  const rememberRow = (rows) => { if (isDecided()) rememberRows(PRACTICE_SETUP, rows); };
   const startRef = useRef(null);
   const questionCountRef = useRef(numQuestions);
   // The count asked for, before the clamp below fits it to a smaller set, and
@@ -250,7 +253,7 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
     // A rung sets every row at once, so on a set the app decided it replaces
     // the rows remembered before it; the ladder itself remembers the rung. An
     // exam's rung tap leaves the practice rows alone.
-    if (rememberable) forget(PRACTICE_SETUP);
+    if (isDecided()) forget(PRACTICE_SETUP);
     setPickedRung(true);
   };
   const stepHint = (() => {
@@ -304,14 +307,15 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
   // ── The start bar ─────────────────────────────────────────────────────
   const servedCount = knownAvailableCount ? Math.min(numQuestions, knownAvailableCount) : numQuestions;
   const practiceMinutes = Math.ceil((servedCount * timePerQ) / 60);
-  const summary = [
+  const facts = [
     // Past papers only is a property of the set, said with its size, once.
     `${pastOnly ? 'ข้อสอบเก่า ' : ''}${servedCount.toLocaleString()} ข้อ`,
     // The exam clock's rule is said once, at its switch; here only its length.
     !useTimer ? 'ไม่จับเวลา' : isExamMode ? examBudgetLabel : `${timePerQ} วินาทีต่อข้อ (ประมาณ ${practiceMinutes} นาที)`,
     isExamMode ? 'เฉลยหลังส่ง' : instantFeedback ? 'เฉลยทันทีรายข้อ' : 'เฉลยหลังส่ง',
     ...(panicPending ? ['เรียงตามแนวข้อสอบก่อน'] : []),
-  ].join(', ');
+  ];
+  const summary = facts.join(', ');
 
   // ── What the app chose, and why (practice only) ───────────────────────
   // The same signals the topic tap applied (decide-signals.js). When the
@@ -479,7 +483,18 @@ export default function ConfigView({ practiceMode, setPracticeMode, subject, set
           <DecideLines
             id="vmx-config-summary"
             pending={knownAvailableCount == null ? 'กำลังตรวจจำนวนข้อ…' : null}
-            what={knownAvailableCount === 0 ? `${emptyLine} เปลี่ยนได้ใน "ปรับเอง"` : <><strong>{lead}:</strong> {summary}</>}
+            what={knownAvailableCount === 0 ? `${emptyLine} เปลี่ยนได้ใน "ปรับเอง"` : <>
+              <strong>{lead}:</strong>{' '}
+              {/* Read as one line, seen as one picture each. */}
+              <span className="vmx-set-facts">
+                {facts.map((fact, i) => (
+                  <span key={i}>
+                    {i > 0 && <span className="vmx-sr-only">, </span>}
+                    <NavIcon name={['practice', 'clock', 'check', 'lightning'][i]} size={22} />{fact}
+                  </span>
+                ))}
+              </span>
+            </>}
             why={knownAvailableCount !== 0 && why ? (
               <>
                 {why}

@@ -3,8 +3,9 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { loadAtlasAsset } from '../lib/atlas-cache.js';
-import { atlasBoxDistance, atlasCut, atlasFitDistance, atlasMotionValue } from '../lib/atlas-workspace.js';
+import { atlasBoxDistance, atlasCut, atlasFacing, atlasFitDistance, atlasMotionValue } from '../lib/atlas-workspace.js';
 import { atlasIsTap } from '../lib/atlas.js';
+import { MeshoptDecoder } from '../lib/squad/meshopt.js';
 import { partTint } from '../data/atlas-tints.js';
 
 // Each cut axis names the pair of sides the planes divide. 'z' keeps the
@@ -12,6 +13,21 @@ import { partTint } from '../data/atlas-tints.js';
 // the other two display axes, flipping to peel the opposite side.
 // How far the first frame of a motion moves the parts: one frame at 60 Hz.
 const FIRST_FRAME_MS = 16;
+
+/** Where the name of a part takes hold, the point of its surface nearest to its middle, and then a few points
+ *  spread over that surface, which tell the names where the body is. */
+function anchorsOf(position) {
+  const middle = new T.Vector3(), point = new T.Vector3(), nearest = new T.Vector3();
+  for (let i = 0; i < position.count; i += 1) middle.add(point.fromBufferAttribute(position, i));
+  middle.divideScalar(position.count);
+  let least = Infinity;
+  for (let i = 0; i < position.count; i += 1) {
+    const away = point.fromBufferAttribute(position, i).distanceToSquared(middle);
+    if (away < least) { least = away; nearest.copy(point); }
+  }
+  const spread = Array.from({ length: 14 }, (_, i) => point.fromBufferAttribute(position, Math.floor(((i + .5) / 14) * position.count)).toArray());
+  return [nearest.toArray(), ...spread];
+}
 
 // Comparison shares one WebGL context, with independently clipped viewports.
 export default function AtlasScene({
@@ -154,6 +170,7 @@ export default function AtlasScene({
         pane,
         model: null,
         span: null,
+        anchors: {},
         meshes: [],
         cleanups: [],
         cameraMotion: null,
@@ -208,8 +225,8 @@ export default function AtlasScene({
         if (!motion) continue;
         const progress = reducedMotion.matches ? 1 : Math.min(1, (now - motion.started) / 420);
         const eased = progress * progress * (3 - 2 * progress);
-        view.camera.position.lerpVectors(motion.fromPosition, motion.position, eased);
         view.controls.target.lerpVectors(motion.fromTarget, motion.target, eased);
+        view.camera.position.setFromSpherical(new T.Spherical(...motion.from.map((value, i) => value + motion.by[i] * eased))).add(view.controls.target);
         if (progress === 1) view.cameraMotion = null;
         else moving = true;
       }
@@ -261,6 +278,7 @@ export default function AtlasScene({
         viewProjection: Array.from(viewProjection.elements),
         pane: { left: pane.left - hostRect.left, top: pane.top - hostRect.top, width: pane.width, height: pane.height },
         room: view.room,
+        anchors: view.anchors,
         clip: { normal: view.clipping.normal.toArray(), constant: view.clipping.constant },
       });
     }
@@ -292,7 +310,25 @@ export default function AtlasScene({
       }
       syncing = false;
     }
-    function fit(view, selectionOnly = false, reset = false, smooth = false) {
+    /** Take the camera from where it was to where it has just been put, round the model and never through it. */
+    function glide(view, fromPosition, fromTarget) {
+      const target = view.controls.target.clone();
+      const [from, to] = [fromPosition.clone().sub(fromTarget), view.camera.position.clone().sub(target)].map((v) => new T.Spherical().setFromVector3(v));
+      const turn = to.theta - from.theta;
+      view.cameraMotion = {
+        fromTarget, target, started: performance.now(), from: [from.radius, from.phi, from.theta],
+        by: [to.radius - from.radius, to.phi - from.phi, Math.atan2(Math.sin(turn), Math.cos(turn))],
+      };
+      view.camera.position.copy(fromPosition);
+      view.controls.target.copy(fromTarget);
+    }
+    /** Whether the chosen part lies on the side of a standing animal that `direction` does not show. */
+    function behind(view, direction) {
+      const chosen = view.meshes.find((mesh) => mesh.name === latest.current.selected);
+      return Boolean(chosen && view.data.standing && views.length === 1)
+        && atlasFacing(direction, chosen.name, new T.Box3().setFromObject(chosen), new T.Box3().setFromObject(view.model)) < 0;
+    }
+    function fit(view, selectionOnly = false, reset = false, smooth = false, facing = false) {
       if (!view.model) return;
       view.model.updateMatrixWorld(true);
       const box = new T.Box3();
@@ -304,6 +340,10 @@ export default function AtlasScene({
       const direction = reset
         ? new T.Vector3(0.12, 0.28, -1).normalize()
         : view.camera.position.clone().sub(view.controls.target).normalize();
+      if (facing && behind(view, direction)) {
+        direction.z *= -1;
+        smooth = !reset;
+      }
       const fromPosition = view.camera.position.clone();
       const fromTarget = view.controls.target.clone();
       view.controls.target.copy(sphere.center);
@@ -316,14 +356,7 @@ export default function AtlasScene({
       view.fittedExplosion = targetExplosion;
       view.handled = selectionOnly;
       view.cameraMotion = null;
-      if (smooth && !reducedMotion.matches) {
-        view.cameraMotion = {
-          fromPosition, fromTarget, position: view.camera.position.clone(),
-          target: view.controls.target.clone(), started: performance.now(),
-        };
-        view.camera.position.copy(fromPosition);
-        view.controls.target.copy(fromTarget);
-      }
+      if (smooth && !reducedMotion.matches) glide(view, fromPosition, fromTarget);
       syncing = true;
       view.controls.update();
       syncing = false;
@@ -355,16 +388,8 @@ export default function AtlasScene({
           : atlasBoxDistance(box, sphere.center, direction, view.camera.fov, view.camera.aspect),
       );
       view.fittedExplosion = targetExplosion;
-      if (reducedMotion.matches) {
-        view.cameraMotion = null;
-      } else {
-        view.cameraMotion = {
-          fromPosition, fromTarget, position: view.camera.position.clone(),
-          target: view.controls.target.clone(), started: performance.now(),
-        };
-        view.camera.position.copy(fromPosition);
-        view.controls.target.copy(fromTarget);
-      }
+      view.cameraMotion = null;
+      if (!reducedMotion.matches) glide(view, fromPosition, fromTarget);
       syncing = true;
       view.controls.update();
       syncing = false;
@@ -453,7 +478,7 @@ export default function AtlasScene({
           mesh.material.emissive.copy(isSelected ? (value.coloured ? own : accent) : black);
           mesh.material.emissiveIntensity = isSelected ? 0.42 : 0;
           const left = index > 0 || !segmented || isSelected ? 1
-            : value.fading?.id === mesh.name ? value.fading.left : value.ghost ? 0.16 : 1;
+            : value.fading?.ids.includes(mesh.name) ? value.fading.left : value.ghost ? 0.16 : 1;
           mesh.material.transparent = left < 1;
           mesh.material.opacity = left;
           mesh.material.depthWrite = left > 0.6;
@@ -464,13 +489,15 @@ export default function AtlasScene({
       if (value.command !== lastCommand) {
         lastCommand = value.command;
         const kind = value.command?.kind;
-        if (['fit', 'reset', 'focus'].includes(kind)) {
+        if (['fit', 'reset', 'focus', 'face'].includes(kind)) {
           // Fit the destination pose once, then animate without measuring every frame.
           placeParts(targetExplosion);
           views.forEach((view, index) => fit(view, kind === 'focus' && index === 0,
-            kind === 'reset', view.fittedExplosion !== targetExplosion));
+            kind === 'reset', view.fittedExplosion !== targetExplosion, kind === 'focus' || kind === 'face'));
           placeParts(displayedExplosion);
         }
+        // A part picked by its name may lie on the far side: the camera goes there, and stays where it is otherwise.
+        if (kind === 'show' && views[0].model && behind(views[0], views[0].camera.position.clone().sub(views[0].controls.target))) fit(views[0], false, false, true, true);
         if (kind === 'clinic') {
           placeParts(targetExplosion);
           views.forEach((view) => clinic(view, view.data.clinicViews?.find((item) => item.id === value.command.preset)));
@@ -554,7 +581,7 @@ export default function AtlasScene({
           )
           // A layer on its way off lets the finger through once more than half of it is gone.
           .find((hit) => (latest.current.cut <= 0 || view.clipping.distanceToPoint(hit.point) >= 0)
-            && !(latest.current.fading?.id === hit.object.name && latest.current.fading.left < 0.5));
+            && !(latest.current.fading?.ids.includes(hit.object.name) && latest.current.fading.left < 0.5));
         if (hit) latest.current.onSelect(hit.object.name);
         else latest.current.onMiss?.();
       };
@@ -614,7 +641,7 @@ export default function AtlasScene({
           },
         });
         if (!live()) return;
-        const gltf = await new GLTFLoader().parseAsync(loaded.bytes, '');
+        const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(loaded.bytes, '');
         const meshes = [];
         gltf.scene.traverse((mesh) => {
           if (mesh.isMesh) meshes.push(mesh);
@@ -651,12 +678,13 @@ export default function AtlasScene({
             .normalize();
           mesh.userData.colour = new T.Color(partTint(view.data.parts.find((part) => part.id === mesh.name)));
           mesh.userData.boneColour = new T.Color(0xe0d7c4);
+          view.anchors[mesh.name] = anchorsOf(mesh.geometry.attributes.position);
           mesh.material.dispose();
           mesh.material = new T.MeshStandardMaterial({ roughness: 0.58, side: T.DoubleSide });
         }
         view.scene.add(view.model);
         applyState();
-        fit(view, false, true);
+        fit(view, false, true, false, true);
         restorePose(view);
         states[index] = {
           kind: 'ready',
@@ -776,7 +804,7 @@ export default function AtlasScene({
   }, [specimen.id, quality, comparison?.id]);
   useEffect(() => {
     engine.current?.sync();
-  }, [selected, visibleIds, exploded, coloured, ghost, fading?.id, fading?.left, dimOthers, cut, cutAxis, cutSide, command]);
+  }, [selected, visibleIds, exploded, coloured, ghost, fading?.ids, fading?.left, dimOthers, cut, cutAxis, cutSide, command]);
   return (
     <div className={`vmx-atlas-scene-host${comparison ? ' is-comparing' : ''}`} ref={host}>
       <div className="vmx-atlas-clearing" ref={clearing} aria-hidden="true" />

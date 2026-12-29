@@ -26,10 +26,10 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { test, PINNED_NOW } from './fixtures.js';
-import { ROUTES, studiedQuestions, isNoise, visit, readScreen } from './lib/routes.js';
+import { ROUTES, coursesOf, studiedQuestions, isNoise, visit, readScreen } from './lib/routes.js';
 import * as D from './lib/defects.js';
 import { ALLOW } from './lib/defect-allow.js';
-import { TOKEN_KEY, SESSION, UID, accountRow, network, pdf, seedPersona, stubSideEffects } from './lib/student.js';
+import { TOKEN_KEY, SESSION, UID, busyRow, network, pdf, seedPersona, stubSideEffects } from './lib/student.js';
 import { SCHEMES, sweepSizes } from '../../scripts/lib/screens.mjs';
 import { isUnknownAppPath } from '../../src/lib/view-route.js';
 import { QB, loadQB } from '../../src/data/questions.js';
@@ -52,8 +52,8 @@ const ROUTE_LIST = [...ROUTES, ['landing', '/']].filter(([, p]) => !ONLY || (ONL
 async function prepare(page, context, baseURL, { persona = 'student', state = 'settled' } = {}) {
   const origin = new URL(baseURL).origin;
   const studied = await studiedQuestions();
-  const now = Date.parse(PINNED_NOW);
-  const net = { state, holding: state === 'loading', entry: new Set(), account: persona === 'student' ? accountRow(studied, now) : null };
+  const now = Date.parse(PINNED_NOW), courses = await coursesOf(5);
+  const net = { state, holding: state === 'loading', entry: new Set(), account: persona === 'student' ? busyRow(studied, now, courses) : null, papers: true, courses };
   if (state === 'failed') {
     const html = await (await context.request.get(`${origin}/`)).text().catch(() => '');
     for (const m of html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.js)"/g)) net.entry.add(m[1]);
@@ -309,7 +309,8 @@ async function probeControls(page, context, { path, size, log, net, where, chrom
           left = await page.evaluate(() => {
             const all = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open], [aria-modal="true"]')];
             const top = all[all.length - 1];
-            return !!top && !top.contains(document.activeElement);
+            // Past the last control of a native modal the browser's own bar has the focus, never the page under it.
+            return !!top && !top.contains(document.activeElement) && !(top.matches(':modal') && document.activeElement === document.body);
           }).catch(() => false);
         }
         if (left) found.push({ detector: 'focus', detail: `Tab leaves the dialog opened from "${c.text}"`, a: { sig: d.sig, text: d.label, rect: dRect } });
@@ -395,7 +396,7 @@ async function answerCurrent(page) {
   const fills = card.locator('.vmx-fill-input');
   for (let i = 0; i < await fills.count(); i += 1) await fills.nth(i).fill('ทดสอบ').catch(() => {});
   const selects = card.locator('select');
-  for (let i = 0; i < await selects.count(); i += 1) await selects.nth(i).selectOption({ index: 1 }).catch(() => {});
+  for (let i = 0; i < await selects.count(); i += 1) await selects.nth(i).selectOption({ index: i + 1 }, { timeout: 3_000 }).catch(() => {}); // an answer used in one row is locked in the next
   const area = card.locator('textarea').first();
   if (await area.count()) await area.fill('คำตอบทดสอบของนักศึกษา ใช้ดูหน้าจอเท่านั้น').catch(() => {});
 }
@@ -426,7 +427,8 @@ const FLOWS = {
     // A subject whose topics hold questions (the first card can be one with notes only).
     await page.locator('.vmx-subject-card', { hasText: 'อายุรศาสตร์สัตว์ปีก' }).first().click({ timeout: 20_000 });
     await step('topic list');
-    await page.getByRole('button', { name: /ฝึกข้อสอบ/ }).first().click({ timeout: 20_000 });
+    // Inside the page: on a wide screen the rail has a key of the same name.
+    await page.locator('#main').getByRole('button', { name: /ฝึกข้อสอบ/ }).first().click({ timeout: 20_000 });
     await step('practice setup');
     await page.getByRole('button', { name: /เริ่มฝึก/ }).first().click({ timeout: 20_000 });
     await step('first question');
@@ -495,7 +497,8 @@ const FLOWS = {
   },
   async notes(page, step) {
     await visit(page, '/app/study');
-    await page.locator('.vmx-subject-card', { hasText: 'ระบาดวิทยา' }).first().click({ timeout: 20_000 });
+    // A course with topics in the period the pinned day falls in (epidemiology has them in the finals only).
+    await page.locator('.vmx-subject-card', { hasText: 'อายุรศาสตร์สัตว์ปีก' }).first().click({ timeout: 20_000 });
     await step('topics with notes');
     await page.locator('.vmx-topic-card').getByRole('button', { name: 'สรุป', exact: true }).first().click({ timeout: 20_000 });
     await step('subject notes');
@@ -511,7 +514,7 @@ const FLOWS = {
     await visit(page, '/app');
     await page.getByRole('button', { name: 'โปรไฟล์', exact: true }).filter({ visible: true }).first().click({ timeout: 20_000 });
     await step('profile hub');
-    const edit = page.getByRole('button', { name: /แก้ไข|เปลี่ยนชื่อ|ตั้งชื่อ/ }).filter({ visible: true }).first();
+    const edit = page.getByRole('button', { name: /^แก้ชื่อ|ตั้งชื่อ/ }).filter({ visible: true }).first();
     await edit.click({ timeout: 10_000 });
     await step('profile editor');
   },
@@ -545,6 +548,7 @@ if (PARTS.includes('flows')) {
     for (const { size, scheme } of FLOW_COMBOS) {
       test(`flow ${name} ${size.id} ${scheme}`, async ({ page, context, baseURL }) => {
         test.setTimeout(600_000);
+        page.setDefaultTimeout(20_000); // a step that cannot be pressed ends there, not at the end of the ten minutes
         await page.emulateMedia({ colorScheme: scheme });
         await page.setViewportSize({ width: size.width, height: size.height });
         const { net, log } = await prepare(page, context, baseURL, { persona: 'student', state: 'settled' });

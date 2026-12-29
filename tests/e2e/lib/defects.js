@@ -94,8 +94,10 @@ export function readLoading() {
   for (const el of spinnerish) {
     const own = `${el.innerText || ''} ${el.getAttribute('aria-label') || ''} ${el.getAttribute('aria-valuetext') || ''} ${el.getAttribute('title') || ''}`.replace(/\s+/g, '');
     if (own.length > 1) continue;
-    let p = el.parentElement; let explained = false;
-    for (let i = 0; i < 3 && p; i += 1, p = p.parentElement) {
+    // The panel it stands in may say it further out: a status panel's title is not beside its picture.
+    const panel = el.closest('[role="status"], [role="alert"]');
+    let p = el.parentElement; let explained = !!panel && (panel.innerText || '').replace(/\s+/g, '').length > 1;
+    for (let i = 0; i < 3 && p && !explained; i += 1, p = p.parentElement) {
       if ((p.innerText || '').replace(/\s+/g, '').length > 1) { explained = true; break; }
     }
     if (!explained) {
@@ -188,6 +190,9 @@ export function scanPage({ touch }) {
     if (s.overflowY === 'hidden' || s.overflowY === 'clip') hard = { ...hard, t: Math.max(hard.t, r.t), b: Math.min(hard.b, r.b) };
     // A box that scrolls sideways brings what is past its edge into view, whatever clips the box itself.
     if (/auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth + 1) hard = { ...hard, l: INF.l, r: INF.r };
+    // So does one that scrolls up and down by a line or more, when all of it is in view: a table's last row, half in
+    // view, is read by scrolling. Where a box around it cuts the scroller itself, its last row never comes into view.
+    if (/auto|scroll/.test(s.overflowY) && p.scrollHeight > p.clientHeight + 24 && r.t >= base.hard.t - 1 && r.b <= base.hard.b + 1) hard = { ...hard, t: INF.t, b: INF.b };
     c = { all, hard };
     childClip.set(p, c);
     return c;
@@ -472,18 +477,20 @@ export function scanPage({ touch }) {
       return true;
     });
     // What a finger can hit: the control, the label it sits in, and an invisible ::before or ::after that
-    // reaches past it (how VCA's links and AI's citation marks keep small ink and a 44 px target).
+    // reaches past it (how VCA's links and AI's citation marks keep small ink and a 44 px target). A control that
+    // is not positioned itself lays it over the card around it: the title of a card that opens as a whole.
     const reachOf = (c) => {
       let r = c.raw;
       const grow = (b) => { r = { l: Math.min(r.l, b.l), t: Math.min(r.t, b.t), r: Math.max(r.r, b.r), b: Math.max(r.b, b.b) }; };
       const label = c.el.matches('input, select') && c.el.closest('label');
       if (label) grow(box(label.getBoundingClientRect()));
-      if (style(c.el).position !== 'static') {
+      const from = style(c.el).position !== 'static' ? c.raw : c.el.offsetParent && box(c.el.offsetParent.getBoundingClientRect());
+      if (from) {
         for (const side of ['::before', '::after']) {
           const p = getComputedStyle(c.el, side);
           if (p.content === 'none' || p.position !== 'absolute' || p.pointerEvents === 'none') continue;
           const [l, t, w, h] = [p.left, p.top, p.width, p.height].map(parseFloat);
-          if ([l, t, w, h].every(Number.isFinite)) grow({ l: c.raw.l + l, t: c.raw.t + t, r: c.raw.l + l + w, b: c.raw.t + t + h });
+          if ([l, t, w, h].every(Number.isFinite)) grow({ l: from.l + l, t: from.t + t, r: from.l + l + w, b: from.t + t + h });
         }
       }
       return r;
@@ -507,7 +514,7 @@ export function scanPage({ touch }) {
         if (!close) continue;
         // Two targets that are each 44 px or more both ways cannot be mistaken for each other by a
         // finger (a tab bar's items touch on purpose); spacing is judged where one of them is small.
-        const big = (c) => c.raw.r - c.raw.l >= LEAST && c.raw.b - c.raw.t >= LEAST;
+        const big = (c) => { const r = reachOf(c); return r.r - r.l >= LEAST && r.b - r.t >= LEAST; };
         if ((big(A) && big(B)) || layerOf(A.el) !== layerOf(B.el)) continue;
         out.push({ detector: 'target', detail: `two controls ${Math.round(Math.max(dx, dy))} px apart, under 8`, a: describe(A.el, A.raw), b: describe(B.el, B.raw) });
       }
@@ -794,7 +801,8 @@ export function readDialog() {
   const cls = (typeof d.className === 'string' ? d.className : '').trim().split(/\s+/).filter(Boolean).slice(0, 3).join('.');
   const r = d.getBoundingClientRect();
   return { sig: `${d.tagName.toLowerCase()}${cls ? `.${cls}` : ''}`, label: (d.getAttribute('aria-label') || d.querySelector('h1,h2,h3')?.textContent || '').trim().slice(0, 50),
-    focusInside: !!a && d.contains(a), rect: { x: Math.round(r.left + scrollX), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height) } };
+    // A menu that opened under its button (not a modal) may leave the focus there: the next Tab is its first row.
+    focusInside: !!a && (d.contains(a) || (d.getAttribute('aria-modal') !== 'true' && !d.matches(':modal') && a.getAttribute('aria-expanded') === 'true')), rect: { x: Math.round(r.left + scrollX), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height) } };
 }
 
 // ---------------------------------------------------------------------------------------------

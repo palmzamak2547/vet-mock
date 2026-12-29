@@ -20,6 +20,8 @@ import './lib/app-lifecycle.js'
 import './lib/install-prompt.js'
 import { applyMotionPreference, subscribeMotionPreferences } from './lib/motion-preferences.js'
 import { readUiLang, showInterfaceIn } from './lib/ui-lang.js'
+import { opensOnFirstPage } from './lib/view-route.js'
+import { lightOnPaper } from './lib/family/paper.js'
 
 // Everything that reads the student's stored data, in the order it always ran.
 function startApp() {
@@ -45,6 +47,7 @@ function startApp() {
 // just observes performance entries and persists samples to
 // localStorage. DashboardView reads + plots these.
 startWebVitals()
+lightOnPaper()
 
 // iOS audio gesture unlock — install a one-time listener on the first
 // pointer/keyboard interaction with the page. Once fired, the audio
@@ -76,9 +79,10 @@ window.addEventListener('touchstart', _unlockOnce, { capture: true, passive: tru
 // second reading of storage. Neither a timeout nor a reload counts as a try.
 const before = []
 if (IS_APP) before.push(import('./lib/native-app.js').catch(() => {}))
-// English chosen: the dictionary is in and the page is watched before React draws, so the first
-// paint is already English. If it cannot load, the app starts in Thai.
-if (readUiLang() === 'en') before.push(showInterfaceIn('en'))
+// English chosen: the words are in and the page is watched before React draws, so the first paint is
+// already English. Home and the landing page wait for their own words only, a quarter of the dictionary;
+// App asks for the rest once it stands. If they cannot load, the app starts in Thai.
+if (readUiLang() === 'en') before.push(showInterfaceIn('en', { first: opensOnFirstPage() }))
 const moveDue = dueMoveJobs(window)
 window.__vmxMoveDue = [...moveDue]
 const move = moveWork(window, Date.now(), moveDue)

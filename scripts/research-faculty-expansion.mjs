@@ -341,7 +341,7 @@ async function research() {
       rawNameTh: person.rawNameTh,
       institution: person.institution,
       department: person.department,
-      position: person.position,
+      position: person.position.replace(/\u200B/g, ''),
       rosterUrl: person.rosterUrl,
       scopus: person.scopus,
       email: person.email,

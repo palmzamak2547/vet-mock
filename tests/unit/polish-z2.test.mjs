@@ -3,6 +3,7 @@
 // ambient frame cap.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { loadModule, mount, findAll, textOf, settle } from '../helpers/fake-react.mjs';
 import { createScope } from '../../src/lib/motion-kit/core.js';
 
@@ -33,9 +34,10 @@ test('notes: the subject picker comes before the topic picker', async t => {
     { match: '\\.css$', contents: '' },
     { match: '/data/note-corpus\\.js$', contents: `export const NOTE_SUBJECT_IDS = ['fa', 'fb']; export const clearNotesSubjectCache = () => {}; export const getCachedNotesSubject = () => globalThis.__notesFixture; export const loadNotesSubject = async () => globalThis.__notesFixture; export const preloadNotesSubject = () => {};` },
     { match: '/data/curriculum\\.js$', contents: `export const SUBJECTS = [{ id: 'fa', name: 'A', icon: '', semester: 1, topics: [{ id: 'first' }] }, { id: 'fb', name: 'B', icon: '', semester: 2, topics: [] }]; export const YEARS = [{ id: 5, label: 'ปี 5' }]; export const yearForSubject = () => 5;` },
-    { match: '/components/(Mochi|ReadingEffects|MotionLoader|SlideFigures|ConflictNote|FeatureTip|ImageAnnotator|TemplateLibrary|BackBar|NavIcon)\\.jsx$', contents: 'export default (p) => p && p.children ? p.children : null; export const Way = () => null;' },
+    { match: '/components/ReadingEffects\\.jsx$', contents: 'export const ReadTool = () => null; export const ReadPicker = () => null; export default (p) => p.children;' },
+    { match: '/components/(Mochi|MotionLoader|SlideFigures|ConflictNote|FeatureTip|ImageAnnotator|TemplateLibrary|BackBar|NavIcon)\\.jsx$', contents: 'export default (p) => p && p.children ? p.children : null; export const Way = () => null;' },
     { match: '/components/MotionFeedback\\.jsx$', contents: 'export const MotionEnter = (p) => p.children;' },
-    { match: '/lib/richtext\\.jsx$', contents: 'export const RichText = (p) => p.text;' },
+    { match: '/lib/richtext\\.jsx$', contents: 'export const RichText = (p) => p.text; export const stripRichText = (s) => s;' },
     { match: '/lib/vetwiki/registry\\.js$', contents: 'export const hasTopic = () => false;' },
     { match: '/lib/vetwiki/corrections\\.js$', contents: 'export const correctionsFor = () => [];' },
     { match: '/lib/vetwiki/schema\\.js$', contents: 'export const sectionId = (s, t, h) => `${s}--${t}--${h}`;' },
@@ -55,6 +57,7 @@ test('notes: the subject picker comes before the topic picker', async t => {
 
 test('privacy: the current consent choice is marked, by aria-pressed and a visible tick', async () => {
   const { default: PrivacyView } = await loadModule('src/views/PrivacyView.jsx', { stubs: [{ match: '/components/BackBar\\.jsx$', contents: 'export default () => null;' }] });
+  const css = readFileSync(new URL('../../src/styles-privacy.css', import.meta.url), 'utf8');
   const buttonsFor = (allowed) => {
     const v = mount(PrivacyView, { goHome() {}, setView() {}, consent: allowed ? 'custom' : 'essential', analyticsAllowed: allowed, onConsent() {} });
     return findAll(v.tree, n => n.type === 'button' && n.props['aria-pressed'] !== undefined).map(b => [textOf(b).trim(), b.props['aria-pressed']]);
@@ -63,9 +66,9 @@ test('privacy: the current consent choice is marked, by aria-pressed and a visib
   assert.equal(off.length, 2);
   assert.deepEqual(off.map(x => x[1]), [true, false]);
   assert.deepEqual(on.map(x => x[1]), [false, true]);
-  assert.match(off[0][0], /✓/);
-  assert.match(on[1][0], /✓/);
-  assert.doesNotMatch(off[1][0], /✓/);
+  // The tick is the site's line icon: its ring is filled for the choice in force and empty for the other.
+  assert.match(css, /\.vmx-priv-choice button > svg \{[^}]*color: transparent/);
+  assert.match(css, /\.vmx-priv-choice button\[aria-pressed="true"\] > svg \{[^}]*background: var\(--clr-sage\); color: var\(--clr-sage-on\)/);
 });
 
 test('catalog: the drag-to-play group is offered everywhere, its effects follow a finger as well as a mouse', async () => {

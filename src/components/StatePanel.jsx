@@ -6,8 +6,8 @@ import { LOADING_ART } from '../data/art.js';
 // `art` (an entry from EMPTY_ART) replaces the mascot on a first-run empty
 // panel. Only on `kind="empty"`: an illustration of an empty shelf beside an
 // error message would be telling the user the wrong thing.
-// A loading panel handed the same `art` takes that panel's height, so what
-// stands under it does not move when an empty answer comes.
+// A loading or an error panel handed the same `art` takes that panel's height,
+// so what stands under it does not move when the answer comes, or does not.
 export default function StatePanel({
   kind = 'empty',
   title,
@@ -21,8 +21,9 @@ export default function StatePanel({
   const isLoading = kind === 'loading';
   return (
     <MotionEnter
+      key={kind}
       effect={isError ? 'retry' : 'reveal'}
-      className={`vmx-state-panel vmx-state-panel--${kind}${isLoading && art ? ' is-roomy' : ''}`}
+      className={`vmx-state-panel vmx-state-panel--${kind}${(isLoading || isError) && art ? ' is-roomy' : ''}`}
       role={isError ? 'alert' : 'status'}
       aria-live={isError ? 'assertive' : 'polite'}
       aria-busy={isLoading || busy ? 'true' : undefined}

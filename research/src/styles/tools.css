@@ -84,7 +84,7 @@
 }
 
 .rs-tl-preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.rs-tl-preset-select { flex: 1 1 200px; max-width: 100%; font-size: 13px; }
+.rs-tl-preset-select { flex: 1 1 200px; max-width: 100%; }
 
 .rs-tl-summary-box {
   background: var(--rs-surface);

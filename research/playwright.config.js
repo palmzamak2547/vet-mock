@@ -1,6 +1,5 @@
-// Research Studio end-to-end tests. Reuses the repo root's @playwright/test install (research/
-// never installs it) and the same four projects as the main app's gate. Specs live in
-// research/tests/e2e. Port 43121 by default (the research band 43100-43199 on this shared
+// Research Studio end-to-end tests, on the same version of @playwright/test and the same four projects as the
+// main app's gate. Specs live in research/tests/e2e. Port 43121 by default (the research band 43100-43199 on this shared
 // machine); RESEARCH_E2E_PORT overrides it for a parallel run. A strict port fails loudly
 // instead of testing whatever else is listening.
 import { defineConfig, devices } from '@playwright/test';

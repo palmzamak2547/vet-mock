@@ -253,7 +253,8 @@ test('the dose example the search goal gives really returns a dose card', async 
   assert.ok(step, 'the search goal no longer teaches the dose card');
   const example = step.text.match(/[a-z]+ \d+ kg \S+/)?.[0];
   const { detectDoseIntent } = await import('../../src/lib/omni-intents.js');
-  assert.equal(detectDoseIntent(example)?.kind, 'dose', `"${example}" does not open a dose card`);
+  const { VET_DRUGS } = await import('../../src/data/vet-drug-database.js');
+  assert.equal(detectDoseIntent(example, VET_DRUGS)?.kind, 'dose', `"${example}" does not open a dose card`);
 });
 
 test('the guide tells a closing student where to find it again, and that button exists', () => {
@@ -269,4 +270,13 @@ test('the guide tells a closing student where to find it again, and that button 
 test('About describes the guide without a step count that will go stale', () => {
   const about = code('src/views/AboutView.jsx');
   assert.doesNotMatch(about, /ทัวร์แนะนำ \d+ ขั้น/, 'About still promises a fixed number of tour steps');
+});
+
+// "พิมพ์" is to print and to type. Until 5.391.1 the print button of the notes, and this hint about it, read "Type" in English.
+test('a button that prints says Print in English, and the one that opens the keyboard says Type', async () => {
+  const { default: words } = await import('../../src/data/ui-en.js');
+  assert.equal(words['พิมพ์'], 'Print');
+  const desk = readFileSync(new URL('../../src/components/AnswerDesk.jsx', import.meta.url), 'utf8');
+  const typing = desk.match(/<NavIcon name="text" size=\{20\} \/>([^<]+)<\/button>/)[1];
+  assert.equal(words[typing], 'Type');
 });

@@ -641,7 +641,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 20px 0;
+  padding: 14px 20px 16px;
   font-size: 14px;
 }
 .rs-l-ask-yes {
@@ -1663,4 +1663,18 @@
   .rs-l-table :is(th, td):first-child {
     padding-left: 10px;
   }
+}
+
+/* The still story on a phone with the browser's text at 150%: a table slides inside its own card, a question stands
+   over its answer, and a label of the interval has the two lines it needs. */
+@media (max-width: 299.98px) {
+  .rs-still .rs-l-panel { overflow-x: auto; }
+  .rs-still .rs-l-design > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .rs-still .rs-l-ci { height: 168px; }
+  .rs-still .rs-l-ci-line { top: 48px; }
+  .rs-still .rs-l-ci-tick { top: 43px; }
+  .rs-still .rs-l-ci-dot-a { top: 45px; }
+  .rs-still .rs-l-ci-row2 { top: 64px; }
+  .rs-still :is(.rs-l-ci-bar, .rs-l-ci-dot-b) { top: 114px; }
+  .rs-still .rs-l-ci-axis { top: 140px; }
 }

@@ -3,6 +3,7 @@
 // two read one list (scripts/lib/screens.mjs): every view in `APP_VIEW_ROUTES` (src/lib/view-route.js)
 // plus EXTRA_ROUTES, with NOT_ROUTED naming each view App.jsx renders that has no address, and why.
 import { QB, loadQB } from '../../../src/data/questions.js';
+import { SUBJECTS_BY_YEAR } from '../../../src/data/curriculum.js';
 import { isQuestionDeliverable } from '../../../src/data/question-delivery.generated.js';
 
 // The lists themselves are in the one registry every screen tool reads.
@@ -18,6 +19,13 @@ export function studiedQuestions() {
     return picked;
   });
   return studiedOnce;
+}
+
+// Every course of a year with eight of its questions and its topics, for a student who has been through all of them.
+export async function coursesOf(year) {
+  await loadQB();
+  return SUBJECTS_BY_YEAR[year].map(({ id, topics = [] }) => ({ id, topics: topics.filter((t) => !t.hidden).map((t) => t.id),
+    questions: QB.filter((q) => q.subject === id && isQuestionDeliverable(q)).slice(0, 8).map((q) => q.id) }));
 }
 
 // Runs in the page (an init script): a year-5 student with history, review cards, a bookmark, a streak.
@@ -64,6 +72,7 @@ export function readScreen() {
     || [...main.querySelectorAll('[aria-busy="true"]')].some((el) => /กำลังโหลด|Loading/.test(el.textContent || '')));
   return {
     landing: !!document.querySelector('.lp-root main#lp-main'),
+    article: !!document.querySelector('main#text'), // the plain pages of public/blog
     view: document.querySelector('#main')?.getAttribute('data-view') || null,
     authCard: !!document.getElementById('vmx-auth-required-title'),
     errorCard: /หน้านี้(ขัดข้อง|ยังมาไม่ครบ|ยังเปิดแบบออฟไลน์ไม่ได้)|This page crashed|Part of this page hasn't arrived/.test(main?.innerText || ''),

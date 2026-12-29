@@ -21,9 +21,10 @@ test('no effect keyed on the filter writes history', () => {
 });
 
 test('every change the student makes is written where it happens; Back/Forward writes nothing', () => {
-  // Chips and in-app intents go through chooseFilter, which records at once.
+  // The way out of a course and in-app intents go through chooseFilter, which records at once.
   assert.match(src, /const chooseFilter = \(value\) => \{\s*setFilter\(value\);\s*recordFilter\(value\);/);
-  assert.ok((src.match(/onClick=\{\(\) => chooseFilter\(/g) || []).length >= 2, 'both kinds of chip record their change');
+  assert.match(src, /onClick=\{\(\) => chooseFilter\('all'\)\}>ดูทุกวิชา/);
+  assert.doesNotMatch(src, /onClick=\{\(\) => setFilter\(/, 'a press changes the course without its entry saying so');
   // popstate only follows the entry it landed on.
   const follow = src.slice(src.indexOf('const followNavigation'), src.indexOf('const followIntent'));
   assert.match(follow, /setFilter\(videoSubjectForNavigation\(/);

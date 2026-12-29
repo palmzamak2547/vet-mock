@@ -15,6 +15,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { QB, loadQB } from '../data/questions.js';
 import { isQuestionDeliverable } from '../data/question-delivery.generated.js';
 import { SUBJECTS } from '../data/curriculum.js';
+import { subjectShelves } from '../lib/subject-shelves.js';
 import BackBar from '../components/BackBar.jsx';
 import { shuffle } from '../hooks/utils.js';
 import { IG_BACKGROUNDS } from '../data/art.js';
@@ -37,13 +38,9 @@ function loadBackdrop(src) {
   });
 }
 
-// Subjects by year, then by Thai name: the bank's own order is the order
-// they were added in.
-const SUBJECT_OPTIONS = [...SUBJECTS].sort((a, b) => (a.year ?? 99) - (b.year ?? 99) || String(a.name).localeCompare(String(b.name), 'th'));
-
 const appTheme = () => (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 
-export default function IgCardStudioView({ goHome }) {
+export default function IgCardStudioView({ goHome, selectedYear }) {
   const [subject, setSubject] = useState('all');
   const [count, setCount] = useState(7);
   const [bgId, setBgId] = useState('none');
@@ -83,37 +80,47 @@ export default function IgCardStudioView({ goHome }) {
       && (q.type === 'tf' || (q.type === 'mcq' && q.options?.length >= 2 && q.options.length <= 5)));
   }, [subject, qbTick]);
 
-  const generate = async () => {
-    if (busy) return;
+  // The newest request wins: a course changed while cards are being drawn drops the drawing under way.
+  const turn = useRef(0), asked = useRef(null);
+  const make = async (questions, want) => {
+    const mine = turn.current += 1;
+    asked.current = [questions, want];
     setBusy(true);
     setFailed(false);
-    for (const u of urls.current) URL.revokeObjectURL(u);
-    urls.current = [];
-    setCards([]);
+    const made = [], drop = (list) => list.forEach((u) => URL.revokeObjectURL(u));
     // A card that throws must not leave the button saying it is still busy.
     try {
       await ensureCardFonts();
       const backdrop = theme === 'light' ? await loadBackdrop(IG_BACKGROUNDS.find((b) => b.id === bgId)?.src || null) : null;
-      const built = [];
-      for (const q of shuffle([...pool])) {
-        if (built.length >= count) break;
+      for (const q of questions) {
+        if (made.length >= want) break;
         const subjectName = SUBJECTS.find((s) => s.id === q.subject)?.name || '';
         const { card, problems } = drawIgCard(q, { theme, subjectName, backdrop });
         // Too long for one post even at the smallest type: draw another instead.
         if (problems.length) continue;
         const blob = await toBlob(card.canvas, 'image/png');
-        const url = URL.createObjectURL(blob);
-        urls.current.push(url);
-        built.push({ q, url, blob, subjectName, theme });
+        if (mine !== turn.current) { drop(made.map((c) => c.url)); return; }
+        made.push({ q, url: URL.createObjectURL(blob), blob, subjectName, theme });
       }
-      setCards(built);
+      drop(urls.current); // the cards on show stay until the new ones stand in their place
+      urls.current = made.map((c) => c.url);
+      setCards(made);
     } catch (err) {
+      drop(made.map((c) => c.url));
+      if (mine !== turn.current) return;
       console.warn('[ig-studio] a card could not be drawn:', err?.message);
       setFailed(true);
-    } finally {
-      setBusy(false);
     }
+    setBusy(false);
   };
+
+  // The page opens on a card already made, and shows every choice on the cards at once: another course draws as many
+  // cards from it, another theme or paper draws what was asked for last again, on show or still being drawn.
+  useEffect(() => {
+    if (pool.length && !(cards.length && cards.every((c) => pool.includes(c.q)))) make(shuffle([...pool]), cards.length || 1);
+  }, [pool]);
+  useEffect(() => { if (asked.current) make(...asked.current); }, [theme, bgId]);
+  useEffect(() => () => { turn.current += 1; }, []);
 
   const fileName = (card, i) => `vetmock-q${card.q.id}-${i + 1}-${card.theme}.png`;
   const downloadAll = () => cards.forEach((c, i) => setTimeout(() => triggerDownload(c.blob, fileName(c, i)), i * 200));
@@ -123,16 +130,23 @@ export default function IgCardStudioView({ goHome }) {
       <BackBar onBack={goHome} label="หน้าแรก" />
       <div className="vmx-hero">
         <h1>สร้างการ์ด <em>Instagram</em></h1>
-        <p>การ์ดคำถามขนาด 1080×1350 (สัดส่วน 4:5) พร้อมโพสต์ เฉลยใส่ในแคปชัน</p>
+        <p>ขนาด 4:5 พร้อมโพสต์ เฉลยใส่ในแคปชัน</p>
       </div>
 
-      <div className="vmx-dash-card" style={{ marginBottom: 16 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: '0 12px', alignItems: 'end' }}>
+      {/* The choices and the cards in one grid: the first card stands beside what makes it, its place held from the start. */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap: 16, alignItems: 'start' }}>
+      <div className="vmx-dash-card">
+        <div role="group" aria-label="ธีมของการ์ด" className="vmx-share-seg" style={{ display: 'flex', marginBottom: 12 }}>
+          {[['light', 'สว่าง'], ['dark', 'มืด']].map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={theme === id} onClick={() => setTheme(id)} style={{ flex: 1 }}>{label}</button>
+          ))}
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(max(110px, calc(50% - 6px)), 1fr))', gap: '0 12px', alignItems: 'end' }}>
           <div className="vmx-form-group" style={{ gridColumn: '1 / -1' }}>
             <label htmlFor="vmx-ig-subject">วิชา</label>
             <select id="vmx-ig-subject" value={subject} onChange={(e) => setSubject(e.target.value)}>
               <option value="all">ทุกวิชา</option>
-              {SUBJECT_OPTIONS.map((s) => <option key={s.id} value={s.id}>{s.year ? `ปี ${s.year} ` : ''}{s.name}</option>)}
+              {subjectShelves(selectedYear, { withQuestions: true }).map((shelf) => <optgroup key={shelf.year} label={shelf.label}>{shelf.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</optgroup>)}
             </select>
           </div>
           <div className="vmx-form-group">
@@ -146,22 +160,17 @@ export default function IgCardStudioView({ goHome }) {
             </select>
           </div>
         </div>
-        <div className="vmx-btn-row">
-          <div role="group" aria-label="ธีมของการ์ด" className="vmx-share-seg">
-            {[['light', 'สว่าง'], ['dark', 'มืด']].map(([id, label]) => (
-              <button key={id} type="button" aria-pressed={theme === id} disabled={busy} onClick={() => setTheme(id)}>{label}</button>
-            ))}
-          </div>
-          <button type="button" className="vmx-btn vmx-btn-primary" onClick={generate} disabled={busy || pool.length === 0}>
+        <div className="vmx-btn-row is-stack">
+          <button type="button" className="vmx-btn vmx-btn-primary" style={{ flex: 1 }} onClick={() => make(shuffle([...pool]), count)} disabled={busy || pool.length === 0}>
             {busy ? 'กำลังสร้าง' : `สร้างการ์ด ${count} ใบ`}
           </button>
-          {cards.length > 0 && <button type="button" className="vmx-btn vmx-btn-ghost" onClick={downloadAll}>{`บันทึกทั้งหมด ${cards.length} ใบ`}</button>}
+          {cards.length > 1 && <button type="button" className="vmx-btn vmx-btn-ghost" onClick={downloadAll}>{`บันทึกทั้งหมด ${cards.length} ใบ`}</button>}
         </div>
         <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 8 }} role="status">
           {failed
             ? 'สร้างการ์ดไม่สำเร็จ ลองกดสร้างอีกครั้ง'
             : pool.length > 0
-              ? `สุ่มจากข้อสอบ ${pool.length.toLocaleString()} ข้อ (แบบตัวเลือกและถูก/ผิด ที่ไม่มีรูปหรือบทอ่าน)`
+              ? `สุ่มจากข้อสอบ ${pool.length.toLocaleString()} ข้อ`
               : qbFailed
                 ? 'โหลดคลังข้อสอบไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่'
                 : qbTick === 0
@@ -171,13 +180,14 @@ export default function IgCardStudioView({ goHome }) {
                     : 'วิชานี้ยังไม่มีข้อสอบแบบตัวเลือกหรือถูก/ผิด ลองเลือกวิชาอื่นหรือเลือกทุกวิชา'}
         </div>
       </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 16 }}>
+        {cards.length === 0 && !failed && !qbFailed && (qbTick === 0 || pool.length > 0) && (
+          <div className="vmx-dash-card" aria-hidden="true" style={{ padding: 12 }}><div style={{ aspectRatio: '4 / 5', borderRadius: 8, background: 'var(--clr-surface-2)' }} /></div>
+        )}
         {cards.map((card, i) => (
           <div key={card.q.id} className="vmx-dash-card" style={{ padding: 12 }}>
             <img src={card.url} alt={`การ์ดคำถามข้อ ${i + 1}: ${card.subjectName}`} width={1080} height={1350} style={{ width: '100%', height: 'auto', borderRadius: 8, display: 'block' }} />
             <div style={{ fontSize: 14, color: 'var(--clr-ink-soft)', marginTop: 8 }}>
-              ข้อ {card.q.id}, {card.subjectName || card.q.subject}{card.q.topic ? `, ${card.q.topic}` : ''}
+              ข้อ {card.q.id}, {card.subjectName || card.q.subject}
             </div>
             <button className="vmx-btn vmx-btn-ghost" onClick={() => triggerDownload(card.blob, fileName(card, i))} style={{ marginTop: 8, width: '100%', minHeight: 44 }}>
               บันทึกรูป

@@ -19,6 +19,8 @@ import { promisify } from 'node:util';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WEIGHTS = path.join(ROOT, 'tests', 'e2e', 'shard-seconds.json');
+/** Seconds each spec took on CI, per engine. */
+export const readWeights = () => JSON.parse(fs.readFileSync(WEIGHTS, 'utf8'));
 const WORKFLOW = path.join(ROOT, '.github', 'workflows', 'smoke-e2e.yml');
 
 /** The Playwright projects each engine's runners run, side by side on one runner. */
@@ -28,9 +30,11 @@ export const ENGINES = {
   firefox: ['firefox-desktop'],
 };
 
-/** Test-seconds the first Chromium runner spends on the connected specs: 304 s on two workers, the median of five
- *  runs of 26 Dec 2026 (274 to 348 s). It was 310, half of that, and the whole gate waited for this runner. */
-export const CONNECTED_SECONDS = 610;
+/** Test-seconds of the connected specs, and how many of the first Chromium runners share them. One runner had them all
+ *  until 27 Dec 2026: 304 s on two workers in the median of 26 Dec, 333 s a day later, and with 194 tests past the step's
+ *  six minutes (168 were done in 370 s, which makes about 850 test-seconds for all). */
+export const CONNECTED_SECONDS = 850;
+export const CONNECTED_RUNNERS = 2;
 
 /**
  * Whether the default e2e run holds this spec file: playwright.config.js leaves the scratch specs and the two
@@ -52,7 +56,7 @@ const median = (values) => {
 };
 
 /** What a spec file costs on its slowest engine, as a runner feels it: Chromium's projects run two files at a time. */
-export function specSeconds(weights = JSON.parse(fs.readFileSync(WEIGHTS, 'utf8'))) {
+export function specSeconds(weights = readWeights()) {
   const part = (p) => (ENGINES.chromium.includes(p) ? 0.5 : 1);
   return (file) => ({
     measured: Object.values(weights).some((w) => file in w),
@@ -61,14 +65,14 @@ export function specSeconds(weights = JSON.parse(fs.readFileSync(WEIGHTS, 'utf8'
 }
 
 /** Longest file first, each to the runner with the least so far. Same input, same answer, on every runner. */
-export function packShards({ engine, count, files, weights, reserve = engine === 'chromium' ? CONNECTED_SECONDS : 0 }) {
+export function packShards({ engine, count, files, weights, reserve = engine === 'chromium' ? CONNECTED_SECONDS / CONNECTED_RUNNERS : 0 }) {
   const projects = ENGINES[engine];
   if (!projects) throw new Error(`unknown engine ${engine} (${Object.keys(ENGINES).join(', ')})`);
   const weigh = (file) => projects.reduce((sum, p) => {
     const known = weights[p] || {};
     return sum + (known[file] ?? median(Object.values(known)));
   }, 0);
-  const shards = Array.from({ length: count }, (_, i) => ({ files: [], seconds: i === 0 ? reserve : 0 }));
+  const shards = Array.from({ length: count }, (_, i) => ({ files: [], seconds: i < CONNECTED_RUNNERS ? reserve : 0 }));
   const order = files.map((file) => ({ file, seconds: weigh(file) }))
     .sort((a, b) => b.seconds - a.seconds || a.file.localeCompare(b.file));
   for (const { file, seconds } of order) {
@@ -145,7 +149,7 @@ if (isMain) {
   if (process.argv.includes('--record')) {
     await record(Number(opt('runs')) || 5);
   } else {
-    const weights = JSON.parse(fs.readFileSync(WEIGHTS, 'utf8'));
+    const weights = readWeights();
     const files = specFiles();
     if (process.argv.includes('--plan')) {
       for (const [engine, count] of Object.entries(matrixCounts())) {

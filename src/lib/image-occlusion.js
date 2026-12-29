@@ -314,7 +314,7 @@ export function deleteDeck(deckId) {
  *     id:           number,            // 80000+
  *     type:         'image-occlusion',
  *     subject:      'user',
- *     q:            'label ในกล่องที่ซ่อนคืออะไร?',
+ *     q:            'ใต้กล่องคืออะไร',
  *     deckId, deckName, maskId,
  *     imageDataUrl, mask: {x,y,w,h},
  *     allMasks:     [{x,y,w,h,id}, ...],   // for background fade
@@ -351,7 +351,7 @@ export function loadOcclusionCards() {
         id: deck.id + mask.slot,
         type: 'image-occlusion',
         subject: 'user',
-        q: 'label ในกล่องที่ซ่อนคืออะไร?',
+        q: 'ใต้กล่องคืออะไร',
         deckId: deck.id,
         deckName: deck.name,
         maskId: mask.id,

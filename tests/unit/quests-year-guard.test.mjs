@@ -22,7 +22,7 @@
 import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SUBJECTS } from '../../src/data/curriculum.js';
+import { SUBJECTS_BY_YEAR } from '../../src/data/curriculum.js';
 
 // quests.js reads window.localStorage, so the shim hangs off `window`.
 const store = new Map();
@@ -65,7 +65,7 @@ for (const chunk of SRC.split(/\n  \{\n/).slice(1)) {
   const subject = chunk.match(/\n\s*subject: '([^']+)'/)?.[1];
   if (id) TEMPLATE_SUBJECT.set(id, subject ?? null);
 }
-const SUBJECT_YEAR = new Map(SUBJECTS.map((s) => [s.id, s.year]));
+const SUBJECT_YEAR = new Map(Object.entries(SUBJECTS_BY_YEAR).flatMap(([year, list]) => list.map((s) => [s.id, Number(year)])));
 
 function assertFitsYear(ids, year) {
   for (const id of ids) {
@@ -133,4 +133,21 @@ test('the panel, which knows the year, still generates the set and events land o
     assert.equal(q.progress, counts ? 1 : 0, `${q.id} progress after one com5 answer`);
   }
   assert.equal(questKeys().length, 1);
+});
+
+test('a mission of one course reaches the year that takes it, and only that year', async () => {
+  // Until 5.400.1 the year of a course was read from a field no course has, so nobody was ever given one.
+  const locked = [...TEMPLATE_SUBJECT].filter(([, subject]) => subject);
+  for (const [id, subject] of locked) assert.ok(SUBJECT_YEAR.has(subject), `${id}: no course ${subject}`);
+  const given = { 4: 0, 5: 0 };
+  for (let day = 1; day <= 28; day += 1) {
+    mock.timers.setTime(new Date(2026, 8, day, 9, 0, 0).getTime());
+    for (const year of [4, 5]) {
+      store.clear();
+      const ids = (await freshQuests()).getTodaysQuests(year).map((q) => q.id);
+      assertFitsYear(ids, year);
+      given[year] += ids.filter((id) => TEMPLATE_SUBJECT.get(id)).length;
+    }
+  }
+  for (const year of [4, 5]) assert.equal(given[year] > 0, locked.some(([, s]) => SUBJECT_YEAR.get(s) === year), `year ${year}: ${given[year]}`);
 });

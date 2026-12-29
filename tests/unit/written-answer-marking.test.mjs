@@ -35,7 +35,7 @@ const STUBS = [
   { match: '/lib/haptics\\.js$', contents: 'export const haptic = () => false;' },
   { match: 'HandwritingInput\\.jsx$', contents: `${nothing}\nexport const prefetchInk = () => {};` },
   { match: 'EvidenceSlot\\.jsx$', contents: `${nothing}\nexport const useEvidenceWarmup = () => {};` },
-  ...['WikiLinkForQuestion', 'SmartPassage', 'CasePane', 'NavIcon', 'ZoomableImage', 'VoiceInputButton',
+  ...['WikiLinkForQuestion', 'AnswerPicture', 'SmartPassage', 'CasePane', 'NavIcon', 'ZoomableImage', 'VoiceInputButton',
     'QSourceChip', 'PinButton', 'MissCoach', 'Mochi', 'AiGradePanel', 'MatchDragDrop']
     .map((name) => ({ match: `${name}\\.jsx$`, contents: nothing })),
 ];

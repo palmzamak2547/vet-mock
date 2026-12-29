@@ -83,7 +83,8 @@ test('the landing never calls the bank old exams or past papers', () => {
 
 test('the terms say the questions are practice questions, and the links reach them', () => {
   const terms = read('src/views/PrivacyView.jsx');
-  assert.match(terms, /<h3>โจทย์ใน VetMock ไม่ใช่ข้อสอบ<\/h3>/);
+  assert.match(terms, /<Fold [^>]*title="โจทย์ใน VetMock ไม่ใช่ข้อสอบ">/, 'a heading of its own');
+  assert.match(terms, /<h2 id="terms">[^<]*<\/h2>\s*<p>โจทย์ฝึก ไม่ใช่ข้อสอบ/, 'and said before anything is opened');
   assert.match(terms, /ไม่ใช่ข้อสอบฉบับทางการ/);
   assert.match(terms, /id="terms"/);
   assert.match(terms, /id="privacy"/);
@@ -95,7 +96,7 @@ test('the terms say the questions are practice questions, and the links reach th
 });
 
 test('every file the landing names under public/ exists', () => {
-  const sources = ['src/views/LandingView.jsx', 'src/views/landing/LandingBody.jsx', 'src/views/landing/XraySkull.jsx', 'src/styles-landing.css']
+  const sources = ['src/views/LandingView.jsx', 'src/views/landing/LandingBody.jsx', 'src/views/landing/XraySkull.jsx', 'src/components/AppScreen.jsx', 'src/styles-landing.css']
     .map(read).join('\n');
   const paths = [...new Set([...sources.matchAll(/['"(](\/(?:landing|fonts|images)\/[^'")?#\s]+)/g)].map((m) => m[1]))];
   // The screens of the app are named by a pattern, one light and one dark: written out here as the page asks for them.

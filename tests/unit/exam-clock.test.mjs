@@ -281,6 +281,7 @@ before(async () => {
           '  return <div className="q-stub">{currentQ.q}</div>;',
           '}',
           'export const typedChecked = () => false;',
+          'export const twoSided = () => true;',
         ].join('\n'),
         loader: 'jsx',
         resolveDir: repoRoot,
@@ -307,7 +308,7 @@ before(async () => {
     format: 'esm',
     platform: 'browser',
     jsx: 'automatic',
-    loader: { '.js': 'jsx', '.jsx': 'jsx' },
+    loader: { '.js': 'jsx', '.jsx': 'jsx', '.css': 'empty' },
     define: {
       setTimeout: 'globalThis.__examTestClock.setTimeout',
       clearTimeout: 'globalThis.__examTestClock.clearTimeout',

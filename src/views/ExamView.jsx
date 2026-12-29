@@ -1,11 +1,13 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
-import QuestionComponent, { typedChecked } from '../components/Question.jsx';
+import QuestionComponent, { twoSided, typedChecked } from '../components/Question.jsx';
 import { hasTable } from '../lib/rich-blocks.js';
 import ExamClock from '../components/ExamClock.jsx';
 import NavIcon, { Way } from '../components/NavIcon.jsx';
-import CloseButton from '../components/CloseButton.jsx';
+import OptionalFeature from '../components/OptionalFeature.jsx';
+import { OverlayPending } from '../components/OverlayPending.jsx';
 import { isCorrect, isWritingType, isAnswered, fillFilled } from '../hooks/utils.js';
+import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { useBuddyCountOnQ } from '../hooks/useStudyBuddies.js';
 import { useModalFocus } from '../hooks/useModalFocus.js';
 import { motionIsReduced } from '../lib/motion-preferences.js';
@@ -17,6 +19,12 @@ import LangSwitch from '../components/LangSwitch.jsx';
 import { loadEnglish, thaiNoteFor, useQuestionLanguage } from '../lib/question-language.js';
 import { OverPage } from '../components/OverPage.jsx';
 import { inkWaiting } from '../lib/ink-drafts.js';
+import { lazyWithRetry } from '../lib/lazy-retry.js';
+
+// The set's map: beside the question where there is room for two columns, behind the position pill everywhere.
+const loadExamMap = () => import('../components/ExamMap.jsx');
+const ExamMap = lazyWithRetry(loadExamMap, (m) => ({ default: m.ExamMap }));
+const ExamMapDialog = lazyWithRetry(loadExamMap, (m) => ({ default: m.ExamMapDialog }));
 
 export default function ExamView({ currentQ, currentIdx, questions, questionDeadline, timedOutIdx, useTimer, isBookmarked, toggleBookmark, currentAnswer, answerCurrent, nextQ, prevQ, notes, setNote, jumpToQ, answers, bookmarks, user, goHome, mode, instantFeedback, onOpenWiki, sessionId = null, setUiLang }) {
   const [showNote, setShowNote] = useState(false);
@@ -41,6 +49,28 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
   const isLast = currentIdx === questions.length - 1;
   // Correct answers in a row up to this question, for the verdict panel.
   const answerRun = revealAnswer ? correctRun(questions, answers, currentIdx) : 0;
+  // Each question as the map and the tally show it. A verdict is told where the card has told it: a typed item once
+  // checked, a matching set once every pair is in, and a written answer never (it is graded in Review).
+  const marks = questions.map((q) => {
+    const answer = answers[q.id];
+    const full = fillFilled(q, answer);
+    const told = revealAnswer && full && !isWritingType(q) && ((q.type !== 'fill' && q.type !== 'tfc') || typedChecked(q, sessionId));
+    return {
+      state: full ? 'answered' : isAnswered(answer) ? 'part' : 'open',
+      verdict: told ? (isCorrect(q, answer) ? 'correct' : 'wrong') : null,
+      star: Boolean(bookmarks?.includes(q.id)),
+    };
+  });
+  const told = marks.filter((m) => m.verdict);
+  const rightNow = told.filter((m) => m.verdict === 'correct').length;
+  // Two columns from a tablet on its side: one to read (the question, its picture and its reason) and one to tap (the
+  // options and the way on). Most people tap with the right hand; the student's own choice is kept on this device.
+  const wide = useMediaQuery('(min-width: 1024px)');
+  const [tapLeft, setTapLeft] = useState(() => { try { return localStorage.getItem('vmx-tap-side') === 'left'; } catch { return false; } });
+  const swapSides = () => {
+    setTapLeft(!tapLeft);
+    try { localStorage.setItem('vmx-tap-side', tapLeft ? 'right' : 'left'); } catch { /* storage blocked: it holds for this set */ }
+  };
   // A practice set whose every answer is already in: the last button shows
   // the result. The "ส่งข้อสอบ?" check is for a paper, or for blanks.
   const practiceDone = revealAnswer && questions.every((q) => fillFilled(q, answers[q.id]));
@@ -54,7 +84,7 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
     // Global timers: a test harness's window may not carry them.
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 600));
     const cancel = window.cancelIdleCallback || clearTimeout;
-    const id = idle(() => { preloadMochiRig(); }, { timeout: 2000 });
+    const id = idle(() => { preloadMochiRig(); loadExamMap().catch(() => {}); }, { timeout: 2000 });
     return () => cancel(id);
   }, []);
 
@@ -161,24 +191,13 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
           );
         })()}
         <div className="vmx-exam-top-right">
-        {revealAnswer && (() => {
-          // Running tally over auto-gradable answered questions — the
-          // motivational "✓ n/m" chip. Writing types self-grade in Review,
-          // so they stay out of the count entirely. A typed item (fill, tfc)
-          // counts once checked: before that the tally would say whether the
-          // text being typed is right.
-          const graded = questions.filter((q) => !isWritingType(q) && isAnswered(answers[q.id])
-            && ((q.type !== 'fill' && q.type !== 'tfc') || typedChecked(q, sessionId)));
-          // Its place is kept before the first answer, so the header does not grow and the
-          // card does not jump down when that answer lands.
-          if (!graded.length) return <div className="vmx-live-score is-empty" aria-hidden="true">✓ 0/0</div>;
-          const ok = graded.filter((q) => isCorrect(q, answers[q.id])).length;
-          return (
-            <div className={`vmx-live-score ${ok / graded.length >= 0.6 ? '' : 'low'}`} title="คะแนนสดของชุดนี้ (เฉพาะข้อตรวจอัตโนมัติ)">
-              ✓ {ok}<span className="vmx-live-of">/{graded.length}</span>
-            </div>
-          );
-        })()}
+        {/* The running tally of what the map marks right or wrong. Its place is kept before the first answer, so the
+            header does not grow and the card does not jump down when that answer lands. */}
+        {revealAnswer && (told.length ? (
+          <div className={`vmx-live-score ${rightNow / told.length >= 0.6 ? '' : 'low'}`} title="คะแนนสดของชุดนี้ (เฉพาะข้อตรวจอัตโนมัติ)">
+            ✓ {rightNow}<span className="vmx-live-of">/{told.length}</span>
+          </div>
+        ) : <div className="vmx-live-score is-empty" aria-hidden="true">✓ 0/0</div>)}
         {/* Last, so it keeps the right edge on every question, with a score beside it or none. */}
         {useTimer && (
           <ExamClock announce deadline={questionDeadline} writing={currentQ?.type === 'essay' || currentQ?.type === 'short'} />
@@ -246,14 +265,17 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
         // The clock as an element: the case sheet shows it without importing it, so the clock stays in
         // this chunk and is not split into a file of its own that Home fetches when it warms this view.
         clock={useTimer && questionDeadline ? <ExamClock deadline={questionDeadline} /> : null}
+        beside={wide && questions.length > 1 ? (
+          <OptionalFeature><ExamMap marks={marks} currentIdx={currentIdx} onJump={jumpToQ} onSwap={swapSides} /></OptionalFeature>
+        ) : null}
+        wide={wide} tapLeft={tapLeft}
       />
       </div>
 
-      {/* Previous and next, in one row. A phone keeps this row at the bottom
-          of the screen (.vmx-exam-actions in styles.css) so the next question
-          is always one thumb away, under the answer or under the explanation.
-          The exam map opens from the position pill in the header. */}
-      <div className={`vmx-btn-row vmx-exam-actions${passage ? ' has-passage' : ''}${passage && hasTable(passage) ? ' is-data' : ''}`}>
+      {/* Previous and next, in one row at the foot of the screen (.vmx-exam-actions in styles.css), so the next question
+          is one thumb away under the answer and under the explanation. On a wide screen it stands under the options, on
+          the side the student taps. The exam map opens from the position pill in the header. */}
+      <div className={`vmx-btn-row vmx-exam-actions${twoSided(currentQ) ? ' is-sided' : ''}${passage ? ' has-passage' : ''}${passage && hasTable(passage) ? ' is-data' : ''}${tapLeft ? ' is-tap-left' : ''}`}>
         <button className="vmx-btn vmx-btn-ghost vmx-exam-prev" onClick={prevQ} disabled={currentIdx === 0}><Way to="back" /> <span className="w">ข้อก่อนหน้า</span></button>
         {/* Between the article or the table and its question (Question.jsx draws the button here). It floated over the
             card, and hid the end of the last option. */}
@@ -266,15 +288,15 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
         </button>
       </div>
 
-      {showNav && jumpToQ && (
-        <NavGrid
-          questions={questions}
-          answers={answers}
-          bookmarks={bookmarks}
-          currentIdx={currentIdx}
-          onJump={(i) => { jumpToQ(i); setShowNav(false); }}
-          onClose={() => setShowNav(false)}
-        />
+      {showNav && (
+        <OptionalFeature label="แผนผังข้อสอบ" onClose={() => setShowNav(false)} pending={<OverlayPending label="แผนผังข้อสอบ" />}>
+          <ExamMapDialog
+            marks={marks}
+            currentIdx={currentIdx}
+            onJump={(i) => { jumpToQ(i); setShowNav(false); }}
+            onClose={() => setShowNav(false)}
+          />
+        </OptionalFeature>
       )}
 
       {/* Leaving parks the current set. App.goHome resets only the active
@@ -360,101 +382,5 @@ export default function ExamView({ currentQ, currentIdx, questions, questionDead
         </OverPage>
       )}
     </>
-  );
-}
-
-// In the middle, so the questions before and after it show too. At the edge WebKit left a sliver of it cut.
-const showCell = (cell) => cell?.scrollIntoView({ block: 'center' });
-
-function NavGrid({ questions, answers, bookmarks, currentIdx, onJump, onClose }) {
-  const answered = questions.filter((q) => fillFilled(q, answers[q.id])).length;
-  const dialogRef = useModalFocus({ onClose });
-
-  return (
-    <OverPage>
-    <div className="vmx-modal-overlay" onClick={onClose}>
-      <div
-        ref={dialogRef}
-        className="vmx-modal has-head"
-        onClick={(e) => e.stopPropagation()}
-        style={{ maxWidth: 720 }}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="vmx-nav-grid-title"
-        tabIndex={-1}
-        data-vmx-modal="true"
-      >
-        <div className="vmx-modal-head">
-          <div style={{ flex: 1 }}>
-            <h2 id="vmx-nav-grid-title" style={{ margin: 0, fontSize: 18 }}>แผนผังข้อสอบ</h2>
-            <p style={{ margin: 0, fontSize: 14, color: 'var(--clr-ink-soft)' }}>
-              {`ตอบแล้ว ${answered} จาก ${questions.length} ข้อ`}
-            </p>
-          </div>
-          <CloseButton onClick={onClose} />
-        </div>
-        <div className="vmx-modal-body">
-          <div className="vmx-nav-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(48px, 1fr))', gap: 8 }}>
-            {questions.map((q, i) => {
-              const answeredHere = fillFilled(q, answers[q.id]);
-              // Typed into, with a blank still empty: neither done nor untouched.
-              const partHere = !answeredHere && isAnswered(answers[q.id]);
-              const isBookmarked = bookmarks?.includes(q.id);
-              const isCurrent = i === currentIdx;
-              return (
-                <button
-                  key={q.id}
-                  type="button"
-                  // The map opens at the question the student is on, however long the set.
-                  ref={isCurrent ? showCell : undefined}
-                  onClick={() => onJump(i)}
-                  title={`ข้อ ${i + 1}${answeredHere ? ', ตอบแล้ว' : partHere ? ', เติมไม่ครบ' : ''}${isBookmarked ? ', บันทึกไว้' : ''}`}
-                  aria-label={`ข้อ ${i + 1}${isCurrent ? ', ข้อปัจจุบัน' : ''}${answeredHere ? ', ตอบแล้ว' : partHere ? ', เติมไม่ครบ' : ', ยังไม่ตอบ'}${isBookmarked ? ', บันทึกไว้' : ''}`}
-                  data-state={answeredHere ? 'answered' : partHere ? 'part' : 'open'}
-                  style={{
-                    all: 'unset',
-                    cursor: 'pointer',
-                    textAlign: 'center',
-                    padding: '10px 4px',
-                    borderRadius: 8,
-                    fontVariantNumeric: 'tabular-nums',
-                    fontSize: 15,
-                    fontWeight: isCurrent ? 700 : 500,
-                    position: 'relative',
-                    background: isCurrent
-                      ? 'var(--clr-ink)'
-                      : answeredHere
-                        ? 'var(--clr-sage-soft)'
-                        : 'var(--clr-surface-2)',
-                    color: isCurrent ? 'var(--clr-surface)' : 'var(--clr-ink)',
-                    border: isCurrent ? '2px solid var(--clr-ink)' : partHere ? '2px dashed var(--clr-part)' : '1px solid var(--clr-border)',
-                    transition: 'transform 0.1s',
-                    minHeight: 44,
-                  }}
-                  onMouseEnter={(e) => { if (!isCurrent) e.currentTarget.style.transform = 'translateY(-1px)'; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.transform = ''; }}
-                >
-                  {i + 1}
-                  {isBookmarked && (
-                    <span style={{ position: 'absolute', top: 3, right: 3, display: 'flex', color: isCurrent ? 'var(--clr-surface)' : 'var(--clr-gold-text)' }}><NavIcon name="star" size={12} filled /></span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          <div style={{ marginTop: 12, display: 'flex', gap: 12, fontSize: 14, color: 'var(--clr-ink-soft)', flexWrap: 'wrap' }}>
-            <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-ink)', borderRadius: 3, verticalAlign: 'middle', marginRight: 4 }} /> ข้อปัจจุบัน</span>
-            <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-sage-soft)', borderRadius: 3, verticalAlign: 'middle', marginRight: 4 }} /> ตอบแล้ว</span>
-            <span><span style={{ display: 'inline-block', width: 12, height: 12, background: 'var(--clr-surface-2)', borderRadius: 3, border: '1px solid var(--clr-border)', verticalAlign: 'middle', marginRight: 4 }} /> ยังไม่ตอบ</span>
-            {questions.some((q) => isAnswered(answers[q.id]) && !fillFilled(q, answers[q.id])) && (
-              <span><span style={{ display: 'inline-block', width: 12, height: 12, borderRadius: 3, border: '2px dashed var(--clr-part)', verticalAlign: 'middle', marginRight: 4, boxSizing: 'border-box' }} /> เติมไม่ครบ</span>
-            )}
-            <span><span style={{ display: 'inline-flex', verticalAlign: 'middle', marginRight: 4, color: 'var(--clr-gold-text)' }}><NavIcon name="star" size={14} filled /></span> บันทึกไว้</span>
-          </div>
-        </div>
-      </div>
-    </div>
-    </OverPage>
   );
 }

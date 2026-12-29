@@ -25,7 +25,7 @@ const packed = (value) => Boolean(value) && Object.prototype.toString.call(value
 const asUrl = (href, base) => { try { return new URL(href, base); } catch { return null; } };
 
 /** The address of the file that did not arrive: from the error, or in WebKit from the load itself. */
-function lostUrl(err, source, base) {
+export function lostUrl(err, source, base = import.meta.url) {
   const message = String(err?.message || '');
   const named = /https?:\/\/[^\s'"]+?\.(?:m?js|jsx)(?=[?#\s'"]|$)/.exec(message)?.[0];
   if (named) return asUrl(named);

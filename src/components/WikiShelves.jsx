@@ -7,15 +7,18 @@
 // spine pulls its volume out: the contents card opens under the shelf, and
 // Escape or "ปิดเล่ม" puts it back with focus on the spine. The cloth is the
 // subject's bookplate paper turned into cloth, light or dark with the theme.
+// Under the first shelf the picture books face the reader: one for each
+// collection of real pictures.
 // ============================================================
 
-import { useEffect, useState } from 'react';
-import Mochi from './Mochi.jsx';
-import { SHELF_SUBJECTS, SHELF_TOPICS } from '../lib/vetwiki/shelf.generated.js';
+import { Fragment, useEffect, useState } from 'react';
+import { SHELF_SUBJECTS } from '../lib/vetwiki/shelf.generated.js';
+import { PICTURE_BOOKS, PLATE_COUNTS } from '../lib/vetwiki/shelf-more.generated.js';
 import { SUBJECT_COVERS } from '../data/subject-covers.js';
 import { motionIsReduced } from '../lib/motion-preferences.js';
 import { keepWords } from '../lib/richtext.jsx';
 import { thaiDay } from '../lib/vetwiki/thai-day.js';
+import { uiText, useShownLang } from '../lib/ui-lang.js';
 import '../styles-wiki-shelves.css';
 
 // The open volume belongs to this history entry, so Back from a chapter finds
@@ -38,7 +41,7 @@ export function spineSize({ topics = 0, sections = 0 } = {}) {
 
 /** What a spine can carry: the name before a comma or a bracket. */
 export function spineLabel(name) {
-  return String(name || '').split(/,\s|\s\(/)[0];
+  return String(name || '').split(/,\s|\s\(/)[0].replace(/^Veterinary (?=[A-Z])/, '');
 }
 
 /**
@@ -46,17 +49,46 @@ export function spineLabel(name) {
  * (56 px are kept for the bands and the count), never under 14 px for Thai
  * or 13 px for Latin. Widths in em per base character, marks taking none.
  */
-export function spineFontSize(label, height) {
+/** The label's size on its spine, and whether it takes two lines of it: names in English are up to twice as long. */
+export function spineType(label, height) {
   const bases = [...String(label).replace(/\p{M}/gu, '')];
   const em = bases.reduce((w, ch) => w + (/\p{Script=Thai}/u.test(ch) ? 0.62 : 0.55), 0) || 1;
   const thai = bases.some((ch) => /\p{Script=Thai}/u.test(ch));
-  return Math.max(thai ? 14 : 13, Math.min(15, Math.floor((height - 56) / em)));
+  const size = Math.max(thai ? 14 : 13, Math.min(15, Math.floor((height - 56) / em)));
+  return { size, long: size * em > height - 56 };
 }
 
 const n = (v) => Number(v || 0).toLocaleString('en-US');
 
-function Volume({ id, name, code, year, topics, onOpenTopic, onClose, isRead, isListed }) {
+
+/** The library's pictures of a pulled-out volume (shelf-plates.generated.js), in places kept for them until they are here. */
+function usePlates(id) {
+  const count = PLATE_COUNTS[id] || 0;
+  const [got, setGot] = useState(null); // with the volume they are of: the next one pulled out takes the same place on the page
+  useEffect(() => {
+    if (!count) return undefined;
+    let live = true;
+    import('../lib/vetwiki/shelf-plates.generated.js').then(({ PLATES }) => PLATES[id] || [], () => []).then((all) => { if (live) setGot({ id, all }); });
+    return () => { live = false; };
+  }, [id, count]);
+  return got?.id === id ? got.all : Array.from({ length: count }, () => null);
+}
+
+/** A link into another page of the site that Back leads out of, and that opens in a tab of its own when asked. */
+function toPage(view, path) {
+  return {
+    href: path,
+    onClick: (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      window.dispatchEvent(new CustomEvent('vmx-open-library', { detail: { view, path: view === 'tissues' ? path : undefined } }));
+    },
+  };
+}
+
+function Volume({ id, name, topics, onOpenTopic, onClose, isRead, isListed }) {
   const s = SHELF_SUBJECTS[id];
+  const plates = usePlates(id);
   // Out of the topics the reading list holds: a VetWiki-only page cannot be
   // marked, and "6 of 7" could never become 7.
   const listed = topics.filter(isListed);
@@ -70,18 +102,19 @@ function Volume({ id, name, code, year, topics, onOpenTopic, onClose, isRead, is
         <span className="vw-volume-cover-title">{spineLabel(name)}</span>
       </div>
       <div className="vw-volume-body">
-        <p className="vw-volume-kicker">
-          {year ? <span>ปี {year}</span> : null}
-          {code ? <span>{code}</span> : null}
-        </p>
         <h3 className="vw-volume-title">{name}</h3>
         <ul className="vw-volume-facts">
           <li><b>{n(s.topics)}</b> หัวข้อ</li>
-          <li><b>{n(s.sections)}</b> หัวข้อย่อย</li>
-          <li><b>{n(s.claims)}</b> จุดที่ตรวจทานแล้ว</li>
           {s.newestReview && <li>ตรวจทานล่าสุด {thaiDay(s.newestReview)}</li>}
-          {read > 0 && <li className="is-read">อ่านแล้ว <b>{n(read)}</b> จาก {n(listed.length)} หัวข้อ</li>}
+          {read > 0 && <li className="is-read">อ่านแล้ว <b>{n(read)}</b> จาก {n(listed.length)}</li>}
         </ul>
+        {plates.length > 0 && (
+          <ul className="vw-volume-plates" aria-label="ภาพจริงของวิชานี้ในคลังภาพ">
+            {plates.map((plate, i) => (plate ? (
+              <li key={plate[0]}><a {...toPage('tissues', `/app/tissues#${plate[0]}`)} title={plate[1]}><img src={`/figures/tissues/${plate[2]}`} alt={plate[1]} width="84" height="84" decoding="async" /></a></li>
+            ) : <li key={i} />))}
+          </ul>
+        )}
         <ol className="vw-volume-chapters">
           {topics.map((t, i) => (
             <li key={t.id}>
@@ -105,6 +138,7 @@ function Volume({ id, name, code, year, topics, onOpenTopic, onClose, isRead, is
  *   onOpenTopic: (id) => void }} props
  */
 export default function WikiShelves({ years, ownYear, topicsBySubject, subjectInfo, onOpenTopic, isRead = () => false, isListed = () => true }) {
+  useShownLang(); // the spines are set anew for names in English
   const anyRead = years.some(([, ids]) => ids.some((id) => (topicsBySubject.get(id) || []).some(isRead)));
   const [pulled, setPulled] = useState(() => {
     const id = typeof window === 'undefined' ? null : pulledInHistory();
@@ -163,7 +197,8 @@ export default function WikiShelves({ years, ownYear, topicsBySubject, subjectIn
         // spine left on the shelf; the arrow keys walk the spines.
         const stop = ids.includes(pulled) ? pulled : ids.find((id) => SHELF_SUBJECTS[id]);
         return (
-        <section key={year} className="vw-shelf" aria-labelledby={`vw-shelf-${year}`}>
+        <Fragment key={year}>
+        <section className="vw-shelf" aria-labelledby={`vw-shelf-${year}`}>
           <h2 className="vw-year" id={`vw-shelf-${year}`}>
             {year ? `ปี ${year}` : 'วิชาอื่น'}
             {year && year === ownYear ? <small>ปีของคุณ</small> : null}
@@ -175,18 +210,18 @@ export default function WikiShelves({ years, ownYear, topicsBySubject, subjectIn
               if (!s) return null;
               const { width, height } = spineSize(s);
               const { name } = subjectInfo(id);
-              const label = spineLabel(name);
+              const label = spineLabel(uiText(name)), type = spineType(label, height);
               // A ribbon in a volume with a topic marked read in รายการอ่าน.
               const read = (topicsBySubject.get(id) || []).filter(isRead).length;
               return (
                 <li key={id} style={{
-                  '--vw-spine-w': `${width}px`, '--vw-spine-h': `${height}px`, '--vw-spine-type': `${spineFontSize(label, height)}px`,
+                  '--vw-spine-w': `${width}px`, '--vw-spine-h': `${height}px`, '--vw-spine-type': `${type.size}px`,
                   '--vw-cloth': s.cloth.light, '--vw-cloth-dark': s.cloth.dark,
                 }}>
                   <button
                     type="button"
                     id={`vw-spine-${id}`}
-                    className="vw-spine"
+                    className={`vw-spine${type.long ? ' is-long' : ''}`}
                     aria-expanded={pulled === id}
                     aria-controls={pulled === id ? `vw-volume-${id}` : undefined}
                     aria-label={`${name}, ${s.topics} หัวข้อ${read ? `, อ่านแล้ว ${read} หัวข้อ` : ''}`}
@@ -200,18 +235,11 @@ export default function WikiShelves({ years, ownYear, topicsBySubject, subjectIn
                 </li>
               );
             })}
-            {/* Mochi sits behind the last volume of the first shelf, peeking out. */}
-            {shelfIndex === 0 && (
-              <li className="vw-shelf-mochi" aria-hidden="true">
-                <Mochi state="peek" size={40} slot="wiki-shelf" />
-              </li>
-            )}
           </ul>
           {pulled && ids.includes(pulled) && (
             <Volume
               id={pulled}
               {...subjectInfo(pulled)}
-              year={year}
               topics={topicsBySubject.get(pulled) || []}
               onOpenTopic={onOpenTopic}
               onClose={putBack}
@@ -220,70 +248,33 @@ export default function WikiShelves({ years, ownYear, topicsBySubject, subjectIn
             />
           )}
         </section>
+        {shelfIndex === 0 && <PictureBooks />}
+        </Fragment>
         );
       })}
-      <p className="vw-shelf-legend">
-        ความหนาของเล่มคือจำนวนหัวข้อ ความสูงคือจำนวนหัวข้อย่อย{anyRead ? ' ริบบิ้นคือเล่มที่มีหัวข้ออ่านแล้ว' : ''}
-      </p>
+      {anyRead && <p className="vw-shelf-legend">มีหัวข้อที่อ่านแล้ว</p>}
     </div>
   );
 }
 
-/**
- * "เริ่มอ่านที่นี่": the flagship topic as a book you can open, and beside it
- * the topics with the most practice questions, ranked, the basis in the
- * heading. The book's thickness is its subject's spine width.
- * @param {{ flagship: {id, subject, title}, ranked: Array<{id, subject, title}>,
- *   heading: string, subjectInfo: (id) => {name, code}, onOpenTopic: (id) => void }} props
- */
-export function WikiFeatured({ flagship, ranked, heading, subjectInfo, onOpenTopic }) {
-  const s = SHELF_SUBJECTS[flagship.subject];
-  const cover = SUBJECT_COVERS[flagship.subject];
-  const [sections, claims] = SHELF_TOPICS[flagship.id] || [0, 0];
-  const { name } = subjectInfo(flagship.subject);
+/** The collections of real pictures as books that face the reader, each with one of its own pictures on the cover. */
+export function PictureBooks() {
   return (
-    <section className="vw-featured" aria-labelledby="vw-featured-kicker">
-      <button
-        type="button"
-        className="vw-book"
-        onClick={() => onOpenTopic(flagship.id)}
-        aria-labelledby="vw-book-read vw-featured-title"
-        style={{ '--vw-cloth': s?.cloth.light, '--vw-cloth-dark': s?.cloth.dark, '--vw-book-depth': `${s ? spineSize(s).width : 44}px` }}
-      >
-        <span id="vw-book-read" hidden>อ่านหัวข้อ</span>
-        <span className="vw-book-kicker" aria-hidden="true"><span>VetWiki</span><span>{spineLabel(name)}</span></span>
-        {cover?.src && <span className="vw-book-plate" aria-hidden="true" style={{ '--vw-plate': `url(${cover.src})` }} />}
-        {/* A cover sets each language on its own line, so "โรคพิษสุนัขบ้า" never breaks after "Rabies —". */}
-        <span className="vw-book-title" aria-hidden="true" lang="th">
-          {flagship.title.split(/\s+[—–]\s+/).map((part, i) => <span key={i}>{part}</span>)}
-        </span>
-      </button>
-      <div className="vw-featured-text">
-        <p className="vw-featured-kicker" id="vw-featured-kicker">เริ่มอ่านที่นี่</p>
-        <h2 className="vw-featured-title" id="vw-featured-title" lang="th">{keepWords(flagship.title)}</h2>
-        <p className="vw-featured-meta">
-          <span>{name}</span>
-          {sections > 0 && <span>{n(sections)} หัวข้อย่อย</span>}
-          {claims > 0 && <span>ตรวจทานแล้ว {n(claims)} จุด</span>}
-        </p>
-        <button type="button" className="vmx-btn vmx-btn-primary vmx-btn-sm" onClick={() => onOpenTopic(flagship.id)}>อ่านหัวข้อนี้</button>
-        {ranked.length > 0 && (
-          <>
-            <h3 className="vw-ranked-head">{heading}</h3>
-            <ol className="vw-ranked">
-              {ranked.map((r, i) => (
-                <li key={r.id}>
-                  <button type="button" onClick={() => onOpenTopic(r.id)}>
-                    <span className="vw-ranked-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="vw-ranked-title" lang="th">{keepWords(r.title)}</span>
-                    <span className="vw-ranked-subject">{subjectInfo(r.subject).name}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </>
-        )}
-      </div>
+    <section className="vw-shelf vw-plates" aria-labelledby="vw-plates-head">
+      <h2 className="vw-year" id="vw-plates-head">สมุดภาพ<small>{PICTURE_BOOKS.length} เล่ม</small></h2>
+      <ul>
+        {PICTURE_BOOKS.map(({ id, view, path, th, count, unit, cover }) => (
+          <li key={id}>
+            <a {...toPage(view, path)}>
+              <span className="vw-plates-cover">
+                <img src={`/${cover}`} alt="" width="240" height="312" loading="lazy" decoding="async" />
+                <span className="vw-plates-title">{th}</span>
+              </span>
+              <span className="vw-plates-count">{`${n(count)} ${unit}`}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

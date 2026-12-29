@@ -577,14 +577,6 @@ export default {
     "doc": "1-animal-disease-surveillance-sj-2026-6ec43c",
     "page": 46
    }
-  },
-  {
-   "number": "=  A 95% chance of detecting at least one infected animal in the population, if 1%",
-   "t": 5100,
-   "slide": {
-    "doc": "1-animal-disease-surveillance-sj-2026-6ec43c",
-    "page": 46
-   }
   }
  ]
 };

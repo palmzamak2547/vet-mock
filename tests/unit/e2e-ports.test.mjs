@@ -12,8 +12,9 @@ const EPHEMERAL_FROM = 32768;
 test('e2e servers listen below the ephemeral port range', async () => {
   const ports = [
     ['tests/e2e/local-port.js', (await import('../e2e/local-port.js')).LOCAL_E2E_PORT],
-    // The default only: VCA_E2E_PORT may name another port for a second checkout's run.
+    // The defaults only: VCA_E2E_PORT and AI_E2E_PORT may name another port for a second checkout's run.
     ['vca/playwright.config.js', Number(read('vca/playwright.config.js').match(/VCA_E2E_PORT \|\| (\d+)/)?.[1])],
+    ['ai/playwright.config.js', Number(read('ai/playwright.config.js').match(/AI_E2E_PORT \|\| (\d+)/)?.[1])],
   ];
   for (const m of read('.github/workflows/smoke-e2e.yml').matchAll(/--port (\d+)/g)) ports.push(['smoke-e2e.yml', Number(m[1])]);
   assert.ok(ports.length >= 3, `found ${ports.length} ports`);

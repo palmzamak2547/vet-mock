@@ -106,12 +106,23 @@ for (const paper of wrapUpPapers()) {
 // serve exactly what they print (it had 0 mismatches before the move).
 for (const paper of SET_PAPERS) {
   const { year, phase, subject } = paper;
-  test(`${subject} ${phase}: every lecturer-card button serves the number it prints`, () => {
+  test(`${subject} ${phase}: every lecturer-card button serves the number it prints`, async () => {
     const calls = [];
     const inst = mount(LecturerSets, { subject, topics: [], onStart: (a) => calls.push(a), selectedYear: year, selectedPhase: phase });
-    const buttons = findAll(inst.tree, (n) => n.type === 'button' && /vmx-lect-(cover-hit|btn)/.test(String(n.props.className || '')));
-    assert.ok(buttons.length > 0, `${subject}: no lecturer buttons`);
+    // One card is open at a time: open each from the row of lecturers.
+    const pickAt = (i) => findAll(inst.tree, (n) => n.type === 'button' && n.props.className === 'vmx-lect-pick')[i];
+    const buttons = [];
     const problems = [];
+    for (let i = 0; pickAt(i); i += 1) {
+      const promised = / (\d+) (?:ข้อ|ชุด)$/.exec(textOf(pickAt(i)))?.[1] ?? /(\d+) ข้อ$/.exec(textOf(pickAt(i)))?.[1];
+      pickAt(i).props.onClick();
+      await settle(inst);
+      const opened = findAll(inst.tree, (n) => n.type === 'button' && /vmx-lect-(cover-hit|btn)/.test(String(n.props.className || '')));
+      assert.ok(opened.length > 0, `${subject}: lecturer ${i + 1} has no buttons`);
+      if (!opened.some((btn) => textOf(btn).includes(promised))) problems.push(`lecturer ${i + 1}: the row says ${promised}, no button in the card does`);
+      buttons.push(...opened);
+    }
+    assert.ok(buttons.length > 0, `${subject}: no lecturer buttons`);
     for (const btn of buttons) {
       if (btn.props.disabled) continue;
       calls.length = 0;

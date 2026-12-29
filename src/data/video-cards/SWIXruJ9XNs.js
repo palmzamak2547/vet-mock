@@ -362,22 +362,6 @@ export default {
    }
   },
   {
-   "number": "< 3 years",
-   "t": 6300,
-   "slide": {
-    "doc": "derm-7-nutritional-skin-disease-fd17b2",
-    "page": 13
-   }
-  },
-  {
-   "number": "> 3 years",
-   "t": 6300,
-   "slide": {
-    "doc": "derm-7-nutritional-skin-disease-fd17b2",
-    "page": 13
-   }
-  },
-  {
    "number": "v 8-12 weeks of elimination diet",
    "t": 6540,
    "slide": {

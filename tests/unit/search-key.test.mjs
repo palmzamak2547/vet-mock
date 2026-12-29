@@ -75,14 +75,14 @@ const { default: CommandPalette } = await loadModule('src/components/CommandPale
   { match: '/data/instructors\\.js$', contents: 'export const ALL_INSTRUCTORS = [];' },
   { match: '/data/question-delivery\\.generated\\.js$', contents: 'export const isQuestionDeliverable = () => true;' },
   { match: '/lib/user-flashcards\\.js$', contents: 'export const loadUserFlashcards = () => [];' },
-  { match: '/lib/vetwiki/registry\\.js$', contents: 'export const listTopics = () => [];' },
+  { match: '(^|/)vetwiki/registry\\.js$', contents: 'export const listTopics = () => [];' },
   { match: '/hooks/useModalFocus\\.js$', contents: 'export const useModalFocus = () => ({ current: null });' },
   { match: '(^|/)Mochi\\.jsx$', contents: 'export default () => null;' },
   { match: '(^|/)ErrorBoundary\\.jsx$', contents: 'export default ({ children }) => children;' },
   { match: '/lib/dialog\\.js$', contents: 'export const alertDialog = () => {}; export const confirmDialog = async () => false;' },
   { match: '/lib/omni-intents\\.js$', contents: 'export const detectIntents = () => []; export const detectStudyIntent = () => null; export const studyActions = () => ({ actions: [], missing: null });' },
-  { match: '/lib/omni-sources\\.js$', contents: 'export const OMNI_SOURCES = [];' },
-  { match: '/lib/library\\.js$', contents: 'export const openDocInTab = async () => {}; export const displayDocTitle = t => t; export const openDocOrOffer = async () => "opened"; export const docOpenMode = () => ({ action: "read" }); export const readerPayload = doc => doc; export const recordRecentDoc = () => {}; export const resolveDocUrl = async () => "";' },
+  { match: '(^|/)instructor-index\.js$', contents: 'export const INSTRUCTOR_INDEX = [];' },
+  { match: '(^|/)library\\.js$', contents: 'export const getLibraryCatalog = async () => ({ docs: [] }); export const subjectMeta = () => null; export const formatBytes = () => ""; export const indexDocs = () => []; export const openDocInTab = async () => {}; export const displayDocTitle = t => t; export const openDocOrOffer = async () => "opened"; export const docOpenMode = () => ({ action: "read" }); export const readerPayload = doc => doc; export const recordRecentDoc = () => {}; export const resolveDocUrl = async () => "";' },
 ] });
 
 const searchInput = (view) => findAll(view.tree, (n) => n.type === 'input' && n.props['aria-label'] === 'ค้นหาใน VetMock')[0];
@@ -138,4 +138,10 @@ test('two questions that open alike are two rows, and a word late in a stem find
     await type(view, 'ulceration');
     assert.ok(rows(view).some((r) => r.includes('seven-year-old')), 'a word past the 100 characters the row shows');
   });
+});
+
+test('the small figures of a formula are found by the ones a keyboard has, and the other way round', () => {
+  for (const [stored, typed] of [['PaCO₂ สูง', 'co2'], ['HCO₃⁻', 'hco3-'], ['Na⁺', 'na+'], ['10⁶ CFU/mL', '106 cfu'], ['−20 °C', '-20'], ['CO2', 'CO₂'], ['ม²', 'ม2']]) {
+    assert.ok(matchesAll(searchKey(stored), searchTerms(typed)), `${typed} does not find ${stored}`);
+  }
 });

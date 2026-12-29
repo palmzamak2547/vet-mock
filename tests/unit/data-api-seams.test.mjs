@@ -13,7 +13,7 @@
 //        comment stayed on everyone else's screen.
 //
 // supabase.js reads import.meta.env and cannot load outside Vite, so Node's
-// module hooks swap that one import, only for api.js, for a stub this test
+// module hooks swap that one import, only for these two files, for a stub this test
 // drives. The rest of api.js runs as shipped.
 // ============================================================
 
@@ -24,7 +24,7 @@ import { registerHooks } from 'node:module';
 registerHooks({
   resolve(specifier, context, nextResolve) {
     const parent = String(context.parentURL || '').split('?')[0];
-    if (parent.endsWith('/src/lib/api.js') && specifier === './supabase.js') {
+    if (/\/src\/lib\/(api|question-comments)\.js$/.test(parent) && specifier === './supabase.js') {
       return { url: 'vetmock-test:data-api-supabase', shortCircuit: true };
     }
     return nextResolve(specifier, context);
@@ -40,7 +40,7 @@ registerHooks({
   },
 });
 
-const api = await import('../../src/lib/api.js');
+const api = { ...await import('../../src/lib/api.js'), ...await import('../../src/lib/question-comments.js') };
 
 // ── B12 ────────────────────────────────────────────────────────────
 test('B12: a refused exam result carries the HTTP status the outbox decides on', async () => {

@@ -200,7 +200,7 @@ export default {
   },
   {
    "t": 1020,
-   "title": "increased mortality from heat stress, loss of egg production",
+   "title": "",
    "line": "อะฟลาท็อกซินทำให้ตายเพิ่มจาก heat stress ไข่ลด ตับถูกคัดทิ้ง เบื่ออาหาร และระบบสืบพันธุ์ผิดปกติ",
    "slides": [
     {
@@ -415,7 +415,7 @@ export default {
   },
   {
    "t": 3300,
-   "title": "thymus atrophy",
+   "title": "thymus atrophy",
    "line": "สารพิษจากเชื้อรากดภูมิคุ้มกัน ทำให้ thymus ฝ่อ และ CMI กับ HI บกพร่อง",
    "slides": [
     {
@@ -591,7 +591,7 @@ export default {
    "t": 0
   },
   {
-   "number": "Moisture content > 13%",
+   "number": "Moisture content > 13%",
    "t": 0,
    "slide": {
     "doc": "mycotoxicosis-in-poultry-27-ต-ค-69-ccd81f",
@@ -599,7 +599,7 @@ export default {
    }
   },
   {
-   "number": "Relative humidity >80%",
+   "number": "Relative humidity >80%",
    "t": 0,
    "slide": {
     "doc": "mycotoxicosis-in-poultry-27-ต-ค-69-ccd81f",
@@ -607,7 +607,7 @@ export default {
    }
   },
   {
-   "number": "Temperature > 30°C (fluctuating)",
+   "number": "Temperature > 30°C (fluctuating)",
    "t": 0,
    "slide": {
     "doc": "mycotoxicosis-in-poultry-27-ต-ค-69-ccd81f",

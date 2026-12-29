@@ -36,7 +36,8 @@ import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from './OptionalFeature.jsx';
 import { originPaperNote, originPaperTag } from '../lib/exam-scope.js';
 import { humanSource, recordingMoments, momentHref } from '../lib/source-label.js';
-import { sourceLineAfterAnswer, readableSource as readable, cautionChipShown, tagTopicLabels } from '../lib/source-line.js';
+import { sourceLineAfterAnswer, readableSource as readable, tagTopicLabels } from '../lib/source-line.js';
+import { cautionChipShown } from '../lib/caution.js';
 // Lazy: a question pays for the video code only when its source opens.
 const TopicClips = lazyWithRetry(() => import('./TopicClips.jsx'));
 import { isDisplayableWikiRef, getEligibleCitationForQuestion } from '../lib/citation-gate.js';

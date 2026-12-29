@@ -101,6 +101,10 @@ class FakeElement extends FakeNode {
     this.attributes = new Map();
     this.style = new FakeStyle();
   }
+
+  // Where a page moves the student: nothing to see here, and nothing to fail on.
+  focus() {}
+  scrollIntoView() {}
   setAttribute(name, value) { this.attributes.set(name, String(value)); }
   getAttribute(name) { return this.attributes.has(name) ? this.attributes.get(name) : null; }
   hasAttribute(name) { return this.attributes.has(name); }

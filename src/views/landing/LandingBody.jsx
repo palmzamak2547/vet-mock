@@ -30,6 +30,7 @@ import { FamilyLinks } from '../../lib/family/FamilyMenu.jsx';
 import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyWithRetry } from '../../lib/lazy-retry.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
+import AppScreen from '../../components/AppScreen.jsx';
 import Mochi from '../../components/Mochi.jsx';
 import SubjectCover from '../../components/SubjectCover.jsx';
 
@@ -431,7 +432,8 @@ function Hero({ p }) {
 // ============================================================
 // Subjects: the real list, filterable, on the app's own plates
 // ============================================================
-const subjectLabel = (t, s) => t.subjNames?.[s.id] || s.name;
+// An English page names a course in English and leaves its Thai name out; the Thai page says both.
+const subjectLabel = (p, s) => p.t.subjNames?.[s.id] || (p.lang === 'en' && s.sub) || s.name;
 
 const FIRST_SHOWN = 12;
 
@@ -444,7 +446,7 @@ function Subjects({ p }) {
   const byCount = useMemo(() => [...p.realSubjects].sort((a, b) => b.count - a.count), [p.realSubjects]);
   const q = query.trim();
   // The same words the app's own search of courses knows (หมู, วัว, "com 5").
-  const entries = useMemo(() => new Map(p.realSubjects.map((s) => [s.id, subjectSearchEntry({ id: s.id, name: s.name, name_en: `${s.sub || ''} ${subjectLabel(t, s)}` })])), [p.realSubjects, t]);
+  const entries = useMemo(() => new Map(p.realSubjects.map((s) => [s.id, subjectSearchEntry({ id: s.id, name: s.name, name_en: `${s.sub || ''} ${t.subjNames?.[s.id] || ''}` })])), [p.realSubjects, t]);
   const filtered = p.realSubjects.filter((s) => (!year || s.year === year) && (!q || subjectMatches(entries.get(s.id), q)));
   // With no filter, open on the biggest subjects and let the rest unfold.
   const windowed = !year && !q && !all;
@@ -462,7 +464,7 @@ function Subjects({ p }) {
     return () => window.clearInterval(id);
   }, [onScreen]);
   const cycle = byCount.slice(0, 8);
-  const hint = cycle.length ? subjectLabel(t, cycle[tick % cycle.length]) : '';
+  const hint = cycle.length ? subjectLabel(p, cycle[tick % cycle.length]) : '';
 
   return (
     <section id="subjects" ref={ref} data-screen-label="Subjects" className="lp-subjects">
@@ -492,8 +494,8 @@ function Subjects({ p }) {
               <button key={s.id} type="button" className="lp-subject" onClick={(e) => p.portal(() => p.onPickSubject(s.year, s.id))(e)}>
                 <SubjectCover subjectId={s.id} />
                 <span className="lp-subject-copy">
-                  <span className="lp-subject-name">{subjectLabel(t, s)}</span>
-                  {s.sub && s.sub !== s.name && <span className="lp-subject-sub">{s.sub}</span>}
+                  <span className="lp-subject-name">{subjectLabel(p, s)}</span>
+                  {p.lang !== 'en' && s.sub && s.sub !== s.name && <span className="lp-subject-sub">{s.sub}</span>}
                 </span>
                 <span className="lp-subject-foot">
                   <span className="lp-subject-count"><b>{s.count.toLocaleString('en-US')}</b> {t.qWord}</span>
@@ -709,18 +711,6 @@ function ReadingRoom({ p }) {
 // ============================================================
 // In the app: the real screens, and what else it holds
 // ============================================================
-// One picture for each theme; the one that does not show is never asked for
-// (display: none keeps a lazy picture from loading).
-function AppScreen({ name, alt }) {
-  return (
-    <div className="lp-phone">
-      {['light', 'dark'].map((look) => (
-        <img key={look} className={`is-${look}`} src={`/landing/app-${name}-${look}.webp`} alt={alt} width={520} height={1040} loading="lazy" decoding="async" />
-      ))}
-    </div>
-  );
-}
-
 function Inside({ p }) {
   const { t } = p;
   return (
@@ -733,7 +723,7 @@ function Inside({ p }) {
       <ul className="lp-screens" aria-label={t.insideLabel} tabIndex={0}>
         {t.inside.map((s, i) => (
           <li key={s.key} className="lp-screen lp-reveal" style={{ '--i': i }}>
-            <AppScreen name={s.key} alt={s.alt} />
+            <div className="lp-phone"><AppScreen name={s.key} alt={s.alt} /></div>
             <h3>{s.title}</h3>
             <p>{typeof s.body === 'function' ? s.body(NOTE_TOPICS, NOTE_SUBJECTS) : s.body}</p>
           </li>
@@ -831,7 +821,7 @@ function Footer({ p }) {
           </nav>
         </div>
         <details className="lp-credits">
-          <summary>{t.footCredits}</summary>
+          <summary>{t.footCredits}<span className="vmx-turn" aria-hidden="true" /></summary>
           <ul>
             <li>{t.labCredit}, doi:10.5281/zenodo.19051776</li>
             <li>{t.atlasCredit}</li>

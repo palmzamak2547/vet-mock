@@ -202,7 +202,7 @@ test('run as a command in a checkout it writes the file and says so, as before',
   const r = repo();
   try {
     // The script works on the checkout it sits in, so it runs from a copy inside the throwaway one.
-    for (const rel of ['scripts/new-release.mjs', 'scripts/regen-latest-changelog.mjs', 'scripts/lib/same-generated.mjs']) {
+    for (const rel of ['scripts/new-release.mjs', 'scripts/regen-latest-changelog.mjs', 'scripts/lib/same-generated.mjs', 'src/lib/changelog-seen.js']) {
       put(r.main, rel, fs.readFileSync(path.join(repoRoot, rel), 'utf8'));
     }
     put(r.main, 'package.json', '{"type":"module"}\n');

@@ -146,7 +146,9 @@ test('page one is drawn from its own bytes, before the rest of the file is asked
     await openDeck(page, origin);
     await expect(ready(page)).toBeVisible({ timeout: 30_000 });
     expect(await page.evaluate(() => window.__percents), 'a percentage of the file is not the wait for page one').toEqual([]);
-    expect(state.asked[0], 'the start of the file, and not the file, is asked for first').toMatch(/^0-/);
+    // Its start and its end are asked for side by side, and either may reach the server first.
+    const first = state.asked.slice(0, 2);
+    expect(first.some((r) => r.startsWith('0-')) && !first.includes('whole'), `the start of the file, and not the file, is asked for first: ${first.join(', ')}`).toBe(true);
     const ranges = state.asked.filter((r) => r !== 'whole');
     expect(ranges.length, `asked: ${state.asked.join(', ')}`).toBeLessThanOrEqual(4);
     expect(state.byRange / FILE.length, 'the places of the other pages are not read for page one').toBeLessThan(0.25);

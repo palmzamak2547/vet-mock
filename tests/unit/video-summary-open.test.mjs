@@ -140,8 +140,8 @@ test('the player speaks Thai to the student and never names the storage API', ()
     assert.ok(!SRC.includes(gone), `VideoView still says ${JSON.stringify(gone)}`);
   }
   for (const said of [
-    'หมายเหตุ:',
-    'คลิปที่เพิ่มเองและประวัติการดูเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น',
+    'คลิปเป็นของเจ้าของช่องบน YouTube',
+    'คลิปที่เพิ่มเองเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น',
     '<Way to="back" /> ก่อนหน้า',
     'ถัดไป <Way />',
     'กำลังเล่นคลิปที่ {currentIdx + 1}',
@@ -165,10 +165,11 @@ test('the paging buttons keep their Thai titles and their handlers', () => {
 
 // ── the shelf's subject chips ────────────────────────────────────────
 
-test('each subject chip keeps a gap before its clip count, at full strength', () => {
+test('a chip keeps a gap before its count, at full strength', () => {
   // .vmx-chip is inline-flex, which drops the trailing space of the name, so
   // the chips read 'ระบาดวิทยา2'. The gap is the chip's own, for every chip.
-  assert.match(SRC, /\{s\.name\} <span>\{count\}<\/span>/, 'the subject chip label is no longer shaped as expected, or its count is dimmed');
+  const faculty = readFileSync(new URL('../../src/views/FacultyView.jsx', import.meta.url), 'utf8');
+  assert.match(faculty, /\{name\}\{count > 0 && <span>\{count\}<\/span>\}/, 'the chip label is no longer shaped as expected, or its count is dimmed');
   const css = readFileSync(new URL('../../src/styles.css', import.meta.url), 'utf8');
   assert.match(css, /^\.vmx-chip \{[^}]*display: inline-flex;[^}]*gap: 6px;/m);
 });

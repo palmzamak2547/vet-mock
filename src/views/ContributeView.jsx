@@ -257,7 +257,7 @@ function ContributeForm({ goHome, setView, user, selectedYear = 4 }) {
   const tf = payload.q_type === 'tf';
 
   return (
-    <div className="vmx-form-page">
+    <div className="vmx-form-page vmx-contrib">
       <BackBar onBack={goHome} label="หน้าแรก" />
       <div className="vmx-hero">
         <h1><em>ส่งคำถาม</em>เข้าคลัง</h1>

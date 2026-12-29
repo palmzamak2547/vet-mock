@@ -42,8 +42,8 @@ async function loadView(file, deps) {
   const { code } = await transformWithEsbuild(body, file, {
     loader: 'jsx', jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment',
   });
-  const imported = [...src.matchAll(/^import\s+(?:(\w+)|\{([^}]+)\})\s+from\s+'[^']+';$/gm)]
-    .flatMap(([, def, named]) => (def ? [def] : named.split(',').map((n) => n.trim()).filter(Boolean)));
+  const imported = [...src.matchAll(/^import\s+(\w+)?(?:,\s*)?(?:\{([^}]+)\})?\s+from\s+'[^']+';$/gm)]
+    .flatMap(([, def, named = '']) => [def, ...named.split(',').map((n) => n.trim())].filter(Boolean));
   return (hooks) => {
     const scope = { h, Fragment: 'Fragment' };
     for (const n of imported) {
@@ -144,7 +144,7 @@ function deferred() {
 const GROUP = { id: 'g-A', name: 'A study group', code: 'AAAAAA', openedBy: 'A' };
 const BOARD = [{ id: 'r1', user_id: 'A', profiles: { username: 'palm' }, mode: 'exam', subject: null, pct: 90, correct: 45, total: 50 }];
 const SUBJECTS = [{ id: 'com5', name: 'Companion V' }];
-const BoardRow = (await loadView('src/components/BoardRow.jsx', { nameWords, shownName, shownPicture, SUBJECTS }))({});
+const Board = (await loadView('src/components/Board.jsx', { nameWords, shownName, shownPicture, SUBJECTS }))({});
 const MEMBERS = [{ id: 'A', username: 'palm', role: 'admin' }, { id: 'M2', username: 'friend', role: 'member' }];
 
 async function detailView({ members, board, props = {}, deps = {} } = {}) {
@@ -159,7 +159,9 @@ async function detailView({ members, board, props = {}, deps = {} } = {}) {
     leaveRule,
     qualifiesForLeaderboard: () => true,
     copyText: async () => ({ ok: true }),
-    BoardRow,
+    Board,
+    EMPTY_ART: { leaderboard: '' },
+    LEADERBOARD_MIN_QUESTIONS: 5,
     confirmDialog: async (opts) => { calls.confirms.push(opts); return true; },
     alertDialog: () => {},
     thaiError: (e, fallback) => e?.message || fallback,
@@ -220,6 +222,13 @@ test('PF-20: a failed board is an error, not "nobody has scored yet"', async () 
   const { view } = await detailView({ board: () => Promise.reject(new Error('offline')) });
   assert.ok(panel(view.tree, 'error'), 'the active tab failed, so it shows its own error panel');
   assert.doesNotMatch(textOf(view.tree), /ยังไม่มีใครทำข้อสอบในกลุ่มนี้/);
+});
+
+test('a member who hides from the rankings is told so on an empty board as well', async () => {
+  const { view } = await detailView({ board: () => Promise.resolve([]) });
+  const notice = find(view.tree, (n) => n.type === 'BoardPresenceNotice');
+  assert.ok(notice, 'the notice stands over the empty board');
+  assert.equal(notice.props.rows, null, 'the empty board says itself how a name gets on it');
 });
 
 test('PF-20: tab switching still works, and the shared-questions tab is gone', async () => {
@@ -368,7 +377,7 @@ test('DA-01: a create still out when the account switches is not added to B\'s l
 
 test('DA-01: a group opened from the list remembers which account opened it', async () => {
   const { view, calls } = await groupsView();
-  find(view.tree, (n) => n.type === 'button' && textOf(n) === 'เปิด').props.onClick();
+  find(view.tree, (n) => n.type === 'button' && n.props['aria-label']?.startsWith('เปิดกลุ่ม')).props.onClick();
   assert.equal(calls.opened[0].id, 'g-A');
   assert.equal(calls.opened[0].openedBy, 'A');
 });

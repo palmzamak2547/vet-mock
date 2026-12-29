@@ -3,10 +3,12 @@ import { createPortal } from 'react-dom';
 import { useEntryState } from '../hooks/useEntryState.js';
 import { lazyWithRetry } from '../lib/lazy-retry.js';
 import OptionalFeature from '../components/OptionalFeature.jsx';
+import { OverlayPending } from '../components/OverlayPending.jsx';
 import { shownName, shownPicture, nameWords } from '../lib/public-display.js';
 import { isAutoName } from '../lib/identity-gate.js';
-import { subjectText, streakShown, bangkokDayNumber } from '../hooks/utils.js';
+import { streakShown, bangkokDayNumber } from '../hooks/utils.js';
 import { QB, isQBYearLoaded, onQBMerged } from '../data/questions.js';
+import { loadOutline, onOutline, outlineOf } from '../lib/bank-outline.js';
 import { planWaiting as planWaitingNow, welcomeShown } from '../lib/home-plan-wait.js';
 // Phase 2 perf: lightweight precomputed Q counts for header/total
 // displays — keeps "1,612 ข้อ" labels cheap and doesn't require the
@@ -19,11 +21,11 @@ import { getUpcomingExams, SEMESTER, EXAM_SCHEDULE, getNextExam, fmtThaiDate, ca
 import { SUBJECTS, SUBJECTS_BY_YEAR, YEARS, CURRENT_YEAR, visibleQuestionCount, yearForSubject, hiddenTopicIdsFor } from '../data/curriculum.js';
 import { hasNotes } from '../data/notes-registry.generated.js';
 import { librarySubjectCounts } from '../lib/library.js';
-import { LATEST_CHANGELOG, RECENT_CHANGELOG, SCOPE_LABELS } from '../data/latest-changelog.generated.js';
+import { RECENT_CHANGELOG } from '../data/recent-releases.generated.js';
 import { loadSeen, markSeen, saveSeen, unseenReleases, isNews, chipDue, loadChipDay, saveChipDay, localDay } from '../lib/changelog-seen.js';
 import { useLocalStorage } from '../hooks/useStorage.js';
 import { seasonalMochiKey } from '../lib/seasonal-mochi.js';
-import { SEASONAL_MOCHI } from '../data/art.js';
+import { EMPTY_ART, SEASONAL_MOCHI } from '../data/art.js';
 import { useBuddy } from '../hooks/useBuddy.js';
 import { homeCompanion } from '../lib/buddy.js';
 import { pickTodaysQ, readTodaysQStatus, dailyQStreak, fetchTodaysClassPulse, todayKey } from '../lib/daily-q.js';
@@ -59,6 +61,7 @@ const DailyGoalCard = lazyWithRetry(() => import('../components/DailyGoalCard.js
 const StudyBuddiesPanel = lazyWithRetry(() => import('../components/StudyBuddiesPanel.jsx'));
 // A2HS prompt chip — lazy because most users will dismiss or already
 // have it installed; no need to ship the iOS-tip modal HTML eagerly.
+const UpdateNote = lazyWithRetry(() => import('../components/UpdateNote.jsx'));
 const PWAInstallChip = lazyWithRetry(() => import('../components/PWAInstallChip.jsx'));
 // Daily Q modal — single MCQ habit loop, deterministic per-date pick.
 const TodaysQModal = lazyWithRetry(() => import('../components/TodaysQModal.jsx'));
@@ -81,7 +84,7 @@ import RingMeter from '../components/charts/RingMeter.jsx';
 import Mochi from '../components/Mochi.jsx';
 import { useMotionPreferences } from '../hooks/useMotionPreferences.js';
 import { artImgFallback } from '../lib/art-fallback.js';
-import NavIcon from '../components/NavIcon.jsx';
+import NavIcon, { Way } from '../components/NavIcon.jsx';
 import { topicChipText, truncateThai } from '../lib/thai-text.js';
 import { practicePreset } from '../lib/app-flow.js';
 import { EXAM_SCOPE_LABELS, examScopeForPhase } from '../lib/question-prediction.js';
@@ -131,23 +134,28 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
   // recomputes when it is switched (here or in the SR planner, any tab).
   const [srScheduler, setSrSchedulerState] = useState(readSchedulerPreference());
   useEffect(() => subscribeSchedulerPreference(() => setSrSchedulerState(readSchedulerPreference())), []);
+  // The year's questions without their text: every count on this page reads them, so none waits for the banks
+  // (lib/bank-outline.js). The banks answer if the outline could not come.
+  const outline = useSyncExternalStore(onOutline, () => outlineOf(selectedYear), () => null);
+  useEffect(() => { loadOutline(selectedYear).catch(() => {}); }, [selectedYear]);
+  const rows = outline || QB;
   const cardStats = useMemo(() => {
-    const questions = [...QB.filter(isQuestionDeliverable), ...(customQuestions || []), ...loadUserFlashcards(), ...loadOcclusionCards()];
+    const questions = [...rows.filter(isQuestionDeliverable), ...(customQuestions || []), ...loadUserFlashcards(), ...loadOcclusionCards()];
     const pool = {};
     for (const q of reviewQuestionsInContext(questions, { selectedYear, selectedPhase }).filter(isFlashcardCompatible)) {
       // A renumbered card of the student's keeps its history under its old id.
       pool[q.id] = srCardFor(srCards, q) || initCard(q.id);
     }
     return getCardStats(pool, srScheduler);
-  }, [srCards, customQuestions, selectedYear, selectedPhase, QB.length, srScheduler]);
+  }, [srCards, customQuestions, selectedYear, selectedPhase, rows, rows.length, srScheduler]);
 
   const practiceCounts = useMemo(() => {
-    const pool = buildExamPool({ questions: [...QB, ...(customQuestions || [])], practiceMode: 'all',
+    const pool = buildExamPool({ questions: [...rows, ...(customQuestions || [])], practiceMode: 'all',
       subject: 'all', questionCategory: 'all', selectedYear, selectedPhase });
     const counts = { all: pool.length };
     for (const q of pool) counts[q.subject] = (counts[q.subject] || 0) + 1;
     return counts;
-  }, [customQuestions, selectedYear, selectedPhase, QB.length]);
+  }, [customQuestions, selectedYear, selectedPhase, rows, rows.length]);
 
   const launchSR = (count) => {
     // A scoped recommendation must not inherit a filter from an old session.
@@ -291,22 +299,16 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
   const [seenChangelog, setSeenChangelog] = useState(() => loadSeen(RECENT_CHANGELOG));
   useEffect(() => { saveSeen(seenChangelog); }, [seenChangelog]);
   const unseenChangelog = useMemo(() => unseenReleases(RECENT_CHANGELOG, seenChangelog), [seenChangelog]);
-  // Release details start OPEN, not collapsed. The old false default hid
-  // what was new behind a second tap, so the banner read as a headline
-  // with nothing behind it — "ไม่บอกว่ามีอะไรใหม่ กดเข้าไปเช็คไม่ได้".
-  // One tap (the chip that opens the banner) now yields the whole list.
-  const [expanded, setExpanded] = useState(true);
   const showAnnouncement = unseenChangelog.length > 0;
   // What the note lists: the unseen releases, else (reopened from the bottom
   // strip with nothing unread) the newest one.
-  const noteReleases = showAnnouncement ? unseenChangelog : (LATEST_CHANGELOG ? [LATEST_CHANGELOG] : []);
+  const noteReleases = showAnnouncement ? unseenChangelog : RECENT_CHANGELOG.slice(0, 1);
   // Opening the note marks what it shows as seen at that moment (5.226), so
   // the chip does not come back for those releases however the student
   // leaves (back gesture, a tap elsewhere, no ✕). The list is kept as it was
   // opened, so marking it seen does not change the note under the reader.
-  const [openedReleases, setOpenedReleases] = useState(null);
-  const shownReleases = openedReleases || noteReleases;
-  const noteChangeCount = shownReleases.reduce((n, release) => n + release.changes.length, 0);
+  const [openedReleases, setOpenedReleases] = useState([]);
+  const [noteOpened, setNoteOpened] = useState(0);
   // The chip: news only, no count, one Home visit a day (lib/changelog-seen.js).
   // Decided once per visit, so it does not vanish under the reader when the
   // day is recorded.
@@ -343,7 +345,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
   const planShown = useRef(false);
   // Read as a store: Home draws the plan the moment the year's bank lands,
   // whether or not anything above it renders again.
-  const bankLoaded = useSyncExternalStore(onQBMerged, () => isQBYearLoaded(selectedYear), () => false);
+  const bankLoaded = useSyncExternalStore(onQBMerged, () => isQBYearLoaded(selectedYear), () => false) || Boolean(outline);
   const planWaiting = planWaitingNow({ capped: !planHold, shown: planShown.current, pendingResume: Boolean(pendingResume), accountReading, historyLength: history.length, bankLoaded });
   if (!planWaiting) planShown.current = true;
   // While it waits, the shape of the plan to come: the cards due by their own dates, any course taken as
@@ -608,7 +610,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
     // Compound key (subject + ':' + id) because Q IDs collide across
     // subjects historically (e.g. com4 ↔ engprof both use 1100-1160).
     const qIndex = new Map();
-    for (const q of QB) if (isQuestionDeliverable(q)) qIndex.set(q.subject + ':' + q.id, q);
+    for (const q of rows) if (isQuestionDeliverable(q)) qIndex.set(q.subject + ':' + q.id, q);
     const topicAcc = {};
     for (const h of (history || [])) {
       if (!h?.subject || !yearSubjectIds.has(h.subject)) continue;
@@ -654,7 +656,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
     // QB is populated in place by the lazy loader; its length is the signal
     // that the index must be rebuilt (same pattern as DailyQRow below).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [history, yearSubjects, QB.length]);
+  }, [history, yearSubjects, rows, rows.length]);
   const { weakSubj, weakTopic, weakPct, weakSubjMeta, weakTopicMeta, lastSession, lastSubj, lastSubjMeta } = practicePresets;
 
   // Quick action: review questions answered wrong (cross-subject).
@@ -670,7 +672,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
     const { serve } = wrongChip(quickStats.wrongCount);
     const n = Number.isInteger(requestedCount) ? Math.min(serve, requestedCount) : serve;
     if (startExam) {
-      startExam({
+      return startExam({
         mode: 'quick',
         practiceMode: 'wrong',
         subject: 'all',
@@ -749,30 +751,20 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
   // Once the full banner is open, the chip that opened it must go — two
   // changelog affordances on screen at once read as a glitch.
   const showChangelogChip = chipToday && Boolean(newestNews) && !forceChangelogOpen;
-  // The bottom-strip link opens the note itself. The note renders at the top
-  // of Home and the link sits at the very bottom, so the note has to be
-  // scrolled to and handed focus, or on a phone the tap looks like nothing
-  // happened. It runs after the frame so the note exists when it is asked to
-  // move, and a second tap while it is already open still brings it back.
-  const changelogNoticeRef = useRef(null);
   // Opening the note means SHOWING it: the chip in the วันนี้ panel sits two
   // screens below the note on a phone, so a tap that only mounted the note
-  // looked like nothing happened ("กดเข้าไปเช็คไม่ได้"). Every opener now
-  // scrolls to the note and hands it focus; the bottom strip additionally
-  // clears the read mark so a closed note can be opened again.
+  // looked like nothing happened ("กดเข้าไปเช็คไม่ได้"). Every tap counts one
+  // up, and the note (UpdateNote.jsx) then comes into view and takes the focus.
   const revealChangelogNote = () => {
     // A second tap while the note is open keeps the list it opened with.
-    const shown = forceChangelogOpen && openedReleases ? openedReleases : noteReleases;
+    const shown = forceChangelogOpen ? openedReleases : noteReleases.map((r) => r.version);
     setOpenedReleases(shown);
-    setSeenChangelog((seen) => markSeen(seen, shown.map((r) => r.version)));
     setForceChangelogOpen(true);
-    requestAnimationFrame(() => {
-      const note = changelogNoticeRef.current;
-      if (!note) return;
-      note.scrollIntoView({ block: 'start' });
-      note.focus({ preventScroll: true });
-    });
+    setNoteOpened((n) => n + 1);
   };
+  // Seen once the note stands on the page: one that could not download leaves its releases unread and the chip up.
+  const noteShown = () => setSeenChangelog((seen) => markSeen(seen, openedReleases));
+  const closeUpdateNote = () => setForceChangelogOpen(false);
   // The foot link opens the unread releases, else the newest one; either way
   // what it shows is seen from then on.
   const openChangelogNote = () => revealChangelogNote();
@@ -1039,15 +1031,6 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
             className="vmx-icon-close"
             aria-label="ปิดข้อความต้อนรับ"
             onClick={() => setWelcomeDismissed(true)}
-            style={{
-              appearance: 'none',
-              border: 'none',
-              margin: 0,
-              padding: 0,
-              background: 'transparent',
-              cursor: 'pointer',
-              color: 'var(--clr-ink-soft)',
-            }}
             title="ข้าม"
           >
             <NavIcon name="close" size={16} />
@@ -1085,108 +1068,10 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
       )}
       {/* bannerWinner can never be 'announcement' (see its ternary) — the
           banner opens only from the chip. */}
-      {forceChangelogOpen && shownReleases.length > 0 && (
-        <div
-          ref={changelogNoticeRef}
-          tabIndex={-1}
-          role="region"
-          aria-label="อัปเดตล่าสุด"
-          className={`vmx-changelog-notice${forceChangelogOpen ? ' is-forced' : ''}`}
-          style={{ position: 'relative' }}
-        >
-          {/* One block per unseen release, newest first; the first carries
-              the ✕, which marks every listed release seen. */}
-          {shownReleases.map((release, index) => (
-            <div
-              key={release.version}
-              style={index ? { marginTop: 14, paddingTop: 12, borderTop: '1px dashed var(--clr-border)' } : undefined}
-            >
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap' }}>
-                <div style={{ flex: 1, minWidth: 200 }}>
-                  <div className="vmx-changelog-kicker">
-                    อัปเดตใหม่, {fmtThaiDate(release.date)}
-                  </div>
-                  {/* A release note is written per release, in Thai, and keeps its language in English. */}
-                  <div className="vmx-changelog-title" lang="th">
-                    {release.headline}
-                  </div>
-                </div>
-                {index === 0 && (
-                  <button
-                    type="button"
-                    className="vmx-icon-close vmx-tap"
-                    onClick={() => {
-                      setSeenChangelog((seen) => markSeen(seen, shownReleases.map((r) => r.version)));
-                      setForceChangelogOpen(false);
-                      setOpenedReleases(null);
-                    }}
-                    aria-label="ปิดประกาศ"
-                    title="ปิดประกาศ"
-                    style={{
-                      appearance: 'none',
-                      padding: 0,
-                      cursor: 'pointer',
-                      color: 'var(--clr-ink-soft)',
-                      background: 'var(--clr-bg)',
-                      border: '1px solid var(--clr-border)',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <NavIcon name="close" size={16} />
-                  </button>
-                )}
-              </div>
-
-              {expanded && (
-                <ul style={{ margin: '12px 0 0', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  {release.changes.map((c, i) => (
-                    <li
-                      key={i}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 8,
-                        padding: '6px 10px',
-                        borderRadius: 8,
-                        background: 'var(--clr-bg)',
-                        border: '1px solid var(--clr-border)',
-                        fontSize: 14,
-                        lineHeight: 1.4,
-                      }}
-                    >
-                      <span style={{ flex: 1, minWidth: 0 }}>
-                        {c.fromFeedback && <FeedbackChip />}
-                        <strong style={{ color: 'var(--clr-ink)' }} lang="th">{c.title}</strong>
-                      </span>
-                      <KindPill kind={c.kind} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ))}
-
-          {noteChangeCount > 0 && (
-            <button
-              type="button"
-              className="vmx-tap"
-              aria-expanded={expanded}
-              onClick={() => setExpanded((v) => !v)}
-              style={{
-                all: 'unset',
-                cursor: 'pointer',
-                marginTop: 8,
-                fontSize: 14,
-                color: 'var(--clr-ink-soft)',
-                textDecoration: 'underline',
-              }}
-            >
-              {expanded
-                ? 'ซ่อนรายละเอียด'
-                : `ดูรายละเอียด (${noteChangeCount} รายการ)`}
-            </button>
-          )}
-        </div>
+      {forceChangelogOpen && (
+        <OptionalFeature label="อัปเดตล่าสุด" onClose={closeUpdateNote} pending={<OverlayPending label="กำลังเปิดอัปเดตล่าสุด" />}>
+          <UpdateNote versions={openedReleases} opened={noteOpened} onShown={noteShown} onClose={closeUpdateNote} />
+        </OptionalFeature>
       )}
       {/* Search (in the header) → this grid → the day's plan: the order a
           phone home is read in. Hidden where the rail already lists these. */}
@@ -1210,7 +1095,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
                   onOpenSchedule={() => setView('schedule')}
                 />
               ) : (
-                <WeekGlance streakData={streakData} history={history} days={weekDots} onOpen={() => setView('dashboard')} />
+                <WeekGlance streakData={streakData} history={history} days={weekDots} art={EMPTY_ART.race} onOpen={() => setView('dashboard')} />
               )}
             </div>
             <div className="vmx-command-bridge-divider" aria-hidden="true" />
@@ -1305,6 +1190,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
         <p className="vmx-phase-moved" role="status">{moved || unsplit}</p>
       )}
       <SubjectGrid
+        rows={rows}
         subjects={yearSubjects}
         // Phase 2/3 perf: SubjectGrid uses precomputed visible counts
         // (Q_VISIBLE_COUNTS_BY_SUBJECT) for the per-card badge instead of
@@ -1377,11 +1263,11 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
           to skip subject/topic drill-down. */}
       {!isScaffoldYear && (
         <>
-          <div className="vmx-section-label">โหมดซ้อม</div>
           {(() => {
             // One mode first (decide.js, home.mode): near a paper the exam-prep
             // card, else the weakest topic, else this term's checked slides,
             // else free practice. The rest wait behind โหมดอื่น, unchanged.
+            const go = <span className="vmx-mode-go" aria-hidden="true"><NavIcon name="play" size={18} /></span>;
             const modeCards = [
             (currentScopeCount > 0) && { id: 'current-scope', node: (
               <button
@@ -1399,6 +1285,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
                 <div className="title">ตามสไลด์ปัจจุบัน</div>
                 <div className="sub">{scopeLabel} {currentScopeCount} ข้อ, เฉลยตรวจแล้ว ตรงกับสไลด์เทอมนี้</div>
                 <div className="badge" style={{ '--badge-accent': 'var(--clr-sage)' }}>{phaseScope ? scopeLabel : 'ตรวจแล้ว'}</div>
+                {go}
               </button>
             ) },
 
@@ -1416,6 +1303,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
                 <div className="title">ชุดหลักฐานตรงกัน</div>
                 <div className="sub">{scopeLabel} {highPredictionCount} ข้อ ตรงกับสไลด์ปัจจุบันและมีหลักฐานอย่างน้อย 2 ทาง</div>
                 <div className="badge" style={{ '--badge-accent': 'var(--clr-gold)' }}>หลายหลักฐาน</div>
+                {go}
               </button>
             ) },
 
@@ -1452,6 +1340,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
                   })()}
                 </div>
                 <div className="badge" style={{ '--badge-accent': 'var(--clr-rose)' }}>แนะนำ</div>
+                {go}
               </button>
             ) },
 
@@ -1477,7 +1366,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
                   <span className="title">{weakTopicMeta ? topicChipText(weakTopicMeta.label).replace(/^[\d\s.·-]+/, '') : weakSubjMeta.name}</span>
                   <span className="sub">{weakTopicMeta ? weakSubjMeta.name : 'ใน 90 วันล่าสุด'}</span>
                 </span>
-                <span className="vmx-weak-go" aria-hidden="true"><NavIcon name="play" size={18} /></span>
+                {go}
               </button>
             ) },
 
@@ -1522,6 +1411,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
                   {lastSession?.score && `, ${lastSession.score.pct}% ครั้งก่อน`}
                 </div>
                 <div className="badge" style={{ '--badge-accent': 'var(--clr-ocean)' }}>แนะนำ</div>
+                {go}
               </button>
             ) },
 
@@ -1534,6 +1424,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
               <div className="icon"><NavIcon name="practice" size={20} /></div>
               <div className="title">ฝึกแบบเลือกจำนวน</div>
               <div className="sub">สุ่มข้อทุกวิชา, 5-50 ข้อ</div>
+              {go}
             </button>) },
 
             { id: 'mock-exam', node: (<button key="mock-exam" className="vmx-mode-card" onClick={() => {
@@ -1552,6 +1443,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
                   and this line must say the total, not a per-question figure
                   the engine stopped enforcing. */}
               <div className="sub">50 ข้อ, จับเวลารวม 50 นาที</div>
+              {go}
             </button>) },
 
             { id: 'sr', node: (<button key="sr" className="vmx-mode-card" onClick={() => launchSR()}>
@@ -1564,10 +1456,10 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
                     card in ~15 sec, so 4 cards/min budget, suggestion
                     capped at 30 min/day so users feel they can hit it. */}
                 {cardStats.due > 0
-                  ? `${cardStats.due} ข้อค้างทบทวน, แนะนำวันละ ~${Math.min(30, Math.max(5, Math.ceil(cardStats.due / 4 / 5) * 5))} นาที`
+                  ? `${cardStats.due} ข้อค้างทบทวน, วันละราว ${Math.min(30, Math.max(5, Math.ceil(cardStats.due / 4 / 5) * 5))} นาที`
                   : 'ข้อที่ผิดหรือลังเลจะกลับมาตามรอบที่เหมาะสม'}
               </div>
-              {cardStats.due > 0 && <div className="badge">{cardStats.due}</div>}
+              {go}
             </button>) },
 
             ].filter(Boolean);
@@ -1584,24 +1476,27 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
             const others = modeCards.filter((c) => !shown.includes(c));
             return (
               <>
-                <div className="vmx-mode-grid vmx-mode-first" data-mode-first={featured.id} data-count={shown.length}>{shown.map((c) => c.node)}</div>
-                {/* The weak topic's card draws its share as a ring; the line would only say it again. */}
-                {modePick.why && featured.id !== 'weak' && <p className="vmx-decide-why vmx-mode-why">{modePick.why}</p>}
-                {others.length > 0 && (
-                  <>
+                <div className="vmx-section-label">
+                  โหมดซ้อม
+                  {others.length > 0 && (
                     <button
                       type="button"
-                      className="vmx-decide-toggle"
+                      className="vmx-decide-toggle is-quiet"
                       aria-expanded={moreModes}
                       aria-controls="vmx-home-modes"
                       onClick={toggleMoreModes}
                     >
                       โหมดอื่น
                     </button>
-                    <div id="vmx-home-modes" role="region" aria-label="โหมดอื่น" hidden={!moreModes} className="vmx-decide-region">
-                      <div className="vmx-mode-grid">{others.map((c) => c.node)}</div>
-                    </div>
-                  </>
+                  )}
+                </div>
+                <div className="vmx-mode-grid vmx-mode-first" data-mode-first={featured.id} data-count={shown.length}>{shown.map((c) => c.node)}</div>
+                {/* The weak topic's card draws its share as a ring; the line would only say it again. */}
+                {modePick.why && featured.id !== 'weak' && <p className="vmx-decide-why vmx-mode-why">{modePick.why}</p>}
+                {others.length > 0 && (
+                  <div id="vmx-home-modes" role="region" aria-label="โหมดอื่น" hidden={!moreModes} className="vmx-decide-region">
+                    <div className="vmx-mode-grid">{others.map((c) => c.node)}</div>
+                  </div>
                 )}
               </>
             );
@@ -1646,7 +1541,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
             )}
 
             {/* Vitals Panel */}
-            {hasQuickChips && (
+            {(hasQuickChips || !isScaffoldYear) && (
               <div className="vmx-vitals-panel">
                 {/* "วันนี้" with today's date: the old head said "Vitals &
                     Schedule" in English over a Thai panel, with a 10px
@@ -1784,13 +1679,14 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
                     </span>
                   </button>
                 )}
+                <DailyQRow user={user} setView={setView} selectedYear={selectedYear} yearHasNone={isScaffoldYear} />
               </div>
             )}
 
             {/* Quests + daily goal, behind ONE disclosure */}
             {(!isScaffoldYear || history.length > 0) && (
               <details className="vmx-home-extras" open={extrasOpen} onToggle={(e) => { if (e.currentTarget.open !== extrasOpen) setExtrasOpen(e.currentTarget.open); }}>
-                <summary>เป้าหมายและภารกิจวันนี้<span className="vmx-turn" aria-hidden="true" /></summary>
+                <summary><NavIcon name="target" size={20} />เป้าหมายและภารกิจวันนี้<span className="vmx-turn" aria-hidden="true" /></summary>
                 {!isScaffoldYear && (
                   <OptionalFeature>
                     <div style={{ marginTop: 14 }}>
@@ -1820,9 +1716,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
               />
             )}
 
-            {/* Daily Q + Race + PWA install */}
-            <DailyQRow user={user} setView={setView} selectedYear={selectedYear} yearHasNone={isScaffoldYear} />
-            <div style={{ marginBottom: 18, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+            <div className="vmx-install-row">
               <OptionalFeature>
                 <PWAInstallChip />
               </OptionalFeature>
@@ -1890,7 +1784,10 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
           year-scoped ones (schedule/reading/scores) hide on scaffold years.
           The signed-out value-prop for groups already lives in the group-
           preview card above, so dropping the old "Login / Sign Up" tile here
-          is not a regression. */}
+          is not a regression.
+          Its last tile opens the release note again (openChangelogNote: the unread releases, else the newest, with focus on the
+          note). The note's own cross marks every release seen, and the chip in the day's panel is far above on a phone, so this
+          tile is the way back that is always there. While a release is unread it says "มีอะไรใหม่". */}
       <FeatureMenu
         setView={setView}
         signedIn={!!user}
@@ -1902,6 +1799,8 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
         onVoiceSettings={onVoiceSettings}
         onPractice={launchPracticePreset}
         onPanic={onStartPanic}
+        newsLabel={showAnnouncement ? 'มีอะไรใหม่' : 'อัปเดตล่าสุด'}
+        onNews={openChangelogNote}
       />
       </div>{/* /vmx-command-center */}
 
@@ -1915,114 +1814,7 @@ export default function HomeView({ onOpenWrapUp = null, setView, openScope = nul
           สลับโหมดมืด/สว่างที่ปุ่มขวาบน
         </div>
       )}
-
-      {/* Bottom strip — the changelog re-open lives here. The old
-          about / feedback / Q-manager / contribute / review-queue links are
-          now first-class cards in the FeatureMenu (🛠 Tools + Practice),
-          so this strip shrank to the one action the registry doesn't model:
-          re-surfacing the latest changelog announcement.
-
-          This is also the escape hatch for the banner's own ✕: that button
-          marks every listed release seen, which makes showAnnouncement
-          false, and this link then sits below the fold-out menu waiting to be
-          tapped. The link opens the note itself (openChangelogNote shows the unread releases, else the
-          newest, marks them seen, opens the banner,
-          scrolls to it and hands it focus) with the details open, since
-          `expanded` now starts true. Bringing back only the chip is not
-          enough: on a phone it sits far above this link, so the tap would
-          look like nothing happened.
-
-          It renders whenever there is a release, on every screen size. The
-          chip itself sits in the vitals rail next to the countdown and the
-          class rows, a container no viewport hides — so this strip is a
-          second, permanent way back to the note rather than the only route
-          on a phone. While a release is still unread (showAnnouncement)
-          the label says so and names the newest unread one, which also keeps
-          a re-open of an old note from looking like new news. */}
-      {LATEST_CHANGELOG && (
-        <div style={{
-          marginTop: 28,
-          paddingTop: 16,
-          borderTop: '1px dashed var(--clr-border)',
-          display: 'flex',
-          justifyContent: 'center',
-          fontSize: 14,
-          color: 'var(--clr-ink-soft)',
-        }}>
-          <button type="button" className="vmx-link-btn" onClick={openChangelogNote} style={linkStyle}>
-            {showAnnouncement ? 'มีอะไรใหม่' : 'อัปเดตล่าสุด'}
-          </button>
-        </div>
-      )}
     </>
-  );
-}
-
-// Compact link style — used in the bottom strip for utility actions
-// (about, feedback, Q manager, changelog re-open). Not a button visually,
-// but still keyboard-focusable + click-target sized.
-const linkStyle = {
-  background: 'transparent',
-  border: 'none',
-  cursor: 'pointer',
-  fontSize: 'inherit',
-  fontFamily: 'inherit',
-  color: 'var(--clr-ink-soft)',
-  padding: '4px 8px',
-  borderRadius: 6,
-};
-
-// ── Scope chip (วิชา / ระบบ) — inline, before the title ─────────
-function ScopeChip({ scope }) {
-  const meta = SCOPE_LABELS[scope];
-  if (!meta) return null;
-  return (
-    <span
-      title={`อัปเดตในส่วน: ${meta.label}`}
-      style={{
-        display: 'inline-block',
-        padding: '1px 7px',
-        marginRight: 6,
-        marginBottom: 2,
-        borderRadius: 999,
-        background: meta.bg,
-        color: subjectText(meta.color),
-        fontSize: 14,
-        fontWeight: 600,
-        verticalAlign: 'middle',
-        whiteSpace: 'nowrap',
-      }}
-    >
-      {meta.icon} {meta.label}
-    </span>
-  );
-}
-
-// ── "จาก feedback" chip ─────────────────────────────────────────
-// Marks changelog entries that came from a user's feedback form or
-// email so the rest of the cohort sees their submissions actually
-// shipped. Keep this entry-level (not version-level) — sometimes a
-// release contains both feedback fixes and unrelated changes.
-function FeedbackChip() {
-  return (
-    <span
-      title="แก้จาก feedback ที่ส่งมา"
-      style={{
-        display: 'inline-block',
-        padding: '1px 7px',
-        marginRight: 6,
-        marginBottom: 2,
-        borderRadius: 999,
-        background: 'rgba(184, 137, 64, 0.15)',
-        color: 'var(--clr-gold-text)',
-        fontSize: 14,
-        fontWeight: 600,
-        verticalAlign: 'middle',
-        whiteSpace: 'nowrap',
-      }}
-    >
-      จาก feedback
-    </span>
   );
 }
 
@@ -2047,14 +1839,14 @@ function StudyBuddiesSection({ selfUserId, onJumpToSubject }) {
 // or PREVIEW state (faculty count from vault_lecturers, course code).
 // LIVE cards link to TopicSelectView (= subject detail). PREVIEW cards
 // are visually distinct + non-interactive (subjects without Qs yet).
-function SubjectGrid({ subjects, customQuestions = NO_ITEMS, readingChecklist = {}, bookmarks = NO_ITEMS, history = [], accBySubject = {}, shelfCounts = null, examByPhase = null, phaseScope = null, selectedPhase = null, onPick }) {
+function SubjectGrid({ rows, subjects, customQuestions = NO_ITEMS, readingChecklist = {}, bookmarks = NO_ITEMS, history = [], accBySubject = {}, shelfCounts = null, examByPhase = null, phaseScope = null, selectedPhase = null, onPick }) {
   // Per-subject coverage — "เรียนวิชานี้ไปกี่ %". One memoised pass over
   // history + bank, shared by every card below. Same memo reasoning as
   // bookmarksBySubject: Home re-renders constantly (countdowns, sync,
   // chip toggles) and this must not recompute per render.
   const progressBySubject = useMemo(
-    () => computeSubjectProgress({ history, allQuestions: QB, customQuestions }),
-    [history, customQuestions, QB.length],
+    () => computeSubjectProgress({ history, allQuestions: rows, customQuestions }),
+    [history, customQuestions, rows, rows.length],
   );
 
   // Bookmarks-per-subject index. Bookmark ids are a flat array with no
@@ -2067,14 +1859,14 @@ function SubjectGrid({ subjects, customQuestions = NO_ITEMS, readingChecklist = 
     const counts = {};
     if (!Array.isArray(bookmarks) || bookmarks.length === 0) return counts;
     const qById = new Map();
-    for (const q of QB) if (isQuestionDeliverable(q)) qById.set(q.id, q);
+    for (const q of rows) if (isQuestionDeliverable(q)) qById.set(q.id, q);
     for (const q of customQuestions) qById.set(q.id, q);
     for (const qId of bookmarks) {
       const q = qById.get(qId);
       if (q?.subject) counts[q.subject] = (counts[q.subject] || 0) + 1;
     }
     return counts;
-  }, [bookmarks, customQuestions, QB.length]);
+  }, [bookmarks, customQuestions, rows, rows.length]);
 
   if (!subjects?.length) {
     return (
@@ -2086,7 +1878,7 @@ function SubjectGrid({ subjects, customQuestions = NO_ITEMS, readingChecklist = 
         color: 'var(--clr-ink-soft)',
         textAlign: 'center',
       }}>
-        ยังไม่มีวิชาในปีนี้ — กลับไปเลือกปีอื่นได้
+        ยังไม่มีวิชาในปีนี้ กลับไปเลือกปีอื่นได้
       </div>
     );
   }
@@ -2175,12 +1967,8 @@ function SubjectGrid({ subjects, customQuestions = NO_ITEMS, readingChecklist = 
           >
             <SubjectCover subjectId={s.id} />
             <div className="title">{s.name}</div>
-            {/* Only show English subtitle when it adds info beyond the
-                Thai title. Avoids "COM III / C ANI CLI SCI III, Companion
-                Animal" double-line on small cards. */}
-            {s.name_en && s.name_en.toLowerCase() !== s.name.toLowerCase() && (
-              <div className="sub">{s.name_en}</div>
-            )}
+            {/* Only when it adds to the name: not "COM III" twice, nor (.is-twin) a Thai name whose English is on screen. */}
+            {s.name_en && s.name_en.toLowerCase() !== s.name.toLowerCase() && <div className={/[ก-๙]/.test(s.name) ? 'sub is-twin' : 'sub'}>{s.name_en}</div>}
             {/* Registry, not the hand-set curriculum flag: the flag existed on
                 only 4 of 86 subjects, so the six biggest ปี 2 note files
                 rendered as rose "ยังไม่มีชุดข้อสอบ" while SubjectSelect said
@@ -2204,17 +1992,16 @@ function SubjectGrid({ subjects, customQuestions = NO_ITEMS, readingChecklist = 
               // semester 0 = cross-semester collections (the VCA past-paper
               // set), not courses that sit a paper.
               const exam = examByPhase?.get(s.id);
-              const label = EXAM_SCOPE_LABELS[phaseScope];
-              if (!exam) return <div className="vmx-subject-exam is-none">ไม่มีสอบ{label}</div>;
+              if (!exam) return <div className="vmx-subject-exam is-none">ไม่มีสอบช่วงนี้</div>;
               // A paper already sat must not read like one still ahead, and
               // today's must stand out from the rest of the week. Read on
               // Bangkok's clock; the Home tick re-renders this every few
               // minutes, so a card turns to done soon after its paper ends.
               const title = `${exam.title}${exam.time ? ` ${exam.time}` : ''}${exam.location ? ` ${exam.location}` : ''}`;
               const state = subjectExamState(exam, new Date());
-              if (state === 'done') return <div className="vmx-subject-exam is-done" title={title}>สอบ{label}แล้ว {shortThaiDate(exam.date)}</div>;
+              if (state === 'done') return <div className="vmx-subject-exam is-done" title={title}>สอบแล้ว {shortThaiDate(exam.date)}</div>;
               if (state === 'today') return <div className="vmx-subject-exam is-today" title={title}>สอบวันนี้{examStartTime(exam) ? ` ${examStartTime(exam)}` : ''}</div>;
-              return <div className="vmx-subject-exam" title={title}>สอบ{label} {shortThaiDate(exam.date)}</div>;
+              return <div className="vmx-subject-exam" title={title}>สอบ {shortThaiDate(exam.date)}</div>;
             })()}
 
             {/* The student's own numbers, on the picture: they come after the card, and under the name they made the
@@ -2239,15 +2026,12 @@ function SubjectGrid({ subjects, customQuestions = NO_ITEMS, readingChecklist = 
               );
             })()}
 
-            {s.examFormat?.choiceCount && !isScaffold && (
-              <span className="vmx-subject-format">{s.examFormat.choiceCount} ตัวเลือก</span>
-            )}
             {cov?.covered > 0 && cov.total > 0 && <span className="vmx-sr-only">{`ทำไปแล้ว ${cov.covered}/${cov.total} ข้อที่พร้อมฝึกในวิชานี้`}</span>}
             {completionPct > 0 && (
               <div className="vmx-subject-progress-bar" aria-hidden="true">
                 <div
                   className="vmx-subject-progress-fill"
-                  style={{ '--p': Math.min(100, completionPct) / 100, background: s.color }}
+                  style={{ '--p': Math.min(100, completionPct) / 100 }}
                 />
               </div>
             )}
@@ -2327,45 +2111,32 @@ function DailyQRow({ user, setView, selectedYear, yearHasNone }) {
   if (!todaysQ) {
     if (yearHasNone || isQBYearLoaded(selectedYear)) return null;
     return (
-      <div aria-hidden="true" style={{ marginBottom: 12, visibility: 'hidden' }}>
-        <button type="button" tabIndex={-1} disabled className="vmx-btn vmx-btn-primary vmx-btn-sm">ข้อวันนี้</button>
+      <div className="vmx-daily" aria-hidden="true" style={{ visibility: 'hidden' }}>
+        <button type="button" tabIndex={-1} disabled className="vmx-vitals-row">
+          <span className="vmx-daily-copy"><strong>ข้อวันนี้</strong><small>{'\u00a0'}</small></span>
+        </button>
       </div>
     );
   }
   const subj = SUBJECTS.find((s) => s.id === todaysQ.subject);
   return (
-    <div style={{ marginBottom: 12, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-      <button
-        type="button"
-        onClick={() => setOpened({ q: todaysQ, day })}
-        className="vmx-btn vmx-btn-primary vmx-btn-sm"
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
-      >
-        {status.completed && <NavIcon name="check" size={18} />}ข้อวันนี้, {subj?.name || todaysQ.subject}
+    <div className="vmx-daily">
+      <button type="button" onClick={() => setOpened({ q: todaysQ, day })} className="vmx-vitals-row" data-done={status.completed || undefined}>
+        <span className="vmx-daily-copy">
+          <strong>{status.completed && <NavIcon name="check" size={18} />}ข้อวันนี้</strong>
+          <small>{subj?.name || todaysQ.subject}</small>
+        </span>
+        {/* Two short lines at the end of the row, each once there is something to say; the row is two lines high without them. */}
+        <span className="vmx-daily-facts">
+          {pulse && pulse.total >= 3 && (
+            <span title={`${pulse.correct}/${pulse.total} ตอบถูกในข้อวันนี้`}>
+              <NavIcon name="users" size={14} /> {`${pulse.total} คนทำแล้ว, ${pulse.pct}% ถูก`}
+            </span>
+          )}
+          {streak >= 2 && <span className="is-run">ตอบข้อวันนี้ติดกัน {streak} วัน</span>}
+        </span>
+        <Way />
       </button>
-      {streak >= 2 && (
-        <span style={{ fontSize: 14, color: 'var(--clr-gold-text, #b88940)' }}>
-          ตอบข้อวันนี้ติดกัน {streak} วัน
-        </span>
-      )}
-      {pulse && pulse.total >= 3 && (
-        <span
-          title={`${pulse.correct}/${pulse.total} ตอบถูกในข้อวันนี้`}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 4,
-            padding: '4px 10px',
-            borderRadius: 999,
-            background: 'rgba(93, 180, 211, 0.10)',
-            border: '1px solid rgba(93, 180, 211, 0.5)',
-            fontSize: 14,
-            color: 'var(--clr-ocean-text)',
-          }}
-        >
-          <NavIcon name="users" size={13} /> {pulse.total} คนทำแล้ว, {pulse.pct}% ถูก
-        </span>
-      )}
       {/* On the page itself: the column this button stands in is sticky, a layer of its own under the side menu,
           and from in there the question opened behind the menu, which then took the tap that closes it. */}
       {opened && createPortal(
@@ -2386,22 +2157,5 @@ function DailyQRow({ user, setView, selectedYear, yearHasNone }) {
         document.body,
       )}
     </div>
-  );
-}
-
-// ── Small kind pill (เขียว/ทอง/กลาง) ────────────────────────────
-function KindPill({ kind }) {
-  const styles = {
-    feature: { bg: 'rgba(74, 107, 74, 0.15)', color: 'var(--clr-sage-text)', label: 'ใหม่' },
-    fix: { bg: 'rgba(184, 137, 64, 0.15)', color: 'var(--clr-gold-text)', label: 'แก้บั๊ก' },
-    content: { bg: 'var(--clr-surface-2)', color: 'var(--clr-ink-soft)', label: 'เพิ่มเนื้อหา' },
-  };
-  const s = styles[kind] || styles.content;
-  return (
-    <span
-      className="vmx-kicker" style={{ marginLeft: 'auto', padding: '2px 8px', borderRadius: 999, background: s.bg, color: s.color, flexShrink: 0, alignSelf: 'flex-start' }}
-    >
-      {s.label}
-    </span>
   );
 }

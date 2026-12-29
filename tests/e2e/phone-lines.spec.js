@@ -63,6 +63,21 @@ for (const width of [320, 375, 390, 430]) {
   });
 }
 
+test('the plan keeps its title and its minutes apart in English, from a phone to a desktop', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('vmx-lang', '"en"'));
+  await page.setViewportSize({ width: 390, height: 664 });
+  await open(page, '/app');
+  await expect(page.locator('#vmx-next-actions-title')).toHaveText('Up next');
+  await expect(page.locator('#vmx-daily-minutes')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 390, 480, 820, 1024, 1133, 1280]) {
+    await page.setViewportSize({ width, height: 687 });
+    await expect.poll(() => lines(page, '#vmx-next-actions-title'), `the title at ${width}`).toBe(1);
+    const [title, minutes] = await Promise.all(['#vmx-next-actions-title', '.vmx-next-actions-minutes'].map((sel) => page.locator(sel).boundingBox()));
+    expect(title.x + title.width <= minutes.x || title.y + title.height <= minutes.y + 1, `apart at ${width}`).toBe(true);
+  }
+});
+
 // Read to its grades, a long answer leaves the page scrolled; the next card came with its position under the bar.
 test('the next review card starts at its top, and an explanation reads from the left', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
@@ -107,6 +122,7 @@ for (const width of [320, 375, 390, 430]) {
     await page.goto('/app/faculty');
     const people = '.vmx-fac-card-name-th';
     await expect(page.locator(people).first()).toBeVisible();
+    await page.getByRole('button', { name: /^ดูอีก \d+ คน$/ }).click();
     await page.evaluate(() => document.fonts.ready);
     expect.soft(await cut(page, people, '\\S+$'), 'the surnames').toEqual([]);
     await page.goto('/app/schedule');

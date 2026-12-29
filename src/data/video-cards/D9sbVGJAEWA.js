@@ -394,14 +394,6 @@ export default {
    "t": 753
   },
   {
-   "number": "A ≥1.25 (85 kg), ≥2.0 (100 kg)",
-   "t": 150,
-   "slide": {
-    "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
-    "page": 20
-   }
-  },
-  {
    "number": "Water temp ≥25°C, birds remain in stunner 10-20 s",
    "t": 150,
    "slide": {
@@ -474,15 +466,7 @@ export default {
    }
   },
   {
-   "number": "4mg",
-   "t": 1020,
-   "slide": {
-    "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
-    "page": 24
-   }
-  },
-  {
-   "number": "ÿุกรมาถึงกอนฆา ≥2 h & ตองไมอดอาĀารเกิน 12 h ติดตอกัน",
+   "number": "สุกรมาถึงก่อนฆ่า ≥2 h & ต้องไม่อดอาหารเกิน 12 h ติดต่อกัน",
    "t": 7200,
    "slide": {
     "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
@@ -498,7 +482,7 @@ export default {
    }
   },
   {
-   "number": "มีดที่ใชตองทําคüามÿะอาด & ฆาเชื้อดüยน้ํารอน (≥82 °C) ทุกครั้ง",
+   "number": "มีดที่ใช้ต้องทำความสะอาด & ฆ่าเชื้อด้วยน้ำร้อน (≥82 °C) ทุกครั้ง",
    "t": 7380,
    "slide": {
     "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
@@ -506,7 +490,7 @@ export default {
    }
   },
   {
-   "number": "เปดแผลประมาณ 5-8 cm ลึกพอตัด vein & artery ขาด",
+   "number": "เปิดแผลประมาณ 5-8 cm ลึกพอตัด vein & artery ขาด",
    "t": 7380,
    "slide": {
     "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
@@ -514,7 +498,7 @@ export default {
    }
   },
   {
-   "number": "ลüกในบอลüก/ใชน้ํารอนฉีดพน (≥58 °C)",
+   "number": "ลวกในบ่อลวก/ใช้น้ำร้อนฉีดพ่น (≥58 °C)",
    "t": 7380,
    "slide": {
     "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
@@ -522,7 +506,7 @@ export default {
    }
   },
   {
-   "number": "นําซากเขาĀองเย็น ลดอุณĀภูมิซากใĀอุณĀภูมิใจกลางซาก ≤7 °C",
+   "number": "นำซากเข้าห้องเย็น ลดอุณหภูมิซากให้อุณหภูมิใจกลางซาก ≤7 °C",
    "t": 7680,
    "slide": {
     "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
@@ -530,7 +514,7 @@ export default {
    }
   },
   {
-   "number": "ภายในเüลา 24 h",
+   "number": "ภายในเวลา 24 h",
    "t": 7680,
    "slide": {
     "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
@@ -538,7 +522,7 @@ export default {
    }
   },
   {
-   "number": "เก็บในĀองแชเย็นคüบคุมใĀอุณĀภูมิýูนยกลาง ≤7 °C",
+   "number": "เก็บในห้องแช่เย็นควบคุมให้อุณหภูมิศูนย์กลาง ≤7 °C",
    "t": 7680,
    "slide": {
     "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
@@ -546,7 +530,7 @@ export default {
    }
   },
   {
-   "number": "พาĀนะที่ใชขนÿงตองÿามารถคüบคุมอุณĀภูมิýูนยกลางเนื้อใĀ ≤7 °C ตลอดเüลา",
+   "number": "พาหนะที่ใช้ขนส่งต้องสามารถควบคุมอุณหภูมิศูนย์กลางเนื้อให้ ≤7 °C ตลอดเวลา",
    "t": 7680,
    "slide": {
     "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
@@ -554,7 +538,7 @@ export default {
    }
   },
   {
-   "number": "อดอาĀาร ≥1 h กอนขนÿง & ÿัตüปกมาถึงกอนฆา ≥30 min",
+   "number": "อดอาหาร ≥1 h ก่อนขนส่ง & สัตว์ปีกมาถึงก่อนฆ่า ≥30 min",
    "t": 7680,
    "slide": {
     "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
@@ -562,7 +546,7 @@ export default {
    }
   },
   {
-   "number": "ลüกในบอลüก (≥58 °C)",
+   "number": "ลวกในบ่อลวก (≥58 °C)",
    "t": 7680,
    "slide": {
     "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
@@ -570,15 +554,7 @@ export default {
    }
   },
   {
-   "number": "42hr7m72s20 5029",
-   "t": 7680,
-   "slide": {
-    "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
-    "page": 39
-   }
-  },
-  {
-   "number": "ÿüนบริโภคได นําไปลาง & แชเย็นใĀอุณĀภูมิýูนยกลาง ≤7 °C ภายใน",
+   "number": "ส่วนบริโภคได้ นำไปล้าง & แช่เย็นให้อุณหภูมิศูนย์กลาง ≤7 °C ภายใน",
    "t": 7680,
    "slide": {
     "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
@@ -586,7 +562,7 @@ export default {
    }
   },
   {
-   "number": "เüลา ~1 h",
+   "number": "เวลา ~1 h",
    "t": 7680,
    "slide": {
     "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
@@ -594,15 +570,7 @@ export default {
    }
   },
   {
-   "number": "50,8hr no",
-   "t": 7680,
-   "slide": {
-    "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
-    "page": 40
-   }
-  },
-  {
-   "number": "ลดอุณĀภูมิใĀอุณĀภูมิýูนยกลาง ≤7 °C ภายในเüลา ~1 h",
+   "number": "ลดอุณหภูมิให้อุณหภูมิศูนย์กลาง ≤7 °C ภายในเวลา ~1 h",
    "t": 7680,
    "slide": {
     "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
@@ -610,7 +578,7 @@ export default {
    }
   },
   {
-   "number": "ÿัตüปกÿูงจากพื้น ≥30 cm & ไมÿัมผัÿผนัง",
+   "number": "สัตว์ปีกสูงจากพื้น ≥30 cm & ไม่สัมผัสผนัง",
    "t": 7680,
    "slide": {
     "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
@@ -618,15 +586,7 @@ export default {
    }
   },
   {
-   "number": "8412.24hr",
-   "t": 7680,
-   "slide": {
-    "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
-    "page": 41
-   }
-  },
-  {
-   "number": "อดอาĀาร ≥4 h & <24 h & ÿัตüมาถึงกอนฆา ≥4 h",
+   "number": "อดอาหาร ≥4 h & <24 h & สัตว์มาถึงก่อนฆ่า ≥4 h",
    "t": 8100,
    "slide": {
     "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
@@ -634,7 +594,7 @@ export default {
    }
   },
   {
-   "number": "ระยะเüลาขนÿงไมเกิน 8 h ติดตอกัน รüมไมเกิน 36 h",
+   "number": "ระยะเวลาขนส่งไม่เกิน 8 h ติดต่อกัน รวมไม่เกิน 36 h",
    "t": 8100,
    "slide": {
     "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",
@@ -642,7 +602,7 @@ export default {
    }
   },
   {
-   "number": "ลดอุณĀภูมิใĀอุณĀภูมิýูนยกลาง ≤7 °C ภายในเüลา 24 h",
+   "number": "ลดอุณหภูมิให้อุณหภูมิศูนย์กลาง ≤7 °C ภายในเวลา 24 h",
    "t": 9600,
    "slide": {
     "doc": "meat-hygiene-slaughterhouse-production-facilities-sanitary-practices-ชุดปี-2567-53087a",

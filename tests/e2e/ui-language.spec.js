@@ -14,11 +14,12 @@ import { QB_EXOTIC } from '../../src/data/questions-exotic.js';
 import { QUESTIONS_MID86_EQUINE_MEDICINE } from '../../src/data/questions-mid86-equine-medicine.js';
 
 // Runs in the page before it loads: Thai a canvas draws (a game's prompt), which no text walk sees.
+// A card that carries a question keeps the question's language, and its canvas says so, as an element of the page does.
 function recordCanvasThai() {
   const draw = CanvasRenderingContext2D.prototype.fillText;
   window.__vmxCanvasThai = new Set();
   CanvasRenderingContext2D.prototype.fillText = function fillText(text, ...rest) {
-    if (/[\u0E00-\u0E7F]/.test(String(text))) window.__vmxCanvasThai.add(String(text));
+    if (/[\u0E00-\u0E7F]/.test(String(text)) && this.canvas.lang !== 'th') window.__vmxCanvasThai.add(String(text));
     return draw.call(this, text, ...rest);
   };
 }
@@ -32,7 +33,8 @@ function thaiLeftovers() {
   const root = document.documentElement;
   const keeps = (el) => {
     const marked = el.closest('[lang]');
-    return (marked && marked !== root) || el.closest('[translate="no"],[contenteditable=""],[contenteditable="true"],script,style,noscript,template');
+    // The landing page marks its English "en": that excuses nothing.
+    return (marked && marked !== root && marked.getAttribute('lang') !== 'en') || el.closest('[translate="no"],[contenteditable=""],[contenteditable="true"],script,style,noscript,template');
   };
   const found = new Set();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -41,7 +43,8 @@ function thaiLeftovers() {
     if (!text || !THAI.test(text)) continue;
     const el = node.parentElement;
     if (!el || keeps(el)) continue;
-    const box = el.getBoundingClientRect();
+    // A choice in a closed list has no box of its own: the list's box says whether it can be opened.
+    const box = (el.closest('select') || el).getBoundingClientRect();
     const style = getComputedStyle(el);
     if ((!box.width && !box.height) || style.visibility === 'hidden') continue;
     found.add(text.replace(/\s+/g, ' ').slice(0, 140));
@@ -131,6 +134,7 @@ function wordsOutOfPlace() {
   const ODD = [
     ['number stuck to its unit', new RegExp(`\\d(?:${UNITS})\\b`)],
     ['comma with nothing before it', /,\s*,|\(\s*,|^,\s/],
+    ['space before a comma', /\S ,/],
     ['Buddhist year', /\b25[67]\d\b/],
     ['one in the plural', /(?:^|[^\d.,/-])1 (?:days|weeks|hours|minutes|questions|cards|topics|subjects|courses|files|documents|clips|sets|notes|sessions|points|people|exams|items|boxes)\b/],
   ];
@@ -180,8 +184,10 @@ for (const [view, path] of ROUTES) {
     await context.addInitScript(recordCanvasThai);
     await visit(page, path);
     await settle(page);
-    // VetWiki's index draws its featured topic once the topics are in; the walk reads it drawn.
-    if (path === '/wiki') await page.locator('.vw-featured').waitFor({ timeout: LOADING_BUDGET_MS });
+    // VetWiki's index draws its shelves once their file is in; the walk reads them drawn.
+    if (path === '/wiki') await page.locator('.vw-plates').waitFor({ timeout: LOADING_BUDGET_MS });
+    // The studio opens on a card, drawn a moment after the page.
+    if (path === '/app/tools/cards') await page.locator('img[src^="blob:"]').first().waitFor({ timeout: LOADING_BUDGET_MS });
     expect((await page.evaluate(readScreen)).errorCard, `${path}: the English page crashed`).toBe(false);
     const lang = await page.evaluate(() => document.documentElement.lang);
     const left = [
@@ -219,6 +225,21 @@ test('a word drawn apart from its number is read with it, and again when the num
     document.querySelectorAll('#counts b')[1].firstChild.nodeValue = '2';
   });
   await expect(rows).toHaveText(['1 question', '1 day', '2 cards', /^05\s?min$/, '1,204 topics', /^Overall\s?Question$/]);
+});
+
+// "Year [Year 5]  Subject [...]": the year chosen in one field was read as a count of the next field's name ("subjects").
+test('the name of a field is not a count of the field before it', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('vmx-lang', JSON.stringify('en')); } catch { /* the switch says so */ } });
+  await page.goto('/app/tools/cards');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await settle(page);
+  await page.evaluate(() => {
+    const box = document.createElement('form');
+    box.id = 'fields';
+    box.innerHTML = '<div><label>ชั้นปี</label><select><option>ปี 6</option></select></div><div><label>วิชา</label><select><option>เลือกวิชา</option></select></div>';
+    document.querySelector('#main').append(box);
+  });
+  await expect(page.locator('#fields label')).toHaveText(['Year', 'Subject']);
 });
 
 // The card around a question turns English; the question, its choices and its key stay as written.
@@ -368,6 +389,60 @@ test('the bottom bar, the exam-period pill, Home\'s tiles and streak row show th
   expect(cut, 'labels cut short').toEqual([]);
 });
 
+// English words are longer than the Thai they stand for: four counts of the focus timer were written over each other.
+test('the focus timer\'s counts, the Anki sets and the film groups have room for their English', async ({ page, context }, info) => {
+  test.skip(info.project.name === 'chromium-desktop' || info.project.name === 'firefox-desktop', 'the narrow page is the one that runs short');
+  await page.setViewportSize({ width: 375, height: 812 });
+  await context.addInitScript(seedStudent, { now: Date.parse(PINNED_NOW), studied: await studiedQuestions() });
+  await context.addInitScript(() => { try { localStorage.setItem('vmx-lang', JSON.stringify('en')); } catch { /* the visit says so */ } });
+  await visit(page, '/app/focus');
+  await settle(page);
+  const counts = page.locator('.vmx-pomodoro-stats > div');
+  await expect(counts).toHaveCount(4);
+  const drawn = await counts.evaluateAll((cells) => cells.map((cell) => {
+    const range = document.createRange();
+    range.selectNodeContents(cell);
+    const [words, box] = [range.getBoundingClientRect(), cell.getBoundingClientRect()];
+    return { text: cell.innerText.replace(/\n/g, ' '), out: Math.max(0, Math.round(box.left - words.left), Math.round(words.right - box.right)), value: Math.round(cell.querySelector('b')?.getBoundingClientRect().top ?? 0) };
+  }));
+  for (const { text, out } of drawn) expect(out, `${text}: words outside their own column`).toBe(0);
+  expect(new Set(drawn.map((d) => d.value)).size, 'the four numbers stand in one row').toBe(1);
+
+  await visit(page, '/app/connect');
+  await settle(page);
+  const empty = page.locator('.vmx-conn-set-empty').filter({ hasText: 'Pin some while you practice' });
+  await expect(empty).toBeVisible();
+  const lines = await empty.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+  expect(lines, 'the hint of an empty set is squeezed into a column').toBe(1);
+
+  await visit(page, '/#lab');
+  await settle(page);
+  const groups = page.locator('.vmx-film-groups button');
+  await expect(groups.first()).toBeVisible();
+  for (const { text, width } of await groups.evaluateAll((all) => all.map((b) => ({ text: b.innerText, width: b.getBoundingClientRect().width })))) {
+    expect(width, `${text}: too narrow for a finger`).toBeGreaterThan(43.9);
+  }
+});
+
+// A course's card has its Thai name and its English one under it: in English the two lines read the same words.
+test('in English a course is named once on its card', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'chromium-desktop', 'the second name shows on a wide page');
+  await page.setViewportSize({ width: 1133, height: 687 });
+  await context.addInitScript(seedStudent, { now: Date.parse(PINNED_NOW), studied: await studiedQuestions() });
+  await context.addInitScript(() => { try { localStorage.setItem('vmx-lang', JSON.stringify('en')); } catch { /* the visit says so */ } });
+  await visit(page, '/app/study');
+  await settle(page);
+  const cards = page.locator('.vmx-subject-card').filter({ visible: true });
+  await expect(cards.first()).toBeVisible();
+  const named = await cards.evaluateAll((all) => all.map((card) => ['.title', '.sub'].map((part) => {
+    const el = card.querySelector(part);
+    return el?.checkVisibility() ? el.innerText.trim() : '';
+  })));
+  expect(named.length).toBeGreaterThan(5);
+  expect(named.filter(([name, second]) => name === second), 'the same name twice').toEqual([]);
+  expect(named.every(([name]) => name)).toBe(true);
+});
+
 // The recap card is a canvas the page's translator cannot reach: a switch draws it again, in English.
 test('the recap card is drawn again in English when the language switches', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'chromium-mobile', 'one engine draws the card');
@@ -388,6 +463,31 @@ test('the recap card is drawn again in English when the language switches', asyn
   // The English words fit as the Thai ones do: nothing cut short, nothing over the signature.
   await expect(page.locator('.vmx-share-preview')).toHaveAttribute('data-layout', 'clean');
 });
+
+// Home and the landing page wait for their own words only (scripts/english-first-plugin.mjs). A word the split misses
+// would show in Thai until the rest arrives, so here the rest is held back.
+for (const [name, path, seeded] of [['Home', '/', true], ['the landing page', '/', false]]) {
+  test(`${name} is all English before the rest of the dictionary is in, and the rest comes by itself`, async ({ page, context }, info) => {
+    test.skip(info.project.name !== 'chromium-mobile', 'WebKit names no URL in its import error, so there is none to fetch afresh');
+    test.setTimeout(90_000);
+    await page.setViewportSize(PHONE);
+    if (seeded) await context.addInitScript(seedStudent, { now: Date.parse(PINNED_NOW), studied: await studiedQuestions() });
+    await context.addInitScript(() => { localStorage.setItem('vmx-lang', JSON.stringify('en')); });
+    const rest = /\/assets\/ui-en-rest-[^/?]+\.js(?:\?.*)?$/;
+    let asked = 0;
+    await page.route(rest, (route) => { asked += 1; return route.abort(); });
+    await visit(page, path);
+    await settle(page);
+    expect(asked, 'the page waited for the first words alone').toBeGreaterThan(0);
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe('en');
+    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); });
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(thaiLeftovers), `${name}: Thai while the rest is on its way`).toEqual([]);
+    const got = page.waitForResponse((r) => rest.test(r.url()) && r.ok(), { timeout: 60_000 });
+    await page.unroute(rest);
+    await got;
+  });
+}
 
 // English that cannot be fetched (a first visit offline) leaves the page Thai and the menu saying so;
 // a press once online loads it. Chromium keeps a failed import failed, so that press must fetch afresh.
@@ -457,4 +557,42 @@ test('in English, what a student wrote stays as it was written', async ({ page, 
   await theirs('/app/questions', ['ทบทวน']);
   await theirs('/app/pinboard', ['สรุป', 'หัวใจ', 'วันนี้']);
   await theirs('/app/tools/pdf', ['ทบทวน']);
+});
+
+// Four cards to a row at 480 px cut "Epidemiolog/y", "Reproductio/n" and "Neuroanatom/y" inside the word.
+test('a course name in English is never cut inside a word on Home', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => {
+    localStorage.setItem('vmx-lang', JSON.stringify('en'));
+    localStorage.setItem('vmx-seen-landing', '1');
+    localStorage.setItem('vmx-consent', JSON.stringify('essential'));
+    localStorage.setItem('vmx-selected-phase', JSON.stringify('all'));
+    if (!localStorage.getItem('vmx-selected-year')) localStorage.setItem('vmx-selected-year', '5');
+  });
+  await page.goto('/app');
+  for (const year of ['5', '4', '3', '2']) {
+    await page.evaluate((y) => localStorage.setItem('vmx-selected-year', y), year);
+    await page.reload();
+    const names = page.locator('.vmx-duty-stream .vmx-subject-card .title');
+    await expect(names.first()).toBeVisible();
+    // The face the page is read in, not the one that stands in for it while it loads.
+    await page.evaluate(() => Promise.all([document.fonts.load('600 14px Sarabun', 'Aก'), document.fonts.ready]));
+    for (const [width, height] of [[390, 664], [480, 960]]) {
+      await page.setViewportSize({ width, height });
+      const cut = await names.evaluateAll((all) => all.flatMap((name) => {
+        const words = document.createTreeWalker(name, NodeFilter.SHOW_TEXT);
+        const broken = [];
+        while (words.nextNode()) {
+          for (const word of words.currentNode.data.matchAll(/[A-Za-z]+/g)) {
+            const range = document.createRange();
+            range.setStart(words.currentNode, word.index);
+            range.setEnd(words.currentNode, word.index + word[0].length);
+            if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1) broken.push(word[0]);
+          }
+        }
+        return broken;
+      }));
+      expect(cut, `year ${year} at ${width} px`).toEqual([]);
+    }
+  }
 });

@@ -19,6 +19,8 @@ async function open(page) {
 
 test('the weight is typed once, and every sum has it', async ({ page }) => {
   const sheet = await open(page);
+  // The animal was 42 px high until 5.380.0.
+  for (const name of ['สุนัข', 'แมว']) expect(await sheet.getByRole('button', { name, exact: true }).evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(44);
   await sheet.getByLabel('น้ำหนัก').fill('20');
   await expect(sheet.getByRole('button', { name: /พลังงาน/ })).toContainText('670 kcal/วัน');
   await expect(sheet.getByRole('button', { name: /อินซูลิน/ })).toContainText('44 U/วัน');

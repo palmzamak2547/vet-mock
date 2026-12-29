@@ -24,6 +24,6 @@ test('sections are keyed by their id and number, never their filtered slot', () 
 test('the § label is the section number in its topic, not its place in the search results', () => {
   assert.match(SRC, /const sectionNumber = useMemo\(\(\) => new Map\(topicSections\.map\(\(sec, i\) => \[sec, i \+ 1\]\)\), \[topicSections\]\);/);
   const block = SRC.slice(SRC.indexOf('const SectionBlock = memo('), SRC.indexOf('\n});', SRC.indexOf('const SectionBlock = memo(')));
-  assert.match(block, /§\{number\}/);
+  assert.match(block, /<span className="vmx-notes-n">\{number\}<\/span>/);
   assert.doesNotMatch(block, /§\{idx \+ 1\}/);
 });

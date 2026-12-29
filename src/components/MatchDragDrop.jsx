@@ -197,9 +197,11 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
     <div className="vmx-match-dnd" ref={rootRef} tabIndex={-1} style={{ outline: 'none' }}>
       <div className="vmx-match-dnd-header">
         <div className="vmx-match-dnd-status">
-          <span className="vmx-match-dnd-hint" style={{ fontSize: '15px' }}>
-            <strong>เลือกคำตอบ</strong> {bank ? 'ตามตัวอักษรของรายการด้านล่างในแต่ละข้อ ตัวเลือกใช้ซ้ำได้' : 'จากเมนูตัวเลือกในแต่ละข้อ'} ({filledCount}/{totalSlots} ข้อ)
+          <span className="vmx-match-count" role="img" aria-label={`ตอบแล้ว ${filledCount} จาก ${totalSlots} ข้อ`}>
+            {currentQ.pairs.map((_, i) => <i key={i} className={getVal(i) ? 'is-on' : undefined} />)}
+            <b>{filledCount}/{totalSlots}</b>
           </span>
+          {bank && <span className="vmx-match-again">ตัวเลือกใช้ซ้ำได้</span>}
           {revealAnswer && <RevealTimingToggle mode={timing} onChange={setTiming} />}
         </div>
         {clearable.length > 0 && !isRevealed && (
@@ -305,7 +307,7 @@ export default function MatchDragDrop({ currentQ, currentAnswer, answerCurrent, 
                     <span className="vmx-match-answer-text" lang={langOf(said(pair.right))}>{bank ? `${letterOf(pair.right)}. ` : ''}{said(pair.right)}</span>
                     {why && (
                       <details className="vmx-match-why">
-                        <summary>เหตุผล</summary>
+                        <summary>เหตุผล<span className="vmx-turn" aria-hidden="true" /></summary>
                         <RichText text={why} />
                       </details>
                     )}

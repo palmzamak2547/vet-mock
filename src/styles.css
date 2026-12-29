@@ -14,11 +14,8 @@
 :root, [data-theme="light"] {
   /* Motion Kit aliases follow the selected VetMock palette. */
   --vm-green: var(--clr-sage);
-  --vm-sage: var(--clr-sage-soft);
   --vm-ink: var(--clr-ink);
-  --vm-cream: var(--clr-surface);
   --vm-gold: var(--clr-gold);
-  --vm-line: var(--clr-border);
   /* Monospace stack. JetBrains Mono has NO Thai glyphs, and it was named
      directly in 359 places — including on chips and badges whose text is
      Thai ("ปรนัย, แนวข้อสอบเก่า VCA"). Those characters fell through to
@@ -38,13 +35,10 @@
      stack reaches Thai only through the loopless IBM Plex fallback, which
      reads as pasted in beside looped Sarabun. */
   --vmx-sans: 'Sarabun', 'IBM Plex Sans Thai', system-ui, sans-serif;
-  /* Display face for headings and numerals. Fraunces carries no Thai glyphs,
-     and the inline 'var(--vmx-display)' stacks scattered through the views fell
-     straight through to the generic serif for Thai text — so a Thai heading
-     rendered in whatever the platform calls serif while its English neighbour
-     rendered in Fraunces. Naming the Thai faces here keeps both in the same
-     family, and having one token means the stack can be changed in one place. */
-  --vmx-display: 'Fraunces', 'Sarabun', 'IBM Plex Sans Thai', serif;
+  /* The face of a dialog's heading, a card's title and a big number: the one of every other heading. It named Fraunces
+     first, which has no Thai, so an English title stood in a serif beside pages in Sarabun, and "Panic Mode" beside its
+     own Thai line. Fraunces is the wordmark's (.vmx-logo); the landing page and VetWiki have a serif for both scripts. */
+  --vmx-display: var(--vmx-sans);
   /* The case reader's marks (CasePane, CaseSheet): no green, red or pink, which are the verdicts' colours. */
   --clr-case-ink: #2b2419; --clr-case-ocean: #2f5d7c; --clr-case-plum: #7d4a7d;
   --clr-case-lemon: rgba(255, 214, 10, 0.40); --clr-case-sky: rgba(90, 170, 230, 0.32); --clr-case-lilac: rgba(176, 128, 220, 0.32);
@@ -120,11 +114,8 @@
        --clr-sage-text          the accent used AS text, on the surface  */
   --vmx-color-learning: var(--clr-sage);
   --vmx-color-learning-on: #ffffff;
-  --vmx-color-success: #43793f;
-  --vmx-color-success-on: #ffffff;
   --vmx-color-danger: var(--clr-rose);
   --vmx-color-danger-on: #ffffff;
-  --vmx-color-ghost: var(--clr-surface-2);
   --vmx-surface: var(--clr-surface);
   --vmx-surface-muted: var(--clr-surface-2);
   --vmx-border-new: var(--clr-border);
@@ -257,13 +248,10 @@
      --clr-bg on it is 4.53. Light-on-dark is not automatically the
      readable choice once the fill itself is mid-toned. */
   --vmx-color-learning-on: var(--clr-bg);
-  --vmx-color-success: #5a9a5a;
-  --vmx-color-success-on: var(--clr-bg);
   /* #a85a5a is dark enough that white still clears here (4.91) — the one
      fill in dark mode that keeps its light label. */
   --vmx-color-danger: #a85a5a;
   --vmx-color-danger-on: #ffffff;
-  --vmx-color-ghost: var(--clr-surface-2);
   --vmx-surface: var(--clr-surface);
   --vmx-surface-muted: var(--clr-surface-2);
   --vmx-border-new: var(--clr-border);
@@ -390,6 +378,8 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* Under a finger: what is pressed dims while it is pressed. Every :hover rule is for a mouse only (hover-gate-plugin.mjs). */
+@media (hover: none) { :where(a, button, summary, [role="button"]):active:where(:not(:disabled, [aria-disabled="true"])) { opacity: .72; } }
 
 /* A form control keeps the browser's own typeface (Arial on Windows, the system face on a phone)
    unless told otherwise: Home's daily-minutes picker, the subject and library searches, the countdown
@@ -518,6 +508,7 @@ button, a, [role="button"], input[type="button"], input[type="submit"], label, s
   transition: top 0.15s ease-out;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
+@media print { .vmx-skip-link { display: none; } }
 .vmx-skip-link:focus,
 .vmx-skip-link:focus-visible {
   top: 12px;
@@ -544,7 +535,7 @@ html, body {
    What is typed must not move the lines above it. */
 :where(button, label, summary, strong, b, th, .vmx-video-card-title, .vmx-feature-tip-text, textarea, [contenteditable]) { text-wrap-style: auto; }
 /* A name on two lines: "อายุรศาสตร์ / สัตว์เล็ก 1", not "อายุรศาสตร์สัตว์ / เล็ก 1"; a surname in one piece. */
-:where(h1, h2, h3, h4, .title, .vmx-fac-card-name-th, .vmx-fac-card-tag, .vmx-sched-fold-title, .vmx-quick-tile-label, .vmx-next-action-sub) { text-wrap-style: balance; }
+:where(h1, h2, h3, h4, .title, .vmx-fac-card-name-th, .vmx-sched-fold-title, .vmx-quick-tile-label, .vmx-next-action-sub) { text-wrap-style: balance; }
 :where(.vmx-option-text, .vmx-check__option) { text-wrap-style: pretty; }
 /* Beside the buddy a title is not balanced, so its second half moves down in one piece. */
 .vmx-hero h1 em { white-space: nowrap; }
@@ -607,6 +598,57 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   font-weight: 700;
   font-display: swap;
   src: url('/fonts/sarabun-i700.woff2') format('woff2');
+}
+
+/* The signs those files lack: CO₂, ≥, μ, 10⁶, ✓, ✗, ◐, ↔ (scripts/sign-font.py).
+   Two small files, asked for only by a page that shows one of the signs. */
+@font-face {
+  font-family: 'Sarabun';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/sarabun-signs-400.woff2') format('woff2');
+  unicode-range: U+0394, U+03A9, U+03BC, U+03C0, U+2070, U+2074-207B, U+207D-208B, U+208D-208E, U+2122, U+2153-2154, U+215B-215E, U+2194-2195, U+2197-2198, U+21C4, U+21CC, U+21D2, U+2202, U+2205-2206, U+2211-2212, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25A0, U+25B2-25B3, U+25B6-25B7, U+25BC-25BD, U+25C0-25C1, U+25C6, U+25CA-25CB, U+25CF-25D0, U+2605-2606, U+2640, U+2642, U+2713-2715, U+2717-2718;
+}
+@font-face {
+  font-family: 'Sarabun';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/sarabun-signs-400.woff2') format('woff2');
+  unicode-range: U+0394, U+03A9, U+03BC, U+03C0, U+2070, U+2074-207B, U+207D-208B, U+208D-208E, U+2122, U+2153-2154, U+215B-215E, U+2194-2195, U+2197-2198, U+21C4, U+21CC, U+21D2, U+2202, U+2205-2206, U+2211-2212, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25A0, U+25B2-25B3, U+25B6-25B7, U+25BC-25BD, U+25C0-25C1, U+25C6, U+25CA-25CB, U+25CF-25D0, U+2605-2606, U+2640, U+2642, U+2713-2715, U+2717-2718;
+}
+@font-face {
+  font-family: 'Sarabun';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/sarabun-signs-600.woff2') format('woff2');
+  unicode-range: U+0394, U+03A9, U+03BC, U+03C0, U+2070, U+2074-207B, U+207D-208B, U+208D-208E, U+2122, U+2153-2154, U+215B-215E, U+2194-2195, U+2197-2198, U+21C4, U+21CC, U+21D2, U+2202, U+2205-2206, U+2211-2212, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25A0, U+25B2-25B3, U+25B6-25B7, U+25BC-25BD, U+25C0-25C1, U+25C6, U+25CA-25CB, U+25CF-25D0, U+2605-2606, U+2640, U+2642, U+2713-2715, U+2717-2718;
+}
+@font-face {
+  font-family: 'Sarabun';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/sarabun-signs-600.woff2') format('woff2');
+  unicode-range: U+0394, U+03A9, U+03BC, U+03C0, U+2070, U+2074-207B, U+207D-208B, U+208D-208E, U+2122, U+2153-2154, U+215B-215E, U+2194-2195, U+2197-2198, U+21C4, U+21CC, U+21D2, U+2202, U+2205-2206, U+2211-2212, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25A0, U+25B2-25B3, U+25B6-25B7, U+25BC-25BD, U+25C0-25C1, U+25C6, U+25CA-25CB, U+25CF-25D0, U+2605-2606, U+2640, U+2642, U+2713-2715, U+2717-2718;
+}
+@font-face {
+  font-family: 'Sarabun';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/sarabun-signs-400.woff2') format('woff2');
+  unicode-range: U+0394, U+03A9, U+03BC, U+03C0, U+2070, U+2074-207B, U+207D-208B, U+208D-208E, U+2122, U+2153-2154, U+215B-215E, U+2194-2195, U+2197-2198, U+21C4, U+21CC, U+21D2, U+2202, U+2205-2206, U+2211-2212, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25A0, U+25B2-25B3, U+25B6-25B7, U+25BC-25BD, U+25C0-25C1, U+25C6, U+25CA-25CB, U+25CF-25D0, U+2605-2606, U+2640, U+2642, U+2713-2715, U+2717-2718;
+}
+@font-face {
+  font-family: 'Sarabun';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/sarabun-signs-600.woff2') format('woff2');
+  unicode-range: U+0394, U+03A9, U+03BC, U+03C0, U+2070, U+2074-207B, U+207D-208B, U+208D-208E, U+2122, U+2153-2154, U+215B-215E, U+2194-2195, U+2197-2198, U+21C4, U+21CC, U+21D2, U+2202, U+2205-2206, U+2211-2212, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25A0, U+25B2-25B3, U+25B6-25B7, U+25BC-25BD, U+25C0-25C1, U+25C6, U+25CA-25CB, U+25CF-25D0, U+2605-2606, U+2640, U+2642, U+2713-2715, U+2717-2718;
 }
 
 /* Keyboard-focus ring. !important on purpose: 59 controls in this app are
@@ -884,6 +926,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    moves. 60vh left the footer on screen and cost 0.16 CLS at boot. */
 .vmx-view-fallback { min-height: 100vh; min-height: 100dvh; }
 .vmx-main--wide { max-width: 1100px; }
+/* On a tablet the two measures differ by a few pixels only, and the heading stepped sideways from page to page. */
+@media (max-width: 1180px) { .vmx-main { max-width: none; } }
 
 .vmx-header {
   display: flex; justify-content: space-between; align-items: center;
@@ -893,7 +937,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   gap: 16px; flex-wrap: nowrap;
 }
 .vmx-header-context { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; }
-.vmx-logo { font-family: var(--vmx-display); font-weight: 800; font-size: 22px; letter-spacing: -0.02em; cursor: pointer; }
+.vmx-logo { font-family: 'Fraunces', serif; font-weight: 800; font-size: 22px; letter-spacing: -0.02em; cursor: pointer; }
 .vmx-wordmark-text { color: var(--clr-ink); font-style: normal; font-weight: 800; }
 .vmx-wordmark-tail { color: var(--clr-rose-text); font-style: italic; font-weight: 500; }
 /* ── The mark ────────────────────────────────────────────────────────────
@@ -973,21 +1017,21 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    rises a beat after the lead — two voices, not one block — which is the
    hover gesture at a different tempo. `backwards`, not `both`, for the same
    reason as the settle: a filling animation would pin the tail and kill
-   the hover nudge. The exit holds its last frame because the element is
-   invisible either way once the next swap demotes it. */
+   the hover nudge. One word leaves before the next comes: laid over each
+   other they read as neither. */
 .vmx-wordmark-cycle { display: inline-grid; align-items: center; }
 .vmx-wordmark-phrase { grid-area: 1 / 1; white-space: nowrap; visibility: hidden; }
 .vmx-wordmark-phrase.is-in,
 .vmx-wordmark-phrase.is-out { visibility: visible; }
-.vmx-wordmark-phrase.is-in { animation: vmx-word-in 460ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-.vmx-wordmark-phrase.is-in .vmx-wordmark-tail { animation: vmx-word-in 460ms cubic-bezier(0.22, 1, 0.36, 1) 70ms backwards; }
-.vmx-wordmark-phrase.is-out { animation: vmx-word-out 300ms cubic-bezier(0.4, 0, 0.6, 1) forwards; }
+.vmx-wordmark-phrase.is-in { animation: vmx-word-in 460ms cubic-bezier(0.22, 1, 0.36, 1) 200ms backwards; }
+.vmx-wordmark-phrase.is-in .vmx-wordmark-tail { animation: vmx-word-in 460ms cubic-bezier(0.22, 1, 0.36, 1) 270ms backwards; }
+.vmx-wordmark-phrase.is-out { animation: vmx-word-out 200ms cubic-bezier(0.4, 0, 0.6, 1) forwards; }
 @keyframes vmx-word-in {
   from { opacity: 0; transform: translateY(0.42em) scaleY(0.92); }
   to   { opacity: 1; transform: translateY(0) scaleY(1); }
 }
 @keyframes vmx-word-out {
-  to   { opacity: 0; transform: translateY(-0.34em) scaleY(0.96); }
+  to   { opacity: 0; visibility: hidden; transform: translateY(-0.34em) scaleY(0.96); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1022,7 +1066,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    pill keeps its size when the profile replaces the stand-in name. */
 .vmx-usermenu, .vmx-theme-wrap { position: relative; }
 .vmx-xp-chip, .vmx-usermenu-trigger { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-pill); font-size: 14px; }
-.vmx-xp-chip { min-height: 36px; padding: 6px 12px; border: 1px solid var(--clr-sage); background: color-mix(in srgb, var(--clr-sage) 10%, transparent); color: var(--clr-sage-text); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.vmx-xp-chip { min-height: var(--touch-min); padding: 6px 12px; border: 1px solid var(--clr-sage); background: color-mix(in srgb, var(--clr-sage) 10%, transparent); color: var(--clr-sage-text); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .vmx-usermenu-trigger { min-height: var(--touch-min); min-width: var(--touch-min); padding: 6px 12px 6px 6px; border: 1px solid var(--clr-border); background: var(--clr-surface); color: var(--clr-ink); font-weight: 600; transition: background var(--dur-fast) var(--ease-out); }
 .vmx-usermenu-trigger[aria-expanded="true"] { background: var(--clr-surface-2); }
 .vmx-usermenu-face { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; background: var(--clr-surface-2); font-size: 14px; }
@@ -1087,22 +1131,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .vmx-context-pill:focus-visible .vmx-context-caret { transform: none; }
 }
 
-/* Shared reset for a full-card button. Keeps native keyboard semantics while
-   allowing feature cards to retain their visual layout. */
-.vmx-pressable-card {
-  appearance: none;
-  border: 0;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  width: 100%;
-  box-sizing: border-box;
-  background: transparent;
-}
-.vmx-pressable-card:focus-visible {
-  outline: 3px solid var(--clr-sage);
-  outline-offset: 3px;
-}
 .vmx-icon-close {
   width: var(--touch-min) !important;
   height: var(--touch-min) !important;
@@ -1110,8 +1138,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   min-height: var(--touch-min) !important;
   display: inline-grid !important;
   place-items: center;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  box-sizing: border-box;
+  background: none;
+  color: var(--clr-ink-soft);
+  cursor: pointer;
 }
 .vmx-icon-close:focus-visible {
   outline: 2px solid var(--clr-ink);
@@ -1166,6 +1198,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   background: var(--clr-rose);
   color: white;
 }
+/* In place of a page that did not open (ErrorBoundary.jsx). */
+.vmx-state-panel.is-page { max-width: 480px; margin: 40px auto; }
+.vmx-state-panel.is-page > svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.vmx-state-panel.is-page pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .vmx-state-panel__title { color: var(--clr-ink); font-weight: 700; }
 .vmx-state-panel__body { margin: var(--space-1) auto var(--space-3); max-width: 48ch; font-size: 14px; line-height: 1.6; }
 /* The signal gone or back (NetNote.jsx): under the header bar, over the page. */
@@ -1212,7 +1248,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 
 /* Saved-questions chip — icon + live count, rendered only when > 0. */
-.vmx-saved-btn { position: relative; gap: 4px; width: auto; min-width: var(--touch-min); padding: 0 10px; border-radius: var(--r-pill); }
+.vmx-saved-btn { position: relative; gap: 4px; width: auto; min-width: var(--touch-min); padding: 0 10px; margin-inline-end: 4px; border-radius: var(--r-pill); }
 .vmx-saved-count { font-family: var(--vmx-sans); font-size: 12px; font-weight: 600; }
 .vmx-theme-btn { width: 44px; height: 44px; min-width: 44px; border-radius: 50%; border: 1px solid var(--clr-border); background: var(--clr-surface); cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; color: var(--clr-ink); }
 .vmx-theme-btn:hover { border-color: var(--clr-ink); }
@@ -1375,14 +1411,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-countdown.is-sitting .vmx-countdown-eyebrow { color: var(--clr-rose-text); }
 
 .vmx-countdown-strip {
-  display: flex; gap: 6px; align-items: start;
+  display: flex; gap: 2px; align-items: start;
   padding: 6px 4px; margin: 0; border: 0; background: transparent; color: inherit;
   cursor: pointer; overflow-x: auto; scrollbar-width: none; min-width: 0;
   border-radius: var(--r-md, 12px);
 }
 .vmx-countdown-strip::-webkit-scrollbar { display: none; }
 .vmx-countdown-strip:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
-.vmx-countdown-day { flex: 0 0 34px; display: grid; gap: 4px; justify-items: center; }
+/* Two weeks fit in half an iPad: they scrolled, and the days of the exams themselves were the ones out of sight. */
+.vmx-countdown-day { flex: 1 0 26px; display: grid; gap: 4px; justify-items: center; }
 .vmx-countdown-dow { font-size: 14px; color: var(--clr-ink-soft); line-height: 1; }
 .vmx-countdown-daynum {
   font-family: var(--vmx-sans); font-size: 11.5px; line-height: 1; color: var(--clr-ink);
@@ -1461,9 +1498,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 .vmx-next-actions-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-1) var(--space-4);
   margin-bottom: var(--space-3);
 }
 .vmx-next-exam-label {
@@ -1520,7 +1558,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-next-actions-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .vmx-next-actions-secondary > :only-child { grid-column: 1 / -1; }
 /* Side by side a course's name takes a second line, so both hold the room for it. */
-@media (min-width: 641px) { .vmx-next-actions-secondary > :not(:only-child) { min-height: 93px; } }
+@media (min-width: 641px) { .vmx-next-actions-secondary > * { min-height: 93px; } }
 .vmx-next-action-cta-arrow { display: none; }
 .vmx-next-actions-secondary .vmx-next-action-cta { padding-inline: 4px; }
 .vmx-next-actions-secondary .vmx-next-action-cta-arrow { display: inline-flex; }
@@ -1641,15 +1679,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 .vmx-welcome-banner { position: relative; }
 .vmx-welcome-tour-mobile { display: none; }
-.vmx-changelog-notice {
-  margin-bottom: 12px;
-  padding: 10px 12px;
-  border: 1px solid var(--clr-border);
-  border-radius: var(--r-md);
-  background: var(--clr-surface);
-}
-.vmx-changelog-kicker { color: var(--clr-ink-soft); font-size: var(--text-sm); }
-.vmx-changelog-title { margin-top: 2px; font-size: var(--text-base); font-weight: 600; line-height: 1.45; }
 .vmx-subject-section-head { align-items: center; flex-wrap: wrap; }
 .vmx-subject-scope { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--clr-ink-soft); font-size: var(--text-sm); font-weight: 400; }
 .vmx-subject-scope-action { min-height: var(--touch-min); padding-inline: 8px; display: inline-flex; align-items: center; color: var(--clr-sage-text); font-size: inherit; font-weight: 600; }
@@ -1661,7 +1690,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-group-preview-icon { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border-radius: 50%; background: var(--clr-surface-2); color: var(--clr-sage-text); }
 @media (max-width: 600px) {
   .vmx-hero { margin-bottom: 16px; }
-  .vmx-changelog-notice:not(.is-forced) { display: none !important; }
   .vmx-subject-scope { width: 100%; justify-content: space-between; }
 }
 
@@ -1670,11 +1698,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    review rows. One class replaces ~dozens of identical inline literals
    (font 11 · mono · uppercase · 0.08em). Color / margins / flex layout
    stay per-use since they legitimately vary; see docs/DESIGN_SYSTEM.md. */
-/* The one small-label style. Thai-first: the page's face, no tracking, never
+/* The small-label style. Thai-first: the page's face, no tracking, never
    uppercased — the old Latin eyebrow (mono, 0.08em, uppercase) put Thai into
    the loopless IBM Plex fallback with gaps between the letters. Every class
    rule that labels Thai below takes these three declarations. */
-.vmx-eyebrow { font-family: var(--vmx-sans); font-size: 14px; font-weight: 600; line-height: 1.35; letter-spacing: 0; text-transform: none; color: var(--clr-ink-soft); }
 .vmx-kicker { font-family: var(--vmx-sans); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--clr-ink-soft); }
 .vmx-section-tabs {
   display: grid;
@@ -1729,7 +1756,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    sized in SubjectSelectView (52px) to stay inside this chip. Tinting
    comes from the subject's own colour via inline color-mix. */
 .vmx-subject-card .icon { width: 64px; height: 64px; font-size: 34px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--subject-accent, var(--clr-sage)) 14%, var(--clr-surface-2)); }
-.vmx-mode-card .title, .vmx-subject-card .title { font-family: 'Sarabun', 'IBM Plex Sans Thai', sans-serif; font-weight: 600; font-size: 16px; color: var(--clr-ink); }
+.vmx-mode-card .title, .vmx-subject-card .title { font-family: var(--vmx-sans); font-weight: 600; font-size: 16px; line-height: 1.4; color: var(--clr-ink); }
+/* The English under a Thai name; in English the name itself reads so. */
+.is-twin:lang(en) { display: none; }
 .vmx-mode-card .sub, .vmx-subject-card .sub { font-size: 14px; color: var(--clr-ink-soft); line-height: 1.55; }
 /* The card accent arrives as --badge-accent, not as a background fill.
    Filled, the 11px label sat at 1.09:1 in dark mode and never cleared
@@ -1740,8 +1769,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-mode-card .badge { position: absolute; top: 12px; right: 12px; font-size: 14px; padding: 2px 8px; border-radius: var(--r-sm); font-weight: 600; color: var(--clr-ink); background: color-mix(in srgb, var(--badge-accent, var(--clr-surface-2)) 20%, var(--clr-surface)); border: 1px solid color-mix(in srgb, var(--badge-accent, var(--clr-border)) 45%, transparent); }
 
 .vmx-subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 32px; }
-.vmx-subject-format { align-self: flex-start; margin-top: 6px; padding: 3px 8px; border-radius: var(--r-pill); background: var(--clr-surface-2); font-size: 14px; color: var(--clr-ink-soft); }
-.vmx-subject-card .count { font-size: 14px; color: var(--clr-ink-soft); margin-top: 2px; }
+.vmx-subject-card .count { font-size: 14px; line-height: 1.45; color: var(--clr-ink-soft); margin-top: 2px; }
 /* The subject's colour, once, as a bold strip across the top edge of the
    card — reads as identity at a glance. The old 4px left rail stayed banned:
    every card wore it, so it said nothing; adjacent subject cards carry
@@ -1758,6 +1786,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-subject-card--illustrated {
   --subject-card-inset: var(--space-4);
   --subject-cover-height: 148px;
+  /* One value for both: where they parted, the picture stood in a white frame. */
+  padding: var(--subject-card-inset);
   background: var(--clr-surface);
   border-color: var(--clr-border);
   box-shadow: none;
@@ -1789,7 +1819,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 .vmx-subject-card--illustrated.is-quiet .vmx-subject-cover img { opacity: .65; }
 /* The student's own numbers over the foot of the picture, where they take no room of the card. */
-.vmx-subject-marks { position: absolute; inset: calc(var(--subject-cover-height) - 34px) 8px auto; display: flex; gap: 6px; }
+/* One line of them: a mark that finds no room in it goes to a second line, which is out of sight. */
+.vmx-subject-marks { position: absolute; inset: calc(var(--subject-cover-height) - 34px) 8px auto; display: flex; flex-wrap: wrap; gap: 6px; height: 26px; overflow: hidden; }
 .vmx-subject-marks > span { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 9px 0 7px; border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: var(--clr-surface); color: var(--clr-ink-soft); font-size: 14px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .vmx-subject-marks > span:last-child:not(:first-child) { margin-inline-start: auto; }
 .vmx-subject-marks > .is-low { color: var(--clr-rose-text); }
@@ -1802,22 +1833,22 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     --subject-cover-height: 116px;
   }
 }
+/* The line between the picture and the name fills up as the course is worked through. Under the words, where it stood
+   until 5.388.0, it touched the count above it. */
 .vmx-subject-progress-bar {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--clr-surface-2);
+  inset: calc(var(--subject-cover-height) - 4px) 0 auto;
+  height: 5px;
+  background: color-mix(in srgb, var(--clr-ink) 14%, var(--clr-surface));
   overflow: hidden;
   pointer-events: none;
 }
 .vmx-subject-progress-fill {
   height: 100%;
-  width: 100%;
+  background: var(--clr-sage);
   /* Scale, not width: two dozen cards growing by width laid the page out on
      every frame of a page change. --p is the 0-1 fill. */
-  transform: scaleX(var(--p, 0));
+  transform: scaleX(max(0.03, var(--p, 0)));
   transform-origin: left center;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1831,6 +1862,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-turn, .vmx-topic-prov > summary::before, .vmx-other-options > summary::after, .vw-refs > summary::after { content: ""; display: inline-block; flex: 0 0 auto; width: 7px; height: 7px; margin: 0 3px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform var(--dur) var(--ease-out); }
 [aria-expanded="true"] > .vmx-turn, details[open] > summary > .vmx-turn, .vmx-topic-prov[open] > summary::before, :is(.vmx-other-options, .vw-refs)[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
 @media (prefers-reduced-motion: reduce) { .vmx-turn, .vmx-topic-prov > summary::before, .vmx-other-options > summary::after, .vw-refs > summary::after { transition: none; } }
+/* So no fold keeps the browser's own triangle, which each engine draws in its own shape (tests/unit/fold-mark.test.mjs). */
+:where(summary) { cursor: pointer; list-style: none; }
+:where(summary)::-webkit-details-marker { display: none; }
 .vmx-topic-prov ul { margin: 0 0 8px; padding-left: 18px; }
 .vmx-topic-prov li { margin-bottom: 6px; overflow-wrap: anywhere; }
 .vmx-topic-prov b { color: var(--clr-ink); font-weight: 600; margin-right: 6px; }
@@ -1869,16 +1903,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-motion-action-layer { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .vmx-motion-action-layer > .vm-ripple { position: absolute; border-radius: 50%; background: currentColor; pointer-events: none; }
 .vmx-bookmark-btn[data-motion-feedback] { animation: none; }
-.vmx-reading-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); padding: var(--space-3); border: 1px solid var(--clr-border); border-radius: var(--r-md); background: var(--clr-surface); }
-.vmx-reading-tools label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--clr-ink-soft); }
-.vmx-reading-tools select { min-height: var(--touch-min); max-width: 100%; padding: var(--space-2); font: inherit; color: var(--clr-ink); background: var(--clr-bg); border: 1px solid var(--clr-border); border-radius: var(--r-sm); }
-.vmx-reading-focus-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.vmx-reading-effects.is-focused .vmx-reading-tools { position: sticky; top: var(--space-2); z-index: var(--z-nav); }
-.vmx-reading-effect-hint { flex-basis: 100%; font-size: var(--text-sm); color: var(--clr-ink-soft); }
-.vmx-reading-effect-anchor { position: sticky; top: calc(var(--space-16) + var(--space-2)); height: 0; z-index: var(--z-raised); pointer-events: none; }
-.vmx-reading-effect-stage { position: absolute; width: 100%; height: min(60vh, 480px); overflow: hidden; pointer-events: none; }
-.vmx-reading-effect-stage canvas { position: absolute; inset: 0; pointer-events: none; }
-.vm-reading-selected { background: var(--clr-sage-soft); outline: 1px solid var(--clr-sage); outline-offset: 3px; transition: background var(--dur-fast), outline-color var(--dur-fast); }
 .vmx-document-loading { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
 /* One status: the percentage leads, the size follows on the same line, and on
    a narrow or enlarged screen the size wraps under it instead of on it. */
@@ -1887,8 +1911,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-document-loading-status span { font-size: var(--text-sm); color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 .vmx-focus-atmosphere { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; pointer-events: none; opacity: .4; }
 .vmx-focus-atmosphere canvas { position: absolute; inset: 0; pointer-events: none; }
-.vmx-focus-scene-picker { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); color: var(--clr-ink-soft); font-size: var(--text-sm); }
-.vmx-focus-scene-picker select, .vmx-study-break select { min-height: var(--touch-min); max-width: 100%; padding: var(--space-2); border: 1px solid var(--clr-border); border-radius: var(--r-sm); background-color: var(--clr-surface); color: var(--clr-ink); font: inherit; -webkit-appearance: none; appearance: none; }
+.vmx-study-break select { min-height: var(--touch-min); max-width: 100%; padding: var(--space-2); border: 1px solid var(--clr-border); border-radius: var(--r-sm); background-color: var(--clr-surface); color: var(--clr-ink); font: inherit; -webkit-appearance: none; appearance: none; }
 .vmx-study-break { width: 100%; max-width: 680px; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); padding: var(--space-4); }
 .vmx-study-break-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
 .vmx-study-break-heading h2 { font-size: var(--text-lg); margin: 0; }
@@ -1896,11 +1919,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-study-break-heading label { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; font-size: var(--text-sm); }
 .vmx-study-break .vmx-break-stage { min-height: 300px; height: 340px; margin-block: var(--space-3); }
 .vmx-break-complete { padding: var(--space-3); margin-bottom: var(--space-2); background: var(--clr-sage-soft); color: var(--clr-sage-text); border-radius: var(--r-sm); }
+/* The panel opens at its full height while its inside is on the way. */
+.vmx-theme-wait { height: 660px; }
 .vmx-theme-motion-settings { margin-top: var(--space-3); max-width: 280px; }
 .vmx-theme-motion-settings .vmx-motion-settings-body { display: flex; flex-direction: column; }
 .vmx-theme-motion-settings select { width: 100%; max-width: 100%; min-width: 0; }
 .vmx-motion-examples { margin-top: var(--space-4); border-top: 1px solid var(--clr-border); }
-.vmx-motion-examples > summary { min-height: var(--touch-min); padding: var(--space-3) 0; cursor: pointer; font-weight: 600; }
+.vmx-motion-examples > summary { min-height: var(--touch-min); padding: var(--space-3) 0; }
 
 /* The AI second opinion on a written answer. Deliberately quieter than the
    self-grading panels above it: it is a check on the student's own judgement,
@@ -2041,29 +2066,23 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* Home: quests + daily goal folded into one row so the subject grid is not
    competing with a progress report for the first screen. */
-.vmx-home-extras { border-top: 1px solid var(--clr-border); }
+.vmx-home-extras { border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); padding: 0 var(--space-4); }
 .vmx-home-extras > summary {
   min-height: var(--touch-min);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   padding: var(--space-3) 0;
   cursor: pointer;
   font-weight: 600;
   font-size: 14px;
-  color: var(--clr-ink-soft);
+  color: var(--clr-ink);
 }
-.vmx-home-extras[open] > summary { color: var(--clr-ink); }
-@media (max-width: 640px) {
-  .vmx-reading-tools select { font-size: 16px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vm-reading-selected { transition: none; }
-}
-@media print {
-  .vmx-reading-tools, .vmx-reading-effect-anchor { display: none !important; }
-  .vm-reading-selected { background: none; box-shadow: none; outline: none; }
-}
+.vmx-home-extras > summary > svg { color: var(--clr-sage-text); }
+.vmx-home-extras > summary > .vmx-turn { margin-left: auto; }
+/* An offer to install the app, which is often not there: then it takes no room either. */
+.vmx-install-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.vmx-install-row:empty { display: none; }
 
 /* One reading flow: the shelf also opens personal PDFs in the shared reader. */
 .vmx-pdf-dropzone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-8) var(--space-4); border: 2px dashed var(--clr-border); border-radius: var(--r-md); background: var(--clr-surface); transition: border-color var(--dur-fast), background var(--dur-fast); }
@@ -2257,7 +2276,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   background: rgba(74, 107, 74, 0.10);
   border-color: var(--clr-sage);
   color: var(--clr-sage-text);
-  transform: translateX(-2px);
 }
 /* The icon beside a button's or a link's words (NavIcon.jsx, Way). */
 .vmx-way { display: inline-flex; flex: none; vertical-align: -0.24em; }
@@ -2326,9 +2344,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-timer { font-family: var(--vmx-sans); font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; padding: 6px 14px; border-radius: 999px; background: var(--clr-surface); border: 1px solid var(--clr-border); color: var(--clr-ink); box-shadow: var(--shadow-sm); }
 .vmx-timer.warn { background: var(--clr-rose); color: var(--clr-rose-on); border-color: var(--clr-rose); animation: pulse 1s infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
-/* A QR code is for another device: on the phone itself it cannot be scanned. */
-.vmx-about-qr { display: block; }
-@media (pointer: coarse) { .vmx-about-qr { display: none; } }
 .vmx-tts-note { margin: 0 0 12px; font-size: 14px; color: var(--clr-rose-text); }
 .vmx-exam-timeout-note { margin: -16px 0 16px; font-size: 14px; color: var(--clr-gold-text); }
 .vmx-progress-bar { height: 4px; background: var(--clr-surface-2); border-radius: 999px; overflow: hidden; margin-bottom: 28px; border: 1px solid var(--clr-border); }
@@ -2473,7 +2488,20 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-sign { position: relative; display: inline-block; width: 1.15em; height: 1.15em; margin-right: 0.3em; vertical-align: -0.2em; color: var(--clr-ink-soft); }
 .vmx-sign > svg { display: block; width: 100%; height: 100%; }
 .vmx-sign > i { position: absolute; inset: 0; overflow: hidden; opacity: 0; font-style: normal; }
+/* A power stands on its number and does not push the line apart. */
+.vmx-pow { position: relative; font-size: 0.72em; line-height: 0; vertical-align: 0.5em; margin-left: 0.06em; }
+.vmx-pow > i { position: absolute; opacity: 0; font-style: normal; }
+.vmx-md-code { padding: 1px 5px; border-radius: 4px; background: var(--clr-surface-2); font-family: var(--vmx-mono); font-size: 0.92em; }
 .vmx-rb-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 0.45em; }
+/* The names take the width of the longest word among them, up to a third; a browser without subgrid keeps 9em. */
+.vmx-rb-why { display: grid; grid-template-columns: fit-content(34%) minmax(0, 1fr); margin: 8px 0 0; max-width: 46em; }
+.vmx-rb-why > div { grid-column: 1 / -1; display: grid; grid-template-columns: 9em minmax(0, 1fr); grid-template-columns: subgrid; gap: 0 0.9em; padding: 0.5em 0; border-top: 1px solid var(--clr-border); }
+.vmx-rb-why.is-long > div { display: block; }
+@container (max-width: 25em) { .vmx-rb-why.is-wide > div { display: block; } }
+.vmx-rb-why dt { font-weight: 600; overflow-wrap: break-word; }
+.vmx-rb-why dd { margin: 0; }
+.vmx-rb-why .is-mine { margin: 0 -10px; padding-inline: 10px; border-radius: var(--r-sm); background: var(--clr-surface-2); }
+.vmx-rb-mine { display: block; font-size: 14px; font-weight: 500; color: var(--clr-ink-soft); }
 .vmx-rb-mark.is-num { justify-self: end; font-variant-numeric: tabular-nums; }
 .vmx-rb-pairs, .vmx-rb-results {
   display: grid; column-gap: 1.25em; width: max-content; max-width: 100%;
@@ -2648,96 +2676,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   text-underline-offset: 2px;
 }
 .vmx-slide-save:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: 2px; border-radius: var(--r-sm); }
-.vmx-image-lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-overlay);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: max(var(--space-4), env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right)) max(var(--space-4), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
-  background: rgba(16, 14, 11, 0.96);
-  cursor: zoom-out;
-}
-.vmx-image-lightbox__close {
-  position: absolute;
-  top: max(var(--space-4), env(safe-area-inset-top));
-  right: max(var(--space-4), env(safe-area-inset-right));
-  width: var(--touch-min);
-  height: var(--touch-min);
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.52);
-  border-radius: 50%;
-  background: #2b2419;
-  color: white;
-  font-size: 24px;
-  cursor: pointer;
-}
-.vmx-image-lightbox__close:focus-visible {
-  outline: 3px solid white;
-  outline-offset: 3px;
-}
-/* The zoomed picture is the largest box of its own shape that fits the screen.
-   It used to be drawn at its natural size, which for a third of the pictures
-   on a desktop was smaller than the card they were opened from (a 204x136
-   figure shown 630 wide on the card "zoomed" to 204). The shape comes from the
-   media registry, so the box is there before the file: a picture opened before
-   it has loaded waits in a frame, not on an empty black screen. */
-.vmx-image-lightbox__frame {
-  --zoom-max-h: calc(100vh - 96px);
-  position: relative;
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 100%;
-  cursor: default;
-}
-@supports (height: 100dvh) {
-  .vmx-image-lightbox__frame { --zoom-max-h: calc(100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
-}
-.vmx-image-lightbox__frame.is-sized {
-  width: min(100%, calc(var(--zoom-max-h) * var(--zoom-ratio)));
-  aspect-ratio: var(--zoom-ratio);
-  background: rgba(255, 255, 255, 0.1);
-}
-/* A figure with no recorded size has no shape to wait in: give the wait a box. */
-.vmx-image-lightbox__frame:not(.is-sized):not(.is-loaded) { min-width: 220px; min-height: 140px; background: rgba(255, 255, 255, 0.1); }
-.vmx-image-lightbox__frame.is-loaded { background: white; }
-.vmx-image-lightbox__image {
-  display: block;
-  max-width: 100%;
-  max-height: var(--zoom-max-h);
-  object-fit: contain;
-}
-.vmx-image-lightbox__frame.is-sized .vmx-image-lightbox__image { width: 100%; height: 100%; max-height: none; }
-.vmx-image-lightbox__wait {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: rgba(255, 255, 255, 0.82);
-  font-size: var(--text-sm);
-  pointer-events: none;
-}
-.vmx-image-lightbox__hint {
-  position: absolute;
-  left: 50%;
-  bottom: max(var(--space-4), env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100% - 120px);
-  color: rgba(255, 255, 255, 0.78);
-  font-size: var(--text-sm);
-  text-align: center;
-  pointer-events: none;
-}
-
 /* ── Reading-comprehension layout ───────────────────────────
    On desktop ≥1024px, render passage as a sticky LEFT pane next
    to the question content, so students can see the passage and
    write at the same time without scrolling up & down.
    On smaller screens fall back to the default stacked flow. */
-.vmx-q-with-passage { display: block; }
 .vmx-q-passage-pane { margin-bottom: 16px; }
 @media (min-width: 1024px) {
   .vmx-q-with-passage {
@@ -2758,20 +2701,35 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     overflow-y: auto;
     margin-bottom: 0;
   }
+  /* One side to read, one to tap: the question with its reason or the set's map under it, and the options. The options
+     reach over every row and the last row takes what is over, so a long reason moves none of them, and they come along
+     down it. Under a picture the reason stands with the options: both stay in sight of the picture. */
+  .vmx-q-content-pane.is-sided { display: grid; grid-template: auto auto 1fr / minmax(0, 6fr) minmax(0, 5fr); gap: 0 32px; align-items: start; }
+  .is-sided > .vmx-q-tap, .has-picture > .vmx-q-read { grid-area: 1 / 2 / -1; position: sticky; top: 8px; }
+  .has-picture > .vmx-q-read { grid-column: 1; margin-top: -10px; }
+  .has-picture > :not(.vmx-q-read) { position: static; grid-area: auto / 2; }
+  .vmx-q-proof { margin-top: 16px; }
+  /* The other hand: the same page in a mirror, its words as they were. */
+  .is-tap-left :is(.is-sided, .vmx-q-with-passage) { direction: rtl; }
+  .is-tap-left :is(.is-sided, .vmx-q-with-passage) > * { direction: ltr; }
   /* A passage that is the question's data (it holds a table) sits above the
      question at every width: in 42% of the card a table's Thai cells wrap
      syllable by syllable. */
   .vmx-q-with-passage.is-data { display: block; }
   .vmx-q-with-passage.is-data .vmx-q-passage-pane { position: static; max-height: none; overflow-y: visible; margin-bottom: 16px; }
+  .vmx-exam-actions:not(.is-data) .vmx-passage-jump { display: none; }
+  /* The row under the options is as wide as they are, so what is read runs to the foot of the screen. */
+  .vmx-exam-actions:is(.is-sided, .has-passage:not(.is-data)) { width: calc(45.5% + 4px); }
+  .vmx-exam-actions:not(.is-tap-left) { margin-left: auto; }
+  .vmx-exam-actions .vmx-exam-next { flex: 1; }
 }
 
 /* Between a passage and its question, in the action row (ExamView). Both of its words take the same room, so the row
    stands still when the passage leaves the screen. Beside a passage in its own column there is nowhere to go. */
 .vmx-exam-jump { display: contents; }
+/* At every width the next question is in reach, however long the reason. Nothing of the page shows through the bar. */
+.vmx-exam-actions { position: sticky; bottom: 0; z-index: var(--z-raised); padding: var(--space-2) var(--space-2) max(var(--space-2), env(safe-area-inset-bottom)); border: 1px solid var(--clr-border); border-radius: var(--r-xl); background: var(--clr-surface); }
 .vmx-passage-jump { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
-@media (min-width: 1024px) {
-  .vmx-exam-actions:not(.is-data) .vmx-passage-jump { display: none; }
-}
 
 .vmx-options { display: flex; flex-direction: column; gap: 10px; }
 .vmx-option {
@@ -2940,7 +2898,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-mic[aria-pressed="true"] { border-color: var(--clr-ink); background: var(--clr-ink); color: var(--clr-bg); }
 
 /* The lecturer block's reveal switch (LecturerSets.jsx). */
-.vmx-lect-reveal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 12px; }
+.vmx-lect-reveal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 0 12px; }
 .vmx-lect-reveal .vmx-reveal-toggle { margin-top: 0; }
 /* Scoped to the topic screen: the bare .vmx-reveal-toggle rule below also
    lays out the same switch under a written answer or a matching set in an
@@ -3157,7 +3115,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-match-dnd { display: flex; flex-direction: column; gap: 14px; margin-top: 4px; }
 .vmx-match-dnd-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .vmx-match-dnd-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; min-width: min(240px, 100%); }
-.vmx-match-dnd-hint { font-size: 14px; color: var(--clr-ink-soft); line-height: 1.5; }
+.vmx-match-count { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; }
+.vmx-match-count i { width: 10px; height: 10px; border: 2px solid var(--clr-ink-soft); border-radius: 50%; }
+.vmx-match-count .is-on { background: var(--clr-ink-soft); }
+.vmx-match-again { font-size: 14px; color: var(--clr-ink-soft); }
 .vmx-match-clear-all-btn { font-size: 14px; padding: 4px 10px; }
 
 .vmx-match-dnd-slot-num { width: 24px; height: 24px; border-radius: 999px; background: var(--clr-surface-2); border: 1px solid var(--clr-border); color: var(--clr-ink-soft); font-size: 11px; font-weight: 700; font-family: var(--vmx-sans); display: grid; place-items: center; flex-shrink: 0; }
@@ -3437,7 +3398,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* Card titles are h2 — they sit directly under the page's h1 — and keep
    the h3 look they always had. */
 .vmx-dash-card h2, .vmx-dash-card h3 { font-family: inherit; font-size: 18px; margin: 0 0 14px; font-weight: 700; color: var(--clr-ink); }
-.vmx-tag-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--clr-surface-2); border: 1px solid var(--clr-border); font-size: 14px; font-family: var(--vmx-sans); color: var(--clr-ink-soft); margin: 3px; }
 .vmx-empty { text-align: center; padding: 40px 20px; color: var(--clr-ink-soft); font-style: italic; }
 
 .vmx-sr-grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
@@ -3486,8 +3446,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmx-form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--clr-ink); }
 .vmx-form-group small { margin-left: 4px; font-size: 14px; font-weight: 400; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 .vmx-form-group input, .vmx-form-group textarea, .vmx-form-group select { width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--clr-border); background: var(--clr-bg); font-family: inherit; font-size: 16px; color: var(--clr-ink); min-height: var(--touch-min, 44px); }
-.vmx-form-group .vmx-own-key { display: inline-flex; flex: none; align-items: center; gap: 8px; min-width: 52px; min-height: var(--touch-min, 44px); margin: 0; font-weight: 600; cursor: pointer; }
-.vmx-form-group .vmx-own-key input { width: 20px; min-height: 0; height: 20px; padding: 0; margin: 0; flex: none; accent-color: var(--clr-sage); }
 /* iOS auto-zooms inputs with font-size < 16px on focus — keep ≥ 16px everywhere.
    The bare element selectors (0,0,1) below lost to the class rules earlier in
    this file (.vmx-match-select 14px, .vmx-note-textarea 14px, .vmx-fill-input),
@@ -3648,44 +3606,8 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
 /* Smooth scroll for long modal/sidebar */
 .vmx-modal, .vmx-app { -webkit-overflow-scrolling: touch; }
 
-/* The topic picker lists every subject and every topic of the open one, so on
-   a wide screen it is routinely taller than the viewport — and a sticky element
-   taller than the viewport cannot stick. The student got two columns scrolling
-   against each other, which is what "เลื่อนใช้ยาก" described: the article moved,
-   then stopped while the nav column caught up. Capping it makes sticky do what
-   it was put there to do — the picker holds still and scrolls inside itself
-   while the article scrolls with the page.
-
-   No overscroll-behavior here, deliberately: `contain` on an in-page panel
-   swallows the wheel when its content happens to fit, which once stopped the
-   page scrolling at all from over the left menu. Below 880px the block after
-   this one takes over and stacks the two. */
-.vmx-notes-sidebar { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; }
-/* Grid items default to min-width: auto; a wide table would push the column
-   past the screen instead of scrolling inside its own box. */
-.vmx-notes-grid > * { min-width: 0; }
-
 /* ────────── Responsive layouts for inline-grid views ────────── */
 @media (max-width: 880px) {
-  /* NotesView stacks: sidebar above, content below. The sidebar carries every
-     subject and every topic of the open subject, so stacking it whole pushed
-     the article the student had just chosen to roughly y=1877px at 390x844 —
-     they arrived at a screen of navigation and had to scroll past all of it to
-     reach the first line. Capping it keeps the picker reachable (it scrolls
-     inside itself) while the article starts within the first screen. */
-  /* minmax(0, 1fr), not 1fr: 1fr is minmax(auto, 1fr), so a wide table set the
-     column to 405 px on a 360 px phone and the text was clipped on the right. */
-  .vmx-notes-grid { grid-template-columns: minmax(0, 1fr) !important; }
-  /* No overscroll-behavior here on purpose: `contain` on an in-page panel
-     swallows the wheel when its content happens to fit, which once stopped the
-     page scrolling at all from over the left menu. That property belongs to
-     overlays that deliberately block the page behind them. */
-  .vmx-notes-sidebar {
-    position: static !important;
-    max-height: 45vh !important;
-    overflow-y: auto !important;
-  }
-
   /* Player modal: sidebar below the player */
   .vmx-player-grid { grid-template-columns: 1fr !important; }
   .vmx-player-sidebar { max-height: 50vh !important; border-left: none !important; border-top: 1px solid var(--clr-border); }
@@ -3841,26 +3763,24 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
 
 /* Print: hide chrome, ink-friendly */
 @media print {
-  body { background: white !important; }
+  /* White paper, the light inks (lib/family/paper.js), and every mark that says something by its colour. */
+  :root { --clr-bg: #fff !important; --clr-surface: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  *, ::before, ::after { transition-property: none !important; }
+  html, body { background: white !important; }
+  /* A fold cannot be opened on paper: its words stand there. */
+  details::details-content { content-visibility: visible !important; block-size: auto !important; }
   .vmx-app { background: white !important; padding: 0; min-height: auto; }
   .vmx-app::before, .vmx-app::after { display: none; }
   .vmx-header-frame, .vmx-footer, button, .vmx-modal-overlay, .vmx-btn-row { display: none !important; }
   .vmx-mode-card, .vmx-dash-card, .vmx-question-card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
   a { color: inherit; text-decoration: underline; }
 
-  /* NotesView print: collapse the sticky sidebar so the main column
-     gets the full page width. Force all sections open (the toggle
-     button is hidden by the global button rule above, so a printed
-     section that happened to be collapsed would lose its body). Also
-     unwrap tables onto multiple pages instead of horizontal-scroll. */
-  .vmx-notes-grid { display: block !important; grid-template-columns: none !important; }
-  .vmx-notes-sidebar { display: none !important; }
   table { table-layout: auto !important; width: 100% !important; }
   th, td { padding: 6px 8px !important; font-size: 11pt !important; }
   /* Avoid breaking a section block across pages where possible */
   .vmx-review-item, .vmx-dash-card, [class*="md-h2"] { break-inside: avoid; }
-  /* Force inline links to print URL after the link text */
-  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; color: #555; }
+  /* A link in the text prints its address after it; a button's address ran out of its card. */
+  a[href^="http"]:not([class*="btn"], .vmx-conn-target)::after { overflow-wrap: anywhere; content: " (" attr(href) ")"; font-size: 9pt; color: #555; }
   /* Tighten line height for ink economy */
   body, p, li, td { line-height: 1.4 !important; }
 }
@@ -3926,14 +3846,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   font-weight: 600;
 }
 .vmx-summary-body .vmx-md-table tbody tr:nth-child(2n) { background: rgba(0,0,0,0.02); }
-.vmx-summary-body .vmx-md-code {
-  font-family: var(--vmx-mono);
-  background: var(--clr-surface-2);
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 0.92em;
-  border: 1px solid var(--clr-border);
-}
+.vmx-summary-body .vmx-md-code { padding: 2px 6px; border: 1px solid var(--clr-border); }
 .vmx-summary-body .vmx-md-pre {
   /* Used for ASCII diagrams in Y5 video summaries (nitrogen cycle,
      biosynthesis pathways). Keep whitespace, monospace font, and let
@@ -3971,10 +3884,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
    Micro-interactions, skeleton loaders, motion polish. Respects
    prefers-reduced-motion. */
 
-@keyframes vmx-pulse-soft {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.03); }
-}
 @keyframes vmx-fade-in-up {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
@@ -4048,6 +3957,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
 }
 .vmx-skeleton-line { height: 14px; margin: 8px 0; border-radius: 4px; }
 .vmx-skeleton-card { height: 120px; border-radius: 16px; }
+.vmx-skeleton-row { height: 72px; margin-top: 12px; border-radius: 10px; }
 
 /* Section content fade-in — applied via inline style on first render
    of each major view (HomeView wraps its <main> with this). */
@@ -4106,9 +4016,9 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   .vmx-mode-card {
     padding: 18px 16px !important;
   }
+  .vmx-subject-card:not(.vmx-subject-card--illustrated) { padding: 14px !important; }
   .vmx-subject-card {
     min-width: 0;
-    padding: 14px !important;
     gap: 6px;
   }
   /* 1.35, not 1.2: at 16px, 1.2 left 3.2px between a vowel under one line
@@ -4207,8 +4117,13 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   /* Each as wide as its word: at five equal shares ฝึกข้อสอบ and โหมดสอบ ran into one. */
   .vmx-bottom-nav-item { flex: 1 1 auto; padding-inline: 0; }
   .vmx-bottom-nav-label { letter-spacing: -0.02em; }
-  /* The plan's title keeps its line; the minutes go under it. */
-  .vmx-next-actions-header { flex-wrap: wrap; }
+}
+/* Narrower still, the names broke inside a word: the icons stay, and the name of the page that is open. */
+@media (max-width: 299px) {
+  .vmx-next-action-sub { -webkit-line-clamp: none; }
+  .vmx-bottom-nav-item { flex: 1 1 0; min-width: var(--touch-min); }
+  .vmx-bottom-nav-label { white-space: nowrap; }
+  .vmx-bottom-nav-item:not(.active) .vmx-bottom-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (max-width: 1023px) {
   :root { --vmx-bottom-nav-h: 58px; }
@@ -4334,7 +4249,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .vmx-instant-feedback .vmx-feedback-explain-head .k { margin-bottom: 0; }
 .vmx-instant-feedback .w .vmx-tts-note { margin: 6px 0 0; }
 /* The caution chip under the key: air above and below, never against a row. */
-.vmx-caution { margin: 10px 0 4px; }
+.vmx-flag-line { margin: 10px 0 4px; }
 /* The other options' reasons, folded after a correct answer: one 44px row. */
 .vmx-other-options { margin-top: 8px; border-top: 1px dashed var(--clr-border); }
 .vmx-other-options > summary {
@@ -4735,14 +4650,17 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 
 /* The motion settings, shown on the Mochi page and in the appearance menu. The page's own rules are in styles-mochi.css. */
 .vmx-motion-settings { border: 1px solid var(--clr-border); border-radius: var(--r-md); margin-bottom: 20px; background: var(--clr-surface); }
-.vmx-motion-settings summary { min-height: 48px; padding: 12px 16px; cursor: pointer; font-weight: 600; }
+.vmx-motion-settings > summary { min-height: 48px; padding: 12px 16px; }
+:is(.vmx-motion-settings, .vmx-motion-examples) > summary { display: flex; align-items: center; list-style: none; cursor: pointer; font-weight: 600; }
+:is(.vmx-motion-settings, .vmx-motion-examples) > summary::-webkit-details-marker { display: none; }
+:is(.vmx-motion-settings, .vmx-motion-examples) > summary > .vmx-turn { margin-left: auto; }
 .vmx-motion-settings-body { padding: 8px 16px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .vmx-motion-settings label, .vmx-mochi-select { display: flex; flex-direction: column; gap: 8px; font-size: 14px; min-width: 0; }
 .vmx-motion-settings select, .vmx-mochi-select select { min-height: 44px; width: 100%; min-width: 0; font: inherit; border: 1px solid var(--clr-border); border-radius: var(--r-sm); background-color: var(--clr-surface-2); color: var(--clr-ink); padding: 8px; -webkit-appearance: none; appearance: none; }
-/* appearance:none (needed so iOS honours min-height) also removes the native arrow in every engine, so the four select
+/* appearance:none (needed so iOS honours min-height) also removes the native arrow in every engine, so the three select
    groups above draw their own. Gradients, not an image, so the caret takes its colour from the theme token in light and dark.
    background-color (not the background shorthand) above keeps this image from being reset. */
-.vmx-focus-scene-picker select, .vmx-study-break select, .vmx-motion-settings select, .vmx-mochi-select select {
+.vmx-study-break select, .vmx-motion-settings select, .vmx-mochi-select select {
   padding-right: 32px;
   background-image: linear-gradient(45deg, transparent 50%, var(--clr-ink-soft) 50%), linear-gradient(135deg, var(--clr-ink-soft) 50%, transparent 50%);
   background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
@@ -4893,7 +4811,8 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   margin: 0 auto var(--space-3);
 }
 .vmx-state-panel.is-roomy { box-sizing: border-box; min-height: 307px; }
-.vmx-state-panel.is-roomy .vmx-state-panel__icon { width: auto; height: 180px; align-content: center; margin-bottom: var(--space-3); }
+.vmx-state-panel--error.is-roomy { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.vmx-state-panel--loading.is-roomy .vmx-state-panel__icon { width: auto; height: 180px; align-content: center; margin-bottom: var(--space-3); }
 .vmx-state-panel__loader-art {
   display: block;
   width: 56px;
@@ -4904,7 +4823,7 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   .vmx-empty-art,
   .vmx-state-panel__art { width: min(200px, 72%); }
   .vmx-state-panel.is-roomy { min-height: 299px; }
-  .vmx-state-panel.is-roomy .vmx-state-panel__icon { height: 150px; }
+  .vmx-state-panel--loading.is-roomy .vmx-state-panel__icon { height: 150px; }
 }
 
 /* The rail's overflow row — everything the cap left out, handed to the
@@ -4971,10 +4890,7 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
     font-size: 10.5pt;
     line-height: 1.62;
     /* Sarabun for everything, named explicitly rather than through
-       --vmx-display. That token starts with Fraunces, which this app does
-       not ship and which has no Thai, so the PDF would set Latin in one
-       face and Thai in whatever the reader's machine happened to fall back
-       to — and would differ from machine to machine. Sarabun is the one
+       a token, so the PDF does not differ from machine to machine. Sarabun is the one
        face bundled here (400/500/600/700 plus italics), it draws Thai and
        Latin from a single design, and it was made for running body text. */
     font-family: 'Sarabun', 'IBM Plex Sans Thai', 'Noto Sans Thai', sans-serif;
@@ -5110,7 +5026,39 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
    part in their format. Tokens only, so both themes hold.
    ============================================================ */
 .vmx-lect-list { display: flex; flex-direction: column; gap: 14px; }
-.vmx-lect-intro { margin: 0 0 2px; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
+.vmx-lect-intro { display: flex; flex-wrap: wrap; column-gap: var(--space-2); margin: 0 0 2px; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
+/* The row of lecturers: a slide of theirs, the name, what there is to practise. Phones move it sideways;
+   from 760 px it wraps into flat cards, so nothing is hidden where there is no finger to swipe with. */
+.vmx-lect-row {
+  display: flex; gap: 10px; margin: 0 -16px; padding: 2px 16px 8px; list-style: none;
+  overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: thin;
+  scroll-margin-top: 72px;
+}
+.vmx-lect-row > li { flex: 0 0 168px; display: flex; scroll-snap-align: start; }
+.vmx-lect-pick {
+  appearance: none; width: 100%; padding: 0; overflow: hidden; display: flex; flex-direction: column;
+  border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); color: var(--clr-ink);
+  font: inherit; font-size: 14px; text-align: left; cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out);
+}
+.vmx-lect-pick:hover { border-color: var(--clr-ink); }
+.vmx-lect-pick[aria-expanded="true"] { border-color: var(--clr-ink); box-shadow: inset 0 0 0 1px var(--clr-ink); }
+.vmx-lect-pick:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: 2px; }
+.vmx-lect-pick img, .vmx-lect-pick .vmx-lect-cover-blank { flex: none; width: 100%; height: 83px; object-fit: cover; background: var(--clr-surface-2); }
+.vmx-lect-pick .t {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  margin: 8px 10px 0; min-height: calc(2 * 1.5em); font-weight: 700; line-height: 1.5;
+}
+.vmx-lect-pick .c > span { display: inline-block; } /* the kind and the number, each whole */
+.vmx-lect-pick .t > span { display: inline-block; max-width: 100%; white-space: pre-wrap; } /* a name breaks between its parts */
+.vmx-lect-pick .c { margin: 2px 10px 10px; line-height: 1.5; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
+.vmx-lect-skel-pick { flex: 0 0 168px; height: 170px; border-radius: var(--r-lg); }
+@media (min-width: 760px) {
+  .vmx-lect-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(264px, 1fr)); margin: 0; padding: 0; overflow: visible; }
+  .vmx-lect-pick { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: 1fr auto; }
+  .vmx-lect-pick img, .vmx-lect-pick .vmx-lect-cover-blank { grid-row: 1 / 3; height: 100%; min-height: 82px; }
+  .vmx-lect-pick .t { align-self: end; min-height: 0; margin-top: 6px; }
+  .vmx-lect-skel-pick { height: 84px; }
+}
 .vmx-lect {
   border: 1px solid var(--clr-border);
   border-radius: var(--r-lg);
@@ -5221,20 +5169,8 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   .vmx-lect-cover { flex-basis: 204px; }
 }
 .vmx-lect-block { margin-bottom: 22px; }
-/* The section's loading skeleton (TopicSelectView LecturerSetsSkeleton). Each
-   block stands in for the real element at its real size, inside the real
-   card's layout classes, so the topic list below does not move when the
-   chunk lands. The shimmer is .vmx-skeleton's, which stops under reduced
-   motion. */
+/* The section's loading skeleton (TopicSelectView LecturerSetsSkeleton) stands in the row's own place at its size. */
 .vmx-lect-skel-intro { width: 78%; }
-.vmx-lect-skel-name { width: 190px; max-width: 60%; height: 20px; margin: 12px 0; border-radius: var(--r-sm); }
-.vmx-lect-skel-chip { width: 64px; height: 22px; border-radius: 999px; }
-.vmx-lect-skel-note { flex: 1 0 100%; width: 100%; }
-.vmx-lect-skel-cover { flex: 0 0 232px; height: 240px; border-radius: var(--r-lg); }
-.vmx-lect-skel-btn { width: 240px; max-width: 100%; height: var(--touch-min); border-radius: 999px; }
-@media (max-width: 600px) {
-  .vmx-lect-skel-cover { flex-basis: 204px; height: 222px; }
-}
 
 /* Printed matching set: the answer list stays in view while the student works
    down eighteen items, the way the key sits at the top of the paper. */
@@ -5409,9 +5345,16 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   .vmx-command-bridge .vmx-countdown {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    justify-content: space-between;
+    gap: var(--space-5);
     align-items: stretch;
+    height: 100%;
   }
+  .vmx-command-bridge .vmx-countdown-strip { padding: var(--space-1) 0; }
+  .vmx-command-bridge .vmx-countdown-day { gap: 6px; }
+  .vmx-command-bridge .vmx-countdown-daynum { width: min(34px, 100%); height: auto; aspect-ratio: 1; font-size: 15px; }
+  .vmx-command-bridge .vmx-countdown-pill { width: min(56px, 88%); height: 22px; margin-top: 0; border-radius: var(--r-sm); }
+  .vmx-command-bridge .vmx-countdown-day.is-done .vmx-countdown-pill { height: 22px; margin-top: 0; background: var(--clr-sage-soft); }
 }
 
 .vmx-command-bridge .vmx-next-actions {
@@ -5423,30 +5366,38 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
   padding: 0;
 }
 
-/* The week on Home (WeekGlance): the run, and a column per day. The whole of it is one button. */
-.vmx-glance { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-2) var(--space-5); width: 100%; padding: 0; border: 0; border-radius: var(--r-md); background: none; color: var(--clr-ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+/* The week on Home (WeekGlance): the run, and a column per day, under it where the names of the days (Mon, Tue) have
+   no room beside it. The whole of it is one button. */
+.vmx-glance { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); width: 100%; padding: 0; border: 0; border-radius: var(--r-md); background: none; color: var(--clr-ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .vmx-glance:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 6px; }
 .vmx-glance-run { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 0 6px; line-height: 1.5; color: var(--clr-ink-soft); }
 .vmx-glance-run svg { color: var(--clr-gold-text); }
 .vmx-glance-run b { font-size: 34px; line-height: 1.15; font-weight: 700; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
 .vmx-glance-run > span { grid-column: 1 / -1; }
 .vmx-glance-run strong { font-size: 16px; color: var(--clr-ink); }
-.vmx-glance-days { --high: 40px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.vmx-glance-days { --high: 40px; flex: 1; display: grid; grid-template-columns: repeat(7, minmax(max-content, 1fr)); }
+.vmx-glance.is-weeks .vmx-glance-days { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.vmx-glance.is-weeks .vmx-glance-days span span { white-space: nowrap; }
+.vmx-glance-art { width: 100%; height: 0; min-height: 100%; object-fit: contain; }
 .vmx-glance-days > span { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: calc(var(--high) + 46px); color: var(--clr-ink-soft); }
-.vmx-glance-days b { font-weight: 600; line-height: 1.4; color: var(--clr-ink); font-variant-numeric: tabular-nums; }
+.vmx-glance-days b { font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .vmx-glance-days i { width: min(22px, 72%); height: max(4px, calc(var(--tall, 0) * var(--high))); border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--clr-right) 52%, var(--clr-surface)); }
 .vmx-glance-days i.is-none { height: 2px; border-radius: 0; background: var(--chart-rule); }
+.vmx-glance-days .is-today b { color: var(--clr-ink); }
 .vmx-glance-days .is-today i:not(.is-none) { background: var(--chart-right); }
-.vmx-glance-days span span { margin-top: 4px; line-height: 1.6; }
-.vmx-glance-days .is-today span { min-width: 30px; border-radius: var(--r-pill); background: var(--clr-ink); color: var(--clr-bg); font-weight: 600; text-align: center; }
+.vmx-glance-days span span { margin-top: 4px; padding: 0 2px; line-height: 1.6; }
+.vmx-glance-days .is-today span { min-width: 30px; margin-inline: -6px; border-radius: var(--r-pill); background: var(--clr-ink); color: var(--clr-bg); font-weight: 600; text-align: center; }
 @media (min-width: 1024px) {
-  .vmx-glance { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .vmx-glance { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   .vmx-glance-run { grid-template-columns: auto auto 1fr; }
   .vmx-glance-run > span { grid-column: auto; font-size: 16px; }
   .vmx-glance-days { --high: 84px; }
   /* Alone in its half of the plan, it is as tall as the plan beside it. */
   .vmx-command-bridge-left > .vmx-glance { height: 100%; grid-template-rows: auto 1fr; align-items: stretch; }
-  .vmx-command-bridge-left > .vmx-glance > .vmx-glance-days { --high: 132px; align-items: end; }
+  .vmx-command-bridge-left > .vmx-glance.is-new { grid-template-rows: auto 1fr auto; }
+  .vmx-command-bridge-left > .vmx-glance:not(.is-new) > .vmx-glance-days { --high: 132px; align-items: end; min-height: 178px; container-type: size; }
+  /* The fullest day reaches the top of the panel, however tall the plan beside it is: 46 px are its number and its letter. */
+  @supports (height: 1cqh) { .vmx-command-bridge-left > .vmx-glance:not(.is-new) > .vmx-glance-days > span { --high: calc(100cqh - 46px); } }
 }
 @media (forced-colors: active) { .vmx-glance-days i, .vmx-ring-share { forced-color-adjust: none; } }
 
@@ -5474,12 +5425,11 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 .vmx-quests-run svg { width: 16px; height: 16px; }
 .vmx-quests ul { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .vmx-quest { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; }
-.vmx-quest .vmx-ring svg.vmx-nav-icon, .vmx-quest .vmx-ring-in svg { position: static; width: 20px; height: 20px; transform: none; color: var(--clr-sage-text); }
+.vmx-quest .vmx-ring-in svg { position: static; width: 20px; height: 20px; transform: none; color: var(--clr-sage-text); }
 .vmx-quest-words { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; column-gap: var(--space-3); font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); font-variant-numeric: tabular-nums; }
 .vmx-quest-words b { flex: 1 0 100%; font-weight: 600; color: var(--clr-ink); overflow-wrap: anywhere; }
 .vmx-quest .vmx-btn { flex: none; }
 .vmx-quest.is-claimed .vmx-quest-words b { color: var(--clr-ink-soft); }
-.vmx-goal-card .vmx-icon-close { border: 0; background: none; color: var(--clr-ink-soft); cursor: pointer; }
 .vmx-goal-card .vmx-icon-close:hover { background: var(--vmx-surface-muted); color: var(--clr-ink); }
 .vmx-goal-card .vmx-icon-close svg { width: 20px; height: 20px; }
 .vmx-day-task { display: flex; align-items: center; gap: 8px; border-radius: var(--r-sm); }
@@ -5499,15 +5449,25 @@ html.vmx-read-open body::after { content: ''; display: block; height: var(--vmx-
 .vmx-duty-stream > :is(.vmx-section-label, .vmx-subject-grid, .vmx-phase-moved) { margin-bottom: 0; }
 .vmx-duty-stream > .vmx-phase-moved { margin-top: 0; }
 .vmx-duty-stream > .vmx-subject-grid ~ .vmx-section-label { margin-top: var(--space-4); }
+/* From an iPad on its side up, the courses and the panels of today share one grid: the panels take its last two columns
+   beside the first two rows of courses, and every row after them has the whole width. As a column of its own, the panels
+   left a third of the page empty all the way down the courses. */
 @media (min-width: 1024px) {
-  .vmx-command-center-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 300px);
-    align-items: start;
-  }
-  .vmx-command-center .vmx-subject-grid { grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); }
-}
-@media (min-width: 1024px) and (min-height: 740px) {
-  .vmx-vitals-rail { position: sticky; top: var(--space-4); }
+  /* 1fr on the last row beside the panels: what they grow by goes there, or the heading and the first courses move as they fill. */
+  .vmx-command-center-layout { grid-template: auto auto 1fr / repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-4) 12px; }
+  .vmx-command-center-layout > .vmx-duty-stream, .vmx-duty-stream > .vmx-subject-grid { display: contents; }
+  .vmx-duty-stream > * { grid-column: 1 / -1; min-width: 0; }
+  .vmx-duty-stream > :is(.vmx-subject-section-head, .vmx-phase-moved) { grid-column: 1 / -3; }
+  .vmx-vitals-rail { grid-column: -3 / -1; grid-row: 1 / span 3; align-self: start; }
+  .vmx-command-center-layout:has(> .vmx-duty-stream > .vmx-phase-moved) { grid-template-rows: auto auto auto 1fr; }
+  .vmx-command-center-layout:has(> .vmx-duty-stream > .vmx-phase-moved) > .vmx-vitals-rail { grid-row-end: span 4; }
+  /* Opened, the goals make the panels two rows of cards taller: that many more stand beside them, or one row grew by 330 to 450 px of nothing. */
+  .vmx-command-center-layout:has(.vmx-home-extras[open]) { grid-template-rows: repeat(4, auto) 1fr; }
+  .vmx-command-center-layout:has(.vmx-home-extras[open]) > .vmx-duty-stream ~ .vmx-vitals-rail { grid-row-end: span 5; }
+  .vmx-command-center-layout:has(.vmx-home-extras[open]):has(> .vmx-duty-stream > .vmx-phase-moved) { grid-template-rows: repeat(5, auto) 1fr; }
+  .vmx-command-center-layout:has(.vmx-home-extras[open]):has(> .vmx-duty-stream > .vmx-phase-moved) > .vmx-duty-stream ~ .vmx-vitals-rail { grid-row-end: span 6; }
+  .vmx-command-center .vmx-subject-card--illustrated { --subject-card-inset: 14px; --subject-cover-height: 128px; }
+  .vmx-command-center .vmx-subject-card .sub { display: none; }
 }
 .vmx-duty-stream {
   display: flex;
@@ -5755,9 +5715,13 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-ladder-step.is-done .vmx-ladder-tag { color: var(--clr-ink); }
 .vmx-ladder-step.is-next { border-color: var(--clr-ink); border-style: dashed; color: var(--clr-ink); }
 .vmx-ladder-tag.is-next { color: var(--clr-sage-text); font-weight: 700; }
-/* Under 420px the label sits under the number so three rungs fit untruncated. */
-@media (max-width: 419px) {
-  .vmx-ladder-step { flex-direction: column; align-items: flex-start; gap: 6px; padding: var(--space-2); font-size: 14px; }
+/* Under 420px the label sits under the number so three rungs fit untruncated; at 150% text (260px) each rung is a row. */
+@media (min-width: 300px) and (max-width: 419px) {
+  .vmx-ladder-step { flex-direction: column; align-items: flex-start; gap: 6px; padding: var(--space-2); }
+}
+@media (max-width: 299px) {
+  .vmx-ladder { grid-template-columns: minmax(0, 1fr); }
+  .vmx-ladder-step { min-height: var(--touch-min); }
 }
 
 /* The config screen */
@@ -5789,6 +5753,8 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
    that never wraps. */
 .vmx-config-back { flex: 0 1 auto; white-space: nowrap; }
 .vmx-config-start { flex: 1 1 auto; }
+/* The page's first line has the same way back: here the start gets the row. */
+@media (max-width: 299px) { .vmx-config-back { display: none; } }
 @media (min-width: 641px) {
   .vmx-config-start { flex: 0 1 auto; min-width: 240px; }
 }
@@ -5807,10 +5773,17 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-decide-what { margin: 0; font-size: 16px; line-height: 1.5; color: var(--clr-ink); }
 .vmx-decide-why { margin: 0; font-size: 14px; line-height: 1.5; color: var(--clr-ink-soft); }
 .vmx-decide .vmx-btn-row { margin-top: var(--space-2); }
+/* What the set is, a picture for each part of it: how many, the clock, when the answers come. */
+.vmx-set-facts { display: flex; gap: var(--space-2); padding: var(--space-3) 0 var(--space-1); }
+.vmx-set-facts > span { flex: 1 1 0; display: grid; justify-items: center; align-content: start; gap: 6px; font-size: 14px; line-height: 1.4; text-align: center; }
+@media (min-width: 700px) { .vmx-set-facts > span { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: var(--space-3); text-align: start; } }
+.vmx-set-facts svg { box-sizing: content-box; padding: 11px; border-radius: 50%; background: var(--clr-sage-soft); color: var(--clr-sage-text); }
 .vmx-decide-toggle { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-4); border: 1px solid var(--clr-border); border-radius: var(--r-pill); background: transparent; color: var(--clr-ink); font: inherit; font-size: 14px; cursor: pointer; }
 .vmx-decide-toggle::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform var(--dur-fast) var(--ease-out); }
 .vmx-decide-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(-135deg); }
 .vmx-decide-toggle:hover { border-color: var(--clr-ink); }
+.vmx-decide-toggle.is-quiet { align-self: center; margin-block: -10px; padding: 0 var(--space-1); border-color: transparent; }
+.vmx-decide-toggle.is-quiet:hover { color: var(--clr-sage-text); }
 .vmx-decide-toggle:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: 2px; }
 .vmx-decide-region { margin-top: var(--space-3); }
 .vmx-decide-reset { margin-left: var(--space-2); vertical-align: middle; }
@@ -5842,13 +5815,11 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   .vmx-exam-actions {
     /* It stands on the edge of the screen, from side to side: as a floating card it let half a line of the page show
        through under and beside it. */
-    position: sticky; bottom: 0;
-    z-index: var(--z-raised);
     flex-direction: row; flex-wrap: nowrap; gap: var(--space-2);
     margin: var(--space-3) calc(-1 * max(16px, env(safe-area-inset-right))) 0 calc(-1 * max(16px, env(safe-area-inset-left)));
     padding: var(--space-2) max(16px, env(safe-area-inset-right)) max(var(--space-2), env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-    border: 1px solid var(--clr-border); border-width: 1px 0 0;
-    background: var(--clr-surface); box-shadow: var(--shadow-md);
+    border-width: 1px 0 0; border-radius: 0;
+    box-shadow: var(--shadow-md);
   }
   .vmx-app:has(.vmx-exam-actions) { padding-bottom: 0; }
   .vmx-exam-actions .vmx-btn { width: auto; }
@@ -5865,21 +5836,29 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
      at 15px with the stacked-marks line height. */
   .vmx-question-card { margin-bottom: 12px; }
 }
-/* Below 280 CSS px (a 375 px phone at 200% zoom is 188): the card's five
-   tools ran off its left edge, the position pill sat over ออก and ข้อถัดไป
-   was cut at the right. The tools wrap in the card's flow, the position
-   takes the header's first row with ออก and the clock on the row below
-   (side by side, ออก and the pill need more than 188 px), and previous and
-   next take a row each. */
-@media (max-width: 279px) {
+/* A phone with the browser's text at 150% lays the page out 260 px wide and 440 high. The bar at the top and the one
+   at the foot keep one row each and the card's line one line, so the question stands in the first screen. */
+@media (max-width: 299px) {
   .vmx-question-card { padding: 12px 12px 20px; }
-  .vmx-q-toolbar { position: static; flex-wrap: wrap; justify-content: flex-end; margin-bottom: 10px; }
+  .vmx-exam-top { column-gap: 6px; }
+  .vmx-exam-top :is(.vmx-progress, .vmx-timer) { padding-inline: 8px; }
+  .vmx-exam-top .vmx-live-score { display: none; }
+  .vmx-q-head { gap: 4px 2px; margin-bottom: 8px; }
+  .vmx-q-head .vmx-lang-switch { margin-right: auto; }
+  .vmx-q-toolbar { display: contents; }
+  .vmx-q-head > .vmx-q-meta.vmx-qtype-badge:not([data-open]) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vmx-q-head > .vmx-q-meta:not([data-open]) > span { display: inline; }
+  .vmx-exam-actions .vmx-exam-prev { flex: 0 0 var(--touch-min); padding-inline: 0; }
+  .vmx-exam-actions .vmx-exam-prev .w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* At 200% (188 px) the way out, the position and the clock need more than one row. */
+@media (max-width: 239px) {
   .vmx-exam-top { grid-template-columns: auto 1fr; grid-template-areas: "pill pill" "exit right"; row-gap: 6px; }
   .vmx-exam-top > .vmx-progress { grid-area: pill; justify-self: center; }
   .vmx-exam-top-left { grid-area: exit; }
   .vmx-exam-top-right { grid-area: right; }
-  .vmx-exam-actions { flex-wrap: wrap; }
-  .vmx-exam-actions .vmx-exam-prev, .vmx-exam-actions .vmx-exam-next { flex: 1 1 100%; }
+  .vmx-exam-actions.has-passage { flex-wrap: wrap; }
+  .vmx-exam-actions.has-passage .vmx-exam-next { flex: 1 1 100%; }
 }
 
 /* The results screen */
@@ -5950,18 +5929,15 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
    The greeting and the tour button share one line (22px, the --text-xl
    step, instead of 26px over two blocks): the header pill already says the
    term, so the hero should cost one line, not three. */
-.vmx-home-tour { margin-top: 10px; }
-@media (min-width: 1024px) {
+@media (min-width: 641px) {
   .vmx-home-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); }
   .vmx-home-hero h1 { flex: 1 1 0; min-width: 0; }
   .vmx-home-hero p { flex: 1 1 100%; order: 3; }
-  .vmx-home-tour { margin-top: 0; }
 }
 @media (max-width: 640px) {
   .vmx-home-hero { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
   .vmx-home-hero h1 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: var(--text-xl); line-height: var(--lh-heading); }
   .vmx-home-hero p { flex: 1 1 100%; order: 3; margin: 0; font-size: var(--text-sm); }
-  .vmx-home-tour { margin-top: 0; }
 }
 
 /* ── Quick grid: the rail's learn group, for screens without the rail ──
@@ -6036,6 +6012,12 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
      one tile per destination on a phone. */
   .vmx-feature-group[data-category="learn"] { display: none; }
 }
+@media (max-width: 299px) {
+  .vmx-welcome-copy { grid-column: 1 / 3; }
+  .vmx-welcome-tour { grid-area: 2 / 1 / 3 / -1; }
+  .vmx-quick-grid-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vmx-quick-grid-list > :last-child:nth-child(3n + 2) { grid-column: span 2; }
+}
 @media (min-width: 640px) and (max-width: 1023px) {
   /* Seven destinations plus เมนูทั้งหมด: eight across, one row on a tablet. */
   .vmx-quick-grid-list { grid-template-columns: repeat(8, minmax(0, 1fr)); }
@@ -6069,6 +6051,33 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 @media (max-width: 640px) {
   .vmx-subject-card--illustrated { --subject-cover-height: 96px; }
 }
+/* What is no course of a term (the whole year, VCA) lies flat above the terms, so that the courses are on the first screen. */
+.vmx-subject-grid.is-lead { margin-bottom: 0; }
+.is-lead > .vmx-subject-card--illustrated { display: grid; grid-template: minmax(8px, 1fr) auto auto minmax(8px, 1fr) / clamp(56px, 15vw, 84px) minmax(0, 1fr); column-gap: 12px; min-height: 84px; padding: 0 12px 0 0; }
+.is-lead .vmx-subject-cover { grid-row: 1 / -1; height: 100%; min-height: 0; margin: 0; border: 0; }
+.is-lead .title { grid-row: 2; }
+.is-lead .count { grid-row: 3; }
+.is-lead .sub { display: none; }
+.is-lead .vmx-subject-progress-bar { inset: auto 0 0; }
+/* Home on a phone: three courses to a row, so all of a year's courses pass in two screens. The course list under
+   "ฝึกข้อสอบ" keeps the large cards. */
+@media (min-width: 360px) and (max-width: 1023px) { .vmx-duty-stream .vmx-subject-card .sub { display: none; } }
+@media (min-width: 360px) and (max-width: 760px) {
+  .vmx-duty-stream > .vmx-subject-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-2); }
+  .vmx-duty-stream .vmx-subject-card--illustrated { --subject-card-inset: 8px; --subject-cover-height: 80px; }
+  .vmx-duty-stream .vmx-subject-card .title { margin-inline-end: -5px; font-size: 14px; }
+  /* "Theriogenology" is 98 px wide: wider cards and less room around the words in English. A word that is wider still
+     (a machine with another font renderer) runs into the room on its right in one piece. */
+  .vmx-duty-stream:lang(en) > .vmx-subject-grid { grid-template-columns: repeat(auto-fill, minmax(113px, 1fr)); }
+  .vmx-duty-stream:lang(en) .vmx-subject-card--illustrated { --subject-card-inset: 7px; }
+  .vmx-duty-stream:lang(en) .vmx-subject-card .title { margin: 0; overflow-wrap: normal; }
+  .vmx-duty-stream .vmx-subject-marks { inset-inline: 4px; gap: 4px; }
+  .vmx-duty-stream .vmx-subject-marks > span { gap: 2px; padding: 0 6px 0 4px; }
+}
+@media (min-width: 761px) and (max-width: 1023px) {
+  .vmx-duty-stream > .vmx-subject-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .vmx-duty-stream .vmx-subject-card--illustrated { --subject-card-inset: 14px; --subject-cover-height: 112px; }
+}
 @media (max-width: 360px) {
   .vmx-subject-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
   .vmx-subject-card .title { font-size: 15px; }
@@ -6095,19 +6104,39 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   .vmx-mode-grid { grid-template-columns: 1fr; }
 }
 /* Home's first practice mode (decide.js, home.mode): a lone card takes the
-   whole row, its reason sits right under it, and โหมดอื่น is a chip under that. */
-.vmx-mode-grid.vmx-mode-first { margin-bottom: 0; }
-.vmx-mode-grid.vmx-mode-first[data-count="1"] { grid-template-columns: 1fr; }
-.vmx-mode-first + .vmx-decide-toggle { margin-top: var(--space-3); }
-/* The whole row, also beside the card of due reviews: a ring, a name and a button do not fit half a phone. */
+   whole row, its reason sits right under it, and โหมดอื่น stands on the line of the section's name. */
+.vmx-mode-grid.vmx-mode-first { margin-bottom: 0; grid-template-columns: 1fr; }
+/* A first mode is a row: its picture, what it is, and the mark that starts it. Two of them stand one under the other on a
+   phone and side by side on a desk, so neither leaves a hole beside it. */
+.vmx-mode-first .vmx-mode-card { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.vmx-mode-first .vmx-mode-card:not(.is-weak) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px var(--space-4); }
+.vmx-mode-first .vmx-mode-card:not(.is-weak) .icon { grid-row: 1 / 3; width: 48px; height: 48px; border-radius: 50%; }
+.vmx-mode-first .vmx-mode-card .title { align-self: end; }
+.vmx-mode-first .vmx-mode-card .sub { align-self: start; }
+.vmx-mode-first .vmx-mode-card .badge { display: none; }
+.vmx-mode-first .vmx-mode-card .vmx-mode-go { grid-area: 1 / 3 / 3 / 4; }
+@media (min-width: 641px) {
+  .vmx-mode-grid.vmx-mode-first[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vmx-mode-first .vmx-mode-card.is-weak { grid-column: auto; }
+}
 .vmx-mode-card.is-weak { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: var(--space-4); }
 .vmx-mode-card.is-weak b { font-size: 16px; font-variant-numeric: tabular-nums; }
 .vmx-weak-copy { flex: 1 1 auto; display: grid; gap: 2px; min-width: 0; }
-.vmx-weak-go { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--clr-sage); color: var(--clr-sage-on); }
+.vmx-mode-go { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--clr-sage); color: var(--clr-sage-on); }
+.vmx-mode-card:not(.is-weak) > .vmx-mode-go { display: none; }
+.vmx-mode-first .vmx-mode-card > .vmx-mode-go { display: grid; }
 
 /* ── วันนี้ panel: rows at the touch floor, Thai in the page's face ──── */
 .vmx-vitals-row { min-height: var(--touch-min); }
 .vmx-vitals-row-meta { font-family: var(--vmx-sans); font-size: var(--text-sm); }
+/* The question of the day: two lines high from the first draw on, whatever its facts bring later. */
+.vmx-daily .vmx-vitals-row { gap: var(--space-3); min-height: 60px; }
+.vmx-daily-copy { flex: 1 1 auto; min-width: 0; display: grid; }
+.vmx-daily-copy strong { display: flex; align-items: center; gap: 4px; font-weight: 600; }
+.vmx-daily-copy small { font-size: var(--text-sm); color: var(--clr-ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.6; }
+.vmx-daily [data-done] strong { color: var(--clr-right-text); }
+.vmx-daily-facts { flex: none; display: grid; justify-items: end; font-size: var(--text-sm); color: var(--clr-ink-soft); }
+.vmx-daily-facts .is-run { color: var(--clr-gold-text); }
 .vmx-vitals-panel-date { font-size: var(--text-sm); font-weight: 500; color: var(--clr-ink-soft); }
 .vmx-vitals-mochi { display: none; }
 @media (max-width: 640px) {
@@ -6536,13 +6565,8 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 :root[data-vmx-motion=quiet] .vmx-guide-row:active,
 :root[data-vmx-motion=off] .vmx-guide-row:active { transform: none; }
 
-/* Print. The notes page's "พิมพ์" button is what the notes hint teaches. Its
-   section titles live in <h3><button> (the accordion pattern) and the print
-   sheet hides every button, so a printed topic lost every heading. Show the
-   title, drop the open/closed arrow. The guide and the hint never print. */
+/* The guide and the hint never print. */
 @media print {
-  .vmx-notes-grid h3 > button { display: flex !important; }
-  .vmx-notes-grid h3 > button > div:last-child { display: none !important; }
   .vmx-tour-overlay, .vmx-feature-tip { display: none !important; }
 }
 /* === end night-b === */
@@ -6555,57 +6579,6 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
    scale's own mobile minimum for reading, at line-height 1.75 because Thai
    stacks a vowel and a tone mark above the line and needs the room. */
 
-/* Notes (ทวนเนื้อหา). The sidebar's layout moved here from an inline style
-   so the narrow screens below can hand its job to the picker without
-   fighting it. */
-.vmx-notes-sidebar { position: sticky; top: var(--space-4); display: flex; flex-direction: column; gap: 6px; }
-.vmx-notes-picker { display: none; }
-.vmx-notes-topic-head { scroll-margin-top: var(--space-4); }
-.vmx-notes-section { scroll-margin-top: 72px; }
-.vmx-notes-topic-head:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; }
-.vmx-notes-topic-head:focus:not(:focus-visible) { outline: none; }
-/* The lecturer's name was set in the mono face, upper-cased: Thai has no
-   capitals and fell back to another font mid-line. Body face, real case. */
-.vmx-notes-topic-kicker { margin-bottom: var(--space-1); font-size: var(--text-sm); color: var(--clr-ink-soft); line-height: 1.5; font-variant-numeric: tabular-nums; }
-.vmx-notes-search { min-height: var(--touch-min); }
-.vmx-notes-section-body { padding: var(--space-4) var(--space-5); font-size: var(--text-base); line-height: 1.65; }
-.vmx-notes-pager { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin: var(--space-6) 0 var(--space-2); }
-.vmx-notes-pager-btn {
-  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1);
-  min-height: var(--touch-min); min-width: 0; padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--clr-border); border-radius: var(--r-md);
-  background: var(--clr-surface); color: var(--clr-ink); font: inherit; text-align: start; cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
-}
-.vmx-notes-pager-btn.is-next { grid-column: 2; align-items: flex-end; text-align: end; }
-.vmx-notes-pager-btn:hover { border-color: var(--clr-sage); }
-.vmx-notes-pager-btn:active { background: var(--clr-surface-2); }
-.vmx-notes-pager-kicker { font-size: var(--text-sm); font-weight: 600; color: var(--clr-sage-text); }
-.vmx-notes-pager-title { font-size: var(--text-base); line-height: 1.5; overflow-wrap: anywhere; }
-@media (max-width: 880px) {
-  .vmx-notes-sidebar { display: none; }
-  .vmx-notes-picker {
-    display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2);
-    margin-bottom: var(--space-3);
-  }
-  .vmx-notes-picker-field { display: grid; grid-template-columns: 3.5em minmax(0, 1fr); align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--clr-ink-soft); }
-  .vmx-notes-picker-field select {
-    min-height: var(--touch-min); width: 100%; min-width: 0; padding: 0 var(--space-3);
-    border: 1px solid var(--clr-border); border-radius: var(--r-sm);
-    background: var(--clr-surface); color: var(--clr-ink); font: inherit; font-size: max(16px, 1em);
-    text-overflow: ellipsis;
-  }
-  /* Prose at the mobile minimum the type scale names (16px), with room for
-     Thai's stacked marks. */
-  .vmx-notes-section-body { padding: var(--space-4); font-size: var(--text-md); line-height: 1.75; }
-}
-@media (max-width: 420px) {
-  .vmx-notes-pager { grid-template-columns: minmax(0, 1fr); }
-  .vmx-notes-pager-btn.is-next { grid-column: auto; }
-}
-@media print {
-  .vmx-notes-picker, .vmx-notes-pager, .vmx-reading-return { display: none !important; }
-}
 @media (max-width: 640px) {
   /* Each filter is one line that scrolls sideways (the way Google Drive and
      Apple Fitness+ lay out filter chips) instead of three wrapped rows that
@@ -6619,7 +6592,7 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 
 /* VetWiki index: each subject is a row that folds (on a phone it starts
    folded); the topics under it are unchanged. */
-.vmx-wiki-subject { margin-bottom: var(--space-3); }
+.vmx-wiki-subject { margin-bottom: var(--space-3); scroll-margin-top: var(--space-4); }
 .vmx-wiki-subject-heading { margin: 0 0 var(--space-2); font: inherit; }
 .vmx-wiki-subject-go { display: inline-flex; color: var(--clr-ink-soft); }
 .vmx-wiki-subject-row {
@@ -6664,14 +6637,17 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 @media print {
   .vmx-wiki-toc-return { display: none !important; }
 }
-/* Reading tools: the pointer picker's summary was a 26px line of text. */
-.vmx-reading-pointer-picker > summary {
-  padding: 12px var(--space-3); line-height: 1.6; border-radius: var(--r-sm);
-  font-size: var(--text-sm); color: var(--clr-ink-soft); cursor: pointer;
-}
-
 /* Clips (คลิปย้อนหลัง). */
-.vmx-video-group { margin-bottom: var(--space-3); }
+.vmx-video-shelf { margin-bottom: var(--space-5); }
+.vmx-video-shelf-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+.vmx-video-shelf-head h2 { flex: 1; margin: 0; font-size: var(--text-lg); }
+.vmx-video-note { margin: var(--space-4) 0; font-size: var(--text-sm); color: var(--clr-ink-soft); }
+/* A course: the whole card is its name's button, and the buttons of its sets stand over that. */
+.is-course button.vmx-video-card-title { display: block; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; text-align: start; cursor: pointer; }
+.is-course button.vmx-video-card-title::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-lg); }
+.is-course button.vmx-video-card-title:focus-visible { outline: none; }
+.is-course button.vmx-video-card-title:focus-visible::after { outline: 2px solid var(--clr-sage); outline-offset: -2px; }
+.vmx-video-sets { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: var(--space-2); width: fit-content; }
 .vmx-video-other-toggle {
   display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min);
   margin: 0 0 var(--space-3); padding: 0 var(--space-4);
@@ -6679,7 +6655,7 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   background: none; color: var(--clr-ink-soft); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer;
 }
 .vmx-video-other-toggle:hover { border-color: var(--clr-ink); color: var(--clr-ink); }
-.vmx-video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: var(--space-4); }
+.vmx-video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: var(--space-4); }
 /* Its own class family, not .vmx-mode-card: that one is padded 18px
    !important on a phone, which inset every cover from its card edge. */
 .vmx-video-card {
@@ -6702,6 +6678,13 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
 .vmx-video-card-body { padding: 14px; min-width: 0; }
 .vmx-video-card-title { font-weight: 600; font-size: 15px; margin-bottom: var(--space-1); line-height: var(--lh-heading); overflow-wrap: anywhere; }
 .vmx-video-card-author { font-size: var(--text-sm); color: var(--clr-ink-soft); }
+/* A course is a row at every width: its small print beside its name. A cover over it held one picture of 60 px in a
+   strip 150 px tall, and the thirteen courses of year 5 ran past an iPad's screen. */
+@media (min-width: 601px) { .vmx-video-grid:has(> .is-course) { grid-template-columns: repeat(auto-fill, minmax(264px, 1fr)); gap: var(--space-3); } }
+.vmx-video-card.is-course { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: stretch; min-height: 96px; }
+.vmx-video-card.is-course .vmx-video-thumb { width: 78px; pointer-events: none; }
+.vmx-video-card.is-course .vmx-video-thumb .vmx-course-mark { width: 66px; height: 66px; }
+.vmx-video-card.is-course .vmx-video-card-body { align-self: center; padding: var(--space-2) var(--space-3); }
 .vmx-video-seen { display: inline-flex; align-items: center; gap: 4px; color: var(--clr-sage-text); }
 .vmx-video-card-actions { position: absolute; top: var(--space-2); right: var(--space-2); display: flex; gap: var(--space-1); }
 /* Edit and delete were 28px emoji buttons with no name a screen reader
@@ -6721,24 +6704,22 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   .vmx-video-card:hover, .vmx-video-card:hover .vmx-video-thumb-img { transform: none; }
 }
 @media (max-width: 640px) {
-  .vmx-video-chips, .vmx-fac-toolbar .vmx-chip-row {
-    flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-4); scrollbar-width: none;
-    margin-inline: calc(-1 * var(--space-4)); padding: 3px var(--space-4);
-  }
-  :is(.vmx-video-chips, .vmx-fac-toolbar .vmx-chip-row)::-webkit-scrollbar { display: none; }
-  :is(.vmx-video-chips, .vmx-fac-toolbar .vmx-chip-row) > * { flex-shrink: 0; scroll-snap-align: start; }
   /* A shelf, not a feed: one row per clip with the cover on the left (the
      MasterClass and Apple Podcasts library pattern), about a third of the
      height of a full-width card. */
   .vmx-video-grid { gap: var(--space-2); }
   .vmx-video-card-open { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: stretch; }
   /* The cover is the card's left edge from top to bottom, whatever the title's height. */
-  .vmx-video-card-open .vmx-video-thumb { width: 128px; min-height: 72px; }
-  .vmx-video-card-open .vmx-video-card-body { align-self: center; }
+  .vmx-video-card .vmx-video-thumb { width: 128px; min-height: 72px; }
+  .vmx-video-card .vmx-video-card-body { align-self: center; }
   .vmx-video-play { width: 36px; height: 36px; }
   .vmx-video-card-body { padding: var(--space-2) var(--space-3); }
   .vmx-video-card-title { font-size: var(--text-base); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-top: 0.3em; margin-top: -0.3em; }
   .vmx-video-card:has(.vmx-video-card-actions) .vmx-video-card-body { padding-right: calc(2 * var(--touch-min) + var(--space-3)); }
+}
+@media (max-width: 360px) {
+  .vmx-video-card-open { grid-template-columns: 96px minmax(0, 1fr); }
+  .vmx-video-card .vmx-video-thumb { width: 96px; }
 }
 /* Keyboard shortcuts mean nothing on a touch screen; the hint was also
    dimmed with opacity, under the contrast floor. */
@@ -6797,7 +6778,9 @@ button.vmx-ladder-step:focus-visible { outline: 2px solid var(--clr-ink); outlin
   border: 1px solid color-mix(in srgb, var(--clr-gold-text) 40%, transparent);
   background: color-mix(in srgb, var(--clr-gold-text) 9%, transparent);
 }
-.vmx-share-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; }
+/* Two by two: as many as fit left the fourth alone under three on a wide phone. Of three, the main one is a row. */
+.vmx-share-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.vmx-share-actions > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
 .vmx-share-actions .vmx-btn { min-height: 44px; }
 .vmx-share-status { min-height: 1.6em; margin: 0; text-align: center; font-size: 14px; color: var(--clr-ink-soft); }
 @keyframes vmx-share-in { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: none; } }
@@ -6918,33 +6901,32 @@ body.vmx-fullscreen { overflow: hidden; overscroll-behavior: none; }
 .vmx-res-thumb { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; padding: 8px max(16px, env(safe-area-inset-left, 0px)) calc(8px + var(--vmx-bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--clr-bg) 70%, transparent); pointer-events: none; }
 .vmx-res-primary { pointer-events: auto; display: flex; align-items: center; gap: 12px; width: 100%; max-width: 520px; min-height: 56px; margin: 0 auto; padding: 8px 16px; border: 0; border-radius: var(--r-lg); background: var(--vmx-color-learning); color: var(--vmx-color-learning-on); font: inherit; text-align: left; cursor: pointer; box-shadow: var(--shadow-md); }
 .vmx-res-primary:hover { filter: brightness(0.95); }
-.vmx-res-primary:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 2px; }
-.vmx-res-primary-words { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.vmx-res-primary-label { text-wrap: balance; font-size: 16px; font-weight: 700; line-height: 1.3; }
+.vmx-res-primary:focus-visible, .vmx-res-find:focus-visible, .vmx-res-next:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 2px; }
+.vmx-res-primary-words, .vmx-res-next-words { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.vmx-res-primary-label, .vmx-res-next-label { text-wrap: balance; font-size: 16px; font-weight: 700; line-height: 1.3; }
 .vmx-res-primary-sub { font-size: 14px; line-height: 1.4; }
 .vmx-res-primary-arrow { display: inline-flex; flex-shrink: 0; }
 .vmx-res-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
 .vmx-res-pair > .vmx-btn { text-wrap: balance; min-height: 48px; width: 100%; justify-content: center; }
 .vmx-res-find, .vmx-res-next { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 16px; border: 1px solid var(--clr-border); border-radius: var(--r-lg); background: var(--clr-surface); color: var(--clr-ink); font: inherit; text-align: left; cursor: pointer; }
 .vmx-res-find:hover, .vmx-res-next:hover { border-color: var(--clr-ink-soft); }
-.vmx-res-find:focus-visible, .vmx-res-next:focus-visible { outline: 3px solid var(--clr-ink); outline-offset: 2px; }
-.vmx-res-next-icon { display: inline-flex; color: var(--clr-ink-soft); flex-shrink: 0; }
-.vmx-res-next-words { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.vmx-res-next-label { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.vmx-res-next-icon, .vmx-res-next-go { display: inline-flex; color: var(--clr-ink-soft); flex-shrink: 0; }
 .vmx-res-next-sub { font-size: 14px; line-height: 1.4; color: var(--clr-ink-soft); }
-.vmx-res-next-go { display: inline-flex; color: var(--clr-ink-soft); }
-@media (min-width: 900px) {
+@media (min-width: 760px) {
   .vmx-results { padding-bottom: 24px; }
-  .vmx-results-grid { grid-template-columns: minmax(0, 360px) minmax(0, 420px); max-width: 804px; gap: 24px; align-items: start; }
+  .vmx-results-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); max-width: none; gap: 24px; align-items: start; }
   .vmx-res-thumb { position: static; padding: 0; background: none; order: -1; }
   .vmx-res-primary { max-width: none; box-shadow: none; }
 }
+/* Beside the actions on an upright tablet a rung is too narrow for its word: one to a row. */
+@media (min-width: 760px) and (max-width: 1023px) { .vmx-res-seen .vmx-ladder { grid-template-columns: none; } }
 
 /* ── How the set went, seen ────────────────────────────────────────────
    One cell per question in the order of the set (SetSeen.jsx). A mark and a
    colour each, so the misses are found at a glance; a tap opens that answer. */
 .vmx-res-seen { --save-notice-gap: 0px; display: grid; gap: 12px; align-content: start; min-width: 0; }
-.vmx-res-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; margin: 20px 0 0; padding: 0; list-style: none; }
+/* Five to a row, as on an answer sheet: sets come in tens. */
+.vmx-res-map { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 20px 0 0; padding: 0; list-style: none; }
 .vmx-res-cell { display: grid; place-content: center; justify-items: center; gap: 2px; width: 100%; height: 44px; padding: 0; border: 1px solid transparent; border-radius: var(--r-md); font: 700 14px/1 var(--vmx-sans); font-variant-numeric: tabular-nums; cursor: pointer; }
 .vmx-res-cell.is-correct { background: var(--clr-right-soft); color: var(--clr-right-text); }
 .vmx-res-cell.is-wrong { background: var(--clr-rose-soft); color: var(--clr-rose-soft-text); }
@@ -6958,7 +6940,6 @@ body.vmx-fullscreen { overflow: hidden; overscroll-behavior: none; }
 .vmx-res-topics ul { margin: 0; padding: 0; list-style: none; }
 .vmx-res-topics li + li { border-top: 1px solid var(--clr-border); }
 .vmx-res-topics li button { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 12px; width: 100%; min-height: 56px; padding: 8px 0; border: 0; background: none; color: var(--clr-ink); font: inherit; text-align: left; cursor: pointer; }
-.vmx-res-topics li svg.vmx-nav-icon { color: var(--clr-ink-soft); }
 .vmx-res-topic-name { font-size: 16px; line-height: 1.4; }
 .vmx-res-topic-bar { grid-column: 1 / -1; display: flex; gap: 2px; width: var(--of, 100%); height: 8px; }
 .vmx-res-topic-bar i { flex: var(--n, 1) 1 0; border-radius: 2px; background: var(--chart-wrong); }

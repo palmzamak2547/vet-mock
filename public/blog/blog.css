@@ -1,0 +1,126 @@
+/* The four pages under /blog/. Plain HTML, read without the app, so the colours stand here again under the
+   names src/styles.css gives them; tests/unit/blog.test.mjs keeps the two alike. look.js sets the student's
+   own theme and language on <html> before the first paint. */
+@font-face { font-family: 'Sarabun'; font-weight: 400; font-display: swap; src: url('/fonts/sarabun-400.woff2') format('woff2'); }
+@font-face { font-family: 'Sarabun'; font-weight: 600; font-display: swap; src: url('/fonts/sarabun-600.woff2') format('woff2'); }
+@font-face { font-family: 'Sarabun'; font-weight: 700; font-display: swap; src: url('/fonts/sarabun-700.woff2') format('woff2'); }
+:root {
+  --clr-bg: #f6efe4; --clr-surface: #fdf8ef; --clr-surface-2: #f0e6d2; --clr-border: #d8c9a8;
+  --clr-ink: #2b2419; --clr-ink-soft: #5c4f3d;
+  --clr-sage: #4a6b4a; --clr-sage-text: #355a39; --clr-sage-soft: #a8c0a8; --clr-sage-on: #ffffff;
+  --clr-gold-soft: #e8d4a8; --clr-rose-soft: #dea0a0; --clr-rose-text: #6a2c34; --clr-ocean-text: #386278;
+}
+/* On paper the light inks stay, whatever the screen had. */
+@media screen {
+  :root[data-theme='dark'] {
+    --clr-bg: #1a1612; --clr-surface: #2b2419; --clr-surface-2: #3a3126; --clr-border: #524332;
+    --clr-ink: #f0e6d2; --clr-ink-soft: #b8a890;
+    --clr-sage: #7ba87b; --clr-sage-text: #9bc99b; --clr-sage-soft: #4a6b4a; --clr-sage-on: #1a1612;
+    --clr-gold-soft: #7b5d2a; --clr-rose-soft: #8b4f4f; --clr-rose-text: #edaaaa; --clr-ocean-text: #8dacbc;
+  }
+}
+html:not([lang='en']) body [lang='en'], html[lang='en'] body [lang='th'] { display: none; }
+[data-theme='dark'] .on-light, :root:not([data-theme='dark']) .on-dark { display: none; }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--clr-bg); }
+body {
+  margin: 0; background: var(--clr-bg); color: var(--clr-ink);
+  font: 400 17px/1.7 'Sarabun', system-ui, sans-serif; overflow-wrap: break-word;
+}
+a { color: var(--clr-ocean-text); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--clr-sage); outline-offset: 2px; border-radius: 8px; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 1; padding: 10px 16px; background: var(--clr-surface); }
+.skip:focus { top: 8px; }
+
+.bar, main, footer { max-width: 760px; margin: 0 auto; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+.bar { display: flex; align-items: center; gap: 8px; padding-block: 8px; }
+.brand { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-right: auto; color: var(--clr-ink); text-decoration: none; font: 800 22px/1 'Fraunces', serif; }
+.brand i { font-weight: 500; color: var(--clr-rose-text); }
+/* No room for the name, the two languages and the button in one row: the mark alone stands for it. */
+@media (max-width: 359px) { .brand span { display: none; } }
+.langs { display: flex; }
+.langs button {
+  min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 999px; background: none;
+  font: 600 15px/1 'Sarabun', sans-serif; color: var(--clr-ink-soft); cursor: pointer;
+}
+.langs [aria-pressed='true'] { color: var(--clr-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.go {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 20px; border-radius: 999px;
+  background: var(--clr-sage); color: var(--clr-sage-on); font-weight: 600; font-size: 16px; line-height: 1.4; text-decoration: none; white-space: nowrap;
+}
+.bar .go { padding-inline: 16px; font-size: 15px; }
+.up { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--clr-ink-soft); }
+
+/* The heading beside its drawing. The drawing stands in the right half of its file, on the page's own light colour. */
+.art { display: block; width: 100%; object-fit: cover; object-position: 100% 50%; border-radius: 14px; }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 40%); gap: 12px; align-items: center; margin-bottom: 8px; }
+.top .art { height: clamp(104px, 26vw, 170px); max-width: 230px; justify-self: end; }
+h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); font-weight: 700; line-height: 1.4; }
+h1 em { display: inline-block; font-style: normal; color: var(--clr-sage-text); }
+h2 { margin: 44px 0 12px; font-size: 22px; font-weight: 700; line-height: 1.5; }
+.lead { margin: 0 0 24px; font-size: 18px; color: var(--clr-ink-soft); }
+p { margin: 0 0 14px; }
+.when, .src { font-size: 14px; line-height: 1.6; color: var(--clr-ink-soft); }
+.when { margin: 28px 0 0; }
+.src a { display: inline-block; padding-block: 11px; }
+
+/* A picture made of the page's own numbers. */
+figure { margin: 0 0 16px; padding: 18px; border: 1px solid var(--clr-border); border-radius: 18px; background: var(--clr-surface); }
+figcaption { margin-bottom: 14px; font-size: 16px; font-weight: 600; line-height: 1.5; }
+figcaption small { display: block; font-size: 14px; font-weight: 400; color: var(--clr-ink-soft); }
+
+/* Sixty days, a cell each; the filled ones are the days the question comes back. */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.pair b { font-weight: 600; }
+.pair p { margin: 0 0 8px; font-size: 15px; line-height: 1.5; }
+.days { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.days li {
+  display: grid; place-items: center; aspect-ratio: 1; border-radius: 6px; background: var(--clr-surface-2);
+  font-size: 13px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.days .on { background: var(--clr-sage); color: var(--clr-sage-on); }
+.days .miss { background: var(--clr-rose-soft); color: var(--clr-ink); }
+
+/* Bars to one scale. --n is the number that is written beside the bar. */
+.bars { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.bars li { display: grid; grid-template-columns: minmax(5.5em, 30%) minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 15px; line-height: 1.4; }
+.bars i { display: block; height: 20px; border-radius: 6px; background: var(--clr-sage-soft); width: calc(var(--n) / var(--of) * 100%); min-width: 6px; }
+.bars .me i { background: var(--clr-sage); }
+.bars b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Three shelves, the best on top. */
+.tiers { display: grid; gap: 8px; margin: 0; }
+.tiers div { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border-radius: 12px; background: var(--clr-surface-2); }
+.tiers div:first-child { background: var(--clr-sage); color: var(--clr-sage-on); }
+.tiers dt { font-weight: 700; line-height: 1.5; }
+.tiers dd { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 15px; line-height: 1.6; }
+
+.facts { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.55; }
+.facts :is(th, td) { padding: 12px 0; border-top: 1px solid var(--clr-border); text-align: left; vertical-align: top; }
+.facts tr:first-child > * { border-top: 0; }
+.facts th { width: 34%; padding-right: 14px; font-weight: 600; }
+
+ol.steps { margin: 0 0 20px; padding: 0; list-style: none; counter-reset: n; }
+ol.steps li { counter-increment: n; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; padding: 8px 0; }
+ol.steps li::before { content: counter(n); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--clr-surface-2); font-weight: 700; font-size: 16px; line-height: 1; }
+
+/* The app's own screens, side by side; a thumb slides them. */
+.shots { display: flex; gap: 14px; margin: 0 0 8px; padding: 2px 0 12px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; }
+.shots li { flex: 0 0 min(46%, 200px); scroll-snap-align: start; font-size: 15px; text-align: center; }
+.shots img { width: 100%; height: auto; margin-bottom: 6px; border: 1px solid var(--clr-border); border-radius: 16px; }
+
+/* A door to an article: its drawing, its name, one line. */
+.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.doors a { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 0 16px; align-items: center; height: 100%; padding: 12px; border: 1px solid var(--clr-border); border-radius: 18px; background: var(--clr-surface); color: var(--clr-ink); text-decoration: none; }
+@media (hover: hover) { .doors a:hover { border-color: var(--clr-ink-soft); } }
+.doors h2, .doors h3 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.5; }
+.doors p { margin: 2px 0 0; font-size: 15px; line-height: 1.55; color: var(--clr-ink-soft); }
+.doors .art { height: 100px; }
+@media (min-width: 700px) {
+  .doors a { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; }
+  .doors .art { height: 130px; }
+}
+
+footer { margin-top: 48px; padding-block: 16px 28px; font-size: 14px; line-height: 1.7; color: var(--clr-ink-soft); }
+@media print { .bar .go, .langs, .up, .doors, .skip, .go { display: none; } figure, .tiers div { break-inside: avoid; } }

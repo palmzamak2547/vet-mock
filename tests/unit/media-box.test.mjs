@@ -15,7 +15,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import test, { after, before } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -149,6 +149,19 @@ test('a card drawn before the sizes have arrived asks for them itself and is dra
   assert.equal(images(container)[0].getAttribute('width'), String(width));
   assert.equal(images(container)[0].getAttribute('height'), String(height));
   assert.equal(mod.mediaSizesLoaded(), true);
+});
+
+test('every source a question names for its picture is a link on the card', async (t) => {
+  const named = new Set();
+  const data = new URL('../../src/data/', import.meta.url);
+  for (const file of readdirSync(data).filter((f) => /^questions.*\.js$/.test(f))) {
+    for (const [, url] of readFileSync(new URL(file, data), 'utf8').matchAll(/mageSourceUrl['"]?: ['"](https:[^'"]+)/g)) named.add(url);
+  }
+  assert.ok(named.size >= 5);
+  for (const url of named) {
+    const { container } = await mountElement(t, mod, dom.document, mod.createElement(mod.ZoomableImage, { src: FIGURE, alt: 'แผนภาพ', credit: 'ผู้ถ่ายภาพ', sourceUrl: url }));
+    assert.deepEqual(findAll(container, (n) => n.tagName === 'A').map((a) => a.getAttribute('href')), [new URL(url).href], url);
+  }
 });
 
 test('the question figure is drawn with its width and height, and keeps the height it was capped at', async (t) => {

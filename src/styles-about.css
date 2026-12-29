@@ -1,0 +1,57 @@
+/* About VetMock (.vmx-about-*, src/views/AboutView.jsx): numbers, the app in pictures, places to open, thanks. */
+.vmx-about { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+
+.vmx-about-counts { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.vmx-about-counts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; padding: var(--space-3); border-radius: var(--r-lg); background: var(--clr-surface-2); text-align: center; }
+.vmx-about-counts dd { margin: 0; font-size: var(--text-2xl); font-weight: 700; line-height: 1.3; color: var(--clr-sage-text); font-variant-numeric: tabular-nums; }
+.vmx-about-counts dt { font-size: var(--text-sm); line-height: 1.5; color: var(--clr-ink-soft); }
+
+/* A strip of phones: it runs off the edge on a phone, so the next one says there is more, and stands whole on a desk. */
+.vmx-about-screens { list-style: none; margin: 0 calc(-1 * var(--space-4)); padding: var(--space-2) var(--space-4); display: flex; gap: var(--space-4); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-4); scrollbar-width: none; }
+.vmx-about-screens::-webkit-scrollbar { display: none; }
+.vmx-about-screens > li { flex: 0 0 168px; scroll-snap-align: start; }
+.vmx-about-screens figure { margin: 0; display: grid; gap: var(--space-2); }
+.vmx-about-screens img { display: block; width: 100%; height: auto; border-radius: 22px; border: 5px solid var(--clr-ink); background: var(--clr-surface); }
+.vmx-about-screens figcaption { text-align: center; font-size: var(--text-sm); font-weight: 600; line-height: 1.5; }
+[data-theme="dark"] .vmx-about-screens img { border-color: var(--clr-border); }
+
+.vmx-about-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.vmx-about-part > h2 { margin: 0; font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-heading); }
+.vmx-about-part > .vmx-btn { justify-self: start; }
+.vmx-about-part .vmx-dash-card { margin: 0; font-size: var(--text-md); line-height: 1.7; }
+.vmx-about-part .vmx-dash-card > p { max-width: 40em; margin: 0 0 var(--space-3); }
+.vmx-about-places { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+.vmx-about-promises { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.vmx-about-promises li { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: 600; }
+.vmx-about-promises svg { color: var(--clr-sage-text); }
+.vmx-about .vmx-btn-row { margin: 0; justify-content: flex-start; }
+.vmx-about .vmx-btn-row > .vmx-btn { margin: 0; }
+
+.vmx-about-ig { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
+.vmx-about-part .vmx-about-ig > p { flex: 1 1 180px; margin: 0; display: grid; }
+.vmx-about-ig p span { font-size: var(--text-sm); color: var(--clr-ink-soft); }
+.vmx-about-qr img { display: block; border-radius: var(--r-md); }
+/* A phone cannot scan its own screen. */
+@media (pointer: coarse) { .vmx-about-qr { display: none; } }
+
+.vmx-about-thanks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: var(--space-3) var(--space-5); }
+.vmx-about-thanks li { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.vmx-about-thanks li > span:last-child { min-width: 0; display: grid; font-size: var(--text-sm); line-height: 1.55; color: var(--clr-ink-soft); overflow-wrap: anywhere; }
+.vmx-about-thanks strong { color: var(--clr-ink); font-weight: 600; }
+.vmx-about-mark { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--clr-surface-2); color: var(--clr-sage-text); }
+
+.vmx-about-small { max-width: 40em; margin: 0; font-size: var(--text-sm); line-height: 1.7; color: var(--clr-ink-soft); }
+
+@media (min-width: 700px) {
+  .vmx-about-screens { margin-inline: 0; padding-inline: 0; justify-content: space-between; }
+  .vmx-about-screens > li { flex: 1 1 0; max-width: 220px; }
+  .vmx-about-places { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 299px) {
+  .vmx-about-counts { grid-template-columns: minmax(0, 1fr); }
+  .vmx-about-counts > div { flex-direction: row-reverse; align-items: baseline; gap: var(--space-3); }
+  .vmx-about-counts dd { white-space: nowrap; }
+}
+@media (max-width: 339px) {
+  .vmx-about-places { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

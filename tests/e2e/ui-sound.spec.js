@@ -7,7 +7,7 @@ async function openSettings(page) {
   const settings = page.getByRole('dialog', { name: 'ตั้งค่าหน้าตาแอป', exact: true });
   // The lazy placeholder has the same summary but no settings controls.
   await settings.locator('.vmx-motion-settings-body').waitFor({ state: 'attached' });
-  await settings.getByText('ตั้งค่า Mochi และการเคลื่อนไหว', { exact: true }).click();
+  await settings.getByText('Mochi และการเคลื่อนไหว', { exact: true }).click();
   return settings;
 }
 

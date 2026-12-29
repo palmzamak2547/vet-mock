@@ -34,10 +34,10 @@
   },
   "profiles": {
     "quick": {
-      "model": "/atlas/canine-visible-ajou-quick-bbcf8dd18470.glb",
-      "bytes": 5493632,
-      "gzipBytes": 3041971,
-      "sha256": "bbcf8dd18470abecae01970dfde741e84f0e39281a82a8fd0f2fba4e65e65cb7",
+      "model": "/atlas/canine-visible-ajou-quick-95752809ec9c.glb",
+      "bytes": 2461236,
+      "gzipBytes": 2053058,
+      "sha256": "95752809ec9ce1cc42d879b372671f170a78704b607f3f1be38eb7870f46f959",
       "relativeErrorLimit": 0.003,
       "parts": [
         {
@@ -49,12 +49,627 @@
           "error": 0.0029768540989607573
         },
         {
-          "id": "bones",
+          "id": "skull",
           "originalName": "bones",
-          "sourceTriangles": 1530889,
-          "triangles": 28505,
-          "vertices": 25728,
-          "error": 0.0029873554594814777
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 19188,
+          "vertices": 9271
+        },
+        {
+          "id": "mandible",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 3915,
+          "vertices": 2099
+        },
+        {
+          "id": "hyoid",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 438,
+          "vertices": 221
+        },
+        {
+          "id": "atlas",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1680,
+          "vertices": 914
+        },
+        {
+          "id": "axis",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1132,
+          "vertices": 634
+        },
+        {
+          "id": "c3",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1182,
+          "vertices": 640
+        },
+        {
+          "id": "c4",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1050,
+          "vertices": 562
+        },
+        {
+          "id": "c5",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1287,
+          "vertices": 695
+        },
+        {
+          "id": "c6",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1131,
+          "vertices": 608
+        },
+        {
+          "id": "c7",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 613,
+          "vertices": 351
+        },
+        {
+          "id": "t1",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 967,
+          "vertices": 560
+        },
+        {
+          "id": "t2",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 739,
+          "vertices": 442
+        },
+        {
+          "id": "t3",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 824,
+          "vertices": 487
+        },
+        {
+          "id": "t4",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 927,
+          "vertices": 575
+        },
+        {
+          "id": "t5",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 940,
+          "vertices": 571
+        },
+        {
+          "id": "t6",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 825,
+          "vertices": 506
+        },
+        {
+          "id": "t7",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1006,
+          "vertices": 626
+        },
+        {
+          "id": "t8",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 853,
+          "vertices": 547
+        },
+        {
+          "id": "t9",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 729,
+          "vertices": 477
+        },
+        {
+          "id": "t10",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 854,
+          "vertices": 509
+        },
+        {
+          "id": "t11",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 772,
+          "vertices": 501
+        },
+        {
+          "id": "t12",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 968,
+          "vertices": 582
+        },
+        {
+          "id": "t13",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 743,
+          "vertices": 438
+        },
+        {
+          "id": "l1",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 728,
+          "vertices": 409
+        },
+        {
+          "id": "l2",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 741,
+          "vertices": 417
+        },
+        {
+          "id": "l3",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 860,
+          "vertices": 476
+        },
+        {
+          "id": "l4",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 995,
+          "vertices": 553
+        },
+        {
+          "id": "l5",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1012,
+          "vertices": 561
+        },
+        {
+          "id": "l6",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 910,
+          "vertices": 523
+        },
+        {
+          "id": "l7",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1090,
+          "vertices": 609
+        },
+        {
+          "id": "sacrum",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1431,
+          "vertices": 796
+        },
+        {
+          "id": "caudal-vertebrae",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 2619,
+          "vertices": 1324
+        },
+        {
+          "id": "sternum",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 5375,
+          "vertices": 2851
+        },
+        {
+          "id": "left-rib-1",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 403,
+          "vertices": 226
+        },
+        {
+          "id": "right-rib-1",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 344,
+          "vertices": 190
+        },
+        {
+          "id": "left-rib-2",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 357,
+          "vertices": 209
+        },
+        {
+          "id": "right-rib-2",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 369,
+          "vertices": 212
+        },
+        {
+          "id": "left-rib-3",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 389,
+          "vertices": 218
+        },
+        {
+          "id": "right-rib-3",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 410,
+          "vertices": 242
+        },
+        {
+          "id": "left-rib-4",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 442,
+          "vertices": 248
+        },
+        {
+          "id": "right-rib-4",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 420,
+          "vertices": 242
+        },
+        {
+          "id": "left-rib-5",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 487,
+          "vertices": 262
+        },
+        {
+          "id": "right-rib-5",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 578,
+          "vertices": 331
+        },
+        {
+          "id": "left-rib-6",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 537,
+          "vertices": 292
+        },
+        {
+          "id": "right-rib-6",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 549,
+          "vertices": 298
+        },
+        {
+          "id": "left-rib-7",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 589,
+          "vertices": 320
+        },
+        {
+          "id": "right-rib-7",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 532,
+          "vertices": 293
+        },
+        {
+          "id": "left-rib-8",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 580,
+          "vertices": 312
+        },
+        {
+          "id": "right-rib-8",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 581,
+          "vertices": 318
+        },
+        {
+          "id": "left-rib-9",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 623,
+          "vertices": 340
+        },
+        {
+          "id": "right-rib-9",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 592,
+          "vertices": 324
+        },
+        {
+          "id": "left-rib-10",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 652,
+          "vertices": 353
+        },
+        {
+          "id": "right-rib-10",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 507,
+          "vertices": 269
+        },
+        {
+          "id": "left-rib-11",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 471,
+          "vertices": 252
+        },
+        {
+          "id": "right-rib-11",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 405,
+          "vertices": 220
+        },
+        {
+          "id": "left-rib-12",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 439,
+          "vertices": 240
+        },
+        {
+          "id": "right-rib-12",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 364,
+          "vertices": 192
+        },
+        {
+          "id": "left-rib-13",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 260,
+          "vertices": 132
+        },
+        {
+          "id": "right-rib-13",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 253,
+          "vertices": 136
+        },
+        {
+          "id": "left-scapula",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 2048,
+          "vertices": 1008
+        },
+        {
+          "id": "right-scapula",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 2078,
+          "vertices": 1013
+        },
+        {
+          "id": "left-humerus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1383,
+          "vertices": 776
+        },
+        {
+          "id": "right-humerus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1398,
+          "vertices": 775
+        },
+        {
+          "id": "left-radius",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 718,
+          "vertices": 423
+        },
+        {
+          "id": "right-radius",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 972,
+          "vertices": 562
+        },
+        {
+          "id": "left-ulna",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1131,
+          "vertices": 655
+        },
+        {
+          "id": "right-ulna",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 989,
+          "vertices": 606
+        },
+        {
+          "id": "left-carpus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1071,
+          "vertices": 586
+        },
+        {
+          "id": "right-carpus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1170,
+          "vertices": 661
+        },
+        {
+          "id": "left-metacarpus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1048,
+          "vertices": 585
+        },
+        {
+          "id": "right-metacarpus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1006,
+          "vertices": 582
+        },
+        {
+          "id": "left-forepaw",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 837,
+          "vertices": 474
+        },
+        {
+          "id": "right-forepaw",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1071,
+          "vertices": 592
+        },
+        {
+          "id": "left-hip-bone",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1576,
+          "vertices": 852
+        },
+        {
+          "id": "right-hip-bone",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1860,
+          "vertices": 990
+        },
+        {
+          "id": "left-femur",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1365,
+          "vertices": 739
+        },
+        {
+          "id": "right-femur",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 982,
+          "vertices": 539
+        },
+        {
+          "id": "left-tibia",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1094,
+          "vertices": 646
+        },
+        {
+          "id": "right-tibia",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1081,
+          "vertices": 617
+        },
+        {
+          "id": "left-fibula",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 729,
+          "vertices": 446
+        },
+        {
+          "id": "right-fibula",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 423,
+          "vertices": 262
+        },
+        {
+          "id": "left-tarsus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 999,
+          "vertices": 571
+        },
+        {
+          "id": "right-tarsus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1073,
+          "vertices": 589
+        },
+        {
+          "id": "left-calcaneus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 701,
+          "vertices": 411
+        },
+        {
+          "id": "right-calcaneus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 510,
+          "vertices": 309
+        },
+        {
+          "id": "left-metatarsus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1171,
+          "vertices": 655
+        },
+        {
+          "id": "right-metatarsus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1281,
+          "vertices": 692
+        },
+        {
+          "id": "left-hindpaw",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 619,
+          "vertices": 359
+        },
+        {
+          "id": "right-hindpaw",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 605,
+          "vertices": 350
         },
         {
           "id": "esophagus",
@@ -299,10 +914,10 @@
       ]
     },
     "detail": {
-      "model": "/atlas/canine-visible-ajou-detail-f6d63d2d1614.glb",
-      "bytes": 10148632,
-      "gzipBytes": 6322771,
-      "sha256": "f6d63d2d161414805427081ab8a88ad05c7bb3538d12c06ccc5a3533dcd82f93",
+      "model": "/atlas/canine-visible-ajou-detail-629574303b58.glb",
+      "bytes": 3793596,
+      "gzipBytes": 3153756,
+      "sha256": "629574303b58f84e2faec30f10a8830f794485e3944f0425cf147de12dcf8523",
       "relativeErrorLimit": 0.001,
       "parts": [
         {
@@ -314,12 +929,627 @@
           "error": 0.0009956161957234144
         },
         {
-          "id": "bones",
+          "id": "skull",
           "originalName": "bones",
-          "sourceTriangles": 1530889,
-          "triangles": 91851,
-          "vertices": 60263,
-          "error": 0.0003959927416872233
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 19188,
+          "vertices": 9271
+        },
+        {
+          "id": "mandible",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 3915,
+          "vertices": 2099
+        },
+        {
+          "id": "hyoid",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 438,
+          "vertices": 221
+        },
+        {
+          "id": "atlas",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1680,
+          "vertices": 914
+        },
+        {
+          "id": "axis",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1132,
+          "vertices": 634
+        },
+        {
+          "id": "c3",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1182,
+          "vertices": 640
+        },
+        {
+          "id": "c4",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1050,
+          "vertices": 562
+        },
+        {
+          "id": "c5",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1287,
+          "vertices": 695
+        },
+        {
+          "id": "c6",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1131,
+          "vertices": 608
+        },
+        {
+          "id": "c7",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 613,
+          "vertices": 351
+        },
+        {
+          "id": "t1",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 967,
+          "vertices": 560
+        },
+        {
+          "id": "t2",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 739,
+          "vertices": 442
+        },
+        {
+          "id": "t3",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 824,
+          "vertices": 487
+        },
+        {
+          "id": "t4",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 927,
+          "vertices": 575
+        },
+        {
+          "id": "t5",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 940,
+          "vertices": 571
+        },
+        {
+          "id": "t6",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 825,
+          "vertices": 506
+        },
+        {
+          "id": "t7",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1006,
+          "vertices": 626
+        },
+        {
+          "id": "t8",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 853,
+          "vertices": 547
+        },
+        {
+          "id": "t9",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 729,
+          "vertices": 477
+        },
+        {
+          "id": "t10",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 854,
+          "vertices": 509
+        },
+        {
+          "id": "t11",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 772,
+          "vertices": 501
+        },
+        {
+          "id": "t12",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 968,
+          "vertices": 582
+        },
+        {
+          "id": "t13",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 743,
+          "vertices": 438
+        },
+        {
+          "id": "l1",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 728,
+          "vertices": 409
+        },
+        {
+          "id": "l2",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 741,
+          "vertices": 417
+        },
+        {
+          "id": "l3",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 860,
+          "vertices": 476
+        },
+        {
+          "id": "l4",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 995,
+          "vertices": 553
+        },
+        {
+          "id": "l5",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1012,
+          "vertices": 561
+        },
+        {
+          "id": "l6",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 910,
+          "vertices": 523
+        },
+        {
+          "id": "l7",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1090,
+          "vertices": 609
+        },
+        {
+          "id": "sacrum",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1431,
+          "vertices": 796
+        },
+        {
+          "id": "caudal-vertebrae",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 2619,
+          "vertices": 1324
+        },
+        {
+          "id": "sternum",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 5375,
+          "vertices": 2851
+        },
+        {
+          "id": "left-rib-1",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 403,
+          "vertices": 226
+        },
+        {
+          "id": "right-rib-1",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 344,
+          "vertices": 190
+        },
+        {
+          "id": "left-rib-2",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 357,
+          "vertices": 209
+        },
+        {
+          "id": "right-rib-2",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 369,
+          "vertices": 212
+        },
+        {
+          "id": "left-rib-3",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 389,
+          "vertices": 218
+        },
+        {
+          "id": "right-rib-3",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 410,
+          "vertices": 242
+        },
+        {
+          "id": "left-rib-4",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 442,
+          "vertices": 248
+        },
+        {
+          "id": "right-rib-4",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 420,
+          "vertices": 242
+        },
+        {
+          "id": "left-rib-5",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 487,
+          "vertices": 262
+        },
+        {
+          "id": "right-rib-5",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 578,
+          "vertices": 331
+        },
+        {
+          "id": "left-rib-6",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 537,
+          "vertices": 292
+        },
+        {
+          "id": "right-rib-6",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 549,
+          "vertices": 298
+        },
+        {
+          "id": "left-rib-7",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 589,
+          "vertices": 320
+        },
+        {
+          "id": "right-rib-7",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 532,
+          "vertices": 293
+        },
+        {
+          "id": "left-rib-8",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 580,
+          "vertices": 312
+        },
+        {
+          "id": "right-rib-8",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 581,
+          "vertices": 318
+        },
+        {
+          "id": "left-rib-9",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 623,
+          "vertices": 340
+        },
+        {
+          "id": "right-rib-9",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 592,
+          "vertices": 324
+        },
+        {
+          "id": "left-rib-10",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 652,
+          "vertices": 353
+        },
+        {
+          "id": "right-rib-10",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 507,
+          "vertices": 269
+        },
+        {
+          "id": "left-rib-11",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 471,
+          "vertices": 252
+        },
+        {
+          "id": "right-rib-11",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 405,
+          "vertices": 220
+        },
+        {
+          "id": "left-rib-12",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 439,
+          "vertices": 240
+        },
+        {
+          "id": "right-rib-12",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 364,
+          "vertices": 192
+        },
+        {
+          "id": "left-rib-13",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 260,
+          "vertices": 132
+        },
+        {
+          "id": "right-rib-13",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 253,
+          "vertices": 136
+        },
+        {
+          "id": "left-scapula",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 2048,
+          "vertices": 1008
+        },
+        {
+          "id": "right-scapula",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 2078,
+          "vertices": 1013
+        },
+        {
+          "id": "left-humerus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1383,
+          "vertices": 776
+        },
+        {
+          "id": "right-humerus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1398,
+          "vertices": 775
+        },
+        {
+          "id": "left-radius",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 718,
+          "vertices": 423
+        },
+        {
+          "id": "right-radius",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 972,
+          "vertices": 562
+        },
+        {
+          "id": "left-ulna",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1131,
+          "vertices": 655
+        },
+        {
+          "id": "right-ulna",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 989,
+          "vertices": 606
+        },
+        {
+          "id": "left-carpus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1071,
+          "vertices": 586
+        },
+        {
+          "id": "right-carpus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1170,
+          "vertices": 661
+        },
+        {
+          "id": "left-metacarpus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1048,
+          "vertices": 585
+        },
+        {
+          "id": "right-metacarpus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1006,
+          "vertices": 582
+        },
+        {
+          "id": "left-forepaw",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 837,
+          "vertices": 474
+        },
+        {
+          "id": "right-forepaw",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1071,
+          "vertices": 592
+        },
+        {
+          "id": "left-hip-bone",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1576,
+          "vertices": 852
+        },
+        {
+          "id": "right-hip-bone",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1860,
+          "vertices": 990
+        },
+        {
+          "id": "left-femur",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1365,
+          "vertices": 739
+        },
+        {
+          "id": "right-femur",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 982,
+          "vertices": 539
+        },
+        {
+          "id": "left-tibia",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1094,
+          "vertices": 646
+        },
+        {
+          "id": "right-tibia",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1081,
+          "vertices": 617
+        },
+        {
+          "id": "left-fibula",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 729,
+          "vertices": 446
+        },
+        {
+          "id": "right-fibula",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 423,
+          "vertices": 262
+        },
+        {
+          "id": "left-tarsus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 999,
+          "vertices": 571
+        },
+        {
+          "id": "right-tarsus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1073,
+          "vertices": 589
+        },
+        {
+          "id": "left-calcaneus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 701,
+          "vertices": 411
+        },
+        {
+          "id": "right-calcaneus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 510,
+          "vertices": 309
+        },
+        {
+          "id": "left-metatarsus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1171,
+          "vertices": 655
+        },
+        {
+          "id": "right-metatarsus",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 1281,
+          "vertices": 692
+        },
+        {
+          "id": "left-hindpaw",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 619,
+          "vertices": 359
+        },
+        {
+          "id": "right-hindpaw",
+          "originalName": "bones",
+          "dividedBy": "scripts/atlas-bones/divide.py",
+          "triangles": 605,
+          "vertices": 350
         },
         {
           "id": "esophagus",
@@ -564,5 +1794,23 @@
       ]
     }
   },
-  "poster": "/atlas/canine-visible-ajou-17056da3b36d.webp"
+  "poster": "/atlas/canine-visible-ajou-17056da3b36d.webp",
+  "bonesOfTheSource": {
+    "quick": {
+      "id": "bones",
+      "originalName": "bones",
+      "sourceTriangles": 1530889,
+      "triangles": 28505,
+      "vertices": 25728,
+      "error": 0.0029873554594814777
+    },
+    "detail": {
+      "id": "bones",
+      "originalName": "bones",
+      "sourceTriangles": 1530889,
+      "triangles": 91851,
+      "vertices": 60263,
+      "error": 0.0003959927416872233
+    }
+  }
 }

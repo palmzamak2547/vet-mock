@@ -136,6 +136,7 @@ function world(layout = 'desktop') {
     dispose() { this.disposed = true; }
   }
   class Loader {
+    setMeshoptDecoder() { return this; }
     async parseAsync(bytes) {
       w.parsed.push(bytes.model);
       const group = new THREE.Group();
@@ -187,6 +188,7 @@ function world(layout = 'desktop') {
     T: { ...THREE, WebGLRenderer: Renderer },
     OrbitControls: Controls,
     GLTFLoader: Loader,
+    MeshoptDecoder: {},
     loadAtlasAsset,
     atlasBoxDistance,
     atlasCut,

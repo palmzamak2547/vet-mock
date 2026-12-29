@@ -821,7 +821,7 @@ export const QB_REPRO_LECT = [
     verified: 'TJ p4 Q19 + Mader' },
 
   { id: 52002, subject: 'repro-lect', topic: 'exotic-repro', year: 4,
-    source: 'Mod Com Reprod Final TJ.pdf p4 (Palm handwritten Guinea pig note)',
+    source: 'Mod Com Reprod Final TJ.pdf p4 (handwritten Guinea pig note)',
     sourceType: 'student-compilation', tags: ['guinea-pig', 'nutrition', 'vitamin-C'], type: 'mcq',
     q: 'Guinea pig (หนูตะเภา) มีลักษณะเฉพาะด้านโภชนาการที่ต้องระวังคืออะไร',
     options: ['ต้องการ Vitamin D ในอาหาร (ไม่สังเคราะห์เอง)', 'ต้องการ Iron ในระดับสูง', 'ต้องการ Vitamin C ในอาหาร', 'ต้องการ Calcium ต่ำพิเศษ'],
@@ -830,7 +830,7 @@ export const QB_REPRO_LECT = [
     verified: 'Mod handwritten + Quesenberry' },
 
   { id: 52003, subject: 'repro-lect', topic: 'exotic-repro', year: 4,
-    source: 'Mod Com Reprod Final TJ.pdf p4 (Palm handwritten Sugar glider note)',
+    source: 'Mod Com Reprod Final TJ.pdf p4 (handwritten Sugar glider note)',
     sourceType: 'student-compilation', tags: ['sugar-glider', 'marsupial', 'taxonomy'], type: 'mcq',
     q: 'Sugar glider (กระรอกบินขนนุ่ม) จัดอยู่ในกลุ่มสัตว์ใด, มีลักษณะการสืบพันธุ์อย่างไร',
     options: ['Rodent, gestation 21 วัน, ลูกใน burrow', 'Monotreme, ออกไข่, gestation ยาวนาน', 'Eutherian mammal, gestation 60 วัน, ลูกพัฒนาเต็มในมดลูก', 'Marsupial, gestation สั้น 15-17 วัน, พัฒนาต่อใน pouch'],

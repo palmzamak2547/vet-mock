@@ -1,6 +1,7 @@
 // The call's transcript and captions (lib/voice-turns.js) and what a browser needs (lib/voice.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { cleanSpoken, revealed, nextRate, toChatMessages, currentQuestion, clock, CAPTION_CPS } from '../../src/lib/voice-turns.js';
 
 test('spoken text is cleaned of speech tags, foreign scripts and markdown', () => {
@@ -173,4 +174,13 @@ test('a breath or a noise transcribed as "..." is not a turn', async () => {
   assert.equal(hasWords('5'), true);
   let n = 0;
   assert.deepEqual(toChatMessages([{ role: 'user', text: '...' }], () => `m${++n}`), []);
+});
+
+test('the CC button of the call takes a 44 px tap', () => {
+  const css = readFileSync(new URL('../../src/styles/voice.css', import.meta.url), 'utf8');
+  const rule = css.match(/\.voice-cc \{([^}]*)\}/)[1];
+  const height = Number(rule.match(/\bheight: (\d+)px/)[1]), border = Number(rule.match(/border: (\d+)px/)[1]);
+  const reach = -Number(css.match(/\.voice-cc::after \{[^}]*inset: (-\d+)px/)[1]);
+  // The invisible reach is measured from inside the border.
+  assert.ok(height - 2 * border + 2 * reach >= 44, `${height - 2 * border + 2 * reach} px`);
 });

@@ -357,8 +357,8 @@ const TOUCH = {
   'lecturer practice button': chain('div.vmx-lect-list', 'article.vmx-lect', 'div.vmx-lect-actions', 'button.vmx-lect-btn'),
   'lecturer primary practice button': chain('div.vmx-lect-list', 'article.vmx-lect', 'div.vmx-lect-actions', 'button.vmx-lect-btn.is-primary'),
   'lecturer name (opens the profile)': chain('div.vmx-lect-list', 'article.vmx-lect', 'header.vmx-lect-head', 'button.vmx-lect-name'),
-  'topic-screen reveal switch': chain('div.vmx-lect-list', 'div.vmx-lect-reveal', 'div.vmx-reveal-toggle', 'button'),
-  'topic-screen reveal switch (on)': chain('div.vmx-lect-list', 'div.vmx-lect-reveal', 'div.vmx-reveal-toggle', 'button.is-on'),
+  'topic-screen reveal switch': chain('div.vmx-lect-list', 'article.vmx-lect', 'div.vmx-lect-reveal', 'div.vmx-reveal-toggle', 'button'),
+  'topic-screen reveal switch (on)': chain('div.vmx-lect-list', 'article.vmx-lect', 'div.vmx-lect-reveal', 'div.vmx-reveal-toggle', 'button.is-on'),
 };
 
 test('the exam-week controls are at least 44px tall on a phone, and the box is the tap area', () => {
@@ -492,6 +492,15 @@ test('the session date under a deck cover starts on the same left edge as the de
   }
 });
 
+// ── The warning line ──────────────────────────────────────────────────
+
+test('a warning in a line of text brings no margin of its own', () => {
+  // The flag under an answer's key had taken the same class name, and its air above and below went to every warning:
+  // 10 px over the words in each error box, form and calculator row.
+  for (const side of ['margin-top', 'margin-bottom']) assert.equal(px(computed(chain('span.vmx-caution'), side, PHONE)), 0, side);
+  assert.equal(px(computed(chain('div.vmx-flag-line'), 'margin-top', PHONE)), 10);
+});
+
 // ── UI-02: the exam-week labels read in the page's Thai face ──────────
 // The wrap-up page and the Home countdown are what a student reads the night
 // before a paper. Their small labels were a Latin eyebrow style — the mono
@@ -549,11 +558,10 @@ test('UI-02: the wrap-up pills keep their dates aligned with tabular digits, and
 // beyond the exam-week screens: Results' "ถูก ผิด ข้าม" and kickers, the
 // review's "คำตอบของคุณ:", the lecturer format chip, the deck counts that
 // rendered "ทุกประเภท  101  ข้อ" with mono-width spaces, the footer's
-// "เกี่ยวกับ" at 0.88px. `.vmx-eyebrow` is the one tokenised label style;
+// "เกี่ยวกับ" at 0.88px. `.vmx-kicker` is the tokenised label style;
 // the class rules below keep their size and colour and take its face,
 // tracking and case.
 const THAI_LABELS = {
-  'shared eyebrow': chain('div', 'div.vmx-eyebrow'),
   'kicker': chain('div', 'div.vmx-kicker'),
   'Results stat label (ถูก ผิด ข้าม)': chain('div.vmx-stat-grid', 'div.vmx-stat-card', 'div.vmx-stat-lbl'),
   'Review answer key (คำตอบของคุณ:)': chain('div.vmx-review-item', 'div.vmx-review-ans', 'span.k'),
@@ -580,21 +588,10 @@ const THAI_LABELS = {
   'lesson contents head': chain('div', 'p.vmx-lesson__tochead'),
   'lesson checks head': chain('div', 'p.vmx-lesson__checkshead'),
   'night rank label': chain('div', 'div.vmx-night-rank-label'),
-  // Tags are codes until they are Thai: #อิงแนวข้อสอบ on Review.
-  'tag pill': chain('div', 'span.vmx-tag-pill'),
 };
 
 test('UI-01: the Thai-bearing label classes are Sarabun, untracked and not uppercased', () => {
   for (const [name, node] of Object.entries(THAI_LABELS)) assertThaiLabel(name, node);
-});
-
-test('UI-01: the shared eyebrow is a Thai-safe label: 14px (the Thai floor), line-height at least 1.2, ink-soft', () => {
-  const node = THAI_LABELS['shared eyebrow'];
-  for (const env of [PHONE, DESKTOP]) {
-    assert.equal(computed(node, 'font-size', env), '14px');
-    assert.ok(Number(computed(node, 'line-height', env)) >= 1.2);
-    assert.equal(computed(node, 'color', env), 'var(--clr-ink-soft)');
-  }
 });
 
 test('UI-01: the header context pill carries no tracking', () => {
@@ -727,13 +724,12 @@ test('UI-05: topic-card actions are one row of borderless text actions, 44px tal
   }
 });
 
-// b61d1eac put appearance:none on four select groups so iOS honours min-height.
+// b61d1eac put appearance:none on the select groups so iOS honours min-height.
 // That removes the native arrow in every engine, and a `background` shorthand
 // in the same rule would also reset any image drawn to replace it. Each group
 // must draw its own arrow from a theme token, with room for it, in both themes.
 test('the select groups that drop the native arrow draw their own, from a theme token, with room for it', () => {
   const selects = {
-    'focus scene picker': chain('label.vmx-focus-scene-picker', 'select'),
     'study break': chain('section.vmx-study-break', 'select'),
     'motion settings': chain('details.vmx-motion-settings', 'select'),
     'mochi activity': chain('label.vmx-mochi-select', 'select'),
