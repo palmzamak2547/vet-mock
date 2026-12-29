@@ -277,7 +277,7 @@ export const QUESTIONS_Y5_ONE_HEALTH_FINAL_RECALL = [
       "Hepatitis E"
     ],
     "answer": 2,
-    "explain": "ไวรัสตับอักเสบมี 5 ชนิดหลัก คือ A ถึง E มีวัคซีนสำหรับ hepatitis A, B, D และ E ยกเว้น hepatitis C ที่ยังไม่มีวัคซีน การติดเชื้อ hepatitis B และ C เรื้อรังจัดเป็นสารก่อมะเร็ง IARC กลุ่ม 1 ทำให้เกิดมะเร็งตับ ทั้งสองชนิดติดต่อทางเลือด น้ำอสุจิ และสารคัดหลั่ง เช่นเดียวกับ hepatitis D ส่วน hepatitis A และ E ติดต่อผ่านอาหารและน้ำที่ไม่ถูกสุขลักษณะ แม้ไม่มีวัคซีน ผู้ป่วย hepatitis C ราว 90% รักษาหายได้ภายใน 3 ถึง 6 เดือน",
+    "explain": "ไวรัสตับอักเสบมี 5 ชนิดหลัก คือ A ถึง E มีวัคซีนสำหรับ hepatitis A, B และ E ส่วน hepatitis D ป้องกันได้ทางอ้อมด้วยวัคซีน hepatitis B เพราะ HDV ต้องอาศัย HBV ในการเพิ่มจำนวน ขณะที่ hepatitis C ยังไม่มีวัคซีนเลย แต่รักษาให้หายได้ด้วยยาต้านไวรัส การติดเชื้อ hepatitis B และ C เรื้อรังจัดเป็นสารก่อมะเร็ง IARC กลุ่ม 1 ทำให้เกิดมะเร็งตับ",
     "source": "One Health approach to address environmental health risks I (carcinogen) deck 2024 หน้า 15 และ 16",
     "verified": "สมุดบันทึกข้อสอบปลายภาค One Health ฉบับภาพถ่าย หน้า 1 ส่วน envirisk I ข้อ 1; ถามซ้ำในแผนผังสรุป Environmental Health risk ของรุ่นพี่ (บันทึกโจทย์ ตัวเลือก A ถึง E และคำตอบ C); สไลด์หัวข้อนี้ปี 2569 ไม่มีเนื้อหานี้ ข้อนี้อิงสไลด์ปี 2024 ของผู้สอนเดิม",
     "sourceType": "past-paper",
