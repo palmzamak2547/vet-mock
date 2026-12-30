@@ -36,7 +36,7 @@
 import { SUBJECTS } from '../../../src/data/curriculum.js';
 import { EXTERNAL_COURSES } from '../../../src/data/library-courses.js';
 import { normalizeQuery } from '../../../src/lib/vetwiki/query-terms.js';
-import { clip, stripBroken } from './text.js';
+import { clip, readable, stripBroken } from './text.js';
 import { RARE_SHARE } from './textindex.js';
 import { mintOpenTicket, ticketQuery } from '../open-ticket.js';
 import { pagePictureUrl, pagesOnHand } from '../page-layers.js';
@@ -135,6 +135,17 @@ export function fileLinks(slug, page, title = '', mime = 'application/pdf', tick
   // reader's Chula wall cannot sign in with Google (ai/src/lib/env.js openLink).
   const file = page > 1 ? `${q}#page=${page}` : q;
   return { open: reader ? `${SITE}${readerUrl(slug, page, ticket)}` : file, file, download: `${q}&dl=1${name}` };
+}
+
+/** The short name of a page of a document, which opens it again (libraryDocument): `f`, its id, its page. */
+export function fileRef(id, page) {
+  const bytes = Buffer.from(String(id || '').replace(/-/g, ''), 'hex');
+  return bytes.length === 16 ? `f${bytes.toString('base64url')}${page > 0 ? `.${page}` : ''}` : null;
+}
+/** What such a name says: { id, page }, or null. */
+export function readFileRef(ref) {
+  const m = /^f([A-Za-z0-9_-]{22})(?:\.(\d{1,4}))?$/.exec(String(ref || ''));
+  return m && { id: Buffer.from(m[1], 'base64url').toString('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5'), page: Number(m[2]) || 0 };
 }
 
 /** A search phrase as library_search reads it: lower-case words, at most six. */
@@ -391,6 +402,7 @@ export async function findFiles({ terms = [], needles = [], subjects = [], kind 
       const page = Number(d.page) || 0;
       const picture = await pictured(d, page);
       return {
+        id: d.id,
         slug: d.slug,
         title: clip(displayTitle(d.title), 140),
         description: clip(topicOf(d), 160),
@@ -433,6 +445,45 @@ export async function findFiles({ terms = [], needles = [], subjects = [], kind 
     console.warn('[ai-chat] library', String(err?.message || err).slice(0, 160));
     return { items: [], pages: [], failed: true };
   }
+}
+
+const TICKET_SECONDS = 10 * 60;
+
+/**
+ * One document whole, for the reader beside Athene's chat (ai/open.js): its facts, the text of one page, and an address
+ * that hands the file over for ten minutes. `bearer` is the bridge's server key, which row security lets past, so what
+ * that hides is asked for here: only a public document, never one held for personal data. Null when there is none; an
+ * unanswered question throws, so nobody is told a file is gone because the library was slow.
+ */
+export async function libraryDocument({ id, slug, page = 0 }, { env = process.env, fetchImpl = fetch, bearer = null } = {}) {
+  const cfg = libraryConfig(env);
+  if (!cfg || !bearer) throw new Error('library not configured');
+  const which = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id || '') ? `id=eq.${id}`
+    : /^[a-z0-9\u0E00-\u0E7F][a-z0-9\u0E00-\u0E7F-]{0,160}$/.test(slug || '') ? `slug=eq.${encodeURIComponent(slug)}` : '';
+  if (!which) return null;
+  const io = { cfg: { ...cfg, key: bearer }, fetchImpl, signal: AbortSignal.timeout(FILES_TIMEOUT_MS), token: bearer };
+  const [d] = await getJSON(`${cfg.base}/rest/v1/library_docs?select=${COLUMNS}&${which}&status=eq.public&or=(text_status.is.null,text_status.neq.pii_held)&limit=1`, io);
+  if (!d) return null;
+  const pages = Number(d.page_count) || null;
+  const at = pages ? Math.min(Math.max(1, page), pages) : null;
+  const [read] = at ? await getJSON(`${cfg.base}/rest/v1/library_doc_pages?select=body&doc_id=eq.${d.id}&page=eq.${at}&limit=1`, io).catch(() => []) : [];
+  const format = formatOf(d.mime, d.title);
+  const ticket = mintOpenTicket(d.slug, { env, ttlSeconds: TICKET_SECONDS });
+  return {
+    kind: 'file',
+    ref: fileRef(d.id, at),
+    title: clip(displayTitle(d.title), 160),
+    subtitle: clip(topicOf(d), 200),
+    subject: subjectLabel(d.subject),
+    text: read && !garbled(read.body) ? readable(read.body).slice(0, 8000) : '',
+    parts: [],
+    file: {
+      name: `${displayTitle(d.title).slice(0, 140)}${format ? `.${format.toLowerCase()}` : ''}`,
+      format, mime: d.mime || '', kind: FILE_KINDS[d.kind] || FILE_KINDS.other, lecturer: clip(d.lecturer, 80), year: d.academic_year || null,
+      pages, page: at, bytes: Number(d.byte_size) || null,
+      url: ticket && fileLinks(d.slug, null, d.title, d.mime || undefined, ticket, d.storage_provider).file,
+    },
+  };
 }
 
 /** A matching page as a numbered source: the writer reads it, the page links to it. */

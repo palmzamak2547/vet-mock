@@ -255,6 +255,14 @@ export function headingSeconds(heading) {
   return (Number(m[1] || 0) * 3600) + (Number(m[2]) * 60) + Number(m[3]);
 }
 
+/** Where a corpus document opens: the address a source carries, and what names it when it is opened again (open.js). */
+export function docLink(d) {
+  if (d.kind === 'wiki') return wikiLink(d.subject, d.topic, d.sectionId);
+  if (d.kind === 'video') return videoLink(d.videoId, headingSeconds(d.heading));
+  if (d.kind === 'note') return noteLink(d.subject, d.topic, d.heading);
+  return d.kind === 'question' ? questionSetLink([d.q]) : null;
+}
+
 /**
  * A corpus or guide document (or a paper) as a source: what the page shows
  * and what the model reads.
@@ -281,13 +289,13 @@ export function toSource(item, { needles = [] } = {}) {
     context: ctx.length > CONTEXT_CAP[d.kind] ? snippetAround(ctx, needles, CONTEXT_CAP[d.kind]) : ctx,
   };
   if (d.kind === 'wiki') {
-    return { ...base, title: d.title, subtitle: d.heading, subject: subjectName(d.subject), url: wikiLink(d.subject, d.topic, d.sectionId) };
+    return { ...base, title: d.title, subtitle: d.heading, subject: subjectName(d.subject), url: docLink(d) };
   }
   if (d.kind === 'video') {
-    return { ...base, title: d.title, subtitle: d.heading ? plainText(d.heading) : 'สรุปคลิปเลกเชอร์', subject: subjectName(d.subject), url: videoLink(d.videoId, headingSeconds(d.heading)) };
+    return { ...base, title: d.title, subtitle: d.heading ? plainText(d.heading) : 'สรุปคลิปเลกเชอร์', subject: subjectName(d.subject), url: docLink(d) };
   }
   if (d.kind === 'note') {
-    return { ...base, title: d.title, subtitle: d.heading, subject: subjectName(d.subject), url: noteLink(d.subject, d.topic, d.heading) };
+    return { ...base, title: d.title, subtitle: d.heading, subject: subjectName(d.subject), url: docLink(d) };
   }
   if (d.kind === 'question') {
     const tl = topicLabel(d.q.subject, d.q.topic);

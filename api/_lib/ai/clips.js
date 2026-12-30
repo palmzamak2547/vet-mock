@@ -18,7 +18,7 @@ const REQUEST = /วิดีโอ|วีดีโอ|วีดิโอ|คล
 export const clipTopic = (text) => String(text || '').replace(REQUEST, ' ').replace(/[?!.,"'“”()]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 // A summary's heading as a person says it: no mark, no number of its own, no minutes.
-const plain = (t, max) => cut(stripEmoji(t).replace(/\[[\d:\s–-]+\]?/g, '').replace(/\(\s*\d{4}-\d{1,2}-\d{1,2}\s*\)/g, '')
+export const clipName = (t, max) => cut(stripEmoji(t).replace(/\[[\d:\s–-]+\]?/g, '').replace(/\(\s*\d{4}-\d{1,2}-\d{1,2}\s*\)/g, '')
   .replace(/\*\*/g, '').replace(/\s+/g, ' ').replace(/^[\s\d.:)—-]+(?=\D)/, '').trim(), max);
 const RECAP = /recap|checklist|exam format|สรุป(?:ท้าย|จุด)|testable/i;
 const ENOUGH = 0.31; // under this a clip only mentions a word of it ("วาดรูป" in a talk on buffaloes)
@@ -50,7 +50,7 @@ export function findClips(corpus, { query, terms = [], max = 6 }) {
 function shape(d, score, moment) {
   const at = moment ? headingSeconds(d.heading) : 0;
   return {
-    title: plain(d.title, 120), part: moment ? plain(d.heading, 90) : '', subject: subjectName(d.subject), instructor: cut(String(d.instructor || ''), 80),
+    title: clipName(d.title, 120), part: moment ? clipName(d.heading, 90) : '', subject: subjectName(d.subject), instructor: cut(String(d.instructor || ''), 80),
     at, url: videoLink(d.videoId, at), score: Math.min(1, Number(score.toFixed(3))),
   };
 }

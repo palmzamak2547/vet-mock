@@ -62,9 +62,11 @@ test('the AI reads library pages as the member or anon, so the page policy appli
   assert.doesNotMatch(src, /SERVICE_ROLE/i, 'a service key would read past every policy');
   // The one exception, the Athene bridge (api/_lib/ai/bridge.js), hands findFiles the service key for a
   // member Athene checked. That key reads past the page policy, so it reads only what library_search
-  // (which skips held documents itself) returned: no title lookup of its own.
+  // (which skips held documents itself) returned: no title lookup of its own, and one document a source
+  // named (libraryDocument) with the rule of the policies in the question itself.
   assert.match(fs.readFileSync(path.join(ROOT, 'api/_lib/ai/bridge.js'), 'utf8'), /bearer: env\.SUPABASE_SERVICE_ROLE_KEY/);
   assert.match(src, /files && !bearer && titleWords\.length/, 'no title lookup with a server key');
+  assert.match(src, /&status=eq\.public&or=\(text_status\.is\.null,text_status\.neq\.pii_held\)/, 'a document opened by its name is public and not held');
 });
 
 test('the audit checks all three paths on production and counts only served text', () => {

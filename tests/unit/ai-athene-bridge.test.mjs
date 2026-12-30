@@ -140,7 +140,7 @@ test('the right key: VetMock\'s sources as JSON, past the Chula wall and none of
       assert.ok(b.items.length >= 1 && b.items.length <= 6);
       let total = 0;
       b.items.forEach((it, i) => {
-        assert.deepEqual(Object.keys(it).filter((k) => k !== 'score').sort(), ['kind', 'n', 'page', 'snippet', 'subject', 'subtitle', 'text', 'title', 'url']);
+        assert.deepEqual(Object.keys(it).filter((k) => k !== 'score').sort(), ['kind', 'n', 'page', 'ref', 'snippet', 'subject', 'subtitle', 'text', 'title', 'url']);
         assert.ok(it.score === undefined || (typeof it.score === 'number' && it.score >= 0 && it.score <= 1), `score ${it.score}`);
         assert.equal(it.n, i + 1);
         assert.ok(['wiki', 'note', 'video', 'question', 'guide', 'file'].includes(it.kind), it.kind);
