@@ -81,6 +81,31 @@ export function flattenBody(body, out = [], depth = 0) {
   return out;
 }
 
+/** The same body as Markdown a page can lay out: flattenBody's lines, with a table as a table. */
+export function bodyMarkdown(body, depth = 0) {
+  const row = (cells) => `| ${cells.map((c) => String(c ?? '').replace(/\|/g, '/').replace(/\s*\n\s*/g, ' ')).join(' | ')} |`;
+  return (body || []).flatMap((item) => {
+    if (typeof item === 'string') return [item]; // a string has a .sub of its own
+    if (item?.table) {
+      const { headers = [], rows = [] } = item.table;
+      const head = headers.length ? headers : (rows[0] || []).map(() => '');
+      return head.length ? [['', row(head), row(head.map(() => '---')), ...rows.map(row), ''].join('\n')] : [];
+    }
+    if (item?.sub) return [`${depth ? '####' : '###'} ${item.sub}`, bodyMarkdown(item.body, depth + 1)];
+    return flattenBody([item], [], depth);
+  }).join('\n');
+}
+
+/** Course material for a page that lays out its Markdown: marks and lines kept, decoration out (the house style). */
+export function readable(md) {
+  return stripEmoji(marksAsText(stripBroken(md)))
+    .replace(/[ \t]*·[ \t]*/g, ', ')
+    .replace(/[★☆]+/g, '')
+    .replace(/[ \t]+$/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 /** Markdown → plain text for snippets: no marks, no decoration, one line.
  *  A middle dot the notes use as a separator becomes a comma here too: a
  *  snippet is shown on the page, where the house style forbids it. A yes/no

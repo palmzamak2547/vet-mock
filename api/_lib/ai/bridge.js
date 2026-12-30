@@ -28,6 +28,12 @@
 //            { op: 'videos', query, terms?, member?, max?: 1-8 (6) }: a member's lecture clips (ai/clips.js), each once,
 //              at the minute that says it -> videos [{ title, part, subject, instructor, at, url, score }]
 //            These three tell anyone else only how many there are: { locked, reason: 'members_only' }.
+//            Every item, clip, question and file has a short `ref` (null on the app's guide pages), and
+//            { op: 'open', ref | url: an address of ours, member? } gives that one thing whole, for a page that shows it
+//              (ai/open.js) -> item { kind, ref, title, subtitle, subject, text (Markdown), parts: [{ ref, title, at? }]:
+//              the sections around it, video?: { id, at, instructor, date }, questions?: [as in quiz], file?: { name, format,
+//              mime, kind, lecturer, year, pages, page, bytes, url: the file itself, for ten minutes } }, or item: null with
+//              locked 1 (a member's, asked for by anyone else) or 0 (not here)
 //   401      a missing or wrong key, or no key set here; 400 a body that is not that shape
 //
 // Who sees what. member: true means Athene checked that the asker signed in
@@ -51,7 +57,7 @@
 import { loadCorpus } from './corpus.js';
 import { searchCorpus, selectDocs, isCovered, toSource, numberSources, snippetNeedles, termSpecificity, questionTopic, animalShare, relevance } from './retrieve.js';
 import { buildConcepts } from './concepts.js';
-import { findFiles, pageSource, latinTerms } from './library.js';
+import { findFiles, pageSource, latinTerms, fileRef } from './library.js';
 import { parseTerms, guideSources } from './voice-tools.js';
 import { snippetAround } from './text.js';
 import { findPictures } from './pictures.js';
@@ -59,6 +65,7 @@ import { findClips } from './clips.js';
 import { pickQuiz, quizTopic } from './quiz.js';
 import { readSubjects, subjectsInText } from './subjects.js';
 import { fileKindIn } from './planner.js';
+import { openSource, readTarget, refAt, refOf } from './open.js';
 
 export const BRIDGE_RATE = { key: 'bridge:athene', max: 1200, windowMs: 60 * 60 * 1000 };
 const LIBRARY_MS = 1200; // the one lookup that leaves the process
@@ -82,8 +89,12 @@ const num = (v, lo, hi, d) => (typeof v === 'number' && Number.isFinite(v) ? Mat
 
 const OPS = new Set(['search', 'pictures', 'quiz', 'files', 'videos']);
 const QUIZ_CAP = 20;
-/** @returns {{ ok: true, op: 'search' | 'pictures' | 'quiz' | 'files' | 'videos', query: string, terms: string[], member: boolean, max: number, skip?: number, chars?: number, pictures?: number } | { ok: false }} */
+/** @returns {{ ok: true, op: 'search' | 'pictures' | 'quiz' | 'files' | 'videos' | 'open', query?: string, terms?: string[], member: boolean, max?: number, skip?: number, chars?: number, pictures?: number, target?: object } | { ok: false }} */
 export function validateBridge(b) {
+  if (b?.op === 'open') {
+    const target = readTarget(b);
+    return target ? { ok: true, op: 'open', target, member: b.member === true } : { ok: false };
+  }
   const op = b && typeof b === 'object' && OPS.has(b.op) ? b.op : '';
   const query = op ? str(b.query, 400) : '';
   if (!query) return { ok: false };
@@ -116,6 +127,7 @@ function shape(sources, chars, needles) {
     subtitle: it.subtitle || '',
     subject: it.subject || '',
     url: it.url,
+    ref: fitted[i].ref ?? null,
     page: fitted[i].page ?? null,
     ...(fitted[i].score !== undefined ? { score: fitted[i].score } : {}),
     snippet: it.snippet || '',
@@ -144,12 +156,12 @@ function askQuiz(corpus, { query, terms, member, max }, deps) {
   const { card, pool, subject } = pickQuiz(corpus, { subjects: ids, concepts, n: max, cap: QUIZ_CAP, ...(deps.rng ? { rng: deps.rng } : {}) });
   const about = { subject: card && subject ? card.questions[0].subject : null, pool: card ? pool : 0 };
   if (!member) return { note: NOTE, quiz: { ...about, questions: [] }, ...membersOnly(about.pool) };
-  return { note: NOTE, quiz: { ...about, questions: card?.questions || [] }, locked: 0 };
+  return { note: NOTE, quiz: { ...about, questions: (card?.questions || []).map((q) => ({ ...q, ref: refAt(corpus, q.url) })) }, locked: 0 };
 }
 
 /** The lecture clips on what was asked, each at the minute that says it. */
 function askVideos(corpus, { query, terms, member, max }) {
-  const videos = findClips(corpus, { query, terms, max });
+  const videos = findClips(corpus, { query, terms, max }).map((v) => ({ ...v, ref: refAt(corpus, v.url) }));
   return member ? { note: NOTE, videos, locked: 0 } : { note: NOTE, videos: [], ...membersOnly(videos.length) };
 }
 
@@ -164,7 +176,7 @@ async function askFiles({ query, terms, member, max }, { env, deps }) {
   if (!member) return { note: NOTE, files: [], ...membersOnly(items.length), failed: !!lib.failed };
   return {
     note: NOTE, locked: 0, failed: !!lib.failed,
-    files: items.map((f) => ({ title: f.title, kind: f.kindLabel, subject: f.subjectName, lecturer: f.lecturer, format: f.format, pages: f.pages, page: f.page, url: f.open })),
+    files: items.map((f) => ({ title: f.title, kind: f.kindLabel, subject: f.subjectName, lecturer: f.lecturer, format: f.format, pages: f.pages, page: f.page, url: f.open, ref: fileRef(f.id, f.page) })),
   };
 }
 
@@ -173,8 +185,9 @@ async function askFiles({ query, terms, member, max }, { env, deps }) {
  * receives each stage in ms: corpus (waiting for it to load), scan (the corpus search), lib (the
  * library, from the start), cut (a non-member's count stopped waiting for it).
  */
-export async function bridgeSearch({ op = 'search', query, terms, member, max, skip = 0, chars, pictures = 0 }, { env = process.env, deps = {}, timings = {} } = {}) {
+export async function bridgeSearch({ op = 'search', query, terms, member, max, skip = 0, chars, pictures = 0, target }, { env = process.env, deps = {}, timings = {} } = {}) {
   const t0 = Date.now();
+  if (op === 'open') return { note: NOTE, ...await openSource({ target, member }, { env, deps, bearer: env.SUPABASE_SERVICE_ROLE_KEY || null }) };
   const corpus = await (deps.loadCorpus || loadCorpus)();
   timings.corpus = Date.now() - t0;
   if (op === 'pictures') {
@@ -224,9 +237,10 @@ export async function bridgeSearch({ op = 'search', query, terms, member, max, s
     }
   }
   // as in an answer: the app's guide, the course, then the lecturers' own pages
-  const pages = lib.pages.map((p) => ({ ...scored(pageSource(p, { needles }), pageRelevance(p.doc?.score)), page: p.page }));
+  const pages = lib.pages.map((p) => ({ ...scored(pageSource(p, { needles }), pageRelevance(p.doc?.score)), page: p.page, ref: fileRef(p.doc.id, p.page) }));
+  const source = (r, doc = r) => ({ ...scored(toSource(doc, { needles }), relevance(r.score)), ref: refOf(corpus, r.doc) });
   const room = Math.max(0, max - guide.length - pages.length);
-  const all = [...guide, ...selected.slice(0, room).map((r) => scored(toSource(r, { needles }), relevance(r.score))), ...pages].slice(0, max);
+  const all = [...guide, ...selected.slice(0, room).map((r) => source(r)), ...pages].slice(0, max);
   if (member) {
     const covered = guide.length > 0 || isCovered(selected) || pages.length > 0;
     return { covered, note: NOTE, items: shape(all, chars, needles), locked: 0, lockedKinds: [], ...shown };
@@ -236,7 +250,7 @@ export async function bridgeSearch({ op = 'search', query, terms, member, max, s
   const out = {
     covered: isCovered(open),
     note: NOTE,
-    items: shape(open.map((r) => scored(toSource(bodyOnly(r), { needles }), relevance(r.score))), chars, needles),
+    items: shape(open.map((r) => source(r, bodyOnly(r))), chars, needles),
     locked: held.length,
     lockedKinds: [...new Set(held.map((s) => KIND_OUT[s.kind] || s.kind))],
     ...shown,
