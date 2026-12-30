@@ -43,6 +43,9 @@ const hash = (s) => crypto.createHash('sha256').update(s).digest('base64url').sl
 // one spelling of an address, whether the Thai in it was written out or percent-encoded
 const spelled = (address) => { try { return new URL(address).href; } catch { return ''; } };
 
+/** The second a clip's section starts at, or null for one whose name says no time. */
+const startOf = (d) => (/\[\d/.test(d.heading || '') ? headingSeconds(d.heading) : null);
+
 const shelves = new WeakMap();
 /** Every document of the corpus by its ref, and the sections of one page or clip together. */
 function shelf(corpus) {
@@ -62,6 +65,8 @@ function shelf(corpus) {
     if (s.groups.has(d.group)) s.groups.get(d.group).push(d);
     else s.groups.set(d.group, [d]);
   }
+  // A clip's chapters come from two places: they stand in the order of the film, those without a time after them.
+  for (const [group, all] of s.groups) if (group.startsWith('v:')) all.sort((a, b) => (startOf(a) ?? 1e9) - (startOf(b) ?? 1e9));
   shelves.set(corpus, s);
   return s;
 }
@@ -106,7 +111,8 @@ function atAddress(s, at) {
   if (at.pathname === '/app/videos') {
     const moment = momentFromSearch(at.search);
     const all = s.groups.get(`v:${moment?.videoId}`) || [];
-    return all.findLast((d) => headingSeconds(d.heading) <= moment.seconds) || all[0];
+    const last = Math.max(...all.map(startOf).filter((at) => at !== null && at <= moment.seconds));
+    return all.find((d) => startOf(d) === last) || all[0];
   }
   const note = at.pathname === '/' ? noteAsked(at.search) : null;
   if (!note?.topic) return undefined;
@@ -147,8 +153,8 @@ async function whole(s, d) {
     subtitle: nameOf(d),
     subject,
     text: text.length > MAX_TEXT ? `${text.slice(0, MAX_TEXT)}\n\n…` : text,
-    parts: all.slice(from, from + MAX_PARTS).map((p) => ({ ref: s.refs.get(p), title: nameOf(p), ...(video ? { at: headingSeconds(p.heading) } : {}) })),
-    ...(video ? { video: { id: d.videoId, at: headingSeconds(d.heading), instructor: clip(d.instructor, 80), date: d.date || '' } } : {}),
+    parts: all.slice(from, from + MAX_PARTS).map((p) => ({ ref: s.refs.get(p), title: nameOf(p), ...(video ? { at: startOf(p) } : {}) })),
+    ...(video ? { video: { id: d.videoId, at: startOf(d) ?? 0, instructor: clip(d.instructor, 80), date: d.date || '' } } : {}),
   };
 }
 

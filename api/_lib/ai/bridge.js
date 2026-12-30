@@ -31,7 +31,7 @@
 //            Every item, clip, question and file has a short `ref` (null on the app's guide pages), and
 //            { op: 'open', ref | url: an address of ours, member? } gives that one thing whole, for a page that shows it
 //              (ai/open.js) -> item { kind, ref, title, subtitle, subject, text (Markdown), parts: [{ ref, title, at? }]:
-//              the sections around it, video?: { id, at, instructor, date }, questions?: [as in quiz], file?: { name, format,
+//              the sections around it (at: a clip's second, null when none is said), video?: { id, at, instructor, date }, questions?: [as in quiz], file?: { name, format,
 //              mime, kind, lecturer, year, pages, page, bytes, url: the file itself, for ten minutes } }, or item: null with
 //              locked 1 (a member's, asked for by anyone else) or 0 (not here)
 //   401      a missing or wrong key, or no key set here; 400 a body that is not that shape

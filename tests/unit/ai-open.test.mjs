@@ -52,7 +52,7 @@ test('a search, the clips and the questions carry the ref that opens what they b
     const { item } = await open({ ref: v.ref });
     assert.equal(item.video.id, new URL(v.url).searchParams.get('v'));
     assert.equal(item.video.at, v.at);
-    assert.deepEqual(item.parts.map((p) => p.at), corpus.docs.filter((d) => d.videoId === item.video.id).map((d) => headingSeconds(d.heading)).slice(0, item.parts.length));
+    assert.ok(item.parts.some((p) => p.ref === item.ref));
   }
   const { quiz } = await ask({ op: 'quiz', query: 'ขอข้อสอบ parvovirus 3 ข้อ', member: true, max: 3 });
   assert.ok(quiz.questions.length);
@@ -66,9 +66,9 @@ test('an address kept from before refs opens the same thing, however it was writ
   // cut off by an older reader: the page it was on, from its first section
   assert.equal((await open({ url: docLink(wiki).slice(0, -3) })).item.title, (await open({ url: docLink(wiki) })).item.title);
   // a second inside a section
-  const clip = corpus.docs.find((d) => d.kind === 'video' && headingSeconds(d.heading) > 60);
-  const at = headingSeconds(clip.heading);
-  assert.equal(refAt(corpus, `https://vetmock.com/app/videos?v=${clip.videoId}&at=${at + 1}`), refOf(corpus, corpus.docs.filter((d) => d.videoId === clip.videoId).findLast((d) => headingSeconds(d.heading) <= at + 1)));
+  const moment = async (id, at) => (await open({ url: `https://vetmock.com/app/videos?v=${id}&at=${at}` })).item.video.at;
+  // this clip's chapters are followed by sections of its summary, some of them without a time
+  assert.equal(await moment('130fSmEeitU', 781), 780);
   // a set
   const three = corpus.docs.filter((d) => d.kind === 'question').slice(5, 8);
   const set = (await open({ url: questionSetLink(three.map((d) => d.q)) })).item;
@@ -78,6 +78,25 @@ test('an address kept from before refs opens the same thing, however it was writ
   assert.equal((await open({ ref: 'AAAAAAAAAAAA' })).item, null);
   for (const b of [{}, { ref: '' }, { ref: '../../etc' }, { url: 'https://example.com/wiki/com5/x' }, { url: 'http://vetmock.com/wiki' }, { url: 'nothing' }]) {
     assert.equal(validateBridge({ op: 'open', member: true, ...b }).ok, false, JSON.stringify(b));
+  }
+});
+
+test('the sections of a clip stand in the order of the film, those without a time last, and any second opens the one it is in', async () => {
+  const corpus = await loadCorpus();
+  const clips = Map.groupBy(corpus.docs.filter((d) => d.kind === 'video'), (d) => d.videoId);
+  const said = (d) => /\[\d/.test(d.heading);
+  const mixed = [...clips.values()].filter((all) => all.some(said) && !all.every(said) && all.length < 100);
+  assert.ok(mixed.length > 50);
+  for (const all of mixed) {
+    const { parts } = (await open({ ref: refOf(corpus, all[0]) })).item;
+    const times = parts.map((p) => p.at), timed = times.filter((at) => at !== null);
+    assert.equal(parts.length, all.length);
+    assert.deepEqual(times, [...timed.toSorted((a, b) => a - b), ...times.filter((at) => at === null)]);
+    for (const [i, at] of timed.entries()) {
+      if (timed[i + 1] === at) continue;
+      const here = parts.find((p) => p.ref === refAt(corpus, `https://vetmock.com/app/videos?v=${all[0].videoId}&at=${at + ((timed[i + 1] ?? at + 9) - at - 1)}`));
+      assert.equal(here.at, at);
+    }
   }
 });
 
