@@ -1,0 +1,14 @@
+[
+ {
+  "site": "vetmock",
+  "screen": "ig-cards",
+  "path": "/app/tools/cards",
+  "size": "phone",
+  "scheme": "light",
+  "look": "plain",
+  "engine": "chromium",
+  "pixels": 1881,
+  "state": "changed",
+  "picture": "01-vetmock-ig-cards-phone-light.jpg"
+ }
+]
