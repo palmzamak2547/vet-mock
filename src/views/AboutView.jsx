@@ -2,6 +2,7 @@ import { SUBJECTS } from '../data/curriculum.js';
 import { QUESTION_SOURCES } from '../data/sources.js';
 import { Q_VISIBLE_COUNTS_BY_SUBJECT } from '../data/q-counts.js';
 import { FEATURES, rememberViewIntent } from '../lib/feature-registry.js';
+import { useShownLang } from '../lib/ui-lang.js';
 import AppScreen from '../components/AppScreen.jsx';
 import BackBar from '../components/BackBar.jsx';
 import CourseMark from '../components/CourseMark.jsx';
@@ -31,7 +32,15 @@ const PROMISES = [['heart', 'ไม่มีค่าใช้จ่าย'], ['
 
 const INSTAGRAM = 'https://www.instagram.com/vetmock.cu/';
 
+// Who started VetMock and develops it: his name as he writes it in the language on screen, and his own page in that
+// language. The others are ผู้ร่วมพัฒนา and no more, without a name, a role or a link (Palm, 1 Jan 2027).
+const MAKER = {
+  th: { name: 'อนุทิน ดาน้อย', page: 'https://anuthindanoi.com/th/' },
+  en: { name: 'Anuthin Danoi', page: 'https://anuthindanoi.com/' },
+};
+
 export default function AboutView({ goHome, setView, onOpenTour }) {
+  const lang = useShownLang();
   const open = (invoke) => { rememberViewIntent(invoke.intent); setView(invoke.view); };
   const thanks = SUBJECTS.filter((s) => QUESTION_SOURCES[s.id]?.contributors?.length > 0);
   return (
@@ -76,6 +85,7 @@ export default function AboutView({ goHome, setView, onOpenTour }) {
       <section className="vmx-about-part" aria-labelledby="about-who">
         <h2 id="about-who">ผู้สร้าง</h2>
         <div className="vmx-dash-card">
+          <p><a className="vmx-about-maker" href={MAKER[lang].page} target="_blank" rel="noopener" lang={lang}>{MAKER[lang].name}</a> (ปาล์ม) เป็นผู้ริเริ่มและพัฒนา VetMock มาจนถึงปัจจุบัน ร่วมกับผู้ร่วมพัฒนาคนอื่นๆ</p>
           <p>นิสิตสัตวแพทย์ จุฬาฯ รุ่น <strong>Vet 86</strong> ทำให้รุ่นน้อง รุ่นพี่ และเพื่อนร่วมห้อง</p>
           <ul className="vmx-about-promises">
             {PROMISES.map(([icon, text]) => <li key={text}><NavIcon name={icon} size={20} />{text}</li>)}

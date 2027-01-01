@@ -80,6 +80,23 @@ test('About counts what the bank holds and names everyone who gave notes', async
   for (const name of new Set(Object.values(QUESTION_SOURCES).flatMap((s) => s.contributors || []))) expect(thanks).toContain(name);
 });
 
+for (const [lang, name, href, sentence] of [
+  ['th', 'อนุทิน ดาน้อย', 'https://anuthindanoi.com/th/', 'อนุทิน ดาน้อย (ปาล์ม) เป็นผู้ริเริ่มและพัฒนา VetMock มาจนถึงปัจจุบัน ร่วมกับผู้ร่วมพัฒนาคนอื่นๆ'],
+  ['en', 'Anuthin Danoi', 'https://anuthindanoi.com/', 'Anuthin Danoi (Palm) started VetMock and has developed it ever since, with other contributors'],
+]) {
+  test(`About names its maker and leads to his page (${lang})`, async ({ page, context }) => {
+    await student(context, { 'vmx-lang': JSON.stringify(lang) });
+    await page.goto('/app/about');
+    const maker = page.getByRole('link', { name, exact: true });
+    await expect(maker).toHaveCount(1, { timeout: 20_000 });
+    await expect(maker).toHaveAttribute('href', href);
+    const credit = page.locator('p').filter({ has: maker });
+    await expect(credit).toHaveText(sentence);
+    await expect(credit.getByRole('link')).toHaveCount(1);
+    expect(await maker.evaluate((a) => a.offsetHeight)).toBeGreaterThanOrEqual(44);
+  });
+}
+
 test('About shows the app in pictures, only those of the theme in use', async ({ page, context }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await student(context, { 'vmx-theme': JSON.stringify('dark') });

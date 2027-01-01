@@ -20,6 +20,8 @@
 .vmx-about-part > .vmx-btn { justify-self: start; }
 .vmx-about-part .vmx-dash-card { margin: 0; font-size: var(--text-md); line-height: 1.7; }
 .vmx-about-part .vmx-dash-card > p { max-width: 40em; margin: 0 0 var(--space-3); }
+/* The name stands inside its sentence: the room for a finger is above and below it, and moves no line. */
+.vmx-about-maker { padding-block: 12px; color: var(--clr-sage-text); font-weight: 600; text-underline-offset: 3px; }
 .vmx-about-places { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
 .vmx-about-promises { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
 .vmx-about-promises li { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: 600; }
